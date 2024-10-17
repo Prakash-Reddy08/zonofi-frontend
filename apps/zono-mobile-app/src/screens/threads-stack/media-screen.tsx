@@ -23,8 +23,8 @@ import PagerView from 'react-native-pager-view';
 import { StyleSheet } from 'react-native';
 import React from 'react';
 import { camelCase, startCase } from 'lodash';
-import { ImageType } from '@zonofi/pubnub-common';
 import Icon from 'react-native-easy-icon';
+import { ImageFileExtentions } from '@zonofi/common';
 
 const getDocType = (type: string) => {
   switch (type) {
@@ -86,11 +86,10 @@ export const MediaScreen: React.FC<ThreadsStackNavProps<'MediaScreen'>> = ({
     },
   ];
 
-  const ImageFiles = Object.values(ImageType);
   const mediaData = React.useMemo(
     () =>
       responseMedia?.data?.filter((x) =>
-        ImageFiles.includes(x.type as ImageType)
+        ImageFileExtentions.includes(x.type)
       ) || [],
     [responseMedia]
   );
@@ -98,7 +97,7 @@ export const MediaScreen: React.FC<ThreadsStackNavProps<'MediaScreen'>> = ({
   const docsData = React.useMemo(
     () =>
       responseMedia?.data?.filter(
-        (x) => !ImageFiles.includes(x.type as ImageType)
+        (x) => !ImageFileExtentions.includes(x.type)
       ) || [],
     [responseMedia]
   );
@@ -205,7 +204,7 @@ const TabView: React.FC<TabViewProps> = ({
     <View
       style={[
         globalStyles.flexRowAlCenterJcFlexStart,
-        globalStyles.pH16,
+        globalStyles.pH12,
         { backgroundColor: colors['lightTheme'].white },
       ]}
     >

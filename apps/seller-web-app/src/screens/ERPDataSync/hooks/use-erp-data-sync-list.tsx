@@ -173,7 +173,7 @@ export const useErpDataSyncList = () => {
         item?.status !== ListErpUploadsStatus.PREPARING &&
         !isNull(item?.status);
       return {
-        sNo: index + 1,
+        sNo: listErpUploadsAPIResponse?.data?.startRecord + index,
         fileName: {
           title: item?.fileName ? item?.fileName : '<Not Available>',
           isHyperLink: isActive ? true : false,

@@ -3,13 +3,11 @@ import {
   getAllChannels,
   getAllFolders,
   getCurrentChannelId,
-  getSelectedPrincipalAccount,
   getWorkspace,
   updateActionToastData,
   updateCurrentChannel,
   updateUnreadMessageCount,
   useAppSelector,
-  useLazyGetChannelDetailsQuery,
   useGetLoggedInUserType,
   MultiToastType,
   actionToastContent,
@@ -33,8 +31,9 @@ import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 import Icon from 'react-native-easy-icon';
 import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import PopupItem from './popup-item';
-import { COMMS_SVGS } from '@zonofi/communication-components';
+import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
 import { ChannelListItem } from '@zonofi/comms-helpers';
+import { useGetChannelDetails } from '@zonofi/chats-common';
 
 interface StringBooleanObject {
   [key: string]: boolean;
@@ -102,9 +101,8 @@ export const ChannelItem: React.FC<ChannelItemProps> = (props) => {
   const currentChannelId = useAppSelector(getCurrentChannelId);
   const folderListData = useAppSelector(getAllFolders);
   const workspaceId = useAppSelector(getWorkspace).id;
-  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const channelListData = useAppSelector(getAllChannels);
-  const [getChannelDetails] = useLazyGetChannelDetailsQuery();
+  const { getChannelDetails } = useGetChannelDetails({});
   const isUserPermittedToCreateChannel = useGetIsUserPermitted([
     'channel_write',
   ]);
@@ -174,12 +172,7 @@ export const ChannelItem: React.FC<ChannelItemProps> = (props) => {
 
     const channel = channelListData[channelId];
     if (!channel?.customers && !channel?.teamMembers) {
-      getChannelDetails({
-        channelId,
-        workspaceId,
-        sellerWorkspaceId:
-          selectedPrincipal?.principalWorkspaceId || workspaceId,
-      });
+      getChannelDetails(channelId);
     }
   };
 
@@ -824,7 +817,7 @@ export const ChannelItem: React.FC<ChannelItemProps> = (props) => {
                   {...props}
                   listItem={lci}
                   key={lci.id}
-                  isWhatsapp={lci.id.toLowerCase().includes('whatsapp')}
+                  isWhatsapp={lci?.id?.toLowerCase()?.includes('whatsapp')}
                 />
               );
             })}

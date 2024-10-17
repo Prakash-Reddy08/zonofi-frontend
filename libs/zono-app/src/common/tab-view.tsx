@@ -12,21 +12,28 @@ import { TabBar } from './tab-bar';
 import PagerView from 'react-native-pager-view';
 import React from 'react';
 import { usePagerScrollHandler } from '../helpers';
-import { Route } from '../types';
+import { DateRange, Route } from '../types';
 import { SceneView } from './scene-view';
+import { DrawerActions, useNavigation } from '@react-navigation/native';
 import {
-  DrawerActions,
-  useFocusEffect,
-  useNavigation,
-} from '@react-navigation/native';
-import {
+  clearSelectedCfaWithDivisions,
+  clearShowDivisionIds,
   dispatch,
+  getDefaultCategory,
   getUserData,
   store,
+  updateAllSelectedItem,
+  updateCategoriesChipList,
+  updateSelectedChipCategory,
+  updateSelectedFilterChip,
   updateSelectedOrder,
+  updateSubCategoriesChipList,
+  useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { ZONOAPPROUTES } from '../constants';
 import { TopHeader, TopHeaderProps } from './top-header';
+import { BelowTabHeader } from '..';
+import { isUndefined } from 'lodash';
 
 interface TabViewProps {
   SceneList: Route[];
@@ -48,11 +55,14 @@ interface TabViewProps {
     handlePresentModalPress?: () => void;
     handlePresentSearchModalPress?: () => void;
     onCalendarClick?: (() => void) | false;
+    onMenuOptionClick?: (() => void) | false;
     showBack?: boolean;
     textStyle?: StyleProp<TextStyle>;
     showHeader?: boolean;
+    dateRange?: DateRange;
   };
   showTabHeader?: boolean;
+  showBelowTabHeader?: boolean;
   viewBackgroundColor?: string;
   onTabSliderChange?: <T>(arg: T) => void;
   renderScene: (route: Route, absoluteHeaderHeight?: number) => React.ReactNode;
@@ -62,10 +72,12 @@ interface TabViewProps {
   headerTransparentOnScroll?: RNAnimated.Value;
   headerProps?: headerProp;
   initialPagePosition?: number;
+  routedPagePositon?: number;
   scrollEnabled?: boolean;
 }
 
 interface headerProp {
+  truncateText?: boolean;
   headerText?: string;
   showMenuDrawer?: boolean;
   showNavigator?: boolean;
@@ -75,6 +87,7 @@ interface headerProp {
   showCart?: boolean;
   showFeeds?: boolean;
   showCalender?: boolean;
+  showMenuOption?: boolean;
   subHeaderText?: string;
   headerTextWidth?: number;
 }
@@ -98,6 +111,8 @@ export const TabView: React.FC<TabViewProps> = ({
   headerProps,
   initialPagePosition = 0,
   scrollEnabled = true,
+  showBelowTabHeader = false,
+  routedPagePositon,
 }) => {
   const scrollAnimatedSharedValue = useSharedValue(initialPagePosition);
   const [height, setHeight] = React.useState(10);
@@ -107,6 +122,7 @@ export const TabView: React.FC<TabViewProps> = ({
   const tabBarRef = React.useRef<TabBarRefObject>();
   const scrollListener = useSharedValue(false);
   const texts = SceneList.map((val) => val.title);
+  const defaultAllCategory = useAppSelector(getDefaultCategory);
 
   const userData = getUserData(store.getState());
   const [activeTab, setActiveTab] = React.useState(0);
@@ -156,12 +172,27 @@ export const TabView: React.FC<TabViewProps> = ({
     tabBarConfig?.SchemeFilterComponent?.()
   );
 
+  React.useLayoutEffect(() => {
+    if (!isUndefined(routedPagePositon)) {
+      activeTabHandle(routedPagePositon);
+      pagerRef?.current?.setPage(routedPagePositon);
+    }
+  }, [routedPagePositon]);
+
   const goBack = () => {
+    dispatch(updateSelectedFilterChip('All'));
+    dispatch(updateCategoriesChipList([]));
+    dispatch(updateSubCategoriesChipList([]));
+    dispatch(updateSelectedChipCategory({ ...defaultAllCategory }));
+    dispatch(clearSelectedCfaWithDivisions());
+    dispatch(clearShowDivisionIds());
+    dispatch(updateAllSelectedItem({}));
     navigation?.canGoBack() && navigation?.goBack();
   };
 
   const topHeaderProps: TopHeaderProps = {
     headerText: headerProps?.headerText ?? '',
+    truncateText: headerProps?.truncateText ?? true,
     headerTextWidth: headerProps?.headerTextWidth,
     ...(headerProps.subHeaderText
       ? { subHeaderText: headerProps?.subHeaderText }
@@ -191,13 +222,10 @@ export const TabView: React.FC<TabViewProps> = ({
     onCalendarClick: headerProps?.showCalender
       ? tabBarConfig?.onCalendarClick
       : false,
+    onMenuOptionClick: headerProps?.showMenuOption
+      ? tabBarConfig?.onMenuOptionClick
+      : false,
   };
-
-  // useFocusEffect(
-  //   React.useCallback(() => {
-  //     pagerRef?.current?.setPage(initialPagePosition);
-  //   }, [initialPagePosition])
-  // );
 
   return (
     <View
@@ -247,6 +275,14 @@ export const TabView: React.FC<TabViewProps> = ({
           />
           <View>
             <AppliedFilterComponent />
+            {showBelowTabHeader && (
+              <BelowTabHeader
+                dateRange={tabBarConfig?.dateRange}
+                onCalendarClick={tabBarConfig?.onCalendarClick}
+                onFilterClick={tabBarConfig?.handlePresentModalPress}
+                onSearchClick={tabBarConfig?.handlePresentSearchModalPress}
+              />
+            )}
             {currScreenName === ZONOAPPROUTES.PRODUCTS_SCREEN ? (
               activeTab === 0 ? (
                 <CategoryFilterComponent />

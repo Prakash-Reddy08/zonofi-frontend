@@ -11,6 +11,8 @@ export interface ProductsRequestBody {
   includeDivisions?: boolean;
   includeCfas?: boolean;
   includeCollections?: boolean;
+  includeCategoryCodesList?: boolean;
+  categoryCodes?: string[];
   divisionIdFilter?: string[];
   divisionOperator?: boolean;
   divisionIds?: string[];
@@ -25,12 +27,20 @@ export interface ProductsRequestBody {
   customerId?: string;
 }
 
+export interface CategoryFilterItem {
+  categoryCode: string;
+  categoryId: string;
+  categoryName: string;
+  selected?: boolean;
+}
+
 export interface ProductListResponse {
   total: number;
   startRecord: number;
   endRecord: number;
   products: Product[];
   divisionSummary: ProductDivision[];
+  categoryCodes: CategoryFilterItem[];
   facets: any[];
   cfaSummary: ProductCfa[];
   status: string;
@@ -147,4 +157,30 @@ export interface ProductPromotion {
 export interface ProductTaxCategory {
   id: number;
   name: string;
+}
+
+export interface LineInOrder {
+  quantity: number;
+  productVariantId: number;
+  orderId: number;
+}
+
+export interface CatalogListData {
+  sku: string;
+  name: string;
+  productVariantId: number;
+  minOrderQty: number;
+  isAddedToCart: boolean;
+  addedQty: number;
+  lineInOrder: LineInOrder;
+  pts?: number;
+  ptr?: number;
+  margin?: number;
+  offer?: boolean;
+}
+
+export interface CatalogueOrderSummary {
+  orderId: number;
+  skuCount: number;
+  totalQuantity: number;
 }

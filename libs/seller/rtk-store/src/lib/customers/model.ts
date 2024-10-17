@@ -23,6 +23,7 @@ export interface CustomerFormDetails {
   dlExpiry: string;
   upDownCountry: string;
   id?: string;
+  inviteId?: string;
   country?: string;
 
   firmName: string;
@@ -832,6 +833,7 @@ export interface CreateCustomerRequest {
 export interface CreateCustomerDetails {
   telephone: string;
   email: string;
+  inviteId?: string;
   CSTNumber: string;
   gstin: string;
   dlNumber?: string;
@@ -909,10 +911,7 @@ export interface CustomerAssignedDetail {
   DueAmount: number;
   DueDate: string | null;
   profile: string | null;
-  physicalAddress: {
-    address1: string;
-    address2: string;
-  };
+  physicalAddress: PhysicalAddress;
   cityName: string;
   isActive: boolean;
   latestOrderDate: string | null;
@@ -920,6 +919,13 @@ export interface CustomerAssignedDetail {
   phone: string;
   companyName: string;
 }
+
+export interface CheckinCustomer {
+  id: string;
+  name: string;
+  physicalAddress: PhysicalAddress;
+}
+
 export interface AllCustomersAssignedParams {
   workspaceId: string;
   teamMemberId: string;
@@ -977,4 +983,47 @@ export interface DownloadGeneratedCustomerListResponse {
       signedURL: string;
     };
   };
+}
+
+export type FieldErrorStateKeys =
+  | 'companyName'
+  | 'customerName'
+  | 'customerCode'
+  | 'companyPhone1'
+  | 'gstin'
+  | 'address'
+  | 'city'
+  | 'state'
+  | 'dlExpiry';
+
+export type FieldErrorStates = Partial<
+  Record<
+    FieldErrorStateKeys,
+    {
+      isShow: boolean;
+      msg: string;
+    }
+  >
+>;
+
+export interface DivisionItem {
+  code?: string;
+  id?: number;
+  name?: string;
+  isSelected?: any;
+  assignedToCustomer?: boolean;
+  originalDivision?: boolean;
+}
+
+export interface CfaData {
+  showDivision?: boolean;
+  fulfillmentLocationCode?: string;
+  id: number;
+  supplierName?: string;
+  divisionData?: DivisionItem[];
+}
+
+interface PhysicalAddress {
+  address1: string;
+  address2: string;
 }

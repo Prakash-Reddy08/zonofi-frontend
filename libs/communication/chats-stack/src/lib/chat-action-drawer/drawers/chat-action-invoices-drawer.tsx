@@ -6,12 +6,10 @@ import {
   TableSkeleton,
   ThemeContext,
   ToastType,
-  colors,
-  TostMsg
+  TostMsg,
 } from '@zonofi/shared';
 import { Toast } from '@zonofi/seller-design-system';
 import {
-  MessageType,
   ChatActionViewVariant,
   Invoice,
   closeChatActionDrawer,
@@ -25,16 +23,15 @@ import {
   useAppSelector,
   useDownloadOrderInvoiceMutation,
   useLazyGetInvoiceListQuery,
-  getSelectedThreadCustomer,
 } from '@zonofi/seller-rtk-store';
-import { Avatar } from '../../avatar';
-import { COMMS_SVGS } from '@zonofi/communication-components';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { CustomHeader } from '@zonofi/seller-design-system';
 import { isEmpty, isNull } from 'lodash';
 import moment from 'moment';
 import { DrawerWrapper } from '../drawer-wrapper';
-import { getFormattedAmount } from '@zonofi/common';
+import { getFormattedAmount, MessageType } from '@zonofi/common';
+import { DrawerHeader } from './drawer-header';
+import { COMMS_SVGS } from '../../assets';
 
 interface ChatActionDrawerProps {
   publishMessage: (type: MessageType, data: any, text?: string) => void;
@@ -46,11 +43,10 @@ export const ChatActionInvoicesDrawer: React.FC<ChatActionDrawerProps> = ({
   const { theme } = React.useContext(ThemeContext);
 
   const currentChannel = useAppSelector(getCurrentChannel);
-  const { id, channelName, emojiId, customerId } = currentChannel || {};
+  const { customerId, isLockedCustomer } = currentChannel || {};
   const workspaceId = useAppSelector(getWorkspaceId);
   const actionDrawer = useAppSelector(getChatActionDrawer);
   const pagination = useAppSelector(getPaginationKey);
-  
 
   const [searchKey, setSearchKey] = useState<string>('');
   const [listOptions, setListOptions] = useState<Invoice[]>([]);
@@ -65,14 +61,6 @@ export const ChatActionInvoicesDrawer: React.FC<ChatActionDrawerProps> = ({
   const [invoiceListAPI, invoiceListAPIResponse] = useLazyGetInvoiceListQuery();
   const [downloadInvoiceAPI, downloadInvoiceAPIResponse] =
     useDownloadOrderInvoiceMutation();
-
-    const selectedCustomer = useAppSelector(getSelectedThreadCustomer);
-    const isActive = selectedCustomer?.data
-      ? selectedCustomer?.data?.isActive === 1
-        ? true
-        : false
-      : true;
-
 
   const [toastMsg, setToastMsg] = useState<TostMsg>({
     toast: false,
@@ -91,7 +79,7 @@ export const ChatActionInvoicesDrawer: React.FC<ChatActionDrawerProps> = ({
     UnPaid = 'UD',
   }
 
-  const getInvoiceStatus = (status, theme) => {
+  const getInvoiceStatus = (status: string) => {
     switch (status) {
       case PaymentCodes.All_Payments:
         return getTag(
@@ -199,7 +187,8 @@ export const ChatActionInvoicesDrawer: React.FC<ChatActionDrawerProps> = ({
 
   const messageData = useMemo(() => {
     return selectedOptions.map((invoice) => {
-      const { id, docNumber, dueDate, invoiceAmount, docs } = invoice;
+      const { id, docNumber, dueDate, invoiceAmount, docs, invoiceDate } =
+        invoice;
 
       return {
         id,
@@ -207,6 +196,7 @@ export const ChatActionInvoicesDrawer: React.FC<ChatActionDrawerProps> = ({
         dueDate,
         invoiceAmount,
         docs,
+        invoiceDate,
       };
     });
   }, [selectedOptions]);
@@ -268,7 +258,8 @@ export const ChatActionInvoicesDrawer: React.FC<ChatActionDrawerProps> = ({
                   setPageNo: setPageNo,
                   pageNo: pageNo,
                   lastPage: Math.ceil(
-                    invoiceListAPIResponse?.data?.totalInvoices / pageSize
+                    (invoiceListAPIResponse?.data?.totalInvoices ?? 0) /
+                      pageSize
                   ),
                   setPageSize: onSelectPage,
                   pageSize: pageSize,
@@ -326,14 +317,16 @@ export const ChatActionInvoicesDrawer: React.FC<ChatActionDrawerProps> = ({
               <button
                 style={theme.fontConfig.semiBold}
                 onClick={() => {
-                  if (isActive) {
+                  if (!isLockedCustomer) {
                     publishMessage(MessageType.INVOICE_LIST, messageData);
                     onCloseActionDrawer();
                   } else {
                     setToastMsg({
                       toast: true,
                       toastType: ToastType.ERROR,
-                      msg: `${currentChannel?.channelName ?? 'customer'} is Locked`,
+                      msg: `${
+                        currentChannel?.channelName ?? 'customer'
+                      } is Locked`,
                       title: `Error`,
                     });
                   }
@@ -362,7 +355,6 @@ export const ChatActionInvoicesDrawer: React.FC<ChatActionDrawerProps> = ({
       if (searchKey?.length) {
         invoiceListAPI({
           searchKey: searchKey,
-          pageNo: 1,
           ...payload,
         });
       } else {
@@ -450,7 +442,7 @@ export const ChatActionInvoicesDrawer: React.FC<ChatActionDrawerProps> = ({
         coNumber: !isEmpty(invoice?.erpOrderNmber)
           ? invoice?.erpOrderNmber
           : '-',
-        status: getInvoiceStatus(invoice?.invoiceStatus, theme),
+        status: getInvoiceStatus(invoice?.invoiceStatus),
         dueDate: !isNull(invoice?.dueDate)
           ? moment(invoice?.dueDate).format('Do MMM, YYYY')
           : '-',
@@ -514,27 +506,10 @@ export const ChatActionInvoicesDrawer: React.FC<ChatActionDrawerProps> = ({
   return (
     <DrawerWrapper open={actionDrawer?.open} onClose={onCloseActionDrawer}>
       <div className="chat-drawer-main">
-        <div className="header">
-          <div className="title">
-            <span className="heading" style={theme.fontConfig.regular}>
-              {actionDrawer?.type + ` to`}
-            </span>
-            <span className="sub-heading" style={theme.fontConfig.semiBold}>
-              <Avatar
-                size="x_mini"
-                title={channelName}
-                id={id}
-                emoji={emojiId}
-              />
-              {` ${channelName}`}
-            </span>
-          </div>
-          <COMMS_SVGS.CloseCross
-            color={colors.gray.primary}
-            onClick={onCloseActionDrawer}
-            style={{ cursor: 'pointer' }}
-          />
-        </div>
+        <DrawerHeader
+          onCloseActionDrawer={onCloseActionDrawer}
+          action={actionDrawer?.type || ''}
+        />
         <div className="divider" />
         <div className="contents">
           {renderTopSection()}

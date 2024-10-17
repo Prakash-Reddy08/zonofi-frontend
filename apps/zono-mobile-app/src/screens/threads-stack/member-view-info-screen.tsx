@@ -1,4 +1,5 @@
 import { NavigationProp, RouteProp } from '@react-navigation/native';
+import { useGetChannelDetails } from '@zonofi/chats-common';
 import {
   getCommonThreads,
   useAppSelector,
@@ -17,7 +18,6 @@ import {
   colors,
   globalStyles,
   hasValue,
-  useFetchChannelDetails,
   Text,
 } from '@zonofi/zono-app';
 import { useEffect, useState } from 'react';
@@ -61,7 +61,17 @@ export const MmemberViewInfoScreen: React.FC<MmemberViewInfoScreenProps> = ({
     navigation.canGoBack() && navigation.goBack();
   };
 
-  const { fetchChannelDetails } = useFetchChannelDetails();
+  const { getChannelDetails } = useGetChannelDetails({
+    onSuccess: () => {
+      navigation.navigate(ZONOAPPROUTES.CONVERSATION_SCREEN);
+      setLoadingUserId('');
+      setLoader(false);
+    },
+    onError: () => {
+      setLoadingUserId('');
+      setLoader(false);
+    },
+  });
 
   const channelName =
     memberSelected?.employeeName ??
@@ -85,30 +95,16 @@ export const MmemberViewInfoScreen: React.FC<MmemberViewInfoScreenProps> = ({
     descText: channel?.name || 'NA',
     subDescText: '',
     onPress: () => {
-      onThreadPress(channel);
+      onThreadPress(channel.id);
     },
     showRightIcon: true,
     isloading: loader && loadingUserId === channel.id,
   }));
 
-  const onThreadPress = ({ id }) => {
+  const onThreadPress = (id: string) => {
     setLoadingUserId(id);
     setLoader(true);
-    const sellerWorkspaceID = sellerWorkspaceId || workSpaceId;
-    fetchChannelDetails(
-      id,
-      workSpaceId,
-      sellerWorkspaceID,
-      () => {
-        navigation.navigate(ZONOAPPROUTES.CONVERSATION_SCREEN);
-        setLoadingUserId('');
-        setLoader(false);
-      },
-      () => {
-        setLoadingUserId('');
-        setLoader(false);
-      }
-    );
+    getChannelDetails(id);
   };
 
   const MediaDetailObj = [
@@ -246,6 +242,7 @@ export const MmemberViewInfoScreen: React.FC<MmemberViewInfoScreenProps> = ({
               style={[
                 globalStyles.ttHovesDemiBold10,
                 globalStyles.mT22,
+                globalStyles.letterSpaceOneAndtwoTenth,
                 {
                   color: colors['lightTheme'].secondaryBlack,
                 },

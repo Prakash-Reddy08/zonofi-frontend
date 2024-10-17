@@ -7,6 +7,7 @@ import {
   CustomPopUp,
   CustomSvg,
   LinearGradientCard,
+  SHARED_SVGS,
   Strings,
   TableSkeleton,
   ThemeContext,
@@ -17,6 +18,7 @@ import { SVGS } from '@zonofi/commerce-design-system';
 import {
   AppliedSmartFilterView,
   CustomHeader,
+  EmptyView,
 } from '@zonofi/seller-design-system';
 import {
   ListInputItemOptions,
@@ -67,6 +69,28 @@ export const BulkImports: React.FC = () => {
   const loggedInUserType = useGetLoggedInUserType();
 
   const companyCode = workspaceDetails?.code;
+
+  const ReloadBtn = () => {
+    return (
+      <div className="erp-refresh-btn">
+        <span
+          style={theme.fontConfig.semiBold}
+          className="erp-refresh-text"
+          onClick={onRefreshList}
+        >
+          Refresh
+        </span>
+      </div>
+    );
+  };
+
+  const onRefreshList = () => {
+    getBulkImports({
+      companyCode: companyCode,
+      pageNo: pageNo,
+      pageSize: pageSize,
+    });
+  };
 
   const getData = (entity, data) => {
     switch (entity) {
@@ -703,30 +727,32 @@ export const BulkImports: React.FC = () => {
           fileName: {
             title: item?.fileName ?? '',
             image: null,
-            isHyperLink: (() => {
-              return (
-                item?.status === BulkImportStatus.FAILED ||
-                item?.status === BulkImportStatus.SKIPPED ||
-                item?.status === BulkImportStatus.SUCCESSFUL
-              );
-            })(),
+            isHyperLink: true,
+            // (() => {
+            //   return (
+            //     item?.status === BulkImportStatus.FAILED ||
+            //     item?.status === BulkImportStatus.SKIPPED ||
+            //     item?.status === BulkImportStatus.SUCCESSFUL
+            //   );
+            // })(),
             navigate: () =>
-              (() => {
-                return (
-                  item?.status === BulkImportStatus.FAILED ||
-                  item?.status === BulkImportStatus.SKIPPED ||
-                  item?.status === BulkImportStatus.SUCCESSFUL
-                );
-              })()
-                ? navigate(
-                    ALL_ROUTES_VARIABLES.BULK_IMPORT_DETAILS({
-                      id: item?.id,
-                      entity: item?.entity,
-                      fileName: item?.fileName,
-                      status: item?.status,
-                    })
-                  )
-                : null,
+              // (() => {
+              //   return (
+              //     item?.status === BulkImportStatus.FAILED ||
+              //     item?.status === BulkImportStatus.SKIPPED ||
+              //     item?.status === BulkImportStatus.SUCCESSFUL
+              //   );
+              // })()
+              //   ?
+              navigate(
+                ALL_ROUTES_VARIABLES.BULK_IMPORT_DETAILS({
+                  id: item?.id,
+                  entity: item?.entity,
+                  fileName: item?.fileName,
+                  status: item?.status,
+                })
+              ),
+            // : null,
           },
           timeOfUpload: item?.createdAt
             ? moment(item?.createdAt)
@@ -887,7 +913,14 @@ export const BulkImports: React.FC = () => {
         >
           <CustomHeader
             left={['heading', 'customComponent']}
-            right={['search', 'filter', 'calendar', 'pagination', 'other']}
+            right={[
+              'search',
+              'filter',
+              'calendar',
+              'other',
+              'break',
+              'pagination',
+            ]}
             heading={{
               text: `Import Source`,
             }}
@@ -984,12 +1017,14 @@ export const BulkImports: React.FC = () => {
                 </View>
               </View>,
             ]}
-            extraJSXElements={[<CreateProductDropdown />]}
+            extraJSXElements={[<ReloadBtn />, <CreateProductDropdown />]}
           />
           <AppliedSmartFilterView />
         </View>
         {importsResponse?.isFetching ? (
           <TableSkeleton columnCount={5} />
+        ) : editableData?.length === 0 ? (
+          <EmptyView header="No records found" image={SHARED_SVGS.InfoIcon} />
         ) : (
           <AllInclusiveTable
             columns={columns}

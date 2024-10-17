@@ -347,7 +347,7 @@ export const ReturnsScreen: React.FC<
         >
           <Text
             style={[
-              globalStyles.poppinSemiBold18,
+              globalStyles.ttHovesDemiBold18,
               { color: colors['lightTheme'].textFive },
             ]}
           >

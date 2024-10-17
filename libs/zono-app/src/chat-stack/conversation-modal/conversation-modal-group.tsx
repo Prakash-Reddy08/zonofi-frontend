@@ -1,0 +1,277 @@
+import { Ref, forwardRef } from 'react';
+import React from 'react';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import { usePubNub } from 'pubnub-react';
+import {
+  closeChatActionDrawer,
+  dispatch,
+  ErrorVariants,
+  PaymentActionMessage,
+  showToast,
+  updateSelectedMessage,
+} from '@zonofi/seller-rtk-store';
+import {
+  InvoiceMessage,
+  MessageActionType,
+  MessageEnvelope,
+  PaymentMessage,
+} from '@zonofi/common';
+import {
+  deleteMessage,
+  useGetCurrentChannelData,
+  usePublishMessage,
+} from '@zonofi/chats-common';
+import { useGetMediaActions } from '@zonofi/chats-native';
+import { CheckinModalType, ConversationModalRef } from '../../types';
+import { ZONOAPPROUTES } from '../../constants';
+import { UploadMediaModal, WarningModal } from '../../common';
+import { ForwardMessageBottomModal } from '../forward-message';
+import { CreateIssueModal } from './create-issue-modal';
+import { ImageZoomModal } from './image-zoom-modal';
+import { CreateOrderModal } from '../../seller-action-stack';
+import { InvoiceDownloadModal } from '../../quick-links-stack';
+import { CheckInModal } from '../../bottom-navigation-stack';
+
+interface ConversationModalGroupProps {
+  envelope: MessageEnvelope;
+  action: MessageActionType | null | undefined;
+  navigation: any;
+}
+
+export const ConversationModalGroup = forwardRef(
+  (props: ConversationModalGroupProps, ref: Ref<ConversationModalRef>) => {
+    const { envelope, action, navigation } = props;
+    const { timetoken, message } = envelope || {};
+    const { _id: messageId, data } = message || {};
+    const pubnub = usePubNub();
+    const { publishBotMessage } = usePublishMessage();
+    const warningRef = React.useRef<BottomSheetModal>();
+    const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
+    const createOrderModalRef = React.useRef<BottomSheetModal>(null);
+    const createIssueModalRef = React.useRef<BottomSheetModal>(null);
+    const uploadInvoiceModalRef = React.useRef<BottomSheetModal>(null);
+    const invoiceDownloadModalRef = React.useRef<BottomSheetModal>(null);
+    const checkinModalRef = React.useRef<BottomSheetModal>(null);
+    const [isOpenImageModal, setIsOpenImageModal] = React.useState(false);
+    const [selectedImage, setSelectedImage] = React.useState('');
+    const onCloseModal = () => {
+      dispatch(updateSelectedMessage({ action: null, envelope: undefined }));
+    };
+    const { channelId, sellerWorkspaceId, customerId } =
+      useGetCurrentChannelData();
+
+    const onUploadInvoiceNavigate = (file: {
+      uri: string;
+      type: string;
+      size: number;
+      name: string;
+    }) => {
+      uploadInvoiceModalRef.current?.dismiss();
+      navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
+        screen: ZONOAPPROUTES.UPLOAD_INVOICE_SCREEN,
+        params: {
+          customerId: customerId,
+          file: {
+            uri: file?.uri,
+            type: file?.type,
+          },
+        },
+      });
+    };
+
+    const { onCameraOpen, onGalleryOpen, onDocumentOpen } = useGetMediaActions({
+      onUploadPic: (media) =>
+        onUploadInvoiceNavigate({
+          uri: media?.path,
+          type: media?.mime,
+          size: media?.size,
+          name: media?.filename,
+        }),
+      onUploadDoc: (doc) => {
+        onUploadInvoiceNavigate({
+          uri: doc?.[0]?.uri,
+          type: doc?.[0]?.type,
+          size: doc[0]?.size,
+          name: doc[0]?.name,
+        });
+      },
+      onClose: () => uploadInvoiceModalRef.current?.dismiss(),
+    });
+
+    const onDeleteSuccess = () => {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: 'Message deleted successfully',
+          responseStatus: '',
+          type: ErrorVariants.SUCCESS,
+        })
+      );
+      onCloseModal();
+    };
+
+    const onDeleteError = () => {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: 'Failed to delete message',
+          responseStatus: '',
+          type: ErrorVariants.DANGER,
+        })
+      );
+      warningRef.current?.close();
+      onCloseModal();
+    };
+
+    const onDeleteMessage = () => {
+      deleteMessage(pubnub, envelope, onDeleteSuccess, onDeleteError);
+    };
+
+    const onPaymentAction = async (
+      type: 'confirm' | 'reject',
+      text: string
+    ) => {
+      const botMsgData: PaymentActionMessage = {
+        type,
+        intent: 'payment',
+        conversation: { id: customerId || '' },
+        channelId: channelId,
+        inviteId: customerId || '',
+        workspaceId: sellerWorkspaceId,
+        text,
+        paymentId: (data as PaymentMessage).paymentTransactionId,
+      };
+      const onSuccess = () => {
+        pubnub.addMessageAction(
+          {
+            channel: channelId,
+            messageTimetoken: timetoken as string,
+            action: {
+              type: `${type}Payment`,
+              value: messageId,
+            },
+          },
+          function (status, response) {
+            console.log(status, response);
+          }
+        );
+      };
+      await publishBotMessage(sellerWorkspaceId, botMsgData, onSuccess);
+      onCloseModal();
+    };
+
+    React.useImperativeHandle(ref, () => ({
+      openWarningModal: () => warningRef.current?.present(),
+      onForwardMessage: () => bottomSheetModalRef.current?.present(),
+      onCreateOrder: () => createOrderModalRef.current?.present(),
+      onCreateIssue: () => createIssueModalRef.current?.present(),
+      onUploadInvoice: () => uploadInvoiceModalRef.current?.present(),
+      onDownloadInvoice: () => invoiceDownloadModalRef?.current?.present(),
+      onZoomImage: (url: string) => {
+        setSelectedImage(url);
+        setIsOpenImageModal(true);
+      },
+      onCheckin: () => checkinModalRef.current?.present(),
+    }));
+
+    const MODAL_CONTENT: Partial<
+      Record<
+        MessageActionType,
+        {
+          heading: string;
+          content: string;
+          buttonText: string;
+          onPress: () => void;
+        }
+      >
+    > = {
+      delete: {
+        heading: 'Warning',
+        content: 'Do you want to delete this message?',
+        buttonText: 'Yes',
+        onPress: onDeleteMessage,
+      },
+      confirm_payment: {
+        heading: 'Confirm Payment',
+        content:
+          'Are you sure, you want to confirm payment? This action cannot be undone.',
+        buttonText: 'Confirm Payment',
+        onPress: () => onPaymentAction('confirm', 'Confirm Payment'),
+      },
+      reject_payment: {
+        heading: 'Reject Payment',
+        content:
+          'Are you sure, you want to reject payment? This action cannot be undone.',
+        buttonText: 'Reject Payment',
+        onPress: () => onPaymentAction('reject', 'Reject Payment'),
+      },
+    };
+
+    return (
+      <React.Fragment>
+        <WarningModal
+          ref={warningRef}
+          content={MODAL_CONTENT[action]?.content}
+          cancelButtonOnPress={() => {
+            warningRef.current?.close();
+            onCloseModal();
+          }}
+          primaryButtonOnPress={() => {
+            MODAL_CONTENT[action]?.onPress();
+            warningRef.current?.close();
+          }}
+          primaryButtonText={MODAL_CONTENT[action]?.buttonText}
+        />
+        <ForwardMessageBottomModal
+          ref={bottomSheetModalRef}
+          closeModal={() => {
+            bottomSheetModalRef.current?.close();
+            onCloseModal();
+          }}
+          envelope={envelope}
+        />
+        <CreateIssueModal
+          ref={createIssueModalRef}
+          envelope={envelope}
+          navigation={navigation}
+          closeModal={() => {
+            createIssueModalRef.current?.close();
+            onCloseModal();
+          }}
+        />
+        <ImageZoomModal
+          isOpen={isOpenImageModal}
+          onClose={() => setIsOpenImageModal(false)}
+          url={selectedImage}
+        />
+        <CreateOrderModal
+          ref={createOrderModalRef}
+          onClose={() => {
+            dispatch(closeChatActionDrawer());
+            createOrderModalRef.current?.close();
+          }}
+        />
+        <UploadMediaModal
+          ref={uploadInvoiceModalRef}
+          onDocumentOpen={onDocumentOpen}
+          onCameraOpen={onCameraOpen}
+          onGalleryOpen={onGalleryOpen}
+        />
+        <InvoiceDownloadModal
+          ref={invoiceDownloadModalRef}
+          onClose={() => {
+            invoiceDownloadModalRef?.current.close();
+            onCloseModal();
+          }}
+          invoices={[
+            {
+              invoiceId: (data as InvoiceMessage)?.invoiceId,
+              docNumber: (data as InvoiceMessage)?.invoiceNumber,
+            },
+          ]}
+        />
+        <CheckInModal ref={checkinModalRef} type={CheckinModalType.HOME_SCREEN} />
+      </React.Fragment>
+    );
+  }
+);

@@ -351,7 +351,7 @@ export const AccountScreen: React.FC<AccountStackNavProps<'AccountScreen'>> = ({
     {
       text: userDetails.data?.firstName ?? '',
       textStyle: [
-        globalStyles.poppinSemiBold20,
+        globalStyles.ttHovesDemiBold20,
         { color: colors['lightTheme'].textPrimary },
       ],
     },
@@ -360,14 +360,14 @@ export const AccountScreen: React.FC<AccountStackNavProps<'AccountScreen'>> = ({
         ? `+91 ${userDetails.data?.inviteDetails?.phone.slice(3)}`
         : '',
       textStyle: [
-        globalStyles.poppinRegular14,
+        globalStyles.ttHovesRegular14,
         { color: colors['lightTheme'].textSecondary },
       ],
     },
     {
       text: userDetails?.data?.email ?? '',
       textStyle: [
-        globalStyles.poppinRegular14,
+        globalStyles.ttHovesRegular14,
         { color: colors['lightTheme'].textSecondary },
       ],
     },
@@ -437,16 +437,10 @@ export const AccountScreen: React.FC<AccountStackNavProps<'AccountScreen'>> = ({
           <View style={[globalStyles.flexRowAlStartJcSpaceBetn]}>
             <PoweredBy
               containerStyle={[globalStyles.flexRowAlCenter, globalStyles.mL16]}
-              textStyle={[
-                UltimateConfig.APP === AppName.PHARMCONNECT
-                  ? globalStyles.poppinRegular12
-                  : globalStyles.poppinRegular10,
-                { color: colors['lightTheme'].textPrimary },
-              ]}
             />
             <Text
               style={[
-                globalStyles.poppinRegular14,
+                globalStyles.ttHovesRegular14,
                 globalStyles.mR16,
                 globalStyles.textAlignCenter,
                 { color: colors['lightTheme'].textPrimary, lineHeight: 34 },

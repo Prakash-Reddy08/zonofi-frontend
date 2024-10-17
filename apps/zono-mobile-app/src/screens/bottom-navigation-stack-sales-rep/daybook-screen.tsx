@@ -1,6 +1,6 @@
 import React from 'react';
 import { BottomNavigationSalesRepStackNavProps } from '../../navigation';
-import { View, Animated as RNAnimated } from 'react-native';
+import { View, Animated as RNAnimated, ActivityIndicator } from 'react-native';
 import {
   AppliedFilters,
   CheckInsView,
@@ -10,23 +10,34 @@ import {
   InviteUserType,
   InvoiceSearchModal,
   InvoiceView,
+  MoreOptionToolTipItem,
+  MoreOptionTootlip,
   OrdersScreenSearchModal,
   OrdersView,
+  PaymentSearchModal,
+  PaymentView,
   RNSmartFilter,
   Route,
+  SVGS,
   SceneMap,
   SortFilters,
   Strings,
   TabView,
   ZONOAPPROUTES,
   colors,
+  globalStyles,
+  useDownloadFile,
   useGetHeaderText,
 } from '@zonofi/zono-app';
 import {
   ListInputItemOptions,
   clearAppliedFilter,
   dispatch,
+  getAppliedFilters,
+  getSelectedFilterIds,
+  getSelectedPrincipalAccount,
   getTabsCurrentIndex,
+  getWorkspaceId,
   updateSearchKey,
   updateSelectedPrincipal,
   useAppSelector,
@@ -38,6 +49,8 @@ import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { useFocusEffect } from '@react-navigation/native';
 import { DatePickerModal } from 'react-native-paper-dates';
 import { isEqual } from 'lodash';
+import ReactNativeBlobUtil from 'react-native-blob-util';
+import Icon from 'react-native-easy-icon';
 const SLIDER_MARGIN = 25;
 const SLIDER_HEIGHT = 36;
 const SAFE_MARGINS = SLIDER_MARGIN * 2;
@@ -51,22 +64,106 @@ export const DayBookScreen: React.FC<
   });
   const [openDateRange, setOpenDateRange] = React.useState(false);
   const [datesChanged, setDatesChanged] = React.useState(false);
+  const [moreOptionsOpen, setMoreOptionsOpen] = React.useState(false);
   const headerTransparentOnScroll = new RNAnimated.Value(0);
-  const ordersScreenSearchFilterBottomSheetModalRef =
-    React.useRef<BottomSheetModal>(null);
+  const searchModalRef = React.useRef<BottomSheetModal>(null);
   const filterModalRef = React.useRef<BottomSheetModal>(null);
   const subHeaderText = useGetHeaderText().subHeaderText;
+  const downloadDirPath = ReactNativeBlobUtil.fs.dirs.DownloadDir;
+  const { downloadFile, isLoading } = useDownloadFile({
+    downloadFormat: 'pdf',
+    saveFilePath: downloadDirPath,
+    onClose: () => {},
+    onSuccess: () => setMoreOptionsOpen(false),
+  });
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+  const loggedInUserType = useGetLoggedInUserType();
+  const isSales = loggedInUserType === InviteUserType.SALES_LOWER;
+  const appliedFilters = useAppSelector(getAppliedFilters);
+  const orderCfaIds = getSelectedFilterIds(
+    appliedFilters,
+    ListInputItemOptions.cfa
+  );
+  const orderStatus = getSelectedFilterIds(
+    appliedFilters,
+    ListInputItemOptions.orderStatus
+  );
+
+  const moreOptionActionItems: MoreOptionToolTipItem[] = React.useMemo(
+    () => [
+      {
+        text: Strings.SHARE_ORDER_SUMMARY,
+        extraText: `Date: ${moment(dateRange.startDate).format(
+          'Do MMM'
+        )} - ${moment(dateRange.endDate).format('Do MMM')}`,
+        extraTextStyle: [globalStyles.mL38],
+        onPress: () => {
+          const fileName = `order-summary-${moment().toISOString()}`;
+          downloadFile({
+            filename: fileName,
+            method: 'POST',
+            url: 'hub/reports/api/v2/order-details-report/download',
+            body: {
+              sellerWorkspaceId:
+                loggedInUserType === 'distributor'
+                  ? selectedPrincipal.principalWorkspaceId
+                  : workspaceId,
+              startDate: `${moment(dateRange?.startDate).format(
+                'YYYY-MM-DD'
+              )}T00:00:00.000Z`,
+              endDate: moment(dateRange.endDate).format().toString(),
+              cfaIds: orderCfaIds,
+              status: orderStatus,
+            },
+            isShare: true,
+            shareTitle: Strings.SHARE_ORDER_SUMMARY,
+          });
+        },
+        icon: isLoading ? (
+          <ActivityIndicator color={colors['lightTheme'].primaryTextBlack} />
+        ) : (
+          <Icon
+            type="entypo"
+            name={'share'}
+            size={22}
+            color={colors['lightTheme'].primaryTextBlack}
+          />
+        ),
+      },
+      {
+        text: Strings.ASSIGN_TAGS,
+        icon: <SVGS.TagBlack />,
+        onPress: () => {
+          setMoreOptionsOpen(false);
+          // @ts-ignore
+          navigation.navigate(ZONOAPPROUTES.ORDER_STACK, {
+            screen: ZONOAPPROUTES.ORDER_TAG_ASSIGN_SCREEN,
+            params: {
+              dateRange,
+              appliedFilters,
+            },
+          });
+        },
+      },
+    ],
+    [
+      selectedPrincipal,
+      workspaceId,
+      isLoading,
+      dateRange,
+      orderStatus,
+      orderCfaIds,
+    ]
+  );
 
   const handlePresentModalPress = React.useCallback(() => {
     filterModalRef.current?.present();
   }, []);
 
   const handlePresentSearchModalPress = () => {
-    ordersScreenSearchFilterBottomSheetModalRef.current?.present();
+    searchModalRef.current?.present();
   };
-
-  const loggedInUserType = useGetLoggedInUserType();
-  const isSales = loggedInUserType === InviteUserType.SALES_LOWER;
 
   const onDismiss = React.useCallback(() => {
     setOpenDateRange(false);
@@ -134,20 +231,57 @@ export const DayBookScreen: React.FC<
   const currentTabConfig = useAppSelector(getTabsCurrentIndex);
   const currentTabIndex = currentTabConfig[ZONOAPPROUTES.ORDERS_SCREEN];
 
-  const FirstRoute = (props: { absoluteHeaderHeight: number }) => (
-    <OrdersView
-      paddingTop={props?.absoluteHeaderHeight}
-      navigate={navigateToOrderDetails}
-      dateRange={dateRange}
-      setDatesChanged={setDatesChanged}
-      datesChanged={datesChanged}
-      headerTransparentOnScroll={headerTransparentOnScroll}
-      parentScreenType={ZONOAPPROUTES.DAYBOOK_SCREEN}
-    />
+  const FirstRoute = React.useCallback(
+    (props: { absoluteHeaderHeight: number }) => (
+      <OrdersView
+        paddingTop={props?.absoluteHeaderHeight}
+        navigate={navigateToOrderDetails}
+        dateRange={dateRange}
+        setDatesChanged={setDatesChanged}
+        datesChanged={datesChanged}
+        headerTransparentOnScroll={headerTransparentOnScroll}
+        parentScreenType={ZONOAPPROUTES.DAYBOOK_SCREEN}
+      />
+    ),
+    [dateRange]
   );
 
-  const SecondRoute = (props: { absoluteHeaderHeight: number }) => {
-    if (isSales) {
+  const SecondRoute = React.useCallback(
+    (props: { absoluteHeaderHeight: number }) => {
+      if (isSales) {
+        return (
+          <CheckInsView
+            navigate={(id) => {}}
+            paddingTop={props?.absoluteHeaderHeight}
+            headerTransparentOnScroll={headerTransparentOnScroll}
+            dateRange={dateRange}
+          />
+        );
+      } else {
+        return (
+          <InvoiceView
+            paddingTop={props?.absoluteHeaderHeight}
+            dateRange={dateRange}
+            screen={'Daybook'}
+          />
+        );
+      }
+    },
+    [isSales, dateRange]
+  );
+
+  const ThirdRoute = React.useCallback(() => {
+    return (
+      <PaymentView
+        dateRange={dateRange}
+        datesChanged={datesChanged}
+        setDatesChanged={setDatesChanged}
+      />
+    );
+  }, [dateRange, datesChanged]);
+
+  const FourthRoute = React.useCallback(
+    (props: { absoluteHeaderHeight: number }) => {
       return (
         <CheckInsView
           navigate={(id) => {}}
@@ -156,64 +290,48 @@ export const DayBookScreen: React.FC<
           dateRange={dateRange}
         />
       );
+    },
+    [dateRange]
+  );
+
+  const renderScene = React.useMemo(() => {
+    let tempScene: any;
+    const commonRoutes = {
+      first: FirstRoute,
+      second: SecondRoute,
+    };
+
+    if (isSales) {
+      tempScene = SceneMap({
+        ...commonRoutes,
+      });
     } else {
-      return (
-        <InvoiceView
-          paddingTop={props?.absoluteHeaderHeight}
-          dateRange={dateRange}
-          screen={'Daybook'}
-        />
-      );
+      tempScene = SceneMap({
+        ...commonRoutes,
+        third: ThirdRoute,
+        fourth: FourthRoute,
+      });
     }
-  };
+    return tempScene;
+  }, [isSales, FirstRoute, SecondRoute, ThirdRoute, FourthRoute]);
 
-  const ThirdRoute = () => {
-    return <ComingSoonPlaceholder featureName={Strings.PAYMENTS} />;
-  };
-
-  const FourthRoute = (props: { absoluteHeaderHeight: number }) => {
-    return (
-      <CheckInsView
-        navigate={(id) => {}}
-        paddingTop={props?.absoluteHeaderHeight}
-        headerTransparentOnScroll={headerTransparentOnScroll}
-        dateRange={dateRange}
-      />
-    );
-  };
-
-  let renderScene: any;
-  const commonRoutes = {
-    first: FirstRoute,
-    second: SecondRoute,
-  };
-
-  if (isSales) {
-    renderScene = SceneMap({
-      ...commonRoutes,
-    });
-  } else {
-    renderScene = SceneMap({
-      ...commonRoutes,
-      third: ThirdRoute,
-      fourth: FourthRoute,
-    });
-  }
-
-  let salesSceneList: Route[] = [{ key: 'first', title: Strings.ORDERS }];
-  if (isSales) {
-    salesSceneList = [
-      ...salesSceneList,
-      { key: 'second', title: Strings.CHECKINS },
-    ];
-  } else {
-    salesSceneList = [
-      ...salesSceneList,
-      { key: 'second', title: Strings.INVOICES },
-      { key: 'third', title: Strings.PAYMENTS },
-      { key: 'fourth', title: Strings.CHECKINS },
-    ];
-  }
+  const salesSceneList: Route[] = React.useMemo(() => {
+    let tempRouteList: Route[] = [{ key: 'first', title: Strings.ORDERS }];
+    if (isSales) {
+      tempRouteList = [
+        ...tempRouteList,
+        { key: 'second', title: Strings.CHECKINS },
+      ];
+    } else {
+      tempRouteList = [
+        ...tempRouteList,
+        { key: 'second', title: Strings.INVOICES },
+        { key: 'third', title: Strings.PAYMENTS },
+        { key: 'fourth', title: Strings.CHECKINS },
+      ];
+    }
+    return tempRouteList;
+  }, [isSales]);
 
   const shouldShow =
     (isSales && currentTabIndex === 0) ||
@@ -234,16 +352,24 @@ export const DayBookScreen: React.FC<
     () =>
       isSales
         ? currentTabIndex === 0
-        : currentTabIndex === 0 || currentTabIndex === 1,
+        : currentTabIndex === 0 ||
+          currentTabIndex === 1 ||
+          currentTabIndex === 2,
     [isSales]
   );
+
+  const onMenuOptionClick = React.useCallback(() => {
+    setMoreOptionsOpen((prev) => !prev);
+  }, []);
+
   return (
     <View style={{ flex: 1 }}>
       <TabView
         currScreenName={ZONOAPPROUTES.ORDERS_SCREEN}
         SceneList={salesSceneList}
         renderScene={renderScene}
-        initialPagePosition={route?.params?.id || 0}
+        initialPagePosition={0}
+        routedPagePositon={route?.params?.id}
         tabBarConfig={{
           height: SLIDER_HEIGHT,
           safeMargins: SAFE_MARGINS,
@@ -266,14 +392,17 @@ export const DayBookScreen: React.FC<
           appliedFilterComponent: isShowAppliedFilter
             ? appliedFilterComponent
             : undefined,
+          onMenuOptionClick,
+          dateRange,
         }}
         headerProps={{
           headerText: Strings.DAYBOOK,
           showFilter: shouldShow,
           showSearch: shouldShow,
-          showCalender: currentTabIndex !== 2,
+          showCalender: true,
           showMenuDrawer: true,
           subHeaderText: subHeaderText,
+          showMenuOption: currentTabIndex === 0,
         }}
         viewBackgroundColor={colors['lightTheme'].background}
         headerTransparentOnScroll={headerTransparentOnScroll}
@@ -283,7 +412,7 @@ export const DayBookScreen: React.FC<
       {currentTabIndex === 0 && (
         <>
           <OrdersScreenSearchModal
-            ref={ordersScreenSearchFilterBottomSheetModalRef}
+            ref={searchModalRef}
             navigateToOrderDetails={navigateToOrderDetails}
             navigateToPoDetails={navigateToPODetails}
             placeholderText={Strings.SEARCH_BY_ORDER_PO_CO_NUMBER}
@@ -293,8 +422,9 @@ export const DayBookScreen: React.FC<
             ref={filterModalRef}
             listInputItemOptions={[
               ListInputItemOptions.cfa,
-              ListInputItemOptions.headDivision,
               ListInputItemOptions.orderStatus,
+              ListInputItemOptions.importSource,
+              ListInputItemOptions.Ztag,
             ]}
             sortFilters={[
               SortFilters.orderDateFilter,
@@ -306,12 +436,9 @@ export const DayBookScreen: React.FC<
           />
         </>
       )}
-      {!isSales && currentTabIndex === 1 && (
+      {!isSales && currentTabIndex == 1 && (
         <>
-          <InvoiceSearchModal
-            ref={ordersScreenSearchFilterBottomSheetModalRef}
-            dateRange={dateRange}
-          />
+          <InvoiceSearchModal ref={searchModalRef} dateRange={dateRange} />
           <RNSmartFilter
             ref={filterModalRef}
             listInputItemOptions={[
@@ -321,7 +448,15 @@ export const DayBookScreen: React.FC<
           />
         </>
       )}
-
+      {!isSales && currentTabIndex === 2 && (
+        <>
+          <PaymentSearchModal ref={searchModalRef} dateRange={dateRange} />
+          <RNSmartFilter
+            ref={filterModalRef}
+            listInputItemOptions={[ListInputItemOptions.paymentStatus]}
+          />
+        </>
+      )}
       <DatePickerModal
         locale="en"
         mode="range"
@@ -336,6 +471,14 @@ export const DayBookScreen: React.FC<
         onConfirm={onConfirm}
         saveLabel="apply"
         label="Select Range"
+      />
+      <MoreOptionTootlip
+        top={50}
+        showToolTip={moreOptionsOpen}
+        onClose={() => {
+          setMoreOptionsOpen(false);
+        }}
+        tooltipItems={moreOptionActionItems}
       />
     </View>
   );

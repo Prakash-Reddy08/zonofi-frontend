@@ -31,16 +31,12 @@ import {
   storeDataInAsyncStorage,
   useGetHeaderText,
   useMemberInvite,
+  usePackPressExitApp,
 } from '@zonofi/zono-app';
 import { isEmpty } from 'lodash';
 import moment from 'moment';
 import React, { useEffect } from 'react';
-import {
-  RefreshControl,
-  ScrollView,
-  StatusBar,
-  View,
-} from 'react-native';
+import { RefreshControl, ScrollView, StatusBar, View } from 'react-native';
 import {
   DatePickerModal,
   en,
@@ -70,9 +66,9 @@ export const SalesRepHomeScreen: React.FC<
     useMemberInvite(
       memberInviteWecomeRef,
       !isEmpty(channelMemberInviteUrl?.channelId)
-        ? channelMemberInviteUrl?.channelId
+        ? channelMemberInviteUrl?.channelId || ''
         : '',
-      userData?.inviteId,
+      userData?.inviteId || '',
       workspaceId,
       sellerWorkspaceId,
       true,
@@ -83,6 +79,9 @@ export const SalesRepHomeScreen: React.FC<
     startDate: moment().subtract(7, 'days').toString(),
     endDate: moment().endOf('day').toString(),
   });
+
+  // backpress to exit app
+  usePackPressExitApp();
 
   const onDismiss = React.useCallback(() => {
     setOpenDateRange(false);
@@ -253,7 +252,7 @@ export const SalesRepHomeScreen: React.FC<
       />
       <ChannelMemberInviteModal
         ref={memberInviteWecomeRef}
-        channelName={getChannelNameResponse?.data?.channelName}
+        channelName={getChannelNameResponse?.data?.channelName || ''}
         isLoading={acceptInviteResponse.isLoading}
         onClose={() => memberInviteWecomeRef.current?.close()}
         handleInviteAccept={handleInviteAccept}

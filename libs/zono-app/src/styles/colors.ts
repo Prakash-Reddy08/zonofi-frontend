@@ -1,6 +1,3 @@
-import Config from 'react-native-ultimate-config';
-import { AppName } from '../types';
-
 const common = {
   apricot: '#FEE2BE',
   boysenberryOpacity20: '#85307133',
@@ -17,6 +14,7 @@ const common = {
     secondColor: '#FFF1E2',
     thirdColor: '#FCF4FF',
   },
+  ashGray: '#BFBFBF',
   secondaryBlack: '#091E42',
   primaryTextBlack: '#091E42',
   secondaryTextBlack: '#172B4D',
@@ -36,6 +34,7 @@ const common = {
   midnightBlue: '#0E1723',
   vividBlue: '#0100ff',
   lightGray: '#D1D1D180',
+  lightAzure: '#6DA8FF',
   avatarRandomColors: [
     '#C8FAF9',
     '#E8D6FE',
@@ -119,6 +118,7 @@ const common = {
   royalPurple: '#4600AA',
   middleGreen: '#4F9E52',
   tropicteal: '#249F6C',
+  lightLimeGreen: '#E6FFAE',
   tropicteal87Opacity: '#249f6cde',
   champagnePink: '#F6DDD4',
   milkChocolate: '#8D532F',
@@ -161,6 +161,7 @@ const common = {
   darkCyan: '#098B9B',
   greySortOption: '#00000052',
   lightSlateGray: '#778093',
+  seaGreen: '#33C481',
   shadowWhiteGradient: {
     first: '#FCFCFC00',
     second: '#FAFAFA',
@@ -221,6 +222,11 @@ const common = {
   },
   aquaMist: '#C8FAF9',
   sereneBlue: '#DCF0FB',
+  pineGreen: '#186846',
+  tropicBlue: '#27B5CA',
+  aquaSky: '#27B8CB',
+  richBlack: '#212121',
+  paleIvory: '#F3EADF',
 };
 
 const zonoDigitalColors = {
@@ -344,128 +350,6 @@ const zonoDigitalColors = {
   ...common,
 };
 
-const pharmConnectColors = {
-  primary: common.deepSeaBlue,
-  header: common.deepSeaBlue,
-  headerSecondary: common.deepSeaBlue,
-  primaryOpacity80: 'rgba(18, 49, 166, 0.8)',
-  secondary: '#FFFFFF',
-  iconPrimary: common.white,
-  iconSecondary: common.white,
-  iconThree: common.white,
-  background: '#F1F2F4',
-  tertiary: '#EAEAEA',
-  textPrimary: '#000000',
-  textSecondary: '#808285',
-  textTertiary: '#FFFFFF',
-  textFour: '#0067FF',
-  textFive: '#FFFFFF',
-  textSix: common.brandiesBlue,
-  avatarText: '#081F42',
-  button: {
-    primary: common.deepSeaBlue,
-  },
-
-  homeScreenHeaderText: '#FFFFFF',
-  darkBlueGradient: {
-    firstColor: '#183FCD',
-    secondColor: '#1439BB',
-    thirdColor: common.deepSeaBlue,
-  },
-  secondaryGradient: {
-    primary: '#183FCD',
-    secondary: '#183FCD',
-    tertiary: common.deepSeaBlue,
-  },
-  authScreenColors: {
-    one: '#FFFFFF',
-    two: '#CED8FF',
-  },
-  moreOptionsButtonColors: {
-    one: '#0067FF',
-    two: '#DBD1F5',
-  },
-  principalSelectionScreenColors: {
-    first: '#FFFFFF',
-    two: '#FBAA2F',
-  },
-  homeScreen: {
-    backgroundGradient: {
-      first: common.deepSeaBlue,
-      second: '#FFFFFF',
-    },
-    header: common.deepSeaBlue,
-    backgroundColor: common.deepSeaBlue,
-  },
-  screenTabHeaderColors: {
-    tabsTextColor: common.crayolaBlue,
-    tabSliderTextColor: common.crayolaBlue,
-    tabViewBackgroundColor: common.brightGrayOpacity70,
-    tabSliderBackgroundColor: common.white,
-    tabViewTextColor: common.white,
-  },
-  onBoardingScreen: {
-    acitiveDot: common.persianBlue,
-  },
-  splashScreen: {
-    backgroundGradient: {
-      one: common.deepSeaBlue,
-      two: common.lavenderBlue,
-      three: common.white,
-    },
-  },
-  principalSelectionScreen: {
-    statusBackground: common.deepSaffron,
-    backgroundGradient: {
-      one: common.white,
-      two: common.deepSaffron,
-    },
-  },
-  guidedToursGraidientColor: {
-    one: common.lavenderBlue,
-    two: common.white,
-  },
-  tourColor: common.persianBlue,
-  errorButtonGradient: {
-    one: common.steelBlue,
-    two: common.japaneseIndigo,
-  },
-  filter: {
-    clearAll: common.brandiesBlue,
-    selected: common.crayolaBlue,
-  },
-  tabBar: {
-    active: common.deepSeaBlue,
-    inActive: common.davysGrey,
-  },
-  danger: common.red,
-  cart: {
-    button: {
-      primary: common.deepSeaBlue,
-    },
-  },
-  chat: {
-    left: {
-      headerName: '#986600',
-      headerBg: common.breeze,
-      background: common.cloudedPearl,
-      text: common.black,
-      time: '#758195',
-    },
-    right: {
-      headerName: '#091E42',
-      headerBg: common.grey50Opacity,
-      background: '#DBE9FF',
-      text: '#091E42',
-      time: '#758195',
-    },
-  },
-  ...common,
-};
-
 export const colors = {
-  lightTheme:
-    Config.APP === AppName.PHARMCONNECT
-      ? pharmConnectColors
-      : zonoDigitalColors,
+  lightTheme: zonoDigitalColors,
 };

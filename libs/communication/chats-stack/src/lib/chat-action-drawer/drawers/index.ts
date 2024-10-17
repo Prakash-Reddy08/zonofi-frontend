@@ -12,3 +12,6 @@ export * from './send-payment-link';
 export * from './send-template/chat-action-send-template-drawer';
 export * from './view-payment';
 export * from './create-campaigns';
+export * from './send-prices-drawer/chat-action-send-prices-drawer-new';
+export * from './create-dispatch-note/create-dispatch-note';
+export * from './view-issue-thread/chat-action-view-issue-thread';

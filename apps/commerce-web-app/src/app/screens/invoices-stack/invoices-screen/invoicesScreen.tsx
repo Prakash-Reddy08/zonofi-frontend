@@ -42,6 +42,8 @@ import {
   AppliedSmartFilterView,
 } from '@zonofi/seller-design-system';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
+import './invoice.scss';
+import DispatchNoteScreen from '../dispatch-note/dispatch-note-screen';
 interface searchInvoice {
   workspaceId: string;
   searchKey: string;
@@ -83,11 +85,12 @@ export const InvoicesScreen: React.FC = () => {
     }
   }, [invoicesResponse]);
   const [pageNo, setPageNo] = useState(1);
-  const [sortBy, setSortBy] = useState('createdDate');
+  const [sortBy, setSortBy] = useState('invoiceDate');
   const searchText = useAppSelector(getSearchKey);
   const [startRecord, setStartRecord] = useState(0);
   const [endRecord, setEndRecord] = useState(20);
   const [totalCount, setTotalCount] = useState(0);
+  const [selectedTab, setSelectedTab] = useState(0);
 
   const [dateSelectionRange, setDateSelectionRange] = useState({
     startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
@@ -300,157 +303,212 @@ export const InvoicesScreen: React.FC = () => {
     .map((filteredKey) => ({ ...columnConfig[filteredKey], key: filteredKey }));
 
   return (
-    <LinearGradient
-      colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
-      start={{ y: 0.0, x: 0.0 }}
-      end={{ y: 1.0, x: 0.0 }}
+    <div
       style={{
-        width: '100%',
+        display: 'flex',
+        flexDirection: 'column',
         overflow: 'hidden',
-        height: '100%',
+        flex: 1,
       }}
     >
-      <View
-        style={[
-          styles.summaryCard,
-          {
-            margin: 8,
-          },
-        ]}
-      >
-        <Text
+      <div className="invoice-header">
+        <div
+          className="invoice-tab"
+          onClick={() => setSelectedTab(0)}
           style={{
-            fontSize: 20,
-            color: theme.enableEdit ? '#9295A5' : theme.text.primary,
-            fontFamily: theme.fontConfig.semiBold.fontFamily,
-            marginLeft: 10,
+            borderBottom: `${selectedTab === 0 ? '2px solid #2C9AD9' : ''}`,
           }}
         >
-          Invoices
-        </Text>
-        <InvoiceSummaryCardGroup summaryData={summaryData} />
-      </View>
-      <LinearGradient
-        colors={[
-          theme.table.linearGradient.primary,
-          theme.table.linearGradient.secondary,
-        ]}
-        start={{ y: 0.0, x: 0.0 }}
-        end={{ y: 1.0, x: 0.0 }}
-        style={{
-          height: '100%',
-          marginHorizontal: 8,
-          borderRadius: 4,
-        }}
-      >
-        <View style={{ paddingHorizontal: 20, paddingVertical: 4 }}>
-          <CustomHeader
-            left={[]}
-            right={[
-              'search',
-              'filter',
-              'columns',
-              'calendar',
-              'other',
-              'pagination',
-            ]}
-            filter={{
-              listInputItemOptions:
-                loggedInUserType === 'distributor'
-                  ? [ListInputItemOptions.invoiceStatus]
-                  : [
-                      ListInputItemOptions.invoiceStatus,
-                      ListInputItemOptions.cfaPrincipalCustomers,
-                    ],
-              stringInputItemOptions: [],
+          <span
+            style={{
+              ...theme.fontConfig.semiBold,
+              fontSize: '16px',
+              color: selectedTab === 0 ? '#2C9AD9' : '#626F86',
             }}
-            calendar={{
-              dateSelectionRange: dateSelectionRange,
-              setDateSelectionRange: setDateSelectionRange,
-              open: openCalender,
-              setOpen: setOpenCalender,
+          >
+            Invoices
+          </span>
+        </div>
+        <div
+          className="invoice-tab"
+          onClick={() => setSelectedTab(1)}
+          style={{
+            borderBottom: `${selectedTab === 1 ? '2px solid #2C9AD9' : ''}`,
+            marginBottom: `${selectedTab === 1 && '0px'}`,
+          }}
+        >
+          <span
+            style={{
+              ...theme.fontConfig.semiBold,
+              fontSize: '16px',
+              color: selectedTab === 1 ? '#2C9AD9' : '#626F86',
             }}
-            pagination={{
-              startRecord: startRecord,
-              endRecord: endRecord,
-              totalRecords: totalCount,
-              setPageNo: setPageNo,
-              pageNo: pageNo,
-              lastPage: Math.ceil(totalCount / pageSize),
-              pageSize: pageSize,
-              setPageSize: onSelectPage,
-            }}
-            search={{
-              renderSearchCard: renderSearchCard,
-              handleKeyEnter: handleKeyEnter,
-              showSearchCard: showSearchCard,
-              searchData: searchResponse?.data?.invoices ?? [],
-              isLoading: searchResponse?.isLoading,
-              onCancelSearch: () => dispatch(updateSearchKey('')),
-              placeholderText: 'Search by customer name, Invoice Number',
-            }}
-            columnsFilter={{
-              columns: additionalColumns,
-              setColumns: (val) => {
-                dispatch(
-                  updateColumnToggleState({
-                    key: `${loginType}Invoice`,
-                    toggleColumn: val.key,
-                  })
-                );
+          >
+            Dispatch Note
+          </span>
+        </div>
+      </div>
+      {selectedTab === 0 ? (
+        <LinearGradient
+          colors={[
+            theme.linearGradient.primary,
+            theme.linearGradient.secondary,
+          ]}
+          start={{ y: 0.0, x: 0.0 }}
+          end={{ y: 1.0, x: 0.0 }}
+          style={{
+            width: '100%',
+            overflow: 'hidden',
+            height: '100%',
+          }}
+        >
+          <View
+            style={[
+              styles.summaryCard,
+              {
+                margin: 8,
               },
-            }}
-          />
-          <AppliedSmartFilterView />
-        </View>
-
-        <View
-          style={{
-            borderRadius: 4,
-            zIndex: -2,
-            height: '79%',
-          }}
-        >
-          {invoicesResponse?.isFetching || searchEnterResponse?.isFetching ? (
-            <View
-              // @ts-ignore
-              style={{ height: '72vh' }}
+            ]}
+          >
+            <Text
+              style={{
+                fontSize: 20,
+                color: theme.enableEdit ? '#9295A5' : theme.text.primary,
+                fontFamily: theme.fontConfig.semiBold.fontFamily,
+                marginLeft: 10,
+              }}
             >
-              <TableSkeleton
-                // columnCount={Object?.keys(columnConfig)?.length}
-                columnCount={5}
+              Invoices
+            </Text>
+            <InvoiceSummaryCardGroup summaryData={summaryData} />
+          </View>
+          <LinearGradient
+            colors={[
+              theme.table.linearGradient.primary,
+              theme.table.linearGradient.secondary,
+            ]}
+            start={{ y: 0.0, x: 0.0 }}
+            end={{ y: 1.0, x: 0.0 }}
+            style={{
+              height: '100%',
+              overflow: 'hidden',
+              marginHorizontal: 8,
+              borderRadius: 4,
+            }}
+          >
+            <View style={{ paddingHorizontal: 20, paddingVertical: 4 }}>
+              <CustomHeader
+                left={[]}
+                right={[
+                  'search',
+                  'filter',
+                  'columns',
+                  'calendar',
+                  'other',
+                  'pagination',
+                ]}
+                filter={{
+                  listInputItemOptions:
+                    loggedInUserType === 'distributor'
+                      ? [ListInputItemOptions.invoiceStatus]
+                      : [
+                          ListInputItemOptions.invoiceStatus,
+                          ListInputItemOptions.cfaPrincipalCustomers,
+                        ],
+                  stringInputItemOptions: [],
+                }}
+                calendar={{
+                  dateSelectionRange: dateSelectionRange,
+                  setDateSelectionRange: setDateSelectionRange,
+                  open: openCalender,
+                  setOpen: setOpenCalender,
+                }}
+                pagination={{
+                  startRecord: startRecord,
+                  endRecord: endRecord,
+                  totalRecords: totalCount,
+                  setPageNo: setPageNo,
+                  pageNo: pageNo,
+                  lastPage: Math.ceil(totalCount / pageSize),
+                  pageSize: pageSize,
+                  setPageSize: onSelectPage,
+                }}
+                search={{
+                  renderSearchCard: renderSearchCard,
+                  handleKeyEnter: handleKeyEnter,
+                  showSearchCard: showSearchCard,
+                  searchData: searchResponse?.data?.invoices ?? [],
+                  isLoading: searchResponse?.isLoading,
+                  onCancelSearch: () => dispatch(updateSearchKey('')),
+                  placeholderText: 'Search by customer name, Invoice Number',
+                }}
+                columnsFilter={{
+                  columns: additionalColumns,
+                  setColumns: (val) => {
+                    dispatch(
+                      updateColumnToggleState({
+                        key: `${loginType}Invoice`,
+                        toggleColumn: val.key,
+                      })
+                    );
+                  },
+                }}
               />
+              <AppliedSmartFilterView />
             </View>
-          ) : listData?.length > 0 ? (
-            <InvoicesList
-              invoicesList={listData ?? []}
-              columnConfig={columnConfig}
-              sortDirection={sortDirection}
-              setSortDirection={setSortDirection}
-              setSelectedIds={setSelectedInvoiceIds}
-              selectedIds={selectedInvoiceIds}
-              setSortBy={setSortBy}
-              handleNavigate={navigateDetailPage}
-              selectedInvoiceIds={selectedInvoiceIds}
-            />
-          ) : (
-            <EmptyView
-              image={SVGS.NoSchemeIcon}
-              header={'No invoices available.'}
-              subHeader={''}
-              minHeight={'75vh'}
-            />
-          )}
-        </View>
 
-        {selectedInvoiceIds?.length > 0 && (
-          <InvoiceDownloadAction
-            selectedInvoiceIds={selectedInvoiceIds}
-            isFooter={true}
-          />
-        )}
-      </LinearGradient>
-    </LinearGradient>
+            <View
+              style={{
+                borderRadius: 4,
+                zIndex: -2,
+                height: '79%',
+              }}
+            >
+              {invoicesResponse?.isFetching ||
+              searchEnterResponse?.isFetching ? (
+                <View
+                  // @ts-ignore
+                  style={{ height: '72vh' }}
+                >
+                  <TableSkeleton
+                    // columnCount={Object?.keys(columnConfig)?.length}
+                    columnCount={5}
+                  />
+                </View>
+              ) : listData?.length > 0 ? (
+                <InvoicesList
+                  invoicesList={listData ?? []}
+                  columnConfig={columnConfig}
+                  sortDirection={sortDirection}
+                  setSortDirection={setSortDirection}
+                  setSelectedIds={setSelectedInvoiceIds}
+                  selectedIds={selectedInvoiceIds}
+                  setSortBy={setSortBy}
+                  handleNavigate={navigateDetailPage}
+                  selectedInvoiceIds={selectedInvoiceIds}
+                />
+              ) : (
+                <EmptyView
+                  image={SVGS.NoSchemeIcon}
+                  header={'No invoices available.'}
+                  subHeader={''}
+                  minHeight={'75vh'}
+                />
+              )}
+            </View>
+
+            {selectedInvoiceIds?.length > 0 && (
+              <InvoiceDownloadAction
+                selectedInvoiceIds={selectedInvoiceIds}
+                isFooter={true}
+              />
+            )}
+          </LinearGradient>
+        </LinearGradient>
+      ) : (
+        <DispatchNoteScreen />
+      )}
+    </div>
   );
 };
 

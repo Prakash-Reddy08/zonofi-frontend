@@ -107,7 +107,11 @@ export const transformSchema = templateSchemaV2.transform((template) => {
 
 export const noIntentTemplateSchema = z.record(
   z.string(),
-  z.object({ url: z.string(), caption: z.string(), filename: z.string() })
+  z.object({
+    url: z.string(),
+    caption: z.string(),
+    filename: z.string().optional(),
+  })
 );
 
 export const messageTemplateSchema = z.record(z.string(), templateSchema);

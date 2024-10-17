@@ -2,6 +2,8 @@ import React from 'react';
 import { usePubNub } from 'pubnub-react';
 import {
   TrackEventType,
+  closeChatActionDrawer,
+  dispatch,
   getChatActionDrawer,
   getCurrentChannel,
   getSelectedPrincipalAccount,
@@ -9,7 +11,6 @@ import {
   getWorkspaceId,
   useAppSelector,
   useTrackEventMutation,
-  MessageType,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import uuid from 'react-native-uuid';
@@ -26,10 +27,13 @@ import {
   ChatDrawerForCreateOrder,
   ChatDrawerForSendTemplate,
   ChatDrawerForCreateCampaign,
+  ChatActionSendPriceListDrawer,
 } from './drawers';
 import './chat-action-drawer.scss';
-import { ChatActionType, MessagePayload } from '@zonofi/common';
-import { usePublishMessage } from '@zonofi/chats-web';
+import { ChatActionType, MessagePayload, MessageType } from '@zonofi/common';
+import { usePublishMessage } from '@zonofi/chats-common';
+import CreateDispatchNote from './drawers/create-dispatch-note/create-dispatch-note';
+import { DispatchNoteDetailDrawer } from '@zonofi/shared';
 
 export const ChatActionDrawer: React.FC = () => {
   const pubnub = usePubNub();
@@ -116,13 +120,13 @@ export const ChatActionDrawer: React.FC = () => {
   };
 
   switch (type) {
-    case ChatActionType.SEND_PRICES:
-      return (
-        <ChatActionPricesDrawer
-          publishMessage={onPublishMessage}
-          suggestions={suggestions}
-        />
-      );
+    // case ChatActionType.SEND_PRICES:
+    //   return (
+    //     <ChatActionPricesDrawer
+    //       publishMessage={onPublishMessage}
+    //       suggestions={suggestions}
+    //     />
+    //   );
     case ChatActionType.SEND_INVOICES:
       return <ChatActionInvoicesDrawer publishMessage={onPublishMessage} />;
     case ChatActionType.SEND_SCHEMES:
@@ -151,6 +155,25 @@ export const ChatActionDrawer: React.FC = () => {
       return <ChatDrawerForSendTemplate publishMessage={onPublishMessage} />;
     case ChatActionType.REVIEW_PAYMENT_INVOICE:
       return <ChatActionReviewInvoiceDrawer />;
+    case ChatActionType.SEND_PRICE_LIST:
+      return (
+        <ChatActionSendPriceListDrawer
+        // suggestions={suggestions ?? ['']}
+        // publishMessage={onPublishMessage}
+        />
+      );
+    case ChatActionType.CREATE_DISPATCH_NOTES:
+      return <CreateDispatchNote />;
+    // case ChatActionType.VIEW_ISSUE_THREAD:
+    //   return <div />;
+    case ChatActionType.VIEW_DISPATCH_NOTE:
+      return (
+        <DispatchNoteDetailDrawer
+          dispatchId={actionDrawer?.entityId || ''}
+          open={actionDrawer.open}
+          onClose={() => dispatch(closeChatActionDrawer())}
+        />
+      );
     default:
       return null;
   }

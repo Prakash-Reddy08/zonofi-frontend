@@ -1,10 +1,5 @@
 import { createDrawerNavigator } from '@react-navigation/drawer';
 import {
-  useGetAllChannelsMetaData,
-  useGetUnreadMessageCount,
-} from '@zonofi/pubnub-common';
-import {
-  ChannelTypeEnum,
   dispatch,
   getUserData,
   getWorkspace,
@@ -13,7 +8,6 @@ import {
   updateUnreadMessageCount,
   upsertChannel,
   useGetLoggedInUserType,
-  ChannelMetadata,
 } from '@zonofi/seller-rtk-store';
 import {
   ACTUAL_WIDTH,
@@ -27,7 +21,11 @@ import React from 'react';
 import { BottomNavigationSalesRepStack } from './bottom-navigation-stack-sales-rep';
 import { SideDrawerStackParamList } from './stack-param-list';
 import { ZonoDistributorBottomNavigationStack } from './zono-distributor-bottom-navigation-stack';
-import { usePubnubListener } from '@zonofi/chats-native';
+import {
+  usePubnubListener,
+  useGetUnreadMessageCount,
+  useGetAllChannelsMetaData,
+} from '@zonofi/chats-common';
 
 export const SideDrawerStack: React.FC = () => {
   const Drawer = createDrawerNavigator<SideDrawerStackParamList>();
@@ -67,29 +65,16 @@ export const SideDrawerStack: React.FC = () => {
   );
 
   React.useEffect(() => {
-    dispatch(updateUnreadMessageCount(unreadMessages));
-  }, [unreadMessages]);
-
-  React.useEffect(() => {
-    if (!isDistributor) {
-      dispatch(upsertChannel(channelMetadata));
-    } else {
-      const updatedChannelMetaData: Record<string, ChannelMetadata> = {};
-      for (const channel in channelMetadata) {
-        const currentChannel = channelMetadata[channel];
-        if (currentChannel.type === ChannelTypeEnum.CUSTOMERTHREAD) {
-          const principal = workspace?.principal?.find(
-            (x) => x.principalWorkspaceId === currentChannel.sellerWorkspaceId
-          );
-          currentChannel.channelName =
-            principal?.spaceName || currentChannel.channelName;
-          currentChannel.profilePic = principal?.profilePic;
-        }
-        updatedChannelMetaData[channel] = currentChannel;
-      }
-      dispatch(upsertChannel(updatedChannelMetaData));
+    for (const chId in unreadMessages) {
+      const channel = {
+        ...channelMetadata[chId],
+        unreadCount: unreadMessages[chId].count,
+      };
+      channelMetadata[chId] = channel;
     }
-  }, [channelMetadata]);
+    dispatch(upsertChannel(channelMetadata));
+    dispatch(updateUnreadMessageCount(unreadMessages));
+  }, [channelMetadata, unreadMessages]);
 
   return (
     <Drawer.Navigator
@@ -100,6 +85,8 @@ export const SideDrawerStack: React.FC = () => {
           backgroundColor: colors['lightTheme'].white,
           borderBottomRightRadius: 16,
           borderTopRightRadius: 16,
+          borderRightWidth: 6,
+          borderRightColor: colors['lightTheme'].teal,
         },
       }}
       drawerContent={(props) => <MainSideDrawer {...props} />}

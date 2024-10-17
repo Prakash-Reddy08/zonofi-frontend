@@ -9,10 +9,10 @@ import {
 import { invoiceSchema } from './invoice-message';
 import { paymentSchema } from './payment-schema';
 import { pngcmSchema } from './pngcm-schema';
-import {
-  invoiceListItemSchema,
-  pricelistItemSchema,
-} from './list-message-schema';
+import { invoiceListItemSchema } from './list-message-schema';
+import { campaignSchema } from './campaign-schema';
+import { interactiveSchema } from './interactive-template-schema';
+import { priceListMessageSchema } from './price-list-message-schema';
 
 const actionSchema = z.object({
   uuid: z.string(),
@@ -59,8 +59,6 @@ export const paymentMessageSchema = paymentSchema.extend({
 
 export const invoiceListMessageSchema = z.array(invoiceListItemSchema);
 
-export const priceListMessageSchema = z.array(pricelistItemSchema);
-
 export const mediaSchema = z.object({
   _id: z.string(),
   name: z.string(),
@@ -71,15 +69,29 @@ export const mediaSchema = z.object({
   text: z.string().optional(),
 });
 
-const messagePayloadSchema = (dataSchema: z.ZodTypeAny) =>
+export const textSchema = z.string();
+
+export const msgReferenceSchema = z.object({
+  channel: z.string(),
+  messageId: z.string(),
+});
+
+const msgTemplateSchema = z
+  .union([messageTemplateSchema, noIntentTemplateSchema])
+  .optional();
+
+const messagePayloadSchema = (
+  dataSchema: z.ZodTypeAny,
+  template: z.ZodTypeAny = msgTemplateSchema
+) =>
   z.object({
     medium: z.string().optional(),
     _v: z.number().optional(),
     sId: z.string(),
     cAt: z.union([z.number(), z.string()]).optional(),
-    source: z.string(),
+    source: z.string().optional(),
     chnType: z.string().optional(),
-    text: z.string().optional(),
+    text: textSchema.optional(),
     buyerDetails: buyerDetailsSchema.optional(),
     sellerDetails: buyerDetailsSchema.optional(),
     _id: z.string(),
@@ -91,9 +103,7 @@ const messagePayloadSchema = (dataSchema: z.ZodTypeAny) =>
     status: z.string().optional(),
     productNotFound: z.boolean().optional(),
     token: z.string().optional(),
-    template: z
-      .union([messageTemplateSchema, noIntentTemplateSchema])
-      .optional(),
+    template: template,
     data: dataSchema.optional(),
     media: z.array(mediaSchema).optional(),
     fileUrl: z.string().optional(),
@@ -102,6 +112,7 @@ const messagePayloadSchema = (dataSchema: z.ZodTypeAny) =>
     pn_gcm: pngcmSchema.optional(),
     sType: messageTypeSchema.optional(),
     inviteId: z.string().optional(),
+    conversation: z.object({ id: z.string() }).optional(),
   });
 
 export const messagePayload = z.union([
@@ -119,6 +130,18 @@ export const messagePayload = z.union([
   }),
   messagePayloadSchema(invoiceListMessageSchema).extend({
     type: z.literal(MessageType.INVOICE_LIST),
+  }),
+  messagePayloadSchema(campaignSchema).extend({
+    type: z.literal(MessageType.CAMPAIGN),
+  }),
+  messagePayloadSchema(msgReferenceSchema).extend({
+    type: z.union([
+      z.literal(MessageType.FORWARD),
+      z.literal(MessageType.ISSUE),
+    ]),
+  }),
+  messagePayloadSchema(z.undefined(), interactiveSchema).extend({
+    type: z.literal(MessageType.INTERACTIVE),
   }),
   messagePayloadSchema(z.undefined()).extend({
     type: messageTypeSchema,

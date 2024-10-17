@@ -5,13 +5,14 @@ import App from './app/App';
 import NewRelic from 'newrelic-react-native-agent';
 import * as appVersion from '../package.json';
 import { Platform } from 'react-native';
+import { getConfigValue } from '@zonofi/common';
 
 let appToken;
 
 if (Platform.OS === 'ios') {
   appToken = '<YOUR_IOS_TOKEN>';
 } else {
-  appToken = 'AAd11b3aace2d9f0dfcae7cfc5013ccbca2ed13df4-NRMA';
+  appToken = getConfigValue('NEW_RELIC_ANDROID_TOKEN');
 }
 
 const agentConfiguration = {
@@ -52,10 +53,13 @@ const agentConfiguration = {
   // crashCollectorAddress: ""
 };
 
-try {
-  NewRelic.startAgent(appToken, agentConfiguration);
-  NewRelic.setJSAppVersion(appVersion.version);
-} catch (err) {
-  console.error('Failed to start New Relic agent', err);
+if (!__DEV__) {
+  try {
+    NewRelic.startAgent(appToken, agentConfiguration);
+    NewRelic.setJSAppVersion(appVersion.version);
+  } catch (err) {
+    console.error('Failed to start New Relic agent', err);
+  }
 }
+
 AppRegistry.registerComponent('Zotok', () => App);

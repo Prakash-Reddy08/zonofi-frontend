@@ -1,10 +1,5 @@
 import React, { Ref, useState } from 'react';
-import {
-  TouchableOpacity,
-  View,
-  Dimensions,
-  ActivityIndicator,
-} from 'react-native';
+import { TouchableOpacity, View, ActivityIndicator } from 'react-native';
 import {
   BottomSheetModal,
   BottomSheetView,
@@ -45,11 +40,10 @@ interface CreateOrderModalProps {
 
 // Configuration object for ImagePicker
 const imagePickerConfig = {
-  width: ACTUAL_WIDTH * 0.5,
-  height: ACTUAL_WIDTH * 0.5,
-  cropping: false,
+  cropping: true,
   freeStyleCropEnabled: true,
   mediaType: 'photo',
+  compressImageQuality: 0.5,
 };
 
 export const CreateOrderModal = React.forwardRef(
@@ -131,8 +125,17 @@ export const CreateOrderModal = React.forwardRef(
       }
     };
 
-    const uploadSuccess = (success: any) => {
+    const uploadSuccess = (successRes: any) => {
       onModalClose();
+      // @ts-ignore
+      navigation.navigate(ZONOAPPROUTES.ORDER_STACK, {
+        screen: ZONOAPPROUTES.ORDER_DETAILS_SCREEN,
+        params: {
+          fromCreateOrder: true,
+          orderId: successRes?.id,
+          customerId: successRes?.customerId,
+        },
+      });
     };
 
     const onUploadError = (error: any) => {
@@ -151,14 +154,14 @@ export const CreateOrderModal = React.forwardRef(
       try {
         dispatch(
           updateSelectedPrincipal({
-            customerName: '',
+            customerName: channel?.customerName,
             id: channel.id,
             inviteId: channel.customerId,
             principalWorkspaceId: channel.sellerWorkspaceId,
-            spaceName: '',
+            spaceName: channel?.companyName,
             workspaceId: channel.workspaceId,
-            profilePic: '',
-            customerCode: '',
+            profilePic: channel?.customerInfo?.profilePic,
+            customerCode: channel?.customerInfo?.customerCode,
           })
         );
         onModalClose();
@@ -281,7 +284,7 @@ export const CreateOrderModal = React.forwardRef(
             { backgroundColor: colors['lightTheme'].background },
           ]}
         >
-          <View style={[globalStyles.pH16, globalStyles.mB16]}>
+          <View style={[globalStyles.pH12, globalStyles.mB16]}>
             <TouchableOpacity onPress={onClose}>
               <Text
                 style={[

@@ -1,4 +1,3 @@
-import { SVGS } from '@zonofi/commerce-design-system';
 import { ChatActionType, getFormattedAmount } from '@zonofi/common';
 import { EmptyView } from '@zonofi/seller-design-system';
 import {
@@ -27,6 +26,7 @@ import { TailSpin } from 'react-loader-spinner';
 import { formatTime } from '../thread-orders/thread-orders';
 import './styles.scss';
 import Icon from 'react-native-easy-icon';
+import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
 
 interface ThreadInvoiceProps {
   goBack: () => void;
@@ -111,7 +111,7 @@ export const getThreadInvoiceItem = (
           }}
         >
           <img
-            src={SHARED_SVGS.InvoiceIcon}
+            src={COMMS_SVGS.ChatAvatarInvoice}
             alt=""
             style={{ height: 24, width: 24, ...globalStyles.mR8 }}
           />
@@ -262,7 +262,7 @@ export const ThreadInvoices: React.FC<ThreadInvoiceProps> = ({ goBack }) => {
         ) : invoicesResponse?.data?.invoices?.length === 0 ? (
           <div style={{ height: '95vh', ...globalStyles.displayFlex }}>
             <EmptyView
-              image={SVGS.NoProducts}
+              image={COMMS_SVGS.EmptyTable}
               header={'Sorry, we couldn’t find any Invoices'}
               subHeader={''}
             />

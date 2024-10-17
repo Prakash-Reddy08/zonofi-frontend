@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   ChatActionDrawer,
   ForwardMessage,
@@ -12,7 +12,6 @@ import {
   MultiToastType,
   updateActionToastData,
   dispatch,
-  getUnreadMesssageCount,
   updateUnreadMessageCount,
   updateSelectedMessage,
   useGetLoggedInUserType,
@@ -23,64 +22,96 @@ import {
   useDownloadOrderInvoiceMutation,
   closeChatActionDrawer,
   PaymentActionMessage,
+  updateChatActionDrawer,
+  getChatActionDrawer,
+  IssueStatus,
+  getChannelUnreadMesssageCount,
 } from '@zonofi/seller-rtk-store';
+import { Conversation } from '@zonofi/chats-web';
 import {
-  Conversation,
+  usePublishMessage,
   deleteMessage,
   useCreateIssueThread,
   useGetCurrentChannelData,
-  usePublishMessage,
-} from '@zonofi/chats-web';
-import { ALL_ROUTES, getDocumentAsync, WarningModal } from '@zonofi/shared';
+  useGetIssueThreadsByCustomer,
+} from '@zonofi/chats-common';
+import {
+  ALL_ROUTES,
+  CustomSvg,
+  getDocumentAsync,
+  globalStyles,
+  SelectedTabEnum,
+  SHARED_SVGS,
+  ThemeContext,
+  ToastType,
+  TostMsg,
+  WarningModal,
+} from '@zonofi/shared';
 import { usePubNub } from 'pubnub-react';
 import { AddThreadMembers } from '@zonofi/comms-channels-stack';
 import { useNavigate } from 'react-router-dom';
 import {
+  ChatActionType,
   FileUploadOutput,
   InvoiceMessage,
   MessageActionType,
   PaymentMessage,
 } from '@zonofi/common';
+import { Tooltip } from '@mui/material';
+import { Toast } from '@zonofi/seller-design-system';
+import './coonverstion-view.scss';
 
 interface ConversationProps {
-  setDetailsDrawer: (val?: boolean) => void;
+  setDetailsDrawer: (val: boolean) => void;
   addCustomerModal?: () => void;
+  isBackShow?: boolean;
 }
 
 export const ConversationView: React.FC<ConversationProps> = ({
   setDetailsDrawer,
-  addCustomerModal,
+  isBackShow,
 }) => {
   const pubnub = usePubNub();
   const { publishBotMessage } = usePublishMessage();
+  const { theme } = React.useContext(ThemeContext);
   const navigate = useNavigate();
   const {
     channelId,
-    isActive,
-    isMyIssue,
     sellerWorkspaceId,
     type,
     customerId,
-    isChannel,
+    channelName,
+    issueStatus,
   } = useGetCurrentChannelData();
-  const [updateThread] = useUpdateThreadStateMutation();
+  const [updateThread, updateThreadResponse] = useUpdateThreadStateMutation();
   const [downloadInvoiceAPI, downloadInvoiceAPIResponse] =
     useDownloadOrderInvoiceMutation();
+  const actionDrawer = useAppSelector(getChatActionDrawer);
 
   const onUpdateThread = () => {
     updateThread({
       sellerWorkspaceId,
-      channelId: channelId,
-      isActive: !isActive,
+      channelId,
+      issueStatus:
+        issueStatus === IssueStatus.CLOSED
+          ? IssueStatus.OPEN
+          : IssueStatus.CLOSED,
     });
   };
 
   const { action, envelope } = useAppSelector(getSelectedMessage) || {};
   const { channel, timetoken, message } = envelope || {};
   const { _id: messageId, data } = message || {};
-  const unReadMessagesCount =
-    useAppSelector(getUnreadMesssageCount)?.[channel || '']?.count || 0;
+  const unReadMessagesCount = useAppSelector(
+    getChannelUnreadMesssageCount(channel)
+  );
   const loggedInUser = useGetLoggedInUserType();
+
+  const { issueThreads: selectedCustomerIssueThread } =
+    useGetIssueThreadsByCustomer({
+      customerId: customerId ?? '',
+    });
+
   const onCloseModal = () => {
     dispatch(
       updateSelectedMessage({
@@ -148,6 +179,7 @@ export const ConversationView: React.FC<ConversationProps> = ({
     }
   }, [action, loggedInUser, envelope, sellerWorkspaceId]);
 
+  // ChatActionType.NONE
   useEffect(() => {
     if (
       downloadInvoiceAPIResponse?.isSuccess &&
@@ -253,28 +285,131 @@ export const ConversationView: React.FC<ConversationProps> = ({
   };
 
   const onOpenDetails = () => {
-    if (isChannel) {
-      setDetailsDrawer(true);
-    } else {
-      setDetailsDrawer();
-    }
+    setDetailsDrawer(true);
   };
 
+  const [toastMsg, setToastMsg] = useState<TostMsg>({
+    toast: false,
+    toastType: ToastType.WARNING,
+    title: '',
+    msg: '',
+  });
+
+  const onCustomerLocked = () => {
+    setToastMsg({
+      toast: true,
+      toastType: ToastType.ERROR,
+      msg: `${channelName || 'Customer'} is Locked`,
+      title: `Error`,
+    });
+  };
+
+  const unreadIssuesCount = useMemo(() => {
+    return selectedCustomerIssueThread?.reduce((acc, item) => {
+      acc += item?.unreadCount ?? 0;
+      return acc;
+    }, 0);
+  }, [selectedCustomerIssueThread]);
+
+  const isActiveActivities =
+    actionDrawer.subType === SelectedTabEnum.ACTIVITIES;
   return (
     <>
       <Conversation
         onOpenDetails={onOpenDetails}
         navigateToIssueThread={navigateToIssueThread}
+        isBackShow={isBackShow}
         headerRightSection={
-          isMyIssue ? (
-            <span className="pn-header__right__action" onClick={onUpdateThread}>
-              {isActive ? 'End Thread' : 'Re-open Thread'}
-            </span>
+          type === ChannelTypeEnum.ISSUETHREAD ? (
+            issueStatus !== IssueStatus.CLOSED ? (
+              <div className="conversation-pn-header-right-action-button">
+                <span
+                  className="button-text"
+                  onClick={onUpdateThread}
+                  style={theme.fontConfig.regular}
+                >
+                  {updateThreadResponse?.isLoading
+                    ? 'Please wait...'
+                    : 'Mark as Resolved'}
+                </span>
+              </div>
+            ) : (
+              <div className="conversation-pn-header-right-action-button2">
+                <span
+                  className="button-text"
+                  onClick={onUpdateThread}
+                  style={theme.fontConfig.regular}
+                >
+                  {updateThreadResponse?.isLoading
+                    ? 'Please wait...'
+                    : 'Reopen Issue'}
+                </span>
+              </div>
+            )
           ) : type === ChannelTypeEnum.CUSTOMERTHREAD ? (
-            <AssignTeamMemberDropDown />
+            <div
+              style={{
+                ...globalStyles.displayFlex,
+                ...globalStyles.flexRowAlCenter,
+              }}
+            >
+              <AssignTeamMemberDropDown />
+              <Tooltip title="Activities">
+                <div
+                  style={{
+                    backgroundColor: isActiveActivities
+                      ? '#E8F4FA'
+                      : 'transparent',
+                    borderColor: isActiveActivities ? '#32A7E8' : 'transparent',
+                  }}
+                  className="conversation-icon-hover-view"
+                  onClick={() => {
+                    if (isActiveActivities) {
+                      dispatch(
+                        updateChatActionDrawer({
+                          open: false,
+                          type: ChatActionType.NONE,
+                          suggestions: [],
+                          entityId: null,
+                          tab: 0,
+                          customerId: '',
+                          timetoken: '',
+                        })
+                      );
+                    } else {
+                      dispatch(
+                        updateChatActionDrawer({
+                          open: true,
+                          type: ChatActionType.DETAILS,
+                          subType: SelectedTabEnum.ACTIVITIES,
+                          entityId: null,
+                          tab: 1,
+                        })
+                      );
+                    }
+                  }}
+                >
+                  <CustomSvg
+                    svg={SHARED_SVGS.Notification}
+                    colors={{
+                      fill: isActiveActivities ? '#33A7E8' : '#808285',
+                    }}
+                  />
+                  {unreadIssuesCount > 0 && (
+                    <div
+                      className="conversation-view-unread-dot comms-font-size-mini"
+                      style={theme.fontConfig.regular}
+                    >
+                      {unreadIssuesCount}
+                    </div>
+                  )}
+                </div>
+              </Tooltip>
+            </div>
           ) : null
         }
         handleUploadMedia={handleUploadMedia}
+        onCustomerLocked={onCustomerLocked}
       />
       <ChatActionDrawer />
       <ForwardMessage
@@ -300,6 +435,15 @@ export const ConversationView: React.FC<ConversationProps> = ({
           onPress: MODAL_CONTENT[action]?.onPress,
         }}
         onClose={onCloseModal}
+      />
+      <Toast
+        open={toastMsg.toast}
+        setToast={() =>
+          setToastMsg({ ...toastMsg, title: '', msg: '', toast: false })
+        }
+        title={toastMsg.title}
+        description={toastMsg.msg}
+        toastType={toastMsg.toastType}
       />
     </>
   );

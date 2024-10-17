@@ -102,7 +102,7 @@ export const NotificationEnableScreen: React.FC<
         <View style={[globalStyles.flexRow]}>
           <Text
             style={[
-              globalStyles.poppinSemiBold24,
+              globalStyles.ttHovesDemiBold24,
               globalStyles.flexShrink1,
               globalStyles.flexWrap,
               globalStyles.pT50,
@@ -118,7 +118,7 @@ export const NotificationEnableScreen: React.FC<
         <View style={[globalStyles.flexRow]}>
           <Text
             style={[
-              globalStyles.poppinRegular14,
+              globalStyles.ttHovesRegular14,
               globalStyles.flexShrink1,
               globalStyles.flexWrap,
               globalStyles.textAlignCenter,
@@ -128,13 +128,7 @@ export const NotificationEnableScreen: React.FC<
               },
             ]}
           >
-            {
-              Strings[
-                `NOTIFICATION_INFO_${
-                  UltimateConfig.APP === AppName.ZONO_DIGITAL ? 'ZONO' : ''
-                }`
-              ]
-            }
+            {Strings[`NOTIFICATION_INFO_ZONO`]}
           </Text>
         </View>
       </View>
@@ -147,7 +141,7 @@ export const NotificationEnableScreen: React.FC<
       >
         <GradientButton
           textStyle={[
-            globalStyles.poppinSemiBold16,
+            globalStyles.ttHovesDemiBold16,
             { color: colors['lightTheme'].textTertiary },
           ]}
           gradientColor={Object.values(colors['lightTheme'].secondaryGradient)}
@@ -161,18 +155,13 @@ export const NotificationEnableScreen: React.FC<
               {
                 color: colors['lightTheme'].primary,
               },
-              globalStyles.poppinMedium16,
+              globalStyles.ttHovesMedium16,
             ]}
           >
             {Strings.MAY_BE_LATER}
           </Text>
         </TouchableOpacity>
-        <PoweredBy
-          textStyle={[
-            globalStyles.poppinRegular10,
-            { color: colors['lightTheme'].textPrimary },
-          ]}
-        />
+        <PoweredBy />
       </View>
     </View>
   );

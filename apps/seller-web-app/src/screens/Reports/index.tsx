@@ -83,12 +83,8 @@ export const ReportsLayout = () => {
   };
 
   const reportsData = {
-    selectedCfaList: selectedCfaList,
-    setSelectedCfaList: setSelectedCfaList,
     dateSelectionRange: dateSelectionRange,
     setDateSelectionRange: setDateSelectionRange,
-    timeFrame: timeFrame,
-    setTimeFrame: setTimeFrame,
   };
 
   const fetchReports = (type?: string) => {
@@ -233,9 +229,8 @@ export const ReportsLayout = () => {
       {currentUser !== 'distributor' && (
         <>
           <Header
-            reportsData={reportsData}
-            setDateSelectionRange={setDateSelectionRange}
-            lastUpdateAt={reportResponse?.data?.lastUpdatedAt ?? '-'}
+            dateSelectionRange_={reportsData}
+            lastUpdateAt={reportResponse?.data?.updatedAt}
           />
           <div
             style={{

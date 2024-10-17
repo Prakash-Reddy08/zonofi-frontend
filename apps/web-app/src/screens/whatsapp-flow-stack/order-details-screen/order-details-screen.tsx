@@ -23,6 +23,7 @@ import OrderDetailsScreenLayout from './order-details-screen-layout';
 import OrderEditScreenLayout from './order-edit-screen-layout';
 import { TailSpin } from 'react-loader-spinner';
 import { LoadingSpinner } from '@zonofi/zono-money-design-system';
+import { OrderDetailsEmptyCart } from './order-details-empty-cart';
 
 export const OrderDetailsScreen: React.FC = () => {
   const { theme } = useContext(ThemeContext);
@@ -300,15 +301,17 @@ export const OrderDetailsScreen: React.FC = () => {
     if (notifyToBuyerResponse?.isSuccess) {
       let skuCount = 0;
       if (isPoFile) {
-        skuCount = Math.max(
-          Number(fetchPoFileResponse?.data?.skuCount),
-          editOrderResponse?.data?.order?.skucount
-        );
+        if (editOrderResponse?.data) {
+          skuCount = editOrderResponse?.data?.order?.skucount;
+        } else {
+          skuCount = Number(fetchPoFileResponse?.data?.skuCount);
+        }
       } else {
-        skuCount = Math.max(
-          Number(fetchOrderResponse?.data?.skucount),
-          editOrderResponse?.data?.order?.skucount
-        );
+        if (editOrderResponse?.data) {
+          skuCount = editOrderResponse?.data?.order?.skucount;
+        } else {
+          skuCount = fetchOrderResponse?.data?.skucount;
+        }
       }
       navigate(`${WEBROUTES.ORDER_SUCCESSFULL}?skuCount=${skuCount}`);
     }
@@ -339,7 +342,7 @@ export const OrderDetailsScreen: React.FC = () => {
     onSearchHandler(searchKey);
   }, [searchKey]);
 
-  if (fetchOrderResponse?.isLoading || fetchPoFileResponse?.isLoading || !data) {
+  if (fetchOrderResponse?.isLoading || fetchPoFileResponse?.isLoading) {
     return (
       <div
         style={{
@@ -353,6 +356,13 @@ export const OrderDetailsScreen: React.FC = () => {
         <LoadingSpinner />
       </div>
     );
+  }
+
+  if (
+    data === undefined &&
+    (fetchOrderResponse?.isSuccess || fetchPoFileResponse?.isSuccess)
+  ) {
+    return <OrderDetailsEmptyCart />;
   }
 
   return data?.status === OrderStatusEnum.ADDING_ITEMS ? (

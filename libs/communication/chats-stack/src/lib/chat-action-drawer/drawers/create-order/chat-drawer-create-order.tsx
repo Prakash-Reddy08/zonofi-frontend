@@ -1,20 +1,18 @@
 import React, { useState } from 'react';
 import { Tab, Tabs } from '@mui/material';
-import { ThemeContext, ToastType, TostMsg, colors } from '@zonofi/shared';
-import { Avatar } from '../../../avatar';
+import { ThemeContext, ToastType, TostMsg } from '@zonofi/shared';
 import {
   closeChatActionDrawer,
   dispatch,
   getChatActionDrawer,
-  getCurrentChannel,
   useAppSelector,
-  MessageType,
 } from '@zonofi/seller-rtk-store';
 import { ChatDrawerCreateOrderUploadFileTab } from './chat-drawer-create-order-upload-file';
 import { ChatDrawerForCreateOrderInputText } from './chat-drawer-create-order-input-text';
-import { COMMS_SVGS } from '@zonofi/communication-components';
 import { DrawerWrapper } from '../../drawer-wrapper';
 import { Toast } from '@zonofi/seller-design-system';
+import { DrawerHeader } from '../drawer-header';
+import { MessageType } from '@zonofi/common';
 
 type TabType = 'UploadFile' | 'InputText';
 
@@ -30,8 +28,6 @@ export const ChatDrawerForCreateOrder: React.FC<
   ChatDrawerForCreateOrderProps
 > = ({ publishMessage }) => {
   const { theme } = React.useContext(ThemeContext);
-  const currentChannel = useAppSelector(getCurrentChannel);
-  const { id, channelName, emojiId } = currentChannel || {};
   const [currentTab, setCurrentTab] = useState<TabType>('UploadFile');
   const [toastMsg, setToastMsg] = useState<TostMsg>({
     toast: false,
@@ -113,22 +109,10 @@ export const ChatDrawerForCreateOrder: React.FC<
   return (
     <DrawerWrapper open={isOpen} onClose={onCloseDrawer} variant="small">
       <div className="chat-drawer-main" style={{ background: 'white' }}>
-        <div className="header">
-          <div className="title">
-            <span className="heading" style={theme.fontConfig.regular}>
-              Create Order for
-            </span>
-            <span className="sub-heading">
-              <Avatar size="mini" title={channelName} id={id} emoji={emojiId} />
-              {` ${channelName}`}
-            </span>
-          </div>
-          <COMMS_SVGS.CloseCross
-            color={colors.gray.primary}
-            onClick={onCloseDrawer}
-            style={{ cursor: 'pointer' }}
-          />
-        </div>
+        <DrawerHeader
+          onCloseActionDrawer={onCloseDrawer}
+          action={actionDrawer?.type || ''}
+        />
         <div className="divider" />
         <div className="contents">
           {renderTabs()}

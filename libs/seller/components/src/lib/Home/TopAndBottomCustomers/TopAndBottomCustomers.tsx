@@ -1,7 +1,8 @@
 import React from 'react';
 import './TopAndBottomCustomers.scss';
 import { TopCustomers } from './tables/top-customers';
-import { BottomCustomers } from './tables/bottom-customers';
+
+import { TopProducts } from '../TopAndBottomProducts/tables/top-products';
 
 export const TopAndBottomCustomers: React.FC<{
   startDate: string;
@@ -10,7 +11,7 @@ export const TopAndBottomCustomers: React.FC<{
   return (
     <div className="top-and-bottom-customers-root">
       <TopCustomers startDate={startDate} endDate={endDate} />
-      <BottomCustomers startDate={startDate} endDate={endDate} />
+      <TopProducts startDate={startDate} endDate={endDate} />
     </div>
   );
 };

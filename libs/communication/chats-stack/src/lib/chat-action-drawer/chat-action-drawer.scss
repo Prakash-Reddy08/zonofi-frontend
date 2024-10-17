@@ -13,6 +13,7 @@
     display: flex;
     flex-direction: row;
     justify-content: space-between;
+    align-items: center;
     margin-top: 18px;
     margin-bottom: 28px;
     margin-left: 24px;
@@ -392,4 +393,12 @@
 
   // .ledger-drawer-search-bar {
   // }
+
+  .chat-action-send-template-drawer-list {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    overflow: auto;
+    margin-bottom: 24px;
+  }
 }

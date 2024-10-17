@@ -1,45 +1,28 @@
 import React, { useMemo, useState } from 'react';
-import { Drawer, SelectChangeEvent, Tab, Tabs } from '@mui/material';
+import { Drawer, SelectChangeEvent } from '@mui/material';
+import { TabNavigator, ThemeContext, WarningModal } from '@zonofi/shared';
 import {
-  SHARED_SVGS,
-  TabNavigator,
-  ThemeContext,
-  WarningModal,
-  colors,
-} from '@zonofi/shared';
-import { Avatar } from '../../../avatar';
-import {
-  MessageType,
   CreateCustomerCfa,
   CreateCustomerDivisionCode,
   CustomerFormDetails,
   dispatch,
   getChatActionDrawer,
   getConfigByDrawerKey,
-  getCurrentChannel,
   getPrincipalWorkspaceDetails,
-  getSelectedMessageData,
   getUserData,
   getWorkspaceId,
   closeChatActionDrawer,
   useAppSelector,
-  useCreateCustomerMutation,
   useLazyGetAllStatesQuery,
   useLazyGetDivisionsQuery,
   useUpdateCustomersMutation,
+  getSelectedMessage,
 } from '@zonofi/seller-rtk-store';
-// import { ChatDrawerCreateOrderUploadFileTab } from './chat-drawer-create-order-upload-file';
-// import { ChatDrawerForCreateOrderInputText } from './chat-drawer-create-order-input-text';
-import { COMMS_SVGS } from '@zonofi/communication-components';
+import { MessageType } from '@zonofi/common';
 import { useDrawer } from '@zonofi/seller-utilities';
 import { usePubNub } from 'pubnub-react';
-import {
-  CustomerDrawerDivisionSection,
-  CustomerDrawerCfaSection,
-} from '@zonofi/commerce-customers-stack';
-import { ChatActionType } from '@zonofi/common';
-
-type TabType = 'UploadFile' | 'InputText';
+import { DrawerHeader } from '../drawer-header';
+import { CustomerDrawerCfaSection, CustomerDrawerDivisionSection } from '@zonofi/commerce-common';
 
 interface ChatDrawerForCreateCustomerProps {
   publishMessage: (
@@ -51,11 +34,8 @@ interface ChatDrawerForCreateCustomerProps {
 
 export const ChatDrawerForCreateCustomer: React.FC<
   ChatDrawerForCreateCustomerProps
-> = ({ publishMessage }) => {
+> = () => {
   const { theme } = React.useContext(ThemeContext);
-  const currentChannel = useAppSelector(getCurrentChannel);
-  const { id, channelName, emojiId } = currentChannel || {};
-  const [currentTab, setCurrentTab] = useState<TabType>('UploadFile');
 
   const actionDrawer = useAppSelector(getChatActionDrawer);
   const isOpen = actionDrawer?.open;
@@ -133,8 +113,6 @@ export const ChatDrawerForCreateCustomer: React.FC<
   >([]);
 
   const [getStatesAPI, getStatesAPIResponse] = useLazyGetAllStatesQuery();
-  const [createCustomerAPI, createCustomerAPIResponse] =
-    useCreateCustomerMutation();
   const [updateCustomerAPI, updateCustomerResponse] =
     useUpdateCustomersMutation();
   const [divisionsAPI, divisionsAPIResponse] = useLazyGetDivisionsQuery();
@@ -154,11 +132,12 @@ export const ChatDrawerForCreateCustomer: React.FC<
   }, []);
 
   const pubnub = usePubNub();
-  const selectedMessageData = useAppSelector(getSelectedMessageData);
+  const { envelope: selectedMessageData } =
+    useAppSelector(getSelectedMessage) || {};
 
   React.useEffect(() => {
     if (updateCustomerResponse?.isError || updateCustomerResponse?.isSuccess) {
-      const { actions, timetoken, channel } = selectedMessageData;
+      const { timetoken, channel } = selectedMessageData || {};
 
       pubnub.addMessageAction({
         channel: channel || '',
@@ -294,20 +273,7 @@ export const ChatDrawerForCreateCustomer: React.FC<
     drawerConfig,
     onChange,
     formDetails: customerDetails,
-    tabIcons: [
-      // {
-      //   icon: SHARED_SVGS.ChechBoxGreySVG,
-      //   focused: SHARED_SVGS.CheckBoxGreenSVG,
-      // },
-      // {
-      //   icon: SHARED_SVGS.ChechBoxGreySVG,
-      //   focused: SHARED_SVGS.CheckBoxGreenSVG,
-      // },
-      // {
-      //   icon: SHARED_SVGS.ChechBoxGreySVG,
-      //   focused: SHARED_SVGS.CheckBoxGreenSVG,
-      // },
-    ],
+    tabIcons: [],
     dropdownOptions: {
       state: dropdownOptions?.state,
       shippingState: dropdownOptions?.shippingState,
@@ -332,68 +298,6 @@ export const ChatDrawerForCreateCustomer: React.FC<
     },
   });
 
-  const renderTabs = () => {
-    return (
-      <Tabs
-        value={currentTab}
-        onChange={(e, newVal: TabType) => {
-          setCurrentTab(newVal);
-        }}
-        style={{
-          width: '100%',
-          display: 'flex',
-          justifyContent: 'space-around',
-        }}
-      >
-        <Tab
-          style={{
-            ...theme.fontConfig.semiBold,
-            fontSize: 12,
-            color: currentTab !== 'UploadFile' ? '#808285' : '#285376',
-            textTransform: 'none',
-            flex: 1,
-            width: '40%',
-          }}
-          value={'UploadFile'}
-          label={
-            <span
-              style={{
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                color: currentTab !== 'UploadFile' ? '#808285' : '#285376',
-              }}
-            >
-              Customer Info
-            </span>
-          }
-        />
-        <Tab
-          style={{
-            ...theme.fontConfig.semiBold,
-            fontSize: 12,
-            color: currentTab !== 'InputText' ? '#808285' : '#285376',
-            textTransform: 'none',
-            flex: 1,
-            width: '40%',
-          }}
-          value={'InputText'}
-          label={
-            <span
-              style={{
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                color: currentTab !== 'InputText' ? '#808285' : '#285376',
-              }}
-            >
-              Other Details
-            </span>
-          }
-        />
-      </Tabs>
-    );
-  };
   const renderFooter = () => (
     <div className="action-footer">
       <div className="action-bar">
@@ -407,8 +311,6 @@ export const ChatDrawerForCreateCustomer: React.FC<
         <button
           style={theme.fontConfig.semiBold}
           onClick={() => {
-            const { actions, timetoken, channel, message } =
-              selectedMessageData;
             if (currentStep === 0) {
               onSave();
             } else {
@@ -452,32 +354,14 @@ export const ChatDrawerForCreateCustomer: React.FC<
       companyName: customerDetails?.firmName,
       telephone: '091' + customerDetails?.mobile,
       email: customerDetails?.email,
-      // CSTNumber: customerDetails?.cst,
-      // gstin: customerDetails?.gst,
-      // dlNumber: customerDetails?.dlNumber,
-      // dlExpiry: customerDetails?.dlExpiry
-      //   ? dayjs(customerDetails?.dlExpiry, 'DD/MM/YYYY').format('YYYY-MM-DD')
-      //   : '',
-      // distributorCode: customerDetails?.code,
       physicalAddress: {
         address1: customerDetails?.address1,
         address2: customerDetails?.address2,
       },
-      // shippingAddress: {
-      //   shippingAddress1: customerDetails?.shippingAddress1,
-      //   shippingAddress2: customerDetails?.shippingAddress2,
-      //   city: customerDetails?.shippingCity,
-      //   state: customerDetails?.shippingState?.label,
-      //   countryCode: customerDetails?.shippingCountry,
-      //   pincode: customerDetails?.shippingPin,
-      // },
       postalCode: customerDetails?.pin,
       stateCode: customerDetails?.state?.value,
       countryCode: 'IN',
       cityName: customerDetails?.city,
-      // grossCreditLimit: Number(customerDetails?.creditLimit),
-      // creditLimitPeriod: Number(customerDetails?.creditLimitPeriod),
-      // },
       cfa: cfa,
     };
     if (customerDetails?.id !== '') {
@@ -489,12 +373,12 @@ export const ChatDrawerForCreateCustomer: React.FC<
         },
       };
     }
-    const { actions, timetoken, channel, message } = selectedMessageData;
+    const { message } = selectedMessageData;
 
     console.log(inviteId, 'IIIIIIIIIIIINVITEID');
     updateCustomerAPI({
       workspaceId: workspaceId,
-      inviteId: message.inviteId,
+      inviteId: message.inviteId || '',
       body: newCustomer,
     });
   };
@@ -524,30 +408,12 @@ export const ChatDrawerForCreateCustomer: React.FC<
         id="chat-drawer-root"
       >
         <div className="chat-drawer-main" style={{ background: 'white' }}>
-          <div className="header">
-            <div className="title">
-              <span className="heading" style={theme.fontConfig.regular}>
-                Create Customer
-              </span>
-              <span className="sub-heading">
-                <Avatar
-                  size="mini"
-                  imgUrl={SHARED_SVGS.SidebarSalesIcon}
-                  title={channelName}
-                  id={id}
-                />
-                New Customer
-              </span>
-            </div>
-            <COMMS_SVGS.CloseCross
-              color={colors.gray.primary}
-              onClick={onCloseDrawer}
-              style={{ cursor: 'pointer' }}
-            />
-          </div>
+          <DrawerHeader
+            onCloseActionDrawer={onCloseDrawer}
+            action={actionDrawer?.type || ''}
+          />
           <div className="divider" />
           <div className="contents">
-            {/* {renderTabs()} */}
             {currentStep === 0 ? (
               <TabNavigator TabList={tabs} hideTabHeader={tabs?.length === 1} />
             ) : (
@@ -567,14 +433,12 @@ export const ChatDrawerForCreateCustomer: React.FC<
                   divisionDropdownOptions={divisionDropdownOptions}
                   onOpenDivisionDropdown={onOpenDivisionDropdown}
                   isFetching={false}
-                  // isFetching={divisionsAPIResponse?.isFetching}
                 />
                 <CustomerDrawerCfaSection
                   setFormEdited={setFormEdited}
                   customerDetails={customerDetails}
                   setCustomerDetails={setCustomerDetails}
                 />
-                {/* <CustomerDrawerTeamSection /> */}
               </div>
             )}
             {renderFooter()}

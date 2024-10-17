@@ -1,5 +1,9 @@
 import { Api } from '../api';
-import { ListInputItemOptions, addListInputItems } from '../filter';
+import {
+  ListInputItemOptions,
+  addListInputItems,
+  mapDataToInputItems,
+} from '../filter';
 import { getQueryParams } from '../helpers';
 import { Products, ProductsRequestBody } from '../products';
 import {
@@ -13,23 +17,10 @@ import {
   ValidatePriceListRes,
   ValidatePriceListReq,
   UpdatePriceListReq,
+  PriceListSearchRequest,
+  PriceListSearchResponse,
 } from './model';
-
-const mapDataToInputItems = (
-  data: any,
-  idKey: any,
-  valueKey: any,
-  name: string,
-  eitherOr: boolean,
-) => {
-  const selectedOptions: any[] = [];
-  return data?.map((x: any) => ({
-    id: x[idKey],
-    value: x?.[valueKey],
-    selected: selectedOptions?.includes(x[idKey]) ? true : false,
-    eitherOr:eitherOr,
-  }));
-};
+import { updatePriceListSearchData } from './slice';
 
 export const priceListApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -46,22 +37,43 @@ export const priceListApi = Api.injectEndpoints({
         };
       },
     }),
+    priceListSearch: builder.mutation<
+      PriceListSearchResponse,
+      PriceListSearchRequest
+    >({
+      query: (priceListRequest) => {
+        return {
+          url: `hub/commerce-v2/pricing/search/${priceListRequest.sellerWorkspaceId}?sellerWorskpaceId=${priceListRequest.sellerWorkspaceId}`,
+          method: 'POST',
+          body: priceListRequest,
+        };
+      },
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        try {
+          const { data } = await queryFulfilled;
+          dispatch(updatePriceListSearchData(data));
+        } catch (err) {
+          console.log(err, 'dispatchErr');
+        }
+      },
+    }),
     productPriceList: builder.mutation<
       Products,
       { productPriceList: ProductsRequestBody; dispatchFilters?: boolean }
     >({
       query: (args) => ({
-        url: `hub/commerce-v2/pricing/product/list/${
+        url: `hub/commerce-v2/pricing/details/${
           args.productPriceList.sellerWorkspaceId
         }?${
           args.productPriceList.priceListId
             ? `priceListId=${args.productPriceList.priceListId}`
             : ''
-        }${
-          args.productPriceList.isDetails
-            ? `&isDetails=${args.productPriceList.isDetails}`
-            : ''
-        }`,
+        }${`&isDetails=${
+          args.productPriceList.isDetails ?? false
+        }`}${`&includeModifiedProducts=${
+          args.productPriceList.includeModifiedProducts ?? false
+        }`}
+        `,
         method: 'POST',
         body: args.productPriceList,
       }),
@@ -71,9 +83,7 @@ export const priceListApi = Api.injectEndpoints({
             const cfaInputItems = mapDataToInputItems(
               response.data.cfaSummary,
               'cfaId',
-              'supplierName',
-              ListInputItemOptions.cfa,
-              false,
+              'supplierName'
             )?.filter((x: any) => x.value);
             dispatch(
               addListInputItems({
@@ -85,9 +95,7 @@ export const priceListApi = Api.injectEndpoints({
             const categoriesItem = mapDataToInputItems(
               response.data.categoryCodes,
               'categoryId',
-              'categoryCode',
-              ListInputItemOptions.categories,
-              false
+              'categoryCode'
             );
             dispatch(
               addListInputItems({
@@ -99,9 +107,7 @@ export const priceListApi = Api.injectEndpoints({
             const divisionInputItems = mapDataToInputItems(
               response.data.divisionSummary,
               'divisionId',
-              'divisionCode',
-              ListInputItemOptions.divisions,
-              false
+              'divisionCode'
             )?.filter((x: any) => x.value);
             dispatch(
               addListInputItems({
@@ -130,9 +136,7 @@ export const priceListApi = Api.injectEndpoints({
           const cfaInputItems = mapDataToInputItems(
             response?.data?.cfa,
             'id',
-            'name',
-            ListInputItemOptions.cfa,
-            false
+            'name'
           )?.filter((x: any) => x.value);
           dispatch(
             addListInputItems({
@@ -144,9 +148,7 @@ export const priceListApi = Api.injectEndpoints({
           const customerInputItems = mapDataToInputItems(
             response?.data?.customers,
             'id',
-            'name',
-            ListInputItemOptions.customers,
-            false
+            'name'
           )?.filter((x: any) => x.value);
           dispatch(
             addListInputItems({
@@ -163,9 +165,7 @@ export const priceListApi = Api.injectEndpoints({
           const criteriaItems = mapDataToInputItems(
             criteria,
             'id',
-            'name',
-            ListInputItemOptions.criteria,
-            false,
+            'name'
           )?.filter((x: any) => x.value);
           dispatch(
             addListInputItems({
@@ -178,13 +178,9 @@ export const priceListApi = Api.injectEndpoints({
             name: item,
           }));
 
-          const statusItems = mapDataToInputItems(
-            status,
-            'id',
-            'name',
-            ListInputItemOptions.priceListStatus,
-            true
-          )?.filter((x: any) => x.value);
+          const statusItems = mapDataToInputItems(status, 'id', 'name')?.filter(
+            (x: any) => x.value
+          );
           dispatch(
             addListInputItems({
               inputItems: statusItems,
@@ -256,4 +252,5 @@ export const {
   useLazyGetPriceListQuery,
   useLazyValidatePriceListQuery,
   useUpdatePriceListMutation,
+  usePriceListSearchMutation,
 } = priceListApi;

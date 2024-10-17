@@ -44,6 +44,7 @@ export const GradientButton: React.FC<GradientButtonProps> = ({
       onPress={onPress}
       disabled={disabled}
       style={[globalStyles.alignSelfStretch, { opacity: disabled ? 0.6 : 1 }]}
+      activeOpacity={0.7}
     >
       <LinearGradient
         colors={gradientColor}

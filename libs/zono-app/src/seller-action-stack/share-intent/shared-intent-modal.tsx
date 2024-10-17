@@ -5,20 +5,17 @@ import {
   ErrorVariants,
   RecentSearchTypes,
   dispatch,
-  getAllThreads,
+  getCustomerThreads,
   getSearchKey,
   getSelectedPrincipalAccount,
   getSharedIntent,
   getUserData,
   getWorkspaceId,
   showToast,
-  updateCurrentChannel,
   updateSearchKey,
   updateSharedIntent,
-  updateUnreadMessageCount,
   useAppSelector,
   useGetLoggedInUserType,
-  useLazyGetChannelDetailsQuery,
 } from '@zonofi/seller-rtk-store';
 import {
   BottomSheetModalWrapper,
@@ -38,7 +35,11 @@ import ImagePicker from 'react-native-image-crop-picker';
 import PagerView from 'react-native-pager-view';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ThreadSelectionView } from './thread-selection-view';
-import { getPresignedUrl, usePublishMessage } from '@zonofi/chats-native';
+import {
+  getPresignedUrl,
+  useGetChannelDetails,
+  usePublishMessage,
+} from '@zonofi/chats-common';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import { MessagePayload, MessageType, UploadToS3 } from '@zonofi/common';
 import { v4 as uuidv4 } from 'uuid';
@@ -76,6 +77,7 @@ export const SharedIntentModal = forwardRef(
       //@ts-ignore
       await ref.current?.close();
       setSelectedIds([]);
+      setIsRightPressLoading(false);
       dispatch(updateSharedIntent(null));
     };
     const snapPoints = useMemo(
@@ -84,23 +86,34 @@ export const SharedIntentModal = forwardRef(
     );
 
     const pagerViewRef = React.useRef<PagerView>();
-    const allThreads = Object.values(useAppSelector(getAllThreads));
+    const customerThreads = Object.values(useAppSelector(getCustomerThreads));
     const [selectedIds, setSelectedIds] = React.useState<string[]>([]);
     const searchTerm = useAppSelector(getSearchKey);
     const [isRightPressLoading, setIsRightPressLoading] = React.useState(false);
-    const [fetchChanelDetail, fetchChanelDetailRes] =
-      useLazyGetChannelDetailsQuery();
+    const { getChannelDetails, channelDetails, channelDetailsIsLoading } =
+      useGetChannelDetails({
+        onSuccess: () => actionDetails.onAction(),
+        onError: () => {
+          dispatch(
+            showToast({
+              canDisplay: true,
+              responseStatus: 'Error',
+              message: 'Something went wrong!',
+              type: ErrorVariants.DANGER,
+            })
+          );
+          onClose();
+        },
+      });
 
     const customerThread = React.useMemo(
       () =>
-        allThreads
-          .filter((th) => th.type === ChannelTypeEnum.CUSTOMERTHREAD)
-          .sort(
-            (a, b) =>
-              Number(b.latestMessageTimeToken || '0') -
-              Number(a.latestMessageTimeToken || '0')
-          ),
-      [allThreads]
+        customerThreads.sort(
+          (a, b) =>
+            Number(b.latestMessageTimeToken || '0') -
+            Number(a.latestMessageTimeToken || '0')
+        ),
+      [customerThreads]
     );
 
     const onUploadInvoice = async () => {
@@ -109,10 +122,13 @@ export const SharedIntentModal = forwardRef(
       navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
         screen: ZONOAPPROUTES.UPLOAD_INVOICE_SCREEN,
         params: {
-          customerId: fetchChanelDetailRes?.data?.customerId,
+          customerId: channelDetails?.customerId,
+          isFromSharedIntent: true,
           file: {
             uri: sharedIntent?.uri,
-            type: fileType,
+            type: fileType || sharedIntent?.type,
+            size: sharedIntent?.size,
+            name: sharedIntent?.name,
           },
         },
       });
@@ -158,7 +174,7 @@ export const SharedIntentModal = forwardRef(
       try {
         const fileStats = await ReactNativeBlobUtil.fs.stat(sharedIntent?.uri);
         const fileUri = sharedIntent?.uri;
-        const fileName = fileStats.filename || 'unknown';
+        const fileName = fileStats.filename || uuidv4();
         const fileType = await getSharedFileType();
         const channel = customerThread?.find(
           (thread) => thread.id === selectedIds?.[0]
@@ -362,43 +378,11 @@ export const SharedIntentModal = forwardRef(
         const selectedThread = customerThread?.find(
           (thread) => thread.id === selectedIds?.[0]
         );
-        const sellerWorkspaceId = isDistributor
-          ? selectedThread?.sellerWorkspaceId
-          : workspaceId;
-
-        fetchChanelDetail({
-          channelId: selectedThread?.id,
-          workspaceId,
-          sellerWorkspaceId,
-        });
+        const sellerWorkspaceId =
+          selectedPrincipal?.principalWorkspaceId || workspaceId;
+        getChannelDetails(selectedThread?.id);
       }
     };
-
-    React.useEffect(() => {
-      if (
-        sharedIntent &&
-        fetchChanelDetailRes.isSuccess &&
-        !fetchChanelDetailRes.isFetching
-      ) {
-        const foundChannelId = customerThread?.find(
-          (thread) => thread.id === selectedIds?.[0]
-        )?.id;
-        dispatch(updateCurrentChannel(foundChannelId));
-        dispatch(updateUnreadMessageCount({ [foundChannelId]: { count: 0 } }));
-        actionDetails.onAction();
-      }
-      if (fetchChanelDetailRes.isError) {
-        dispatch(
-          showToast({
-            canDisplay: true,
-            responseStatus: 'Error',
-            message: 'Something went wrong!',
-            type: ErrorVariants.DANGER,
-          })
-        );
-        onClose();
-      }
-    }, [fetchChanelDetailRes]);
 
     return (
       <BottomSheetModalWrapper
@@ -442,11 +426,7 @@ export const SharedIntentModal = forwardRef(
               leftText={Strings.BACK}
               rightText={Strings.NEXT}
               isEnableRightPress={Boolean(selectedIds.length)}
-              loading={
-                fetchChanelDetailRes.isFetching ||
-                fetchChanelDetailRes.isLoading ||
-                isRightPressLoading
-              }
+              loading={channelDetailsIsLoading || isRightPressLoading}
               onLeftPress={() => {
                 setSelectedIds([]);
                 pagerViewRef.current?.setPage(0);

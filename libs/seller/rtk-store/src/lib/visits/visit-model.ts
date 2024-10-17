@@ -2,10 +2,11 @@ export interface VisitResponse {
   id: string;
   createdDate: string;
   updatedDate: string;
-  userId: string;
+  teamMemberId: string;
   customerId: string;
   lat: string;
   lng: string;
+  employeeName: string;
   visitedDateTime?: string;
   workspaceInfo?: {
     spaceName: string | null;
@@ -19,9 +20,12 @@ export interface VisitResponse {
 }
 
 export interface VisitRequestParams {
-  userId: string;
+  userId?: string;
   startDate: string;
   endDate: string;
+  teamMemberId?: string;
+  sellerWorkspaceId?: string;
+  isSeller?: boolean;
 }
 export interface RecordCheckInResponse {
   userId: string;
@@ -34,10 +38,11 @@ export interface RecordCheckInResponse {
   updatedDate: string;
 }
 export interface RecordCheckInRequest {
-  userId: string;
+  userId?: string;
   customerId: string;
   lat: string;
   lng: string;
   visitedDateTime: string;
   workspaceId: string;
+  teamMemberId?: string;
 }

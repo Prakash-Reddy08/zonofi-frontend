@@ -1,10 +1,10 @@
 import { FlashList } from '@shopify/flash-list/src';
 import {
   VisitResponse,
-  getTabsCurrentIndex,
   getUserData,
   getWorkspaceId,
   useAppSelector,
+  useGetLoggedInUserType,
   useGetOrdersPlacedBySalesManForCustomerMutation,
   useLazyGetVisitsQuery,
 } from '@zonofi/seller-rtk-store';
@@ -15,15 +15,16 @@ import {
   Pressable,
   Animated as RNAnimated,
   RefreshControl,
+  StyleSheet,
   View,
 } from 'react-native';
 import { Divider } from 'react-native-paper';
 import { SVGS } from '../assets';
 import { Avatar, EmptyStateView, ListShimmerLoader, Text } from '../common';
-import { Strings, ZONOAPPROUTES } from '../constants';
+import { Strings } from '../constants';
 import { colors, globalStyles } from '../styles';
 import { HeaderWithSub } from './header-with-sub';
-import { DateRange } from '../types';
+import { DateRange, InviteUserType } from '../types';
 
 interface CheckInsViewProps {
   navigate: (id: string) => void;
@@ -42,8 +43,9 @@ export const CheckInsView: React.FC<CheckInsViewProps> = ({
 }) => {
   const [refreshing, setRefreshing] = React.useState(false);
   const [checkinsData, setCheckinsData] = React.useState<VisitResponse[]>([]);
-  const { id, inviteId } = useAppSelector(getUserData);
+  const { inviteId } = useAppSelector(getUserData);
   const workspaceId = useAppSelector(getWorkspaceId);
+
   const onRefresh = React.useCallback(() => {
     setRefreshing(true);
     setTimeout(() => {
@@ -54,25 +56,26 @@ export const CheckInsView: React.FC<CheckInsViewProps> = ({
   const [fetchVisits, visitsResponse] = useLazyGetVisitsQuery();
   const [fetchOrdersPlacedBySalesMan, ordersPlacedBySalesManRes] =
     useGetOrdersPlacedBySalesManForCustomerMutation();
-  const currentTabConfig = useAppSelector(getTabsCurrentIndex);
-  const currentTabIndex = currentTabConfig[ZONOAPPROUTES.ORDERS_SCREEN];
+  const isSales = useGetLoggedInUserType() === InviteUserType.SALES_LOWER;
 
   React.useEffect(() => {
     if (inviteId) {
       fetchVisits({
         startDate: moment(dateRange?.startDate?.toString()).format().toString(),
         endDate: moment(dateRange?.endDate?.toString()).format().toString(),
-        userId: inviteId,
+        teamMemberId: inviteId,
+        sellerWorkspaceId: workspaceId,
+        isSeller: !isSales,
       });
 
       fetchOrdersPlacedBySalesMan({
-        teamMemberId: inviteId,
+        ...(isSales ? { teamMemberId: inviteId } : {}),
         sellerWorkspaceId: workspaceId,
         startDate: moment(dateRange?.startDate).format('YYYY-MM-DD'),
         endDate: moment(dateRange?.endDate).format('YYYY-MM-DD'),
       });
     }
-  }, [inviteId, dateRange]);
+  }, [inviteId, dateRange, isSales]);
 
   React.useEffect(() => {
     if (visitsResponse.isSuccess) {
@@ -93,7 +96,13 @@ export const CheckInsView: React.FC<CheckInsViewProps> = ({
         ordersPlacedBySalesManRes?.data?.find(
           (data) => data?.customerId === item?.customerId
         )?.ordersPlaced || '-';
-      return <VisitListItem item={item} ordersCount={ordersCount} />;
+      return (
+        <VisitListItem
+          item={item}
+          ordersCount={ordersCount}
+          isSales={isSales}
+        />
+      );
     },
     [ordersPlacedBySalesManRes]
   );
@@ -172,9 +181,14 @@ export const CheckInsView: React.FC<CheckInsViewProps> = ({
 interface VisitListItemProps {
   item: VisitResponse;
   ordersCount: string;
+  isSales: boolean;
 }
 
-const VisitListItem: React.FC<VisitListItemProps> = ({ item, ordersCount }) => {
+const VisitListItem: React.FC<VisitListItemProps> = ({
+  item,
+  ordersCount,
+  isSales,
+}) => {
   return (
     <Pressable
       onPress={() => {}}
@@ -190,89 +204,125 @@ const VisitListItem: React.FC<VisitListItemProps> = ({ item, ordersCount }) => {
         },
       ]}
     >
-      <View style={[globalStyles.flexRowAlCenter]}>
-        <Avatar
-          title={item.workspaceInfo?.spaceName || ''}
-          size={36}
-          labelStyles={[globalStyles.ttHovesMedium12]}
-        />
-        <View style={[globalStyles.flexColumnAlFlexStart, globalStyles.pL8]}>
+      {!isSales && (
+        <View
+          style={[
+            globalStyles.flexRowAlCenter,
+            globalStyles.gap8,
+            globalStyles.mB12,
+          ]}
+        >
+          <Avatar
+            title={item?.employeeName || ''}
+            size={24}
+            labelStyles={[globalStyles.ttHovesDemiBold10]}
+            styles={globalStyles.alignSelfFlexStart}
+          />
           <Text
             style={[
               globalStyles.ttHovesMedium16,
               { color: colors['lightTheme'].primaryTextBlack },
             ]}
           >
-            {item?.workspaceInfo?.spaceName
-              ? startCase(camelCase(item?.workspaceInfo?.spaceName))
-              : '-'}
-          </Text>
-          <Text
-            style={[
-              globalStyles.ttHovesMedium12,
-
-              { color: colors['lightTheme'].textSecondary },
-            ]}
-          >
-            {item?.workspaceInfo?.address
-              ? startCase(
-                  camelCase(
-                    `${item?.workspaceInfo?.address?.city || ''}, ${
-                      item?.workspaceInfo?.address?.postcode || ''
-                    }, ${item?.workspaceInfo?.address?.state || ''}, ${
-                      item?.workspaceInfo?.address?.country || ''
-                    }`
-                  )
-                )
+            {item?.employeeName
+              ? startCase(camelCase(item?.employeeName))
               : '-'}
           </Text>
         </View>
-      </View>
-      <Divider style={[globalStyles.divider, globalStyles.mV10]} />
-      <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
-        <HeaderWithSub
-          header="Checkin on"
-          sub={
-            item.visitedDateTime ? formatDateTime(item.visitedDateTime) : '-'
-          }
-          headerFontStyle={[
-            globalStyles.ttHovesMedium12,
-            { color: colors['lightTheme'].textSecondary },
-          ]}
-          subFontStyle={[
-            globalStyles.ttHovesMedium14,
-            { color: colors['lightTheme'].textPrimary },
-          ]}
-        />
-        <HeaderWithSub
-          header="Orders"
-          sub={ordersCount}
-          headerFontStyle={[
-            globalStyles.ttHovesMedium12,
-            { color: colors['lightTheme'].textSecondary },
-          ]}
-          subFontStyle={[
-            globalStyles.ttHovesMedium14,
-            { color: colors['lightTheme'].textPrimary },
-          ]}
-        />
-        <HeaderWithSub
-          header="Collection"
-          sub={'-'}
-          headerFontStyle={[
-            globalStyles.ttHovesMedium12,
-            { color: colors['lightTheme'].textSecondary },
-          ]}
-          subFontStyle={[
-            globalStyles.ttHovesMedium14,
-            { color: colors['lightTheme'].textPrimary },
-          ]}
-          alignContents="flex-end"
-        />
+      )}
+      <View style={[!isSales && styles.customerContainer]}>
+        <View style={[globalStyles.flexRowAlCenter]}>
+          <Avatar
+            title={item.workspaceInfo?.spaceName || ''}
+            size={36}
+            labelStyles={[globalStyles.ttHovesMedium12]}
+          />
+          <View style={[globalStyles.flexColumnAlFlexStart, globalStyles.pL8]}>
+            <Text
+              style={[
+                globalStyles.ttHovesMedium16,
+                { color: colors['lightTheme'].primaryTextBlack },
+              ]}
+            >
+              {item?.workspaceInfo?.spaceName
+                ? startCase(camelCase(item?.workspaceInfo?.spaceName))
+                : '-'}
+            </Text>
+            <Text
+              style={[
+                globalStyles.ttHovesMedium12,
+
+                { color: colors['lightTheme'].textSecondary },
+              ]}
+            >
+              {item?.workspaceInfo?.address
+                ? startCase(
+                    camelCase(
+                      `${item?.workspaceInfo?.address?.city || ''}, ${
+                        item?.workspaceInfo?.address?.postcode || ''
+                      }, ${item?.workspaceInfo?.address?.state || ''}, ${
+                        item?.workspaceInfo?.address?.country || ''
+                      }`
+                    )
+                  )
+                : '-'}
+            </Text>
+          </View>
+        </View>
+        <Divider style={[globalStyles.divider, globalStyles.mV10]} />
+        <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
+          <HeaderWithSub
+            header="Checkin on"
+            sub={
+              item.visitedDateTime ? formatDateTime(item.visitedDateTime) : '-'
+            }
+            headerFontStyle={[
+              globalStyles.ttHovesMedium12,
+              { color: colors['lightTheme'].textSecondary },
+            ]}
+            subFontStyle={[
+              globalStyles.ttHovesMedium14,
+              { color: colors['lightTheme'].textPrimary },
+            ]}
+          />
+          <HeaderWithSub
+            header="Orders"
+            sub={ordersCount}
+            headerFontStyle={[
+              globalStyles.ttHovesMedium12,
+              { color: colors['lightTheme'].textSecondary },
+            ]}
+            subFontStyle={[
+              globalStyles.ttHovesMedium14,
+              { color: colors['lightTheme'].textPrimary },
+            ]}
+          />
+          <HeaderWithSub
+            header="Collection"
+            sub={'-'}
+            headerFontStyle={[
+              globalStyles.ttHovesMedium12,
+              { color: colors['lightTheme'].textSecondary },
+            ]}
+            subFontStyle={[
+              globalStyles.ttHovesMedium14,
+              { color: colors['lightTheme'].textPrimary },
+            ]}
+            alignContents="flex-end"
+          />
+        </View>
       </View>
     </Pressable>
   );
 };
+
+const styles = StyleSheet.create({
+  customerContainer: {
+    backgroundColor: colors['lightTheme'].silverGray,
+    padding: 12,
+    borderRadius: 12,
+  },
+});
 
 function formatDateTime(visitedDateTime) {
   if (!moment.utc(visitedDateTime).isValid()) {

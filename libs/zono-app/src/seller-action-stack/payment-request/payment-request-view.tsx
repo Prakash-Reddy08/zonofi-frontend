@@ -13,7 +13,7 @@ import {
   useTrackEventMutation,
 } from '@zonofi/seller-rtk-store';
 import { PaymentDetailSection } from './payment-detail-section';
-import { isEmpty } from 'lodash';
+import { isEmpty, isUndefined } from 'lodash';
 import { QRCodeList } from './qr-code-list';
 import {
   AnimatedTextInput,
@@ -31,10 +31,9 @@ import {
   valueRequired,
 } from '@zonofi/zono-app';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import { RemoveFromS3 } from '@zonofi/common';
 import moment from 'moment';
 import { Text } from '../../common';
-import { usePublishMessage } from '@zonofi/chats-native';
+import { usePublishMessage } from '@zonofi/chats-common';
 
 interface PaymentRequestViewProps {
   navigation: any;
@@ -227,31 +226,23 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
   const onQrRemovePress = () => {
     deleteQrFile({
       workspaceId,
-      documentType: 'payment',
+      documentType: 'payment/qr_code',
       entityId: qrSelectedItem?.filename.substring(
         0,
         qrSelectedItem?.filename.lastIndexOf('.')
       ),
-      subType: 'qr_code',
     });
   };
 
   useEffect(() => {
-    if (deleteQrFileResponse.isSuccess && deleteQrFileResponse.data) {
-      const firstItem = deleteQrFileResponse.data[0];
-      if (firstItem && firstItem.url) {
-        onQrRemoveFile(firstItem.url);
-      } else {
-        QRManageModalRef.current.close();
-      }
+    if (
+      deleteQrFileResponse.isSuccess &&
+      !isUndefined(deleteQrFileResponse.data)
+    ) {
+      fetchPaymentQRListApi();
+      QRManageModalRef.current.close();
     }
   }, [deleteQrFileResponse]);
-
-  const onQrRemoveFile = async (presignedUrl: string) => {
-    RemoveFromS3(presignedUrl);
-    fetchPaymentQRListApi();
-    QRManageModalRef.current.close();
-  };
 
   const handleSelect = (selectedItem: any) => {
     const updatedQRcodeData = QRcodeData.map((item, idx) => ({
@@ -275,7 +266,7 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={[globalStyles.pT16, globalStyles.pB80]}
       >
-        <View style={[globalStyles.pH16]}>
+        <View style={[globalStyles.pH12]}>
           <PaymentDetailSection
             title={Strings.PAYMENT_DETAILS}
             subtitle={Strings.PAYMENT_DETAILS_SUB_TEXT}
@@ -394,7 +385,8 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
         }}
         onRemovePress={onQrRemovePress}
         onEditPress={onEditQrPress}
-        onAcceptPress={() => {}}
+        onDefaultPress={() => {}}
+        removeLoader={deleteQrFileResponse.isLoading}
       />
     </View>
   );

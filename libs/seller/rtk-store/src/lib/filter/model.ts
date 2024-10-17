@@ -1,4 +1,5 @@
 export enum ListInputItemOptions {
+  dispatchStatus = 'Dispatch Status',
   tags = 'Tags',
   customers = 'Customers',
   status = 'status',
@@ -53,12 +54,17 @@ export enum ListInputItemOptions {
   invoiceStatus = 'Invoice Status',
   categories = 'Categories',
   threadActionsTags = 'Tags ',
+  issueTransactionType = 'Issue Transaction',
   principal = 'Principal',
   ledgerAmount = 'Amount',
-  adminImportSource="Import Source",
-  mappingStatus="Mapping Status",
-  adminOrderStatus="Orders Status",
-  cfaReports='CFAs  ',
+  adminImportSource = 'Import Source',
+  mappingStatus = 'Mapping Status',
+  adminOrderStatus = 'Orders Status',
+  Ztag = 'Order Tags',
+  cfaReports = 'CFAs  ',
+  erpCustomerName = 'Customer Firm Name',
+  erpMappingStatus = 'Sync Status',
+  erpTransactionType = 'Transaction Type',
 }
 
 export enum StringInputItemOptions {
@@ -67,7 +73,7 @@ export enum StringInputItemOptions {
   customerCode = 'Customer Code',
   mobileNumber = 'Mobile Number',
   composition = 'Composition',
-  sellerName="Seller Name"
+  sellerName = 'Seller Name',
 }
 
 export enum BooleanInputItemOptions {
@@ -157,4 +163,40 @@ export enum RecentSearchTypes {
   CUTOMERS = 'customers',
   THREADS = 'threads',
   FORWARD = 'forward',
+  TAGS = 'tags',
+  PAYMENT = 'payment',
 }
+
+export enum EpochScreenType {
+  REPORT = 'REPORT',
+  ORDERLIST = 'ORDER LIST',
+  INVOICELIST = 'INVOICE LIST',
+}
+
+export interface Epoch {
+  [key: string]: {
+    startDate: Date;
+    endDate: Date;
+  };
+}
+
+export enum SiftScreenEnum {
+  APPLIED_FILTERS = 'APPLIED_FILTERS',
+  PRODUCT_PERFORMANCE_REPORTS = 'PRODUCT_PERFORMANCE_REPORTS',
+  CUSTOMER_PERFORMANCE_REPORTS = 'CUSTOMER_PERFORMANCE_REPORTS',
+  INVOICE_REPORTS = 'INVOICE_REPORTS',
+  ORDER_DETAILS_REPORT = 'ORDER_DETAILS_REPORT',
+  SALES_TEAM_CHECKINS_REPORT = 'SALES_TEAM_CHECKINS_REPORT',
+  PAYMENTS_REPORT = 'PAYMENTS_REPORT',
+  SUPPLY_TRACKER = 'SUPPLY_TRACKER',
+}
+
+type SiftScreenValueType = {
+  [key: string]: any;
+};
+
+export type Sift = {
+  [K in SiftScreenEnum]: SiftScreenValueType | undefined;
+} & {
+  [SiftScreenEnum.APPLIED_FILTERS]: SiftScreenValueType;
+};

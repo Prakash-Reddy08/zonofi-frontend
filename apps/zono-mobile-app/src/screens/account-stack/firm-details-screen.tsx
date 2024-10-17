@@ -17,6 +17,7 @@ import {
   getWorkspace,
   hideToast,
   showToast,
+  updateErrorMessage,
   updateSpaceName,
   updateWorkspaceBusinessDetails,
   useAppSelector,
@@ -41,6 +42,7 @@ interface FirmAddress {
   state: string | null;
   formatted?: string;
   physicalAddress?: PhysicalAddress;
+  stateCode?: string;
 }
 
 interface FirmOther {
@@ -66,19 +68,8 @@ export const FirmDetailsScreen: React.FC<
   const isValidPostcode = (str: string) => str.match(/^[1-9]{1}[0-9]{5}$/);
   const isValidName = (str: string | any[]) => str.length > 3;
 
-  const [fieldError, setFieldError] = useState({
-    address: { isShow: false, msg: '' },
-    postcode: { isShow: false, msg: '' },
-    city: { isShow: false, msg: '' },
-    state: { isShow: false, msg: '' },
-    companyName: { isShow: false, msg: '' },
-  });
-
   const setErrorMessage = (key: string, msg: string) => {
-    setFieldError({
-      ...fieldError,
-      [key]: { msg: msg, isShow: true },
-    });
+    dispatch(updateErrorMessage({ key, msg }));
     return false;
   };
 
@@ -108,10 +99,7 @@ export const FirmDetailsScreen: React.FC<
         Strings.POST_CODE,
         FirmDetailsFieldErrors.PINCODE_EMPTY
       );
-    } else if (
-      !isValidPostcode(details.postcode) ||
-      details.postcode?.length < 6
-    ) {
+    } else if (!isValidPostcode(details.postcode)) {
       return setErrorMessage(
         Strings.POST_CODE,
         FirmDetailsFieldErrors.INVALID_PINCODE
@@ -174,6 +162,7 @@ export const FirmDetailsScreen: React.FC<
       setEditfirmDetails(false);
       setEditfirmOthers(false);
       dispatch(
+        //@ts-ignore
         updateWorkspaceBusinessDetails({
           ...workSpaceDetails.businessDetails,
           companyName: updateWorkspaceDetailsResponse?.data?.legalName,
@@ -226,19 +215,19 @@ export const FirmDetailsScreen: React.FC<
     {
       icon: <SVGS.FirmName />,
       label: Strings.FIRM_NAME,
-      value: firmDetailsState?.companyName || 'N.A.',
+      value: firmDetailsState?.companyName,
       field: Strings.COMPANY_NAME,
     },
     {
       icon: <SVGS.FirmMail />,
       label: Strings.EMAIL_ID,
-      value: firmDetailsState?.companyEmail ?? 'N.A.',
+      value: firmDetailsState?.companyEmail,
       field: Strings.COMPANY_EMAIL,
     },
     {
       icon: <SVGS.FirmCall />,
       label: Strings.PHONE_NUMBER,
-      value: firmDetailsState?.companyPhone1 ?? 'N.A.',
+      value: firmDetailsState?.companyPhone1,
       field: Strings.COMPANY_PHONE,
     },
   ];
@@ -247,22 +236,22 @@ export const FirmDetailsScreen: React.FC<
     {
       icon: <SVGS.FirmAddress />,
       label: Strings.FIRM_ADRESS,
-      value: firmAddressState?.address || 'N.A.',
+      value: firmAddressState?.address,
       field: Strings.ADDRESS.toLowerCase(),
     },
     {
       label: Strings.PIN_CODE,
-      value: firmAddressState?.postcode ?? 'N.A.',
+      value: firmAddressState?.postcode,
       field: Strings.POST_CODE,
     },
     {
       label: Strings.CITY,
-      value: firmAddressState?.city ?? 'N.A.',
+      value: firmAddressState?.city,
       field: Strings.CITY.toLowerCase(),
     },
     {
       label: Strings.STATE,
-      value: firmAddressState?.state ?? 'N.A.',
+      value: firmAddressState?.state,
       field: Strings.STATE.toLowerCase(),
     },
   ];
@@ -271,7 +260,7 @@ export const FirmDetailsScreen: React.FC<
     {
       icon: <SVGS.FirmGST />,
       label: Strings.GST_NO,
-      value: firmOtherState?.gstin ?? 'N.A.',
+      value: firmOtherState?.gstin,
       field: Strings.GST_NO,
     },
   ];
@@ -372,10 +361,8 @@ export const FirmDetailsScreen: React.FC<
             key={index}
             data={section.data}
             editMode={section.editMode}
-            setErrorMessage={setErrorMessage}
             setEditMode={section.setEditMode}
             onSave={saveFirmDetails}
-            fieldError={fieldError}
             setFieldState={section.setFieldState}
             title={section.title}
             buttonTitle={section.buttonTitle}
@@ -383,6 +370,7 @@ export const FirmDetailsScreen: React.FC<
             condition={[Strings.PIN_CODE, Strings.CITY]}
             nonEditableFields={nonEditableFields}
             isCustomer={false}
+            requireDropdown={false}
           />
         ))}
       </ScrollView>

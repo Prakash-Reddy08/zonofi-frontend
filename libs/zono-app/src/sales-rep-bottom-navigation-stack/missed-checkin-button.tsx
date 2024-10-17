@@ -12,7 +12,7 @@ export const MissedCheckinButton: React.FC<Props> = ({ onPress }) => {
     <View
       style={[
         globalStyles.flexRowAlCenterJcSpaceBetn,
-        globalStyles.pH16,
+        globalStyles.pH12,
         globalStyles.pV8,
         {
           backgroundColor: colors['lightTheme'].apricot,

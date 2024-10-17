@@ -46,11 +46,9 @@ import _pickBy from 'lodash/pickBy';
 import _identity from 'lodash/identity';
 import {
   addCustomerList,
-  getSearchedList,
   updatePatyAccountBook,
   updateInviteId,
   addRemindersData,
-  updateSelectedThreadCustomer,
   updateInvoices,
   updateVisits,
   updateMessageHistory,
@@ -58,7 +56,11 @@ import {
 } from './slice';
 import { dispatch } from '../root';
 import { getQueryParams } from '../helpers';
-import { ListInputItemOptions, addListInputItems } from '../filter';
+import {
+  ListInputItemOptions,
+  addListInputItems,
+  mapDataToInputItems,
+} from '../filter';
 
 let INVITE_ID: string;
 let USER_ID: string;
@@ -147,17 +149,6 @@ export const customersApi = Api.injectEndpoints({
           url: `customers/${workspaceId}?${queryParams}`,
           method: 'GET',
         };
-      },
-      async onQueryStarted(id, { dispatch, queryFulfilled }) {
-        try {
-          dispatch(
-            updateSelectedThreadCustomer({ isLoading: true, data: null })
-          );
-          const { data } = await queryFulfilled;
-          dispatch(getSearchedList(data));
-        } catch (err) {
-          console.log(err, 'dispatchErr');
-        }
       },
     }),
     getCustomerPartyAccount: builder.query<
@@ -500,18 +491,6 @@ export const customersApi = Api.injectEndpoints({
         queryFulfilled
           .then((response) => {
             if (request?.dispatchFilter) {
-              const mapDataToInputItems = (
-                data: any,
-                idKey: any,
-                valueKey: any,
-                selected?: any
-              ) =>
-                data?.map((x: any) => ({
-                  id: x[idKey],
-                  value: x[valueKey],
-                  selected: x[selected] ?? false,
-                }));
-
               const cfaInputItems = mapDataToInputItems(
                 response?.data?.filters?.cfas,
                 'id',

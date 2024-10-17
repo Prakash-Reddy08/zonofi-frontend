@@ -69,8 +69,9 @@ export const FilterChip: React.FC<FilterChipProps> = ({
 
       <TouchableOpacity
         onPress={() => {
-          onClear();
+          dispatch(updateFiltersActive(false));
           dispatch(updateAppliedFilters());
+          onClear?.();
         }}
       >
         <Icon
@@ -95,6 +96,10 @@ export const AppliedFilters: React.FC<AppliedFiltersProps> = ({
 }) => {
   const appliedFilters = useAppSelector(getAppliedFilters);
 
+  const openFiltersPress = () => {
+    dispatch(updateFiltersActive(false));
+    openFilters?.();
+  };
   return (
     <View
       style={[
@@ -115,7 +120,7 @@ export const AppliedFilters: React.FC<AppliedFiltersProps> = ({
         />
         <ListFilterChip
           listFilter={appliedFilters?.listInputItem as ListInputItem}
-          openFilters={openFilters}
+          openFilters={openFiltersPress}
         />
         <ListFilterChip
           listFilter={
@@ -125,7 +130,7 @@ export const AppliedFilters: React.FC<AppliedFiltersProps> = ({
               )
             ) as ListInputItem
           }
-          openFilters={openFilters}
+          openFilters={openFiltersPress}
         />
       </ScrollView>
     </View>
@@ -154,6 +159,7 @@ const SortFilterChip = (props: {
           onClear={() => {
             dispatch(updateSortField(initialSort));
             dispatch(updateInitialSortField(initialSort));
+            dispatch(updateFiltersActive(false));
           }}
         />
       )
@@ -181,6 +187,7 @@ const StringFilterChip = (props: { stringFilter: StringInputItem }) => {
                 key: key,
               })
             );
+            dispatch(updateFiltersActive(false));
           }}
         />
       ));
@@ -195,6 +202,11 @@ const ListFilterChip = (props: {
 }) => {
   const { listFilter, openFilters } = props;
 
+  const openFiltersPress = () => {
+    dispatch(updateFiltersActive(false));
+    openFilters?.();
+  };
+
   if (listFilter) {
     const listFilterValues = Object.entries(listFilter).filter(([_, v]) =>
       v?.some((s) => s.selected && s?.id !== 'all')
@@ -205,7 +217,7 @@ const ListFilterChip = (props: {
         <FilterChip
           key={i}
           filterText={key}
-          onPress={openFilters}
+          onPress={openFiltersPress}
           onClear={() => {
             const newValue = value.map((item) => ({
               ...item,

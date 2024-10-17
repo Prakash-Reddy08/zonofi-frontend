@@ -8,6 +8,7 @@ import {
   ThemeContext,
   NewSwitchTabs,
   globalStyles,
+  SHARED_SVGS,
 } from '@zonofi/shared';
 import { useContext } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Image } from 'react-native';
@@ -23,6 +24,7 @@ import {
   ListInputItemOptions,
   StringInputItemOptions,
   ColumnKey,
+  SiftScreenEnum,
 } from '@zonofi/seller-rtk-store';
 import SwitchTabs from '../switch-tabs/switch-tabs';
 import { SmartFilter } from '../smart-filter/smart-filter';
@@ -33,6 +35,7 @@ import AddMembersButton from './add-members-button';
 import './custom-header.css';
 import { Tooltip } from '@mui/material';
 import { ColumnFilter } from '../column-filter/column-filter';
+import { Hoverable } from 'react-native-web-hover';
 
 export type HeaderFeatures =
   | 'heading'
@@ -52,7 +55,8 @@ export type HeaderFeatures =
   | 'customComponent'
   | 'allDivisions'
   | 'text'
-  | 'download';
+  | 'download'
+  | 'scheduler';
 
 export type AddMembersContent = { entity: string; onClick: () => void };
 interface ListItem {
@@ -137,6 +141,8 @@ export interface CustomHeaderProps {
   download?: {
     onClick: () => any;
   };
+  onScheduleOpen?: () => void;
+  SiftScreenType?: SiftScreenEnum;
 }
 
 export const CustomHeader: React.FC<CustomHeaderProps> = ({
@@ -166,6 +172,8 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
   download,
   subHeaderRight,
   customHeight,
+  onScheduleOpen,
+  SiftScreenType,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -264,7 +272,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                 {
                   color: subHeading?.textColor || theme.text.primary,
                   fontSize: subHeading?.fontSize ? subHeading?.fontSize : 14,
-                  ...globalStyles.mT3
+                  ...globalStyles.mT3,
                 },
               ]}
             >
@@ -353,6 +361,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
             salesPage={filter.sales}
             baseColor={iconViewColor}
             iconSize={iconSize}
+            SiftScreenType={SiftScreenType}
           />
         </View>
       ) : null,
@@ -375,6 +384,44 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
           />
         </View>
       ) : null,
+    },
+    {
+      id: 'scheduler',
+      content: (
+        <Tooltip title="View Scheduled Reports">
+          <Hoverable>
+            {({ hovered }) => (
+              <TouchableOpacity
+                onPress={() => {
+                  onScheduleOpen && onScheduleOpen();
+                }}
+              >
+                <View
+                  style={{
+                    height: 32,
+                    width: 32,
+                    backgroundColor: hovered ? '#E8F4FA' : 'transparent',
+                    borderColor: hovered ? '#32A7E8' : 'transparent',
+                    borderStyle: 'solid',
+                    borderWidth: hovered ? 1 : 0,
+                    borderRadius: 4,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
+                >
+                  <CustomSvg
+                    svg={SHARED_SVGS.SchedulerIcon}
+                    colors={{ fill: hovered ? '#32A7E8' : '#707D92' }}
+                    height={32}
+                    width={32}
+                  />
+                </View>
+              </TouchableOpacity>
+            )}
+          </Hoverable>
+        </Tooltip>
+      ),
     },
     {
       id: 'download',
@@ -501,7 +548,9 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
     },
     {
       id: 'add-members',
-      content: <AddMembersButton addMembersContent={addMembersContent} />,
+      content: addMembersContent ? (
+        <AddMembersButton addMembersContent={addMembersContent} />
+      ) : null,
     },
     {
       id: 'customComponent',

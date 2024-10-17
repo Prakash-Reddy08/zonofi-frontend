@@ -22,7 +22,6 @@ import {
   useGetLoggedInUserType,
   ListInputItemOptions,
   getSelectedFilterIds,
-  ChannelTypeEnum,
 } from '@zonofi/seller-rtk-store';
 import {
   RadioButton,
@@ -36,7 +35,7 @@ import { ShareModal } from '../share-modal/share-modal';
 import { AddMembersTable } from './add-members-table';
 
 interface AddMembersProps {
-  variant: 'channel' | 'thread';
+  variant: 'channel' | 'thread' | 'create-thread';
   selectedType: string;
   setSelectedType: (val: string) => void;
   selectedIds: string[];
@@ -368,24 +367,23 @@ export const AddMembers: React.FC<AddMembersProps> = ({
     () =>
       OPTIONS.filter((item) => {
         if (
-          (loggedInUser === 'distributor' ||
-            channel.type === ChannelTypeEnum.CUSTOMERTHREAD) &&
+          (loggedInUser === 'distributor' || variant !== 'channel') &&
           item.value === 'customers'
         ) {
           return false;
         }
         return true;
       }),
-    []
+    [loggedInUser, variant]
   );
 
   React.useEffect(() => {
-    if (channel?.type === ChannelTypeEnum.CUSTOMERTHREAD) {
-      setSelectedType('teamMembers');
-    } else {
+    if (variant === 'channel') {
       setSelectedType('customers');
+    } else {
+      setSelectedType('teamMembers');
     }
-  }, [channel?.id]);
+  }, [variant]);
 
   return (
     <div
@@ -395,7 +393,7 @@ export const AddMembers: React.FC<AddMembersProps> = ({
         ...globalStyles.flexColumn,
         borderRadius: 4,
         border: '1px solid #DFE0E0',
-        ...(variant === 'channel' && { overflow: 'scroll' }),
+        overflow: 'auto',
       }}
     >
       <div
@@ -470,10 +468,10 @@ export const AddMembers: React.FC<AddMembersProps> = ({
       {customersResponse?.isLoading ||
       customerFiltersResponse?.isLoading ||
       teamMemberResponse?.isLoading ? (
-        // <div style={{ height: '75vh', width: '100%' }}>
-        <TableSkeleton columnCount={4} />
-      ) : // </div>
-      (selectedType === 'customers' && _.isEmpty(filteredCustomersList)) ||
+        <div style={{ display: 'flex', flex: 1 }}>
+          <TableSkeleton columnCount={4} />
+        </div>
+      ) : (selectedType === 'customers' && _.isEmpty(filteredCustomersList)) ||
         (selectedType === 'teamMembers' && _.isEmpty(filteredTeamMembers)) ? (
         <div
           style={{ height: '72vh', ...globalStyles.flexRowAlCenterJcCenter }}
@@ -494,9 +492,9 @@ export const AddMembers: React.FC<AddMembersProps> = ({
           columnConfig={
             selectedType === 'customers'
               ? customersConfig
-              : loggedInUser !== 'distributor' && variant === 'channel'
-              ? teamConfig
-              : newTeamConfig
+              : variant === 'create-thread'
+              ? newTeamConfig
+              : teamConfig
           }
           type={selectedType}
           customersList={filteredCustomersList ?? []}

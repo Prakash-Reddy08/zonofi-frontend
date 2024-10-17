@@ -37,7 +37,13 @@ const themeConfig: ThemeConfig = {
       message: {
         background: {
           sender: colors.cerulean,
-          receiver: colors.msgBg,
+          receiver: colors.white,
+        },
+      },
+      reply: {
+        background: {
+          sender: colors.ceruleanSecondary,
+          receiver: colors.white,
         },
       },
       dateSeparator: colors.lavenderGray,

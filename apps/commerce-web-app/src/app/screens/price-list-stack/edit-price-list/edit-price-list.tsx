@@ -79,6 +79,7 @@ export const EditPriceList = () => {
     startDate: '-',
     endDate: '-',
   });
+  const [modifiedRows, setModifiedRow] = useState<number[]>([]);
   const [priceListDetails, priceListDetailsResponse] =
     useProductPriceListMutation();
   const currentTheme = useContext(ThemeContext); // theme context
@@ -119,6 +120,7 @@ export const EditPriceList = () => {
         priceListId: priceListId,
         isDetails: true,
         sellerWorkspaceId: selectedPrincipal,
+        includeModifiedProducts: true
       },
       dispatchFilters: false,
     });
@@ -135,17 +137,17 @@ export const EditPriceList = () => {
         name: details.name,
         code: details.code,
         startDate: details?.startDate
-          ? moment(details?.startDate).format('DD/MM/YYYY')
+          ? moment(details?.startDate).utc().format('DD/MM/YYYY')
           : '-',
         endDate: details?.endDate
-          ? moment(details?.endDate).format('DD/MM/YYYY')
+          ? moment(details?.endDate).utc().format('DD/MM/YYYY')
           : '-',
       });
       setCfaNames(allCfalNames);
       setCustomerNames(allCustomerNames);
       setPincodes(details?.pinCodes);
 
-      const data: any = priceListDetailsResponse?.data?.getPriceListProducts
+      const data: any = priceListDetailsResponse?.data?.existingProductList
         ?.flatMap((x) => x.productVariants)
         .map((pvItems, index) => {
           return {
@@ -163,6 +165,11 @@ export const EditPriceList = () => {
           };
         });
 
+      const modifiedIndices =
+        priceListDetailsResponse.data.existingProductList.flatMap(
+          (item, index) => (item.isModified ? [index] : [])
+        );
+      setModifiedRow(modifiedIndices);
       setTableData(data);
       setDisableEdit(false);
     }
@@ -281,7 +288,7 @@ export const EditPriceList = () => {
     let res = 0;
 
     if (priceListDetailsResponse?.isSuccess) {
-      priceListDetailsResponse?.data?.getPriceListProducts?.forEach(
+      priceListDetailsResponse?.data?.existingProductList?.forEach(
         (product) => {
           if (product?.isModified) {
             res++;
@@ -405,7 +412,7 @@ export const EditPriceList = () => {
             subHeaderRight={true}
             subHeading={{
               text: `${countModifiedIndices} of ${
-                priceListDetailsResponse?.data?.getPriceListProducts?.length ||
+                priceListDetailsResponse?.data?.existingProductList?.length ||
                 0
               } showing modified`,
             }}
@@ -421,6 +428,7 @@ export const EditPriceList = () => {
             <AllInclusiveTable
               columns={columns}
               data={getRowData()}
+              modifiedRowIndices={modifiedRows}
               wrapperClassName={'fixActionColumn'}
             />
           )}

@@ -9,7 +9,6 @@ import {
 } from '@zonofi/shared';
 import { Toast } from '@zonofi/seller-design-system';
 import {
-  MessageType,
   useAppSelector,
   dispatch,
   getChatActionDrawer,
@@ -26,22 +25,20 @@ import {
   actionToastContent,
   updateActionToastData,
   MultiToastType,
-  getSelectedThreadCustomer
 } from '@zonofi/seller-rtk-store';
 import InputLabel from '@mui/material/InputLabel';
 import MenuItem from '@mui/material/MenuItem';
 import FormControl from '@mui/material/FormControl';
-import Select, { SelectChangeEvent } from '@mui/material/Select';
+import Select from '@mui/material/Select';
 import uuid from 'react-native-uuid';
 import moment from 'moment';
-import { Avatar } from '../../avatar';
-import { COMMS_SVGS } from '@zonofi/communication-components';
 import { CalendarComponent } from '@zonofi/seller-design-system';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { DrawerWrapper } from '../drawer-wrapper';
-import { getFormattedAmount } from '@zonofi/common';
-import { View, Text, TouchableOpacity } from 'react-native';
+import { getFormattedAmount, MessageType } from '@zonofi/common';
+import { View, TouchableOpacity } from 'react-native';
 import { LedgerSummaryCard } from './ledger-summary-card';
+import { DrawerHeader } from './drawer-header';
 
 interface ChatActionSchemesDrawerProps {
   publishMessage: (type: MessageType, data: any[], text?: string) => void;
@@ -54,11 +51,9 @@ export const ChatActionsLedgersDrawer: React.FC<
   const currentChannel = useAppSelector(getCurrentChannel);
   const workspaceId = useAppSelector(getWorkspaceId);
   const actionDrawer = useAppSelector(getChatActionDrawer);
-  const { id, channelName, emojiId } = currentChannel || {};
 
   const [openCalender, setOpenCalender] = useState(false);
   const [listOptions, setListOptions] = useState<PartyAccountBook[]>([]);
-  const [searchKey, setSearchKey] = useState<string>('');
   const [dateSelectionValue, setDateSelectionValue] = useState<number>(3);
 
   const [toastMsg, setToastMsg] = useState<TostMsg>({
@@ -68,14 +63,9 @@ export const ChatActionsLedgersDrawer: React.FC<
     msg: '',
   });
 
-  const [selectedOptions, setSelectedOptions] = useState<PartyAccountBook[]>(
-    []
-  );
   const [fetchSummary, summaryResponse] = useGetCustomerInvoicesMutation();
   const [postBotMessage, postBotMessageAPIResponse] = usePublishToBotMutation();
 
-  const [note, setNote] = useState('');
-  const suggestions = [];
   const [fetchCustomerLedgers, fetchCustomerLedgersResponse] =
     useGetCustomerLedgerMutation();
 
@@ -95,13 +85,6 @@ export const ChatActionsLedgersDrawer: React.FC<
   const columnConfig = useAppSelector(
     getConfigByTableKey('chatActionSendLedger')
   );
-
-  const selectedCustomer = useAppSelector(getSelectedThreadCustomer);
-  const isActive = selectedCustomer?.data
-    ? selectedCustomer?.data?.isActive === 1
-      ? true
-      : false
-    : true;
 
   React.useEffect(() => {
     if (postBotMessageAPIResponse.isSuccess) {
@@ -278,39 +261,7 @@ export const ChatActionsLedgersDrawer: React.FC<
             }}
             iconSize={25}
           />
-          {/* )} */}
         </div>
-        {/* <div
-          className="ledger-drawer-search-bar"
-        >
-          <COMMS_SVGS.Search className="icon" />
-        </div> */}
-        {/* <CalendarComponent
-            iconViewColor={'#808285'}
-          calendar={{
-                dateSelectionRange: dateSelectionRange,
-                setDateSelectionRange: setDateSelectionRange,
-                open: openCalender,
-                setOpen: setOpenCalender,
-              }}
-            iconSize={14}
-          /> */}
-        {/* {suggestions.length > 0 && (
-          <div className="suggestions">
-            <span className="title" style={theme.fontConfig.regular}>
-              Suggestions:
-            </span>
-            {suggestions.map((val) => (
-              <span
-                className="chip"
-                style={theme.fontConfig.semiBold}
-                onClick={() => setSearchKey(val)}
-              >
-                {val}
-              </span>
-            ))}
-          </div>
-        )} */}
       </div>
     );
   };
@@ -342,7 +293,7 @@ export const ChatActionsLedgersDrawer: React.FC<
             style={theme.fontConfig.semiBold}
             disabled={postBotMessageAPIResponse?.isLoading}
             onClick={() => {
-              if (isActive) {
+              if (!currentChannel?.isLockedCustomer) {
                 const formData = new FormData();
                 formData.append(
                   'activity',
@@ -402,7 +353,7 @@ export const ChatActionsLedgersDrawer: React.FC<
         sortDirection: 'DESC',
       });
     }
-  }, [actionDrawer?.open, searchKey, dateSelectionRange]);
+  }, [actionDrawer?.open, dateSelectionRange]);
 
   useEffect(() => {
     if (
@@ -416,8 +367,6 @@ export const ChatActionsLedgersDrawer: React.FC<
   const loggedInUser = useGetLoggedInUserType();
 
   const onCloseLedgerDrawer = () => {
-    setSelectedOptions([]);
-    setNote('');
     dispatch(closeChatActionDrawer());
   };
   const [summaryData, setSummaryData] = useState<PrincipalLedgerResponse>();
@@ -426,7 +375,6 @@ export const ChatActionsLedgersDrawer: React.FC<
     if (summaryResponse?.isSuccess && summaryResponse?.data) {
       const customer = summaryResponse?.data?.customers[0];
       setSummaryData({
-        //@ts-ignore
         openingBalance: customer?.openingBalance,
         creditAmount: customer?.totalCredit,
         debitAmount: customer?.totalDebit,
@@ -467,7 +415,7 @@ export const ChatActionsLedgersDrawer: React.FC<
     };
   }, [summaryData]);
 
-  let cards = [
+  const cards = [
     {
       heading: 'Opening Balance',
       value: summaryData?.openingBalance ?? 0,
@@ -494,27 +442,10 @@ export const ChatActionsLedgersDrawer: React.FC<
   return (
     <DrawerWrapper open={actionDrawer?.open} onClose={onCloseLedgerDrawer}>
       <div className="chat-drawer-main">
-        <div className="header">
-          <div className="title">
-            <span className="heading" style={theme.fontConfig.regular}>
-              {actionDrawer?.type + ` to`}
-            </span>
-            <span className="sub-heading" style={theme.fontConfig.semiBold}>
-              <Avatar
-                size="x_mini"
-                title={channelName}
-                id={id}
-                emoji={emojiId}
-              />
-              {` ${channelName}`}
-            </span>
-          </div>
-          <COMMS_SVGS.CloseCross
-            color={colors.gray.primary}
-            onClick={onCloseLedgerDrawer}
-            style={{ cursor: 'pointer' }}
-          />
-        </div>
+        <DrawerHeader
+          onCloseActionDrawer={onCloseLedgerDrawer}
+          action={actionDrawer?.type || ''}
+        />
         <div className="divider" />
         <div
           style={{

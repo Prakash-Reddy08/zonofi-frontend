@@ -7,9 +7,9 @@ import { SVGS } from '../assets';
 import { ACTUAL_HEIGHT, Strings, ZONOAPPROUTES } from '../constants';
 import { GradientButton, Text } from '../common';
 import {
-  CustomerAssignedDetail,
+  CheckinCustomer,
   dispatch,
-  getSelectedAssignedCustomer,
+  getCheckinCustomer,
   getUserData,
   getWorkspaceId,
   updateVisitedCustomers,
@@ -57,7 +57,7 @@ export const CheckInModalView: React.FC<CheckInModalViewProps> = ({
 
   const pagerViewRef = React.useRef<PagerView>();
   const userDetails = useAppSelector(getUserData);
-  const selectedAssignedCustomer = useAppSelector(getSelectedAssignedCustomer);
+  const checkinCustomer = useAppSelector(getCheckinCustomer);
   const workspaceId = useAppSelector(getWorkspaceId);
   const [isLoading, setIsLoading] = React.useState(false);
 
@@ -140,8 +140,8 @@ export const CheckInModalView: React.FC<CheckInModalViewProps> = ({
     Geolocation.getCurrentPosition(
       (position) => {
         post({
-          userId: userDetails.inviteId,
-          customerId: selectedAssignedCustomer.id,
+          teamMemberId: userDetails.inviteId,
+          customerId: checkinCustomer.id,
           lat: position.coords.latitude.toString(),
           lng: position.coords.longitude.toString(),
           visitedDateTime: moment().toISOString(),
@@ -194,7 +194,7 @@ export const CheckInModalView: React.FC<CheckInModalViewProps> = ({
         dispatch(
           updateVisitedCustomers({
             userId: userDetails.inviteId,
-            customerId: selectedAssignedCustomer.id,
+            customerId: checkinCustomer.id,
             lat: '',
             lng: '',
             visitedDateTime: '',
@@ -222,13 +222,13 @@ export const CheckInModalView: React.FC<CheckInModalViewProps> = ({
         <RequestCheckInView
           key={1}
           getLatLngAndRecordCheckIn={getLatLngAndRecordCheckIn}
-          selectedAssignedCustomer={selectedAssignedCustomer}
+          checkinCustomer={checkinCustomer}
           isLoading={response?.isLoading || isLoading}
           close={close}
         />
         <SuccessfullCheckinView
           key={2}
-          selectedAssignedCustomer={selectedAssignedCustomer}
+          checkinCustomer={checkinCustomer}
           visitedDateTime={response?.data?.visitedDateTime}
           lat={response?.data?.lat || ''}
           lng={response?.data?.lng || ''}
@@ -271,17 +271,20 @@ function formatDateTime(visitedDateTime) {
 
 interface RequestCheckInViewProps {
   getLatLngAndRecordCheckIn: () => Promise<void>;
-  selectedAssignedCustomer: CustomerAssignedDetail;
+  checkinCustomer: CheckinCustomer;
   isLoading?: boolean;
   close?: () => void;
 }
 
 const RequestCheckInView: React.FC<RequestCheckInViewProps> = ({
   getLatLngAndRecordCheckIn,
-  selectedAssignedCustomer,
+  checkinCustomer,
   isLoading,
   close,
 }) => {
+  const isAddressPresent =
+    !!checkinCustomer?.physicalAddress?.address1 ||
+    !!checkinCustomer?.physicalAddress?.address2;
   return (
     <View style={[globalStyles.flexColAlCenterJcCenter, globalStyles.flex1]}>
       <View
@@ -315,31 +318,31 @@ const RequestCheckInView: React.FC<RequestCheckInViewProps> = ({
           { color: colors['lightTheme'].textPrimary },
         ]}
       >
-        {startCase(camelCase(selectedAssignedCustomer?.name || ''))}
+        {startCase(camelCase(checkinCustomer?.name || ''))}
       </Text>
-      <View style={[globalStyles.flexRowAlCenterJcFlexStart]}>
-        <Icon
-          name="map-pin"
-          type="feather"
-          style={[globalStyles.pV10]}
-          color={colors['lightTheme'].textPrimaryGrey}
-        />
-        <Text
-          style={[
-            globalStyles.ttHovesRegular14,
-            globalStyles.pL4,
-            { color: colors['lightTheme'].textPrimaryGrey },
-          ]}
-        >
-          {startCase(
-            camelCase(
-              Object.values(
-                selectedAssignedCustomer?.physicalAddress || ''
-              ).join(' ')
-            )
-          )}
-        </Text>
-      </View>
+      {isAddressPresent && (
+        <View style={[globalStyles.flexRowAlCenterJcFlexStart]}>
+          <Icon
+            name="map-pin"
+            type="feather"
+            style={[globalStyles.pV10]}
+            color={colors['lightTheme'].textPrimaryGrey}
+          />
+          <Text
+            style={[
+              globalStyles.ttHovesRegular14,
+              globalStyles.pL4,
+              { color: colors['lightTheme'].textPrimaryGrey },
+            ]}
+          >
+            {startCase(
+              camelCase(
+                Object.values(checkinCustomer?.physicalAddress || '').join(' ')
+              )
+            )}
+          </Text>
+        </View>
+      )}
       <GradientButton
         onPress={getLatLngAndRecordCheckIn}
         containerStyle={[
@@ -370,7 +373,7 @@ const RequestCheckInView: React.FC<RequestCheckInViewProps> = ({
 
 interface SuccessfullCheckinViewProps {
   visitedDateTime: string;
-  selectedAssignedCustomer: CustomerAssignedDetail;
+  checkinCustomer: CheckinCustomer;
   closeModal: () => void;
   lat: string;
   lng: string;
@@ -378,7 +381,7 @@ interface SuccessfullCheckinViewProps {
 
 const SuccessfullCheckinView: React.FC<SuccessfullCheckinViewProps> = ({
   visitedDateTime,
-  selectedAssignedCustomer,
+  checkinCustomer,
   closeModal,
   lat,
   lng,
@@ -393,7 +396,7 @@ const SuccessfullCheckinView: React.FC<SuccessfullCheckinViewProps> = ({
       style={[
         globalStyles.flexColAlCenterJcCenter,
         globalStyles.flex1,
-        globalStyles.pH16,
+        globalStyles.pH12,
       ]}
     >
       <SVGS.SuccessCheckIn />
@@ -442,7 +445,7 @@ const SuccessfullCheckinView: React.FC<SuccessfullCheckinViewProps> = ({
                 { color: colors['lightTheme'].textPrimaryGrey },
               ]}
             >
-              {selectedAssignedCustomer?.name || ''}
+              {checkinCustomer?.name || ''}
             </Text>
           </View>
           <View style={[globalStyles.flexRowAlCenterJcFlexStart]}>

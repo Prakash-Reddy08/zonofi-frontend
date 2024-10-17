@@ -1,15 +1,8 @@
 import React, { useContext, useState } from 'react';
 import { Button } from '@mui/material';
-import {
-  LoadingSpinner,
-  SHARED_SVGS,
-  ThemeContext,
-  colors,
-} from '@zonofi/shared';
+import { LoadingSpinner, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import uuid from 'react-native-uuid';
-import { Avatar } from '../../../avatar';
 import {
-  MessageType,
   TemplateFormat,
   WhatsappTemplateData,
   closeChatActionDrawer,
@@ -25,14 +18,14 @@ import {
 import Accordion from '@mui/material/Accordion';
 import AccordionSummary from '@mui/material/AccordionSummary';
 import AccordionDetails from '@mui/material/AccordionDetails';
-import { COMMS_SVGS } from '@zonofi/communication-components';
 import { DrawerWrapper } from '../../drawer-wrapper';
 import Icon from 'react-native-easy-icon';
 import { CustomEllipsis } from '@zonofi/seller-design-system';
 import moment from 'moment';
 import { usePubNub } from 'pubnub-react';
-import { usePublishMessage } from '@zonofi/chats-web';
-import { MessagePayload } from '@zonofi/common';
+import { usePublishMessage } from '@zonofi/chats-common';
+import { MessagePayload, MessageType } from '@zonofi/common';
+import { DrawerHeader } from '../drawer-header';
 
 interface ChatDrawerForSendTemplateProps {
   publishMessage: (
@@ -196,18 +189,16 @@ const AccordionExpandDefault: React.FC<{
         // If it matches, render it as a separate component
         const number = part.match(/\d+/)?.[0];
         return (
-          <>
-            <input
-              value={inputValues[`${item.name}_${number}`]}
-              onChange={(e) => setInputValue(e.target.value, item.name, number)}
-              style={{
-                background: '#ECF0F4',
-                border: '1px #29346280 solid',
-                borderRadius: 6,
-                ...theme.fontConfig.regular,
-              }}
-            />
-          </>
+          <input
+            value={inputValues[`${item.name}_${number}`]}
+            onChange={(e) => setInputValue(e.target.value, item.name, number)}
+            style={{
+              background: '#ECF0F4',
+              border: '1px #29346280 solid',
+              borderRadius: 6,
+              ...theme.fontConfig.regular,
+            }}
+          />
         );
       } else {
         // If it doesn't match, return it as a text
@@ -366,8 +357,6 @@ export const ChatDrawerForSendTemplate: React.FC<
   ChatDrawerForSendTemplateProps
 > = () => {
   const { theme } = React.useContext(ThemeContext);
-  const currentChannel = useAppSelector(getCurrentChannel);
-  const { id, channelName, emojiId } = currentChannel || {};
   const [selectedTemplate, setSelectedTemplate] = useState('');
   const [inputValues, setInputvalues] = useState({});
 
@@ -398,7 +387,7 @@ export const ChatDrawerForSendTemplate: React.FC<
   };
 
   React.useEffect(() => {
-    getTemplatesAPI({ sellerWorkspaceId });
+    getTemplatesAPI({ sellerWorkspaceId, name: 'custom' });
   }, []);
   const channel = useAppSelector(getCurrentChannel);
 
@@ -406,7 +395,7 @@ export const ChatDrawerForSendTemplate: React.FC<
   const userDetails = useAppSelector(getUserData);
   const userId = userDetails?.id;
 
-  const { type, suggestions, timetoken } = actionDrawer;
+  const { type, timetoken } = actionDrawer;
 
   const createPayload = () => {
     const messageId = uuid.v4() as string;
@@ -483,54 +472,44 @@ export const ChatDrawerForSendTemplate: React.FC<
 
   return (
     <DrawerWrapper open={isOpen} onClose={onCloseDrawer} variant="default">
-      <div className="chat-drawer-main" style={{}}>
-        <div className="header">
-          <div className="title">
-            <span className="heading" style={theme.fontConfig.regular}>
-              Send template to
-            </span>
-            <span className="sub-heading">
-              <Avatar size="mini" title={channelName} id={id} emoji={emojiId} />
-              {` ${channelName}`}
-            </span>
-          </div>
-          <COMMS_SVGS.CloseCross
-            color={colors.gray.primary}
-            onClick={onCloseDrawer}
-            style={{ cursor: 'pointer' }}
-          />
-        </div>
+      <div className="chat-drawer-main">
+        <DrawerHeader
+          onCloseActionDrawer={onCloseDrawer}
+          action={actionDrawer?.type || ''}
+        />
         <div style={headerStyle}>Select a template from below</div>
         <div className="contents">
-          {getTemplatesResponse?.isSuccess &&
-          getTemplatesResponse?.data?.length !== 0 ? (
-            getTemplatesResponse?.data
-              ?.filter((i) => i?.name?.includes('custom'))
-              ?.map((item) => {
-                if (selectedTemplate === item?.name) {
-                  return (
-                    <AccordionExpandDefault
-                      item={item}
-                      setSelectedTemplate={setSelectedTemplate}
-                      selectedTemplate={selectedTemplate}
-                      createPayload={createPayload}
-                      setInputValue={setInputValue}
-                      inputValues={inputValues}
-                    />
-                  );
-                } else {
-                  return (
-                    <AccordionNonExpandDefault
-                      item={item}
-                      setSelectedTemplate={setSelectedTemplate}
-                      selectedTemplate={selectedTemplate}
-                    />
-                  );
-                }
-              })
-          ) : (
-            <LoadingSpinner size={'small'} />
-          )}
+          <div className="chat-action-send-template-drawer-list">
+            {getTemplatesResponse?.isSuccess &&
+            getTemplatesResponse?.data?.length !== 0 ? (
+              getTemplatesResponse?.data
+                ?.filter((i) => i?.name?.includes('custom'))
+                ?.map((item) => {
+                  if (selectedTemplate === item?.name) {
+                    return (
+                      <AccordionExpandDefault
+                        item={item}
+                        setSelectedTemplate={setSelectedTemplate}
+                        selectedTemplate={selectedTemplate}
+                        createPayload={createPayload}
+                        setInputValue={setInputValue}
+                        inputValues={inputValues}
+                      />
+                    );
+                  } else {
+                    return (
+                      <AccordionNonExpandDefault
+                        item={item}
+                        setSelectedTemplate={setSelectedTemplate}
+                        selectedTemplate={selectedTemplate}
+                      />
+                    );
+                  }
+                })
+            ) : (
+              <LoadingSpinner size={'small'} />
+            )}
+          </div>
         </div>
       </div>
     </DrawerWrapper>

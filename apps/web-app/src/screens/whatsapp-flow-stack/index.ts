@@ -5,3 +5,4 @@ export * from './catalogue-screen/catalogue-screen';
 export * from './order-successfull/order-successfull';
 export * from './catalogue-screen/catalogue-screen'
 export * from './campaign-cart-screen/campaign-cart-screen';
+export * from './opps/opps';

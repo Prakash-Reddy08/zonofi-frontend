@@ -246,7 +246,7 @@ export const OtpCodeField: React.FC<OtpCodeFieldProps> = ({
               key={index}
               onLayout={getCellOnLayoutHandler(index)}
               style={[
-                globalStyles.poppinRegular24,
+                globalStyles.ttHovesRegular24,
                 globalStyles.borderRd8,
                 {
                   color: colors['lightTheme'].textPrimary,
@@ -283,7 +283,7 @@ export const OtpCodeField: React.FC<OtpCodeFieldProps> = ({
             ) : (
               <Text
                 style={[
-                  globalStyles.poppinSemiBold14,
+                  globalStyles.ttHovesDemiBold14,
                   { color: colors['lightTheme'].darkRed },
                 ]}
               >
@@ -321,7 +321,7 @@ export const OtpCodeField: React.FC<OtpCodeFieldProps> = ({
                   setOtp('');
                 }}
                 separatorStyle={[
-                  globalStyles.poppinRegular12,
+                  globalStyles.ttHovesRegular10,
                   {
                     color: colors['lightTheme'].grey,
                     marginTop: 2,

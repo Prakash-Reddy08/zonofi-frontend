@@ -1,4 +1,4 @@
-import React, { useContext } from 'react';
+import React, { useContext, useEffect } from 'react';
 import { ThemeContext } from '../contexts/ThemeContext';
 import { CustomSvg } from '../custom-svg/custom-svg';
 import _ from 'lodash';
@@ -26,11 +26,27 @@ export const NewSwitchTabs: React.FC<NewSwitchTabsProps> = ({
   tabTextStyle,
 }) => {
   const theme = useContext(ThemeContext).theme;
+  const [viewportWidth, setViewportWidth] = React.useState(window.innerWidth);
+
+  useEffect(() => {
+    const handleResize = () => {
+      setViewportWidth(window.innerWidth);
+    };
+
+    window.addEventListener('resize', handleResize);
+    return () => {
+      window.removeEventListener('resize', handleResize);
+    };
+  }, []);
 
   return (
     <div
       className="switch-tab-button-container"
-      style={tabButtonContainerStyles}
+      style={{
+        ...tabButtonContainerStyles,
+        paddingRight: viewportWidth > 600 ? 15 : 0,
+        paddingLeft: viewportWidth > 600 ? 15 : 0,
+      }}
     >
       {tabs.map((tab, index) => (
         <div
@@ -38,7 +54,10 @@ export const NewSwitchTabs: React.FC<NewSwitchTabsProps> = ({
           className={`swicth-tab-button ${
             selectedTab === index ? 'swicth-active-tab-button' : ''
           }`}
-          style={tabButtonStyle}
+          style={{
+            ...tabButtonStyle,
+            marginRight: viewportWidth > 600 ? tabButtonStyle?.marginRight : 0,
+          }}
           onClick={() => {
             setSelectedTab(index);
           }}
@@ -56,10 +75,10 @@ export const NewSwitchTabs: React.FC<NewSwitchTabsProps> = ({
               alignSelf: 'center',
               color: selectedTab === index ? '#2C9AD9' : theme.text.primary,
               fontFamily: theme.fontConfig.semiBold.fontFamily,
-              fontSize: 16,
               marginLeft: 4,
               ...tabTextStyle,
             }}
+            className="comms-font-size-medium"
           >
             {tab?.tabName}
           </div>

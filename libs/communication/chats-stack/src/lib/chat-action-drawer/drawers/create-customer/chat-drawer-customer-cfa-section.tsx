@@ -1,6 +1,5 @@
 import React, { useContext, useMemo } from 'react';
 import { Autocomplete, TextField } from '@mui/material';
-import { SVGS } from '@zonofi/commerce-design-system';
 import {
   CustomerFormDetails,
   getPrincipalWorkspaceDetails,
@@ -14,6 +13,7 @@ import {
   colors,
 } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
+import { COMMS_SVGS } from '../../../assets';
 
 export const CustomerChatDrawerCfaSection: React.FC<{
   setFormEdited: (val: boolean) => any;
@@ -123,7 +123,7 @@ export const CustomerChatDrawerCfaSection: React.FC<{
                 }}
               >
                 <img
-                  src={SVGS.Approval}
+                  src={COMMS_SVGS.Approval}
                   style={{
                     marginRight: 6,
                   }}
@@ -235,7 +235,7 @@ export const CustomerChatDrawerCfaSection: React.FC<{
                     }}
                   >
                     <img
-                      src={SVGS.Approval}
+                      src={COMMS_SVGS.Approval}
                       style={{
                         marginRight: 6,
                       }}

@@ -19,10 +19,9 @@ import {
   getZoeyChannel,
   getChatActionDrawer,
   OrderStatusEnum,
-  MessageType,
   OrderImportSourceEnum,
 } from '@zonofi/seller-rtk-store';
-import { COMMS_SVGS } from '@zonofi/communication-components';
+import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
 import {
   AllInclusiveTable,
   LoadingSpinner,
@@ -37,6 +36,7 @@ import {
   ChatActionType,
   getFormattedAmount,
   MessagePayload,
+  MessageType,
 } from '@zonofi/common';
 import { OrderStatusTags } from '@zonofi/commerce-common';
 

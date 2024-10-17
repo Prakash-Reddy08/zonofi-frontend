@@ -1,23 +1,22 @@
 import React, { useCallback, useState } from 'react';
 import { BottomNavigationStackNavProps } from '../../navigation';
 import {
-  AppName,
   AppliedFilters,
   InitialSortValues,
-  OrdersScreenHeader,
   OrdersScreenSearchModal,
   OrdersView,
   RNSmartFilter,
-  Route,
-  SceneMap,
   SortFilters,
   Strings,
-  TabView,
-  TrackPOView,
   ZONOAPPROUTES,
   TopHeader,
   colors,
   globalStyles,
+  MoreOptionTootlip,
+  MoreOptionToolTipItem,
+  InviteUserType,
+  useDownloadFile,
+  SVGS,
 } from '@zonofi/zono-app';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import {
@@ -25,19 +24,20 @@ import {
   dispatch,
   updateSearchKey,
   useAppSelector,
-  getTabsCurrentIndex,
   getSelectedPrincipalAccount,
   ListInputItemOptions,
+  getWorkspaceId,
+  useGetLoggedInUserType,
+  getAppliedFilters,
+  getSelectedFilterIds,
 } from '@zonofi/seller-rtk-store';
 import { useFocusEffect } from '@react-navigation/native';
 import { DatePickerModal } from 'react-native-paper-dates';
 import moment from 'moment';
-import Config from 'react-native-ultimate-config';
 import { View, Animated as RNAnimated } from 'react-native';
-
-const SLIDER_MARGIN = 50;
-const SLIDER_HEIGHT = 32;
-const SAFE_MARGINS = SLIDER_MARGIN * 2;
+import { ActivityIndicator } from 'react-native';
+import Icon from 'react-native-easy-icon';
+import ReactNativeBlobUtil from 'react-native-blob-util';
 
 export const OrdersScreen: React.FC<
   BottomNavigationStackNavProps<'OrdersScreen'>
@@ -63,10 +63,97 @@ export const OrdersScreen: React.FC<
 
   const [openDateRange, setOpenDateRange] = useState(false);
   const [datesChanged, setDatesChanged] = useState(false);
-
+  const [moreOptionsOpen, setMoreOptionsOpen] = useState(false);
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
-  const headerTransparentOnScroll = new RNAnimated.Value(0);
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+  const loggedInUserType = useGetLoggedInUserType();
+  const isSales = loggedInUserType === InviteUserType.SALES_LOWER;
+  const appliedFilters = useAppSelector(getAppliedFilters);
+  const orderCfaIds = getSelectedFilterIds(
+    appliedFilters,
+    ListInputItemOptions.cfa
+  );
+  const orderStatus = getSelectedFilterIds(
+    appliedFilters,
+    ListInputItemOptions.orderStatus
+  );
+  const { downloadFile, isLoading } = useDownloadFile({
+    downloadFormat: 'pdf',
+    onClose: () => {},
+    onSuccess: () => setMoreOptionsOpen(false),
+  });
 
+  const onMenuOptionClick = React.useCallback(() => {
+    setMoreOptionsOpen((prev) => !prev);
+  }, []);
+
+  const moreOptionActionItems: MoreOptionToolTipItem[] = React.useMemo(
+    () => [
+      {
+        text: Strings.SHARE_ORDER_SUMMARY,
+        extraText: `Date: ${moment(dateRange.startDate).format(
+          'Do MMM'
+        )} - ${moment(dateRange.endDate).format('Do MMM')}`,
+        extraTextStyle: [globalStyles.mL38],
+        onPress: () => {
+          const fileName = `order-summary-${moment().toISOString()}`;
+          downloadFile({
+            filename: fileName,
+            method: 'POST',
+            url: 'hub/reports/api/v2/order-details-report/download',
+            body: {
+              sellerWorkspaceId:
+                loggedInUserType === 'distributor'
+                  ? selectedPrincipal.principalWorkspaceId
+                  : workspaceId,
+              startDate: `${moment(dateRange?.startDate).format(
+                'YYYY-MM-DD'
+              )}T00:00:00.000Z`,
+              endDate: moment(dateRange.endDate).format().toString(),
+              cfaIds: orderCfaIds,
+              status: orderStatus,
+            },
+            isShare: true,
+            shareTitle: Strings.SHARE_ORDER_SUMMARY,
+          });
+        },
+        icon: isLoading ? (
+          <ActivityIndicator color={colors['lightTheme'].primaryTextBlack} />
+        ) : (
+          <Icon
+            type="entypo"
+            name={'share'}
+            size={22}
+            color={colors['lightTheme'].primaryTextBlack}
+          />
+        ),
+      },
+      {
+        text: Strings.ASSIGN_TAGS,
+        icon: <SVGS.TagBlack />,
+        onPress: () => {
+          setMoreOptionsOpen(false);
+          // @ts-ignore
+          navigation.navigate(ZONOAPPROUTES.ORDER_STACK, {
+            screen: ZONOAPPROUTES.ORDER_TAG_ASSIGN_SCREEN,
+            params: {
+              dateRange,
+              appliedFilters,
+            },
+          });
+        },
+      },
+    ],
+    [
+      selectedPrincipal,
+      workspaceId,
+      isLoading,
+      dateRange,
+      orderStatus,
+      orderCfaIds,
+    ]
+  );
   const onDismiss = React.useCallback(() => {
     setOpenDateRange(false);
   }, [setOpenDateRange]);
@@ -103,140 +190,61 @@ export const OrdersScreen: React.FC<
     });
   };
 
-  const navigateToPODetails = (id: string) => {
-    // @ts-ignore
-    navigation.navigate(ZONOAPPROUTES.ORDER_STACK, {
-      screen: ZONOAPPROUTES.TRACKPO_DETAILS_SCREEN,
-      params: { id: id },
-    });
-  };
-
   const handlePresentSearchModalPress = () => {
     ordersScreenSearchFilterBottomSheetModalRef.current?.present();
   };
 
-  const belowTabBarComponent = () => {
-    return (
-      <OrdersScreenHeader
-        onPressSearchBar={() => {
-          ordersScreenSearchFilterBottomSheetModalRef?.current?.present();
-        }}
-        onCalendarPress={() => setOpenDateRange(true)}
-        onSliderPress={handlePresentModalPress}
-      />
-    );
-  };
-
-  const currentTabConfig = useAppSelector(getTabsCurrentIndex);
-  const currentTabIndex = currentTabConfig[ZONOAPPROUTES.ORDERS_SCREEN];
-
-  const FirstRoute = () => (
-    <OrdersView navigate={navigateToOrderDetails} dateRange={dateRange} />
-  );
-
-  const SecondRoute = () => (
-    <TrackPOView navigate={navigateToPODetails} dateRange={dateRange} />
-  );
-
-  const renderScene = SceneMap({
-    first: FirstRoute,
-    second: SecondRoute,
-  });
-
-  const sceneList: Route[] = [
-    { key: 'first', title: Strings.ORDERS },
-    { key: 'second', title: Strings.TRACK_PO },
-  ];
-
-  const appliedFilterComponent = () => {
-    return (
-      <AppliedFilters
-        openFilters={() => {
-          handlePresentModalPress();
-        }}
-        initialSortValue={InitialSortValues.initialOrderSort}
-      />
-    );
-  };
-
   return (
     <React.Fragment>
-      {Config.APP === AppName.PHARMCONNECT ? (
-        <TabView
-          currScreenName={ZONOAPPROUTES.ORDERS_SCREEN}
-          SceneList={sceneList}
-          renderScene={renderScene}
-          tabBarConfig={{
-            height: SLIDER_HEIGHT,
-            safeMargins: SAFE_MARGINS,
-            tabsTextColor: colors['lightTheme'].textTertiary,
-            tabSliderTextColor: colors['lightTheme'].crayolaBlue,
-            tabContainerStyle: [globalStyles.mV12],
-            tabViewTextColor: colors['lightTheme'].textTertiary,
-            tabViewBackgroundColor: colors['lightTheme'].white60Opacity,
-            belowTabBarComponent: belowTabBarComponent,
-            appliedFilterComponent: appliedFilterComponent,
-            showBack: true,
+      <View
+        style={[
+          globalStyles.flex1,
+          { backgroundColor: colors['lightTheme'].background },
+        ]}
+      >
+        <TopHeader
+          headerText={Strings.ORDERS}
+          subHeaderText={
+            isNavigationFromThread
+              ? `${selectedPrincipalAccount.spaceName}`
+              : `${selectedPrincipalAccount.spaceName}`
+          }
+          onGoBack={() => {
+            navigation?.canGoBack() && navigation?.goBack();
           }}
-          bottomInsets={route?.params?.bottomInsets}
-          headerProps={{
-            subHeaderText: selectedPrincipalAccount.spaceName,
+          onSearchClick={handlePresentSearchModalPress}
+          onFilterClick={handlePresentModalPress}
+          onCalendarClick={() => {
+            setOpenDateRange(true);
           }}
+          onMenuOptionClick={
+            loggedInUserType !== 'distributor' && onMenuOptionClick
+          }
         />
-      ) : (
-        <View
-          style={[
-            globalStyles.flex1,
-            { backgroundColor: colors['lightTheme'].background },
-          ]}
-        >
-          <TopHeader
-            headerText={Strings.ORDERS}
-            subHeaderText={
-              isNavigationFromThread
-                ? `in ${selectedPrincipalAccount.spaceName} Thread`
-                : `${selectedPrincipalAccount.spaceName}`
-            }
-            onGoBack={() => {
-              navigation?.canGoBack && navigation?.goBack();
-            }}
-            onSearchClick={handlePresentSearchModalPress}
-            onFilterClick={handlePresentModalPress}
-            onCalendarClick={() => {
-              setOpenDateRange(true);
-            }}
-          />
-          <AppliedFilters
-            openFilters={() => {
-              handlePresentModalPress();
-            }}
-            initialSortValue={InitialSortValues.initialOrderSort}
-          />
-          <OrdersView
-            navigate={navigateToOrderDetails}
-            dateRange={dateRange}
-            datesChanged={datesChanged}
-            setDatesChanged={setDatesChanged}
-            headerTransparentOnScroll={headerTransparentOnScroll}
-          />
-        </View>
-      )}
+        <AppliedFilters
+          openFilters={() => {
+            handlePresentModalPress();
+          }}
+          initialSortValue={InitialSortValues.initialOrderSort}
+        />
+        <OrdersView
+          navigate={navigateToOrderDetails}
+          dateRange={dateRange}
+          datesChanged={datesChanged}
+          setDatesChanged={setDatesChanged}
+        />
+      </View>
       <OrdersScreenSearchModal
         ref={ordersScreenSearchFilterBottomSheetModalRef}
         navigateToOrderDetails={navigateToOrderDetails}
-        navigateToPoDetails={navigateToPODetails}
-        placeholderText={
-          currentTabIndex === 0
-            ? Strings.SEARCH_BY_ORDER_PO_CO_NUMBER
-            : Strings.SEARCH_BY_PO_NUMBER
-        }
+        placeholderText={Strings.SEARCH_BY_ORDER_PO_CO_NUMBER}
       />
       <RNSmartFilter
         ref={bottomSheetModalRef}
         listInputItemOptions={[
           ListInputItemOptions.cfa,
-          ListInputItemOptions.headDivision,
           ListInputItemOptions.orderStatus,
+          ListInputItemOptions.importSource,
         ]}
         sortFilters={[
           SortFilters.orderDateFilter,
@@ -260,6 +268,14 @@ export const OrdersScreen: React.FC<
         onConfirm={onConfirm}
         saveLabel="apply"
         label="Select Range"
+      />
+      <MoreOptionTootlip
+        top={50}
+        showToolTip={moreOptionsOpen}
+        onClose={() => {
+          setMoreOptionsOpen(false);
+        }}
+        tooltipItems={moreOptionActionItems}
       />
     </React.Fragment>
   );

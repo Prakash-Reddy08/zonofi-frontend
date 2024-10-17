@@ -22,8 +22,6 @@ import {
 import { useDrawer } from '@zonofi/seller-utilities';
 import dayjs from 'dayjs';
 import { SVGS } from '@zonofi/commerce-design-system';
-import { CustomerDrawerCfaSection } from './customer-drawer-cfa-section';
-import { CustomerDrawerDivisionSection } from './customer-drawer-division-section';
 import { isObject } from 'lodash';
 import _ from 'lodash';
 import { CustomerDrawerCfaAccordionSection } from './customer-drawer-cfa-accordion-section';
@@ -60,6 +58,7 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
   const detailsInitialState: CustomerFormDetails = useMemo(() => {
     return {
       id: '',
+      inviteId: '',
       name: '',
       code: '',
       mobile: '',
@@ -503,6 +502,7 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
         customerDetails: {
           ...newCustomer?.customerDetails,
           id: customerDetails?.id,
+          inviteId: customerDetails?.inviteId,
         },
       };
     }
@@ -601,6 +601,7 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
       ]);
       setCustomerDetails({
         id: details?.id,
+        inviteId: details?.inviteId,
         name: details?.name,
         code: details?.distributorCode,
         mobile: details?.invite?.phone?.substring(3),

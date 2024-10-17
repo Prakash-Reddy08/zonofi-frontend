@@ -4,9 +4,10 @@ import {
   getSelectedPrincipalAccount,
   getUserData,
   store,
-  updateSelectedAssignedCustomer,
+  updateCheckinCustomer,
   updateSelectedPrincipal,
   updateSellerCustomerDetails,
+  useCartSummaryMutation,
   useGetLoggedInUserType,
   useLazySearchCustomerQuery,
 } from '@zonofi/seller-rtk-store';
@@ -51,6 +52,7 @@ export const CustomerCard: React.FC<Props> = ({
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
   const navigation = useNavigation();
   const [getCustomerDetails] = useLazySearchCustomerQuery();
+  const [fetchCartSummary] = useCartSummaryMutation();
 
   const loggedInUserType = useGetLoggedInUserType();
   const isSales = loggedInUserType === InviteUserType.SALES_LOWER;
@@ -67,7 +69,13 @@ export const CustomerCard: React.FC<Props> = ({
   };
 
   const handleUpdateAndNavigate = () => {
-    dispatch(updateSelectedAssignedCustomer(data));
+    dispatch(
+      updateCheckinCustomer({
+        id: data?.id,
+        name: data?.name,
+        physicalAddress: data?.physicalAddress,
+      })
+    );
     dispatch(
       updateSelectedPrincipal({
         ...selectedPrincipal,
@@ -90,6 +98,10 @@ export const CustomerCard: React.FC<Props> = ({
         phone: data?.phone ? `+91 ${data?.phone.slice(3)}` : '',
       })
     );
+    fetchCartSummary({
+      sellerWorkspaceId: workspaceId || '',
+      customerId: data?.id || '',
+    });
 
     if (navigationScreen) {
       // @ts-ignore
@@ -144,7 +156,7 @@ export const CustomerCard: React.FC<Props> = ({
       onPress={onCardPress}
       style={[
         globalStyles.flexRowAlCenterJcSpaceBetn,
-        globalStyles.pH16,
+        globalStyles.pH12,
         containerStyle,
         index === 0 && [globalStyles.pT14, globalStyles.borderRdTop16],
         isLast && [globalStyles.pB14, globalStyles.borderRdBottom16],

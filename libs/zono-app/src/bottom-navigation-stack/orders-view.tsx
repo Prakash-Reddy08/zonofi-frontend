@@ -12,30 +12,37 @@ import {
   getSelectedFilterIds,
   dispatch,
   clearAppliedFilter,
+  SortDirection,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import React, { useCallback, useEffect, useState } from 'react';
-import { FileTypeEnum, getImportSource, usePagination } from '../helpers';
+import { usePagination } from '../helpers';
 import { RefreshControl, Animated as RNAnimated } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { LatestOrderCard } from './latest-order-card';
 import _ from 'lodash';
 import { EmptyStateView, ListShimmerLoader, Toast } from '../common';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import { InvoiceDownloadModal } from '../order-stack';
+// import { InvoiceDownloadModal } from '../order-stack';
 import { SVGS } from '../assets';
 import { FlashList } from '@shopify/flash-list/src';
-import { Strings, ZONOAPPROUTES } from '../constants';
+import {
+  ACTUAL_HEIGHT,
+  ACTUAL_WIDTH,
+  Strings,
+  ZONOAPPROUTES,
+} from '../constants';
 import { useFocusEffect, useRoute } from '@react-navigation/native';
-
+import { DateRange } from '../types';
 interface OrdersViewProps {
   navigate: (orderId: string, customerId?: string) => void;
-  dateRange: any;
+  dateRange: DateRange;
   paddingTop?: number;
   setDatesChanged?: (val: boolean) => void;
   datesChanged?: boolean;
   headerTransparentOnScroll?: RNAnimated.Value;
   parentScreenType?: string;
+  selectedIds?: string[];
 }
 const AnimatedFlashList = RNAnimated.createAnimatedComponent(FlashList);
 export const OrdersView: React.FC<OrdersViewProps> = ({
@@ -46,9 +53,9 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
   paddingTop = 0,
   headerTransparentOnScroll,
   parentScreenType,
+  selectedIds = [],
 }) => {
   const [refreshing, setRefreshing] = React.useState(false);
-
   const onRefresh = React.useCallback(() => {
     setRefreshing(true);
     setTimeout(() => {
@@ -71,7 +78,6 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
     invoices: OrderInvoice[];
     refNumber: string;
   }>();
-
   const downloadInvoiceModalRef = React.useRef<BottomSheetModal>(null);
   const showInvoiceDownloadModal = React.useCallback(() => {
     downloadInvoiceModalRef?.current?.present();
@@ -83,7 +89,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
     () =>
       routes.name === ZONOAPPROUTES.DAYBOOK_SCREEN
         ? ''
-        : selectedPrincipal.inviteId || workspaceId,
+        : selectedPrincipal?.inviteId || workspaceId,
     [routes, selectedPrincipal, workspaceId]
   );
 
@@ -91,16 +97,8 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
     () =>
       routes.name === ZONOAPPROUTES.DAYBOOK_SCREEN
         ? workspaceId
-        : selectedPrincipal.principalWorkspaceId || workspaceId,
+        : selectedPrincipal?.principalWorkspaceId || workspaceId,
     [routes, selectedPrincipal, workspaceId]
-  );
-
-  const customerWorkspaceId = React.useMemo(
-    () =>
-      routes.name === ZONOAPPROUTES.DAYBOOK_SCREEN
-        ? ''
-        : selectedPrincipal.workspaceId,
-    [routes, selectedPrincipal]
   );
 
   useEffect(() => {
@@ -142,10 +140,6 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
     appliedFilters,
     ListInputItemOptions.divisions
   );
-  const headDivisionIds = getSelectedFilterIds(
-    appliedFilters,
-    ListInputItemOptions.headDivision
-  );
   const cfaIds = getSelectedFilterIds(appliedFilters, ListInputItemOptions.cfa);
   const status = getSelectedFilterIds(
     appliedFilters,
@@ -161,6 +155,11 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
     ListInputItemOptions.importSource
   )[0];
 
+  const tagIds = getSelectedFilterIds(
+    appliedFilters,
+    ListInputItemOptions.Ztag
+  ).map(Number);
+
   React.useEffect(() => {
     fetchOrderFilters({
       workspaceId: sellerWorkspaceId,
@@ -169,11 +168,11 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
       endDate: moment(dateRange?.endDate?.toString()).format().toString(),
       filterModel: {
         divisionIds,
-        headDivisionIds,
         cfaIds,
         status,
         customerIds,
         importSource,
+        tagIds,
       },
     });
   }, []);
@@ -181,7 +180,6 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
   React.useEffect(() => {
     fetchOrders({
       params: {
-        customerWorkspaceId: customerWorkspaceId,
         workspaceId: sellerWorkspaceId,
       },
       body: {
@@ -212,25 +210,30 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
               .format(),
         filterModel: {
           cfaIds,
-          headDivisionIds,
           status,
           divisionIds,
           customerIds,
           importSource,
+          tagIds,
         },
       },
     });
     setDatesChanged?.(false);
-  }, [appliedFilters, pageNo, dateRange.startDate, dateRange.endDate]);
+  }, [appliedFilters, pageNo, dateRange?.startDate, dateRange?.endDate]);
 
   useFocusEffect(
     useCallback(() => {
       return () => {
-        dispatch(clearAppliedFilter());
+        dispatch(
+          clearAppliedFilter({
+            field: 'orderDate',
+            direction: SortDirection.DESCENDING,
+          })
+        );
       };
     }, [])
   );
-  
+
   const onOrderDownload = (item: OrderData) => {
     setSelectedOrder({
       id: item?.id?.toString(),
@@ -240,21 +243,28 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
     showInvoiceDownloadModal();
   };
 
-  const renderItem = React.useCallback(({ item }: { item: OrderData }) => {
-    return (
-      <LatestOrderCard
-        orderItem={item}
-        onPress={navigate}
-        isLatest={false}
-        onDownloadPress={() => onOrderDownload(item)}
-        containerStyles={[globalStyles.pV12, globalStyles.mV4]}
-        isShowCustomerName={parentScreenType === ZONOAPPROUTES.DAYBOOK_SCREEN}
-      />
-    );
-  }, []);
+  const renderItem = React.useCallback(
+    ({ item }: { item: OrderData }) => {
+      return (
+        <LatestOrderCard
+          orderItem={item}
+          onPress={navigate}
+          isLatest={false}
+          onDownloadPress={() => onOrderDownload(item)}
+          containerStyles={[globalStyles.pV12, globalStyles.mV4]}
+          isShowCustomerName={parentScreenType === ZONOAPPROUTES.DAYBOOK_SCREEN}
+        />
+      );
+    },
+    [selectedIds]
+  );
 
   return pageNo === 1 && config?.loading ? (
-    <ListShimmerLoader paddingTop={paddingTop} />
+    <ListShimmerLoader
+      paddingTop={paddingTop}
+      height={ACTUAL_HEIGHT * 0.1}
+      width={ACTUAL_WIDTH * 0.9}
+    />
   ) : (
     <React.Fragment>
       {headerTransparentOnScroll ? (
@@ -264,7 +274,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
           contentContainerStyle={{
             paddingHorizontal: 12,
             paddingBottom: globalStyles.pB20.paddingBottom,
-            paddingTop: paddingTop,
+            paddingTop: paddingTop || 10,
             backgroundColor: colors['lightTheme'].background,
           }}
           onScroll={RNAnimated.event(
@@ -297,6 +307,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
           refreshControl={
             <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
           }
+          extraData={selectedIds}
         />
       ) : (
         <FlashList
@@ -304,7 +315,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
           estimatedItemSize={200}
           contentContainerStyle={{
             paddingHorizontal: 12,
-            paddingTop: paddingTop,
+            paddingTop: paddingTop || 10,
             paddingBottom: globalStyles.pB20.paddingBottom,
             backgroundColor: colors['lightTheme'].background,
           }}
@@ -324,16 +335,17 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
           refreshControl={
             <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
           }
+          extraData={selectedIds}
         />
       )}
-      <InvoiceDownloadModal
+      {/* <InvoiceDownloadModal
         ref={downloadInvoiceModalRef}
         invoices={selectedOrder?.invoices}
         orderNo={selectedOrder?.refNumber}
         variant={'order'}
         selectedId={selectedOrder?.id}
         summaryFileName={selectedOrder?.refNumber}
-      />
+      /> */}
       <Toast />
     </React.Fragment>
   );

@@ -21,11 +21,11 @@ import React, { useEffect } from 'react';
 import { formatTime } from '../thread-orders/thread-orders';
 import { TailSpin } from 'react-loader-spinner';
 import { EmptyView } from '@zonofi/seller-design-system';
-import { SVGS } from '@zonofi/commerce-design-system';
 import _ from 'lodash';
 import { ChatActionType, getFormattedAmount } from '@zonofi/common';
 import { PaymentStatusTags } from '@zonofi/commerce-common';
 import Icon from 'react-native-easy-icon';
+import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
 
 interface ThreadPaymentProps {
   goBack: () => void;
@@ -96,7 +96,7 @@ export const getThreadPaymentItem = (
           }}
         >
           <img
-            src={SHARED_SVGS.OrderIcon}
+            src={COMMS_SVGS.ChatAvatarPayment}
             alt=""
             style={{ height: 24, width: 24, ...globalStyles.mR8 }}
           />
@@ -254,7 +254,7 @@ export const ThreadPayments: React.FC<ThreadPaymentProps> = ({ goBack }) => {
         ) : paymentsResponse?.data?.payments?.length === 0 ? (
           <div style={{ height: '95vh', ...globalStyles.displayFlex }}>
             <EmptyView
-              image={SVGS.NoProducts}
+              image={COMMS_SVGS.EmptyTable}
               header={'Sorry, we couldn’t find any Payments'}
               subHeader={''}
             />
