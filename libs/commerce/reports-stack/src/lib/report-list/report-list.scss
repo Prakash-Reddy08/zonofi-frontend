@@ -1,19 +1,25 @@
-.headerBold {
-  font-weight: bold;
+.header-text-styles {
+  color: rgb(146, 149, 165);
+  font-size: 12px;
+  font-family: 'Segoe-UI-Bold';
 }
-.MuiDataGrid-columnHeaderTitle.css-1qb993p-MuiDataGrid-columnHeaderTitle {
-  font-weight: 600;
-  color: #333;
-  font-family: 'Segoe-UI-SemiBold';
-}
+
 .alternate-row-white {
   background-color: white;
 }
 .alternate-row-gray {
-  background-color: rgb(247, 249, 253); /* or any shade of gray */
+  background-color: rgb(247, 249, 253); 
 }
+.table-cell-styles {
+  border-top: 0px!important;
+}
+
 .MuiDataGrid-topContainer.MuiDataGrid-container--top.css-2sp4oa {
   position: sticky;
+}
+
+.css-1793420-MuiDataGrid-virtualScroller {
+  overflow-x: scroll !important;
 }
 
 .report_main_table.MuiBox-root.css-0 {
@@ -27,115 +33,102 @@
   // scrollbar-width: thin;
   // scrollbar-color: #ccc #f1f1f1;
 }
-/* Scrollbar Styles */
-// .report_main_table.MuiBox-root.css-0::-webkit-scrollbar {
-//   width: 6px; /* Width of the scrollbar */
-//   height: 6px; /* Height of the scrollbar */
-// }
+.super-app-sticky-cell {
+  position: sticky!important;
+  left: 0;
+  z-index: 2;
+}
+.super-app-sticky-cell-last {
+  position:  sticky!important;
+  right: 0;
+  z-index: 2;
+}
 
-// .report_main_table.MuiBox-root.css-0::-webkit-scrollbar-track {
-//   background: #f1f1f1; /* Color of the track */
-// }
+.super-app-header-sticky-cell {
+  position: sticky!important;
+  left: 0;
+  z-index: 3;
+  background-color: #fff;
+}
 
-// .report_main_table.MuiBox-root.css-0::-webkit-scrollbar-thumb {
-//   background: #ccc; /* Color of the thumb */
-//   border-radius: 10px; /* Round edges for the thumb */
-// }
 
-// .report_main_table.MuiBox-root.css-0::-webkit-scrollbar-thumb:hover {
-//   background: #555; /* Color of the thumb on hover */
-// }
+.super-app-header-sticky-cell-last {
+  position: sticky!important;
+  right: 0;
+  z-index: 3;
+  background-color: #fff;
+}
 
-.sticky-footer {
+
+.sticky-footer-cell {
   background-color: white;
   box-shadow: 0 -2px 5px rgba(0, 0, 0, 0.1);
-  padding: 0;
-  display: flex;
-  justify-content: space-between;
   z-index: 999;
-  font-family: 'Segoe-UI';
-  font-size: 14px;
-  color: #333;
-  width: 2110px;
-  height: 52px;
-  align-items: center;
+  height: 60px;
+  max-height: 60px;
 }
-.sticky-footer div:first-child {
-  min-width: 80px;
-  font-size: 0;
-}
-// .sticky-footer div {
-//   min-width: 150px;
-// }
-.footer_last_row {
-  font-weight: 600;
-  color: #333;
-  margin: 0;
-  border-right: 1px solid #ddd;
-  height: 52px;
+
+.table-sticky-footer {
   display: flex;
-  align-items: center;
-  padding: 0 10px 0 0;
-  min-width: 100px;
-  font-family: Segoe-UI-SemiBold;
+  position: sticky!important;
+  bottom: 0;
+  z-index: 999;
+  height: 60px;
+  max-height: 60px;
 }
-.footer_last_row:last-child {
-  min-width: 160px;
-}
-// .css-1793420-MuiDataGrid-virtualScroller {
-//   overflow: inherit !important;
-//   scrollbar-width: none;
+
+// .footer_last_row {
+//   font-weight: 600;
+//   color: #333;
+//   margin: 0;
+//   border-right: 1px solid #ddd;
+//   height: 52px;
+//   display: flex;
+//   align-items: center;
+//   padding: 0 10px 0 0;
+//   min-width: 100px;
+//   font-family: Segoe-UI-SemiBold;
 // }
-// .css-3eek4p-MuiDataGrid-main {
-//   overflow: inherit !important;
+// .footer_last_row:last-child {
+//   min-width: 160px;
 // }
-// .MuiDataGrid-root.MuiDataGrid-root--densityStandard.MuiDataGrid-root--noToolbar.MuiDataGrid-withBorderColor.css-1cpo7ck-MuiDataGrid-root {
-//   width: 2110px !important;
+
+
+// .MuiDataGrid-scrollbar.MuiDataGrid-scrollbar--horizontal.css-1rtad1 {
 //   overflow-x: inherit;
 // }
-// .top_sec.MuiBox-root.css-1rr4qq7 {
-//   width: 2110px;
-//   height: 60vh;
+// .MuiDataGrid-root.MuiDataGrid-root--densityStandard.MuiDataGrid-root--noToolbar.MuiDataGrid-withBorderColor.css-1xaifsq-MuiDataGrid-root {
+//   display: flex;
+//   flex-direction: column-reverse;
+//   justify-content: center;
 // }
-// .top_sec .css-1kwdphh-MuiDataGrid-virtualScrollerContent {
-//   height: 58vh !important;
-//   /* overflow: auto; */
+// .MuiDataGrid-root.MuiDataGrid-root--densityStandard.MuiDataGrid-root--noToolbar.MuiDataGrid-withBorderColor.css-1cpo7ck-MuiDataGrid-root {
+//   display: flex;
+//   flex-direction: column-reverse;
+//   justify-content: center;
 // }
-.MuiDataGrid-scrollbar.MuiDataGrid-scrollbar--horizontal.css-1rtad1 {
-  overflow-x: inherit;
-}
-.MuiDataGrid-root.MuiDataGrid-root--densityStandard.MuiDataGrid-root--noToolbar.MuiDataGrid-withBorderColor.css-1xaifsq-MuiDataGrid-root {
-  display: flex;
-  flex-direction: column-reverse;
-  justify-content: center;
-}
-.MuiDataGrid-root.MuiDataGrid-root--densityStandard.MuiDataGrid-root--noToolbar.MuiDataGrid-withBorderColor.css-1cpo7ck-MuiDataGrid-root {
-  display: flex;
-  flex-direction: column-reverse;
-  justify-content: center;
-}
-.css-1xaifsq-MuiDataGrid-root .MuiDataGrid-withBorderColor {
-  display: flex;
-  justify-content: start;
-  border-top: 0px;
-  border-bottom: 1px solid;
-}
-.css-1cpo7ck-MuiDataGrid-root .MuiDataGrid-withBorderColor {
-  border-top: 0px;
-  border-bottom: 1px solid;
-  display: flex;
-  justify-content: start;
-  display: none;
-}
-.MuiDataGrid-footerContainer.MuiDataGrid-withBorderColor.css-wop1k0-MuiDataGrid-footerContainer {
-  display: none;
-}
-.report_main_table .sticky-column {
-  position: sticky;
-  left: 0;
-  width: 100px;
-  background: white;
-}
+// .css-1xaifsq-MuiDataGrid-root .MuiDataGrid-withBorderColor {
+//   display: flex;
+//   justify-content: start;
+//   border-top: 0px;
+//   border-bottom: 1px solid;
+// }
+// .css-1cpo7ck-MuiDataGrid-root .MuiDataGrid-withBorderColor {
+//   border-top: 0px;
+//   border-bottom: 1px solid;
+//   display: flex;
+//   justify-content: start;
+//   display: none;
+// }
+// .MuiDataGrid-footerContainer.MuiDataGrid-withBorderColor.css-wop1k0-MuiDataGrid-footerContainer {
+//   display: none;
+// }
+// .report_main_table .sticky-column {
+//   position: sticky;
+//   left: 0;
+//   width: 100px;
+//   background: white;
+// }
 
 // // FOOTER STICKY IN DATA GRID START
 // .sticky-last-row {
@@ -176,117 +169,57 @@
 // .MuiDataGrid-scrollbar.MuiDataGrid-scrollbar--horizontal.css-1rtad1 {
 //   overflow-x: scroll;
 // }
-// // FOOTER STICKY IN DATA GRID END
+// // // FOOTER STICKY IN DATA GRID END
 
-/* Sticky First Column */
-.sticky-column {
-  position: sticky;
-  left: 0;
-  background-color: white;
-  z-index: 3;
-  border-right: 1px solid #ddd;
-}
+// /* Sticky First Column */
 
-/* Footer Row Styling */
-.footer-row {
-  background-color: #e0e0e0;
-  font-weight: bold;
-  border-top: 2px solid #ccc;
-}
-
-/* Alternating Row Colors */
-.alternate-row-white {
-  background-color: #fff;
-}
-
-.alternate-row-gray {
-  background-color: rgb(247, 249, 253);
-}
-
-.first-column.MuiBox-root.css-15obsnq {
-  display: flex;
-  position: sticky;
-  left: 0;
-  width: 100px;
-  flex-direction: column;
-  z-index: 999;
-  background: #fff;
-  justify-content: space-between;
-}
-.firstcol_head {
-  display: flex;
-  flex-direction: column;
-  // align-items: center;
-  justify-content: center;
-  font-family: 'Segoe-UI-SemiBold';
-  font-size: 14px;
-  color: #333;
-  border-top: 1px solid #ddd;
-  border-bottom: 1px solid #ddd;
-  height: 55px;
-  min-height: 55px;
-  padding: 0 0 0 24px;
-}
-.firstcol_rowdata {
-  padding: 0 0 0 24px;
-  height: 42px;
-  font-size: 14px;
-  display: flex;
-  align-items: center;
-  font-family: 'Segoe-UI';
-  min-height: 42px;
-  border-bottom: 1px solid #eee;
-}
-.first-column-footer.MuiBox-root.css-1qmrfe6 {
-  font-size: 0;
-}
-.css-16muq36-MuiDataGrid-root .MuiDataGrid-cell {
-  border-top: 0 !important;
-}
-.remaining-footer {
-  display: flex;
-  position: sticky;
-  bottom: 0;
-  background: #fff;
-  box-shadow: 0 -2px 5px rgba(0, 0, 0, 0.1);
-  font-family: 'Segoe-UI-SemiBold';
-  font-size: 14px;
-  height: 60px;
-}
+// .css-16muq36-MuiDataGrid-root .MuiDataGrid-cell {
+//   border-top: 0 !important;
+// }
+// .remaining-footer {
+//   display: flex;
+//   position: sticky;
+//   bottom: 0;
+//   background: #fff;
+//   box-shadow: 0 -2px 5px rgba(0, 0, 0, 0.1);
+//   font-family: 'Segoe-UI-SemiBold';
+//   font-size: 14px;
+//   height: 60px;
+// }
 // .css-1793420-MuiDataGrid-virtualScroller {
 //   overflow: hidden !important;
 // }
-// .MuiDataGrid-scrollbar.MuiDataGrid-scrollbar--vertical.css-1b9e9gy {
-//   display: none;
+.MuiDataGrid-scrollbar.MuiDataGrid-scrollbar--vertical.css-1b9e9gy {
+  display: none;
+}
+// .main_data_section {
+//   display: flex;
+//   justify-content: space-between;
+//   flex-direction: column;
 // }
-.main_data_section {
-  display: flex;
-  justify-content: space-between;
-  flex-direction: column;
-}
-.customer-performance-report-table-view {
-  overflow-y: hidden !important;
-}
-.first-column-footer.MuiBox-root.css-1qmrfe6 {
-  height: 60px;
-  min-height: 60px;
-  padding: 0;
-}
-.first-column-rows.MuiBox-root.css-0 {
-  height: 68vh;
-}
-.sales-leaderboard-report-table-view {
-  overflow-y: hidden !important;
-}
-.MuiDataGrid-root.MuiDataGrid-root--densityStandard.MuiDataGrid-root--noToolbar.MuiDataGrid-withBorderColor.css-16muq36-MuiDataGrid-root {
-  border-left: 0;
-  // border-bottom: 0;
-}
-.css-1jlz3st {
-  border: 0 !important;
-}
-.css-16muq36-MuiDataGrid-root
-  .MuiDataGrid-virtualScrollerContent
-  .MuiDataGrid-row {
-  border-bottom: 1px solid #eee;
-}
+// .customer-performance-report-table-view {
+//   overflow-y: hidden !important;
+// }
+// .first-column-footer.MuiBox-root.css-1qmrfe6 {
+//   height: 60px;
+//   min-height: 60px;
+//   padding: 0;
+// }
+// .first-column-rows.MuiBox-root.css-0 {
+//   height: 68vh;
+// }
+// .sales-leaderboard-report-table-view {
+//   overflow-y: hidden !important;
+// }
+// .MuiDataGrid-root.MuiDataGrid-root--densityStandard.MuiDataGrid-root--noToolbar.MuiDataGrid-withBorderColor.css-16muq36-MuiDataGrid-root {
+//   border-left: 0;
+//   // border-bottom: 0;
+// }
+// .css-1jlz3st {
+//   border: 0 !important;
+// }
+// .css-16muq36-MuiDataGrid-root
+//   .MuiDataGrid-virtualScrollerContent
+//   .MuiDataGrid-row {
+//   border-bottom: 1px solid #eee;
+// }

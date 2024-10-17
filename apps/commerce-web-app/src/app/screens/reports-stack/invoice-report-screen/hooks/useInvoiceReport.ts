@@ -168,7 +168,8 @@ export const useInvoiceReport = () => {
     },
   ];
 
-  const summaryFooterData = [
+  const summaryFooterData
+   = [
     {
       title: 'Total Amount Paid',
       value: getFormattedAmount(

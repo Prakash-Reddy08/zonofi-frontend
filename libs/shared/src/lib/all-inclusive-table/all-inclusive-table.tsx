@@ -43,19 +43,19 @@ const getStylesForExpdableRow = ({
   const topStyles =
     currentRowIndex === 0
       ? {
-        borderTopLeftRadius: '4px',
-        borderTopRightRadius: '4px',
-        borderTop: '1px solid #DFE0E0',
-      }
+          borderTopLeftRadius: '4px',
+          borderTopRightRadius: '4px',
+          borderTop: '1px solid #DFE0E0',
+        }
       : {};
 
   const bottomStyles =
     currentRowIndex === totalSubRowCounts - 1
       ? {
-        borderBottomLeftRadius: '4px',
-        borderBottomRightRadius: '4px',
-        borderBottom: '1px solid #DFE0E0',
-      }
+          borderBottomLeftRadius: '4px',
+          borderBottomRightRadius: '4px',
+          borderBottom: '1px solid #DFE0E0',
+        }
       : {};
 
   return {
@@ -180,10 +180,10 @@ export const AllInclusiveTable: React.FC<AllInclusiveTableProps> = ({
       backgroundColor: row?.original?.isParent
         ? '#cbdceb'
         : isSelected
-          ? '#E1F9DC'
-          : evenRow
-            ? theme.dropDown.background
-            : theme.table.secondRow,
+        ? '#E1F9DC'
+        : evenRow
+        ? theme.dropDown.background
+        : theme.table.secondRow,
       ...(row?.original?.style ? row?.original.style : {}),
       borderTop: isSelected ? '1px solid #3A94F5' : '1px solid transparent',
       borderBottom: isSelected ? '1px solid #3A94F5' : '1px solid transparent',
@@ -193,21 +193,21 @@ export const AllInclusiveTable: React.FC<AllInclusiveTableProps> = ({
       : {};
     const borderStyle = isSelected
       ? {
-        borderLeft:
-          cellIndex === 0 ? '1px solid #3A94F5' : '1px solid transparent',
-        borderRight:
-          cellIndex === totalCells - 1
-            ? '1px solid #3A94F5'
-            : '1px solid transparent',
-      }
+          borderLeft:
+            cellIndex === 0 ? '1px solid #3A94F5' : '1px solid transparent',
+          borderRight:
+            cellIndex === totalCells - 1
+              ? '1px solid #3A94F5'
+              : '1px solid transparent',
+        }
       : {};
     const borderRadiusStyle = isSelected
       ? {
-        borderTopLeftRadius: cellIndex === 0 ? '4px' : '0',
-        borderBottomLeftRadius: cellIndex === 0 ? '4px' : '0',
-        borderTopRightRadius: cellIndex === totalCells - 1 ? '4px' : '0',
-        borderBottomRightRadius: cellIndex === totalCells - 1 ? '4px' : '0',
-      }
+          borderTopLeftRadius: cellIndex === 0 ? '4px' : '0',
+          borderBottomLeftRadius: cellIndex === 0 ? '4px' : '0',
+          borderTopRightRadius: cellIndex === totalCells - 1 ? '4px' : '0',
+          borderBottomRightRadius: cellIndex === totalCells - 1 ? '4px' : '0',
+        }
       : {};
 
     return {
@@ -304,260 +304,6 @@ export const AllInclusiveTable: React.FC<AllInclusiveTableProps> = ({
   }, [data]);
 
   return (
-    // <div
-    //   style={{
-    //     height: data?.length ? '100%' : 'auto',
-    //     width: isExpandable ? '96%' : '100%',
-    //     marginLeft: isExpandable && '2%',
-    //     overflow: 'auto',
-    //     display: 'flex',
-    //     justifyContent: 'space-between',
-    //     flexDirection: 'column',
-    //     ...tableContainerStyles,
-    //     // ...zoomLevelStyles,
-    //   }}
-    //   className={containerClassName}
-    //   ref={containerRef}
-    //   onScroll={onScrollList}
-    // >
-    //   <Table
-    //     className="generic-table top_sec"
-    //     style={{
-    //       borderSpacing: '0',
-    //       width: '100%',
-    //       ...TableStyles,
-    //     }}
-    //   >
-    //     <thead
-    //       style={{
-    //         position: 'sticky',
-    //         top: 0,
-    //         zIndex: 99,
-    //         backgroundColor: theme.dropDown.background,
-    //       }}
-    //     >
-    //       {tableInstance.getHeaderGroups().map((headerGroup) => (
-    //         <tr key={headerGroup.id}>
-    //           {headerGroup.headers.map((header, index) => (
-    //             <th
-    //               key={header.id}
-    //               style={{
-    //                 textAlign: 'left',
-    //                 paddingLeft:
-    //                   index === 0
-    //                     ? headerPaddingLeft
-    //                       ? headerPaddingLeft
-    //                       : 12
-    //                     : 12,
-    //                 paddingRight: overrideCellWidth ? 12 : 20,
-    //                 borderTop:
-    //                   customStyles?.borderTop ??
-    //                   `2px solid ${theme.table.highlight}`,
-    //                 borderBottom:
-    //                   customStyles?.borderBottom ??
-    //                   `2px solid ${theme.table.highlight}`,
-    //                 minWidth: overrideCellWidth ? 'fit-content' : 100,
-    //                 backgroundColor: theme.dropDown.background,
-    //               }}
-    //             >
-    //               {header.isPlaceholder
-    //                 ? null
-    //                 : flexRender(
-    //                   header.column.columnDef.header,
-    //                   header.getContext()
-    //                 )}
-    //             </th>
-    //           ))}
-    //         </tr>
-    //       ))}
-    //     </thead>
-    //     <tbody>
-    //       {tableInstance.getRowModel().rows.map((row, index) => {
-    //         const evenRow = index % 2 === 0;
-    //         const isSelected = currentActiveIndex === index;
-    //         const fixedRowStyles = index === 0 &&
-    //           isFixed && { position: 'sticky', zIndex: 9999, top: 35 };
-    //         // const fixedLastRowStyles = index ===
-    //         //   tableInstance.getRowModel().rows.length - 1 &&
-    //         //   isLastColumnFixed && {
-    //         //   position: 'sticky',
-    //         //   zIndex: 9999,
-    //         //   top: 35,
-    //         // };
-    //         const fixedLastRowStyles = index === tableInstance.getRowModel().rows.length - 1 && isLastColumnFixed ? {
-    //           position: 'sticky',
-    //           zIndex: 9999,
-    //           top: 35,
-    //           display: 'none', // Ensure it behaves like a table row when visible
-    //         } : {
-    //           display: 'table-row', // Hide the last row when conditions are not met
-    //         };
-
-    //         return row.getCanExpand() ? (
-    //           <tr key={row.id}>
-    //             <td colSpan={colSpan && colSpan}>
-    //               <ExpandableComponent row={row} />
-    //             </td>
-    //           </tr>
-    //         ) : (
-    //           <>
-    //             <tr
-    //               key={row.id}
-    //               style={{
-    //                 ...getRowStyle(evenRow, row, isSelected),
-    //                 ...fixedRowStyles,
-    //                 ...fixedLastRowStyles,
-    //               }}
-    //               ref={(ref) =>
-    //                 listItemRefs ? (listItemRefs.current[index] = ref) : ref
-    //               }
-    //             >
-    //               {row.getVisibleCells().map((cell, cellIndex) => (
-    //                 <td
-    //                   key={cell.id}
-    //                   style={getCellStyle(
-    //                     evenRow,
-    //                     isSelected,
-    //                     row,
-    //                     index,
-    //                     cellIndex,
-    //                     modifiedRowIndices,
-    //                     row.getVisibleCells().length
-    //                   )}
-    //                 >
-    //                   {flexRender(
-    //                     cell.column.columnDef.cell,
-    //                     cell.getContext()
-    //                   )}
-    //                 </td>
-    //               ))}
-    //             </tr>
-    //             {getRowFooter(evenRow, isSelected, index, row)}
-    //           </>
-    //         );
-    //       })}
-    //     </tbody>
-    //   </Table>
-    //   <Table
-    //     className="generic-table ft_sec"
-    //     style={{
-    //       borderSpacing: '0',
-    //       width: '100%',
-    //       ...TableStyles,
-    //     }}
-    //   >
-    //     <thead
-    //       style={{
-    //         position: 'sticky',
-    //         top: 0,
-    //         zIndex: 99,
-    //         backgroundColor: theme.dropDown.background,
-    //         display: 'none',
-    //       }}
-    //     >
-    //       {tableInstance.getHeaderGroups().map((headerGroup) => (
-    //         <tr key={headerGroup.id}>
-    //           {headerGroup.headers.map((header, index) => (
-    //             <th
-    //               key={header.id}
-    //               style={{
-    //                 textAlign: 'left',
-    //                 paddingLeft:
-    //                   index === 0
-    //                     ? headerPaddingLeft
-    //                       ? headerPaddingLeft
-    //                       : 12
-    //                     : 12,
-    //                 paddingRight: overrideCellWidth ? 12 : 20,
-    //                 borderTop:
-    //                   customStyles?.borderTop ??
-    //                   `2px solid ${theme.table.highlight}`,
-    //                 borderBottom:
-    //                   customStyles?.borderBottom ??
-    //                   `2px solid ${theme.table.highlight}`,
-    //                 minWidth: overrideCellWidth ? 'fit-content' : 100,
-    //                 backgroundColor: theme.dropDown.background,
-    //               }}
-    //             >
-    //               {header.isPlaceholder
-    //                 ? null
-    //                 : flexRender(
-    //                   header.column.columnDef.header,
-    //                   header.getContext()
-    //                 )}
-    //             </th>
-    //           ))}
-    //         </tr>
-    //       ))}
-    //     </thead>
-    //     <tbody>
-    //       {tableInstance.getRowModel().rows.map((row, index) => {
-    //         const evenRow = index % 2 === 0;
-    //         const isSelected = currentActiveIndex === index;
-    //         const fixedRowStyles = index === 0 &&
-    //           isFixed && { position: 'sticky', zIndex: 9999, top: 35 };
-    //         // const fixedLastRowStyles = index ===
-    //         //   tableInstance.getRowModel().rows.length - 1 &&
-    //         //   isLastColumnFixed && {
-    //         //   position: 'sticky',
-    //         //   zIndex: 9999,
-    //         //   top: 35,
-    //         // };
-    //         const fixedLastRowStyles = index === tableInstance.getRowModel().rows.length - 1 && isLastColumnFixed ? {
-    //           position: 'sticky',
-    //           zIndex: 9999,
-    //           top: 35,
-    //           display: 'table-row', // Ensure it behaves like a table row when visible
-    //         } : {
-    //           display: 'none', // Hide the last row when conditions are not met
-    //         };
-
-    //         return row.getCanExpand() ? (
-    //           <tr key={row.id}>
-    //             <td colSpan={colSpan && colSpan}>
-    //               <ExpandableComponent row={row} />
-    //             </td>
-    //           </tr>
-    //         ) : (
-    //           <>
-    //             <tr
-    //               key={row.id}
-    //               style={{
-    //                 ...getRowStyle(evenRow, row, isSelected),
-    //                 ...fixedRowStyles,
-    //                 ...fixedLastRowStyles,
-    //               }}
-    //               ref={(ref) =>
-    //                 listItemRefs ? (listItemRefs.current[index] = ref) : ref
-    //               }
-    //             >
-    //               {row.getVisibleCells().map((cell, cellIndex) => (
-    //                 <td
-    //                   key={cell.id}
-    //                   style={getCellStyle(
-    //                     evenRow,
-    //                     isSelected,
-    //                     row,
-    //                     index,
-    //                     cellIndex,
-    //                     modifiedRowIndices,
-    //                     row.getVisibleCells().length
-    //                   )}
-    //                 >
-    //                   {flexRender(
-    //                     cell.column.columnDef.cell,
-    //                     cell.getContext()
-    //                   )}
-    //                 </td>
-    //               ))}
-    //             </tr>
-    //             {getRowFooter(evenRow, isSelected, index, row)}
-    //           </>
-    //         );
-    //       })}
-    //     </tbody>
-    //   </Table>
-    // </div>
     <div
       style={{
         height: data?.length ? '100%' : 'auto',
@@ -614,9 +360,9 @@ export const AllInclusiveTable: React.FC<AllInclusiveTableProps> = ({
                   {header.isPlaceholder
                     ? null
                     : flexRender(
-                      header.column.columnDef.header,
-                      header.getContext()
-                    )}
+                        header.column.columnDef.header,
+                        header.getContext()
+                      )}
                 </th>
               ))}
             </tr>
@@ -631,10 +377,10 @@ export const AllInclusiveTable: React.FC<AllInclusiveTableProps> = ({
             const fixedLastRowStyles = index ===
               tableInstance.getRowModel().rows.length - 1 &&
               isLastColumnFixed && {
-              position: 'sticky',
-              zIndex: 9999,
-              top: 35,
-            };
+                position: 'sticky',
+                zIndex: 9999,
+                top: 35,
+              };
 
             return row.getCanExpand() ? (
               <tr key={row.id}>
