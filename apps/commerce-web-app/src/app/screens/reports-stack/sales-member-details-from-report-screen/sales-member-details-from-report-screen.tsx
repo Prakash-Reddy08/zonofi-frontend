@@ -23,7 +23,10 @@ export const SalesMemberDetailsFromReportScreen = () => {
         reportHeadingLabel={'Customer Analysis Report'}
         isSalesMemberDetails={true}
       />
-      <div className="sales-detail-screen-activity-tab">
+      <div
+        className="sales-detail-screen-activity-tab"
+        style={{ background: 'white', padding: '16px 12px', borderRadius: 6 }}
+      >
         <MapView activityData={activityData} mapData={mapData} />
         <ActivityView activityData={activityData} mapData={mapData} />
       </div>
