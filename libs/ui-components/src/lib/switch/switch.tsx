@@ -1,5 +1,6 @@
 import React from 'react';
-import { styled, Switch } from '@mui/material';
+import { Switch } from '@mui/material';
+import { styled } from '@mui/system';
 
 interface SwitchComponentProps {
   checked: boolean;
@@ -40,6 +41,7 @@ const SwitchComponent = (props: SwitchComponentProps) => {
       width: 12,
       height: 12,
       borderRadius: 6,
+      //@ts-ignore
       transition: theme.transitions.create(['width'], {
         duration: 200,
       }),

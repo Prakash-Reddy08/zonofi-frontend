@@ -11,7 +11,6 @@ import {
   Select,
   Switch,
   TextareaAutosize,
-  styled,
 } from '@mui/material';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider/LocalizationProvider';
@@ -19,6 +18,8 @@ import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { ThemeContext, colors } from '@zonofi/shared';
 import { COMMS_SVGS } from '../../../../assets';
 import moment from 'moment';
+import { styled } from '@mui/system';
+
 
 const instructionsOptions = [
   {
@@ -82,6 +83,7 @@ const AntSwitch = styled(Switch)(({ theme }) => ({
     width: 12,
     height: 12,
     borderRadius: 6,
+    //@ts-ignore
     transition: theme.transitions.create(['width'], {
       duration: 200,
     }),

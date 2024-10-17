@@ -24,7 +24,9 @@ import {
   IssueRole,
   useAddChannelMemberMutation,
 } from '@zonofi/seller-rtk-store';
-import { MenuItem, Select, Switch, styled } from '@mui/material';
+import { MenuItem, Select, Switch } from '@mui/material';
+import { styled } from '@mui/system';
+
 
 /* eslint-disable-next-line */
 export interface ChannelDetailsMembersTableProps {
