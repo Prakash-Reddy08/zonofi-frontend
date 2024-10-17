@@ -31,7 +31,7 @@ export const FeedsListItem: React.FC<FeedsListItem> = ({
   markEventAsRead,
 }) => {
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
-
+ 
   const onPress = () => {
     markEventAsRead(item.id);
     if (item.entity === 'order') {
@@ -81,7 +81,7 @@ export const FeedsListItem: React.FC<FeedsListItem> = ({
             <FeedsItemTitle
               //@ts-ignore
               status={item?.addInfo?.status}
-              userName={item?.userName}
+              user_Name={item?.userName}
             />
           </Text>
 
@@ -96,13 +96,16 @@ export const FeedsListItem: React.FC<FeedsListItem> = ({
         </View>
 
         <View style={[globalStyles.flexRowJcSpaceBetn]}>
-          <FeedsItemContent userName={item?.userName} addInfo={item?.addInfo} />
+          <FeedsItemContent
+            user_Name={item?.userName}
+            addInfo={item?.addInfo}
+          />
           {!item.isRead && (
             <Icon
               name="dot-single"
               type="entypo"
               color={colors['lightTheme'].red70Opacity}
-              size={24}
+              size={26}
               style={{ marginTop: -3, marginRight: -8 }}
             />
           )}

@@ -26,14 +26,10 @@ import Verified from './verified.svg';
 import CheckMark from './checkmark.svg';
 import Warning from './warning.svg';
 import EmptyCart from './empty_cart.svg';
-import AddingItems from './notifications/adding-items.svg';
-import Billed from './notifications/billed.svg';
 import Cancelled from './notifications/cancelled.svg';
 import Confirmed from './notifications/confirmed.svg';
-import Created from './notifications/created.svg';
 import PartiallyShipped from './notifications/partially-shipped.svg';
 import Shipped from './notifications/shipped.svg';
-import WaitingForCNF from './notifications/waiting-for-cnf.svg';
 import Invoice from './notifications/invoice.svg';
 import InReview from './notifications/in-review.svg';
 import Search from './search.svg';
@@ -291,6 +287,10 @@ import GreenTickXS from './green_tick_sx.svg';
 import ExternalLinkXS from './external_link_xs.svg';
 import DangerXS from './danger_xs.svg';
 import PaymentActivity from './payment_activity.svg';
+import CircleAddingItems from './feeds/circle-add-items.svg';
+import CircleBilled from './feeds/circle-billed.svg';
+import FeedManualOrder from './feeds/feed-manual-order.svg';
+import FeedWhatsappOrder from './feeds/feed-whatsapp-order.svg';
 
 export const SVGS = {
   MoneyBag: MoneyBag,
@@ -352,14 +352,15 @@ export const SVGS = {
   PharmarackVertical: PharmarackVertical,
   Verified: Verified,
   CheckMark: CheckMark,
-
-  AddingItems: AddingItems,
-  Billed: Billed,
-  Created: Created,
-  SubmittedByCustomer: Created,
-  SubmittedBySales: Created,
-  Approved: Created,
-  WaitingForCNF: WaitingForCNF,
+  AddingItems: CircleAddingItems,
+  Billed: CircleBilled,
+  Created: CircleAddingItems,
+  SubmittedByCustomer: CircleAddingItems,
+  SubmittedBySales: CircleAddingItems,
+  Approved: CircleAddingItems,
+  WaitingForCNF: CircleAddingItems,
+  FeedManualOrder: FeedManualOrder,
+  FeedWhatsappOrder: FeedWhatsappOrder,
 
   Cancelled: Cancelled,
   Confirmed: Confirmed,
@@ -367,7 +368,6 @@ export const SVGS = {
   Shipped: Shipped,
   InReview: InReview,
   Invoice: Invoice,
-
   Search: Search,
   New: New,
   Warning: Warning,

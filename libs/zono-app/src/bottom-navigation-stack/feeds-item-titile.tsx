@@ -1,16 +1,19 @@
 import React from 'react';
 import { OrderStatus } from '../types';
 import { Strings } from '../constants';
+import { isEmpty, isNull } from 'lodash';
 
 interface FeedsItemTitleProps {
   status: OrderStatus;
-  userName: string;
+  user_Name: string;
 }
 
 export const FeedsItemTitle: React.FC<FeedsItemTitleProps> = ({
   status,
-  userName = '',
+  user_Name = '',
 }) => {
+  const userName = isNull(user_Name) || isEmpty(user_Name) ? 'N.A.' : user_Name;
+
   const getOrderText = (status: OrderStatus, userName?: string) => {
     switch (status) {
       case OrderStatus.ADDING_ITEMS:

@@ -14,16 +14,13 @@ export function getTimeDifference(orderDate: string): string {
     return `${diffInMinutes}m`;
   } else if (diffInHours < 24) {
     return `${diffInHours}hr${diffInHours > 1 ? 's' : ''}`;
+  } else if (diffInDays < 7) {
+    return `${diffInDays}d${diffInDays > 1 ? 's' : ''}`;
+  } else if (diffInWeeks < 4) {
+    return `${diffInWeeks}wk${diffInWeeks > 1 ? 's' : ''}`;
+  } else if (diffInMonths < 12) {
+    return `${diffInMonths}mo${diffInMonths > 1 ? 's' : ''}`;
   } else {
-    return '';
+    return `${diffInYears}yr${diffInYears > 1 ? 's' : ''}`;
   }
-  //   else if (diffInDays < 7) {
-  //     return `${diffInDays} day${diffInDays > 1 ? 's' : ''}`;
-  //   } else if (diffInWeeks < 4) {
-  //     return `${diffInWeeks} week${diffInWeeks > 1 ? 's' : ''}`;
-  //   } else if (diffInMonths < 12) {
-  //     return `${diffInMonths} month${diffInMonths > 1 ? 's' : ''}`;
-  //   } else {
-  //     return `${diffInYears} year${diffInYears > 1 ? 's' : ''}`;
-  //   }
 }
