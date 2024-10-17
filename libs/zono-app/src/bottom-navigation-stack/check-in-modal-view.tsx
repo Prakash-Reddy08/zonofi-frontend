@@ -8,7 +8,7 @@ import {
   getCheckinLocation,
   getUserData,
   getWorkspaceId,
-  updateVisitedCustomers,
+  updateTodayVisitedCustomerIds,
   useAppSelector,
   useRecordVisitMutation,
 } from '@zonofi/seller-rtk-store';
@@ -86,19 +86,19 @@ export const CheckInModalView: React.FC<CheckInModalViewProps> = ({
   React.useEffect(() => {
     if (response.isSuccess) {
       pagerViewRef?.current?.setPage(1);
+      dispatch(
+        updateTodayVisitedCustomerIds({
+          append: true,
+          payload: [checkinCustomer?.id],
+        })
+      );
     } else if (response?.isError) {
       // @ts-ignore
       if (response.error?.data?.subCode === Strings.DUPLICATE_CHECKIN) {
         dispatch(
-          updateVisitedCustomers({
-            userId: userDetails.inviteId,
-            customerId: checkinCustomer.id,
-            lat: '',
-            lng: '',
-            visitedDateTime: '',
-            id: userDetails.id,
-            createdDate: '',
-            updatedDate: '',
+          updateTodayVisitedCustomerIds({
+            append: true,
+            payload: [checkinCustomer?.id],
           })
         );
       }

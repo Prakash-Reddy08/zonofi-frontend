@@ -83,6 +83,7 @@ export const ThreadsList: React.FC<ThreadsListProps> = ({
           />
         ) : null
       }
+      extraData={isLoading}
     />
   );
 };

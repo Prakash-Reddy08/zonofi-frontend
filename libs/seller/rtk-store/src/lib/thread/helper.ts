@@ -5,6 +5,8 @@ import {
   mapDataToInputItemsFromAppliedFilter,
 } from '../filter';
 import { CustomerThreadStatusFilter, GetThreadFiltersResponse } from './model';
+import { ThunkDispatch } from 'redux-thunk';
+import { AnyAction } from 'redux';
 
 export const getCommonThreadFilterItems = (
   data: GetThreadFiltersResponse
@@ -43,7 +45,7 @@ export const getCommonThreadFilterItems = (
 };
 
 export const handleCustomerStatusFilters = (
-  dispatch: any,
+  dispatch: ThunkDispatch<any, any, AnyAction>,
   statusData: CustomerThreadStatusFilter
 ) => {
   const statusArray =
@@ -74,7 +76,7 @@ export const handleCustomerStatusFilters = (
 };
 
 export const handleIssueStatusFilters = (
-  dispatch: any,
+  dispatch: ThunkDispatch<any, any, AnyAction>,
   data: { issueStatus?: string[]; transactionType?: string[] }
 ) => {
   const issueStatusMap =
