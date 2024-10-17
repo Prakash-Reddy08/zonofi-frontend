@@ -110,6 +110,7 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
   if (loggedInUserType !== 'distributor') {
     userRoleOptions.push('Catalogue Manager');
     userRoleOptions.push('Order Manager');
+    userRoleOptions.push('Finance Manager');
 
     userRoleOptions.push('Order Operator');
     userRoleOptions.push('CRM User');

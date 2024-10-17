@@ -180,38 +180,32 @@ export const ChatActionsLedgersDrawer: React.FC<
                 case 1:
                   console.log('curret date is being changed');
                   setDateSelectionRange({
-                    startDate: new Date(addDays(currentDate)),
-                    endDate: new Date(addDays(currentDate)),
+                    startDate: currentDate,
+                    endDate: currentDate,
                   });
                   return;
                 case 2:
                   setDateSelectionRange({
-                    startDate: new Date(moment().subtract(7, 'days').format()),
-                    endDate: new Date(addDays(currentDate)),
+                    startDate: moment().subtract(7, 'days').toDate(),
+                    endDate: currentDate,
                   });
                   return;
-
                 case 3:
                   setDateSelectionRange({
-                    startDate: new Date(
-                      moment().subtract(1, 'months').format()
-                    ),
-                    endDate: new Date(addDays(currentDate)),
+                    startDate: moment().subtract(1, 'months').toDate(),
+                    endDate: currentDate,
                   });
                   return;
-
                 case 4:
                   setDateSelectionRange({
-                    startDate: new Date(
-                      moment().subtract(6, 'months').format()
-                    ),
-                    endDate: new Date(addDays(currentDate)),
+                    startDate: moment().subtract(6, 'months').toDate(),
+                    endDate: currentDate,
                   });
                   return;
                 case 5:
                   setDateSelectionRange({
-                    startDate: new Date(moment().subtract(1, 'years').format()),
-                    endDate: new Date(addDays(currentDate)),
+                    startDate: moment().subtract(1, 'years').toDate(),
+                    endDate: currentDate,
                   });
                   return;
                 case 6:
@@ -411,7 +405,7 @@ export const ChatActionsLedgersDrawer: React.FC<
       value: Math.abs(summaryData?.outStandingBalance ?? 0),
       color,
       isButton: true,
-      buttonAction: () => {},
+      buttonAction: () => { },
     };
   }, [summaryData]);
 
@@ -427,14 +421,14 @@ export const ChatActionsLedgersDrawer: React.FC<
       value: summaryData?.creditAmount ?? 0,
       color: colors.mariGold.color,
       isButton: true,
-      buttonAction: () => {},
+      buttonAction: () => { },
     },
     {
       heading: 'Debited',
       value: summaryData?.debitAmount ?? 0,
       color: colors.middleGreen.color,
       isButton: true,
-      buttonAction: () => {},
+      buttonAction: () => { },
     },
     firstCardConfig,
   ];

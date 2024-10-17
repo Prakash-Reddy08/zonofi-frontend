@@ -11,6 +11,9 @@ export const CustomerFirmDetailComponent: React.FC = () => {
     //@ts-ignore
     navigation.navigate(ZONOAPPROUTES.CUSTOMER_STACK, {
       screen: ZONOAPPROUTES.CUSTOMER_FIRM_DETAILS_SCREEN,
+      params: {
+        inviteId: '',
+      },
     });
   };
 

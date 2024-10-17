@@ -1,7 +1,7 @@
 import { CategoryColumnKey, ColumnConfig } from '../model';
 
 export const categoryConfig: Record<CategoryColumnKey, ColumnConfig> = {
-    categories: {
+  categories: {
     name: 'Category Name',
     isComponent: true,
   },

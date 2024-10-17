@@ -3,6 +3,7 @@ import {
   closeCartModal,
   closeExtendedCartModal,
   dispatch,
+  getCurrentChannel,
   getSelectedCustomerDetails,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
@@ -21,6 +22,8 @@ export const CartHeader: React.FC<CartHeaderProps> = ({ cartType }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
+  const channel = useAppSelector(getCurrentChannel);
+  const title = titleTruncate(channel?.channelName ?? '', 50);
 
   const closeCart = () => {
     dispatch(closeExtendedCartModal());
@@ -29,17 +32,15 @@ export const CartHeader: React.FC<CartHeaderProps> = ({ cartType }) => {
   return (
     <View style={styles.header}>
       <Text
-        style={{
-          ...theme.fontConfig.bold,
-          color: theme.text.primary,
-          textTransform: 'capitalize',
-        }}
-        nativeID="cart-header-text"
-      >
-        {`${
-          !_.isEmpty(selectedCustomer.name) ? selectedCustomer.name : 'Your'
-        } Cart`}
-      </Text>
+  style={{
+    ...theme.fontConfig.bold,
+    color: theme.text.primary,
+    textTransform: 'capitalize',
+  }}
+  nativeID="cart-header-text"
+>
+  {`${!_.isEmpty(selectedCustomer.name) ? selectedCustomer.name : title || 'Your Cart'}`}
+</Text>
       <View style={styles.row}>
         {cartType !== 'mini' && (
           <Text
@@ -72,6 +73,7 @@ export const CartHeader: React.FC<CartHeaderProps> = ({ cartType }) => {
 };
 
 import EStyleSheet from 'react-native-extended-stylesheet';
+import { titleTruncate } from '@zonofi/common';
 
 const styles = EStyleSheet.create({
   header: {

@@ -13,12 +13,13 @@ import {
   MessageEnvelope,
   MessageType,
   OrderMessage,
+  PaymentMessage,
   displayDateTime,
   hash,
   theme,
   titleTruncate,
 } from '@zonofi/common';
-import { isUndefined, startCase } from 'lodash';
+import { isPlainObject, isUndefined, startCase } from 'lodash';
 import { useGetTemplateFromData } from './get-template';
 import { isOwnMessage } from '../functions';
 import { useGetMessageActionsMap } from './get-message-actions';
@@ -127,6 +128,11 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     actions?.['status']?.['delivered']?.map((val) => val.uuid).length || 0;
   const seen =
     actions?.['status']?.['seen']?.map((val) => val.uuid).length || 0;
+  let failedToSend = null;
+  if (isPlainObject(actions?.['failure'])) {
+    const errorKey = Object.keys(actions?.['failure'])?.[0];
+    failedToSend = errorKey;
+  }
   const acceptCustomer = !isUndefined(actions?.['acceptCustomer']);
 
   const threadsActions = actions?.['thread'] || {};
@@ -143,8 +149,16 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
 
   let tag = '';
 
-  if ((data as OrderMessage)?.userType === 'Sales') {
+  if (
+    type === MessageType.ORDER &&
+    (data as OrderMessage)?.userType === 'Sales'
+  ) {
     tag = `Order Created By ${userName} - Sales Rep`;
+  } else if (
+    type === MessageType.PAYMENT &&
+    (data as PaymentMessage)?.userType === 'Sales'
+  ) {
+    tag = `Payment Collected By ${userName} - Sales Rep`;
   }
 
   const onButtonPress = (type: string) => {
@@ -192,6 +206,7 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     userNameColor,
     delivered,
     seen,
+    failedToSend,
     msgTime,
     buttons,
     shortText,

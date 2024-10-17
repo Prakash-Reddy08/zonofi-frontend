@@ -68,6 +68,9 @@ export const SellerCustomerDetailScreen: React.FC<
       onPress: () => {
         navigation.navigate(ZONOAPPROUTES.CUSTOMER_STACK, {
           screen: ZONOAPPROUTES.CUSTOMER_FIRM_DETAILS_SCREEN,
+          params: {
+            inviteId: getSellerCustomer?.inviteId,
+          },
         });
       },
       showRightIcon: true,

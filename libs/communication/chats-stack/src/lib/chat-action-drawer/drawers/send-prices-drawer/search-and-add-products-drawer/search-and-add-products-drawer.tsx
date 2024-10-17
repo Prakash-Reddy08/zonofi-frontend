@@ -1,5 +1,5 @@
 import { DrawerWrapperNew } from '@zonofi/ui-components';
-import React, { useContext, useState } from 'react';
+import React, { useContext, useState,useMemo } from 'react';
 import {
   PriceListItemForPayload,
   useChatActionSendPriceList,
@@ -27,11 +27,19 @@ interface SearchAndAddProductsDrawerProps {
   >;
 }
 
+interface Category {
+  categoryName: string;
+  categoryCode: string;
+  categoryId: string;
+}
+
 export const SearchAndAddProductsDrawer: React.FC<
   SearchAndAddProductsDrawerProps
 > = ({ onClose, open, addedPriceListItems, setAddedPriceListItems }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedProducts, setSelectedProducts] = useState<string[]>([]);
+  const [filterDropDown, setFilterDropDown] = useState<any[]>([]);
+  console.log(filterDropDown, 'return the filterDropDown');
   const {
     currentStep,
     setCurrentStep,
@@ -59,30 +67,52 @@ export const SearchAndAddProductsDrawer: React.FC<
   const [getProductsListAPI, getProductsListResponse] =
     useGetCfaProductsListMutation();
 
+  const [selectedCategoryCodes, setSelectedCategoryCodes] = React.useState<
+    Category[]
+  >([]);
+
   const workspaceId = useAppSelector(getWorkspaceId);
   const { customerId } = currentChannel || {};
 
-  const handleSearch = () => {
-    getProductsListAPI({
-      workspaceId: workspaceId,
-      params: {
-        pageNo: 1,
-        pageSize: 40,
-      },
-      body: {
-        searchKey: searchQuery,
-        customerId: customerId || '',
-        sortDirection: 'ASC',
+  const categoryList = useMemo(() => {
+    return selectedCategoryCodes.map((each) => each?.categoryCode);
+  }, [selectedCategoryCodes]);
 
-        includeCfas: true,
-        includeDivisions: true,
-      },
-    });
+  const commonPayload = {
+    workspaceId: workspaceId,
+    params: {
+      pageNo: 1,
+    },
+    body: {
+      searchKey: searchQuery,
+      customerId: customerId || '',
+      sortDirection: 'ASC',
+      includeCategoryCodesList: true,
+      includeCfas: true,
+      includeDivisions: true,
+      categoryCodes: categoryList,
+    },
   };
+
+  const handleSearch = () => {
+    getProductsListAPI(commonPayload);
+  };
+
+  React.useEffect(() => {
+    if (categoryList.length === 0 && getProductsListResponse.isSuccess) {
+      const filterDrownRes = getProductsListResponse?.data?.categoryCodes
+      setFilterDropDown(filterDrownRes);
+    }
+  }, [getProductsListResponse]);
 
   React.useEffect(() => {
     handleSearch();
   }, [searchQuery]);
+
+  React.useEffect(() => {
+    handleSearch();
+    console.log('return the handleSearch');
+  }, []);
 
   return (
     <DrawerWrapperNew width="45%" onClose={onClose} open={open}>
@@ -91,7 +121,7 @@ export const SearchAndAddProductsDrawer: React.FC<
         style={{ overflow: 'hidden', backgroundColor: '#ecf0f4' }}
       >
         <SearchAndAddProductsDrawerHeader
-          onCloseActionDrawer={onCloseActionDrawer}
+          onCloseActionDrawer={onClose}
           setSearchAndAddProductsDrawerOpen={setSearchAndAddProductsDrawerOpen}
         />
         <div
@@ -105,6 +135,11 @@ export const SearchAndAddProductsDrawer: React.FC<
           <SearchAndProductsDrawerTableHeader
             searchQuery={searchQuery}
             setSearchQuery={setSearchQuery}
+            getProductsListAPIResponseData={getProductsListResponse.data}
+            setSelectedCategoryCodes={setSelectedCategoryCodes}
+            handleSearch={handleSearch}
+            selectedCategoryCodes={selectedCategoryCodes}
+            filterDropDown={filterDropDown}
           />
 
           <SearchAndAddProductsDrawerTable
@@ -127,13 +162,14 @@ export const SearchAndAddProductsDrawer: React.FC<
                     (item) =>
                       item.productVariants[0].id.toString() === productId
                   );
+                  const price = (product?.productVariants[0]?.price || 0) / 100;
                   return {
                     name: product?.productVariants[0]?.name || '',
                     productVariantId:
                       Number(product?.productVariants[0]?.id) || 0,
-                    ptr: product?.productVariants[0]?.price || 0,
-                    newPrice: product?.productVariants[0]?.price || 0,
-                    pts: product?.productVariants[0]?.price || 0,
+                    ptr: price,
+                    newPrice: price,
+                    pts: price,
                     cfas: [],
                     sku: product?.productVariants[0]?.sku || '',
                     isModified: false,

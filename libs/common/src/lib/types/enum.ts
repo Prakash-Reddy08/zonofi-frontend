@@ -16,3 +16,9 @@ export enum DispatchNoteEnum {
   INVOICE = 'Invoice',
   DELIVERY_CHALLAN = 'Delivery Challan',
 }
+
+export enum VisitLocationStatus {
+  CORRECT = 'correct',
+  INCORRECT = 'incorrect',
+  UNAVAILABLE = 'unavailable',
+}

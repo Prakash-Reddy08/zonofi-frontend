@@ -15,8 +15,6 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { CartTabBarItem } from './cart-tab-bar-item';
 import { CopilotStep } from 'react-native-copilot';
-import UltimateConfig from 'react-native-ultimate-config';
-import { AppName } from '../types';
 import { Shadow } from 'react-native-shadow-2';
 
 interface TabBarProps {
@@ -31,8 +29,6 @@ export const TabBar: React.FC<TabBarProps> = ({ bottomTabBarProps }) => {
   const getPrincipalModalOpen = useAppSelector(getIsPrincipalModalState);
 
   const [isPrincipalModalOpen, setIsPrincipalModalOpen] = React.useState(false);
-
-  const isZonoDigital = UltimateConfig.APP === AppName.ZONO_DIGITAL;
 
   const toggleBottomSheetModal = () => {
     if (bottomSheetIndex === -1) {
@@ -90,7 +86,7 @@ export const TabBar: React.FC<TabBarProps> = ({ bottomTabBarProps }) => {
           globalStyles.posBottom0,
           globalStyles.posLeft0,
           globalStyles.posRight0,
-          isZonoDigital && isPrincipalModalOpen && { zIndex: -1 },
+          isPrincipalModalOpen && { zIndex: -1 },
         ]}
       >
         <Shadow

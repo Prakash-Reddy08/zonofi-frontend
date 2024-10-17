@@ -28,7 +28,7 @@ interface AddMemberComponentProps {
   newCustomerInfo: Record<string, string>;
   onChangeText: (text: string, key: string) => void;
   onValidateError: (isValid: boolean, key: string) => void;
-  showCfasDivision: boolean;
+  hasDefaultCfaDivision: boolean;
   cfaDivisionData: any[];
   onSelectCfaPress: () => void;
   renderCfaItem: ({
@@ -51,7 +51,7 @@ export const AddMemberComponent: React.FC<AddMemberComponentProps> = ({
   newCustomerInfo,
   onChangeText,
   onValidateError,
-  showCfasDivision,
+  hasDefaultCfaDivision,
   cfaDivisionData,
   onSelectCfaPress,
   renderCfaItem,
@@ -141,7 +141,7 @@ export const AddMemberComponent: React.FC<AddMemberComponentProps> = ({
             ))}
           </View>
 
-          {!showCfasDivision && (
+          {!hasDefaultCfaDivision && (
             <AssignComponent
               data={cfaDivisionData ?? []}
               renderItem={({ item, index }) => renderCfaItem({ item, index })}

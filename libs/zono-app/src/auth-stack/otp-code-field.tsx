@@ -143,7 +143,7 @@ export const OtpCodeField: React.FC<OtpCodeFieldProps> = ({
   useEffect(() => {
     if (resendOtpResponse.isSuccess && resendOtpResponse.data) {
       if (resendOtpResponse.data.sendOtp) {
-        setOtp(resendOtpResponse?.data?.otp.toString());
+        setOtp(resendOtpResponse?.data?.otp?.toString());
         setError({
           ...error,
           errorMessage: resendOtpResponse?.data?.message,

@@ -1,0 +1,47 @@
+.opt-in-modal {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  gap: 20px;
+
+  .opt-in-modal-title {
+  }
+  .opt-in-modal-description {
+    color: #676769;
+  }
+  .opt-in-modal-body {
+    border-radius: 12px;
+    min-height: 280px;
+    justify-content: end;
+    display: flex;
+    flex-direction: column;
+    align-items: end;
+  }
+  .opt-in-modal-footer {
+    display: flex;
+    justify-content: end;
+  }
+  .opt-in-modal-footer-btn {
+    border-radius: 25px;
+    background-color: #32a7e8;
+    padding: 8px 18px;
+    color: #fff;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .opt-in-modal-msg {
+    background: #fff;
+    border-radius: 12px;
+    padding: 12px;
+    margin: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-width: 260px;
+  }
+  .opt-in-modal-footer-btn-copied {
+    background-color: #2abb7f;
+  }
+}

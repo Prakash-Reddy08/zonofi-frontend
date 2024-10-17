@@ -158,6 +158,7 @@ export const ProductPerformanceReportScreen: React.FC = () => {
               setSortDirection={setSortDirection}
               columnConfig={reportColumnConfig}
               startRecord={pagination?.startRecord}
+              reportType={ReportType.PRODUCT_PERFORMANCE_REPORT}
             />
           )}
         </div>

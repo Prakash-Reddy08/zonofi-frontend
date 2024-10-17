@@ -7,7 +7,6 @@ import { CustomersSearchView } from './customers-search-view';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 interface CustomerSearchModalProps {
-  onCheckInModalPress: () => void;
   navigationScreen?: string;
 }
 

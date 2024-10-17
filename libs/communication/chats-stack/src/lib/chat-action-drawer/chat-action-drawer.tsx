@@ -28,6 +28,7 @@ import {
   ChatDrawerForSendTemplate,
   ChatDrawerForCreateCampaign,
   ChatActionSendPriceListDrawer,
+  ChatActionMessageInfoDrawer,
 } from './drawers';
 import './chat-action-drawer.scss';
 import { ChatActionType, MessagePayload, MessageType } from '@zonofi/common';
@@ -35,7 +36,13 @@ import { usePublishMessage } from '@zonofi/chats-common';
 import CreateDispatchNote from './drawers/create-dispatch-note/create-dispatch-note';
 import { DispatchNoteDetailDrawer } from '@zonofi/shared';
 
-export const ChatActionDrawer: React.FC = () => {
+interface ChatActionDrawerProps {
+  getCartSummary?: () => void;
+}
+
+export const ChatActionDrawer: React.FC<ChatActionDrawerProps> = ({
+  getCartSummary,
+}) => {
   const pubnub = usePubNub();
   const { publishMessage, publishBotMessage } = usePublishMessage();
   const channel = useAppSelector(getCurrentChannel);
@@ -136,7 +143,12 @@ export const ChatActionDrawer: React.FC = () => {
     case ChatActionType.CREATE_INVOICE_ACTION:
       return <ChatActionCreateInvoiceDrawer />;
     case ChatActionType.SEND_ORDERS:
-      return <ChatDrawerForCreateOrder publishMessage={onPublishMessage} />;
+      return (
+        <ChatDrawerForCreateOrder
+          publishMessage={onPublishMessage}
+          getCartSummary={getCartSummary}
+        />
+      );
     case ChatActionType.SEND_LEDGER:
       return <ChatActionsLedgersDrawer publishMessage={onPublishMessage} />;
     case ChatActionType.SEND_CAMPAIGNS:
@@ -174,6 +186,8 @@ export const ChatActionDrawer: React.FC = () => {
           onClose={() => dispatch(closeChatActionDrawer())}
         />
       );
+    case ChatActionType.MESSAGE_INFO:
+      return <ChatActionMessageInfoDrawer />;
     default:
       return null;
   }

@@ -66,7 +66,7 @@ export const PaymentReportScreen: React.FC = () => {
     <ReportsBaseLayout>
       <ReportHeader
         lastUpdateAt={lastUpdatedAt}
-        reportType={ReportType.ORDER_REPORT}
+        reportType={ReportType.PAYMENT_REPORT}
         reportHeadingLabel={'Payment Report'}
         sortBy={sortBy}
         sortDirection={sortDirection}

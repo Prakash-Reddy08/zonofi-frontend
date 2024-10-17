@@ -56,9 +56,17 @@ export const useCustomerPerformanceReport = () => {
         ? customerPerformanceReportEnterAPI
         : customerPerformanceReportAPI;
 
+    const salesTeamMemberId = appliedSiftFilters?.salesTeamMemberId;
+
     const payload = {
       sellerWorkspaceId: workspaceId,
       sortDirection: sortDirection,
+      orderBy: [
+        {
+          column: sortBy?.toLowerCase(),
+          order: sortDirection,
+        },
+      ],
       searchKey: searchText,
       pageNo: pageNo,
       pageSize: pageSize,
@@ -78,6 +86,7 @@ export const useCustomerPerformanceReport = () => {
         district: districts,
         pinCode: pincodes,
         state: states,
+        salesTeamMemberId: salesTeamMemberId,
       },
     });
   };
@@ -384,5 +393,6 @@ export const useCustomerPerformanceReport = () => {
     summaryData,
     isSearchShow,
     getReportSearchResults,
+    footerData,
   };
 };

@@ -8,14 +8,13 @@ import { LedgerEntry } from '../order-stack';
 import { Divider } from 'react-native-paper';
 import { ACTUAL_WIDTH, Strings, ZONOAPPROUTES } from '../constants';
 import _ from 'lodash';
-import { AppName, ImportSourceEnum } from '../types';
+import { ImportSourceEnum } from '../types';
 import {
   getActivePoOrderFiles,
   getSelectedPos,
   getTabsCurrentIndex,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import UltimateConfig from 'react-native-ultimate-config';
 
 interface OrderDetailsAccordionProps {
   legderData: {
@@ -175,13 +174,9 @@ const CheckoutButton: React.FC<CheckoutButtonProps> = ({ onPress }) => {
       onPress={onPress}
       text={Strings.CHECK_OUT}
       containerStyle={[
-        UltimateConfig.APP === AppName.PHARMCONNECT
-          ? globalStyles.pV20
-          : globalStyles.pV16,
+        globalStyles.pV16,
         globalStyles.mL4,
-        UltimateConfig.APP === AppName.PHARMCONNECT
-          ? globalStyles.borderRd8
-          : globalStyles.borderRd10,
+        globalStyles.borderRd10,
         globalStyles.alignItemsCenter,
         {
           width: ACTUAL_WIDTH * 0.95,

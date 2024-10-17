@@ -184,6 +184,9 @@ export const ConversationScreen: React.FC<
             screen: ZONOAPPROUTES.SEND_CAMPAIGN_LIST_SCREEN,
           });
           break;
+        case ChatActionType.COLLECT_PAYMENT:
+          ref?.current?.onCollectPayment();
+          break;
         default:
           break;
       }
@@ -233,11 +236,7 @@ export const ConversationScreen: React.FC<
         onGoBack={onGoBack}
         onOpenDetails={() => {
           dispatch(closeChatActionDrawer());
-          if (type === ChannelTypeEnum.CUSTOMERTHREAD) {
-            navigation.navigate(ZONOAPPROUTES.CUSTOMER_DETAILS_SCREEN);
-          } else {
-            navigation.navigate(ZONOAPPROUTES.THREAD_DETAILS);
-          }
+          navigation.navigate(ZONOAPPROUTES.THREAD_DETAILS);
         }}
         onCheckin={isSales && onCheckin}
         navigateToIssueThread={(threadId) =>

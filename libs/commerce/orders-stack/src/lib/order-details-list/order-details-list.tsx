@@ -18,7 +18,7 @@ import {
   ColumnKey,
   OrderStatusEnum,
 } from '@zonofi/seller-rtk-store';
-import { useReactTableCell } from '@zonofi/seller-utilities';
+import { useGetIsUserPermitted, useReactTableCell } from '@zonofi/seller-utilities';
 import { TouchableOpacity } from 'react-native-gesture-handler';
 import _ from 'lodash';
 import Popup from 'reactjs-popup';
@@ -51,7 +51,7 @@ export interface OrderDetailsListProps {
   poFileId: string;
   onSave: (updatedLine: {
     orderId?: string;
-    qty: string;
+    qty: number;
     productVariantId: number;
     price?: number;
     orderLineId?: number;
@@ -129,7 +129,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const loggedInUserType = useGetLoggedInUserType();
-
+  const isUserPermittedToEditPrice = useGetIsUserPermitted(['sales_order_price_edit'])
   const [openReplaceDropdown, setOpenReplaceDropdown] = useState(false);
   const [activeRow, setActiveRow] = useState<number>(0);
   const [activeInputType, setActiveInputType] = useState<'price' | 'quantity'>(
@@ -360,25 +360,8 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
             ? item?.updatedQty ?? item?.quantity
             : item?.quantity,
       };
-      console.log(
-        response,
-        [
-          OrderStatusEnum.ADDING_ITEMS,
-          OrderStatusEnum.DRAFT,
-          OrderStatusEnum.SUBMITTED,
-          OrderStatusEnum.SUBMITTED_BY_CUSTOMER,
-        ].includes(response?.data?.status),
-        'ORDER DETAILS LIST STATUS'
-      );
 
       const isLineDiscountApplied = Number(item?.lineDiscount?.discount) > 0;
-
-      console.log(
-        isLineDiscountApplied,
-        'isLineDiscountApplied',
-        item?.lineDiscount,
-        Number(item?.lineDiscount?.discount)
-      );
 
       return {
         sequence: {
@@ -425,7 +408,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
               setReplacingLine(item);
 
               onSave({
-                qty: item?.quantity?.toString() || '0',
+                qty: item?.quantity || 0,
                 productVariantId: item?.productVariant?.id || 0,
                 orderId: item?.orderId?.toString() || '',
                 // orderLineId: item?.id,
@@ -446,7 +429,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
         pts:
           item?.productVariant?.id === null ? (
             <span>-</span>
-          ) : isEditable ? (
+          ) : isUserPermittedToEditPrice ? (
             <div
               style={{
                 display: 'flex',
@@ -461,7 +444,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
                 initialVal={Number(item?.discountedUnitPrice) || 0}
                 onChange={(index, val) => {
                   onSave({
-                    qty: item?.quantity?.toString(),
+                    qty: item?.quantity,
                     productVariantId: item?.productVariant?.id,
                     price: val,
                     orderId: item?.orderId?.toString() || '',
@@ -544,7 +527,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
               initialVal={Number(item?.quantity) || 0}
               onChange={(index, val) => {
                 onSave({
-                  qty: val?.toString(),
+                  qty: val,
                   productVariantId: item?.productVariant?.id,
                   orderId: item?.orderId?.toString() || '',
                 });

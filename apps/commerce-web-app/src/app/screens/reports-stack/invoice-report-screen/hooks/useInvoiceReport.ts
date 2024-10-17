@@ -32,7 +32,7 @@ export const useInvoiceReport = () => {
   );
 
   const appliedSiftFilters = useAppSelector(
-    getAppliedFiltersByScreen(SiftScreenEnum.CUSTOMER_PERFORMANCE_REPORTS)
+    getAppliedFiltersByScreen(SiftScreenEnum.INVOICE_REPORTS)
   );
 
   const [invoicePerformanceReportAPI, invoicePerformanceReportAPIResponse] =
@@ -50,6 +50,7 @@ export const useInvoiceReport = () => {
 
   const fetchReport = (type?: string) => {
     const invoiceStatus = appliedSiftFilters?.invoiceStatus;
+    const customerId = appliedSiftFilters?.customerId;
     const fetchApi =
       type === 'search'
         ? invoicePerformanceReportSearchAPI
@@ -68,8 +69,14 @@ export const useInvoiceReport = () => {
         : {}),
       filters: {
         invoiceStatus: invoiceStatus,
+        customerId: customerId,
       },
-      orderBy: [],
+      orderBy: [
+        {
+          column: sortBy?.toLowerCase(),
+          order: sortDirection,
+        },
+      ],
     };
     fetchApi(payload);
   };
@@ -205,7 +212,7 @@ export const useInvoiceReport = () => {
 
   const lastUpdatedAt = invoicePerformanceReportAPIResponse?.data?.updatedAt
     ? convertUTCToIST(invoicePerformanceReportAPIResponse?.data?.updatedAt)
-    : ''
+    : '';
 
   const reportId = '';
 

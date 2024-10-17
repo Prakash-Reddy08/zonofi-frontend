@@ -117,7 +117,7 @@ export const useProductPerformanceReport = () => {
   const summaryData = [
     {
       title: 'Total SKUs',
-      value: productPerformanceReportAPIResponse?.data?.totalSKUs ?? 0,
+      value: productPerformanceReportAPIResponse?.data?.totalSkus ?? 0,
       percentage: 0,
     },
     {
@@ -186,7 +186,7 @@ export const useProductPerformanceReport = () => {
     sku: renderFooterContentItem(
       {
         title: 'Total SKUs',
-        value: productPerformanceReportAPIResponse?.data?.totalSKUs ?? 0,
+        value: productPerformanceReportAPIResponse?.data?.totalSkus ?? 0,
       },
       theme,
       true,
@@ -216,7 +216,7 @@ export const useProductPerformanceReport = () => {
     quantity: '',
     asp: renderFooterContentItem(
       {
-        title: 'Total Value',
+        title: 'Avg Selling Price',
         value: getFormattedAmount(
           productPerformanceReportAPIResponse?.data?.averageSellingPrice
             ? Number(

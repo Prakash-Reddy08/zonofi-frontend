@@ -11,7 +11,6 @@ import {
   Select,
   Switch,
   TextareaAutosize,
-  styled,
 } from '@mui/material';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider/LocalizationProvider';
@@ -19,33 +18,34 @@ import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { ThemeContext, colors } from '@zonofi/shared';
 import { COMMS_SVGS } from '../../../../assets';
 import moment from 'moment';
+import { styled } from '@mui/system';
 
 const instructionsOptions = [
   {
-    value: 0,
+    value: 1,
     label:
       'Additional logistics charges may apply depending on your location, oversized or delicate items and if any expedited shipping.',
   },
   {
-    value: 1,
+    value: 2,
     label:
       'Payment is due within 3 days after delivery is completed. 3) Notice: A processing fee may apply depending on your chosen payment method.” 4) Heads up: Partial payments are not accepted; full payment is due as per the invoice.”',
   },
   {
-    value: 2,
+    value: 3,
     label: 'Cash On Delivery',
   },
   {
-    value: 3,
+    value: 4,
     label: 'Labour charges to paid by the customer',
   },
   {
-    value: 4,
+    value: 5,
     label:
       'Products are frazzle, seasonal products, store in clod storage immediately after delivery, Priceable',
   },
   {
-    value: 5,
+    value: 6,
     label: 'Custom Instruction',
   },
 ];
@@ -82,9 +82,10 @@ const AntSwitch = styled(Switch)(({ theme }) => ({
     width: 12,
     height: 12,
     borderRadius: 6,
-    transition: theme.transitions.create(['width'], {
-      duration: 200,
-    }),
+    // Rework - Requires a permanent fix
+    // transition: theme.transitions.create(['width'], {
+    //   duration: 200,
+    // }),
   },
   '& .MuiSwitch-track': {
     borderRadius: 16 / 2,
@@ -176,10 +177,11 @@ export const AdditionalSettingsModal: React.FC<
         <div style={{ width: '100%', marginBottom: 8 }}>
           {' '}
           <Select
+            label="Select an Option"
             labelId="demo-simple-select-helper-label"
             id="demo-simple-select-helper"
-            defaultValue={1}
-            label=""
+            // defaultValue={1}
+
             onChange={(e) => {
               const value = Number(e.target.value);
               setNotes(
@@ -198,7 +200,18 @@ export const AdditionalSettingsModal: React.FC<
               width: '100%',
             }}
             inputProps={{ style: { borderColor: '#626f86' } }}
+            displayEmpty
+            MenuProps={{
+              PaperProps: {
+                style: {
+                  width: '40%',
+                },
+              },
+            }}
           >
+            <MenuItem value={0}>
+              <em>Select </em>
+            </MenuItem>
             {instructionsOptions.map((item) => (
               <MenuItem
                 value={item.value}
@@ -216,15 +229,14 @@ export const AdditionalSettingsModal: React.FC<
         </div>
         <div style={{ display: 'flex', width: '100%', marginBottom: 32 }}>
           <TextareaAutosize
-           
             minRows={2}
             value={notes}
             onChange={(e) => {
               setNotes(e.target.value);
             }}
             style={{
-              minWidth:'97%',
-              maxHeight:'200px',
+              minWidth: '97%',
+              maxHeight: '140px',
               width: '100%',
               padding: '12px 17px 9px 12px',
               background: 'white',

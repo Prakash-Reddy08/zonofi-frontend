@@ -302,3 +302,16 @@ export const MODAL_TYPES = {
   SEND_PRICE: 'sendPrice',
   SELECT_INSTRUCTION: 'selectInstruction',
 };
+
+export enum VisitActivity {
+  CHECK_IN = 'Check In',
+  ORDER = 'Order Placed',
+  PAYMENT = 'Payment Collected',
+}
+
+export enum ThreadsTab {
+  CUSTOMER = 0,
+  ISSUE = 1,
+  GROUP = 2,
+  CHANNEL = 3,
+}
