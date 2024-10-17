@@ -96,15 +96,9 @@ export const CheckInModalView: React.FC<CheckInModalViewProps> = ({
       // @ts-ignore
       if (response.error?.data?.subCode === Strings.DUPLICATE_CHECKIN) {
         dispatch(
-          updateVisitedCustomers({
-            userId: userDetails.inviteId,
-            customerId: checkinCustomer?.id,
-            lat: '',
-            lng: '',
-            visitedDateTime: '',
-            id: userDetails.id,
-            createdDate: '',
-            updatedDate: '',
+          updateTodayVisitedCustomerIds({
+            append: true,
+            payload: [checkinCustomer?.id],
           })
         );
       }
