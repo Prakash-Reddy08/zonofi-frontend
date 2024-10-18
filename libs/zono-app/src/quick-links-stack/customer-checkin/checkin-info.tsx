@@ -27,7 +27,6 @@ export interface CheckinInfoProps extends ActivityProps {
 
 export const CheckinInfo: React.FC<CheckinInfoProps> = ({
   visitedDateTime,
-  // address = DUMMY_ADDRESS,
   locationStatus,
   location,
 }) => {
@@ -47,8 +46,8 @@ export const CheckinInfo: React.FC<CheckinInfoProps> = ({
       .finally(() => setIsLoading(false));
   }, [location]);
 
-  const isCorrectLocation = locationStatus === 'correct';
-  const Icon = SVGS[isCorrectLocation ? 'GreenTickXS' : 'DangerXS'];
+  const locationValue = getLocationValue(locationStatus);
+  const Icon = SVGS[`${locationValue.svg}`];
   return (
     <View style={[globalStyles.gap4, { maxWidth: '90%' }]}>
       <Text
@@ -69,43 +68,82 @@ export const CheckinInfo: React.FC<CheckinInfoProps> = ({
           shimmerStyle={[globalStyles.borderRd6]}
         />
       ) : (
-        <Text
-          numberOfLines={3}
-          ellipsizeMode="tail"
-          style={[
-            globalStyles.ttHovesRegular12,
-            {
-              color: colors['lightTheme'].textSecondary,
-            },
-          ]}
-        >
-          {`${address}\nLat & Lon: ${Number(location?.lat)?.toFixed?.(
-            4
-          )}, ${Number(location?.lng)?.toFixed?.(4)}`}
-        </Text>
+        <View>
+          <Text
+            numberOfLines={2}
+            ellipsizeMode="tail"
+            style={[
+              globalStyles.ttHovesRegular12,
+              {
+                color: colors['lightTheme'].textSecondary,
+              },
+            ]}
+          >
+            {address}
+          </Text>
+          <Text
+            ellipsizeMode="tail"
+            style={[
+              globalStyles.ttHovesRegular12,
+              {
+                color: colors['lightTheme'].textSecondary,
+              },
+            ]}
+          >
+            {`Lat & Lon: ${Number(location?.lat)?.toFixed?.(4)}, ${Number(
+              location?.lng
+            )?.toFixed?.(4)}`}
+          </Text>
+        </View>
       )}
       {!!locationStatus && (
         <View style={[globalStyles.flexRow, globalStyles.gap4]}>
           {<Icon style={globalStyles.mT2} />}
           <Text
             style={[
-              isCorrectLocation
-                ? globalStyles.ttHovesMedium12
-                : globalStyles.ttHovesRegular12,
+              locationValue.font,
               {
-                color:
-                  colors['lightTheme'][
-                    isCorrectLocation ? 'limeGreen' : 'danger'
-                  ],
+                color: locationValue.color,
               },
             ]}
           >
-            {isCorrectLocation
-              ? 'Correct Location'
-              : 'Check-in detected as incorrect location.'}
+            {locationValue.text}
           </Text>
         </View>
       )}
     </View>
   );
+};
+
+const getLocationValue = (locationStatus: string) => {
+  switch (locationStatus) {
+    case 'correct':
+      return {
+        font: globalStyles.ttHovesMedium12,
+        text: 'Correct Location',
+        color: colors['lightTheme'].limeGreen,
+        svg: 'GreenTickXS',
+      };
+    case 'incorrect':
+      return {
+        font: globalStyles.ttHovesRegular12,
+        text: 'Check-in detected as incorrect location.',
+        color: colors['lightTheme'].danger,
+        svg: 'DangerXS',
+      };
+    case 'unavailable':
+      return {
+        font: globalStyles.ttHovesRegular12,
+        text: 'New location detected',
+        color: colors['lightTheme'].lightPurple,
+        svg: 'LocationBlueXS',
+      };
+    default:
+      return {
+        font: globalStyles.ttHovesRegular12,
+        text: 'New location detected',
+        color: colors['lightTheme'].lightPurple,
+        svg: 'LocationBlueXS',
+      };
+  }
 };
