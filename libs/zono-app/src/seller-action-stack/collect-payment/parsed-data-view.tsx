@@ -76,7 +76,7 @@ export const ParsedDataView: FC<ParsedDataViewProps> = ({
                 >
                   {item.label === Strings.AMOUNT_PAID && Strings.RUPEE_SIGN}
                   {''}
-                  {item.label.includes(Strings.DATE)
+                  {item.label.includes(Strings.DATE) && item.value !== 'N.A.'
                     ? moment(item.value).format('DD/MM/YYYY')
                     : item.value}
                 </Text>

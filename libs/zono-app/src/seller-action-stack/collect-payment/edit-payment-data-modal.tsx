@@ -66,7 +66,7 @@ export const EditPaymentDataModal = React.forwardRef(
         const initialDates = paymentEditableData.reduce<Record<number, string>>(
           (acc, item, index) => {
             if (item.label.includes(Strings.DATE)) {
-              acc[index] = item.value || moment().toISOString();
+              acc[index] = item.value;
             }
             return acc;
           },
@@ -263,11 +263,7 @@ export const EditPaymentDataModal = React.forwardRef(
                           title={` ${item.label} `}
                           dateValue={
                             dates[index] ||
-                            (isUndefined(item?.value) ||
-                            isEmpty(item?.value) ||
-                            item?.value === 'N.A.'
-                              ? 'Select Date'
-                              : moment(item.value).format('DD/MM/YYYY'))
+                            moment(item.value).format('DD/MM/YYYY')
                           }
                           disabled={
                             item.label === Strings.PAYMENT_DATE &&

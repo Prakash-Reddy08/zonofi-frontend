@@ -20,7 +20,7 @@ import { getPresignedUrl, usePublishMessage } from '@zonofi/chats-common';
 import { v4 as uuidv4 } from 'uuid';
 import moment from 'moment';
 import { useNavigation } from '@react-navigation/native';
-import { isEmpty, isNull } from 'lodash';
+import { isEmpty, isNull, isUndefined } from 'lodash';
 import { Media, MessagePayload, MessageType, UploadToS3 } from '@zonofi/common';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import { Encoding, Strings, ZONOAPPROUTES } from '../../constants';
@@ -44,7 +44,14 @@ const getValueOrNA = (value: string | undefined) =>
   value && value.trim() !== '' ? value : 'N.A.';
 
 const getValueOrEmptyDate = (dateValue: string | undefined) => {
-  return dateValue && moment(dateValue).isValid() ? dateValue : 'N.A.';
+  if (
+    isEmpty(dateValue) ||
+    isUndefined(dateValue) ||
+    isNaN(new Date(dateValue).getTime())
+  ) {
+    return 'N.A.';
+  }
+  return dateValue;
 };
 
 const getPaymentModeName = (type: string | undefined): string => {
