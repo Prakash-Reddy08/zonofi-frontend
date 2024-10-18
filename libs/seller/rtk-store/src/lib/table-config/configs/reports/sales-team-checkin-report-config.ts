@@ -12,7 +12,7 @@ export const salesTeamCheckInReportConfig: Record<
   },
   checkInDate: {
     name: 'Check In Date:',
-    sortField: 'visiteddate',
+    sortField: 'visitedDate',
   },
   checkInTime: {
     name: 'Check In Time:',

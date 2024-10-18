@@ -262,11 +262,15 @@ export const ReportList: React.FC<ReportListProps> = ({
           ? getFormattedAmount(Number(item?.orderValue) / 100)
           : item?.orderValue ?? '-',
       invoices: item?.totalInvoices ?? '-',
-      totalPaymentsCollected: item?.paymentCollected
-        ? typeof item?.paymentCollected === 'string'
-          ? (Number(item?.paymentCollected) / 100)?.toFixed(2)
-          : item?.paymentCollected
-        : '-',
+      totalPaymentsCollected:
+        item?.paymentCollected || item?.payments
+          ? typeof item?.paymentCollected === 'string' ||
+            typeof item?.payments === 'string'
+            ? (Number(item?.payments || item?.paymentCollected) / 100)?.toFixed(
+                2
+              )
+            : item?.payments || item?.paymentCollected
+          : '-',
       paymentsCollectedByUPI: item?.paymentCollectedByUpi
         ? typeof item?.paymentCollectedByUpi === 'string'
           ? (Number(item?.paymentCollectedByUpi) / 100)?.toFixed(2)
@@ -484,7 +488,7 @@ export const ReportList: React.FC<ReportListProps> = ({
         item?.checkInDate && typeof item?.checkInDate === 'string'
           ? moment(item?.checkInDate).format('Do MMM, YYYY')
           : item?.checkInDate ?? '-',
-      paymentCollectedValue: item?.paymentCollectedValue ?? '-',
+      paymentCollectedValue:  item?.paymentCollected ?? '-',
       trasactionDate:
         (item?.transactionDate || item?.paymentDate) &&
         (!_.isEmpty(item?.transactionDate) || !_.isEmpty(item?.paymentDate))

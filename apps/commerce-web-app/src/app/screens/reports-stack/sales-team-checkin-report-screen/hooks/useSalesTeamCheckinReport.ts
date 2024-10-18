@@ -65,7 +65,7 @@ export const useSalesTeamCheckinReport = () => {
         : {}),
       orderBy: [
         {
-          column: sortBy?.toLowerCase(),
+          column: sortBy,
           order: sortDirection,
         },
       ],
@@ -117,7 +117,7 @@ export const useSalesTeamCheckinReport = () => {
     searchText,
   } = useReportCore({
     fetchReport,
-    initialSortValue: 'visiteddate',
+    initialSortValue: 'visitedDate',
     SiftScreenType: SiftScreenEnum.SALES_TEAM_CHECKINS_REPORT,
   });
 
