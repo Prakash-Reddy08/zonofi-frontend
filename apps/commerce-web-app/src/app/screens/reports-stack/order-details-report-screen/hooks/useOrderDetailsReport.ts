@@ -67,7 +67,7 @@ export const useOrderDetailsReport = () => {
       tags: tags,
       orderBy: [
         {
-          column: sortBy?.toLowerCase(),
+          column: sortBy,
           order: sortDirection,
         },
       ],
