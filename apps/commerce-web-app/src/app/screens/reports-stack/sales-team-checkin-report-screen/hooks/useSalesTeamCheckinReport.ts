@@ -239,7 +239,7 @@ export const useSalesTeamCheckinReport = () => {
       false,
       -30
     ),
-    paymentCollectedValue: renderFooterContentItem(
+    paymentCollected: renderFooterContentItem(
       {
         title: 'Total Payments Collected Value',
         value:
@@ -256,7 +256,7 @@ export const useSalesTeamCheckinReport = () => {
       false,
       -30
     ),
-    paymentCollected: renderFooterContentItem(
+    payments: renderFooterContentItem(
       {
         title: 'Total Payments Collected',
         value: salesTeamCheckinReportResponse?.data?.totalPaymentCollected ?? 0,
@@ -300,6 +300,8 @@ export const useSalesTeamCheckinReport = () => {
   };
 
   const tableData = reportsData?.length > 0 ? [...reportsData, footerData] : [];
+
+  console.log('tableData: ', tableData);
 
   return {
     lastUpdatedAt,

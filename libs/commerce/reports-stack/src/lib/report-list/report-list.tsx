@@ -279,6 +279,34 @@ export const ReportList: React.FC<ReportListProps> = ({
           ? getFormattedAmount(Number(item?.orderValue) / 100)
           : item?.orderValue ?? '-',
       invoices: item?.totalInvoices ?? '-',
+      paymentCollectedValue: item?.paymentCollected ?? '-',
+
+      checkinTotalPaymentsCollected: item?.payments
+        ? typeof item?.payments === 'string'
+          ? item?.payments
+          : item?.payments
+        : '-',
+      checkinPaymentCollectedValue: item?.paymentCollected
+        ? typeof item?.paymentCollected === 'string'
+          ? getFormattedAmount(Number(item?.paymentCollected) / 100)
+          : item?.paymentCollected
+        : 0,
+      checkinPaymentsCollectedByUPI: item?.paymentCollectedByUpi
+        ? typeof item?.paymentCollectedByUpi === 'string'
+          ? getFormattedAmount(Number(item?.paymentCollectedByUpi) / 100)
+          : item?.paymentCollectedByUpi
+        : 0,
+      checkinPaymentsCollectedByCash: item?.paymentCollectedByCash
+        ? typeof item?.paymentCollectedByCash === 'string'
+          ? getFormattedAmount(Number(item?.paymentCollectedByCash) / 100)
+          : item?.paymentCollectedByCash
+        : 0,
+      checkinPaymentsCollectedByCheque: item?.paymentCollectedByCheque
+        ? typeof item?.paymentCollectedByCheque === 'string'
+          ? getFormattedAmount(Number(item?.paymentCollectedByCheque) / 100)
+          : item?.paymentCollectedByCheque
+        : 0,
+
       totalPaymentsCollected:
         item?.paymentCollected || item?.payments
           ? typeof item?.paymentCollected === 'string' ||
@@ -505,7 +533,6 @@ export const ReportList: React.FC<ReportListProps> = ({
         item?.checkInDate && typeof item?.checkInDate === 'string'
           ? moment(item?.checkInDate).format('Do MMM, YYYY')
           : item?.checkInDate ?? '-',
-      paymentCollectedValue: item?.paymentCollected ?? '-',
       trasactionDate:
         (item?.transactionDate || item?.paymentDate) &&
         (!_.isEmpty(item?.transactionDate) || !_.isEmpty(item?.paymentDate))
