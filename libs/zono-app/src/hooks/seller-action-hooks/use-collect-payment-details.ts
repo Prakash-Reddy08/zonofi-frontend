@@ -44,9 +44,7 @@ const getValueOrNA = (value: string | undefined) =>
   value && value.trim() !== '' ? value : 'N.A.';
 
 const getValueOrEmptyDate = (dateValue: string | undefined) => {
-  return dateValue && dateValue.trim() !== ''
-    ? moment(dateValue).format('DD/MM/YYYY')
-    : 'N.A.';
+  return dateValue && moment(dateValue).isValid() ? dateValue : 'N.A.';
 };
 
 const getPaymentModeName = (type: string | undefined): string => {
@@ -193,7 +191,6 @@ export const useCollectPaymentDetails = (
 
     if (!isInvalidResponse) {
       const { paymentMode = '', paymentType = '' } = res;
-
       setSelectedPaymentMode(paymentMode);
       dispatch(
         updateExtraData({
@@ -403,11 +400,6 @@ export const useCollectPaymentDetails = (
         case Strings.PAYMENT_MODE:
           payload.paymentMode = value?.toLowerCase();
           break;
-        case Strings.PAYMENT_DATE:
-          payload.paymentDate = value
-            ? moment(value, 'DD/MM/YYYY').toISOString()
-            : '';
-          break;
         case Strings.AMOUNT_PAID:
           payload.amountPaid = parseFloat(value) || 0;
           payload.allocatedAmount = parseFloat(value) || 0;
@@ -429,6 +421,9 @@ export const useCollectPaymentDetails = (
           break;
         case Strings.BANK_ACCOUNT_NUMBER:
           payload.bankAccountNumber = value;
+          break;
+        case Strings.PAYMENT_DATE:
+          payload.paymentDate = `${value}.000Z`;
           break;
         case Strings.INSTRUMENT_NUMBER:
           if (value) {
