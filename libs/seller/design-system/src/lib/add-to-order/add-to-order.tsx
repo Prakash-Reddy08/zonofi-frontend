@@ -1,5 +1,6 @@
 import { EditLineData, ProductVariants } from '@zonofi/seller-rtk-store';
 import {
+  CustomSvg,
   LoadingSpinner,
   ProductQuantityInfo,
   ThemeContext,
@@ -342,8 +343,11 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
                 onPress={() => onDelete()}
                 style={{ marginLeft: 5, marginRight: 5, alignItems: 'center' }}
               >
-                <Image
-                  source={{ uri: Z_SVGS.DeleteIcon, height: 28, width: 28 }}
+                <CustomSvg
+                  svg={Z_SVGS.DeleteIconComponent}
+                  height={28}
+                  width={28}
+                  colors={{}}
                 />
               </TouchableOpacity>
             ) : null}

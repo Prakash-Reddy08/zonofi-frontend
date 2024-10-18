@@ -43,26 +43,29 @@ export const useSalesTeamCheckinReport = () => {
   const appliedSiftFilters = useAppSelector(
     getAppliedFiltersByScreen(SiftScreenEnum.SALES_TEAM_CHECKINS_REPORT)
   );
+  const [isCustomerDetailsDrawerOpen, setIsCustomerDetailsDrawerOpen] = React.useState(false);
+  const [selectedId, setSelectedId] = React.useState('');
 
   const fetchReport = (type?: string) => {
     const customer = appliedSiftFilters?.customer;
+    const teamMemberIds = appliedSiftFilters?.teamMemberIds;
     const payload = {
       startDate: moment(startDate).format('YYYY-MM-DD').toString(),
       endDate: moment(endDate).format('YYYY-MM-DD').toString(),
       sellerWorkspaceId: workspaceId,
       pageSize: pageSize,
       pageNo: pageNo,
-      filters: [
-        {
-          customerIds: customer,
-        },
-      ],
+      filters: {
+        customerIds: customer,
+        teamMemberIds: teamMemberIds,
+      },
+
       ...(type === 'search' || type === 'enter'
         ? { searchKey: searchText }
         : {}),
       orderBy: [
         {
-          column: sortBy,
+          column: sortBy?.toLowerCase(),
           order: sortDirection,
         },
       ],
@@ -335,5 +338,9 @@ export const useSalesTeamCheckinReport = () => {
     summaryFooterData,
     theme,
     isSearchShow,
+    setIsCustomerDetailsDrawerOpen,
+    isCustomerDetailsDrawerOpen,
+    selectedId,
+    setSelectedId,
   };
 };

@@ -8,6 +8,7 @@ import {
   useAppSelector,
   useLazyGetSignedUrlListQuery,
   getCurrentChannel,
+  getPrincipalWorkspaceDetails,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 
@@ -18,7 +19,7 @@ interface RequestPaymentProps {
   amount?: number;
   selected: ImageSelection;
   setSelected: (vl: ImageSelection) => void;
-  setToastMsg: React.Dispatch<React.SetStateAction<TostMsg>>;
+  setToastMsg?: React.Dispatch<React.SetStateAction<TostMsg>>;
 }
 
 export const RequestPayment: React.FC<RequestPaymentProps> = ({
@@ -35,6 +36,8 @@ export const RequestPayment: React.FC<RequestPaymentProps> = ({
   const channel = useAppSelector(getCurrentChannel);
   const [fetch, response] = useLazyGetSignedUrlListQuery();
   const workspaceId = useAppSelector(getWorkspaceId);
+
+  const { customerId } = channel || {};
 
   const onBlur = (val: string) => {
     if (!isNaN(Number(val))) {
@@ -54,6 +57,8 @@ export const RequestPayment: React.FC<RequestPaymentProps> = ({
       id: 'payment',
       destination: 'workspaces',
       path: `workspaces/${workspaceId}`,
+      customerId:customerId 
+      
     });
   };
 
@@ -150,7 +155,7 @@ export const RequestPayment: React.FC<RequestPaymentProps> = ({
             if (!channel?.isLockedCustomer) {
               publishMessage(Number(value), selected?.file, note);
             } else {
-              setToastMsg({
+              setToastMsg && setToastMsg({
                 toast: true,
                 toastType: ToastType.ERROR,
                 msg: `${channel?.channelName ?? 'customer'} is Locked`,

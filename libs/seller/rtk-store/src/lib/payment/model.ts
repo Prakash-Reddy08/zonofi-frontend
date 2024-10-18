@@ -174,6 +174,7 @@ export interface PaymentsRequest {
   includeSettlement?: boolean;
   inviteIds?: string;
   searchKey?: string;
+  isCsv?: boolean;
 }
 export interface PaymentsResponse {
   payments: PaymentList[];
@@ -1403,4 +1404,73 @@ export interface AmountCollectedBySalesManReq {
   startDate: string;
   endDate: string;
   customerId: string;
+}
+
+export interface CreatePaymentTransactionRequest {
+  sellerWorkspaceId: string;
+  buyerWorkspaceId?: string;
+  inviteId: string;
+  paymentDate?: string;
+  amountPaid?: number;
+  allocatedAmount?: number;
+  currencyCode?: string;
+  paymentType?: string;
+  paymentMode?: string;
+  paymentProvider?: string;
+  proofOfPayment?: string;
+  approvedBy?: string;
+  createdBy?: string;
+  paymentRefCode: string;
+  bankName?: string;
+  bankAccountNumber?: string;
+  bankReference?: string;
+  bankCode?: string;
+  upiId?: string;
+  paymentTransactionId?: string;
+  isConfirmed?: boolean;
+  instrumentNumber?: string;
+}
+
+export interface CreatePaymentTransactionResponse {
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  sellerWorkspaceId: string;
+  buyerWorkspaceId: string;
+  inviteId: string;
+  paymentDate: string;
+  amountPaid: number;
+  allocatedAmount: number;
+  currencyCode: string;
+  status: string;
+  subStatus: string | null;
+  paymentType: string;
+  paymentMode: string;
+  paymentProvider: string | null;
+  proofOfPayment: string | null;
+  approvedBy: string | null;
+  createdBy: string | null;
+  paymentRefCode: string;
+  instrumentNumber: string | null;
+  instrumentDate: string | null;
+  bankName: string | null;
+  bankAccountNumber: string;
+  bankReference: string;
+  channel: string | null;
+  cardNumber: string | null;
+  cardNetwork: string | null;
+  cardType: string | null;
+  bankCode: string | null;
+  upiId: string | null;
+  referenceTransactionNumber: string | null;
+  narration: string | null;
+  erpOrderNumber: string | null;
+  source: string;
+  isAllocated: boolean;
+  teamMemberId: string | null;
+  cfaId: string | null;
+  divisionId: string | null;
+  clearingDate: string | null;
+  statusCode: number;
+  responseStatus: string;
 }

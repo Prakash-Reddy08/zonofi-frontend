@@ -16,7 +16,7 @@ import {
 } from '@zonofi/commerce-reports-stack';
 import { getFormattedAmount, convertUTCToIST } from '@zonofi/common';
 import moment from 'moment';
-import { useContext, useEffect } from 'react';
+import { useContext, useEffect, useState } from 'react';
 import { ThemeContext, renderFooterContentItem } from '@zonofi/shared';
 import _ from 'lodash';
 
@@ -38,7 +38,8 @@ export const usePaymentReport = () => {
     useGetPaymentReportApiMutation();
   const [paymentEnterReq, paymentEnterResponse] =
     useGetPaymentReportApiMutation();
-
+  const [isCustomerDetailsDrawerOpen, setIsCustomerDetailsDrawerOpen] = useState(false);
+  const [selectedId, setSelectedId] = useState('');
   const [paymentFilterAPI] = useRecentPaymentsReportFilterMutation();
 
   const fetchReport = (type?: string) => {
@@ -64,7 +65,7 @@ export const usePaymentReport = () => {
         pageNo: pageNo,
         orderBy: [
           {
-            column: sortBy,
+            column: sortBy?.toLowerCase(),
             order: sortDirection,
           },
         ],
@@ -241,5 +242,9 @@ export const usePaymentReport = () => {
     theme,
     isSearchShow,
     filters,
+    setIsCustomerDetailsDrawerOpen,
+    isCustomerDetailsDrawerOpen,
+    selectedId,
+    setSelectedId,
   };
 };

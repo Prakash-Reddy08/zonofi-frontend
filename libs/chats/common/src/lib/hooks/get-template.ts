@@ -11,6 +11,7 @@ import {
   useGetLoggedInUserType,
   getSelectedMessage,
   getAllChannelsAndThreads,
+  getUserPermissions,
 } from '@zonofi/seller-rtk-store';
 import {
   getFormattedAmount,
@@ -43,7 +44,8 @@ import {
 } from '@zonofi/common';
 import moment from 'moment';
 import { isArray, isEmpty, isUndefined } from 'lodash';
-import { TemplateButtonKeys, TemplateKeys } from '../components';
+import { TemplateButtonKeys, TemplateKeys } from '../types';
+import { TemplateComponentsMap, TemplateTypeButtonsMap } from '../constants';
 
 interface TemplateButtons {
   text: string;
@@ -52,120 +54,8 @@ interface TemplateButtons {
   condition: boolean;
   isLoading?: boolean;
   disabled?: boolean;
+  permissions: string[];
 }
-
-const TemplateComponentsMap: Record<TemplateKeys, TemplateComponents> = {
-  payment_received: [
-    {
-      type: 'HEADER',
-      format: 'IMAGE',
-    },
-    {
-      text: "🏠 {{6}}\n--------------------------------------------\nThanks for making the payment! We'll confirm the receipt shortly\n \nYour Payment Details:\n \n🗓️Date: {{1}}\n💲Amount Received: {{2}}\n🏛️Bank Transaction Id: {{3}}\n🆔UPI ID: {{4}}\n🔁UPI Transaction Id: {{5}}\n\nTeam {{6}}",
-      type: 'BODY',
-    },
-  ],
-  billed_order: [
-    {
-      type: 'HEADER',
-      format: 'IMAGE',
-    },
-    {
-      type: 'BODY',
-      text: '🏠 {{6}}\n-------------------------------------------------\n💵 Invoice Details*\n\nA new invoice is created!\n\n🛍️ Order Id: *{{1}}*\n📄 Invoice No. : *{{2}}*\n💸 Total Invoiced Value: *{{3}}*\n🗓️ Invoice Date: *{{4}}*\n⏰ Due Date: *{{5}}*\n\nTeam {{6}}',
-    },
-  ],
-  order_confirmed_seller: [
-    {
-      type: 'HEADER',
-      format: 'IMAGE',
-    },
-    {
-      type: 'BODY',
-      text: '🏠 {{5}}\n----------------------------------------\n*✅ Final Order Estimate*\n \nYour order is confirmed!\n \n🛍️ Order No: *{{1}}*\n📦 Total SKU’s: *{{2}}*\n💰 Total Order Value: *{{3}}*\n💳 Net Order Value: *{{4}}*\n\nTeam {{5}}',
-    },
-  ],
-  order_submitted: [
-    {
-      type: 'HEADER',
-      format: 'IMAGE',
-    },
-    {
-      type: 'BODY',
-      text: '🏠 {{5}}\n----------------------------------------\n*📋Order Estimate*\n\nThanks for your confirmation! Your order estimate is\n\n🛍️ Order No: *{{1}}*\n📦 Total SKU’s: *{{2}}*\n💰 Total Order Value: *{{3}}*\n💳 Net Order Value: *{{4}}*\n\nTeam {{5}}',
-    },
-  ],
-  order_modified: [
-    {
-      type: 'HEADER',
-      format: 'IMAGE',
-    },
-    {
-      text: '🏠 {{4}}\n----------------------------------------\n📋 Modified Order Estimate\n \nYour order has been modified, Here is the updated estimate.\n \n📦 Total SKUs: *{{1}}*\n💰 Total Order Value: {{2}}\n💳 Net Order Value: *{{3}}*\n\nTeam {{4}}',
-      type: 'BODY',
-    },
-  ],
-  new_order_created: [
-    {
-      type: 'HEADER',
-      format: 'IMAGE',
-    },
-    {
-      text: '🏠 {{5}}\n-------------------------------------------------\n🛒 *New Order Created 🎉*\n\nYour order is ready for submission. Please review and submit\n\n*Your Requirement is*\n{{1}}\n{{2}}\n📦 Total SKUs: {{3}}\n{{4}}\n\nTeam {{5}}',
-      type: 'BODY',
-    },
-  ],
-  payment_request_with_invoices: [
-    {
-      type: 'HEADER',
-      format: 'IMAGE',
-      text: 'Payment Request',
-    },
-    {
-      type: 'BODY',
-      text: '🏠 {{5}}\n-------------------------------------------------\n*💳 Payment Request:*\n\nYour Company, *{{1}}*, has an outstanding amount *{{2}}*\n\n🆔 Invoice Number: *{{3}}*\n🗓️ Invoice Date: *{{4}}*\n💲 Amount Pending: *{{2}}*\n\nPlease make the required payment as soon as possible. We appreciate your business with us 😊.',
-    },
-  ],
-  payment_request_with_amount: [
-    { type: 'HEADER', format: 'IMAGE', text: 'Payment Request' },
-    {
-      type: 'BODY',
-      text: '🏠 {{3}}\n-------------------------------------------------\n*💳 Payment Request:*\n\nYour Company, *{{1}}*, has an outstanding amount *{{2}}*\n\nPlease make the required payment as soon as possible. We appreciate your business with us 😊.',
-    },
-  ],
-  payment_confirmation: [
-    {
-      type: 'HEADER',
-      format: 'IMAGE',
-    },
-    {
-      text: "🏠 {{6}}\n---------------------------------------------------\nYour payment has been received and confirmed! We'll update your ledger accordingly.\n \n*Payment Details Confirmed*\n \n🗓️Date: {{1}}\n💲Amount Received: {{2}}\n🏛️Bank Transaction Id: {{3}}\n🆔UPI ID: {{4}}\n🔁UPI Transaction Id: {{5}}\n\nTeam {{6}}",
-      type: 'BODY',
-    },
-  ],
-  invoice_list: [
-    { type: 'HEADER', text: `Sent {{1}} Invoices` },
-    { type: 'BODY', text: '🧾Invoices: \n\n {{1}}' },
-  ],
-  campaign: [
-    {
-      type: 'HEADER',
-      format: 'IMAGE',
-    },
-    {
-      text: '🏠 *{{1}}*\n--------------------------------------------\n*{{2}}*\n\nAmazing Offer on *{{3}}*\n\n🔥 *Hurry up !!! Get your exclusive quote today.*\n\nTeam\n*{{1}}*',
-      type: 'BODY',
-    },
-  ],
-  dispatch: [
-    {
-      text: '🏠 *{{1}}*\n------------------------------\n📄 *Dispatch*\n\nPlease find the dispatch information below. If you have any questions, feel free to reach out to us.\n\n📅 Dispatch Date: *{{2}}*\n📄 Dispatch Document: *{{3}}*\n🚚 Transporter: *{{4}}*\n🚗 Vehicle Number: *{{5}}*\n📜 Delivery Terms: *{{6}}*\n\nTeam, \n*{{1}}*',
-      type: 'BODY',
-    },
-  ],
-  media: [],
-  unknown: [{ type: 'BODY', text: 'This message cannot be displayed' }],
-};
 
 interface ButtonPayload {
   customerId: string;
@@ -210,22 +100,26 @@ const TemplateButtonsMap = (
     text: 'View Order',
     onPress: () => onButtonPress(ChatActionType.VIEW_ORDER, props),
     condition: true,
+    permissions: [],
   },
   upload_invoice: {
     text: 'Upload Invoice',
     onPress: () => onButtonPress(ChatActionType.CREATE_INVOICE, props),
     condition: isDistrbutor,
+    permissions: [],
   },
   view_invoice: {
     text: 'View Invoice',
     onPress: () => onButtonPress(ChatActionType.VIEW_INVOICE, props),
     condition: true,
+    permissions: [],
   },
   download_invoice: {
     text: 'Download Invoice',
     onPress: () => onButtonPress('download_invoice', props),
     condition: true,
     isLoading: isLoading,
+    permissions: [],
   },
   confirm_payment: {
     text: 'Confirm Payment Received',
@@ -234,6 +128,7 @@ const TemplateButtonsMap = (
     disabled: Object.keys((props as MessageEnvelope).actions || {}).includes(
       'confirmPayment'
     ),
+    permissions: ['payments_write'],
   },
   reject_payment: {
     text: 'Payment Not Received',
@@ -243,35 +138,21 @@ const TemplateButtonsMap = (
     disabled: Object.keys((props as MessageEnvelope).actions || {}).includes(
       'rejectPayment'
     ),
+    permissions: ['payments_write'],
   },
   review_invoice: {
     text: 'Review Invoices',
     onPress: () => onButtonPress(ChatActionType.REVIEW_PAYMENT_INVOICE, props),
     condition: isWeb(),
+    permissions: [],
   },
   view_dispatch: {
     text: 'View Dispatch',
     onPress: () => onButtonPress(ChatActionType.VIEW_DISPATCH_NOTE, props),
     condition: isWeb(),
+    permissions: [],
   },
 });
-
-const TemplateTypeButtonsMap: Record<TemplateKeys, TemplateButtonKeys[]> = {
-  billed_order: ['view_order', 'view_invoice', 'download_invoice'],
-  order_confirmed_seller: ['upload_invoice', 'view_order'],
-  order_submitted: ['view_order'],
-  order_modified: ['view_order'],
-  new_order_created: ['view_order'],
-  payment_request_with_invoices: ['review_invoice'],
-  payment_request_with_amount: [],
-  payment_confirmation: [],
-  invoice_list: [],
-  payment_received: ['confirm_payment', 'reject_payment'],
-  unknown: [],
-  campaign: [],
-  media: [],
-  dispatch: ['view_dispatch'],
-};
 
 const getTextTemplate = (text: string): MsgTemplate => {
   return {
@@ -761,7 +642,7 @@ const getCampaignParams = (
   };
 };
 
-const getTemplateKey = (status: string): TemplateKeys => {
+const getTemplateKey = (status: string): TemplateKeys | undefined => {
   switch (status.toLowerCase()) {
     case 'addingitems':
       return 'new_order_created';
@@ -777,6 +658,8 @@ const getTemplateKey = (status: string): TemplateKeys => {
       return 'payment_request_with_invoices';
     case 'requestwithoutinvoice':
       return 'payment_request_with_amount';
+    case 'snt':
+      return 'payment_received';
     case MessageType.INVOICE_LIST.toLowerCase():
       return 'invoice_list';
     case MessageType.CAMPAIGN.toLowerCase():
@@ -787,7 +670,7 @@ const getTemplateKey = (status: string): TemplateKeys => {
     case MessageType.ISSUE.toLowerCase():
       return 'media';
     default:
-      return 'unknown';
+      return undefined;
   }
 };
 
@@ -873,6 +756,7 @@ export const useGetTemplateFromData = (
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const { action, isLoading } = useAppSelector(getSelectedMessage) || {};
   const channel = getAllChannelsAndThreads(store.getState())[channelId];
+  const userPermissions = useAppSelector(getUserPermissions);
   const { channelName, customerId } = channel || {};
 
   const text = textSchema.safeParse(msgText).success ? msgText : '';
@@ -926,8 +810,8 @@ export const useGetTemplateFromData = (
   }, [loggedInUserType, workspace, selectedPrincipal]);
 
   const getButtons = (templateName: string) => {
-    if (templateName in TemplateTypeButtonsMap)
-      return TemplateTypeButtonsMap[templateName as TemplateKeys].map(
+    if (templateName in TemplateTypeButtonsMap) {
+      const buttons = TemplateTypeButtonsMap[templateName as TemplateKeys].map(
         (x) =>
           TemplateButtonsMap(
             loggedInUserType === 'distributor',
@@ -935,23 +819,28 @@ export const useGetTemplateFromData = (
             action === x && isLoading
           )[x]
       );
+      return buttons.filter(
+        ({ permissions }) =>
+          permissions.some((item) => userPermissions.includes(item)) ||
+          permissions.length === 0
+      );
+    }
     return [];
   };
 
   const msgType = !isUndefined(msgData)
-    ? msgData?.isModified
+    ? msgData.isModified && msgData.status?.toLowerCase()?.includes('submitted')
       ? 'Modified'
-      : msgData?.status === 'sendPaymentRequest'
-      ? isArray(msgData?.invoice)
+      : msgData.status === 'sendPaymentRequest'
+      ? isArray(msgData.invoice)
         ? 'requestWithInvoice'
         : 'requestWithoutInvoice'
       : [MessageType.PAYMENT, MessageType.ORDER].includes(type)
-      ? msgData?.status
-      : type
+      ? msgData.status?.toLowerCase()
+      : type?.toLowerCase()
     : undefined;
-  const templateName = msgType ? getTemplateKey(msgType) : undefined;
 
-  // console.log(timetoken, templateName, msgType);
+  const templateName = msgType ? getTemplateKey(msgType) : undefined;
 
   if (type === MessageType.CHANNEL_UPDATE) {
     return { template: getTextTemplate(text), buttons: [] };

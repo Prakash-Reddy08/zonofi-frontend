@@ -22,7 +22,8 @@ export type ChatActions =
   | 'ledger'
   | 'campaign'
   | 'priceList'
-  | 'createDispatchNotes';
+  | 'dispatch'
+  | 'collectPayment';
 
 interface ChatActionOptions {
   title: string;
@@ -67,7 +68,7 @@ export const useGetChatActions = (
     );
   };
 
-  const CHAT_ACTION_BUTTONS: Record<ChatActions, ChatActionOptions> = {
+  const CHAT_ACTION_BUTTONS: Partial<Record<ChatActions, ChatActionOptions>> = {
     media: {
       title: 'Upload Media',
       icon: 'UploadArrow',
@@ -104,11 +105,11 @@ export const useGetChatActions = (
       disabled: isMember,
       hide: false,
     },
-    createDispatchNotes: {
+    dispatch: {
       title: 'Upload Dispatch Note',
       icon: 'Dispatch',
       onPress: () => actionPress(ChatActionType.CREATE_DISPATCH_NOTES),
-      color: colors.lavender,
+      color: colors.veryPaleOrange,
       disabled: isMember,
       hide: true,
     },
@@ -126,7 +127,7 @@ export const useGetChatActions = (
       onPress: () => actionPress(ChatActionType.SEND_PRICE_LIST),
       color: colors.lavender,
       disabled: isMember,
-      hide: true,
+      hide: false,
     },
     invoice: {
       title: 'Send Invoices',
@@ -140,7 +141,7 @@ export const useGetChatActions = (
       title: 'Send Template',
       icon: 'Template',
       onPress: () => actionPress(ChatActionType.SEND_TEMPLATE),
-      color: colors.gainsboro,
+      color: colors.paleSpringBud,
       disabled: isMember,
       hide: true,
     },
@@ -174,6 +175,18 @@ export const useGetChatActions = (
       disabled: isMember,
       hide: true,
     },
+    ...(loggedInUser === 'sales'
+      ? {
+          collectPayment: {
+            title: 'Collect Payment',
+            icon: 'CollectPayment',
+            onPress: () => actionPress(ChatActionType.COLLECT_PAYMENT),
+            color: colors.sereneBlue,
+            disabled: isMember,
+            hide: false,
+          },
+        }
+      : {}),
   };
 
   const MEDIA_ACTIONS = Object.entries(CHAT_ACTION_BUTTONS)
@@ -187,16 +200,9 @@ export const useGetChatActions = (
     .map(([, v]) => v);
 
   if (inputDisabled) {
-    return [CHAT_ACTION_BUTTONS['template']];
-  } else if (loggedInUser === 'distributor') {
+    return [CHAT_ACTION_BUTTONS['template'] as ChatActionOptions];
+  } else if (loggedInUser === 'distributor' || isIssue) {
     return MEDIA_ACTIONS;
-  } else if (isIssue) {
-    const reqActions = Object.entries(CHAT_ACTION_BUTTONS)
-      .filter(([k]) => ['template'].includes(k))
-      .map(([, v]) => v);
-    return isWeb()
-      ? [...reqActions, ...MEDIA_ACTIONS]
-      : [...MEDIA_ACTIONS, ...reqActions];
   } else if (isChannel) {
     const reqActions = Object.entries(CHAT_ACTION_BUTTONS)
       .filter(([k]) =>

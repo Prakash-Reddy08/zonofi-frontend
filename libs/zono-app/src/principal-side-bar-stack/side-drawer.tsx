@@ -20,8 +20,6 @@ import { Avatar, Text } from '../common';
 import _ from 'lodash';
 import React from 'react';
 import { PoweredBy } from '../auth-stack';
-import UltimateConfig from 'react-native-ultimate-config';
-import { AppName } from '../types';
 
 interface SideDrawerProps {
   props: DrawerContentComponentProps;

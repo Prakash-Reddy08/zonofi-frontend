@@ -10,7 +10,7 @@ import {
   useInActiveCustomerMutation,
 } from '@zonofi/seller-rtk-store';
 
-export const CustomerLockCompoenent: React.FC = () => {
+export const CustomerLockComponent: React.FC = () => {
   const channel = getCurrentChannel(store.getState());
   const [fetchCustomerStatus, fetchCustomerStatusRes] =
     useInActiveCustomerMutation();

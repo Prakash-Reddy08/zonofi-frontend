@@ -2,13 +2,15 @@ import React from 'react';
 import HeaderWithIcon from '../header-with-icon';
 import { SHARED_SVGS } from '../../../assets';
 import { DispatchNoteDetailState } from '../../dispatch-note-detail-drawer';
+import { useDispatchNoteDetails } from '../../hooks/useDispatchDetails';
 
 interface UploadDispatchDocumentProps {
   dispatchNoteDetails: DispatchNoteDetailState;
+  getDispatchDocuments: () => void;
 }
 
 const UploadDispatchDocument = (props: UploadDispatchDocumentProps) => {
-  const { dispatchNoteDetails } = props;
+  const { dispatchNoteDetails, getDispatchDocuments } = props;
   return (
     <div className="dispatch-note-detail-box">
       <HeaderWithIcon
@@ -19,24 +21,31 @@ const UploadDispatchDocument = (props: UploadDispatchDocumentProps) => {
           fontStyle: 'semibold',
         }}
       />
-      {/* <div className="dispatch-note-detail-file">
-        <HeaderWithIcon
-          heading={{
-            text: '384983DUE9384.pdf',
-            fontColor: '#1D1D22',
-            fontSize: '12px',
-            fontStyle: 'semibold',
-          }}
-          subHead={[
-            {
-              text: 'Dispatch Note • PDF • 3 MB',
-              fontSize: '10px',
-              fontColor: '#808285',
-            },
-          ]}
-        />
-        <img alt="download" src={SHARED_SVGS.DownloadIcon} />
-      </div> */}
+      {dispatchNoteDetails.docs !== null && (
+        <div className="dispatch-note-detail-file">
+          <HeaderWithIcon
+            heading={{
+              text: '384983DUE9384.pdf',
+              fontColor: '#1D1D22',
+              fontSize: '12px',
+              fontStyle: 'semibold',
+            }}
+            subHead={[
+              {
+                text: 'Dispatch Note • PDF • 3 MB',
+                fontSize: '10px',
+                fontColor: '#808285',
+              },
+            ]}
+          />
+          <img
+            alt="download"
+            style={{ cursor: 'pointer' }}
+            onClick={getDispatchDocuments}
+            src={SHARED_SVGS.DownloadBlue}
+          />
+        </div>
+      )}
       <HeaderWithIcon
         heading={{
           text: 'Dispatch details',
@@ -53,7 +62,12 @@ const UploadDispatchDocument = (props: UploadDispatchDocumentProps) => {
           />
           <HeaderWithIcon
             heading={{ text: 'Total Weight' }}
-            subHead={[{ text: dispatchNoteDetails.totalWeight, icon: SHARED_SVGS.Weight }]}
+            subHead={[
+              {
+                text: dispatchNoteDetails.totalWeight,
+                icon: SHARED_SVGS.Weight,
+              },
+            ]}
           />
           <HeaderWithIcon
             heading={{ text: 'Delivery Date' }}
@@ -68,7 +82,9 @@ const UploadDispatchDocument = (props: UploadDispatchDocumentProps) => {
         <div className="flex-coln">
           <HeaderWithIcon
             heading={{ text: 'Box' }}
-            subHead={[{ text: dispatchNoteDetails.totalBox, icon: SHARED_SVGS.Assets }]}
+            subHead={[
+              { text: dispatchNoteDetails.totalBox, icon: SHARED_SVGS.Assets },
+            ]}
           />
 
           <HeaderWithIcon

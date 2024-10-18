@@ -26,6 +26,7 @@ import { SHARED_SVGS } from '@zonofi/shared';
 import { SuccessModal } from '@zonofi/commerce-common';
 import { usePaymentReport } from './hooks/usePaymentReport';
 import './payment-report-screen.scss';
+import { CustomerDetailsDrawer } from '@zonofi/commerce-customers-stack';
 
 export const PaymentReportScreen: React.FC = () => {
   const {
@@ -60,13 +61,17 @@ export const PaymentReportScreen: React.FC = () => {
     setToastMsg,
     toastMsg,
     reportColumnConfig,
+    setIsCustomerDetailsDrawerOpen,
+    isCustomerDetailsDrawerOpen,
+    selectedId,
+    setSelectedId,
   } = usePaymentReport();
 
   return (
     <ReportsBaseLayout>
       <ReportHeader
         lastUpdateAt={lastUpdatedAt}
-        reportType={ReportType.ORDER_REPORT}
+        reportType={ReportType.PAYMENT_REPORT}
         reportHeadingLabel={'Payment Report'}
         sortBy={sortBy}
         sortDirection={sortDirection}
@@ -83,7 +88,7 @@ export const PaymentReportScreen: React.FC = () => {
         <div className="payment-report-custom-header">
           <CustomHeader
             left={[]}
-            right={['filter', 'scheduler', 'break', 'pagination']}
+            right={['filter', 'break', 'pagination']}
             pagination={{
               startRecord: isSearchShow
                 ? onEnterPagination?.startRecord
@@ -158,6 +163,10 @@ export const PaymentReportScreen: React.FC = () => {
               setSortDirection={setSortDirection}
               columnConfig={reportColumnConfig}
               startRecord={pagination?.startRecord}
+              setSelectedId={(id: string) => {
+                setSelectedId(id);
+                setIsCustomerDetailsDrawerOpen(true);
+              }}
             />
           )}
         </div>
@@ -192,6 +201,11 @@ export const PaymentReportScreen: React.FC = () => {
               toastType={toastMsg.toastType}
             />
           )}
+        />
+        <CustomerDetailsDrawer
+          open={isCustomerDetailsDrawerOpen}
+          closeDrawer={() => setIsCustomerDetailsDrawerOpen(false)}
+          selectedId={selectedId}
         />
         <SuccessModal
           open={successModal.open}

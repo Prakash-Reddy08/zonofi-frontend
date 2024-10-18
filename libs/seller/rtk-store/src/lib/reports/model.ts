@@ -147,6 +147,7 @@ export interface CustomersByOrderValueRequest {
     state?: [];
     district?: [];
     pinCode?: [];
+    salesTeamMemberId?: [];
   };
   orderBy?: {
     column: string;
@@ -205,7 +206,7 @@ export interface ProductsByQuantitySoldRequest {
 
 export interface ProductsByQuantitySoldResponse {
   data: ProductsByQuantitySoldResponseData[];
-  totalSKUs: number;
+  totalSkus: number;
   totalOrders: number;
   totalQuantitySold: number;
   totalCategories: number;
@@ -669,6 +670,9 @@ export interface SalesLeaderboardReportDownloadRequest {
     column?: string;
     order?: string;
   }[];
+  pageNo: number;
+  pageSize: number;
+  format: string;
   filters: {
     range: number;
   }[];
@@ -731,13 +735,6 @@ export interface InvoiceReportRequest {
   orderBy?: {
     column: string;
     order: string;
-    totalInvoicesIssued: number;
-    totalInvoiceValue: number;
-    numberOfPaidInvoices: number;
-    numberOfUnpaidInvoices: number;
-    totalOutstandingAmount: number;
-    totalAmountPaid: number;
-    totalNumberOfSKUsAcrossAllOrders: number;
   }[];
 }
 
@@ -750,8 +747,36 @@ export interface CustomerReportDownloadRequest {
     order?: string;
   }[];
   filters?: {
-    range: number;
+    range?: number;
   }[];
+}
+
+export interface PaymentsReportDownloadRequest {
+  endDate?: string;
+  startDate?: string;
+  sellerWorkspaceId?: string;
+  orderBy?: {
+    column?: string;
+    order?: string;
+  }[];
+  searchKey?: string;
+  pageNo: number;
+  filters?: any;
+  pageSize?: number;
+}
+
+export interface invoicesReportDownloadRequest {
+  endDate?: string;
+  startDate?: string;
+  sellerWorkspaceId?: string;
+  orderBy?: {
+    column?: string;
+    order?: string;
+  }[];
+  searchKey?: string;
+  pageNo: number;
+  filters?: any;
+  pageSize?: number;
 }
 
 export interface ProductReportDownloadRequest {
@@ -762,9 +787,11 @@ export interface ProductReportDownloadRequest {
     column?: string;
     order?: string;
   }[];
-  filters?: {
-    range?: number;
-  }[];
+  filters?: any;
+  format: string;
+  sortDirection: string;
+  pageNo: number;
+  pageSize: number;
 }
 
 export interface ProductPerformanceReportFilterRequest {
@@ -891,7 +918,7 @@ export interface salesTeamCheckinReportRequest {
   filters: {
     customerIds?: string[];
     teamMemberIds?: string[];
-  }[];
+  };
 }
 
 export interface PaymentsReportRequest {
@@ -950,7 +977,7 @@ export interface PaymentReportFilterRequest {
 }
 
 export interface PaymentReportFilterResponse {
-  customer: string[];
+  customer: { customerId: string; customerName: string }[];
   paymentStatus: string[];
   orderNumber: string[];
 }
@@ -982,6 +1009,10 @@ export interface OrderDetailsReportFilterResponse {
   customers: {
     inviteId: string;
     customerName: string;
+  }[];
+  salesmen: {
+    salesmenId: string;
+    salesTeamMemberName: string;
   }[];
 }
 

@@ -147,13 +147,15 @@ export const MmemberViewInfoScreen: React.FC<MmemberViewInfoScreenProps> = ({
     }
   }, [removeChannelMemberResponse.isSuccess]);
 
-  const shouldShowRemoveButton =
-    !hasValue(customerSelected) &&
-    (!hasValue(memberSelected) ||
-      (hasValue(memberSelected) &&
-        'role' in memberSelected &&
-        ![AdminType.ADMIN, AdminType.CUSTOMERADMIN].includes(role)));
+  // const shouldShowRemoveButton =
+  //   !hasValue(customerSelected) &&
+  //   (!hasValue(memberSelected) ||
+  //     (hasValue(memberSelected) &&
+  //       'role' in memberSelected &&
+  //       ![AdminType.ADMIN, AdminType.CUSTOMERADMIN].includes(role)));
 
+  const shouldShowRemoveButton = false;
+  
   return (
     <View
       style={[

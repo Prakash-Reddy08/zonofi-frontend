@@ -66,6 +66,7 @@ export const PriceListUpload: React.FC = () => {
   const [openConfirmationModal, setOpenConfirmationModal] = useState(false);
   const [openSuccessModal, setOpenSuccessModal] = useState(false);
   const [openWarningModal, setOpenWarningModal] = useState(false);
+  const [warningMessage, setWarningMessage] = useState('');
   const [createPriceListReq, createPriceListres] = useCreatePriceListMutation();
   const [priceListDetails, priceListDetailsResponse] =
     useProductPriceListMutation();
@@ -137,6 +138,7 @@ export const PriceListUpload: React.FC = () => {
       setOpenSuccessModal(true);
     } else if (createPriceListres.isError) {
       setOpenWarningModal(true);
+      setWarningMessage('A price list with the specified conditions already exists');
     }
   }, [createPriceListres]);
 
@@ -244,7 +246,11 @@ export const PriceListUpload: React.FC = () => {
       <WarningModal
         open={openWarningModal}
         onClose={() => closeWarningModal()}
-        cancelButton={{ text: 'Try Again', onPress: () => closeWarningModal() }}
+        heading={warningMessage}
+        cancelButton={{
+          text: 'View Price List', onPress: () => {closeWarningModal(); setWarningMessage('');
+          }
+        }}
       />
     );
   };

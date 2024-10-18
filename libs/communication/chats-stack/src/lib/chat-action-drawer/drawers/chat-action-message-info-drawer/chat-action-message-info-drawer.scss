@@ -1,0 +1,203 @@
+.chat-action-message-info-drawer {
+  display: flex;
+  flex-direction: column;
+  max-width: 400px;
+}
+
+.chat-action-message-info-header {
+  display: flex;
+  align-items: center;
+  padding: 20px;
+  gap: 14px;
+}
+
+.chat-action-message-info-preview {
+  min-height: 200px;
+  max-height: 350px;
+  overflow: scroll;
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: flex-end;
+}
+
+.chat-action-message-info-options {
+  display: flex;
+  flex-direction: column;
+  overflow: scroll;
+  flex: 1;
+  background-color: #ecf0f4;
+  padding: 15px 20px;
+}
+
+.chat-action-message-info-failed {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.chat-action-message-info-failed-title {
+  color: #bd2d09;
+}
+
+.chat-action-message-info-failed-description {
+  padding: 18px;
+  background-color: #ffffff;
+  border-radius: 8px;
+  color: #bd2d09;
+}
+
+.chat-action-message-info-insight {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.chat-action-message-info-insight-title {
+  color: #808285;
+}
+
+.chat-action-message-info-insight-container {
+  display: flex;
+  flex-direction: column;
+  border-radius: 8px;
+  background-color: #ffffff;
+}
+
+.chat-action-message-info-insight-failure-container {
+  display: flex;
+  gap: 5px;
+}
+
+.chat-action-message-info-insight-failure-title {
+  text-transform: uppercase;
+  color: #bd2d09;
+}
+
+.chat-action-message-info-insight-failure-item {
+  color: #bd2d09;
+}
+
+.chat-action-message-info-insight-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+
+  .chat-action-message-info-insight {
+    &-1 {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      line-height: 1;
+    }
+    &-2 {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      line-height: 1;
+
+      .chat-action-message-info-arrow {
+        rotate: 270deg;
+        width: 15px;
+      }
+    }
+  }
+
+  .chat-action-message-info-icon {
+    background-color: #f1f2f4;
+    padding: 5px;
+    border-radius: 25px;
+  }
+}
+
+.chat-action-divider {
+  border: 1px solid #f2f2f2;
+}
+
+.chat-action-message-info-insight-details-item {
+  display: flex;
+  flex-direction: column;
+  padding: 15px 20px;
+  gap: 10px;
+
+  .insight-details-row-1 {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+
+    &-col-2 {
+      display: flex;
+      flex-direction: column;
+    }
+  }
+  .insight-details-row-2 {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+
+    .insight-details-row-2-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+
+      &-col-1 {
+        color: #404040;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      &-col-2 {
+        color: #808285;
+      }
+    }
+  }
+}
+
+@media screen and (max-width: 1366px) {
+  .chat-action-message-info-insight-item {
+    min-width: 200px;
+    padding: 8px 20px;
+  }
+  .chat-action-message-info-insight-details-item {
+    min-width: 200px;
+  }
+  .chat-action-message-info-insight-failure-item {
+    min-width: 200px;
+    padding: 8px 20px;
+  }
+}
+
+@media screen and (min-width: 1367px) and (max-width: 1440px) {
+  .chat-action-message-info-insight-item {
+    min-width: 250px;
+    padding: 10px 20px;
+  }
+  .chat-action-message-info-insight-details-item {
+    min-width: 250px;
+  }
+  .chat-action-message-info-insight-failure-item {
+    min-width: 250px;
+    padding: 10px 20px;
+  }
+}
+
+@media screen and (min-width: 1441px) {
+  .chat-action-message-info-insight-item {
+    min-width: 300px;
+    padding: 15px 20px;
+  }
+  .chat-action-message-info-insight-details-item {
+    min-width: 300px;
+  }
+  .chat-action-message-info-insight-failure-item {
+    min-width: 300px;
+    padding: 15px 20px;
+  }
+}
+
+.chat-action-message-info-insight-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}

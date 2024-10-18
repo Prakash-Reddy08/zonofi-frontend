@@ -216,6 +216,7 @@ export interface ConversationModalRef {
   onUploadInvoice: () => void;
   onDownloadInvoice: () => void;
   onCheckin: () => void;
+  onCollectPayment: () => void;
 }
 
 export interface ThreadScreenModalRef {
@@ -227,6 +228,12 @@ export interface ThreadDetailsModalRef {
   addmemberModalModal: () => void;
   customerMemberModalClose: () => void;
   addmemberModalModalClose: () => void;
+}
+
+export interface SalesHomeModalGroupRef {
+  showTeamInviteModal: () => void;
+  showChannelInviteModal: () => void;
+  showClockinModal: () => void;
 }
 
 export interface RouteDataType {
@@ -271,11 +278,13 @@ export interface UploadFile {
   type: string;
   path: string;
   size?: number;
-  name: string;
-  file: Blob;
+  name?: string;
+  file?: Blob;
 }
 
 export interface Tags {
   id: number;
   name: string;
 }
+
+export type PaymentMode = 'Cash' | 'Cheque' | 'UPI';

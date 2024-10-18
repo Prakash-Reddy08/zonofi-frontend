@@ -229,7 +229,9 @@ const OrderDetailsScreenLayout: React.FC<Props> = ({ orderData }) => {
                   height={14}
                   src={SVGS.DiscountIcon}
                 />
-                {`Congratulations! You've got ₹${orderData?.discount} off by scheme savings!`}
+                {`Congratulations! You've got ${getFormattedAmount(
+                  orderData?.discount
+                )} off by scheme savings!`}
               </p>
             </div>
           ) : (
@@ -301,9 +303,10 @@ const OrderDetailsScreenLayout: React.FC<Props> = ({ orderData }) => {
                       >
                         worth
                       </span>
-                      ₹
-                      {Number(orderItem?.linePrice) -
-                        orderItem?.discountedTotal}
+                      {getFormattedAmount(
+                        Number(orderItem?.totalWithoutTax) -
+                          orderItem?.discountedLinePrice
+                      )}
                     </p>
                   )}
                   <div
@@ -370,7 +373,7 @@ const OrderDetailsScreenLayout: React.FC<Props> = ({ orderData }) => {
                       >
                         Total Amount:{' '}
                       </span>
-                      {getFormattedAmount(orderItem?.discountedTotal)}
+                      {getFormattedAmount(orderItem?.discountedLinePrice)}
                     </p>
                   </div>
                 </div>

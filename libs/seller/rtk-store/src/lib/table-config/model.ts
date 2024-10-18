@@ -180,6 +180,13 @@ export type ChatActionViewProductsColumnKey =
   | 'tax'
   | 'price';
 
+export type ChatActionCreateOrderKey = 
+| 'skuCode'
+| 'productTitle'
+| 'price'
+| 'addToCart';  
+
+
 export type ChatActionViewCampaignColumnKey =
   | 'campaignName'
   | 'createdDate'
@@ -917,7 +924,7 @@ export type ProductPerformanceReportColumnKey =
   | 'productName'
   | 'category'
   | 'division'
-  | 'totalOrders'
+  | 'noOfOrders'
   | 'totalQty'
   | 'totalValue'
   | 'avgSellingPrice';
@@ -951,7 +958,7 @@ export type SalesLeaderboardReportColumnKey =
   | 'salespersonName'
   | 'customers'
   | 'checkIns'
-  | 'numberOfOrders'
+  | 'noOfOrders'
   | 'totalSKU'
   | 'orderValue'
   | 'invoices'
@@ -963,6 +970,8 @@ export type SalesLeaderboardReportColumnKey =
 export type SalesTeamCheckInReportColumnKey =
   | 'sNo'
   | 'checkInDate'
+  | 'checkInTime'
+  | 'checkInStatus'
   | 'customerName'
   | 'salesPersonName'
   | 'noOfOrders'
@@ -983,7 +992,7 @@ export type InvoiceReportColumnKey =
   | 'invoiceValue'
   | 'dueDate'
   | 'orderNumber'
-  | 'orderValue'
+  | 'invoiceOrderValue'
   | 'numberOfSKUs'
   | 'dispatchDocNumber'
   | 'dispacthDate'
@@ -1130,6 +1139,7 @@ export type TableKey =
   | 'customerOrderDetailsView'
   | 'cfaCustomers'
   | 'cfaSelectCustomer'
+  | 'chatActionCreateOrder'
   | 'cfaOrders'
   | 'cfaTrackPODetailsEdit'
   | 'cfaTrackPODetailsView'

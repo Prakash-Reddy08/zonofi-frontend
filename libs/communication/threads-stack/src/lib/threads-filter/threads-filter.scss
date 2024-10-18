@@ -1,0 +1,123 @@
+.threads-filter {
+}
+
+.threads-filter-icon-btn {
+  padding: 0;
+}
+
+.threads-filter-icon {
+  width: 30px;
+  height: 30px;
+  border: 1px solid #fff;
+  background-color: #fff;
+  border-radius: 6px;
+}
+
+.threads-filter-icon-active {
+  border: 1px solid #34a7e8;
+  background-color: #34a7e81a;
+}
+
+.threads-filter-header {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 15px;
+}
+
+.threads-filter-clear {
+  color: #34a7e8;
+  cursor: pointer;
+}
+
+.threads-filter-tabs {
+  padding: 0 15px;
+  margin-bottom: 8px;
+}
+
+.threads-filter-popup {
+  display: flex;
+  flex-direction: column;
+  min-width: 350px;
+  max-width: 450px;
+  min-height: 400px;
+  max-height: 400px;
+  padding: 10px 0;
+  overflow: hidden;
+}
+
+.threads-filter-tabs-loading {
+  display: flex;
+  padding: 10px;
+  justify-content: space-around;
+  gap: 10px;
+}
+
+.threads-filter-tab-loading {
+  display: flex;
+  flex-direction: column;
+  padding: 15px 25px;
+  gap: 15px;
+}
+
+.threads-filter-tab-list-item {
+  display: flex;
+  gap: 15px;
+}
+
+.threads-filter-tab {
+  text-transform: none !important;
+}
+
+.threads-filter-empty-popup {
+  display: flex;
+  flex: 1;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  min-height: 300px;
+}
+
+.thread-filter-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  width: 48%;
+}
+
+.threads-filter-apply-btn {
+  text-align: center;
+  justify-content: center;
+  align-items: center;
+  padding: 10px 0;
+  display: flex;
+  margin: 10px 15px;
+  background-color: #34a7e8;
+  color: #fff;
+  border-radius: 8px;
+  cursor: pointer;
+
+  &-loading {
+    background-color: #efefef;
+    color: #9e9e9e;
+  }
+}
+
+.thread-filter-item-checkbox {
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+}
+
+.thread-filter-list-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  padding: 8px 15px;
+}
+
+.threads-filter-list {
+  overflow: auto;
+  flex: 1;
+}

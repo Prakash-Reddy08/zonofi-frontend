@@ -18,9 +18,23 @@ export interface Division {
   updatedDate?: string | null;
   headDivisionId?: any;
   stateId?: any;
+  division?: DivisionDetail;
   numberOfCustomer?: number;
   state?: DivisionState;
   headDivision?: HeadDivisionItem;
+}
+
+export interface DivisionDetail {
+  id: string
+  createdDate: string
+  updatedDate: string
+  name: string
+  code: string
+  workspaceId: string
+  isDefault: boolean
+  isActive: boolean
+  headDivisionId: string
+  stateId: any
 }
 
 interface HeadDivisionItem {
