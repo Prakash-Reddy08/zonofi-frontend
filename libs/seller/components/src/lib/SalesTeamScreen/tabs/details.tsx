@@ -353,45 +353,47 @@ export const Details = (props: DetailsProps) => {
                 }}
               />
             </div>
-            <div>
-              <GetString
-                text={'Type'}
-                fontColor="rgba(0, 0, 0, 0.85)"
-                fontSize="12px"
-                style={{ marginBottom: 4 }}
-                fontStyle="semibold"
-              />
-
-              {!editDetails ? (
-                <span>
-                  <span
-                    style={{
-                      marginRight: 3,
-                      paddingLeft: 0,
-                      ...inputLabelStyle,
-                      fontFamily: theme.fontConfig.regular.fontFamily,
-                    }}
-                  >
-                    {userType?.name}
-                  </span>
-                </span>
-              ) : (
-                <MultiSelect
-                  hideAvatar={true}
-                  singleSelect={true}
-                  options={typeOption}
-                  value={userType}
-                  disabled={!editDetails}
-                  onSelectValue={(val) => {
-                    isEmpty(val)
-                      ? setUserType({ id: '', name: '' })
-                      : setUserType({ id: val?.id, name: val?.name });
-                  }}
-                  placeholder={userType.name !== '' ? '' : 'Select User Type'}
-                  customInputStyle={{ minHeight: '44px' }}
+            {!isEmpty(salesManData.userType) && (
+              <div>
+                <GetString
+                  text={'Type'}
+                  fontColor="rgba(0, 0, 0, 0.85)"
+                  fontSize="12px"
+                  style={{ marginBottom: 4 }}
+                  fontStyle="semibold"
                 />
-              )}
-            </div>
+
+                {!editDetails ? (
+                  <span>
+                    <span
+                      style={{
+                        marginRight: 3,
+                        paddingLeft: 0,
+                        ...inputLabelStyle,
+                        fontFamily: theme.fontConfig.regular.fontFamily,
+                      }}
+                    >
+                      {userType?.name}
+                    </span>
+                  </span>
+                ) : (
+                  <MultiSelect
+                    hideAvatar={true}
+                    singleSelect={true}
+                    options={typeOption}
+                    value={userType}
+                    disabled={!editDetails}
+                    onSelectValue={(val) => {
+                      isEmpty(val)
+                        ? setUserType({ id: '', name: '' })
+                        : setUserType({ id: val?.id, name: val?.name });
+                    }}
+                    placeholder={userType.name !== '' ? '' : 'Select User Type'}
+                    customInputStyle={{ minHeight: '44px' }}
+                  />
+                )}
+              </div>
+            )}
           </div>
         </div>
         {!isEmpty(salesManData.userType) && editDetails && (
@@ -413,81 +415,83 @@ export const Details = (props: DetailsProps) => {
             />
           </span>
         )}
-        <div>
-          <div style={{ display: 'flex', gap: 4 }}>
-            <GetString
-              text={
-                salesManData.userType === 'CFA'
-                  ? 'Select Cfa'
-                  : 'Select Division'
-              }
-              fontSize="16px"
-            />
-            {!editDivision && (
-              <span
-                onClick={() => {
-                  if (editDivision) {
-                    editDivision
-                      ? updateCfaOrDivision()
-                      : setEditDivision(true);
-                  } else {
-                    setEditPhnEmail(false);
-                    setEditDetails(false);
-                    setEditDivision(true);
-                  }
-                }}
-              >
-                <img
-                  src={SHARED_SVGS.EditIcon}
-                  alt="Edit Icon"
-                  style={{
-                    height: '15px',
-                    width: '15px',
-                    marginTop: '4px',
-                    marginRight: '7px',
-                    filter:
-                      'brightness(0) saturate(100%) invert(38%) sepia(0%) saturate(0%) hue-rotate(204deg) brightness(94%) contrast(90%)',
+        {!isEmpty(salesManData.userType) && userType.name !== 'Member' && (
+          <div>
+            <div style={{ display: 'flex', gap: 4 }}>
+              <GetString
+                text={
+                  salesManData.userType === 'CFA'
+                    ? 'Select Cfa'
+                    : 'Select Division'
+                }
+                fontSize="16px"
+              />
+              {!editDivision && (
+                <span
+                  onClick={() => {
+                    if (editDivision) {
+                      editDivision
+                        ? updateCfaOrDivision()
+                        : setEditDivision(true);
+                    } else {
+                      setEditPhnEmail(false);
+                      setEditDetails(false);
+                      setEditDivision(true);
+                    }
                   }}
-                />
-              </span>
+                >
+                  <img
+                    src={SHARED_SVGS.EditIcon}
+                    alt="Edit Icon"
+                    style={{
+                      height: '15px',
+                      width: '15px',
+                      marginTop: '4px',
+                      marginRight: '7px',
+                      filter:
+                        'brightness(0) saturate(100%) invert(38%) sepia(0%) saturate(0%) hue-rotate(204deg) brightness(94%) contrast(90%)',
+                    }}
+                  />
+                </span>
+              )}
+            </div>
+            {salesManData.userType === 'CFA' && (
+              <MultiSelect
+                disabled={!editDivision}
+                hideAvatar={true}
+                options={cfaOption}
+                value={selectedCfa}
+                singleSelect={true}
+                onSelectValue={(val) => setSelectedCfa(val)}
+                placeholder={selectedCfa.name !== '' ? '' : 'Select CFA'}
+                customInputStyle={{
+                  minHeight: '44px',
+                  ...(!editDivision && {
+                    border: 'none',
+                    width: '100%',
+                    marginTop: -1,
+                  }),
+                }}
+              />
+            )}
+            {salesManData.userType === 'Sales' && (
+              <MultiSelect
+                disabled={!editDivision}
+                hideAvatar={true}
+                options={divisionOption}
+                value={selectedDivision}
+                onSelectValue={(val) => setSelectedDivision(val)}
+                placeholder={
+                  selectedDivision.length !== 0 ? '' : 'Select Division'
+                }
+                customInputStyle={{
+                  minHeight: '44px',
+                  ...(!editDivision && { border: 'none', width: '100%' }),
+                }}
+              />
             )}
           </div>
-          {salesManData.userType === 'CFA' && (
-            <MultiSelect
-              disabled={!editDivision}
-              hideAvatar={true}
-              options={cfaOption}
-              value={selectedCfa}
-              singleSelect={true}
-              onSelectValue={(val) => setSelectedCfa(val)}
-              placeholder={selectedCfa.name !== '' ? '' : 'Select CFA'}
-              customInputStyle={{
-                minHeight: '44px',
-                ...(!editDivision && {
-                  border: 'none',
-                  width: '100%',
-                  marginTop: -1,
-                }),
-              }}
-            />
-          )}
-          {salesManData.userType === 'Sales' && (
-            <MultiSelect
-              disabled={!editDivision}
-              hideAvatar={true}
-              options={divisionOption}
-              value={selectedDivision}
-              onSelectValue={(val) => setSelectedDivision(val)}
-              placeholder={
-                selectedDivision.length !== 0 ? '' : 'Select Division'
-              }
-              customInputStyle={{
-                minHeight: '44px',
-                ...(!editDivision && { border: 'none', width: '100%' }),
-              }}
-            />
-          )}
-        </div>
+        )}
         {(salesManData.userType === 'CFA' ||
           salesManData.userType === 'Sales') &&
           editDivision && (
