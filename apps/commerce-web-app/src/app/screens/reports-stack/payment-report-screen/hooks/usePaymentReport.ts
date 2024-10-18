@@ -65,7 +65,7 @@ export const usePaymentReport = () => {
         pageNo: pageNo,
         orderBy: [
           {
-            column: sortBy?.toLowerCase(),
+            column: sortBy,
             order: sortDirection,
           },
         ],
@@ -115,7 +115,7 @@ export const usePaymentReport = () => {
     handleKeyEnter,
   } = useReportCore({
     fetchReport,
-    initialSortValue: 'paymentdate',
+    initialSortValue: 'paymentDate',
     SiftScreenType: SiftScreenEnum.PAYMENTS_REPORT,
   });
 
