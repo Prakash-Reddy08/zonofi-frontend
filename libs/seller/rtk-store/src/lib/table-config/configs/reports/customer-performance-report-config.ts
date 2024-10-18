@@ -47,7 +47,7 @@ export const CustomerPerformanceReportConfig: Record<
   },
   totalOutstandingAmount: {
     name: 'Total Outstanding',
-    sortField: 'totalOutstandingAmount',
+    sortField: 'outstandingAmount',
     alignment: 'flex-end',
   },
   state: {

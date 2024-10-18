@@ -36,7 +36,7 @@ interface ReportListProps {
   setOpenTeamDetailsDrawer?: (val: boolean) => void;
   startRecord: number;
   reportType?: ReportType;
-  setSelectedId?: React.Dispatch<React.SetStateAction<string>>
+  setSelectedId?: React.Dispatch<React.SetStateAction<string>>;
 }
 
 export const getReportTag = (tag: string, theme: Theme) => {
@@ -76,7 +76,7 @@ export const ReportList: React.FC<ReportListProps> = ({
   setOpenTeamDetailsDrawer,
   startRecord,
   reportType,
-  setSelectedId
+  setSelectedId,
 }) => {
   const { theme } = useContext(ThemeContext);
   const navigate = useNavigate();
@@ -91,10 +91,25 @@ export const ReportList: React.FC<ReportListProps> = ({
 
   console.log(reportsData, 'data from backend');
 
+  const checkInStatusMap: Record<string, { text: string; color: string }> = {
+    correct: { text: 'Valid', color: '#2ABB7F' },
+    incorrect: { text: 'Invalid', color: '#DD360C' },
+    unavailable: { text: 'New Location', color: '#8C3CFF' },
+  };
+
   const getTableData = (data: any[]) => {
     return data?.map((item, index) => ({
       sNo: item?.isFooter ? '' : startRecord + index,
-      checkInStatus: item?.checkinStatus ?? '-',
+      checkInStatus:
+        (
+          <span
+            style={{
+              color: checkInStatusMap[item?.checkinStatus]?.color,
+            }}
+          >
+            {checkInStatusMap[item?.checkinStatus]?.text}
+          </span>
+        ) ?? '-',
       checkInTime: moment(item?.checkInDate).format('hh:mm A') ?? '-',
       customerName:
         typeof item?.customerfirmname === 'string' ||
@@ -111,7 +126,8 @@ export const ReportList: React.FC<ReportListProps> = ({
             color={colors.vividSkyBlue.color}
             textWithHyperLink={true}
             onClickAction={() => {
-              setSelectedId &&  setSelectedId(item?.customerId || item?.inviteid)
+              setSelectedId &&
+                setSelectedId(item?.customerId || item?.inviteid);
             }}
             truncateValue={20}
           />
@@ -185,9 +201,9 @@ export const ReportList: React.FC<ReportListProps> = ({
           ? getFormattedAmount(Number(item?.netordervalue) / 100)
           : item?.netordervalue ?? '-',
       salespersonName:
-        typeof item?.salesPersonsName === 'string' ? (
+        typeof item?.name === 'string' ? (
           <TexWithTruncate
-            title={item?.salesPersonsName}
+            title={item?.name}
             truncateValue={20}
             textWithHyperLink={true}
             color={colors.vividSkyBlue.color}
@@ -261,11 +277,15 @@ export const ReportList: React.FC<ReportListProps> = ({
           ? getFormattedAmount(Number(item?.orderValue) / 100)
           : item?.orderValue ?? '-',
       invoices: item?.totalInvoices ?? '-',
-      totalPaymentsCollected: item?.paymentCollected
-        ? typeof item?.paymentCollected === 'string'
-          ? (Number(item?.paymentCollected) / 100)?.toFixed(2)
-          : item?.paymentCollected
-        : '-',
+      totalPaymentsCollected:
+        item?.paymentCollected || item?.payments
+          ? typeof item?.paymentCollected === 'string' ||
+            typeof item?.payments === 'string'
+            ? (Number(item?.payments || item?.paymentCollected) / 100)?.toFixed(
+                2
+              )
+            : item?.payments || item?.paymentCollected
+          : '-',
       paymentsCollectedByUPI: item?.paymentCollectedByUpi
         ? typeof item?.paymentCollectedByUpi === 'string'
           ? (Number(item?.paymentCollectedByUpi) / 100)?.toFixed(2)
@@ -483,7 +503,7 @@ export const ReportList: React.FC<ReportListProps> = ({
         item?.checkInDate && typeof item?.checkInDate === 'string'
           ? moment(item?.checkInDate).format('Do MMM, YYYY')
           : item?.checkInDate ?? '-',
-      paymentCollectedValue: item?.paymentCollectedValue ?? '-',
+      paymentCollectedValue: item?.paymentCollected ?? '-',
       trasactionDate:
         (item?.transactionDate || item?.paymentDate) &&
         (!_.isEmpty(item?.transactionDate) || !_.isEmpty(item?.paymentDate))

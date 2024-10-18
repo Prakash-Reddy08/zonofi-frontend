@@ -83,7 +83,7 @@ export const OrderByCFAReportScreen: React.FC<
         <div className="order-by-cfa-report-custom-header">
           <CustomHeader
             left={[]}
-            right={['filter', 'break', 'pagination']}
+            right={['filter', 'scheduler', 'break', 'pagination']}
             pagination={{
               startRecord: isSearchShow
                 ? onEnterPagination?.startRecord

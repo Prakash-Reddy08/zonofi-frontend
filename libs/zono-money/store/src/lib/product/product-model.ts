@@ -177,6 +177,7 @@ export interface CatalogListData {
   ptr?: number;
   margin?: number;
   offer?: boolean;
+  moqError?: boolean;
 }
 
 export interface CatalogueOrderSummary {

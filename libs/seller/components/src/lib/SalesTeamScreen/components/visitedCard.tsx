@@ -231,11 +231,20 @@ const VisitedCard = (props: VisitedCarsProps) => {
                       ...theme.fontConfig.regular,
                       fontSize: '12px',
                       color: '#44546F',
+                      display: 'flex',
+                      gap: '6px'
                     }}
                   >
                     {`${getFormattedAmount(Number(payment.amountPaid))} • ${
                       payment.paymentMode
-                    } • ${payment.paymentRefCode} `}
+                    } • `}
+                    <GetString
+                      text={payment.paymentRefCode}
+                      fontSize="12px"
+                      fontColor="#32A7E8"
+                      showTextUnderLine={true}
+                      style={{ cursor: 'pointer' }}
+                    />
                     <img alt="navigation" src={SHARED_SVGS.Navigation} />
                   </span>
                 </span>

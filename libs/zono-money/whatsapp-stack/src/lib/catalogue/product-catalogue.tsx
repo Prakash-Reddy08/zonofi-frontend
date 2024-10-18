@@ -17,10 +17,6 @@ interface ProductCatalogueProps {
   onAddToCart: (item: CatalogListData) => any;
   onDelete: (item: LineInOrder) => any;
   buttonText: string;
-  moqError: {
-    show: boolean;
-    productVariantId: number;
-  };
 }
 
 export const ProductCatalogue: React.FC<ProductCatalogueProps> = ({
@@ -31,7 +27,6 @@ export const ProductCatalogue: React.FC<ProductCatalogueProps> = ({
   onIncrement,
   onDelete,
   buttonText,
-  moqError,
 }) => {
   const { theme } = useContext(ThemeContext);
 
@@ -109,15 +104,11 @@ export const ProductCatalogue: React.FC<ProductCatalogueProps> = ({
             )}
           </div>
         </div>
-        {moqError?.show &&
-          moqError?.productVariantId === item?.productVariantId && (
-            <span
-              style={theme.fontConfig.regular}
-              className="catalog_moq_error"
-            >
-              Qty cannot be less than MOQ
-            </span>
-          )}
+        {item?.moqError && (
+          <span style={theme.fontConfig.regular} className="catalog_moq_error">
+            Qty cannot be less than MOQ
+          </span>
+        )}
       </div>
     );
   });

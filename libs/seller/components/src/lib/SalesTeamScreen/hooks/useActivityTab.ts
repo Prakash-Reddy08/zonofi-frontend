@@ -55,6 +55,9 @@ export const useActivityTab = (): UseActivityTabState => {
       id: string;
       pinIcon: string;
       name: string;
+      date: string;
+      time: string;
+      address?: string;
       latAndLng: { lat: number; lng: number };
     }[]
   >([]);
@@ -197,6 +200,8 @@ export const useActivityTab = (): UseActivityTabState => {
         id: visit.id,
         pinIcon: getLocationStatus(visit.locationStatus),
         name: visit.customerDetails.name,
+        date: moment(visit.visitedDateTime).format('DD MMM YYYY'),
+        time: moment(visit.visitedDateTime).format('h:mm A'),
         latAndLng: { lat: Number(visit.lat), lng: Number(visit.lng) },
       }));
       setLatLngData(latlong);
