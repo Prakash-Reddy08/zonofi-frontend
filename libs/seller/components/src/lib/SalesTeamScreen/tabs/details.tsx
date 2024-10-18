@@ -243,24 +243,22 @@ export const Details = (props: DetailsProps) => {
             )}
           </div>
         </div>
-        {!isEmpty(salesManData.userType) && (
+        {!isEmpty(salesManData.userType) && editPhnEmail && (
           <span>
-            {editPhnEmail && (
-              <DualButton
-                primary={{
-                  text: editPhnEmail ? 'Save' : 'Change',
-                  onClick: () => {
-                    editPhnEmail ? updateUserPhnEmail() : setEditPhnEmail(true);
-                  },
-                }}
-                secondary={
-                  editPhnEmail && {
-                    text: 'Cancel',
-                    onClick: () => setEditPhnEmail(false),
-                  }
+            <DualButton
+              primary={{
+                text: editPhnEmail ? 'Save' : 'Change',
+                onClick: () => {
+                  editPhnEmail ? updateUserPhnEmail() : setEditPhnEmail(true);
+                },
+              }}
+              secondary={
+                editPhnEmail && {
+                  text: 'Cancel',
+                  onClick: () => setEditPhnEmail(false),
                 }
-              />
-            )}
+              }
+            />
           </span>
         )}
         <div style={{ border: '1px solid #EEEFF2' }} />
@@ -396,25 +394,23 @@ export const Details = (props: DetailsProps) => {
             </div>
           </div>
         </div>
-        {!isEmpty(salesManData.userType) && (
+        {!isEmpty(salesManData.userType) && editDetails && (
           <span>
-            {editDetails && (
-              <DualButton
-                primary={{
-                  text: editDetails ? 'Save' : 'Change',
-                  onClick: () =>
-                    editDetails
-                      ? updateUserTypeRoleAndName()
-                      : setEditDetails(true),
-                }}
-                secondary={
-                  editDetails && {
-                    text: 'Cancel',
-                    onClick: () => setEditDetails(false),
-                  }
+            <DualButton
+              primary={{
+                text: editDetails ? 'Save' : 'Change',
+                onClick: () =>
+                  editDetails
+                    ? updateUserTypeRoleAndName()
+                    : setEditDetails(true),
+              }}
+              secondary={
+                editDetails && {
+                  text: 'Cancel',
+                  onClick: () => setEditDetails(false),
                 }
-              />
-            )}
+              }
+            />
           </span>
         )}
         <div>
@@ -493,9 +489,9 @@ export const Details = (props: DetailsProps) => {
           )}
         </div>
         {(salesManData.userType === 'CFA' ||
-          salesManData.userType === 'Sales') && (
-          <span>
-            {editDivision && (
+          salesManData.userType === 'Sales') &&
+          editDivision && (
+            <span>
               <DualButton
                 primary={{
                   text: editDivision ? 'Save' : 'Change',
@@ -512,9 +508,8 @@ export const Details = (props: DetailsProps) => {
                   }
                 }
               />
-            )}
-          </span>
-        )}
+            </span>
+          )}
       </div>
       <Toast
         open={toastMsg.toast}
