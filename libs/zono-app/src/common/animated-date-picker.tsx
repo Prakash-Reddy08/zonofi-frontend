@@ -111,11 +111,15 @@ export const AnimatedDatePicker: React.FC<AnimatedDatePickerProps> = ({
               { color: colors['lightTheme'].secondaryBlack },
             ]}
           >
-            {!isUndefined(date)
+            {!isUndefined(date) && moment(date).isValid()
               ? `${Strings.X.replace(
                   'X',
                   `${moment(date).format('DD/MM/YYYY')}`
                 )}`
+              : isUndefined(dateValue) ||
+                dateValue === 'N.A.' ||
+                isEmpty(dateValue)
+              ? 'Select Date'
               : dateValue}
           </Text>
           <SVGS.CalendarIcon />
