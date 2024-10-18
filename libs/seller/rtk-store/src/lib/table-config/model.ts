@@ -992,7 +992,7 @@ export type InvoiceReportColumnKey =
   | 'invoiceValue'
   | 'dueDate'
   | 'orderNumber'
-  | 'orderValue'
+  | 'invoiceOrderValue'
   | 'numberOfSKUs'
   | 'dispatchDocNumber'
   | 'dispacthDate'

@@ -127,7 +127,7 @@ export const useGetChatActions = (
       onPress: () => actionPress(ChatActionType.SEND_PRICE_LIST),
       color: colors.lavender,
       disabled: isMember,
-      hide: true,
+      hide: false,
     },
     invoice: {
       title: 'Send Invoices',
@@ -182,7 +182,7 @@ export const useGetChatActions = (
             icon: 'CollectPayment',
             onPress: () => actionPress(ChatActionType.COLLECT_PAYMENT),
             color: colors.sereneBlue,
-            disabled: false,
+            disabled: isMember,
             hide: false,
           },
         }
@@ -201,15 +201,8 @@ export const useGetChatActions = (
 
   if (inputDisabled) {
     return [CHAT_ACTION_BUTTONS['template'] as ChatActionOptions];
-  } else if (loggedInUser === 'distributor') {
+  } else if (loggedInUser === 'distributor' || isIssue) {
     return MEDIA_ACTIONS;
-  } else if (isIssue) {
-    const reqActions = Object.entries(CHAT_ACTION_BUTTONS)
-      .filter(([k]) => ['template'].includes(k))
-      .map(([, v]) => v);
-    return isWeb()
-      ? [...reqActions, ...MEDIA_ACTIONS]
-      : [...MEDIA_ACTIONS, ...reqActions];
   } else if (isChannel) {
     const reqActions = Object.entries(CHAT_ACTION_BUTTONS)
       .filter(([k]) =>

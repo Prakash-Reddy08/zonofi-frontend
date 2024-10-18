@@ -36,7 +36,6 @@ import {
   getDefaultCategory,
   getCheckinCustomer,
   getSelectedPrincipalAccount,
-  getVisitedCustomers,
   store,
   updateCategoriesChipList,
   updateIsDistributorFlow,
@@ -47,6 +46,7 @@ import {
   useAppSelector,
   useGetLoggedInUserType,
   useLazySearchCustomerQuery,
+  getTodayVisitCustomerIds,
 } from '@zonofi/seller-rtk-store';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { useFocusEffect } from '@react-navigation/native';
@@ -57,7 +57,6 @@ export const HomeScreen: React.FC<
   BottomNavigationStackNavProps<'HomeScreen'>
 > = ({ navigation }) => {
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
-
   const loggedInUserType = useGetLoggedInUserType();
   const isSales = loggedInUserType === InviteUserType.SALES_LOWER;
   const isDistributor = loggedInUserType === InviteUserType.DISTRIBUTOR;
@@ -72,11 +71,11 @@ export const HomeScreen: React.FC<
   });
 
   const checkinCustomer = useAppSelector(getCheckinCustomer);
-  const visitedCustomersList = useAppSelector(getVisitedCustomers);
+  const visitedCustomersList = useAppSelector(getTodayVisitCustomerIds);
   const foundCurrentCustomerInVisitedList = React.useMemo(
     () =>
       visitedCustomersList.find(
-        (visitedCustomer) => visitedCustomer?.customerId === checkinCustomer?.id
+        (visitedId) => visitedId === checkinCustomer?.id
       ),
     [visitedCustomersList, checkinCustomer]
   );

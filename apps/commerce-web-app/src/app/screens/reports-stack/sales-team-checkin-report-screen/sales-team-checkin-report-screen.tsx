@@ -28,6 +28,7 @@ import { SHARED_SVGS } from '@zonofi/shared';
 import { SuccessModal } from '@zonofi/commerce-common';
 import './sales-team-checkin-report-screen.scss';
 import { useSalesTeamCheckinReport } from './hooks/useSalesTeamCheckinReport';
+import { CustomerDetailsDrawer } from '@zonofi/commerce-customers-stack';
 
 interface SalesTeamCheckinReportScreenProps {}
 
@@ -69,6 +70,10 @@ export const SalesTeamCheckinReportScreen: React.FC<
     setToastMsg,
     toastMsg,
     reportColumnConfig,
+    setIsCustomerDetailsDrawerOpen,
+    isCustomerDetailsDrawerOpen,
+    selectedId,
+    setSelectedId,
   } = useSalesTeamCheckinReport();
 
   return (
@@ -92,7 +97,7 @@ export const SalesTeamCheckinReportScreen: React.FC<
         <div className="sales-team-checkin-report-custom-header">
           <CustomHeader
             left={[]}
-            right={['filter', 'scheduler', 'break', 'pagination']}
+            right={['filter', 'break', 'pagination']}
             pagination={{
               startRecord: isSearchShow
                 ? onEnterPagination?.startRecord
@@ -168,6 +173,10 @@ export const SalesTeamCheckinReportScreen: React.FC<
               columnConfig={reportColumnConfig}
               startRecord={pagination?.startRecord}
               reportType={ReportType.SALES_LEADERBOARD_REPORT}
+              setSelectedId={(id: string) => {
+                setSelectedId(id)
+                setIsCustomerDetailsDrawerOpen(true)
+              }}
             />
           )}
         </div>
@@ -202,6 +211,11 @@ export const SalesTeamCheckinReportScreen: React.FC<
               toastType={toastMsg.toastType}
             />
           )}
+        />
+        <CustomerDetailsDrawer
+          open={isCustomerDetailsDrawerOpen}
+          closeDrawer={() => setIsCustomerDetailsDrawerOpen(false)}
+          selectedId={selectedId}
         />
         <SuccessModal
           open={successModal.open}

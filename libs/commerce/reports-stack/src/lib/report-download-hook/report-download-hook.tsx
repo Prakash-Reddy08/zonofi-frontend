@@ -228,7 +228,7 @@ export function useReportDownloadHook({
           ...commomParams,
           orderBy: [
             {
-              column: sortBy,
+              column: sortBy?.toLowerCase(),
               order: sortDirection,
             },
           ],

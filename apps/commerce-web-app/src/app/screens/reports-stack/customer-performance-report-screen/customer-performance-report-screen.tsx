@@ -1,19 +1,10 @@
 import { SuccessModal } from '@zonofi/commerce-common';
 import {
   AppliedSiftFilterView,
-  AppliedSmartFilterView,
   CustomHeader,
   Toast,
 } from '@zonofi/seller-design-system';
-import {
-  CustomerByOrderValuee,
-  EpochScreenType,
-  SiftScreenEnum,
-  dispatch,
-  getEpochRangeWithScreen,
-  updateSearchKey,
-  useAppSelector,
-} from '@zonofi/seller-rtk-store';
+import { SiftScreenEnum } from '@zonofi/seller-rtk-store';
 import {
   PRINCIPAL_COMMERCE_APP_ROUTES,
   SHARED_SVGS,
@@ -25,7 +16,6 @@ import {
   EmptyReportScreen,
   ReportHeader,
   ReportList,
-  ReportSearchCard,
   ReportSummaryCard,
   ReportType,
   ReportsBaseLayout,
@@ -36,7 +26,8 @@ import {
 import React, { useContext } from 'react';
 import './customer-performance-report-screen.scss';
 import { useCustomerPerformanceReport } from './hooks/useCustomerPerformanceReport';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
+import { CustomerDetailsDrawer } from '@zonofi/commerce-customers-stack';
 
 export const CustomerPerformanceReportScreen: React.FC = () => {
   const navigate = useNavigate();
@@ -73,6 +64,10 @@ export const CustomerPerformanceReportScreen: React.FC = () => {
     tableData,
     getReportSearchResults,
     footerData,
+    setIsCustomerDetailsDrawerOpen,
+    isCustomerDetailsDrawerOpen,
+    selectedId,
+    setSelectedId,
   } = useCustomerPerformanceReport();
 
   console.log(reportData, 'debugging report data');
@@ -100,7 +95,7 @@ export const CustomerPerformanceReportScreen: React.FC = () => {
 
   const newTableData =
     tableData?.length > 0 ? [...newReportsData, footerData] : [];
-  console.log(newTableData, 'debugging new table data');
+  console.log('debugging new table data', selectedId);
 
   return (
     <ReportsBaseLayout>
@@ -120,7 +115,7 @@ export const CustomerPerformanceReportScreen: React.FC = () => {
         <div className="customer-performance-report-custom-header">
           <CustomHeader
             left={[]}
-            right={['filter', 'scheduler', 'break', 'pagination']}
+            right={['filter', 'break', 'pagination']}
             pagination={{
               startRecord: showSearchedResults
                 ? onEnterPagination?.startRecord
@@ -196,6 +191,10 @@ export const CustomerPerformanceReportScreen: React.FC = () => {
               columnConfig={reportColumnConfig}
               startRecord={pagination?.startRecord}
               reportType={ReportType.CUSTOMER_PERFORMANCE_REPORT}
+              setSelectedId={(id: string) => {
+                setSelectedId(id)
+                setIsCustomerDetailsDrawerOpen(true)
+              }}
             />
           )}
         </div>
@@ -230,6 +229,11 @@ export const CustomerPerformanceReportScreen: React.FC = () => {
               toastType={toastMsg.toastType}
             />
           )}
+        />
+        <CustomerDetailsDrawer
+          open={isCustomerDetailsDrawerOpen}
+          closeDrawer={() => setIsCustomerDetailsDrawerOpen(false)}
+          selectedId={selectedId}
         />
         <SuccessModal
           open={successModal.open}

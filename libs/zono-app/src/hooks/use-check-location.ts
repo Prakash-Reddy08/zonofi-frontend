@@ -24,7 +24,7 @@ export const useCheckLocation = ({ onSuccess }: Params) => {
             lng: position.coords.longitude,
           })
         );
-        onSuccess();
+        onSuccess?.();
       },
       (error) => {
         if (error.code === 3) {

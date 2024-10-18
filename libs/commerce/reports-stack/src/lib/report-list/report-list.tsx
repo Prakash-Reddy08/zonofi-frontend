@@ -36,6 +36,7 @@ interface ReportListProps {
   setOpenTeamDetailsDrawer?: (val: boolean) => void;
   startRecord: number;
   reportType?: ReportType;
+  setSelectedId?: React.Dispatch<React.SetStateAction<string>>
 }
 
 export const getReportTag = (tag: string, theme: Theme) => {
@@ -75,6 +76,7 @@ export const ReportList: React.FC<ReportListProps> = ({
   setOpenTeamDetailsDrawer,
   startRecord,
   reportType,
+  setSelectedId
 }) => {
   const { theme } = useContext(ThemeContext);
   const navigate = useNavigate();
@@ -106,6 +108,11 @@ export const ReportList: React.FC<ReportListProps> = ({
               item?.customername ||
               item?.customerName
             }
+            color={colors.vividSkyBlue.color}
+            textWithHyperLink={true}
+            onClickAction={() => {
+              setSelectedId &&  setSelectedId(item?.customerId || item?.inviteid)
+            }}
             truncateValue={20}
           />
         ) : (
@@ -198,7 +205,7 @@ export const ReportList: React.FC<ReportListProps> = ({
           item?.salesPersonsName ?? '-'
         ),
       customers:
-        reportType === ReportType.SALES_LEADERBOARD_REPORT ? (
+        reportType === ReportType.SALES_LEADERBOARD_REPORT && false ? (
           <TexWithTruncate
             textWithHyperLink={true}
             onClickAction={() => {
@@ -220,7 +227,7 @@ export const ReportList: React.FC<ReportListProps> = ({
           item?.totalInvoices ?? '-'
         ),
       checkIns:
-        reportType === ReportType.SALES_LEADERBOARD_REPORT ? (
+        reportType === ReportType.SALES_LEADERBOARD_REPORT && false ? (
           <TexWithTruncate
             textWithHyperLink={true}
             onClickAction={() => {
@@ -249,25 +256,29 @@ export const ReportList: React.FC<ReportListProps> = ({
               Number(item?.orderValue ?? item?.totalValue) / 100
             )
           : (item?.orderValue || item?.totalValue) ?? '-',
+      invoiceOrderValue:
+        typeof item?.orderValue === 'string'
+          ? getFormattedAmount(Number(item?.orderValue) / 100)
+          : item?.orderValue ?? '-',
       invoices: item?.totalInvoices ?? '-',
       totalPaymentsCollected: item?.paymentCollected
         ? typeof item?.paymentCollected === 'string'
-          ? Number(item?.paymentCollected)?.toFixed(2)
+          ? (Number(item?.paymentCollected) / 100)?.toFixed(2)
           : item?.paymentCollected
         : '-',
       paymentsCollectedByUPI: item?.paymentCollectedByUpi
         ? typeof item?.paymentCollectedByUpi === 'string'
-          ? Number(item?.paymentCollectedByUpi)?.toFixed(2)
+          ? (Number(item?.paymentCollectedByUpi) / 100)?.toFixed(2)
           : item?.paymentCollectedByUpi
         : '-',
       paymentsCollectedByCash: item?.paymentCollectedByCash
         ? typeof item?.paymentCollectedByUpi === 'string'
-          ? Number(item?.paymentCollectedByCash)?.toFixed(2)
+          ? (Number(item?.paymentCollectedByCash) / 100)?.toFixed(2)
           : item?.paymentCollectedByCash
         : '-',
       paymentsCollectedByCheque: item?.paymentCollectedByCheque
         ? typeof item?.paymentCollectedByCheque === 'string'
-          ? Number(item?.paymentCollectedByCheque)?.toFixed(2)
+          ? (Number(item?.paymentCollectedByCheque) / 100)?.toFixed(2)
           : item?.paymentCollectedByCheque
         : '-',
       noOfOrders:
@@ -275,8 +286,6 @@ export const ReportList: React.FC<ReportListProps> = ({
         [
           ReportType.CUSTOMER_PERFORMANCE_REPORT,
           ReportType.PRODUCT_PERFORMANCE_REPORT,
-          ReportType.SALES_LEADERBOARD_REPORT,
-          ReportType.SALES_LEADERBOARD_REPORT,
         ].includes(reportType) ? (
           <TexWithTruncate
             textWithHyperLink={true}
@@ -367,14 +376,14 @@ export const ReportList: React.FC<ReportListProps> = ({
             onClickAction={() => {
               index - 1 !== reportsData.length &&
                 navigate(
-                  `${PRINCIPAL_COMMERCE_APP_ROUTES?.INVOICE_REPORTS}?customerId=${item?.customerId}&invoiceStatus=P`
+                  `${PRINCIPAL_COMMERCE_APP_ROUTES?.INVOICE_REPORTS}?customerId=${item?.customerId}&invoiceStatus=P&invoiceStatus=PP`
                 );
               dispatch(
                 updateAppliedFiltersByScreenAndValue({
                   screen: SiftScreenEnum?.INVOICE_REPORTS,
                   value: {
                     customerId: [item?.customerId],
-                    invoiceStatus: ['P'],
+                    invoiceStatus: ['P', 'PP'],
                   },
                 })
               );

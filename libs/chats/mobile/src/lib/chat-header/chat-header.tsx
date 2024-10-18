@@ -7,7 +7,7 @@ import {
 import { colors, theme, titleTruncate } from '@zonofi/common';
 import {
   ChannelTypeEnum,
-  getVisitedCustomers,
+  getTodayVisitCustomerIds,
   IssueStatus as IssueStatusEnum,
   useAppSelector,
   useGetLoggedInUserType,
@@ -63,9 +63,9 @@ export const ChatHeader: React.FC<ChatHeaderMobileProps> = ({
   } = useTooltip(isShowCheckinToolTip);
   const title = isIssueThread ? issueThreadData?.channelName : channelName;
 
-  const visitedCustomers = useAppSelector(getVisitedCustomers);
+  const visitedCustomers = useAppSelector(getTodayVisitCustomerIds);
   const isAreadyCheckedIn = !!visitedCustomers.find(
-    (customer) => customer.customerId === customerId
+    (visitedCustomerId) => visitedCustomerId === customerId
   );
   return (
     <>

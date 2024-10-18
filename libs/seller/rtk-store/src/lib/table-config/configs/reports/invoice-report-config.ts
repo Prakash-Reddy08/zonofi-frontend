@@ -35,7 +35,7 @@ export const InvoiceReportConfig: Record<
   orderNumber: {
     name: 'Order Number',
   },
-  orderValue: {
+  invoiceOrderValue: {
     name: 'Order value',
     sortField: 'orderValue',
     alignment: 'flex-end',

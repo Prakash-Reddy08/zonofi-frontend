@@ -120,3 +120,18 @@ interface CustomerDetails {
   cityName: string;
   location: number[] | null;
 }
+
+export interface CustomerLocationUpdateReq {
+  visitId: string;
+  sellerWorkspaceId: string;
+  body: {
+    lat: number;
+    lng: number;
+    physicalAddress: string;
+  };
+}
+
+export interface CustomerLocationUpdateRes {
+  status: number;
+  message: string;
+}
