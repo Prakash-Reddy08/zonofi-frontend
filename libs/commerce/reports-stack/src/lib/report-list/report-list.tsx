@@ -91,10 +91,25 @@ export const ReportList: React.FC<ReportListProps> = ({
 
   console.log(reportsData, 'data from backend');
 
+  const checkInStatusMap: Record<string, { text: string; color: string }> = {
+    correct: { text: 'Valid', color: '#2ABB7F' },
+    incorrect: { text: 'Invalid', color: '#DD360C' },
+    unavailable: { text: 'New Location', color: '#8C3CFF' },
+  };
+
   const getTableData = (data: any[]) => {
     return data?.map((item, index) => ({
       sNo: item?.isFooter ? '' : startRecord + index,
-      checkInStatus: item?.checkinStatus ?? '-',
+      checkInStatus:
+        (
+          <span
+            style={{
+              color: checkInStatusMap[item?.checkinStatus]?.color,
+            }}
+          >
+            {checkInStatusMap[item?.checkinStatus]?.text}
+          </span>
+        ) ?? '-',
       checkInTime: moment(item?.checkInDate).format('hh:mm A') ?? '-',
       customerName:
         typeof item?.customerfirmname === 'string' ||
@@ -488,7 +503,7 @@ export const ReportList: React.FC<ReportListProps> = ({
         item?.checkInDate && typeof item?.checkInDate === 'string'
           ? moment(item?.checkInDate).format('Do MMM, YYYY')
           : item?.checkInDate ?? '-',
-      paymentCollectedValue:  item?.paymentCollected ?? '-',
+      paymentCollectedValue: item?.paymentCollected ?? '-',
       trasactionDate:
         (item?.transactionDate || item?.paymentDate) &&
         (!_.isEmpty(item?.transactionDate) || !_.isEmpty(item?.paymentDate))
