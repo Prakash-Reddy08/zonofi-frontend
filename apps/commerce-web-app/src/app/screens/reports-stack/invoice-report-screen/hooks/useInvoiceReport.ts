@@ -74,7 +74,7 @@ export const useInvoiceReport = () => {
       },
       orderBy: [
         {
-          column: sortBy?.toLowerCase(),
+          column: sortBy,
           order: sortDirection,
         },
       ],

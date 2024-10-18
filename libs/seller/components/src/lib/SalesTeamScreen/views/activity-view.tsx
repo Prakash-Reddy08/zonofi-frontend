@@ -12,7 +12,7 @@ interface ActivityViewProps {
   activityData: UseActivityTabState;
   mapData: UseGoogleMapState;
 }
-const ActivityView = (props: ActivityViewProps) => {
+export const ActivityView = (props: ActivityViewProps) => {
   const { theme } = useContext(ThemeContext);
   const { activityData, mapData } = props;
   const {
