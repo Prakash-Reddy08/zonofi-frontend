@@ -36,7 +36,7 @@ interface ReportListProps {
   setOpenTeamDetailsDrawer?: (val: boolean) => void;
   startRecord: number;
   reportType?: ReportType;
-  setSelectedId?: React.Dispatch<React.SetStateAction<string>>
+  setSelectedId?: React.Dispatch<React.SetStateAction<string>>;
 }
 
 export const getReportTag = (tag: string, theme: Theme) => {
@@ -76,7 +76,7 @@ export const ReportList: React.FC<ReportListProps> = ({
   setOpenTeamDetailsDrawer,
   startRecord,
   reportType,
-  setSelectedId
+  setSelectedId,
 }) => {
   const { theme } = useContext(ThemeContext);
   const navigate = useNavigate();
@@ -111,7 +111,8 @@ export const ReportList: React.FC<ReportListProps> = ({
             color={colors.vividSkyBlue.color}
             textWithHyperLink={true}
             onClickAction={() => {
-              setSelectedId &&  setSelectedId(item?.customerId || item?.inviteid)
+              setSelectedId &&
+                setSelectedId(item?.customerId || item?.inviteid);
             }}
             truncateValue={20}
           />
@@ -185,9 +186,9 @@ export const ReportList: React.FC<ReportListProps> = ({
           ? getFormattedAmount(Number(item?.netordervalue) / 100)
           : item?.netordervalue ?? '-',
       salespersonName:
-        typeof item?.salesPersonsName === 'string' ? (
+        typeof item?.name === 'string' ? (
           <TexWithTruncate
-            title={item?.salesPersonsName}
+            title={item?.name}
             truncateValue={20}
             textWithHyperLink={true}
             color={colors.vividSkyBlue.color}
