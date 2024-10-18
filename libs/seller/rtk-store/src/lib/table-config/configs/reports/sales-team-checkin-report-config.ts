@@ -10,9 +10,12 @@ export const salesTeamCheckInReportConfig: Record<
   salesPersonName: {
     name: 'Sales Person',
   },
+  customerName: {
+    name: 'Customer',
+  },
   checkInDate: {
     name: 'Check In Date:',
-    sortField: 'visiteddate',
+    sortField: 'visitedDate',
   },
   checkInTime: {
     name: 'Check In Time:',
@@ -20,9 +23,7 @@ export const salesTeamCheckInReportConfig: Record<
   },
   checkInStatus: {
     name: 'Check In Status',
-  },
-  customerName: {
-    name: 'Customer',
+    isComponent: true,
   },
 
   // noOfCheckins: {

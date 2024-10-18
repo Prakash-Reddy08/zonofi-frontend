@@ -7,6 +7,7 @@ interface getStringProps {
   fontColor?: string;
   style?: React.CSSProperties;
   showAvatar?: boolean;
+  showTextUnderLine?: boolean;
   onClick?: () => void;
 }
 export const GetString: React.FC<getStringProps> = ({
@@ -17,6 +18,7 @@ export const GetString: React.FC<getStringProps> = ({
   onClick,
   style,
   showAvatar = false,
+  showTextUnderLine = false,
 }) => {
   const { theme } = useContext(ThemeContext);
   const fontConfig =
@@ -34,6 +36,7 @@ export const GetString: React.FC<getStringProps> = ({
           color: fontColor || '#1D1D22',
           overflowWrap: 'anywhere',
           textTransform:'capitalize',
+          textDecoration: showTextUnderLine ? 'underline' : '',
           ...style,
         }}
       >

@@ -13,7 +13,7 @@ export const orderDetailsReportConfig: Record<
     },
     orderDate: {
         name: 'Ordered Date',
-        sortField: 'orderDate',
+        sortField: 'orderdate',
     },
     cfaName: {
         name: 'CFA Name',

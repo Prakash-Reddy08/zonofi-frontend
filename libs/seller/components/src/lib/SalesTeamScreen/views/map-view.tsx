@@ -3,6 +3,7 @@ import { GoogleMap, MarkerF, InfoWindowF } from '@react-google-maps/api';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { UseActivityTabState, UseGoogleMapState } from '../hooks/modal';
 import { isEmpty } from 'lodash';
+import { GetString } from '@zonofi/ui-components';
 
 const containerStyle = {
   width: '98%',
@@ -61,8 +62,59 @@ export const MapView = ({
                     onMouseOut={handleMarkerMouseOut}
                   />
                   {activeMarker === index && (
-                    <InfoWindowF position={location.latAndLng}>
-                      <div>{location.name}</div>
+                    <InfoWindowF
+                      options={{
+                        pixelOffset: new window.google.maps.Size(20, 0),
+                      }}
+                      position={{
+                        lat: location.latAndLng.lat + 0.0015,
+                        lng: location.latAndLng.lng - 0.001,
+                      }}
+                    >
+                      <div className="tool-tip-info">
+                        <div className="tool-tip-info-item">
+                          <GetString
+                            text={'Customer Name'}
+                            fontSize="12px"
+                            fontStyle="semibold"
+                            style={{ whiteSpace: 'nowrap' }}
+                          />
+                          :{' '}
+                          <GetString
+                            text={location.name}
+                            fontSize="12px"
+                            style={{ whiteSpace: 'nowrap' }}
+                          />
+                        </div>
+                        <div className="tool-tip-info-item">
+                          <GetString
+                            text={'Visited Date & Time'}
+                            fontSize="12px"
+                            fontStyle="semibold"
+                            style={{ whiteSpace: 'nowrap' }}
+                          />
+                          :{' '}
+                          <GetString
+                            text={`${location.date} ${location.time}`}
+                            fontSize="12px"
+                            style={{ whiteSpace: 'nowrap' }}
+                          />
+                        </div>
+                        <div className="tool-tip-info-item">
+                          <GetString
+                            text={'Lat & Lon'}
+                            fontSize="12px"
+                            fontStyle="semibold"
+                            style={{ whiteSpace: 'nowrap' }}
+                          />
+                          :{' '}
+                          <GetString
+                            text={` ${location.latAndLng.lat}, ${location.latAndLng.lng}`}
+                            fontSize="12px"
+                            style={{ whiteSpace: 'nowrap' }}
+                          />
+                        </div>
+                      </div>
                     </InfoWindowF>
                   )}
                 </React.Fragment>

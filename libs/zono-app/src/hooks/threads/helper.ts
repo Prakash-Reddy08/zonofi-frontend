@@ -63,7 +63,9 @@ const buildIssueThreadPayload = (appliedFilters: FilterInputs) => {
     teamMemberIds: teamMember,
     divisionIds: [],
     cfaIds: [],
-    status: transactionType,
+    status: {
+      transactionType,
+    },
     customers,
   };
 };
