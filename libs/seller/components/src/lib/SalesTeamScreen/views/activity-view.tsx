@@ -135,3 +135,5 @@ export const ActivityView = (props: ActivityViewProps) => {
     </div>
   );
 };
+
+export default React.memo(ActivityView);
