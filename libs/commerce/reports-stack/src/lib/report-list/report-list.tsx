@@ -110,7 +110,9 @@ export const ReportList: React.FC<ReportListProps> = ({
             {checkInStatusMap[item?.checkinStatus]?.text}
           </span>
         ) ?? '-',
-      checkInTime: moment(item?.checkInDate).format('hh:mm A') ?? '-',
+      checkInTime: item?.isFooter
+        ? ''
+        : moment(item?.checkInDate).format('hh:mm A') ?? '-',
       customerName:
         typeof item?.customerfirmname === 'string' ||
         typeof item?.companyName === 'string' ||
@@ -124,7 +126,7 @@ export const ReportList: React.FC<ReportListProps> = ({
               item?.customerName
             }
             color={colors.vividSkyBlue.color}
-            textWithHyperLink={true}
+            textWithHyperLink={!item?.isFooter && true}
             onClickAction={() => {
               setSelectedId &&
                 setSelectedId(item?.customerId || item?.inviteid);
@@ -205,7 +207,7 @@ export const ReportList: React.FC<ReportListProps> = ({
           <TexWithTruncate
             title={item?.name}
             truncateValue={20}
-            textWithHyperLink={true}
+            textWithHyperLink={!item?.isFooter && true}
             color={colors.vividSkyBlue.color}
             onClickAction={() => {
               index - 1 !== reportsData.length &&
@@ -223,7 +225,7 @@ export const ReportList: React.FC<ReportListProps> = ({
       customers:
         reportType === ReportType.SALES_LEADERBOARD_REPORT && false ? (
           <TexWithTruncate
-            textWithHyperLink={true}
+            textWithHyperLink={!item?.isFooter && true}
             onClickAction={() => {
               index - 1 !== reportsData.length &&
                 navigate(
@@ -245,7 +247,7 @@ export const ReportList: React.FC<ReportListProps> = ({
       checkIns:
         reportType === ReportType.SALES_LEADERBOARD_REPORT && false ? (
           <TexWithTruncate
-            textWithHyperLink={true}
+            textWithHyperLink={!item?.isFooter && true}
             onClickAction={() => {
               index - 1 !== reportsData.length &&
                 navigate(
@@ -308,7 +310,7 @@ export const ReportList: React.FC<ReportListProps> = ({
           ReportType.PRODUCT_PERFORMANCE_REPORT,
         ].includes(reportType) ? (
           <TexWithTruncate
-            textWithHyperLink={true}
+            textWithHyperLink={!item?.isFooter && true}
             onClickAction={() => {
               if (
                 reportType === ReportType.CUSTOMER_PERFORMANCE_REPORT &&
@@ -365,7 +367,7 @@ export const ReportList: React.FC<ReportListProps> = ({
       noOfInvoices:
         reportType === ReportType.CUSTOMER_PERFORMANCE_REPORT ? (
           <TexWithTruncate
-            textWithHyperLink={true}
+            textWithHyperLink={!item?.isFooter && true}
             onClickAction={() => {
               index - 1 !== reportsData.length &&
                 navigate(
@@ -392,7 +394,7 @@ export const ReportList: React.FC<ReportListProps> = ({
       totalPendingInvoices:
         reportType === ReportType.CUSTOMER_PERFORMANCE_REPORT ? (
           <TexWithTruncate
-            textWithHyperLink={true}
+            textWithHyperLink={!item?.isFooter && true}
             onClickAction={() => {
               index - 1 !== reportsData.length &&
                 navigate(

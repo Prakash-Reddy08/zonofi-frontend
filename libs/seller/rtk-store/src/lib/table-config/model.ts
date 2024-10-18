@@ -180,12 +180,11 @@ export type ChatActionViewProductsColumnKey =
   | 'tax'
   | 'price';
 
-export type ChatActionCreateOrderKey = 
-| 'skuCode'
-| 'productTitle'
-| 'price'
-| 'addToCart';  
-
+export type ChatActionCreateOrderKey =
+  | 'skuCode'
+  | 'productTitle'
+  | 'price'
+  | 'addToCart';
 
 export type ChatActionViewCampaignColumnKey =
   | 'campaignName'

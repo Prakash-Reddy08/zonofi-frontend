@@ -43,7 +43,8 @@ export const useSalesTeamCheckinReport = () => {
   const appliedSiftFilters = useAppSelector(
     getAppliedFiltersByScreen(SiftScreenEnum.SALES_TEAM_CHECKINS_REPORT)
   );
-  const [isCustomerDetailsDrawerOpen, setIsCustomerDetailsDrawerOpen] = React.useState(false);
+  const [isCustomerDetailsDrawerOpen, setIsCustomerDetailsDrawerOpen] =
+    React.useState(false);
   const [selectedId, setSelectedId] = React.useState('');
 
   const fetchReport = (type?: string) => {
@@ -141,11 +142,11 @@ export const useSalesTeamCheckinReport = () => {
       value: salesTeamCheckinReportResponse?.data?.totalOrders ?? 0,
     },
     {
-      title: 'Total payments Collected',
+      title: 'Total Payments Collected',
       value: salesTeamCheckinReportResponse?.data?.totalPaymentCollected ?? 0,
     },
     {
-      title: 'Total Payment collected value',
+      title: 'Total Payment Collected value',
       value: reportSummaryCurrencyValue(
         salesTeamCheckinReportResponse?.data?.totalPaymentCollectedValue
           ? Number(
@@ -154,10 +155,6 @@ export const useSalesTeamCheckinReport = () => {
           : 0,
         'Total Payment collected value'
       ),
-    },
-    {
-      title: 'Total Payments Collected',
-      value: salesTeamCheckinReportResponse?.data?.totalPaymentCollected ?? 0,
     },
   ];
 
