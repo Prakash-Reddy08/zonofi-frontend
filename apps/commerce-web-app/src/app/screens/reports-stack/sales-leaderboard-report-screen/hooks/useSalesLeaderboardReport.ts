@@ -212,6 +212,15 @@ export const useSalesLeaderboardReport = () => {
     ),
     totalInvoices: '',
     paymentCollected: '',
+    payments: renderFooterContentItem(
+      {
+        title: 'Total Payments Collected',
+        value: salesLeaderboardResponse?.data?.totalPayments ?? 0,
+      },
+      theme,
+      false,
+      -30
+    ),
     paymentCollectedByUpi: renderFooterContentItem(
       {
         title: 'Total Payments Collected by UPI',

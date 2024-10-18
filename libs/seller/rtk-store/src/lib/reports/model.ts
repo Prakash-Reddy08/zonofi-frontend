@@ -654,6 +654,7 @@ export interface SalesLeaderboardReportResponse {
   totalPaymentCollectedByUpi: string;
   totalPaymentCollectedByCash: string;
   totalPaymentCollectedByCheque: string;
+  totalPayments: number;
   updatedAt: string;
   endRecord: number;
   startRecord: number;
