@@ -974,11 +974,11 @@ export type SalesTeamCheckInReportColumnKey =
   | 'customerName'
   | 'salesPersonName'
   | 'noOfOrders'
-  | 'totalPaymentsCollected'
-  | 'paymentCollectedValue'
-  | 'paymentsCollectedByUPI'
-  | 'paymentsCollectedByCash'
-  | 'paymentsCollectedByCheque';
+  | 'checkinTotalPaymentsCollected'
+  | 'checkinPaymentCollectedValue'
+  | 'checkinPaymentsCollectedByUPI'
+  | 'checkinPaymentsCollectedByCash'
+  | 'checkinPaymentsCollectedByCheque';
 
 export type CustomerReportsColumnKey = PrincipalReportsColumnKey;
 
