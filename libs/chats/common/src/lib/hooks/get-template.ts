@@ -747,9 +747,10 @@ export const useGetTemplateFromData = (
     template: originalTemplate = {},
     text: msgText = '',
     data,
-    type,
+    type: mType,
     media = [],
     inviteId,
+    sType,
   } = message || {};
   const loggedInUserType = useGetLoggedInUserType();
   const workspace = getWorkspace(store.getState());
@@ -762,6 +763,7 @@ export const useGetTemplateFromData = (
   const text = textSchema.safeParse(msgText).success ? msgText : '';
   const msgData = data as any;
   const msgCustomerId = msgData?.inviteId || inviteId || customerId || '';
+  const type = mType === MessageType.ISSUE ? sType : mType;
 
   const buttonPropsMap: Record<
     TemplateButtonKeys,
