@@ -18,6 +18,7 @@ import {
   updateReOrderProductList,
   updateReorderCustomerId,
   useAppSelector,
+  useCheckoutOrdersMutation,
   useGetLoggedInUserType,
   useGetOrderDetailsMutation,
   useGetTrackPODetailsMutation,
@@ -77,7 +78,7 @@ export const OrderDetailsEditScreen: React.FC<
   const [replaceOrderLine2] = useUpdateQtyOrRemapOrderMutation();
   const [approveOrder, approveOrderResponse] = useUpdateOrderMutation();
   const [approvePo, approvePoResponse] = useUpdatePOStatusMutation();
-
+  const [checkout, checkoutResponse] = useCheckoutOrdersMutation();
   // ref
   const orderDetailsEditModalGroupRef =
     React.useRef<OrderDetailsEditModalGroupRefObject>(null);
@@ -512,16 +513,22 @@ export const OrderDetailsEditScreen: React.FC<
       }
     });
   };
+
+  const onSubmitOrder = () => {
+    checkout({
+      sellerWorkspaceId,
+      customerId,
+      poFileIds: [data?.poFileId],
+    });
+  };
+
   const onAcceptOrder = () => {
     if (isPOFile) {
       approvePo({
         sellerWorkspaceId,
         customerId: customerId,
         poFileId: orderId,
-        status:
-          data?.status === OrderStatusEnum.ADDING_ITEMS
-            ? OrderStatusEnum.SUBMITTED_BY_CUSTOMER
-            : OrderStatusEnum.APPROVED,
+        status: OrderStatusEnum.APPROVED,
       });
     } else {
       approveOrder({
@@ -529,10 +536,7 @@ export const OrderDetailsEditScreen: React.FC<
         body: [
           {
             orderId: Number(orderId),
-            status:
-              data?.status === OrderStatusEnum.ADDING_ITEMS
-                ? OrderStatusEnum.SUBMITTED_BY_CUSTOMER
-                : OrderStatusEnum.APPROVED,
+            status: OrderStatusEnum.APPROVED,
           },
         ],
       });
@@ -697,11 +701,17 @@ export const OrderDetailsEditScreen: React.FC<
   }, [replaceOrderLineResponse]);
 
   React.useEffect(() => {
-    if (approveOrderResponse.isSuccess || approvePoResponse.isSuccess) {
+    if (
+      approveOrderResponse.isSuccess ||
+      approvePoResponse.isSuccess ||
+      checkoutResponse.isSuccess
+    ) {
       dispatch(
         showToast({
           type: ErrorVariants.SUCCESS,
-          message: 'Order Approved Successsfully',
+          message: `Order ${
+            isSubmitOrder ? 'Submitted' : 'Approved'
+          } Successsfully`,
           canDisplay: true,
           responseStatus: '',
         })
@@ -716,11 +726,17 @@ export const OrderDetailsEditScreen: React.FC<
             : navigation.goBack(),
         200
       );
-    } else if (approveOrderResponse.isError || approvePoResponse.isError) {
+    } else if (
+      approveOrderResponse.isError ||
+      approvePoResponse.isError ||
+      checkoutResponse.isError
+    ) {
       dispatch(
         showToast({
           type: ErrorVariants.DANGER,
-          message: `Order Failed to approved please try again`,
+          message: `Order Failed to ${
+            isSubmitOrder ? 'Submitted' : 'Approved'
+          } please try again`,
           canDisplay: true,
           responseStatus: '',
         })
@@ -773,6 +789,7 @@ export const OrderDetailsEditScreen: React.FC<
         onOpenDiscountModal={onOpenDiscountModal}
         isSubmitOrder={isSubmitOrder}
         onAcceptOrder={onAcceptOrder}
+        onSubmitOrder={onSubmitOrder}
         disabled={false}
         onShowOrderSummary={showOrderSummaryModal}
       />

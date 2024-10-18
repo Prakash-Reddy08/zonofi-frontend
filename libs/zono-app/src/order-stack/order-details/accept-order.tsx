@@ -12,6 +12,7 @@ import { Divider } from 'react-native-paper';
 interface AcceptOrderProps {
   netOrderValue: string;
   onAcceptOrder: () => void;
+  onSubmitOrder: () => void;
   onOpenDiscountModal: (
     line: ComOrderDataLine | undefined,
     discountType: OrderDiscountLevel
@@ -24,6 +25,7 @@ interface AcceptOrderProps {
 export const AcceptOrder: React.FC<AcceptOrderProps> = ({
   netOrderValue,
   onAcceptOrder,
+  onSubmitOrder,
   onOpenDiscountModal,
   disabled = false,
   isSubmitOrder,
@@ -56,9 +58,7 @@ export const AcceptOrder: React.FC<AcceptOrderProps> = ({
           globalStyles.pV8,
         ]}
       >
-        <TouchableOpacity
-          onPress={onShowOrderSummary}
-        >
+        <TouchableOpacity onPress={onShowOrderSummary}>
           <Text
             style={[
               globalStyles.ttHovesMedium10,
@@ -134,7 +134,7 @@ export const AcceptOrder: React.FC<AcceptOrderProps> = ({
           {!disabled && (
             <TouchableOpacity
               style={[globalStyles.flexRowAlCenterJcCenter]}
-              onPress={onAcceptOrder}
+              onPress={isSubmitOrder ? onSubmitOrder : onAcceptOrder}
               disabled={disabled}
             >
               <Text
