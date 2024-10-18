@@ -41,6 +41,8 @@ import {
   CampaignMessage,
   interactiveSchema,
   WhatsAppInteractive,
+  TemplateComponent,
+  TemplateParameters,
 } from '@zonofi/common';
 import moment from 'moment';
 import { isArray, isEmpty, isUndefined } from 'lodash';
@@ -728,12 +730,26 @@ const getValidTemplate = (
 };
 
 const getInteractiveTemplate = (template: WhatsAppInteractive): MsgTemplate => {
-  const { body } = template || {};
+  const { body, header, footer } = template || {};
   const { text = '' } = body || {};
+  const { text: footerText = '' } = footer || {};
+  const textComponent = { type: 'BODY', text: `${text}\n\n${footerText}` };
+  const headerComponent = {
+    type: 'HEADER',
+    format: 'IMAGE',
+  } as TemplateComponent;
+  const components: TemplateComponents = [];
+  const params: TemplateParams = [];
+  if (header) components.push(headerComponent);
+  params.push({
+    type: 'header',
+    parameters: [header as TemplateParameters],
+  });
+  if (textComponent) components.push(textComponent);
   return {
     interative: {
-      params: [],
-      components: [{ type: 'BODY', text: text }],
+      params: params,
+      components: components,
     },
   };
 };
