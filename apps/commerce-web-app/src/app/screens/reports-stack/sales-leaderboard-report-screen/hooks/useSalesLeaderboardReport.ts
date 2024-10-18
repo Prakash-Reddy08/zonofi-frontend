@@ -190,7 +190,7 @@ export const useSalesLeaderboardReport = () => {
     totalSku: renderFooterContentItem(
       {
         title: 'Total SKUs',
-        value: salesLeaderboardResponse?.data?.totalSKUs ?? 0,
+        value: salesLeaderboardResponse?.data?.totalSku ?? 0,
       },
       theme,
       true,

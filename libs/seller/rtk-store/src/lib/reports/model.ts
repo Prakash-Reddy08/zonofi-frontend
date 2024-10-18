@@ -658,7 +658,7 @@ export interface SalesLeaderboardReportResponse {
   endRecord: number;
   startRecord: number;
   totalCheckins: number;
-  totalSKUs: number;
+  totalSku: number;
   totalRecords: number;
 }
 
