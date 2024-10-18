@@ -4,6 +4,9 @@ interface LatLngData {
   id: string;
   pinIcon: string;
   name: string;
+  date: string;
+  time: string;
+  address?: string;
   latAndLng: { lat: number; lng: number };
 }
 

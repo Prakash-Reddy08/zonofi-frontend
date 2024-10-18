@@ -87,8 +87,6 @@ export const useGoogleMap = (): UseGoogleMapState => {
     getGeoLocation(markerPosition.lat, markerPosition.lng);
   },[])
 
-  console.log("🚀 ~ useGoogleMap ~ ZotokLocation:", ZotokLocation)
-
   return {
     isLoaded,
     ZotokLocation,
