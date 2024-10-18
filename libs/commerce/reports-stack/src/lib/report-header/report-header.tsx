@@ -41,7 +41,18 @@ export const ReportHeader: React.FC<ReportHeaderProps> = ({
   });
 
   return (
-    <div className="header">
+    <div
+      className="header"
+      style={
+        isSalesMemberDetails
+          ? {
+              backgroundColor: '#fff',
+              padding: '10px 15px',
+              borderRadius: 4,
+            }
+          : {}
+      }
+    >
       <span
         style={{
           ...theme.fontConfig.semiBold,
@@ -49,6 +60,8 @@ export const ReportHeader: React.FC<ReportHeaderProps> = ({
           color: '#1D1D22',
           alignSelf: 'center',
           display: 'flex',
+          lineHeight: 1,
+          gap: 5,
         }}
       >
         <span
@@ -69,7 +82,7 @@ export const ReportHeader: React.FC<ReportHeaderProps> = ({
           {reportHeadingLabel}
         </span>
         {isSalesMemberDetails && (
-          <div style={{ display: 'flex', alignItems: 'center' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
             <Icon
               type="entypo"
               name="chevron-thin-right"

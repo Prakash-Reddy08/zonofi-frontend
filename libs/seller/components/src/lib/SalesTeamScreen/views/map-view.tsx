@@ -2,6 +2,7 @@ import React, { useState, useCallback } from 'react';
 import { GoogleMap, MarkerF, InfoWindowF } from '@react-google-maps/api';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { UseActivityTabState, UseGoogleMapState } from '../hooks/modal';
+import { isEmpty } from 'lodash';
 
 const containerStyle = {
   width: '98%',
@@ -18,7 +19,8 @@ export const MapView = ({
     markerPosition,
     isLoaded,
     mapOptions,
-    ZotokLoacation,
+    ZotokLocation,
+    movePin,
     handleMarkerDragEnd,
     onLoad,
     onDragEnd,
@@ -41,11 +43,11 @@ export const MapView = ({
         <GoogleMap
           mapContainerStyle={containerStyle}
           zoom={5}
-          center={ZotokLoacation}
+          center={ZotokLocation}
           onLoad={onLoad as (mapInstance: google.maps.Map) => void}
           onUnmount={onUnmount}
           options={mapOptions}
-          onDragEnd={onDragEnd}
+          onDragEnd={() => onDragEnd()}
           onCenterChanged={handleMarkerDragEnd}
         >
           <React.Fragment>
@@ -82,4 +84,3 @@ export const MapView = ({
 };
 
 export default React.memo(MapView);
-

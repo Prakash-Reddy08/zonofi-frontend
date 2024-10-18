@@ -58,6 +58,12 @@ export const MessageInsight: React.FC<MessageInsightProps> = ({
   ];
 
   states = states?.map((state) => {
+    if (
+      statusesKeys?.includes('EX_MESSAGE_SEEN') &&
+      !statusesKeys?.includes('EX_MESSAGE_DELIVERED')
+    ) {
+      statusesKeys?.push('EX_MESSAGE_DELIVERED');
+    }
     if (statusesKeys?.includes(state?.id)) {
       return {
         ...state,

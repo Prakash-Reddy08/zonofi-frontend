@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useMemo } from 'react';
-import { ActivityTab } from '../tabs/activity';
+import ActivityTab from '../tabs/activity';
 import { Details } from '../tabs/details';
 import { RolesAndAccess } from '../tabs/roles-and-access';
 import {
