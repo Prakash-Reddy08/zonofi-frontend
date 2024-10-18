@@ -12,7 +12,7 @@ interface ActivityViewProps {
   activityData: UseActivityTabState;
   mapData: UseGoogleMapState;
 }
-export const ActivityView = (props: ActivityViewProps) => {
+const ActivityView = (props: ActivityViewProps) => {
   const { theme } = useContext(ThemeContext);
   const { activityData, mapData } = props;
   const {
@@ -135,3 +135,5 @@ export const ActivityView = (props: ActivityViewProps) => {
     </div>
   );
 };
+
+export default React.memo(ActivityView);
