@@ -147,6 +147,10 @@ export const ReportList: React.FC<ReportListProps> = ({
             color: '#33A7E8',
             ...theme.fontConfig.regular,
             textDecoration: 'underline',
+            cursor: 'pointer',
+          }}
+          onClick={() => {
+            setSelectedId && setSelectedId(item?.productvariantid);
           }}
         >
           {item?.sku}
@@ -174,11 +178,10 @@ export const ReportList: React.FC<ReportListProps> = ({
             truncateValue={20}
           />
         ) : (
-          item?.totalOrders ?? '0'
+          item?.totalOrders ?? item?.totalorders ?? '0'
         ),
       orderAmt: getFormattedAmount(Number(item?.totalvalue) / 100),
-      orderNumber:
-        item?.refordernumber ?? item?.orderNumber ?? '<Not-Available>',
+      orderNumber: item?.refordernumber ?? item?.orderNumber ?? '-',
       createdDate: item?.created_at
         ? moment(item?.created_at).format('Do MMM, YYYY')
         : '-',
@@ -501,9 +504,9 @@ export const ReportList: React.FC<ReportListProps> = ({
         : '-',
       invoiceNumber: item?.docNumber ?? item?.invoiceNumber ?? '-',
       status:
-        item?.invoicestatus && !_.isEmpty(item?.invoicestatus) ? (
-          <InvoiceStatusTags invoiceStatus={item?.invoicestatus} />
-        ) : _.isEmpty(item?.invoicestatus) ? (
+        item?.invoiceStatus && !_.isEmpty(item?.invoiceStatus) ? (
+          <InvoiceStatusTags invoiceStatus={item?.invoiceStatus} />
+        ) : _.isEmpty(item?.invoiceStatus) ? (
           ''
         ) : (
           '-'

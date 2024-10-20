@@ -3,13 +3,7 @@ import {
   CustomHeader,
   Toast,
 } from '@zonofi/seller-design-system';
-import {
-  EpochScreenType,
-  dispatch,
-  getEpochRangeWithScreen,
-  updateSearchKey,
-  useAppSelector,
-} from '@zonofi/seller-rtk-store';
+import { dispatch, updateSearchKey } from '@zonofi/seller-rtk-store';
 import { TableSkeleton, globalStyles } from '@zonofi/shared';
 import {
   ReportHeader,
@@ -21,7 +15,6 @@ import {
   ViewScheduler,
   ReportType,
 } from '@zonofi/commerce-reports-stack';
-import { SHARED_SVGS } from '@zonofi/shared';
 import { useOrderByCustomerReport } from './hooks/useOrderByCustomerReport';
 
 import React from 'react';
@@ -74,7 +67,6 @@ export const OrderByCustomerReportScreen: React.FC<
         lastUpdateAt={lastUpdatedAt}
         reportType={ReportType.CUSTOMER_ORDER_REPORT}
         reportHeadingLabel={'Customer Order Report'}
-
       />
       <div
         style={{ ...globalStyles.displayFlex, ...globalStyles.flexRowAlCenter }}
@@ -128,20 +120,20 @@ export const OrderByCustomerReportScreen: React.FC<
         <AppliedSmartFilterView
           extraJSXElements={{
             left: [
-              <div
-                className="schedule-report-button"
-                onClick={() => {
-                  setDrawerOpen(true);
-                }}
-              >
-                <img src={SHARED_SVGS.ScheduleIcon} alt="" />
-                <div
-                  style={theme.fontConfig.semiBold}
-                  className="schedule-report-text"
-                >
-                  Schedule Report
-                </div>
-              </div>,
+              // <div
+              //   className="schedule-report-button"
+              //   onClick={() => {
+              //     setDrawerOpen(true);
+              //   }}
+              // >
+              //   <img src={SHARED_SVGS.ScheduleIcon} alt="" />
+              //   <div
+              //     style={theme.fontConfig.semiBold}
+              //     className="schedule-report-text"
+              //   >
+              //     Schedule Report
+              //   </div>
+              // </div>,
             ],
           }}
         />
