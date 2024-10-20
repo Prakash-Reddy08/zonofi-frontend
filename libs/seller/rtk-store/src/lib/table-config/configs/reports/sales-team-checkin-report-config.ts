@@ -46,7 +46,6 @@ export const salesTeamCheckInReportConfig: Record<
   },
   checkinPaymentsCollectedByUPI: {
     name: 'Payments Collected By UPI',
-    sortField: 'totalValue',
     alignment: 'flex-end',
   },
   checkinPaymentsCollectedByCash: {

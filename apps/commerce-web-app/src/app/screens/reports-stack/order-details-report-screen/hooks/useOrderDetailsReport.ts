@@ -48,7 +48,7 @@ export const useOrderDetailsReport = () => {
     const customer = appliedSiftFilters?.customer;
     const cfa = appliedSiftFilters?.cfa;
     const tags = appliedSiftFilters?.tags;
-    const salesmen = appliedSiftFilters?.salesTeamMemberIds;
+    const salesmen = appliedSiftFilters?.salesmen;
     const productVariantIds = appliedSiftFilters?.productVariantIds;
 
     const payload = {
@@ -61,7 +61,7 @@ export const useOrderDetailsReport = () => {
       pageSize: pageSize,
       pageNo: pageNo,
       inviteIds: customer,
-      salesTeamMemberIds: salesmen,
+      salesmenIds: salesmen,
       productVariantIds: productVariantIds,
       cfaIds: cfa,
       tags: tags,
