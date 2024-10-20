@@ -17,12 +17,10 @@ interface MapViewProps {
 export const MapView = ({
   activityData: { latLngData, modifyLocation },
   mapData: {
-    markerPosition,
     isLoaded,
     mapOptions,
     ZotokLocation,
     movePin,
-    handleMarkerDragEnd,
     onLoad,
     onDragEnd,
     onUnmount,
@@ -48,8 +46,7 @@ export const MapView = ({
           onLoad={onLoad as (mapInstance: google.maps.Map) => void}
           onUnmount={onUnmount}
           options={mapOptions}
-          onDragEnd={() => onDragEnd()}
-          onCenterChanged={handleMarkerDragEnd}
+          onDragEnd={() => !isEmpty(modifyLocation) && onDragEnd()}
         >
           <React.Fragment>
             {!modifyLocation ? (
@@ -64,11 +61,11 @@ export const MapView = ({
                   {activeMarker === index && (
                     <InfoWindowF
                       options={{
-                        pixelOffset: new window.google.maps.Size(20, 0),
+                        pixelOffset: new window.google.maps.Size(0, -40),
                       }}
                       position={{
-                        lat: location.latAndLng.lat + 0.0015,
-                        lng: location.latAndLng.lng - 0.001,
+                        lat: location.latAndLng.lat,
+                        lng: location.latAndLng.lng,
                       }}
                     >
                       <div className="tool-tip-info">
@@ -120,9 +117,10 @@ export const MapView = ({
                 </React.Fragment>
               ))
             ) : (
-              <MarkerF
-                position={markerPosition}
-                icon={SHARED_SVGS.ZotokPinPurple}
+              <img
+                alt="abcd"
+                src={SHARED_SVGS.ZotokPinPurple}
+                style={{ position: 'absolute', top: '50%', left: '50%' }}
               />
             )}
             <span></span>
