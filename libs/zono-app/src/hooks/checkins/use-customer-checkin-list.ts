@@ -1,5 +1,4 @@
 import {
-  getUserData,
   getWorkspaceId,
   useAppSelector,
   useGetLoggedInUserType,
@@ -9,21 +8,26 @@ import {
 import React from 'react';
 import { DateRange } from '../../types';
 import moment from 'moment';
-
-export const useCustomerCheckinList = (
-  dateRange: DateRange,
-  isRefetch: boolean,
-  customerId?: string
-) => {
+interface Params {
+  dateRange: DateRange;
+  isRefetch: boolean;
+  customerId?: string;
+  teamMemberId?: string;
+}
+export const useCustomerCheckinList = ({
+  dateRange,
+  isRefetch,
+  customerId,
+  teamMemberId,
+}: Params) => {
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
-  const teamMemberId = useAppSelector(getUserData)?.inviteId;
   const isSeller = useGetLoggedInUserType() === 'principal';
   const [fetch, response] = useLazyCustomerVisitQuery();
   const [data, setData] = React.useState<VisitResponse[]>([]);
   const getData = () => {
     fetch({
       ...(customerId ? { customerId } : {}),
-      ...(isSeller ? {} : { teamMemberId }),
+      ...(teamMemberId ? { teamMemberId } : {}),
       sellerWorkspaceId,
       isSeller,
       startDate: moment(dateRange?.startDate).format('YYYY-MM-DD'),

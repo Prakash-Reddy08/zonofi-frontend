@@ -35,11 +35,11 @@ export const CustomerCheckinListScreen: React.FC<
   const [openDateRange, setOpenDateRange] = React.useState(false);
   const [refreshing, setRefreshing] = React.useState(false);
   // hooks
-  const { response, sortedData, isLoading } = useCustomerCheckinList(
+  const { sortedData, isLoading } = useCustomerCheckinList({
     dateRange,
-    refreshing,
-    selectedPrincipal.inviteId
-  );
+    isRefetch: refreshing,
+    customerId: selectedPrincipal.inviteId,
+  });
 
   // ref
   const checkinSearchModalRef = React.useRef<BottomSheetModal>(null);

@@ -43,6 +43,7 @@ export const CheckInsView: React.FC<CheckInsViewProps> = ({
   headerTransparentOnScroll,
   dateRange,
 }) => {
+  const teamMemberId = useAppSelector(getUserData).inviteId;
   const [refreshing, setRefreshing] = React.useState(false);
   const onRefresh = React.useCallback(() => {
     setRefreshing(true);
@@ -52,10 +53,11 @@ export const CheckInsView: React.FC<CheckInsViewProps> = ({
   }, []);
 
   const isSales = useGetLoggedInUserType() === InviteUserType.SALES_LOWER;
-  const { response } = useCustomerCheckinList(
-    dateRange as DateRange,
-    refreshing
-  );
+  const { response } = useCustomerCheckinList({
+    dateRange,
+    isRefetch: refreshing,
+    ...(isSales ? { teamMemberId } : {}),
+  });
 
   const renderItem = React.useCallback(({ item }: { item: VisitResponse }) => {
     return <VisitListItem item={item} isSales={isSales} />;
@@ -168,7 +170,7 @@ const VisitListItem: React.FC<VisitListItemProps> = ({ item, isSales }) => {
           ]}
         >
           <Avatar
-            title={item?.employeeName || ''}
+            title={item?.teamMemberDetails?.employeeName || ''}
             size={24}
             labelStyles={[globalStyles.ttHovesDemiBold10]}
             styles={globalStyles.alignSelfFlexStart}
@@ -179,8 +181,8 @@ const VisitListItem: React.FC<VisitListItemProps> = ({ item, isSales }) => {
               { color: colors['lightTheme'].primaryTextBlack },
             ]}
           >
-            {item?.employeeName
-              ? startCase(camelCase(item?.employeeName))
+            {item?.teamMemberDetails?.employeeName
+              ? startCase(camelCase(item?.teamMemberDetails?.employeeName))
               : '-'}
           </Text>
         </View>
@@ -192,12 +194,7 @@ const VisitListItem: React.FC<VisitListItemProps> = ({ item, isSales }) => {
             size={36}
             labelStyles={[globalStyles.ttHovesMedium12]}
           />
-          <View
-            style={[
-              globalStyles.flexColumnAlFlexStart,
-              globalStyles.pL8,
-            ]}
-          >
+          <View style={[globalStyles.flexColumnAlFlexStart, globalStyles.pL8]}>
             <Text
               style={[
                 globalStyles.ttHovesMedium16,
