@@ -257,11 +257,7 @@ export const SalesLeaderboardScreen: React.FC<
           <Theader headers={['Position', 'Name', 'Amount Collected']} />
           {salesLeaderBoardRes.data?.data?.slice(3).map((item, index) => (
             <TView
-              values={[
-                item.position.toString(),
-                item.name,
-                item.totalValue || '0',
-              ]}
+              values={[item.position.toString(), item.name, item.totalValue]}
               isShowDivider={
                 index + 4 !== salesLeaderBoardRes.data?.data?.length
               }
@@ -369,15 +365,16 @@ const StarView: React.FC<StarViewProps> = ({ value, style = {} }) => {
     if (value === 2) return <SVGS.Star2 />;
     if (value === 3) return <SVGS.Star3 />;
     return (
-      <View style={[globalStyles.alignSelfFlexStart]}>
+      <View>
         <SVGS.StarBlank />
         <Text
           style={[
             globalStyles.ttHovesDemiBold12,
             globalStyles.posAbsolute,
+            globalStyles.alignSelfCenter,
             {
               color: colors['lightTheme'].primaryTextBlack,
-              left: String(value).length >= 2 ? '10%' : '12%',
+              left: '12%',
               top: '20%',
             },
           ]}
