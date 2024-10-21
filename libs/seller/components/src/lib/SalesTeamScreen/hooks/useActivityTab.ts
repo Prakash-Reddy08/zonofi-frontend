@@ -69,10 +69,6 @@ export const useActivityTab = (): UseActivityTabState => {
   const [getUserColckIn, userColckInRes] = useLazyClockInHistoryQuery();
   const [getUserActivityReq, useActivityRes] = useLazyCustomerVisitQuery();
   const [updateLatLng] = useCustomerLocationUpdateMutation();
-  const isSameDate =
-    startDate.getDate() === endDate.getDate() &&
-    startDate.getMonth() === endDate.getMonth() &&
-    startDate.getFullYear() === endDate.getFullYear();
   const setDateSelectionRange = (val: { startDate: Date; endDate: Date }) => {
     dispatch(
       updateEpochTimeWithScreen({
@@ -228,7 +224,6 @@ export const useActivityTab = (): UseActivityTabState => {
   return {
     latLngData,
     modifyLocation,
-    isSameDate,
     popup,
     startDate,
     endDate,

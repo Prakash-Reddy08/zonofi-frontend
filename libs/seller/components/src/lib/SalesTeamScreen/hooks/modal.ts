@@ -13,7 +13,6 @@ interface LatLngData {
 export interface UseActivityTabState {
   latLngData: LatLngData[];
   modifyLocation: string;
-  isSameDate: boolean;
   popup: boolean;
   startDate: Date;
   endDate: Date;
