@@ -42,7 +42,7 @@ export const OrderDownloadModal = forwardRef(
 
     const generateDownloadPayload = (id: string, fileName: string) =>
       ({
-        url: `order/download/${sellerWorkspaceId}?orderId=${id}&downloadContentType=PDV&customerId=${
+        url: `order/download/${sellerWorkspaceId}?orderId=${id}&downloadContentType=PDF&customerId=${
           customerId || selectedPrincipal?.inviteId || ''
         }&type=receipt`,
         filename: fileName,
