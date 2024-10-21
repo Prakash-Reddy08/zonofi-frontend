@@ -106,8 +106,13 @@ const VisitedCard = (props: VisitedCarsProps) => {
     <>
       <div
         className="visited-card"
-        // onClick={() => {
+        // onMouseEnter={(e) => {
+        //   e.stopPropagation()
         //   setMovePin({ lat: Number(visits.lat), lng: Number(visits.lng) });
+        // }}
+        // onMouseLeave={(e)=>{
+        //   e.stopPropagation()
+        //   setMovePin(null);
         // }}
       >
         <div className="visited-card-user-avatar">
