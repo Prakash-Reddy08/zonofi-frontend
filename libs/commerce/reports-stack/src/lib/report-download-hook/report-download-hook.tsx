@@ -15,6 +15,7 @@ import {
   EpochScreenType,
   usePaymentsReportDownloadMutation,
   useInvoicesReportDownloadMutation,
+  useSalesTeamCheckinDownloadMutation,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { ReportType } from '../../model';
@@ -71,6 +72,11 @@ export function useReportDownloadHook({
 
   const [invoicesReportDownload, invoicesReportDownloadResponse] =
     useInvoicesReportDownloadMutation();
+
+  const [
+    salesTeamCheckinReportDownload,
+    salesTeamCheckinReportDownloadResponse,
+  ] = useSalesTeamCheckinDownloadMutation();
 
   const downlaodCsv = (data: string, fileName: string) => {
     const blob = new Blob([data], {
@@ -195,6 +201,18 @@ export function useReportDownloadHook({
     }
   }, [invoicesReportDownloadResponse]);
 
+  useEffect(() => {
+    if (
+      salesTeamCheckinReportDownloadResponse?.data &&
+      salesTeamCheckinReportDownloadResponse?.isSuccess
+    ) {
+      downloadXLSX(
+        salesTeamCheckinReportDownloadResponse?.data,
+        'sales_team_checkin_report'
+      );
+    }
+  }, [salesTeamCheckinReportDownloadResponse]);
+
   const getFetchDownloadApi = () => {
     const commomParams = {
       startDate: moment(startDate).format('YYYY-MM-DD').toString(),
@@ -270,6 +288,15 @@ export function useReportDownloadHook({
           pageSize: pageSize ?? 20,
           filters: {},
           orderBy: [],
+        });
+        break;
+
+      case ReportType.SALES_TEAM_CHECKINS_REPORT:
+        salesTeamCheckinReportDownload({
+          ...commomParams,
+          filters: [{ range: pageSize ?? 20 }],
+          pageSize: 20,
+          pageNo: 1,
         });
         break;
 
