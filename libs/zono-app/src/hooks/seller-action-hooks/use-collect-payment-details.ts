@@ -220,7 +220,7 @@ export const useCollectPaymentDetails = (
     dispatch(
       showToast({
         type: ErrorVariants.DANGER,
-        message: 'Not Able To Parse, Please Provide Better Media',
+        message: Strings.NOT_ABLE_PARSE,
         canDisplay: true,
         responseStatus: '',
       })
@@ -247,7 +247,7 @@ export const useCollectPaymentDetails = (
       value: getValueOrEmptyDate(parsedPaymentDetails?.paymentDate),
     },
     {
-      label: 'Payment Time',
+      label: Strings.PAYMENT_TIME,
       value: getValueOrNA(
         formatTo12Hour(String(parsedPaymentDetails?.paymentTime))
       ),

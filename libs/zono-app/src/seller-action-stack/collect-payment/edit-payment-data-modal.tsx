@@ -331,7 +331,7 @@ export const EditPaymentDataModal = React.forwardRef(
                         )}
                       </View>
                     );
-                  } else if (item.label === 'Payment Time') {
+                  } else if (item.label === Strings.PAYMENT_TIME) {
                     return (
                       <AnimatedTimePicker
                         timeValue={isEmpty(time) || time === 'N.A.' ? '' : time}
@@ -339,7 +339,7 @@ export const EditPaymentDataModal = React.forwardRef(
                         visible={visibleTimePicker}
                         onDismissTime={onDismissTime}
                         onConfirmTime={onConfirmTime}
-                        title={` Payment Time `}
+                        title={` ${item.label} `}
                         containerStyle={
                           (globalStyles.width100, globalStyles.mB24)
                         }
