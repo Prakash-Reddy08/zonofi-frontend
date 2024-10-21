@@ -1,7 +1,6 @@
 import React from 'react';
 import {
   View,
-  Text,
   TouchableOpacity,
   StyleProp,
   ViewStyle,
@@ -20,6 +19,7 @@ import Animated, {
 import { Strings } from '../constants';
 import moment from 'moment';
 import { isEmpty, isUndefined } from 'lodash';
+import { Text } from './text';
 
 interface AnimatedDatePickerProps {
   title: string;

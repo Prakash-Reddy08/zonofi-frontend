@@ -40,3 +40,4 @@ export * from './get-parsed-file-text';
 export * from './payments';
 export * from './issue-thread';
 export * from './check-for-update';
+export * from './format-time-to-12hour';

@@ -24,7 +24,11 @@ import { isEmpty, isNull, isUndefined } from 'lodash';
 import { Media, MessagePayload, MessageType, UploadToS3 } from '@zonofi/common';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import { Encoding, Strings, ZONOAPPROUTES } from '../../constants';
-import { UploadFileToBotApi, formatToIndianCurrency } from '../../helpers';
+import {
+  UploadFileToBotApi,
+  formatTo12Hour,
+  formatToIndianCurrency,
+} from '../../helpers';
 import { InputKeyboardType } from '../../types';
 
 const paymentModeList = [
@@ -65,6 +69,7 @@ const defaultParsedPaymentDetails: ParsedPaymentDetails = {
   currencyCode: 'N.A.',
   paymentMode: 'N.A.',
   paymentRefCode: 'N.A.',
+  paymentTime: 'N.A.',
 };
 
 export const useCollectPaymentDetails = (
@@ -241,6 +246,12 @@ export const useCollectPaymentDetails = (
       value: getValueOrEmptyDate(parsedPaymentDetails?.paymentDate),
     },
     {
+      label: 'Payment Time',
+      value: getValueOrNA(
+        formatTo12Hour(String(parsedPaymentDetails?.paymentTime))
+      ),
+    },
+    {
       label: Strings.AMOUNT_PAID,
       value: getValueOrNA(
         formatToIndianCurrency(String(parsedPaymentDetails?.amountPaid))
@@ -262,6 +273,11 @@ export const useCollectPaymentDetails = (
 
   const getModeSpecificDetails = (paymentMode: string) => {
     const commonModesFields = {
+      upiId: {
+        label: Strings.UPI_ID,
+        value: getValueOrNA(String(parsedPaymentDetails?.upiId)),
+        keyboardType: InputKeyboardType.TEXT,
+      },
       bankReference: {
         label: Strings.BANK_REFERNCE,
         value: getValueOrNA(String(parsedPaymentDetails?.bankReference)),
@@ -319,11 +335,7 @@ export const useCollectPaymentDetails = (
 
     const modeSpecificDetails: { [key: string]: any[] } = {
       UPI: [
-        {
-          label: Strings.UPI_ID,
-          value: getValueOrNA(String(parsedPaymentDetails?.upiId)),
-          keyboardType: InputKeyboardType.TEXT,
-        },
+        commonModesFields.upiId,
         commonModesFields.bankReference,
         commonModesFields.narration,
       ],
