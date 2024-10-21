@@ -25,6 +25,7 @@ interface AnimatedTimePickerProps {
   onConfirmTime: (params: any) => void;
   title: string;
   labeltextColor?: ColorValue;
+  labelTextStyle?: string;
   containerStyle?: StyleProp<ViewStyle>;
 }
 
@@ -36,6 +37,7 @@ export const AnimatedTimePicker: React.FC<AnimatedTimePickerProps> = ({
   onConfirmTime,
   title,
   labeltextColor = colors['lightTheme'].textPrimary,
+  labelTextStyle = globalStyles.ttHovesBold10.fontFamily,
   containerStyle,
 }) => {
   const animatedShared = useSharedValue(0);
@@ -63,6 +65,10 @@ export const AnimatedTimePicker: React.FC<AnimatedTimePickerProps> = ({
       position: 'absolute',
       left: 12,
       backgroundColor: colors['lightTheme'].white,
+      fontFamily:
+        animatedShared.value === 0
+          ? globalStyles.ttHovesRegular16.fontFamily
+          : labelTextStyle,
     };
   });
 
@@ -103,9 +109,7 @@ export const AnimatedTimePicker: React.FC<AnimatedTimePickerProps> = ({
       </TouchableOpacity>
 
       <Animated.Text
-        style={[
-          animatedStyle,
-        ]}
+        style={[animatedStyle]}
         onLayout={(event) => {
           setLabelHeight(event.nativeEvent.layout.height);
         }}

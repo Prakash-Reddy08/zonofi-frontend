@@ -108,7 +108,7 @@ export const EditPaymentDataModal = React.forwardRef(
     }, [setVisibleTimePicker]);
 
     const onConfirmTime = React.useCallback(
-      ({ hours, minutes }) => {
+      ({ hours, minutes }: { hours: number; minutes: number }) => {
         const timeIn24Hour = `${hours}:${
           minutes < 10 ? `0${minutes}` : minutes
         }`;
@@ -349,11 +349,12 @@ export const EditPaymentDataModal = React.forwardRef(
                         visible={visibleTimePicker}
                         onDismissTime={onDismissTime}
                         onConfirmTime={onConfirmTime}
-                        title={' Payment Time '}
+                        title={`Payment Time`}
                         containerStyle={
                           (globalStyles.width100, globalStyles.mB24)
                         }
                         labeltextColor={colors['lightTheme'].textSecondary}
+                        labelTextStyle={globalStyles.ttHovesMedium15.fontFamily}
                       />
                     );
                   } else {
