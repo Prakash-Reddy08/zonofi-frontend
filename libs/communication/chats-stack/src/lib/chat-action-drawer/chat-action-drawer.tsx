@@ -38,10 +38,12 @@ import { DispatchNoteDetailDrawer } from '@zonofi/shared';
 
 interface ChatActionDrawerProps {
   getCartSummary?: () => void;
+  cartCount: number
 }
 
 export const ChatActionDrawer: React.FC<ChatActionDrawerProps> = ({
   getCartSummary,
+  cartCount
 }) => {
   const pubnub = usePubNub();
   const { publishMessage, publishBotMessage } = usePublishMessage();
@@ -66,6 +68,7 @@ export const ChatActionDrawer: React.FC<ChatActionDrawerProps> = ({
     onSuccess?: () => void
   ) => {
     console.log('atleast i am here', type, data, text, isBot, onSuccess);
+    
     try {
       const messageId = uuid.v4() as string;
 
@@ -147,6 +150,7 @@ export const ChatActionDrawer: React.FC<ChatActionDrawerProps> = ({
         <ChatDrawerForCreateOrder
           publishMessage={onPublishMessage}
           getCartSummary={getCartSummary}
+          cartCount={cartCount}
         />
       );
     case ChatActionType.SEND_LEDGER:
