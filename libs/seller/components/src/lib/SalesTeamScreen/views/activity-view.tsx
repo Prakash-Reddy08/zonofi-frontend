@@ -23,8 +23,6 @@ export const ActivityView = (props: ActivityViewProps) => {
     incrementDate,
     getVisitData,
     decrementDate,
-    setScrollViewDate,
-    scrollViewDate,
   } = activityData;
   return (
     <div className="sales-detail-screen-activity-view">

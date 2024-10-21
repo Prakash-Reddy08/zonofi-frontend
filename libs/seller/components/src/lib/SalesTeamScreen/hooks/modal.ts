@@ -63,10 +63,6 @@ export interface UseGoogleMapState {
   };
   mapOptions: google.maps.MapOptions;
   geoAddressOption: GeoAddressOption[];
-  markerPosition: {
-    lat: number;
-    lng: number;
-  };
   movePin:{
     lat: number;
     lng: number;
@@ -75,7 +71,6 @@ export interface UseGoogleMapState {
     lat: number;
     lng: number;
   }>>;
-  handleMarkerDragEnd: () => void;
   getGeoLocation: (lat: number, lng: number) => void;
   onLoad: (map: google.maps.Map) => void;
   onUnmount: (map: google.maps.Map) => void;

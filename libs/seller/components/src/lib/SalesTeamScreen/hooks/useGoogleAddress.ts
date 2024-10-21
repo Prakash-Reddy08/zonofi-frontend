@@ -24,10 +24,10 @@ export const useGoogleAddress = () => {
     []
   );
 
-  const getLocation = async (lat: number, lng: number) => {
+  const getLocation = useCallback(async (lat: number, lng: number) => {
     const address = await fetchLocation(lat, lng);
-    return address; // Returns the address, which is a string
-  };
+    return address;
+  },[]);
 
   return {
     getLocation,
