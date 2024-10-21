@@ -9,7 +9,7 @@ export const CustomerPerformanceReportConfig: Record<
   },
   customerName: {
     name: 'Customer Name',
-    sortField: 'customerName'
+    sortField: 'companyName'
   },
   noOfOrders: {
     name: 'Total Orders',

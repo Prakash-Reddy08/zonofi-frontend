@@ -106,8 +106,13 @@ const VisitedCard = (props: VisitedCarsProps) => {
     <>
       <div
         className="visited-card"
-        // onClick={() => {
+        // onMouseEnter={(e) => {
+        //   e.stopPropagation()
         //   setMovePin({ lat: Number(visits.lat), lng: Number(visits.lng) });
+        // }}
+        // onMouseLeave={(e)=>{
+        //   e.stopPropagation()
+        //   setMovePin(null);
         // }}
       >
         <div className="visited-card-user-avatar">
@@ -221,7 +226,7 @@ const VisitedCard = (props: VisitedCarsProps) => {
                     color: '#151515',
                   }}
                 >
-                  {`${moment(payment.paymentDate).format(
+                  {`${moment(payment.paymentDate).utc().format(
                     'h:mm A'
                   )} Payment Collected`}
                 </span>
@@ -232,7 +237,7 @@ const VisitedCard = (props: VisitedCarsProps) => {
                       fontSize: '12px',
                       color: '#44546F',
                       display: 'flex',
-                      gap: '6px'
+                      gap: '6px',
                     }}
                   >
                     {`${getFormattedAmount(Number(payment.amountPaid))} • ${
@@ -373,7 +378,11 @@ const VisitedCard = (props: VisitedCarsProps) => {
                     setUpdatedLatLng(val);
                   }}
                   placeholder={'Search Location'}
-                  customInputStyle={{ minHeight: '36px', padding: '0px' }}
+                  customInputStyle={{
+                    minHeight: '36px',
+                    padding: '0px',
+                  }}
+                  customMultiSelectStyle={{ width: '100%' }}
                 />
                 <div className="visited-card-update-user">
                   <img

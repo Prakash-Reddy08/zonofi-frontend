@@ -37,7 +37,6 @@ export const salesTeamCheckInReportConfig: Record<
   },
   checkinTotalPaymentsCollected: {
     name: 'Total Payments Collected',
-    sortField: 'paymentCollected',
     alignment: 'flex-end',
   },
   checkinPaymentCollectedValue: {
