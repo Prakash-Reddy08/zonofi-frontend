@@ -28,7 +28,7 @@ export const PaymentCard: React.FC<Props> = ({
 
   return (
     <ThreeVerticalSectionsCard
-      containerStyles={[globalStyles.gap20, globalStyles.mH16, containerStyle]}
+      containerStyles={[globalStyles.gap20, containerStyle]}
       onPress={() => onPress(item?.id)}
       firstSection={
         <View style={globalStyles.flexRowAlCenterJcSpaceBetn}>
@@ -90,49 +90,49 @@ export const PaymentCard: React.FC<Props> = ({
               backgroundColor: colors['lightTheme'].background,
             }}
           />
-            <View
-              style={[
-                globalStyles.flexRowAlCenterJcSpaceBetn,
-                globalStyles.flexWrap,
-              ]}
-            >
+          <View
+            style={[
+              globalStyles.flexRowAlCenterJcSpaceBetn,
+              globalStyles.flexWrap,
+            ]}
+          >
+            <HeaderWithSub
+              header={Strings.PAYMENT_DATE}
+              sub={
+                item?.paymentDate
+                  ? moment(item.paymentDate).format('MMMM DD, YYYY')
+                  : 'N/A'
+              }
+            />
+            <HeaderWithSub
+              header={Strings.TYPE_OF_X.replace('X', 'Payment')}
+              sub={item?.paymentType || 'N/A'}
+            />
+            <HeaderWithSub
+              header={Strings.AMOUNT_PAID}
+              sub={
+                item?.amountPaid
+                  ? getCalculatedAmount(item?.amountPaid?.toString())
+                  : 'N/A'
+              }
+            />
+          </View>
+          {isDetail && (
+            <View style={globalStyles.flexRowAlCenterJcSpaceBetn}>
               <HeaderWithSub
-                header={Strings.PAYMENT_DATE}
-                sub={
-                  item?.paymentDate
-                    ? moment(item.paymentDate).format('MMMM DD, YYYY')
-                    : 'N/A'
-                }
+                header={Strings.REF_NUMBER}
+                sub={item?.paymentRefCode || 'N/A'}
               />
               <HeaderWithSub
-                header={Strings.TYPE_OF_X.replace('X', 'Payment')}
-                sub={item?.paymentType || 'N/A'}
-              />
-              <HeaderWithSub
-                header={Strings.AMOUNT_PAID}
+                header={Strings.CLEARING_DATE}
                 sub={
-                  item?.amountPaid
-                    ? getCalculatedAmount(item?.amountPaid?.toString())
+                  item?.instrumentDate
+                    ? moment(item.instrumentDate).format('MMMM DD, YYYY')
                     : 'N/A'
                 }
               />
             </View>
-            {isDetail && (
-              <View style={globalStyles.flexRowAlCenterJcSpaceBetn}>
-                <HeaderWithSub
-                  header={Strings.REF_NUMBER}
-                  sub={item?.paymentRefCode || 'N/A'}
-                />
-                <HeaderWithSub
-                  header={Strings.CLEARING_DATE}
-                  sub={
-                    item?.instrumentDate
-                      ? moment(item.instrumentDate).format('MMMM DD, YYYY')
-                      : 'N/A'
-                  }
-                />
-              </View>
-            )}
+          )}
         </>
       }
     />

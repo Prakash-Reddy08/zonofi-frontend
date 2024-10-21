@@ -33,7 +33,8 @@ export const useCustomerPerformanceReport = () => {
   const reportColumnConfig = useAppSelector(
     getConfigByTableKey('customerPerformanceReport')
   );
-
+  const [isCustomerDetailsDrawerOpen, setIsCustomerDetailsDrawerOpen] = React.useState(false);
+  const [selectedId, setSelectedId] = React.useState('');
   const [customerPerformanceReportAPI, customerPerformanceReportAPIResponse] =
     useTopCustomersByOrderValueMutation();
   const [
@@ -63,7 +64,7 @@ export const useCustomerPerformanceReport = () => {
       sortDirection: sortDirection,
       orderBy: [
         {
-          column: sortBy?.toLowerCase(),
+          column: sortBy,
           order: sortDirection,
         },
       ],
@@ -394,5 +395,9 @@ export const useCustomerPerformanceReport = () => {
     isSearchShow,
     getReportSearchResults,
     footerData,
+    setIsCustomerDetailsDrawerOpen,
+    isCustomerDetailsDrawerOpen,
+    selectedId,
+    setSelectedId
   };
 };

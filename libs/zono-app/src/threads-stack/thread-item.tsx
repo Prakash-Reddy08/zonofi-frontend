@@ -208,8 +208,9 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({
             <View style={[globalStyles.flexRow, globalStyles.gap4]}>
               {threadTags
                 .slice(0, 3)
-                .map(({ backgroundColor, color, text, icon: Icon }) => (
+                .map(({ backgroundColor, color, text, icon: Icon }, index) => (
                   <View
+                    key={index}
                     style={[
                       globalStyles.flexRowAlCenter,
                       globalStyles.pH4,

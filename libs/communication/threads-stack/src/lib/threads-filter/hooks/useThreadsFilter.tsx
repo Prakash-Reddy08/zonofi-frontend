@@ -474,10 +474,7 @@ export const useThreadsFilter = () => {
         : threadTabNavigationValue === ChannelTypeEnum.ISSUETHREAD
         ? 'THT'
         : 'THG';
-    const statusList =
-      threadTabNavigationValue === ChannelTypeEnum.ISSUETHREAD
-        ? localAppliedFilters?.issueThreadTransaction
-        : localAppliedFilters?.transactionStatus;
+
     applyThreadFilter({
       workspaceId,
       body: {
@@ -485,7 +482,10 @@ export const useThreadsFilter = () => {
         teamMemberIds: localAppliedFilters?.teamMember,
         divisionIds: [],
         cfaIds: [],
-        status: statusList,
+        status: {
+          ...localAppliedFilters?.transactionStatus,
+          transactionType: localAppliedFilters?.issueThreadTransaction,
+        },
         customers: localAppliedFilters?.customer,
       },
       params: {

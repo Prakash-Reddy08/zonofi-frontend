@@ -26,6 +26,7 @@ const VisitedCard = (props: VisitedCarsProps) => {
     isCustomerDetailsDrawerOpen,
     selectedId,
     updateCustomer,
+    updatedLatLng,
     setUpdateCustomer,
     setSelectedId,
     setIsCustomerDetailsDrawerOpen,
@@ -33,7 +34,8 @@ const VisitedCard = (props: VisitedCarsProps) => {
     updateLoaction,
     setUpdatedLatLng,
   } = activityData;
-  const { geoAddressOption, getGeoLocation } = mapData;
+  // console.log('VISITED CARD RERENDERED', visits.id)
+  const { geoAddressOption, setMovePin } = mapData;
   const { getLocation } = useGoogleAddress();
   const getString = ({ text, color }) => {
     return (
@@ -57,6 +59,7 @@ const VisitedCard = (props: VisitedCarsProps) => {
           btnText: 'Modify Location',
           onButtonClick: (id: string) => {
             setModifyLocation(id);
+            setUpdateCustomer(id);
           },
           // btnText: 'Save Location',
           // onButtonClick: () => {},
@@ -101,7 +104,17 @@ const VisitedCard = (props: VisitedCarsProps) => {
   }, [visits.lat, visits.lng]);
   return (
     <>
-      <div className="visited-card">
+      <div
+        className="visited-card"
+        // onMouseEnter={(e) => {
+        //   e.stopPropagation()
+        //   setMovePin({ lat: Number(visits.lat), lng: Number(visits.lng) });
+        // }}
+        // onMouseLeave={(e)=>{
+        //   e.stopPropagation()
+        //   setMovePin(null);
+        // }}
+      >
         <div className="visited-card-user-avatar">
           <Avatar size={32} cfa={true} title="Nagarjuna Agri Tech Ltd" />
           <div className="visited-card-user-info">
@@ -127,18 +140,23 @@ const VisitedCard = (props: VisitedCarsProps) => {
                 color: '#758195',
               }}
             >
-              {`+91 ${visits.customerDetails.phone.slice(3)} ${
-                !isEmpty(visits.customerDetails.physicalAddress.address1)
-                  ? '• ' + visits.customerDetails.physicalAddress.address1
-                  : ''
-              }`}
+              {`+91 ${visits.customerDetails.phone.slice(3)}`}
             </span>
             <GetString
-              text={
+              fontColor="#758195"
+              fontSize="12px"
+              text={`Address: ${
+                !isEmpty(visits.customerDetails.physicalAddress.address1)
+                  ? visits.customerDetails.physicalAddress.address1
+                  : '-'
+              }`}
+            />
+            <GetString
+              text={`Lat & Lon: ${
                 !isEmpty(visits.customerDetails.location)
-                  ? `Lat & Lon:${visits.customerDetails.location}`
-                  : ''
-              }
+                  ? `${visits.customerDetails.location}`
+                  : '-'
+              }`}
               fontSize="12px"
               fontColor="#758195"
             />
@@ -208,7 +226,7 @@ const VisitedCard = (props: VisitedCarsProps) => {
                     color: '#151515',
                   }}
                 >
-                  {`${moment(payment.paymentDate).format(
+                  {`${moment(payment.paymentDate).utc().format(
                     'h:mm A'
                   )} Payment Collected`}
                 </span>
@@ -218,11 +236,20 @@ const VisitedCard = (props: VisitedCarsProps) => {
                       ...theme.fontConfig.regular,
                       fontSize: '12px',
                       color: '#44546F',
+                      display: 'flex',
+                      gap: '6px',
                     }}
                   >
                     {`${getFormattedAmount(Number(payment.amountPaid))} • ${
                       payment.paymentMode
-                    } • ${payment.paymentRefCode} `}
+                    } • `}
+                    <GetString
+                      text={payment.paymentRefCode}
+                      fontSize="12px"
+                      fontColor="#32A7E8"
+                      showTextUnderLine={true}
+                      style={{ cursor: 'pointer' }}
+                    />
                     <img alt="navigation" src={SHARED_SVGS.Navigation} />
                   </span>
                 </span>
@@ -253,12 +280,12 @@ const VisitedCard = (props: VisitedCarsProps) => {
               fontStyle="semibold"
             />
             <GetString
-              text={isEmpty(location) ? 'Address: N/A' : location}
+              text={`Address: ${isEmpty(location) ? '-' : location}`}
               fontSize="12px"
               fontColor="#44546F"
             />
             <GetString
-              text={` Lat & Lon:${visits.lat}, ${visits.lng}`}
+              text={` Lat & Lon: ${visits.lat}, ${visits.lng}`}
               fontSize="12px"
               fontColor="#44546F"
             />
@@ -293,11 +320,17 @@ const VisitedCard = (props: VisitedCarsProps) => {
                     margin: '12px 0px',
                   }}
                 />
-                {getString({
-                  text: 'Choose the location or search and find the location from below',
-                  color: '#44546F',
-                })}
-                {(!isEmpty(visits.customerDetails.physicalAddress.address1) ||
+                <GetString
+                  text={
+                    isEmpty(visits.customerDetails.physicalAddress.address1) ||
+                    isEmpty(visits.customerDetails.physicalAddress.address2)
+                      ? 'Find the location from below'
+                      : 'Choose the location or search and find the location from below'
+                  }
+                  fontColor="#44546F"
+                  fontSize="12px"
+                />
+                { visits.locationStatus !== VisitLocationStatus.UNAVAILABLE && (!isEmpty(visits.customerDetails.physicalAddress.address1) ||
                   !isEmpty(
                     visits.customerDetails.physicalAddress.address2
                   )) && (
@@ -340,15 +373,16 @@ const VisitedCard = (props: VisitedCarsProps) => {
                     />
                   }
                   options={geoAddressOption}
-                  value={undefined}
-                  onSelectValue={(val) => setUpdatedLatLng(val?.latLng)}
-                  placeholder={'Search Location'}
-                  customInputStyle={{ minHeight: '36px', padding: '0px' }}
-                  onclick={() => {
-                    isEmpty(geoAddressOption) &&
-                      getGeoLocation(Number(visits.lat), Number(visits.lng));
-                    console.log('clicked');
+                  value={{ id: updatedLatLng.id, name: updatedLatLng.name }}
+                  onSelectValue={(val) => {
+                    setUpdatedLatLng(val);
                   }}
+                  placeholder={'Search Location'}
+                  customInputStyle={{
+                    minHeight: '36px',
+                    padding: '0px',
+                  }}
+                  customMultiSelectStyle={{ width: '100%' }}
                 />
                 <div className="visited-card-update-user">
                   <img
@@ -359,9 +393,9 @@ const VisitedCard = (props: VisitedCarsProps) => {
                         : SHARED_SVGS.UncheckedBox
                     }
                     onClick={() => {
-                      updateCustomer !== ''
+                      updateCustomer === ''
                         ? setUpdateCustomer(visits.id)
-                        : setUpdateCustomer(visits.id);
+                        : setUpdateCustomer('');
                     }}
                   />
                   <GetString
@@ -374,7 +408,7 @@ const VisitedCard = (props: VisitedCarsProps) => {
                   primary={{
                     text: 'Save Location',
                     width: '130px',
-                    onClick: () => updateLoaction(),
+                    onClick: () => updateLoaction(visits.id),
                   }}
                   secondary={{
                     text: 'Cancel',

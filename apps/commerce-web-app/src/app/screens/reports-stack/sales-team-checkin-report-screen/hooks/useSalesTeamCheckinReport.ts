@@ -43,6 +43,9 @@ export const useSalesTeamCheckinReport = () => {
   const appliedSiftFilters = useAppSelector(
     getAppliedFiltersByScreen(SiftScreenEnum.SALES_TEAM_CHECKINS_REPORT)
   );
+  const [isCustomerDetailsDrawerOpen, setIsCustomerDetailsDrawerOpen] =
+    React.useState(false);
+  const [selectedId, setSelectedId] = React.useState('');
 
   const fetchReport = (type?: string) => {
     const customer = appliedSiftFilters?.customer;
@@ -63,7 +66,7 @@ export const useSalesTeamCheckinReport = () => {
         : {}),
       orderBy: [
         {
-          column: sortBy?.toLowerCase(),
+          column: sortBy,
           order: sortDirection,
         },
       ],
@@ -115,7 +118,7 @@ export const useSalesTeamCheckinReport = () => {
     searchText,
   } = useReportCore({
     fetchReport,
-    initialSortValue: 'visiteddate',
+    initialSortValue: 'visitedDate',
     SiftScreenType: SiftScreenEnum.SALES_TEAM_CHECKINS_REPORT,
   });
 
@@ -139,11 +142,11 @@ export const useSalesTeamCheckinReport = () => {
       value: salesTeamCheckinReportResponse?.data?.totalOrders ?? 0,
     },
     {
-      title: 'Total payments Collected',
+      title: 'Total Payments Collected',
       value: salesTeamCheckinReportResponse?.data?.totalPaymentCollected ?? 0,
     },
     {
-      title: 'Total Payment collected value',
+      title: 'Total Payment Collected value',
       value: reportSummaryCurrencyValue(
         salesTeamCheckinReportResponse?.data?.totalPaymentCollectedValue
           ? Number(
@@ -152,10 +155,6 @@ export const useSalesTeamCheckinReport = () => {
           : 0,
         'Total Payment collected value'
       ),
-    },
-    {
-      title: 'Total Payments Collected',
-      value: salesTeamCheckinReportResponse?.data?.totalPaymentCollected ?? 0,
     },
   ];
 
@@ -240,7 +239,7 @@ export const useSalesTeamCheckinReport = () => {
       false,
       -30
     ),
-    paymentCollectedValue: renderFooterContentItem(
+    paymentCollected: renderFooterContentItem(
       {
         title: 'Total Payments Collected Value',
         value:
@@ -257,7 +256,7 @@ export const useSalesTeamCheckinReport = () => {
       false,
       -30
     ),
-    paymentCollected: renderFooterContentItem(
+    payments: renderFooterContentItem(
       {
         title: 'Total Payments Collected',
         value: salesTeamCheckinReportResponse?.data?.totalPaymentCollected ?? 0,
@@ -270,7 +269,11 @@ export const useSalesTeamCheckinReport = () => {
       {
         title: 'Total Payment collected by UPI',
         value:
-          salesTeamCheckinReportResponse?.data?.totalPaymentCollectedByUpi ?? 0,
+          getFormattedAmount(
+            (Number(
+              salesTeamCheckinReportResponse?.data?.totalPaymentCollectedByUpi
+            ) ?? 0) / 100
+          ) ?? 0,
       },
       theme,
       false,
@@ -280,8 +283,11 @@ export const useSalesTeamCheckinReport = () => {
       {
         title: 'Total Payment collected by Cash',
         value:
-          salesTeamCheckinReportResponse?.data?.totalPaymentCollectedByCash ??
-          0,
+          getFormattedAmount(
+            (Number(
+              salesTeamCheckinReportResponse?.data?.totalPaymentCollectedByCash
+            ) ?? 0) / 100
+          ) ?? 0,
       },
       theme,
       false,
@@ -291,8 +297,12 @@ export const useSalesTeamCheckinReport = () => {
       {
         title: 'Total Payment collected by Cheque',
         value:
-          salesTeamCheckinReportResponse?.data?.totalPaymentCollectedByCheque ??
-          0,
+          getFormattedAmount(
+            (Number(
+              salesTeamCheckinReportResponse?.data
+                ?.totalPaymentCollectedByCheque
+            ) ?? 0) / 100
+          ) ?? 0,
       },
       theme,
       false,
@@ -336,5 +346,9 @@ export const useSalesTeamCheckinReport = () => {
     summaryFooterData,
     theme,
     isSearchShow,
+    setIsCustomerDetailsDrawerOpen,
+    isCustomerDetailsDrawerOpen,
+    selectedId,
+    setSelectedId,
   };
 };

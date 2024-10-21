@@ -41,6 +41,8 @@ import {
   CampaignMessage,
   interactiveSchema,
   WhatsAppInteractive,
+  TemplateComponent,
+  TemplateParameters,
 } from '@zonofi/common';
 import moment from 'moment';
 import { isArray, isEmpty, isUndefined } from 'lodash';
@@ -642,7 +644,7 @@ const getCampaignParams = (
   };
 };
 
-const getTemplateKey = (status: string): TemplateKeys => {
+const getTemplateKey = (status: string): TemplateKeys | undefined => {
   switch (status.toLowerCase()) {
     case 'addingitems':
       return 'new_order_created';
@@ -670,7 +672,7 @@ const getTemplateKey = (status: string): TemplateKeys => {
     case MessageType.ISSUE.toLowerCase():
       return 'media';
     default:
-      return 'unknown';
+      return undefined;
   }
 };
 
@@ -728,12 +730,26 @@ const getValidTemplate = (
 };
 
 const getInteractiveTemplate = (template: WhatsAppInteractive): MsgTemplate => {
-  const { body } = template || {};
+  const { body, header, footer } = template || {};
   const { text = '' } = body || {};
+  const { text: footerText = '' } = footer || {};
+  const textComponent = { type: 'BODY', text: `${text}\n\n${footerText}` };
+  const headerComponent = {
+    type: 'HEADER',
+    format: 'IMAGE',
+  } as TemplateComponent;
+  const components: TemplateComponents = [];
+  const params: TemplateParams = [];
+  if (header) components.push(headerComponent);
+  params.push({
+    type: 'header',
+    parameters: [header as TemplateParameters],
+  });
+  if (textComponent) components.push(textComponent);
   return {
     interative: {
-      params: [],
-      components: [{ type: 'BODY', text: text }],
+      params: params,
+      components: components,
     },
   };
 };
@@ -747,9 +763,10 @@ export const useGetTemplateFromData = (
     template: originalTemplate = {},
     text: msgText = '',
     data,
-    type,
+    type: mType,
     media = [],
     inviteId,
+    sType,
   } = message || {};
   const loggedInUserType = useGetLoggedInUserType();
   const workspace = getWorkspace(store.getState());
@@ -762,6 +779,7 @@ export const useGetTemplateFromData = (
   const text = textSchema.safeParse(msgText).success ? msgText : '';
   const msgData = data as any;
   const msgCustomerId = msgData?.inviteId || inviteId || customerId || '';
+  const type = mType === MessageType.ISSUE ? sType : mType;
 
   const buttonPropsMap: Record<
     TemplateButtonKeys,

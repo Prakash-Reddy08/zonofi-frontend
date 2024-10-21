@@ -27,6 +27,7 @@ import React, { useContext } from 'react';
 import './customer-performance-report-screen.scss';
 import { useCustomerPerformanceReport } from './hooks/useCustomerPerformanceReport';
 import { useNavigate } from 'react-router-dom';
+import { CustomerDetailsDrawer } from '@zonofi/commerce-customers-stack';
 
 export const CustomerPerformanceReportScreen: React.FC = () => {
   const navigate = useNavigate();
@@ -63,6 +64,10 @@ export const CustomerPerformanceReportScreen: React.FC = () => {
     tableData,
     getReportSearchResults,
     footerData,
+    setIsCustomerDetailsDrawerOpen,
+    isCustomerDetailsDrawerOpen,
+    selectedId,
+    setSelectedId,
   } = useCustomerPerformanceReport();
 
   console.log(reportData, 'debugging report data');
@@ -90,7 +95,7 @@ export const CustomerPerformanceReportScreen: React.FC = () => {
 
   const newTableData =
     tableData?.length > 0 ? [...newReportsData, footerData] : [];
-  console.log(newTableData, 'debugging new table data');
+  console.log('debugging new table data', selectedId);
 
   return (
     <ReportsBaseLayout>
@@ -152,20 +157,20 @@ export const CustomerPerformanceReportScreen: React.FC = () => {
         <AppliedSiftFilterView
           extraJSXElements={{
             left: [
-              <div
-                className="schedule-report-button"
-                onClick={() => {
-                  setDrawerOpen(true);
-                }}
-              >
-                <img src={SHARED_SVGS.ScheduleIcon} alt="" />
-                <div
-                  style={theme.fontConfig.semiBold}
-                  className="schedule-report-text"
-                >
-                  Schedule Report
-                </div>
-              </div>,
+              // <div
+              //   className="schedule-report-button"
+              //   onClick={() => {
+              //     setDrawerOpen(true);
+              //   }}
+              // >
+              //   <img src={SHARED_SVGS.ScheduleIcon} alt="" />
+              //   <div
+              //     style={theme.fontConfig.semiBold}
+              //     className="schedule-report-text"
+              //   >
+              //     Schedule Report
+              //   </div>
+              // </div>,
             ],
           }}
         />
@@ -186,6 +191,10 @@ export const CustomerPerformanceReportScreen: React.FC = () => {
               columnConfig={reportColumnConfig}
               startRecord={pagination?.startRecord}
               reportType={ReportType.CUSTOMER_PERFORMANCE_REPORT}
+              setSelectedId={(id: string) => {
+                setSelectedId(id)
+                setIsCustomerDetailsDrawerOpen(true)
+              }}
             />
           )}
         </div>
@@ -220,6 +229,11 @@ export const CustomerPerformanceReportScreen: React.FC = () => {
               toastType={toastMsg.toastType}
             />
           )}
+        />
+        <CustomerDetailsDrawer
+          open={isCustomerDetailsDrawerOpen}
+          closeDrawer={() => setIsCustomerDetailsDrawerOpen(false)}
+          selectedId={selectedId}
         />
         <SuccessModal
           open={successModal.open}

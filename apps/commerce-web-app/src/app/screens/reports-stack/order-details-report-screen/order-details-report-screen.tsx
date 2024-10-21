@@ -25,6 +25,7 @@ import { SHARED_SVGS } from '@zonofi/shared';
 import { SuccessModal } from '@zonofi/commerce-common';
 import { useOrderDetailsReport } from './hooks/useOrderDetailsReport';
 import './order-details-report-screen.scss';
+import { CustomerDetailsDrawer } from '@zonofi/commerce-customers-stack';
 
 interface OrderDetailsReportScreenProps {}
 
@@ -64,6 +65,10 @@ export const OrderDetailsReportScreen: React.FC<
     setToastMsg,
     toastMsg,
     reportColumnConfig,
+    setIsCustomerDetailsDrawerOpen,
+    isCustomerDetailsDrawerOpen,
+    selectedId,
+    setSelectedId,
   } = useOrderDetailsReport();
 
   return (
@@ -75,7 +80,6 @@ export const OrderDetailsReportScreen: React.FC<
         sortBy={sortBy}
         sortDirection={sortDirection}
         pageSize={pageSize}
-
       />
       <div
         style={{ ...globalStyles.displayFlex, ...globalStyles.flexRowAlCenter }}
@@ -130,20 +134,20 @@ export const OrderDetailsReportScreen: React.FC<
         <AppliedSiftFilterView
           extraJSXElements={{
             left: [
-              <div
-                className="schedule-report-button"
-                onClick={() => {
-                  setDrawerOpen(true);
-                }}
-              >
-                <img src={SHARED_SVGS.ScheduleIcon} alt="" />
-                <div
-                  style={theme.fontConfig.semiBold}
-                  className="schedule-report-text"
-                >
-                  Schedule Report
-                </div>
-              </div>,
+                           // <div
+              //   className="schedule-report-button"
+              //   onClick={() => {
+              //     setDrawerOpen(true);
+              //   }}
+              // >
+              //   <img src={SHARED_SVGS.ScheduleIcon} alt="" />
+              //   <div
+              //     style={theme.fontConfig.semiBold}
+              //     className="schedule-report-text"
+              //   >
+              //     Schedule Report
+              //   </div>
+              // </div>,
             ],
           }}
         />
@@ -163,6 +167,10 @@ export const OrderDetailsReportScreen: React.FC<
               setSortDirection={setSortDirection}
               columnConfig={reportColumnConfig}
               startRecord={pagination?.startRecord}
+              setSelectedId={(id: string) => {
+                setSelectedId(id);
+                setIsCustomerDetailsDrawerOpen(true);
+              }}
             />
           )}
         </div>
@@ -197,6 +205,11 @@ export const OrderDetailsReportScreen: React.FC<
               toastType={toastMsg.toastType}
             />
           )}
+        />
+        <CustomerDetailsDrawer
+          open={isCustomerDetailsDrawerOpen}
+          closeDrawer={() => setIsCustomerDetailsDrawerOpen(false)}
+          selectedId={selectedId}
         />
         <SuccessModal
           open={successModal.open}

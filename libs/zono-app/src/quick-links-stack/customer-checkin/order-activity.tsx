@@ -54,7 +54,7 @@ export const OrderActivityItem: React.FC<OrderActivityProps> = ({
               },
             ]}
           >
-            {refOrderNumber}
+            {refOrderNumber || 'Not available'}
           </Text>
         </TouchableOpacity>
         <SVGS.ExternalLinkXS style={[globalStyles.mT4, globalStyles.mL4]} />

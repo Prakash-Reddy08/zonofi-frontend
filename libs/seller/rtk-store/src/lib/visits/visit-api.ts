@@ -1,3 +1,4 @@
+import moment from 'moment';
 import { Api } from '../api';
 import {
   VisitResponse,
@@ -6,7 +7,10 @@ import {
   RecordCheckInRequest,
   VisitCustomerRes,
   VisitCustomerReq,
+  CustomerLocationUpdateReq,
+  CustomerLocationUpdateRes,
 } from './visit-model';
+import { updateTodayVisitedCustomerIds } from './visit-slice';
 
 export const visitApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -36,6 +40,50 @@ export const visitApi = Api.injectEndpoints({
           params: newArgs,
         };
       },
+      onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled
+          .then((response) => {
+            if (
+              !request.customerId &&
+              moment(moment().format('YYYY-MM-DD')).isBetween(
+                moment(request.startDate),
+                moment(request.endDate),
+                undefined,
+                '[]'
+              )
+            ) {
+              const visitedCustomerIds = response.data.visits
+                .filter(
+                  (visit) =>
+                    moment(visit.visitedDateTime).format('YYYY-MM-DD') ===
+                    moment().format('YYYY-MM-DD')
+                )
+                .map(
+                  (visit) => visit?.customerId || visit?.customerDetails?.id
+                );
+              dispatch(
+                updateTodayVisitedCustomerIds({
+                  append: false,
+                  payload: visitedCustomerIds,
+                })
+              );
+            }
+          })
+          .catch((error) => console.log('visit error', error));
+      },
+    }),
+    customerLocationUpdate: builder.mutation<
+      CustomerLocationUpdateRes,
+      CustomerLocationUpdateReq
+    >({
+      query: (args) => {
+        return {
+          url: `hub/orgs/api/visit/${args.visitId}`,
+          method: 'PUT',
+          body: args.body,
+          params: { sellerWorkspaceId: args.sellerWorkspaceId },
+        };
+      },
     }),
   }),
   overrideExisting: true,
@@ -46,4 +94,5 @@ export const {
   useGetVisitsQuery,
   useRecordVisitMutation,
   useLazyCustomerVisitQuery,
+  useCustomerLocationUpdateMutation,
 } = visitApi;

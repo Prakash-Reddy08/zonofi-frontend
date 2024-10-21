@@ -66,6 +66,7 @@ import {
   OrderDetailsReportFilterRequest,
   invoicesReportDownloadRequest,
   PaymentsReportDownloadRequest,
+  SalesTeamCheckinReportDownloadRequest,
 } from './model';
 import {
   mapDataToInputItems,
@@ -474,7 +475,7 @@ export const reportsApi = Api.injectEndpoints({
                   customer: customerInputItems,
                   cfa: fulfillmentsInputItems,
                   salesmen: salesManInputItems,
-                  tags: tagsItems,
+                  // tags: tagsItems,
                 },
               })
             );
@@ -620,11 +621,61 @@ export const reportsApi = Api.injectEndpoints({
                 ListInputItemOptions.invoiceStatus
               )?.filter((x: any) => x.value);
 
+            const orderNumberData = response?.data?.orderNumber?.map((x) => ({
+              orderId: x,
+              orderRefNumber: x,
+            }));
+            const orderNumberDataInputItems =
+              mapDataToInputItemsFromAppliedFilter(
+                orderNumberData,
+                'orderId',
+                'orderRefNumber',
+                ListInputItemOptions.orderNumber
+              )?.filter((x: any) => x.value);
+
+            const dueDateData = response?.data?.dueDate?.map((x) => ({
+              dueDateId: x,
+              dueDate: x,
+            }));
+            const dueDateDataInputItems = mapDataToInputItemsFromAppliedFilter(
+              dueDateData,
+              'dueDateId',
+              'dueDate',
+              ListInputItemOptions.dueDate
+            )?.filter((x: any) => x.value);
+
+            const dispatchDateData = response?.data?.dispatchDate?.map((x) => ({
+              dispatchDateId: x,
+              dispatchDate: x,
+            }));
+            const dispatchDateDataInputItems =
+              mapDataToInputItemsFromAppliedFilter(
+                dispatchDateData,
+                'dispatchDateId',
+                'dispatchDate',
+                ListInputItemOptions.dispatchDate
+              )?.filter((x: any) => x.value);
+
+            const customerData = response?.data?.customerName?.map((x) => ({
+              customerId: x?.customerId,
+              customerName: x?.customerName,
+            }));
+            const customerInputItems = mapDataToInputItemsFromAppliedFilter(
+              customerData,
+              'customerId',
+              'customerName',
+              ListInputItemOptions.customers
+            )?.filter((x: any) => x.value);
+
             dispatch(
               updateSiftByScreen({
                 screen: request?.filterScreen,
                 filters: {
                   invoiceStatus: invoioceStatusInputItems,
+                  refOrderNumber: orderNumberDataInputItems,
+                  dueDate: dueDateDataInputItems,
+                  dispatchDate: dispatchDateDataInputItems,
+                  customer: customerInputItems,
                 },
               })
             );
@@ -644,6 +695,21 @@ export const reportsApi = Api.injectEndpoints({
         };
       },
     }),
+
+    salesTeamCheckinDownload: builder.mutation<
+      any,
+      SalesTeamCheckinReportDownloadRequest
+    >({
+      query(arg) {
+        return {
+          url: '/hub/reports/api/v2/salesmen-checkins-report/download',
+          method: 'POST',
+          body: arg,
+          responseHandler: (response) => response.blob(),
+        };
+      },
+    }),
+
     salesTeamCheckinReportFilter: builder.mutation<
       SalesTeamCheckinsReportFilterResponse,
       SalesTeamCheckinsReportFilterRequest
@@ -878,6 +944,7 @@ export const reportsApi = Api.injectEndpoints({
                 screen: request?.filterScreen,
                 filters: {
                   fulfillments: fulfillmentsInputItems,
+                  tags: tagsItems,
                 },
               })
             );
@@ -927,4 +994,5 @@ export const {
   useOrderDetailsReportFilterMutation,
   usePaymentsReportDownloadMutation,
   useInvoicesReportDownloadMutation,
+  useSalesTeamCheckinDownloadMutation,
 } = reportsApi;

@@ -26,6 +26,7 @@ import { SHARED_SVGS } from '@zonofi/shared';
 import { SuccessModal } from '@zonofi/commerce-common';
 import { usePaymentReport } from './hooks/usePaymentReport';
 import './payment-report-screen.scss';
+import { CustomerDetailsDrawer } from '@zonofi/commerce-customers-stack';
 
 export const PaymentReportScreen: React.FC = () => {
   const {
@@ -60,6 +61,10 @@ export const PaymentReportScreen: React.FC = () => {
     setToastMsg,
     toastMsg,
     reportColumnConfig,
+    setIsCustomerDetailsDrawerOpen,
+    isCustomerDetailsDrawerOpen,
+    selectedId,
+    setSelectedId,
   } = usePaymentReport();
 
   return (
@@ -125,20 +130,20 @@ export const PaymentReportScreen: React.FC = () => {
         <AppliedSiftFilterView
           extraJSXElements={{
             left: [
-              <div
-                className="schedule-report-button"
-                onClick={() => {
-                  setDrawerOpen(true);
-                }}
-              >
-                <img src={SHARED_SVGS.ScheduleIcon} alt="" />
-                <div
-                  style={theme.fontConfig.semiBold}
-                  className="schedule-report-text"
-                >
-                  Schedule Report
-                </div>
-              </div>,
+                           // <div
+              //   className="schedule-report-button"
+              //   onClick={() => {
+              //     setDrawerOpen(true);
+              //   }}
+              // >
+              //   <img src={SHARED_SVGS.ScheduleIcon} alt="" />
+              //   <div
+              //     style={theme.fontConfig.semiBold}
+              //     className="schedule-report-text"
+              //   >
+              //     Schedule Report
+              //   </div>
+              // </div>,
             ],
           }}
         />
@@ -158,6 +163,10 @@ export const PaymentReportScreen: React.FC = () => {
               setSortDirection={setSortDirection}
               columnConfig={reportColumnConfig}
               startRecord={pagination?.startRecord}
+              setSelectedId={(id: string) => {
+                setSelectedId(id);
+                setIsCustomerDetailsDrawerOpen(true);
+              }}
             />
           )}
         </div>
@@ -192,6 +201,11 @@ export const PaymentReportScreen: React.FC = () => {
               toastType={toastMsg.toastType}
             />
           )}
+        />
+        <CustomerDetailsDrawer
+          open={isCustomerDetailsDrawerOpen}
+          closeDrawer={() => setIsCustomerDetailsDrawerOpen(false)}
+          selectedId={selectedId}
         />
         <SuccessModal
           open={successModal.open}

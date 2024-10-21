@@ -33,10 +33,6 @@ type Props = {
   setSelectedOrderLineId: (id) => void;
   onChangeQuantity: (id: any, qty: any) => void;
   isEditing: boolean;
-  moqError: {
-    show: boolean;
-    productVariantId: number;
-  };
 };
 
 // Drawer Find Product start
@@ -68,7 +64,6 @@ const OrderEditScreenLayout: React.FC<Props> = ({
   onDelete,
   setSelectedOrderLineId,
   isEditing,
-  moqError,
 }) => {
   const { theme } = useContext(ThemeContext);
   const [params] = useSearchParams();
@@ -520,15 +515,14 @@ const OrderEditScreenLayout: React.FC<Props> = ({
                     />
                   </div>
                 </div>
-                {moqError?.show &&
-                  moqError?.productVariantId === lineItem?.productVariantId && (
-                    <span
-                      style={theme.fontConfig.regular}
-                      className="catalog_moq_error"
-                    >
-                      Qty cannot be less than MOQ
-                    </span>
-                  )}
+                {lineItem?.moqError && (
+                  <span
+                    style={theme.fontConfig.regular}
+                    className="catalog_moq_error"
+                  >
+                    Qty cannot be less than MOQ
+                  </span>
+                )}
               </div>
             ))}
           </div>
@@ -854,7 +848,7 @@ const OrderEditScreenLayout: React.FC<Props> = ({
                                   handleReplaceProductFromSearch(
                                     product?.productVariantId
                                   );
-                                setOpen(false);
+                                // setOpen(false);
                               }
                             }}
                           >
