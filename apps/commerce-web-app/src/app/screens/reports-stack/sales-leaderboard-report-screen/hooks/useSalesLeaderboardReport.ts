@@ -142,7 +142,14 @@ export const useSalesLeaderboardReport = () => {
     },
     {
       title: 'Total Payments Collected',
-      value: salesLeaderboardResponse?.data?.totalPaymentCollected ?? 0,
+      value:
+        reportSummaryCurrencyValue(
+          salesLeaderboardResponse?.data?.totalPaymentCollected
+            ? Number(salesLeaderboardResponse?.data?.totalPaymentCollected) /
+                100
+            : 0,
+          'Total Payments Collected'
+        ) ?? 0,
     },
   ];
 
@@ -224,7 +231,14 @@ export const useSalesLeaderboardReport = () => {
     paymentCollectedByUpi: renderFooterContentItem(
       {
         title: 'Total Payments Collected by UPI',
-        value: salesLeaderboardResponse?.data?.totalPaymentCollectedByUpi ?? 0,
+        value:
+          getFormattedAmount(
+            salesLeaderboardResponse?.data?.totalPaymentCollectedByUpi
+              ? Number(
+                  salesLeaderboardResponse?.data?.totalPaymentCollectedByUpi
+                ) / 100
+              : 0
+          ) ?? 0,
       },
       theme,
       false,
@@ -233,7 +247,14 @@ export const useSalesLeaderboardReport = () => {
     paymentCollectedByCash: renderFooterContentItem(
       {
         title: 'Total Payments Collected by Cash',
-        value: salesLeaderboardResponse?.data?.totalPaymentCollectedByCash ?? 0,
+        value:
+          getFormattedAmount(
+            salesLeaderboardResponse?.data?.totalPaymentCollectedByCash
+              ? Number(
+                  salesLeaderboardResponse?.data?.totalPaymentCollectedByCash
+                ) / 100
+              : 0
+          ) ?? 0,
       },
       theme,
       false,
@@ -243,7 +264,13 @@ export const useSalesLeaderboardReport = () => {
       {
         title: 'Total Payments Collected by Cheque',
         value:
-          salesLeaderboardResponse?.data?.totalPaymentCollectedByCheque ?? 0,
+          getFormattedAmount(
+            salesLeaderboardResponse?.data?.totalPaymentCollectedByCheque
+              ? Number(
+                  salesLeaderboardResponse?.data?.totalPaymentCollectedByCheque
+                ) / 100
+              : 0
+          ) ?? 0,
       },
       theme,
       true,

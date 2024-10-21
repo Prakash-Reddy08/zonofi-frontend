@@ -269,7 +269,11 @@ export const useSalesTeamCheckinReport = () => {
       {
         title: 'Total Payment collected by UPI',
         value:
-          salesTeamCheckinReportResponse?.data?.totalPaymentCollectedByUpi ?? 0,
+          getFormattedAmount(
+            (Number(
+              salesTeamCheckinReportResponse?.data?.totalPaymentCollectedByUpi
+            ) ?? 0) / 100
+          ) ?? 0,
       },
       theme,
       false,
@@ -279,8 +283,11 @@ export const useSalesTeamCheckinReport = () => {
       {
         title: 'Total Payment collected by Cash',
         value:
-          salesTeamCheckinReportResponse?.data?.totalPaymentCollectedByCash ??
-          0,
+          getFormattedAmount(
+            (Number(
+              salesTeamCheckinReportResponse?.data?.totalPaymentCollectedByCash
+            ) ?? 0) / 100
+          ) ?? 0,
       },
       theme,
       false,
@@ -290,8 +297,12 @@ export const useSalesTeamCheckinReport = () => {
       {
         title: 'Total Payment collected by Cheque',
         value:
-          salesTeamCheckinReportResponse?.data?.totalPaymentCollectedByCheque ??
-          0,
+          getFormattedAmount(
+            (Number(
+              salesTeamCheckinReportResponse?.data
+                ?.totalPaymentCollectedByCheque
+            ) ?? 0) / 100
+          ) ?? 0,
       },
       theme,
       false,
@@ -300,8 +311,6 @@ export const useSalesTeamCheckinReport = () => {
   };
 
   const tableData = reportsData?.length > 0 ? [...reportsData, footerData] : [];
-
-  console.log('tableData: ', tableData);
 
   return {
     lastUpdatedAt,
