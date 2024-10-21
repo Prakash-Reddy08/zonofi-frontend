@@ -949,8 +949,8 @@ export type PaymentReportsColumnKey =
   | 'paymentStatus'
   | 'collectedBy'
   | 'customerName'
-  | 'invoiceNumber'
-  | 'orderNumber';
+  | 'invoiceNumber';
+// | 'orderNumber';
 
 export type SalesLeaderboardReportColumnKey =
   | 'sNo'
