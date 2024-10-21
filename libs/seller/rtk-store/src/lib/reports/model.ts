@@ -379,6 +379,8 @@ export interface CustomerCfaReportRequest {
   sortBy?: string;
   sortDirection?: string;
   pageSize?: number;
+  cfaIds?: string[];
+  slot?: string[];
   filters?: {
     cfaIds?: string[];
     customerIds?: string[];
@@ -654,11 +656,12 @@ export interface SalesLeaderboardReportResponse {
   totalPaymentCollectedByUpi: string;
   totalPaymentCollectedByCash: string;
   totalPaymentCollectedByCheque: string;
+  totalPayments: number;
   updatedAt: string;
   endRecord: number;
   startRecord: number;
   totalCheckins: number;
-  totalSKUs: number;
+  totalSku: number;
   totalRecords: number;
 }
 
@@ -827,7 +830,10 @@ export interface InviceReportFilterRequest {
 }
 
 export interface InviceReportFilterResponse {
-  customerName: string[];
+  customerName: {
+    customerName: string;
+    customerId: string;
+  }[];
   invoiceStatus: InvoiceStatusEnum[];
   orderNumber: string[];
   dueDate: string[];

@@ -42,14 +42,16 @@ export const OrderDownloadModal = forwardRef(
 
     const generateDownloadPayload = (id: string, fileName: string) =>
       ({
-        url: `order/download/${sellerWorkspaceId}?orderId=${id}&downloadContentType=CSV&customerId=${
+        url: `order/download/${sellerWorkspaceId}?orderId=${id}&downloadContentType=PDF&customerId=${
           customerId || selectedPrincipal?.inviteId || ''
-        }`,
+        }&type=receipt`,
         filename: fileName,
         method: 'GET',
       } as DownloadFileUrlData);
 
-    const data = [{ id: orderId, itemName: refOrderNumber }];
+    const data = [
+      { id: orderId, itemName: refOrderNumber, downloadFormat: 'pdf' },
+    ];
 
     return (
       <BottomSheetModalWrapper
