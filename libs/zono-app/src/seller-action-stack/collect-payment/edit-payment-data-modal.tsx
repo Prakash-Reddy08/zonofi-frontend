@@ -143,9 +143,10 @@ export const EditPaymentDataModal = React.forwardRef(
       const requiredFields = [
         { key: Strings.PAYMENT_MODE, value: updatedData[0]?.value },
         { key: Strings.PAYMENT_DATE, value: updatedData[1]?.value },
-        { key: Strings.AMOUNT_PAID, value: updatedData[2]?.value },
-        { key: Strings.CURRENCY_CODE, value: updatedData[3]?.value },
-        { key: Strings.PAYMENT_REFERENCE_CODE, value: updatedData[4]?.value },
+        { key: Strings.PAYMENT_TIME, value: updatedData[2]?.value },
+        { key: Strings.AMOUNT_PAID, value: updatedData[3]?.value },
+        { key: Strings.CURRENCY_CODE, value: updatedData[4]?.value },
+        { key: Strings.PAYMENT_REFERENCE_CODE, value: updatedData[5]?.value },
       ];
 
       const newErrors: Record<number, string | null> = {};

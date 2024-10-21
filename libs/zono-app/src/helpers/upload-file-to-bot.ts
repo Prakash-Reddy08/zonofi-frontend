@@ -19,7 +19,9 @@ export const UploadFileToBotApi = async (
     contentType === 'text/comma-separated-values' ? 'text/csv' : contentType;
   const ext = cntType.split('/')[1];
 
-  console.log('UploadFileToBotApi-------->');
+  console.log('UploadFileToBotApi--------<>>', apiUrl);
+  console.log('activityPayload--------<>>', activityPayload);
+
   try {
     let filePath: string = '';
     if (fileSource.startsWith('http')) {
@@ -32,6 +34,7 @@ export const UploadFileToBotApi = async (
       filePath = fileSource;
     }
 
+    console.log('filePath--------<>>', filePath);
     await ReactNativeBlobUtil.fetch(
       'POST',
       apiUrl,
@@ -52,6 +55,7 @@ export const UploadFileToBotApi = async (
     )
       .then((response) => response.json())
       .then((result) => {
+        console.log('UploadFileToBotApi--------<>>', result);
         onSuccess(result);
       })
       .catch((error) => {
