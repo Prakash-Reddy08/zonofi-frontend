@@ -16,7 +16,6 @@ export const ActivityView = (props: ActivityViewProps) => {
   const { theme } = useContext(ThemeContext);
   const { activityData, mapData } = props;
   const {
-    isSameDate,
     startDate,
     endDate,
     userClockInData,
@@ -36,9 +35,9 @@ export const ActivityView = (props: ActivityViewProps) => {
               color: '#414854',
             }}
           >
-            {`${moment(startDate).format('DD MMM YYYY')} ${
-              !isSameDate ? '- ' + moment(endDate).format('DD MMM YYYY') : ''
-            }`}
+            {`${moment(startDate).format('DD MMM YYYY')} - ${moment(
+              endDate
+            ).format('DD MMM YYYY')}`}
           </span>
           {
             <>
@@ -53,10 +52,10 @@ export const ActivityView = (props: ActivityViewProps) => {
               <img
                 alt="right"
                 src={SVGS.BackArrowLT}
-                style={{ cursor: 'pointer', transform: 'rotate(180deg)' }}
+                style={{ cursor: 'pointer', transform: 'rotate(180deg)', color:'red' }}
                 width={'14px'}
                 height={'14px'}
-                onClick={() => incrementDate()}
+                onClick={() => !moment(startDate).isSame(moment(), 'day') && incrementDate()}
               />
             </>
           }

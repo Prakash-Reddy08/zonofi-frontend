@@ -21,7 +21,7 @@ import {
 import { Divider } from 'react-native-paper';
 import { SVGS } from '../assets';
 import { Avatar, EmptyStateView, ListShimmerLoader, Text } from '../common';
-import { Strings } from '../constants';
+import { ACTUAL_WIDTH, Strings } from '../constants';
 import { colors, globalStyles } from '../styles';
 import { HeaderWithSub } from './header-with-sub';
 import { DateRange, InviteUserType } from '../types';
@@ -164,6 +164,7 @@ const VisitListItem: React.FC<VisitListItemProps> = ({ item, isSales }) => {
             globalStyles.flexRowAlCenter,
             globalStyles.gap8,
             globalStyles.mB12,
+            globalStyles.flexWrap,
           ]}
         >
           <Avatar
@@ -191,11 +192,20 @@ const VisitListItem: React.FC<VisitListItemProps> = ({ item, isSales }) => {
             size={36}
             labelStyles={[globalStyles.ttHovesMedium12]}
           />
-          <View style={[globalStyles.flexColumnAlFlexStart, globalStyles.pL8]}>
+          <View
+            style={[
+              globalStyles.flexColumnAlFlexStart,
+              globalStyles.pL8,
+            ]}
+          >
             <Text
               style={[
                 globalStyles.ttHovesMedium16,
-                { color: colors['lightTheme'].primaryTextBlack },
+                globalStyles.flex60Percent,
+                {
+                  color: colors['lightTheme'].primaryTextBlack,
+                  maxWidth: ACTUAL_WIDTH * 0.7,
+                },
               ]}
             >
               {item?.customerDetails?.companyName
@@ -205,8 +215,10 @@ const VisitListItem: React.FC<VisitListItemProps> = ({ item, isSales }) => {
             <Text
               style={[
                 globalStyles.ttHovesMedium12,
-
-                { color: colors['lightTheme'].textSecondary },
+                {
+                  color: colors['lightTheme'].textSecondary,
+                  maxWidth: ACTUAL_WIDTH * 0.7,
+                },
               ]}
             >
               {item?.customerDetails?.physicalAddress

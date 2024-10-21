@@ -317,22 +317,22 @@ export const ReportList: React.FC<ReportListProps> = ({
       paymentsCollectedByUPI: item?.paymentCollectedByUpi
         ? typeof item?.paymentCollectedByUpi === 'string'
           ? Number(item?.paymentCollectedByUpi) !== 0
-            ? (Number(item?.paymentCollectedByUpi) / 100)?.toFixed(2)
-            : 0
+            ? getFormattedAmount(Number(item?.paymentCollectedByUpi) / 100)
+            : getFormattedAmount(0)
           : item?.paymentCollectedByUpi
         : '-',
       paymentsCollectedByCash: item?.paymentCollectedByCash
         ? typeof item?.paymentCollectedByUpi === 'string'
           ? Number(item?.paymentCollectedByUpi) !== 0
-            ? (Number(item?.paymentCollectedByCash) / 100)?.toFixed(2)
-            : 0
+            ? getFormattedAmount(Number(item?.paymentCollectedByCash) / 100)
+            : getFormattedAmount(0)
           : item?.paymentCollectedByCash
         : '-',
       paymentsCollectedByCheque: item?.paymentCollectedByCheque
         ? typeof item?.paymentCollectedByCheque === 'string'
           ? Number(item?.paymentCollectedByUpi) !== 0
-            ? (Number(item?.paymentCollectedByCheque) / 100)?.toFixed(2)
-            : 0
+            ? getFormattedAmount(Number(item?.paymentCollectedByCheque) / 100)
+            : getFormattedAmount(0)
           : item?.paymentCollectedByCheque
         : '-',
       noOfOrders:

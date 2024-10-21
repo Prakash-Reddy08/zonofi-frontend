@@ -927,6 +927,22 @@ export interface salesTeamCheckinReportRequest {
   };
 }
 
+export interface SalesTeamCheckinReportDownloadRequest {
+  endDate: string;
+  startDate: string;
+  sellerWorkspaceId: string;
+  orderBy?: {
+    column?: string;
+    order?: string;
+  }[];
+  pageNo: number;
+  pageSize: number;
+  format: string;
+  filters: {
+    range: number;
+  }[];
+}
+
 export interface PaymentsReportRequest {
   startDate: string;
   endDate: string;

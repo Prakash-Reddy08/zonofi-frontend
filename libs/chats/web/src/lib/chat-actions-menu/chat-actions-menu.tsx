@@ -30,7 +30,7 @@ export const ChatActionsMenu: React.FC<ChatActionsMenuWebProps> = ({
     channelId,
     actionEvents,
     onCustomerLocked,
-  });
+  }).filter(({ hideInWeb: hide = false }) => !hide);
 
   const onClose = () => {
     setIconClass('');
