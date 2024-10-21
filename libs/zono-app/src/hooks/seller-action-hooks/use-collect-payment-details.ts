@@ -181,6 +181,7 @@ export const useCollectPaymentDetails = (
         inviteId: customerId,
         workspaceId: workspaceId,
         sellerInviteId: inviteId,
+        text: 'Payment',
         isParse: true,
       };
 
