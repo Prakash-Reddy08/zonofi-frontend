@@ -531,7 +531,7 @@ export const AppliedSiftFilterView: React.FC<AppliedSmartFilterViewProps> = ({
                     },
                   ]}
                 >
-                  {startCase(toLower(key))}
+                  {startCase(key)}
                 </Text>
                 <View style={{ paddingTop: 1, marginHorizontal: 3 }}>
                   <Icon
