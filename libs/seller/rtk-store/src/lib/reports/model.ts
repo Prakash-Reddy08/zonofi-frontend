@@ -669,7 +669,7 @@ export interface SalesLeaderboardReportDownloadRequest {
   endDate: string;
   startDate: string;
   sellerWorkspaceId: string;
-  orderBy: {
+  orderBy?: {
     column?: string;
     order?: string;
   }[];

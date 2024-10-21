@@ -226,27 +226,26 @@ export const ReportList: React.FC<ReportListProps> = ({
           item?.salesPersonsName ?? '-'
         ),
       customers:
-        reportType === ReportType.SALES_LEADERBOARD_REPORT && false ? (
-          <TexWithTruncate
-            textWithHyperLink={!item?.isFooter && true}
-            onClickAction={() => {
-              index - 1 !== reportsData.length &&
-                navigate(
-                  `${PRINCIPAL_COMMERCE_APP_ROUTES?.CUSTOMER_PERFORMACE_REPORTS}?salesTeamMemberId=${item?.salesTeamMemberId}`
-                );
-              dispatch(
-                updateAppliedFiltersByScreenAndValue({
-                  screen: SiftScreenEnum?.CUSTOMER_PERFORMANCE_REPORTS,
-                  value: { salesTeamMemberId: [item?.salesTeamMemberId] },
-                })
-              );
-            }}
-            title={item?.customers ?? '0'}
-            truncateValue={20}
-          />
-        ) : (
-          item?.totalInvoices ?? '-'
-        ),
+        reportType === ReportType.SALES_LEADERBOARD_REPORT
+          ? // <TexWithTruncate
+            //   textWithHyperLink={!item?.isFooter && true}
+            //   onClickAction={() => {
+            //     index - 1 !== reportsData.length &&
+            //       navigate(
+            //         `${PRINCIPAL_COMMERCE_APP_ROUTES?.CUSTOMER_PERFORMACE_REPORTS}?salesTeamMemberId=${item?.salesTeamMemberId}`
+            //       );
+            //     dispatch(
+            //       updateAppliedFiltersByScreenAndValue({
+            //         screen: SiftScreenEnum?.CUSTOMER_PERFORMANCE_REPORTS,
+            //         value: { salesTeamMemberId: [item?.salesTeamMemberId] },
+            //       })
+            //     );
+            //   }}
+            //   title={item?.customers ?? '0'}
+            //   truncateValue={20}
+            // />
+            item?.customers
+          : item?.totalInvoices ?? '-',
       checkIns:
         reportType === ReportType.SALES_LEADERBOARD_REPORT && false ? (
           <TexWithTruncate
