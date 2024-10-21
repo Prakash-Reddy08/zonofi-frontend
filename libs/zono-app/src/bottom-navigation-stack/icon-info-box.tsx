@@ -44,79 +44,73 @@ export const IconInfoBox: React.FC<IconInfoBoxProps> = ({
 }) => {
   const ShimmerView = createShimmerPlaceholder(LinearGradient);
 
-  return (
-    <>
-      {isLoading ? (
-        <>
-          <ShimmerView
-            height={ACTUAL_HEIGHT * 0.122}
-            width={ACTUAL_WIDTH * 0.4}
-            visible={false}
-            shimmerStyle={[globalStyles.mH8, globalStyles.borderRd16]}
-          />
-        </>
-      ) : (
-        <View
-          style={[
-            globalStyles.flexColumn,
-            styles.container,
-            globalStyles.shadowLight,
-            containerStyles,
-          ]}
-        >
-          <View
+  return isLoading ? (
+    <ShimmerView
+      height={ACTUAL_HEIGHT * 0.122}
+      width={ACTUAL_WIDTH * 0.4}
+      visible={false}
+      shimmerStyle={[globalStyles.mH8, globalStyles.borderRd16]}
+    />
+  ) : (
+    <View
+      style={[
+        globalStyles.flexColumn,
+        styles.container,
+        globalStyles.shadowLight,
+        containerStyles,
+      ]}
+    >
+      <View
+        style={[
+          globalStyles.flexRowAlCenterJcSpaceBetn,
+          globalStyles.mB16,
+          headerStyle,
+        ]}
+      >
+        <View>
+          <Text
             style={[
-              globalStyles.flexRowAlCenterJcSpaceBetn,
-              globalStyles.mB16,
-              headerStyle,
+              styles.header,
+              globalStyles.ttHovesMedium14,
+              { color: colors['lightTheme'].grey },
+              headerTextStyle,
             ]}
+            ellipsizeMode="tail"
+            numberOfLines={2}
           >
-            <View>
-              <Text
-                style={[
-                  styles.header,
-                  globalStyles.ttHovesMedium14,
-                  { color: colors['lightTheme'].grey },
-                  headerTextStyle,
-                ]}
-                ellipsizeMode="tail"
-                numberOfLines={2}
-              >
-                {headerText}
-              </Text>
-              {subHeaderText && (
-                <Text
-                  style={[
-                    globalStyles.ttHovesMedium14,
-                    {
-                      color: colors['lightTheme'].grey87Opacity,
-                    },
-                    subHeaderTextStyle,
-                  ]}
-                >
-                  {subHeaderText}
-                </Text>
-              )}
-            </View>
-            {Icon}
-          </View>
-          <View style={[globalStyles.gap6]}>
+            {headerText}
+          </Text>
+          {subHeaderText && (
             <Text
               style={[
-                styles.subText,
-                globalStyles.ttHovesDemiBold20,
+                globalStyles.ttHovesMedium14,
                 {
-                  color: subTextColor,
+                  color: colors['lightTheme'].grey87Opacity,
                 },
+                subHeaderTextStyle,
               ]}
             >
-              {subText}
+              {subHeaderText}
             </Text>
-            {isShowSubSubView && subSubView}
-          </View>
+          )}
         </View>
-      )}
-    </>
+        {Icon}
+      </View>
+      <View style={[globalStyles.gap6]}>
+        <Text
+          style={[
+            styles.subText,
+            globalStyles.ttHovesDemiBold20,
+            {
+              color: subTextColor,
+            },
+          ]}
+        >
+          {subText}
+        </Text>
+        {isShowSubSubView && subSubView}
+      </View>
+    </View>
   );
 };
 

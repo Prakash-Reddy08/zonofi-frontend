@@ -1,4 +1,5 @@
 import {
+  SHARED_SVGS,
   ThemeContext,
   colors,
   fontConfig,
@@ -175,7 +176,8 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
         y === 'Catalogue Manager' ||
         y === 'Order Manager' ||
         y === 'Order Operator' ||
-        y === 'CRM User'
+        y === 'CRM User' ||
+        y === 'Finance Manager'
     );
 
   useEffect(() => {
@@ -338,7 +340,6 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
   };
 
   useEffect(() => {
-
     if (
       teamDetails?.fullName?.length > 2 &&
       teamDetails.mobileNumber?.length === 10 &&
@@ -857,32 +858,31 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
             required={item?.required}
             error={inputItem[item?.name]?.error}
           >
-
-              <InputLabel
-                id="select-label"
-                style={{
-                  fontSize: 13,
-                  ...((inputItem[item?.name] &&
-                    inputItem[item?.name]?.value?.length > 0) ||
-                  dropDownFocus
-                    ? {
-                        transform: 'translate(14px, -6px) scale(0.75)',
-                        backgroundColor: '#fff',
-                        padding: '0 2px',
-                        zIndex: 1,
-                      }
-                    : {}),
-                }}
-                shrink={
-                  (inputItem[item?.name] &&
-                    inputItem[item?.name]?.value?.length > 0) ||
-                  dropDownFocus
-                    ? true
-                    : false
-                }
-              >
-                {item?.label}
-              </InputLabel>
+            <InputLabel
+              id="select-label"
+              style={{
+                fontSize: 13,
+                ...((inputItem[item?.name] &&
+                  inputItem[item?.name]?.value?.length > 0) ||
+                dropDownFocus
+                  ? {
+                      transform: 'translate(14px, -6px) scale(0.75)',
+                      backgroundColor: '#fff',
+                      padding: '0 2px',
+                      zIndex: 1,
+                    }
+                  : {}),
+              }}
+              shrink={
+                (inputItem[item?.name] &&
+                  inputItem[item?.name]?.value?.length > 0) ||
+                dropDownFocus
+                  ? true
+                  : false
+              }
+            >
+              {item?.label}
+            </InputLabel>
 
             {item?.inputType === 'multiDropdown' && (
               <View
@@ -1122,8 +1122,8 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
   };
 
   return (
-    <View style={styles.container}>
-      <View style={[styles.flexColumn, { margin: 10, marginTop: 20 }]}>
+    <>
+      {/* <View style={[styles.flexColumn, { margin: 10, marginTop: 20 }]}>
         <Text
           style={[
             styles.text,
@@ -1144,9 +1144,9 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
             },
           ]}
         >{`${userCount} Users`}</Text>
-      </View>
-      <View style={styles.flexRow}>
-        <View style={[styles.searchContainer]}>
+      </View> */}
+      {/* <View style={styles.flexRow}> */}
+      {/* <View style={[styles.searchContainer]}>
           <Icon
             type={'feather'}
             name={'search'}
@@ -1189,80 +1189,95 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
               />
             </TouchableOpacity>
           )}
-        </View>
-        {isUserAllowedToUpdateTeamMember && (
-          <>
-            <MuiButton
-              variant="contained"
-              onClick={handleClick}
-              style={{ height: 36, width: 135, marginRight: 30 }}
-            >
-              <LinearGradient
-                colors={Object.values(theme.gradientButton)}
-                start={{ y: 0.0, x: 0.0 }}
-                end={{ y: 0.0, x: 1.0 }}
-                style={[styles.linearGradient, { height: 36, width: 135 }]}
-              >
-                <View style={[styles.button2]}>
-                  <Text style={{ color: '#fff', letterSpacing: 0 }}>
-                    + Add Member
-                  </Text>
-                </View>
-              </LinearGradient>
-            </MuiButton>
-            <Popover
-              id={id}
-              open={open}
-              anchorEl={anchorEl}
-              onClose={() => onPopOverClose()}
-              anchorOrigin={{
-                vertical: 'bottom',
-                horizontal: 'center',
-              }}
-              PaperProps={{
-                sx: {
-                  // p: 2,
-                  marginTop: 4,
-                  backgroundColor: theme?.menu?.background,
-                },
-                elevation: 3, // Android elevation
-                shadowColor: '#00000029',
-                shadowOffset: {
-                  width: 0,
-                  height: 3,
-                },
-                backgroundColor: theme?.menu?.background,
-                borderColor: theme.enableEdit ? 'transparent' : '#DFE0E0',
-                height: 'auto',
-                shadowOpacity: 0.6,
-                shadowRadius: 6,
-                borderWidth: 1,
-                borderStyle: 'solid',
-                maxWidth: 460,
-                borderRadius: 8,
-                flexDirection: 'column',
-                justifyContent: 'space-between',
-              }}
-              transformOrigin={{
-                vertical: 'top',
-                horizontal: 'center',
-              }}
-            >
-              {/* <Typography sx={{ p: 2 }}> */}
-              {isCreated ? inviteSuccessPopup() : renderTeamInvitesPopup()}
-              {/* </Typography> */}
-            </Popover>
-          </>
-        )}
-      </View>
-      <Toast
+        </View> */}
+      <>
+        <MuiButton
+          size="small"
+          variant="text"
+          onClick={handleClick}
+          style={{
+            ...theme.fontConfig.medium,
+            fontSize: '16px',
+            color: '#33A7E8',
+            boxShadow: 'none',
+            textTransform: 'none',
+          }}
+          sx={{
+            backgroundColor: 'transparent',
+            border: '1px solid transparent',
+            '.MuiButton-startIcon, .MuiButton-endIcon': {
+              marginLeft: 0,
+            },
+            '&:hover': {
+              borderRadius: '40x',
+              backgroundColor: '#e8f4fb',
+              border: '1px solid #2c9ad9',
+            },
+          }}
+          startIcon={
+            <img
+              alt="add-circle"
+              src={SHARED_SVGS.AddCircle}
+              width="12px"
+              height="12px"
+              style={{ marginTop: '2px' }}
+            />
+          }
+        >
+          Create Member
+        </MuiButton>
+        <Popover
+          id={id}
+          open={open}
+          anchorEl={anchorEl}
+          onClose={() => onPopOverClose()}
+          anchorOrigin={{
+            vertical: 'bottom',
+            horizontal: 'center',
+          }}
+          PaperProps={{
+            sx: {
+              // p: 2,
+              marginTop: 0,
+              backgroundColor: theme?.menu?.background,
+            },
+            elevation: 3, // Android elevation
+            shadowColor: '#00000029',
+            shadowOffset: {
+              width: 0,
+              height: 3,
+            },
+            backgroundColor: theme?.menu?.background,
+            borderColor: theme.enableEdit ? 'transparent' : '#DFE0E0',
+            height: 'auto',
+            shadowOpacity: 0.6,
+            shadowRadius: 6,
+            borderWidth: 1,
+            borderStyle: 'solid',
+            maxWidth: 460,
+            borderRadius: 8,
+            flexDirection: 'column',
+            justifyContent: 'space-between',
+          }}
+          transformOrigin={{
+            vertical: 'top',
+            horizontal: 'center',
+          }}
+        >
+          {/* <Typography sx={{ p: 2 }}> */}
+          {isCreated ? inviteSuccessPopup() : renderTeamInvitesPopup()}
+          {/* </Typography> */}
+        </Popover>
+      </>
+      {/* </View> */}
+      {/* <Toast
         open={toastMessage?.title?.length > 0 && toast}
         setToast={() => setToast(false)}
         showButton={false}
         title={toastMessage?.title}
         description={toastMessage?.message}
-      />
-    </View>
+      /> */}
+    </>
   );
 };
 

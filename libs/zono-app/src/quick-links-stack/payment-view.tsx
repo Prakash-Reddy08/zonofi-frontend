@@ -6,6 +6,8 @@ import { EmptyStateView, ListShimmerLoader } from '../common';
 import { useGetPayment } from '../hooks';
 import { DateRange } from '../types';
 import { PaymentCard } from './payment-card';
+import { useNavigation } from '@react-navigation/native';
+import { ZONOAPPROUTES } from '../constants';
 
 interface Props {
   dateRange: DateRange;
@@ -25,8 +27,19 @@ export const PaymentView: React.FC<Props> = ({
       datesChanged,
     });
 
+  const navigation = useNavigation();
+  const onPress = (id: string) => {
+    // @ts-ignore
+    navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+      screen: ZONOAPPROUTES.PAYMNET_DETAILS_SCREEN,
+      params: {
+        id,
+      },
+    });
+  };
+
   const renderItem = ({ item }: { item: PaymentList }) => {
-    return <PaymentCard item={item} onPress={() => {}} />;
+    return <PaymentCard item={item} onPress={onPress} />;
   };
 
   return isLoading ? (

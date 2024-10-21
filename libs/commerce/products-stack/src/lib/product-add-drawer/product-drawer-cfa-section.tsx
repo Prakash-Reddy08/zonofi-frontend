@@ -110,6 +110,7 @@ export const ProductDrawerCfaSection: React.FC<{
           flexDirection: 'column',
           overflowY: 'auto',
           padding: 10,
+          gap: 10,
         }}
       >
         {productDetails?.cfas?.map((cfa) => {

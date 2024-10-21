@@ -5,6 +5,7 @@ import {
   ImportSettingsLayout,
   WhatsAppOnboardingScreen,
 } from '../../../screens';
+import { SalesTeamScreen } from '@zonofi/seller-components';
 
 const settingsRoutes = [
   {
@@ -35,6 +36,11 @@ const settingsRoutes = [
   {
     value: ALL_ROUTES.TEAM_INVITES_LIST.path,
     element: SentTeamInviteListLayout,
+    permissions: ALL_ROUTES.TEAM_INVITES_LIST.permissions,
+  },
+  {
+    value: ALL_ROUTES.SALES_TEAM_SCREEN.path,
+    element: SalesTeamScreen,
     permissions: ALL_ROUTES.TEAM_INVITES_LIST.permissions,
   },
   // {

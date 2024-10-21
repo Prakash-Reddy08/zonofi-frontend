@@ -38,6 +38,7 @@ import { Modal } from 'react-bootstrap';
 import CartHeader from '../cart-header/cart-header';
 import { ProductSearchCard } from '@zonofi/commerce-products-stack';
 import { ToastComponent } from '@zonofi/seller-design-system';
+import { useGetCurrentChannelData } from '@zonofi/chats-common';
 
 /* eslint-disable-next-line */
 export interface ExtendedOrdersCartProps {
@@ -69,7 +70,7 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
     dispatch(closeExtendedCartModal());
     dispatch(closeCartModal());
   };
-
+  const selectedChannel = useGetCurrentChannelData();
   const [productSearch, productSearchResponse] = useGetProductsListMutation();
   const [cfaProductSearch, cfaProductSearchResponse] =
     useGetCfaProductsListMutation();
@@ -167,7 +168,10 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
       params: {
         pageNo: 1,
         pageSize: 40,
-        customerId: selectedCustomer?.id || selectedPrincipal?.inviteId,
+        customerId:
+          selectedCustomer?.id ||
+          selectedPrincipal?.inviteId ||
+          selectedChannel?.customerId,
       },
       body: {
         searchKey: searchKey,
@@ -175,7 +179,9 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
         includeDivisions: true,
         includeCollections: true,
         includeCFAs: true,
-        ...(cfaView ? { customerId: selectedCustomer?.id } : {}),
+        ...(cfaView
+          ? { customerId: selectedCustomer?.id || selectedChannel?.customerId }
+          : {}),
       },
       dispatchFilter: true,
     };

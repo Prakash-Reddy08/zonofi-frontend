@@ -67,7 +67,7 @@ export const LedgerInfoScroll: React.FC<LedgerInfoScrollProps> = () => {
         debitAmount: customer?.totalDebit || 0,
         closingBalance: customer?.closingBalance || 0,
         creditLimit: customer?.creditLimit || 0,
-        outStandingBalance: customer.outStandingBalance || 0,
+        outStandingBalance: customer?.outStandingBalance || 0,
       });
     }
   }, [summaryResponse]);

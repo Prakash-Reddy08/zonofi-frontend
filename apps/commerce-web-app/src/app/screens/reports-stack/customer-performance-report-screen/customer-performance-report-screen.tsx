@@ -1,20 +1,12 @@
 import { SuccessModal } from '@zonofi/commerce-common';
 import {
   AppliedSiftFilterView,
-  AppliedSmartFilterView,
   CustomHeader,
   Toast,
 } from '@zonofi/seller-design-system';
+import { SiftScreenEnum } from '@zonofi/seller-rtk-store';
 import {
-  CustomerByOrderValuee,
-  EpochScreenType,
-  SiftScreenEnum,
-  dispatch,
-  getEpochRangeWithScreen,
-  updateSearchKey,
-  useAppSelector,
-} from '@zonofi/seller-rtk-store';
-import {
+  PRINCIPAL_COMMERCE_APP_ROUTES,
   SHARED_SVGS,
   TableSkeleton,
   ThemeContext,
@@ -24,7 +16,6 @@ import {
   EmptyReportScreen,
   ReportHeader,
   ReportList,
-  ReportSearchCard,
   ReportSummaryCard,
   ReportType,
   ReportsBaseLayout,
@@ -35,9 +26,11 @@ import {
 import React, { useContext } from 'react';
 import './customer-performance-report-screen.scss';
 import { useCustomerPerformanceReport } from './hooks/useCustomerPerformanceReport';
-import { useLocation } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
+import { CustomerDetailsDrawer } from '@zonofi/commerce-customers-stack';
 
 export const CustomerPerformanceReportScreen: React.FC = () => {
+  const navigate = useNavigate();
   const { theme } = useContext(ThemeContext);
   const {
     lastUpdatedAt,
@@ -70,8 +63,39 @@ export const CustomerPerformanceReportScreen: React.FC = () => {
     reportData,
     tableData,
     getReportSearchResults,
+    footerData,
+    setIsCustomerDetailsDrawerOpen,
+    isCustomerDetailsDrawerOpen,
+    selectedId,
+    setSelectedId,
   } = useCustomerPerformanceReport();
 
+  console.log(reportData, 'debugging report data');
+  const newReportsData = reportData?.reportsData?.map((item) => {
+    return {
+      ...item,
+      customerName: (
+        <a
+          onClick={() => {
+            navigate(PRINCIPAL_COMMERCE_APP_ROUTES.ORDER_REPORTS);
+          }}
+        >
+          {' '}
+          {item?.customerName}
+        </a>
+      ),
+    };
+  });
+
+  const updatedReportData = {
+    reportsData: newReportsData,
+    searchData: reportData?.reportSearchData,
+    reportEnterData: reportData?.reportEnterData,
+  };
+
+  const newTableData =
+    tableData?.length > 0 ? [...newReportsData, footerData] : [];
+  console.log('debugging new table data', selectedId);
 
   return (
     <ReportsBaseLayout>
@@ -91,7 +115,7 @@ export const CustomerPerformanceReportScreen: React.FC = () => {
         <div className="customer-performance-report-custom-header">
           <CustomHeader
             left={[]}
-            right={['filter', 'scheduler', 'break', 'pagination']}
+            right={['filter', 'break', 'pagination']}
             pagination={{
               startRecord: showSearchedResults
                 ? onEnterPagination?.startRecord
@@ -133,20 +157,20 @@ export const CustomerPerformanceReportScreen: React.FC = () => {
         <AppliedSiftFilterView
           extraJSXElements={{
             left: [
-              <div
-                className="schedule-report-button"
-                onClick={() => {
-                  setDrawerOpen(true);
-                }}
-              >
-                <img src={SHARED_SVGS.ScheduleIcon} alt="" />
-                <div
-                  style={theme.fontConfig.semiBold}
-                  className="schedule-report-text"
-                >
-                  Schedule Report
-                </div>
-              </div>,
+              // <div
+              //   className="schedule-report-button"
+              //   onClick={() => {
+              //     setDrawerOpen(true);
+              //   }}
+              // >
+              //   <img src={SHARED_SVGS.ScheduleIcon} alt="" />
+              //   <div
+              //     style={theme.fontConfig.semiBold}
+              //     className="schedule-report-text"
+              //   >
+              //     Schedule Report
+              //   </div>
+              // </div>,
             ],
           }}
         />
@@ -160,12 +184,17 @@ export const CustomerPerformanceReportScreen: React.FC = () => {
             <EmptyReportScreen />
           ) : (
             <ReportList
-              reportsData={tableData ?? []}
+              reportsData={newTableData ?? []}
               setSortBy={setSortBy}
               sortDirection={sortDirection}
               setSortDirection={setSortDirection}
               columnConfig={reportColumnConfig}
               startRecord={pagination?.startRecord}
+              reportType={ReportType.CUSTOMER_PERFORMANCE_REPORT}
+              setSelectedId={(id: string) => {
+                setSelectedId(id)
+                setIsCustomerDetailsDrawerOpen(true)
+              }}
             />
           )}
         </div>
@@ -200,6 +229,11 @@ export const CustomerPerformanceReportScreen: React.FC = () => {
               toastType={toastMsg.toastType}
             />
           )}
+        />
+        <CustomerDetailsDrawer
+          open={isCustomerDetailsDrawerOpen}
+          closeDrawer={() => setIsCustomerDetailsDrawerOpen(false)}
+          selectedId={selectedId}
         />
         <SuccessModal
           open={successModal.open}

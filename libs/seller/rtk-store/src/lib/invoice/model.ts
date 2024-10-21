@@ -745,7 +745,7 @@ export interface createDispatchNoteReq {
   destinationZipCode?: string;
   destinationAddress?: string;
   termsOfDelivery?: string;
-  orderIds?: string[];
+  orderIds?: number[];
   invoiceIds?: string[];
   deliveryDate?: string;
 }
@@ -846,7 +846,7 @@ export interface DispatchList {
   destinationAddress: string;
   termsOfDelivery: string;
   orderIds: string[];
-  docs: string;
+  docs: Docs;
   invoiceId?: string;
   deliveryDate: string;
 }

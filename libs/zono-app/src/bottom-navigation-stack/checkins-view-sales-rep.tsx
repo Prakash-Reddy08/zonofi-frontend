@@ -21,10 +21,12 @@ import {
 import { Divider } from 'react-native-paper';
 import { SVGS } from '../assets';
 import { Avatar, EmptyStateView, ListShimmerLoader, Text } from '../common';
-import { Strings } from '../constants';
+import { ACTUAL_WIDTH, Strings } from '../constants';
 import { colors, globalStyles } from '../styles';
 import { HeaderWithSub } from './header-with-sub';
 import { DateRange, InviteUserType } from '../types';
+import { useCustomerCheckinList } from '../hooks';
+import { getCalculatedAmount } from '@zonofi/common';
 
 interface CheckInsViewProps {
   navigate: (id: string) => void;
@@ -42,10 +44,6 @@ export const CheckInsView: React.FC<CheckInsViewProps> = ({
   dateRange,
 }) => {
   const [refreshing, setRefreshing] = React.useState(false);
-  const [checkinsData, setCheckinsData] = React.useState<VisitResponse[]>([]);
-  const { inviteId } = useAppSelector(getUserData);
-  const workspaceId = useAppSelector(getWorkspaceId);
-
   const onRefresh = React.useCallback(() => {
     setRefreshing(true);
     setTimeout(() => {
@@ -53,65 +51,23 @@ export const CheckInsView: React.FC<CheckInsViewProps> = ({
     }, 2000);
   }, []);
 
-  const [fetchVisits, visitsResponse] = useLazyGetVisitsQuery();
-  const [fetchOrdersPlacedBySalesMan, ordersPlacedBySalesManRes] =
-    useGetOrdersPlacedBySalesManForCustomerMutation();
   const isSales = useGetLoggedInUserType() === InviteUserType.SALES_LOWER;
-
-  React.useEffect(() => {
-    if (inviteId) {
-      fetchVisits({
-        startDate: moment(dateRange?.startDate?.toString()).format().toString(),
-        endDate: moment(dateRange?.endDate?.toString()).format().toString(),
-        teamMemberId: inviteId,
-        sellerWorkspaceId: workspaceId,
-        isSeller: !isSales,
-      });
-
-      fetchOrdersPlacedBySalesMan({
-        ...(isSales ? { teamMemberId: inviteId } : {}),
-        sellerWorkspaceId: workspaceId,
-        startDate: moment(dateRange?.startDate).format('YYYY-MM-DD'),
-        endDate: moment(dateRange?.endDate).format('YYYY-MM-DD'),
-      });
-    }
-  }, [inviteId, dateRange, isSales]);
-
-  React.useEffect(() => {
-    if (visitsResponse.isSuccess) {
-      const data = [...(visitsResponse.data || [])];
-      setCheckinsData(
-        data.sort(
-          (a, b) =>
-            new Date(b?.updatedDate)?.getTime() -
-            new Date(a?.updatedDate).getTime()
-        )
-      );
-    }
-  }, [visitsResponse]);
-
-  const renderItem = React.useCallback(
-    ({ item }: { item: VisitResponse }) => {
-      const ordersCount =
-        ordersPlacedBySalesManRes?.data?.find(
-          (data) => data?.customerId === item?.customerId
-        )?.ordersPlaced || '-';
-      return (
-        <VisitListItem
-          item={item}
-          ordersCount={ordersCount}
-          isSales={isSales}
-        />
-      );
-    },
-    [ordersPlacedBySalesManRes]
+  const { response } = useCustomerCheckinList(
+    dateRange as DateRange,
+    refreshing
   );
 
-  return visitsResponse?.isLoading ? (
+  const renderItem = React.useCallback(({ item }: { item: VisitResponse }) => {
+    return <VisitListItem item={item} isSales={isSales} />;
+  }, []);
+
+  return response?.isLoading ||
+    response?.isFetching ||
+    response?.isUninitialized ? (
     <ListShimmerLoader paddingTop={paddingTop} />
   ) : headerTransparentOnScroll ? (
     <AnimatedFlashList
-      data={checkinsData}
+      data={response.data?.visits || []}
       showsVerticalScrollIndicator={false}
       estimatedItemSize={100}
       contentContainerStyle={{
@@ -136,8 +92,8 @@ export const CheckInsView: React.FC<CheckInsViewProps> = ({
       )}
       renderItem={renderItem}
       ListEmptyComponent={() =>
-        !(visitsResponse?.isUninitialized || visitsResponse?.isLoading) &&
-        _.isEmpty(visitsResponse?.data) && (
+        !(response?.isUninitialized || response?.isLoading) &&
+        _.isEmpty(response?.data?.visits) && (
           <EmptyStateView
             icon={<SVGS.NoProduct />}
             headerText={Strings.NO_VISITS_FOUND}
@@ -147,11 +103,10 @@ export const CheckInsView: React.FC<CheckInsViewProps> = ({
       refreshControl={
         <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
       }
-      extraData={ordersPlacedBySalesManRes}
     />
   ) : (
     <FlashList
-      data={checkinsData}
+      data={response.data?.visits || []}
       showsVerticalScrollIndicator={false}
       estimatedItemSize={100}
       contentContainerStyle={{
@@ -162,8 +117,8 @@ export const CheckInsView: React.FC<CheckInsViewProps> = ({
       }}
       renderItem={renderItem}
       ListEmptyComponent={() =>
-        !(visitsResponse?.isUninitialized || visitsResponse?.isLoading) &&
-        _.isEmpty(visitsResponse?.data) && (
+        !(response?.isUninitialized || response?.isLoading) &&
+        _.isEmpty(response?.data?.visits) && (
           <EmptyStateView
             icon={<SVGS.NoProduct />}
             headerText={Strings.NO_VISITS_FOUND}
@@ -173,22 +128,21 @@ export const CheckInsView: React.FC<CheckInsViewProps> = ({
       refreshControl={
         <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
       }
-      extraData={ordersPlacedBySalesManRes}
     />
   );
 };
 
 interface VisitListItemProps {
   item: VisitResponse;
-  ordersCount: string;
   isSales: boolean;
 }
 
-const VisitListItem: React.FC<VisitListItemProps> = ({
-  item,
-  ordersCount,
-  isSales,
-}) => {
+const VisitListItem: React.FC<VisitListItemProps> = ({ item, isSales }) => {
+  const ordersCount = item?.activities?.orders?.length || 0;
+  const paymentCollected = item?.activities?.payments?.reduce(
+    (acc, value) => acc + (value?.amountPaid || 0),
+    0
+  );
   return (
     <Pressable
       onPress={() => {}}
@@ -210,6 +164,7 @@ const VisitListItem: React.FC<VisitListItemProps> = ({
             globalStyles.flexRowAlCenter,
             globalStyles.gap8,
             globalStyles.mB12,
+            globalStyles.flexWrap,
           ]}
         >
           <Avatar
@@ -233,36 +188,45 @@ const VisitListItem: React.FC<VisitListItemProps> = ({
       <View style={[!isSales && styles.customerContainer]}>
         <View style={[globalStyles.flexRowAlCenter]}>
           <Avatar
-            title={item.workspaceInfo?.spaceName || ''}
+            title={item.customerDetails?.companyName || ''}
             size={36}
             labelStyles={[globalStyles.ttHovesMedium12]}
           />
-          <View style={[globalStyles.flexColumnAlFlexStart, globalStyles.pL8]}>
+          <View
+            style={[
+              globalStyles.flexColumnAlFlexStart,
+              globalStyles.pL8,
+            ]}
+          >
             <Text
               style={[
                 globalStyles.ttHovesMedium16,
-                { color: colors['lightTheme'].primaryTextBlack },
+                globalStyles.flex60Percent,
+                {
+                  color: colors['lightTheme'].primaryTextBlack,
+                  maxWidth: ACTUAL_WIDTH * 0.7,
+                },
               ]}
             >
-              {item?.workspaceInfo?.spaceName
-                ? startCase(camelCase(item?.workspaceInfo?.spaceName))
+              {item?.customerDetails?.companyName
+                ? startCase(camelCase(item?.customerDetails?.companyName))
                 : '-'}
             </Text>
             <Text
               style={[
                 globalStyles.ttHovesMedium12,
-
-                { color: colors['lightTheme'].textSecondary },
+                {
+                  color: colors['lightTheme'].textSecondary,
+                  maxWidth: ACTUAL_WIDTH * 0.7,
+                },
               ]}
             >
-              {item?.workspaceInfo?.address
+              {item?.customerDetails?.physicalAddress
                 ? startCase(
                     camelCase(
-                      `${item?.workspaceInfo?.address?.city || ''}, ${
-                        item?.workspaceInfo?.address?.postcode || ''
-                      }, ${item?.workspaceInfo?.address?.state || ''}, ${
-                        item?.workspaceInfo?.address?.country || ''
-                      }`
+                      Object.values(
+                        item?.customerDetails?.physicalAddress
+                      ).join(' ')
                     )
                   )
                 : '-'}
@@ -299,7 +263,7 @@ const VisitListItem: React.FC<VisitListItemProps> = ({
           />
           <HeaderWithSub
             header="Collection"
-            sub={'-'}
+            sub={getCalculatedAmount(paymentCollected?.toString() || '0')}
             headerFontStyle={[
               globalStyles.ttHovesMedium12,
               { color: colors['lightTheme'].textSecondary },

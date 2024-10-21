@@ -4,7 +4,7 @@ import {
   OrderStatusEnum,
   PnGcmMessageType,
 } from '../helpers';
-import { ChatActionType } from '@zonofi/common';
+import { ChatActionType, MessageEnvelope } from '@zonofi/common';
 
 interface ImageParameter {
   type: 'image';
@@ -248,6 +248,7 @@ export interface ActionDrawer {
   tab?: number;
   onClickNavigation?: () => void;
   channelId?: string;
+  msgEnvolope?: MessageEnvelope;
 }
 
 export interface BotMessage {

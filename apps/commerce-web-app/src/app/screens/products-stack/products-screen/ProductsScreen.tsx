@@ -207,6 +207,7 @@ export const ProductsScreen: React.FC = () => {
      postCart({
        sellerWorkspaceId: selectedPrincipal?.sellerId,
        body: {
+         source: "manual",
          customerId: selectedPrincipal?.inviteId || selectedCustomer?.id,
          sellerWorkspaceId: selectedPrincipal?.sellerId,
          lines: selectedRows.map((row) => ({

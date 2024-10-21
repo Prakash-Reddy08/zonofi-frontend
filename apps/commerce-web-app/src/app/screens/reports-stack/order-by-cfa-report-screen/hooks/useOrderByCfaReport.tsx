@@ -22,7 +22,7 @@ import {
   ReportSearchCard,
 } from '@zonofi/commerce-reports-stack';
 import moment from 'moment';
-import { useContext, useEffect } from 'react';
+import { useContext, useEffect, useState } from 'react';
 import _ from 'lodash';
 
 export const useOrderByCfaReport = () => {
@@ -48,8 +48,13 @@ export const useOrderByCfaReport = () => {
 
   const [supplyTrackerFilterAPI] = useSupplyTrackerReportFilterMutation();
 
+  const [isProductDetailsDrawerOpen, setIsProductDetailsDrawerOpen] =
+    useState(false);
+  const [selectedId, setSelectedId] = useState('');
+
   const fetchReport = (type?: string) => {
     const cfaIds = appliedSiftFilters?.fulfillments;
+    const tags = appliedSiftFilters?.tags;
 
     const apiRequest =
       type === 'search'
@@ -67,17 +72,19 @@ export const useOrderByCfaReport = () => {
         pageNumber: pageNo,
         orderBy: [
           {
-            column: sortBy,
+            column: sortBy?.toLowerCase(),
             order: sortDirection,
           },
         ],
         ...(type === 'search' || type === 'enter'
           ? { searchKey: searchText }
           : {}),
-        filters: {
-          cfaIds: cfaIds,
-          slot: '',
-        },
+        cfaIds: cfaIds,
+        slot: tags,
+        // filters: {
+        //   cfaIds: cfaIds,
+        //   slot: '',
+        // },
       });
   };
 
@@ -157,7 +164,7 @@ export const useOrderByCfaReport = () => {
 
   const lastUpdatedAt = reportResponse?.data?.updatedAt
     ? convertUTCToIST(reportResponse?.data?.updatedAt)
-    : ''
+    : '';
 
   const reportId = '';
 
@@ -229,5 +236,9 @@ export const useOrderByCfaReport = () => {
     theme,
     filters,
     isSearchShow,
+    isProductDetailsDrawerOpen,
+    selectedId,
+    setSelectedId,
+    setIsProductDetailsDrawerOpen,
   };
 };

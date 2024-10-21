@@ -15,6 +15,7 @@ interface ProductCatalogueProps {
   onDecrement: (item: LineInOrder) => any;
   onIncrement: (item: LineInOrder) => any;
   onAddToCart: (item: CatalogListData) => any;
+  onDelete: (item: LineInOrder) => any;
   buttonText: string;
 }
 
@@ -24,6 +25,7 @@ export const ProductCatalogue: React.FC<ProductCatalogueProps> = ({
   onAddToCart,
   onDecrement,
   onIncrement,
+  onDelete,
   buttonText,
 }) => {
   const { theme } = useContext(ThemeContext);
@@ -65,23 +67,29 @@ export const ProductCatalogue: React.FC<ProductCatalogueProps> = ({
           </div>
           <div className="product_add_to_cart">
             {item?.isAddedToCart ? (
-              <Button
-                disableRipple
-                disableFocusRipple
-                disableElevation
-                sx={{ all: 'unset' }}
-                className={`${btnDisabled && ' qtn_btn_disabled '} qtn_btn`}
-              >
+              <div className="product_add_to_cart_qty_btn">
                 <img
-                  src={SVGS.MinusIconWhite}
-                  onClick={() => onDecrement(item?.lineInOrder)}
+                  src={SVGS.DeleteIcon}
+                  onClick={() => onDelete(item?.lineInOrder)}
                 />
-                {item?.addedQty}
-                <img
-                  src={SVGS.PlusIconWhite}
-                  onClick={() => onIncrement(item?.lineInOrder)}
-                />
-              </Button>
+                <Button
+                  disableRipple
+                  disableFocusRipple
+                  disableElevation
+                  sx={{ all: 'unset' }}
+                  className={`${btnDisabled && ' qtn_btn_disabled '} qtn_btn`}
+                >
+                  <img
+                    src={SVGS.MinusIconWhite}
+                    onClick={() => onDecrement(item?.lineInOrder)}
+                  />
+                  {item?.addedQty}
+                  <img
+                    src={SVGS.PlusIconWhite}
+                    onClick={() => onIncrement(item?.lineInOrder)}
+                  />
+                </Button>
+              </div>
             ) : (
               <Button
                 disableRipple
@@ -96,6 +104,11 @@ export const ProductCatalogue: React.FC<ProductCatalogueProps> = ({
             )}
           </div>
         </div>
+        {item?.moqError && (
+          <span style={theme.fontConfig.regular} className="catalog_moq_error">
+            Qty cannot be less than MOQ
+          </span>
+        )}
       </div>
     );
   });

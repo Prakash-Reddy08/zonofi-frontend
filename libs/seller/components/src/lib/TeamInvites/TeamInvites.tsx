@@ -1,4 +1,4 @@
-import React, { useContext, useState } from 'react';
+import React, { useCallback, useContext, useEffect, useState } from 'react';
 import { ActivityIndicator, View, Text } from 'react-native';
 import {
   ThemeContext,
@@ -12,6 +12,9 @@ import {
   getWorkspaceId,
   getUserData,
   getTeamMembers,
+  dispatch,
+  updateSearchKey,
+  getSearchKey,
 } from '@zonofi/seller-rtk-store';
 import { TeamInvitesHeader } from './TeamInvitesHeader';
 import { TeamInvitesList } from './TeamInviteList';
@@ -19,13 +22,15 @@ import {
   UseTableConfigSelector,
   useGetIsUserPermitted,
 } from '@zonofi/seller-utilities';
-import { Toast } from '@zonofi/seller-design-system';
+import { CustomHeader, Toast } from '@zonofi/seller-design-system';
+import { debounce } from 'lodash';
 interface TeamInvitesProps {}
 
 export const TeamInvites: React.FC<TeamInvitesProps> = () => {
   const [searchInput, setSearchInput] = useState('');
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+  const searchKey = useAppSelector(getSearchKey);
   const columnConfig = UseTableConfigSelector('TeamInvites');
   const workspaceId = useAppSelector(getWorkspaceId);
   const [fetchTeamMembers, teamMembersResponse] =
@@ -98,6 +103,50 @@ export const TeamInvites: React.FC<TeamInvitesProps> = () => {
 
   const teamsList = isSearchEnter ? filteredTeamMember : getSortedList();
 
+  const getAddNewMemberButton = () => {
+    return (
+      <TeamInvitesHeader
+        setSearchInput={setSearchInput}
+        userCount={teamMembers?.length ?? 0}
+        handleKeyDown={handleKeyDown}
+        // temMemberId={}
+        handleSearchInput={() => {
+          setSearchInput('');
+          setFilteredTeamMembers([]);
+          setIsSearchEnter(false);
+        }}
+        searchInput={searchInput}
+      />
+    );
+  };
+
+  const debounceSearch = useCallback(
+    debounce((searchKey) => {
+      fetchTeamMembers({
+        workspaceId,
+        includeInactive: true,
+        includePendingInvites: true,
+        includeTeamCustomersMapping: true,
+        searchKey: searchKey,
+      });
+    }, 1000),
+    [searchKey]
+  );
+
+  useEffect(() => {
+    if (searchKey !== '') {
+      debounceSearch(searchKey);
+    }
+
+    if (searchKey?.length === 0) {
+      fetchTeams();
+    }
+
+    return () => {
+      debounceSearch.cancel();
+    };
+  }, [searchKey]);
+
   return (
     <LinearGradientCard
       colors={Object.values(theme.table.linearGradient)}
@@ -118,19 +167,31 @@ export const TeamInvites: React.FC<TeamInvitesProps> = () => {
           'Create and efficiently manage teams for streamlined collaboration.'
         }
       /> */}
-
-      <TeamInvitesHeader
-        setSearchInput={setSearchInput}
-        userCount={teamMembers?.length ?? 0}
-        handleKeyDown={handleKeyDown}
-        // temMemberId={}
-        handleSearchInput={() => {
-          setSearchInput('');
-          setFilteredTeamMembers([]);
-          setIsSearchEnter(false);
-        }}
-        searchInput={searchInput}
-      />
+      <div style={{ padding: '0px 16px' }}>
+        <CustomHeader
+          left={['heading']}
+          right={
+            isUserAllowedToUpdateTeamMember
+              ? ['search', 'break', 'other']
+              : ['search']
+          }
+          heading={{ text: 'My Team', fontSize: 16 }}
+          subHeading={{
+            text: `${teamMembers?.length ?? 0} Users`,
+            fontSize: 12,
+          }}
+          subHeaderRight={true}
+          search={{
+            placeholderText: 'Search by name and Mobile Number',
+            onCancelSearch: () => {
+              dispatch(updateSearchKey(''));
+            },
+          }}
+          extraJSXElements={
+            isUserAllowedToUpdateTeamMember ? [getAddNewMemberButton()] : null
+          }
+        />
+      </div>
       {teamMembersResponse?.isLoading ? (
         <View
           // @ts-ignore

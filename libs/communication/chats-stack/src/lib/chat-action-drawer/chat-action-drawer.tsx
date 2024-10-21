@@ -28,6 +28,7 @@ import {
   ChatDrawerForSendTemplate,
   ChatDrawerForCreateCampaign,
   ChatActionSendPriceListDrawer,
+  ChatActionMessageInfoDrawer,
 } from './drawers';
 import './chat-action-drawer.scss';
 import { ChatActionType, MessagePayload, MessageType } from '@zonofi/common';
@@ -35,7 +36,15 @@ import { usePublishMessage } from '@zonofi/chats-common';
 import CreateDispatchNote from './drawers/create-dispatch-note/create-dispatch-note';
 import { DispatchNoteDetailDrawer } from '@zonofi/shared';
 
-export const ChatActionDrawer: React.FC = () => {
+interface ChatActionDrawerProps {
+  getCartSummary?: () => void;
+  cartCount: number
+}
+
+export const ChatActionDrawer: React.FC<ChatActionDrawerProps> = ({
+  getCartSummary,
+  cartCount
+}) => {
   const pubnub = usePubNub();
   const { publishMessage, publishBotMessage } = usePublishMessage();
   const channel = useAppSelector(getCurrentChannel);
@@ -59,6 +68,7 @@ export const ChatActionDrawer: React.FC = () => {
     onSuccess?: () => void
   ) => {
     console.log('atleast i am here', type, data, text, isBot, onSuccess);
+    
     try {
       const messageId = uuid.v4() as string;
 
@@ -136,7 +146,13 @@ export const ChatActionDrawer: React.FC = () => {
     case ChatActionType.CREATE_INVOICE_ACTION:
       return <ChatActionCreateInvoiceDrawer />;
     case ChatActionType.SEND_ORDERS:
-      return <ChatDrawerForCreateOrder publishMessage={onPublishMessage} />;
+      return (
+        <ChatDrawerForCreateOrder
+          publishMessage={onPublishMessage}
+          getCartSummary={getCartSummary}
+          cartCount={cartCount}
+        />
+      );
     case ChatActionType.SEND_LEDGER:
       return <ChatActionsLedgersDrawer publishMessage={onPublishMessage} />;
     case ChatActionType.SEND_CAMPAIGNS:
@@ -174,6 +190,8 @@ export const ChatActionDrawer: React.FC = () => {
           onClose={() => dispatch(closeChatActionDrawer())}
         />
       );
+    case ChatActionType.MESSAGE_INFO:
+      return <ChatActionMessageInfoDrawer />;
     default:
       return null;
   }

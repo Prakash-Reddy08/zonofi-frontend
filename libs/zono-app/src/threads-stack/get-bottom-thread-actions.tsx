@@ -4,6 +4,8 @@ import {
   ChannelTypeEnum,
   IssueRole,
   LoggedInUserType,
+  dispatch,
+  updateModalNumber,
 } from '@zonofi/seller-rtk-store';
 import { hasValue } from '../helpers';
 import { colors } from '../styles';
@@ -28,7 +30,6 @@ interface CreateBottomThreadOptionsParams {
   isLoading: boolean;
   infoLoader: boolean;
   issueRoleLoading?: boolean;
-  setModalNum: (modalNum: number) => void;
   ChangeMemberRole: (role: string) => void;
   handleViewInfo: () => void;
   handleIssueThreadRole?: (type: IssueRole, id: string) => void;
@@ -43,7 +44,6 @@ export const createBottomThreadOptions = ({
   isLoading,
   infoLoader,
   issueRoleLoading,
-  setModalNum,
   ChangeMemberRole,
   handleViewInfo,
   handleIssueThreadRole,
@@ -95,9 +95,7 @@ export const createBottomThreadOptions = ({
     addAction(
       <SVGS.RemoveThread />,
       Strings.REMOVE_THREAD,
-      () => {
-        setModalNum(2);
-      },
+      () => dispatch(updateModalNumber(2)),
       colors['lightTheme'].red70Opacity,
       false
     );
@@ -136,16 +134,12 @@ export const createBottomThreadOptions = ({
     const isIssueRoleAssigned =
       memberSelected?.issueRole === IssueRole.ASSIGNED;
     addAction(
-      isIssueRoleAssigned ? (
-        <SVGS.RemoveThread />
-      ) : (
-        <SVGS.MakeAsAdmin />
-      ),
+      isIssueRoleAssigned ? <SVGS.RemoveThread /> : <SVGS.MakeAsAdmin />,
       isIssueRoleAssigned ? Strings.REMOVE_FROM_ISSUE : Strings.ASSIGN_TO_ISSUE,
       () => {
         handleIssueThreadRole(
           memberSelected?.issueRole,
-          memberSelected?.inviteId,
+          memberSelected?.inviteId
         );
       },
       isIssueRoleAssigned

@@ -1,3 +1,29 @@
 export type ThreadInfo =
   | undefined
   | { threadId: string; timetoken: string; latestMessageTimeToken: string };
+
+export type TemplateKeys =
+  | 'billed_order'
+  | 'order_confirmed_seller'
+  | 'order_submitted'
+  | 'order_modified'
+  | 'new_order_created'
+  | 'payment_request_with_invoices'
+  | 'payment_request_with_amount'
+  | 'payment_confirmation'
+  | 'invoice_list'
+  | 'payment_received'
+  | 'campaign'
+  | 'media'
+  | 'dispatch'
+  | 'unknown';
+
+export type TemplateButtonKeys =
+  | 'view_order'
+  | 'upload_invoice'
+  | 'view_invoice'
+  | 'download_invoice'
+  | 'confirm_payment'
+  | 'reject_payment'
+  | 'review_invoice'
+  | 'view_dispatch';

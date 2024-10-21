@@ -127,6 +127,7 @@ export const ThreadSummary: React.FC = () => {
         pageSize: 2,
         sellerWorkspaceId: selectedPrincipal.sellerId,
         includeSettlement: false,
+        inviteIds: channel?.customerId,
       });
     }
   }, [channel?.id, channel?.customerId]);

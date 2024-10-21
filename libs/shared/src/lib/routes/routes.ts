@@ -135,8 +135,11 @@ export const ALL_ROUTES: any = {
     permissions: ['channel_write'],
   },
   TEAM_INVITES_LIST: {
-    path: '/admin/team/members/list',
+    path: '/admin/team-members',
     permissions: ['team_member_read'],
+  },
+  SALES_TEAM_SCREEN: {
+    path: '/admin/team-members/details',
   },
   HIERARCHY_CREATE: {
     path: '/admin/hierarchy/create',

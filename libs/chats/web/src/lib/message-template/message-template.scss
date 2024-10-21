@@ -78,6 +78,10 @@
     .file-container {
       gap: 4px;
       word-wrap: break-word;
+
+      .document-title {
+        line-break: anywhere;
+      }
     }
   }
 
@@ -158,5 +162,21 @@
         padding: 16px;
       }
     }
+  }
+
+  .message-failure {
+    gap: 5px;
+    padding: 0px 12px;
+    padding-bottom: 8px;
+    display: flex;
+    align-items: center;
+  }
+
+  .message-failure-icon {
+    width: 12px;
+  }
+
+  .message-failure-text {
+    color: #bd2d09;
   }
 }
