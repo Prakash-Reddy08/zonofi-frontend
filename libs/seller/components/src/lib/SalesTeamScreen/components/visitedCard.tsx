@@ -226,9 +226,9 @@ const VisitedCard = (props: VisitedCarsProps) => {
                     color: '#151515',
                   }}
                 >
-                  {`${moment(payment.paymentDate).utc().format(
-                    'h:mm A'
-                  )} Payment Collected`}
+                  {`${moment(payment.paymentDate)
+                    .utc()
+                    .format('h:mm A')} Payment Collected`}
                 </span>
                 <span>
                   <span
@@ -415,6 +415,11 @@ const VisitedCard = (props: VisitedCarsProps) => {
                     width: '130px',
                     onClick: () => {
                       setModifyLocation('');
+                      setUpdatedLatLng({
+                        name: '',
+                        id: '',
+                        latLng: { lat: null, lng: null },
+                      });
                     },
                   }}
                 />
