@@ -13,10 +13,7 @@ const ZotokLocation = {
 };
 export const useGoogleMap = (): UseGoogleMapState => {
   const [geoAddressOption, setGeoAddress] = useState([]);
-  const [movePin, setMovePin] = useState<{ lat: number; lng: number }>();
-  const [markerPosition, setMarkerPosition] = React.useState({
-    ...ZotokLocation,
-  });
+  const [movePin, setMovePin] = useState<{ lat: number; lng: number }>(ZotokLocation);
 
   const { isLoaded } = useJsApiLoader({
     id: 'google-map-script',
@@ -70,34 +67,26 @@ export const useGoogleMap = (): UseGoogleMapState => {
     }
   };
 
-  const handleMarkerDragEnd = useCallback(() => {
+  const onDragEnd = useCallback(()=>{
     const newCenter = map?.getCenter();
     if (newCenter) {
       const newLat = newCenter.lat();
       const newLng = newCenter.lng();
-      setMarkerPosition({ lat: newLat, lng: newLng });
+      getGeoLocation(newLat, newLng);
     }
-  }, [map]);
-
-  const onDragEnd = () => {
-    getGeoLocation(markerPosition.lat, markerPosition.lng);
-  };
+  },[map]);
 
   useEffect(()=>{
-    getGeoLocation(markerPosition.lat, markerPosition.lng);
+    getGeoLocation(ZotokLocation.lat, ZotokLocation.lng);
   },[])
-
-  console.log("🚀 ~ useGoogleMap ~ ZotokLocation:", ZotokLocation)
 
   return {
     isLoaded,
     ZotokLocation,
     mapOptions,
     geoAddressOption,
-    markerPosition,
     movePin,
     setMovePin,
-    handleMarkerDragEnd,
     getGeoLocation,
     onLoad,
     onUnmount,

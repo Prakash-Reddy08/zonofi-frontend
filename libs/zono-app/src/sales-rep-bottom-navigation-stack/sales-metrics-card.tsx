@@ -32,7 +32,8 @@ export const SalesMetricsCard: React.FC<Props> = ({
   showClockinModal,
 }) => {
   const navigation = useNavigation();
-  const { inviteId: customerId, workspaceId } = useAppSelector(getUserData);
+  const { inviteId: customerId = '', workspaceId = '' } =
+    useAppSelector(getUserData);
   const [fetchAmountCollected, amountCollectedRes] =
     useLazyGetAmountCollectedBySalesManQuery();
   const [fetchOrdersPlaced, ordersPlacedRes] =
@@ -40,7 +41,7 @@ export const SalesMetricsCard: React.FC<Props> = ({
   const [fetchVisits, visitsResponse] = useLazyGetVisitsQuery();
   const isSales = useGetLoggedInUserType() === InviteUserType.SALES_LOWER;
 
-  const addZeroIfNeeded = (number) => {
+  const addZeroIfNeeded = (number: number) => {
     if (number >= 1 && number <= 9) {
       return '0' + number;
     } else {
@@ -92,7 +93,9 @@ export const SalesMetricsCard: React.FC<Props> = ({
     },
     {
       label: Strings.ORDERS_PLACED,
-      value: addZeroIfNeeded(ordersPlacedRes.data?.[0]?.ordersPlaced) ?? 0,
+      value: addZeroIfNeeded(
+        Number(ordersPlacedRes.data?.[0]?.ordersPlaced || '0')
+      ),
       textColor: colors['lightTheme'].textFour,
       icon: <SVGS.OrdersPlaced />,
     },

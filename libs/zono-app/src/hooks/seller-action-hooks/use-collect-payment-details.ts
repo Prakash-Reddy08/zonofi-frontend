@@ -20,7 +20,7 @@ import { getPresignedUrl, usePublishMessage } from '@zonofi/chats-common';
 import { v4 as uuidv4 } from 'uuid';
 import moment from 'moment';
 import { useNavigation } from '@react-navigation/native';
-import { isEmpty, isNull } from 'lodash';
+import { isEmpty, isNull, isUndefined } from 'lodash';
 import { Media, MessagePayload, MessageType, UploadToS3 } from '@zonofi/common';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import { Encoding, Strings, ZONOAPPROUTES } from '../../constants';
@@ -44,9 +44,14 @@ const getValueOrNA = (value: string | undefined) =>
   value && value.trim() !== '' ? value : 'N.A.';
 
 const getValueOrEmptyDate = (dateValue: string | undefined) => {
-  return dateValue && dateValue.trim() !== ''
-    ? moment(dateValue).format('DD/MM/YYYY')
-    : 'N.A.';
+  if (
+    isEmpty(dateValue) ||
+    isUndefined(dateValue) ||
+    isNaN(new Date(dateValue).getTime())
+  ) {
+    return 'N.A.';
+  }
+  return dateValue;
 };
 
 const getPaymentModeName = (type: string | undefined): string => {
@@ -193,7 +198,6 @@ export const useCollectPaymentDetails = (
 
     if (!isInvalidResponse) {
       const { paymentMode = '', paymentType = '' } = res;
-
       setSelectedPaymentMode(paymentMode);
       dispatch(
         updateExtraData({
@@ -403,11 +407,6 @@ export const useCollectPaymentDetails = (
         case Strings.PAYMENT_MODE:
           payload.paymentMode = value?.toLowerCase();
           break;
-        case Strings.PAYMENT_DATE:
-          payload.paymentDate = value
-            ? moment(value, 'DD/MM/YYYY').toISOString()
-            : '';
-          break;
         case Strings.AMOUNT_PAID:
           payload.amountPaid = parseFloat(value) || 0;
           payload.allocatedAmount = parseFloat(value) || 0;
@@ -429,6 +428,9 @@ export const useCollectPaymentDetails = (
           break;
         case Strings.BANK_ACCOUNT_NUMBER:
           payload.bankAccountNumber = value;
+          break;
+        case Strings.PAYMENT_DATE:
+          payload.paymentDate = `${value}.000Z`;
           break;
         case Strings.INSTRUMENT_NUMBER:
           if (value) {

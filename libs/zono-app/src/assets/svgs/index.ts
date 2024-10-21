@@ -291,6 +291,7 @@ import GreenTickXS from './green_tick_sx.svg';
 import ExternalLinkXS from './external_link_xs.svg';
 import DangerXS from './danger_xs.svg';
 import PaymentActivity from './payment_activity.svg';
+import LocationBlueXS from './location-blue-xs.svg';
 
 export const SVGS = {
   MoneyBag: MoneyBag,
@@ -590,4 +591,5 @@ export const SVGS = {
   GreenTickXS,
   ExternalLinkXS,
   DangerXS,
+  LocationBlueXS,
 };

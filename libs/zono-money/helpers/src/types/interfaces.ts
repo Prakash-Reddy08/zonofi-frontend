@@ -122,6 +122,7 @@ export interface OrderDataLine {
   discount?: number;
   tax?: number;
   taxCategory?: string;
+  moqError?: boolean;
 }
 
 export type DiscountType = 'percent' | 'direct';

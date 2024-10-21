@@ -113,8 +113,12 @@ export const SchemeAddDrawerProducts: React.FC<
             letterSpacing={true}
           />
         ),
-        pts: getFormattedAmount(product?.productVariants?.[0]?.price),
-        ptr: getFormattedAmount(product?.productVariants?.[0]?.PTR),
+        pts: getFormattedAmount(
+          (product?.productVariants?.[0]?.price || 0) / 100
+        ),
+        ptr: getFormattedAmount(
+          (product?.productVariants?.[0]?.PTR || 0) / 100
+        ),
         packSize: product?.productVariants?.[0]?.minOrderQty,
         action: (
           <div

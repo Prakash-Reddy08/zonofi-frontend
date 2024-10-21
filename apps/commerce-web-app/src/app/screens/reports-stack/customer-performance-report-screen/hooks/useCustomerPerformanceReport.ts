@@ -64,7 +64,7 @@ export const useCustomerPerformanceReport = () => {
       sortDirection: sortDirection,
       orderBy: [
         {
-          column: sortBy?.toLowerCase(),
+          column: sortBy,
           order: sortDirection,
         },
       ],

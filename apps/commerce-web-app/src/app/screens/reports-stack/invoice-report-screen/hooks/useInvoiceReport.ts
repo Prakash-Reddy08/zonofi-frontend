@@ -45,13 +45,18 @@ export const useInvoiceReport = () => {
     invoicePerformanceReportEnterAPI,
     invoicePerformanceReportEnterAPIResponse,
   ] = useInvoiceReportMutation();
-  const [isCustomerDetailsDrawerOpen, setIsCustomerDetailsDrawerOpen] = useState(false);
+  const [isCustomerDetailsDrawerOpen, setIsCustomerDetailsDrawerOpen] =
+    useState(false);
   const [selectedId, setSelectedId] = useState('');
   const [invoiceReportFilterApi] = useInvoiceReportFilterMutation();
 
   const fetchReport = (type?: string) => {
     const invoiceStatus = appliedSiftFilters?.invoiceStatus;
     const customerId = appliedSiftFilters?.customerId;
+    const customer = appliedSiftFilters?.customer;
+    const orderNumber = appliedSiftFilters?.refOrderNumber;
+    const dueDate = appliedSiftFilters?.dueDate;
+    const dispatchDate = appliedSiftFilters?.dispatchDate;
     const fetchApi =
       type === 'search'
         ? invoicePerformanceReportSearchAPI
@@ -71,10 +76,14 @@ export const useInvoiceReport = () => {
       filters: {
         invoiceStatus: invoiceStatus,
         customerId: customerId,
+        inviteIds: customer,
+        orderNumber: orderNumber,
+        dueDate: dueDate,
+        dispatchDate: dispatchDate,
       },
       orderBy: [
         {
-          column: sortBy?.toLowerCase(),
+          column: sortBy,
           order: sortDirection,
         },
       ],
@@ -342,6 +351,6 @@ export const useInvoiceReport = () => {
     setIsCustomerDetailsDrawerOpen,
     isCustomerDetailsDrawerOpen,
     selectedId,
-    setSelectedId
+    setSelectedId,
   };
 };

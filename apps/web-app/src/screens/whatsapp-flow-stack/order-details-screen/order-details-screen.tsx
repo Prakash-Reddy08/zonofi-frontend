@@ -122,7 +122,7 @@ export const OrderDetailsScreen: React.FC = () => {
     onChangeQuantity(productVariantId, 0);
   };
 
-  const onChangeQuantity = (productVariantId, qty) => {
+  const onChangeQuantity = (productVariantId, qty: number) => {
     const selectedLine = data?.lines.find(
       (item) => item?.productVariantId === productVariantId
     );
@@ -145,7 +145,7 @@ export const OrderDetailsScreen: React.FC = () => {
           {
             quantity: qty.toString(),
             productVariantId: productVariantId,
-            operator: operator,
+            ...(qty !== 0 && { operator: operator }),
           },
         ],
         orderId: selectedLine?.orderId?.toString(),
@@ -322,7 +322,16 @@ export const OrderDetailsScreen: React.FC = () => {
   }, [orderId]);
 
   useEffect(() => {
-    if (editOrderResponse?.isSuccess || addToCartAPIResponse?.isSuccess) {
+    if (addToCartAPIResponse?.isSuccess) {
+      getOrderAfterEdit();
+      if (addMoreProducts) {
+        getProducts();
+      }
+    }
+  }, [addToCartAPIResponse]);
+
+  useEffect(() => {
+    if (editOrderResponse?.isSuccess) {
       getOrderAfterEdit();
       if (addMoreProducts) {
         getProducts();
@@ -332,20 +341,28 @@ export const OrderDetailsScreen: React.FC = () => {
         (editOrderResponse?.error as any)?.data?.message?.message ===
         'Quantity cannot be below the Minimum Order Quantity (MOQ)'
       ) {
-        setMoqError({
-          show: true,
-          productVariantId: (editOrderResponse?.error as any)?.data?.message
-            ?.body?.lines?.[0]?.productVariantId,
-        });
-        setTimeout(() => {
-          setMoqError({
-            show: false,
-            productVariantId: null,
+        setData((prevState) => {
+          let lines = prevState?.lines?.map((line) => {
+            if (
+              line?.productVariantId ===
+              (editOrderResponse?.error as any)?.data?.message?.body?.lines?.[0]
+                ?.productVariantId
+            ) {
+              return {
+                ...line,
+                moqError: true,
+              };
+            }
+            return line;
           });
-        }, 2000);
+          return {
+            ...prevState,
+            lines: lines,
+          };
+        });
       }
     }
-  }, [editOrderResponse, addToCartAPIResponse]);
+  }, [editOrderResponse]);
 
   useEffect(() => {
     if (fetchOrderResponse?.isSuccess && fetchOrderResponse?.data) {
@@ -461,6 +478,26 @@ export const OrderDetailsScreen: React.FC = () => {
     }
   }, [getPoDetailsWithIdAPIAfterEditResponse]);
 
+  // Function to clear errors every 2 seconds
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setData((prevItems) => {
+        let lines = prevItems?.lines?.map((line) => {
+          return {
+            ...line,
+            moqError: false,
+          };
+        });
+        return {
+          ...prevItems,
+          lines: lines,
+        };
+      });
+    }, 2000);
+
+    return () => clearInterval(interval);
+  }, [data]);
+
   if (
     fetchOrderResponse?.isLoading ||
     fetchPoFileResponse?.isLoading ||
@@ -509,7 +546,6 @@ export const OrderDetailsScreen: React.FC = () => {
         setSelectedOrderLineId={setSelectedOrderLineId}
         onChangeQuantity={onChangeQuantity}
         isEditing={editOrderResponse?.isLoading}
-        moqError={moqError}
       />
       {/* <ToastComponent onDismiss={onDismiss} /> */}
     </>

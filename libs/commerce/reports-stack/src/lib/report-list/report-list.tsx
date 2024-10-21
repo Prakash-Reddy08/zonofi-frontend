@@ -36,7 +36,7 @@ interface ReportListProps {
   setOpenTeamDetailsDrawer?: (val: boolean) => void;
   startRecord: number;
   reportType?: ReportType;
-  setSelectedId?: React.Dispatch<React.SetStateAction<string>>
+  setSelectedId?: React.Dispatch<React.SetStateAction<string>>;
 }
 
 export const getReportTag = (tag: string, theme: Theme) => {
@@ -76,7 +76,7 @@ export const ReportList: React.FC<ReportListProps> = ({
   setOpenTeamDetailsDrawer,
   startRecord,
   reportType,
-  setSelectedId
+  setSelectedId,
 }) => {
   const { theme } = useContext(ThemeContext);
   const navigate = useNavigate();
@@ -91,11 +91,28 @@ export const ReportList: React.FC<ReportListProps> = ({
 
   console.log(reportsData, 'data from backend');
 
+  const checkInStatusMap: Record<string, { text: string; color: string }> = {
+    correct: { text: 'Valid', color: '#2ABB7F' },
+    incorrect: { text: 'Invalid', color: '#DD360C' },
+    unavailable: { text: 'New Location', color: '#8C3CFF' },
+  };
+
   const getTableData = (data: any[]) => {
     return data?.map((item, index) => ({
       sNo: item?.isFooter ? '' : startRecord + index,
-      checkInStatus: item?.checkinStatus ?? '-',
-      checkInTime: moment(item?.checkInDate).format('hh:mm A') ?? '-',
+      checkInStatus:
+        (
+          <span
+            style={{
+              color: checkInStatusMap[item?.checkinStatus]?.color,
+            }}
+          >
+            {checkInStatusMap[item?.checkinStatus]?.text}
+          </span>
+        ) ?? '-',
+      checkInTime: item?.isFooter
+        ? ''
+        : moment(item?.checkInDate).format('hh:mm A') ?? '-',
       customerName:
         typeof item?.customerfirmname === 'string' ||
         typeof item?.companyName === 'string' ||
@@ -109,9 +126,10 @@ export const ReportList: React.FC<ReportListProps> = ({
               item?.customerName
             }
             color={colors.vividSkyBlue.color}
-            textWithHyperLink={true}
+            textWithHyperLink={!item?.isFooter && true}
             onClickAction={() => {
-              setSelectedId &&  setSelectedId(item?.customerId || item?.inviteid)
+              setSelectedId &&
+                setSelectedId(item?.customerId || item?.inviteid);
             }}
             truncateValue={20}
           />
@@ -129,6 +147,10 @@ export const ReportList: React.FC<ReportListProps> = ({
             color: '#33A7E8',
             ...theme.fontConfig.regular,
             textDecoration: 'underline',
+            cursor: 'pointer',
+          }}
+          onClick={() => {
+            setSelectedId && setSelectedId(item?.productvariantid);
           }}
         >
           {item?.sku}
@@ -156,11 +178,10 @@ export const ReportList: React.FC<ReportListProps> = ({
             truncateValue={20}
           />
         ) : (
-          item?.totalOrders ?? '0'
+          item?.totalOrders ?? item?.totalorders ?? '0'
         ),
       orderAmt: getFormattedAmount(Number(item?.totalvalue) / 100),
-      orderNumber:
-        item?.refordernumber ?? item?.orderNumber ?? '<Not-Available>',
+      orderNumber: item?.refordernumber ?? item?.orderNumber ?? '-',
       createdDate: item?.created_at
         ? moment(item?.created_at).format('Do MMM, YYYY')
         : '-',
@@ -185,11 +206,11 @@ export const ReportList: React.FC<ReportListProps> = ({
           ? getFormattedAmount(Number(item?.netordervalue) / 100)
           : item?.netordervalue ?? '-',
       salespersonName:
-        typeof item?.salesPersonsName === 'string' ? (
+        typeof item?.name === 'string' ? (
           <TexWithTruncate
-            title={item?.salesPersonsName}
+            title={item?.name}
             truncateValue={20}
-            textWithHyperLink={true}
+            textWithHyperLink={!item?.isFooter && true}
             color={colors.vividSkyBlue.color}
             onClickAction={() => {
               index - 1 !== reportsData.length &&
@@ -207,7 +228,7 @@ export const ReportList: React.FC<ReportListProps> = ({
       customers:
         reportType === ReportType.SALES_LEADERBOARD_REPORT && false ? (
           <TexWithTruncate
-            textWithHyperLink={true}
+            textWithHyperLink={!item?.isFooter && true}
             onClickAction={() => {
               index - 1 !== reportsData.length &&
                 navigate(
@@ -229,7 +250,7 @@ export const ReportList: React.FC<ReportListProps> = ({
       checkIns:
         reportType === ReportType.SALES_LEADERBOARD_REPORT && false ? (
           <TexWithTruncate
-            textWithHyperLink={true}
+            textWithHyperLink={!item?.isFooter && true}
             onClickAction={() => {
               index - 1 !== reportsData.length &&
                 navigate(
@@ -261,24 +282,58 @@ export const ReportList: React.FC<ReportListProps> = ({
           ? getFormattedAmount(Number(item?.orderValue) / 100)
           : item?.orderValue ?? '-',
       invoices: item?.totalInvoices ?? '-',
-      totalPaymentsCollected: item?.paymentCollected
+      paymentCollectedValue: item?.paymentCollected ?? '-',
+
+      checkinTotalPaymentsCollected: item?.payments
+        ? typeof item?.payments === 'string'
+          ? item?.payments
+          : item?.payments
+        : '-',
+      checkinPaymentCollectedValue: item?.paymentCollected
         ? typeof item?.paymentCollected === 'string'
-          ? (Number(item?.paymentCollected) / 100)?.toFixed(2)
+          ? getFormattedAmount(Number(item?.paymentCollected) / 100)
           : item?.paymentCollected
+        : 0,
+      checkinPaymentsCollectedByUPI: item?.paymentCollectedByUpi
+        ? typeof item?.paymentCollectedByUpi === 'string'
+          ? getFormattedAmount(Number(item?.paymentCollectedByUpi) / 100)
+          : item?.paymentCollectedByUpi
+        : 0,
+      checkinPaymentsCollectedByCash: item?.paymentCollectedByCash
+        ? typeof item?.paymentCollectedByCash === 'string'
+          ? getFormattedAmount(Number(item?.paymentCollectedByCash) / 100)
+          : item?.paymentCollectedByCash
+        : 0,
+      checkinPaymentsCollectedByCheque: item?.paymentCollectedByCheque
+        ? typeof item?.paymentCollectedByCheque === 'string'
+          ? getFormattedAmount(Number(item?.paymentCollectedByCheque) / 100)
+          : item?.paymentCollectedByCheque
+        : 0,
+
+      totalPaymentsCollected: item?.payments
+        ? typeof item?.payments === 'string'
+          ? item?.payments
+          : item?.payments
         : '-',
       paymentsCollectedByUPI: item?.paymentCollectedByUpi
         ? typeof item?.paymentCollectedByUpi === 'string'
-          ? (Number(item?.paymentCollectedByUpi) / 100)?.toFixed(2)
+          ? Number(item?.paymentCollectedByUpi) !== 0
+            ? (Number(item?.paymentCollectedByUpi) / 100)?.toFixed(2)
+            : 0
           : item?.paymentCollectedByUpi
         : '-',
       paymentsCollectedByCash: item?.paymentCollectedByCash
         ? typeof item?.paymentCollectedByUpi === 'string'
-          ? (Number(item?.paymentCollectedByCash) / 100)?.toFixed(2)
+          ? Number(item?.paymentCollectedByUpi) !== 0
+            ? (Number(item?.paymentCollectedByCash) / 100)?.toFixed(2)
+            : 0
           : item?.paymentCollectedByCash
         : '-',
       paymentsCollectedByCheque: item?.paymentCollectedByCheque
         ? typeof item?.paymentCollectedByCheque === 'string'
-          ? (Number(item?.paymentCollectedByCheque) / 100)?.toFixed(2)
+          ? Number(item?.paymentCollectedByUpi) !== 0
+            ? (Number(item?.paymentCollectedByCheque) / 100)?.toFixed(2)
+            : 0
           : item?.paymentCollectedByCheque
         : '-',
       noOfOrders:
@@ -288,7 +343,7 @@ export const ReportList: React.FC<ReportListProps> = ({
           ReportType.PRODUCT_PERFORMANCE_REPORT,
         ].includes(reportType) ? (
           <TexWithTruncate
-            textWithHyperLink={true}
+            textWithHyperLink={!item?.isFooter && true}
             onClickAction={() => {
               if (
                 reportType === ReportType.CUSTOMER_PERFORMANCE_REPORT &&
@@ -345,7 +400,7 @@ export const ReportList: React.FC<ReportListProps> = ({
       noOfInvoices:
         reportType === ReportType.CUSTOMER_PERFORMANCE_REPORT ? (
           <TexWithTruncate
-            textWithHyperLink={true}
+            textWithHyperLink={!item?.isFooter && true}
             onClickAction={() => {
               index - 1 !== reportsData.length &&
                 navigate(
@@ -372,7 +427,7 @@ export const ReportList: React.FC<ReportListProps> = ({
       totalPendingInvoices:
         reportType === ReportType.CUSTOMER_PERFORMANCE_REPORT ? (
           <TexWithTruncate
-            textWithHyperLink={true}
+            textWithHyperLink={!item?.isFooter && true}
             onClickAction={() => {
               index - 1 !== reportsData.length &&
                 navigate(
@@ -449,9 +504,9 @@ export const ReportList: React.FC<ReportListProps> = ({
         : '-',
       invoiceNumber: item?.docNumber ?? item?.invoiceNumber ?? '-',
       status:
-        item?.invoicestatus && !_.isEmpty(item?.invoicestatus) ? (
-          <InvoiceStatusTags invoiceStatus={item?.invoicestatus} />
-        ) : _.isEmpty(item?.invoicestatus) ? (
+        item?.invoiceStatus && !_.isEmpty(item?.invoiceStatus) ? (
+          <InvoiceStatusTags invoiceStatus={item?.invoiceStatus} />
+        ) : _.isEmpty(item?.invoiceStatus) ? (
           ''
         ) : (
           '-'
@@ -483,7 +538,6 @@ export const ReportList: React.FC<ReportListProps> = ({
         item?.checkInDate && typeof item?.checkInDate === 'string'
           ? moment(item?.checkInDate).format('Do MMM, YYYY')
           : item?.checkInDate ?? '-',
-      paymentCollectedValue: item?.paymentCollectedValue ?? '-',
       trasactionDate:
         (item?.transactionDate || item?.paymentDate) &&
         (!_.isEmpty(item?.transactionDate) || !_.isEmpty(item?.paymentDate))

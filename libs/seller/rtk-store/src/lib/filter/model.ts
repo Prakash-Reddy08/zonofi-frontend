@@ -70,6 +70,8 @@ export enum ListInputItemOptions {
   threadCfa = 'CFA',
   threadStatus = 'Status   ',
   threadDivision = 'Division',
+  dueDate = 'Due Date',
+  dispatchDate = 'Dispatch Date',
 }
 
 export enum StringInputItemOptions {

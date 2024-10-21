@@ -1,10 +1,10 @@
 import React from 'react';
 import MapView from '../views/map-view';
-import { ActivityView } from '../views/activity-view';
+import ActivityView from '../views/activity-view';
 import { useActivityTab } from '../hooks/useActivityTab';
 import { useGoogleMap } from '../hooks/useGoogleMap';
 
-  const ActivityTab: React.FC = () => {
+const ActivityTab: React.FC = () => {
   const activityData = useActivityTab();
   const mapData = useGoogleMap();
 

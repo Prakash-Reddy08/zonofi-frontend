@@ -13,10 +13,6 @@ interface ProductCatalogueWithoutPriceProps {
   onAddToCart: (item: CatalogListData) => any;
   onDelete: (item: LineInOrder) => any;
   buttonText: string;
-  moqError: {
-    show: boolean;
-    productVariantId: number;
-  };
 }
 
 export const ProductCatalogueWithoutPrice: React.FC<
@@ -29,9 +25,9 @@ export const ProductCatalogueWithoutPrice: React.FC<
   onIncrement,
   onDelete,
   buttonText,
-  moqError,
 }) => {
   const { theme } = useContext(ThemeContext);
+  console.log('listData: ', listData);
 
   return listData?.map((item) => {
     return (
@@ -84,15 +80,11 @@ export const ProductCatalogueWithoutPrice: React.FC<
             )}
           </div>
         </div>
-        {moqError?.show &&
-          moqError?.productVariantId === item?.productVariantId && (
-            <span
-              style={theme.fontConfig.regular}
-              className="catalog_moq_error"
-            >
-              Qty cannot be less than MOQ
-            </span>
-          )}
+        {item?.moqError && (
+          <span style={theme.fontConfig.regular} className="catalog_moq_error">
+            Qty cannot be less than MOQ
+          </span>
+        )}
       </div>
     );
   });

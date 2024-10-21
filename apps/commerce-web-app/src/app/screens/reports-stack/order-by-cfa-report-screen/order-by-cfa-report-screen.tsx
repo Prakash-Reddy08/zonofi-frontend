@@ -25,6 +25,7 @@ import './order-by-cfa-report-screen.scss';
 import { useOrderByCfaReport } from './hooks/useOrderByCfaReport';
 
 import React from 'react';
+import { ProductDetailsDrawer } from '@zonofi/commerce-products-stack';
 
 interface OrderByCFAReportScreenProps {}
 
@@ -63,6 +64,10 @@ export const OrderByCFAReportScreen: React.FC<
     setToastMsg,
     toastMsg,
     reportColumnConfig,
+    isProductDetailsDrawerOpen,
+    setIsProductDetailsDrawerOpen,
+    selectedId,
+    setSelectedId,
   } = useOrderByCfaReport();
 
   return (
@@ -124,21 +129,21 @@ export const OrderByCFAReportScreen: React.FC<
         <AppliedSiftFilterView
           extraJSXElements={{
             left: [
-              <div
-                className="schedule-report-button"
-                onClick={() => {
-                  setSelectedSchedule(undefined);
-                  setDrawerOpen(true);
-                }}
-              >
-                <img src={SHARED_SVGS.ScheduleIcon} alt="" />
-                <div
-                  style={theme.fontConfig.semiBold}
-                  className="schedule-report-text"
-                >
-                  Schedule Report
-                </div>
-              </div>,
+              // <div
+              //   className="schedule-report-button"
+              //   onClick={() => {
+              //     setSelectedSchedule(undefined);
+              //     setDrawerOpen(true);
+              //   }}
+              // >
+              //   <img src={SHARED_SVGS.ScheduleIcon} alt="" />
+              //   <div
+              //     style={theme.fontConfig.semiBold}
+              //     className="schedule-report-text"
+              //   >
+              //     Schedule Report
+              //   </div>
+              // </div>,
             ],
           }}
         />
@@ -158,6 +163,10 @@ export const OrderByCFAReportScreen: React.FC<
               setSortDirection={setSortDirection}
               columnConfig={reportColumnConfig}
               startRecord={pagination?.startRecord}
+              setSelectedId={(id: string) => {
+                setSelectedId(id);
+                setIsProductDetailsDrawerOpen(true);
+              }}
             />
           )}
         </div>
@@ -212,6 +221,15 @@ export const OrderByCFAReportScreen: React.FC<
           onButtonPress={() => {
             setSuccessModal({ ...successModal, open: false });
           }}
+        />
+        <ProductDetailsDrawer
+          open={isProductDetailsDrawerOpen}
+          closeDrawer={() => {
+            setSelectedId('');
+            setIsProductDetailsDrawerOpen(false);
+          }}
+          selectedSku={selectedId}
+          includeSku={false}
         />
       </ReportsTableLayout>
     </ReportsBaseLayout>
