@@ -66,6 +66,7 @@ import {
   OrderDetailsReportFilterRequest,
   invoicesReportDownloadRequest,
   PaymentsReportDownloadRequest,
+  SalesTeamCheckinReportDownloadRequest,
 } from './model';
 import {
   mapDataToInputItems,
@@ -697,7 +698,7 @@ export const reportsApi = Api.injectEndpoints({
 
     salesTeamCheckinDownload: builder.mutation<
       any,
-      SalesLeaderboardReportDownloadRequest
+      SalesTeamCheckinReportDownloadRequest
     >({
       query(arg) {
         return {
