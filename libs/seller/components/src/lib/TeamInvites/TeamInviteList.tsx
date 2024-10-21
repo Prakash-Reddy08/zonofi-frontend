@@ -41,8 +41,8 @@ interface TeamInvitesListProps {
   teamInvitesList: TeamMember[];
   columnConfig: Record<ColumnKey, ColumnConfig>;
   fetchTeams: () => void;
-  setToastMsg: React.Dispatch<React.SetStateAction<TostMsg>>
-  toastMsg: TostMsg
+  setToastMsg: React.Dispatch<React.SetStateAction<TostMsg>>;
+  toastMsg: TostMsg;
 }
 
 enum InviteStatus {
@@ -66,7 +66,7 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
   columnConfig,
   fetchTeams,
   setToastMsg,
-  toastMsg
+  toastMsg,
 }) => {
   const navigate = useNavigate();
   const [selectedTab, setSelectedTab] = useState(0);
@@ -134,7 +134,7 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
         ...prev,
         customerList:
           teamInvitesList.find(
-            (teamMember) => teamMember.id === prev.teamMemberId
+            (teamMember) => teamMember?.id === prev?.teamMemberId
           )?.teamCustomers ?? [],
       }));
     }
@@ -624,7 +624,9 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
                   onPress={() => {
                     // setSelectedMember(item);
                     // setModal(true);
-                    navigate(`${ALL_ROUTES.SALES_TEAM_SCREEN.path}?id=${item.id}`)
+                    navigate(
+                      `${ALL_ROUTES.SALES_TEAM_SCREEN.path}?id=${item.id}`
+                    );
                   }}
                 >
                   <Text

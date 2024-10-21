@@ -33,6 +33,7 @@ interface AnimatedDatePickerProps {
   labeltextColor?: ColorValue;
   labelTextStyle?: string;
   borderColor?: ColorValue;
+  disabled?: boolean;
 }
 
 export const AnimatedDatePicker: React.FC<AnimatedDatePickerProps> = ({
@@ -44,6 +45,7 @@ export const AnimatedDatePicker: React.FC<AnimatedDatePickerProps> = ({
   onConfirmSingle,
   visible,
   containerStyle,
+  disabled = false,
   labeltextColor = colors['lightTheme'].textPrimary,
   borderColor = colors['lightTheme'].textSecondary,
   labelTextStyle = globalStyles.ttHovesBold10.fontFamily,
@@ -97,9 +99,11 @@ export const AnimatedDatePicker: React.FC<AnimatedDatePickerProps> = ({
             globalStyles.borderWidth1,
             {
               borderColor: borderColor,
+              opacity: disabled ? 0.4 : 1,
             },
           ]}
           onPress={onDatePress}
+          disabled={disabled}
         >
           <Text
             style={[
@@ -107,11 +111,15 @@ export const AnimatedDatePicker: React.FC<AnimatedDatePickerProps> = ({
               { color: colors['lightTheme'].secondaryBlack },
             ]}
           >
-            {!isUndefined(date)
+            {!isUndefined(date) && moment(date).isValid()
               ? `${Strings.X.replace(
                   'X',
                   `${moment(date).format('DD/MM/YYYY')}`
                 )}`
+              : isUndefined(dateValue) ||
+                dateValue === 'N.A.' ||
+                isEmpty(dateValue)
+              ? 'Select Date'
               : dateValue}
           </Text>
           <SVGS.CalendarIcon />

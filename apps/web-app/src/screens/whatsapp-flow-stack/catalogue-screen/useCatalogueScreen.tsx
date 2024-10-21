@@ -49,10 +49,6 @@ export const useCatalogueScreen = () => {
   const [selectedCategories, setSelectedCategories] = useState<
     CategoryFilterItem[]
   >([]);
-  const [moqError, setMoqError] = useState({
-    show: false,
-    productVariantId: null,
-  });
 
   const [getCampaignDetails, getCampaignDetailsResponse] =
     useLazyGetCampaignDetailsQuery();
@@ -282,7 +278,20 @@ export const useCatalogueScreen = () => {
   }, [isCatalogue, pageNo, selectedCategories]);
 
   useEffect(() => {
-    if (addToCartAPIResponse?.isSuccess || editOrderResponse?.isSuccess) {
+    if (addToCartAPIResponse?.isSuccess) {
+      getCartAPI({
+        workspaceId,
+        body: {
+          customerId,
+          includeActiveOrders: true,
+          includeSummary: false,
+        },
+      });
+    }
+  }, [addToCartAPIResponse]);
+
+  useEffect(() => {
+    if (editOrderResponse?.isSuccess) {
       getCartAPI({
         workspaceId,
         body: {
@@ -296,26 +305,23 @@ export const useCatalogueScreen = () => {
         (editOrderResponse?.error as any)?.data?.message?.message ===
         'Quantity cannot be below the Minimum Order Quantity (MOQ)'
       ) {
-        setMoqError({
-          show: true,
-          productVariantId: (editOrderResponse?.error as any)?.data?.message
-            ?.body?.lines?.[0]?.productVariantId,
-        });
-        setTimeout(() => {
-          setMoqError({
-            show: false,
-            productVariantId: null,
+        setListData((prevState) => {
+          return prevState?.map((product) => {
+            if (
+              (editOrderResponse?.error as any)?.data?.message?.body?.lines?.[0]
+                ?.productVariantId === product?.productVariantId
+            ) {
+              return {
+                ...product,
+                moqError: true,
+              };
+            }
+            return product;
           });
-        }, 2000);
+        });
       }
     }
-  }, [
-    addToCartAPIResponse,
-    editOrderResponse,
-    editOrderResponse?.isLoading,
-    editOrderResponse?.isSuccess,
-    editOrderResponse?.isError,
-  ]);
+  }, [editOrderResponse]);
 
   useEffect(() => {
     if (getCampaignDetailsResponse?.isSuccess) {
@@ -492,7 +498,21 @@ export const useCatalogueScreen = () => {
     }
   }, [pricelistDetailsAPIResponse]);
 
-  console.log('moqError: ', moqError);
+  // Function to clear errors every 2 seconds
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setListData((prevItems) => {
+        return prevItems?.map((i) => {
+          return {
+            ...i,
+            moqError: false,
+          };
+        });
+      });
+    }, 2000);
+
+    return () => clearInterval(interval);
+  }, [listData]);
 
   return {
     pageNo,
@@ -521,6 +541,5 @@ export const useCatalogueScreen = () => {
     pricelistDetailsAPIResponse,
     buttonText,
     showPrice,
-    moqError,
   };
 };

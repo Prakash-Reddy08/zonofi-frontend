@@ -117,23 +117,23 @@ export function useReportDownloadHook({
     document.body.removeChild(link);
   };
 
-   useEffect(() => {
-     if (downloadCfaReportsResponse?.status === 'fulfilled') {
-       downlaodCsv(
-         downloadCfaReportsResponse?.data,
-         `${loggedInUserType === 'principal' ? 'cfa' : 'customer'}_sales_order`
-       );
-     }
-   }, [downloadCfaReportsResponse]);
+  useEffect(() => {
+    if (downloadCfaReportsResponse?.status === 'fulfilled') {
+      downlaodCsv(
+        downloadCfaReportsResponse?.data,
+        `${loggedInUserType === 'principal' ? 'cfa' : 'customer'}_sales_order`
+      );
+    }
+  }, [downloadCfaReportsResponse]);
 
-   useEffect(() => {
-     if (
-       OrderReportDownloadResponse?.data &&
-       OrderReportDownloadResponse?.isSuccess
-     ) {
-       downloadXLSX(OrderReportDownloadResponse?.data, 'order_report');
-     }
-   }, [OrderReportDownloadResponse]);
+  useEffect(() => {
+    if (
+      OrderReportDownloadResponse?.data &&
+      OrderReportDownloadResponse?.isSuccess
+    ) {
+      downloadXLSX(OrderReportDownloadResponse?.data, 'order_report');
+    }
+  }, [OrderReportDownloadResponse]);
 
   useEffect(() => {
     if (
@@ -200,6 +200,7 @@ export function useReportDownloadHook({
       startDate: moment(startDate).format('YYYY-MM-DD').toString(),
       endDate: moment(endDate).format('YYYY-MM-DD').toString(),
       sellerWorkspaceId,
+      format: 'xlsx',
     };
     switch (reportType) {
       case ReportType.CFA_ORDER_REPORT:
@@ -226,16 +227,15 @@ export function useReportDownloadHook({
       case ReportType.SALES_LEADERBOARD_REPORT:
         salesLeaderboardReportDownload({
           ...commomParams,
-          orderBy: [
-            {
-              column: sortBy?.toLowerCase(),
-              order: sortDirection,
-            },
-          ],
+          // orderBy: [
+          //   {
+          //     column: sortBy,
+          //     order: sortDirection,
+          //   },
+          // ],
           filters: [{ range: pageSize ?? 20 }],
           pageSize: 20,
           pageNo: 1,
-          format: 'xlsx',
         });
         break;
       case ReportType.CUSTOMER_PERFORMANCE_REPORT:
@@ -250,7 +250,6 @@ export function useReportDownloadHook({
           pageNo: 1,
           pageSize: 20,
           filters: {},
-          format: 'xlsx',
         });
         break;
       case ReportType.PAYMENT_REPORT:
