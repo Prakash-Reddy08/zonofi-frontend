@@ -41,7 +41,6 @@ import {
   getDefaultCategory,
   getCheckinCustomer,
   getSelectedPrincipalAccount,
-  getVisitedCustomers,
   store,
   updateCategoriesChipList,
   updateIsDistributorFlow,
@@ -52,20 +51,25 @@ import {
   useAppSelector,
   useGetLoggedInUserType,
   useLazySearchCustomerQuery,
+  useLazyCustomerVisitQuery,
+  getTodayVisitCustomerIds,
+  getUserData,
 } from '@zonofi/seller-rtk-store';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { useCopilot } from 'react-native-copilot';
 import { emitter } from '../../app/App';
 import { useFocusEffect } from '@react-navigation/native';
 import { getConfigValue } from '@zonofi/common';
+import moment from 'moment';
 const IMAGE_DIMENTION = ACTUAL_WIDTH * 0.84;
 
 export const HomeScreen: React.FC<
   BottomNavigationStackNavProps<'HomeScreen'>
 > = ({ navigation }) => {
   const [guidedTourComplete, setGuidedTourComplete] = React.useState(true);
+  const [fetchVisits] = useLazyCustomerVisitQuery();
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
-
+  const userData = useAppSelector(getUserData);
   const loggedInUserType = useGetLoggedInUserType();
   const isSales = loggedInUserType === InviteUserType.SALES_LOWER;
   const isDistributor = loggedInUserType === InviteUserType.DISTRIBUTOR;
@@ -80,11 +84,11 @@ export const HomeScreen: React.FC<
   });
 
   const checkinCustomer = useAppSelector(getCheckinCustomer);
-  const visitedCustomersList = useAppSelector(getVisitedCustomers);
+  const visitedCustomersList = useAppSelector(getTodayVisitCustomerIds);
   const foundCurrentCustomerInVisitedList = React.useMemo(
     () =>
       visitedCustomersList.find(
-        (visitedCustomer) => visitedCustomer?.customerId === checkinCustomer?.id
+        (visitedId) => visitedId === checkinCustomer?.id
       ),
     [visitedCustomersList, checkinCustomer]
   );
@@ -127,6 +131,17 @@ export const HomeScreen: React.FC<
       emitter.off(EmitterKeys.ONLASTPAGECHANGE, listener);
     };
   }, []);
+
+  React.useEffect(() => {
+    if (isSales)
+      fetchVisits({
+        sellerWorkspaceId: selectedPrincipalAccount.principalWorkspaceId || '',
+        isSeller: false,
+        startDate: moment().format('YYYY-MM-DD').toString(),
+        endDate: moment().format('YYYY-MM-DD').toString(),
+        teamMemberId: userData.inviteId,
+      });
+  }, [selectedPrincipalAccount]);
 
   const navigateToProducts = () => {
     dispatch(updatefromSellerAction(false));

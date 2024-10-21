@@ -1,108 +1,133 @@
 import {
+  ApplyThreadsFilterBodyRequest,
+  BooleanInputItemOptions,
   ChannelTypeEnum,
   getAppliedFilters,
-  getSelectedFilterIds,
+  getCustomerThreads,
+  getGroupThreads,
+  getIssueThreads,
+  getUnreadMesssageCount,
   getWorkspaceId,
-  ListInputItemOptions,
+  IssueStatus,
   useApplyThreadsFilterMutation,
-  useAppSelector,
+  useAppSelector
 } from '@zonofi/seller-rtk-store';
 import React from 'react';
+import {
+  buildCustomerThreadPayload,
+  buildIssueThreadPayload,
+  checkIfAnyCustomerFilterApplied,
+  checkIfAnyIssueFilterApplied,
+} from './helper';
 interface Params {
   selectedThread: ChannelTypeEnum | 'C';
 }
 export const useApplyThreadsFilter = ({ selectedThread }: Params) => {
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
   const appliedFilters = useAppSelector(getAppliedFilters);
+  const unreadFilter =
+    appliedFilters?.booleanInputItem?.[BooleanInputItemOptions.UnreadMessages];
   const [post, response] = useApplyThreadsFilterMutation();
-
-  React.useEffect(() => {
-    const teamMember = getSelectedFilterIds(
-      appliedFilters,
-      ListInputItemOptions.threadTeamMembers
+  const unReadMessagesCount = useAppSelector(getUnreadMesssageCount);
+  const allIssueThreads = Object.values(useAppSelector(getIssueThreads));
+  // const isDistributor = loggedInUser === InviteUserType.DISTRIBUTOR;
+  const [customerFilterIds, setCustomerFilterIds] = React.useState<string[]>(
+    []
+  );
+  const [issueFilterIds, setIssueFilterIds] = React.useState<string[]>([]);
+  const [isAnyIssueFilter, setIsAnyIssueFilter] =
+    React.useState<boolean>(false);
+  const [isAnyCustomerFilter, setIsAnyCustomerFilter] =
+    React.useState<boolean>(false);
+  // const [groupFilterIds, setGroupFilterIds] = React.useState<string[]>([]);
+  const customerThreads = Object.values(useAppSelector(getCustomerThreads))
+    .filter((thread) =>
+      isAnyCustomerFilter
+        ? customerFilterIds.find((id) => id === thread.id)
+        : true
+    )
+    .filter((thread) =>
+      unreadFilter ? (thread.unreadCount as number) > 0 : true
     );
 
+  const closedIssueThreadsCount = React.useMemo(
+    () =>
+      allIssueThreads?.filter((th) => th?.issueStatus === IssueStatus.CLOSED)
+        ?.length || 0,
+    [allIssueThreads]
+  );
+
+  const issueThreads = React.useMemo(
+    () =>
+      allIssueThreads
+        .filter(
+          (thread) =>
+            thread.issueStatus !== IssueStatus.CLOSED || thread.unreadCount > 0
+        )
+        .filter((thread) =>
+          isAnyIssueFilter
+            ? issueFilterIds.find((id) => id === thread.id)
+            : true
+        )
+        .filter((thread) =>
+          unreadFilter ? (thread.unreadCount as number) > 0 : true
+        ),
+    [issueFilterIds, allIssueThreads, isAnyIssueFilter, unreadFilter]
+  );
+
+  const groupThreads = Object.values(useAppSelector(getGroupThreads))
+    ?.map((thread) => ({
+      ...thread,
+      unreadCount: unReadMessagesCount?.[thread.id]?.count || 0,
+    }))
+    .filter((thread) =>
+      unreadFilter ? (thread.unreadCount as number) > 0 : true
+    );
+
+  const handlePost = (payload: ApplyThreadsFilterBodyRequest) => {
+    post({
+      workspaceId: sellerWorkspaceId,
+      body: payload,
+      params: { sellerWorkspaceId },
+    });
+  };
+
+  React.useEffect(() => {
     if (selectedThread === 'C') {
-      const cfas = getSelectedFilterIds(
-        appliedFilters,
-        ListInputItemOptions.cfa
-      );
-      const status = getSelectedFilterIds(
-        appliedFilters,
-        ListInputItemOptions.status
-      );
-      const divisions = getSelectedFilterIds(
-        appliedFilters,
-        ListInputItemOptions.divisions
-      );
-
-      const getStatusFilterKeys = (key: string) => {
-        return (
-          status
-            .filter((value) => value.toLowerCase().includes(key))
-            .map((item) => item?.split(' ')?.[1]) || []
-        );
-      };
-
-      const payload = {
-        channelType: 'C',
-        teamMemberIds: teamMember,
-        divisionIds: divisions,
-        cfaIds: cfas,
-        status: {
-          campaign: getStatusFilterKeys('campaign'),
-          dispatch: getStatusFilterKeys('dispatch'),
-          invoice: getStatusFilterKeys('invoice'),
-          order: getStatusFilterKeys('order'),
-          payment: getStatusFilterKeys('payment'),
-          priceList: getStatusFilterKeys('priceList'),
-        },
-        customers: [],
-      };
-
-      post({
-        workspaceId: sellerWorkspaceId,
-        body: payload,
-        params: {
-          sellerWorkspaceId,
-        },
-      });
+      const payload = buildCustomerThreadPayload(appliedFilters);
+      handlePost(payload);
     }
     if (selectedThread === ChannelTypeEnum.ISSUETHREAD) {
-      const customers = getSelectedFilterIds(
-        appliedFilters,
-        ListInputItemOptions.customerStatus
-      );
-      const issueStatus = getSelectedFilterIds(
-        appliedFilters,
-        ListInputItemOptions.issueThreadStatus
-      );
-      const transactionType = getSelectedFilterIds(
-        appliedFilters,
-        ListInputItemOptions.issueTransactionType
-      );
-      const payload = {
-        channelType: 'THT',
-        teamMemberIds: teamMember,
-        divisionIds: [],
-        cfaIds: [],
-        status: [],
-        issueStatus,
-        transactionType,
-        customers,
-      };
-      post({
-        workspaceId: sellerWorkspaceId,
-        body: payload,
-        params: {
-          sellerWorkspaceId,
-        },
-      });
+      const payload = buildIssueThreadPayload(appliedFilters);
+      handlePost(payload);
     }
   }, [appliedFilters]);
 
+  React.useEffect(() => {
+    if (response.isSuccess) {
+      if (response.originalArgs?.body?.channelType === 'C') {
+        setCustomerFilterIds(response.data?.map((item) => item.id) || []);
+      }
+      if (
+        response.originalArgs?.body?.channelType === ChannelTypeEnum.ISSUETHREAD
+      ) {
+        setIssueFilterIds(response.data?.map((item) => item.id) || []);
+      }
+    }
+  }, [response]);
+
+  React.useEffect(() => {
+    const isCustomerFilterApplied =
+      checkIfAnyCustomerFilterApplied(appliedFilters);
+    const isIssueFilterApplied = checkIfAnyIssueFilterApplied(appliedFilters);
+    setIsAnyIssueFilter(isIssueFilterApplied);
+    setIsAnyCustomerFilter(isCustomerFilterApplied);
+  }, [appliedFilters]);
   return {
-    data: response.data || [],
     isLoading: response.isLoading,
+    issueThreads,
+    customerThreads,
+    groupThreads,
+    closedIssueThreadsCount,
   };
 };

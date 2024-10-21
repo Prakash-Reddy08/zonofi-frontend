@@ -89,7 +89,7 @@ export const useThreadsFilter = () => {
         case ChannelTypeEnum.ISSUETHREAD:
           return [
             <Tab
-              label="Transaction Status"
+              label="Transaction Type"
               className="threads-filter-tab comms-font-size-regular"
               style={{ ...theme.fontConfig.semiBold }}
             />,
@@ -233,47 +233,13 @@ export const useThreadsFilter = () => {
             );
           }
         });
-      } else if (
-        threadTabNavigationValue === ChannelTypeEnum.ISSUETHREAD &&
-        isArray(listThreadFiltersResponse?.data?.status)
-      ) {
-        let statuses = listThreadFiltersResponse?.data?.status;
-        result = (statuses as string[])?.map((status) => {
-          const isSelected = localAppliedFilters?.issueThreadTransaction?.find(
-            (i: string) => i === status
-          );
-          return (
-            <div
-              className="thread-filter-list-item"
-              onClick={() => onClickCheckboxIssueThreadTransaction(status)}
-            >
-              <img
-                alt="checkbox"
-                className="thread-filter-item-checkbox"
-                src={
-                  isSelected
-                    ? COMMS_SVGS.CheckboxCheckedSVG
-                    : COMMS_SVGS.CheckboxUncheckedSVG
-                }
-              />
-              <span
-                style={theme.fontConfig.regular}
-                className="comms-font-size-regular"
-              >
-                {status}
-              </span>
-            </div>
-          );
-        });
       }
     }
     return result;
   }, [
     listThreadFiltersResponse,
     localAppliedFilters?.transactionStatus,
-    localAppliedFilters?.issueThreadTransaction,
     appliedFilters?.transactionStatus,
-    appliedFilters?.issueThreadTransaction,
   ]);
 
   const getTeamMembersFilters = useMemo(() => {
@@ -374,6 +340,53 @@ export const useThreadsFilter = () => {
     appliedFilters?.customer,
   ]);
 
+  const getTransactionTypeFilters = useMemo(() => {
+    let result: any[] = [];
+    if (
+      listThreadFiltersResponse?.isSuccess &&
+      listThreadFiltersResponse?.data?.transactionType
+    ) {
+      if (
+        threadTabNavigationValue === ChannelTypeEnum.ISSUETHREAD &&
+        isArray(listThreadFiltersResponse?.data?.transactionType)
+      ) {
+        let statuses = listThreadFiltersResponse?.data?.transactionType;
+        result = (statuses as string[])?.map((status) => {
+          const isSelected = localAppliedFilters?.issueThreadTransaction?.find(
+            (i: string) => i === status
+          );
+          return (
+            <div
+              className="thread-filter-list-item"
+              onClick={() => onClickCheckboxIssueThreadTransaction(status)}
+            >
+              <img
+                alt="checkbox"
+                className="thread-filter-item-checkbox"
+                src={
+                  isSelected
+                    ? COMMS_SVGS.CheckboxCheckedSVG
+                    : COMMS_SVGS.CheckboxUncheckedSVG
+                }
+              />
+              <span
+                style={theme.fontConfig.regular}
+                className="comms-font-size-regular"
+              >
+                {status}
+              </span>
+            </div>
+          );
+        });
+      }
+    }
+    return result;
+  }, [
+    listThreadFiltersResponse,
+    localAppliedFilters?.issueThreadTransaction,
+    appliedFilters?.issueThreadTransaction,
+  ]);
+
   const renderFilters = () => {
     if (threadTabNavigationValue === ChannelTypeEnum.CUSTOMERTHREAD) {
       switch (selectedFilterTab) {
@@ -406,10 +419,10 @@ export const useThreadsFilter = () => {
       switch (selectedFilterTab) {
         case 0:
           if (
-            listThreadFiltersResponse?.data?.status &&
-            isArray(listThreadFiltersResponse?.data?.status)
+            listThreadFiltersResponse?.data?.transactionType &&
+            isArray(listThreadFiltersResponse?.data?.transactionType)
           ) {
-            return getTransactionFilters;
+            return getTransactionTypeFilters;
           }
           return <></>;
         case 1:
@@ -461,10 +474,7 @@ export const useThreadsFilter = () => {
         : threadTabNavigationValue === ChannelTypeEnum.ISSUETHREAD
         ? 'THT'
         : 'THG';
-    const statusList =
-      threadTabNavigationValue === ChannelTypeEnum.ISSUETHREAD
-        ? localAppliedFilters?.issueThreadTransaction
-        : localAppliedFilters?.transactionStatus;
+
     applyThreadFilter({
       workspaceId,
       body: {
@@ -472,7 +482,10 @@ export const useThreadsFilter = () => {
         teamMemberIds: localAppliedFilters?.teamMember,
         divisionIds: [],
         cfaIds: [],
-        status: statusList,
+        status: {
+          ...localAppliedFilters?.transactionStatus,
+          transactionType: localAppliedFilters?.issueThreadTransaction,
+        },
         customers: localAppliedFilters?.customer,
       },
       params: {

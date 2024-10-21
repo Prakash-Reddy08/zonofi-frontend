@@ -45,7 +45,6 @@ export const CatalogueScreen: React.FC = () => {
     pricelistDetailsAPIResponse,
     buttonText,
     showPrice,
-    moqError
   } = useCatalogueScreen();
 
   return (
@@ -147,7 +146,6 @@ export const CatalogueScreen: React.FC = () => {
             onAddToCart={onAddToCart}
             onDelete={onDelete}
             buttonText={buttonText}
-            moqError={moqError}
           />
         ) : (
           <ProductCatalogueWithoutPrice
@@ -158,7 +156,6 @@ export const CatalogueScreen: React.FC = () => {
             onAddToCart={onAddToCart}
             onDelete={onDelete}
             buttonText={buttonText}
-            moqError={moqError}
           />
         )}
         <div ref={lastItemRef} />

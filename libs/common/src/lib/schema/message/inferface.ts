@@ -10,9 +10,11 @@ import {
   userSchema,
 } from './message-schema';
 import {
+  componentSchema,
   mappedTemplateSchema,
   messageTemplateSchema,
   noIntentTemplateSchema,
+  parameterSchema,
   templateComponents,
   templateParams,
   templateSchema,
@@ -43,7 +45,11 @@ export type Media = z.infer<typeof mediaSchema>;
 
 export type MsgTemplate = z.infer<typeof messageTemplateSchema>;
 
+export type TemplateParameters = z.infer<typeof parameterSchema>;
+
 export type TemplateParams = z.infer<typeof templateParams>;
+
+export type TemplateComponent = z.infer<typeof componentSchema>;
 
 export type TemplateComponents = z.infer<typeof templateComponents>;
 

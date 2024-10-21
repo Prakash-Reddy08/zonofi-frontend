@@ -4,6 +4,9 @@ interface LatLngData {
   id: string;
   pinIcon: string;
   name: string;
+  date: string;
+  time: string;
+  address?: string;
   latAndLng: { lat: number; lng: number };
 }
 
@@ -19,14 +22,16 @@ export interface UseActivityTabState {
   selectedId: string;
   updateCustomer: string;
   updatedLatLng: {
-    lat: number;
-    lng: number;
+    id: string;
+    name: string;
+    latLng: { lat: number; lng: number };
   };
   scrollViewDate: string[];
   setUpdatedLatLng: React.Dispatch<
     React.SetStateAction<{
-      lat: number;
-      lng: number;
+      id: string;
+      name: string;
+      latLng: { lat: number; lng: number };
     }>
   >;
   setUpdateCustomer: React.Dispatch<React.SetStateAction<string>>;
@@ -37,7 +42,7 @@ export interface UseActivityTabState {
   setPopup: React.Dispatch<React.SetStateAction<boolean>>;
   incrementDate: () => void;
   decrementDate: () => void;
-  updateLoaction:() => void;
+  updateLoaction: (visitId: string) => void;
   setDateSelectionRange: (val: { startDate: Date; endDate: Date }) => void;
   setScrollViewDate: React.Dispatch<React.SetStateAction<string[]>>;
 }
@@ -52,17 +57,20 @@ interface GeoAddressOption {
 
 export interface UseGoogleMapState {
   isLoaded: boolean;
-  ZotokLoacation: {
+  ZotokLocation: {
     lat: number;
     lng: number;
   };
   mapOptions: google.maps.MapOptions;
   geoAddressOption: GeoAddressOption[];
-  markerPosition: {
+  movePin:{
     lat: number;
     lng: number;
-  };
-  handleMarkerDragEnd: () => void;
+  },
+  setMovePin: React.Dispatch<React.SetStateAction<{
+    lat: number;
+    lng: number;
+  }>>;
   getGeoLocation: (lat: number, lng: number) => void;
   onLoad: (map: google.maps.Map) => void;
   onUnmount: (map: google.maps.Map) => void;

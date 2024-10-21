@@ -180,12 +180,11 @@ export type ChatActionViewProductsColumnKey =
   | 'tax'
   | 'price';
 
-export type ChatActionCreateOrderKey = 
-| 'skuCode'
-| 'productTitle'
-| 'price'
-| 'addToCart';  
-
+export type ChatActionCreateOrderKey =
+  | 'skuCode'
+  | 'productTitle'
+  | 'price'
+  | 'addToCart';
 
 export type ChatActionViewCampaignColumnKey =
   | 'campaignName'
@@ -970,14 +969,16 @@ export type SalesLeaderboardReportColumnKey =
 export type SalesTeamCheckInReportColumnKey =
   | 'sNo'
   | 'checkInDate'
+  | 'checkInTime'
+  | 'checkInStatus'
   | 'customerName'
   | 'salesPersonName'
   | 'noOfOrders'
-  | 'totalPaymentsCollected'
-  | 'paymentCollectedValue'
-  | 'paymentsCollectedByUPI'
-  | 'paymentsCollectedByCash'
-  | 'paymentsCollectedByCheque';
+  | 'checkinTotalPaymentsCollected'
+  | 'checkinPaymentCollectedValue'
+  | 'checkinPaymentsCollectedByUPI'
+  | 'checkinPaymentsCollectedByCash'
+  | 'checkinPaymentsCollectedByCheque';
 
 export type CustomerReportsColumnKey = PrincipalReportsColumnKey;
 
@@ -990,7 +991,7 @@ export type InvoiceReportColumnKey =
   | 'invoiceValue'
   | 'dueDate'
   | 'orderNumber'
-  | 'orderValue'
+  | 'invoiceOrderValue'
   | 'numberOfSKUs'
   | 'dispatchDocNumber'
   | 'dispacthDate'

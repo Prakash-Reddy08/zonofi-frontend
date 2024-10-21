@@ -105,10 +105,10 @@ export const ReportsLayout = () => {
       sortDirection: sortDirection,
       slot:
         getSelectedIds(ListInputItemOptions.tags)[0] === '1'
-          ? '12am to 1pm'
+          ? ['12am to 1pm']
           : getSelectedIds(ListInputItemOptions.tags)[0] === '2'
-          ? '1pm to 12am'
-          : '',
+          ? ['1pm to 12am']
+          : [],
       isSeller: currentUser === 'principal' ? true : false,
       ...(currentUser === 'principal'
         ? { cfaIds: getSelectedIds(ListInputItemOptions.cfaReports) }

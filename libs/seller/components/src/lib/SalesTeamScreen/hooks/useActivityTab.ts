@@ -6,6 +6,7 @@ import {
   getWorkspace,
   updateEpochTimeWithScreen,
   useAppSelector,
+  useCustomerLocationUpdateMutation,
   useLazyClockInHistoryQuery,
   useLazyCustomerVisitQuery,
   VisitResponse,
@@ -16,22 +17,35 @@ import { useSearchParams } from 'react-router-dom';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { VisitLocationStatus } from '@zonofi/common';
 import { UseActivityTabState } from './modal';
+import { isEmpty } from 'lodash';
+import { useGoogleAddress } from './useGoogleAddress';
 
 export const useActivityTab = (): UseActivityTabState => {
   const [params] = useSearchParams();
+  const { getLocation } = useGoogleAddress();
   const [popup, setPopup] = useState(false);
   const [isCustomerDetailsDrawerOpen, setIsCustomerDetailsDrawerOpen] =
     useState(false);
   const [selectedId, setSelectedId] = useState('');
   const [modifyLocation, setModifyLocation] = useState('');
-  const [updateCustomer, setUpdateCustomer] = useState('');
-  const [userClockInData, setUserColckinData] = useState<ClockInRecord[]>([]);
-  const [updatedLatLng, setUpdatedLatLng] = useState<{
+  const [location, setLocation] = useState<string | null>(null);
+  const [updateCustomerLatLng, setUpdateCustomerLatLng] = useState<{
     lat: number;
     lng: number;
   }>({
     lat: null,
     lng: null,
+  });
+  const [updateCustomer, setUpdateCustomer] = useState('');
+  const [userClockInData, setUserColckinData] = useState<ClockInRecord[]>([]);
+  const [updatedLatLng, setUpdatedLatLng] = useState<{
+    id: string;
+    name: string;
+    latLng: { lat: number; lng: number };
+  }>({
+    name: '',
+    id: '',
+    latLng: { lat: null, lng: null },
   });
   const [userVisitActivity, setUserVisitActivity] = useState<{
     [date: string]: VisitResponse[];
@@ -41,6 +55,9 @@ export const useActivityTab = (): UseActivityTabState => {
       id: string;
       pinIcon: string;
       name: string;
+      date: string;
+      time: string;
+      address?: string;
       latAndLng: { lat: number; lng: number };
     }[]
   >([]);
@@ -50,7 +67,8 @@ export const useActivityTab = (): UseActivityTabState => {
   );
   const workSpace = useAppSelector(getWorkspace);
   const [getUserColckIn, userColckInRes] = useLazyClockInHistoryQuery();
-  const [getUserActivity, useActivityRes] = useLazyCustomerVisitQuery();
+  const [getUserActivityReq, useActivityRes] = useLazyCustomerVisitQuery();
+  const [updateLatLng] = useCustomerLocationUpdateMutation();
   const isSameDate =
     startDate.getDate() === endDate.getDate() &&
     startDate.getMonth() === endDate.getMonth() &&
@@ -102,17 +120,46 @@ export const useActivityTab = (): UseActivityTabState => {
     }
   };
 
-  const updateLoaction = () => {
-    console.log(updatedLatLng);
-    if (updatedLatLng.lat !== null && updatedLatLng.lng !== null) {
-      // updateLatLng({
-      //   body: {
-      //     location: [updatedLatLng.lat, updatedLatLng.lng],
-      //     senderWorkspaceId: workSpace.id,
-      //   },
-      //   workspaceId: workSpace.id,
-      //   inviteId: params?.get('id'),
-      // });
+  const getUserActivity = () => {
+    getUserActivityReq({
+      sellerWorkspaceId: workSpace.id,
+      isSeller: workSpace.isSeller,
+      startDate: moment(startDate).format('YYYY-MM-DD').toString(),
+      endDate: moment(endDate).format('YYYY-MM-DD').toString(),
+      teamMemberId: params?.get('id'),
+    });
+  };
+
+  const updateLoaction = (visitId: string) => {
+    if (!isEmpty(updateCustomer)) {
+      updateLatLng({
+        visitId: visitId,
+        sellerWorkspaceId: workSpace.id,
+        body: {
+          lat: updateCustomerLatLng.lat,
+          lng: updateCustomerLatLng.lng,
+          physicalAddress: location,
+        },
+      });
+      setModifyLocation('');
+      getUserActivity();
+    }
+
+    if (
+      updatedLatLng.latLng.lat !== null &&
+      updatedLatLng.latLng.lng !== null
+    ) {
+      updateLatLng({
+        visitId: visitId,
+        sellerWorkspaceId: workSpace.id,
+        body: {
+          lat: updatedLatLng.latLng.lat,
+          lng: updatedLatLng.latLng.lng,
+          physicalAddress: updatedLatLng.name,
+        },
+      });
+      setModifyLocation('');
+      getUserActivity();
     }
   };
 
@@ -132,13 +179,7 @@ export const useActivityTab = (): UseActivityTabState => {
   }, [userColckInRes]);
 
   useEffect(() => {
-    getUserActivity({
-      sellerWorkspaceId: workSpace.id,
-      isSeller: workSpace.isSeller,
-      startDate: moment(startDate).format('YYYY-MM-DD').toString(),
-      endDate: moment(endDate).format('YYYY-MM-DD').toString(),
-      teamMemberId: params?.get('id'),
-    });
+    getUserActivity();
   }, [startDate, endDate]);
 
   useEffect(() => {
@@ -159,6 +200,8 @@ export const useActivityTab = (): UseActivityTabState => {
         id: visit.id,
         pinIcon: getLocationStatus(visit.locationStatus),
         name: visit.customerDetails.name,
+        date: moment(visit.visitedDateTime).format('DD MMM YYYY'),
+        time: moment(visit.visitedDateTime).format('h:mm A'),
         latAndLng: { lat: Number(visit.lat), lng: Number(visit.lng) },
       }));
       setLatLngData(latlong);
@@ -166,6 +209,21 @@ export const useActivityTab = (): UseActivityTabState => {
   }, [useActivityRes]);
 
   // console.log('scrollViewDate',scrollViewDate)
+
+  useEffect(() => {
+    const data = useActivityRes?.data?.visits
+      ?.filter((visit) => visit.id === updateCustomer)
+      .map((item) => ({ lat: Number(item.lat), lng: Number(item.lng) }))[0];
+    setUpdateCustomerLatLng(data);
+    const fetchLocation = async () => {
+      if (data?.lat && data?.lng) {
+        const loc = await getLocation(Number(data.lat), Number(data.lng));
+        setLocation(loc);
+      }
+    };
+
+    fetchLocation();
+  }, [updateCustomer]);
 
   return {
     latLngData,

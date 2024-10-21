@@ -1,12 +1,12 @@
 import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import React, { useContext } from 'react';
 import { SalesTeamDatePicker } from '../components/sales-team-date-picker';
-import { SVGS } from '@zonofi/seller-components';
 import moment from 'moment';
 import TimeLine from './timeline';
 import { isEmpty } from 'lodash';
 import { GetString } from '@zonofi/ui-components';
 import { UseActivityTabState, UseGoogleMapState } from '../hooks/modal';
+import { SVGS } from '../../Assets';
 
 interface ActivityViewProps {
   activityData: UseActivityTabState;
@@ -101,7 +101,7 @@ export const ActivityView = (props: ActivityViewProps) => {
                   mapData={mapData}
                   activityData={activityData}
                   clockinTime={
-                    isEmpty(data.dayActivity[0].clockIn)
+                    isEmpty(data.dayActivity[0]?.clockIn)
                       ? '-'
                       : moment(data.dayActivity[0].clockIn, 'HH:mm:ss').format(
                           'hh:mm A'
@@ -133,3 +133,5 @@ export const ActivityView = (props: ActivityViewProps) => {
     </div>
   );
 };
+
+export default React.memo(ActivityView);

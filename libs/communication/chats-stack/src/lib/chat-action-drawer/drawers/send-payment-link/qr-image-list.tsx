@@ -63,6 +63,16 @@ export const QrImageList: React.FC<QrImageListProps> = ({
   const userName = user?.firstName;
   const workspaceId = useAppSelector(getWorkspaceId);
 
+  React.useEffect(() => {
+    const defaultQrCode = qrCodes.find((qrCode) => qrCode.defaultQr === 'true');
+
+    if (defaultQrCode) {
+      setSelected(defaultQrCode);
+    } else if (qrCodes.length > 0) {
+      setSelected(qrCodes[0]);
+    }
+  }, [qrCodes]);
+
   const checkContainerWidth = () => {
     const container = document.querySelector('.qr-image-list') as HTMLElement;
     if (container) {
@@ -142,7 +152,7 @@ export const QrImageList: React.FC<QrImageListProps> = ({
             mimeType: file.type,
             subType: 'qr_code',
             userName: userName,
-            ...(loggerType === 'cfa' ? { cfaId: cfaId } : {}),
+            ...(loggerType === 'cfa' ? { teamMemberId: user?.inviteId } : {}),
           });
         } else {
           setIsInvalidQR(true);
@@ -192,7 +202,7 @@ export const QrImageList: React.FC<QrImageListProps> = ({
       subType: 'qr_code',
       defaultQr: 'true',
       userName: userName,
-      ...(loggerType === 'cfa' ? { cfaId: cfaId } : {}),
+      ...(loggerType === 'cfa' ? { teamMemberId: user?.inviteId } : {}),
     };
 
     await updateUpload(uploadData);

@@ -20,7 +20,6 @@ import { COMMS_SVGS } from '../../../../assets';
 import moment from 'moment';
 import { styled } from '@mui/system';
 
-
 const instructionsOptions = [
   {
     value: 1,
@@ -83,10 +82,10 @@ const AntSwitch = styled(Switch)(({ theme }) => ({
     width: 12,
     height: 12,
     borderRadius: 6,
-    //@ts-ignore
-    transition: theme.transitions.create(['width'], {
-      duration: 200,
-    }),
+    // Rework - Requires a permanent fix
+    // transition: theme.transitions.create(['width'], {
+    //   duration: 200,
+    // }),
   },
   '& .MuiSwitch-track': {
     borderRadius: 16 / 2,
