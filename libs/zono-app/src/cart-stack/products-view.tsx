@@ -199,6 +199,10 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
     paginate(productsResponse, productsResponse?.data?.products, () => {});
   }, [productsResponse]);
 
+  useEffect(() => {
+    getCartList();
+  }, []);
+
   const onProductCardPress = (id: number) => {
     navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
       screen: ZONOAPPROUTES.PRODUCT_DETAILS_SCREEN,
