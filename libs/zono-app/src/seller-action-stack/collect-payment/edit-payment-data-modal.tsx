@@ -295,6 +295,9 @@ export const EditPaymentDataModal = React.forwardRef(
                             dates[index] ||
                             moment(item.value).format('DD/MM/YYYY')
                           }
+                          date={
+                            dates[index] ? new Date(dates[index]) : undefined
+                          }
                           disabled={
                             item.label === Strings.PAYMENT_DATE &&
                             !isUndefined(item?.value) &&
@@ -308,9 +311,6 @@ export const EditPaymentDataModal = React.forwardRef(
                           }}
                           visible={
                             visibleDatePicker && selectedDateItemIndex === index
-                          }
-                          date={
-                            dates[index] ? new Date(dates[index]) : undefined
                           }
                           onDismissSingle={onDismissSingleDate}
                           onConfirmSingle={onConfirmSingleDate}

@@ -16,6 +16,7 @@ import Animated, {
   Easing,
   interpolate,
 } from 'react-native-reanimated';
+import Icon from 'react-native-easy-icon';
 
 interface AnimatedTimePickerProps {
   timeValue: string;
@@ -106,6 +107,13 @@ export const AnimatedTimePicker: React.FC<AnimatedTimePickerProps> = ({
         >
           {timeValue}
         </Text>
+
+        <Icon
+          type={'feather'}
+          name={'clock'}
+          color={colors['lightTheme'].secondaryBlack}
+          size={17}
+        />
       </TouchableOpacity>
 
       <Animated.Text
