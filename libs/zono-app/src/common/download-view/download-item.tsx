@@ -16,6 +16,7 @@ export interface DownloadItemData {
   id: string;
   itemName: string;
   subText?: string;
+  downloadFormat?: string;
 }
 
 interface Props extends DownloadItemProps, DownloadItemData {}
@@ -26,6 +27,7 @@ export const DownloadItem: React.FC<Props> = ({
   itemName,
   subText,
   generateDownloadPayload,
+  downloadFormat = 'csv',
 }) => {
   const saveFilePath = ReactNativeBlobUtil.fs.dirs.DownloadDir;
 
@@ -34,7 +36,7 @@ export const DownloadItem: React.FC<Props> = ({
   const { checkFileExists, downloadFile, isFileExists, isLoading } =
     useDownloadFile({
       saveFilePath,
-      downloadFormat: 'csv',
+      downloadFormat,
       onClose,
     });
 
