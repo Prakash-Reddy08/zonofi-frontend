@@ -18,7 +18,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { Strings } from '../constants';
 import moment from 'moment';
-import { isEmpty, isUndefined } from 'lodash';
+import { isUndefined } from 'lodash';
 import { Text } from './text';
 
 interface AnimatedDatePickerProps {
@@ -52,8 +52,10 @@ export const AnimatedDatePicker: React.FC<AnimatedDatePickerProps> = ({
 }) => {
   const animatedShared = useSharedValue(0);
 
-  const [containerHeight, setContainerHeight] = React.useState(0);
-  const [labelHeight, setLabelHeight] = React.useState(0);
+  const [heights, setHeights] = React.useState({
+    containerHeight: 0,
+    labelHeight: 0,
+  });
 
   React.useEffect(() => {
     if (visible || dateValue) {
@@ -70,7 +72,7 @@ export const AnimatedDatePicker: React.FC<AnimatedDatePickerProps> = ({
   }, [visible, dateValue]);
 
   const animatedStyle = useAnimatedStyle(() => {
-    let topVal = containerHeight / 2 - labelHeight / 2 + 12;
+    let topVal = heights.containerHeight / 2 - heights.labelHeight / 2 + 16;
     return {
       top: interpolate(animatedShared.value, [0, 1], [topVal, -6]),
       fontSize: interpolate(animatedShared.value, [0, 1], [16, 10]),
@@ -85,7 +87,10 @@ export const AnimatedDatePicker: React.FC<AnimatedDatePickerProps> = ({
     <>
       <View
         onLayout={(event) => {
-          setContainerHeight(event.nativeEvent.layout.height);
+          setHeights({
+            containerHeight: event.nativeEvent.layout.height,
+            ...heights,
+          });
         }}
         style={containerStyle}
       >
@@ -116,10 +121,6 @@ export const AnimatedDatePicker: React.FC<AnimatedDatePickerProps> = ({
                   'X',
                   `${moment(date).format('DD/MM/YYYY')}`
                 )}`
-              : isUndefined(dateValue) ||
-                dateValue === 'N.A.' ||
-                isEmpty(dateValue)
-              ? 'Select Date'
               : dateValue}
           </Text>
           <SVGS.CalendarIcon />
@@ -136,7 +137,10 @@ export const AnimatedDatePicker: React.FC<AnimatedDatePickerProps> = ({
             },
           ]}
           onLayout={(event) => {
-            setLabelHeight(event.nativeEvent.layout.height);
+            setHeights({
+              labelHeight: event.nativeEvent.layout.height,
+              ...heights,
+            });
           }}
         >
           {title}

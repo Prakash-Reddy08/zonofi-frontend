@@ -241,6 +241,10 @@ export const EditPaymentDataModal = React.forwardRef(
                 {editedData.map((item, index) => {
                   const isError = errors[index] !== undefined;
                   const errorMessage = isError ? errors[index] : null;
+                  const validSelectedMode =
+                    !isUndefined(selectedPaymentMode) ||
+                    !isEmpty(selectedPaymentMode) ||
+                    selectedPaymentMode === 'N.A.';
 
                   if (item.label === Strings.PAYMENT_MODE) {
                     return (
@@ -249,12 +253,7 @@ export const EditPaymentDataModal = React.forwardRef(
                           key={index}
                           dataList={paymentModeList}
                           selectedValue={
-                            isUndefined(selectedPaymentMode) ||
-                            isEmpty(selectedPaymentMode) ||
-                            selectedPaymentMode === 'N.A.' ||
-                            selectedPaymentMode === ''
-                              ? 'Select Mode'
-                              : selectedPaymentMode
+                            validSelectedMode ? selectedPaymentMode : ''
                           }
                           onValueChange={(itemValue) => {
                             setErrors({});
@@ -286,24 +285,19 @@ export const EditPaymentDataModal = React.forwardRef(
                       </View>
                     );
                   } else if (item.label.includes(Strings.DATE)) {
+                    const validDate =
+                      !isEmpty(dates[index]) && dates[index] !== 'N.A.';
                     return (
                       <View key={index}>
                         <AnimatedDatePicker
                           key={index}
                           title={` ${item.label} `}
                           dateValue={
-                            dates[index] ||
-                            moment(item.value).format('DD/MM/YYYY')
+                            validDate
+                              ? moment(dates[index]).format('DD/MM/YYYY')
+                              : ''
                           }
-                          date={
-                            dates[index] ? new Date(dates[index]) : undefined
-                          }
-                          disabled={
-                            item.label === Strings.PAYMENT_DATE &&
-                            !isUndefined(item?.value) &&
-                            !isEmpty(item?.value) &&
-                            item?.value !== 'N.A.'
-                          }
+                          date={validDate ? new Date(dates[index]) : undefined}
                           onDatePress={() => {
                             setErrors({});
                             setVisibleDatePicker(true);
@@ -340,16 +334,12 @@ export const EditPaymentDataModal = React.forwardRef(
                   } else if (item.label === 'Payment Time') {
                     return (
                       <AnimatedTimePicker
-                        timeValue={
-                          isEmpty(time) || time === 'N.A.'
-                            ? 'Select Time'
-                            : time
-                        }
+                        timeValue={isEmpty(time) || time === 'N.A.' ? '' : time}
                         onPress={() => setVisibleTimePicker(true)}
                         visible={visibleTimePicker}
                         onDismissTime={onDismissTime}
                         onConfirmTime={onConfirmTime}
-                        title={`Payment Time`}
+                        title={` Payment Time `}
                         containerStyle={
                           (globalStyles.width100, globalStyles.mB24)
                         }
@@ -366,8 +356,7 @@ export const EditPaymentDataModal = React.forwardRef(
                           ref={inputRef}
                           editable={true}
                           value={
-                            item?.value === 'N.A.' ||
-                            item?.value === 'undefined'
+                            item?.value === 'N.A.' || isUndefined(item?.value)
                               ? ''
                               : item?.value
                           }

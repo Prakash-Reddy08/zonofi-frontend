@@ -42,7 +42,10 @@ export const AnimatedTimePicker: React.FC<AnimatedTimePickerProps> = ({
   containerStyle,
 }) => {
   const animatedShared = useSharedValue(0);
-  const [labelHeight, setLabelHeight] = React.useState(0);
+  const [heights, setHeights] = React.useState({
+    containerHeight: 0,
+    labelHeight: 0,
+  });
 
   React.useEffect(() => {
     animatedShared.value = withTiming(visible || timeValue ? 1 : 0, {
@@ -52,11 +55,9 @@ export const AnimatedTimePicker: React.FC<AnimatedTimePickerProps> = ({
   }, [visible, timeValue]);
 
   const animatedStyle = useAnimatedStyle(() => {
-    const top = interpolate(
-      animatedShared.value,
-      [0, 1],
-      [labelHeight / 2 + 12, -6]
-    );
+    let topVal = heights.containerHeight / 2 - heights.labelHeight / 2 + 16;
+
+    const top = interpolate(animatedShared.value, [0, 1], [topVal, -6]);
     const fontSize = interpolate(animatedShared.value, [0, 1], [16, 10]);
 
     return {
@@ -64,7 +65,7 @@ export const AnimatedTimePicker: React.FC<AnimatedTimePickerProps> = ({
       fontSize,
       color: labeltextColor,
       position: 'absolute',
-      left: 12,
+      left: 14,
       backgroundColor: colors['lightTheme'].white,
       fontFamily:
         animatedShared.value === 0
@@ -84,7 +85,15 @@ export const AnimatedTimePicker: React.FC<AnimatedTimePickerProps> = ({
   const { hours, minutes } = getTimeValues(timeValue);
 
   return (
-    <View style={containerStyle}>
+    <View
+      onLayout={(event) => {
+        setHeights({
+          containerHeight: event.nativeEvent.layout.height,
+          ...heights,
+        });
+      }}
+      style={containerStyle}
+    >
       <TouchableOpacity
         activeOpacity={0.7}
         style={[
@@ -119,7 +128,10 @@ export const AnimatedTimePicker: React.FC<AnimatedTimePickerProps> = ({
       <Animated.Text
         style={[animatedStyle]}
         onLayout={(event) => {
-          setLabelHeight(event.nativeEvent.layout.height);
+          setHeights({
+            labelHeight: event.nativeEvent.layout.height,
+            ...heights,
+          });
         }}
       >
         {title}
