@@ -87,7 +87,7 @@ export const ChatActionsMenu: React.FC<ChatActionMenuProps> = ({
     file: onDocumentOpen,
   };
   const chatActions = useGetChatActions({ channelId, actionEvents }).filter(
-    ({ hide }) => !hide
+    ({ hideInMobile: hide = false }) => !hide
   );
 
   const sendActions = chatActions
