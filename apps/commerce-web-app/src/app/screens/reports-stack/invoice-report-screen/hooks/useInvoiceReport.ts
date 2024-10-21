@@ -52,11 +52,11 @@ export const useInvoiceReport = () => {
 
   const fetchReport = (type?: string) => {
     const invoiceStatus = appliedSiftFilters?.invoiceStatus;
+    const customerId = appliedSiftFilters?.customerId;
     const customer = appliedSiftFilters?.customer;
     const orderNumber = appliedSiftFilters?.refOrderNumber;
     const dueDate = appliedSiftFilters?.dueDate;
     const dispatchDate = appliedSiftFilters?.dispatchDate;
-
     const fetchApi =
       type === 'search'
         ? invoicePerformanceReportSearchAPI
@@ -75,7 +75,8 @@ export const useInvoiceReport = () => {
         : {}),
       filters: {
         invoiceStatus: invoiceStatus,
-        customerId: customer,
+        customerId: customerId,
+        inviteIds: customer,
         orderNumber: orderNumber,
         dueDate: dueDate,
         dispatchDate: dispatchDate,
