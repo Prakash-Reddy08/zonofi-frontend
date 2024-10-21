@@ -62,7 +62,7 @@ export const EditPaymentDataModal = React.forwardRef(
     >(null);
     const [time, setTime] = useState('');
     const [dates, setDates] = useState<Record<number, string>>({});
-    const [errors, setErrors] = useState<Record<number, string | null>>({});
+    const [errors, setErrors] = useState<Record<string, string | null>>({});
 
     useEffect(() => {
       if (isEmpty(paymentEditableData)) return;
@@ -130,7 +130,7 @@ export const EditPaymentDataModal = React.forwardRef(
             value: dates[index] || item.value,
           };
         }
-        if (item.label.includes('Time')) {
+        if (item.label.includes(Strings.TIME)) {
           return {
             ...item,
             value: time || item.value,
@@ -143,19 +143,17 @@ export const EditPaymentDataModal = React.forwardRef(
       const requiredFields = [
         { key: Strings.PAYMENT_MODE, value: updatedData[0]?.value },
         { key: Strings.PAYMENT_DATE, value: updatedData[1]?.value },
-        { key: Strings.PAYMENT_TIME, value: updatedData[2]?.value },
         { key: Strings.AMOUNT_PAID, value: updatedData[3]?.value },
         { key: Strings.CURRENCY_CODE, value: updatedData[4]?.value },
         { key: Strings.PAYMENT_REFERENCE_CODE, value: updatedData[5]?.value },
       ];
 
-      const newErrors: Record<number, string | null> = {};
-      requiredFields.forEach((field, index) => {
+      const newErrors: Record<string, string | null> = {};
+      requiredFields.forEach((field) => {
         if (!field.value || field.value === 'N.A.') {
-          newErrors[index] = `${field.key} is required.`;
+          newErrors[field.key] = `${field.key} is required.`;
         }
       });
-
       if (Object.keys(newErrors).length > 0) {
         setErrors(newErrors);
         return;
@@ -240,8 +238,8 @@ export const EditPaymentDataModal = React.forwardRef(
             <ScrollView showsVerticalScrollIndicator={false}>
               <View style={[globalStyles.mT24, globalStyles.pH32]}>
                 {editedData.map((item, index) => {
-                  const isError = errors[index] !== undefined;
-                  const errorMessage = isError ? errors[index] : null;
+                  const errorMessage = errors[item.label] || null;
+
                   const validSelectedMode =
                     !isUndefined(selectedPaymentMode) ||
                     !isEmpty(selectedPaymentMode) ||
