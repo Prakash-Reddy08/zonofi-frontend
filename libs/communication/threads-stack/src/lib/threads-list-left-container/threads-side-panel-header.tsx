@@ -27,6 +27,7 @@ import {
   ChannelDetails,
   getCustomerThreads,
   getGroupThreads,
+  ThreadsFitlers,
 } from '@zonofi/seller-rtk-store';
 import {
   Button,
@@ -40,6 +41,7 @@ import {
 import { getConfigValue } from '@zonofi/common';
 import { AssignTeamMembersThreadsDrawer } from '../assign-team-members-threads-drawer/assign-team-members-threads-drawer';
 import { isEmpty, isUndefined, uniqBy } from 'lodash';
+import { ThreadsFilter } from '../threads-filter/threads-filter';
 
 interface ThreadsSidePanelHeaderProps {
   setSelectedIds: React.Dispatch<React.SetStateAction<string[]>>;
@@ -324,32 +326,34 @@ export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
         style={{
           ...globalStyles.displayFlex,
           ...globalStyles.alignItemsCenter,
+          gap: 8,
         }}
       >
         {(loggedInUserType === 'principal' || loggedInUserType === 'cfa') && (
-          <CustomFilters
-            multiSelection={true}
-            options={CustomFiltersActiveOptions}
-            setSelectedIds={setSelectedIds}
-            selectedIds={selectedIds}
-            searchInput={{
-              isSearchIncludes: filterShowTextWithImage,
-              placeholderText: filterShowTextWithImage
-                ? 'Search team member'
-                : '',
-            }}
-            textWithImage={filterShowTextWithImage}
-            tabs={{
-              tabButtonStyle: {
-                minWidth: 130,
-                marginLeft: 5,
-                marginRight: 5,
-              },
-              tabItems: tabItems,
-              selectedTab,
-              setSelectedTab,
-            }}
-          />
+          // <CustomFilters
+          //   multiSelection={true}
+          //   options={CustomFiltersActiveOptions}
+          //   setSelectedIds={setSelectedIds}
+          //   selectedIds={selectedIds}
+          //   searchInput={{
+          //     isSearchIncludes: filterShowTextWithImage,
+          //     placeholderText: filterShowTextWithImage
+          //       ? 'Search team member'
+          //       : '',
+          //   }}
+          //   textWithImage={filterShowTextWithImage}
+          //   tabs={{
+          //     tabButtonStyle: {
+          //       minWidth: 130,
+          //       marginLeft: 5,
+          //       marginRight: 5,
+          //     },
+          //     tabItems: tabItems,
+          //     selectedTab,
+          //     setSelectedTab,
+          //   }}
+          // />
+          <ThreadsFilter />
         )}
 
         {loggedInUserType !== 'distributor' ? (
@@ -358,7 +362,7 @@ export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
               className="thread-left-panel-zoey-btn comms-font-size-regular"
               variant="contained"
               onClick={onClick}
-              style={{ ...theme.fontConfig.medium, ...globalStyles.mL16 }}
+              style={{ ...theme.fontConfig.medium }}
             >
               <COMMS_SVGS.ZoeyIcon className="thread-left-panel-zoey-icon" />
               ZöAI
@@ -386,7 +390,6 @@ export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
                       padding: '0px 0px',
 
                       minWidth: '32px',
-                      marginRight: '12px',
                     }
                   : {
                       '&.MuiButton-root:hover': {
@@ -394,7 +397,6 @@ export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
                       },
                       padding: '0px 0px',
                       minWidth: '32px',
-                      marginRight: '12px',
                     }
               }
             >
@@ -493,6 +495,8 @@ export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
           //   <img src={SHARED_SVGS.WhatsAppIcon} width={27} height={27} />
           // </div>
         )}
+
+        <div />
       </div>
       <AssignTeamMembersThreadsDrawer
         open={assignTeamMembersDrawerOpen}

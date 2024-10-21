@@ -1677,11 +1677,12 @@ export interface UpdateOrderRequest {
 export interface UpdatedLine {
   productVariantId?: number;
   poFileLineId?: string;
-  quantity: string;
+  quantity: number;
   orderLineId?: number;
   unitPrice?: number;
   discount?: number;
   discountType?: DiscountType;
+  operator?: 'minus' | 'add';
 }
 
 export interface UpdateOrderResponse {

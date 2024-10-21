@@ -356,6 +356,7 @@ export enum CustomerActions {
 }
 
 export interface CustomerData {
+  invitedWorkspaceId?: string;
   teamMemberId?: string;
   id: string;
   phone?: string;
@@ -828,6 +829,7 @@ export interface CreateCustomerRequest {
   isActive?: string;
   customerDetails: CreateCustomerDetails;
   cfa?: CreateCustomerCfa[];
+  location?: number[];
 }
 
 export interface CreateCustomerDetails {

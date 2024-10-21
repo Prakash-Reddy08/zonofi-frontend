@@ -11,14 +11,11 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { titleTruncate } from '@zonofi/common';
 import { isEmpty, isNull } from 'lodash';
-
-const EMPTY_CUSTOMER_THREAD_MESSAGE =
-  'This is very beginning conversation with your buyer. Only two of you are in the Conversation.';
-
-const EMPTY_CHANNEL_MESSAGE = 'This is the very beginning of the channel.';
-
-const EMPTY_THREAD_MESSAGE =
-  'This is very beginning of the conversation in this group. Only X members are in this group.';
+import {
+  EMPTY_CHANNEL_MESSAGE,
+  EMPTY_CUSTOMER_THREAD_MESSAGE,
+  EMPTY_THREAD_MESSAGE,
+} from '../constants';
 
 export const useGetCurrentChannelData = () => {
   const channel = useAppSelector(getCurrentChannel);
@@ -41,6 +38,8 @@ export const useGetCurrentChannelData = () => {
     isLockedCustomer,
     issueStatus,
     transactionType,
+    optedOut,
+    marketingMessageLimitExhausted,
   } = channel || {};
   const customerTeamMembers = customers
     .flatMap((x) => x.team)
@@ -64,7 +63,7 @@ export const useGetCurrentChannelData = () => {
 
   const channelMembersCount = `${
     customer
-      ? `${titleTruncate(customer?.distributorCode as string, 30)} · `
+      ? `${titleTruncate(customer?.distributorCode as string, 15)} · `
       : ''
   }${channelMembers.length} Members`;
 
@@ -112,5 +111,7 @@ export const useGetCurrentChannelData = () => {
       : EMPTY_THREAD_MESSAGE.replace('X', channelMembersCount.toString()),
     issueStatus,
     transactionType,
+    optedOut,
+    marketingMessageLimitExhausted,
   };
 };

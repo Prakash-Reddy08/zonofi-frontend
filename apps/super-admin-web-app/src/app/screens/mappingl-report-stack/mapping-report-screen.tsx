@@ -271,8 +271,7 @@ export const MappingReportScreen: React.FC = () => {
               startRecord: postMappingReportResponse?.data?.startRecord ?? 0,
               endRecord: postMappingReportResponse?.data?.endRecord ?? 0,
               totalRecords: postMappingReportResponse?.data?.totalRecords ?? 0,
-              lastPage:
-                (postMappingReportResponse?.data?.totalRecords ?? 0) / pageSize,
+              lastPage: Math.ceil((postMappingReportResponse?.data?.totalRecords ?? 0) / pageSize)
             }}
             extraJSXElements={[
               <MappingDonwloadAction

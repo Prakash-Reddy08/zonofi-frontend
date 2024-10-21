@@ -1,4 +1,4 @@
-import { IssueTransactionType } from '@zonofi/seller-rtk-store';
+import { IssueTransactionType, IssueStatus } from '@zonofi/seller-rtk-store';
 
 export interface ChannelMetaData {
   id: string;
@@ -16,35 +16,12 @@ export interface ChannelMetaData {
   phone?: string;
   action?: string;
   issueStatus?: IssueStatus;
-  hasLatestOrder?: boolean;
-  orderAction?: string;
-  invoiceAction?: string;
-  hasLatestInvoice?: boolean;
-  hasPriceListEnquiry?: boolean;
-  priceListAction?: string;
-  hasLatestPayment?: boolean;
-  paymentAction?: string;
-  hasLatestCampaign?: boolean;
-  campaignAction?: string;
-  hasLatestDispatch?: boolean;
-  dispatchAction?: string;
   sellerWorkspaceId?: string;
-}
-
-enum TransactionType {
-  Dispatch = 'dispatch',
-  Invoice = 'invoice',
-  Order = 'order',
-  Unknown = 'unknown',
+  tags: string;
 }
 
 enum ThreadType {
   Customerthread = 'customerthread',
   Groupthread = 'groupthread',
   Issuethread = 'issuethread',
-}
-
-enum IssueStatus {
-  Closed = 'closed',
-  Open = 'open',
 }

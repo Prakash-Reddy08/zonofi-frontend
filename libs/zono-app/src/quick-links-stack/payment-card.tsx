@@ -13,21 +13,23 @@ import moment from 'moment';
 
 interface Props {
   item: PaymentList;
-  onPress: () => void;
+  onPress: (id: string) => void;
+  isDetail?: boolean;
   containerStyle?: StyleProp<ViewStyle>;
 }
 
 export const PaymentCard: React.FC<Props> = ({
   item,
   onPress,
+  isDetail = false,
   containerStyle,
 }) => {
-  const paymentStatusObj = getPaymentStatus(item.status);
+  const paymentStatusObj = getPaymentStatus(item?.status);
 
   return (
     <ThreeVerticalSectionsCard
-      containerStyles={[globalStyles.gap20, globalStyles.mH16, containerStyle]}
-      onPress={onPress}
+      containerStyles={[globalStyles.gap20, containerStyle]}
+      onPress={() => onPress(item?.id)}
       firstSection={
         <View style={globalStyles.flexRowAlCenterJcSpaceBetn}>
           <View style={[globalStyles.flexRow, globalStyles.gap12]}>
@@ -42,7 +44,7 @@ export const PaymentCard: React.FC<Props> = ({
                   },
                 ]}
               >
-                {item.paymentRefCode}
+                {item?.paymentRefCode}
               </Text>
               {!!item?.customerName && (
                 <Text
@@ -88,7 +90,12 @@ export const PaymentCard: React.FC<Props> = ({
               backgroundColor: colors['lightTheme'].background,
             }}
           />
-          <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
+          <View
+            style={[
+              globalStyles.flexRowAlCenterJcSpaceBetn,
+              globalStyles.flexWrap,
+            ]}
+          >
             <HeaderWithSub
               header={Strings.PAYMENT_DATE}
               sub={
@@ -110,6 +117,22 @@ export const PaymentCard: React.FC<Props> = ({
               }
             />
           </View>
+          {isDetail && (
+            <View style={globalStyles.flexRowAlCenterJcSpaceBetn}>
+              <HeaderWithSub
+                header={Strings.REF_NUMBER}
+                sub={item?.paymentRefCode || 'N/A'}
+              />
+              <HeaderWithSub
+                header={Strings.CLEARING_DATE}
+                sub={
+                  item?.instrumentDate
+                    ? moment(item.instrumentDate).format('MMMM DD, YYYY')
+                    : 'N/A'
+                }
+              />
+            </View>
+          )}
         </>
       }
     />

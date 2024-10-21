@@ -14,9 +14,8 @@ import { View } from 'react-native';
 import { SVGS } from '../assets';
 import Icon from 'react-native-easy-icon';
 import { useCopilot } from 'react-native-copilot';
-import { AppName, AsyncStorageKeys, ForwardedModalMethods } from '../types';
+import { AsyncStorageKeys, ForwardedModalMethods } from '../types';
 import { Strings } from '../constants';
-import UltimateConfig from 'react-native-ultimate-config';
 import { storeDataInAsyncStorage } from '../helpers';
 
 interface GuidedTourStartModalProps {}
@@ -104,9 +103,7 @@ export const GuidedTourStartModal: React.FC<GuidedTourStartModalProps> =
                 { color: colors['lightTheme'].textPrimary },
               ]}
             >
-              {UltimateConfig.APP === AppName.PHARMCONNECT
-                ? Strings.STARTED_PHARMCONNECT_2
-                : Strings.STARTED_ZONODIGITAL_2}
+              {Strings.STARTED_ZONODIGITAL_2}
             </Text>
           </View>
           <GradientButton

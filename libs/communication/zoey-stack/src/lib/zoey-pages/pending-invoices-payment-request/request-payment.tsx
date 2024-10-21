@@ -1,5 +1,5 @@
 import { InputAdornment, TextField } from '@mui/material';
-import { ThemeContext, colors } from '@zonofi/shared';
+import { ThemeContext, ToastType, TostMsg, colors } from '@zonofi/shared';
 import React, { useEffect, useMemo, useState } from 'react';
 import { QrImageList } from './qr-image-list';
 import {
@@ -7,6 +7,8 @@ import {
   getWorkspaceId,
   useAppSelector,
   useLazyGetSignedUrlListQuery,
+  getCurrentChannel,
+  getPrincipalWorkspaceDetails,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 
@@ -17,6 +19,7 @@ interface RequestPaymentProps {
   amount?: number;
   selected: ImageSelection;
   setSelected: (vl: ImageSelection) => void;
+  setToastMsg?: React.Dispatch<React.SetStateAction<TostMsg>>;
 }
 
 export const RequestPayment: React.FC<RequestPaymentProps> = ({
@@ -24,14 +27,17 @@ export const RequestPayment: React.FC<RequestPaymentProps> = ({
   amount,
   selected,
   setSelected,
+  setToastMsg,
 }) => {
   const { theme } = React.useContext(ThemeContext);
   const [value, setValue] = useState(amount ? amount.toString() : '');
   const [note, setNote] = useState('');
   const [qrCodes, setQrCodes] = useState<ImageSelection[]>([]);
-
+  const channel = useAppSelector(getCurrentChannel);
   const [fetch, response] = useLazyGetSignedUrlListQuery();
   const workspaceId = useAppSelector(getWorkspaceId);
+
+  const { customerId } = channel || {};
 
   const onBlur = (val: string) => {
     if (!isNaN(Number(val))) {
@@ -51,6 +57,8 @@ export const RequestPayment: React.FC<RequestPaymentProps> = ({
       id: 'payment',
       destination: 'workspaces',
       path: `workspaces/${workspaceId}`,
+      customerId:customerId 
+      
     });
   };
 
@@ -143,7 +151,18 @@ export const RequestPayment: React.FC<RequestPaymentProps> = ({
               : theme.secondary,
             color: disabled ? theme.disabledButton.text : colors.white.color,
           }}
-          onClick={() => publishMessage(Number(value), selected?.file, note)}
+          onClick={() => {
+            if (!channel?.isLockedCustomer) {
+              publishMessage(Number(value), selected?.file, note);
+            } else {
+              setToastMsg({
+                toast: true,
+                toastType: ToastType.ERROR,
+                msg: `${channel?.channelName ?? 'customer'} is Locked`,
+                title: `Error`,
+              });
+            }
+          }}
         >
           Send Payment Request
         </button>

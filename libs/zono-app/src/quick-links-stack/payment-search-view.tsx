@@ -1,11 +1,13 @@
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import { useNavigation } from '@react-navigation/native';
 import { PaymentList, RecentSearchTypes } from '@zonofi/seller-rtk-store';
-import React, { Ref, useCallback } from 'react';
+import React, { Ref } from 'react';
 import { SearchView } from '../common';
+import { ZONOAPPROUTES } from '../constants';
 import { useGetPayment } from '../hooks';
+import { globalStyles } from '../styles';
 import { DateRange } from '../types';
 import { PaymentCard } from './payment-card';
-import { globalStyles } from '../styles';
 
 interface PaymentSearchViewProps {
   dateRange?: DateRange;
@@ -20,9 +22,15 @@ export const PaymentSearchView: React.FC<PaymentSearchViewProps> = ({
     dateRange,
   });
 
-  const onPress = () => {
-    //@ts-ignore
-    // searchRef.current?.close();
+  const navigation = useNavigation();
+  const onPress = (id: string) => {
+    // @ts-ignore
+    navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+      screen: ZONOAPPROUTES.PAYMNET_DETAILS_SCREEN,
+      params: {
+        id,
+      },
+    });
   };
 
   const renderPaymentCard = (item: PaymentList) => (

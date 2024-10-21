@@ -13,7 +13,7 @@ export const InvoiceReportConfig: Record<
   },
   invoiceNumber: {
     name: 'Invoice Number',
-    sortField: 'docNumber',
+    sortField: 'invoiceNumber',
     alignment: 'flex-end',
   },
   status: {
@@ -25,7 +25,7 @@ export const InvoiceReportConfig: Record<
   },
   invoiceValue: {
     name: 'Invoice Value',
-    sortField: 'totalValue',
+    sortField: 'invoiceValue',
     alignment: 'flex-end',
   },
   dueDate: {
@@ -35,7 +35,7 @@ export const InvoiceReportConfig: Record<
   orderNumber: {
     name: 'Order Number',
   },
-  orderValue: {
+  invoiceOrderValue: {
     name: 'Order value',
     sortField: 'orderValue',
     alignment: 'flex-end',

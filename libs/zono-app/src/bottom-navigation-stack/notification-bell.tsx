@@ -6,11 +6,10 @@ import {
 import React from 'react';
 import { StyleSheet, TouchableOpacity } from 'react-native';
 import Icon from 'react-native-easy-icon';
-import UltimateConfig from 'react-native-ultimate-config';
 import { SVGS } from '../assets';
 import { useEventsPagination } from '../helpers';
 import { colors, globalStyles } from '../styles';
-import { AppName, Copilot } from '../types';
+import { Copilot } from '../types';
 
 interface NofiticationBell {
   onPress: () => void;
@@ -37,11 +36,7 @@ export const NofiticationBell: React.FC<NofiticationBell> = ({
     >
       <SVGS.Bell
         fill={colors['lightTheme'].primary}
-        stroke={
-          UltimateConfig.APP === AppName.PHARMCONNECT
-            ? colors['lightTheme'].primary
-            : colors['lightTheme'].black
-        }
+        stroke={colors['lightTheme'].black}
       />
       <NotificationIcon />
     </TouchableOpacity>

@@ -6,17 +6,26 @@ export const salesTeamCheckInReportConfig: Record<
 > = {
   sNo: {
     name: 'S.No',
-},
-  checkInDate: {
-    name: 'Check In Date:',
-    sortField: 'visiteddate',
-  },
-   customerName: {
-    name: 'Customer',
   },
   salesPersonName: {
     name: 'Sales Person',
   },
+  customerName: {
+    name: 'Customer',
+  },
+  checkInDate: {
+    name: 'Check In Date:',
+    sortField: 'visitedDate',
+  },
+  checkInTime: {
+    name: 'Check In Time:',
+    // sortField: 'visiteddate',
+  },
+  checkInStatus: {
+    name: 'Check In Status',
+    isComponent: true,
+  },
+
   // noOfCheckins: {
   //   name: 'Number of checkins',
   //   alignment: 'flex-end',
@@ -26,25 +35,23 @@ export const salesTeamCheckInReportConfig: Record<
     sortField: 'noOfOrders',
     alignment: 'flex-end',
   },
-  totalPaymentsCollected: {
+  checkinTotalPaymentsCollected: {
     name: 'Total Payments Collected',
-    sortField: 'paymentCollected',
     alignment: 'flex-end',
   },
-  paymentCollectedValue: {
+  checkinPaymentCollectedValue: {
     name: 'Payment Collected Value',
     alignment: 'flex-end',
   },
-  paymentsCollectedByUPI: {
+  checkinPaymentsCollectedByUPI: {
     name: 'Payments Collected By UPI',
-    sortField: 'totalValue',
     alignment: 'flex-end',
   },
-  paymentsCollectedByCash: {
+  checkinPaymentsCollectedByCash: {
     name: 'Payments collected by Cash',
     alignment: 'flex-end',
   },
-  paymentsCollectedByCheque: {
+  checkinPaymentsCollectedByCheque: {
     name: 'Payments Collected by Cheque',
     alignment: 'flex-end',
   },

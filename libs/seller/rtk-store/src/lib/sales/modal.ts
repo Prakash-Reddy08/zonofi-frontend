@@ -141,3 +141,77 @@ export interface OrdersPlacedBySalesManForCustomer {
   teamMemberId: string;
   customerId: string;
 }
+
+export interface SalesClockInInfo {
+  teamMemberId: string;
+  workspaceId: string;
+  clockIn: string;
+  clockOut?: string;
+  dateActive: string;
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+}
+export interface SalesClockInNOutRes {
+  data: SalesClockInInfo;
+  status: number;
+  message?: string;
+  response?: string;
+}
+
+export interface SalesClockInNOutReq {
+  parms: {
+    sellerWorkspaceId: string;
+  };
+  body: {
+    teamMemberId: string;
+    date: string;
+    clockInTime?: string;
+    clockOutTime?: string;
+  };
+}
+
+export interface ClockInHistory {
+  lastClockIn: string | null;
+  clockIn: string | null;
+  clockOut: string | null;
+  totalWorkingHours: TotalWorkingHours;
+}
+
+export interface AttendanceRecord {
+  date: string;
+  clockIn: string | null;
+  clockOut: string | null;
+  totalWorkingHours: TotalWorkingHours,
+}
+export interface CheckinLocation {
+  lat: number;
+  lng: number;
+}
+
+export interface ClockInHistoryRes {
+  totalRecords: number;
+  records: ClockInRecord[];
+}
+
+export interface ClockInRecord {
+  date: string;
+  totalWorkingHours: TotalWorkingHours;
+  dayActivity: DayActivity[];
+}
+
+export interface TotalWorkingHours {
+  hours: number;
+  minutes: number;
+}
+
+export interface DayActivity {
+  clockIn: string;
+  clockOut: string;
+}
+export interface ClockInHistoryReq {
+  sellerWorkspaceId: string;
+  teamMemberId: string;
+  startDate: string;
+  endDate: string;
+}

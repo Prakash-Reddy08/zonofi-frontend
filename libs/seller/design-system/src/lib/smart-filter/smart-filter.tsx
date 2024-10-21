@@ -57,6 +57,7 @@ import { SmartFilterSearchBar } from '../smart-filter-search-bar/smart-filter-se
 import { SmartFilterCheckListItem } from '../smart-filter-check-list-item/smart-filter-check-list-item';
 import { Z_SVGS } from '../assets';
 import { getConfigValue } from '@zonofi/common';
+import { useNavigate } from 'react-router-dom';
 
 interface SmartFilterProps {
   listInputItemOptions?: ListInputItemOptions[];
@@ -89,6 +90,7 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
   iconSize = 30,
   SiftScreenType,
 }) => {
+  const navigate = useNavigate();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const workspaceId = useAppSelector(getWorkspaceId);
   const [statesList] = useLazyGetAllStatesQuery();
@@ -1117,6 +1119,12 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
               onPress={() => {
                 dispatch(clearAppliedFilter());
                 if (SiftScreenType) {
+                  const currentPath = location.pathname;
+
+                  navigate({
+                    pathname: currentPath,
+                    search: '',
+                  });
                   dispatch(
                     clearAppliedFiltersByScreen({ screen: SiftScreenType })
                   );

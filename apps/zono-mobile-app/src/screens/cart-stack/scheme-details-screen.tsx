@@ -16,7 +16,6 @@ import {
   getSchemeStatusConfig,
   getSchemeStartEndDates,
   AddToCartVariant,
-  AppName,
   Status,
   Text,
 } from '@zonofi/zono-app';
@@ -32,7 +31,6 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { Divider } from 'react-native-paper';
 import _ from 'lodash';
-import UltimateConfig from 'react-native-ultimate-config';
 import { getFormattedAmount } from '@zonofi/common';
 
 export const SchemeDetailsScreen: React.FC<
@@ -140,8 +138,7 @@ export const SchemeDetailsScreen: React.FC<
             globalStyles.borderRd8,
             globalStyles.mT12,
             globalStyles.mH2,
-            UltimateConfig.APP === AppName.ZONO_DIGITAL &&
-              globalStyles.shadowGreylightEffect,
+            globalStyles.shadowGreylightEffect,
             {
               backgroundColor: colors['lightTheme'].secondary,
             },
@@ -212,11 +209,7 @@ export const SchemeDetailsScreen: React.FC<
           >
             <HeaderWithInfo
               amount={Number(schemeDetails?.pts) / 100}
-              firstSub={
-                UltimateConfig.APP === AppName.PHARMCONNECT
-                  ? Strings.PTS
-                  : Strings.PRICE
-              }
+              firstSub={Strings.PRICE}
               secondSub={'18% GST is applicable'}
             />
             <HeaderWithInfo
@@ -243,8 +236,7 @@ export const SchemeDetailsScreen: React.FC<
             globalStyles.mT10,
             globalStyles.mH2,
             { backgroundColor: colors['lightTheme'].secondary },
-            UltimateConfig.APP === AppName.ZONO_DIGITAL &&
-              globalStyles.shadowGreylightEffect,
+            globalStyles.shadowGreylightEffect,
           ]}
         >
           <Text
@@ -304,8 +296,7 @@ export const SchemeDetailsScreen: React.FC<
             globalStyles.mT10,
             globalStyles.mH2,
             { backgroundColor: colors['lightTheme'].secondary },
-            UltimateConfig.APP === AppName.ZONO_DIGITAL &&
-              globalStyles.shadowGreylightEffect,
+            globalStyles.shadowGreylightEffect,
           ]}
         >
           <Text
@@ -389,8 +380,7 @@ export const SchemeDetailsScreen: React.FC<
             globalStyles.mB12,
             globalStyles.mH2,
             { backgroundColor: colors['lightTheme'].secondary },
-            UltimateConfig.APP === AppName.ZONO_DIGITAL &&
-              globalStyles.shadowGreylightEffect,
+            globalStyles.shadowGreylightEffect,
           ]}
         >
           <Text

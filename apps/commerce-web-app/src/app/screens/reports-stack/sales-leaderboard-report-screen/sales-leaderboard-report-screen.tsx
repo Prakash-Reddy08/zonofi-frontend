@@ -85,7 +85,6 @@ export const SalesLeaderboardReportScreen: React.FC<
         sortBy={sortBy}
         sortDirection={sortDirection}
         pageSize={pageSize}
-
       />
       <div
         style={{ ...globalStyles.displayFlex, ...globalStyles.flexRowAlCenter }}
@@ -98,7 +97,7 @@ export const SalesLeaderboardReportScreen: React.FC<
         <div className="sales-leaderboard-report-custom-header">
           <CustomHeader
             left={[]}
-            right={['filter', 'scheduler', 'break', 'pagination']}
+            right={['filter', 'break', 'pagination']}
             pagination={{
               startRecord: isSearchShow
                 ? onEnterPagination?.startRecord
@@ -138,20 +137,20 @@ export const SalesLeaderboardReportScreen: React.FC<
         <AppliedSmartFilterView
           extraJSXElements={{
             left: [
-              <div
-                className="schedule-report-button"
-                onClick={() => {
-                  setDrawerOpen(true);
-                }}
-              >
-                <img src={SHARED_SVGS.ScheduleIcon} alt="" />
-                <div
-                  style={theme.fontConfig.semiBold}
-                  className="schedule-report-text"
-                >
-                  Schedule Report
-                </div>
-              </div>,
+                           // <div
+              //   className="schedule-report-button"
+              //   onClick={() => {
+              //     setDrawerOpen(true);
+              //   }}
+              // >
+              //   <img src={SHARED_SVGS.ScheduleIcon} alt="" />
+              //   <div
+              //     style={theme.fontConfig.semiBold}
+              //     className="schedule-report-text"
+              //   >
+              //     Schedule Report
+              //   </div>
+              // </div>,
             ],
           }}
         />
@@ -173,6 +172,7 @@ export const SalesLeaderboardReportScreen: React.FC<
               fetchTeamMember={fetchTeamMember}
               setOpenTeamDetailsDrawer={setOpenTeamDetailsDrawer}
               startRecord={pagination?.startRecord}
+              reportType={ReportType.SALES_LEADERBOARD_REPORT}
             />
           )}
         </div>

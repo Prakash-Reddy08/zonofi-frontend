@@ -6,6 +6,8 @@ import './styles.scss';
 import { ReportType } from '../../model';
 import { isEmpty } from 'lodash';
 import { ReportHeaderDateDropdown } from './report-header-date-dropdown';
+import Icon from 'react-native-easy-icon';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 interface ReportHeaderProps {
   lastUpdateAt: string;
@@ -14,6 +16,7 @@ interface ReportHeaderProps {
   sortDirection?: string;
   sortBy?: string;
   pageSize?: number;
+  isSalesMemberDetails?: boolean;
 }
 
 export const ReportHeader: React.FC<ReportHeaderProps> = ({
@@ -23,9 +26,13 @@ export const ReportHeader: React.FC<ReportHeaderProps> = ({
   sortDirection,
   sortBy,
   pageSize,
+  isSalesMemberDetails,
 }) => {
   const { theme } = useContext(ThemeContext);
-
+  const location = useLocation();
+  const navigate = useNavigate();
+  const searchParams = new URLSearchParams(location.search);
+  const salesMemberName = searchParams.get('name');
   const { getFetchDownloadApi, isDownloading } = useReportDownloadHook({
     reportType,
     sortDirection,
@@ -34,51 +41,104 @@ export const ReportHeader: React.FC<ReportHeaderProps> = ({
   });
 
   return (
-    <div className="header">
+    <div
+      className="header"
+      style={
+        isSalesMemberDetails
+          ? {
+              backgroundColor: '#fff',
+              padding: '10px 15px',
+              borderRadius: 4,
+            }
+          : {}
+      }
+    >
       <span
         style={{
           ...theme.fontConfig.semiBold,
           fontSize: '20px',
           color: '#1D1D22',
           alignSelf: 'center',
+          display: 'flex',
+          lineHeight: 1,
+          gap: 5,
         }}
       >
-        {reportHeadingLabel}
-      </span>
-      <div className="header-left">
-        <div
+        <span
           style={{
             ...theme.fontConfig.semiBold,
-            color: '#808285',
-            ...globalStyles.mL14,
-            ...globalStyles.font12,
+            fontSize: '20px',
+            color: '#1D1D22',
+            alignSelf: 'center',
+            display: 'flex',
+            textDecoration: isSalesMemberDetails ? 'underline' : 'none',
+            cursor: 'pointer',
           }}
-        >
-          {!isEmpty(lastUpdateAt)
-            ? `Last updated at ${moment(lastUpdateAt?.split('.')?.[0]).format(
-                'Do MMM, YYYY hh:mm:ss a'
-              )}`
-            : ''}
-        </div>
-        <ReportHeaderDateDropdown />
-        {/* <button
-          className="download-button"
           onClick={() => {
-            getFetchDownloadApi();
+            isSalesMemberDetails && navigate(-1);
           }}
         >
-          <img alt="download" src={SHARED_SVGS.Download} />
-          <span
+          {' '}
+          {reportHeadingLabel}
+        </span>
+        {isSalesMemberDetails && (
+          <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
+            <Icon
+              type="entypo"
+              name="chevron-thin-right"
+              color={'#1D1D22'}
+              size={16}
+            />
+            <span
+              style={{
+                ...theme.fontConfig.semiBold,
+                fontSize: '20px',
+                color: '#1D1D22',
+                alignSelf: 'center',
+                display: 'flex',
+              }}
+            >
+              {salesMemberName}
+            </span>
+          </div>
+        )}
+      </span>
+      {!isSalesMemberDetails && (
+        <div className="header-left">
+          <div
             style={{
               ...theme.fontConfig.semiBold,
-              fontSize: '14px',
-              color: '#FFFFFF',
+              color: '#808285',
+              ...globalStyles.mL14,
+              ...globalStyles.font12,
             }}
           >
-            {isDownloading ? 'Please Wait...' : 'Download'}
-          </span>
-        </button> */}
-      </div>
+            {!isEmpty(lastUpdateAt)
+              ? `Last updated at ${moment(lastUpdateAt?.split('.')?.[0]).format(
+                  'Do MMM, YYYY hh:mm:ss a'
+                )}`
+              : ''}
+          </div>
+          <ReportHeaderDateDropdown />
+          <button
+            className="download-button"
+            onClick={() => {
+              getFetchDownloadApi();
+            }}
+          >
+            <img alt="download" src={SHARED_SVGS.Download} />
+            <span
+              style={{
+                ...theme.fontConfig.semiBold,
+                fontSize: '14px',
+                color: '#FFFFFF',
+              }}
+            >
+              {isDownloading ? 'Please Wait...' : 'Download'}
+            </span>
+          </button>
+        </div>
+      )}
     </div>
   );
 };

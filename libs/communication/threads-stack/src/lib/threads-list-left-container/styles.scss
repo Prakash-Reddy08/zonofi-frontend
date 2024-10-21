@@ -29,7 +29,6 @@
   padding: 10px;
   padding-left: 0px;
   padding-right: 0px;
-  margin-right: 10px;
 }
 
 .thread-left-panel-clear-filter-container {
@@ -154,30 +153,111 @@
 }
 
 .threads-tab-list-item {
-  border-right: 5px solid transparent !important;
+  &.selected {
+    border-right: 5px solid #34a7e8 !important;
+    background-color: #dcf0fb;
+  }
+
+  .item-container {
+    display: flex;
+    flex-direction: row;
+    cursor: pointer;
+    padding-inline: 8px;
+    padding-left: 16px;
+    padding-block: 12px;
+    width: 100%;
+
+    .contents-row {
+      display: flex;
+      flex-direction: row;
+      justify-content: space-between;
+    }
+
+    .contents-column {
+      display: flex;
+      flex-direction: column;
+      width: 85%;
+    }
+
+    .text-ellipsis {
+      overflow: hidden; /* Hides overflowed content */
+      white-space: nowrap; /* Prevents text from wrapping to a new line */
+      text-overflow: ellipsis; /* Displays "..." for overflowed text */
+      width: 70%; /* Set the width of the container as needed */
+    }
+
+    .thread-title {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .thread-description {
+      line-height: 20px;
+      letter-spacing: -0.12px;
+    }
+
+    .unread-count {
+      color: #ffffff;
+      border-radius: 6px;
+      padding-inline: 2px;
+      padding-bottom: 2px;
+      padding-block: 2px;
+      margin-left: 4px;
+      margin-right: 0;
+      width: 16px;
+      height: 14px;
+      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .tags-list {
+      display: flex;
+      gap: 4px;
+      flex-direction: row;
+    }
+  }
 }
 
-.threads-tab-list-item-selected {
-  border-right: 5px solid #34a7e8 !important;
-  background-color: #dcf0fb;
+.thread-tag {
+  padding-inline: 4px;
+  padding-right: 6px;
+  font-weight: 600;
+  font-size: 10px;
+  letter-spacing: -0.08px;
+  line-height: 12px;
+  border-radius: 3px;
+  display: flex;
+  gap: 2px;
+}
+
+.more-threads-tags-count {
+  background-color: #d5d5d5;
+  border-radius: 2px;
+  padding-inline: 4px;
+  padding-right: 6px;
+}
+
+.more-threads-tags-popup {
+  box-shadow: 0px 3px 12px #00000029;
+  width: 100px;
+  padding: 4px;
+  gap: 4px;
+  align-items: flex-start;
+  display: flex;
+  flex-direction: column;
+  background-color: #ffffff;
 }
 
 .wapp-invite-modal-copy-container {
-  // background-color: #4481b41a;
-  // border-radius: 20px;
-  // padding: 8px 12px;
   display: flex;
 }
 
 .wapp-invite-modal-link-copy {
-  // padding: 5px;
   cursor: pointer;
 }
-
-// .comms-threads-list-container-collapse {
-//   width: 18% !important;
-//   overflow: hidden !important;
-// }
 
 .thread-archived-header {
   display: flex;

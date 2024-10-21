@@ -214,7 +214,7 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
                 lines: [
                   {
                     productVariantId: lineData.lines[0]?.productVariantId,
-                    quantity: lineData.lines[0]?.quantity?.toString(),
+                    quantity: lineData.lines[0]?.quantity,
                   },
                 ],
                 discount: payload.discount,

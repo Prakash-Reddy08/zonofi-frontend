@@ -1,21 +1,23 @@
-import React from 'react';
-import { StatusBar, TouchableOpacity, View, StyleSheet } from 'react-native';
-import { Text } from '../text';
-import { colors, theme, titleTruncate } from '@zonofi/common';
-import { camelCase, startCase } from 'lodash';
 import {
   ChatHeaderProps,
-  ChatSVGS,
   chatStyles,
+  ChatSVGS,
   useGetCurrentChannelData,
 } from '@zonofi/chats-common';
-import { ACTUAL_WIDTH, conversationStyles } from '../styles';
+import { colors, theme, titleTruncate } from '@zonofi/common';
 import {
-  getVisitedCustomers,
+  ChannelTypeEnum,
+  getTodayVisitCustomerIds,
   IssueStatus as IssueStatusEnum,
   useAppSelector,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
-import { ChannelTypeEnum } from '@zonofi/seller-rtk-store';
+import { camelCase, startCase } from 'lodash';
+import React from 'react';
+import { StatusBar, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { ACTUAL_WIDTH, conversationStyles } from '../styles';
+import { Text } from '../text';
+import { CheckinTooltipContent, Tooltip, useTooltip } from '../tooltip';
 import { IssueStatus } from './issue-status';
 
 interface ChatHeaderMobileProps extends ChatHeaderProps {
@@ -39,13 +41,31 @@ export const ChatHeader: React.FC<ChatHeaderMobileProps> = ({
   isIssueThread = false,
   issueThreadData,
 }) => {
-  const { channelName, channelMembersCount, locked, type, customerId } =
-    useGetCurrentChannelData();
+  const {
+    channelName,
+    channelMembersCount,
+    locked,
+    type,
+    customerId,
+    optedOut = false,
+  } = useGetCurrentChannelData();
+
+  const isSales = useGetLoggedInUserType() === 'sales';
+  const isShowCheckinToolTip =
+    isSales && type === ChannelTypeEnum.CUSTOMERTHREAD;
+
+  const {
+    ref: checkinRef,
+    onLayout: onCheckInLayout,
+    onClose: onToolTipClose,
+    showToolTip,
+    tooltipPosition,
+  } = useTooltip(isShowCheckinToolTip);
   const title = isIssueThread ? issueThreadData?.channelName : channelName;
 
-  const visitedCustomers = useAppSelector(getVisitedCustomers);
+  const visitedCustomers = useAppSelector(getTodayVisitCustomerIds);
   const isAreadyCheckedIn = !!visitedCustomers.find(
-    (customer) => customer.customerId === customerId
+    (visitedCustomerId) => visitedCustomerId === customerId
   );
   return (
     <>
@@ -61,18 +81,21 @@ export const ChatHeader: React.FC<ChatHeaderMobileProps> = ({
             <ChatSVGS.BackIcon />
           </TouchableOpacity>
           <View>
-            <Text
-              style={[
-                chatStyles.fontSemiBold16Primary,
-                styles.title,
-                !!rightSection?.length && {
-                  maxWidth: ACTUAL_WIDTH * 0.4,
-                },
-              ]}
-            >
-              {titleTruncate(startCase(camelCase(title)), 30)}
+            <View style={[conversationStyles.flexRowAlCenter, styles.titleGap]}>
+              <Text
+                style={[
+                  chatStyles.fontSemiBold16Primary,
+                  styles.title,
+                  !!rightSection?.length && {
+                    maxWidth: ACTUAL_WIDTH * 0.4,
+                  },
+                ]}
+              >
+                {titleTruncate(startCase(camelCase(title)), 30)}
+              </Text>
+              {optedOut && <ChatSVGS.Unsubscribe color="#DD360C" />}
               {!isIssueThread && locked && <ChatSVGS.Lock />}
-            </Text>
+            </View>
             {!isIssueThread && channelMembersCount && (
               <Text style={[chatStyles.fontRegular12Secondary]}>
                 {channelMembersCount}
@@ -93,10 +116,11 @@ export const ChatHeader: React.FC<ChatHeaderMobileProps> = ({
                 onPress={onCheckin}
                 disabled={isAreadyCheckedIn}
               >
-                {isAreadyCheckedIn ? (
-                  <ChatSVGS.GreenTickCheckIn />
-                ) : (
-                  <ChatSVGS.CheckIn />
+                {isAreadyCheckedIn && <ChatSVGS.GreenTickCheckIn />}
+                {!isAreadyCheckedIn && (
+                  <View ref={checkinRef} onLayout={onCheckInLayout}>
+                    <ChatSVGS.CheckIn />
+                  </View>
                 )}
               </TouchableOpacity>
             )}
@@ -122,6 +146,18 @@ export const ChatHeader: React.FC<ChatHeaderMobileProps> = ({
           status={issueThreadData?.issueStatus || IssueStatusEnum.OPEN}
         />
       )}
+      <Tooltip
+        showToolTip={showToolTip}
+        onClose={onToolTipClose}
+        top={tooltipPosition.top + tooltipPosition.height + 5}
+        left={tooltipPosition.left / 2}
+        containerstyle={styles.tooltipContainer}
+      >
+        <CheckinTooltipContent
+          position={tooltipPosition}
+          onPress={onToolTipClose}
+        />
+      </Tooltip>
     </>
   );
 };
@@ -143,4 +179,10 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   title: { maxWidth: ACTUAL_WIDTH * 0.5 },
+  titleGap: { gap: 2 },
+  tooltipContainer: {
+    backgroundColor: '#589981',
+    borderRadius: 8,
+    paddingHorizontal: 12,
+  },
 });

@@ -178,7 +178,7 @@ const InvoiceDispatchDetails = (props: DispatchDetailsProps) => {
               }}
               textFeildStyleProps={{
                 height: '32px',
-                width:'46%'
+                width:'100%'
               }}
             />
             <span
@@ -217,7 +217,7 @@ const InvoiceDispatchDetails = (props: DispatchDetailsProps) => {
               }}
               textFeildStyleProps={{
                 height: '32px',
-                width:'46%'
+                width:'100%'
               }}
             />
           </div>

@@ -230,3 +230,108 @@ export enum IssueStatus {
   OPEN = 'open',
   CLOSED = 'closed',
 }
+
+export interface GetThreadFiltersRequest {
+  workspaceId: string;
+  body: {
+    channelType: string;
+  };
+  params: {
+    sellerWorkspaceId: string;
+  };
+}
+
+export interface GetThreadFiltersResponse {
+  cfas: {
+    id: string;
+    cfaCode: string;
+  }[];
+  divisions: {
+    id: string;
+    code: string;
+  }[];
+  members: {
+    inviteId: string;
+    employeeName?: string;
+    employeeCode: string;
+  }[];
+  status: CustomerThreadStatusFilter;
+  issueStatus?: string[];
+  customers: {
+    inviteId: string;
+    distributorCode: string;
+    name: string;
+  }[];
+  transactionType?: string[];
+}
+
+export interface CustomerThreadStatusFilter {
+  invoice: string[];
+  payment: string[];
+  dispatch: string[];
+  campaign: string[];
+  priceList: string[];
+  orderStatus: string[];
+}
+
+export interface ApplyThreadsFilterRequest {
+  workspaceId: string;
+  body: ApplyThreadsFilterBodyRequest;
+  params: {
+    sellerWorkspaceId: string;
+  };
+}
+
+export interface ApplyThreadsFilterBodyRequest {
+  channelType: string;
+  teamMemberIds?: any[];
+  divisionIds?: any[];
+  cfaIds?: any[];
+  status?: ApplyThreadsFilterStatusRequest;
+  customers?: string[];
+}
+
+export interface ApplyThreadsFilterStatusRequest {
+  invoice: string[];
+  payment: string[];
+  campaign: string[];
+  dispatch: string[];
+  order: string[];
+  priceList: string[];
+  transactionType?: string[];
+}
+
+export interface ApplyThreadsFilterResponse {
+  id: string;
+  channelName: string;
+}
+
+export interface ThreadsFitlers {
+  transactionStatus: {
+    campaign: string[];
+    dispatch: string[];
+    invoice: string[];
+    order: string[];
+    payment: string[];
+    priceList: string[];
+  };
+  teamMember: string[];
+  customer: string[];
+  issueThreadTransaction: string[];
+  filteredChannels: string[];
+}
+
+export const threadsFiltersInitialState = {
+  transactionStatus: {
+    campaign: [],
+    dispatch: [],
+    invoice: [],
+    order: [],
+    payment: [],
+    priceList: [],
+  },
+  teamMember: [],
+  customer: [],
+  issueThreadTransaction: [],
+  filteredChannels: [],
+};

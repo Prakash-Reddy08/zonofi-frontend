@@ -1,4 +1,4 @@
-import _ from 'lodash';
+import _, { camelCase, startCase } from 'lodash';
 import { Api } from '../api';
 import {
   CreateIssueThread,
@@ -11,6 +11,11 @@ import {
   filterCustomerThreadResponse,
   filterCustomerThreadRequest,
   IssueStatus,
+  GetThreadFiltersRequest,
+  GetThreadFiltersResponse,
+  ApplyThreadsFilterRequest,
+  ApplyThreadsFilterResponse,
+  CustomerThreadStatusFilter,
 } from './model';
 import {
   updateCurrentChannel,
@@ -19,6 +24,15 @@ import {
   ChannelTypeEnum,
 } from '../channel';
 import { isWeb } from '@zonofi/common';
+import {
+  addListInputItems,
+  mapDataToInputItemsFromAppliedFilter,
+} from '../filter';
+import {
+  getCommonThreadFilterItems,
+  handleCustomerStatusFilters,
+  handleIssueStatusFilters,
+} from './helper';
 
 export const threadApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -175,6 +189,61 @@ export const threadApi = Api.injectEndpoints({
           .catch((error) => console.log(error));
       },
     }),
+    getThreadFilters: builder.mutation<
+      GetThreadFiltersResponse,
+      GetThreadFiltersRequest
+    >({
+      query(arg) {
+        return {
+          url: `hub/communication-v2/api/threads/filters/${arg?.workspaceId}`,
+          method: 'POST',
+          body: arg?.body,
+          params: arg?.params,
+        };
+      },
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled
+          .then((response) => {
+            const { data } = response;
+            const inputMappings = getCommonThreadFilterItems(data);
+            inputMappings.forEach(({ data, idKey, valueKey, optionKey }) => {
+              const inputItems = mapDataToInputItemsFromAppliedFilter(
+                data,
+                idKey,
+                valueKey,
+                optionKey
+              )?.filter((x: any) => x.value);
+              dispatch(addListInputItems({ inputItems, key: optionKey }));
+            });
+
+            if (request?.body?.channelType === 'C') {
+              handleCustomerStatusFilters(
+                dispatch,
+                data?.status as CustomerThreadStatusFilter
+              );
+            } else if (
+              request?.body?.channelType === ChannelTypeEnum.ISSUETHREAD
+            ) {
+              handleIssueStatusFilters(dispatch, data);
+            }
+          })
+          .catch((error) => console.log('thread filter error', error));
+      },
+    }),
+
+    applyThreadsFilter: builder.mutation<
+      ApplyThreadsFilterResponse[],
+      ApplyThreadsFilterRequest
+    >({
+      query(arg) {
+        return {
+          url: `hub/communication-v2/api/threads/list/${arg?.workspaceId}`,
+          method: 'POST',
+          body: arg?.body,
+          params: arg?.params,
+        };
+      },
+    }),
   }),
 });
 
@@ -185,4 +254,6 @@ export const {
   useCreateCustomerThreadMutation,
   useCreateThreadMutation,
   useFilterCustomerThreadMutation,
+  useGetThreadFiltersMutation,
+  useApplyThreadsFilterMutation,
 } = threadApi;

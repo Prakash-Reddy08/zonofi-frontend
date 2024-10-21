@@ -202,7 +202,9 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({
                       globalStyles.flex1,
                       {
                         backgroundColor:
-                          tableChips[treeIndex + index].backGroundColor,
+                          data?.purchasedValue === '-1'
+                            ? colors['lightTheme'].grey25Opacity
+                            : tableChips[treeIndex + index].backGroundColor,
                         maxHeight: parentHeight / (treeIndex + 1),
                       },
                     ]}
@@ -218,7 +220,7 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({
                         },
                       ]}
                     >
-                      {Number(data?.purchasedValue) > 0 &&
+                      {Number(data?.purchasedValue) >= 0 &&
                         getCalculatedAmount(
                           String(Number(data?.purchasedValue) / 100)
                         )}
@@ -254,7 +256,6 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({
               ? Strings.TOP_10_CUSTOMERS_BY_ORDER
               : Strings.BOTTOM_10_CUSTOMERS_BY_ORDER
           }
-          subHeaderText={chartType === 'bottom' && Strings.BY_ORDER_VAlUE}
           dateRange={dateRange}
         />
       </View>
@@ -338,6 +339,7 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({
                   style={[
                     globalStyles.flexRowAlCenterJcSpaceBetn,
                     globalStyles.pV8,
+                    globalStyles.gap4,
                   ]}
                 >
                   <Text
@@ -364,7 +366,6 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({
                   <View style={[styles.purchase]}>
                     <View
                       style={[
-                        globalStyles.pH12,
                         globalStyles.pV2,
                         globalStyles.borderRd4,
                         globalStyles.alignItemsCenter,
@@ -387,9 +388,11 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({
                           },
                         ]}
                       >
-                        {getCalculatedAmount(
-                          String(Number(data?.purchasedValue) / 100)
-                        )}
+                        {`${
+                          Number(data?.purchasedValue) < 0 ? '-' : ''
+                        }${getCalculatedAmount(
+                          String(Math.abs(Number(data?.purchasedValue)) / 100)
+                        )}`}
                       </Text>
                     </View>
                   </View>

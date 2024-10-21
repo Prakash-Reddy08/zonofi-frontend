@@ -8,13 +8,23 @@ import {
   TexWithTruncate,
   Theme,
   colors,
+  PRINCIPAL_COMMERCE_APP_ROUTES,
+  ALL_ROUTES,
+  DrillDownText,
 } from '@zonofi/shared';
-import { ColumnConfig } from '@zonofi/seller-rtk-store';
+import {
+  ColumnConfig,
+  dispatch,
+  SiftScreenEnum,
+  updateAppliedFiltersByScreenAndValue,
+} from '@zonofi/seller-rtk-store';
 import { getFormattedAmount } from '@zonofi/common';
 import moment from 'moment';
 import { isNaN } from 'lodash';
 import { InvoiceStatusTags, PaymentStatusTags } from '@zonofi/commerce-common';
 import _ from 'lodash';
+import { useNavigate } from 'react-router-dom';
+import { ReportType } from '../../model';
 
 interface ReportListProps {
   reportsData: any[];
@@ -25,6 +35,8 @@ interface ReportListProps {
   fetchTeamMember?: (teamMemberId: string) => void;
   setOpenTeamDetailsDrawer?: (val: boolean) => void;
   startRecord: number;
+  reportType?: ReportType;
+  setSelectedId?: React.Dispatch<React.SetStateAction<string>>;
 }
 
 export const getReportTag = (tag: string, theme: Theme) => {
@@ -63,8 +75,11 @@ export const ReportList: React.FC<ReportListProps> = ({
   fetchTeamMember,
   setOpenTeamDetailsDrawer,
   startRecord,
+  reportType,
+  setSelectedId,
 }) => {
   const { theme } = useContext(ThemeContext);
+  const navigate = useNavigate();
   const columns = useReactTableCell(
     columnConfig,
     setSortBy,
@@ -74,9 +89,30 @@ export const ReportList: React.FC<ReportListProps> = ({
     ''
   );
 
+  console.log(reportsData, 'data from backend');
+
+  const checkInStatusMap: Record<string, { text: string; color: string }> = {
+    correct: { text: 'Valid', color: '#2ABB7F' },
+    incorrect: { text: 'Invalid', color: '#DD360C' },
+    unavailable: { text: 'New Location', color: '#8C3CFF' },
+  };
+
   const getTableData = (data: any[]) => {
     return data?.map((item, index) => ({
       sNo: item?.isFooter ? '' : startRecord + index,
+      checkInStatus:
+        (
+          <span
+            style={{
+              color: checkInStatusMap[item?.checkinStatus]?.color,
+            }}
+          >
+            {checkInStatusMap[item?.checkinStatus]?.text}
+          </span>
+        ) ?? '-',
+      checkInTime: item?.isFooter
+        ? ''
+        : moment(item?.checkInDate).format('hh:mm A') ?? '-',
       customerName:
         typeof item?.customerfirmname === 'string' ||
         typeof item?.companyName === 'string' ||
@@ -89,6 +125,12 @@ export const ReportList: React.FC<ReportListProps> = ({
               item?.customername ||
               item?.customerName
             }
+            color={colors.vividSkyBlue.color}
+            textWithHyperLink={!item?.isFooter && true}
+            onClickAction={() => {
+              setSelectedId &&
+                setSelectedId(item?.customerId || item?.inviteid);
+            }}
             truncateValue={20}
           />
         ) : (
@@ -105,6 +147,10 @@ export const ReportList: React.FC<ReportListProps> = ({
             color: '#33A7E8',
             ...theme.fontConfig.regular,
             textDecoration: 'underline',
+            cursor: 'pointer',
+          }}
+          onClick={() => {
+            setSelectedId && setSelectedId(item?.productvariantid);
           }}
         >
           {item?.sku}
@@ -118,10 +164,24 @@ export const ReportList: React.FC<ReportListProps> = ({
           ? moment(item?.orderdate).format('Do MMM, YYYY')
           : item?.orderdate,
       orderQty: item?.totalqty,
-      orders: item?.totalorders ?? '0',
+      orders:
+        reportType === ReportType.CUSTOMER_PERFORMANCE_REPORT ? (
+          <TexWithTruncate
+            textWithHyperLink={false}
+            onClickAction={() => {
+              index - 1 !== reportsData.length &&
+                navigate(
+                  `${PRINCIPAL_COMMERCE_APP_ROUTES?.ORDER_REPORTS}?customer=${item?.customerId}`
+                );
+            }}
+            title={item?.totalOrders ?? '0'}
+            truncateValue={20}
+          />
+        ) : (
+          item?.totalOrders ?? item?.totalorders ?? '0'
+        ),
       orderAmt: getFormattedAmount(Number(item?.totalvalue) / 100),
-      orderNumber:
-        item?.refordernumber ?? item?.orderNumber ?? '<Not-Available>',
+      orderNumber: item?.refordernumber ?? item?.orderNumber ?? '-',
       createdDate: item?.created_at
         ? moment(item?.created_at).format('Do MMM, YYYY')
         : '-',
@@ -146,22 +206,68 @@ export const ReportList: React.FC<ReportListProps> = ({
           ? getFormattedAmount(Number(item?.netordervalue) / 100)
           : item?.netordervalue ?? '-',
       salespersonName:
-        typeof item?.salesPersonsName === 'string' ? (
+        typeof item?.name === 'string' ? (
           <TexWithTruncate
-            title={item?.salesPersonsName}
+            title={item?.name}
             truncateValue={20}
-            textWithHyperLink={true}
+            textWithHyperLink={!item?.isFooter && true}
             color={colors.vividSkyBlue.color}
             onClickAction={() => {
-              fetchTeamMember && fetchTeamMember(item?.salesTeamMemberId ?? '');
-              setOpenTeamDetailsDrawer && setOpenTeamDetailsDrawer(true);
+              index - 1 !== reportsData.length &&
+                navigate(
+                  `${PRINCIPAL_COMMERCE_APP_ROUTES.SALES_TEAM_ACTIVITY_MEMBER_DETAILS}?id=${item.salesTeamMemberId}&name=${item.salesPersonsName}`
+                );
+
+              // fetchTeamMember && fetchTeamMember(item?.salesTeamMemberId ?? '');
+              // setOpenTeamDetailsDrawer && setOpenTeamDetailsDrawer(true);
             }}
           />
         ) : (
           item?.salesPersonsName ?? '-'
         ),
-      customers: item?.customers ?? '-',
-      checkIns: item?.checkins ?? '-',
+      customers:
+        reportType === ReportType.SALES_LEADERBOARD_REPORT
+          ? // <TexWithTruncate
+            //   textWithHyperLink={!item?.isFooter && true}
+            //   onClickAction={() => {
+            //     index - 1 !== reportsData.length &&
+            //       navigate(
+            //         `${PRINCIPAL_COMMERCE_APP_ROUTES?.CUSTOMER_PERFORMACE_REPORTS}?salesTeamMemberId=${item?.salesTeamMemberId}`
+            //       );
+            //     dispatch(
+            //       updateAppliedFiltersByScreenAndValue({
+            //         screen: SiftScreenEnum?.CUSTOMER_PERFORMANCE_REPORTS,
+            //         value: { salesTeamMemberId: [item?.salesTeamMemberId] },
+            //       })
+            //     );
+            //   }}
+            //   title={item?.customers ?? '0'}
+            //   truncateValue={20}
+            // />
+            item?.customers
+          : item?.totalInvoices ?? '-',
+      checkIns:
+        reportType === ReportType.SALES_LEADERBOARD_REPORT && false ? (
+          <TexWithTruncate
+            textWithHyperLink={!item?.isFooter && true}
+            onClickAction={() => {
+              index - 1 !== reportsData.length &&
+                navigate(
+                  `${PRINCIPAL_COMMERCE_APP_ROUTES?.SALES_TEAM_CHECKIN_REPORTS}?teamMemberIds=${item?.salesTeamMemberId}`
+                );
+              dispatch(
+                updateAppliedFiltersByScreenAndValue({
+                  screen: SiftScreenEnum?.SALES_TEAM_CHECKINS_REPORT,
+                  value: { teamMemberIds: [item?.salesTeamMemberId] },
+                })
+              );
+            }}
+            title={item?.checkins ?? '0'}
+            truncateValue={20}
+          />
+        ) : (
+          item?.checkins ?? '-'
+        ),
       numberOfOrders: item?.noOfOrders ?? '-',
       totalSKU: item?.totalSku ?? '-',
       orderValue:
@@ -170,35 +276,178 @@ export const ReportList: React.FC<ReportListProps> = ({
               Number(item?.orderValue ?? item?.totalValue) / 100
             )
           : (item?.orderValue || item?.totalValue) ?? '-',
+      invoiceOrderValue:
+        typeof item?.orderValue === 'string'
+          ? getFormattedAmount(Number(item?.orderValue) / 100)
+          : item?.orderValue ?? '-',
       invoices: item?.totalInvoices ?? '-',
-      totalPaymentsCollected: item?.paymentCollected
+      paymentCollectedValue: item?.paymentCollected ?? '-',
+
+      checkinTotalPaymentsCollected: item?.payments
+        ? typeof item?.payments === 'string'
+          ? item?.payments
+          : item?.payments
+        : '-',
+      checkinPaymentCollectedValue: item?.paymentCollected
         ? typeof item?.paymentCollected === 'string'
-          ? Number(item?.paymentCollected)?.toFixed(2)
+          ? getFormattedAmount(Number(item?.paymentCollected) / 100)
           : item?.paymentCollected
+        : 0,
+      checkinPaymentsCollectedByUPI: item?.paymentCollectedByUpi
+        ? typeof item?.paymentCollectedByUpi === 'string'
+          ? getFormattedAmount(Number(item?.paymentCollectedByUpi) / 100)
+          : item?.paymentCollectedByUpi
+        : 0,
+      checkinPaymentsCollectedByCash: item?.paymentCollectedByCash
+        ? typeof item?.paymentCollectedByCash === 'string'
+          ? getFormattedAmount(Number(item?.paymentCollectedByCash) / 100)
+          : item?.paymentCollectedByCash
+        : 0,
+      checkinPaymentsCollectedByCheque: item?.paymentCollectedByCheque
+        ? typeof item?.paymentCollectedByCheque === 'string'
+          ? getFormattedAmount(Number(item?.paymentCollectedByCheque) / 100)
+          : item?.paymentCollectedByCheque
+        : 0,
+
+      totalPaymentsCollected: item?.payments
+        ? typeof item?.payments === 'string'
+          ? item?.payments
+          : item?.payments
         : '-',
       paymentsCollectedByUPI: item?.paymentCollectedByUpi
         ? typeof item?.paymentCollectedByUpi === 'string'
-          ? Number(item?.paymentCollectedByUpi)?.toFixed(2)
+          ? Number(item?.paymentCollectedByUpi) !== 0
+            ? getFormattedAmount(Number(item?.paymentCollectedByUpi) / 100)
+            : getFormattedAmount(0)
           : item?.paymentCollectedByUpi
         : '-',
       paymentsCollectedByCash: item?.paymentCollectedByCash
         ? typeof item?.paymentCollectedByUpi === 'string'
-          ? Number(item?.paymentCollectedByCash)?.toFixed(2)
+          ? Number(item?.paymentCollectedByUpi) !== 0
+            ? getFormattedAmount(Number(item?.paymentCollectedByCash) / 100)
+            : getFormattedAmount(0)
           : item?.paymentCollectedByCash
         : '-',
       paymentsCollectedByCheque: item?.paymentCollectedByCheque
         ? typeof item?.paymentCollectedByCheque === 'string'
-          ? Number(item?.paymentCollectedByCheque)?.toFixed(2)
+          ? Number(item?.paymentCollectedByUpi) !== 0
+            ? getFormattedAmount(Number(item?.paymentCollectedByCheque) / 100)
+            : getFormattedAmount(0)
           : item?.paymentCollectedByCheque
         : '-',
-      noOfOrders: item?.totalOrders ?? item?.noOfOrders ?? '-',
-      noOfInvoices: item?.totalInvoices ?? '-',
+      noOfOrders:
+        reportType &&
+        [
+          ReportType.CUSTOMER_PERFORMANCE_REPORT,
+          ReportType.PRODUCT_PERFORMANCE_REPORT,
+        ].includes(reportType) ? (
+          <TexWithTruncate
+            textWithHyperLink={!item?.isFooter && true}
+            onClickAction={() => {
+              if (
+                reportType === ReportType.CUSTOMER_PERFORMANCE_REPORT &&
+                item?.customerId
+              ) {
+                index - 1 !== reportsData.length &&
+                  navigate(
+                    `${PRINCIPAL_COMMERCE_APP_ROUTES?.ORDER_REPORTS}?customer=${item?.customerId}`
+                  );
+                dispatch(
+                  updateAppliedFiltersByScreenAndValue({
+                    screen: SiftScreenEnum?.ORDER_DETAILS_REPORT,
+                    value: { customer: [item?.customerId] },
+                  })
+                );
+              } else if (
+                reportType === ReportType.PRODUCT_PERFORMANCE_REPORT &&
+                item?.productvariantid
+              ) {
+                navigate(
+                  `${PRINCIPAL_COMMERCE_APP_ROUTES?.ORDER_REPORTS}?productVariantIds=${item?.productvariantid}`
+                );
+                dispatch(
+                  updateAppliedFiltersByScreenAndValue({
+                    screen: SiftScreenEnum?.ORDER_DETAILS_REPORT,
+                    value: { productVariantIds: [item?.productvariantid] },
+                  })
+                );
+              } else if (
+                reportType === ReportType.SALES_LEADERBOARD_REPORT &&
+                (item?.salesTeamMemberId || item?.id)
+              ) {
+                navigate(
+                  `${
+                    PRINCIPAL_COMMERCE_APP_ROUTES?.ORDER_REPORTS
+                  }?salesTeamMemberIds=${item?.salesTeamMemberId || item?.id}`
+                );
+                dispatch(
+                  updateAppliedFiltersByScreenAndValue({
+                    screen: SiftScreenEnum?.ORDER_DETAILS_REPORT,
+                    value: {
+                      salesTeamMemberIds: [item?.salesTeamMemberId || item?.id],
+                    },
+                  })
+                );
+              }
+            }}
+            title={item?.totalOrders ?? item?.noOfOrders ?? '-'}
+            truncateValue={20}
+          />
+        ) : (
+          item?.totalOrders ?? item?.noOfOrders ?? '-'
+        ),
+      noOfInvoices:
+        reportType === ReportType.CUSTOMER_PERFORMANCE_REPORT ? (
+          <TexWithTruncate
+            textWithHyperLink={!item?.isFooter && true}
+            onClickAction={() => {
+              index - 1 !== reportsData.length &&
+                navigate(
+                  `${PRINCIPAL_COMMERCE_APP_ROUTES?.INVOICE_REPORTS}?customerId=${item?.customerId}`
+                );
+              dispatch(
+                updateAppliedFiltersByScreenAndValue({
+                  screen: SiftScreenEnum?.INVOICE_REPORTS,
+                  value: { customerId: [item?.customerId] },
+                })
+              );
+            }}
+            title={item?.totalInvoices ?? '0'}
+            truncateValue={20}
+          />
+        ) : (
+          item?.totalInvoices ?? '-'
+        ),
       invoicesValue: item?.totalInvoicesValue
         ? typeof item?.totalInvoicesValue === 'string'
           ? getFormattedAmount(Number(item?.totalInvoicesValue ?? 0) / 100)
           : item?.totalInvoicesValue
         : '-',
-      totalPendingInvoices: item?.totalPendingInvoices ?? '-',
+      totalPendingInvoices:
+        reportType === ReportType.CUSTOMER_PERFORMANCE_REPORT ? (
+          <TexWithTruncate
+            textWithHyperLink={!item?.isFooter && true}
+            onClickAction={() => {
+              index - 1 !== reportsData.length &&
+                navigate(
+                  `${PRINCIPAL_COMMERCE_APP_ROUTES?.INVOICE_REPORTS}?customerId=${item?.customerId}&invoiceStatus=P&invoiceStatus=PP`
+                );
+              dispatch(
+                updateAppliedFiltersByScreenAndValue({
+                  screen: SiftScreenEnum?.INVOICE_REPORTS,
+                  value: {
+                    customerId: [item?.customerId],
+                    invoiceStatus: ['P', 'PP'],
+                  },
+                })
+              );
+            }}
+            title={item?.totalPendingInvoices ?? '0'}
+            truncateValue={20}
+          />
+        ) : (
+          item?.totalPendingInvoices ?? '-'
+        ),
       pendingInvoicesValue:
         typeof item?.totalPendingInvoicesValue === 'string'
           ? getFormattedAmount(
@@ -254,9 +503,9 @@ export const ReportList: React.FC<ReportListProps> = ({
         : '-',
       invoiceNumber: item?.docNumber ?? item?.invoiceNumber ?? '-',
       status:
-        item?.invoicestatus && !_.isEmpty(item?.invoicestatus) ? (
-          <InvoiceStatusTags invoiceStatus={item?.invoicestatus} />
-        ) : _.isEmpty(item?.invoicestatus) ? (
+        item?.invoiceStatus && !_.isEmpty(item?.invoiceStatus) ? (
+          <InvoiceStatusTags invoiceStatus={item?.invoiceStatus} />
+        ) : _.isEmpty(item?.invoiceStatus) ? (
           ''
         ) : (
           '-'
@@ -288,7 +537,6 @@ export const ReportList: React.FC<ReportListProps> = ({
         item?.checkInDate && typeof item?.checkInDate === 'string'
           ? moment(item?.checkInDate).format('Do MMM, YYYY')
           : item?.checkInDate ?? '-',
-      paymentCollectedValue: item?.paymentCollectedValue ?? '-',
       trasactionDate:
         (item?.transactionDate || item?.paymentDate) &&
         (!_.isEmpty(item?.transactionDate) || !_.isEmpty(item?.paymentDate))
@@ -306,7 +554,8 @@ export const ReportList: React.FC<ReportListProps> = ({
       paymentMode: item?.paymentMode ?? '-',
       transactionType: item?.transactionType ?? '-',
       transactionValue:
-        typeof item?.transactionValue === 'string'
+        typeof item?.transactionValue === 'string' ||
+        typeof item?.transactionValue === 'number'
           ? getFormattedAmount(
               (!isNaN(Number(item?.transactionValue))
                 ? Number(item?.transactionValue)

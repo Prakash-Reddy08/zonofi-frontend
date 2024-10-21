@@ -19,5 +19,5 @@ export interface SortFilter {
 
 export interface SortField {
   field: string;
-  direction: SortDirection
+  direction: SortDirection;
 }
