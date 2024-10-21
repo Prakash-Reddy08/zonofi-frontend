@@ -676,6 +676,7 @@ export const reportsApi = Api.injectEndpoints({
                   dueDate: dueDateDataInputItems,
                   dispatchDate: dispatchDateDataInputItems,
                   customer: customerInputItems,
+                  refOrderNumberStr: '',
                 },
               })
             );

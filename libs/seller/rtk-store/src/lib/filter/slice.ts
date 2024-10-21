@@ -19,7 +19,7 @@ import {
   StringInputItem,
   StringInputItemOptions,
 } from './model';
-import _, { isEmpty, isUndefined } from 'lodash';
+import _, { isEmpty, isString, isUndefined } from 'lodash';
 import moment from 'moment';
 import { ThreadsFitlers } from '../thread';
 
@@ -280,10 +280,12 @@ export const filtersSlice = createSlice({
       state.sift[SiftScreenEnum.APPLIED_FILTERS][action?.payload?.screen] =
         undefined;
 
-      const setSelectedToFalse = (obj: any) => {
+      const clearAllFilters = (obj: any) => {
         for (let key in obj) {
-          if (typeof obj[key] === 'object' && obj[key] !== null) {
-            setSelectedToFalse(obj[key]);
+          if (typeof obj[key] === 'string' && obj[key] !== '') {
+            obj[key] = '';
+          } else if (typeof obj[key] === 'object' && obj[key] !== null) {
+            clearAllFilters(obj[key]);
           } else if (key === 'selected' && obj[key] === true) {
             obj[key] = false;
           }
@@ -292,7 +294,7 @@ export const filtersSlice = createSlice({
       };
 
       // Call the function on the data object
-      state.sift[action?.payload?.screen] = setSelectedToFalse(
+      state.sift[action?.payload?.screen] = clearAllFilters(
         state.sift[action?.payload?.screen]
       );
     },
@@ -312,9 +314,12 @@ export const filtersSlice = createSlice({
                 acc[key] = selectedItems;
               }
             }
+            if (isString(value)) {
+              acc[key] = value;
+            }
             return acc;
           },
-          {} as Record<string, string[]>
+          {} as Record<string, string[] | string>
         );
 
         state.sift[SiftScreenEnum.APPLIED_FILTERS][action?.payload?.screen] =
@@ -487,7 +492,7 @@ export const filtersSlice = createSlice({
     updateIndividualSiftByKeyAndScreen(
       state,
       action: PayloadAction<{
-        value: InputItem[];
+        value: InputItem[] | string;
         key: string;
         screen: SiftScreenEnum;
       }>

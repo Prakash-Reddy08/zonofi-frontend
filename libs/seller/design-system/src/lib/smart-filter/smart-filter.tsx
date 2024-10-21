@@ -11,7 +11,7 @@ import {
   View,
 } from 'react-native';
 import Popup from 'reactjs-popup';
-import _, { isEmpty } from 'lodash';
+import _, { isEmpty, isString } from 'lodash';
 import {
   getWorkspaceId,
   useAppSelector,
@@ -779,55 +779,57 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
 
   const getListInputItem = () => {
     if (SiftScreenType && filtersToRenderFromSift) {
-      return Object?.keys(filtersToRenderFromSift)?.map((key) => {
-        const filterArr = filtersToRenderFromSift?.[key];
+      return Object?.keys(filtersToRenderFromSift)
+        ?.filter((i) => !isString(filtersToRenderFromSift[i]))
+        ?.map((key) => {
+          const filterArr = filtersToRenderFromSift?.[key];
 
-        return {
-          title: key,
-          type: 'listinput',
-          contents: !isEmpty(filterArr) ? (
-            <FlatList
-              data={filterArr}
-              extraData={filterArr}
-              numColumns={optionNumOfColumnKeyList?.includes(key) ? 4 : 2}
-              renderItem={({ item }) => (
-                <SmartFilterCheckListItem
-                  key={listKey}
-                  eitherOr={item?.eitherOr || false}
-                  setSelectedValue={(id, value, isSelected) => {
-                    const newValue = filterArr?.map((item: any) => {
-                      return item?.eitherOr
-                        ? {
-                            ...item,
-                            selected: item.id === id ? !item.selected : false,
-                          }
-                        : {
-                            ...item,
-                            selected:
-                              item.id === id ? isSelected : item.selected,
-                          };
-                    });
-                    if (item.eitherOr) {
-                      setListKey(Math.random());
-                    }
-                    dispatch(
-                      updateIndividualSiftByKeyAndScreen({
-                        value: newValue,
-                        key: key,
-                        screen: SiftScreenType,
-                      })
-                    );
-                  }}
-                  listItem={item}
-                  containerStyle={{
-                    flex: 1,
-                  }}
-                />
-              )}
-            />
-          ) : null,
-        };
-      });
+          return {
+            title: key,
+            type: 'listinput',
+            contents: !isEmpty(filterArr) ? (
+              <FlatList
+                data={filterArr}
+                extraData={filterArr}
+                numColumns={optionNumOfColumnKeyList?.includes(key) ? 4 : 2}
+                renderItem={({ item }) => (
+                  <SmartFilterCheckListItem
+                    key={listKey}
+                    eitherOr={item?.eitherOr || false}
+                    setSelectedValue={(id, value, isSelected) => {
+                      const newValue = filterArr?.map((item: any) => {
+                        return item?.eitherOr
+                          ? {
+                              ...item,
+                              selected: item.id === id ? !item.selected : false,
+                            }
+                          : {
+                              ...item,
+                              selected:
+                                item.id === id ? isSelected : item.selected,
+                            };
+                      });
+                      if (item.eitherOr) {
+                        setListKey(Math.random());
+                      }
+                      dispatch(
+                        updateIndividualSiftByKeyAndScreen({
+                          value: newValue,
+                          key: key,
+                          screen: SiftScreenType,
+                        })
+                      );
+                    }}
+                    listItem={item}
+                    containerStyle={{
+                      flex: 1,
+                    }}
+                  />
+                )}
+              />
+            ) : null,
+          };
+        });
     }
     return (
       listInputItemOptions?.map((key) => {
@@ -916,6 +918,54 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
   };
 
   const getStringInputItem = () => {
+    if (SiftScreenType && filtersToRenderFromSift) {
+      return Object?.keys(filtersToRenderFromSift)
+        ?.filter((i) => isString(filtersToRenderFromSift?.[i]))
+        ?.map((key) => {
+          const filterString = filtersToRenderFromSift?.[key];
+
+          return {
+            title: key,
+            type: 'stringinput',
+            contents: (
+              <View
+                style={[
+                  styles.inputBox,
+                  {
+                    borderColor: theme.enableEdit ? '#3e414a' : '#cdd7fa',
+                    width: '100%',
+                  },
+                ]}
+              >
+                <TextInput
+                  value={filterString ?? ''}
+                  onChangeText={(text) => {
+                    if (textInputValidate(text).success) {
+                      dispatch(
+                        updateStringInputItems({
+                          key: key,
+                          value: text,
+                        })
+                      );
+                      dispatch(
+                        updateIndividualSiftByKeyAndScreen({
+                          value: text,
+                          key: key,
+                          screen: SiftScreenType,
+                        })
+                      );
+                    }
+                  }}
+                  style={[
+                    styles.lightText,
+                    { color: theme.text.primary, width: '100%' },
+                  ]}
+                />
+              </View>
+            ),
+          };
+        });
+    }
     return (
       stringInputItemOptions?.map((key) => {
         return {
