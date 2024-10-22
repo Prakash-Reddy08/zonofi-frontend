@@ -129,6 +129,10 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
     { key: 'third', title: Strings.WHATSAPP_ORDER },
   ];
 
+  React.useEffect(() => {
+    getCartList();
+  }, []);
+
   return (
     <React.Fragment>
       <TabView

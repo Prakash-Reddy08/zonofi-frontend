@@ -240,11 +240,11 @@ export const sidebarRightPrincipalMap: SidebarRightMap = {
       icon: SHARED_SVGS.ConfigIconSVG,
       path: ALL_ROUTES.WORKSPACE_SETTINGS.path,
     },
-    {
-      displayText: 'Import History',
-      permissions: [],
-      icon: SHARED_SVGS.sidebarImportIcon,
-      path: ALL_ROUTES.IMPORTS.path,
-    },
+    // {
+    //   displayText: 'Import History',
+    //   permissions: [],
+    //   icon: SHARED_SVGS.sidebarImportIcon,
+    //   path: ALL_ROUTES.IMPORTS.path,
+    // },
   ],
 };

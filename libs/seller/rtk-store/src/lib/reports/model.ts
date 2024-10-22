@@ -669,7 +669,7 @@ export interface SalesLeaderboardReportDownloadRequest {
   endDate: string;
   startDate: string;
   sellerWorkspaceId: string;
-  orderBy: {
+  orderBy?: {
     column?: string;
     order?: string;
   }[];
@@ -925,6 +925,22 @@ export interface salesTeamCheckinReportRequest {
     customerIds?: string[];
     teamMemberIds?: string[];
   };
+}
+
+export interface SalesTeamCheckinReportDownloadRequest {
+  endDate: string;
+  startDate: string;
+  sellerWorkspaceId: string;
+  orderBy?: {
+    column?: string;
+    order?: string;
+  }[];
+  pageNo: number;
+  pageSize: number;
+  format: string;
+  filters: {
+    range: number;
+  }[];
 }
 
 export interface PaymentsReportRequest {

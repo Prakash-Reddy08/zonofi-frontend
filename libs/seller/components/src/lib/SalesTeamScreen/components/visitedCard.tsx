@@ -226,9 +226,9 @@ const VisitedCard = (props: VisitedCarsProps) => {
                     color: '#151515',
                   }}
                 >
-                  {`${moment(payment.paymentDate).format(
-                    'h:mm A'
-                  )} Payment Collected`}
+                  {`${moment(payment.paymentDate)
+                    .utc()
+                    .format('h:mm A')} Payment Collected`}
                 </span>
                 <span>
                   <span
@@ -237,7 +237,7 @@ const VisitedCard = (props: VisitedCarsProps) => {
                       fontSize: '12px',
                       color: '#44546F',
                       display: 'flex',
-                      gap: '6px'
+                      gap: '6px',
                     }}
                   >
                     {`${getFormattedAmount(Number(payment.amountPaid))} • ${
@@ -378,7 +378,11 @@ const VisitedCard = (props: VisitedCarsProps) => {
                     setUpdatedLatLng(val);
                   }}
                   placeholder={'Search Location'}
-                  customInputStyle={{ minHeight: '36px', padding: '0px' }}
+                  customInputStyle={{
+                    minHeight: '36px',
+                    padding: '0px',
+                  }}
+                  customMultiSelectStyle={{ width: '100%' }}
                 />
                 <div className="visited-card-update-user">
                   <img
@@ -411,6 +415,11 @@ const VisitedCard = (props: VisitedCarsProps) => {
                     width: '130px',
                     onClick: () => {
                       setModifyLocation('');
+                      setUpdatedLatLng({
+                        name: '',
+                        id: '',
+                        latLng: { lat: null, lng: null },
+                      });
                     },
                   }}
                 />

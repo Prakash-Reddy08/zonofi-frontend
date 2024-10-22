@@ -66,6 +66,7 @@ import {
   OrderDetailsReportFilterRequest,
   invoicesReportDownloadRequest,
   PaymentsReportDownloadRequest,
+  SalesTeamCheckinReportDownloadRequest,
 } from './model';
 import {
   mapDataToInputItems,
@@ -694,6 +695,21 @@ export const reportsApi = Api.injectEndpoints({
         };
       },
     }),
+
+    salesTeamCheckinDownload: builder.mutation<
+      any,
+      SalesTeamCheckinReportDownloadRequest
+    >({
+      query(arg) {
+        return {
+          url: '/hub/reports/api/v2/salesmen-checkins-report/download',
+          method: 'POST',
+          body: arg,
+          responseHandler: (response) => response.blob(),
+        };
+      },
+    }),
+
     salesTeamCheckinReportFilter: builder.mutation<
       SalesTeamCheckinsReportFilterResponse,
       SalesTeamCheckinsReportFilterRequest
@@ -928,7 +944,7 @@ export const reportsApi = Api.injectEndpoints({
                 screen: request?.filterScreen,
                 filters: {
                   fulfillments: fulfillmentsInputItems,
-                  tags: tagsItems
+                  tags: tagsItems,
                 },
               })
             );
@@ -978,4 +994,5 @@ export const {
   useOrderDetailsReportFilterMutation,
   usePaymentsReportDownloadMutation,
   useInvoicesReportDownloadMutation,
+  useSalesTeamCheckinDownloadMutation,
 } = reportsApi;

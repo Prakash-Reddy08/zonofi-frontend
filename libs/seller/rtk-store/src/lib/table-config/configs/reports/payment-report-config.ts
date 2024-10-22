@@ -40,7 +40,7 @@ export const paymentReportConfig: Record<
   invoiceNumber: {
     name: 'Invoice Number',
   },
-  orderNumber: {
-    name: 'Order Number',
-  },
+  // orderNumber: {
+  //   name: 'Order Number',
+  // },
 };

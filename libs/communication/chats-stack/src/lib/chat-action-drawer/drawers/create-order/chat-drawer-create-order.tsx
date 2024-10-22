@@ -22,7 +22,6 @@ import { MessageType } from '@zonofi/common';
 import './chat-drawer-create-order.scss';
 
 interface ChatDrawerForCreateOrderProps {
-  getCartSummary?: () => void;
   publishMessage: (
     type: MessageType,
     data: File | string,
@@ -32,7 +31,7 @@ interface ChatDrawerForCreateOrderProps {
 
 export const ChatDrawerForCreateOrder: React.FC<
   ChatDrawerForCreateOrderProps
-> = ({ publishMessage, getCartSummary }) => {
+> = ({ publishMessage }) => {
   const { theme } = React.useContext(ThemeContext);
   const [toastMsg, setToastMsg] = useState<TostMsg>({
     toast: false,
@@ -82,7 +81,6 @@ export const ChatDrawerForCreateOrder: React.FC<
           <ChatDrawerCreateOrderProductListTab
             setSelectedIds={setSelectedIds}
             selectedIds={selectedIds}
-            getCartSummary={getCartSummary}
           />
         ) : tab === 1 ? (
           <div className="contents">
