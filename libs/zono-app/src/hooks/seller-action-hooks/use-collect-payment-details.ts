@@ -93,6 +93,7 @@ export const useCollectPaymentDetails = (
   const [uploadedFiles, setUploadedFiles] = useState<any | null>(null);
   const [parsedData, setParsedData] = useState<PaymentEditableData[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [parsedSuccess, setIsParsedSuccess] = useState(false);
   const [parsedPaymentDetails, setParsedPaymentDetails] =
     useState<ParsedPaymentDetails | null>(null);
   const [creatPaymentLoader, setCreatPaymentLoader] = useState(false);
@@ -191,6 +192,7 @@ export const useCollectPaymentDetails = (
 
   const onSuccess = (res: any) => {
     setIsLoading(false);
+    setIsParsedSuccess(true);
     const isInvalidResponse = !res || isEmpty(res) || isNull(res);
     setParsedPaymentDetails(
       isInvalidResponse ? defaultParsedPaymentDetails : res
@@ -210,6 +212,7 @@ export const useCollectPaymentDetails = (
 
   const onError = () => {
     setIsLoading(false);
+    setIsParsedSuccess(false);
     setParsedPaymentDetails(defaultParsedPaymentDetails);
     dispatch(
       showToast({
@@ -594,5 +597,6 @@ export const useCollectPaymentDetails = (
     createPaymentTransactionLoading: creatPaymentLoader,
     collectPaymentModalRef,
     handleUploadPic,
+    parsedSuccess,
   };
 };
