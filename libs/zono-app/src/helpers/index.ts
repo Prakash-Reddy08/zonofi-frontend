@@ -41,3 +41,4 @@ export * from './payments';
 export * from './issue-thread';
 export * from './check-for-update';
 export * from './format-time-to-12hour';
+export * from './format-to-utc'

@@ -26,6 +26,7 @@ import ReactNativeBlobUtil from 'react-native-blob-util';
 import { Encoding, Strings, ZONOAPPROUTES } from '../../constants';
 import {
   UploadFileToBotApi,
+  convertToUTC,
   formatTo12Hour,
   formatToIndianCurrency,
 } from '../../helpers';
@@ -98,6 +99,7 @@ export const useCollectPaymentDetails = (
   const [uploadedFiles, setUploadedFiles] = useState<any | null>(null);
   const [parsedData, setParsedData] = useState<PaymentEditableData[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [parsedSuccess, setIsParsedSuccess] = useState(false);
   const [parsedPaymentDetails, setParsedPaymentDetails] =
     useState<ParsedPaymentDetails | null>(null);
   const [creatPaymentLoader, setCreatPaymentLoader] = useState(false);
@@ -197,6 +199,7 @@ export const useCollectPaymentDetails = (
 
   const onSuccess = (res: any) => {
     setIsLoading(false);
+    setIsParsedSuccess(true);
     const isInvalidResponse = !res || isEmpty(res) || isNull(res);
     setParsedPaymentDetails(
       isInvalidResponse ? defaultParsedPaymentDetails : res
@@ -216,6 +219,7 @@ export const useCollectPaymentDetails = (
 
   const onError = () => {
     setIsLoading(false);
+    setIsParsedSuccess(false);
     setParsedPaymentDetails(defaultParsedPaymentDetails);
     dispatch(
       showToast({
@@ -413,6 +417,9 @@ export const useCollectPaymentDetails = (
       instrumentNumber: '',
     };
 
+    let paymentDate = '';
+    let paymentTime = '';
+
     parsedData.forEach((item) => {
       const value = item.value === 'N.A.' ? '' : item.value;
 
@@ -443,7 +450,10 @@ export const useCollectPaymentDetails = (
           payload.bankAccountNumber = value;
           break;
         case Strings.PAYMENT_DATE:
-          payload.paymentDate = `${value}.000Z`;
+          paymentDate = value;
+          break;
+        case Strings.PAYMENT_TIME:
+          paymentTime = value;
           break;
         case Strings.INSTRUMENT_NUMBER:
           if (value) {
@@ -455,6 +465,14 @@ export const useCollectPaymentDetails = (
       }
     });
 
+    if (paymentDate) {
+      if (!paymentTime || paymentTime === 'N.A.') {
+        const currentTime = new Date().toISOString().split('T')[1];
+        payload.paymentDate = `${paymentDate.split('T')[0]}T${currentTime}`;
+      } else {
+        payload.paymentDate = convertToUTC(paymentDate, paymentTime);
+      }
+    }
     return payload;
   };
 
@@ -607,5 +625,6 @@ export const useCollectPaymentDetails = (
     createPaymentTransactionLoading: creatPaymentLoader,
     collectPaymentModalRef,
     handleUploadPic,
+    parsedSuccess
   };
 };

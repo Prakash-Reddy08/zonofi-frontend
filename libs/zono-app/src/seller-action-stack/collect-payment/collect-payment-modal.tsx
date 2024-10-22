@@ -15,7 +15,7 @@ const imagePickerConfig = {
   cropping: true,
   freeStyleCropEnabled: true,
   mediaType: 'photo',
-  compressImageQuality: 0.5,
+  // compressImageQuality: 0.8,
 };
 
 export const CollectPaymentModal = React.forwardRef(

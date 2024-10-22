@@ -12,12 +12,14 @@ interface ParsedDataViewProps {
   parsedData: { label: string; value: string }[];
   docActions: DocumentAction[];
   loading?: boolean;
+  parsedSuccess?: boolean;
 }
 
 export const ParsedDataView: FC<ParsedDataViewProps> = ({
   parsedData,
   docActions,
   loading = false,
+  parsedSuccess = false,
 }) => {
   const ShimmerView = createShimmerPlaceholder(LinearGradient);
 
@@ -57,7 +59,8 @@ export const ParsedDataView: FC<ParsedDataViewProps> = ({
                   ]}
                 />
               ))
-          : parsedData.map((item, index) => (
+          : parsedSuccess &&
+            parsedData.map((item, index) => (
               <View key={index}>
                 <Text
                   style={[
