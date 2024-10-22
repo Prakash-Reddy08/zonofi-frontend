@@ -888,7 +888,7 @@ export const reportsApi = Api.injectEndpoints({
                 filters: {
                   customer: customerInputItems,
                   paymentStatus: paymentStatusInputItems,
-                  orderNumber: orderNumberInputItems,
+                  // orderNumber: orderNumberInputItems,
                 },
               })
             );
