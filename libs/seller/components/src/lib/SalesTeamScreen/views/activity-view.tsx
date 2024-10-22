@@ -1,5 +1,5 @@
 import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
-import React, { useContext } from 'react';
+import React, { useContext, useEffect, useRef, useState } from 'react';
 import { SalesTeamDatePicker } from '../components/sales-team-date-picker';
 import moment from 'moment';
 import TimeLine from './timeline';
@@ -23,6 +23,60 @@ export const ActivityView = (props: ActivityViewProps) => {
     getVisitData,
     decrementDate,
   } = activityData;
+  const scrollRef = useRef<HTMLImageElement | null>(null);
+  const dateRefs = useRef<Array<HTMLDivElement | null>>([]);
+  const [currentDate, setCurrentDate] = useState('');
+
+  useEffect(() => {
+    const options = {
+      root: scrollRef.current,
+      threshold: 0.9,
+      rootMargin: '0px',
+    };
+
+    let datesInView: string[] = [];
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        const currentDate = entry.target.getAttribute('data-date');
+
+        if (entry.isIntersecting) {
+          if (!datesInView.includes(currentDate)) {
+            datesInView.push(currentDate);
+            if (!isEmpty(datesInView)) {
+              const sortedDate = datesInView.sort(
+                (a, b) => new Date(a).getTime() - new Date(b).getTime()
+              );
+              setCurrentDate(sortedDate[0]);
+            }
+          }
+        } else {
+          datesInView = datesInView.filter((date) => date !== currentDate);
+          if (!isEmpty(datesInView)) {
+            const sortedDate = datesInView.sort(
+              (a, b) => new Date(a).getTime() - new Date(b).getTime()
+            );
+            setCurrentDate(sortedDate[0]);
+          }
+        }
+      });
+    }, options);
+
+    dateRefs.current.forEach((ref) => {
+      if (ref) {
+        observer.observe(ref);
+      }
+    });
+
+    return () => {
+      dateRefs.current.forEach((ref) => {
+        if (ref) {
+          observer.unobserve(ref);
+        }
+      });
+    };
+  }, [userClockInData]);
+
   return (
     <div className="sales-detail-screen-activity-view">
       <div className="sales-detail-screen-activity-header">
@@ -52,14 +106,29 @@ export const ActivityView = (props: ActivityViewProps) => {
               <img
                 alt="right"
                 src={SVGS.BackArrowLT}
-                style={{ cursor: 'pointer', transform: 'rotate(180deg)', color:'red' }}
+                style={{
+                  cursor: 'pointer',
+                  transform: 'rotate(180deg)',
+                  color: 'red',
+                }}
                 width={'14px'}
                 height={'14px'}
-                onClick={() => !moment(startDate).isSame(moment(), 'day') && incrementDate()}
+                onClick={() =>
+                  !moment(startDate).isSame(moment(), 'day') && incrementDate()
+                }
               />
             </>
           }
         </div>
+        <span
+          style={{
+            ...theme.fontConfig.semiBold,
+            fontSize: '14px',
+            color: '#414854',
+          }}
+        >
+          {isEmpty(userClockInData) ? '' : `Current Date: ${currentDate}`}
+        </span>
 
         {/* <div className="sales-detail-screen-download-activity">
           <img alt="download" src={SHARED_SVGS.DownloadBlue} />
@@ -74,12 +143,16 @@ export const ActivityView = (props: ActivityViewProps) => {
           </span>
         </div> */}
       </div>
-      <div className="sales-detail-screen-timeline-wrapper">
+      <div className="sales-detail-screen-timeline-wrapper" ref={scrollRef}>
         {!isEmpty(userClockInData) ? (
-          userClockInData.map((data) => (
+          userClockInData.map((data, index) => (
             <>
               <div className="visited-card-date">
-                <div style={{ width: '100%', border: '1px solid #DFE0E0' }} />
+                <div
+                  style={{ width: '100%', border: '1px solid #DFE0E0' }}
+                  data-date={moment(data.date).format('DD MMM YYYY')}
+                  ref={(el) => (dateRefs.current[index] = el)}
+                />
                 <span
                   style={{
                     ...theme.fontConfig.semiBold,

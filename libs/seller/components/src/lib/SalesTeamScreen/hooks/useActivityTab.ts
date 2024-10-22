@@ -61,7 +61,6 @@ export const useActivityTab = (): UseActivityTabState => {
       latAndLng: { lat: number; lng: number };
     }[]
   >([]);
-  const [scrollViewDate, setScrollViewDate] = useState<string[]>([]);
   const { startDate, endDate } = useAppSelector(
     getEpochRangeWithScreen(EpochScreenType.SALES_TEAM_ACTIVITY)
   );
@@ -232,8 +231,6 @@ export const useActivityTab = (): UseActivityTabState => {
     selectedId,
     updateCustomer,
     updatedLatLng,
-    scrollViewDate,
-    setScrollViewDate,
     setUpdatedLatLng,
     setUpdateCustomer,
     setSelectedId,
