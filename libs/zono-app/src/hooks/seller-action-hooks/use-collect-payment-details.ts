@@ -433,7 +433,7 @@ export const useCollectPaymentDetails = (
           payload.bankAccountNumber = value;
           break;
         case Strings.PAYMENT_DATE:
-          payload.paymentDate = `${value}.000Z`;
+          payload.paymentDate = moment(value).utc().toISOString();
           break;
         case Strings.INSTRUMENT_NUMBER:
           if (value) {
