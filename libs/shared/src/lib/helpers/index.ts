@@ -23,3 +23,4 @@ export * from './qty-multiplier-options';
 export * from './payments';
 export * from './image-picker';
 export * from './dates';
+export * from './resize-images';
