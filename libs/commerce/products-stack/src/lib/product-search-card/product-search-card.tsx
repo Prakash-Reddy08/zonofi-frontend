@@ -9,6 +9,7 @@ import {
   EditLineData,
   getPrincipalWorkspaceDetails,
   useAppSelector,
+  useGetLoggedInUserType,
   useLazyGetSchemeQuery,
 } from '@zonofi/seller-rtk-store';
 import {
@@ -78,9 +79,11 @@ export const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
   const sellerWorkspaceId = selectedPrincipal?.sellerId;
   const [fetchScheme, schemeResponse] = useLazyGetSchemeQuery();
   const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
-  const enableAddToCart = selectedPrincipal.isCfa
-    ? searchAndAdd
-    : selectedPrincipal?.type === 'P';
+  const loggedInUserType = useGetLoggedInUserType();
+  const enableAddToCart =
+    selectedPrincipal.isCfa || loggedInUserType === 'principal'
+      ? searchAndAdd
+      : selectedPrincipal?.type === 'P';
   let additionalOffers: any = [];
   additionalOffers = collections?.slice(2);
 
