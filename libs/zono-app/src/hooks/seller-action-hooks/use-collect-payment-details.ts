@@ -625,6 +625,6 @@ export const useCollectPaymentDetails = (
     createPaymentTransactionLoading: creatPaymentLoader,
     collectPaymentModalRef,
     handleUploadPic,
-    parsedSuccess
+    parsedSuccess,
   };
 };

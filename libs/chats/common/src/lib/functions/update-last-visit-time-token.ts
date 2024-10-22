@@ -27,6 +27,17 @@ export const updateLastVisitTimetoken = async (
         ],
       });
     } catch (error) {
+      pubnub.objects.setMemberships({
+        uuid: pubnub.getUUID(),
+        channels: [
+          {
+            id: channel,
+            custom: {
+              last_message_time_token: Date.now() + '0000',
+            },
+          },
+        ],
+      });
       console.error(error);
     }
 };

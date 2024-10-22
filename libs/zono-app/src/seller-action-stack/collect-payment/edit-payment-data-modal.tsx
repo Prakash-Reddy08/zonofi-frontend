@@ -246,6 +246,11 @@ export const EditPaymentDataModal = React.forwardRef(
                     selectedPaymentMode === 'N.A.';
 
                   if (item.label === Strings.PAYMENT_MODE) {
+                    const validSelectedMode =
+                      !isUndefined(selectedPaymentMode) ||
+                      !isEmpty(selectedPaymentMode) ||
+                      selectedPaymentMode === 'N.A.';
+
                     return (
                       <View key={index}>
                         <AnimatedPicker
