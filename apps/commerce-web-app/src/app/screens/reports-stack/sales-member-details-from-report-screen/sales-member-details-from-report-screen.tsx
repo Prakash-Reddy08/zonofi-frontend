@@ -19,8 +19,8 @@ export const SalesMemberDetailsFromReportScreen = () => {
     <ReportsBaseLayout>
       <ReportHeader
         lastUpdateAt={lastUpdatedAt}
-        reportType={ReportType.CUSTOMER_PERFORMANCE_REPORT}
-        reportHeadingLabel={'Customer Analysis Report'}
+        reportType={ReportType.SALES_LEADERBOARD_REPORT}
+        reportHeadingLabel={'Sales Team Activity'}
         isSalesMemberDetails={true}
       />
       <div

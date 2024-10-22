@@ -37,8 +37,10 @@ export const AnimatedPicker: React.FC<AnimatedPickerProps> = ({
   valueType = 'name',
 }) => {
   const animatedShared = useSharedValue(0);
-  const [pickerHeight, setPickerHeight] = useState(0);
-  const [labelHeight, setLabelHeight] = useState(0);
+  const [heights, setHeights] = React.useState({
+    containerHeight: 0,
+    labelHeight: 0,
+  });
 
   React.useEffect(() => {
     if (selectedValue) {
@@ -56,7 +58,7 @@ export const AnimatedPicker: React.FC<AnimatedPickerProps> = ({
 
   // Animated label style
   const animatedLabelStyle = useAnimatedStyle(() => {
-    const topValue = pickerHeight / 2 - labelHeight / 2 + 8;
+    const topValue = heights.containerHeight / 2 - heights.labelHeight / 2 + 8;
     return {
       top: interpolate(animatedShared.value, [0, 1], [topValue, -7]),
       fontSize: interpolate(animatedShared.value, [0, 1], [16, 10]),
@@ -71,7 +73,10 @@ export const AnimatedPicker: React.FC<AnimatedPickerProps> = ({
     <View
       style={[globalStyles.mT10, containerStyle]}
       onLayout={(event) => {
-        setPickerHeight(event.nativeEvent.layout.height);
+        setHeights({
+          containerHeight: event.nativeEvent.layout.height,
+          ...heights,
+        });
       }}
     >
       {/* Picker container */}
@@ -123,7 +128,6 @@ export const AnimatedPicker: React.FC<AnimatedPickerProps> = ({
         </Picker>
       </View>
 
-      {/* Animated label */}
       <Animated.Text
         style={[
           globalStyles.posAbsolute,
@@ -135,7 +139,10 @@ export const AnimatedPicker: React.FC<AnimatedPickerProps> = ({
           },
         ]}
         onLayout={(event) => {
-          setLabelHeight(event.nativeEvent.layout.height);
+          setHeights({
+            labelHeight: event.nativeEvent.layout.height,
+            ...heights,
+          });
         }}
       >
         {label}
