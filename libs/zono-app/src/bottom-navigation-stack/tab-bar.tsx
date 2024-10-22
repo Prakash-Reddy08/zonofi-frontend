@@ -13,7 +13,6 @@ import {
   updateBottomTabBarHeight,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { CartTabBarItem } from './cart-tab-bar-item';
 import { Shadow } from 'react-native-shadow-2';
 
 interface TabBarProps {
@@ -136,23 +135,6 @@ export const TabBar: React.FC<TabBarProps> = ({ bottomTabBarProps }) => {
                 onPress={() => toggleBottomSheetModal()}
                 label={label}
                 isFocused={bottomSheetIndex !== -1}
-              />
-            ) : route.name === ZONOAPPROUTES.CART_SCREEN ? (
-              <CartTabBarItem
-                isFocused={isFocused && bottomSheetIndex === -1}
-                label={label}
-                options={options}
-                onPress={onTabItemPress}
-                onLongPress={onTabItemLongPress}
-              />
-            ) : ZONOAPPROUTES.ORDERS_SCREEN === route.name ? (
-              <TabBarItem
-                isFocused={isFocused && bottomSheetIndex === -1}
-                label={label}
-                options={options}
-                routeName={route.name}
-                onLongPress={onTabItemLongPress}
-                onPress={onTabItemPress}
               />
             ) : (
               <TabBarItem
