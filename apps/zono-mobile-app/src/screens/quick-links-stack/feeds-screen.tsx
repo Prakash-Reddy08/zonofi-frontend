@@ -56,6 +56,9 @@ export const FeedsScreen: React.FC<QuickLinksStackNavProps<'FeedsScreen'>> = ({
     markAllAsRead();
   };
 
+  //@ts-ignore
+  const hasReadItems = sectionListData.some((item) => item?.isRead === false);
+
   return (
     <View
       style={[
@@ -65,7 +68,7 @@ export const FeedsScreen: React.FC<QuickLinksStackNavProps<'FeedsScreen'>> = ({
     >
       <TopHeader
         headerText={Strings.NOTIFICATIONS}
-        onMarkAsReadClick={onMarkAsReadClick}
+        onMarkAsReadClick={hasReadItems && onMarkAsReadClick}
         onCrossPress={() => {
           dispatch(updateFeedsScreenLastVisitedTime(moment().valueOf()));
           navigation.canGoBack() && navigation.goBack();
