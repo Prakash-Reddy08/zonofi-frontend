@@ -19,6 +19,7 @@ import {
   SalesHomeModalGroupRef,
   SalesLeaderBoard,
   SalesMetricsCard,
+  Text,
   TopHeader,
   ZONOAPPROUTES,
   ZoAiInsightsCard,
@@ -30,7 +31,13 @@ import {
 } from '@zonofi/zono-app';
 import moment from 'moment';
 import React, { useEffect } from 'react';
-import { RefreshControl, ScrollView, StatusBar, View } from 'react-native';
+import {
+  RefreshControl,
+  ScrollView,
+  StatusBar,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import {
   DatePickerModal,
   en,
@@ -104,6 +111,38 @@ export const SalesRepHomeScreen: React.FC<
   }, []);
 
   const cards = [
+    {
+      element: (
+        <TouchableOpacity
+          style={[
+            globalStyles.p16,
+            globalStyles.borderRd16,
+            globalStyles.mH16,
+            {
+              backgroundColor: colors['lightTheme'].black,
+            },
+          ]}
+          onPress={() => {
+            navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
+              screen: ZONOAPPROUTES.ADD_PRODUCT_SCREEN,
+            });
+          }}
+        >
+          <Text
+            style={[
+              globalStyles.ttHovesDemiBold14,
+              {
+                color: colors['lightTheme'].white,
+              },
+            ]}
+          >
+            {' '}
+            Go To Add Product Screen
+          </Text>
+        </TouchableOpacity>
+      ),
+      isVisible: ['principal', 'cfa', 'sales'],
+    },
     {
       element: <RevenueMetricsCard isRefetch={refreshing} />,
       isVisible: ['principal', 'cfa'],

@@ -16,13 +16,14 @@ import {
   PriceListSearchScreen,
   CollectPaymentScreen,
   PaymentConfirmationScreen,
+  AddProductScreen,
 } from '../screens';
 import { ZONOAPPROUTES } from '@zonofi/zono-app';
 import { SellerActionStackParamList } from './stack-param-list';
 
-const Stack = createNativeStackNavigator();
-
-export const SellerActionStack: React.FC<SellerActionStackParamList> = () => {
+const Stack = createNativeStackNavigator<SellerActionStackParamList>();
+type SellerActionStackProps = {};
+export const SellerActionStack: React.FC<SellerActionStackProps> = () => {
   return (
     <Stack.Navigator>
       <Stack.Screen
@@ -98,6 +99,11 @@ export const SellerActionStack: React.FC<SellerActionStackParamList> = () => {
       <Stack.Screen
         name={ZONOAPPROUTES.PAYMENT_CONFIRMATION_SCREEN}
         component={PaymentConfirmationScreen}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name={ZONOAPPROUTES.ADD_PRODUCT_SCREEN}
+        component={AddProductScreen}
         options={{ headerShown: false }}
       />
     </Stack.Navigator>

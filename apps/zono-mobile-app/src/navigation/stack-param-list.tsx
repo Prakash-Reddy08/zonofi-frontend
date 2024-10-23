@@ -777,6 +777,7 @@ export type SellerActionStackParamList = {
     amount: string;
     type: string;
   };
+  AddProductScreen: undefined;
 };
 
 /**

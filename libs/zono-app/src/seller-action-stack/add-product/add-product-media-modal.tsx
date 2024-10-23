@@ -1,0 +1,339 @@
+import {
+  BottomSheetModal,
+  BottomSheetView,
+  useBottomSheetDynamicSnapPoints,
+} from '@gorhom/bottom-sheet';
+import { CameraRoll } from '@react-native-camera-roll/camera-roll';
+import React from 'react';
+import { Image, StyleSheet, TouchableOpacity, View } from 'react-native';
+import Icon from 'react-native-easy-icon';
+import { Divider } from 'react-native-paper';
+import { SVGS } from '../../assets';
+import { BottomSheetModalWrapper, Text } from '../../common';
+import { ACTUAL_WIDTH, Strings } from '../../constants';
+import { colors, globalStyles } from '../../styles';
+import { FlashList } from '@shopify/flash-list/src';
+import { v4 as uuidv4 } from 'uuid';
+interface Props {}
+interface PhotoProps {
+  id: string;
+  uri?: string;
+  isEmpty?: boolean;
+  isSelected?: boolean;
+}
+export const AddProductMediaModal = React.forwardRef<BottomSheetModal, Props>(
+  (props, ref) => {
+    const snapPoints = React.useMemo(() => ['CONTENT_HEIGHT'], []);
+    const {
+      animatedHandleHeight,
+      animatedSnapPoints,
+      animatedContentHeight,
+      handleContentLayout,
+    } = useBottomSheetDynamicSnapPoints(snapPoints);
+    const [galleryPhotos, setGalleryPhotos] = React.useState<PhotoProps[]>([
+      {
+        id: uuidv4(),
+        isEmpty: true,
+      },
+    ]);
+
+    const onUpdateGalleryPhotos = (photos: PhotoProps[]) => {
+      setGalleryPhotos(photos);
+    };
+    const fetchPhotos = async () => {
+      try {
+        const photos = await CameraRoll.getPhotos({
+          first: 20, // Number of photos to retrieve
+          assetType: 'Photos', // 'All', 'Photos', or 'Videos'
+        });
+        setGalleryPhotos((prev) => [
+          ...prev,
+          ...photos.edges.map((node) => ({
+            id: uuidv4(),
+            uri: node.node.image.uri,
+          })),
+        ]);
+      } catch (error) {
+        console.log('photo library error => ', error);
+      }
+    };
+
+    const actions = [
+      {
+        name: 'Photo camera',
+        icon: <SVGS.CameraBlack />,
+        onPress: fetchPhotos,
+      },
+      {
+        name: 'Video camera',
+        icon: <SVGS.MediaVideo />,
+        onPress: fetchPhotos,
+      },
+      {
+        name: 'Media files',
+        icon: <SVGS.MediaFile />,
+        onPress: fetchPhotos,
+      },
+      {
+        name: 'Youtube or other video URL',
+        icon: <SVGS.LinkBlack />,
+        onPress: fetchPhotos,
+      },
+    ];
+
+    const onClose = () => {
+      ref?.current?.dismiss();
+    };
+
+    React.useEffect(() => {
+      fetchPhotos();
+    }, []);
+
+    return (
+      <BottomSheetModalWrapper
+        ref={ref}
+        index={0}
+        snapPoints={animatedSnapPoints}
+        handleHeight={animatedHandleHeight}
+        contentHeight={animatedContentHeight}
+        enableOverDrag={false}
+        enableContentPanningGesture={false}
+        enableDynamicSizing={true}
+      >
+        <BottomSheetView
+          onLayout={handleContentLayout}
+          style={[
+            globalStyles.flex1,
+            {
+              backgroundColor: colors['lightTheme'].cloudedPearl,
+            },
+          ]}
+        >
+          <View
+            style={[
+              globalStyles.flexRowAlCenter,
+              globalStyles.flex1,
+              globalStyles.borderBWith1,
+              globalStyles.pH16,
+              globalStyles.pB16,
+              {
+                borderBottomColor: colors['lightTheme'].grey25Opacity,
+                backgroundColor: colors['lightTheme'].white,
+              },
+            ]}
+          >
+            <TouchableOpacity onPress={onClose} style={globalStyles.flex1}>
+              <Text
+                style={[
+                  globalStyles.ttHovesDemiBold16,
+                  {
+                    color: colors['lightTheme'].brandiesBlue,
+                  },
+                ]}
+              >
+                {Strings.CLOSE}
+              </Text>
+            </TouchableOpacity>
+            <Text
+              style={[
+                globalStyles.flex1,
+                globalStyles.ttHovesDemiBold18,
+                globalStyles.textAlignCenter,
+                {
+                  color: colors['lightTheme'].primaryTextBlack,
+                },
+              ]}
+            >
+              {Strings.ADD_MEDIA}
+            </Text>
+            <View style={globalStyles.flex1} />
+          </View>
+          <GalleryContainer
+            photos={galleryPhotos}
+            onUpdateGalleryPhotos={onUpdateGalleryPhotos}
+          />
+          <View
+            style={[
+              globalStyles.mH16,
+              globalStyles.mB16,
+              globalStyles.borderRd12,
+              {
+                backgroundColor: colors['lightTheme'].white,
+              },
+            ]}
+          >
+            {actions.map((action, index) => (
+              <React.Fragment key={index}>
+                <TouchableOpacity
+                  style={[
+                    globalStyles.flexRowAlCenterJcSpaceBetn,
+                    globalStyles.pL14,
+                    globalStyles.pV16,
+                  ]}
+                >
+                  <View
+                    style={[globalStyles.flexRowAlCenter, globalStyles.gap8]}
+                  >
+                    <View
+                      style={[
+                        globalStyles.borderRd100,
+                        globalStyles.p10,
+                        {
+                          backgroundColor: colors['lightTheme'].cloudedPearl,
+                        },
+                      ]}
+                    >
+                      {action.icon}
+                    </View>
+                    <Text
+                      style={[
+                        globalStyles.ttHovesMedium16,
+                        {
+                          color: colors['lightTheme'].primaryTextBlack,
+                        },
+                      ]}
+                    >
+                      {action.name}
+                    </Text>
+                  </View>
+                  <Icon
+                    type={'antdesign'}
+                    name="right"
+                    size={22}
+                    color={colors['lightTheme'].midGrey}
+                    style={[globalStyles.mR20]}
+                  />
+                </TouchableOpacity>
+                {index !== actions.length - 1 && (
+                  <Divider
+                    style={[
+                      globalStyles.dividerGray,
+                      { backgroundColor: colors['lightTheme'].background },
+                    ]}
+                  />
+                )}
+              </React.Fragment>
+            ))}
+          </View>
+        </BottomSheetView>
+      </BottomSheetModalWrapper>
+    );
+  }
+);
+
+interface ImageBox {
+  photo: PhotoProps;
+  onPress: (photo: PhotoProps) => void;
+}
+const ImageBox: React.FC<ImageBox> = ({ photo, onPress }) => {
+  return (
+    <TouchableOpacity
+      activeOpacity={0.7}
+      disabled={photo.isEmpty}
+      onPress={() => onPress(photo)}
+      style={[
+        globalStyles.mL12,
+        globalStyles.mV12,
+        globalStyles.alCentJcCenter,
+        globalStyles.borderRd8,
+        globalStyles.borderWidth1,
+        {
+          width: ACTUAL_WIDTH * 0.24,
+          height: ACTUAL_WIDTH * 0.24,
+          backgroundColor: colors['lightTheme'].white,
+          borderColor: colors['lightTheme'].grayishblue,
+        },
+      ]}
+    >
+      {photo.isEmpty ? (
+        <SVGS.GalleryBlack />
+      ) : (
+        <>
+          <View
+            style={[
+              StyleSheet.absoluteFill,
+              {
+                zIndex: 9999999999999,
+                top: 4,
+                left: 4,
+              },
+            ]}
+          >
+            {photo.isSelected ? (
+              <Icon
+                name={'checkcircle'}
+                type="antdesign"
+                color={colors['lightTheme'].brandiesBlue}
+                size={16}
+              />
+            ) : (
+              <TouchableOpacity
+                style={[
+                  globalStyles.borderWidth2,
+                  globalStyles.borderRd100,
+                  {
+                    backgroundColor: 'transparent',
+                    width: 20,
+                    height: 20,
+                    borderColor: colors['lightTheme'].black,
+                  },
+                ]}
+              />
+            )}
+          </View>
+          <Image
+            source={{ uri: photo.uri }}
+            style={[
+              {
+                width: ACTUAL_WIDTH * 0.2,
+                height: ACTUAL_WIDTH * 0.2,
+                borderRadius: 4,
+                resizeMode: 'contain',
+              },
+            ]}
+          />
+        </>
+      )}
+    </TouchableOpacity>
+  );
+};
+
+interface GalleryContainerProps {
+  photos: PhotoProps[];
+  onUpdateGalleryPhotos: (photos: PhotoProps[]) => void;
+}
+const GalleryContainer: React.FC<GalleryContainerProps> = ({
+  photos,
+  onUpdateGalleryPhotos,
+}) => {
+  const onPress = (photo: PhotoProps) => {
+    if (photo.isEmpty) {
+      // To Do
+    } else {
+      const updatedPhotos = photos.map((item) =>
+        item.id === photo.id
+          ? {
+              ...item,
+              isSelected: !photo.isSelected,
+            }
+          : item
+      );
+      onUpdateGalleryPhotos(updatedPhotos);
+    }
+  };
+
+  const renderItem = ({ item }: { item: PhotoProps }) => {
+    return <ImageBox onPress={onPress} photo={item} />;
+  };
+
+  return (
+    <FlashList
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      contentContainerStyle={{}}
+      data={photos}
+      renderItem={renderItem}
+      estimatedItemSize={40}
+    />
+  );
+};
