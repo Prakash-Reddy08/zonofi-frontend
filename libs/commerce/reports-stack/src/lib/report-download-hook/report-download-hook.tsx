@@ -17,6 +17,8 @@ import {
   useInvoicesReportDownloadMutation,
   useSalesTeamCheckinDownloadMutation,
   useSupplyTrackerReportDownloadMutation,
+  getAppliedFiltersByScreen,
+  SiftScreenEnum,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { ReportType } from '../../model';
@@ -33,6 +35,21 @@ interface ReportDownloadHookReturnInterface {
   isDownloading: boolean;
 }
 
+const reportTypeToSiftScreenMap: Record<string, SiftScreenEnum> = {
+  [ReportType.CUSTOMER_PERFORMANCE_REPORT]:
+    SiftScreenEnum.CUSTOMER_PERFORMANCE_REPORTS,
+  [ReportType.PRODUCT_PERFORMANCE_REPORT]:
+    SiftScreenEnum.PRODUCT_PERFORMANCE_REPORTS,
+  [ReportType.SALES_LEADERBOARD_REPORT]:
+    SiftScreenEnum.SALES_LEADERBOARD_REPORT,
+  [ReportType.SALES_TEAM_CHECKINS_REPORT]:
+    SiftScreenEnum.SALES_TEAM_CHECKINS_REPORT,
+  [ReportType.ORDER_REPORT]: SiftScreenEnum.ORDER_DETAILS_REPORT,
+  [ReportType.INVOICE_REPORT]: SiftScreenEnum.INVOICE_REPORTS,
+  [ReportType.PAYMENT_REPORT]: SiftScreenEnum.PAYMENTS_REPORT,
+  [ReportType.CFA_ORDER_REPORT]: SiftScreenEnum.SUPPLY_TRACKER,
+};
+
 export function useReportDownloadHook({
   reportType,
   sortBy,
@@ -48,6 +65,9 @@ export function useReportDownloadHook({
     getPrincipalWorkspaceDetails
   ).sellerId;
   const appliedFilters = useAppSelector(getAppliedFilters);
+  const appliedSiftFilters = useAppSelector(
+    getAppliedFiltersByScreen(reportTypeToSiftScreenMap[reportType])
+  );
   const getSelectedIds = (key: string) =>
     getSelectedFilterIds(appliedFilters, key);
 
@@ -207,6 +227,18 @@ export function useReportDownloadHook({
 
   useEffect(() => {
     if (
+      supplyTrackerReportDownloadResponse?.data &&
+      supplyTrackerReportDownloadResponse?.isSuccess
+    ) {
+      downloadXLSX(
+        supplyTrackerReportDownloadResponse?.data,
+        'supply_tracker_report'
+      );
+    }
+  }, [supplyTrackerReportDownloadResponse]);
+
+  useEffect(() => {
+    if (
       salesTeamCheckinReportDownloadResponse?.data &&
       salesTeamCheckinReportDownloadResponse?.isSuccess
     ) {
@@ -270,8 +302,18 @@ export function useReportDownloadHook({
         });
         break;
       case ReportType.CUSTOMER_PERFORMANCE_REPORT:
+        const salesTeamMemberId = appliedSiftFilters?.salesTeamMemberId;
+        const pincodes = appliedSiftFilters?.pincode;
+        const districts = appliedSiftFilters?.district;
+        const states = appliedSiftFilters?.state;
         customerPerformanceReportDownload({
           ...commomParams,
+          filters: {
+            district: districts,
+            pinCode: pincodes,
+            state: states,
+            salesTeamMemberId: salesTeamMemberId,
+          },
         });
         break;
       case ReportType.PRODUCT_PERFORMANCE_REPORT:

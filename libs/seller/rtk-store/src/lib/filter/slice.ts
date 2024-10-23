@@ -91,6 +91,7 @@ const initialState: FiltersState = {
     [SiftScreenEnum.PAYMENTS_REPORT]: undefined,
     [SiftScreenEnum.SUPPLY_TRACKER]: undefined,
     [SiftScreenEnum.ORDER_DETAILS_REPORT]: undefined,
+    [SiftScreenEnum.SALES_LEADERBOARD_REPORT]: undefined,
   },
   threadsFilters: {
     transactionStatus: {
