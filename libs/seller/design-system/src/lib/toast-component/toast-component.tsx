@@ -53,6 +53,7 @@ export const ToastComponent: React.FC<ToastComponentProps> = () => {
       dismiss={() => {
         dispatch(hideToast());
       }}
+      position={toast.position || 'right'}
     >
       {isWebPlatform ? (
         <View style={styles.webContainer}>
