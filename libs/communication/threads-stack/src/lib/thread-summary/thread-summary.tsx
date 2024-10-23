@@ -248,11 +248,11 @@ export const ThreadSummary: React.FC = () => {
     return {
       name: channel?.customerIsLoading
         ? '-----'
-        : customer?.name ?? '<Not Available>',
+        : customer?.name ?? 'N/A',
       mobile: channel?.customerIsLoading ? '-----' : customer?.mobile,
       email: channel?.customerIsLoading
         ? '-----'
-        : customer?.email ?? '<Not Available>',
+        : customer?.email ?? 'N/A',
     };
   }, [channelId, JSON.stringify(channel), JSON.stringify(customer)]);
 
@@ -355,7 +355,7 @@ export const ThreadSummary: React.FC = () => {
             ? '-----'
             : customerDetails?.mobile
             ? formatPhoneNumber(customerDetails?.mobile)
-            : '<Not Available>',
+            : 'N/A',
           SHARED_SVGS.PhoneIcon,
           0,
           4,
