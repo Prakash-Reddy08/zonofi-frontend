@@ -111,7 +111,7 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
       } else {
         notifyToBuyer({
           sellerWorkspaceId: workspaceId,
-          orderId: orderId?.toString(),
+          orderId: orderId,
         });
       }
     }

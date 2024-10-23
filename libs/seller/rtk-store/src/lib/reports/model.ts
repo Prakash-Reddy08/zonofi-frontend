@@ -505,6 +505,12 @@ export interface OrderSummaryReportDownloadReq {
     // "2023-06-26"
     startDate: string;
     endDate: string;
+
+    inviteIds: string[];
+    salesmenIds: string[];
+    productVariantIds: string[];
+    cfaIds: string[];
+    tags: string[];
   };
 }
 
@@ -942,8 +948,9 @@ export interface SalesTeamCheckinReportDownloadRequest {
   pageSize: number;
   format: string;
   filters: {
-    range: number;
-  }[];
+    customerIds: string[];
+    teamMemberIds: string[];
+  };
 }
 
 export interface PaymentsReportRequest {
@@ -1061,6 +1068,8 @@ export interface SupplyTrackerReportDownloadRequest {
     pageNumber: number;
     orderBy?: SupplyTrackerReportDownloadOrderBy[];
     format: string;
+    cfaIds: string[];
+    slot: string[];
   };
 }
 
