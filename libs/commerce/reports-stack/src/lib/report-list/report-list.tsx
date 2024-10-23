@@ -215,7 +215,7 @@ export const ReportList: React.FC<ReportListProps> = ({
             onClickAction={() => {
               index - 1 !== reportsData.length &&
                 navigate(
-                  `${PRINCIPAL_COMMERCE_APP_ROUTES.SALES_TEAM_ACTIVITY_MEMBER_DETAILS}?id=${item.salesTeamMemberId}&name=${item.salesPersonsName}`
+                  `${ALL_ROUTES.SALES_TEAM_ACTIVITY_MEMBER_DETAILS.path}?id=${item.salesTeamMemberId}&name=${item.salesPersonsName}`
                 );
 
               // fetchTeamMember && fetchTeamMember(item?.salesTeamMemberId ?? '');

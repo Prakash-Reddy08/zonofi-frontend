@@ -30,6 +30,7 @@ export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
 }) => {
   const isAuthenticated = useAppSelector(getIsAuthenticated);
   const [showIntroScreens, setShowIntroScreens] = React.useState(false);
+  const [maybeLaterPressed, setMaybeLaterPressed] = React.useState(false);
   const [animationFinished, setAnimationFinished] = React.useState(false);
   const loggedInUserType = useGetLoggedInUserType();
   const isNotDistributor = loggedInUserType !== InviteUserType.DISTRIBUTOR;
@@ -37,6 +38,7 @@ export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
   useFocusEffect(
     React.useCallback(() => {
       getData();
+      getMaybeLater();
     }, [])
   );
 
@@ -55,22 +57,36 @@ export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
   };
 
   const checkNotificationPermission = async () => {
-    checkNotifications()
-      .then(({ status, settings }) => {
-        switch (status) {
-          case RESULTS.GRANTED:
-            //@ts-ignore
-            isNotDistributor
-              ? navigateToSalesHomeScreen()
-              : navigateToZonoDistributorHomeScreen();
-            break;
-          default:
-            //@ts-ignore
-            navigation.navigate(ZONOAPPROUTES.NOTIFICATION_ENABLE_SCREEN);
-            break;
-        }
-      })
-      .catch((err) => console.log(err));
+    if (maybeLaterPressed) {
+      if (isNotDistributor) {
+        //@ts-ignore
+        navigation.navigate(ZONOAPPROUTES.SIDE_DRAWER_STACK, {
+          screen: ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK_SALES_REP,
+        });
+      } else {
+        //@ts-ignore
+        navigation.navigate(ZONOAPPROUTES.SIDE_DRAWER_STACK, {
+          screen: ZONOAPPROUTES.ZONO_DISTRIBUTOR_BOTTOM_NAVIGATION_STACK,
+        });
+      }
+    } else {
+      checkNotifications()
+        .then(({ status, settings }) => {
+          switch (status) {
+            case RESULTS.GRANTED:
+              //@ts-ignore
+              isNotDistributor
+                ? navigateToSalesHomeScreen()
+                : navigateToZonoDistributorHomeScreen();
+              break;
+            default:
+              //@ts-ignore
+              navigation.navigate(ZONOAPPROUTES.NOTIFICATION_ENABLE_SCREEN);
+              break;
+          }
+        })
+        .catch((err) => console.log(err));
+    }
   };
 
   React.useEffect(() => {
@@ -108,6 +124,13 @@ export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
         setShowIntroScreens(true);
       }
     } catch (e) {}
+  };
+
+  const getMaybeLater = async () => {
+    const myabePressed = await getDataFromAsyncStorage(
+      AsyncStorageKeys.MAYBELATERPRESSED
+    );
+    setMaybeLaterPressed(myabePressed === 'true');
   };
 
   return (

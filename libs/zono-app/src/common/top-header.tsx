@@ -158,6 +158,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
             <TouchableOpacity
               activeOpacity={0.7}
               onPress={() => onOpenMenuDrawer?.()}
+              hitSlop={{ left: 10, right: 10, top: 10, bottom: 10 }}
             >
               <SVGS.MenuDrawerIcon />
             </TouchableOpacity>
@@ -169,6 +170,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
                 dispatch(updateFiltersActive(false));
                 onGoBack?.();
               }}
+              hitSlop={{ left: 10, right: 10, top: 10, bottom: 10 }}
             >
               <SVGS.BackIcon />
             </TouchableOpacity>
@@ -180,6 +182,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
                 dispatch(updateFiltersActive(false));
                 onCrossPress?.();
               }}
+              hitSlop={{ left: 10, right: 10, top: 10, bottom: 10 }}
             >
               <SVGS.CrossBlack />
             </TouchableOpacity>

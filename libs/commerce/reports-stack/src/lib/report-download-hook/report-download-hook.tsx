@@ -16,6 +16,9 @@ import {
   usePaymentsReportDownloadMutation,
   useInvoicesReportDownloadMutation,
   useSalesTeamCheckinDownloadMutation,
+  useSupplyTrackerReportDownloadMutation,
+  getAppliedFiltersByScreen,
+  SiftScreenEnum,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { ReportType } from '../../model';
@@ -24,6 +27,7 @@ interface IReportDownloadHookProps {
   reportType: ReportType;
   sortBy?: string;
   sortDirection?: string;
+  pageNo?: number;
   pageSize?: number;
 }
 
@@ -32,10 +36,26 @@ interface ReportDownloadHookReturnInterface {
   isDownloading: boolean;
 }
 
+const reportTypeToSiftScreenMap: Record<string, SiftScreenEnum> = {
+  [ReportType.CUSTOMER_PERFORMANCE_REPORT]:
+    SiftScreenEnum.CUSTOMER_PERFORMANCE_REPORTS,
+  [ReportType.PRODUCT_PERFORMANCE_REPORT]:
+    SiftScreenEnum.PRODUCT_PERFORMANCE_REPORTS,
+  [ReportType.SALES_LEADERBOARD_REPORT]:
+    SiftScreenEnum.SALES_LEADERBOARD_REPORT,
+  [ReportType.SALES_TEAM_CHECKINS_REPORT]:
+    SiftScreenEnum.SALES_TEAM_CHECKINS_REPORT,
+  [ReportType.ORDER_REPORT]: SiftScreenEnum.ORDER_DETAILS_REPORT,
+  [ReportType.INVOICE_REPORT]: SiftScreenEnum.INVOICE_REPORTS,
+  [ReportType.PAYMENT_REPORT]: SiftScreenEnum.PAYMENTS_REPORT,
+  [ReportType.CFA_ORDER_REPORT]: SiftScreenEnum.SUPPLY_TRACKER,
+};
+
 export function useReportDownloadHook({
   reportType,
   sortBy,
   sortDirection,
+  pageNo,
   pageSize,
 }: IReportDownloadHookProps): ReportDownloadHookReturnInterface {
   const { startDate, endDate } = useAppSelector(
@@ -47,6 +67,9 @@ export function useReportDownloadHook({
     getPrincipalWorkspaceDetails
   ).sellerId;
   const appliedFilters = useAppSelector(getAppliedFilters);
+  const appliedSiftFilters = useAppSelector(
+    getAppliedFiltersByScreen(reportTypeToSiftScreenMap[reportType])
+  );
   const getSelectedIds = (key: string) =>
     getSelectedFilterIds(appliedFilters, key);
 
@@ -72,6 +95,9 @@ export function useReportDownloadHook({
 
   const [invoicesReportDownload, invoicesReportDownloadResponse] =
     useInvoicesReportDownloadMutation();
+
+  const [supplyTrackerReportDownload, supplyTrackerReportDownloadResponse] =
+    useSupplyTrackerReportDownloadMutation();
 
   const [
     salesTeamCheckinReportDownload,
@@ -203,6 +229,18 @@ export function useReportDownloadHook({
 
   useEffect(() => {
     if (
+      supplyTrackerReportDownloadResponse?.data &&
+      supplyTrackerReportDownloadResponse?.isSuccess
+    ) {
+      downloadXLSX(
+        supplyTrackerReportDownloadResponse?.data,
+        'supply_tracker_report'
+      );
+    }
+  }, [supplyTrackerReportDownloadResponse]);
+
+  useEffect(() => {
+    if (
       salesTeamCheckinReportDownloadResponse?.data &&
       salesTeamCheckinReportDownloadResponse?.isSuccess
     ) {
@@ -219,9 +257,23 @@ export function useReportDownloadHook({
       endDate: moment(endDate).format('YYYY-MM-DD').toString(),
       sellerWorkspaceId,
       format: 'xlsx',
+      pageNo: pageNo || 1,
+      pageSize: pageSize || 20,
     };
     switch (reportType) {
       case ReportType.CFA_ORDER_REPORT:
+        const cfaIds = appliedSiftFilters?.fulfillments;
+        const supplyTrackerTags = appliedSiftFilters?.tags;
+        supplyTrackerReportDownload({
+          body: {
+            ...commomParams,
+            pageNumber: pageNo || 1,
+            isSeller: false,
+            cfaIds: cfaIds,
+            slot: supplyTrackerTags,
+          },
+        });
+        break;
       case ReportType.CUSTOMER_ORDER_REPORT:
         downloadCfaReports({
           ...commomParams,
@@ -236,67 +288,96 @@ export function useReportDownloadHook({
         });
         break;
       case ReportType.ORDER_REPORT:
+        const inviteIds = appliedSiftFilters?.customer;
+        const cfa = appliedSiftFilters?.cfa;
+        const tags = appliedSiftFilters?.tags;
+        const salesmen = appliedSiftFilters?.salesmen;
+        const productVariantIds = appliedSiftFilters?.productVariantIds;
         orderReportDownload({
           body: {
             ...commomParams,
+            inviteIds: inviteIds,
+            salesmenIds: salesmen,
+            productVariantIds: productVariantIds,
+            cfaIds: cfa,
+            tags: tags,
           },
         });
         break;
       case ReportType.SALES_LEADERBOARD_REPORT:
         salesLeaderboardReportDownload({
           ...commomParams,
-          // orderBy: [
-          //   {
-          //     column: sortBy,
-          //     order: sortDirection,
-          //   },
-          // ],
           filters: [{ range: pageSize ?? 20 }],
-          pageSize: 20,
-          pageNo: 1,
         });
         break;
       case ReportType.CUSTOMER_PERFORMANCE_REPORT:
+        const salesTeamMemberId = appliedSiftFilters?.salesTeamMemberId;
+        const pincodes = appliedSiftFilters?.pincode;
+        const districts = appliedSiftFilters?.district;
+        const states = appliedSiftFilters?.state;
         customerPerformanceReportDownload({
           ...commomParams,
+          filters: {
+            district: districts,
+            pinCode: pincodes,
+            state: states,
+            salesTeamMemberId: salesTeamMemberId,
+          },
         });
         break;
       case ReportType.PRODUCT_PERFORMANCE_REPORT:
+        const category = appliedSiftFilters?.category;
+        const division = appliedSiftFilters?.division;
         productPerformanceReportDownload({
           ...commomParams,
           sortDirection: sortDirection ?? 'DESC',
-          pageNo: 1,
-          pageSize: 20,
-          filters: {},
+          filters: {
+            category,
+            division,
+          },
         });
         break;
       case ReportType.PAYMENT_REPORT:
+        const customerIds = appliedSiftFilters?.customer;
+        const paymentStatus = appliedSiftFilters?.paymentStatus;
         paymentsReportDownload({
           ...commomParams,
           searchKey: '',
-          pageNo: 1,
-          pageSize: pageSize ?? 20,
-          filters: {},
+          filters: {
+            customerId: customerIds,
+            status: paymentStatus,
+          },
           orderBy: [],
         });
         break;
       case ReportType.INVOICE_REPORT:
+        const invoiceStatus = appliedSiftFilters?.invoiceStatus;
+        const customerId = appliedSiftFilters?.customer;
+        const orderNumber = appliedSiftFilters?.refOrderNumber;
+        const dueDate = appliedSiftFilters?.dueDate;
+        const dispatchDate = appliedSiftFilters?.dispatchDate;
         invoicesReportDownload({
           ...commomParams,
           searchKey: '',
-          pageNo: 1,
-          pageSize: pageSize ?? 20,
-          filters: {},
-          orderBy: [],
+          filters: {
+            invoiceStatus: invoiceStatus,
+            customerId: customerId,
+            orderNumber: orderNumber,
+            dueDate: dueDate,
+            dispatchDate: dispatchDate,
+          },
         });
         break;
 
       case ReportType.SALES_TEAM_CHECKINS_REPORT:
+        const customer = appliedSiftFilters?.customer;
+        const teamMemberIds = appliedSiftFilters?.teamMemberIds;
         salesTeamCheckinReportDownload({
           ...commomParams,
-          filters: [{ range: pageSize ?? 20 }],
-          pageSize: 20,
-          pageNo: 1,
+          filters: {
+            customerIds: customer,
+            teamMemberIds: teamMemberIds,
+          },
         });
         break;
 

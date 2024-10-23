@@ -70,7 +70,7 @@ export const customersApi = Api.injectEndpoints({
     getCustomerList: builder.query<CustomerListResponse, CustomerListRequest>({
       query(params: CustomerListRequest) {
         const { workspaceId, ...paramObject } = params;
-        const param: any = paramObject;
+        const param: any = {...paramObject, sellerWorkspaceId: workspaceId};
         const queryParams = Object.keys(param)
           .map((key) => {
             const qString: string[] = [];
@@ -90,7 +90,7 @@ export const customersApi = Api.injectEndpoints({
           })
           .join('&');
         return {
-          url: `customers/${workspaceId}?${queryParams}`,
+          url: `hub/orgs/api/customers/${workspaceId}?${queryParams}`,
           method: 'GET',
         };
       },
@@ -126,7 +126,7 @@ export const customersApi = Api.injectEndpoints({
     >({
       query(params: CustomerSearchListRequest) {
         const { workspaceId, ...paramObject } = params;
-        const param: any = _pickBy(paramObject, _identity);
+        const param: any = _pickBy({...paramObject, sellerWorkspaceId:workspaceId}, _identity);
         const queryParams = Object.keys(param)
           .map((key) => {
             const qString: string[] = [];
@@ -146,7 +146,7 @@ export const customersApi = Api.injectEndpoints({
           })
           .join('&');
         return {
-          url: `customers/${workspaceId}?${queryParams}`,
+          url: `hub/orgs/api/customers/${workspaceId}?${queryParams}`,
           method: 'GET',
         };
       },
@@ -377,11 +377,12 @@ export const customersApi = Api.injectEndpoints({
     >({
       query(arg) {
         return {
-          url: `customer/search/${arg.workspaceId}`,
+          url: `/hub/orgs/api/customer/details/${arg.workspaceId}`,
           params: {
             inviteId: arg.inviteId,
             includeInactive: arg.includeInactive,
             includeCFA: arg.includeCFA,
+            sellerWorkspaceId: arg.workspaceId,
           },
           method: 'GET',
         };
