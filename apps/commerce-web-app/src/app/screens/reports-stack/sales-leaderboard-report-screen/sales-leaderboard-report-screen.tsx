@@ -4,14 +4,8 @@ import {
   CustomHeader,
   Toast,
 } from '@zonofi/seller-design-system';
-import {
-  dispatch,
-  updateSearchKey,
-} from '@zonofi/seller-rtk-store';
-import {
-  TableSkeleton,
-  globalStyles,
-} from '@zonofi/shared';
+import { dispatch, updateSearchKey } from '@zonofi/seller-rtk-store';
+import { TableSkeleton, globalStyles } from '@zonofi/shared';
 import {
   ReportHeader,
   ReportsBaseLayout,
@@ -23,14 +17,11 @@ import {
   ReportType,
   EmptyReportScreen,
 } from '@zonofi/commerce-reports-stack';
-import { SHARED_SVGS } from '@zonofi/shared';
 import { SuccessModal } from '@zonofi/commerce-common';
 import './sales-leaderboard-report-screen.scss';
-import { TeamMemberDetailsDrawer } from '@zonofi/seller-components';
 import { useSalesLeaderboardReport } from './hooks/useSalesLeaderboardReport';
 
 interface SalesLeaderboardReportScreenProps {}
-
 
 export const SalesLeaderboardReportScreen: React.FC<
   SalesLeaderboardReportScreenProps
@@ -242,7 +233,7 @@ export const SalesLeaderboardReportScreen: React.FC<
             setSuccessModal({ ...successModal, open: false });
           }}
         />
-        {teamMember && (
+        {/* {teamMember && (
           <TeamMemberDetailsDrawer
             open={openTeamDetailsDrawer}
             setToastMessage={(toastObj) => {
@@ -267,7 +258,7 @@ export const SalesLeaderboardReportScreen: React.FC<
             selectedTab={selectedTab}
             setSelectedTab={setSelectedTab}
           />
-        )}
+        )} */}
       </ReportsTableLayout>
     </ReportsBaseLayout>
   );

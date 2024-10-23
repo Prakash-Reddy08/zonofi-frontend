@@ -40,7 +40,7 @@ export const PaymentActivityItem: React.FC<PaymentActivities> = ({
           },
         ]}
       >
-        {`${moment(date).utc().format('Do MMM, hh:mm A')} •  ${
+        {`${moment(date).format('Do MMM, hh:mm A')} •  ${
           VisitActivity.PAYMENT
         }`}
       </Text>

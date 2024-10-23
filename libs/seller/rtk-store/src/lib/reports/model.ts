@@ -955,8 +955,8 @@ export interface PaymentsReportRequest {
     order: string;
   }[];
   filters?: {
-    customerName?: string[];
-    paymentStatus?: string[];
+    customerId?: string[];
+    status?: string[];
     orderNumber?: string[];
   };
 }
@@ -1045,4 +1045,23 @@ export interface OrderDetailsReportFilterRequest {
     sellerWorkspaceId: string;
   };
   filterScreen: SiftScreenEnum;
+}
+
+export interface SupplyTrackerReportDownloadRequest {
+  params?: any;
+  body: {
+    startDate: string;
+    endDate: string;
+    sellerWorkspaceId: string;
+    isSeller: boolean;
+    pageSize: number;
+    pageNumber: number;
+    orderBy?: SupplyTrackerReportDownloadOrderBy[];
+    format: string;
+  };
+}
+
+export interface SupplyTrackerReportDownloadOrderBy {
+  column: string;
+  order: string;
 }
