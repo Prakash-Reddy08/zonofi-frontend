@@ -452,7 +452,6 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
     type: workspace?.isSeller ? userTypeOptions : userTypesOpt,
   };
 
-  console.log('userRoleOptions', userRoleOptions);
   const inputMethods = {
     firstName: setFirstNameError,
     mobileNumber: setPhoneError,
@@ -966,7 +965,6 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
                   !_.isUndefined(inputItem[item?.name]?.value)
                 ) {
                   const val = inputItem[item?.name]?.value;
-                  console.log(e?.target?.value, 'check47')
                   if (e?.target?.value ==='Admin') {
                     item?.onChange(['Admin']);
                   } else {
