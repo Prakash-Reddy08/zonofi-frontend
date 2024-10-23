@@ -750,8 +750,11 @@ export interface CustomerReportDownloadRequest {
     order?: string;
   }[];
   filters?: {
-    range?: number;
-  }[];
+    state?: [];
+    district?: [];
+    pinCode?: [];
+    salesTeamMemberId?: [];
+  };
 }
 
 export interface PaymentsReportDownloadRequest {
