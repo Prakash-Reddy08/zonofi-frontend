@@ -23,6 +23,7 @@ import _, { isUndefined } from 'lodash';
 import React, { useContext, useMemo } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
+import { useLocation } from 'react-router-dom';
 
 /* eslint-disable-next-line */
 export interface ProductSearchCardProps {
@@ -78,9 +79,11 @@ export const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
   const sellerWorkspaceId = selectedPrincipal?.sellerId;
   const [fetchScheme, schemeResponse] = useLazyGetSchemeQuery();
   const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
-  const enableAddToCart = selectedPrincipal.isCfa
-    ? searchAndAdd
-    : selectedPrincipal?.type === 'P';
+  const location = useLocation();
+  const enableAddToCart =
+    location?.pathname?.includes('thread') || selectedPrincipal.isCfa
+      ? searchAndAdd
+      : selectedPrincipal?.type === 'P';
   let additionalOffers: any = [];
   additionalOffers = collections?.slice(2);
 

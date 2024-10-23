@@ -4,7 +4,7 @@ import {
   colors,
   fontConfig,
   getTagItem,
-  textInputValidate,
+  Strings,
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useRef, useState } from 'react';
 import {
@@ -52,7 +52,9 @@ import {
   Popover,
   Button as MuiButton,
   Typography,
+  ListItemIcon,
 } from '@mui/material';
+import { Mode } from 'jsqr/dist/decoder/decodeData';
 
 interface TeamInvitesHeaderProps {
   setSearchInput: (text: string) => void;
@@ -88,6 +90,10 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
   const isUserAllowedToUpdateTeamMember = useGetIsUserPermitted([
     'team_member_write',
   ]);
+  const [modal, setModal] = useState({
+    id: '',
+    open: false,
+  });
   const [dropDownFocus, setDropDownFocus] = useState(false);
 
   const teamDetailsInitialState = {
@@ -446,6 +452,7 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
     type: workspace?.isSeller ? userTypeOptions : userTypesOpt,
   };
 
+  console.log('userRoleOptions', userRoleOptions);
   const inputMethods = {
     firstName: setFirstNameError,
     mobileNumber: setPhoneError,
@@ -733,6 +740,27 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
     );
   };
 
+  const getRoleMsg = (name) => {
+    switch (name) {
+      case 'Finance Manager':
+        return Strings.FINANCE_MANAGER;
+      case 'Order Operator':
+        return Strings.ORDER_OPERATOR;
+      case 'Admin':
+        return Strings.ADMIN;
+      case 'Catalogue Manager':
+        return Strings.CATALOGUE_MANAGER;
+      case 'Member':
+        return Strings.MEMBER;
+      case 'CRM User':
+        return Strings.CRM_USER;
+      case 'Order Manager':
+        return Strings.ORDER_MANAGER;
+      default:
+        return '';
+    }
+  };
+
   const renderButton = (text: string, height: number, width: number) => {
     const gradientColor = saveActive
       ? Object.values(theme.gradientButton)
@@ -938,11 +966,18 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
                   !_.isUndefined(inputItem[item?.name]?.value)
                 ) {
                   const val = inputItem[item?.name]?.value;
-                  if (val?.includes(e?.target?.value)) {
-                    item?.onChange(val?.filter((x) => x !== e?.target?.value));
+                  console.log(e?.target?.value, 'check47')
+                  if (e?.target?.value ==='Admin') {
+                    item?.onChange(['Admin']);
                   } else {
-                    item?.onChange([...val, e?.target?.value]);
+                    if (val?.includes(e?.target?.value)) {
+                      item?.onChange(val?.filter((x) => x !== e?.target?.value));
+                    } else {
+                      const value = val?.filter(x => x !== 'Admin')
+                      item?.onChange([...value , e?.target?.value]);
+                    }
                   }
+             
                 } else {
                   item?.onChange(e?.target?.value);
                 }
@@ -987,6 +1022,74 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
                       primary={option}
                       sx={{ fontSize: 13, margin: 0 }}
                     />
+                    {item?.name === 'role' && (
+                      <ListItemIcon sx={{ minWidth: 20 }}>
+                        {' '}
+                        <Popup
+                          ref={popupRef}
+                          trigger={
+                            <View
+                              style={[
+                                { marginTop: 5, marginLeft: 88, zIndex: 0 },
+                              ]}
+                            >
+                              <Icon
+                                name="info"
+                                type="foundation"
+                                size={16}
+                                color={
+                                  modal?.open && modal?.id === option
+                                    ? colors.vividSkyBlue.color
+                                    : '#707D92'
+                                }
+                              />
+                            </View>
+                          }
+                          open={modal?.open && modal?.id === option}
+                          onOpen={() =>
+                            setModal({
+                              open: true,
+                              id: option,
+                            })
+                          }
+                          on={['focus', 'hover']}
+                          onClose={() => {
+                            setModal({
+                              open: false,
+                              id: '',
+                            });
+                          }}
+                          position={['bottom right', 'bottom right']}
+                          contentStyle={{ zIndex: 99999 }}
+                        >
+                          <View
+                            style={[
+                              styles.createTeamMemberRoleInfoContainer,
+                              {
+                                backgroundColor: theme?.menu?.background,
+                                borderColor: theme.enableEdit
+                                  ? 'transparent'
+                                  : '#DFE0E0',
+                              },
+                            ]}
+                          >
+                            <Text
+                              style={[
+                                {
+                                  color: '#808285',
+                                  fontSize: 14,
+                                  marginTop: 3,
+                                  fontFamily:
+                                    theme.fontConfig.regular.fontFamily,
+                                },
+                              ]}
+                            >
+                              {getRoleMsg(option)}
+                            </Text>
+                          </View>
+                        </Popup>
+                      </ListItemIcon>
+                    )}
                   </MenuItem>
                 ))}
             </Select>
@@ -1399,5 +1502,20 @@ const styles = StyleSheet.create({
   },
   errorMessage: {
     fontSize: 12,
+  },
+  createTeamMemberRoleInfoContainer: {
+    height: 'auto',
+    width: 'auto',
+    shadowColor: '#00000029',
+    shadowOffset: {
+      width: 0,
+      height: 3,
+    },
+    flexDirection: 'column',
+    shadowOpacity: 0.6,
+    shadowRadius: 6,
+    padding: 10,
+    borderRadius: 6,
+    zIndex: 99999,
   },
 });
