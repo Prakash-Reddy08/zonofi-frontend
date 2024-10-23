@@ -28,6 +28,7 @@ import { SHARED_SVGS } from '@zonofi/shared';
 import { SuccessModal } from '@zonofi/commerce-common';
 import './sales-team-checkin-report-screen.scss';
 import { useSalesTeamCheckinReport } from './hooks/useSalesTeamCheckinReport';
+import { CustomerDetailsDrawer } from '@zonofi/commerce-customers-stack';
 
 interface SalesTeamCheckinReportScreenProps {}
 
@@ -69,13 +70,17 @@ export const SalesTeamCheckinReportScreen: React.FC<
     setToastMsg,
     toastMsg,
     reportColumnConfig,
+    setIsCustomerDetailsDrawerOpen,
+    isCustomerDetailsDrawerOpen,
+    selectedId,
+    setSelectedId,
   } = useSalesTeamCheckinReport();
 
   return (
     <ReportsBaseLayout>
       <ReportHeader
         lastUpdateAt={lastUpdatedAt ?? '-'}
-        reportType={ReportType.SALES_LEADERBOARD_REPORT}
+        reportType={ReportType.SALES_TEAM_CHECKINS_REPORT}
         reportHeadingLabel={'Sales Team checkin'}
         sortBy={sortBy}
         sortDirection={sortDirection}
@@ -92,7 +97,7 @@ export const SalesTeamCheckinReportScreen: React.FC<
         <div className="sales-team-checkin-report-custom-header">
           <CustomHeader
             left={[]}
-            right={['filter', 'scheduler', 'break', 'pagination']}
+            right={['filter', 'break', 'pagination']}
             pagination={{
               startRecord: isSearchShow
                 ? onEnterPagination?.startRecord
@@ -134,20 +139,20 @@ export const SalesTeamCheckinReportScreen: React.FC<
         <AppliedSiftFilterView
           extraJSXElements={{
             left: [
-              <div
-                className="schedule-report-button"
-                onClick={() => {
-                  setDrawerOpen(true);
-                }}
-              >
-                <img src={SHARED_SVGS.ScheduleIcon} alt="" />
-                <div
-                  style={theme.fontConfig.semiBold}
-                  className="schedule-report-text"
-                >
-                  Schedule Report
-                </div>
-              </div>,
+              // <div
+              //   className="schedule-report-button"
+              //   onClick={() => {
+              //     setDrawerOpen(true);
+              //   }}
+              // >
+              //   <img src={SHARED_SVGS.ScheduleIcon} alt="" />
+              //   <div
+              //     style={theme.fontConfig.semiBold}
+              //     className="schedule-report-text"
+              //   >
+              //     Schedule Report
+              //   </div>
+              // </div>,
             ],
           }}
         />
@@ -167,14 +172,18 @@ export const SalesTeamCheckinReportScreen: React.FC<
               setSortDirection={setSortDirection}
               columnConfig={reportColumnConfig}
               startRecord={pagination?.startRecord}
-              reportType={ReportType.SALES_LEADERBOARD_REPORT}
+              reportType={ReportType.SALES_TEAM_CHECKINS_REPORT}
+              setSelectedId={(id: string) => {
+                setSelectedId(id);
+                setIsCustomerDetailsDrawerOpen(true);
+              }}
             />
           )}
         </div>
         <SchedulerDrawer
           setDrawerOpen={setDrawerOpen}
           drawerOpen={drawerOpen}
-          reportType={ReportType.SALES_LEADERBOARD_REPORT}
+          reportType={ReportType.SALES_TEAM_CHECKINS_REPORT}
           reportHeadingLabel={'Sales Team Checkin'}
           reportId={reportId}
           selectedSchedule={selectedSchedule}
@@ -185,7 +194,7 @@ export const SalesTeamCheckinReportScreen: React.FC<
         <ViewScheduler
           setDrawerOpen={setViewSchedulersDrawerOpen}
           drawerOpen={viewSchedulersDrawerOpen}
-          reportType={ReportType.SALES_LEADERBOARD_REPORT}
+          reportType={ReportType.SALES_TEAM_CHECKINS_REPORT}
           reportId={reportId}
           setCreateScheduleDrawerOpen={setDrawerOpen}
           setSelectedSchedule={setSelectedSchedule}
@@ -202,6 +211,11 @@ export const SalesTeamCheckinReportScreen: React.FC<
               toastType={toastMsg.toastType}
             />
           )}
+        />
+        <CustomerDetailsDrawer
+          open={isCustomerDetailsDrawerOpen}
+          closeDrawer={() => setIsCustomerDetailsDrawerOpen(false)}
+          selectedId={selectedId}
         />
         <SuccessModal
           open={successModal.open}

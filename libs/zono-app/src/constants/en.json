@@ -654,7 +654,7 @@
   "AMOUNT_PAID": "Amount Paid",
   "SALES_LEADERBOARD": "Sales Leaderboard",
   "TOP_10_CUSTOMERS_BY_ORDER": "Top 10 Order Value Customers",
-  "BOTTOM_10_CUSTOMERS_BY_ORDER": "Bottom 10 Customers",
+  "BOTTOM_10_CUSTOMERS_BY_ORDER": "Bottom 10 Customers By Order Value",
   "BY_ORDER_VAlUE": "by Order Value",
   "NO_PROMOTION_FOUND": "No Promotions found",
   "SUMMER_SALE": "Summer Sale",
@@ -1037,5 +1037,6 @@
   "NOTIFICATIONS": "Notifications",
   "DRAFT_ORDER": "Draft Order",
   "ORDER_WAIT_CONFIRM": "Order Waiting for Confirmation",
-  "ORDER_FROM": "Order from"
+  "ORDER_FROM": "Order from",
+  "ERROR_DECODING_QR": "Error decoding QR code. Please make sure the image contains a valid QR code."
 }

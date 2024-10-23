@@ -287,7 +287,7 @@ export interface ApplyThreadsFilterBodyRequest {
   teamMemberIds?: any[];
   divisionIds?: any[];
   cfaIds?: any[];
-  status?: ApplyThreadsFilterStatusRequest | string[];
+  status?: ApplyThreadsFilterStatusRequest;
   customers?: string[];
 }
 
@@ -298,6 +298,7 @@ export interface ApplyThreadsFilterStatusRequest {
   dispatch: string[];
   order: string[];
   priceList: string[];
+  transactionType?: string[];
 }
 
 export interface ApplyThreadsFilterResponse {

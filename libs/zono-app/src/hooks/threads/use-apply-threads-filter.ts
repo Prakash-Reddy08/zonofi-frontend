@@ -1,22 +1,24 @@
 import {
   ApplyThreadsFilterBodyRequest,
   BooleanInputItemOptions,
-  ChannelDetails,
   ChannelTypeEnum,
-  FilterInputs,
   getAppliedFilters,
   getCustomerThreads,
   getGroupThreads,
   getIssueThreads,
-  getSelectedFilterIds,
   getUnreadMesssageCount,
   getWorkspaceId,
   IssueStatus,
-  ListInputItemOptions,
   useApplyThreadsFilterMutation,
-  useAppSelector,
+  useAppSelector
 } from '@zonofi/seller-rtk-store';
 import React from 'react';
+import {
+  buildCustomerThreadPayload,
+  buildIssueThreadPayload,
+  checkIfAnyCustomerFilterApplied,
+  checkIfAnyIssueFilterApplied,
+} from './helper';
 interface Params {
   selectedThread: ChannelTypeEnum | 'C';
 }
@@ -27,8 +29,27 @@ export const useApplyThreadsFilter = ({ selectedThread }: Params) => {
     appliedFilters?.booleanInputItem?.[BooleanInputItemOptions.UnreadMessages];
   const [post, response] = useApplyThreadsFilterMutation();
   const unReadMessagesCount = useAppSelector(getUnreadMesssageCount);
-  const customerThreads = Object.values(useAppSelector(getCustomerThreads));
   const allIssueThreads = Object.values(useAppSelector(getIssueThreads));
+  // const isDistributor = loggedInUser === InviteUserType.DISTRIBUTOR;
+  const [customerFilterIds, setCustomerFilterIds] = React.useState<string[]>(
+    []
+  );
+  const [issueFilterIds, setIssueFilterIds] = React.useState<string[]>([]);
+  const [isAnyIssueFilter, setIsAnyIssueFilter] =
+    React.useState<boolean>(false);
+  const [isAnyCustomerFilter, setIsAnyCustomerFilter] =
+    React.useState<boolean>(false);
+  // const [groupFilterIds, setGroupFilterIds] = React.useState<string[]>([]);
+  const customerThreads = Object.values(useAppSelector(getCustomerThreads))
+    .filter((thread) =>
+      isAnyCustomerFilter
+        ? customerFilterIds.find((id) => id === thread.id)
+        : true
+    )
+    .filter((thread) =>
+      unreadFilter ? (thread.unreadCount as number) > 0 : true
+    );
+
   const closedIssueThreadsCount = React.useMemo(
     () =>
       allIssueThreads?.filter((th) => th?.issueStatus === IssueStatus.CLOSED)
@@ -36,23 +57,32 @@ export const useApplyThreadsFilter = ({ selectedThread }: Params) => {
     [allIssueThreads]
   );
 
-  const issueThreads = allIssueThreads.filter(
-    (thread) =>
-      thread.issueStatus !== IssueStatus.CLOSED || thread.unreadCount > 0
-  );
-  const groupThreads = Object.values(useAppSelector(getGroupThreads))?.map(
-    (thread) => ({
-      ...thread,
-      unreadCount: unReadMessagesCount?.[thread.id]?.count || 0,
-    })
+  const issueThreads = React.useMemo(
+    () =>
+      allIssueThreads
+        .filter(
+          (thread) =>
+            thread.issueStatus !== IssueStatus.CLOSED || thread.unreadCount > 0
+        )
+        .filter((thread) =>
+          isAnyIssueFilter
+            ? issueFilterIds.find((id) => id === thread.id)
+            : true
+        )
+        .filter((thread) =>
+          unreadFilter ? (thread.unreadCount as number) > 0 : true
+        ),
+    [issueFilterIds, allIssueThreads, isAnyIssueFilter, unreadFilter]
   );
 
-  const [filterCustomerThread, setFilterCustomerThread] =
-    React.useState<ChannelDetails[]>(customerThreads);
-  const [filterIssueThread, setFilterIssueThread] =
-    React.useState<ChannelDetails[]>(issueThreads);
-  const [filterGroupThread, setFilterGroupThread] =
-    React.useState<ChannelDetails[]>(groupThreads);
+  const groupThreads = Object.values(useAppSelector(getGroupThreads))
+    ?.map((thread) => ({
+      ...thread,
+      unreadCount: unReadMessagesCount?.[thread.id]?.count || 0,
+    }))
+    .filter((thread) =>
+      unreadFilter ? (thread.unreadCount as number) > 0 : true
+    );
 
   const handlePost = (payload: ApplyThreadsFilterBodyRequest) => {
     post({
@@ -74,121 +104,30 @@ export const useApplyThreadsFilter = ({ selectedThread }: Params) => {
   }, [appliedFilters]);
 
   React.useEffect(() => {
-    if (response.originalArgs?.body?.channelType === 'C') {
-      const filterArray = response.data || [];
-      const filterData = customerThreads
-        .filter((thread) => filterArray.find(({ id }) => id === thread.id))
-        .filter((thread) =>
-          unreadFilter ? (thread.unreadCount as number) > 0 : true
-        );
-
-      setFilterCustomerThread(filterData);
-    }
-    if (
-      response.originalArgs?.body?.channelType === ChannelTypeEnum.ISSUETHREAD
-    ) {
-      const filterArray = response.data || [];
-      const filterData = issueThreads
-        .filter((thread) => filterArray.find(({ id }) => id === thread.id))
-        .filter((thread) =>
-          unreadFilter ? (thread.unreadCount as number) > 0 : true
-        );
-      setFilterIssueThread(filterData);
-    }
-
-    if (
-      response.originalArgs?.body?.channelType === ChannelTypeEnum.GROUPTHREAD
-    ) {
-      const filterData = groupThreads.filter((thread) =>
-        unreadFilter ? (thread.unreadCount as number) > 0 : true
-      );
-      setFilterGroupThread(filterData);
+    if (response.isSuccess) {
+      if (response.originalArgs?.body?.channelType === 'C') {
+        setCustomerFilterIds(response.data?.map((item) => item.id) || []);
+      }
+      if (
+        response.originalArgs?.body?.channelType === ChannelTypeEnum.ISSUETHREAD
+      ) {
+        setIssueFilterIds(response.data?.map((item) => item.id) || []);
+      }
     }
   }, [response]);
-  console.log('response => ', response.isLoading);
-  return React.useMemo(
-    () => ({
-      isLoading: response.isLoading,
-      issueThreads: filterIssueThread,
-      customerThreads: filterCustomerThread,
-      groupThreads: filterGroupThread,
-      closedIssueThreadsCount,
-    }),
-    [
-      response.isLoading,
-      filterIssueThread,
-      filterCustomerThread,
-      filterGroupThread,
-      closedIssueThreadsCount,
-    ]
-  );
-};
 
-const getStatusFilterKeys = (status: string[], key: string): string[] =>
-  status
-    .filter((value) => value.toLowerCase().includes(key))
-    .map((item) => item.split(' ')?.[1]) || [];
-
-// Payload builder for customer thread
-const buildCustomerThreadPayload = (appliedFilters: FilterInputs) => {
-  const teamMember = getSelectedFilterIds(
-    appliedFilters,
-    ListInputItemOptions.threadTeamMembers
-  );
-  const cfas = getSelectedFilterIds(appliedFilters, ListInputItemOptions.cfa);
-  const status = getSelectedFilterIds(
-    appliedFilters,
-    ListInputItemOptions.threadStatus
-  );
-  const divisions = getSelectedFilterIds(
-    appliedFilters,
-    ListInputItemOptions.divisions
-  );
-
+  React.useEffect(() => {
+    const isCustomerFilterApplied =
+      checkIfAnyCustomerFilterApplied(appliedFilters);
+    const isIssueFilterApplied = checkIfAnyIssueFilterApplied(appliedFilters);
+    setIsAnyIssueFilter(isIssueFilterApplied);
+    setIsAnyCustomerFilter(isCustomerFilterApplied);
+  }, [appliedFilters]);
   return {
-    channelType: 'C',
-    teamMemberIds: teamMember,
-    divisionIds: divisions,
-    cfaIds: cfas,
-    status: {
-      campaign: getStatusFilterKeys(status, 'campaign'),
-      dispatch: getStatusFilterKeys(status, 'dispatch'),
-      invoice: getStatusFilterKeys(status, 'invoice'),
-      order: getStatusFilterKeys(status, 'order'),
-      payment: getStatusFilterKeys(status, 'payment'),
-      priceList: getStatusFilterKeys(status, 'priceList'),
-    },
-    customers: [],
-  };
-};
-
-// Payload builder for issue thread
-const buildIssueThreadPayload = (appliedFilters: FilterInputs) => {
-  const teamMember = getSelectedFilterIds(
-    appliedFilters,
-    ListInputItemOptions.threadTeamMembers
-  );
-  const customers = getSelectedFilterIds(
-    appliedFilters,
-    ListInputItemOptions.customers
-  );
-  const issueStatus = getSelectedFilterIds(
-    appliedFilters,
-    ListInputItemOptions.threadStatus
-  );
-  const transactionType = getSelectedFilterIds(
-    appliedFilters,
-    ListInputItemOptions.issueType
-  );
-
-  return {
-    channelType: 'THT',
-    teamMemberIds: teamMember,
-    divisionIds: [],
-    cfaIds: [],
-    status: [],
-    issueStatus,
-    transactionType,
-    customers,
+    isLoading: response.isLoading,
+    issueThreads,
+    customerThreads,
+    groupThreads,
+    closedIssueThreadsCount,
   };
 };

@@ -1,7 +1,6 @@
 import React from 'react';
 import {
   View,
-  Text,
   TouchableOpacity,
   StyleProp,
   ViewStyle,
@@ -19,7 +18,8 @@ import Animated, {
 } from 'react-native-reanimated';
 import { Strings } from '../constants';
 import moment from 'moment';
-import { isEmpty, isUndefined } from 'lodash';
+import { isUndefined } from 'lodash';
+import { Text } from './text';
 
 interface AnimatedDatePickerProps {
   title: string;
@@ -33,6 +33,7 @@ interface AnimatedDatePickerProps {
   labeltextColor?: ColorValue;
   labelTextStyle?: string;
   borderColor?: ColorValue;
+  disabled?: boolean;
 }
 
 export const AnimatedDatePicker: React.FC<AnimatedDatePickerProps> = ({
@@ -44,14 +45,17 @@ export const AnimatedDatePicker: React.FC<AnimatedDatePickerProps> = ({
   onConfirmSingle,
   visible,
   containerStyle,
+  disabled = false,
   labeltextColor = colors['lightTheme'].textPrimary,
   borderColor = colors['lightTheme'].textSecondary,
   labelTextStyle = globalStyles.ttHovesBold10.fontFamily,
 }) => {
   const animatedShared = useSharedValue(0);
 
-  const [containerHeight, setContainerHeight] = React.useState(0);
-  const [labelHeight, setLabelHeight] = React.useState(0);
+  const [heights, setHeights] = React.useState({
+    containerHeight: 0,
+    labelHeight: 0,
+  });
 
   React.useEffect(() => {
     if (visible || dateValue) {
@@ -68,7 +72,7 @@ export const AnimatedDatePicker: React.FC<AnimatedDatePickerProps> = ({
   }, [visible, dateValue]);
 
   const animatedStyle = useAnimatedStyle(() => {
-    let topVal = containerHeight / 2 - labelHeight / 2 + 12;
+    let topVal = heights.containerHeight / 2 - heights.labelHeight / 2 + 16;
     return {
       top: interpolate(animatedShared.value, [0, 1], [topVal, -6]),
       fontSize: interpolate(animatedShared.value, [0, 1], [16, 10]),
@@ -83,7 +87,10 @@ export const AnimatedDatePicker: React.FC<AnimatedDatePickerProps> = ({
     <>
       <View
         onLayout={(event) => {
-          setContainerHeight(event.nativeEvent.layout.height);
+          setHeights({
+            containerHeight: event.nativeEvent.layout.height,
+            ...heights,
+          });
         }}
         style={containerStyle}
       >
@@ -97,9 +104,11 @@ export const AnimatedDatePicker: React.FC<AnimatedDatePickerProps> = ({
             globalStyles.borderWidth1,
             {
               borderColor: borderColor,
+              opacity: disabled ? 0.4 : 1,
             },
           ]}
           onPress={onDatePress}
+          disabled={disabled}
         >
           <Text
             style={[
@@ -107,7 +116,7 @@ export const AnimatedDatePicker: React.FC<AnimatedDatePickerProps> = ({
               { color: colors['lightTheme'].secondaryBlack },
             ]}
           >
-            {!isUndefined(date)
+            {!isUndefined(date) && moment(date).isValid()
               ? `${Strings.X.replace(
                   'X',
                   `${moment(date).format('DD/MM/YYYY')}`
@@ -128,7 +137,10 @@ export const AnimatedDatePicker: React.FC<AnimatedDatePickerProps> = ({
             },
           ]}
           onLayout={(event) => {
-            setLabelHeight(event.nativeEvent.layout.height);
+            setHeights({
+              labelHeight: event.nativeEvent.layout.height,
+              ...heights,
+            });
           }}
         >
           {title}

@@ -51,7 +51,7 @@ export const useOrderByCustomerReport = () => {
         : {}),
       orderBy: [
         {
-          column: sortBy,
+          column: sortBy?.toLowerCase(),
           order: sortDirection,
         },
       ],

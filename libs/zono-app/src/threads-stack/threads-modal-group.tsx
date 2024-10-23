@@ -66,7 +66,6 @@ export const ThreadsModalGroup = forwardRef(
           : selectedTab === ThreadsTab.ISSUE
           ? [
               ListInputItemOptions.issueType,
-              ListInputItemOptions.threadStatus,
               ListInputItemOptions.customers,
               ListInputItemOptions.threadTeamMembers,
             ]

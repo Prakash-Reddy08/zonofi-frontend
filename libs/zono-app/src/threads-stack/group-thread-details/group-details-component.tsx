@@ -24,7 +24,7 @@ export const GroupDetailsComponent: React.FC = () => {
       ]}
     >
       <TopHeader
-        headerText={Strings.ISSUE_DETAILS}
+        headerText={Strings.THREAD_DETAILS}
         onGoBack={onGoBack}
         headerTextStyle={[globalStyles.centerHeaderText]}
       />

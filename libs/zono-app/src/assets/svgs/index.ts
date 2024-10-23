@@ -291,6 +291,7 @@ import CircleAddingItems from './feeds/circle-add-items.svg';
 import CircleBilled from './feeds/circle-billed.svg';
 import FeedManualOrder from './feeds/feed-manual-order.svg';
 import FeedWhatsappOrder from './feeds/feed-whatsapp-order.svg';
+import LocationBlueXS from './location-blue-xs.svg';
 
 export const SVGS = {
   MoneyBag: MoneyBag,
@@ -593,4 +594,5 @@ export const SVGS = {
   GreenTickXS,
   ExternalLinkXS,
   DangerXS,
+  LocationBlueXS,
 };

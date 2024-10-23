@@ -22,7 +22,7 @@ export const SalesTeamDatePicker: React.FC = () => {
           src={SHARED_SVGS.CalendarIcon}
           height={'16px'}
           width={'16px'}
-          style={{ cursor: 'pointer' }}
+          className='sales-detail-screen-calender-icon'
           onClick={() => setPopup(!popup)}
         />
       }

@@ -24,6 +24,8 @@ import {
   getWorkspaceId,
   updateCheckinCustomer,
   useCartSummaryMutation,
+  useLazyCustomerVisitQuery,
+  getUserData,
 } from '@zonofi/seller-rtk-store';
 import {
   CartCountButton,
@@ -35,6 +37,7 @@ import {
 } from '@zonofi/zono-app';
 import { ThreadsStackNavProps } from '../../navigation';
 import React, { useEffect } from 'react';
+import moment from 'moment';
 
 export const ConversationScreen: React.FC<
   ThreadsStackNavProps<'ConversationScreen' | 'IssueThreadScreen'>
@@ -52,6 +55,7 @@ export const ConversationScreen: React.FC<
   // Apis
   const [searchPriceListAPI] = usePriceListSearchMutation();
   const [fetchCartSummary] = useCartSummaryMutation();
+  const [fetchVisits] = useLazyCustomerVisitQuery();
 
   // Selectors
   const channel = getCurrentChannel(store.getState());
@@ -60,7 +64,7 @@ export const ConversationScreen: React.FC<
   const { action, envelope } = useAppSelector(getSelectedMessage) || {};
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const workspaceId = useAppSelector(getWorkspaceId);
-
+  const teamMemberId = useAppSelector(getUserData)?.inviteId;
   // Derived State
   const isDistributor = loggedInUser === InviteUserType.DISTRIBUTOR;
   const isSales = loggedInUser === 'sales';
@@ -229,6 +233,24 @@ export const ConversationScreen: React.FC<
         customerId: selectedPrincipal?.inviteId,
       });
   }, [selectedPrincipal]);
+
+  useEffect(() => {
+    const isCustomerThread = channel.type === ChannelTypeEnum.CUSTOMERTHREAD;
+    if (
+      isCustomerThread &&
+      loggedInUser === 'sales' &&
+      channel.sellerWorkspaceId &&
+      teamMemberId
+    ) {
+      fetchVisits({
+        sellerWorkspaceId: channel.sellerWorkspaceId || '',
+        isSeller: false,
+        startDate: moment().format('YYYY-MM-DD').toString(),
+        endDate: moment().format('YYYY-MM-DD').toString(),
+        teamMemberId: teamMemberId,
+      });
+    }
+  }, [channel]);
 
   return (
     <>

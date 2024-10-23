@@ -63,6 +63,16 @@ export const EditPaymentDataModal = React.forwardRef(
     useEffect(() => {
       if (!isEmpty(paymentEditableData)) {
         setEditedData(paymentEditableData);
+        const initialDates = paymentEditableData.reduce<Record<number, string>>(
+          (acc, item, index) => {
+            if (item.label.includes(Strings.DATE)) {
+              acc[index] = item.value;
+            }
+            return acc;
+          },
+          {}
+        );
+        setDates(initialDates);
       }
     }, [paymentEditableData]);
 
@@ -72,11 +82,11 @@ export const EditPaymentDataModal = React.forwardRef(
     }, []);
 
     const onConfirmSingle = useCallback(
-      (params) => {
+      (params: { date: string | number | Date }) => {
         if (selectedDateItemIndex !== null) {
           setDates((prevDates) => ({
             ...prevDates,
-            [selectedDateItemIndex]: params.date,
+            [selectedDateItemIndex]: new Date(params.date).toISOString(),
           }));
         }
         setVisibleDatePicker(false);
@@ -93,7 +103,7 @@ export const EditPaymentDataModal = React.forwardRef(
         if (item.label.includes(Strings.DATE)) {
           return {
             ...item,
-            value: moment(dates[index]).format('DD/MM/YYYY'),
+            value: dates[index] || item.value,
           };
         }
         return item;
@@ -203,17 +213,18 @@ export const EditPaymentDataModal = React.forwardRef(
                   const errorMessage = isError ? errors[index] : null;
 
                   if (item.label === Strings.PAYMENT_MODE) {
+                    const validSelectedMode =
+                      !isUndefined(selectedPaymentMode) ||
+                      !isEmpty(selectedPaymentMode) ||
+                      selectedPaymentMode === 'N.A.';
+
                     return (
                       <View key={index}>
                         <AnimatedPicker
                           key={index}
                           dataList={paymentModeList}
                           selectedValue={
-                            isUndefined(selectedPaymentMode) ||
-                            isEmpty(selectedPaymentMode) ||
-                            selectedPaymentMode === 'N.A.'
-                              ? 'Select Mode'
-                              : selectedPaymentMode
+                            validSelectedMode ? selectedPaymentMode : ''
                           }
                           onValueChange={(itemValue) => {
                             setErrors({});
@@ -245,19 +256,23 @@ export const EditPaymentDataModal = React.forwardRef(
                       </View>
                     );
                   } else if (item.label.includes(Strings.DATE)) {
+                    const validDate =
+                      !isEmpty(dates[index]) && dates[index] !== 'N.A.';
+
                     return (
                       <View key={index}>
                         <AnimatedDatePicker
                           key={index}
                           title={` ${item.label} `}
                           dateValue={
-                            dates[index] ||
-                            (isUndefined(item?.value) ||
-                            isEmpty(item?.value) ||
-                            item?.value === 'N.A.' ||
-                            item?.value === 'Invalid Date'
-                              ? 'Select Date'
-                              : item.value)
+                            validDate
+                              ? moment(dates[index]).format('DD/MM/YYYY')
+                              : ''
+                          }
+                          disabled={
+                            item.label === Strings.PAYMENT_DATE &&
+                            !isEmpty(item?.value) &&
+                            item?.value !== 'N.A.'
                           }
                           onDatePress={() => {
                             setErrors({});
@@ -267,9 +282,7 @@ export const EditPaymentDataModal = React.forwardRef(
                           visible={
                             visibleDatePicker && selectedDateItemIndex === index
                           }
-                          date={
-                            dates[index] ? new Date(dates[index]) : undefined
-                          }
+                          date={validDate ? new Date(dates[index]) : undefined}
                           onDismissSingle={onDismissSingle}
                           onConfirmSingle={onConfirmSingle}
                           containerStyle={
@@ -300,11 +313,11 @@ export const EditPaymentDataModal = React.forwardRef(
                       <View key={index}>
                         <AnimatedTextInput
                           key={index}
+                          //@ts-ignore
                           ref={inputRef}
                           editable={true}
                           value={
-                            item?.value === 'N.A.' ||
-                            item?.value === 'undefined'
+                            item?.value === 'N.A.' || isUndefined(item?.value)
                               ? ''
                               : item?.value
                           }

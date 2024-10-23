@@ -18,7 +18,7 @@ import {
   useReportCore,
 } from '@zonofi/commerce-reports-stack';
 import moment from 'moment';
-import { useContext, useEffect } from 'react';
+import { useContext, useEffect, useState } from 'react';
 
 export const useInvoiceReport = () => {
   const { theme } = useContext(ThemeContext);
@@ -45,12 +45,17 @@ export const useInvoiceReport = () => {
     invoicePerformanceReportEnterAPI,
     invoicePerformanceReportEnterAPIResponse,
   ] = useInvoiceReportMutation();
-
+  const [isCustomerDetailsDrawerOpen, setIsCustomerDetailsDrawerOpen] =
+    useState(false);
+  const [selectedId, setSelectedId] = useState('');
   const [invoiceReportFilterApi] = useInvoiceReportFilterMutation();
 
   const fetchReport = (type?: string) => {
     const invoiceStatus = appliedSiftFilters?.invoiceStatus;
-    const customerId = appliedSiftFilters?.customerId;
+    const customerId = appliedSiftFilters?.customer;
+    const orderNumber = appliedSiftFilters?.refOrderNumber;
+    const dueDate = appliedSiftFilters?.dueDate;
+    const dispatchDate = appliedSiftFilters?.dispatchDate;
     const fetchApi =
       type === 'search'
         ? invoicePerformanceReportSearchAPI
@@ -70,8 +75,16 @@ export const useInvoiceReport = () => {
       filters: {
         invoiceStatus: invoiceStatus,
         customerId: customerId,
+        orderNumber: orderNumber,
+        dueDate: dueDate,
+        dispatchDate: dispatchDate,
       },
-      orderBy: [],
+      orderBy: [
+        {
+          column: sortBy,
+          order: sortDirection,
+        },
+      ],
     };
     fetchApi(payload);
   };
@@ -207,7 +220,7 @@ export const useInvoiceReport = () => {
 
   const lastUpdatedAt = invoicePerformanceReportAPIResponse?.data?.updatedAt
     ? convertUTCToIST(invoicePerformanceReportAPIResponse?.data?.updatedAt)
-    : ''
+    : '';
 
   const reportId = '';
 
@@ -333,5 +346,9 @@ export const useInvoiceReport = () => {
     toastMsg,
     reportColumnConfig,
     summaryFooterData,
+    setIsCustomerDetailsDrawerOpen,
+    isCustomerDetailsDrawerOpen,
+    selectedId,
+    setSelectedId,
   };
 };

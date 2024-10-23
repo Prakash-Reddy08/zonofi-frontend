@@ -1,44 +1,39 @@
 import { createSelector, createSlice } from '@reduxjs/toolkit';
 import { RootState } from '../root';
-import { RecordCheckInResponse } from './visit-model';
-import { visitApi } from './visit-api';
 
 export const VISIT_FEATURE_KEY = 'visitData';
 
 export interface VisitState {
-  visitedCustomers: RecordCheckInResponse[];
+  todayVisitedCustomersIds: string[];
 }
 
 export const initialVisitState: VisitState = {
-  visitedCustomers: [],
+  todayVisitedCustomersIds: [],
 };
 
 export const visitSlice = createSlice({
   name: VISIT_FEATURE_KEY,
   initialState: initialVisitState,
   reducers: {
-    updateVisitedCustomers(state, action) {
-      const newVisitedCustomers = [...state.visitedCustomers, action.payload];
-      state.visitedCustomers = newVisitedCustomers;
-    },
-  },
-  extraReducers(builder) {
-    builder.addMatcher(
-      visitApi.endpoints.recordVisit.matchFulfilled,
-      (state, action) => {
-        visitSlice.caseReducers.updateVisitedCustomers(state, action);
+    updateTodayVisitedCustomerIds(state, action) {
+      let newList = [...state.todayVisitedCustomersIds];
+      if (action.payload?.append) {
+        newList = [...newList, ...action.payload.payload];
+      } else {
+        newList = action.payload.payload;
       }
-    );
+      state.todayVisitedCustomersIds = newList;
+    },
   },
 });
 
 export const visitReducer = visitSlice.reducer;
-export const { updateVisitedCustomers } = visitSlice.actions;
+export const { updateTodayVisitedCustomerIds } = visitSlice.actions;
 
 export const getVisitSliceState = (rootState: RootState): VisitState =>
   rootState[VISIT_FEATURE_KEY];
 
-export const getVisitedCustomers = createSelector(
+export const getTodayVisitCustomerIds = createSelector(
   getVisitSliceState,
-  (state) => state.visitedCustomers
+  (state) => state.todayVisitedCustomersIds
 );

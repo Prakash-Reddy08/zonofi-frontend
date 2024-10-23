@@ -16,7 +16,7 @@ import {
 } from '@zonofi/commerce-reports-stack';
 import { getFormattedAmount } from '@zonofi/common';
 import moment from 'moment';
-import { useContext, useEffect } from 'react';
+import React, { useContext, useEffect } from 'react';
 import { ThemeContext, renderFooterContentItem } from '@zonofi/shared';
 import _ from 'lodash';
 import { convertUTCToIST } from '@zonofi/common';
@@ -39,6 +39,8 @@ export const useOrderDetailsReport = () => {
     useOrderDetailsReportMutation();
   const [orderReportEnterReq, orderReportEnterResponse] =
     useOrderDetailsReportMutation();
+  const [isCustomerDetailsDrawerOpen, setIsCustomerDetailsDrawerOpen] = React.useState(false);
+  const [selectedId, setSelectedId] = React.useState('');
 
   const [orderReportFilterAPI] = useOrderDetailsReportFilterMutation();
 
@@ -46,7 +48,7 @@ export const useOrderDetailsReport = () => {
     const customer = appliedSiftFilters?.customer;
     const cfa = appliedSiftFilters?.cfa;
     const tags = appliedSiftFilters?.tags;
-    const salesmen = appliedSiftFilters?.salesTeamMemberIds;
+    const salesmen = appliedSiftFilters?.salesmen;
     const productVariantIds = appliedSiftFilters?.productVariantIds;
 
     const payload = {
@@ -59,7 +61,7 @@ export const useOrderDetailsReport = () => {
       pageSize: pageSize,
       pageNo: pageNo,
       inviteIds: customer,
-      salesTeamMemberIds: salesmen,
+      salesmenIds: salesmen,
       productVariantIds: productVariantIds,
       cfaIds: cfa,
       tags: tags,
@@ -288,5 +290,9 @@ export const useOrderDetailsReport = () => {
     theme,
     isSearchShow,
     filters,
+    setIsCustomerDetailsDrawerOpen,
+    isCustomerDetailsDrawerOpen,
+    selectedId,
+    setSelectedId,
   };
 };

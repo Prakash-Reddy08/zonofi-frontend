@@ -379,6 +379,8 @@ export interface CustomerCfaReportRequest {
   sortBy?: string;
   sortDirection?: string;
   pageSize?: number;
+  cfaIds?: string[];
+  slot?: string[];
   filters?: {
     cfaIds?: string[];
     customerIds?: string[];
@@ -654,11 +656,12 @@ export interface SalesLeaderboardReportResponse {
   totalPaymentCollectedByUpi: string;
   totalPaymentCollectedByCash: string;
   totalPaymentCollectedByCheque: string;
+  totalPayments: number;
   updatedAt: string;
   endRecord: number;
   startRecord: number;
   totalCheckins: number;
-  totalSKUs: number;
+  totalSku: number;
   totalRecords: number;
 }
 
@@ -666,7 +669,7 @@ export interface SalesLeaderboardReportDownloadRequest {
   endDate: string;
   startDate: string;
   sellerWorkspaceId: string;
-  orderBy: {
+  orderBy?: {
     column?: string;
     order?: string;
   }[];
@@ -735,13 +738,6 @@ export interface InvoiceReportRequest {
   orderBy?: {
     column: string;
     order: string;
-    totalInvoicesIssued: number;
-    totalInvoiceValue: number;
-    numberOfPaidInvoices: number;
-    numberOfUnpaidInvoices: number;
-    totalOutstandingAmount: number;
-    totalAmountPaid: number;
-    totalNumberOfSKUsAcrossAllOrders: number;
   }[];
 }
 
@@ -834,7 +830,10 @@ export interface InviceReportFilterRequest {
 }
 
 export interface InviceReportFilterResponse {
-  customerName: string[];
+  customerName: {
+    customerName: string;
+    customerId: string;
+  }[];
   invoiceStatus: InvoiceStatusEnum[];
   orderNumber: string[];
   dueDate: string[];
@@ -926,6 +925,22 @@ export interface salesTeamCheckinReportRequest {
     customerIds?: string[];
     teamMemberIds?: string[];
   };
+}
+
+export interface SalesTeamCheckinReportDownloadRequest {
+  endDate: string;
+  startDate: string;
+  sellerWorkspaceId: string;
+  orderBy?: {
+    column?: string;
+    order?: string;
+  }[];
+  pageNo: number;
+  pageSize: number;
+  format: string;
+  filters: {
+    range: number;
+  }[];
 }
 
 export interface PaymentsReportRequest {
