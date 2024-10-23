@@ -16,6 +16,7 @@ import {
   usePaymentsReportDownloadMutation,
   useInvoicesReportDownloadMutation,
   useSalesTeamCheckinDownloadMutation,
+  useSupplyTrackerReportDownloadMutation,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { ReportType } from '../../model';
@@ -72,6 +73,9 @@ export function useReportDownloadHook({
 
   const [invoicesReportDownload, invoicesReportDownloadResponse] =
     useInvoicesReportDownloadMutation();
+
+  const [supplyTrackerReportDownload, supplyTrackerReportDownloadResponse] =
+    useSupplyTrackerReportDownloadMutation();
 
   const [
     salesTeamCheckinReportDownload,
@@ -222,6 +226,15 @@ export function useReportDownloadHook({
     };
     switch (reportType) {
       case ReportType.CFA_ORDER_REPORT:
+        supplyTrackerReportDownload({
+          body: {
+            ...commomParams,
+            isSeller: false,
+            pageSize: pageSize || 20,
+            pageNumber: 1,
+          },
+        });
+        break;
       case ReportType.CUSTOMER_ORDER_REPORT:
         downloadCfaReports({
           ...commomParams,

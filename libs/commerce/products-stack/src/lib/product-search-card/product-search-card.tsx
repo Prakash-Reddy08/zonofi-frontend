@@ -9,6 +9,7 @@ import {
   EditLineData,
   getPrincipalWorkspaceDetails,
   useAppSelector,
+  useGetLoggedInUserType,
   useLazyGetSchemeQuery,
 } from '@zonofi/seller-rtk-store';
 import {

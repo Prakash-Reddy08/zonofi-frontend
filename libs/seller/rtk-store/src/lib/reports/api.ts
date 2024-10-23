@@ -67,6 +67,7 @@ import {
   invoicesReportDownloadRequest,
   PaymentsReportDownloadRequest,
   SalesTeamCheckinReportDownloadRequest,
+  SupplyTrackerReportDownloadRequest,
 } from './model';
 import {
   mapDataToInputItems,
@@ -872,15 +873,15 @@ export const reportsApi = Api.injectEndpoints({
               }
             );
 
-            const orderNumberInputItems = response?.data?.orderNumber?.map(
-              (val) => {
-                return {
-                  id: val,
-                  value: val,
-                  selected: false,
-                };
-              }
-            );
+            // const orderNumberInputItems = response?.data?.orderNumber?.map(
+            //   (val) => {
+            //     return {
+            //       id: val,
+            //       value: val,
+            //       selected: false,
+            //     };
+            //   }
+            // );
 
             dispatch(
               updateSiftByScreen({
@@ -888,7 +889,7 @@ export const reportsApi = Api.injectEndpoints({
                 filters: {
                   customer: customerInputItems,
                   paymentStatus: paymentStatusInputItems,
-                  orderNumber: orderNumberInputItems,
+                  // orderNumber: orderNumberInputItems,
                 },
               })
             );
@@ -952,6 +953,20 @@ export const reportsApi = Api.injectEndpoints({
         }
       },
     }),
+
+    supplyTrackerReportDownload: builder.mutation<
+      any,
+      SupplyTrackerReportDownloadRequest
+    >({
+      query(arg) {
+        return {
+          url: 'hub/reports/api/v2/cfa-product-wise-order-grouping-report/download',
+          method: 'POST',
+          params: arg?.params,
+          body: arg?.body,
+        };
+      },
+    }),
   }),
 });
 
@@ -995,4 +1010,5 @@ export const {
   usePaymentsReportDownloadMutation,
   useInvoicesReportDownloadMutation,
   useSalesTeamCheckinDownloadMutation,
+  useSupplyTrackerReportDownloadMutation,
 } = reportsApi;

@@ -38,7 +38,8 @@ export const usePaymentReport = () => {
     useGetPaymentReportApiMutation();
   const [paymentEnterReq, paymentEnterResponse] =
     useGetPaymentReportApiMutation();
-  const [isCustomerDetailsDrawerOpen, setIsCustomerDetailsDrawerOpen] = useState(false);
+  const [isCustomerDetailsDrawerOpen, setIsCustomerDetailsDrawerOpen] =
+    useState(false);
   const [selectedId, setSelectedId] = useState('');
   const [paymentFilterAPI] = useRecentPaymentsReportFilterMutation();
 
@@ -70,9 +71,9 @@ export const usePaymentReport = () => {
           },
         ],
         filters: {
-          customerName: customer,
-          paymentStatus,
-          orderNumber,
+          customerId: customer,
+          status: paymentStatus,
+          // orderNumber,
         },
       });
   };
