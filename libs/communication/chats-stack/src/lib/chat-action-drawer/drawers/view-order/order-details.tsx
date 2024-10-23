@@ -478,6 +478,7 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
           skuCount={Number(data?.skuCount || 0)}
           customerId={customerId}
           orderId={orderId}
+          poFileId={data?.poFileId}
           onClose={onCloseActionDrawer}
           notifyToBuyerFlag={notifyToBuyerFlag}
           highlightBtn={highlightBtn}
