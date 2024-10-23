@@ -71,8 +71,8 @@ export const usePaymentReport = () => {
           },
         ],
         filters: {
-          customerName: customer,
-          paymentStatus,
+          customerId: customer,
+          status: paymentStatus,
           // orderNumber,
         },
       });
