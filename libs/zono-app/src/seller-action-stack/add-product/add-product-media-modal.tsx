@@ -99,6 +99,13 @@ export const AddProductMediaModal = React.forwardRef<BottomSheetModal, Props>(
         enableOverDrag={false}
         enableContentPanningGesture={false}
         enableDynamicSizing={true}
+        handleIndicatorStyle={[
+          globalStyles.mB12,
+          {
+            backgroundColor: colors['lightTheme'].silverSand,
+            width: ACTUAL_WIDTH * 0.28,
+          },
+        ]}
       >
         <BottomSheetView
           onLayout={handleContentLayout}
