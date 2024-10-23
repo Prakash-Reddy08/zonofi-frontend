@@ -292,6 +292,11 @@ import ExternalLinkXS from './external_link_xs.svg';
 import DangerXS from './danger_xs.svg';
 import PaymentActivity from './payment_activity.svg';
 import LocationBlueXS from './location-blue-xs.svg';
+import GalleryBlack from './gallery_black.svg';
+import LinkBlack from './link_black.svg';
+import MediaCamera from './media_camera.svg';
+import MediaFile from './media_file.svg';
+import MediaVideo from './media_video.svg';
 
 export const SVGS = {
   MoneyBag: MoneyBag,
@@ -592,4 +597,9 @@ export const SVGS = {
   ExternalLinkXS,
   DangerXS,
   LocationBlueXS,
+  GalleryBlack,
+  LinkBlack,
+  MediaCamera,
+  MediaFile,
+  MediaVideo,
 };
