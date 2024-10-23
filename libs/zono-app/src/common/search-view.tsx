@@ -61,14 +61,14 @@ export const SearchView = <T,>({
       ]}
     >
       <View
-        style={[globalStyles.flex1, globalStyles.mT16, globalStyles.borderRd8]}
+        style={[globalStyles.flex1, globalStyles.mT6, globalStyles.borderRd8]}
       >
         {searchedKey === '' ? (
           <View
             style={[
               globalStyles.flexRowAlCenterJcSpaceBetn,
               globalStyles.pL16,
-              globalStyles.pR18,
+              globalStyles.pR8,
             ]}
           >
             <Text
@@ -87,6 +87,7 @@ export const SearchView = <T,>({
               <TouchableOpacity
                 activeOpacity={0.7}
                 onPress={() => dispatch(clearRecentSearches(recentSearchType))}
+                style={[globalStyles.p10]}
               >
                 <Text
                   style={[
@@ -149,7 +150,11 @@ export const SearchView = <T,>({
                 <RecentSearchItem item={item} index={index} islast={isLast} />
               );
             }}
-            contentContainerStyle={{ padding: 16 }}
+            contentContainerStyle={{
+              paddingHorizontal: 16,
+              paddingBottom: 16,
+              paddingTop: 6,
+            }}
           />
         ) : isLoading ? (
           <ActivityIndicator

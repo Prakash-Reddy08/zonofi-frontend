@@ -155,6 +155,7 @@ export enum AsyncStorageKeys {
   HIDEINTROSCREENS = 'hideIntroScreens',
   GUDIDEDTOURCOMPLETE = 'guidedTourComplete',
   GUIDEDTOURSKIPPED = 'guidedTourSkipped',
+  MAYBELATERPRESSED = 'maybelaterpressed',
 }
 
 export enum EmitterKeys {
