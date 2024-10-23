@@ -141,8 +141,9 @@ export const cfaApi = Api.injectEndpoints({
     >({
       query(args) {
         return {
-          url: 'fulfillment-locations/' + args.workspaceId,
+          url: 'hub/orgs/api/cfa/' + args.workspaceId,
           method: 'POST',
+          params: {sellerWorkspaceId: args.workspaceId},
           body: args.body,
         };
       },
