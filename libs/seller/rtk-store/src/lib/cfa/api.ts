@@ -81,9 +81,9 @@ export const cfaApi = Api.injectEndpoints({
     getAllLocations: builder.query<CfaResponse, CfaRequest>({
       query(arg) {
         const { workspaceId, ...params } = arg;
-        const queryParams = getQueryParams(params);
+        const queryParams = getQueryParams({...params, sellerWorkspaceId: workspaceId});
         return {
-          url: `fulfillment-locations/${workspaceId}?${queryParams}`,
+          url: `hub/orgs/api/cfa/${workspaceId}?${queryParams}`,
           method: 'GET',
         };
       },
