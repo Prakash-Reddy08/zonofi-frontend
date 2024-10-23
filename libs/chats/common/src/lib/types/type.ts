@@ -3,7 +3,7 @@ export type ThreadInfo =
   | { threadId: string; timetoken: string; latestMessageTimeToken: string };
 
 export type TemplateKeys =
-  | 'billed_order'
+  | 'invoice'
   | 'order_confirmed_seller'
   | 'order_submitted'
   | 'order_modified'

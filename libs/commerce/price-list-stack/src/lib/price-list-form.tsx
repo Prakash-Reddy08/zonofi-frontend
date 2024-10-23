@@ -1,6 +1,6 @@
 import React, { useContext, useEffect, useState } from 'react';
 import './list.scss';
-import { InputText, Strings, ThemeContext, colors } from '@zonofi/shared';
+import { InputText, SHARED_SVGS, Strings, ThemeContext, colors } from '@zonofi/shared';
 import MultiInputDropDwon from './multi-input-drop-down';
 import DatePickers from './date-picker';
 import dayjs from 'dayjs';
@@ -14,7 +14,6 @@ import {
   PriceListState,
 } from '@zonofi/seller-rtk-store';
 import { Radio } from '@mui/material';
-import { SVGS } from '@zonofi/seller-components';
 import moment from 'moment';
 import { useSearchParams } from 'react-router-dom';
 
@@ -290,7 +289,7 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
           setAvatar={
             <img
               alt="location"
-              src={SVGS.Location}
+              src={SHARED_SVGS.LocationIcon}
               width={'24px'}
               height={'24px'}
             />
