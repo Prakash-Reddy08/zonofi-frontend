@@ -160,8 +160,12 @@ export const CustomerActionsInfoScroll: React.FC = () => {
   return (
     <ScrollView
       horizontal
-      showsHorizontalScrollIndicator={false}
-      contentContainerStyle={[globalStyles.flexRowAlCenter, globalStyles.mT12]}
+      showsHorizontalScrollIndicator={true}
+      contentContainerStyle={[
+        globalStyles.flexRowAlCenter,
+        globalStyles.mT12,
+        globalStyles.mB16,
+      ]}
     >
       {customerInfoArray.map((info, index) => {
         if (loading) {
