@@ -75,7 +75,7 @@ export const CreateIssueModal = forwardRef(
 
     useEffect(() => {
       if (fetchTeamMembersResponse.isSuccess) {
-        setTeamMembers(fetchTeamMembersResponse.data ?? []);
+        setTeamMembers(fetchTeamMembersResponse?.data ?? []);
       }
     }, [fetchTeamMembersResponse]);
 

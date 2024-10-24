@@ -62,7 +62,7 @@ export const ModalWrapper = forwardRef(
     const statusBarHeight = insets.top;
     const activeOffsetY = [-300, 300];
     const bottomViewHeight = 80;
-    const snapPoints = React.useMemo(() => ['100%'], []);
+    const snapPoints = React.useMemo(() => ['95%'], []);
 
     const BottomSelectedMessage = () => {
       return (

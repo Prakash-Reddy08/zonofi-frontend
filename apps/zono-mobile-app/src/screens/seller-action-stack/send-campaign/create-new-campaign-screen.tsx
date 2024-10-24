@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import {
   ACTUAL_WIDTH,
@@ -11,6 +11,7 @@ import {
   CreateCompaignProducts,
   CreateCampaignType,
   MediaFile,
+  CampaignProductModal,
 } from '@zonofi/zono-app';
 import {
   CampaignType,
@@ -27,6 +28,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { SellerActionStackNavProps } from '../../../navigation';
 import ImagePicker, { Options } from 'react-native-image-crop-picker';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
 
 const imagePickerConfig = {
   cropping: true,
@@ -39,6 +41,8 @@ export const CreateNewCampaignScreen: React.FC<
   SellerActionStackNavProps<'CreateNewCampaignScreen'>
 > = ({ navigation, route }) => {
   const campaignId = route?.params?.id ?? '';
+
+  const addProductModalRef = useRef<BottomSheetModal>(null);
 
   // Redux & State selectors
   const channel = getCurrentChannel(store.getState());
@@ -177,7 +181,9 @@ export const CreateNewCampaignScreen: React.FC<
             />
 
             {/* PRODUCTS IN CAMPAIGN */}
-            <CreateCompaignProducts onAddProducts={() => {}} />
+            <CreateCompaignProducts
+              onAddProducts={() => addProductModalRef.current?.present()}
+            />
           </View>
         </View>
       </ScrollView>
@@ -197,6 +203,7 @@ export const CreateNewCampaignScreen: React.FC<
           isLoading={false}
         />
       </View>
+      <CampaignProductModal ref={addProductModalRef} />
     </>
   );
 };
