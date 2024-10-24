@@ -293,12 +293,12 @@ export const OrderDetailsEditScreen: React.FC<
         lines: [
           isPriceUpdated
             ? {
-                quantity: updatedLine?.newQty?.toString(),
+                quantity: updatedLine?.newQty,
                 productVariantId: updatedLine?.productVariantId,
                 unitPrice: updatedLine?.newPrice,
               }
             : {
-                quantity: updatedLine?.newQty?.toString(),
+                quantity: updatedLine?.newQty,
                 productVariantId: updatedLine?.productVariantId,
                 discount: updatedLine?.discount,
                 discountType: updatedLine?.discountType,
@@ -334,7 +334,7 @@ export const OrderDetailsEditScreen: React.FC<
           {
             productVariantId: selectedProduct?.id,
             poFileLineId: selectedLine?.poFileLineId,
-            quantity: selectedProduct?.minOrderQty?.toString(),
+            quantity: selectedProduct?.minOrderQty,
             orderLineId: selectedLine?.orderLineId,
           },
         ],
@@ -405,7 +405,7 @@ export const OrderDetailsEditScreen: React.FC<
       customerId: customerId,
       lines: [
         {
-          quantity: line?.newQty?.toString(),
+          quantity: line?.newQty,
           productVariantId: line?.productVariantId,
         } as UpdatedLine,
       ],
@@ -460,7 +460,7 @@ export const OrderDetailsEditScreen: React.FC<
         customerId: customerId,
         lines: [
           {
-            quantity: '0',
+            quantity: 0,
             productVariantId: item?.productVariantId,
             poFileLineId: item?.poFileLineId,
           },
@@ -847,9 +847,9 @@ export const OrderDetailsEditScreen: React.FC<
         estimatedItemSize={40}
         keyboardShouldPersistTaps={'never'}
         ListEmptyComponent={
-          isLoading && (
+          isLoading ? (
             <ActivityIndicator size={'large'} style={globalStyles.mT16} />
-          )
+          ) : null
         }
       />
       {isRenderFooter && renderFooter()}
