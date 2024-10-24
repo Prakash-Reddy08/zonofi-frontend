@@ -267,6 +267,9 @@ export const globalStyles = StyleSheet.create({
   mB20: {
     marginBottom: 20,
   },
+  mB22: {
+    marginBottom: 22,
+  },
   mB24: {
     marginBottom: 24,
   },
@@ -1172,6 +1175,10 @@ export const globalStyles = StyleSheet.create({
   },
   ttHovesDemiBold24: {
     fontSize: 24,
+    ...fonts.ttHovesDemiBold,
+  },
+  ttHovesDemiBold32: {
+    fontSize: 32,
     ...fonts.ttHovesDemiBold,
   },
   ttHovesDemiBold34: {

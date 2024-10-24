@@ -152,6 +152,17 @@ export const AppNavigator = () => {
           })
         )
       )}
+      {/* {useRoutes(
+        [PRINCIPAL_COMMERCE_APP_ROUTES.SALES_TEAM_ACTIVITY_MEMBER_DETAILS].map(
+          (path) => ({
+            path,
+            element: permissionWrapper(
+              CUSTOMER_COMMERCE_APP_ROUTES.PRODUCTS_LIST.permissions,
+              SalesMemberDetailsFromReportScreen
+            ),
+          })
+        )
+      )} */}
 
       {useRoutes(
         [PRINCIPAL_COMMERCE_APP_ROUTES.INVOICE_REPORTS].map((path) => ({

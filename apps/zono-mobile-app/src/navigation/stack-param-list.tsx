@@ -415,6 +415,11 @@ export type QuickLinksStackParamList = {
   FeedsScreen: undefined;
   SalesLeaderboardScreen: undefined;
   PaymentScreen: undefined;
+  PaymentDetailsScreen: {
+    id: string;
+  };
+  AttendanceScreen: undefined;
+  CustomerCheckinListScreen: undefined;
 };
 
 /**
@@ -694,7 +699,9 @@ export type ThreadsStackNavProps<T extends keyof ThreadsStackParamList> = {
  */
 export type CustomerStackParamList = {
   SellerCustomerDetailScreen: undefined;
-  CustomerFirmDetailsScreen: undefined;
+  CustomerFirmDetailsScreen: {
+    inviteId?: string;
+  };
   CustomerSelectionScreen: {
     headerText: string;
     navigationScreen: string;
@@ -762,6 +769,14 @@ export type SellerActionStackParamList = {
   SendLedgerScreen: undefined;
   SendCampaignScreen: undefined;
   CreateNewCampaignScreen: undefined;
+  CollectPaymentScreen: {
+    fileSource: string;
+    contentType: string;
+  };
+  PaymentConfirmationScreen: {
+    amount: string;
+    type: string;
+  };
 };
 
 /**

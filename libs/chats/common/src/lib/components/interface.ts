@@ -75,7 +75,8 @@ export type MessageActionKeys =
   | 'forward'
   | 'issue'
   | 'delete'
-  | 'parse';
+  | 'parse'
+  | 'info';
 //   | 'edit'
 //   | 'star'
 //   | 'pin'

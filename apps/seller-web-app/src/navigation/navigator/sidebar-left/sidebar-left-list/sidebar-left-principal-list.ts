@@ -56,6 +56,7 @@ export const getSidebarLeftPrincipalList = (isPharmConnect: boolean) => {
         PRINCIPAL_COMMERCE_APP_ROUTES.INVOICE_REPORTS,
         PRINCIPAL_COMMERCE_APP_ROUTES.PAYMENT_REPORTS,
         PRINCIPAL_COMMERCE_APP_ROUTES.SALES_TEAM_CHECKIN_REPORTS,
+        ALL_ROUTES.SALES_TEAM_ACTIVITY_MEMBER_DETAILS.path,
       ],
       key: 'reports',
       path: PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMER_PERFORMACE_REPORTS,
@@ -66,6 +67,7 @@ export const getSidebarLeftPrincipalList = (isPharmConnect: boolean) => {
       iconHighlightPaths: [
         ALL_ROUTES.FIRM_DETAILS.path,
         ALL_ROUTES.TEAM_INVITES_LIST.path,
+        ALL_ROUTES.SALES_TEAM_SCREEN.path,
         ALL_ROUTES.CREDENTIALS.path,
         ALL_ROUTES.PAYMENTS.path,
         ALL_ROUTES.CONFIGURATIONS.path,

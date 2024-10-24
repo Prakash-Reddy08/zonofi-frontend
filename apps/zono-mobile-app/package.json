@@ -97,6 +97,12 @@
     "newrelic-react-native-agent": "*",
     "dompurify": "*",
     "html-react-parser": "*",
-    "react-native-share": "*"
+    "react-native-share": "*",
+    "react-native-background-timer": "*",
+    "react-native-maps": "*",
+    "react-native-geocoding": "*",
+    "redux-thunk": "*",
+    "redux": "*",
+    "freerasp-react-native": "*"
   }
 }

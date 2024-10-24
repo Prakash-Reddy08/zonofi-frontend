@@ -38,6 +38,7 @@ export const useCatalogueScreen = () => {
   });
   const [listData, setListData] = useState<CatalogListData[]>([]);
   const [orderSummary, setOrderSummary] = useState<CatalogueOrderSummary>({
+    poFileId: undefined,
     orderId: undefined,
     skuCount: undefined,
     totalQuantity: undefined,
@@ -120,12 +121,30 @@ export const useCatalogueScreen = () => {
     addToCartAPI({
       sellerWorkspaceId: workspaceId,
       customerId,
+      source: 'manual',
       lines: [
         {
           productVariantId: item?.productVariantId,
           quantity: item?.minOrderQty,
+          operator: 'add',
         },
       ],
+    });
+  };
+
+  const onDelete = (lineInOrder: LineInOrder) => {
+    editOrder({
+      workspaceId: workspaceId,
+      body: {
+        customerId,
+        lines: [
+          {
+            quantity: '0',
+            productVariantId: lineInOrder?.productVariantId,
+          },
+        ],
+        orderId: lineInOrder?.orderId?.toString(),
+      },
     });
   };
 
@@ -150,7 +169,7 @@ export const useCatalogueScreen = () => {
     if (campaignId) from = 'campaign';
     if (pricelistId) from = 'price-list';
     navigate(
-      `${WEBROUTES.ORDER}/${orderSummary?.orderId?.toString()}?from=${from}`
+      `${WEBROUTES.ORDER}/${orderSummary?.poFileId?.toString()}?from=${from}`
     );
   };
 
@@ -190,20 +209,15 @@ export const useCatalogueScreen = () => {
 
   const showPrice = useMemo(() => {
     if (listData?.length !== 0) {
-      if (isNull(listData?.[0]?.pts)) {
+      if (isNull(listData?.[0]?.pts) || listData?.[0]?.pts === 0) {
         return false;
       }
     }
-    if (
-      isPriceList ||
-      (campaignId &&
-        getCampaignDetailsResponse?.isSuccess &&
-        getCampaignDetailsResponse?.data?.data?.type === 'ORDER')
-    ) {
+    if (isPriceList) {
       return true;
     }
-    return false;
-  }, [listData, isPriceList, campaignId, getCampaignDetailsResponse]);
+    return true;
+  }, [listData, isPriceList]);
 
   useEffect(() => {
     if (isPriceList && pricelistId) {
@@ -264,7 +278,7 @@ export const useCatalogueScreen = () => {
   }, [isCatalogue, pageNo, selectedCategories]);
 
   useEffect(() => {
-    if (addToCartAPIResponse?.isSuccess || editOrderResponse?.isSuccess) {
+    if (addToCartAPIResponse?.isSuccess) {
       getCartAPI({
         workspaceId,
         body: {
@@ -274,7 +288,40 @@ export const useCatalogueScreen = () => {
         },
       });
     }
-  }, [addToCartAPIResponse, editOrderResponse]);
+  }, [addToCartAPIResponse]);
+
+  useEffect(() => {
+    if (editOrderResponse?.isSuccess) {
+      getCartAPI({
+        workspaceId,
+        body: {
+          customerId,
+          includeActiveOrders: true,
+          includeSummary: false,
+        },
+      });
+    } else if (editOrderResponse?.isError) {
+      if (
+        (editOrderResponse?.error as any)?.data?.message?.message ===
+        'Quantity cannot be below the Minimum Order Quantity (MOQ)'
+      ) {
+        setListData((prevState) => {
+          return prevState?.map((product) => {
+            if (
+              (editOrderResponse?.error as any)?.data?.message?.body?.lines?.[0]
+                ?.productVariantId === product?.productVariantId
+            ) {
+              return {
+                ...product,
+                moqError: true,
+              };
+            }
+            return product;
+          });
+        });
+      }
+    }
+  }, [editOrderResponse]);
 
   useEffect(() => {
     if (getCampaignDetailsResponse?.isSuccess) {
@@ -321,6 +368,7 @@ export const useCatalogueScreen = () => {
       )?.[0];
       if (manualOrder && manualOrder?.lines?.length !== 0) {
         setOrderSummary({
+          poFileId: manualOrder?.id,
           orderId: manualOrder?.lines?.[0]?.orderId,
           skuCount: manualOrder?.skuCount,
           totalQuantity: manualOrder?.totalItemsCount,
@@ -450,6 +498,22 @@ export const useCatalogueScreen = () => {
     }
   }, [pricelistDetailsAPIResponse]);
 
+  // Function to clear errors every 2 seconds
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setListData((prevItems) => {
+        return prevItems?.map((i) => {
+          return {
+            ...i,
+            moqError: false,
+          };
+        });
+      });
+    }, 2000);
+
+    return () => clearInterval(interval);
+  }, [listData]);
+
   return {
     pageNo,
     btnDisabled,
@@ -466,6 +530,7 @@ export const useCatalogueScreen = () => {
     onIncrement,
     onDecrement,
     onAddToCart,
+    onDelete,
     onClickCategory,
     getCampaignDetailsResponse,
     addToCartAPIResponse,

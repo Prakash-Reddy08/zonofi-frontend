@@ -187,7 +187,7 @@ export const sidebarRightPrincipalMap: SidebarRightMap = {
       path: ALL_ROUTES.FIRM_DETAILS.path,
     },
     {
-      displayText: 'Team',
+      displayText: 'My Team',
       permissions: [],
       icon: SHARED_SVGS.sidebarTeamIcon,
       path: ALL_ROUTES.TEAM_INVITES_LIST.path,
@@ -240,11 +240,11 @@ export const sidebarRightPrincipalMap: SidebarRightMap = {
       icon: SHARED_SVGS.ConfigIconSVG,
       path: ALL_ROUTES.WORKSPACE_SETTINGS.path,
     },
-    {
-      displayText: 'Import History',
-      permissions: [],
-      icon: SHARED_SVGS.sidebarImportIcon,
-      path: ALL_ROUTES.IMPORTS.path,
-    },
+    // {
+    //   displayText: 'Import History',
+    //   permissions: [],
+    //   icon: SHARED_SVGS.sidebarImportIcon,
+    //   path: ALL_ROUTES.IMPORTS.path,
+    // },
   ],
 };

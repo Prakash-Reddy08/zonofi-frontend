@@ -20,7 +20,8 @@ interface QRManageSelectionModalProps {
   onRemovePress: () => void;
   onEditPress: () => void;
   onDefaultPress: () => void;
-  removeLoader: boolean;
+  removeLoader?: boolean;
+  defaultLoader?: boolean;
 }
 
 export const QRManageSelectionModal = React.forwardRef(
@@ -30,7 +31,8 @@ export const QRManageSelectionModal = React.forwardRef(
       onEditPress,
       onDefaultPress,
       onRemovePress,
-      removeLoader,
+      removeLoader = false,
+      defaultLoader = false,
     }: QRManageSelectionModalProps,
     ref: Ref<BottomSheetModal>
   ) => {
@@ -42,13 +44,13 @@ export const QRManageSelectionModal = React.forwardRef(
       //   titleColor: colors['lightTheme'].primaryTextBlack,
       //   loading: false,
       // },
-      // {
-      //   leftIcon: <SVGS.TickBlack />,
-      //   title: Strings.MARK_AS_DEFAULT,
-      //   onPress: onDefaultPress,
-      //   titleColor: colors['lightTheme'].primaryTextBlack,
-      //   loading: false,
-      // },
+      {
+        leftIcon: <SVGS.TickBlack />,
+        title: Strings.MARK_AS_DEFAULT,
+        onPress: onDefaultPress,
+        titleColor: colors['lightTheme'].primaryTextBlack,
+        loading: defaultLoader,
+      },
       {
         leftIcon: <SVGS.RemoveThread />,
         title: Strings.REMOVE_QR,

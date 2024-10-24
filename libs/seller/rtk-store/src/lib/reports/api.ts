@@ -63,7 +63,11 @@ import {
   SupplyTrackerReportFilterResponse,
   SupplyTrackerReportFilterRequest,
   OrderDetailsReportFilterResponse,
-  OrderDetailsReportFilterRequest
+  OrderDetailsReportFilterRequest,
+  invoicesReportDownloadRequest,
+  PaymentsReportDownloadRequest,
+  SalesTeamCheckinReportDownloadRequest,
+  SupplyTrackerReportDownloadRequest,
 } from './model';
 import {
   mapDataToInputItems,
@@ -380,7 +384,6 @@ export const reportsApi = Api.injectEndpoints({
               })
             );
 
-
             dispatch(
               addListInputItems({
                 inputItems: tagsItems,
@@ -431,7 +434,6 @@ export const reportsApi = Api.injectEndpoints({
       onQueryStarted(request, { dispatch, queryFulfilled }) {
         if (request?.filterScreen as SiftScreenEnum) {
           queryFulfilled?.then((response) => {
-
             const customerInputItems = mapDataToInputItemsFromAppliedFilter(
               response?.data?.customers,
               'inviteId',
@@ -446,19 +448,26 @@ export const reportsApi = Api.injectEndpoints({
               ''
             )?.filter((x: any) => x.value);
 
-            // const tags = [
-            //   {
-            //     id: '12am to 1pm',
-            //     name: 'Morning',
-            //   },
-            //   {
-            //     id: '1pm to 12am',
-            //     name: 'Evening',
-            //   },
-            // ];
-            // const tagsItems = mapDataToInputItems(tags, 'id', 'name')?.filter(
-            //   (x: any) => x.value
-            // );
+            const salesManInputItems = mapDataToInputItemsFromAppliedFilter(
+              response?.data?.salesmen,
+              'salesmenId',
+              'salesTeamMemberName',
+              ''
+            )?.filter((x: any) => x.value);
+
+            const tags = [
+              {
+                id: '12am to 1pm',
+                name: 'Morning',
+              },
+              {
+                id: '1pm to 12am',
+                name: 'Evening',
+              },
+            ];
+            const tagsItems = mapDataToInputItems(tags, 'id', 'name')?.filter(
+              (x: any) => x.value
+            );
 
             dispatch(
               updateSiftByScreen({
@@ -466,6 +475,7 @@ export const reportsApi = Api.injectEndpoints({
                 filters: {
                   customer: customerInputItems,
                   cfa: fulfillmentsInputItems,
+                  salesmen: salesManInputItems,
                   // tags: tagsItems,
                 },
               })
@@ -473,7 +483,6 @@ export const reportsApi = Api.injectEndpoints({
           });
         }
       },
-
     }),
 
     orderSummaryReportDownload: builder.mutation<
@@ -531,6 +540,33 @@ export const reportsApi = Api.injectEndpoints({
       },
     }),
 
+    paymentsReportDownload: builder.mutation<
+      any,
+      PaymentsReportDownloadRequest
+    >({
+      query(arg) {
+        return {
+          url: '/hub/reports/api/v2/recent-payments/download',
+          method: 'POST',
+          body: arg,
+          responseHandler: (response) => response.blob(),
+        };
+      },
+    }),
+    invoicesReportDownload: builder.mutation<
+      any,
+      invoicesReportDownloadRequest
+    >({
+      query(arg) {
+        return {
+          url: '/hub/reports/api/v2/recent-invoices/download',
+          method: 'POST',
+          body: arg,
+          responseHandler: (response) => response.blob(),
+        };
+      },
+    }),
+
     productPerformanceReportDownload: builder.mutation<
       any,
       ProductReportDownloadRequest
@@ -570,20 +606,66 @@ export const reportsApi = Api.injectEndpoints({
         };
       },
       onQueryStarted(request, { dispatch, queryFulfilled }) {
-
         if (request?.filterScreen as SiftScreenEnum) {
           queryFulfilled?.then((response) => {
-            const invoiceStatusData =  response?.data?.invoiceStatus?.map((x) => (
-              {
+            const invoiceStatusData = response?.data?.invoiceStatus?.map(
+              (x) => ({
                 statusId: x,
-                statusName: InvoiceStatusNames[x]
-              }
-            ))
-            const invoioceStatusInputItems = mapDataToInputItemsFromAppliedFilter(
-              invoiceStatusData,
-              'statusId',
-              'statusName',
-              ListInputItemOptions.invoiceStatus
+                statusName: InvoiceStatusNames[x],
+              })
+            );
+            const invoioceStatusInputItems =
+              mapDataToInputItemsFromAppliedFilter(
+                invoiceStatusData,
+                'statusId',
+                'statusName',
+                ListInputItemOptions.invoiceStatus
+              )?.filter((x: any) => x.value);
+
+            const orderNumberData = response?.data?.orderNumber?.map((x) => ({
+              orderId: x,
+              orderRefNumber: x,
+            }));
+            const orderNumberDataInputItems =
+              mapDataToInputItemsFromAppliedFilter(
+                orderNumberData,
+                'orderId',
+                'orderRefNumber',
+                ListInputItemOptions.orderNumber
+              )?.filter((x: any) => x.value);
+
+            const dueDateData = response?.data?.dueDate?.map((x) => ({
+              dueDateId: x,
+              dueDate: x,
+            }));
+            const dueDateDataInputItems = mapDataToInputItemsFromAppliedFilter(
+              dueDateData,
+              'dueDateId',
+              'dueDate',
+              ListInputItemOptions.dueDate
+            )?.filter((x: any) => x.value);
+
+            const dispatchDateData = response?.data?.dispatchDate?.map((x) => ({
+              dispatchDateId: x,
+              dispatchDate: x,
+            }));
+            const dispatchDateDataInputItems =
+              mapDataToInputItemsFromAppliedFilter(
+                dispatchDateData,
+                'dispatchDateId',
+                'dispatchDate',
+                ListInputItemOptions.dispatchDate
+              )?.filter((x: any) => x.value);
+
+            const customerData = response?.data?.customerName?.map((x) => ({
+              customerId: x?.customerId,
+              customerName: x?.customerName,
+            }));
+            const customerInputItems = mapDataToInputItemsFromAppliedFilter(
+              customerData,
+              'customerId',
+              'customerName',
+              ListInputItemOptions.customers
             )?.filter((x: any) => x.value);
 
             dispatch(
@@ -591,6 +673,10 @@ export const reportsApi = Api.injectEndpoints({
                 screen: request?.filterScreen,
                 filters: {
                   invoiceStatus: invoioceStatusInputItems,
+                  refOrderNumber: orderNumberDataInputItems,
+                  dueDate: dueDateDataInputItems,
+                  dispatchDate: dispatchDateDataInputItems,
+                  customer: customerInputItems,
                 },
               })
             );
@@ -610,6 +696,21 @@ export const reportsApi = Api.injectEndpoints({
         };
       },
     }),
+
+    salesTeamCheckinDownload: builder.mutation<
+      any,
+      SalesTeamCheckinReportDownloadRequest
+    >({
+      query(arg) {
+        return {
+          url: '/hub/reports/api/v2/salesmen-checkins-report/download',
+          method: 'POST',
+          body: arg,
+          responseHandler: (response) => response.blob(),
+        };
+      },
+    }),
+
     salesTeamCheckinReportFilter: builder.mutation<
       SalesTeamCheckinsReportFilterResponse,
       SalesTeamCheckinsReportFilterRequest
@@ -754,10 +855,10 @@ export const reportsApi = Api.injectEndpoints({
       onQueryStarted(request, { dispatch, queryFulfilled }) {
         if (request?.filterScreen as SiftScreenEnum) {
           queryFulfilled?.then((response) => {
-            const customerInputItems = response?.data?.customer?.map((val) => {
+            const customerInputItems = response?.data?.customer?.map((item) => {
               return {
-                id: val,
-                value: val,
+                id: item?.customerId,
+                value: item?.customerName,
                 selected: false,
               };
             });
@@ -772,15 +873,15 @@ export const reportsApi = Api.injectEndpoints({
               }
             );
 
-            const orderNumberInputItems = response?.data?.orderNumber?.map(
-              (val) => {
-                return {
-                  id: val,
-                  value: val,
-                  selected: false,
-                };
-              }
-            );
+            // const orderNumberInputItems = response?.data?.orderNumber?.map(
+            //   (val) => {
+            //     return {
+            //       id: val,
+            //       value: val,
+            //       selected: false,
+            //     };
+            //   }
+            // );
 
             dispatch(
               updateSiftByScreen({
@@ -788,7 +889,7 @@ export const reportsApi = Api.injectEndpoints({
                 filters: {
                   customer: customerInputItems,
                   paymentStatus: paymentStatusInputItems,
-                  orderNumber: orderNumberInputItems,
+                  // orderNumber: orderNumberInputItems,
                 },
               })
             );
@@ -818,16 +919,53 @@ export const reportsApi = Api.injectEndpoints({
               ''
             )?.filter((x: any) => x.value);
 
+            const tags = [
+              {
+                id: '12am to 1pm',
+                name: 'Morning',
+              },
+              {
+                id: '1pm to 12am',
+                name: 'Evening',
+              },
+            ];
+            const tagsItems = mapDataToInputItems(tags, 'id', 'name')?.filter(
+              (x: any) => x.value
+            );
+
+            dispatch(
+              addListInputItems({
+                inputItems: tagsItems,
+                key: ListInputItemOptions.tags,
+              })
+            );
+
             dispatch(
               updateSiftByScreen({
                 screen: request?.filterScreen,
                 filters: {
                   fulfillments: fulfillmentsInputItems,
+                  tags: tagsItems,
                 },
               })
             );
           });
         }
+      },
+    }),
+
+    supplyTrackerReportDownload: builder.mutation<
+      any,
+      SupplyTrackerReportDownloadRequest
+    >({
+      query(arg) {
+        return {
+          url: 'hub/reports/api/v2/cfa-product-wise-order-grouping-report/download',
+          method: 'POST',
+          params: arg?.params,
+          body: arg?.body,
+          responseHandler: (response) => response.blob(),
+        };
       },
     }),
   }),
@@ -869,5 +1007,9 @@ export const {
   useInvoiceReportFilterMutation,
   useRecentPaymentsReportFilterMutation,
   useSupplyTrackerReportFilterMutation,
-  useOrderDetailsReportFilterMutation
+  useOrderDetailsReportFilterMutation,
+  usePaymentsReportDownloadMutation,
+  useInvoicesReportDownloadMutation,
+  useSalesTeamCheckinDownloadMutation,
+  useSupplyTrackerReportDownloadMutation,
 } = reportsApi;

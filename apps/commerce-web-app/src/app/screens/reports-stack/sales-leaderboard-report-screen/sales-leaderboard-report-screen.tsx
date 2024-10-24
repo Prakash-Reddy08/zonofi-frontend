@@ -4,14 +4,8 @@ import {
   CustomHeader,
   Toast,
 } from '@zonofi/seller-design-system';
-import {
-  dispatch,
-  updateSearchKey,
-} from '@zonofi/seller-rtk-store';
-import {
-  TableSkeleton,
-  globalStyles,
-} from '@zonofi/shared';
+import { dispatch, updateSearchKey } from '@zonofi/seller-rtk-store';
+import { TableSkeleton, globalStyles } from '@zonofi/shared';
 import {
   ReportHeader,
   ReportsBaseLayout,
@@ -23,14 +17,11 @@ import {
   ReportType,
   EmptyReportScreen,
 } from '@zonofi/commerce-reports-stack';
-import { SHARED_SVGS } from '@zonofi/shared';
 import { SuccessModal } from '@zonofi/commerce-common';
 import './sales-leaderboard-report-screen.scss';
-import { TeamMemberDetailsDrawer } from '@zonofi/seller-components';
 import { useSalesLeaderboardReport } from './hooks/useSalesLeaderboardReport';
 
 interface SalesLeaderboardReportScreenProps {}
-
 
 export const SalesLeaderboardReportScreen: React.FC<
   SalesLeaderboardReportScreenProps
@@ -85,7 +76,6 @@ export const SalesLeaderboardReportScreen: React.FC<
         sortBy={sortBy}
         sortDirection={sortDirection}
         pageSize={pageSize}
-
       />
       <div
         style={{ ...globalStyles.displayFlex, ...globalStyles.flexRowAlCenter }}
@@ -98,7 +88,7 @@ export const SalesLeaderboardReportScreen: React.FC<
         <div className="sales-leaderboard-report-custom-header">
           <CustomHeader
             left={[]}
-            right={['filter', 'scheduler', 'break', 'pagination']}
+            right={['filter', 'break', 'pagination']}
             pagination={{
               startRecord: isSearchShow
                 ? onEnterPagination?.startRecord
@@ -138,20 +128,20 @@ export const SalesLeaderboardReportScreen: React.FC<
         <AppliedSmartFilterView
           extraJSXElements={{
             left: [
-              <div
-                className="schedule-report-button"
-                onClick={() => {
-                  setDrawerOpen(true);
-                }}
-              >
-                <img src={SHARED_SVGS.ScheduleIcon} alt="" />
-                <div
-                  style={theme.fontConfig.semiBold}
-                  className="schedule-report-text"
-                >
-                  Schedule Report
-                </div>
-              </div>,
+                           // <div
+              //   className="schedule-report-button"
+              //   onClick={() => {
+              //     setDrawerOpen(true);
+              //   }}
+              // >
+              //   <img src={SHARED_SVGS.ScheduleIcon} alt="" />
+              //   <div
+              //     style={theme.fontConfig.semiBold}
+              //     className="schedule-report-text"
+              //   >
+              //     Schedule Report
+              //   </div>
+              // </div>,
             ],
           }}
         />
@@ -173,6 +163,7 @@ export const SalesLeaderboardReportScreen: React.FC<
               fetchTeamMember={fetchTeamMember}
               setOpenTeamDetailsDrawer={setOpenTeamDetailsDrawer}
               startRecord={pagination?.startRecord}
+              reportType={ReportType.SALES_LEADERBOARD_REPORT}
             />
           )}
         </div>
@@ -242,7 +233,7 @@ export const SalesLeaderboardReportScreen: React.FC<
             setSuccessModal({ ...successModal, open: false });
           }}
         />
-        {teamMember && (
+        {/* {teamMember && (
           <TeamMemberDetailsDrawer
             open={openTeamDetailsDrawer}
             setToastMessage={(toastObj) => {
@@ -267,7 +258,7 @@ export const SalesLeaderboardReportScreen: React.FC<
             selectedTab={selectedTab}
             setSelectedTab={setSelectedTab}
           />
-        )}
+        )} */}
       </ReportsTableLayout>
     </ReportsBaseLayout>
   );

@@ -15,10 +15,13 @@ export const PRINCIPAL_COMMERCE_APP_ROUTES = {
   CUSTOMER_REPORTS: '/admin/customer-reports',
   ORDER_REPORTS: '/admin/order-reports',
   SALES_LEADERBOARD_REPORTS: '/admin/sales-leaderboard-reports',
+  // SALES_TEAM_ACTIVITY_MEMBER_DETAILS:
+  //   '/admin/sales-team-activity/member-details',
   CUSTOMER_PERFORMACE_REPORTS: '/admin/customer-performance-reports',
   PRODUCT_PERFORMACE_REPORTS: '/admin/product-performance-reports',
   INVOICE_REPORTS: '/admin/invoice-reports',
   SALES_TEAM_CHECKIN_REPORTS: '/admin/sales-team-checkin-reports',
+
   PAYMENT_REPORTS: '/admin/payment-reports',
   // INVOICES_LIST: '/admin/sales/invoices',
   TRACK_PO_LIST: '/admin/sales/track-po',

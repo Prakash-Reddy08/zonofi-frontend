@@ -8,6 +8,7 @@ import {
   styled,
 } from '@mui/material';
 import { grey } from '@mui/material/colors';
+import { getFormattedAmount } from '@zonofi/common';
 import { ThemeContext } from '@zonofi/shared';
 import { SVGS } from '@zonofi/zono-money-design-system';
 import { OrderData } from '@zonofi/zono-money-helpers';
@@ -27,7 +28,7 @@ type Props = {
   onDecrement: (id: any) => void;
   onConfirm: () => void;
   onDelete: (id: any) => void;
-  handleAddProductFromSearch: (id) => void;
+  handleAddProductFromSearch: (id, moq) => void;
   handleReplaceProductFromSearch: (id) => void;
   setSelectedOrderLineId: (id) => void;
   onChangeQuantity: (id: any, qty: any) => void;
@@ -177,29 +178,31 @@ const OrderEditScreenLayout: React.FC<Props> = ({
         </div>
         <img src={SVGS.ZotokLogoGreen} />
       </div>
-      <div
-        style={{
-          display: 'flex',
-          padding: 15,
-          background: '#DBE9FF',
-          color: '#00398C',
-          gap: 5,
-          alignItems: 'flex-start',
-        }}
-      >
-        <img src={SVGS.InfoIcon} />
-        <span
+      {!orderData?.showPrice && (
+        <div
           style={{
-            fontSize: 12,
-            letterSpacing: 0.3,
-            lineHeight: '1.3',
-            ...theme.fontConfig.condensedSemiBold,
+            display: 'flex',
+            padding: 15,
+            background: '#DBE9FF',
+            color: '#00398C',
+            gap: 5,
+            alignItems: 'flex-start',
           }}
         >
-          Estimate for your requirement will be available after the
-          confirmation!
-        </span>
-      </div>
+          <img src={SVGS.InfoIcon} />
+          <span
+            style={{
+              fontSize: 12,
+              letterSpacing: 0.3,
+              lineHeight: '1.3',
+              ...theme.fontConfig.condensedSemiBold,
+            }}
+          >
+            Estimate for your requirement will be available after the
+            confirmation!
+          </span>
+        </div>
+      )}
       <div
         id="ordersummary_main_section"
         style={{
@@ -254,231 +257,272 @@ const OrderEditScreenLayout: React.FC<Props> = ({
             id="ordersummary_itemlist"
             style={{ padding: '0px 0 8px', margin: '0px' }}
           >
-            {orderData?.lines.map((lineItem) => (
+            {orderData?.lines?.map((lineItem) => (
               <div
                 key={lineItem?.title}
                 style={{
                   borderBottom: '1px solid #F1F2F4',
                   padding: '14px 16px',
-                  margin: 0,
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                  gap: '5px',
                 }}
               >
-                <div>
-                  <span
-                    style={{
-                      fontSize: 12,
-                      color: '#8590A2',
-                      fontWeight: 600,
-                      textTransform: 'uppercase',
-                    }}
-                  >
-                    SKU: {lineItem?.skuCode}
-                  </span>
-                  <h4
-                    style={{
-                      padding: '0 0 6px',
-                      margin: 0,
-                      fontSize: '14px',
-                      lineHeight: '16px',
-                      color: '#091E42',
-                      ...theme.fontConfig.condensedSemiBold,
-                    }}
-                  >
-                    {lineItem?.title || '-'}
-                  </h4>
-                  {lineItem?.promotionIds?.length !== 0 && (
-                    <div style={{ display: 'flex' }}>
-                      <div
-                        style={{
-                          background: '#d3f7c7',
-                          padding: '2px 6px',
-                          margin: '0 0 2px',
-                          display: 'flex',
-                          justifyContent: 'center',
-                          alignItems: 'center',
-                          gap: '5px',
-                          borderRadius: '3px',
-                        }}
-                      >
-                        {/* <img height={10} src={SVGS.DiscountIconFindProduct} /> */}
-                        <span
-                          style={{
-                            fontSize: '10px',
-                            color: '#6bbe4d',
-                            textTransform: 'none',
-                            ...theme.fontConfig.condensedSemiBold,
-                          }}
-                        >
-                          Offer Applied
-                        </span>
-                      </div>
-                    </div>
-                  )}
-                </div>
                 <div
                   style={{
                     display: 'flex',
                     justifyContent: 'space-between',
                     alignItems: 'center',
-                    gap: '5px',
-                    opacity: isEditing ? 0.5 : 1,
                   }}
                 >
-                  {false && (
-                    <Box sx={{ textAlign: 'center' }}>
-                      <Tooltip title="Replace" arrow>
-                        <Button
-                          style={{ width: '16px', minWidth: '16px' }}
-                          onClick={() => {
-                            toggleDrawer(true);
-                            setOpen(true);
-                            setSelectedOrderLineId(lineItem?.orderLineId);
+                  <div>
+                    <span
+                      style={{
+                        fontSize: 12,
+                        color: '#8590A2',
+                        fontWeight: 600,
+                        textTransform: 'uppercase',
+                      }}
+                    >
+                      SKU: {lineItem?.skuCode}
+                    </span>
+                    <h4
+                      style={{
+                        padding: '0 0 6px',
+                        margin: 0,
+                        fontSize: '14px',
+                        lineHeight: '16px',
+                        color: '#091E42',
+                        ...theme.fontConfig.condensedSemiBold,
+                      }}
+                    >
+                      {lineItem?.title || '-'}
+                    </h4>
+                    {orderData?.showPrice && (
+                      <div
+                        style={{
+                          display: 'flex',
+                          gap: 5,
+                          alignItems: 'center',
+                        }}
+                      >
+                        <span
+                          className=""
+                          style={{
+                            color: '#8590a2',
+                            ...theme.fontConfig.condensedSemiBold,
+                            fontSize: 13,
                           }}
                         >
-                          <img height={16} width={16} src={SVGS.Replace} />
-                        </Button>
-                      </Tooltip>
-                    </Box>
-                  )}
+                          Price:
+                        </span>
+                        <span
+                          style={{
+                            color: '#091E42',
+                            ...theme.fontConfig.condensedSemiBold,
+                            fontSize: 14,
+                          }}
+                        >
+                          {getFormattedAmount(lineItem?.price)}
+                        </span>
+                      </div>
+                    )}
+                    {lineItem?.promotionIds?.length !== 0 && (
+                      <div style={{ display: 'flex' }}>
+                        <div
+                          style={{
+                            background: '#d3f7c7',
+                            padding: '2px 6px',
+                            margin: '0 0 2px',
+                            display: 'flex',
+                            justifyContent: 'center',
+                            alignItems: 'center',
+                            gap: '5px',
+                            borderRadius: '3px',
+                          }}
+                        >
+                          {/* <img height={10} src={SVGS.DiscountIconFindProduct} /> */}
+                          <span
+                            style={{
+                              fontSize: '10px',
+                              color: '#6bbe4d',
+                              textTransform: 'none',
+                              ...theme.fontConfig.condensedSemiBold,
+                            }}
+                          >
+                            Offer Applied
+                          </span>
+                        </div>
+                      </div>
+                    )}
+                  </div>
                   <div
                     style={{
-                      border: '1px solid #000',
-                      borderRadius: '16px',
                       display: 'flex',
-                      visibility: lineItem?.productVariantId
-                        ? 'visible'
-                        : 'hidden',
-                      justifyContent: 'center',
+                      justifyContent: 'space-between',
                       alignItems: 'center',
-                      gap: '2px',
-                      padding: '0px 4px',
-                      width: '70px',
-                      height: '28px',
-                      lineHeight: '28px',
+                      gap: '5px',
+                      opacity: isEditing ? 0.5 : 1,
                     }}
                   >
-                    <Button
-                      disableRipple
-                      disableFocusRipple
-                      disableElevation
-                      sx={{
-                        all: 'unset',
-                        cursor: 'pointer',
-                        textAlign: 'center',
-                        width: '12px',
-                        height: '28px',
-                        lineHeight: '32px',
-                        background: 'none',
-                        boxShadow: 'none',
-                        border: 0,
-                        padding: 0,
-                        margin: 0,
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                      }}
-                      onClick={() =>
-                        isEditing ? {} : onDecrement(lineItem?.productVariantId)
-                      }
-                    >
-                      <img height={12} width={12} src={SVGS.MinusIcon} />
-                    </Button>
-                    <input
+                    {false && (
+                      <Box sx={{ textAlign: 'center' }}>
+                        <Tooltip title="Replace" arrow>
+                          <Button
+                            style={{ width: '16px', minWidth: '16px' }}
+                            onClick={() => {
+                              toggleDrawer(true);
+                              setOpen(true);
+                              setSelectedOrderLineId(lineItem?.orderLineId);
+                            }}
+                          >
+                            <img height={16} width={16} src={SVGS.Replace} />
+                          </Button>
+                        </Tooltip>
+                      </Box>
+                    )}
+                    <div
                       style={{
-                        margin: '0px',
-                        minWidth: '22px',
-                        padding: 0,
-                        fontSize: '14px',
-                        textAlign: 'center',
-                        border: 0,
+                        border: '1px solid #000',
+                        borderRadius: '16px',
+                        display: 'flex',
+                        visibility: lineItem?.productVariantId
+                          ? 'visible'
+                          : 'hidden',
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                        gap: '2px',
+                        padding: '0px 4px',
+                        width: '70px',
+                        height: '28px',
+                        lineHeight: '28px',
                       }}
-                      type="text"
-                      inputMode="numeric"
-                      pattern="[0-9]*[.,]?[0-9]+"
-                      key={lineItem?.poFileLineId || lineItem?.orderLineId}
-                      onKeyDown={(e) => {
-                        e.key === 'Enter' &&
+                    >
+                      <Button
+                        disableRipple
+                        disableFocusRipple
+                        disableElevation
+                        sx={{
+                          all: 'unset',
+                          cursor: 'pointer',
+                          textAlign: 'center',
+                          width: '12px',
+                          height: '28px',
+                          lineHeight: '32px',
+                          background: 'none',
+                          boxShadow: 'none',
+                          border: 0,
+                          padding: 0,
+                          margin: 0,
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                        }}
+                        onClick={() =>
+                          isEditing
+                            ? {}
+                            : onDecrement(lineItem?.productVariantId)
+                        }
+                      >
+                        <img height={12} width={12} src={SVGS.MinusIcon} />
+                      </Button>
+                      <input
+                        style={{
+                          minWidth: '22px',
+                          fontSize: '14px',
+                          textAlign: 'center',
+                          border: 0,
+                        }}
+                        type="text"
+                        inputMode="numeric"
+                        pattern="[0-9]*[.,]?[0-9]+"
+                        key={lineItem?.poFileLineId || lineItem?.orderLineId}
+                        onKeyDown={(e) => {
+                          e.key === 'Enter' &&
+                            onChangeQuantity(
+                              lineItem?.productVariantId,
+                              quantityMap[
+                                lineItem?.poFileLineId || lineItem?.orderLineId
+                              ]
+                            );
+                        }}
+                        onBlur={() =>
                           onChangeQuantity(
                             lineItem?.productVariantId,
                             quantityMap[
                               lineItem?.poFileLineId || lineItem?.orderLineId
                             ]
-                          );
-                      }}
-                      onBlur={() =>
-                        onChangeQuantity(
-                          lineItem?.productVariantId,
+                          )
+                        }
+                        // on={(e) => {
+                        //   e.target.value &&
+                        //     onChangeQuantity(
+                        //       lineItem?.productVariantId,
+                        //       Number(e.target.value)
+                        //     );
+                        // }}
+                        onChange={(e) => {
+                          if (!isNaN(Number(e.target.value))) {
+                            let initialQuantiyMap = quantityMap;
+                            if (lineItem?.poFileLineId) {
+                              initialQuantiyMap[lineItem?.poFileLineId] =
+                                Number(e.target.value);
+                            } else {
+                              initialQuantiyMap[lineItem?.orderLineId] = Number(
+                                e.target.value
+                              );
+                            }
+                            setQuantityMap({ ...initialQuantiyMap });
+                          }
+                        }}
+                        value={
                           quantityMap[
                             lineItem?.poFileLineId || lineItem?.orderLineId
                           ]
-                        )
-                      }
-                      // on={(e) => {
-                      //   e.target.value &&
-                      //     onChangeQuantity(
-                      //       lineItem?.productVariantId,
-                      //       Number(e.target.value)
-                      //     );
-                      // }}
-                      onChange={(e) => {
-                        if (!isNaN(Number(e.target.value))) {
-                          let initialQuantiyMap = quantityMap;
-                          if (lineItem?.poFileLineId) {
-                            initialQuantiyMap[lineItem?.poFileLineId] = Number(
-                              e.target.value
-                            );
-                          } else {
-                            initialQuantiyMap[lineItem?.orderLineId] = Number(
-                              e.target.value
-                            );
-                          }
-                          setQuantityMap({ ...initialQuantiyMap });
                         }
-                      }}
-                      value={
-                        quantityMap[
-                          lineItem?.poFileLineId || lineItem?.orderLineId
-                        ]
-                      }
-                    ></input>
-                    <Button
-                      disableRipple
-                      disableFocusRipple
-                      disableElevation
-                      sx={{
-                        all: 'unset',
-                        cursor: 'pointer',
-                        textAlign: 'center',
-                        width: '12px',
-                        height: '28px',
-                        lineHeight: '32px',
-                        background: 'none',
-                        boxShadow: 'none',
-                        border: 0,
-                        padding: 0,
-                        margin: 0,
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                      }}
+                      ></input>
+                      <Button
+                        disableRipple
+                        disableFocusRipple
+                        disableElevation
+                        sx={{
+                          all: 'unset',
+                          cursor: 'pointer',
+                          textAlign: 'center',
+                          width: '12px',
+                          height: '28px',
+                          lineHeight: '32px',
+                          background: 'none',
+                          boxShadow: 'none',
+                          border: 0,
+                          padding: 0,
+                          margin: 0,
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                        }}
+                        onClick={() =>
+                          isEditing
+                            ? {}
+                            : onIncrement(lineItem?.productVariantId)
+                        }
+                      >
+                        <img height={12} width={10} src={SVGS.PlusIcon} />
+                      </Button>
+                    </div>
+                    <img
+                      src={SVGS.DeleteIcon}
                       onClick={() =>
-                        isEditing ? {} : onIncrement(lineItem?.productVariantId)
+                        isEditing ? {} : onDelete(lineItem?.productVariantId)
                       }
-                    >
-                      <img height={12} width={10} src={SVGS.PlusIcon} />
-                    </Button>
+                    />
                   </div>
-                  <img
-                    src={SVGS.DeleteIcon}
-                    onClick={() =>
-                      isEditing ? {} : onDelete(lineItem?.productVariantId)
-                    }
-                  />
                 </div>
+                {lineItem?.moqError && (
+                  <span
+                    style={theme.fontConfig.regular}
+                    className="catalog_moq_error"
+                  >
+                    Qty cannot be less than MOQ
+                  </span>
+                )}
               </div>
             ))}
           </div>
@@ -609,7 +653,6 @@ const OrderEditScreenLayout: React.FC<Props> = ({
                       style={{
                         border: 0,
                         fontSize: '16px',
-                        color: '#B3B9C4',
                         fontFamily: `${theme.fontConfig.regular} !important`,
                       }}
                       type="text"
@@ -692,10 +735,8 @@ const OrderEditScreenLayout: React.FC<Props> = ({
                         >
                           {product?.name}
                         </h4>
-                        <p
+                        <div
                           style={{
-                            padding: '0 0 0px',
-                            margin: 0,
                             fontSize: '14px',
                             color: '#091E42',
                             display: 'flex',
@@ -707,15 +748,32 @@ const OrderEditScreenLayout: React.FC<Props> = ({
                         >
                           <span
                             style={{
-                              fontSize: '12px',
-                              color: '#758195',
-                              display: 'block',
+                              fontSize: 12,
+                              color: '#8590a2',
                             }}
                           >
                             Pack Size
                           </span>
                           <span>{product?.packSize}</span>
-                        </p>
+                        </div>
+                        {orderData?.showPrice && (
+                          <div
+                            className=""
+                            style={theme.fontConfig.condensedSemiBold}
+                          >
+                            <span
+                              style={{
+                                fontSize: 12,
+                                color: '#8590a2',
+                              }}
+                            >
+                              {`Price: `}
+                            </span>
+                            <span style={{ fontSize: 14, color: '#091E42' }}>
+                              {getFormattedAmount(product?.price / 100)}
+                            </span>
+                          </div>
+                        )}
                         {(product?.promotions?.length !== 0 ||
                           product?.collections?.length !== 0) && (
                           <div style={{ display: 'flex' }}>
@@ -783,13 +841,14 @@ const OrderEditScreenLayout: React.FC<Props> = ({
                               if (!isProductAlreadyAdded) {
                                 isSearchDrawer &&
                                   handleAddProductFromSearch(
-                                    product?.productVariantId
+                                    product?.productVariantId,
+                                    product?.minOrderQty
                                   );
                                 !isSearchDrawer &&
                                   handleReplaceProductFromSearch(
                                     product?.productVariantId
                                   );
-                                setOpen(false);
+                                // setOpen(false);
                               }
                             }}
                           >

@@ -61,6 +61,7 @@ export enum ChatActionType {
   VIEW_ORDER = 'View Order',
   VIEW_PAYMENT = 'View Payment',
   VIEW_ACTIVITIES = 'View Activities',
+  VIEW_CART = 'View Cart',
   DETAILS = 'Details',
   SUMMARY = 'Summary',
   DOWNLOAD_INVOICE = 'Download Invoice',
@@ -74,6 +75,7 @@ export enum ChatActionType {
   VIEW_ISSUE_THREAD = 'View Issue Thread',
   VIEW_DISPATCH_NOTE = 'View Dispatch Note',
   COLLECT_PAYMENT = 'Collect Payment',
+  MESSAGE_INFO = 'Message Info',
   NONE = 'None',
 }
 

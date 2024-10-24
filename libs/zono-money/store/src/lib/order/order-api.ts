@@ -23,6 +23,8 @@ import {
   EditOrderResponse,
   PoListOrderRequest,
   PoListOrderResponse,
+  POFileDetailsByIdResponse,
+  POFileDetailsByIdRequest,
 } from './order-model';
 
 export interface NotifyToBuyerRequest {
@@ -212,6 +214,20 @@ export const OrderApi = zonoApi.injectEndpoints({
         };
       },
     }),
+
+    // Works for manual POs as well
+    poFileDetailsById: builder.query<
+      POFileDetailsByIdResponse,
+      POFileDetailsByIdRequest
+    >({
+      query(arg) {
+        return {
+          url: `/hub/commerce-v2/poFile/${arg?.poFileId}/${arg?.workspaceId}`,
+          method: 'GET',
+          params: arg?.params
+        };
+      },
+    }),
   }),
 });
 
@@ -227,4 +243,5 @@ export const {
   useMapProductMutation,
   useNotifyToBuyerMutation,
   useLazyListCartQuery,
+  useLazyPoFileDetailsByIdQuery,
 } = OrderApi;

@@ -2,8 +2,6 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import LinearGradient from 'react-native-linear-gradient';
 import { SVGS } from '../assets';
-import UltimateConfig from 'react-native-ultimate-config';
-import { AppName } from '../types';
 import { Text } from '../common';
 
 interface MoreOptionsTabBarItemProps {
@@ -17,8 +15,6 @@ export const MoreOptionsTabBarItem: React.FC<MoreOptionsTabBarItemProps> = ({
   label,
   isFocused,
 }) => {
-  const isPharmConnect = UltimateConfig.APP === AppName.PHARMCONNECT;
-
   return (
     <Pressable
       onPress={onPress}
@@ -48,13 +44,7 @@ export const MoreOptionsTabBarItem: React.FC<MoreOptionsTabBarItemProps> = ({
             globalStyles.justifyContentCenter,
           ]}
         >
-          {isPharmConnect ? (
-            <SVGS.MoreOptions />
-          ) : isFocused ? (
-            <SVGS.Cross />
-          ) : (
-            <SVGS.PlusIcon />
-          )}
+          {isFocused ? <SVGS.Cross /> : <SVGS.PlusIcon />}
         </LinearGradient>
       </View>
       <Text
@@ -63,11 +53,7 @@ export const MoreOptionsTabBarItem: React.FC<MoreOptionsTabBarItemProps> = ({
           globalStyles.mT2,
           {
             color: !isFocused
-              ? UltimateConfig.APP_NAME === AppName.PHARMCONNECT
-                ? colors['lightTheme'].davysGrey
-                : colors['lightTheme'].tabBar.inActive
-              : UltimateConfig.APP_NAME === AppName.PHARMCONNECT
-              ? colors['lightTheme'].primary
+              ? colors['lightTheme'].tabBar.inActive
               : colors['lightTheme'].tabBar.active,
           },
         ]}

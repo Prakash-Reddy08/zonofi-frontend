@@ -14,6 +14,10 @@ import {
   IssueStatus,
   getIssueThreads,
   updateCurrentChannel,
+  getWorkspaceId,
+  getAppliedThreadsFilter,
+  updateAppliedThreadsFitler,
+  threadsFiltersInitialState,
 } from '@zonofi/seller-rtk-store';
 import { ThreadSideArchivedHeader } from './threads-side-archived-header';
 import ThreadsTabNavigator from '../threads-tab-navigator/threads-tab-navigator';
@@ -30,6 +34,7 @@ const orderTags = [
 export const ThreadsListLeftContainer: React.FC<{
   showOrderDrawer: boolean;
 }> = ({ showOrderDrawer }) => {
+  const appliedFilters = useAppSelector(getAppliedThreadsFilter);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
 
   const issueThreads = Object.values(useAppSelector(getIssueThreads));
@@ -58,11 +63,9 @@ export const ThreadsListLeftContainer: React.FC<{
     [issueThreads]
   );
 
-  const appliedFiltersCount = [
-    isTagsApplied,
-    isTeamMemberApplied,
-    isTransactionFilterApplied,
-  ].filter(Boolean).length;
+  const appliedFiltersCount = useMemo(() => {
+    return appliedFilters?.filteredChannels?.length;
+  }, [appliedFilters]);
 
   useEffect(() => {
     return () => {
@@ -101,11 +104,15 @@ export const ThreadsListLeftContainer: React.FC<{
             orderTags={orderTags}
           />
           <ThreadsTabNavigator />
-          {selectedIds?.length > 0 && appliedFiltersCount > 0 && (
+          {appliedFiltersCount > 0 && (
             <ThreadSidePanelClearFilter
               numOfFilters={appliedFiltersCount}
               clearFilters={() => {
-                setSelectedIds([]);
+                dispatch(
+                  updateAppliedThreadsFitler({
+                    threadsFilters: threadsFiltersInitialState,
+                  })
+                );
               }}
             />
           )}

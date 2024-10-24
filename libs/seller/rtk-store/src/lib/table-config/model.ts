@@ -180,6 +180,12 @@ export type ChatActionViewProductsColumnKey =
   | 'tax'
   | 'price';
 
+export type ChatActionCreateOrderKey =
+  | 'skuCode'
+  | 'productTitle'
+  | 'price'
+  | 'addToCart';
+
 export type ChatActionViewCampaignColumnKey =
   | 'campaignName'
   | 'createdDate'
@@ -917,7 +923,7 @@ export type ProductPerformanceReportColumnKey =
   | 'productName'
   | 'category'
   | 'division'
-  | 'totalOrders'
+  | 'noOfOrders'
   | 'totalQty'
   | 'totalValue'
   | 'avgSellingPrice';
@@ -943,15 +949,15 @@ export type PaymentReportsColumnKey =
   | 'paymentStatus'
   | 'collectedBy'
   | 'customerName'
-  | 'invoiceNumber'
-  | 'orderNumber';
+  | 'invoiceNumber';
+// | 'orderNumber';
 
 export type SalesLeaderboardReportColumnKey =
   | 'sNo'
   | 'salespersonName'
   | 'customers'
   | 'checkIns'
-  | 'numberOfOrders'
+  | 'noOfOrders'
   | 'totalSKU'
   | 'orderValue'
   | 'invoices'
@@ -963,14 +969,16 @@ export type SalesLeaderboardReportColumnKey =
 export type SalesTeamCheckInReportColumnKey =
   | 'sNo'
   | 'checkInDate'
+  | 'checkInTime'
+  | 'checkInStatus'
   | 'customerName'
   | 'salesPersonName'
   | 'noOfOrders'
-  | 'totalPaymentsCollected'
-  | 'paymentCollectedValue'
-  | 'paymentsCollectedByUPI'
-  | 'paymentsCollectedByCash'
-  | 'paymentsCollectedByCheque';
+  | 'checkinTotalPaymentsCollected'
+  | 'checkinPaymentCollectedValue'
+  | 'checkinPaymentsCollectedByUPI'
+  | 'checkinPaymentsCollectedByCash'
+  | 'checkinPaymentsCollectedByCheque';
 
 export type CustomerReportsColumnKey = PrincipalReportsColumnKey;
 
@@ -983,7 +991,7 @@ export type InvoiceReportColumnKey =
   | 'invoiceValue'
   | 'dueDate'
   | 'orderNumber'
-  | 'orderValue'
+  | 'invoiceOrderValue'
   | 'numberOfSKUs'
   | 'dispatchDocNumber'
   | 'dispacthDate'
@@ -1130,6 +1138,7 @@ export type TableKey =
   | 'customerOrderDetailsView'
   | 'cfaCustomers'
   | 'cfaSelectCustomer'
+  | 'chatActionCreateOrder'
   | 'cfaOrders'
   | 'cfaTrackPODetailsEdit'
   | 'cfaTrackPODetailsView'

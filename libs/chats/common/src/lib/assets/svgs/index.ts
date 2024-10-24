@@ -72,12 +72,26 @@ import MarketInfoIcon from './market.svg';
 import CheckIn from './check-in.svg';
 import GreenTickCheckIn from './green-tick-check-in.svg';
 import CollectPaymentNative from './collect-payment.svg';
+import { ReactComponent as CartIcon } from './cart.svg';
 
 import ChatAvatarOrder from './chat-avatar-order.svg';
 import ChatAvatarDispatch from './chat-avatar-dispatch.svg';
 import ChatAvatarGeneral from './chat-avatar-general.svg';
 import ChatAvatarInvoice from './chat-avatar-invoice.svg';
 import ChatAvatarPayment from './chat-avatar-payment.svg';
+
+import MsgFailed from './msg-failed.svg';
+import { ReactComponent as UnsubscribeWeb } from './unsubscribe-msg.svg';
+import { ReactComponent as UnsubscribeRedWeb } from './unsubscribe-msg-red.svg';
+import UnsubscribeNative from './unsubscribe-msg.svg';
+
+import { ReactComponent as InfoGreyWeb } from './info-grey.svg';
+import InfoGrey from './info-grey.svg';
+import WarningRed from './warning.svg';
+import Share from './share.svg';
+import CopyGrey from './copy-grey.svg';
+import { ReactComponent as CopyGreyComponent } from './copy-grey.svg';
+import TickCircleGreen from './tick-circle.svg';
 
 export const ChatSVGS = {
   MarketInfoIcon,
@@ -116,6 +130,7 @@ export const ChatSVGS = {
   CloseCircle: isWeb() ? CloseCircleWeb : CloseCircleNative,
   CollectPayment: isWeb() ? PaymentWeb : CollectPaymentNative,
   Lock,
+  CartIcon,
   CsvFile,
   PdfFile,
   XlsFile,
@@ -132,4 +147,12 @@ export const ChatSVGS = {
   ChatAvatarGeneral,
   ChatAvatarInvoice,
   ChatAvatarPayment,
+  MsgFailed,
+  Unsubscribe: isWeb() ? UnsubscribeRedWeb : UnsubscribeNative,
+  UnsubscribeBlack: UnsubscribeWeb,
+  MessageInfo: isWeb() ? InfoGreyWeb : InfoGrey,
+  WarningRed,
+  Share,
+  CopyGreyComponent,
+  TickCircleGreen,
 };

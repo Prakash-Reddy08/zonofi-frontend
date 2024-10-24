@@ -29,6 +29,7 @@ import { SHARED_SVGS } from '@zonofi/shared';
 import { SuccessModal } from '@zonofi/commerce-common';
 import './invoice-report-screen.scss';
 import { useInvoiceReport } from './hooks/useInvoiceReport';
+import { CustomerDetailsDrawer } from '@zonofi/commerce-customers-stack';
 
 export const InvoiceReportScreen: React.FC = () => {
   const { theme } = useContext(ThemeContext);
@@ -63,7 +64,11 @@ export const InvoiceReportScreen: React.FC = () => {
     successModal,
     setToastMsg,
     toastMsg,
-    reportColumnConfig,    
+    reportColumnConfig,
+    setIsCustomerDetailsDrawerOpen,
+    isCustomerDetailsDrawerOpen,
+    selectedId,
+    setSelectedId
   } = useInvoiceReport();
 
   return (
@@ -88,7 +93,7 @@ export const InvoiceReportScreen: React.FC = () => {
         <div className="invoice-report-custom-header">
           <CustomHeader
             left={[]}
-            right={['filter', 'scheduler', 'break', 'pagination']}
+            right={['filter', 'break', 'pagination']}
             pagination={{
               startRecord: showSearchedResults
                 ? onEnterPagination?.startRecord
@@ -130,26 +135,26 @@ export const InvoiceReportScreen: React.FC = () => {
         <AppliedSiftFilterView
           extraJSXElements={{
             left: [
-              <div
-                className="schedule-report-button"
-                onClick={() => {
-                  setDrawerOpen(true);
-                }}
-              >
-                <img src={SHARED_SVGS.ScheduleIcon} alt="" />
-                <div
-                  style={theme.fontConfig.semiBold}
-                  className="schedule-report-text"
-                >
-                  Schedule Report
-                </div>
-              </div>,
+                           // <div
+              //   className="schedule-report-button"
+              //   onClick={() => {
+              //     setDrawerOpen(true);
+              //   }}
+              // >
+              //   <img src={SHARED_SVGS.ScheduleIcon} alt="" />
+              //   <div
+              //     style={theme.fontConfig.semiBold}
+              //     className="schedule-report-text"
+              //   >
+              //     Schedule Report
+              //   </div>
+              // </div>,
             ],
           }}
         />
         <div className="invoice-report-table-view">
           {isReportFetching?.isDataLoading ||
-          isReportFetching?.isEnterLoading ? (
+            isReportFetching?.isEnterLoading ? (
             <div className="invoice-report-table-loading-view">
               <TableSkeleton columnCount={5} />
             </div>
@@ -163,9 +168,18 @@ export const InvoiceReportScreen: React.FC = () => {
               setSortDirection={setSortDirection}
               columnConfig={reportColumnConfig}
               startRecord={pagination?.startRecord}
+              setSelectedId={(id: string) => {
+                setSelectedId(id)
+                setIsCustomerDetailsDrawerOpen(true)
+              }}
             />
           )}
         </div>
+        <CustomerDetailsDrawer
+          open={isCustomerDetailsDrawerOpen}
+          closeDrawer={() => setIsCustomerDetailsDrawerOpen(false)}
+          selectedId={selectedId}
+        />
         <SchedulerDrawer
           setDrawerOpen={setDrawerOpen}
           drawerOpen={drawerOpen}

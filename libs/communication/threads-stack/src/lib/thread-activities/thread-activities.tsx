@@ -79,12 +79,7 @@ export const ThreadActivities: React.FC<ThreadActivitiesProps> = () => {
                   }, 500);
                 }}
               >
-                <ThreadsTab
-                  key={tab.id}
-                  tab={tab as any}
-                  index={index}
-                  fromActivites={true}
-                />
+                <ThreadsTab key={tab.id} tab={tab} fromActivites={true} />
               </div>
             </div>
           ))

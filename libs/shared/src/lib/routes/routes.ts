@@ -86,7 +86,7 @@ export const ALL_ROUTES: any = {
   SUPPORT_HOME_PAGE: { path: '/support/home', permissions: [] },
   SUPPORT_CUSTOMERS_LIST: { path: '/support/customers', permissions: [] },
   SUPPORT_REPORTS_LIST: { path: '/support/reports', permissions: [] },
-
+  SALES_TEAM_ACTIVITY_MEMBER_DETAILS: {path:'/admin/sales-team-activity/member-details', permissions: []},
   LOGIN: { path: '/login' }, // Onboarding Route
   OTP: { path: '/otp' }, // Onboarding Route
   // REPORTS_PAGE: {
@@ -135,8 +135,11 @@ export const ALL_ROUTES: any = {
     permissions: ['channel_write'],
   },
   TEAM_INVITES_LIST: {
-    path: '/admin/team/members/list',
+    path: '/admin/team-members',
     permissions: ['team_member_read'],
+  },
+  SALES_TEAM_SCREEN: {
+    path: '/admin/team-members/details',
   },
   HIERARCHY_CREATE: {
     path: '/admin/hierarchy/create',

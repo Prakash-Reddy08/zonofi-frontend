@@ -246,6 +246,14 @@ export interface PoOrderDetailsResponse {
   invoiceSummary: OrderInvoiceSummary;
   showPrice: boolean;
   notifyToBuyer: boolean;
+  orderDiscount: {
+    orderId: any;
+    discount: number;
+    discountType: any;
+  };
+  customerName: string;
+  customerFirmName: string;
+  tags: any[];
 }
 
 export interface AllStatus {
@@ -717,4 +725,60 @@ export interface PoSummary {
   divisions?: { id: string; name: string }[];
   cfas?: { cfaName: string; fullFillmentLocationId: string }[];
   orderStates?: string;
+}
+
+export interface POFileDetailsByIdRequest {
+  poFileId: string;
+  workspaceId: string;
+  params: {
+    includePromotionData: boolean;
+    sellerWorkspaceId: string;
+    customerId: string;
+  };
+}
+
+export interface POFileDetailsByIdResponse {
+  id: string;
+  number: any;
+  uploadedDate: string;
+  skuCount: number;
+  totalItemsCount: number;
+  importSource: string;
+  freshdeskTicketId: any;
+  totalWithTax: number;
+  status: string;
+  showPrice: boolean;
+  lines: {
+    id: number;
+    divisionName: string;
+    proratedLinePrice: number;
+    proratedLinePriceWithTax: number;
+    status: string;
+    orderLineId: number;
+    productVariantId: number;
+    linePrice: number;
+    linePriceWithTax: number;
+    discountedLinePrice: number;
+    discountedLinePriceWithTax: number;
+    unitPrice: number;
+    discountedUnitPrice: number;
+    CFA: string;
+    quantity: number;
+    orderId: number;
+    freeQuantity: number;
+    product: {
+      sku: string;
+      productVariantId: number;
+      MOQ: number;
+      description: string;
+      name: string;
+      packSize: number;
+    };
+    promotionId: number;
+    CFAId: string;
+    divisionId: string;
+    modeOfOrder: string;
+    taxCategory: string;
+  }[];
+  freeQuantity: number;
 }

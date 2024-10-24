@@ -18,8 +18,7 @@ import {
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
-import UltimateConfig from 'react-native-ultimate-config';
-import { AppName, InviteUserType } from '../types';
+import { InviteUserType } from '../types';
 import moment from 'moment';
 import { useFocusEffect } from '@react-navigation/native';
 
@@ -170,18 +169,12 @@ export const PlaceOrderBanner: React.FC<PlaceOrderBannerProps> = ({
                       : Strings.BROWSE_PRODUCTS
                   }
                   onPress={navigateToProducts}
-                  gradientColor={
-                    UltimateConfig.APP === AppName.PHARMCONNECT
-                      ? undefined
-                      : Object.values([
-                          colors['lightTheme'].button.primary,
-                          colors['lightTheme'].button.primary,
-                        ])
-                  }
+                  gradientColor={Object.values([
+                    colors['lightTheme'].button.primary,
+                    colors['lightTheme'].button.primary,
+                  ])}
                   containerStyle={[
-                    UltimateConfig.APP === AppName.PHARMCONNECT
-                      ? globalStyles.borderRd4
-                      : globalStyles.borderRd50,
+                    globalStyles.borderRd50,
                     globalStyles.pV6,
                     globalStyles.pH12,
                     globalStyles.mT16,

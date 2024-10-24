@@ -2,11 +2,17 @@ import { useNavigation } from '@react-navigation/native';
 import { SVGS } from '../../assets';
 import { Strings, ZONOAPPROUTES } from '../../constants';
 import { ThreadDetailSection } from '../thread-detail-section';
-import { dispatch, updateSelectedPrincipal } from '@zonofi/seller-rtk-store';
+import {
+  dispatch,
+  updateSelectedPrincipal,
+  useGetLoggedInUserType,
+} from '@zonofi/seller-rtk-store';
 import { useChannelDetails } from '../useChannelDetails';
 
 export const CustomerActionsComponent: React.FC = () => {
   const navigation = useNavigation();
+  const loggedInUser = useGetLoggedInUserType();
+  const isDistributor = loggedInUser === 'distributor';
   const { channel, selectedPrincipalAccount } = useChannelDetails();
 
   const { sellerWorkspaceId: sId, customerId, companyName } = channel || {};
@@ -57,7 +63,13 @@ export const CustomerActionsComponent: React.FC = () => {
     });
   };
 
-  const onCheckInPress = () => {};
+  const onCheckInPress = () => {
+    onUpdateSelectedPrincipal();
+    //@ts-ignore
+    navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+      screen: ZONOAPPROUTES.CUSTOMER_CHECKIN_LIST_SCREEN,
+    });
+  };
 
   const CustomerActionList = [
     {
@@ -84,12 +96,16 @@ export const CustomerActionsComponent: React.FC = () => {
       onPress: onLedgerPress,
       showRightIcon: true,
     },
-    // {
-    //   leftIcon: <SVGS.CustomerCheckin />,
-    //   descText: Strings.CHECKIN_LIST,
-    //   onPress: onCheckInPress,
-    //   showRightIcon: true,
-    // },
+    ...(!isDistributor
+      ? [
+          {
+            leftIcon: <SVGS.CustomerCheckin />,
+            descText: Strings.CHECKIN_LIST,
+            onPress: onCheckInPress,
+            showRightIcon: true,
+          },
+        ]
+      : []),
   ];
 
   return <ThreadDetailSection items={CustomerActionList} />;

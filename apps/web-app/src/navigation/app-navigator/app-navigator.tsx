@@ -49,13 +49,10 @@ export const AppNavigator = () => {
       <Routes>
         <Route path="*" element={<ErrorScreen />} />
         <Route
-            path={WEBROUTES.ORDER_SUCCESSFULL}
-            element={<OrderSuccessfull />}
-          />
-        <Route
-            path={WEBROUTES.OPPS}
-            element={<Opps />}
-          />  
+          path={WEBROUTES.ORDER_SUCCESSFULL}
+          element={<OrderSuccessfull />}
+        />
+        <Route path={WEBROUTES.OPPS} element={<Opps />} />
         {/* <Route path="/" element={<VendorScreen />} /> */}
         <Route
           path={WEBROUTES.MOBILE_NUMBER_CHANGE}

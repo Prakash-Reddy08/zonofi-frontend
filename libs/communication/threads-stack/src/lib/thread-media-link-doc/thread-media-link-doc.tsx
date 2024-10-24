@@ -74,10 +74,11 @@ export const ThreadMediaLinkDoc: React.FC<ThreadMediaLinkDoc> = ({
               src={file}
               onClick={() => openFileInNewTab(file, filename)}
               style={{
-                height: 145,
-                width: 145,
+                height: 200,
+                width: 200,
                 borderRadius: 4,
                 cursor: 'pointer',
+                objectFit: 'cover',
               }}
             />
           );

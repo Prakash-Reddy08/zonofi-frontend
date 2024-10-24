@@ -38,6 +38,7 @@ import { sellerActionSlice } from '../seller-action';
 import { divisionSlice } from '../division/slice';
 import { priceListSlice } from '../price-list/slice';
 import { threadSlice } from '../thread';
+import { salesSlice } from '../sales';
 
 const messagesPersistConfig = {
   key: 'messages',
@@ -84,6 +85,7 @@ const appReducer = combineReducers({
   [divisionSlice.name]: divisionSlice.reducer,
   [priceListSlice.name]: priceListSlice.reducer,
   [threadSlice.name]: threadSlice.reducer,
+  [salesSlice.name]: salesSlice.reducer,
 });
 
 export default appReducer;

@@ -31,6 +31,7 @@ interface ApproveFooterProps {
   skuCount: number;
   customerId: string;
   orderId: string;
+  poFileId: string;
   onClose: () => void;
   notifyToBuyerFlag: boolean;
   highlightBtn: 'approve' | 'notify' | undefined;
@@ -64,6 +65,7 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
   onOrderAccept,
   isZoAIScreen,
   editOrderInParentDrawer,
+  poFileId,
 }) => {
   const { theme } = React.useContext(ThemeContext);
 
@@ -102,18 +104,10 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
 
   const handleNotifyToBuyer = () => {
     if (notifyToBuyerFlag) {
-      if (_.isNaN(Number(orderId))) {
-        notifyToBuyer({
-          sellerWorkspaceId:
-            selectedPrincipal?.principalWorkspaceId || workspaceId,
-          poFileId: orderId?.toString(),
-        });
-      } else {
-        notifyToBuyer({
-          sellerWorkspaceId: workspaceId,
-          poFileId: orderId?.toString(),
-        });
-      }
+      notifyToBuyer({
+        sellerWorkspaceId: workspaceId,
+        poFileId: poFileId,
+      });
     }
   };
 
@@ -214,7 +208,7 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
                 lines: [
                   {
                     productVariantId: lineData.lines[0]?.productVariantId,
-                    quantity: lineData.lines[0]?.quantity?.toString(),
+                    quantity: lineData.lines[0]?.quantity,
                   },
                 ],
                 discount: payload.discount,

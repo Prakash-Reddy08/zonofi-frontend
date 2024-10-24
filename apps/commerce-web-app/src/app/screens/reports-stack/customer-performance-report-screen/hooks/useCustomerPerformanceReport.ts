@@ -33,7 +33,9 @@ export const useCustomerPerformanceReport = () => {
   const reportColumnConfig = useAppSelector(
     getConfigByTableKey('customerPerformanceReport')
   );
-
+  const [isCustomerDetailsDrawerOpen, setIsCustomerDetailsDrawerOpen] =
+    React.useState(false);
+  const [selectedId, setSelectedId] = React.useState('');
   const [customerPerformanceReportAPI, customerPerformanceReportAPIResponse] =
     useTopCustomersByOrderValueMutation();
   const [
@@ -59,6 +61,12 @@ export const useCustomerPerformanceReport = () => {
     const payload = {
       sellerWorkspaceId: workspaceId,
       sortDirection: sortDirection,
+      orderBy: [
+        {
+          column: sortBy,
+          order: sortDirection,
+        },
+      ],
       searchKey: searchText,
       pageNo: pageNo,
       pageSize: pageSize,
@@ -68,6 +76,8 @@ export const useCustomerPerformanceReport = () => {
       startDate: moment(startDate).format('YYYY-MM-DD').toString(),
       endDate: moment(endDate).format('YYYY-MM-DD').toString(),
     };
+
+    const salesTeamMemberId = appliedSiftFilters?.salesTeamMemberId;
     const pincodes = appliedSiftFilters?.pincode;
     const districts = appliedSiftFilters?.district;
     const states = appliedSiftFilters?.state;
@@ -78,6 +88,7 @@ export const useCustomerPerformanceReport = () => {
         district: districts,
         pinCode: pincodes,
         state: states,
+        salesTeamMemberId: salesTeamMemberId,
       },
     });
   };
@@ -384,5 +395,10 @@ export const useCustomerPerformanceReport = () => {
     summaryData,
     isSearchShow,
     getReportSearchResults,
+    footerData,
+    setIsCustomerDetailsDrawerOpen,
+    isCustomerDetailsDrawerOpen,
+    selectedId,
+    setSelectedId,
   };
 };

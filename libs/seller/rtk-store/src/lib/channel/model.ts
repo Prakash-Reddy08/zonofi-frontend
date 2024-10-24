@@ -173,7 +173,7 @@ export interface ChannelDetails {
   channelName: string;
   linkedWorkspaceId: string;
   accessType: string;
-  profilePic?: string | null;
+  profilePic?: string;
   updatedBy: null;
   emojiId: string;
   description: string;
@@ -222,12 +222,15 @@ export interface ChannelDetails {
   hasLatestDispatch?: boolean;
   dispatchAction?: string;
   threadTags?: ThreadTagListItem[];
+  marketingMessageLimitExhausted?: boolean;
+  optedOut?: boolean;
 }
 
 export interface ThreadTagListItem {
   text: string;
   color: string;
   backgroundColor: string;
+  icon?: string;
 }
 
 export interface CustomerTeam {

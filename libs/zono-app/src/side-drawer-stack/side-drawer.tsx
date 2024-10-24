@@ -32,6 +32,8 @@ import { TouchableOpacity } from 'react-native';
 import { useGetHeaderText } from '../hooks';
 import { titleTruncate } from '@zonofi/common';
 import Icon from 'react-native-easy-icon';
+import { InviteUserType } from '../types';
+import DeviceInfo from 'react-native-device-info';
 
 export const MainSideDrawer: React.FC<DrawerContentComponentProps> = (
   props
@@ -303,7 +305,10 @@ export const MainSideDrawer: React.FC<DrawerContentComponentProps> = (
                   { color: '#B3B9C4', letterSpacing: -0.14 },
                 ]}
               >
-                {Strings.POWERED_BY_ZOTOK}
+                {`${Strings.POWERED_BY_ZOTOK.replace(
+                  'X',
+                  `${DeviceInfo.getVersion()}`
+                )}`}
               </Text>
             )}
             onPress={() => {}}
