@@ -40,18 +40,22 @@ export const CreateNewCampaignScreen: React.FC<
 > = ({ navigation, route }) => {
   const campaignId = route?.params?.id ?? '';
 
-  const [fetchCampaignById, campaignByIdResponse] =
-    useLazyGetCampaignByIdQuery();
-
+  // Redux & State selectors
   const channel = getCurrentChannel(store.getState());
   const useDetails = useAppSelector(getUserData);
-  const { channelName } = channel || {};
-  const { firstName } = useDetails || {};
-
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const workspaceId = useAppSelector(getWorkspaceId);
 
-  const [mediafile, setMediafile] = useState<MediaFile | null>();
+  // Destructuring values from selectors
+  const { channelName } = channel || {};
+  const { firstName } = useDetails || {};
+
+  // Lazy query for fetching campaign details
+  const [fetchCampaignById, campaignByIdResponse] =
+    useLazyGetCampaignByIdQuery();
+
+  // Local state management
+  const [mediafile, setMediafile] = useState<MediaFile | null>(null);
   const [inputs, setInputs] = useState({
     title: '',
     description: '',
@@ -73,6 +77,7 @@ export const CreateNewCampaignScreen: React.FC<
     },
   ]);
 
+  // Fetch campaign details when campaignId is available
   useEffect(() => {
     if (campaignId) {
       fetchCampaignById({
@@ -85,6 +90,7 @@ export const CreateNewCampaignScreen: React.FC<
     }
   }, [campaignId]);
 
+  // Update input fields when campaign data is fetched successfully
   useEffect(() => {
     if (campaignByIdResponse.isSuccess && campaignByIdResponse.data) {
       const { name, description } = campaignByIdResponse.data?.data;
@@ -95,10 +101,14 @@ export const CreateNewCampaignScreen: React.FC<
     }
   }, [campaignByIdResponse]);
 
+  // Handle going back to the previous screen
   const handleGoBack = () => {
-    navigation.canGoBack() && navigation.goBack();
+    if (navigation.canGoBack()) {
+      navigation.goBack();
+    }
   };
 
+  // Handle image upload
   const onUploadImagePress = () => {
     try {
       ImagePicker.openPicker(imagePickerConfig as Options).then((media) => {
@@ -119,6 +129,7 @@ export const CreateNewCampaignScreen: React.FC<
     }
   };
 
+  // Handle campaign type selection
   const onCampaignTypePress = (id: number) => {
     setCampaignTypeData((prevData) =>
       prevData.map((item) => ({
