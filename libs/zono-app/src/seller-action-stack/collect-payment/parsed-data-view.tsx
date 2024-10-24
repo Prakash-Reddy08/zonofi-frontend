@@ -7,17 +7,20 @@ import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import LinearGradient from 'react-native-linear-gradient';
 import moment from 'moment';
+import { formatToIndianCurrency } from '../../helpers';
 
 interface ParsedDataViewProps {
   parsedData: { label: string; value: string }[];
   docActions: DocumentAction[];
   loading?: boolean;
+  parsedSuccess?: boolean;
 }
 
 export const ParsedDataView: FC<ParsedDataViewProps> = ({
   parsedData,
   docActions,
   loading = false,
+  parsedSuccess = false,
 }) => {
   const ShimmerView = createShimmerPlaceholder(LinearGradient);
 
@@ -57,7 +60,8 @@ export const ParsedDataView: FC<ParsedDataViewProps> = ({
                   ]}
                 />
               ))
-          : parsedData.map((item, index) => (
+          : parsedSuccess &&
+            parsedData.map((item, index) => (
               <View key={index}>
                 <Text
                   style={[
@@ -74,9 +78,11 @@ export const ParsedDataView: FC<ParsedDataViewProps> = ({
                     { color: colors['lightTheme'].secondaryBlack },
                   ]}
                 >
-                  {item.label === Strings.AMOUNT_PAID && Strings.RUPEE_SIGN}
-                  {''}
-                  {item.label.includes(Strings.DATE) && item.value !== 'N.A.'
+                  {item.label === Strings.AMOUNT_PAID
+                    ? `${Strings.RUPEE_SIGN} ${formatToIndianCurrency(
+                        item.value
+                      )}`
+                    : item.label.includes(Strings.DATE) && item.value !== 'N.A.'
                     ? moment(item.value).format('DD/MM/YYYY')
                     : item.value}
                 </Text>

@@ -4,6 +4,7 @@ import { View, TouchableOpacity, Alert, Linking } from 'react-native';
 import {
   ACTUAL_HEIGHT,
   ACTUAL_WIDTH,
+  AsyncStorageKeys,
   GradientButton,
   InviteUserType,
   PoweredBy,
@@ -13,6 +14,7 @@ import {
   ZONOAPPROUTES,
   colors,
   globalStyles,
+  storeDataInAsyncStorage,
 } from '@zonofi/zono-app';
 import { useGetLoggedInUserType } from '@zonofi/seller-rtk-store';
 import { RESULTS, requestNotifications } from 'react-native-permissions';
@@ -29,7 +31,8 @@ export const NotificationEnableScreen: React.FC<
   const openSettings = () => {
     Linking.openSettings();
   };
-  const navigate = () => {
+  const navigate = async () => {
+    await storeDataInAsyncStorage('true', AsyncStorageKeys.MAYBELATERPRESSED);
     if (isNotDistributor) {
       //@ts-ignore
       navigation.navigate(ZONOAPPROUTES.SIDE_DRAWER_STACK, {
@@ -67,6 +70,7 @@ export const NotificationEnableScreen: React.FC<
   };
 
   const requestNotificationPermission = async () => {
+    await storeDataInAsyncStorage('true', AsyncStorageKeys.MAYBELATERPRESSED);
     requestNotifications(['alert', 'sound']).then(async ({ status }) => {
       switch (status) {
         case RESULTS.BLOCKED:
