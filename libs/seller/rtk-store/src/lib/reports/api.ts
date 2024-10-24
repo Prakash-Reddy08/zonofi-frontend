@@ -964,6 +964,7 @@ export const reportsApi = Api.injectEndpoints({
           method: 'POST',
           params: arg?.params,
           body: arg?.body,
+          responseHandler: (response) => response.blob(),
         };
       },
     }),

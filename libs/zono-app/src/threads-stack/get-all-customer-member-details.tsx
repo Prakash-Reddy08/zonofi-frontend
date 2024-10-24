@@ -1,6 +1,4 @@
-import {
-  LoggedInUserType,
-} from '@zonofi/seller-rtk-store';
+import { LoggedInUserType } from '@zonofi/seller-rtk-store';
 import { Avatar } from '../common';
 import { Strings } from '../constants';
 import { colors } from '../styles';
@@ -41,11 +39,11 @@ export const generateCustomerMemeberDetails = ({
   const isPrincipalOrIsCfa =
     loggedInUserType === InviteUserType.PRINCIPAL ||
     loggedInUserType === InviteUserType.CFA_LOWER;
-  if (
-    isPrincipalOrIsCfa ||
-    channelRole === AdminType.ADMIN ||
-    channelRole === AdminType.CUSTOMERADMIN
-  ) {
+
+  const roleAdmin =
+    channelRole === AdminType.ADMIN || channelRole === AdminType.CUSTOMERADMIN;
+
+  if (isPrincipalOrIsCfa || roleAdmin) {
     contactDetails = [
       {
         leftIcon: (

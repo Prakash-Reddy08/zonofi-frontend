@@ -182,8 +182,8 @@ export const useDetails = (props: UseDetailsProps) => {
   useEffect(() => {
     if (rolesResponse.isSuccess) {
       const data = rolesResponse?.data?.roles.map((role) => ({
-        id: role.id,
-        name: role.title,
+        id: role?.id,
+        name: role?.title,
       }));
 
       setUserRoleOption(data);
