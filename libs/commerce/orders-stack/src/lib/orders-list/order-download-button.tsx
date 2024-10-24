@@ -47,8 +47,8 @@ export const OrderDownloadButton: React.FC<orderDownloadButton> = ({
                 ? theme.filterButton.selected
                 : theme.filterButton.unselected
               : highlight
-              ? theme.filterButton.selected
-              : theme.filterButton.unselected,
+                ? theme.filterButton.selected
+                : theme.filterButton.unselected,
           ]}
         >
           {fromTable ? (
@@ -57,7 +57,7 @@ export const OrderDownloadButton: React.FC<orderDownloadButton> = ({
               style={{
                 width: 18,
                 height: 18,
-                marginRight: 4,
+                // marginRight: 4,
               }}
             />
           ) : (
@@ -69,8 +69,8 @@ export const OrderDownloadButton: React.FC<orderDownloadButton> = ({
                     ? theme.filter.highlight
                     : theme.filter.highlight
                   : highlight
-                  ? theme.filter.highlight
-                  : theme.filter.highlight,
+                    ? theme.filter.highlight
+                    : theme.filter.highlight,
               }}
             />
           )}

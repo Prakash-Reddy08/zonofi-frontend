@@ -148,7 +148,7 @@ const TransporterVehicleDetails = (props: TransporterVehicleDetailsProps) => {
             name={'transporterName'}
             placeholder="Transporter Name"
             value={dispatchNoteData.transporterName}
-            onBlur={() => {}}
+            onBlur={() => { }}
             startAdornment={getImageIcon(SHARED_SVGS.Truck)}
             inputFieldProps={{
               style: styleInputContainer,
@@ -172,7 +172,7 @@ const TransporterVehicleDetails = (props: TransporterVehicleDetailsProps) => {
                 ? transportVehicle.msg
                 : ''
             }
-            onBlur={() => {}}
+            onBlur={() => { }}
             inputFieldProps={{
               maxLength: 10,
               style: styleInputContainer,
@@ -191,7 +191,7 @@ const TransporterVehicleDetails = (props: TransporterVehicleDetailsProps) => {
           <InputText
             name={'driverName'}
             placeholder="Driver name"
-            onBlur={() => {}}
+            onBlur={() => { }}
             value={dispatchNoteData.driverName}
             startAdornment={getImageIcon(SHARED_SVGS.DriverIcon)}
             inputFieldProps={{
@@ -207,18 +207,18 @@ const TransporterVehicleDetails = (props: TransporterVehicleDetailsProps) => {
           <InputText
             name={'driverPhone'}
             placeholder="Driver phone number"
-            onBlur={() => {}}
+            onBlur={() => { }}
             error={
               dispatchNoteData.driverPhoneNumber !== '' &&
               dispatchNoteData.driverPhoneNumber.length !== 10
             }
             helperText={
               dispatchNoteData.driverPhoneNumber !== '' &&
-              dispatchNoteData.driverPhoneNumber.length !== 10
+                dispatchNoteData.driverPhoneNumber.length !== 10
                 ? 'Please enter valid phone number'
                 : ''
             }
-            startAdornment={getImageIcon(SHARED_SVGS.PhoneIcon)}
+            startAdornment={getImageIcon(SHARED_SVGS.PhoneIconDark)}
             inputFieldProps={{
               style: styleInputContainer,
               value: dispatchNoteData.driverPhoneNumber,

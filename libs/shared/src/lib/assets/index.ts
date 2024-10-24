@@ -193,7 +193,9 @@ import { ReactComponent as otherInfoBlue } from './svgs/otherInfoBlue.svg';
 import DefaultSize from './pngs/default-size.png';
 import AcceptTick from './svgs/acceptTick.svg';
 import Location from './svgs/location-pin.svg';
+import LocationDark from './svgs/location-pin-dark.svg';
 import PhoneIcon from './svgs/phone-icon.svg';
+import PhoneIconDark from './svgs/phone-icon-dark.svg';
 import UserIcon from './svgs/user-icon.svg';
 import UploadFileIcon from './svgs/upload-file.svg';
 import LeftArrow from './svgs/left-arrow.svg';
@@ -445,7 +447,9 @@ export const SHARED_SVGS = {
   detailsBlue,
   otherInfoBlue,
   Location,
+  LocationDark,
   PhoneIcon,
+  PhoneIconDark,
   UserIcon,
   LockIcon,
   UploadFileIcon,
