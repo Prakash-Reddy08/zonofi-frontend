@@ -312,7 +312,9 @@ export const OrderTagModal = React.forwardRef<BottomSheetModal, Props>(
               </Text>
               <TouchableOpacity onPress={onClose} disabled={isTagLoading}>
                 {isTagLoading ? (
-                  <ActivityIndicator />
+                  <ActivityIndicator
+                    color={colors['lightTheme'].brandiesBlue}
+                  />
                 ) : (
                   <Text
                     style={[
