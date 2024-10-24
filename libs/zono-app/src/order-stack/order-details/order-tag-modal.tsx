@@ -14,7 +14,12 @@ import {
   useLazyTagListQuery,
 } from '@zonofi/seller-rtk-store';
 import React, { Ref } from 'react';
-import { ScrollView, TouchableOpacity, View } from 'react-native';
+import {
+  ActivityIndicator,
+  ScrollView,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { Divider } from 'react-native-paper';
 import { SVGS } from '../../assets';
@@ -45,8 +50,17 @@ export const OrderTagModal = React.forwardRef(
 
     const [applyTag, applyTagRes] = useApplyTagMutation();
 
+    const isTagLoading = React.useMemo(
+      () =>
+        fetchTagRes.isFetching ||
+        fetchTagRes.isLoading ||
+        createTagRes.isLoading ||
+        applyTagRes.isLoading,
+      [fetchTagRes, createTagRes, applyTagRes]
+    );
+
     // state variables
-    const searchKey = useAppSelector(getSearchKey);
+    const searchKey = useAppSelector(getSearchKey) || '';
     const userData = useAppSelector(getUserData);
     const workspaceId = useAppSelector(getWorkspaceId);
     const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
@@ -183,13 +197,13 @@ export const OrderTagModal = React.forwardRef(
             (sTag) => sTag.id !== curTagId
           );
           setSelectedTags(filterSTag);
-          setUnSelectedTags((prev) => [curTag, ...prev]);
+          if (curTag) setUnSelectedTags((prev) => [curTag, ...prev]);
         } else {
           const filterUnTag = unSelectedTags.filter(
             (sTag) => sTag.id !== curTagId
           );
           setUnSelectedTags(filterUnTag);
-          setSelectedTags((prev) => [curTag, ...prev]);
+          if (curTag) setSelectedTags((prev) => [curTag, ...prev]);
         }
       }
     }, [applyTagRes]);
@@ -248,6 +262,7 @@ export const OrderTagModal = React.forwardRef(
         snapPoints={snapPoints}
         onBackdropPress={onClose}
         enablePanDownToClose={false}
+        activeOffsetY={[-300, 300]}
       >
         <View
           style={[
@@ -271,11 +286,15 @@ export const OrderTagModal = React.forwardRef(
                 globalStyles.mH20,
               ]}
             >
-              <TouchableOpacity onPress={onClose}>
+              <TouchableOpacity onPress={onClose} disabled={isTagLoading}>
                 <Text
                   style={[
                     globalStyles.ttHovesDemiBold16,
-                    { color: colors['lightTheme'].brandiesBlue },
+                    {
+                      color: isTagLoading
+                        ? colors['lightTheme'].grey
+                        : colors['lightTheme'].brandiesBlue,
+                    },
                   ]}
                 >
                   {Strings.CLOSE}
@@ -291,15 +310,19 @@ export const OrderTagModal = React.forwardRef(
               >
                 {Strings.ADD_TAG}
               </Text>
-              <TouchableOpacity onPress={onClose}>
-                <Text
-                  style={[
-                    globalStyles.ttHovesDemiBold16,
-                    { color: colors['lightTheme'].brandiesBlue },
-                  ]}
-                >
-                  {Strings.DONE}
-                </Text>
+              <TouchableOpacity onPress={onClose} disabled={isTagLoading}>
+                {isTagLoading ? (
+                  <ActivityIndicator />
+                ) : (
+                  <Text
+                    style={[
+                      globalStyles.ttHovesDemiBold16,
+                      { color: colors['lightTheme'].brandiesBlue },
+                    ]}
+                  >
+                    {Strings.DONE}
+                  </Text>
+                )}
               </TouchableOpacity>
             </View>
             <AnimatedSearchBar
