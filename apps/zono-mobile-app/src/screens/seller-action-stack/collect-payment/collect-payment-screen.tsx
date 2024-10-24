@@ -41,17 +41,22 @@ export const CollectPaymentScreen: FC<
     createPaymentTransactionLoading,
     collectPaymentModalRef,
     handleUploadPic,
+    parsedSuccess,
   } = useCollectPaymentDetails(fileSource, contentType);
 
   const documentActions = [
-    {
-      icon: <SVGS.FirmEdit />,
-      label: Strings.EDIT,
-      onPress: () => editPaymentDataModalRef.current?.present(),
-      style: [globalStyles.mT4, globalStyles.mB20],
-      textStyle: [globalStyles.mL2],
-      disable: isLoading,
-    },
+    ...(parsedSuccess
+      ? [
+          {
+            icon: <SVGS.FirmEdit />,
+            label: Strings.EDIT,
+            onPress: () => editPaymentDataModalRef.current?.present(),
+            style: [globalStyles.mT4, globalStyles.mB20],
+            textStyle: [globalStyles.mL2],
+            disable: isLoading,
+          },
+        ]
+      : []),
     {
       icon: (
         <Icon
@@ -111,6 +116,7 @@ export const CollectPaymentScreen: FC<
             parsedData={parsedData}
             docActions={documentActions}
             loading={isLoading}
+            parsedSuccess={parsedSuccess}
           />
         </ScrollView>
       </View>

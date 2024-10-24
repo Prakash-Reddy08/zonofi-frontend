@@ -93,6 +93,7 @@ export const useCollectPaymentDetails = (
   const [uploadedFiles, setUploadedFiles] = useState<any | null>(null);
   const [parsedData, setParsedData] = useState<PaymentEditableData[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [parsedSuccess, setIsParsedSuccess] = useState(false);
   const [parsedPaymentDetails, setParsedPaymentDetails] =
     useState<ParsedPaymentDetails | null>(null);
   const [creatPaymentLoader, setCreatPaymentLoader] = useState(false);
@@ -197,6 +198,7 @@ export const useCollectPaymentDetails = (
     );
 
     if (!isInvalidResponse) {
+      setIsParsedSuccess(true);
       const { paymentMode = '', paymentType = '' } = res;
       setSelectedPaymentMode(paymentMode);
       dispatch(
@@ -210,6 +212,7 @@ export const useCollectPaymentDetails = (
 
   const onError = () => {
     setIsLoading(false);
+    setIsParsedSuccess(false);
     setParsedPaymentDetails(defaultParsedPaymentDetails);
     dispatch(
       showToast({
@@ -242,9 +245,7 @@ export const useCollectPaymentDetails = (
     },
     {
       label: Strings.AMOUNT_PAID,
-      value: getValueOrNA(
-        formatToIndianCurrency(String(parsedPaymentDetails?.amountPaid))
-      ),
+      value: getValueOrNA(String(parsedPaymentDetails?.amountPaid)),
       keyboardType: InputKeyboardType.PHONE,
       prefix: Strings.RUPEE_SIGN,
     },
@@ -408,8 +409,8 @@ export const useCollectPaymentDetails = (
           payload.paymentMode = value?.toLowerCase();
           break;
         case Strings.AMOUNT_PAID:
-          payload.amountPaid = parseFloat(value) || 0;
-          payload.allocatedAmount = parseFloat(value) || 0;
+          payload.amountPaid = Number(value.replace(/,/g, '')) || 0;
+          payload.allocatedAmount = Number(value.replace(/,/g, '')) || 0;
           break;
         case Strings.CURRENCY_CODE:
           payload.currencyCode = value;
@@ -430,7 +431,7 @@ export const useCollectPaymentDetails = (
           payload.bankAccountNumber = value;
           break;
         case Strings.PAYMENT_DATE:
-          payload.paymentDate = `${value}.000Z`;
+          payload.paymentDate = moment(value).utc().toISOString();
           break;
         case Strings.INSTRUMENT_NUMBER:
           if (value) {
@@ -537,7 +538,6 @@ export const useCollectPaymentDetails = (
 
       // Prepare payload
       const payload = createPaymentPayload();
-
       // Validate required fields
       const validationErrors = validatePaymentPayload(payload);
       if (validationErrors.length) {
@@ -594,5 +594,6 @@ export const useCollectPaymentDetails = (
     createPaymentTransactionLoading: creatPaymentLoader,
     collectPaymentModalRef,
     handleUploadPic,
+    parsedSuccess,
   };
 };

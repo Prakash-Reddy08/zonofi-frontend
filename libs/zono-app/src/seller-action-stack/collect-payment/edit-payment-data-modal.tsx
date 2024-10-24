@@ -17,6 +17,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { PaymentEditableData } from '@zonofi/seller-rtk-store';
 import { isEmpty, isUndefined } from 'lodash';
 import moment from 'moment';
+import { formatToIndianCurrency } from '../../helpers';
 
 interface EditPaymentDataModalProps {
   onLeftTextPress: () => void;
@@ -213,18 +214,18 @@ export const EditPaymentDataModal = React.forwardRef(
                   const errorMessage = isError ? errors[index] : null;
 
                   if (item.label === Strings.PAYMENT_MODE) {
+                    const validSelectedMode =
+                      !isUndefined(selectedPaymentMode) ||
+                      !isEmpty(selectedPaymentMode) ||
+                      selectedPaymentMode === 'N.A.';
+
                     return (
                       <View key={index}>
                         <AnimatedPicker
                           key={index}
                           dataList={paymentModeList}
                           selectedValue={
-                            isUndefined(selectedPaymentMode) ||
-                            isEmpty(selectedPaymentMode) ||
-                            selectedPaymentMode === 'N.A.' ||
-                            selectedPaymentMode === ''
-                              ? 'Select Mode'
-                              : selectedPaymentMode
+                            validSelectedMode ? selectedPaymentMode : ''
                           }
                           onValueChange={(itemValue) => {
                             setErrors({});
@@ -256,18 +257,21 @@ export const EditPaymentDataModal = React.forwardRef(
                       </View>
                     );
                   } else if (item.label.includes(Strings.DATE)) {
+                    const validDate =
+                      !isEmpty(dates[index]) && dates[index] !== 'N.A.';
+
                     return (
                       <View key={index}>
                         <AnimatedDatePicker
                           key={index}
                           title={` ${item.label} `}
                           dateValue={
-                            dates[index] ||
-                            moment(item.value).format('DD/MM/YYYY')
+                            validDate
+                              ? moment(dates[index]).format('DD/MM/YYYY')
+                              : ''
                           }
                           disabled={
                             item.label === Strings.PAYMENT_DATE &&
-                            !isUndefined(item?.value) &&
                             !isEmpty(item?.value) &&
                             item?.value !== 'N.A.'
                           }
@@ -279,9 +283,7 @@ export const EditPaymentDataModal = React.forwardRef(
                           visible={
                             visibleDatePicker && selectedDateItemIndex === index
                           }
-                          date={
-                            dates[index] ? new Date(dates[index]) : undefined
-                          }
+                          date={validDate ? new Date(dates[index]) : undefined}
                           onDismissSingle={onDismissSingle}
                           onConfirmSingle={onConfirmSingle}
                           containerStyle={
@@ -316,9 +318,10 @@ export const EditPaymentDataModal = React.forwardRef(
                           ref={inputRef}
                           editable={true}
                           value={
-                            item?.value === 'N.A.' ||
-                            item?.value === 'undefined'
+                            item?.value === 'N.A.' || isUndefined(item?.value)
                               ? ''
+                              : item.label === Strings.AMOUNT_PAID
+                              ? formatToIndianCurrency(item?.value)
                               : item?.value
                           }
                           label={` ${item?.label} `}

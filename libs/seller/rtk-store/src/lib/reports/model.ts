@@ -505,6 +505,12 @@ export interface OrderSummaryReportDownloadReq {
     // "2023-06-26"
     startDate: string;
     endDate: string;
+
+    inviteIds: string[];
+    salesmenIds: string[];
+    productVariantIds: string[];
+    cfaIds: string[];
+    tags: string[];
   };
 }
 
@@ -750,8 +756,11 @@ export interface CustomerReportDownloadRequest {
     order?: string;
   }[];
   filters?: {
-    range?: number;
-  }[];
+    state?: [];
+    district?: [];
+    pinCode?: [];
+    salesTeamMemberId?: [];
+  };
 }
 
 export interface PaymentsReportDownloadRequest {
@@ -939,8 +948,9 @@ export interface SalesTeamCheckinReportDownloadRequest {
   pageSize: number;
   format: string;
   filters: {
-    range: number;
-  }[];
+    customerIds: string[];
+    teamMemberIds: string[];
+  };
 }
 
 export interface PaymentsReportRequest {
@@ -955,8 +965,8 @@ export interface PaymentsReportRequest {
     order: string;
   }[];
   filters?: {
-    customerName?: string[];
-    paymentStatus?: string[];
+    customerId?: string[];
+    status?: string[];
     orderNumber?: string[];
   };
 }
@@ -1045,4 +1055,25 @@ export interface OrderDetailsReportFilterRequest {
     sellerWorkspaceId: string;
   };
   filterScreen: SiftScreenEnum;
+}
+
+export interface SupplyTrackerReportDownloadRequest {
+  params?: any;
+  body: {
+    startDate: string;
+    endDate: string;
+    sellerWorkspaceId: string;
+    isSeller: boolean;
+    pageSize: number;
+    pageNumber: number;
+    orderBy?: SupplyTrackerReportDownloadOrderBy[];
+    format: string;
+    cfaIds: string[];
+    slot: string[];
+  };
+}
+
+export interface SupplyTrackerReportDownloadOrderBy {
+  column: string;
+  order: string;
 }

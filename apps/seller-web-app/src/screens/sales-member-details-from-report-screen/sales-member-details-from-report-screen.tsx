@@ -1,26 +1,27 @@
+import React from 'react';
 import {
   ReportHeader,
   ReportType,
   ReportsBaseLayout,
 } from '@zonofi/commerce-reports-stack';
-import React, { useContext } from 'react';
 import {
   ActivityView,
   MapView,
   useActivityTab,
   useGoogleMap,
 } from '@zonofi/seller-components';
-import { useSalesLeaderboardReport } from '../sales-leaderboard-report-screen/hooks/useSalesLeaderboardReport';
-export const SalesMemberDetailsFromReportScreen = () => {
+
+export const SalesMemberDetailsFromReportScreen:React.FC = () => {
   const activityData = useActivityTab();
   const mapData = useGoogleMap();
-  const { lastUpdatedAt } = useSalesLeaderboardReport();
+  console.log('coming here')
+
   return (
     <ReportsBaseLayout>
       <ReportHeader
-        lastUpdateAt={lastUpdatedAt}
-        reportType={ReportType.CUSTOMER_PERFORMANCE_REPORT}
-        reportHeadingLabel={'Customer Analysis Report'}
+        lastUpdateAt={''}
+        reportType={ReportType.SALES_LEADERBOARD_REPORT}
+        reportHeadingLabel={'Sales Team Activity'}
         isSalesMemberDetails={true}
       />
       <div
