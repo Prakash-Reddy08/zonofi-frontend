@@ -1,8 +1,9 @@
 import React from 'react';
 import { View, TouchableOpacity } from 'react-native';
-import { globalStyles, colors, Text } from '@zonofi/zono-app';
-import { Strings } from '@zonofi/zono-app';
 import Icon from 'react-native-easy-icon';
+import { colors, globalStyles } from '../../styles';
+import { Strings } from '../../constants';
+import { Text } from '../../common';
 
 interface CreateCompaignProductsProps {
   onAddProducts: () => void;

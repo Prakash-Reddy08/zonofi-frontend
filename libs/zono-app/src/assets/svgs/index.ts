@@ -292,8 +292,10 @@ import ExternalLinkXS from './external_link_xs.svg';
 import DangerXS from './danger_xs.svg';
 import PaymentActivity from './payment_activity.svg';
 import LocationBlueXS from './location-blue-xs.svg';
+import UploadImage from './upload-image.svg';
 
 export const SVGS = {
+  UploadImage: UploadImage,
   MoneyBag: MoneyBag,
   IconCash: IconCash,
   IconProduct: IconProduct,

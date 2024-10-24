@@ -92,6 +92,8 @@ export const CreateNewCampaignScreen: React.FC<
           onUploadImage={() => {}}
         />
 
+        {/* CAMPAIGN TYPE */}
+
         {/* PRODUCTS IN CAMPAIGN */}
         <CreateCompaignProducts onAddProducts={() => {}} />
       </View>

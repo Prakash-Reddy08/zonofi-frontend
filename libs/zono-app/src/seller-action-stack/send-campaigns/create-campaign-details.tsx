@@ -1,8 +1,10 @@
 import React from 'react';
-import { View, TextInput, TouchableOpacity } from 'react-native';
-import { globalStyles, colors, Text } from '@zonofi/zono-app';
-import { Strings } from '@zonofi/zono-app';
+import { View, TextInput, TouchableOpacity, ScrollView } from 'react-native';
+import { colors, globalStyles } from '../../styles';
 import { Divider } from 'react-native-paper';
+import { Strings } from '../../constants';
+import { Text } from '../../common';
+import { SVGS } from '../../assets';
 
 interface CreateCampaignDetailsProps {
   userName: string;
@@ -49,8 +51,20 @@ export const CreateCampaignDetails: React.FC<CreateCampaignDetailsProps> = ({
     },
   ];
 
+  const options = [
+    {
+      id: 1,
+      text: 'Know More',
+    },
+    {
+      id: 2,
+      text: Strings.MAY_BE_LATER,
+      bottom: globalStyles.borderRdBottom12,
+    },
+  ];
+
   return (
-    <View>
+    <ScrollView>
       <Text
         style={[
           globalStyles.ttHovesDemiBold10,
@@ -95,9 +109,11 @@ export const CreateCampaignDetails: React.FC<CreateCampaignDetailsProps> = ({
               },
             ]}
           >
+            <SVGS.UploadImage />
             <Text
               style={[
                 globalStyles.ttHovesMedium14,
+                globalStyles.mT10,
                 { color: colors['lightTheme'].blueRibbon },
               ]}
             >
@@ -134,7 +150,7 @@ export const CreateCampaignDetails: React.FC<CreateCampaignDetailsProps> = ({
               style={[
                 globalStyles.ttHovesRegular16,
                 globalStyles.mT8,
-                globalStyles.mB12,
+                globalStyles.mB10,
                 { color: colors['lightTheme'].textSecondaryGRey },
               ]}
             >
@@ -145,25 +161,28 @@ export const CreateCampaignDetails: React.FC<CreateCampaignDetailsProps> = ({
         <Divider style={[globalStyles.divider]} />
       </View>
 
-      <TouchableOpacity
-        onPress={onGetQuotation}
-        activeOpacity={0.7}
-        style={[
-          globalStyles.borderRdBottom12,
-          globalStyles.pV18,
-          globalStyles.alCentJcCenter,
-          { backgroundColor: colors['lightTheme'].white },
-        ]}
-      >
-        <Text
-          style={[
-            globalStyles.ttHovesMedium16,
-            { color: colors['lightTheme'].brandiesBlue },
-          ]}
-        >
-          {Strings.GET_QUOTATION}
-        </Text>
-      </TouchableOpacity>
-    </View>
+      {options.map((option, index) => (
+        <React.Fragment key={option.id}>
+          <View
+            style={[
+              option?.bottom,
+              globalStyles.pV18,
+              globalStyles.alCentJcCenter,
+              { backgroundColor: colors['lightTheme'].white },
+            ]}
+          >
+            <Text
+              style={[
+                globalStyles.ttHovesMedium16,
+                { color: colors['lightTheme'].brandiesBlue },
+              ]}
+            >
+              {option.text}
+            </Text>
+          </View>
+          {index === 0 && <Divider style={[globalStyles.divider]} />}
+        </React.Fragment>
+      ))}
+    </ScrollView>
   );
 };
