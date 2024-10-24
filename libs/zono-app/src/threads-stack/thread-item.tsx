@@ -101,9 +101,10 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({
     getChannelDetails(data.id);
   }, [data.id]);
 
-  return isLoading ? (
-    <ThreadItemLoader />
-  ) : (
+  //  isLoading ? (
+  //   <ThreadItemLoader />
+  // ) :
+  return (
     <Pressable
       style={[
         globalStyles.flexRowAlCenterJcSpaceBetn,
@@ -205,12 +206,7 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({
             )}
           </View>
           {threadTags.length > 0 && (
-            <View
-              style={[
-                globalStyles.flexRow,
-                globalStyles.gap4,
-              ]}
-            >
+            <View style={[globalStyles.flexRow, globalStyles.gap4]}>
               {threadTags
                 .slice(0, 3)
                 .map(({ backgroundColor, color, text, icon: Icon }, index) => (

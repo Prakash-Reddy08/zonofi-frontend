@@ -63,10 +63,10 @@ export const ThreadsView: React.FC<ThreadsViewProps> = ({
   );
 
   const distThreadsList = useMemo(() => {
-    const customerData = customerThreads.length
+    const customerData = customerThreads?.length
       ? [
           {
-            title: `${customerThreads.length} ${Strings.PRINCIPALS}`,
+            title: `${customerThreads?.length} ${Strings.PRINCIPALS}`,
             data: customerThreads.sort(
               (a, b) =>
                 Number(b.latestMessageTimeToken || '0') -
@@ -76,10 +76,10 @@ export const ThreadsView: React.FC<ThreadsViewProps> = ({
         ]
       : [];
 
-    const threadData = threads.length
+    const threadData = threads?.length
       ? [
           {
-            title: `${threads.length} ${Strings.THREADS}`,
+            title: `${threads?.length} ${Strings.THREADS}`,
             data: threads.sort(
               (a, b) =>
                 Number(b.latestMessageTimeToken || '0') -
@@ -96,17 +96,17 @@ export const ThreadsView: React.FC<ThreadsViewProps> = ({
     () => ({
       [ChannelTypeEnum.CUSTOMERTHREAD]: {
         headerText: Strings.CUSTOMERS,
-        unreadCount: customerThreads?.filter((x) => x.unreadCount > 0).length,
+        unreadCount: customerThreads?.filter((x) => x.unreadCount > 0)?.length,
         data: customerThreads,
       },
       [ChannelTypeEnum.ISSUETHREAD]: {
         headerText: Strings.ISSUES,
-        unreadCount: issueThreads?.filter((x) => x.unreadCount > 0).length,
+        unreadCount: issueThreads?.filter((x) => x.unreadCount > 0)?.length,
         data: issueThreads,
       },
       [ChannelTypeEnum.GROUPTHREAD]: {
         headerText: Strings.GROUPS,
-        unreadCount: groupThreads?.filter((x) => x.unreadCount > 0).length,
+        unreadCount: groupThreads?.filter((x) => x.unreadCount > 0)?.length,
         data: groupThreads,
       },
       [ChannelTypeEnum.PRINCIPAL]: {

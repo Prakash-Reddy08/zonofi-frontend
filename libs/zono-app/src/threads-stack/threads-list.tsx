@@ -5,9 +5,9 @@ import { RefreshControl, View } from 'react-native';
 import { Divider } from 'react-native-paper';
 import { colors, globalStyles } from '../styles';
 import { ThreadItem } from './thread-item';
-import { EmptyStateView, Text } from '../common';
+import { EmptyStateView, ListShimmerLoader, Text } from '../common';
 import { SVGS } from '../assets';
-import { Strings } from '../constants';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../constants';
 import { ClosedThreadActionHeader } from './closed-thread-action-header';
 
 interface ThreadsListProps {
@@ -53,7 +53,13 @@ export const ThreadsList: React.FC<ThreadsListProps> = ({
       Number(a.latestMessageTimeToken || '0')
   );
 
-  return (
+  return isLoading ? (
+    <ListShimmerLoader
+      paddingTop={10}
+      height={ACTUAL_HEIGHT * 0.1}
+      width={ACTUAL_WIDTH * 0.9}
+    />
+  ) : (
     <FlashList
       data={threadsData}
       estimatedItemSize={180}
