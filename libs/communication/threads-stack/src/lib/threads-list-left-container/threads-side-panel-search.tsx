@@ -26,6 +26,8 @@ import {
   ThreadSearchView,
 } from '../thread-search-view';
 import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
+import { color } from '@mui/system';
+import { black } from 'react-native-paper/lib/typescript/styles/colors';
 
 export const ThreadsSidePanelSearch: React.FunctionComponent = () => {
   const { theme } = React.useContext(ThemeContext);
@@ -251,9 +253,12 @@ export const ThreadsSidePanelSearch: React.FunctionComponent = () => {
           flex: 1,
           marginLeft: 16,
           width: 'auto',
-          background: '#ECF0F4',
+          background: 'FFF',
           margin: 10,
-          borderRadius: 20,
+          border: '0px solid black',
+          borderRadius: 6,
+          borderColor: '#5281B0',
+          borderWidth: 1,
         }}
         className="comms-font-size-regular"
         disableUnderline={true}
@@ -261,7 +266,7 @@ export const ThreadsSidePanelSearch: React.FunctionComponent = () => {
         onChange={(e) => {
           setSearchText(e.target.value);
         }}
-        sx={{ ...theme.fontConfig.regular, color: '#808285' }}
+        sx={{ ...theme.fontConfig.semiBold, color: '#rgb(36, 43, 53)'}}
         placeholder="Search"
         startAdornment={
           <InputAdornment
@@ -286,7 +291,7 @@ export const ThreadsSidePanelSearch: React.FunctionComponent = () => {
         }
         onFocus={() => setShowSearchBar(true)}
         onBlur={() => setShowSearchBar(false)}
-        inputProps={{ style: { height: '32px' } }}
+        inputProps={{ style: { height: '32px', padding: '2px 0', ...theme.fontConfig.semiBold, color: '#rgb(36, 43, 53)', fontSize: '14px' } }}
       />
       {searchText && <ThreadSearchView searchViewObj={AllThreadDetails} />}
 

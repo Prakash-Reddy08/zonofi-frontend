@@ -453,7 +453,7 @@ export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
                           }}
                         >
                           <img
-                            src={SHARED_SVGS.AssignTeamMemberIcon}
+                            src={SHARED_SVGS.AddMember}
                             width={27}
                             height={27}
                             style={{ marginRight: 6 }}
