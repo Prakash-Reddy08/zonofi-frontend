@@ -85,7 +85,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
   const [keyboardItemMetaData, setKeyboardItemMetaData] =
     useState<KeyboardItemMetaData>({
       keyboardAction: KeyboardAction.null,
-      keyboardCallback: () => {},
+      keyboardCallback: () => { },
       keyboardActiveIndex: -1,
       itemIndex: -1,
     });
@@ -462,6 +462,7 @@ const styles = EStyleSheet.create({
     borderRadius: 6,
     // paddingVertical: 8,
     paddingHorizontal: 10,
+    paddingLeft: 0,
     justifyContent: 'space-between',
     alignItems: 'center',
   },

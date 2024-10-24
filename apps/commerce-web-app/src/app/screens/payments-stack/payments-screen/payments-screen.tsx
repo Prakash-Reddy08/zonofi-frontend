@@ -84,8 +84,8 @@ export const PaymentsScreen: React.FC = () => {
     loggedInUserType === 'principal'
       ? 'principal'
       : loggedInUserType === 'cfa'
-      ? 'cfa'
-      : 'customer';
+        ? 'cfa'
+        : 'customer';
 
   useEffect(() => {
     if (paymentsResponse?.data && paymentsResponse?.isSuccess) {
@@ -184,13 +184,13 @@ export const PaymentsScreen: React.FC = () => {
     const requestObject = {
       endDate: !_.isEmpty(selectedDateFilters)
         ? `${moment(dateSelectionRange?.endDate, 'DD/MM/YYYY').format(
-            'YYYY-MM-DD'
-          )} 23:59:59`
+          'YYYY-MM-DD'
+        )} 23:59:59`
         : endDate,
       startDate: !_.isEmpty(selectedDateFilters)
         ? `${moment(dateSelectionRange?.startDate, 'DD/MM/YYYY').format(
-            'YYYY-MM-DD'
-          )} 00:00:00`
+          'YYYY-MM-DD'
+        )} 00:00:00`
         : startDate,
       pageNo: pageNo,
       pageSize: pageSize,
@@ -258,9 +258,9 @@ export const PaymentsScreen: React.FC = () => {
     const path =
       loggedInUserType === 'distributor'
         ? CUSTOMER_COMMERCE_APP_ROUTES?.PAYMENTS_VIEW_DETAILS.method(
-            id,
-            selectedPrincipalName
-          )
+          id,
+          selectedPrincipalName
+        )
         : CFA_COMMERCE_ROUTES_VARIABLES.PAYMENT_VIEW_DETAILS(id);
     navigate(path, {
       state: {
@@ -308,15 +308,15 @@ export const PaymentsScreen: React.FC = () => {
                     justifyContent: 'center',
                     alignItems: 'center',
                     marginRight: 4,
-                    paddingBottom: 0.3,
-                    height: 20,
-                    width: 20,
+                    paddingBottom: 2,
+                    height: 24,
+                    width: 24,
                   }}
                 >
                   <CustomSvg
                     svg={SVGS.Download}
-                    height={12.5}
-                    width={12.5}
+                    height={14}
+                    width={14}
                     colors={{
                       fill: '#fff',
                     }}

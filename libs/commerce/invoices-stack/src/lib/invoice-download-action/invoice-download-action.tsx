@@ -309,12 +309,12 @@ export const InvoiceDownloadAction: React.FC<Props> = ({
             ) : (
               <Image
                 source={{
-                  uri: isDisable ? SVGS.DownloadGrey : SVGS.DownloadBlue,
+                  uri: isDisable ? SVGS.DownloadGrey : SVGS.DownloadPath,
                 }}
                 style={[
                   {
-                    height: 17,
-                    width: 17,
+                    height: 18,
+                    width: 18,
                   },
                 ]}
               />

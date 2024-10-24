@@ -27,6 +27,7 @@ const getImageIcon = (src: string, marginLeft?: string, size?: string) => {
 };
 const Destination = (props: DestinationProps) => {
   const { dispatchNoteData, onChange } = props;
+  const [isFocused, setIsFocused] = useState(false);
   const { theme } = useContext(ThemeContext);
   const [showDestination, setDestination] = React.useState(false);
   const [pincode, setPincode] = useState('');
@@ -98,7 +99,7 @@ const Destination = (props: DestinationProps) => {
             name={'City'}
             placeholder="City Name"
             value={dispatchNoteData.city}
-            onBlur={() => {}}
+            onBlur={() => { }}
             startAdornment={getImageIcon(SHARED_SVGS.CityIcon)}
             inputFieldProps={{
               style: styleInputContainer,
@@ -114,7 +115,7 @@ const Destination = (props: DestinationProps) => {
             name={'pincode'}
             placeholder="Pincode"
             value={dispatchNoteData.pincode}
-            onBlur={() => {}}
+            onBlur={() => { }}
             startAdornment={getImageIcon(SHARED_SVGS.Pincode)}
             error={pincode !== '' && !pincodeData.status}
             helperText={
@@ -136,13 +137,16 @@ const Destination = (props: DestinationProps) => {
             style={{
               display: 'flex',
               gap: '4px',
-              border: '1px solid #626F86',
+              border: isFocused ? '1px solid rgb(51, 167, 232)' : '1px solid #626F86',
               borderRadius: '4px',
               padding: '6px 8px',
               marginTop: '8px',
             }}
+            onFocus={() => setIsFocused(true)}
+            onBlur={() => setIsFocused(false)}
+            tabIndex={0} // Make div focusable to track focus/blur events
           >
-            {getImageIcon(SHARED_SVGS.Location, '0px')}
+            {getImageIcon(SHARED_SVGS.LocationDark, '0px')}
             <InputTextArea
               placeholder="Please Provide Address"
               maxRows={1}
