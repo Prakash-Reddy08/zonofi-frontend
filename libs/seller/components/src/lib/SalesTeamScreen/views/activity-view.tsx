@@ -1,5 +1,5 @@
 import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
-import React, { useContext, useEffect, useRef, useState } from 'react';
+import React, { useContext } from 'react';
 import { SalesTeamDatePicker } from '../components/sales-team-date-picker';
 import moment from 'moment';
 import TimeLine from './timeline';
@@ -91,14 +91,14 @@ export const ActivityView = (props: ActivityViewProps) => {
         }}
       >
         {!isEmpty(userClockInData) ? (
-          userClockInData.map((data, index) => (
+          userClockInData?.map((data, index) => (
             <li>
               <ul>
                 <ListSubheader className="user-activity-list-sub-header">
                   <div className="visited-card-date">
                     <div
                       style={{ width: '100%', border: '1px solid #DFE0E0' }}
-                      data-date={moment(data.date).format('DD MMM YYYY')}
+                      data-date={moment(data?.date).format('DD MMM YYYY')}
                     />
                     <span
                       style={{
@@ -126,15 +126,15 @@ export const ActivityView = (props: ActivityViewProps) => {
                       isEmpty(data.dayActivity[0]?.clockIn)
                         ? '-'
                         : moment(
-                            data.dayActivity[0].clockIn,
+                            data.dayActivity[0]?.clockIn,
                             'HH:mm:ss'
                           ).format('hh:mm A')
                     }
                     clockOutTime={
-                      isEmpty(data.dayActivity.at(-1).clockOut)
+                      isEmpty(data.dayActivity.at(-1)?.clockOut)
                         ? '-'
                         : moment(
-                            data.dayActivity.at(-1).clockOut,
+                            data.dayActivity.at(-1)?.clockOut,
                             'HH:mm:ss'
                           ).format('hh:mm A')
                     }
