@@ -27,7 +27,7 @@ export const SendCampaignScreen: React.FC<
   SellerActionStackNavProps<'SendCampaignScreen'>
 > = ({ navigation }) => {
   const channel = getCurrentChannel(store.getState());
-  const selectedPrincipal2 = useAppSelector(getSelectedPrincipalAccount);
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const workspaceId = useAppSelector(getWorkspaceId);
   const { channelName } = channel || {};
 
@@ -38,8 +38,7 @@ export const SendCampaignScreen: React.FC<
   useEffect(() => {
     fetchCampaigns({
       workspaceId,
-      sellerWorkspaceId:
-        selectedPrincipal2?.principalWorkspaceId || workspaceId,
+      sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
     });
   }, []);
 
@@ -54,7 +53,14 @@ export const SendCampaignScreen: React.FC<
   };
 
   const onCreateNewCampaign = () => {
+    //@ts-ignore
     navigation.navigate(ZONOAPPROUTES.CREATE_NEW_CAMPAIGN__SCREEN);
+  };
+
+  const onCampaignItemPress = (item: CampaignItem) => {
+    navigation.navigate(ZONOAPPROUTES.CREATE_NEW_CAMPAIGN__SCREEN, {
+      id: item?.id,
+    });
   };
 
   return (
@@ -82,6 +88,7 @@ export const SendCampaignScreen: React.FC<
         <SendCampaignList
           data={campaignData ?? []}
           onCreateCampaign={onCreateNewCampaign}
+          onCampaignItemPress={onCampaignItemPress}
         />
       )}
 

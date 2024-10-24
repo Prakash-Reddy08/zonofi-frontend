@@ -16,7 +16,7 @@ import moment from 'moment';
 interface CampaignItemProps {
   item: CampaignItem;
   index: number;
-  onCampaignItemPress: (id: string) => void;
+  onCampaignItemPress: (item: CampaignItem) => void;
 }
 
 export const CampaignItemView: React.FC<CampaignItemProps> = ({
@@ -26,7 +26,7 @@ export const CampaignItemView: React.FC<CampaignItemProps> = ({
   return (
     <TouchableOpacity
       activeOpacity={0.7}
-      onPress={() => onCampaignItemPress(item?.id)}
+      onPress={() => onCampaignItemPress(item)}
       style={[
         globalStyles.mH16,
         globalStyles.mB8,

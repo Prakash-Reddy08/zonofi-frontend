@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import {
   ACTUAL_WIDTH,
@@ -12,24 +12,57 @@ import {
 } from '@zonofi/zono-app';
 import {
   getCurrentChannel,
+  getSelectedPrincipalAccount,
   getUserData,
+  getWorkspaceId,
   store,
   useAppSelector,
+  useLazyGetCampaignByIdQuery,
 } from '@zonofi/seller-rtk-store';
 import { SellerActionStackNavProps } from '../../../navigation';
 
 export const CreateNewCampaignScreen: React.FC<
   SellerActionStackNavProps<'CreateNewCampaignScreen'>
-> = ({ navigation }) => {
+> = ({ navigation, route }) => {
+  const campaignId = route?.params?.id ?? '';
+
+  const [fetchCampaignById, campaignByIdResponse] =
+    useLazyGetCampaignByIdQuery();
+
   const channel = getCurrentChannel(store.getState());
   const useDetails = useAppSelector(getUserData);
   const { channelName } = channel || {};
   const { firstName } = useDetails || {};
 
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+  const workspaceId = useAppSelector(getWorkspaceId);
+
   const [inputs, setInputs] = useState({
     title: '',
     description: '',
   });
+
+  useEffect(() => {
+    if (campaignId) {
+      fetchCampaignById({
+        workspaceId,
+        sellerWorkspaceId:
+          selectedPrincipal?.principalWorkspaceId || workspaceId,
+        campaignId: campaignId,
+        customerId: channel?.customerId ?? '',
+      });
+    }
+  }, [campaignId]);
+
+  useEffect(() => {
+    if (campaignByIdResponse.isSuccess && campaignByIdResponse.data) {
+      const { name, description } = campaignByIdResponse.data?.data;
+      setInputs({
+        title: name,
+        description: description,
+      });
+    }
+  }, [campaignByIdResponse]);
 
   const handleGoBack = () => {
     navigation.canGoBack() && navigation.goBack();
