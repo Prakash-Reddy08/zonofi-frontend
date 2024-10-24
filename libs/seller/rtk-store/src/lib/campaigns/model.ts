@@ -6,7 +6,6 @@ export interface CreateCampaignRequest {
   body: any;
 }
 
-
 interface MessageBody {
   name: string;
   description: string;
@@ -15,7 +14,7 @@ interface MessageBody {
 interface Message {
   message: string;
   method: string;
-  body: MessageBody
+  body: MessageBody;
 }
 export interface CampaignItem {
   id: string;
@@ -33,7 +32,7 @@ export interface CampaignItem {
 export interface CreateCampaignResponse {
   statusCode: number;
   message: Message | string;
-  data : CampaignItem;
+  data: CampaignItem;
 }
 
 export interface CampaignListRequest {
@@ -58,7 +57,6 @@ export interface campaginAsset {
     y: number;
   };
 }
-
 
 export interface CampaignListResponse {
   statusCode: number;
@@ -91,7 +89,6 @@ export interface UpdateCampaignRequest {
   sellerWorkspaceId: string;
   body: UpdateCampaignBodyRequest;
 }
-
 
 interface User {
   firstName: string;
@@ -136,11 +133,18 @@ export interface SendChannelCampaignRequest {
     conversation: Conversation;
     chnType: string;
     _v: number;
-    source: string
+    source: string;
   };
   channelId: string;
 }
 
-export interface SendChannelCampaignResponse {
-  
+export interface SendChannelCampaignResponse {}
+
+export interface CampaignType {
+  id: number;
+  title: string;
+  description: string;
+  selected: boolean;
+  first?: boolean;
+  last?: boolean;
 }

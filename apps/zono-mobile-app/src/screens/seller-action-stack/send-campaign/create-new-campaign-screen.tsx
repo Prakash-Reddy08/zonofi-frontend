@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import {
   ACTUAL_WIDTH,
   Strings,
@@ -9,17 +9,31 @@ import {
   GradientButton,
   CreateCampaignDetails,
   CreateCompaignProducts,
+  CreateCampaignType,
+  MediaFile,
 } from '@zonofi/zono-app';
 import {
+  CampaignType,
+  ErrorVariants,
+  dispatch,
   getCurrentChannel,
   getSelectedPrincipalAccount,
   getUserData,
   getWorkspaceId,
+  showToast,
   store,
   useAppSelector,
   useLazyGetCampaignByIdQuery,
 } from '@zonofi/seller-rtk-store';
 import { SellerActionStackNavProps } from '../../../navigation';
+import ImagePicker, { Options } from 'react-native-image-crop-picker';
+
+const imagePickerConfig = {
+  cropping: true,
+  freeStyleCropEnabled: true,
+  mediaType: 'photo',
+  ompressImageQuality: 0.6,
+};
 
 export const CreateNewCampaignScreen: React.FC<
   SellerActionStackNavProps<'CreateNewCampaignScreen'>
@@ -37,10 +51,27 @@ export const CreateNewCampaignScreen: React.FC<
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const workspaceId = useAppSelector(getWorkspaceId);
 
+  const [mediafile, setMediafile] = useState<MediaFile | null>();
   const [inputs, setInputs] = useState({
     title: '',
     description: '',
   });
+  const [campaignTypeData, setCampaignTypeData] = useState<CampaignType[]>([
+    {
+      id: 1,
+      title: Strings.BOOK_ORDERS,
+      description: Strings.DISPLAY_PRODUCTS_PRICE,
+      selected: true,
+      first: true,
+    },
+    {
+      id: 2,
+      title: Strings.BOOK_ENQUIRES,
+      description: Strings.DISPLAY_PRODUCTS_PRICE,
+      selected: false,
+      last: true,
+    },
+  ]);
 
   useEffect(() => {
     if (campaignId) {
@@ -68,36 +99,77 @@ export const CreateNewCampaignScreen: React.FC<
     navigation.canGoBack() && navigation.goBack();
   };
 
+  const onUploadImagePress = () => {
+    try {
+      ImagePicker.openPicker(imagePickerConfig as Options).then((media) => {
+        setMediafile({
+          path: media.path,
+          type: media.mime,
+        });
+      });
+    } catch (error) {
+      dispatch(
+        showToast({
+          type: ErrorVariants.DANGER,
+          message: Strings.SOMETHING_WENT_WRONG,
+          canDisplay: true,
+          responseStatus: 'error',
+        })
+      );
+    }
+  };
+
+  const onCampaignTypePress = (id: number) => {
+    setCampaignTypeData((prevData) =>
+      prevData.map((item) => ({
+        ...item,
+        selected: item.id === id,
+      }))
+    );
+  };
+
   return (
-    <View
-      style={[
-        globalStyles.flex1,
-        globalStyles.mB12,
-        { backgroundColor: colors['lightTheme'].cloudedPearl },
-      ]}
-    >
-      <TopHeader
-        headerText={Strings.CREATE_CAMPAIGN}
-        onGoBack={handleGoBack}
-        subHeaderText={`${Strings.THREADS} / ${channelName}`}
-        subHeaderTextWidth={ACTUAL_WIDTH * 0.8}
-        truncateText={false}
-      />
-      <View style={[globalStyles.p16]}>
-        {/* CAMPAIGN_DETAILS */}
-        <CreateCampaignDetails
-          userName={firstName}
-          inputs={inputs}
-          setInputs={setInputs}
-          onUploadImage={() => {}}
-        />
+    <>
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={[globalStyles.pB80]}
+      >
+        <View
+          style={[
+            globalStyles.flex1,
+            globalStyles.mB12,
+            { backgroundColor: colors['lightTheme'].cloudedPearl },
+          ]}
+        >
+          <TopHeader
+            headerText={Strings.CREATE_CAMPAIGN}
+            onGoBack={handleGoBack}
+            subHeaderText={`${Strings.THREADS} / ${channelName}`}
+            subHeaderTextWidth={ACTUAL_WIDTH * 0.8}
+            truncateText={false}
+          />
+          <View style={[globalStyles.p16]}>
+            {/* CAMPAIGN_DETAILS */}
+            <CreateCampaignDetails
+              userName={firstName}
+              inputs={inputs}
+              setInputs={setInputs}
+              onUploadImage={onUploadImagePress}
+              mediafile={mediafile}
+              onRemoveFile={() => setMediafile(null)}
+            />
 
-        {/* CAMPAIGN TYPE */}
+            {/* CAMPAIGN TYPE */}
+            <CreateCampaignType
+              campaignTypeData={campaignTypeData}
+              onCampaignTypePress={onCampaignTypePress}
+            />
 
-        {/* PRODUCTS IN CAMPAIGN */}
-        <CreateCompaignProducts onAddProducts={() => {}} />
-      </View>
-
+            {/* PRODUCTS IN CAMPAIGN */}
+            <CreateCompaignProducts onAddProducts={() => {}} />
+          </View>
+        </View>
+      </ScrollView>
       <View
         style={[
           globalStyles.posAbsolute,
@@ -114,6 +186,6 @@ export const CreateNewCampaignScreen: React.FC<
           isLoading={false}
         />
       </View>
-    </View>
+    </>
   );
 };

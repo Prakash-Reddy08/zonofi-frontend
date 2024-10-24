@@ -2,9 +2,12 @@ import React from 'react';
 import { View, TextInput, TouchableOpacity, ScrollView } from 'react-native';
 import { colors, globalStyles } from '../../styles';
 import { Divider } from 'react-native-paper';
-import { Strings } from '../../constants';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
 import { Text } from '../../common';
 import { SVGS } from '../../assets';
+import { MediaFile } from '../../types';
+import { isEmpty, isUndefined } from 'lodash';
+import { DocumentView } from '../upload-invoice';
 
 interface CreateCampaignDetailsProps {
   userName: string;
@@ -12,16 +15,18 @@ interface CreateCampaignDetailsProps {
   setInputs: React.Dispatch<
     React.SetStateAction<{ title: string; description: string }>
   >;
-  onGetQuotation?: () => void;
   onUploadImage: () => void;
+  mediafile: MediaFile | null | undefined;
+  onRemoveFile: () => void;
 }
 
 export const CreateCampaignDetails: React.FC<CreateCampaignDetailsProps> = ({
   userName = '',
   inputs,
   setInputs,
-  onGetQuotation = () => {},
   onUploadImage = () => {},
+  mediafile,
+  onRemoveFile,
 }) => {
   const handleTextChange = (key: keyof typeof inputs) => (text: string) => {
     setInputs((prev) => ({
@@ -54,7 +59,7 @@ export const CreateCampaignDetails: React.FC<CreateCampaignDetailsProps> = ({
   const options = [
     {
       id: 1,
-      text: 'Know More',
+      text: Strings.KNOW_MORE,
     },
     {
       id: 2,
@@ -64,7 +69,7 @@ export const CreateCampaignDetails: React.FC<CreateCampaignDetailsProps> = ({
   ];
 
   return (
-    <ScrollView>
+    <View>
       <Text
         style={[
           globalStyles.ttHovesDemiBold10,
@@ -93,33 +98,46 @@ export const CreateCampaignDetails: React.FC<CreateCampaignDetailsProps> = ({
         ]}
       >
         <View style={[globalStyles.p16]}>
-          <TouchableOpacity
-            activeOpacity={0.7}
-            onPress={onUploadImage}
-            style={[
-              globalStyles.pH12,
-              globalStyles.pV60,
-              globalStyles.borderRd12,
-              globalStyles.borderWidth1plus,
-              globalStyles.alCentJcCenter,
-              {
-                borderStyle: 'dashed',
-                borderColor: colors['lightTheme'].lightAzure,
-                backgroundColor: colors['lightTheme'].cerulean,
-              },
-            ]}
-          >
-            <SVGS.UploadImage />
-            <Text
+          {!isUndefined(mediafile) && !isEmpty(mediafile) ? (
+            <View>
+              <DocumentView
+                item={mediafile}
+                onCrossPress={onRemoveFile}
+                needViewComponent={false}
+                imageWidth={ACTUAL_WIDTH * 0.84}
+                imageHeight={ACTUAL_HEIGHT * 0.192}
+                resizeMode="cover"
+              />
+            </View>
+          ) : (
+            <TouchableOpacity
+              activeOpacity={0.7}
+              onPress={onUploadImage}
               style={[
-                globalStyles.ttHovesMedium14,
-                globalStyles.mT10,
-                { color: colors['lightTheme'].blueRibbon },
+                globalStyles.pH12,
+                globalStyles.pV60,
+                globalStyles.borderRd12,
+                globalStyles.borderWidth1plus,
+                globalStyles.alCentJcCenter,
+                {
+                  borderStyle: 'dashed',
+                  borderColor: colors['lightTheme'].lightAzure,
+                  backgroundColor: colors['lightTheme'].cerulean,
+                },
               ]}
             >
-              {Strings.UPLOAD_IMAGE}
-            </Text>
-          </TouchableOpacity>
+              <SVGS.UploadImage />
+              <Text
+                style={[
+                  globalStyles.ttHovesMedium14,
+                  globalStyles.mT10,
+                  { color: colors['lightTheme'].blueRibbon },
+                ]}
+              >
+                {Strings.UPLOAD_IMAGE}
+              </Text>
+            </TouchableOpacity>
+          )}
 
           <View style={[globalStyles.mT24]}>
             <Text
@@ -183,6 +201,6 @@ export const CreateCampaignDetails: React.FC<CreateCampaignDetailsProps> = ({
           {index === 0 && <Divider style={[globalStyles.divider]} />}
         </React.Fragment>
       ))}
-    </ScrollView>
+    </View>
   );
 };
