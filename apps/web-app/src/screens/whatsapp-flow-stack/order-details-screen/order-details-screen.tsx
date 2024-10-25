@@ -481,20 +481,18 @@ export const OrderDetailsScreen: React.FC = () => {
   // Function to clear errors every 2 seconds
   useEffect(() => {
     const interval = setInterval(() => {
-      if (data?.lines?.some((item) => item?.moqError === true)) {
-        setData((prevItems) => {
-          let lines = prevItems?.lines?.map((line) => {
-            return {
-              ...line,
-              moqError: false,
-            };
-          });
+      setData((prevItems) => {
+        let lines = prevItems?.lines?.map((line) => {
           return {
-            ...prevItems,
-            lines: lines,
+            ...line,
+            moqError: false,
           };
         });
-      }
+        return {
+          ...prevItems,
+          lines: lines,
+        };
+      });
     }, 2000);
 
     return () => clearInterval(interval);

@@ -28,7 +28,7 @@ const Header = (props: HeaderProps) => {
           alignItems: 'center',
         }}
       >
-        Upload Dispatch Note for
+        Create Dispatch Note for
         <span style={{ marginLeft: '5px' }}>
           <Avatar size="mini" title={channelName} id={id} emojiId={emojiId} />
         </span>
