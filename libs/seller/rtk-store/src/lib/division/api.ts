@@ -145,7 +145,7 @@ export const divisionApi = Api.injectEndpoints({
     >({
       query(arg) {
         return {
-          url: `division/team-member/add/${arg.workspaceId}`,
+          url: `hub/orgs/api/division/team-member/add?sellerWorkspaceId=${arg.workspaceId}`,
           body: arg,
           method: 'POST',
         };
