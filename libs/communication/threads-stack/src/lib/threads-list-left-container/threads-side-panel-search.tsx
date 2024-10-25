@@ -251,14 +251,10 @@ export const ThreadsSidePanelSearch: React.FunctionComponent = () => {
           display: 'flex',
           justifyContent: 'center',
           flex: 1,
-          marginLeft: 16,
+          margin: '10px 10px 10px 16px', 
           width: 'auto',
-          background: 'FFF',
-          margin: 10,
-          border: '0px solid black',
+          border: '1px solid #5281B0',
           borderRadius: 6,
-          borderColor: '#5281B0',
-          borderWidth: 1,
         }}
         className="comms-font-size-regular"
         disableUnderline={true}
@@ -291,7 +287,7 @@ export const ThreadsSidePanelSearch: React.FunctionComponent = () => {
         }
         onFocus={() => setShowSearchBar(true)}
         onBlur={() => setShowSearchBar(false)}
-        inputProps={{ style: { height: '32px', padding: '2px 0', ...theme.fontConfig.semiBold, color: '#rgb(36, 43, 53)', fontSize: '14px' } }}
+        inputProps={{ style: { height: '32px'} }}
       />
       {searchText && <ThreadSearchView searchViewObj={AllThreadDetails} />}
 

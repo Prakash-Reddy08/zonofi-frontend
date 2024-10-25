@@ -44,18 +44,18 @@ export const SmartFilterCheckListItem: React.FC<CheckListItemProps> = ({
     >
       {select ? (
         <Icon
-          type="material"
-          name="check-box"
+          type={eitherOr ? 'fontisto' : 'material'}
+          name={eitherOr ? 'radio-btn-active' : 'check-circle'}
           color={theme.status.success}
-          size={20}
+          size={eitherOr ? 16.5 : 20}
           style={{ paddingRight: 8 }}
         />
       ) : (
         <Icon
-          type="material"
-          name="check-box-outline-blank"
-          color={'#4481B480'}
-          size={20}
+          type={eitherOr ? 'fontisto' : 'material'}
+          name={eitherOr ? 'radio-btn-passive' : 'circle'}
+          color={'#4481B480'} 
+          size={eitherOr ? 16.5 : 20}
           style={{ paddingRight: 8 }}
         />
       )}
