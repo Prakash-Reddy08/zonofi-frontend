@@ -3,6 +3,7 @@ import { ThemeContext } from '../contexts/ThemeContext';
 import { CustomSvg } from '../custom-svg/custom-svg';
 import _ from 'lodash';
 import './styles.scss';
+import { useViewportWidth } from '../hooks';
 
 interface Tabs {
   tabName: string;
@@ -26,18 +27,7 @@ export const NewSwitchTabs: React.FC<NewSwitchTabsProps> = ({
   tabTextStyle,
 }) => {
   const theme = useContext(ThemeContext).theme;
-  const [viewportWidth, setViewportWidth] = React.useState(window.innerWidth);
-
-  useEffect(() => {
-    const handleResize = () => {
-      setViewportWidth(window.innerWidth);
-    };
-
-    window.addEventListener('resize', handleResize);
-    return () => {
-      window.removeEventListener('resize', handleResize);
-    };
-  }, []);
+  const viewportWidth = useViewportWidth();
 
   return (
     <div

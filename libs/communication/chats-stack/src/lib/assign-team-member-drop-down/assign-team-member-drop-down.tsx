@@ -1,6 +1,11 @@
 import React, { useContext, useEffect, useState } from 'react';
 import { CustomEllipsis } from '@zonofi/seller-design-system';
-import { InputText, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
+import {
+  InputText,
+  SHARED_SVGS,
+  ThemeContext,
+  useViewportWidth,
+} from '@zonofi/shared';
 import { Tooltip } from '@mui/material';
 import {
   getCurrentChannel,
@@ -48,7 +53,7 @@ export const AssignTeamMemberDropDown: React.FC = () => {
   const [searchMemberData, setSearchMemberData] = useState<
     DropDownOptionProps[]
   >([]);
-  const [viewportWidth, setViewportWidth] = React.useState(window.innerWidth);
+  const viewportWidth = useViewportWidth();
   const [customerListReq, customerListRes] =
     useLazyGetCustomerListSearchQuery();
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -201,17 +206,6 @@ export const AssignTeamMemberDropDown: React.FC = () => {
   }, [customerListRes]);
 
   useEffect(() => {
-    const handleResize = () => {
-      setViewportWidth(window.innerWidth);
-    };
-
-    window.addEventListener('resize', handleResize);
-    return () => {
-      window.removeEventListener('resize', handleResize);
-    };
-  }, []);
-
-  useEffect(() => {
     setShowDropDown(false);
     setAssigne({ assign: 0, removed: 0 });
     setSearchText('');
@@ -240,18 +234,18 @@ export const AssignTeamMemberDropDown: React.FC = () => {
   return (
     <div style={{ position: 'relative', marginRight: '8px' }}>
       {viewportWidth ? (
-       <Tooltip title="Add Member">
-       <img
-         src={SHARED_SVGS.AddMember}
-         style={{ height: 32, width: 32, marginTop: 5, cursor: 'pointer' }}
-         alt=""
-         onClick={() => {
-           setShowDropDown(!showDropDown);
-           setAssigne({ assign: 0, removed: 0 });
-           setSearchText('');
-         }}
-       />
-     </Tooltip>
+        <Tooltip title="Add Member">
+          <img
+            src={SHARED_SVGS.AddMember}
+            style={{ height: 32, width: 32, marginTop: 5, cursor: 'pointer' }}
+            alt=""
+            onClick={() => {
+              setShowDropDown(!showDropDown);
+              setAssigne({ assign: 0, removed: 0 });
+              setSearchText('');
+            }}
+          />
+        </Tooltip>
       ) : (
         <div
           className="header-drop-down-main-con"

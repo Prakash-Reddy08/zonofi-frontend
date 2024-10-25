@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo } from 'react';
-import { ThemeContext } from '@zonofi/shared';
+import { ThemeContext, useViewportWidth } from '@zonofi/shared';
 import { ConversationView } from '../../conversation/conversation-view';
 import { ThreadsListLeftContainer } from '@zonofi/comms-threads-stack';
 import {
@@ -40,13 +40,14 @@ export const ThreadsListScreen: React.FC = () => {
   const currentChannel = useAppSelector(getCurrentChannel);
   const actionDrawer = useAppSelector(getChatActionDrawer);
 
-  const [viewportWidth, setViewportWidth] = React.useState(window.innerWidth);
   const threadTabNavigationValue = useAppSelector(getThreadTabNavigationValue);
   const [openModal, setOpenModal] = React.useState(false);
   const [tabSelection, setTabSelection] = React.useState('');
 
   const [searchParams] = useSearchParams();
   const paramChannelId = searchParams.get('channelId');
+
+  const viewportWidth = useViewportWidth()
 
   const setDetailsDrawer = (val: boolean) => {
     setDetailsDrawerState(val);
@@ -116,16 +117,7 @@ export const ThreadsListScreen: React.FC = () => {
     }
   }, [paramChannelId]);
 
-  useEffect(() => {
-    const handleResize = () => {
-      setViewportWidth(window.innerWidth);
-    };
 
-    window.addEventListener('resize', handleResize);
-    return () => {
-      window.removeEventListener('resize', handleResize);
-    };
-  }, []);
 
   return (
     <>

@@ -4,6 +4,7 @@ import {
   Strings,
   ThemeContext,
   colors,
+  useViewportWidth
 } from '@zonofi/shared';
 import React, {
   MutableRefObject,
@@ -68,8 +69,8 @@ const BaseLayout: React.FC<BaseLayoutProps> = ({
   const workspace = useAppSelector(getWorkspace);
   const [showKeyboardShortcuts, setShowKeyboardShortcuts] = useState(false);
   const [zoomLevel, setZoomLevel] = useState(100);
-  const [viewportWidth, setViewportWidth] = React.useState(window.innerWidth);
-
+  
+  const viewportWidth = useViewportWidth()
   const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
 
   useEffect(() => {
@@ -79,17 +80,6 @@ const BaseLayout: React.FC<BaseLayoutProps> = ({
     };
 
     handleResize(); // Initial calculation
-    window.addEventListener('resize', handleResize);
-    return () => {
-      window.removeEventListener('resize', handleResize);
-    };
-  }, []);
-
-  useEffect(() => {
-    const handleResize = () => {
-      setViewportWidth(window.innerWidth);
-    };
-
     window.addEventListener('resize', handleResize);
     return () => {
       window.removeEventListener('resize', handleResize);
