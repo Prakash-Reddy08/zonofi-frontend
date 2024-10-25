@@ -44,7 +44,9 @@ const TransporterVehicleDetails = (props: TransporterVehicleDetailsProps) => {
     msg: '',
   });
 
-  const [vechileNumber, setVechileNumber] = React.useState('');
+  const [vechileNumber, setVechileNumber] = React.useState(
+    dispatchNoteData.vehicleNumber
+  );
   const getString: React.FC<getStringProps> = ({
     text,
     fontSize,
@@ -78,21 +80,21 @@ const TransporterVehicleDetails = (props: TransporterVehicleDetailsProps) => {
     padding: '6px 8px',
   };
 
-  React.useEffect(() => {
-    const { success, error } = vechileValidateWhileTyping(
-      vechileNumber || dispatchNoteData.vehicleNumber
-    );
-    setTranspostVehicle({ status: success, msg: error || '' });
+  // React.useEffect(() => {
+  //   const { success, error } = vechileValidateWhileTyping(
+  //     vechileNumber || dispatchNoteData.vehicleNumber
+  //   );
+  //   setTranspostVehicle({ status: success, msg: error || '' });
 
-    if (success) {
-      onChange(
-        'vehicleNumber',
-        vechileNumber || dispatchNoteData.vehicleNumber
-      );
-    } else if (dispatchNoteData.vehicleNumber) {
-      onChange('vehicleNumber', '');
-    }
-  }, [vechileNumber]);
+  //   if (success) {
+  //     onChange(
+  //       'vehicleNumber',
+  //       vechileNumber || dispatchNoteData.vehicleNumber
+  //     );
+  //   } else if (dispatchNoteData.vehicleNumber) {
+  //     onChange('vehicleNumber', '');
+  //   }
+  // }, [vechileNumber]);
 
   const onChangePhoneNumber = (value: string) => {
     const { success } = mobileNumberValidateWhileTyping(
@@ -164,20 +166,20 @@ const TransporterVehicleDetails = (props: TransporterVehicleDetailsProps) => {
           <InputText
             name={'vehicleNumber'}
             placeholder="Vehicle number"
-            value={dispatchNoteData.vehicleNumber}
             startAdornment={getImageIcon(SHARED_SVGS.Steering)}
-            error={vechileNumber !== '' && !transportVehicle.status}
-            helperText={
-              vechileNumber !== '' && !transportVehicle.status
-                ? transportVehicle.msg
-                : ''
-            }
+            // error={vechileNumber !== '' && !transportVehicle.status}
+            // helperText={
+            //   vechileNumber !== '' && !transportVehicle.status
+            //     ? transportVehicle.msg
+            //     : ''
+            // }
             onBlur={() => {}}
             inputFieldProps={{
+              value: dispatchNoteData.vehicleNumber,
               maxLength: 10,
               style: styleInputContainer,
               onChange: (e) => {
-                setVechileNumber(e.target.value.toUpperCase());
+                onChange('vehicleNumber', e.target.value);
               },
             }}
             textFeildStyleProps={{
