@@ -1091,18 +1091,18 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
 
   const extractHeadDivisionData = (data: any) => {
     const result: { name: string; code: string; data: any }[] = [];
-
-    data.forEach((item: any) => {
-      const existing = result.find(
-        (entry) => entry.code === item.headDivision.code
+ 
+    data?.forEach((item: any) => {
+      const existing = result?.find(
+        (entry) => entry.code === item.headDivision?.code
       );
-
+ 
       if (existing) {
         existing.data.push({ name: item.name, code: item.code });
       } else {
         result.push({
-          name: item.headDivision.name,
-          code: item.headDivision.code,
+          name: item.headDivision?.name,
+          code: item.headDivision?.code,
           data: [{ name: item.name, code: item.code }],
         });
       }
