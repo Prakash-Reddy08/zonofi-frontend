@@ -341,7 +341,7 @@ export const ThreadSummary: React.FC = () => {
               >
                 {!isEmpty(customer) && !isEmpty(customer?.cityName)
                   ? `${customer?.cityName ?? 'NA'}`
-                  : 'NA'}
+                  : 'N/A'}
               </div>
             </div>
           </div>
