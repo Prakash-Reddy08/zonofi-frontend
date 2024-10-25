@@ -29,7 +29,7 @@ const Destination = (props: DestinationProps) => {
   const { dispatchNoteData, onChange } = props;
   const { theme } = useContext(ThemeContext);
   const [showDestination, setDestination] = React.useState(false);
-  const [pincode, setPincode] = useState('');
+  const [pincode, setPincode] = useState(dispatchNoteData.pincode);
   const [pincodeData, setPincodeData] = useState({
     msg: '',
     status: false,
@@ -122,10 +122,11 @@ const Destination = (props: DestinationProps) => {
             }
             inputFieldProps={{
               style: styleInputContainer,
-              value: dispatchNoteData.pincode,
+              // value: dispatchNoteData.pincode,
               onChange: (e) => {
                 setPincode(e.target.value);
               },
+              maxLength:6,
             }}
             textFeildStyleProps={{
               minHeight: '32px',

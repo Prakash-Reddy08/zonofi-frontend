@@ -192,13 +192,13 @@ export const useCollectPaymentDetails = (
 
   const onSuccess = (res: any) => {
     setIsLoading(false);
-    setIsParsedSuccess(true);
     const isInvalidResponse = !res || isEmpty(res) || isNull(res);
     setParsedPaymentDetails(
       isInvalidResponse ? defaultParsedPaymentDetails : res
     );
 
     if (!isInvalidResponse) {
+      setIsParsedSuccess(true);
       const { paymentMode = '', paymentType = '' } = res;
       setSelectedPaymentMode(paymentMode);
       dispatch(
@@ -245,9 +245,7 @@ export const useCollectPaymentDetails = (
     },
     {
       label: Strings.AMOUNT_PAID,
-      value: getValueOrNA(
-        formatToIndianCurrency(String(parsedPaymentDetails?.amountPaid))
-      ),
+      value: getValueOrNA(String(parsedPaymentDetails?.amountPaid)),
       keyboardType: InputKeyboardType.PHONE,
       prefix: Strings.RUPEE_SIGN,
     },
@@ -411,8 +409,8 @@ export const useCollectPaymentDetails = (
           payload.paymentMode = value?.toLowerCase();
           break;
         case Strings.AMOUNT_PAID:
-          payload.amountPaid = parseFloat(value) || 0;
-          payload.allocatedAmount = parseFloat(value) || 0;
+          payload.amountPaid = Number(value.replace(/,/g, '')) || 0;
+          payload.allocatedAmount = Number(value.replace(/,/g, '')) || 0;
           break;
         case Strings.CURRENCY_CODE:
           payload.currencyCode = value;
@@ -540,7 +538,6 @@ export const useCollectPaymentDetails = (
 
       // Prepare payload
       const payload = createPaymentPayload();
-
       // Validate required fields
       const validationErrors = validatePaymentPayload(payload);
       if (validationErrors.length) {

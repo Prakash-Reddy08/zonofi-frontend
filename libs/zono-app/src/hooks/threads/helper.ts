@@ -84,7 +84,7 @@ const checkIfAnyIssueFilterApplied = (appliedFilters: FilterInputs) => {
     ListInputItemOptions.issueType
   );
 
-  if (teamMember.length || customers.length || transactionType.length)
+  if (teamMember?.length || customers?.length || transactionType?.length)
     return true;
   return false;
 };
@@ -104,7 +104,7 @@ const checkIfAnyCustomerFilterApplied = (appliedFilters: FilterInputs) => {
     ListInputItemOptions.divisions
   );
 
-  if (teamMember.length || cfas.length || status.length || divisions.length)
+  if (teamMember?.length || cfas?.length || status?.length || divisions?.length)
     return true;
   return false;
 };

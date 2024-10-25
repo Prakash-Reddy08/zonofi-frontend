@@ -62,9 +62,9 @@ export const divisionApi = Api.injectEndpoints({
     >({
       query(arg) {
         const { workspaceId, ...params } = arg;
-        const queryParams = getQueryParams(params);
+        const queryParams = getQueryParams({...params, sellerWorkspaceId: workspaceId});
         return {
-          url: `division?workspaceId=${workspaceId}&${queryParams}`,
+          url: `hub/orgs/api/division?workspaceId=${workspaceId}&${queryParams}`,
           method: 'GET',
         };
       },
