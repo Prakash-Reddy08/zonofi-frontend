@@ -37,10 +37,12 @@ export const CalendarComponent: React.FC<Props> = ({
               {
                 backgroundColor: iconViewColor,
                 borderColor: iconViewColor,
+                paddingHorizontal:5,
               },
               highlight
                 ? theme.filterButton.selected
                 : theme.filterButton.unselected,
+              
             ]}
           >
             <Image
