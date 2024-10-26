@@ -120,8 +120,9 @@ export const divisionApi = Api.injectEndpoints({
     >({
       query(arg) {
         return {
-          url: `hub/orgs/api/division?sellerWorkspaceId=${arg?.workspaceId}`,
+          url: `hub/orgs/api/division/` + arg?.workspaceId,
           body: arg?.body,
+          params: {sellerWorkspaceId: arg?.workspaceId},
           method: 'POST',
         };
       },
@@ -145,7 +146,7 @@ export const divisionApi = Api.injectEndpoints({
     >({
       query(arg) {
         return {
-          url: `hub/orgs/api/division/team-member/add?sellerWorkspaceId=${arg.workspaceId}`,
+          url: `division/team-member/add/${arg.workspaceId}`,
           body: arg,
           method: 'POST',
         };

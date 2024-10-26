@@ -123,7 +123,7 @@ export const useUploadFileSetup = (props: UploadFileSetupProps) => {
 
       // Object.keys(parsedData).map((key)=>(onChange(key,parsedData[key])))
 
-      onChange('awbLrDocketNumber', parsedData?.lrNo ?? parsedData?.dispatchDocNo ?? '');
+      onChange('awbLrDocketNumber', parsedData?.lrNo ?? '');
       onChange('dispatchDate', parsedData?.deliveryNoteDate ?? '');
       // onChange('totalBox','')
       // onChange('totalWeight','')
@@ -132,7 +132,7 @@ export const useUploadFileSetup = (props: UploadFileSetupProps) => {
       // onChange('driverName',parsedData)
       // onChange('driverPhoneNumber',parsedData)
       // onChange('city',parsedData)
-      onChange('pincode',parsedData?.Pincode ?? '')
+      // onChange('pincode',parsedData)
       onChange('fullAddress', parsedData?.destination ?? '');
       // onChange('customerMaster',parsedData)
       onChange('deliveryTerms', parsedData?.termsOfDelivery ?? '');

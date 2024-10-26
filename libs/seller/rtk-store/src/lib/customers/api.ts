@@ -377,11 +377,12 @@ export const customersApi = Api.injectEndpoints({
     >({
       query(arg) {
         return {
-          url: `/hub/orgs/api/customer/details?sellerWorkspaceId=${arg.workspaceId}`,
+          url: `/hub/orgs/api/customer/details/${arg.workspaceId}`,
           params: {
             inviteId: arg.inviteId,
             includeInactive: arg.includeInactive,
             includeCFA: arg.includeCFA,
+            sellerWorkspaceId: arg.workspaceId,
           },
           method: 'GET',
         };
@@ -516,7 +517,7 @@ export const customersApi = Api.injectEndpoints({
       query(arg) {
         const { workspaceId, ...params } = arg;
         return {
-          url: `hub/orgs/api/team-member/customer?sellerWorkspaceId=${arg.workspaceId}`,
+          url: `team-member/customer/${arg.workspaceId}`,
           method: 'POST',
           body: params,
         };
