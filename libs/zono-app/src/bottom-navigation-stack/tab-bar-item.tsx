@@ -3,7 +3,6 @@ import { Pressable, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { ZONOAPPROUTES } from '../constants';
 import { SVGS } from '../assets';
-import { Copilot } from '../types';
 import { Text } from '../common';
 
 interface TabBarItemProps {
@@ -13,7 +12,6 @@ interface TabBarItemProps {
   onLongPress?: () => void;
   label: string;
   routeName: string;
-  copilot?: Copilot;
 }
 
 const getSvg = (routeName, isFocused) => {
@@ -70,7 +68,6 @@ export const TabBarItem: React.FC<TabBarItemProps> = ({
   onLongPress,
   label,
   routeName,
-  copilot,
 }) => {
   const SVG = getSvg(routeName, isFocused);
 
@@ -78,7 +75,6 @@ export const TabBarItem: React.FC<TabBarItemProps> = ({
   return (
     isVisible && (
       <Pressable
-        {...copilot}
         accessibilityRole="button"
         accessibilityState={isFocused ? { selected: true } : {}}
         accessibilityLabel={options.tabBarAccessibilityLabel}

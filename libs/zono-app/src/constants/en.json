@@ -1034,5 +1034,12 @@
   "CREDIT_NOTE": "Credit Note",
   "WALLET": "Wallet",
   "ONLINE": "Online",
-  "ERROR_DECODING_QR": "Error decoding QR code. Please make sure the image contains a valid QR code."
+  "ERROR_DECODING_QR": "Error decoding QR code. Please make sure the image contains a valid QR code.",
+  "PAYMENT_TIME": "Payment Time",
+  "NOT_ABLE_PARSE": "Not Able To Parse, Please Provide Better Media",
+  "TIME": "Time",
+  "NOTIFICATIONS": "Notifications",
+  "DRAFT_ORDER": "Draft Order",
+  "ORDER_WAIT_CONFIRM": "Order Waiting for Confirmation",
+  "ORDER_FROM": "Order from"
 }

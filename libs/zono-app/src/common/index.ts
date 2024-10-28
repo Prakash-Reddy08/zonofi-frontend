@@ -30,7 +30,6 @@ export * from './tab-view';
 export * from './scene-map';
 export * from './applied-filters';
 export * from './gradient-button';
-export * from './tour-tooltip';
 export * from './actions-header';
 export * from './input-field';
 export * from './bottom-sheet-modal-wrapper';
@@ -67,3 +66,4 @@ export * from './below-tab-header';
 export * from './download-view';
 export * from './animated-picker';
 export * from './animated-date-picker';
+export * from './animated-time-picker'

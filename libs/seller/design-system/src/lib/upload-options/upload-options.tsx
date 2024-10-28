@@ -18,6 +18,7 @@ import {
   colors,
   fontConfig,
   downloadFile,
+  ResizeImages,
 } from '@zonofi/shared';
 import _ from 'lodash';
 import { LoadingSpinner, WarningModal } from '@zonofi/shared';
@@ -32,7 +33,6 @@ import {
 } from '@zonofi/seller-rtk-store';
 import {
   FileUploadOutput,
-  ResizeImages,
   UploadToS3,
   checkIsValidFile,
   RemoveFromS3,

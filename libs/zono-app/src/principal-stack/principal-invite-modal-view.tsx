@@ -75,7 +75,7 @@ export const PrincipalInviteModalView: React.FC<
             },
           }}
           onVerifyOtpSuccessCustomNavigation={() => {
-            pagerViewRef.current.setPage(3);
+            pagerViewRef.current?.setPage(3);
           }}
           forPrincipalInvite={true}
         />

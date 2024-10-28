@@ -59,7 +59,7 @@ export const ThreadSummary: React.FC = () => {
   const channelId = useAppSelector(getCurrentChannelId);
   const customer = channel?.customerInfo;
 
-  const title = titleTruncate(channel?.channelName ?? '', 50);
+  const title = titleTruncate(channel?.channelName ?? channel?.customerName ?? '', 50);
 
   useEffect(() => {
     if (channel?.customerId) {
@@ -341,7 +341,7 @@ export const ThreadSummary: React.FC = () => {
               >
                 {!isEmpty(customer) && !isEmpty(customer?.cityName)
                   ? `${customer?.cityName ?? 'NA'}`
-                  : 'NA'}
+                  : 'N/A'}
               </div>
             </div>
           </div>
