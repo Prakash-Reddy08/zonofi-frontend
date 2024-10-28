@@ -102,10 +102,17 @@ export const CreateNewCampaignScreen: React.FC<
   // Update input fields when campaign data is fetched successfully
   useEffect(() => {
     if (campaignByIdResponse.isSuccess && campaignByIdResponse.data) {
-      const { name, description } = campaignByIdResponse.data?.data;
+      const { name, description, productVariants, assets } =
+        campaignByIdResponse.data?.data;
+      const selectedItems = productVariants?.map((x) => ({ id: x?.id })) ?? [];
+      dispatch(updateAllSelectedItem(selectedItems));
       setInputs({
         title: name,
         description: description,
+      });
+      setMediafile({
+        path: assets[0]?.source,
+        type: assets[0]?.mimeType,
       });
     }
   }, [campaignByIdResponse]);
