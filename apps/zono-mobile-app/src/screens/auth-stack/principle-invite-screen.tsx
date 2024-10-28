@@ -59,7 +59,7 @@ export const PrincipleInviteScreen: React.FC = () => {
   const user = useAppSelector(getUserData);
   const token = useAppSelector(getToken);
   const refreshToken = useAppSelector(getRefreshToken);
-  const getPrincipalInvites = useAppSelector(getPrincipalInvite);
+  const principalInvites = useAppSelector(getPrincipalInvite);
 
   const [createWorkspace, createWorkspaceResponse] =
     useCreateWorkspaceMutation();
@@ -79,12 +79,12 @@ export const PrincipleInviteScreen: React.FC = () => {
     };
     if (bottomSheetIndex === -1) {
       setBackdrop(true);
-      bottomSheetModalRef.current.expand();
+      bottomSheetModalRef.current?.expand();
       setCurrentTeamMember(teamMember);
       setCompanyName(item?.senderWorkspace?.spaceName);
     } else {
       setBackdrop(false);
-      bottomSheetModalRef.current.close();
+      bottomSheetModalRef.current?.close();
       dispatch(updatePrincipalDetailsModalOpen(false));
       setCurrentTeamMember({
         name: '',
@@ -119,8 +119,8 @@ export const PrincipleInviteScreen: React.FC = () => {
 
     try {
       createWorkspace({
-        companyName: customerDetails?.customerDetails?.companyName,
-        spaceName: customerDetails?.customerDetails?.companyName,
+        companyName: String(customerDetails?.customerDetails?.companyName),
+        spaceName: String(customerDetails?.customerDetails?.companyName),
         companyEmail: customerDetails?.customerDetails?.email ?? '',
         gstin: inputText ?? customerDetails?.customerDetails?.gstin,
         isoCountryCode: 'IN',
@@ -131,14 +131,14 @@ export const PrincipleInviteScreen: React.FC = () => {
         .unwrap()
         .then((data) => {
           acceptPrincipalInvite({
-            inviteId: customerDetails?.id,
+            inviteId: String(customerDetails?.id),
             workspaceId: data?.id,
             phoneNumber: user?.mobile,
           }).unwrap();
           dispatch(
             updateUser({
               ...user,
-              firstName: customerDetails?.customerDetails?.name,
+              firstName: String(customerDetails?.customerDetails?.name),
             })
           );
         });
@@ -154,34 +154,28 @@ export const PrincipleInviteScreen: React.FC = () => {
     ) {
       regenerateToken({ token, refreshToken });
     }
-  }, [acceptPrincipalInviteResponse.isSuccess, token, refreshToken]);
+  }, [acceptPrincipalInviteResponse, token, refreshToken]);
 
   useEffect(() => {
     if (regenerateTokenResponse.isSuccess) {
       fetchWorkspaces();
       getUserPermissions();
     }
-  }, [regenerateTokenResponse.isSuccess]);
+  }, [regenerateTokenResponse]);
 
   useEffect(() => {
-    if (
-      fetchWorkspacesResponse.isSuccess &&
-      !isEmpty(fetchWorkspacesResponse?.data)
-    ) {
+    if (fetchWorkspacesResponse.isSuccess && fetchWorkspacesResponse?.data) {
       dispatch(authenticate());
       principleInviteRef.current?.close();
       setLoader(false);
     }
-  }, [fetchWorkspacesResponse.isSuccess]);
+  }, [fetchWorkspacesResponse]);
 
   useEffect(() => {
-    if (
-      createWorkspaceResponse.isSuccess &&
-      !isEmpty(createWorkspaceResponse.data)
-    ) {
+    if (createWorkspaceResponse.isSuccess && createWorkspaceResponse?.data) {
       updateFCMTokenCall();
     }
-  }, [createWorkspaceResponse.isSuccess]);
+  }, [createWorkspaceResponse]);
 
   const updateFCMTokenCall = async () => {
     const fcmtoken = await messaging().getToken();
@@ -222,16 +216,16 @@ export const PrincipleInviteScreen: React.FC = () => {
           >
             {Strings.YOU_HAVE}
             <Text style={{ color: colors['lightTheme'].secondaryBlack }}>
-              {`${getPrincipalInvites?.length} ${Strings.INVITES.replace(
+              {`${principalInvites?.length} ${Strings.INVITES.replace(
                 's',
-                getPrincipalInvites?.length < 2 ? '' : 's'
+                principalInvites?.length < 2 ? '' : 's'
               ).toLocaleLowerCase()},`}
             </Text>
             {Strings.CONNECT_MSG}
           </Text>
         </View>
         <FlatList
-          data={getPrincipalInvites}
+          data={principalInvites}
           renderItem={({ item, index }) => (
             <PrincipalInviteCard
               item={item}
