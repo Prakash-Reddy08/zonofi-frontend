@@ -12,7 +12,7 @@ import {
   EntityType,
   dispatch,
   Event,
-  updateHomePageLastRefreshedDateTime,
+  updateFeedsScreenLastVisitedTime,
 } from '@zonofi/seller-rtk-store';
 import React from 'react';
 import moment from 'moment';
@@ -54,8 +54,10 @@ export const FeedsScreen: React.FC<QuickLinksStackNavProps<'FeedsScreen'>> = ({
 
   const onMarkAsReadClick = () => {
     markAllAsRead();
-    dispatch(updateHomePageLastRefreshedDateTime(moment().valueOf()));
   };
+
+  //@ts-ignore
+  const hasReadItems = sectionListData.some((item) => item?.isRead === false);
 
   return (
     <View
@@ -65,10 +67,10 @@ export const FeedsScreen: React.FC<QuickLinksStackNavProps<'FeedsScreen'>> = ({
       ]}
     >
       <TopHeader
-        headerText={Strings.FEEDS}
-        onMarkAsReadClick={onMarkAsReadClick}
-        onGoBack={() => {
-          dispatch(updateHomePageLastRefreshedDateTime(moment().valueOf()));
+        headerText={Strings.NOTIFICATIONS}
+        onMarkAsReadClick={hasReadItems && onMarkAsReadClick}
+        onCrossPress={() => {
+          dispatch(updateFeedsScreenLastVisitedTime(moment().valueOf()));
           navigation.canGoBack() && navigation.goBack();
         }}
       />
@@ -77,6 +79,7 @@ export const FeedsScreen: React.FC<QuickLinksStackNavProps<'FeedsScreen'>> = ({
         data={sectionListData}
         contentContainerStyle={{
           paddingTop: 10,
+          paddingBottom: 20,
         }}
         renderItem={({ item }) => {
           if (typeof item === 'string') {

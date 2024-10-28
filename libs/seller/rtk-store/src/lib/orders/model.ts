@@ -1961,20 +1961,20 @@ export interface OrderLogsResponse {
 
 export interface Audit {
   date: string;
-  orderId:string;
-  orderLineId:string;
+  orderId: string;
+  orderLineId: string;
   time: string;
   changes: any;
   timestamp: string;
   action: OrderLogsTypes;
   productName: string;
-  oldProductName:string;
-  productVariantName:string;
-  quantity:string;
+  oldProductName: string;
+  productVariantName: string;
+  quantity: string;
   sku: string;
-  unitPrice:string;
-  userName:string
-  createdDate:string
+  unitPrice: string;
+  userName: string;
+  createdDate: string;
 }
 
 interface UpdatePoFileLine {
@@ -2008,7 +2008,8 @@ export interface UpdatePOStatusRequest {
 
 export interface NotifyToBuyerRequest {
   sellerWorkspaceId: string;
-  poFileId: string;
+  poFileId?: string;
+  orderId?: string;
 }
 
 export interface OrderFilterRequest {

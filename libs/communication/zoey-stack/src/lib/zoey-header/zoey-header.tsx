@@ -29,6 +29,7 @@ export const ZoeyHeader: React.FC<any> = () => {
             dispatch(updateZoeyScreen('chat'));
             dispatch(closeZoeyDrawer());
           }}
+          alt="chat"
         />
       </Button>
     </div>

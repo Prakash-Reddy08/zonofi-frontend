@@ -81,9 +81,9 @@ export const cfaApi = Api.injectEndpoints({
     getAllLocations: builder.query<CfaResponse, CfaRequest>({
       query(arg) {
         const { workspaceId, ...params } = arg;
-        const queryParams = getQueryParams(params);
+        const queryParams = getQueryParams({...params, sellerWorkspaceId: workspaceId});
         return {
-          url: `fulfillment-locations/${workspaceId}?${queryParams}`,
+          url: `hub/orgs/api/cfa/${workspaceId}?${queryParams}`,
           method: 'GET',
         };
       },
@@ -113,11 +113,11 @@ export const cfaApi = Api.injectEndpoints({
     }),
     getLocationDetailsById: builder.query<
       { cfa: LocationDetails; status: string; statusCode: number },
-      string
+      {cfaId: string, workspaceId: string}
     >({
       query(arg) {
         return {
-          url: `fulfillment-location/${arg}`,
+          url: `hub/orgs/api/cfa/${arg.cfaId}?sellerWorkspaceId=${arg.workspaceId}`,
           method: 'GET',
         };
       },
@@ -141,8 +141,9 @@ export const cfaApi = Api.injectEndpoints({
     >({
       query(args) {
         return {
-          url: 'fulfillment-locations/' + args.workspaceId,
+          url: 'hub/orgs/api/cfa/' + args.workspaceId,
           method: 'POST',
+          params: {sellerWorkspaceId: args.workspaceId},
           body: args.body,
         };
       },

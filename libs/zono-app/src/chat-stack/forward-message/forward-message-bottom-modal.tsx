@@ -215,7 +215,7 @@ export const ForwardMessageBottomModal = forwardRef(
 
     const handleListEnd = () => {
       if (
-        customersResponse.data.endRecord !== customersResponse.data.totalCount
+        customersResponse.data?.endRecord !== customersResponse.data?.totalCount
       ) {
         if (channelType === ChannelTypeEnum.CUSTOMERTHREAD)
           setCustomerPageNo((prev) => prev + 1);

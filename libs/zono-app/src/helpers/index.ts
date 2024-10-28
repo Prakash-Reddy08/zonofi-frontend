@@ -21,7 +21,6 @@ export * from './use-get-filtered-data';
 export * from './use-pager-scroll-handler';
 export * from './async-storage-methods';
 export * from './get-svg-mask-path';
-export * from './upload-to-s3';
 export * from './permissions';
 export * from './navigation-service';
 export * from './notifcation-services';
@@ -39,6 +38,7 @@ export * from './format-to-indian-currency';
 export * from './get-parsed-file-text';
 export * from './payments';
 export * from './issue-thread';
+export * from './get-time-difference';
 export * from './check-for-update';
 export * from './format-time-to-12hour';
 export * from './format-to-utc'

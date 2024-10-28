@@ -18,7 +18,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { PaymentEditableData } from '@zonofi/seller-rtk-store';
 import { isEmpty, isUndefined } from 'lodash';
 import moment from 'moment';
-import { formatTo12Hour } from '../../helpers';
+import { formatTo12Hour, formatToIndianCurrency } from '../../helpers';
 
 interface EditPaymentDataModalProps {
   onLeftTextPress: () => void;
@@ -362,6 +362,8 @@ export const EditPaymentDataModal = React.forwardRef(
                           value={
                             item?.value === 'N.A.' || isUndefined(item?.value)
                               ? ''
+                              : item.label === Strings.AMOUNT_PAID
+                              ? formatToIndianCurrency(item?.value)
                               : item?.value
                           }
                           label={` ${item?.label} `}

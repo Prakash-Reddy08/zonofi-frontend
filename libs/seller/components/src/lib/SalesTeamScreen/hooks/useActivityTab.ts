@@ -61,7 +61,6 @@ export const useActivityTab = (): UseActivityTabState => {
       latAndLng: { lat: number; lng: number };
     }[]
   >([]);
-  const [scrollViewDate, setScrollViewDate] = useState<string[]>([]);
   const { startDate, endDate } = useAppSelector(
     getEpochRangeWithScreen(EpochScreenType.SALES_TEAM_ACTIVITY)
   );
@@ -170,7 +169,7 @@ export const useActivityTab = (): UseActivityTabState => {
 
   useEffect(() => {
     if (userColckInRes.isSuccess) {
-      setUserColckinData(userColckInRes?.data.records);
+      setUserColckinData(userColckInRes?.data?.records);
     }
   }, [userColckInRes]);
 
@@ -180,8 +179,8 @@ export const useActivityTab = (): UseActivityTabState => {
 
   useEffect(() => {
     if (!useActivityRes.isFetching && useActivityRes.isSuccess) {
-      const data = useActivityRes?.data?.visits.reduce((acc, data) => {
-        const date = moment(data.visitedDateTime).format('YYYY-MM-DD');
+      const data = useActivityRes?.data?.visits?.reduce((acc, data) => {
+        const date = moment(data?.visitedDateTime).format('YYYY-MM-DD');
         if (acc[date]) {
           acc[date].push(data);
         } else {
@@ -209,11 +208,11 @@ export const useActivityTab = (): UseActivityTabState => {
   useEffect(() => {
     const data = useActivityRes?.data?.visits
       ?.filter((visit) => visit.id === updateCustomer)
-      .map((item) => ({ lat: Number(item.lat), lng: Number(item.lng) }))[0];
+      .map((item) => ({ lat: Number(item?.lat), lng: Number(item?.lng) }))[0];
     setUpdateCustomerLatLng(data);
     const fetchLocation = async () => {
       if (data?.lat && data?.lng) {
-        const loc = await getLocation(Number(data.lat), Number(data.lng));
+        const loc = await getLocation(Number(data?.lat), Number(data?.lng));
         setLocation(loc);
       }
     };
@@ -232,8 +231,6 @@ export const useActivityTab = (): UseActivityTabState => {
     selectedId,
     updateCustomer,
     updatedLatLng,
-    scrollViewDate,
-    setScrollViewDate,
     setUpdatedLatLng,
     setUpdateCustomer,
     setSelectedId,

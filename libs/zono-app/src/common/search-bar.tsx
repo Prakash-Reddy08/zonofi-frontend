@@ -137,13 +137,13 @@ export const SearchBar: React.FC<SearchBarProps> = ({
                 onCrossIconPress?.();
                 textInputRef?.current?.clear();
               }}
+              style={[globalStyles.p6]}
             >
               <Icon
                 type="antdesign"
                 name="closecircle"
                 color={colors['lightTheme'].black}
                 size={ICON_SIZE}
-                style={[globalStyles.mL4, globalStyles.mR8]}
               />
             </TouchableOpacity>
           )}
@@ -151,13 +151,12 @@ export const SearchBar: React.FC<SearchBarProps> = ({
       </View>
       {!hideCancel && (
         <View>
-          <TouchableOpacity onPress={onCancel}>
+          <TouchableOpacity onPress={onCancel} style={[globalStyles.p6]}>
             <Text
               style={[
                 globalStyles.ttHovesMedium16,
                 {
                   color: colors['lightTheme'].black,
-                  marginRight: 5,
                 },
               ]}
             >
