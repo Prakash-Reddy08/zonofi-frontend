@@ -20,7 +20,6 @@ import { RecentSearchTypes } from '@zonofi/seller-rtk-store';
 import { Text } from './text';
 
 interface ModalWrapperProps {
-  ref: React.ForwardedRef<BottomSheetModalMethods>;
   title: string;
   leftText: string;
   rightText?: string;
@@ -186,6 +185,17 @@ export const ModalWrapper = forwardRef(
                 onCrossIconPress={onCrossIconPress}
                 recentSearchType={recentSearchTypes}
                 autoFocus={false}
+                iconColor={colors['lightTheme'].textSecondaryGRey}
+                placeholderTextColor={colors['lightTheme'].textSecondaryGRey}
+                placeHolderStyle={[
+                  globalStyles.ttHovesMedium16,
+                  globalStyles.pH6,
+                  globalStyles.height40,
+                  globalStyles.pV0,
+                  globalStyles.width100,
+                ]}
+                ICON_SIZE={16}
+                addHorizontalPadding={false}
               />
             )}
           </View>

@@ -23,7 +23,6 @@ import {
 } from '@zonofi/chats-common';
 
 interface CreateIssueModalProps {
-  ref: React.ForwardedRef<BottomSheetModalMethods>;
   envelope: MessageEnvelope;
   closeModal: () => void;
   navigation: any;

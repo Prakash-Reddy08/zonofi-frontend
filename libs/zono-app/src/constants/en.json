@@ -1046,5 +1046,6 @@
   "NOTIFICATIONS": "Notifications",
   "DRAFT_ORDER": "Draft Order",
   "ORDER_WAIT_CONFIRM": "Order Waiting for Confirmation",
-  "ORDER_FROM": "Order from"
+  "ORDER_FROM": "Order from",
+  "MOQ_2": "MOQ"
 }

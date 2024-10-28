@@ -47,12 +47,14 @@ export const CreateCampaignDetails: React.FC<CreateCampaignDetailsProps> = ({
       value: inputs.title,
       key: 'title' as const,
       textStyle: { ...globalStyles.ttHovesMedium16, height: 38, padding: 0 },
+      multiline: false,
     },
     {
       placeholder: Strings.ENTER_CAMPAIGN_DESC,
       value: inputs.description,
       key: 'description' as const,
       textStyle: { ...globalStyles.ttHovesRegular16, height: 38, padding: 0 },
+      multiline: true,
     },
   ];
 
@@ -161,6 +163,7 @@ export const CreateCampaignDetails: React.FC<CreateCampaignDetailsProps> = ({
                 blurOnSubmit={true}
                 returnKeyType="done"
                 placeholderTextColor={colors['lightTheme'].textSecondaryGRey}
+                multiline={input.multiline}
               />
             ))}
 

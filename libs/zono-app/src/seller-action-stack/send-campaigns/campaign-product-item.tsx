@@ -1,0 +1,124 @@
+import React from 'react';
+import { TouchableOpacity, View } from 'react-native';
+import { colors, globalStyles } from '../../styles';
+import { ACTUAL_WIDTH, Strings } from '../../constants';
+import { Text } from '../../common';
+import {
+  ProductVariants,
+  getAllSelectedItems,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
+import Icon from 'react-native-easy-icon';
+
+type CampaignProductItemProps = {
+  item: ProductVariants;
+  onCampaignProductPress?: (id: number) => void;
+  isDisable?: boolean;
+  iconRequire?: boolean;
+  topSpace?: boolean;
+  requireBorder?: boolean;
+  isLast?: boolean;
+};
+
+export const CampaignProductItem: React.FC<CampaignProductItemProps> = ({
+  item,
+  onCampaignProductPress = () => {},
+  isDisable = false,
+  iconRequire = true,
+  topSpace = true,
+  requireBorder = true,
+  isLast = false,
+}) => {
+  const selectedIds = useAppSelector(getAllSelectedItems);
+  const isSelected = selectedIds?.some(
+    (selectedItem) => selectedItem.id === item.productVariantId
+  );
+
+  return (
+    <TouchableOpacity
+      activeOpacity={0.8}
+      onPress={() => onCampaignProductPress(item?.productVariantId)}
+      disabled={isDisable}
+    >
+      <View
+        style={[
+          globalStyles.flexRow,
+          globalStyles.p14,
+          requireBorder && globalStyles.borderRd12,
+          isLast && globalStyles.borderRdBottom12,
+          topSpace && globalStyles.mT10,
+          { backgroundColor: colors['lightTheme'].white },
+        ]}
+      >
+        {iconRequire && (
+          <Icon
+            type="material-community"
+            name={isSelected ? 'checkbox-marked' : 'checkbox-blank-outline'}
+            color={
+              isSelected
+                ? colors['lightTheme'].brandiesBlue
+                : colors['lightTheme'].textSecondaryGRey
+            }
+            size={16}
+            style={globalStyles.mR12}
+          />
+        )}
+
+        <View>
+          <Text
+            style={[
+              globalStyles.ttHovesMedium16,
+              { color: colors['lightTheme'].secondaryBlack },
+            ]}
+          >
+            {item.shortDescription}
+          </Text>
+          <View
+            style={[
+              globalStyles.flexRowAlCenterJcSpaceBetn,
+              { width: ACTUAL_WIDTH * 0.75 },
+            ]}
+          >
+            <Text
+              style={[
+                globalStyles.ttHovesMedium12,
+                { color: colors['lightTheme'].textSecondary },
+              ]}
+            >
+              {`${Strings.PTS}: `}
+              <Text style={{ color: colors['lightTheme'].secondaryBlack }}>
+                {`${Strings.RUPEE_SIGN}${Number(item?.price) / 100}`}
+              </Text>
+            </Text>
+
+            <Text>{Strings.DOT_SEPERATOR_M}</Text>
+            <Text
+              style={[
+                globalStyles.ttHovesMedium12,
+                { color: colors['lightTheme'].textSecondary },
+              ]}
+            >
+              {`${Strings.PTR}: `}
+              <Text style={{ color: colors['lightTheme'].secondaryBlack }}>
+                {`${Strings.RUPEE_SIGN}${Number(item?.PTR) / 100}`}
+              </Text>
+            </Text>
+
+            <Text>{Strings.DOT_SEPERATOR_M}</Text>
+            <Text
+              style={[
+                globalStyles.ttHovesMedium12,
+                { color: colors['lightTheme'].textSecondary },
+              ]}
+            >
+              {`${Strings.MOQ_2}: `}
+              <Text style={{ color: colors['lightTheme'].secondaryBlack }}>
+                {item?.minOrderQty}
+              </Text>
+            </Text>
+          </View>
+        </View>
+      </View>
+    </TouchableOpacity>
+  );
+};

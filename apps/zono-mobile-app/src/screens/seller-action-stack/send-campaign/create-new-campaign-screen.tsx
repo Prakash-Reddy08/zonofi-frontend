@@ -17,18 +17,22 @@ import {
   CampaignType,
   ErrorVariants,
   dispatch,
+  getCampaignsProduct,
   getCurrentChannel,
   getSelectedPrincipalAccount,
   getUserData,
   getWorkspaceId,
   showToast,
   store,
+  updateAllSelectedItem,
+  updateCampaignsProductData,
   useAppSelector,
   useLazyGetCampaignByIdQuery,
 } from '@zonofi/seller-rtk-store';
 import { SellerActionStackNavProps } from '../../../navigation';
 import ImagePicker, { Options } from 'react-native-image-crop-picker';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import { isEmpty, isUndefined } from 'lodash';
 
 const imagePickerConfig = {
   cropping: true,
@@ -49,6 +53,7 @@ export const CreateNewCampaignScreen: React.FC<
   const useDetails = useAppSelector(getUserData);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const workspaceId = useAppSelector(getWorkspaceId);
+  const campaignProducts = useAppSelector(getCampaignsProduct);
 
   // Destructuring values from selectors
   const { channelName } = channel || {};
@@ -109,6 +114,8 @@ export const CreateNewCampaignScreen: React.FC<
   const handleGoBack = () => {
     if (navigation.canGoBack()) {
       navigation.goBack();
+      dispatch(updateAllSelectedItem({}));
+      dispatch(updateCampaignsProductData([]));
     }
   };
 
@@ -190,7 +197,7 @@ export const CreateNewCampaignScreen: React.FC<
       <View
         style={[
           globalStyles.posAbsolute,
-          globalStyles.posBottom10,
+          globalStyles.posBottom20,
           globalStyles.posLeft16,
           globalStyles.posRight16,
         ]}
@@ -199,11 +206,26 @@ export const CreateNewCampaignScreen: React.FC<
           onPress={() => {}}
           text={Strings.CREATE_CAMPAIGN}
           gradientColor={Object.values(colors['lightTheme'].secondaryGradient)}
-          disabled={true}
+          disabled={
+            mediafile === null ||
+            (mediafile && isEmpty(mediafile.path)) ||
+            isEmpty(campaignProducts) ||
+            !inputs.title.trim() ||
+            !inputs.description.trim()
+          }
           isLoading={false}
         />
       </View>
-      <CampaignProductModal ref={addProductModalRef} />
+      <CampaignProductModal
+        ref={addProductModalRef}
+        onClose={() => {
+          if (isEmpty(campaignProducts)) {
+            dispatch(updateAllSelectedItem({}));
+            dispatch(updateCampaignsProductData([]));
+          }
+          addProductModalRef.current?.close();
+        }}
+      />
     </>
   );
 };
