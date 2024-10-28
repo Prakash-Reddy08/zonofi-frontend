@@ -15,7 +15,7 @@ export interface Products {
   products: Product[];
   facets: Facets[];
   categoryCodes: CategoryFilterItem[];
-  categoryTree: CategoryTreeItem[];
+  categoryTree: CategoryTreeItem;
   totalActive?: number;
   totalInactive?: number;
   totalUnderPromotions?: number;
@@ -275,7 +275,7 @@ export interface ProductsRequestBody {
   includeDivisions?: boolean;
   includeCfas?: boolean;
   includeCollections?: boolean;
-  includeModifiedProducts?:boolean;
+  includeModifiedProducts?: boolean;
   includeCategoryCodesList?: boolean;
   includeCategoryTreeList?: boolean;
   categoryCodes?: string[];
@@ -691,10 +691,7 @@ export interface CollectionData {
   parentId: number;
 }
 
-interface CategoryTreeItem {
-  children: CategoryChildren[];
-  id: string;
-}
+type CategoryTreeItem = CategoryChildren[];
 
 export interface CategoryChildren {
   id: string;

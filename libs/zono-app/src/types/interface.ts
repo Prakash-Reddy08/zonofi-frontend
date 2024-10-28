@@ -9,7 +9,7 @@ import {
   POLines,
   Principal,
 } from '@zonofi/seller-rtk-store';
-import { NativeMethods, StyleProp, TextStyle } from 'react-native';
+import { StyleProp, TextStyle } from 'react-native';
 import { RangeChange } from 'react-native-paper-dates/lib/typescript/Date/Calendar';
 
 export interface ValidationResult {
@@ -156,10 +156,6 @@ export interface MoreOptionToolTipItem {
   extraText?: string;
   extraTextStyle?: StyleProp<TextStyle>;
   onPress: () => void;
-}
-export interface Copilot {
-  ref?: React.RefObject<NativeMethods>;
-  onLayout?: () => void;
 }
 
 export interface ForwardedModalMethods {

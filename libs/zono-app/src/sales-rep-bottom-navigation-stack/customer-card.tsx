@@ -185,8 +185,14 @@ export const CustomerCard: React.FC<Props> = ({
             </View>
           )}
         </View>
-        <View style={[globalStyles.gap2, globalStyles.justifyContentCenter]}>
-          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+        <View
+          style={[
+            globalStyles.gap2,
+            globalStyles.justifyContentCenter,
+            globalStyles.flex95Percent,
+          ]}
+        >
+          <View style={[globalStyles.flexRowAlCenter]}>
             <Text
               style={[
                 globalStyles.ttHovesMedium16,

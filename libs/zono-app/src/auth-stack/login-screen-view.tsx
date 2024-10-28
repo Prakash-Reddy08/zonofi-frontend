@@ -37,7 +37,7 @@ interface LoginScreenViewProps {
     isMobile: boolean,
     mfaStatus: boolean
   ) => void;
-  errorRef: Ref<AuthErrorStateRefObject>;
+  errorRef?: Ref<AuthErrorStateRefObject>;
 }
 
 export const LoginScreenView: React.FC<LoginScreenViewProps> = ({

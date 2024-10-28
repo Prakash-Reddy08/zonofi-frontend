@@ -1039,5 +1039,12 @@
   "KNOW_MORE": "Know More",
   "BOOK_ORDERS": "Book Orders",
   "BOOK_ENQUIRES": "Book Enquires",
-  "DISPLAY_PRODUCTS_PRICE": "Display products with prices for your buyers to place orders."
+  "DISPLAY_PRODUCTS_PRICE": "Display products with prices for your buyers to place orders.",
+  "PAYMENT_TIME": "Payment Time",
+  "NOT_ABLE_PARSE": "Not Able To Parse, Please Provide Better Media",
+  "TIME": "Time",
+  "NOTIFICATIONS": "Notifications",
+  "DRAFT_ORDER": "Draft Order",
+  "ORDER_WAIT_CONFIRM": "Order Waiting for Confirmation",
+  "ORDER_FROM": "Order from"
 }
