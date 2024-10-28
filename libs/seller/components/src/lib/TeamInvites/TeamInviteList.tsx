@@ -43,6 +43,8 @@ interface TeamInvitesListProps {
   fetchTeams: () => void;
   setToastMsg: React.Dispatch<React.SetStateAction<TostMsg>>;
   toastMsg: TostMsg;
+  openAddActionModal: boolean;
+  setOpenAddActionModal: any;
 }
 
 enum InviteStatus {
@@ -67,6 +69,8 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
   fetchTeams,
   setToastMsg,
   toastMsg,
+  setOpenAddActionModal,
+  openAddActionModal,
 }) => {
   const navigate = useNavigate();
   const [selectedTab, setSelectedTab] = useState(0);
@@ -84,7 +88,7 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
   const [toastMessage, setToastMessage] = useState<ToastObj>();
   const userType = useGetLoggedInUserType();
   const [openWarningModal, setOpenWarningModal] = useState(false);
-  const [openAddActionModal, setOpenAddActionModal] = useState(false);
+
   const [warningMessage, setWarningMessage] = useState('');
   const userId = useAppSelector(getUserData)?.id;
   const isUserAllowedToUpdateTeamMember = useGetIsUserPermitted([

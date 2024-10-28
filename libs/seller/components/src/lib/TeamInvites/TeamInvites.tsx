@@ -30,6 +30,7 @@ export const TeamInvites: React.FC<TeamInvitesProps> = () => {
   const [searchInput, setSearchInput] = useState('');
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+  const [openAddActionModal, setOpenAddActionModal] = useState(false);
   const searchKey = useAppSelector(getSearchKey);
   const columnConfig = UseTableConfigSelector('TeamInvites');
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -52,12 +53,14 @@ export const TeamInvites: React.FC<TeamInvitesProps> = () => {
   const teamMembers = useAppSelector(getTeamMembers);
 
   const fetchTeams = () => {
-    fetchTeamMembers({
-      workspaceId,
-      includeInactive: true,
-      includePendingInvites: true,
-      includeTeamCustomersMapping: true,
-    });
+    if (!openAddActionModal) {
+      fetchTeamMembers({
+        workspaceId,
+        includeInactive: true,
+        includePendingInvites: true,
+        includeTeamCustomersMapping: true,
+      });
+    }
   };
 
   React.useEffect(() => {
@@ -122,15 +125,17 @@ export const TeamInvites: React.FC<TeamInvitesProps> = () => {
 
   const debounceSearch = useCallback(
     debounce((searchKey) => {
-      fetchTeamMembers({
-        workspaceId,
-        includeInactive: true,
-        includePendingInvites: true,
-        includeTeamCustomersMapping: true,
-        searchKey: searchKey,
-      });
+      if (!openAddActionModal) {
+        fetchTeamMembers({
+          workspaceId,
+          includeInactive: true,
+          includePendingInvites: true,
+          includeTeamCustomersMapping: true,
+          searchKey,
+        });
+      }
     }, 1000),
-    [searchKey]
+    [openAddActionModal, workspaceId] // Dependencies related to the fetch logic, not searchKey
   );
 
   useEffect(() => {
@@ -232,6 +237,8 @@ export const TeamInvites: React.FC<TeamInvitesProps> = () => {
           fetchTeams={fetchTeams}
           setToastMsg={setToastMsg}
           toastMsg={toastMsg}
+          openAddActionModal={openAddActionModal}
+          setOpenAddActionModal={setOpenAddActionModal}
         />
       )}
     </LinearGradientCard>
