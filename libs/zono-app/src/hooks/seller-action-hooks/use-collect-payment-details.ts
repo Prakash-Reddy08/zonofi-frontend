@@ -24,7 +24,12 @@ import { isEmpty, isNull, isUndefined } from 'lodash';
 import { Media, MessagePayload, MessageType, UploadToS3 } from '@zonofi/common';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import { Encoding, Strings, ZONOAPPROUTES } from '../../constants';
-import { UploadFileToBotApi, formatToIndianCurrency } from '../../helpers';
+import {
+  UploadFileToBotApi,
+  convertToUTC,
+  formatTo12Hour,
+  formatToIndianCurrency,
+} from '../../helpers';
 import { InputKeyboardType } from '../../types';
 
 const paymentModeList = [
@@ -65,6 +70,7 @@ const defaultParsedPaymentDetails: ParsedPaymentDetails = {
   currencyCode: 'N.A.',
   paymentMode: 'N.A.',
   paymentRefCode: 'N.A.',
+  paymentTime: 'N.A.',
 };
 
 export const useCollectPaymentDetails = (
@@ -177,6 +183,7 @@ export const useCollectPaymentDetails = (
         inviteId: customerId,
         workspaceId: workspaceId,
         sellerInviteId: inviteId,
+        text: 'Payment',
         isParse: true,
       };
 
@@ -217,7 +224,7 @@ export const useCollectPaymentDetails = (
     dispatch(
       showToast({
         type: ErrorVariants.DANGER,
-        message: 'Not Able To Parse, Please Provide Better Media',
+        message: Strings.NOT_ABLE_PARSE,
         canDisplay: true,
         responseStatus: '',
       })
@@ -244,6 +251,12 @@ export const useCollectPaymentDetails = (
       value: getValueOrEmptyDate(parsedPaymentDetails?.paymentDate),
     },
     {
+      label: Strings.PAYMENT_TIME,
+      value: getValueOrNA(
+        formatTo12Hour(String(parsedPaymentDetails?.paymentTime))
+      ),
+    },
+    {
       label: Strings.AMOUNT_PAID,
       value: getValueOrNA(String(parsedPaymentDetails?.amountPaid)),
       keyboardType: InputKeyboardType.PHONE,
@@ -263,6 +276,11 @@ export const useCollectPaymentDetails = (
 
   const getModeSpecificDetails = (paymentMode: string) => {
     const commonModesFields = {
+      upiId: {
+        label: Strings.UPI_ID,
+        value: getValueOrNA(String(parsedPaymentDetails?.upiId)),
+        keyboardType: InputKeyboardType.TEXT,
+      },
       bankReference: {
         label: Strings.BANK_REFERNCE,
         value: getValueOrNA(String(parsedPaymentDetails?.bankReference)),
@@ -320,11 +338,7 @@ export const useCollectPaymentDetails = (
 
     const modeSpecificDetails: { [key: string]: any[] } = {
       UPI: [
-        {
-          label: Strings.UPI_ID,
-          value: getValueOrNA(String(parsedPaymentDetails?.upiId)),
-          keyboardType: InputKeyboardType.TEXT,
-        },
+        commonModesFields.upiId,
         commonModesFields.bankReference,
         commonModesFields.narration,
       ],
@@ -401,6 +415,9 @@ export const useCollectPaymentDetails = (
       instrumentNumber: '',
     };
 
+    let paymentDate = '';
+    let paymentTime = '';
+
     parsedData.forEach((item) => {
       const value = item.value === 'N.A.' ? '' : item.value;
 
@@ -431,7 +448,10 @@ export const useCollectPaymentDetails = (
           payload.bankAccountNumber = value;
           break;
         case Strings.PAYMENT_DATE:
-          payload.paymentDate = moment(value).utc().toISOString();
+          paymentDate = value;
+          break;
+        case Strings.PAYMENT_TIME:
+          paymentTime = value;
           break;
         case Strings.INSTRUMENT_NUMBER:
           if (value) {
@@ -443,6 +463,14 @@ export const useCollectPaymentDetails = (
       }
     });
 
+    if (paymentDate) {
+      if (!paymentTime || paymentTime === 'N.A.') {
+        const currentTime = new Date().toISOString().split('T')[1];
+        payload.paymentDate = `${paymentDate.split('T')[0]}T${currentTime}`;
+      } else {
+        payload.paymentDate = convertToUTC(paymentDate, paymentTime);
+      }
+    }
     return payload;
   };
 
