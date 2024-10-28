@@ -123,7 +123,7 @@ const Destination = (props: DestinationProps) => {
             }
             inputFieldProps={{
               style: styleInputContainer,
-              value: dispatchNoteData.pincode,
+              // value: dispatchNoteData.pincode,
               onChange: (e) => {
                 setPincode(e.target.value);
               },
