@@ -113,11 +113,11 @@ export const cfaApi = Api.injectEndpoints({
     }),
     getLocationDetailsById: builder.query<
       { cfa: LocationDetails; status: string; statusCode: number },
-      string
+      {cfaId: string, workspaceId: string}
     >({
       query(arg) {
         return {
-          url: `fulfillment-location/${arg}`,
+          url: `hub/orgs/api/cfa/${arg.cfaId}?sellerWorkspaceId=${arg.workspaceId}`,
           method: 'GET',
         };
       },
