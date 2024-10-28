@@ -6,9 +6,8 @@ import {
   View,
   ViewStyle,
 } from 'react-native';
-import { CopilotStep } from 'react-native-copilot';
 import { SVGS } from '../assets';
-import { Strings, TourGuideConfig, ZONOAPPROUTES } from '../constants';
+import { Strings, ZONOAPPROUTES } from '../constants';
 import { colors, globalStyles } from '../styles';
 import { IconTextBox } from './icon-text-box';
 import {
@@ -184,31 +183,12 @@ export const QuickLinksGroup: React.FC<QuickLinksGroupProps> = ({
             return i;
           })
           .map((val) => {
-            const isCatalaog = val.name === Strings.CATALOG;
-            const isComingSoon = val.name === Strings.CHANNELS;
             const SVG = SVGS[val.iconName];
-            return isCatalaog ? (
-              <CopilotStep
-                text={TourGuideConfig.four.text}
-                order={TourGuideConfig.four.order}
-                name={TourGuideConfig.four.name}
-              >
-                <View>
-                  <IconTextBox
-                    Icon={<SVG width={68} height={64} />}
-                    text={val.name}
-                    onPress={val.onPress}
-                    alignment={val.alignment}
-                    textStyle={val.textStyle}
-                  />
-                </View>
-              </CopilotStep>
-            ) : (
+            return (
               <View>
                 <IconTextBox
                   Icon={<SVG width={68} height={64} />}
                   text={val.name}
-                  comingSoon={isComingSoon}
                   onPress={val.onPress}
                   alignment={val.alignment}
                   textStyle={val.textStyle}

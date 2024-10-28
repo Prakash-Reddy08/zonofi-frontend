@@ -38,6 +38,9 @@ export const globalStyles = StyleSheet.create({
   flex90Percent: {
     flex: 0.9,
   },
+  flex95Percent: {
+    flex: 0.95,
+  },
   flexRow: {
     flexDirection: 'row',
   },
