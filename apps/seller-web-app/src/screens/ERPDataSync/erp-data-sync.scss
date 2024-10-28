@@ -26,6 +26,7 @@
   display: flex;
   flex-direction: column;
   overflow: auto;
+  flex: 1;
 }
 
 .erp-data-sync-setup-title-section {
@@ -230,4 +231,39 @@
   border-radius: 4px;
   color: #c93532 !important;
   background-color: rgb(201 53 50 / 15%);
+}
+
+.erp-data-sync-type-box-container {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  position: relative;
+}
+
+.erp-data-sync-master-list {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #dfe0e0;
+  border-radius: 8px;
+  position: absolute;
+  top: 100%;
+  width: 100%;
+
+  span {
+    font-size: 14px;
+    padding: 10px;
+    cursor: pointer;
+  }
+
+  span:hover {
+    background-color: #e8f4fa;
+  }
+
+  span:nth-child(1) {
+    border-radius: 8px 8px 0 0;
+  }
+
+  span:nth-child(4) {
+    border-radius: 0 0 8px 8px;
+  }
 }

@@ -16,6 +16,7 @@ export const useERPDataSyncSetup = (goToList) => {
   const [uploadedFile, setUploadedFile] = useState<File>();
   const [fileSize, setFileSize] = useState({ size: 0, unit: 'bytes' });
   const [fileError, setFileError] = useState('');
+  const [showMasterList, setShowMasterList] = useState<boolean>(false);
   const workspaceId = useAppSelector(getWorkspaceId);
   const workspaceCode = useAppSelector(getWorkspace)?.code;
 
@@ -29,6 +30,11 @@ export const useERPDataSyncSetup = (goToList) => {
     {
       id: 'tally',
       icon: Z_PNGS.ERP1,
+      disable: false,
+    },
+    {
+      id: 'other',
+      icon: Z_PNGS.ERP6,
       disable: false,
     },
     {
@@ -49,11 +55,6 @@ export const useERPDataSyncSetup = (goToList) => {
     {
       id: 'busy',
       icon: Z_PNGS.ERP5Blur,
-      disable: true,
-    },
-    {
-      id: 'Other',
-      icon: Z_PNGS.ERP6Blur,
       disable: true,
     },
   ];
@@ -137,5 +138,7 @@ export const useERPDataSyncSetup = (goToList) => {
     onFileUpload,
     cancelUpload,
     uploadFileResponse,
+    showMasterList,
+    setShowMasterList,
   };
 };

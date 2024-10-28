@@ -27,6 +27,8 @@ export const ERPDataSyncSetup: React.FC<ERPDataSyncSetupProps> = ({
     onFileUpload,
     cancelUpload,
     uploadFileResponse,
+    showMasterList,
+    setShowMasterList,
   } = useERPDataSyncSetup(goToList);
 
   return (
@@ -70,7 +72,7 @@ export const ERPDataSyncSetup: React.FC<ERPDataSyncSetupProps> = ({
             );
           })}
         </div>
-        {selectedErp && (
+        {selectedErp && selectedErp !== 'other' && (
           <>
             <div className="erp-data-sync-divider" />
             <div className="erp-data-sync-type">
@@ -129,7 +131,7 @@ export const ERPDataSyncSetup: React.FC<ERPDataSyncSetupProps> = ({
             </div>
           </>
         )}
-        {selectedType === 'upload' && (
+        {selectedType === 'upload' && selectedErp !== 'other' && (
           <div className="erp-data-sync-upload-container">
             <div className="erp-data-sync-upload">
               <span style={theme.fontConfig.semiBold}>Upload file</span>
@@ -194,6 +196,57 @@ export const ERPDataSyncSetup: React.FC<ERPDataSyncSetupProps> = ({
               </div>
             </div>
           </div>
+        )}
+        {selectedErp && selectedErp === 'other' && (
+          <>
+            <div className="erp-data-sync-divider" />
+            <div className="erp-data-sync-type">
+              <span style={theme.fontConfig.semiBold}>Upload File</span>
+              <div className="erp-data-sync-types">
+                <div className="erp-data-sync-type-box-container">
+                  <div
+                    className={`erp-data-sync-type-box`}
+                    onClick={() => {
+                      setShowMasterList(!showMasterList);
+                    }}
+                  >
+                    <img src={Z_SVGS.UploadBlue} />
+                    <div className="erp-data-type-box-text">
+                      <span style={theme.fontConfig.semiBold}>Upload file</span>
+                      <span style={theme.fontConfig.regular}>
+                        xls, xlxs or csv file of maximum 5 mb size
+                      </span>
+                    </div>
+                    {selectedType === 'upload' && (
+                      <img
+                        src={Z_SVGS.AcceptTick}
+                        className="erp-data-sync-selected-tick"
+                      />
+                    )}
+                  </div>
+                  {showMasterList && (
+                    <div
+                      className="erp-data-sync-master-list"
+                      style={theme.fontConfig.regular}
+                    >
+                      <span onClick={() => openFileSelector()}>
+                        Customer Master
+                      </span>
+                      <span onClick={() => openFileSelector()}>
+                        Product Master
+                      </span>
+                      <span onClick={() => openFileSelector()}>
+                        Invoice Master
+                      </span>
+                      <span onClick={() => openFileSelector()}>
+                        Ledger Master
+                      </span>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          </>
         )}
         {isFileUploaded && isEmpty(fileError) && (
           <div className="erp-data-sync-footer">
