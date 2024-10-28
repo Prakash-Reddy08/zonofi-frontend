@@ -24,7 +24,12 @@ import { isEmpty, isNull, isUndefined } from 'lodash';
 import { Media, MessagePayload, MessageType, UploadToS3 } from '@zonofi/common';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import { Encoding, Strings, ZONOAPPROUTES } from '../../constants';
-import { UploadFileToBotApi, formatToIndianCurrency } from '../../helpers';
+import {
+  UploadFileToBotApi,
+  convertToUTC,
+  formatTo12Hour,
+  formatToIndianCurrency,
+} from '../../helpers';
 import { InputKeyboardType } from '../../types';
 
 const paymentModeList = [
@@ -65,6 +70,7 @@ const defaultParsedPaymentDetails: ParsedPaymentDetails = {
   currencyCode: 'N.A.',
   paymentMode: 'N.A.',
   paymentRefCode: 'N.A.',
+  paymentTime: 'N.A.',
 };
 
 export const useCollectPaymentDetails = (
@@ -93,6 +99,7 @@ export const useCollectPaymentDetails = (
   const [uploadedFiles, setUploadedFiles] = useState<any | null>(null);
   const [parsedData, setParsedData] = useState<PaymentEditableData[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [parsedSuccess, setIsParsedSuccess] = useState(false);
   const [parsedPaymentDetails, setParsedPaymentDetails] =
     useState<ParsedPaymentDetails | null>(null);
   const [creatPaymentLoader, setCreatPaymentLoader] = useState(false);
@@ -176,6 +183,7 @@ export const useCollectPaymentDetails = (
         inviteId: customerId,
         workspaceId: workspaceId,
         sellerInviteId: inviteId,
+        text: 'Payment',
         isParse: true,
       };
 
@@ -197,6 +205,7 @@ export const useCollectPaymentDetails = (
     );
 
     if (!isInvalidResponse) {
+      setIsParsedSuccess(true);
       const { paymentMode = '', paymentType = '' } = res;
       setSelectedPaymentMode(paymentMode);
       dispatch(
@@ -210,11 +219,12 @@ export const useCollectPaymentDetails = (
 
   const onError = () => {
     setIsLoading(false);
+    setIsParsedSuccess(false);
     setParsedPaymentDetails(defaultParsedPaymentDetails);
     dispatch(
       showToast({
         type: ErrorVariants.DANGER,
-        message: 'Not Able To Parse, Please Provide Better Media',
+        message: Strings.NOT_ABLE_PARSE,
         canDisplay: true,
         responseStatus: '',
       })
@@ -241,10 +251,14 @@ export const useCollectPaymentDetails = (
       value: getValueOrEmptyDate(parsedPaymentDetails?.paymentDate),
     },
     {
-      label: Strings.AMOUNT_PAID,
+      label: Strings.PAYMENT_TIME,
       value: getValueOrNA(
-        formatToIndianCurrency(String(parsedPaymentDetails?.amountPaid))
+        formatTo12Hour(String(parsedPaymentDetails?.paymentTime))
       ),
+    },
+    {
+      label: Strings.AMOUNT_PAID,
+      value: getValueOrNA(String(parsedPaymentDetails?.amountPaid)),
       keyboardType: InputKeyboardType.PHONE,
       prefix: Strings.RUPEE_SIGN,
     },
@@ -262,6 +276,11 @@ export const useCollectPaymentDetails = (
 
   const getModeSpecificDetails = (paymentMode: string) => {
     const commonModesFields = {
+      upiId: {
+        label: Strings.UPI_ID,
+        value: getValueOrNA(String(parsedPaymentDetails?.upiId)),
+        keyboardType: InputKeyboardType.TEXT,
+      },
       bankReference: {
         label: Strings.BANK_REFERNCE,
         value: getValueOrNA(String(parsedPaymentDetails?.bankReference)),
@@ -319,11 +338,7 @@ export const useCollectPaymentDetails = (
 
     const modeSpecificDetails: { [key: string]: any[] } = {
       UPI: [
-        {
-          label: Strings.UPI_ID,
-          value: getValueOrNA(String(parsedPaymentDetails?.upiId)),
-          keyboardType: InputKeyboardType.TEXT,
-        },
+        commonModesFields.upiId,
         commonModesFields.bankReference,
         commonModesFields.narration,
       ],
@@ -400,6 +415,9 @@ export const useCollectPaymentDetails = (
       instrumentNumber: '',
     };
 
+    let paymentDate = '';
+    let paymentTime = '';
+
     parsedData.forEach((item) => {
       const value = item.value === 'N.A.' ? '' : item.value;
 
@@ -408,8 +426,8 @@ export const useCollectPaymentDetails = (
           payload.paymentMode = value?.toLowerCase();
           break;
         case Strings.AMOUNT_PAID:
-          payload.amountPaid = parseFloat(value) || 0;
-          payload.allocatedAmount = parseFloat(value) || 0;
+          payload.amountPaid = Number(value.replace(/,/g, '')) || 0;
+          payload.allocatedAmount = Number(value.replace(/,/g, '')) || 0;
           break;
         case Strings.CURRENCY_CODE:
           payload.currencyCode = value;
@@ -430,7 +448,10 @@ export const useCollectPaymentDetails = (
           payload.bankAccountNumber = value;
           break;
         case Strings.PAYMENT_DATE:
-          payload.paymentDate = `${value}.000Z`;
+          paymentDate = value;
+          break;
+        case Strings.PAYMENT_TIME:
+          paymentTime = value;
           break;
         case Strings.INSTRUMENT_NUMBER:
           if (value) {
@@ -442,6 +463,14 @@ export const useCollectPaymentDetails = (
       }
     });
 
+    if (paymentDate) {
+      if (!paymentTime || paymentTime === 'N.A.') {
+        const currentTime = new Date().toISOString().split('T')[1];
+        payload.paymentDate = `${paymentDate.split('T')[0]}T${currentTime}`;
+      } else {
+        payload.paymentDate = convertToUTC(paymentDate, paymentTime);
+      }
+    }
     return payload;
   };
 
@@ -537,7 +566,6 @@ export const useCollectPaymentDetails = (
 
       // Prepare payload
       const payload = createPaymentPayload();
-
       // Validate required fields
       const validationErrors = validatePaymentPayload(payload);
       if (validationErrors.length) {
@@ -594,5 +622,6 @@ export const useCollectPaymentDetails = (
     createPaymentTransactionLoading: creatPaymentLoader,
     collectPaymentModalRef,
     handleUploadPic,
+    parsedSuccess,
   };
 };

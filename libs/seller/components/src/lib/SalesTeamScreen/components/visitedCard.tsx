@@ -420,6 +420,7 @@ const VisitedCard = (props: VisitedCarsProps) => {
                   secondary={{
                     text: 'Cancel',
                     width: '130px',
+                    fontColor:'#44546F',
                     onClick: () => {
                       setModifyLocation('');
                       setUpdatedLatLng({

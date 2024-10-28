@@ -18,7 +18,6 @@ import {
   OptionView,
   UploadProfileModal,
   Encoding,
-  uploadToS3,
   ACTUAL_WIDTH,
   AppName,
   Header,
@@ -52,7 +51,7 @@ import {
 import { Animated } from 'react-native';
 import { BlurView } from '@react-native-community/blur';
 import _ from 'lodash';
-import { getConfigValue } from '@zonofi/common';
+import { getConfigValue, UploadToS3 } from '@zonofi/common';
 
 const pickerProps = {
   width: ACTUAL_WIDTH * 0.5,
@@ -115,7 +114,7 @@ export const AccountScreen: React.FC<AccountStackNavProps<'AccountScreen'>> = ({
         Encoding.BASE_64
       );
 
-      await uploadToS3(response.presignedUrl, imageBlob);
+      await UploadToS3(response.presignedUrl, imageBlob);
       fetchProfile();
     } catch (e) {}
   };

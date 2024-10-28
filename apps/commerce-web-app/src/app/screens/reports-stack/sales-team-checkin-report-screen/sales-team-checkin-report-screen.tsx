@@ -84,6 +84,7 @@ export const SalesTeamCheckinReportScreen: React.FC<
         reportHeadingLabel={'Sales Team checkin'}
         sortBy={sortBy}
         sortDirection={sortDirection}
+        pageNo={pageNo}
         pageSize={pageSize}
       />
       <div

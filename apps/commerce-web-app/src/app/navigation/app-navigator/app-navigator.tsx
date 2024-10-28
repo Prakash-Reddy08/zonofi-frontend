@@ -45,7 +45,6 @@ import {
   InvoiceReportScreen,
   SalesTeamCheckinReportScreen,
   PaymentReportScreen,
-  SalesMemberDetailsFromReportScreen,
 } from '../../screens';
 import {
   CFA_COMMERCE_APP_ROUTES,
@@ -153,7 +152,7 @@ export const AppNavigator = () => {
           })
         )
       )}
-      {useRoutes(
+      {/* {useRoutes(
         [PRINCIPAL_COMMERCE_APP_ROUTES.SALES_TEAM_ACTIVITY_MEMBER_DETAILS].map(
           (path) => ({
             path,
@@ -163,7 +162,7 @@ export const AppNavigator = () => {
             ),
           })
         )
-      )}
+      )} */}
 
       {useRoutes(
         [PRINCIPAL_COMMERCE_APP_ROUTES.INVOICE_REPORTS].map((path) => ({
