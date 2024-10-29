@@ -8,6 +8,8 @@ import { SVGS } from '../../assets';
 import { MediaFile } from '../../types';
 import { isEmpty, isUndefined } from 'lodash';
 import { DocumentView } from '../upload-invoice';
+import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
+import LinearGradient from 'react-native-linear-gradient';
 
 interface CreateCampaignDetailsProps {
   userName: string;
@@ -28,8 +30,10 @@ export const CreateCampaignDetails: React.FC<CreateCampaignDetailsProps> = ({
   onUploadImage = () => {},
   mediafile,
   onRemoveFile,
-  showLoader = true,
+  showLoader = false,
 }) => {
+  const ShimmerView = createShimmerPlaceholder(LinearGradient);
+
   const handleTextChange = (key: keyof typeof inputs) => (text: string) => {
     setInputs((prev) => ({
       ...prev,
@@ -113,6 +117,13 @@ export const CreateCampaignDetails: React.FC<CreateCampaignDetailsProps> = ({
                 resizeMode="cover"
               />
             </View>
+          ) : showLoader ? (
+            <ShimmerView
+              height={ACTUAL_HEIGHT * 0.192}
+              width={ACTUAL_WIDTH * 0.84}
+              visible={false}
+              shimmerStyle={[globalStyles.mR6, globalStyles.borderRd12]}
+            />
           ) : (
             <TouchableOpacity
               activeOpacity={0.7}
@@ -154,20 +165,33 @@ export const CreateCampaignDetails: React.FC<CreateCampaignDetailsProps> = ({
               {userName ?? ''}
             </Text>
 
-            {inputFields.map((input) => (
-              <TextInput
-                key={input.key}
-                style={[input.textStyle]}
-                placeholder={input.placeholder}
-                value={input.value}
-                onChangeText={handleTextChange(input.key)}
-                onKeyPress={handleKeyPress}
-                blurOnSubmit={true}
-                returnKeyType="done"
-                placeholderTextColor={colors['lightTheme'].textSecondaryGRey}
-                multiline={input.multiline}
-              />
-            ))}
+            {inputFields.map((input) =>
+              showLoader ? (
+                <ShimmerView
+                  height={ACTUAL_HEIGHT * 0.03}
+                  width={ACTUAL_WIDTH * 0.84}
+                  visible={false}
+                  shimmerStyle={[
+                    globalStyles.mR6,
+                    globalStyles.borderRd12,
+                    globalStyles.mT10,
+                  ]}
+                />
+              ) : (
+                <TextInput
+                  key={input.key}
+                  style={[input.textStyle]}
+                  placeholder={input.placeholder}
+                  value={input.value}
+                  onChangeText={handleTextChange(input.key)}
+                  onKeyPress={handleKeyPress}
+                  blurOnSubmit={true}
+                  returnKeyType="done"
+                  placeholderTextColor={colors['lightTheme'].textSecondaryGRey}
+                  multiline={input.multiline}
+                />
+              )
+            )}
 
             <Text
               style={[
