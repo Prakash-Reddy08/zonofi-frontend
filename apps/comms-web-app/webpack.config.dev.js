@@ -5,6 +5,11 @@ const webpack = require('webpack');
 
 const moduleFederationConfig = require('./module-federation.config');
 
+// const CircularDependencyPlugin = require('circular-dependency-plugin');
+
+// const SpeedMeasurePlugin = require("speed-measure-webpack-plugin");
+// const smp = new SpeedMeasurePlugin();
+
 module.exports = composePlugins(
   withNx(),
   withReact(),
@@ -15,10 +20,10 @@ module.exports = composePlugins(
 
     config = fromModuleFederation(config, { options, context });
 
-    console.log('using dev webpack - comms');
+    console.log('using dev webpack - seller');
 
     config.resolve.alias = {
-      'react-native': 'react-native-web',
+      'react-native$': 'react-native-web',
       'react-native-linear-gradient': 'react-native-web-linear-gradient',
       'react-native-localization': 'react-localization',
       'react-native-maps': 'react-native-web-maps',
@@ -35,9 +40,15 @@ module.exports = composePlugins(
     config.resolve.extensions.unshift('.ts');
     config.resolve.extensions.unshift('.tsx');
 
-    (config.experiments = { outputModule: true }),
-      (config.externalsType = 'import'),
-      (config.output.environment = { module: true, dynamicImport: true });
+    config.experiments = { outputModule: true };
+    config.externalsType = 'import';
+    config.output.environment = { module: true, dynamicImport: true };
+
+    // config.plugins.push(
+    //   new CircularDependencyPlugin({
+    //     exclude: /node_modules/,
+    //   })
+    // );
 
     config.module.rules.push(
       {
@@ -53,23 +64,25 @@ module.exports = composePlugins(
         exclude: function (content) {
           return (
             /node_modules/.test(content) &&
-            !/\/react-native-paper\//.test(content) &&
-            !/\/react-native-otp-input\//.test(content) &&
-            !/\/react-native-countdown-component\//.test(content) &&
-            !/\/react-native-confirmation-code-field\//.test(content) &&
-            !/\/react-native-shimmer-placeholder\//.test(content) &&
-            !/\/react-native-pg-react-native-sdk\//.test(content) &&
             !/\/react-native-keyboard-aware-scroll-view\//.test(content) &&
             !/\/react-native-animatable\//.test(content) &&
             !/\/react-native-vector-icons\//.test(content) &&
+            !/\/react-native-shimmer-placeholder\//.test(content) &&
             !/\/react-native-floating-action\//.test(content) &&
             !/\/react-native-parsed-text\//.test(content) &&
+            !/\/react-native-floating-action\//.test(content) &&
+            !/\/react-native-countdown-component\//.test(content) &&
+            !/\/react-native-confirmation-code-field\//.test(content) &&
             !/\/react-native-blob-util\//.test(content) &&
             !/\/react-native-lightbox-v2\//.test(content) &&
-            !/\/react-native-easy-icon\//.test(content) &&
-            !/\/react-native-community\//.test(content)
+            !/\/react-native-easy-icon\//.test(content)
           );
         },
+        // include: function (content) {
+        //   return (
+        //     // !/\/react-native-easy-icon\//.test(content)
+        //   );
+        // },
         use: [
           {
             loader: 'thread-loader',
@@ -92,6 +105,7 @@ module.exports = composePlugins(
                   '@nx/react/babel',
                   {
                     runtime: 'automatic',
+                    importSource: 'react',
                     useBuiltIns: 'usage',
                     decorators: {
                       decoratorsBeforeExport: true,
@@ -114,6 +128,12 @@ module.exports = composePlugins(
               ],
               plugins: [
                 [
+                  'babel-plugin-react-compiler',
+                  {
+                    target: '18', // '17' | '18' | '19'
+                  },
+                ],
+                [
                   'module-resolver',
                   {
                     alias: {
@@ -126,8 +146,8 @@ module.exports = composePlugins(
                     },
                   },
                 ],
+                ['react-native-web'],
                 ['@babel/plugin-proposal-private-methods', { loose: true }],
-                ['@babel/plugin-transform-private-methods', { loose: true }],
                 [
                   '@babel/plugin-proposal-private-property-in-object',
                   { loose: true },
@@ -135,6 +155,7 @@ module.exports = composePlugins(
                 ['@babel/plugin-proposal-class-properties', { loose: true }],
                 ['@babel/plugin-transform-react-jsx', { loose: true }],
                 ['@babel/plugin-proposal-export-default-from', { loose: true }],
+                ['@babel/plugin-transform-private-methods', { loose: false }],
               ],
             },
           },
@@ -145,5 +166,5 @@ module.exports = composePlugins(
     config.resolve.mainFields = ['browser', 'module', 'main'];
 
     return config;
-  }
+  };
 );
