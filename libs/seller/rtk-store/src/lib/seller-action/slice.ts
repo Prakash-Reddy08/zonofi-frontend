@@ -2,16 +2,14 @@ import { PayloadAction, createSelector, createSlice } from '@reduxjs/toolkit';
 import { isEmpty, isUndefined } from 'lodash';
 import { RootState } from '../root';
 import { Location } from '../cfa';
-import { ProductVariants } from '../products';
 
 export interface sellerActionState {
-  allSelectedItem: any[];
+  allSelectedItem: Location[];
   loader: boolean;
   extraData: {
     originalMode: string;
     paymentType: string;
   };
-  campaignProducts: ProductVariants[];
 }
 
 export const initialSellerActionState: sellerActionState = {
@@ -21,7 +19,6 @@ export const initialSellerActionState: sellerActionState = {
     originalMode: '',
     paymentType: '',
   },
-  campaignProducts: [],
 };
 
 const SELLER_ACTION_FEATURE_KEY = 'sellerAction';
@@ -65,27 +62,13 @@ export const sellerActionSlice = createSlice({
         state.extraData.paymentType = '';
       }
     },
-    updateCampaignsProductData(
-      state,
-      action: PayloadAction<ProductVariants[]>
-    ) {
-      if (!isEmpty(action.payload)) {
-        state.campaignProducts = action.payload;
-      } else {
-        state.campaignProducts = [];
-      }
-    },
   },
 });
 
 export const sellerActionReducer = sellerActionSlice.reducer;
 
-export const {
-  updateAllSelectedItem,
-  updateLoaderState,
-  updateExtraData,
-  updateCampaignsProductData,
-} = sellerActionSlice.actions;
+export const { updateAllSelectedItem, updateLoaderState, updateExtraData } =
+  sellerActionSlice.actions;
 
 const getsellerActionState = (rootState: RootState): sellerActionState =>
   rootState[SELLER_ACTION_FEATURE_KEY];
@@ -108,9 +91,4 @@ export const getOriginalMode = createSelector(
 export const getPaymentType = createSelector(
   getsellerActionState,
   (state) => state.extraData.paymentType
-);
-
-export const getCampaignsProduct = createSelector(
-  getsellerActionState,
-  (state) => state.campaignProducts
 );

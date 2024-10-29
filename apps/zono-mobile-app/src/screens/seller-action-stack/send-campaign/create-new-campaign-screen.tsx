@@ -22,10 +22,11 @@ import {
   getSelectedPrincipalAccount,
   getUserData,
   getWorkspaceId,
+  removeSelectedIds,
   showToast,
   store,
-  updateAllSelectedItem,
   updateCampaignsProductData,
+  updateSelectedIds,
   useAppSelector,
   useLazyGetCampaignByIdQuery,
 } from '@zonofi/seller-rtk-store';
@@ -104,8 +105,7 @@ export const CreateNewCampaignScreen: React.FC<
     if (campaignByIdResponse.isSuccess && campaignByIdResponse.data) {
       const { name, description, productVariants, assets } =
         campaignByIdResponse.data?.data;
-      const selectedItems = productVariants?.map((x) => ({ id: x?.id })) ?? [];
-      dispatch(updateAllSelectedItem(selectedItems));
+
       setInputs({
         title: name,
         description: description,
@@ -114,6 +114,9 @@ export const CreateNewCampaignScreen: React.FC<
         path: assets[0]?.source,
         type: assets[0]?.mimeType,
       });
+
+      const selectedItems = productVariants?.map((x) => x?.id) ?? [];
+      dispatch(updateSelectedIds(selectedItems));
     }
   }, [campaignByIdResponse]);
 
@@ -121,7 +124,7 @@ export const CreateNewCampaignScreen: React.FC<
   const handleGoBack = () => {
     if (navigation.canGoBack()) {
       navigation.goBack();
-      dispatch(updateAllSelectedItem({}));
+      dispatch(removeSelectedIds());
       dispatch(updateCampaignsProductData([]));
     }
   };
@@ -227,7 +230,7 @@ export const CreateNewCampaignScreen: React.FC<
         ref={addProductModalRef}
         onClose={() => {
           if (isEmpty(campaignProducts)) {
-            dispatch(updateAllSelectedItem({}));
+            dispatch(removeSelectedIds());
             dispatch(updateCampaignsProductData([]));
           }
           addProductModalRef.current?.close();

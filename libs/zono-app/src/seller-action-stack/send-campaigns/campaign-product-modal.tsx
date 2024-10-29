@@ -4,12 +4,12 @@ import Animated, { SlideInDown, SlideOutDown } from 'react-native-reanimated';
 import {
   ProductVariants,
   dispatch,
-  getAllSelectedItems,
   getCurrentChannel,
   getSearchKey,
+  getSelectedIds,
   store,
-  updateAllSelectedItem,
   updateCampaignsProductData,
+  updateSelectedIds,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { isEmpty } from 'lodash';
@@ -33,7 +33,7 @@ export const CampaignProductModal = forwardRef(
     const searchKey = useAppSelector(getSearchKey);
     const channel = getCurrentChannel(store.getState());
     const { customerId } = channel || {};
-    const selectedIds = useAppSelector(getAllSelectedItems);
+    const selectedIds = useAppSelector(getSelectedIds);
 
     const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
 
@@ -94,13 +94,13 @@ export const CampaignProductModal = forwardRef(
     }, [productsResponse]);
 
     const onCampaignProductPress = (id: number) => {
-      dispatch(updateAllSelectedItem({ id }));
+      dispatch(updateSelectedIds(id));
     };
 
     const onAddPress = () => {
       setAddLoader(true);
       const selectedProducts = productsList.filter((product) =>
-        selectedIds.some((selected) => selected.id === product.productVariantId)
+        selectedIds.some((id) => id === product.productVariantId)
       );
       dispatch(updateCampaignsProductData(selectedProducts));
       //@ts-ignore

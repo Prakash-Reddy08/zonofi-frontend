@@ -5,7 +5,7 @@ import { ACTUAL_WIDTH, Strings } from '../../constants';
 import { Text } from '../../common';
 import {
   ProductVariants,
-  getAllSelectedItems,
+  getSelectedIds,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import Icon from 'react-native-easy-icon';
@@ -29,9 +29,9 @@ export const CampaignProductItem: React.FC<CampaignProductItemProps> = ({
   requireBorder = true,
   isLast = false,
 }) => {
-  const selectedIds = useAppSelector(getAllSelectedItems);
+  const selectedIds = useAppSelector(getSelectedIds);
   const isSelected = selectedIds?.some(
-    (selectedItem) => selectedItem.id === item.productVariantId
+    (selectedItem) => selectedItem === item.productVariantId
   );
 
   return (
