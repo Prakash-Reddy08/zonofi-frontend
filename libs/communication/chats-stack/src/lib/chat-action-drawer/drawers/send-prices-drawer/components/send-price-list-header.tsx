@@ -26,9 +26,9 @@ export default function SendPriceListHeader(props: SendPriceListHeaderProps) {
     <div className="send-price-list-header">
       <div style={{ display: 'flex', flexDirection: 'column' }}>
         <div className="title">
-          <span className="semi-bold-16">Send Prices to</span>
+        <span className="semi-bold-16" style={{ fontSize: '12px' }}>Send Prices to</span>
           <span className="sub-heading semi-bold-16">
-            <Avatar size="mini" title={channelName} id={id} emojiId={emojiId} />
+          <Avatar size="mini" title={channelName} id={id} />
             {` ${channelName}`}
           </span>
         </div>

@@ -249,7 +249,7 @@ export const ThreadSummary: React.FC = () => {
       name: channel?.customerIsLoading
         ? '-----'
         : customer?.name ?? 'N/A',
-      mobile: channel?.customerIsLoading ? '-----' : customer?.mobile,
+      mobile: channel?.customerIsLoading ? '-----' : customer?.phone,
       email: channel?.customerIsLoading
         ? '-----'
         : customer?.email ?? 'N/A',
