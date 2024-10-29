@@ -1,8 +1,8 @@
 import React, { useContext } from 'react';
 import { Z_SVGS } from '@zonofi/seller-design-system';
-import { SHARED_SVGS, ThemeContext, colors } from '@zonofi/shared';
+import { CustomSvg, SHARED_SVGS, ThemeContext, colors } from '@zonofi/shared';
 import { useERPDataSyncSetup } from '../hooks/use-erp-data-sync-setup';
-import { isEmpty } from 'lodash';
+import { isEmpty, startCase } from 'lodash';
 
 interface ERPDataSyncSetupProps {
   goToList: () => any;
@@ -29,6 +29,11 @@ export const ERPDataSyncSetup: React.FC<ERPDataSyncSetupProps> = ({
     uploadFileResponse,
     showMasterList,
     setShowMasterList,
+    onSelectAnyMaster,
+    masters,
+    uploadedFiles,
+    removeSelectedFile,
+    fileErrors,
   } = useERPDataSyncSetup(goToList);
 
   return (
@@ -139,7 +144,9 @@ export const ERPDataSyncSetup: React.FC<ERPDataSyncSetupProps> = ({
               <div className="erp-data-sync-upload-box-container">
                 <div
                   className="erp-data-sync-upload-box"
-                  onClick={!isEmpty(fileError) ? null : openFileSelector}
+                  onClick={
+                    !isEmpty(fileError) ? null : () => openFileSelector()
+                  }
                 >
                   {isFileUploaded ? (
                     <>
@@ -203,62 +210,117 @@ export const ERPDataSyncSetup: React.FC<ERPDataSyncSetupProps> = ({
             <div className="erp-data-sync-type">
               <span style={theme.fontConfig.semiBold}>Upload File</span>
               <div className="erp-data-sync-types">
-                <div className="erp-data-sync-type-box-container">
-                  <div
-                    className={`erp-data-sync-type-box`}
-                    onClick={() => {
-                      setShowMasterList(!showMasterList);
-                    }}
-                  >
-                    <img src={Z_SVGS.UploadBlue} />
-                    <div className="erp-data-type-box-text">
-                      <span style={theme.fontConfig.semiBold}>Upload file</span>
-                      <span style={theme.fontConfig.regular}>
-                        xls, xlxs or csv file of maximum 5 mb size
-                      </span>
+                {Object.keys(uploadedFiles)?.length !== 0 && (
+                  <div className="erp-data-selected-files-list">
+                    {Object.keys(uploadedFiles)?.map((i, index) => {
+                      console.log('uploadedFiles[i]: ', uploadedFiles[i]);
+                      return (
+                        <div className="erp-data-selected-file">
+                          <div className="erp-data-selected-file-info-container">
+                            <img src={Z_SVGS.XLSFile} />
+                            <div className="erp-data-selected-file-info">
+                              <span
+                                style={theme.fontConfig.semiBold}
+                                className="erp-data-selected-file-name"
+                              >
+                                {uploadedFiles[i]?.name}
+                              </span>
+                              <div className="erp-data-selected-file-extra-info">
+                                <span
+                                  style={theme.fontConfig.italic}
+                                  className="erp-data-selected-file-master"
+                                >
+                                  {startCase(i)} Master
+                                </span>
+                                {!isEmpty(fileErrors[i]) && (
+                                  <>
+                                    <div className="dot" />
+                                    <span
+                                      className="erp-data-selected-file-error"
+                                      style={theme.fontConfig.italic}
+                                    >
+                                      {fileErrors[i]}
+                                    </span>
+                                  </>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+                          <CustomSvg
+                            svg={Z_SVGS.DeleteIconComponent}
+                            colors={{
+                              fill: '#000',
+                            }}
+                            onClick={() => {
+                              removeSelectedFile(i);
+                            }}
+                            className="erp-data-selected-file-delete-icon"
+                          />
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+                {masters?.filter((i) => !uploadedFiles?.[i?.id])?.length !==
+                  0 && (
+                  <div className="erp-data-sync-type-box-container">
+                    <div
+                      className={`erp-data-sync-type-box`}
+                      onClick={() => {
+                        setShowMasterList(!showMasterList);
+                      }}
+                    >
+                      <img src={Z_SVGS.UploadBlue} />
+                      <div className="erp-data-type-box-text">
+                        <span style={theme.fontConfig.semiBold}>
+                          Upload file
+                        </span>
+                        <span style={theme.fontConfig.regular}>
+                          xls, xlxs or csv file of maximum 5 mb size
+                        </span>
+                      </div>
+                      {selectedType === 'upload' && (
+                        <img
+                          src={Z_SVGS.AcceptTick}
+                          className="erp-data-sync-selected-tick"
+                        />
+                      )}
                     </div>
-                    {selectedType === 'upload' && (
-                      <img
-                        src={Z_SVGS.AcceptTick}
-                        className="erp-data-sync-selected-tick"
-                      />
+                    {showMasterList && masters && (
+                      <div
+                        className="erp-data-sync-master-list"
+                        style={theme.fontConfig.regular}
+                      >
+                        {masters
+                          ?.filter((i) => !uploadedFiles?.[i?.id])
+                          ?.map((i) => {
+                            return (
+                              <span onClick={() => i?.onClick()} key={i?.id}>
+                                {i?.title}
+                              </span>
+                            );
+                          })}
+                      </div>
                     )}
                   </div>
-                  {showMasterList && (
-                    <div
-                      className="erp-data-sync-master-list"
-                      style={theme.fontConfig.regular}
-                    >
-                      <span onClick={() => openFileSelector()}>
-                        Customer Master
-                      </span>
-                      <span onClick={() => openFileSelector()}>
-                        Product Master
-                      </span>
-                      <span onClick={() => openFileSelector()}>
-                        Invoice Master
-                      </span>
-                      <span onClick={() => openFileSelector()}>
-                        Ledger Master
-                      </span>
-                    </div>
-                  )}
-                </div>
+                )}
               </div>
             </div>
           </>
         )}
-        {isFileUploaded && isEmpty(fileError) && (
-          <div className="erp-data-sync-footer">
-            <div
-              className="erp-data-sync-footer-btn"
-              style={theme.fontConfig.semiBold}
-              onClick={onFileUpload}
-            >
-              {uploadFileResponse?.isLoading ? 'Please wait...' : `Next`}
+        {(isFileUploaded || Object.keys(uploadedFiles)?.length !== 0) &&
+          isEmpty(fileError) &&
+          isEmpty(fileErrors) && (
+            <div className="erp-data-sync-footer">
+              <div
+                className="erp-data-sync-footer-btn"
+                style={theme.fontConfig.semiBold}
+                onClick={onFileUpload}
+              >
+                {uploadFileResponse?.isLoading ? 'Please wait...' : `Next`}
+              </div>
             </div>
-          </div>
-        )}
+          )}
       </div>
     </div>
   );
