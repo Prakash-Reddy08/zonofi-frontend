@@ -1048,5 +1048,6 @@
   "DRAFT_ORDER": "Draft Order",
   "ORDER_WAIT_CONFIRM": "Order Waiting for Confirmation",
   "ORDER_FROM": "Order from",
-  "MOQ_2": "MOQ"
+  "MOQ_2": "MOQ",
+  "CAMPAIGN_UPDATED": "Campaign Updated Successfully"
 }

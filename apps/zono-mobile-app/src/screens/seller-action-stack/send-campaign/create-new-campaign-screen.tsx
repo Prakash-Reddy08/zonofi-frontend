@@ -6,21 +6,26 @@ import {
   TopHeader,
   colors,
   globalStyles,
-  GradientButton,
   CreateCampaignDetails,
   CreateCompaignProducts,
   CreateCampaignType,
   MediaFile,
   CampaignProductModal,
+  Encoding,
+  ZONOAPPROUTES,
+  CampaignButtonGroup,
 } from '@zonofi/zono-app';
 import {
+  CampaignItem,
   CampaignType,
   ErrorVariants,
   dispatch,
   getCampaignsProduct,
   getCurrentChannel,
+  getSelectedIds,
   getSelectedPrincipalAccount,
   getUserData,
+  getWorkspace,
   getWorkspaceId,
   removeSelectedIds,
   showToast,
@@ -28,12 +33,18 @@ import {
   updateCampaignsProductData,
   updateSelectedIds,
   useAppSelector,
+  useCreateCampaignMutation,
+  useGetLoggedInUserType,
   useLazyGetCampaignByIdQuery,
+  useSendCampaignsMutation,
+  useUpdateCampaignMutation,
 } from '@zonofi/seller-rtk-store';
 import { SellerActionStackNavProps } from '../../../navigation';
 import ImagePicker, { Options } from 'react-native-image-crop-picker';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { isEmpty } from 'lodash';
+import ReactNativeBlobUtil from 'react-native-blob-util';
+import uuid from 'react-native-uuid';
 
 const imagePickerConfig = {
   cropping: true,
@@ -53,18 +64,27 @@ export const CreateNewCampaignScreen: React.FC<
   const channel = getCurrentChannel(store.getState());
   const useDetails = useAppSelector(getUserData);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+  const workspace = useAppSelector(getWorkspace);
   const workspaceId = useAppSelector(getWorkspaceId);
   const campaignProducts = useAppSelector(getCampaignsProduct);
+  const selectedIds = useAppSelector(getSelectedIds);
 
   // Destructuring values from selectors
-  const { channelName } = channel || {};
+  const { channelName, customerId, id: channelId } = channel || {};
   const { firstName } = useDetails || {};
 
   // Lazy query for fetching campaign details
   const [fetchCampaignById, campaignByIdResponse] =
     useLazyGetCampaignByIdQuery();
+  const [createNewCampaign, createNewCampaignResponse] =
+    useCreateCampaignMutation();
+  const [updateCampaign, updateCampaignResponse] = useUpdateCampaignMutation();
+
+  const loggedInUserType = useGetLoggedInUserType();
+  const [sendCampaign] = useSendCampaignsMutation();
 
   // Local state management
+  const [sendCampaignLoader, setSendCampaignLoader] = useState(false);
   const [editCampaignLoader, setEditCampaignLoader] = useState(false);
   const [mediafile, setMediafile] = useState<MediaFile | null>(null);
   const [inputs, setInputs] = useState({
@@ -78,6 +98,7 @@ export const CreateNewCampaignScreen: React.FC<
       description: Strings.DISPLAY_PRODUCTS_PRICE,
       selected: true,
       first: true,
+      value: 'order',
     },
     {
       id: 2,
@@ -85,6 +106,7 @@ export const CreateNewCampaignScreen: React.FC<
       description: Strings.DISPLAY_PRODUCTS_PRICE,
       selected: false,
       last: true,
+      value: 'enquiry',
     },
   ]);
 
@@ -195,7 +217,152 @@ export const CreateNewCampaignScreen: React.FC<
     );
   };
 
-  const onCreateNewCampaign = () => {};
+  const onCreateNewCampaign = async () => {
+    setSendCampaignLoader(true);
+    const selectedCampaignType = campaignTypeData.find(
+      (item) => item.selected
+    )?.value;
+
+    const fileData = await ReactNativeBlobUtil.fs.readFile(
+      String(mediafile?.path),
+      Encoding.BASE_64
+    );
+
+    const formData = new FormData();
+    formData.append('name', inputs.title);
+    formData.append('description', inputs.description);
+    selectedIds?.forEach((id) => {
+      //@ts-ignore
+      formData.append('productVariants[]', id);
+    });
+    formData.append('type', String(selectedCampaignType));
+    formData.append('files', fileData);
+
+    createNewCampaign({
+      workspaceId,
+      sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
+      body: formData,
+    });
+  };
+
+  const sendCampaignApi = (campaignItem: CampaignItem) => {
+    setSendCampaignLoader(true);
+    const formData = new FormData();
+    const selectedCampaignType = campaignTypeData.find(
+      (item) => item.selected
+    )?.value;
+
+    const products = campaignItem?.productVariants?.map((x) => ({
+      name: x?.translations?.[0]?.name,
+      price: x?.productVariantPrices?.[0]?.price,
+      qty: x?.productVariantAttribute?.minOrderQty ?? 0,
+    }));
+
+    const prefilledVariables = {
+      campaign: {
+        id: campaignItem?.id,
+        name: campaignItem?.name,
+        description: campaignItem?.description,
+        type: selectedCampaignType,
+        sellerName:
+          loggedInUserType === 'distributor'
+            ? selectedPrincipal?.spaceName
+            : workspace?.spaceName,
+        assetUrl: campaignItem?.assets?.[0]?.source,
+        products: products,
+      },
+    };
+
+    const conversation = { id: uuid.v4() };
+
+    const activity = {
+      prefilledVariables,
+      intent: 'campaign',
+      type: 'campaign Request',
+      text: 'campaign Request',
+      workspaceId: workspaceId,
+
+      conversation,
+      inviteId: customerId ?? '',
+      channelId: channelId ?? '',
+    };
+
+    formData.append('activity', JSON.stringify(activity));
+    sendCampaign({
+      body: formData,
+      sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
+    }).finally(() => {
+      setSendCampaignLoader(false);
+      dispatch(removeSelectedIds());
+      dispatch(updateCampaignsProductData([]));
+      //@ts-ignore
+      navigation.navigate(ZONOAPPROUTES.CONVERSATION_SCREEN);
+    });
+  };
+
+  const onUpdateCampaign = () => {
+    const selectedCampaignType = campaignTypeData.find(
+      (item) => item.selected
+    )?.value;
+
+    updateCampaign({
+      workspaceId,
+      sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
+      campaignId: campaignId,
+      body: {
+        name: inputs.title,
+        description: inputs.description,
+        type: selectedCampaignType,
+        productVariants: selectedIds,
+      },
+    });
+  };
+
+  const onSendCampaign = () => {
+    const campaignData = campaignByIdResponse.data?.data;
+    if (campaignData) {
+      sendCampaignApi(campaignData);
+    }
+  };
+
+  useEffect(() => {
+    if (createNewCampaignResponse.isSuccess && createNewCampaignResponse.data) {
+      sendCampaignApi(createNewCampaignResponse?.data?.data);
+    } else if (createNewCampaignResponse.isError) {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: Strings.SOMETHING_WENT_WRONG,
+          responseStatus: 'Warning',
+          type: ErrorVariants.WARNING,
+        })
+      );
+      setSendCampaignLoader(false);
+    }
+  }, [createNewCampaignResponse]);
+
+  useEffect(() => {
+    if (updateCampaignResponse.isSuccess && updateCampaignResponse.data) {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: Strings.CAMPAIGN_UPDATED,
+          responseStatus: 'Success',
+          type: ErrorVariants.SUCCESS,
+        })
+      );
+      handleGoBack();
+    } else if (updateCampaignResponse.isError) {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: Strings.SOMETHING_WENT_WRONG,
+          responseStatus: 'Warning',
+          type: ErrorVariants.WARNING,
+        })
+      );
+    }
+  }, [updateCampaignResponse]);
 
   return (
     <>
@@ -227,6 +394,7 @@ export const CreateNewCampaignScreen: React.FC<
               mediafile={mediafile}
               onRemoveFile={() => setMediafile(null)}
               showLoader={editCampaignLoader}
+              needCross={!isEmpty(campaignId)}
             />
 
             {/* CAMPAIGN TYPE */}
@@ -243,28 +411,22 @@ export const CreateNewCampaignScreen: React.FC<
           </View>
         </View>
       </ScrollView>
-      <View
-        style={[
-          globalStyles.posAbsolute,
-          globalStyles.posBottom20,
-          globalStyles.posLeft16,
-          globalStyles.posRight16,
-        ]}
-      >
-        <GradientButton
-          onPress={onCreateNewCampaign}
-          text={Strings.CREATE_CAMPAIGN}
-          gradientColor={Object.values(colors['lightTheme'].secondaryGradient)}
-          disabled={
-            mediafile === null ||
-            (mediafile && isEmpty(mediafile.path)) ||
-            isEmpty(campaignProducts) ||
-            !inputs.title.trim() ||
-            !inputs.description.trim()
-          }
-          isLoading={false}
-        />
-      </View>
+      <CampaignButtonGroup
+        isNewCampaign={isEmpty(campaignId)}
+        onCreateNewCampaign={onCreateNewCampaign}
+        onUpdateCampaign={onUpdateCampaign}
+        onSendCampaign={onSendCampaign}
+        disabled={
+          mediafile === null ||
+          (mediafile && isEmpty(mediafile.path)) ||
+          isEmpty(campaignProducts) ||
+          !inputs.title.trim() ||
+          !inputs.description.trim()
+        }
+        sendCampaignLoader={sendCampaignLoader}
+        updateCampaignLoader={updateCampaignResponse.isLoading}
+      />
+
       <CampaignProductModal
         ref={addProductModalRef}
         onClose={() => {
