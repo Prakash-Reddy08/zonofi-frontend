@@ -37,7 +37,7 @@ export const CampaignProductItem: React.FC<CampaignProductItemProps> = ({
   return (
     <TouchableOpacity
       activeOpacity={0.8}
-      onPress={() => onCampaignProductPress(item?.productVariantId)}
+      onPress={() => onCampaignProductPress(Number(item?.productVariantId))}
       disabled={isDisable}
     >
       <View

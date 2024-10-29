@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ScrollView, View } from 'react-native';
+import { BackHandler, ScrollView, View } from 'react-native';
 import {
   ACTUAL_WIDTH,
   Strings,
@@ -33,7 +33,7 @@ import {
 import { SellerActionStackNavProps } from '../../../navigation';
 import ImagePicker, { Options } from 'react-native-image-crop-picker';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import { isEmpty, isUndefined } from 'lodash';
+import { isEmpty } from 'lodash';
 
 const imagePickerConfig = {
   cropping: true,
@@ -65,6 +65,7 @@ export const CreateNewCampaignScreen: React.FC<
     useLazyGetCampaignByIdQuery();
 
   // Local state management
+  const [editCampaignLoader, setEditCampaignLoader] = useState(false);
   const [mediafile, setMediafile] = useState<MediaFile | null>(null);
   const [inputs, setInputs] = useState({
     title: '',
@@ -103,6 +104,7 @@ export const CreateNewCampaignScreen: React.FC<
   // Update input fields when campaign data is fetched successfully
   useEffect(() => {
     if (campaignByIdResponse.isSuccess && campaignByIdResponse.data) {
+      setEditCampaignLoader(true);
       const { name, description, productVariants, assets } =
         campaignByIdResponse.data?.data;
 
@@ -115,8 +117,27 @@ export const CreateNewCampaignScreen: React.FC<
         type: assets[0]?.mimeType,
       });
 
-      const selectedItems = productVariants?.map((x) => x?.id) ?? [];
-      dispatch(updateSelectedIds(selectedItems));
+      const selectedItems = productVariants?.map((variant) => ({
+        sku: variant.sku,
+        id: variant.id,
+        price: variant.price,
+        PTR: variant.productVariantAttribute?.PTR,
+        maxOrderQty: variant.productVariantAttribute?.maxOrderQty,
+        minOrderQty: variant.productVariantAttribute?.minOrderQty,
+        MRP: variant.productVariantAttribute?.MRP,
+        name: variant.translations?.[0]?.name,
+        shortDescription: variant.translations?.[0]?.shortDescription,
+        shortName: variant.translations?.[0]?.shortName,
+        productVariantId: variant.productVariantAttribute?.productVariantId,
+        packSize: variant.productVariantAttribute?.packSize,
+        createdDate: variant.productVariantAttribute?.createdDate,
+        expiryDate: variant.productVariantAttribute?.expiryDate,
+      }));
+
+      // Dispatching the selected product data to the store
+      dispatch(updateSelectedIds(selectedItems.map((item) => item.id)));
+      dispatch(updateCampaignsProductData(selectedItems));
+      setEditCampaignLoader(false);
     }
   }, [campaignByIdResponse]);
 
@@ -128,6 +149,18 @@ export const CreateNewCampaignScreen: React.FC<
       dispatch(updateCampaignsProductData([]));
     }
   };
+
+  // Handle hardware back press to reset data
+  useEffect(() => {
+    const backHandler = BackHandler.addEventListener(
+      'hardwareBackPress',
+      () => {
+        handleGoBack();
+        return true;
+      }
+    );
+    return () => backHandler.remove();
+  }, []);
 
   // Handle image upload
   const onUploadImagePress = () => {
@@ -189,6 +222,7 @@ export const CreateNewCampaignScreen: React.FC<
               onUploadImage={onUploadImagePress}
               mediafile={mediafile}
               onRemoveFile={() => setMediafile(null)}
+              showLoader={editCampaignLoader}
             />
 
             {/* CAMPAIGN TYPE */}
@@ -200,6 +234,7 @@ export const CreateNewCampaignScreen: React.FC<
             {/* PRODUCTS IN CAMPAIGN */}
             <CreateCompaignProducts
               onAddProducts={() => addProductModalRef.current?.present()}
+              showLoader={editCampaignLoader}
             />
           </View>
         </View>

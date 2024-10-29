@@ -18,6 +18,7 @@ interface CreateCampaignDetailsProps {
   onUploadImage: () => void;
   mediafile: MediaFile | null | undefined;
   onRemoveFile: () => void;
+  showLoader?: boolean;
 }
 
 export const CreateCampaignDetails: React.FC<CreateCampaignDetailsProps> = ({
@@ -27,6 +28,7 @@ export const CreateCampaignDetails: React.FC<CreateCampaignDetailsProps> = ({
   onUploadImage = () => {},
   mediafile,
   onRemoveFile,
+  showLoader = true,
 }) => {
   const handleTextChange = (key: keyof typeof inputs) => (text: string) => {
     setInputs((prev) => ({

@@ -10,10 +10,12 @@ import { isEmpty } from 'lodash';
 
 interface CreateCompaignProductsProps {
   onAddProducts: () => void;
+  showLoader?: boolean;
 }
 
 export const CreateCompaignProducts: React.FC<CreateCompaignProductsProps> = ({
   onAddProducts = () => {},
+  showLoader = false,
 }) => {
   const campaignProducts = useAppSelector(getCampaignsProduct);
 
@@ -83,7 +85,7 @@ export const CreateCompaignProducts: React.FC<CreateCompaignProductsProps> = ({
           />
           <FlatList
             data={campaignProducts}
-            keyExtractor={(item) => item.productVariantId.toString()}
+            keyExtractor={(item) => item?.id?.toString()}
             renderItem={({ item, index }) => (
               <CampaignProductItem
                 item={item}
