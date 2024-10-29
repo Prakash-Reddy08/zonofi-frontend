@@ -54,15 +54,7 @@ export const TogglePopUp: React.FC<TogglePopUpProps> = ({
       on={['focus', 'hover']}
       onClose={() => setModal(false)}
       position={['bottom right', 'bottom right']}
-      contentStyle={{ 
-        zIndex: 99999, 
-        position: 'absolute', 
-        top: 5,
-        left: -50,
-        width: 'auto',
-        maxWidth: '90%',
-        overflow: 'visible', 
-      }}
+      contentStyle={{ zIndex: 0 }}
     >
       <View
         style={{
