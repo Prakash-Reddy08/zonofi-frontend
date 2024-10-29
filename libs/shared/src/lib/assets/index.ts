@@ -232,6 +232,14 @@ import Navigation from './svgs/navigation.svg';
 import InvoiceDoc from './svgs/invoice_doc.svg';
 import BackArrowLT from './svgs/backArrowlight.svg';
 import LocationIcon from './svgs/location-icon.svg';
+import KebabMenu from './svgs/kebab-menu.svg';
+import ShareIcon from './svgs/share.svg';
+import CloneIcon from './svgs/clone.svg';
+import Copy from './svgs/copy-icon.svg';
+import CheckIcon from './svgs/check.svg';
+import EditPencilIcon from './svgs/edit.svg';
+import SampleProductIcon from './svgs/sample-product-icon.svg';
+import ResendIcon from './svgs/resend.svg';
 import { ReactComponent as CampaignIcon } from './svgs/campaign1.svg';
 import { ReactComponent as ApprovalIcon } from './svgs/approval-icon.svg';
 import { ReactComponent as OutlineWarning } from './svgs/outlined-warning.svg';
@@ -241,6 +249,14 @@ export const SHARED_PNGS = {
 };
 
 export const SHARED_SVGS = {
+  ResendIcon: ResendIcon,
+  SampleProductIcon: SampleProductIcon,
+  ShareIcon: ShareIcon,
+  CloneIcon: CloneIcon,
+  Copy: Copy,
+  CheckIcon: CheckIcon,
+  EditPencilIcon: EditPencilIcon,
+  KebabMenu: KebabMenu,
   CampaignIcon: CampaignIcon,
   BackArrowLT: BackArrowLT,
   LocationIcon: LocationIcon,
