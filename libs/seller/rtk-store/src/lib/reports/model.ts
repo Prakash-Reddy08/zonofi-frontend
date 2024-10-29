@@ -1,6 +1,15 @@
 import { SiftScreenEnum } from '../filter';
 import { InvoiceStatusEnum, OrderStatusEnum } from '../helpers';
 
+
+export enum BusinessMetricsEnum {
+  TOTAL_REVENUE = "totalRevenue",
+  NO_OF_ORDERS_CONFIRMED = "noOfOrdersConfirmed",
+  NO_OF_INVOICES_SENT = "noOfInvoicesSent",
+  TOTAL_OUTSTANDING = "totalOutstanding",
+  TOTAL_PAYMENTS_RECEIVED = "totalPaymentsReceived",
+}
+
 export interface ReportsLoginResponse {
   status: boolean;
   message: string;
@@ -1076,4 +1085,29 @@ export interface SupplyTrackerReportDownloadRequest {
 export interface SupplyTrackerReportDownloadOrderBy {
   column: string;
   order: string;
+}
+
+export interface BusinessSummaryReportResponse {
+  data: {
+    currDateRange: string;
+    currValue: number;
+    prevDateRange: string;
+    prevValue: number;
+  }[];
+  currtotal: number;
+  prevTotal: number;
+  percentageChange: number;
+  updatedAt: string;
+  avgValue: string;
+}
+
+export interface BusinessSummaryReportRequest {
+  startDate: string;
+  endDate: string;
+  sellerWorkspaceId: string;
+  compare: boolean;
+  report: string;
+  filters?: {
+    categoryIds?: [];
+  };
 }

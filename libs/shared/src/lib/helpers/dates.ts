@@ -3,14 +3,56 @@ import moment from 'moment';
 export enum DateFilter {
   This_Week = 'This Week',
   Last_Week = 'Last Week',
-  This_Month = 'This Month',
+  This_Month = 'This Month Till Date',
   Last_Month = 'Last Month',
-  Last_Three_Months = 'Last 3 Months',
-  Last_SIX_Months = 'Last 6 Months',
-  This_Year = 'This Year',
-  Last_Year = 'Last Year',
+  // Last_Three_Months = 'Last 3 Months',
+  // Last_SIX_Months = 'Last 6 Months',
+  // This_Year = 'This Year',
+  // Last_Year = 'Last Year',
+  This_Qtr = 'This Qtr Till Date',
+  Last_Qtr = 'Last Qtr',
   TODAY = 'Today',
+  YESTERDAY = 'Yesterday',
   CUSTOM_DATE = 'Custom Date',
+}
+
+
+const getQuarterDates = (today: Date) => {
+  const month = today.getMonth() + 1; 
+  const year = today.getFullYear(); 
+
+  let thisQuarterStartMonth, lastQuarterStartMonth;
+  let lastQuarterYear = year;
+  if (month >= 4 && month <= 6) {
+    thisQuarterStartMonth = 4;
+    lastQuarterStartMonth = 1;
+    lastQuarterYear = year - 1;
+  } else if (month >= 7 && month <= 9) {
+    thisQuarterStartMonth = 7;
+    lastQuarterStartMonth = 4;
+  } else if (month >= 10 && month <= 12) {
+    thisQuarterStartMonth = 10;
+    lastQuarterStartMonth = 7;
+  } else {
+    thisQuarterStartMonth = 1;
+    lastQuarterStartMonth = 10;
+    lastQuarterYear = year - 1; 
+  }
+  const thisQuarterStartDate = new Date(year, thisQuarterStartMonth - 1, 1);
+  const thisQuarterEndDate = today;
+  const lastQuarterStartDate = new Date(lastQuarterYear, lastQuarterStartMonth - 1, 1);
+  const lastQuarterEndDate = new Date(year, thisQuarterStartMonth - 1, 0);
+
+  return {
+    thisQuarterDate: {
+      startDate: thisQuarterStartDate,
+      endDate: thisQuarterEndDate,
+    },
+    lastQuarterDate: {
+      startDate: lastQuarterStartDate,
+      endDate: lastQuarterEndDate,
+    },
+  };
 }
 
 export const ReportsDateDefaultOptionsArray = [
@@ -21,6 +63,21 @@ export const ReportsDateDefaultOptionsArray = [
       endDate: new Date(moment().format('YYYY-MM-DD')),
     },
   },
+  {
+    label: DateFilter.YESTERDAY,
+    dateTime: {
+      startDate: new Date(moment().subtract(1, 'days').format('YYYY-MM-DD')),
+      endDate: new Date(moment().subtract(1, 'days').format('YYYY-MM-DD')),
+    },
+  },
+   {
+    label: DateFilter.This_Qtr,
+    dateTime: getQuarterDates(new Date()).thisQuarterDate,
+   },
+   {
+    label: DateFilter.Last_Qtr,
+    dateTime: getQuarterDates(new Date()).lastQuarterDate,
+   },
   {
     label: DateFilter.This_Week,
     dateTime: {
