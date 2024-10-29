@@ -91,6 +91,7 @@ export const CreateNewCampaignScreen: React.FC<
   // Fetch campaign details when campaignId is available
   useEffect(() => {
     if (campaignId) {
+      setEditCampaignLoader(true);
       fetchCampaignById({
         workspaceId,
         sellerWorkspaceId:
@@ -104,7 +105,6 @@ export const CreateNewCampaignScreen: React.FC<
   // Update input fields when campaign data is fetched successfully
   useEffect(() => {
     if (campaignByIdResponse.isSuccess && campaignByIdResponse.data) {
-      setEditCampaignLoader(true);
       const { name, description, productVariants, assets } =
         campaignByIdResponse.data?.data;
 
@@ -138,6 +138,8 @@ export const CreateNewCampaignScreen: React.FC<
       dispatch(updateSelectedIds(selectedItems.map((item) => item.id)));
       dispatch(updateCampaignsProductData(selectedItems));
       setEditCampaignLoader(false);
+    } else if (campaignByIdResponse.isError) {
+      setEditCampaignLoader(true);
     }
   }, [campaignByIdResponse]);
 
@@ -192,6 +194,8 @@ export const CreateNewCampaignScreen: React.FC<
       }))
     );
   };
+
+  const onCreateNewCampaign = () => {};
 
   return (
     <>
@@ -248,7 +252,7 @@ export const CreateNewCampaignScreen: React.FC<
         ]}
       >
         <GradientButton
-          onPress={() => {}}
+          onPress={onCreateNewCampaign}
           text={Strings.CREATE_CAMPAIGN}
           gradientColor={Object.values(colors['lightTheme'].secondaryGradient)}
           disabled={
