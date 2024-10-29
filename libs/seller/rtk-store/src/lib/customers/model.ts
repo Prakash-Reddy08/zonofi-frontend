@@ -470,7 +470,7 @@ export interface CustomerSearchListRequest {
   customerGroupIds?: string[];
   customerCode?: string;
 
-  inviteIds?: any[];
+  inviteId?: any[];
   pinCodes?: string[];
   includeCustomerGroupAssignments?: number;
   includeWorkspaceMembers?: number;
