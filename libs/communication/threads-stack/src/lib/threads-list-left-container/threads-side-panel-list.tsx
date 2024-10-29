@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState, useCallback } from 'react';
 import { ThreadsTab } from './threads-tab';
 import {
   dispatch,
@@ -25,7 +25,7 @@ import {
   useGetAllChannelsMetaData,
 } from '@zonofi/chats-common';
 import { isEmpty, isUndefined } from 'lodash';
-import { List } from '@mui/material';
+import { List } from 'react-virtualized';
 
 interface ThreadsSidePanelListProps {
   selectedIds: string[];
@@ -33,7 +33,7 @@ interface ThreadsSidePanelListProps {
   isArchivedShow?: boolean;
 }
 
-export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
+const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
   selectedIds,
   orderTags,
   isArchivedShow = false,
@@ -186,6 +186,29 @@ export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
     fetchChannelDetails();
   }, [currentChannelId]);
 
+  // Add these constants for virtualization
+  const ITEM_HEIGHT = 72; // Adjust based on your ThreadsTab height
+  const WINDOW_HEIGHT = 800; // Adjust based on your container height
+
+  // Create a memoized row renderer
+  const rowRenderer = useCallback(
+    ({ index, style }) => {
+      console.log(
+        'index',
+        index,
+        style,
+        dataToDisplay,
+        'rowRendererisBeingCalled'
+      );
+      return (
+        <div style={style}>
+          <ThreadsTab tab={dataToDisplay[index]} />
+        </div>
+      );
+    },
+    [dataToDisplay]
+  );
+
   return isEmpty(dataToDisplay) || isUndefined(dataToDisplay) ? (
     <div className="threads-side-panel-list-empty-screen">
       <img
@@ -201,16 +224,20 @@ export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
       </span>
     </div>
   ) : (
-    <List className="threads-side-panel-list">
-      {dataToDisplay
-        .sort(
-          (a, b) =>
-            Number(b.latestMessageTimeToken || '0') -
-            Number(a.latestMessageTimeToken || '0')
-        )
-        .map((tab, index) => (
-          <ThreadsTab key={tab.id} tab={tab} />
-        ))}
-    </List>
+    <List
+      width={400}
+      height={WINDOW_HEIGHT}
+      rowCount={10000}
+      rowHeight={ITEM_HEIGHT}
+      rowRenderer={rowRenderer}
+      overscanRowCount={5}
+      style={{ overflowY: 'scroll' }}
+      containerStyle={{ overflowY: 'scroll' }}
+      className="threads-side-panel-list"
+    />
   );
 };
+//@ts-ignore
+ThreadsSidePanelList.whyDidYouRender = true;
+
+export { ThreadsSidePanelList };

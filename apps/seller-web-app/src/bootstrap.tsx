@@ -6,6 +6,7 @@
 // AppRegistry.runApplication('main', {
 //   rootTag: document.getElementById('root'),
 // });
+import './wydr';
 
 import React, { StrictMode } from 'react';
 import * as ReactDOM from 'react-dom/client';
