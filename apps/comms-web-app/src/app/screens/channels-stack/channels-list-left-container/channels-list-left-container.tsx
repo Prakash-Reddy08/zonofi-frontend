@@ -14,6 +14,7 @@ import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
 import { Button } from '@mui/material';
 import { useGetLoggedInUserType } from '@zonofi/seller-rtk-store';
+import { Background } from '@react-navigation/elements';
 
 export interface IChannelsListLeftContainerProps {
   addChannelMembersModalOpen: (val: boolean) => void;
@@ -86,6 +87,7 @@ export const ChannelsListLeftContainer = (
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
+      background: '#FFFFFF',
     };
 
     const popupItemContent = [

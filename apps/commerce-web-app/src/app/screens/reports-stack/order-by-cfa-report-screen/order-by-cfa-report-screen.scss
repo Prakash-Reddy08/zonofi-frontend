@@ -24,3 +24,19 @@
   font-size: 16px;
   color: #414854;
 }
+.order-by-cfa-report-table-view
+  .fixLastRow
+  table.generic-table
+  tbody
+  tr:last-child {
+  position: static !important;
+}
+.order-by-cfa-report-table-view
+  .fixLastRow
+  .generic-table
+  tbody
+  tr:last-child
+  td
+  div {
+  height: auto;
+}

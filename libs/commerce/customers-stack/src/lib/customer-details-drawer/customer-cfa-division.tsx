@@ -44,7 +44,7 @@ const DivisionComponent = (props: {
         }}
       >
         <View style={{ display: 'flex', flexDirection: 'row', width: '100%' }}>
-          <View style={{ width: '15%' }}>
+          <View style={{ width: 80, }}>
             <span
               style={{
                 textDecoration: 'none',
@@ -60,7 +60,7 @@ const DivisionComponent = (props: {
               />
             </span>
           </View>
-          <View style={{ width: '85%' }}>
+          <div style={{ width: 'calc(100% - 80px)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
             <View style={styles.cfaDiv}>
               <Text style={styles.headerGrey}>CFA Name</Text>
               <Text style={styles.headerGrey}>CFA CODE</Text>
@@ -69,7 +69,7 @@ const DivisionComponent = (props: {
               <Text style={styles.headerBlack}>{props.data.name}</Text>
               <Text style={styles.headerBlack}>#{props.data.cfaCode}</Text>
             </View>
-          </View>
+          </div>
         </View>
         <hr
           style={{

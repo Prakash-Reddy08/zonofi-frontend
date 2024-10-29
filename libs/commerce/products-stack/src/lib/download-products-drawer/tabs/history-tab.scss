@@ -9,15 +9,17 @@
   }
 
   .history-tab-item {
-    padding: 22px 0px;
-    margin-left: 18px;
-    margin-right: 18px;
+    padding: 22px 18px;
+    margin-left: 0px;
+    margin-right: 0px;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    border-bottom: 1px solid #aeaeae;
+    border-bottom: 1px solid #f1f2f4;
   }
-
+  .history-tab-item:hover {
+    background-color: #e8f4fb;
+  }
   .history-tab-item-name {
     display: flex;
     flex-direction: column;
@@ -28,10 +30,18 @@
     cursor: pointer;
     color: #33a7e8;
     font-size: 13px;
+    display: flex;
+    padding: 4px 8px;
+    border: 1px solid transparent;
   }
-
+  .history-tab-item:hover .history-tab-item-btn {
+    padding: 4px 8px;
+    border: 1px solid #33a7e8;
+    border-radius: 4px;
+    background-color: rgba(52, 167, 232, 0.1);
+  }
   .history-tab-item-btn:hover {
-    text-decoration: underline;
+    text-decoration: none;
   }
 
   .history-tab-item-icon {
@@ -40,5 +50,9 @@
     height: 18px;
     background-color: #dcdcdc;
     border-radius: 24px;
+  }
+  .history-tab-download-icon {
+    width: 16px;
+    height: 16px;
   }
 }

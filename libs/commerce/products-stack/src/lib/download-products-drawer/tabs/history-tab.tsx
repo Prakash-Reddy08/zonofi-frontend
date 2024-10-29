@@ -42,8 +42,8 @@ export const HistoryTab: React.FC = () => {
     if (downloadProductsListFileResponse?.isSuccess) {
       const url =
         downloadProductsListFileResponse?.data?.data?.signedUrl?.signedURL;
-  
-   Linking.openURL(url)
+
+      Linking.openURL(url)
       // downloadFile(
       //   url,
       //   downloadProductsListFileResponse?.originalArgs?.key?.split(
@@ -89,7 +89,7 @@ export const HistoryTab: React.FC = () => {
                     className="history-tab-item-icon"
                   />
                   <div className="history-tab-item-name">
-                    <span style={{ ...theme.fontConfig.regular }}>
+                    <span style={{ ...theme.fontConfig.semiBold, fontSize: 14, color: 'rgb(103, 103, 105)', textTransform: 'capitalize' }}>
                       {item?.Key?.split('/products/')[1]}
                     </span>
                     <span
@@ -103,13 +103,22 @@ export const HistoryTab: React.FC = () => {
                 </div>
                 <span
                   style={{
-                    ...theme.fontConfig.regular,
+                    ...theme.fontConfig.semiBold,
                     color: isDownloading ? '#aeaeae' : '#33a7e8',
-                    textDecorationLine: isDownloading ? 'none' : 'underline',
+                    // textDecorationLine: isDownloading ? 'none' : 'underline',
                   }}
                   className="history-tab-item-btn"
                   onClick={() => onDownload(item?.Key)}
                 >
+                  <span style={{ width: '16px', height: '16px', display: 'inline-block', marginRight: '4px' }}>
+                    <CustomSvg
+                      svg={SVGS.Download}
+                      colors={{
+                        fill: isDownloading ? '#aeaeae' : '#33a7e8',  // Dynamic color based on isDownloading
+                      }}
+                      className="history-tab-download-icon"
+                    />
+                  </span>
                   {isDownloading ? 'Downloading...' : 'Download'}
                 </span>
               </div>

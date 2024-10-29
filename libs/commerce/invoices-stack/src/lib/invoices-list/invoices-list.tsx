@@ -191,12 +191,12 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
                 onPress={() => {
                   selectedIds?.some((obj) => obj.id === item?.id)
                     ? setSelectedIds(
-                        selectedIds.filter((x) => x.id !== item?.id)
-                      )
+                      selectedIds.filter((x) => x.id !== item?.id)
+                    )
                     : setSelectedIds([
-                        ...selectedIds,
-                        { id: item?.id, docNumber: item?.docNumber },
-                      ]);
+                      ...selectedIds,
+                      { id: item?.id, docNumber: item?.docNumber },
+                    ]);
                 }}
                 style={{
                   paddingRight: 20,
@@ -230,12 +230,12 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
           />
         ),
         customerName: {
-          companyName:  item?.customerName? item.customerName : "-",
+          companyName: item?.customerName ? item.customerName : "-",
           profilePic: '',
           status: '',
           isHyperLink: false,
-          onClick: () => {},
-          textOverflowLimit: 25,
+          onClick: () => { },
+          textOverflowLimit: 30,
         },
         dueDate: !_.isNull(item?.dueDate)
           ? moment(item?.dueDate).format('Do MMM, YYYY')
@@ -245,8 +245,8 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
         paymentId:
           item?.payments?.length > 0
             ? renderListItems(
-                item.payments?.map((x) => x?.paymentRefCode) ?? []
-              )
+              item.payments?.map((x) => x?.paymentRefCode) ?? []
+            )
             : '-',
         orderNumber: renderListItems(item?.refOrderNumber) ?? '-',
         action: (

@@ -171,6 +171,7 @@ const styles = StyleSheet.create({
     paddingBottom: 15,
     // width: 250,
     borderWidth: 1,
+    borderStyle: 'solid',
   },
   listItems: {
     height: '100%',
