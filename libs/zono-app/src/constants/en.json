@@ -910,6 +910,7 @@
   "SEND_CAMPAIGN": "Send Campaign",
   "NEW_CAMPAIGN": "New Campaign",
   "CREATE_CAMPAIGN": "Create Campaign",
+  "CREATE_SEND_CAMPAIGN": "Create And Send Campaign",
   "NO_CAMPAIGN": "No campaign yet!",
   "NO_CAMPAIGN_SUB": "No campaign has been created yet. Please create a campaign and send it to the customer.",
   "CAMPAIGN_DETAILS": "CAMPAIGN DETAILS",

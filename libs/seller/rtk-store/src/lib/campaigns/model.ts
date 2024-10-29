@@ -147,4 +147,5 @@ export interface CampaignType {
   selected: boolean;
   first?: boolean;
   last?: boolean;
+  value: string;
 }

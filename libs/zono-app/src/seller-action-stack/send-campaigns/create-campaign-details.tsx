@@ -21,6 +21,7 @@ interface CreateCampaignDetailsProps {
   mediafile: MediaFile | null | undefined;
   onRemoveFile: () => void;
   showLoader?: boolean;
+  needCross?: boolean;
 }
 
 export const CreateCampaignDetails: React.FC<CreateCampaignDetailsProps> = ({
@@ -31,6 +32,7 @@ export const CreateCampaignDetails: React.FC<CreateCampaignDetailsProps> = ({
   mediafile,
   onRemoveFile,
   showLoader = false,
+  needCross,
 }) => {
   const ShimmerView = createShimmerPlaceholder(LinearGradient);
 
@@ -115,6 +117,7 @@ export const CreateCampaignDetails: React.FC<CreateCampaignDetailsProps> = ({
                 imageWidth={ACTUAL_WIDTH * 0.84}
                 imageHeight={ACTUAL_HEIGHT * 0.192}
                 resizeMode="cover"
+                needCross={needCross}
               />
             </View>
           ) : showLoader ? (
