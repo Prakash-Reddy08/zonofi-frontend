@@ -99,15 +99,19 @@ export const useERPDataSyncSetup = (goToList) => {
           setUploadedFile(result?.output[0]?.file);
           setIsFileUploaded(true);
         } else if (selectedErp === 'other') {
-          console.log('result?.output: ', result?.output);
           setUploadedFiles((pervState) => {
             return {
               ...pervState,
               [selectedMaster]: result?.output[0]?.file,
             };
           });
-          if (!checkIsValidFile(result?.output[0]?.file, ['text/csv'])) {
-            console.log('error ');
+          if (
+            !checkIsValidFile(result?.output[0]?.file, [
+              'application/vnd.ms-excel',
+              'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+              'text/csv',
+            ])
+          ) {
             setFileErrors((prevState) => {
               return {
                 ...prevState,
