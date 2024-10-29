@@ -49,8 +49,9 @@ export const CampaignButtonGroup: React.FC<CampaignButtonGroupProps> = ({
           containerStyle={[
             globalStyles.borderRd12,
             globalStyles.pV16,
-            { paddingHorizontal: 33 },
+            { paddingHorizontal: 34 },
           ]}
+          loaderStyle={[{ paddingHorizontal: 49 }]}
         />
         <GradientButton
           onPress={onSendCampaign}
@@ -60,8 +61,9 @@ export const CampaignButtonGroup: React.FC<CampaignButtonGroupProps> = ({
           containerStyle={[
             globalStyles.borderRd12,
             globalStyles.pV16,
-            { paddingHorizontal: 33 },
+            { paddingHorizontal: 34 },
           ]}
+          loaderStyle={[{ paddingHorizontal: 49.5 }]}
         />
       </>
     )}

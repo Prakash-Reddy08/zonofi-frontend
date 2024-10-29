@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { View } from 'react-native';
 import {
   ACTUAL_HEIGHT,
@@ -22,6 +22,7 @@ import {
   useLazyGetAllCampaignsQuery,
 } from '@zonofi/seller-rtk-store';
 import { SellerActionStackNavProps } from '../../../navigation';
+import { useFocusEffect } from '@react-navigation/native';
 
 export const SendCampaignScreen: React.FC<
   SellerActionStackNavProps<'SendCampaignScreen'>
@@ -35,12 +36,15 @@ export const SendCampaignScreen: React.FC<
 
   const [campaignData, setCampaignData] = useState<CampaignItem[]>();
 
-  useEffect(() => {
-    fetchCampaigns({
-      workspaceId,
-      sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
-    });
-  }, []);
+  useFocusEffect(
+    useCallback(() => {
+      fetchCampaigns({
+        workspaceId,
+        sellerWorkspaceId:
+          selectedPrincipal?.principalWorkspaceId || workspaceId,
+      });
+    }, [workspaceId, selectedPrincipal])
+  );
 
   useEffect(() => {
     if (!campaignsResponse.isLoading && campaignsResponse.data?.data) {
