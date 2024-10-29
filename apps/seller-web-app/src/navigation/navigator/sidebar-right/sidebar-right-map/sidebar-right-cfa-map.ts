@@ -36,6 +36,12 @@ const mapValueForCFAAndHome: SidebarRightItem[] = [
     icon: SHARED_SVGS.channelsSideBarIcon,
   },
   {
+    path: CFA_COMMERCE_APP_ROUTES.CAMPAIGN_LIST,
+    permissions: PERMISSIONS_LIST.DIVISIONS_LIST.permissions,
+    displayText: 'Campaign',
+    icon: SHARED_SVGS.CampaignIcon,
+  },
+  {
     path: CFA_COMMERCE_APP_ROUTES.ORDERS_LIST,
     permissions: CUSTOMER_COMMERCE_APP_ROUTES.ORDERS_LIST.permissions,
     displayText: 'Orders',
