@@ -2,12 +2,12 @@ import React from 'react';
 import './campaign-list.scss';
 import { CustomHeader } from '@zonofi/seller-design-system';
 import { AllInclusiveTable } from '@zonofi/shared';
-import { useCampaingList } from '../hooks/useCampaignList';
+import { useCampaingScreen } from '../hooks/useCampaignScreen';
 export const CampaignScreen: React.FC<{}> = () => {
-  const { columns, getColumnData, CreateCampaign } = useCampaingList();
+  const { columns, getColumnData, CreateCampaign } = useCampaingScreen();
 
   return (
-    <div className="campaign-list">
+    <div className="campaign-screen">
       <CustomHeader
         left={['heading']}
         right={['search', 'columns', 'filter', 'other', 'break', 'pagination']}
@@ -27,7 +27,7 @@ export const CampaignScreen: React.FC<{}> = () => {
         }}
         extraJSXElements={[<CreateCampaign />]}
       />
-      <div style={{ flex: 1, display: 'flex', overflow:'scroll' }}>
+      <div className='campaign-screen-table-wrapper'>
         <AllInclusiveTable
           columns={columns}
           data={getColumnData() || []}

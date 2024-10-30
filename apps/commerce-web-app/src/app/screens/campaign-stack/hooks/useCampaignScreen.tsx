@@ -12,7 +12,7 @@ import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import { CustomEllipsis } from '@zonofi/seller-design-system';
 import moment from 'moment';
 
-export const useCampaingList = () => {
+export const useCampaingScreen = () => {
   const { theme } = useContext(ThemeContext);
   const columns = useReactTableCell(
     campaignConfig,
@@ -54,7 +54,7 @@ export const useCampaingList = () => {
 
   const CreateCampaign = () => {
     return (
-      <div className="campaign-list-create">
+      <div className="campaign-screen-create">
         <img
           alt="add-circle"
           src={SHARED_SVGS.AddCircle}
@@ -87,7 +87,7 @@ export const useCampaingList = () => {
     return data.data.map((item) => ({
       image: <img alt="img" src={SHARED_SVGS.SampleProductIcon} />,
       name: (
-        <div className="campaign-list-product-desc">
+        <div className="campaign-screen-product-desc">
           <GetString
             text={item.name}
             style={{ whiteSpace: 'nowrap' }}
@@ -126,7 +126,7 @@ export const useCampaingList = () => {
         />
       ),
       actions: (
-        <div className="campaign-list-resend-btn">
+        <div className="campaign-screen-resend-btn">
           <img
             alt=""
             src={

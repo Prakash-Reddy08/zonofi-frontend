@@ -1,4 +1,4 @@
-.campaign-list {
+.campaign-screen {
   display: flex;
   flex-direction: column;
   margin: 8px;
@@ -36,5 +36,11 @@
     flex-direction: column;
     gap: 4px;
     padding: 12px 0px;
+  }
+
+  &-table-wrapper {
+    flex: 1;
+    display: flex;
+    overflow: scroll;
   }
 }

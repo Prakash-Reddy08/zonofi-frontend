@@ -38,7 +38,7 @@ const mapValueForPrinipalsAndHome: SidebarRightItem[] = [
   },
   {
     path: CFA_COMMERCE_APP_ROUTES.CAMPAIGN_LIST,
-    permissions: PERMISSIONS_LIST.DIVISIONS_LIST.permissions,
+    permissions: PERMISSIONS_LIST.CAMPAIGNS.permissions,
     displayText: 'Campaign',
     icon: SHARED_SVGS.CampaignIcon,
   },
