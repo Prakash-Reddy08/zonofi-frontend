@@ -1,15 +1,15 @@
-import {
-  closeChatActionDrawer,
-  dispatch,
-  getChatActionDrawer,
-  useAppSelector,
-} from '@zonofi/seller-rtk-store';
-import { DrawerWrapperNew } from '@zonofi/ui-components';
 import React from 'react';
 import { CampaignHeader } from './sections/header';
 import { Campaign } from './sections/campaign';
 import { CampaignFooter } from './sections/footer';
 import './create-campaign-drawer.scss';
+import {
+  closeChatActionDrawer,
+  dispatch,
+  getChatActionDrawer,
+  useAppSelector,
+} from '../../seller/rtk-store/src';
+import { DrawerWrapperNew } from '../../ui-components/src';
 
 export const CreateCampaignDrawer: React.FC = () => {
   const [campaignData, setCampaignData] = React.useState();

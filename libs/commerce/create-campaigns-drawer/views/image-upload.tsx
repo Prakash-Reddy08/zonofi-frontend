@@ -1,6 +1,6 @@
-import { SHARED_SVGS } from '@zonofi/shared';
-import { GetString } from '@zonofi/ui-components';
 import React from 'react';
+import { SHARED_SVGS } from '../../../shared/src';
+import { GetString } from '../../../ui-components/src';
 
 export const ImageUpload: React.FC = () => {
   return (

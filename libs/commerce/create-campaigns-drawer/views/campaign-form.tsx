@@ -1,7 +1,7 @@
-import { GetString, InputTextArea } from '@zonofi/ui-components';
 import React from 'react';
 import { ImageUpload } from './image-upload';
-import { InputText } from '@zonofi/shared';
+import { GetString, InputTextArea } from '../../../ui-components/src';
+import { InputText } from '../../../shared/src';
 
 export const CampaignForm: React.FC = () => {
   return (
