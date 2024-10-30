@@ -15,6 +15,7 @@ export const DocumentView: React.FC<{
   needViewComponent?: boolean;
   showViewText?: boolean;
   resizeMode?: ImageResizeMode;
+  needCross?: boolean;
 }> = ({
   item,
   onCrossPress,
@@ -23,6 +24,7 @@ export const DocumentView: React.FC<{
   needViewComponent = true,
   showViewText = true,
   resizeMode = 'stretch',
+  needCross = false,
 }) => {
   return (
     <View
@@ -34,35 +36,38 @@ export const DocumentView: React.FC<{
         },
       ]}
     >
-      <TouchableOpacity
-        style={[
-          globalStyles.posAbsolute,
-          globalStyles.posTop8,
-          globalStyles.posRight8,
-          {
-            zIndex: 999,
-          },
-        ]}
-        onPress={onCrossPress}
-      >
-        <View
+      {!needCross && (
+        <TouchableOpacity
           style={[
-            globalStyles.p4,
-            globalStyles.alCentJcCenter,
-            globalStyles.borderRd50,
+            globalStyles.posAbsolute,
+            globalStyles.posTop8,
+            globalStyles.posRight8,
             {
-              backgroundColor: colors['lightTheme'].babyBlue,
+              zIndex: 999,
             },
           ]}
+          onPress={onCrossPress}
         >
-          <Icon
-            type={'antdesign'}
-            name={'close'}
-            size={15}
-            color={colors['lightTheme'].black}
-          />
-        </View>
-      </TouchableOpacity>
+          <View
+            style={[
+              globalStyles.p4,
+              globalStyles.alCentJcCenter,
+              globalStyles.borderRd50,
+              {
+                backgroundColor: colors['lightTheme'].babyBlue,
+              },
+            ]}
+          >
+            <Icon
+              type={'antdesign'}
+              name={'close'}
+              size={15}
+              color={colors['lightTheme'].black}
+            />
+          </View>
+        </TouchableOpacity>
+      )}
+
       {item?.type?.includes('image') && (
         <Image
           source={{ uri: item.path }}
@@ -106,7 +111,9 @@ export const DocumentView: React.FC<{
               { color: colors['lightTheme'].black },
             ]}
           >
-            {`${titleTruncate(item.name, 20)}.${getFileExtension(item.type)}`}
+            {`${titleTruncate(String(item.name), 20)}.${getFileExtension(
+              item.type
+            )}`}
           </Text>
           {showViewText && (
             <Text
