@@ -243,6 +243,7 @@ import ResendIcon from './svgs/resend.svg';
 import { ReactComponent as CampaignIcon } from './svgs/campaign1.svg';
 import { ReactComponent as ApprovalIcon } from './svgs/approval-icon.svg';
 import { ReactComponent as OutlineWarning } from './svgs/outlined-warning.svg';
+import MertricsIcon from './svgs/metrics-icon.svg';
 
 export const SHARED_PNGS = {
   DefaultSize: DefaultSize,
@@ -486,4 +487,5 @@ export const SHARED_SVGS = {
   DeactivateIcon,
   ExecuteIcon,
   Notification,
+  MertricsIcon
 };

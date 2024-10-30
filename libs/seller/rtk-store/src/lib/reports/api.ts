@@ -68,6 +68,8 @@ import {
   PaymentsReportDownloadRequest,
   SalesTeamCheckinReportDownloadRequest,
   SupplyTrackerReportDownloadRequest,
+  BusinessSummaryReportResponse,
+  BusinessSummaryReportRequest
 } from './model';
 import {
   mapDataToInputItems,
@@ -968,6 +970,19 @@ export const reportsApi = Api.injectEndpoints({
         };
       },
     }),
+
+    businessSummaryReport: builder.mutation<
+      BusinessSummaryReportResponse,
+      BusinessSummaryReportRequest
+    >({
+      query(arg) {
+        return {
+          url: '/hub/reports/api/v2/business-summary-report',
+          method: 'POST',
+          body: arg,
+        };
+      },
+    }),
   }),
 });
 
@@ -1012,4 +1027,5 @@ export const {
   useInvoicesReportDownloadMutation,
   useSalesTeamCheckinDownloadMutation,
   useSupplyTrackerReportDownloadMutation,
+  useBusinessSummaryReportMutation,
 } = reportsApi;
