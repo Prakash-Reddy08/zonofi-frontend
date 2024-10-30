@@ -1,5 +1,5 @@
 import React from 'react';
-import './campaign-list.scss';
+import './campaign-screen.scss';
 import { CustomHeader } from '@zonofi/seller-design-system';
 import { AllInclusiveTable } from '@zonofi/shared';
 import { useCampaingScreen } from '../hooks/useCampaignScreen';
