@@ -243,7 +243,7 @@ export const useCreateCampaign = ({ campaignId }: useCreateCampaignProps) => {
       )
         .then((response) => response.json())
         .then((result) => {
-          sendCampaignApi(result?.data?.data);
+          sendCampaignApi(result?.data);
         })
         .catch((error) => {
           dispatch(
@@ -255,6 +255,7 @@ export const useCreateCampaign = ({ campaignId }: useCreateCampaignProps) => {
             })
           );
         });
+      setSendCampaignLoader(false);
     } catch (error) {
       dispatch(
         showToast({
@@ -264,7 +265,6 @@ export const useCreateCampaign = ({ campaignId }: useCreateCampaignProps) => {
           type: ErrorVariants.WARNING,
         })
       );
-    } finally {
       setSendCampaignLoader(false);
     }
   };
