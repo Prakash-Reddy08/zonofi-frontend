@@ -3,7 +3,7 @@ import { useReactTableCell } from '@zonofi/seller-utilities';
 import { AllInclusiveTable, ThemeContext } from '@zonofi/shared';
 import React, { useContext } from 'react';
 import { ERPDataSyncColumnMappingConfig } from '../configs/column-mapping';
-import { TextPair } from '../common';
+import { ColumnMappingDropDown, TextPair } from '../common';
 
 interface ColumnMappingProps {
   isMapColumnDisable: boolean;
@@ -24,22 +24,77 @@ export const ColumnMapping: React.FC<ColumnMappingProps> = ({
     ''
   );
 
+  const data = [
+    {
+      dbColumn: 'Phone*',
+      type: 'Type: Value - 13 Char',
+      selectedValue: '',
+    },
+    {
+      dbColumn: 'Phone*',
+      type: 'Type: Value - 13 Char',
+      selectedValue: '',
+    },
+    {
+      dbColumn: 'Phone*',
+      type: 'Type: Value - 13 Char',
+      selectedValue: '',
+    },
+    {
+      dbColumn: 'Phone*',
+      type: 'Type: Value - 13 Char',
+      selectedValue: '',
+    },
+    {
+      dbColumn: 'Phone*',
+      type: 'Type: Value - 13 Char',
+      selectedValue: '',
+    },
+    {
+      dbColumn: 'Phone 2',
+      type: 'Type: Value - 13 Char',
+      selectedValue: '',
+    },
+    {
+      dbColumn: 'Company Code*',
+      type: 'Type: Value - 13 Char',
+      selectedValue: '',
+    },
+    {
+      dbColumn: 'Telephone*',
+      type: 'Type: Value - 13 Char',
+      selectedValue: '',
+    },
+    {
+      dbColumn: 'Email*',
+      type: 'Type: Value - 13 Char',
+      selectedValue: '',
+    },
+    {
+      dbColumn: 'GST IN*',
+      type: 'Type: Value - 13 Char',
+      selectedValue: '',
+    },
+    {
+      dbColumn: 'DL Number*',
+      type: 'Type: Value - 13 Char',
+      selectedValue: '',
+    },
+  ];
+
   const getData = () => {
-    return [
-      {
-        sNo: 1,
+    return data?.map((item, index) => {
+      return {
+        sNo: index + 1,
         masterColumns: (
           <div className="erp-mapping-master-column">
-            <TextPair
-              firstText={'Phone*'}
-              secondText={'Type: Value - 13 Char'}
-            />
+            <TextPair firstText={item?.dbColumn} secondText={item?.type} />
             <img src={Z_SVGS.RightArrow} />
           </div>
         ),
-        fileColumns: <div>Select</div>,
-      },
-    ];
+        fileColumns: <ColumnMappingDropDown />,
+      };
+    });
   };
 
   return (

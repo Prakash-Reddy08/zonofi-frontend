@@ -16,7 +16,7 @@ export const useERPDataSyncPreview = () => {
   const [params] = useSearchParams();
   const { theme } = useContext(ThemeContext);
   const [steps, setSteps] = useState<string[]>([]);
-  const [activeStep, setActiveStep] = useState<string>();
+  const [activeStep, setActiveStep] = useState<string>('Column Mapping');
   const erpBatchId = params?.get('batchId');
   const erpBatchStatus = params?.get('status') as ListErpUploadsStatus;
 
@@ -179,31 +179,31 @@ export const useERPDataSyncPreview = () => {
     }
   };
 
-  useEffect(() => {
-    if (
-      erpBatchDetailsAPIResponse?.isSuccess &&
-      erpBatchDetailsAPIResponse?.data?.records?.length !== 0
-    ) {
-      const orderedSteps = getOrderedEntitySteps(
-        erpBatchDetailsAPIResponse?.data?.records
-      );
+  // useEffect(() => {
+  //   if (
+  //     erpBatchDetailsAPIResponse?.isSuccess &&
+  //     erpBatchDetailsAPIResponse?.data?.records?.length !== 0
+  //   ) {
+  //     const orderedSteps = getOrderedEntitySteps(
+  //       erpBatchDetailsAPIResponse?.data?.records
+  //     );
 
-      setSteps(
-        orderedSteps.map((item) => {
-          if (MasterToStepperEnum[item?.entity]) {
-            return MasterToStepperEnum[item?.entity];
-          }
-          return 'Invalid Step';
-        })
-      );
-      setActiveStep(
-        MasterToStepperEnum[
-          getOrderedEntitySteps(erpBatchDetailsAPIResponse?.data?.records)[0]
-            ?.entity
-        ]
-      );
-    }
-  }, [erpBatchDetailsAPIResponse]);
+  //     setSteps(
+  //       orderedSteps.map((item) => {
+  //         if (MasterToStepperEnum[item?.entity]) {
+  //           return MasterToStepperEnum[item?.entity];
+  //         }
+  //         return 'Invalid Step';
+  //       })
+  //     );
+  //     setActiveStep(
+  //       MasterToStepperEnum[
+  //         getOrderedEntitySteps(erpBatchDetailsAPIResponse?.data?.records)[0]
+  //           ?.entity
+  //       ]
+  //     );
+  //   }
+  // }, [erpBatchDetailsAPIResponse]);
 
   useEffect(() => {
     dispatch(updateAppliedFilters());
