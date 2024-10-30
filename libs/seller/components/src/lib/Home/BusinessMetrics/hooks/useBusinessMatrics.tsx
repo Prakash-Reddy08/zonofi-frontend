@@ -7,15 +7,15 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { SelectedReportDate } from '@zonofi/shared';
 
-interface BusinessMatricsHookProps {
+interface BusinessMetricsHookProps {
   selectedDate: SelectedReportDate;
   compare: boolean;
 }
 
-export const useBusinessMatrics = ({
+export const useBusinessMetrics = ({
   selectedDate,
   compare,
-}: BusinessMatricsHookProps) => {
+}: BusinessMetricsHookProps) => {
   const [fetchTotalRevenue, fetchTotalRevenueResponse] =
     useBusinessSummaryReportMutation();
   const [fetchNoOfInvoicesSent, noOfInvoicesSentResponse] =

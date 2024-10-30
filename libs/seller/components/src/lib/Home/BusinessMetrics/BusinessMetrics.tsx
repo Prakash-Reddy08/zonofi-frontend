@@ -6,7 +6,7 @@ import {
   SHARED_SVGS,
   CustomSvg,
 } from '@zonofi/shared';
-import { useBusinessMatrics } from './hooks/useBusinessMatrics';
+import { useBusinessMetrics } from './hooks/useBusinessMatrics';
 import { BusinessMetricsCard } from '../BusinessMetricCard/BusinessMetricCard';
 
 interface BusinessMetricsProps {
@@ -19,7 +19,7 @@ export const BusinessMetrics: React.FC<BusinessMetricsProps> = ({
   compare,
 }) => {
   const { theme } = useContext(ThemeContext);
-  const businesMetricsData = useBusinessMatrics({
+  const businesMetricsData = useBusinessMetrics({
     selectedDate,
     compare,
   });

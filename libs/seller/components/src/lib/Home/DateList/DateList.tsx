@@ -40,13 +40,7 @@ export const DateList: React.FC<DateListProps> = ({
             setOpenDateList(false);
           }}
         >
-          <span
-            style={{ 
-              ...theme.fontConfig.regular,
-              fontSize: '14px',
-              color: '#414854',
-            }}
-          >
+          <span className="option-item-text" style={theme.fontConfig.regular}>
             {item.label}
           </span>
         </div>

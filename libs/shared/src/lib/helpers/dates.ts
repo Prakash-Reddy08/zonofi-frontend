@@ -1,21 +1,30 @@
 import moment from 'moment';
 
+export enum ReportDateFilter  {
+  This_Week = 'This Week',
+  Last_Week = 'Last Week',
+  This_Month = 'This Month',
+  Last_Month = 'Last Month',
+  Last_Three_Months = 'Last 3 Months',
+  Last_SIX_Months = 'Last 6 Months',
+  This_Year = 'This Year',
+  Last_Year = 'Last Year',
+  TODAY = 'Today',
+  CUSTOM_DATE = 'Custom Date',
+}
+
+
 export enum DateFilter {
   This_Week = 'This Week',
   Last_Week = 'Last Week',
   This_Month = 'This Month Till Date',
   Last_Month = 'Last Month',
-  // Last_Three_Months = 'Last 3 Months',
-  // Last_SIX_Months = 'Last 6 Months',
-  // This_Year = 'This Year',
-  // Last_Year = 'Last Year',
   This_Qtr = 'This Qtr Till Date',
   Last_Qtr = 'Last Qtr',
   TODAY = 'Today',
   YESTERDAY = 'Yesterday',
   CUSTOM_DATE = 'Custom Date',
 }
-
 
 const getQuarterDates = (today: Date) => {
   const month = today.getMonth() + 1; 
