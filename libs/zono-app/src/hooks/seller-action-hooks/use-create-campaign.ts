@@ -26,7 +26,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import ImagePicker, { Options } from 'react-native-image-crop-picker';
 import { MediaFile } from '../../types';
-import { Encoding, Strings } from '../../constants';
+import { Encoding, Strings, ZONOAPPROUTES } from '../../constants';
 import { useNavigation } from '@react-navigation/native';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import uuid from 'react-native-uuid';
@@ -279,7 +279,7 @@ export const useCreateCampaign = ({ campaignId }: useCreateCampaignProps) => {
       setSendCampaignLoader(false);
       dispatch(removeSelectedIds());
       dispatch(updateCampaignsProductData([]));
-      //@ts-ignore
+      // @ts-ignore
       navigation.navigate(ZONOAPPROUTES.CONVERSATION_SCREEN);
     });
   };

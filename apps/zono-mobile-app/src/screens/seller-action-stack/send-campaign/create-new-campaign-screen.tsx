@@ -120,8 +120,8 @@ export const CreateNewCampaignScreen: React.FC<
         ref={addProductModalRef}
         onClose={() => {
           if (isEmpty(campaignProducts)) {
-            dispatch(removeSelectedIds());
             dispatch(updateCampaignsProductData([]));
+            dispatch(removeSelectedIds());
           }
           addProductModalRef.current?.close();
         }}
