@@ -1,0 +1,22 @@
+import { SHARED_SVGS } from '@zonofi/shared';
+import { GetString } from '@zonofi/ui-components';
+import React from 'react';
+
+export const ImageUpload: React.FC = () => {
+  return (
+    <div className="campaign-img-upload">
+      <img
+        alt="icon"
+        src={SHARED_SVGS.UploadIconBlue}
+        width={'16px'}
+        height={'16px'}
+      />
+      <GetString
+        text="Upload Image"
+        fontColor="#32A7E8"
+        fontStyle="semibold"
+        showTextUnderLine
+      />
+    </div>
+  );
+};

@@ -29,6 +29,7 @@ import {
   ChatDrawerForCreateCampaign,
   ChatActionSendPriceListDrawer,
   ChatActionMessageInfoDrawer,
+  CreateCampaignDrawer,
 } from './drawers';
 import './chat-action-drawer.scss';
 import { ChatActionType, MessagePayload, MessageType } from '@zonofi/common';

@@ -16,3 +16,4 @@ export * from './send-prices-drawer/chat-action-send-prices-drawer-new';
 export * from './create-dispatch-note/create-dispatch-note';
 export * from './view-issue-thread/chat-action-view-issue-thread';
 export * from './chat-action-message-info-drawer/chat-action-message-info-drawer';
+export * from './create-campaigns-drawer/CreateCampaignsDrawer'
