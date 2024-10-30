@@ -18,7 +18,7 @@ import {
   Tooltip,
   ReferenceLine,
 } from 'recharts';
-import './BusinessMetricCard.scss'
+import './BusinessMetricCard.scss';
 interface BusinessMetricsCardProps {
   metricsData: {
     title: string;
@@ -28,12 +28,14 @@ interface BusinessMetricsCardProps {
   };
   selectedDate: SelectedReportDate;
   compare: boolean;
+  showHr?: boolean;
 }
 
 export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
   metricsData,
   selectedDate,
   compare,
+  showHr = true,
 }) => {
   const { theme } = useContext(ThemeContext);
   const data = useBusinessMetricCard({
@@ -87,7 +89,11 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
     fontSize: 14,
   };
   return (
-    <div className="bussiness-metric-card-root">
+    <div
+      className={`bussiness-metric-card-root ${
+        !showHr ? 'border-width-zero' : ''
+      }`}
+    >
       <div
         className="bussiness-metric-card-header"
         style={theme.fontConfig.regular}
@@ -99,7 +105,7 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
           value={metricsData?.data?.currtotal ?? 320000000}
           popupLabel={metricsData?.title}
         />
-        <div style={{ ...globalStyles.displayFlex,  ...globalStyles.mL6 }}>
+        <div style={{ ...globalStyles.displayFlex, ...globalStyles.mL6 }}>
           <img
             alt="trending-up"
             src={isAbs ? SHARED_SVGS.TrendingDown : SHARED_SVGS.TrendingUp}
@@ -129,8 +135,8 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
       </div>
 
       <BarChart
-        width={325}
-        height={255}
+        width={315}
+        height={176}
         data={dummyData}
         margin={{
           top: 20,

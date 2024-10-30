@@ -10,6 +10,7 @@ interface BusinessMatricCardHookProps {
 export const useBusinessMetricCard = ({
   metricsData,
   selectedDate,
+
 }: BusinessMatricCardHookProps) => {
   const data = metricsData?.data?.map((item) => {
     const currentDate = item?.currDateRange?.split(' -')[0];

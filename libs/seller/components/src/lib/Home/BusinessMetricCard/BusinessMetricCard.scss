@@ -1,15 +1,25 @@
 .bussiness-metric-card-root {
   display: flex;
   flex-direction: column;
+  border-style: solid;
+  border-width: 0px;
+  border-right-width: 1px;
+  border-right-color: #DCDFE4;
   .bussiness-metric-card-header {
     color: #6a6a6a;
     font-size: 14px;
     line-height: 20px;
+    margin-left: 10px;
   }
   .bussiness-metric-card-content {
     margin-top: 8px;
     display: flex;
     flex-direction: row;
     align-items: center;
+    margin-left: 10px;
   }
+};
+
+.border-width-zero {
+   border-right-width: 0px;
 }
