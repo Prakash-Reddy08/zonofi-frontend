@@ -264,6 +264,7 @@ main.create-campaign-container {
       display: flex;
       flex-direction: column;
       flex: 1;
+      overflow: auto;
 
       .product-list-header {
         display: flex;
@@ -332,6 +333,7 @@ main.create-campaign-container {
         display: flex;
         flex-direction: column;
         flex: 1;
+        overflow: auto;
       }
     }
 
