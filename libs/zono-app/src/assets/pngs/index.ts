@@ -1,10 +1,11 @@
-import ShoppingBagWithProducts from './shopping_bag_products.png';
-import HeaderBackgroundSmall from './blurry_header_small.png';
+import RuppeeIcon from './rupee-icon.png';
 import ClockTimer from './clock-timer.png';
+import CampaignAnnouncement from './campaign-announcement.png';
+import PhoneBook from './phone-book.png';
 
 export const PNGS = {
-  ShoppingBagWithProducts: ShoppingBagWithProducts,
-  HeaderBackgroundSmall: HeaderBackgroundSmall,
-  RuppeeIcon: require('./rupee-icon.png'),
-  ClockTimer: ClockTimer,
+  RuppeeIcon,
+  ClockTimer,
+  CampaignAnnouncement,
+  PhoneBook,
 };
