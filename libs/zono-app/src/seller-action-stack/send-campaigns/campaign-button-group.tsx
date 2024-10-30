@@ -43,7 +43,7 @@ export const CampaignButtonGroup: React.FC<CampaignButtonGroupProps> = ({
       <>
         <GradientButton
           onPress={onUpdateCampaign}
-          text="Save Campaign"
+          text={Strings.SAVE_CAMPAIGN}
           gradientColor={Object.values(colors.lightTheme.secondaryGradient)}
           isLoading={updateCampaignLoader}
           containerStyle={[
@@ -55,7 +55,7 @@ export const CampaignButtonGroup: React.FC<CampaignButtonGroupProps> = ({
         />
         <GradientButton
           onPress={onSendCampaign}
-          text="Send Campaign"
+          text={Strings.SEND_CAMPAIGN}
           gradientColor={Object.values(colors.lightTheme.secondaryGradient)}
           isLoading={sendCampaignLoader}
           containerStyle={[
