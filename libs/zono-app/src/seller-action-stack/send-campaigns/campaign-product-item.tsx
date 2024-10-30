@@ -2,7 +2,8 @@ import React from 'react';
 import { TouchableOpacity, View } from 'react-native';
 import { colors, globalStyles } from '../../styles';
 import { ACTUAL_WIDTH, Strings } from '../../constants';
-import { Text } from '../../common';
+import { NewTag, Text } from '../../common';
+import { PromotionTag } from '../../cart-stack';
 import {
   ProductVariants,
   getSelectedIds,
@@ -65,6 +66,15 @@ export const CampaignProductItem: React.FC<CampaignProductItemProps> = ({
         )}
 
         <View>
+          {item?.collections?.includes(Strings.NEW.toLowerCase()) && <NewTag />}
+          {item?.promotions?.map((item) => (
+            <PromotionTag
+              promotionType={item?.promotionType}
+              baseQty={item?.minQtyASC}
+              freeQty={item?.freeQtyASC}
+              discount={Number(item?.discount)}
+            />
+          ))}
           <Text
             style={[
               globalStyles.ttHovesMedium16,

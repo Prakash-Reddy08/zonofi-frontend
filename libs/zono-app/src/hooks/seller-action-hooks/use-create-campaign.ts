@@ -9,6 +9,7 @@ import {
   getCurrentChannel,
   getSelectedIds,
   getSelectedPrincipalAccount,
+  getToken,
   getUserData,
   getWorkspace,
   getWorkspaceId,
@@ -18,7 +19,6 @@ import {
   updateCampaignsProductData,
   updateSelectedIds,
   useAppSelector,
-  useCreateCampaignMutation,
   useGetLoggedInUserType,
   useLazyGetCampaignByIdQuery,
   useSendCampaignsMutation,
@@ -26,10 +26,11 @@ import {
 } from '@zonofi/seller-rtk-store';
 import ImagePicker, { Options } from 'react-native-image-crop-picker';
 import { MediaFile } from '../../types';
-import { Encoding, Strings, ZONOAPPROUTES } from '../../constants';
+import { Strings, ZONOAPPROUTES } from '../../constants';
 import { useNavigation } from '@react-navigation/native';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import uuid from 'react-native-uuid';
+import { getConfigValue } from '@zonofi/common';
 
 const imagePickerConfig = {
   cropping: true,
@@ -46,6 +47,7 @@ export const useCreateCampaign = ({ campaignId }: useCreateCampaignProps) => {
   const navigation = useNavigation();
 
   // Redux & State selectors
+  const accessToken = getToken(store.getState());
   const channel = getCurrentChannel(store.getState());
   const useDetails = useAppSelector(getUserData);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
@@ -60,8 +62,6 @@ export const useCreateCampaign = ({ campaignId }: useCreateCampaignProps) => {
   // Lazy query for fetching campaign details
   const [fetchCampaignById, campaignByIdResponse] =
     useLazyGetCampaignByIdQuery();
-  const [createNewCampaign, createNewCampaignResponse] =
-    useCreateCampaignMutation();
   const [updateCampaign, updateCampaignResponse] = useUpdateCampaignMutation();
 
   const loggedInUserType = useGetLoggedInUserType();
@@ -207,26 +207,66 @@ export const useCreateCampaign = ({ campaignId }: useCreateCampaignProps) => {
       (item) => item.selected
     )?.value;
 
-    const fileData = await ReactNativeBlobUtil.fs.readFile(
-      String(mediafile?.path),
-      Encoding.BASE_64
-    );
+    const apiUrl = `${getConfigValue(
+      'API_ENDPOINT'
+    )}hub/commerce-v2/campaigns/${workspaceId}?sellerWorkspaceId=${
+      selectedPrincipal?.principalWorkspaceId || workspaceId
+    }`;
 
-    const formData = new FormData();
-    formData.append('name', inputs.title);
-    formData.append('description', inputs.description);
-    selectedIds?.forEach((id) => {
-      //@ts-ignore
-      formData.append('productVariants[]', id);
-    });
-    formData.append('type', String(selectedCampaignType));
-    formData.append('files', fileData);
+    const cntType = mediafile?.type;
+    const filePath = mediafile?.path?.replace('file://', '');
 
-    createNewCampaign({
-      workspaceId,
-      sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
-      body: formData,
-    });
+    try {
+      await ReactNativeBlobUtil.fetch(
+        'POST',
+        apiUrl,
+        {
+          Accept: '*/*',
+          Authorization: `Bearer ${accessToken}`,
+          'Content-Type': 'multipart/form-data',
+        },
+        [
+          { name: 'name', data: String(inputs.title) },
+          { name: 'description', data: String(inputs.description) },
+          { name: 'type', data: String(selectedCampaignType) },
+          ...selectedIds.map((id) => ({
+            name: 'productVariants[]',
+            data: String(id),
+          })),
+          {
+            name: 'files',
+            filename: `temp.${cntType?.split('/')[1]}`,
+            type: cntType,
+            data: ReactNativeBlobUtil.wrap(String(filePath)),
+          },
+        ]
+      )
+        .then((response) => response.json())
+        .then((result) => {
+          sendCampaignApi(result?.data?.data);
+        })
+        .catch((error) => {
+          dispatch(
+            showToast({
+              canDisplay: true,
+              message: Strings.SOMETHING_WENT_WRONG,
+              responseStatus: 'Warning',
+              type: ErrorVariants.WARNING,
+            })
+          );
+        });
+    } catch (error) {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: Strings.SOMETHING_WENT_WRONG,
+          responseStatus: 'Warning',
+          type: ErrorVariants.WARNING,
+        })
+      );
+    } finally {
+      setSendCampaignLoader(false);
+    }
   };
 
   const sendCampaignApi = (campaignItem: CampaignItem) => {
@@ -308,22 +348,6 @@ export const useCreateCampaign = ({ campaignId }: useCreateCampaignProps) => {
       sendCampaignApi(campaignData);
     }
   };
-
-  useEffect(() => {
-    if (createNewCampaignResponse.isSuccess && createNewCampaignResponse.data) {
-      sendCampaignApi(createNewCampaignResponse?.data?.data);
-    } else if (createNewCampaignResponse.isError) {
-      dispatch(
-        showToast({
-          canDisplay: true,
-          message: Strings.SOMETHING_WENT_WRONG,
-          responseStatus: 'Warning',
-          type: ErrorVariants.WARNING,
-        })
-      );
-      setSendCampaignLoader(false);
-    }
-  }, [createNewCampaignResponse]);
 
   useEffect(() => {
     if (updateCampaignResponse.isSuccess && updateCampaignResponse.data) {

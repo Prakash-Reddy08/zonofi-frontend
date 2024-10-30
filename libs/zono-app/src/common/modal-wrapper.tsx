@@ -35,6 +35,7 @@ interface ModalWrapperProps {
   recentSearchTypes?: RecentSearchTypes;
   requireSearchBar?: boolean;
   dividerStyle?: StyleProp<ViewStyle>;
+  onBackAction?: () => void;
 }
 
 export const ModalWrapper = forwardRef(
@@ -55,6 +56,7 @@ export const ModalWrapper = forwardRef(
       recentSearchTypes,
       requireSearchBar = false,
       dividerStyle,
+      onBackAction,
     } = props;
     const { width } = useWindowDimensions();
     const insets = useSafeAreaInsets();
@@ -120,6 +122,7 @@ export const ModalWrapper = forwardRef(
         activeOffsetY={activeOffsetY}
         hasBlur={true}
         enablePanDownToClose={false}
+        onBackAction={onBackAction}
       >
         <BottomSheetView style={[globalStyles.flex1]}>
           <View style={[globalStyles.pH20]}>

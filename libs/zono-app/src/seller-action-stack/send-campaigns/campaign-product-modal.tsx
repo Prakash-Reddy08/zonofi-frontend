@@ -161,13 +161,14 @@ export const CampaignProductModal = forwardRef(
         title={Strings.ADD_PRODUCTS}
         leftText={Strings.CLOSE}
         onLeftPress={onClose}
-        onBackdropPress={onClose}
+        onBackdropPress={() => {}}
         content={RenderContent()}
         requireSearchBar
         onCrossIconPress={resetPageNo}
         rightText={!isEmpty(selectedIds) && '+Add'}
         onRightPress={onAddPress}
         loading={addLoader}
+        onBackAction={onClose}
       />
     );
   }
