@@ -23,8 +23,85 @@ import moment from 'moment';
 import { isNaN } from 'lodash';
 import { InvoiceStatusTags, PaymentStatusTags } from '@zonofi/commerce-common';
 import _ from 'lodash';
+import Box from '@mui/material/Box';
+import { DataGrid, GridColDef } from '@mui/x-data-grid';
+import { ReportType } from '@zonofi/commerce-reports-stack';
 import { useNavigate } from 'react-router-dom';
-import { ReportType } from '../../model';
+import './report-list.scss';
+
+const columns: GridColDef[] = [
+  {
+    field: 'id', headerName: 'S.No', headerClassName: 'headerBold'
+  },
+  {
+    field: 'SalespersonName', headerName: 'Salesperson Name', width: 180, headerClassName: 'headerBold'
+  },
+  {
+    field: 'Customers', headerName: 'Customers', width: 130, headerClassName: 'headerBold'
+  },
+  {
+    field: 'CheckIns', headerName: 'CheckIns', width: 130, headerClassName: 'headerBold'
+  },
+  {
+    field: 'NumberofOrders', headerName: 'Number of Orders', width: 180, headerClassName: 'headerBold'
+  },
+  {
+    field: 'TotalSKU', headerName: 'Total SKU', width: 130, headerClassName: 'headerBold'
+  },
+  {
+    field: 'Invoices', headerName: 'Invoices', width: 130, headerClassName: 'headerBold'
+  },
+  {
+    field: 'OrderValue', headerName: 'Order Value', width: 150, headerClassName: 'headerBold'
+  },
+  {
+    field: 'PaymentsCollectedbyUPI', headerName: 'Payments Collected by UPI', width: 250, headerClassName: 'headerBold'
+  },
+  {
+    field: 'PaymentscollectedbyCash', headerName: 'Payments collected by Cash', width: 250, headerClassName: 'headerBold'
+  },
+  {
+    field: 'PaymentsCollectedbyCheque', headerName: 'Payments Collected by Cheque', width: 270, headerClassName: 'headerBold'
+  },
+  {
+    field: 'TotalPaymentsCollected', headerName: 'Total Payments Collected', width: 210, headerClassName: 'headerBold'
+  },
+];
+
+const rows = [
+  { id: 1, SalespersonName: 'Latif Khan', Customers: 2, CheckIns: 4, NumberofOrders: 4, TotalSKU: 3, Invoices: 0, OrderValue: '₹21,669.60', PaymentsCollectedbyUPI: 0.00, PaymentscollectedbyCash: 0.00, PaymentsCollectedbyCheque: 0.00, TotalPaymentsCollected: '-' },
+  { id: 2, SalespersonName: 'Sales Operator-1', Customers: 2, CheckIns: 0, NumberofOrders: 3, TotalSKU: 3, Invoices: 0, OrderValue: '₹21,669.60', PaymentsCollectedbyUPI: 0.00, PaymentscollectedbyCash: 0.00, PaymentsCollectedbyCheque: 0.00, TotalPaymentsCollected: '-' },
+  { id: 3, SalespersonName: 'Thor', Customers: 2, CheckIns: 1, NumberofOrders: 2, TotalSKU: 3, Invoices: 0, OrderValue: '₹21,669.60', PaymentsCollectedbyUPI: 0.00, PaymentscollectedbyCash: 0.00, PaymentsCollectedbyCheque: 0.00, TotalPaymentsCollected: '-' },
+  { id: 4, SalespersonName: 'S-Sales', Customers: 1, CheckIns: 2, NumberofOrders: 1, TotalSKU: 3, Invoices: 0, OrderValue: '₹21,669.60', PaymentsCollectedbyUPI: 0.00, PaymentscollectedbyCash: 0.00, PaymentsCollectedbyCheque: 0.00, TotalPaymentsCollected: '-' },
+  { id: 5, SalespersonName: 'Sales Manager-1', Customers: 1, CheckIns: 2, NumberofOrders: 6, TotalSKU: 3, Invoices: 0, OrderValue: '₹21,669.60', PaymentsCollectedbyUPI: 0.00, PaymentscollectedbyCash: 0.00, PaymentsCollectedbyCheque: 0.00, TotalPaymentsCollected: '-' },
+  // { id: 6, SalespersonName: 'Sales Demo', Customers: 2, CheckIns: 4, NumberofOrders: 8, TotalSKU: 3, Invoices: 0, OrderValue: '₹21,669.60', PaymentsCollectedbyUPI: 0.00, PaymentscollectedbyCash: 0.00, PaymentsCollectedbyCheque: 0.00, TotalPaymentsCollected: '-' },
+  // { id: 7, SalespersonName: 'Latif Khan', Customers: 2, CheckIns: 4, NumberofOrders: 4, TotalSKU: 3, Invoices: 0, OrderValue: '₹21,669.60', PaymentsCollectedbyUPI: 0.00, PaymentscollectedbyCash: 0.00, PaymentsCollectedbyCheque: 0.00, TotalPaymentsCollected: '-' },
+  // { id: 8, SalespersonName: 'Sales Operator-1', Customers: 2, CheckIns: 0, NumberofOrders: 3, TotalSKU: 3, Invoices: 0, OrderValue: '₹21,669.60', PaymentsCollectedbyUPI: 0.00, PaymentscollectedbyCash: 0.00, PaymentsCollectedbyCheque: 0.00, TotalPaymentsCollected: '-' },
+  // { id: 9, SalespersonName: 'Thor', Customers: 2, CheckIns: 1, NumberofOrders: 2, TotalSKU: 3, Invoices: 0, OrderValue: '₹21,669.60', PaymentsCollectedbyUPI: 0.00, PaymentscollectedbyCash: 0.00, PaymentsCollectedbyCheque: 0.00, TotalPaymentsCollected: '-' },
+  // { id: 10, SalespersonName: 'S-Sales', Customers: 1, CheckIns: 2, NumberofOrders: 1, TotalSKU: 3, Invoices: 0, OrderValue: '₹21,669.60', PaymentsCollectedbyUPI: 0.00, PaymentscollectedbyCash: 0.00, PaymentsCollectedbyCheque: 0.00, TotalPaymentsCollected: '-' },
+  // { id: 11, SalespersonName: 'Sales Manager-1', Customers: 1, CheckIns: 2, NumberofOrders: 6, TotalSKU: 3, Invoices: 0, OrderValue: '₹21,669.60', PaymentsCollectedbyUPI: 0.00, PaymentscollectedbyCash: 0.00, PaymentsCollectedbyCheque: 0.00, TotalPaymentsCollected: '-' },
+  // { id: 12, SalespersonName: 'Sales Demo', Customers: 2, CheckIns: 4, NumberofOrders: 8, TotalSKU: 3, Invoices: 0, OrderValue: '₹21,669.60', PaymentsCollectedbyUPI: 0.00, PaymentscollectedbyCash: 0.00, PaymentsCollectedbyCheque: 0.00, TotalPaymentsCollected: '-' },
+  // { id: 13, SalespersonName: 'Latif Khan', Customers: 2, CheckIns: 4, NumberofOrders: 4, TotalSKU: 3, Invoices: 0, OrderValue: '₹21,669.60', PaymentsCollectedbyUPI: 0.00, PaymentscollectedbyCash: 0.00, PaymentsCollectedbyCheque: 0.00, TotalPaymentsCollected: '-' },
+  // { id: 14, SalespersonName: 'Sales Operator-1', Customers: 2, CheckIns: 0, NumberofOrders: 3, TotalSKU: 3, Invoices: 0, OrderValue: '₹21,669.60', PaymentsCollectedbyUPI: 0.00, PaymentscollectedbyCash: 0.00, PaymentsCollectedbyCheque: 0.00, TotalPaymentsCollected: '-' },
+  // { id: 15, SalespersonName: 'Thor', Customers: 2, CheckIns: 1, NumberofOrders: 2, TotalSKU: 3, Invoices: 0, OrderValue: '₹21,669.60', PaymentsCollectedbyUPI: 0.00, PaymentscollectedbyCash: 0.00, PaymentsCollectedbyCheque: 0.00, TotalPaymentsCollected: '-' },
+  // { id: 16, SalespersonName: 'S-Sales', Customers: 1, CheckIns: 2, NumberofOrders: 1, TotalSKU: 3, Invoices: 0, OrderValue: '₹21,669.60', PaymentsCollectedbyUPI: 0.00, PaymentscollectedbyCash: 0.00, PaymentsCollectedbyCheque: 0.00, TotalPaymentsCollected: '-' },
+  // { id: 17, SalespersonName: 'Sales Manager-1', Customers: 1, CheckIns: 2, NumberofOrders: 6, TotalSKU: 3, Invoices: 0, OrderValue: '₹21,669.60', PaymentsCollectedbyUPI: 0.00, PaymentscollectedbyCash: 0.00, PaymentsCollectedbyCheque: 0.00, TotalPaymentsCollected: '-' },
+  // { id: 18, SalespersonName: 'Sales Demo', Customers: 2, CheckIns: 4, NumberofOrders: 8, TotalSKU: 3, Invoices: 0, OrderValue: '₹21,669.60', PaymentsCollectedbyUPI: 0.00, PaymentscollectedbyCash: 0.00, PaymentsCollectedbyCheque: 0.00, TotalPaymentsCollected: '-' },
+  // { id: 19, SalespersonName: 'Latif Khan', Customers: 2, CheckIns: 4, NumberofOrders: 4, TotalSKU: 3, Invoices: 0, OrderValue: '₹21,669.60', PaymentsCollectedbyUPI: 0.00, PaymentscollectedbyCash: 0.00, PaymentsCollectedbyCheque: 0.00, TotalPaymentsCollected: '-' },
+  // { id: 20, SalespersonName: 'Sales Operator-1', Customers: 2, CheckIns: 0, NumberofOrders: 3, TotalSKU: 3, Invoices: 0, OrderValue: '₹21,669.60', PaymentsCollectedbyUPI: 0.00, PaymentscollectedbyCash: 0.00, PaymentsCollectedbyCheque: 0.00, TotalPaymentsCollected: '-' },
+  // { id: 21, SalespersonName: 'Thor', Customers: 2, CheckIns: 1, NumberofOrders: 2, TotalSKU: 3, Invoices: 0, OrderValue: '₹21,669.60', PaymentsCollectedbyUPI: 0.00, PaymentscollectedbyCash: 0.00, PaymentsCollectedbyCheque: 0.00, TotalPaymentsCollected: '-' },
+  // { id: 22, SalespersonName: 'S-Sales', Customers: 1, CheckIns: 2, NumberofOrders: 1, TotalSKU: 3, Invoices: 0, OrderValue: '₹21,669.60', PaymentsCollectedbyUPI: 0.00, PaymentscollectedbyCash: 0.00, PaymentsCollectedbyCheque: 0.00, TotalPaymentsCollected: '-' },
+  // { id: 23, SalespersonName: 'Sales Manager-1', Customers: 1, CheckIns: 2, NumberofOrders: 6, TotalSKU: 3, Invoices: 0, OrderValue: '₹21,669.60', PaymentsCollectedbyUPI: 0.00, PaymentscollectedbyCash: 0.00, PaymentsCollectedbyCheque: 0.00, TotalPaymentsCollected: '-' },
+  // { id: 24, SalespersonName: 'Sales Demo', Customers: 2, CheckIns: 4, NumberofOrders: 8, TotalSKU: 3, Invoices: 0, OrderValue: '₹21,669.60', PaymentsCollectedbyUPI: 0.00, PaymentscollectedbyCash: 0.00, PaymentsCollectedbyCheque: 0.00, TotalPaymentsCollected: '-' },
+  // { id: 25, SalespersonName: 'Latif Khan', Customers: 2, CheckIns: 4, NumberofOrders: 4, TotalSKU: 3, Invoices: 0, OrderValue: '₹21,669.60', PaymentsCollectedbyUPI: 0.00, PaymentscollectedbyCash: 0.00, PaymentsCollectedbyCheque: 0.00, TotalPaymentsCollected: '-' },
+  // { id: 26, SalespersonName: 'Sales Operator-1', Customers: 2, CheckIns: 0, NumberofOrders: 3, TotalSKU: 3, Invoices: 0, OrderValue: '₹21,669.60', PaymentsCollectedbyUPI: 0.00, PaymentscollectedbyCash: 0.00, PaymentsCollectedbyCheque: 0.00, TotalPaymentsCollected: '-' },
+  // { id: 27, SalespersonName: 'Thor', Customers: 2, CheckIns: 1, NumberofOrders: 2, TotalSKU: 3, Invoices: 0, OrderValue: '₹21,669.60', PaymentsCollectedbyUPI: 0.00, PaymentscollectedbyCash: 0.00, PaymentsCollectedbyCheque: 0.00, TotalPaymentsCollected: '-' },
+  // { id: 28, SalespersonName: 'S-Sales', Customers: 1, CheckIns: 2, NumberofOrders: 1, TotalSKU: 3, Invoices: 0, OrderValue: '₹21,669.60', PaymentsCollectedbyUPI: 0.00, PaymentscollectedbyCash: 0.00, PaymentsCollectedbyCheque: 0.00, TotalPaymentsCollected: '-' },
+  // { id: 29, SalespersonName: 'Sales Manager-1', Customers: 1, CheckIns: 2, NumberofOrders: 6, TotalSKU: 3, Invoices: 0, OrderValue: '₹21,669.60', PaymentsCollectedbyUPI: 0.00, PaymentscollectedbyCash: 0.00, PaymentsCollectedbyCheque: 0.00, TotalPaymentsCollected: '-' },
+  // { id: 30, SalespersonName: 'Sales Demo', Customers: 2, CheckIns: 4, NumberofOrders: 8, TotalSKU: 3, Invoices: 0, OrderValue: '₹21,669.60', PaymentsCollectedbyUPI: 0.00, PaymentscollectedbyCash: 0.00, PaymentsCollectedbyCheque: 0.00, TotalPaymentsCollected: '-' },
+  // { id: 31, SalespersonName: 'Latif Khan', Customers: 2, CheckIns: 4, NumberofOrders: 4, TotalSKU: 3, Invoices: 0, OrderValue: '₹21,669.60', PaymentsCollectedbyUPI: 0.00, PaymentscollectedbyCash: 0.00, PaymentsCollectedbyCheque: 0.00, TotalPaymentsCollected: '-' },
+  { id: 32, SalespersonName: '6 Total Salespersons', Customers: '6 Total Customers', CheckIns: '8 Total Checkins', NumberofOrders: '12 Total Orders', TotalSKU: '0 Total SKUs', Invoices: null, OrderValue: '₹11,05,005.24 Total Order Value', PaymentsCollectedbyUPI: '0 Total Payments Collected by UPI', PaymentscollectedbyCash: '0 Total Payments Collected by Cash', PaymentsCollectedbyCheque: '0 Total Payments Collected by Cheque', TotalPaymentsCollected: '-' },
+];
 
 interface ReportListProps {
   reportsData: any[];
@@ -80,14 +157,14 @@ export const ReportList: React.FC<ReportListProps> = ({
 }) => {
   const { theme } = useContext(ThemeContext);
   const navigate = useNavigate();
-  const columns = useReactTableCell(
-    columnConfig,
-    setSortBy,
-    sortDirection,
-    setSortDirection,
-    SHARED_SVGS.SortIcon,
-    ''
-  );
+  // const columns = useReactTableCell(
+  //   columnConfig,
+  //   setSortBy,
+  //   sortDirection,
+  //   setSortDirection,
+  //   SHARED_SVGS.SortIcon,
+  //   ''
+  // );
 
   console.log(reportsData, 'data from backend');
 
@@ -115,9 +192,9 @@ export const ReportList: React.FC<ReportListProps> = ({
         : moment(item?.checkInDate).format('hh:mm A') ?? '-',
       customerName:
         typeof item?.customerfirmname === 'string' ||
-        typeof item?.companyName === 'string' ||
-        typeof item?.customername === 'string' ||
-        typeof item?.customerName === 'string' ? (
+          typeof item?.companyName === 'string' ||
+          typeof item?.customername === 'string' ||
+          typeof item?.customerName === 'string' ? (
           <TexWithTruncate
             title={
               item?.customerfirmname ||
@@ -228,23 +305,23 @@ export const ReportList: React.FC<ReportListProps> = ({
       customers:
         reportType === ReportType.SALES_LEADERBOARD_REPORT
           ? // <TexWithTruncate
-            //   textWithHyperLink={!item?.isFooter && true}
-            //   onClickAction={() => {
-            //     index - 1 !== reportsData.length &&
-            //       navigate(
-            //         `${PRINCIPAL_COMMERCE_APP_ROUTES?.CUSTOMER_PERFORMACE_REPORTS}?salesTeamMemberId=${item?.salesTeamMemberId}`
-            //       );
-            //     dispatch(
-            //       updateAppliedFiltersByScreenAndValue({
-            //         screen: SiftScreenEnum?.CUSTOMER_PERFORMANCE_REPORTS,
-            //         value: { salesTeamMemberId: [item?.salesTeamMemberId] },
-            //       })
-            //     );
-            //   }}
-            //   title={item?.customers ?? '0'}
-            //   truncateValue={20}
-            // />
-            item?.customers
+          //   textWithHyperLink={!item?.isFooter && true}
+          //   onClickAction={() => {
+          //     index - 1 !== reportsData.length &&
+          //       navigate(
+          //         `${PRINCIPAL_COMMERCE_APP_ROUTES?.CUSTOMER_PERFORMACE_REPORTS}?salesTeamMemberId=${item?.salesTeamMemberId}`
+          //       );
+          //     dispatch(
+          //       updateAppliedFiltersByScreenAndValue({
+          //         screen: SiftScreenEnum?.CUSTOMER_PERFORMANCE_REPORTS,
+          //         value: { salesTeamMemberId: [item?.salesTeamMemberId] },
+          //       })
+          //     );
+          //   }}
+          //   title={item?.customers ?? '0'}
+          //   truncateValue={20}
+          // />
+          item?.customers
           : item?.totalInvoices ?? '-',
       checkIns:
         reportType === ReportType.SALES_LEADERBOARD_REPORT && false ? (
@@ -273,8 +350,8 @@ export const ReportList: React.FC<ReportListProps> = ({
       orderValue:
         typeof item?.totalValue === 'string' || item?.orderValue === 'string'
           ? getFormattedAmount(
-              Number(item?.orderValue ?? item?.totalValue) / 100
-            )
+            Number(item?.orderValue ?? item?.totalValue) / 100
+          )
           : (item?.orderValue || item?.totalValue) ?? '-',
       invoiceOrderValue:
         typeof item?.orderValue === 'string'
@@ -337,10 +414,10 @@ export const ReportList: React.FC<ReportListProps> = ({
         : '-',
       noOfOrders:
         reportType &&
-        [
-          ReportType.CUSTOMER_PERFORMANCE_REPORT,
-          ReportType.PRODUCT_PERFORMANCE_REPORT,
-        ].includes(reportType) ? (
+          [
+            ReportType.CUSTOMER_PERFORMANCE_REPORT,
+            ReportType.PRODUCT_PERFORMANCE_REPORT,
+          ].includes(reportType) ? (
           <TexWithTruncate
             textWithHyperLink={!item?.isFooter && true}
             onClickAction={() => {
@@ -376,8 +453,7 @@ export const ReportList: React.FC<ReportListProps> = ({
                 (item?.salesTeamMemberId || item?.id)
               ) {
                 navigate(
-                  `${
-                    PRINCIPAL_COMMERCE_APP_ROUTES?.ORDER_REPORTS
+                  `${PRINCIPAL_COMMERCE_APP_ROUTES?.ORDER_REPORTS
                   }?salesTeamMemberIds=${item?.salesTeamMemberId || item?.id}`
                 );
                 dispatch(
@@ -451,8 +527,8 @@ export const ReportList: React.FC<ReportListProps> = ({
       pendingInvoicesValue:
         typeof item?.totalPendingInvoicesValue === 'string'
           ? getFormattedAmount(
-              Number(item?.totalPendingInvoicesValue ?? 0) / 100
-            )
+            Number(item?.totalPendingInvoicesValue ?? 0) / 100
+          )
           : item?.totalPendingInvoicesValue,
       creditLimit: item?.creditLimit ?? '',
       totalOutstanding: item?.totalOutstandingAmount
@@ -487,18 +563,18 @@ export const ReportList: React.FC<ReportListProps> = ({
       avgSellingPrice: item?.asp
         ? typeof item?.asp === 'string'
           ? getFormattedAmount(
-              (!isNaN(Number(item?.asp)) ? Number(item?.asp) : 0) / 100
-            )
+            (!isNaN(Number(item?.asp)) ? Number(item?.asp) : 0) / 100
+          )
           : item?.asp
         : '-',
       totalOrders: item?.totalOrders,
       totalValue: item?.totalValue
         ? typeof item?.totalValue === 'string'
           ? getFormattedAmount(
-              (!isNaN(Number(item?.totalValue))
-                ? Number(item?.totalValue)
-                : 0) / 100
-            )
+            (!isNaN(Number(item?.totalValue))
+              ? Number(item?.totalValue)
+              : 0) / 100
+          )
           : item?.totalValue
         : '-',
       invoiceNumber: item?.docNumber ?? item?.invoiceNumber ?? '-',
@@ -516,10 +592,10 @@ export const ReportList: React.FC<ReportListProps> = ({
           : '',
       invoiceValue:
         typeof item?.invoiceValue === 'string' ||
-        typeof item?.totalValue === 'string'
+          typeof item?.totalValue === 'string'
           ? getFormattedAmount(
-              Number(item?.invoiceValue || item?.totalValue) / 100
-            )
+            Number(item?.invoiceValue || item?.totalValue) / 100
+          )
           : item?.invoiceValue ?? item?.totalValue ?? '-',
       dueDate: item?.dueDate
         ? moment(item?.dueDate).format('Do MMM, YYYY')
@@ -539,10 +615,10 @@ export const ReportList: React.FC<ReportListProps> = ({
           : item?.checkInDate ?? '-',
       trasactionDate:
         (item?.transactionDate || item?.paymentDate) &&
-        (!_.isEmpty(item?.transactionDate) || !_.isEmpty(item?.paymentDate))
+          (!_.isEmpty(item?.transactionDate) || !_.isEmpty(item?.paymentDate))
           ? moment(item?.transactionDate ?? item?.paymentDate).format(
-              'Do MMM, YYYY'
-            )
+            'Do MMM, YYYY'
+          )
           : '',
       referenceNumber:
         typeof item?.referenceNumber === 'string' ? (
@@ -555,12 +631,12 @@ export const ReportList: React.FC<ReportListProps> = ({
       transactionType: item?.transactionType ?? '-',
       transactionValue:
         typeof item?.transactionValue === 'string' ||
-        typeof item?.transactionValue === 'number'
+          typeof item?.transactionValue === 'number'
           ? getFormattedAmount(
-              (!isNaN(Number(item?.transactionValue))
-                ? Number(item?.transactionValue)
-                : 0) / 100
-            )
+            (!isNaN(Number(item?.transactionValue))
+              ? Number(item?.transactionValue)
+              : 0) / 100
+          )
           : item?.transactionValue ?? '-',
       paymentStatus:
         typeof item?.status === 'string' ? (
@@ -576,21 +652,92 @@ export const ReportList: React.FC<ReportListProps> = ({
       style: {
         ...(item?.isFooter
           ? {
-              backgroundColor: '#fff',
-              boxShadow: 'rgba(0, 0, 0, 0.16) 0px 0px 3px 0.5px',
-            }
+            backgroundColor: '#fff',
+            boxShadow: 'rgba(0, 0, 0, 0.16) 0px 0px 3px 0.5px',
+          }
           : {}),
       },
     }));
   };
 
+  // // Separate the last row from the main rows
+  const mainRows = rows.slice(0, -1);
+  const lastRow = rows[rows.length - 1];
+
+  // Function to get alternating row classes
+  const getRowClass = (params) => {
+    if (params.id === lastRow.id) {
+      return 'sticky-footer';
+    }
+    return params.indexRelativeToCurrentPage % 2 === 0
+      ? 'alternate-row-white'
+      : 'alternate-row-gray';
+  };
+
   return (
-    <AllInclusiveTable
-      columns={columns}
-      data={getTableData(reportsData ?? [])}
-      isLastColumnFixed={true}
-      wrapperClassName={'fixLastRow'}
-    />
+    // <AllInclusiveTable
+    //   columns={columns}
+    //   data={getTableData(reportsData ?? [])}
+    //   isLastColumnFixed={true}
+    //   wrapperClassName={'fixLastRow'}
+    // />
+
+    <Box className="report_main_table">
+      <Box className='top_sec' sx={{ flex: 1 }}>
+        <DataGrid
+          rows={mainRows}
+          columns={columns}
+          // columns={columns.map((column, index) => ({
+          //   ...column,
+          //   // Apply sticky to the first column only, adjust based on your needs
+          //   headerClassName: index === 0 ? 'sticky-column' : '',
+          //   cellClassName: index === 0 ? 'sticky-column' : '',
+          // }))}
+          getRowClassName={getRowClass}
+          rowHeight={46}
+          // initialState={{
+          //   pagination: {
+          //     paginationModel: {
+          //       pageSize: 10,
+          //     },
+          //   },
+          // }}
+          // pageSizeOptions={[20]}
+          sx={{
+            '& .MuiDataGrid-columnHeaders': {
+              fontWeight: 'bold',
+            },
+            '& .MuiDataGrid-footerContainer': {
+              display: 'none', // Hide default footer pagination
+            },
+            '& .MuiDataGrid-row': {
+              borderBottom: 'none', // Ensures no row bottom border
+              '--rowBorderColor': 'transparent', // Sets custom property to transparent
+            },
+            '& .MuiDataGrid-cell': {
+              '&:nth-of-type(2)': {
+                paddingLeft: '20px', // Adds left padding to the first column cells
+              },
+            },
+            '& .sticky-column': {
+              position: 'sticky',
+              left: 0,
+              background: 'white',
+              zIndex: 1,
+            },
+          }}
+        />
+      </Box>
+      {/* Sticky Footer */}
+      <Box className="sticky-footer">
+        {columns.map((column) => (
+          <div key={column.field} className='footer_last_row'>
+            {lastRow[column.field]}
+          </div>
+        ))}
+      </Box>
+    </Box>
+
   );
 };
 
