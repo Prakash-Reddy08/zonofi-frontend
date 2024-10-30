@@ -49,6 +49,7 @@ export const PriceListScreen: React.FC<
     onSendPriceList,
     priceListModalRef,
     onNextPress,
+    showLockedCustomerMsg,
   } = usePriceList({ priceListStates, setPriceListStates });
 
   const updatePriceListState = useCallback(
@@ -93,7 +94,7 @@ export const PriceListScreen: React.FC<
       <TopHeader
         headerText={Strings.SEND_PRICE_LIST_TO}
         onCrossPress={onBackPress}
-        subHeaderText={`${Strings.THREADS} / ${channel.channelName}`}
+        subHeaderText={`${Strings.THREADS} / ${channel?.channelName}`}
         subHeaderTextWidth={ACTUAL_WIDTH * 0.7}
         truncateText={false}
         onSearchClick={onSearchClick}
@@ -133,7 +134,7 @@ export const PriceListScreen: React.FC<
         >
           {Strings.CURRENT_PRICES}
           <Text style={[globalStyles.ttHovesMedium12]}>
-            {` ${channel.channelName}. `}
+            {` ${channel?.channelName}. `}
           </Text>{' '}
           {Strings.PLEASE_CHECK_BOX}
         </Text>
@@ -176,7 +177,9 @@ export const PriceListScreen: React.FC<
             : `0${priceListData.length}`
         } ${Strings.MODIFIED}`}
         titleText={Strings.NEXT}
-        onButtonPress={onNextPress}
+        onButtonPress={
+          channel?.isLockedCustomer ? showLockedCustomerMsg : onNextPress
+        }
         showLoader={false}
       />
 

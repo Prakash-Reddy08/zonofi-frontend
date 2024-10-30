@@ -140,13 +140,16 @@ export const usePriceList = (props: usePriceListProps) => {
 
     let cfaIdsData: string[] = [];
     let newPriceListItems: PriceProductListItem[] = [];
-    if (priceListSearchData?.priceList?.cfas?.length > 0) {
+    if (
+      priceListSearchData?.priceList &&
+      priceListSearchData?.priceList?.cfas?.length > 0
+    ) {
       cfaIdsData = priceListSearchData.priceList.cfas.map(
         (item: any) => item.id
       );
     } else {
       newPricesListData.forEach((item) => {
-        const cfaIds = item.cfas.map((cfa) => cfa.cfaId);
+        const cfaIds = item?.cfas?.map((cfa) => cfa.cfaId);
         cfaIdsData = cfaIdsData.concat(cfaIds);
       });
     }
@@ -190,7 +193,7 @@ export const usePriceList = (props: usePriceListProps) => {
       sendPriceListRequest: {
         startDate: moment().format('YYYY-MM-DD'),
         endDate: expiryDate || null,
-        instructions: priceListStates.inputValue,
+        instructions: priceListStates?.inputValue,
         globalPriceListId: priceListSearchData?.priceList?.globalPriceListId,
         exclusivePriceListId:
           priceListSearchData?.priceList?.exclusivePriceListId,
@@ -203,7 +206,7 @@ export const usePriceList = (props: usePriceListProps) => {
     };
 
     publishBotMessage(
-      workspaceId || channel?.sellerWorkspaceId,
+      String(workspaceId) || String(channel?.sellerWorkspaceId),
       body,
       onSuccess,
       onError
@@ -267,6 +270,17 @@ export const usePriceList = (props: usePriceListProps) => {
     );
   };
 
+  const showLockedCustomerMsg = () => {
+    dispatch(
+      showToast({
+        canDisplay: true,
+        message: `${channel?.channelName ?? 'customer'} is Locked`,
+        responseStatus: 'Warning',
+        type: ErrorVariants.WARNING,
+      })
+    );
+  };
+
   return {
     channel,
     scrollViewRef,
@@ -281,5 +295,6 @@ export const usePriceList = (props: usePriceListProps) => {
     onSendPriceList,
     priceListModalRef,
     onNextPress,
+    showLockedCustomerMsg,
   };
 };

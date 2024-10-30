@@ -58,7 +58,7 @@ export const useCreateCampaign = ({ campaignId }: useCreateCampaignProps) => {
   const selectedIds = useAppSelector(getSelectedIds);
 
   // Destructuring values from selectors
-  const { customerId, id: channelId } = channel || {};
+  const { customerId, id: channelId, channelName } = channel || {};
 
   // Lazy query for fetching campaign details
   const [fetchCampaignById, campaignByIdResponse] =
@@ -380,6 +380,17 @@ export const useCreateCampaign = ({ campaignId }: useCreateCampaignProps) => {
     }
   }, [updateCampaignResponse]);
 
+  const showLockedCustomerMsg = () => {
+    dispatch(
+      showToast({
+        canDisplay: true,
+        message: `${channelName ?? 'customer'} is Locked`,
+        responseStatus: 'Warning',
+        type: ErrorVariants.WARNING,
+      })
+    );
+  };
+
   return {
     channel,
     useDetails,
@@ -398,5 +409,6 @@ export const useCreateCampaign = ({ campaignId }: useCreateCampaignProps) => {
     onSendCampaign,
     sendCampaignLoader,
     updateCampaignResponse,
+    showLockedCustomerMsg,
   };
 };

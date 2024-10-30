@@ -46,11 +46,12 @@ export const CreateNewCampaignScreen: React.FC<
     onSendCampaign,
     sendCampaignLoader,
     updateCampaignResponse,
+    showLockedCustomerMsg,
   } = useCreateCampaign({
     campaignId,
   });
 
-  const { channelName } = channel || {};
+  const { channelName, isLockedCustomer } = channel || {};
   const { firstName } = useDetails || {};
 
   return (
@@ -102,9 +103,15 @@ export const CreateNewCampaignScreen: React.FC<
       </ScrollView>
       <CampaignButtonGroup
         isNewCampaign={isEmpty(campaignId)}
-        onCreateNewCampaign={onCreateNewCampaign}
-        onUpdateCampaign={onUpdateCampaign}
-        onSendCampaign={onSendCampaign}
+        onCreateNewCampaign={
+          isLockedCustomer ? showLockedCustomerMsg : onCreateNewCampaign
+        }
+        onUpdateCampaign={
+          isLockedCustomer ? showLockedCustomerMsg : onUpdateCampaign
+        }
+        onSendCampaign={
+          isLockedCustomer ? showLockedCustomerMsg : onSendCampaign
+        }
         disabled={
           mediafile === null ||
           (mediafile && isEmpty(mediafile.path)) ||
