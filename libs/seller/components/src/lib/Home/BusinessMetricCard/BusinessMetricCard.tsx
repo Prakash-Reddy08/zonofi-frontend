@@ -18,7 +18,7 @@ import {
   Tooltip,
   ReferenceLine,
 } from 'recharts';
-import './BusinessMetricCard.scss';
+import './BusinessMetricCard.scss'
 interface BusinessMetricsCardProps {
   metricsData: {
     title: string;
@@ -28,14 +28,14 @@ interface BusinessMetricsCardProps {
   };
   selectedDate: SelectedReportDate;
   compare: boolean;
-  showHr?: boolean;
+  showHr?: boolean
 }
 
 export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
   metricsData,
   selectedDate,
   compare,
-  showHr = true,
+  showHr = true
 }) => {
   const { theme } = useContext(ThemeContext);
   const data = useBusinessMetricCard({
@@ -89,11 +89,7 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
     fontSize: 14,
   };
   return (
-    <div
-      className={`bussiness-metric-card-root ${
-        !showHr ? 'border-width-zero' : ''
-      }`}
-    >
+    <div className={`bussiness-metric-card-root ${!showHr ? 'border-width-zero' : '/'}`} >
       <div
         className="bussiness-metric-card-header"
         style={theme.fontConfig.regular}
@@ -105,7 +101,7 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
           value={metricsData?.data?.currtotal ?? 320000000}
           popupLabel={metricsData?.title}
         />
-        <div style={{ ...globalStyles.displayFlex, ...globalStyles.mL6 }}>
+        <div style={{ ...globalStyles.displayFlex,  ...globalStyles.mL6 }}>
           <img
             alt="trending-up"
             src={isAbs ? SHARED_SVGS.TrendingDown : SHARED_SVGS.TrendingUp}

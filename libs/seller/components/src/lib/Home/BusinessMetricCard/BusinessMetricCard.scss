@@ -5,6 +5,8 @@
   border-width: 0px;
   border-right-width: 1px;
   border-right-color: #DCDFE4;
+  min-width: 226px;
+  width: 24%;
   .bussiness-metric-card-header {
     color: #6a6a6a;
     font-size: 14px;
@@ -22,4 +24,8 @@
 
 .border-width-zero {
    border-right-width: 0px;
+}
+
+.recharts-wrapper {
+    width: 100%!important;
 }
