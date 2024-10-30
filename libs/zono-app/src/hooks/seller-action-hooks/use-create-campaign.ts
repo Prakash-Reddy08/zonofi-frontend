@@ -31,6 +31,7 @@ import { useNavigation } from '@react-navigation/native';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import uuid from 'react-native-uuid';
 import { getConfigValue } from '@zonofi/common';
+import { isEmpty } from 'lodash';
 
 const imagePickerConfig = {
   cropping: true,
@@ -111,17 +112,24 @@ export const useCreateCampaign = ({ campaignId }: useCreateCampaignProps) => {
   // Update input fields when campaign data is fetched successfully
   useEffect(() => {
     if (campaignByIdResponse.isSuccess && campaignByIdResponse.data) {
-      const { name, description, productVariants, assets } =
-        campaignByIdResponse.data?.data;
+      const {
+        name = '',
+        description = '',
+        productVariants = [],
+        assets = [],
+      } = campaignByIdResponse.data?.data || {};
 
       setInputs({
         title: name,
         description: description,
       });
-      setMediafile({
-        path: assets[0]?.source,
-        type: assets[0]?.mimeType,
-      });
+
+      if (!isEmpty(assets)) {
+        setMediafile({
+          path: assets[0]?.source,
+          type: assets[0]?.mimeType,
+        });
+      }
 
       const selectedItems = productVariants?.map((variant) => ({
         sku: variant.sku,
