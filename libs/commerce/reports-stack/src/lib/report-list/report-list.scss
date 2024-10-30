@@ -15,7 +15,6 @@
 .MuiDataGrid-topContainer.MuiDataGrid-container--top.css-2sp4oa {
   position: sticky;
 }
-
 .report_main_table.MuiBox-root.css-0 {
   display: flex;
   justify-content: space-between;
@@ -64,9 +63,6 @@
   min-width: 80px;
   font-size: 0;
 }
-// .sticky-footer div {
-//   min-width: 150px;
-// }
 .footer_last_row {
   font-weight: 600;
   color: #333;
@@ -81,28 +77,6 @@
 }
 .footer_last_row:last-child {
   min-width: 160px;
-}
-// .css-1793420-MuiDataGrid-virtualScroller {
-//   overflow: inherit !important;
-//   scrollbar-width: none;
-// }
-// .css-3eek4p-MuiDataGrid-main {
-//   overflow: inherit !important;
-// }
-// .MuiDataGrid-root.MuiDataGrid-root--densityStandard.MuiDataGrid-root--noToolbar.MuiDataGrid-withBorderColor.css-1cpo7ck-MuiDataGrid-root {
-//   width: 2110px !important;
-//   overflow-x: inherit;
-// }
-// .top_sec.MuiBox-root.css-1rr4qq7 {
-//   width: 2110px;
-//   height: 60vh;
-// }
-// .top_sec .css-1kwdphh-MuiDataGrid-virtualScrollerContent {
-//   height: 58vh !important;
-//   /* overflow: auto; */
-// }
-.MuiDataGrid-scrollbar.MuiDataGrid-scrollbar--horizontal.css-1rtad1 {
-  overflow-x: inherit;
 }
 .MuiDataGrid-root.MuiDataGrid-root--densityStandard.MuiDataGrid-root--noToolbar.MuiDataGrid-withBorderColor.css-1xaifsq-MuiDataGrid-root {
   display: flex;
@@ -137,156 +111,65 @@
   background: white;
 }
 
-// // FOOTER STICKY IN DATA GRID START
-// .sticky-last-row {
-//   position: sticky;
-//   bottom: 4px;
-//   z-index: 999;
-//   background-color: white; /* Ensure the sticky row's background is visible */
-//   box-shadow: 0 -2px 5px rgba(0, 0, 0, 0.1); /* Optional: Add shadow to emphasize sticky row */
-//   font-weight: 600;
-//   height: 55px;
-// }
-// .sticky-last-row:hover {
-//   z-index: 999;
-//   background-color: #fff !important;
-// }
-// .MuiDataGrid-footerContainer.MuiDataGrid-withBorderColor.css-wop1k0-MuiDataGrid-footerContainer {
-//   display: none;
-// }
-// .css-s1v7zr-MuiDataGrid-virtualScrollerRenderZone {
-//   height: 70vh !important;
-//   // justify-content: space-between;
-// }
-// .css-1cpo7ck-MuiDataGrid-root .MuiDataGrid-cell {
-//   border-top: 0 !important;
-// }
-// .css-1cpo7ck-MuiDataGrid-root .MuiDataGrid-filler {
-//   border: 0 !important;
-//   display: none;
-// }
-// .MuiBox-root.css-eiw9l1 {
-//   font-family: 'Segoe-UI';
-//   font-size: 14px;
-//   color: #333;
-// }
-// .sales-leaderboard-report-table-view {
-//   scrollbar-width: none;
-// }
-// .MuiDataGrid-scrollbar.MuiDataGrid-scrollbar--horizontal.css-1rtad1 {
-//   overflow-x: scroll;
-// }
-// // FOOTER STICKY IN DATA GRID END
-
-/* Sticky First Column */
-.sticky-column {
-  position: sticky;
-  left: 0;
-  background-color: white;
-  z-index: 3;
-  border-right: 1px solid #ddd;
-}
-
-/* Footer Row Styling */
-.footer-row {
-  background-color: #e0e0e0;
-  font-weight: bold;
-  border-top: 2px solid #ccc;
-}
-
-/* Alternating Row Colors */
-.alternate-row-white {
-  background-color: #fff;
-}
-
-.alternate-row-gray {
-  background-color: rgb(247, 249, 253);
-}
-
-.first-column.MuiBox-root.css-15obsnq {
-  display: flex;
-  position: sticky;
-  left: 0;
-  width: 100px;
-  flex-direction: column;
-  z-index: 999;
-  background: #fff;
-  justify-content: space-between;
-}
-.firstcol_head {
-  display: flex;
-  flex-direction: column;
-  // align-items: center;
-  justify-content: center;
-  font-family: 'Segoe-UI-SemiBold';
-  font-size: 14px;
-  color: #333;
-  border-top: 1px solid #ddd;
-  border-bottom: 1px solid #ddd;
-  height: 55px;
-  min-height: 55px;
-  padding: 0 0 0 24px;
-}
-.firstcol_rowdata {
-  padding: 0 0 0 24px;
-  height: 42px;
-  font-size: 14px;
-  display: flex;
-  align-items: center;
-  font-family: 'Segoe-UI';
-  min-height: 42px;
-  border-bottom: 1px solid #eee;
-}
-.first-column-footer.MuiBox-root.css-1qmrfe6 {
-  font-size: 0;
-}
-.css-16muq36-MuiDataGrid-root .MuiDataGrid-cell {
-  border-top: 0 !important;
-}
-.remaining-footer {
-  display: flex;
-  position: sticky;
-  bottom: 0;
-  background: #fff;
-  box-shadow: 0 -2px 5px rgba(0, 0, 0, 0.1);
-  font-family: 'Segoe-UI-SemiBold';
-  font-size: 14px;
-  height: 60px;
-}
+// FOOTER STICKY IN DATA GRID START
 // .css-1793420-MuiDataGrid-virtualScroller {
 //   overflow: hidden !important;
+//   scrollbar-width: none;
 // }
-// .MuiDataGrid-scrollbar.MuiDataGrid-scrollbar--vertical.css-1b9e9gy {
-//   display: none;
+.css-1jlz3st {
+  border-top: 0 !important;
+}
+// .css-3eek4p-MuiDataGrid-main {
+//   overflow: inherit !important;
 // }
-.main_data_section {
-  display: flex;
-  justify-content: space-between;
-  flex-direction: column;
+.MuiDataGrid-root.MuiDataGrid-root--densityStandard.MuiDataGrid-root--noToolbar.MuiDataGrid-withBorderColor.css-1cpo7ck-MuiDataGrid-root {
+  width: 2110px !important;
+  overflow-x: inherit;
 }
-.customer-performance-report-table-view {
-  overflow-y: hidden !important;
+.top_sec.MuiBox-root.css-1rr4qq7 {
+  width: 2110px;
+  height: 60vh;
 }
-.first-column-footer.MuiBox-root.css-1qmrfe6 {
-  height: 60px;
-  min-height: 60px;
-  padding: 0;
+// .top_sec .css-1kwdphh-MuiDataGrid-virtualScrollerContent {
+//   height: 58vh !important;
+//   // overflow: auto;
+// }
+.sticky-last-row {
+  position: sticky;
+  bottom: 4px;
+  z-index: 999;
+  background-color: white; /* Ensure the sticky row's background is visible */
+  box-shadow: 0 -2px 5px rgba(0, 0, 0, 0.1); /* Optional: Add shadow to emphasize sticky row */
+  font-weight: 600;
+  height: 55px;
 }
-.first-column-rows.MuiBox-root.css-0 {
-  height: 68vh;
+.sticky-last-row:hover {
+  z-index: 999;
+  background-color: #fff !important;
+}
+.MuiDataGrid-footerContainer.MuiDataGrid-withBorderColor.css-wop1k0-MuiDataGrid-footerContainer {
+  display: none;
+}
+.css-s1v7zr-MuiDataGrid-virtualScrollerRenderZone {
+  height: 70vh !important;
+  // justify-content: space-between;
+}
+.css-1cpo7ck-MuiDataGrid-root .MuiDataGrid-cell {
+  border-top: 0 !important;
+}
+.css-1cpo7ck-MuiDataGrid-root .MuiDataGrid-filler {
+  border: 0 !important;
+  display: none;
+}
+.MuiBox-root.css-eiw9l1 {
+  font-family: 'Segoe-UI';
+  font-size: 14px;
+  color: #333;
 }
 .sales-leaderboard-report-table-view {
-  overflow-y: hidden !important;
+  scrollbar-width: none;
 }
-.MuiDataGrid-root.MuiDataGrid-root--densityStandard.MuiDataGrid-root--noToolbar.MuiDataGrid-withBorderColor.css-16muq36-MuiDataGrid-root {
-  border-left: 0;
-  // border-bottom: 0;
+.MuiDataGrid-scrollbar.MuiDataGrid-scrollbar--horizontal.css-1rtad1 {
+  overflow-x: hidden;
 }
-.css-1jlz3st {
-  border: 0 !important;
-}
-.css-16muq36-MuiDataGrid-root
-  .MuiDataGrid-virtualScrollerContent
-  .MuiDataGrid-row {
-  border-bottom: 1px solid #eee;
-}
+// FOOTER STICKY IN DATA GRID END
