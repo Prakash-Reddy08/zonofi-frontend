@@ -9,6 +9,8 @@ interface getStringProps {
   showAvatar?: boolean;
   showTextUnderLine?: boolean;
   onClick?: () => void;
+  className?: string;
+  icon?: string;
 }
 export const GetString: React.FC<getStringProps> = ({
   text,
@@ -19,6 +21,8 @@ export const GetString: React.FC<getStringProps> = ({
   style,
   showAvatar = false,
   showTextUnderLine = false,
+  className,
+  icon = null,
 }) => {
   const { theme } = useContext(ThemeContext);
   const fontConfig =
@@ -26,16 +30,20 @@ export const GetString: React.FC<getStringProps> = ({
       ? { ...theme.fontConfig.semiBold }
       : { ...theme.fontConfig.regular };
   return (
-    <div className="create-dispatch-customer-icon">
+    <div
+      className={className && className}
+      style={{ display: 'flex', gap: '8px', alignItems:'center' }}
+      onClick={() => onClick && onClick()}
+    >
       {showAvatar && <Avatar size={24} cfa={true} title={text} />}
+      {icon && <img alt="img" src={icon} width={'16px'} height={'16px'} />}
       <span
-        onClick={() => onClick && onClick()}
         style={{
           ...fontConfig,
           fontSize: fontSize || '14px',
           color: fontColor || '#1D1D22',
           overflowWrap: 'anywhere',
-          textTransform:'capitalize',
+          textTransform: 'capitalize',
           textDecoration: showTextUnderLine ? 'underline' : '',
           ...style,
         }}
@@ -45,4 +53,3 @@ export const GetString: React.FC<getStringProps> = ({
     </div>
   );
 };
-
