@@ -31,6 +31,7 @@ interface AnimatedSearchBarProps {
   iconColor?: ColorValue;
   ICON_SIZE?: number;
   autoFocus?: boolean;
+  addHorizontalPadding?: boolean;
 }
 
 export const AnimatedSearchBar: React.FC<AnimatedSearchBarProps> = ({
@@ -50,6 +51,7 @@ export const AnimatedSearchBar: React.FC<AnimatedSearchBarProps> = ({
   iconColor,
   ICON_SIZE,
   autoFocus,
+  addHorizontalPadding = true,
 }) => {
   const { search, updateSearchQuery } = useSearchDebounce(1000);
 
@@ -113,6 +115,7 @@ export const AnimatedSearchBar: React.FC<AnimatedSearchBarProps> = ({
         }}
         placeholderTextColor={placeholderTextColor}
         autoFocus={autoFocus}
+        addHorizontalPadding={addHorizontalPadding}
       />
     </Animated.View>
   );

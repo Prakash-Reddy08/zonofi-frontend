@@ -20,7 +20,6 @@ import { RecentSearchTypes } from '@zonofi/seller-rtk-store';
 import { Text } from './text';
 
 interface ModalWrapperProps {
-  ref: React.ForwardedRef<BottomSheetModalMethods>;
   title: string;
   leftText: string;
   rightText?: string;
@@ -36,6 +35,7 @@ interface ModalWrapperProps {
   recentSearchTypes?: RecentSearchTypes;
   requireSearchBar?: boolean;
   dividerStyle?: StyleProp<ViewStyle>;
+  onBackAction?: () => void;
 }
 
 export const ModalWrapper = forwardRef(
@@ -56,13 +56,14 @@ export const ModalWrapper = forwardRef(
       recentSearchTypes,
       requireSearchBar = false,
       dividerStyle,
+      onBackAction,
     } = props;
     const { width } = useWindowDimensions();
     const insets = useSafeAreaInsets();
     const statusBarHeight = insets.top;
     const activeOffsetY = [-300, 300];
     const bottomViewHeight = 80;
-    const snapPoints = React.useMemo(() => ['100%'], []);
+    const snapPoints = React.useMemo(() => ['95%'], []);
 
     const BottomSelectedMessage = () => {
       return (
@@ -121,6 +122,7 @@ export const ModalWrapper = forwardRef(
         activeOffsetY={activeOffsetY}
         hasBlur={true}
         enablePanDownToClose={false}
+        onBackAction={onBackAction}
       >
         <BottomSheetView style={[globalStyles.flex1]}>
           <View style={[globalStyles.pH20]}>
@@ -186,6 +188,17 @@ export const ModalWrapper = forwardRef(
                 onCrossIconPress={onCrossIconPress}
                 recentSearchType={recentSearchTypes}
                 autoFocus={false}
+                iconColor={colors['lightTheme'].textSecondaryGRey}
+                placeholderTextColor={colors['lightTheme'].textSecondaryGRey}
+                placeHolderStyle={[
+                  globalStyles.ttHovesMedium16,
+                  globalStyles.pH6,
+                  globalStyles.height40,
+                  globalStyles.pV0,
+                  globalStyles.width100,
+                ]}
+                ICON_SIZE={16}
+                addHorizontalPadding={false}
               />
             )}
           </View>
