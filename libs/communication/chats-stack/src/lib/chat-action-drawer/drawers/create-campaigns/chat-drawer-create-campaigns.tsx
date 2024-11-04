@@ -755,8 +755,9 @@ export const ChatDrawerForCreateCampaign: React.FC<
   const shareOnFacebook = () => {
     window.FB.ui(
       {
+         display: 'popup',
         method: 'share',
-        href: 'https://app-qa.zono.digital/thread',
+        href: 'https://app-qa.zono.digital/admin/thread',
         quote: `${title} - ${description}`,
       },
       function (response: any) {
@@ -769,7 +770,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
     );
   };
 
-  // const shareOnFacebook = () => {
+   // const shareOnFacebook = () => {
   //   const title = 'facebook title';
   //   const description = 'facebook description';
   //   const link = 'facebook link';
@@ -778,6 +779,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
   //   )}&quote=${encodeURIComponent(title + ' - ' + description)}`;
   //   window.open(url, '_blank', 'noopener,noreferrer');
   // };
+
 
   const handlePaste = (e: ClipboardEvent<HTMLDivElement>) => {
     e.preventDefault();
