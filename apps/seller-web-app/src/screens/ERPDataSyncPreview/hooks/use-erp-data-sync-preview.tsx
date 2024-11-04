@@ -1,5 +1,5 @@
 import React, { useContext, useEffect, useMemo, useState } from 'react';
-import { ColumnMapping, Customers, Invoices, Products, Ledger } from '../views';
+import { Customers, Invoices, Products, Ledger } from '../views';
 import { MasterEnum, MasterToStepperEnum } from '../model';
 import {
   ErpUploadBatchDetailsResponse,
@@ -16,7 +16,7 @@ export const useERPDataSyncPreview = () => {
   const [params] = useSearchParams();
   const { theme } = useContext(ThemeContext);
   const [steps, setSteps] = useState<string[]>([]);
-  const [activeStep, setActiveStep] = useState<string>('Column Mapping');
+  const [activeStep, setActiveStep] = useState<string>('');
   const erpBatchId = params?.get('batchId');
   const erpBatchStatus = params?.get('status') as ListErpUploadsStatus;
 
@@ -45,13 +45,6 @@ export const useERPDataSyncPreview = () => {
 
   const getActiveStep = (activeStep: string) => {
     switch (activeStep) {
-      case 'Column Mapping':
-        return (
-          <ColumnMapping
-            onMapColumns={onMapColumns}
-            isMapColumnDisable={isMapColumnDisable}
-          />
-        );
       case 'Customers':
         return (
           <Customers
@@ -179,31 +172,31 @@ export const useERPDataSyncPreview = () => {
     }
   };
 
-  // useEffect(() => {
-  //   if (
-  //     erpBatchDetailsAPIResponse?.isSuccess &&
-  //     erpBatchDetailsAPIResponse?.data?.records?.length !== 0
-  //   ) {
-  //     const orderedSteps = getOrderedEntitySteps(
-  //       erpBatchDetailsAPIResponse?.data?.records
-  //     );
+  useEffect(() => {
+    if (
+      erpBatchDetailsAPIResponse?.isSuccess &&
+      erpBatchDetailsAPIResponse?.data?.records?.length !== 0
+    ) {
+      const orderedSteps = getOrderedEntitySteps(
+        erpBatchDetailsAPIResponse?.data?.records
+      );
 
-  //     setSteps(
-  //       orderedSteps.map((item) => {
-  //         if (MasterToStepperEnum[item?.entity]) {
-  //           return MasterToStepperEnum[item?.entity];
-  //         }
-  //         return 'Invalid Step';
-  //       })
-  //     );
-  //     setActiveStep(
-  //       MasterToStepperEnum[
-  //         getOrderedEntitySteps(erpBatchDetailsAPIResponse?.data?.records)[0]
-  //           ?.entity
-  //       ]
-  //     );
-  //   }
-  // }, [erpBatchDetailsAPIResponse]);
+      setSteps(
+        orderedSteps.map((item) => {
+          if (MasterToStepperEnum[item?.entity]) {
+            return MasterToStepperEnum[item?.entity];
+          }
+          return 'Invalid Step';
+        })
+      );
+      setActiveStep(
+        MasterToStepperEnum[
+          getOrderedEntitySteps(erpBatchDetailsAPIResponse?.data?.records)[0]
+            ?.entity
+        ]
+      );
+    }
+  }, [erpBatchDetailsAPIResponse]);
 
   useEffect(() => {
     dispatch(updateAppliedFilters());

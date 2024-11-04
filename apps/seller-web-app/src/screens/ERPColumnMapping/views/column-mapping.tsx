@@ -1,10 +1,8 @@
-import { CustomHeader, Z_SVGS } from '@zonofi/seller-design-system';
-import { useReactTableCell } from '@zonofi/seller-utilities';
-import { AllInclusiveTable, ThemeContext } from '@zonofi/shared';
 import React, { useContext } from 'react';
-import { ERPDataSyncColumnMappingConfig } from '../configs/column-mapping';
-import { ColumnMappingDropDown, TextPair } from '../common';
+import { CustomHeader, Z_SVGS } from '@zonofi/seller-design-system';
+import { AllInclusiveTable, ThemeContext } from '@zonofi/shared';
 import { useErpColumnMapping } from '../hooks/use-erp-column-mapping';
+import { ColumnMappingDropDown, TextPair } from '@zonofi/seller-components';
 
 interface ColumnMappingProps {
   isMapColumnDisable: boolean;
@@ -67,10 +65,10 @@ export const ColumnMapping: React.FC<ColumnMappingProps> = ({
         <div className="erp-sync-column-mapping-body">
           <AllInclusiveTable columns={columns} data={getData() || []} />
         </div>
-        <div className="erp-sync-preview-footer">
+        <div className="erp-column-mapping-footer">
           <div></div>
           <div
-            className="erp-sync-preview-footer-btns"
+            className="erp-column-mapping-footer-btns"
             style={theme.fontConfig.semiBold}
           >
             <div

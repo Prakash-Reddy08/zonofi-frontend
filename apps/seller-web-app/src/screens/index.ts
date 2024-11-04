@@ -33,3 +33,4 @@ export * from './ImportSettingsLayout';
 export * from './ERPDataSyncPreview/erp-data-sync-preview';
 export * from './Misc/mobile-warning';
 export * from './sales-member-details-from-report-screen/sales-member-details-from-report-screen';
+export * from './ERPColumnMapping/erp-column-mapping';

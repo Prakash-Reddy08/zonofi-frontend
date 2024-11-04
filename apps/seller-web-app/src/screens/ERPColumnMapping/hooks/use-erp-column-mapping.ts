@@ -1,6 +1,6 @@
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { useEffect, useMemo, useState } from 'react';
-import { ERPDataSyncColumnMappingConfig } from '../configs/column-mapping';
+import { ERPDataSyncColumnMappingConfig } from './column-mapping';
 import { data } from './data';
 
 interface ListData {
