@@ -3,6 +3,7 @@ import { CustomHeader, Z_SVGS } from '@zonofi/seller-design-system';
 import { AllInclusiveTable, ThemeContext } from '@zonofi/shared';
 import { useErpColumnMapping } from '../hooks/use-erp-column-mapping';
 import { ColumnMappingDropDown, TextPair } from '@zonofi/seller-components';
+import { ERPGridView } from './grid-view';
 
 interface ColumnMappingProps {
   isMapColumnDisable: boolean;
@@ -96,6 +97,9 @@ export const ColumnMapping: React.FC<ColumnMappingProps> = ({
               text: 'Preview of the column mapping and its data',
             }}
           />
+        </div>
+        <div className="erp-sync-column-mapping-grid">
+          <ERPGridView />
         </div>
       </div>
     </div>
