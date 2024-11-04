@@ -4,6 +4,7 @@ import { AllInclusiveTable, ThemeContext } from '@zonofi/shared';
 import React, { useContext } from 'react';
 import { ERPDataSyncColumnMappingConfig } from '../configs/column-mapping';
 import { ColumnMappingDropDown, TextPair } from '../common';
+import { useErpColumnMapping } from '../hooks/use-erp-column-mapping';
 
 interface ColumnMappingProps {
   isMapColumnDisable: boolean;
@@ -16,86 +17,36 @@ export const ColumnMapping: React.FC<ColumnMappingProps> = ({
 }) => {
   const { theme } = useContext(ThemeContext);
 
-  const columns = useReactTableCell(
-    ERPDataSyncColumnMappingConfig,
-    () => {},
-    '',
-    () => {},
-    ''
-  );
-
-  const data = [
-    {
-      dbColumn: 'Phone*',
-      type: 'Type: Value - 13 Char',
-      selectedValue: '',
-    },
-    {
-      dbColumn: 'Phone*',
-      type: 'Type: Value - 13 Char',
-      selectedValue: '',
-    },
-    {
-      dbColumn: 'Phone*',
-      type: 'Type: Value - 13 Char',
-      selectedValue: '',
-    },
-    {
-      dbColumn: 'Phone*',
-      type: 'Type: Value - 13 Char',
-      selectedValue: '',
-    },
-    {
-      dbColumn: 'Phone*',
-      type: 'Type: Value - 13 Char',
-      selectedValue: '',
-    },
-    {
-      dbColumn: 'Phone 2',
-      type: 'Type: Value - 13 Char',
-      selectedValue: '',
-    },
-    {
-      dbColumn: 'Company Code*',
-      type: 'Type: Value - 13 Char',
-      selectedValue: '',
-    },
-    {
-      dbColumn: 'Telephone*',
-      type: 'Type: Value - 13 Char',
-      selectedValue: '',
-    },
-    {
-      dbColumn: 'Email*',
-      type: 'Type: Value - 13 Char',
-      selectedValue: '',
-    },
-    {
-      dbColumn: 'GST IN*',
-      type: 'Type: Value - 13 Char',
-      selectedValue: '',
-    },
-    {
-      dbColumn: 'DL Number*',
-      type: 'Type: Value - 13 Char',
-      selectedValue: '',
-    },
-  ];
+  const { listData, setListData, columns, onSelectValue } =
+    useErpColumnMapping();
 
   const getData = () => {
-    return data?.map((item, index) => {
+    return listData?.map((item, index) => {
       return {
         sNo: index + 1,
         masterColumns: (
           <div className="erp-mapping-master-column">
-            <TextPair firstText={item?.dbColumn} secondText={item?.type} />
+            <TextPair firstText={item?.masterColumn} secondText={item?.type} />
             <img src={Z_SVGS.RightArrow} />
           </div>
         ),
-        fileColumns: <ColumnMappingDropDown />,
+        fileColumns: (
+          <ColumnMappingDropDown
+            options={top100Films}
+            value={item?.selectedFileColumn}
+            onChange={(e, selectedValue) => {
+              console.log('onChange: ', e, index, selectedValue);
+              onSelectValue(index, selectedValue);
+            }}
+            itemIndex={index}
+          />
+        ),
       };
     });
   };
+
+  console.log('listData: ', listData);
+  console.log('component rerendering -------------');
 
   return (
     <div className="erp-sync-column-mapping">
@@ -152,3 +103,40 @@ export const ColumnMapping: React.FC<ColumnMappingProps> = ({
     </div>
   );
 };
+
+const top100Films = [
+  { label: 'The Shawshank Redemption', value: '1994' },
+  { label: 'The Godfather', value: '1972' },
+  { label: 'The Godfather: Part II', value: '1974' },
+  { label: 'The Dark Knight', value: '2008' },
+  { label: 'Léon: The Professional', value: '1994' },
+  { label: 'Spirited Away', value: '2001' },
+  { label: 'Saving Private Ryan', value: '1998' },
+  { label: 'Once Upon a Time in the West', value: '1968' },
+  { label: 'American History X', value: '1998' },
+  { label: 'Interstellar', value: '2014' },
+  { label: 'Casablanca', value: '1942' },
+  { label: 'City Lights', value: '1931' },
+  { label: 'Psycho', value: '1960' },
+  { label: 'The Green Mile', value: '1999' },
+  { label: 'The Intouchables', value: '2011' },
+  { label: 'Modern Times', value: '1936' },
+  { label: 'North by Northwest', value: '1959' },
+  { label: 'Vertigo', value: '1958' },
+  { label: 'Amadeus', value: '1984' },
+  { label: 'To Kill a Mockingbird', value: '1962' },
+  { label: 'Toy Story 3', value: '2010' },
+  { label: 'Logan', value: '2017' },
+  { label: 'Full Metal Jacket', value: '1987' },
+  { label: 'Dangal', value: '2016' },
+  { label: 'The Sting', value: '1973' },
+  { label: '2001: A Space Odyssey', value: '1968' },
+  { label: "Singin' in the Rain", value: '1952' },
+  { label: 'Toy Story', value: '1995' },
+  { label: 'Bicycle Thieves', value: '1948' },
+  { label: 'The Kid', value: '1921' },
+  { label: 'Inglourious Basterds', value: '2009' },
+  { label: 'Snatch', value: '2000' },
+  { label: '3 Idiots', value: '2009' },
+  { label: 'Monty Python and the Holy Grail', value: '1975' },
+];
