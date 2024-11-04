@@ -337,27 +337,26 @@ export interface CreateProductRequest {
 export interface ProductVariantList {
   name: string;
   sku: string;
-  sortOrder: number;
-  shortName: string;
-  shortDescription: string;
-  listPrice: number;
+  sortOrder?: number;
+  shortName?: string;
+  shortDescription?: string;
+  listPrice?: number;
   taxCategoryId?: number;
   taxCategoryCode?: string;
-  hsnCode: string;
-  baseUom: string;
-  packSize: number;
-  minOrderQty: number;
-  maxOrderQty: number;
-  qtyMultiplier: number;
-  grossWeight: number;
-  netWeight: number;
-  volume: number;
-  warrentyInformation: string;
-  condition: string;
-  facets: FacetListObj[];
+  hsnCode?: string;
+  baseUom?: string;
+  packSize?: number;
+  minOrderQty?: number;
+  maxOrderQty?: number;
+  qtyMultiplier?: number;
+  grossWeight?: number;
+  netWeight?: number;
+  volume?: number;
+  warrentyInformation?: string;
+  condition?: string;
+  facets?: FacetListObj[];
   MRP?: number;
   upcCode?: null | string;
-
   taxCategory?: ProductsTaxCategory;
   enabled?: boolean;
   price: number;
@@ -370,21 +369,17 @@ export interface ProductVariantList {
   promotions?: Promotion[];
   packingInfo?: any;
   minRemShelfLife?: number;
-
   id?: number;
   productId?: number;
   productVariantId?: number;
-
-  manufacturingDate: string;
-  expiryDate: string;
-  bestBeforeOrAfter: string;
-  bestAfter: string;
-
-  ean: string;
-  erpId: string;
-  erpUOM: string;
-  erpPriceUOM: string;
-
+  manufacturingDate?: string;
+  expiryDate?: string;
+  bestBeforeOrAfter?: string;
+  bestAfter?: string;
+  ean?: string;
+  erpId?: string;
+  erpUOM?: string;
+  erpPriceUOM?: string;
   quantity: number;
 }
 
