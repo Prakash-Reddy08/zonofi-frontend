@@ -50,6 +50,13 @@ import { ChatMobileLayout } from '../../../chat-mobile-layout/chat-mobile-layout
 import { TemplatePreviewBubble } from './template-preview-bubble';
 import { Avatar } from '@zonofi/chats-web';
 
+declare global {
+  interface Window {
+    FB: any;
+    fbAsyncInit: () => void;
+  }
+}
+
 interface ChatDrawerForCreateCampaign {}
 
 interface fileData {
@@ -498,7 +505,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
           type: result?.output[0].file.type,
           data: result?.output[0].data,
         });
-        
+
         setUploadedFileDetails(file);
       })
       .catch((err) => {
@@ -712,6 +719,46 @@ export const ChatDrawerForCreateCampaign: React.FC<
       </div>
     );
   };
+  // console.log(fileData, 'return the fileDAta');
+  React.useEffect(() => {
+    window.fbAsyncInit = function () {
+      window.FB.init({
+        appId: '344418548727963', // Replace with your Facebook App ID
+        autoLogAppEvents: true,
+        xfbml: true,
+        version: 'v10.0',
+      });
+    };
+  }, []);
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const shareOnFacebook = () => {
+    const title = 'Zotok Campaign';
+    const description = 'description about Campaign';
+    window.FB.ui(
+      {
+        method: 'share',
+        href: 'https://app-qa.zono.digital/cart.b1dcd67949e98d964dde4f7c178f34cb.svg',
+        quote: `${title} - ${description}`,
+      },
+      function (response: any) {
+        if (response && !response.error_message) {
+          console.log('Post was shared');
+        } else {
+          console.log('Error while sharing');
+        }
+      }
+    );
+  };
+
+  // const shareOnFacebook = () => {
+  //   const title = 'facebook title';
+  //   const description = 'facebook description';
+  //   const link = 'facebook link';
+  //   const url = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(
+  //     link
+  //   )}&quote=${encodeURIComponent(title + ' - ' + description)}`;
+  //   window.open(url, '_blank', 'noopener,noreferrer');
+  // };
 
   const handlePaste = (e: ClipboardEvent<HTMLDivElement>) => {
     e.preventDefault();
@@ -1281,6 +1328,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
               >
                 Send
               </div>
+              <button onClick={shareOnFacebook}>Share on Facebook</button>
             </div>
           )
         ) : (
