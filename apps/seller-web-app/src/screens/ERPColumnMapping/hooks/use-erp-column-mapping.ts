@@ -1,9 +1,14 @@
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ERPDataSyncColumnMappingConfig } from './column-mapping';
 import { data } from './data';
+import {
+  getWorkspaceId,
+  useAppSelector,
+  useGetErpColumnMappingMutation,
+} from '@zonofi/seller-rtk-store';
 
-interface ListData {
+export interface ListData {
   id: string;
   masterColumn: string;
   selectedFileColumn: string;
@@ -11,7 +16,13 @@ interface ListData {
 }
 
 export const useErpColumnMapping = () => {
+  const workspaceId = useAppSelector(getWorkspaceId);
   const [listData, setListData] = useState<ListData[]>([]);
+  const [steps, setSteps] = useState<string[]>([]);
+  const [activeStep, setActiveStep] = useState<string>('');
+
+  const [getErpColumnMappingRequest, getErpColumnMappingResponse] =
+    useGetErpColumnMappingMutation();
 
   const columns = useReactTableCell(
     ERPDataSyncColumnMappingConfig,
@@ -48,6 +59,23 @@ export const useErpColumnMapping = () => {
     });
   }, [JSON.stringify(data)]);
 
+  useEffect(() => {
+    getErpColumnMappingRequest({
+      workspaceId,
+      selectedEntity: 'CUSTOMER_MASTER',
+      erpCode: '1283cf06-952c-11ef-955f-02b2e930e7e7',
+    });
+  }, [activeStep]);
+
+  useEffect(() => {
+    if (getErpColumnMappingResponse?.isSuccess) {
+      console.log(
+        'getErpColumnMappingResponse: ',
+        getErpColumnMappingResponse?.data
+      );
+    }
+  }, [getErpColumnMappingResponse]);
+
   console.log('hook rerendering -------------');
 
   return {
@@ -55,5 +83,9 @@ export const useErpColumnMapping = () => {
     listData,
     setListData,
     onSelectValue,
+    steps,
+    setSteps,
+    activeStep,
+    setActiveStep,
   };
 };

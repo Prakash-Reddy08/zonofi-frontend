@@ -1,23 +1,26 @@
 import React, { useContext } from 'react';
 import { CustomHeader, Z_SVGS } from '@zonofi/seller-design-system';
 import { AllInclusiveTable, ThemeContext } from '@zonofi/shared';
-import { useErpColumnMapping } from '../hooks/use-erp-column-mapping';
+import { ListData } from '../hooks/use-erp-column-mapping';
 import { ColumnMappingDropDown, TextPair } from '@zonofi/seller-components';
 import { ERPGridView } from './grid-view';
 
 interface ColumnMappingProps {
   isMapColumnDisable: boolean;
   onMapColumns: () => any;
+  listData: ListData[];
+  onSelectValue: (selectedIndex: number, selectedValue: any) => any;
+  columns: any;
 }
 
 export const ColumnMapping: React.FC<ColumnMappingProps> = ({
   isMapColumnDisable,
   onMapColumns,
+  listData,
+  onSelectValue,
+  columns,
 }) => {
   const { theme } = useContext(ThemeContext);
-
-  const { listData, setListData, columns, onSelectValue } =
-    useErpColumnMapping();
 
   const getData = () => {
     return listData?.map((item, index) => {

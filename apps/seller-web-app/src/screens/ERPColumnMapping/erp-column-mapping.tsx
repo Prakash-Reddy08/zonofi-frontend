@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useContext } from 'react';
 import {
   ALL_ROUTES,
   ScreenStepper,
@@ -7,45 +7,28 @@ import {
 } from '@zonofi/shared';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import './erp-column-mapping.scss';
-import {
-  clearAppliedFilter,
-  dispatch,
-  getWorkspaceId,
-  useAppSelector,
-  useGetErpColumnMappingMutation,
-} from '@zonofi/seller-rtk-store';
+import { clearAppliedFilter, dispatch } from '@zonofi/seller-rtk-store';
 import { SVGS } from '@zonofi/seller-components';
 import { Skeleton } from '@mui/material';
 import { ColumnMapping } from './views/column-mapping';
+import { useErpColumnMapping } from './hooks/use-erp-column-mapping';
 
 export const ERPColumnMapping: React.FC = () => {
-  const navigate = useNavigate();
   const { theme } = useContext(ThemeContext);
+  const navigate = useNavigate();
   const [params] = useSearchParams();
-  const [steps, setSteps] = useState<string[]>([]);
-  const [activeStep, setActiveStep] = useState<string>('');
-  const workspaceId = useAppSelector(getWorkspaceId);
   const erpBatchId = params?.get('batchId');
 
-  const [getErpColumnMappingRequest, getErpColumnMappingResponse] =
-    useGetErpColumnMappingMutation();
-
-  useEffect(() => {
-    getErpColumnMappingRequest({
-      workspaceId,
-      selectedEntity: 'CUSTOMER_MASTER',
-      erpCode: '1283cf06-952c-11ef-955f-02b2e930e7e7',
-    });
-  }, [activeStep]);
-
-  useEffect(() => {
-    if (getErpColumnMappingResponse?.isSuccess) {
-      console.log(
-        'getErpColumnMappingResponse: ',
-        getErpColumnMappingResponse?.data
-      );
-    }
-  }, [getErpColumnMappingResponse]);
+  const {
+    listData,
+    setListData,
+    columns,
+    onSelectValue,
+    steps,
+    setSteps,
+    activeStep,
+    setActiveStep,
+  } = useErpColumnMapping();
 
   return (
     <div className="erp-column-mapping">
@@ -80,7 +63,13 @@ export const ERPColumnMapping: React.FC = () => {
             <span style={theme.fontConfig.regular}>Something went wrong!</span>
           </div>
         ) : (
-          <ColumnMapping onMapColumns={() => {}} isMapColumnDisable={false} />
+          <ColumnMapping
+            onMapColumns={() => {}}
+            isMapColumnDisable={false}
+            columns={columns}
+            listData={listData}
+            onSelectValue={onSelectValue}
+          />
         )}
       </div>
     </div>
