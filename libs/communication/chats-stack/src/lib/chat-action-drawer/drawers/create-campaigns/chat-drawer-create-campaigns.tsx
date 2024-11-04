@@ -49,6 +49,7 @@ import { Toast } from '@zonofi/seller-design-system';
 import { ChatMobileLayout } from '../../../chat-mobile-layout/chat-mobile-layout';
 import { TemplatePreviewBubble } from './template-preview-bubble';
 import { Avatar } from '@zonofi/chats-web';
+import Helmet from 'react-helmet';
 
 declare global {
   interface Window {
@@ -721,6 +722,21 @@ export const ChatDrawerForCreateCampaign: React.FC<
   };
   // console.log(fileData, 'return the fileDAta');
   React.useEffect(() => {
+    if (!window.FB) {
+      ((d: Document, s: string, id: string) => {
+        const fjs = d.getElementsByTagName(s)[0] as HTMLScriptElement | null;
+        if (d.getElementById(id)) return;
+        console.log('sdk useCase');
+        const js = d.createElement(s) as HTMLScriptElement;
+        js.id = id;
+        js.src = 'https://connect.facebook.net/en_US/sdk.js';
+
+        // Ensure fjs and its parentNode are non-null before inserting the new script
+        if (fjs && fjs.parentNode) {
+          fjs.parentNode.insertBefore(js, fjs);
+        }
+      })(document, 'script', 'facebook-jssdk');
+    }
     window.fbAsyncInit = function () {
       window.FB.init({
         appId: '344418548727963', // Replace with your Facebook App ID
@@ -730,14 +746,17 @@ export const ChatDrawerForCreateCampaign: React.FC<
       });
     };
   }, []);
+
+  const title = 'Zotok Campaign';
+  const description = 'Description about Campaign';
+  const imageUrl = '	https://www.zotok.ai/HomePageSlider/Slide_01.png';
+
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const shareOnFacebook = () => {
-    const title = 'Zotok Campaign';
-    const description = 'description about Campaign';
     window.FB.ui(
       {
         method: 'share',
-        href: 'https://app-qa.zono.digital/cart.b1dcd67949e98d964dde4f7c178f34cb.svg',
+        href: 'https://app-qa.zono.digital/thread',
         quote: `${title} - ${description}`,
       },
       function (response: any) {
@@ -1328,7 +1347,38 @@ export const ChatDrawerForCreateCampaign: React.FC<
               >
                 Send
               </div>
-              <button onClick={shareOnFacebook}>Share on Facebook</button>
+              <div>
+                <Helmet>
+                  <title>{title || 'Default Title'}</title>
+                  <meta
+                    name="description"
+                    content={description || 'Default description'}
+                  />
+                  <meta property="og:url" content='https://app-qa.zono.digital/admin/thread' />
+                  <meta property="og:type" content="website" />
+                  <meta
+                    property="og:title"
+                    content={title || 'Default Title'}
+                  />
+                  <meta
+                    property="og:description"
+                    content={description || 'Default description'}
+                  />
+                  <meta
+                    property="og:image"
+                    content={
+                      imageUrl
+                    }
+                  />
+                  <meta property="og:image:type" content="image/*" />
+                  <meta property="og:quote" content={"quote description"} />
+                  <meta
+                    property="og:hashtag"
+                    content={ '#defaultHashtag'}
+                  />
+                </Helmet>
+                <button onClick={shareOnFacebook}>Share on Facebook</button>
+              </div>
             </div>
           )
         ) : (
