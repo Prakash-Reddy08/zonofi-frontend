@@ -164,7 +164,6 @@ export const useGetChatActions = (
       onPress: () => actionPress(ChatActionType.SEND_CAMPAIGNS),
       color: colors.azureishWhite,
       disabled: isMember,
-      hideInMobile: true,
     },
     collectPayment: {
       title: 'Collect Payment',

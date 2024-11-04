@@ -7,15 +7,19 @@ import {
   useErpFileUploadMutation,
 } from '@zonofi/seller-rtk-store';
 import { Strings, getDocumentAsync, getFileSize } from '@zonofi/shared';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 export const useERPDataSyncSetup = (goToList) => {
   const [selectedErp, setSelectedErp] = useState<string>('');
   const [selectedType, setSelectedType] = useState<string>('');
+  const [selectedMaster, setSelectedMaster] = useState<string>('');
   const [isFileUploaded, setIsFileUploaded] = useState<boolean>(false);
   const [uploadedFile, setUploadedFile] = useState<File>();
+  const [uploadedFiles, setUploadedFiles] = useState<Record<string, File>>({});
+  const [fileErrors, setFileErrors] = useState<Record<string, string>>({});
   const [fileSize, setFileSize] = useState({ size: 0, unit: 'bytes' });
   const [fileError, setFileError] = useState('');
+  const [showMasterList, setShowMasterList] = useState<boolean>(false);
   const workspaceId = useAppSelector(getWorkspaceId);
   const workspaceCode = useAppSelector(getWorkspace)?.code;
 
@@ -29,6 +33,11 @@ export const useERPDataSyncSetup = (goToList) => {
     {
       id: 'tally',
       icon: Z_PNGS.ERP1,
+      disable: false,
+    },
+    {
+      id: 'other',
+      icon: Z_PNGS.ERP6,
       disable: false,
     },
     {
@@ -51,18 +60,66 @@ export const useERPDataSyncSetup = (goToList) => {
       icon: Z_PNGS.ERP5Blur,
       disable: true,
     },
+  ];
+
+  const masters = [
     {
-      id: 'Other',
-      icon: Z_PNGS.ERP6Blur,
-      disable: true,
+      id: 'customer',
+      title: 'Customer Master',
+      onClick: () => onSelectAnyMaster('customer'),
+    },
+    {
+      id: 'product',
+      title: 'Product Master',
+      onClick: () => onSelectAnyMaster('product'),
+    },
+    {
+      id: 'invoice',
+      title: 'Invoice Master',
+      onClick: () => onSelectAnyMaster('invoice'),
+    },
+    {
+      id: 'ledger',
+      title: 'Ledger Master',
+      onClick: () => onSelectAnyMaster('ledger'),
     },
   ];
 
-  const openFileSelector = () => {
-    getDocumentAsync({})
+  const openFileSelector = (selectedMaster?: string) => {
+    let fileTypesAllowed = {};
+    if (selectedErp === 'tally') {
+      fileTypesAllowed = {
+        type: 'text/xml',
+        multiple: false,
+      };
+    }
+    getDocumentAsync(fileTypesAllowed)
       .then((result) => {
-        setUploadedFile(result?.output[0]?.file);
-        setIsFileUploaded(true);
+        if (selectedErp === 'tally') {
+          setUploadedFile(result?.output[0]?.file);
+          setIsFileUploaded(true);
+        } else if (selectedErp === 'other') {
+          setUploadedFiles((pervState) => {
+            return {
+              ...pervState,
+              [selectedMaster]: result?.output[0]?.file,
+            };
+          });
+          if (
+            !checkIsValidFile(result?.output[0]?.file, [
+              'application/vnd.ms-excel',
+              'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+              'text/csv',
+            ])
+          ) {
+            setFileErrors((prevState) => {
+              return {
+                ...prevState,
+                [selectedMaster]: 'Format not supported',
+              };
+            });
+          }
+        }
       })
       .catch((err) => {
         console.log('err: ', err);
@@ -89,20 +146,37 @@ export const useERPDataSyncSetup = (goToList) => {
     setFileError('');
   };
 
+  const onSelectAnyMaster = (master: string) => {
+    console.log('master: ', master);
+    setShowMasterList(false);
+    setSelectedMaster(master);
+    openFileSelector(master);
+  };
+
+  const removeSelectedFile = (master: string) => {
+    const temp = { ...uploadedFiles };
+    delete temp[master];
+    const errors = { ...fileErrors };
+    delete errors[master];
+    setUploadedFiles({ ...temp });
+    setFileErrors({ ...errors });
+  };
+
   useEffect(() => {
     if (uploadedFile) {
       console.log('uploadedFile: ', uploadedFile);
       const fileSize = getFileSize(uploadedFile.size);
+      setFileSize(fileSize);
       // if (fileSize.size > 5 && fileSize.unit === 'mb') {
       //   setFileError(Strings.FILE_SIZE_EXCEEDED_ERROR);
-      // } else if (
-      //   !checkIsValidFile(
-      //     uploadedFile,
-      //     selectedErp === 'tally' ? ['text/xml'] : ['text/csv']
-      //   )
-      // ) {
-      //   setFileError(Strings.INVALID_FILE_FORMAT_ERROR);
-      // } else {
+      // } else
+      if (
+        selectedErp === 'tally' &&
+        !checkIsValidFile(uploadedFile, ['text/xml'])
+      ) {
+        setFileError(Strings.INVALID_FILE_FORMAT_ERROR);
+      }
+      // else {
       //   setFileSize(fileSize);
       //   setFileError('');
       // }
@@ -121,7 +195,11 @@ export const useERPDataSyncSetup = (goToList) => {
 
   useEffect(() => {
     setSelectedType('');
+    setShowMasterList(false);
   }, [selectedErp]);
+
+  console.log('uploadedFiles: ', uploadedFiles);
+  console.log('fileErrors: ', fileErrors);
 
   return {
     erps,
@@ -137,5 +215,13 @@ export const useERPDataSyncSetup = (goToList) => {
     onFileUpload,
     cancelUpload,
     uploadFileResponse,
+    showMasterList,
+    setShowMasterList,
+    onSelectAnyMaster,
+    selectedMaster,
+    masters,
+    uploadedFiles,
+    removeSelectedFile,
+    fileErrors,
   };
 };

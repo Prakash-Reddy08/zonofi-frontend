@@ -9,7 +9,7 @@ import {
   POLines,
   Principal,
 } from '@zonofi/seller-rtk-store';
-import { NativeMethods, StyleProp, TextStyle } from 'react-native';
+import { StyleProp, TextStyle } from 'react-native';
 import { RangeChange } from 'react-native-paper-dates/lib/typescript/Date/Calendar';
 
 export interface ValidationResult {
@@ -157,10 +157,6 @@ export interface MoreOptionToolTipItem {
   extraTextStyle?: StyleProp<TextStyle>;
   onPress: () => void;
 }
-export interface Copilot {
-  ref?: React.RefObject<NativeMethods>;
-  onLayout?: () => void;
-}
 
 export interface ForwardedModalMethods {
   open: () => void;
@@ -288,3 +284,8 @@ export interface Tags {
 }
 
 export type PaymentMode = 'Cash' | 'Cheque' | 'UPI';
+
+export interface MediaFile {
+  path: string;
+  type: string;
+}

@@ -1,5 +1,6 @@
 export interface ParsedPaymentDetails {
   paymentDate: string;
+  paymentTime?: string;
   amountPaid: string;
   currencyCode: string;
   paymentMode: string;

@@ -1,0 +1,46 @@
+.campaign-screen {
+  display: flex;
+  flex-direction: column;
+  margin: 8px;
+  padding: 12px;
+  flex: 1;
+  overflow: hidden;
+  border-radius: 8px;
+  background-color: white;
+
+  &-create {
+    position: relative;
+    border: 1px solid transparent;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 6px 12px;
+
+    &:hover {
+      border-radius: 4px;
+      background-color: #e8f4fb;
+      border: 1px solid #2c9ad9;
+    }
+  }
+
+  &-resend-btn {
+    display: flex;
+    gap: 8px;
+    cursor: pointer;
+    align-items: center;
+  }
+
+  &-product-desc {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 12px 0px;
+  }
+
+  &-table-wrapper {
+    flex: 1;
+    display: flex;
+    overflow: scroll;
+  }
+}

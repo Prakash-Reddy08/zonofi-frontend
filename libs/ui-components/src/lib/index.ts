@@ -6,3 +6,4 @@ export * from './Inputs/mulit-select';
 export * from './common-ui/get-string';
 export * from './common-ui/getStatus';
 export * from './common-ui/dual-button';
+export * from './common-ui/kebab-menu';

@@ -1,4 +1,3 @@
-import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { DrawerActions } from '@react-navigation/native';
 import {
   getUserData,
@@ -54,7 +53,6 @@ export const SalesRepHomeScreen: React.FC<
   const loggedInUser = useGetLoggedInUserType();
   const [refreshing, setRefreshing] = React.useState(false);
   const { headerText, subHeaderText } = useGetHeaderText();
-  const teamInviteWecomeRef = React.useRef<BottomSheetModal>(null);
   const salesHomeModalGroupRef = React.useRef<SalesHomeModalGroupRef>(null);
   const [fetchTodayClockinHistory] = useLazyClockInHistoryQuery();
   const [openDateRange, setOpenDateRange] = React.useState(false);
@@ -95,7 +93,7 @@ export const SalesRepHomeScreen: React.FC<
 
   useEffect(() => {
     if (userData?.newUser) {
-      teamInviteWecomeRef.current?.present();
+      salesHomeModalGroupRef.current?.showTeamInviteModal();
     }
   }, [userData]);
 

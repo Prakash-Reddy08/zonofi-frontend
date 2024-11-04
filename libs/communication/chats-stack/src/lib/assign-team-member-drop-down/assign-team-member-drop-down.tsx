@@ -152,7 +152,7 @@ export const AssignTeamMemberDropDown: React.FC = () => {
     includeCustomerGroupAssignments: 1,
     includeWorkspaceMembers: 1,
     searchKey: '',
-    inviteIds: [customerId],
+    inviteId: [customerId],
     includeTeamCustomersMapping: true,
   };
 
