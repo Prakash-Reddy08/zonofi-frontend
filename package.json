@@ -222,6 +222,7 @@
     "react-countdown": "^2.3.5",
     "react-date-range": "^1.4.0",
     "react-dom": "^18.3.0",
+    "react-helmet": "^6.1.0",
     "react-iframe-comm": "^1.2.2",
     "react-image-file-resizer": "^0.4.8",
     "react-joyride": "^2.5.4",
