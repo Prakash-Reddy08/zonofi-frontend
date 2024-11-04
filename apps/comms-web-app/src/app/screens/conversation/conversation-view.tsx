@@ -200,18 +200,20 @@ export const ConversationView: React.FC<ConversationProps> = ({
   };
 
   useEffect(() => {
-    if (customerId) {
+    if (customerId && channelId) {
       getCartSummary();
-      listCartOfCustomer({
-        workspaceId: selectedPrincipal?.sellerId,
-        body: {
-          customerId: customerId,
-          includeActiveOrders: true,
-          includeSummary: true,
-        },
-      });
+      customerId &&
+        channelId &&
+        listCartOfCustomer({
+          workspaceId: selectedPrincipal?.sellerId,
+          body: {
+            customerId: customerId,
+            includeActiveOrders: true,
+            includeSummary: true,
+          },
+        });
     }
-  }, [channelId]);
+  }, [channelId, customerId]);
 
   // ChatActionType.NONE
   useEffect(() => {

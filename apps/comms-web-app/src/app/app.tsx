@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import {
   dispatch,
   getSelectedPrincipalAccount,
@@ -18,12 +18,24 @@ function App(): JSX.Element {
   )?.principalWorkspaceId;
 
   const [getTemplatesAPI] = useGetWhatsappTemplatesMutation();
+
+  const targetWorkspaceId = useMemo(
+    () => sellerWorkspaceId || workspaceId,
+    [sellerWorkspaceId, workspaceId]
+  );
+
   useEffect(() => {
-    getTemplatesAPI({
-      sellerWorkspaceId: sellerWorkspaceId || workspaceId,
-      name: 'custom',
-    });
-  }, []);
+    if (targetWorkspaceId) {
+      getTemplatesAPI({
+        sellerWorkspaceId: targetWorkspaceId,
+        name: 'custom',
+      });
+    }
+    console.log('App component is mounting 1');
+    return () => {
+      console.log('App component is unmounting -1');
+    };
+  }, [targetWorkspaceId, getTemplatesAPI]);
 
   return (
     <div
@@ -37,5 +49,7 @@ function App(): JSX.Element {
     </div>
   );
 }
+
+
 
 export default App;

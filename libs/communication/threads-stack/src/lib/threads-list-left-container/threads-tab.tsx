@@ -13,7 +13,7 @@ import {
   ThreadTagListItem,
 } from '@zonofi/seller-rtk-store';
 import './styles.scss';
-import { ListItem, ListItemButton } from '@mui/material';
+// import { ListItem, ListItemButton } from '@mui/material';
 import 'react-pulse-dot/dist/index.css';
 import { displayDateTime } from '@zonofi/common';
 import { Avatar } from '@zonofi/chats-web';
@@ -102,6 +102,8 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({
     : threadTab;
 
   const onPress = () => {
+    const pressStartTime = performance.now();
+    console.log('onPress onPress onPress', pressStartTime);
     const threadId = tab.id;
     dispatch(closeChatActionDrawer());
     getChannelDetails(threadId);
@@ -112,15 +114,44 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({
     [tab?.unreadCount]
   );
 
+
+  React.useEffect(() => {
+    if (tab?.id === currentThread) {
+      const valueIsChangedNow = performance.now();
+      console.log(
+        'onPress onPress onPress',
+        valueIsChangedNow,
+        'valueIsChangedNow'
+      );
+    }
+  }, [tab]);
+
   return (
-    <ListItem
-      disablePadding
+    <div
       onClick={onPress}
       className={`threads-tab-list-item ${
         tab?.id === currentThread ? 'selected' : ''
       }`}
+      style={{
+        padding: 0,
+        cursor: 'pointer',
+        display: 'block',
+        width: '100%',
+      }}
+      key={tab.id}
     >
-      <ListItemButton disableGutters className="item-container">
+      <div
+        className="item-container"
+        style={{
+          padding: '8px 16px',
+          display: 'flex',
+          alignItems: 'center',
+          textAlign: 'left',
+          position: 'relative',
+          transition: 'background-color 150ms cubic-bezier(0.4, 0, 0.2, 1) 0ms',
+          minWidth: 0,
+        }}
+      >
         {activeTheadTab !== ChannelTypeEnum.ISSUETHREAD ? (
           <Avatar
             title={tab.channelName || tab.description || tab.id}
@@ -202,7 +233,7 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({
             </div>
           )}
         </div>
-      </ListItemButton>
-    </ListItem>
+      </div>
+    </div>
   );
 };

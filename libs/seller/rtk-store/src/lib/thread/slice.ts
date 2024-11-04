@@ -75,3 +75,4 @@ export const getLeaveType = createSelector(
   getsellerActionState,
   (state) => state.leaveType
 );
+

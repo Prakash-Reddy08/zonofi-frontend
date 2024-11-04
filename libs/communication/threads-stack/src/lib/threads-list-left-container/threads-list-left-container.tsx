@@ -136,3 +136,6 @@ export const ThreadsListLeftContainer: React.FC<{
     </div>
   );
 };
+
+//@ts-ignore
+// ThreadsSidePanelList.whyDidYouRender = true;

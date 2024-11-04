@@ -15,10 +15,16 @@ module.exports = composePlugins(
 
     config = fromModuleFederation(config, { options, context });
 
-    console.log('using dev webpack - commerce');
+    console.log('using dev webpack - comms');
+
+    config.watchOptions = {
+      aggregateTimeout: 300,
+      poll: 1000,
+      ignored: /node_modules/,
+    };
 
     config.resolve.alias = {
-      'react-native$': 'react-native-web',
+      'react-native': 'react-native-web',
       'react-native-linear-gradient': 'react-native-web-linear-gradient',
       'react-native-localization': 'react-localization',
       'react-native-maps': 'react-native-web-maps',
@@ -35,9 +41,10 @@ module.exports = composePlugins(
     config.resolve.extensions.unshift('.ts');
     config.resolve.extensions.unshift('.tsx');
 
-    config.experiments = { outputModule: true };
-    config.externalsType = 'import';
-    config.output.environment = { module: true, dynamicImport: true };
+    (config.experiments = { outputModule: true }),
+      (config.externalsType = 'import'),
+      (config.output.environment = { module: true, dynamicImport: true });
+
     config.module.rules.push(
       {
         test: /\.(ttf|otf)$/i,
@@ -48,7 +55,7 @@ module.exports = composePlugins(
         },
       },
       {
-        test: /\.(js|jsx|ts||tsx)$/,
+        test: /\.(js|jsx|ts|tsx)$/,
         exclude: function (content) {
           return (
             /node_modules/.test(content) &&
@@ -125,8 +132,8 @@ module.exports = composePlugins(
                     },
                   },
                 ],
-                ['react-native-web'],
                 ['@babel/plugin-proposal-private-methods', { loose: true }],
+                ['@babel/plugin-transform-private-methods', { loose: true }],
                 [
                   '@babel/plugin-proposal-private-property-in-object',
                   { loose: true },
@@ -134,7 +141,6 @@ module.exports = composePlugins(
                 ['@babel/plugin-proposal-class-properties', { loose: true }],
                 ['@babel/plugin-transform-react-jsx', { loose: true }],
                 ['@babel/plugin-proposal-export-default-from', { loose: true }],
-                ['@babel/plugin-transform-private-methods', { loose: false }],
               ],
             },
           },

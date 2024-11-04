@@ -39,29 +39,48 @@ export const useGetChannelDetails = (props: GetChannelDetailsProps) => {
     setChannelId(channelId);
     try {
       setIsLoading(true);
-      if (!isSubChannel) {
-        dispatch(updateCurrentChannel(channelId));
-      }
+      // Add timestamp before dispatch
+      const startTime = performance.now();
+      dispatch(updateCurrentChannel(channelId));
+
+      // Subscribe to store changes to detect when update completes
+      const unsubscribe = store.subscribe(() => {
+        const currentChannelInStore =
+          store.getState().commsData.currentChannelId; // adjust path based on your store structure
+        if (currentChannelInStore === channelId) {
+          const endTime = performance.now();
+          // console.log(
+          //   `Store update took ${endTime - startTime}ms`,
+          //   'onPress',
+          //   'onPress',
+          //   'onPress',
+          //   startTime,
+          //   endTime
+          // );
+          unsubscribe();
+        }
+      });
       dispatch(updateUnreadMessageCount({ [channelId]: { count: 0 } }));
       updateLastVisitTimetoken(pubnub, channelId);
-      fetch({
-        channelId,
-        workspaceId,
-        sellerWorkspaceId,
-      })
-        .unwrap()
-        .then((data) => {
-          if (data?.customerId) {
-            fetchCustomer({
-              workspaceId,
-              inviteId: [data?.customerId],
-            });
-          }
-          onSuccess && onSuccess(data);
+      channelId &&
+        fetch({
+          channelId,
+          workspaceId,
+          sellerWorkspaceId,
         })
-        .catch((error) => {
-          onError && onError();
-        });
+          .unwrap()
+          .then((data) => {
+            if (data?.customerId) {
+              fetchCustomer({
+                workspaceId,
+                inviteId: [data?.customerId],
+              });
+            }
+            onSuccess && onSuccess(data);
+          })
+          .catch((error) => {
+            onError && onError();
+          });
     } catch (error) {
       onError && onError();
     } finally {

@@ -68,6 +68,7 @@ export interface CommsState {
   commonThreads: ChannelThread[];
   recentThreadSearchList: RecentThreadSearcList[];
   customersIssueThreadsMap: Record<string, string[]>;
+  currentThreadListData: ChannelDetails[];
 }
 
 export const initialCommsState: CommsState = {
@@ -102,6 +103,7 @@ export const initialCommsState: CommsState = {
   commonThreads: [],
   recentThreadSearchList: [],
   customersIssueThreadsMap: {},
+  currentThreadListData: [],
 };
 
 export const commsSlice = createSlice({
@@ -208,6 +210,12 @@ export const commsSlice = createSlice({
     },
     updateIsSessionStarted(state, action: PayloadAction<boolean>) {
       state.isSessionStarted = action.payload;
+    },
+    updateCurrentThreadListData(
+      state,
+      action: PayloadAction<ChannelDetails[]>
+    ) {
+      state.currentThreadListData = action.payload;
     },
     upsertChannel(
       state,
@@ -429,6 +437,7 @@ export const {
   updateLogInTracked,
   updateIsSessionStarted,
   allCommonTheads,
+  updateCurrentThreadListData,
 } = commsSlice.actions;
 
 export const getCommsSliceState = (rootState: RootState): CommsState =>
@@ -560,4 +569,9 @@ export const getCommonThreads = createSelector(
 export const getCustomerIssueThreadsMap = createSelector(
   getCommsSliceState,
   (state) => state.customersIssueThreadsMap
+);
+
+export const getCurrentThreadListData = createSelector(
+  getCommsSliceState,
+  (state) => state.currentThreadListData
 );

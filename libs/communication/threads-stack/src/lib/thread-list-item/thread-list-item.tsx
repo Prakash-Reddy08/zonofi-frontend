@@ -358,11 +358,12 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
 
   React.useEffect(() => {
     if (isAllowAddTeamMember) {
-      fetchTeamMember({
-        key: '',
-        channel: channel?.id,
-        invite: userData?.inviteId ?? '',
-      });
+      channel?.id &&
+        fetchTeamMember({
+          key: '',
+          channel: channel?.id,
+          invite: userData?.inviteId ?? '',
+        });
     }
   }, [channel?.id]);
 

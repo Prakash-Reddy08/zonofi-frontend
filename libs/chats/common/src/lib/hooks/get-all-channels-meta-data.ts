@@ -1,8 +1,10 @@
 import { useCallback, useRef, useState, useEffect } from 'react';
 import {
   ChannelDetails,
+  getCurrentThreadListData,
   getUserData,
   store,
+  useAppSelector,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import { isArray } from 'lodash';
@@ -21,6 +23,7 @@ export const useGetAllChannelsMetaData = (workspaceId?: string | string[]) => {
   const nextPageTokenRef = useRef<string | undefined>(undefined);
   const loggedInUserType = useGetLoggedInUserType();
   const isDistributor = loggedInUserType === 'distributor';
+  const currentThreadListData = useAppSelector(getCurrentThreadListData);
 
   const fetchMetaData = useCallback(
     async (workspaceId?: string | string[]) => {
@@ -33,57 +36,64 @@ export const useGetAllChannelsMetaData = (workspaceId?: string | string[]) => {
       const filterType = `channel.custom.type LIKE "*thread" && channel.custom.title != ""`;
 
       const filter = `(${filterId}) && (${filterType}) || channel.custom.title == "zo.ai"`;
-
-      while (hasNextPage) {
-        try {
-          const response = await pubnub.objects.getMemberships({
-            uuid: uuid,
-            include: {
-              customFields: true,
-              channelFields: true,
-              customChannelFields: true,
-            },
-            limit: 100, // Adjust as needed
-            page: { next: nextPageTokenRef.current },
-            sort: { 'channel.updated': 'desc' },
-            filter: filter,
-          });
-          if (response.status === 200 && response?.data?.length > 0) {
-            setChannelMetadata((currentMetadata) => {
-              const newMetadata = { ...currentMetadata };
-              response.data.forEach((item) => {
-                const channel = item.channel as any;
-                if (channel?.id && channel?.['custom']) {
-                  const channelCustom = {
-                    ...channel?.['custom'],
-                    id: channel.id,
-                    sellerWorkspaceId: (item?.custom?.['sid'] as string) || '',
-                    latestMessageTimeToken:
-                      channel?.['custom']?.latestMessageTimeToken ||
-                      new Date(channel?.updated).getTime().toString() + '0000',
-                  } as ChannelMetaData;
-                  newMetadata[channel?.id] = formatChannelMetaData(
-                    channelCustom,
-                    isDistributor
-                  );
-                }
-              });
-              return newMetadata;
+      console.log(
+        'currentThreadListData',
+        'hasNextPage',
+        currentThreadListData.length,
+        hasNextPage
+      );
+      // while (hasNextPage && currentThreadListData.length < 60) {
+      try {
+        const response = await pubnub.objects.getMemberships({
+          uuid: uuid,
+          include: {
+            customFields: true,
+            channelFields: true,
+            customChannelFields: true,
+          },
+          limit: 30, // Adjust as needed
+          page: { next: nextPageTokenRef.current },
+          sort: { 'channel.updated': 'desc' },
+          filter: filter,
+        });
+        // hasNextPage = false;
+        if (response.status === 200 && response?.data?.length > 0) {
+          setChannelMetadata((currentMetadata) => {
+            const newMetadata = { ...currentMetadata };
+            response.data.forEach((item) => {
+              const channel = item.channel as any;
+              if (channel?.id && channel?.['custom']) {
+                const channelCustom = {
+                  ...channel?.['custom'],
+                  id: channel.id,
+                  sellerWorkspaceId: (item?.custom?.['sid'] as string) || '',
+                  latestMessageTimeToken:
+                    channel?.['custom']?.latestMessageTimeToken ||
+                    new Date(channel?.updated).getTime().toString() + '0000',
+                } as ChannelMetaData;
+                newMetadata[channel?.id] = formatChannelMetaData(
+                  channelCustom,
+                  isDistributor
+                );
+              }
             });
 
-            if (response.next !== nextPageTokenRef.current) {
-              nextPageTokenRef.current = response.next;
-            } else {
-              hasNextPage = false;
-            }
+            return newMetadata;
+          });
+
+          if (response.next !== nextPageTokenRef.current) {
+            nextPageTokenRef.current = response.next;
           } else {
             hasNextPage = false;
           }
-        } catch (error) {
-          console.error('Error fetching channel metadata:', error);
+        } else {
           hasNextPage = false;
         }
+      } catch (error) {
+        console.error('Error fetching channel metadata:', error);
+        hasNextPage = false;
       }
+      // }
     },
     [uuid]
   );

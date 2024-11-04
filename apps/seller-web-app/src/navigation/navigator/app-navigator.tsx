@@ -82,7 +82,7 @@ const AppNavigator: React.FC = () => {
     if (userId) pubnub.setUUID(userId);
   }, [userId]);
 
-  usePubnubListener();
+  // usePubnubListener();
   const { unreadMessages } = useGetUnreadMessageCount(
     selectedPrincipalAccount?.principalWorkspaceId || workspaceId || ''
   );
@@ -280,17 +280,17 @@ const AppNavigator: React.FC = () => {
       ) : (
         <Routes>
           <Route
-                key={ALL_ROUTES.SALES_TEAM_ACTIVITY_MEMBER_DETAILS.path}
-                path={ALL_ROUTES.SALES_TEAM_ACTIVITY_MEMBER_DETAILS.path}
-                element={
-                  <BaseLayout
-                    component={permissions(
-                      ['product_read'],
-                      SalesMemberDetailsFromReportScreen
-                    )}
-                  />
-                }
+            key={ALL_ROUTES.SALES_TEAM_ACTIVITY_MEMBER_DETAILS.path}
+            path={ALL_ROUTES.SALES_TEAM_ACTIVITY_MEMBER_DETAILS.path}
+            element={
+              <BaseLayout
+                component={permissions(
+                  ['product_read'],
+                  SalesMemberDetailsFromReportScreen
+                )}
               />
+            }
+          />
           {settingsRoutes.map((route) => (
             <Route
               key={route.value}
@@ -557,5 +557,7 @@ const permissionWrapper = (
 
   return <Children />;
 };
+
+// AppNavigator.whyDidYouRender = true;
 
 export default AppNavigator;

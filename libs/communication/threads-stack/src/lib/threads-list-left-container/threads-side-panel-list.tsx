@@ -18,6 +18,8 @@ import {
   getIssueThreads,
   getGroupThreads,
   getAppliedThreadsFilter,
+  updateCurrentThreadListData,
+  getCurrentThreadListData,
 } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import {
@@ -26,6 +28,7 @@ import {
 } from '@zonofi/chats-common';
 import { isEmpty, isUndefined } from 'lodash';
 import { List } from 'react-virtualized';
+import { List as MuiList } from '@mui/material';
 
 interface ThreadsSidePanelListProps {
   selectedIds: string[];
@@ -136,6 +139,7 @@ const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
   const fetchChannelDetails = () => {
     getChannelDetails(currentChannelId);
   };
+  const currentThreadListData = useAppSelector(getCurrentThreadListData);
 
   const dataToDisplay = useMemo(() => {
     if (selectedIds?.filter((i) => i !== 'all')?.length > 0) {
@@ -151,6 +155,21 @@ const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
         appliedFilters?.filteredChannels?.includes(i?.id)
       );
     }
+
+    threadData.sort(
+      (a, b) =>
+        Number(b.latestMessageTimeToken || '0') -
+        Number(a.latestMessageTimeToken || '0')
+    ).length !== currentThreadListData.length &&
+      dispatch(
+        updateCurrentThreadListData(
+          threadData.sort(
+            (a, b) =>
+              Number(b.latestMessageTimeToken || '0') -
+              Number(a.latestMessageTimeToken || '0')
+          )
+        )
+      );
     return threadData;
   }, [
     selectedIds,
@@ -224,20 +243,31 @@ const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
       </span>
     </div>
   ) : (
-    <List
-      width={400}
-      height={WINDOW_HEIGHT}
-      rowCount={10000}
-      rowHeight={ITEM_HEIGHT}
-      rowRenderer={rowRenderer}
-      overscanRowCount={5}
-      style={{ overflowY: 'scroll' }}
-      containerStyle={{ overflowY: 'scroll' }}
-      className="threads-side-panel-list"
-    />
+    // <List
+    //   width={400}
+    //   height={WINDOW_HEIGHT}
+    //   rowCount={10000}
+    //   rowHeight={ITEM_HEIGHT}
+    //   rowRenderer={rowRenderer}
+    //   overscanRowCount={5}
+    //   style={{ overflowY: 'scroll' }}
+    //   containerStyle={{ overflowY: 'scroll' }}
+    //   className="threads-side-panel-list"
+    // />
+    <MuiList className="threads-side-panel-list">
+      {dataToDisplay
+        .sort(
+          (a, b) =>
+            Number(b.latestMessageTimeToken || '0') -
+            Number(a.latestMessageTimeToken || '0')
+        )
+        .map((tab, index) => (
+          <ThreadsTab key={tab.id} tab={tab} />
+        ))}
+    </MuiList>
   );
 };
 //@ts-ignore
-ThreadsSidePanelList.whyDidYouRender = true;
+// ThreadsSidePanelList.whyDidYouRender = true;
 
 export { ThreadsSidePanelList };
