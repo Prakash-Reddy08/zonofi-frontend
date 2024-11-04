@@ -1,13 +1,12 @@
 import { SiftScreenEnum } from '../filter';
 import { InvoiceStatusEnum, OrderStatusEnum } from '../helpers';
 
-
 export enum BusinessMetricsEnum {
-  TOTAL_REVENUE = "totalRevenue",
-  NO_OF_ORDERS_CONFIRMED = "noOfOrdersConfirmed",
-  NO_OF_INVOICES_SENT = "noOfInvoicesSent",
-  TOTAL_OUTSTANDING = "totalOutstanding",
-  TOTAL_PAYMENTS_RECEIVED = "totalPaymentsReceived",
+  TOTAL_REVENUE = 'totalRevenue',
+  NO_OF_ORDERS_CONFIRMED = 'noOfOrdersConfirmed',
+  NO_OF_INVOICES_SENT = 'noOfInvoicesSent',
+  TOTAL_OUTSTANDING = 'totalOutstanding',
+  TOTAL_PAYMENTS_RECEIVED = 'totalPaymentsReceived',
 }
 
 export interface ReportsLoginResponse {
@@ -1094,11 +1093,11 @@ export interface BusinessSummaryReportResponse {
     prevDateRange: string;
     prevValue: number;
   }[];
-  currtotal: number;
+  currTotal: number;
   prevTotal: number;
-  percentageChange: number;
+  percentageIncrease: number;
   updatedAt: string;
-  avgValue: string;
+  avgTotal: number;
 }
 
 export interface BusinessSummaryReportRequest {
@@ -1110,4 +1109,47 @@ export interface BusinessSummaryReportRequest {
   filters?: {
     categoryIds?: [];
   };
+}
+
+export interface UserKpis {
+  kpi_id: string;
+  kpi_name: string;
+  pinned: boolean;
+}
+
+export interface KpiListResponse {
+  user_kpis: UserKpis[];
+}
+export interface KpiListRequest {
+  sellerWorkspaceId: string;
+  userId: string;
+}
+
+export interface ModifyKpisResponse {}
+export interface ModifyKpisRequest {
+  sellerWorkspaceId: string;
+  userId: string;
+  body: KpiListResponse;
+}
+
+export interface KpiDetailsResponse {
+  kpi_id: string,
+  kpi_name:string, 
+  kpi_description:string,
+  kpi_value:number, 
+  comparision_percent: number | null
+}
+export interface KpiDetailsRequest {
+  sellerWorkspaceId: string;
+  body:  {
+    kpi_id: string;
+    startDate: string;
+    endDate:  string;
+    isCompare: boolean;
+    filters?: {
+        category_ids?: string[];
+        product_ids?: string[];
+        zipcodes?: string[];
+    };
+  }
 }
