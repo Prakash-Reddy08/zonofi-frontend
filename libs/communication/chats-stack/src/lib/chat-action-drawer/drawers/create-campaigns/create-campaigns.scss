@@ -55,7 +55,7 @@ main.empty-container {
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    height: 85vh;
+    flex: 1;
     .heading {
       color: #1d1d22;
       line-height: 21px;
@@ -225,10 +225,13 @@ main.create-campaign-container {
     background-color: #ffffff;
     border: 1px solid #dfe0e0;
     border-radius: 8px;
-    height: 84vh;
-    min-height: 640px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
     margin-left: 16px;
     margin-right: 16px;
+    overflow: hidden;
+
     .header-section {
       height: 48px;
       display: flex;
@@ -258,6 +261,11 @@ main.create-campaign-container {
       }
     }
     .product-list-section {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      overflow: auto;
+
       .product-list-header {
         display: flex;
         flex-direction: row;
@@ -322,17 +330,18 @@ main.create-campaign-container {
         }
       }
       .products-list {
-        height: 72vh;
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+        overflow: auto;
       }
     }
 
     .content-section {
       padding: 32px;
-      overflow-y: scroll;
-      height: 70vh;
-      @media all and (max-height: 638px) {
-        height: 60vh;
-      }
+      flex: 1;
+      overflow: auto;
+      
       .content-container {
         display: flex;
         justify-content: space-between;
@@ -494,7 +503,6 @@ main.create-campaign-container {
     }
   }
   .footer-container {
-    height: 52px;
     border-width: 0px;
     border-top-width: 1px;
     border-top-color: #dfe0e0;
@@ -503,10 +511,9 @@ main.create-campaign-container {
     display: flex;
     justify-content: flex-end;
     align-items: center;
-    position: absolute;
     width: 100%;
-    top: 93.5vh;
     z-index: 200;
+    padding: 10px 0;
     .footer-left-content {
       font-size: 14px;
       margin-left: 20px;

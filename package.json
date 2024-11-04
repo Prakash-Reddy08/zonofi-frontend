@@ -302,7 +302,7 @@
     "react-virtualized": "^9.22.5",
     "react-zoom-pan-pinch": "^3.6.1",
     "reactjs-popup": "^2.0.6",
-    "recharts": "^2.1.16",
+    "recharts": "^2.13.0",
     "redux": "^4.2.0",
     "redux-flipper": "^2.0.2",
     "redux-persist": "^6.0.0",

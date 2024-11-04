@@ -874,10 +874,13 @@ export interface getProductsDetailsResponse {
 }
 
 export interface ProductVariantAttribute {
+  expiryDate?: string;
+  MRP?: number;
+  PTR?: number;
   id: string;
   createdDate: string;
   updatedDate: string;
-  productVariantId: string;
+  productVariantId: number;
   ean: string;
   erpId: string;
   vairantCode: string;

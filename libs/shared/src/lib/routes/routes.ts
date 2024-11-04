@@ -542,6 +542,9 @@ export const PERMISSIONS_LIST = {
   PRICE_LIST: {
     permission: [],
   },
+  CAMPAIGNS: {
+    permissions: [],
+  }
   // PRINCIPAL SETTINGS CASES
 };
 

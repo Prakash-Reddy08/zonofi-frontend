@@ -284,3 +284,8 @@ export interface Tags {
 }
 
 export type PaymentMode = 'Cash' | 'Cheque' | 'UPI';
+
+export interface MediaFile {
+  path: string;
+  type: string;
+}
