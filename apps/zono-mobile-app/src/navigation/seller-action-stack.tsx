@@ -1,24 +1,27 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import {
+  withAddProductProvider,
+  ZONOAPPROUTES
+} from '@zonofi/zono-app';
 import React from 'react';
 import {
+  AddProductScreen,
+  CollectPaymentScreen,
+  CreateNewCampaignScreen,
   ListScreen,
-  PreviewScreen,
   ListSearchScreen,
+  OrderProcessScreen,
   PaymentAddQRScreen,
+  PaymentConfirmationScreen,
   PaymentFromInvoicesScreen,
   PaymentRequestScreen,
-  UploadInvoiceScreen,
-  OrderProcessScreen,
-  SendLedgerScreen,
-  SendCampaignScreen,
-  CreateNewCampaignScreen,
+  PreviewScreen,
   PriceListScreen,
   PriceListSearchScreen,
-  CollectPaymentScreen,
-  PaymentConfirmationScreen,
-  AddProductScreen,
+  SendCampaignScreen,
+  SendLedgerScreen,
+  UploadInvoiceScreen,
 } from '../screens';
-import { ZONOAPPROUTES } from '@zonofi/zono-app';
 import { SellerActionStackParamList } from './stack-param-list';
 
 const Stack = createNativeStackNavigator<SellerActionStackParamList>();
@@ -71,16 +74,7 @@ export const SellerActionStack: React.FC<SellerActionStackProps> = () => {
         component={SendLedgerScreen}
         options={{ headerShown: false }}
       />
-      <Stack.Screen
-        name={ZONOAPPROUTES.PRICE_LIST_SCREEN}
-        component={PriceListScreen}
-        options={{ headerShown: false }}
-      />
-      <Stack.Screen
-        name={ZONOAPPROUTES.PRICE_LIST_SEARCH_SCREEN}
-        component={PriceListSearchScreen}
-        options={{ headerShown: false }}
-      />
+
       <Stack.Screen
         name={ZONOAPPROUTES.SEND_CAMPAIGN_LIST_SCREEN}
         component={SendCampaignScreen}
@@ -102,8 +96,18 @@ export const SellerActionStack: React.FC<SellerActionStackProps> = () => {
         options={{ headerShown: false }}
       />
       <Stack.Screen
+        name={ZONOAPPROUTES.PRICE_LIST_SCREEN}
+        component={withAddProductProvider(PriceListScreen)}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name={ZONOAPPROUTES.PRICE_LIST_SEARCH_SCREEN}
+        component={withAddProductProvider(PriceListSearchScreen)}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
         name={ZONOAPPROUTES.ADD_PRODUCT_SCREEN}
-        component={AddProductScreen}
+        component={withAddProductProvider(AddProductScreen)}
         options={{ headerShown: false }}
       />
     </Stack.Navigator>

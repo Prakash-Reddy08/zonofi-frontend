@@ -10,6 +10,7 @@ import {
   Strings,
   Text,
   TopHeader,
+  useAddProductContext,
   valueRequired,
 } from '@zonofi/zono-app';
 import React from 'react';
@@ -239,23 +240,12 @@ const Footer: React.FC<FooterProps> = ({ screen, onUpdateSwipeScreen }) => (
 );
 
 interface ProductInfoFormProps {}
-interface ProductInfo {
-  productTitle: string;
-  description: string;
-  price: string;
-  category: string;
-}
 
 const ProductInfoForm: React.FC<ProductInfoFormProps> = () => {
-  const [productInfo, setProductInfo] = React.useState<ProductInfo>({
-    productTitle: '',
-    description: '',
-    price: '',
-    category: '',
-  });
+  const { product, setProduct } = useAddProductContext();
 
   const onUpdateProductInfo = (key: string, value: string) => {
-    setProductInfo((prev) => ({
+    setProduct((prev) => ({
       ...prev,
       [key]: value,
     }));
@@ -264,7 +254,7 @@ const ProductInfoForm: React.FC<ProductInfoFormProps> = () => {
     const items: any[] = [
       {
         type: 'text',
-        key: 'productTitle',
+        key: 'title',
         label: 'Product Title*',
         validationRules: [valueRequired],
       },
@@ -293,6 +283,7 @@ const ProductInfoForm: React.FC<ProductInfoFormProps> = () => {
     ];
     return items;
   }, []);
+
   return (
     <View style={[globalStyles.gap16]}>
       <View
@@ -308,7 +299,7 @@ const ProductInfoForm: React.FC<ProductInfoFormProps> = () => {
         {inputs.map((inputProps) => (
           <AnimatedTextInput
             {...inputProps}
-            value={productInfo?.[inputProps.key]}
+            value={product?.[inputProps.key]}
             onChangeText={(text) => {
               const changedText =
                 inputProps?.key === 'invoiceAmount'
