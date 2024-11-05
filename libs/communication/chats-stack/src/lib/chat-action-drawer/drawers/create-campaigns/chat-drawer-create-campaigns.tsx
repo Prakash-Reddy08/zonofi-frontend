@@ -782,7 +782,6 @@ export const ChatDrawerForCreateCampaign: React.FC<
         display: 'popup',
         method: 'share',
         href: 'https://app-qa.zono.digital/admin/thread',
-        quote: `${title} - ${description}`,
       },
       function (response: any) {
         if (response && !response.error_message) {
@@ -1379,7 +1378,10 @@ export const ChatDrawerForCreateCampaign: React.FC<
                     name="description"
                     content={description || 'Default description'}
                   />
-                  <meta property="og:url" content="https://google.com" />
+                  <meta
+                    property="og:url"
+                    content="https://app-qa.zono.digital/admin/thread"
+                  />
                   <meta property="og:type" content="website" />
                   <meta
                     property="og:title"
@@ -1394,7 +1396,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
                   <meta property="og:quote" content={'quote description'} />
                   <meta property="og:hashtag" content={'#defaultHashtag'} />
                 </Helmet>
-                <button onClick={shareOnFacebook}>Share on Facebook</button>
+                <button onClick={shareOnFacebook}>Share</button>
               </div>
             </div>
           )
