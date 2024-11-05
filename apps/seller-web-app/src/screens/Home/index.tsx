@@ -123,29 +123,38 @@ export const HomeLayout = () => {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const shareOnFacebook = () => {
     //@ts-ignore
-    if (FB) {
-      //@ts-ignore
-      FB.ui(
-        {
-          display: 'popup',
-          method: 'share',
-          href: 'https://google.com',
-        },
-        function (response: any) {
-          if (response && !response.error_message) {
-            console.log('Post was shared');
-          } else {
-            console.log('Error while sharing');
-          }
+    window.FB.login(
+      (response) => {
+        if (response.authResponse) {
+          console.log('Logged in!', response);
+          // After successful login, proceed to post
+          postToFeedWithLink();
+        } else {
+          console.log('User cancelled login or did not fully authorize.');
         }
-      );
-    }
-
-    // const shareUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(
-    //   urlll
-    // )}&quote=${encodeURIComponent(description)}`;
-    // window.open(shareUrl, '_blank', 'width=600,height=400');
+      },
+      { scope: 'publish_to_groups,pages_manage_posts' }
+    );
   };
+
+  const postToFeedWithLink = () => {
+    const link = 'https://app-qa.zono.digital/admin/thread'; // Replace with the actual URL containing Open Graph tags
+    const message = 'Check out this amazing content!'; // Custom message to be included with the post
+    //@ts-ignore
+    window.FB.api('/me/feed', 'POST', { link, message }, (response) => {
+      if (response && !response.error) {
+        console.log('Post successfully created:', response);
+      } else {
+        console.error('Error posting to feed:', response.error);
+      }
+    });
+  };
+
+  // const shareUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(
+  //   urlll
+  // )}&quote=${encodeURIComponent(description)}`;
+  // window.open(shareUrl, '_blank', 'width=600,height=400');
+  // };
 
   // useEffect(() => {
   //   if (!window.FB2) {
@@ -184,7 +193,7 @@ export const HomeLayout = () => {
 
   return (
     <Suspense fallback={<div>Loading...</div>}>
-      <button onClick={shareOnFacebook}>Share on Facebook</button>
+      
 
       {userType === 'distributor' ? (
         <LazyLoadedZonoDigitalHome />
