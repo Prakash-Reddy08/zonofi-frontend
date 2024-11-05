@@ -1,0 +1,109 @@
+.zo-ai-cockpit-root {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  background-color: #fff;
+  border: 1px solid #c9ccd680;
+  border-radius: 8px;
+  backdrop-filter: blur(50px);
+  -webkit-backdrop-filter: blur(50px);
+  padding: 30px 24px 24px;
+  margin-top: 17px;
+  .zo-ai-cockpit-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    .zo-ai-cockpit-heading {
+      font-size: 18px;
+      color: #151515;
+      line-height: 24px;
+    }
+    .zo-ai-cockpit-filters {
+      display: flex;
+      align-items: center;
+      .filter-selection {
+        border: 1px solid #dcdfe4;
+        width: 94px;
+        height: 36px;
+        margin-left: 24px;
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        border-radius: 4px;
+        margin-right: 16px;
+        .filter-selection-heading {
+          margin-left: 10px;
+          line-height: 24px;
+        }
+      }
+    }
+  }
+  .zo-ai-cockpit {
+    display: flex;
+    flex-wrap: wrap;
+    width: 100%;
+    gap: 4px;
+    .align-center {
+      align-items: center;
+      justify-content: center;
+    }
+    .kpi-summary-card {
+      height: 104px;
+      width: 210px;
+      display: flex;
+      flex-direction: column;
+      padding: 16px;
+      border-radius: 4px;
+      margin-right: 12px;
+      background-color: #dcf0fb;
+      .kpi-summary-card-header {
+        color: #6a6a6a;
+        font-size: 14px;
+        line-height: 20px;
+        min-height: 40px;
+      }
+      .kpi-summary-card-content {
+        margin-top: 8px;
+        display: flex;
+        align-items: center;
+      }
+      .add-kpi-button {
+        width: 24px;
+        height: 24px;
+        border: 3px solid #32a7e8;
+        border-radius: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        .add-kpi-button-text {
+          color: #32a7e8;
+          font-size: 24px;
+          margin-bottom: 5px;
+        }
+      }
+      .add-kpi-text{
+        font-size: 10px;
+        margin-top: 8px;
+      }
+    }
+  }
+}
+
+.select-kpi-right-container {
+  display: flex;
+  align-items: center;
+  
+}
+
+.select-kpi-label {
+  font-size: 12px;
+  margin-left: 4px;
+}
+
+.select-kpi{
+  justify-content: space-between!important;
+}

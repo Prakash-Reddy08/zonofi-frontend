@@ -244,6 +244,11 @@ import { ReactComponent as CampaignIcon } from './svgs/campaign1.svg';
 import { ReactComponent as ApprovalIcon } from './svgs/approval-icon.svg';
 import { ReactComponent as OutlineWarning } from './svgs/outlined-warning.svg';
 import MertricsIcon from './svgs/metrics-icon.svg';
+import KPIIcon from "./svgs/kpi.svg"
+import PinnedIcon from "./svgs/pinned.svg";
+import UnPinnedIcon from "./svgs/un-pinned.svg";
+import TrendingUpIcon from "./svgs/ic-trending-up.svg";
+import TrendingDownIcon from "./svgs/ic-trending-down.svg";
 
 export const SHARED_PNGS = {
   DefaultSize: DefaultSize,
@@ -487,5 +492,10 @@ export const SHARED_SVGS = {
   DeactivateIcon,
   ExecuteIcon,
   Notification,
-  MertricsIcon
+  MertricsIcon,
+  KPIIcon,
+  PinnedIcon,
+  UnPinnedIcon,
+  TrendingUpIcon,
+  TrendingDownIcon
 };
