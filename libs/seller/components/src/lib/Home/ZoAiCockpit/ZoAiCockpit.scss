@@ -90,6 +90,27 @@
         margin-top: 8px;
       }
     }
+  };
+  .zo-ai-analysis {
+    display: flex;
+    flex-direction: column;
+      .zo-ai-analysis-header {
+        display: flex;
+        align-items: center;
+        .zo-ai-analysis-header-icon {
+          width: 16px;
+          height: 16px;
+          margin-right: 8px;
+        }
+      }
+      .zo-ai-analysis-description {
+        margin-top: 12px;
+        background-color: #F7F8F9;
+        border: 1px solid #C9CCD680;
+        border-radius: 8px;
+        height: 104px;
+        padding: 16px;
+      }
   }
 }
 
@@ -107,3 +128,4 @@
 .select-kpi{
   justify-content: space-between!important;
 }
+
