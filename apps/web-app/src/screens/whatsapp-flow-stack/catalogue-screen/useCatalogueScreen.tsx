@@ -430,6 +430,14 @@ export const useCatalogueScreen = () => {
       const productsToAdd: CatalogListData[] =
         listProductsAPIResponse?.data?.products?.map((item) => {
           const product = item?.productVariants?.[0];
+          const disc = Number(product?.promotions[0]?.discount);
+
+          let discountedPrice;
+          if (disc) {
+            const orgPrice = product?.price / 100;
+            const discAmt = (orgPrice / 100) * disc;
+            discountedPrice = orgPrice - discAmt;
+          }
           return {
             name: product?.name,
             productVariantId: product?.productVariantId,
@@ -441,6 +449,8 @@ export const useCatalogueScreen = () => {
             isAddedToCart: false,
             addedQty: null,
             lineInOrder: undefined,
+            promotions: product?.promotions,
+            discountedPrice: discountedPrice,
           };
         });
       if (selectedCategories?.length === 0) {

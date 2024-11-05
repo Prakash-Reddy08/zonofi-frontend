@@ -317,7 +317,7 @@ const OrderEditScreenLayout: React.FC<Props> = ({
 
                         <span
                           style={{
-                            color: '#091E42',
+                            color: '#8590a2',
                             ...theme.fontConfig.condensedSemiBold,
                             fontSize: 14,
                             textDecorationLine:
