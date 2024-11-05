@@ -1,6 +1,14 @@
 import { SiftScreenEnum } from '../filter';
 import { InvoiceStatusEnum, OrderStatusEnum } from '../helpers';
 
+export enum BusinessMetricsEnum {
+  TOTAL_REVENUE = 'totalRevenue',
+  NO_OF_ORDERS_CONFIRMED = 'noOfOrdersConfirmed',
+  NO_OF_INVOICES_SENT = 'noOfInvoicesSent',
+  TOTAL_OUTSTANDING = 'totalOutstanding',
+  TOTAL_PAYMENTS_RECEIVED = 'totalPaymentsReceived',
+}
+
 export interface ReportsLoginResponse {
   status: boolean;
   message: string;
@@ -1076,4 +1084,74 @@ export interface SupplyTrackerReportDownloadRequest {
 export interface SupplyTrackerReportDownloadOrderBy {
   column: string;
   order: string;
+}
+
+export interface BusinessSummaryReportResponse {
+  data: {
+    currDateRange: string;
+    currValue: number;
+    prevDateRange: string;
+    prevValue: number;
+  }[];
+  currTotal: number;
+  prevTotal: number;
+  percentageIncrease: number;
+  updatedAt: string;
+  avgTotal: number;
+}
+
+export interface BusinessSummaryReportRequest {
+  startDate: string;
+  endDate: string;
+  sellerWorkspaceId: string;
+  compare: boolean;
+  report: string;
+  filters?: {
+    categoryIds?: [];
+  };
+}
+
+export interface UserKpis {
+  kpi_id: string;
+  kpi_name?: string;
+  pinned: boolean;
+}
+
+export interface KpiListResponse {
+  user_kpis: UserKpis[];
+}
+export interface KpiListRequest {
+  sellerWorkspaceId: string;
+  userId: string;
+}
+
+export interface ModifyKpisResponse {}
+export interface ModifyKpisRequest {
+  sellerWorkspaceId: string;
+  userId: string;
+  body: KpiListResponse;
+}
+
+export interface KpiDetailsResponse {
+  kpi_id: string,
+  kpi_name:string, 
+  kpi_description:string,
+  kpi_value:number, 
+  comparision_percent: number | null,
+  color_code: string;
+  isAbs: boolean;
+}
+export interface KpiDetailsRequest {
+  sellerWorkspaceId: string;
+  body:  {
+    kpi_id: string;
+    startDate: string;
+    endDate:  string;
+    isCompare: boolean;
+    filters?: {
+        category_ids?: string[];
+        product_ids?: string[];
+        zipcodes?: string[];
+    };
+  }
 }

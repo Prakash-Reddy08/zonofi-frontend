@@ -88,6 +88,8 @@ export interface Location {
   GSTNumber?: string;
   PAN?: string;
   state?: string;
+  stateName?: string;
+  stateCode?: string;
   postalCode: string;
   isDefault?: boolean;
   numberOfCustomers?: number;

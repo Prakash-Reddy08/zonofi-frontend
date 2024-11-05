@@ -28,7 +28,7 @@ import {
   MappingStatusTag,
   TextPair,
   confirmModalDataProduct,
-} from '../common';
+} from '@zonofi/seller-components';
 import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import { getFormattedAmount } from '@zonofi/common';
 

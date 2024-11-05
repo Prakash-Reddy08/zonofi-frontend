@@ -18,8 +18,11 @@ import {
   ErpFileUploadRequest,
   ErpUploadBatchDetailsRequest,
   ErpUploadBatchDetailsResponse,
+  GetErpColumnMappingRequest,
+  GetErpColumnMappingResponse,
   ListErpUploadsRequest,
   ListErpUploadsResponse,
+  UpdateColumnMappingRequest,
 } from './model';
 
 export const bulkImportApi = Api.injectEndpoints({
@@ -54,7 +57,7 @@ export const bulkImportApi = Api.injectEndpoints({
           url: `mdm-integration/uploadbatch/details/${arg?.uploadBatchId}`,
           method: 'POST',
           params: arg?.params,
-          body: arg?.body
+          body: arg?.body,
         };
       },
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
@@ -178,6 +181,26 @@ export const bulkImportApi = Api.injectEndpoints({
         };
       },
     }),
+    updateColumnMapping: builder.mutation<any, UpdateColumnMappingRequest>({
+      query(arg) {
+        return {
+          url: `mdm-integration/erp-columns-mapping/${arg?.erpCode}/${arg?.workspaceId}`,
+          method: 'POST',
+          body: arg?.body,
+        };
+      },
+    }),
+    getErpColumnMapping: builder.mutation<
+      GetErpColumnMappingResponse,
+      GetErpColumnMappingRequest
+    >({
+      query(arg) {
+        return {
+          url: `mdm-integration/erp-columns-mapping/${arg?.erpCode}/${arg?.workspaceId}/${arg?.selectedEntity}`,
+          method: 'POST',
+        };
+      },
+    }),
   }),
 });
 
@@ -190,4 +213,6 @@ export const {
   useErpUploadBatchDetailsMutation,
   useErpUploadBatchUpdateMutation,
   useDownloadErpUploadedFileMutation,
+  useUpdateColumnMappingMutation,
+  useGetErpColumnMappingMutation,
 } = bulkImportApi;

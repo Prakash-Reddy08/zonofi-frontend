@@ -54,7 +54,7 @@ export const useGetChannelDetails = (props: GetChannelDetailsProps) => {
           if (data?.customerId) {
             fetchCustomer({
               workspaceId,
-              inviteIds: [data?.customerId],
+              inviteId: [data?.customerId],
             });
           }
           onSuccess && onSuccess(data);
