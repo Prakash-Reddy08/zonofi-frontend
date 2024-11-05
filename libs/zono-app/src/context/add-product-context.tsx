@@ -5,12 +5,14 @@ interface AddProduct {
   description: string;
   price: string;
   category: string;
-  images: string[];
-  banners: string[];
 }
 
 interface FormContextType {
   product: AddProduct;
+  images: string[];
+  banners: string[];
+  setImages: Dispatch<SetStateAction<string[]>>;
+  setBanners: Dispatch<SetStateAction<string[]>>;
   setProduct: Dispatch<SetStateAction<AddProduct>>;
 }
 
@@ -20,9 +22,11 @@ const initialFormData = {
     description: '',
     price: '',
     category: '',
-    images: [],
-    banners: [],
   },
+  images: [],
+  banners: [],
+  setImages: () => {},
+  setBanners: () => {},
   setProduct: () => {}, // Placeholder function
 };
 
@@ -36,9 +40,13 @@ const AddProductProvider = ({ children }: AddProductProviderProps) => {
   const [product, setProduct] = React.useState(
     initialFormData.product as AddProduct
   );
+  const [images, setImages] = React.useState<string[]>([]);
+  const [banners, setBanners] = React.useState<string[]>([]);
 
   return (
-    <AddProductContext.Provider value={{ product, setProduct }}>
+    <AddProductContext.Provider
+      value={{ product, images, banners, setImages, setBanners, setProduct }}
+    >
       {children}
     </AddProductContext.Provider>
   );

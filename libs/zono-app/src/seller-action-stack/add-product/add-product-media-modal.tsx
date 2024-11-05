@@ -4,23 +4,31 @@ import {
   useBottomSheetDynamicSnapPoints,
 } from '@gorhom/bottom-sheet';
 import { CameraRoll } from '@react-native-camera-roll/camera-roll';
+import { FlashList } from '@shopify/flash-list/src';
+import { useGetMediaActions } from '@zonofi/chats-native';
 import React from 'react';
 import { Image, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { DocumentPickerResponse } from 'react-native-document-picker';
 import Icon from 'react-native-easy-icon';
+import { Image as CropRectImage } from 'react-native-image-crop-picker';
 import { Divider } from 'react-native-paper';
+import { v4 as uuidv4 } from 'uuid';
 import { SVGS } from '../../assets';
 import { BottomSheetModalWrapper, Text } from '../../common';
 import { ACTUAL_WIDTH, Strings } from '../../constants';
+import { useAddProductContext } from '../../context';
 import { colors, globalStyles } from '../../styles';
-import { FlashList } from '@shopify/flash-list/src';
-import { v4 as uuidv4 } from 'uuid';
+
 interface Props {}
-interface PhotoProps {
+interface AddProductImg {
   id: string;
   uri?: string;
-  isEmpty?: boolean;
   isSelected?: boolean;
 }
+interface PhotoProps extends AddProductImg {
+  isEmpty?: boolean;
+}
+
 export const AddProductMediaModal = React.forwardRef<BottomSheetModal, Props>(
   (props, ref) => {
     const snapPoints = React.useMemo(() => ['CONTENT_HEIGHT'], []);
@@ -30,6 +38,7 @@ export const AddProductMediaModal = React.forwardRef<BottomSheetModal, Props>(
       animatedContentHeight,
       handleContentLayout,
     } = useBottomSheetDynamicSnapPoints(snapPoints);
+    const { images, setImages } = useAddProductContext();
     const [galleryPhotos, setGalleryPhotos] = React.useState<PhotoProps[]>([
       {
         id: uuidv4(),
@@ -40,6 +49,24 @@ export const AddProductMediaModal = React.forwardRef<BottomSheetModal, Props>(
     const onUpdateGalleryPhotos = (photos: PhotoProps[]) => {
       setGalleryPhotos(photos);
     };
+
+    const onClose = () => {
+      ref?.current?.dismiss();
+    };
+    const onUploadPic = async (media: CropRectImage) => {
+      onClose();
+
+      setImages((prev) => [...prev, media.path]);
+    };
+    const onUploadDoc = async (response: DocumentPickerResponse[]) => {
+      onClose();
+      setImages((prev) => [...prev, response?.[0]?.uri]);
+    };
+    const { onCameraOpen, onGalleryOpen, onDocumentOpen } = useGetMediaActions({
+      onUploadPic,
+      onUploadDoc,
+      onClose: onClose,
+    });
     const fetchPhotos = async () => {
       try {
         const photos = await CameraRoll.getPhotos({
@@ -62,28 +89,24 @@ export const AddProductMediaModal = React.forwardRef<BottomSheetModal, Props>(
       {
         name: 'Photo camera',
         icon: <SVGS.CameraBlack />,
-        onPress: fetchPhotos,
+        onPress: onCameraOpen,
       },
-      {
-        name: 'Video camera',
-        icon: <SVGS.MediaVideo />,
-        onPress: fetchPhotos,
-      },
+      // {
+      //   name: 'Video camera',
+      //   icon: <SVGS.MediaVideo />,
+      //   onPress: () => {},
+      // },
       {
         name: 'Media files',
         icon: <SVGS.MediaFile />,
-        onPress: fetchPhotos,
+        onPress: onDocumentOpen,
       },
-      {
-        name: 'Youtube or other video URL',
-        icon: <SVGS.LinkBlack />,
-        onPress: fetchPhotos,
-      },
+      // {
+      //   name: 'Youtube or other video URL',
+      //   icon: <SVGS.LinkBlack />,
+      //   onPress: () => {},
+      // },
     ];
-
-    const onClose = () => {
-      ref?.current?.dismiss();
-    };
 
     React.useEffect(() => {
       fetchPhotos();
@@ -158,6 +181,7 @@ export const AddProductMediaModal = React.forwardRef<BottomSheetModal, Props>(
           <GalleryContainer
             photos={galleryPhotos}
             onUpdateGalleryPhotos={onUpdateGalleryPhotos}
+            onGalleryOpen={onGalleryOpen}
           />
           <View
             style={[
@@ -177,6 +201,7 @@ export const AddProductMediaModal = React.forwardRef<BottomSheetModal, Props>(
                     globalStyles.pL14,
                     globalStyles.pV16,
                   ]}
+                  onPress={action.onPress}
                 >
                   <View
                     style={[globalStyles.flexRowAlCenter, globalStyles.gap8]}
@@ -236,7 +261,6 @@ const ImageBox: React.FC<ImageBox> = ({ photo, onPress }) => {
   return (
     <TouchableOpacity
       activeOpacity={0.7}
-      disabled={photo.isEmpty}
       onPress={() => onPress(photo)}
       style={[
         globalStyles.mL12,
@@ -308,14 +332,16 @@ const ImageBox: React.FC<ImageBox> = ({ photo, onPress }) => {
 interface GalleryContainerProps {
   photos: PhotoProps[];
   onUpdateGalleryPhotos: (photos: PhotoProps[]) => void;
+  onGalleryOpen: () => void;
 }
 const GalleryContainer: React.FC<GalleryContainerProps> = ({
   photos,
   onUpdateGalleryPhotos,
+  onGalleryOpen,
 }) => {
   const onPress = (photo: PhotoProps) => {
     if (photo.isEmpty) {
-      // To Do
+      onGalleryOpen();
     } else {
       const updatedPhotos = photos.map((item) =>
         item.id === photo.id

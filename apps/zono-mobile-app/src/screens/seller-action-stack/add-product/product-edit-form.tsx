@@ -1,0 +1,124 @@
+import {
+  AddProduct,
+  AnimatedTextInput,
+  colors,
+  formatToIndianCurrency,
+  globalStyles,
+  InputKeyboardType,
+  Text,
+  useAddProductContext,
+  valueRequired,
+} from '@zonofi/zono-app';
+import React from 'react';
+import { TouchableOpacity } from 'react-native';
+import { View } from 'react-native';
+import Icon from 'react-native-easy-icon';
+
+interface ProductEditFormProps {}
+
+export const ProductEditForm: React.FC<ProductEditFormProps> = () => {
+  const { product, setProduct } = useAddProductContext();
+
+  const onUpdateProductInfo = (key: string, value: string) => {
+    setProduct((prev) => ({
+      ...prev,
+      [key]: value,
+    }));
+  };
+
+  const inputs = React.useMemo(() => {
+    const items: any[] = [
+      {
+        type: 'text',
+        key: 'title',
+        label: 'Product Title*',
+        validationRules: [valueRequired],
+      },
+      {
+        type: 'text',
+        key: 'description',
+        label: 'Description',
+        multiline: true,
+        numberOfLines: 2,
+        validationRules: [valueRequired],
+      },
+      {
+        type: 'text',
+        key: 'price',
+        label: 'Price',
+        prefix: '₹',
+        keyboardType: InputKeyboardType.NUMBER,
+        validationRules: [valueRequired],
+      },
+      {
+        type: 'text',
+        key: 'category',
+        label: 'Category',
+        validationRules: [valueRequired],
+      },
+    ];
+    return items;
+  }, []);
+
+  return (
+    <View style={[globalStyles.gap16]}>
+      <View
+        style={[
+          globalStyles.gap16,
+          globalStyles.p16,
+          globalStyles.borderRd12,
+          {
+            backgroundColor: colors['lightTheme'].white,
+          },
+        ]}
+      >
+        {inputs.map((inputProps) => (
+          <AnimatedTextInput
+            {...inputProps}
+            value={product?.[inputProps.key as keyof AddProduct]}
+            onChangeText={(text) => {
+              const changedText =
+                inputProps?.key === 'invoiceAmount'
+                  ? formatToIndianCurrency(text)
+                  : text;
+              onUpdateProductInfo(inputProps.key, changedText);
+            }}
+            labelText={globalStyles.ttHovesMedium14.fontFamily}
+            bordercolor={colors['lightTheme'].textSecondary}
+            labeltextColor={colors['lightTheme'].textSecondary}
+            textFontStyle={globalStyles.ttHovesMedium16}
+            checkFocus={false}
+          />
+        ))}
+      </View>
+      <TouchableOpacity
+        style={[
+          globalStyles.flexRowAlCenterJcSpaceBetn,
+          globalStyles.gap16,
+          globalStyles.p16,
+          globalStyles.borderRd12,
+          {
+            backgroundColor: colors['lightTheme'].white,
+          },
+        ]}
+      >
+        <Text
+          style={[
+            globalStyles.ttHovesMedium16,
+            {
+              color: colors['lightTheme'].primaryTextBlack,
+            },
+          ]}
+        >
+          Other details (optional)
+        </Text>
+        <Icon
+          type={'antdesign'}
+          name="right"
+          size={18}
+          color={colors['lightTheme'].midGrey}
+        />
+      </TouchableOpacity>
+    </View>
+  );
+};
