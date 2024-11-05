@@ -301,6 +301,7 @@ const OrderEditScreenLayout: React.FC<Props> = ({
                           display: 'flex',
                           gap: 5,
                           alignItems: 'center',
+                          paddingBottom: 5,
                         }}
                       >
                         <span
@@ -313,15 +314,31 @@ const OrderEditScreenLayout: React.FC<Props> = ({
                         >
                           Price:
                         </span>
+
                         <span
                           style={{
-                            color: '#091E42',
+                            color: '#8590a2',
                             ...theme.fontConfig.condensedSemiBold,
                             fontSize: 14,
+                            textDecorationLine:
+                              lineItem?.newPrice !== lineItem?.price
+                                ? 'line-through'
+                                : 'none',
                           }}
                         >
                           {getFormattedAmount(lineItem?.price)}
                         </span>
+                        {lineItem?.newPrice !== lineItem?.price && (
+                          <span
+                            style={{
+                              color: '#091E42',
+                              ...theme.fontConfig.condensedSemiBold,
+                              fontSize: 14,
+                            }}
+                          >
+                            {getFormattedAmount(lineItem?.newPrice)}
+                          </span>
+                        )}
                       </div>
                     )}
                     {lineItem?.promotionIds?.length !== 0 && (
