@@ -10,6 +10,7 @@ import {
   MessageActionType,
   MessageEnvelope,
 } from '@zonofi/common';
+import { OrderedMap } from 'immutable';
 
 export const MESSAGE_FEATURE_KEY = 'msgData';
 
@@ -22,7 +23,7 @@ interface SelectedMessageAction {
 export interface MsgState {
   messages: { [channel: string]: MessageEnvelope[] };
   msgPagination: { [channel: string]: boolean };
-  unreadMessageCount: Record<string, UnreadMessageCount>;
+  unreadMessageCount: OrderedMap<string, UnreadMessageCount>;
   hasUnreadMessage: { channel: boolean; thread: boolean };
   chatActionDrawer: ActionDrawer;
   scrollToBottom: boolean;
@@ -33,7 +34,7 @@ export interface MsgState {
 export const initialMsgState: MsgState = {
   messages: {},
   msgPagination: {},
-  unreadMessageCount: {},
+  unreadMessageCount: OrderedMap<string, UnreadMessageCount>(),
   hasUnreadMessage: { channel: false, thread: false },
   chatActionDrawer: {
     open: false,
@@ -130,11 +131,13 @@ export const msgSlice = createSlice({
       action: PayloadAction<Record<string, Partial<UnreadMessageCount>>>
     ) {
       const { payload } = action;
-      const unreadMessageCount = { ...state.unreadMessageCount };
+      const unreadMessageCount = OrderedMap(
+        state.unreadMessageCount
+      ).toObject();
 
       Object.entries(payload).forEach(([chId, data]) => {
         if (!chId.includes('inbound_v1')) {
-          const oldData = unreadMessageCount?.[chId] || { count: 0, type: '' };
+          const oldData = unreadMessageCount[chId] || { count: 0, type: '' };
           unreadMessageCount[chId] = oldData
             ? { ...oldData, ...data }
             : ({ ...data } as UnreadMessageCount);
@@ -148,7 +151,7 @@ export const msgSlice = createSlice({
         (x) => x.type === 'thread' && x.count > 0
       ).length;
 
-      state.unreadMessageCount = unreadMessageCount;
+      state.unreadMessageCount = OrderedMap(unreadMessageCount) as any;
       state.hasUnreadMessage = {
         channel: channelUnread !== 0,
         thread: threadUnread !== 0,
@@ -159,7 +162,10 @@ export const msgSlice = createSlice({
       state.msgPagination = {};
     },
     clearUnreadData(state) {
-      state.unreadMessageCount = {};
+      state.unreadMessageCount = OrderedMap<
+        string,
+        UnreadMessageCount
+      >() as any;
       state.hasUnreadMessage = { channel: false, thread: false };
     },
     updateChatActionDrawer(state, action: PayloadAction<ActionDrawer>) {
@@ -223,7 +229,7 @@ export const getUnreadMesssageCount = createSelector(
 export const getChannelUnreadMesssageCount = (channelId: string) =>
   createSelector(
     getMsgSliceState,
-    (state) => state.unreadMessageCount[channelId]?.count || 0
+    (state) => state.unreadMessageCount.get(channelId)?.count || 0
   );
 
 export const getChatActionDrawer = createSelector(

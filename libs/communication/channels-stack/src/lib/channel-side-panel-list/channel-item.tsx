@@ -168,7 +168,7 @@ export const ChannelItem: React.FC<ChannelItemProps> = (props) => {
 
   const onChannelPress = (channelId: string) => {
     dispatch(updateCurrentChannel(channelId));
-    dispatch(updateUnreadMessageCount({ [channelId]: { count: 0 } }));
+    // dispatch(updateUnreadMessageCount({ [channelId]: { count: 0 } }));
 
     const channel = channelListData[channelId];
     if (!channel?.customers && !channel?.teamMembers) {

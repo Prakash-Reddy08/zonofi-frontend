@@ -1,6 +1,7 @@
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { getUserData, store } from '@zonofi/seller-rtk-store';
 import { usePubNub } from 'pubnub-react';
+import { OrderedMap } from 'immutable';
 
 interface ChannelMetaData {
   type: string;
@@ -18,8 +19,8 @@ export const useGetUnreadMessageCount = (workspaceId: string) => {
     Record<string, ChannelMetaData>
   >({});
   const [unreadMessages, setUnreadMessages] = useState<
-    Record<string, UnreadMessageCount>
-  >({});
+    OrderedMap<string, UnreadMessageCount>
+  >(OrderedMap());
   const uuid = getUserData(store.getState()).id;
   const nextPageTokenRef = useRef<string | undefined>(undefined);
 
@@ -87,7 +88,7 @@ export const useGetUnreadMessageCount = (workspaceId: string) => {
   const fetchUnreadMessages = useCallback(async () => {
     const channels = Object.keys(channelMetaData);
     const chunkSize = 100;
-    let unreadMessagesAccumulator: Record<string, UnreadMessageCount> = {};
+    let unreadMessagesAccumulator = OrderedMap<string, UnreadMessageCount>();
 
     const fetchChunk = async (chunk: string[], chunkTimetokens: string[]) => {
       try {
@@ -96,18 +97,18 @@ export const useGetUnreadMessageCount = (workspaceId: string) => {
           channelTimetokens: chunkTimetokens,
         });
 
-        const newUnreadMessages: Record<string, UnreadMessageCount> = {};
-        Object.entries(response.channels).forEach(([ch, cnt]) => {
-          newUnreadMessages[ch] = {
-            type: channelMetaData[ch]?.type || '',
-            count: cnt,
-          };
-        });
+        const newUnreadMessages = OrderedMap<string, UnreadMessageCount>(
+          Object.entries(response.channels).map(([ch, cnt]) => [
+            ch,
+            {
+              type: channelMetaData[ch]?.type || '',
+              count: cnt,
+            },
+          ])
+        );
 
-        unreadMessagesAccumulator = {
-          ...unreadMessagesAccumulator,
-          ...newUnreadMessages,
-        };
+        unreadMessagesAccumulator =
+          unreadMessagesAccumulator.merge(newUnreadMessages);
       } catch (error) {
         console.error('Error fetching unread message count:', error);
       }

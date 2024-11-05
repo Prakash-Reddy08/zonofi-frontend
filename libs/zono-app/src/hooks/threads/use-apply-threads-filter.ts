@@ -78,7 +78,7 @@ export const useApplyThreadsFilter = ({ selectedThread }: Params) => {
   const groupThreads = Object.values(useAppSelector(getGroupThreads))
     ?.map((thread) => ({
       ...thread,
-      unreadCount: unReadMessagesCount?.[thread.id]?.count || 0,
+      unreadCount: unReadMessagesCount?.get(thread.id)?.count || 0,
     }))
     .filter((thread) =>
       unreadFilter ? (thread.unreadCount as number) > 0 : true

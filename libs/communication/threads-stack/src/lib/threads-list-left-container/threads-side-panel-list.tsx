@@ -52,15 +52,25 @@ export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
     sellerWorkspaceId || workspaceId
   );
   const unReadMessagesCount = useAppSelector(getUnreadMesssageCount);
+
+  // console.log(channelMetadata, 'channelMetadata');
   useEffect(() => {
-    for (const chId in unReadMessagesCount) {
-      const channel = {
-        ...channelMetadata[chId],
-        unreadCount: unReadMessagesCount[chId].count,
-      };
-      channelMetadata[chId] = channel;
-    }
-    dispatch(upsertChannel(channelMetadata));
+    const startTime = performance.now();
+
+    // const updatedChannelMetadata = Object.keys(unReadMessagesCount).reduce(
+    //   (acc, chId) => ({
+    //     ...acc,
+    //     [chId]: {
+    //       ...channelMetadata[chId],
+    //       unreadCount: unReadMessagesCount.get(chId)?.count || 0,
+    //     },
+    //   }),
+    //   channelMetadata
+    // );
+
+    // dispatch(upsertChannel(updatedChannelMetadata));
+    const endTime = performance.now();
+    console.log(`Filter execution time: ${endTime - startTime}ms`);
   }, [channelMetadata, unReadMessagesCount]);
 
   const customerThreads = Object.values(useAppSelector(getCustomerThreads));
@@ -91,22 +101,21 @@ export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
       [customerThreads, groupThreads, issueThreads]
     );
 
-  const threadData: ChannelDetails[] = useMemo(
-    () =>
-      (threadDataMap?.[threadTabNavigationValue] || [])
-        ?.map((thread) => ({
-          ...thread,
-          unreadCount: unReadMessagesCount?.[thread.id]?.count || 0,
-          hasPriceListEnquiry: thread.hasPriceListEnquiry,
-          action: thread.action,
-        }))
-        .sort(
-          (a, b) =>
-            Number(b.latestMessageTimeToken || '0') -
-            Number(a.latestMessageTimeToken || '0')
-        ),
-    [threadDataMap, threadTabNavigationValue, unReadMessagesCount]
-  );
+  const threadData: ChannelDetails[] = useMemo(() => {
+    console.log(threadDataMap, 'threadDataMap');
+    return (threadDataMap?.[threadTabNavigationValue] || [])
+      ?.map((thread) => ({
+        ...thread,
+        unreadCount: unReadMessagesCount.get(thread.id)?.count || 0,
+        hasPriceListEnquiry: thread.hasPriceListEnquiry,
+        action: thread.action,
+      }))
+      .sort(
+        (a, b) =>
+          Number(b.latestMessageTimeToken || '0') -
+          Number(a.latestMessageTimeToken || '0')
+      );
+  }, [threadDataMap, threadTabNavigationValue, unReadMessagesCount]);
 
   const getFilteredTagsData = (data: ChannelDetails[]) => {
     const filteredTagsData = data?.filter((x) =>
@@ -186,6 +195,8 @@ export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
     fetchChannelDetails();
   }, [currentChannelId]);
 
+  console.log(dataToDisplay, 'dataToDisplay');
+
   return isEmpty(dataToDisplay) || isUndefined(dataToDisplay) ? (
     <div className="threads-side-panel-list-empty-screen">
       <img
@@ -213,4 +224,4 @@ export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
         ))}
     </List>
   );
-};
+};;

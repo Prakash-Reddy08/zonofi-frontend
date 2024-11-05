@@ -126,7 +126,7 @@ export const usePubnubListener = () => {
             dispatch(
               updateUnreadMessageCount({
                 [channel]: {
-                  count: (unReadMessagesCount[channel]?.count || 0) + 1,
+                  count: (unReadMessagesCount.get(channel)?.count ?? 0) - 1,
                 },
               })
             );
@@ -186,11 +186,14 @@ export const usePubnubListener = () => {
             ? setDeep(message, ['actions', type, value], newActions)
             : delete message.actions?.[type]?.[value];
         }
-        if (type === 'deleted' && unReadMessagesCount[channel]?.count !== 0) {
+        if (
+          type === 'deleted' &&
+          unReadMessagesCount.get(channel)?.count !== 0
+        ) {
           dispatch(
             updateUnreadMessageCount({
               [channel]: {
-                count: unReadMessagesCount[channel].count - 1,
+                count: (unReadMessagesCount.get(channel)?.count ?? 0) - 1,
               },
             })
           );

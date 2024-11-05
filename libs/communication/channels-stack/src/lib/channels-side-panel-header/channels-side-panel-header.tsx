@@ -65,7 +65,7 @@ export const ChannelsSidePanelHeader = () => {
                 dispatch(
                   updateChannelListForUnread({
                     switchValue: !isUnreadSwitchEnabled,
-                    unReadMessagesCount,
+                    unReadMessagesCount: unReadMessagesCount.toObject(),
                   })
                 );
               } else {

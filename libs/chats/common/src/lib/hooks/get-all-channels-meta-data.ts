@@ -1,9 +1,11 @@
-import { useCallback, useRef, useState, useEffect } from 'react';
+import { useCallback, useRef, useState, useEffect, useMemo } from 'react';
 import {
   ChannelDetails,
   getUserData,
   store,
   useGetLoggedInUserType,
+  dispatch,
+  upsertChannel,
 } from '@zonofi/seller-rtk-store';
 import { isArray } from 'lodash';
 import { usePubNub } from 'pubnub-react';
@@ -13,9 +15,6 @@ import { ChannelMetaData } from '../types';
 export const useGetAllChannelsMetaData = (workspaceId?: string | string[]) => {
   const pubnub = usePubNub();
 
-  const [channelMetadata, setChannelMetadata] = useState<
-    Record<string, Partial<ChannelDetails>>
-  >({});
   const user = getUserData(store.getState());
   const uuid = user.id;
   const nextPageTokenRef = useRef<string | undefined>(undefined);
@@ -49,27 +48,28 @@ export const useGetAllChannelsMetaData = (workspaceId?: string | string[]) => {
             filter: filter,
           });
           if (response.status === 200 && response?.data?.length > 0) {
-            setChannelMetadata((currentMetadata) => {
-              const newMetadata = { ...currentMetadata };
-              response.data.forEach((item) => {
-                const channel = item.channel as any;
-                if (channel?.id && channel?.['custom']) {
-                  const channelCustom = {
-                    ...channel?.['custom'],
-                    id: channel.id,
-                    sellerWorkspaceId: (item?.custom?.['sid'] as string) || '',
-                    latestMessageTimeToken:
-                      channel?.['custom']?.latestMessageTimeToken ||
-                      new Date(channel?.updated).getTime().toString() + '0000',
-                  } as ChannelMetaData;
-                  newMetadata[channel?.id] = formatChannelMetaData(
-                    channelCustom,
-                    isDistributor
-                  );
-                }
-              });
-              return newMetadata;
+            const batchUpdateData: Record<string, Partial<ChannelDetails>> = {};
+
+            response.data.forEach((item) => {
+              const channel = item.channel as any;
+              if (channel?.id && channel?.['custom']) {
+                const channelCustom = {
+                  ...channel?.['custom'],
+                  id: channel.id,
+                  sellerWorkspaceId: (item?.custom?.['sid'] as string) || '',
+                  latestMessageTimeToken:
+                    channel?.['custom']?.latestMessageTimeToken ||
+                    new Date(channel?.updated).getTime().toString() + '0000',
+                } as ChannelMetaData;
+
+                batchUpdateData[channel.id] = formatChannelMetaData(
+                  channelCustom,
+                  isDistributor
+                );
+              }
             });
+
+            dispatch(upsertChannel(batchUpdateData));
 
             if (response.next !== nextPageTokenRef.current) {
               nextPageTokenRef.current = response.next;
@@ -85,15 +85,15 @@ export const useGetAllChannelsMetaData = (workspaceId?: string | string[]) => {
         }
       }
     },
-    [uuid]
+    [uuid, isDistributor]
   );
 
-  useEffect(() => {
+  useMemo(() => {
     if (pubnub) {
       nextPageTokenRef.current = undefined;
       fetchMetaData(workspaceId);
     }
   }, [JSON.stringify(workspaceId)]);
 
-  return { channelMetadata };
+  return { channelMetadata: {} };
 };
