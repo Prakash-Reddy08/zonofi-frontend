@@ -17,6 +17,14 @@ import {
 import { Environment } from '@zonofi/shared';
 import { NotificationPermissionPopUp } from '@zonofi/seller-components';
 import { getConfigValue } from '@zonofi/common';
+import Helmet from 'react-helmet';
+
+declare global {
+  interface Window {
+    FB2: any;
+    fbAsyncInit2: () => void;
+  }
+}
 
 // const LazyLoadedDistributorHome = lazy(() =>
 //   import('@zonofi/seller-components').then(({ DistributorHome }) => ({
@@ -107,8 +115,77 @@ export const HomeLayout = () => {
 
   const podEnv = getConfigValue('ENV');
 
+  const title = 'Zotok Campaign';
+  const description = 'Description about Campaign';
+  const imageUrl = '	https://www.zotok.ai/HomePageSlider/Slide_01.png';
+  const urlll = 'https://google.com';
+
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const shareOnFacebook = () => {
+    //@ts-ignore
+    if (FB) {
+      //@ts-ignore
+      FB.ui(
+        {
+          display: 'popup',
+          method: 'share',
+          href: 'https://google.com',
+        },
+        function (response: any) {
+          if (response && !response.error_message) {
+            console.log('Post was shared');
+          } else {
+            console.log('Error while sharing');
+          }
+        }
+      );
+    }
+
+    // const shareUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(
+    //   urlll
+    // )}&quote=${encodeURIComponent(description)}`;
+    // window.open(shareUrl, '_blank', 'width=600,height=400');
+  };
+
+  // useEffect(() => {
+  //   if (!window.FB2) {
+  //     ((d: Document, s: string, id: string) => {
+  //       const fjs = d.getElementsByTagName(s)[0] as HTMLScriptElement | null;
+  //       if (d.getElementById(id)) return;
+  //       console.log('sdk useCase');
+  //       const js = d.createElement(s) as HTMLScriptElement;
+  //       js.id = id;
+  //       js.src = 'https://connect.facebook.net/en_US/sdk.js';
+
+  //       // Ensure fjs and its parentNode are non-null before inserting the new script
+  //       if (fjs && fjs.parentNode) {
+  //         fjs.parentNode.insertBefore(js, fjs);
+  //       }
+  //     })(document, 'script', 'facebook-jssdk');
+  //   }
+  //   // window.fbAsyncInit = function () {
+  //   //   window.FB.init({
+  //   //     appId: '344418548727963', // Replace with your Facebook App ID
+  //   //     autoLogAppEvents: true,
+  //   //     xfbml: true,
+  //   //     version: 'v10.0',
+  //   //   });
+  //   // };
+
+  //   window.fbAsyncInit2 = function () {
+  //     window.FB2.init({
+  //       appId: '344418548727963', // Replace with your Facebook App ID
+  //       autoLogAppEvents: true,
+  //       xfbml: true,
+  //       version: 'v10.0',
+  //     });
+  //   };
+  // }, []);
+
   return (
     <Suspense fallback={<div>Loading...</div>}>
+      <button onClick={shareOnFacebook}>Share on Facebook</button>
+
       {userType === 'distributor' ? (
         <LazyLoadedZonoDigitalHome />
       ) : (
