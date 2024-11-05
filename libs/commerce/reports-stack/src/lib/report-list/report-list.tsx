@@ -31,40 +31,40 @@ import './report-list.scss';
 
 const columns: GridColDef[] = [
   {
-    field: 'id', headerName: 'S.No', headerClassName: 'headerBold'
+    field: 'id', headerName: 'S.No', headerClassName: 'header-text-styles super-app-header-sticky-cell', cellClassName: 'table-cell-styles super-app-sticky-cell',
   },
   {
-    field: 'SalespersonName', headerName: 'Salesperson Name', width: 180, headerClassName: 'headerBold'
+    field: 'SalespersonName', headerName: 'Salesperson Name', headerClassName: 'header-text-styles', cellClassName: 'table-cell-styles',
   },
   {
-    field: 'Customers', headerName: 'Customers', width: 130, headerClassName: 'headerBold'
+    field: 'Customers', headerName: 'Customers', headerClassName: 'header-text-styles', cellClassName: 'table-cell-styles',
   },
   {
-    field: 'CheckIns', headerName: 'CheckIns', width: 130, headerClassName: 'headerBold'
+    field: 'CheckIns', headerName: 'CheckIns', headerClassName: 'header-text-styles', cellClassName: 'table-cell-styles',
   },
   {
-    field: 'NumberofOrders', headerName: 'Number of Orders', width: 180, headerClassName: 'headerBold'
+    field: 'NumberofOrders', headerName: 'Number of Orders', headerClassName: 'header-text-styles', cellClassName: 'table-cell-styles',
   },
   {
-    field: 'TotalSKU', headerName: 'Total SKU', width: 130, headerClassName: 'headerBold'
+    field: 'TotalSKU', headerName: 'Total SKU', headerClassName: 'header-text-styles', cellClassName: 'table-cell-styles',
   },
   {
-    field: 'Invoices', headerName: 'Invoices', width: 130, headerClassName: 'headerBold'
+    field: 'Invoices', headerName: 'Invoices', headerClassName: 'header-text-styles', cellClassName: 'table-cell-styles',
   },
   {
-    field: 'OrderValue', headerName: 'Order Value', width: 150, headerClassName: 'headerBold'
+    field: 'OrderValue', headerName: 'Order Value', headerClassName: 'header-text-styles', cellClassName: 'table-cell-styles',
   },
   {
-    field: 'PaymentsCollectedbyUPI', headerName: 'Payments Collected by UPI', width: 250, headerClassName: 'headerBold'
+    field: 'PaymentsCollectedbyUPI', headerName: 'Payments Collected by UPI', headerClassName: 'header-text-styles', cellClassName: 'table-cell-styles',
   },
   {
-    field: 'PaymentscollectedbyCash', headerName: 'Payments collected by Cash', width: 250, headerClassName: 'headerBold'
+    field: 'PaymentscollectedbyCash', headerName: 'Payments collected by Cash', headerClassName: 'header-text-styles', cellClassName: 'table-cell-styles',
   },
   {
-    field: 'PaymentsCollectedbyCheque', headerName: 'Payments Collected by Cheque', width: 270, headerClassName: 'headerBold'
+    field: 'PaymentsCollectedbyCheque', headerName: 'Payments Collected by Cheque', headerClassName: 'header-text-styles', cellClassName: 'table-cell-styles',
   },
   {
-    field: 'TotalPaymentsCollected', headerName: 'Total Payments Collected', width: 210, headerClassName: 'headerBold'
+    field: 'TotalPaymentsCollected', headerName: 'Total Payments Collected', headerClassName: 'header-text-styles', cellClassName: 'table-cell-styles',
   },
 ];
 
