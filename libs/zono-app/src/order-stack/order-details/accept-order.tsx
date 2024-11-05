@@ -17,7 +17,6 @@ interface AcceptOrderProps {
     line: ComOrderDataLine | undefined,
     discountType: OrderDiscountLevel
   ) => void;
-  disabled?: boolean;
   isSubmitOrder?: boolean;
   onShowOrderSummary: () => void;
 }
@@ -27,7 +26,6 @@ export const AcceptOrder: React.FC<AcceptOrderProps> = ({
   onAcceptOrder,
   onSubmitOrder,
   onOpenDiscountModal,
-  disabled = false,
   isSubmitOrder,
   onShowOrderSummary,
 }) => {
@@ -131,31 +129,28 @@ export const AcceptOrder: React.FC<AcceptOrderProps> = ({
               {Strings.NET_ORD_VAL}
             </Text>
           </View>
-          {!disabled && (
-            <TouchableOpacity
-              style={[globalStyles.flexRowAlCenterJcCenter]}
-              onPress={isSubmitOrder ? onSubmitOrder : onAcceptOrder}
-              disabled={disabled}
+          <TouchableOpacity
+            style={[globalStyles.flexRowAlCenterJcCenter]}
+            onPress={isSubmitOrder ? onSubmitOrder : onAcceptOrder}
+          >
+            <Text
+              style={[
+                { color: colors['lightTheme'].white },
+                globalStyles.ttHovesDemiBold16,
+              ]}
             >
-              <Text
-                style={[
-                  { color: colors['lightTheme'].white },
-                  globalStyles.ttHovesDemiBold16,
-                ]}
-              >
-                {isSubmitOrder ? Strings.SUBMIT_ORDER : Strings.ACCEPT_ORDER}
-              </Text>
-              <Icon
-                type="antdesign"
-                name="right"
-                size={18}
-                style={{
-                  color: colors['lightTheme'].white,
-                  marginLeft: globalStyles.mL8.marginLeft,
-                }}
-              />
-            </TouchableOpacity>
-          )}
+              {isSubmitOrder ? Strings.SUBMIT_ORDER : Strings.ACCEPT_ORDER}
+            </Text>
+            <Icon
+              type="antdesign"
+              name="right"
+              size={18}
+              style={{
+                color: colors['lightTheme'].white,
+                marginLeft: globalStyles.mL8.marginLeft,
+              }}
+            />
+          </TouchableOpacity>
         </View>
       </LinearGradient>
     </LinearGradient>
