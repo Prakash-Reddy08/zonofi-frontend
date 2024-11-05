@@ -71,6 +71,9 @@ export const ProductPerformanceReportScreen: React.FC = () => {
         lastUpdateAt={lastUpdatedAt}
         reportType={ReportType.PRODUCT_PERFORMANCE_REPORT}
         reportHeadingLabel={'Product Analysis Report'}
+        pageNo={pageNo}
+        pageSize={pageSize}
+        sortDirection={sortDirection}
       />
       <div
         style={{ ...globalStyles.displayFlex, ...globalStyles.flexRowAlCenter }}
@@ -125,20 +128,20 @@ export const ProductPerformanceReportScreen: React.FC = () => {
         <AppliedSiftFilterView
           extraJSXElements={{
             left: [
-              <div
-                className="schedule-report-button"
-                onClick={() => {
-                  setDrawerOpen(true);
-                }}
-              >
-                <img src={SHARED_SVGS.ScheduleIcon} alt="" />
-                <div
-                  style={theme.fontConfig.semiBold}
-                  className="schedule-report-text"
-                >
-                  Schedule Report
-                </div>
-              </div>,
+                           // <div
+              //   className="schedule-report-button"
+              //   onClick={() => {
+              //     setDrawerOpen(true);
+              //   }}
+              // >
+              //   <img src={SHARED_SVGS.ScheduleIcon} alt="" />
+              //   <div
+              //     style={theme.fontConfig.semiBold}
+              //     className="schedule-report-text"
+              //   >
+              //     Schedule Report
+              //   </div>
+              // </div>,
             ],
           }}
         />

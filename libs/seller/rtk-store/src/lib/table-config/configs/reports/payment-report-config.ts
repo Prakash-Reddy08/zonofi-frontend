@@ -9,14 +9,14 @@ export const paymentReportConfig: Record<
   },
   trasactionDate: {
     name: 'Trasaction Date',
-    sortField: 'paymentdate',
+    sortField: 'paymentDate',
   },
   referenceNumber: {
     name: 'Reference Number',
   },
   bankTransactionID: {
     name: 'Bank Transaction ID',
-    sortField: 'customerfirmname',
+    sortField: 'bankTransactionId',
   },
   paymentMode: {
     name: 'Payment Mode',
@@ -40,7 +40,7 @@ export const paymentReportConfig: Record<
   invoiceNumber: {
     name: 'Invoice Number',
   },
-  orderNumber: {
-    name: 'Order Number',
-  },
+  // orderNumber: {
+  //   name: 'Order Number',
+  // },
 };

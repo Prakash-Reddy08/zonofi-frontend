@@ -40,7 +40,8 @@ import {
   getActivePoOrderFiles,
   updateChatActionDrawer,
   getActivePOOrderLines,
-  openCartModal
+  openCartModal,
+  getCartSummary,
 } from '@zonofi/seller-rtk-store';
 import { ChatActionType, MessageType } from '@zonofi/common';
 
@@ -57,16 +58,11 @@ import {
 interface ChatDrawerForCreateOrderProps {
   setSelectedIds: React.Dispatch<React.SetStateAction<number[]>>;
   selectedIds: number[];
-  getCartSummary?: () => void;
 }
 
 export const ChatDrawerCreateOrderProductListTab: React.FC<
   ChatDrawerForCreateOrderProps
-> = ({
-  setSelectedIds,
-  selectedIds,
-  getCartSummary
-}) => {
+> = ({ setSelectedIds, selectedIds }) => {
   const activePOOrder = useAppSelector(getActivePoOrderFiles);
   const { theme } = useContext(ThemeContext);
   const appliedFilters = useAppSelector(getAppliedFilters);
@@ -83,13 +79,14 @@ export const ChatDrawerCreateOrderProductListTab: React.FC<
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
   const containerRef = useRef<any>(null);
   const listItemRefs = useRef<any[]>([]);
-  const [selectedCartIds, setSelectedCartIds] = useState<number[]>([]);
   const [postCart, cartResponse] = useUpdateActiveOrderItemMutation();
   const [selectedRows, setSelectedRows] = useState<ProductVariants[]>([]);
   const orderLines = useAppSelector(getActivePOOrderLines);
   const [isViewSummary, setIsViewSummary] = useState<boolean>(false);
   const [selectedFileIds, setSelectedFileIds] = useState<string[]>([]);
   const [post, response] = useCheckoutOrdersMutation();
+
+  const cartSummary = useAppSelector(getCartSummary);
 
   const [keyboardItemMetaData, setKeyboardItemMetaData] =
     useState<KeyboardItemMetaData>({
@@ -295,8 +292,8 @@ export const ChatDrawerCreateOrderProductListTab: React.FC<
           pageNo: pageNo,
           lastPage: Math.ceil(
             productsResponse?.data?.total
-              ? productsResponse?.data?.total
-              : 0 / pageSize
+              ? productsResponse?.data?.total / pageSize
+              : 0
           ),
           setPageSize: onSelectPage,
           pageSize: pageSize,
@@ -606,23 +603,13 @@ export const ChatDrawerCreateOrderProductListTab: React.FC<
             </div>
           ) : null,
         ],
-        price: getFormattedAmount(product.price ?? 0),
+        price: getFormattedAmount(product.price / 100 ?? 0),
         addToCart: {
           ...product,
           keyboardItemMetaData: { ...keyboardItemMetaData, itemIndex: index },
           customerId: currentChannel?.customerId,
           defaultMOQ:
             product?.minOrderQty ?? product?.promotions?.[0]?.minQtyASC,
-          onSuccessDeletedToCart: () => {
-            setSelectedCartIds([...selectedCartIds, product?.productVariantId]);
-            getCartSummary && getCartSummary()
-          },
-          onSuccessAddedToCart: () => {
-            setSelectedCartIds(
-              selectedCartIds?.filter((x) => x !== product?.productVariantId)
-            );
-            getCartSummary && getCartSummary()
-          },
         },
       };
     });
@@ -658,16 +645,11 @@ export const ChatDrawerCreateOrderProductListTab: React.FC<
   }, [containerRef, keyboardItemMetaData, listItemRefs]);
 
   useEffect(() => {
-    if (_.isEmpty(selectedCartIds)) {
+    if (cartSummary?.totalSKUCount !== 0) {
       setIsViewSummary(false);
     }
-  }, [selectedCartIds]);
+  }, [cartSummary?.totalSKUCount]);
 
-  useEffect(() => {
-    if (_.isEmpty(selectedCartIds)) {
-      setIsViewSummary(false);
-    }
-  }, [selectedCartIds]);
   useEffect(() => {
     if (!cartResponse?.isLoading) {
       setSelectedIds([]);
@@ -692,7 +674,7 @@ export const ChatDrawerCreateOrderProductListTab: React.FC<
     const tempSelectedRows = selectedRows?.filter(
       (row) => tempSelectedIds && tempSelectedIds.includes(row.id)
     );
-    setSelectedCartIds(tempSelectedIds || []);
+
     setSelectedRows(tempSelectedRows);
   }, [productsResponse, orderLines]);
 
@@ -726,7 +708,7 @@ export const ChatDrawerCreateOrderProductListTab: React.FC<
 
   const onCartOpen = () => {
     dispatch(openCartModal());
-  }
+  };
 
   useEffect(() => {
     if (response?.isSuccess) {
@@ -782,7 +764,7 @@ export const ChatDrawerCreateOrderProductListTab: React.FC<
           >
             {selectedIds?.length > 0
               ? `${selectedIds?.length} Products Selected`
-              : `${selectedCartIds?.length} products added to cart`}
+              : `${cartSummary?.totalSKUCount} products added to cart`}
           </div>
         </div>
 
@@ -851,8 +833,8 @@ export const ChatDrawerCreateOrderProductListTab: React.FC<
               style={{
                 ...theme.fontConfig.semiBold,
                 backgroundColor:
-                  selectedCartIds?.length > 0 ? '#32A7E8' : '#999',
-                cursor: selectedCartIds?.length > 0 ? 'pointer' : 'default',
+                  cartSummary?.totalSKUCount > 0 ? '#32A7E8' : '#999',
+                cursor: cartSummary?.totalSKUCount > 0 ? 'pointer' : 'default',
               }}
               onClick={() => {
                 dispatch(
@@ -866,7 +848,7 @@ export const ChatDrawerCreateOrderProductListTab: React.FC<
                     timetoken: '',
                   })
                 );
-                onCartOpen()
+                onCartOpen();
               }}
             >
               View Cart

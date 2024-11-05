@@ -4,6 +4,7 @@ import {
   AnimatedDatePicker,
   AnimatedPicker,
   AnimatedTextInput,
+  AnimatedTimePicker,
   BottomSheetModalWrapper,
   Divider,
   GradientButton,
@@ -17,6 +18,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { PaymentEditableData } from '@zonofi/seller-rtk-store';
 import { isEmpty, isUndefined } from 'lodash';
 import moment from 'moment';
+import { formatTo12Hour, formatToIndianCurrency } from '../../helpers';
 
 interface EditPaymentDataModalProps {
   onLeftTextPress: () => void;
@@ -54,35 +56,67 @@ export const EditPaymentDataModal = React.forwardRef(
 
     const [editedData, setEditedData] = useState<PaymentEditableData[]>([]);
     const [visibleDatePicker, setVisibleDatePicker] = useState(false);
+    const [visibleTimePicker, setVisibleTimePicker] = useState(false);
     const [selectedDateItemIndex, setSelectedDateItemIndex] = useState<
       number | null
     >(null);
+    const [time, setTime] = useState('');
     const [dates, setDates] = useState<Record<number, string>>({});
-    const [errors, setErrors] = useState<Record<number, string | null>>({});
+    const [errors, setErrors] = useState<Record<string, string | null>>({});
 
     useEffect(() => {
-      if (!isEmpty(paymentEditableData)) {
-        setEditedData(paymentEditableData);
-      }
+      if (isEmpty(paymentEditableData)) return;
+      setEditedData(paymentEditableData);
+      const initialDates = paymentEditableData.reduce<Record<number, string>>(
+        (acc, item, index) => {
+          if (item.label.includes(Strings.DATE)) {
+            acc[index] = item.value;
+          }
+
+          if (item.label.includes('Time')) {
+            setTime(item.value);
+          }
+
+          return acc;
+        },
+        {}
+      );
+      setDates(initialDates);
     }, [paymentEditableData]);
 
-    const onDismissSingle = useCallback(() => {
+    const onDismissSingleDate = useCallback(() => {
       setVisibleDatePicker(false);
       setSelectedDateItemIndex(null);
     }, []);
 
-    const onConfirmSingle = useCallback(
-      (params) => {
+    const onConfirmSingleDate = useCallback(
+      (params: { date: string | number | Date }) => {
         if (selectedDateItemIndex !== null) {
           setDates((prevDates) => ({
             ...prevDates,
-            [selectedDateItemIndex]: params.date,
+            [selectedDateItemIndex]: new Date(params.date).toISOString(),
           }));
         }
         setVisibleDatePicker(false);
         setSelectedDateItemIndex(null);
       },
       [selectedDateItemIndex]
+    );
+
+    const onDismissTime = React.useCallback(() => {
+      setVisibleTimePicker(false);
+    }, [setVisibleTimePicker]);
+
+    const onConfirmTime = React.useCallback(
+      ({ hours, minutes }: { hours: number; minutes: number }) => {
+        const timeIn24Hour = `${hours}:${
+          minutes < 10 ? `0${minutes}` : minutes
+        }`;
+        const paymentTimeFormatted = formatTo12Hour(timeIn24Hour);
+        setTime(paymentTimeFormatted);
+        setVisibleTimePicker(false);
+      },
+      [setVisibleTimePicker, editedData]
     );
 
     const handleSave = () => {
@@ -93,7 +127,13 @@ export const EditPaymentDataModal = React.forwardRef(
         if (item.label.includes(Strings.DATE)) {
           return {
             ...item,
-            value: moment(dates[index]).format('DD/MM/YYYY'),
+            value: dates[index] || item.value,
+          };
+        }
+        if (item.label.includes(Strings.TIME)) {
+          return {
+            ...item,
+            value: time || item.value,
           };
         }
         return item;
@@ -103,18 +143,17 @@ export const EditPaymentDataModal = React.forwardRef(
       const requiredFields = [
         { key: Strings.PAYMENT_MODE, value: updatedData[0]?.value },
         { key: Strings.PAYMENT_DATE, value: updatedData[1]?.value },
-        { key: Strings.AMOUNT_PAID, value: updatedData[2]?.value },
-        { key: Strings.CURRENCY_CODE, value: updatedData[3]?.value },
-        { key: Strings.PAYMENT_REFERENCE_CODE, value: updatedData[4]?.value },
+        { key: Strings.AMOUNT_PAID, value: updatedData[3]?.value },
+        { key: Strings.CURRENCY_CODE, value: updatedData[4]?.value },
+        { key: Strings.PAYMENT_REFERENCE_CODE, value: updatedData[5]?.value },
       ];
 
-      const newErrors: Record<number, string | null> = {};
-      requiredFields.forEach((field, index) => {
+      const newErrors: Record<string, string | null> = {};
+      requiredFields.forEach((field) => {
         if (!field.value || field.value === 'N.A.') {
-          newErrors[index] = `${field.key} is required.`;
+          newErrors[field.key] = `${field.key} is required.`;
         }
       });
-
       if (Object.keys(newErrors).length > 0) {
         setErrors(newErrors);
         return;
@@ -199,21 +238,26 @@ export const EditPaymentDataModal = React.forwardRef(
             <ScrollView showsVerticalScrollIndicator={false}>
               <View style={[globalStyles.mT24, globalStyles.pH32]}>
                 {editedData.map((item, index) => {
-                  const isError = errors[index] !== undefined;
-                  const errorMessage = isError ? errors[index] : null;
+                  const errorMessage = errors[item.label] || null;
+
+                  const validSelectedMode =
+                    !isUndefined(selectedPaymentMode) ||
+                    !isEmpty(selectedPaymentMode) ||
+                    selectedPaymentMode === 'N.A.';
 
                   if (item.label === Strings.PAYMENT_MODE) {
+                    const validSelectedMode =
+                      !isUndefined(selectedPaymentMode) ||
+                      !isEmpty(selectedPaymentMode) ||
+                      selectedPaymentMode === 'N.A.';
+
                     return (
                       <View key={index}>
                         <AnimatedPicker
                           key={index}
                           dataList={paymentModeList}
                           selectedValue={
-                            isUndefined(selectedPaymentMode) ||
-                            isEmpty(selectedPaymentMode) ||
-                            selectedPaymentMode === 'N.A.'
-                              ? 'Select Mode'
-                              : selectedPaymentMode
+                            validSelectedMode ? selectedPaymentMode : ''
                           }
                           onValueChange={(itemValue) => {
                             setErrors({});
@@ -245,20 +289,19 @@ export const EditPaymentDataModal = React.forwardRef(
                       </View>
                     );
                   } else if (item.label.includes(Strings.DATE)) {
+                    const validDate =
+                      !isEmpty(dates[index]) && dates[index] !== 'N.A.';
                     return (
                       <View key={index}>
                         <AnimatedDatePicker
                           key={index}
                           title={` ${item.label} `}
                           dateValue={
-                            dates[index] ||
-                            (isUndefined(item?.value) ||
-                            isEmpty(item?.value) ||
-                            item?.value === 'N.A.' ||
-                            item?.value === 'Invalid Date'
-                              ? 'Select Date'
-                              : item.value)
+                            validDate
+                              ? moment(dates[index]).format('DD/MM/YYYY')
+                              : ''
                           }
+                          date={validDate ? new Date(dates[index]) : undefined}
                           onDatePress={() => {
                             setErrors({});
                             setVisibleDatePicker(true);
@@ -267,11 +310,8 @@ export const EditPaymentDataModal = React.forwardRef(
                           visible={
                             visibleDatePicker && selectedDateItemIndex === index
                           }
-                          date={
-                            dates[index] ? new Date(dates[index]) : undefined
-                          }
-                          onDismissSingle={onDismissSingle}
-                          onConfirmSingle={onConfirmSingle}
+                          onDismissSingle={onDismissSingleDate}
+                          onConfirmSingle={onConfirmSingleDate}
                           containerStyle={
                             (globalStyles.width100,
                             errorMessage ? globalStyles.mB4 : globalStyles.mB24)
@@ -295,17 +335,35 @@ export const EditPaymentDataModal = React.forwardRef(
                         )}
                       </View>
                     );
+                  } else if (item.label === Strings.PAYMENT_TIME) {
+                    return (
+                      <AnimatedTimePicker
+                        timeValue={isEmpty(time) || time === 'N.A.' ? '' : time}
+                        onPress={() => setVisibleTimePicker(true)}
+                        visible={visibleTimePicker}
+                        onDismissTime={onDismissTime}
+                        onConfirmTime={onConfirmTime}
+                        title={` ${item.label} `}
+                        containerStyle={
+                          (globalStyles.width100, globalStyles.mB24)
+                        }
+                        labeltextColor={colors['lightTheme'].textSecondary}
+                        labelTextStyle={globalStyles.ttHovesMedium15.fontFamily}
+                      />
+                    );
                   } else {
                     return (
                       <View key={index}>
                         <AnimatedTextInput
                           key={index}
+                          //@ts-ignore
                           ref={inputRef}
                           editable={true}
                           value={
-                            item?.value === 'N.A.' ||
-                            item?.value === 'undefined'
+                            item?.value === 'N.A.' || isUndefined(item?.value)
                               ? ''
+                              : item.label === Strings.AMOUNT_PAID
+                              ? formatToIndianCurrency(item?.value)
                               : item?.value
                           }
                           label={` ${item?.label} `}

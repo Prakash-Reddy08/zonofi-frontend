@@ -33,7 +33,8 @@ export const useCustomerPerformanceReport = () => {
   const reportColumnConfig = useAppSelector(
     getConfigByTableKey('customerPerformanceReport')
   );
-  const [isCustomerDetailsDrawerOpen, setIsCustomerDetailsDrawerOpen] = React.useState(false);
+  const [isCustomerDetailsDrawerOpen, setIsCustomerDetailsDrawerOpen] =
+    React.useState(false);
   const [selectedId, setSelectedId] = React.useState('');
   const [customerPerformanceReportAPI, customerPerformanceReportAPIResponse] =
     useTopCustomersByOrderValueMutation();
@@ -57,14 +58,12 @@ export const useCustomerPerformanceReport = () => {
         ? customerPerformanceReportEnterAPI
         : customerPerformanceReportAPI;
 
-    const salesTeamMemberId = appliedSiftFilters?.salesTeamMemberId;
-
     const payload = {
       sellerWorkspaceId: workspaceId,
       sortDirection: sortDirection,
       orderBy: [
         {
-          column: sortBy?.toLowerCase(),
+          column: sortBy,
           order: sortDirection,
         },
       ],
@@ -77,6 +76,8 @@ export const useCustomerPerformanceReport = () => {
       startDate: moment(startDate).format('YYYY-MM-DD').toString(),
       endDate: moment(endDate).format('YYYY-MM-DD').toString(),
     };
+
+    const salesTeamMemberId = appliedSiftFilters?.salesTeamMemberId;
     const pincodes = appliedSiftFilters?.pincode;
     const districts = appliedSiftFilters?.district;
     const states = appliedSiftFilters?.state;
@@ -398,6 +399,6 @@ export const useCustomerPerformanceReport = () => {
     setIsCustomerDetailsDrawerOpen,
     isCustomerDetailsDrawerOpen,
     selectedId,
-    setSelectedId
+    setSelectedId,
   };
 };

@@ -58,7 +58,7 @@ import {
   PoOrderDetailsSummary,
 } from '@zonofi/commerce-orders-stack';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
-import _, { isArray, isEmpty } from 'lodash';
+import _, { isArray, isEmpty, isString } from 'lodash';
 import {
   AppliedSmartFilterView,
   CustomHeader,
@@ -987,7 +987,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
       }
 
       dispatch(updateSearchActive(false));
-      dispatch(updateSearchKey(''));
+      // dispatch(updateSearchKey(''));
       setShowWarningModal(false);
       setEditingLineId(undefined);
       setReplacingLine(undefined);
@@ -1019,6 +1019,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
             type: ErrorVariants.DANGER,
             canDisplay: true,
             responseStatus: 'Error',
+            position: 'left',
           })
         );
       } else if (
@@ -1033,6 +1034,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
             type: ErrorVariants.DANGER,
             canDisplay: true,
             responseStatus: 'Error',
+            position: 'left',
           })
         );
       } else {
@@ -1042,6 +1044,25 @@ export const PoOrderDetailsScreen: React.FC = () => {
             type: ErrorVariants.DANGER,
             canDisplay: true,
             responseStatus: 'Error',
+            position: 'left',
+          })
+        );
+      }
+    }
+    if (
+      editOrderResponse?.isSuccess &&
+      editOrderResponse?.data?.errors?.length !== 0
+    ) {
+      const errorMsg = editOrderResponse?.data?.errors?.[0]?.msg;
+      console.log('errorMsg: ', errorMsg);
+      if (isString(errorMsg) && !isEmpty(errorMsg)) {
+        dispatch(
+          showToast({
+            message: errorMsg,
+            type: ErrorVariants.DANGER,
+            canDisplay: true,
+            responseStatus: 'Error',
+            position: 'left',
           })
         );
       }

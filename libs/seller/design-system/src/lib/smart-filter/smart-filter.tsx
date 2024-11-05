@@ -57,6 +57,7 @@ import { SmartFilterSearchBar } from '../smart-filter-search-bar/smart-filter-se
 import { SmartFilterCheckListItem } from '../smart-filter-check-list-item/smart-filter-check-list-item';
 import { Z_SVGS } from '../assets';
 import { getConfigValue } from '@zonofi/common';
+import { useNavigate } from 'react-router-dom';
 
 interface SmartFilterProps {
   listInputItemOptions?: ListInputItemOptions[];
@@ -89,6 +90,7 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
   iconSize = 30,
   SiftScreenType,
 }) => {
+  const navigate = useNavigate();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const workspaceId = useAppSelector(getWorkspaceId);
   const [statesList] = useLazyGetAllStatesQuery();
@@ -1031,6 +1033,12 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
   };
 
   const ref = useRef() as any;
+  function isButtonDisabled(appliedFilters: any) {
+    return !(
+      appliedFilters?.listInputItem &&
+      Object.keys(appliedFilters.listInputItem).length > 0
+    );
+  }
 
   return (
     <TouchableOpacity activeOpacity={1}>
@@ -1113,10 +1121,16 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
               FILTERS
             </Text>
             <TouchableOpacity
-              disabled={Object.keys(appliedFilters)?.length === 0}
+              disabled={isButtonDisabled(appliedFilters)}
               onPress={() => {
                 dispatch(clearAppliedFilter());
                 if (SiftScreenType) {
+                  const currentPath = location.pathname;
+
+                  navigate({
+                    pathname: currentPath,
+                    search: '',
+                  });
                   dispatch(
                     clearAppliedFiltersByScreen({ screen: SiftScreenType })
                   );
@@ -1128,10 +1142,9 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                 style={{
                   fontSize: 14,
                   fontFamily: theme.fontConfig.bold.fontFamily,
-                  color:
-                    Object.keys(appliedFilters)?.length > 0
-                      ? theme.filter.tick
-                      : theme.addToCart.backGround,
+                  color: appliedFilters?.listInputItem
+                    ? theme.filter.tick
+                    : '#D3D3D3',
                 }}
               >
                 Clear Filter

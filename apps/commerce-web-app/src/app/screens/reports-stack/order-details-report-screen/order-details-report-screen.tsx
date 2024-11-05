@@ -80,6 +80,7 @@ export const OrderDetailsReportScreen: React.FC<
         sortBy={sortBy}
         sortDirection={sortDirection}
         pageSize={pageSize}
+        pageNo={pageNo}
       />
       <div
         style={{ ...globalStyles.displayFlex, ...globalStyles.flexRowAlCenter }}
@@ -134,20 +135,20 @@ export const OrderDetailsReportScreen: React.FC<
         <AppliedSiftFilterView
           extraJSXElements={{
             left: [
-              <div
-                className="schedule-report-button"
-                onClick={() => {
-                  setDrawerOpen(true);
-                }}
-              >
-                <img src={SHARED_SVGS.ScheduleIcon} alt="" />
-                <div
-                  style={theme.fontConfig.semiBold}
-                  className="schedule-report-text"
-                >
-                  Schedule Report
-                </div>
-              </div>,
+              // <div
+              //   className="schedule-report-button"
+              //   onClick={() => {
+              //     setDrawerOpen(true);
+              //   }}
+              // >
+              //   <img src={SHARED_SVGS.ScheduleIcon} alt="" />
+              //   <div
+              //     style={theme.fontConfig.semiBold}
+              //     className="schedule-report-text"
+              //   >
+              //     Schedule Report
+              //   </div>
+              // </div>,
             ],
           }}
         />

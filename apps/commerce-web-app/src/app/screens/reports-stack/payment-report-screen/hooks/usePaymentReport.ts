@@ -38,7 +38,8 @@ export const usePaymentReport = () => {
     useGetPaymentReportApiMutation();
   const [paymentEnterReq, paymentEnterResponse] =
     useGetPaymentReportApiMutation();
-  const [isCustomerDetailsDrawerOpen, setIsCustomerDetailsDrawerOpen] = useState(false);
+  const [isCustomerDetailsDrawerOpen, setIsCustomerDetailsDrawerOpen] =
+    useState(false);
   const [selectedId, setSelectedId] = useState('');
   const [paymentFilterAPI] = useRecentPaymentsReportFilterMutation();
 
@@ -65,14 +66,14 @@ export const usePaymentReport = () => {
         pageNo: pageNo,
         orderBy: [
           {
-            column: sortBy?.toLowerCase(),
+            column: sortBy,
             order: sortDirection,
           },
         ],
         filters: {
-          customerName: customer,
-          paymentStatus,
-          orderNumber,
+          customerId: customer,
+          status: paymentStatus,
+          // orderNumber,
         },
       });
   };
@@ -115,7 +116,7 @@ export const usePaymentReport = () => {
     handleKeyEnter,
   } = useReportCore({
     fetchReport,
-    initialSortValue: 'paymentdate',
+    initialSortValue: 'paymentDate',
     SiftScreenType: SiftScreenEnum.PAYMENTS_REPORT,
   });
 

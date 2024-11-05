@@ -80,6 +80,7 @@
   display: flex;
   flex: 1;
   gap: 8px;
+  overflow: hidden;
 }
 
 .erp-sync-column-mapping-map {
@@ -107,6 +108,7 @@
 .erp-sync-column-mapping-body {
   display: flex;
   flex: 1;
+  overflow: auto;
 }
 
 .erp-mapping-master-column {

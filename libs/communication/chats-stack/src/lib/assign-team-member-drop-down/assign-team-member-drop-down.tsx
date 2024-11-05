@@ -1,6 +1,7 @@
 import React, { useContext, useEffect, useState } from 'react';
 import { CustomEllipsis } from '@zonofi/seller-design-system';
 import { InputText, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
+import { Tooltip } from '@mui/material';
 import {
   getCurrentChannel,
   getWorkspaceId,
@@ -151,7 +152,7 @@ export const AssignTeamMemberDropDown: React.FC = () => {
     includeCustomerGroupAssignments: 1,
     includeWorkspaceMembers: 1,
     searchKey: '',
-    inviteIds: [customerId],
+    inviteId: [customerId],
     includeTeamCustomersMapping: true,
   };
 
@@ -239,16 +240,18 @@ export const AssignTeamMemberDropDown: React.FC = () => {
   return (
     <div style={{ position: 'relative', marginRight: '8px' }}>
       {viewportWidth ? (
-        <img
-          src={SHARED_SVGS.AddMember}
-          style={{ height: 30, width: 30, marginTop: 5, cursor: 'pointer' }}
-          alt=""
-          onClick={() => {
-            setShowDropDown(!showDropDown);
-            setAssigne({ assign: 0, removed: 0 });
-            setSearchText('');
-          }}
-        />
+       <Tooltip title="Assign Member">
+       <img
+         src={SHARED_SVGS.AddMember}
+         style={{ height: 32, width: 32, marginTop: 5, cursor: 'pointer' }}
+         alt=""
+         onClick={() => {
+           setShowDropDown(!showDropDown);
+           setAssigne({ assign: 0, removed: 0 });
+           setSearchText('');
+         }}
+       />
+     </Tooltip>
       ) : (
         <div
           className="header-drop-down-main-con"

@@ -1,14 +1,10 @@
 import React from 'react';
 import { View, Image, TouchableOpacity } from 'react-native';
 import { CampaignItem } from '@zonofi/seller-rtk-store';
-import {
-  ACTUAL_WIDTH,
-  colors,
-  globalStyles,
-  Strings,
-  SVGS,
-  Text,
-} from '@zonofi/zono-app';
+import { colors, globalStyles } from '../../styles';
+import { ACTUAL_WIDTH, Strings } from '../../constants';
+import { Text } from '../../common';
+import { SVGS } from '../../assets';
 import Icon from 'react-native-easy-icon';
 import { isEmpty } from 'lodash';
 import moment from 'moment';
@@ -16,7 +12,7 @@ import moment from 'moment';
 interface CampaignItemProps {
   item: CampaignItem;
   index: number;
-  onCampaignItemPress: (id: string) => void;
+  onCampaignItemPress: (item: CampaignItem) => void;
 }
 
 export const CampaignItemView: React.FC<CampaignItemProps> = ({
@@ -26,7 +22,7 @@ export const CampaignItemView: React.FC<CampaignItemProps> = ({
   return (
     <TouchableOpacity
       activeOpacity={0.7}
-      onPress={() => onCampaignItemPress(item?.id)}
+      onPress={() => onCampaignItemPress(item)}
       style={[
         globalStyles.mH16,
         globalStyles.mB8,

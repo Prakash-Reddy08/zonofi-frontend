@@ -168,12 +168,14 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({
                 </Text>
               )}
             </View>
-            {unreadMessages && (
-              <MessageCounter
-                number={unreadCount}
-                containerStyle={globalStyles.alignSelfFlexEnd}
-              />
-            )}
+            <Text
+              style={[
+                globalStyles.ttHovesRegular12,
+                { color: colors['lightTheme'].textSecondary },
+              ]}
+            >
+              {displayDateTime(latestMessageTimeToken, 'short')}
+            </Text>
           </View>
           <View
             style={[
@@ -195,21 +197,25 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({
             >
               {latestMessage}
             </Text>
-            <Text
-              style={[
-                globalStyles.ttHovesRegular12,
-                { color: colors['lightTheme'].textSecondary },
-              ]}
-            >
-              {displayDateTime(latestMessageTimeToken, 'short')}
-            </Text>
+            {unreadMessages && (
+              <MessageCounter
+                number={unreadCount}
+                containerStyle={globalStyles.alignSelfFlexEnd}
+              />
+            )}
           </View>
           {threadTags.length > 0 && (
-            <View style={[globalStyles.flexRow, globalStyles.gap4]}>
+            <View
+              style={[
+                globalStyles.flexRow,
+                globalStyles.gap4,
+              ]}
+            >
               {threadTags
                 .slice(0, 3)
-                .map(({ backgroundColor, color, text, icon: Icon }) => (
+                .map(({ backgroundColor, color, text, icon: Icon }, index) => (
                   <View
+                    key={index}
                     style={[
                       globalStyles.flexRowAlCenter,
                       globalStyles.pH4,

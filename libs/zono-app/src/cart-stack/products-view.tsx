@@ -9,6 +9,7 @@ import { ProductsInfoCard } from '../quick-links-stack';
 import { Strings, ZONOAPPROUTES } from '../constants';
 import { SVGS } from '../assets';
 import {
+  CategoryChildren,
   ProductVariants,
   clearAppliedFilter,
   dispatch,
@@ -115,30 +116,22 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
 
   useEffect(() => {
     if (CategoryList?.length === 0) {
-      const tree =
-        !isUndefined(productsResponse?.data?.categoryTree) &&
-        productsResponse?.data?.categoryTree?.length > 0
-          ? productsResponse?.data?.categoryTree
-          : [];
+      const rootCategoryChildren =
+        productsResponse?.data?.categoryTree?.find(
+          (category) => category.categoryCode === '__root_category__'
+        )?.children || [];
 
-      let allCategories = [
-        {
-          id: '',
-          name: 'All',
-          categoryCode: '',
-          children: [],
-        },
-      ];
-
-      tree?.map((i) => {
-        if (i?.children?.length > 0) {
-          i?.children?.map((i) => allCategories.push(i));
-        }
-      });
-
-      if (allCategories?.length === 1) {
-        allCategories = [];
-      }
+      const allCategories: CategoryChildren[] = rootCategoryChildren.length
+        ? [
+            {
+              id: '',
+              name: 'All',
+              categoryCode: '',
+              children: [],
+            },
+            ...rootCategoryChildren,
+          ]
+        : [];
 
       dispatch(updateCategoriesChipList(allCategories));
     }
@@ -150,7 +143,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
       !_.isEmpty(selectedPrincipal?.inviteId)
     ) {
       fetchCart({
-        workspaceId: selectedPrincipal?.principalWorkspaceId,
+        workspaceId: String(selectedPrincipal?.principalWorkspaceId),
         body: {
           customerId: selectedPrincipal?.inviteId,
           includeActiveOrders: true,
@@ -178,8 +171,8 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
           }
         }
       });
-      setLastPageNo(currentPageNo);
-      onTotalProductUpdate(productsResponse?.data?.total);
+      setLastPageNo(Number(currentPageNo));
+      onTotalProductUpdate(Number(productsResponse?.data?.total));
     }
   }, [productsResponse, config]);
 
@@ -198,6 +191,10 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
   useEffect(() => {
     paginate(productsResponse, productsResponse?.data?.products, () => {});
   }, [productsResponse]);
+
+  useEffect(() => {
+    getCartList();
+  }, []);
 
   const onProductCardPress = (id: number) => {
     navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
@@ -275,7 +272,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
         onEndReached={handleEndReached}
         onEndReachedThreshold={0.0001}
         ListFooterComponent={
-          config.paginatedLoading && <ActivityIndicator size={'large'} />
+          config.paginatedLoading ? <ActivityIndicator size={'large'} /> : <></>
         }
         ListEmptyComponent={() => (
           <EmptyStateView

@@ -8,16 +8,16 @@ import { useLocation } from 'react-router-dom';
 export const ImportSettingsLayout: React.FC = () => {
   const location = useLocation();
   const { theme } = useContext(ThemeContext);
-  const [selectedTab, setSelectedTab] = useState(0);
+  const [selectedTab, setSelectedTab] = useState(1);
 
-  useEffect(() => {
-    const value = location?.state;
-    if (value === 'erp') {
-      setSelectedTab(1);
-    } else {
-      setSelectedTab(0);
-    }
-  }, []);
+  // useEffect(() => {
+  //   const value = location?.state;
+  //   if (value === 'erp') {
+  //     setSelectedTab(1);
+  //   } else {
+  //     setSelectedTab(0);
+  //   }
+  // }, []);
 
   return (
     <div className="import-setting">

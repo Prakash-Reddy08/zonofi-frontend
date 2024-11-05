@@ -37,6 +37,12 @@ const mapValueForPrinipalsAndHome: SidebarRightItem[] = [
     icon: SHARED_SVGS.channelsSideBarIcon,
   },
   {
+    path: CFA_COMMERCE_APP_ROUTES.CAMPAIGN_LIST,
+    permissions: PERMISSIONS_LIST.CAMPAIGNS.permissions,
+    displayText: 'Campaign',
+    icon: SHARED_SVGS.CampaignIcon,
+  },
+  {
     path: CFA_COMMERCE_APP_ROUTES.ORDERS_LIST,
     permissions: CUSTOMER_COMMERCE_APP_ROUTES.ORDERS_LIST.permissions,
     displayText: 'Orders',
@@ -240,11 +246,11 @@ export const sidebarRightPrincipalMap: SidebarRightMap = {
       icon: SHARED_SVGS.ConfigIconSVG,
       path: ALL_ROUTES.WORKSPACE_SETTINGS.path,
     },
-    {
-      displayText: 'Import History',
-      permissions: [],
-      icon: SHARED_SVGS.sidebarImportIcon,
-      path: ALL_ROUTES.IMPORTS.path,
-    },
+    // {
+    //   displayText: 'Import History',
+    //   permissions: [],
+    //   icon: SHARED_SVGS.sidebarImportIcon,
+    //   path: ALL_ROUTES.IMPORTS.path,
+    // },
   ],
 };

@@ -22,6 +22,8 @@ import {
   UploadedBulkFileView,
   ERPDataSyncPreview,
   MobileWarningScreen,
+  SalesMemberDetailsFromReportScreen,
+  ERPColumnMapping,
 } from '../../screens';
 import {
   dispatch,
@@ -61,7 +63,6 @@ import { usePubNub } from 'pubnub-react';
 import { usePubnubListener } from '@zonofi/chats-common';
 import { useGetUnreadMessageCount } from '@zonofi/chats-common';
 import { useApplySiftFromReduxStore } from '../../helpers/apply-sift-from-redux-store';
-
 
 const AppNavigator: React.FC = () => {
   const pubnub = usePubNub();
@@ -279,6 +280,18 @@ const AppNavigator: React.FC = () => {
         <BaseLayout header={true} component={<SuperAdminWebApp />} />
       ) : (
         <Routes>
+          <Route
+            key={ALL_ROUTES.SALES_TEAM_ACTIVITY_MEMBER_DETAILS.path}
+            path={ALL_ROUTES.SALES_TEAM_ACTIVITY_MEMBER_DETAILS.path}
+            element={
+              <BaseLayout
+                component={permissions(
+                  ['product_read'],
+                  SalesMemberDetailsFromReportScreen
+                )}
+              />
+            }
+          />
           {settingsRoutes.map((route) => (
             <Route
               key={route.value}
@@ -408,6 +421,21 @@ const AppNavigator: React.FC = () => {
                     component={permissions(
                       [...ALL_ROUTES.ERP_UPLOAD_BATCH_DETAILS.permissions],
                       ERPDataSyncPreview
+                    )}
+                  />
+                }
+              />
+              <Route
+                key={ALL_ROUTES.ERP_UPLOAD_BATCH_COLUMN_MAPPING.path}
+                path={ALL_ROUTES.ERP_UPLOAD_BATCH_COLUMN_MAPPING.path}
+                element={
+                  <BaseLayout
+                    component={permissions(
+                      [
+                        ...ALL_ROUTES.ERP_UPLOAD_BATCH_COLUMN_MAPPING
+                          .permissions,
+                      ],
+                      ERPColumnMapping
                     )}
                   />
                 }

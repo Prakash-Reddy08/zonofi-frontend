@@ -332,7 +332,7 @@ export const ThreadCustomerMemberList: React.FC = () => {
           ? null
           : customerSelected?.inviteId,
         sellerWorkspaceId: sellerWorkSpaceId || workSpaceId,
-        userInviteId: inviteId,
+        userInviteId: String(inviteId),
         teamMemberInviteId: hasValue(memberSelected)
           ? memberSelected?.inviteId
           : null,
@@ -384,7 +384,7 @@ export const ThreadCustomerMemberList: React.FC = () => {
   const customerMemberActions = createBottomThreadOptions({
     loggedInUserType,
     type: channelType,
-    channelRole,
+    channelRole: String(channelRole),
     memberSelected,
     customerSelected,
     isLoading: changeMemberCustomerRoleResponse.isLoading,

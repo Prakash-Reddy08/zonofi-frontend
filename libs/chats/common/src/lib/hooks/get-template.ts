@@ -41,6 +41,8 @@ import {
   CampaignMessage,
   interactiveSchema,
   WhatsAppInteractive,
+  TemplateComponent,
+  TemplateParameters,
 } from '@zonofi/common';
 import moment from 'moment';
 import { isArray, isEmpty, isUndefined } from 'lodash';
@@ -99,13 +101,13 @@ const TemplateButtonsMap = (
   view_order: {
     text: 'View Order',
     onPress: () => onButtonPress(ChatActionType.VIEW_ORDER, props),
-    condition: true,
+    condition: Object.values(props as ButtonPayload).every((x) => x),
     permissions: [],
   },
   upload_invoice: {
     text: 'Upload Invoice',
     onPress: () => onButtonPress(ChatActionType.CREATE_INVOICE, props),
-    condition: isDistrbutor,
+    condition: !isDistrbutor,
     permissions: [],
   },
   view_invoice: {
@@ -124,9 +126,9 @@ const TemplateButtonsMap = (
   confirm_payment: {
     text: 'Confirm Payment Received',
     onPress: () => onButtonPress('confirm_payment', props),
-    condition: isDistrbutor,
-    disabled: Object.keys((props as MessageEnvelope).actions || {}).includes(
-      'confirmPayment'
+    condition: !isDistrbutor,
+    disabled: Object.keys((props as MessageEnvelope).actions || {}).some((x) =>
+      ['confirmPayment', 'rejectPayment'].includes(x)
     ),
     permissions: ['payments_write'],
   },
@@ -134,9 +136,9 @@ const TemplateButtonsMap = (
     text: 'Payment Not Received',
     onPress: () => onButtonPress('reject_payment', props),
     color: '#EA0500',
-    condition: isDistrbutor,
-    disabled: Object.keys((props as MessageEnvelope).actions || {}).includes(
-      'rejectPayment'
+    condition: !isDistrbutor,
+    disabled: Object.keys((props as MessageEnvelope).actions || {}).some((x) =>
+      ['confirmPayment', 'rejectPayment'].includes(x)
     ),
     permissions: ['payments_write'],
   },
@@ -397,7 +399,7 @@ const getInvoiceTemplateParams = (
   sellerName: string
 ): Partial<Record<TemplateKeys, TemplateParams>> => {
   return {
-    billed_order: [
+    invoice: [
       {
         type: 'header',
         parameters: [
@@ -653,7 +655,7 @@ const getTemplateKey = (status: string): TemplateKeys | undefined => {
     case 'approved':
       return 'order_confirmed_seller';
     case 'invoice':
-      return 'billed_order';
+      return 'invoice';
     case 'requestwithinvoice':
       return 'payment_request_with_invoices';
     case 'requestwithoutinvoice':
@@ -728,12 +730,26 @@ const getValidTemplate = (
 };
 
 const getInteractiveTemplate = (template: WhatsAppInteractive): MsgTemplate => {
-  const { body } = template || {};
+  const { body, header, footer } = template || {};
   const { text = '' } = body || {};
+  const { text: footerText = '' } = footer || {};
+  const textComponent = { type: 'BODY', text: `${text}\n\n${footerText}` };
+  const headerComponent = {
+    type: 'HEADER',
+    format: 'IMAGE',
+  } as TemplateComponent;
+  const components: TemplateComponents = [];
+  const params: TemplateParams = [];
+  if (header) components.push(headerComponent);
+  params.push({
+    type: 'header',
+    parameters: [header as TemplateParameters],
+  });
+  if (textComponent) components.push(textComponent);
   return {
     interative: {
-      params: [],
-      components: [{ type: 'BODY', text: text }],
+      params: params,
+      components: components,
     },
   };
 };
@@ -747,9 +763,10 @@ export const useGetTemplateFromData = (
     template: originalTemplate = {},
     text: msgText = '',
     data,
-    type,
+    type: mType,
     media = [],
     inviteId,
+    sType,
   } = message || {};
   const loggedInUserType = useGetLoggedInUserType();
   const workspace = getWorkspace(store.getState());
@@ -762,6 +779,7 @@ export const useGetTemplateFromData = (
   const text = textSchema.safeParse(msgText).success ? msgText : '';
   const msgData = data as any;
   const msgCustomerId = msgData?.inviteId || inviteId || customerId || '';
+  const type = mType === MessageType.ISSUE ? sType || mType : mType;
 
   const buttonPropsMap: Record<
     TemplateButtonKeys,
@@ -820,9 +838,10 @@ export const useGetTemplateFromData = (
           )[x]
       );
       return buttons.filter(
-        ({ permissions }) =>
-          permissions.some((item) => userPermissions.includes(item)) ||
-          permissions.length === 0
+        ({ permissions, condition }) =>
+          condition &&
+          (permissions.some((item) => userPermissions.includes(item)) ||
+            permissions.length === 0)
       );
     }
     return [];

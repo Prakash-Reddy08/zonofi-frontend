@@ -34,7 +34,7 @@
   &-activity-tab {
     flex: 1;
     display: flex;
-    overflow: scroll;
+    overflow: hidden;
   }
 
   &-map-view {
@@ -66,7 +66,7 @@
 
   &-date-activity {
     display: flex;
-    gap: 4px;
+    gap: 8px;
     align-items: center;
   }
 
@@ -89,6 +89,16 @@
     flex-direction: column;
     flex: 1;
   }
+
+  &-calender-icon {
+    padding: 4px;
+    cursor: pointer;
+
+    &:hover {
+      border-radius: 8px;
+      background-color: #e8f4fb;
+    }
+  }
 }
 
 .user-activity {
@@ -96,6 +106,17 @@
   flex-direction: column;
   gap: 6px;
   overflow: scroll;
+
+  &-list-sub-header {
+    padding: 0px !important;
+    padding-top: 10px !important;
+    line-height: unset !important;
+    font-size: unset !important;
+    font-family: unset !important;
+    font-weight: unset !important;
+    background-color: unset !important;
+    background-image: linear-gradient(180deg, rgba(241, 242, 244, 1), rgba(241, 242, 244, 0.6)) !important;
+  }
 }
 
 .clockin-clockout {
@@ -199,7 +220,7 @@
   }
 
   &-date {
-    padding: 0px 0px 10px 16px;
+    padding: 0px 0px 10px 8px;
     display: flex;
     align-items: center;
   }
@@ -242,4 +263,26 @@
     align-items: center;
     justify-content: space-between;
   }
+}
+
+.tool-tip-info {
+  display: flex;
+  flex-direction: column;
+
+  &-item {
+    display: flex;
+  }
+}
+
+// remove the close button and extra space from the tool tip of map on hove
+.gm-style-iw-chr {
+  display: none;
+}
+
+.gm-style-iw {
+  padding: 12px !important;
+}
+
+.gm-style-iw-d {
+  overflow: unset !important;
 }

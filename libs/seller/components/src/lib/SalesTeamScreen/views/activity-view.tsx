@@ -7,6 +7,7 @@ import { isEmpty } from 'lodash';
 import { GetString } from '@zonofi/ui-components';
 import { UseActivityTabState, UseGoogleMapState } from '../hooks/modal';
 import { SVGS } from '../../Assets';
+import { List, ListSubheader } from '@mui/material';
 
 interface ActivityViewProps {
   activityData: UseActivityTabState;
@@ -16,16 +17,14 @@ export const ActivityView = (props: ActivityViewProps) => {
   const { theme } = useContext(ThemeContext);
   const { activityData, mapData } = props;
   const {
-    isSameDate,
     startDate,
     endDate,
     userClockInData,
     incrementDate,
     getVisitData,
     decrementDate,
-    setScrollViewDate,
-    scrollViewDate,
   } = activityData;
+
   return (
     <div className="sales-detail-screen-activity-view">
       <div className="sales-detail-screen-activity-header">
@@ -38,9 +37,9 @@ export const ActivityView = (props: ActivityViewProps) => {
               color: '#414854',
             }}
           >
-            {`${moment(startDate).format('DD MMM YYYY')} ${
-              !isSameDate ? '- ' + moment(endDate).format('DD MMM YYYY') : ''
-            }`}
+            {`${moment(startDate).format('DD MMM YYYY')} - ${moment(
+              endDate
+            ).format('DD MMM YYYY')}`}
           </span>
           {
             <>
@@ -55,15 +54,20 @@ export const ActivityView = (props: ActivityViewProps) => {
               <img
                 alt="right"
                 src={SVGS.BackArrowLT}
-                style={{ cursor: 'pointer', transform: 'rotate(180deg)' }}
+                style={{
+                  cursor: 'pointer',
+                  transform: 'rotate(180deg)',
+                  color: 'red',
+                }}
                 width={'14px'}
                 height={'14px'}
-                onClick={() => incrementDate()}
+                onClick={() =>
+                  !moment(startDate).isSame(moment(), 'day') && incrementDate()
+                }
               />
             </>
           }
         </div>
-
         {/* <div className="sales-detail-screen-download-activity">
           <img alt="download" src={SHARED_SVGS.DownloadBlue} />
           <span
@@ -77,50 +81,68 @@ export const ActivityView = (props: ActivityViewProps) => {
           </span>
         </div> */}
       </div>
-      <div className="sales-detail-screen-timeline-wrapper">
+      <List
+        className="sales-detail-screen-timeline-wrapper"
+        sx={{
+          position: 'relative',
+          overflow: 'scroll',
+          padding: '0px',
+          '& ul': { padding: 0 },
+        }}
+      >
         {!isEmpty(userClockInData) ? (
-          userClockInData.map((data) => (
-            <>
-              <div className="visited-card-date">
-                <div style={{ width: '100%', border: '1px solid #DFE0E0' }} />
-                <span
-                  style={{
-                    ...theme.fontConfig.semiBold,
-                    fontSize: '12px',
-                    color: '#808285',
-                    whiteSpace: 'nowrap',
-                    padding: '4px 12px',
-                    backgroundColor: '#FFFFFF',
-                    borderRadius: '24px',
-                  }}
-                >
-                  {moment(data.date).format('DD MMM YYYY')}
-                </span>
-                <div style={{ width: '100%', border: '1px solid #DFE0E0' }} />
-              </div>
-              <div className="sales-detail-screen-timeline">
-                <TimeLine
-                  mapData={mapData}
-                  activityData={activityData}
-                  clockinTime={
-                    isEmpty(data.dayActivity[0]?.clockIn)
-                      ? '-'
-                      : moment(data.dayActivity[0].clockIn, 'HH:mm:ss').format(
-                          'hh:mm A'
-                        )
-                  }
-                  clockOutTime={
-                    isEmpty(data.dayActivity.at(-1).clockOut)
-                      ? '-'
-                      : moment(
-                          data.dayActivity.at(-1).clockOut,
-                          'HH:mm:ss'
-                        ).format('hh:mm A')
-                  }
-                  visits={getVisitData(data.date)}
-                />
-              </div>
-            </>
+          userClockInData?.map((data, index) => (
+            <li>
+              <ul>
+                <ListSubheader className="user-activity-list-sub-header">
+                  <div className="visited-card-date">
+                    <div
+                      style={{ width: '100%', border: '1px solid #DFE0E0' }}
+                      data-date={moment(data?.date).format('DD MMM YYYY')}
+                    />
+                    <span
+                      style={{
+                        ...theme.fontConfig.semiBold,
+                        fontSize: '12px',
+                        color: '#808285',
+                        whiteSpace: 'nowrap',
+                        padding: '4px 12px',
+                        backgroundColor: '#FFFFFF',
+                        borderRadius: '24px',
+                      }}
+                    >
+                      {moment(data.date).format('DD MMM YYYY')}
+                    </span>
+                    <div
+                      style={{ width: '100%', border: '1px solid #DFE0E0' }}
+                    />
+                  </div>
+                </ListSubheader>
+                <div className="sales-detail-screen-timeline">
+                  <TimeLine
+                    mapData={mapData}
+                    activityData={activityData}
+                    clockinTime={
+                      isEmpty(data.dayActivity[0]?.clockIn)
+                        ? '-'
+                        : moment(
+                            data.dayActivity[0]?.clockIn,
+                            'HH:mm:ss'
+                          ).format('hh:mm A')
+                    }
+                    clockOutTime={
+                      isEmpty(data.dayActivity.at(-1)?.clockOut)
+                        ? '-'
+                        : moment(
+                            data.dayActivity.at(-1)?.clockOut,
+                            'HH:mm:ss'
+                          ).format('hh:mm A')
+                    }
+                    visits={getVisitData(data.date)}
+                  />
+                </div>
+              </ul>
+            </li>
           ))
         ) : (
           <div className="visited-card-empty-view">
@@ -131,7 +153,9 @@ export const ActivityView = (props: ActivityViewProps) => {
             />
           </div>
         )}
-      </div>
+      </List>
     </div>
   );
 };
+
+export default React.memo(ActivityView);

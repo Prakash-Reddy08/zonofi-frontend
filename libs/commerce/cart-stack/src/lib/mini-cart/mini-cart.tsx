@@ -19,6 +19,7 @@ import {
   useGetTrackPODetailsMutation,
   useLazyListCartQuery,
   OrderImportSourceEnum,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import React, {
   useContext,
@@ -77,9 +78,10 @@ export const MiniCart: React.FC<MiniCartProps> = ({
   const [fetchPOFile] = useLazyListCartQuery();
   const [cfaProductSearch, cfaProductSearchResponse] =
     useGetCfaProductsListMutation();
+  const loggedInUserType = useGetLoggedInUserType();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
-  const cfaView = selectedPrincipal?.isCfa;
+  const cfaView = selectedPrincipal?.isCfa || loggedInUserType === 'principal';
   const selectedTab = useAppSelector(getSelectedCartTab);
   const selectedChannel = useGetCurrentChannelData();
 

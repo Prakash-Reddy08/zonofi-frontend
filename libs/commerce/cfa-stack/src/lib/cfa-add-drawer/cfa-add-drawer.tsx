@@ -17,6 +17,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { useDrawer } from '@zonofi/seller-utilities';
 import { AllInclusiveDrawer, ThemeContext, WarningModal } from '@zonofi/shared';
+import { isEmpty } from 'lodash';
 
 interface CfaAddDrawerProps {
   isOpenDrawer: isOpenDrawerProps;
@@ -218,7 +219,7 @@ export const CfaAddDrawer: React.FC<CfaAddDrawerProps> = ({
 
     createCfaAPI({
       workspaceId: workspaceId,
-      body: newCfa,
+      body: Object.fromEntries(Object.entries(newCfa).filter(([, v])=>!isEmpty(v))) as CfaUpdateRequest,
     });
   };
 

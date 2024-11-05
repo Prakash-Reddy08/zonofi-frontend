@@ -409,6 +409,7 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
                 flexDirection: 'column',
                 justifyContent: 'center',
                 alignItems: 'center',
+                marginTop:20,                
               }}
             >
               <InputField

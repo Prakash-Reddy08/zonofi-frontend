@@ -50,11 +50,11 @@ import {
   globalStyles,
   useGetIsUserPermitted,
 } from '@zonofi/zono-app';
+import { isNull, isUndefined } from 'lodash';
+import moment from 'moment';
 import React, { useMemo } from 'react';
 import { ActivityIndicator, BackHandler, View } from 'react-native';
 import { OrderStackNavProps } from '../../navigation';
-import { camelCase, isUndefined, startCase } from 'lodash';
-import moment from 'moment';
 
 export const OrderDetailsEditScreen: React.FC<
   OrderStackNavProps<'OrderDetailsScreen'>
@@ -484,8 +484,10 @@ export const OrderDetailsEditScreen: React.FC<
         //success
 
         // update lines
-        const filteredEditLines = editLines.filter(
-          (line) => line?.poFileLineId !== item?.poFileLineId
+        const filteredEditLines = editLines.filter((line) =>
+          isUndefined(item?.productVariantId) || isNull(item?.productVariantId)
+            ? line?.poFileLineId !== item?.poFileLineId
+            : line?.productVariantId !== item?.productVariantId
         );
         setEditLines(filteredEditLines);
 

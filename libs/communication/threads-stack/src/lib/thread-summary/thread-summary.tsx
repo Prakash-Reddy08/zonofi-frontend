@@ -59,7 +59,7 @@ export const ThreadSummary: React.FC = () => {
   const channelId = useAppSelector(getCurrentChannelId);
   const customer = channel?.customerInfo;
 
-  const title = titleTruncate(channel?.channelName ?? '', 50);
+  const title = titleTruncate(channel?.channelName ?? channel?.customerName ?? '', 50);
 
   useEffect(() => {
     if (channel?.customerId) {
@@ -248,11 +248,11 @@ export const ThreadSummary: React.FC = () => {
     return {
       name: channel?.customerIsLoading
         ? '-----'
-        : customer?.name ?? '<Not Available>',
-      mobile: channel?.customerIsLoading ? '-----' : customer?.mobile,
+        : customer?.name ?? 'N/A',
+      mobile: channel?.customerIsLoading ? '-----' : customer?.phone || customer?.mobile,
       email: channel?.customerIsLoading
         ? '-----'
-        : customer?.email ?? '<Not Available>',
+        : customer?.email ?? 'N/A',
     };
   }, [channelId, JSON.stringify(channel), JSON.stringify(customer)]);
 
@@ -341,7 +341,7 @@ export const ThreadSummary: React.FC = () => {
               >
                 {!isEmpty(customer) && !isEmpty(customer?.cityName)
                   ? `${customer?.cityName ?? 'NA'}`
-                  : 'NA'}
+                  : 'N/A'}
               </div>
             </div>
           </div>
@@ -355,7 +355,7 @@ export const ThreadSummary: React.FC = () => {
             ? '-----'
             : customerDetails?.mobile
             ? formatPhoneNumber(customerDetails?.mobile)
-            : '<Not Available>',
+            : 'N/A',
           SHARED_SVGS.PhoneIcon,
           0,
           4,

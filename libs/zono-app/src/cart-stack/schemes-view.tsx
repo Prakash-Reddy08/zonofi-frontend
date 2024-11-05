@@ -140,6 +140,10 @@ export const SchemesView: React.FC<SchemesViewProps> = ({
     );
   }, [fetchSchemesResponse]);
 
+  useEffect(() => {
+    getCartList();
+  }, []);
+
   useFocusEffect(
     useCallback(() => {
       return () => {

@@ -53,6 +53,7 @@ import {
   TostMsg,
   WarningModal,
   colors,
+  ResizeImages,
 } from '@zonofi/shared';
 import { usePubNub } from 'pubnub-react';
 import { AddThreadMembers } from '@zonofi/comms-channels-stack';
@@ -248,7 +249,16 @@ export const ConversationView: React.FC<ConversationProps> = ({
     if (result) {
       const success = result.type === 'success';
       if (success && result?.output) {
-        const files = result?.output;
+        const files = await Promise.all(
+          result?.output.map(async (f) => {
+            const { file } = f;
+            if (file.type.startsWith('image')) {
+              const resizedPics: any = await ResizeImages([f]);
+              f.uri = resizedPics[0].path;
+            }
+            return f;
+          })
+        );
         onSuccess(files);
       }
     }
@@ -501,7 +511,7 @@ export const ConversationView: React.FC<ConversationProps> = ({
         handleUploadMedia={handleUploadMedia}
         onCustomerLocked={onCustomerLocked}
       />
-      <ChatActionDrawer getCartSummary={getCartSummary} />
+      <ChatActionDrawer />
       <ForwardMessage
         openModal={action === 'forward'}
         onClose={onCloseModal}

@@ -52,7 +52,7 @@ const VisitedCard = (props: VisitedCarsProps) => {
   };
 
   const getLocationStatus = () => {
-    switch (visits.locationStatus) {
+    switch (visits?.locationStatus) {
       case VisitLocationStatus.UNAVAILABLE:
         return {
           icon: <SHARED_SVGS.OutlineWarning color="#8C3CFF" />,
@@ -93,30 +93,35 @@ const VisitedCard = (props: VisitedCarsProps) => {
 
   useEffect(() => {
     const fetchLocation = async () => {
-      if (visits.lat && visits.lng && !locationFetched.current) {
+      if (visits?.lat && visits?.lng && !locationFetched.current) {
         locationFetched.current = true;
-        const loc = await getLocation(Number(visits.lat), Number(visits.lng));
+        const loc = await getLocation(Number(visits?.lat), Number(visits?.lng));
         setLocation(loc);
       }
     };
 
     fetchLocation();
-  }, [visits.lat, visits.lng]);
+  }, [visits?.lat, visits?.lng]);
   return (
     <>
       <div
         className="visited-card"
-        // onClick={() => {
+        // onMouseEnter={(e) => {
+        //   e.stopPropagation()
         //   setMovePin({ lat: Number(visits.lat), lng: Number(visits.lng) });
+        // }}
+        // onMouseLeave={(e)=>{
+        //   e.stopPropagation()
+        //   setMovePin(null);
         // }}
       >
         <div className="visited-card-user-avatar">
-          <Avatar size={32} cfa={true} title="Nagarjuna Agri Tech Ltd" />
+          <Avatar size={32} cfa={true} title={visits?.customerDetails?.name || 'NA'} />
           <div className="visited-card-user-info">
             <GetString
-              text={visits.customerDetails.name}
+              text={visits?.customerDetails?.name}
               onClick={() => {
-                setSelectedId(visits.customerDetails.id);
+                setSelectedId(visits?.customerDetails?.id);
                 setIsCustomerDetailsDrawerOpen(true);
               }}
               fontSize="14px"
@@ -128,28 +133,30 @@ const VisitedCard = (props: VisitedCarsProps) => {
                 cursor: 'pointer',
               }}
             />
-            <span
-              style={{
-                ...theme.fontConfig.regular,
-                fontSize: '12px',
-                color: '#758195',
-              }}
-            >
-              {`+91 ${visits.customerDetails.phone.slice(3)}`}
-            </span>
+            {!isEmpty(visits?.customerDetails?.phone) && (
+              <span
+                style={{
+                  ...theme.fontConfig.regular,
+                  fontSize: '12px',
+                  color: '#758195',
+                }}
+              >
+                {`+91 ${visits?.customerDetails?.phone?.slice(3)}`}
+              </span>
+            )}
             <GetString
               fontColor="#758195"
               fontSize="12px"
               text={`Address: ${
-                !isEmpty(visits.customerDetails.physicalAddress.address1)
-                  ? visits.customerDetails.physicalAddress.address1
+                !isEmpty(visits?.customerDetails?.physicalAddress?.address1)
+                  ? visits?.customerDetails?.physicalAddress?.address1
                   : '-'
               }`}
             />
             <GetString
               text={`Lat & Lon: ${
-                !isEmpty(visits.customerDetails.location)
-                  ? `${visits.customerDetails.location}`
+                !isEmpty(visits?.customerDetails?.location)
+                  ? `${visits?.customerDetails?.location}`
                   : '-'
               }`}
               fontSize="12px"
@@ -158,7 +165,7 @@ const VisitedCard = (props: VisitedCarsProps) => {
           </div>
         </div>
         <div style={{ border: '1px solid #EEEFF2', margin: '0 -16px' }} />
-        {visits.activities.orders.map((order) => (
+        {visits?.activities?.orders?.map((order) => (
           <>
             <div className="visited-card-user-avatar">
               <img alt="order-add" src={SHARED_SVGS.OrderPlaced} />
@@ -209,7 +216,7 @@ const VisitedCard = (props: VisitedCarsProps) => {
             />
           </>
         ))}
-        {visits.activities.payments.map((payment) => (
+        {visits?.activities?.payments?.map((payment) => (
           <>
             <div className="visited-card-user-avatar">
               <img alt="order-add" src={SHARED_SVGS.PaymentCollect} />
@@ -221,9 +228,9 @@ const VisitedCard = (props: VisitedCarsProps) => {
                     color: '#151515',
                   }}
                 >
-                  {`${moment(payment.paymentDate).format(
-                    'h:mm A'
-                  )} Payment Collected`}
+                  {`${moment(payment.paymentDate)
+                    .utc()
+                    .format('h:mm A')} Payment Collected`}
                 </span>
                 <span>
                   <span
@@ -231,11 +238,20 @@ const VisitedCard = (props: VisitedCarsProps) => {
                       ...theme.fontConfig.regular,
                       fontSize: '12px',
                       color: '#44546F',
+                      display: 'flex',
+                      gap: '6px',
                     }}
                   >
                     {`${getFormattedAmount(Number(payment.amountPaid))} • ${
                       payment.paymentMode
-                    } • ${payment.paymentRefCode} `}
+                    } • `}
+                    <GetString
+                      text={payment.paymentRefCode}
+                      fontSize="12px"
+                      fontColor="#32A7E8"
+                      showTextUnderLine={true}
+                      style={{ cursor: 'pointer' }}
+                    />
                     <img alt="navigation" src={SHARED_SVGS.Navigation} />
                   </span>
                 </span>
@@ -258,7 +274,7 @@ const VisitedCard = (props: VisitedCarsProps) => {
           />
           <div className="visited-card-location-detail">
             <GetString
-              text={`${moment(visits.visitedDateTime).format(
+              text={`${moment(visits?.visitedDateTime).format(
                 'h:mm A'
               )} Check In`}
               fontSize="12px"
@@ -271,7 +287,7 @@ const VisitedCard = (props: VisitedCarsProps) => {
               fontColor="#44546F"
             />
             <GetString
-              text={` Lat & Lon: ${visits.lat}, ${visits.lng}`}
+              text={` Lat & Lon: ${visits?.lat}, ${visits?.lng}`}
               fontSize="12px"
               fontColor="#44546F"
             />
@@ -281,7 +297,7 @@ const VisitedCard = (props: VisitedCarsProps) => {
             </div>
             {getLocationStatus().btnText && !modifyLocation && (
               <Button
-                onClick={() => getLocationStatus().onButtonClick(visits.id)}
+                onClick={() => getLocationStatus().onButtonClick(visits?.id)}
                 style={{
                   ...theme.fontConfig.regular,
                   fontSize: '14px',
@@ -298,7 +314,7 @@ const VisitedCard = (props: VisitedCarsProps) => {
               </Button>
             )}
             {/* here */}
-            {modifyLocation === visits.id && (
+            {modifyLocation === visits?.id && (
               <>
                 <div
                   style={{
@@ -308,37 +324,42 @@ const VisitedCard = (props: VisitedCarsProps) => {
                 />
                 <GetString
                   text={
-                    isEmpty(visits.customerDetails.physicalAddress.address1) ||
-                    isEmpty(visits.customerDetails.physicalAddress.address2)
+                    isEmpty(
+                      visits?.customerDetails?.physicalAddress?.address1
+                    ) ||
+                    isEmpty(visits?.customerDetails?.physicalAddress?.address2)
                       ? 'Find the location from below'
                       : 'Choose the location or search and find the location from below'
                   }
                   fontColor="#44546F"
                   fontSize="12px"
                 />
-                { visits.locationStatus !== VisitLocationStatus.UNAVAILABLE && (!isEmpty(visits.customerDetails.physicalAddress.address1) ||
-                  !isEmpty(
-                    visits.customerDetails.physicalAddress.address2
-                  )) && (
-                  <div className="visited-card-address-suggestion">
-                    <Radio
-                      size="small"
-                      checked={false}
-                      onChange={() => {}}
-                      style={{
-                        padding: '0px',
-                        color: `${true ? '#758195' : '#32A7E8'}`,
-                      }}
-                    />
-                    <div className="visited-card-location-detail">
-                      <GetString
-                        text={`${visits.customerDetails.physicalAddress.address1} ${visits.customerDetails.physicalAddress.address2}`}
-                        fontColor="#44546F"
-                        fontSize="12px"
+                {visits?.locationStatus !== VisitLocationStatus.UNAVAILABLE &&
+                  (!isEmpty(
+                    visits?.customerDetails?.physicalAddress?.address1
+                  ) ||
+                    !isEmpty(
+                      visits?.customerDetails?.physicalAddress?.address2
+                    )) && (
+                    <div className="visited-card-address-suggestion">
+                      <Radio
+                        size="small"
+                        checked={false}
+                        onChange={() => {}}
+                        style={{
+                          padding: '0px',
+                          color: `${true ? '#758195' : '#32A7E8'}`,
+                        }}
                       />
+                      <div className="visited-card-location-detail">
+                        <GetString
+                          text={`${visits?.customerDetails?.physicalAddress?.address1} ${visits?.customerDetails?.physicalAddress?.address2}`}
+                          fontColor="#44546F"
+                          fontSize="12px"
+                        />
+                      </div>
                     </div>
-                  </div>
-                )}
+                  )}
                 <div
                   style={{
                     border: '1px solid #EEEFF2',
@@ -364,19 +385,23 @@ const VisitedCard = (props: VisitedCarsProps) => {
                     setUpdatedLatLng(val);
                   }}
                   placeholder={'Search Location'}
-                  customInputStyle={{ minHeight: '36px', padding: '0px' }}
+                  customInputStyle={{
+                    minHeight: '36px',
+                    padding: '0px',
+                  }}
+                  customMultiSelectStyle={{ width: '100%' }}
                 />
                 <div className="visited-card-update-user">
                   <img
                     alt="check-box"
                     src={
-                      updateCustomer === visits.id
+                      updateCustomer === visits?.id
                         ? SHARED_SVGS.CheckBoxZonoBlue
                         : SHARED_SVGS.UncheckedBox
                     }
                     onClick={() => {
                       updateCustomer === ''
-                        ? setUpdateCustomer(visits.id)
+                        ? setUpdateCustomer(visits?.id)
                         : setUpdateCustomer('');
                     }}
                   />
@@ -390,13 +415,19 @@ const VisitedCard = (props: VisitedCarsProps) => {
                   primary={{
                     text: 'Save Location',
                     width: '130px',
-                    onClick: () => updateLoaction(visits.id),
+                    onClick: () => updateLoaction(visits?.id),
                   }}
                   secondary={{
                     text: 'Cancel',
                     width: '130px',
+                    fontColor:'#44546F',
                     onClick: () => {
                       setModifyLocation('');
+                      setUpdatedLatLng({
+                        name: '',
+                        id: '',
+                        latLng: { lat: null, lng: null },
+                      });
                     },
                   }}
                 />

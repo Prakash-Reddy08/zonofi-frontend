@@ -63,7 +63,7 @@ import {
 import { downloadOrder } from 'libs/commerce/orders-stack/src/lib/orders-list/download-order';
 import { useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
-import _ from 'lodash';
+import _, { isEmpty, isString } from 'lodash';
 import LinearGradient from 'react-native-linear-gradient';
 import {
   OrderDetailsHeader,
@@ -151,6 +151,7 @@ export const OrderDetailsScreen: React.FC = () => {
   const searchScreenName = 'orderDetailsScreen';
   const searchTerm = useAppSelector(getSearchKey);
   const activeSearchScreen = useAppSelector(getSearchActiveScreen);
+  const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
   const principalWorkspaceDetails = useAppSelector(
     getPrincipalWorkspaceDetails
   );
@@ -674,17 +675,11 @@ export const OrderDetailsScreen: React.FC = () => {
       dispatch(updateSearchActive(false));
       dispatch(updateSearchKey(''));
     }
-  }, [
-    workspaceId,
-    orderId,
-    Object.keys(appliedFilters)?.length && appliedFilters,
-    sortBy,
-    sortDirection,
-  ]);
+  }, [workspaceId, orderId, sortBy, sortDirection]);
 
   useEffect(() => {
     setSortBy('');
-  }, [Object.keys(appliedFilters)?.length && appliedFilters]);
+  }, [Object.keys(appliedFilters)?.length]);
 
   useEffect(() => {
     dispatch(
@@ -765,7 +760,7 @@ export const OrderDetailsScreen: React.FC = () => {
       setFilteredData([]);
       setFilterEmpty(true);
     }
-  }, [response, Object.keys(appliedFilters)?.length && appliedFilters]);
+  }, [response, Object.keys(appliedFilters)?.length]);
 
   // clear the applied filters on unmount
   useEffect(() => {
@@ -1242,7 +1237,7 @@ export const OrderDetailsScreen: React.FC = () => {
       }
 
       dispatch(updateSearchActive(false));
-      dispatch(updateSearchKey(''));
+      // dispatch(updateSearchKey(''));
       setShowWarningModal(false);
       setEditingLineId(undefined);
       setReplacingLine(undefined);
@@ -1286,10 +1281,19 @@ export const OrderDetailsScreen: React.FC = () => {
     ) {
       const errorMsg = editOrderResponse?.data?.errors?.[0]?.msg;
       console.log('errorMsg: ', errorMsg);
+      if (isString(errorMsg) && !isEmpty(errorMsg)) {
+        dispatch(
+          showToast({
+            message: errorMsg,
+            type: ErrorVariants.DANGER,
+            canDisplay: true,
+            responseStatus: 'Error',
+            position: 'left',
+          })
+        );
+      }
     }
   }, [editOrderResponse]);
-
-  const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
 
   return (
     <LinearGradient

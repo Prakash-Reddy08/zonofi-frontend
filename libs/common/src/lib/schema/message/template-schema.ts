@@ -27,7 +27,7 @@ const fileSchema = z.object({
   filename: z.string().optional(),
 });
 
-const componentSchema = z.object({
+export const componentSchema = z.object({
   type: z.string(),
   example: exampleSchema.optional(),
   format: formatTypeSchema.optional(),

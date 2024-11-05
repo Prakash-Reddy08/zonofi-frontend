@@ -66,6 +66,16 @@ import {
   OrderDetailsReportFilterRequest,
   invoicesReportDownloadRequest,
   PaymentsReportDownloadRequest,
+  SalesTeamCheckinReportDownloadRequest,
+  SupplyTrackerReportDownloadRequest,
+  BusinessSummaryReportResponse,
+  BusinessSummaryReportRequest,
+  KpiListResponse,
+  KpiListRequest,
+  ModifyKpisResponse,
+  ModifyKpisRequest,
+  KpiDetailsResponse, 
+  KpiDetailsRequest
 } from './model';
 import {
   mapDataToInputItems,
@@ -474,7 +484,7 @@ export const reportsApi = Api.injectEndpoints({
                   customer: customerInputItems,
                   cfa: fulfillmentsInputItems,
                   salesmen: salesManInputItems,
-                  tags: tagsItems,
+                  // tags: tagsItems,
                 },
               })
             );
@@ -620,11 +630,61 @@ export const reportsApi = Api.injectEndpoints({
                 ListInputItemOptions.invoiceStatus
               )?.filter((x: any) => x.value);
 
+            const orderNumberData = response?.data?.orderNumber?.map((x) => ({
+              orderId: x,
+              orderRefNumber: x,
+            }));
+            const orderNumberDataInputItems =
+              mapDataToInputItemsFromAppliedFilter(
+                orderNumberData,
+                'orderId',
+                'orderRefNumber',
+                ListInputItemOptions.orderNumber
+              )?.filter((x: any) => x.value);
+
+            const dueDateData = response?.data?.dueDate?.map((x) => ({
+              dueDateId: x,
+              dueDate: x,
+            }));
+            const dueDateDataInputItems = mapDataToInputItemsFromAppliedFilter(
+              dueDateData,
+              'dueDateId',
+              'dueDate',
+              ListInputItemOptions.dueDate
+            )?.filter((x: any) => x.value);
+
+            const dispatchDateData = response?.data?.dispatchDate?.map((x) => ({
+              dispatchDateId: x,
+              dispatchDate: x,
+            }));
+            const dispatchDateDataInputItems =
+              mapDataToInputItemsFromAppliedFilter(
+                dispatchDateData,
+                'dispatchDateId',
+                'dispatchDate',
+                ListInputItemOptions.dispatchDate
+              )?.filter((x: any) => x.value);
+
+            const customerData = response?.data?.customerName?.map((x) => ({
+              customerId: x?.customerId,
+              customerName: x?.customerName,
+            }));
+            const customerInputItems = mapDataToInputItemsFromAppliedFilter(
+              customerData,
+              'customerId',
+              'customerName',
+              ListInputItemOptions.customers
+            )?.filter((x: any) => x.value);
+
             dispatch(
               updateSiftByScreen({
                 screen: request?.filterScreen,
                 filters: {
                   invoiceStatus: invoioceStatusInputItems,
+                  refOrderNumber: orderNumberDataInputItems,
+                  dueDate: dueDateDataInputItems,
+                  dispatchDate: dispatchDateDataInputItems,
+                  customer: customerInputItems,
                 },
               })
             );
@@ -644,6 +704,21 @@ export const reportsApi = Api.injectEndpoints({
         };
       },
     }),
+
+    salesTeamCheckinDownload: builder.mutation<
+      any,
+      SalesTeamCheckinReportDownloadRequest
+    >({
+      query(arg) {
+        return {
+          url: '/hub/reports/api/v2/salesmen-checkins-report/download',
+          method: 'POST',
+          body: arg,
+          responseHandler: (response) => response.blob(),
+        };
+      },
+    }),
+
     salesTeamCheckinReportFilter: builder.mutation<
       SalesTeamCheckinsReportFilterResponse,
       SalesTeamCheckinsReportFilterRequest
@@ -806,15 +881,15 @@ export const reportsApi = Api.injectEndpoints({
               }
             );
 
-            const orderNumberInputItems = response?.data?.orderNumber?.map(
-              (val) => {
-                return {
-                  id: val,
-                  value: val,
-                  selected: false,
-                };
-              }
-            );
+            // const orderNumberInputItems = response?.data?.orderNumber?.map(
+            //   (val) => {
+            //     return {
+            //       id: val,
+            //       value: val,
+            //       selected: false,
+            //     };
+            //   }
+            // );
 
             dispatch(
               updateSiftByScreen({
@@ -822,7 +897,7 @@ export const reportsApi = Api.injectEndpoints({
                 filters: {
                   customer: customerInputItems,
                   paymentStatus: paymentStatusInputItems,
-                  orderNumber: orderNumberInputItems,
+                  // orderNumber: orderNumberInputItems,
                 },
               })
             );
@@ -878,6 +953,7 @@ export const reportsApi = Api.injectEndpoints({
                 screen: request?.filterScreen,
                 filters: {
                   fulfillments: fulfillmentsInputItems,
+                  tags: tagsItems,
                 },
               })
             );
@@ -885,6 +961,72 @@ export const reportsApi = Api.injectEndpoints({
         }
       },
     }),
+
+    supplyTrackerReportDownload: builder.mutation<
+      any,
+      SupplyTrackerReportDownloadRequest
+    >({
+      query(arg) {
+        return {
+          url: 'hub/reports/api/v2/cfa-product-wise-order-grouping-report/download',
+          method: 'POST',
+          params: arg?.params,
+          body: arg?.body,
+          responseHandler: (response) => response.blob(),
+        };
+      },
+    }),
+
+    businessSummaryReport: builder.mutation<
+      BusinessSummaryReportResponse,
+      BusinessSummaryReportRequest
+    >({
+      query(arg) {
+        return {
+          url: '/hub/reports/api/v2/business-summary',
+          method: 'POST',
+          body: arg,
+        };
+      },
+    }),
+
+    getKpiList: builder.query<KpiListResponse, KpiListRequest>({
+      query(arg) {
+        const { userId, ...otherParams } = arg;
+        return {
+          url: `/hub/reports/api/v2/kpis/users/${userId}`,
+          method: 'GET',
+          params: otherParams,
+        };
+      },
+    }),
+
+    modifyKpis: builder.mutation<ModifyKpisResponse, ModifyKpisRequest>({
+      query(arg) {
+        const { userId, body, ...otherParams } = arg;
+        return {
+          url: `/hub/reports/api/v2/kpis/users/${arg.userId}`,
+          method: 'POST',
+          params: otherParams,
+          body,
+        };
+      },
+    }),
+
+    getKpiDetails: builder.mutation<KpiDetailsResponse, KpiDetailsRequest>({
+      query(arg) {
+        const { body, ...otherParams } = arg;
+        return {
+          url: `/hub/reports/api/v2/kpi/details`,
+          method: 'POST',
+          params: otherParams,
+          body,
+        };
+      },
+    }),
+
+
+
   }),
 });
 
@@ -927,4 +1069,10 @@ export const {
   useOrderDetailsReportFilterMutation,
   usePaymentsReportDownloadMutation,
   useInvoicesReportDownloadMutation,
+  useSalesTeamCheckinDownloadMutation,
+  useSupplyTrackerReportDownloadMutation,
+  useBusinessSummaryReportMutation,
+  useLazyGetKpiListQuery,
+  useModifyKpisMutation,
+  useGetKpiDetailsMutation,
 } = reportsApi;

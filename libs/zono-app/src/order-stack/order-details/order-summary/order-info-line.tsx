@@ -37,7 +37,12 @@ export const OrderInfoLine: React.FC<OrderInfoLineProps> = ({
       {isTags ? (
         !!tags?.length ? (
           <TouchableOpacity
-            style={[globalStyles.flexRowAlCenter, globalStyles.gap4]}
+            style={[
+              globalStyles.flexRowAlCenter,
+              globalStyles.gap4,
+              globalStyles.flex1,
+              globalStyles.flexWrap,
+            ]}
             onPress={onPressTags}
           >
             {tags

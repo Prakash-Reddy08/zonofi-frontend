@@ -80,10 +80,11 @@ export const SalesTeamCheckinReportScreen: React.FC<
     <ReportsBaseLayout>
       <ReportHeader
         lastUpdateAt={lastUpdatedAt ?? '-'}
-        reportType={ReportType.SALES_LEADERBOARD_REPORT}
+        reportType={ReportType.SALES_TEAM_CHECKINS_REPORT}
         reportHeadingLabel={'Sales Team checkin'}
         sortBy={sortBy}
         sortDirection={sortDirection}
+        pageNo={pageNo}
         pageSize={pageSize}
       />
       <div
@@ -139,20 +140,20 @@ export const SalesTeamCheckinReportScreen: React.FC<
         <AppliedSiftFilterView
           extraJSXElements={{
             left: [
-              <div
-                className="schedule-report-button"
-                onClick={() => {
-                  setDrawerOpen(true);
-                }}
-              >
-                <img src={SHARED_SVGS.ScheduleIcon} alt="" />
-                <div
-                  style={theme.fontConfig.semiBold}
-                  className="schedule-report-text"
-                >
-                  Schedule Report
-                </div>
-              </div>,
+              // <div
+              //   className="schedule-report-button"
+              //   onClick={() => {
+              //     setDrawerOpen(true);
+              //   }}
+              // >
+              //   <img src={SHARED_SVGS.ScheduleIcon} alt="" />
+              //   <div
+              //     style={theme.fontConfig.semiBold}
+              //     className="schedule-report-text"
+              //   >
+              //     Schedule Report
+              //   </div>
+              // </div>,
             ],
           }}
         />
@@ -172,10 +173,10 @@ export const SalesTeamCheckinReportScreen: React.FC<
               setSortDirection={setSortDirection}
               columnConfig={reportColumnConfig}
               startRecord={pagination?.startRecord}
-              reportType={ReportType.SALES_LEADERBOARD_REPORT}
+              reportType={ReportType.SALES_TEAM_CHECKINS_REPORT}
               setSelectedId={(id: string) => {
-                setSelectedId(id)
-                setIsCustomerDetailsDrawerOpen(true)
+                setSelectedId(id);
+                setIsCustomerDetailsDrawerOpen(true);
               }}
             />
           )}
@@ -183,7 +184,7 @@ export const SalesTeamCheckinReportScreen: React.FC<
         <SchedulerDrawer
           setDrawerOpen={setDrawerOpen}
           drawerOpen={drawerOpen}
-          reportType={ReportType.SALES_LEADERBOARD_REPORT}
+          reportType={ReportType.SALES_TEAM_CHECKINS_REPORT}
           reportHeadingLabel={'Sales Team Checkin'}
           reportId={reportId}
           selectedSchedule={selectedSchedule}
@@ -194,7 +195,7 @@ export const SalesTeamCheckinReportScreen: React.FC<
         <ViewScheduler
           setDrawerOpen={setViewSchedulersDrawerOpen}
           drawerOpen={viewSchedulersDrawerOpen}
-          reportType={ReportType.SALES_LEADERBOARD_REPORT}
+          reportType={ReportType.SALES_TEAM_CHECKINS_REPORT}
           reportId={reportId}
           setCreateScheduleDrawerOpen={setDrawerOpen}
           setSelectedSchedule={setSelectedSchedule}

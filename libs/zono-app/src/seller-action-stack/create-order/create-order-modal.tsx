@@ -13,6 +13,7 @@ import {
   dispatch,
   getCurrentChannel,
   getUserData,
+  getWorkspaceId,
   showToast,
   updateIsDistributorFlow,
   updateSelectedPrincipal,
@@ -25,7 +26,6 @@ import { v4 as uuidv4 } from 'uuid';
 import ImagePicker, { Options } from 'react-native-image-crop-picker';
 
 interface CreateOrderModalProps {
-  ref: React.ForwardedRef<BottomSheetModalMethods>;
   onClose: () => void;
 }
 
@@ -43,8 +43,8 @@ export const CreateOrderModal = React.forwardRef(
     const [loading, setloading] = useState(false);
     const navigation = useNavigation();
     const channel = useAppSelector(getCurrentChannel);
+    const workspacedId = useAppSelector(getWorkspaceId);
     const userDetails = useAppSelector(getUserData);
-
     const onModalClose = () => {
       setloading(false);
       //@ts-ignore
@@ -133,7 +133,7 @@ export const CreateOrderModal = React.forwardRef(
             customerName: channel?.customerName,
             id: channel.id,
             inviteId: channel.customerId,
-            principalWorkspaceId: channel.sellerWorkspaceId,
+            principalWorkspaceId: channel.sellerWorkspaceId || workspacedId,
             spaceName: channel?.companyName,
             workspaceId: channel.workspaceId,
             profilePic: channel?.customerInfo?.profilePic,

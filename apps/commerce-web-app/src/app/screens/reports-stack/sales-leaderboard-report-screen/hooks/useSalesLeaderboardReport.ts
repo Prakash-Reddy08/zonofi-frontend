@@ -52,7 +52,7 @@ export const useSalesLeaderboardReport = () => {
         : {}),
       orderBy: [
         {
-          column: sortBy?.toLowerCase(),
+          column: sortBy,
           order: sortDirection,
         },
       ],
@@ -142,7 +142,14 @@ export const useSalesLeaderboardReport = () => {
     },
     {
       title: 'Total Payments Collected',
-      value: salesLeaderboardResponse?.data?.totalPaymentCollected ?? 0,
+      value:
+        reportSummaryCurrencyValue(
+          salesLeaderboardResponse?.data?.totalPaymentCollected
+            ? Number(salesLeaderboardResponse?.data?.totalPaymentCollected) /
+                100
+            : 0,
+          'Total Payments Collected'
+        ) ?? 0,
     },
   ];
 
@@ -190,7 +197,7 @@ export const useSalesLeaderboardReport = () => {
     totalSku: renderFooterContentItem(
       {
         title: 'Total SKUs',
-        value: salesLeaderboardResponse?.data?.totalSKUs ?? 0,
+        value: salesLeaderboardResponse?.data?.totalSku ?? 0,
       },
       theme,
       true,
@@ -212,10 +219,26 @@ export const useSalesLeaderboardReport = () => {
     ),
     totalInvoices: '',
     paymentCollected: '',
+    payments: renderFooterContentItem(
+      {
+        title: 'Total Payments Collected',
+        value: salesLeaderboardResponse?.data?.totalPayments ?? 0,
+      },
+      theme,
+      false,
+      -30
+    ),
     paymentCollectedByUpi: renderFooterContentItem(
       {
         title: 'Total Payments Collected by UPI',
-        value: salesLeaderboardResponse?.data?.totalPaymentCollectedByUpi ?? 0,
+        value:
+          getFormattedAmount(
+            salesLeaderboardResponse?.data?.totalPaymentCollectedByUpi
+              ? Number(
+                  salesLeaderboardResponse?.data?.totalPaymentCollectedByUpi
+                ) / 100
+              : 0
+          ) ?? 0,
       },
       theme,
       false,
@@ -224,7 +247,14 @@ export const useSalesLeaderboardReport = () => {
     paymentCollectedByCash: renderFooterContentItem(
       {
         title: 'Total Payments Collected by Cash',
-        value: salesLeaderboardResponse?.data?.totalPaymentCollectedByCash ?? 0,
+        value:
+          getFormattedAmount(
+            salesLeaderboardResponse?.data?.totalPaymentCollectedByCash
+              ? Number(
+                  salesLeaderboardResponse?.data?.totalPaymentCollectedByCash
+                ) / 100
+              : 0
+          ) ?? 0,
       },
       theme,
       false,
@@ -234,7 +264,13 @@ export const useSalesLeaderboardReport = () => {
       {
         title: 'Total Payments Collected by Cheque',
         value:
-          salesLeaderboardResponse?.data?.totalPaymentCollectedByCheque ?? 0,
+          getFormattedAmount(
+            salesLeaderboardResponse?.data?.totalPaymentCollectedByCheque
+              ? Number(
+                  salesLeaderboardResponse?.data?.totalPaymentCollectedByCheque
+                ) / 100
+              : 0
+          ) ?? 0,
       },
       theme,
       true,

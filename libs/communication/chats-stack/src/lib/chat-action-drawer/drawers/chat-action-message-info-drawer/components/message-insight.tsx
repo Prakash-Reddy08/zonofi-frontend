@@ -76,8 +76,9 @@ export const MessageInsight: React.FC<MessageInsightProps> = ({
   const failedMsgDescription = useMemo(() => {
     if (isString(failedToSend)) {
       return failedToSend
-        ?.slice(failedToSend?.indexOf(' '))
-        ?.replace(/['"]+/g, '');
+        ?.slice(failedToSend?.indexOf('|'))
+        ?.replace(/['"]+/g, '')
+        ?.replace(/\|/g, '');
     }
     return failedToSend;
   }, [failedToSend]);
