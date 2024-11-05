@@ -3,24 +3,22 @@ import { CampaignHeader } from './sections/header';
 import { Campaign } from './sections/campaign';
 import { CampaignFooter } from './sections/footer';
 import './create-campaign-drawer.scss';
-import {
-  closeChatActionDrawer,
-  dispatch,
-  getChatActionDrawer,
-  useAppSelector,
-} from '../../seller/rtk-store/src';
-import { DrawerWrapperNew } from '../../ui-components/src';
+import { DrawerWrapperNew } from '@zonofi/ui-components';
 
-export const CreateCampaignDrawer: React.FC = () => {
+interface CreateCampaignDrawerProps {
+  open: boolean;
+  onClose: () => void;
+}
+
+export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({open, onClose}) => {
   const [campaignData, setCampaignData] = React.useState();
-  const actionDrawer = useAppSelector(getChatActionDrawer);
   const onCloseActionDrawer = () => {
-    dispatch(closeChatActionDrawer());
+    onClose();
   };
   return (
     <DrawerWrapperNew
       width="800px"
-      open={actionDrawer.open}
+      open={open}
       onClose={onCloseActionDrawer}
       variant="default"
     >

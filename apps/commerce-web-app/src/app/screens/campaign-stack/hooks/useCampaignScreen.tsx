@@ -1,4 +1,4 @@
-import React, { useContext } from 'react';
+import React, { useContext, useState } from 'react';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { campaignConfig } from '../config/campaign';
 import { data } from '../dummyData';
@@ -14,6 +14,7 @@ import moment from 'moment';
 
 export const useCampaingScreen = () => {
   const { theme } = useContext(ThemeContext);
+  const [openDrawer, setOpenDrawer] = useState(false);
   const columns = useReactTableCell(
     campaignConfig,
     () => {},
@@ -54,7 +55,10 @@ export const useCampaingScreen = () => {
 
   const CreateCampaign = () => {
     return (
-      <div className="campaign-screen-create">
+      <div
+        className="campaign-screen-create"
+        onClick={() => setOpenDrawer(true)}
+      >
         <img
           alt="add-circle"
           src={SHARED_SVGS.AddCircle}
@@ -141,5 +145,12 @@ export const useCampaingScreen = () => {
     }));
   };
 
-  return { columns, getColumnData, CreateCampaign, getColor };
+  return {
+    columns,
+    openDrawer,
+    setOpenDrawer,
+    getColumnData,
+    CreateCampaign,
+    getColor,
+  };
 };

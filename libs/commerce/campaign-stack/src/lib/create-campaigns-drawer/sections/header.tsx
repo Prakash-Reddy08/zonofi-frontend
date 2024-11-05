@@ -1,7 +1,6 @@
 import React from 'react';
-
-import { GetString } from '../../../ui-components/src';
-import { ScreenStepper, SHARED_SVGS } from '../../../shared/src';
+import { ScreenStepper, SHARED_SVGS } from '@zonofi/shared';
+import { GetString } from '@zonofi/ui-components';
 
 export const CampaignHeader: React.FC = () => {
   return (
