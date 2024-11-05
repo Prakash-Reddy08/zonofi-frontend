@@ -805,7 +805,6 @@ export const OrderDetailsEditScreen: React.FC<
         isSubmitOrder={isSubmitOrder}
         onAcceptOrder={onAcceptOrder}
         onSubmitOrder={onSubmitOrder}
-        disabled={false}
         onShowOrderSummary={showOrderSummaryModal}
       />
     );
