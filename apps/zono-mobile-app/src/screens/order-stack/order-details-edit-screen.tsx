@@ -174,20 +174,26 @@ export const OrderDetailsEditScreen: React.FC<
     return false;
   }, [isDistributor, data?.status, isUserAllowedToEditOrder]);
 
-  const isRenderFooter = React.useMemo(
-    () =>
-      !isDistributor &&
-      (data?.status === OrderStatusEnum.SUBMITTED_2
-        ? isUserAllowedToEditOrder
-        : data?.status === OrderStatusEnum.ADDING_ITEMS),
-    [data?.status, isDistributor]
-  );
-
   const isSubmitOrder = React.useMemo(
     () =>
       !isUserAllowedToAcceptOrder &&
+      isUserAllowedToEditOrder &&
       data?.status === OrderStatusEnum.ADDING_ITEMS,
+    [data?.status, isUserAllowedToEditOrder, isUserAllowedToAcceptOrder]
+  );
+
+  const isAcceptOrder = React.useMemo(
+    () =>
+      isUserAllowedToAcceptOrder &&
+      [OrderStatusEnum.ADDING_ITEMS, OrderStatusEnum.SUBMITTED_2].includes(
+        data?.status as OrderStatusEnum
+      ),
     [data?.status, isUserAllowedToAcceptOrder]
+  );
+
+  const isRenderFooter = React.useMemo(
+    () => !isDistributor && (isSubmitOrder || isAcceptOrder),
+    [isDistributor, isSubmitOrder, isAcceptOrder]
   );
 
   const isLoading = React.useMemo(() => {
@@ -197,25 +203,6 @@ export const OrderDetailsEditScreen: React.FC<
     return poFileResponse.isLoading || poFileResponse.isUninitialized;
   }, [orderResponse, poFileResponse]);
 
-  const moreOptionActionItems = [
-    {
-      text: Strings.ORDER_STATUS,
-      onPress: () => {
-        setMoreOptionsOpen(false);
-        handlePresentModalPress();
-      },
-      icon: <SVGS.OrderStatus />,
-    },
-    {
-      text: Strings.DOWNLOAD,
-      onPress: () => {
-        setMoreOptionsOpen(false);
-        showInvoiceDownloadModal();
-      },
-      icon: <SVGS.DownloadArrow />,
-    },
-  ];
-
   const currentOrderId = useMemo(() => {
     if (!isPOFile) return orderId;
     else {
@@ -224,6 +211,32 @@ export const OrderDetailsEditScreen: React.FC<
       return mappedLines?.[0]?.orderId?.toString() || '';
     }
   }, [isPOFile, orderDetailsSummary, orderId]);
+
+  const moreOptionActionItems = React.useMemo(
+    () => [
+      {
+        text: Strings.ORDER_STATUS,
+        onPress: () => {
+          setMoreOptionsOpen(false);
+          handlePresentModalPress();
+        },
+        icon: <SVGS.OrderStatus />,
+      },
+      ...(currentOrderId
+        ? [
+            {
+              text: Strings.DOWNLOAD,
+              onPress: () => {
+                setMoreOptionsOpen(false);
+                showInvoiceDownloadModal();
+              },
+              icon: <SVGS.DownloadArrow />,
+            },
+          ]
+        : []),
+    ],
+    [currentOrderId]
+  );
 
   // modal handler
   const onOpenAddProductModal = () => {
@@ -836,7 +849,7 @@ export const OrderDetailsEditScreen: React.FC<
           !isDaybook &&
           handleReorderClick
         }
-        onMenuOptionClick={!isRenderFooter && onMenuOptionClick}
+        onMenuOptionClick={onMenuOptionClick}
         //  onSearchClick={showSearchModal}
       />
       <FlashList
