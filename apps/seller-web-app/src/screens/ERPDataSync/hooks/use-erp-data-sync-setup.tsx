@@ -128,12 +128,20 @@ export const useERPDataSyncSetup = (goToList) => {
 
   const onFileUpload = () => {
     const formData = new FormData();
-    formData.append('file', uploadedFile);
+    if (selectedErp === 'tally') {
+      formData.append('files', uploadedFile);
+    } else if (selectedErp === 'other') {
+      Object.keys(uploadedFiles)?.forEach((key) => {
+        let file = uploadedFiles?.[key];
+        formData.append('files', file, `${file?.name}-${selectedMaster}`);
+      });
+    }
+    console.log('formData: ', formData);
     uploadFile({
       workspaceId,
       params: {
         syncType: 'Manual',
-        erpSystemCode: 'TALLY',
+        erpSystemCode: selectedErp === 'tally' ? 'TALLY' : 'CUSTOM',
         companyCode: workspaceCode,
       },
       body: formData,
@@ -186,7 +194,16 @@ export const useERPDataSyncSetup = (goToList) => {
   useEffect(() => {
     if (uploadFileResponse?.isSuccess) {
       console.log('uploadFileResponse: ', uploadFileResponse?.data);
-      goToList();
+
+      if (uploadFileResponse?.data?.mastersWithNoColumnMapping) {
+        console.log(
+          'uploadFileResponse: ',
+          uploadFileResponse?.data?.mastersWithNoColumnMapping
+        );
+        goToList();
+      } else {
+        goToList();
+      }
     }
     if (uploadFileResponse?.isError) {
       goToList();
