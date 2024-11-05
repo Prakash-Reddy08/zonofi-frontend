@@ -17,6 +17,12 @@
     justify-content: space-between;
     padding: 16px;
     background-color: white;
+
+    &-back-icon-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
   }
 
   &-footer {
@@ -74,4 +80,12 @@
   flex-direction: column;
   background-color: #EBF6FD;
   border: 1px dashed #7EC8F1;
+}
+
+.campaign-products-list {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  background-color: white;
+  padding-left: 12px;
 }

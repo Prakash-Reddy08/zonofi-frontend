@@ -4,16 +4,6 @@
   "sourceRoot": "libs/commerce/campaign-stack/src",
   "projectType": "library",
   "targets": {
-    "build": {
-      "executor": "@nx/js:tsc",
-      "outputs": ["{options.outputPath}"],
-      "options": {
-        "outputPath": "dist/libs/commerce/campaign-stack",
-        "main": "libs/commerce/campaign-stack/src/index.ts",
-        "tsConfig": "libs/commerce/campaign-stack/tsconfig.lib.json",
-        "assets": ["libs/commerce/campaign-stack/*.md"]
-      }
-    },
     "lint": {
       "executor": "@nx/eslint:lint",
       "outputs": ["{options.outputFile}"],

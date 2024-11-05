@@ -1,11 +1,18 @@
 import React from 'react';
 import { CampaignForm } from '../views/campaign-form';
-import { GetString } from '@zonofi/ui-components';
+import { ProductsList } from '../views/products';
+import { CustomersList } from '../views/customers';
 
-export const Campaign: React.FC = () => {
+interface CampaignProps {
+  currentStep: string;
+}
+
+export const Campaign: React.FC<CampaignProps> = ({ currentStep }) => {
   return (
     <div className="create-campaign-drawer-campaign-page">
-      <CampaignForm />
+      {currentStep === 'Details' && <CampaignForm />}
+      {currentStep === 'Products' && <ProductsList />}
+      {currentStep === 'Customers' && <CustomersList />}
     </div>
   );
 };
