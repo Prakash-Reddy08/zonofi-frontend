@@ -752,27 +752,46 @@ export const ChatDrawerForCreateCampaign: React.FC<
   const imageUrl = '	https://www.zotok.ai/HomePageSlider/Slide_01.png';
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  // const shareOnFacebook = () => {
+  //   const urlll = 'https://google.com';
+  //   const shareUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(
+  //     urlll
+  //   )}&quote=${encodeURIComponent(description)}`;
+  //   window.open(shareUrl, '_blank', 'width=600,height=400');
+  //   // window.FB.ui(
+  //   //   {
+  //   //      display: 'popup',
+  //   //     method: 'share',
+  //   //     href: 'https://app-qa.zono.digital/admin/thread',
+  //   //     quote: `${title} - ${description}`,
+  //   //   },
+  //   //   function (response: any) {
+  //   //     if (response && !response.error_message) {
+  //   //       console.log('Post was shared');
+  //   //     } else {
+  //   //       console.log('Error while sharing');
+  //   //     }
+  //   //   }
+  //   // );
+  // };
+
   const shareOnFacebook = () => {
-    const urlll = 'https://google.com';
-    const shareUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(
-      urlll
-    )}&quote=${encodeURIComponent(description)}`;
-    window.open(shareUrl, '_blank', 'width=600,height=400');
-    // window.FB.ui(
-    //   {
-    //      display: 'popup',
-    //     method: 'share',
-    //     href: 'https://app-qa.zono.digital/admin/thread',
-    //     quote: `${title} - ${description}`,
-    //   },
-    //   function (response: any) {
-    //     if (response && !response.error_message) {
-    //       console.log('Post was shared');
-    //     } else {
-    //       console.log('Error while sharing');
-    //     }
-    //   }
-    // );
+    //@ts-ignore
+    window.FB.ui(
+      {
+        display: 'popup',
+        method: 'share',
+        href: 'https://app-qa.zono.digital/admin/thread',
+        quote: `${title} - ${description}`,
+      },
+      function (response: any) {
+        if (response && !response.error_message) {
+          console.log('Post was shared');
+        } else {
+          console.log('Error while sharing');
+        }
+      }
+    );
   };
 
   // const shareOnFacebook = () => {
