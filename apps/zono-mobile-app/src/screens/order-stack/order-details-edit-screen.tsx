@@ -744,7 +744,7 @@ export const OrderDetailsEditScreen: React.FC<
         })
       );
     }
-  }, [approvePoResponse, approveOrderResponse]);
+  }, [checkoutResponse, approvePoResponse, approveOrderResponse]);
 
   const renderHeader = () => (
     <View>
