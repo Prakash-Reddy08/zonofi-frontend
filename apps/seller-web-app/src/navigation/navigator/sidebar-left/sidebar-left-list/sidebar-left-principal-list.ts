@@ -86,6 +86,7 @@ export const getSidebarLeftPrincipalList = (isPharmConnect: boolean) => {
         ALL_ROUTES.DIVISION_CONFIGURATION_SETTINGS.path,
         ALL_ROUTES.CUSTOMER_GROUP_SETTINGS.path,
         ALL_ROUTES.ERP_UPLOAD_BATCH_DETAILS.path,
+        ALL_ROUTES.ERP_UPLOAD_BATCH_COLUMN_MAPPING.path,
       ],
       key: 'settings',
       path: ALL_ROUTES.FIRM_DETAILS.path,

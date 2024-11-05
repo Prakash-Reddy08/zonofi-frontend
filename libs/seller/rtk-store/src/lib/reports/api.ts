@@ -69,7 +69,13 @@ import {
   SalesTeamCheckinReportDownloadRequest,
   SupplyTrackerReportDownloadRequest,
   BusinessSummaryReportResponse,
-  BusinessSummaryReportRequest
+  BusinessSummaryReportRequest,
+  KpiListResponse,
+  KpiListRequest,
+  ModifyKpisResponse,
+  ModifyKpisRequest,
+  KpiDetailsResponse, 
+  KpiDetailsRequest
 } from './model';
 import {
   mapDataToInputItems,
@@ -977,12 +983,50 @@ export const reportsApi = Api.injectEndpoints({
     >({
       query(arg) {
         return {
-          url: '/hub/reports/api/v2/business-summary-report',
+          url: '/hub/reports/api/v2/business-summary',
           method: 'POST',
           body: arg,
         };
       },
     }),
+
+    getKpiList: builder.query<KpiListResponse, KpiListRequest>({
+      query(arg) {
+        const { userId, ...otherParams } = arg;
+        return {
+          url: `/hub/reports/api/v2/kpis/users/${userId}`,
+          method: 'GET',
+          params: otherParams,
+        };
+      },
+    }),
+
+    modifyKpis: builder.mutation<ModifyKpisResponse, ModifyKpisRequest>({
+      query(arg) {
+        const { userId, body, ...otherParams } = arg;
+        return {
+          url: `/hub/reports/api/v2/kpis/users/${arg.userId}`,
+          method: 'POST',
+          params: otherParams,
+          body,
+        };
+      },
+    }),
+
+    getKpiDetails: builder.mutation<KpiDetailsResponse, KpiDetailsRequest>({
+      query(arg) {
+        const { body, ...otherParams } = arg;
+        return {
+          url: `/hub/reports/api/v2/kpi/details`,
+          method: 'POST',
+          params: otherParams,
+          body,
+        };
+      },
+    }),
+
+
+
   }),
 });
 
@@ -1028,4 +1072,7 @@ export const {
   useSalesTeamCheckinDownloadMutation,
   useSupplyTrackerReportDownloadMutation,
   useBusinessSummaryReportMutation,
+  useLazyGetKpiListQuery,
+  useModifyKpisMutation,
+  useGetKpiDetailsMutation,
 } = reportsApi;

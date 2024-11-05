@@ -297,6 +297,7 @@
     "react-pulse-dot": "^2.1.0",
     "react-redux": "8.0.5",
     "react-router-dom": "6.11.2",
+    "react-spreadsheet": "^0.9.5",
     "react-table": "^7.8.0",
     "react-toastify": "^9.1.3",
     "react-zoom-pan-pinch": "^3.6.1",
