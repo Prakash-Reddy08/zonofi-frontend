@@ -5,6 +5,7 @@ import {
   SelectedReportDate,
   SHARED_SVGS,
   CustomSvg,
+  DateFilter,
 } from '@zonofi/shared';
 import { useBusinessMetrics } from './hooks/useBusinessMatrics';
 import { BusinessMetricsCard } from '../BusinessMetricCard/BusinessMetricCard';
@@ -24,6 +25,31 @@ export const BusinessMetrics: React.FC<BusinessMetricsProps> = ({
     compare,
   });
 
+  // This_Week = 'This Week',
+  // Last_Week = 'Last Week',
+  // This_Month = 'This Month Till Date',
+  // Last_Month = 'Last Month',
+  // This_Qtr = 'This Qtr Till Date',
+  // Last_Qtr = 'Last Qtr',
+  // TODAY = 'Today',
+  // YESTERDAY = 'Yesterday',
+
+  const getSelection = () => {
+    switch (selectedDate.label) {
+      case DateFilter.Last_Month:
+      case DateFilter.This_Month:
+        return 'Month';
+      case DateFilter.Last_Qtr:
+      case DateFilter.This_Qtr:
+        return 'Qtr';
+      case DateFilter.Last_Week:
+      case DateFilter.This_Week:
+        return 'Week';
+      default:
+        return '';
+    }
+  };
+
   return (
     <div className="business-metrics-root">
       <div className="business-metrics-header">
@@ -40,18 +66,27 @@ export const BusinessMetrics: React.FC<BusinessMetricsProps> = ({
               className="week-selection-text"
               style={theme.fontConfig.regular}
             >
-              This Week
+              {selectedDate.label === DateFilter.TODAY ||
+              selectedDate.label === DateFilter.YESTERDAY
+                ? 'Today'
+                : `This ${getSelection()}`}
             </div>
           </div>
-          <div className="week-selection-filter">
-            <div className="week-selection-uncheck" />
-            <div
-              className="week-selection-text"
-              style={theme.fontConfig.regular}
-            >
-              Last Week
+          {compare && (
+            <div className="week-selection-filter">
+              <div className="week-selection-uncheck" />
+              <div
+                className="week-selection-text"
+                style={theme.fontConfig.regular}
+              >
+                {selectedDate.label === DateFilter.TODAY ||
+                selectedDate.label === DateFilter.YESTERDAY
+                  ? 'Yesterday'
+                  : `Last ${getSelection()}`}
+              </div>
             </div>
-          </div>
+          )}
+
           <div className="filter-selection">
             <CustomSvg
               svg={SHARED_SVGS.FilterNew}

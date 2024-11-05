@@ -10,10 +10,10 @@ interface BusinessMatricCardHookProps {
 export const useBusinessMetricCard = ({
   metricsData,
   selectedDate,
-
 }: BusinessMatricCardHookProps) => {
   const data = metricsData?.data?.map((item) => {
-    const currentDate = item?.currDateRange?.split(' -')[0];
+    const prevDate = item?.currDateRange?.split(' - ')[0];
+    const currentDate = item?.currDateRange?.split(' - ')[1];
     const date = new Date(
       moment(currentDate, 'DD-MM-YYYY').format('YYYY-MM-DD')
     );
@@ -25,12 +25,15 @@ export const useBusinessMetricCard = ({
       selectedDate.label === DateFilter.This_Week ||
       selectedDate.label === DateFilter.Last_Week
         ? weekdayName
-        : moment(currentDate, 'DD-MM-YYYY').format('DD-MM');
+        : `${moment(prevDate, 'DD-MM-YYYY').format('DD-MM')} ${moment(
+            currentDate,
+            'DD-MM-YYYY'
+          ).format('DD-MM')}`;
     return {
       name,
       currValue: item?.currValue,
-      prevValue: item?.prevValue, 
+      prevValue: item?.prevValue,
     };
   });
-  return data
+  return data;
 };
