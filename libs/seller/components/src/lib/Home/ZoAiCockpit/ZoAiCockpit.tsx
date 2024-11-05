@@ -11,6 +11,7 @@ import {
 import './ZoAiCockpit.scss';
 import { useZoAiCockpit } from './hooks/useZoAiCockpit';
 import { KpiList } from '../KpiList/KpiList';
+import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
 
 interface ZoAICockpitProps {
   selectedDate: SelectedReportDate;
@@ -217,9 +218,12 @@ export const ZoAICockpit: React.FC<ZoAICockpitProps> = ({
           </div>
         ))}
         <div className="kpi-summary-card align-center">
-          <div className="add-kpi-button" onClick={() => {
-            setOpenManageCockpit(true)
-          }}>
+          <div
+            className="add-kpi-button"
+            onClick={() => {
+              setOpenManageCockpit(true);
+            }}
+          >
             <div className="add-kpi-button-text" style={theme.fontConfig.bold}>
               +
             </div>
@@ -227,6 +231,16 @@ export const ZoAICockpit: React.FC<ZoAICockpitProps> = ({
           <div className="add-kpi-text" style={theme.fontConfig.regular}>
             Add KPIs to your Cockpit
           </div>
+        </div>
+      </div>
+      <div className="zo-ai-analysis">
+        <div className="zo-ai-analysis-header">
+
+          <COMMS_SVGS.ZoeyIcon className="zo-ai-analysis-header-icon" />
+          <div style={theme.fontConfig.semiBold}>ZoAI Analysis</div>
+        </div>
+        <div className="zo-ai-analysis-description">
+          <div style={theme.fontConfig.regular}>• Avg Order Value</div>
         </div>
       </div>
     </div>
