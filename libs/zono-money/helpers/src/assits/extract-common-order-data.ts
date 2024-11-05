@@ -248,6 +248,7 @@ export const extractDataFromPOForManual = (
       discountedLinePriceWithTax,
       taxCategory,
       linePrice,
+      promotionId,
     } = line || {};
     return {
       sequence: '',
@@ -269,7 +270,7 @@ export const extractDataFromPOForManual = (
       uploadedQty: 0,
       discountedPrice: Number(discountedUnitPrice),
       discountedTotal: Number(discountedLinePriceWithTax),
-      promotionIds: [],
+      promotionIds: promotionId !== 0 ? [promotionId] : [],
       packSize: product?.packSize,
       uploadedQuantity: 0,
       taxCategory,
