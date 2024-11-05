@@ -792,7 +792,6 @@ export const ChatDrawerForCreateCampaign: React.FC<
       }
     );
   };
-  
 
   // const shareOnFacebook = () => {
   //   const title = 'facebook title';
@@ -1379,7 +1378,10 @@ export const ChatDrawerForCreateCampaign: React.FC<
                     name="description"
                     content={description || 'Default description'}
                   />
-                  <meta property="og:url" content="https://app-qa.zono.digital/admin/thread" />
+                  <meta
+                    property="og:url"
+                    content="https://app-qa.zono.digital/admin/thread"
+                  />
                   <meta property="og:type" content="website" />
                   <meta
                     property="og:title"
