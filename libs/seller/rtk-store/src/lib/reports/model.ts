@@ -1113,7 +1113,7 @@ export interface BusinessSummaryReportRequest {
 
 export interface UserKpis {
   kpi_id: string;
-  kpi_name: string;
+  kpi_name?: string;
   pinned: boolean;
 }
 
@@ -1137,7 +1137,9 @@ export interface KpiDetailsResponse {
   kpi_name:string, 
   kpi_description:string,
   kpi_value:number, 
-  comparision_percent: number | null
+  comparision_percent: number | null,
+  color_code: string;
+  isAbs: boolean;
 }
 export interface KpiDetailsRequest {
   sellerWorkspaceId: string;

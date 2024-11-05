@@ -61,7 +61,6 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
   const CustomTick = (props) => {
     const { x, y, payload } = props;
     const text = payload.value;
-    console.log(text.split(' '), 'check47');
     return (
       <text
         x={x}

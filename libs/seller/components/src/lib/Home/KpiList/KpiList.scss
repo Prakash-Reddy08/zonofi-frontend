@@ -9,6 +9,10 @@
     flex-direction: column;
     border-radius: 6px;
     min-height: 42px;
+    &-header {
+      font-size: 16px;
+      margin-left: 12px;
+    }
     &-list {
       overflow: auto;
       display: flex;
@@ -22,6 +26,9 @@
       align-items: center;
       gap: 12px;
       cursor: pointer;
+      &-icon {
+        margin-right: 4px;
+      }
       &-text {
         font-size: 14px;
         color: #414854;
@@ -30,6 +37,13 @@
       &:hover {
         background-color: #E8F4FA;
       }
+    }
+    &hr-line {
+      background-color: #F1F2F4;
+      height: 1px;
+      width: 100%;
+      margin-top: 16px;
+      margin-bottom: 16px;
     }
   }
   
