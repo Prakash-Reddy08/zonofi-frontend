@@ -1,4 +1,5 @@
 import React, { Dispatch, ReactNode, SetStateAction } from 'react';
+import { UploadFile } from '../types';
 
 interface AddProduct {
   title: string;
@@ -7,13 +8,22 @@ interface AddProduct {
   category: string;
 }
 
+enum AddPrductScreenEnum {
+  UPLOAD_MEDIA = 'Upload Media',
+  PRODUCT_INFO = 'Product info',
+  PREVIEW_SCREEN = 'Product Details Preview',
+}
 interface FormContextType {
   product: AddProduct;
-  images: string[];
+  images: UploadFile[];
   banners: string[];
-  setImages: Dispatch<SetStateAction<string[]>>;
+  currentScreen: AddPrductScreenEnum;
+  isLoading: boolean;
+  setImages: Dispatch<SetStateAction<UploadFile[]>>;
   setBanners: Dispatch<SetStateAction<string[]>>;
   setProduct: Dispatch<SetStateAction<AddProduct>>;
+  setCurrentScreen: Dispatch<SetStateAction<AddPrductScreenEnum>>;
+  setIsLoading: Dispatch<SetStateAction<boolean>>;
 }
 
 const initialFormData = {
@@ -25,9 +35,13 @@ const initialFormData = {
   },
   images: [],
   banners: [],
-  setImages: () => {},
+  currentScreen: AddPrductScreenEnum.UPLOAD_MEDIA,
+  isLoading: false,
+  setImages: () => {}, // Placeholder function
   setBanners: () => {},
-  setProduct: () => {}, // Placeholder function
+  setProduct: () => {},
+  setCurrentScreen: () => {},
+  setIsLoading: () => {},
 };
 
 const AddProductContext = React.createContext<FormContextType>(initialFormData);
@@ -40,12 +54,27 @@ const AddProductProvider = ({ children }: AddProductProviderProps) => {
   const [product, setProduct] = React.useState(
     initialFormData.product as AddProduct
   );
-  const [images, setImages] = React.useState<string[]>([]);
+  const [images, setImages] = React.useState<UploadFile[]>([]);
   const [banners, setBanners] = React.useState<string[]>([]);
+  const [isLoading, setIsLoading] = React.useState<boolean>(false);
+  const [currentScreen, setCurrentScreen] = React.useState<AddPrductScreenEnum>(
+    AddPrductScreenEnum.UPLOAD_MEDIA
+  );
 
   return (
     <AddProductContext.Provider
-      value={{ product, images, banners, setImages, setBanners, setProduct }}
+      value={{
+        product,
+        images,
+        banners,
+        currentScreen,
+        isLoading,
+        setImages,
+        setBanners,
+        setProduct,
+        setCurrentScreen,
+        setIsLoading,
+      }}
     >
       {children}
     </AddProductContext.Provider>
@@ -69,4 +98,9 @@ const withAddProductProvider = <P extends object>(
   return WrappedComponent;
 };
 
-export { AddProduct, useAddProductContext, withAddProductProvider };
+export {
+  AddProduct,
+  AddPrductScreenEnum,
+  useAddProductContext,
+  withAddProductProvider,
+};

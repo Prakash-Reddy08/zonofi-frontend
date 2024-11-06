@@ -1,4 +1,7 @@
-export enum SwipeScreen {
-  UPLOAD_MEDIA = 'Upload Media',
-  PRODUCT_INFO = 'Product info',
+import { UploadFile } from '@zonofi/zono-app';
+
+export interface PhotoProps extends UploadFile {
+  id: string;
+  isEmpty?: boolean;
+  isSelected?: boolean;
 }

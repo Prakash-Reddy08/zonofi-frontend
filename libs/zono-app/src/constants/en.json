@@ -1051,5 +1051,7 @@
   "ORDER_FROM": "Order from",
   "MOQ_2": "MOQ",
   "CAMPAIGN_UPDATED": "Campaign Updated Successfully",
-  "SAVE_CAMPAIGN": "Save Campaign"
+  "SAVE_CAMPAIGN": "Save Campaign",
+  "NO_PRODUCT_FOUND": "No product found!",
+  "ADD_X_PRODUCT_TO_CATAALOG":"Add product to the catalogue with “X” product name."
 }

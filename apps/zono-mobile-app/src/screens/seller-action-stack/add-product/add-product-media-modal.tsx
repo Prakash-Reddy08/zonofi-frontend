@@ -4,7 +4,6 @@ import {
   useBottomSheetDynamicSnapPoints,
 } from '@gorhom/bottom-sheet';
 import { CameraRoll } from '@react-native-camera-roll/camera-roll';
-import { FlashList } from '@shopify/flash-list/src';
 import { useGetMediaActions } from '@zonofi/chats-native';
 import {
   ACTUAL_WIDTH,
@@ -17,22 +16,16 @@ import {
   useAddProductContext,
 } from '@zonofi/zono-app';
 import React from 'react';
-import { Image, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { TouchableOpacity, View } from 'react-native';
 import { DocumentPickerResponse } from 'react-native-document-picker';
 import Icon from 'react-native-easy-icon';
 import { Image as CropRectImage } from 'react-native-image-crop-picker';
 import { Divider } from 'react-native-paper';
 import { v4 as uuidv4 } from 'uuid';
+import { GalleryContainer } from './gallery-container';
+import { PhotoProps } from './type';
 
 interface Props {}
-interface AddProductImg {
-  id: string;
-  uri?: string;
-  isSelected?: boolean;
-}
-interface PhotoProps extends AddProductImg {
-  isEmpty?: boolean;
-}
 
 export const AddProductMediaModal = React.forwardRef<BottomSheetModal, Props>(
   (props, ref) => {
@@ -47,6 +40,8 @@ export const AddProductMediaModal = React.forwardRef<BottomSheetModal, Props>(
     const [galleryPhotos, setGalleryPhotos] = React.useState<PhotoProps[]>([
       {
         id: uuidv4(),
+        type: '',
+        path: '',
         isEmpty: true,
       },
     ]);
@@ -61,11 +56,23 @@ export const AddProductMediaModal = React.forwardRef<BottomSheetModal, Props>(
     const onUploadPic = async (media: CropRectImage) => {
       onClose();
 
-      setImages((prev) => [...prev, media.path]);
+      setImages((prev) => [
+        ...prev,
+        {
+          type: media?.mime,
+          path: media?.path,
+        },
+      ]);
     };
     const onUploadDoc = async (response: DocumentPickerResponse[]) => {
       onClose();
-      setImages((prev) => [...prev, response?.[0]?.uri]);
+      setImages((prev) => [
+        ...prev,
+        {
+          type: response?.[0]?.type || '',
+          path: response?.[0]?.uri,
+        },
+      ]);
     };
     const { onCameraOpen, onGalleryOpen, onDocumentOpen } = useGetMediaActions({
       onUploadPic,
@@ -82,7 +89,8 @@ export const AddProductMediaModal = React.forwardRef<BottomSheetModal, Props>(
           ...prev,
           ...photos.edges.map((node) => ({
             id: uuidv4(),
-            uri: node.node.image.uri,
+            path: node.node.image.filepath || node.node.image.uri,
+            type: node.node.image.extension || '',
           })),
         ]);
       } catch (error) {
@@ -257,121 +265,3 @@ export const AddProductMediaModal = React.forwardRef<BottomSheetModal, Props>(
     );
   }
 );
-
-interface ImageBox {
-  photo: PhotoProps;
-  onPress: (photo: PhotoProps) => void;
-}
-const ImageBox: React.FC<ImageBox> = ({ photo, onPress }) => {
-  return (
-    <TouchableOpacity
-      activeOpacity={0.7}
-      onPress={() => onPress(photo)}
-      style={[
-        globalStyles.mL12,
-        globalStyles.mV12,
-        globalStyles.alCentJcCenter,
-        globalStyles.borderRd8,
-        globalStyles.borderWidth1,
-        {
-          width: ACTUAL_WIDTH * 0.24,
-          height: ACTUAL_WIDTH * 0.24,
-          backgroundColor: colors['lightTheme'].white,
-          borderColor: colors['lightTheme'].grayishblue,
-        },
-      ]}
-    >
-      {photo.isEmpty ? (
-        <SVGS.GalleryBlack />
-      ) : (
-        <>
-          <View
-            style={[
-              StyleSheet.absoluteFill,
-              {
-                zIndex: 9999999999999,
-                top: 4,
-                left: 4,
-              },
-            ]}
-          >
-            {photo.isSelected ? (
-              <Icon
-                name={'checkcircle'}
-                type="antdesign"
-                color={colors['lightTheme'].brandiesBlue}
-                size={16}
-              />
-            ) : (
-              <TouchableOpacity
-                style={[
-                  globalStyles.borderWidth2,
-                  globalStyles.borderRd100,
-                  {
-                    backgroundColor: 'transparent',
-                    width: 20,
-                    height: 20,
-                    borderColor: colors['lightTheme'].black,
-                  },
-                ]}
-              />
-            )}
-          </View>
-          <Image
-            source={{ uri: photo.uri }}
-            style={[
-              {
-                width: ACTUAL_WIDTH * 0.2,
-                height: ACTUAL_WIDTH * 0.2,
-                borderRadius: 4,
-                resizeMode: 'contain',
-              },
-            ]}
-          />
-        </>
-      )}
-    </TouchableOpacity>
-  );
-};
-
-interface GalleryContainerProps {
-  photos: PhotoProps[];
-  onUpdateGalleryPhotos: (photos: PhotoProps[]) => void;
-  onGalleryOpen: () => void;
-}
-const GalleryContainer: React.FC<GalleryContainerProps> = ({
-  photos,
-  onUpdateGalleryPhotos,
-  onGalleryOpen,
-}) => {
-  const onPress = (photo: PhotoProps) => {
-    if (photo.isEmpty) {
-      onGalleryOpen();
-    } else {
-      const updatedPhotos = photos.map((item) =>
-        item.id === photo.id
-          ? {
-              ...item,
-              isSelected: !photo.isSelected,
-            }
-          : item
-      );
-      onUpdateGalleryPhotos(updatedPhotos);
-    }
-  };
-
-  const renderItem = ({ item }: { item: PhotoProps }) => {
-    return <ImageBox onPress={onPress} photo={item} />;
-  };
-
-  return (
-    <FlashList
-      horizontal
-      showsHorizontalScrollIndicator={false}
-      contentContainerStyle={{}}
-      data={photos}
-      renderItem={renderItem}
-      estimatedItemSize={40}
-    />
-  );
-};

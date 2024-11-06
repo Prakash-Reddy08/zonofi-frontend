@@ -1,8 +1,10 @@
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import {
+  AddProductScreenEnum,
   colors,
   globalStyles,
   TopHeader,
+  useAddProductContext,
 } from '@zonofi/zono-app';
 import React from 'react';
 import { ScrollView, View } from 'react-native';
@@ -12,7 +14,6 @@ import { Footer } from './footer';
 import { Header } from './header';
 import { ImageUploadSection } from './image-upload-section';
 import { ProductEditForm } from './product-edit-form';
-import { SwipeScreen } from './type';
 import { AddProductMediaModal } from './add-product-media-modal';
 
 export const AddProductScreen: React.FC<
@@ -25,12 +26,10 @@ export const AddProductScreen: React.FC<
   const onPressUploadBanner = () => {
     //  Todo
   };
-  const [swipeScreen, setSwipeScreen] = React.useState<SwipeScreen>(
-    SwipeScreen.UPLOAD_MEDIA
-  );
 
-  const onUpdateSwipeScreen = (screen: SwipeScreen) => {
-    setSwipeScreen(screen);
+  const { currentScreen, setCurrentScreen } = useAddProductContext();
+  const onUpdateCurrentScreen = (screen: AddProductScreenEnum) => {
+    setCurrentScreen(screen);
   };
   return (
     <View
@@ -41,7 +40,11 @@ export const AddProductScreen: React.FC<
       ]}
     >
       <TopHeader
-        headerText={'Add Product'}
+        headerText={
+          currentScreen === AddProductScreenEnum.PREVIEW_SCREEN
+            ? 'Preview Product Details'
+            : 'Add Product'
+        }
         onCrossPress={() => {
           navigation.goBack();
         }}
@@ -55,18 +58,20 @@ export const AddProductScreen: React.FC<
         ]}
       >
         <ScrollView contentContainerStyle={[globalStyles.gap24]}>
-          <Header screen={swipeScreen} />
-          {swipeScreen === SwipeScreen.UPLOAD_MEDIA && (
+          <Header screen={currentScreen} />
+          {currentScreen === AddProductScreenEnum.UPLOAD_MEDIA && (
             <ImageUploadSection onPress={onOpenAddProductModal} />
           )}
-          {/* {swipeScreen === SwipeScreen.UPLOAD_MEDIA && (
+          {/* {currentScreen === AddProductScreenEnum.UPLOAD_MEDIA && (
             <BannerUploadSection onPress={onPressUploadBanner} />
           )} */}
-          {swipeScreen === SwipeScreen.PRODUCT_INFO && <ProductEditForm />}
+          {currentScreen === AddProductScreenEnum.PRODUCT_INFO && (
+            <ProductEditForm />
+          )}
         </ScrollView>
         <Footer
-          screen={swipeScreen}
-          onUpdateSwipeScreen={onUpdateSwipeScreen}
+          screen={currentScreen}
+          onUpdateCurrentScreen={onUpdateCurrentScreen}
         />
       </View>
       <AddProductMediaModal ref={addProductModalRef} />

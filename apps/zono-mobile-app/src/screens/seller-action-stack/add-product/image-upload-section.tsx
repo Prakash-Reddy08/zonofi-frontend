@@ -53,7 +53,7 @@ export const ImageUploadSection: React.FC<ImageUploadSectionProps> = ({
             color={colors['lightTheme'].brandiesBlue}
           />
         </TouchableOpacity>
-        {images.map((imgUri) => (
+        {images.map((img) => (
           <TouchableOpacity
             activeOpacity={0.6}
             onPress={() => {}}
@@ -64,7 +64,7 @@ export const ImageUploadSection: React.FC<ImageUploadSectionProps> = ({
             ]}
           >
             <Image
-              source={{ uri: imgUri }}
+              source={{ uri: img?.path }}
               style={[
                 {
                   width: PRODUCT_IMG_SIZE * 0.8,

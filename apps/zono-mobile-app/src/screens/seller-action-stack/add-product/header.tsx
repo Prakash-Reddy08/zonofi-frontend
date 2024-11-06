@@ -1,9 +1,13 @@
-import { colors, globalStyles, Text } from '@zonofi/zono-app';
-import { SwipeScreen } from './type';
+import {
+  AddProductScreenEnum,
+  colors,
+  globalStyles,
+  Text,
+} from '@zonofi/zono-app';
 import { View } from 'react-native';
 
 interface HeaderProps {
-  screen: SwipeScreen;
+  screen: AddProductScreenEnum;
 }
 export const Header: React.FC<HeaderProps> = ({ screen }) => (
   <View style={[globalStyles.gap4]}>
@@ -15,7 +19,9 @@ export const Header: React.FC<HeaderProps> = ({ screen }) => (
         },
       ]}
     >
-      {screen === SwipeScreen.UPLOAD_MEDIA ? 'Upload Media' : 'Product info'}
+      {screen === AddProductScreenEnum.UPLOAD_MEDIA
+        ? 'Upload Media'
+        : 'Product info'}
     </Text>
     <Text
       style={[
@@ -26,7 +32,7 @@ export const Header: React.FC<HeaderProps> = ({ screen }) => (
         },
       ]}
     >
-      {screen === SwipeScreen.UPLOAD_MEDIA
+      {screen === AddProductScreenEnum.UPLOAD_MEDIA
         ? 'Upload product images from all the direction. We will scan the images to fetch the product information.'
         : 'Upload product images from all the direction. We will scan the images to fetch the product information.'}
     </Text>

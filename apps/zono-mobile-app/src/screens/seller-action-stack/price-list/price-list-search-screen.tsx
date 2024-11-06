@@ -22,6 +22,7 @@ import {
   Strings,
   usePriceListSearch,
   CustomButton,
+  ZONOAPPROUTES,
 } from '@zonofi/zono-app';
 import { startCase } from 'lodash';
 import { SellerActionStackNavProps } from '../../../navigation';
@@ -117,11 +118,28 @@ export const PriceListSearchScreen: React.FC<
                 />
               ) : null
             }
-            contentContainerStyle={[globalStyles.pB50]}
+            contentContainerStyle={[{ flexGrow: 1 }, globalStyles.pB50]}
             ListEmptyComponent={() => (
               <EmptyStateView
                 icon={<SVGS.NoProduct />}
-                headerText={Strings.NO_PRODUCT}
+                isIcon={false}
+                headerText={Strings.NO_PRODUCT_FOUND}
+                headerStyle={[
+                  globalStyles.ttHovesMedium16,
+                  {
+                    color: colors['lightTheme'].black,
+                  },
+                ]}
+                subHeaderText={Strings.ADD_X_PRODUCT_TO_CATAALOG.replace('X', searchKey)}
+                subHeaderStyle={{
+                  maxWidth: ACTUAL_WIDTH * 0.5,
+                  color: colors['lightTheme'].darkGrey,
+                }}
+                containerStyle={[globalStyles.alCentJcCenter]}
+                isShowButton={true}
+                onButtonPress={() => {
+                  navigation.navigate(ZONOAPPROUTES.ADD_PRODUCT_SCREEN);
+                }}
               />
             )}
             refreshControl={

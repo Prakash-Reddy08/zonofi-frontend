@@ -1,8 +1,5 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import {
-  withAddProductProvider,
-  ZONOAPPROUTES
-} from '@zonofi/zono-app';
+import { withAddProductProvider, ZONOAPPROUTES } from '@zonofi/zono-app';
 import React from 'react';
 import {
   AddProductScreen,
@@ -97,12 +94,12 @@ export const SellerActionStack: React.FC<SellerActionStackProps> = () => {
       />
       <Stack.Screen
         name={ZONOAPPROUTES.PRICE_LIST_SCREEN}
-        component={withAddProductProvider(PriceListScreen)}
+        component={PriceListScreen}
         options={{ headerShown: false }}
       />
       <Stack.Screen
         name={ZONOAPPROUTES.PRICE_LIST_SEARCH_SCREEN}
-        component={withAddProductProvider(PriceListSearchScreen)}
+        component={PriceListSearchScreen}
         options={{ headerShown: false }}
       />
       <Stack.Screen

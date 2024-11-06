@@ -1,30 +1,32 @@
 import {
+  AddProductScreenEnum,
   colors,
   globalStyles,
   GradientButton,
   Strings,
   Text,
+  useAddProductAction,
   useAddProductContext,
 } from '@zonofi/zono-app';
 import { TouchableOpacity, View } from 'react-native';
-import { SwipeScreen } from './type';
 
 interface FooterProps {
-  screen: SwipeScreen;
-  onUpdateSwipeScreen: (screen: SwipeScreen) => void;
+  screen: AddProductScreenEnum;
+  onUpdateCurrentScreen: (screen: AddProductScreenEnum) => void;
 }
 
 export const Footer: React.FC<FooterProps> = ({
   screen,
-  onUpdateSwipeScreen,
+  onUpdateCurrentScreen,
 }) => {
-  const { images } = useAddProductContext();
+  const { images, isLoading } = useAddProductContext();
+  const { onButtonPress } = useAddProductAction();
   return (
     <View style={[globalStyles.gap16, globalStyles.alignItemsCenter]}>
-      {screen === SwipeScreen.UPLOAD_MEDIA && !images.length && (
+      {screen === AddProductScreenEnum.UPLOAD_MEDIA && !images.length && (
         <TouchableOpacity
           onPress={() => {
-            onUpdateSwipeScreen(SwipeScreen.PRODUCT_INFO);
+            onUpdateCurrentScreen(AddProductScreenEnum.PRODUCT_INFO);
           }}
         >
           <Text
@@ -40,9 +42,13 @@ export const Footer: React.FC<FooterProps> = ({
         </TouchableOpacity>
       )}
       <GradientButton
-        onPress={() => {}}
+        onPress={onButtonPress}
+        isLoading={isLoading}
+        disabled={isLoading}
         text={
-          screen === SwipeScreen.UPLOAD_MEDIA ? Strings.NEXT : Strings.PREVIEW
+          screen === AddProductScreenEnum.UPLOAD_MEDIA
+            ? Strings.NEXT
+            : Strings.PREVIEW
         }
         gradientColor={Array(2).fill(colors['lightTheme'].black)}
       />
