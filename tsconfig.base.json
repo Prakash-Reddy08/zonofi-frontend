@@ -176,7 +176,7 @@
       "@zonofi/zono-money-whatsapp-stack": [
         "libs/zono-money/whatsapp-stack/src/index.ts"
       ],
-      "@zonofi/campaign-stack": ["libs/commerce/campaign-stack/src/index.ts"],
+      "@zonofi/commerce-campaign-stack": ["libs/commerce/campaign-stack/src/index.ts"],
       "data-hooks": ["libs/data-hooks/src/index.ts"]
     }
   },
