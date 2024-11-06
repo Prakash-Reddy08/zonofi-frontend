@@ -6,6 +6,16 @@ import {
 import { CameraRoll } from '@react-native-camera-roll/camera-roll';
 import { FlashList } from '@shopify/flash-list/src';
 import { useGetMediaActions } from '@zonofi/chats-native';
+import {
+  ACTUAL_WIDTH,
+  BottomSheetModalWrapper,
+  colors,
+  globalStyles,
+  Strings,
+  SVGS,
+  Text,
+  useAddProductContext,
+} from '@zonofi/zono-app';
 import React from 'react';
 import { Image, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { DocumentPickerResponse } from 'react-native-document-picker';
@@ -13,11 +23,6 @@ import Icon from 'react-native-easy-icon';
 import { Image as CropRectImage } from 'react-native-image-crop-picker';
 import { Divider } from 'react-native-paper';
 import { v4 as uuidv4 } from 'uuid';
-import { SVGS } from '../../assets';
-import { BottomSheetModalWrapper, Text } from '../../common';
-import { ACTUAL_WIDTH, Strings } from '../../constants';
-import { useAddProductContext } from '../../context';
-import { colors, globalStyles } from '../../styles';
 
 interface Props {}
 interface AddProductImg {

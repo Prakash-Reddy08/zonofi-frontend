@@ -1,6 +1,5 @@
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import {
-  AddProductMediaModal,
   colors,
   globalStyles,
   TopHeader,
@@ -14,6 +13,7 @@ import { Header } from './header';
 import { ImageUploadSection } from './image-upload-section';
 import { ProductEditForm } from './product-edit-form';
 import { SwipeScreen } from './type';
+import { AddProductMediaModal } from './add-product-media-modal';
 
 export const AddProductScreen: React.FC<
   SellerActionStackNavProps<'AddProductScreen'>
