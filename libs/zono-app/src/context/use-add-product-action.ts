@@ -146,6 +146,17 @@ export const useAddProductAction = () => {
     isParse: true,
   };
 
+  // const testActivity = {
+  //   type: 'upload',
+  //   intent: 'productImage',
+  //   conversation: { id: uuidv4() },
+  //   channelId: '2620b203-b473-4ef2-8021-79da276f2d8c',
+  //   inviteId: '69e93da3-8d58-40b8-a740-f864c0d8764e',
+  //   workspaceId: '6f3c81f1-13a3-4e0f-bfde-a2b71f2636bf',
+  //   text: 'productImage',
+  //   isParse: true,
+  // };
+
   const parseImage = async () => {
     setIsLoading(true);
     const mainImage = images?.[0];
@@ -153,7 +164,7 @@ export const useAddProductAction = () => {
       fileSource: mainImage?.path,
       contentType: mainImage?.type,
     };
-
+    console.log('file => ', file);
     // console.log('activity => ', activity);
     await UploadFileToBotApi(
       selectedPrincipal?.principalWorkspaceId || workspaceId,
@@ -276,6 +287,7 @@ export const useAddProductAction = () => {
         console.log('s3 response');
         createProduct({
           workspaceId: sellerWorkspaceId || '',
+          // workspaceId: '6f3c81f1-13a3-4e0f-bfde-a2b71f2636bf',
           body: {
             ...defaultProductBody,
             productVariants: [defaultProductVariant],

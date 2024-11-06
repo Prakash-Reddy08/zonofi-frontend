@@ -1,5 +1,6 @@
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import {
+  ACTUAL_WIDTH,
   AddProductScreenEnum,
   colors,
   globalStyles,
@@ -32,6 +33,17 @@ export const AddProductScreen: React.FC<
   const onUpdateCurrentScreen = (screen: AddProductScreenEnum) => {
     setCurrentScreen(screen);
   };
+
+  const isBackButtonEnable =
+    currentScreen === AddProductScreenEnum.PREVIEW_SCREEN;
+  const onGoBack = () => {
+    setCurrentScreen(AddProductScreenEnum.PRODUCT_INFO);
+  };
+
+  const onCrossPress = () => {
+    navigation.goBack();
+  };
+
   return (
     <View
       style={[
@@ -46,9 +58,9 @@ export const AddProductScreen: React.FC<
             ? 'Preview Product Details'
             : 'Add Product'
         }
-        onCrossPress={() => {
-          navigation.goBack();
-        }}
+        headerTextWidth={ACTUAL_WIDTH * 0.8}
+        onCrossPress={!isBackButtonEnable && onCrossPress}
+        onGoBack={isBackButtonEnable && onGoBack}
         containerStyles={[globalStyles.borderSolidBottomWidth1]}
       />
       <View style={[globalStyles.flex1, globalStyles.flexColJcSpaceBetn]}>

@@ -109,11 +109,11 @@ export const AddProductMediaModal = React.forwardRef<BottomSheetModal, Props>(
       //   icon: <SVGS.MediaVideo />,
       //   onPress: () => {},
       // },
-      {
-        name: 'Media files',
-        icon: <SVGS.MediaFile />,
-        onPress: onDocumentOpen,
-      },
+      // {
+      //   name: 'Media files',
+      //   icon: <SVGS.MediaFile />,
+      //   onPress: onDocumentOpen,
+      // },
       // {
       //   name: 'Youtube or other video URL',
       //   icon: <SVGS.LinkBlack />,
@@ -122,7 +122,7 @@ export const AddProductMediaModal = React.forwardRef<BottomSheetModal, Props>(
     ];
 
     React.useEffect(() => {
-      fetchPhotos();
+      // fetchPhotos();
     }, []);
 
     return (
