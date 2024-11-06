@@ -9,6 +9,7 @@
     display: flex;
     flex: 1;
     padding: 16px;
+    overflow: hidden;
   }
 
   &-header {
@@ -16,6 +17,12 @@
     justify-content: space-between;
     padding: 16px;
     background-color: white;
+
+    &-back-icon-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
   }
 
   &-footer {
@@ -27,10 +34,18 @@
 }
 
 .campaign-form {
+
+  &-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 0.5;
+  }
+
   display: flex;
   flex-direction: column;
   gap: 8px;
-  flex: 0.5;
+  overflow-y: scroll;
 
   &-card {
     flex-direction: column;
@@ -40,6 +55,18 @@
     gap: 8px;
     border-radius: 12px;
     border: 1px solid #D9D9D9;
+  }
+
+  &-radio-btn {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  &-radio-text {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
   }
 }
 
@@ -53,4 +80,12 @@
   flex-direction: column;
   background-color: #EBF6FD;
   border: 1px dashed #7EC8F1;
+}
+
+.campaign-products-list {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  background-color: white;
+  padding-left: 12px;
 }
