@@ -29,6 +29,8 @@ export const ERPColumnMapping: React.FC = () => {
     isScreenLoading,
     options,
     setOptions,
+    columnData,
+    rowData,
   } = useErpColumnMapping();
 
   console.log('rerendering listData: ', listData);
@@ -74,6 +76,8 @@ export const ERPColumnMapping: React.FC = () => {
             onSelectValue={onSelectValue}
             activeMaster={activeStep}
             options={options}
+            columnData={columnData}
+            rowData={rowData}
           />
         )}
       </div>

@@ -16,10 +16,10 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 const mastersToCode = {
-  PRODUCT_MASTER: 'p',
-  CUSTOMER_MASTER: 'c',
-  INVOICE_MASTER: 'i',
-  LEDGER_MASTER: 'l',
+  PRODUCT_MASTER: 'Product',
+  CUSTOMER_MASTER: 'Customer',
+  INVOICE_MASTER: 'Invoice',
+  LEDGER_MASTER: 'Ledger',
 };
 
 export const useERPDataSyncSetup = (goToList) => {
@@ -148,7 +148,7 @@ export const useERPDataSyncSetup = (goToList) => {
     } else if (selectedErp === 'other') {
       Object.keys(uploadedFiles)?.forEach((key) => {
         let file = uploadedFiles?.[key];
-        formData.append('files', file, `${file?.name}-${selectedMaster}`);
+        formData.append('files', file, `${selectedMaster}-${file?.name}`);
       });
     }
 

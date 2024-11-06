@@ -13,6 +13,8 @@ interface ColumnMappingProps {
   columns: any;
   activeMaster: string;
   options: { label: string; value: string }[];
+  columnData: string[];
+  rowData: string[][];
 }
 
 export const ColumnMapping: React.FC<ColumnMappingProps> = ({
@@ -23,16 +25,19 @@ export const ColumnMapping: React.FC<ColumnMappingProps> = ({
   columns,
   activeMaster,
   options,
+  columnData,
+  rowData,
 }) => {
   const { theme } = useContext(ThemeContext);
 
   const getData = () => {
     return listData?.map((item, index) => {
+      const firstText = item?.masterColumn + (item?.required ? '*' : '');
       return {
         sNo: index + 1,
         masterColumns: (
           <div className="erp-mapping-master-column">
-            <TextPair firstText={item?.masterColumn} secondText={item?.type} />
+            <TextPair firstText={firstText} secondText={item?.type} />
             <img src={Z_SVGS.RightArrow} />
           </div>
         ),
@@ -102,46 +107,9 @@ export const ColumnMapping: React.FC<ColumnMappingProps> = ({
           />
         </div>
         <div className="erp-sync-column-mapping-grid">
-          <ERPGridView />
+          <ERPGridView columnData={columnData} rowData={rowData} />
         </div>
       </div>
     </div>
   );
 };
-
-const top100Films = [
-  { label: 'The Shawshank Redemption', value: '1994' },
-  { label: 'The Godfather', value: '1972' },
-  { label: 'The Godfather: Part II', value: '1974' },
-  { label: 'The Dark Knight', value: '2008' },
-  { label: 'Léon: The Professional', value: '1994' },
-  { label: 'Spirited Away', value: '2001' },
-  { label: 'Saving Private Ryan', value: '1998' },
-  { label: 'Once Upon a Time in the West', value: '1968' },
-  { label: 'American History X', value: '1998' },
-  { label: 'Interstellar', value: '2014' },
-  { label: 'Casablanca', value: '1942' },
-  { label: 'City Lights', value: '1931' },
-  { label: 'Psycho', value: '1960' },
-  { label: 'The Green Mile', value: '1999' },
-  { label: 'The Intouchables', value: '2011' },
-  { label: 'Modern Times', value: '1936' },
-  { label: 'North by Northwest', value: '1959' },
-  { label: 'Vertigo', value: '1958' },
-  { label: 'Amadeus', value: '1984' },
-  { label: 'To Kill a Mockingbird', value: '1962' },
-  { label: 'Toy Story 3', value: '2010' },
-  { label: 'Logan', value: '2017' },
-  { label: 'Full Metal Jacket', value: '1987' },
-  { label: 'Dangal', value: '2016' },
-  { label: 'The Sting', value: '1973' },
-  { label: '2001: A Space Odyssey', value: '1968' },
-  { label: "Singin' in the Rain", value: '1952' },
-  { label: 'Toy Story', value: '1995' },
-  { label: 'Bicycle Thieves', value: '1948' },
-  { label: 'The Kid', value: '1921' },
-  { label: 'Inglourious Basterds', value: '2009' },
-  { label: 'Snatch', value: '2000' },
-  { label: '3 Idiots', value: '2009' },
-  { label: 'Monty Python and the Holy Grail', value: '1975' },
-];

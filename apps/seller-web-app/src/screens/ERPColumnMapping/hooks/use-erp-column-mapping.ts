@@ -8,19 +8,24 @@ import {
   useGetErpColumnMappingMutation,
 } from '@zonofi/seller-rtk-store';
 import { useSearchParams } from 'react-router-dom';
+import { camelCase, startCase } from 'lodash';
 
 export interface ListData {
   id: string;
   masterColumn: string;
-  selectedFileColumn: string;
+  selectedFileColumn: {
+    label: string;
+    value: string;
+  };
   type: string;
+  required: boolean;
 }
 
 const codeToMaster = {
-  p: 'PRODUCT_MASTER',
-  c: 'CUSTOMER_MASTER',
-  i: 'INVOICE_MASTER',
-  l: 'LEDGER_MASTER',
+  Product: 'PRODUCT_MASTER',
+  Customer: 'CUSTOMER_MASTER',
+  Invoice: 'INVOICE_MASTER',
+  Ledger: 'LEDGER_MASTER',
 };
 
 export const useErpColumnMapping = () => {
@@ -67,19 +72,24 @@ export const useErpColumnMapping = () => {
     return getErpColumnMappingResponse?.isLoading;
   }, [getErpColumnMappingResponse]);
 
-  // useEffect(() => {
-  //   console.log('resetting');
-  //   setListData(() => {
-  //     return data?.map((i, index) => {
-  //       return {
-  //         id: index?.toString(),
-  //         masterColumn: i?.dbColumn,
-  //         selectedFileColumn: null,
-  //         type: i?.type,
-  //       };
-  //     });
-  //   });
-  // }, [JSON.stringify(data)]);
+  const columnData = useMemo(() => {
+    return listData
+      ?.filter((i) => i?.selectedFileColumn)
+      ?.map((i) => i?.selectedFileColumn?.value);
+  }, [JSON.stringify(listData)]);
+
+  const rowData = useMemo(() => {
+    if (getErpColumnMappingResponse?.isSuccess) {
+      return getErpColumnMappingResponse?.data?.fileData?.map((item) => {
+        console.log('item: ', item);
+        return columnData?.map((column) => {
+          console.log('column: ', column);
+          return item[column];
+        });
+      });
+    }
+    return [];
+  }, [columnData, getErpColumnMappingResponse]);
 
   useEffect(() => {
     if (activeStep) {
@@ -109,19 +119,25 @@ export const useErpColumnMapping = () => {
           }
         );
       });
-      const columnMapping = Object.keys(
-        getErpColumnMappingResponse?.data?.columnMapping
-      );
-      setListData(() => {
-        return columnMapping?.map((i, index) => {
-          return {
-            id: index?.toString(),
-            masterColumn: i,
-            selectedFileColumn: null,
-            type: 'Type: Value - 13 Char',
-          };
+      if (getErpColumnMappingResponse?.data?.columnMapping) {
+        const columnMapping = Object.keys(
+          getErpColumnMappingResponse?.data?.columnMapping
+        );
+        setListData(() => {
+          return columnMapping?.map((i, index) => {
+            return {
+              id: index?.toString(),
+              masterColumn: startCase(camelCase(i)),
+              selectedFileColumn: null,
+              type: 'Type: Value - 13 Char',
+              required:
+                getErpColumnMappingResponse?.data?.mandatoryCoulmns?.mandatoryCoulmns?.includes(
+                  i
+                ),
+            };
+          });
         });
-      });
+      }
     }
   }, [getErpColumnMappingResponse]);
 
@@ -144,5 +160,7 @@ export const useErpColumnMapping = () => {
     isScreenLoading,
     options,
     setOptions,
+    columnData,
+    rowData,
   };
 };
