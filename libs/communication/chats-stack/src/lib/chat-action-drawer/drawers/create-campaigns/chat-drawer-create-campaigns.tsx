@@ -736,9 +736,9 @@ export const ChatDrawerForCreateCampaign: React.FC<
 
       return;
     } else {
-      const facebookShareUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(
+      const facebookShareUrl = `https://www.facebook.com/sharer/sharer.php?u=${
         shareUrl
-      )}`;
+      }`;
       window.open(facebookShareUrl, '_blank', 'noopener,noreferrer');
     }
   };
@@ -1451,6 +1451,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
                 </Helmet>
                 <button onClick={shareOnFacebook}>Share FB</button>
                 <button onClick={shareUrll}>share</button>
+                <button onClick={shareOnFeed}>Feed</button>
                 <a href="https://www.facebook.com/sharer/sharer.php?u=https://app-qa.zono.digital/admin/thread" >Share anchor </a>
               </div>
             </div>
