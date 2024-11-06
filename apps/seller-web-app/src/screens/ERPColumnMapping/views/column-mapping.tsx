@@ -11,6 +11,7 @@ interface ColumnMappingProps {
   listData: ListData[];
   onSelectValue: (selectedIndex: number, selectedValue: any) => any;
   columns: any;
+  activeMaster: 'PRODUCT' | 'CUSTOMER' | 'LEDGER' | 'INVOICE';
 }
 
 export const ColumnMapping: React.FC<ColumnMappingProps> = ({
@@ -19,6 +20,7 @@ export const ColumnMapping: React.FC<ColumnMappingProps> = ({
   listData,
   onSelectValue,
   columns,
+  activeMaster,
 }) => {
   const { theme } = useContext(ThemeContext);
 
@@ -46,9 +48,6 @@ export const ColumnMapping: React.FC<ColumnMappingProps> = ({
       };
     });
   };
-
-  console.log('listData: ', listData);
-  console.log('component rerendering -------------');
 
   return (
     <div className="erp-sync-column-mapping">

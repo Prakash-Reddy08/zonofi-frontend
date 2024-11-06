@@ -6,10 +6,27 @@ import {
   useAppSelector,
   useErpFileUploadMutation,
 } from '@zonofi/seller-rtk-store';
-import { Strings, getDocumentAsync, getFileSize } from '@zonofi/shared';
-import { useCallback, useEffect, useState } from 'react';
+import {
+  ALL_ROUTES,
+  Strings,
+  getDocumentAsync,
+  getFileSize,
+} from '@zonofi/shared';
+import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+
+const mastersToCode = {
+  PRODUCT_MASTER: 'p',
+  CUSTOMER_MASTER: 'c',
+  INVOICE_MASTER: 'i',
+  LEDGER_MASTER: 'l',
+};
 
 export const useERPDataSyncSetup = (goToList) => {
+  const navigate = useNavigate();
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const workspaceCode = useAppSelector(getWorkspace)?.code;
+
   const [selectedErp, setSelectedErp] = useState<string>('');
   const [selectedType, setSelectedType] = useState<string>('');
   const [selectedMaster, setSelectedMaster] = useState<string>('');
@@ -20,8 +37,6 @@ export const useERPDataSyncSetup = (goToList) => {
   const [fileSize, setFileSize] = useState({ size: 0, unit: 'bytes' });
   const [fileError, setFileError] = useState('');
   const [showMasterList, setShowMasterList] = useState<boolean>(false);
-  const workspaceId = useAppSelector(getWorkspaceId);
-  const workspaceCode = useAppSelector(getWorkspace)?.code;
 
   const [uploadFile, uploadFileResponse] = useErpFileUploadMutation();
 
@@ -136,7 +151,7 @@ export const useERPDataSyncSetup = (goToList) => {
         formData.append('files', file, `${file?.name}-${selectedMaster}`);
       });
     }
-    console.log('formData: ', formData);
+
     uploadFile({
       workspaceId,
       params: {
@@ -155,7 +170,6 @@ export const useERPDataSyncSetup = (goToList) => {
   };
 
   const onSelectAnyMaster = (master: string) => {
-    console.log('master: ', master);
     setShowMasterList(false);
     setSelectedMaster(master);
     openFileSelector(master);
@@ -195,12 +209,30 @@ export const useERPDataSyncSetup = (goToList) => {
     if (uploadFileResponse?.isSuccess) {
       console.log('uploadFileResponse: ', uploadFileResponse?.data);
 
-      if (uploadFileResponse?.data?.mastersWithNoColumnMapping) {
+      if (
+        uploadFileResponse?.data?.mastersWithNoColumnMapping &&
+        uploadFileResponse?.data?.mastersWithNoColumnMapping?.length !== 0
+      ) {
         console.log(
           'uploadFileResponse: ',
           uploadFileResponse?.data?.mastersWithNoColumnMapping
         );
-        goToList();
+        const params = new URLSearchParams();
+        let masters = uploadFileResponse?.data?.mastersWithNoColumnMapping?.map(
+          (i) => {
+            return mastersToCode[i];
+          }
+        );
+        params.append('masters', masters.join(','));
+
+        console.log('params: ', params);
+        console.log('masters: ', masters);
+
+        navigate(
+          `${
+            ALL_ROUTES.ERP_UPLOAD_BATCH_COLUMN_MAPPING.path
+          }?${params.toString()}`
+        );
       } else {
         goToList();
       }
@@ -214,9 +246,6 @@ export const useERPDataSyncSetup = (goToList) => {
     setSelectedType('');
     setShowMasterList(false);
   }, [selectedErp]);
-
-  console.log('uploadedFiles: ', uploadedFiles);
-  console.log('fileErrors: ', fileErrors);
 
   return {
     erps,

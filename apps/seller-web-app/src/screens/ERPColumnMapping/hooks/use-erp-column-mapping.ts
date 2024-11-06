@@ -1,5 +1,5 @@
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ERPDataSyncColumnMappingConfig } from './column-mapping';
 import { data } from './data';
 import {
@@ -15,11 +15,13 @@ export interface ListData {
   type: string;
 }
 
-export const useErpColumnMapping = () => {
+export const useErpColumnMapping = (masters: string[]) => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const [listData, setListData] = useState<ListData[]>([]);
   const [steps, setSteps] = useState<string[]>([]);
-  const [activeStep, setActiveStep] = useState<string>('');
+  const [activeStep, setActiveStep] = useState<
+    'PRODUCT' | 'CUSTOMER' | 'LEDGER' | 'INVOICE' | 'ERROR'
+  >();
 
   const [getErpColumnMappingRequest, getErpColumnMappingResponse] =
     useGetErpColumnMappingMutation();
@@ -44,6 +46,10 @@ export const useErpColumnMapping = () => {
       return tempArr;
     });
   };
+
+  const isScreenLoading = useMemo(() => {
+    return getErpColumnMappingResponse?.isLoading;
+  }, [getErpColumnMappingResponse]);
 
   useEffect(() => {
     console.log('resetting');
@@ -76,7 +82,11 @@ export const useErpColumnMapping = () => {
     }
   }, [getErpColumnMappingResponse]);
 
-  console.log('hook rerendering -------------');
+  useEffect(() => {
+    if (masters) {
+      setSteps(masters);
+    }
+  }, [masters]);
 
   return {
     columns,
@@ -87,5 +97,6 @@ export const useErpColumnMapping = () => {
     setSteps,
     activeStep,
     setActiveStep,
+    isScreenLoading,
   };
 };
