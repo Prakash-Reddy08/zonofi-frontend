@@ -787,6 +787,28 @@ export const ChatDrawerForCreateCampaign: React.FC<
         if (response && !response.error_message) {
           console.log('Post was shared');
         } else {
+          console.log(response,"return the response")
+          console.log('Error while sharing');
+        }
+      }
+    );
+  };
+
+  const shareOnFeed = () => {
+    //@ts-ignore
+
+    window.FB.ui(
+      {
+        display: 'popup',
+        method: 'feed',
+        name: 'ZoTok Campaign', // Title of the post
+        description: 'A description of the ZoTok Campaign',
+        link: 'https://app-qa.zono.digital/admin/thread',
+      },
+      function (response: any) {
+        if (response && !response.error_message) {
+          console.log('Post was shared');
+        } else {
           console.log('Error while sharing');
         }
       }
@@ -1397,6 +1419,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
                   <meta property="og:hashtag" content={'#defaultHashtag'} />
                 </Helmet>
                 <button onClick={shareOnFacebook}>Share</button>
+                <button onClick={shareOnFeed}>Feed</button>
               </div>
             </div>
           )
