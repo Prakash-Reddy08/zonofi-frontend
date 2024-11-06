@@ -720,6 +720,28 @@ export const ChatDrawerForCreateCampaign: React.FC<
       </div>
     );
   };
+
+  const shareUrll = () => {
+   
+    if (navigator.share) {
+      console.log("return the navigatore")
+      navigator
+        .share({
+          url: "https://app-qa.zono.digital/admin/thread'",
+          title: 'Sharing Cool things',
+          text: 'Check out my really cool website.',
+        })
+        .then(() => console.log('Shared successfully!'))
+        .catch((error) => console.error('Sharing failed:', error));
+
+      return;
+    } else {
+      const facebookShareUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(
+        shareUrl
+      )}`;
+      window.open(facebookShareUrl, '_blank', 'noopener,noreferrer');
+    }
+  };
   // console.log(fileData, 'return the fileDAta');
   // React.useEffect(() => {
   //   if (!window.FB) {
@@ -787,11 +809,20 @@ export const ChatDrawerForCreateCampaign: React.FC<
         if (response && !response.error_message) {
           console.log('Post was shared');
         } else {
-          console.log(response,"return the response")
+          console.log(response, 'return the response');
           console.log('Error while sharing');
         }
       }
     );
+  };
+  const shareUrl = encodeURIComponent(
+    'https://app-qa.zono.digital/admin/thread'
+  );
+
+  // Event handler to open the Facebook share dialog
+  const handleFacebookShare = () => {
+    const facebookShareUrl = `https://www.facebook.com/sharer/sharer.php?u=${shareUrl}`;
+    window.open(facebookShareUrl, '_blank', 'noopener,noreferrer');
   };
 
   const shareOnFeed = () => {
@@ -1418,8 +1449,9 @@ export const ChatDrawerForCreateCampaign: React.FC<
                   <meta property="og:quote" content={'quote description'} />
                   <meta property="og:hashtag" content={'#defaultHashtag'} />
                 </Helmet>
-                <button onClick={shareOnFacebook}>Share</button>
-                <button onClick={shareOnFeed}>Feed</button>
+                <button onClick={shareOnFacebook}>Share FB</button>
+                <button onClick={shareUrll}>share</button>
+                <a href="https://www.facebook.com/sharer/sharer.php?u=https://app-qa.zono.digital/admin/thread" >Share anchor </a>
               </div>
             </div>
           )
