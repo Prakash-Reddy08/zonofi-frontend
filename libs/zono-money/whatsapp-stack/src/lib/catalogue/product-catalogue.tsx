@@ -126,7 +126,7 @@ export const ProductCatalogue: React.FC<ProductCatalogueProps> = ({
             Qty cannot be less than MOQ
           </span>
         )}
-        {item?.promotions?.length !== 0 && (
+        {item?.promotions && item?.promotions?.length !== 0 && (
           <div>
             <span className="product_item_offer_text">
               {item?.promotions?.[0]?.promotionType === SchemeTypes.BUYXGETY
