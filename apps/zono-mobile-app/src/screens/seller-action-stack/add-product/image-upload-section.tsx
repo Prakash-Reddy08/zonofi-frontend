@@ -1,9 +1,9 @@
 import {
-    ACTUAL_WIDTH,
-    colors,
-    globalStyles,
-    Text,
-    useAddProductContext,
+  ACTUAL_WIDTH,
+  colors,
+  globalStyles,
+  Text,
+  useAddProductContext,
 } from '@zonofi/zono-app';
 import { Image, StyleSheet, TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
@@ -19,7 +19,7 @@ export const ImageUploadSection: React.FC<ImageUploadSectionProps> = ({
 }) => {
   const { images } = useAddProductContext();
   return (
-    <View style={[globalStyles.gap12]}>
+    <View style={[globalStyles.gap12, globalStyles.pH16]}>
       <Text
         style={[
           globalStyles.ttHovesDemiBold10,

@@ -11,19 +11,21 @@ import {
 import { TouchableOpacity, View } from 'react-native';
 
 interface FooterProps {
-  screen: AddProductScreenEnum;
   onUpdateCurrentScreen: (screen: AddProductScreenEnum) => void;
 }
 
-export const Footer: React.FC<FooterProps> = ({
-  screen,
-  onUpdateCurrentScreen,
-}) => {
-  const { images, isLoading } = useAddProductContext();
+export const Footer: React.FC<FooterProps> = ({ onUpdateCurrentScreen }) => {
+  const { currentScreen, images, isLoading } = useAddProductContext();
   const { onButtonPress } = useAddProductAction();
   return (
-    <View style={[globalStyles.gap16, globalStyles.alignItemsCenter]}>
-      {screen === AddProductScreenEnum.UPLOAD_MEDIA && !images.length && (
+    <View
+      style={[
+        globalStyles.gap16,
+        globalStyles.alignItemsCenter,
+        globalStyles.pH16,
+      ]}
+    >
+      {currentScreen === AddProductScreenEnum.UPLOAD_MEDIA && !images.length && (
         <TouchableOpacity
           onPress={() => {
             onUpdateCurrentScreen(AddProductScreenEnum.PRODUCT_INFO);
@@ -46,7 +48,9 @@ export const Footer: React.FC<FooterProps> = ({
         isLoading={isLoading}
         disabled={isLoading}
         text={
-          screen === AddProductScreenEnum.UPLOAD_MEDIA
+          currentScreen === AddProductScreenEnum.PREVIEW_SCREEN
+            ? Strings.ADD_PRODUCTS.slice(0, -1)
+            : currentScreen === AddProductScreenEnum.UPLOAD_MEDIA
             ? Strings.NEXT
             : Strings.PREVIEW
         }

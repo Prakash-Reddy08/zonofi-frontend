@@ -44,24 +44,30 @@ export const ProductEditForm: React.FC<ProductEditFormProps> = () => {
       },
       {
         type: 'text',
+        key: 'sku',
+        label: 'Sku',
+        validationRules: [valueRequired],
+      },
+      {
+        type: 'text',
         key: 'price',
         label: 'Price',
         prefix: '₹',
         keyboardType: InputKeyboardType.NUMBER,
         validationRules: [valueRequired],
       },
-      {
-        type: 'text',
-        key: 'category',
-        label: 'Category',
-        validationRules: [valueRequired],
-      },
+      // {
+      //   type: 'text',
+      //   key: 'category',
+      //   label: 'Category',
+      //   validationRules: [valueRequired],
+      // },
     ];
     return items;
   }, []);
 
   return (
-    <View style={[globalStyles.gap16]}>
+    <View style={[globalStyles.gap16, globalStyles.pH16]}>
       <View
         style={[
           globalStyles.gap16,
@@ -91,7 +97,7 @@ export const ProductEditForm: React.FC<ProductEditFormProps> = () => {
           />
         ))}
       </View>
-      <TouchableOpacity
+      {/* <TouchableOpacity
         style={[
           globalStyles.flexRowAlCenterJcSpaceBetn,
           globalStyles.gap16,
@@ -118,7 +124,7 @@ export const ProductEditForm: React.FC<ProductEditFormProps> = () => {
           size={18}
           color={colors['lightTheme'].midGrey}
         />
-      </TouchableOpacity>
+      </TouchableOpacity> */}
     </View>
   );
 };

@@ -10,7 +10,7 @@ interface HeaderProps {
   screen: AddProductScreenEnum;
 }
 export const Header: React.FC<HeaderProps> = ({ screen }) => (
-  <View style={[globalStyles.gap4]}>
+  <View style={[globalStyles.gap4, globalStyles.pH16, globalStyles.pT16]}>
     <Text
       style={[
         globalStyles.ttHovesDemiBold20,

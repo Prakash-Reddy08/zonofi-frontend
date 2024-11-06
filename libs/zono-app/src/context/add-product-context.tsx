@@ -6,9 +6,10 @@ interface AddProduct {
   description: string;
   price: string;
   category: string;
+  sku: string;
 }
 
-enum AddPrductScreenEnum {
+enum AddProductScreenEnum {
   UPLOAD_MEDIA = 'Upload Media',
   PRODUCT_INFO = 'Product info',
   PREVIEW_SCREEN = 'Product Details Preview',
@@ -17,12 +18,12 @@ interface FormContextType {
   product: AddProduct;
   images: UploadFile[];
   banners: string[];
-  currentScreen: AddPrductScreenEnum;
+  currentScreen: AddProductScreenEnum;
   isLoading: boolean;
   setImages: Dispatch<SetStateAction<UploadFile[]>>;
   setBanners: Dispatch<SetStateAction<string[]>>;
   setProduct: Dispatch<SetStateAction<AddProduct>>;
-  setCurrentScreen: Dispatch<SetStateAction<AddPrductScreenEnum>>;
+  setCurrentScreen: Dispatch<SetStateAction<AddProductScreenEnum>>;
   setIsLoading: Dispatch<SetStateAction<boolean>>;
 }
 
@@ -32,10 +33,11 @@ const initialFormData = {
     description: '',
     price: '',
     category: '',
+    sku: '',
   },
   images: [],
   banners: [],
-  currentScreen: AddPrductScreenEnum.UPLOAD_MEDIA,
+  currentScreen: AddProductScreenEnum.UPLOAD_MEDIA,
   isLoading: false,
   setImages: () => {}, // Placeholder function
   setBanners: () => {},
@@ -57,9 +59,8 @@ const AddProductProvider = ({ children }: AddProductProviderProps) => {
   const [images, setImages] = React.useState<UploadFile[]>([]);
   const [banners, setBanners] = React.useState<string[]>([]);
   const [isLoading, setIsLoading] = React.useState<boolean>(false);
-  const [currentScreen, setCurrentScreen] = React.useState<AddPrductScreenEnum>(
-    AddPrductScreenEnum.UPLOAD_MEDIA
-  );
+  const [currentScreen, setCurrentScreen] =
+    React.useState<AddProductScreenEnum>(AddProductScreenEnum.UPLOAD_MEDIA);
 
   return (
     <AddProductContext.Provider
@@ -100,7 +101,7 @@ const withAddProductProvider = <P extends object>(
 
 export {
   AddProduct,
-  AddPrductScreenEnum,
+  AddProductScreenEnum,
   useAddProductContext,
   withAddProductProvider,
 };

@@ -15,6 +15,7 @@ import { Header } from './header';
 import { ImageUploadSection } from './image-upload-section';
 import { ProductEditForm } from './product-edit-form';
 import { AddProductMediaModal } from './add-product-media-modal';
+import { ProductPreviewSection } from './product-preview-section';
 
 export const AddProductScreen: React.FC<
   SellerActionStackNavProps<'AddProductScreen'>
@@ -48,17 +49,13 @@ export const AddProductScreen: React.FC<
         onCrossPress={() => {
           navigation.goBack();
         }}
+        containerStyles={[globalStyles.borderSolidBottomWidth1]}
       />
-      <View
-        style={[
-          globalStyles.flex1,
-          globalStyles.flexColJcSpaceBetn,
-          globalStyles.pH16,
-          globalStyles.pT16,
-        ]}
-      >
+      <View style={[globalStyles.flex1, globalStyles.flexColJcSpaceBetn]}>
         <ScrollView contentContainerStyle={[globalStyles.gap24]}>
-          <Header screen={currentScreen} />
+          {currentScreen !== AddProductScreenEnum.PREVIEW_SCREEN && (
+            <Header screen={currentScreen} />
+          )}
           {currentScreen === AddProductScreenEnum.UPLOAD_MEDIA && (
             <ImageUploadSection onPress={onOpenAddProductModal} />
           )}
@@ -68,11 +65,11 @@ export const AddProductScreen: React.FC<
           {currentScreen === AddProductScreenEnum.PRODUCT_INFO && (
             <ProductEditForm />
           )}
+          {currentScreen === AddProductScreenEnum.PREVIEW_SCREEN && (
+            <ProductPreviewSection />
+          )}
         </ScrollView>
-        <Footer
-          screen={currentScreen}
-          onUpdateCurrentScreen={onUpdateCurrentScreen}
-        />
+        <Footer onUpdateCurrentScreen={onUpdateCurrentScreen} />
       </View>
       <AddProductMediaModal ref={addProductModalRef} />
     </View>
