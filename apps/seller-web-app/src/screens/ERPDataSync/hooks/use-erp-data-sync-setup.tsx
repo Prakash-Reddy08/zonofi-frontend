@@ -224,6 +224,7 @@ export const useERPDataSyncSetup = (goToList) => {
           }
         );
         params.append('masters', masters.join(','));
+        params.append('erpSyncBatchId', uploadFileResponse?.data?.id);
 
         console.log('params: ', params);
         console.log('masters: ', masters);

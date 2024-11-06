@@ -49,7 +49,6 @@ export const ColumnMappingDropDown: React.FC<ColumnMappingDropDownProps> = ({
       }}
       value={value}
       onChange={(e, values) => {
-        // console.log('onChange: ', e);
         onChange(e, values);
       }}
       onSelect={(e) => {

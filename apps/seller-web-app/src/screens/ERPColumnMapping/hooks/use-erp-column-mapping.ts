@@ -7,6 +7,7 @@ import {
   useAppSelector,
   useGetErpColumnMappingMutation,
 } from '@zonofi/seller-rtk-store';
+import { useSearchParams } from 'react-router-dom';
 
 export interface ListData {
   id: string;
@@ -15,13 +16,28 @@ export interface ListData {
   type: string;
 }
 
-export const useErpColumnMapping = (masters: string[]) => {
+const codeToMaster = {
+  p: 'PRODUCT_MASTER',
+  c: 'CUSTOMER_MASTER',
+  i: 'INVOICE_MASTER',
+  l: 'LEDGER_MASTER',
+};
+
+export const useErpColumnMapping = () => {
+  const [params] = useSearchParams();
+  const erpSyncBatchId = params?.get('erpSyncBatchId');
+  const masters = params?.get('masters');
+
   const workspaceId = useAppSelector(getWorkspaceId);
   const [listData, setListData] = useState<ListData[]>([]);
+  const [options, setOptions] = useState<
+    {
+      label: string;
+      value: string;
+    }[]
+  >([]);
   const [steps, setSteps] = useState<string[]>([]);
-  const [activeStep, setActiveStep] = useState<
-    'PRODUCT' | 'CUSTOMER' | 'LEDGER' | 'INVOICE' | 'ERROR'
-  >();
+  const [activeStep, setActiveStep] = useState<string>();
 
   const [getErpColumnMappingRequest, getErpColumnMappingResponse] =
     useGetErpColumnMappingMutation();
@@ -51,26 +67,30 @@ export const useErpColumnMapping = (masters: string[]) => {
     return getErpColumnMappingResponse?.isLoading;
   }, [getErpColumnMappingResponse]);
 
-  useEffect(() => {
-    console.log('resetting');
-    setListData(() => {
-      return data?.map((i, index) => {
-        return {
-          id: index?.toString(),
-          masterColumn: i?.dbColumn,
-          selectedFileColumn: null,
-          type: i?.type,
-        };
-      });
-    });
-  }, [JSON.stringify(data)]);
+  // useEffect(() => {
+  //   console.log('resetting');
+  //   setListData(() => {
+  //     return data?.map((i, index) => {
+  //       return {
+  //         id: index?.toString(),
+  //         masterColumn: i?.dbColumn,
+  //         selectedFileColumn: null,
+  //         type: i?.type,
+  //       };
+  //     });
+  //   });
+  // }, [JSON.stringify(data)]);
 
   useEffect(() => {
-    getErpColumnMappingRequest({
-      workspaceId,
-      selectedEntity: 'CUSTOMER_MASTER',
-      erpCode: '1283cf06-952c-11ef-955f-02b2e930e7e7',
-    });
+    if (activeStep) {
+      getErpColumnMappingRequest({
+        workspaceId,
+        selectedEntity: codeToMaster[activeStep],
+        params: {
+          erpSyncBatchId: erpSyncBatchId,
+        },
+      });
+    }
   }, [activeStep]);
 
   useEffect(() => {
@@ -79,12 +99,36 @@ export const useErpColumnMapping = (masters: string[]) => {
         'getErpColumnMappingResponse: ',
         getErpColumnMappingResponse?.data
       );
+      setOptions(() => {
+        return getErpColumnMappingResponse?.data?.fileColumnNames?.map(
+          (i, index) => {
+            return {
+              label: i,
+              value: i,
+            };
+          }
+        );
+      });
+      const columnMapping = Object.keys(
+        getErpColumnMappingResponse?.data?.columnMapping
+      );
+      setListData(() => {
+        return columnMapping?.map((i, index) => {
+          return {
+            id: index?.toString(),
+            masterColumn: i,
+            selectedFileColumn: null,
+            type: 'Type: Value - 13 Char',
+          };
+        });
+      });
     }
   }, [getErpColumnMappingResponse]);
 
   useEffect(() => {
     if (masters) {
-      setSteps(masters);
+      setSteps(masters?.split(','));
+      setActiveStep(masters?.split(',')?.[0]);
     }
   }, [masters]);
 
@@ -98,5 +142,7 @@ export const useErpColumnMapping = (masters: string[]) => {
     activeStep,
     setActiveStep,
     isScreenLoading,
+    options,
+    setOptions,
   };
 };

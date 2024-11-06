@@ -11,7 +11,8 @@ interface ColumnMappingProps {
   listData: ListData[];
   onSelectValue: (selectedIndex: number, selectedValue: any) => any;
   columns: any;
-  activeMaster: 'PRODUCT' | 'CUSTOMER' | 'LEDGER' | 'INVOICE';
+  activeMaster: string;
+  options: { label: string; value: string }[];
 }
 
 export const ColumnMapping: React.FC<ColumnMappingProps> = ({
@@ -21,6 +22,7 @@ export const ColumnMapping: React.FC<ColumnMappingProps> = ({
   onSelectValue,
   columns,
   activeMaster,
+  options,
 }) => {
   const { theme } = useContext(ThemeContext);
 
@@ -36,10 +38,9 @@ export const ColumnMapping: React.FC<ColumnMappingProps> = ({
         ),
         fileColumns: (
           <ColumnMappingDropDown
-            options={top100Films}
+            options={options}
             value={item?.selectedFileColumn}
             onChange={(e, selectedValue) => {
-              console.log('onChange: ', e, index, selectedValue);
               onSelectValue(index, selectedValue);
             }}
             itemIndex={index}

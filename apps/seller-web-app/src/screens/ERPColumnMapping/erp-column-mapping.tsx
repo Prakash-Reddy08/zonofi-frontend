@@ -5,7 +5,7 @@ import {
   TableSkeleton,
   ThemeContext,
 } from '@zonofi/shared';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import './erp-column-mapping.scss';
 import { clearAppliedFilter, dispatch } from '@zonofi/seller-rtk-store';
 import { SVGS } from '@zonofi/seller-components';
@@ -16,9 +16,6 @@ import { useErpColumnMapping } from './hooks/use-erp-column-mapping';
 export const ERPColumnMapping: React.FC = () => {
   const { theme } = useContext(ThemeContext);
   const navigate = useNavigate();
-  const [params] = useSearchParams();
-  const erpBatchId = params?.get('batchId');
-  const masters = params?.get('masters');
 
   const {
     listData,
@@ -30,7 +27,11 @@ export const ERPColumnMapping: React.FC = () => {
     activeStep,
     setActiveStep,
     isScreenLoading,
-  } = useErpColumnMapping(masters?.split(','));
+    options,
+    setOptions,
+  } = useErpColumnMapping();
+
+  console.log('rerendering listData: ', listData);
 
   return (
     <div className="erp-column-mapping">
@@ -72,6 +73,7 @@ export const ERPColumnMapping: React.FC = () => {
             listData={listData}
             onSelectValue={onSelectValue}
             activeMaster={activeStep}
+            options={options}
           />
         )}
       </div>
