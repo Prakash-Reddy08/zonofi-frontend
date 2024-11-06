@@ -749,9 +749,11 @@ export interface LedgerMasterColumnsForMapping {
 }
 
 export interface GetErpColumnMappingRequest {
-  erpCode: string;
   workspaceId: string;
   selectedEntity: string;
+  params: {
+    erpSyncBatchId: string;
+  };
 }
 
 export interface GetErpColumnMappingResponse {
@@ -771,6 +773,8 @@ export interface GetErpColumnMappingResponse {
   mappedFields: MappedFields;
   notMappedFields: NotMappedFields;
   mandatoryCoulmns: MandatoryCoulmns;
+  fileColumnNames: string[];
+  fileData: any[];
 }
 
 export interface MappedFields {
@@ -796,6 +800,5 @@ export interface UpdateColumnMappingRequest {
     master: string;
     notMappedFields: string[];
   };
-  erpCode: string;
   workspaceId: string;
 }
