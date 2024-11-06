@@ -344,6 +344,8 @@ export const useCatalogueScreen = () => {
             isAddedToCart: false,
             addedQty: null,
             lineInOrder: undefined,
+            promotions: [],
+            discountedPrice: 0,
           };
         })
       );
@@ -491,6 +493,8 @@ export const useCatalogueScreen = () => {
             isAddedToCart: false,
             addedQty: null,
             lineInOrder: undefined,
+            promotions: [],
+            discountedPrice: 0,
           };
         })
       );

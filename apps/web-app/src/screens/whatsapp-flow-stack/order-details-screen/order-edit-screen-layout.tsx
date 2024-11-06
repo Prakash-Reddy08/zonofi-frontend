@@ -317,7 +317,10 @@ const OrderEditScreenLayout: React.FC<Props> = ({
 
                         <span
                           style={{
-                            color: '#8590a2',
+                            color:
+                              lineItem?.newPrice !== lineItem?.price
+                                ? '#8590a2'
+                                : '#091E42',
                             ...theme.fontConfig.condensedSemiBold,
                             fontSize: 14,
                             textDecorationLine:
