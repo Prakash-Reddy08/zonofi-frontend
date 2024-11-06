@@ -6,11 +6,13 @@ interface CampaignHeaderProps {
   steps: string[];
   currentStep: string;
   onClick: () => void;
+  onClose: () => void;
 }
 export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
   steps,
   currentStep,
   onClick,
+  onClose,
 }) => {
   return (
     <div className="create-campaign-drawer-header">
@@ -35,7 +37,7 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
       </div>
       <ScreenStepper steps={steps} activeStep={currentStep} />
       <SHARED_SVGS.CloseCross
-        onClick={() => {}}
+        onClick={() => onClose()}
         style={{ width: '16px', height: '16px', cursor: 'pointer' }}
       />
     </div>

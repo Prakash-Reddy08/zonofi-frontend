@@ -4,6 +4,7 @@ export const customersList: Record<any, ColumnConfig> = {
   firmName: {
     name: 'SKU Code',
     isCheckboxField: true,
+    field: 'checkboxText',
   },
   status: {
     name: 'Status',

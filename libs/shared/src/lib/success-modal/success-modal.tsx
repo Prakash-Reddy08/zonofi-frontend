@@ -17,6 +17,10 @@ interface SuccessModalProps {
     text: string;
     onPress?: () => void;
   };
+  cancelButton?: {
+    text: string;
+    onPress: () => void;
+  };
   primaryButtonColors?: string[];
 }
 
@@ -29,6 +33,7 @@ export const SuccessModal: React.FC<SuccessModalProps> = ({
   contentStyle,
   primaryButton,
   primaryButtonColors,
+  cancelButton,
 }) => {
   const { theme } = React.useContext(ThemeContext);
   const primaryButtonColours =
@@ -94,9 +99,31 @@ export const SuccessModal: React.FC<SuccessModalProps> = ({
               cursor: 'pointer',
             }}
           >
+            {cancelButton && (
+              <div
+                style={{
+                  width: '48%',
+                  border: `1px solid ${theme.secondary}`,
+                  ...globalStyles.pT12,
+                  ...globalStyles.pB12,
+                  ...globalStyles.borderRd6,
+                }}
+                onClick={cancelButton.onPress}
+              >
+                <div
+                  style={{
+                    ...theme.fontConfig.bold,
+                    fontSize: 16,
+                    color: theme.secondary,
+                  }}
+                >
+                  {cancelButton.text}
+                </div>
+              </div>
+            )}
             <div
               style={{
-                width: '100%',
+                width: cancelButton ? '48%' : '100%',
                 ...globalStyles.pT12,
                 ...globalStyles.pB12,
                 ...globalStyles.borderRd6,

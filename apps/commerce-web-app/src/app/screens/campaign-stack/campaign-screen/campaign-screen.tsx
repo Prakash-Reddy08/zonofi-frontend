@@ -3,7 +3,7 @@ import './campaign-screen.scss';
 import { CustomHeader } from '@zonofi/seller-design-system';
 import { AllInclusiveTable } from '@zonofi/shared';
 import { useCampaingScreen } from '../hooks/useCampaignScreen';
-import { CreateCampaignDrawer } from '@zonofi/campaign-stack';
+import { CreateCampaignDrawer } from '@zonofi/commerce-campaign-stack';
 export const CampaignScreen: React.FC<{}> = () => {
   const { columns, openDrawer, setOpenDrawer, getColumnData, CreateCampaign } =
     useCampaingScreen();
