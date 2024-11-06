@@ -16,6 +16,7 @@ import {
   ERPUploadBatchUpdateRequest,
   ERPUploadBatchUpdateResponse,
   ErpFileUploadRequest,
+  ErpFileUploadResponse,
   ErpUploadBatchDetailsRequest,
   ErpUploadBatchDetailsResponse,
   GetErpColumnMappingRequest,
@@ -122,7 +123,10 @@ export const bulkImportApi = Api.injectEndpoints({
         });
       },
     }),
-    erpFileUpload: builder.mutation<any, ErpFileUploadRequest>({
+    erpFileUpload: builder.mutation<
+      ErpFileUploadResponse,
+      ErpFileUploadRequest
+    >({
       query(args) {
         return {
           url: `mdm-integration/erp-sync/file-upload/${args?.workspaceId}`,

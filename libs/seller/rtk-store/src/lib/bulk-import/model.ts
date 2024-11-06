@@ -320,11 +320,24 @@ export enum BulkImportEntityType {
   LEDGER_DETAILS = 'LEDGER_DETAILS',
 }
 
+export interface ErpFileUploadResponse {
+  id: string;
+  syncType: string;
+  erpSystemId: string;
+  companyCode: string;
+  workspaceId: string;
+  filePath: string;
+  fileName: any;
+  createdAt: string;
+  updatedAt: string;
+  mastersWithNoColumnMapping: string[];
+}
+
 export interface ErpFileUploadRequest {
   workspaceId: string;
   params: {
     syncType: string;
-    erpSystemCode: string;
+    erpSystemCode: 'CUSTOM' | 'TALLY';
     companyCode: string;
   };
   body: FormData;
