@@ -835,6 +835,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
         name: 'ZoTok Campaign', // Title of the post
         description: 'A description of the ZoTok Campaign',
         link: 'https://app-qa.zono.digital/admin/thread',
+        picture:imageUrl,
       },
       function (response: any) {
         if (response && !response.error_message) {
