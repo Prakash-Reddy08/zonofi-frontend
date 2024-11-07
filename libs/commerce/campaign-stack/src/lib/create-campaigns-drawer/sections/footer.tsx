@@ -1,14 +1,18 @@
-import { ThemeContext } from '@zonofi/shared';
-import { DualButton } from '@zonofi/ui-components';
-import React, { useContext } from 'react';
+import { DualButton, GetString } from '@zonofi/ui-components';
+import React from 'react';
 import { CampaignDataProps } from '../CreateCampaignsDrawer';
 import { isEmpty } from 'lodash';
+import { useFooter } from '../hooks/useFooter';
+import { ProductAddDrawer } from '@zonofi/commerce-products-stack';
+import { CustomerAddDrawer } from '@zonofi/commerce-customers-stack';
+import { EditLineData } from '@zonofi/seller-rtk-store';
 
 interface CampaignFooterProps {
   campaignData: CampaignDataProps;
   currentStep: string;
   onClick: () => void;
   onClickPublish: () => void;
+  onChange: (key: string, val: any) => void;
 }
 
 export const CampaignFooter: React.FC<CampaignFooterProps> = ({
@@ -16,55 +20,103 @@ export const CampaignFooter: React.FC<CampaignFooterProps> = ({
   currentStep,
   onClick,
   onClickPublish,
+  onChange,
 }) => {
   const {
-    campaignName,
-    campaignDescription,
-    fileError,
-    customersIds,
-    productsIds,
-    uploadFile,
-  } = campaignData;
-  const getPrimaryButtonStatus = () => {
+    openAddProductDrawer,
+    openAddCustomerDrawer,
+    setOpenCustomerDrawer,
+    setOpenAddProductDrawer,
+    getPrimaryButtonStatus,
+  } = useFooter({ currentStep, campaignData });
+  const getLeftContent = () => {
     switch (currentStep) {
       case 'Details':
-        return (
-          !fileError &&
-          isEmpty(uploadFile) &&
-          campaignName &&
-          campaignDescription
-        );
+        return <div />;
       case 'Products':
-        return !isEmpty(productsIds);
+        return isEmpty(campaignData.productsIds) ? (
+          <GetString
+            text={'Add New Product'}
+            fontSize="12px"
+            fontStyle="semibold"
+            fontColor="#32A7E8"
+            style={{ cursor: 'pointer' }}
+            onClick={() => setOpenAddProductDrawer({ open: true, type: 'new' })}
+          />
+        ) : (
+          <GetString
+            text={`${campaignData.productsIds.length} Products Selected`}
+            fontSize="12px"
+            fontStyle="semibold"
+          />
+        );
       case 'Customers':
-        return !isEmpty(customersIds);
+        return isEmpty(campaignData.customersIds) ? (
+          <GetString
+            text={'Create New Customer'}
+            fontSize="12px"
+            fontStyle="semibold"
+            fontColor="#32A7E8"
+            onClick={() => {
+              setOpenCustomerDrawer({ open: true, type: 'new' });
+            }}
+            style={{ cursor: 'pointer' }}
+          />
+        ) : (
+          <GetString
+            text={`${campaignData.customersIds.length} Customers Selected`}
+            fontSize="12px"
+            fontStyle="semibold"
+          />
+        );
     }
   };
   return (
-    <div className="create-campaign-drawer-footer">
-      <span></span>
-      <DualButton
-        primary={{
-          text:
-            currentStep === 'Details'
-              ? 'Select Prodcuts'
-              : currentStep === 'Products'
-              ? 'Select Customers'
-              : 'Publish Now',
-          onClick: () =>
-            currentStep === 'Customers' ? onClickPublish() : onClick(),
-          disabled: !getPrimaryButtonStatus(),
-          backgroundColor: !getPrimaryButtonStatus() ? '#7EC8F1' :''
-        }}
-        secondary={
-          currentStep === 'Customers'
-            ? {
-                text: 'Publish Later',
-                onClick: () => {},
-              }
-            : undefined
-        }
+    <>
+      <div className="create-campaign-drawer-footer">
+        {getLeftContent()}
+        <DualButton
+          primary={{
+            text:
+              currentStep === 'Details'
+                ? 'Select Prodcuts'
+                : currentStep === 'Products'
+                ? 'Select Customers'
+                : 'Publish Now',
+            onClick: () =>
+              currentStep === 'Customers' ? onClickPublish() : onClick(),
+            disabled: !getPrimaryButtonStatus(),
+            backgroundColor: !getPrimaryButtonStatus() ? '#7EC8F1' : '',
+          }}
+          secondary={
+            currentStep === 'Customers'
+              ? {
+                  text: 'Publish Later',
+                  onClick: () => {
+                    onChange('publishNow', '0');
+                    onClickPublish();
+                  },
+                }
+              : undefined
+          }
+        />
+      </div>
+      <CustomerAddDrawer
+        isOpenDrawer={openAddCustomerDrawer}
+        setIsOpenDrawer={setOpenCustomerDrawer}
+        getCustomers={() => null}
+        customerDetailsResponse={undefined}
+        getCustomerDetailsIsLoading={false}
+        getCustomerDetailsIsError={false}
       />
-    </div>
+      <ProductAddDrawer
+        isOpenDrawer={openAddProductDrawer}
+        setIsOpenDrawer={setOpenAddProductDrawer}
+        getProducts={() => null}
+        productDetailsResponse={[]}
+        productDetailsResponseIsLoading={false}
+        productDetailsDivisionSummary={undefined}
+      />
+    </>
   );
 };
