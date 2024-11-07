@@ -34,6 +34,7 @@ import CrossIcon from './svgs/cross-icon.svg';
 import KebabMenuIcon from './svgs/kabab-menu-icon.svg';
 import CheckBoxGreenSVG from './svgs/checkboxGreen.svg';
 import CheckBoxBlueSVG from './svgs/checkboxBlue.svg';
+import EyeSvg from './svgs/Union.svg';
 import ChechBoxGreySVG from './svgs/checkboxGrey.svg';
 import { ReactComponent as Notification } from './svgs/Notification.svg';
 import { ReactComponent as ConfigIconSVG } from './svgs/configIcon.svg';
@@ -125,6 +126,7 @@ import ArrowRight from './svgs/arrow-right.svg';
 import ArrowLeft from './svgs/arrow-left.svg';
 import ArrowDown from './svgs/arrow-up.svg';
 import ArrowUp from './svgs/arrow-down.svg';
+import BlueArrowDown from './svgs/arrow_down.svg';
 import { ReactComponent as WarningIconComponent } from './svgs/warning-icon.svg';
 import Warning from './svgs/warning-icon.svg';
 import AddCircle from './svgs/add-circle.svg';
@@ -147,7 +149,7 @@ import offer from './svgs/offer.svg';
 import Special from './svgs/Special.svg';
 import Folder from './svgs/folder.svg';
 import NoProducts from './svgs/NoProducts.svg';
-
+import CheckSvg from './svgs/Check.svg';
 import ZotokLogo from './svgs/ZoTok_Logo.svg';
 import ZotokCircle from './svgs/ZotokCircle.svg';
 import PlusIcon from './svgs/plusIcon.svg';
@@ -244,11 +246,11 @@ import { ReactComponent as CampaignIcon } from './svgs/campaign1.svg';
 import { ReactComponent as ApprovalIcon } from './svgs/approval-icon.svg';
 import { ReactComponent as OutlineWarning } from './svgs/outlined-warning.svg';
 import MertricsIcon from './svgs/metrics-icon.svg';
-import KPIIcon from "./svgs/kpi.svg"
-import PinnedIcon from "./svgs/pinned.svg";
-import UnPinnedIcon from "./svgs/un-pinned.svg";
-import TrendingUpIcon from "./svgs/ic-trending-up.svg";
-import TrendingDownIcon from "./svgs/ic-trending-down.svg";
+import KPIIcon from './svgs/kpi.svg';
+import PinnedIcon from './svgs/pinned.svg';
+import UnPinnedIcon from './svgs/un-pinned.svg';
+import TrendingUpIcon from './svgs/ic-trending-up.svg';
+import TrendingDownIcon from './svgs/ic-trending-down.svg';
 
 export const SHARED_PNGS = {
   DefaultSize: DefaultSize,
@@ -351,6 +353,8 @@ export const SHARED_SVGS = {
   CheckBoxGreenSVG,
   CheckBoxDefault,
   CheckBoxBlueSVG,
+  CheckSvg,
+  EyeSvg,
   ChechBoxGreySVG,
   CheckBoxZonoBlue,
   Neutral,
@@ -451,6 +455,7 @@ export const SHARED_SVGS = {
   ArrowLeft,
   LeftArrow,
   ArrowUp,
+  BlueArrowDown,
   ArrowDown,
   ZotokCircle,
   ZotokLogo,
@@ -497,5 +502,5 @@ export const SHARED_SVGS = {
   PinnedIcon,
   UnPinnedIcon,
   TrendingUpIcon,
-  TrendingDownIcon
+  TrendingDownIcon,
 };

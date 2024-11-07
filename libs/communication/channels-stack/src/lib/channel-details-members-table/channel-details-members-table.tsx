@@ -6,6 +6,7 @@ import {
 } from '@zonofi/shared';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import React, { useContext, useEffect, useMemo, useState } from 'react';
+import AssignTeamMember from '../assign-tem-member-role/assign-team-member-role';
 import {
   ColumnConfig,
   ColumnKey,
@@ -62,6 +63,7 @@ export const ChannelDetailsMembersTable: React.FC<
     useAddChannelMemberMutation();
 
   const unassignMemberToChannel = (teamMemberInvite: string) => {
+   
     updateChannelMemberRole({
       channelId: channel.id,
       workspaceId: workspaceId,
@@ -80,6 +82,7 @@ export const ChannelDetailsMembersTable: React.FC<
   };
 
   const assignMemberToChannel = (teamMemberInvite: string) => {
+   
     updateChannelMemberRole({
       channelId: channel.id,
       workspaceId: workspaceId,
@@ -233,57 +236,65 @@ export const ChannelDetailsMembersTable: React.FC<
             city: item?.cityName || '-',
             state: item?.stateName,
             role: item.role === 'ADMIN' ? 'Admin' : 'Member',
-            roleInThread:
-              updateChannelMemberRoleResponse?.isLoading &&
-              updateChannelMemberRoleResponse?.originalArgs?.members?.[0]
-                ?.id === item?.inviteId ? (
-                <span
-                  style={{ ...theme.fontConfig.regular }}
-                  className="comms-font-size-regular"
-                >
-                  Please wait...
-                </span>
-              ) : // (
-              //   <AntSwitch
-              //     value={item?.issueRole === IssueRole.ASSIGNED}
-              //     onChange={(e) => {
-              //       if (e.target.checked) {
-              //         assignMemberToChannel(item?.inviteId);
-              //       } else {
-              //         unassignMemberToChannel(item?.inviteId);
-              //       }
-              //     }}
-              //     inputProps={{ 'aria-label': 'ant design' }}
-              //     disabled={updateChannelMemberRoleResponse?.isLoading}
-              //   />
-              // ),
-              item?.issueRole === IssueRole.ASSIGNED ? (
-                <span
-                  className="comms-font-size-regular"
-                  style={{
-                    ...theme.fontConfig.semiBold,
-                    cursor: 'pointer',
-                    textDecorationLine: 'underline',
-                    color: '#ff8e8e',
-                  }}
-                  onClick={() => unassignMemberToChannel(item?.inviteId)}
-                >
-                  Unassign
-                </span>
-              ) : (
-                <span
-                  className="comms-font-size-regular"
-                  style={{
-                    ...theme.fontConfig.semiBold,
-                    cursor: 'pointer',
-                    textDecorationLine: 'underline',
-                    color: '#6bbe4d',
-                  }}
-                  onClick={() => assignMemberToChannel(item?.inviteId)}
-                >
-                  Assign
-                </span>
-              ),
+            roleInThread: (
+              <AssignTeamMember
+                updateChannelMemberRoleRes={updateChannelMemberRoleResponse}
+                eachItemRes={item}
+                unassignMemberToChannel={unassignMemberToChannel}
+                assignMemberToChannel={assignMemberToChannel}
+              />
+            ),
+            // updateChannelMemberRoleResponse?.isLoading &&
+            // updateChannelMemberRoleResponse?.originalArgs?.members?.[0]
+            //   ?.id === item?.inviteId ? (
+            //   <span
+            //     style={{ ...theme.fontConfig.regular }}
+            //     className="comms-font-size-regular"
+            //   >
+            //     Please wait...
+            //   </span>
+            // ) : // (
+            // //   <AntSwitch
+            // //     value={item?.issueRole === IssueRole.ASSIGNED}
+            // //     onChange={(e) => {
+            // //       if (e.target.checked) {
+            // //         assignMemberToChannel(item?.inviteId);
+            // //       } else {
+            // //         unassignMemberToChannel(item?.inviteId);
+            // //       }
+            // //     }}
+            // //     inputProps={{ 'aria-label': 'ant design' }}
+            // //     disabled={updateChannelMemberRoleResponse?.isLoading}
+            // //   />
+            // // ),
+            // item?.issueRole === IssueRole.ASSIGNED ? (
+            //   <span
+            //     className="comms-font-size-regular"
+            //     style={{
+            //       ...theme.fontConfig.semiBold,
+            //       cursor: 'pointer',
+            //       textDecorationLine: 'underline',
+            //       color: '#ff8e8e',
+            //     }}
+            //     onClick={() => unassignMemberToChannel(item?.inviteId)}
+            //   >
+            //     Unassign
+            //   </span>
+            // ) : (
+            //   <span
+            //     className="comms-font-size-regular"
+            //     style={{
+            //       ...theme.fontConfig.semiBold,
+            //       cursor: 'pointer',
+            //       textDecorationLine: 'underline',
+            //       color: '#6bbe4d',
+            //     }}
+            //     onClick={() => assignMemberToChannel(item?.inviteId)}
+            //   >
+            //     Assign
+            //   </span>
+            // ),
+
             action:
               channel?.channelRole === 'ADMIN' ||
               channel?.channelRole === 'CUSTOMERADMIN' ? (
