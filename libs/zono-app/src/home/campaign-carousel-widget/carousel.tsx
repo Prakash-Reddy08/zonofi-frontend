@@ -1,17 +1,17 @@
 import { CumulativeCampaignDetails } from '@zonofi/seller-rtk-store';
-import * as React from 'react';
+import React from 'react';
 import { StyleSheet, View, StyleProp, ViewStyle } from 'react-native';
 import type { ICarouselInstance } from 'react-native-reanimated-carousel';
-import Carousel from 'react-native-reanimated-carousel';
-import { ACTUAL_WIDTH } from '../constants';
-import { globalStyles } from '../styles';
+import { default as RNACarousel } from 'react-native-reanimated-carousel';
+import { ACTUAL_WIDTH } from '../../constants';
+import { globalStyles } from '../../styles';
 
 interface RenderItemProps {
   item: CumulativeCampaignDetails;
   index: number;
 }
 
-interface HomeCarousalProps {
+interface CarousalProps {
   dataItem: CumulativeCampaignDetails[];
   autoPlayInterval?: number;
   renderItem: (props: RenderItemProps) => React.ReactElement;
@@ -23,10 +23,10 @@ interface HomeCarousalProps {
   currentIndex?: number;
   loop?: boolean;
   autoPlay?: boolean;
-  onScrollBegin?: any;
+  onScrollBegin?: () => void;
 }
 
-export const HomeCarousal: React.FC<HomeCarousalProps> = ({
+export const Carousal: React.FC<CarousalProps> = ({
   dataItem,
   autoPlayInterval = 1500,
   renderItem,
@@ -49,7 +49,7 @@ export const HomeCarousal: React.FC<HomeCarousalProps> = ({
 
   return (
     <View>
-      <Carousel
+      <RNACarousel
         {...baseOptions}
         ref={ref}
         loop={loop}
@@ -64,7 +64,7 @@ export const HomeCarousal: React.FC<HomeCarousalProps> = ({
       />
       {requirePagination && (
         <View style={[paginationStyle]}>
-          {dataItem?.map((_: any, index: React.Key) => {
+          {dataItem?.map((_, index: React.Key) => {
             const isActive = index === currentIndex;
             return (
               <View

@@ -4,6 +4,7 @@ export const productList: Record<any, ColumnConfig> = {
   sku: {
     name: 'SKU Code',
     isCheckboxField: true,
+    field: 'checkboxText',
   },
   productTitle: {
     name: 'Product Title',
@@ -11,9 +12,6 @@ export const productList: Record<any, ColumnConfig> = {
   categories: {
     name: 'Categories',
     field: 'component',
-  },
-  sent: {
-    name: 'Sent',
   },
   price: {
     name: 'Price',

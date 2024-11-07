@@ -32,11 +32,11 @@ import { usePagination } from '../helpers';
 import moment from 'moment';
 import _ from 'lodash';
 import { FlashList } from '@shopify/flash-list/src';
-import { DateRange } from '../types';
+import { DateRangeInString } from '../types';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../constants';
 
 interface LedgerViewProps {
-  dateRange: DateRange;
+  dateRange: DateRangeInString;
   paddingTop?: number;
   shimmerWidth?: number;
   shimmerHeight?: number;

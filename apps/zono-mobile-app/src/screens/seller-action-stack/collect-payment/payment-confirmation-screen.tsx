@@ -31,7 +31,7 @@ export const PaymentConfirmationScreen: FC<
 
   const onHomeButton = () => {
     //@ts-ignore
-    navigation.navigate(ZONOAPPROUTES.SALES_REP_HOME_SCREEN);
+    navigation.navigate(ZONOAPPROUTES.HOME_SCREEN);
   };
 
   return (

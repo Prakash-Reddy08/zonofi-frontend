@@ -1,12 +1,12 @@
 import React, { Ref, forwardRef } from 'react';
 import { RNSmartFilter } from '../smart-filter';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import { DateRange, ScreenHeaderModalGroupRefObject } from '../types';
+import { DateRangeInString, ScreenHeaderModalGroupRefObject } from '../types';
 import { InvoiceSearchModal } from './invoice-search-modal';
 import { SortFilters } from '../constants';
 
 interface InvoiceScreenModalGroupProps {
-  dateRange: DateRange;
+  dateRange: DateRangeInString;
 }
 
 export const InvoiceScreenModalGroup = forwardRef(

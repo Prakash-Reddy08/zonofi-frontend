@@ -1,3 +1,5 @@
+import { ProductPromotion } from "../product";
+
 export interface CampaignsRequest {
   workspaceId: string;
   params: {
@@ -54,6 +56,7 @@ export interface CampaignDetailsProductVariant {
   translations: CampaignDetailsTranslation[];
   price: number;
   priceWithTax: number;
+  promotions?: ProductPromotion[];
 }
 
 export interface CampaignDetailsProductVariantAttribute {

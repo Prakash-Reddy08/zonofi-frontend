@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { DateRange } from '../types';
+import { DateRangeInString } from '../types';
 import { usePagination } from '../helpers';
 import {
   Invoice,
@@ -35,7 +35,7 @@ import { ZONOAPPROUTES } from '../constants';
 import { useNavigation } from '@react-navigation/native';
 
 interface InvoiceViewProps {
-  dateRange: DateRange;
+  dateRange: DateRangeInString;
   paddingTop?: number;
   screen?: string;
 }

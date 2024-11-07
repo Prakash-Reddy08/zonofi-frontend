@@ -1,12 +1,118 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import './campaign-screen.scss';
 import { CustomHeader } from '@zonofi/seller-design-system';
-import { AllInclusiveTable } from '@zonofi/shared';
+import {
+  AllInclusiveTable,
+  SHARED_SVGS,
+  TableSkeleton,
+  ThemeContext,
+} from '@zonofi/shared';
 import { useCampaingScreen } from '../hooks/useCampaignScreen';
-import { CreateCampaignDrawer } from '@zonofi/campaign-stack';
+import { CreateCampaignDrawer } from '@zonofi/commerce-campaign-stack';
+import { CustomEllipsis } from '@zonofi/seller-design-system';
+import moment from 'moment';
+import { GetString, KebabMenu } from '@zonofi/ui-components';
+import { EmptyView } from '@zonofi/commerce-design-system';
 export const CampaignScreen: React.FC<{}> = () => {
-  const { columns, openDrawer, setOpenDrawer, getColumnData, CreateCampaign } =
-    useCampaingScreen();
+  const { theme } = useContext(ThemeContext);
+  const {
+    columns,
+    openDrawer,
+    campaignListResponse,
+    kebabMenuOptions,
+    pageNo,
+    pageSize,
+    getColor,
+    setPageNo,
+    setPageSize,
+    setOpenDrawer,
+    getAllCampaignList,
+  } = useCampaingScreen();
+
+  const getColumnData = () => {
+    return campaignListResponse?.data?.data?.map((item) => ({
+      image: (
+        <img
+          alt="img"
+          src={item?.assets[0]?.source ?? SHARED_SVGS.SampleProductIcon}
+          width={'40px'}
+          height={'40px'}
+        />
+      ),
+      name: (
+        <div className="campaign-screen-product-desc">
+          <GetString
+            text={item.name}
+            style={{ whiteSpace: 'nowrap' }}
+            fontColor=" #32A7E8"
+          />
+          <CustomEllipsis
+            content={item.description}
+            maxLength={50}
+            customTextStyle={{
+              ...theme.fontConfig.regular,
+              fontSize: '12px',
+              color: '#1F1F1F',
+            }}
+          />
+          <GetString
+            text={`Created on ${moment(item.createdDate).format(
+              'DD MMM YYYY'
+            )}  | ${item?.customers?.length || 0} Customers  |  ${
+              item?.productVariants?.length || 0
+            } Products`}
+            fontSize="12px"
+            fontColor="#8C8C8C"
+            style={{ whiteSpace: 'nowrap' }}
+          />
+        </div>
+      ),
+      target: '-', //item.campaignMetrics.target,
+      sent: '-', //item.campaignMetrics.sent,
+      impressions: '-', //item.campaignMetrics.impressions,
+      engaged: '-', //item.campaignMetrics.engaged,
+      ordered: '-', //item.campaignMetrics.ordered,
+      roi: '-', //item.campaignMetrics.roi,
+      status: '-',
+      // <GetStatus
+      //   text={item.campaignMetrics.status}
+      //   bgColor={getColor(item.campaignMetrics.status).bgColor}
+      //   fontColor={getColor(item.campaignMetrics.status).fontColor}
+      // />
+      actions: (
+        <div className="campaign-screen-resend-btn">
+          <img
+            alt=""
+            src={true ? SHARED_SVGS.CheckIcon : SHARED_SVGS.ResendIcon}
+          />
+          <KebabMenu options={kebabMenuOptions.options} />{' '}
+        </div>
+      ),
+    }));
+  };
+
+  const CreateCampaign = () => {
+    return (
+      <div
+        className="campaign-screen-create"
+        onClick={() => setOpenDrawer(true)}
+      >
+        <img
+          alt="add-circle"
+          src={SHARED_SVGS.AddCircle}
+          width="12px"
+          height="12px"
+          style={{ marginTop: '2px' }}
+        />
+        <GetString
+          text="Create Campaign"
+          fontSize="14px"
+          fontColor="#33A7E8"
+          fontStyle="semibold"
+        />
+      </div>
+    );
+  };
 
   return (
     <>
@@ -23,36 +129,49 @@ export const CampaignScreen: React.FC<{}> = () => {
           ]}
           heading={{ text: 'Campaigns' }}
           pagination={{
-            startRecord: 0,
-            endRecord: 0,
-            totalRecords: 0,
-            setPageNo: () => {},
-            pageNo: 0,
-            lastPage: 0, //Math.ceil(priceListResonse?.data?.totalRecords / pageSize),
-            setPageSize: () => {},
-            pageSize: 0,
+            startRecord: campaignListResponse?.data?.startRecord || 0,
+            endRecord: campaignListResponse?.data?.endRecord || 0,
+            totalRecords: campaignListResponse?.data?.totalCount || 0,
+            setPageNo: setPageNo,
+            pageNo: pageNo,
+            lastPage: Math.ceil(
+              (campaignListResponse?.data?.totalCount || 0) / pageSize
+            ),
+            setPageSize: setPageSize,
+            pageSize: pageSize,
           }}
           search={{
-            placeholderText: 'Search by Name, Code',
+            placeholderText: 'Search by Campaign Name',
           }}
           extraJSXElements={[<CreateCampaign />]}
         />
         <div className="campaign-screen-table-wrapper">
-          <AllInclusiveTable
-            columns={columns}
-            data={getColumnData() || []}
-            overrideCellWidth={true}
-            customStyles={{
-              borderTop: '1px solid #EEEFF2',
-              borderBottom: '1px solid #EEEFF2',
-            }}
-            wrapperClassName={'fixActionColumn'}
-          />
+          {campaignListResponse.isLoading ? (
+            <div style={{ flex: 1, display: 'flex' }}>
+              <TableSkeleton columnCount={5} />
+            </div>
+          ) : campaignListResponse.data?.data.length === 0 ? (
+            <EmptyView header={'Campaign not found'} />
+          ) : (
+            <AllInclusiveTable
+              columns={columns}
+              data={getColumnData() || []}
+              overrideCellWidth={true}
+              customStyles={{
+                borderTop: '1px solid #EEEFF2',
+                borderBottom: '1px solid #EEEFF2',
+              }}
+              wrapperClassName={'fixActionColumn'}
+            />
+          )}
         </div>
       </div>
       <CreateCampaignDrawer
         open={openDrawer}
-        onClose={() => setOpenDrawer(false)}
+        onClose={() => {
+          setOpenDrawer(false);
+          getAllCampaignList();
+        }}
       />
     </>
   );

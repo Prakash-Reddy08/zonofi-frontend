@@ -242,6 +242,9 @@ import CheckIcon from './svgs/check.svg';
 import EditPencilIcon from './svgs/edit.svg';
 import SampleProductIcon from './svgs/sample-product-icon.svg';
 import ResendIcon from './svgs/resend.svg';
+import ZoCoinIcon from './svgs/zo-coin.svg';
+import ListView from './svgs/list-view.svg';
+import GalleryView from './svgs/gallery-view.svg';
 import { ReactComponent as CampaignIcon } from './svgs/campaign1.svg';
 import { ReactComponent as ApprovalIcon } from './svgs/approval-icon.svg';
 import { ReactComponent as OutlineWarning } from './svgs/outlined-warning.svg';
@@ -257,6 +260,9 @@ export const SHARED_PNGS = {
 };
 
 export const SHARED_SVGS = {
+  ListView: ListView,
+  GalleryView: GalleryView,
+  ZoCoinIcon: ZoCoinIcon,
   ResendIcon: ResendIcon,
   SampleProductIcon: SampleProductIcon,
   ShareIcon: ShareIcon,
