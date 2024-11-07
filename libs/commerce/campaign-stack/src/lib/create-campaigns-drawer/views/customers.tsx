@@ -1,9 +1,15 @@
 import { CustomHeader } from '@zonofi/seller-design-system';
-import { AllInclusiveTable, Avatar, SHARED_SVGS } from '@zonofi/shared';
+import {
+  AllInclusiveTable,
+  Avatar,
+  SHARED_SVGS,
+  TableSkeleton,
+} from '@zonofi/shared';
 import React from 'react';
 import { useCustomersList } from '../hooks/useCustomersList';
 import { CampaignDataProps } from '../CreateCampaignsDrawer';
 import { GetStatus, GetString } from '@zonofi/ui-components';
+import { EmptyView } from '@zonofi/commerce-design-system';
 
 interface CustomersListProps {
   campaignData: CampaignDataProps;
@@ -107,15 +113,23 @@ export const CustomersList: React.FC<CustomersListProps> = ({
           placeholderText: 'Search by Firm Name',
         }}
       />
-      <AllInclusiveTable
-        columns={columns}
-        data={getCustomerData() || []}
-        overrideCellWidth={true}
-        customStyles={{
-          borderTop: '1px solid #EEEFF2',
-          borderBottom: '1px solid #EEEFF2',
-        }}
-      />
+      {customersListResponse.isLoading ? (
+        <div style={{ flex: 1, display: 'flex' }}>
+          <TableSkeleton columnCount={5} />
+        </div>
+      ) : customersListResponse.data?.customers?.length === 0 ? (
+        <EmptyView header={'Customer not found'} />
+      ) : (
+        <AllInclusiveTable
+          columns={columns}
+          data={getCustomerData() || []}
+          overrideCellWidth={true}
+          customStyles={{
+            borderTop: '1px solid #EEEFF2',
+            borderBottom: '1px solid #EEEFF2',
+          }}
+        />
+      )}
     </div>
   );
 };
