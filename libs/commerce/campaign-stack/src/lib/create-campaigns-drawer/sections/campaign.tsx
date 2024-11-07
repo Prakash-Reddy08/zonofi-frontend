@@ -3,6 +3,7 @@ import { CampaignForm } from '../views/campaign-form';
 import { ProductsList } from '../views/products';
 import { CustomersList } from '../views/customers';
 import { CampaignDataProps } from '../CreateCampaignsDrawer';
+import { CampaignMobilePreview } from '../views/mobile-preview';
 
 interface CampaignProps {
   currentStep: string;
@@ -18,7 +19,10 @@ export const Campaign: React.FC<CampaignProps> = ({
   return (
     <div className="create-campaign-drawer-campaign-page">
       {currentStep === 'Details' && (
-        <CampaignForm campaignData={campaignData} onChange={onChange} />
+        <>
+          <CampaignForm campaignData={campaignData} onChange={onChange} />
+          <CampaignMobilePreview campaignData={campaignData} />
+        </>
       )}
       {currentStep === 'Products' && (
         <ProductsList campaignData={campaignData} onChange={onChange} />

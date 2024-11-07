@@ -22,6 +22,7 @@ export interface CampaignDataProps {
   uri: string;
   fileError: boolean;
   uploadFile: File | undefined;
+  publishNow: string;
 }
 
 const campaignInitialState: CampaignDataProps = {
@@ -34,6 +35,7 @@ const campaignInitialState: CampaignDataProps = {
   uri: '',
   uploadFile: undefined,
   fileError: false,
+  publishNow: '1',
 };
 
 export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
@@ -94,6 +96,7 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
               onClickPublish();
               onCloseActionDrawer();
             }}
+            onChange={onChange}
           />
         </div>
       </DrawerWrapperNew>
@@ -117,8 +120,16 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
       <SuccessModal
         open={successModal}
         onClose={() => setSuccessModal(false)}
-        heading="Campaign Saved"
-        content="Campaign saved successfully! You can publish it from the campaign list or detailed view."
+        heading={
+          campaignData.publishNow === '1'
+            ? 'Campaign Published'
+            : 'Campaign Saved'
+        }
+        content={
+          campaignData.publishNow === '1'
+            ? 'You have successfully published campaign'
+            : 'Campaign saved successfully! You can publish it from the campaign list or detailed view.'
+        }
         primaryButton={{
           text: 'View Campaign',
           onPress: () => setSuccessModal(false),

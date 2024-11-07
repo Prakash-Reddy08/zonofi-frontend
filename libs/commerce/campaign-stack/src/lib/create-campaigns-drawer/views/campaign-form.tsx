@@ -1,7 +1,7 @@
 import React from 'react';
 import { ImageUpload } from './image-upload';
 import { GetString, InputTextArea } from '@zonofi/ui-components';
-import { InputText } from '@zonofi/shared';
+import { InputText, SHARED_SVGS } from '@zonofi/shared';
 import { Radio } from '@mui/material';
 import { useUploadImage } from '../hooks/useUploadImg';
 import { CampaignDataProps } from '../CreateCampaignsDrawer';
@@ -60,7 +60,14 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
         </div>
         <div className="campaign-form-card">
           <GetString text="Campaign Type" fontStyle="semibold" />
-          <div className="campaign-form-radio-btn">
+          <div
+            className="campaign-form-radio-btn"
+            style={
+              campaignData.campaignType !== 'ORDER'
+                ? { borderColor: '#D9D9D9', backgroundColor: '#F5F5F5' }
+                : {}
+            }
+          >
             <Radio
               checked={campaignData.campaignType === 'ORDER'}
               size="small"
@@ -81,7 +88,14 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
               />
             </div>
           </div>
-          <div className="campaign-form-radio-btn">
+          <div
+            className="campaign-form-radio-btn"
+            style={
+              campaignData.campaignType !== 'ENQUIRY'
+                ? { borderColor: '#D9D9D9', backgroundColor: '#F5F5F5' }
+                : {}
+            }
+          >
             <Radio
               checked={campaignData.campaignType === 'ENQUIRY'}
               size="small"
@@ -109,7 +123,15 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
         </div>
         <div className="campaign-form-card">
           <GetString text="Products View" fontStyle="semibold" />
-          <div className="campaign-form-radio-btn">
+          {/* <div style={{ display: 'flex', gap: '16px' }}> */}
+          <div
+            className="campaign-form-radio-btn"
+            style={
+              campaignData.productView !== 'LIST'
+                ? { borderColor: '#D9D9D9', backgroundColor: '#F5F5F5' }
+                : {}
+            }
+          >
             <Radio
               checked={campaignData.productView === 'LIST'}
               size="small"
@@ -124,13 +146,21 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
             />
             <div className="campaign-form-radio-text">
               <GetString text="List View" fontStyle="semibold" />
+              <img src={SHARED_SVGS.ListView} />
               <GetString
                 text="Display more detail information."
                 fontSize="12px"
               />
             </div>
           </div>
-          <div className="campaign-form-radio-btn">
+          <div
+            className="campaign-form-radio-btn"
+            style={
+              campaignData.productView !== 'GALLERY'
+                ? { borderColor: '#D9D9D9', backgroundColor: '#F5F5F5' }
+                : {}
+            }
+          >
             <Radio
               checked={campaignData.productView === 'GALLERY'}
               size="small"
@@ -145,12 +175,14 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
             />
             <div className="campaign-form-radio-text">
               <GetString text="Gallery View" fontStyle="semibold" />
+              <img src={SHARED_SVGS.GalleryView} />
               <GetString
                 text="Display image focused view of products."
                 fontSize="12px"
               />
             </div>
           </div>
+          {/* </div> */}
         </div>
       </div>
     </div>
