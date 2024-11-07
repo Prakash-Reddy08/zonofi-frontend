@@ -344,7 +344,7 @@ export const useCatalogueScreen = () => {
             isAddedToCart: false,
             addedQty: null,
             lineInOrder: undefined,
-            promotions: [],
+            promotions: item?.promotions ?? [],
             discountedPrice: 0,
           };
         })
