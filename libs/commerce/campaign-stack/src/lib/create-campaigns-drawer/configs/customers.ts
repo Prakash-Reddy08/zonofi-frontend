@@ -2,7 +2,7 @@ import { ColumnConfig } from '@zonofi/seller-rtk-store';
 
 export const customersList: Record<any, ColumnConfig> = {
   firmName: {
-    name: 'SKU Code',
+    name: 'Firm Name',
     isCheckboxField: true,
     field: 'checkboxText',
   },
