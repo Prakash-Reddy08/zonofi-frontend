@@ -11,14 +11,14 @@ import {
   useLazyGetInvoiceListQuery,
 } from '@zonofi/seller-rtk-store';
 import { SearchView } from '../common';
-import { DateRange } from '../types';
+import { DateRangeInString } from '../types';
 import { InvoiceInfoCard } from './invoice-info-card';
 import { ZONOAPPROUTES } from '../constants';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { useNavigation } from '@react-navigation/native';
 
 interface InvoiceSearchViewProps {
-  dateRange?: DateRange;
+  dateRange?: DateRangeInString;
   screen?: string;
   requiredThirdSection?: React.ReactNode;
   searchRef?: Ref<BottomSheetModal>;
@@ -36,7 +36,7 @@ export const InvoiceSearchView: React.FC<InvoiceSearchViewProps> = ({
   const workspaceId = useAppSelector(getWorkspaceId);
   const [invoiceList, setInvoiceList] = useState<Invoice[]>([]);
   const navigation = useNavigation();
-  
+
   React.useEffect(() => {
     if (searchKey?.length > 2) {
       fetchInvoice({

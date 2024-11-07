@@ -11,7 +11,7 @@ import {
   ACTUAL_HEIGHT,
   ACTUAL_WIDTH,
   Avatar,
-  DateRange,
+  DateRangeInString,
   EmptyStateView,
   InviteUserType,
   SVGS,
@@ -53,7 +53,7 @@ export const SalesLeaderboardScreen: React.FC<
     useGetSalesLeaderBoardMutation();
   const [refreshing, setRefreshing] = React.useState(false);
   const [openDateRange, setOpenDateRange] = React.useState(false);
-  const [dateRange, setDateRange] = React.useState<DateRange>({
+  const [dateRange, setDateRange] = React.useState<DateRangeInString>({
     startDate: moment().subtract(7, 'days').toString(),
     endDate: moment().endOf('day').toString(),
   });

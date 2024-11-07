@@ -2,13 +2,12 @@ import { TouchableOpacity, View } from 'react-native';
 import { globalStyles } from '../styles';
 import { DateRangeButton } from './date-range-button';
 import { SVGS } from '../assets';
-import { DateRange } from '../types';
+import { DateRangeInString } from '../types';
 
 interface BelowTabHeaderProps {
-  dateRange: DateRange;
+  dateRange: DateRangeInString;
   // actions
   onCalendarClick?: (() => void) | false;
-
   onFilterClick?: (() => void) | false;
   onSearchClick?: (() => void) | false;
 }

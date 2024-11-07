@@ -4,13 +4,13 @@ import { RefreshControl } from 'react-native';
 import { SVGS } from '../assets';
 import { EmptyStateView, ListShimmerLoader } from '../common';
 import { useGetPayment } from '../hooks';
-import { DateRange } from '../types';
+import { DateRangeInString } from '../types';
 import { PaymentCard } from './payment-card';
 import { useNavigation } from '@react-navigation/native';
 import { ZONOAPPROUTES } from '../constants';
 
 interface Props {
-  dateRange: DateRange;
+  dateRange: DateRangeInString;
   setDatesChanged?: (val: boolean) => void;
   datesChanged?: boolean;
 }
@@ -31,7 +31,7 @@ export const PaymentView: React.FC<Props> = ({
   const onPress = (id: string) => {
     // @ts-ignore
     navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
-      screen: ZONOAPPROUTES.PAYMNET_DETAILS_SCREEN,
+      screen: ZONOAPPROUTES.PAYMENT_DETAILS_SCREEN,
       params: {
         id,
       },

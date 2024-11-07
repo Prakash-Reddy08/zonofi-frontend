@@ -5,12 +5,12 @@ import {
   useAppSelector,
   useLazyClockInHistoryQuery,
 } from '@zonofi/seller-rtk-store';
-import { DateRange } from '../types';
+import { DateRangeInString } from '../types';
 import React from 'react';
 import moment from 'moment';
 
 interface Params {
-  dateRange: DateRange;
+  dateRange: DateRangeInString;
   isRefetch?: boolean;
 }
 

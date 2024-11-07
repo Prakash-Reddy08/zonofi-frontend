@@ -30,10 +30,7 @@ import {
 } from '@gorhom/bottom-sheet';
 import { SplashScreen } from '../app/SplashScreen';
 import { RootStackParamList } from './stack-param-list';
-import {
-  NotificationEnableScreen,
-  HomeScreen as SalesRepPrincipalDetailsScreen,
-} from '../screens';
+import { NotificationEnableScreen } from '../screens';
 import { SideDrawerStack } from './side-drawer-stack';
 import { ThreadsStack } from './threads-stack';
 import PubNub from 'pubnub';
@@ -89,10 +86,6 @@ export const AppNavigator = () => {
       <RootStack.Screen
         name={ZONOAPPROUTES.ACCOUNT_STACK}
         component={AccountStack}
-      />
-      <RootStack.Screen
-        name={ZONOAPPROUTES.SALES_REP_PRINCIPAL_DETAILS_SCREEN}
-        component={SalesRepPrincipalDetailsScreen}
       />
       <RootStack.Screen
         name={ZONOAPPROUTES.THREADS_STACK}

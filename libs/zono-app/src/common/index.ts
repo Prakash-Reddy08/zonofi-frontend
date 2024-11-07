@@ -36,7 +36,6 @@ export * from './bottom-sheet-modal-wrapper';
 export * from './coming-soon-placeholder';
 export * from './bar-chart';
 export * from './list-shimmer-loader';
-export * from './new-product-card';
 export * from './screen-in-progress';
 export * from './divider';
 export * from './top-header';
@@ -66,4 +65,4 @@ export * from './below-tab-header';
 export * from './download-view';
 export * from './animated-picker';
 export * from './animated-date-picker';
-export * from './animated-time-picker'
+export * from './animated-time-picker';
