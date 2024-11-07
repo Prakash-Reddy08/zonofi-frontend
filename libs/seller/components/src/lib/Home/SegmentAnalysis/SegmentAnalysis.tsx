@@ -8,6 +8,7 @@ import React, { useContext, useRef } from 'react';
 import { useSegmentAnalysis } from './hooks/useSegmentAnalysis';
 import { Metric } from '@zonofi/seller-rtk-store';
 import { SegmentAnalysisCard } from '../SegmentAnalysisCard/SegmentAnalysisCard';
+import './SegmentAnalysis.scss'
 
 interface SegmentAnalysisProps {
   selectedDate: SelectedReportDate;

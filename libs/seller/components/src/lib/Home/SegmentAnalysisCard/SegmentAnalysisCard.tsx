@@ -6,6 +6,7 @@ import {
 import React from 'react';
 import { useSegmentAnalysisCard } from './hooks/useSegmentAnalysisCard'; 
 import { PieChart, Pie, Cell } from 'recharts';
+import './SegmentAnalysisCard.scss'
 
 interface SegmentAnalysisCardProps {
   segmentDimention: SegmentDimension;
