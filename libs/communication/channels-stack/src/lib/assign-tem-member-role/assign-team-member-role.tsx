@@ -120,12 +120,18 @@ const AssignTeamMember: React.FC<AssignTeamMemberProps> = ({
                   paddingLeft: 46,
                   padding: '0px 4px',
                 }}
-                onClick={() => unassignMemberToChannel(eachItemRes?.inviteId)}
+                onClick={() =>
+                  unassignMemberToChannel(
+                    eachItemRes?.inviteId,
+                    eachItemRes?.employeeName
+                  )
+                }
               >
                 <img
                   src={SHARED_SVGS?.EyeSvg}
                   className="customer-drawer-cfa-division-section-check-box"
                   alt=""
+                
                 />
                 Watcher
               </button>
@@ -215,10 +221,15 @@ const AssignTeamMember: React.FC<AssignTeamMemberProps> = ({
                   paddingLeft: 46,
                   padding: '0px 4px',
                 }}
-                onClick={() => assignMemberToChannel(eachItemRes?.inviteId)}
+                onClick={() =>
+                  assignMemberToChannel(
+                    eachItemRes?.inviteId,
+                    eachItemRes?.employeeName
+                  )
+                }
               >
                 <img
-                  src={SHARED_SVGS.CheckSvg}
+                  src={SHARED_SVGS.CheckIcon}
                   className="customer-drawer-cfa-division-section-check-box"
                   alt=""
                 />

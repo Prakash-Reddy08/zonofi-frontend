@@ -4,6 +4,7 @@ import {
   ThemeContext,
   WarningModal,
 } from '@zonofi/shared';
+import { Toast } from '@zonofi/seller-design-system';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import AssignTeamMember from '../assign-tem-member-role/assign-team-member-role';
@@ -50,6 +51,11 @@ export const ChannelDetailsMembersTable: React.FC<
   const userId = useAppSelector(getUser).id;
   const workspaceId = useAppSelector(getWorkspaceId);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+  const [toast, setToast] = useState(false);
+  const [toastObj, setObj] = useState({
+    title: '',
+    description: '',
+  });
 
   const inviteId = useAppSelector(getUserData)?.inviteId;
   const channel = useAppSelector(getCurrentChannel);
@@ -62,8 +68,7 @@ export const ChannelDetailsMembersTable: React.FC<
   const [updateChannelMemberRole, updateChannelMemberRoleResponse] =
     useAddChannelMemberMutation();
 
-  const unassignMemberToChannel = (teamMemberInvite: string) => {
-   
+  const unassignMemberToChannel = (teamMemberInvite: string, name: string) => {
     updateChannelMemberRole({
       channelId: channel.id,
       workspaceId: workspaceId,
@@ -79,10 +84,14 @@ export const ChannelDetailsMembersTable: React.FC<
       inviteId,
       sellerWorkspaceId: workspaceId,
     });
+    setToast(true);
+    setObj({
+      title: 'watcher Successfully',
+      description: `${name} can now respond to the messages for this Thread`,
+    });
   };
 
-  const assignMemberToChannel = (teamMemberInvite: string) => {
-   
+  const assignMemberToChannel = (teamMemberInvite: string, name: string) => {
     updateChannelMemberRole({
       channelId: channel.id,
       workspaceId: workspaceId,
@@ -98,7 +107,18 @@ export const ChannelDetailsMembersTable: React.FC<
       inviteId,
       sellerWorkspaceId: workspaceId,
     });
+    setToast(true);
+    setObj({
+      title: 'Assigned Successfully',
+      description: `${name} can now respond to the messages for this issue`,
+    });
   };
+
+  useEffect(() => {
+    if (toast) {
+      setTimeout(() => setToast(false), 5000);
+    }
+  }, [toast]);
 
   const AntSwitch = styled(Switch)(({ theme }) => ({
     width: 28,
@@ -244,57 +264,6 @@ export const ChannelDetailsMembersTable: React.FC<
                 assignMemberToChannel={assignMemberToChannel}
               />
             ),
-            // updateChannelMemberRoleResponse?.isLoading &&
-            // updateChannelMemberRoleResponse?.originalArgs?.members?.[0]
-            //   ?.id === item?.inviteId ? (
-            //   <span
-            //     style={{ ...theme.fontConfig.regular }}
-            //     className="comms-font-size-regular"
-            //   >
-            //     Please wait...
-            //   </span>
-            // ) : // (
-            // //   <AntSwitch
-            // //     value={item?.issueRole === IssueRole.ASSIGNED}
-            // //     onChange={(e) => {
-            // //       if (e.target.checked) {
-            // //         assignMemberToChannel(item?.inviteId);
-            // //       } else {
-            // //         unassignMemberToChannel(item?.inviteId);
-            // //       }
-            // //     }}
-            // //     inputProps={{ 'aria-label': 'ant design' }}
-            // //     disabled={updateChannelMemberRoleResponse?.isLoading}
-            // //   />
-            // // ),
-            // item?.issueRole === IssueRole.ASSIGNED ? (
-            //   <span
-            //     className="comms-font-size-regular"
-            //     style={{
-            //       ...theme.fontConfig.semiBold,
-            //       cursor: 'pointer',
-            //       textDecorationLine: 'underline',
-            //       color: '#ff8e8e',
-            //     }}
-            //     onClick={() => unassignMemberToChannel(item?.inviteId)}
-            //   >
-            //     Unassign
-            //   </span>
-            // ) : (
-            //   <span
-            //     className="comms-font-size-regular"
-            //     style={{
-            //       ...theme.fontConfig.semiBold,
-            //       cursor: 'pointer',
-            //       textDecorationLine: 'underline',
-            //       color: '#6bbe4d',
-            //     }}
-            //     onClick={() => assignMemberToChannel(item?.inviteId)}
-            //   >
-            //     Assign
-            //   </span>
-            // ),
-
             action:
               channel?.channelRole === 'ADMIN' ||
               channel?.channelRole === 'CUSTOMERADMIN' ? (
@@ -339,6 +308,13 @@ export const ChannelDetailsMembersTable: React.FC<
           text: 'Yes',
           onPress: () => removeMember(selectedMember?.type, selectedMember?.id),
         }}
+      />
+      <Toast
+        open={toast}
+        setToast={() => setToast(false)}
+        showButton={false}
+        title={toastObj?.title}
+        description={toastObj?.description}
       />
     </>
   );
