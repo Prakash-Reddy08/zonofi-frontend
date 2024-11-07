@@ -1,14 +1,14 @@
 import { StyleProp, TextStyle, View } from 'react-native';
 import { en, registerTranslation } from 'react-native-paper-dates';
 import { colors, globalStyles } from '../styles';
-import { DateRange } from '../types';
+import { DateRangeInString } from '../types';
 import moment from 'moment';
 import { Text } from '../common';
 
 interface Props {
   headerText: string;
   subHeaderText?: string;
-  dateRange?: DateRange;
+  dateRange?: DateRangeInString;
   containerStyles?: StyleProp<TextStyle>;
 }
 

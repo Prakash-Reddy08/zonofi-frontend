@@ -162,9 +162,14 @@ export interface ForwardedModalMethods {
   open: () => void;
   close: () => void;
 }
-export interface DateRange {
+export interface DateRangeInString {
   startDate: string;
   endDate: string;
+}
+
+export interface DateRangeInDate {
+  startDate: Date;
+  endDate: Date;
 }
 
 export interface AuthErrorStateRefObject {
@@ -226,10 +231,10 @@ export interface ThreadDetailsModalRef {
   addmemberModalModalClose: () => void;
 }
 
-export interface SalesHomeModalGroupRef {
+export interface HomeModalGroupRef {
   showTeamInviteModal: () => void;
-  showChannelInviteModal: () => void;
   showClockinModal: () => void;
+  showDatePickerModal: (val: boolean) => void;
 }
 
 export interface RouteDataType {

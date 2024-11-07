@@ -18,14 +18,13 @@ import {
 } from '@zonofi/zono-app';
 import { usePubNub } from 'pubnub-react';
 import React from 'react';
-import { BottomNavigationSalesRepStack } from './bottom-navigation-stack-sales-rep';
 import { SideDrawerStackParamList } from './stack-param-list';
-import { ZonoDistributorBottomNavigationStack } from './zono-distributor-bottom-navigation-stack';
 import {
   usePubnubListener,
   useGetUnreadMessageCount,
   useGetAllChannelsMetaData,
 } from '@zonofi/chats-common';
+import { BottomNavigationStack } from './bottom-navigation-stack';
 
 export const SideDrawerStack: React.FC = () => {
   const Drawer = createDrawerNavigator<SideDrawerStackParamList>();
@@ -91,17 +90,10 @@ export const SideDrawerStack: React.FC = () => {
       }}
       drawerContent={(props) => <MainSideDrawer {...props} />}
     >
-      {isDistributor ? (
-        <Drawer.Screen
-          name={ZONOAPPROUTES.ZONO_DISTRIBUTOR_BOTTOM_NAVIGATION_STACK}
-          component={ZonoDistributorBottomNavigationStack}
-        />
-      ) : (
-        <Drawer.Screen
-          name={ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK_SALES_REP}
-          component={BottomNavigationSalesRepStack}
-        />
-      )}
+      <Drawer.Screen
+        name={ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK}
+        component={BottomNavigationStack}
+      />
     </Drawer.Navigator>
   );
 };

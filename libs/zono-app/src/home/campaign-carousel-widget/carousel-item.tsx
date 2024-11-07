@@ -7,7 +7,7 @@ import type {
 } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { CarouselImage } from './carousel-image';
-import { globalStyles } from '../styles';
+import { globalStyles } from '../../styles';
 
 interface CarouselItemProps {
   style?: StyleProp<ViewStyle>;
@@ -15,11 +15,11 @@ interface CarouselItemProps {
   index?: number;
   img?: ImageSourcePropType;
   isLoading?: boolean;
-  handleCampaign?: () => void;
+  handlePress?: () => void;
 }
 
 export const CarouselItem: React.FC<CarouselItemProps> = (props) => {
-  const { style, imageStyle, index, img, isLoading, handleCampaign } = props;
+  const { style, imageStyle, index, img, isLoading, handlePress } = props;
   return (
     <Animated.View style={[globalStyles.flex1]}>
       <CarouselImage
@@ -28,7 +28,7 @@ export const CarouselItem: React.FC<CarouselItemProps> = (props) => {
         index={index}
         img={img}
         isLoading={isLoading}
-        handleCampaign={handleCampaign}
+        handlePress={handlePress}
       />
     </Animated.View>
   );

@@ -7,7 +7,7 @@ import type {
   ImageSourcePropType,
 } from 'react-native';
 import { StyleSheet, Image, View, TouchableOpacity } from 'react-native';
-import { colors } from '../styles';
+import { colors } from '../../styles';
 
 interface CarouselImageProps {
   style?: StyleProp<ViewStyle>;
@@ -15,7 +15,7 @@ interface CarouselImageProps {
   index?: number;
   img?: ImageSourcePropType;
   isLoading?: boolean;
-  handleCampaign?: () => void;
+  handlePress?: () => void;
 }
 
 export const CarouselImage: React.FC<CarouselImageProps> = ({
@@ -24,38 +24,34 @@ export const CarouselImage: React.FC<CarouselImageProps> = ({
   index: _index,
   img,
   isLoading = false,
-  handleCampaign,
+  handlePress,
 }) => {
   const index = _index ?? 0;
 
-  return (
-    <>
-      {isLoading ? (
-        <View style={[style || styles.container]}>
-          <Skeleton
-            width={'100%'}
-            height={'100%'}
-            style={[
-              styles.image,
-              imageStyle,
-              { backgroundColor: colors['lightTheme'].grey25Opacity },
-            ]}
-            skeletonStyle={{
-              backgroundColor: colors['lightTheme'].grey50Opacity,
-            }}
-          />
-        </View>
-      ) : (
-        <TouchableOpacity
-          key={index}
-          activeOpacity={0.8}
-          onPress={handleCampaign}
-          style={[style || styles.container]}
-        >
-          <Image key={index} style={[styles.image, imageStyle]} source={img} />
-        </TouchableOpacity>
-      )}
-    </>
+  return isLoading ? (
+    <View style={[style || styles.container]}>
+      <Skeleton
+        width={'100%'}
+        height={'100%'}
+        style={[
+          styles.image,
+          imageStyle,
+          { backgroundColor: colors['lightTheme'].grey25Opacity },
+        ]}
+        skeletonStyle={{
+          backgroundColor: colors['lightTheme'].grey50Opacity,
+        }}
+      />
+    </View>
+  ) : (
+    <TouchableOpacity
+      key={index}
+      activeOpacity={0.8}
+      onPress={handlePress}
+      style={[style || styles.container]}
+    >
+      <Image key={index} style={[styles.image, imageStyle]} source={img} />
+    </TouchableOpacity>
   );
 };
 
