@@ -6,7 +6,7 @@ import {
   useGetLoggedInUserType,
   useLazyGetDaybookSummaryQuery,
 } from '@zonofi/seller-rtk-store';
-import { DateRange, InviteUserType } from '../types';
+import { DateRangeInString, InviteUserType } from '../types';
 import { useEffect } from 'react';
 import moment from 'moment';
 import { colors, globalStyles } from '../styles';
@@ -17,7 +17,7 @@ import { Strings } from '../constants';
 import { getCalculatedAmount } from '@zonofi/common';
 
 interface InvoiceSummaryProps {
-  dateRange: DateRange;
+  dateRange: DateRangeInString;
 }
 
 export const InvoiceSummary: React.FC<InvoiceSummaryProps> = ({

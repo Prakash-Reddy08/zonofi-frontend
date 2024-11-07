@@ -1,10 +1,7 @@
 import {
-  DateRange,
+  DateRangeInString,
   GradientButton,
-  NavigationService,
   OrderAssignTagModal,
-  OrderTagChip,
-  OrdersView,
   SVGS,
   Strings,
   TaggedOrderView,
@@ -27,10 +24,6 @@ import {
   updateIsAssignTags,
 } from '@zonofi/seller-rtk-store';
 import { useFocusEffect } from '@react-navigation/native';
-
-interface Props {
-  dataRange: DateRange;
-}
 
 export const OrderTagAssignScreen: React.FC<
   OrderStackNavProps<'OrderTagAssignScreen'>

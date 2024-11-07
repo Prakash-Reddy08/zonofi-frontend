@@ -141,7 +141,7 @@ export const QuickLinksStack: React.FC<QuickLinkStackProps> = () => {
         options={{ headerShown: false }}
       />
       <Stack.Screen
-        name={ZONOAPPROUTES.PAYMNET_DETAILS_SCREEN}
+        name={ZONOAPPROUTES.PAYMENT_DETAILS_SCREEN}
         component={PaymentDetailsScreen}
         options={{ headerShown: false }}
       />

@@ -36,12 +36,12 @@ export const NotificationEnableScreen: React.FC<
     if (isNotDistributor) {
       //@ts-ignore
       navigation.navigate(ZONOAPPROUTES.SIDE_DRAWER_STACK, {
-        screen: ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK_SALES_REP,
+        screen: ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK,
       });
     } else {
       //@ts-ignore
       navigation.navigate(ZONOAPPROUTES.SIDE_DRAWER_STACK, {
-        screen: ZONOAPPROUTES.ZONO_DISTRIBUTOR_BOTTOM_NAVIGATION_STACK,
+        screen: ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK,
       });
     }
   };

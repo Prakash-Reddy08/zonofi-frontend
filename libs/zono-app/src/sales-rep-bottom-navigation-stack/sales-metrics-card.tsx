@@ -16,12 +16,12 @@ import { colors, globalStyles } from '../styles';
 import { SalesChartHeader } from './sales-chart-header';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { padStart } from 'lodash';
-import { DateRange, InviteUserType } from '../types';
+import { DateRangeInString, InviteUserType } from '../types';
 import { Text } from '../common';
 import { SalesClockInCard } from './sales-clockin-card';
 
 interface Props {
-  dateRange: DateRange;
+  dateRange: DateRangeInString;
   isRefetch: boolean;
   showClockinModal: () => void;
 }
@@ -113,7 +113,7 @@ export const SalesMetricsCard: React.FC<Props> = ({
     if (index === 0 || index === 1) {
       const id = index === 0 ? 1 : 0;
       // @ts-ignore
-      navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK_SALES_REP, {
+      navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK, {
         screen: ZONOAPPROUTES.DAYBOOK_SCREEN,
         params: { id, dateRange },
       });

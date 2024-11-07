@@ -100,7 +100,7 @@ export const ThreadCustomerMemberList: React.FC = () => {
     if (leaveChannelResponse.isSuccess) {
       ref.current?.customerMemberModalClose();
       //@ts-ignore
-      navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK_SALES_REP, {
+      navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK, {
         screen: ZONOAPPROUTES.THREAD_SCREEN,
       });
     }

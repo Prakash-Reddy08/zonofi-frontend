@@ -8,7 +8,7 @@ import {
   useAppSelector,
   useLazyGetPaymentDetailsQuery,
 } from '@zonofi/seller-rtk-store';
-import { DateRange } from '../types';
+import { DateRangeInString } from '../types';
 import { useEffect } from 'react';
 import moment from 'moment';
 import { colors, globalStyles } from '../styles';
@@ -19,7 +19,7 @@ import { ACTUAL_WIDTH, Strings } from '../constants';
 import { getCalculatedAmount } from '@zonofi/common';
 
 interface PaymentSummaryProps {
-  dateRange: DateRange;
+  dateRange: DateRangeInString;
 }
 
 export const PaymentSummary: React.FC<PaymentSummaryProps> = ({

@@ -2,7 +2,7 @@ import {
   AuthErrorStateRefObject,
   LoginScreenView,
   colors,
-  usePackPressExitApp,
+  useBackPressExitApp,
 } from '@zonofi/zono-app';
 import React from 'react';
 import { StatusBar } from 'react-native';
@@ -15,8 +15,8 @@ export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = ({
 }) => {
   const errorRef = React.useRef<AuthErrorStateRefObject>(null);
 
-// backpress to exit app
-  usePackPressExitApp();
+  // backpress to exit app
+  useBackPressExitApp();
 
   return (
     <LinearGradient
