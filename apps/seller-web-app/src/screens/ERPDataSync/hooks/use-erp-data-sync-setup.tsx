@@ -12,6 +12,7 @@ import {
   getDocumentAsync,
   getFileSize,
 } from '@zonofi/shared';
+import _ from 'lodash';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
@@ -145,7 +146,11 @@ export const useERPDataSyncSetup = (goToList) => {
     const formData = new FormData();
     if (selectedErp === 'tally') {
       formData.append('files', uploadedFile);
-    } else if (selectedErp === 'other') {
+    } else if (
+      selectedErp === 'other' &&
+      uploadedFiles &&
+      !_.isEmpty(uploadedFiles)
+    ) {
       Object.keys(uploadedFiles)?.forEach((key) => {
         let file = uploadedFiles?.[key];
         formData.append('files', file, `${selectedMaster}-${file?.name}`);
@@ -220,11 +225,11 @@ export const useERPDataSyncSetup = (goToList) => {
         const params = new URLSearchParams();
         let masters = uploadFileResponse?.data?.mastersWithNoColumnMapping?.map(
           (i) => {
-            return mastersToCode[i];
+            return mastersToCode?.[i];
           }
         );
-        params.append('masters', masters.join(','));
-        params.append('erpSyncBatchId', uploadFileResponse?.data?.id);
+        params?.append('masters', masters?.join(','));
+        params?.append('erpSyncBatchId', uploadFileResponse?.data?.id);
 
         console.log('params: ', params);
         console.log('masters: ', masters);
@@ -232,7 +237,7 @@ export const useERPDataSyncSetup = (goToList) => {
         navigate(
           `${
             ALL_ROUTES.ERP_UPLOAD_BATCH_COLUMN_MAPPING.path
-          }?${params.toString()}`
+          }?${params?.toString()}`
         );
       } else {
         goToList();
