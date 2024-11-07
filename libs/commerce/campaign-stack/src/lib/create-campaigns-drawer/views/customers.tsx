@@ -1,0 +1,121 @@
+import { CustomHeader } from '@zonofi/seller-design-system';
+import { AllInclusiveTable, Avatar, SHARED_SVGS } from '@zonofi/shared';
+import React from 'react';
+import { useCustomersList } from '../hooks/useCustomersList';
+import { CampaignDataProps } from '../CreateCampaignsDrawer';
+import { GetStatus, GetString } from '@zonofi/ui-components';
+
+interface CustomersListProps {
+  campaignData: CampaignDataProps;
+  onChange: (key: string, val: any) => void;
+}
+
+export const CustomersList: React.FC<CustomersListProps> = ({
+  campaignData,
+  onChange,
+}) => {
+  const { customersIds } = campaignData;
+  const {
+    columns,
+    customersListResponse,
+    pageNo,
+    pageSize,
+    getStatus,
+    setPageNo,
+    setPageSize,
+  } = useCustomersList({ campaignData, onChange });
+
+  const getCustomerData = () => {
+    if (customersListResponse.isSuccess) {
+      return customersListResponse?.data?.customers?.map((item) => ({
+        firmName: {
+          title: (
+            <div className="campaign-customer-list-avatar-name">
+              <Avatar size={32} title={item.companyName} cfa={true} />
+              <div
+                style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}
+              >
+                <GetString
+                  text={item.companyName || 'NA'}
+                  fontColor="#32A7E8"
+                  style={{ cursor: 'pointer' }}
+                />
+                <GetString
+                  text={`${item.name} | ${
+                    item.phone ? item.phone.slice(3) : ''
+                  }`}
+                  fontColor="#595959"
+                  fontSize="12px"
+                />
+              </div>
+            </div>
+          ),
+          image: (
+            <img
+              src={
+                customersIds.includes(item.id)
+                  ? SHARED_SVGS.CheckBoxBlueSVG
+                  : SHARED_SVGS.UncheckedBox
+              }
+              width={'15px'}
+              height={'15px'}
+              style={{ paddingLeft: '4px', paddingRight: '12px' }}
+              onClick={() =>
+                customersIds.some((id) => item.id === id)
+                  ? onChange(
+                      'customersIds',
+                      customersIds.filter((x) => x !== item?.id)
+                    )
+                  : onChange('customersIds', [...customersIds, item?.id])
+              }
+            />
+          ),
+        },
+        status: (
+          <GetStatus
+            text={getStatus(item.status).text}
+            bgColor={getStatus(item.status).bgColor}
+            fontColor={getStatus(item.status).fontColor}
+          />
+        ),
+        city: item.cityName || '-',
+        pincode: item.postalCode || '-',
+      }));
+    }
+
+    return [];
+  };
+  return (
+    <div className="campaign-products-list">
+      <CustomHeader
+        left={['heading']}
+        right={['search', 'filter', 'break', 'pagination']}
+        heading={{ text: 'Customers', fontSize: 14 }}
+        pagination={{
+          startRecord: customersListResponse?.data?.startRecord || 0,
+          endRecord: customersListResponse?.data?.endRecord || 0,
+          totalRecords: customersListResponse?.data?.totalCount || 0,
+          setPageNo: setPageNo,
+          pageNo: pageNo,
+          lastPage: Math.ceil(
+            (customersListResponse?.data?.totalCount || 0) / pageSize
+          ),
+          setPageSize: setPageSize,
+          pageSize: pageSize,
+        }}
+        search={{
+          placeholderText: 'Search by Firm Name',
+        }}
+      />
+      <AllInclusiveTable
+        columns={columns}
+        data={getCustomerData() || []}
+        overrideCellWidth={true}
+        customStyles={{
+          borderTop: '1px solid #EEEFF2',
+          borderBottom: '1px solid #EEEFF2',
+        }}
+      />
+    </div>
+  );
+};

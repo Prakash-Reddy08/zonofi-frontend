@@ -1,7 +1,10 @@
 import React, { useContext } from 'react';
 import { PNGS } from '../../Assets';
 import { Skeleton } from '@mui/material';
-import { BusinessSummaryReportResponse } from '@zonofi/seller-rtk-store';
+import {
+  BusinessMetricsEnum,
+  BusinessSummaryReportResponse,
+} from '@zonofi/seller-rtk-store';
 import { useBusinessMetricCard } from './hooks/useBusinessMetricCard';
 import {
   SHARED_SVGS,
@@ -18,78 +21,78 @@ import {
   Tooltip,
   ReferenceLine,
 } from 'recharts';
-import './BusinessMetricCard.scss'
+import './BusinessMetricCard.scss';
+import { getCalculatedAmount } from '@zonofi/common';
 interface BusinessMetricsCardProps {
   metricsData: {
     title: string;
     data: BusinessSummaryReportResponse;
     isLoading: boolean;
     isError: boolean;
+    type: BusinessMetricsEnum;
   };
   selectedDate: SelectedReportDate;
   compare: boolean;
-  showHr?: boolean
+  showHr?: boolean;
 }
 
 export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
   metricsData,
   selectedDate,
   compare,
-  showHr = true
+  showHr = true,
 }) => {
   const { theme } = useContext(ThemeContext);
   const data = useBusinessMetricCard({
     metricsData: metricsData?.data,
     selectedDate,
   });
-  const dummyData = [
-    {
-      name: 'Mon',
-      prevValue: 3000,
-      currValue: 2400,
-    },
-    {
-      name: 'Tue',
-      prevValue: 2000,
-      currValue: 1698,
-    },
-    {
-      name: 'Wed',
-      prevValue: 2000,
-      currValue: 9800,
-    },
-    {
-      name: 'Thu',
-      prevValue: 2780,
-      currValue: 3908,
-    },
-    {
-      name: 'Fri',
-      prevValue: 1890,
-      currValue: 4800,
-    },
-    {
-      name: 'Sat',
-      prevValue: 2390,
-      currValue: 3800,
-    },
-    {
-      name: 'Sun',
-      prevValue: 3490,
-      currValue: 4300,
-    },
-  ];
-  const isAbs = metricsData?.data?.percentageChange
-    ? metricsData?.data?.percentageChange < 0
+  const isAbs = metricsData?.data?.percentageIncrease
+    ? metricsData?.data?.percentageIncrease < 0
     : false;
   const tickStyles = {
     fill: '#6A6A6A',
     fontFamily: 'Segoe-UI',
     fontWeight: '400',
     fontSize: 14,
+    dy: 8,
   };
+
+  const CustomTick = (props) => {
+    const { x, y, payload } = props;
+    const text = payload.value;
+    return (
+      <text
+        x={x}
+        y={y + 10}
+        fontWeight={'400'}
+        fontFamily="Segoe-UI"
+        fontSize={12}
+        fill="#6A6A6A"
+        dy={8}
+      >
+        {text.split(' ')?.length > 1 ? (
+          <>
+            <tspan x={x} dy="0">
+              {text.split(' ')[0]}
+            </tspan>
+            <tspan x={x} dy="12">
+              {text.split(' ')[1]}
+            </tspan>
+          </>
+        ) : (
+          text
+        )}
+      </text>
+    );
+  };
+
   return (
-    <div className={`bussiness-metric-card-root ${!showHr ? 'border-width-zero' : '/'}`} >
+    <div
+      className={`bussiness-metric-card-root ${
+        !showHr ? 'border-width-zero' : '/'
+      }`}
+    >
       <div
         className="bussiness-metric-card-header"
         style={theme.fontConfig.regular}
@@ -97,14 +100,29 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
         {metricsData?.title}
       </div>
       <div className="bussiness-metric-card-content">
-        <SummaryCurrencyValue
-          value={metricsData?.data?.currtotal ?? 320000000}
-          popupLabel={metricsData?.title}
-        />
-        <div style={{ ...globalStyles.displayFlex,  ...globalStyles.mL6 }}>
+        {metricsData?.type === BusinessMetricsEnum.TOTAL_REVENUE ||
+        metricsData?.type === BusinessMetricsEnum.TOTAL_OUTSTANDING ? (
+          <SummaryCurrencyValue
+            value={metricsData?.data?.currTotal}
+            popupLabel={metricsData?.title}
+          />
+        ) : (
+          <div
+            style={{
+              ...theme.fontConfig.semiBold,
+              ...globalStyles.font20,
+            }}
+          >
+            {metricsData?.data?.currTotal}
+          </div>
+        )}
+
+        <div style={{ ...globalStyles.displayFlex, ...globalStyles.mL6 }}>
           <img
             alt="trending-up"
-            src={isAbs ? SHARED_SVGS.TrendingDown : SHARED_SVGS.TrendingUp}
+            src={
+              isAbs ? SHARED_SVGS.TrendingDownIcon : SHARED_SVGS.TrendingUpIcon
+            }
             style={{ marginRight: '4px' }}
           />
 
@@ -119,8 +137,8 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
               {' '}
               {Math.abs(
                 Math.round(
-                  (metricsData?.data?.percentageChange
-                    ? metricsData?.data?.percentageChange
+                  (metricsData?.data?.percentageIncrease                    
+                    ? metricsData?.data?.percentageIncrease
                     : 0 + Number.EPSILON) * 100
                 ) / 100
               )}
@@ -129,52 +147,114 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
           </span>
         </div>
       </div>
-
-      <BarChart
-        width={315}
-        height={176}
-        data={dummyData}
-        margin={{
-          top: 20,
-          right: 30,
-          left: 20,
-          bottom: 5,
-        }}
-        barSize={4}
-      >
-        <CartesianGrid stroke="#C9CCD680" horizontal={true} vertical={false} />
-        <XAxis dataKey="name" stroke="#C9CCD680" tick={tickStyles} />
-        <Tooltip />
-        {compare && (
+      {metricsData?.isLoading ? (
+        <>
+          <div>
+            <Skeleton
+              animation="wave"
+              variant="text"
+              sx={{ fontSize: 12, marginBottom: '8px', marginTop: '8px' }}
+              width={285}
+              height={30}
+            />
+          </div>
+          <div>
+            <Skeleton
+              animation="wave"
+              variant="text"
+              sx={{ fontSize: 12, marginBottom: '8px' }}
+              width={285}
+              height={30}
+            />
+          </div>
+          <div>
+            <Skeleton
+              animation="wave"
+              variant="text"
+              sx={{ fontSize: 12, marginBottom: '8px' }}
+              width={285}
+              height={30}
+            />
+          </div>
+          <div>
+            <Skeleton
+              animation="wave"
+              variant="text"
+              sx={{ fontSize: 12, marginBottom: '8px' }}
+              width={285}
+              height={30}
+            />
+          </div>
+        </>
+      ) : (
+        <BarChart
+          width={315}
+          height={176}
+          data={data ?? []}
+          margin={{
+            top: 20,
+            right: 30,
+            left: 20,
+            bottom: 5,
+          }}
+          barSize={4}
+        >
+          <CartesianGrid
+            stroke="#C9CCD680"
+            horizontal={true}
+            vertical={false}
+          />
+          <XAxis
+            dataKey="name"
+            stroke="#C9CCD680"
+            tick={<CustomTick />}
+            interval={0}
+          />
+          <Tooltip />
+          {compare && (
+            <Bar
+              yAxisId="left"
+              dataKey="prevValue"
+              fill="#92BEFF"
+              fontFamily="Segoe-UI"
+            />
+          )}
           <Bar
-            yAxisId="left"
-            dataKey="prevValue"
-            fill="#92BEFF"
+            yAxisId="right"
+            dataKey="currValue"
+            fill="#0067FF"
             fontFamily="Segoe-UI"
           />
-        )}
-        <Bar
-          yAxisId="right"
-          dataKey="currValue"
-          fill="#0067FF"
-          fontFamily="Segoe-UI"
-        />
-        <ReferenceLine
-          yAxisId="right"
-          y={3000}
-          stroke="#249F6C"
-          strokeDasharray="3 3"
-          label={{
-            value: `AVG 300M`,
-            position: 'left',
-            fill: '#249F6C',
-            fontFamily: 'Segoe-UI',
-            angle: -90,
-            fontWeight: 600,
-            fontSize: 8,
-          }}
-        />
-      </BarChart>
+          <ReferenceLine
+            yAxisId="right"
+            y={
+              metricsData?.data?.avgTotal
+                ? metricsData?.data?.avgTotal?.toFixed(2)
+                : 0
+            }
+            stroke="#249F6C"
+            strokeDasharray="3 3"
+            label={{
+              value: `${
+                metricsData?.data?.avgTotal
+                  ? metricsData?.type === BusinessMetricsEnum.TOTAL_REVENUE ||
+                    metricsData?.type === BusinessMetricsEnum.TOTAL_OUTSTANDING
+                    ? getCalculatedAmount(
+                        metricsData?.data?.avgTotal?.toString()
+                      )
+                    : metricsData?.data?.avgTotal?.toFixed(2)
+                  : 0
+              }`,
+              position: 'left',
+              fill: '#249F6C',
+              fontFamily: 'Segoe-UI',
+              angle: -90,
+              fontWeight: 600,
+              fontSize: 8,
+            }}
+          />
+        </BarChart>
+      )}
     </div>
   );
 };

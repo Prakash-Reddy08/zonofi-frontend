@@ -12,15 +12,15 @@ import { BottomSheetModalWrapper, GradientButton, Text } from '../common';
 import Icon from 'react-native-easy-icon';
 
 interface ChannelMemberInviteModalProps {
-  ref: React.ForwardedRef<BottomSheetModalMethods>;
   onClose: () => void;
-  channelName: string | '';
+  channelName: string;
   handleInviteAccept: () => void;
   isLoading: boolean;
 }
+
 export const ChannelMemberInviteModal = forwardRef(
   (props: ChannelMemberInviteModalProps, ref: Ref<BottomSheetModal>) => {
-    const { onClose, channelName, handleInviteAccept, isLoading } = props;
+    const { onClose, channelName = '', handleInviteAccept, isLoading } = props;
     const snapPoints = useMemo(() => ['CONTENT_HEIGHT'], []);
     const {
       animatedHandleHeight,

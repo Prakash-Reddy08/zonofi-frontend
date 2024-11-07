@@ -16,7 +16,11 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { ERPDataSyncLedgerConfig } from '../configs/ledger';
-import { DropDown, MappingStatusTag, TextPair } from '../common';
+import {
+  DropDown,
+  MappingStatusTag,
+  TextPair,
+} from '@zonofi/seller-components';
 import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import { getFormattedAmount } from '@zonofi/common';
 import { useSearchParams } from 'react-router-dom';

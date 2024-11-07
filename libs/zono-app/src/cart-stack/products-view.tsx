@@ -143,7 +143,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
       !_.isEmpty(selectedPrincipal?.inviteId)
     ) {
       fetchCart({
-        workspaceId: selectedPrincipal?.principalWorkspaceId,
+        workspaceId: String(selectedPrincipal?.principalWorkspaceId),
         body: {
           customerId: selectedPrincipal?.inviteId,
           includeActiveOrders: true,
@@ -171,8 +171,8 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
           }
         }
       });
-      setLastPageNo(currentPageNo);
-      onTotalProductUpdate(productsResponse?.data?.total);
+      setLastPageNo(Number(currentPageNo));
+      onTotalProductUpdate(Number(productsResponse?.data?.total));
     }
   }, [productsResponse, config]);
 
@@ -272,7 +272,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
         onEndReached={handleEndReached}
         onEndReachedThreshold={0.0001}
         ListFooterComponent={
-          config.paginatedLoading && <ActivityIndicator size={'large'} />
+          config.paginatedLoading ? <ActivityIndicator size={'large'} /> : <></>
         }
         ListEmptyComponent={() => (
           <EmptyStateView

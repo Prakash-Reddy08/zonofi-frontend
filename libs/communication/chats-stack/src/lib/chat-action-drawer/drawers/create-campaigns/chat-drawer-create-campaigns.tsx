@@ -49,6 +49,14 @@ import { Toast } from '@zonofi/seller-design-system';
 import { ChatMobileLayout } from '../../../chat-mobile-layout/chat-mobile-layout';
 import { TemplatePreviewBubble } from './template-preview-bubble';
 import { Avatar } from '@zonofi/chats-web';
+import Helmet from 'react-helmet';
+
+// declare global {
+//   interface Window {
+//     FB: any;
+//     fbAsyncInit: () => void;
+//   }
+// }
 
 interface ChatDrawerForCreateCampaign {}
 
@@ -498,7 +506,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
           type: result?.output[0].file.type,
           data: result?.output[0].data,
         });
-        
+
         setUploadedFileDetails(file);
       })
       .catch((err) => {
@@ -712,6 +720,142 @@ export const ChatDrawerForCreateCampaign: React.FC<
       </div>
     );
   };
+
+  const shareUrll = () => {
+   
+    if (navigator.share) {
+      console.log("return the navigatore")
+      navigator
+        .share({
+          url: "https://app-qa.zono.digital/admin/thread'",
+          title: 'Sharing Cool things',
+          text: 'Check out my really cool website.',
+        })
+        .then(() => console.log('Shared successfully!'))
+        .catch((error) => console.error('Sharing failed:', error));
+
+      return;
+    } else {
+      const facebookShareUrl = `https://www.facebook.com/sharer/sharer.php?u=${
+        shareUrl
+      }`;
+      window.open(facebookShareUrl, '_blank', 'noopener,noreferrer');
+    }
+  };
+  // console.log(fileData, 'return the fileDAta');
+  // React.useEffect(() => {
+  //   if (!window.FB) {
+  //     ((d: Document, s: string, id: string) => {
+  //       const fjs = d.getElementsByTagName(s)[0] as HTMLScriptElement | null;
+  //       if (d.getElementById(id)) return;
+  //       console.log('sdk useCase');
+  //       const js = d.createElement(s) as HTMLScriptElement;
+  //       js.id = id;
+  //       js.src = 'https://connect.facebook.net/en_US/sdk.js';
+
+  //       // Ensure fjs and its parentNode are non-null before inserting the new script
+  //       if (fjs && fjs.parentNode) {
+  //         fjs.parentNode.insertBefore(js, fjs);
+  //       }
+  //     })(document, 'script', 'facebook-jssdk');
+  //   }
+  //   window.fbAsyncInit = function () {
+  //     window.FB.init({
+  //       appId: '344418548727963', // Replace with your Facebook App ID
+  //       autoLogAppEvents: true,
+  //       xfbml: true,
+  //       version: 'v10.0',
+  //     });
+  //   };
+  // }, []);
+
+  const title = 'Zotok Campaign';
+  const description = 'Description about Campaign';
+  const imageUrl = '	https://www.zotok.ai/HomePageSlider/Slide_01.png';
+
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  // const shareOnFacebook = () => {
+  //   const urlll = 'https://google.com';
+  //   const shareUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(
+  //     urlll
+  //   )}&quote=${encodeURIComponent(description)}`;
+  //   window.open(shareUrl, '_blank', 'width=600,height=400');
+  //   // window.FB.ui(
+  //   //   {
+  //   //      display: 'popup',
+  //   //     method: 'share',
+  //   //     href: 'https://app-qa.zono.digital/admin/thread',
+  //   //     quote: `${title} - ${description}`,
+  //   //   },
+  //   //   function (response: any) {
+  //   //     if (response && !response.error_message) {
+  //   //       console.log('Post was shared');
+  //   //     } else {
+  //   //       console.log('Error while sharing');
+  //   //     }
+  //   //   }
+  //   // );
+  // };
+
+  const shareOnFacebook = () => {
+    //@ts-ignore
+    window.FB.ui(
+      {
+        display: 'popup',
+        method: 'share',
+        href: 'https://app-qa.zono.digital/admin/thread',
+      },
+      function (response: any) {
+        if (response && !response.error_message) {
+          console.log('Post was shared');
+        } else {
+          console.log(response, 'return the response');
+          console.log('Error while sharing');
+        }
+      }
+    );
+  };
+  const shareUrl = encodeURIComponent(
+    'https://app-qa.zono.digital/admin/thread'
+  );
+
+  // Event handler to open the Facebook share dialog
+  const handleFacebookShare = () => {
+    const facebookShareUrl = `https://www.facebook.com/sharer/sharer.php?u=${shareUrl}`;
+    window.open(facebookShareUrl, '_blank', 'noopener,noreferrer');
+  };
+
+  const shareOnFeed = () => {
+    //@ts-ignore
+
+    window.FB.ui(
+      {
+        display: 'popup',
+        method: 'feed',
+        name: 'ZoTok Campaign', // Title of the post
+        description: 'A description of the ZoTok Campaign',
+        link: 'https://app-qa.zono.digital/admin/thread',
+        picture:imageUrl,
+      },
+      function (response: any) {
+        if (response && !response.error_message) {
+          console.log('Post was shared');
+        } else {
+          console.log('Error while sharing');
+        }
+      }
+    );
+  };
+
+  // const shareOnFacebook = () => {
+  //   const title = 'facebook title';
+  //   const description = 'facebook description';
+  //   const link = 'facebook link';
+  //   const url = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(
+  //     link
+  //   )}&quote=${encodeURIComponent(title + ' - ' + description)}`;
+  //   window.open(url, '_blank', 'noopener,noreferrer');
+  // };
 
   const handlePaste = (e: ClipboardEvent<HTMLDivElement>) => {
     e.preventDefault();
@@ -1280,6 +1424,36 @@ export const ChatDrawerForCreateCampaign: React.FC<
                 }}
               >
                 Send
+              </div>
+              <div>
+                <Helmet>
+                  <title>{title || 'Default Title'}</title>
+                  <meta
+                    name="description"
+                    content={description || 'Default description'}
+                  />
+                  <meta
+                    property="og:url"
+                    content="https://app-qa.zono.digital/admin/thread"
+                  />
+                  <meta property="og:type" content="website" />
+                  <meta
+                    property="og:title"
+                    content={title || 'Default Title'}
+                  />
+                  <meta
+                    property="og:description"
+                    content={description || 'Default description'}
+                  />
+                  <meta property="og:image" content={imageUrl} />
+                  <meta property="og:image:type" content="image/*" />
+                  <meta property="og:quote" content={'quote description'} />
+                  <meta property="og:hashtag" content={'#defaultHashtag'} />
+                </Helmet>
+                <button onClick={shareOnFacebook}>Share FB</button>
+                <button onClick={shareUrll}>share</button>
+                <button onClick={shareOnFeed}>Feed</button>
+                <a href="https://www.facebook.com/sharer/sharer.php?u=https://app-qa.zono.digital/admin/thread" >Share anchor </a>
               </div>
             </div>
           )

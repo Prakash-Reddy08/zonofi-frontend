@@ -1,45 +1,58 @@
-import { CustomHeader, Z_SVGS } from '@zonofi/seller-design-system';
-import { useReactTableCell } from '@zonofi/seller-utilities';
-import { AllInclusiveTable, ThemeContext } from '@zonofi/shared';
 import React, { useContext } from 'react';
-import { ERPDataSyncColumnMappingConfig } from '../configs/column-mapping';
-import { TextPair } from '../common';
+import { CustomHeader, Z_SVGS } from '@zonofi/seller-design-system';
+import { AllInclusiveTable, ThemeContext } from '@zonofi/shared';
+import { ListData } from '../hooks/use-erp-column-mapping';
+import { ColumnMappingDropDown, TextPair } from '@zonofi/seller-components';
+import { ERPGridView } from './grid-view';
 
 interface ColumnMappingProps {
   isMapColumnDisable: boolean;
   onMapColumns: () => any;
+  listData: ListData[];
+  onSelectValue: (selectedIndex: number, selectedValue: any) => any;
+  columns: any;
+  activeMaster: string;
+  options: { label: string; value: string }[];
+  columnData: string[];
+  rowData: string[][];
 }
 
 export const ColumnMapping: React.FC<ColumnMappingProps> = ({
   isMapColumnDisable,
   onMapColumns,
+  listData,
+  onSelectValue,
+  columns,
+  activeMaster,
+  options,
+  columnData,
+  rowData,
 }) => {
   const { theme } = useContext(ThemeContext);
 
-  const columns = useReactTableCell(
-    ERPDataSyncColumnMappingConfig,
-    () => {},
-    '',
-    () => {},
-    ''
-  );
-
   const getData = () => {
-    return [
-      {
-        sNo: 1,
+    return listData?.map((item, index) => {
+      const firstText = item?.masterColumn + (item?.required ? '*' : '');
+      return {
+        sNo: index + 1,
         masterColumns: (
           <div className="erp-mapping-master-column">
-            <TextPair
-              firstText={'Phone*'}
-              secondText={'Type: Value - 13 Char'}
-            />
+            <TextPair firstText={firstText} secondText={item?.type} />
             <img src={Z_SVGS.RightArrow} />
           </div>
         ),
-        fileColumns: <div>Select</div>,
-      },
-    ];
+        fileColumns: (
+          <ColumnMappingDropDown
+            options={options}
+            value={item?.selectedFileColumn}
+            onChange={(e, selectedValue) => {
+              onSelectValue(index, selectedValue);
+            }}
+            itemIndex={index}
+          />
+        ),
+      };
+    });
   };
 
   return (
@@ -61,10 +74,10 @@ export const ColumnMapping: React.FC<ColumnMappingProps> = ({
         <div className="erp-sync-column-mapping-body">
           <AllInclusiveTable columns={columns} data={getData() || []} />
         </div>
-        <div className="erp-sync-preview-footer">
+        <div className="erp-column-mapping-footer">
           <div></div>
           <div
-            className="erp-sync-preview-footer-btns"
+            className="erp-column-mapping-footer-btns"
             style={theme.fontConfig.semiBold}
           >
             <div
@@ -92,6 +105,9 @@ export const ColumnMapping: React.FC<ColumnMappingProps> = ({
               text: 'Preview of the column mapping and its data',
             }}
           />
+        </div>
+        <div className="erp-sync-column-mapping-grid">
+          <ERPGridView columnData={columnData} rowData={rowData} />
         </div>
       </div>
     </div>

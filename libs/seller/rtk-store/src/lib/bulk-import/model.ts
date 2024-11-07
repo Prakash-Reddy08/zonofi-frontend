@@ -320,11 +320,24 @@ export enum BulkImportEntityType {
   LEDGER_DETAILS = 'LEDGER_DETAILS',
 }
 
+export interface ErpFileUploadResponse {
+  id: string;
+  syncType: string;
+  erpSystemId: string;
+  companyCode: string;
+  workspaceId: string;
+  filePath: string;
+  fileName: any;
+  createdAt: string;
+  updatedAt: string;
+  mastersWithNoColumnMapping: string[];
+}
+
 export interface ErpFileUploadRequest {
   workspaceId: string;
   params: {
     syncType: string;
-    erpSystemCode: string;
+    erpSystemCode: 'CUSTOM' | 'TALLY';
     companyCode: string;
   };
   body: FormData;
@@ -543,4 +556,249 @@ export interface DownloadErpFileResponse {
   signedUrl: {
     signedURL: string;
   };
+}
+
+export interface CustomerMasterColumnsForMapping {
+  inviteId?: string;
+  phone?: string;
+  phone2?: string;
+  companyCode?: string;
+  isActive?: string;
+  status?: string;
+  customerGroupCodes?: string;
+  telephone?: string;
+  email?: string;
+  CSTNumber?: string;
+  gstin?: string;
+  dlNumber?: string;
+  dlExpiry?: string;
+  distributorChannel?: string;
+  grossCreditLimit?: string;
+  creditLimitPeriod?: string;
+  shippingAddress1?: string;
+  shippingAddress2?: string;
+  distributorCode?: string;
+  name?: string;
+  companyName?: string;
+  address1?: string;
+  address2?: string;
+  postalCode?: string;
+  stateCode?: string;
+  countryCode?: string;
+  cityName?: string;
+}
+
+export interface ProductMasterColumnsForMapping {
+  name?: string;
+  description?: string;
+  parentSku?: string;
+  sku?: string;
+  listPrice?: string;
+  price?: string;
+  shortName?: string;
+  shortDescription?: string;
+  sortOrder?: string;
+  taxCategoryCode?: string;
+  erpId?: string;
+  erpUOM?: string;
+  ean?: string;
+  enabled?: string;
+  vairantCode?: string;
+  upcCode?: string;
+  hsnCode?: string;
+  baseUom?: string;
+  packSize?: string;
+  minOrderQty?: string;
+  maxOrderQty?: string;
+  salesOrg?: string;
+  qtyMultiplier?: string;
+  grossWeight?: string;
+  netWeight?: string;
+  weightUOM?: string;
+  volume?: string;
+  volumeUOM?: string;
+  erpPriceUOM?: string;
+  warrentyInformation?: string;
+  condition?: string;
+  MRP?: string;
+  PTR?: string;
+  caseSize?: string;
+  isSpecial?: string;
+  packingInfo?: string;
+  ZINS?: string;
+  mfgName?: string;
+  mfgCode?: string;
+  minRemShelfLife?: string;
+  totShelfLife?: string;
+}
+
+export interface InvoiceMasterColumnsForMapping {
+  docNumber?: string;
+  referenceInvoiceNumber?: string;
+  narration?: string;
+  invoiceStatus?: string;
+  refOrderNumber?: string;
+  distributorCode?: string;
+  customerName?: string;
+  cfaCode?: string;
+  discountRate?: string;
+  paymentTerms?: string;
+  invoiceDate?: string;
+  dueDate?: string;
+  invoiceAmount?: string;
+  invoiceAmountBase?: string;
+  invoiceAmountWithAdjustment?: string;
+  disc?: string;
+  cgst?: string;
+  sgst?: string;
+  igst?: string;
+  cess?: string;
+  irn?: string;
+  irnStatus?: string;
+  status?: string;
+  lrDate?: string;
+  destination?: string;
+  numCases?: string;
+  transporterName?: string;
+  calculationMethod?: string;
+  discountAmount?: string;
+  spclDiscAmtPts?: string;
+  utgst?: string;
+  educationCess?: string;
+  debitNoteNumber?: string;
+  debitNoteAmt?: string;
+  creditNoteOneNumber?: string;
+  creditNoteOneAmtPts?: string;
+  creditNoteTwoNumber?: string;
+  creditNoteTwoAmtPts?: string;
+  creditNoteThreeNumber?: string;
+  creditNoteThreeAmtPts?: string;
+  roundOff?: string;
+  PONumber?: string;
+  orderDate?: string;
+  divisionCode?: string;
+  dispatchDocNumber?: string;
+  destinationAddress?: string;
+  vehicleNumber?: string;
+  driverName?: string;
+  lrNumber?: string;
+  dispatchDate?: string;
+  sku?: string;
+  erpOrderNumber?: string;
+  Qty?: string;
+  Unit?: string;
+  UnitPrice?: string;
+  lineTotal?: string;
+  lineTotalWithTax?: string;
+  lineDiscount?: string;
+  AssAmt?: string;
+  GstRt?: string;
+  CgstAmt?: string;
+  IgstAmt?: string;
+  SgstAmt?: string;
+  batchNo?: string;
+  expiryDate?: string;
+  packsizes?: string;
+  headDivisionNumber?: string;
+  TDSRate?: string;
+  TCSRate?: string;
+  TDSAmount?: string;
+  TCSAmount?: string;
+  UTGSTRate?: string;
+  UTGSTAmount?: string;
+  discountPercent?: string;
+  MRP?: string;
+  PTR?: string;
+  productTitle?: string;
+  igstRate?: string;
+  hsnCode?: string;
+  freeQuantity?: string;
+  ptrDiscPerc?: string;
+  ptrDiscAmt?: string;
+  specialDiscPercOnPts?: string;
+  specialDiscAmtOnPts?: string;
+  uniformProductCode?: string;
+  manufacturerName?: string;
+  isVersionTwo?: string;
+}
+
+export interface LedgerMasterColumnsForMapping {
+  distributorCode?: string;
+  transactionType?: string;
+  transactionAmount?: string;
+  transactionDate?: string;
+  transactionReferenceCode?: string;
+  referenceTransactionNumber?: string;
+  narration?: string;
+  docNumber?: string;
+  amountCleared?: string;
+  dueDate?: string;
+  erpOrderNumber?: string;
+  divisionCode?: string;
+  status?: string;
+  cfaCode?: string;
+  clearingDocNum?: string;
+  invoiceRefNum?: string;
+  clearingDate?: string;
+  chequeRefNum?: string;
+  firmName?: string;
+  instrumentNumber?: string;
+  bankReference?: string;
+  bankName?: string;
+  paymentMode?: string;
+}
+
+export interface GetErpColumnMappingRequest {
+  workspaceId: string;
+  selectedEntity: string;
+  params: {
+    erpSyncBatchId: string;
+  };
+}
+
+export interface GetErpColumnMappingResponse {
+  id: string;
+  createdAt: string;
+  updatedAt: string;
+  companyCode: string;
+  workspaceId: string;
+  master: string;
+  erpSystemId: string;
+  columnMapping:
+    | CustomerMasterColumnsForMapping
+    | ProductMasterColumnsForMapping
+    | InvoiceMasterColumnsForMapping
+    | LedgerMasterColumnsForMapping;
+  isMapped: boolean;
+  mappedFields: MappedFields;
+  notMappedFields: NotMappedFields;
+  mandatoryCoulmns: MandatoryCoulmns;
+  fileColumnNames: string[];
+  fileData: any[];
+}
+
+export interface MappedFields {
+  mappedFields: string[];
+}
+
+export interface NotMappedFields {
+  notMappedFields: string[];
+}
+
+export interface MandatoryCoulmns {
+  mandatoryCoulmns: string[];
+}
+
+export interface UpdateColumnMappingRequest {
+  body: {
+    columnMapping:
+      | CustomerMasterColumnsForMapping
+      | ProductMasterColumnsForMapping
+      | InvoiceMasterColumnsForMapping
+      | LedgerMasterColumnsForMapping;
+    companyCode: string;
+    master: string;
+    notMappedFields: string[];
+  };
+  workspaceId: string;
 }

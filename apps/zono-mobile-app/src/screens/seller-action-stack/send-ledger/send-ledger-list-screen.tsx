@@ -64,30 +64,41 @@ export const SendLedgerScreen: React.FC<
   );
 
   const onSendLedgerList = () => {
-    setLoader(true);
-    const sendLedgerRequestPayload = {
-      startDate: moment(dateRange.startDate).format('DD-MM-YYYY'),
-      endDate: moment(dateRange.endDate).format('DD-MM-YYYY'),
-      inviteId: channel?.customerId,
-    };
-    const body = {
-      type: 'send',
-      intent: 'ledger',
-      conversation: { id: uuid.v4() },
-      channelId: channel?.id,
-      inviteId: channel?.customerId,
-      workspaceId: workspaceId,
-      text: 'Ledger Request',
-      sendLedgerRequest: sendLedgerRequestPayload,
-    };
+    if (!channel?.isLockedCustomer) {
+      setLoader(true);
+      const sendLedgerRequestPayload = {
+        startDate: moment(dateRange.startDate).format('DD-MM-YYYY'),
+        endDate: moment(dateRange.endDate).format('DD-MM-YYYY'),
+        inviteId: channel?.customerId,
+      };
+      const body = {
+        type: 'send',
+        intent: 'ledger',
+        conversation: { id: uuid.v4() },
+        channelId: channel?.id,
+        inviteId: channel?.customerId,
+        workspaceId: workspaceId,
+        text: 'Ledger Request',
+        sendLedgerRequest: sendLedgerRequestPayload,
+      };
 
-    publishBotMessage(
-      //@ts-ignore
-      workspaceId || channel?.sellerWorkspaceId,
-      body,
-      onSuccess,
-      onError
-    );
+      publishBotMessage(
+        //@ts-ignore
+        workspaceId || channel?.sellerWorkspaceId,
+        body,
+        onSuccess,
+        onError
+      );
+    } else {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: `${channel?.channelName ?? 'customer'} is Locked`,
+          responseStatus: 'Warning',
+          type: ErrorVariants.WARNING,
+        })
+      );
+    }
   };
 
   const onSuccess = () => {

@@ -4,6 +4,8 @@ import { ThemeContext } from '@zonofi/shared';
 import { styled } from '@mui/system';
 
 interface InputTextAreaProps {
+  /** Title for the input text area */
+  title?: string;
   /**
    * The placeholder text displayed inside the input field when it is empty.
    */
@@ -59,7 +61,8 @@ const Textarea = styled(BaseTextareaAutosize)(
 );
 
 const InputTextArea = (props: InputTextAreaProps) => {
-  const { onChange, inputTextAreaStyle, placeholder, maxRows, value } = props;
+  const { onChange, inputTextAreaStyle, placeholder, maxRows, value, title } =
+    props;
   const { theme } = useContext(ThemeContext);
 
   const styleContainer = {
@@ -69,15 +72,34 @@ const InputTextArea = (props: InputTextAreaProps) => {
   };
 
   return (
-    <Textarea
-      style={styleContainer}
-      value={value}
-      maxRows={maxRows}
-      onChange={(e) => {
-        onChange(e);
+    <div
+      style={{
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '6px',
       }}
-      placeholder={placeholder}
-    />
+    >
+      {title && (
+        <span
+          style={{
+            ...theme.fontConfig.regular,
+            fontSize: '12px',
+            color: '#091E42',
+          }}
+        >
+          {title}
+        </span>
+      )}
+      <Textarea
+        style={styleContainer}
+        value={value}
+        maxRows={maxRows}
+        onChange={(e) => {
+          onChange(e);
+        }}
+        placeholder={placeholder}
+      />
+    </div>
   );
 };
 

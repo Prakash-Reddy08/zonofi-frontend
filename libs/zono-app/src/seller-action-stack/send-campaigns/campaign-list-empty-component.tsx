@@ -1,13 +1,8 @@
 import React from 'react';
 import { View } from 'react-native';
-import {
-  ACTUAL_WIDTH,
-  colors,
-  globalStyles,
-  GradientButton,
-  Strings,
-  Text,
-} from '@zonofi/zono-app';
+import { colors, globalStyles } from '../../styles';
+import { ACTUAL_WIDTH, Strings } from '../../constants';
+import { GradientButton, Text } from '../../common';
 
 interface CampaignListEmptyComponentProps {
   onCreateCampaign: () => void;
