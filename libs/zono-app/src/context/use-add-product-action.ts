@@ -95,7 +95,6 @@ export const useAddProductAction = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const channel = useAppSelector(getCurrentChannel);
   const { id: channelId, customerId, sellerWorkspaceId } = channel;
-  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const {
     images,
     product,
@@ -146,16 +145,16 @@ export const useAddProductAction = () => {
     isParse: true,
   };
 
-  // const testActivity = {
-  //   type: 'upload',
-  //   intent: 'productImage',
-  //   conversation: { id: uuidv4() },
-  //   channelId: '2620b203-b473-4ef2-8021-79da276f2d8c',
-  //   inviteId: '69e93da3-8d58-40b8-a740-f864c0d8764e',
-  //   workspaceId: '6f3c81f1-13a3-4e0f-bfde-a2b71f2636bf',
-  //   text: 'productImage',
-  //   isParse: true,
-  // };
+  const testActivity = {
+    type: 'upload',
+    intent: 'productImage',
+    conversation: { id: uuidv4() },
+    channelId: '2620b203-b473-4ef2-8021-79da276f2d8c',
+    inviteId: '69e93da3-8d58-40b8-a740-f864c0d8764e',
+    workspaceId: '6f3c81f1-13a3-4e0f-bfde-a2b71f2636bf',
+    text: 'productImage',
+    isParse: true,
+  };
 
   const parseImage = async () => {
     setIsLoading(true);
@@ -167,9 +166,9 @@ export const useAddProductAction = () => {
     console.log('file => ', file);
     // console.log('activity => ', activity);
     await UploadFileToBotApi(
-      selectedPrincipal?.principalWorkspaceId || workspaceId,
+      sellerWorkspaceId || workspaceId,
       file,
-      activity,
+      testActivity,
       onParseSuccess,
       onParseError
     );
@@ -178,7 +177,7 @@ export const useAddProductAction = () => {
   const uploadFilesToS3 = async () => {
     let errorOccured = false;
     const presignedUrlRes = await uploadDocument({
-      workspaceId: workspaceId,
+      workspaceId: sellerWorkspaceId || workspaceId,
       documentType: 'products',
       mimeType: 'image/jpeg',
       subType: 'featured',
@@ -286,8 +285,8 @@ export const useAddProductAction = () => {
       uploadFilesToS3().then(() => {
         console.log('s3 response');
         createProduct({
-          workspaceId: sellerWorkspaceId || '',
-          // workspaceId: '6f3c81f1-13a3-4e0f-bfde-a2b71f2636bf',
+          // workspaceId: sellerWorkspaceId || '',
+          workspaceId: '6f3c81f1-13a3-4e0f-bfde-a2b71f2636bf',
           body: {
             ...defaultProductBody,
             productVariants: [defaultProductVariant],

@@ -54,9 +54,7 @@ export const ImageUploadSection: React.FC<ImageUploadSectionProps> = ({
           />
         </TouchableOpacity>
         {images.map((img) => (
-          <TouchableOpacity
-            activeOpacity={0.6}
-            onPress={() => {}}
+          <View
             style={[
               styles.productImage,
               globalStyles.alCentJcCenter,
@@ -73,7 +71,28 @@ export const ImageUploadSection: React.FC<ImageUploadSectionProps> = ({
                 },
               ]}
             />
-          </TouchableOpacity>
+            <TouchableOpacity
+              onPress={() => {}}
+              activeOpacity={0.4}
+              style={[
+                globalStyles.posAbsolute,
+                globalStyles.borderRd20,
+                globalStyles.p4,
+                {
+                  backgroundColor: colors['lightTheme'].black16,
+                  right: 2,
+                  bottom: 6,
+                },
+              ]}
+            >
+              <Icon
+                name={'dots-three-vertical'}
+                type={'entypo'}
+                size={14}
+                color={colors['lightTheme'].white}
+              />
+            </TouchableOpacity>
+          </View>
         ))}
       </View>
     </View>

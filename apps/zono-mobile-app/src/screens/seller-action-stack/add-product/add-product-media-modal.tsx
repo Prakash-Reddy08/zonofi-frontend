@@ -24,6 +24,7 @@ import { Divider } from 'react-native-paper';
 import { v4 as uuidv4 } from 'uuid';
 import { GalleryContainer } from './gallery-container';
 import { PhotoProps } from './type';
+import { BottomSheetModalHeader } from './bottomsheet-modal-header';
 
 interface Props {}
 
@@ -152,45 +153,10 @@ export const AddProductMediaModal = React.forwardRef<BottomSheetModal, Props>(
             },
           ]}
         >
-          <View
-            style={[
-              globalStyles.flexRowAlCenter,
-              globalStyles.flex1,
-              globalStyles.borderBWith1,
-              globalStyles.pH16,
-              globalStyles.pB16,
-              {
-                borderBottomColor: colors['lightTheme'].grey25Opacity,
-                backgroundColor: colors['lightTheme'].white,
-              },
-            ]}
-          >
-            <TouchableOpacity onPress={onClose} style={globalStyles.flex1}>
-              <Text
-                style={[
-                  globalStyles.ttHovesDemiBold16,
-                  {
-                    color: colors['lightTheme'].brandiesBlue,
-                  },
-                ]}
-              >
-                {Strings.CLOSE}
-              </Text>
-            </TouchableOpacity>
-            <Text
-              style={[
-                globalStyles.flex1,
-                globalStyles.ttHovesDemiBold18,
-                globalStyles.textAlignCenter,
-                {
-                  color: colors['lightTheme'].primaryTextBlack,
-                },
-              ]}
-            >
-              {Strings.ADD_MEDIA}
-            </Text>
-            <View style={globalStyles.flex1} />
-          </View>
+          <BottomSheetModalHeader
+            onClose={onClose}
+            headerText={Strings.ADD_MEDIA}
+          />
           <GalleryContainer
             photos={galleryPhotos}
             onUpdateGalleryPhotos={onUpdateGalleryPhotos}
