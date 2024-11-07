@@ -251,7 +251,7 @@ export const ThreadsSidePanelSearch: React.FunctionComponent = () => {
           display: 'flex',
           justifyContent: 'center',
           flex: 1,
-          margin: '10px 10px 10px 16px', 
+          margin: '10px 12px 10px 16px', 
           width: 'auto',
           border: '1px solid #5281B0',
           borderRadius: 6,
@@ -287,7 +287,7 @@ export const ThreadsSidePanelSearch: React.FunctionComponent = () => {
         }
         onFocus={() => setShowSearchBar(true)}
         onBlur={() => setShowSearchBar(false)}
-        inputProps={{ style: { height: '32px'} }}
+        inputProps={{ style: { height: '32px', padding: 0} }}
       />
       {searchText && <ThreadSearchView searchViewObj={AllThreadDetails} />}
 

@@ -1,4 +1,4 @@
-import React, { useContext } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { campaignConfig } from '../config/campaign';
 import { data } from '../dummyData';
@@ -11,9 +11,17 @@ import {
 import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import { CustomEllipsis } from '@zonofi/seller-design-system';
 import moment from 'moment';
+import {
+  getWorkspace,
+  useAppSelector,
+  useLazyGetAllCampaignsQuery,
+} from '@zonofi/seller-rtk-store';
 
 export const useCampaingScreen = () => {
   const { theme } = useContext(ThemeContext);
+  const workspace = useAppSelector(getWorkspace);
+  const [openDrawer, setOpenDrawer] = useState(false);
+  // const [getCampaignList, campaignList] = useLazyGetAllCampaignsQuery()
   const columns = useReactTableCell(
     campaignConfig,
     () => {},
@@ -54,7 +62,10 @@ export const useCampaingScreen = () => {
 
   const CreateCampaign = () => {
     return (
-      <div className="campaign-screen-create">
+      <div
+        className="campaign-screen-create"
+        onClick={() => setOpenDrawer(true)}
+      >
         <img
           alt="add-circle"
           src={SHARED_SVGS.AddCircle}
@@ -141,5 +152,19 @@ export const useCampaingScreen = () => {
     }));
   };
 
-  return { columns, getColumnData, CreateCampaign, getColor };
+  // useEffect(()=>{
+  //   getCampaignList({
+  //     sellerWorkspaceId: workspace.id,
+  //     workspaceId: workspace.id,
+  //   })
+  // },[])
+
+  return {
+    columns,
+    openDrawer,
+    setOpenDrawer,
+    getColumnData,
+    CreateCampaign,
+    getColor,
+  };
 };
