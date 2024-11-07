@@ -1,0 +1,27 @@
+.segment-analysis-card-root {
+    display: flex;
+    flex-direction: column;
+    min-width: 226px;
+    align-items: center;
+    border: 1px solid #C9CCD680;
+    border-radius: 8px;
+    width: 24.5%;
+    height: 464px;
+    padding-top: 24px;
+    .segment-analysis-card-header {
+      color: #151515;
+      font-size: 14px;
+      line-height: 20px;
+      text-align: center;
+      margin-bottom: 40px;
+    }
+  };
+  
+  .border-width-zero {
+     border-right-width: 0px;
+  }
+  
+  .recharts-wrapper {
+      width: 100%!important;
+  }
+  

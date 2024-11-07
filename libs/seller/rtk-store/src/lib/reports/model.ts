@@ -9,6 +9,26 @@ export enum BusinessMetricsEnum {
   TOTAL_PAYMENTS_RECEIVED = 'totalPaymentsReceived',
 }
 
+export enum SegmentAnalysisEnum {
+ CATEGORY =  'category',
+ PRODUCT = 'product',
+ STATE = 'state',
+ DISTRICT = 'district',
+ PINCODE = 'pincode',
+ CUSTOMER = 'customer',
+}
+
+export enum SegmentDimension {
+  CATEGORY =  'Category',
+  STATE = 'State',
+  CUSTOMER = 'Customer',
+}
+
+export enum Metric {
+  VALUE = 'value',
+  VOLUME = 'volume'
+}
+
 export interface ReportsLoginResponse {
   status: boolean;
   message: string;
@@ -1155,3 +1175,33 @@ export interface KpiDetailsRequest {
     };
   }
 }
+
+export interface SegmentAnalysisRequest {
+  sellerWorkspaceId: string;
+  startDate: string;
+  endDate: string;
+  type: string;
+  drilldownBy?: {
+      type: string;
+      id: string;
+  };
+  metric: string;
+  compare: boolean;
+  filter?: {
+      category?: string[];
+      product?: string[];
+      area?: string[];
+  };
+}
+
+export interface SegmentAnalysisResponse {
+    data: {
+        name: string;
+        id: string;
+        currPercent: string;
+        percentInc: string;
+    }[];
+    type: string;
+    updatedAt: string;
+}
+

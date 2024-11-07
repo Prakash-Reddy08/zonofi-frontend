@@ -249,6 +249,7 @@ import PinnedIcon from "./svgs/pinned.svg";
 import UnPinnedIcon from "./svgs/un-pinned.svg";
 import TrendingUpIcon from "./svgs/ic-trending-up.svg";
 import TrendingDownIcon from "./svgs/ic-trending-down.svg";
+import { ReactComponent as ComboView } from './svgs/combo_view.svg';
 
 export const SHARED_PNGS = {
   DefaultSize: DefaultSize,
@@ -497,5 +498,6 @@ export const SHARED_SVGS = {
   PinnedIcon,
   UnPinnedIcon,
   TrendingUpIcon,
-  TrendingDownIcon
+  TrendingDownIcon,
+  ComboView
 };

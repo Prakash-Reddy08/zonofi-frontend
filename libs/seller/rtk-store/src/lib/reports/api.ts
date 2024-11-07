@@ -75,7 +75,9 @@ import {
   ModifyKpisResponse,
   ModifyKpisRequest,
   KpiDetailsResponse, 
-  KpiDetailsRequest
+  KpiDetailsRequest,
+  SegmentAnalysisRequest,
+  SegmentAnalysisResponse, 
 } from './model';
 import {
   mapDataToInputItems,
@@ -1024,9 +1026,16 @@ export const reportsApi = Api.injectEndpoints({
         };
       },
     }),
-
-
-
+    getSegmentAnalysis: builder.mutation<SegmentAnalysisResponse, SegmentAnalysisRequest>({
+      query(arg) {
+        return {
+          url: `/hub/reports/api/v2/segment-analysis`,
+          method: 'POST',
+          body: arg,
+        };
+      },
+    }),
+    
   }),
 });
 
@@ -1075,4 +1084,5 @@ export const {
   useLazyGetKpiListQuery,
   useModifyKpisMutation,
   useGetKpiDetailsMutation,
+  useGetSegmentAnalysisMutation,
 } = reportsApi;
