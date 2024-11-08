@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { CampaignDataProps } from '../CreateCampaignsDrawer';
-import { isEmpty } from 'lodash';
+import { isEmpty, isUndefined } from 'lodash';
 import { isOpenDrawerProps } from '@zonofi/seller-rtk-store';
 
 interface FooterProps {
@@ -34,9 +34,9 @@ export const useFooter = (props: FooterProps) => {
       case 'Details':
         return (
           !fileError &&
-          isEmpty(uploadFile) &&
-          campaignName &&
-          campaignDescription
+          !isUndefined(uploadFile) &&
+          (campaignName &&
+          campaignDescription)
         );
       case 'Products':
         return !isEmpty(productsIds);
