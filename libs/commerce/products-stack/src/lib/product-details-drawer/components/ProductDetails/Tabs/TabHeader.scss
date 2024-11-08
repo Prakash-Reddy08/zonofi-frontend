@@ -1,0 +1,41 @@
+.tab-headers {
+  display: flex;
+  padding: 0;
+  border-bottom: 1px solid #e5e7eb;
+  font-family: 'Segoe UI', sans-serif;
+
+  .tab-button {
+    background: none;
+    border: none;
+    padding: 12px 24px;
+    font-size: 14px;
+    color: #6b7280;
+    cursor: pointer;
+    position: relative;
+    transition: color 0.2s ease;
+
+    &:hover {
+      color: #0ea5e9;
+    }
+
+    &.active {
+      color: #0ea5e9;
+      font-weight: 500;
+
+      &::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: #0ea5e9;
+      }
+    }
+
+    // Remove the gap between buttons
+    &:not(:first-child) {
+      margin-left: 0;
+    }
+  }
+}
