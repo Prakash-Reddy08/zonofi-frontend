@@ -7,7 +7,6 @@ import { CustomSvg, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import { Skeleton } from '@mui/material';
 import { useThreadsFilter } from './hooks/useThreadsFilter';
 import { isNull } from 'lodash';
-import { ThreadsFitlers } from '@zonofi/seller-rtk-store';
 
 export const ThreadsFilter: React.FC = () => {
   const { theme } = useContext(ThemeContext);
@@ -148,7 +147,7 @@ export const ThreadsFilter: React.FC = () => {
                   : ''
               } `}
               onClick={() => {
-                !applyThreadFilterResponse?.isLoading ? onApplyFilter() : {};
+                if (!applyThreadFilterResponse?.isLoading) onApplyFilter();
               }}
             >
               <span
