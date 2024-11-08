@@ -32,10 +32,16 @@
     align-items: center;
   }
 
+  &-img-desc {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+  }
+
   &-product-desc {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 2px;
     padding: 12px 0px;
   }
 

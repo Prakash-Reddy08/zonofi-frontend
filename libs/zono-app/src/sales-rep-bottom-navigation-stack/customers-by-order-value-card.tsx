@@ -21,13 +21,13 @@ import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../constants';
 import { getCalculatedAmount } from '@zonofi/common';
 import { colors, globalStyles } from '../styles';
 import { SalesChartHeader } from './sales-chart-header';
-import { DateRange, InviteUserType } from '../types';
+import { DateRangeInString, InviteUserType } from '../types';
 import { Text } from '../common';
 const ShimmerView = createShimmerPlaceholder(LinearGradient);
 
 interface Props {
   chartType: 'top' | 'bottom';
-  dateRange: DateRange;
+  dateRange: DateRangeInString;
   isRefetch: boolean;
 }
 

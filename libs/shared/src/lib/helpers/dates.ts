@@ -123,11 +123,11 @@ export const ReportsDateDefaultOptionsArray = [
       ),
     },
   },
-  // {
-  //   label: DateFilter.CUSTOM_DATE,
-  //   dateTime: {
-  //     startDate: new Date(moment().format('YYYY-MM-DD')),
-  //     endDate: new Date(moment().format('YYYY-MM-DD')),
-  //   },
-  // },
+  {
+    label: DateFilter.CUSTOM_DATE,
+    dateTime: {
+      startDate: new Date(moment().format('YYYY-MM-DD')),
+      endDate: new Date(moment().format('YYYY-MM-DD')),
+    },
+  },
 ];

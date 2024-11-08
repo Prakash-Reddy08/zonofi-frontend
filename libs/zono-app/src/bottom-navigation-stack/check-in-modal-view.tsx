@@ -134,11 +134,6 @@ export const CheckInModalView: React.FC<CheckInModalViewProps> = ({
           lng={response?.data?.lng || ''}
           closeModal={() => {
             close?.();
-            type === CheckinModalType.CUTOMER_SCREEN &&
-              navigation.navigate(
-                // @ts-ignore
-                ZONOAPPROUTES.SALES_REP_PRINCIPAL_DETAILS_SCREEN
-              );
           }}
         />
         <ErrorCheckInView
@@ -146,11 +141,6 @@ export const CheckInModalView: React.FC<CheckInModalViewProps> = ({
           error={response.error}
           closeModal={() => {
             close?.();
-            type === CheckinModalType.CUTOMER_SCREEN &&
-              navigation.navigate(
-                // @ts-ignore
-                ZONOAPPROUTES.SALES_REP_PRINCIPAL_DETAILS_SCREEN
-              );
           }}
         />
       </PagerView>

@@ -304,6 +304,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
       formData.append('productVariants[]', id);
     });
     formData.append('type', selectedCampaignType);
+    formData.append('customerIds[]', currentChannel?.customerId || '')
 
     if (fileData?.uri?.startsWith('https')) {
       updateCampaign({
@@ -722,7 +723,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
   };
 
   const shareUrll = () => {
-   
+
     if (navigator.share) {
       console.log("return the navigatore")
       navigator

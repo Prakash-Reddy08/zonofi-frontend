@@ -22,6 +22,7 @@ interface SuccessModalProps {
     onPress: () => void;
   };
   primaryButtonColors?: string[];
+  imageContent?: React.JSX.Element;
 }
 
 export const SuccessModal: React.FC<SuccessModalProps> = ({
@@ -34,6 +35,7 @@ export const SuccessModal: React.FC<SuccessModalProps> = ({
   primaryButton,
   primaryButtonColors,
   cancelButton,
+  imageContent,
 }) => {
   const { theme } = React.useContext(ThemeContext);
   const primaryButtonColours =
@@ -55,15 +57,19 @@ export const SuccessModal: React.FC<SuccessModalProps> = ({
             ...globalStyles.flexColAlCenterJcCenter,
           }}
         >
-          <img
-            src={SHARED_SVGS.AcceptTick}
-            style={{
-              height: 100,
-              width: 100,
-              marginBottom: 50,
-            }}
-            alt=""
-          />
+          {imageContent ? (
+            imageContent
+          ) : (
+            <img
+              src={SHARED_SVGS.AcceptTick}
+              style={{
+                height: 100,
+                width: 100,
+                marginBottom: 50,
+              }}
+              alt=""
+            />
+          )}
           <div
             style={{
               ...theme.fontConfig.bold,

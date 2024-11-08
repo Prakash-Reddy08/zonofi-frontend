@@ -17,18 +17,18 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { Text } from '../common';
+import { useNavigation } from '@react-navigation/native';
 
 interface QuickLinksGroupProps {
-  navigation: any;
   containerStyle?: StyleProp<ViewStyle>;
   isDistributorFlow?: boolean;
 }
 export const QuickLinksGroup: React.FC<QuickLinksGroupProps> = ({
-  navigation,
   containerStyle,
   isDistributorFlow = true,
 }) => {
   const isCustomerFlow = useAppSelector(getIsDistributorFlow);
+  const navigation = useNavigation();
 
   const quickLinks: {
     name: string;
@@ -89,7 +89,7 @@ export const QuickLinksGroup: React.FC<QuickLinksGroupProps> = ({
             screen: ZONOAPPROUTES.ORDERS_SCREEN,
           });
         } else {
-          navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK_SALES_REP, {
+          navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK, {
             screen: ZONOAPPROUTES.DAYBOOK_SCREEN,
             params: {
               id: 0,
@@ -140,7 +140,7 @@ export const QuickLinksGroup: React.FC<QuickLinksGroupProps> = ({
             screen: ZONOAPPROUTES.PAYMENT_SCREEN,
           });
         } else {
-          navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK_SALES_REP, {
+          navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK, {
             screen: ZONOAPPROUTES.DAYBOOK_SCREEN,
             params: {
               id: 2,

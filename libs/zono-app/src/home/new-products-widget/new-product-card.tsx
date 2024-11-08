@@ -10,11 +10,10 @@ import {
 import React from 'react';
 import { Image, View } from 'react-native';
 import { TouchableOpacity } from 'react-native-gesture-handler';
-import { ACTUAL_WIDTH, Strings, ZONOAPPROUTES } from '../constants';
-import { colors, globalStyles } from '../styles';
-import { Tag } from './tag';
-import { camelCase, lowerCase, startCase } from 'lodash';
-import { Text } from './text';
+import { ACTUAL_WIDTH, Strings, ZONOAPPROUTES } from '../../constants';
+import { colors, globalStyles } from '../../styles';
+import { Tag, Text } from '../../common';
+import { getFormattedName } from '../../helpers';
 
 const IMAGE_SIZE = 50;
 
@@ -45,6 +44,7 @@ export const NewProductCard: React.FC<Props> = ({ product }) => {
           customerCode: foundPrincipal?.customerCode,
         })
       );
+      // @ts-ignore
       navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
         screen: ZONOAPPROUTES.PRODUCT_DETAILS_SCREEN,
         params: { id: productVariant.id },
@@ -68,7 +68,7 @@ export const NewProductCard: React.FC<Props> = ({ product }) => {
       ]}
     >
       <View style={[globalStyles.flexRowAlStartJcSpaceBetn]}>
-        {foundPrincipal?.profilePic && (
+        {foundPrincipal?.profilePic ? (
           <Image
             source={{ uri: foundPrincipal.profilePic }}
             style={{
@@ -77,11 +77,12 @@ export const NewProductCard: React.FC<Props> = ({ product }) => {
               resizeMode: 'contain',
             }}
           />
+        ) : (
+          <View />
         )}
-        {!foundPrincipal?.profilePic && <View></View>}
         <Tag
           backgroundColor={colors['lightTheme'].paleLime}
-          text={startCase(lowerCase(Strings.NEW))}
+          text={getFormattedName(Strings.NEW)}
           textColor={colors['lightTheme'].textPrimary}
           containerStyle={[
             globalStyles.mT12,
@@ -106,7 +107,7 @@ export const NewProductCard: React.FC<Props> = ({ product }) => {
               },
             ]}
           >
-            {startCase(camelCase(foundPrincipal?.spaceName || ''))}
+            {getFormattedName(foundPrincipal?.spaceName || '')}
           </Text>
         )}
         <Text
@@ -118,7 +119,7 @@ export const NewProductCard: React.FC<Props> = ({ product }) => {
             },
           ]}
         >
-          {startCase(camelCase(productVariant?.name || ''))}
+          {getFormattedName(productVariant?.name || '')}
         </Text>
 
         <View>
@@ -149,7 +150,7 @@ export const NewProductCard: React.FC<Props> = ({ product }) => {
                 { color: colors['lightTheme'].textPrimaryGrey },
               ]}
             >
-              {getFormattedAmount(productVariant?.PTR / 100)}
+              {getFormattedAmount((productVariant?.PTR || 0) / 100)}
             </Text>
             <Text
               style={[
@@ -178,7 +179,9 @@ export const NewProductCard: React.FC<Props> = ({ product }) => {
               ]}
             >
               {getFormattedAmount(
-                Math.abs((productVariant?.PTR - productVariant?.price) / 100)
+                Math.abs(
+                  ((productVariant?.PTR || 0) - productVariant?.price) / 100
+                )
               ) || 0}
             </Text>
           </View>
