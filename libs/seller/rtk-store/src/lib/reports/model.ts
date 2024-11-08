@@ -1137,10 +1137,6 @@ export interface UserKpis {
   position?: number
   pinned: boolean;
 }
-
-export interface KpiListResponse {
-  user_kpis: UserKpis[];
-}
 export interface KpiListRequest {
   sellerWorkspaceId: string;
 }
@@ -1157,11 +1153,11 @@ export interface ModifyKpisRequest {
 }
 
 export interface KpiDetailsResponse {
-  kpi_id: string,
-  kpi_name:string, 
-  kpi_description:string,
-  kpi_value:number, 
-  comparision_percent: number | null,
+  kpi_id: string;
+  kpi_name:string;
+  kpi_description:string;
+  kpi_value:number;
+  comparision_percent: number | null;
   color_code: string;
   isAbs: boolean;
 }

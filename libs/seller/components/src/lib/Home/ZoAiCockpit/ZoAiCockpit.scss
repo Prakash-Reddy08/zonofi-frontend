@@ -45,7 +45,7 @@
     display: flex;
     flex-wrap: wrap;
     width: 100%;
-    gap: 4px;
+    gap: 14px;
     .align-center {
       align-items: center;
       justify-content: center;
@@ -57,7 +57,6 @@
       flex-direction: column;
       padding: 16px;
       border-radius: 4px;
-      margin-right: 12px;
       background-color: #dcf0fb;
       .kpi-summary-card-header {
         color: #6a6a6a;

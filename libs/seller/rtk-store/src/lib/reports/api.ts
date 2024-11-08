@@ -70,7 +70,7 @@ import {
   SupplyTrackerReportDownloadRequest,
   BusinessSummaryReportResponse,
   BusinessSummaryReportRequest,
-  KpiListResponse,
+  UserKpis,
   KpiListRequest,
   ModifyKpisResponse,
   ModifyKpisRequest,
@@ -992,7 +992,7 @@ export const reportsApi = Api.injectEndpoints({
       },
     }),
 
-    getKpiList: builder.query<KpiListResponse, KpiListRequest>({
+    getKpiList: builder.query<UserKpis[], KpiListRequest>({
       query(arg) {
         return {
           url: `/hub/reports/api/v2/dashboard/kpi/users`,
