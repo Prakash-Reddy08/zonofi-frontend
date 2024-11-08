@@ -9,6 +9,26 @@ export enum BusinessMetricsEnum {
   TOTAL_PAYMENTS_RECEIVED = 'totalPaymentsReceived',
 }
 
+export enum SegmentAnalysisEnum {
+ CATEGORY =  'category',
+ PRODUCT = 'product',
+ STATE = 'state',
+ DISTRICT = 'district',
+ PINCODE = 'pincode',
+ CUSTOMER = 'customer',
+}
+
+export enum SegmentDimension {
+  CATEGORY =  'Category',
+  STATE = 'State',
+  CUSTOMER = 'Customer',
+}
+
+export enum Metric {
+  VALUE = 'value',
+  VOLUME = 'volume'
+}
+
 export interface ReportsLoginResponse {
   status: boolean;
   message: string;
@@ -1114,30 +1134,30 @@ export interface BusinessSummaryReportRequest {
 export interface UserKpis {
   kpi_id: string;
   kpi_name?: string;
+  position?: number
   pinned: boolean;
-}
-
-export interface KpiListResponse {
-  user_kpis: UserKpis[];
 }
 export interface KpiListRequest {
   sellerWorkspaceId: string;
-  userId: string;
 }
 
 export interface ModifyKpisResponse {}
 export interface ModifyKpisRequest {
   sellerWorkspaceId: string;
-  userId: string;
-  body: KpiListResponse;
+  body: {
+    kpis: {
+      kpi_id: string;
+      position: number
+    }[];
+  };
 }
 
 export interface KpiDetailsResponse {
-  kpi_id: string,
-  kpi_name:string, 
-  kpi_description:string,
-  kpi_value:number, 
-  comparision_percent: number | null,
+  kpi_id: string;
+  kpi_name:string;
+  kpi_description:string;
+  kpi_value:number;
+  comparision_percent: number | null;
   color_code: string;
   isAbs: boolean;
 }
@@ -1155,3 +1175,33 @@ export interface KpiDetailsRequest {
     };
   }
 }
+
+export interface SegmentAnalysisRequest {
+  sellerWorkspaceId: string;
+  startDate: string;
+  endDate: string;
+  type: string;
+  drilldownBy?: {
+      type: string;
+      id: string;
+  };
+  metric: string;
+  compare: boolean;
+  filter?: {
+      category?: string[];
+      product?: string[];
+      area?: string[];
+  };
+}
+
+export interface SegmentAnalysisResponse {
+    data: {
+        name: string;
+        id: string;
+        currPercent: string;
+        percentInc: string;
+    }[];
+    type: string;
+    updatedAt: string;
+}
+
