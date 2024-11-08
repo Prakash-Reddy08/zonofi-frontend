@@ -34,37 +34,6 @@ export const ZoAICockpit: React.FC<ZoAICockpitProps> = ({
     openManageCockpit,
   } = useZoAiCockpit({ selectedDate, compare });
 
-  const kpiDetailsListDummyData = [
-    {
-      kpi_id: '1',
-      kpi_name: 'Avg Order Value',
-      kpi_description: 'dwsd',
-      kpi_value: 346000000,
-      comparision_percent: 454,
-      color_code: 'rgb(253, 247, 188, 0.5)',
-      isAbs: false,
-    },
-    {
-      kpi_id: '2',
-      kpi_name: 'Avg No of Orders/day',
-      kpi_description: 'dwsd',
-      kpi_value: 346000000,
-      comparision_percent: 454,
-      color_code: 'rgb(205, 250, 228, 0.5)',
-      isAbs: false,
-    },
-    {
-      kpi_id: '3',
-      kpi_name: 'Avg No of Orders Pending Invoicing at End of Day',
-      kpi_description: 'dwsd',
-      kpi_value: 346000000,
-      comparision_percent: 454,
-      color_code: 'rgb(249, 213, 254,0.5)',
-      isAbs: false,
-    },
-  ];
-
-  console.log('kpiDetailsList', kpiDetailsList)
 
   return (
     <div className="zo-ai-cockpit-root">
