@@ -3,10 +3,11 @@ import {
   SegmentAnalysisResponse,
   SegmentDimension,
 } from '@zonofi/seller-rtk-store';
-import React from 'react';
-import { useSegmentAnalysisCard } from './hooks/useSegmentAnalysisCard'; 
-import { PieChart, Pie, Cell } from 'recharts';
-import './SegmentAnalysisCard.scss'
+import React, { useContext } from 'react';
+import { useSegmentAnalysisCard } from './hooks/useSegmentAnalysisCard';
+import { PieChart, Pie, Cell, Tooltip } from 'recharts';
+import './SegmentAnalysisCard.scss';
+import { ThemeContext } from '@zonofi/shared';
 
 interface SegmentAnalysisCardProps {
   segmentDimention: SegmentDimension;
@@ -21,6 +22,7 @@ interface SegmentAnalysisCardProps {
       id: string;
     }
   ) => void;
+  chartIndex: number;
 }
 
 export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
@@ -29,9 +31,18 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
   data,
   isLoading,
   isError,
+  chartIndex,
 }) => {
-  const piechartData = useSegmentAnalysisCard({segmentData: data})
-
+  const { theme } = useContext(ThemeContext);
+  const {
+    pieChartData,
+    hoveredLabel,
+    setHoveredLabel,
+    mainColors,
+    drillDownColors,
+  } = useSegmentAnalysisCard({
+    segmentData: data,
+  });
 
   const dummyData = [
     { name: 'Other', value: 4, id: '1' },
@@ -39,7 +50,7 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
     { name: 'Hair Care', value: 14, id: '3' },
     { name: 'Ethical', value: 8, id: '4' },
     { name: 'Health Supplement', value: 6, id: '5' },
-    { name: 'Food', value: 12,  id: '6' },
+    { name: 'Food', value: 12, id: '6' },
     { name: 'Digestives', value: 13, id: '7' },
     { name: 'Skin Care', value: 10, id: '8' },
     { name: 'Home Care', value: 7, id: '9' },
@@ -52,57 +63,149 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
     { name: 'Mutton Masala', value: 14, id: '3' },
     { name: 'Mirchi Powder', value: 8, id: '4' },
     { name: 'Delux Haldi Powder 12g', value: 6, id: '5' },
-    { name: 'Dhaniya Powder 15g', value: 12,  id: '6' },
+    { name: 'Dhaniya Powder 15g', value: 12, id: '6' },
     { name: 'Methi Patta 100g', value: 13, id: '7' },
     { name: 'Sufalam Mirchi Powder 5KG', value: 10, id: '8' },
     { name: 'Waigaon Haldi Powder 100g', value: 7, id: '9' },
     { name: 'Varhadi Meat Masala (BOX)', value: 6, id: '10' },
-  ]
-   
-  const renderLabel = ({ x, y, name, percent, cx }) => {
+  ];
+
+  const CustomTooltip = (props) => {
+    const { active, payload } = props;
+    if (active && payload && payload?.length) {
+      const { name } = payload[0].payload;
+      return (
+        <div
+          className="rechart-tool-tip"
+          style={{ ...theme.fontConfig.regular, position: 'static' }}
+        >
+          {name}
+        </div>
+      );
+    }
+    return null;
+  };
+
+  const renderLabel = (
+    { x, y, name, percent, cx, cy },
+    chartOffsetX,
+    chartOffsetY
+  ) => {
     const percentage = (percent * 100).toFixed(0);
-    const textAnchor = x > cx ? "start" : "end"; 
-    const dx = x > cx ? 10 : -10; 
-  
+    const textAnchor = x > cx ? 'start' : 'end';
+    const dx = x > cx ? 10 : -10;
+
     return (
-      <g transform={`translate(${x + dx}, ${y})`}>
+      <g
+        transform={`translate(${x + dx}, ${y})`}
+        onMouseEnter={() =>
+          setHoveredLabel({
+            show: true,
+            name,
+            x: x + dx,
+            y,
+            chartOffsetX,
+            chartOffsetY,
+          })
+        }
+        onMouseLeave={() =>
+          setHoveredLabel({
+            show: false,
+            name: '',
+            x: 0,
+            y: 0,
+            chartOffsetX: 0,
+            chartOffsetY: 0,
+          })
+        }
+      >
         <text
           fill="#151515"
           fontFamily="Segoe-UI"
-          fontSize={12}
+          fontSize={10}
           textAnchor={textAnchor}
+          cursor={'pointer'}
         >
-          {`${name} (${percentage}%)`}
+          {name.length > 14
+            ? `${name.slice(0, 10)}... (${percentage}%)`
+            : `${name} (${percentage}%)`}
         </text>
       </g>
     );
   };
 
-  const colors = [
-    '#5b0ce8', '#41825c', '#6acf9a', '#5DB884', '#855F1C', 
-    '#F7D17C', '#F3AF3D', '#265277', '#6da8ff', '#0167ff'
-  ];
+  const getPieChartContainerPosition = (index: number) => {
+    const container = document.querySelector(
+      '.segment-analysis-card-root'
+    ) as HTMLElement;
+    if (!container) return 0;
+    const containerWidth = container.offsetWidth;
+
+    const pieChartWidth = containerWidth * 0.9;
+    const margin = 20;
+
+    const chartLeft = (pieChartWidth + margin) * index;
+    return chartLeft;
+  };
+
+  const chartOffsetX = getPieChartContainerPosition(chartIndex);
+  const chartOffsetY = 0;
 
   return (
-    <div className='segment-analysis-card-root'>
-       <div className='segment-analysis-card-header'>
-         <PieChart width={400} height={400}>
+    <div className="segment-analysis-card-root">
+      <div className="segment-analysis-card-header">
+        <PieChart width={400} height={400}>
+          {/* <Tooltip content={<CustomTooltip />} /> */}
           <Pie
-            data={dummyData}
+            data={drillDownDummyData}
             dataKey="value"
             cx="50%"
             cy="50%"
             innerRadius={50}
             outerRadius={90}
             fill="#151515"
-            label={renderLabel} // Use the custom label formatter
+            label={(props) => renderLabel(props, chartOffsetX, chartOffsetY)}
           >
-            {dummyData.map((entry, index) => (
-              <Cell key={`cell-${index}`} stroke="none"  fill={colors[index % colors.length]} />
+            {drillDownDummyData.map((entry, index) => (
+              <Cell
+                key={`cell-${index}`}
+                stroke="none"
+                cursor={'pointer'}
+                fill={drillDownColors[index % drillDownColors.length]}
+              />
             ))}
           </Pie>
+
+          <Pie
+            data={[drillDownDummyData[drillDownDummyData?.length - 1]]}
+            dataKey="value"
+            cx="50%"
+            cy="50%"
+            innerRadius={20}
+            outerRadius={40}
+            fill="#151515"
+            label={(props) => null}
+          >
+            {[drillDownDummyData[drillDownDummyData?.length - 1]].map((entry, index) => (
+              <Cell key={`cell-${index}`} stroke="none"  fill={'#f3af3d'} />
+            ))}
+            </Pie>
         </PieChart>
-       </div>
+        {hoveredLabel.show &&
+          hoveredLabel.chartOffsetX === chartOffsetX &&
+          hoveredLabel.chartOffsetY === chartOffsetY && (
+            <div
+              className="rechart-tool-tip"
+              style={{
+                ...theme.fontConfig.regular,
+                left: hoveredLabel.x + chartOffsetX + 10,
+                top: hoveredLabel.y + chartOffsetY + 125,
+              }}
+            >
+              {hoveredLabel.name}
+            </div>
+          )}
+      </div>
     </div>
   );
 };

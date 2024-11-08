@@ -138,10 +138,11 @@ export const SegmentAnalysis: React.FC<SegmentAnalysisProps> = ({
       </div>
 
       <div className="segment-analysis-content">
-        {segmentAnalysisData?.map((data) => (
+        {segmentAnalysisData?.map((data, index) => (
           <SegmentAnalysisCard
             {...data}
             fetchSegmentAnalysis={fetchSegmentAnalysis}
+            chartIndex={index}
           />
         ))}
       </div>

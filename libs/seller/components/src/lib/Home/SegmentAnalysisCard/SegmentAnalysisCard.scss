@@ -1,7 +1,7 @@
 .segment-analysis-card-root {
     display: flex;
     flex-direction: column;
-    min-width: 226px;
+    min-width: 342px;
     align-items: center;
     border: 1px solid #C9CCD680;
     border-radius: 8px;
@@ -24,4 +24,17 @@
   .recharts-wrapper {
       width: 100%!important;
   }
-  
+  .recharts-surface {
+    overflow: visible!important;
+  }
+
+  .rechart-tool-tip {
+    position: absolute;
+    background-color: #fff;
+    border: 1px solid #ccc;
+    padding: 5px;
+    font-size: 12px;
+    border-radius: 5px;
+    pointer-events: none;
+    z-index: 900;
+  }
