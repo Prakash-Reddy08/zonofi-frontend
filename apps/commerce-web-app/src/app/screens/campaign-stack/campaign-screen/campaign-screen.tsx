@@ -31,40 +31,41 @@ export const CampaignScreen: React.FC<{}> = () => {
 
   const getColumnData = () => {
     return campaignListResponse?.data?.data?.map((item) => ({
-      image: (
-        <img
-          alt="img"
-          src={item?.assets[0]?.source ?? SHARED_SVGS.SampleProductIcon}
-          width={'40px'}
-          height={'40px'}
-        />
-      ),
       name: (
-        <div className="campaign-screen-product-desc">
-          <GetString
-            text={item.name}
-            style={{ whiteSpace: 'nowrap' }}
-            fontColor=" #32A7E8"
+        <div className="campaign-screen-img-desc">
+          <img
+            alt="img"
+            src={item?.assets[0]?.source ?? SHARED_SVGS.SampleProductIcon}
+            width={'52px'}
+            height={'52px'}
           />
-          <CustomEllipsis
-            content={item.description}
-            maxLength={50}
-            customTextStyle={{
-              ...theme.fontConfig.regular,
-              fontSize: '12px',
-              color: '#1F1F1F',
-            }}
-          />
-          <GetString
-            text={`Created on ${moment(item.createdDate).format(
-              'DD MMM YYYY'
-            )}  | ${item?.customers?.length || 0} Customers  |  ${
-              item?.productVariants?.length || 0
-            } Products`}
-            fontSize="12px"
-            fontColor="#8C8C8C"
-            style={{ whiteSpace: 'nowrap' }}
-          />
+          <div className="campaign-screen-product-desc">
+            <GetString
+              text={item.name}
+              fontStyle='semibold'
+              style={{ whiteSpace: 'nowrap' }}
+              fontColor=" #32A7E8"
+            />
+            <CustomEllipsis
+              content={item.description}
+              maxLength={50}
+              customTextStyle={{
+                ...theme.fontConfig.regular,
+                fontSize: '12px',
+                color: '#1F1F1F',
+              }}
+            />
+            <GetString
+              text={`Created on ${moment(item.createdDate).format(
+                'DD MMM YYYY'
+              )}  | ${item?.customers?.length || 0} Customers  |  ${
+                item?.productVariants?.length || 0
+              } Products`}
+              fontSize="12px"
+              fontColor="#8C8C8C"
+              style={{ whiteSpace: 'nowrap' }}
+            />
+          </div>
         </div>
       ),
       target: '-', //item.campaignMetrics.target,
@@ -84,6 +85,8 @@ export const CampaignScreen: React.FC<{}> = () => {
           <img
             alt=""
             src={true ? SHARED_SVGS.CheckIcon : SHARED_SVGS.ResendIcon}
+            width={'20px'}
+            height={'20px'}
           />
           <KebabMenu options={kebabMenuOptions.options} />{' '}
         </div>
@@ -100,13 +103,13 @@ export const CampaignScreen: React.FC<{}> = () => {
         <img
           alt="add-circle"
           src={SHARED_SVGS.AddCircle}
-          width="12px"
-          height="12px"
+          width="20px"
+          height="20px"
           style={{ marginTop: '2px' }}
         />
         <GetString
           text="Create Campaign"
-          fontSize="14px"
+          fontSize="16px"
           fontColor="#33A7E8"
           fontStyle="semibold"
         />
