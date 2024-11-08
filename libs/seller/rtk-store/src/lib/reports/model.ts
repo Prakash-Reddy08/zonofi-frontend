@@ -1134,6 +1134,7 @@ export interface BusinessSummaryReportRequest {
 export interface UserKpis {
   kpi_id: string;
   kpi_name?: string;
+  position?: number
   pinned: boolean;
 }
 
@@ -1142,14 +1143,17 @@ export interface KpiListResponse {
 }
 export interface KpiListRequest {
   sellerWorkspaceId: string;
-  userId: string;
 }
 
 export interface ModifyKpisResponse {}
 export interface ModifyKpisRequest {
   sellerWorkspaceId: string;
-  userId: string;
-  body: KpiListResponse;
+  body: {
+    kpis: {
+      kpi_id: string;
+      position: number
+    }[];
+  };
 }
 
 export interface KpiDetailsResponse {

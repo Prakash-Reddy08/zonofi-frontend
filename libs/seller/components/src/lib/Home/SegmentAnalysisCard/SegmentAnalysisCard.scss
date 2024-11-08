@@ -13,7 +13,16 @@
       font-size: 14px;
       line-height: 20px;
       text-align: center;
-      margin-bottom: 40px;
+    }
+    .segment-analysis-card-sub-header {
+      color: #151515;
+      font-size: 14px;
+      z-index: 900000;
+      .sub-header-span {
+         color: #32A7E8;
+         text-decoration: underline;
+         cursor: pointer;
+      }
     }
   };
   
@@ -37,4 +46,8 @@
     border-radius: 5px;
     pointer-events: none;
     z-index: 900;
+  }
+
+  .custom-recharts-wrapper {
+    margin-top: -18.5px;
   }

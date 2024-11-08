@@ -125,7 +125,7 @@ export const SegmentAnalysis: React.FC<SegmentAnalysisProps> = ({
               }}
             >
               <CustomSvg
-                svg={SHARED_SVGS.ComboView}
+                svg={SHARED_SVGS.ChartIcon}
                 colors={{
                   fill: !comboView ? '#fff' : '#555555',
                 }}

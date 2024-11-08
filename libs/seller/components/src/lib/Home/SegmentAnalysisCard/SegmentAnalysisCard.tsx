@@ -38,10 +38,14 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
     pieChartData,
     hoveredLabel,
     setHoveredLabel,
-    mainColors,
-    drillDownColors,
+    colors,
+    setDrillDown,
+    drilldown,
+    headerText,
+    subHeaderText,
   } = useSegmentAnalysisCard({
     segmentData: data,
+    segmentDimention,
   });
 
   const dummyData = [
@@ -98,26 +102,26 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
     return (
       <g
         transform={`translate(${x + dx}, ${y})`}
-        onMouseEnter={() =>
-          setHoveredLabel({
-            show: true,
-            name,
-            x: x + dx,
-            y,
-            chartOffsetX,
-            chartOffsetY,
-          })
-        }
-        onMouseLeave={() =>
-          setHoveredLabel({
-            show: false,
-            name: '',
-            x: 0,
-            y: 0,
-            chartOffsetX: 0,
-            chartOffsetY: 0,
-          })
-        }
+        // onMouseEnter={() =>
+        //   setHoveredLabel({
+        //     show: true,
+        //     name,
+        //     x: x + dx,
+        //     y,
+        //     chartOffsetX,
+        //     chartOffsetY,
+        //   })
+        // }
+        // onMouseLeave={() =>
+        //   setHoveredLabel({
+        //     show: false,
+        //     name: '',
+        //     x: 0,
+        //     y: 0,
+        //     chartOffsetX: 0,
+        //     chartOffsetY: 0,
+        //   })
+        // }
       >
         <text
           fill="#151515"
@@ -151,61 +155,96 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
   const chartOffsetX = getPieChartContainerPosition(chartIndex);
   const chartOffsetY = 0;
 
+  const chartData = drilldown ? drillDownDummyData : dummyData;
+
   return (
     <div className="segment-analysis-card-root">
-      <div className="segment-analysis-card-header">
-        <PieChart width={400} height={400}>
-          {/* <Tooltip content={<CustomTooltip />} /> */}
-          <Pie
-            data={drillDownDummyData}
-            dataKey="value"
-            cx="50%"
-            cy="50%"
-            innerRadius={50}
-            outerRadius={90}
-            fill="#151515"
-            label={(props) => renderLabel(props, chartOffsetX, chartOffsetY)}
-          >
-            {drillDownDummyData.map((entry, index) => (
-              <Cell
-                key={`cell-${index}`}
-                stroke="none"
-                cursor={'pointer'}
-                fill={drillDownColors[index % drillDownColors.length]}
-              />
-            ))}
-          </Pie>
+      <div
+        className="segment-analysis-card-header"
+        style={theme.fontConfig.semiBold}
+      >
+        {headerText}
+      </div>
+      {drilldown && (
+        <div
+          className="segment-analysis-card-sub-header"
+          style={theme.fontConfig.semiBold}
+          onClick={() => setDrillDown(false)}
+        >
+          <span className="sub-header-span">Digestives</span>
+          {subHeaderText}
+        </div>
+      )}
 
+      <PieChart
+        width={400}
+        height={400}
+        className={drilldown ? 'custom-recharts-wrapper' : ''}
+      >
+        {/* <Tooltip content={<CustomTooltip />} /> */}
+        <Pie
+          data={drillDownDummyData}
+          dataKey="value"
+          cx="50%"
+          cy="50%"
+          innerRadius={50}
+          outerRadius={90}
+          fill="#151515"
+          label={(props) => renderLabel(props, chartOffsetX, chartOffsetY)}
+        >
+          {drillDownDummyData.map((entry, index) => (
+            <Cell
+              key={`cell-${index}`}
+              stroke="none"
+              cursor={'pointer'}
+              fill={colors[index % colors.length]}
+              onClick={() => {
+                if (!drilldown) {
+                  fetchSegmentAnalysis(
+                    SegmentDimension.CATEGORY,
+                    SegmentAnalysisEnum.PRODUCT,
+                    {
+                      type: SegmentAnalysisEnum.CATEGORY,
+                      id: entry.id,
+                    }
+                  );
+                  setDrillDown(true);
+                }
+              }}
+            />
+          ))}
+        </Pie>
+        {drilldown && (
           <Pie
-            data={[drillDownDummyData[drillDownDummyData?.length - 1]]}
+            data={[chartData[chartData?.length - 1]]}
             dataKey="value"
             cx="50%"
             cy="50%"
-            innerRadius={20}
-            outerRadius={40}
+            innerRadius={28}
+            outerRadius={45}
             fill="#151515"
             label={(props) => null}
           >
-            {[drillDownDummyData[drillDownDummyData?.length - 1]].map((entry, index) => (
-              <Cell key={`cell-${index}`} stroke="none"  fill={'#f3af3d'} />
+            {[chartData[chartData?.length - 1]].map((entry, index) => (
+              <Cell key={`cell-${index}`} stroke="none" fill={'#f3af3d'} />
             ))}
-            </Pie>
-        </PieChart>
-        {hoveredLabel.show &&
-          hoveredLabel.chartOffsetX === chartOffsetX &&
-          hoveredLabel.chartOffsetY === chartOffsetY && (
-            <div
-              className="rechart-tool-tip"
-              style={{
-                ...theme.fontConfig.regular,
-                left: hoveredLabel.x + chartOffsetX + 10,
-                top: hoveredLabel.y + chartOffsetY + 125,
-              }}
-            >
-              {hoveredLabel.name}
-            </div>
-          )}
-      </div>
+          </Pie>
+        )}
+      </PieChart>
+      {hoveredLabel.show &&
+        hoveredLabel.chartOffsetX === chartOffsetX &&
+        hoveredLabel.chartOffsetY === chartOffsetY && (
+          <div
+            className="rechart-tool-tip"
+            style={{
+              ...theme.fontConfig.regular,
+              left: hoveredLabel.x + chartOffsetX + 10,
+              top: hoveredLabel.y + chartOffsetY + 125,
+            }}
+          >
+            {hoveredLabel.name}
+          </div>
+        )}
     </div>
   );
 };

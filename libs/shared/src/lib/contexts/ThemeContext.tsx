@@ -1132,7 +1132,7 @@ const appTheme: AppTheme = {
         colorVarient4: '#ffaa01',
         colorVarient5: '#ffb723',
         colorVarient6: '#ffc349',
-        colorVarient7: '##ffcf6d',
+        colorVarient7: '#ffcf6d',
         colorVarient8: '#ffdc94',
         colorVarient9: '#ffe7b6',
         colorVarient10: '#fff4dd',

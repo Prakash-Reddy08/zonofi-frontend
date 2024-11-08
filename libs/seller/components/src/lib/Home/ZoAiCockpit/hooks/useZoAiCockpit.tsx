@@ -35,7 +35,6 @@ export const useZoAiCockpit = ({
   const fetchKpiListApi = () => {
     setIsLoading(true);
     fetchKpiList({
-      userId,
       sellerWorkspaceId: workspaceId,
     });
   };
@@ -48,12 +47,16 @@ export const useZoAiCockpit = ({
     fetchKpiListApi();
   }, [modifyKpiResponse]);
 
-  const modifyKpiList = (kpitList: UserKpis[]) => {
+  const modifyKpiList = (
+    kpitList: {
+      kpi_id: string;
+      position: number;
+    }[]
+  ) => {
     modifyKpi({
-      userId,
       sellerWorkspaceId: workspaceId,
       body: {
-        user_kpis: kpitList,
+        kpis: kpitList,
       },
     });
   };
@@ -82,15 +85,15 @@ export const useZoAiCockpit = ({
     };
 
     const hexToRgba = (hexColor) => {
-        hexColor = hexColor.replace('#', '');
-    
-        const r = parseInt(hexColor.substring(0, 2), 16);
-        const g = parseInt(hexColor.substring(2, 4), 16);
-        const b = parseInt(hexColor.substring(4, 6), 16);
-        const o = 0.5
-      
-        return `rgba(${r}, ${g}, ${b},${o})`;
-      }
+      hexColor = hexColor.replace('#', '');
+
+      const r = parseInt(hexColor.substring(0, 2), 16);
+      const g = parseInt(hexColor.substring(2, 4), 16);
+      const b = parseInt(hexColor.substring(4, 6), 16);
+      const o = 0.5;
+
+      return `rgba(${r}, ${g}, ${b},${o})`;
+    };
 
     if (kpiListResponse?.isSuccess && kpiListResponse?.data) {
       const colorCodes = [
@@ -114,8 +117,8 @@ export const useZoAiCockpit = ({
         ...item,
         color_code: hexToRgba(colorCodes[index]),
         isAbs: item?.comparision_percent
-        ?  item?.comparision_percent < 0
-        : false
+          ? item?.comparision_percent < 0
+          : false,
       }));
     } else {
       if (kpiListResponse?.isError || kpiDetailsResponse?.isError) {
@@ -137,6 +140,6 @@ export const useZoAiCockpit = ({
     modifyKpiList,
     isKpiLoading: isLoading,
     setOpenManageCockpit,
-    openManageCockpit
+    openManageCockpit,
   };
 };
