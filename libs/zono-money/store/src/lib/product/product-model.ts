@@ -178,6 +178,8 @@ export interface CatalogListData {
   margin?: number;
   offer?: boolean;
   moqError?: boolean;
+  promotions?: ProductPromotion[];
+  discountedPrice?: number;
 }
 
 export interface CatalogueOrderSummary {
@@ -185,4 +187,9 @@ export interface CatalogueOrderSummary {
   orderId: number;
   skuCount: number;
   totalQuantity: number;
+}
+
+export enum SchemeTypes {
+  BUYXGETY = 'buy_x_get_y_free',
+  PRODUCTDISCOUNT = 'products_percentage_discount',
 }

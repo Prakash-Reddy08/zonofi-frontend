@@ -2,13 +2,11 @@ import {
   authenticate,
   getIsAuthenticated,
   useAppSelector,
-  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import {
   ACTUAL_HEIGHT,
   ACTUAL_WIDTH,
   AsyncStorageKeys,
-  InviteUserType,
   LOTTIE,
   PoweredBy,
   ZONOAPPROUTES,
@@ -32,8 +30,6 @@ export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
   const [showIntroScreens, setShowIntroScreens] = React.useState(false);
   const [maybeLaterPressed, setMaybeLaterPressed] = React.useState(false);
   const [animationFinished, setAnimationFinished] = React.useState(false);
-  const loggedInUserType = useGetLoggedInUserType();
-  const isNotDistributor = loggedInUserType !== InviteUserType.DISTRIBUTOR;
 
   useFocusEffect(
     React.useCallback(() => {
@@ -42,42 +38,22 @@ export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
     }, [])
   );
 
-  const navigateToSalesHomeScreen = () => {
+  const navigateToHomeScreen = () => {
     //@ts-ignore
     navigation.navigate(ZONOAPPROUTES.SIDE_DRAWER_STACK, {
-      screen: ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK_SALES_REP,
-    });
-  };
-
-  const navigateToZonoDistributorHomeScreen = () => {
-    //@ts-ignore
-    navigation.navigate(ZONOAPPROUTES.SIDE_DRAWER_STACK, {
-      screen: ZONOAPPROUTES.ZONO_DISTRIBUTOR_BOTTOM_NAVIGATION_STACK,
+      screen: ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK,
     });
   };
 
   const checkNotificationPermission = async () => {
     if (maybeLaterPressed) {
-      if (isNotDistributor) {
-        //@ts-ignore
-        navigation.navigate(ZONOAPPROUTES.SIDE_DRAWER_STACK, {
-          screen: ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK_SALES_REP,
-        });
-      } else {
-        //@ts-ignore
-        navigation.navigate(ZONOAPPROUTES.SIDE_DRAWER_STACK, {
-          screen: ZONOAPPROUTES.ZONO_DISTRIBUTOR_BOTTOM_NAVIGATION_STACK,
-        });
-      }
+      navigateToHomeScreen();
     } else {
       checkNotifications()
         .then(({ status, settings }) => {
           switch (status) {
             case RESULTS.GRANTED:
-              //@ts-ignore
-              isNotDistributor
-                ? navigateToSalesHomeScreen()
-                : navigateToZonoDistributorHomeScreen();
+              navigateToHomeScreen();
               break;
             default:
               //@ts-ignore
@@ -123,7 +99,9 @@ export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
       } else {
         setShowIntroScreens(true);
       }
-    } catch (e) {}
+    } catch (e) {
+      //
+    }
   };
 
   const getMaybeLater = async () => {

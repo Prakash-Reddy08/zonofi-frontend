@@ -53,7 +53,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import { getConfigValue } from '@zonofi/common';
 const IMAGE_DIMENTION = ACTUAL_WIDTH * 0.84;
 
-export const HomeScreen: React.FC<
+export const OldHomeScreen: React.FC<
   BottomNavigationStackNavProps<'HomeScreen'>
 > = ({ navigation }) => {
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);

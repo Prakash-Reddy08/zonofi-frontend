@@ -4,6 +4,8 @@ import { colors, globalStyles } from '../styles';
 import { ZONOAPPROUTES } from '../constants';
 import { SVGS } from '../assets';
 import { Text } from '../common';
+import { useGetLoggedInUserType } from '@zonofi/seller-rtk-store';
+import { InviteUserType } from '../types';
 
 interface TabBarItemProps {
   isFocused: boolean;
@@ -14,100 +16,67 @@ interface TabBarItemProps {
   routeName: string;
 }
 
-const getSvg = (routeName, isFocused) => {
-  const inactiveIcons = {
-    [ZONOAPPROUTES.HOME_SCREEN]: isFocused
-      ? SVGS['ZotokCircle']
-      : SVGS['ZotokCircleDarkGrey'],
-    [ZONOAPPROUTES.ZONO_DISTRIBUTOR_HOME_SCREEN]: isFocused
-      ? SVGS['ZotokCircle']
-      : SVGS['ZotokCircleDarkGrey'],
-    [ZONOAPPROUTES.OFFERS_SCREEN]: SVGS['OfferIcon'],
-    [ZONOAPPROUTES.SALES_REP_HOME_SCREEN]: isFocused
-      ? SVGS['ZotokCircle']
-      : SVGS['ZotokCircleDarkGrey'],
-    [ZONOAPPROUTES.CUSTOMERS_SCREEN]: isFocused
-      ? SVGS['Customers']
-      : SVGS['CustomersBlack'],
-    [ZONOAPPROUTES.DAYBOOK_SCREEN]: isFocused
-      ? SVGS['Daybook']
-      : SVGS['DaybookBlack'],
-    [ZONOAPPROUTES.ACCOUNT_SCREEN]: SVGS['Settings'],
-    [ZONOAPPROUTES.CART_STACK]: SVGS['CartGrey'],
-    [ZONOAPPROUTES.ORDERS_SCREEN]: SVGS['OrderInActive'],
-    [ZONOAPPROUTES.RETURNS_SCREEN]: SVGS['ReturnInActive'],
-    [ZONOAPPROUTES.ZONO_DISTRIBUTOR_PRINCIPAL_SELECTION_SCREEN]: SVGS['Buy'],
-    [ZONOAPPROUTES.SELLER_SCREEN]: SVGS['Sell'],
-    [ZONOAPPROUTES.THREAD_SCREEN]: SVGS['Threads'],
-  };
-
-  return inactiveIcons[routeName];
-};
-
-const toShow = {
-  [ZONOAPPROUTES.HOME_SCREEN]: true,
-  [ZONOAPPROUTES.CART_STACK]: true,
-  [ZONOAPPROUTES.ORDERS_SCREEN]: true,
-  [ZONOAPPROUTES.RETURNS_SCREEN]: true,
-  [ZONOAPPROUTES.CART_SCREEN]: false,
-  [ZONOAPPROUTES.PRODUCTS_SCREEN]: false,
-  [ZONOAPPROUTES.ZONO_DISTRIBUTOR_HOME_SCREEN]: true,
-  [ZONOAPPROUTES.ZONO_DISTRIBUTOR_PRINCIPAL_SELECTION_SCREEN]: true,
-  [ZONOAPPROUTES.SELLER_SCREEN]: true,
-  [ZONOAPPROUTES.THREAD_SCREEN]: true,
-  [ZONOAPPROUTES.OFFERS_SCREEN]: true,
-  [ZONOAPPROUTES.SALES_REP_HOME_SCREEN]: true,
-  [ZONOAPPROUTES.CUSTOMERS_SCREEN]: true,
-  [ZONOAPPROUTES.DAYBOOK_SCREEN]: true,
+const RouteIcons: Record<string, string> = {
+  [ZONOAPPROUTES.HOME_SCREEN]: SVGS.ZotokCircleDarkGrey,
+  [ZONOAPPROUTES.THREAD_SCREEN]: SVGS.Threads,
+  [ZONOAPPROUTES.PRINCIPAL_SELECTION_SCREEN]: SVGS.Buy,
+  [ZONOAPPROUTES.DAYBOOK_SCREEN]: SVGS.Daybook,
+  [ZONOAPPROUTES.OFFERS_SCREEN]: SVGS.OfferIcon,
 };
 
 export const TabBarItem: React.FC<TabBarItemProps> = ({
+  routeName,
+  label,
   isFocused,
   options,
-  onPress,
   onLongPress,
-  label,
-  routeName,
+  onPress,
 }) => {
-  const SVG = getSvg(routeName, isFocused);
+  const loggedInUserType = useGetLoggedInUserType();
+  const isDistributor = loggedInUserType === InviteUserType.DISTRIBUTOR;
 
-  const isVisible = toShow[routeName];
+  const RoutesToRender: Record<string, boolean> = {
+    [ZONOAPPROUTES.HOME_SCREEN]: true,
+    [ZONOAPPROUTES.THREAD_SCREEN]: true,
+    [ZONOAPPROUTES.PRINCIPAL_SELECTION_SCREEN]: isDistributor,
+    [ZONOAPPROUTES.DAYBOOK_SCREEN]: !isDistributor,
+    [ZONOAPPROUTES.OFFERS_SCREEN]: true,
+  };
+  if (!RoutesToRender[routeName]) return null;
+  const SVG = RouteIcons[routeName] as any;
+
   return (
-    isVisible && (
-      <Pressable
-        accessibilityRole="button"
-        accessibilityState={isFocused ? { selected: true } : {}}
-        accessibilityLabel={options.tabBarAccessibilityLabel}
-        testID={options.tabBarTestID}
-        onPress={onPress}
-        onLongPress={onLongPress}
-        style={[globalStyles.flex1]}
-      >
-        <View style={[globalStyles.pV10, globalStyles.flexColumnAlCenter]}>
-          <SVG
-            fill={
-              !isFocused
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={isFocused ? { selected: true } : {}}
+      accessibilityLabel={options.tabBarAccessibilityLabel}
+      testID={options.tabBarTestID}
+      onPress={onPress}
+      onLongPress={onLongPress}
+      style={[globalStyles.flex1]}
+    >
+      <View style={[globalStyles.pV10, globalStyles.flexColumnAlCenter]}>
+        <SVG
+          fill={
+            !isFocused
+              ? colors['lightTheme'].tabBar.inActive
+              : colors['lightTheme'].tabBar.active
+          }
+        />
+        <Text
+          style={[
+            globalStyles.ttHovesDemiBold12,
+            globalStyles.mT2,
+            {
+              color: !isFocused
                 ? colors['lightTheme'].tabBar.inActive
-                : colors['lightTheme'].tabBar.active
-            }
-          />
-          <Text
-            style={[
-              globalStyles.ttHovesDemiBold12,
-              routeName === ZONOAPPROUTES.HOME_SCREEN
-                ? globalStyles.mT6
-                : globalStyles.mT2,
-              {
-                color: !isFocused
-                  ? colors['lightTheme'].tabBar.inActive
-                  : colors['lightTheme'].tabBar.active,
-              },
-            ]}
-          >
-            {label}
-          </Text>
-        </View>
-      </Pressable>
-    )
+                : colors['lightTheme'].tabBar.active,
+            },
+          ]}
+        >
+          {label}
+        </Text>
+      </View>
+    </Pressable>
   );
 };

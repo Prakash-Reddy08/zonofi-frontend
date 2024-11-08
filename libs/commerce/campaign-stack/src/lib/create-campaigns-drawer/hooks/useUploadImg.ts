@@ -30,7 +30,9 @@ export const useUploadImage = (props: UploadImageProps) => {
     setUploadedFile(undefined);
     setIsFileUploaded(false);
     setFileError('');
-    onChange('fileError', false)
+    onChange('fileError', false);
+    onChange('uri', '');
+    onChange('uploadFile', undefined);
   };
 
   useEffect(() => {
@@ -38,7 +40,7 @@ export const useUploadImage = (props: UploadImageProps) => {
       // Validate file format
       const validFormats = ['image/png', 'image/jpeg'];
       if (!validFormats.includes(uploadedFile.type)) {
-        onChange('fileError', true)
+        onChange('fileError', true);
         setFileError('Invalid file format. Only PNG and JPEG are allowed.');
         return;
       }
@@ -48,7 +50,7 @@ export const useUploadImage = (props: UploadImageProps) => {
 
       // Check file size (max 5 MB)
       if (fileSize.size > 5 && fileSize.unit === 'mb') {
-        onChange('fileError', true)
+        onChange('fileError', true);
         setFileError('File size exceeded. Maximum allowed size is 5 MB.');
       } else {
         onChange('uploadFile', uploadedFile);

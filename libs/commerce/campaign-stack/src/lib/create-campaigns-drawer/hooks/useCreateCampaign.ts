@@ -39,6 +39,7 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
     formData.append('type', campaignData?.campaignType);
     formData.append('imagesPreview', campaignData?.productView);
     formData.append('type', campaignData?.campaignType);
+    formData.append('sendNow', campaignData.publishNow);
     campaignData.customersIds?.forEach((id) => {
       formData.append('customerIds[]', id);
     });

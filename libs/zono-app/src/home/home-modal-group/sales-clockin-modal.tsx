@@ -7,11 +7,11 @@ import moment from 'moment';
 import React from 'react';
 import { Image, ImageSourcePropType, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { PNGS } from '../assets';
-import { BottomSheetModalWrapper, GradientButton, Text } from '../common';
-import { useGetCurrentTime, useGetSalesClockIn } from '../hooks';
-import { colors, globalStyles } from '../styles';
-import { Strings } from '../constants';
+import { PNGS } from '../../assets';
+import { BottomSheetModalWrapper, GradientButton, Text } from '../../common';
+import { useGetCurrentTime, useGetSalesClockIn } from '../../hooks';
+import { colors, globalStyles } from '../../styles';
+import { Strings } from '../../constants';
 
 const IMG_SIZE = 165;
 interface Props {
@@ -29,7 +29,7 @@ export const SalesClockinModal = React.forwardRef<BottomSheetModal, Props>(
       animatedContentHeight,
       handleContentLayout,
     } = useBottomSheetDynamicSnapPoints(snapPoints);
-    const onClose = () => ref.current?.close();
+    const onClose = () => ref?.current?.close();
     const { currentTime } = useGetCurrentTime();
     const onSuccessHandler = () => {
       onSuccess?.();

@@ -6,7 +6,9 @@ import {
   CatalogListData,
   CategoryFilterItem,
   LineInOrder,
+  SchemeTypes,
 } from '@zonofi/zono-money-store';
+import { isNaN } from 'lodash';
 import React, { useContext } from 'react';
 
 interface ProductCatalogueProps {
@@ -31,6 +33,17 @@ export const ProductCatalogue: React.FC<ProductCatalogueProps> = ({
   const { theme } = useContext(ThemeContext);
 
   return listData?.map((item, index) => {
+    const disc = Number(item?.promotions?.[0]?.discount);
+    const discType = item?.promotions?.[0]?.promotionType;
+
+    let showStrikeThroughPrice = false;
+
+    showStrikeThroughPrice =
+      !isNaN(disc) &&
+      discType !== 'buy_x_get_y_free' &&
+      item?.isAddedToCart &&
+      item?.addedQty >= item?.minOrderQty;
+
     return (
       <div
         className="product_item_list"
@@ -59,11 +72,23 @@ export const ProductCatalogue: React.FC<ProductCatalogueProps> = ({
         </div> */}
         {/* <div className="product_item_divider" /> */}
         <div className="product_item_add_section">
-          <div>
+          <div className="product_item_pts_section">
             <span className="product_item_info">Price: </span>
-            <span className="product_item_pts">
-              {getFormattedAmount((item?.pts ?? 0) / 100) ?? 0}
-            </span>
+
+            {showStrikeThroughPrice ? (
+              <div className="product_item_pts_striked_container">
+                <span className="product_item_pts_striked">
+                  {getFormattedAmount((item?.pts ?? 0) / 100) ?? 0}
+                </span>
+                <span className="product_item_pts">
+                  {getFormattedAmount(item?.discountedPrice ?? 0) ?? 0}
+                </span>
+              </div>
+            ) : (
+              <span className="product_item_pts">
+                {getFormattedAmount((item?.pts ?? 0) / 100) ?? 0}
+              </span>
+            )}
           </div>
           <div className="product_add_to_cart">
             {item?.isAddedToCart ? (
@@ -108,6 +133,15 @@ export const ProductCatalogue: React.FC<ProductCatalogueProps> = ({
           <span style={theme.fontConfig.regular} className="catalog_moq_error">
             Qty cannot be less than MOQ
           </span>
+        )}
+        {item?.promotions && item?.promotions?.length !== 0 && (
+          <div>
+            <span className="product_item_offer_text">
+              {item?.promotions?.[0]?.promotionType === SchemeTypes.BUYXGETY
+                ? `Buy ${item?.promotions?.[0]?.minQtyASC} Qty, get ${item?.promotions?.[0]?.freeQtyASC} free`
+                : `Buy ${item?.promotions?.[0]?.minQtyASC} Qty, get ${item?.promotions?.[0]?.discount} % off`}
+            </span>
+          </div>
         )}
       </div>
     );

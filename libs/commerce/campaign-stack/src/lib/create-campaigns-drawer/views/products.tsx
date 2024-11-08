@@ -95,7 +95,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
       <CustomHeader
         left={['heading']}
         right={['search', 'filter', 'break', 'pagination']}
-        heading={{ text: 'Customers', fontSize: 14 }}
+        heading={{ text: 'Products List', fontSize: 14 }}
         pagination={{
           startRecord: productsResponse?.data?.startRecord || 0,
           endRecord: productsResponse?.data?.endRecord || 0,
@@ -107,7 +107,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
           pageSize: pageSize,
         }}
         search={{
-          placeholderText: 'Search by Firm Name',
+          placeholderText: 'Search by Product Name',
         }}
       />
       {productsResponse.isLoading ? (
