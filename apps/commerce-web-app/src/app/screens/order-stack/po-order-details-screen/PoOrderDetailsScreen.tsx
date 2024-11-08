@@ -760,7 +760,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
             poFileLineId: deletingLine?.poFileLineId,
           },
         ],
-        orderId: deletingLine?.orderId?.toString(),
+        orderId: orderId?.toString(),
         poFileId: response?.data?.pofileId,
       },
     });
