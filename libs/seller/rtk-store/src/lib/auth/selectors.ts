@@ -15,6 +15,10 @@ export const getUser = () => {
   return store.getState().userAuth.userData;
 };
 
+export const findCfaId=()=>{
+  return store.getState().userAuth.userData.cfaIDs;
+}
+
 export const getAllTokens = (rootState: RootState) => {
   return {
     token: rootState?.userAuth?.token,
