@@ -1,4 +1,4 @@
-import { AccountIcon, CustomAvatar, SVGS } from '@zonofi/seller-components';
+import { AccountIcon } from '@zonofi/seller-components';
 import {
   Workspace,
   clearAllMessageData,
@@ -11,7 +11,6 @@ import {
   getIsLoggedInOnBehalf,
   getSelectedPrincipalAccount,
   getUserData,
-  getWorkspace,
   getWorkspaceId,
   getWorkspaces,
   logOut,
@@ -30,14 +29,12 @@ import {
 import LinearGradient from 'react-native-linear-gradient';
 import {
   ALL_ROUTES,
+  Avatar,
   colors,
   CustomSvg,
   Environment,
-  imageTitle,
-  SHARED_SVGS,
   Strings,
   SUPPORT_USER_ROUTES,
-  Tag,
   ThemeContext,
 } from '@zonofi/shared';
 import React, {
@@ -83,10 +80,9 @@ interface SideBarButtonProps {
   ref?: MutableRefObject<any>;
 }
 
-const WorkspaceList = ({ setIsOpen }) => {
+const WorkspaceList = ({ onOpenFeed }) => {
   const navigate = useNavigate();
   const { theme } = useContext(ThemeContext);
-  const [openHelp, setOpenHelp] = useState(true);
   const user = useAppSelector(getUserData);
   const loggedInUserType = useGetLoggedInUserType();
   const [logout] = useLogoutMutation();
@@ -94,10 +90,6 @@ const WorkspaceList = ({ setIsOpen }) => {
   const workspaces = useAppSelector(getWorkspaces);
   const workspaceId = useAppSelector(getWorkspaceId);
   const isLoggedInOnBehalf = useAppSelector(getIsLoggedInOnBehalf);
-  const onOpenFeed = () => {
-    dispatch(updateHomePageLastRefreshedDateTime(moment().valueOf()));
-    setIsOpen(true);
-  };
 
   const events = useAppSelector(getEvents);
 
@@ -353,25 +345,9 @@ const WorkspaceList = ({ setIsOpen }) => {
             }}
             disabled={workspaces.length < 2}
           >
-            <CustomAvatar
-              style={{
-                opacity: workspaceId === workspace.id ? 1 : 0.5,
-                width: 24,
-                height: 24,
-                borderRadius: 20,
-                justifyContent: 'center',
-                alignItems: 'center',
-              }}
-              userName={workspace?.spaceName}
-              source={workspace?.profilePic ?? ''}
-              skipDownload={true}
-              title={imageTitle(workspace?.spaceName, 1)}
-              titleStyle={{
-                fontSize: 28,
-                alignSelf: 'center',
-                fontFamily: 'Fira Sans, sans-serif',
-                fontWeight: '900',
-              }}
+            <Avatar
+              title={workspace?.spaceName}
+              profileUrl={workspace?.profilePic}
             />
           </TouchableOpacity>
         );
@@ -418,7 +394,7 @@ const WorkspaceList = ({ setIsOpen }) => {
               horizontal: 'left',
             }}
             open={profileOpen}
-            onClose={(e) => setProfileAnchorEl(null)}
+            onClose={() => setProfileAnchorEl(null)}
             style={{
               top: '8px',
               left: '8px',
@@ -800,16 +776,22 @@ export const SideBarLeft: React.FC<SideBarLeftProps> = ({ tourRefs }) => {
           key={key}
           style={{ marginHorizontal: 0, marginTop: 8 }}
           onPress={() => handleSideBarEntityClick(prop)}
-          children={renderSideBarButton(
+          permissions={prop.permissions}
+        >
+          {renderSideBarButton(
             prop.path,
             prop.name,
             prop.icon,
             prop.sideHighlightPathKey
           )}
-          permissions={prop.permissions}
-        ></ProtectedTouchableOpacity>
+        </ProtectedTouchableOpacity>
       );
     });
+  };
+
+  const onOpenFeed = () => {
+    dispatch(updateHomePageLastRefreshedDateTime(moment().valueOf()));
+    setIsOpen(true);
   };
 
   return (
@@ -842,12 +824,9 @@ export const SideBarLeft: React.FC<SideBarLeftProps> = ({ tourRefs }) => {
           ? renderAppSidebarOld()
           : renderAppSideBar()}
       </ScrollView>
-
-      {
-        <View style={styles.sideBarBottom}>
-          <WorkspaceList setIsOpen={setIsOpen} />
-        </View>
-      }
+      <View style={styles.sideBarBottom}>
+        <WorkspaceList onOpenFeed={onOpenFeed} />
+      </View>
       <FeedDrawer open={isOpen} onCloseDrawer={() => setIsOpen(false)} />
     </View>
   );

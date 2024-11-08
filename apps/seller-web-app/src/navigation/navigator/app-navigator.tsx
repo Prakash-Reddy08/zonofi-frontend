@@ -21,7 +21,6 @@ import {
   HierarchySegmentationLayout,
   UploadedBulkFileView,
   ERPDataSyncPreview,
-  MobileWarningScreen,
   SalesMemberDetailsFromReportScreen,
   ERPColumnMapping,
 } from '../../screens';
