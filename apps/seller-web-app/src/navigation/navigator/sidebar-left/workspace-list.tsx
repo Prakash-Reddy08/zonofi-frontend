@@ -276,7 +276,6 @@ export const WorkspaceList: React.FC<{ onOpenFeed: () => void }> = ({
             disabled={workspaces.length < 2}
           >
             <Avatar
-              id={workspace?.id}
               title={workspace?.spaceName}
               profileUrl={workspace?.profilePic}
             />
