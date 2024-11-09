@@ -31,9 +31,8 @@ export const ERPColumnMapping: React.FC = () => {
     setOptions,
     columnData,
     rowData,
+    onSubmit,
   } = useErpColumnMapping();
-
-  console.log('rerendering listData: ', listData);
 
   return (
     <div className="erp-column-mapping">
@@ -64,12 +63,12 @@ export const ERPColumnMapping: React.FC = () => {
         {isScreenLoading ? (
           <TableSkeleton columnCount={5} />
         ) : activeStep === 'ERROR' ? (
-          <div className="erp-error-screen">
+          <div className="erp-column-mapping-error-screen">
             <span style={theme.fontConfig.regular}>Something went wrong!</span>
           </div>
         ) : (
           <ColumnMapping
-            onMapColumns={() => {}}
+            onSubmit={onSubmit}
             isMapColumnDisable={false}
             columns={columns}
             listData={listData}
