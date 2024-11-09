@@ -7,7 +7,7 @@ import { ERPGridView } from './grid-view';
 
 interface ColumnMappingProps {
   isMapColumnDisable: boolean;
-  onMapColumns: () => any;
+  onSubmit: () => any;
   listData: ListData[];
   onSelectValue: (selectedIndex: number, selectedValue: any) => any;
   columns: any;
@@ -19,7 +19,7 @@ interface ColumnMappingProps {
 
 export const ColumnMapping: React.FC<ColumnMappingProps> = ({
   isMapColumnDisable,
-  onMapColumns,
+  onSubmit,
   listData,
   onSelectValue,
   columns,
@@ -32,7 +32,7 @@ export const ColumnMapping: React.FC<ColumnMappingProps> = ({
 
   const getData = () => {
     return listData?.map((item, index) => {
-      const firstText = item?.masterColumn + (item?.required ? '*' : '');
+      const firstText = item?.masterColumnLabel + (item?.required ? '*' : '');
       return {
         sNo: index + 1,
         masterColumns: (
@@ -49,6 +49,7 @@ export const ColumnMapping: React.FC<ColumnMappingProps> = ({
               onSelectValue(index, selectedValue);
             }}
             itemIndex={index}
+            error={item?.error}
           />
         ),
       };
@@ -84,7 +85,7 @@ export const ColumnMapping: React.FC<ColumnMappingProps> = ({
               className={`erp-footer-btn-primary ${
                 isMapColumnDisable && 'erp-footer-btn-disabled'
               }`}
-              onClick={onMapColumns}
+              onClick={onSubmit}
               aria-disabled={isMapColumnDisable}
             >
               Map Now
