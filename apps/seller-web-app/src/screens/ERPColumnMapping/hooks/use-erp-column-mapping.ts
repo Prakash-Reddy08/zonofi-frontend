@@ -115,10 +115,10 @@ export const useErpColumnMapping = () => {
       };
     });
 
-    if (!requiredFieldsMapped) {
-      setListData(temp);
-      return;
-    }
+    // if (!requiredFieldsMapped) {
+    //   setListData(temp);
+    //   return;
+    // }
 
     const columnMapping = {};
     listData?.forEach((i) => {
@@ -154,8 +154,8 @@ export const useErpColumnMapping = () => {
       console.log('getErpColumnMappingResponse: ', getErpColumnMappingResponse);
       if (
         !getErpColumnMappingResponse?.data?.fileColumnNames ||
-        !getErpColumnMappingResponse?.data?.columnMapping ||
-        !getErpColumnMappingResponse?.data?.mandatoryColumns ||
+        !getErpColumnMappingResponse?.data?.masterColumnNames ||
+        // !getErpColumnMappingResponse?.data?.mandatoryColumns ||
         !getErpColumnMappingResponse?.data?.fileData
       ) {
         setActiveStep('ERROR');
@@ -171,24 +171,23 @@ export const useErpColumnMapping = () => {
           }
         );
       });
-      if (getErpColumnMappingResponse?.data?.columnMapping) {
-        const columnMapping = Object.keys(
-          getErpColumnMappingResponse?.data?.columnMapping
-        );
+      if (getErpColumnMappingResponse?.data?.masterColumnNames) {
         const requiredColumns =
           getErpColumnMappingResponse?.data?.mandatoryColumns?.mandatoryCoulmns;
         setListData(() => {
-          return columnMapping?.map((i, index) => {
-            return {
-              id: index,
-              masterColumn: i,
-              masterColumnLabel: startCase(camelCase(i)),
-              selectedFileColumn: null,
-              type: 'Type: Value - 13 Char',
-              required: requiredColumns?.includes(i),
-              error: false,
-            };
-          });
+          return getErpColumnMappingResponse?.data?.masterColumnNames?.map(
+            (i, index) => {
+              return {
+                id: index,
+                masterColumn: i,
+                masterColumnLabel: startCase(camelCase(i)),
+                selectedFileColumn: null,
+                type: 'Type: Value - 13 Char',
+                required: requiredColumns?.includes(i),
+                error: false,
+              };
+            }
+          );
         });
       }
     }

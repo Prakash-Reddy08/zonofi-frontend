@@ -764,6 +764,7 @@ export interface GetErpColumnMappingResponse {
   workspaceId: string;
   master: string;
   erpSystemId: string;
+  masterColumnNames: string[];
   columnMapping:
     | CustomerMasterColumnsForMapping
     | ProductMasterColumnsForMapping
