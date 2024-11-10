@@ -377,6 +377,8 @@ export enum ListErpUploadsStatus {
   PROCESSING = 'PROCESSING',
   READY_TO_PROCESS = 'READY_TO_PROCESS',
   COMPLETED = 'COMPLETED',
+  COLUMN_MAPPING_FOUND = 'COLUMN_MAPPING_FOUND',
+  COLUMN_MAPPING_NOT_FOUND = 'COLUMN_MAPPING_NOT_FOUND',
 }
 
 export interface ErpUploadBatchDetailsRequest {
@@ -764,6 +766,7 @@ export interface GetErpColumnMappingResponse {
   workspaceId: string;
   master: string;
   erpSystemId: string;
+  masterColumnNames: string[];
   columnMapping:
     | CustomerMasterColumnsForMapping
     | ProductMasterColumnsForMapping
