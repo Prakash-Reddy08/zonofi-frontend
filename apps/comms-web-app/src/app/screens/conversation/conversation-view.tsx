@@ -1,10 +1,12 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState, useRef } from 'react';
+import { PopupActions } from 'reactjs-popup/dist/types';
 import {
   ChatActionDrawer,
   ForwardMessage,
   AssignTeamMemberDropDown,
   OptInModal,
 } from '@zonofi/communication-chats-stack';
+import HeaderAssignTeamMember from './header-team-member';
 import { isUndefined } from 'lodash';
 import {
   useAppSelector,
@@ -54,7 +56,9 @@ import {
   WarningModal,
   colors,
   ResizeImages,
+  CustomPopUp,
 } from '@zonofi/shared';
+import Popup from 'reactjs-popup';
 import { usePubNub } from 'pubnub-react';
 import { AddThreadMembers } from '@zonofi/comms-channels-stack';
 import { useNavigate } from 'react-router-dom';
@@ -351,6 +355,9 @@ export const ConversationView: React.FC<ConversationProps> = ({
     });
   };
 
+  const [assignTeamPop, setAssignTeamPop] = useState(false);
+ 
+
   const unreadIssuesCount = useMemo(() => {
     return selectedCustomerIssueThread?.reduce((acc, item) => {
       acc += item?.unreadCount ?? 0;
@@ -371,31 +378,131 @@ export const ConversationView: React.FC<ConversationProps> = ({
         isBackShow={isBackShow}
         headerRightSection={
           type === ChannelTypeEnum.ISSUETHREAD ? (
-            issueStatus !== IssueStatus.CLOSED ? (
-              <div className="conversation-pn-header-right-action-button">
-                <span
-                  className="button-text"
-                  onClick={onUpdateThread}
-                  style={theme.fontConfig.regular}
+            <div style={{ display: 'flex' }}>
+              {issueStatus !== IssueStatus.CLOSED ? (
+                <div className="conversation-pn-header-right-action-button">
+                  <span
+                    className="button-text"
+                    onClick={onUpdateThread}
+                    style={theme.fontConfig.regular}
+                  >
+                    {updateThreadResponse?.isLoading
+                      ? 'Please wait...'
+                      : 'Mark as Resolved'}
+                  </span>
+                </div>
+              ) : (
+                <div className="conversation-pn-header-right-action-button2">
+                  <span
+                    className="button-text"
+                    onClick={onUpdateThread}
+                    style={theme.fontConfig.regular}
+                  >
+                    {updateThreadResponse?.isLoading
+                      ? 'Please wait...'
+                      : 'Reopen Issue'}
+                  </span>
+                </div>
+              )}
+
+              <button
+                type="button"
+                style={{
+                  width: '189px',
+                  height: '32px',
+                  padding: '6px 12px',
+                  color: '#32A7E8',
+                  background: '#EBF6FD',
+                  borderRadius: 4,
+                  marginLeft: 8,
+                  border: '1px solid',
+                  display: 'flex',
+                  justifyContent: 'center',
+                  alignContent: 'center',
+                  gap: 4,
+                }}
+                onClick={() => {
+                  setAssignTeamPop(!assignTeamPop);
+                }}
+              >
+                <span>Assign Team Member</span>
+                <img src={SHARED_SVGS?.BlueArrowDown} alt="" />
+              </button>
+
+              {assignTeamPop && (
+                <div
+                  style={{
+                    width: '361px',
+                    height: '380px',
+                    padding: 16,
+                    gap: 12,
+                    boxShadow: '0px 4px 8px rgba(0, 0, 0, 0.1)',
+                    background: '#FFFFFF',
+                    position: 'fixed',
+                    top: '70px',
+                     
+                    right:'20px',
+                    borderRadius: '8px',
+
+                    zIndex: 1000,
+                   
+                  }}
                 >
-                  {updateThreadResponse?.isLoading
-                    ? 'Please wait...'
-                    : 'Mark as Resolved'}
-                </span>
-              </div>
-            ) : (
-              <div className="conversation-pn-header-right-action-button2">
-                <span
-                  className="button-text"
-                  onClick={onUpdateThread}
-                  style={theme.fontConfig.regular}
-                >
-                  {updateThreadResponse?.isLoading
-                    ? 'Please wait...'
-                    : 'Reopen Issue'}
-                </span>
-              </div>
-            )
+                  <div>
+                    <span>Assign team member</span>
+                    <HeaderAssignTeamMember />
+                  </div>
+                </div>
+              )}
+
+              {/* <CustomPopUp
+                popupRef={popupRef}
+                open={assignTeamPop}
+                onOpen={() => setAssignTeamPop(true)}
+                onClose={() => setAssignTeamPop(false)}
+                icon={
+                  <button
+                    type="button"
+                    style={{
+                      width: '189px',
+                      height: '32px',
+                      padding: '6px 12px',
+                      color: '#32A7E8',
+                      background: '#EBF6FD',
+                      borderRadius: 4,
+                      marginLeft: 8,
+                      border: '1px solid',
+                      display: 'flex',
+                      justifyContent: 'center',
+                      alignContent: 'center',
+                      gap: 4,
+                    }}
+                    onClick={() => {}}
+                  >
+                    <span>Assign Team Member</span>
+                    <img src={SHARED_SVGS?.BlueArrowDown} alt="" />
+                  </button>
+                }
+                content={
+                  <div
+                    style={{
+                      width: '361px',
+                      height: '380px',
+                      padding: 16,
+                      gap: 12,
+                      boxShadow: '0px 4px 8px rgba(0, 0, 0, 0.1)',
+                      background: '#FFFFFF',
+                    }}
+                  >
+                    <div>
+                      <span>Assign team member</span>
+                      <HeaderAssignTeamMember />
+                    </div>
+                  </div>
+                }
+                event={'hover'}
+              /> */}
+            </div>
           ) : type === ChannelTypeEnum.CUSTOMERTHREAD ? (
             <div
               style={{
@@ -551,4 +658,17 @@ export const ConversationView: React.FC<ConversationProps> = ({
       />
     </>
   );
+};
+const popupStyles = {
+  position: 'fixed',
+  top: '50%',
+  left: '50%',
+  transform: 'translate(-50%, -50%)',
+  width: '300px',
+  padding: '20px',
+  background: '#fff',
+  borderRadius: '8px',
+  boxShadow: '0 4px 8px rgba(0, 0, 0, 0.2)',
+  zIndex: 1000,
+  textAlign: 'center',
 };

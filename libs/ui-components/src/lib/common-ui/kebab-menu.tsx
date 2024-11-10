@@ -25,7 +25,7 @@ export const KebabMenu: React.FC<KebabMenuProps> = ({ options }) => {
 
   return (
     <div>
-      <img alt="kebab" src={SHARED_SVGS.KebabMenu} onClick={handleClick} />
+      <img alt="kebab" src={SHARED_SVGS.KebabMenu} onClick={handleClick} width={'20px'} height={'20px'} />
       <Menu
         id="long-menu"
         anchorEl={anchorEl}

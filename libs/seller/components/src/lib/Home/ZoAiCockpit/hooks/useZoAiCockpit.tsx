@@ -7,7 +7,6 @@ import {
   useModifyKpisMutation,
   useGetKpiDetailsMutation,
   KpiDetailsResponse,
-  UserKpis,
 } from '@zonofi/seller-rtk-store';
 import { SelectedReportDate } from '@zonofi/shared';
 import moment from 'moment';
@@ -35,7 +34,6 @@ export const useZoAiCockpit = ({
   const fetchKpiListApi = () => {
     setIsLoading(true);
     fetchKpiList({
-      userId,
       sellerWorkspaceId: workspaceId,
     });
   };
@@ -45,22 +43,28 @@ export const useZoAiCockpit = ({
   }, []);
 
   useEffect(() => {
-    fetchKpiListApi();
+    if (modifyKpiResponse?.isSuccess) {
+      fetchKpiListApi();
+    }
   }, [modifyKpiResponse]);
 
-  const modifyKpiList = (kpitList: UserKpis[]) => {
+  const modifyKpiList = (
+    kpitList: {
+      kpi_id: string;
+      position: number;
+    }[]
+  ) => {
     modifyKpi({
-      userId,
       sellerWorkspaceId: workspaceId,
       body: {
-        user_kpis: kpitList,
+        kpis: kpitList,
       },
     });
   };
 
   const response = useMemo(async () => {
     const getKpiDetails = async (kpiId: string) => {
-      await fetchKpiDetails({
+      return await fetchKpiDetails({
         sellerWorkspaceId: workspaceId,
         body: {
           kpi_id: kpiId,
@@ -77,20 +81,19 @@ export const useZoAiCockpit = ({
         .then((x) => {
           return x;
         })
-        .catch((e) => '-');
-      return undefined;
+        .catch((e) => undefined);
     };
 
     const hexToRgba = (hexColor) => {
-        hexColor = hexColor.replace('#', '');
-    
-        const r = parseInt(hexColor.substring(0, 2), 16);
-        const g = parseInt(hexColor.substring(2, 4), 16);
-        const b = parseInt(hexColor.substring(4, 6), 16);
-        const o = 0.5
-      
-        return `rgba(${r}, ${g}, ${b},${o})`;
-      }
+      hexColor = hexColor?.replace('#', '');
+
+      const r = parseInt(hexColor.substring(0, 2), 16);
+      const g = parseInt(hexColor.substring(2, 4), 16);
+      const b = parseInt(hexColor.substring(4, 6), 16);
+      const o = 0.5;
+
+      return `rgba(${r}, ${g}, ${b},${o})`;
+    };
 
     if (kpiListResponse?.isSuccess && kpiListResponse?.data) {
       const colorCodes = [
@@ -103,19 +106,22 @@ export const useZoAiCockpit = ({
         '#F1EFE6',
         '#F5EFCF',
       ];
-      const kpiListData: Promise<KpiDetailsResponse>[] =
-        kpiListResponse?.data?.user_kpis?.map(async (x) => {
+
+      const kpiListData: Promise<any>[] =
+        kpiListResponse?.data?.filter(y => y?.pinned)?.map(async (x) => {
           const data = await getKpiDetails(x?.kpi_id);
+          console.log('resolvedData44', data)
           return data;
         });
       const resolvedData = await Promise.all(kpiListData);
       setIsLoading(false);
+      console.log('resolvedData', resolvedData)
       return resolvedData?.map((item, index) => ({
         ...item,
-        color_code: hexToRgba(colorCodes[index]),
+        color_code: hexToRgba(colorCodes?.[index]),
         isAbs: item?.comparision_percent
-        ?  item?.comparision_percent < 0
-        : false
+          ? item?.comparision_percent < 0
+          : false,
       }));
     } else {
       if (kpiListResponse?.isError || kpiDetailsResponse?.isError) {
@@ -133,10 +139,10 @@ export const useZoAiCockpit = ({
 
   return {
     kpiDetailsList: kpiDetailsData,
-    kpiList: kpiListResponse?.data?.user_kpis,
+    kpiList: kpiListResponse?.data,
     modifyKpiList,
     isKpiLoading: isLoading,
     setOpenManageCockpit,
-    openManageCockpit
+    openManageCockpit,
   };
 };
