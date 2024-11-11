@@ -240,11 +240,6 @@ export const EditPaymentDataModal = React.forwardRef(
                 {editedData.map((item, index) => {
                   const errorMessage = errors[item.label] || null;
 
-                  const validSelectedMode =
-                    !isUndefined(selectedPaymentMode) ||
-                    !isEmpty(selectedPaymentMode) ||
-                    selectedPaymentMode === 'N.A.';
-
                   if (item.label === Strings.PAYMENT_MODE) {
                     const validSelectedMode =
                       !isUndefined(selectedPaymentMode) ||

@@ -1053,5 +1053,8 @@
   "SAVE_CAMPAIGN": "Save Campaign",
   "BE_SELLER": "Be a Seller",
   "LAUNCH_YOUR_CAMPIAGN": "Launch your Campaign today",
-  "CREATE_TRACK_CAMPAIGN": "Create, customise, and track your\ncampaign in just a few clicks."
+  "CREATE_TRACK_CAMPAIGN": "Create, customise, and track your\ncampaign in just a few clicks.",
+  "START_WITH_CAMPAIGN": "Let’s Get Started with\nYour Campaign!",
+  "REGISTER_AS_SELLER_WITH_GSTIN": "We noticed you aren’t registered as a seller yet.\nPlease enter your GSTIN so we can verify your details",
+  "USE_GSTIN_TO_FETCH_INFORMATION": "We use your GSTIN to fetch your business information\nand set up your seller profile."
 }
