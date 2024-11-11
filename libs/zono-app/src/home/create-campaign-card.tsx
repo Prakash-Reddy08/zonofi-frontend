@@ -1,14 +1,14 @@
 import React from 'react';
-import { TouchableOpacity, View } from 'react-native';
-import { colors, globalStyles } from '../styles';
-import { SVGS } from '../assets';
-import { Text } from '../common';
+import { Image, TouchableOpacity, View } from 'react-native';
 import { ACTUAL_WIDTH, Strings } from '../constants';
+import { colors, globalStyles } from '../styles';
+import { PNGS } from '../assets';
+import { Text } from '../common';
 
 interface CreateCampaignCardProps {
   onCreateCampaignPress: () => void;
 }
-
+const IMAGE_SIZE = 136;
 export const CreateCampaignCard: React.FC<CreateCampaignCardProps> = ({
   onCreateCampaignPress,
 }) => {
@@ -67,7 +67,11 @@ export const CreateCampaignCard: React.FC<CreateCampaignCardProps> = ({
         </TouchableOpacity>
       </View>
 
-      <SVGS.BuyerCampaignCard />
+      <Image
+        //@ts-ignore
+        source={PNGS.CampaignAnnouncement}
+        style={{ width: IMAGE_SIZE, height: IMAGE_SIZE }}
+      />
     </View>
   );
 };
