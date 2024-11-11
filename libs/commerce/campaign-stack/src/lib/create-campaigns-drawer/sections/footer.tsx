@@ -94,6 +94,10 @@ export const CampaignFooter: React.FC<CampaignFooterProps> = ({
                     onChange('publishNow', '0');
                     onClickPublish();
                   },
+                  disabled: !getPrimaryButtonStatus(),
+                  fontColor:'#32A7E8',
+                  backgroundColor:'white',
+                  border:'1px solid #32A7E8',
                 }
               : undefined
           }
