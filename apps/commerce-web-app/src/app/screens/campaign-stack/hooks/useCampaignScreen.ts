@@ -5,18 +5,25 @@ import { KebabMenuProps } from '@zonofi/ui-components';
 import { SHARED_SVGS } from '@zonofi/shared';
 
 import {
+  getAppliedFilters,
   getPaginationKey,
   getSearchKey,
   getWorkspace,
   useAppSelector,
   useLazyGetAllCampaignsQuery,
 } from '@zonofi/seller-rtk-store';
-import { debounce } from 'lodash';
+import { debounce, isEmpty } from 'lodash';
+import moment from 'moment';
 
 export const useCampaingScreen = () => {
   const workspace = useAppSelector(getWorkspace);
   const pagination = useAppSelector(getPaginationKey);
   const searchKey = useAppSelector(getSearchKey);
+  const appliedFilters = useAppSelector(getAppliedFilters);
+  const selectedDateFilters = appliedFilters?.calendarInputItem
+    ? Object.entries(appliedFilters.calendarInputItem).flat(1)[0]
+    : [];
+  const [openCalender, setOpenCalender] = useState(false);
   const [openDrawer, setOpenDrawer] = useState(false);
   const [pageSize, setPageSize] = useState(pagination);
   const [pageNo, setPageNo] = useState(1);
@@ -28,6 +35,10 @@ export const useCampaingScreen = () => {
     () => {},
     ''
   );
+  const [dateSelectionRange, setDateSelectionRange] = useState({
+    startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
+    endDate: new Date(moment().format('YYYY-MM-DD')),
+  });
 
   const kebabMenuOptions: KebabMenuProps = {
     options: [
@@ -60,7 +71,7 @@ export const useCampaingScreen = () => {
   };
 
   const getColor = (status: string) => {
-    if (status === 'not published') {
+    if (status === 'Not Published') {
       return {
         bgColor: '#fdf3ec',
         fontColor: '#F08943',
@@ -77,6 +88,12 @@ export const useCampaingScreen = () => {
       params: {
         pageNo: pageNo,
         pageSize: pageSize,
+        startDate: !isEmpty(selectedDateFilters)
+          ? moment(dateSelectionRange.startDate).format('YYYY-MM-DD')
+          : '',
+        endDate: !isEmpty(selectedDateFilters)
+          ? moment(dateSelectionRange.endDate).format('YYYY-MM-DD')
+          : '',
       },
     });
   };
@@ -96,7 +113,7 @@ export const useCampaingScreen = () => {
 
   useEffect(() => {
     getAllCampaignList();
-  }, [pageNo, pageSize]);
+  }, [pageNo, pageSize, dateSelectionRange]);
 
   useEffect(() => {
     if (searchKey !== '') {
@@ -119,6 +136,10 @@ export const useCampaingScreen = () => {
     campaignListResponse,
     pageSize,
     pageNo,
+    openCalender,
+    dateSelectionRange,
+    setDateSelectionRange,
+    setOpenCalender,
     getAllCampaignList,
     setPageNo,
     setPageSize,

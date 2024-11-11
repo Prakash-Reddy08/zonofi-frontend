@@ -41,7 +41,7 @@ const OrderDetailsScreenLayout: React.FC<Props> = ({ orderData }) => {
       },
       {
         name: 'Order Amount',
-        value: getFormattedAmount(orderData?.total),
+        value: getFormattedAmount(orderData?.total + orderData?.discount),
       },
       {
         name: 'Scheme Savings',
@@ -50,7 +50,7 @@ const OrderDetailsScreenLayout: React.FC<Props> = ({ orderData }) => {
       },
       {
         name: 'Gross Amount',
-        value: getFormattedAmount(orderData?.total - orderData?.discount),
+        value: getFormattedAmount(orderData?.total),
       },
       {
         name: 'GST Tax',
