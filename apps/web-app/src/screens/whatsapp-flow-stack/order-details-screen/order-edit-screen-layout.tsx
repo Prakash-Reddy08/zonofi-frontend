@@ -2,14 +2,13 @@ import { Global } from '@emotion/react';
 import {
   Box,
   Button,
-  Tooltip,
   SwipeableDrawer,
   Typography,
   styled,
 } from '@mui/material';
 import { grey } from '@mui/material/colors';
 import { getFormattedAmount } from '@zonofi/common';
-import { ThemeContext } from '@zonofi/shared';
+import { ThemeContext, Tooltip } from '@zonofi/shared';
 import { SVGS } from '@zonofi/zono-money-design-system';
 import { OrderData } from '@zonofi/zono-money-helpers';
 import { ProductVariant } from '@zonofi/zono-money-store';

@@ -13,6 +13,7 @@ import {
   SHARED_SVGS,
   ThemeContext,
   colors,
+  Tooltip,
 } from '@zonofi/shared';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import Popup from 'reactjs-popup';
@@ -25,7 +26,7 @@ import moment from 'moment';
 import { useNavigate } from 'react-router-dom';
 import { tooltipClasses } from '@mui/material/Tooltip';
 import { styled } from '@mui/system';
-import { Tooltip, TooltipProps } from '@mui/material';
+import { TooltipProps } from '@mui/material';
 export interface PriceListStackProps {
   priceListApiCall: () => void;
   configName?: string;
@@ -42,7 +43,7 @@ export function PriceListTable(props: PriceListStackProps) {
   const selectedPrincipal = useAppSelector(getWorkspaceId);
   const [updatePriceListReq, updatePriceListRes] = useUpdatePriceListMutation();
 
-  const editAction = (isActive:boolean,priceListId: string) => {
+  const editAction = (isActive: boolean, priceListId: string) => {
     return (
       <div
         style={{
@@ -108,7 +109,7 @@ export function PriceListTable(props: PriceListStackProps) {
                     type={'font-awesome'}
                     name={'toggle-off'}
                     size={14}
-                    color= {!isActive ? "#414854" :"#DD360C"}
+                    color={!isActive ? '#414854' : '#DD360C'}
                   />
                   <Text
                     style={[
@@ -119,7 +120,7 @@ export function PriceListTable(props: PriceListStackProps) {
                       },
                     ]}
                   >
-                    { !isActive ? 'Activate' :'Deactivate'}
+                    {!isActive ? 'Activate' : 'Deactivate'}
                   </Text>
                 </TouchableOpacity>
               )}
@@ -204,13 +205,11 @@ export function PriceListTable(props: PriceListStackProps) {
   }, [open]);
 
   const getFilterBy = (item: Pricing) => {
-    const LightTooltip = styled(({ className, ...props }: TooltipProps) => (
-      <Tooltip {...props} classes={{ popper: className }} />
-    ))(({ theme }) => ({
+    const LightTooltip = styled(Tooltip)<TooltipProps>(({ theme }) => ({
       [`& .${tooltipClasses.tooltip}`]: {
         backgroundColor: 'white',
         color: 'black',
-        boxShadow: '0px 3px 12px #0000001F',
+        boxShadow: '0px 3px 12px rgba(0, 0, 0, 0.12)',
       },
     }));
 
@@ -328,7 +327,7 @@ export function PriceListTable(props: PriceListStackProps) {
         numProducts: item.noOfProducts,
         createdOn: moment(item.createdOn).format('DD/MM/YYYY').toString(),
         criteria: item.criteria,
-        options: editAction(item.isActive,item.priceListId.toString()),
+        options: editAction(item.isActive, item.priceListId.toString()),
         cfa: `${item?.cfas[0]?.cfaName || '-'} ${
           item?.cfas?.length > 1 ? `+${item?.cfas?.length - 1}` : ''
         }`,
