@@ -87,7 +87,7 @@ const MoreThreadsTags: React.FC<{ tags: ThreadTagListItem[] }> = ({
   );
 };
 
-export const ThreadsTab: React.FC<IThreadsTab> = ({
+const ThreadsTabView: React.FC<IThreadsTab> = ({
   tab,
   fromActivites = false,
 }) => {
@@ -210,3 +210,5 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({
     </div>
   );
 };
+
+export const ThreadsTab = React.memo(ThreadsTabView);

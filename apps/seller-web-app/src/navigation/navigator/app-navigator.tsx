@@ -159,24 +159,20 @@ const AppNavigator: React.FC = () => {
   const shouldSettingsHeaderBeRendered =
     determineShouldSettingsHeaderBeRendered(location);
 
-  useEffect(() => {
-    if (location.pathname === '/') {
-      navigate(ALL_ROUTES.HOME_PAGE.path);
-    }
-  }, []);
+  if (location.pathname === '/') {
+    navigate(ALL_ROUTES.HOME_PAGE.path);
+  }
 
-  useEffect(() => {
-    if (isLoggedInOnBehalf) {
-      navigate(ALL_ROUTES.HOME_PAGE.path);
-    }
-  }, [isLoggedInOnBehalf]);
+  if (isLoggedInOnBehalf) {
+    navigate(ALL_ROUTES.HOME_PAGE.path);
+  }
 
-  useEffect(() => {
-    document.addEventListener('keydown', globalKeydownHandler);
-    return () => {
-      document.removeEventListener('keydown', globalKeydownHandler);
-    };
-  }, []);
+  // useEffect(() => {
+  //   document.addEventListener('keydown', globalKeydownHandler);
+  //   return () => {
+  //     document.removeEventListener('keydown', globalKeydownHandler);
+  //   };
+  // }, []);
 
   useEffect(() => {
     dispatch(updateUnreadMessageCount(unreadMessages));
@@ -242,10 +238,6 @@ const AppNavigator: React.FC = () => {
       />
     );
   }
-
-  // if (isMobileDevice()) {
-  //   return <MobileWarningScreen />;
-  // }
 
   return (
     <>
