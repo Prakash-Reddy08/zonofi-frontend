@@ -31,6 +31,10 @@ interface ButtonProps {
    * disabled button. By default false is given.
    */
   disabled?: boolean;
+  /**
+   * Border for the button.
+   */
+  border?: string;
 }
 
 interface DualButtonProps {
@@ -57,6 +61,7 @@ export const DualButton = (props: DualButtonProps) => {
           backgroundColor: primary.backgroundColor || '#32A7E8',
           boxShadow: 'none',
           textTransform: 'capitalize',
+          border: primary.border
         }}
         disabled={primary.disabled}
       >
@@ -75,6 +80,7 @@ export const DualButton = (props: DualButtonProps) => {
             backgroundColor: secondary.backgroundColor || '#DCDFE4',
             boxShadow: 'none',
             textTransform: 'capitalize',
+            border: secondary.border
           }}
           disabled={secondary.disabled}
         >
