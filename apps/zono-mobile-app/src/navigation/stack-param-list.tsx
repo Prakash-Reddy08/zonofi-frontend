@@ -1,6 +1,10 @@
 import { RouteProp } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { FilterInputs, RecentSearchTypes } from '@zonofi/seller-rtk-store';
+import {
+  FilterInputs,
+  RecentSearchTypes,
+  ValidateGstInResponse,
+} from '@zonofi/seller-rtk-store';
 import { DateRangeInString, RouteDataType } from '@zonofi/zono-app';
 
 /**
@@ -804,6 +808,9 @@ export type SellerActionStackNavProps<
  */
 export type BuyerToSellerStackParamList = {
   CreateCampaignScreen: undefined;
+  ValidateGSTINDetailsScreen: {
+    data: ValidateGstInResponse;
+  };
 };
 
 /**

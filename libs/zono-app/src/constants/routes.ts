@@ -81,4 +81,5 @@ export const ZONOAPPROUTES = {
   PAYMENT_DETAILS_SCREEN: 'PaymentDetailsScreen',
   PRINCIPAL_SELECTION_SCREEN: 'PrincipalSelectionScreen',
   CREATE_CAMPAIGN__SCREEN: 'CreateCampaignScreen',
+  VALIDATE_GSTIN_DETAILS_SCREEN: 'ValidateGSTINDetailsScreen',
 } as const;

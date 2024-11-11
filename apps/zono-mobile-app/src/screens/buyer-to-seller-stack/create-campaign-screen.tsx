@@ -13,6 +13,7 @@ import {
   InputKeyboardType,
   SVGS,
   GradientButton,
+  ZONOAPPROUTES,
 } from '@zonofi/zono-app';
 import { useEffect, useRef, useState } from 'react';
 import { isEmpty } from 'lodash';
@@ -63,6 +64,13 @@ export const CreateCampaignScreen: React.FC<
 
   useEffect(() => {
     if (validateGstInApiReponse.isSuccess && validateGstInApiReponse.data) {
+      //@ts-ignore
+      navigation.navigate(ZONOAPPROUTES.BUYER_TO_SELLER_STACK, {
+        screen: ZONOAPPROUTES.VALIDATE_GSTIN_DETAILS_SCREEN,
+        params: {
+          data: validateGstInApiReponse.data,
+        },
+      });
     }
     if (validateGstInApiReponse.isError) {
       setState((prevState) => ({

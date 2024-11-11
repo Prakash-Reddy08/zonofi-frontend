@@ -1058,5 +1058,8 @@
   "REGISTER_AS_SELLER_WITH_GSTIN": "We noticed you aren’t registered as a seller yet.\nPlease enter your GSTIN so we can verify your details",
   "USE_GSTIN_TO_FETCH_INFORMATION": "We use your GSTIN to fetch your business information\nand set up your seller profile.",
   "ENTER_VALID_GSTIN": "Please enter valid GSTIN",
-  "VALIDATE_GSTIN": "Validate GSTIN"
+  "VALIDATE_GSTIN": "Validate GSTIN",
+  "CONFIRM_AND_CONTINUE": "Confirm & Continue",
+  "GSTIN_VALIDATED": "GSTIN Validated",
+  "CONFIRM_GSTIN_RELATED_DETAILS": "Great! We’ve pulled your company details based on the\nGSTIN you entered. Please confirm everything is\ncorrect."
 }

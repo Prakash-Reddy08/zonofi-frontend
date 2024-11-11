@@ -1,0 +1,215 @@
+import { ScrollView, View } from 'react-native';
+import { BuyerToSellerStackNavProps } from '../../navigation';
+import {
+  Divider,
+  GradientButton,
+  SVGS,
+  Strings,
+  Text,
+  TopHeader,
+  colors,
+  globalStyles,
+} from '@zonofi/zono-app';
+import {
+  UserAddress,
+  getUserData,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
+import { isEmpty } from 'lodash';
+
+export const ValidateGSTINDetailsScreen: React.FC<
+  BuyerToSellerStackNavProps<'ValidateGSTINDetailsScreen'>
+> = ({ navigation, route }) => {
+  const { data } = route?.params;
+  const { firm_name, valid_till, address, gstin_number } = data || {};
+
+  const uerData = useAppSelector(getUserData);
+  const { firstName, mobile, email } = uerData || {};
+
+  const handleGoBack = () => {
+    if (navigation.canGoBack()) {
+      navigation.goBack();
+    }
+  };
+
+  const formatAddress = (address: UserAddress) => {
+    if (isEmpty(address)) return '';
+    const { flno, bno, bnm, st, loc, dst, stcd, pncd } = address;
+    const parts = [flno, bno, bnm, st, loc, dst, stcd].filter((part) => part);
+    const addressString = parts.join(', ');
+
+    return `${addressString} ${pncd}`;
+  };
+
+  const GSTINDetails = [
+    {
+      label: 'Firm Name',
+      value: firm_name,
+      isfirst: true,
+    },
+    {
+      label: 'Address',
+      value: formatAddress(address),
+    },
+    {
+      label: 'Valid Till',
+      value: valid_till,
+    },
+    {
+      label: 'GSTIN Number',
+      value: gstin_number,
+      islast: true,
+    },
+  ];
+
+  const OtherDetails = [
+    {
+      label: 'Seller Name',
+      value: firstName,
+      isfirst: true,
+    },
+    {
+      label: 'Zotok Seller Code',
+      value: 'N.A.',
+    },
+    {
+      label: 'Mobile  Number',
+      value: `+91${mobile?.slice(3)}`,
+    },
+    {
+      label: 'Email Id',
+      value: email,
+      islast: true,
+    },
+  ];
+
+  const allDetailsMapping = [
+    {
+      key: 0,
+      title: 'GSTIN DETAILS',
+      data: GSTINDetails,
+    },
+    {
+      key: 1,
+      title: 'OTHER DETAILS',
+      data: OtherDetails,
+    },
+  ];
+
+  return (
+    <View
+      style={[
+        globalStyles.flex1,
+        { backgroundColor: colors['lightTheme'].background },
+      ]}
+    >
+      <TopHeader
+        headerText={Strings.VALIDATE_GSTIN}
+        onGoBack={handleGoBack}
+        subHeaderText={Strings.CREATE_CAMPAIGN}
+      />
+      <Divider
+        style={[{ backgroundColor: colors['lightTheme'].grey50Opacity }]}
+      />
+      <ScrollView
+        contentContainerStyle={[globalStyles.pB80]}
+        showsVerticalScrollIndicator={false}
+      >
+        <View
+          style={[
+            globalStyles.alCentJcCenter,
+            globalStyles.mT16,
+            globalStyles.mH24,
+          ]}
+        >
+          <SVGS.Active width={60} height={63} />
+          <Text
+            style={[
+              globalStyles.ttHovesDemiBold20,
+              globalStyles.mT10,
+              { color: colors['lightTheme'].black },
+            ]}
+          >
+            {Strings.GSTIN_VALIDATED}
+          </Text>
+
+          <Text
+            style={[
+              globalStyles.ttHovesRegular14,
+              globalStyles.mT10,
+              globalStyles.mB5,
+              globalStyles.textAlignCenter,
+              { color: colors['lightTheme'].davysGrey, lineHeight: 18 },
+            ]}
+          >
+            {Strings.CONFIRM_GSTIN_RELATED_DETAILS}
+          </Text>
+        </View>
+
+        {allDetailsMapping.map((section) => (
+          <View
+            key={section.key}
+            style={[globalStyles.pH16, globalStyles.mT24]}
+          >
+            <Text
+              style={[
+                globalStyles.ttHovesDemiBold10,
+                globalStyles.mB12,
+                { color: colors.lightTheme.secondaryBlack },
+              ]}
+            >
+              {section.title}
+            </Text>
+            {section?.data.map((item, index) => (
+              <View
+                key={index}
+                style={[
+                  globalStyles.pH16,
+                  globalStyles.pB16,
+                  item.isfirst && globalStyles.pT20,
+                  item.islast && globalStyles.pB20,
+                  item.isfirst && globalStyles.borderRdTop12,
+                  item.islast && globalStyles.borderRdBottom12,
+                  { backgroundColor: colors['lightTheme'].white },
+                ]}
+              >
+                <Text
+                  style={[
+                    globalStyles.ttHovesMedium12,
+                    { color: colors['lightTheme'].textSecondary },
+                  ]}
+                >
+                  {item.label}
+                </Text>
+                <Text
+                  style={[
+                    globalStyles.ttHovesMedium14,
+                    { color: colors['lightTheme'].secondaryTextBlack },
+                  ]}
+                >
+                  {item.value}
+                </Text>
+              </View>
+            ))}
+          </View>
+        ))}
+      </ScrollView>
+      <View
+        style={[
+          globalStyles.posAbsolute,
+          globalStyles.posLeft10,
+          globalStyles.posRight10,
+          globalStyles.posBottom10,
+        ]}
+      >
+        <GradientButton
+          onPress={() => {}}
+          text={Strings.CONFIRM_AND_CONTINUE}
+          gradientColor={Object.values(colors.lightTheme.secondaryGradient)}
+          disabled={false}
+          isLoading={false}
+        />
+      </View>
+    </View>
+  );
+};

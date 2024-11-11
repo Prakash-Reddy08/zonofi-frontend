@@ -5,12 +5,12 @@ export interface ValidateGstInRequest {
 
 export interface ValidateGstInResponse {
   firm_name: string;
-  address: Address;
+  address: UserAddress;
   valid_till: string;
   gstin_number: string;
 }
 
-export interface Address {
+export interface UserAddress {
   bnm: string;
   st: string;
   loc: string;
