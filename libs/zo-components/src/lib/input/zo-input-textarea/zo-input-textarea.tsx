@@ -60,7 +60,7 @@ const Textarea = styled(BaseTextareaAutosize)(
   `
 );
 
-const InputTextArea = (props: InputTextAreaProps) => {
+export const ZoInputTextArea = (props: InputTextAreaProps) => {
   const { onChange, inputTextAreaStyle, placeholder, maxRows, value, title } =
     props;
   const { theme } = useContext(ThemeContext);
@@ -102,5 +102,3 @@ const InputTextArea = (props: InputTextAreaProps) => {
     </div>
   );
 };
-
-export default InputTextArea;

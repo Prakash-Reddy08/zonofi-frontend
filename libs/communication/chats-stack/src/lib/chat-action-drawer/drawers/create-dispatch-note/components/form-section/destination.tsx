@@ -1,13 +1,13 @@
 import React, { useContext, useEffect, useState } from 'react';
 import getString from '../getString';
-import { SwitchComponent } from '@zonofi/zo-components';
+import { ZoSwitch } from '@zonofi/zo-components';
 import {
   InputText,
   pincodeValidateWhileTyping,
   SHARED_SVGS,
   ThemeContext,
 } from '@zonofi/shared';
-import { InputTextArea } from '@zonofi/zo-components';
+import { ZoInputTextArea } from '@zonofi/zo-components';
 import { DispatchNoteState } from '../../create-dispatch-note';
 
 interface DestinationProps {
@@ -73,7 +73,7 @@ const Destination = (props: DestinationProps) => {
   return (
     <div className="dispatch-note-from">
       <div className="dispatch-note-switch-title">
-        <SwitchComponent
+        <ZoSwitch
           checked={showDestination}
           onClick={() => {
             setDestination(!showDestination);
@@ -143,7 +143,7 @@ const Destination = (props: DestinationProps) => {
             }}
           >
             {getImageIcon(SHARED_SVGS.Location, '0px')}
-            <InputTextArea
+            <ZoInputTextArea
               placeholder="Please Provide Address"
               maxRows={1}
               value={dispatchNoteData.fullAddress}

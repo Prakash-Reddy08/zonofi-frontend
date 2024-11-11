@@ -1,6 +1,6 @@
 import React, { useContext, useState } from 'react';
 import getString from '../getString';
-import { DatePickers } from '@zonofi/zo-components';
+import { ZoDatePicker } from '@zonofi/zo-components';
 import {
   InputText,
   onlyDigits,
@@ -93,7 +93,7 @@ const DispatchDetails: React.FC<DispatchDetailsProps> = (props) => {
       ) : (
         <>
           {getString({ text: 'Select the dispatch date*', fontSize: '12px' })}
-          <DatePickers
+          <ZoDatePicker
             label={''}
             disablePast
             onChange={(val) => {

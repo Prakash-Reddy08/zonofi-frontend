@@ -6,7 +6,7 @@ import {
   SHARED_SVGS,
   ThemeContext,
 } from '@zonofi/shared';
-import { SwitchComponent } from '@zonofi/zo-components';
+import { ZoSwitch } from '@zonofi/zo-components';
 import { DispatchNoteState } from '../../create-dispatch-note';
 
 interface TransporterVehicleDetailsProps {
@@ -123,7 +123,7 @@ const TransporterVehicleDetails = (props: TransporterVehicleDetailsProps) => {
   return (
     <div className="dispatch-note-from">
       <div className="dispatch-note-switch-title">
-        <SwitchComponent
+        <ZoSwitch
           checked={showTransporterVehicleDetails}
           onClick={() => {
             setTransporterVehicleDetails(!showTransporterVehicleDetails);

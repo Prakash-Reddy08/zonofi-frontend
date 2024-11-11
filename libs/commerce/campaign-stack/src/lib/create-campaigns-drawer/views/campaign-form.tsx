@@ -1,6 +1,6 @@
 import React from 'react';
 import { ImageUpload } from './image-upload';
-import { GetString, InputTextArea } from '@zonofi/zo-components';
+import { GetString, ZoInputTextArea } from '@zonofi/zo-components';
 import { InputText, SHARED_SVGS } from '@zonofi/shared';
 import { Radio } from '@mui/material';
 import { useUploadImage } from '../hooks/useUploadImg';
@@ -51,7 +51,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
               onChange: (e) => onChange('campaignName', e.target.value),
             }}
           />
-          <InputTextArea
+          <ZoInputTextArea
             title="Description*"
             placeholder="Enter"
             value={campaignData.campaignDescription}

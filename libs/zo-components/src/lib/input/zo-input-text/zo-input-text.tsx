@@ -13,7 +13,7 @@ import React, {
     useState,
 } from 'react';
 import { ThemeContext } from '@zonofi/shared';
-import './inputText.scss';
+import './zo-input-text.scss';
 import InfoIcon from '@mui/icons-material/Info';
 import { borderRadius, color } from '@mui/system';
 import { SHARED_SVGS } from '@zonofi/shared';
@@ -146,7 +146,7 @@ export interface InputTextProps {
     borderColor?: string;
 }
 
-export const InputText: React.FC<InputTextProps> = ({
+export const ZoInputText: React.FC<InputTextProps> = ({
     label,
     value,
     startAdornment,
