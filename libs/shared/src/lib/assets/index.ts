@@ -254,6 +254,7 @@ import { ReactComponent as CampaignIcon } from './svgs/campaign1.svg';
 import { ReactComponent as ApprovalIcon } from './svgs/approval-icon.svg';
 import { ReactComponent as OutlineWarning } from './svgs/outlined-warning.svg';
 import MertricsIcon from './svgs/metrics-icon.svg';
+import ClickIcon from './svgs/click.svg';
 import KPIIcon from './svgs/kpi.svg';
 import PinnedIcon from './svgs/pinned.svg';
 import UnPinnedIcon from './svgs/un-pinned.svg';
@@ -267,6 +268,7 @@ export const SHARED_PNGS = {
 };
 
 export const SHARED_SVGS = {
+  ClickIcon: ClickIcon,
   RoiIcon: RoiIcon,
   DownArrowBlue: DownArrowBlue,
   ListView: ListView,

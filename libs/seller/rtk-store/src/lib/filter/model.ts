@@ -181,6 +181,7 @@ export enum EpochScreenType {
   ORDERLIST = 'ORDER LIST',
   INVOICELIST = 'INVOICE LIST',
   SALES_TEAM_ACTIVITY = 'SALES TEAM ACTIVITY',
+  CAMPAIGN_DETAIL = 'CAMPAIGN DETAIL'
 }
 
 export interface Epoch {
