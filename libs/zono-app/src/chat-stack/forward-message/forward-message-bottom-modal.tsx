@@ -13,7 +13,7 @@ import {
   RecentSearchTypes,
   dispatch,
   getGroupThreads,
-  getIssueThreads,
+  getAllIssueThreads,
   getSearchKey,
   updateSearchKey,
 } from '@zonofi/seller-rtk-store';
@@ -63,7 +63,7 @@ export const ForwardMessageBottomModal = forwardRef(
     const [fetchCustomers, customersResponse] =
       useLazyGetCustomerListSearchQuery();
     const { type: channelType } = currentChannel || {};
-    const issueThreads = useAppSelector(getIssueThreads);
+    const issueThreads = useAppSelector(getAllIssueThreads);
     const groupThreads = useAppSelector(getGroupThreads);
     const threadList = Object.values({ ...issueThreads, ...groupThreads })
       .filter(

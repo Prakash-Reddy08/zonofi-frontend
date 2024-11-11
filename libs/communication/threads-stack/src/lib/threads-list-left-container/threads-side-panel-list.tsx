@@ -9,13 +9,13 @@ import {
   upsertChannel,
   useAppSelector,
   ChannelDetails,
-  IssueStatus,
   ChannelTypeEnum,
   getCustomerThreads,
   getIssueThreads,
   getGroupThreads,
   getAppliedThreadsFilter,
   store,
+  getClosedIssueThreads,
 } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import { useGetAllChannelsMetaData } from '@zonofi/chats-common';
@@ -28,7 +28,7 @@ interface ThreadsSidePanelListProps {
 export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
   isArchivedShow = false,
 }) => {
-  const workspaceId = useAppSelector(getWorkspaceId);
+  const workspaceId = getWorkspaceId(store.getState());
   const appliedFilters = useAppSelector(getAppliedThreadsFilter);
   const sellerWorkspaceId = useAppSelector(
     getSelectedPrincipalAccount
@@ -51,17 +51,9 @@ export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
   }, [channelMetadata, unReadMessagesCount]);
 
   const customerThreads = Object.values(getCustomerThreads(store.getState()));
-  const allIssueThreads = Object.values(getIssueThreads(store.getState()));
-  const issueThreads = useMemo(
-    () =>
-      allIssueThreads.filter(
-        (thread) =>
-          thread.issueStatus !== IssueStatus.CLOSED ||
-          (thread.unreadCount || 0) > 0
-      ),
-    [allIssueThreads]
-  );
+  const issueThreads = Object.values(getIssueThreads(store.getState()));
   const groupThreads = Object.values(getGroupThreads(store.getState()));
+  const closedIssues = Object.values(getClosedIssueThreads(store.getState()));
   const threadTabNavigationValue = useAppSelector(getThreadTabNavigationValue);
 
   const threadDataMap: Partial<Record<ChannelTypeEnum, ChannelDetails[]>> =
@@ -93,9 +85,7 @@ export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
 
   const dataToDisplay = useMemo(() => {
     if (isArchivedShow) {
-      return allIssueThreads?.filter(
-        (x) => x.issueStatus === IssueStatus.CLOSED
-      );
+      return closedIssues;
     }
     if (appliedFilters?.filteredChannels?.length !== 0) {
       return threadData?.filter((i) =>
@@ -106,7 +96,7 @@ export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
   }, [
     isArchivedShow,
     threadData,
-    allIssueThreads,
+    closedIssues,
     appliedFilters?.filteredChannels,
   ]);
 

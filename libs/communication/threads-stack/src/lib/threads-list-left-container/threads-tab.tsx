@@ -110,6 +110,11 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({
     [tab?.unreadCount]
   );
 
+  const moreThreadTags = useMemo(
+    () => (tab?.threadTags || [])?.slice(2),
+    [tab?.threadTags]
+  );
+
   return (
     <div
       onClick={onPress}
@@ -195,7 +200,9 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({
               {(tab.threadTags || []).slice(0, 2).map((item, index) => (
                 <ThreadTag {...item} key={index} />
               ))}
-              <MoreThreadsTags tags={(tab.threadTags || []).slice(2)} />
+              {moreThreadTags?.length > 0 && (
+                <MoreThreadsTags tags={moreThreadTags} />
+              )}
             </div>
           )}
         </div>

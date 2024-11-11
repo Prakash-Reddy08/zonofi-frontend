@@ -1,5 +1,4 @@
 import React, { useEffect, useMemo } from 'react';
-import { ThemeContext } from '@zonofi/shared';
 import { ConversationView } from '../../conversation/conversation-view';
 import { ThreadsListLeftContainer } from '@zonofi/comms-threads-stack';
 import {
@@ -33,7 +32,6 @@ import {
 import _ from 'lodash';
 
 export const ThreadsListScreen: React.FC = () => {
-  const { theme } = React.useContext(ThemeContext);
   const [detailsDrawerState, setDetailsDrawerState] = React.useState(false);
   const channel = useAppSelector(getCurrentChannelId);
   const actionDrawer = useAppSelector(getChatActionDrawer);
@@ -60,15 +58,6 @@ export const ThreadsListScreen: React.FC = () => {
   };
 
   const actionToastData = useAppSelector(getActionToastData);
-
-  useEffect(() => {
-    //  updating root css variables value  as per env
-    document.documentElement.style.setProperty(
-      '--chat--light__hover--1',
-      theme.secondary
-    );
-    // setDetailsDrawer(true);
-  }, []);
 
   useEffect(() => {
     if (paramChannelId) {
