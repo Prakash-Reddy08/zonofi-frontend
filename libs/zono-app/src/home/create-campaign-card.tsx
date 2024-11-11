@@ -24,7 +24,7 @@ export const CreateCampaignCard: React.FC<CreateCampaignCardProps> = ({
         { backgroundColor: colors.lightTheme.white },
       ]}
     >
-      <View style={globalStyles.mT10}>
+      <View style={[globalStyles.mT10]}>
         <Text
           style={[
             globalStyles.ttHovesDemiBold16,
