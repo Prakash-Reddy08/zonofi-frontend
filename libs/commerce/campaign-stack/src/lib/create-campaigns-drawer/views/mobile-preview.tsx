@@ -1,6 +1,6 @@
 import { ChatMobileLayout } from '@zonofi/communication-chats-stack';
 import { getWorkspace, useAppSelector } from '@zonofi/seller-rtk-store';
-import { GetString } from '@zonofi/ui-components';
+import { GetString } from '@zonofi/zo-components';
 import React from 'react';
 import { CampaignDataProps } from '../CreateCampaignsDrawer';
 

@@ -123,6 +123,8 @@ import Message from './svgs/message.svg';
 import Minus from './svgs/minus.svg';
 import AddMember from './svgs/add-member.svg';
 import Info from './svgs/info.svg';
+import InputInfo from './svgs/InputInfo.svg';
+import InputInfoError from './svgs/InputInfo_error.svg';
 import ArrowRight from './svgs/arrow-right.svg';
 import ArrowLeft from './svgs/arrow-left.svg';
 import ArrowDown from './svgs/arrow-up.svg';
@@ -465,6 +467,8 @@ export const SHARED_SVGS = {
   Minus,
   AddMember,
   Info,
+  InputInfo,
+  InputInfoError,
   ArrowRight,
   ArrowLeft,
   LeftArrow,

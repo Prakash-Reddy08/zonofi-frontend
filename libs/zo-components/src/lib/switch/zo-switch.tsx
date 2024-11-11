@@ -7,7 +7,7 @@ interface SwitchComponentProps {
   onClick: () => void;
 }
 
-const SwitchComponent = (props: SwitchComponentProps) => {
+export const ZoSwitch = (props: SwitchComponentProps) => {
   const { onClick, checked } = props;
   const AntSwitch = styled(Switch)(({ theme }) => ({
     width: 28,
@@ -65,5 +65,3 @@ const SwitchComponent = (props: SwitchComponentProps) => {
     />
   );
 };
-
-export default SwitchComponent;

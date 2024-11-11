@@ -1,4 +1,4 @@
-import { GetString } from '@zonofi/ui-components';
+import { GetString } from '@zonofi/zo-components';
 import React, { useState } from 'react';
 import { Analytics } from '../views/analytics';
 

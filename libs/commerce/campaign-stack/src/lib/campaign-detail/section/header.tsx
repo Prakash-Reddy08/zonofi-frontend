@@ -1,6 +1,6 @@
 import { Button } from '@mui/material';
 import { CFA_COMMERCE_APP_ROUTES, SHARED_SVGS } from '@zonofi/shared';
-import { GetStatus, GetString } from '@zonofi/ui-components';
+import { GetStatus, GetString } from '@zonofi/zo-components';
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 
