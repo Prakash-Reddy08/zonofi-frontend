@@ -4,7 +4,10 @@ import { CampaignDetailHeader } from './section/header';
 import { CampaignInformation } from './views/campaign-details-info';
 import { CampaignAnalytics } from './section/campaign-analytics';
 import { CustomerProductList } from './section/customer-product-list';
+import { useCampaignDetail } from './hooks/useCampaignDetail';
 export const CampaignDetail = () => {
+  const { getCampaignDetailsResponse } =
+    useCampaignDetail();
   return (
     <div className="campaign-detail">
       <CampaignDetailHeader />
