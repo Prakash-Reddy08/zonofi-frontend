@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import getString from '../getString';
-import { SwitchComponent } from '@zonofi/ui-components';
-import { InputTextArea } from '@zonofi/ui-components';
+import { SwitchComponent } from '@zonofi/zo-components';
+import { InputTextArea } from '@zonofi/zo-components';
 import { DispatchNoteState } from '../../create-dispatch-note';
 
 interface TermsOfDeliveryProps {

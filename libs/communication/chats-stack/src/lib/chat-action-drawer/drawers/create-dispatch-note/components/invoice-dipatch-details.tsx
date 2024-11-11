@@ -1,7 +1,7 @@
 import React, { useContext, useEffect } from 'react';
 import getString from './getString';
-import { SwitchComponent } from '@zonofi/ui-components';
-import { DatePickers } from '@zonofi/ui-components';
+import { SwitchComponent } from '@zonofi/zo-components';
+import { DatePickers } from '@zonofi/zo-components';
 import {
   InputText,
   onlyDigits,

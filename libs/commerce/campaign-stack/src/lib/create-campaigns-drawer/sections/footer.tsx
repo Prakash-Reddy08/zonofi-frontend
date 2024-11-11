@@ -1,4 +1,4 @@
-import { DualButton, GetString } from '@zonofi/ui-components';
+import { DualButton, GetString } from '@zonofi/zo-components';
 import React from 'react';
 import { CampaignDataProps } from '../CreateCampaignsDrawer';
 import { isEmpty } from 'lodash';

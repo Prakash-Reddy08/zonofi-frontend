@@ -3,7 +3,7 @@ import { CampaignHeader } from './sections/header';
 import { Campaign } from './sections/campaign';
 import { CampaignFooter } from './sections/footer';
 import './create-campaign-drawer.scss';
-import { DrawerWrapperNew } from '@zonofi/ui-components';
+import { DrawerWrapperNew } from '@zonofi/zo-components';
 import { useCreateCampaign } from './hooks/useCreateCampaign';
 import { SuccessModal, WarningModal } from '@zonofi/shared';
 

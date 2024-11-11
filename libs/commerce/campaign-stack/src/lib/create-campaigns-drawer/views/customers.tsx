@@ -8,7 +8,7 @@ import {
 import React from 'react';
 import { useCustomersList } from '../hooks/useCustomersList';
 import { CampaignDataProps } from '../CreateCampaignsDrawer';
-import { GetStatus, GetString } from '@zonofi/ui-components';
+import { GetStatus, GetString } from '@zonofi/zo-components';
 import { EmptyView } from '@zonofi/commerce-design-system';
 
 interface CustomersListProps {

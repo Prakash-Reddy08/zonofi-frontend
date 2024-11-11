@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { campaignConfig } from '../config/campaign';
-import { KebabMenuProps } from '@zonofi/ui-components';
+import { KebabMenuProps } from '@zonofi/zo-components';
 import { SHARED_SVGS } from '@zonofi/shared';
 
 import {

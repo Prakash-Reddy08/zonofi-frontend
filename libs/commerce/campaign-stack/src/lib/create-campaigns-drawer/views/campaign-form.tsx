@@ -1,6 +1,6 @@
 import React from 'react';
 import { ImageUpload } from './image-upload';
-import { GetString, InputTextArea } from '@zonofi/ui-components';
+import { GetString, InputTextArea } from '@zonofi/zo-components';
 import { InputText, SHARED_SVGS } from '@zonofi/shared';
 import { Radio } from '@mui/material';
 import { useUploadImage } from '../hooks/useUploadImg';

@@ -1,6 +1,6 @@
 import React, { useContext, useState } from 'react';
 import getString from '../getString';
-import { DatePickers } from '@zonofi/ui-components';
+import { DatePickers } from '@zonofi/zo-components';
 import {
   InputText,
   onlyDigits,

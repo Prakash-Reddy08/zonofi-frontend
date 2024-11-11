@@ -6,7 +6,7 @@ import {
   SHARED_SVGS,
   ThemeContext,
 } from '@zonofi/shared';
-import { SwitchComponent } from '@zonofi/ui-components';
+import { SwitchComponent } from '@zonofi/zo-components';
 import { DispatchNoteState } from '../../create-dispatch-note';
 
 interface TransporterVehicleDetailsProps {

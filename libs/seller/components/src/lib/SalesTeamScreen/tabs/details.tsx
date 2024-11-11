@@ -1,7 +1,7 @@
 import { InputText, ThemeContext } from '@zonofi/shared';
 import React, { useContext } from 'react';
 import { useDetails } from '../hooks/useDetails';
-import { DualButton, MultiSelect, GetString } from '@zonofi/ui-components';
+import { DualButton, MultiSelect, GetString } from '@zonofi/zo-components';
 import { SalesManData } from '../hooks/useSalesManagementTabs';
 import { isEmpty } from 'lodash';
 import { Toast } from '@zonofi/seller-design-system';

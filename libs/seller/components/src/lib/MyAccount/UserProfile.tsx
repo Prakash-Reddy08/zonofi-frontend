@@ -18,7 +18,7 @@ import { AddressErrorMsg } from './FirmAddress';
 import _ from 'lodash';
 // import { InputText } from '@zonofi/shared';
 // import { InputText } from '../../../../../ui-components/src/lib/Inputs/InputText'
-import { InputText } from '@zonofi/ui-components'
+import { InputText } from '@zonofi/zo-components'
 import { SVGS } from '../Assets';
 
 export interface UserDetails {
