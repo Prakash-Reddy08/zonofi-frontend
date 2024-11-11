@@ -83,6 +83,7 @@ const defaultProductBody = {
       packSize: 1,
     },
   ],
+  categories: [],
   // divisionCFACodes: [
   //   {
   //     divisionCode: 'Division 69',
