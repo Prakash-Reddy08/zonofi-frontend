@@ -352,11 +352,11 @@ export const ConversationView: React.FC<ConversationProps> = ({
       toastType: ToastType.ERROR,
       msg: `${channelName || 'Customer'} is Locked`,
       title: `Error`,
+
     });
   };
 
   const [assignTeamPop, setAssignTeamPop] = useState(false);
- 
 
   const unreadIssuesCount = useMemo(() => {
     return selectedCustomerIssueThread?.reduce((acc, item) => {
@@ -411,22 +411,31 @@ export const ConversationView: React.FC<ConversationProps> = ({
                   width: '189px',
                   height: '32px',
                   padding: '6px 12px',
-                  color: '#32A7E8',
-                  background: '#EBF6FD',
+                  color: '#EBF6FD',
                   borderRadius: 4,
                   marginLeft: 8,
-                  border: '1px solid',
+                  background: assignTeamPop ? '#EBF6FD' : 'none',
+                  border: '1px solid #32A7E8',
                   display: 'flex',
                   justifyContent: 'center',
                   alignContent: 'center',
                   gap: 4,
+                  boxShadow: assignTeamPop ? '0px 4px 6px #A7D9F5' : 'none',
                 }}
                 onClick={() => {
                   setAssignTeamPop(!assignTeamPop);
                 }}
               >
-                <span>Assign Team Member</span>
-                <img src={SHARED_SVGS?.BlueArrowDown} alt="" />
+                <span style={{ color: '#32A7E8', fontSize: 14 }}>
+                  Assign Team Member
+                </span>
+                <img
+                  src={SHARED_SVGS?.BlueArrowDown}
+                  alt=""
+                  width={20}
+                  height={20}
+                  style={{ paddingLeft: '2.5px' }}
+                />
               </button>
 
               {assignTeamPop && (
@@ -440,16 +449,25 @@ export const ConversationView: React.FC<ConversationProps> = ({
                     background: '#FFFFFF',
                     position: 'fixed',
                     top: '70px',
-                     
-                    right:'20px',
+
+                    right: '20px',
                     borderRadius: '8px',
 
                     zIndex: 1000,
-                   
                   }}
                 >
                   <div>
-                    <span>Assign team member</span>
+                    <span
+                      style={{
+                        fontFamily: 'Segoe-UI',
+                        fontWeight: 600,
+                        fontSize: '12px',
+                        lineHeight: '12px',
+                        color: '#000000',
+                      }}
+                    >
+                      Assign team member
+                    </span>
                     <HeaderAssignTeamMember />
                   </div>
                 </div>
