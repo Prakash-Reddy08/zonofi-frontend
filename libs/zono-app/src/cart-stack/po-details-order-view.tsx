@@ -1,3 +1,5 @@
+import React, { useEffect, useMemo } from 'react';
+import { ScrollView, TouchableOpacity, View } from 'react-native';
 import {
   POLines,
   PoFile,
@@ -7,9 +9,11 @@ import {
   getActivePoOrderFiles,
   getCurrentPOFile,
   getSelectedPrincipalAccount,
+  getUserData,
   store,
   updateSelectedPos,
   useAppSelector,
+  useGetLoggedInUserType,
   useGetTrackPODetailsMutation,
 } from '@zonofi/seller-rtk-store';
 import {
@@ -18,6 +22,7 @@ import {
   CartScreenModalGroup,
   CartScreenModalGroupRefObject,
   HeaderWithSub,
+  InviteUserType,
   PoFileTemplateStatus,
   PoProductsList,
   SVGS,
@@ -28,12 +33,11 @@ import {
   globalStyles,
 } from '@zonofi/zono-app';
 import _, { startCase } from 'lodash';
-import React, { useEffect, useMemo } from 'react';
-import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { getFormattedAmount } from '@zonofi/common';
 import { useNavigation } from '@react-navigation/native';
 import moment from 'moment';
+import { Text } from '../common';
 
 export const PoDetails: React.FC<{
   poId: string;
@@ -44,7 +48,10 @@ export const PoDetails: React.FC<{
   const allPoFiles = getActivePoOrderFiles(store.getState());
   const cartScreenModalGroupRef =
     React.useRef<CartScreenModalGroupRefObject>(null);
-
+  const userData = useAppSelector(getUserData);
+  const isSales = useGetLoggedInUserType() === InviteUserType.SALES_LOWER;
+  const isNotShowCartCheckoutButton =
+    userData?.workspaceRoles?.[0] === 'member' && isSales;
   const onDeletePoFile = (id: string) => {
     cartScreenModalGroupRef?.current?.onDeletePoFile(id);
   };
@@ -89,14 +96,21 @@ export const PoDetails: React.FC<{
 
   return (
     <>
-      <ScrollView contentContainerStyle={[globalStyles.pB120]}>
-        <ScrollView nestedScrollEnabled style={[globalStyles.mH12]}>
+      <ScrollView
+        contentContainerStyle={[
+          !isNotShowCartCheckoutButton ? globalStyles.pB80 : globalStyles.pB120,
+        ]}
+      >
+        <ScrollView
+          nestedScrollEnabled
+          style={[globalStyles.mH12, globalStyles.pB50]}
+        >
           {!_.isNil(foundPoDetail) && (
             <View
               style={[
                 globalStyles.flex1,
                 globalStyles.borderRd8,
-                globalStyles.pH16,
+                globalStyles.pH12,
                 { backgroundColor: colors['lightTheme'].secondary },
               ]}
             >
@@ -134,10 +148,12 @@ export const PoDetails: React.FC<{
         />
         <Toast />
       </ScrollView>
-      <CartPoDetailsCheckoutButton
-        onPress={onCheckoutPress}
-        total={Number(poFile?.totalWithTax) || 0}
-      />
+      {!isNotShowCartCheckoutButton && (
+        <CartPoDetailsCheckoutButton
+          onPress={onCheckoutPress}
+          total={Number(poFile?.totalWithTax) || 0}
+        />
+      )}
     </>
   );
 };

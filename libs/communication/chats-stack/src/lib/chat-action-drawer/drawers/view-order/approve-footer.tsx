@@ -1,4 +1,4 @@
-import { COMMS_SVGS } from '@zonofi/communication-components';
+import { COMMS_SVGS } from '../../../assets';
 import {
   DiscountType,
   UpdateOrderRequest,
@@ -16,7 +16,7 @@ import {
   MultiToastType,
   actionToastContent,
 } from '@zonofi/seller-rtk-store';
-import { ThemeContext } from '@zonofi/shared';
+import { ThemeContext, SHARED_SVGS } from '@zonofi/shared';
 import { OrderLevelDiscount } from '@zonofi/seller-design-system';
 import _ from 'lodash';
 import React, { useEffect, useRef, useState } from 'react';
@@ -31,6 +31,7 @@ interface ApproveFooterProps {
   skuCount: number;
   customerId: string;
   orderId: string;
+  poFileId: string;
   onClose: () => void;
   notifyToBuyerFlag: boolean;
   highlightBtn: 'approve' | 'notify' | undefined;
@@ -64,6 +65,7 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
   onOrderAccept,
   isZoAIScreen,
   editOrderInParentDrawer,
+  poFileId,
 }) => {
   const { theme } = React.useContext(ThemeContext);
 
@@ -102,18 +104,10 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
 
   const handleNotifyToBuyer = () => {
     if (notifyToBuyerFlag) {
-      if (_.isNaN(Number(orderId))) {
-        notifyToBuyer({
-          sellerWorkspaceId:
-            selectedPrincipal?.principalWorkspaceId || workspaceId,
-          poFileId: orderId?.toString(),
-        });
-      } else {
-        notifyToBuyer({
-          sellerWorkspaceId: workspaceId,
-          poFileId: orderId?.toString(),
-        });
-      }
+      notifyToBuyer({
+        sellerWorkspaceId: workspaceId,
+        poFileId: poFileId,
+      });
     }
   };
 
@@ -189,8 +183,11 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
   const loggedInUserType = useGetLoggedInUserType();
 
   const isUserAllowedToEditDiscount =
-    useGetIsUserPermitted(['order_write', 'sales_order_write']) &&
+    useGetIsUserPermitted(['sales_order_price_edit']) &&
     loggedInUserType !== 'distributor';
+  const isUserAllowedToAcceptOrder = useGetIsUserPermitted([
+    'sales_order_accept',
+  ]);
 
   return (
     <footer>
@@ -211,7 +208,7 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
                 lines: [
                   {
                     productVariantId: lineData.lines[0]?.productVariantId,
-                    quantity: lineData.lines[0]?.quantity?.toString(),
+                    quantity: lineData.lines[0]?.quantity,
                   },
                 ],
                 discount: payload.discount,
@@ -270,34 +267,36 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
                 ...theme.fontConfig.regular,
                 color: theme.text.primary,
 
-                fontSize: 10,
+                fontSize: 12,
                 marginLeft: 4,
               }}
             >
               Net Order Value
             </span>
           </span>
-          <span>
-            <span
-              style={{
-                ...theme.fontConfig.semiBold,
-                color: '#2ABB7F',
-
-                fontSize: 10,
-                fontStyle: 'italic',
-              }}
-            >
-              {`₹${orderSummaryDetails?.schemeSavings?.toLocaleString() || 0} 
+          <span style={{ lineHeight: '10px', paddingBottom: '5px' }}>
+            {orderSummaryDetails.schemeSavings > 0 && (
+              <span
+                style={{
+                  ...theme.fontConfig.regular,
+                  color: '#2ABB7F',
+                  fontWeight: 600,
+                  fontSize: 12,
+                  fontStyle: 'italic',
+                }}
+              >
+                {`₹${orderSummaryDetails?.schemeSavings?.toLocaleString() || 0} 
                  Scheme Savings •`}
-            </span>
+              </span>
+            )}
 
             {isUserAllowedToEditDiscount && (
               <button
                 style={{
                   color: '#0067FF',
-                  ...theme.fontConfig.semiBold,
+                  ...theme.fontConfig.regular,
 
-                  fontSize: 10,
+                  fontSize: 12,
                 }}
                 onClick={(e) => {
                   handleClick(e);
@@ -305,7 +304,12 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
                   //  setOpenDiscountPopup(true);
                 }}
               >
-                + Add discount
+                <img
+                  src={SHARED_SVGS.PlusIcon}
+                  style={{ marginRight: 2 }}
+                  alt=""
+                />
+                Add discount
               </button>
             )}
           </span>
@@ -316,36 +320,38 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
         <COMMS_SVGS.CloseCross />
         Reject
       </button> */}
-        <button
-          style={{
-            backgroundColor: 'white',
-            color: '#4481B4',
-            borderRadius: 16,
-            border: '1px solid #4481B4',
-            borderWidth: highlightBtn === 'approve' ? 2 : 1,
-            padding: highlightBtn === 'approve' ? 7 : 8,
-            boxShadow:
-              highlightBtn === 'approve'
-                ? '#4481b4c2 0px 0px 10px 1px'
-                : 'none',
-          }}
-          onClick={handleApprove}
-          ref={approveBtnRef}
-          onKeyDown={(e) => keyboardHandler(-1, false, e, true)}
-          className="comms-font-size-regular"
-        >
-          <COMMS_SVGS.DoneTick style={{ width: 16, height: 12 }} />
-          Accept
-        </button>
+        {isUserAllowedToAcceptOrder && (
+          <button
+            style={{
+              backgroundColor: 'rgb(52, 167, 232)',
+              color: '#FFFFFF',
+              borderRadius: 44,
+              border: '1px solid rgb(52, 167, 232)',
+              borderWidth: highlightBtn === 'approve' ? 2 : 1,
+              padding: highlightBtn === 'approve' ? 7 : 8,
+              boxShadow:
+                highlightBtn === 'approve'
+                  ? '#4481b4c2 0px 0px 10px 1px'
+                  : 'none',
+            }}
+            onClick={handleApprove}
+            ref={approveBtnRef}
+            onKeyDown={(e) => keyboardHandler(-1, false, e, true)}
+            className="comms-font-size-regular"
+          >
+            <COMMS_SVGS.DoneTick style={{ width: 16, height: 12 }} />
+            Accept
+          </button>
+        )}
         {showNotify ? (
           <button
             style={{
-              backgroundColor: notifyToBuyerFlag ? '#4481B4' : 'grey',
-              borderRadius: 16,
+              backgroundColor: notifyToBuyerFlag ? 'rgb(52, 167, 232)' : 'grey',
+              borderRadius: 44,
               color: '#FFFFFF',
               cursor: notifyToBuyerFlag ? 'pointer' : 'not-allowed',
               border: notifyToBuyerFlag
-                ? '1px solid #4481B4'
+                ? '1px solid rgb(52, 167, 232)'
                 : '1px solid grey',
               borderWidth: highlightBtn === 'notify' ? 2 : 1,
               padding: highlightBtn === 'notify' ? 7 : 8,

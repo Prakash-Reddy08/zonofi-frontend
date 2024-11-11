@@ -1,7 +1,6 @@
 import React from 'react';
 import {
   TouchableOpacity,
-  Text,
   ActivityIndicator,
   StyleProp,
   ViewStyle,
@@ -10,8 +9,7 @@ import {
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { colors, globalStyles } from '../styles';
-import UltimateConfig from 'react-native-ultimate-config';
-import { AppName } from '../types';
+import { Text } from './text';
 
 interface GradientButtonProps {
   onPress: () => void;
@@ -22,6 +20,7 @@ interface GradientButtonProps {
   gradientColor?: string[];
   containerStyle?: StyleProp<ViewStyle>;
   textStyle?: StyleProp<TextStyle>;
+  loaderStyle?: StyleProp<ViewStyle>;
 }
 
 export const GradientButton: React.FC<GradientButtonProps> = ({
@@ -40,12 +39,14 @@ export const GradientButton: React.FC<GradientButtonProps> = ({
     globalStyles.ttHovesDemiBold16,
     { color: colors['lightTheme'].textTertiary },
   ],
+  loaderStyle,
 }) => {
   return (
     <TouchableOpacity
       onPress={onPress}
       disabled={disabled}
       style={[globalStyles.alignSelfStretch, { opacity: disabled ? 0.6 : 1 }]}
+      activeOpacity={0.7}
     >
       <LinearGradient
         colors={gradientColor}
@@ -58,6 +59,7 @@ export const GradientButton: React.FC<GradientButtonProps> = ({
           <ActivityIndicator
             size={'small'}
             color={colors['lightTheme'].white}
+            style={loaderStyle}
           />
         ) : (
           <View style={[globalStyles.flexRowAlCenter]}>

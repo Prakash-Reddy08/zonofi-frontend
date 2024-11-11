@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { DateRange } from '../types';
+import React, { useCallback, useEffect, useState } from 'react';
+import { DateRangeInString } from '../types';
 import { usePagination } from '../helpers';
 import {
   Invoice,
@@ -14,6 +14,7 @@ import {
   updateSelectedInvoiceStatus,
   dispatch,
   getSelectedInvoiceStatus,
+  clearAppliedFilter,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { isEmpty } from 'lodash';
@@ -23,16 +24,18 @@ import {
   RefreshControl,
   TouchableOpacity,
   View,
-  Text,
 } from 'react-native';
 import { InvoiceInfoCard } from './invoice-info-card';
-import { EmptyStateView, ListShimmerLoader } from '../common';
+import { EmptyStateView, ListShimmerLoader, Text } from '../common';
 import { SVGS } from '../assets';
 import { FlashList } from '@shopify/flash-list/src';
 import { ScrollView } from 'react-native';
+import { useFocusEffect } from '@react-navigation/native';
+import { ZONOAPPROUTES } from '../constants';
+import { useNavigation } from '@react-navigation/native';
 
 interface InvoiceViewProps {
-  dateRange: DateRange;
+  dateRange: DateRangeInString;
   paddingTop?: number;
   screen?: string;
 }
@@ -51,6 +54,7 @@ export const InvoiceView: React.FC<InvoiceViewProps> = ({
     }, 2000);
   }, []);
 
+  const navigation = useNavigation();
   const { paginate, config, pageNo, nextPage, resetPageNo } = usePagination();
   const [loading, setLoading] = useState(false);
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
@@ -62,7 +66,7 @@ export const InvoiceView: React.FC<InvoiceViewProps> = ({
 
   const selectedInvoiceStatus = useAppSelector(getSelectedInvoiceStatus);
 
-  const [invoiceList, setInvoiceList] = useState<Invoice[]>();
+  const [invoiceList, setInvoiceList] = useState<Invoice[]>([]);
 
   const invoiceStatusTypes = [
     { id: '', value: 'All' },
@@ -91,17 +95,19 @@ export const InvoiceView: React.FC<InvoiceViewProps> = ({
 
   useEffect(() => {
     setLoading(true);
-    const invoiceStatusFilter = getSelectedFilterIds(
-      appliedFilters,
-      ListInputItemOptions.invoiceStatus
-    );
-
     const inviteIdFilter = getSelectedFilterIds(
       appliedFilters,
       ListInputItemOptions.cfaPrincipalCustomers
     );
+    const invoiceStatusFilterId = getSelectedFilterIds(
+      appliedFilters,
+      ListInputItemOptions.invoiceStatus
+    )?.[0];
 
-    fetchInvoiceList(selectedInvoiceStatus.id, inviteIdFilter);
+    fetchInvoiceList(
+      selectedInvoiceStatus.id || invoiceStatusFilterId,
+      inviteIdFilter
+    );
   }, [dateRange, appliedFilters, pageNo, selectedInvoiceStatus]);
 
   const fetchInvoiceList = (
@@ -116,8 +122,10 @@ export const InvoiceView: React.FC<InvoiceViewProps> = ({
       startDate: moment(dateRange?.startDate).format('YYYY-MM-DD'),
       pageNo: pageNo,
       pageSize: 20,
-      sortBy: sortField.field,
-      sortDirection: sortField.direction,
+      sortBy: sortField?.field ? sortField?.field : 'createdDate',
+      sortDirection:
+        sortField.direction && sortField?.field ? sortField?.direction : 'DESC',
+      dispatchFilter: isEmpty(invoiceStatusFilter) && isEmpty(inviteIdFilter),
     }).then(() => {
       setLoading(false);
     });
@@ -165,67 +173,99 @@ export const InvoiceView: React.FC<InvoiceViewProps> = ({
     }
   };
 
+  const onInfoCardPress = (item: Invoice) => {
+    //@ts-ignore
+    navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+      screen: ZONOAPPROUTES.INVOICE_DETAILS_SCREEN,
+      params: {
+        id: item?.id,
+      },
+    });
+  };
+
   const renderItem = React.useCallback(({ item, index }) => {
-    return <InvoiceInfoCard key={index} item={item} screen={screen} />;
+    return (
+      <InvoiceInfoCard
+        key={index}
+        item={item}
+        screen={screen}
+        onInfoCardPress={
+          screen === 'payment' ? () => {} : () => onInfoCardPress(item)
+        }
+      />
+    );
   }, []);
+
+  useFocusEffect(
+    useCallback(() => {
+      return () => {
+        dispatch(clearAppliedFilter());
+      };
+    }, [])
+  );
 
   return (
     <>
-      <View style={[{ height: 'auto' }]}>
-        <ScrollView
-          horizontal={true}
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={[
-            globalStyles.flexRow,
-            globalStyles.pH10,
-            globalStyles.mV10,
-          ]}
-        >
-          {invoiceStatusTypes?.map((i) => (
-            <View>
-              <TouchableOpacity
-                onPress={() => {
-                  resetPageNo();
-                  dispatch(updateSelectedInvoiceStatus(i));
-                }}
-                style={[
-                  globalStyles.borderRd20,
-                  globalStyles.flexRowAlCenterJcCenter,
-                  globalStyles.p6,
-                  globalStyles.pH14,
-                  globalStyles.mH2,
-                  {
-                    borderWidth: 1,
-                    borderColor:
-                      selectedInvoiceStatus?.value === i?.value
-                        ? colors['lightTheme'].black
-                        : colors['lightTheme'].darkGrey,
-                    backgroundColor:
-                      selectedInvoiceStatus?.value === i?.value
-                        ? colors['lightTheme'].black
-                        : colors['lightTheme'].transparent,
-                    opacity: 1,
-                  },
-                ]}
-              >
-                <Text
+      {screen != 'Daybook' ? (
+        <View style={[{ height: 'auto' }]}>
+          <ScrollView
+            horizontal={true}
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={[
+              globalStyles.flexRow,
+              globalStyles.pH10,
+              globalStyles.mV10,
+            ]}
+          >
+            {invoiceStatusTypes?.map((i) => (
+              <View>
+                <TouchableOpacity
+                  onPress={() => {
+                    resetPageNo();
+                    dispatch(updateSelectedInvoiceStatus(i));
+                  }}
                   style={[
-                    globalStyles.ttHovesDemiBold14,
+                    globalStyles.borderRd20,
+                    globalStyles.flexRowAlCenterJcCenter,
+                    globalStyles.p6,
+                    globalStyles.pH14,
+                    globalStyles.mH2,
                     {
-                      color:
+                      borderWidth: 1,
+                      borderColor:
                         selectedInvoiceStatus?.value === i?.value
-                          ? colors['lightTheme'].white
+                          ? colors['lightTheme'].black
                           : colors['lightTheme'].darkGrey,
+                      backgroundColor:
+                        selectedInvoiceStatus?.value === i?.value
+                          ? colors['lightTheme'].black
+                          : colors['lightTheme'].transparent,
+                      opacity: 1,
                     },
                   ]}
                 >
-                  {i?.value}
-                </Text>
-              </TouchableOpacity>
-            </View>
-          ))}
-        </ScrollView>
-      </View>
+                  <Text
+                    style={[
+                      globalStyles.ttHovesDemiBold14,
+                      {
+                        color:
+                          selectedInvoiceStatus?.value === i?.value
+                            ? colors['lightTheme'].white
+                            : colors['lightTheme'].darkGrey,
+                      },
+                    ]}
+                  >
+                    {i?.value}
+                  </Text>
+                </TouchableOpacity>
+              </View>
+            ))}
+          </ScrollView>
+        </View>
+      ) : (
+        <></>
+      )}
+
       {pageNo === 1 && loading ? (
         <ListShimmerLoader paddingTop={paddingTop} />
       ) : (
@@ -242,7 +282,7 @@ export const InvoiceView: React.FC<InvoiceViewProps> = ({
           contentContainerStyle={{
             paddingTop: paddingTop,
             ...globalStyles.pH12,
-            ...globalStyles.pB20,
+            paddingBottom: screen === 'payment' ? 200 : 20,
           }}
           ListEmptyComponent={() => (
             <EmptyStateView

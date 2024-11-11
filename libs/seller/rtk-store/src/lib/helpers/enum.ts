@@ -83,6 +83,25 @@ export enum OrderStatusEnum {
   DRAFT = 'DRAFT',
 }
 
+export enum InvoiceStatusEnum {
+  PAYMENT_PENDING = 'P',
+  CANCELLED = 'C',
+  PAID = 'PD',
+  PARTIALLY_PAID = 'PP',
+  ALL_PAYMENTS = '',
+  OVER_DUE = 'OD',
+  UNPAID = 'UD',
+}
+
+export const InvoiceStatusNames =  {
+  [InvoiceStatusEnum.PAYMENT_PENDING] : 'Payment Pending',
+  [InvoiceStatusEnum.CANCELLED]: 'Cancelled',
+  [InvoiceStatusEnum.PAID] :'Paid',
+  [InvoiceStatusEnum.PARTIALLY_PAID] : 'Partially Paid',
+  [InvoiceStatusEnum.OVER_DUE] : 'Over Due',
+  [InvoiceStatusEnum.UNPAID] : 'Unpaid'
+}
+
 export const BeforeConfirmedOrderStatuses = [
   OrderStatusEnum.CREATED,
   OrderStatusEnum.SUBMITTED,
@@ -92,6 +111,16 @@ export const BeforeConfirmedOrderStatuses = [
   OrderStatusEnum.SUBMITTED_BY_CFA,
   OrderStatusEnum.SUBMITTED_2,
 ];
+
+export enum PaymentCodes {
+  All_Payments = '',
+  Pending = 'P',
+  PartiallyPaid = 'PP',
+  Paid = 'PD',
+  Cancelled = 'C',
+  OverDue = 'OD',
+  UnPaid = 'UD',
+}
 
 export enum OrderImportSourceEnum {
   UPLOAD = `upload`,
@@ -122,24 +151,6 @@ export enum ReturnOrderLineStatusEnum {
   Rejected = 'REJECTED',
 }
 
-export enum MessageType {
-  TEXT = 'text',
-  MEDIA = 'media',
-  FORWARD = 'forward',
-  ISSUE = 'issue',
-  ORDER = 'order',
-  PRICE_LIST = 'priceList',
-  INVOICE_LIST = 'invoiceList',
-  SCHEME_LIST = 'schemeList',
-  PAYMENT = 'payment',
-  INVOICE = 'invoice',
-  REQUIREMENT = 'requirement',
-  CUSTOMER_NOT_FOUND = 'customerNotFound',
-  WHATSAPP_TEMPLATE = 'waCustomTemplate',
-  ZOEY_ORDER_REPORT = 'orderReport',
-  ZOEY_INVOICE_REPORT = 'invoiceReport',
-}
-
 export enum MultiToastType {
   WARNING = 'WARNING',
   DANGER = 'DANGER',
@@ -164,4 +175,12 @@ export enum WhatsAppSyncCustomerStatus {
 export enum WhatsAppSyncCustomerType {
   TEAM = 'team',
   CUSTOMER = 'customer',
+}
+
+export enum ActiveCampaignView {
+  EMPTY_VIEW = 'Empty View',
+  CREATE_CAMPAIGN_VIEW = 'Create Campaign View',
+  PRODUCT_SELECT_VIEW = 'Product Select View',
+  Campaign_List_View = 'Campaign_List_View',
+  Campaign_Edit_View = 'Campaign_Edit_View',
 }

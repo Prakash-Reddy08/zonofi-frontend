@@ -5,6 +5,7 @@ import {
   CFA_COMMERCE_APP_ROUTES,
   CUSTOMER_COMMERCE_APP_ROUTES,
   PERMISSIONS_LIST,
+  PRINCIPAL_COMMERCE_APP_ROUTES,
   SHARED_SVGS,
 } from '@zonofi/shared';
 import { CustomerLeftSidebarKeys } from '../../primary-sidebar/side-bar-types';
@@ -34,6 +35,12 @@ const mapValueForPrinipalsAndHome: SidebarRightItem[] = [
     displayText: 'Channels',
     permissions: [],
     icon: SHARED_SVGS.channelsSideBarIcon,
+  },
+  {
+    path: CFA_COMMERCE_APP_ROUTES.CAMPAIGN_LIST,
+    permissions: PERMISSIONS_LIST.CAMPAIGNS.permissions,
+    displayText: 'Campaign',
+    icon: SHARED_SVGS.CampaignIcon,
   },
   {
     path: CFA_COMMERCE_APP_ROUTES.ORDERS_LIST,
@@ -111,11 +118,60 @@ export const sidebarRightPrincipalMap: SidebarRightMap = {
   principals: [],
   reports: [
     {
-      displayText: 'Dashboard',
+      displayText: 'Customer Analysis',
       permissions: [],
-      icon: SVGS.Dashboard,
-      path: ALL_ROUTES.REPORTS_PAGE.path,
+      icon: SVGS.CustomersTabIcon,
+      path: PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMER_PERFORMACE_REPORTS,
     },
+    {
+      displayText: 'Product Analysis',
+      permissions: [],
+      icon: SVGS.ProductsTabIcon,
+      path: PRINCIPAL_COMMERCE_APP_ROUTES.PRODUCT_PERFORMACE_REPORTS,
+    },
+    {
+      displayText: 'Sales Team Activity',
+      permissions: [],
+      icon: SVGS.SalesTeamActivityTabIcon,
+      path: PRINCIPAL_COMMERCE_APP_ROUTES.SALES_LEADERBOARD_REPORTS,
+    },
+    {
+      displayText: 'Checkins',
+      permissions: [],
+      icon: SVGS.CheckinTabIcon,
+      path: PRINCIPAL_COMMERCE_APP_ROUTES.SALES_TEAM_CHECKIN_REPORTS,
+    },
+    {
+      displayText: 'Order Report',
+      permissions: [],
+      icon: SVGS.OrdersTabIcon,
+      path: PRINCIPAL_COMMERCE_APP_ROUTES.ORDER_REPORTS,
+    },
+    {
+      displayText: 'Invoice Report',
+      permissions: [],
+      icon: SVGS.InvoiceTabIcon,
+      path: PRINCIPAL_COMMERCE_APP_ROUTES.INVOICE_REPORTS,
+    },
+    {
+      displayText: 'Payment Report',
+      permissions: [],
+      icon: SVGS.PaymentsNavIcon,
+      path: PRINCIPAL_COMMERCE_APP_ROUTES.PAYMENT_REPORTS,
+    },
+    {
+      displayText: 'Supply Tracker',
+      permissions: [],
+      icon: SVGS.SupplyTrackerTabIcon,
+      path: PRINCIPAL_COMMERCE_APP_ROUTES.CFA_REPORTS,
+    },
+
+    // {
+    //   displayText: 'Customer',
+    //   permissions: [],
+    //   icon: SVGS.CustomersTabIcon,
+    //   path: PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMER_REPORTS,
+    // },
     // {
     //   displayText: 'OTIF',
     //   permissions: [],
@@ -137,7 +193,7 @@ export const sidebarRightPrincipalMap: SidebarRightMap = {
       path: ALL_ROUTES.FIRM_DETAILS.path,
     },
     {
-      displayText: 'Team',
+      displayText: 'My Team',
       permissions: [],
       icon: SHARED_SVGS.sidebarTeamIcon,
       path: ALL_ROUTES.TEAM_INVITES_LIST.path,
@@ -190,11 +246,11 @@ export const sidebarRightPrincipalMap: SidebarRightMap = {
       icon: SHARED_SVGS.ConfigIconSVG,
       path: ALL_ROUTES.WORKSPACE_SETTINGS.path,
     },
-    {
-      displayText: 'Import History',
-      permissions: [],
-      icon: SHARED_SVGS.sidebarImportIcon,
-      path: ALL_ROUTES.IMPORTS.path,
-    },
+    // {
+    //   displayText: 'Import History',
+    //   permissions: [],
+    //   icon: SHARED_SVGS.sidebarImportIcon,
+    //   path: ALL_ROUTES.IMPORTS.path,
+    // },
   ],
 };

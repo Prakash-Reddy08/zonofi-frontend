@@ -36,6 +36,17 @@ import {
   PriceList,
   PriceListUpload,
   EditPriceList,
+  OrderByCFAReportScreen,
+  OrderByCustomerReportScreen,
+  OrderDetailsReportScreen,
+  CustomerPerformanceReportScreen,
+  ProductPerformanceReportScreen,
+  SalesLeaderboardReportScreen,
+  InvoiceReportScreen,
+  SalesTeamCheckinReportScreen,
+  PaymentReportScreen,
+  CampaignScreen,
+  CampaignDetailScreen,
 } from '../../screens';
 import {
   CFA_COMMERCE_APP_ROUTES,
@@ -100,6 +111,115 @@ export const AppNavigator = () => {
             PoOrderDetailsScreen
           ),
         }))
+      )}
+
+      {useRoutes(
+        [PRINCIPAL_COMMERCE_APP_ROUTES.CFA_REPORTS].map((path) => ({
+          path,
+          element: permissionWrapper(
+            CUSTOMER_COMMERCE_APP_ROUTES.PRODUCTS_LIST.permissions,
+            OrderByCFAReportScreen
+          ),
+        }))
+      )}
+
+      {useRoutes(
+        [PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMER_REPORTS].map((path) => ({
+          path,
+          element: permissionWrapper(
+            CUSTOMER_COMMERCE_APP_ROUTES.PRODUCTS_LIST.permissions,
+            OrderByCustomerReportScreen
+          ),
+        }))
+      )}
+
+      {useRoutes(
+        [PRINCIPAL_COMMERCE_APP_ROUTES.ORDER_REPORTS].map((path) => ({
+          path,
+          element: permissionWrapper(
+            CUSTOMER_COMMERCE_APP_ROUTES.PRODUCTS_LIST.permissions,
+            OrderDetailsReportScreen
+          ),
+        }))
+      )}
+
+      {useRoutes(
+        [PRINCIPAL_COMMERCE_APP_ROUTES.SALES_LEADERBOARD_REPORTS].map(
+          (path) => ({
+            path,
+            element: permissionWrapper(
+              CUSTOMER_COMMERCE_APP_ROUTES.PRODUCTS_LIST.permissions,
+              SalesLeaderboardReportScreen
+            ),
+          })
+        )
+      )}
+      {/* {useRoutes(
+        [PRINCIPAL_COMMERCE_APP_ROUTES.SALES_TEAM_ACTIVITY_MEMBER_DETAILS].map(
+          (path) => ({
+            path,
+            element: permissionWrapper(
+              CUSTOMER_COMMERCE_APP_ROUTES.PRODUCTS_LIST.permissions,
+              SalesMemberDetailsFromReportScreen
+            ),
+          })
+        )
+      )} */}
+
+      {useRoutes(
+        [PRINCIPAL_COMMERCE_APP_ROUTES.INVOICE_REPORTS].map((path) => ({
+          path,
+          element: permissionWrapper(
+            CUSTOMER_COMMERCE_APP_ROUTES.PRODUCTS_LIST.permissions,
+            InvoiceReportScreen
+          ),
+        }))
+      )}
+
+      {useRoutes(
+        [PRINCIPAL_COMMERCE_APP_ROUTES.PAYMENT_REPORTS].map((path) => ({
+          path,
+          element: permissionWrapper(
+            CUSTOMER_COMMERCE_APP_ROUTES.PRODUCTS_LIST.permissions,
+            PaymentReportScreen
+          ),
+        }))
+      )}
+
+      {useRoutes(
+        [PRINCIPAL_COMMERCE_APP_ROUTES.SALES_TEAM_CHECKIN_REPORTS].map(
+          (path) => ({
+            path,
+            element: permissionWrapper(
+              CUSTOMER_COMMERCE_APP_ROUTES.PRODUCTS_LIST.permissions,
+              SalesTeamCheckinReportScreen
+            ),
+          })
+        )
+      )}
+
+      {useRoutes(
+        [PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMER_PERFORMACE_REPORTS].map(
+          (path) => ({
+            path,
+            element: permissionWrapper(
+              CUSTOMER_COMMERCE_APP_ROUTES.PRODUCTS_LIST.permissions,
+              CustomerPerformanceReportScreen
+            ),
+          })
+        )
+      )}
+
+      {useRoutes(
+        [PRINCIPAL_COMMERCE_APP_ROUTES.PRODUCT_PERFORMACE_REPORTS].map(
+          (path) => ({
+            path,
+            element: permissionWrapper(
+              CUSTOMER_COMMERCE_APP_ROUTES.PRODUCTS_LIST.permissions,
+              ProductPerformanceReportScreen
+            ),
+          })
+        )
       )}
 
       {useRoutes(
@@ -461,12 +581,27 @@ export const AppNavigator = () => {
         }))
       )}
       {useRoutes(
-        [CFA_COMMERCE_APP_ROUTES.EDIT_PRICE_LIST].map((path)=>({
+        [CFA_COMMERCE_APP_ROUTES.EDIT_PRICE_LIST].map((path) => ({
           path,
-          element: permissionWrapper (
+          element: permissionWrapper([], EditPriceList),
+        }))
+      )}
+      {useRoutes(
+        [CFA_COMMERCE_APP_ROUTES.CAMPAIGN_LIST].map((path) => ({
+          path,
+          element: permissionWrapper(
             [],
-            EditPriceList
-          )
+            CampaignScreen
+          ),
+        }))
+      )}
+      {useRoutes(
+        [CFA_COMMERCE_APP_ROUTES.CAMPAIGN_DETAILS].map((path) => ({
+          path,
+          element: permissionWrapper(
+            [],
+            CampaignDetailScreen
+          ),
         }))
       )}
     </>

@@ -1,10 +1,11 @@
 import {
   TouchableOpacity,
   View,
-  Text,
   ScrollView,
   useWindowDimensions,
   ActivityIndicator,
+  StyleProp,
+  ViewStyle,
 } from 'react-native';
 import { BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
 import React, { Ref, forwardRef } from 'react';
@@ -16,9 +17,9 @@ import { colors, globalStyles } from '../styles';
 import { AnimatedSearchBar } from './animated-search-bar';
 import { Strings } from '../constants';
 import { RecentSearchTypes } from '@zonofi/seller-rtk-store';
+import { Text } from './text';
 
 interface ModalWrapperProps {
-  ref: React.ForwardedRef<BottomSheetModalMethods>;
   title: string;
   leftText: string;
   rightText?: string;
@@ -32,6 +33,9 @@ interface ModalWrapperProps {
   loading?: boolean;
   onCrossIconPress?: () => void;
   recentSearchTypes?: RecentSearchTypes;
+  requireSearchBar?: boolean;
+  dividerStyle?: StyleProp<ViewStyle>;
+  onBackAction?: () => void;
 }
 
 export const ModalWrapper = forwardRef(
@@ -50,13 +54,16 @@ export const ModalWrapper = forwardRef(
       loading = false,
       onCrossIconPress,
       recentSearchTypes,
+      requireSearchBar = false,
+      dividerStyle,
+      onBackAction,
     } = props;
     const { width } = useWindowDimensions();
     const insets = useSafeAreaInsets();
     const statusBarHeight = insets.top;
     const activeOffsetY = [-300, 300];
     const bottomViewHeight = 80;
-    const snapPoints = React.useMemo(() => ['100%'], []);
+    const snapPoints = React.useMemo(() => ['95%'], []);
 
     const BottomSelectedMessage = () => {
       return (
@@ -89,6 +96,7 @@ export const ModalWrapper = forwardRef(
             </Text>
           </View>
           <TouchableOpacity
+            activeOpacity={0.7}
             style={[globalStyles.pV22, globalStyles.pL8, { width: width / 4 }]}
             onPress={onActionPress}
           >
@@ -114,6 +122,7 @@ export const ModalWrapper = forwardRef(
         activeOffsetY={activeOffsetY}
         hasBlur={true}
         enablePanDownToClose={false}
+        onBackAction={onBackAction}
       >
         <BottomSheetView style={[globalStyles.flex1]}>
           <View style={[globalStyles.pH20]}>
@@ -123,7 +132,7 @@ export const ModalWrapper = forwardRef(
                 globalStyles.mT10,
               ]}
             >
-              <TouchableOpacity onPress={onLeftPress}>
+              <TouchableOpacity activeOpacity={0.7} onPress={onLeftPress}>
                 <Text
                   style={[
                     globalStyles.ttHovesDemiBold16,
@@ -153,7 +162,10 @@ export const ModalWrapper = forwardRef(
                       style={[globalStyles.mR10]}
                     />
                   ) : (
-                    <TouchableOpacity onPress={onRightPress}>
+                    <TouchableOpacity
+                      activeOpacity={0.7}
+                      onPress={onRightPress}
+                    >
                       <Text
                         style={[
                           globalStyles.ttHovesDemiBold16,
@@ -167,16 +179,30 @@ export const ModalWrapper = forwardRef(
                 </>
               )}
             </View>
-            <AnimatedSearchBar
-              placeholder={Strings.SEARCH}
-              onChangeText={onSearchChangeText}
-              showSearchIcon
-              hideCancel
-              onCrossIconPress={onCrossIconPress}
-              recentSearchType={recentSearchTypes}
-            />
+            {requireSearchBar && (
+              <AnimatedSearchBar
+                placeholder={Strings.SEARCH}
+                onChangeText={onSearchChangeText}
+                showSearchIcon
+                hideCancel
+                onCrossIconPress={onCrossIconPress}
+                recentSearchType={recentSearchTypes}
+                autoFocus={false}
+                iconColor={colors['lightTheme'].textSecondaryGRey}
+                placeholderTextColor={colors['lightTheme'].textSecondaryGRey}
+                placeHolderStyle={[
+                  globalStyles.ttHovesMedium16,
+                  globalStyles.pH6,
+                  globalStyles.height40,
+                  globalStyles.pV0,
+                  globalStyles.width100,
+                ]}
+                ICON_SIZE={16}
+                addHorizontalPadding={false}
+              />
+            )}
           </View>
-          <Divider style={[globalStyles.dividerGray]} />
+          <Divider style={[globalStyles.dividerGray, dividerStyle]} />
           <ScrollView
             showsVerticalScrollIndicator={false}
             contentContainerStyle={[globalStyles.flex1]}

@@ -1,11 +1,6 @@
-import Animated, {
-  SlideInLeft,
-  SlideInRight,
-  SlideOutLeft,
-  SlideOutRight,
-} from 'react-native-reanimated';
+import Animated, { SlideInRight, SlideOutLeft } from 'react-native-reanimated';
 import { colors, globalStyles } from '../styles';
-import { Platform } from 'react-native';
+import { ColorValue, Platform } from 'react-native';
 import { SearchBar } from './search-bar';
 import _ from 'lodash';
 import {
@@ -31,8 +26,14 @@ interface AnimatedSearchBarProps {
   showTag?: boolean;
   tagText?: string;
   onCrossIconPress?: () => void;
+  placeholderTextColor?: string;
+  placeHolderStyle?: Object[];
+  iconColor?: ColorValue;
+  ICON_SIZE?: number;
+  autoFocus?: boolean;
+  addHorizontalPadding?: boolean;
 }
-const ICON_SIZE = 25;
+
 export const AnimatedSearchBar: React.FC<AnimatedSearchBarProps> = ({
   onPress,
   placeholder,
@@ -45,6 +46,12 @@ export const AnimatedSearchBar: React.FC<AnimatedSearchBarProps> = ({
   showTag = false,
   tagText,
   onCrossIconPress,
+  placeholderTextColor,
+  placeHolderStyle,
+  iconColor,
+  ICON_SIZE,
+  autoFocus,
+  addHorizontalPadding = true,
 }) => {
   const { search, updateSearchQuery } = useSearchDebounce(1000);
 
@@ -62,10 +69,7 @@ export const AnimatedSearchBar: React.FC<AnimatedSearchBarProps> = ({
 
   return (
     <Animated.View
-      style={[
-        globalStyles.flexRowAlCenter,
-        globalStyles.mV12,
-      ]}
+      style={[globalStyles.flexRowAlCenter, globalStyles.mV12]}
       entering={SlideInRight.duration(300)}
       exiting={SlideOutLeft.duration(300)}
     >
@@ -80,6 +84,8 @@ export const AnimatedSearchBar: React.FC<AnimatedSearchBarProps> = ({
           dispatch(updateSearchKey(''));
           onCrossIconPress?.();
         }}
+        ICON_SIZE={ICON_SIZE}
+        iconColor={iconColor}
         showTag={showTag}
         tagText={tagText}
         containerStyle={
@@ -92,10 +98,12 @@ export const AnimatedSearchBar: React.FC<AnimatedSearchBarProps> = ({
                 },
               ]
         }
-        placeHolderStyle={[
-          globalStyles.ttHovesMedium14,
-          { color: colors['lightTheme'].textSecondaryGRey },
-        ]}
+        placeHolderStyle={
+          placeHolderStyle || [
+            globalStyles.ttHovesMedium14,
+            { color: colors['lightTheme'].textSecondaryGRey },
+          ]
+        }
         onChangeText={(text) => {
           if (!_.isUndefined(onChangeText)) {
             onChangeText(text);
@@ -105,6 +113,9 @@ export const AnimatedSearchBar: React.FC<AnimatedSearchBarProps> = ({
             updateSearchQuery(text);
           }
         }}
+        placeholderTextColor={placeholderTextColor}
+        autoFocus={autoFocus}
+        addHorizontalPadding={addHorizontalPadding}
       />
     </Animated.View>
   );

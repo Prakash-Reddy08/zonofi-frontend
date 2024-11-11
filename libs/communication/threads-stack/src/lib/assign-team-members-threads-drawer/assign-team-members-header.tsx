@@ -3,7 +3,7 @@ import { Input, InputAdornment, Skeleton } from '@mui/material';
 import { ThemeContext } from '@zonofi/shared';
 import { Avatar } from '../avatar/avatar';
 import _ from 'lodash';
-import { COMMS_SVGS } from '@zonofi/communication-components';
+import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
 
 export interface SelectedTeamMemberAssignCustomer {
   name: string;
@@ -26,10 +26,10 @@ export const AssignTeamMembersHeader: React.FC<{
   const { theme } = useContext(ThemeContext);
 
   return (
-    <div className="sync-wapp-groups-main-header">
-      <div className="sync-wapp-groups-list-header">
+    <div className="assign-team-member-main-header">
+      <div className="assign-team-member-list-header">
         <span
-          className="sync-wapp-groups-list-header-text comms-font-size-medium"
+          className="assign-team-member-list-header-text comms-font-size-medium"
           style={{ ...theme.fontConfig.semiBold }}
         >
           {isLoading ? (
@@ -59,7 +59,7 @@ export const AssignTeamMembersHeader: React.FC<{
           )}
         </span>
       </div>
-      <div className="sync-wapp-groups-details-header">
+      <div className="assign-team-member-details-header">
         {isLoading ? (
           <div>
             <Skeleton
@@ -77,11 +77,11 @@ export const AssignTeamMembersHeader: React.FC<{
           </div>
         ) : (
           <>
-            <div className="sync-wapp-groups-details-title">
+            <div className="assign-team-member-details-title">
               {!_.isEmpty(selectedTeamMember?.name) && (
                 <>
                   <Avatar title={selectedTeamMember?.name} />
-                  <div className="sync-wapp-groups-details-title-name">
+                  <div className="assign-team-member-details-title-name">
                     <span
                       className="comms-font-size-medium"
                       style={{
@@ -91,7 +91,7 @@ export const AssignTeamMembersHeader: React.FC<{
                       {selectedTeamMember?.name}
                     </span>
                     <div
-                      className="sync-wapp-groups-details-title-status comms-font-size-small"
+                      className="assign-team-member-details-title-status comms-font-size-small"
                       style={{
                         ...theme.fontConfig.regular,
                       }}

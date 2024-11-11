@@ -1,5 +1,4 @@
-import { Text } from 'react-native';
-import { RadioButtonItem } from '../common';
+import { RadioButtonItem, Text } from '../common';
 import { View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { SortDirection, SortFilter } from '../constants';
@@ -51,7 +50,7 @@ export const FilterSort: React.FC<FilterSortProps> = ({ sortFilters }) => {
         >
           <Text
             style={[
-              globalStyles.ttHovesDemiBold10,
+              globalStyles.ttHovesDemiBold12,
               globalStyles.mV16,
               index !== 0 && globalStyles.mT24,
               globalStyles.letterSpaceOneAndtwoTenth,

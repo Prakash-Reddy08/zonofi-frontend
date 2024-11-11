@@ -25,12 +25,21 @@ import {
   CreateInvoiceRequest,
   InvoiceParsedDataRequest,
   InvoiceParsedDataResponse,
+  createDispatchNoteReq,
+  DispatchListResponse,
+  DispatchListRequest,
+  createDispatchNoteResponse,
+  DispatchListDetailsRes,
 } from './model';
 import {
   addAccountDetails,
   getOutstandingCustomerList,
 } from '../customers/slice';
-import { ListInputItemOptions, addListInputItems } from '../filter';
+import {
+  ListInputItemOptions,
+  addListInputItems,
+  mapDataToInputItems,
+} from '../filter';
 import { getQueryParams } from '../helpers';
 import { getConfigValue } from '@zonofi/common';
 
@@ -117,18 +126,20 @@ export const invoiceApi = Api.injectEndpoints({
       },
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
         queryFulfilled.then((response) => {
-          const customerInputItems = response?.data?.customers?.map((x) => ({
-            id: x?.customerId,
-            value: x?.name,
-            selected: false,
-            eitherOr: true,
-          }));
-          dispatch(
-            addListInputItems({
-              inputItems: customerInputItems,
-              key: ListInputItemOptions.cfaPrincipalCustomers,
-            })
-          );
+          if (request?.dispatchFilter) {
+            const customerInputItems = response?.data?.customers?.map((x) => ({
+              id: x?.customerId,
+              value: x?.name,
+              selected: false,
+              eitherOr: true,
+            }));
+            dispatch(
+              addListInputItems({
+                inputItems: customerInputItems,
+                key: ListInputItemOptions.cfaPrincipalCustomers,
+              })
+            );
+          }
         });
       },
     }),
@@ -170,7 +181,7 @@ export const invoiceApi = Api.injectEndpoints({
         };
       },
     }),
-    createInvoice: builder.mutation<Invoice, CreateInvoiceRequest>({
+    createInvoice: builder.mutation<Invoice, any>({
       query(arg) {
         const { workspaceId, ...body } = arg;
         return {
@@ -263,6 +274,71 @@ export const invoiceApi = Api.injectEndpoints({
         };
       },
     }),
+    createDispatchNote: builder.mutation<
+      createDispatchNoteResponse,
+      createDispatchNoteReq
+    >({
+      query(args) {
+        return {
+          url: `/invoiceservice/dispatch/${args.workspaceId}`,
+          method: 'POST',
+          body: args,
+        };
+      },
+    }),
+    getDispatchNoteList: builder.query<
+      DispatchListResponse,
+      DispatchListRequest
+    >({
+      query(args) {
+        return {
+          url: `/invoiceservice/dispatch/${args.workspaceId}?${getQueryParams(
+            args.body
+          )}`,
+          method: 'get',
+        };
+      },
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled.then((response) => {
+          const customerList = mapDataToInputItems(
+            response.data.customers,
+            'customerId',
+            'name'
+          )?.filter((x: any) => x.value);
+          dispatch(
+            addListInputItems({
+              inputItems: customerList,
+              key: ListInputItemOptions.customers,
+            })
+          );
+        });
+        const statsArray = [
+          { id: '0', name: 'Delivered' },
+          { id: '1', name: 'Dispatched' },
+        ];
+        const statusList = mapDataToInputItems(statsArray, 'id', 'name').filter(
+          (x: any) => x.value
+        );
+
+        dispatch(
+          addListInputItems({
+            inputItems: statusList,
+            key: ListInputItemOptions.dispatchStatus,
+          })
+        );
+      },
+    }),
+    getDispatchNoteDetails: builder.query<
+      DispatchListDetailsRes,
+      { dispatchId: string; workspaceId: string }
+    >({
+      query(args) {
+        return {
+          url: `/invoiceservice/dispatch/details/${args.dispatchId}/${args.workspaceId}`,
+          method: 'get',
+        };
+      },
+    }),
   }),
 });
 
@@ -286,4 +362,7 @@ export const {
   useGetInvoiceDailyReportsGraphDataQuery,
   useGetAllInvoiceMutation,
   useLazyGetInvoiceParsedDataQuery,
+  useCreateDispatchNoteMutation,
+  useLazyGetDispatchNoteListQuery,
+  useLazyGetDispatchNoteDetailsQuery,
 } = invoiceApi;

@@ -10,8 +10,8 @@ import _ from 'lodash';
 import { ImportSourceEnum } from '../types';
 import { TouchableOpacity } from 'react-native-gesture-handler';
 import { colors, globalStyles } from '../styles';
-import { Text } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
+import { Text } from '../common';
 
 interface CheckoutButtonProps {
   onPress: () => void;
@@ -59,7 +59,7 @@ export const CheckoutButton: React.FC<CheckoutButtonProps> = ({ onPress }) => {
       >
         <Text
           style={[
-            globalStyles.poppinBold16,
+            globalStyles.ttHovesBold16,
             {
               color: disableCheckout
                 ? colors['lightTheme'].grey

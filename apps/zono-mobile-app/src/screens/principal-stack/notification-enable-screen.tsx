@@ -1,23 +1,22 @@
 import React from 'react';
 import { PrincipalStackNavProps } from '../../navigation';
-import { View, Text, TouchableOpacity, Alert, Linking } from 'react-native';
+import { View, TouchableOpacity, Alert, Linking } from 'react-native';
 import {
   ACTUAL_HEIGHT,
   ACTUAL_WIDTH,
+  AsyncStorageKeys,
   GradientButton,
   InviteUserType,
   PoweredBy,
   SVGS,
   Strings,
+  Text,
   ZONOAPPROUTES,
   colors,
   globalStyles,
+  storeDataInAsyncStorage,
 } from '@zonofi/zono-app';
-import UltimateConfig from 'react-native-ultimate-config';
-import {
-  AppName,
-  useGetLoggedInUserType,
-} from '@zonofi/seller-rtk-store';
+import { useGetLoggedInUserType } from '@zonofi/seller-rtk-store';
 import { RESULTS, requestNotifications } from 'react-native-permissions';
 
 const IMAGE_HEIGHT = ACTUAL_HEIGHT * 0.2;
@@ -27,21 +26,22 @@ export const NotificationEnableScreen: React.FC<
   PrincipalStackNavProps<'NotificationEnableScreen'>
 > = ({ navigation }) => {
   const loggedInUserType = useGetLoggedInUserType();
-  const isSalesOrPricipal = loggedInUserType !== InviteUserType.DISTRIBUTOR;
+  const isNotDistributor = loggedInUserType !== InviteUserType.DISTRIBUTOR;
 
   const openSettings = () => {
     Linking.openSettings();
   };
-  const navigate = () => {
-    if (isSalesOrPricipal) {
+  const navigate = async () => {
+    await storeDataInAsyncStorage('true', AsyncStorageKeys.MAYBELATERPRESSED);
+    if (isNotDistributor) {
       //@ts-ignore
       navigation.navigate(ZONOAPPROUTES.SIDE_DRAWER_STACK, {
-        screen: ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK_SALES_REP,
+        screen: ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK,
       });
     } else {
       //@ts-ignore
       navigation.navigate(ZONOAPPROUTES.SIDE_DRAWER_STACK, {
-        screen: ZONOAPPROUTES.ZONO_DISTRIBUTOR_BOTTOM_NAVIGATION_STACK,
+        screen: ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK,
       });
     }
   };
@@ -70,6 +70,7 @@ export const NotificationEnableScreen: React.FC<
   };
 
   const requestNotificationPermission = async () => {
+    await storeDataInAsyncStorage('true', AsyncStorageKeys.MAYBELATERPRESSED);
     requestNotifications(['alert', 'sound']).then(async ({ status }) => {
       switch (status) {
         case RESULTS.BLOCKED:
@@ -104,7 +105,7 @@ export const NotificationEnableScreen: React.FC<
         <View style={[globalStyles.flexRow]}>
           <Text
             style={[
-              globalStyles.poppinSemiBold24,
+              globalStyles.ttHovesDemiBold24,
               globalStyles.flexShrink1,
               globalStyles.flexWrap,
               globalStyles.pT50,
@@ -120,7 +121,7 @@ export const NotificationEnableScreen: React.FC<
         <View style={[globalStyles.flexRow]}>
           <Text
             style={[
-              globalStyles.poppinRegular14,
+              globalStyles.ttHovesRegular14,
               globalStyles.flexShrink1,
               globalStyles.flexWrap,
               globalStyles.textAlignCenter,
@@ -130,13 +131,7 @@ export const NotificationEnableScreen: React.FC<
               },
             ]}
           >
-            {
-              Strings[
-                `NOTIFICATION_INFO_${
-                  UltimateConfig.APP === AppName.ZONO_DIGITAL ? 'ZONO' : ''
-                }`
-              ]
-            }
+            {Strings[`NOTIFICATION_INFO_ZONO`]}
           </Text>
         </View>
       </View>
@@ -149,7 +144,7 @@ export const NotificationEnableScreen: React.FC<
       >
         <GradientButton
           textStyle={[
-            globalStyles.poppinSemiBold16,
+            globalStyles.ttHovesDemiBold16,
             { color: colors['lightTheme'].textTertiary },
           ]}
           gradientColor={Object.values(colors['lightTheme'].secondaryGradient)}
@@ -163,18 +158,13 @@ export const NotificationEnableScreen: React.FC<
               {
                 color: colors['lightTheme'].primary,
               },
-              globalStyles.poppinMedium16,
+              globalStyles.ttHovesMedium16,
             ]}
           >
             {Strings.MAY_BE_LATER}
           </Text>
         </TouchableOpacity>
-        <PoweredBy
-          textStyle={[
-            globalStyles.poppinRegular10,
-            { color: colors['lightTheme'].textPrimary },
-          ]}
-        />
+        <PoweredBy />
       </View>
     </View>
   );

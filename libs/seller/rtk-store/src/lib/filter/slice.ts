@@ -4,18 +4,24 @@ import {
   ArithmeticOperatorInputOptions,
   BooleanInputItem,
   BooleanInputItemOptions,
+  Epoch,
+  EpochScreenType,
   FilterInputs,
   InputItem,
   ListInputItem,
   ListInputItemOptions,
   Operator,
   RecentSearchTypes,
+  Sift,
+  SiftScreenEnum,
   SortDirection,
   SortField,
   StringInputItem,
   StringInputItemOptions,
 } from './model';
 import _, { isEmpty, isUndefined } from 'lodash';
+import moment from 'moment';
+import { ThreadsFitlers } from '../thread';
 
 export const FILTER_FEATURE_KEY = 'filtersData';
 
@@ -26,13 +32,16 @@ interface ClearFilter {
 
 export interface FiltersState {
   filters: FilterInputs;
+  epoch: Epoch;
+  sift: Sift;
   appliedFilters: FilterInputs;
+  threadsFilters: ThreadsFitlers;
   error: string | null;
   searchKey?: string;
   searchKeyList?: string[];
   searchActive?: boolean;
   searchActiveScreen?: string;
-  pagination?: number;
+  pagination: number;
   filtersActive?: boolean;
   recentSearches: {
     products: string[];
@@ -45,12 +54,58 @@ export interface FiltersState {
     invoice: string[];
     threads: string[];
     customers: string[];
+    tags: string[];
+    payment: string[];
+    members: string[];
   };
 }
 
 const initialState: FiltersState = {
   filters: {
     sortField: { field: '', direction: SortDirection.ASCENDING },
+  },
+  epoch: {
+    [EpochScreenType.SALES_TEAM_ACTIVITY]: {
+      startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
+      endDate: new Date(moment().format('YYYY-MM-DD')),
+    },
+    [EpochScreenType.REPORT]: {
+      startDate: new Date(moment().subtract(30, 'days').format()),
+      endDate: new Date(moment().format('YYYY-MM-DD')),
+    },
+    [EpochScreenType.ORDERLIST]: {
+      startDate: new Date(moment().subtract(7, 'days').format()),
+      endDate: new Date(moment().format()),
+    },
+    [EpochScreenType.INVOICELIST]: {
+      startDate: new Date(moment().subtract(7, 'days').format()),
+      endDate: new Date(moment().format()),
+    },
+  },
+  sift: {
+    [SiftScreenEnum.APPLIED_FILTERS]: {},
+    [SiftScreenEnum.PRODUCT_PERFORMANCE_REPORTS]: undefined,
+    [SiftScreenEnum.CUSTOMER_PERFORMANCE_REPORTS]: undefined,
+    [SiftScreenEnum.INVOICE_REPORTS]: undefined,
+    [SiftScreenEnum.SALES_TEAM_CHECKINS_REPORT]: undefined,
+    [SiftScreenEnum.PAYMENTS_REPORT]: undefined,
+    [SiftScreenEnum.SUPPLY_TRACKER]: undefined,
+    [SiftScreenEnum.ORDER_DETAILS_REPORT]: undefined,
+    [SiftScreenEnum.SALES_LEADERBOARD_REPORT]: undefined,
+  },
+  threadsFilters: {
+    transactionStatus: {
+      campaign: [],
+      dispatch: [],
+      invoice: [],
+      order: [],
+      payment: [],
+      priceList: [],
+    },
+    teamMember: [],
+    customer: [],
+    issueThreadTransaction: [],
+    filteredChannels: [],
   },
   recentSearches: {
     products: [],
@@ -63,6 +118,9 @@ const initialState: FiltersState = {
     invoice: [],
     threads: [],
     customers: [],
+    tags: [],
+    payment: [],
+    members: [],
   },
   appliedFilters: {
     sortField: { field: '', direction: SortDirection.ASCENDING },
@@ -208,6 +266,62 @@ export const filtersSlice = createSlice({
     updateAppliedFilters(state) {
       state.appliedFilters = state.filters;
     },
+
+    updateAppliedFiltersByScreenAndValue(
+      state,
+      action: PayloadAction<{ screen: SiftScreenEnum; value: any }>
+    ) {
+      state.sift[SiftScreenEnum.APPLIED_FILTERS][action?.payload?.screen] =
+        action?.payload?.value;
+    },
+    clearAppliedFiltersByScreen(
+      state,
+      action: PayloadAction<{ screen: SiftScreenEnum }>
+    ) {
+      state.sift[SiftScreenEnum.APPLIED_FILTERS][action?.payload?.screen] =
+        undefined;
+
+      const setSelectedToFalse = (obj: any) => {
+        for (let key in obj) {
+          if (typeof obj[key] === 'object' && obj[key] !== null) {
+            setSelectedToFalse(obj[key]);
+          } else if (key === 'selected' && obj[key] === true) {
+            obj[key] = false;
+          }
+        }
+        return obj;
+      };
+
+      // Call the function on the data object
+      state.sift[action?.payload?.screen] = setSelectedToFalse(
+        state.sift[action?.payload?.screen]
+      );
+    },
+    updateAppliedFiltersByScreen(
+      state,
+      action: PayloadAction<{ screen: SiftScreenEnum }>
+    ) {
+      const screenFilters = state.sift?.[action?.payload?.screen];
+      if (screenFilters) {
+        const appliedFilters = Object.entries(screenFilters).reduce(
+          (acc, [key, value]) => {
+            if (Array.isArray(value)) {
+              const selectedItems = value
+                .filter((item) => item.selected)
+                .map((item) => item.id);
+              if (selectedItems.length > 0) {
+                acc[key] = selectedItems;
+              }
+            }
+            return acc;
+          },
+          {} as Record<string, string[]>
+        );
+
+        state.sift[SiftScreenEnum.APPLIED_FILTERS][action?.payload?.screen] =
+          appliedFilters;
+      }
+    },
     clearAppliedFilter(state, action: PayloadAction<undefined | SortField>) {
       state.appliedFilters = {
         sortField: action.payload || {
@@ -337,6 +451,7 @@ export const filtersSlice = createSlice({
         ] = { operator, value };
       }
     },
+
     updateSortField(state, action: PayloadAction<SortField>) {
       state.filters.sortField = action.payload;
     },
@@ -345,6 +460,53 @@ export const filtersSlice = createSlice({
       s.sortField = action.payload;
       state.appliedFilters = s;
       state.filters.sortField = action.payload;
+    },
+
+    updateEpochTimeWithScreen(
+      state,
+      action: PayloadAction<{
+        screen: EpochScreenType;
+        startDate: Date;
+        endDate: Date;
+      }>
+    ) {
+      state.epoch[action.payload.screen] = {
+        startDate: action?.payload?.startDate,
+        endDate: action?.payload?.endDate,
+      };
+    },
+
+    updateSiftByScreen(
+      state,
+      action: PayloadAction<{ screen: keyof Sift; filters: any }>
+    ) {
+      state.sift = {
+        ...state.sift,
+        [action.payload.screen]: action.payload.filters,
+      };
+    },
+    updateIndividualSiftByKeyAndScreen(
+      state,
+      action: PayloadAction<{
+        value: InputItem[];
+        key: string;
+        screen: SiftScreenEnum;
+      }>
+    ) {
+      const currentSiftValue = state.sift[action.payload.screen];
+      if (currentSiftValue) {
+        currentSiftValue[action.payload.key] = action.payload.value;
+      }
+      state.sift = {
+        ...state.sift,
+        [action.payload.screen]: currentSiftValue,
+      };
+    },
+    updateAppliedThreadsFitler(
+      state,
+      action: PayloadAction<{ threadsFilters: ThreadsFitlers }>
+    ) {
+      state.threadsFilters = action?.payload?.threadsFilters;
     },
   },
 });
@@ -375,6 +537,13 @@ export const {
   updateSortField,
   updateInitialSortField,
   clearRecentSearches,
+  updateEpochTimeWithScreen,
+  updateSiftByScreen,
+  updateAppliedFiltersByScreen,
+  updateIndividualSiftByKeyAndScreen,
+  updateAppliedFiltersByScreenAndValue,
+  clearAppliedFiltersByScreen,
+  updateAppliedThreadsFitler,
 } = filtersSlice.actions;
 
 export const getFiltersSliceState = (rootState: RootState): FiltersState =>
@@ -427,4 +596,28 @@ export const getRecentSearches = createSelector(
 export const getSortField = createSelector(
   getFiltersSliceState,
   (state) => state?.filters?.sortField
+);
+
+export const getEpochRangeWithScreen = (screen: EpochScreenType) => {
+  return createSelector(
+    getFiltersSliceState,
+    (state) => state?.epoch?.[screen]
+  );
+};
+
+export const getSiftByScreen = (screen: SiftScreenEnum) => {
+  return createSelector(getFiltersSliceState, (state) => state?.sift?.[screen]);
+};
+
+export const getAppliedFiltersByScreen = (
+  screen: SiftScreenEnum | undefined
+) => {
+  return createSelector(getFiltersSliceState, (state) =>
+    screen ? state?.sift[SiftScreenEnum.APPLIED_FILTERS][screen] : {}
+  );
+};
+
+export const getAppliedThreadsFilter = createSelector(
+  getFiltersSliceState,
+  (state) => state?.threadsFilters
 );

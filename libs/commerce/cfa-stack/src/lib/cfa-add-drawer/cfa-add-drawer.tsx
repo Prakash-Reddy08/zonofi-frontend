@@ -17,6 +17,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { useDrawer } from '@zonofi/seller-utilities';
 import { AllInclusiveDrawer, ThemeContext, WarningModal } from '@zonofi/shared';
+import { isEmpty } from 'lodash';
 
 interface CfaAddDrawerProps {
   isOpenDrawer: isOpenDrawerProps;
@@ -218,7 +219,7 @@ export const CfaAddDrawer: React.FC<CfaAddDrawerProps> = ({
 
     createCfaAPI({
       workspaceId: workspaceId,
-      body: newCfa,
+      body: Object.fromEntries(Object.entries(newCfa).filter(([, v])=>!isEmpty(v))) as CfaUpdateRequest,
     });
   };
 
@@ -233,6 +234,7 @@ export const CfaAddDrawer: React.FC<CfaAddDrawerProps> = ({
       return;
     }
     const editedCfa: any = {
+      id: bulkEditRow?.id,
       cfaName: bulkEditRow?.name,
       cfaCode: bulkEditRow?.code,
       fulfillmentAddress: bulkEditRow?.address,
@@ -251,7 +253,7 @@ export const CfaAddDrawer: React.FC<CfaAddDrawerProps> = ({
   };
 
   useEffect(() => {
-    if (cfaResponse) {
+    if (cfaResponse && isOpenDrawer.type === 'edit') {
       setStateOptions([
         {
           value: cfaResponse?.state?.stateCode ?? '',
@@ -284,6 +286,7 @@ export const CfaAddDrawer: React.FC<CfaAddDrawerProps> = ({
     setStateOptions([currentBulkEdit?.state]);
     if (bulkCfaEdit) {
       setBulkEditRow({
+        id: currentBulkEdit?.id,
         name: currentBulkEdit?.name,
         code: currentBulkEdit?.code,
         phone: currentBulkEdit?.phone,

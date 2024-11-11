@@ -56,7 +56,8 @@ export const Toast = ({
     <LinearGradientCard
       cardStyle={[
         styles.toastCard,
-        { borderLeftColor: renderColor(toastType ?? ToastType.SUCCESS) },
+        //@ts-ignore
+        {position: 'fixed', borderLeftColor: renderColor(toastType ?? ToastType.SUCCESS) },
       ]}
     >
       <View style={styles.toastRoot}>

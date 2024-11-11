@@ -1,9 +1,7 @@
-import { Image, View } from 'react-native';
+import { View } from 'react-native';
 import { colors, globalStyles } from '../styles';
-import { Text } from 'react-native';
-import Icon from 'react-native-easy-icon';
-import { Strings } from '../constants';
 import { SVGS } from '../assets';
+import { Text } from './text';
 
 export interface Props {}
 
@@ -22,7 +20,7 @@ export const ScreenProgressView: React.FC<Props> = () => {
       <SVGS.Search />
       <Text
         style={[
-          globalStyles.poppinSemiBold16,
+          globalStyles.ttHovesDemiBold16,
           { color: colors['lightTheme'].black },
         ]}
       >
@@ -30,7 +28,7 @@ export const ScreenProgressView: React.FC<Props> = () => {
       </Text>
       <Text
         style={[
-          globalStyles.poppinMedium12,
+          globalStyles.ttHovesMedium12,
           {
             color: colors['lightTheme'].textSecondary,
           },

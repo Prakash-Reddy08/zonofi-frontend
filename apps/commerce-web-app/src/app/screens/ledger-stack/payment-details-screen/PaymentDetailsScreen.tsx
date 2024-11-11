@@ -1,8 +1,9 @@
 import {
   checkRouteType,
   LinearGradientCard,
-  LoadingSpinner,
+  SHARED_SVGS,
   Strings,
+  TableSkeleton,
   ThemeContext,
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useState } from 'react';
@@ -24,7 +25,7 @@ import {
 } from '@zonofi/commerce-payments-stack';
 
 import LinearGradient from 'react-native-linear-gradient';
-import { View } from 'react-native';
+import { EmptyView } from '@zonofi/commerce-design-system';
 
 export const PaymentDetailsScreen: React.FC = () => {
   const { theme } = useContext(ThemeContext);
@@ -51,14 +52,15 @@ export const PaymentDetailsScreen: React.FC = () => {
   const [sortBy, setSortBy] = useState('date');
 
   useEffect(() => {
-    fetch({
-      paymentId: paymentId,
-      includeSettlement: true,
-      workspaceId:
-        selectedCustomerDetails.id || principalWorkspaceDetails.customerId,
-      sellerWorkspaceId: principalWorkspaceDetails?.sellerId,
-    });
-  }, []);
+    if (paymentId && principalWorkspaceDetails?.sellerId)
+      fetch({
+        paymentId: paymentId,
+        includeSettlement: true,
+        workspaceId:
+          selectedCustomerDetails.id || principalWorkspaceDetails.customerId,
+        sellerWorkspaceId: principalWorkspaceDetails?.sellerId,
+      });
+  }, [paymentId, principalWorkspaceDetails?.sellerId]);
 
   useEffect(() => {
     if (response?.isSuccess && response?.data) {
@@ -103,39 +105,37 @@ export const PaymentDetailsScreen: React.FC = () => {
   return (
     <LinearGradient
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
-      style={{ flex: 1, paddingBottom: '0.2%' }}
+      style={{ flex: 1, margin: 8 }}
     >
-      <View style={{ marginHorizontal: 10 }}>
-        <PaymentDetailsHeader
-          title={Strings.PAYMENT_DETAIL}
-          goBack={() => {
-            navigate(goBackPath, { state: location.state });
-          }}
-          status={
-            location?.state?.paymentId
-              ? response?.data?.status ?? ''
-              : undefined
-          }
-          totalRecords={
-            String(response?.data?.paymentInvoiceMap?.length) ?? '0'
-          }
-        />
-        <PaymentDetailsSummary paymentDetails={response?.data} />
-      </View>
+      <PaymentDetailsHeader
+        title={Strings.PAYMENT_DETAIL}
+        goBack={() => {
+          navigate(goBackPath, { state: location.state });
+        }}
+        status={
+          location?.state?.paymentId ? response?.data?.status ?? '' : undefined
+        }
+        totalRecords={String(response?.data?.paymentInvoiceMap?.length) ?? '0'}
+      />
+      <PaymentDetailsSummary paymentDetails={response?.data} />
 
       <LinearGradientCard
         cardStyle={{
           flex: 1,
-          justifyContent: 'space-between',
-          width: '99%',
-          height: '98%',
-          borderRadius: 10,
-          marginHorizontal: 10,
-          marginTop: checkSales ? 20 : 10,
+          borderRadius: 4,
+          zIndex: -1,
+          marginTop: 8,
         }}
       >
         {response?.isLoading ? (
-          <LoadingSpinner size={'large'} />
+          <TableSkeleton columnCount={5} />
+        ) : filteredTransactionData?.length === 0 ? (
+          <EmptyView
+            image={SHARED_SVGS.InvoiceDoc}
+            header={'No invoices available.'}
+            subHeader={''}
+            minHeight="0"
+          />
         ) : (
           <PaymentInfoList
             data={filteredTransactionData}

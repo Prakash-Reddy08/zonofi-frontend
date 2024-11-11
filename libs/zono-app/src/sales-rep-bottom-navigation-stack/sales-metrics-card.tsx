@@ -1,15 +1,14 @@
 import {
-  dispatch,
   getUserData,
-  updateTabsCurrentIndex,
   useAppSelector,
+  useGetLoggedInUserType,
   useGetOrdersPlacedBySalesManMutation,
   useLazyGetAmountCollectedBySalesManQuery,
   useLazyGetVisitsQuery,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import React from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { SVGS } from '../assets';
 import { Strings, ZONOAPPROUTES } from '../constants';
 import { getCalculatedAmount } from '@zonofi/common';
@@ -17,22 +16,32 @@ import { colors, globalStyles } from '../styles';
 import { SalesChartHeader } from './sales-chart-header';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { padStart } from 'lodash';
-import { DateRange } from '../types';
+import { DateRangeInString, InviteUserType } from '../types';
+import { Text } from '../common';
+import { SalesClockInCard } from './sales-clockin-card';
 
 interface Props {
-  dateRange: DateRange;
+  dateRange: DateRangeInString;
   isRefetch: boolean;
+  showClockinModal: () => void;
 }
 
-export const SalesMetricsCard: React.FC<Props> = ({ dateRange, isRefetch }) => {
+export const SalesMetricsCard: React.FC<Props> = ({
+  dateRange,
+  isRefetch,
+  showClockinModal,
+}) => {
   const navigation = useNavigation();
-  const { inviteId: customerId, workspaceId } = useAppSelector(getUserData);
+  const { inviteId: customerId = '', workspaceId = '' } =
+    useAppSelector(getUserData);
   const [fetchAmountCollected, amountCollectedRes] =
     useLazyGetAmountCollectedBySalesManQuery();
   const [fetchOrdersPlaced, ordersPlacedRes] =
     useGetOrdersPlacedBySalesManMutation();
   const [fetchVisits, visitsResponse] = useLazyGetVisitsQuery();
-  const addZeroIfNeeded = (number) => {
+  const isSales = useGetLoggedInUserType() === InviteUserType.SALES_LOWER;
+
+  const addZeroIfNeeded = (number: number) => {
     if (number >= 1 && number <= 9) {
       return '0' + number;
     } else {
@@ -57,7 +66,9 @@ export const SalesMetricsCard: React.FC<Props> = ({ dateRange, isRefetch }) => {
     fetchVisits({
       startDate: moment(dateRange?.startDate?.toString()).format().toString(),
       endDate: moment(dateRange?.endDate?.toString()).format().toString(),
-      userId: customerId,
+      teamMemberId: customerId,
+      sellerWorkspaceId: workspaceId,
+      isSeller: !isSales,
     });
   };
 
@@ -82,7 +93,9 @@ export const SalesMetricsCard: React.FC<Props> = ({ dateRange, isRefetch }) => {
     },
     {
       label: Strings.ORDERS_PLACED,
-      value: addZeroIfNeeded(ordersPlacedRes.data?.[0]?.ordersPlaced) ?? 0,
+      value: addZeroIfNeeded(
+        Number(ordersPlacedRes.data?.[0]?.ordersPlaced || '0')
+      ),
       textColor: colors['lightTheme'].textFour,
       icon: <SVGS.OrdersPlaced />,
     },
@@ -98,9 +111,9 @@ export const SalesMetricsCard: React.FC<Props> = ({ dateRange, isRefetch }) => {
 
   const onPressItem = (index: number) => {
     if (index === 0 || index === 1) {
-      let id = index === 0 ? 1 : 0;
+      const id = index === 0 ? 1 : 0;
       // @ts-ignore
-      navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK_SALES_REP, {
+      navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK, {
         screen: ZONOAPPROUTES.DAYBOOK_SCREEN,
         params: { id, dateRange },
       });
@@ -110,7 +123,7 @@ export const SalesMetricsCard: React.FC<Props> = ({ dateRange, isRefetch }) => {
   return (
     <View
       style={[
-        globalStyles.p16,
+        globalStyles.pV16,
         globalStyles.gap24,
         globalStyles.borderRd16,
         globalStyles.pB20,
@@ -124,10 +137,16 @@ export const SalesMetricsCard: React.FC<Props> = ({ dateRange, isRefetch }) => {
     >
       <SalesChartHeader
         headerText={Strings.YOUR_METRICS}
-        containerStyles={[globalStyles.pH6, globalStyles.pT3]}
+        containerStyles={[
+          globalStyles.pH6,
+          globalStyles.pT3,
+          globalStyles.pH16,
+        ]}
         dateRange={dateRange}
       />
-      <View style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.pH6]}>
+      <View
+        style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.pH16]}
+      >
         {salesMatrics.map((data, index) => (
           <Pressable
             key={index}
@@ -153,7 +172,10 @@ export const SalesMetricsCard: React.FC<Props> = ({ dateRange, isRefetch }) => {
               {data.icon}
               <Text
                 numberOfLines={2}
-                style={[globalStyles.ttHovesMedium14, { color: '#8590A2' }]}
+                style={[
+                  globalStyles.ttHovesMedium12,
+                  { color: colors['lightTheme'].textPrimaryGrey },
+                ]}
               >
                 {data.label}
               </Text>
@@ -161,6 +183,7 @@ export const SalesMetricsCard: React.FC<Props> = ({ dateRange, isRefetch }) => {
           </Pressable>
         ))}
       </View>
+      <SalesClockInCard showClockinModal={showClockinModal} />
     </View>
   );
 };

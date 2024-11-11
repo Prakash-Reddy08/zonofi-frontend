@@ -56,10 +56,14 @@ import {
   useGetLoggedInUserType,
   DiscountType,
   getSelectedPrincipalAccount,
+  useUpdateQtyOrRemapOrderMutation,
+  getUserData,
+  store,
 } from '@zonofi/seller-rtk-store';
+import { downloadOrder } from 'libs/commerce/orders-stack/src/lib/orders-list/download-order';
 import { useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
-import _ from 'lodash';
+import _, { isEmpty, isString } from 'lodash';
 import LinearGradient from 'react-native-linear-gradient';
 import {
   OrderDetailsHeader,
@@ -147,6 +151,7 @@ export const OrderDetailsScreen: React.FC = () => {
   const searchScreenName = 'orderDetailsScreen';
   const searchTerm = useAppSelector(getSearchKey);
   const activeSearchScreen = useAppSelector(getSearchActiveScreen);
+  const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
   const principalWorkspaceDetails = useAppSelector(
     getPrincipalWorkspaceDetails
   );
@@ -176,8 +181,9 @@ export const OrderDetailsScreen: React.FC = () => {
   const [orderDetailsSummary, setOrderDetailsSummary] =
     useState<CreateOrderResponse>();
   const [fetchSummary, summaryResponse] = useGetCustomerInvoicesMutation();
-  const [editOrder, editOrderResponse] = useEditOrderMutation();
+  const [editOrder, editOrderResponse] = useUpdateQtyOrRemapOrderMutation();
   const isUserPermittedToCreateOrder = useGetIsUserPermitted(['order_write']);
+  const userData = getUserData(store.getState());
 
   const [deletingLine, setDeletingLine] = useState<
     LineData | EditLineData | any
@@ -206,7 +212,7 @@ export const OrderDetailsScreen: React.FC = () => {
 
   const onSave = (updatedLineData: {
     orderId: string;
-    qty: string;
+    qty: number;
     productVariantId: number;
     price?: number;
     orderLineId?: number;
@@ -214,6 +220,9 @@ export const OrderDetailsScreen: React.FC = () => {
     discount?: number;
     discountType?: DiscountType;
   }) => {
+    const oldLineData = filteredData?.find(
+      (line) => line?.productVariant?.id === updatedLineData?.productVariantId
+    );
     setEditingLineId(updatedLineData?.productVariantId);
     let lines: UpdatedLine = {
       quantity: updatedLineData?.qty,
@@ -224,9 +233,17 @@ export const OrderDetailsScreen: React.FC = () => {
     };
     if (updatedLineData?.price) {
       lines = {
-        quantity: updatedLineData?.qty,
-        productVariantId: updatedLineData?.productVariantId,
+        ...lines,
         ...{ unitPrice: updatedLineData?.price },
+      };
+    }
+    if (oldLineData) {
+      let oldVal = oldLineData?.quantity;
+      lines = {
+        ...lines,
+        ...(oldVal < updatedLineData?.qty
+          ? { operator: 'add' }
+          : { operator: 'minus' }),
       };
     }
     let body = {
@@ -254,7 +271,7 @@ export const OrderDetailsScreen: React.FC = () => {
         customerId: response?.data?.customerId,
         lines: [
           {
-            quantity: '0',
+            quantity: 0,
             productVariantId:
               deletingLine?.productVariantId ||
               deletingLine?.productVariant?.id,
@@ -274,6 +291,7 @@ export const OrderDetailsScreen: React.FC = () => {
           quantity: selectedProduct?.minOrderQty,
           productVariantId: selectedProduct?.productVariantId,
           unitPrice: Number((selectedProduct?.unitPrice * 100)?.toFixed(2)),
+          operator: 'add',
         },
       ],
       orderId: orderId,
@@ -290,6 +308,7 @@ export const OrderDetailsScreen: React.FC = () => {
         quantity: line?.minOrderQty,
         productVariantId: line?.productVariantId,
         unitPrice: line?.unitPrice * 100,
+        operator: 'add',
       };
     });
 
@@ -386,20 +405,22 @@ export const OrderDetailsScreen: React.FC = () => {
     'sales_order_write',
   ]);
 
+  const isUserPermittedToAcceptOrder = useGetIsUserPermitted([
+    'sales_order_accept',
+  ]);
+
+  const isUserPermittedToEditOrder = useGetIsUserPermitted(['order_write']);
+
   const showAcknowledgeBtn =
-    (loggedInUserType === 'cfa' ||
-      loggedInUserType === 'principal' ||
-      loggedInUserType === 'sales') &&
-    isCFAPermittedToCreateOrder &&
+    loggedInUserType !== 'distributor' &&
+    isUserPermittedToAcceptOrder &&
     BeforeConfirmedOrderStatuses.includes(
       orderDetailsSummary?.status as OrderStatusEnum
     );
 
   const isEditable =
-    (loggedInUserType === 'cfa' ||
-      loggedInUserType === 'principal' ||
-      loggedInUserType === 'sales') &&
-    isCFAPermittedToCreateOrder &&
+    loggedInUserType !== 'distributor' &&
+    isUserPermittedToEditOrder &&
     BeforeConfirmedOrderStatuses.includes(
       orderDetailsSummary?.status as OrderStatusEnum
     );
@@ -654,17 +675,11 @@ export const OrderDetailsScreen: React.FC = () => {
       dispatch(updateSearchActive(false));
       dispatch(updateSearchKey(''));
     }
-  }, [
-    workspaceId,
-    orderId,
-    Object.keys(appliedFilters)?.length && appliedFilters,
-    sortBy,
-    sortDirection,
-  ]);
+  }, [workspaceId, orderId, sortBy, sortDirection]);
 
   useEffect(() => {
     setSortBy('');
-  }, [Object.keys(appliedFilters)?.length && appliedFilters]);
+  }, [Object.keys(appliedFilters)?.length]);
 
   useEffect(() => {
     dispatch(
@@ -745,7 +760,7 @@ export const OrderDetailsScreen: React.FC = () => {
       setFilteredData([]);
       setFilterEmpty(true);
     }
-  }, [response, Object.keys(appliedFilters)?.length && appliedFilters]);
+  }, [response, Object.keys(appliedFilters)?.length]);
 
   // clear the applied filters on unmount
   useEffect(() => {
@@ -775,34 +790,28 @@ export const OrderDetailsScreen: React.FC = () => {
     }
   }, [searchTerm]);
 
-  const [downloadOrderDetails, downloadOrderDetailsResponse] =
-    useLazyDownloadOrderDetailsQuery();
-  useEffect(() => {
-    if (downloadOrderDetailsResponse?.status === 'fulfilled') {
-      const blob = new Blob([downloadOrderDetailsResponse?.data], {
-        type: 'text/csv',
-      });
-      const filename = `${response.data?.refOrderNumber ?? orderId}.csv`;
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = filename;
-      link.click();
-      URL.revokeObjectURL(url);
-    }
-  }, [downloadOrderDetailsResponse]);
-
   const additionalColumns = Object.keys(columnConfig)
     .filter((key) => columnConfig[key].isAdditional)
     .map((filteredKey) => ({ ...columnConfig[filteredKey], key: filteredKey }));
 
-  const onDownloadOrder = () => {
-    downloadOrderDetails({
+  const onDownloadOrder = (type: string) => {
+    console.log(response?.data, 'return the responsedatass');
+    downloadOrder({
       workspaceId: workspaceId,
       orderId: response?.data?.id?.toString(),
+      fileName: response?.data?.refOrderNumber,
       customerId:
         selectedCustomer?.id || selectedPrincipal?.inviteId || customerId,
+      type: type,
     });
+
+    // downloadOrderDetails({
+    //   workspaceId: workspaceId,
+    //   orderId: response?.data?.id?.toString(),
+    //   customerId:
+    //     selectedCustomer?.id || selectedPrincipal?.inviteId || customerId,
+    //   type: type,
+    // });
   };
 
   const onReorder = () => {
@@ -1228,7 +1237,7 @@ export const OrderDetailsScreen: React.FC = () => {
       }
 
       dispatch(updateSearchActive(false));
-      dispatch(updateSearchKey(''));
+      // dispatch(updateSearchKey(''));
       setShowWarningModal(false);
       setEditingLineId(undefined);
       setReplacingLine(undefined);
@@ -1272,10 +1281,19 @@ export const OrderDetailsScreen: React.FC = () => {
     ) {
       const errorMsg = editOrderResponse?.data?.errors?.[0]?.msg;
       console.log('errorMsg: ', errorMsg);
+      if (isString(errorMsg) && !isEmpty(errorMsg)) {
+        dispatch(
+          showToast({
+            message: errorMsg,
+            type: ErrorVariants.DANGER,
+            canDisplay: true,
+            responseStatus: 'Error',
+            position: 'left',
+          })
+        );
+      }
     }
   }, [editOrderResponse]);
-
-  const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
 
   return (
     <LinearGradient
@@ -1310,6 +1328,7 @@ export const OrderDetailsScreen: React.FC = () => {
         poFileDetails={{
           importSource: orderDetailsSummary?.poFile?.importSource,
           documentDate: orderDetailsSummary?.documentDate,
+          userType: response?.data?.userType,
         }}
         onPoFileDownload={
           response?.data?.poFile?.importSource === 'upload'
@@ -1364,7 +1383,7 @@ export const OrderDetailsScreen: React.FC = () => {
               lines: [
                 {
                   productVariantId: filteredData[0]?.productVariant?.id,
-                  quantity: filteredData[0]?.quantity?.toString(),
+                  quantity: filteredData[0]?.quantity,
                 },
               ],
               discount: payload.discount,
@@ -1523,7 +1542,7 @@ export const OrderDetailsScreen: React.FC = () => {
           if (actionType === 'updateLine') {
             onSave({
               orderId: '',
-              qty: updatedLineData?.newQty?.toString(),
+              qty: updatedLineData?.newQty,
               productVariantId: updatedLineData?.productVariantId,
               orderLineId: updatedLineData?.orderLineId,
             });

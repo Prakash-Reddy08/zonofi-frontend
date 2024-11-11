@@ -1,9 +1,6 @@
 import { CustomerDrawerKey, DrawerConfigValues } from '../model';
 
-export const CustomersDrawerConfig: Record<
-  CustomerDrawerKey,
-  DrawerConfigValues
-> = {
+export const CustomersDrawerConfig: Record<CustomerDrawerKey, DrawerConfigValues> = {
   details: {
     tabName: 'Basic Details',
     sections: [
@@ -84,7 +81,7 @@ export const CustomersDrawerConfig: Record<
                 inputType: 'textInput',
                 name: 'gst',
                 label: 'GST Number',
-                required: true,
+                required: false,
                 placeholder: 'Enter GST Number',
               },
               {
@@ -142,7 +139,7 @@ export const CustomersDrawerConfig: Record<
               {
                 inputType: 'textInput',
                 name: 'creditLimitPeriod',
-                label: 'Credit Limit Period',
+                label: 'Credit Days',
                 required: false,
                 placeholder: '',
               },

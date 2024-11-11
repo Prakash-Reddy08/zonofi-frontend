@@ -85,25 +85,35 @@ export const OrderLogs: React.FC<OrdersLogsProps> = ({
     >{`By ${updatedBy ?? '-'} ・ ${time}`}</Text>
   );
 
+  const formatPrice = (value: number | null) =>
+    value != null
+      ? (value / 100).toString().replace(/\.0$/, '')
+      : '-';
+  
   const getModifiedLogs = (data: Audit) => {
     return (
       <View style={[Styles.flexRow, { marginVertical: 8 }]}>
         <View style={Styles.bullet} />
         <View style={Styles.flexColumn}>
           <Text style={[Styles.text14, fontStyles, Styles.content]}>
-            {`Order Quantity modified from ${
-              data?.updatedFields?.oldQuantity ?? '-'
-            } to ${data?.updatedFields?.quantity ?? '-'} `}
-            {getContent('for product | ')}
-            {getContent(`${data?.sku ?? '-'} | ${data?.productName ?? '-'} `)}
-            {!_.isUndefined(data?.sequence) && !_.isNull(data?.sequence) && (
-              <Text style={[Styles.text14, fontStyles, Styles.content]}>
-                {getContent('in sequence number')}
-                {` ${data?.sequence + 1}.`}
-              </Text>
+            {data?.changes?.quantity ? (
+              <>
+                {' '}
+                {`Order Quantity modified from ${
+                  data?.changes?.quantity?.oldValue ?? '-'
+                } to ${data?.changes?.quantity?.newValue ?? '-'} `}
+              </>
+            ) : (
+              <>
+                {' '}
+                {`Order Price modified from ${formatPrice(data?.changes?.unitPrice?.oldValue)} to ${formatPrice(data?.changes?.unitPrice?.newValue)} `}
+              </>
             )}
+
+            {getContent('for product | ')}
+            {getContent(`${data?.productName ?? '-'} `)}
           </Text>
-          {getTime(data?.time, data?.updatedBy)}
+          {getTime(data?.time, data?.userName)}
         </View>
       </View>
     );
@@ -115,17 +125,11 @@ export const OrderLogs: React.FC<OrdersLogsProps> = ({
         <View style={Styles.bullet} />
         <View style={Styles.flexColumn}>
           <Text style={[Styles.text14, fontStyles, Styles.content]}>
-            {`Item deleted ${data?.sku ?? '-'} | ${
-              data?.productName ?? '-'
-            } | ${data?.updatedFields?.oldQuantity ?? '-'} Qty deleted `}
-            {!_.isUndefined(data?.sequence) && !_.isNull(data?.sequence) && (
-              <Text style={[Styles.text14, fontStyles, Styles.content]}>
-                {getContent('in sequence number')}
-                {` ${data?.sequence + 1}.`}
-              </Text>
-            )}
+            {`Item deleted | ${data?.productName ?? '-'} | ${
+              data?.changes?.quantity?.newValue ?? '-'
+            } Qty deleted `}
           </Text>
-          {getTime(data?.time, data?.updatedBy)}
+          {getTime(data?.time, data?.userName)}
         </View>
       </View>
     );
@@ -137,38 +141,33 @@ export const OrderLogs: React.FC<OrdersLogsProps> = ({
         <View style={Styles.bullet} />
         <View style={Styles.flexColumn}>
           <Text style={[Styles.text14, fontStyles, Styles.content]}>
-            {getContent('New product added,')}{' '}
-            {`${data?.sku ?? '-'} | ${data?.productName ?? '-'} | ${
-              data?.updatedFields.quantity ?? '-'
-            }`}
+            {getContent('New product added | ')}{' '}
+            {`${data?.productName ?? '-'} | ${
+              data?.changes?.quantity?.newValue ?? '-'
+            }`}{' '}
+            Qty
           </Text>
-          {getTime(data?.time, data?.updatedBy)}
+          {getTime(data?.time, data?.userName)}
         </View>
       </View>
     );
   };
 
-  const getRemappedLogs = (data: Audit) => {
+  const getRemappedLogs = (data: any) => {
     return (
       <View style={[Styles.flexRow, { marginVertical: 8 }]}>
         <View style={Styles.bullet} />
         <View style={Styles.flexColumn}>
           <Text style={[Styles.text14, fontStyles, Styles.content]}>
-            {`${data?.oldSku ?? '-'} |  ${data?.oldProductName ?? '-'} | ${
-              data?.updatedFields?.oldQuantity ?? '-'
+            {`${data?.oldProductName ?? '-'} | ${
+              data?.changes?.quantity?.oldValue ?? '-'
             } `}
             {getContent('remapped to')}
-            {` ${data?.sku ?? '-'} | ${data?.productName ?? '-'} | ${
-              data?.updatedFields?.quantity ?? '-'
+            {`${data?.productName ?? '-'} | ${
+              data?.changes?.quantity?.newValue ?? '-'
             } `}
-            {!_.isUndefined(data?.sequence) && !_.isNull(data?.sequence) && (
-              <Text style={[Styles.text14, fontStyles, Styles.content]}>
-                {getContent('in sequence number')}
-                {` ${data?.sequence + 1}.`}
-              </Text>
-            )}
           </Text>
-          {getTime(data?.time, data?.updatedBy)}
+          {getTime(data?.time, data?.userName)}
         </View>
       </View>
     );
@@ -179,7 +178,7 @@ export const OrderLogs: React.FC<OrdersLogsProps> = ({
       case OrderLogsTypes.INSERT:
         return getCreatedLogs(data);
       case OrderLogsTypes.UPDATE:
-        return getModifiedLogs(data);
+        return data?.changes ? getModifiedLogs(data) : null;
       case OrderLogsTypes.REMAPPED:
         return getRemappedLogs(data);
       case OrderLogsTypes.DELETE:

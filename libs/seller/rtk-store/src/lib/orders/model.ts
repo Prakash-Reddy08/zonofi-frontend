@@ -1,4 +1,5 @@
 import { OrderStatusEnum } from '../helpers';
+import { Cfa } from '../products';
 
 export enum OrderLogsTypes {
   UPDATE = 'update',
@@ -64,6 +65,8 @@ export interface CreateOrderResponse {
   importSource: string;
   splitBy: string;
   showPrice: boolean;
+  distributorFirmName?: string;
+  tags?: { id: number; name: string }[];
 }
 export interface OrderInvoiceSummary {
   totalQty: number;
@@ -252,6 +255,8 @@ export interface ProductVariant {
   price: number;
   priceWithTax: number;
   packSize: number;
+  PTR: number;
+  cfas: Cfa[];
 }
 
 export interface ProductDetails {
@@ -486,8 +491,10 @@ export interface OrderData {
   id: number;
   documentDate: string;
   customerId?: string;
+  customerFirmName?: string;
   customerName?: string;
   status: string;
+  tags?: any;
   orderConfirmationETA: string;
   subTotal: string;
   subTotalWithTax: string;
@@ -590,6 +597,7 @@ export interface LineData {
   discount?: number;
   discountType?: 'direct' | 'percent';
   lineDiscount?: LineDiscount;
+  cfaId?: string;
 }
 
 export interface invoiceLineSummary {
@@ -770,6 +778,7 @@ export interface ListOrderRequest {
       status?: string[];
       customerIds?: string[];
       importSource?: string;
+      tagIds?: any[];
     };
     searchKeyword?: string;
     includeProductInfo?: boolean;
@@ -864,11 +873,14 @@ export interface getProductsDetailsResponse {
   shortDescription: string;
 }
 
-interface ProductVariantAttribute {
+export interface ProductVariantAttribute {
+  expiryDate?: string;
+  MRP?: number;
+  PTR?: number;
   id: string;
   createdDate: string;
   updatedDate: string;
-  productVariantId: string;
+  productVariantId: number;
   ean: string;
   erpId: string;
   vairantCode: string;
@@ -1341,6 +1353,7 @@ export interface PoOrderDetailsResponse {
   importSource: string;
   poNumber: string;
   customerName: string;
+  customerFirmName?: string;
   total: string;
   totalWithTax: string;
   tax: string;
@@ -1356,6 +1369,7 @@ export interface PoOrderDetailsResponse {
   refOrderNumber?: string;
   notifyToBuyer?: boolean;
   promotionNames?: Array<string>;
+  tags?: { id: number; name: string }[];
 }
 
 export interface PoDetailsSummaryData {
@@ -1666,11 +1680,12 @@ export interface UpdateOrderRequest {
 export interface UpdatedLine {
   productVariantId?: number;
   poFileLineId?: string;
-  quantity: string;
+  quantity: number;
   orderLineId?: number;
   unitPrice?: number;
   discount?: number;
   discountType?: DiscountType;
+  operator?: 'minus' | 'add';
 }
 
 export interface UpdateOrderResponse {
@@ -1949,16 +1964,20 @@ export interface OrderLogsResponse {
 
 export interface Audit {
   date: string;
+  orderId: string;
+  orderLineId: string;
   time: string;
-  updatedFields: UpdatedFields;
+  changes: any;
   timestamp: string;
   action: OrderLogsTypes;
   productName: string;
-  oldProductName?: string;
-  oldSku: string;
-  sequence: number;
+  oldProductName: string;
+  productVariantName: string;
+  quantity: string;
   sku: string;
-  updatedBy: string;
+  unitPrice: string;
+  userName: string;
+  createdDate: string;
 }
 
 interface UpdatePoFileLine {
@@ -1992,7 +2011,8 @@ export interface UpdatePOStatusRequest {
 
 export interface NotifyToBuyerRequest {
   sellerWorkspaceId: string;
-  poFileId: string;
+  poFileId?: string;
+  orderId?: string;
 }
 
 export interface OrderFilterRequest {
@@ -2019,6 +2039,7 @@ export interface OrderFilterRequest {
     status?: string[];
     customerIds?: string[];
     importSource?: string;
+    tagIds?: number[];
   };
   skip?: number;
 }
@@ -2034,6 +2055,10 @@ export interface OrderFilterResponse {
   fulfillments: {
     cfaIds: string;
     cfaName: string;
+  }[];
+  tags: {
+    tagId: string;
+    tagName: string;
   }[];
   headDivisions: {
     headDivisionId: string;
@@ -2063,7 +2088,10 @@ export interface ComOrderData {
   orderNumber?: string;
   customerId: string;
   customerName: string;
+  orderedBy?: string;
   notifyToBuyer: boolean;
+  cfaId?: string;
+  tags?: { id: number; name: string }[];
 }
 export interface ComOrderDataLine {
   sequence: string | number;
@@ -2086,7 +2114,6 @@ export interface ComOrderDataLine {
   uploadedQuantity?: number;
   packSize?: number;
   promotionNames: Array<string>;
-
   discountedPrice: number;
   discountedTotal: number;
   promotionIds: string[];
@@ -2095,6 +2122,17 @@ export interface ComOrderDataLine {
   lineDiscount?: LineDiscount;
   lineTax?: string;
   linePrice?: string;
-  
   selected?: boolean;
+}
+
+export interface TagListRes {
+  createdAt: string;
+  updatedAt: string;
+  name: string;
+  workspaceId: string;
+  criteria: any;
+  condition: any;
+  isStatic: boolean;
+  isArchived: boolean;
+  id: number;
 }

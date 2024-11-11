@@ -14,3 +14,5 @@ export * from './lib/field-collection-user-auth';
 export * from './lib/visits';
 export * from './lib/order';
 export * from './lib/product';
+export * from './lib/campaign';
+export * from './lib/price-list';

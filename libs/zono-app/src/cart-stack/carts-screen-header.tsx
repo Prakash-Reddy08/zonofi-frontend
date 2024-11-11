@@ -1,8 +1,8 @@
-import { Text, TouchableOpacity, View } from 'react-native';
-import Animated, { SlideInLeft, SlideOutRight } from 'react-native-reanimated';
+import { TouchableOpacity, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import Icon from 'react-native-easy-icon';
 import { Strings } from '../constants';
+import { Text } from '../common';
 
 interface CartsScreenHeaderProps {
   onPressSearch: () => void;
@@ -18,12 +18,12 @@ export const CartsScreenHeader: React.FC<CartsScreenHeaderProps> = ({
       style={[
         globalStyles.flexRowAlCenterJcSpaceBetn,
         globalStyles.pV12,
-        globalStyles.pH16,
+        globalStyles.pH12,
       ]}
     >
       <Text
         style={[
-          globalStyles.poppinSemiBold18,
+          globalStyles.ttHovesDemiBold18,
           { color: colors['lightTheme'].textTertiary },
         ]}
       >

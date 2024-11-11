@@ -1,6 +1,6 @@
 import Animated, { SlideInRight, SlideOutLeft } from 'react-native-reanimated';
 import { colors, globalStyles } from '../styles';
-import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, TouchableOpacity, View } from 'react-native';
 import { ACTUAL_HEIGHT, Strings } from '../constants';
 import {
   RecentSearchTypes,
@@ -17,6 +17,7 @@ import { FlashList } from '@shopify/flash-list/src';
 import Icon from 'react-native-easy-icon';
 import { Divider } from 'react-native-paper';
 import _ from 'lodash';
+import { Text } from './text';
 
 interface SearchViewProps<T> {
   recentSearchType: RecentSearchTypes;
@@ -60,14 +61,14 @@ export const SearchView = <T,>({
       ]}
     >
       <View
-        style={[globalStyles.flex1, globalStyles.mT16, globalStyles.borderRd8]}
+        style={[globalStyles.flex1, globalStyles.mT6, globalStyles.borderRd8]}
       >
         {searchedKey === '' ? (
           <View
             style={[
               globalStyles.flexRowAlCenterJcSpaceBetn,
               globalStyles.pL16,
-              globalStyles.pR18,
+              globalStyles.pR8,
             ]}
           >
             <Text
@@ -86,6 +87,7 @@ export const SearchView = <T,>({
               <TouchableOpacity
                 activeOpacity={0.7}
                 onPress={() => dispatch(clearRecentSearches(recentSearchType))}
+                style={[globalStyles.p10]}
               >
                 <Text
                   style={[
@@ -138,17 +140,21 @@ export const SearchView = <T,>({
         {searchedKey === '' ? (
           <FlashList
             keyboardShouldPersistTaps={'handled'}
-            data={recentSearches[recentSearchType]}
+            data={recentSearches[recentSearchType] as string[]}
             estimatedItemSize={60}
             showsVerticalScrollIndicator={false}
             renderItem={({ item, index }) => {
-              let isLast =
+              const isLast =
                 index === recentSearches[recentSearchType]?.length - 1;
               return (
                 <RecentSearchItem item={item} index={index} islast={isLast} />
               );
             }}
-            contentContainerStyle={{ padding: 16 }}
+            contentContainerStyle={{
+              paddingHorizontal: 16,
+              paddingBottom: 16,
+              paddingTop: 6,
+            }}
           />
         ) : isLoading ? (
           <ActivityIndicator
@@ -169,11 +175,9 @@ export const SearchView = <T,>({
             estimatedItemSize={200}
             showsVerticalScrollIndicator={false}
             renderItem={renderItem}
+            keyboardShouldPersistTaps={'handled'}
             ListEmptyComponent={<SearchEmptyView />}
             contentContainerStyle={{ paddingHorizontal: 16 }}
-            ItemSeparatorComponent={() => (
-              <Divider style={[isDividerVisible && globalStyles.divider]} />
-            )}
             extraData={extraData}
           />
         )}
@@ -201,7 +205,7 @@ const RecentSearchItem: React.FC<RecentSearchProps> = ({
         }}
         style={[
           globalStyles.flexRowAlCenterJcSpaceBetn,
-          globalStyles.pH16,
+          globalStyles.pH12,
           globalStyles.pV12,
           index === 0 && globalStyles.topBorderR16,
           islast && globalStyles.bottomBorderR16,

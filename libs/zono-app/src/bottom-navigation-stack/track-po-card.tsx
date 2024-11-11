@@ -1,5 +1,5 @@
 import React from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { HeaderWithSub } from './header-with-sub';
 import { Strings } from '../constants';
@@ -9,7 +9,7 @@ import moment from 'moment';
 import { FileTypeEnum, getImportSource, getOrderStatus } from '../helpers';
 import Icon from 'react-native-easy-icon';
 import { ImportSourceEnum, OrderStatus } from '../types';
-import { DownloadButton } from '../common';
+import { DownloadButton, Text } from '../common';
 import { getFormattedAmount } from '@zonofi/common';
 
 interface TrackPOCardProps {
@@ -48,7 +48,7 @@ export const TrackPOCard: React.FC<TrackPOCardProps> = ({
           <View>
             <Text
               style={[
-                globalStyles.poppinMedium12,
+                globalStyles.ttHovesMedium12,
                 {
                   color: colors['lightTheme'].textSecondary,
                 },
@@ -62,7 +62,7 @@ export const TrackPOCard: React.FC<TrackPOCardProps> = ({
             <Text
               style={[
                 globalStyles.mT2,
-                globalStyles.poppinSemiBold16,
+                globalStyles.ttHovesDemiBold16,
                 {
                   color: colors['lightTheme'].crayolaBlue,
                 },
@@ -114,7 +114,7 @@ export const TrackPOCard: React.FC<TrackPOCardProps> = ({
             />
             <Text
               style={[
-                globalStyles.poppinMedium14,
+                globalStyles.ttHovesMedium14,
                 {
                   color: importSource.color,
                 },
@@ -131,7 +131,7 @@ export const TrackPOCard: React.FC<TrackPOCardProps> = ({
             />
             <Text
               style={[
-                globalStyles.poppinMedium14,
+                globalStyles.ttHovesMedium14,
                 { color: colors['lightTheme'].persianIndigo },
               ]}
             >

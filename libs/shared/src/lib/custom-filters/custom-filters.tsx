@@ -31,12 +31,20 @@ interface SearchInput {
   isSearchIncludes: boolean;
   placeholderText?: string;
 }
+interface TabItems {
+  tabName: string;
+  tabIcon?: string;
+}
+
+interface TabItems {
+  tabName: string;
+  tabIcon?: string;
+}
 
 interface Tabs {
-  tabs: string[];
+  tabItems: TabItems[];
   selectedTab: number;
-  tabWidth: number;
-  tabSpace: number;
+  tabButtonStyle: any;
   setSelectedTab: React.Dispatch<React.SetStateAction<number>>;
 }
 
@@ -117,55 +125,53 @@ export const CustomFilters: React.FC<CustomFiltersProps> = ({
   ];
 
   const renderListItem = (option: FilterOption) => {
-    const isOptionIncludes = ids?.some((x) => x === option.id);
+    const isOptionIncludes = ids?.some((x) => x === option?.id);
     const updateFilter = () => {
-      if (multiSelection && option.id !== 'all') {
+      if (multiSelection && option?.id !== 'all') {
         if (isOptionIncludes) {
-          const newList = ids?.filter((y) => y !== option.id && y !== 'all');
+          const newList = ids?.filter((y) => y !== option?.id && y !== 'all');
           setIds(newList);
         } else {
-          setIds([...ids, option.id]?.filter((z) => z !== 'all'));
+          setIds([...ids, option?.id]?.filter((z) => z !== 'all'));
         }
       } else {
-        setIds([option.id]);
+        setIds([option?.id]);
       }
     };
+    
     return (
       <Hoverable>
         {({ hovered }) => (
-          <View
-            style={[
-              styles.listItem,
-              {
-                backgroundColor: hovered ? '#e8f4fb' : 'transparent',
-                borderColor: hovered ? '#78c4ef' : 'transparent',
-              },
-            ]}
+          <div
+            style={{
+              ...styles.listItem,
+              backgroundColor: hovered ? '#e8f4fb' : 'transparent',
+              borderColor: hovered ? '#78c4ef' : 'transparent',
+            }}
+            onClick={updateFilter}
           >
-            <TouchableOpacity onPress={updateFilter}>
-              {isOptionIncludes ? (
-                <Icon
-                  type={!multiSelection ? 'fontisto' : 'material'}
-                  name={!multiSelection ? 'radio-btn-active' : 'check-circle'}
-                  color={theme.status.success}
-                  size={!multiSelection ? 16.5 : 20}
-                  style={{
-                    paddingRight: !multiSelection ? 4 : 2.4,
-                    marginLeft: !multiSelection ? 0 : -2,
-                  }}
-                />
-              ) : (
-                <Icon
-                  type={!multiSelection ? 'fontisto' : 'entypo'}
-                  name={!multiSelection ? 'radio-btn-passive' : 'circle'}
-                  color={'#8590A2'}
-                  size={!multiSelection ? 16.5 : 16.5}
-                  style={{ paddingRight: 4 }}
-                />
-              )}
-            </TouchableOpacity>
+            {isOptionIncludes ? (
+              <Icon
+                type={!multiSelection ? 'fontisto' : 'material'}
+                name={!multiSelection ? 'radio-btn-active' : 'check-circle'}
+                color={theme.status.success}
+                size={!multiSelection ? 16.5 : 20}
+                style={{
+                  paddingRight: !multiSelection ? 4 : 2.4,
+                  marginLeft: !multiSelection ? 0 : -2,
+                }}
+              />
+            ) : (
+              <Icon
+                type={!multiSelection ? 'fontisto' : 'entypo'}
+                name={!multiSelection ? 'radio-btn-passive' : 'circle'}
+                color={'#8590A2'}
+                size={!multiSelection ? 16.5 : 16.5}
+                style={{ paddingRight: 4 }}
+              />
+            )}
             {textWithImage && option.id !== 'all' ? (
-              <TouchableOpacity style={styles.flexRow} onPress={updateFilter}>
+              <div style={styles.flexRow}>
                 <View style={{ marginHorizontal: 4, marginRight: 10 }}>
                   <Avatar
                     title={option.avatarName?.toLocaleUpperCase() ?? ''}
@@ -195,22 +201,20 @@ export const CustomFilters: React.FC<CustomFiltersProps> = ({
                     {option?.subText ?? ''}
                   </Text>
                 </View>
-              </TouchableOpacity>
+              </div>
             ) : (
-              <TouchableOpacity onPress={updateFilter}>
-                <Text
-                  style={{
-                    fontSize: 14,
-                    fontFamily: theme.fontConfig.regular.fontFamily,
-                    color: hovered ? '#33A7E8' : theme.text.primary,
-                    marginLeft: 8,
-                  }}
-                >
-                  {option?.text ?? '-'}
-                </Text>
-              </TouchableOpacity>
+              <Text
+                style={{
+                  fontSize: 14,
+                  fontFamily: theme.fontConfig.regular.fontFamily,
+                  color: hovered ? '#33A7E8' : theme.text.primary,
+                  marginLeft: 8,
+                }}
+              >
+                {option?.text ?? '-'}
+              </Text>
             )}
-          </View>
+          </div>
         )}
       </Hoverable>
     );
@@ -297,7 +301,7 @@ export const CustomFilters: React.FC<CustomFiltersProps> = ({
               disabled={ids?.length === 0}
               onPress={() => {
                 setIds([]);
-                // setSelectedIds([]);
+                setSelectedIds([]);
                 // ref?.current?.close();
               }}
             >
@@ -316,12 +320,11 @@ export const CustomFilters: React.FC<CustomFiltersProps> = ({
             </TouchableOpacity>
           </View>
           <NewSwitchTabs
-            tabs={tabs.tabs}
-            selectedTab={tabs.selectedTab}
-            setSelectedTab={tabs.setSelectedTab}
-            tabWidth={tabs.tabWidth}
-            tabSpace={tabs.tabSpace}
-            tabButtonContainerStyles={{paddingTop: 12}}
+            tabs={tabs?.tabItems}
+            selectedTab={tabs?.selectedTab}
+            setSelectedTab={tabs?.setSelectedTab}
+            tabButtonStyle={tabs?.tabButtonStyle}
+            tabButtonContainerStyles={{ paddingTop: 12 }}
           />
           <View style={styles.hrLine} />
           {searchInput?.isSearchIncludes && (
@@ -398,15 +401,17 @@ const styles = StyleSheet.create({
   container: {
     borderRadius: 6,
     borderWidth: 1,
-    width: 336,
+    minWidth: 336,
     borderStyle: 'solid',
     shadowColor: '#0000000A',
     shadowOffset: { width: 0, height: 0 },
     shadowRadius: 20,
     paddingVertical: 15,
-    height: 534,
+    minHeight: 300,
+    maxHeight: 550,
   },
   flexRow: {
+    display: 'flex',
     flexDirection: 'row',
     alignItems: 'center',
   },
@@ -459,14 +464,16 @@ const styles = StyleSheet.create({
     marginTop: 7,
   },
   listItem: {
-    width: '100%',
     minHeight: 24,
     display: 'flex',
     flexDirection: 'row',
-    paddingHorizontal: 15,
     justifyContent: 'flex-start',
     alignItems: 'center',
-    paddingVertical: 8
+    paddingLeft: 15,
+    paddingRight: 15,
+    paddingTop: 8,
+    paddingBottom: 8,
+    cursor: 'pointer',
   },
   lstItemContainer: {
     display: 'flex',
@@ -479,5 +486,5 @@ const styles = StyleSheet.create({
     width: '100%',
     height: 1,
     backgroundColor: '#DFE0E0',
-  }
+  },
 });

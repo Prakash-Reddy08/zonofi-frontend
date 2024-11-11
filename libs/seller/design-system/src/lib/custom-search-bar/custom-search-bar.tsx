@@ -381,6 +381,8 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
                   style={{
                     maxHeight: 350,
                     overflow: 'scroll',
+                    position: 'relative',
+                    zIndex: 99999
                   }}
                   ref={containerRef}
                 >

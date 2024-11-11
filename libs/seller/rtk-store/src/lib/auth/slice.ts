@@ -50,6 +50,7 @@ export const initialUserAuthState: UserAuthState = {
     isVerified: false,
     integrationToken: '',
     userProfile: '',
+    workspaceRoles: [],
     loggedInOnBehalfData: {
       supportUserToken: '',
       supportUserRefereshToken: '',
@@ -139,6 +140,8 @@ export const userSlice = createSlice({
       state.userData = initialUserAuthState.userData;
       state.isInvite = initialUserAuthState.isInvite;
       state.pushNotificationToken = initialUserAuthState.pushNotificationToken;
+      state.feedsScreenLastVisitedTime =
+        initialUserAuthState.feedsScreenLastVisitedTime;
       // dispatch(
       //   userApi.endpoints.trackEvent.initiate({
       //     eventType: TrackEventType.LOG_OUT,
@@ -417,4 +420,9 @@ export const getLoggedInOnBehalfWorkspaceId = createSelector(
 export const getPushNotificationToken = createSelector(
   getUserAuthState,
   (state) => state.pushNotificationToken
+);
+
+export const getfeedsScreenLastVisitedTime = createSelector(
+  getUserAuthState,
+  (state) => state.feedsScreenLastVisitedTime
 );

@@ -7,11 +7,11 @@ import {
   useAcceptPrincipalInviteMutation,
 } from '@zonofi/seller-rtk-store';
 import React from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, TouchableOpacity, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { SVGS } from '../assets';
 import { Divider } from 'react-native-paper';
-import { Avatar } from '../common';
+import { Avatar, Text } from '../common';
 import { HeaderWithSub } from '../bottom-navigation-stack';
 import { Strings } from '../constants';
 
@@ -64,13 +64,13 @@ export const InvitationView: React.FC<InvitationViewProps> = ({
       </View>
       <View style={[globalStyles.alignSelfCenter]}>
         <Text
-          style={[globalStyles.poppinRegular18, globalStyles.alignSelfCenter]}
+          style={[globalStyles.ttHovesRegular18, globalStyles.alignSelfCenter]}
         >
           {Strings.ACC_INVITE}
         </Text>
         <Text
           style={[
-            globalStyles.poppinMedium12,
+            globalStyles.ttHovesMedium12,
             globalStyles.mB16,
             globalStyles.mT8,
           ]}
@@ -84,38 +84,38 @@ export const InvitationView: React.FC<InvitationViewProps> = ({
           <HeaderWithSub
             header={Strings.CUSTOMER}
             sub={selectedInviteDetails?.customerCode}
-            subFontStyle={globalStyles.poppinMedium16}
+            subFontStyle={globalStyles.ttHovesMedium16}
             containerStyle={[globalStyles.mB10]}
           />
           <HeaderWithSub
             header={Strings.GST_NO}
             sub={selectedInviteDetails?.gstNumber}
-            subFontStyle={globalStyles.poppinMedium16}
+            subFontStyle={globalStyles.ttHovesMedium16}
             containerStyle={[globalStyles.mB10]}
           />
           <HeaderWithSub
             header={Strings.FIRM_NAME}
             sub={selectedInviteDetails?.spaceName}
-            subFontStyle={globalStyles.poppinMedium16}
+            subFontStyle={globalStyles.ttHovesMedium16}
             containerStyle={[globalStyles.mB10]}
           />
           <HeaderWithSub
             header={Strings.MOBILE_NUM}
             sub={selectedInviteDetails?.mobileNumber}
-            subFontStyle={globalStyles.poppinMedium16}
+            subFontStyle={globalStyles.ttHovesMedium16}
             containerStyle={[globalStyles.mB10]}
           />
           <HeaderWithSub
             header={Strings.EMAIL}
             sub={selectedInviteDetails?.emailId}
-            subFontStyle={globalStyles.poppinMedium16}
+            subFontStyle={globalStyles.ttHovesMedium16}
           />
         </View>
       </View>
 
       <View style={[globalStyles.mH12]}>
         <Text
-          style={[globalStyles.poppinMedium12, globalStyles.textAlignCenter]}
+          style={[globalStyles.ttHovesMedium12, globalStyles.textAlignCenter]}
         >
           {Strings.CLICK_ON_ACCEPT}
           <Text
@@ -148,7 +148,7 @@ export const InvitationView: React.FC<InvitationViewProps> = ({
         >
           <Text
             style={[
-              globalStyles.poppinBold16,
+              globalStyles.ttHovesBold16,
               { color: colors['lightTheme'].textTertiary },
             ]}
           >
@@ -159,7 +159,7 @@ export const InvitationView: React.FC<InvitationViewProps> = ({
 
       {error && (
         <Text
-          style={[globalStyles.poppinMedium12, globalStyles.textAlignCenter]}
+          style={[globalStyles.ttHovesMedium12, globalStyles.textAlignCenter]}
         >
           {error}
         </Text>

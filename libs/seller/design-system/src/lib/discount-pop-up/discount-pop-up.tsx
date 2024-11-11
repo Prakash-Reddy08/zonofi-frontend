@@ -20,6 +20,7 @@ export interface IDiscountPopupProps {
   anchorEl: HTMLButtonElement | null;
   id?: string;
   handleClose: () => void;
+  isDiscountApplied: boolean;
 }
 
 export default function DiscountPopupNew(props: IDiscountPopupProps) {
@@ -57,9 +58,9 @@ export default function DiscountPopupNew(props: IDiscountPopupProps) {
       }}
     >
       <div
-        style={{ fontSize: 16, color: 'white', ...theme.fontConfig.semiBold }}
+        style={{ fontSize: 16, color: 'white', ...theme.fontConfig.semiBold, fontWeight:500, }}
       >
-        Add Discount
+        {props.isDiscountApplied ? 'Edit Discount' : 'Add Discount'}
       </div>
       <div
         onClick={() => {
@@ -72,8 +73,9 @@ export default function DiscountPopupNew(props: IDiscountPopupProps) {
           resizeMode="contain"
           source={{ uri: SHARED_SVGS.CrossIcon }}
           style={{
-            height: 12,
-            width: 12,
+            height: 16,
+            width: 16,
+            tintColor: 'white',
           }}
         />{' '}
       </div>
@@ -132,13 +134,24 @@ export default function DiscountPopupNew(props: IDiscountPopupProps) {
           label="Discount Type"
           //@ts-ignore
           onChange={(e) => setDiscountType(e.target.value)}
-          sx={{ backgroundColor: 'white', height: 28 }}
-        >
+          sx={{ backgroundColor: 'white', height: 32, paddingTop: '8px',
+            paddingBottom: '8px', border:'none', borderRadius:0, borderTopLeftRadius:4, borderBottomLeftRadius:4,
+            '& .MuiOutlinedInput-notchedOutline': {
+          border: 'none'
+          },
+          '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
+            border: 'none'
+          },
+          '&:hover .MuiOutlinedInput-notchedOutline': {
+            border: 'none'
+          },
+              ...theme.fontConfig.regular,}}
+          >
           <MenuItem value="percent">
-            <em style={{ fontSize: 12 }}>%</em>
+            <em style={{ fontSize: 14, ...theme.fontConfig.semiBold, fontWeight:500, }}>%</em>
           </MenuItem>
           <MenuItem value="direct">
-            <em style={{ fontSize: 12 }}>₹</em>
+            <em style={{ fontSize: 14, ...theme.fontConfig.semiBold, fontWeight:500, }}>₹</em>
           </MenuItem>
         </Select>
         <input
@@ -152,10 +165,12 @@ export default function DiscountPopupNew(props: IDiscountPopupProps) {
             borderTopRightRadius: 4,
             borderBottomRightRadius: 4,
             color: '#091E42',
-            paddingTop: 4,
-            paddingBottom: 4,
-            ...theme.fontConfig.bold,
+            paddingTop: 6,
+            paddingBottom: 6,
+            ...theme.fontConfig.semiBold,
+            fontWeight:500,
             fontSize: 14,
+            paddingLeft:'10px',
           }}
           type="number"
           value={discountInputValue}
@@ -200,6 +215,7 @@ export default function DiscountPopupNew(props: IDiscountPopupProps) {
       <div
         style={{
           ...theme.fontConfig.regular,
+          fontWeight:600,
           fontSize: 10,
           color: 'white',
           marginBottom: 12,
@@ -212,6 +228,7 @@ export default function DiscountPopupNew(props: IDiscountPopupProps) {
           display: 'flex',
           justifyContent: 'space-between',
           ...theme.fontConfig.regular,
+          fontWeight:600,
           fontSize: 12,
           color: '#F1F2F4',
           marginBottom: 4,
@@ -225,6 +242,7 @@ export default function DiscountPopupNew(props: IDiscountPopupProps) {
           display: 'flex',
           justifyContent: 'space-between',
           ...theme.fontConfig.regular,
+          fontWeight:600,
           fontSize: 12,
           color: '#F1F2F4',
           marginBottom: 4,
@@ -255,6 +273,7 @@ export default function DiscountPopupNew(props: IDiscountPopupProps) {
           display: 'flex',
           justifyContent: 'space-between',
           ...theme.fontConfig.regular,
+          fontWeight:600,
           fontSize: 12,
           color: '#F1F2F4',
           marginBottom: 4,
@@ -277,6 +296,7 @@ export default function DiscountPopupNew(props: IDiscountPopupProps) {
           display: 'flex',
           justifyContent: 'space-between',
           ...theme.fontConfig.regular,
+          fontWeight:600,
           fontSize: 12,
           color: '#F1F2F4',
           marginBottom: 4,
@@ -301,7 +321,7 @@ export default function DiscountPopupNew(props: IDiscountPopupProps) {
         style={{
           display: 'flex',
           justifyContent: 'space-between',
-          ...theme.fontConfig.regular,
+          ...theme.fontConfig.bold,
           fontSize: 12,
           color: '#F1F2F4',
           marginBottom: 4,
@@ -318,12 +338,15 @@ export default function DiscountPopupNew(props: IDiscountPopupProps) {
         display: 'flex',
         width: '100%',
         justifyContent: 'flex-end',
+        marginTop:'10px',
       }}
     >
       <Button
         style={{
-          background: inlineTotal() < 0 ? 'grey' : '#0067FF',
+          background: inlineTotal() < 0 ? 'grey' : 'rgb(52, 167, 232)',
           ...theme.fontConfig.semiBold,
+          fontWeight:500,
+          width:'100%',
           fontSize: 14,
           color: 'white',
           cursor: 'pointer',

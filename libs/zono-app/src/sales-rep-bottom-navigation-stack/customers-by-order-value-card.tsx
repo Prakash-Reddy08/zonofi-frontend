@@ -1,7 +1,6 @@
 import {
   SortDirection,
   getAllAssignedCustomers,
-  getUserData,
   getWorkspaceId,
   store,
   useAppSelector,
@@ -12,7 +11,7 @@ import {
 import { camelCase, isEmpty, startCase } from 'lodash';
 import moment from 'moment';
 import React from 'react';
-import { Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { TouchableOpacity } from 'react-native-gesture-handler';
 import LinearGradient from 'react-native-linear-gradient';
@@ -22,12 +21,13 @@ import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../constants';
 import { getCalculatedAmount } from '@zonofi/common';
 import { colors, globalStyles } from '../styles';
 import { SalesChartHeader } from './sales-chart-header';
-import { DateRange } from '../types';
+import { DateRangeInString, InviteUserType } from '../types';
+import { Text } from '../common';
 const ShimmerView = createShimmerPlaceholder(LinearGradient);
 
 interface Props {
   chartType: 'top' | 'bottom';
-  dateRange: DateRange;
+  dateRange: DateRangeInString;
   isRefetch: boolean;
 }
 
@@ -80,7 +80,7 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({
   };
 
   const customerData = React.useMemo(() => {
-    if (loggedInUser === 'sales') {
+    if (loggedInUser === InviteUserType.SALES_LOWER) {
       return {
         isLoading: customerByOrderValueRes?.isLoading,
         isError: customerByOrderValueRes?.isError,
@@ -98,15 +98,16 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({
         isError: sellercustomerByOrderValueRes?.isError,
         isSuccess: sellercustomerByOrderValueRes?.isSuccess,
         data:
-          sellercustomerByOrderValueRes?.data?.map((item) => ({
+          sellercustomerByOrderValueRes?.data?.data?.map?.((item) => ({
             customerName: item.companyName,
-            orderPlacedCount: 0,
+            orderPlacedCount: item?.totalOrders || '0',
             purchasedValue: item.totalValue,
           })) || [],
       };
     }
   }, [customerByOrderValueRes, sellercustomerByOrderValueRes]);
-
+  const isShowViewAllText =
+    customerData.isSuccess && customerData.data?.length > 5;
   const fetchData = () => {
     const commonPayload = {
       sellerWorkspaceId: workspaceId,
@@ -117,11 +118,11 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({
           ? SortDirection.DESCENDING
           : SortDirection.ASCENDING,
     };
-    if (loggedInUser === 'sales') {
+    if (loggedInUser === InviteUserType.SALES_LOWER) {
       customerByOrderValue({
         ...commonPayload,
         sortBy: 'purchaseValue',
-        customerIds: allAssignedCustomersIds,
+        inviteIds: allAssignedCustomersIds,
         limit: 10,
       });
     } else {
@@ -142,19 +143,31 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({
   }, [isRefetch]);
 
   const getTreeChart = () => {
+    const MAX_CUSTOMERS = 10;
+    const MAX_COLUMNS = 5;
     const customerDataa = customerData.data ?? [];
     const treeData = [];
-    let i = 0;
-    let j = 1;
+    let customerIndex = 0;
 
-    while (i < customerDataa.length || j < 5) {
-      const tempArray = [];
-      const tempIndex = j + i;
-      for (; i < Math.min(tempIndex, customerDataa.length); i++) {
-        tempArray.push(customerDataa[i]);
+    for (let column = 1; column < MAX_COLUMNS; column++) {
+      const cardData = [];
+      const tempIndex = column + customerIndex;
+      for (
+        ;
+        customerIndex < Math.min(tempIndex, MAX_CUSTOMERS);
+        customerIndex++
+      ) {
+        if (customerIndex < customerDataa.length) {
+          cardData.push(customerDataa[customerIndex]);
+        } else {
+          cardData.push({
+            customerName: '',
+            orderPlacedCount: '',
+            purchasedValue: '-1',
+          });
+        }
       }
-      treeData.push(tempArray);
-      j++;
+      treeData.push(cardData);
     }
 
     const parentHeight = ACTUAL_HEIGHT * 0.12;
@@ -173,26 +186,26 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({
             style={[
               globalStyles.flexRow,
               globalStyles.gap2,
-              { height: parentHeight },
+              { minHeight: parentHeight },
             ]}
           >
             {treeData.map((item, treeIndex) => (
               <View style={[globalStyles.flex1, globalStyles.gap2]}>
-                {item.map((data: { purchasedValue: any }, index: number) => (
+                {item.map((data: { purchasedValue: string }, index: number) => (
                   <View
                     style={[
-                      globalStyles.pH16,
+                      globalStyles.pH12,
                       globalStyles.pV2,
                       globalStyles.borderRd4,
                       globalStyles.alignItemsCenter,
                       globalStyles.flexColAlCenterJcCenter,
+                      globalStyles.flex1,
                       {
                         backgroundColor:
-                          chartType === 'top'
-                            ? tableChips[treeIndex + index].backGroundColor
-                            : tableBottomChips[treeIndex + index]
-                                .backGroundColor,
-                        height: parentHeight / (treeIndex + 1),
+                          data?.purchasedValue === '-1'
+                            ? colors['lightTheme'].grey25Opacity
+                            : tableChips[treeIndex + index].backGroundColor,
+                        maxHeight: parentHeight / (treeIndex + 1),
                       },
                     ]}
                   >
@@ -207,9 +220,10 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({
                         },
                       ]}
                     >
-                      {getCalculatedAmount(
-                        String(Number(data?.purchasedValue) / 100)
-                      )}
+                      {Number(data?.purchasedValue) >= 0 &&
+                        getCalculatedAmount(
+                          String(Number(data?.purchasedValue) / 100)
+                        )}
                     </Text>
                   </View>
                 ))}
@@ -224,7 +238,9 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({
   return (
     <View
       style={[
-        globalStyles.p20,
+        globalStyles.pT20,
+        globalStyles.pH20,
+        !isShowViewAllText && globalStyles.pB20,
         globalStyles.borderRd16,
         globalStyles.mH16,
         chartType === 'bottom' && globalStyles.mB30,
@@ -240,16 +256,13 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({
               ? Strings.TOP_10_CUSTOMERS_BY_ORDER
               : Strings.BOTTOM_10_CUSTOMERS_BY_ORDER
           }
-          subHeaderText={chartType === 'bottom' && Strings.BY_ORDER_VAlUE}
           dateRange={dateRange}
         />
       </View>
       {chartType === 'top' &&
-        (customerData.isLoading ||
-          customerData.isError ||
-          (customerData.isSuccess &&
-            customerData.data?.length > 0 &&
-            getTreeChart()))}
+        customerData.isSuccess &&
+        customerData.data?.length > 0 &&
+        getTreeChart()}
       <View>
         <View
           style={[chartType === 'top' ? globalStyles.mT30 : globalStyles.mT10]}
@@ -257,27 +270,27 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({
           <View style={globalStyles.flexRowAlCenterJcSpaceBetn}>
             <Text
               style={[
+                styles.customer,
                 globalStyles.ttHovesMedium12,
-                globalStyles.flex90Percent,
                 { color: colors['lightTheme'].textPrimaryGrey },
               ]}
             >
               {Strings.CUSTOMER}
             </Text>
-            {loggedInUser === 'sales' && (
-              <Text
-                style={[
-                  globalStyles.ttHovesMedium12,
-                  { color: colors['lightTheme'].textPrimaryGrey, flex: 0.57 },
-                ]}
-              >
-                {Strings.ORDERS}
-              </Text>
-            )}
             <Text
               style={[
+                styles.orders,
                 globalStyles.ttHovesMedium12,
-                { color: colors['lightTheme'].textPrimaryGrey, flex: 0.33 },
+                { color: colors['lightTheme'].textPrimaryGrey },
+              ]}
+            >
+              {Strings.ORDERS}
+            </Text>
+            <Text
+              style={[
+                styles.purchase,
+                globalStyles.ttHovesMedium12,
+                { color: colors['lightTheme'].textPrimaryGrey },
               ]}
             >
               {Strings.PURCHASE}
@@ -326,11 +339,12 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({
                   style={[
                     globalStyles.flexRowAlCenterJcSpaceBetn,
                     globalStyles.pV8,
+                    globalStyles.gap4,
                   ]}
                 >
                   <Text
                     style={[
-                      globalStyles.flex1,
+                      styles.customer,
                       globalStyles.ttHovesDemiBold12,
                       globalStyles.lineHeight20,
                       { color: colors['lightTheme'].primaryTextBlack },
@@ -338,49 +352,49 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({
                   >
                     {startCase(camelCase(data?.customerName))}
                   </Text>
-                  {loggedInUser === 'sales' && (
-                    <Text
-                      style={[
-                        globalStyles.ttHovesMedium12,
-                        {
-                          color: colors['lightTheme'].textPrimaryGrey,
-                          flex: 0.5,
-                        },
-                      ]}
-                    >
-                      {data?.orderPlacedCount}
-                    </Text>
-                  )}
-                  <View
+                  <Text
                     style={[
-                      globalStyles.pH16,
-                      globalStyles.pV2,
-                      globalStyles.borderRd4,
-                      globalStyles.alignItemsCenter,
+                      styles.orders,
+                      globalStyles.ttHovesMedium12,
                       {
-                        backgroundColor:
-                          chartType === 'top'
-                            ? tableChips[index].backGroundColor
-                            : tableBottomChips[index].backGroundColor,
-                        flex: 0.3,
+                        color: colors['lightTheme'].textPrimaryGrey,
                       },
                     ]}
                   >
-                    <Text
+                    {data?.orderPlacedCount}
+                  </Text>
+                  <View style={[styles.purchase]}>
+                    <View
                       style={[
-                        globalStyles.ttHovesMedium12,
+                        globalStyles.pV2,
+                        globalStyles.borderRd4,
+                        globalStyles.alignItemsCenter,
                         {
-                          color:
+                          backgroundColor:
                             chartType === 'top'
-                              ? tableChips[index].textColor
-                              : tableBottomChips[index].textColor,
+                              ? tableChips[index].backGroundColor
+                              : tableBottomChips[index].backGroundColor,
                         },
                       ]}
                     >
-                      {getCalculatedAmount(
-                        String(Number(data?.purchasedValue) / 100)
-                      )}
-                    </Text>
+                      <Text
+                        style={[
+                          globalStyles.ttHovesMedium12,
+                          {
+                            color:
+                              chartType === 'top'
+                                ? tableChips[index].textColor
+                                : tableBottomChips[index].textColor,
+                          },
+                        ]}
+                      >
+                        {`${
+                          Number(data?.purchasedValue) < 0 ? '-' : ''
+                        }${getCalculatedAmount(
+                          String(Math.abs(Number(data?.purchasedValue)) / 100)
+                        )}`}
+                      </Text>
+                    </View>
                   </View>
                 </View>
                 <Divider
@@ -392,36 +406,46 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({
             ))
         )}
       </View>
-      {customerData.isSuccess && customerData.data.length > 5 && (
-        <View
+      {isShowViewAllText && (
+        <TouchableOpacity
           style={[
             globalStyles.pV2,
             globalStyles.bottomBorderR16,
-            globalStyles.alignItemsCenter,
+            globalStyles.flexRowAlCenterJcCenter,
             globalStyles.mT12,
+            globalStyles.pB20,
           ]}
+          onPress={handleViewAll}
         >
-          <TouchableOpacity
-            style={[globalStyles.flexRowAlCenter]}
-            onPress={handleViewAll}
+          <Text
+            style={[
+              globalStyles.ttHovesMedium14,
+              { color: colors['lightTheme'].primary },
+            ]}
           >
-            <Text
-              style={[
-                globalStyles.ttHovesMedium14,
-                { color: colors['lightTheme'].primary },
-              ]}
-            >
-              {isViewAll ? Strings.VIEW_LESS : Strings.VIEW_ALL}
-            </Text>
-            <Icon
-              type="entypo"
-              name={`chevron-${isViewAll ? 'up' : 'down'}`}
-              size={18}
-              color={colors['lightTheme'].primary}
-            />
-          </TouchableOpacity>
-        </View>
+            {isViewAll ? Strings.VIEW_LESS : Strings.VIEW_ALL}
+          </Text>
+          <Icon
+            type="entypo"
+            name={`chevron-${isViewAll ? 'up' : 'down'}`}
+            size={18}
+            color={colors['lightTheme'].primary}
+            style={[isViewAll && globalStyles.mT4]}
+          />
+        </TouchableOpacity>
       )}
     </View>
   );
 };
+
+const styles = StyleSheet.create({
+  customer: {
+    flex: 0.7,
+  },
+  orders: {
+    flex: 0.33,
+  },
+  purchase: {
+    flex: 0.33,
+  },
+});

@@ -1,73 +1,109 @@
 import { useNavigation } from '@react-navigation/native';
+import { ChatSVGS, useGetChannelDetails } from '@zonofi/chats-common';
+import { displayDateTime, titleTruncate } from '@zonofi/common';
 import {
   ChannelDetails,
+  ChannelTypeEnum,
+  dispatch,
   getSelectedPrincipalAccount,
-  getWorkspaceId,
   store,
+  updateSelectedPrincipal,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import {
   ACTUAL_WIDTH,
-  AnimatedPulse,
   Avatar,
   MessageCounter,
   Strings,
   ZONOAPPROUTES,
   colors,
+  getIssueThreadAvatarStyle,
   globalStyles,
-  hash,
-  titleTruncate,
-  useFetchChannelDetails,
 } from '@zonofi/zono-app';
-import React, { useCallback, useState } from 'react';
-import { ActivityIndicator, Pressable, Text, View } from 'react-native';
-import { displayDateTime } from '@zonofi/pubnub-common';
-import { camelCase, startCase } from 'lodash';
+import React, { useCallback, useMemo, useState } from 'react';
+import { ActivityIndicator, Pressable, View } from 'react-native';
+import { Text } from '../common';
+import { ThreadItemLoader } from '../loaders';
 
 interface ThreadItemProps {
   data: ChannelDetails;
+  isLoading?: boolean;
 }
 
-const ThreadItemView: React.FC<ThreadItemProps> = ({ data }) => {
+const ThreadItemView: React.FC<ThreadItemProps> = ({
+  data,
+  isLoading = false,
+}) => {
   const navigation = useNavigation();
-  const workspaceId = getWorkspaceId(store.getState());
-  const { fetchChannelDetails } = useFetchChannelDetails();
-  const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
+
   const [isloading, setIsloading] = useState(false);
+  const isDistributor = useGetLoggedInUserType() === 'distributor';
 
-  const sellerWorkspaceId =
-    selectedPrincipal?.principalWorkspaceId ||
-    data.sellerWorkspaceId ||
-    workspaceId;
+  const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
 
-  const onPress = useCallback(async () => {
+  const {
+    type,
+    customerId = '',
+    sellerWorkspaceId = '',
+    channelName,
+    transactionType,
+    description,
+    companyName,
+    profilePic,
+    latestMessage = Strings.NO_MSG_AVAILABLE,
+    unreadCount,
+    latestMessageTimeToken = '0',
+    threadTags = [],
+    optedOut = false,
+  } = data || {};
+
+  const isCustomerThread = type === ChannelTypeEnum.CUSTOMERTHREAD;
+  const isIssueThread = type === ChannelTypeEnum.ISSUETHREAD;
+  const issueThreadStyle = getIssueThreadAvatarStyle(transactionType);
+  const channelTitle = channelName || description;
+  const unreadMessages = useMemo(() => Boolean(unreadCount > 0), [unreadCount]);
+
+  const handleChannelResponse = (data?: ChannelDetails) => {
+    if (isDistributor || isCustomerThread) {
+      dispatch(
+        updateSelectedPrincipal({
+          ...selectedPrincipal,
+          inviteId: customerId,
+          principalWorkspaceId: sellerWorkspaceId,
+          spaceName: channelName,
+        })
+      );
+    }
+    if (isIssueThread) {
+      //@ts-ignore
+      navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
+        screen: ZONOAPPROUTES.ISSUE_THREAD_SCREEN,
+        params: {
+          id: data?.id,
+        },
+      });
+    } else {
+      //@ts-ignore
+      navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
+        screen: ZONOAPPROUTES.CONVERSATION_SCREEN,
+      });
+    }
+    setIsloading(false);
+  };
+
+  const { getChannelDetails } = useGetChannelDetails({
+    onSuccess: (data) => handleChannelResponse(data),
+    onError: () => handleChannelResponse(),
+  });
+
+  const onPress = useCallback(() => {
     setIsloading(true);
-    await fetchChannelDetails(
-      data.id,
-      workspaceId,
-      sellerWorkspaceId,
-      () => {
-        //@ts-ignore
-        navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
-          screen: ZONOAPPROUTES.CONVERSATION_SCREEN,
-        });
-        setIsloading(false);
-      },
-      () => setIsloading(false)
-    );
-  }, [
-    data.id,
-    fetchChannelDetails,
-    navigation,
-    sellerWorkspaceId,
-    workspaceId,
-  ]);
+    getChannelDetails(data.id);
+  }, [data.id]);
 
-  const hashValue = hash(
-    data.action || '',
-    colors['lightTheme'].threadTags.background.length
-  );
-
-  return (
+  return isLoading ? (
+    <ThreadItemLoader />
+  ) : (
     <Pressable
       style={[
         globalStyles.flexRowAlCenterJcSpaceBetn,
@@ -86,86 +122,128 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({ data }) => {
         </View>
       )}
 
-      <View
-        style={[globalStyles.flexRowAlCenterJcFlexStart, globalStyles.gap4]}
-      >
+      <View style={[globalStyles.flexRow, globalStyles.gap16]}>
         <Avatar
-          title={data?.channelName || data?.description}
-          profileUrl={data.profilePic}
+          title={channelTitle}
+          profileUrl={profilePic}
+          icon={isIssueThread ? issueThreadStyle.icon : false}
+          styles={[
+            globalStyles.mL16,
+            isIssueThread && {
+              backgroundColor: issueThreadStyle.backgroundColor,
+            },
+            globalStyles.alignSelfCenter,
+          ]}
         />
-        <View>
-          <Text
-            style={[
-              globalStyles.ttHovesMedium16,
-              { color: colors['lightTheme'].primaryTextBlack },
-            ]}
-          >
-            {titleTruncate(
-              startCase(
-                camelCase(data?.channelName || data?.description || '')
-              ),
-              20
-            )}
-          </Text>
-          <Text
-            numberOfLines={1}
-            style={[
-              globalStyles.ttHovesRegular16,
-              globalStyles.lineHeight24,
-              {
-                color: colors['lightTheme'].darkGrey,
-                overflow: 'hidden',
-                maxWidth: ACTUAL_WIDTH * 0.66,
-              },
-            ]}
-          >
-            {data?.latestMessage || Strings.NO_MSG_AVAILABLE || ''}
-          </Text>
+        <View style={[globalStyles.flex1, globalStyles.alignSelfCenter]}>
           <View
-            style={[globalStyles.flexRow, globalStyles.gap4, globalStyles.mT2]}
+            style={[
+              globalStyles.flex1,
+              globalStyles.flexRowAlCenterJcSpaceBetn,
+            ]}
           >
-            {data?.action?.length > 0 && (
-              <View
-                style={[
-                  globalStyles.flexRow,
-                  globalStyles.gap2,
-                  globalStyles.pH4,
-                  globalStyles.borderRd4,
-                  {
-                    backgroundColor:
-                      colors['lightTheme'].threadTags.background[hashValue],
-                  },
-                ]}
-              >
+            <View>
+              <View style={[globalStyles.flexRowAlCenter, globalStyles.gap2]}>
                 <Text
                   style={[
-                    globalStyles.ttHovesMedium10,
-                    { color: colors['lightTheme'].threadTags.text[hashValue] },
+                    globalStyles.ttHovesMedium14,
+                    { color: colors['lightTheme'].primaryTextBlack },
                   ]}
                 >
-                  {data.action}
+                  {titleTruncate(channelTitle, 20)}
                 </Text>
+                {optedOut && <ChatSVGS.Unsubscribe color="#DD360C" />}
               </View>
+              {isIssueThread && !!companyName && (
+                <Text
+                  style={[
+                    globalStyles.mT2,
+                    globalStyles.ttHovesMedium12,
+                    {
+                      color: colors['lightTheme'].textPrimaryGrey,
+                    },
+                  ]}
+                >
+                  {companyName}
+                </Text>
+              )}
+            </View>
+            <Text
+              style={[
+                globalStyles.ttHovesRegular12,
+                { color: colors['lightTheme'].textSecondary },
+              ]}
+            >
+              {displayDateTime(latestMessageTimeToken, 'short')}
+            </Text>
+          </View>
+          <View
+            style={[
+              globalStyles.flex1,
+              globalStyles.flexRowAlCenterJcSpaceBetn,
+            ]}
+          >
+            <Text
+              numberOfLines={1}
+              style={[
+                globalStyles.ttHovesRegular14,
+                globalStyles.lineHeight24,
+                {
+                  color: colors['lightTheme'].darkGrey,
+                  overflow: 'hidden',
+                  maxWidth: ACTUAL_WIDTH * 0.5,
+                },
+              ]}
+            >
+              {latestMessage}
+            </Text>
+            {unreadMessages && (
+              <MessageCounter
+                number={unreadCount}
+                containerStyle={globalStyles.alignSelfFlexEnd}
+              />
             )}
           </View>
+          {threadTags.length > 0 && (
+            <View
+              style={[
+                globalStyles.flexRow,
+                globalStyles.gap4,
+              ]}
+            >
+              {threadTags
+                .slice(0, 3)
+                .map(({ backgroundColor, color, text, icon: Icon }, index) => (
+                  <View
+                    key={index}
+                    style={[
+                      globalStyles.flexRowAlCenter,
+                      globalStyles.pH4,
+                      globalStyles.borderRd4,
+                      globalStyles.mT2,
+                      globalStyles.alignSelfFlexStart,
+                      globalStyles.gap2,
+                      {
+                        backgroundColor,
+                      },
+                    ]}
+                  >
+                    {Icon && <Icon />}
+                    <Text
+                      style={[
+                        globalStyles.ttHovesMedium10,
+                        {
+                          color,
+                        },
+                      ]}
+                    >
+                      {text}
+                    </Text>
+                  </View>
+                ))}
+            </View>
+          )}
         </View>
-      </View>
-      <View>
-        <Text
-          style={[
-            globalStyles.ttHovesRegular12,
-            globalStyles.lineHeight24,
-            { color: colors['lightTheme'].textSecondary },
-          ]}
-        >
-          {displayDateTime(data?.latestMessageTimeToken || '0', 'short')}
-        </Text>
-        {data?.unreadCount > 0 && (
-          <MessageCounter
-            number={data?.unreadCount}
-            containerStyle={globalStyles.alignSelfFlexEnd}
-          />
-        )}
       </View>
     </Pressable>
   );

@@ -1,6 +1,5 @@
-import { ScrollView, View, Animated as RNAnimated } from 'react-native';
+import { View, Animated as RNAnimated } from 'react-native';
 import { colors, globalStyles } from '../styles';
-import { Text } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { HeaderWithInfo } from './header-with-info';
 import { Strings } from '../constants';
@@ -13,9 +12,8 @@ import _ from 'lodash';
 import { SchemesListItem } from './schemes-list-item';
 import { PromotionTag } from './promotion-tag';
 import { DetailsAccordian } from './details-accordian';
-import { ExpandableText, NewTag } from '../common';
-import { AppName } from '../types';
-import UltimateConfig from 'react-native-ultimate-config';
+import { ExpandableText, NewTag, Text } from '../common';
+import { SVGS } from '../assets';
 
 interface ProductDetailsTabProps {
   productDetails?: ProductVariants;
@@ -99,15 +97,17 @@ export const ProductDetailsTab: React.FC<ProductDetailsTabProps> = ({
             />
           ))}
         </View>
-        <Text
-          style={[
-            globalStyles.ttHovesDemiBold16,
-            globalStyles.mV2,
-            { color: colors['lightTheme'].primaryTextBlack },
-          ]}
-        >
-          {_.startCase(_.camelCase(productDetails?.name))}
-        </Text>
+        <View style={[globalStyles.flexRowAlCenter, globalStyles.gap4]}>
+          <Text
+            style={[
+              globalStyles.ttHovesDemiBold16,
+              { color: colors['lightTheme'].primaryTextBlack },
+            ]}
+          >
+            {_.startCase(_.camelCase(productDetails?.name))}
+          </Text>
+          {productDetails?.isLocked && <SVGS.LockIcon />}
+        </View>
         {!_.isEmpty(productDetails?.shortDescription) && (
           <ExpandableText text={productDetails?.shortDescription} />
         )}
@@ -123,8 +123,8 @@ export const ProductDetailsTab: React.FC<ProductDetailsTabProps> = ({
             firstSub={Strings.PRICE}
             secondSub={Strings.X_GST_APPLICABLE.replace(
               'X',
-              productDetails?.taxCategory.name?.includes('-')
-                ? `${productDetails?.taxCategory.name.split('-')[1]}%`
+              productDetails?.taxCategory?.name?.includes('-')
+                ? `${productDetails?.taxCategory?.name.split('-')[1]}%`
                 : ''
             )}
           />

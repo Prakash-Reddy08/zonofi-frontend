@@ -64,7 +64,7 @@ export const ProductsDrawerConfig: Record<
           {
             inputs: [
               {
-                inputType: 'dropdownSubInput',
+                inputType: 'dropDonwWithCustomOption',
                 name: 'headDivision',
                 label: 'Head Division (Division)',
                 required: true,
@@ -185,11 +185,12 @@ export const ProductsDrawerConfig: Record<
                 inputValueType: 'integer',
               },
               {
-                inputType: 'dropdownInput',
+                inputType: 'textInput',
                 name: 'qtyMultiplier',
                 label: 'Quantity Multiplier',
                 required: false,
-                placeholder: 'Select',
+                placeholder: 'Ex: 1',
+                inputValueType: 'integer',
               },
             ],
           },

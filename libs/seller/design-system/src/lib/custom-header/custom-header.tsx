@@ -6,6 +6,9 @@ import {
   KeyboardItemMetaData,
   Pagination,
   ThemeContext,
+  NewSwitchTabs,
+  globalStyles,
+  SHARED_SVGS,
 } from '@zonofi/shared';
 import { useContext } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Image } from 'react-native';
@@ -21,9 +24,9 @@ import {
   ListInputItemOptions,
   StringInputItemOptions,
   ColumnKey,
+  SiftScreenEnum,
 } from '@zonofi/seller-rtk-store';
 import SwitchTabs from '../switch-tabs/switch-tabs';
-import NewSwitchTabs from '../new-switch-tabs/new-switch-tabs';
 import { SmartFilter } from '../smart-filter/smart-filter';
 import _ from 'lodash';
 import { Z_SVGS } from '../assets';
@@ -32,6 +35,7 @@ import AddMembersButton from './add-members-button';
 import './custom-header.css';
 import { Tooltip } from '@mui/material';
 import { ColumnFilter } from '../column-filter/column-filter';
+import { Hoverable } from 'react-native-web-hover';
 
 export type HeaderFeatures =
   | 'heading'
@@ -51,7 +55,8 @@ export type HeaderFeatures =
   | 'customComponent'
   | 'allDivisions'
   | 'text'
-  | 'download';
+  | 'download'
+  | 'scheduler';
 
 export type AddMembersContent = { entity: string; onClick: () => void };
 interface ListItem {
@@ -66,13 +71,17 @@ export interface ListItemsDropDown {
 export interface CustomHeaderProps {
   left: HeaderFeatures[];
   right: HeaderFeatures[];
+  customHeading?: React.JSX.Element;
   heading?: { text: string; fontSize?: number };
-  subHeading?: { text: string; fontSize?: number };
+  subHeading?: { text: string; fontSize?: number; textColor?: string };
+  subHeaderRight?: boolean;
+  customHeight?: number;
   tabs?: {
-    tabContent: string[];
+    tabContent: any;
     setSelectedTab: (id: number) => void;
     selectedTab: number;
     dropDownTabs?: string[];
+    tabHeight?: number;
     selectedDropDown?: string;
   };
   filter?: {
@@ -117,6 +126,7 @@ export interface CustomHeaderProps {
     searchKeyboardHandler?: boolean;
     searchActiveScreen?: string;
   };
+  middleText?: string;
   share?: JSX.Element;
   extraJSXElements?: React.ReactNode[];
   textJsxElement?: JSX.Element;
@@ -132,6 +142,8 @@ export interface CustomHeaderProps {
   download?: {
     onClick: () => any;
   };
+  onScheduleOpen?: () => void;
+  SiftScreenType?: SiftScreenEnum;
 }
 
 export const CustomHeader: React.FC<CustomHeaderProps> = ({
@@ -140,6 +152,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
   heading,
   subHeading,
   tabs,
+  middleText,
   search,
   filter,
   calendar,
@@ -158,6 +171,11 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
   toggleEdit,
   editEnable,
   download,
+  subHeaderRight,
+  customHeight,
+  onScheduleOpen,
+  SiftScreenType,
+  customHeading,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -219,7 +237,19 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
     {
       id: 'heading',
       content: heading ? (
-        <View>
+        <View
+          style={
+            subHeaderRight
+              ? {
+                  gap: 8,
+                  display: 'flex',
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }
+              : {}
+          }
+        >
           <Text
             style={[
               styles.heading,
@@ -232,18 +262,19 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
               },
               ...headingStyle,
             ]}
-            nativeID="custom-header-heading"
+            nativeID={heading?.fontSize ? '' : 'custom-header-heading'}
           >
-            {heading.text}
+            {heading?.text}
           </Text>
-          {subHeading?.text ?? (
+          {subHeading?.text && (
             <Text
               style={[
                 styles.subHeading,
+                theme.fontConfig.regular,
                 {
-                  color: theme.text.primary,
-                  fontFamily: theme.fontConfig.semiBold.fontFamily,
-                  fontSize: 14,
+                  color: subHeading?.textColor || theme.text.primary,
+                  fontSize: subHeading?.fontSize ? subHeading?.fontSize : 14,
+                  ...globalStyles.mT3,
                 },
               ]}
             >
@@ -284,6 +315,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
           tabs={tabs.tabContent}
           selectedTab={tabs.selectedTab}
           setSelectedTab={tabs.setSelectedTab}
+          tabButtonStyle={{ height: tabs.tabHeight }}
         />
       ) : null,
     },
@@ -331,6 +363,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
             salesPage={filter.sales}
             baseColor={iconViewColor}
             iconSize={iconSize}
+            SiftScreenType={SiftScreenType}
           />
         </View>
       ) : null,
@@ -353,6 +386,44 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
           />
         </View>
       ) : null,
+    },
+    {
+      id: 'scheduler',
+      content: (
+        <Tooltip title="View Scheduled Reports">
+          <Hoverable>
+            {({ hovered }) => (
+              <TouchableOpacity
+                onPress={() => {
+                  onScheduleOpen && onScheduleOpen();
+                }}
+              >
+                <View
+                  style={{
+                    height: 32,
+                    width: 32,
+                    backgroundColor: hovered ? '#E8F4FA' : 'transparent',
+                    borderColor: hovered ? '#32A7E8' : 'transparent',
+                    borderStyle: 'solid',
+                    borderWidth: hovered ? 1 : 0,
+                    borderRadius: 4,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
+                >
+                  <CustomSvg
+                    svg={SHARED_SVGS.SchedulerIcon}
+                    colors={{ fill: hovered ? '#32A7E8' : '#707D92' }}
+                    height={32}
+                    width={32}
+                  />
+                </View>
+              </TouchableOpacity>
+            )}
+          </Hoverable>
+        </Tooltip>
+      ),
     },
     {
       id: 'download',
@@ -479,7 +550,9 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
     },
     {
       id: 'add-members',
-      content: <AddMembersButton addMembersContent={addMembersContent} />,
+      content: addMembersContent ? (
+        <AddMembersButton addMembersContent={addMembersContent} />
+      ) : null,
     },
     {
       id: 'customComponent',
@@ -515,10 +588,18 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
     },
   ];
 
-  const containerHeight = subHeading ? 100 : 50;
+  const containerHeight =
+    subHeading && !subHeaderRight ? customHeight ?? 100 : 50;
 
   return (
-    <View style={{ ...styles.container, ...{ height: containerHeight } }}>
+    <View
+      style={{
+        ...styles.container,
+        ...{
+          height: containerHeight,
+        },
+      }}
+    >
       <View style={styles.left}>
         {search &&
         !search.custom &&
@@ -538,6 +619,8 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
             multipleKeys={search?.multipleKeys}
             searchKeyboardHandler={search?.searchKeyboardHandler}
           />
+        ) : customHeading ? (
+          customHeading
         ) : (
           left?.map((x, i) => {
             return (
@@ -548,6 +631,12 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
           })
         )}
       </View>
+      {middleText ? (
+        <View style={{ width: 600, ...theme.fontConfig.semiBold }}>
+          {middleText}
+        </View>
+      ) : null}
+
       <View style={styles.right}>
         {right?.map((x, i) => {
           return (
@@ -570,6 +659,7 @@ const styles = StyleSheet.create({
     // @ts-ignore
     maxWidth: '110vw',
     paddingVertical: 5,
+    width: '100%',
   },
   heading: {
     marginRight: 10,

@@ -1,8 +1,9 @@
 import React from 'react';
-import { TouchableOpacity, View, Text, StatusBar } from 'react-native';
+import { TouchableOpacity, View, StatusBar } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import Icon from 'react-native-easy-icon';
 import _ from 'lodash';
+import { Text } from './text';
 
 interface ActionsHeaderProps {
   title: string;
@@ -45,7 +46,7 @@ export const ActionsHeader: React.FC<ActionsHeaderProps> = ({
         )}
         <Text
           style={[
-            globalStyles.poppinSemiBold18,
+            globalStyles.ttHovesDemiBold18,
             globalStyles.mL2,
             { color: colors['lightTheme'].textFive },
           ]}

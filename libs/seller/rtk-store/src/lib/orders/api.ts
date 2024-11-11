@@ -49,8 +49,14 @@ import {
   NotifyToBuyerRequest,
   OrderFilterResponse,
   OrderFilterRequest,
+  TagListRes,
 } from './model';
-import { addListInputItems, ListInputItemOptions } from '../filter';
+import {
+  addListInputItems,
+  ListInputItemOptions,
+  mapDataToInputItems,
+  mapDataToInputItemsFromAppliedFilter,
+} from '../filter';
 import { updateCurrentPoFile, updatePOFile, updatePOFileLine } from './slice';
 import moment from 'moment';
 import _ from 'lodash';
@@ -107,36 +113,7 @@ export const ordersApi = Api.injectEndpoints({
             const appliedFilters =
               store.getState()?.filtersData?.appliedFilters;
 
-            const mapDataToInputItems = (
-              data: any,
-              idKey: any,
-              valueKey: any,
-              name: string
-            ) => {
-              const selectedOptions: any[] = [];
-              const key = name as ListInputItemOptions;
-              if (
-                appliedFilters?.listInputItem &&
-                appliedFilters?.listInputItem?.[key] &&
-                appliedFilters?.listInputItem[key]?.length
-              ) {
-                const optionsArray = appliedFilters?.listInputItem
-                  ? appliedFilters?.listInputItem[key]
-                  : [];
-                optionsArray?.forEach((option) => {
-                  if (option?.selected) {
-                    selectedOptions.push(option?.id);
-                  }
-                });
-              }
-              return data?.map((x: any) => ({
-                id: x[idKey],
-                value: x[valueKey],
-                selected: selectedOptions?.includes(x[idKey]) ? true : false,
-              }));
-            };
-
-            const cfaInputItems = mapDataToInputItems(
+            const cfaInputItems = mapDataToInputItemsFromAppliedFilter(
               response?.data?.fulfillments,
               'cfaIds',
               'cfaName',
@@ -148,8 +125,22 @@ export const ordersApi = Api.injectEndpoints({
                 key: ListInputItemOptions.cfa,
               })
             );
+            const tagInputItems = mapDataToInputItems(
+              response?.data?.tags?.map((tag) => {
+                return { ...tag, tagId: tag?.tagId?.toString() };
+              }),
+              'tagId',
+              'tagName',
+              ListInputItemOptions.Ztag
+            )?.filter((x: any) => x.value);
+            dispatch(
+              addListInputItems({
+                inputItems: tagInputItems,
+                key: ListInputItemOptions.Ztag,
+              })
+            );
 
-            const divisionInputItems = mapDataToInputItems(
+            const divisionInputItems = mapDataToInputItemsFromAppliedFilter(
               response?.data?.divisions,
               'divisionId',
               'divisionName',
@@ -162,7 +153,7 @@ export const ordersApi = Api.injectEndpoints({
               })
             );
 
-            const headDivisionInputItems = mapDataToInputItems(
+            const headDivisionInputItems = mapDataToInputItemsFromAppliedFilter(
               response?.data?.headDivisions,
               'headDivisionId',
               'headDivisionName',
@@ -175,7 +166,7 @@ export const ordersApi = Api.injectEndpoints({
               })
             );
 
-            const customerInputItems = mapDataToInputItems(
+            const customerInputItems = mapDataToInputItemsFromAppliedFilter(
               response?.data?.customers,
               'customerId',
               'customerName',
@@ -267,17 +258,6 @@ export const ordersApi = Api.injectEndpoints({
         queryFulfilled
           .then((response) => {
             if (request?.dispatchFilters) {
-              const mapDataToInputItems = (
-                data: any,
-                idKey: any,
-                valueKey: any
-              ) =>
-                data?.map((x: any) => ({
-                  id: x[idKey],
-                  value: x[valueKey],
-                  selected: false,
-                }));
-
               const divisionInputItems = mapDataToInputItems(
                 response?.data?.summary?.divisions,
                 'id',
@@ -392,17 +372,6 @@ export const ordersApi = Api.injectEndpoints({
         queryFulfilled
           .then((response) => {
             if (request?.dispatchFilters) {
-              const mapDataToInputItems = (
-                data: any,
-                idKey: any,
-                valueKey: any
-              ) =>
-                data?.map((x: any) => ({
-                  id: x[idKey],
-                  value: x[valueKey],
-                  selected: false,
-                }));
-
               const divisionInputItems = mapDataToInputItems(
                 response?.data?.divisions,
                 'divisionId',
@@ -583,7 +552,20 @@ export const ordersApi = Api.injectEndpoints({
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
         queryFulfilled.then((response) => {
           if (response?.data) {
-            //  for orders other than manual
+
+
+              // dispatch(
+              //   ordersApi.endpoints.listCart.initiate({
+              //     body: {
+              //       customerId: request?.body?.customerId,
+              //       includeActiveOrders: true,
+              //       includeSummary: true,
+              //     },
+              //     workspaceId: request.sellerWorkspaceId,
+              //   })
+              // )
+
+             //  for orders other than manual
             if (request.body.source && request.body.source !== 'manual') {
               dispatch(
                 ordersApi.endpoints.getTrackPODetails.initiate({
@@ -654,9 +636,20 @@ export const ordersApi = Api.injectEndpoints({
           body: arg,
         };
       },
+      invalidatesTags: ['ActiveOrder'],
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
         queryFulfilled.then((response) => {
           if (response.data) {
+            dispatch(
+              ordersApi.endpoints.listCart.initiate({
+                body: {
+                  customerId: request.customerId,
+                  includeActiveOrders: true,
+                  includeSummary: true,
+                },
+                workspaceId: request?.sellerWorkspaceId,
+              })
+            )
             if (request.importSource && request.importSource !== 'manual') {
               dispatch(
                 ordersApi.endpoints.getTrackPODetails.initiate({
@@ -680,9 +673,8 @@ export const ordersApi = Api.injectEndpoints({
                 });
             }
           }
-        });
+        })
       },
-      invalidatesTags: ['ActiveOrder'],
     }),
     getLatestOrdersDetails: builder.query<
       LatestOrderDetailsResponse,
@@ -826,17 +818,6 @@ export const ordersApi = Api.injectEndpoints({
           .then((response) => {
             // adding filters option
             if (request?.dispatchFilters) {
-              const mapDataToInputItems = (
-                data: any,
-                idKey: any,
-                valueKey: any
-              ) =>
-                data?.map((x: any) => ({
-                  id: x[idKey],
-                  value: x[valueKey],
-                  selected: false,
-                }));
-
               const divisionInputItems = mapDataToInputItems(
                 response?.data?.divisions,
                 'divisionId',
@@ -931,11 +912,11 @@ export const ordersApi = Api.injectEndpoints({
     }),
     downloadOrderDetails: builder.query<
       string,
-      { orderId: string; workspaceId: string; customerId: string }
+      { orderId: string; workspaceId: string; customerId: string; type: string }
     >({
       query(args) {
         return {
-          url: `order/download/${args.workspaceId}?orderId=${args.orderId}&downloadContentType=CSV&customerId=${args.customerId}&sellerWorkspaceId=${args.workspaceId}`,
+          url: `order/download/${args.workspaceId}?orderId=${args.orderId}&downloadContentType=PDF&customerId=${args.customerId}&sellerWorkspaceId=${args.workspaceId}&type=${args.type}`,
           method: 'GET',
           responseHandler: (response) => response.text(),
         };
@@ -974,6 +955,8 @@ export const ordersApi = Api.injectEndpoints({
         url: `hub/commerce-v2/poFiles/summary/${args.sellerWorkspaceId}?customerId=${args.customerId}&sellerWorkspaceId=${args.sellerWorkspaceId}`,
         method: 'GET',
       }),
+      
+      
     }),
 
     orderSchemeSummary: builder.mutation<
@@ -986,9 +969,29 @@ export const ordersApi = Api.injectEndpoints({
         body: args.body,
       }),
     }),
-    editOrder: builder.mutation<UpdateOrderResponse, UpdateOrderRequest>({
+    updateDiscountAndPriceOrder: builder.mutation<
+      UpdateOrderResponse,
+      UpdateOrderRequest
+    >({
       query: (args) => ({
         url: `hub/commerce-v2/orders/update/${args.workspaceId}?sellerWorkspaceId=${args.workspaceId}`,
+        method: 'POST',
+        body: args.body,
+      }),
+    }),
+    updateQtyOrRemapOrder: builder.mutation<
+      UpdateOrderResponse,
+      UpdateOrderRequest
+    >({
+      query: (args) => ({
+        url: `hub/commerce-v2/orders/edit/${args.workspaceId}?sellerWorkspaceId=${args.workspaceId}`,
+        method: 'POST',
+        body: args.body,
+      }),
+    }),
+    editOrder: builder.mutation<UpdateOrderResponse, UpdateOrderRequest>({
+      query: (args) => ({
+        url: `hub/commerce-v2/orders/edit/${args.workspaceId}?sellerWorkspaceId=${args.workspaceId}`,
         method: 'POST',
         body: args.body,
       }),
@@ -1017,7 +1020,7 @@ export const ordersApi = Api.injectEndpoints({
         method: 'POST',
         body: args,
       }),
-      transformResponse: (res: OrderLogsResponse[]) => {
+      transformResponse: (res: any[]) => {
         const formatTime = (inputDateString: string) => {
           const inputDate = new Date(inputDateString);
           const formattedTime = inputDate.toLocaleTimeString('en-US', {
@@ -1028,32 +1031,58 @@ export const ordersApi = Api.injectEndpoints({
           return formattedTime;
         };
 
+        // const audits = res
+        //   ?.map((obj) => {
+        //     const data = obj.data?.map((x) => {
+        //       if (x?.action === OrderLogsTypes.REMAPPED) {
+        //         return {
+        //           ...x,
+        //           sequence: obj.sequence,
+        //           productName: x.updatedFields?.productDetails?.name,
+        //           sku: x.updatedFields?.productDetails?.sku,
+        //           oldProductName: x.updatedFields?.oldProductDetails?.name,
+        //           oldSku: x.updatedFields?.oldProductDetails?.sku,
+        //         };
+        //       } else {
+        //         return {
+        //           ...x,
+        //           sequence: obj.sequence,
+        //           productName:
+        //             obj.productDetails?.name ?? obj?.productDetails ?? '-',
+        //           sku: obj?.productDetails?.sku ?? '-',
+        //         };
+        //       }
+        //     });
+        //     return { ...obj, data: data };
+        //   })
         const audits = res
           ?.map((obj) => {
-            const data = obj.data?.map((x) => {
-              if (x?.action === OrderLogsTypes.REMAPPED) {
-                return {
-                  ...x,
-                  sequence: obj.sequence,
-                  productName: x.updatedFields?.productDetails?.name,
-                  sku: x.updatedFields?.productDetails?.sku,
-                  oldProductName: x.updatedFields?.oldProductDetails?.name,
-                  oldSku: x.updatedFields?.oldProductDetails?.sku,
-                };
-              } else {
-                return {
-                  ...x,
-                  sequence: obj.sequence,
-                  productName:
-                    obj.productDetails?.name ?? obj?.productDetails ?? '-',
-                  sku: obj?.productDetails?.sku ?? '-',
-                };
-              }
-            });
-            return { ...obj, data: data };
+            let data;
+            if (obj?.action === OrderLogsTypes.REMAPPED) {
+              data = {
+                productName: obj?.productVariantName ?? '-',
+                oldProductName: obj.changes?.productVariantId?.oldValue,
+                quantity: '',
+                unitPrice: obj?.changes?.unitPrice?.newValue ?? '-',
+                action: obj?.action ?? '-',
+                createdDate: obj?.createdDate ?? '-',
+                userName: obj?.userName ?? '-',
+                timestamp: obj?.createdDate ?? '-',
+              };
+            } else {
+              data = {
+                productName: obj?.productVariantName ?? '-',
+                quantity: '',
+                unitPrice: obj?.changes?.unitPrice?.newValue ?? '-',
+                action: obj?.action ?? '-',
+                createdDate: obj?.createdDate ?? '-',
+                userName: obj?.userName ?? '-',
+                timestamp: obj?.createdDate ?? '-',
+              };
+            }
+
+            return { ...obj, ...data };
           })
-          ?.map((data) => data?.data)
-          ?.flat()
           ?.sort(
             (a, b) =>
               new Date(b.timestamp).getTime() -
@@ -1099,6 +1128,37 @@ export const ordersApi = Api.injectEndpoints({
         };
       },
     }),
+    tagList: builder.query<TagListRes[], any>({
+      query(params) {
+        return {
+          url: `/hub/commerce-v2/tags`,
+          method: 'GET',
+          params,
+          headers: {
+            'Cache-control': 'no-cache',
+          },
+        };
+      },
+    }),
+    createTag: builder.mutation<any, any>({
+      query(body) {
+        return {
+          url: `/hub/commerce-v2/tags`,
+          method: 'POST',
+          body,
+        };
+      },
+    }),
+    applyTag: builder.mutation<any, any>({
+      query(arg) {
+        const { workspaceId, ...body } = arg;
+        return {
+          url: `/hub/commerce-v2/orders/tags/${workspaceId}?sellerWorkspaceId=${arg.workspaceId}`,
+          method: 'POST',
+          body: arg.body,
+        };
+      },
+    }),
   }),
 });
 
@@ -1135,10 +1195,15 @@ export const {
   useCartSummaryMutation,
   useOrderSchemeSummaryMutation,
   useLazyDownloadPOFileDetailsQuery,
-  useEditOrderMutation,
+  useUpdateDiscountAndPriceOrderMutation,
+  useUpdateQtyOrRemapOrderMutation,
   useSuggestedMappingProductsMutation,
   useGetOrdersLogsMutation,
   useUpdatePoFileMutation,
   useUpdatePOStatusMutation,
   useNotifyToBuyerMutation,
+  useEditOrderMutation,
+  useLazyTagListQuery,
+  useCreateTagMutation,
+  useApplyTagMutation,
 } = ordersApi;

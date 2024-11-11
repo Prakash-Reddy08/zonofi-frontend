@@ -41,7 +41,7 @@ export const TabSlider = forwardRef(
       height = 45,
       sliderTextColor = colors['lightTheme'].textPrimary,
       sliderBackgroundColor = colors['lightTheme'].secondary,
-      textStyle = globalStyles.poppinSemiBold12,
+      textStyle = globalStyles.ttHovesDemiBold12,
       slider,
       onTabSlideEvent,
     } = props;
@@ -185,6 +185,7 @@ export const TabSlider = forwardRef(
           ]}
         >
           <Animated.Text
+            allowFontScaling={false}
             style={[
               {
                 color: sliderTextColor,

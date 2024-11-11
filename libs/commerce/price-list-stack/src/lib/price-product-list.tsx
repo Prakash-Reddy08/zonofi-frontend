@@ -1,4 +1,10 @@
-import React, { useCallback, useContext, useEffect, useState } from 'react';
+import React, {
+  KeyboardEvent,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+} from 'react';
 import './list.scss';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
@@ -15,10 +21,7 @@ import {
   StringInputItemOptions,
   ListInputItemOptions,
   useProductPriceListMutation,
-  getCfaCustomerIds,
   dispatch,
-  addModifiedList,
-  getModifiedList,
   getSelectedFilterIds,
   getAppliedFilters,
   getSearchKey,
@@ -26,6 +29,8 @@ import {
   updatePaginationKey,
   ModifiedList,
   getWorkspaceId,
+  getSelectedFilterValues,
+  PriceListState,
 } from '@zonofi/seller-rtk-store';
 import {
   AppliedSmartFilterView,
@@ -57,13 +62,20 @@ interface InputSet {
 }
 
 interface PriceProductListProps {
+  priceListData: PriceListState;
+  onChange: (key: string, val: any) => any;
   priceListId?: string;
   setAllProductNumber?: (val: number) => void;
   page?: number;
 }
 
-export const PriceProductList = (props: PriceProductListProps) => {
-  const { setAllProductNumber, page, priceListId } = props;
+export const PriceProductList: React.FC<PriceProductListProps> = ({
+  priceListData,
+  onChange,
+  page,
+  priceListId,
+  setAllProductNumber,
+}) => {
   const [temp, setTemp] = useState<ColumnData[]>([]);
   const [columnData, setColumnData] = useState<ColumnData[]>([]);
   const [modifiedRows, setModifiedRow] = useState<number[]>([]);
@@ -87,15 +99,18 @@ export const PriceProductList = (props: PriceProductListProps) => {
     location?.state?.importSource === 'manual' ? 'price' : ''
   );
   const appliedFilters = useAppSelector(getAppliedFilters);
-  const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
+  const getSelectedIds = (key: string) =>
+    getSelectedFilterIds(appliedFilters, key);
+  const getSelevtedVal = (key: string) =>
+    getSelectedFilterValues(appliedFilters, key);
+
   const { theme } = currentTheme;
   const columnConfig = useAppSelector(
     getConfigByTableKey('priceProductListConfig')
   );
   const [productPriceListReq, productPriceListRes] =
     useProductPriceListMutation();
-  const getCfaAndCustomerId = useAppSelector(getCfaCustomerIds);
-  const { cfaIds, customerIds, pincode } = getCfaAndCustomerId;
+  const { cfaIds, customerIds, pincode } = priceListData;
   const selectedPrincipal = useAppSelector(getWorkspaceId);
   const columns = useReactTableCell(
     columnConfig,
@@ -105,7 +120,11 @@ export const PriceProductList = (props: PriceProductListProps) => {
     SHARED_SVGS.SortIcon,
     () => {}
   );
-  const modifiedColumns = useAppSelector(getModifiedList);
+  const modifiedColumns = priceListData?.modifiedList;
+  const [activeRow, setActiveRow] = useState<number>(0);
+  const [activeInputType, setActiveInputType] = useState<
+    'price' | 'margin' | undefined
+  >('price');
   const [filteredData, setFilteredData] = useState(modifiedColumns);
   const searchKey = useAppSelector(getSearchKey) || '';
   const selectedFilters =
@@ -117,22 +136,87 @@ export const PriceProductList = (props: PriceProductListProps) => {
   const pagination = useAppSelector(getPaginationKey) || 0;
   const [pageSize, setPageSize] = useState(pagination);
 
+  const keyboardHandler = (
+    itemIndex: number,
+    event: KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>,
+    field: 'ptr' | 'price',
+    value: string,
+    item: ColumnData
+  ) => {
+    const tableData = page === 3 ? filteredData : temp;
+
+    if (event.shiftKey && event.code === 'Tab') {
+      event.preventDefault();
+      if (activeInputType === 'price' && itemIndex !== 0) {
+        const nextIndex = itemIndex - 1;
+        setActiveRow(nextIndex);
+        setActiveInputType('margin');
+      } else {
+        setActiveInputType('price');
+      }
+      handleInputChange(item.id.toString(), field, value, item);
+    } else if (event.key === 'Tab') {
+      event.preventDefault();
+      if (activeInputType === 'margin' && itemIndex !== tableData?.length - 1) {
+        const nextIndex = itemIndex + 1;
+        setActiveRow(nextIndex);
+        setActiveInputType('price');
+      } else {
+        setActiveInputType('margin');
+      }
+      handleInputChange(item.id.toString(), field, value, item);
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      if (itemIndex === 0) {
+        return;
+      }
+      const nextIndex = itemIndex - 1;
+      setActiveRow(nextIndex);
+    } else if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      if (itemIndex === tableData?.length - 1) {
+        return;
+      }
+      const nextIndex = itemIndex + 1;
+      setActiveRow(nextIndex);
+    } else if (event.key === 'Enter') {
+      event.preventDefault();
+      handleInputChange(item.id.toString(), field, value, item);
+    }
+  };
+
   useEffect(() => {
     if (page === 3) {
       let tempData = [...modifiedColumns];
       if (sortBy === 'newBuyingPrice') {
         if (sortDirection === 'ASC') {
-          tempData = tempData?.sort((a, b) => Number(a?.price) - Number(b?.price));
+          tempData = tempData?.sort(
+            (a, b) =>
+              Number(a?.price || a?.sellingPrice) -
+              Number(b?.price || b?.sellingPrice)
+          );
         } else {
-          tempData = tempData?.sort((a, b) => Number(b?.price) - Number(a?.price));
+          tempData = tempData?.sort(
+            (a, b) =>
+              Number(b?.price || b?.sellingPrice) -
+              Number(a?.price || a?.sellingPrice)
+          );
         }
       }
 
       if (sortBy === 'newSellingPrice') {
         if (sortDirection === 'ASC') {
-          tempData = tempData?.sort((a, b) => Number(a?.ptr) - Number(b?.ptr));
+          tempData = tempData?.sort(
+            (a, b) =>
+              Number(a?.ptr || a?.marginPrice) -
+              Number(b?.ptr || b?.marginPrice)
+          );
         } else {
-          tempData = tempData?.sort((a, b) => Number(b?.ptr) - Number(a?.ptr));
+          tempData = tempData?.sort(
+            (a, b) =>
+              Number(b?.ptr || b?.marginPrice) -
+              Number(a?.ptr || a?.marginPrice)
+          );
         }
       }
       tempData = tempData.map((item, index) => ({ ...item, sNo: index + 1 }));
@@ -165,6 +249,11 @@ export const PriceProductList = (props: PriceProductListProps) => {
     return false;
   };
 
+  function getUpdatePriceListValue() {
+    const urlParams = new URLSearchParams(window.location.search);
+    return urlParams.get('updatePriceList');
+  }
+
   useEffect(() => {
     if (page === 2) {
       if (searchKey.length >= 3) {
@@ -185,9 +274,9 @@ export const PriceProductList = (props: PriceProductListProps) => {
       if (searchKey?.length === 0) {
         productPriceListReq({
           productPriceList: {
-            priceListId:priceListId,
+            priceListId: priceListId,
             sellerWorkspaceId: selectedPrincipal,
-            categoryCodes: getSelectedIds(ListInputItemOptions.categories),
+            categoryCodes: getSelevtedVal(ListInputItemOptions.categories),
             skuCode:
               appliedFilters?.stringInputItem?.[
                 StringInputItemOptions.skuCode
@@ -196,16 +285,15 @@ export const PriceProductList = (props: PriceProductListProps) => {
               getSelectedIds(ListInputItemOptions.cfa).length === 0
                 ? cfaIds
                 : getSelectedIds(ListInputItemOptions.cfa),
-            customerIds:
-              getSelectedIds(ListInputItemOptions.divisions).length === 0
-                ? customerIds
-                : getSelectedIds(ListInputItemOptions.divisions),
+            customerIds: customerIds,
+            divisionIds: getSelectedIds(ListInputItemOptions.divisions),
             pincode: pincode,
             includeDivisions: true,
             includeCfas: true,
             pageNo: pageNo,
             pageSize: pageSize,
             includeCategoryCodesList: true,
+            includeModifiedProducts: Boolean(getUpdatePriceListValue()),
             statusFilter: selectedStatus
               ?.filter((x) => x.selected)
               .map((x) => x.id)
@@ -248,24 +336,40 @@ export const PriceProductList = (props: PriceProductListProps) => {
               pvItems.categories?.map((category) => category.categoryName)[0] ||
               '-',
             id: pvItems.productVariantId,
-            sellingPrice: ((pvItems.PTR || 0) / 100).toString() || '',
-            marginPrice: ((pvItems.price || 0) / 100)?.toString() || '',
+            sellingPrice: ((pvItems.price || 0) / 100).toString() || '',
+            marginPrice: ((pvItems.PTR || 0) / 100)?.toString() || '',
           };
         });
       setColumnData(data);
       setTemp(data);
       setAllInputData(inputData);
+
+      if (getUpdatePriceListValue()) {
+        const previousModifiedData = productPriceListRes.data.modifiedProducts
+          .flatMap((product) => product.productVariants)
+          .map((items, index) => ({
+            sNo: index + 1,
+            skuCode: items.sku,
+            productTitle: items.name || '-',
+            status: items.enabled ? 'ACTIVE' : 'EXPIRED',
+            categories:
+              items.categories?.map((category) => category.categoryName)[0] ||
+              '-',
+            id: items.productVariantId,
+            sellingPrice: ((items.price || 0) / 100).toString() || '',
+            marginPrice: ((items.PTR || 0) / 100)?.toString() || '',
+            isPreviouslyModified: true,
+          }));
+
+        setModifiedData(previousModifiedData);
+      }
+
+      const modifiedIndices = productPriceListRes.data.products.flatMap(
+        (item, index) => (item.isModified ? [index] : [])
+      );
+      setModifiedRow(modifiedIndices);
       setAllProductNumber &&
         setAllProductNumber(productPriceListRes.data?.total || 0);
-
-      const modifiedIndices = productPriceListRes.data.products.map((item,index)=>{
-        const arr= [];
-        if(item.isModified) {
-          arr.push(index)
-        }
-        return arr
-      })
-      setModifiedRow(modifiedIndices[0]);
     }
   }, [productPriceListRes]);
 
@@ -289,7 +393,7 @@ export const PriceProductList = (props: PriceProductListProps) => {
   );
 
   const SwitchButton = () => (
-    <div style={{ display: 'flex', gap: '8px' }}>
+    <div style={{ display: 'flex', gap: '8px', marginRight: '12px' }}>
       <Switch
         isEnable={modified}
         onChange={() => {
@@ -310,7 +414,7 @@ export const PriceProductList = (props: PriceProductListProps) => {
   );
 
   const getColor = (status: string) => {
-    if (status === 'EXPIRED') {
+    if (status === 'EXPIRED' || status === 'DEACTIVATE') {
       return {
         bgColor: '#C935321A',
         fontColor: '#C93532',
@@ -368,9 +472,13 @@ export const PriceProductList = (props: PriceProductListProps) => {
         (data) => data?.id === productItem.id
       );
 
+      console.log('modifiedArr: ', modifiedArr);
+
       if (exists !== -1) {
         if (tempArr) {
           modifiedArr[exists] = { ...modifiedArr[exists], ...tempArr };
+        } else if (modifiedArr[exists]?.isPreviouslyModified) {
+          modifiedArr[exists][field] = '';
         } else {
           modifiedArr.splice(exists, 1);
         }
@@ -394,18 +502,19 @@ export const PriceProductList = (props: PriceProductListProps) => {
 
   const getRowData = useCallback(() => {
     const tableData = page === 3 ? filteredData : temp;
-    return tableData?.map((item: ColumnData) => {
+    return tableData?.map((item: ColumnData, index) => {
       const modifiedItem: any =
         modifiedColumns.find((col) => col.id === item.id) || {};
-      const handleBlur = (field: 'price' | 'ptr', value: string) => {
-        handleInputChange(item.id.toString(), field, value, item);
-      };
 
       return {
         sNo: item.sNo,
         productTitle: item.productTitle,
-        newBuyingPrice: getFormattedAmount(Number(item.ptr)),
-        newSellingPrice: getFormattedAmount(Number(item.price)),
+        newBuyingPrice: getFormattedAmount(
+          Number(item.price || item.sellingPrice)
+        ),
+        newSellingPrice: getFormattedAmount(
+          Number(item.ptr || item.marginPrice)
+        ),
         skuCode: {
           title: item.skuCode,
           isHyperLink: true,
@@ -428,59 +537,68 @@ export const PriceProductList = (props: PriceProductListProps) => {
           />
         ),
         sellingPrice: (
-          <div onBlur={(e) => e.stopPropagation()}>
-            <InputText
-              key={item.id}
-              name={'sellingPrice'}
-              placeholder={item.sellingPrice}
-              error={modifiedItem.ptr !== '' && modifiedItem.price === ''}
-              onChange={(e) => {
-                e.preventDefault();
-                handleInputChange(
-                  item.id.toString(),
-                  'price',
-                  e.target.value,
-                  item
-                );
-              }}
-              inputFieldProps={{
-                onBlur: (e) => {
-                  e.preventDefault();
-                  handleBlur('price', e.target.value);
-                },
-              }}
-              value={modifiedItem.price || ''}
-              startAdornment={<RupeeSymbol />}
-            />
-          </div>
+          <InputText
+            key={index}
+            name={'sellingPrice'}
+            placeholder={item.sellingPrice}
+            error={
+              !getUpdatePriceListValue() &&
+              modifiedItem.ptr !== '' &&
+              modifiedItem.price === ''
+            }
+            onBlur={(value) => {
+              setActiveRow(-1);
+              setActiveInputType(undefined);
+              handleInputChange(item.id.toString(), 'price', value, item);
+            }}
+            value={modifiedItem.price || ''}
+            startAdornment={<RupeeSymbol />}
+            onKeyDown={(e, value) =>
+              keyboardHandler(index, e, 'price', value, item)
+            }
+            focusInput={activeRow === index && activeInputType === 'price'}
+            onFocus={() => {
+              setActiveRow(index);
+              setActiveInputType('price');
+            }}
+            inputFieldProps={{
+              autoComplete: 'off',
+            }}
+          />
         ),
         marginPrice: (
           <InputText
+            key={index}
             name={'marginPrice'}
-            error={modifiedItem.price !== '' && modifiedItem.ptr === ''}
+            error={
+              !getUpdatePriceListValue() &&
+              modifiedItem.price !== '' &&
+              modifiedItem.ptr === ''
+            }
             placeholder={item.marginPrice}
-            onChange={(e) => {
-              e.preventDefault();
-              handleInputChange(
-                item.id.toString(),
-                'ptr',
-                e.target.value,
-                item
-              );
-            }}
-            inputFieldProps={{
-              onBlur: (e) => {
-                e.preventDefault();
-                handleBlur('ptr', e.target.value);
-              },
+            onBlur={(value) => {
+              setActiveRow(-1);
+              setActiveInputType(undefined);
+              handleInputChange(item.id.toString(), 'ptr', value, item);
             }}
             value={modifiedItem.ptr || ''}
             startAdornment={<RupeeSymbol />}
+            onKeyDown={(e, value) =>
+              keyboardHandler(index, e, 'ptr', value, item)
+            }
+            focusInput={activeRow === index && activeInputType === 'margin'}
+            onFocus={() => {
+              setActiveRow(index);
+              setActiveInputType('margin');
+            }}
+            inputFieldProps={{
+              autoComplete: 'off',
+            }}
           />
         ),
       };
     });
-  }, [filteredData, handleInputChange, temp, modifiedColumns]);
+  }, [filteredData, temp, modifiedColumns, activeRow, activeInputType]);
 
   const onOpenDrawer = (id: number) => {
     setIsOpenDeatilsDrawer(true);
@@ -494,16 +612,24 @@ export const PriceProductList = (props: PriceProductListProps) => {
 
   useEffect(() => {
     if (page === 2) {
-      dispatch(addModifiedList(modifiedData));
+      onChange('modifiedList', modifiedData);
     }
   }, [modifiedData, page]);
 
   return (
-    <div className="from-header">
+    <div
+      className={`price-product-list ${
+        page === 3 && 'price-product-list-page-3'
+      }`}
+    >
       <CustomHeader
         left={['heading']}
         right={
-          page === 2 ? ['search', 'filter', 'other', 'pagination'] : ['search']
+          page === 2
+            ? modified
+              ? ['other']
+              : ['search', 'filter', 'other', 'pagination']
+            : ['search']
         }
         heading={{ text: 'Product List' }}
         filter={{
@@ -545,8 +671,9 @@ export const PriceProductList = (props: PriceProductListProps) => {
         <AllInclusiveTable
           columns={columns}
           data={getRowData()}
-          modifiedRowIndices={modifiedRows || []}
+          modifiedRowIndices={!modified ? modifiedRows : []}
           wrapperClassName={'fixActionColumn'}
+          // currentActiveIndex={page === 2 ? activeRow : null}
         />
       )}
       <ProductDetailsDrawer

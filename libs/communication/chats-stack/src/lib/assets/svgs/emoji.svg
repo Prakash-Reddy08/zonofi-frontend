@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="20" height="20" viewBox="0 0 20 20">
+  <defs>
+    <linearGradient id="linear-gradient" x1="-15.049" y1="0.999" x2="-14.347" y2="0.297" gradientUnits="objectBoundingBox">
+      <stop offset="0" stop-color="#fede00"/>
+      <stop offset="0.519" stop-color="#fecc00"/>
+      <stop offset="1" stop-color="#ffb700"/>
+    </linearGradient>
+    <linearGradient id="linear-gradient-2" x1="0.5" y1="1.551" x2="0.5" y2="0.252" gradientUnits="objectBoundingBox">
+      <stop offset="0" stop-color="#f05964"/>
+      <stop offset="1" stop-color="#d4414c"/>
+    </linearGradient>
+  </defs>
+  <g id="icons8-lol" transform="translate(-4 -4)">
+    <path id="Path_337333" data-name="Path 337333" d="M14,24A10,10,0,1,0,4,14,10,10,0,0,0,14,24Z" fill="url(#linear-gradient)"/>
+    <circle id="Ellipse_17321" data-name="Ellipse 17321" cx="2.5" cy="2.5" r="2.5" transform="translate(7.946 10.313)" fill="#fff"/>
+    <circle id="Ellipse_17322" data-name="Ellipse 17322" cx="2.5" cy="2.5" r="2.5" transform="translate(15.048 10.313)" fill="#fff"/>
+    <circle id="Ellipse_17323" data-name="Ellipse 17323" cx="1" cy="1" r="1" transform="translate(9.001 12)" fill="#343434"/>
+    <circle id="Ellipse_17324" data-name="Ellipse 17324" cx="1" cy="1" r="1" transform="translate(16 12)" fill="#343434"/>
+    <path id="Path_337334" data-name="Path 337334" d="M20.8,35.4h0A4.8,4.8,0,0,1,16,30.6h0a.6.6,0,0,1,.6-.6H25a.6.6,0,0,1,.6.6h0A4.8,4.8,0,0,1,20.8,35.4Z" transform="translate(-6.802 -14.403)" fill="#343434"/>
+    <path id="Path_337335" data-name="Path 337335" d="M24.925,31.2H18.278A.278.278,0,0,1,18,30.923V30h7.2v.923A.278.278,0,0,1,24.925,31.2Z" transform="translate(-7.601 -13.137)" fill="#fff"/>
+    <path id="Path_337336" data-name="Path 337336" d="M19.208,36.438a4.775,4.775,0,0,0,5.753,0,3.6,3.6,0,0,0-5.753,0Z" transform="translate(-8.084 -16.402)" fill="url(#linear-gradient-2)"/>
+  </g>
+</svg>

@@ -26,7 +26,7 @@ export enum DateFilter {
   Last_SIX_Months = 'Last 6 Months',
   This_Year = 'This Year',
   Last_Year = 'Last Year',
-  
+  TODAY = 'TODAY',
 }
 
 

@@ -59,7 +59,7 @@ export const downloadText = (data: BlobPart, fileName: any) => {
   FileSaver.saveAs(fileToSave, fileName);
 };
 
-export const downloadFile = async (linkSource: string, fileName: string) => {
+export const getBufferFromFile = async (linkSource: string) => {
   let blobData: Buffer;
   if (linkSource.startsWith('data:')) {
     const checkText = 'base64,';
@@ -73,6 +73,11 @@ export const downloadFile = async (linkSource: string, fileName: string) => {
     });
     blobData = response.data;
   }
+  return blobData;
+};
+
+export const downloadFile = async (linkSource: string, fileName: string) => {
+  const blobData = getBufferFromFile(linkSource);
   const url = window.URL.createObjectURL(
     new Blob([blobData], { type: 'application/octet-stream' })
   );

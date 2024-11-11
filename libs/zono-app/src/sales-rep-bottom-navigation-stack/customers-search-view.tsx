@@ -14,23 +14,22 @@ import { CustomerCard } from './customer-card';
 import { View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { Strings } from '../constants';
+import { InviteUserType } from '../types';
 
 interface OrdersSearchViewProps {
   onClose: () => void;
-  onCheckInModalPress: () => void;
   navigationScreen?: string;
 }
 
 export const CustomersSearchView: React.FC<OrdersSearchViewProps> = ({
   onClose,
-  onCheckInModalPress,
   navigationScreen,
 }) => {
   const searchTerm = useAppSelector(getSearchKey);
   const { workspaceId, inviteId } = useAppSelector(getUserData);
   const loggedInUserType = useGetLoggedInUserType();
-  const isSales = loggedInUserType === 'sales';
-  const isPrincipal = loggedInUserType === 'principal';
+  const isSales = loggedInUserType === InviteUserType.SALES_LOWER;
+
   const [fetch, response] = useLazyGetAllAssignedCustomersQuery();
   const [fetchCustomers, fetchCustomersResponse] =
     useLazyGetCustomerListQuery();
@@ -48,7 +47,7 @@ export const CustomersSearchView: React.FC<OrdersSearchViewProps> = ({
           teamMemberId: inviteId,
           searchKey: searchTerm,
         });
-      } else if (isPrincipal) {
+      } else {
         fetchCustomers({
           workspaceId: workspaceId,
           searchKey: searchTerm,
@@ -61,7 +60,7 @@ export const CustomersSearchView: React.FC<OrdersSearchViewProps> = ({
     <React.Fragment>
       <View
         style={[
-          { backgroundColor: 'transparent' },
+          { backgroundColor: colors['lightTheme'].header },
           globalStyles.bottomBorderR12,
           globalStyles.pT10,
         ]}
@@ -74,6 +73,7 @@ export const CustomersSearchView: React.FC<OrdersSearchViewProps> = ({
       </View>
       <SearchView<CustomerAssignedDetail>
         recentSearchType={RecentSearchTypes.CUTOMERS}
+        //@ts-ignore
         searchedResponseItems={
           isSales ? response.data?.data : fetchCustomersResponse.data?.customers
         }

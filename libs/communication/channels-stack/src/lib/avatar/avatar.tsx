@@ -1,7 +1,7 @@
 import React from 'react';
-import { ThemeContext, colors, hash } from '@zonofi/shared';
+import { ThemeContext, colors } from '@zonofi/shared';
 import MuiAvatar from '@mui/material/Avatar';
-
+import { hash } from '@zonofi/common';
 
 interface IAvatar {
   title?: string;
@@ -9,7 +9,7 @@ interface IAvatar {
   icon?: React.JSX.Element;
 }
 
-export const Avatar: React.FC<IAvatar> = ({ title, size = 32 ,icon}) => {
+export const Avatar: React.FC<IAvatar> = ({ title, size = 32, icon }) => {
   const { theme } = React.useContext(ThemeContext);
   const backGrounds = [
     colors.lightGoldenrodYellow.color,
@@ -27,7 +27,10 @@ export const Avatar: React.FC<IAvatar> = ({ title, size = 32 ,icon}) => {
 
   const bgColor = backGrounds[hash(title, backGrounds.length)];
   return (
-    <MuiAvatar sx={{ bgcolor: bgColor, width: size, height: size }} style={{ pointerEvents:'none',}}>
+    <MuiAvatar
+      sx={{ bgcolor: bgColor, width: size, height: size }}
+      style={{ pointerEvents: 'none' }}
+    >
       <div
         style={{
           ...theme.fontConfig.semiBold,

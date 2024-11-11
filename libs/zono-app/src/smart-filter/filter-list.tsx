@@ -2,21 +2,21 @@ import {
   ListInputItem,
   ListInputItemOptions,
   getFilters,
-  store,
+  useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { BottomSheetFlatList } from '@gorhom/bottom-sheet';
 import React from 'react';
 import { FilterListCheckBoxItem } from './filter-list-checkbox-item';
 import { FilterListRadioButtonItem } from './filter-list-radio-button-item';
 import { colors, globalStyles } from '../styles';
-import { Text } from 'react-native';
+import { Text } from '../common';
 
 interface FilterListProps {
   listInputKey: ListInputItemOptions;
 }
 
 const FilterListView: React.FC<FilterListProps> = ({ listInputKey }) => {
-  const filterInputs = getFilters(store.getState());
+  const filterInputs = useAppSelector(getFilters);
 
   const listInputItem = filterInputs.listInputItem as ListInputItem;
 
@@ -45,7 +45,7 @@ const FilterListView: React.FC<FilterListProps> = ({ listInputKey }) => {
     <>
       <Text
         style={[
-          globalStyles.ttHovesDemiBold10,
+          globalStyles.ttHovesDemiBold12,
           globalStyles.mT16,
           globalStyles.letterSpaceOneAndtwoTenth,
           { color: colors['lightTheme'].textPrimary },

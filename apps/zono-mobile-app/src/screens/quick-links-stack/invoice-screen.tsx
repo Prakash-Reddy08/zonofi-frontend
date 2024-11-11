@@ -1,10 +1,9 @@
-import { SafeAreaView, ScrollView, View, Text } from 'react-native';
+import { SafeAreaView, ScrollView, View } from 'react-native';
 import { QuickLinksStackNavProps } from '../../navigation';
 import {
   AppliedFilters,
   ScreenHeaderModalGroupRefObject,
   Strings,
-  Toast,
   colors,
   globalStyles,
   InvoiceSummary,
@@ -12,6 +11,7 @@ import {
   InvoiceScreenModalGroup,
   TopHeader,
   DateRangeButton,
+  Text,
 } from '@zonofi/zono-app';
 import React, { useCallback, useState } from 'react';
 import moment from 'moment';
@@ -156,7 +156,7 @@ export const InvoiceScreen: React.FC<
       <View style={[globalStyles.mV6]}>
         <InvoiceSummary dateRange={dateRange} />
       </View>
-      <View style={[globalStyles.mV16, globalStyles.mB10, globalStyles.pH16]}>
+      <View style={[globalStyles.mV16, globalStyles.mB10, globalStyles.pH12]}>
         <Text
           style={[
             globalStyles.ttHovesDemiBold10,
@@ -178,7 +178,6 @@ export const InvoiceScreen: React.FC<
         onConfirm={onConfirm}
         saveLabel="apply"
       />
-      <Toast />
     </SafeAreaView>
   );
 };

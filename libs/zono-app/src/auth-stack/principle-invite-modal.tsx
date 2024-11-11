@@ -1,4 +1,4 @@
-import { TouchableOpacity, View, Text, Keyboard, Image } from 'react-native';
+import { TouchableOpacity, View, Keyboard, Image } from 'react-native';
 import { BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
 import React, { Ref, forwardRef, useEffect } from 'react';
 import { BottomSheetModalMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
@@ -7,6 +7,7 @@ import {
   BottomSheetModalWrapper,
   CustomText,
   GradientButton,
+  Text,
 } from '../common';
 import { colors, globalStyles } from '../styles';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
@@ -24,7 +25,7 @@ interface PrincipleInviteModalProps {
   value: string;
   onConnectNow: () => void;
   isLoading: boolean;
-  data: PrincipalInvite;
+  data: PrincipalInvite | null;
 }
 
 export const PrincipleInviteModal = forwardRef(
@@ -39,7 +40,7 @@ export const PrincipleInviteModal = forwardRef(
       data,
     } = props;
 
-    const snapPoints = React.useMemo(() => ['75%'], []);
+    const snapPoints = React.useMemo(() => ['72%'], []);
     const aftersnapPoints = React.useMemo(() => ['100%'], []);
     const scrollViewRef = React.useRef<KeyboardAwareScrollView>(null);
     const [keyboardSelected, setKeyboardSelected] = React.useState(false);
@@ -145,12 +146,15 @@ export const PrincipleInviteModal = forwardRef(
                 ]}
               >
                 <SVGS.HorizontalLogo height={30} width={88} />
-                {data?.senderWorkspace?.profilePic && (
+                {data?.profilePic && (
                   <>
                     <View style={[globalStyles.verticalLoader]} />
                     <Image
-                      source={data?.senderWorkspace?.profilePic}
-                      style={{ width: 88, height: 36 }}
+                      source={{ uri: data?.profilePic }}
+                      style={{
+                        width: 88,
+                        height: 36,
+                      }}
                     />
                   </>
                 )}

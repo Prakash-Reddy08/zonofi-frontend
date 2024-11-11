@@ -1,4 +1,5 @@
-import { View, Text, TouchableOpacity } from 'react-native';
+import { useEffect } from 'react';
+import { View, TouchableOpacity } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { SVGS } from '../assets';
 import Icon from 'react-native-easy-icon';
@@ -9,7 +10,11 @@ import {
   hideToast,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { useEffect } from 'react';
+import Animated, {
+  useAnimatedStyle,
+  withSpring,
+} from 'react-native-reanimated';
+import { Text } from './text';
 
 const ToastVariantConfig = {
   [ErrorVariants.SUCCESS]: {
@@ -32,19 +37,23 @@ const ToastVariantConfig = {
 interface ToastProps {
   position?: {
     top?: number;
-    zIndex?: number;
   };
 }
 
 export const Toast: React.FC<ToastProps> = ({
   position = {
     top: 90,
-    zIndex: 1000,
   },
 }) => {
   const toast = useAppSelector(getToast);
   const { canDisplay, message } = toast;
   const { backgroundColor, icon } = ToastVariantConfig[toast.type];
+  const viewStyle = useAnimatedStyle(() => {
+    return {
+      opacity: withSpring(canDisplay ? 1 : 0),
+      zIndex: withSpring(canDisplay ? 9999 : 0),
+    };
+  });
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -67,8 +76,9 @@ export const Toast: React.FC<ToastProps> = ({
     dispatch(hideToast());
   };
   return (
-    <View
+    <Animated.View
       style={[
+        viewStyle,
         globalStyles.shadowGreylightEffect,
         globalStyles.width100,
         globalStyles.p14,
@@ -78,7 +88,6 @@ export const Toast: React.FC<ToastProps> = ({
         position,
         {
           backgroundColor: backgroundColor,
-          opacity: canDisplay ? 1 : 0,
         },
       ]}
     >
@@ -104,6 +113,6 @@ export const Toast: React.FC<ToastProps> = ({
       >
         <Icon name="close" type="antdesign" color="black" size={22} />
       </TouchableOpacity>
-    </View>
+    </Animated.View>
   );
 };

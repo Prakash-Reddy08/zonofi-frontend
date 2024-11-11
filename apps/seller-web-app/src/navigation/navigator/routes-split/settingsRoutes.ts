@@ -2,9 +2,10 @@ import { ALL_ROUTES } from '@zonofi/shared';
 import {
   SentTeamInviteListLayout,
   SettingsLayout,
-  BulkImports,
+  ImportSettingsLayout,
   WhatsAppOnboardingScreen,
 } from '../../../screens';
+import { SalesTeamScreen } from '@zonofi/seller-components';
 
 const settingsRoutes = [
   {
@@ -37,6 +38,11 @@ const settingsRoutes = [
     element: SentTeamInviteListLayout,
     permissions: ALL_ROUTES.TEAM_INVITES_LIST.permissions,
   },
+  {
+    value: ALL_ROUTES.SALES_TEAM_SCREEN.path,
+    element: SalesTeamScreen,
+    permissions: ALL_ROUTES.TEAM_INVITES_LIST.permissions,
+  },
   // {
   //   value: ALL_ROUTES.IMPORTS.path,
   //   element: ImportLayout,
@@ -44,7 +50,7 @@ const settingsRoutes = [
   // },
   {
     value: ALL_ROUTES.BULK_IMPORTS.path,
-    element: BulkImports,
+    element: ImportSettingsLayout,
     permissions: ALL_ROUTES.BULK_IMPORTS.permissions,
   },
   {

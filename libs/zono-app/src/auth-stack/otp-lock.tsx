@@ -1,7 +1,7 @@
-import { Text } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { Strings } from '../constants';
 import { useEffect, useMemo, useState } from 'react';
+import { Text } from '../common';
 
 /* eslint-disable-next-line */
 export interface OtpLockMessageProps {
@@ -53,7 +53,7 @@ export const OtpLockMessage: React.FC<OtpLockMessageProps> = ({
   return (
     <Text
       style={[
-        globalStyles.poppinMedium12,
+        globalStyles.ttHovesMedium12,
         globalStyles.textAlignCenter,
         { color: colors['lightTheme'].normalRed },
       ]}

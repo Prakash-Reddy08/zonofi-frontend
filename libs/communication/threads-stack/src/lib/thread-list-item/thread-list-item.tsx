@@ -12,7 +12,6 @@ import {
   useLeaveChannelMutation,
   LeaveChannelRequest,
   useGetLoggedInUserType,
-  useLazyGetChannelDetailsQuery,
   useRemoveChannelMemberMutation,
   RemoveChannelMemberRequest,
   getThreadTabNavigationValue,
@@ -37,16 +36,16 @@ import {
   Avatar as AvatarNew,
   SelectedTabEnum,
 } from '@zonofi/shared';
-
-import { ThemeContext, globalStyles, titleTruncate } from '@zonofi/shared';
-import { Avatar } from '@zonofi/communication-chats-stack';
+import { ThemeContext, globalStyles } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import './styles.scss';
 import Popup from 'reactjs-popup';
 import _ from 'lodash';
 import { TextField } from '@mui/material';
 import { MultiToast, ToastType } from '@zonofi/seller-design-system';
-import { COMMS_SVGS } from '@zonofi/communication-components';
+import { titleTruncate } from '@zonofi/common';
+import { Avatar } from '@zonofi/chats-web';
+import { useGetChannelDetails } from '@zonofi/chats-common';
 
 export interface TostMsg {
   toast: boolean;
@@ -67,6 +66,7 @@ interface threadListItemProps {
   customer: ChannelCustomer;
   setSelectedTab: React.Dispatch<React.SetStateAction<SelectedTabEnum>>;
   setToastMsg: React.Dispatch<React.SetStateAction<TostMsg>>;
+  isActive: boolean;
 }
 
 interface Member {
@@ -102,6 +102,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
   setSelectedCustomer,
   setSelectedTab,
   setToastMsg,
+  isActive,
 }) => {
   const channel = useAppSelector(getCurrentChannel);
   const { theme } = React.useContext(ThemeContext);
@@ -110,7 +111,6 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
 
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const workspaceId = useAppSelector(getWorkspaceId);
-  // const { id, emojiId, ownerId, customers, teamMembers } = channel;
 
   const [fetchTeamMember, teamMemberResponse] = useLazyTeamsSearchQuery();
   const [openWarningModal, setOpenWarningModal] = useState(false);
@@ -125,7 +125,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
   const [deleteTeamMember, deleteTeamMemberRes] =
     useRemoveChannelMemberMutation();
   const [leaveThread, leaveThreadResponse] = useLeaveChannelMutation();
-  const [getChannelDetails] = useLazyGetChannelDetailsQuery();
+  const { getChannelDetails } = useGetChannelDetails({});
   const [filteredTeamMembers, setFilteredTeamMembers] = React.useState<
     TeamMember[]
   >([]);
@@ -203,11 +203,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
   };
 
   const fetchChannelDetails = () => {
-    getChannelDetails({
-      channelId: channel?.id,
-      workspaceId,
-      sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
-    });
+    getChannelDetails(channel?.id);
   };
 
   useEffect(() => {
@@ -368,7 +364,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
         invite: userData?.inviteId ?? '',
       });
     }
-  }, [channel]);
+  }, [channel?.id]);
 
   const getSortedData = (data: teamsSearchResponse[]) => {
     return data?.map((x) => ({
@@ -397,8 +393,12 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
       const filteredList = searchInput
         ? data?.filter(
             (x) =>
-              x?.name?.toLowerCase()?.includes(searchInput?.toLowerCase()?.replace(' ', '')) ||
-              x?.mobile?.toLowerCase()?.includes(searchInput?.toLowerCase()?.replace(' ', ''))
+              x?.name
+                ?.toLowerCase()
+                ?.includes(searchInput?.toLowerCase()?.replace(' ', '')) ||
+              x?.mobile
+                ?.toLowerCase()
+                ?.includes(searchInput?.toLowerCase()?.replace(' ', ''))
           )
         : data;
       setFilteredTeamMembers(filteredList ?? []);
@@ -702,7 +702,10 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
             {text}
           </p>
         </div>
-        <div className="arrow right" style={{ cursor: 'pointer' }}>
+        <div
+          className="arrow right"
+          style={{ cursor: 'pointer', ...globalStyles.mR14 }}
+        >
           <Icon
             type="entypo"
             name="chevron-thin-right"
@@ -751,6 +754,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
             </div>
           </div>
         </div>
+        
         {customer?.inviteId !== member?.id && (
           <Popup
             open={popup?.id === member?.id?.toString() && popup.open}
@@ -773,6 +777,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
                   ...(popup?.id === member?.id?.toString()
                     ? { ...theme.filterButton.selected }
                     : {}),
+                  ...globalStyles.mR12,
                 }}
               >
                 <Icon
@@ -879,29 +884,29 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
     50
   );
 
-  const topListItems = []
-  //   {
-  //     icon: SHARED_SVGS.Order,
-  //     name: 'Order',
-  //     action: () => {
-  //       setSelectedTab(SelectedTabEnum.ORDERS);
-  //     },
-  //   },
-  //   {
-  //     icon: SHARED_SVGS.Invoice,
-  //     name: 'Invoices',
-  //     action: () => {
-  //       setSelectedTab(SelectedTabEnum.INVOICES);
-  //     },
-  //   },
-  //   {
-  //     icon: SHARED_SVGS.Payment,
-  //     name: 'Payments',
-  //     action: () => {
-  //       setSelectedTab(SelectedTabEnum.PAYMENTS);
-  //     },
-  //   },
-  // ];
+  const topListItems = [
+    {
+      icon: SHARED_SVGS.Order,
+      name: 'Order',
+      action: () => {
+        setSelectedTab(SelectedTabEnum.ORDERS);
+      },
+    },
+    {
+      icon: SHARED_SVGS.Invoice,
+      name: 'Invoices',
+      action: () => {
+        setSelectedTab(SelectedTabEnum.INVOICES);
+      },
+    },
+    {
+      icon: SHARED_SVGS.Payment,
+      name: 'Payments',
+      action: () => {
+        setSelectedTab(SelectedTabEnum.PAYMENTS);
+      },
+    },
+  ];
 
   const bottomListItems = [
     {
@@ -934,13 +939,17 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
           size="large"
           title={title}
           id={channel?.id}
-          emoji={
+          variant={isActive ? 'user' : 'locked'}
+          emojiId={
             customer?.inviteId === channel?.customerId ? channel?.emojiId : ''
           }
         />
         <div
-          style={{ ...theme.fontConfig.semiBold, paddingTop: 6 }}
-          className="comms-font-size-regular"
+          style={{
+            ...theme.fontConfig.semiBold,
+            paddingTop: 6,
+            ...globalStyles.font16,
+          }}
         >
           {title}
         </div>
@@ -984,7 +993,10 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
       </div>
 
       {isAllowAddTeamMember && (
-        <div className="thread-list-item-container">
+        <div
+          className="thread-list-item-container"
+          style={{ ...globalStyles.pT10, ...globalStyles.pB10 }}
+        >
           <div className="thread-list-item">{createTeamMemberPopup()}</div>
           <div className="hr-line" />
           {/* <div className="thread-list-item">
@@ -1151,6 +1163,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
         </div>
       )}
 
+
       {customer?.inviteId !== channel?.customerId &&
       teamMember?.inviteId !== channel?.customerId
         ? renderLeaveThreadData('Remove from Thread', 'remove', 'member')
@@ -1190,4 +1203,3 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
     </div>
   );
 };
-

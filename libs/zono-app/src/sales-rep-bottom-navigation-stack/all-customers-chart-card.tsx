@@ -11,7 +11,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import {
   NavigationState,
   SceneMap,
@@ -23,14 +23,16 @@ import { colors, globalStyles } from '../styles';
 import { InvoicesBarChart, OrdersBarChart, PaymentBarChart } from './charts';
 import { SalesChartHeader } from './sales-chart-header';
 import {
-  DateRange,
+  DateRangeInString,
+  InviteUserType,
   InvoiceChartData,
   OrderChartData,
   PaymentsChartData,
 } from '../types';
+import { Text } from '../common';
 
 interface Props {
-  dateRange: DateRange;
+  dateRange: DateRangeInString;
   isRefetch: boolean;
 }
 
@@ -66,7 +68,7 @@ export const AllCustomersChartCard: React.FC<Props> = ({
   ]);
 
   const getOrderData = React.useCallback((): OrderChartData => {
-    if (loggedInUser === 'sales') {
+    if (loggedInUser === InviteUserType.SALES_LOWER) {
       return {
         isLoading: salesOrdersReportRes.isLoading,
         isError: salesOrdersReportRes.isError,
@@ -83,12 +85,12 @@ export const AllCustomersChartCard: React.FC<Props> = ({
     return {
       isLoading: receivedOrdersRes.isLoading,
       isError: receivedOrdersRes.isError,
-      data: receivedOrdersRes?.data,
+      data: receivedOrdersRes?.data?.data,
     };
   }, [salesOrdersReportRes, receivedOrdersRes]);
 
   const getPaymentData = React.useCallback((): PaymentsChartData => {
-    if (loggedInUser === 'sales') {
+    if (loggedInUser === InviteUserType.SALES_LOWER) {
       return {
         isLoading: salesPaymentsReportRes.isLoading,
         isError: salesPaymentsReportRes.isError,
@@ -109,7 +111,7 @@ export const AllCustomersChartCard: React.FC<Props> = ({
   }, [dailyPaymentsRes, salesPaymentsReportRes]);
 
   const getInvoiceData = React.useCallback((): InvoiceChartData => {
-    if (loggedInUser === 'sales') {
+    if (loggedInUser === InviteUserType.SALES_LOWER) {
       return {
         isLoading: salesInvoicesReportRes.isLoading,
         isError: salesInvoicesReportRes.isError,
@@ -155,14 +157,14 @@ export const AllCustomersChartCard: React.FC<Props> = ({
       teamMemberId,
       sellerWorkspaceId,
     };
-    if (loggedInUser === 'principal') {
-      fetchReceivedOrders({ ...payload, viewField: 'count' });
-      fetchDailyPayments(payload);
-      fetchDailyInvoices(payload);
-    } else {
+    if (loggedInUser === InviteUserType.SALES_LOWER) {
       fetchSalesOrderReport(payload);
       fetchSalesInvoicesReport(payload);
       fetchPaymentsOrderReport(payload);
+    } else {
+      fetchReceivedOrders({ ...payload, viewField: 'count' });
+      fetchDailyPayments(payload);
+      fetchDailyInvoices(payload);
     }
   };
 

@@ -1,6 +1,5 @@
 import React, { useContext, useState } from 'react';
 import './forward-message.scss';
-import { MessageEnvelope } from '@zonofi/seller-rtk-store';
 import { Modal } from 'react-bootstrap';
 import {
   CustomSvg,
@@ -8,10 +7,10 @@ import {
   ThemeContext,
   globalStyles,
 } from '@zonofi/shared';
-import { TextInput } from '../text-input';
-import { MessageItem } from '../message-item';
 import { ForwardOptions, ForwardSelectionList } from './forward-selection-list';
-import { useForwardMessage } from '@zonofi/pubnub-common';
+import { MessageEnvelope } from '@zonofi/common';
+import { MessageTemplate } from '@zonofi/chats-web';
+import { useForwardMessage } from '@zonofi/chats-common';
 
 interface ForwardMessageProps {
   envelope: MessageEnvelope;
@@ -26,17 +25,11 @@ export const ForwardMessage: React.FC<ForwardMessageProps> = ({
 }) => {
   const { theme } = useContext(ThemeContext);
 
-  const [text, setText] = useState('');
   const [selectedOption, setSelectedOption] =
     useState<ForwardOptions>('channel');
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
 
-  const { onForwardMessage } = useForwardMessage(
-    envelope,
-    selectedIds,
-    onClose,
-    text
-  );
+  const { forwardMessage } = useForwardMessage(envelope);
 
   return (
     <Modal
@@ -61,22 +54,9 @@ export const ForwardMessage: React.FC<ForwardMessageProps> = ({
           </div>
         </div>
         <div className="pn-forward__message">
-          {selectedOption !== 'customer' && (
-            <>
-              <TextInput
-                className="pn-forward__message__textarea"
-                placeholder="Add a message if you like…"
-                emojiEnabled={true}
-                initialText={text}
-                onInputChange={(txt) => setText(txt)}
-                rows={1}
-              />
-              <div className="pn-forward__message__divider" />
-            </>
-          )}
           <div className="pn-forward__original">
             <div className="pn-forward__original__marker" />
-            <MessageItem envelope={envelope} />
+            <MessageTemplate envelope={envelope} />
           </div>
         </div>
         <ForwardSelectionList
@@ -89,7 +69,10 @@ export const ForwardMessage: React.FC<ForwardMessageProps> = ({
           className={`pn-forward__button ${
             selectedIds.length === 0 ? 'pn-forward__button__disabled' : ''
           }`}
-          onClick={onForwardMessage}
+          onClick={() => {
+            forwardMessage(selectedIds);
+            onClose();
+          }}
         >
           <div
             className={`pn-forward__button__text ${

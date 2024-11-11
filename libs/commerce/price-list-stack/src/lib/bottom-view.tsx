@@ -2,15 +2,10 @@ import React, { useContext, useEffect, useState } from 'react';
 import './list.scss';
 import { Button, ThemeContext } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
-import {
-  getCfaCustomerIds,
-  getModifiedList,
-  getPriceListFormData,
-  useAppSelector,
-} from '@zonofi/seller-rtk-store';
+import { PriceListState, useAppSelector } from '@zonofi/seller-rtk-store';
 
 interface BottomViewProps {
-  codeErr?: boolean;
+  priceListData: PriceListState;
   onContinue: () => void;
   page: number;
   bottomData: number;
@@ -19,17 +14,23 @@ interface BottomViewProps {
 /**
  * Bottom view of the price list module
  */
-export const BottomView = (props: BottomViewProps) => {
-  const { onContinue, page, bottomData } = props;
+export const BottomView: React.FC<BottomViewProps> = ({
+  bottomData,
+  onContinue,
+  page,
+  priceListData,
+}) => {
   const [disableButton, setDisableButton] = useState(true);
   const [showUploadFile, setShowUploadFile] = useState(false); // TODO
   const currentTheme = useContext(ThemeContext); // theme context
   const { theme } = currentTheme;
-  const cfaAndCustomerIds = useAppSelector(getCfaCustomerIds);
-  const { cfaIds, customerIds, pincode } = cfaAndCustomerIds;
-  const formData = useAppSelector(getPriceListFormData);
-  const { code, name, codeErr } = formData;
-  const modifiedList = useAppSelector(getModifiedList);
+  const { code, name, codeErr, cfaIds, customerIds, pincode, modifiedList } =
+    priceListData;
+
+  function getUpdatePriceListValue() {
+    const urlParams = new URLSearchParams(window.location.search);
+    return urlParams.get('updatePriceList');
+  }
 
   useEffect(() => {
     if (page === 1) {
@@ -37,14 +38,16 @@ export const BottomView = (props: BottomViewProps) => {
         code &&
         !codeErr &&
         name &&
-        ( pincode?.length !== 0 || cfaIds.length !== 0 || customerIds.length !== 0)
+        (pincode?.length !== 0 ||
+          cfaIds.length !== 0 ||
+          customerIds.length !== 0)
       );
       setDisableButton(disable);
     }
-  }, [cfaIds, code, name, page, codeErr]);
+  }, [cfaIds, code, name, page, codeErr, pincode, customerIds]);
 
   useEffect(() => {
-    if (page === 2) {
+    if (page === 2 && !getUpdatePriceListValue()) {
       // const isModified = modifiedList.some((item) => item.isModified);
 
       // if (!isModified) {
@@ -62,7 +65,7 @@ export const BottomView = (props: BottomViewProps) => {
   }, [modifiedList, page]);
 
   return (
-    <div className="footer">
+    <div className="price-list-upload-footer">
       {page > 1 && (
         <div style={{ display: 'flex', gap: '1rem' }}>
           <span
@@ -201,7 +204,13 @@ export const BottomView = (props: BottomViewProps) => {
           onPress={() => onContinue()}
           plainColor={disableButton ? '#E6E6E6' : '#33A7E8'}
           variant={'plain'}
-          text={page === 3 ? 'Create Rule' : 'Continue'}
+          text={
+            page === 3
+              ? getUpdatePriceListValue()
+                ? 'Update Rule'
+                : 'Create Rule'
+              : 'Continue'
+          }
           disabled={disableButton}
           outerStyle={{ width: 187 }}
           style={{

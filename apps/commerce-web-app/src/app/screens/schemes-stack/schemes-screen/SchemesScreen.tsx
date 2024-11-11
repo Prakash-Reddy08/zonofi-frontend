@@ -5,6 +5,7 @@ import {
   SchemesSearchCard,
   SchemeAddDrawer,
 } from '@zonofi/commerce-schemes-stack';
+import { findCfaId } from '@zonofi/seller-rtk-store';
 import {
   Button,
   colors,
@@ -39,6 +40,7 @@ import {
   isOpenDrawerProps,
   useGetLoggedInUserType,
   useLazyGetSchemeQuery,
+  getConfigByTableKey,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { View, Text, Pressable } from 'react-native';
@@ -112,6 +114,9 @@ export const SchemesScreen: React.FC = () => {
   const [showSearchCard, setShowSearchCard] = useState(true);
 
   const columnConfig = UseTableConfigSelector('Schemes');
+  const principalColumnConfig = useAppSelector(
+    getConfigByTableKey('principalSchemes')
+  );
 
   const onClickEdit = (selectedSchemeId: number) => {
     setIsOpenDrawer({
@@ -185,7 +190,7 @@ export const SchemesScreen: React.FC = () => {
         dispatchFilters:
           Object.keys(appliedFilters)?.length === 0 ? true : false,
         body: {
-          cfaFilter: cfaFilter,
+          cfaFilter: findCfaId(),
           divisionFilter: divisionFilter,
         },
         ...filter,
@@ -421,10 +426,10 @@ export const SchemesScreen: React.FC = () => {
     });
   };
 
-  const isUserPermittedToCreateSchemes = loggedInUserType === 'principal';
-  // const isUserPermittedToCreateSchemes = useGetIsUserPermitted([
-  //   'promotion_write',
-  // ]);
+  // const isUserPermittedToCreateSchemes = loggedInUserType === 'principal';
+  const isUserPermittedToCreateSchemes = useGetIsUserPermitted([
+    'promotion_write',
+  ]);
 
   const headerRight: HeaderFeatures[] =
     loggedInUserType === 'cfa'
@@ -680,7 +685,12 @@ export const SchemesScreen: React.FC = () => {
               sortDirection={sortDirection}
               setSortBy={setSortBy}
               setSortDirection={setSortDirection}
-              columnConfig={columnConfig}
+              columnConfig={
+                loggedInUserType !== 'distributor' &&
+                isUserPermittedToCreateSchemes
+                  ? principalColumnConfig
+                  : columnConfig
+              }
               onClickEdit={onClickEdit}
             />
           ) : (

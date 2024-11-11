@@ -1,0 +1,52 @@
+import React, { Ref } from 'react';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import { Strings } from '../constants';
+import { SVGS } from '../assets';
+import { ThreadActionModal } from '../threads-stack';
+
+interface UploadMediaModalProps {
+  // itemLevel || orderLevel
+  onDocumentOpen: () => void;
+  onCameraOpen: () => void;
+  onGalleryOpen: () => void;
+}
+
+export const UploadMediaModal = React.forwardRef(
+  (
+    { onDocumentOpen, onCameraOpen, onGalleryOpen }: UploadMediaModalProps,
+    ref: Ref<BottomSheetModal>
+  ) => {
+    const onClose = () => {
+      // @ts-ignore
+      ref.current?.close();
+    };
+
+    const uploadActions = [
+      {
+        icon: <SVGS.UploadBlack />,
+        text: Strings.UPLOAD_FILE,
+        onPress: onDocumentOpen,
+      },
+      {
+        icon: <SVGS.CameraBlack />,
+        text: Strings.TAKE_PHOTO,
+        onPress: onCameraOpen,
+      },
+      {
+        icon: <SVGS.PhotoBlack />,
+        text: Strings.CHOOSE_FROM_PHOTOS,
+        onPress: onGalleryOpen,
+      },
+    ];
+
+    return (
+      <ThreadActionModal
+        ref={ref}
+        onBackdropPress={onClose}
+        onLeftTextPress={onClose}
+        tittleText={Strings.UPLOAD_INVOICE}
+        threadActionData={uploadActions}
+      />
+    );
+  }
+);

@@ -1,11 +1,12 @@
 import React from 'react';
-import { View, Text } from 'react-native';
+import { View } from 'react-native';
 import { colors, globalStyles } from '../styles';
-import { Avatar } from '.';
+import { Avatar } from './avatar';
 import { Strings } from '../constants';
 import { camelCase, startCase } from 'lodash';
 import { SVGS } from '../assets';
 import Icon from 'react-native-easy-icon';
+import { Text } from './text';
 
 interface ChannelMmeberInfoProps {
   channelName: string;
@@ -110,7 +111,16 @@ export const ChannelMmeberInfo: React.FC<ChannelMmeberInfoProps> = ({
             {distributorCode}
           </Text>
           {(membersCount || address) && (
-            <Text>{` ${Strings.DOT_SEPERATOR_M} `}</Text>
+            <Text
+              style={[
+                globalStyles.ttHovesRegular16,
+                globalStyles.mT6,
+                globalStyles.mH4,
+                { color: colors['lightTheme'].darkGrey },
+              ]}
+            >
+              {Strings.DOT_SEPERATOR_M}
+            </Text>
           )}
           {membersCount && (
             <Text
@@ -131,7 +141,7 @@ export const ChannelMmeberInfo: React.FC<ChannelMmeberInfoProps> = ({
                 { color: colors['lightTheme'].darkGrey, textAlign: 'center' },
               ]}
             >
-              {`${address}`}
+              {address}
             </Text>
           )}
         </View>

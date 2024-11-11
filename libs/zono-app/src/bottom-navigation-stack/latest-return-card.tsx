@@ -2,7 +2,6 @@ import React from 'react';
 import {
   ActivityIndicator,
   StyleProp,
-  Text,
   TouchableOpacity,
   View,
   ViewStyle,
@@ -14,17 +13,10 @@ import { HeaderWithSub } from './header-with-sub';
 import { ThreeVerticalSectionsCard } from './three-vertical-sections-card';
 import moment from 'moment';
 import { ReturnOrder } from '@zonofi/seller-rtk-store';
-import {
-  FileTypeEnum,
-  getImportSource,
-  getReturnStatus,
-  titleTruncate,
-} from '../helpers';
-import { Avatar, DownloadButton } from '../common';
+import { getReturnStatus } from '../helpers';
+import { Avatar, DownloadButton, Text } from '../common';
 import _ from 'lodash';
-import UltimateConfig from 'react-native-ultimate-config';
-import { AppName } from '../types';
-import { getFormattedAmount } from '@zonofi/common';
+import { getFormattedAmount, titleTruncate } from '@zonofi/common';
 
 interface LatestReturnCardProps {
   isLatest?: boolean;
@@ -47,7 +39,6 @@ export const LatestReturnCard: React.FC<LatestReturnCardProps> = ({
   onDownloadPress,
   containerStyles = [],
 }) => {
-  const importSource = getImportSource(item?.importSource, FileTypeEnum.RETURN);
   const showDownload =
     !_.isEmpty(item?.refOrderNumber) && item?.lines?.length !== 0;
 
@@ -86,7 +77,6 @@ export const LatestReturnCard: React.FC<LatestReturnCardProps> = ({
             >
               <Text
                 style={[
-                  globalStyles.poppinBlack16,
                   {
                     color: colors['lightTheme'].black,
                   },
@@ -94,60 +84,35 @@ export const LatestReturnCard: React.FC<LatestReturnCardProps> = ({
               >
                 {Strings.LATEST_RETURN}
               </Text>
-              {UltimateConfig.APP === AppName.PHARMCONNECT ? (
-                <TouchableOpacity
-                  onPress={onLatestPress}
+              <TouchableOpacity
+                style={[globalStyles.flexRowAlCenterJcCenter]}
+                onPress={onLatestPress}
+              >
+                <Text
                   style={[
-                    globalStyles.flexRowAlCenterJcCenter,
-                    globalStyles.pH8,
+                    globalStyles.ttHovesDemiBold12,
                     {
-                      backgroundColor: colors['lightTheme'].cashyGreenOpacity20,
+                      color: colors['lightTheme'].textFour,
                     },
                   ]}
-                  disabled
                 >
-                  <Text
-                    style={[
-                      globalStyles.poppinSemiBold12,
-                      {
-                        color: colors['lightTheme'].cashyGreen,
-                      },
-                    ]}
-                  >
-                    {Strings.COMING_SOON}
-                  </Text>
-                </TouchableOpacity>
-              ) : (
-                <TouchableOpacity
-                  style={[globalStyles.flexRowAlCenterJcCenter]}
-                  onPress={onLatestPress}
-                >
-                  <Text
-                    style={[
-                      globalStyles.poppinSemiBold12,
-                      {
-                        color: colors['lightTheme'].textFour,
-                      },
-                    ]}
-                  >
-                    {Strings.VIEW_ALL_RETURNS}
-                  </Text>
-                  <Icon
-                    type="entypo"
-                    name="chevron-thin-right"
-                    color={colors['lightTheme'].textFour}
-                    size={ICON_SIZE}
-                    style={[globalStyles.mL4]}
-                  />
-                </TouchableOpacity>
-              )}
+                  {Strings.VIEW_ALL_RETURNS}
+                </Text>
+                <Icon
+                  type="entypo"
+                  name="chevron-thin-right"
+                  color={colors['lightTheme'].textFour}
+                  size={ICON_SIZE}
+                  style={[globalStyles.mL4]}
+                />
+              </TouchableOpacity>
             </View>
           )}
           <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
             <View>
               <Text
                 style={[
-                  globalStyles.poppinMedium12,
+                  globalStyles.ttHovesMedium12,
                   {
                     color: colors['lightTheme'].textSecondary,
                   },
@@ -163,7 +128,7 @@ export const LatestReturnCard: React.FC<LatestReturnCardProps> = ({
               <Text
                 style={[
                   globalStyles.mT2,
-                  globalStyles.poppinSemiBold16,
+                  globalStyles.ttHovesDemiBold16,
                   {
                     color: colors['lightTheme'].crayolaBlue,
                   },
@@ -207,27 +172,6 @@ export const LatestReturnCard: React.FC<LatestReturnCardProps> = ({
             style={[globalStyles.mT12, globalStyles.flexRowAlCenterJcSpaceBetn]}
           >
             <View style={[globalStyles.flexRowAlCenter, globalStyles.mT4]}>
-              {UltimateConfig.APP === AppName.PHARMCONNECT && (
-                <View style={[globalStyles.flexRowAlCenter]}>
-                  <Icon
-                    size={ICON_SIZE}
-                    type="font-awesome"
-                    name="circle"
-                    color={importSource.color}
-                    style={[globalStyles.mR4, globalStyles.mB2]}
-                  />
-                  <Text
-                    style={[
-                      globalStyles.poppinMedium14,
-                      {
-                        color: importSource.color,
-                      },
-                    ]}
-                  >
-                    {importSource.text}
-                  </Text>
-                </View>
-              )}
               <Icon
                 size={ICON_SIZE}
                 type="font-awesome"
@@ -237,7 +181,7 @@ export const LatestReturnCard: React.FC<LatestReturnCardProps> = ({
               />
               <Text
                 style={[
-                  globalStyles.poppinMedium14,
+                  globalStyles.ttHovesMedium14,
                   { color: colors['lightTheme'].persianIndigo },
                 ]}
               >

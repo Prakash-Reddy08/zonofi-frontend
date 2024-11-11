@@ -1,13 +1,12 @@
-import { Text, TouchableOpacity, View } from 'react-native';
+import { TouchableOpacity, View } from 'react-native';
 import React, { Ref } from 'react';
 import _ from 'lodash';
-import { OTPResponse, useSendOTPMutation } from '@zonofi/seller-rtk-store';
+import { useSendOTPMutation } from '@zonofi/seller-rtk-store';
 import LinearGradient from 'react-native-linear-gradient';
 import { NetInfoState, useNetInfo } from '@react-native-community/netinfo';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import {
   AnimatedTextInputRef,
-  AppName,
   AuthErrorState,
   AuthErrorStateRefObject,
   InputKeyboardType,
@@ -15,11 +14,10 @@ import {
 import { ACTUAL_WIDTH, Strings, ZONOAPPROUTES } from '../constants';
 import { colors, globalStyles } from '../styles';
 import { SVGS } from '../assets';
-import { AnimatedTextInput, GradientButton } from '../common';
+import { AnimatedTextInput, GradientButton, Text } from '../common';
 import { emailOrMobileValidate, emailOrMobileValueRequired } from '../helpers';
 import { OtpLockMessage } from './otp-lock';
 import { PoweredBy } from './powered-by';
-import UltimateConfig from 'react-native-ultimate-config';
 
 const MASK_NUM = '9999999999';
 const MAX_LEN = 10;
@@ -39,7 +37,7 @@ interface LoginScreenViewProps {
     isMobile: boolean,
     mfaStatus: boolean
   ) => void;
-  errorRef: Ref<AuthErrorStateRefObject>;
+  errorRef?: Ref<AuthErrorStateRefObject>;
 }
 
 export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
@@ -275,7 +273,10 @@ export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
           setInputText={setInputText}
           keyboardType={InputKeyboardType.EMAIL}
           disabled={error?.disabled}
-          errorTextStyle={[globalStyles.alignSelfFlexStart, globalStyles.textAlignLeft]}
+          errorTextStyle={[
+            globalStyles.alignSelfFlexStart,
+            globalStyles.textAlignLeft,
+          ]}
         />
 
         <View style={[globalStyles.pV4]}>
@@ -297,7 +298,7 @@ export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
               <View style={[globalStyles.flexColAlCenterJcCenter]}>
                 <Text
                   style={[
-                    globalStyles.poppinSemiBold14,
+                    globalStyles.ttHovesDemiBold14,
                     { color: colors['lightTheme'].darkRed },
                   ]}
                 >
@@ -324,7 +325,7 @@ export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
                     >
                       <Text
                         style={[
-                          globalStyles.poppinBold14,
+                          globalStyles.ttHovesBold14,
                           { color: colors['lightTheme'].textTertiary },
                         ]}
                       >

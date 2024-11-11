@@ -1,12 +1,11 @@
 import React from 'react';
-import { Text, TouchableOpacity, View } from 'react-native';
-import { colors, fonts, globalStyles } from '../styles';
-import { Divider } from 'react-native-paper';
-import { SVGS } from '../assets';
+import { TouchableOpacity, View } from 'react-native';
+import { colors, globalStyles } from '../styles';
 import Icon from 'react-native-easy-icon';
 import { ThreeVerticalSectionsCard } from './three-vertical-sections-card';
 import { HeaderWithSub } from './header-with-sub';
 import { Strings } from '../constants';
+import { Text } from '../common';
 
 interface LatestInvoiceCardProps {}
 const ICON_SIZE = 15;
@@ -20,7 +19,7 @@ export const LatestInvoiceCard: React.FC<LatestInvoiceCardProps> = () => {
           <View>
             <Text
               style={[
-                globalStyles.poppinMedium12,
+                globalStyles.ttHovesMedium12,
                 {
                   color: colors['lightTheme'].textSecondary,
                 },
@@ -31,7 +30,7 @@ export const LatestInvoiceCard: React.FC<LatestInvoiceCardProps> = () => {
             <Text
               style={[
                 globalStyles.mT2,
-                globalStyles.poppinSemiBold16,
+                globalStyles.ttHovesDemiBold16,
                 {
                   color: colors['lightTheme'].crayolaBlue,
                 },
@@ -59,7 +58,7 @@ export const LatestInvoiceCard: React.FC<LatestInvoiceCardProps> = () => {
           <View style={[globalStyles.flexRow]}>
             <Text
               style={[
-                globalStyles.poppinMedium14,
+                globalStyles.ttHovesMedium14,
                 { color: colors['lightTheme'].metallicSunburst },
               ]}
             >
@@ -67,7 +66,7 @@ export const LatestInvoiceCard: React.FC<LatestInvoiceCardProps> = () => {
             </Text>
             <Text
               style={[
-                globalStyles.poppinMedium14,
+                globalStyles.ttHovesMedium14,
                 { color: colors['lightTheme'].persianIndigo },
                 globalStyles.mL12,
               ]}

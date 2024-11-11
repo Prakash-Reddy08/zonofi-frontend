@@ -38,6 +38,9 @@ export const globalStyles = StyleSheet.create({
   flex90Percent: {
     flex: 0.9,
   },
+  flex95Percent: {
+    flex: 0.95,
+  },
   flexRow: {
     flexDirection: 'row',
   },
@@ -224,6 +227,9 @@ export const globalStyles = StyleSheet.create({
   justifyContentFlexEnd: {
     justifyContent: 'flex-end',
   },
+  justifyContentSpcbtwn: {
+    justifyContent: 'space-between',
+  },
   /*  ---  Margins --- */
   mB18: {
     marginBottom: 18,
@@ -263,6 +269,9 @@ export const globalStyles = StyleSheet.create({
   },
   mB20: {
     marginBottom: 20,
+  },
+  mB22: {
+    marginBottom: 22,
   },
   mB24: {
     marginBottom: 24,
@@ -327,8 +336,17 @@ export const globalStyles = StyleSheet.create({
   mL20: {
     marginLeft: 20,
   },
+  mL24: {
+    marginLeft: 24,
+  },
   mL28: {
     marginLeft: 28,
+  },
+  mL36: {
+    marginLeft: 36,
+  },
+  mL38: {
+    marginLeft: 38,
   },
   mL4per: {
     marginLeft: '3.5%',
@@ -426,17 +444,18 @@ export const globalStyles = StyleSheet.create({
   mT20: { marginTop: 20 },
   mT22: { marginTop: 22 },
   mT24: { marginTop: 24 },
+  mT26: { marginTop: 26 },
+  mT27: { marginTop: 27 },
   mT40: { marginTop: 40 },
   mT46: { marginTop: 46 },
   mT50: { marginTop: 50 },
+  mT56: { marginTop: 56 },
   mT60: { marginTop: 60 },
   mT80: { marginTop: 80 },
   mT100: { marginTop: 100 },
   mT0: { marginTop: 0 },
   mT2: { marginTop: 2 },
-  mT8: {
-    marginTop: 8,
-  },
+  mT8: { marginTop: 8 },
   mT3: { marginTop: 3 },
   mT4: { marginTop: 4 },
   mT5: { marginTop: 5 },
@@ -570,8 +589,14 @@ export const globalStyles = StyleSheet.create({
   pL12: {
     paddingLeft: 12,
   },
+  pL14: {
+    paddingLeft: 14,
+  },
   pL16: {
     paddingLeft: 16,
+  },
+  pL18: {
+    paddingLeft: 18,
   },
   pL20: {
     paddingLeft: 20,
@@ -640,7 +665,7 @@ export const globalStyles = StyleSheet.create({
     paddingHorizontal: 14,
   },
   pH16: {
-    paddingHorizontal: 12,
+    paddingHorizontal: 16,
   },
   pH18: {
     paddingHorizontal: 18,
@@ -698,6 +723,9 @@ export const globalStyles = StyleSheet.create({
   },
   pV35: {
     paddingVertical: 35,
+  },
+  pV60: {
+    paddingVertical: 60,
   },
   pV3: {
     paddingVertical: 3,
@@ -789,6 +817,9 @@ export const globalStyles = StyleSheet.create({
   pB70: {
     paddingBottom: 70,
   },
+  pB80: {
+    paddingBottom: 80,
+  },
   pB100: {
     paddingBottom: 100,
   },
@@ -830,6 +861,9 @@ export const globalStyles = StyleSheet.create({
   },
   pV26: {
     paddingVertical: 26,
+  },
+  pV42: {
+    paddingVertical: 42,
   },
   /* --- Gap --- */
   gap0: {
@@ -942,6 +976,10 @@ export const globalStyles = StyleSheet.create({
     borderTopLeftRadius: 8,
     borderBottomLeftRadius: 8,
   },
+  borderRdRight8: {
+    borderTopRightRadius: 8,
+    borderBottomRightRadius: 8,
+  },
   borderRdTop12: {
     borderTopLeftRadius: 12,
     borderTopRightRadius: 12,
@@ -1028,171 +1066,24 @@ export const globalStyles = StyleSheet.create({
   },
   /*  ---  Fonts --- */
 
-  // popings
-  poppinRegular8: {
-    ...fonts.poppinsRegular,
-    fontSize: 8,
-  },
-  poppinRegular10: {
-    ...fonts.poppinsRegular,
-    fontSize: 10,
-  },
-  poppinRegular12: {
-    ...fonts.poppinsRegular,
-    fontSize: 12,
-  },
-  poppinRegular14: {
-    ...fonts.poppinsRegular,
-    fontSize: 14,
-  },
-  poppinRegular16: {
-    ...fonts.poppinsRegular,
-    fontSize: 16,
-  },
-  poppinRegular18: {
-    ...fonts.poppinsRegular,
-    fontSize: 18,
-  },
-  poppinRegular24: {
-    ...fonts.poppinsRegular,
+  // TTHoves
+  ttHovesRegular24: {
+    ...fonts.ttHovesRegular,
     fontSize: 24,
   },
-  poppinMedium8: {
-    ...fonts.poppinsMedium,
-    fontSize: 8,
-  },
-  poppinMedium10: {
-    ...fonts.poppinsMedium,
-    fontSize: 10,
-  },
-  poppinMedium12: {
-    ...fonts.poppinsMedium,
-    fontSize: 12,
-  },
-  poppinMedium14: {
-    ...fonts.poppinsMedium,
-    fontSize: 14,
-  },
-  poppinMedium16: {
-    ...fonts.poppinsMedium,
-    fontSize: 16,
-  },
-  poppinMedium18: {
-    ...fonts.poppinsMedium,
-    fontSize: 18,
-  },
-  poppinMedium20: {
-    ...fonts.poppinsMedium,
+  ttHovesMedium20: {
+    ...fonts.ttHovesMedium,
     fontSize: 20,
   },
-  poppinMedium24: {
-    ...fonts.poppinsMedium,
-    fontSize: 24,
-  },
-  poppinSemiBold13: {
-    fontSize: 13,
-    ...fonts.poppinsSemiBold,
-  },
-  poppinSemiBold14: {
-    fontSize: 14,
-    ...fonts.poppinsSemiBold,
-  },
-  poppinSemiBold6: {
-    fontSize: 6,
-    ...fonts.poppinsSemiBold,
-  },
-  poppinSemiBold8: {
+  ttHovesBold8: {
     fontSize: 8,
-    ...fonts.poppinsSemiBold,
-  },
-  poppinSemiBold10: {
-    fontSize: 10,
-    ...fonts.poppinsSemiBold,
-  },
-  poppinSemiBold12: {
-    fontSize: 12,
-    ...fonts.poppinsSemiBold,
-  },
-  poppinSemiBold16: {
-    fontSize: 16,
-    ...fonts.poppinsSemiBold,
-  },
-  poppinSemiBold18: {
-    fontSize: 18,
-    ...fonts.poppinsSemiBold,
-  },
-  poppinSemiBold20: {
-    fontSize: 20,
-    ...fonts.poppinsSemiBold,
-  },
-  poppinSemiBold24: {
-    fontSize: 24,
-    ...fonts.poppinsSemiBold,
-  },
-  poppinBold10: {
-    fontSize: 10,
-    ...fonts.poppinsBold,
-  },
-  poppinBold12: {
-    fontSize: 12,
-    ...fonts.poppinsBold,
-  },
-  poppinBold14: {
-    fontSize: 14,
-    ...fonts.poppinsBold,
-  },
-  poppinBold16: {
-    fontSize: 16,
-    ...fonts.poppinsBold,
-  },
-  poppinBold20: {
-    fontSize: 20,
-    ...fonts.poppinsBold,
-  },
-  poppinBold24: {
-    fontSize: 24,
-    ...fonts.poppinsBold,
-  },
-  sfProMedium10: {
-    fontSize: 10,
-    ...fonts.sfProMedium,
-  },
-  sfProMedium14: {
-    fontSize: 14,
-    ...fonts.sfProMedium,
-  },
-  poppinExtraBold16: {
-    fontSize: 16,
-    ...fonts.poppinsExtraBold,
-  },
-  poppinBlack16: {
-    fontSize: 16,
-    ...fonts.poppinsBlack,
-  },
-  segoeUIBold10: {
-    fontSize: 10,
-    ...fonts.segoeUIBold,
-  },
-  segoeUIBold8: {
-    fontSize: 8,
-    ...fonts.segoeUIBold,
+    ...fonts.ttHovesBold,
   },
   textSecondaryGreyHmedium14: {
     fontSize: 14,
     color: colors['lightTheme'].textSecondaryGRey,
     ...fonts.ttHovesMedium,
   },
-  montserratAlternatesMedium20: { fontSize: 20, ...fonts.montserratAlternates },
-  HelveticaNeueMedium20: { fontSize: 20, ...fonts.HelveticaNeueMedium },
-  HelveticaNeueMedium12: { fontSize: 12, ...fonts.HelveticaNeueMedium },
-
-  calibriBoldItalic50: {
-    fontSize: 50,
-    ...fonts.calibriBoldItalic,
-    fontStyle: 'italic',
-  },
-
-  // TTHoves
   ttHovesRegular8: {
     fontSize: 8,
     ...fonts.ttHovesRegular,
@@ -1289,6 +1180,10 @@ export const globalStyles = StyleSheet.create({
     fontSize: 24,
     ...fonts.ttHovesDemiBold,
   },
+  ttHovesDemiBold32: {
+    fontSize: 32,
+    ...fonts.ttHovesDemiBold,
+  },
   ttHovesDemiBold34: {
     fontSize: 34,
     ...fonts.ttHovesDemiBold,
@@ -1353,6 +1248,9 @@ export const globalStyles = StyleSheet.create({
   posTop0: {
     top: 0,
   },
+  posTop8: {
+    top: 8,
+  },
   posTop38: {
     top: 38,
   },
@@ -1362,8 +1260,17 @@ export const globalStyles = StyleSheet.create({
   posLeft0: {
     left: 0,
   },
+  posLeft10: {
+    left: 10,
+  },
   posLeft15: {
     left: 15,
+  },
+  posLeft20: {
+    left: 20,
+  },
+  posLeft16: {
+    left: 16,
   },
   posLeft200: {
     left: 200,
@@ -1389,6 +1296,15 @@ export const globalStyles = StyleSheet.create({
   posRight0: {
     right: 0,
   },
+  posRight8: {
+    right: 8,
+  },
+  posRight10: {
+    right: 10,
+  },
+  posRight16: {
+    right: 16,
+  },
   posRight20: {
     right: 20,
   },
@@ -1413,6 +1329,9 @@ export const globalStyles = StyleSheet.create({
   height100: {
     height: '100%',
   },
+  width1: {
+    width: 1,
+  },
   width2: {
     width: 2,
   },
@@ -1427,6 +1346,14 @@ export const globalStyles = StyleSheet.create({
   WH16: {
     width: 16,
     height: 16,
+  },
+  WH20: {
+    width: 20,
+    height: 20,
+  },
+  WH32: {
+    width: 32,
+    height: 32,
   },
   WH36: {
     width: 36,
@@ -1444,8 +1371,20 @@ export const globalStyles = StyleSheet.create({
   height35: {
     height: 35,
   },
+  height40: {
+    height: 40,
+  },
+  height50: {
+    height: 50,
+  },
   height32: {
     height: 32,
+  },
+  height140: {
+    height: 140,
+  },
+  height155: {
+    height: 155,
   },
   maxW205: {
     maxWidth: 205,
@@ -1531,6 +1470,7 @@ export const globalStyles = StyleSheet.create({
   },
   textUnderline: { textDecorationLine: 'underline' },
   /* --- Letter Spacing --- */
+  letterSpaceOne: { letterSpacing: 1 },
   letterSpaceOneAndtwoTenth: { letterSpacing: 1.2 },
   /* --- Line Height --- */
   lineHeight12: { lineHeight: 12 },
@@ -1629,4 +1569,9 @@ export const globalStyles = StyleSheet.create({
     alignItems: 'center',
     marginRight: 45,
   },
+  bottomSheetIndicator: {
+    backgroundColor: colors['lightTheme'].silverSand,
+    width: ACTUAL_WIDTH * 0.28,
+  },
+  campaignImage: { width: 70, height: 70, borderRadius: 6 },
 });

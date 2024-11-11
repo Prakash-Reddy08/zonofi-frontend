@@ -1,20 +1,14 @@
 import {
   authenticate,
   getIsAuthenticated,
-  getUserData,
-  store,
   useAppSelector,
-  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import {
   ACTUAL_HEIGHT,
   ACTUAL_WIDTH,
-  AppName,
   AsyncStorageKeys,
-  InviteUserType,
   LOTTIE,
   PoweredBy,
-  SVGS,
   ZONOAPPROUTES,
   colors,
   getDataFromAsyncStorage,
@@ -27,7 +21,6 @@ import LinearGradient from 'react-native-linear-gradient';
 import { ProgressBar } from 'react-native-paper';
 import { RootStackNavProps } from '../navigation';
 import { checkNotifications, RESULTS } from 'react-native-permissions';
-import UltimateConfig from 'react-native-ultimate-config';
 import { useFocusEffect } from '@react-navigation/native';
 
 export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
@@ -35,50 +28,41 @@ export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
 }) => {
   const isAuthenticated = useAppSelector(getIsAuthenticated);
   const [showIntroScreens, setShowIntroScreens] = React.useState(false);
+  const [maybeLaterPressed, setMaybeLaterPressed] = React.useState(false);
   const [animationFinished, setAnimationFinished] = React.useState(false);
-  const loggedInUserType = useGetLoggedInUserType();
-  const isSalesOrPricipal = loggedInUserType !== InviteUserType.DISTRIBUTOR;
-
-  // const isSalesRoleEnabled =
-  //   getUserData(store.getState())?.inviteUserType === InviteUserType.SALES;
 
   useFocusEffect(
     React.useCallback(() => {
       getData();
+      getMaybeLater();
     }, [])
   );
 
-  const navigateToSalesHomeScreen = () => {
+  const navigateToHomeScreen = () => {
     //@ts-ignore
     navigation.navigate(ZONOAPPROUTES.SIDE_DRAWER_STACK, {
-      screen: ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK_SALES_REP,
-    });
-  };
-
-  const navigateToZonoDistributorHomeScreen = () => {
-    //@ts-ignore
-    navigation.navigate(ZONOAPPROUTES.SIDE_DRAWER_STACK, {
-      screen: ZONOAPPROUTES.ZONO_DISTRIBUTOR_BOTTOM_NAVIGATION_STACK,
+      screen: ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK,
     });
   };
 
   const checkNotificationPermission = async () => {
-    checkNotifications()
-      .then(({ status, settings }) => {
-        switch (status) {
-          case RESULTS.GRANTED:
-            //@ts-ignore
-            isSalesOrPricipal
-              ? navigateToSalesHomeScreen()
-              : navigateToZonoDistributorHomeScreen();
-            break;
-          default:
-            //@ts-ignore
-            navigation.navigate(ZONOAPPROUTES.NOTIFICATION_ENABLE_SCREEN);
-            break;
-        }
-      })
-      .catch((err) => console.log(err));
+    if (maybeLaterPressed) {
+      navigateToHomeScreen();
+    } else {
+      checkNotifications()
+        .then(({ status, settings }) => {
+          switch (status) {
+            case RESULTS.GRANTED:
+              navigateToHomeScreen();
+              break;
+            default:
+              //@ts-ignore
+              navigation.navigate(ZONOAPPROUTES.NOTIFICATION_ENABLE_SCREEN);
+              break;
+          }
+        })
+        .catch((err) => console.log(err));
+    }
   };
 
   React.useEffect(() => {
@@ -115,7 +99,16 @@ export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
       } else {
         setShowIntroScreens(true);
       }
-    } catch (e) {}
+    } catch (e) {
+      //
+    }
+  };
+
+  const getMaybeLater = async () => {
+    const myabePressed = await getDataFromAsyncStorage(
+      AsyncStorageKeys.MAYBELATERPRESSED
+    );
+    setMaybeLaterPressed(myabePressed === 'true');
   };
 
   return (
@@ -137,22 +130,8 @@ export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
           globalStyles.width100,
           globalStyles.height100,
         ]}
-      >
-        {UltimateConfig.APP === AppName.PHARMCONNECT && (
-          <SVGS.ConnectedDots
-            width={ACTUAL_WIDTH}
-            height={ACTUAL_HEIGHT}
-            viewBox={`0 0 ${ACTUAL_WIDTH} ${ACTUAL_HEIGHT}`}
-          />
-        )}
-      </View>
-      <View
-        style={[
-          UltimateConfig.APP === AppName.PHARMCONNECT
-            ? globalStyles.flex80Percent
-            : globalStyles.flex50Percent,
-        ]}
-      />
+      ></View>
+      <View style={[globalStyles.flex50Percent]} />
 
       <View style={[globalStyles.flex1]}>
         <LottieView
@@ -172,12 +151,7 @@ export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
             globalStyles.alignSelfCenter,
           ]}
         />
-        <View
-          style={[
-            globalStyles.mH24,
-            UltimateConfig.APP === AppName.ZONO_DIGITAL && globalStyles.mT40,
-          ]}
-        >
+        <View style={[globalStyles.mH24, globalStyles.mT40]}>
           <ProgressBar
             progress={0.5}
             indeterminate
@@ -190,13 +164,6 @@ export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
         containerStyle={[
           globalStyles.flexRowAlCenter,
           globalStyles.alignSelfCenter,
-        ]}
-        textStyle={[
-          UltimateConfig.APP === AppName.PHARMCONNECT
-            ? globalStyles.poppinMedium14
-            : globalStyles.poppinRegular10,
-          globalStyles.mR4,
-          { color: colors['lightTheme'].textPrimary },
         ]}
       />
     </LinearGradient>

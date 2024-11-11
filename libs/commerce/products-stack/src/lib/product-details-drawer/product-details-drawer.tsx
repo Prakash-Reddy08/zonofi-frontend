@@ -9,6 +9,7 @@ import {
   useUpdateActiveOrderItemMutation,
   useUpdateProductLockByCfaMutation,
   getWorkspaceId,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import {
   Button,
@@ -99,6 +100,7 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
     useUpdateProductLockByCfaMutation();
   const workspaceId = useAppSelector(getWorkspaceId);
   const [isActiveOrder, setIsActiveOrder] = useState(true);
+  const loggedInUserType = useGetLoggedInUserType();
 
   useEffect(() => {
     if (productLockResponse?.isSuccess) {
@@ -151,7 +153,7 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
             includeFacets: true,
             includeDivisions: true,
             includeCfas: true,
-            skuCode: id,
+            skuCode: String(id),
           },
           params: {
             pageNo: 1,
@@ -166,7 +168,7 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
             includeFacets: true,
             includeDivisions: true,
             includeCfas: true,
-            productVariantId: id,
+            productVariantId: Number(id),
           },
           params: {
             pageNo: 1,
@@ -420,7 +422,7 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
               TabList={salesView ? tabs : tabs.slice(0, 2)}
               setSelectedTab={setSelectedTab}
             />
-            {!(salesView || cfaView) &&
+            {loggedInUserType === 'distributor' &&
               showAddToCart &&
               submitResponse.data &&
               selectedTab !== 2 &&

@@ -7,20 +7,26 @@ import {
   getCurrentChannel,
   getWorkspaceId,
   useAppSelector,
-  MessageType,
 } from '@zonofi/seller-rtk-store';
 import React, { useState } from 'react';
 import { DrawerWrapper } from '../../drawer-wrapper';
 import './send-payment.scss';
-import { Theme, ThemeContext, colors } from '@zonofi/shared';
-import { Avatar } from '../../../avatar';
-import { COMMS_SVGS } from '@zonofi/communication-components';
+import {
+  Theme,
+  ThemeContext,
+  ToastType,
+  TostMsg,
+  colors,
+} from '@zonofi/shared';
+import { COMMS_SVGS } from '../../../assets';
 import Icon from 'react-native-easy-icon';
 import { RequestPayment } from './request-payment';
 import { PendingInvoiceList } from './pending-invoice-list';
 import { sum } from 'lodash';
 import moment from 'moment';
-import Item from 'libs/seller/components/src/lib/Events/Item';
+import { Toast } from '@zonofi/seller-design-system';
+import { DrawerHeader } from '../drawer-header';
+import { MessageType } from '@zonofi/common';
 
 interface SendPaymentRequestMessage extends BotMessage {
   sendPaymentRequest: any;
@@ -48,8 +54,14 @@ export const ChatActionSendPaymentLink: React.FC<
   const actionDrawer = useAppSelector(getChatActionDrawer);
   const currentChannel = useAppSelector(getCurrentChannel);
   const workspaceId = useAppSelector(getWorkspaceId);
-  const { id, channelName, emojiId } = currentChannel || {};
   const { open } = actionDrawer;
+
+  const [toastMsg, setToastMsg] = useState<TostMsg>({
+    toast: false,
+    toastType: ToastType.WARNING,
+    title: '',
+    msg: '',
+  });
 
   const [openCard, setOpenCard] = useState(0);
   const [mode, setMode] = useState<{
@@ -106,8 +118,7 @@ export const ChatActionSendPaymentLink: React.FC<
       .sort((a, b) => {
         const dateA = moment(a.invoiceDate);
         const dateB = moment(b.invoiceDate);
-        //@ts-ignore
-        return dateB - dateA;
+        return dateB.diff(dateA);
       })
       .map((item) => ({
         ...item,
@@ -124,12 +135,11 @@ export const ChatActionSendPaymentLink: React.FC<
     const data: SendPaymentRequestMessage = {
       type: 'PaymentRequest',
       intent: 'PaymentRequest',
-      conversation: { id: currentChannel?.customerId },
+      conversation: { id: currentChannel?.customerId || '' },
       channelId: currentChannel?.id,
-      inviteId: currentChannel?.customerId,
+      inviteId: currentChannel?.customerId || '',
       workspaceId: workspaceId,
       text: 'Payment Request',
-      //@ts-ignore
       sendPaymentRequest: sortedPaymentRequestPayload,
       fileUrl: url,
       //@ts-ignore
@@ -153,6 +163,7 @@ export const ChatActionSendPaymentLink: React.FC<
           publishMessage={publishMessage}
           selected={selected}
           setSelected={setSelected}
+          setToastMsg={setToastMsg}
         />
       ),
       showSearch: false,
@@ -161,7 +172,11 @@ export const ChatActionSendPaymentLink: React.FC<
       title: 'Send payment request for the pending invoices',
       subtitle: 'Select invoices and send the payment request.',
       component: (
-        <PendingInvoiceList onContinue={onContinue} searchKey={searchKey} />
+        <PendingInvoiceList
+          onContinue={onContinue}
+          searchKey={searchKey}
+          setToastMsg={setToastMsg}
+        />
       ),
       showSearch: true,
     },
@@ -170,27 +185,10 @@ export const ChatActionSendPaymentLink: React.FC<
   return (
     <DrawerWrapper open={open} onClose={onCloseActionDrawer}>
       <main className="send-payment chat-drawer-main">
-        <div className="header">
-          <div className="title">
-            <span className="heading" style={theme.fontConfig.regular}>
-              {actionDrawer?.type + ` to`}
-            </span>
-            <span className="sub-heading" style={theme.fontConfig.semiBold}>
-              <Avatar
-                size="x_mini"
-                title={channelName}
-                id={id}
-                emoji={emojiId}
-              />
-              {` ${channelName}`}
-            </span>
-          </div>
-          <COMMS_SVGS.CloseCross
-            color={colors.gray.primary}
-            onClick={onCloseActionDrawer}
-            style={{ cursor: 'pointer' }}
-          />
-        </div>
+        <DrawerHeader
+          onCloseActionDrawer={onCloseActionDrawer}
+          action={actionDrawer?.type || ''}
+        />
         {mode.view === 'select' ? (
           <div className="accordion-list">
             {accordionData.map(
@@ -276,11 +274,21 @@ export const ChatActionSendPaymentLink: React.FC<
                 amount={mode.amount}
                 selected={selected}
                 setSelected={setSelected}
+                setToastMsg={setToastMsg}
               />
             </div>
           </div>
         )}
       </main>
+      <Toast
+        open={toastMsg.toast}
+        setToast={() =>
+          setToastMsg({ ...toastMsg, title: '', msg: '', toast: false })
+        }
+        title={toastMsg.title}
+        description={toastMsg.msg}
+        toastType={toastMsg.toastType}
+      />
     </DrawerWrapper>
   );
 };

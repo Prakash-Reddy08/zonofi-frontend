@@ -21,6 +21,10 @@ import {
   TrackPODetailsRequest,
   EditOrderRequest,
   EditOrderResponse,
+  PoListOrderRequest,
+  PoListOrderResponse,
+  POFileDetailsByIdResponse,
+  POFileDetailsByIdRequest,
 } from './order-model';
 
 export interface NotifyToBuyerRequest {
@@ -39,6 +43,16 @@ export const OrderApi = zonoApi.injectEndpoints({
         url: `hub/commerce-v2/orders/details/${args.workspaceId}/${args.orderId}?includeInvoice=true&sellerWorkspaceId=${args.workspaceId}`,
         method: 'POST',
         body: args.body,
+      }),
+    }),
+    listCart: builder.query<
+      PoListOrderResponse,
+      { body: PoListOrderRequest; workspaceId: string }
+    >({
+      query: (args) => ({
+        url: `hub/commerce-v2/poFiles/${args.workspaceId}?sellerWorkspaceId=${args.workspaceId}`,
+        method: 'GET',
+        params: { ...args.body, random: Math.random() },
       }),
     }),
     getTrackPODetails: builder.mutation<
@@ -157,9 +171,9 @@ export const OrderApi = zonoApi.injectEndpoints({
     }),
     editOrder: builder.mutation<EditOrderResponse, EditOrderRequest>({
       query: (args) => {
-        const { workspaceId, ...body } = args;
+        const { workspaceId, body } = args;
         return {
-          url: `hub/commerce-v2/orders/update/${workspaceId}?sellerWorkspaceId=${args.workspaceId}`,
+          url: `hub/commerce-v2/orders/edit/${workspaceId}?sellerWorkspaceId=${args.workspaceId}`,
           method: 'POST',
           body: body,
         };
@@ -200,6 +214,20 @@ export const OrderApi = zonoApi.injectEndpoints({
         };
       },
     }),
+
+    // Works for manual POs as well
+    poFileDetailsById: builder.query<
+      POFileDetailsByIdResponse,
+      POFileDetailsByIdRequest
+    >({
+      query(arg) {
+        return {
+          url: `/hub/commerce-v2/poFile/${arg?.poFileId}/${arg?.workspaceId}`,
+          method: 'GET',
+          params: arg?.params
+        };
+      },
+    }),
   }),
 });
 
@@ -214,4 +242,6 @@ export const {
   useSuggestedMappingMutation,
   useMapProductMutation,
   useNotifyToBuyerMutation,
+  useLazyListCartQuery,
+  useLazyPoFileDetailsByIdQuery,
 } = OrderApi;

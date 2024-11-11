@@ -1,6 +1,6 @@
 import React, { useCallback } from 'react';
 import { QuickLinksStackNavProps } from '../../navigation';
-import { View, Animated as RNAnimated } from 'react-native';
+import { Animated as RNAnimated } from 'react-native';
 import {
   ProductsView,
   Route,
@@ -8,31 +8,27 @@ import {
   SchemesView,
   SortDirection,
   Strings,
-  Toast,
   TabView,
   ZONOAPPROUTES,
   colors,
-  globalStyles,
   AppliedFilters,
-  ComingSoonPlaceholder,
-  AppName,
   CategoriesComponent,
   SchemeChipsComponent,
+  ACTUAL_HEIGHT,
 } from '@zonofi/zono-app';
 import {
   updateSortField,
   dispatch,
   useAppSelector,
   getSelectedPrincipalAccount,
+  getIsDistributorFlow,
 } from '@zonofi/seller-rtk-store';
-import _ from 'lodash';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import {
   ProductsScreenFilterModal,
   ProductsScreenSearchFilterModal,
 } from '@zonofi/zono-app';
 import { useFocusEffect } from '@react-navigation/native';
-import UltimateConfig from 'react-native-ultimate-config';
 
 export const ProductsScreen: React.FC<
   QuickLinksStackNavProps<'ProductsScreen'>
@@ -44,34 +40,24 @@ export const ProductsScreen: React.FC<
     React.useRef<BottomSheetModal>(null);
   const forceRender = new RNAnimated.Value(0);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+  const isDistributorFlow = useAppSelector(getIsDistributorFlow);
 
-  const FirstRoute = (props) => {
+  const FirstRoute = () => {
     return (
       <ProductsView
         navigation={navigation}
         route={route}
         headerTransparentOnScroll={forceRender}
+        shimmerHeight={ACTUAL_HEIGHT * 0.2}
       />
     );
   };
-  const SecondRoute = (props) => (
+  const SecondRoute = () => (
     <SchemesView
       route={route}
       navigation={navigation}
       headerTransparentOnScroll={forceRender}
     />
-  );
-
-  const ThirdRoute = () => (
-    <View
-      style={[
-        globalStyles.flex1,
-        globalStyles.flexColAlCenterJcCenter,
-        { backgroundColor: colors['lightTheme'].secondary },
-      ]}
-    >
-      <ComingSoonPlaceholder featureName={Strings.RECOMMENDED_ORDERS} />
-    </View>
   );
 
   const handlePresentModalPress = React.useCallback(() => {
@@ -100,29 +86,15 @@ export const ProductsScreen: React.FC<
     );
   };
 
-  const renderScene =
-    UltimateConfig.APP === AppName.PHARMCONNECT
-      ? SceneMap({
-          first: FirstRoute,
-          second: SecondRoute,
-          third: ThirdRoute,
-        })
-      : SceneMap({
-          first: FirstRoute,
-          second: SecondRoute,
-        });
+  const renderScene = SceneMap({
+    first: FirstRoute,
+    second: SecondRoute,
+  });
 
-  const sceneList: Route[] =
-    UltimateConfig.APP === AppName.PHARMCONNECT
-      ? [
-          { key: 'first', title: Strings.PRODUCTS },
-          { key: 'second', title: Strings.SCHEMES },
-          { key: 'third', title: Strings.RECOMMEND },
-        ]
-      : [
-          { key: 'first', title: Strings.PRODUCTS },
-          { key: 'second', title: Strings.SCHEMES },
-        ];
+  const sceneList: Route[] = [
+    { key: 'first', title: Strings.PRODUCTS },
+    { key: 'second', title: Strings.SCHEMES },
+  ];
 
   useFocusEffect(
     useCallback(() => {
@@ -149,13 +121,14 @@ export const ProductsScreen: React.FC<
           showNavigator: true,
           showFilter: true,
           showSearch: true,
-          showCart: true,
-          subHeaderText: selectedPrincipal.spaceName,
+          showCart: isDistributorFlow,
+          subHeaderText: selectedPrincipal?.spaceName,
         }}
         initialPagePosition={route?.params?.id || 0}
         tabBarConfig={{
           height: 32,
           safeMargins: 70,
+          tabContainerStyle: { marginTop: 15 },
           tabsTextColor:
             colors['lightTheme'].screenTabHeaderColors.tabsTextColor,
           tabSliderTextColor:
@@ -183,7 +156,6 @@ export const ProductsScreen: React.FC<
         navigation={navigation}
         route={route}
       />
-      <Toast position={{ top: 120 }} />
     </React.Fragment>
   );
 };

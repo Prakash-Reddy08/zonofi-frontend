@@ -1,9 +1,8 @@
 import React from 'react';
 import { Avatar as RNPAvatar } from 'react-native-paper';
 import { colors, globalStyles } from '../styles';
-import { hash } from '../helpers';
 import { StyleProp, TextStyle, ViewStyle } from 'react-native';
-import { getNameInitials } from '@zonofi/pubnub-common';
+import { hash, getNameInitials } from '@zonofi/common';
 
 export interface AvatarProps {
   profileUrl?: string;
@@ -11,7 +10,7 @@ export interface AvatarProps {
   styles?: StyleProp<ViewStyle>;
   labelStyles?: StyleProp<TextStyle>;
   size?: number;
-  icon?: string;
+  icon?: boolean | string;
   iconColor?: string;
 }
 
@@ -36,7 +35,12 @@ export const Avatar: React.FC<AvatarProps> = ({
       style={styles}
     />
   ) : icon ? (
-    <RNPAvatar.Icon size={size} style={styles} color={iconColor} icon={icon} />
+    <RNPAvatar.Icon
+      size={size}
+      style={styles}
+      color={iconColor}
+      icon={icon as string}
+    />
   ) : (
     <RNPAvatar.Text
       label={getNameInitials(title || '') || '#'}

@@ -13,8 +13,6 @@ import {
   WarningModal,
   colors,
   fontConfig,
-  hash,
-  titleTruncate,
 } from '@zonofi/shared';
 import dayjs from 'dayjs';
 import React, { useContext, useRef, useState } from 'react';
@@ -44,6 +42,7 @@ import { useReactTableCell } from '@zonofi/seller-utilities';
 import moment from 'moment';
 import { Modal } from 'react-native';
 import Popup from 'reactjs-popup';
+import { hash, titleTruncate } from '@zonofi/common';
 
 interface TeamInvitesListProps {
   teamInvitesList: TeamMember[];
@@ -1064,29 +1063,16 @@ export const SupportUserAssignedCustomers: React.FC<TeamInvitesListProps> = ({
             <LocalizationProvider dateAdapter={AdapterDayjs}>
               <DatePicker
                 disablePast
-                // open={showExpiryDate}
                 label={'Expiry Date*'}
                 value={expiryDate ? dayjs(expiryDate) : null}
-                // maxDate={dayjs(new Date())}
-                // onError={(newError) => setError(newError)}
                 className=""
                 slots={{
                   popper: (props) => (
                     <Popper {...props} sx={{ ...props.sx, zIndex: 14000 }} />
                   ),
                 }}
-                // slotProps={{
-                //   textField: {
-                //     // onClick: () => setShowExpiryDate(true),
-                //     onChange: (newValue) => setExpiryDate(newValue),
-                //     value: expiryDate ? dayjs(expiryDate) : null,
-                //     helperText: errorMessage,
-                //   },
-                // }}
                 onChange={(newValue) => {
-                  // console.log(newValue, 'newValue');
                   setExpiryDate(newValue);
-                  // onChangeText(newValue, setCfa);
                 }}
                 format="DD/MM/YYYY"
                 sx={{

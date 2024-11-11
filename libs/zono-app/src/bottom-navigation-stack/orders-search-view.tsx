@@ -15,6 +15,7 @@ import {
 import { LatestOrderCard } from './latest-order-card';
 import moment from 'moment';
 import { ZONOAPPROUTES } from '../constants';
+import { InviteUserType } from '../types';
 
 interface OrdersSearchViewProps {
   navigateToOrderDetails: (
@@ -32,7 +33,7 @@ export const OrdersSearchView: React.FC<OrdersSearchViewProps> = ({
 }) => {
   const [fetchOrders, ordersResponse] = useListOrdersMutation();
   const workspaceId = useAppSelector(getWorkspaceId);
-  const isSalesOrPrincipal = useGetLoggedInUserType() !== 'distributor';
+  const isNotDistributor = useGetLoggedInUserType() !== InviteUserType.DISTRIBUTOR;
   const searchTerm = useAppSelector(getSearchKey);
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
   const sortField = {
@@ -48,16 +49,16 @@ export const OrdersSearchView: React.FC<OrdersSearchViewProps> = ({
     if (searchTerm.length > 2) {
       fetchOrders({
         params: {
-          customerWorkspaceId: selectedPrincipal.workspaceId,
-          workspaceId: isSalesOrPrincipal
+          customerWorkspaceId: selectedPrincipal?.workspaceId,
+          workspaceId: isNotDistributor
             ? workspaceId
-            : selectedPrincipal.principalWorkspaceId,
+            : selectedPrincipal?.principalWorkspaceId,
         },
         body: {
-          workspaceId: isSalesOrPrincipal
+          workspaceId: isNotDistributor
             ? workspaceId
-            : selectedPrincipal.principalWorkspaceId,
-          customerId: selectedPrincipal.inviteId,
+            : selectedPrincipal?.principalWorkspaceId,
+          customerId: selectedPrincipal?.inviteId,
           pageNo: 1,
           pageSize: 20,
           skip: 1,

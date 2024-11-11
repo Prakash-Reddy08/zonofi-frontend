@@ -1,5 +1,6 @@
 import { WorkspaceRoleEntry } from '../auth';
 import { SenderWorkspace } from '../events';
+import { Cfa } from '../products';
 export interface SentTeamInvitesModel {
   id: string;
   phone: string;
@@ -45,7 +46,7 @@ interface InputField {
   placeholder: string;
   disabled: boolean;
   required: boolean;
-  size : 0.5 | 1;
+  size: 0.5 | 1;
   inputType:
     | 'textInput'
     | 'numberInput'
@@ -61,7 +62,6 @@ interface TeamMemberInputField extends InputField {
 interface TeamMemberMultiInputField extends InputField {
   onChange?: (val: string[]) => void;
 }
-
 
 export interface CreateTeamMemberDropDown {
   firstName: TeamMemberInputField;
@@ -380,6 +380,29 @@ export interface CustomerWorkspace {
   customerCount?: number;
 }
 
+export interface MappingReportWorkspace {
+  uuid: string;
+  orderid: string;
+
+  packing: string;
+  skucode: string;
+  buyercode: string;
+  buyername: string;
+  sellercode: string;
+  sellername: string;
+  ordernumber: string;
+  orderstatus: string;
+  errormessage: string;
+  mappingstatus: string;
+  importsource: string;
+  mappingendtime: string;
+  mappedproductqty: string;
+  mappingstarttime: string;
+  mappedproductname: string;
+  uploadedproductqty: string;
+  uploadedproductname: string;
+}
+
 interface Customer {
   id: string;
   firstName?: string;
@@ -392,9 +415,10 @@ export interface TeamMembersRequest {
   includePendingInvites?: boolean;
   includeInactive?: boolean;
   includeTeamCustomersMapping?: boolean;
+  searchKey?: string;
 }
 
-export interface  teamsSearchResponse {
+export interface teamsSearchResponse {
   id: string;
   name: string;
   email: string;
@@ -407,4 +431,101 @@ export interface teamsSearchRequest {
   invite: string;
   key: string;
   channel: string;
-}  
+}
+
+export interface GetTeamMemberDetailRequest {
+  teamMemberId: string;
+  sellerWorkspaceId: string;
+}
+
+export interface GetTeamMemberDetailResponse {
+  id: string;
+  mobile: string;
+  name: string;
+  employeeCode: string;
+  userId: string;
+  userRole: UserRole;
+  inviteStatus: string;
+  cityName: string;
+  profilePic: string;
+  address: string;
+  email: string;
+  inviteType: string;
+  isActive: boolean;
+  isArchive: boolean;
+  createdDate: string;
+  updatedDate: string;
+  userType: string;
+  cfas: visitCfas[];
+  divisions: any;
+  teamCustomers: any[];
+  senderWorkspace: SenderWorkspace;
+}
+
+export interface visitCfas {
+  id: string
+  isDefault: any
+  createdDate: string
+  updatedDate: string
+  supCode: any
+  isActive: boolean
+  startDate: any
+  endDate: any
+  workspaceId: string
+  fulfillmentLocationId: string
+  fulfillmentLocation: Cfa;
+}
+
+export interface UserRole {
+  inviteId: string;
+  slug: string;
+  roleId: string;
+  invitedUserId: string;
+  title: string;
+}
+
+export interface Root {
+  data: Daum[];
+}
+
+export interface Daum {
+  date: string;
+  teamMemberId: string;
+  teamMemberName: string;
+  visits: Visit[];
+}
+
+export interface Visit {
+  customer: VisiCustomer;
+  visitTime: string;
+  location: VisitLocation;
+  status?: string;
+  activities: ActivityData[];
+  locationStatus?: string;
+}
+
+export interface VisiCustomer {
+  name: string;
+  companyName?: string;
+  phone: string;
+  location: string;
+}
+
+export interface VisitLocation {
+  latitude: number;
+  longitude: number;
+}
+
+export interface ActivityData {
+  type: string;
+  time: string;
+  orderId?: string;
+  skuCount?: number;
+  amount: number;
+  order_id?: string;
+  sku_count?: number;
+  payment_mode?: string;
+  transactionId?: string;
+  transaction_id?: string;
+  paymentMode?: string;
+}

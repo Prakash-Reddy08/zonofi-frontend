@@ -9,9 +9,8 @@ import LottieView from 'lottie-react-native';
 import { LOTTIE } from '../assets';
 import { colors, globalStyles } from '../styles';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../constants';
-import { Text } from 'react-native';
 import { Divider } from 'react-native-paper';
-import { BottomSheetModalWrapper } from '../common';
+import { BottomSheetModalWrapper, Text } from '../common';
 
 interface CongratulationsCartModalProps {
   ordersCount?: number;
@@ -59,7 +58,7 @@ export const CongratulationsCartModal = forwardRef(
           >
             <Text
               style={[
-                globalStyles.poppinBold20,
+                globalStyles.ttHovesBold20,
                 { color: colors['lightTheme'].textPrimary },
               ]}
             >
@@ -69,7 +68,7 @@ export const CongratulationsCartModal = forwardRef(
             </Text>
             <Text
               style={[
-                globalStyles.poppinMedium14,
+                globalStyles.ttHovesMedium14,
                 globalStyles.textAlignCenter,
                 { color: colors['lightTheme'].grey },
               ]}
@@ -96,7 +95,7 @@ export const CongratulationsCartModal = forwardRef(
             >
               <Text
                 style={[
-                  globalStyles.poppinBold16,
+                  globalStyles.ttHovesBold16,
                   { color: colors['lightTheme'].primary },
                 ]}
               >

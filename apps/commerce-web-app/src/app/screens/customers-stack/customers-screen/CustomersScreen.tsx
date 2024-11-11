@@ -334,6 +334,15 @@ const Customers: React.FC = () => {
     return status;
   };
 
+  const customerCode =
+    appliedFilters?.stringInputItem &&
+    appliedFilters?.stringInputItem[StringInputItemOptions.customerCode];
+  
+
+  const mobileNumber =
+    appliedFilters?.stringInputItem &&
+    appliedFilters?.stringInputItem[StringInputItemOptions.mobileNumber];
+
   const buildData = async (sortBy?: SortBy) => {
     setIsLoading(true);
     let payloadObj: any = {
@@ -360,35 +369,11 @@ const Customers: React.FC = () => {
       appliedFilters?.listInputItem[ListInputItemOptions.divisions]?.filter(
         (x) => x.selected
       );
-    const customerCode =
-      appliedFilters?.stringInputItem &&
-      appliedFilters?.stringInputItem[StringInputItemOptions.customerCode];
+
     if (customerCode?.length > 0) {
       payloadObj = { ...payloadObj, customerCode: customerCode };
     }
-    const mobileNumber =
-      appliedFilters?.stringInputItem &&
-      appliedFilters?.stringInputItem[StringInputItemOptions.mobileNumber];
 
-    const statusCode: InputItem[] =
-      appliedFilters?.listInputItem &&
-      appliedFilters?.listInputItem[
-        ListInputItemOptions.customerStatus
-      ]?.filter((x) => x.selected);
-    let isActive;
-    let statusArray: boolean[] = [];
-    statusCode?.forEach((x) => {
-      if (x.value === 'Unlocked') {
-        statusArray = [...statusArray, true];
-      } else if (x.value === 'Locked') {
-        statusArray = [...statusArray, false];
-      }
-    });
-
-    if (statusArray?.length > 0) {
-      const regexPattern = new RegExp('true');
-      isActive = regexPattern.test(statusArray.join('')) ? 1 : 0;
-    }
 
     if (selectedRoutes?.length > 0) {
       payloadObj = {
@@ -547,7 +532,7 @@ const Customers: React.FC = () => {
 
   useEffect(() => {
     setUpdatedColumnConfig(selectedConfig);
-  }, []);
+  }, [selectedConfig]);
 
   useEffect(() => {
     if (
@@ -952,6 +937,26 @@ const Customers: React.FC = () => {
   const findStatus = selectedFilters.find((x) => x[0] === 'Status');
   const selectedStatus = !_.isUndefined(findStatus) ? findStatus[1] : [];
 
+  const statusCode: InputItem[] =
+    appliedFilters?.listInputItem &&
+    appliedFilters?.listInputItem[ListInputItemOptions.customerStatus]?.filter(
+      (x) => x.selected
+    );
+  let isActive;
+  let statusArray: boolean[] = [];
+  statusCode?.forEach((x) => {
+    if (x.value === 'Unlocked') {
+      statusArray = [...statusArray, true];
+    } else if (x.value === 'Locked') {
+      statusArray = [...statusArray, false];
+    }
+  });
+
+  if (statusArray?.length > 0) {
+    const regexPattern = new RegExp('true');
+    isActive = regexPattern.test(statusArray.join('')) ? 1 : 0;
+  }
+
   const onClickFilteredDownload = () => {
     let payload: DownloadCustomerListRequest = {
       workspaceId: workspaceId,
@@ -989,9 +994,19 @@ const Customers: React.FC = () => {
             ?.filter((x) => x.selected)
             .map((x) => x.id)
             .toString(),
+          ...(statusArray?.length > 0 ? { isActive } : {}),
         },
       };
     }
+    payload = {
+      ...payload,
+      body: {
+        ...payload?.body,
+        ...(customerCode?.length > 0 ? { customerCode } : {}),
+        ...(mobileNumber?.length > 0 ? { mobileNumber } : {}),
+      },
+    };
+
     downloadCustomerListAPI(payload);
   };
 
@@ -1218,50 +1233,50 @@ const Customers: React.FC = () => {
                 ? [<CreateCustomerDropdown />]
                 : isZonoDigital && loggedInUser !== 'distributor'
                 ? [
-                    <Hoverable>
-                      {({ hovered }) => (
-                        <TouchableOpacity onPress={goToBulkLedgerUpload}>
-                          <View
-                            style={[
-                              styles.buttonStyle,
-                              {
-                                width: 140,
-                                backgroundColor:
-                                  hovered || popup ? '#e8f4fb' : 'transparent',
-                                borderColor:
-                                  hovered || popup ? '#78c4ef' : 'transparent',
-                              },
-                            ]}
-                          >
-                            <View
-                              style={{
-                                backgroundColor: '#33A7E8',
-                                borderRadius: 15,
-                                flexDirection: 'row',
-                                justifyContent: 'center',
-                                alignItems: 'flex-end',
-                                marginRight: 4,
-                                paddingBottom: 0.3,
-                                height: 18,
-                                width: 18,
-                              }}
-                            >
-                              <span style={{ color: '#fff' }}>+</span>
-                            </View>
-                            <Text
-                              style={{
-                                color: '#33A7E8',
-                                fontFamily: theme.fontConfig.medium.fontFamily,
-                                fontSize: 16,
-                                marginBottom: 3,
-                              }}
-                            >
-                              Bulk Upload
-                            </Text>
-                          </View>
-                        </TouchableOpacity>
-                      )}
-                    </Hoverable>,
+                    // <Hoverable>
+                    //   {({ hovered }) => (
+                    //     <TouchableOpacity onPress={goToBulkLedgerUpload}>
+                    //       <View
+                    //         style={[
+                    //           styles.buttonStyle,
+                    //           {
+                    //             width: 140,
+                    //             backgroundColor:
+                    //               hovered || popup ? '#e8f4fb' : 'transparent',
+                    //             borderColor:
+                    //               hovered || popup ? '#78c4ef' : 'transparent',
+                    //           },
+                    //         ]}
+                    //       >
+                    //         <View
+                    //           style={{
+                    //             backgroundColor: '#33A7E8',
+                    //             borderRadius: 15,
+                    //             flexDirection: 'row',
+                    //             justifyContent: 'center',
+                    //             alignItems: 'flex-end',
+                    //             marginRight: 4,
+                    //             paddingBottom: 0.3,
+                    //             height: 18,
+                    //             width: 18,
+                    //           }}
+                    //         >
+                    //           <span style={{ color: '#fff' }}>+</span>
+                    //         </View>
+                    //         <Text
+                    //           style={{
+                    //             color: '#33A7E8',
+                    //             fontFamily: theme.fontConfig.medium.fontFamily,
+                    //             fontSize: 16,
+                    //             marginBottom: 3,
+                    //           }}
+                    //         >
+                    //           Bulk Upload
+                    //         </Text>
+                    //       </View>
+                    //     </TouchableOpacity>
+                    //   )}
+                    // </Hoverable>,
                   ]
                 : []
             }

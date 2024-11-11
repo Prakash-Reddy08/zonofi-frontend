@@ -379,8 +379,11 @@ export const CustomersData: React.FC<CustomerListProps> = ({
   const isPharmconnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
 
   const getRowCellDataMap = (customersList: CustomerData[]) => {
+
     return customersList.map((item: CustomerData) => {
       const notInvited = item?.status === 'N';
+     
+
       return {
         customerSelection: {
           title: (
@@ -444,7 +447,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
           ),
         },
         customerName: {
-          companyName: item.companyName,
+          companyName: item?.companyName ? item.companyName : item.name,
           profilePic: item.profilePic,
           status: item.status,
           onClick: () => {
@@ -871,13 +874,13 @@ export const CustomersData: React.FC<CustomerListProps> = ({
   }, [customerStatusRes]);
 
   useEffect(() => {
-    if (inviteResponse?.data?.success) {
+    if (inviteResponse?.isSuccess && inviteResponse?.data?.success) {
       setInviteSuccessModal(true);
       setTimeout(() => {
         buildData();
       }, 2500);
     }
-  }, [inviteResponse?.data]);
+  }, [inviteResponse]);
 
   return (
     <>
@@ -886,7 +889,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
         data={getRowCellDataMap(customersList ?? []) ?? []}
         wrapperClassName="fixActionColumn"
       />
-      {inviteSuccessModal && renderModal()}
+      {renderModal()}
       {editGroupModal && renderAddTeamModal()}
       <RNModal
         open={openShareLinkModal}

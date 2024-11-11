@@ -8,6 +8,10 @@ export interface CustomFooterProps {
   right: JSX.Element;
   top?: DimensionValue;
   width?: DimensionValue;
+  customStyles?: React.CSSProperties;
+  footerWidth?: string;
+  marginLeft?: string;
+  marginRight?: string;
 }
 
 export const CustomFooter: React.FC<CustomFooterProps> = ({
@@ -15,11 +19,16 @@ export const CustomFooter: React.FC<CustomFooterProps> = ({
   right,
   top,
   width,
+  customStyles,
+  footerWidth,
+  marginLeft,
+  marginRight,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   return (
     <View
+      //@ts-ignore
       style={{
         zIndex: 999999,
         top,
@@ -28,11 +37,13 @@ export const CustomFooter: React.FC<CustomFooterProps> = ({
         width: width ? width : '100%',
         justifyContent: 'center',
         alignItems: 'center',
+        ...customStyles,
       }}
     >
       <View
+        //@ts-ignore
         style={{
-          width: '98%',
+          width: footerWidth ?? '98%',
           height: 55,
           borderRadius: 12,
           backgroundColor: theme.feed.background,
@@ -50,6 +61,8 @@ export const CustomFooter: React.FC<CustomFooterProps> = ({
           shadowOpacity: 0.2,
           shadowRadius: 8,
           elevation: 2,
+          marginLeft: marginLeft ?? 'auto',
+          marginRight: marginRight ?? 'auto',
         }}
       >
         {left}

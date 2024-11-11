@@ -4,23 +4,27 @@ import { getToken, store } from '@zonofi/seller-rtk-store';
 export const downloadOrder = async ({
   workspaceId,
   orderId,
-  fileName,
+  fileName = 'orderDownload',
   customerId,
+  type,
 }: {
   workspaceId: string;
   orderId: string;
-  fileName: string;
+  fileName?: string;
   customerId: string;
+  type?: string;
 }) => {
   const accessToken = getToken(store.getState());
   const baseUrl = getConfigValue('API_ENDPOINT');
+  const textCondition=type==="bill"?'Receipt':'Details'
+  const updateFileName=`${fileName}-${textCondition}`
 
   fetch(
-    `${baseUrl}order/download/${workspaceId}?orderId=${orderId}&downloadContentType=CSV&customerId=${customerId}`,
+    `${baseUrl}order/download/${workspaceId}?orderId=${orderId}&downloadContentType=PDF&customerId=${customerId}&type=${type}`,
     {
       method: 'GET',
       headers: {
-        'Content-Type': 'text/csv',
+        'Content-Type': 'application/pdf',
         Authorization: `Bearer ${accessToken}`,
       },
     }
@@ -29,13 +33,11 @@ export const downloadOrder = async ({
       if (!response.ok) {
         throw new Error('Api failed');
       }
-      return response.text();
+      return response.arrayBuffer();
     })
-    .then((response) => {
-      const blob = new Blob([response], {
-        type: '',
-      });
-      const filename = `${fileName}.csv`;
+    .then((arrayBuffer) => {
+      const blob = new Blob([arrayBuffer], { type: 'application/pdf' });
+      const filename = `${updateFileName}.pdf`;
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;

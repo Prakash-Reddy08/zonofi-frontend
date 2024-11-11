@@ -1,9 +1,10 @@
 import {
+  SHARED_SVGS,
   ThemeContext,
   colors,
   fontConfig,
   getTagItem,
-  textInputValidate,
+  Strings,
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useRef, useState } from 'react';
 import {
@@ -51,7 +52,9 @@ import {
   Popover,
   Button as MuiButton,
   Typography,
+  ListItemIcon,
 } from '@mui/material';
+import { Mode } from 'jsqr/dist/decoder/decodeData';
 
 interface TeamInvitesHeaderProps {
   setSearchInput: (text: string) => void;
@@ -87,6 +90,10 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
   const isUserAllowedToUpdateTeamMember = useGetIsUserPermitted([
     'team_member_write',
   ]);
+  const [modal, setModal] = useState({
+    id: '',
+    open: false,
+  });
   const [dropDownFocus, setDropDownFocus] = useState(false);
 
   const teamDetailsInitialState = {
@@ -168,7 +175,16 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
   };
   const userRoleOptions = rolesResponse?.data?.roles
     ?.map((x) => x?.title)
-    ?.filter((y) => y === 'Member' || y === 'Admin');
+    ?.filter(
+      (y) =>
+        y === 'Member' ||
+        y === 'Admin' ||
+        y === 'Catalogue Manager' ||
+        y === 'Order Manager' ||
+        y === 'Order Operator' ||
+        y === 'CRM User' ||
+        y === 'Finance Manager'
+    );
 
   useEffect(() => {
     if (rolesResponse?.data?.roles) {
@@ -330,7 +346,6 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
   };
 
   useEffect(() => {
-
     if (
       teamDetails?.fullName?.length > 2 &&
       teamDetails.mobileNumber?.length === 10 &&
@@ -724,6 +739,27 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
     );
   };
 
+  const getRoleMsg = (name) => {
+    switch (name) {
+      case 'Finance Manager':
+        return Strings.FINANCE_MANAGER;
+      case 'Order Operator':
+        return Strings.ORDER_OPERATOR;
+      case 'Admin':
+        return Strings.ADMIN;
+      case 'Catalogue Manager':
+        return Strings.CATALOGUE_MANAGER;
+      case 'Member':
+        return Strings.MEMBER;
+      case 'CRM User':
+        return Strings.CRM_USER;
+      case 'Order Manager':
+        return Strings.ORDER_MANAGER;
+      default:
+        return '';
+    }
+  };
+
   const renderButton = (text: string, height: number, width: number) => {
     const gradientColor = saveActive
       ? Object.values(theme.gradientButton)
@@ -849,32 +885,31 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
             required={item?.required}
             error={inputItem[item?.name]?.error}
           >
-
-              <InputLabel
-                id="select-label"
-                style={{
-                  fontSize: 13,
-                  ...((inputItem[item?.name] &&
-                    inputItem[item?.name]?.value?.length > 0) ||
-                  dropDownFocus
-                    ? {
-                        transform: 'translate(14px, -6px) scale(0.75)',
-                        backgroundColor: '#fff',
-                        padding: '0 2px',
-                        zIndex: 1,
-                      }
-                    : {}),
-                }}
-                shrink={
-                  (inputItem[item?.name] &&
-                    inputItem[item?.name]?.value?.length > 0) ||
-                  dropDownFocus
-                    ? true
-                    : false
-                }
-              >
-                {item?.label}
-              </InputLabel>
+            <InputLabel
+              id="select-label"
+              style={{
+                fontSize: 13,
+                ...((inputItem[item?.name] &&
+                  inputItem[item?.name]?.value?.length > 0) ||
+                dropDownFocus
+                  ? {
+                      transform: 'translate(14px, -6px) scale(0.75)',
+                      backgroundColor: '#fff',
+                      padding: '0 2px',
+                      zIndex: 1,
+                    }
+                  : {}),
+              }}
+              shrink={
+                (inputItem[item?.name] &&
+                  inputItem[item?.name]?.value?.length > 0) ||
+                dropDownFocus
+                  ? true
+                  : false
+              }
+            >
+              {item?.label}
+            </InputLabel>
 
             {item?.inputType === 'multiDropdown' && (
               <View
@@ -930,11 +965,17 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
                   !_.isUndefined(inputItem[item?.name]?.value)
                 ) {
                   const val = inputItem[item?.name]?.value;
-                  if (val?.includes(e?.target?.value)) {
-                    item?.onChange(val?.filter((x) => x !== e?.target?.value));
+                  if (e?.target?.value ==='Admin') {
+                    item?.onChange(['Admin']);
                   } else {
-                    item?.onChange([...val, e?.target?.value]);
+                    if (val?.includes(e?.target?.value)) {
+                      item?.onChange(val?.filter((x) => x !== e?.target?.value));
+                    } else {
+                      const value = val?.filter(x => x !== 'Admin')
+                      item?.onChange([...value , e?.target?.value]);
+                    }
                   }
+             
                 } else {
                   item?.onChange(e?.target?.value);
                 }
@@ -979,6 +1020,74 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
                       primary={option}
                       sx={{ fontSize: 13, margin: 0 }}
                     />
+                    {item?.name === 'role' && (
+                      <ListItemIcon sx={{ minWidth: 20 }}>
+                        {' '}
+                        <Popup
+                          ref={popupRef}
+                          trigger={
+                            <View
+                              style={[
+                                { marginTop: 5, marginLeft: 88, zIndex: 0 },
+                              ]}
+                            >
+                              <Icon
+                                name="info"
+                                type="foundation"
+                                size={16}
+                                color={
+                                  modal?.open && modal?.id === option
+                                    ? colors.vividSkyBlue.color
+                                    : '#707D92'
+                                }
+                              />
+                            </View>
+                          }
+                          open={modal?.open && modal?.id === option}
+                          onOpen={() =>
+                            setModal({
+                              open: true,
+                              id: option,
+                            })
+                          }
+                          on={['focus', 'hover']}
+                          onClose={() => {
+                            setModal({
+                              open: false,
+                              id: '',
+                            });
+                          }}
+                          position={['bottom right', 'bottom right']}
+                          contentStyle={{ zIndex: 99999 }}
+                        >
+                          <View
+                            style={[
+                              styles.createTeamMemberRoleInfoContainer,
+                              {
+                                backgroundColor: theme?.menu?.background,
+                                borderColor: theme.enableEdit
+                                  ? 'transparent'
+                                  : '#DFE0E0',
+                              },
+                            ]}
+                          >
+                            <Text
+                              style={[
+                                {
+                                  color: '#808285',
+                                  fontSize: 14,
+                                  marginTop: 3,
+                                  fontFamily:
+                                    theme.fontConfig.regular.fontFamily,
+                                },
+                              ]}
+                            >
+                              {getRoleMsg(option)}
+                            </Text>
+                          </View>
+                        </Popup>
+                      </ListItemIcon>
+                    )}
                   </MenuItem>
                 ))}
             </Select>
@@ -1114,8 +1223,8 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
   };
 
   return (
-    <View style={styles.container}>
-      <View style={[styles.flexColumn, { margin: 10, marginTop: 20 }]}>
+    <>
+      {/* <View style={[styles.flexColumn, { margin: 10, marginTop: 20 }]}>
         <Text
           style={[
             styles.text,
@@ -1136,9 +1245,9 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
             },
           ]}
         >{`${userCount} Users`}</Text>
-      </View>
-      <View style={styles.flexRow}>
-        <View style={[styles.searchContainer]}>
+      </View> */}
+      {/* <View style={styles.flexRow}> */}
+      {/* <View style={[styles.searchContainer]}>
           <Icon
             type={'feather'}
             name={'search'}
@@ -1181,80 +1290,95 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
               />
             </TouchableOpacity>
           )}
-        </View>
-        {isUserAllowedToUpdateTeamMember && (
-          <>
-            <MuiButton
-              variant="contained"
-              onClick={handleClick}
-              style={{ height: 36, width: 135, marginRight: 30 }}
-            >
-              <LinearGradient
-                colors={Object.values(theme.gradientButton)}
-                start={{ y: 0.0, x: 0.0 }}
-                end={{ y: 0.0, x: 1.0 }}
-                style={[styles.linearGradient, { height: 36, width: 135 }]}
-              >
-                <View style={[styles.button2]}>
-                  <Text style={{ color: '#fff', letterSpacing: 0 }}>
-                    + Add Member
-                  </Text>
-                </View>
-              </LinearGradient>
-            </MuiButton>
-            <Popover
-              id={id}
-              open={open}
-              anchorEl={anchorEl}
-              onClose={() => onPopOverClose()}
-              anchorOrigin={{
-                vertical: 'bottom',
-                horizontal: 'center',
-              }}
-              PaperProps={{
-                sx: {
-                  // p: 2,
-                  marginTop: 4,
-                  backgroundColor: theme?.menu?.background,
-                },
-                elevation: 3, // Android elevation
-                shadowColor: '#00000029',
-                shadowOffset: {
-                  width: 0,
-                  height: 3,
-                },
-                backgroundColor: theme?.menu?.background,
-                borderColor: theme.enableEdit ? 'transparent' : '#DFE0E0',
-                height: 'auto',
-                shadowOpacity: 0.6,
-                shadowRadius: 6,
-                borderWidth: 1,
-                borderStyle: 'solid',
-                maxWidth: 460,
-                borderRadius: 8,
-                flexDirection: 'column',
-                justifyContent: 'space-between',
-              }}
-              transformOrigin={{
-                vertical: 'top',
-                horizontal: 'center',
-              }}
-            >
-              {/* <Typography sx={{ p: 2 }}> */}
-              {isCreated ? inviteSuccessPopup() : renderTeamInvitesPopup()}
-              {/* </Typography> */}
-            </Popover>
-          </>
-        )}
-      </View>
-      <Toast
+        </View> */}
+      <>
+        <MuiButton
+          size="small"
+          variant="text"
+          onClick={handleClick}
+          style={{
+            ...theme.fontConfig.medium,
+            fontSize: '16px',
+            color: '#33A7E8',
+            boxShadow: 'none',
+            textTransform: 'none',
+          }}
+          sx={{
+            backgroundColor: 'transparent',
+            border: '1px solid transparent',
+            '.MuiButton-startIcon, .MuiButton-endIcon': {
+              marginLeft: 0,
+            },
+            '&:hover': {
+              borderRadius: '40x',
+              backgroundColor: '#e8f4fb',
+              border: '1px solid #2c9ad9',
+            },
+          }}
+          startIcon={
+            <img
+              alt="add-circle"
+              src={SHARED_SVGS.AddCircle}
+              width="12px"
+              height="12px"
+              style={{ marginTop: '2px' }}
+            />
+          }
+        >
+          Create Member
+        </MuiButton>
+        <Popover
+          id={id}
+          open={open}
+          anchorEl={anchorEl}
+          onClose={() => onPopOverClose()}
+          anchorOrigin={{
+            vertical: 'bottom',
+            horizontal: 'center',
+          }}
+          PaperProps={{
+            sx: {
+              // p: 2,
+              marginTop: 0,
+              backgroundColor: theme?.menu?.background,
+            },
+            elevation: 3, // Android elevation
+            shadowColor: '#00000029',
+            shadowOffset: {
+              width: 0,
+              height: 3,
+            },
+            backgroundColor: theme?.menu?.background,
+            borderColor: theme.enableEdit ? 'transparent' : '#DFE0E0',
+            height: 'auto',
+            shadowOpacity: 0.6,
+            shadowRadius: 6,
+            borderWidth: 1,
+            borderStyle: 'solid',
+            maxWidth: 460,
+            borderRadius: 8,
+            flexDirection: 'column',
+            justifyContent: 'space-between',
+          }}
+          transformOrigin={{
+            vertical: 'top',
+            horizontal: 'center',
+          }}
+        >
+          {/* <Typography sx={{ p: 2 }}> */}
+          {isCreated ? inviteSuccessPopup() : renderTeamInvitesPopup()}
+          {/* </Typography> */}
+        </Popover>
+      </>
+      {/* </View> */}
+      {/* <Toast
         open={toastMessage?.title?.length > 0 && toast}
         setToast={() => setToast(false)}
         showButton={false}
         title={toastMessage?.title}
         description={toastMessage?.message}
-      />
-    </View>
+      /> */}
+    </>
   );
 };
 
@@ -1376,5 +1500,20 @@ const styles = StyleSheet.create({
   },
   errorMessage: {
     fontSize: 12,
+  },
+  createTeamMemberRoleInfoContainer: {
+    height: 'auto',
+    width: 'auto',
+    shadowColor: '#00000029',
+    shadowOffset: {
+      width: 0,
+      height: 3,
+    },
+    flexDirection: 'column',
+    shadowOpacity: 0.6,
+    shadowRadius: 6,
+    padding: 10,
+    borderRadius: 6,
+    zIndex: 99999,
   },
 });

@@ -12,15 +12,29 @@ export interface Division {
   id: string;
   name: string;
   code: string;
-  workspaceId: string;
-  isDefault: boolean;
-  createdDate: string | null;
-  updatedDate: string | null;
-  headDivisionId: any;
-  stateId: any;
-  numberOfCustomer: number;
+  workspaceId?: string;
+  isDefault?: boolean;
+  createdDate?: string | null;
+  updatedDate?: string | null;
+  headDivisionId?: any;
+  stateId?: any;
+  division?: DivisionDetail;
+  numberOfCustomer?: number;
   state?: DivisionState;
   headDivision?: HeadDivisionItem;
+}
+
+export interface DivisionDetail {
+  id: string
+  createdDate: string
+  updatedDate: string
+  name: string
+  code: string
+  workspaceId: string
+  isDefault: boolean
+  isActive: boolean
+  headDivisionId: string
+  stateId: any
 }
 
 interface HeadDivisionItem {
@@ -140,6 +154,15 @@ export interface CreateHeadDivision {
   name: string;
   companyCode: string;
   code: string;
-
   id?: string;
 }
+
+export type LoaderStateKeys =
+  | 'firmLoader'
+  | 'licenseLoader'
+  | 'saveLoader'
+  | 'removeLoader'
+  | 'physicalLoader'
+  | 'shippingLoader';
+
+export type LoaderStates = Partial<Record<LoaderStateKeys, boolean>>;

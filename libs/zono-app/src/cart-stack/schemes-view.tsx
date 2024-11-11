@@ -4,13 +4,10 @@ import {
   RefreshControl,
   Animated as RNAnimated,
   StatusBar,
-  Text,
-  TouchableOpacity,
-  View,
 } from 'react-native';
-import { EmptyStateView } from '../common';
+import { EmptyStateView, ListShimmerLoader } from '../common';
 import { SchemesInfoCard } from '../quick-links-stack';
-import { colors, fonts, globalStyles } from '../styles';
+import { colors, globalStyles } from '../styles';
 import {
   ACTUAL_HEIGHT,
   ACTUAL_WIDTH,
@@ -143,6 +140,10 @@ export const SchemesView: React.FC<SchemesViewProps> = ({
     );
   }, [fetchSchemesResponse]);
 
+  useEffect(() => {
+    getCartList();
+  }, []);
+
   useFocusEffect(
     useCallback(() => {
       return () => {
@@ -161,7 +162,10 @@ export const SchemesView: React.FC<SchemesViewProps> = ({
   };
 
   return config.loading ? (
-    <ActivityIndicator size={'large'} style={{ flex: 1 }} />
+    <ListShimmerLoader
+      height={ACTUAL_HEIGHT * 0.2}
+      width={ACTUAL_WIDTH * 0.9}
+    />
   ) : (
     <>
       <StatusBar translucent backgroundColor={colors['lightTheme'].white} />
@@ -197,7 +201,10 @@ export const SchemesView: React.FC<SchemesViewProps> = ({
             onPress={(id) => {
               navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
                 screen: ZONOAPPROUTES.SCHEME_DETAILS_SCREEN,
-                params: { id: id },
+                params: {
+                  id: id,
+                  isHideAddToCartOrOrder: route?.params?.isHideAddToCartOrOrder,
+                },
               });
             }}
             schemeItem={item}

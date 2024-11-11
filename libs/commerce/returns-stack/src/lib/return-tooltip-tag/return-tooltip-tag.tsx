@@ -1,18 +1,17 @@
 /* eslint-disable-next-line */
-import { SVGS } from '@zonofi/commerce-design-system';
+import { titleTruncate } from '@zonofi/common';
 import {
   ReturnsTooltipTagsEnum,
   ThemeContext,
   TooltipStyle,
-  titleTruncate,
 } from '@zonofi/shared';
 import React, { useContext } from 'react';
-import { StyleSheet, Text, View, Image } from 'react-native';
+import { Text, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
-
+import EStyleSheet from 'react-native-extended-stylesheet';
 
 export interface ReturnTooltipTagProps {
-  tagType: string
+  tagType: string;
   variant?: 'small' | 'default';
   fontSize?: number;
   truncate?: number;
@@ -28,13 +27,12 @@ interface ReturnTypeConfig {
   };
 }
 
-
 export const ReturnTooltipTag: React.FC<ReturnTooltipTagProps> = ({
   tagType,
   variant = 'small',
   fontSize = 12,
   truncate,
-  letterSpacing
+  letterSpacing,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -42,72 +40,76 @@ export const ReturnTooltipTag: React.FC<ReturnTooltipTagProps> = ({
   const returnToolTipConfig: ReturnTypeConfig = {
     [ReturnsTooltipTagsEnum.ACCEPTED]: {
       label: 'Accepted',
-      svg: (<Icon
-        type={'font-awesome'}
-        name={'check-circle'}
-        size={12}
-        style={[
-          styles.errorMsgWarningIcon,
-          { color: theme?.returnTooltipTags?.accepted?.text },
-        ]}
-      />),
+      svg: (
+        <Icon
+          type={'font-awesome'}
+          name={'check-circle'}
+          size={12}
+          style={[
+            styles.errorMsgWarningIcon,
+            { color: theme?.returnTooltipTags?.accepted?.text },
+          ]}
+        />
+      ),
       theme: theme.returnTooltipTags.accepted,
     },
     [ReturnsTooltipTagsEnum.REJECTED]: {
       label: 'Rejected',
-      svg: (<Icon
-        type={'antdesign'}
-        name={'closecircle'}
-        size={12}
-        style={[
-          styles.errorMsgWarningIcon,
-          { color: theme?.returnTooltipTags?.rejected?.text },
-        ]}
-      />),
+      svg: (
+        <Icon
+          type={'antdesign'}
+          name={'closecircle'}
+          size={12}
+          style={[
+            styles.errorMsgWarningIcon,
+            { color: theme?.returnTooltipTags?.rejected?.text },
+          ]}
+        />
+      ),
       theme: theme.returnTooltipTags.rejected,
     },
     [ReturnsTooltipTagsEnum.TEMPLATE_NOT_FOUND]: {
       label: 'Template not found',
-      svg: (<Icon
-        type={'font-awesome'}
-        name={'file-text'}
-        size={12}
-        style={[
-          styles.errorMsgWarningIcon,
-          { color: theme?.returnTooltipTags?.rejected?.text },
-        ]}
-      />),
+      svg: (
+        <Icon
+          type={'font-awesome'}
+          name={'file-text'}
+          size={12}
+          style={[
+            styles.errorMsgWarningIcon,
+            { color: theme?.returnTooltipTags?.rejected?.text },
+          ]}
+        />
+      ),
       theme: theme.returnTooltipTags.templateNotFound,
     },
     [ReturnsTooltipTagsEnum.TICKET_CREATED]: {
       label: 'Ticket Created',
-      svg: (<Icon
-        type={'font-awesome'}
-        name={'ticket'}
-        size={12}
-        style={[
-          styles.errorMsgWarningIcon,
-          { color: theme?.returnTooltipTags?.ticketCreated?.text },
-        ]}
-      />),
+      svg: (
+        <Icon
+          type={'font-awesome'}
+          name={'ticket'}
+          size={12}
+          style={[
+            styles.errorMsgWarningIcon,
+            { color: theme?.returnTooltipTags?.ticketCreated?.text },
+          ]}
+        />
+      ),
       theme: theme.returnTooltipTags.ticketCreated,
     },
   };
   const config = returnToolTipConfig[tagType]!;
   const theming = config?.theme;
-  const iconLeft = config.svg
-  const iconRight = config.svgRight
-  const label = config.label
+  const iconLeft = config.svg;
+  const iconRight = config.svgRight;
+  const label = config.label;
 
   if (!config) {
     return null;
   }
   return (
-    <View
-      style={[
-        styles.container,
-      ]}
-    >
+    <View style={[styles.container]}>
       {iconLeft}
       <Text
         style={[
@@ -117,7 +119,7 @@ export const ReturnTooltipTag: React.FC<ReturnTooltipTagProps> = ({
           {
             color: theming.text,
             fontSize: fontSize,
-            marginHorizontal: 4
+            marginHorizontal: 4,
           },
         ]}
       >
@@ -125,9 +127,7 @@ export const ReturnTooltipTag: React.FC<ReturnTooltipTagProps> = ({
       </Text>
     </View>
   );
-}
-
-import EStyleSheet from 'react-native-extended-stylesheet';
+};
 
 const styles = EStyleSheet.create({
   container: {
@@ -135,7 +135,6 @@ const styles = EStyleSheet.create({
     marginHorizontal: 4,
     marginVertical: 4,
     alignItems: 'center',
-
   },
   errorMsgWarningIcon: {
     marginRight: 2,

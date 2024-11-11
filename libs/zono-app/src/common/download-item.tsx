@@ -3,7 +3,6 @@ import {
   Alert,
   PermissionsAndroid,
   Platform,
-  Text,
   TouchableOpacity,
   View,
 } from 'react-native';
@@ -15,6 +14,7 @@ import _ from 'lodash';
 import { getConfigValue } from '@zonofi/common';
 import { getUserData, useAppSelector } from '@zonofi/seller-rtk-store';
 import { SCREEN_WIDTH } from '@gorhom/bottom-sheet';
+import { Text } from './text';
 interface DownloadItemProps {
   displayText?: string;
   fileName: string;
@@ -203,7 +203,7 @@ export const DownloadItem: React.FC<DownloadItemProps> = ({
         {isShowText && (
           <Text
             style={[
-              globalStyles.poppinMedium16,
+              globalStyles.ttHovesMedium16,
               {
                 color: disabled
                   ? colors['lightTheme'].textSecondary
@@ -218,7 +218,7 @@ export const DownloadItem: React.FC<DownloadItemProps> = ({
         {!_.isEmpty(subText) && (
           <Text
             style={[
-              globalStyles.poppinMedium12,
+              globalStyles.ttHovesMedium12,
               {
                 color: colors['lightTheme'].textSecondary,
                 maxWidth: SCREEN_WIDTH * 0.8,

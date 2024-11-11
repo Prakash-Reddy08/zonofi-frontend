@@ -1,96 +1,84 @@
-import React from 'react';
-import { Theme, ThemeContext, globalStyles } from '@zonofi/shared';
+import React, { useEffect, useMemo, useState } from 'react';
+import { globalStyles } from '@zonofi/shared';
 import { ThreadsSidePanelHeader } from './threads-side-panel-header';
 import { ThreadsSidePanelList } from './threads-side-panel-list';
 import { ThreadSidePanelClearFilter } from './threads-side-panel-clear-filter';
-import Icon from 'react-native-easy-icon';
 import {
+  OrderAction,
   dispatch,
   resetUpdateChannelListForUnread,
   updateChannelListSearchQuery,
-  updateIsCreateNewThread,
+  useAppSelector,
+  getThreadTabNavigationValue,
+  ChannelTypeEnum,
+  IssueStatus,
+  getIssueThreads,
+  updateCurrentChannel,
+  getWorkspaceId,
+  getAppliedThreadsFilter,
+  updateAppliedThreadsFitler,
+  threadsFiltersInitialState,
 } from '@zonofi/seller-rtk-store';
+import { ThreadSideArchivedHeader } from './threads-side-archived-header';
 import ThreadsTabNavigator from '../threads-tab-navigator/threads-tab-navigator';
-import { orderTags } from './threads-side-panel-header';
 import './styles.scss';
+import { ThreadArchivedContainer } from '../thread-archived-container/thread-archived-container';
 
-const getStyles = (theme: Theme): Record<string, React.CSSProperties> => ({
-  createButton: {
-    background: '#E0F1FF',
-    borderWidth: 1,
-    borderStyle: 'solid',
-    borderColor: '#4481B4',
-    boxShadow: '0px 3px 12px #0000001F',
-    borderRadius: '74px',
-    opacity: 1,
-    width: 135,
-    height: 36,
-    ...theme.fontConfig.semiBold,
-    fontSize: 14,
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  createButtonContainer: {
-    zIndex: 999,
-    position: 'absolute',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'flex-end',
-    flexDirection: 'row',
-    marginRight: 16,
-    marginBottom: 16,
-    cursor: 'pointer',
-    bottom: '10px',
-    right: '10px',
-  },
-});
+const orderTags = [
+  OrderAction.orderToBeApproved,
+  OrderAction.toBeInvoiced,
+  OrderAction.sendPaymentRequest,
+  OrderAction.paymentReceived,
+];
 
 export const ThreadsListLeftContainer: React.FC<{
   showOrderDrawer: boolean;
 }> = ({ showOrderDrawer }) => {
-  const { theme } = React.useContext(ThemeContext);
-  const styles = getStyles(theme);
-  const [selectedIds, setSelectedIds] = React.useState<string[]>(['all']);
+  const appliedFilters = useAppSelector(getAppliedThreadsFilter);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
 
-
+  const issueThreads = Object.values(useAppSelector(getIssueThreads));
+  const threadTabNavigationValue = useAppSelector(getThreadTabNavigationValue);
   const isUUID = (str: string) => {
     const uuidPattern =
       /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
     return uuidPattern.test(str);
   };
 
-  React.useEffect(() => {
+  const [isArchivedShow, setIsArchivedShow] = useState(false);
+
+  const isTagsApplied = selectedIds?.some((x) =>
+    (orderTags as string[])?.includes(x)
+  );
+  const isTeamMemberApplied = selectedIds?.some((x) => isUUID(x));
+  const isTransactionFilterApplied =
+    selectedIds?.filter((i) => i !== 'all')?.length > 0 &&
+    !isTagsApplied &&
+    !isTeamMemberApplied;
+
+  const issueThreadArchivedCount = useMemo(
+    () =>
+      issueThreads?.filter((x) => x?.issueStatus === IssueStatus.CLOSED)
+        ?.length,
+    [issueThreads]
+  );
+
+  const appliedFiltersCount = useMemo(() => {
+    return appliedFilters?.filteredChannels?.length;
+  }, [appliedFilters]);
+
+  useEffect(() => {
     return () => {
       dispatch(updateChannelListSearchQuery(''));
       dispatch(resetUpdateChannelListForUnread());
     };
   }, []);
 
-  const CreateThreadButton = () => {
-    const createThreadHandler = () => {
-      dispatch(updateIsCreateNewThread(true));
-    };
+  useEffect(() => {
+    setSelectedIds([]);
+    setIsArchivedShow(false);
+  }, [threadTabNavigationValue]);
 
-    return (
-      <div onClick={createThreadHandler} style={styles.createButtonContainer}>
-        <div style={styles.createButton}>
-          <Icon
-            type="antdesign"
-            style={{ marginRight: 8 }}
-            name="pluscircle"
-            color="#4481B4"
-            size={16}
-          />
-          <div>Create Thread</div>
-        </div>
-      </div>
-    );
-  };
-  const isTagsApplied = selectedIds?.some((x: any) => orderTags?.includes(x));
-  const isTeamMemberApplied = selectedIds?.some((x) => isUUID(x))
-  
-  const appliedFiltersCount =  isTagsApplied && isTeamMemberApplied ? 2 : 1
   return (
     <div
       style={{
@@ -101,20 +89,49 @@ export const ThreadsListLeftContainer: React.FC<{
         showOrderDrawer ? 'comms-threads-list-container-collapse' : ''
       } `}
     >
-      <ThreadsSidePanelHeader
-        setSelectedIds={setSelectedIds}
-        selectedIds={selectedIds}
-      />
-      <ThreadsTabNavigator />
-      {selectedIds?.length > 0  && (isTagsApplied || isTeamMemberApplied) && (
-        <ThreadSidePanelClearFilter
-          numOfFilters={appliedFiltersCount}
-          clearFilters={() => {
-            setSelectedIds([]);
+      {isArchivedShow ? (
+        <ThreadArchivedContainer
+          onBack={() => {
+            setIsArchivedShow(false);
+            dispatch(updateCurrentChannel(''));
           }}
         />
+      ) : (
+        <>
+          <ThreadsSidePanelHeader
+            setSelectedIds={setSelectedIds}
+            selectedIds={selectedIds}
+            orderTags={orderTags}
+          />
+          <ThreadsTabNavigator />
+          {appliedFiltersCount > 0 && (
+            <ThreadSidePanelClearFilter
+              numOfFilters={appliedFiltersCount}
+              clearFilters={() => {
+                dispatch(
+                  updateAppliedThreadsFitler({
+                    threadsFilters: threadsFiltersInitialState,
+                  })
+                );
+              }}
+            />
+          )}
+          <ThreadsSidePanelList
+            selectedIds={selectedIds}
+            isArchivedShow={isArchivedShow}
+            orderTags={orderTags}
+          />
+          {threadTabNavigationValue === ChannelTypeEnum.ISSUETHREAD &&
+            issueThreadArchivedCount > 0 && (
+              <ThreadSideArchivedHeader
+                onClickView={() => {
+                  setSelectedIds([]);
+                  setIsArchivedShow(true);
+                }}
+              />
+            )}
+        </>
       )}
-      <ThreadsSidePanelList selectedIds={selectedIds} />
       {/* <CreateThreadButton /> */}
     </div>
   );

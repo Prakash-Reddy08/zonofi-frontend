@@ -8,9 +8,9 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import React, { Ref, forwardRef } from 'react';
-import { Linking, Text, TouchableOpacity, View } from 'react-native';
+import { Linking, TouchableOpacity, View } from 'react-native';
 import { SVGS } from '../assets';
-import { Avatar, BlurBackground } from '../common';
+import { Avatar, BlurBackground, Text } from '../common';
 import { colors, fonts, globalStyles } from '../styles';
 import { getFormattedName } from '../helpers';
 import { Strings, ZONOAPPROUTES } from '../constants';
@@ -64,11 +64,10 @@ export const PrincipalDetailsBottomSheetModal = forwardRef(
     };
 
     const onPressMessage = () => {
-      navigation.navigate(
-        ZONOAPPROUTES.ZONO_DISTRIBUTOR_BOTTOM_NAVIGATION_STACK,
-        { screen: ZONOAPPROUTES.THREAD_SCREEN }
-      );
-      onBackDropClick();
+      navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK, {
+        screen: ZONOAPPROUTES.THREAD_SCREEN,
+      });
+      onBackDropClick?.();
     };
     return (
       <BottomSheet

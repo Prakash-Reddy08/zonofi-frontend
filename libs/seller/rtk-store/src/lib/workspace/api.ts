@@ -110,6 +110,19 @@ export const workspaceApi = Api.injectEndpoints({
         };
       },
     }),
+    qrCodeWorkspaceDocuments:builder.mutation<
+    { presignedUrl: string },
+    UploadWorkspaceDocumentRequest
+  >({
+    query(arg) {
+      const { workspaceId, ...body } = arg;
+      return {
+        url: `workspaces/documents/v3/${workspaceId}`,
+        method: 'POST',
+        body: body,
+      };
+    },
+  }),
     getDocuments: builder.query<DocumentResponse[], DocumentRequest>({
       query(arg) {
         const { workspaceId, ...params } = arg;
@@ -126,7 +139,7 @@ export const workspaceApi = Api.injectEndpoints({
           url: `signUrl/list`,
           method: 'GET',
           params: arg,
-        };
+        };  
       },
     }),
     deleteDocument: builder.query<DocumentResponse[], DocumentRequest>({
@@ -134,19 +147,19 @@ export const workspaceApi = Api.injectEndpoints({
         const { workspaceId, ...params } = arg;
         return {
           url: `workspaces/documents/delete/${workspaceId}`,
-          method: 'GET',
+          method: 'POST',
           params: params,
         };
       },
-      async onQueryStarted(request, { dispatch, queryFulfilled }) {
-        queryFulfilled
-          .then(() => {
-            dispatch(updateUserProfile(''));
-          })
-          .catch((x) => {
-            console.error(x);
-          });
-      },
+      // async onQueryStarted(request, { dispatch, queryFulfilled }) {
+      //   queryFulfilled
+      //     .then(() => {
+      //       dispatch(updateUserProfile(''));
+      //     })
+      //     .catch((x) => {
+      //       console.error(x);
+      //     });
+      // },
     }),
     createPrincipalWorkspace: builder.mutation<
       CreatePrincipalWorkspaceResponse,
@@ -169,6 +182,7 @@ export const {
   useUpdateWorkspaceCredentialsMutation,
   useUpdateWorkspaceDetailsMutation,
   useUploadWorkspaceDocumentsMutation,
+  useQrCodeWorkspaceDocumentsMutation,
   useLazyGetDocumentsQuery,
   useGetDocumentsQuery,
   useLazyDeleteDocumentQuery,

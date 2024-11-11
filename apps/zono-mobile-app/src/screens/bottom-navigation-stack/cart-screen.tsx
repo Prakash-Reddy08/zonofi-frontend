@@ -6,7 +6,6 @@ import {
   Route,
   SceneMap,
   Strings,
-  Toast,
   TabView,
   CartScreenOrderView,
   ZONOAPPROUTES,
@@ -15,27 +14,30 @@ import {
   CartScreenModalGroup,
   CartScreenModalGroupRefObject,
   ImportSourceEnum,
-  AppName,
+  InviteUserType,
 } from '@zonofi/zono-app';
 import {
   POLineData,
   getSelectedPrincipalAccount,
   getTabsCurrentIndex,
-  store,
+  getUserData,
+  useAppSelector,
+  useGetLoggedInUserType,
   useLazyListCartQuery,
 } from '@zonofi/seller-rtk-store';
 import { useFocusEffect } from '@react-navigation/native';
 import _ from 'lodash';
-import { Animated as RNAnimated } from 'react-native';
-import UltimateConfig from 'react-native-ultimate-config';
 
 export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
   navigation,
   route,
 }) => {
   const [fetchCart] = useLazyListCartQuery();
-  const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
-
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+  const userData = useAppSelector(getUserData);
+  const isSales = useGetLoggedInUserType() === InviteUserType.SALES_LOWER;
+  const isNotShowCartCheckoutButton =
+    userData?.workspaceRoles[0] === 'member' && isSales;
   const getCartList = () => {
     if (
       !_.isNull(selectedPrincipal?.inviteId) &&
@@ -53,7 +55,7 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
   };
   const cartScreenModalGroupRef =
     React.useRef<CartScreenModalGroupRefObject>(null);
-  const currentTabConfig = getTabsCurrentIndex(store.getState());
+  const currentTabConfig = useAppSelector(getTabsCurrentIndex);
 
   const currentTabIndex = currentTabConfig[ZONOAPPROUTES.CART_SCREEN];
   useFocusEffect(
@@ -108,11 +110,7 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
     <CartScreenOrderView
       getCartList={getCartList}
       onPressNavigation={onNavigationToPoDetails}
-      importSource={
-        UltimateConfig.APP === AppName.PHARMCONNECT
-          ? ImportSourceEnum.EMAIL
-          : ImportSourceEnum.WHATSAPP
-      }
+      importSource={ImportSourceEnum.WHATSAPP}
       onInfoModalOpenPress={(item) => {
         cartScreenModalGroupRef?.current?.showOrderLineDetailModal(item);
       }}
@@ -128,14 +126,12 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
   const sceneList: Route[] = [
     { key: 'first', title: Strings.MANUAL_ORDER },
     { key: 'second', title: Strings.UPLOAD_ORDER },
-    {
-      key: 'third',
-      title:
-        UltimateConfig.APP === AppName.PHARMCONNECT
-          ? Strings.EMAIL_ORDER
-          : Strings.WHATSAPP_ORDER,
-    },
+    { key: 'third', title: Strings.WHATSAPP_ORDER },
   ];
+
+  React.useEffect(() => {
+    getCartList();
+  }, []);
 
   return (
     <React.Fragment>
@@ -166,12 +162,11 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
           subHeaderText: selectedPrincipal?.spaceName,
         }}
       />
-
       <CartScreenModalGroup
         ref={cartScreenModalGroupRef}
         navigation={navigation}
+        enableOrderDetailsCheckOutModal={!isNotShowCartCheckoutButton}
       />
-      <Toast />
     </React.Fragment>
   );
 };

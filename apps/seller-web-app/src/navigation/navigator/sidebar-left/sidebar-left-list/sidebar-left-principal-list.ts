@@ -4,6 +4,7 @@ import {
   CFA_COMMERCE_APP_ROUTES,
   CUSTOMER_COMMERCE_APP_ROUTES,
   getZonoMoneyRoute,
+  PRINCIPAL_COMMERCE_APP_ROUTES,
   SHARED_SVGS,
 } from '@zonofi/shared';
 import { CustomerLeftSidebarKeys } from '../../primary-sidebar/side-bar-types';
@@ -44,9 +45,21 @@ export const getSidebarLeftPrincipalList = (isPharmConnect: boolean) => {
     {
       displayText: 'Reports',
       icon: SHARED_SVGS.SidebarReportsIcon,
-      iconHighlightPaths: [ALL_ROUTES.REPORTS_PAGE.path],
+      iconHighlightPaths: [
+        PRINCIPAL_COMMERCE_APP_ROUTES.REPORTS_LIST,
+        PRINCIPAL_COMMERCE_APP_ROUTES.CFA_REPORTS,
+        PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMER_REPORTS,
+        PRINCIPAL_COMMERCE_APP_ROUTES.ORDER_REPORTS,
+        PRINCIPAL_COMMERCE_APP_ROUTES.SALES_LEADERBOARD_REPORTS,
+        PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMER_PERFORMACE_REPORTS,
+        PRINCIPAL_COMMERCE_APP_ROUTES.PRODUCT_PERFORMACE_REPORTS,
+        PRINCIPAL_COMMERCE_APP_ROUTES.INVOICE_REPORTS,
+        PRINCIPAL_COMMERCE_APP_ROUTES.PAYMENT_REPORTS,
+        PRINCIPAL_COMMERCE_APP_ROUTES.SALES_TEAM_CHECKIN_REPORTS,
+        ALL_ROUTES.SALES_TEAM_ACTIVITY_MEMBER_DETAILS.path,
+      ],
       key: 'reports',
-      path: ALL_ROUTES.REPORTS_PAGE.path,
+      path: PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMER_PERFORMACE_REPORTS,
     },
     {
       displayText: 'Settings',
@@ -54,6 +67,7 @@ export const getSidebarLeftPrincipalList = (isPharmConnect: boolean) => {
       iconHighlightPaths: [
         ALL_ROUTES.FIRM_DETAILS.path,
         ALL_ROUTES.TEAM_INVITES_LIST.path,
+        ALL_ROUTES.SALES_TEAM_SCREEN.path,
         ALL_ROUTES.CREDENTIALS.path,
         ALL_ROUTES.PAYMENTS.path,
         ALL_ROUTES.CONFIGURATIONS.path,
@@ -71,6 +85,8 @@ export const getSidebarLeftPrincipalList = (isPharmConnect: boolean) => {
         ALL_ROUTES.WORKSPACE_SETTINGS.path,
         ALL_ROUTES.DIVISION_CONFIGURATION_SETTINGS.path,
         ALL_ROUTES.CUSTOMER_GROUP_SETTINGS.path,
+        ALL_ROUTES.ERP_UPLOAD_BATCH_DETAILS.path,
+        ALL_ROUTES.ERP_UPLOAD_BATCH_COLUMN_MAPPING.path,
       ],
       key: 'settings',
       path: ALL_ROUTES.FIRM_DETAILS.path,

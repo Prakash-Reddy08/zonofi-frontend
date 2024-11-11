@@ -1,7 +1,7 @@
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import Icon from 'react-native-easy-icon';
-import { Strings } from '../constants';
+import { Text } from '../common';
 
 interface SalesTagProps {
   text: string;
@@ -23,7 +23,7 @@ export const SalesTag: React.FC<SalesTagProps> = ({ text }) => {
       <Icon name="sun" type="octicon" color="red" size={8} />
       <Text
         style={[
-          globalStyles.poppinSemiBold8,
+          globalStyles.ttHovesDemiBold8,
           globalStyles.mL4,
           { color: colors['lightTheme'].textPrimary },
         ]}

@@ -1,7 +1,8 @@
-import { Text, TouchableOpacity, View } from 'react-native';
+import { TouchableOpacity, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { SVGS } from '../assets';
 import React from 'react';
+import { Text } from '../common';
 
 interface OptionView {
   Icon?: React.ReactElement;
@@ -29,7 +30,7 @@ export const OptionView: React.FC<OptionView> = ({
         {Icon && <View style={[globalStyles.mL16]}>{Icon}</View>}
         <Text
           style={[
-            globalStyles.poppinMedium16,
+            globalStyles.ttHovesMedium16,
             globalStyles.mL16,
             {
               color:

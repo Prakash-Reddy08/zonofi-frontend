@@ -1,6 +1,7 @@
 import React from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 import { colors, globalStyles } from '../styles';
+import { Text } from '../common';
 
 interface OnboardingSlideProps {
   image: JSX.Element;
@@ -32,7 +33,7 @@ export const OnboardingSlide: React.FC<OnboardingSlideProps> = ({
       <View style={{ flexDirection: 'row' }}>
         <Text
           style={[
-            globalStyles.poppinMedium20,
+            globalStyles.ttHovesMedium20,
             globalStyles.flexWrap,
             globalStyles.flexShrink1,
             globalStyles.textAlignCenter,

@@ -1,5 +1,6 @@
-import { Text, TouchableOpacity, View } from 'react-native';
+import { TouchableOpacity, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
+import { Text } from './text';
 
 interface IconWithTextButtonProps {
   text: string;
@@ -38,7 +39,7 @@ export const IconWithTextButton: React.FC<IconWithTextButtonProps> = ({
       </View>
       <Text
         style={[
-          globalStyles.poppinMedium12,
+          globalStyles.ttHovesMedium12,
           globalStyles.mT4,
           { color: disabled ? colors['lightTheme'].grey : textColor },
         ]}

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { QuickLinksStackNavProps } from '../../navigation';
-import { SafeAreaView, ScrollView, Text, View } from 'react-native';
+import { SafeAreaView, ScrollView, View } from 'react-native';
 import {
   colors,
   globalStyles,
@@ -13,32 +13,31 @@ import {
   AddToCart,
   SchemeTypes,
   NewTag,
-  Toast,
-  Tag,
   getSchemeStatusConfig,
   getSchemeStartEndDates,
   AddToCartVariant,
-  AppName,
   Status,
+  Text,
 } from '@zonofi/zono-app';
 import Icon from 'react-native-easy-icon';
 import {
   ProductVariants,
   Scheme,
   getSelectedPrincipalAccount,
+  getWorkspaceId,
   useAppSelector,
   useGetProductsListMutation,
   useLazyGetSchemeQuery,
 } from '@zonofi/seller-rtk-store';
 import { Divider } from 'react-native-paper';
 import _ from 'lodash';
-import UltimateConfig from 'react-native-ultimate-config';
 import { getFormattedAmount } from '@zonofi/common';
 
 export const SchemeDetailsScreen: React.FC<
   QuickLinksStackNavProps<'SchemeDetailsScreen'>
 > = ({ route }) => {
   const schemeId = route?.params?.id;
+  const isHideAddToCartOrOrder = route?.params?.isHideAddToCartOrOrder;
 
   const [fetchSchemeDetails, fetchSchemeDetailsResponse] =
     useLazyGetSchemeQuery();
@@ -47,6 +46,7 @@ export const SchemeDetailsScreen: React.FC<
   const [productDetails, setProductDetails] = useState<ProductVariants>();
 
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+  const workspaceId = useAppSelector(getWorkspaceId);
   const {
     status: statusText,
     color: statusColor,
@@ -55,7 +55,8 @@ export const SchemeDetailsScreen: React.FC<
 
   useEffect(() => {
     fetchSchemeDetails({
-      principalWorkspaceId: selectedPrincipal?.principalWorkspaceId,
+      principalWorkspaceId:
+        selectedPrincipal?.principalWorkspaceId || workspaceId,
       id: schemeId,
     });
   }, []);
@@ -64,7 +65,7 @@ export const SchemeDetailsScreen: React.FC<
     if (fetchSchemeDetailsResponse?.isSuccess) {
       fetchSchemeDetailsResponse?.data?.skusX &&
         fetchXSKUs({
-          workspaceId: selectedPrincipal.principalWorkspaceId,
+          workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
           body: {
             skuCode: fetchSchemeDetailsResponse?.data?.skusX[0],
             includeFacets: true,
@@ -137,8 +138,7 @@ export const SchemeDetailsScreen: React.FC<
             globalStyles.borderRd8,
             globalStyles.mT12,
             globalStyles.mH2,
-            UltimateConfig.APP === AppName.ZONO_DIGITAL &&
-              globalStyles.shadowGreylightEffect,
+            globalStyles.shadowGreylightEffect,
             {
               backgroundColor: colors['lightTheme'].secondary,
             },
@@ -163,7 +163,7 @@ export const SchemeDetailsScreen: React.FC<
               </Text>
             </Text>
             <NewTag
-              textFontStyle={globalStyles.segoeUIBold8}
+              textFontStyle={[globalStyles.ttHovesMedium10]}
               containerStyle={[globalStyles.pV2]}
             />
             {statusText === Status.ACTIVE ? (
@@ -181,7 +181,10 @@ export const SchemeDetailsScreen: React.FC<
                 type="entypo"
                 name="back-in-time"
                 size={16}
-                style={[{ color: colors['lightTheme'].danger }]}
+                style={[
+                  { color: colors['lightTheme'].danger },
+                  globalStyles.mH4,
+                ]}
               />
             )}
             <PromotionTag
@@ -194,23 +197,19 @@ export const SchemeDetailsScreen: React.FC<
           </View>
           <Text
             style={[
-              globalStyles.poppinSemiBold16,
-              globalStyles.mV5,
+              globalStyles.ttHovesDemiBold16,
+              globalStyles.mV4,
               { color: colors['lightTheme'].primaryTextBlack },
             ]}
           >
-            {_.startCase(_.camelCase(schemeDetails?.name))}
+            {_.startCase(_.camelCase(schemeDetails?.title))}
           </Text>
           <View
             style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.mT2]}
           >
             <HeaderWithInfo
               amount={Number(schemeDetails?.pts) / 100}
-              firstSub={
-                UltimateConfig.APP === AppName.PHARMCONNECT
-                  ? Strings.PTS
-                  : Strings.PRICE
-              }
+              firstSub={Strings.PRICE}
               secondSub={'18% GST is applicable'}
             />
             <HeaderWithInfo
@@ -237,8 +236,7 @@ export const SchemeDetailsScreen: React.FC<
             globalStyles.mT10,
             globalStyles.mH2,
             { backgroundColor: colors['lightTheme'].secondary },
-            UltimateConfig.APP === AppName.ZONO_DIGITAL &&
-              globalStyles.shadowGreylightEffect,
+            globalStyles.shadowGreylightEffect,
           ]}
         >
           <Text
@@ -298,8 +296,7 @@ export const SchemeDetailsScreen: React.FC<
             globalStyles.mT10,
             globalStyles.mH2,
             { backgroundColor: colors['lightTheme'].secondary },
-            UltimateConfig.APP === AppName.ZONO_DIGITAL &&
-              globalStyles.shadowGreylightEffect,
+            globalStyles.shadowGreylightEffect,
           ]}
         >
           <Text
@@ -383,8 +380,7 @@ export const SchemeDetailsScreen: React.FC<
             globalStyles.mB12,
             globalStyles.mH2,
             { backgroundColor: colors['lightTheme'].secondary },
-            UltimateConfig.APP === AppName.ZONO_DIGITAL &&
-              globalStyles.shadowGreylightEffect,
+            globalStyles.shadowGreylightEffect,
           ]}
         >
           <Text
@@ -427,21 +423,22 @@ export const SchemeDetailsScreen: React.FC<
           </View>
         </View>
       </ScrollView>
-      <View
-        style={[
-          globalStyles.width100,
-          globalStyles.p12,
-          globalStyles.topBorderR8,
-          { backgroundColor: colors['lightTheme'].secondary },
-        ]}
-      >
-        <AddToCart
-          selectedOrder={cartProduct}
-          isDisabled={status !== Strings.ACTIVE}
-          variant={AddToCartVariant.DETAILS}
-        />
-      </View>
-      <Toast />
+      {!isHideAddToCartOrOrder && (
+        <View
+          style={[
+            globalStyles.width100,
+            globalStyles.p12,
+            globalStyles.topBorderR8,
+            { backgroundColor: colors['lightTheme'].secondary },
+          ]}
+        >
+          <AddToCart
+            selectedOrder={cartProduct}
+            isDisabled={status !== Strings.ACTIVE}
+            variant={AddToCartVariant.DETAILS}
+          />
+        </View>
+      )}
     </SafeAreaView>
   );
 };

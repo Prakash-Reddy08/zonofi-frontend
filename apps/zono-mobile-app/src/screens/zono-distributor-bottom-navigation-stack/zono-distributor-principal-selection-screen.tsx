@@ -24,14 +24,15 @@ import {
   SectionList,
   Strings,
   PrincipalInviteCard,
+  Text,
 } from '@zonofi/zono-app';
 import React, { useCallback, useEffect } from 'react';
-import { BackHandler, ScrollView, Text } from 'react-native';
-import { ZonoDistributorBottomNavigationStackNavProps } from '../../navigation';
+import { BackHandler, ScrollView } from 'react-native';
+import { BottomNavigationStackNavProps } from '../../navigation';
 import { DrawerActions } from '@react-navigation/native';
 
-export const ZonoDistributorPrincipalSelectionScreen: React.FC<
-  ZonoDistributorBottomNavigationStackNavProps<'ZonoDistributorPrincipalSelectionScreen'>
+export const PrincipalSelectionScreen: React.FC<
+  BottomNavigationStackNavProps<'PrincipalSelectionScreen'>
 > = ({ navigation, route }) => {
   const linkedWorkSpaces = useAppSelector(getLinkedWorkspaces);
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
@@ -197,7 +198,12 @@ export const ZonoDistributorPrincipalSelectionScreen: React.FC<
         type: 'sellers',
       })) || [];
     data.push({
-      title: `${linkedWorkSpaces?.length || 0} ${Strings.CONNECTED_SELLERS}`,
+      title: `${
+        linkedWorkSpaces?.length || 0
+      } ${Strings.CONNECTED_SELLERS_X.replace(
+        'X',
+        linkedWorkSpaces?.length > 1 ? 'S' : ''
+      )}`,
       data: sellersWithTypes,
     });
     setData(data);
@@ -207,9 +213,12 @@ export const ZonoDistributorPrincipalSelectionScreen: React.FC<
     <>
       <TopHeader
         headerText="Buy"
-        subHeaderText={`${linkedWorkSpaces?.length ?? 0} ${
-          Strings.PRINCIPLE_ACCOUNT
-        }`}
+        subHeaderText={`${
+          linkedWorkSpaces?.length ?? 0
+        } ${Strings.PRINCIPLE_ACCOUNT_X.replace(
+          'X',
+          linkedWorkSpaces?.length > 1 ? 's' : ''
+        )}`}
         onOpenMenuDrawer={() => {
           navigation?.dispatch(DrawerActions?.toggleDrawer());
         }}

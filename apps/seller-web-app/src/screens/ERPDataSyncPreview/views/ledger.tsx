@@ -1,0 +1,155 @@
+import {
+  AppliedSmartFilterView,
+  CustomHeader,
+} from '@zonofi/seller-design-system';
+import { AllInclusiveTable, TableSkeleton, ThemeContext } from '@zonofi/shared';
+import React, { useContext } from 'react';
+import Footer from './footer';
+import { useSearchParams } from 'react-router-dom';
+import { useErpLedgerView } from '../hooks/use-erp-ledger-view';
+import { ListInputItemOptions } from '@zonofi/seller-rtk-store';
+import { LedgerListDrawer } from '@zonofi/commerce-ledger-stack';
+
+interface LedgerProps {
+  onContinue: () => any;
+  uploadBatchId: string;
+  isLastPage: boolean;
+}
+
+export const Ledger: React.FC<LedgerProps> = ({
+  onContinue,
+  uploadBatchId,
+  isLastPage,
+}) => {
+  const [params] = useSearchParams();
+  const erpBatchStatus = params?.get('status');
+  const { theme } = useContext(ThemeContext);
+
+  const {
+    pageNo,
+    pageSize,
+    setPageNo,
+    onSelectPage,
+    getLedgerPreviewAPIResponse,
+    columns,
+    getColumnData,
+    mappedValue,
+    isModalBtnDisable,
+    onConfirm,
+    updateRecordAPIResponse,
+    openConfirmationModal,
+    openPaymentListDrawer,
+    setOpenConfirmationModal,
+    setOpenPaymentListDrawer,
+    onSelectLedger,
+  } = useErpLedgerView(onContinue, uploadBatchId);
+
+  return (
+    <>
+      <div className="erp-sync-preview-custom-header">
+        <CustomHeader
+          customHeight={50}
+          heading={{ text: 'Ledger', fontSize: 16 }}
+          subHeading={{
+            text: 'Below are the transactions from the file.',
+            textColor: '#44546F',
+            fontSize: 16,
+          }}
+          left={['heading']}
+          right={['search', 'break', 'pagination']}
+          pagination={{
+            startRecord: getLedgerPreviewAPIResponse?.data?.startRecord ?? 0,
+            endRecord: getLedgerPreviewAPIResponse?.data?.endRecord ?? 0,
+            totalRecords: getLedgerPreviewAPIResponse?.data?.totalRecords ?? 0,
+            pageNo: pageNo,
+            setPageNo: setPageNo,
+            lastPage: Math.ceil(
+              getLedgerPreviewAPIResponse?.data?.totalRecords / pageSize
+            ),
+            setPageSize: onSelectPage,
+            pageSize: pageSize,
+          }}
+          filter={{
+            listInputItemOptions: [
+              ListInputItemOptions.erpCustomerName,
+              ListInputItemOptions.erpMappingStatus,
+              ListInputItemOptions.erpTransactionType,
+            ],
+          }}
+          search={{}}
+        />
+      </div>
+      <div style={{ zIndex: 1, position: 'relative' }}>
+        <AppliedSmartFilterView />
+      </div>
+      <div className="invoice-table">
+        {getLedgerPreviewAPIResponse?.isFetching ||
+        getLedgerPreviewAPIResponse?.isLoading ? (
+          <TableSkeleton columnCount={5} />
+        ) : getLedgerPreviewAPIResponse?.isSuccess ? (
+          getLedgerPreviewAPIResponse?.data?.records?.length !== 0 ? (
+            <>
+              <AllInclusiveTable
+                headerPaddingLeft={32}
+                rowPaddingLeft={32}
+                overrideCellWidth={true}
+                columns={columns}
+                data={getColumnData() || []}
+                wrapperClassName={'fixActionColumn'}
+              />
+              <Footer
+                progressBar={{
+                  totalValue:
+                    getLedgerPreviewAPIResponse?.data?.records?.length,
+                  mappedValue: mappedValue,
+                }}
+                firstButtonText={
+                  erpBatchStatus === 'COMPLETED' ? 'Done' : undefined
+                }
+                onClickFirstButton={onContinue}
+                secondButtonText={
+                  erpBatchStatus === 'COMPLETED'
+                    ? undefined
+                    : updateRecordAPIResponse?.isLoading
+                    ? 'Please Wait...'
+                    : isLastPage
+                    ? 'Done'
+                    : 'Confirm & Continue'
+                }
+                onClickSecondButton={onConfirm}
+              />
+            </>
+          ) : (
+            <>
+              <div className="erp-error-screen">
+                <span style={theme.fontConfig.regular}>No records found</span>
+              </div>
+              <Footer
+                secondButtonText={
+                  erpBatchStatus === 'COMPLETED' ? undefined : 'Done'
+                }
+                onClickSecondButton={isModalBtnDisable ? null : onConfirm}
+              />
+            </>
+          )
+        ) : getLedgerPreviewAPIResponse?.isError ? (
+          <div className="erp-error-screen">
+            <span style={theme.fontConfig.regular}>Something went wrong!</span>
+          </div>
+        ) : null}
+      </div>
+
+      <LedgerListDrawer
+        open={openPaymentListDrawer?.open}
+        onClose={() =>
+          setOpenPaymentListDrawer({
+            open: false,
+            editingRecord: null,
+          })
+        }
+        headingText="View All Ledgers"
+        onSelect={(selectedLedger) => onSelectLedger(selectedLedger)}
+      />
+    </>
+  );
+};

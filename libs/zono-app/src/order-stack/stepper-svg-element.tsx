@@ -7,13 +7,13 @@ import Animated, {
   useAnimatedProps,
   useAnimatedStyle,
   useDerivedValue,
-  withSpring,
   withTiming,
 } from 'react-native-reanimated';
 import { Path, Svg } from 'react-native-svg';
 import { colors, globalStyles } from '../styles';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 import { ACTUAL_HEIGHT } from '../constants';
+import { Text } from '../common';
 
 interface SvgStepperElementProps {
   stepped: boolean;
@@ -143,7 +143,7 @@ export const SvgStepperElement: React.FC<SvgStepperElementProps> = ({
         <View style={[globalStyles.pL16]}>
           <Text
             style={[
-              globalStyles.poppinSemiBold12,
+              globalStyles.ttHovesDemiBold12,
               { color: colors['lightTheme'].textPrimary },
             ]}
           >
@@ -151,7 +151,7 @@ export const SvgStepperElement: React.FC<SvgStepperElementProps> = ({
           </Text>
           <Text
             style={[
-              globalStyles.poppinRegular12,
+              globalStyles.ttHovesRegular10,
               globalStyles.mT2,
               { color: colors['lightTheme'].grey },
             ]}

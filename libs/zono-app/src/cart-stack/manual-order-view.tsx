@@ -6,12 +6,14 @@ import {
   POLineData,
   dispatch,
   getActivePoOrderFiles,
+  getUserData,
   updateSelectedPos,
   useAppSelector,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import { Strings } from '../constants';
-import _ from 'lodash';
-import { ImportSourceEnum } from '../types';
+import _, { isEmpty } from 'lodash';
+import { ImportSourceEnum, InviteUserType } from '../types';
 import { EmptyStateView } from '../common';
 import { SVGS } from '../assets';
 import { useGroupPoData } from '../helpers';
@@ -33,6 +35,10 @@ export const ManualOrderView: React.FC<ManualOrderViewProps> = ({
 }) => {
   const cartData = useAppSelector(getActivePoOrderFiles);
   const [refreshing, setRefreshing] = React.useState(false);
+  const userData = useAppSelector(getUserData);
+  const isSales = useGetLoggedInUserType() === InviteUserType.SALES_LOWER;
+  const isNotShowCartModal =
+    userData?.workspaceRoles?.[0] === 'member' && isSales;
   const onRefresh = React.useCallback(() => {
     setRefreshing(true);
     setTimeout(() => {
@@ -62,6 +68,7 @@ export const ManualOrderView: React.FC<ManualOrderViewProps> = ({
 
   return headerTransparentOnScroll ? (
     <RNAnimated.ScrollView
+      showsVerticalScrollIndicator={false}
       nestedScrollEnabled={true}
       style={[globalStyles.mH12, globalStyles.mB100, globalStyles.mT20]}
       contentContainerStyle={{ paddingTop: paddingTop }}
@@ -109,8 +116,13 @@ export const ManualOrderView: React.FC<ManualOrderViewProps> = ({
     </RNAnimated.ScrollView>
   ) : (
     <ScrollView
+      showsVerticalScrollIndicator={false}
       nestedScrollEnabled={true}
-      style={[globalStyles.mH12, globalStyles.mT8, globalStyles.mB100]}
+      style={[
+        globalStyles.mH12,
+        globalStyles.mT8,
+        !isNotShowCartModal && globalStyles.mB100,
+      ]}
       refreshControl={
         <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
       }
@@ -123,7 +135,10 @@ export const ManualOrderView: React.FC<ManualOrderViewProps> = ({
       >
         {_.isEmpty(manualOrders) ? (
           <EmptyStateView
-            headerText={Strings.EMPTY_CART}
+            headerText={Strings.EMPTY_CART.replace(
+              'X',
+              Strings.MANUAL_ORDER.toLowerCase()
+            )}
             icon={<SVGS.EmptyCart />}
             subHeaderText={Strings.SEARCH_AND_ADD_TO_CART}
           />

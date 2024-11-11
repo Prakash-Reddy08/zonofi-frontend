@@ -79,7 +79,14 @@ export const WEBROUTES = {
   UPI_PAYMENT_OPTIONS_SCREEN: '/payment-options',
   UPI_QR_CODE_SCREEN: '/scan-qr',
   ORDER: '/order',
+  MANUAL_ORDER: '/manual-order',
   REVIEW_INVOICES: '/review-invoices',
+  ORDER_SUCCESSFULL:'/order-successful',
+  OPPS:'/Opps',
+  CAMPAIGN: '/campaign',
+  CAMPAIGN_CART: '/campaign/:id',
+  CATALOGUE: '/catalogue',
+  PRICELIST: '/pricelist',
 };
 
 export const SELLER_NATIVE_APP_ROUTES = {

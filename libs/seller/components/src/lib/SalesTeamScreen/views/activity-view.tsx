@@ -1,0 +1,161 @@
+import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
+import React, { useContext } from 'react';
+import { SalesTeamDatePicker } from '../components/sales-team-date-picker';
+import moment from 'moment';
+import TimeLine from './timeline';
+import { isEmpty } from 'lodash';
+import { GetString } from '@zonofi/ui-components';
+import { UseActivityTabState, UseGoogleMapState } from '../hooks/modal';
+import { SVGS } from '../../Assets';
+import { List, ListSubheader } from '@mui/material';
+
+interface ActivityViewProps {
+  activityData: UseActivityTabState;
+  mapData: UseGoogleMapState;
+}
+export const ActivityView = (props: ActivityViewProps) => {
+  const { theme } = useContext(ThemeContext);
+  const { activityData, mapData } = props;
+  const {
+    startDate,
+    endDate,
+    userClockInData,
+    incrementDate,
+    getVisitData,
+    decrementDate,
+  } = activityData;
+
+  return (
+    <div className="sales-detail-screen-activity-view">
+      <div className="sales-detail-screen-activity-header">
+        <div className="sales-detail-screen-date-activity">
+          <SalesTeamDatePicker />
+          <span
+            style={{
+              ...theme.fontConfig.semiBold,
+              fontSize: '14px',
+              color: '#414854',
+            }}
+          >
+            {`${moment(startDate).format('DD MMM YYYY')} - ${moment(
+              endDate
+            ).format('DD MMM YYYY')}`}
+          </span>
+          {
+            <>
+              <img
+                alt="left"
+                src={SVGS.BackArrowLT}
+                style={{ cursor: 'pointer' }}
+                width={'14px'}
+                height={'14px'}
+                onClick={() => decrementDate()}
+              />
+              <img
+                alt="right"
+                src={SVGS.BackArrowLT}
+                style={{
+                  cursor: 'pointer',
+                  transform: 'rotate(180deg)',
+                  color: 'red',
+                }}
+                width={'14px'}
+                height={'14px'}
+                onClick={() =>
+                  !moment(startDate).isSame(moment(), 'day') && incrementDate()
+                }
+              />
+            </>
+          }
+        </div>
+        {/* <div className="sales-detail-screen-download-activity">
+          <img alt="download" src={SHARED_SVGS.DownloadBlue} />
+          <span
+            style={{
+              ...theme.fontConfig.semiBold,
+              fontSize: '14px',
+              color: '#32A7E8',
+            }}
+          >
+            Download
+          </span>
+        </div> */}
+      </div>
+      <List
+        className="sales-detail-screen-timeline-wrapper"
+        sx={{
+          position: 'relative',
+          overflow: 'scroll',
+          padding: '0px',
+          '& ul': { padding: 0 },
+        }}
+      >
+        {!isEmpty(userClockInData) ? (
+          userClockInData?.map((data, index) => (
+            <li>
+              <ul>
+                <ListSubheader className="user-activity-list-sub-header">
+                  <div className="visited-card-date">
+                    <div
+                      style={{ width: '100%', border: '1px solid #DFE0E0' }}
+                      data-date={moment(data?.date).format('DD MMM YYYY')}
+                    />
+                    <span
+                      style={{
+                        ...theme.fontConfig.semiBold,
+                        fontSize: '12px',
+                        color: '#808285',
+                        whiteSpace: 'nowrap',
+                        padding: '4px 12px',
+                        backgroundColor: '#FFFFFF',
+                        borderRadius: '24px',
+                      }}
+                    >
+                      {moment(data.date).format('DD MMM YYYY')}
+                    </span>
+                    <div
+                      style={{ width: '100%', border: '1px solid #DFE0E0' }}
+                    />
+                  </div>
+                </ListSubheader>
+                <div className="sales-detail-screen-timeline">
+                  <TimeLine
+                    mapData={mapData}
+                    activityData={activityData}
+                    clockinTime={
+                      isEmpty(data.dayActivity[0]?.clockIn)
+                        ? '-'
+                        : moment(
+                            data.dayActivity[0]?.clockIn,
+                            'HH:mm:ss'
+                          ).format('hh:mm A')
+                    }
+                    clockOutTime={
+                      isEmpty(data.dayActivity.at(-1)?.clockOut)
+                        ? '-'
+                        : moment(
+                            data.dayActivity.at(-1)?.clockOut,
+                            'HH:mm:ss'
+                          ).format('hh:mm A')
+                    }
+                    visits={getVisitData(data.date)}
+                  />
+                </div>
+              </ul>
+            </li>
+          ))
+        ) : (
+          <div className="visited-card-empty-view">
+            <img alt="" src={SHARED_SVGS.LocationNotAvilable} />
+            <GetString
+              text="No clock in or checking to show"
+              fontColor="#414854"
+            />
+          </div>
+        )}
+      </List>
+    </div>
+  );
+};
+
+export default React.memo(ActivityView);

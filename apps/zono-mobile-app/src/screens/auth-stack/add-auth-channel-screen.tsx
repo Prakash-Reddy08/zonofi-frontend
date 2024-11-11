@@ -7,11 +7,12 @@ import {
   OtpCodeField,
   PoweredBy,
   Strings,
+  Text,
   colors,
   globalStyles,
 } from '@zonofi/zono-app';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
-import { View, Text } from 'react-native';
+import { View } from 'react-native';
 import _ from 'lodash';
 
 export const AddAuthChannelScreen: React.FC<
@@ -39,7 +40,7 @@ export const AddAuthChannelScreen: React.FC<
       style={{ flex: 1 }}
     >
       <KeyboardAwareScrollView
-        style={[globalStyles.pH16]}
+        style={[globalStyles.pH12]}
         contentContainerStyle={[
           globalStyles.flexColAlCenterJcSpaceArnd,
           globalStyles.gap24,
@@ -54,7 +55,7 @@ export const AddAuthChannelScreen: React.FC<
         >
           <Text
             style={[
-              globalStyles.poppinSemiBold16,
+              globalStyles.ttHovesDemiBold16,
               { color: colors['lightTheme'].textPrimary },
             ]}
           >
@@ -62,7 +63,7 @@ export const AddAuthChannelScreen: React.FC<
           </Text>
           <Text
             style={[
-              globalStyles.poppinSemiBold16,
+              globalStyles.ttHovesDemiBold16,
               { color: colors['lightTheme'].textPrimary },
               globalStyles.mT40,
             ]}
@@ -71,7 +72,7 @@ export const AddAuthChannelScreen: React.FC<
           </Text>
           <Text
             style={[
-              globalStyles.poppinRegular12,
+              globalStyles.ttHovesRegular10,
               { color: colors['lightTheme'].textPrimary },
               globalStyles.textAlignCenter,
             ]}

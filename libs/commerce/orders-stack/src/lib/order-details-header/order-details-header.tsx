@@ -33,17 +33,20 @@ import {
   OrderStatusEnum,
   updateSearchKey,
   useGetLoggedInUserType,
+
 } from '@zonofi/seller-rtk-store';
 import { Hoverable } from 'react-native-web-hover';
 import { ConfirmOrderButton } from '../confirm-order-button/confirm-order-button';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { getConfigValue, getFormattedAmount } from '@zonofi/common';
+import OrderDownloadButton from '../orders-list/order-download-button';
 
 /* eslint-disable-next-line */
 
 interface poFileDetails {
   importSource: string;
   documentDate: string;
+  userType: string;
 }
 export interface OrderDetailsHeaderProps {
   value?: string;
@@ -51,7 +54,7 @@ export interface OrderDetailsHeaderProps {
   goBack: () => void;
   status?: string;
   onSubmit?: () => void;
-  onDownload?: () => void;
+  onDownload?: (type: string) => void;
   onPoFileDownload?: () => void;
   isDownloading?: boolean;
   invoices?: { id: string; invoiceNumber: string }[];
@@ -612,6 +615,7 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
             {(loggedInUserType === 'cfa' ||
               loggedInUserType === 'principal' ||
               loggedInUserType === 'sales') &&
+              poFileDetails?.userType !== 'Sales' &&
               showNotifyBtn &&
               isZonoDigital && (
                 <button
@@ -661,9 +665,9 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
               <ActivityIndicator color={theme?.text.primary} size={20} />
             )}
             <TouchableOpacity disabled={isDownloading}>
-              <DownloadButton
+              <OrderDownloadButton
                 invoices={invoices}
-                onSubmit={() => onDownload && onDownload()}
+                onSubmit={(type: string) => onDownload && onDownload(type)}
                 id={0}
               />
             </TouchableOpacity>

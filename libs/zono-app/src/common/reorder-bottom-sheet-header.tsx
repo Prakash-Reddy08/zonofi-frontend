@@ -1,4 +1,4 @@
-import { Text, TouchableOpacity, View } from 'react-native';
+import { TouchableOpacity, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { Strings } from '../constants';
 import { AnimatedSearchBar } from './animated-search-bar';
@@ -8,6 +8,7 @@ import {
   updateReOrderProductList,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
+import { Text } from './text';
 
 interface ReorderHeaderProps {
   handleCloseModalPress: () => void;

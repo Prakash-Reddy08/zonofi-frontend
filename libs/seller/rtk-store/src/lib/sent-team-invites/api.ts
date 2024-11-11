@@ -20,6 +20,8 @@ import {
   TeamMembersRequest,
   teamsSearchResponse,
   teamsSearchRequest,
+  GetTeamMemberDetailRequest,
+  GetTeamMemberDetailResponse,
 } from './model';
 import { sentTeamInvitesSlice } from './slice';
 
@@ -31,13 +33,12 @@ export const sentTeamsInvitesApi = Api.injectEndpoints({
       TeamMembersRequest
     >({
       query: (args) => ({
-        url: `teams/list/${
-          args.workspaceId
-        }?includeTeamCustomersMapping=${true}&&includePendingInvites=${
+        url: `hub/orgs/api/team/list?includeTeamCustomersMapping=${true}&&includePendingInvites=${
           args.includePendingInvites !== undefined
             ? args.includePendingInvites
             : true
         }`,
+        params: { ...(args.searchKey ? { searchKey: args.searchKey } : {}), sellerWorkspaceId: args.workspaceId },
         method: 'GET',
       }),
       providesTags: ['TeamInvites', 'teamMemberList'],
@@ -216,6 +217,17 @@ export const sentTeamsInvitesApi = Api.injectEndpoints({
       },
       invalidatesTags: ['TeamInvites'],
     }),
+    getTeamMemberDetail: builder.query<
+      GetTeamMemberDetailResponse,
+      GetTeamMemberDetailRequest
+    >({
+      query(arg) {
+        return {
+          url: `hub/orgs/api/team/details/${arg.sellerWorkspaceId}?teamMemberId=${arg.teamMemberId}&sellerWorkspaceId=${arg.sellerWorkspaceId}`,
+          method: 'get',
+        };
+      },
+    }),
   }),
   overrideExisting: true,
 });
@@ -238,4 +250,5 @@ export const {
   useUpdateTeamEmailMutation,
   useUpdateTeamMobileMutation,
   useLazyTeamsSearchQuery,
+  useLazyGetTeamMemberDetailQuery,
 } = sentTeamsInvitesApi;

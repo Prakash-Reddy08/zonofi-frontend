@@ -2,7 +2,7 @@ import {
   DrawerContentComponentProps,
   DrawerContentScrollView,
 } from '@react-navigation/drawer';
-import { Text, TouchableOpacity, View } from 'react-native';
+import { TouchableOpacity, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Strings } from '../constants';
@@ -16,12 +16,10 @@ import {
   useAppSelector,
   useLazyGetCustomerSummaryQuery,
 } from '@zonofi/seller-rtk-store';
-import { Avatar } from '../common';
+import { Avatar, Text } from '../common';
 import _ from 'lodash';
 import React from 'react';
 import { PoweredBy } from '../auth-stack';
-import UltimateConfig from 'react-native-ultimate-config';
-import { AppName } from '../types';
 
 interface SideDrawerProps {
   props: DrawerContentComponentProps;
@@ -63,7 +61,7 @@ export const SideDrawer: React.FC<SideDrawerProps> = ({ props }) => {
         >
           <Text
             style={[
-              globalStyles.poppinSemiBold18,
+              globalStyles.ttHovesDemiBold18,
               { color: colors['lightTheme'].textPrimary },
             ]}
           >
@@ -108,7 +106,7 @@ export const SideDrawer: React.FC<SideDrawerProps> = ({ props }) => {
             <View style={[globalStyles.flexColumn]}>
               <Text
                 style={[
-                  globalStyles.poppinMedium16,
+                  globalStyles.ttHovesMedium16,
                   { color: colors['lightTheme'].textPrimary },
                 ]}
               >
@@ -117,7 +115,7 @@ export const SideDrawer: React.FC<SideDrawerProps> = ({ props }) => {
               {customerSummaryResponse.isSuccess && (
                 <Text
                   style={[
-                    globalStyles.poppinMedium12,
+                    globalStyles.ttHovesMedium12,
                     { color: colors['lightTheme'].grey87Opacity },
                   ]}
                 >
@@ -137,17 +135,10 @@ export const SideDrawer: React.FC<SideDrawerProps> = ({ props }) => {
           globalStyles.mB8,
         ]}
       >
-        <PoweredBy
-          textStyle={[
-            UltimateConfig.APP === AppName.PHARMCONNECT
-              ? globalStyles.poppinMedium16
-              : globalStyles.poppinRegular10,
-            { color: colors['lightTheme'].textPrimary },
-          ]}
-        />
+        <PoweredBy />
         <Text
           style={[
-            globalStyles.poppinRegular14,
+            globalStyles.ttHovesRegular14,
             { color: colors['lightTheme'].textPrimary },
           ]}
         >

@@ -1,8 +1,9 @@
 import React from 'react';
 import { colors, globalStyles } from '../styles';
 import Icon from 'react-native-easy-icon';
-import { Text, TouchableOpacity, View } from 'react-native';
+import { TouchableOpacity } from 'react-native';
 import { dispatch, updateSearchKey } from '@zonofi/seller-rtk-store';
+import { Text } from './text';
 
 interface SearchListItemProps {
   searchedKey: string;
@@ -40,7 +41,7 @@ const SearchListItem = ({
       />
       <Text
         style={[
-          globalStyles.poppinMedium16,
+          globalStyles.ttHovesMedium16,
           globalStyles.mL8,
           { color: colors['lightTheme'].grey },
         ]}

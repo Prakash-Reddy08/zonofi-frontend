@@ -15,6 +15,7 @@ import {
 import _ from 'lodash';
 import moment from 'moment';
 import { getCalculatedAmount } from '@zonofi/common';
+import { InviteUserType } from '../types';
 
 /* eslint-disable-next-line */
 export interface LedgerInfoScrollProps {}
@@ -36,8 +37,13 @@ export const LedgerInfoScroll: React.FC<LedgerInfoScrollProps> = () => {
     useGetCustomerInvoicesMutation();
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const isDistributorFlow = useAppSelector(getIsDistributorFlow);
-  const isPrincipal = useGetLoggedInUserType() === 'principal';
-  const isConditionTrue = isDistributorFlow && isPrincipal;
+  const loggedInUserType = useGetLoggedInUserType();
+
+  const isPrincipalOrIsCfa =
+    loggedInUserType === InviteUserType.PRINCIPAL ||
+    loggedInUserType === InviteUserType.CFA_LOWER;
+
+  const isConditionTrue = isDistributorFlow && isPrincipalOrIsCfa;
   const getFormattedString = (value: number) => {
     return isNaN(Math.abs(value)) ? '0 ' : Math.abs(value).toString();
   };
@@ -61,7 +67,7 @@ export const LedgerInfoScroll: React.FC<LedgerInfoScrollProps> = () => {
         debitAmount: customer?.totalDebit || 0,
         closingBalance: customer?.closingBalance || 0,
         creditLimit: customer?.creditLimit || 0,
-        outStandingBalance: customer.outStandingBalance || 0,
+        outStandingBalance: customer?.outStandingBalance || 0,
       });
     }
   }, [summaryResponse]);
@@ -105,7 +111,7 @@ export const LedgerInfoScroll: React.FC<LedgerInfoScrollProps> = () => {
           isConditionTrue ? data?.creditAmount : data?.debitAmount
         )
       ),
-      subTextColor: colors['lightTheme'].cashyGreen,
+      subTextColor: colors['lightTheme'].seaGreen,
     },
     {
       Icon: <SVGS.OpeningBalance />,
@@ -124,8 +130,8 @@ export const LedgerInfoScroll: React.FC<LedgerInfoScrollProps> = () => {
       <View
         style={[
           globalStyles.pV10,
-          globalStyles.mR12,
-          globalStyles.mL4,
+          globalStyles.mR16,
+          globalStyles.mL8,
           globalStyles.flexRow,
         ]}
       >

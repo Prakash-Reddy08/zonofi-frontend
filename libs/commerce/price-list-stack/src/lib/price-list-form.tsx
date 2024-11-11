@@ -1,34 +1,22 @@
-import React, { useContext, useEffect, useMemo, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import './list.scss';
-import { InputText, Strings, ThemeContext, colors } from '@zonofi/shared';
+import { InputText, SHARED_SVGS, Strings, ThemeContext, colors } from '@zonofi/shared';
 import MultiInputDropDwon from './multi-input-drop-down';
 import DatePickers from './date-picker';
 import dayjs from 'dayjs';
 import {
-  CriteriaEnum,
-  dispatch,
-  updatePriceListFormData,
-  addCfaCustomerId,
   useAppSelector,
   useLazyGetAllLocationsQuery,
   useLazyGetCustomerListSearchQuery,
-  getPriceListFormData,
   useLazyValidatePriceListQuery,
-  getEditPriceListDetails,
   getWorkspaceId,
   useLazyPincodeQuery,
+  PriceListState,
 } from '@zonofi/seller-rtk-store';
 import { Radio } from '@mui/material';
 import moment from 'moment';
-import _ from 'lodash';
-import { SVGS } from '@zonofi/seller-components';
+import { useSearchParams } from 'react-router-dom';
 
-interface FormDetails {
-  name: string;
-  code: string;
-  startDate?: string | null;
-  endDate?: string | null;
-}
 interface Option {
   name: string;
   id: string;
@@ -37,24 +25,16 @@ interface Option {
 const MaxInputName = 40;
 
 interface PriceListFormProps {
-  isCodeExist?: (val: boolean) => void;
+  priceListData: PriceListState;
+  onChange: (key: string, val: any) => any;
 }
 
-export const PriceListForm = (props: PriceListFormProps) => {
-  const initialState: FormDetails = useMemo(() => {
-    return { name: '', code: '', startDate: '', endDate: '' };
-  }, []);
-  const [details, setDetails] = useState<FormDetails>(initialState);
-  const [countName, setCountName] = useState(0);
-
-  // CFA and Customer value configration
-  const [cfaValue, setCfaValue] = useState<Option[]>([]);
-  const [customerValue, setCustomerValue] = useState<Option[]>([]);
-  const [pincodeValue, setPincodeValue] = useState<Option[]>([]);
-
-  //Date Configration
-  const [dateSelcted, setDateSelected] = useState('activateToday');
-
+export const PriceListForm: React.FC<PriceListFormProps> = ({
+  priceListData,
+  onChange,
+}) => {
+  const [params] = useSearchParams();
+  const updatePriceList = params?.get('updatePriceList');
   // DropDown options for CFA and Customer
   const [cfaOptions, setCfaOptions] = useState<Option[]>([]);
   const [customerOptions, setCustomerOption] = useState<any>([]);
@@ -74,21 +54,17 @@ export const PriceListForm = (props: PriceListFormProps) => {
   const [customerRequest, customerRes] = useLazyGetCustomerListSearchQuery();
   const selectedPrincipal = useAppSelector(getWorkspaceId);
 
-  const formDetails = useAppSelector(getPriceListFormData);
   const [validatePriceListReq, validatePriceListRes] =
     useLazyValidatePriceListQuery();
 
-  const editPriceListData = useAppSelector(getEditPriceListDetails);
-  const { priceList } = editPriceListData;
-
   useEffect(() => {
-    if (!priceList[0]?.code && formDetails.code !== '') {
+    if (priceListData?.code !== '' && !updatePriceList) {
       validatePriceListReq({
         sellerWorkspaceId: selectedPrincipal,
-        priceListCode: parseInt(formDetails.code),
+        priceListCode: priceListData?.code,
       });
     }
-  }, [formDetails.code, selectedPrincipal, validatePriceListReq]);
+  }, [priceListData?.code]);
 
   useEffect(() => {
     if (validatePriceListRes.isError) {
@@ -105,24 +81,6 @@ export const PriceListForm = (props: PriceListFormProps) => {
     }
   }, [validatePriceListRes]);
 
-  // onChange method for inputs
-  const onInputChange = (
-    e: React.ChangeEvent<HTMLTextAreaElement | HTMLInputElement>
-  ) => {
-    if (e.target.value.length > MaxInputName && e.target.name === 'name') {
-      return;
-    }
-    if (e.target.name === 'name') {
-      setCountName(e.target.value.length);
-    }
-    setDetails((prevState) => {
-      return {
-        ...prevState,
-        [e.target.name]: e.target.value,
-      };
-    });
-  };
-
   //setting the option list for pincode
   useEffect(() => {
     if (pincodeRes.isSuccess) {
@@ -134,60 +92,40 @@ export const PriceListForm = (props: PriceListFormProps) => {
     }
   }, [pincodeRes]);
 
+  function getUpdatePriceListValue() {
+    const urlParams = new URLSearchParams(window.location.search);
+    return urlParams.get('updatePriceList');
+  }
+
   // Api call for the CFA and Customer
   useEffect(() => {
     getPincodeReq({ workspaceId: selectedPrincipal });
     cfaRequest({ workspaceId: selectedPrincipal });
     customerRequest({ workspaceId: selectedPrincipal });
 
-    if (priceList) {
-      setDetails({
-        code: priceList[0]?.code,
-        name: priceList[0]?.name,
-        startDate: priceList[0]?.startDate ?? '',
-        endDate: priceList[0]?.endDate ?? '',
-      });
-      const getCfaArr = Array.isArray(priceList[0]?.cfas)
-        ? priceList[0]?.cfas.map((item) => ({
-            id: item.cfaId,
-            name: item.cfaName,
-          }))
-        : [];
-      const getCustomerArr = Array.isArray(priceList[0]?.customers)
-        ? priceList[0]?.customers.map((item) => ({
-            id: item.customerId,
-            name: item.customerName,
-          }))
-        : [];
-      setCfaValue(getCfaArr);
-      setCustomerValue(getCustomerArr);
-      dispatch(
-        addCfaCustomerId({
-          cfaIds: getCfaArr.map((item) => item.id),
-          customerIds: getCustomerArr.map((item) => item.id),
-          cfaName: getCfaArr.map((item) => item.name),
-          customerName: getCustomerArr.map((item) => item.name),
-        })
-      );
+    if (getUpdatePriceListValue() === 'true') {
+      onChange('dateSelected', 'activateEndStart');
     }
   }, []);
 
+  const cfaIds = priceListData?.cfaValue.map((cfa) => cfa.id);
+  const pincodeData = priceListData?.pincodeValue?.map(
+    (pincode) => pincode.name
+  );
+
   // Api call for the customer based on the pincode
   useEffect(() => {
-    const pincodeData = pincodeValue.map((pincode) => pincode.name);
     cfaRequest({ workspaceId: selectedPrincipal, pinCodes: pincodeData });
-    customerRequest({ workspaceId: selectedPrincipal, pinCodes: pincodeData });
-  }, [pincodeValue]);
+  }, [priceListData?.pincodeValue]);
 
   // Api call for the customer based on the CFA id
   useEffect(() => {
-    const cfaIds = cfaValue.map((cfa) => cfa.id);
-
     customerRequest({
       workspaceId: selectedPrincipal,
-      cfaIds: cfaIds,
+      cfaIds: cfaIds || [],
+      pinCodes: pincodeData || [],
     });
-  }, [cfaValue]);
+  }, [priceListData?.cfaValue, priceListData?.pincodeValue]);
 
   // seeting the option list for CFA
   useEffect(() => {
@@ -229,56 +167,17 @@ export const PriceListForm = (props: PriceListFormProps) => {
           fontSize: '14px',
         }}
       >
-        {countName}/{MaxInputName}
+        {priceListData?.name?.length}/{MaxInputName}
       </span>
     );
   }
 
-  useEffect(() => {
-    dispatch(
-      addCfaCustomerId({
-        cfaIds: cfaValue.map((item: Option) => item.id) || [],
-        customerIds: customerValue.map((item) => item.id) || [],
-        pincode: pincodeValue.map((item) => item.name) || [],
-        cfaName: cfaValue.map((item: Option) => item.name),
-        customerName: customerValue.map((item: Option) => item.name),
-      })
-    );
-  }, [cfaValue, customerValue, pincodeValue]);
-
-  useEffect(() => {
-    dispatch(
-      updatePriceListFormData({
-        name: details.name,
-        code: details.code,
-        criteria: CriteriaEnum.CFA,
-        type: 'manual',
-        startDate:
-          details.endDate && !details.startDate
-            ? moment().format('YYYY-MM-DD')
-            : details.startDate || '',
-        endDate: details.endDate || '',
-        codeErr: validateCode.err,
-      })
-    );
-  }, [details, validateCode.err]);
-
   const onDateChange = (name: string, val: any) => {
     const date = dayjs(val).format('YYYY-MM-DD');
-    setDetails((prevState) => {
-      return {
-        ...prevState,
-        [name]: date,
-      };
-    });
-    if (name === 'startDate' && !_.isEmpty(details.endDate)) {
-      setDetails((prevState) => {
-        return {
-          ...prevState,
-          ['endDate']: date,
-        };
-      });
+    if (priceListData.dateSelected === 'activateToday') {
+      onChange('startDate', moment().format('YYYY-MM-DD'));
     }
+    onChange(name, date);
   };
 
   return (
@@ -301,31 +200,38 @@ export const PriceListForm = (props: PriceListFormProps) => {
         <div className="input-section">
           <InputText
             label={'Name'}
-            value={details?.name}
+            value={priceListData?.name}
             textFeildStyleProps={{ width: '350px' }}
             required={true}
             name={'name'}
-            onChange={() => {}}
+            placeholder="Enter name"
+            onBlur={() => {}}
             endAdornment={endAdornment()}
             inputFieldProps={{
               name: 'name',
               maxLength: MaxInputName,
               onChange: (e) => {
-                onInputChange(e);
+                if (e.target.value.length > MaxInputName) {
+                  return;
+                }
+                onChange('name', e?.target?.value);
               },
-              disabled: priceList[0]?.name ? true : false,
+              style: { textTransform: 'capitalize' },
+              disabled: priceListData?.id ? true : false,
             }}
           />
           <InputText
             label={'Code'}
-            value={details?.code}
+            value={priceListData?.code}
             required={true}
             name={'code'}
+            placeholder="Enter code"
             error={validateCode.err}
             inputFieldProps={{
-              disabled: priceList[0]?.code ? true : false,
+              style: { textTransform: 'uppercase' },
+              disabled: priceListData?.id ? true : false,
             }}
-            onChange={(e) => onInputChange(e)}
+            onBlur={(e) => onChange('code', e)}
             helperText={
               validateCode.err ? validateCode.msg : 'Provide Unique Code'
             }
@@ -371,32 +277,56 @@ export const PriceListForm = (props: PriceListFormProps) => {
       <div className="multi-drop-down">
         <MultiInputDropDwon
           title="Pincode"
-          placeholder={pincodeValue.length === 0 ? 'Search Pincode' : ''}
-          value={pincodeValue}
-          onSelectValue={(val) => setPincodeValue(val)}
+          placeholder={
+            priceListData?.pincodeValue?.length === 0 ? 'Search Pincode' : ''
+          }
+          value={priceListData?.pincodeValue}
+          onSelectValue={(val) => {
+            onChange('pincodeValue', val);
+            onChange('pincode', val?.map((item: Option) => item?.name) || []);
+          }}
           options={pinCodeOptions}
           setAvatar={
             <img
               alt="location"
-              src={SVGS.Location}
-              width={'16px'}
-              height={'16px'}
+              src={SHARED_SVGS.LocationIcon}
+              width={'24px'}
+              height={'24px'}
             />
           }
         />
         <MultiInputDropDwon
           title="CFAs Selection"
-          placeholder={cfaValue.length === 0 ? 'Search CFA' : ''}
-          value={cfaValue}
-          onSelectValue={(val) => setCfaValue(val)}
+          placeholder={
+            priceListData?.cfaValue?.length === 0 ? 'Search CFA' : ''
+          }
+          value={priceListData?.cfaValue}
+          onSelectValue={(val) => {
+            console.log('val: ', val);
+            onChange('cfaValue', val);
+            onChange('cfaIds', val?.map((item: Option) => item?.id) || []);
+            onChange(
+              'cfaName',
+              val?.map((item: Option) => item?.name)
+            );
+          }}
           options={cfaOptions}
         />
         <MultiInputDropDwon
           title="Customers Selection"
-          placeholder={customerValue.length === 0 ? 'Search Customers' : ''}
+          placeholder={
+            priceListData?.customerValue?.length === 0 ? 'Search Customers' : ''
+          }
           options={customerOptions}
-          value={customerValue}
-          onSelectValue={(val) => setCustomerValue(val)}
+          value={priceListData?.customerValue}
+          onSelectValue={(val) => {
+            onChange('customerValue', val);
+            onChange('customerIds', val?.map((item: Option) => item?.id) || []);
+            onChange(
+              'customerName',
+              val?.map((item: Option) => item?.name)
+            );
+          }}
         />
       </div>
       <div className="divider" />
@@ -415,14 +345,16 @@ export const PriceListForm = (props: PriceListFormProps) => {
           <div>
             <Radio
               size="small"
-              checked={dateSelcted === 'activateToday'}
+              checked={priceListData?.dateSelected === 'activateToday'}
               value="activateToday"
-              onChange={(e) => setDateSelected(e.target.value)}
+              onChange={(e) => onChange('dateSelected', e.target.value)}
               style={{
                 padding: '0px',
                 paddingRight: '12px',
                 color: `${
-                  dateSelcted !== 'activateToday' ? '#758195' : '#32A7E8'
+                  priceListData?.dateSelected !== 'activateToday'
+                    ? '#758195'
+                    : '#32A7E8'
                 }`,
               }}
             />
@@ -440,8 +372,12 @@ export const PriceListForm = (props: PriceListFormProps) => {
             label={'End Date'}
             disablePast={true}
             placeholder="Select date"
-            value={dateSelcted !== 'activateToday'? '' : formDetails.endDate}
-            disabled={dateSelcted !== 'activateToday'}
+            value={
+              priceListData?.dateSelected !== 'activateToday'
+                ? ''
+                : priceListData?.endDate
+            }
+            disabled={priceListData?.dateSelected !== 'activateToday'}
             onChange={(val) => {
               onDateChange('endDate', val);
             }}
@@ -450,15 +386,17 @@ export const PriceListForm = (props: PriceListFormProps) => {
         <div className="date">
           <div>
             <Radio
-              checked={dateSelcted === 'activateEndStart'}
+              checked={priceListData?.dateSelected === 'activateEndStart'}
               size="small"
               value="activateEndStart"
-              onChange={(e) => setDateSelected(e.target.value)}
+              onChange={(e) => onChange('dateSelected', e.target.value)}
               style={{
                 padding: '0px',
                 paddingRight: '12px',
                 color: `${
-                  dateSelcted !== 'activateEndStart' ? '#758195' : '#32A7E8'
+                  priceListData?.dateSelected !== 'activateEndStart'
+                    ? '#758195'
+                    : '#32A7E8'
                 }`,
               }}
             />
@@ -475,18 +413,30 @@ export const PriceListForm = (props: PriceListFormProps) => {
           <div style={{ display: 'flex', gap: '16px' }}>
             <DatePickers
               label={'Start Date'}
-              value={dateSelcted !== 'activateEndStart' ? '' :formDetails.startDate}
+              value={
+                priceListData?.dateSelected !== 'activateEndStart'
+                  ? ''
+                  : priceListData?.startDate
+              }
               disablePast={true}
               placeholder="Select date"
-              disabled={dateSelcted !== 'activateEndStart'}
+              disabled={priceListData?.dateSelected !== 'activateEndStart'}
               onChange={(val) => onDateChange('startDate', val)}
             />
             <DatePickers
               label={'End Date'}
-              value={dateSelcted !== 'activateEndStart' ? '' : formDetails.endDate}
+              value={
+                priceListData?.dateSelected !== 'activateEndStart'
+                  ? ''
+                  : priceListData?.endDate
+              }
               disablePast={true}
-              minDate={details.startDate ? dayjs(details.startDate) : null}
-              disabled={dateSelcted !== 'activateEndStart'}
+              minDate={
+                priceListData?.startDate
+                  ? dayjs(priceListData?.startDate)
+                  : null
+              }
+              disabled={priceListData?.dateSelected !== 'activateEndStart'}
               placeholder="Select date"
               onChange={(val) => {
                 onDateChange('endDate', val);

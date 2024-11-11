@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Strings, ZONOAPPROUTES } from '../constants';
 import { colors, globalStyles } from '../styles';
-import { Text, View, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, StyleSheet, TouchableOpacity } from 'react-native';
 import {
   CodeField,
   Cursor,
@@ -19,6 +19,7 @@ import {
 import { OtpLockMessage } from './otp-lock';
 import { VerifyOtpButton } from './verify-otp-button';
 import { AuthErrorState, AuthState } from '../types';
+import { Text } from '../common';
 
 interface OtpCodeFieldProps {
   mfaStatus: boolean;
@@ -142,7 +143,7 @@ export const OtpCodeField: React.FC<OtpCodeFieldProps> = ({
   useEffect(() => {
     if (resendOtpResponse.isSuccess && resendOtpResponse.data) {
       if (resendOtpResponse.data.sendOtp) {
-        setOtp(resendOtpResponse?.data?.otp.toString());
+        setOtp(resendOtpResponse?.data?.otp?.toString());
         setError({
           ...error,
           errorMessage: resendOtpResponse?.data?.message,
@@ -245,7 +246,7 @@ export const OtpCodeField: React.FC<OtpCodeFieldProps> = ({
               key={index}
               onLayout={getCellOnLayoutHandler(index)}
               style={[
-                globalStyles.poppinRegular24,
+                globalStyles.ttHovesRegular24,
                 globalStyles.borderRd8,
                 {
                   color: colors['lightTheme'].textPrimary,
@@ -282,7 +283,7 @@ export const OtpCodeField: React.FC<OtpCodeFieldProps> = ({
             ) : (
               <Text
                 style={[
-                  globalStyles.poppinSemiBold14,
+                  globalStyles.ttHovesDemiBold14,
                   { color: colors['lightTheme'].darkRed },
                 ]}
               >
@@ -320,7 +321,7 @@ export const OtpCodeField: React.FC<OtpCodeFieldProps> = ({
                   setOtp('');
                 }}
                 separatorStyle={[
-                  globalStyles.poppinRegular12,
+                  globalStyles.ttHovesRegular10,
                   {
                     color: colors['lightTheme'].grey,
                     marginTop: 2,

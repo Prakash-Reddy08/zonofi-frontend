@@ -3,8 +3,8 @@ export interface CfaUpdateRequest {
   fulfillmentLocationCode: string;
   supplierName: string;
   fulfillmentAddress: string;
-  GSTNumber: string;
-  businessPan: string;
+  GSTNumber?: string;
+  businessPan?: string;
   postalCode: string;
   stateCode?: string;
   stateId?: string;
@@ -78,36 +78,41 @@ export interface CfaResponse {
 }
 
 export interface Location {
+  divisions?: DivisionDaum[];
+  name?: string;
   id: string;
   supplierName: string;
   fulfillmentLocationCode: string;
-  physicalAddress: any;
+  physicalAddress?: any;
   fulfillmentAddress: string;
-  GSTNumber: string;
-  PAN: string;
-  state: string;
+  GSTNumber?: string;
+  PAN?: string;
+  state?: string;
+  stateName?: string;
+  stateCode?: string;
   postalCode: string;
   isDefault?: boolean;
-  numberOfCustomers: number;
-  numberOfDivisions: number;
-  phone: any;
-  isActive: boolean;
-  divisionData: DivisionDaum[];
+  numberOfCustomers?: number;
+  numberOfDivisions?: number;
+  phone?: any;
+  isActive?: boolean;
+  divisionData?: DivisionDaum[];
   city?: string;
   cityName?: string;
   minOrderQty?: number;
+  cfaCode?: string;
 }
 export interface DivisionDaum {
   id: string;
   name: string;
   code: string;
-  workspaceId: string;
-  isDefault: boolean;
+  workspaceId?: string;
+  isDefault?: boolean;
   isActive: boolean;
-  createdDate: string;
-  updatedDate: string;
+  createdDate?: string;
+  updatedDate?: string;
   isAssignedToCustomer?: boolean;
-  headDivisionId: any;
+  headDivisionId?: any;
 }
 
 export interface LocationDetails {

@@ -1,7 +1,7 @@
 .threads-details-item-root {
   display: flex;
   flex-direction: column;
-  width: 100%;
+  width: 101.6%;
   padding: 16px;
 }
 
@@ -19,17 +19,19 @@
 .thread-list-item {
   height: 56px;
   padding-top: 2px;
-  padding-left: 14px;
-  width: 93%;
+  padding-left: 17px;
   display: flex;
   justify-content: space-between;
   align-items: center;
+  &:hover {
+    background-color: #e8f4fb;
+  }
 }
 
 .hr-line {
   width: 100%;
   background-color: #F1F2F4;
-  height: 1px;
+  height: 1.2px;
 }
 .add-button-container {
   height: 42px;

@@ -4,7 +4,6 @@ import { usePubNub } from 'pubnub-react';
 import uuid from 'react-native-uuid';
 import './zoey-conversation.scss';
 import {
-  MessagePayload,
   TrackEventType,
   dispatch,
   getIsScrollToBottom,
@@ -13,12 +12,11 @@ import {
   updateZoeyScreen,
   useAppSelector,
   useTrackEventMutation,
-  getCurrentChannel,
   getUserData,
   getChatActionDrawer,
   getWorkspaceId,
   getSelectedPrincipalAccount,
-  MessageType,
+  getZoeyChannel,
 } from '@zonofi/seller-rtk-store';
 import {
   PendingDraftOrders,
@@ -26,7 +24,8 @@ import {
   ChatActionSendPaymentRequest,
 } from '../zoey-pages';
 import moment from 'moment';
-import { useMessageListCore, usePublishMessage } from '@zonofi/pubnub-common';
+import { MessagePayload, MessageType } from '@zonofi/common';
+import { useMessageListCore, usePublishMessage } from '@zonofi/chats-common';
 
 export const ZoeyConversation: React.FC = () => {
   const pubnub = usePubNub();
@@ -37,27 +36,29 @@ export const ZoeyConversation: React.FC = () => {
   const [trackEventAPI] = useTrackEventMutation();
   const userDetails = useAppSelector(getUserData);
   const userId = userDetails?.id;
-  const channel_ = useAppSelector(getCurrentChannel);
-  const channelId = channel_?.id;
   const actionDrawer = useAppSelector(getChatActionDrawer);
   const workspaceId = useAppSelector(getWorkspaceId);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const sellerWorkspaceId =
     selectedPrincipal?.principalWorkspaceId || workspaceId;
+  const channelId = useAppSelector(getZoeyChannel) || `${userId}_inbound_v1`;
 
   const { timetoken } = actionDrawer;
 
   const [loadMore, setLoadMore] = useState(false);
 
   const {
-    channel,
     fetchHistory,
-    messages,
-    prevChannel,
+    messages: groupedMessages,
+    prevChannelId,
     scrolledBottom,
     setScrolledBottom,
     initMessagesLoaded,
-  } = useMessageListCore({ isZoey: true });
+  } = useMessageListCore({ channelId, isZoey: true });
+
+  const messages = Object.values(groupedMessages)
+    .flatMap((x) => x)
+    .sort((a, b) => (a.timetoken as number) - (b.timetoken as number));
 
   async function fetchMoreHistory() {
     await fetchHistory();
@@ -95,13 +96,13 @@ export const ZoeyConversation: React.FC = () => {
           email: userDetails?.email || '',
           id: userDetails?.id,
         },
-        chnType: channel_?.channelType,
+        chnType: 'zo.ai',
         _v: 2,
         data,
         text,
       };
       if (!isBot)
-        await publishMessage(channelId, message, userId).then(() => {
+        await publishMessage(channelId, message).then(() => {
           const messageTypeEventTypeConfig = {
             [MessageType.PRICE_LIST?.toString()]:
               TrackEventType.SEND_PRICE_ENQUIRY,
@@ -186,10 +187,10 @@ export const ZoeyConversation: React.FC = () => {
       dispatch(updateScrollToBottom(false));
     }
     if (!scrolledBottom) return;
-    if (prevChannel !== channel) {
+    if (prevChannelId !== channelId) {
       scrollToBottom();
     }
-  }, [channel, newMessageSent, prevChannel, scrolledBottom]);
+  }, [channelId, newMessageSent, prevChannelId, scrolledBottom]);
 
   useEffect(() => {
     if (messages.length > 0 && zoeyCurrentScreen === 'welcome')
@@ -199,9 +200,9 @@ export const ZoeyConversation: React.FC = () => {
   }, [messages.length]);
 
   useEffect(() => {
-    if (!loadMore || !initMessagesLoaded?.[channel]) return;
+    if (!loadMore || !initMessagesLoaded?.[channelId]) return;
     fetchMoreHistory();
-  }, [initMessagesLoaded, channel, loadMore]);
+  }, [initMessagesLoaded, channelId, loadMore]);
 
   useEffect(() => {
     if (conversationRef.current && zoeyCurrentScreen === 'chat') {

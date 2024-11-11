@@ -1,10 +1,12 @@
-import React, { useEffect } from 'react';
-import { View, Text, TouchableOpacity, ActivityIndicator } from 'react-native';
+import React from 'react';
+import { View, TouchableOpacity } from 'react-native';
 import { colors, globalStyles } from '../styles';
-import { Avatar, SectionList } from '.';
+import { Avatar, ListShimmerLoader, SectionList } from '.';
 import Icon from 'react-native-easy-icon';
 import Animated, { SlideInDown, SlideOutDown } from 'react-native-reanimated';
-import { ACTUAL_WIDTH } from '../constants';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../constants';
+import { isEmpty } from 'lodash';
+import { Text } from './text';
 
 export interface ThreadMemberItem {
   id: string;
@@ -12,15 +14,18 @@ export interface ThreadMemberItem {
   isFirst: boolean;
   isLast: boolean;
   disabled?: boolean;
+  role?: string;
+  listBackgroundColor?: string;
 }
 
 interface ThreadMemberProps {
-  selectedIds: string[];
+  selectedIds?: string[];
   onItemPress: (val: string, name: string) => void;
   showSpace?: number;
   list: { title: string; data: ThreadMemberItem[] }[];
   onListEnd?: () => void;
   searchLoader?: boolean;
+  listBackgroundColor?: string;
 }
 
 interface RenderItemProps {
@@ -28,17 +33,17 @@ interface RenderItemProps {
 }
 
 export const ThreadMemberList: React.FC<ThreadMemberProps> = React.memo(
-  ({ showSpace, selectedIds, onItemPress, list, onListEnd, searchLoader }) => {
-    const [loading, setLoading] = React.useState(true);
-
-    useEffect(() => {
-      setTimeout(() => {
-        setLoading(false);
-      }, 1000);
-    }, []);
-
+  ({
+    showSpace,
+    selectedIds,
+    onItemPress,
+    list,
+    onListEnd,
+    searchLoader,
+    listBackgroundColor,
+  }) => {
     const RenderItem: React.FC<RenderItemProps> = ({ item }) => {
-      const { id, name, isFirst, isLast, disabled } = item;
+      const { id, name, isFirst, isLast, disabled, role } = item;
       const selected = selectedIds.includes(id);
       return (
         <>
@@ -54,7 +59,14 @@ export const ThreadMemberList: React.FC<ThreadMemberProps> = React.memo(
                 globalStyles.pV16,
                 isFirst && globalStyles.borderRdTop16,
                 isLast && globalStyles.bottomBorderR16,
-                { backgroundColor: colors['lightTheme'].white },
+                {
+                  backgroundColor: colors['lightTheme'].white,
+                  borderColor: colors['lightTheme'].cloudedPearl,
+                  borderLeftWidth: 1,
+                  borderRightWidth: 1,
+                  borderTopWidth: isFirst ? 1 : 0,
+                  borderBottomWidth: isLast ? 1 : 0,
+                },
               ]}
             >
               <Avatar
@@ -72,14 +84,26 @@ export const ThreadMemberList: React.FC<ThreadMemberProps> = React.memo(
                   globalStyles.pR18,
                 ]}
               >
-                <Text
-                  style={[
-                    globalStyles.ttHovesMedium16,
-                    { color: colors['lightTheme'].primaryTextBlack },
-                  ]}
-                >
-                  {name}
-                </Text>
+                <View>
+                  <Text
+                    style={[
+                      globalStyles.ttHovesMedium16,
+                      { color: colors['lightTheme'].primaryTextBlack },
+                    ]}
+                  >
+                    {name}
+                  </Text>
+                  {!isEmpty(role) && (
+                    <Text
+                      style={[
+                        globalStyles.ttHovesMedium12,
+                        { color: colors['lightTheme'].textPrimaryGrey },
+                      ]}
+                    >
+                      {role}
+                    </Text>
+                  )}
+                </View>
                 <Icon
                   type="ionicon"
                   name={selected ? 'checkmark-circle' : 'ellipse-outline'}
@@ -106,15 +130,18 @@ export const ThreadMemberList: React.FC<ThreadMemberProps> = React.memo(
         exiting={SlideOutDown.duration(300)}
         style={[
           globalStyles.flex1,
-          globalStyles.pH16,
-          { backgroundColor: colors['lightTheme'].cloudedPearl },
+          globalStyles.pH12,
+          {
+            backgroundColor:
+              listBackgroundColor || colors['lightTheme'].cloudedPearl,
+          },
         ]}
       >
-        {searchLoader || loading ? (
-          <ActivityIndicator
-            size={'large'}
-            color={colors['lightTheme'].secondaryTextBlack}
-            style={[globalStyles.mT20]}
+        {searchLoader ? (
+          <ListShimmerLoader
+            paddingTop={10}
+            height={ACTUAL_HEIGHT * 0.09}
+            width={ACTUAL_WIDTH * 0.9}
           />
         ) : (
           <SectionList
@@ -123,13 +150,15 @@ export const ThreadMemberList: React.FC<ThreadMemberProps> = React.memo(
             onEndReached={onListEnd}
             estimatedItemSize={70}
             onEndReachedThreshold={0.7}
+            keyboardShouldPersistTaps="handled"
             renderTitle={(title) => {
               return (
                 <Text
                   style={[
                     globalStyles.ttHovesDemiBold12,
-                    globalStyles.mT20,
+                    globalStyles.mT16,
                     globalStyles.mB12,
+                    globalStyles.letterSpaceOneAndtwoTenth,
                     { color: colors['lightTheme'].secondaryBlack },
                   ]}
                 >
@@ -143,30 +172,17 @@ export const ThreadMemberList: React.FC<ThreadMemberProps> = React.memo(
                   <RenderItem item={item} />
                   {!item?.isLast && (
                     <View
-                      style={{
-                        flexDirection: 'row',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        alignSelf: 'center',
-                      }}
+                      style={[
+                        globalStyles.flexRowAlCenterJcCenter,
+                        globalStyles.alignSelfCenter,
+                      ]}
                     >
                       <View
                         style={[
                           globalStyles.height1,
                           globalStyles.alignSelfFlexStart,
                           {
-                            width: ACTUAL_WIDTH / 3.8,
-                            backgroundColor: colors['lightTheme'].white,
-                          },
-                        ]}
-                      />
-                      <View
-                        style={[
-                          globalStyles.height1,
-                          globalStyles.alignSelfFlexStart,
-                          {
-                            width: ACTUAL_WIDTH / 1.2,
-                            backgroundColor: colors['lightTheme'].grey50Opacity,
+                            backgroundColor: colors['lightTheme'].grey75Opacity,
                           },
                         ]}
                       />

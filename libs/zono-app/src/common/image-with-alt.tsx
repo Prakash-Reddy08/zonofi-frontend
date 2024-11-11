@@ -1,13 +1,13 @@
 import {
   ImageProps,
   Image,
-  Text,
   NativeSyntheticEvent,
   ImageErrorEventData,
 } from 'react-native';
 import { useState } from 'react';
 import { SVGS } from '../assets';
 import { colors, globalStyles } from '../styles';
+import { Text } from './text';
 
 export const ImageWithAlt: React.FC<ImageProps> = (props) => {
   const [showAltText, setShowAltText] = useState(false);
@@ -30,8 +30,9 @@ export const ImageWithAlt: React.FC<ImageProps> = (props) => {
     >
       <SVGS.MsgImage
         // @ts-ignore
-        height={16}
-        width={16}
+        height={20}
+        width={20}
+        style={{ color: colors['lightTheme'].grey90Opacity }}
       />
       {alt}
     </Text>

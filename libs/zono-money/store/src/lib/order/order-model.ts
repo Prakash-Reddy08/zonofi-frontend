@@ -10,6 +10,7 @@ export interface OrderDetailsRequestBody {
   includeCustomer: boolean;
   includePromotions: boolean;
   customerId: string;
+  includePromotionData: boolean;
 }
 
 export interface OrderDetailsResponse {
@@ -64,14 +65,21 @@ export interface OrderInvoiceSummary {
   totalItems?: number;
 }
 
+export type DiscountType = 'percent' | 'direct';
+
+export interface LineDiscount {
+  discount: string;
+  discountType: DiscountType;
+}
+
 export interface OrderLine {
   poFileLineId?: string;
   packSize?: number;
   uploadedProductName?: string;
   uploadedQty?: number;
   sequence?: string | number;
-  createdAt: string;
-  updatedAt: string;
+  createdAt?: string;
+  updatedAt?: string;
   initialListPrice?: string;
   listPrice?: string;
   listPriceIncludesTax?: boolean;
@@ -80,8 +88,8 @@ export interface OrderLine {
   minOrderQty?: number;
   erpOrderNumber?: string;
   orderId: number;
-  unitPrice: string;
-  unitPriceWithTax: string;
+  unitPrice?: string;
+  unitPriceWithTax?: string;
   discountedUnitPrice?: string;
   discountedUnitPriceWithTax?: string;
   proratedUnitPrice?: string;
@@ -99,18 +107,19 @@ export interface OrderLine {
   proratedLinePriceWithTax?: string;
   proratedLineTax?: string;
   isDeleted?: boolean;
-  id: number;
+  id?: number;
   refundId?: null;
   customFields?: CustomFields;
   productVariant: OrderProduct;
-  unitPriceWithTaxChangeSinceAdded: number;
-  totalLi: number;
-  discounts: any[];
-  taxLines: TaxLine[];
-  promotionIds: number[];
-  promotionNames: string[];
-  adjustedPrice: string;
-  invoiceLineSummary: InvoiceLineSummary;
+  unitPriceWithTaxChangeSinceAdded?: number;
+  totalLi?: number;
+  discounts?: any[];
+  taxLines?: TaxLine[];
+  promotionIds?: number[];
+  promotionNames?: string[];
+  adjustedPrice?: string;
+  invoiceLineSummary?: InvoiceLineSummary;
+  lineDiscount?: LineDiscount;
 }
 
 export interface CustomFields {
@@ -134,10 +143,74 @@ export interface TaxLine {
   taxCode: string;
 }
 
+export interface PoProduct {
+  sku: string | number;
+  MOQ?: number;
+  description?: string;
+  name: string;
+  packSize?: number;
+  productVariantId?: number;
+  dtProductName?: string;
+}
+
+export interface POLineData {
+  id: string;
+  divisionName: string;
+  creditLimit?: number;
+  proratedLinePrice: string;
+  proratedLinePriceWithTax: string;
+  status: string;
+  orderLineId: number;
+  productVariantId: number;
+  linePrice: string;
+  linePriceWithTax: string;
+  discountedLinePrice: string;
+  discountedLinePriceWithTax: string;
+  unitPrice: number;
+  CFA: string;
+  quantity: number;
+  divisionId: string;
+  orderId: number;
+  product?: PoProduct;
+  promotionId: number;
+  headDivisionId?: string;
+  headDivisionName?: string;
+  refOrderNumber: string;
+  CFAId: string;
+  modeOfOrder: string;
+  schemeType: string;
+  discountedUnitPrice: number;
+  uploadedQty?: number;
+  taxCategory?: string;
+  errorMessage?: string;
+  poFileId?: string;
+}
+
 export interface PoFile {
   id: string;
   poNumber: null;
   importSource: string;
+  number: string;
+  uploadedDate: string;
+  skuCount: number;
+  totalItemsCount: number;
+  subTotal: string;
+  subTotalWithTax: string;
+  customerName?: string;
+  taxAmount: string;
+  discount: string;
+  total: string;
+  totalWithTax: number;
+  proratedPrice: string;
+  proratedPriceWithTax: number;
+  status: string;
+  lines?: POLineData[];
+  orderState?: string;
+  createdBy?: string;
+  customerId: string;
+  isMapped?: boolean;
+  freshdeskTicketId?: number | string | null;
+  mappedLineCount?: number | string;
 }
 
 export interface CustomFields {
@@ -173,6 +246,14 @@ export interface PoOrderDetailsResponse {
   invoiceSummary: OrderInvoiceSummary;
   showPrice: boolean;
   notifyToBuyer: boolean;
+  orderDiscount: {
+    orderId: any;
+    discount: number;
+    discountType: any;
+  };
+  customerName: string;
+  customerFirmName: string;
+  tags: any[];
 }
 
 export interface AllStatus {
@@ -244,6 +325,7 @@ export interface POLine {
   promotionNames: string[];
   adjustedPrice: string;
   invoiceLineSummary: InvoiceLineSummary;
+  lineDiscount?: LineDiscount;
 }
 
 export interface InvoiceLineSummary {
@@ -268,6 +350,7 @@ export interface TrackPODetailsRequest {
     pofileId: string;
     includeInvoice?: boolean;
     includePromotion?: boolean;
+    includePromotionData: boolean;
     includeTax?: boolean;
     includeInCartItemsOnly?: boolean;
     filter?: {
@@ -535,9 +618,16 @@ export interface EditOrderResponse {
 export interface EditOrderRequest {
   workspaceId: string;
   orderId?: string;
-  customerId: string;
-  lines: UpdatedLine[];
+  customerId?: string;
   poFileId?: string;
+  lines?: any;
+  body?: {
+    orderId?: string;
+    customerId: string;
+    lines?: UpdatedLine[];
+    poFileId?: string;
+    discount?: number;
+  };
 }
 
 export interface UpdatedLine {
@@ -545,6 +635,7 @@ export interface UpdatedLine {
   poFileLineId?: string;
   quantity: string;
   orderLineId?: number;
+  operator?: string;
 }
 
 export interface SuggestedProducts {
@@ -585,4 +676,109 @@ export interface MappingRecord {
   manualMappingResponse: string;
   status: string;
   packing: string;
+}
+
+export interface PoListOrderRequest {
+  customerId?: string;
+  pageNo?: number;
+  pageSize?: number;
+  sortBy?: string;
+  sortDirection?: string;
+  includeActiveOrders?: boolean;
+  includeInvoice?: boolean;
+  includeInvoiceLines?: boolean;
+  includeOrderInvoices?: boolean;
+  includeSummary?: boolean;
+  searchKey?: string;
+  orderState?: string[];
+  filterParams?:
+    | {
+        customerIds?: string[];
+        divisionIds?: string[];
+      }
+    | string[];
+  startDate?: string;
+  endDate?: string;
+}
+
+export interface PoListOrderResponse {
+  files: PoFile[];
+  summary: PoSummary;
+  status: string;
+  statusCode: number;
+  poFileCount: number;
+  totalRecords: number;
+  startRecord: number;
+  endRecord: number;
+}
+
+export interface PoSummary {
+  totalSKUCount: number;
+  totalOrderValue: number;
+  totalDiscount: number;
+  totalTax: number;
+  totalFreeItems?: number;
+  grossOrderNumber?: number;
+  grossOrderValue?: number;
+  totalFreeQuantity?: number;
+  totalItemsCount?: number;
+  divisions?: { id: string; name: string }[];
+  cfas?: { cfaName: string; fullFillmentLocationId: string }[];
+  orderStates?: string;
+}
+
+export interface POFileDetailsByIdRequest {
+  poFileId: string;
+  workspaceId: string;
+  params: {
+    includePromotionData: boolean;
+    sellerWorkspaceId: string;
+    customerId: string;
+  };
+}
+
+export interface POFileDetailsByIdResponse {
+  id: string;
+  number: any;
+  uploadedDate: string;
+  skuCount: number;
+  totalItemsCount: number;
+  importSource: string;
+  freshdeskTicketId: any;
+  totalWithTax: number;
+  status: string;
+  showPrice: boolean;
+  lines: {
+    id: number;
+    divisionName: string;
+    proratedLinePrice: number;
+    proratedLinePriceWithTax: number;
+    status: string;
+    orderLineId: number;
+    productVariantId: number;
+    linePrice: number;
+    linePriceWithTax: number;
+    discountedLinePrice: number;
+    discountedLinePriceWithTax: number;
+    unitPrice: number;
+    discountedUnitPrice: number;
+    CFA: string;
+    quantity: number;
+    orderId: number;
+    freeQuantity: number;
+    product: {
+      sku: string;
+      productVariantId: number;
+      MOQ: number;
+      description: string;
+      name: string;
+      packSize: number;
+    };
+    promotionId: number;
+    CFAId: string;
+    divisionId: string;
+    modeOfOrder: string;
+    taxCategory: string;
+  }[];
+  freeQuantity: number;
 }

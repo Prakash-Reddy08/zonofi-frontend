@@ -1,19 +1,7 @@
 apply plugin: "com.android.application"
-apply plugin: 'com.google.gms.google-services'
+apply plugin: "com.google.gms.google-services"
 apply plugin: "com.facebook.react"
-
-// project.ext.envConfigFiles = [
-//     devdebug: '../../environments/.env.pharma.dev',
-//     devrelease: '../../environments/.env.pharma.dev',
-//     qadebug: '../../environments/.env.pharma.qa',
-//     qarelease: '../../environments/.env.pharma.qa',
-//     uatdebug: '../../environments/.env.pharma.uat',
-//     uatrelease: '../../environments/.env.pharma.uat',
-//     proddebug: '../../environments/.env.pharma.prod',
-//     prodrelease: '../../environments/.env.pharma.prod'
-// ]
-
-// apply from: project(':react-native-config').projectDir.getPath() + "/dotenv.gradle"
+apply plugin: "newrelic"
 
 import com.android.build.OutputFile
 
@@ -109,6 +97,9 @@ android {
     ndkVersion rootProject.ext.ndkVersion
 
     compileSdkVersion rootProject.ext.compileSdkVersion
+    
+    def appName = project.config.get("APP_NAME")
+    def appLink = project.config.get("APP_LINK")
 
     namespace "com.zotok"
     defaultConfig {
@@ -120,6 +111,10 @@ android {
         resValue "string", "build_config_package", "com.zotok"
         testBuildType System.getProperty('testBuildType', 'debug')
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
+        manifestPlaceholders = [
+            APP_NAME: appName,
+            APP_LINK: appLink
+        ]
     }
 
     // splits {
@@ -168,29 +163,6 @@ android {
         }
         
     }
-    // flavorDimensions "default"
-    // productFlavors {
-    //     dev {
-    //         applicationId "com.pharmarack.pharmconnect2.dev"
-    //         minSdkVersion rootProject.ext.minSdkVersion
-    //         targetSdkVersion rootProject.ext.targetSdkVersion
-    //     }
-    //     qa {
-    //         applicationId "com.pharmarack.pharmconnect2.qa"
-    //         minSdkVersion rootProject.ext.minSdkVersion
-    //         targetSdkVersion rootProject.ext.targetSdkVersion
-    //     }
-    //     uat {
-    //         applicationId "com.pharmarack.pharmconnect2.uat"
-    //         minSdkVersion rootProject.ext.minSdkVersion
-    //         targetSdkVersion rootProject.ext.targetSdkVersion
-    //     }
-    //     prod {
-    //         applicationId "com.pharmarack.pharmconnect2"
-    //         minSdkVersion rootProject.ext.minSdkVersion
-    //         targetSdkVersion rootProject.ext.targetSdkVersion
-    //     }
-    // }
 
     // applicationVariants are e.g. debug, release
     // applicationVariants.all { variant ->
@@ -210,11 +182,13 @@ android {
 }
 
 dependencies {
-    
     androidTestImplementation('com.wix:detox:+')
     implementation 'androidx.appcompat:appcompat:1.1.0'
     implementation "com.facebook.react:react-native:+"  // From node_modules
-    
+    implementation 'com.google.mlkit:barcode-scanning:17.0.0'
+
+    implementation "org.jetbrains.kotlin:kotlin-stdlib:$rootProject.ext.kotlinVersion"
+
     // The version of react-native is set by the React Native Gradle Plugin
     implementation("com.facebook.react:react-android")
 

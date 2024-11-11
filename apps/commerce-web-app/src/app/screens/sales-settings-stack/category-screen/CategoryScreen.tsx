@@ -76,7 +76,7 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
     []
   );
 
-  const tabs = ['Products', 'Categories'];
+
 
   const [createCategory, createCategoryResponse] =
     useCreateCategoriesMutation();
@@ -119,6 +119,11 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
     title: '',
     msg: '',
   });
+
+  const tabs = [
+    { tabName: 'Products', tabIcon: '' },
+    { tabName: 'Categories', tabIcon: '' },
+  ];
 
   const [extendCategoryList, setExtendCategoryList] =
     useState<ExtendedCategory>({});

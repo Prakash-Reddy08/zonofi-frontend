@@ -1,140 +1,117 @@
-import { createSlice, createSelector, PayloadAction } from '@reduxjs/toolkit';
+import { PayloadAction, createSelector, createSlice } from '@reduxjs/toolkit';
+import { PriceListSearchResponse } from './model';
 import { RootState } from '../root';
-import { CriteriaEnum, GetPriceListItemsRsponse, PriceCondition, PriceListItem } from './model';
+import { isEmpty } from 'lodash';
+import { PriceProductListItem } from '../products';
 
-export const PRICE_LIST_KEY = 'priceListData';
+export const PRICE_LIST_FEATURE_KEY = 'priceList';
 
-export interface PriceListForm {
-  name: string;
-  code: string;
-  type: string;
-  criteria: CriteriaEnum;
-  startDate: string;
-  endDate: string;
-  codeErr?: boolean;
+export interface PriceListDataState {
+  priceListSearchData: PriceListSearchResponse;
+  savedProductIds: number[];
+  newPricesListData: PriceProductListItem[];
+  expiryDate: string;
 }
 
-export interface ModifiedList {
-  sNo: number;
-  skuCode: string;
-  productTitle: string;
-  status: string;
-  categories: string;
-  id: number;
-  sellingPrice: string;
-  isModified: boolean;
-  marginPrice: string;
-  price?: string;
-  ptr?: string;
-}
-
-export interface PriceListCfaCustomerId {
-  cfaIds: string[];
-  customerIds: string[];
-  pincode?: string[];
-  cfaName: string[];
-  customerName: string[];
-}
-
-export interface PriceListState {
-  formData: PriceListForm;
-  cfaCustomerId: PriceListCfaCustomerId;
-  modifiedList: ModifiedList[];
-  priceListItems: PriceListItem[];
-  priceConditions: PriceCondition[];
-  editPriceListDetails: GetPriceListItemsRsponse;
-}
-
-export const initialPriceListState: PriceListState = {
-  formData: {
-    name: '',
-    code: '',
-    type: '',
-    startDate: '',
-    endDate: '',
-    criteria: CriteriaEnum.CFA,
-    codeErr: false,
-  },
-  priceListItems: [],
-  priceConditions: [],
-  cfaCustomerId: {
-    cfaIds: [],
-    pincode:[],
-    customerIds: [],
-    cfaName: [],
-    customerName: []
-  },
-  modifiedList: [],
-  editPriceListDetails:{
-    priceList: [],
-    getPriceListProducts: []
-  }
+export const initialPriceListState: PriceListDataState = {
+  priceListSearchData: { products: [] },
+  savedProductIds: [],
+  newPricesListData: [],
+  expiryDate: '',
 };
 
 export const priceListSlice = createSlice({
-  name: PRICE_LIST_KEY,
+  name: PRICE_LIST_FEATURE_KEY,
   initialState: initialPriceListState,
   reducers: {
-    updatePriceListFormData(state, action: PayloadAction<PriceListForm>) {
-      state.formData.name = action.payload.name;
-      state.formData.code = action.payload.code;
-      state.formData.type = action.payload.type;
-      state.formData.startDate = action.payload.startDate;
-      state.formData.endDate = action.payload.endDate;
-      state.formData.criteria = action.payload.criteria;
-      state.formData.codeErr = action.payload.codeErr;
+    updatePriceListSearchData(
+      state,
+      action: PayloadAction<PriceListSearchResponse>
+    ) {
+      state.priceListSearchData = action.payload;
     },
-    addPriceListItems(state, action: PayloadAction<PriceListItem[]>) {
-      state.priceListItems = action.payload;
+    clearPriceListSearchData(state) {
+      state.priceListSearchData = {
+        products: [],
+      };
     },
-    addModifiedList(state, action: PayloadAction<[]>) {
-      state.modifiedList = action.payload;
+    updateProductId(state, action: PayloadAction<number>) {
+      const productId = action.payload;
+      const index = state.savedProductIds.indexOf(productId);
+
+      if (index > -1) {
+        state.savedProductIds.splice(index, 1);
+      } else {
+        state.savedProductIds.push(productId);
+      }
     },
-    updatePriceListConditions(state, action: PayloadAction<PriceCondition[]>) {
-      state.priceConditions = action.payload;
+    clearProductId(state) {
+      state.savedProductIds = [];
     },
-    addCfaCustomerId(state, action: PayloadAction<PriceListCfaCustomerId>) {
-      state.cfaCustomerId.cfaIds = action.payload.cfaIds;
-      state.cfaCustomerId.customerIds = action.payload.customerIds;
-      state.cfaCustomerId.cfaName = action.payload.cfaName;
-      state.cfaCustomerId.customerName = action.payload.customerName;
-      state.cfaCustomerId.pincode = action.payload.pincode
+    updateNewPriceData(state, action: PayloadAction<PriceProductListItem>) {
+      if (!isEmpty(action.payload)) {
+        const { productVariantId } = action.payload;
+
+        const existingIndex = state.newPricesListData.findIndex(
+          (item) => item.productVariantId === productVariantId
+        );
+
+        if (existingIndex !== -1) {
+          state.newPricesListData[existingIndex] = action.payload;
+        } else {
+          state.newPricesListData.push(action.payload);
+        }
+      }
     },
-    addEditPriceListDetails(state,action:PayloadAction<GetPriceListItemsRsponse>) {
-      state.editPriceListDetails.priceList = action.payload.priceList
-      state.editPriceListDetails.getPriceListProducts = action.payload.getPriceListProducts
-    }
+    removeNewPriceData(state, action: PayloadAction<number | undefined>) {
+      const productIdToRemove = action.payload;
+
+      if (productIdToRemove === undefined) {
+        state.newPricesListData = [];
+      } else {
+        state.newPricesListData = state.newPricesListData.filter(
+          (item) => item.productVariantId !== productIdToRemove
+        );
+      }
+    },
+    updateExpiryDate(state, action: PayloadAction<string>) {
+      state.expiryDate = action.payload;
+    },
   },
 });
 
-export const getPriceListState = (rootState: RootState): PriceListState =>
-  rootState[PRICE_LIST_KEY];
+export const priceListReducer = priceListSlice.reducer;
 
 export const {
-  updatePriceListFormData,
-  updatePriceListConditions,
-  addPriceListItems,
-  addCfaCustomerId,
-  addModifiedList,
-  addEditPriceListDetails,
+  updatePriceListSearchData,
+  updateProductId,
+  clearProductId,
+  updateNewPriceData,
+  removeNewPriceData,
+  updateExpiryDate,
+  clearPriceListSearchData,
 } = priceListSlice.actions;
 
-export const getCfaCustomerIds = createSelector(
-  getPriceListState,
-  (state) => state?.cfaCustomerId
+export const getPriceListSliceState = (
+  rootState: RootState
+): PriceListDataState => rootState[PRICE_LIST_FEATURE_KEY];
+
+export const getPriceListSearchData = createSelector(
+  getPriceListSliceState,
+  (state) => state.priceListSearchData
 );
 
-export const getPriceListFormData = createSelector(
-  getPriceListState,
-  (state) => state?.formData
+export const getSavedProductIds = createSelector(
+  getPriceListSliceState,
+  (state) => state.savedProductIds
 );
 
-export const getModifiedList = createSelector(
-  getPriceListState,
-  (state) => state.modifiedList
+export const getNewPricesListData = createSelector(
+  getPriceListSliceState,
+  (state) => state.newPricesListData
 );
 
-export const getEditPriceListDetails = createSelector(
-  getPriceListState,
-  (state) => state.editPriceListDetails
-)
+export const getExpiryDate = createSelector(
+  getPriceListSliceState,
+  (state) => state.expiryDate
+);

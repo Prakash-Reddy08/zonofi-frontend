@@ -17,7 +17,7 @@ import {
   useGetLoggedInUserType,
   useLazySearchThreadsQuery,
 } from '@zonofi/seller-rtk-store';
-import { COMMS_SVGS } from '@zonofi/communication-components';
+import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
 import { Avatar } from '@zonofi/comms-channels-stack';
 import Icon from 'react-native-easy-icon';
 import {
@@ -25,6 +25,9 @@ import {
   ThreadSearchItemProps,
   ThreadSearchView,
 } from '../thread-search-view';
+import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
+import { color } from '@mui/system';
+import { black } from 'react-native-paper/lib/typescript/styles/colors';
 
 export const ThreadsSidePanelSearch: React.FunctionComponent = () => {
   const { theme } = React.useContext(ThemeContext);
@@ -85,7 +88,7 @@ export const ThreadsSidePanelSearch: React.FunctionComponent = () => {
     firstDesc: string,
     isCustomerThread?: boolean,
     secondDesc?: string,
-    thirdDesc?: string,
+    thirdDesc?: string
   ) => {
     const exists = searchData.some((data) => data.channelId === channelId);
 
@@ -98,7 +101,7 @@ export const ThreadsSidePanelSearch: React.FunctionComponent = () => {
         thirdDesc: thirdDesc,
       });
       setSearchData(tempData);
-      if(isCustomerThread){
+      if (isCustomerThread) {
         dispatch(
           updateThreadTabNavigationValue(ChannelTypeEnum.CUSTOMERTHREAD)
         );
@@ -126,7 +129,7 @@ export const ThreadsSidePanelSearch: React.FunctionComponent = () => {
             thread.channelName || thread.companyName || '-',
             true,
             thread.distributorCode,
-            thread?.phone && '+91 ' + thread?.phone?.substring(3),
+            thread?.phone && '+91 ' + thread?.phone?.substring(3)
           );
           dispatch(updateCurrentChannel(thread.channelId));
           dispatch(
@@ -139,7 +142,11 @@ export const ThreadsSidePanelSearch: React.FunctionComponent = () => {
       },
     })) || [];
 
-  if (loggedInUser !== 'distributor') {
+  const isUserPermittedToCreateCustomer = useGetIsUserPermitted([
+    'customer_write',
+  ]);
+
+  if (loggedInUser !== 'distributor' && isUserPermittedToCreateCustomer) {
     // pushing the AddMemberObj. It will be shown at last of the customer thread
     customerThread.push(AddMemberObj);
   }
@@ -150,7 +157,7 @@ export const ThreadsSidePanelSearch: React.FunctionComponent = () => {
       icon: <Avatar size={32} title={thread.channelName} />,
       firstDesc: thread.channelName || '-',
       onClick: () => {
-        getSearchList(thread.id, thread.channelName || '-',false);
+        getSearchList(thread.id, thread.channelName || '-', false);
         dispatch(updateCurrentChannel(thread.id));
         dispatch(updateThreadTabNavigationValue(ChannelTypeEnum.ISSUETHREAD));
         setSearchText('');
@@ -244,11 +251,10 @@ export const ThreadsSidePanelSearch: React.FunctionComponent = () => {
           display: 'flex',
           justifyContent: 'center',
           flex: 1,
-          marginLeft: 16,
+          margin: '10px 12px 10px 16px', 
           width: 'auto',
-          background: '#ECF0F4',
-          margin: 10,
-          borderRadius: 20,
+          border: '1px solid #5281B0',
+          borderRadius: 6,
         }}
         className="comms-font-size-regular"
         disableUnderline={true}
@@ -256,7 +262,7 @@ export const ThreadsSidePanelSearch: React.FunctionComponent = () => {
         onChange={(e) => {
           setSearchText(e.target.value);
         }}
-        sx={{ ...theme.fontConfig.regular, color: '#808285' }}
+        sx={{ ...theme.fontConfig.semiBold, color: '#rgb(36, 43, 53)'}}
         placeholder="Search"
         startAdornment={
           <InputAdornment
@@ -280,12 +286,10 @@ export const ThreadsSidePanelSearch: React.FunctionComponent = () => {
           </InputAdornment>
         }
         onFocus={() => setShowSearchBar(true)}
-        onBlur={()=> setShowSearchBar(false)}
-        inputProps={{ style: { height: '32px' } }}
+        onBlur={() => setShowSearchBar(false)}
+        inputProps={{ style: { height: '32px', padding: 0} }}
       />
-      {searchText && (
-        <ThreadSearchView searchViewObj={AllThreadDetails} />
-      )}
+      {searchText && <ThreadSearchView searchViewObj={AllThreadDetails} />}
 
       {openDrawer && (
         <ThreadNewCustomerDrawer

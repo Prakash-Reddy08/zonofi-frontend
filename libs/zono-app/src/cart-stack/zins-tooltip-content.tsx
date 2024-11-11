@@ -1,6 +1,7 @@
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { Strings } from '../constants';
+import { Text } from '../common';
 
 interface ZinsTooltipContentProps {
   zins: boolean;
@@ -27,7 +28,7 @@ export const ZinsTooltipContent: React.FC<ZinsTooltipContentProps> = ({
     >
       <Text
         style={[
-          globalStyles.poppinBold16,
+          globalStyles.ttHovesBold16,
           globalStyles.mV2,
           globalStyles.letterSpaceOneAndtwoTenth,
           { color: colors['lightTheme'].grey },
@@ -37,7 +38,7 @@ export const ZinsTooltipContent: React.FC<ZinsTooltipContentProps> = ({
       </Text>
       <Text
         style={[
-          globalStyles.poppinMedium12,
+          globalStyles.ttHovesMedium12,
           { color: colors['lightTheme'].cherryRed },
         ]}
       >
@@ -46,7 +47,7 @@ export const ZinsTooltipContent: React.FC<ZinsTooltipContentProps> = ({
       <Text
         numberOfLines={4}
         style={[
-          globalStyles.poppinMedium12,
+          globalStyles.ttHovesMedium12,
           { color: colors['lightTheme'].textPrimary },
         ]}
       >

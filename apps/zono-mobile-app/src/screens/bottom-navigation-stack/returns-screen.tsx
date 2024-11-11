@@ -3,17 +3,13 @@ import { BottomNavigationStackNavProps } from '../../navigation';
 import {
   Platform,
   RefreshControl,
-  Text,
   TouchableOpacity,
   View,
   Animated as RNAnimated,
   StyleSheet,
 } from 'react-native';
 import {
-  ActionsHeader,
-  AppName,
   AppliedFilters,
-  ComingSoonPlaceholder,
   EmptyStateView,
   InitialSortValues,
   InvoiceDownloadModal,
@@ -23,6 +19,7 @@ import {
   SearchBar,
   SortFilters,
   Strings,
+  Text,
   Toast,
   ZONOAPPROUTES,
   colors,
@@ -54,11 +51,9 @@ import { ActivityIndicator } from 'react-native-paper';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { useFocusEffect } from '@react-navigation/native';
 import { FlashList } from '@shopify/flash-list/src';
-import UltimateConfig from 'react-native-ultimate-config';
 import { BlurView } from '@react-native-community/blur';
 
 const ICON_SIZE = 28;
-const COMING_SOON = true;
 const RNAnimatedFlashList = RNAnimated.createAnimatedComponent(FlashList);
 const AnimatedBlurView = RNAnimated.createAnimatedComponent(BlurView);
 
@@ -219,25 +214,6 @@ export const ReturnsScreen: React.FC<
     showInvoiceDownloadModal();
   };
 
-  if (UltimateConfig.APP === AppName.PHARMCONNECT) {
-    return (
-      <SafeAreaView
-        style={[
-          globalStyles.flex1,
-          {
-            backgroundColor: colors['lightTheme'].tertiary,
-            marginBottom: route?.params?.bottomInsets
-              ? route.params.bottomInsets
-              : 0,
-          },
-        ]}
-      >
-        <ActionsHeader title={Strings.RETURNS} />
-        <ComingSoonPlaceholder featureName={Strings.RETURN_ORDERS} />
-      </SafeAreaView>
-    );
-  }
-
   return (
     <SafeAreaView
       style={[
@@ -317,10 +293,7 @@ export const ReturnsScreen: React.FC<
         }}
         style={[
           {
-            backgroundColor:
-              UltimateConfig.APP === AppName.PHARMCONNECT
-                ? colors['lightTheme'].header
-                : colors['lightTheme'].transparent,
+            backgroundColor: colors['lightTheme'].transparent,
           },
           globalStyles.bottomBorderR12,
           globalStyles.pH12,
@@ -347,7 +320,7 @@ export const ReturnsScreen: React.FC<
         >
           <Text
             style={[
-              globalStyles.poppinSemiBold18,
+              globalStyles.ttHovesDemiBold18,
               { color: colors['lightTheme'].textFive },
             ]}
           >

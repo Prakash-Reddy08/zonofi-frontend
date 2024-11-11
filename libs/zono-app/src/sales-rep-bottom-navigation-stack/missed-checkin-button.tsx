@@ -1,6 +1,7 @@
-import { Text, TouchableOpacity, View } from 'react-native';
+import { TouchableOpacity, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { Strings } from '../constants';
+import { Text } from '../common';
 
 interface Props {
   onPress: () => void;
@@ -11,7 +12,7 @@ export const MissedCheckinButton: React.FC<Props> = ({ onPress }) => {
     <View
       style={[
         globalStyles.flexRowAlCenterJcSpaceBetn,
-        globalStyles.pH16,
+        globalStyles.pH12,
         globalStyles.pV8,
         {
           backgroundColor: colors['lightTheme'].apricot,

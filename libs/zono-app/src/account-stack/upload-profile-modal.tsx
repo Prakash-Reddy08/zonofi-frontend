@@ -4,9 +4,9 @@ import {
   useBottomSheetDynamicSnapPoints,
 } from '@gorhom/bottom-sheet';
 import React, { Ref, forwardRef } from 'react';
-import { BottomSheetModalWrapper } from '../common';
+import { BottomSheetModalWrapper, Text } from '../common';
 import { colors, globalStyles } from '../styles';
-import { Text, TouchableOpacity, View } from 'react-native';
+import { TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { Strings } from '../constants';
 import { Divider } from 'react-native-paper';
@@ -94,7 +94,7 @@ const UploadView: React.FC<UploadViewProps> = ({
         </TouchableOpacity>
         <Text
           style={[
-            globalStyles.poppinSemiBold18,
+            globalStyles.ttHovesDemiBold18,
             globalStyles.alignSelfCenter,
             { color: colors['lightTheme'].textPrimary },
           ]}
@@ -111,7 +111,7 @@ const UploadView: React.FC<UploadViewProps> = ({
         <Text
           style={[
             globalStyles.mL16,
-            globalStyles.poppinMedium16,
+            globalStyles.ttHovesMedium16,
             { color: colors['lightTheme'].lightBlack },
           ]}
         >
@@ -127,7 +127,7 @@ const UploadView: React.FC<UploadViewProps> = ({
         <Text
           style={[
             globalStyles.mL16,
-            globalStyles.poppinMedium16,
+            globalStyles.ttHovesMedium16,
             { color: colors['lightTheme'].lightBlack },
           ]}
         >

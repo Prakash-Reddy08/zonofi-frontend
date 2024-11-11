@@ -1,10 +1,7 @@
 import { RouteProp } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import {
-  OrderImportSourceEnum,
-  RecentSearchTypes,
-} from '@zonofi/seller-rtk-store';
-import { DateRange, RouteDataType } from '@zonofi/zono-app';
+import { FilterInputs, RecentSearchTypes } from '@zonofi/seller-rtk-store';
+import { DateRangeInString, RouteDataType } from '@zonofi/zono-app';
 
 /**
  * @description
@@ -30,6 +27,7 @@ export type RootStackParamList = {
   SideDrawerStack: undefined;
   ThreadsStack: undefined;
   CustomerStack: undefined;
+  SellerActionStack: undefined;
   NotificationEnableScreen: undefined;
 };
 
@@ -120,24 +118,22 @@ export type AuthStackNavProps<T extends keyof AuthStackParamList> = {
 export type BottomNavigationStackParamList = {
   HomeScreen: {
     bottomInsets: number;
-    onPressFeeds?: () => void;
-    onPressPrincipalItem?: () => void;
   };
-  CartScreen: {
+  ThreadsScreen: {
     bottomInsets: number;
   };
-  OrdersScreen: {
-    bottomInsets: number;
-    isThread?: boolean;
-  };
-  ReturnsScreen: {
+  MoreOptionsScreen: {
     bottomInsets: number;
   };
-  MoreOptionsScreen: undefined;
-  QuickLinksStack: {
+  DayBookScreen: {
     bottomInsets: number;
   };
-  ProductsScreen: undefined;
+  PrincipalSelectionScreen: {
+    bottomInsets: number;
+  };
+  OffersScreen: {
+    bottomInsets: number;
+  };
 };
 
 /**
@@ -197,7 +193,7 @@ export type BottomNavigationSalesRepStackParamList = {
   DayBookScreen: {
     bottomInsets: number;
     id?: number;
-    dateRange?: DateRange;
+    dateRange?: DateRangeInString;
   };
   ThreadsScreen: {
     bottomInsets: number;
@@ -396,17 +392,15 @@ export type PrincipalStackNavProps<T extends keyof PrincipalStackParamList> = {
  * @property ChannelsScreen - Represents the Channels screen with no navigation parameters.
  */
 export type QuickLinksStackParamList = {
-  ZonoMoneyScreen: undefined;
   LedgerScreen: undefined;
   LedgerDetailsScreen: { id: number; docNumber: string };
-  ChannelsScreen: undefined;
   ProductsScreen: { id: number; isHideAddToCartOrOrder?: boolean };
   OrdersScreen: {
     bottomInsets: number;
     isThread?: boolean;
   };
   ProductDetailsScreen: { id: number };
-  SchemeDetailsScreen: { id: number };
+  SchemeDetailsScreen: { id: number; isHideAddToCartOrOrder?: boolean };
   InvoiceScreen: { isPending?: boolean };
   InvoiceDetailsScreen: { id: string };
   HelpScreen: undefined;
@@ -415,8 +409,15 @@ export type QuickLinksStackParamList = {
     headerText: string;
     navigationScreen: string;
   };
+  HomeScreen: undefined;
   FeedsScreen: undefined;
   SalesLeaderboardScreen: undefined;
+  PaymentScreen: undefined;
+  PaymentDetailsScreen: {
+    id: string;
+  };
+  AttendanceScreen: undefined;
+  CustomerCheckinListScreen: undefined;
 };
 
 /**
@@ -492,14 +493,17 @@ export type CartStackNavProps<T extends keyof CartStackParamList> = {
  */
 export type OrderStackParamList = {
   OrderDetailsScreen: {
-    orderId: number;
-    importSource?: OrderImportSourceEnum;
-    poFileId?: string;
+    orderId: string;
     customerId?: string;
     fromDaybook?: boolean;
+    fromCreateOrder?: boolean;
   };
   TrackPODetailsScreen: { id: string };
   ReorderSuccessScreen: { skuCount: string };
+  OrderTagAssignScreen: {
+    dateRange: DateRangeInString;
+    appliedFilters: FilterInputs;
+  };
 };
 
 /**
@@ -596,11 +600,9 @@ export type AccountStackNavProps<T extends keyof AccountStackParamList> = {
  *
  */
 export type SideDrawerStackParamList = {
+  BottomNavigationStack: undefined;
   AboutScreen: undefined;
   AccountScreen: undefined;
-  ZonoDistributorHomeScreen: undefined;
-  ZonoDistributorBottomNavigationStack: undefined;
-  BottomNavigationSalesRepStack: undefined;
 };
 
 /**
@@ -644,7 +646,16 @@ export type SideDrawerStackNavProps<T extends keyof SideDrawerStackParamList> =
  * @docsCategory StackParamList
  */
 export type ThreadsStackParamList = {
-  ConversationScreen: undefined;
+  ConversationScreen: {
+    // to identify issue thread
+    id?: string;
+  };
+  IssueThreadScreen: {
+    id: string;
+  };
+  ClosedThreadScreen: {
+    isClosedThread: boolean;
+  };
   MediaScreen: undefined;
   ThreadDetails: undefined;
   ThreadSearchScreen: {
@@ -684,11 +695,14 @@ export type ThreadsStackNavProps<T extends keyof ThreadsStackParamList> = {
  */
 export type CustomerStackParamList = {
   SellerCustomerDetailScreen: undefined;
-  CustomerFirmDetailsScreen: undefined;
+  CustomerFirmDetailsScreen: {
+    inviteId?: string;
+  };
   CustomerSelectionScreen: {
     headerText: string;
     navigationScreen: string;
   };
+  CustomerCFAsPreviewScreen: { data: any };
 };
 
 /**
@@ -705,4 +719,77 @@ export type CustomerStackParamList = {
 export type CustomerStackNavProps<T extends keyof CustomerStackParamList> = {
   navigation: NativeStackNavigationProp<CustomerStackParamList, T>;
   route: RouteProp<CustomerStackParamList, T>;
+};
+
+/**
+ * @description TypeScript type definition for SellerActionStackParamList.
+ *
+ * Represents the navigation parameter types for the SellerAction Stack in a React Native app.
+ * It defines the available screens with no navigation parameters.
+ *
+ * @property UploadInvoiceScreen
+ */
+export type SellerActionStackParamList = {
+  UploadInvoiceScreen: {
+    customerId?: string;
+    orderNumber?: string;
+    orderId?: string;
+    file?: {
+      uri: string;
+      type: string;
+      size: number;
+      name: string;
+    };
+  };
+  PaymentRequestScreen: { initialPage?: number };
+  PaymentAddQRScreen: { data?: any };
+  PaymentFromInvoicesScreen: { data?: any[] };
+  ListScreen: {
+    screenName: string;
+    type: string;
+    isHideAddToCartOrOrder?: boolean;
+  };
+  PreviewScreen: {
+    data: any[];
+    channel: any;
+    isHideAddToCartOrOrder?: boolean;
+    type?: string;
+  };
+  ListSearchScreen: { type?: string; isHideAddToCartOrOrder?: boolean };
+  OrderProcessScreen: {
+    fileSource: string;
+    contentType: string;
+  };
+  PriceListScreen: undefined;
+  PriceListSearchScreen: undefined;
+  SendLedgerScreen: undefined;
+  SendCampaignScreen: undefined;
+  CreateNewCampaignScreen: { id?: string };
+  CollectPaymentScreen: {
+    fileSource: string;
+    contentType: string;
+  };
+  PaymentConfirmationScreen: {
+    amount: string;
+    type: string;
+  };
+};
+
+/**
+ * @description
+ * SellerActionStackNavProps
+ * This is to type the navigation props of a react native screen.
+ *
+ * @typeParam T - A generic type parameter that should be a keyof SellerActionStackParamList. It determines the screen for which navigation and route props are defined.
+ *
+ * @property navigation - Represents the navigation prop provided by the React Navigation library for the specified screen.
+ * @property route - Represents the route prop provided by the React Navigation library for the specified screen.
+ *   - The type of the route prop corresponds to the navigation parameters defined in SellerActionStackParamList for the given screen.
+ */
+
+export type SellerActionStackNavProps<
+  T extends keyof SellerActionStackParamList
+> = {
+  navigation: NativeStackNavigationProp<SellerActionStackParamList, T>;
+  route: RouteProp<SellerActionStackParamList, T>;
 };

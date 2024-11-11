@@ -1,15 +1,16 @@
 import React from 'react';
 import {
   View,
-  Text,
   StyleSheet,
-  ActivityIndicator,
   StyleProp,
   ViewStyle,
   TextStyle,
 } from 'react-native';
 import { colors, fonts, globalStyles } from '../styles';
-import { ACTUAL_WIDTH } from '../constants';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../constants';
+import { Text } from '../common';
+import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
+import LinearGradient from 'react-native-linear-gradient';
 
 /* eslint-disable-next-line */
 export interface IconInfoBoxProps {
@@ -41,7 +42,16 @@ export const IconInfoBox: React.FC<IconInfoBoxProps> = ({
   subSubView,
   isShowSubSubView,
 }) => {
-  return (
+  const ShimmerView = createShimmerPlaceholder(LinearGradient);
+
+  return isLoading ? (
+    <ShimmerView
+      height={ACTUAL_HEIGHT * 0.122}
+      width={ACTUAL_WIDTH * 0.4}
+      visible={false}
+      shimmerStyle={[globalStyles.mH8, globalStyles.borderRd16]}
+    />
+  ) : (
     <View
       style={[
         globalStyles.flexColumn,
@@ -53,7 +63,7 @@ export const IconInfoBox: React.FC<IconInfoBoxProps> = ({
       <View
         style={[
           globalStyles.flexRowAlCenterJcSpaceBetn,
-          globalStyles.mB18,
+          globalStyles.mB16,
           headerStyle,
         ]}
       >
@@ -73,7 +83,7 @@ export const IconInfoBox: React.FC<IconInfoBoxProps> = ({
           {subHeaderText && (
             <Text
               style={[
-                globalStyles.ttHovesMedium12,
+                globalStyles.ttHovesMedium14,
                 {
                   color: colors['lightTheme'].grey87Opacity,
                 },
@@ -84,28 +94,20 @@ export const IconInfoBox: React.FC<IconInfoBoxProps> = ({
             </Text>
           )}
         </View>
-        <Text> {Icon}</Text>
+        {Icon}
       </View>
       <View style={[globalStyles.gap6]}>
-        {isLoading ? (
-          <ActivityIndicator
-            color={colors?.lightTheme?.grey75Opacity}
-            size={'large'}
-            style={globalStyles.flexColumnAlFlexStart}
-          />
-        ) : (
-          <Text
-            style={[
-              styles.subText,
-              globalStyles.ttHovesDemiBold24,
-              {
-                color: subTextColor,
-              },
-            ]}
-          >
-            {subText}
-          </Text>
-        )}
+        <Text
+          style={[
+            styles.subText,
+            globalStyles.ttHovesDemiBold20,
+            {
+              color: subTextColor,
+            },
+          ]}
+        >
+          {subText}
+        </Text>
         {isShowSubSubView && subSubView}
       </View>
     </View>

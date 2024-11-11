@@ -1,6 +1,6 @@
 import React, { useContext } from 'react';
 import './zoey-empty-chat.scss';
-import { COMMS_SVGS } from '@zonofi/communication-components';
+import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
 import { Strings, ThemeContext } from '@zonofi/shared';
 import { ZoeyActionButton } from '../zoey-action-button/zoey-action-button';
 

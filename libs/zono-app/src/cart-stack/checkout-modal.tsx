@@ -1,4 +1,4 @@
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, TouchableOpacity, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import LinearGradient from 'react-native-linear-gradient';
 import Icon from 'react-native-easy-icon';
@@ -6,7 +6,7 @@ import { Strings, ZONOAPPROUTES } from '../constants';
 import React, { Ref, forwardRef, useMemo } from 'react';
 import { AppName, ImportSourceEnum, PoFileTemplateStatus } from '../types';
 import { ActivityIndicator, Divider } from 'react-native-paper';
-import { BottomSheetModalWrapper } from '../common';
+import { BottomSheetModalWrapper, Text } from '../common';
 import {
   getActivePoOrderFiles,
   getCurrentPOFile,
@@ -20,7 +20,6 @@ import {
   BottomSheetView,
   useBottomSheetDynamicSnapPoints,
 } from '@gorhom/bottom-sheet';
-import UltimateConfig from 'react-native-ultimate-config';
 
 interface CheckoutModalProps {
   variant?: 'success' | 'delete';
@@ -32,9 +31,7 @@ interface CheckoutModalProps {
 const orderType = {
   [ImportSourceEnum.MANUAL]: Strings.MANUAL_ORDER,
   [ImportSourceEnum.UPLOAD]: Strings.UPLOAD_ORDER,
-  ...(UltimateConfig.APP === AppName.PHARMCONNECT
-    ? { [ImportSourceEnum.EMAIL]: Strings.EMAIL_ORDER }
-    : { [ImportSourceEnum.WHATSAPP]: Strings.WHATSAPP_ORDER }),
+  [ImportSourceEnum.WHATSAPP]: Strings.WHATSAPP_ORDER,
 };
 
 export const CheckoutModal = forwardRef(
@@ -115,10 +112,10 @@ const CheckoutModalBottomSheetView: React.FC<
   deleteLinesCount,
 }) => {
   const cartData = useAppSelector(getActivePoOrderFiles);
-  const successColors =
-    UltimateConfig.APP === AppName.PHARMCONNECT
-      ? [colors['lightTheme'].jordyBlue, colors['lightTheme'].cyanAzure]
-      : [colors['lightTheme'].lynxBlue, colors['lightTheme'].lynxBlue];
+  const successColors = [
+    colors['lightTheme'].lynxBlue,
+    colors['lightTheme'].lynxBlue,
+  ];
   const warningColors = [
     colors['lightTheme'].mellowApricot,
     colors['lightTheme'].jasperOrange,
@@ -233,7 +230,7 @@ const CheckoutModalBottomSheetView: React.FC<
         >
           <Text
             style={[
-              globalStyles.poppinBold20,
+              globalStyles.ttHovesBold20,
               { color: colors['lightTheme'].textPrimary },
             ]}
           >
@@ -241,7 +238,7 @@ const CheckoutModalBottomSheetView: React.FC<
           </Text>
           <Text
             style={[
-              globalStyles.poppinMedium14,
+              globalStyles.ttHovesMedium14,
               globalStyles.textAlignCenter,
               { color: colors['lightTheme'].grey },
             ]}
@@ -275,7 +272,7 @@ const CheckoutModalBottomSheetView: React.FC<
         >
           <Text
             style={[
-              globalStyles.poppinBold16,
+              globalStyles.ttHovesBold16,
               globalStyles.textAlignCenter,
               { color: colors['lightTheme'].textSecondary },
             ]}
@@ -301,7 +298,7 @@ const CheckoutModalBottomSheetView: React.FC<
           ) : (
             <Text
               style={[
-                globalStyles.poppinBold16,
+                globalStyles.ttHovesBold16,
                 globalStyles.textAlignCenter,
                 {
                   color:

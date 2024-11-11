@@ -19,6 +19,7 @@ import {
   useLazyGetTeamInviteQuery,
   useLazyGetUserPermissionsQuery,
   useLazyGetWorkspaceQuery,
+  useRegenerateTokenMutation,
   useUpdateFCMTokenMutation,
   useVerifyOTPMutation,
 } from '@zonofi/seller-rtk-store';
@@ -59,6 +60,7 @@ export const VerifyOtpButton: React.FC<VerifyOtpButtonProps> = ({
   const [acceptTeamInvite, acceptTeamInviteResponse] =
     useAcceptTeamInviteMutation();
   const [updateFCMToken] = useUpdateFCMTokenMutation();
+  const [regenerateToken] = useRegenerateTokenMutation();
 
   const customerInvite = useAppSelector(getCustomerInvite);
   const user = useAppSelector(getUserData);
@@ -210,6 +212,7 @@ export const VerifyOtpButton: React.FC<VerifyOtpButtonProps> = ({
           fetchAllAssignedCustomer({
             teamMemberId: user.inviteId,
             workspaceId: workspace.id,
+            dispatchFilter: true,
           });
         }
 
@@ -247,20 +250,23 @@ export const VerifyOtpButton: React.FC<VerifyOtpButtonProps> = ({
   useEffect(() => {
     if (acceptTeamInviteResponse?.isSuccess) {
       if (acceptTeamInviteResponse?.data?.success) {
-        fetchWorkspaces();
+        regenerateToken({
+          token: user.token,
+          refreshToken: user.refreshToken,
+        }).then(() => {
+          fetchWorkspaces();
+        });
       }
     }
   }, [acceptTeamInviteResponse]);
 
   return (
-    <>
-      <GradientButton
-        onPress={onSubmit}
-        text={mfaStatus && !firstVerified ? Strings.CONTINUE : Strings.LOG_IN}
-        isLoading={verifyUserResponse.isLoading || workspaces.isFetching}
-        disabled={error?.disabled}
-        gradientColor={Object.values(colors['lightTheme'].secondaryGradient)}
-      />
-    </>
+    <GradientButton
+      onPress={onSubmit}
+      text={mfaStatus && !firstVerified ? Strings.CONTINUE : Strings.LOG_IN}
+      isLoading={verifyUserResponse.isLoading || workspaces.isFetching}
+      disabled={error?.disabled}
+      gradientColor={Object.values(colors['lightTheme'].secondaryGradient)}
+    />
   );
 };

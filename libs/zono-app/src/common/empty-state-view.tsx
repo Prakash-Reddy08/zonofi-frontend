@@ -1,8 +1,7 @@
 import { View } from 'react-native';
 import { colors, globalStyles } from '../styles';
-import { Text } from 'react-native';
 import React from 'react';
-import { ACTUAL_HEIGHT } from '../constants';
+import { Text } from './text';
 
 interface EmptyStateProps {
   headerText: string;
@@ -43,7 +42,7 @@ export const EmptyStateView: React.FC<EmptyStateProps> = ({
       {subHeaderText && (
         <Text
           style={[
-            globalStyles.poppinMedium12,
+            globalStyles.ttHovesMedium12,
             globalStyles.textAlignCenter,
             globalStyles.pV8,
             { color: colors['lightTheme'].textSecondary },

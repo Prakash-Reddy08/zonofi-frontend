@@ -2,7 +2,6 @@ import {
   LayoutChangeEvent,
   Pressable,
   StyleProp,
-  Text,
   TextStyle,
   View,
   ViewStyle,
@@ -14,17 +13,13 @@ import {
   withSpring,
 } from 'react-native-reanimated';
 import React, { Ref, forwardRef } from 'react';
-import { getSliderSelectedWidth } from '../common';
-import _ from 'lodash';
-import { TabSlider } from './tab-slider';
+import { getSliderSelectedWidth, Text } from '../common';
 import {
   dispatch,
   getWorkspace,
   store,
   updateTabsCurrentIndex,
 } from '@zonofi/seller-rtk-store';
-import { ACTUAL_WIDTH } from '../constants';
-import { StatusBar } from 'react-native';
 
 interface TabBarProps {
   texts: string[];
@@ -131,7 +126,7 @@ export const TabBar = forwardRef(
       <View
         style={[
           globalStyles.flexRow,
-          globalStyles.pH16,
+          globalStyles.pH12,
           globalStyles.gap16,
           globalStyles.pT4,
           globalStyles.borderBWith1,

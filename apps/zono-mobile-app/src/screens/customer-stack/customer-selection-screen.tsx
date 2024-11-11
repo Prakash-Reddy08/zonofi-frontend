@@ -1,4 +1,3 @@
-import { DrawerActions } from '@react-navigation/native';
 import { FlashList } from '@shopify/flash-list/src';
 import {
   ListInputItemOptions,
@@ -16,9 +15,11 @@ import {
   CustomerCard,
   CustomerSearchModal,
   EmptyStateView,
+  InviteUserType,
   RNSmartFilter,
   SVGS,
   Strings,
+  Text,
   TopHeader,
   ZONOAPPROUTES,
   colors,
@@ -26,13 +27,7 @@ import {
   usePagination,
 } from '@zonofi/zono-app';
 import React, { useState, useEffect } from 'react';
-import {
-  RefreshControl,
-  ScrollView,
-  StatusBar,
-  Text,
-  View,
-} from 'react-native';
+import { RefreshControl, ScrollView, StatusBar, View } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { Divider } from 'react-native-paper';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
@@ -56,9 +51,10 @@ export const CustomerSelectionScreen: React.FC<
   const [divisionFetch] = useLazyGetFilterDivisionsQuery();
 
   const [DATA, setDATA] = useState([]);
+
   const loggedInUserType = useGetLoggedInUserType();
-  const isSales = loggedInUserType === 'sales';
-  const isPrincipal = loggedInUserType === 'principal';
+  const isSales = loggedInUserType === InviteUserType.SALES_LOWER;
+
   const pageSize = 20;
   const navigationScreen = ZONOAPPROUTES.LEDGER_SCREEN;
   const checkinBottomSheetModalRef = React.useRef<BottomSheetModal>(null);
@@ -167,26 +163,28 @@ export const CustomerSelectionScreen: React.FC<
       ) {
         setDATA(fetchAssignedCustomersResponse.data.data);
       }
-    } else if (
-      !config.loading &&
-      !config.paginatedLoading &&
-      !fetchCustomersResponse.isFetching &&
-      fetchCustomersResponse.data?.customers
-    ) {
-      const currentPageNo = fetchCustomersResponse.originalArgs?.pageNo;
+    } else {
+      if (
+        !config.loading &&
+        !config.paginatedLoading &&
+        !fetchCustomersResponse.isFetching &&
+        fetchCustomersResponse.data?.customers
+      ) {
+        const currentPageNo = fetchCustomersResponse.originalArgs?.pageNo;
 
-      setDATA((prevData) => {
-        if (currentPageNo === 1) {
-          return fetchCustomersResponse.data?.customers;
-        } else {
-          if (currentPageNo !== lastPageNo) {
-            return [...prevData, ...fetchCustomersResponse.data?.customers];
+        setDATA((prevData) => {
+          if (currentPageNo === 1) {
+            return fetchCustomersResponse.data?.customers;
           } else {
-            return prevData;
+            if (currentPageNo !== lastPageNo) {
+              return [...prevData, ...fetchCustomersResponse.data?.customers];
+            } else {
+              return prevData;
+            }
           }
-        }
-      });
-      setLastPageNo(currentPageNo);
+        });
+        setLastPageNo(currentPageNo);
+      }
     }
   }, [
     fetchAssignedCustomersResponse,
@@ -226,8 +224,7 @@ export const CustomerSelectionScreen: React.FC<
   useEffect(() => {
     if (isSales) {
       fetchAssignedCustomersData();
-    }
-    if (isPrincipal) {
+    } else {
       fetchCustomersData();
     }
   }, [
@@ -251,10 +248,10 @@ export const CustomerSelectionScreen: React.FC<
       <StatusBar backgroundColor={colors['lightTheme'].homeScreen.header} />
       <TopHeader
         headerText="Customers"
-        onGoBack={navigation.canGoBack && navigation.goBack}
+        onGoBack={navigation.canGoBack() && navigation.goBack}
         subHeaderText={`${DATA.length || 0} ${'Customers'}`}
         onSearchClick={onSearchModalPress}
-        onFilterClick={isPrincipal && showFilter}
+        onFilterClick={!isSales && showFilter}
       />
       <View
         style={[
@@ -268,7 +265,7 @@ export const CustomerSelectionScreen: React.FC<
           style={[
             globalStyles.ttHovesMedium14,
             globalStyles.pV8,
-            globalStyles.pH16,
+            globalStyles.pH12,
             {
               color: colors['lightTheme'].primaryTextBlack,
               backgroundColor: colors['lightTheme'].textSecondaryGRey,

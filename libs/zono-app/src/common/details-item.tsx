@@ -1,7 +1,8 @@
 import React from 'react';
-import { View, Text, StyleProp, TextStyle } from 'react-native';
+import { View, StyleProp, TextStyle } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import Icon from 'react-native-easy-icon';
+import { Text } from './text';
 
 export interface DetailsItemProps {
   header?: string;
@@ -20,8 +21,8 @@ export const DetailsItem: React.FC<DetailsItemProps> = ({
   icon,
   headerColor = colors['lightTheme'].textPrimary,
   valueColor = colors['lightTheme'].textSecondary,
-  headerStyle = globalStyles.poppinMedium10,
-  valueStyle = globalStyles.poppinSemiBold10,
+  headerStyle = globalStyles.ttHovesMedium10,
+  valueStyle = globalStyles.ttHovesDemiBold10,
   bulletedItem = false,
 }) => {
   return (

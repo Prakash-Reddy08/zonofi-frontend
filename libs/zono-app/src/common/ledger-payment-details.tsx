@@ -9,9 +9,9 @@ import { Divider } from 'react-native-paper';
 import { SVGS } from '../assets';
 import { getFormattedAmount } from '@zonofi/common';
 import { EmptyStateView } from './empty-state-view';
-import { Text } from 'react-native';
 import { OfflinePaymentDetails } from '@zonofi/seller-rtk-store';
 import { MutableRefObject } from 'react';
+import { Text } from './text';
 
 interface props {
   paymentDetailsResponse?: OfflinePaymentDetails;
@@ -67,7 +67,7 @@ export const LedgerPaymentDetails: React.FC<props> = (props) => {
             </View>
           </View>
           <Divider style={[globalStyles.divider]} />
-          <View style={[globalStyles.pH16, globalStyles.pV30]}>
+          <View style={[globalStyles.pH12, globalStyles.pV30]}>
             <View>
               <Text style={[globalStyles.pL8, globalStyles.ttHovesMedium12]}>
                 {Strings.AMOUNT_PAID}
@@ -128,7 +128,7 @@ export const LedgerPaymentDetails: React.FC<props> = (props) => {
                 style={[
                   globalStyles.flexColumn,
                   globalStyles.mT40,
-                  globalStyles.pH16,
+                  globalStyles.pH12,
                   globalStyles.gap24,
                 ]}
               >
@@ -167,7 +167,7 @@ export const LedgerPaymentDetails: React.FC<props> = (props) => {
                 style={[
                   globalStyles.flexColumn,
                   globalStyles.mT40,
-                  globalStyles.pH16,
+                  globalStyles.pH12,
                   globalStyles.gap24,
                 ]}
               >
@@ -245,7 +245,9 @@ export const LedgerPaymentDetails: React.FC<props> = (props) => {
                             <Text
                               style={[
                                 globalStyles.ttHovesMedium16,
-                                { color: colors['lightTheme'].primaryTextBlack },
+                                {
+                                  color: colors['lightTheme'].primaryTextBlack,
+                                },
                               ]}
                             >
                               {i?.invoice?.invoiceNumber ?? '-'}

@@ -1,5 +1,5 @@
-import { ErrorVariants, useAppSelector } from '@zonofi/zono-money-helpers';
-import { getToast, hideToast } from '@zonofi/zono-money-store';
+import { useAppSelector } from '@zonofi/zono-money-helpers';
+import { ErrorVariants, getToast, hideToast } from '@zonofi/zono-money-store';
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { useDispatch } from 'react-redux';
@@ -49,7 +49,7 @@ export const ToastComponent: React.FC<ToastComponentProps> = ({
       delay={10000}
       trigger={toast.canDisplay}
       dismiss={() => {
-        onDismiss();
+        toast.canDisplay && onDismiss();
         dispatch(hideToast());
       }}
     >

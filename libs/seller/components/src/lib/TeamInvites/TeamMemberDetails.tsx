@@ -10,6 +10,7 @@ import {
   useUpdateTeamEmailMutation,
   useUpdateTeamMobileMutation,
   getUserData,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import { ToastType } from '@zonofi/seller-design-system';
 import {
@@ -20,7 +21,7 @@ import {
   TouchableOpacity,
   Alert,
 } from 'react-native';
-import {  useGetIsUserPermitted } from '@zonofi/seller-utilities';
+import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 import {
   ThemeContext,
   imageTitle,
@@ -37,7 +38,7 @@ import Icon from 'react-native-easy-icon';
 interface TeamMembersDetails {
   teamMember: TeamMember;
   closeDrawer: () => void;
-  setToastMessage: React.Dispatch<React.SetStateAction<ToastObj>>;
+  setToastMessage: (toastObj: ToastObj) => void;
   setToast: (val: boolean) => void;
   actionType: string;
 }
@@ -93,7 +94,7 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
     roles:
       teamMember?.teamMemberRole?.length > 0
         ? teamMember?.teamMemberRole
-            ?.map((x) => x?.title === 'CFA' ? 'Admin' : x?.title)
+            ?.map((x) => (x?.title === 'CFA' ? 'Admin' : x?.title))
             ?.filter((y) => y?.length > 0)
         : ['Member'],
     type: teamMember?.userType,
@@ -103,9 +104,17 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
   const userId = useAppSelector(getUserData)?.id;
 
   const userTypeOptions = ['CFA', 'Sales', 'Member'];
-  // const userTypeOptions = ['CFA', 'Member'];
+  const loggedInUserType = useGetLoggedInUserType();
   const userTypesOpt = ['Member'];
   const userRoleOptions = ['Member', 'Admin'];
+  if (loggedInUserType !== 'distributor') {
+    userRoleOptions.push('Catalogue Manager');
+    userRoleOptions.push('Order Manager');
+    userRoleOptions.push('Finance Manager');
+
+    userRoleOptions.push('Order Operator');
+    userRoleOptions.push('CRM User');
+  }
   const pickImage = async () => {
     const media = await imagePicker();
   };

@@ -23,6 +23,10 @@ import {
   useLazyGetAllStatesQuery,
   useLazyGetDivisionsQuery,
   ErrorVariants,
+  CustomerSearchCFA,
+  CustomerSearchDivision,
+  getPaginationKey,
+  mapDataToInputItems,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
@@ -40,16 +44,18 @@ import Icon from 'react-native-easy-icon';
 import { CustomerAddDrawer } from '@zonofi/commerce-customers-stack';
 import dayjs from 'dayjs';
 import { useNavigate } from 'react-router-dom';
-import { isArray } from 'lodash';
+import { isArray, isUndefined } from 'lodash';
 import { getConfigValue } from '@zonofi/common';
+import moment from 'moment';
 
 interface BulkCustomerProps {
-  convertedData: any;
+  fileData: customerUpload[];
   fileName: string;
   screen: string;
 }
 
 interface customerUpload {
+  id: number;
   firmName: string;
   customerName: string;
   customerCode: string;
@@ -78,48 +84,39 @@ interface customerUpload {
 }
 
 export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
-  convertedData,
+  fileData,
   fileName,
   screen,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+  const navigate = useNavigate();
 
-  const [sortBy, setSortBy] = useState('');
+  const pagination = useAppSelector(getPaginationKey);
   const searchText = useAppSelector(getSearchKey);
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const workspaceDetails = useAppSelector(getWorkspace);
+  const appliedFilters = useAppSelector(getAppliedFilters);
+  const companyCode = workspaceDetails?.code;
 
+  const [pageSize, setPageSize] = useState(pagination || 0);
+  const [pageNo, setPageNo] = useState(1);
+  const [startRecord, setStartRecord] = useState(1);
+  const [endRecord, setEndRecord] = useState(pageSize);
+  const [totalRecords, setTotalRecords] = useState(fileData?.length);
+  const [convertedData, setConvertedData] = useState<customerUpload[]>([]);
+  const [sortBy, setSortBy] = useState('');
   const [editableData, setEditableData] = useState<customerUpload[]>([]);
-
   const [sortDirection, setSortDirection] = useState('ASC');
-
-  const [divisionsAPI, divisionsAPIResponse] = useLazyGetDivisionsQuery();
-  const [searchedData, setSearchedData] = useState<customerUpload[]>([]);
-
-  const [currentEditIndex, setCurrentEditIndex] = useState<number>();
+  const [currentEditId, setCurrentEditId] = useState<number>();
+  const [editedRecords, setEditedRecords] = useState<customerUpload[]>([]);
 
   const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
 
+  const [divisionsAPI, divisionsAPIResponse] = useLazyGetDivisionsQuery();
   const [getStatesAPI, getStatesAPIResponse] = useLazyGetAllStatesQuery();
-
-  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
-
   const [postCustomerBulk, customersResponse] = useBulkUploadMutation();
-
   const [cfaSearchAPI, cfaSearchAPIResponse] = useLazyGetAllLocationsQuery();
-  const workspaceDetails = useAppSelector(getWorkspace);
-
-  const appliedFilters = useAppSelector(getAppliedFilters);
-  const [mobileNumber, setMobileNumber] = useState('');
-  const [customerCode, setCustomercode] = useState('');
-
-  const [filterEmpty, setFilterEmpty] = useState<boolean>(false);
-
-  const getSelectedIds = (key: any) =>
-    getSelectedFilterIds(appliedFilters, key);
-
-  const companyCode = workspaceDetails?.code;
-
-  const navigate = useNavigate();
 
   const [stateOptions, setStateOptions] = useState<
     {
@@ -143,32 +140,6 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
   const [divisionDropdownOptions, setDivisionDropdownOptions] = useState<
     { value: string; label: string; isActive: any }[]
   >([]);
-
-  const columnConfig = useAppSelector(
-    getConfigByTableKey('bulkCustomerUpload')
-  );
-
-  const handleNavigate = () => {
-    // navigate(-1);
-  };
-
-  const handleEdit = (data: customerUpload) => {
-    const newData = editableData?.map((i: any, index: number) => {
-      if (index === currentEditIndex) {
-        return data;
-      } else {
-        return i;
-      }
-    });
-    parseData(newData);
-  };
-
-  const handleDelete = (ind: number) => {
-    const newData = editableData?.filter(
-      (i: customerUpload, index: number) => index !== ind
-    );
-    setEditableData(newData);
-  };
 
   const [currentEdit, setCurrentEdit] = useState<CustomerFormDetails>({
     name: '',
@@ -207,147 +178,36 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
     shippingSameAsPhysical: false,
   });
 
-  useEffect(() => {
-    getStatesAPI();
-    divisionsAPI({
-      workspaceId: selectedPrincipal?.sellerId,
-    });
-    cfaSearchAPI({
-      workspaceId: selectedPrincipal.sellerId,
-      searchKey: '',
-    });
-  }, []);
+  const columnConfig = useAppSelector(
+    getConfigByTableKey('bulkCustomerUpload')
+  );
+
+  const getSelectedIds = (key: any) =>
+    getSelectedFilterIds(appliedFilters, key);
+
+  const handleNavigate = () => {
+    // navigate(-1);
+  };
 
   useEffect(() => {
-    if (customersResponse?.isSuccess) {
-      dispatch(
-        showToast({
-          message: 'Bulk Customers Uploaded!',
-          type: ErrorVariants.SUCCESS,
-          canDisplay: true,
-          responseStatus: 'Success',
-        })
-      );
-      setTimeout(() => {
-        navigate(CFA_COMMERCE_APP_ROUTES.CUSTOMERS_LIST);
-      }, 1500);
-    }
-  }, [customersResponse]);
+    setConvertedData(fileData);
+    setTotalRecords(fileData?.length);
+  }, [fileData]);
 
   useEffect(() => {
-    if (divisionsAPIResponse?.isSuccess) {
-      const divisionList = divisionsAPIResponse?.data?.divisions?.map(
-        (division) => {
-          return {
-            value: division?.code,
-            label: division?.name,
-            isActive: division?.isActive,
-          };
-        }
-      );
-      setDivisionDropdownOptions(divisionList);
+    setTotalRecords(convertedData?.length);
+  }, [convertedData]);
+
+  const parseData = async (
+    data: customerUpload[],
+    startRecord?: number,
+    endRecord?: number
+  ) => {
+    if (startRecord && endRecord) {
+      data = data?.slice(startRecord - 1, endRecord);
     }
-  }, [divisionsAPIResponse]);
-
-  useEffect(() => {
-    const mapDataToInputItems = (data: any, idKey: any, valueKey: any) =>
-      data?.map((x: any) => ({
-        id: x[idKey],
-        value: x[valueKey],
-        selected: false,
-      }));
-
-    const divisionInputItems = mapDataToInputItems(
-      divisionsAPIResponse?.data?.divisions,
-      'id',
-      'name'
-    );
-    dispatch(
-      addListInputItems({
-        inputItems: divisionInputItems,
-        key: ListInputItemOptions.divisions,
-      })
-    );
-  }, [divisionsAPIResponse?.data?.divisions]);
-
-  useEffect(() => {
-    const mobile = appliedFilters?.stringInputItem
-      ? appliedFilters?.stringInputItem?.[StringInputItemOptions?.mobileNumber]
-      : '';
-    setMobileNumber(mobile);
-    const customerCode = appliedFilters?.stringInputItem
-      ? appliedFilters?.stringInputItem?.[StringInputItemOptions?.customerCode]
-      : '';
-    setCustomercode(customerCode);
-  }, [Object.keys(appliedFilters)?.length && appliedFilters]);
-
-  useEffect(() => {
-    let filteredData = [...editableData];
-
-    if (mobileNumber) {
-      filteredData = filteredData?.filter((data) =>
-        data?.mobileNumber?.toLowerCase()?.includes(mobileNumber?.toLowerCase())
-      );
-    }
-
-    if (customerCode) {
-      filteredData = filteredData?.filter((data) =>
-        data?.customerCode?.toLowerCase()?.includes(customerCode?.toLowerCase())
-      );
-    }
-
-    const divisionsFilter = getSelectedIds(ListInputItemOptions.divisions);
-
-    if (divisionsFilter?.length > 0) {
-      const filteredDivs = divisionsAPIResponse?.data?.divisions
-        ?.filter((i) => {
-          return divisionsFilter?.includes(i?.id);
-        })
-        ?.map((i) => {
-          return i?.code?.toLowerCase();
-        });
-
-      if (filteredDivs) {
-        filteredData = filteredData?.filter((i: any) =>
-          filteredDivs?.includes(i?.division[0]?.value?.toLowerCase())
-        );
-      }
-    }
-
-    if (searchText) {
-      filteredData = filteredData.filter(
-        (data) =>
-          data?.mobileNumber
-            ?.toLowerCase()
-            ?.includes(searchText?.toLowerCase()) ||
-          data?.customerCode
-            ?.toLowerCase()
-            .includes(searchText?.toLowerCase()) ||
-          data?.customerName?.toLowerCase()?.includes(searchText?.toLowerCase())
-      );
-    }
-
-    if (
-      (searchText?.length || divisionsFilter?.length) &&
-      filteredData?.length === 0
-    ) {
-      setFilterEmpty(true);
-    } else {
-      setFilterEmpty(false);
-      setSearchedData(filteredData);
-    }
-  }, [
-    editableData,
-    searchText,
-    mobileNumber,
-    customerCode,
-    appliedFilters?.listInputItem?.[ListInputItemOptions?.divisions],
-  ]);
-
-  const parseData = async (data: customerUpload[]) => {
-    const temp = data?.map((item: any) => {
+    return data?.map((item: any) => {
       let reformedItem = item;
-
       if (
         item?.shippingAddressIsSameAsPhysicalAddress
           ?.toString()
@@ -377,60 +237,55 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
               state?.label?.toLowerCase()?.trim() ===
               reformedItem?.shippingState?.toString()?.toLowerCase()?.trim()
           )[0];
-      const divisions = divisionDropdownOptions?.filter((i) => {
-        if (isArray(reformedItem?.division)) {
-          return reformedItem?.division
-            ?.map((i: any) => i?.value?.toLowerCase()?.trim())
-            ?.includes(i?.value?.trim()?.toLowerCase());
-        } else {
-          return reformedItem?.division
-            ?.toLowerCase()
-            ?.trim()
-            ?.split(',')
-            ?.includes(i?.value?.trim()?.toLowerCase());
-        }
-      });
-      const cfas = cfaSearchAPIResponse?.data?.cfas
-        ?.filter((cfa) => {
-          if (isArray(reformedItem?.cfa)) {
-            return reformedItem?.cfa
-              ?.map((i: any) => i?.cfaCode?.toLowerCase()?.trim())
-              ?.includes(cfa?.fulfillmentLocationCode?.trim()?.toLowerCase());
-          } else {
-            return reformedItem?.cfa
-              ?.toLowerCase()
-              ?.trim()
-              ?.split(',')
-              ?.includes(cfa?.fulfillmentLocationCode?.trim()?.toLowerCase());
-          }
-        })
-        ?.map((i) => {
-          return {
-            cfaCode: i?.fulfillmentLocationCode,
-            divisions: i?.divisionData,
-            id: i?.id,
-            name: i?.supplierName,
-            salesOrg: '',
-          };
-        });
-
-      const dlExp = reformedItem?.dlExpiry?.includes('-')
+      const cfas = isArray(reformedItem?.cfa)
+        ? reformedItem?.cfa
+        : cfaSearchAPIResponse?.data?.cfas
+            ?.filter((cfa) => {
+              return reformedItem?.cfa
+                ?.toLowerCase()
+                ?.trim()
+                ?.split(',')
+                ?.includes(cfa?.fulfillmentLocationCode?.trim()?.toLowerCase());
+            })
+            ?.map((i) => {
+              return {
+                id: i?.id ?? '',
+                salesOrg: '',
+                cfaCode: i?.fulfillmentLocationCode ?? '',
+                name: i?.supplierName ?? '',
+                divisions: reformedItem?.division
+                  ? divisionsAPIResponse?.data?.divisions?.filter(
+                      (divisionItem) =>
+                        reformedItem?.division
+                          ?.toLowerCase()
+                          ?.trim()
+                          ?.split(',')
+                          ?.includes(divisionItem?.code?.toLowerCase())
+                    )
+                  : [],
+              };
+            });
+      const dlExp = reformedItem?.licenseExpiryDate?.includes('-')
         ? dayjs(
-            reformedItem?.dlExpiry,
-            reformedItem?.dlExpiry?.length > 8 ? 'DD-MM-YYYY' : 'DD-MM-YY'
+            reformedItem?.licenseExpiryDate,
+            reformedItem?.licenseExpiryDate?.length > 8
+              ? 'DD-MM-YYYY'
+              : 'DD-MM-YY'
           ).format('DD/MM/YYYY')
-        : reformedItem?.dlExpiry?.includes('/')
+        : reformedItem?.licenseExpiryDate?.includes('/')
         ? dayjs(
-            reformedItem?.dlExpiry,
-            reformedItem?.dlExpiry?.length > 8 ? 'DD/MM/YYYY' : 'DD/MM/YY'
+            reformedItem?.licenseExpiryDate,
+            reformedItem?.licenseExpiryDate?.length > 8
+              ? 'DD/MM/YYYY'
+              : 'DD/MM/YY'
           ).format('DD/MM/YYYY')
-        : reformedItem?.dlExpiry;
-      if (selectedState || selectedShippingState || divisions || cfas) {
+        : reformedItem?.licenseExpiryDate;
+      if (selectedState || selectedShippingState || cfas) {
         return {
           ...reformedItem,
           state: selectedState,
           shippingState: selectedShippingState,
-          division: divisions,
+          division: [],
           dlExpiry: dlExp,
           cfa: cfas,
           country: 'IN',
@@ -446,13 +301,166 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
         country: 'IN',
       };
     });
-    setEditableData(temp);
+  };
+
+  const handleEdit = (data: customerUpload) => {
+    const ModifiedData = convertedData?.map((i: any) => {
+      const obj = editedRecords?.find((obj) => obj.id === i.id);
+      return obj ? obj : i;
+    });
+
+    const newData = ModifiedData?.map((item: any) => {
+      if (item?.id === currentEditId) {
+        return data;
+      } else {
+        return item;
+      }
+    });
+
+    const index = editedRecords.findIndex((obj) => obj.id === data.id);
+    const arr = [...editedRecords];
+    if (index !== -1) {
+      arr[index] = data;
+    } else {
+      arr.push(data);
+    }
+    setEditedRecords(arr);
+    setConvertedData(newData);
+  };
+
+  const handleDelete = (ind: number) => {
+    const newData = convertedData?.filter(
+      (customer: customerUpload, index: number) => customer?.id !== ind
+    );
+    setConvertedData(newData);
   };
 
   useEffect(() => {
-    parseData(convertedData);
+    getStatesAPI();
+    divisionsAPI({
+      workspaceId: selectedPrincipal?.sellerId,
+    });
+    cfaSearchAPI({
+      workspaceId: selectedPrincipal.sellerId,
+      searchKey: '',
+    });
+  }, []);
+
+  useEffect(() => {
+    if (customersResponse?.isSuccess) {
+      dispatch(
+        showToast({
+          message: 'Bulk Customers Uploaded!',
+          type: ErrorVariants.SUCCESS,
+          canDisplay: true,
+          responseStatus: 'Success',
+        })
+      );
+      navigate(CFA_COMMERCE_APP_ROUTES.CUSTOMERS_LIST);
+    }
+  }, [customersResponse]);
+
+  useEffect(() => {
+    if (divisionsAPIResponse?.isSuccess) {
+      const divisionList = divisionsAPIResponse?.data?.divisions?.map(
+        (division) => {
+          return {
+            value: division?.code,
+            label: division?.name,
+            isActive: division?.isActive,
+          };
+        }
+      );
+      setDivisionDropdownOptions(divisionList);
+    }
+  }, [divisionsAPIResponse]);
+
+  useEffect(() => {
+    const divisionInputItems = mapDataToInputItems(
+      divisionsAPIResponse?.data?.divisions,
+      'id',
+      'name'
+    );
+    dispatch(
+      addListInputItems({
+        inputItems: divisionInputItems,
+        key: ListInputItemOptions.divisions,
+      })
+    );
+  }, [divisionsAPIResponse?.data?.divisions]);
+
+  useEffect(() => {
+    let filteredData = [...convertedData];
+
+    const mobileNumber = appliedFilters?.stringInputItem
+      ? appliedFilters?.stringInputItem?.[StringInputItemOptions?.mobileNumber]
+      : '';
+    const customerCode = appliedFilters?.stringInputItem
+      ? appliedFilters?.stringInputItem?.[StringInputItemOptions?.customerCode]
+      : '';
+
+    if (mobileNumber) {
+      filteredData = filteredData?.filter((data) =>
+        data?.mobileNumber?.toLowerCase()?.includes(mobileNumber?.toLowerCase())
+      );
+    }
+
+    if (customerCode) {
+      filteredData = filteredData?.filter((data) =>
+        data?.customerCode?.toLowerCase()?.includes(customerCode?.toLowerCase())
+      );
+    }
+
+    const divisionsFilter = getSelectedIds(ListInputItemOptions.divisions);
+
+    if (divisionsFilter?.length > 0) {
+      const filteredDivs = divisionsAPIResponse?.data?.divisions
+        ?.filter((i) => {
+          return divisionsFilter?.includes(i?.id);
+        })
+        ?.map((i) => {
+          return i?.code?.toLowerCase();
+        });
+
+      if (filteredDivs) {
+        filteredData = filteredData?.filter((i: any) => {
+          if (i?.cfa?.[0]?.divisions?.length > 0) {
+            return i?.cfa?.[0]?.divisions
+              ?.map((i) => i?.code?.toLowerCase())
+              ?.some((item: any) => filteredDivs?.includes(item));
+          } else {
+            return filteredDivs?.includes(
+              i?.division?.toString()?.toLowerCase()
+            );
+          }
+        });
+      }
+    }
+
+    if (searchText?.length !== 0 && !isUndefined(searchText)) {
+      onChangePageSize(20);
+      filteredData = filteredData.filter(
+        (data) =>
+          data?.mobileNumber
+            ?.toLowerCase()
+            ?.includes(searchText?.toLowerCase()) ||
+          data?.customerCode
+            ?.toLowerCase()
+            .includes(searchText?.toLowerCase()) ||
+          data?.customerName?.toLowerCase()?.includes(searchText?.toLowerCase())
+      );
+    }
+
+    parseData(filteredData, startRecord, endRecord)?.then((res) =>
+      setEditableData(res)
+    );
   }, [
     convertedData,
+    pageNo,
+    pageSize,
+    searchText,
+    Object.keys(appliedFilters)?.length && appliedFilters,
+    appliedFilters?.listInputItem?.[ListInputItemOptions?.divisions],
     stateOptions?.length,
     shippingStateOptions?.length,
     divisionDropdownOptions?.length,
@@ -479,68 +487,73 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
   }, [getStatesAPIResponse]);
 
   const postCustomers = () => {
-    const customers = editableData?.map((item: any) => {
-      const newCfas = item?.cfa?.map((i: any) => {
+    parseData(convertedData)?.then((res) => {
+      const customers = res?.map((item: any) => {
+        const newCfas = item?.cfa?.map((i: CustomerSearchCFA) => {
+          return {
+            divisionCodes: i?.divisions?.map((x) => ({
+              code: x?.code,
+              isActive: x?.isActive,
+            })),
+            cfaCode: i?.cfaCode,
+            salesOrg: i?.salesOrg,
+          };
+        });
         return {
-          divisionCodes: item?.division
-            ? item?.division?.map((i: any) => {
-                return { code: i?.value, isActive: i?.isActive };
-              })
-            : [],
-          cfaCode: i?.cfaCode,
-          salesOrg: i?.salesOrg,
+          phone: item?.mobileNumber ? '091' + item?.mobileNumber : '',
+          phone2: '',
+          companyCode: companyCode,
+          isActive: true,
+          customerDetails: {
+            name: item?.customerName,
+            companyName: item?.firmName,
+            telephone: '091' + item?.mobileNumber,
+            email: item?.email,
+            CSTNumber: item?.cstNumber,
+            gstin: item?.gstNumber,
+            dlNumber: item?.licenseNumber,
+            dlExpiry: item?.licenseExpiryDate
+              ? moment(
+                  item?.licenseExpiryDate,
+                  item?.licenseExpiryDate?.includes('-')
+                    ? 'DD-MM-YYYY'
+                    : 'DD/MM/YYYY'
+                ).format('YYYY-MM-DD')
+              : '',
+            distributorCode: item?.customerCode,
+            physicalAddress: {
+              address1: item?.addressLine1,
+              address2: item?.addressLine2,
+            },
+            shippingAddress: {
+              shippingAddress1: item?.shippingAddressLine1,
+              shippingAddress2: item?.shippingAddressLine2,
+              city: item?.shippingCity,
+              state: item?.shippingState?.label,
+              countryCode: item?.shippingCountry,
+              pincode: item?.shippingPinCode,
+            },
+            postalCode: item?.pinCode,
+            stateCode: item?.state?.value,
+            countryCode: 'IN',
+            cityName: item?.city,
+            grossCreditLimit: Number(item?.grossCreditLimit),
+            creditLimitPeriod: Number(item?.creditLimitPeriod),
+          },
+          cfa: newCfas,
+          creditLimitDetails: [],
         };
       });
 
-      return {
-        phone: item?.mobileNumber ? '091' + item?.mobileNumber : '',
-        phone2: '',
+      const payload = {
+        entity: 'CUSTOMER_MASTER',
+        records: customers?.length > 0 ? customers : [],
         companyCode: companyCode,
-        isActive: true,
-        customerDetails: {
-          name: item?.customerName,
-          companyName: item?.firmName,
-          telephone: '091' + item?.mobileNumber,
-          email: item?.email,
-          CSTNumber: item?.cstNumber,
-          gstin: item?.gstNumber,
-          dlNumber: item?.licenseNumber,
-          dlExpiry: item?.licenseExpiryDate
-            ? dayjs(item?.licenseExpiryDate, 'DD/MM/YYYY').format('YYYY-MM-DD')
-            : '',
-          distributorCode: item?.customerCode,
-          physicalAddress: {
-            address1: item?.addressLine1,
-            address2: item?.addressLine2,
-          },
-          shippingAddress: {
-            shippingAddress1: item?.shippingAddressLine1,
-            shippingAddress2: item?.shippingAddressLine2,
-            city: item?.shippingCity,
-            state: item?.shippingState?.label,
-            countryCode: item?.shippingCountry,
-            pincode: item?.shippingPinCode,
-          },
-          postalCode: item?.pinCode,
-          stateCode: item?.state?.value,
-          countryCode: 'IN',
-          cityName: item?.city,
-          grossCreditLimit: Number(item?.grossCreditLimit),
-          creditLimitPeriod: Number(item?.creditLimitPeriod),
-        },
-        cfa: newCfas,
-        creditLimitDetails: [],
+        fileName: fileName ?? '',
+        workspaceId: workspaceDetails?.id ?? '',
       };
+      postCustomerBulk(payload);
     });
-
-    const payload = {
-      entity: 'CUSTOMER_MASTER',
-      records: customers?.length > 0 ? customers : [],
-      companyCode: companyCode,
-      fileName: fileName ?? '',
-      workspaceId: workspaceDetails?.id ?? '',
-    };
-    postCustomerBulk(payload);
   };
 
   const getRowCellDataMap = (data: customerUpload[]) => {
@@ -557,8 +570,14 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
         licenseExpiryDate: item?.licenseExpiryDate
           ? item?.licenseExpiryDate
           : '',
-        division: Array.isArray(item?.division)
-          ? item?.division?.map((i: any) => i?.value)?.join(',')
+        division: Array.isArray(item?.cfa)
+          ? item?.cfa
+              ?.map((i: CustomerSearchCFA) =>
+                i?.divisions
+                  ?.map((item: CustomerSearchDivision) => item?.code)
+                  ?.join(', ')
+              )
+              ?.join(' : ')
           : item?.division,
         grossCreditLimit: item?.grossCreditLimit,
         creditLimitPeriod: item?.creditLimitPeriod,
@@ -595,8 +614,9 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
               ]}
               onPress={() => {
                 setIsOpenDrawer({ open: true, type: 'edit' });
-                setCurrentEditIndex(index);
+                setCurrentEditId(item?.id);
                 setCurrentEdit({
+                  id: item?.id,
                   name: item?.customerName,
                   code: item?.customerCode,
                   mobile: item?.mobileNumber,
@@ -622,7 +642,7 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
                   shippingState: item?.shippingState,
                   shippingCountry: 'IN',
                   country: 'IN',
-                  cfa: item?.cfa,
+                  cfa: item?.cfa || [],
                   division: item?.division,
                   shippingSameAsPhysical: ['true', 'false']?.includes(
                     item?.shippingAddressIsSameAsPhysicalAddress
@@ -669,7 +689,7 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
                   backgroundColor: 'inherit',
                 },
               ]}
-              onPress={() => handleDelete(index)}
+              onPress={() => handleDelete(item?.id)}
             >
               <Icon
                 type={'antdesign'}
@@ -710,6 +730,24 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
     handleNavigate
   );
 
+  const onChangePageNo = (newPageNo: number) => {
+    if (newPageNo > pageNo) {
+      setStartRecord(startRecord + pageSize);
+      setEndRecord(endRecord + pageSize);
+    } else {
+      setStartRecord(startRecord - pageSize);
+      setEndRecord(endRecord - pageSize);
+    }
+    setPageNo(newPageNo);
+  };
+
+  const onChangePageSize = (newPageSize: number) => {
+    setPageNo(1);
+    setStartRecord(1);
+    setEndRecord(newPageSize);
+    setPageSize(newPageSize);
+  };
+
   return (
     <>
       <View
@@ -721,10 +759,10 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
       >
         <CustomHeader
           left={['heading', 'other']}
-          right={['search', 'filter']}
+          right={['search', 'filter', 'pagination']}
           heading={{
-            text: `Imported ${convertedData?.length} ${
-              convertedData?.length > 1 ? 'Customers' : 'Customer'
+            text: `Imported ${fileData?.length} ${
+              fileData?.length > 1 ? 'Customers' : 'Customer'
             }`,
           }}
           headingStyle={{
@@ -741,52 +779,63 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
           search={{
             handleKeyEnter: () => {},
             renderSearchCard: () => <></>,
-            searchData: searchedData,
+            searchData: [],
             placeholderText:
               'Search by Customer Name, Customer Code, Mobile Number',
             showSearchCard: false,
           }}
+          pagination={{
+            startRecord: startRecord,
+            endRecord: endRecord,
+            totalRecords: totalRecords,
+            setPageNo: onChangePageNo,
+            pageNo: pageNo,
+            lastPage: Math.ceil(totalRecords / pageSize),
+            pageSize: pageSize,
+            setPageSize: onChangePageSize,
+          }}
         />
         <AppliedSmartFilterView />
       </View>
-      {filterEmpty ? (
+      {editableData?.length === 0 ? (
         <EmptyView
-          minHeight={'85.5vh'}
+          minHeight={'0'}
           image={SVGS.NoProducts}
           header={'No Customers available.'}
           subHeader={''}
         />
       ) : (
-        <View
-          // @ts-ignore
-          style={{ height: '100%', maxHeight: '80vh' }}
-        >
-          <AllInclusiveTable
-            columns={columns}
-            data={
-              getRowCellDataMap(
-                searchedData?.length > 0 ? searchedData : editableData ?? []
-              ) ?? []
-            }
-            wrapperClassName="fixActionColumn"
-          />
+        <>
+          <View style={{ flex: 1 }}>
+            <AllInclusiveTable
+              columns={columns}
+              data={getRowCellDataMap(editableData ?? [])}
+              wrapperClassName="fixActionColumn"
+            />
+          </View>
           <View
             style={{ marginRight: 5, alignSelf: 'flex-end', marginBottom: 10 }}
           >
             <Button
               variant={'gradient'}
-              text={`${editableData?.length > 0 ? 'Upload' : ''} ${
-                editableData?.length
-              } ${
-                editableData?.length > 1 || editableData?.length === 0
-                  ? 'Customers'
-                  : 'Customer'
-              }`}
+              text={
+                customersResponse?.isLoading
+                  ? 'Please Wait...'
+                  : `${convertedData?.length > 0 ? 'Upload' : ''} ${
+                      convertedData?.length
+                    } ${
+                      convertedData?.length > 1 || convertedData?.length === 0
+                        ? 'Customers'
+                        : 'Customer'
+                    }`
+              }
               onPress={() => postCustomers()}
-              disabled={editableData?.length === 0}
+              disabled={
+                customersResponse?.isLoading || convertedData?.length === 0
+              }
               outerStyle={{ width: 180 }}
               gradientColors={
-                editableData?.length === 0
+                customersResponse?.isLoading || convertedData?.length === 0
                   ? [colors.grey.color, colors.grey.color]
                   : Object?.values(theme.gradientButton)
               }
@@ -800,7 +849,7 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
               ]}
             />
           </View>
-        </View>
+        </>
       )}
       <CustomerAddDrawer
         isOpenDrawer={isOpenDrawer}

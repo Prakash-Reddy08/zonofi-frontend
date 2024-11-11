@@ -1,8 +1,9 @@
 import React from 'react';
-import { View, Text } from 'react-native';
+import { View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { SVGS } from '../assets';
 import { Strings } from '../constants';
+import { Text } from './text';
 
 interface ComingSoonPlaceholderProps {
   featureName: string;
@@ -16,14 +17,14 @@ export const ComingSoonPlaceholder: React.FC<ComingSoonPlaceholderProps> = ({
       style={[
         globalStyles.flexColAlCenterJcCenter,
         globalStyles.flex1,
-        globalStyles.pH16,
+        globalStyles.pH12,
         { backgroundColor: colors['lightTheme'].secondary },
       ]}
     >
       <SVGS.Rocket />
       <Text
         style={[
-          globalStyles.poppinSemiBold14,
+          globalStyles.ttHovesDemiBold14,
           globalStyles.mT6,
           globalStyles.textAlignCenter,
           { color: colors['lightTheme'].textPrimary },
@@ -33,7 +34,7 @@ export const ComingSoonPlaceholder: React.FC<ComingSoonPlaceholderProps> = ({
       </Text>
       <Text
         style={[
-          globalStyles.poppinRegular14,
+          globalStyles.ttHovesRegular14,
           globalStyles.textAlignCenter,
           { color: colors['lightTheme'].textPrimary },
         ]}

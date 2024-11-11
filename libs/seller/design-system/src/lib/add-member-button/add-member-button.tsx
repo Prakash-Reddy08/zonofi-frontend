@@ -48,6 +48,8 @@ export const AddMemberButton: React.FC<AddMemberButtonProps> = ({
       customerIds: [customerId],
       teamMemberIds: [teamMemberId],
     });
+    fetchAllList();
+    handlePostAction();
   };
 
   const onRemoveMember = () => {
@@ -133,8 +135,7 @@ export const AddMemberButton: React.FC<AddMemberButtonProps> = ({
   React.useEffect(() => {
     if (
       assignTeamMemberOrCustomerRes.isSuccess ||
-      (deleteTeamMemberOrCustomerRes.isSuccess &&
-        deleteTeamMemberOrCustomerRes.data.deleted)
+      deleteTeamMemberOrCustomerRes.isSuccess
     ) {
       fetchAllList();
       handlePostAction();

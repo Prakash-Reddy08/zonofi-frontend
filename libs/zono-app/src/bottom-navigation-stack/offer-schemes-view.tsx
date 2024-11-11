@@ -1,19 +1,15 @@
 import { Skeleton } from '@rneui/themed';
 import {
-  getLinkedWorkspaces,
-  getWorkspaceId,
-  useAppSelector,
   store,
-  dispatch,
-  updateSelectedPrincipal,
   useGetCumulativeSchemesMutation,
+  getWorkspace,
 } from '@zonofi/seller-rtk-store';
 import React from 'react';
-import { ScrollView, Text, View } from 'react-native';
-import { ACTUAL_WIDTH, Strings, ZONOAPPROUTES } from '../constants';
+import { ScrollView, View } from 'react-native';
+import { ACTUAL_WIDTH, Strings } from '../constants';
 import { colors, globalStyles } from '../styles';
-import { useNavigation } from '@react-navigation/native';
 import { CumulativeSchemeCard } from './cumulative-scheme-card';
+import { Text } from '../common';
 
 const IMAGE_DIMENTION = ACTUAL_WIDTH * 0.9;
 
@@ -22,8 +18,7 @@ interface Props {
 }
 
 export const OfferSchemesView: React.FC<Props> = ({ updateOffersCount }) => {
-  const linkedWorkSpaces = getLinkedWorkspaces(store.getState());
-  const navigation = useNavigation();
+  const linkedWorkSpaces = getWorkspace(store.getState()).principal;
   const [fetchCumulativeSchemes, cumulativeSchemeRes] =
     useGetCumulativeSchemesMutation();
 

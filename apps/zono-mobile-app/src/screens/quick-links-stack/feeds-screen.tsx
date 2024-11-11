@@ -1,6 +1,7 @@
 import {
   FeedsListItem,
   Strings,
+  Text,
   TopHeader,
   colors,
   globalStyles,
@@ -11,17 +12,13 @@ import {
   EntityType,
   dispatch,
   Event,
-  updateHomePageLastRefreshedDateTime,
+  updateFeedsScreenLastVisitedTime,
 } from '@zonofi/seller-rtk-store';
 import React from 'react';
 import moment from 'moment';
 import { ActivityIndicator, View } from 'react-native';
-import { Text } from 'react-native';
-import { TouchableOpacity } from 'react-native';
-import Icon from 'react-native-easy-icon';
 import { FlashList } from '@shopify/flash-list/src';
 
-const CLOSE_ICON_SIZE = 23;
 export const FeedsScreen: React.FC<QuickLinksStackNavProps<'FeedsScreen'>> = ({
   navigation,
 }) => {
@@ -29,7 +26,7 @@ export const FeedsScreen: React.FC<QuickLinksStackNavProps<'FeedsScreen'>> = ({
     () => [EntityType.Order, EntityType.Claim],
     []
   );
-  const { notifications, onFetchNewData, markAllAsRead } =
+  const { notifications, onFetchNewData, markAllAsRead, markEventAsRead } =
     useEventsPagination(entityTypes);
   const sectionListData: (string | Event)[] = React.useMemo(() => {
     const feedObj: Record<string, Event[]> = {};
@@ -54,14 +51,27 @@ export const FeedsScreen: React.FC<QuickLinksStackNavProps<'FeedsScreen'>> = ({
     .filter((item) => item !== -1);
 
   const onClose = () => {};
+
+  const onMarkAsReadClick = () => {
+    markAllAsRead();
+  };
+
+  //@ts-ignore
+  const hasReadItems = sectionListData.some((item) => item?.isRead === false);
+
   return (
-    <View style={[globalStyles.flex1]}>
+    <View
+      style={[
+        globalStyles.flex1,
+        { backgroundColor: colors['lightTheme'].cloudedPearl },
+      ]}
+    >
       <TopHeader
-        headerText={Strings.FEEDS}
-        onMarkAsReadClick={markAllAsRead}
-        onGoBack={() => {
-          dispatch(updateHomePageLastRefreshedDateTime(moment().valueOf()));
-          navigation.canGoBack && navigation.goBack();
+        headerText={Strings.NOTIFICATIONS}
+        onMarkAsReadClick={hasReadItems && onMarkAsReadClick}
+        onCrossPress={() => {
+          dispatch(updateFeedsScreenLastVisitedTime(moment().valueOf()));
+          navigation.canGoBack() && navigation.goBack();
         }}
       />
       <FlashList
@@ -69,24 +79,26 @@ export const FeedsScreen: React.FC<QuickLinksStackNavProps<'FeedsScreen'>> = ({
         data={sectionListData}
         contentContainerStyle={{
           paddingTop: 10,
+          paddingBottom: 20,
         }}
         renderItem={({ item }) => {
           if (typeof item === 'string') {
             return (
               <Text
                 style={[
-                  globalStyles.ttHovesMedium14,
-                  globalStyles.mH16,
-                  globalStyles.alignSelfFlexStart,
-                  globalStyles.pH10,
-                  globalStyles.borderRd12,
+                  globalStyles.ttHovesDemiBold10,
+                  globalStyles.pH16,
+                  globalStyles.letterSpaceOneAndtwoTenth,
                   {
-                    color: colors['lightTheme'].grey,
-                    backgroundColor: colors['lightTheme'].white,
+                    color: colors['lightTheme'].secondaryBlack,
                   },
                 ]}
               >
-                {item}
+                {moment(item, 'D MMMM YYYY').isSame(moment(), 'day')
+                  ? `TODAY - ${moment(item, 'D MMMM YYYY')
+                      .format('Do MMM')
+                      .toUpperCase()}`
+                  : moment(item, 'D MMMM YYYY').format('Do MMM').toUpperCase()}
               </Text>
             );
           }
@@ -97,6 +109,7 @@ export const FeedsScreen: React.FC<QuickLinksStackNavProps<'FeedsScreen'>> = ({
               key={item.id}
               navigation={navigation}
               onClose={onClose}
+              markEventAsRead={markEventAsRead}
             />
           );
         }}
@@ -107,6 +120,7 @@ export const FeedsScreen: React.FC<QuickLinksStackNavProps<'FeedsScreen'>> = ({
         extraData={notifications}
         stickyHeaderIndices={dateIndices}
         ListEmptyComponent={<ActivityIndicator size={'large'} />}
+        showsVerticalScrollIndicator={false}
       />
     </View>
   );

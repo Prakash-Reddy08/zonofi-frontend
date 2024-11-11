@@ -1,7 +1,8 @@
 import React from 'react';
 import { BottomNavigationStackNavProps } from '../../navigation';
-import { Button, Text, View } from 'react-native';
+import { Button, View } from 'react-native';
 import { dispatch, logOut } from '@zonofi/seller-rtk-store';
+import { Text } from '@zonofi/zono-app';
 
 export const MoreOptionsScreen: React.FC<
   BottomNavigationStackNavProps<'MoreOptionsScreen'>

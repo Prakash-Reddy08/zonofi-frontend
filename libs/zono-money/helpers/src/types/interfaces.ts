@@ -90,6 +90,8 @@ export interface OrderData {
   notifyToBuyer: boolean;
   showPrice: boolean;
   poNumber: string;
+  userType: string;
+  totalQuantity: number;
 }
 
 export interface OrderDataLine {
@@ -120,6 +122,7 @@ export interface OrderDataLine {
   discount?: number;
   tax?: number;
   taxCategory?: string;
+  moqError?: boolean;
 }
 
 export type DiscountType = 'percent' | 'direct';

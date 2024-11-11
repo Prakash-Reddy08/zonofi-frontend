@@ -1,6 +1,6 @@
 import React, { useCallback, useMemo } from 'react';
 import { ReturnStackNavProps } from '../../navigation';
-import { ScrollView, View, Text, TouchableOpacity } from 'react-native';
+import { ScrollView, View, TouchableOpacity } from 'react-native';
 import {
   AppliedFilters,
   EmptyStateView,
@@ -21,6 +21,7 @@ import {
   useGetFilteredData,
   useGetSearchedData,
   OrderVariants,
+  Text,
 } from '@zonofi/zono-app';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import {
@@ -206,7 +207,7 @@ export const ReturnDetailsScreen: React.FC<
           >
             <Text
               style={[
-                globalStyles.poppinBold16,
+                globalStyles.ttHovesBold16,
                 { color: colors['lightTheme'].textPrimary },
               ]}
             >

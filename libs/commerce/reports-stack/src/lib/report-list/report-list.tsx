@@ -1,0 +1,597 @@
+import React, { useContext } from 'react';
+import { useReactTableCell } from '@zonofi/seller-utilities';
+import {
+  AllInclusiveTable,
+  CustomSvg,
+  SHARED_SVGS,
+  ThemeContext,
+  TexWithTruncate,
+  Theme,
+  colors,
+  PRINCIPAL_COMMERCE_APP_ROUTES,
+  ALL_ROUTES,
+  DrillDownText,
+} from '@zonofi/shared';
+import {
+  ColumnConfig,
+  dispatch,
+  SiftScreenEnum,
+  updateAppliedFiltersByScreenAndValue,
+} from '@zonofi/seller-rtk-store';
+import { getFormattedAmount } from '@zonofi/common';
+import moment from 'moment';
+import { isNaN } from 'lodash';
+import { InvoiceStatusTags, PaymentStatusTags } from '@zonofi/commerce-common';
+import _ from 'lodash';
+import { useNavigate } from 'react-router-dom';
+import { ReportType } from '../../model';
+
+interface ReportListProps {
+  reportsData: any[];
+  setSortBy: React.Dispatch<React.SetStateAction<string>>;
+  sortDirection: string;
+  setSortDirection: React.Dispatch<React.SetStateAction<string>>;
+  columnConfig: Record<any, ColumnConfig>;
+  fetchTeamMember?: (teamMemberId: string) => void;
+  setOpenTeamDetailsDrawer?: (val: boolean) => void;
+  startRecord: number;
+  reportType?: ReportType;
+  setSelectedId?: React.Dispatch<React.SetStateAction<string>>;
+}
+
+export const getReportTag = (tag: string, theme: Theme) => {
+  const tagName = tag === '12am to 1pm' ? 'Morning' : 'Evening';
+  return (
+    <div
+      style={{
+        display: 'flex',
+        gap: '4px',
+        backgroundColor: tagName === 'Morning' ? '#FFE1D9' : '#E5F9B3',
+        borderRadius: '4px',
+        padding: '2px 6px',
+        alignItems: 'center',
+      }}
+    >
+      <CustomSvg svg={SHARED_SVGS?.TagIcon} colors={{ fill: '#414854' }} />
+      <span
+        style={{
+          ...theme.fontConfig.regular,
+          fontSize: 12,
+          color: '#1D1D22',
+        }}
+      >
+        {tagName}
+      </span>
+    </div>
+  );
+};
+
+export const ReportList: React.FC<ReportListProps> = ({
+  reportsData,
+  setSortBy,
+  sortDirection,
+  setSortDirection,
+  columnConfig,
+  fetchTeamMember,
+  setOpenTeamDetailsDrawer,
+  startRecord,
+  reportType,
+  setSelectedId,
+}) => {
+  const { theme } = useContext(ThemeContext);
+  const navigate = useNavigate();
+  const columns = useReactTableCell(
+    columnConfig,
+    setSortBy,
+    sortDirection,
+    setSortDirection,
+    SHARED_SVGS.SortIcon,
+    ''
+  );
+
+  console.log(reportsData, 'data from backend');
+
+  const checkInStatusMap: Record<string, { text: string; color: string }> = {
+    correct: { text: 'Valid', color: '#2ABB7F' },
+    incorrect: { text: 'Invalid', color: '#DD360C' },
+    unavailable: { text: 'New Location', color: '#8C3CFF' },
+  };
+
+  const getTableData = (data: any[]) => {
+    return data?.map((item, index) => ({
+      sNo: item?.isFooter ? '' : startRecord + index,
+      checkInStatus:
+        (
+          <span
+            style={{
+              color: checkInStatusMap[item?.checkinStatus]?.color,
+            }}
+          >
+            {checkInStatusMap[item?.checkinStatus]?.text}
+          </span>
+        ) ?? '-',
+      checkInTime: item?.isFooter
+        ? ''
+        : moment(item?.checkInDate).format('hh:mm A') ?? '-',
+      customerName:
+        typeof item?.customerfirmname === 'string' ||
+        typeof item?.companyName === 'string' ||
+        typeof item?.customername === 'string' ||
+        typeof item?.customerName === 'string' ? (
+          <TexWithTruncate
+            title={
+              item?.customerfirmname ||
+              item?.companyName ||
+              item?.customername ||
+              item?.customerName
+            }
+            color={colors.vividSkyBlue.color}
+            textWithHyperLink={!item?.isFooter && true}
+            onClickAction={() => {
+              setSelectedId &&
+                setSelectedId(item?.customerId || item?.inviteid);
+            }}
+            truncateValue={20}
+          />
+        ) : (
+          item?.customerfirmname ||
+          item?.companyName ||
+          item?.customername ||
+          item?.customerName
+        ),
+      cfa: <TexWithTruncate title={item?.cfaname} truncateValue={20} />,
+      tags: getReportTag(item?.slot, theme),
+      skuCode: (
+        <div
+          style={{
+            color: '#33A7E8',
+            ...theme.fontConfig.regular,
+            textDecoration: 'underline',
+            cursor: 'pointer',
+          }}
+          onClick={() => {
+            setSelectedId && setSelectedId(item?.productvariantid);
+          }}
+        >
+          {item?.sku}
+        </div>
+      ),
+      productTitle: (
+        <TexWithTruncate title={item?.productname} truncateValue={20} />
+      ),
+      orderDate:
+        item?.orderdate && !_.isEmpty(item?.orderdate)
+          ? moment(item?.orderdate).format('Do MMM, YYYY')
+          : item?.orderdate,
+      orderQty: item?.totalqty,
+      orders:
+        reportType === ReportType.CUSTOMER_PERFORMANCE_REPORT ? (
+          <TexWithTruncate
+            textWithHyperLink={false}
+            onClickAction={() => {
+              index - 1 !== reportsData.length &&
+                navigate(
+                  `${PRINCIPAL_COMMERCE_APP_ROUTES?.ORDER_REPORTS}?customer=${item?.customerId}`
+                );
+            }}
+            title={item?.totalOrders ?? '0'}
+            truncateValue={20}
+          />
+        ) : (
+          item?.totalOrders ?? item?.totalorders ?? '0'
+        ),
+      orderAmt: getFormattedAmount(Number(item?.totalvalue) / 100),
+      orderNumber: item?.refordernumber ?? item?.orderNumber ?? '-',
+      createdDate: item?.created_at
+        ? moment(item?.created_at).format('Do MMM, YYYY')
+        : '-',
+      cfaName:
+        typeof item?.cfaname === 'string' ? (
+          <TexWithTruncate title={item?.cfaname} truncateValue={20} />
+        ) : (
+          item?.cfaname
+        ),
+      salesrepName:
+        typeof item?.salesteammembername === 'string' ? (
+          <TexWithTruncate
+            title={item?.salesteammembername}
+            truncateValue={20}
+          />
+        ) : (
+          item?.salesteammembername
+        ),
+      totalSku: item?.skucount ?? '-',
+      totalOrderValue:
+        typeof item?.netordervalue === 'string'
+          ? getFormattedAmount(Number(item?.netordervalue) / 100)
+          : item?.netordervalue ?? '-',
+      salespersonName:
+        typeof item?.name === 'string' ? (
+          <TexWithTruncate
+            title={item?.name}
+            truncateValue={20}
+            textWithHyperLink={!item?.isFooter && true}
+            color={colors.vividSkyBlue.color}
+            onClickAction={() => {
+              index - 1 !== reportsData.length &&
+                navigate(
+                  `${ALL_ROUTES.SALES_TEAM_ACTIVITY_MEMBER_DETAILS.path}?id=${item.salesTeamMemberId}&name=${item.salesPersonsName}`
+                );
+
+              // fetchTeamMember && fetchTeamMember(item?.salesTeamMemberId ?? '');
+              // setOpenTeamDetailsDrawer && setOpenTeamDetailsDrawer(true);
+            }}
+          />
+        ) : (
+          item?.salesPersonsName ?? '-'
+        ),
+      customers:
+        reportType === ReportType.SALES_LEADERBOARD_REPORT
+          ? // <TexWithTruncate
+            //   textWithHyperLink={!item?.isFooter && true}
+            //   onClickAction={() => {
+            //     index - 1 !== reportsData.length &&
+            //       navigate(
+            //         `${PRINCIPAL_COMMERCE_APP_ROUTES?.CUSTOMER_PERFORMACE_REPORTS}?salesTeamMemberId=${item?.salesTeamMemberId}`
+            //       );
+            //     dispatch(
+            //       updateAppliedFiltersByScreenAndValue({
+            //         screen: SiftScreenEnum?.CUSTOMER_PERFORMANCE_REPORTS,
+            //         value: { salesTeamMemberId: [item?.salesTeamMemberId] },
+            //       })
+            //     );
+            //   }}
+            //   title={item?.customers ?? '0'}
+            //   truncateValue={20}
+            // />
+            item?.customers
+          : item?.totalInvoices ?? '-',
+      checkIns:
+        reportType === ReportType.SALES_LEADERBOARD_REPORT && false ? (
+          <TexWithTruncate
+            textWithHyperLink={!item?.isFooter && true}
+            onClickAction={() => {
+              index - 1 !== reportsData.length &&
+                navigate(
+                  `${PRINCIPAL_COMMERCE_APP_ROUTES?.SALES_TEAM_CHECKIN_REPORTS}?teamMemberIds=${item?.salesTeamMemberId}`
+                );
+              dispatch(
+                updateAppliedFiltersByScreenAndValue({
+                  screen: SiftScreenEnum?.SALES_TEAM_CHECKINS_REPORT,
+                  value: { teamMemberIds: [item?.salesTeamMemberId] },
+                })
+              );
+            }}
+            title={item?.checkins ?? '0'}
+            truncateValue={20}
+          />
+        ) : (
+          item?.checkins ?? '-'
+        ),
+      numberOfOrders: item?.noOfOrders ?? '-',
+      totalSKU: item?.totalSku ?? '-',
+      orderValue:
+        typeof item?.totalValue === 'string' || item?.orderValue === 'string'
+          ? getFormattedAmount(
+              Number(item?.orderValue ?? item?.totalValue) / 100
+            )
+          : (item?.orderValue || item?.totalValue) ?? '-',
+      invoiceOrderValue:
+        typeof item?.orderValue === 'string'
+          ? getFormattedAmount(Number(item?.orderValue) / 100)
+          : item?.orderValue ?? '-',
+      invoices: item?.totalInvoices ?? '-',
+      paymentCollectedValue: item?.paymentCollected ?? '-',
+
+      checkinTotalPaymentsCollected: item?.payments
+        ? typeof item?.payments === 'string'
+          ? item?.payments
+          : item?.payments
+        : '-',
+      checkinPaymentCollectedValue: item?.paymentCollected
+        ? typeof item?.paymentCollected === 'string'
+          ? getFormattedAmount(Number(item?.paymentCollected) / 100)
+          : item?.paymentCollected
+        : 0,
+      checkinPaymentsCollectedByUPI: item?.paymentCollectedByUpi
+        ? typeof item?.paymentCollectedByUpi === 'string'
+          ? getFormattedAmount(Number(item?.paymentCollectedByUpi) / 100)
+          : item?.paymentCollectedByUpi
+        : 0,
+      checkinPaymentsCollectedByCash: item?.paymentCollectedByCash
+        ? typeof item?.paymentCollectedByCash === 'string'
+          ? getFormattedAmount(Number(item?.paymentCollectedByCash) / 100)
+          : item?.paymentCollectedByCash
+        : 0,
+      checkinPaymentsCollectedByCheque: item?.paymentCollectedByCheque
+        ? typeof item?.paymentCollectedByCheque === 'string'
+          ? getFormattedAmount(Number(item?.paymentCollectedByCheque) / 100)
+          : item?.paymentCollectedByCheque
+        : 0,
+
+      totalPaymentsCollected: item?.payments
+        ? typeof item?.payments === 'string'
+          ? item?.payments
+          : item?.payments
+        : '-',
+      paymentsCollectedByUPI: item?.paymentCollectedByUpi
+        ? typeof item?.paymentCollectedByUpi === 'string'
+          ? Number(item?.paymentCollectedByUpi) !== 0
+            ? getFormattedAmount(Number(item?.paymentCollectedByUpi) / 100)
+            : getFormattedAmount(0)
+          : item?.paymentCollectedByUpi
+        : '-',
+      paymentsCollectedByCash: item?.paymentCollectedByCash
+        ? typeof item?.paymentCollectedByUpi === 'string'
+          ? Number(item?.paymentCollectedByUpi) !== 0
+            ? getFormattedAmount(Number(item?.paymentCollectedByCash) / 100)
+            : getFormattedAmount(0)
+          : item?.paymentCollectedByCash
+        : '-',
+      paymentsCollectedByCheque: item?.paymentCollectedByCheque
+        ? typeof item?.paymentCollectedByCheque === 'string'
+          ? Number(item?.paymentCollectedByUpi) !== 0
+            ? getFormattedAmount(Number(item?.paymentCollectedByCheque) / 100)
+            : getFormattedAmount(0)
+          : item?.paymentCollectedByCheque
+        : '-',
+      noOfOrders:
+        reportType &&
+        [
+          ReportType.CUSTOMER_PERFORMANCE_REPORT,
+          ReportType.PRODUCT_PERFORMANCE_REPORT,
+        ].includes(reportType) ? (
+          <TexWithTruncate
+            textWithHyperLink={!item?.isFooter && true}
+            onClickAction={() => {
+              if (
+                reportType === ReportType.CUSTOMER_PERFORMANCE_REPORT &&
+                item?.customerId
+              ) {
+                index - 1 !== reportsData.length &&
+                  navigate(
+                    `${PRINCIPAL_COMMERCE_APP_ROUTES?.ORDER_REPORTS}?customer=${item?.customerId}`
+                  );
+                dispatch(
+                  updateAppliedFiltersByScreenAndValue({
+                    screen: SiftScreenEnum?.ORDER_DETAILS_REPORT,
+                    value: { customer: [item?.customerId] },
+                  })
+                );
+              } else if (
+                reportType === ReportType.PRODUCT_PERFORMANCE_REPORT &&
+                item?.productvariantid
+              ) {
+                navigate(
+                  `${PRINCIPAL_COMMERCE_APP_ROUTES?.ORDER_REPORTS}?productVariantIds=${item?.productvariantid}`
+                );
+                dispatch(
+                  updateAppliedFiltersByScreenAndValue({
+                    screen: SiftScreenEnum?.ORDER_DETAILS_REPORT,
+                    value: { productVariantIds: [item?.productvariantid] },
+                  })
+                );
+              } else if (
+                reportType === ReportType.SALES_LEADERBOARD_REPORT &&
+                (item?.salesTeamMemberId || item?.id)
+              ) {
+                navigate(
+                  `${
+                    PRINCIPAL_COMMERCE_APP_ROUTES?.ORDER_REPORTS
+                  }?salesTeamMemberIds=${item?.salesTeamMemberId || item?.id}`
+                );
+                dispatch(
+                  updateAppliedFiltersByScreenAndValue({
+                    screen: SiftScreenEnum?.ORDER_DETAILS_REPORT,
+                    value: {
+                      salesTeamMemberIds: [item?.salesTeamMemberId || item?.id],
+                    },
+                  })
+                );
+              }
+            }}
+            title={item?.totalOrders ?? item?.noOfOrders ?? '-'}
+            truncateValue={20}
+          />
+        ) : (
+          item?.totalOrders ?? item?.noOfOrders ?? '-'
+        ),
+      noOfInvoices:
+        reportType === ReportType.CUSTOMER_PERFORMANCE_REPORT ? (
+          <TexWithTruncate
+            textWithHyperLink={!item?.isFooter && true}
+            onClickAction={() => {
+              index - 1 !== reportsData.length &&
+                navigate(
+                  `${PRINCIPAL_COMMERCE_APP_ROUTES?.INVOICE_REPORTS}?customer=${item?.customerId}`
+                );
+              dispatch(
+                updateAppliedFiltersByScreenAndValue({
+                  screen: SiftScreenEnum?.INVOICE_REPORTS,
+                  value: { customer: [item?.customerId] },
+                })
+              );
+            }}
+            title={item?.totalInvoices ?? '0'}
+            truncateValue={20}
+          />
+        ) : (
+          item?.totalInvoices ?? '-'
+        ),
+      invoicesValue: item?.totalInvoicesValue
+        ? typeof item?.totalInvoicesValue === 'string'
+          ? getFormattedAmount(Number(item?.totalInvoicesValue ?? 0) / 100)
+          : item?.totalInvoicesValue
+        : '-',
+      totalPendingInvoices:
+        reportType === ReportType.CUSTOMER_PERFORMANCE_REPORT ? (
+          <TexWithTruncate
+            textWithHyperLink={!item?.isFooter && true}
+            onClickAction={() => {
+              index - 1 !== reportsData.length &&
+                navigate(
+                  `${PRINCIPAL_COMMERCE_APP_ROUTES?.INVOICE_REPORTS}?customer=${item?.customerId}&invoiceStatus=P&invoiceStatus=PP`
+                );
+              dispatch(
+                updateAppliedFiltersByScreenAndValue({
+                  screen: SiftScreenEnum?.INVOICE_REPORTS,
+                  value: {
+                    customer: [item?.customerId],
+                    invoiceStatus: ['P', 'PP'],
+                  },
+                })
+              );
+            }}
+            title={item?.totalPendingInvoices ?? '0'}
+            truncateValue={20}
+          />
+        ) : (
+          item?.totalPendingInvoices ?? '-'
+        ),
+      pendingInvoicesValue:
+        typeof item?.totalPendingInvoicesValue === 'string'
+          ? getFormattedAmount(
+              Number(item?.totalPendingInvoicesValue ?? 0) / 100
+            )
+          : item?.totalPendingInvoicesValue,
+      creditLimit: item?.creditLimit ?? '',
+      totalOutstanding: item?.totalOutstandingAmount
+        ? typeof item?.totalOutstandingAmount === 'string'
+          ? getFormattedAmount(Number(item?.totalOutstandingAmount ?? 0) / 100)
+          : item?.totalOutstandingAmount
+        : '-',
+      totalOutstandingAmount: item?.outstandingAmount
+        ? typeof item?.outstandingAmount === 'string'
+          ? getFormattedAmount(Number(item?.outstandingAmount ?? 0) / 100)
+          : item?.outstandingAmount
+        : '-',
+      state: item?.state ?? '-',
+      district: item?.district ?? '-',
+      pincode: item?.pincode ?? '-',
+
+      sku:
+        typeof item?.sku === 'string' ? (
+          <TexWithTruncate title={item?.sku} truncateValue={20} />
+        ) : (
+          item?.sku
+        ),
+      productName:
+        typeof item?.productname === 'string' ? (
+          <TexWithTruncate title={item?.productname} truncateValue={20} />
+        ) : (
+          item?.productname
+        ),
+      category: item?.Category,
+      division: item?.Division ?? '-',
+      totalQty: item?.quantity,
+      avgSellingPrice: item?.asp
+        ? typeof item?.asp === 'string'
+          ? getFormattedAmount(
+              (!isNaN(Number(item?.asp)) ? Number(item?.asp) : 0) / 100
+            )
+          : item?.asp
+        : '-',
+      totalOrders: item?.totalOrders,
+      totalValue: item?.totalValue
+        ? typeof item?.totalValue === 'string'
+          ? getFormattedAmount(
+              (!isNaN(Number(item?.totalValue))
+                ? Number(item?.totalValue)
+                : 0) / 100
+            )
+          : item?.totalValue
+        : '-',
+      invoiceNumber: item?.docNumber ?? item?.invoiceNumber ?? '-',
+      status:
+        item?.invoiceStatus && !_.isEmpty(item?.invoiceStatus) ? (
+          <InvoiceStatusTags invoiceStatus={item?.invoiceStatus} />
+        ) : _.isEmpty(item?.invoiceStatus) ? (
+          ''
+        ) : (
+          '-'
+        ),
+      invoiceDate:
+        item?.invoiceDate && !_.isEmpty(item?.invoiceDate)
+          ? moment(item?.invoiceDate).format('Do MMM, YYYY')
+          : '',
+      invoiceValue:
+        typeof item?.invoiceValue === 'string' ||
+        typeof item?.totalValue === 'string'
+          ? getFormattedAmount(
+              Number(item?.invoiceValue || item?.totalValue) / 100
+            )
+          : item?.invoiceValue ?? item?.totalValue ?? '-',
+      dueDate: item?.dueDate
+        ? moment(item?.dueDate).format('Do MMM, YYYY')
+        : '-',
+      numberOfSKUs: item?.numberOfSKUs ?? '-',
+      dispatchDocNumber: item?.dispatchDocNumber ?? '-',
+      dispacthDate: item?.dispatchDate
+        ? moment(item?.dispatchDate).format('Do MMM, YYYY')
+        : '-',
+      paymentID: item?.paymentId ?? '-',
+      amountPaid: item?.amountPaid
+        ? getFormattedAmount(Number(item?.amountPaid) / 100)
+        : '-',
+      checkInDate:
+        item?.checkInDate && typeof item?.checkInDate === 'string'
+          ? moment(item?.checkInDate).format('Do MMM, YYYY')
+          : item?.checkInDate ?? '-',
+      trasactionDate:
+        (item?.transactionDate || item?.paymentDate) &&
+        (!_.isEmpty(item?.transactionDate) || !_.isEmpty(item?.paymentDate))
+          ? moment(item?.transactionDate ?? item?.paymentDate).format(
+              'Do MMM, YYYY'
+            )
+          : '',
+      referenceNumber:
+        typeof item?.referenceNumber === 'string' ? (
+          <TexWithTruncate title={item?.referenceNumber} truncateValue={20} />
+        ) : (
+          item?.referenceNumber ?? '-'
+        ),
+      bankTransactionID: item?.bankTransactionId ?? '-',
+      paymentMode: item?.paymentMode ?? '-',
+      transactionType: item?.transactionType ?? '-',
+      transactionValue:
+        typeof item?.transactionValue === 'string' ||
+        typeof item?.transactionValue === 'number'
+          ? getFormattedAmount(
+              (!isNaN(Number(item?.transactionValue))
+                ? Number(item?.transactionValue)
+                : 0) / 100
+            )
+          : item?.transactionValue ?? '-',
+      paymentStatus:
+        typeof item?.status === 'string' ? (
+          <PaymentStatusTags paymentStatus={item?.status} />
+        ) : _.isEmpty(item?.status) ? (
+          item?.status
+        ) : (
+          ''
+        ),
+      collectedBy: item?.collectedBy ?? '-',
+      noOfCheckins: item?.checkins ?? '-',
+      salesPersonName: item?.salesPersonsName ?? '-',
+      style: {
+        ...(item?.isFooter
+          ? {
+              backgroundColor: '#fff',
+              boxShadow: 'rgba(0, 0, 0, 0.16) 0px 0px 3px 0.5px',
+            }
+          : {}),
+      },
+    }));
+  };
+
+  return (
+    <AllInclusiveTable
+      columns={columns}
+      data={getTableData(reportsData ?? [])}
+      isLastColumnFixed={true}
+      wrapperClassName={'fixLastRow'}
+    />
+  );
+};
+
+export default ReportList;

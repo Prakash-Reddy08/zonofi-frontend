@@ -1,5 +1,5 @@
 import { getFormattedAmount } from '@zonofi/common';
-import { COMMS_SVGS } from '@zonofi/communication-components';
+import { COMMS_SVGS } from '../../../assets';
 import {
   Invoice,
   InvoiceRequest,
@@ -9,7 +9,6 @@ import {
   useAppSelector,
   useDownloadOrderInvoiceMutation,
   useGetAllInvoiceMutation,
-  useLazyGetInvoiceListQuery,
   ColumnConfig,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
@@ -18,6 +17,8 @@ import {
   LoadingSpinner,
   PaymentStatusTag,
   ThemeContext,
+  ToastType,
+  TostMsg,
   colors,
 } from '@zonofi/shared';
 import _ from 'lodash';
@@ -37,6 +38,7 @@ interface PendingInvoiceListProps {
   invoiceIds?: string[];
   isReview?: boolean;
   searchKey?: string;
+  setToastMsg: React.Dispatch<React.SetStateAction<TostMsg>>;
 }
 
 export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
@@ -44,12 +46,12 @@ export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
   invoiceIds,
   isReview = false,
   searchKey = '',
+  setToastMsg,
 }) => {
   const { theme } = React.useContext(ThemeContext);
 
   const channel = useAppSelector(getCurrentChannel);
   const [fetch, response] = useGetAllInvoiceMutation();
-  // const [fetchInvoiceList, fetchInvoiceListResponse] = useLazyGetInvoiceListQuery();
   const workspaceId = useAppSelector(getWorkspaceId);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const [selectedInvoices, setSelectedInvoices] = useState<Invoice[]>([]);
@@ -211,7 +213,6 @@ export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
     }
   }, [downloadInvoiceResponse]);
 
-
   return response.isLoading ? (
     <div
       style={{
@@ -266,26 +267,35 @@ export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
               ...theme.fontConfig.semiBold,
               backgroundColor: theme.secondary,
             }}
-            onClick={() =>
-              onContinue &&
-              onContinue(
-                selectedInvoices.map(
-                  ({
-                    id,
-                    docNumber,
-                    invoiceAmount,
-                    invoiceDate,
-                    inviteId,
-                  }) => ({
-                    id,
-                    docNumber,
-                    invoiceAmount,
-                    invoiceDate,
-                    inviteId,
-                  })
-                )
-              )
-            }
+            onClick={() => {
+              if (!channel?.isLockedCustomer) {
+                onContinue &&
+                  onContinue(
+                    selectedInvoices.map(
+                      ({
+                        id,
+                        docNumber,
+                        invoiceAmount,
+                        invoiceDate,
+                        inviteId,
+                      }) => ({
+                        id,
+                        docNumber,
+                        invoiceAmount,
+                        invoiceDate,
+                        inviteId,
+                      })
+                    )
+                  );
+              } else {
+                setToastMsg({
+                  toast: true,
+                  toastType: ToastType.ERROR,
+                  msg: `${channel?.channelName ?? 'customer'} is Locked`,
+                  title: `Error`,
+                });
+              }
+            }}
           >
             Continue
           </button>

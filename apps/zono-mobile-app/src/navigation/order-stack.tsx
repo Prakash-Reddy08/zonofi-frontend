@@ -1,7 +1,7 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { OrderStackParamList } from './stack-param-list';
 import React from 'react';
-import { OrderDetailsEditScreen, OrderDetailsScreen, TrackPODetailsScreen } from '../screens';
+import { OrderDetailsEditScreen, OrderTagAssignScreen } from '../screens';
 import {
   Header,
   ReorderSuccessView,
@@ -22,34 +22,6 @@ export const OrderStack: React.FC<OrderStackProps> = () => {
         options={{
           headerShown: false,
         }}
-        // options={{
-        //   header: (props) => (
-        //     <Header
-        //       title={Strings.ORDER_DETAILS}
-        //       onPress={() => {
-        //         const nav = props.navigation;
-        //         nav.canGoBack() && nav.goBack();
-        //         dispatch(clearAppliedFilter());
-        //       }}
-        //     />
-        //   ),
-        // }}
-      />
-      <Stack.Screen
-        name={ZONOAPPROUTES.TRACKPO_DETAILS_SCREEN}
-        component={TrackPODetailsScreen}
-        options={{
-          header: (props) => (
-            <Header
-              title={Strings.TRACK_PO_DETAILS}
-              onPress={() => {
-                const nav = props.navigation;
-                nav.canGoBack() && nav.goBack();
-                dispatch(clearAppliedFilter());
-              }}
-            />
-          ),
-        }}
       />
       <Stack.Screen
         name={ZONOAPPROUTES.REORDER_SUCCESS_SCREEN}
@@ -57,6 +29,11 @@ export const OrderStack: React.FC<OrderStackProps> = () => {
         options={{
           headerShown: false,
         }}
+      />
+      <Stack.Screen
+        name={ZONOAPPROUTES.ORDER_TAG_ASSIGN_SCREEN}
+        component={OrderTagAssignScreen}
+        options={{ headerShown: false }}
       />
     </Stack.Navigator>
   );

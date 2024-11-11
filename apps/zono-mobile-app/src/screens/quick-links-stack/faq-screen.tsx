@@ -1,5 +1,5 @@
-import { Strings, colors, globalStyles } from '@zonofi/zono-app';
-import { Text, View } from 'react-native';
+import { Strings, Text, colors, globalStyles } from '@zonofi/zono-app';
+import { View } from 'react-native';
 
 interface FAQScreenProps {}
 
@@ -17,7 +17,7 @@ export const FAQScreen: React.FC<FAQScreenProps> = () => {
     >
       <Text
         style={[
-          globalStyles.poppinSemiBold16,
+          globalStyles.ttHovesDemiBold16,
           { color: colors['lightTheme'].black },
         ]}
       >

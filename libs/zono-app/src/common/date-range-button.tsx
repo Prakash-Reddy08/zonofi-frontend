@@ -1,13 +1,9 @@
-import {
-  StyleProp,
-  Text,
-  TouchableOpacity,
-  ViewStyle,
-} from 'react-native';
+import { StyleProp, TouchableOpacity, ViewStyle } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { SVGS } from '../assets';
 import { Strings } from '../constants';
 import moment from 'moment';
+import { Text } from './text';
 
 interface Props {
   onPress: () => void;
@@ -49,12 +45,9 @@ export const DateRangeButton: React.FC<Props> = ({
         ]}
       >
         {' '}
-        {Strings.DATE_X.replace(
-          'X',
-          `${moment(dateRange.startDate).format('MMMM D')} - ${moment(
-            dateRange.endDate
-          ).format('MMMM D')}`
-        )}
+        {`${moment(dateRange.startDate).format('MMM D')} - ${moment(
+          dateRange.endDate
+        ).format('MMM D')}`}
       </Text>
     </TouchableOpacity>
   );

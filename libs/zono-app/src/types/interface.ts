@@ -9,7 +9,7 @@ import {
   POLines,
   Principal,
 } from '@zonofi/seller-rtk-store';
-import { NativeMethods } from 'react-native';
+import { StyleProp, TextStyle } from 'react-native';
 import { RangeChange } from 'react-native-paper-dates/lib/typescript/Date/Calendar';
 
 export interface ValidationResult {
@@ -153,20 +153,23 @@ export interface PrincipalsModalListDetails {
 export interface MoreOptionToolTipItem {
   icon: JSX.Element;
   text: string;
+  extraText?: string;
+  extraTextStyle?: StyleProp<TextStyle>;
   onPress: () => void;
-}
-export interface Copilot {
-  ref?: React.RefObject<NativeMethods>;
-  onLayout?: () => void;
 }
 
 export interface ForwardedModalMethods {
   open: () => void;
   close: () => void;
 }
-export interface DateRange {
+export interface DateRangeInString {
   startDate: string;
   endDate: string;
+}
+
+export interface DateRangeInDate {
+  startDate: Date;
+  endDate: Date;
 }
 
 export interface AuthErrorStateRefObject {
@@ -190,6 +193,8 @@ export interface OrderDetailsEditModalGroupRefObject {
   showAddProductModal: () => void;
   showDiscountModal: () => void;
   showOrderLineDetailModal: () => void;
+  showOrderSummaryModal: () => void;
+  showOrderTagModal: () => void;
 }
 
 export type CumulativeProductDetails = CumulativeProduct & Principal;
@@ -204,9 +209,15 @@ export interface DatePickerState {
 }
 
 export interface ConversationModalRef {
-  onDeleteMessage: () => void;
+  openWarningModal: () => void;
   onForwardMessage: () => void;
+  onCreateOrder: () => void;
   onZoomImage: (url: string) => void;
+  onCreateIssue: () => void;
+  onUploadInvoice: () => void;
+  onDownloadInvoice: () => void;
+  onCheckin: () => void;
+  onCollectPayment: () => void;
 }
 
 export interface ThreadScreenModalRef {
@@ -218,6 +229,12 @@ export interface ThreadDetailsModalRef {
   addmemberModalModal: () => void;
   customerMemberModalClose: () => void;
   addmemberModalModalClose: () => void;
+}
+
+export interface HomeModalGroupRef {
+  showTeamInviteModal: () => void;
+  showClockinModal: () => void;
+  showDatePickerModal: (val: boolean) => void;
 }
 
 export interface RouteDataType {
@@ -257,4 +274,23 @@ export interface PaymentsChartData {
     payments_date_range: string;
     paymentsMade: number;
   }[];
+}
+export interface UploadFile {
+  type: string;
+  path: string;
+  size?: number;
+  name?: string;
+  file?: Blob;
+}
+
+export interface Tags {
+  id: number;
+  name: string;
+}
+
+export type PaymentMode = 'Cash' | 'Cheque' | 'UPI';
+
+export interface MediaFile {
+  path: string;
+  type: string;
 }

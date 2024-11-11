@@ -1,6 +1,6 @@
 import { BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
 import React, { Ref, forwardRef } from 'react';
-import { Text, TouchableOpacity, View } from 'react-native';
+import { TouchableOpacity, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import Icon from 'react-native-easy-icon';
 import {
@@ -14,7 +14,7 @@ import { FeedsListItem } from './feeds-list-item';
 import moment from 'moment';
 import { Strings } from '../constants';
 import { FlashList } from '@shopify/flash-list/src';
-import { BottomSheetModalWrapper } from '../common';
+import { BottomSheetModalWrapper, Text } from '../common';
 
 interface FeedsModal {
   entityTypes: EntityType[];
@@ -79,7 +79,7 @@ export const FeedsModal = forwardRef(
           >
             <Text
               style={[
-                globalStyles.poppinSemiBold18,
+                globalStyles.ttHovesDemiBold18,
                 { color: colors['lightTheme'].textPrimary },
               ]}
             >
@@ -89,7 +89,7 @@ export const FeedsModal = forwardRef(
               <TouchableOpacity onPress={markAllAsRead}>
                 <Text
                   style={[
-                    globalStyles.poppinSemiBold14,
+                    globalStyles.ttHovesDemiBold14,
                     { color: colors['lightTheme'].brandiesBlue },
                   ]}
                 >

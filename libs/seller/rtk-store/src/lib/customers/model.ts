@@ -1,3 +1,5 @@
+import { Cfa } from '../products';
+
 interface DropdownInputProps {
   value: string;
   label: string;
@@ -21,6 +23,7 @@ export interface CustomerFormDetails {
   dlExpiry: string;
   upDownCountry: string;
   id?: string;
+  inviteId?: string;
   country?: string;
 
   firmName: string;
@@ -349,10 +352,11 @@ export enum CustomerActions {
   AddCustomer = 'Add Customer',
   BulkUpload = 'Bulk Upload',
   BulkInvite = 'Bulk Invite',
-  DownloadCustomers = 'Download Customers'
+  DownloadCustomers = 'Download Customers',
 }
 
 export interface CustomerData {
+  invitedWorkspaceId?: string;
   teamMemberId?: string;
   id: string;
   phone?: string;
@@ -409,6 +413,7 @@ export interface CustomerData {
   closingBalance?: number;
   orderCount: OrderCount;
   stateName?: string;
+  isLoading?: boolean;
   teamCustomers?: AssignedTeamMember[];
 }
 
@@ -464,7 +469,8 @@ export interface CustomerSearchListRequest {
   pageSize?: number;
   customerGroupIds?: string[];
   customerCode?: string;
-  inviteIds?: any[];
+
+  inviteId?: any[];
   pinCodes?: string[];
   includeCustomerGroupAssignments?: number;
   includeWorkspaceMembers?: number;
@@ -743,8 +749,6 @@ export interface CustomerSearchCFA {
   divisions: CustomerSearchDivision[];
 }
 
-
-
 export interface CustomerSearchDivision {
   id: string;
   name: string;
@@ -808,11 +812,13 @@ export interface CustomerDetailsData {
   address: string;
   pincode: string;
   cityName: string;
+  name: string;
   state: string;
   customerName: string;
   isActive: boolean;
   status: string;
   telephone: string;
+  creditLimitPeriod: number;
 }
 
 export interface CreateCustomerRequest {
@@ -823,11 +829,13 @@ export interface CreateCustomerRequest {
   isActive?: string;
   customerDetails: CreateCustomerDetails;
   cfa?: CreateCustomerCfa[];
+  location?: number[];
 }
 
 export interface CreateCustomerDetails {
   telephone: string;
   email: string;
+  inviteId?: string;
   CSTNumber: string;
   gstin: string;
   dlNumber?: string;
@@ -894,17 +902,18 @@ export interface AllCustomersAssignedResponse {
   data?: CustomerAssignedDetail[] | null;
   status: string;
   statusCode: number;
+  filters: {
+    cfas: Cfa[];
+  };
 }
+
 export interface CustomerAssignedDetail {
   id: string;
   name: string;
   DueAmount: number;
   DueDate: string | null;
   profile: string | null;
-  physicalAddress: {
-    address1: string;
-    address2: string;
-  };
+  physicalAddress: PhysicalAddress;
   cityName: string;
   isActive: boolean;
   latestOrderDate: string | null;
@@ -912,12 +921,20 @@ export interface CustomerAssignedDetail {
   phone: string;
   companyName: string;
 }
+
+export interface CheckinCustomer {
+  id: string;
+  name: string;
+  physicalAddress: PhysicalAddress;
+}
+
 export interface AllCustomersAssignedParams {
   workspaceId: string;
   teamMemberId: string;
   searchKey?: string;
+  dispatchFilter?: boolean;
+  fulfillmentLocationId?: string[];
 }
-
 export interface DownloadCustomerListRequest {
   workspaceId: string;
   body: {
@@ -968,4 +985,47 @@ export interface DownloadGeneratedCustomerListResponse {
       signedURL: string;
     };
   };
+}
+
+export type FieldErrorStateKeys =
+  | 'companyName'
+  | 'customerName'
+  | 'customerCode'
+  | 'companyPhone1'
+  | 'gstin'
+  | 'address'
+  | 'city'
+  | 'state'
+  | 'dlExpiry';
+
+export type FieldErrorStates = Partial<
+  Record<
+    FieldErrorStateKeys,
+    {
+      isShow: boolean;
+      msg: string;
+    }
+  >
+>;
+
+export interface DivisionItem {
+  code?: string;
+  id?: number;
+  name?: string;
+  isSelected?: any;
+  assignedToCustomer?: boolean;
+  originalDivision?: boolean;
+}
+
+export interface CfaData {
+  showDivision?: boolean;
+  fulfillmentLocationCode?: string;
+  id: number;
+  supplierName?: string;
+  divisionData?: DivisionItem[];
+}
+
+interface PhysicalAddress {
+  address1: string;
+  address2: string;
 }

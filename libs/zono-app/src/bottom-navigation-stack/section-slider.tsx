@@ -1,4 +1,4 @@
-import { Dimensions, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Dimensions, Pressable, StyleSheet, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { PanGestureHandler } from 'react-native-gesture-handler';
 import Animated, {
@@ -10,6 +10,7 @@ import Animated, {
   useAnimatedStyle,
 } from 'react-native-reanimated';
 import React from 'react';
+import { Text } from '../common';
 
 interface SectionSliderProps {
   sideEffects: (arg: any) => void;
@@ -104,7 +105,7 @@ export const SectionSlider: React.FC<SectionSliderProps> = ({
         }}
       >
         <Text
-          style={[{ color: slideTextColor }, globalStyles.poppinSemiBold14]}
+          style={[{ color: slideTextColor }, globalStyles.ttHovesDemiBold14]}
         >
           {firstSectionText}
         </Text>
@@ -117,7 +118,7 @@ export const SectionSlider: React.FC<SectionSliderProps> = ({
         }}
       >
         <Text
-          style={[{ color: slideTextColor }, globalStyles.poppinSemiBold14]}
+          style={[{ color: slideTextColor }, globalStyles.ttHovesDemiBold14]}
         >
           {secondSectionText}
         </Text>
@@ -153,7 +154,7 @@ export const SectionSlider: React.FC<SectionSliderProps> = ({
                 right: BUTTON_WIDTH / 2 - textDimensions.textA.width / 2,
                 top: height / 2 - textDimensions.textA.height / 2 + 1,
               },
-              globalStyles.poppinSemiBold14,
+              globalStyles.ttHovesDemiBold14,
             ]}
           >
             {firstSectionText}
@@ -170,7 +171,7 @@ export const SectionSlider: React.FC<SectionSliderProps> = ({
             }}
             style={[
               animatedStyle.text2,
-              globalStyles.poppinSemiBold14,
+              globalStyles.ttHovesDemiBold14,
               {
                 color: sliderTextColor,
                 position: 'absolute',

@@ -4,7 +4,6 @@ import {
   CustomSvg,
   SHARED_SVGS,
   ThemeContext,
-  titleTruncate,
   WarningModal,
 } from '@zonofi/shared';
 import * as React from 'react';
@@ -14,10 +13,7 @@ import {
   ChannelTypeEnum,
   getAllFolders,
   getCurrentChannel,
-  getSelectedPrincipalAccount,
-  getWorkspaceId,
   useAppSelector,
-  useLazyGetChannelDetailsQuery,
 } from '@zonofi/seller-rtk-store';
 import { ChannelMediaView } from '../channel-media-view/channel-media-view';
 import { Emoji } from 'emoji-picker-react';
@@ -27,6 +23,9 @@ import {
   getChannelPath,
 } from '@zonofi/comms-helpers';
 import { Hoverable } from 'react-native-web-hover';
+import { titleTruncate } from '@zonofi/common';
+import { useGetChannelDetails } from '@zonofi/chats-common';
+import { camelCase, startCase } from 'lodash';
 
 export interface IChannelDetailDrawerProps {
   open: boolean;
@@ -47,19 +46,9 @@ export const ChannelDetailsDrawer = (props: IChannelDetailDrawerProps) => {
     open: false,
     state: 'delete',
   });
-  const [getChannelDetails] = useLazyGetChannelDetailsQuery();
+  const { getChannelDetails } = useGetChannelDetails({});
   const currentChannel = useAppSelector(getCurrentChannel);
-  const workspaceId = useAppSelector(getWorkspaceId);
-  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
-  const sellerWorkspaceId =
-    selectedPrincipal.principalWorkspaceId || workspaceId;
   const folderList = useAppSelector(getAllFolders);
-
-  const threadTypes = [
-    ChannelTypeEnum.THREAD,
-    ChannelTypeEnum.ISSUETHREAD,
-    ChannelTypeEnum.CUSTOMERTHREAD,
-  ] as string[];
 
   const [selectedTab, setSelectedTab] = React.useState<ChannelDetailsTabs>(
     ChannelDetailsTabs.ABOUT
@@ -68,16 +57,16 @@ export const ChannelDetailsDrawer = (props: IChannelDetailDrawerProps) => {
   const requiredActions = React.useMemo(() => {
     const actions = [];
 
-    if (!threadTypes.includes(currentChannel?.type)) {
+    if (!currentChannel?.type?.includes('TH')) {
       actions.push('leave');
-      if (currentChannel?.role === 'ADMIN') {
+      if (currentChannel?.channelRole === 'ADMIN') {
         actions.push('delete');
       }
     } else {
-      setSelectedTab(ChannelDetailsTabs.MEDIA);
+      setSelectedTab(ChannelDetailsTabs.ABOUT);
     }
     return actions;
-  }, [currentChannel]);
+  }, [currentChannel?.id]);
 
   const onActionSuccess = () => {
     setWarningModal((prev) => ({ ...prev, open: false }));
@@ -92,12 +81,7 @@ export const ChannelDetailsDrawer = (props: IChannelDetailDrawerProps) => {
 
   React.useEffect(() => {
     if (open) {
-      getChannelDetails({
-        workspaceId: workspaceId,
-        channelId: currentChannel?.id,
-        sellerWorkspaceId:
-          sellerWorkspaceId === '' ? workspaceId : sellerWorkspaceId,
-      });
+      getChannelDetails(currentChannel?.id);
     }
   }, [currentChannel?.id, open]);
 
@@ -125,7 +109,7 @@ export const ChannelDetailsDrawer = (props: IChannelDetailDrawerProps) => {
           {currentChannel?.emojiId && (
             <Emoji unified={currentChannel?.emojiId} size={18} />
           )}{' '}
-          {titleTruncate(currentChannel?.channelName, 20)}
+          {titleTruncate(startCase(camelCase(currentChannel?.channelName)), 20)}
         </div>
         <div
           style={{
@@ -144,35 +128,33 @@ export const ChannelDetailsDrawer = (props: IChannelDetailDrawerProps) => {
           )}
         </div>
         <div style={{ marginTop: 16, marginBottom: 16, width: '100%' }}>
-          {Object.entries(contentMap)
-            .slice(threadTypes.includes(currentChannel?.type) ? 1 : 0)
-            .map(([key, { title }]) => (
-              <Hoverable>
-                {({ hovered }) => {
-                  return (
-                    <div
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        ...theme.fontConfig.semiBold,
-                        fontSize: 14,
-                        color: selectedTab === key ? 'black' : '#808285',
-                        backgroundColor:
-                          selectedTab === key || hovered
-                            ? '#E0F2FF'
-                            : 'transparent',
-                        borderRadius: 4,
-                        cursor: 'pointer',
-                        padding: 12,
-                      }}
-                      onClick={() => setSelectedTab(key as ChannelDetailsTabs)}
-                    >
-                      {title}
-                    </div>
-                  );
-                }}
-              </Hoverable>
-            ))}
+          {Object.entries(contentMap).map(([key, { title }]) => (
+            <Hoverable>
+              {({ hovered }) => {
+                return (
+                  <div
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      ...theme.fontConfig.semiBold,
+                      fontSize: 14,
+                      color: selectedTab === key ? 'black' : '#808285',
+                      backgroundColor:
+                        selectedTab === key || hovered
+                          ? '#E0F2FF'
+                          : 'transparent',
+                      borderRadius: 4,
+                      cursor: 'pointer',
+                      padding: 12,
+                    }}
+                    onClick={() => setSelectedTab(key as ChannelDetailsTabs)}
+                  >
+                    {title}
+                  </div>
+                );
+              }}
+            </Hoverable>
+          ))}
         </div>
         {Object.entries(channelActions).length > 0 && (
           <div
@@ -218,7 +200,7 @@ export const ChannelDetailsDrawer = (props: IChannelDetailDrawerProps) => {
   > = {
     [ChannelDetailsTabs.ABOUT]: {
       title: 'About',
-      component: <ChannelNameAndDetails disableInput={true} />,
+      component: <ChannelNameAndDetails disableInput={false} />,
     },
     [ChannelDetailsTabs.MEDIA]: {
       title: 'Media, Links & Docs',

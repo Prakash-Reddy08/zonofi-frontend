@@ -9,24 +9,56 @@ import {
 import '../price-list.scss';
 import {
   CriteriaEnum,
+  PriceListState,
   dispatch,
-  getCfaCustomerIds,
-  getModifiedList,
-  getPriceListFormData,
   getWorkspaceId,
   updateMultipleColumnsState,
   useAppSelector,
   useCreatePriceListMutation,
+  useProductPriceListMutation,
 } from '@zonofi/seller-rtk-store';
 import { ConfirmationModal, SuccessModal } from '@zonofi/commerce-common';
-import { useLocation, useNavigate } from 'react-router-dom';
+import {
+  useNavigate,
+  useSearchParams,
+} from 'react-router-dom';
 import {
   CFA_COMMERCE_APP_ROUTES,
   ThemeContext,
   WarningModal,
 } from '@zonofi/shared';
+import moment from 'moment';
 
-export const PriceListUpload = () => {
+const initialState = {
+  id: '',
+  name: '',
+  code: '',
+  type: '',
+  startDate: '',
+  endDate: '',
+  criteria: CriteriaEnum.CFA,
+  codeErr: false,
+  dateSelected: 'activateToday',
+  cfaValue: [],
+  customerValue: [],
+  pincodeValue: [],
+  priceListItems: [],
+  priceConditions: [],
+  cfaIds: [],
+  pincode: [],
+  customerIds: [],
+  cfaName: [],
+  customerName: [],
+  modifiedList: [],
+};
+
+export const PriceListUpload: React.FC = () => {
+  const [params] = useSearchParams();
+  const priceListId = params?.get('id');
+  const updatePriceList = params?.get('updatePriceList');
+
+  const isUpdated = updatePriceList ? 'Updated' : 'Created';
+
   const [page, setPage] = useState(1);
   const navigate = useNavigate();
   const [totalProduct, setTotalProduct] = useState(0);
@@ -34,39 +66,43 @@ export const PriceListUpload = () => {
   const [openConfirmationModal, setOpenConfirmationModal] = useState(false);
   const [openSuccessModal, setOpenSuccessModal] = useState(false);
   const [openWarningModal, setOpenWarningModal] = useState(false);
+  const [warningMessage, setWarningMessage] = useState('');
   const [createPriceListReq, createPriceListres] = useCreatePriceListMutation();
-  const formDetails = useAppSelector(getPriceListFormData);
+  const [priceListDetails, priceListDetailsResponse] =
+    useProductPriceListMutation();
   const selectedPrincipal = useAppSelector(getWorkspaceId);
-  const modifiedData = useAppSelector(getModifiedList);
-  const cfaAndCustomerIds = useAppSelector(getCfaCustomerIds);
   const currentTheme = useContext(ThemeContext); // theme context
   const { theme } = currentTheme;
 
+  const [priceListData, setPriceListData] =
+    useState<PriceListState>(initialState);
+
+  const onChange = (key: string, value: any) => {
+    setPriceListData((prevState) => {
+      return {
+        ...prevState,
+        [key]: value,
+      };
+    });
+  };
+
   const getCriteria = () => {
+    const { pincode, cfaIds, customerIds, customerName } = priceListData;
     if (
-      cfaAndCustomerIds.pincode.length !== 0 &&
-      cfaAndCustomerIds.cfaIds.length !== 0 &&
-      cfaAndCustomerIds.customerIds.length !== 0
+      pincode?.length !== 0 &&
+      cfaIds?.length !== 0 &&
+      customerIds?.length !== 0
     ) {
       return CriteriaEnum.PINCODE_CFA_CUSTOMER;
-    } else if (
-      cfaAndCustomerIds.pincode.length !== 0 &&
-      cfaAndCustomerIds.cfaIds.length !== 0
-    ) {
+    } else if (pincode?.length !== 0 && cfaIds?.length !== 0) {
       return CriteriaEnum.PINCODE_CFA;
-    } else if (
-      cfaAndCustomerIds.cfaIds.length !== 0 &&
-      cfaAndCustomerIds.customerIds.length !== 0
-    ) {
+    } else if (cfaIds?.length !== 0 && customerIds?.length !== 0) {
       return CriteriaEnum.CFA_CUSTOMER;
-    } else if (
-      cfaAndCustomerIds.pincode.length !== 0 &&
-      cfaAndCustomerIds.customerName.length !== 0
-    ) {
+    } else if (pincode?.length !== 0 && customerName?.length !== 0) {
       return CriteriaEnum.PINCODE_CUSTOMER;
-    } else if (cfaAndCustomerIds.customerIds.length !== 0) {
+    } else if (customerIds?.length !== 0) {
       return CriteriaEnum.CUSTOMER;
-    } else if (cfaAndCustomerIds.pincode.length !== 0) {
+    } else if (pincode?.length !== 0) {
       return CriteriaEnum.PINCODE;
     }
 
@@ -76,22 +112,22 @@ export const PriceListUpload = () => {
   const createPriceList = () => {
     createPriceListReq({
       createPriceListBody: {
-        name: formDetails.name,
-        code: formDetails.code,
-        type: formDetails.type,
-        startDate: formDetails.startDate,
-        endDate: formDetails.endDate,
+        name: priceListData?.name,
+        code: priceListData?.code,
+        type: priceListData?.type,
+        startDate: priceListData?.startDate,
+        endDate: priceListData?.endDate,
         criteria: getCriteria(),
         sellerWorkspaceId: selectedPrincipal,
-        priceListItems: modifiedData.map((item) => ({
+        priceListItems: priceListData?.modifiedList?.map((item) => ({
           productVariantId: Number(item.id),
-          pts: Number(item.ptr),
-          ptr: Number(item.price),
+          pts: Number(item.price),
+          ptr: Number(item.ptr),
         })),
         priceConditions: {
-          cfaIds: cfaAndCustomerIds.cfaIds,
-          customerIds: cfaAndCustomerIds.customerIds,
-          pinCodes: cfaAndCustomerIds.pincode,
+          cfaIds: priceListData?.cfaIds,
+          customerIds: priceListData?.customerIds,
+          pinCodes: priceListData?.pincode,
         },
       },
     });
@@ -102,6 +138,7 @@ export const PriceListUpload = () => {
       setOpenSuccessModal(true);
     } else if (createPriceListres.isError) {
       setOpenWarningModal(true);
+      setWarningMessage('A price list with the specified conditions already exists');
     }
   }, [createPriceListres]);
 
@@ -151,20 +188,13 @@ export const PriceListUpload = () => {
             }}
           >
             We’ve mapped {totalProduct} products, with price modifications for{' '}
-            {modifiedData.length} of them . Are you sure you want to proceed to
-            review these records?
+            {priceListData?.modifiedList?.length} of them . Are you sure you
+            want to proceed to review these records?
           </span>
         }
       />
     );
   };
-
-  function getUpdatePriceListValue() {
-    const urlParams = new URLSearchParams(window.location.search);
-    return urlParams.get('updatePriceList');
-  }
-
-  const isUpdated = getUpdatePriceListValue() ? 'Updated' : 'Created';
 
   const successModal = () => {
     return (
@@ -193,8 +223,8 @@ export const PriceListUpload = () => {
                 color: '#414854',
               }}
             >
-              {`Price list with name “${formDetails.name}” and code
-              “${formDetails.code}” has been ${isUpdated} successfully.`}
+              {`Price list with name “${priceListData?.name}” and code
+              “${priceListData?.code}” has been ${isUpdated} successfully.`}
             </span>
           </>
         }
@@ -216,21 +246,27 @@ export const PriceListUpload = () => {
       <WarningModal
         open={openWarningModal}
         onClose={() => closeWarningModal()}
-        cancelButton={{ text: 'Try Again', onPress: () => closeWarningModal() }}
+        heading={warningMessage}
+        cancelButton={{
+          text: 'View Price List', onPress: () => {closeWarningModal(); setWarningMessage('');
+          }
+        }}
       />
     );
   };
-
-  const priceListId = useLocation().state?.id;
 
   // Switch condition for the which page is to be shown
   const getPage = () => {
     switch (page) {
       case 1:
-        return <PriceListForm isCodeExist={(val) => setCodeErr(val)} />;
+        return (
+          <PriceListForm priceListData={priceListData} onChange={onChange} />
+        );
       case 2:
         return (
           <PriceProductList
+            priceListData={priceListData}
+            onChange={onChange}
             priceListId={priceListId}
             page={page}
             setAllProductNumber={(val) => setTotalProduct(val)}
@@ -238,10 +274,14 @@ export const PriceListUpload = () => {
         );
       case 3:
         return (
-          <>
-            <PriceListDetails />
-            <PriceProductList page={page} />
-          </>
+          <div className="price-list-upload-page-3">
+            <PriceListDetails priceListData={priceListData} />
+            <PriceProductList
+              priceListData={priceListData}
+              onChange={onChange}
+              page={page}
+            />
+          </div>
         );
       default:
         return;
@@ -261,18 +301,95 @@ export const PriceListUpload = () => {
     }
   };
 
+  useEffect(() => {
+    if (priceListId && updatePriceList) {
+      priceListDetails({
+        productPriceList: {
+          priceListId: priceListId,
+          isDetails: true,
+          sellerWorkspaceId: selectedPrincipal,
+        },
+        dispatchFilters: false,
+      });
+    }
+  }, [priceListId, updatePriceList]);
+
+  useEffect(() => {
+    if (priceListDetailsResponse?.isSuccess) {
+      const responseData = priceListDetailsResponse?.data?.priceList?.[0];
+      const cfaValue = Array.isArray(responseData?.cfas)
+        ? responseData?.cfas.map((item) => ({
+            id: item.cfaId,
+            name: item.cfaName,
+          }))
+        : [];
+      const customerValue = Array.isArray(responseData?.customers)
+        ? responseData?.customers.map((item) => ({
+            id: item.customerId,
+            name: item.customerName,
+          }))
+        : [];
+
+      setPriceListData({
+        id: responseData?.priceListId,
+        name: responseData?.name,
+        code: responseData?.code,
+        startDate: moment(responseData?.startDate).format('YYYY-MM-DD') ?? '',
+        endDate: moment(responseData?.endDate).format('YYYY-MM-DD') ?? '',
+
+        type: 'manual',
+        criteria: responseData?.criteria,
+        codeErr: false,
+        dateSelected: 'activateEndStart',
+        pincode: responseData?.pinCodes,
+        modifiedList: priceListDetailsResponse?.data?.existingProductList
+          ?.flatMap((x) => x?.productVariants)
+          ?.map((pvItems, index) => {
+            return {
+              sNo: index + 1,
+              skuCode: pvItems?.sku,
+              productTitle: pvItems?.name || '-',
+              status: pvItems?.enabled ? 'ACTIVE' : 'EXPIRED',
+              categories:
+                pvItems?.categories?.map(
+                  (category) => category?.categoryName
+                )[0] || '-',
+              id: pvItems?.productVariantId,
+              sellingPrice: ((pvItems?.price || 0) / 100).toString() || '',
+              marginPrice: ((pvItems?.PTR || 0) / 100)?.toString() || '',
+              isModified: false,
+            };
+          }),
+        pincodeValue: responseData?.pinCodes?.map((pincode, index) => {
+          return {
+            id: index?.toString(),
+            name: pincode,
+          };
+        }),
+
+        cfaValue: cfaValue,
+        customerValue: customerValue,
+        cfaIds: cfaValue.map((item) => item.id),
+        customerIds: customerValue.map((item) => item.id),
+        cfaName: cfaValue.map((item) => item.name),
+        customerName: customerValue.map((item) => item.name),
+      });
+    }
+  }, [priceListDetailsResponse]);
+
   return (
     <div className="price-list-upload">
       <PriceListUploadHeader
+        priceListData={priceListData}
         page={page}
         onClickBack={() => setPage((prev) => prev - 1)}
       />
       {getPage()}
       <BottomView
+        priceListData={priceListData}
         page={page}
         onContinue={() => onClickContinue()}
         bottomData={totalProduct}
-        codeErr={codeErr}
       />
       {ConfirmModal()}
       {successModal()}

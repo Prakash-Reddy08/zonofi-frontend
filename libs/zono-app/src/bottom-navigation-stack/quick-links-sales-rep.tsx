@@ -1,14 +1,12 @@
 import React from 'react';
-import { StyleProp, StyleSheet, Text, TextStyle, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
-import { Strings, TourGuideConfig, ZONOAPPROUTES } from '../constants';
-import { CopilotStep } from 'react-native-copilot';
+import { Strings, ZONOAPPROUTES } from '../constants';
 import { IconTextBox } from './icon-text-box';
 import { SVGS } from '../assets';
-import _ from 'lodash';
-import { AppName } from '../types';
-import UltimateConfig from 'react-native-ultimate-config';
 import { SCREEN_WIDTH } from '@gorhom/bottom-sheet';
+import { dispatch, updatefromSellerAction } from '@zonofi/seller-rtk-store';
+import { Text } from '../common';
 
 interface QuickLinksGroupSalesRepProps {
   navigation: any;
@@ -20,52 +18,34 @@ export const QuickLinksGroupSalesRep: React.FC<
     name: string;
     iconName: string;
     onPress: () => void;
-    alignment: 'col' | 'row';
-    textStyle?: StyleProp<TextStyle>;
   }[] = [
     {
       name: Strings.CATALOG,
       iconName: 'ShoppingBag',
       onPress: () => {
+        dispatch(updatefromSellerAction(false));
         navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
           screen: ZONOAPPROUTES.PRODUCTS_SCREEN,
         });
       },
-      alignment: UltimateConfig.APP === AppName.PHARMCONNECT ? 'row' : 'col',
-      textStyle:
-        UltimateConfig.APP === AppName.PHARMCONNECT
-          ? undefined
-          : [globalStyles.poppinMedium10, { marginTop: -10 }],
     },
     {
       name: Strings.ORDERS,
       iconName: 'Orders',
-
       onPress: () => {
         navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
           screen: ZONOAPPROUTES.ORDERS_SCREEN,
         });
       },
-      alignment: UltimateConfig.APP === AppName.PHARMCONNECT ? 'row' : 'col',
-      textStyle:
-        UltimateConfig.APP === AppName.PHARMCONNECT
-          ? undefined
-          : [globalStyles.poppinMedium10, { marginTop: -10 }],
     },
     {
       name: Strings.LEDGER,
       iconName: 'LedgerBook',
-
       onPress: () => {
         navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
           screen: ZONOAPPROUTES.LEDGER_SCREEN,
         });
       },
-      alignment: UltimateConfig.APP === AppName.PHARMCONNECT ? 'row' : 'col',
-      textStyle:
-        UltimateConfig.APP === AppName.PHARMCONNECT
-          ? undefined
-          : [globalStyles.poppinMedium10, { marginTop: -10 }],
     },
   ];
 
@@ -73,30 +53,22 @@ export const QuickLinksGroupSalesRep: React.FC<
     name: string;
     iconName: string;
     onPress: () => void;
-    alignment: 'col' | 'row';
-    textStyle?: StyleProp<TextStyle>;
   }[] = [
     {
       name: Strings.INVOICES,
       iconName: 'Invoices',
-
       onPress: () => {
         navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
           screen: ZONOAPPROUTES.INVOICE_SCREEN,
         });
       },
-      alignment: UltimateConfig.APP === AppName.PHARMCONNECT ? 'row' : 'col',
-      textStyle:
-        UltimateConfig.APP === AppName.PHARMCONNECT
-          ? undefined
-          : [globalStyles.poppinMedium10, { marginTop: -10 }],
     },
   ];
   return (
     <View style={[globalStyles.mT12]}>
       <Text
         style={[
-          globalStyles.poppinSemiBold14,
+          globalStyles.ttHovesDemiBold14,
           { color: colors['lightTheme'].homeScreenHeaderText },
           styles.scrollHeader,
         ]}
@@ -119,8 +91,8 @@ export const QuickLinksGroupSalesRep: React.FC<
               Icon={<SVG />}
               text={val.name}
               onPress={val.onPress}
-              alignment={val.alignment}
-              textStyle={val.textStyle}
+              alignment={'col'}
+              textStyle={[globalStyles.ttHovesMedium10, { marginTop: -10 }]}
             />
           );
         })}
@@ -142,8 +114,8 @@ export const QuickLinksGroupSalesRep: React.FC<
               Icon={<SVG />}
               text={val.name}
               onPress={val.onPress}
-              alignment={val.alignment}
-              textStyle={val.textStyle}
+              alignment={'col'}
+              textStyle={[globalStyles.ttHovesMedium10, { marginTop: -10 }]}
             />
           );
         })}

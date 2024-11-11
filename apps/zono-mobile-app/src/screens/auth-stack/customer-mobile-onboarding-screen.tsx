@@ -1,4 +1,4 @@
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 import { AuthStackNavProps } from '../../navigation';
 import {
   AnimatedTextInput,
@@ -7,6 +7,7 @@ import {
   InputKeyboardType,
   SVGS,
   Strings,
+  Text,
   ZONOAPPROUTES,
   colors,
   globalStyles,
@@ -72,7 +73,7 @@ export const CustomerMobileOnboardingScreen: React.FC<
       style={[
         globalStyles.flex1,
         globalStyles.flexColAlCenterJcSpaceArnd,
-        globalStyles.pH16,
+        globalStyles.pH12,
         { backgroundColor: colors['lightTheme'].secondary },
       ]}
     >
@@ -80,7 +81,7 @@ export const CustomerMobileOnboardingScreen: React.FC<
         <SVGS.PharmarackVertical />
         <Text
           style={[
-            globalStyles.poppinRegular12,
+            globalStyles.ttHovesRegular10,
             { color: colors['lightTheme'].textPrimary },
           ]}
         >
@@ -90,7 +91,7 @@ export const CustomerMobileOnboardingScreen: React.FC<
 
       <Text
         style={[
-          globalStyles.poppinSemiBold14,
+          globalStyles.ttHovesDemiBold14,
           { color: colors['lightTheme'].textPrimary },
         ]}
       >
@@ -101,7 +102,7 @@ export const CustomerMobileOnboardingScreen: React.FC<
         <View style={[globalStyles.flexRowAlCenter]}>
           <Text
             style={[
-              globalStyles.poppinRegular12,
+              globalStyles.ttHovesRegular10,
               { color: colors['lightTheme'].textPrimary },
             ]}
           >
@@ -109,7 +110,7 @@ export const CustomerMobileOnboardingScreen: React.FC<
           </Text>
           <Text
             style={[
-              globalStyles.poppinRegular12,
+              globalStyles.ttHovesRegular10,
               { color: colors['lightTheme'].textPrimary },
             ]}
           >
@@ -119,7 +120,7 @@ export const CustomerMobileOnboardingScreen: React.FC<
         </View>
         <Text
           style={[
-            globalStyles.poppinBold20,
+            globalStyles.ttHovesBold20,
             { color: colors['lightTheme'].textPrimary },
           ]}
         >
@@ -144,7 +145,7 @@ export const CustomerMobileOnboardingScreen: React.FC<
         />
         <Text
           style={[
-            globalStyles.poppinMedium12,
+            globalStyles.ttHovesMedium12,
             globalStyles.pT10,
             { color: colors['lightTheme'].grey },
           ]}

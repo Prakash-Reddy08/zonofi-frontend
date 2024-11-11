@@ -29,7 +29,11 @@ export type ColumnKey =
   | ChatActionSendPricesEditColumnKey
   | ZoeyPendingInvoiceColumnKey
   | PriceListColumnKey
-  | PriceProductListColumnKey;
+  | PriceProductListColumnKey
+  | ChatActionViewCampaignColumnKey
+  | PrincipalReportsColumnKey
+  | CustomerReportsColumnKey
+  | CfaReportsColumnKey;
 
 export type PriceListColumnKey =
   | 'name'
@@ -152,12 +156,41 @@ export type ChatActionSendInvoicesColumnKey =
 export type ChatActionViewInvoiceColumnKey =
   | 'skuCode'
   | 'productTitle'
-  | 'batchAndExpiryDate'
-  | 'pts'
+  // | 'batchAndExpiryDate'
+  // | 'pts'
   | 'orderedQuantity'
   | 'invoicedQuantity'
   | 'taxAmount'
   | 'invoicedAmount';
+
+export type ChatActionViewPaymentColumnKey =
+  | 'invoiceNumber'
+  | 'invoiceDate'
+  | 'dueDate'
+  | 'invoiceAmount'
+  | 'amountCleared'
+  | 'totalSettled'
+  | 'totalPending';
+
+export type ChatActionViewProductsColumnKey =
+  | 'skuCode'
+  | 'productTitle'
+  | 'moq'
+  | 'margin'
+  | 'tax'
+  | 'price';
+
+export type ChatActionCreateOrderKey =
+  | 'skuCode'
+  | 'productTitle'
+  | 'price'
+  | 'addToCart';
+
+export type ChatActionViewCampaignColumnKey =
+  | 'campaignName'
+  | 'createdDate'
+  | 'products'
+  | 'action';
 
 export type CustomerReturnDetailsColumnKey =
   | 'batchNumber'
@@ -286,6 +319,26 @@ export type PrincipalUserColumnKey =
   | 'email'
   | 'gst'
   | 'action';
+export type MappingReportColumnKey =
+  | 'sellername'
+  | 'sellercode'
+  | 'buyercode'
+  | 'buyername'
+  | 'importsource'
+  | 'uploadedproductname'
+  | 'uploadedproductqty'
+  | 'mappedproductname'
+  | 'mappedproductqty'
+  | 'skucode'
+  | 'packing'
+  | 'mappingstatus'
+  | 'errormessage'
+  | 'orderstatus'
+  | 'orderid'
+  | 'ordernumber'
+  | 'uuid'
+  | 'mappingendtime'
+  | 'mappingstarttime';
 
 export type AssignedCustomersColumnKey = 'customers' | 'roleAndExpiryDate';
 
@@ -298,6 +351,7 @@ export type PrincipalOrdersColumnKey =
   | 'skuCount'
   | 'orderedValue'
   | 'orderSaving'
+  | 'Ztag'
   | 'invoiceNo'
   | 'invoicedQty'
   | 'invoicedAmt'
@@ -435,7 +489,7 @@ export type CustomersColumnKey =
   // | 'groups'
   | 'teamMember'
   | 'action';
-  // | 'gstNumber'
+// | 'gstNumber'
 
 export type CfaCustomersColumnKey =
   | 'customerName'
@@ -455,7 +509,8 @@ export type BulkImportsColumnKey =
   | 'processed'
   | 'uploaded'
   | 'failed'
-  | 'taskStatus';
+  | 'taskStatus'
+  | 'notProcessedRecords';
 
 export type BulkProductColumnKey =
   | 'productName'
@@ -707,9 +762,16 @@ export type CustomerPaymentsColumnKey =
   | 'amount'
   | 'status';
 
+export type SchedulerColumnKey =
+  | 'scheduleName'
+  | 'frequency'
+  | 'sentToTeamMembers'
+  | 'status'
+  | 'action';
+
 export type CfaPaymentsColumnKey = CustomerPaymentsColumnKey | 'customerName';
 
-export type PrincipalPaymentsColumnKey = CfaPaymentsColumnKey;
+export type PrincipalPaymentsColumnKey = CfaPaymentsColumnKey | 'modeOfPayment';
 
 export type CustomerTrackPODetailsColumnKey =
   | 'sequence'
@@ -817,6 +879,124 @@ export type CfaProductColumnKey =
   | 'margin'
   | 'taxCategory'
   | 'packSize';
+
+export type CfaReportsColumnKey =
+  | 'sNo'
+  | 'customerName'
+  | 'tags'
+  | 'skuCode'
+  | 'productTitle'
+  | 'orderDate'
+  | 'orderQty'
+  | 'orders'
+  | 'orderAmt';
+
+export type PrincipalReportsColumnKey =
+  | 'sNo'
+  | 'cfa'
+  | 'tags'
+  | 'skuCode'
+  | 'productTitle'
+  | 'orderDate'
+  | 'orderQty'
+  | 'orders'
+  | 'orderAmt';
+
+export type CustomerPerformanceReportColumnKey =
+  | 'sNo'
+  | 'customerName'
+  | 'noOfOrders'
+  | 'orderValue'
+  | 'noOfInvoices'
+  | 'invoicesValue'
+  | 'totalPendingInvoices'
+  | 'pendingInvoicesValue'
+  | 'creditLimit'
+  | 'totalOutstandingAmount'
+  | 'state'
+  | 'district'
+  | 'pincode';
+
+export type ProductPerformanceReportColumnKey =
+  | 'sNo'
+  | 'sku'
+  | 'productName'
+  | 'category'
+  | 'division'
+  | 'noOfOrders'
+  | 'totalQty'
+  | 'totalValue'
+  | 'avgSellingPrice';
+
+export type OrderDetailsReportsColumnKey =
+  | 'sNo'
+  | 'orderNumber'
+  | 'orderDate'
+  | 'cfaName'
+  | 'customerName'
+  | 'salesrepName'
+  | 'totalSku'
+  | 'totalOrderValue';
+
+export type PaymentReportsColumnKey =
+  | 'sNo'
+  | 'trasactionDate'
+  | 'referenceNumber'
+  | 'bankTransactionID'
+  | 'paymentMode'
+  | 'transactionType'
+  | 'transactionValue'
+  | 'paymentStatus'
+  | 'collectedBy'
+  | 'customerName'
+  | 'invoiceNumber';
+// | 'orderNumber';
+
+export type SalesLeaderboardReportColumnKey =
+  | 'sNo'
+  | 'salespersonName'
+  | 'customers'
+  | 'checkIns'
+  | 'noOfOrders'
+  | 'totalSKU'
+  | 'orderValue'
+  | 'invoices'
+  | 'totalPaymentsCollected'
+  | 'paymentsCollectedByUPI'
+  | 'paymentsCollectedByCash'
+  | 'paymentsCollectedByCheque';
+
+export type SalesTeamCheckInReportColumnKey =
+  | 'sNo'
+  | 'checkInDate'
+  | 'checkInTime'
+  | 'checkInStatus'
+  | 'customerName'
+  | 'salesPersonName'
+  | 'noOfOrders'
+  | 'checkinTotalPaymentsCollected'
+  | 'checkinPaymentCollectedValue'
+  | 'checkinPaymentsCollectedByUPI'
+  | 'checkinPaymentsCollectedByCash'
+  | 'checkinPaymentsCollectedByCheque';
+
+export type CustomerReportsColumnKey = PrincipalReportsColumnKey;
+
+export type InvoiceReportColumnKey =
+  | 'sNo'
+  | 'customerName'
+  | 'invoiceNumber'
+  | 'status'
+  | 'invoiceDate'
+  | 'invoiceValue'
+  | 'dueDate'
+  | 'orderNumber'
+  | 'invoiceOrderValue'
+  | 'numberOfSKUs'
+  | 'dispatchDocNumber'
+  | 'dispacthDate'
+  | 'paymentID'
+  | 'amountPaid';
 
 export type CfaAddProductToOrderConfig =
   | 'skuCodeSelection'
@@ -958,6 +1138,7 @@ export type TableKey =
   | 'customerOrderDetailsView'
   | 'cfaCustomers'
   | 'cfaSelectCustomer'
+  | 'chatActionCreateOrder'
   | 'cfaOrders'
   | 'cfaTrackPODetailsEdit'
   | 'cfaTrackPODetailsView'
@@ -1016,6 +1197,8 @@ export type TableKey =
   | 'chatActionSendPricesEdit'
   | 'chatActionViewOrder'
   | 'chatActionViewOrderEdit'
+  | 'chatActionViewProducts'
+  | 'chatActionViewCampaigns'
   | 'chatActionSendInvoices'
   | 'chatActionSendLedger'
   | 'chatActionSendSchemes'
@@ -1025,6 +1208,7 @@ export type TableKey =
   | 'ledgerOutstanding'
   | 'workspace'
   | 'chatActionViewInvoice'
+  | 'chatActionViewPayment'
   | 'zoeyPendingInvoice'
   | 'principalPayments'
   | 'cfaPayments'
@@ -1033,7 +1217,22 @@ export type TableKey =
   | 'zoeyPOList'
   | 'paymentRequest'
   | 'category'
-  | 'principalAddProductToOrder';
+  | 'principalAddProductToOrder'
+  | 'mappingReport'
+  | 'bulkInvoiceUpload'
+  | 'cfaReports'
+  | 'customerReports'
+  | 'principalReports'
+  | 'customerOrderReport'
+  | 'cfaOrderReport'
+  | 'scheduler'
+  | 'orderDetailsReport'
+  | 'salesLeaderboardReport'
+  | 'customerPerformanceReport'
+  | 'productPerformanceReport'
+  | 'invoiceReport'
+  | 'salesTeamCheckInReport'
+  | 'paymentReport';
 
 export type BankAccountColumnKey =
   | 'bankName'
@@ -1088,6 +1287,7 @@ export type CommsDetailsTeamMembersColumnKey =
   | 'city'
   | 'state'
   | 'role'
+  | 'roleInThread'
   // | 'mobile'
   // | 'status'
   | 'action';

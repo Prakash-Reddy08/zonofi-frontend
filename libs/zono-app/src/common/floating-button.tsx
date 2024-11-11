@@ -1,20 +1,20 @@
 import React from 'react';
 import {
   TouchableOpacity,
-  Text,
   StyleProp,
   ViewStyle,
   TextStyle,
-  Animated,
+  View,
 } from 'react-native';
 import { colors, globalStyles } from '../styles';
+import { Text } from './text';
 
 interface FloatingButtonProps {
   viewStyle?: StyleProp<ViewStyle>;
   iconComponent: JSX.Element;
   title: string;
   titleStyle?: StyleProp<TextStyle>;
-  onFloaitngButtonPress?: () => void;
+  onFloatingButtonPress?: () => void;
 }
 
 export const FloatingButton: React.FC<FloatingButtonProps> = ({
@@ -22,33 +22,19 @@ export const FloatingButton: React.FC<FloatingButtonProps> = ({
   iconComponent,
   title,
   titleStyle,
-  onFloaitngButtonPress,
+  onFloatingButtonPress,
 }) => {
-  const translateY = new Animated.Value(100);
-
-  React.useEffect(() => {
-    Animated.timing(translateY, {
-      toValue: 0,
-      duration: 400,
-      useNativeDriver: true,
-    }).start();
-  }, []);
-
   return (
-    <Animated.View
+    <View
       style={[
         viewStyle,
         globalStyles.posAbsolute,
         globalStyles.posBottom30,
         globalStyles.posRight20,
-        {
-          zIndex: 1000,
-          transform: [{ translateY: translateY }],
-        },
       ]}
     >
       <TouchableOpacity
-        onPress={onFloaitngButtonPress}
+        onPress={onFloatingButtonPress}
         activeOpacity={0.7}
         accessibilityRole="button"
         style={[
@@ -65,7 +51,7 @@ export const FloatingButton: React.FC<FloatingButtonProps> = ({
         <Text
           style={[
             titleStyle,
-            globalStyles.poppinMedium18,
+            globalStyles.ttHovesMedium18,
             globalStyles.mL6,
             globalStyles.mT4,
             {
@@ -76,6 +62,6 @@ export const FloatingButton: React.FC<FloatingButtonProps> = ({
           {title}
         </Text>
       </TouchableOpacity>
-    </Animated.View>
+    </View>
   );
 };

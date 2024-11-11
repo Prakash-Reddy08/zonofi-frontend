@@ -3,7 +3,6 @@ import {
   FlatList,
   Modal,
   Pressable,
-  Text,
   TouchableOpacity,
   View,
 } from 'react-native';
@@ -11,6 +10,7 @@ import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../constants';
 import { colors, globalStyles } from '../styles';
 import { MoreOptionToolTipItem } from '../types';
 import { Divider } from 'react-native-paper';
+import { Text } from './text';
 
 interface Props {
   showToolTip: boolean;
@@ -27,6 +27,7 @@ export const MoreOptionTootlip: React.FC<Props> = ({
   onClose,
   top,
   left,
+  right,
   tooltipItems,
 }) => {
   return (
@@ -49,11 +50,12 @@ export const MoreOptionTootlip: React.FC<Props> = ({
             globalStyles.borderRd16,
             globalStyles.pV4,
             globalStyles.shadowGrey90Effect,
+            globalStyles.posAbsolute,
             {
               backgroundColor: colors['lightTheme'].white,
               top: top || 60,
-              left: 180,
-              maxWidth: ACTUAL_WIDTH * 0.5,
+              right: right || 10,
+              maxWidth: ACTUAL_WIDTH * 0.8,
             },
           ]}
         >
@@ -75,16 +77,31 @@ export const MoreOptionTootlip: React.FC<Props> = ({
                   ]}
                   onPress={item?.onPress}
                 >
-                  {item.icon}
-                  <Text
-                    style={[
-                      globalStyles.mL16,
-                      globalStyles.ttHovesMedium16,
-                      { color: colors['lightTheme'].primaryTextBlack },
-                    ]}
-                  >
-                    {item.text}
-                  </Text>
+                  <View style={[globalStyles.gap4]}>
+                    {!!item?.extraText && (
+                      <Text
+                        style={[
+                          item?.extraTextStyle,
+                          globalStyles.ttHovesRegular10,
+                          { color: colors['lightTheme'].primaryTextBlack },
+                        ]}
+                      >
+                        {item.extraText}
+                      </Text>
+                    )}
+                    <View style={[globalStyles.flexRowAlCenter]}>
+                      {item.icon}
+                      <Text
+                        style={[
+                          globalStyles.mL16,
+                          globalStyles.ttHovesMedium16,
+                          { color: colors['lightTheme'].primaryTextBlack },
+                        ]}
+                      >
+                        {item.text}
+                      </Text>
+                    </View>
+                  </View>
                 </TouchableOpacity>
               );
             }}

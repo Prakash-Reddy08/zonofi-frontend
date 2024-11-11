@@ -1,20 +1,20 @@
-import { TouchableOpacity, View, Text } from 'react-native';
+import React, { forwardRef, Ref } from 'react';
+import { TouchableOpacity, View } from 'react-native';
 import { BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
-import React, { Ref, forwardRef } from 'react';
 import { BottomSheetModalMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
 import { Strings } from '../constants';
 import { colors, globalStyles } from '../styles';
-import { BottomSheetModalWrapper } from '../common';
+import { BottomSheetModalWrapper, Text } from '../common';
 import { SVGS } from '../assets';
 
 interface TeamInviteWelcomeModalProps {
-  ref: React.ForwardedRef<BottomSheetModalMethods>;
   userName: string;
   workspaceName: string;
   onOkayPress: () => void;
 }
+
 export const TeamInviteWelcomeModal = forwardRef(
-  (props: TeamInviteWelcomeModalProps, ref: Ref<BottomSheetModal>) => {
+  (props: TeamInviteWelcomeModalProps, ref: Ref<BottomSheetModalMethods>) => {
     const { userName, workspaceName, onOkayPress } = props;
     const snapPoints = React.useMemo(() => ['60%'], []);
 

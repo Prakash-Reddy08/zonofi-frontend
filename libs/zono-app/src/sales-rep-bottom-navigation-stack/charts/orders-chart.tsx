@@ -1,11 +1,7 @@
-import {
-  ReceivedOrdersReportResponse,
-  SalesOrdersReportRes,
-  useGetLoggedInUserType,
-} from '@zonofi/seller-rtk-store';
+import { useGetLoggedInUserType } from '@zonofi/seller-rtk-store';
 import { isEmpty, sumBy } from 'lodash';
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { View } from 'react-native';
 import {
   VictoryAxis,
   VictoryBar,
@@ -16,10 +12,11 @@ import {
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
 import { checkIfDateIsOfCurrentYear, getChartDateLabel } from '../../helpers';
 import { colors, globalStyles } from '../../styles';
-import { ChartLegend } from './commons';
+import { OrderChartData } from '../../types';
+import { Box } from './commons';
 import { EmptyChartView } from './commons/empty-chart-view';
 import { LoadingChartView } from './commons/loading-chart-view';
-import { OrderChartData } from '../../types';
+import { Text } from '../../common';
 interface Props {
   data: OrderChartData;
 }
@@ -70,28 +67,16 @@ export const OrdersBarChart: React.FC<Props> = ({ data }) => {
           loggedInUser === 'sales' ? 'Your' : 'Salesmen'
         ),
         value: orderSummary.totalOrdersBySalesman,
+        boxFillColor: colors['lightTheme'].brandiesBlue,
       },
       {
         label: 'Total Customer Orders',
         value: orderSummary.totalOrderByCustomer,
+        boxFillColor: colors['lightTheme'].limeGreen,
       },
     ],
     [data]
   );
-
-  const chartLegendData = [
-    {
-      boxFillColor: colors['lightTheme'].brandiesBlue,
-      label: Strings.X_ORDERS.replace(
-        'X',
-        loggedInUser === 'sales' ? 'Your' : 'Salesmen'
-      ),
-    },
-    {
-      boxFillColor: colors['lightTheme'].limeGreen,
-      label: Strings.CUSTOMER_ORDERS,
-    },
-  ];
 
   React.useEffect(() => {
     if (!isEmpty(data)) {
@@ -129,15 +114,18 @@ export const OrdersBarChart: React.FC<Props> = ({ data }) => {
             >
               {data.value}
             </Text>
-            <Text
-              style={[
-                globalStyles.ttHovesMedium12,
-                globalStyles.lineHeight18,
-                { color: colors['lightTheme'].textPrimaryGrey },
-              ]}
-            >
-              {data.label}
-            </Text>
+            <View style={[globalStyles.flexRowAlCenter, globalStyles.gap4]}>
+              <Box fillColor={data.boxFillColor} size={10} />
+              <Text
+                style={[
+                  globalStyles.ttHovesMedium12,
+                  globalStyles.lineHeight18,
+                  { color: colors['lightTheme'].textPrimaryGrey },
+                ]}
+              >
+                {data.label}
+              </Text>
+            </View>
           </View>
         ))}
       </View>
@@ -149,7 +137,7 @@ export const OrdersBarChart: React.FC<Props> = ({ data }) => {
         <VictoryChart
           domainPadding={{ x: [10, 0] }}
           width={ACTUAL_WIDTH * 0.92}
-          height={ACTUAL_HEIGHT * 0.35}
+          height={ACTUAL_HEIGHT * 0.4}
           domain={{ y: [0, maxOrders] }}
           style={{ background: { fill: 'white' } }} // Set background to transparent
         >
@@ -218,9 +206,6 @@ export const OrdersBarChart: React.FC<Props> = ({ data }) => {
             />
           </VictoryGroup>
         </VictoryChart>
-      )}
-      {!data?.isLoading && maxOrders > 0 && (
-        <ChartLegend data={chartLegendData} />
       )}
     </View>
   );

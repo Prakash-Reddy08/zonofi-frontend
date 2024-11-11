@@ -2,32 +2,30 @@ import React from 'react';
 import './list.scss';
 import Criteria from './criteria';
 import Details from './details';
-import {
-  getCfaCustomerIds,
-  getPriceListFormData,
-  useAppSelector,
-} from '@zonofi/seller-rtk-store';
+import { PriceListState } from '@zonofi/seller-rtk-store';
 
 interface PriceListDetailsProps {
+  priceListData: PriceListState;
   page?: number;
 }
 
-export const PriceListDetails = (props: PriceListDetailsProps) => {
-  const formDetail = useAppSelector(getPriceListFormData);
-  const cfaAndCustomerNames = useAppSelector(getCfaCustomerIds);
+export const PriceListDetails: React.FC<PriceListDetailsProps> = ({
+  priceListData,
+  page,
+}) => {
   return (
-    <div className="from-header" style={{ height: 'unset', overflow: 'unset' }}>
+    <div className="price-list-details">
       <Details
-        name={formDetail.name}
-        code={formDetail.code}
-        startDate={formDetail.startDate}
-        endDate={formDetail.endDate}
+        name={priceListData?.name}
+        code={priceListData?.code}
+        startDate={priceListData?.startDate}
+        endDate={priceListData?.endDate}
       />
       <div className="divider" />
       <Criteria
-        cfaNames={cfaAndCustomerNames.cfaName}
-        customerNames={cfaAndCustomerNames.customerName}
-        pincodes={cfaAndCustomerNames.pincode}
+        cfaNames={priceListData?.cfaName}
+        customerNames={priceListData?.customerName}
+        pincodes={priceListData?.pincode}
       />
     </div>
   );

@@ -1,360 +1,208 @@
 import React, { useMemo } from 'react';
-import {
-  Theme,
-  ThemeContext,
-  globalStyles,
-  titleTruncate,
-} from '@zonofi/shared';
+import { ThemeContext } from '@zonofi/shared';
 import {
   dispatch,
   getCurrentChannelId,
-  getSelectedPrincipalAccount,
-  getWorkspaceId,
-  updateIsCreateNewThread,
-  updateCurrentChannel,
-  updateUnreadMessageCount,
   useAppSelector,
-  useLazyGetChannelDetailsQuery,
   closeChatActionDrawer,
-  ThreadListItem,
-  OrderAction,
-  Enquiry,
-  useGetLoggedInUserType,
+  updateSelectedMessage,
+  ChannelDetails,
+  getThreadTabNavigationValue,
+  ChannelTypeEnum,
+  IssueTransactionType,
+  ThreadTagListItem,
 } from '@zonofi/seller-rtk-store';
-import { displayDateTime } from '@zonofi/pubnub-common';
-import { Avatar } from '@zonofi/communication-chats-stack';
 import './styles.scss';
 import { ListItem, ListItemButton } from '@mui/material';
-import PulseDot from 'react-pulse-dot';
 import 'react-pulse-dot/dist/index.css';
-import { Hoverable } from 'react-native-web-hover';
-import { orderTags } from './threads-side-panel-header';
+import { displayDateTime } from '@zonofi/common';
+import { Avatar } from '@zonofi/chats-web';
+import { useGetChannelDetails, ChatSVGS } from '@zonofi/chats-common';
+import { isUndefined } from 'lodash';
+import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
+import Popup from 'reactjs-popup';
 
 interface IThreadsTab {
-  tab: ThreadListItem;
-  index?: number;
+  tab: ChannelDetails;
+  fromActivites?: boolean;
 }
 
-const getStyles = (theme: Theme): Record<string, React.CSSProperties> => ({
-  text: {
-    ...theme.fontConfig.regular,
-    fontSize: 12,
-    color: theme.text.tertiary,
-    textOverflow: 'ellipsis',
-    overflow: 'hidden',
-    minWidth: 0,
-    whiteSpace: 'nowrap',
-    lineHeight: '20px',
-    letterSpacing: -0.12,
-  },
-  dateTimeText: {
-    ...theme.fontConfig.regular,
-    fontSize: 10,
-    textOverflow: 'ellipsis',
-    overflow: 'hidden',
-    minWidth: 0,
-    whiteSpace: 'nowrap',
-    borderRadius: 2,
-    padding: '0px 6px 0px 6px',
-    color: theme.text.tertiary,
-    // backgroundColor: '#DBE1EA',
-  },
-  textBlack: {
-    color: 'black',
-    textOverflow: 'ellipsis',
-    overflow: 'hidden',
-    minWidth: 0,
-    whiteSpace: 'nowrap',
-  },
-  container: {
-    display: 'flex',
-    ...globalStyles.flexRow,
-    // borderRadius: 4,
-    cursor: 'pointer',
-    paddingInline: 8,
-    paddingLeft: 16,
-    paddingBlock: 12,
-    // borderBottom: '1px #DFE0E0 solid',
-  },
-  unreadCount: {
-    ...theme.fontConfig.semiBold,
-    color: '#FFFFFF',
-    backgroundColor: theme.secondary,
-    borderRadius: 6,
-    paddingInline: 2,
-    paddingBottom: 2,
-    paddingBlock: 2,
-    marginLeft: 4,
-    marginRight: 4,
-    width: 16,
-    height: 14,
-    textAlign: 'center',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  tag: {
-    paddingInline: 4,
-    paddingRight: 6,
-    ...theme.fontConfig.semiBold,
-    fontSize: 10,
-    letterSpacing: -0.1,
-    lineHeight: '12px',
-    textTransform: 'uppercase',
-    borderRadius: 3,
-    background: '#E4D9FF',
-    color: '#4600FF',
-    display: 'flex',
-    alignSelf: 'flex-start',
-  },
-});
+const getIssueThreadAvatar = (type?: IssueTransactionType) => {
+  if (isUndefined(type)) {
+    return COMMS_SVGS.ChatAvatarGeneral;
+  }
+  const avatarMap: Record<IssueTransactionType, string> = {
+    [IssueTransactionType.DISPATCH]: COMMS_SVGS.ChatAvatarDispatch,
+    [IssueTransactionType.INVOICE]: COMMS_SVGS.ChatAvatarInvoice,
+    [IssueTransactionType.ORDER]: COMMS_SVGS.ChatAvatarOrder,
+    [IssueTransactionType.PAYMENT]: COMMS_SVGS.ChatAvatarPayment,
+  };
+  return avatarMap[type] || COMMS_SVGS.ChatAvatarGeneral;
+};
 
-export const ThreadsTab: React.FC<IThreadsTab> = ({ tab, index }) => {
+const ThreadTag: React.FC<ThreadTagListItem> = ({
+  text,
+  backgroundColor,
+  color,
+  icon,
+}) => {
   const { theme } = React.useContext(ThemeContext);
-  const styles = getStyles(theme);
+  return (
+    <div
+      style={{ backgroundColor, color, ...theme.fontConfig.semiBold }}
+      className="comms-font-size-mini thread-tag"
+    >
+      {icon && <img src={icon} alt="tag-icon" />}
+      {text}
+    </div>
+  );
+};
+
+const MoreThreadsTags: React.FC<{ tags: ThreadTagListItem[] }> = ({
+  tags = [],
+}) => {
+  const { theme } = React.useContext(ThemeContext);
+
+  if (tags.length === 0) return null;
+  return (
+    <Popup
+      trigger={
+        <div
+          className="more-threads-tags-count comms-font-size-mini"
+          style={{ ...theme.fontConfig.semiBold, color: theme.text.primary }}
+        >
+          {`+ ${tags.length}`}
+        </div>
+      }
+      on={['hover']}
+      closeOnEscape
+      arrow={false}
+      arrowStyle={{ display: 'none' }}
+      position={['bottom left', 'top left']}
+    >
+      <div className="more-threads-tags-popup">
+        {tags.map((tag, index) => (
+          <ThreadTag {...tag} key={index} />
+        ))}
+      </div>
+    </Popup>
+  );
+};
+
+export const ThreadsTab: React.FC<IThreadsTab> = ({
+  tab,
+  fromActivites = false,
+}) => {
+  const { theme } = React.useContext(ThemeContext);
   const currentThread = useAppSelector(getCurrentChannelId);
-  const [getChannelDetails] = useLazyGetChannelDetailsQuery();
-  const workspaceId = useAppSelector(getWorkspaceId);
-  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
-  const loggedInUserType = useGetLoggedInUserType();
-
-  const [selectedRow, setSelectedRow] = React.useState(-1);
-
-  const renderColor = (action: string) => {
-    switch (action) {
-      case OrderAction.orderToBeApproved:
-        return '#fac4b7';
-      case OrderAction.paymentReceived:
-        return '#bcf0db';
-      case OrderAction.sendPaymentRequest:
-        return '#e8d8ff';
-      case OrderAction.toBeInvoiced:
-        return '#dbe9ff';
-      case Enquiry.priceEnquiry:
-        return '#ffe7b6';
-      default:
-        return '#5F81C4';
-    }
-  };
-
-  const renderTextColor = (action: string) => {
-    switch (action) {
-      case OrderAction.orderToBeApproved:
-        return '#7b3826';
-      case OrderAction.paymentReceived:
-        return '#377058';
-      case OrderAction.sendPaymentRequest:
-        return '#654594';
-      case OrderAction.toBeInvoiced:
-        return '#34568b';
-      case Enquiry.priceEnquiry:
-        return '#826222';
-      default:
-        return '#4500FF';
-    }
-  };
-
-  const convertToCamelCase = (snakeCase: string) => {
-    return snakeCase
-      .toLowerCase()
-      .replace(/-([a-z])/g, (_, group1) => group1.toUpperCase());
-  };
-  
-  const convertCamelCaseToRegularCase = (name: string) => {
-    let value;
-    let name__ = name;
-
-    if (name.includes('-')) {
-      name__ = convertToCamelCase(name);
-    }
-    if (name__.includes('_')) {
-      value = name__?.replace(/^_*(.)|_+(.)/g, (s, c, d) =>
-        c ? c.toUpperCase() : ' ' + d.toUpperCase()
-      );
-    } else {
-      const name_ = name__?.replace(/([A-Z])/g, ' $1');
-      value = name_.charAt(0).toUpperCase() + name_.slice(1);
-    }
-    return value;
-  };
-  
+  const { getChannelDetails } = useGetChannelDetails({});
+  const threadTab = useAppSelector(getThreadTabNavigationValue);
+  const activeTheadTab = fromActivites
+    ? ChannelTypeEnum.ISSUETHREAD
+    : threadTab;
 
   const onPress = () => {
     const threadId = tab.id;
-    dispatch(updateIsCreateNewThread(false));
-    dispatch(updateCurrentChannel(threadId));
     dispatch(closeChatActionDrawer());
-    dispatch(updateUnreadMessageCount({ [threadId]: { count: 0 } }));
-    getChannelDetails({
-      channelId: threadId,
-      workspaceId,
-      sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
-    });
+    getChannelDetails(threadId);
+    dispatch(updateSelectedMessage({ action: null, envelope: undefined }));
   };
-
-  const unreadMessages = useMemo(() => {
-    return tab?.unreadCount > 0;
-  }, [tab?.unreadCount]);
+  const unreadMessages = useMemo(
+    () => Boolean(tab?.unreadCount > 0),
+    [tab?.unreadCount]
+  );
 
   return (
-    <Hoverable>
-      {({ hovered }) => {
-        return (
-          <ListItem
-            disablePadding
-            onClick={() => {
-              setSelectedRow(index);
-              onPress();
-            }}
-            className={`${
-              tab?.id === currentThread || hovered
-                ? 'threads-tab-list-item-selected'
-                : 'threads-tab-list-item'
-            }`}
-          >
-            <ListItemButton disableGutters style={styles.container}>
-              <Avatar
-                title={tab.channelName || tab.description || tab.id}
-                id={tab.id}
-                size={'small'}
-              />
+    <ListItem
+      disablePadding
+      onClick={onPress}
+      className={`threads-tab-list-item ${
+        tab?.id === currentThread ? 'selected' : ''
+      }`}
+    >
+      <ListItemButton disableGutters className="item-container">
+        {activeTheadTab !== ChannelTypeEnum.ISSUETHREAD ? (
+          <Avatar
+            title={tab.channelName || tab.description || tab.id}
+            id={tab.id}
+            size={'small'}
+          />
+        ) : (
+          <img
+            src={getIssueThreadAvatar(tab?.transactionType)}
+            alt={`${tab?.transactionType} avatar`}
+            className="threads-tab-issue-thread-avatar"
+          />
+        )}
+        <div className="contents-column">
+          <div className="contents-row">
+            <div className="contents-column">
               <div
                 style={{
-                  display: 'flex',
-                  ...globalStyles.flexColumn,
-                  ...globalStyles.flex1,
-                  justifyContent: 'center',
-                  // alignItems: 'flex-start',
+                  ...(unreadMessages
+                    ? theme.fontConfig.semiBoldRegFW
+                    : theme.fontConfig.regular),
+                  color: theme.text.primary,
                 }}
+                className="comms-font-size-regular thread-title text-ellipsis"
               >
-                <div
-                  style={{
-                    display: 'flex',
-                    ...globalStyles.flexRowAlCenterJcSpaceBetn,
-                    textTransform: 'capitalize',
-                  }}
-                >
-                  <div
-                    style={
-                      unreadMessages
-                        ? {
-                            ...theme.fontConfig.semiBoldRegFW,
-                            ...styles.textBlack,
-                          }
-                        : { ...theme.fontConfig.regular, ...styles.textBlack }
-                    }
-                    className="comms-font-size-regular"
-                  >
-                    {titleTruncate(
-                      tab?.channelName?.toLowerCase() || tab.description,
-                      30
-                    )}
-                  </div>
-                  {unreadMessages && (
-                    <div
-                      style={{ ...styles.unreadCount, marginRight: 0 }}
-                      className="comms-font-size-small"
-                    >
-                      {tab.unreadCount}
-                    </div>
-                  )}
-                </div>
-                <div
-                  style={{
-                    ...globalStyles.flexRowAlCenterJcSpaceBetn,
-                    ...globalStyles.displayFlex,
-                    marginBottom: 4,
-                  }}
-                >
-                  <div
-                    style={{ ...styles.text, maxWidth: 200 }}
-                    className="comms-font-size-small"
-                  >
-                    {titleTruncate(
-                      tab.latestMessage || 'No message avaiable',
-                      40
-                    )}
-                  </div>
-                </div>
-                <div
-                  style={{ display: 'flex', justifyContent: 'space-between' }}
-                >
-                  <div style={{ display: 'flex', flexDirection: 'row' }}>
-                    {/* {tab?.hasLatestOrder && (
-                      <div style={{ ...styles.tag, marginRight: 4 }}>
-                        <PulseDot
-                          color="#4500FF"
-                          style={{ fontSize: '0.5em' }}
-                        />{' '}
-                        {'Order'}
-                      </div>
-                    )}
-                    {tab?.hasLatestPayment && (
-                      <div style={{ ...styles.tag, marginRight: 4 }}>
-                        <PulseDot
-                          color="#4500FF"
-                          style={{ fontSize: '0.5em' }}
-                        />{' '}
-                        {'Payment'}
-                      </div>
-                    )} */}
-
-                    {loggedInUserType === 'principal' &&
-                      tab?.action &&
-                      orderTags?.includes(tab?.action as OrderAction) && (
-                        <div
-                          style={{
-                            ...styles.tag,
-                            marginRight: 4,
-                            backgroundColor: renderColor(tab?.action),
-                            color: renderTextColor(tab?.action),
-                            padding: '2px 6px',
-                            ...theme.fontConfig.semiBold,
-                          }}
-                        >
-                          {tab?.action === OrderAction.orderToBeApproved
-                            ? 'Order To Be Accepted'
-                            : convertCamelCaseToRegularCase(tab?.action)}
-                        </div>
-                      )}
-                    {tab?.hasPriceListEnquiry && (
-                      <div
-                        style={{
-                          ...styles.tag,
-                          background: '#F1EFE6',
-                          color: '#A38E4E',
-                          padding: '2px 6px',
-                          ...theme.fontConfig.semiBold,
-                        }}
-                      >
-                        <PulseDot
-                          color="#A38E4E"
-                          style={{ fontSize: '0.5em', color: '#A38E4E' }}
-                        />{' '}
-                        {'Price Enquiry'}
-                      </div>
-                    )}
-                  </div>
-                  <div
-                    style={{
-                      ...styles.dateTimeText,
-                      color: unreadMessages
-                        ? theme.secondary
-                        : theme.text.tertiary,
-                    }}
-                    className="comms-font-size-small"
-                  >
-                    {displayDateTime(
-                      tab.latestMessageTimeToken || '0',
-                      'short'
-                    )}
-                  </div>
-                </div>
+                {tab?.channelName || tab.description}
+                {tab?.optedOut && <ChatSVGS.Unsubscribe color="#DD360C" />}
               </div>
-            </ListItemButton>
-          </ListItem>
-        );
-      }}
-    </Hoverable>
+              {activeTheadTab === ChannelTypeEnum.ISSUETHREAD && (
+                <div
+                  style={{
+                    ...theme.fontConfig.regular,
+                    color: theme.text.tertiary,
+                  }}
+                  className="comms-font-size-small thread-description text-ellipsis"
+                >
+                  {tab?.companyName ?? '-'}
+                </div>
+              )}
+            </div>
+            {unreadMessages && (
+              <div
+                style={{
+                  ...theme.fontConfig.semiBold,
+                  backgroundColor: theme.secondary,
+                }}
+                className="comms-font-size-small unread-count"
+              >
+                {tab.unreadCount}
+              </div>
+            )}
+          </div>
+          <div className="contents-row">
+            <div
+              style={{
+                ...theme.fontConfig.regular,
+                color: theme.text.tertiary,
+              }}
+              className="comms-font-size-small thread-description text-ellipsis"
+            >
+              {tab.latestMessage || 'No message avaiable'}
+            </div>
+            <div
+              style={{
+                ...theme.fontConfig.regular,
+                color: unreadMessages ? theme.secondary : theme.text.tertiary,
+              }}
+              className="comms-font-size-small thread-description"
+            >
+              {displayDateTime(tab.latestMessageTimeToken || '0', 'short')}
+            </div>
+          </div>
+          {(tab.threadTags || [])?.length > 0 && (
+            <div className="tags-list">
+              {(tab.threadTags || []).slice(0, 2).map((item, index) => (
+                <ThreadTag {...item} key={index} />
+              ))}
+              <MoreThreadsTags tags={(tab.threadTags || [])?.slice(2)} />
+            </div>
+          )}
+        </div>
+      </ListItemButton>
+    </ListItem>
   );
 };

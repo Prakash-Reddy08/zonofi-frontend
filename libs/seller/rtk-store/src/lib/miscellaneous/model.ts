@@ -48,6 +48,9 @@ export interface Miscellaneous {
   };
   selectedPos: string[];
   isDistributorFlow: boolean;
+  sharedIntent: SharedIntent | null;
+  fromSellerAction: boolean;
+  isAssignTags: boolean;
 }
 
 export interface AppParams {
@@ -74,4 +77,11 @@ export interface NavigateFunctions {
   navigateToUploadSchemes: () => void;
   navigateToUploadCfa: () => void;
   navigateToUploadLedgers: () => void;
+}
+
+export interface SharedIntent {
+  uri: string;
+  type: string;
+  size: number;
+  name: string;
 }

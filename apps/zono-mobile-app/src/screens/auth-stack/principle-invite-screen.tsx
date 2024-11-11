@@ -1,11 +1,5 @@
 import React, { useEffect, useState, useRef } from 'react';
-import {
-  StatusBar,
-  View,
-  Text,
-  FlatList,
-  TouchableOpacity,
-} from 'react-native';
+import { StatusBar, View, FlatList, TouchableOpacity } from 'react-native';
 import {
   PrincipalDetailsBottomSheetModal,
   PrincipleInviteModal,
@@ -13,6 +7,7 @@ import {
   colors,
   globalStyles,
   PrincipalInviteCard,
+  Text,
 } from '@zonofi/zono-app';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
@@ -64,7 +59,7 @@ export const PrincipleInviteScreen: React.FC = () => {
   const user = useAppSelector(getUserData);
   const token = useAppSelector(getToken);
   const refreshToken = useAppSelector(getRefreshToken);
-  const getPrincipalInvites = useAppSelector(getPrincipalInvite);
+  const principalInvites = useAppSelector(getPrincipalInvite);
 
   const [createWorkspace, createWorkspaceResponse] =
     useCreateWorkspaceMutation();
@@ -84,12 +79,12 @@ export const PrincipleInviteScreen: React.FC = () => {
     };
     if (bottomSheetIndex === -1) {
       setBackdrop(true);
-      bottomSheetModalRef.current.expand();
+      bottomSheetModalRef.current?.expand();
       setCurrentTeamMember(teamMember);
       setCompanyName(item?.senderWorkspace?.spaceName);
     } else {
       setBackdrop(false);
-      bottomSheetModalRef.current.close();
+      bottomSheetModalRef.current?.close();
       dispatch(updatePrincipalDetailsModalOpen(false));
       setCurrentTeamMember({
         name: '',
@@ -123,27 +118,30 @@ export const PrincipleInviteScreen: React.FC = () => {
     };
 
     try {
-      const { data: workspaceRes } = await createWorkspace({
-        companyName: customerDetails?.customerDetails?.companyName,
-        spaceName: customerDetails?.customerDetails?.companyName,
+      createWorkspace({
+        companyName: String(customerDetails?.customerDetails?.companyName),
+        spaceName: String(customerDetails?.customerDetails?.companyName),
         companyEmail: customerDetails?.customerDetails?.email ?? '',
         gstin: inputText ?? customerDetails?.customerDetails?.gstin,
         isoCountryCode: 'IN',
         defaultCurrencyCode: 'INR',
         timeZone: 'Asia/Kolkata',
         address: completeAddress,
-      }).unwrap();
-      await acceptPrincipalInvite({
-        inviteId: customerDetails?.id,
-        workspaceId: workspaceRes?.id,
-        phoneNumber: user?.mobile,
-      }).unwrap();
-      dispatch(
-        updateUser({
-          ...user,
-          firstName: customerDetails?.customerDetails?.name,
-        })
-      );
+      })
+        .unwrap()
+        .then((data) => {
+          acceptPrincipalInvite({
+            inviteId: String(customerDetails?.id),
+            workspaceId: data?.id,
+            phoneNumber: user?.mobile,
+          }).unwrap();
+          dispatch(
+            updateUser({
+              ...user,
+              firstName: String(customerDetails?.customerDetails?.name),
+            })
+          );
+        });
     } catch (error) {
       setLoader(false);
     }
@@ -151,36 +149,33 @@ export const PrincipleInviteScreen: React.FC = () => {
 
   useEffect(() => {
     if (
-      acceptPrincipalInviteResponse?.isSuccess &&
-      acceptPrincipalInviteResponse?.data?.success
+      acceptPrincipalInviteResponse.isSuccess &&
+      acceptPrincipalInviteResponse.data?.success
     ) {
       regenerateToken({ token, refreshToken });
     }
-    if (regenerateTokenResponse?.isSuccess) {
+  }, [acceptPrincipalInviteResponse, token, refreshToken]);
+
+  useEffect(() => {
+    if (regenerateTokenResponse.isSuccess) {
       fetchWorkspaces();
       getUserPermissions();
     }
-    if (
-      fetchWorkspacesResponse?.isSuccess &&
-      !isEmpty(fetchWorkspacesResponse?.data)
-    ) {
+  }, [regenerateTokenResponse]);
+
+  useEffect(() => {
+    if (fetchWorkspacesResponse.isSuccess && fetchWorkspacesResponse?.data) {
       dispatch(authenticate());
-    }
-    if (
-      createWorkspaceResponse.isSuccess &&
-      !isEmpty(createWorkspaceResponse.data)
-    ) {
+      principleInviteRef.current?.close();
       setLoader(false);
+    }
+  }, [fetchWorkspacesResponse]);
+
+  useEffect(() => {
+    if (createWorkspaceResponse.isSuccess && createWorkspaceResponse?.data) {
       updateFCMTokenCall();
     }
-  }, [
-    acceptPrincipalInviteResponse,
-    token,
-    refreshToken,
-    regenerateTokenResponse,
-    fetchWorkspacesResponse,
-    createWorkspaceResponse,
-  ]);
+  }, [createWorkspaceResponse]);
 
   const updateFCMTokenCall = async () => {
     const fcmtoken = await messaging().getToken();
@@ -221,15 +216,16 @@ export const PrincipleInviteScreen: React.FC = () => {
           >
             {Strings.YOU_HAVE}
             <Text style={{ color: colors['lightTheme'].secondaryBlack }}>
-              {`${
-                getPrincipalInvites?.length
-              } ${Strings.INVITES.toLocaleLowerCase()},`}
+              {`${principalInvites?.length} ${Strings.INVITES.replace(
+                's',
+                principalInvites?.length < 2 ? '' : 's'
+              ).toLocaleLowerCase()},`}
             </Text>
             {Strings.CONNECT_MSG}
           </Text>
         </View>
         <FlatList
-          data={getPrincipalInvites}
+          data={principalInvites}
           renderItem={({ item, index }) => (
             <PrincipalInviteCard
               item={item}

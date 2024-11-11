@@ -1,4 +1,5 @@
-import React, { useContext, useEffect } from 'react';
+import React, { useContext, useEffect, } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { HomeCard } from '../../HomeCard/HomeCard';
 import {
   getUserData,
@@ -7,15 +8,16 @@ import {
   useGetLoggedInUserType,
   useSalesLeaderBoardMutation,
 } from '@zonofi/seller-rtk-store';
-import { ChartSkeleton, ThemeContext, colors, hash } from '@zonofi/shared';
+import { ChartSkeleton, ThemeContext, colors } from '@zonofi/shared';
 import { SVGS } from '../../../Assets';
-import { getCalculatedAmount } from '@zonofi/common';
+import { getCalculatedAmount, hash } from '@zonofi/common';
 
 export const SalesLeaderboard: React.FC<{
   startDate: string;
   endDate: string;
 }> = ({ startDate, endDate }) => {
   const { theme } = useContext(ThemeContext);
+  const navigate = useNavigate();
   const loggedInUserType = useGetLoggedInUserType();
 
   const cfaId = useAppSelector(getUserData).cfaIDs?.[0];
@@ -61,13 +63,17 @@ export const SalesLeaderboard: React.FC<{
   };
 
   return (
-    <HomeCard title="Sales Leaderboard">
+    <HomeCard title="Sales Leaderboard" headerBtnText="View Full Report"
+    onClickTitleBtn={() => {
+      navigate('/admin/sales-leaderboard-reports');
+    }}
+    >
       {fetchSalesLeaderboardResponse?.isLoading ? (
         <div className="daily-sales-skeleton-loader">
           <ChartSkeleton />
         </div>
       ) : fetchSalesLeaderboardResponse?.isError ||
-        fetchSalesLeaderboardResponse?.data?.leaderboard?.length === 0 ? (
+        fetchSalesLeaderboardResponse?.data?.data?.length === 0 ? (
         <span
           className="daily-sales-no-data"
           style={{ ...theme.fontConfig.regular }}
@@ -76,7 +82,7 @@ export const SalesLeaderboard: React.FC<{
         </span>
       ) : (
         <div className="sales-leaderboard">
-          {fetchSalesLeaderboardResponse.data?.leaderboard
+          {fetchSalesLeaderboardResponse?.data?.data
             ?.slice(0, 3)
             ?.map((item, index) => {
               return (

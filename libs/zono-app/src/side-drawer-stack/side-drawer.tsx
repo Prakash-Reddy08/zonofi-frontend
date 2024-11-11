@@ -3,8 +3,8 @@ import {
   DrawerContentScrollView,
   DrawerItem,
 } from '@react-navigation/drawer';
-import { LayoutChangeEvent, Text, View } from 'react-native';
-import { Avatar } from '../common';
+import { LayoutChangeEvent, View } from 'react-native';
+import { Text, Avatar } from '../common';
 import {
   dispatch,
   getUserData,
@@ -14,6 +14,7 @@ import {
   useAppSelector,
   useGetLoggedInUserType,
   useLazyGetDocumentsQuery,
+  useLogoutMutation,
 } from '@zonofi/seller-rtk-store';
 import {
   ACTUAL_HEIGHT,
@@ -23,29 +24,28 @@ import {
 } from '../constants';
 import { colors, globalStyles } from '../styles';
 import { SVGS } from '../assets';
-import { getFormattedName, titleTruncate } from '../helpers';
+import { getFormattedName } from '../helpers';
 import { ScrollView } from 'react-native-gesture-handler';
 import React from 'react';
-import { InviteUserType } from '../types';
 import { Divider } from 'react-native-paper';
 import { TouchableOpacity } from 'react-native';
-import Icon from 'react-native-easy-icon';
 import { useGetHeaderText } from '../hooks';
+import { titleTruncate } from '@zonofi/common';
+import Icon from 'react-native-easy-icon';
+import { InviteUserType } from '../types';
+import DeviceInfo from 'react-native-device-info';
 
 export const MainSideDrawer: React.FC<DrawerContentComponentProps> = (
   props
 ) => {
   const user = useAppSelector(getUserData);
-  // const isSalesRoleEnabled = user.inviteUserType === InviteUserType.SALES;
 
   const workspace = getWorkspace(store.getState());
-  const workspaceName = workspace?.spaceName;
   const [fetchProfilePic, profilePicRes] = useLazyGetDocumentsQuery();
   const [height, setHeight] = React.useState(50);
   const loggedInUserType = useGetLoggedInUserType();
-  const isSalesOrPricipal = loggedInUserType !== InviteUserType.DISTRIBUTOR;
-
   const { subHeaderText } = useGetHeaderText();
+  const [logout] = useLogoutMutation();
 
   const onLayoutChange = (event: LayoutChangeEvent) => {
     setHeight(event.nativeEvent.layout.height);
@@ -54,7 +54,10 @@ export const MainSideDrawer: React.FC<DrawerContentComponentProps> = (
   const profilePicTag = React.useMemo(() => {
     let tag = user?.workspaceRoles?.[0];
 
-    if (user?.workspaceRoles?.length > 1 && loggedInUserType === 'cfa') {
+    if (
+      user?.workspaceRoles?.length > 1 &&
+      loggedInUserType === InviteUserType.CFA_LOWER
+    ) {
       if (user.workspaceRoles[0] === Strings.ADM) {
         tag = `${Strings.ADMIN}/${user.workspaceRoles[1]}`;
       } else {
@@ -69,6 +72,11 @@ export const MainSideDrawer: React.FC<DrawerContentComponentProps> = (
 
     return tag;
   }, [user, loggedInUserType]);
+
+  const onLogout = () => {
+    logout();
+    dispatch(logOut());
+  };
 
   const topItem = [
     {
@@ -122,9 +130,7 @@ export const MainSideDrawer: React.FC<DrawerContentComponentProps> = (
     {
       name: Strings.LOGOUT,
       icon: <SVGS.LogoutRed />,
-      onPress: () => {
-        dispatch(logOut());
-      },
+      onPress: onLogout,
       color: colors['lightTheme'].danger,
     },
   ];
@@ -145,6 +151,7 @@ export const MainSideDrawer: React.FC<DrawerContentComponentProps> = (
       {...props}
       style={[globalStyles.flexColumn, globalStyles.pV16]}
     >
+      <BackButton />
       <View style={[globalStyles.gap8]} onLayout={onLayoutChange}>
         <Avatar
           title={user?.firstName || ''}
@@ -298,7 +305,10 @@ export const MainSideDrawer: React.FC<DrawerContentComponentProps> = (
                   { color: '#B3B9C4', letterSpacing: -0.14 },
                 ]}
               >
-                {Strings.POWERED_BY_ZOTOK}
+                {`${Strings.POWERED_BY_ZOTOK.replace(
+                  'X',
+                  `${DeviceInfo.getVersion()}`
+                )}`}
               </Text>
             )}
             onPress={() => {}}
@@ -306,5 +316,37 @@ export const MainSideDrawer: React.FC<DrawerContentComponentProps> = (
         </View>
       </ScrollView>
     </DrawerContentScrollView>
+  );
+};
+
+const BackButton = () => {
+  return (
+    <View
+      style={[
+        globalStyles.posAbsolute,
+        globalStyles.alignItemsCenter,
+        globalStyles.justifyContentCenter,
+        {
+          right: -60,
+          top: ACTUAL_HEIGHT / 2.3,
+          width: 80,
+          height: 80,
+          borderRadius: 100,
+          backgroundColor: colors['lightTheme'].teal,
+        },
+      ]}
+    >
+      <Icon
+        name={'chevron-left'}
+        type={'entypo'}
+        color={colors['lightTheme'].white}
+        size={18}
+        style={[
+          {
+            right: 30,
+          },
+        ]}
+      />
+    </View>
   );
 };

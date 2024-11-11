@@ -3,7 +3,6 @@ import {
   dispatch,
   updatePrincipalDetailsModalOpen,
   useGetCustomerInvoicesMutation,
-  useLazyGetDocumentsQuery,
   useOrderSchemeSummaryMutation,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
@@ -12,13 +11,12 @@ import {
   Image,
   Linking,
   Pressable,
-  Text,
   TouchableOpacity,
   View,
 } from 'react-native';
 import { Divider } from 'react-native-paper';
 import { SVGS } from '../assets';
-import { Avatar } from '../common';
+import { Avatar, Text } from '../common';
 import { ACTUAL_WIDTH, Strings } from '../constants';
 import { getFormattedName } from '../helpers';
 import { colors, fonts, globalStyles } from '../styles';
@@ -122,7 +120,7 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
       onPress={() => onSelectPrincipal(item)}
       style={[
         globalStyles.borderRd16,
-        globalStyles.pH16,
+        globalStyles.pH12,
         globalStyles.pB16,
         globalStyles.mH16,
         globalStyles.mB10,

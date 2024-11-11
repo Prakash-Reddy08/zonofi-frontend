@@ -7,6 +7,7 @@ import {
   useComponentDidUpdate,
   TableSkeleton,
 } from '@zonofi/shared';
+
 import React, { useContext, useState, useEffect } from 'react';
 import { View } from 'react-native';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
@@ -47,6 +48,7 @@ import {
 import { useLocation, useNavigate } from 'react-router-dom';
 import _ from 'lodash';
 import { SummaryCardHeader } from '@zonofi/commerce-common';
+import OrderTag from 'libs/commerce/orders-stack/src/lib/order-tag/order-tag';
 
 export const PrincipalOrderScreen: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
@@ -66,7 +68,9 @@ export const PrincipalOrderScreen: React.FC = () => {
         : new Date(moment().subtract(7, 'days').format()),
     endDate: new Date(addDays(currentDate)),
   };
-
+  const [selectedOrderIds, setSelectedOrderIds] = useState<
+    { id: ''; refOrderNumber: '' }[]
+  >([]);
   const navigate = useNavigate();
   const location = useLocation();
   const searchTerm = useAppSelector(getSearchKey);
@@ -74,6 +78,7 @@ export const PrincipalOrderScreen: React.FC = () => {
 
   const [fetch, response] = useListOrdersMutation();
   const [fetchSearch, responseSearch] = useListOrdersMutation();
+ 
 
   const [fetchPo, responsePo] = useListPoOrdersMutation();
   const [fetchPoEnter, poOrderEnterResponse] = useListPoOrdersMutation();
@@ -170,8 +175,9 @@ export const PrincipalOrderScreen: React.FC = () => {
   }, [Object.keys(appliedFilters)?.length && appliedFilters]);
 
   const fetchCfaOrdersList = (type?: string) => {
+    console.log("getAppliedFilters",appliedFilters)
     const commonOptions: ListOrderRequest = {
-      params: {
+      params: { 
         customerWorkspaceId: selectedPrincipal.customerId,
         workspaceId: selectedPrincipal.sellerId,
       },
@@ -188,7 +194,7 @@ export const PrincipalOrderScreen: React.FC = () => {
         includeStatus: true,
         includeCFA: true,
         includeDivision: true,
-        searchKeyword: searchTerm,
+        searchKeyword: type === 'enter' || type === 'search' ? searchTerm : '',
         startDate: !_.isEmpty(selectedDateFilters)
           ? moment(dateSelectionRange?.startDate).format().toString()
           : startDate,
@@ -202,6 +208,9 @@ export const PrincipalOrderScreen: React.FC = () => {
           status: getSelectedIds(ListInputItemOptions.orderStatus),
           customerIds: getSelectedIds(ListInputItemOptions.customers),
           importSource: getSelectedIds(ListInputItemOptions.importSource)[0],
+          tagIds: getSelectedIds(ListInputItemOptions.Ztag)?.map((tagId) =>
+            Number(tagId)
+          ),
         },
         skip: pageNo,
       },
@@ -236,7 +245,7 @@ export const PrincipalOrderScreen: React.FC = () => {
         includeStatus: true,
         includeCFA: true,
         includeDivision: true,
-        searchKeyword: searchTerm,
+        searchKeyword: type === 'enter' || type === 'search' ? searchTerm : '',
         startDate: !_.isEmpty(selectedDateFilters)
           ? moment(dateSelectionRange?.startDate).format().toString()
           : startDate,
@@ -248,6 +257,9 @@ export const PrincipalOrderScreen: React.FC = () => {
           status: ['SubmittedByCustomer'],
           customerIds: getSelectedIds(ListInputItemOptions.customers),
           importSource: getSelectedIds(ListInputItemOptions.importSource)[0],
+          tagIds: getSelectedIds(ListInputItemOptions.Ztag)?.map((tagId) =>
+            Number(tagId)
+          ),
         },
         skip: pageNo,
       },
@@ -282,7 +294,7 @@ export const PrincipalOrderScreen: React.FC = () => {
         includeStatus: true,
         includeCFA: true,
         includeDivision: true,
-        searchKeyword: searchTerm,
+        searchKeyword: type === 'enter' || type === 'search' ? searchTerm : '',
         startDate: !_.isEmpty(selectedDateFilters)
           ? moment(dateSelectionRange?.startDate).format().toString()
           : startDate,
@@ -294,6 +306,9 @@ export const PrincipalOrderScreen: React.FC = () => {
           status: [OrderStatusEnum.ADDING_ITEMS],
           customerIds: getSelectedIds(ListInputItemOptions.customers),
           importSource: getSelectedIds(ListInputItemOptions.importSource)[0],
+          tagIds: getSelectedIds(ListInputItemOptions.Ztag)?.map((tagId) =>
+            Number(tagId)
+          ),
         },
         skip: pageNo,
       },
@@ -468,6 +483,9 @@ export const PrincipalOrderScreen: React.FC = () => {
         status: getSelectedIds(ListInputItemOptions.orderStatus),
         customerIds: getSelectedIds(ListInputItemOptions.customers),
         importSource: getSelectedIds(ListInputItemOptions.importSource)[0],
+        tagIds: getSelectedIds(ListInputItemOptions.Ztag)?.map((tagId) =>
+          Number(tagId)
+        ),
       },
     };
     fetchOrderFilters(body);
@@ -581,6 +599,7 @@ export const PrincipalOrderScreen: React.FC = () => {
                 ListInputItemOptions.orderStatus,
                 ListInputItemOptions.customers,
                 ListInputItemOptions.importSource,
+                ListInputItemOptions.Ztag,
               ],
               stringInputItemOptions: [],
             }}
@@ -628,16 +647,23 @@ export const PrincipalOrderScreen: React.FC = () => {
               handleKeyEnter: () =>
                 searchTerm?.length > 5
                   ? selectedTab === 0
-                    ? fetchCfaOrdersList()
+                    ? fetchCfaOrdersList('enter')
                     : selectedTab === 1
-                    ? getWFCOrders()
+                    ? getWFCOrders('enter')
                     : getDraftOrders('enter')
                   : () => {},
               isLoading: responseSearch?.isLoading,
               onCancelSearch: () => {
                 dispatch(updateSearchKey(''));
-                selectedTab === 0 ? fetchCfaOrdersList() : getWFCOrders();
+                if (selectedTab === 0) {
+                  fetchCfaOrdersList(); 
+                } else if (selectedTab === 1) {
+                  getWFCOrders();
+                } else if (selectedTab === 2) {
+                  getDraftOrders();
+                }
               },
+              
               placeholderText:
                 'Search by Order Number, PO Number and Company Order Number',
             }}
@@ -674,6 +700,9 @@ export const PrincipalOrderScreen: React.FC = () => {
             <OrdersList
               data={response?.data?.order}
               setSortBy={setSortBy}
+              setSelectedIds={setSelectedOrderIds}
+              fetchOrderRes={fetchCfaOrdersList}
+              selectedIds={selectedOrderIds}
               sortDirection={sortDirection}
               setSortDirection={setSortDirection}
               columnConfig={columnConfig}
@@ -697,6 +726,14 @@ export const PrincipalOrderScreen: React.FC = () => {
             />
           )}
         </View>
+        {selectedOrderIds?.length > 0 && (
+          <OrderTag
+            orderRes={[]}
+            itemProp={selectedOrderIds}
+            fetchOrderRes={fetchCfaOrdersList}
+            isFooter={true}
+          />
+        )}
       </LinearGradientCard>
     </View>
   );

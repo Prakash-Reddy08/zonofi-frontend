@@ -100,9 +100,21 @@ export enum SelectedTabEnum {
   ORDERS = 'ORDERS',
   INVOICES = 'INVOICES',
   PAYMENTS = 'PAYMENTS',
+  SUMMARY = 'SUMMARY',
+  ACTIVITIES = 'ACTIVITIES',
   MEDIA_LINKS_DOCS = 'MEDIA LINKS DOCS',
   STARED_MESSAGES = 'STARED MESSAGES',
   DETAILS = 'detais',
+}
+
+export enum InvoiceDownloadType {
+  IL = 'IL',
+  AIOCD = 'AIOCD',
+}
+
+export enum InvoiceSelectedType {
+  WITH_HEADER = 'WITH_HEADER',
+  WITHOUT_HEADER = 'WITHOUT_HEADER',
 }
 
 export const taxOptions = [
@@ -308,17 +320,6 @@ export enum PaymentModeCode {
   Card = 'CARD',
   creditCard = 'CREDIT_CARD',
   CreditNote = 'CN',
-}
-
-export enum PaymentStatusCode {
-  PAID = 'P',
-  SENT = 'SNT',
-  FAILED = 'F',
-  CREATED = 'C',
-  CONFIRMED = 'CNF',
-  Cancelled = 'N',
-  Settled = 'SS',
-  Settlment_Initiated = 'SSI',
 }
 
 export enum PricingStrategy {

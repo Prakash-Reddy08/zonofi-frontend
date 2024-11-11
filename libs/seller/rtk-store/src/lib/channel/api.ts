@@ -26,9 +26,18 @@ import {
   CheckWhatsAppSyncStatusResponse,
   CommonThreadsRequest,
   CommonThreadsResponse,
+  ParseFileRequest,
+  SendCampaignRequest,
+  SendCampaignResponse,
+  PublishToBotRes,
 } from './model';
-import { commsSlice, updateChannelMemberRoleLoader } from './slice';
-import { ErrorVariants, showToast } from '@zonofi/seller-rtk-store';
+import {
+  commsSlice,
+  updateChannelMemberRoleLoader,
+  upsertChannel,
+} from './slice';
+import { ErrorVariants, showToast } from '../toast';
+import { isWeb } from '@zonofi/common';
 
 export const communicationApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -47,15 +56,26 @@ export const communicationApi = Api.injectEndpoints({
               sellerWorkspaceId: request.sellerWorkspaceId,
             })
           );
-          if (request?.showToast) {
-            dispatch(
-              showToast({
-                message: `${request.numOfMember} members added to thread`,
-                type: ErrorVariants.SUCCESS,
-                canDisplay: true,
-                responseStatus: 'Success',
-              })
-            );
+          if (request?.showToast && !isWeb()) {
+            if (request?.isIssueRoleChange) {
+              dispatch(
+                showToast({
+                  message: 'Issue Role update successfuly!',
+                  type: ErrorVariants.SUCCESS,
+                  canDisplay: true,
+                  responseStatus: 'Success',
+                })
+              );
+            } else {
+              dispatch(
+                showToast({
+                  message: `${request?.numOfMember} members added to thread`,
+                  type: ErrorVariants.SUCCESS,
+                  canDisplay: true,
+                  responseStatus: 'Success',
+                })
+              );
+            }
           }
         });
       },
@@ -112,7 +132,7 @@ export const communicationApi = Api.injectEndpoints({
               sellerWorkspaceId: request.sellerWorkspaceId,
             })
           );
-          if (request?.showToast) {
+          if (request?.showToast && !isWeb()) {
             dispatch(
               showToast({
                 message: `${
@@ -221,7 +241,14 @@ export const communicationApi = Api.injectEndpoints({
         body: arg,
       }),
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
-        queryFulfilled.then(() => {
+        queryFulfilled.then((res) => {
+          if (request?.id) {
+            dispatch(
+              upsertChannel({
+                [request?.id]: { ...res?.data },
+              })
+            );
+          }
           dispatch(
             communicationApi.endpoints.getChannels.initiate({
               ...request,
@@ -344,10 +371,11 @@ export const communicationApi = Api.injectEndpoints({
     }),
     getChannelDetails: builder.query<ChannelDetails, ChannelDetailsRequest>({
       query: (payload) => {
-        const { workspaceId, channelId, sellerWorkspaceId } = payload;
+        const { workspaceId, channelId: id, sellerWorkspaceId } = payload;
         return {
-          url: `hub/communication-v2/api/channel/member?workspaceId=${workspaceId}&id=${channelId}&sellerWorkspaceId=${sellerWorkspaceId}`,
+          url: `hub/communication-v2/api/channel/member`,
           method: 'GET',
+          params: { workspaceId, id, sellerWorkspaceId, random: Math.random() },
         };
       },
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
@@ -405,13 +433,17 @@ export const communicationApi = Api.injectEndpoints({
         };
       },
     }),
-    publishToBot: builder.mutation<void, { body: any }>({
+    publishToBot: builder.mutation<
+      PublishToBotRes,
+      { sellerInviteId?: string; body: any }
+    >({
       query(arg) {
         return {
           url: `hub/bot/api/v1/messages?sellerWorkspaceId=${
             arg.body.sellerWorkspaceId || arg.body?.activity?.workspaceId
           }`,
           method: 'POST',
+          params: { sellerInviteId: arg.sellerInviteId, random: Math.random() },
           body: arg.body.formData || arg.body,
         };
       },
@@ -514,6 +546,30 @@ export const communicationApi = Api.injectEndpoints({
         };
       },
     }),
+    parseFile: builder.mutation<string, ParseFileRequest>({
+      query(arg) {
+        const { sellerWorkspaceId, body } = arg;
+        return {
+          url: `hub/bot/api/v1/parse-file`,
+          method: 'POST',
+          params: { sellerWorkspaceId },
+          body: body,
+        };
+      },
+      transformResponse: (response: { parsedText: string }) => {
+        return response.parsedText;
+      },
+    }),
+    sendCampaigns: builder.mutation<SendCampaignResponse, SendCampaignRequest>({
+      query({ body, sellerWorkspaceId }) {
+        return {
+          url: `hub/bot/api/v1/type-bot-messages`,
+          method: 'POST',
+          params: { sellerWorkspaceId },
+          body: body,
+        };
+      },
+    }),
   }),
 });
 
@@ -542,4 +598,6 @@ export const {
   useCheckWhatsAppSyncStatusMutation,
   useSyncWhatsAppGroupsMutation,
   useLazyGetCommonThreadsQuery,
+  useParseFileMutation,
+  useSendCampaignsMutation,
 } = communicationApi;

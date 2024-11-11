@@ -7,16 +7,8 @@ import {
   FirmDetailsScreen,
   NotificationSettingScreen,
   PersonalDetailsScreen,
-  TermsAndPoliciesScreen,
 } from '../screens';
-import {
-  AppName,
-  Header,
-  Strings,
-  ZONOAPPROUTES,
-  colors,
-} from '@zonofi/zono-app';
-import UltimateConfig from 'react-native-ultimate-config';
+import { Header, Strings, ZONOAPPROUTES } from '@zonofi/zono-app';
 
 const Stack = createNativeStackNavigator<AccountStackParamList>();
 type AccountStackProps = {};
@@ -79,25 +71,6 @@ export const AccountStack: React.FC<AccountStackProps> = () => {
               onPress={() => {
                 const nav = props.navigation;
                 nav.canGoBack() && nav.goBack();
-              }}
-            />
-          ),
-        }}
-      />
-      <Stack.Screen
-        name={ZONOAPPROUTES.TERMS_AND_POLICIES_SCREEN}
-        component={TermsAndPoliciesScreen}
-        options={{
-          header: ({ navigation, route }) => (
-            <Header
-              title={
-                // @ts-ignore
-                route.params?.variant === Strings.T_AND_C
-                  ? Strings.TERMS_AND_CONDITIONS
-                  : Strings.PRIVACY_POLICY
-              }
-              onPress={() => {
-                navigation.canGoBack() && navigation.goBack();
               }}
             />
           ),

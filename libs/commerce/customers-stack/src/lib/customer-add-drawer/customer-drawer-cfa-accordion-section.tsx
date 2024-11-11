@@ -9,6 +9,7 @@ import {
   Location,
   DivisionDaum,
   CustomerFormDetails,
+  useLazyGetDivisionsQuery,
 } from '@zonofi/seller-rtk-store';
 import {
   globalStyles,
@@ -33,6 +34,9 @@ export const CustomerDrawerCfaAccordionSection: React.FC<
   const [expandedCfaIds, setExpandedDivisionIds] = useState<string[]>([]);
   const theme = useContext(ThemeContext).theme;
   const [cfaSearchAPI, cfaSearchAPIResponse] = useLazyGetAllLocationsQuery();
+  const [divisionsAPI, divisionsAPIResponse] = useLazyGetDivisionsQuery();
+  const [openModal, setOpenModal] = useState(false);
+
   const [cfaDivisionData, setCfaDivisionData] = useState<Location[]>([]);
 
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
@@ -41,9 +45,13 @@ export const CustomerDrawerCfaAccordionSection: React.FC<
       workspaceId: selectedPrincipal.sellerId,
       searchKey: '',
     });
+    divisionsAPI({
+      workspaceId: selectedPrincipal?.sellerId,
+    });
   }, []);
 
   const onOpenCFADropdown = () => {
+    setOpenModal(true);
     cfaSearchAPI({
       workspaceId: selectedPrincipal.sellerId,
       searchKey: '',
@@ -62,17 +70,38 @@ export const CustomerDrawerCfaAccordionSection: React.FC<
     });
   };
 
+  const renderDivisionsData = () => {
+    const divisionsData: DivisionDaum[] =
+      divisionsAPIResponse?.data?.divisions?.map((x) => ({
+        id: x?.id,
+        name: x?.name,
+        code: x?.code,
+        workspaceId: x?.workspaceId,
+        isDefault: x?.isDefault,
+        isActive: x?.isActive ?? false,
+        createdDate: x?.createdDate ?? '',
+        updatedDate: x?.updatedDate ?? '',
+        isAssignedToCustomer: false,
+        headDivisionId: x?.headDivisionId,
+      })) ?? [];
+    return divisionsData ?? [];
+  };
+
   const onSelectCfa = (selectedCfaId: string) => {
     setFormEdited(true);
     const selectedCfa = cfaSearchAPIResponse?.data?.cfas?.find((cfa) => {
       return cfa?.id === selectedCfaId;
     });
-
+    setExpandedDivisionIds([...expandedCfaIds, selectedCfaId]);
     if (selectedCfa) {
-      setCfaDivisionData([...cfaDivisionData, selectedCfa]);
+      const updatedData = {
+        ...selectedCfa,
+        divisionData: renderDivisionsData(),
+      };
+      setCfaDivisionData([...cfaDivisionData, updatedData]);
       const updatedCfas = {
         cfaCode: selectedCfa?.fulfillmentLocationCode,
-        divisions: selectedCfa?.divisionData,
+        divisions: renderDivisionsData(),
         id: selectedCfa?.id,
         name: selectedCfa?.supplierName,
         salesOrg: '',
@@ -85,10 +114,16 @@ export const CustomerDrawerCfaAccordionSection: React.FC<
         });
       }
     }
+    setOpenModal(false);
   };
 
   useEffect(() => {
-    if (cfaSearchAPIResponse?.data?.cfas && cfaSearchAPIResponse?.isSuccess) {
+    if (
+      cfaSearchAPIResponse?.data?.cfas &&
+      cfaSearchAPIResponse?.isSuccess &&
+      divisionsAPIResponse?.data?.divisions &&
+      divisionsAPIResponse?.isSuccess
+    ) {
       const cfaIds = cfaDivisions?.map((x) => x?.id);
       const filteredData: Location[] = cfaSearchAPIResponse?.data?.cfas
         ?.filter((x) => cfaIds?.includes(x?.id))
@@ -97,7 +132,8 @@ export const CustomerDrawerCfaAccordionSection: React.FC<
             ?.find((y) => y?.id === location?.id)
             ?.divisions?.map((z) => z?.id)
             ?.filter((z) => !_.isUndefined(z));
-          const filteredDivisionData = location?.divisionData?.map((x) => {
+
+          const filteredDivisionData = renderDivisionsData()?.map((x) => {
             if (selectedDivisionsIds?.includes(x?.id)) {
               return {
                 ...x,
@@ -126,7 +162,7 @@ export const CustomerDrawerCfaAccordionSection: React.FC<
         });
       setCfaDivisionData(filteredData);
     }
-  }, [cfaSearchAPIResponse]);
+  }, [cfaSearchAPIResponse, divisionsAPIResponse]);
 
   const renderCustomerCfa = (data: Location) => {
     const totalDivisionCount = data?.divisionData?.length;
@@ -232,7 +268,7 @@ export const CustomerDrawerCfaAccordionSection: React.FC<
             >
               <div
                 style={theme.fontConfig.semiBold}
-                className="comms-font-size-semi-bold"
+                className="comms-font-size-regular"
               >
                 {data?.supplierName}
               </div>
@@ -242,7 +278,7 @@ export const CustomerDrawerCfaAccordionSection: React.FC<
                   opacity: 0.6,
                   fontSize: 12,
                 }}
-                className="comms-font-size-semi-bold"
+                className="comms-font-size-regular"
               >{`${assignedDivisionsCount} of ${totalDivisionCount} divisions assigned`}</div>
             </div>
           </div>
@@ -267,7 +303,7 @@ export const CustomerDrawerCfaAccordionSection: React.FC<
             </div>
 
             <img
-              src={isExtended ? SHARED_SVGS.ArrowUp : SHARED_SVGS.ArrowDown}
+              src={isExtended ? SHARED_SVGS.ArrowDown : SHARED_SVGS.ArrowUp}
               alt=""
               style={{ height: 18, cursor: 'pointer', ...globalStyles.mL10 }}
               onClick={expandToggle}
@@ -414,18 +450,21 @@ export const CustomerDrawerCfaAccordionSection: React.FC<
       <Autocomplete
         disablePortal
         id={'cfa'}
+        open={openModal}
         options={
           cfaSearchAPIResponse?.isFetching
-            ? [{ label: '', value: '', totalDivisions: 0 }]
+            ? []
             : cfaSearchAPIResponse?.data?.cfas?.map((searchedCfa) => {
                 return {
                   label: searchedCfa?.supplierName,
                   value: searchedCfa?.id,
-                  totalDivisions: searchedCfa?.divisionData?.length ?? 0,
+                  totalDivisions:
+                    divisionsAPIResponse?.data?.divisions?.length ?? 0,
                 };
-              }) || [{ label: '', value: '', totalDivisions: 0 }]
+              }) || []
         }
         onOpen={() => onOpenCFADropdown()}
+        onClose={() => setOpenModal(false)}
         style={{
           fontFamily: theme.fontConfig.regular.fontFamily,
         }}
@@ -503,7 +542,7 @@ export const CustomerDrawerCfaAccordionSection: React.FC<
                 >
                   <div
                     style={theme.fontConfig.semiBold}
-                    className="comms-font-size-semi-bold"
+                    className="comms-font-size-regular"
                   >
                     {option?.label}
                   </div>
@@ -513,7 +552,7 @@ export const CustomerDrawerCfaAccordionSection: React.FC<
                       opacity: 0.6,
                       fontSize: 12,
                     }}
-                    className="comms-font-size-semi-bold"
+                    className="comms-font-size-regular"
                   >{`${option?.totalDivisions} Divisions`}</div>
                 </div>
               </div>

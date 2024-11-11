@@ -3,6 +3,7 @@ import React, { useContext } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { List } from 'react-native-paper';
 import { ThemeContext, colors } from '@zonofi/shared';
+import { lowerCase, startCase } from 'lodash';
 
 interface AccordionProps {
   list: {
@@ -104,7 +105,9 @@ export const SmartFilterAccordion: React.FC<AccordionProps> = ({ list }) => {
                         }}
                       >
                         {item.icon}
-                        {item.title === 'status ' ? 'Status' : item.title}
+                        {item.title === 'status '
+                          ? 'Status'
+                          : startCase(lowerCase(item.title))}
                       </View>
                     }
                     titleStyle={[

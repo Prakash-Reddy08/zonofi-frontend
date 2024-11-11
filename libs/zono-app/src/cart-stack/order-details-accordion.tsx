@@ -1,5 +1,5 @@
-import { Text, TouchableOpacity, View } from 'react-native';
-import { GradientButton } from '../common';
+import { TouchableOpacity, View } from 'react-native';
+import { GradientButton, Text } from '../common';
 import { colors, globalStyles } from '../styles';
 import Icon from 'react-native-easy-icon';
 import React, { useMemo } from 'react';
@@ -8,14 +8,13 @@ import { LedgerEntry } from '../order-stack';
 import { Divider } from 'react-native-paper';
 import { ACTUAL_WIDTH, Strings, ZONOAPPROUTES } from '../constants';
 import _ from 'lodash';
-import { AppName, ImportSourceEnum } from '../types';
+import { ImportSourceEnum } from '../types';
 import {
   getActivePoOrderFiles,
   getSelectedPos,
   getTabsCurrentIndex,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import UltimateConfig from 'react-native-ultimate-config';
 
 interface OrderDetailsAccordionProps {
   legderData: {
@@ -105,18 +104,18 @@ export const OrderDetailsAccordion: React.FC<OrderDetailsAccordionProps> = ({
           <LedgerEntry
             amount={getFormattedAmount(legderData.totalOrderValue)}
             entry={Strings.TOTAL_ORDER_VAL}
-            amountStyle={[globalStyles.poppinMedium14]}
+            amountStyle={[globalStyles.ttHovesMedium14]}
             entryFontStyle={[
-              globalStyles.poppinMedium14,
+              globalStyles.ttHovesMedium14,
               { color: colors['lightTheme'].textPrimary },
             ]}
           />
           <LedgerEntry
             amount={getFormattedAmount(legderData.schemeSavings)}
             entry={Strings.SCHEME_SAV}
-            amountStyle={[globalStyles.poppinRegular14]}
+            amountStyle={[globalStyles.ttHovesRegular14]}
             entryFontStyle={[
-              globalStyles.poppinMedium14,
+              globalStyles.ttHovesMedium14,
               { color: colors['lightTheme'].textPrimary },
             ]}
             credit
@@ -124,9 +123,9 @@ export const OrderDetailsAccordion: React.FC<OrderDetailsAccordionProps> = ({
           <LedgerEntry
             amount={getFormattedAmount(legderData.grossOrderValue)}
             entry={Strings.GROSS_ORD_VAL}
-            amountStyle={[globalStyles.poppinSemiBold14]}
+            amountStyle={[globalStyles.ttHovesDemiBold14]}
             entryFontStyle={[
-              globalStyles.poppinMedium14,
+              globalStyles.ttHovesMedium14,
               { color: colors['lightTheme'].textPrimary },
             ]}
             equal
@@ -135,9 +134,9 @@ export const OrderDetailsAccordion: React.FC<OrderDetailsAccordionProps> = ({
           <LedgerEntry
             amount={getFormattedAmount(legderData.tax)}
             entry={Strings.TAX}
-            amountStyle={[globalStyles.poppinMedium14]}
+            amountStyle={[globalStyles.ttHovesMedium14]}
             entryFontStyle={[
-              globalStyles.poppinMedium14,
+              globalStyles.ttHovesMedium14,
               { color: colors['lightTheme'].textPrimary },
             ]}
           />
@@ -175,13 +174,9 @@ const CheckoutButton: React.FC<CheckoutButtonProps> = ({ onPress }) => {
       onPress={onPress}
       text={Strings.CHECK_OUT}
       containerStyle={[
-        UltimateConfig.APP === AppName.PHARMCONNECT
-          ? globalStyles.pV20
-          : globalStyles.pV16,
+        globalStyles.pV16,
         globalStyles.mL4,
-        UltimateConfig.APP === AppName.PHARMCONNECT
-          ? globalStyles.borderRd8
-          : globalStyles.borderRd10,
+        globalStyles.borderRd10,
         globalStyles.alignItemsCenter,
         {
           width: ACTUAL_WIDTH * 0.95,
@@ -189,7 +184,7 @@ const CheckoutButton: React.FC<CheckoutButtonProps> = ({ onPress }) => {
       ]}
       gradientColor={Object.values(colors['lightTheme'].shadowGreenGradient)}
       textStyle={[
-        globalStyles.poppinBold16,
+        globalStyles.ttHovesBold16,
         globalStyles.textAlignCenter,
         { color: colors['lightTheme'].textTertiary },
       ]}

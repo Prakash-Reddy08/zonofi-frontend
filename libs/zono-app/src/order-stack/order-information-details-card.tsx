@@ -1,4 +1,4 @@
-import { View, Text } from 'react-native';
+import { View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { Divider } from 'react-native-paper';
 import { HeaderWithSub } from '../bottom-navigation-stack';
@@ -12,10 +12,9 @@ import {
   getImportSource,
   getOrderStatus,
   getOrderStyle,
-  titleTruncate,
 } from '../helpers';
-import { getFormattedAmount } from '@zonofi/common';
-import { Tag } from '../common';
+import { getFormattedAmount, titleTruncate } from '@zonofi/common';
+import { Tag, Text } from '../common';
 import { SVGS } from '../assets';
 import { getOrderSvg } from '../common/orderSvg';
 

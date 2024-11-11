@@ -1,6 +1,6 @@
 import React, { useContext } from 'react';
 import './zoey-header.scss';
-import { COMMS_SVGS } from '@zonofi/communication-components';
+import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
 import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import {
   closeZoeyDrawer,
@@ -29,6 +29,7 @@ export const ZoeyHeader: React.FC<any> = () => {
             dispatch(updateZoeyScreen('chat'));
             dispatch(closeZoeyDrawer());
           }}
+          alt="chat"
         />
       </Button>
     </div>

@@ -8,8 +8,9 @@ import React, { useState } from 'react';
 import { FilterListCheckBoxItem } from './filter-list-checkbox-item';
 import { FilterListRadioButtonItem } from './filter-list-radio-button-item';
 import { colors, globalStyles } from '../styles';
-import { Text, TextInput } from 'react-native';
+import { TextInput } from 'react-native';
 import { Strings } from '../constants';
+import { Text } from '../common';
 
 interface SearchFilterListProps {
   listInputKey: ListInputItemOptions;
@@ -55,7 +56,7 @@ const SearchFilterListView: React.FC<SearchFilterListProps> = ({
     <>
       <Text
         style={[
-          globalStyles.ttHovesDemiBold10,
+          globalStyles.ttHovesDemiBold12,
           globalStyles.mV16,
           globalStyles.letterSpaceOneAndtwoTenth,
           { color: colors['lightTheme'].textPrimary },

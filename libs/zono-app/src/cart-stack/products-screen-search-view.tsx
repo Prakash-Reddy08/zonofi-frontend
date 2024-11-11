@@ -1,56 +1,69 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { SearchView } from '../common';
 import {
   ProductVariants,
   RecentSearchTypes,
+  dispatch,
   getSearchKey,
+  updateAllSelectedItem,
   useAppSelector,
-  useGetProductsList,
-  useGetProductsListMutation,
 } from '@zonofi/seller-rtk-store';
 import { ProductsInfoCard } from '../quick-links-stack';
 import { ZONOAPPROUTES } from '../constants';
+import { useGetProductsList } from '../hooks';
 
 interface ProductsScreenSearchViewProps {
   navigation?: any;
   route?: any;
-  closeSearch: () => void;
+  closeSearch?: () => void;
   fromCart?: boolean;
+  screen?: string;
 }
 export const ProductsScreenSearchView: React.FC<
   ProductsScreenSearchViewProps
-> = ({ navigation, route, closeSearch, fromCart = false }) => {
-  const [fetchProducts, fetchProductsResponse] = useGetProductsListMutation();
+> = ({ navigation, route, closeSearch, fromCart = false, screen = '' }) => {
   const searchKey = useAppSelector(getSearchKey);
+  const [productsList, setProductsList] = useState<ProductVariants[]>([]);
 
-  const { productsData, totalProducts } = useGetProductsList({
-    fetchProducts,
-    fetchProductsResponse,
+  const { productsResponse } = useGetProductsList({
     pageNo: 1,
-    resetPageNo: () => {},
-    searchKey: searchKey,
+    searchKey,
   });
+
+  useEffect(() => {
+    setProductsList(productsResponse?.data?.products);
+  }, [productsResponse?.data?.products, screen]);
 
   return (
     <SearchView<ProductVariants>
       recentSearchType={
         fromCart ? RecentSearchTypes.CART : RecentSearchTypes.PRODUCTS
       }
-      searchedResponseItems={productsData}
-      isLoading={fetchProductsResponse?.isLoading}
-      recordsFound={totalProducts}
+      searchedResponseItems={productsList}
+      isLoading={productsResponse?.isLoading}
+      recordsFound={productsResponse?.data?.total}
       searchListElement={(item) => (
         <ProductsInfoCard
-          onPress={(id) => {
-            closeSearch();
-            if (!fromCart)
-              navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
-                screen: ZONOAPPROUTES.PRODUCT_DETAILS_SCREEN,
-                params: { id: id },
-              });
-          }}
+          onProductCardPress={
+            screen !== 'product'
+              ? (id) => {
+                  closeSearch();
+                  if (!fromCart)
+                    navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+                      screen: ZONOAPPROUTES.PRODUCT_DETAILS_SCREEN,
+                      params: { id: id },
+                    });
+                }
+              : () => {}
+          }
           item={item}
           isHideAddToCartOrOrder={route?.params?.isHideAddToCartOrOrder}
+          onProductItemPress={
+            screen === 'product'
+              ? (item: ProductVariants) => dispatch(updateAllSelectedItem(item))
+              : () => {}
+          }
+          screen={screen}
         />
       )}
     />

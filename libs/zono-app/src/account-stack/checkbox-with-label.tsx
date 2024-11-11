@@ -1,5 +1,5 @@
-import { Pressable, Text, View } from 'react-native';
-import { AnimatedCheckbox } from '../common';
+import { Pressable, View } from 'react-native';
+import { Text, AnimatedCheckbox } from '../common';
 import { colors, globalStyles } from '../styles';
 import React from 'react';
 
@@ -25,7 +25,7 @@ export const CheckBoxWithLabel: React.FC<CheckBoxWithLabel> = ({
       </Pressable>
       <Text
         style={[
-          globalStyles.poppinMedium16,
+          globalStyles.ttHovesMedium16,
           { color: colors['lightTheme'].textSecondary },
         ]}
       >

@@ -1,21 +1,20 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { isEmpty } from 'lodash';
 import React from 'react';
+import { View } from 'react-native';
 import {
+  VictoryAxis,
   VictoryBar,
   VictoryChart,
-  VictoryAxis,
   VictoryLabel,
 } from 'victory-native';
-import { colors, globalStyles } from '../../styles';
-import { ChartLegend } from './commons';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
 import { checkIfDateIsOfCurrentYear, getChartDateLabel } from '../../helpers';
-import { SalesPaymentsReportRes } from '@zonofi/seller-rtk-store';
-import { LoadingChartView } from './commons/loading-chart-view';
-import { EmptyChartView } from './commons/empty-chart-view';
-import { isEmpty } from 'lodash';
-import { getFormattedAmount } from '@zonofi/common';
+import { colors, globalStyles } from '../../styles';
 import { PaymentsChartData } from '../../types';
+import { Box } from './commons';
+import { EmptyChartView } from './commons/empty-chart-view';
+import { LoadingChartView } from './commons/loading-chart-view';
+import { Text } from '../../common';
 interface Props {
   data: PaymentsChartData;
 }
@@ -35,36 +34,6 @@ function formatLargeNumber(num: number) {
     return shortValue + suffixes[suffixNum];
   }
 }
-
-const paymentResponse = {
-  paymentsMade: -18655,
-  data: [
-    {
-      payments_date_range: '31-08-2023 - 04-09-2023',
-      paymentsMade: 0,
-    },
-    {
-      payments_date_range: '05-09-2023 - 09-09-2023',
-      paymentsMade: -16817,
-    },
-    {
-      payments_date_range: '10-09-2023 - 14-09-2023',
-      paymentsMade: -1838,
-    },
-    {
-      payments_date_range: '15-09-2023 - 19-09-2023',
-      paymentsMade: 0,
-    },
-    {
-      payments_date_range: '20-09-2023 - 24-09-2023',
-      paymentsMade: 0,
-    },
-    {
-      payments_date_range: '25-09-2023 - 29-09-2023',
-      paymentsMade: 0,
-    },
-  ],
-};
 
 export const PaymentBarChart: React.FC<Props> = ({ data }) => {
   const [isAllDatesOfCurrentYear, setIsAllDatesOfCurrentYear] =
@@ -93,13 +62,6 @@ export const PaymentBarChart: React.FC<Props> = ({ data }) => {
     [data?.data, isAllDatesOfCurrentYear]
   );
 
-  const chartLegendData = [
-    {
-      boxFillColor: colors['lightTheme'].lightPurple,
-      label: Strings.PAYMENTS_MADE,
-    },
-  ];
-
   const yformatTick = (value) => {
     return formatLargeNumber(value);
   };
@@ -122,7 +84,7 @@ export const PaymentBarChart: React.FC<Props> = ({ data }) => {
     <View
       style={[
         globalStyles.flex1,
-        globalStyles.mT18,
+        globalStyles.pT18,
         globalStyles.flexColAlCenterJcCenter,
         { backgroundColor: colors['lightTheme'].white },
       ]}
@@ -140,15 +102,18 @@ export const PaymentBarChart: React.FC<Props> = ({ data }) => {
           >
             {data?.paymentsMade || 0}
           </Text>
-          <Text
-            style={[
-              globalStyles.ttHovesMedium12,
-              globalStyles.lineHeight18,
-              { color: colors['lightTheme'].textPrimaryGrey },
-            ]}
-          >
-            {Strings.PAYMENTS_MADE}
-          </Text>
+          <View style={[globalStyles.flexRowAlCenter, globalStyles.gap4]}>
+            <Box fillColor={colors['lightTheme'].lightPurple} size={10} />
+            <Text
+              style={[
+                globalStyles.ttHovesMedium12,
+                globalStyles.lineHeight18,
+                { color: colors['lightTheme'].textPrimaryGrey },
+              ]}
+            >
+              {Strings.PAYMENTS_MADE}
+            </Text>
+          </View>
         </View>
       </View>
       {data?.isLoading ? (
@@ -159,7 +124,7 @@ export const PaymentBarChart: React.FC<Props> = ({ data }) => {
         <VictoryChart
           domainPadding={{ x: 10 }}
           width={ACTUAL_WIDTH * 0.9}
-          height={ACTUAL_HEIGHT * 0.35}
+          height={ACTUAL_HEIGHT * 0.4}
           domain={{ y: [0, maxPayment] }}
           style={{ background: { fill: 'white' } }} // Set background to transparent
           // animate={{ duration: 500 }}
@@ -213,9 +178,6 @@ export const PaymentBarChart: React.FC<Props> = ({ data }) => {
             }}
           />
         </VictoryChart>
-      )}
-      {!data?.isLoading && maxPayment > 0 && (
-        <ChartLegend data={chartLegendData} />
       )}
     </View>
   );

@@ -3,7 +3,6 @@ import {
   Pressable,
   StyleProp,
   StyleSheet,
-  Text,
   View,
   ViewStyle,
 } from 'react-native';
@@ -15,16 +14,12 @@ import Animated, {
   useAnimatedGestureHandler,
   withSpring,
   useAnimatedStyle,
-  Easing,
   interpolate,
-  SlideInLeft,
-  SlideOutRight,
   Extrapolate,
   scrollTo,
 } from 'react-native-reanimated';
 import React, { Ref, forwardRef } from 'react';
-import { getSliderSelectedWidth } from '../common';
-import _ from 'lodash';
+import { getSliderSelectedWidth, Text } from '../common';
 import { ACTUAL_WIDTH } from '../constants';
 
 interface SectionSliderAllProps {
@@ -259,7 +254,10 @@ export const SectionSliderAll = forwardRef(
             }}
           >
             <Text
-              style={[{ color: slideTextColor }, globalStyles.poppinSemiBold14]}
+              style={[
+                { color: slideTextColor },
+                globalStyles.ttHovesDemiBold14,
+              ]}
             >
               {val}
             </Text>
@@ -283,6 +281,7 @@ export const SectionSliderAll = forwardRef(
             ]}
           >
             <Animated.Text
+              allowFontScaling={false}
               style={[
                 opacity,
                 {
@@ -290,7 +289,7 @@ export const SectionSliderAll = forwardRef(
                 },
                 globalStyles.pT5,
                 globalStyles.alignSelfCenter,
-                globalStyles.poppinSemiBold14,
+                globalStyles.ttHovesDemiBold14,
               ]}
             >
               {texts[currIndex]}

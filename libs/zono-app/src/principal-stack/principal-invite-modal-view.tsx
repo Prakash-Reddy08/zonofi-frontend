@@ -5,11 +5,12 @@ import PagerView from 'react-native-pager-view';
 import { InvitationView } from './invitation-view';
 import { VerifyMobileNumberView } from './verify-mobile-number-view';
 import { LoginScreenView, OtpScreenView } from '../auth-stack';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 import { InviteModalDetails } from '../types';
 import { LOTTIE } from '../assets';
 import LottieView from 'lottie-react-native';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../constants';
+import { Text } from '../common';
 
 interface PrincipalInviteModalViewProps {
   selectedInviteDetails: InviteModalDetails;
@@ -74,7 +75,7 @@ export const PrincipalInviteModalView: React.FC<
             },
           }}
           onVerifyOtpSuccessCustomNavigation={() => {
-            pagerViewRef.current.setPage(3);
+            pagerViewRef.current?.setPage(3);
           }}
           forPrincipalInvite={true}
         />
@@ -94,7 +95,7 @@ export const PrincipalInviteModalView: React.FC<
           <View>
             <Text
               style={[
-                globalStyles.poppinRegular18,
+                globalStyles.ttHovesRegular18,
                 globalStyles.alignSelfCenter,
               ]}
             >
@@ -102,7 +103,7 @@ export const PrincipalInviteModalView: React.FC<
             </Text>
             <Text
               style={[
-                globalStyles.poppinMedium12,
+                globalStyles.ttHovesMedium12,
                 globalStyles.mB16,
                 globalStyles.mT8,
               ]}

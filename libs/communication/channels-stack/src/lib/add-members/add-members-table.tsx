@@ -34,7 +34,7 @@ interface AddMembersTableProps {
   setMemberList: (val: string[]) => void;
   setSelectedIds: (val: string[]) => void;
   selectedIds: string[];
-  variant: 'channel' | 'thread';
+  variant: 'channel' | 'thread' | 'create-thread';
   onAddMember: (id: string) => void;
   onRemoveMember: (id: string) => void;
 }
@@ -58,12 +58,13 @@ export const AddMembersTable: React.FC<AddMembersTableProps> = ({
   const channelMemberRoleLoader = useAppSelector(getChannelMemberRoleLoader);
 
   useEffect(() => {
-    if (variant === 'channel') {
+    if (variant !== 'create-thread') {
       const customerIds = channel?.customers?.map((x) => x.inviteId) || [];
       const teamMemberIds = channel?.teamMembers?.map((x) => x.inviteId) || [];
-
       setMemberList([...customerIds, ...teamMemberIds]);
-    } else setMemberList([]);
+    } else {
+      setMemberList([]);
+    }
   }, []);
 
   const checkboxData = {

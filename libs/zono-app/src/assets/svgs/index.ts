@@ -1,13 +1,9 @@
-import Config from 'react-native-ultimate-config';
 import SpeedoMeter from './speedometer.svg';
 import LendMoney from './lendmoney.svg';
 import OpeningBalance from './opening-balance.svg';
 import CreditCash from './credit-cash.svg';
 import DebitCash from './debit-cash.svg';
-import ShoppingBag from './shopping-bag.svg';
-import LedgerBook from './ledger-book.svg';
 import LedgerBookZono from './ledger-book-zono.svg';
-import Chat from './chat.svg';
 import ChatZono from './chat-zono.svg';
 import Stock from './stock.svg';
 import Pack from './pack.svg';
@@ -16,9 +12,7 @@ import MinQty from './min-qty.svg';
 import Calendar from './calendar.svg';
 import Cart from './cart.svg';
 import Bell from './bell.svg';
-import Orders from './orders.svg';
 import OrdersZono from './orders-zono.svg';
-import Returns from './returns.svg';
 import ReturnsZono from './returns-zono.svg';
 import MoreOptions from './more-options.svg';
 import FreeItem from './free-item.svg';
@@ -27,20 +21,15 @@ import AcceptTick from './accept_tick.svg';
 import RejectCross from './reject.svg';
 import Comment from './comment.svg';
 import PharmarackLogo from './pharmarackLogo.svg';
-import PharmarackHorizontal from './pharmarack_horizontal_logo.svg';
 import PharmarackVertical from './pharmack_vertical_logo.svg';
 import Verified from './verified.svg';
 import CheckMark from './checkmark.svg';
 import Warning from './warning.svg';
 import EmptyCart from './empty_cart.svg';
-import AddingItems from './notifications/adding-items.svg';
-import Billed from './notifications/billed.svg';
 import Cancelled from './notifications/cancelled.svg';
 import Confirmed from './notifications/confirmed.svg';
-import Created from './notifications/created.svg';
 import PartiallyShipped from './notifications/partially-shipped.svg';
 import Shipped from './notifications/shipped.svg';
-import WaitingForCNF from './notifications/waiting-for-cnf.svg';
 import Invoice from './notifications/invoice.svg';
 import InReview from './notifications/in-review.svg';
 import Search from './search.svg';
@@ -48,12 +37,9 @@ import New from './new.svg';
 import ReturnInActive from './return_inactive.svg';
 import CartInActive from './cart_inactive.svg';
 import OrderInActive from './order_inactive.svg';
-import Invoices from './invoices.svg';
 import InvoicesZono from './invoices-zono.svg';
 import Settings from './settings.svg';
-import MyAccount from './my-account.svg';
 import MyAccountZono from './my-account-zono.svg';
-import Help from './help.svg';
 import HelpZono from './help-zono.svg';
 import RaiseTicket from './raise-ticket.svg';
 import TotalCredit from './total-credit.svg';
@@ -63,10 +49,8 @@ import LogOut from './logout-icon.svg';
 import ZonoMoneyIcon from './zono_money.svg';
 import LeftArrow from './leftArrow.svg';
 import TopArrow from './topArrow.svg';
-import Payments from './payments.svg';
 import PaymentsZono from './payments-zono.svg';
 import PharmConnectLogo from './pharmconnect_logo.svg';
-import PharmConnectLogoWithName from './pharmconnect_logo_with_name.svg';
 import PharmConnectName from './pharmconnect_name_logo.svg';
 import SliderImage1 from './slider_1.svg';
 import SliderImage2 from './slider_2.svg';
@@ -80,17 +64,11 @@ import ZonoDigitalSliderImg4 from './zono_digital_slider4.svg';
 import ZonoFAQ from './zono_faq.svg';
 import ZonoMail from './zono_mail.svg';
 import ZonoPhone from './zono_phone.svg';
-import ZonoInvoices from './zono_invoices.svg';
-import ZonoMyAccount from './zono_my_account.svg';
-import ZonoHelp from './zono_help.svg';
 
 import TickWhite from './tick_white.svg';
 import WarningWhite from './warning_white.svg';
 import GuidedTourGirl from './guided-tour-girl.svg';
 import ProfilePic from './profilePic.svg';
-import FAQ from './faq.svg';
-import CALL from './call.svg';
-import MAIL from './mail.svg';
 import MarginPercent from './margin_percent.svg';
 import EmptyAvatar from './empty_avatar.svg';
 import FirmIcon from './firm.svg';
@@ -109,15 +87,12 @@ import HomeCart from './homeCart.svg';
 import GalleryUpload from './gallery_upload.svg';
 import CameraUpload from './camera_upload.svg';
 import Rocket from './rocket.svg';
-import NotificationBell from './notificationBell.svg';
 import NotificationBellZono from './notificationBell-zono.svg';
 import ZonoLogo from './zono-logo.svg';
-import ZonoHorizontal from './zono-horizontal.svg';
 import ShoppingBagZono from './shopping-bag-zono.svg';
 import MapPin from './map_pin.svg';
 import ZonoGrey from './zonoGrey.svg';
 import CartGrey from './cartGrey.svg';
-import { AppName } from '../../types';
 import Customers from './customers.svg';
 import CustomersBlack from './customers_black.svg';
 import Daybook from './daybook.svg';
@@ -127,6 +102,7 @@ import SuccessCheckIn from './success-checkin.svg';
 import PlusIcon from './plus_icon.svg';
 import PlusIconBlack from './plus_icon_black.svg';
 import Cross from './cross.svg';
+import CrossBlack from './cross-black.svg';
 import Threads from './threads.svg';
 import Buy from './buy.svg';
 import Sell from './sell.svg';
@@ -240,7 +216,101 @@ import TVOrange from './tv.svg';
 import RevenuePurple from './revenue.svg';
 import CFASLocation from './cfas_logo.svg';
 
+import Photos from './photo.svg';
+import Camera from './camera-chat.svg';
+import Attachment from './attachment.svg';
+import CreateOrder from './add-button.svg';
+import Prices from './prices.svg';
+import Scheme from './scheme.svg';
+import InvoiceOption from './invoice-chat.svg';
+import Template from './template.svg';
+import Ledger from './ledger-chat.svg';
+import Payment from './payment-chat.svg';
+import UploadArrow from './upload-arrow.svg';
+import CameraBlack from './camera-black.svg';
+import PhotoBlack from './photo-black.svg';
+import UploadBlack from './upload-black.svg';
+import InfoIconBlue from './infoIcon_blue.svg';
+import OrdersIcon from './orders-icon.svg';
+import SchemesIcon from './schemes-icon.svg';
+import FileBlue from './file-blue.svg';
+import GalleryBlue from './gallery-blue.svg';
+import PlusGreen from './plus-green.svg';
+import Upload from './upload.svg';
+import CamerIphone from './camera-iphone.svg';
+import CreateOrderSmall from './small-create-order.svg';
+import InvoiceUploadSmall from './small-invoice-upload.svg';
+import GalleryBlueSmall from './small-gallery-blue.svg';
+import TickBlack from './tick_black.svg';
+import EditBlack from './edit_black.svg';
+import CSVfile from './csv_file.svg';
+import Catalogue from './catalogue.svg';
+import ThreadGray from './thread-gray.svg';
+import AvatarGray from './avatar-gray.svg';
+import Tag from './tag.svg';
+import TagLarge from './tag-large.svg';
+import TagBlack from './tag-black.svg';
+import TagBlackSmall from './tag-black-small.svg';
+import ZoAIBlue from './zoai_blue.svg';
+import PaymentCircle from './payment-circle.svg';
+import PaymentConfirm from './payments/payment_confirm.svg';
+import PaymentPaid from './payments/payment_paid.svg';
+import MarketIcon from './market.svg';
+import InvoiceBlue from './invoice_blue.svg';
+import ChatNavy from './chat_navy.svg';
+import OrderBrown from './order_brown.svg';
+import PaymentGreen from './payment_green.svg';
+import TruckSaffron from './truck_saffron.svg';
+import CustomerCheckin from './customer_checkin.svg';
+import CustomerInvoice from './customer_invoice.svg';
+import CustomerLedger from './customer_ledger.svg';
+import CustomerOrders from './customer_orders.svg';
+import CustomerPayments from './customer_payment.svg';
+import CustomerLock from './customer_lock.svg';
+import CartIconBlack from './cart-icon-black.svg';
+import IconProduct from './icons-product.svg';
+import IconRupee from './icons-rupee.svg';
+import IconCash from './icons-cash.svg';
+import ArrowRightXS from './arrow-right_xs.svg';
+import ClockIn from './clock_in.svg';
+import ClockBlack from './clock_black.svg';
+import MoneyBag from './money-bag.svg';
+import ArrowBackBlack from './arrow-back-black.svg';
+import ArrowForwardBlack from './arrow-forward-black.svg';
+import TimeWithCalender from './time_with_calender.svg';
+import ZotokLocation from './zotok_location.svg';
+import MarketGrey from './market_grey.svg';
+import MarketCircularGrey from './markey_grey_circular.svg';
+import CheckinGrey from './location_grey.svg';
+import OrderActivity from './activity.svg';
+import GreenTickXS from './green_tick_sx.svg';
+import ExternalLinkXS from './external_link_xs.svg';
+import DangerXS from './danger_xs.svg';
+import PaymentActivity from './payment_activity.svg';
+import CircleAddingItems from './feeds/circle-add-items.svg';
+import CircleBilled from './feeds/circle-billed.svg';
+import FeedManualOrder from './feeds/feed-manual-order.svg';
+import FeedWhatsappOrder from './feeds/feed-whatsapp-order.svg';
+import LocationBlueXS from './location-blue-xs.svg';
+import UploadImage from './upload-image.svg';
+
 export const SVGS = {
+  UploadImage: UploadImage,
+  MoneyBag: MoneyBag,
+  IconCash: IconCash,
+  IconProduct: IconProduct,
+  IconRupee: IconRupee,
+  CustomerLock: CustomerLock,
+  CustomerCheckin: CustomerCheckin,
+  CustomerInvoice: CustomerInvoice,
+  CustomerLedger: CustomerLedger,
+  CustomerOrders: CustomerOrders,
+  CustomerPayments: CustomerPayments,
+  MarketIcon: MarketIcon,
+  CSVfile: CSVfile,
+  Catalogue: Catalogue,
+  TickBlack: TickBlack,
+  EditBlack: EditBlack,
   FirmEdit: FirmEdit,
   FirmName: FirmName,
   FirmMail: FirmMail,
@@ -261,20 +331,19 @@ export const SVGS = {
   OpeningBalance: OpeningBalance,
   CreditCash: CreditCash,
   DebitCash: DebitCash,
-  ShoppingBag:
-    Config.APP === AppName.PHARMCONNECT ? ShoppingBag : ShoppingBagZono,
-  LedgerBook: Config.APP === AppName.PHARMCONNECT ? LedgerBook : LedgerBookZono,
-  Chat: Config.APP === AppName.PHARMCONNECT ? Chat : ChatZono,
+  ShoppingBag: ShoppingBagZono,
+  LedgerBook: LedgerBookZono,
+  Chat: ChatZono,
   Stock: Stock,
   Pack: Pack,
   SchemeCode: SchemeCode,
   MinQty: MinQty,
   Calendar: Calendar,
-  Home: Config.APP === AppName.PHARMCONNECT ? PharmConnectLogo : ZonoLogo,
+  Home: ZonoLogo,
   Cart: Cart,
   Bell: Bell,
-  Orders: Config.APP === AppName.PHARMCONNECT ? Orders : OrdersZono,
-  Returns: Config.APP === AppName.PHARMCONNECT ? Returns : ReturnsZono,
+  Orders: OrdersZono,
+  Returns: ReturnsZono,
   MoreOptions: MoreOptions,
   FreeItem: FreeItem,
   NoProduct: NoProduct,
@@ -282,37 +351,38 @@ export const SVGS = {
   RejectCross: RejectCross,
   Comment: Comment,
   PharmarackLogo: PharmarackLogo,
-  HorizontalLogo:
-    Config.APP === AppName.PHARMCONNECT ? PharmarackHorizontal : ZoTokLogo,
+  HorizontalLogo: ZoTokLogo,
   PharmarackVertical: PharmarackVertical,
   Verified: Verified,
   CheckMark: CheckMark,
-  AddingItems: AddingItems,
-  Billed: Billed,
+  AddingItems: CircleAddingItems,
+  Billed: CircleBilled,
+  Created: CircleAddingItems,
+  SubmittedByCustomer: CircleAddingItems,
+  SubmittedBySales: CircleAddingItems,
+  Approved: CircleAddingItems,
+  WaitingForCNF: CircleAddingItems,
+  FeedManualOrder: FeedManualOrder,
+  FeedWhatsappOrder: FeedWhatsappOrder,
+
   Cancelled: Cancelled,
   Confirmed: Confirmed,
-  Created: Created,
-  SubmittedByCustomer: Created,
-  Approved: Created,
-  SubmittedBySales: Created,
   PartiallyShipped: PartiallyShipped,
   Shipped: Shipped,
-  WaitingForCNF: WaitingForCNF,
   InReview: InReview,
   Invoice: Invoice,
   Search: Search,
   New: New,
   Warning: Warning,
   EmptyCart: EmptyCart,
-  HomeInActive:
-    Config.APP === AppName.PHARMCONNECT ? PharmConnectLogo : ZonoLogo,
+  HomeInActive: ZonoLogo,
   CartInActive: CartInActive,
   ReturnInActive: ReturnInActive,
   OrderInActive: OrderInActive,
-  Invoices: Config.APP === AppName.PHARMCONNECT ? Invoices : InvoicesZono,
+  Invoices: InvoicesZono,
   Settings: Settings,
-  MyAccount: Config.APP === AppName.PHARMCONNECT ? MyAccount : MyAccountZono,
-  Help: Config.APP === AppName.PHARMCONNECT ? Help : HelpZono,
+  MyAccount: MyAccountZono,
+  Help: HelpZono,
   RaiseTicket: RaiseTicket,
   TotalCredit: TotalCredit,
   SearchIcon: SearchIcon,
@@ -321,10 +391,9 @@ export const SVGS = {
   ZonoMoneyIcon: ZonoMoneyIcon,
   LeftArrow: LeftArrow,
   TopArrow: TopArrow,
-  Payments: Config.APP === AppName.PHARMCONNECT ? Payments : PaymentsZono,
+  Payments: PaymentsZono,
   PharmConnectLogo: PharmConnectLogo,
-  LogoWithName:
-    Config.APP === AppName.PHARMCONNECT ? PharmConnectLogoWithName : ZoTokLogo,
+  LogoWithName: ZoTokLogo,
   PharmConnectName: PharmConnectName,
   SliderImage1: SliderImage1,
   SliderImage2: SliderImage2,
@@ -339,9 +408,9 @@ export const SVGS = {
   WarningWhite: WarningWhite,
   GuidedTourGirl: GuidedTourGirl,
   ProfilePic: ProfilePic,
-  FAQ: Config.APP === AppName.PHARMCONNECT ? FAQ : ZonoFAQ,
-  CALL: Config.APP === AppName.PHARMCONNECT ? CALL : ZonoPhone,
-  MAIL: Config.APP === AppName.PHARMCONNECT ? MAIL : ZonoMail,
+  FAQ: ZonoFAQ,
+  CALL: ZonoPhone,
+  MAIL: ZonoMail,
   MarginPercent: MarginPercent,
   EmptyAvatar: EmptyAvatar,
   FirmIcon: FirmIcon,
@@ -358,10 +427,7 @@ export const SVGS = {
   GalleryUpload: GalleryUpload,
   CameraUpload: CameraUpload,
   Rocket: Rocket,
-  NotificationBell:
-    Config.APP === AppName.PHARMCONNECT
-      ? NotificationBell
-      : NotificationBellZono,
+  NotificationBell: NotificationBellZono,
   FirmSkyBlueIcon: FirmSkyBlueIcon,
   SkyBlueAvatarIcon: SkyBlueAvatarIcon,
   BellStraightSkyBlue: BellStraightSkyBlue,
@@ -402,6 +468,7 @@ export const SVGS = {
   PromotionLight: PromotionLight,
   PlaceOrderLight: PlaceOrderLight,
   Cross: Cross,
+  CrossBlack: CrossBlack,
   PhoneLight: PhoneLight,
   ThreadsWhite: ThreadsWhite,
   Edit: Edit,
@@ -473,4 +540,61 @@ export const SVGS = {
   TVOrange: TVOrange,
   RevenuePurple: RevenuePurple,
   CFASLocation: CFASLocation,
+  Photos,
+  Camera,
+  Attachment,
+  CreateOrder,
+  InvoiceOption,
+  Prices,
+  Scheme,
+  Template,
+  Payment,
+  UploadArrow,
+  Ledger,
+  CameraBlack,
+  PhotoBlack,
+  UploadBlack,
+  InfoIconBlue,
+  OrdersIcon,
+  SchemesIcon,
+  FileBlue,
+  GalleryBlue,
+  PlusGreen,
+  Upload,
+  CamerIphone,
+  CreateOrderSmall,
+  InvoiceUploadSmall,
+  GalleryBlueSmall,
+  ThreadGray,
+  AvatarGray,
+  Tag,
+  TagLarge,
+  TagBlack,
+  ZoAIBlue,
+  PaymentCircle,
+  TagBlackSmall,
+  PaymentConfirm,
+  PaymentPaid,
+  InvoiceBlue,
+  ChatNavy,
+  OrderBrown,
+  PaymentGreen,
+  TruckSaffron,
+  CartIconBlack,
+  ArrowRightXS,
+  ClockIn,
+  ClockBlack,
+  ArrowBackBlack,
+  ArrowForwardBlack,
+  TimeWithCalender,
+  ZotokLocation,
+  MarketGrey,
+  MarketCircularGrey,
+  CheckinGrey,
+  OrderActivity,
+  PaymentActivity,
+  GreenTickXS,
+  ExternalLinkXS,
+  DangerXS,
+  LocationBlueXS,
 };

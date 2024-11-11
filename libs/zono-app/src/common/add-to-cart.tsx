@@ -4,7 +4,6 @@ import {
   getActivePOOrderLines,
   getSelectedPrincipalAccount,
   showToast,
-  store,
   useAppSelector,
   useDeleteFromActiveOrderMutation,
   useUpdateActiveOrderItemMutation,
@@ -22,14 +21,12 @@ import { Strings } from '../constants';
 import Icon from 'react-native-easy-icon';
 import _ from 'lodash';
 import {
-  AppName,
   CartAction,
   ErrorVariants,
   ImportSourceEnum,
   InputKeyboardType,
 } from '../types';
 import { GradientButton } from './gradient-button';
-import UltimateConfig from 'react-native-ultimate-config';
 
 enum AddToCartVariant {
   CART = 'cart',
@@ -57,7 +54,7 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
   if (selectedOrder?.poFile) {
     orderLines = _.flatMap(selectedOrder?.poFileRes?.files, 'lines');
   }
-  const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
 
   const [isEdit, setIsEdit] = useState(false);
 
@@ -153,29 +150,20 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
     return _.isUndefined(value) || value === 0 ? defaultValue : value;
   };
 
-  const qtyMultiplier = useMemo(
-    () => getDefaultValueIfNotExists(selectedOrder?.packSize, 1),
-    [selectedOrder]
-  );
-
   const minOrderQty = useMemo(
-    () =>
-      Math.ceil(
-        getDefaultValueIfNotExists(selectedOrder?.minOrderQty, defaultMOQ) /
-          qtyMultiplier
-      ) * qtyMultiplier,
-    [qtyMultiplier, selectedOrder, defaultMOQ]
+    () => getDefaultValueIfNotExists(selectedOrder?.minOrderQty, defaultMOQ),
+    [selectedOrder, defaultMOQ]
   );
 
   const getQuantity = useCallback(
     (action: CartAction) => {
       switch (action) {
         case CartAction.add:
-          setQuantity(Number(product.quantity) + qtyMultiplier);
-          return Number(product.quantity) + qtyMultiplier;
+          setQuantity(Number(product.quantity) + 1);
+          return Number(product.quantity) + 1;
         case CartAction.delete:
-          setQuantity(Number(product.quantity) - qtyMultiplier);
-          return Number(product.quantity) - qtyMultiplier;
+          setQuantity(Number(product.quantity) - 1);
+          return Number(product.quantity) - 1;
         case CartAction.remove:
           setQuantity(0);
           return 0;
@@ -183,7 +171,7 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
           throw new Error('invalid action');
       }
     },
-    [product.quantity, qtyMultiplier]
+    [product.quantity]
   );
 
   const changeQuantityToCart = useCallback(
@@ -238,11 +226,10 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
 
   const updateQuantity = useCallback(
     (value: number) => {
-      const qty = Math.ceil(value / qtyMultiplier) * qtyMultiplier;
-      setQuantity(qty);
-      sendPostRequest(qty);
+      setQuantity(value);
+      sendPostRequest(value);
     },
-    [sendPostRequest, qtyMultiplier]
+    [sendPostRequest]
   );
 
   const DeleteButton = () => {
@@ -297,7 +284,7 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
             : [colors['lightTheme'].white, colors['lightTheme'].white]
         }
         textStyle={[
-          globalStyles.poppinSemiBold14,
+          globalStyles.ttHovesDemiBold14,
           globalStyles.textAlignCenter,
           globalStyles.mT2,
           {
@@ -481,8 +468,8 @@ const styles = (variant: AddToCartVariant) =>
           },
     addToCartText:
       variant === AddToCartVariant.DETAILS
-        ? globalStyles.poppinBold16
-        : globalStyles.poppinSemiBold14,
+        ? globalStyles.ttHovesBold16
+        : globalStyles.ttHovesDemiBold14,
     alignment:
       variant === AddToCartVariant.DETAILS
         ? globalStyles.flexRowAlCenterJcSpaceBetn

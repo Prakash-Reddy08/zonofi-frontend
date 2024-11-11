@@ -2,13 +2,16 @@ import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import {
   ListInputItemOptions,
   StringInputItemOptions,
+  getIsDistributorFlow,
   getTabsCurrentIndex,
   useAppSelector,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 
 import { Ref, forwardRef } from 'react';
 import { RNSmartFilter } from '../smart-filter';
 import { SortFilters, ZONOAPPROUTES } from '../constants';
+import { InviteUserType } from '../types';
 
 interface ProductsScreenFilterModalProps {}
 
@@ -18,6 +21,11 @@ export const ProductsScreenFilterModal = forwardRef(
 
     const currentTabIndex = currentTabConfig[ZONOAPPROUTES.PRODUCTS_SCREEN];
 
+    const isCfa =
+      useAppSelector(useGetLoggedInUserType) === InviteUserType.CFA_LOWER;
+
+    const isDistributorFlow = useAppSelector(getIsDistributorFlow);
+
     return (
       <RNSmartFilter
         ref={ref}
@@ -26,8 +34,12 @@ export const ProductsScreenFilterModal = forwardRef(
           currentTabIndex === 1
             ? [
                 ListInputItemOptions.divisions,
-                ListInputItemOptions.cfaInventory,
                 ListInputItemOptions.schemeType,
+              ]
+            : isCfa && isDistributorFlow
+            ? [
+                ListInputItemOptions.divisions,
+                ListInputItemOptions.stockLevel,
               ]
             : [
                 ListInputItemOptions.divisions,

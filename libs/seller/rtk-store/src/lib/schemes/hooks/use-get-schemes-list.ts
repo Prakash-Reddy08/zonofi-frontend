@@ -63,8 +63,9 @@ export const useGetSchemesList = ({
     fetchSchemes({
       principalWorkspaceId: isSalesOrPrincipal
         ? workspaceId
-        : selectedPrincipal.principalWorkspaceId || '',
+        : selectedPrincipal?.principalWorkspaceId || '',
       params: {
+        customerId: selectedPrincipal?.inviteId || '',
         pageNo: pageNo,
         pageSize: pageSize || 0,
         skuCode: skuCode,
@@ -152,7 +153,8 @@ export const useGetSchemesList = ({
 
   const getSearchedSchemes = (searchKey: string) => {
     fetchSchemes({
-      principalWorkspaceId: selectedPrincipal.principalWorkspaceId || '',
+      principalWorkspaceId:
+        selectedPrincipal?.principalWorkspaceId || workspaceId,
       params: {
         pageNo: pageNo,
         pageSize: 20,
@@ -163,7 +165,7 @@ export const useGetSchemesList = ({
 
   useEffect(() => {
     if (pageNo !== 1) {
-      resetPageNo();
+      resetPageNo && resetPageNo();
     }
   }, [appliedFilters, selectedFilterChip]);
 

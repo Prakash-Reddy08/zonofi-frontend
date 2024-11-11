@@ -5,7 +5,6 @@ import React from 'react';
 import {
   View,
   StyleSheet,
-  Text,
   TouchableOpacity,
   ActivityIndicator,
 } from 'react-native';
@@ -14,6 +13,7 @@ import { colors, globalStyles } from '../styles';
 import Icon from 'react-native-easy-icon';
 import { Strings } from '../constants';
 import { Divider } from 'react-native-paper';
+import { Text } from './text';
 
 interface WarningModalProps {
   content: string;
@@ -34,7 +34,7 @@ export const WarningModal = forwardRef(
       cancelButtonText = Strings.CANCEL,
       primaryButtonText,
     } = props;
-    const snapPoints = React.useMemo(() => ['45%', '70%'], []);
+    const snapPoints = React.useMemo(() => ['35%'], []);
 
     return (
       <BottomSheetModalWrapper
@@ -79,7 +79,7 @@ export const WarningModal = forwardRef(
             >
               <Text
                 style={[
-                  globalStyles.poppinBold20,
+                  globalStyles.ttHovesBold20,
                   { color: colors['lightTheme'].textPrimary },
                 ]}
               >
@@ -87,7 +87,7 @@ export const WarningModal = forwardRef(
               </Text>
               <Text
                 style={[
-                  globalStyles.poppinMedium14,
+                  globalStyles.ttHovesMedium14,
                   globalStyles.textAlignCenter,
                   { color: colors['lightTheme'].black },
                 ]}
@@ -105,7 +105,7 @@ export const WarningModal = forwardRef(
             >
               <Text
                 style={[
-                  globalStyles.poppinBold16,
+                  globalStyles.ttHovesBold16,
                   globalStyles.textAlignCenter,
                   { color: colors['lightTheme'].textSecondary },
                 ]}
@@ -127,7 +127,7 @@ export const WarningModal = forwardRef(
               ) : (
                 <Text
                   style={[
-                    globalStyles.poppinBold16,
+                    globalStyles.ttHovesBold16,
                     globalStyles.textAlignCenter,
                     {
                       color: colors['lightTheme'].red,

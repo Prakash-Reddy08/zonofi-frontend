@@ -1,6 +1,5 @@
 import { useEffect } from 'react';
 import { useNavigation } from '@react-navigation/native';
-import { useFetchChannelDetails } from './useFetchChannelDetails';
 import {
   AcceptChannelInviteRequest,
   useAcceptChannelInviteMutation,
@@ -8,6 +7,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { ZONOAPPROUTES } from '../constants';
 import { isEmpty } from 'lodash';
+import { useGetChannelDetails } from '@zonofi/chats-common';
 
 export const useMemberInvite = (
   ref: any,
@@ -23,7 +23,16 @@ export const useMemberInvite = (
   const [getChannelName, getChannelNameResponse] = useGetChannelNameMutation();
   const [acceptInvite, acceptInviteResponse] = useAcceptChannelInviteMutation();
 
-  const { fetchChannelDetails } = useFetchChannelDetails();
+  const { getChannelDetails } = useGetChannelDetails({
+    onSuccess: () => {
+      ref.current?.close();
+      //@ts-ignore
+      navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
+        screen: ZONOAPPROUTES.CONVERSATION_SCREEN,
+      });
+    },
+  });
+
   useEffect(() => {
     if (!isEmpty(channelMemberInviteUrlID)) {
       getChannelName({
@@ -53,18 +62,7 @@ export const useMemberInvite = (
 
   useEffect(() => {
     if (acceptInviteResponse.isSuccess) {
-      fetchChannelDetails(
-        channelMemberInviteUrlID,
-        workspaceId,
-        sellerWorkspaceId,
-        () => {
-          ref.current?.close();
-          //@ts-ignore
-          navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
-            screen: ZONOAPPROUTES.CONVERSATION_SCREEN,
-          });
-        }
-      );
+      getChannelDetails(channelMemberInviteUrlID);
     }
     if (getChannelNameResponse.isSuccess) {
       ref.current?.present();

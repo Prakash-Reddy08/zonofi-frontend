@@ -1,6 +1,7 @@
-import { View, Text } from 'react-native';
+import { View } from 'react-native';
 import { SVGS } from '../assets';
 import { colors, globalStyles } from '../styles';
+import { Text } from '../common';
 
 interface ReturnTabIconProps {
   label: string;
@@ -22,7 +23,7 @@ export const ReturnTabIcon: React.FC<ReturnTabIconProps> = ({
       />
       <Text
         style={[
-          globalStyles.poppinMedium10,
+          globalStyles.ttHovesMedium10,
           globalStyles.mT2,
           {
             color: isFocused

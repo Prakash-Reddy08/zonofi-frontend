@@ -1,11 +1,5 @@
-import { Image, Pressable, Text, TouchableOpacity, View } from 'react-native';
-import LinearGradient from 'react-native-linear-gradient';
-import {
-  ACTUAL_HEIGHT,
-  ACTUAL_WIDTH,
-  Strings,
-  ZONOAPPROUTES,
-} from '../constants';
+import { Image, Pressable, View } from 'react-native';
+import { ACTUAL_WIDTH, Strings, ZONOAPPROUTES } from '../constants';
 import { colors, globalStyles } from '../styles';
 import {
   CumulativeScheme,
@@ -13,6 +7,7 @@ import {
   getLinkedWorkspaces,
   store,
   updateSelectedPrincipal,
+  updatefromSellerAction,
 } from '@zonofi/seller-rtk-store';
 import { useNavigation } from '@react-navigation/native';
 import { camelCase, startCase } from 'lodash';
@@ -22,6 +17,7 @@ import { SVGS } from '../assets';
 import Icon from 'react-native-easy-icon';
 import { Divider } from 'react-native-paper';
 import { getFormattedAmount } from '@zonofi/common';
+import { Text } from '../common';
 
 interface Props {
   scheme: CumulativeScheme;
@@ -38,6 +34,7 @@ export const CumulativeSchemeCard: React.FC<Props> = ({ scheme }) => {
 
   const onPress = () => {
     if (foundPrincipal) {
+      dispatch(updatefromSellerAction(false));
       dispatch(
         updateSelectedPrincipal({
           customerName: linkedWorkSpaces?.[0].spaceName,
@@ -50,6 +47,7 @@ export const CumulativeSchemeCard: React.FC<Props> = ({ scheme }) => {
           customerCode: linkedWorkSpaces?.[0]?.customerCode,
         })
       );
+      //@ts-ignore
       navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
         screen: ZONOAPPROUTES.PRODUCTS_SCREEN,
         params: {
@@ -80,41 +78,63 @@ export const CumulativeSchemeCard: React.FC<Props> = ({ scheme }) => {
       ]}
       onPress={onPress}
     >
-      <View style={[globalStyles.flexRowAlStartJcSpaceBetn]}>
+      <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
         <View style={[globalStyles.gap8]}>
-          <View style={[globalStyles.flexRowAlCenter, globalStyles.gap6]}>
-            <Icon
-              type={'material-community'}
-              name={'check-decagram'}
-              size={14}
-              color="#2ABB7F"
-            />
-            <Text
-              style={[
-                globalStyles.ttHovesMedium14,
-                { color: '#626F86', letterSpacing: -0.12 },
-              ]}
-            >
-              {' '}
-              {startCase(camelCase(foundPrincipal?.spaceName || ''))}
-            </Text>
-            <PromotionTag
-              promotionType={scheme?.promotionType}
-              baseQty={Number(scheme?.promotionMetaData?.minQtyASC)}
-              freeQty={Number(scheme?.promotionMetaData?.freeQtyASC)}
-              discount={Number(scheme?.promotionMetaData?.discountASC)}
-            />
-          </View>
+          <View style={[globalStyles.flexRowJcSpaceBetn, globalStyles.gap8]}>
+            <View style={[globalStyles.gap8]}>
+              <View style={[globalStyles.flexRowAlCenter, globalStyles.gap6]}>
+                <Icon
+                  type={'material-community'}
+                  name={'check-decagram'}
+                  size={14}
+                  color="#2ABB7F"
+                />
+                <Text
+                  style={[
+                    globalStyles.ttHovesMedium14,
+                    { color: '#626F86', letterSpacing: -0.12 },
+                  ]}
+                >
+                  {' '}
+                  {startCase(camelCase(foundPrincipal?.spaceName || ''))}
+                </Text>
+                <PromotionTag
+                  promotionType={scheme?.promotionType}
+                  baseQty={Number(scheme?.promotionMetaData?.minQtyASC)}
+                  freeQty={Number(scheme?.promotionMetaData?.freeQtyASC)}
+                  discount={Number(scheme?.promotionMetaData?.discountASC)}
+                />
+              </View>
 
-          <Text
+              <Text
+                style={[
+                  globalStyles.ttHovesDemiBold16,
+                  { color: colors['lightTheme'].secondaryBlack },
+                ]}
+              >
+                {scheme?.name || ''}
+              </Text>
+            </View>
+            {foundPrincipal?.profilePic && (
+              <Image
+                source={{ uri: foundPrincipal.profilePic }}
+                style={[
+                  globalStyles.borderWidth1,
+                  {
+                    width: IMAGE_DIMENTION,
+                    height: IMAGE_DIMENTION,
+                  },
+                ]}
+              />
+            )}
+          </View>
+          <View
             style={[
-              globalStyles.ttHovesDemiBold16,
-              { color: colors['lightTheme'].secondaryBlack },
+              globalStyles.flexRowAlCenter,
+              globalStyles.gap8,
+              globalStyles.flexWrap,
             ]}
           >
-            {scheme?.name || ''}
-          </Text>
-          <View style={[globalStyles.flexRowAlCenter, globalStyles.gap8]}>
             <View style={[globalStyles.flexRowAlCenter, globalStyles.gap6]}>
               <SVGS.Valid />
               <Text
@@ -168,15 +188,6 @@ export const CumulativeSchemeCard: React.FC<Props> = ({ scheme }) => {
             </View>
           </View>
         </View>
-        {foundPrincipal?.profilePic && (
-          <Image
-            source={{ uri: foundPrincipal.profilePic }}
-            style={{
-              width: IMAGE_DIMENTION,
-              height: IMAGE_DIMENTION,
-            }}
-          />
-        )}
       </View>
       <Divider
         style={[

@@ -2,10 +2,8 @@ import {
   Alert,
   Platform,
   SafeAreaView,
-  ScrollView,
   StatusBar,
   StyleSheet,
-  Text,
   View,
 } from 'react-native';
 import { AccountStackNavProps } from '../../navigation';
@@ -20,11 +18,10 @@ import {
   OptionView,
   UploadProfileModal,
   Encoding,
-  uploadToS3,
   ACTUAL_WIDTH,
   AppName,
   Header,
-  ACTUAL_HEIGHT,
+  Text,
 } from '@zonofi/zono-app';
 import React from 'react';
 import {
@@ -51,10 +48,10 @@ import {
   request,
   RESULTS,
 } from 'react-native-permissions';
-import UltimateConfig from 'react-native-ultimate-config';
 import { Animated } from 'react-native';
 import { BlurView } from '@react-native-community/blur';
 import _ from 'lodash';
+import { getConfigValue, UploadToS3 } from '@zonofi/common';
 
 const pickerProps = {
   width: ACTUAL_WIDTH * 0.5,
@@ -117,7 +114,7 @@ export const AccountScreen: React.FC<AccountStackNavProps<'AccountScreen'>> = ({
         Encoding.BASE_64
       );
 
-      await uploadToS3(response.presignedUrl, imageBlob);
+      await UploadToS3(response.presignedUrl, imageBlob);
       fetchProfile();
     } catch (e) {}
   };
@@ -285,42 +282,30 @@ export const AccountScreen: React.FC<AccountStackNavProps<'AccountScreen'>> = ({
 
   const firstTabSection = [
     {
-      Icon:
-        UltimateConfig.APP === AppName.PHARMCONNECT ? (
-          <SVGS.BlueAvatarIcon />
-        ) : (
-          <SVGS.SkyBlueAvatarIcon />
-        ),
+      Icon: <SVGS.SkyBlueAvatarIcon />,
       text: Strings.PERSONAL_DETAILS,
       onPress: () => {
+        // @ts-ignore
         navigation.navigate(ZONOAPPROUTES.ACCOUNT_STACK, {
           screen: ZONOAPPROUTES.PERSONAL_DETAILS_SCREEN,
         });
       },
     },
     {
-      Icon:
-        UltimateConfig.APP === AppName.PHARMCONNECT ? (
-          <SVGS.FirmIcon />
-        ) : (
-          <SVGS.FirmSkyBlueIcon />
-        ),
+      Icon: <SVGS.FirmSkyBlueIcon />,
       text: Strings.FIRM_DETAILS,
       onPress: () => {
+        // @ts-ignore
         navigation.navigate(ZONOAPPROUTES.ACCOUNT_STACK, {
           screen: ZONOAPPROUTES.FIRM_DETAILS_SCREEN,
         });
       },
     },
     {
-      Icon:
-        UltimateConfig.APP === AppName.PHARMCONNECT ? (
-          <SVGS.BellStraight />
-        ) : (
-          <SVGS.BellStraightSkyBlue />
-        ),
+      Icon: <SVGS.BellStraightSkyBlue />,
       text: Strings.NOTIFICATION_SETTINGS,
       onPress: () => {
+        // @ts-ignore
         navigation.navigate(ZONOAPPROUTES.ACCOUNT_STACK, {
           screen: ZONOAPPROUTES.NOTIFICATION_SETTING_SCREEN,
         });
@@ -333,6 +318,7 @@ export const AccountScreen: React.FC<AccountStackNavProps<'AccountScreen'>> = ({
       isArrowDiagonal: true,
       text: Strings.ABOUT,
       onPress: () => {
+        // @ts-ignore
         navigation.navigate(ZONOAPPROUTES.ACCOUNT_STACK, {
           screen: ZONOAPPROUTES.ABOUT_SCREEN,
         });
@@ -353,7 +339,7 @@ export const AccountScreen: React.FC<AccountStackNavProps<'AccountScreen'>> = ({
     {
       text: userDetails.data?.firstName ?? '',
       textStyle: [
-        globalStyles.poppinSemiBold20,
+        globalStyles.ttHovesDemiBold20,
         { color: colors['lightTheme'].textPrimary },
       ],
     },
@@ -362,14 +348,14 @@ export const AccountScreen: React.FC<AccountStackNavProps<'AccountScreen'>> = ({
         ? `+91 ${userDetails.data?.inviteDetails?.phone.slice(3)}`
         : '',
       textStyle: [
-        globalStyles.poppinRegular14,
+        globalStyles.ttHovesRegular14,
         { color: colors['lightTheme'].textSecondary },
       ],
     },
     {
       text: userDetails?.data?.email ?? '',
       textStyle: [
-        globalStyles.poppinRegular14,
+        globalStyles.ttHovesRegular14,
         { color: colors['lightTheme'].textSecondary },
       ],
     },
@@ -439,24 +425,16 @@ export const AccountScreen: React.FC<AccountStackNavProps<'AccountScreen'>> = ({
           <View style={[globalStyles.flexRowAlStartJcSpaceBetn]}>
             <PoweredBy
               containerStyle={[globalStyles.flexRowAlCenter, globalStyles.mL16]}
-              textStyle={[
-                UltimateConfig.APP === AppName.PHARMCONNECT
-                  ? globalStyles.poppinRegular12
-                  : globalStyles.poppinRegular10,
-                { color: colors['lightTheme'].textPrimary },
-              ]}
             />
             <Text
               style={[
-                globalStyles.poppinRegular14,
+                globalStyles.ttHovesRegular14,
                 globalStyles.mR16,
                 globalStyles.textAlignCenter,
                 { color: colors['lightTheme'].textPrimary, lineHeight: 34 },
               ]}
             >
-              {`${
-                Strings.APP_VERSION
-              } (${UltimateConfig.NX_ENV.toLocaleUpperCase()})`}
+              {`${Strings.APP_VERSION} (${getConfigValue('ENV')})`}
             </Text>
           </View>
         </View>

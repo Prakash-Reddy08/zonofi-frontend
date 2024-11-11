@@ -1,5 +1,6 @@
 import { colors, globalStyles } from '../../../styles';
-import { Text, TextStyle, View } from 'react-native';
+import { TextStyle, View } from 'react-native';
+import { Text } from '../../../common';
 
 interface Props {
   data: { boxFillColor: string; boxSize?: number; label: string }[];
@@ -39,7 +40,7 @@ export const ChartLegend: React.FC<Props> = ({ data, textStyle = {} }) => {
   );
 };
 
-const Box: React.FC<{ fillColor: string; size: number }> = ({
+export const Box: React.FC<{ fillColor: string; size: number }> = ({
   fillColor,
   size = 10,
 }) => {
@@ -49,6 +50,7 @@ const Box: React.FC<{ fillColor: string; size: number }> = ({
         backgroundColor: fillColor,
         height: size,
         width: size,
+        borderRadius: 2,
       }}
     ></View>
   );

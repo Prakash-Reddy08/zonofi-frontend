@@ -1,7 +1,6 @@
 import { View } from 'react-native';
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { LatestInvoiceCard } from './latest-invoice-card';
-import { LatestReturnCard } from './latest-return-card';
 import { Toast } from '../common';
 import { SortDirection } from '../constants';
 import { LatestOrderCard } from './latest-order-card';
@@ -9,27 +8,20 @@ import {
   getLatestReturn,
   getSelectedPrincipalAccount,
   useAppSelector,
-  useGetReturnsMutation,
   useListOrdersMutation,
   useLazyGetInvoiceListQuery,
-  dispatch,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { globalStyles } from '../styles';
-import { InvoiceDownloadModal } from '../order-stack';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import { DateRange } from '../types';
+import { DateRangeInString } from '../types';
 import { getCurrentFinancialYearDates } from '../helpers';
 import { useFocusEffect } from '@react-navigation/native';
+import { InvoiceDownloadModal } from '../quick-links-stack';
 
 interface OrdersAndDashboardInfoProps {
   navigateToOrders: () => void;
-  navigateToOrderDetails: (
-    orderId: number,
-    poFileId?: string,
-    importSource?: string,
-    customerId?: string
-  ) => void;
+  navigateToOrderDetails: (orderId: string, customerId?: string) => void;
   navigateToReturns: () => void;
   navigateToReturnDetails: (id: number) => void;
   navigateToInvoices: () => void;
@@ -57,7 +49,7 @@ export const OrdersAndDashboardInfo: React.FC<OrdersAndDashboardInfoProps> = ({
 
   const fiscalYear = getCurrentFinancialYearDates(DATE_FORMAT);
 
-  const dateRange: DateRange = {
+  const dateRange: DateRangeInString = {
     startDate: moment().subtract(30, 'days').format().toString(),
     endDate: moment().endOf('day').format().toString(),
   };
@@ -177,38 +169,12 @@ export const OrdersAndDashboardInfo: React.FC<OrdersAndDashboardInfoProps> = ({
       </View>
       <InvoiceDownloadModal
         ref={downloadRef}
-        orderNo={
-          downloadType === 'order'
-            ? latestOrder?.orderMetaData?.refOrderNumber
-            : downloadType === 'return'
-            ? latestReturn?.refOrderNumber
-            : latestInvoice?.docNumber
-        }
-        invoices={
-          downloadType === 'invoice'
-            ? [
-                {
-                  invoiceId: latestInvoice?.id,
-                  invoiceNumber: latestInvoice?.docNumber,
-                },
-              ]
-            : []
-        }
-        summaryFileName={
-          downloadType === 'order'
-            ? `order_${latestOrder?.orderMetaData?.refOrderNumber}`
-            : downloadType === 'return'
-            ? `return_${latestReturn?.refOrderNumber}`
-            : `invoice_${latestInvoice?.id}`
-        }
-        variant={downloadType}
-        selectedId={
-          downloadType === 'order'
-            ? latestOrder?.id?.toString()
-            : downloadType === 'return'
-            ? latestReturn?.id?.toString()
-            : latestInvoice?.id
-        }
+        invoices={[
+          {
+            invoiceId: latestInvoice?.id,
+            docNumber: latestInvoice?.docNumber,
+          },
+        ]}
       />
       <Toast />
     </React.Fragment>

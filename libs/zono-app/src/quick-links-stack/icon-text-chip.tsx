@@ -2,7 +2,7 @@ import { TouchableOpacity, ViewStyle } from 'react-native';
 import { StyleProp } from 'react-native';
 import { View } from 'react-native';
 import { colors, globalStyles } from '../styles';
-import { Text } from 'react-native';
+import { Text } from '../common';
 
 interface IconTextChipProps {
   icon: JSX.Element;
@@ -28,7 +28,7 @@ export const IconTextChip: React.FC<IconTextChipProps> = (props) => {
       style={[
         globalStyles.flexRowAlCenterJcSpaceBetn,
         globalStyles.p8,
-        chipText === 'All' ? globalStyles.pH18 : globalStyles.pH16,
+        chipText === 'All' ? globalStyles.pH18 : globalStyles.pH12,
         {
           borderColor: colors['lightTheme'].textPrimaryGrey,
           backgroundColor: isSelected

@@ -28,8 +28,12 @@ const extractDataFromOrder = (
     customerName,
     customerId,
     total,
-    distributorName,
     notifyToBuyer,
+    createdByName,
+    distributorName,
+    distributorFirmName,
+    fullFillmentLocationId,
+    tags,
   } = data || {};
   const orderlines: ComOrderDataLine[] = lines?.map((line) => {
     const {
@@ -50,6 +54,7 @@ const extractDataFromOrder = (
       lineDiscount,
       lineTax,
       linePrice,
+      cfaId,
     } = line || {};
     return {
       sequence: line?.sequence,
@@ -67,7 +72,6 @@ const extractDataFromOrder = (
       productVariantId: productVariant?.id,
       deleted: false,
       isEdited: false,
-
       discountedPrice: Number(discountedUnitPrice),
       discountedTotal: Number(discountedLinePriceWithTax),
       promotionIds: promotionIds,
@@ -78,6 +82,7 @@ const extractDataFromOrder = (
       lineDiscount,
       lineTax,
       linePrice,
+      cfaId,
     };
   });
 
@@ -96,9 +101,12 @@ const extractDataFromOrder = (
     orderNumber: refOrderNumber,
     tax: Number(taxAmount),
     customerId,
-    customerName: customerName || distributorName || '',
+    orderedBy: createdByName || '',
+    customerName: distributorFirmName || distributorName || customerName || '',
     total: Number(total),
     notifyToBuyer: Boolean(notifyToBuyer),
+    cfaId: fullFillmentLocationId,
+    tags: tags,
   };
 };
 
@@ -120,9 +128,13 @@ const extractDataFromPO = (data: PoOrderDetailsResponse): ComOrderData => {
     orderedBy,
     total,
     notifyToBuyer,
+    customerName,
+    customerFirmName,
+    tags,
   } = data || {};
   const polines: ComOrderDataLine[] = lines?.map((line) => {
     const {
+      cfaId,
       productVariant,
       MOQ,
       unitPrice,
@@ -169,6 +181,7 @@ const extractDataFromPO = (data: PoOrderDetailsResponse): ComOrderData => {
       lineDiscount,
       lineTax,
       linePrice,
+      cfaId,
     };
   });
 
@@ -189,9 +202,12 @@ const extractDataFromPO = (data: PoOrderDetailsResponse): ComOrderData => {
     orderNumber: refOrderNumber,
     tax: Number(tax),
     customerId,
-    customerName: orderedBy,
+    orderedBy: orderedBy,
+    customerName: customerFirmName || customerName,
     total: Number(total),
     notifyToBuyer: Boolean(notifyToBuyer),
+    cfaId: lines?.find(({ cfaId }) => !isUndefined(cfaId))?.cfaId,
+    tags,
   };
 };
 

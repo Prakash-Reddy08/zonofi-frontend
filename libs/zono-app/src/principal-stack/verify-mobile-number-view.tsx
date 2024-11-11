@@ -1,11 +1,11 @@
 import PagerView from 'react-native-pager-view';
 import { InviteModalDetails } from '../types';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, TouchableOpacity, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { SVGS } from '../assets';
 import { Divider } from 'react-native-paper';
 import { HeaderWithSub } from '../bottom-navigation-stack';
-import { Avatar } from '../common';
+import { Avatar, Text } from '../common';
 import { Strings } from '../constants';
 
 interface VerifyMobileNumberViewProps {
@@ -37,13 +37,13 @@ export const VerifyMobileNumberView: React.FC<VerifyMobileNumberViewProps> = ({
       </View>
       <View style={[globalStyles.alignSelfCenter, globalStyles.mH20]}>
         <Text
-          style={[globalStyles.poppinRegular18, globalStyles.alignSelfCenter]}
+          style={[globalStyles.ttHovesRegular18, globalStyles.alignSelfCenter]}
         >
           {Strings.MOB_NUMBER_VER}
         </Text>
         <Text
           style={[
-            globalStyles.poppinMedium12,
+            globalStyles.ttHovesMedium12,
             globalStyles.mB16,
             globalStyles.mT8,
           ]}
@@ -57,13 +57,13 @@ export const VerifyMobileNumberView: React.FC<VerifyMobileNumberViewProps> = ({
           <HeaderWithSub
             header={Strings.FIRM_NAME}
             sub={selectedInviteDetails?.spaceName}
-            subFontStyle={globalStyles.poppinMedium16}
+            subFontStyle={globalStyles.ttHovesMedium16}
             containerStyle={[globalStyles.mB10]}
           />
           <HeaderWithSub
             header={Strings.MOBILE_NUM}
             sub={selectedInviteDetails?.mobileNumber}
-            subFontStyle={globalStyles.poppinMedium16}
+            subFontStyle={globalStyles.ttHovesMedium16}
             containerStyle={[globalStyles.mB10]}
           />
         </View>
@@ -84,7 +84,7 @@ export const VerifyMobileNumberView: React.FC<VerifyMobileNumberViewProps> = ({
         >
           <Text
             style={[
-              globalStyles.poppinBold16,
+              globalStyles.ttHovesBold16,
               { color: colors['lightTheme'].textTertiary },
             ]}
           >

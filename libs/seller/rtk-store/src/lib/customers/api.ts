@@ -46,17 +46,21 @@ import _pickBy from 'lodash/pickBy';
 import _identity from 'lodash/identity';
 import {
   addCustomerList,
-  getSearchedList,
   updatePatyAccountBook,
   updateInviteId,
   addRemindersData,
   updateInvoices,
   updateVisits,
   updateMessageHistory,
+  updateAllAssignedCustomers,
 } from './slice';
 import { dispatch } from '../root';
 import { getQueryParams } from '../helpers';
-import { ListInputItemOptions, addListInputItems } from '../filter';
+import {
+  ListInputItemOptions,
+  addListInputItems,
+  mapDataToInputItems,
+} from '../filter';
 
 let INVITE_ID: string;
 let USER_ID: string;
@@ -66,7 +70,7 @@ export const customersApi = Api.injectEndpoints({
     getCustomerList: builder.query<CustomerListResponse, CustomerListRequest>({
       query(params: CustomerListRequest) {
         const { workspaceId, ...paramObject } = params;
-        const param: any = paramObject;
+        const param: any = {...paramObject, sellerWorkspaceId: workspaceId};
         const queryParams = Object.keys(param)
           .map((key) => {
             const qString: string[] = [];
@@ -86,7 +90,7 @@ export const customersApi = Api.injectEndpoints({
           })
           .join('&');
         return {
-          url: `customers/${workspaceId}?${queryParams}`,
+          url: `hub/orgs/api/customers/${workspaceId}?${queryParams}`,
           method: 'GET',
         };
       },
@@ -122,7 +126,7 @@ export const customersApi = Api.injectEndpoints({
     >({
       query(params: CustomerSearchListRequest) {
         const { workspaceId, ...paramObject } = params;
-        const param: any = _pickBy(paramObject, _identity);
+        const param: any = _pickBy({...paramObject, sellerWorkspaceId:workspaceId}, _identity);
         const queryParams = Object.keys(param)
           .map((key) => {
             const qString: string[] = [];
@@ -142,17 +146,9 @@ export const customersApi = Api.injectEndpoints({
           })
           .join('&');
         return {
-          url: `customers/${workspaceId}?${queryParams}`,
+          url: `hub/orgs/api/customers/${workspaceId}?${queryParams}`,
           method: 'GET',
         };
-      },
-      async onQueryStarted(id, { dispatch, queryFulfilled }) {
-        try {
-          const { data } = await queryFulfilled;
-          dispatch(getSearchedList(data));
-        } catch (err) {
-          console.log(err, 'dispatchErr');
-        }
       },
     }),
     getCustomerPartyAccount: builder.query<
@@ -381,7 +377,7 @@ export const customersApi = Api.injectEndpoints({
     >({
       query(arg) {
         return {
-          url: `customer/search/${arg.workspaceId}`,
+          url: `/hub/orgs/api/customer/details?sellerWorkspaceId=${arg.workspaceId}`,
           params: {
             inviteId: arg.inviteId,
             includeInactive: arg.includeInactive,
@@ -408,7 +404,7 @@ export const customersApi = Api.injectEndpoints({
         return {
           url: `mdm-integration/uploadbatch/uploadedBatchFile`,
           method: 'GET',
-          params: arg,
+          params: { ...arg, sendSSE: false },
         };
       },
     }),
@@ -484,11 +480,33 @@ export const customersApi = Api.injectEndpoints({
       AllCustomersAssignedParams
     >({
       query(arg) {
+        const { dispatchFilter, ...restArgs } = arg;
+        const queryParams = getQueryParams(restArgs);
         return {
-          url: `team/customers`,
+          url: `team/customers?${queryParams}`,
           method: 'GET',
-          params: arg,
         };
+      },
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled
+          .then((response) => {
+            if (request?.dispatchFilter) {
+              const cfaInputItems = mapDataToInputItems(
+                response?.data?.filters?.cfas,
+                'id',
+                'supplierName'
+              );
+              dispatch(
+                addListInputItems({
+                  inputItems: cfaInputItems,
+                  key: ListInputItemOptions.salesCfa,
+                })
+              );
+              // update the assigned custoemrs list
+              dispatch(updateAllAssignedCustomers(response?.data?.data || []));
+            }
+          })
+          .catch((error) => console.log(error));
       },
     }),
     assignTeamMemberOrCustomer: builder.mutation<
@@ -498,7 +516,7 @@ export const customersApi = Api.injectEndpoints({
       query(arg) {
         const { workspaceId, ...params } = arg;
         return {
-          url: `team-member/customer/${arg.workspaceId}`,
+          url: `hub/orgs/api/team-member/customer?sellerWorkspaceId=${arg.workspaceId}`,
           method: 'POST',
           body: params,
         };

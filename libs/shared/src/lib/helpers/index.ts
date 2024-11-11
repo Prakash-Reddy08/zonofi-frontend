@@ -1,7 +1,5 @@
 export * from './responsive-dimensions-viewport';
 export * from './file-share-service';
-export * from './title-truncate';
-export * from './hash';
 export { default as Strings } from './constants/strings';
 export * from './function-types';
 export * from './are-nil';
@@ -24,3 +22,5 @@ export * from './debounce';
 export * from './qty-multiplier-options';
 export * from './payments';
 export * from './image-picker';
+export * from './dates';
+export * from './resize-images';

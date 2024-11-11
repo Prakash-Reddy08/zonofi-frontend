@@ -20,6 +20,10 @@ import {
   CreateGroupsLayout,
   HierarchySegmentationLayout,
   UploadedBulkFileView,
+  ERPDataSyncPreview,
+  MobileWarningScreen,
+  SalesMemberDetailsFromReportScreen,
+  ERPColumnMapping,
 } from '../../screens';
 import {
   dispatch,
@@ -46,10 +50,7 @@ import {
 } from '@zonofi/shared';
 import BaseLayout from './base-layout/base-layout-new';
 import { OrdersCart } from '@zonofi/commerce-cart-stack';
-import {
-  useGetConnectedPOD,
-  useGlobalKeyboardEvents,
-} from '@zonofi/seller-utilities';
+import { useGlobalKeyboardEvents } from '@zonofi/seller-utilities';
 import _ from 'lodash';
 import { useUpdateNavigateMethodsInStore } from './update-navigate-methods-in-store';
 import { HEADER_TRUE_PATHS } from './header-true-paths';
@@ -59,10 +60,9 @@ import settingsRoutes from './routes-split/settingsRoutes';
 import miscSellerAppRoutes from './routes-split/miscSellerAppRoutes';
 import { PushNotificationPopUp } from '@zonofi/seller-design-system';
 import { usePubNub } from 'pubnub-react';
-import {
-  useGetUnreadMessageCount,
-  usePubnubListener,
-} from '@zonofi/pubnub-common';
+import { usePubnubListener } from '@zonofi/chats-common';
+import { useGetUnreadMessageCount } from '@zonofi/chats-common';
+import { useApplySiftFromReduxStore } from '../../helpers/apply-sift-from-redux-store';
 
 const AppNavigator: React.FC = () => {
   const pubnub = usePubNub();
@@ -83,10 +83,12 @@ const AppNavigator: React.FC = () => {
     if (userId) pubnub.setUUID(userId);
   }, [userId]);
 
-  usePubnubListener(pubnub);
+  usePubnubListener();
   const { unreadMessages } = useGetUnreadMessageCount(
     selectedPrincipalAccount?.principalWorkspaceId || workspaceId || ''
   );
+
+  useApplySiftFromReduxStore(location, navigate);
 
   const permissions = (permissions: string[], element: React.FC) => {
     const hasPermission =
@@ -102,6 +104,10 @@ const AppNavigator: React.FC = () => {
       default: PageNotFoundLayout,
     }))
   );
+
+  const isMobileDevice = () => {
+    return window.matchMedia('(max-width: 767px)').matches;
+  };
 
   const shouldCommerceAppBeRendered = determineShouldCommerceAppBeRendered(
     loggedInUserType,
@@ -242,6 +248,10 @@ const AppNavigator: React.FC = () => {
     );
   }
 
+  // if (isMobileDevice()) {
+  //   return <MobileWarningScreen />;
+  // }
+
   return (
     <>
       <FavIcon />
@@ -270,6 +280,18 @@ const AppNavigator: React.FC = () => {
         <BaseLayout header={true} component={<SuperAdminWebApp />} />
       ) : (
         <Routes>
+          <Route
+            key={ALL_ROUTES.SALES_TEAM_ACTIVITY_MEMBER_DETAILS.path}
+            path={ALL_ROUTES.SALES_TEAM_ACTIVITY_MEMBER_DETAILS.path}
+            element={
+              <BaseLayout
+                component={permissions(
+                  ['product_read'],
+                  SalesMemberDetailsFromReportScreen
+                )}
+              />
+            }
+          />
           {settingsRoutes.map((route) => (
             <Route
               key={route.value}
@@ -297,7 +319,7 @@ const AppNavigator: React.FC = () => {
                     route.element
                     // route.isSellerPath
                   )}
-                  header={route.value.includes('report')}
+                  header={false}
                 />
               }
             />
@@ -391,21 +413,35 @@ const AppNavigator: React.FC = () => {
                   />
                 }
               />
+              <Route
+                key={ALL_ROUTES.ERP_UPLOAD_BATCH_DETAILS.path}
+                path={ALL_ROUTES.ERP_UPLOAD_BATCH_DETAILS.path}
+                element={
+                  <BaseLayout
+                    component={permissions(
+                      [...ALL_ROUTES.ERP_UPLOAD_BATCH_DETAILS.permissions],
+                      ERPDataSyncPreview
+                    )}
+                  />
+                }
+              />
+              <Route
+                key={ALL_ROUTES.ERP_UPLOAD_BATCH_COLUMN_MAPPING.path}
+                path={ALL_ROUTES.ERP_UPLOAD_BATCH_COLUMN_MAPPING.path}
+                element={
+                  <BaseLayout
+                    component={permissions(
+                      [
+                        ...ALL_ROUTES.ERP_UPLOAD_BATCH_COLUMN_MAPPING
+                          .permissions,
+                      ],
+                      ERPColumnMapping
+                    )}
+                  />
+                }
+              />
             </>
           )}
-
-          {/* {zonoMoneyRoutes.map((route) => (
-            <Route
-              key={route.value[0]}
-              path={getZonoMoneyRoute(route.value[0], route.value[1])}
-              element={
-                <BaseLayout
-                  header={true}
-                  component={permissions(route.permissions, route.element)}
-                />
-              }
-            />
-          ))} */}
           <Route path="*" element={<PageNotFoundLayout />} />
         </Routes>
       )}

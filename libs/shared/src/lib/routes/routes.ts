@@ -12,6 +12,7 @@ export const USERS_LIST: any = {
   USERS: '/support/users',
   MANAGE_ACCESS: '/support/users/access',
   PRINCIPAL_USERS: '/principal/users',
+  MAPPING_REPORT: '/mapping/reports',
 };
 
 export type allRoutesType = {
@@ -85,13 +86,16 @@ export const ALL_ROUTES: any = {
   SUPPORT_HOME_PAGE: { path: '/support/home', permissions: [] },
   SUPPORT_CUSTOMERS_LIST: { path: '/support/customers', permissions: [] },
   SUPPORT_REPORTS_LIST: { path: '/support/reports', permissions: [] },
-
+  SALES_TEAM_ACTIVITY_MEMBER_DETAILS: {
+    path: '/admin/sales-team-activity/member-details',
+    permissions: [],
+  },
   LOGIN: { path: '/login' }, // Onboarding Route
   OTP: { path: '/otp' }, // Onboarding Route
-  REPORTS_PAGE: {
-    path: '/admin/reports',
-    permissions: ['outstanding_report_read'],
-  },
+  // REPORTS_PAGE: {
+  //   path: '/admin/reports',
+  //   permissions: ['outstanding_report_read'],
+  // },
   SELECT_PRINCIPAL_PAGE: {
     path: '/admin/principal/select-principal',
     permissions: ['workspace_read'],
@@ -134,8 +138,11 @@ export const ALL_ROUTES: any = {
     permissions: ['channel_write'],
   },
   TEAM_INVITES_LIST: {
-    path: '/admin/team/members/list',
+    path: '/admin/team-members',
     permissions: ['team_member_read'],
+  },
+  SALES_TEAM_SCREEN: {
+    path: '/admin/team-members/details',
   },
   HIERARCHY_CREATE: {
     path: '/admin/hierarchy/create',
@@ -163,15 +170,23 @@ export const ALL_ROUTES: any = {
     isSellerPath: true,
   },
   SETTINGS: { path: '/admin/settings', permissions: ['settings_read'] },
-  IMPORTS: { path: '/admin/imports', permissions: ['settings_write'] },
+  IMPORTS: { path: '/admin/import', permissions: ['settings_write'] },
   BULK_IMPORTS: {
-    path: '/admin/bulk/imports',
+    path: '/admin/import',
     permissions: ['settings_write'],
   },
   BULK_IMPORT_DETAILS: {
-    path: '/admin/bulk/import/details',
+    path: '/admin/import/details',
     permissions: ['settings_read'],
     isSellerPath: true,
+  },
+  ERP_UPLOAD_BATCH_DETAILS: {
+    path: '/admin/erp-upload/details',
+    permissions: ['settings_read'],
+  },
+  ERP_UPLOAD_BATCH_COLUMN_MAPPING: {
+    path: '/admin/erp-upload/column-map',
+    permissions: ['settings_read'],
   },
   FIRM_DETAILS: {
     path: '/admin/myAccount/firmDetails',
@@ -532,8 +547,11 @@ export const PERMISSIONS_LIST = {
     permissions: ['payments_read'],
   },
   PRICE_LIST: {
-   permission: [],
-  }
+    permission: [],
+  },
+  CAMPAIGNS: {
+    permissions: [],
+  },
   // PRINCIPAL SETTINGS CASES
 };
 
@@ -546,7 +564,7 @@ export const ALL_ROUTES_VARIABLES = {
   LEDGERS_PAYMENT_DETAILS: (paymentId: string) => `/ledgers/${paymentId}`,
   HIERARCHY_GROUP: (id: string) => `/admin/hierarchy/group?id=${id}`,
   BULK_IMPORT_DETAILS: (data: any) =>
-    `/admin/bulk/import/details?id=${data.id}&entity=${data.entity}&fileName=${data.fileName}&status=${data.status}`,
+    `/admin/import/details?id=${data.id}&entity=${data.entity}&fileName=${data.fileName}&status=${data.status}`,
   HIERARCHY_SEGMENTATION: (name: string) =>
     `/admin/hierarchy/segmentation?name=${name}`,
   HIERARCHY_GROUP_CREATE: (data: {

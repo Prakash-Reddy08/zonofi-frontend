@@ -11,7 +11,7 @@ import {
   View,
 } from 'react-native';
 import Popup from 'reactjs-popup';
-import _ from 'lodash';
+import _, { isEmpty } from 'lodash';
 import {
   getWorkspaceId,
   useAppSelector,
@@ -37,6 +37,11 @@ import {
   BooleanInputItemOptions,
   Operator,
   ArithmeticOperatorInputOptions,
+  SiftScreenEnum,
+  getSiftByScreen,
+  updateAppliedFiltersByScreen,
+  updateIndividualSiftByKeyAndScreen,
+  clearAppliedFiltersByScreen,
 } from '@zonofi/seller-rtk-store';
 import { Picker } from '@react-native-picker/picker';
 import {
@@ -52,6 +57,7 @@ import { SmartFilterSearchBar } from '../smart-filter-search-bar/smart-filter-se
 import { SmartFilterCheckListItem } from '../smart-filter-check-list-item/smart-filter-check-list-item';
 import { Z_SVGS } from '../assets';
 import { getConfigValue } from '@zonofi/common';
+import { useNavigate } from 'react-router-dom';
 
 interface SmartFilterProps {
   listInputItemOptions?: ListInputItemOptions[];
@@ -66,6 +72,7 @@ interface SmartFilterProps {
   open?: boolean;
   setOpen?: (state: boolean) => void;
   iconSize?: number;
+  SiftScreenType?: SiftScreenEnum;
 }
 
 export const SmartFilter: React.FC<SmartFilterProps> = ({
@@ -81,7 +88,9 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
   open,
   setOpen,
   iconSize = 30,
+  SiftScreenType,
 }) => {
+  const navigate = useNavigate();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const workspaceId = useAppSelector(getWorkspaceId);
   const [statesList] = useLazyGetAllStatesQuery();
@@ -94,6 +103,11 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
   const scrollViewRef = useRef() as any;
   const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
   const appliedFilters = useAppSelector(getAppliedFilters);
+
+  let filtersToRenderFromSift: any;
+  if (SiftScreenType) {
+    filtersToRenderFromSift = useAppSelector(getSiftByScreen(SiftScreenType));
+  }
 
   const importSource = [
     {
@@ -442,6 +456,93 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
               })
             );
             break;
+          case ListInputItemOptions.mappingStatus:
+            dispatch(
+              addListInputItems({
+                key: ListInputItemOptions.mappingStatus,
+                inputItems: [
+                  {
+                    id: 'AUTO',
+                    value: 'auto',
+                    selected: false,
+                    eitherOr: true,
+                  },
+                  {
+                    id: 'MANUAL',
+                    value: 'manual',
+                    selected: false,
+                    eitherOr: true,
+                  },
+                ],
+              })
+            );
+            break;
+          case ListInputItemOptions.adminImportSource:
+            dispatch(
+              addListInputItems({
+                key: ListInputItemOptions.adminImportSource,
+                inputItems: [
+                  {
+                    id: 'manual',
+                    value: 'Manual',
+                    selected: false,
+                    eitherOr: true,
+                  },
+                  {
+                    id: 'upload',
+                    value: 'Upload',
+                    selected: false,
+                    eitherOr: true,
+                  },
+                  {
+                    id: 'whatsapp',
+                    value: 'Whatsapp',
+                    selected: false,
+                    eitherOr: true,
+                  },
+                ],
+              })
+            );
+            break;
+          case ListInputItemOptions.adminOrderStatus:
+            dispatch(
+              addListInputItems({
+                key: ListInputItemOptions.adminOrderStatus,
+                inputItems: [
+                  {
+                    id: 'MAPPED',
+                    value: 'Mapped',
+                    selected: false,
+                  },
+                  {
+                    id: 'UNMAPPED',
+                    value: 'Unmapped',
+                    selected: false,
+                  },
+                  {
+                    id: 'ORDER_CREATED',
+                    value: 'Order created',
+                    selected: false,
+                  },
+                  {
+                    id: 'ORDER_SUBMITTED',
+                    value: 'Order submitted',
+                    selected: false,
+                  },
+                  {
+                    id: 'LOCKED',
+                    value: 'Locked ',
+                    selected: false,
+                  },
+                  {
+                    id: 'PRODUCT_NOT_FOUND',
+                    value: 'product not found',
+                    selected: false,
+                  },
+                ],
+              })
+            );
+            break;
           case ListInputItemOptions.cfaInventory:
             dispatch(
               addListInputItems({
@@ -677,6 +778,57 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
   };
 
   const getListInputItem = () => {
+    if (SiftScreenType && filtersToRenderFromSift) {
+      return Object?.keys(filtersToRenderFromSift)?.map((key) => {
+        const filterArr = filtersToRenderFromSift?.[key];
+
+        return {
+          title: key,
+          type: 'listinput',
+          contents: !isEmpty(filterArr) ? (
+            <FlatList
+              data={filterArr}
+              extraData={filterArr}
+              numColumns={optionNumOfColumnKeyList?.includes(key) ? 4 : 2}
+              renderItem={({ item }) => (
+                <SmartFilterCheckListItem
+                  key={listKey}
+                  eitherOr={item?.eitherOr || false}
+                  setSelectedValue={(id, value, isSelected) => {
+                    const newValue = filterArr?.map((item: any) => {
+                      return item?.eitherOr
+                        ? {
+                            ...item,
+                            selected: item.id === id ? !item.selected : false,
+                          }
+                        : {
+                            ...item,
+                            selected:
+                              item.id === id ? isSelected : item.selected,
+                          };
+                    });
+                    if (item.eitherOr) {
+                      setListKey(Math.random());
+                    }
+                    dispatch(
+                      updateIndividualSiftByKeyAndScreen({
+                        value: newValue,
+                        key: key,
+                        screen: SiftScreenType,
+                      })
+                    );
+                  }}
+                  listItem={item}
+                  containerStyle={{
+                    flex: 1,
+                  }}
+                />
+              )}
+            />
+          ) : null,
+        };
+      });
+    }
     return (
       listInputItemOptions?.map((key) => {
         const inputitem = storeFilterInputs?.listInputItem?.[key] || [];
@@ -881,6 +1033,12 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
   };
 
   const ref = useRef() as any;
+  function isButtonDisabled(appliedFilters: any) {
+    return !(
+      appliedFilters?.listInputItem &&
+      Object.keys(appliedFilters.listInputItem).length > 0
+    );
+  }
 
   return (
     <TouchableOpacity activeOpacity={1}>
@@ -963,9 +1121,20 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
               FILTERS
             </Text>
             <TouchableOpacity
-              disabled={Object.keys(appliedFilters)?.length === 0}
+              disabled={isButtonDisabled(appliedFilters)}
               onPress={() => {
                 dispatch(clearAppliedFilter());
+                if (SiftScreenType) {
+                  const currentPath = location.pathname;
+
+                  navigate({
+                    pathname: currentPath,
+                    search: '',
+                  });
+                  dispatch(
+                    clearAppliedFiltersByScreen({ screen: SiftScreenType })
+                  );
+                }
                 ref?.current?.close();
               }}
             >
@@ -973,10 +1142,9 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                 style={{
                   fontSize: 14,
                   fontFamily: theme.fontConfig.bold.fontFamily,
-                  color:
-                    Object.keys(appliedFilters)?.length > 0
-                      ? theme.filter.tick
-                      : theme.addToCart.backGround,
+                  color: appliedFilters?.listInputItem
+                    ? theme.filter.tick
+                    : '#D3D3D3',
                 }}
               >
                 Clear Filter
@@ -1015,6 +1183,11 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
               ]}
               onPress={() => {
                 dispatch(updateAppliedFilters());
+                if (SiftScreenType) {
+                  dispatch(
+                    updateAppliedFiltersByScreen({ screen: SiftScreenType })
+                  );
+                }
                 ref?.current?.close();
               }}
             />

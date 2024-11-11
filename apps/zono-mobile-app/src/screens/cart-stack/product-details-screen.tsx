@@ -1,44 +1,45 @@
 import React, { useEffect } from 'react';
 import { QuickLinksStackNavProps } from '../../navigation';
-import {
-  View,
-  Animated as RNAnimated,
-  TouchableOpacity,
-  Text,
-} from 'react-native';
+import { View, Animated as RNAnimated } from 'react-native';
 import {
   colors,
   globalStyles,
   ProductDetailsTab,
   ProductOtherDetailsTab,
   AddToCart,
-  Toast,
   AddToCartVariant,
   Route,
   TabView,
   ZONOAPPROUTES,
   SceneMap,
   Strings,
-  Header,
+  InviteUserType,
 } from '@zonofi/zono-app';
 import {
+  getIsDistributorFlow,
   getSelectedPrincipalAccount,
+  getWorkspaceId,
+  ProductVariants,
   useAppSelector,
+  useGetLoggedInUserType,
   useGetProductsListMutation,
 } from '@zonofi/seller-rtk-store';
-import Icon from 'react-native-easy-icon';
 
 export const ProductDetailsScreen: React.FC<
   QuickLinksStackNavProps<'ProductDetailsScreen'>
-> = ({ route, navigation }) => {
+> = ({ route }) => {
   const pvId = route?.params?.id;
 
-  const [fetch, response] = useGetProductsListMutation();
+  const [fetch, productsResponse] = useGetProductsListMutation();
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const isDistributor = useGetLoggedInUserType() === InviteUserType.DISTRIBUTOR;
+  const isDistributorFlow = useAppSelector(getIsDistributorFlow);
   const headerTransparentOnScroll = new RNAnimated.Value(0);
+  const loggedInUserType = useGetLoggedInUserType();
+
   useEffect(() => {
     fetch({
-      workspaceId: selectedPrincipal.principalWorkspaceId,
       body: {
         includeFacets: true,
         includeDivisions: true,
@@ -49,11 +50,23 @@ export const ProductDetailsScreen: React.FC<
         pageNo: 1,
         pageSize: 1,
         customerId: selectedPrincipal?.inviteId,
+        sellerWorkspaceId:
+          selectedPrincipal?.principalWorkspaceId || workspaceId,
       },
+      workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
     });
-  }, [selectedPrincipal]);
+  }, [selectedPrincipal, workspaceId]);
 
-  const product = response?.data?.products[0]?.productVariants[0];
+  let product: ProductVariants = productsResponse?.data?.products?.[0]
+    ?.productVariants?.[0] as ProductVariants;
+  const cfaId =
+    (loggedInUserType === 'cfa' ? product?.cfas?.[0]?.cfaId : '') || undefined;
+  product = {
+    ...product,
+    isLocked: cfaId ? !product?.isActiveForOrderCfaIds.includes(cfaId) : false,
+  };
+  const isShowAddToCart =
+    isDistributor || (isDistributorFlow && !product?.isLocked);
 
   const sceneList: Route[] = [
     { key: 'first', title: Strings.DETAILS },
@@ -109,7 +122,7 @@ export const ProductDetailsScreen: React.FC<
         headerProps={{
           headerText: Strings.PRODUCT_DETAILS,
           showNavigator: true,
-          subHeaderText: selectedPrincipal.spaceName,
+          subHeaderText: selectedPrincipal?.spaceName || '',
         }}
       />
       <View
@@ -120,14 +133,13 @@ export const ProductDetailsScreen: React.FC<
           { backgroundColor: colors['lightTheme'].secondary },
         ]}
       >
-        {response.data?.products?.length > 0 && (
+        {productsResponse?.isSuccess && isShowAddToCart && (
           <AddToCart
             selectedOrder={product}
             variant={AddToCartVariant.DETAILS}
           />
         )}
       </View>
-      <Toast />
     </React.Fragment>
   );
 };

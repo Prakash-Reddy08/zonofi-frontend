@@ -1,21 +1,33 @@
-import { useRef } from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
+import React, { useEffect, useRef } from 'react';
+import { View, TouchableOpacity } from 'react-native';
 import { colors, globalStyles } from '../styles';
-import { Strings } from '../constants';
-import { AnimatedTextInput, InputField, RowInputFields } from '../common';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../constants';
 import { AnimatedTextInputRef, InputKeyboardType } from '../types';
 import { CustomEditButton } from '../auth-stack';
 import Icon from 'react-native-easy-icon';
 import { isEmpty } from 'lodash';
+import { Text } from './text';
+import { AnimatedTextInput } from './animated-text-input';
+import { RowInputFields } from './row-input-fields';
+import { InputField } from './input-field';
+import {
+  State,
+  clearErrorMessage,
+  dispatch,
+  getFieldError,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
+import { useGetIsUserPermitted } from '../hooks';
+import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
+import LinearGradient from 'react-native-linear-gradient';
+import { AnimatedPicker } from './animated-picker';
 
 interface FirmSectionProps {
   data: any[];
   editMode: boolean;
   setEditMode: (editMode: boolean) => void;
-  onSave: (updatedData: any) => void;
-  fieldError: any;
+  onSave: (updatedData: any, title?: string) => void;
   setFieldState: (state: any) => void;
-  setErrorMessage: (key: string, msg: string) => void;
   state: any;
   title: string;
   buttonTitle?: string;
@@ -25,16 +37,19 @@ interface FirmSectionProps {
   isAddressSame?: boolean;
   onCheckPress?: () => void;
   nonEditableFields?: any;
+  loading?: boolean;
+  statesList?: State[];
+  requireDropdown?: boolean;
+  errors?: Record<string, any>;
+  onValidateError?: (isValid: boolean, key: string) => void;
 }
 
-export const FirmSection = ({
+export const FirmSection: React.FC<FirmSectionProps> = ({
   data,
   editMode,
   setEditMode,
   onSave,
-  fieldError,
   setFieldState,
-  setErrorMessage,
   state,
   title,
   buttonTitle,
@@ -44,12 +59,27 @@ export const FirmSection = ({
   onCheckPress,
   isAddressSame,
   nonEditableFields,
-}: FirmSectionProps) => {
+  loading,
+  statesList = [],
+  requireDropdown = true,
+  errors,
+  onValidateError,
+}) => {
   const inputRef = useRef<AnimatedTextInputRef>();
 
   const handleSave = () => {
-    onSave(state);
+    onSave(state, title);
   };
+
+  const fieldErrors = useAppSelector(getFieldError);
+  const isUserAllowedToEditCustomer = useGetIsUserPermitted(['customer_write']);
+  const ShimmerView = createShimmerPlaceholder(LinearGradient);
+
+  useEffect(() => {
+    if (inputRef.current) {
+      inputRef.current.onFocus();
+    }
+  }, [inputRef]);
 
   return (
     <View>
@@ -60,6 +90,7 @@ export const FirmSection = ({
           globalStyles.mH16,
           globalStyles.mT20,
           globalStyles.mB12,
+          globalStyles.letterSpaceOneAndtwoTenth,
         ]}
       >
         {title.toUpperCase()}
@@ -113,31 +144,81 @@ export const FirmSection = ({
             return (
               <>
                 <View style={[globalStyles.p20, globalStyles.pB10]} key={index}>
-                  <AnimatedTextInput
-                    ref={inputRef}
-                    editable={
-                      isAddressSame
-                        ? false
-                        : !isEmpty(nonEditableFields)
-                        ? !nonEditableFields?.includes(option.label)
-                        : true
-                    }
-                    value={option.value}
-                    label={` ${option.label} `}
-                    onChangeText={(text) => {
-                      setFieldState((prev: any) => ({
-                        ...prev,
-                        [option.field]: text,
-                      }));
-                      setErrorMessage(option?.field, '');
-                    }}
-                    maxLength={undefined}
-                    containerStyle={[globalStyles.width100]}
-                    keyboardType={InputKeyboardType.EMAIL}
-                  />
+                  {requireDropdown && option.label === Strings.STATE ? (
+                    <AnimatedPicker
+                      dataList={statesList}
+                      selectedValue={state[option.field]}
+                      onValueChange={(itemValue) => {
+                        setFieldState((prev: any) => ({
+                          ...prev,
+                          [option.field]: itemValue,
+                        }));
+                      }}
+                      editable={isAddressSame}
+                      label={` ${Strings.STATE} `}
+                      containerStyle={globalStyles.width100}
+                      labelTextStyle={globalStyles.ttHovesMedium15.fontFamily}
+                      labeltextColor={colors['lightTheme'].textSecondary}
+                    />
+                  ) : (
+                    <AnimatedTextInput
+                      ref={inputRef}
+                      editable={
+                        isAddressSame
+                          ? false
+                          : !isEmpty(nonEditableFields)
+                          ? !nonEditableFields?.includes(option?.label)
+                          : true
+                      }
+                      prefix={option?.prefix || undefined}
+                      value={option?.value === 'N.A.' ? '' : option?.value}
+                      label={` ${option?.label} `}
+                      onChangeText={(text) => {
+                        setFieldState((prev: any) => ({
+                          ...prev,
+                          [option?.field]: text,
+                        }));
+                        if (text) {
+                          dispatch(clearErrorMessage(option?.field));
+                        }
+                      }}
+                      onValidate={(isValid) => {
+                        if (isValid === errors?.[option.field]) {
+                          onValidateError(isValid, option.field);
+                        }
+                      }}
+                      maxLength={option.maxLength || undefined}
+                      containerStyle={[globalStyles.width100]}
+                      keyboardType={
+                        option.keyboardType || InputKeyboardType.TEXT
+                      }
+                      labelText={globalStyles.ttHovesMedium15.fontFamily}
+                      bordercolor={colors['lightTheme'].textSecondary}
+                      labeltextColor={colors['lightTheme'].textSecondary}
+                      textFontStyle={globalStyles.ttHovesMedium16}
+                      prefixTextStyle={[
+                        globalStyles.ttHovesMedium16,
+                        {
+                          color: colors['lightTheme'].textPrimary,
+                          marginTop: -2,
+                        },
+                      ]}
+                      validationRules={option.validationRules}
+                      displayError={true}
+                      errorTextStyle={[
+                        globalStyles.ttHovesMedium14,
+                        globalStyles.textAlignLeft,
+                        {
+                          color: colors['lightTheme'].danger,
+                          marginBottom: -5,
+                        },
+                      ]}
+                      autofocus={true}
+                    />
+                  )}
                 </View>
-                {fieldError[option.field]?.isShow &&
-                  fieldError[option.field]?.msg && (
+                {fieldErrors?.[option?.field]?.isShow &&
+                  fieldErrors?.[option?.field]?.msg && (
                     <View style={[globalStyles.pH20]} key={`error-${index}`}>
                       <Text
                         style={[
@@ -145,39 +226,55 @@ export const FirmSection = ({
                           globalStyles.ttHovesMedium14,
                         ]}
                       >
-                        {fieldError[option.field]?.msg}
+                        {fieldErrors?.[option?.field]?.msg}
                       </Text>
                     </View>
                   )}
               </>
             );
           } else {
-            if (condition.includes(option.label)) {
-              return index === 1 ? (
-                <RowInputFields
-                  key={index}
-                  fields={[data[index], data[index + 1]]}
-                />
-              ) : null;
-            } else {
+            if (loading) {
               return (
-                <InputField
-                  key={index}
-                  icon={option.icon}
-                  label={option.label}
-                  value={option.value}
-                  nextHasIcon={data[index + 1]?.icon != null}
-                  isLastItem={index === data.length - 1}
-                  isCustomer={isCustomer}
+                <ShimmerView
+                  height={ACTUAL_HEIGHT * 0.07}
+                  width={ACTUAL_WIDTH * 0.84}
+                  visible={false}
+                  shimmerStyle={[
+                    globalStyles.borderRd16,
+                    globalStyles.mL16,
+                    globalStyles.mV5,
+                    globalStyles.mT10,
+                  ]}
                 />
               );
+            } else {
+              if (condition?.includes(option?.label)) {
+                return index === 1 ? (
+                  <RowInputFields
+                    key={index}
+                    fields={[data[index], data[index + 1]]}
+                  />
+                ) : null;
+              } else {
+                return (
+                  <InputField
+                    key={index}
+                    icon={option.icon}
+                    label={option.label}
+                    value={option.value}
+                    nextHasIcon={data[index + 1]?.icon != null}
+                    isLastItem={index === data.length - 1}
+                    isCustomer={isCustomer}
+                  />
+                );
+              }
             }
           }
         })}
-        {!!buttonTitle && (
+        {isUserAllowedToEditCustomer && !!buttonTitle && (
           <CustomEditButton
             text={
-              editMode
+              editMode && !loading
                 ? `${Strings.SAVE} ${buttonTitle}`
                 : `${Strings.EDIT} ${buttonTitle}`
             }
@@ -186,7 +283,7 @@ export const FirmSection = ({
             }}
             edit={editMode}
             onSavePress={handleSave}
-            loader={false}
+            loader={loading}
           />
         )}
       </View>

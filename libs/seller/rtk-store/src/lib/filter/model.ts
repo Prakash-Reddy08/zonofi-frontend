@@ -1,9 +1,13 @@
 export enum ListInputItemOptions {
+  dispatchStatus = 'Dispatch Status',
+  tags = 'Tags',
   customers = 'Customers',
   status = 'status',
+  priceListStatus = 'Status  ',
   routes = 'Routes',
   products = 'products',
   teamMembers = 'teamMembers',
+  threadTeamMembers = 'Team Member',
   schemeActiveStatus = 'status ',
   schemeType = 'Scheme Type',
   divisions = 'Divisions',
@@ -36,6 +40,7 @@ export enum ListInputItemOptions {
   cfaInventory = 'CFA Inventory',
   stockLevel = 'Stock Level',
   cfa = 'CFAs',
+  salesCfa = 'CFAs ',
   orderStatus = 'Order Status',
   invoice = 'Invoice',
   scheme = 'Scheme',
@@ -49,9 +54,24 @@ export enum ListInputItemOptions {
   ledgerTransactionType = 'Transaction Type',
   invoiceStatus = 'Invoice Status',
   categories = 'Categories',
-  threadActionsTags = 'Tags',
+  threadActionsTags = 'Tags ',
+  issueType = 'Issue Type',
+  issueThreadStatus = 'Issue Status',
   principal = 'Principal',
   ledgerAmount = 'Amount',
+  adminImportSource = 'Import Source',
+  mappingStatus = 'Mapping Status',
+  adminOrderStatus = 'Orders Status',
+  Ztag = 'Order Tags',
+  cfaReports = 'CFAs  ',
+  erpCustomerName = 'Customer Firm Name',
+  erpMappingStatus = 'Sync Status',
+  erpTransactionType = ' Transaction Type',
+  threadCfa = 'CFA',
+  threadStatus = 'Status   ',
+  threadDivision = 'Division',
+  dueDate = 'Due Date',
+  dispatchDate = 'Dispatch Date',
 }
 
 export enum StringInputItemOptions {
@@ -60,6 +80,7 @@ export enum StringInputItemOptions {
   customerCode = 'Customer Code',
   mobileNumber = 'Mobile Number',
   composition = 'Composition',
+  sellerName = 'Seller Name',
 }
 
 export enum BooleanInputItemOptions {
@@ -149,4 +170,43 @@ export enum RecentSearchTypes {
   CUTOMERS = 'customers',
   THREADS = 'threads',
   FORWARD = 'forward',
+  TAGS = 'tags',
+  PAYMENT = 'payment',
+  MEMBERS = 'members',
 }
+
+export enum EpochScreenType {
+  REPORT = 'REPORT',
+  ORDERLIST = 'ORDER LIST',
+  INVOICELIST = 'INVOICE LIST',
+  SALES_TEAM_ACTIVITY = 'SALES TEAM ACTIVITY',
+}
+
+export interface Epoch {
+  [key: string]: {
+    startDate: Date;
+    endDate: Date;
+  };
+}
+
+export enum SiftScreenEnum {
+  APPLIED_FILTERS = 'APPLIED_FILTERS',
+  PRODUCT_PERFORMANCE_REPORTS = 'PRODUCT_PERFORMANCE_REPORTS',
+  CUSTOMER_PERFORMANCE_REPORTS = 'CUSTOMER_PERFORMANCE_REPORTS',
+  INVOICE_REPORTS = 'INVOICE_REPORTS',
+  ORDER_DETAILS_REPORT = 'ORDER_DETAILS_REPORT',
+  SALES_TEAM_CHECKINS_REPORT = 'SALES_TEAM_CHECKINS_REPORT',
+  PAYMENTS_REPORT = 'PAYMENTS_REPORT',
+  SUPPLY_TRACKER = 'SUPPLY_TRACKER',
+  SALES_LEADERBOARD_REPORT = 'SALES_LEADERBOARD_REPORT',
+}
+
+type SiftScreenValueType = {
+  [key: string]: any;
+};
+
+export type Sift = {
+  [K in SiftScreenEnum]: SiftScreenValueType | undefined;
+} & {
+  [SiftScreenEnum.APPLIED_FILTERS]: SiftScreenValueType;
+};

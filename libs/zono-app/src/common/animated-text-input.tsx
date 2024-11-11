@@ -2,13 +2,13 @@ import React, { Ref, forwardRef } from 'react';
 import {
   Pressable,
   StyleProp,
-  Text,
   TextInput,
   View,
   ViewStyle,
   Platform,
   ColorValue,
   TextStyle,
+  DimensionValue,
 } from 'react-native';
 import Animated, {
   Easing,
@@ -21,7 +21,8 @@ import { colors, globalStyles } from '../styles';
 import { ValidationRule, useInput } from '../helpers';
 import { AnimatedTextInputRef, InputKeyboardType } from '../types';
 import { TextInputMaskOptionProp } from 'react-native-masked-text';
-import _, { values } from 'lodash';
+import { isUndefined } from 'lodash';
+import { Text } from './text';
 
 interface AnimatedTextInputProps {
   label: string;
@@ -44,6 +45,16 @@ interface AnimatedTextInputProps {
   containerStyle?: StyleProp<ViewStyle>[];
   setInputText?: (text: string) => void;
   errorTextStyle?: StyleProp<TextStyle>;
+  multiline?: boolean;
+  labelText?: string;
+  bordercolor?: ColorValue;
+  textInputheight?: DimensionValue;
+  labeltextColor?: ColorValue;
+  requireCount?: boolean;
+  textFontStyle?: StyleProp<TextStyle>;
+  prefixTextStyle?: StyleProp<TextStyle>;
+  checkFocus?: boolean;
+  displayErrorTop?: TextStyle;
 }
 
 export const AnimatedTextInput = forwardRef(
@@ -68,7 +79,17 @@ export const AnimatedTextInput = forwardRef(
       onSubmitEditing,
       containerStyle = [],
       setInputText,
-      errorTextStyle = []
+      errorTextStyle = [],
+      multiline = false,
+      labelText,
+      bordercolor,
+      textInputheight,
+      labeltextColor,
+      requireCount = false,
+      textFontStyle,
+      prefixTextStyle,
+      checkFocus = true,
+      displayErrorTop,
     } = props;
 
     const animatedShared = useSharedValue(0);
@@ -77,6 +98,38 @@ export const AnimatedTextInput = forwardRef(
       containerHeight: 0,
       labelHeight: 0,
     });
+    const [text, setText] = React.useState(value);
+    const { checkValue } = useInput();
+    const [errors, setErrors] = React.useState('');
+    const validate = (isValid: boolean, text: string) => {
+      if (!isUndefined(onValidate)) {
+        onValidate(isValid, text);
+      }
+    };
+
+    const textRef = React.useRef<TextInput>(null);
+
+    React.useEffect(() => {
+      if (autofocus) {
+        onFocus();
+      }
+    }, [autofocus]);
+
+    React.useEffect(() => {
+      if (value) {
+        setText(value);
+        onFocus();
+        checkTheValue(value);
+        onChangeText(value);
+      }
+    }, [value]);
+
+    React.useImperativeHandle(ref, () => ({
+      getTextValue,
+      onBlur,
+      onFocus,
+      onClear,
+    }));
 
     const onFocus = () => {
       animatedShared.value = withTiming(1, {
@@ -105,28 +158,10 @@ export const AnimatedTextInput = forwardRef(
           fontFamily:
             animatedShared.value === 0
               ? globalStyles.ttHovesRegular16.fontFamily
-              : globalStyles.ttHovesBold10.fontFamily,
+              : labelText || globalStyles.ttHovesBold10.fontFamily,
         };
       }),
     };
-
-    const [text, setText] = React.useState(value);
-    const [focus, setFocus] = React.useState(!_.isEmpty(prefix));
-    const { checkValue } = useInput();
-    const [errors, setErrors] = React.useState('');
-    const validate = (isValid: boolean, text: string) => {
-      if (!_.isUndefined(onValidate)) {
-        onValidate(isValid, text);
-      }
-    };
-
-    const textRef = React.useRef<TextInput>(null);
-
-    React.useEffect(() => {
-      if (autofocus) {
-        onFocus();
-      }
-    }, [autofocus]);
 
     const getTextValue = () => {
       return text;
@@ -135,13 +170,6 @@ export const AnimatedTextInput = forwardRef(
     const onClear = () => {
       textRef.current.clear();
     };
-
-    React.useImperativeHandle(ref, () => ({
-      getTextValue,
-      onBlur,
-      onFocus,
-      onClear,
-    }));
 
     const checkTheValue = (text: string) => {
       checkValue(
@@ -156,15 +184,6 @@ export const AnimatedTextInput = forwardRef(
         validate
       );
     };
-
-    React.useEffect(() => {
-      if (value) {
-        setText(value);
-        onFocus();
-        checkTheValue(value);
-        onChangeText(value);
-      }
-    }, [value]);
 
     return (
       <View
@@ -187,17 +206,19 @@ export const AnimatedTextInput = forwardRef(
               borderColor:
                 errors.length > 0
                   ? colors['lightTheme'].darkRed
-                  : colors['lightTheme'].black,
+                  : bordercolor || colors['lightTheme'].black,
             },
           ]}
         >
-          {prefix && textRef?.current?.isFocused() && (
+          {prefix && (!checkFocus || textRef?.current?.isFocused()) && (
             <Text
-              style={[
-                globalStyles.ttHovesRegular16,
-                globalStyles.mR8,
-                { color: colors['lightTheme'].textPrimary },
-              ]}
+              style={
+                prefixTextStyle || [
+                  globalStyles.ttHovesRegular16,
+                  globalStyles.mR8,
+                  { color: colors['lightTheme'].textPrimary },
+                ]
+              }
             >
               {prefix}
             </Text>
@@ -207,18 +228,20 @@ export const AnimatedTextInput = forwardRef(
             onSubmitEditing={onSubmitEditing}
             value={text}
             onChangeText={(text) => {
-              if (!_.isUndefined(onChangeText)) {
+              if (!isUndefined(onChangeText)) {
                 onChangeText(text);
               }
               setInputText && setInputText?.(text);
               checkTheValue(text);
             }}
             style={[
-              globalStyles.ttHovesRegular16,
               globalStyles.flex1,
+              textFontStyle || globalStyles.ttHovesRegular16,
               {
                 opacity: !editable ? 0.5 : 1,
                 color: colors['lightTheme'].textPrimary,
+                height: textInputheight,
+                textAlignVertical: multiline ? 'top' : 'center',
               },
             ]}
             onFocus={onFocus}
@@ -227,14 +250,25 @@ export const AnimatedTextInput = forwardRef(
             keyboardType={keyboardType}
             editable={editable}
             cursorColor={colors['lightTheme'].textPrimary}
+            multiline={multiline}
+            autoFocus={autofocus}
           />
+          {requireCount && (
+            <Text
+              style={[
+                globalStyles.ttHovesRegular14,
+                {
+                  color: colors['lightTheme'].textPrimaryGrey,
+                },
+              ]}
+            >{`${text.length}/${maxLength}`}</Text>
+          )}
         </View>
         {displayError && errors.length > 0 && (
           <Text
             style={[
               globalStyles.ttHovesRegular12,
-              globalStyles.alignSelfCenter,
-              globalStyles.mT8,
+              displayErrorTop ? displayErrorTop : globalStyles.mT8,
               globalStyles.textAlignCenter,
               { color: colors['lightTheme'].red },
               errorTextStyle,
@@ -243,7 +277,7 @@ export const AnimatedTextInput = forwardRef(
             {errors}
           </Text>
         )}
-        <Pressable onPress={onFocus} style={{ position: 'absolute' }}>
+        <Pressable onPress={onFocus} style={[globalStyles.posAbsolute]}>
           <Animated.Text
             style={[
               animatedStyle.animatedText,
@@ -253,7 +287,7 @@ export const AnimatedTextInput = forwardRef(
                 color:
                   errors.length > 0
                     ? colors['lightTheme'].darkRed
-                    : colors['lightTheme'].textPrimary,
+                    : labeltextColor || colors['lightTheme'].textPrimary,
               },
             ]}
             onLayout={(event) => {

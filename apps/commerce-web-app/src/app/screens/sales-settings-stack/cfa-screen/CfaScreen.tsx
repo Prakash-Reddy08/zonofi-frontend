@@ -53,7 +53,7 @@ export const CfaScreen: React.FC = () => {
   const [searchEnter, searchEnterResponse] = useLazyGetAllLocationsQuery();
   const [cfaDetailsAPI, cfaDetailsAPIResponse] =
     useLazyGetLocationDetailsByIdQuery();
-  const [popup, setPopup] = useState(false)  
+  const [popup, setPopup] = useState(false);
   const workspaceId = useAppSelector(getPrincipalWorkspaceDetails)?.sellerId;
   const [data, setData] = useState<Location[]>([]);
   const [pageNo, setPageNo] = useState(1);
@@ -239,147 +239,150 @@ export const CfaScreen: React.FC = () => {
   const CreateCFADropdown = () => {
     return (
       <Hoverable>
-      {({ hovered }) => (
-        <CustomPopUp
-          open={popup}
-          onOpen={() => setPopup(true)}
-          onClose={() => setPopup(false)}
-          icon={
-            <View
-              style={[
-                {
-                  flexDirection: 'row',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  height: 38,
-                  borderWidth: 1.2,
-                  borderRadius: 4,
-                  borderStyle: 'solid',
-                  width: 100,
-                  backgroundColor:
-                    hovered || popup ? '#e8f4fb' : 'transparent',
-                  borderColor: hovered || popup ? '#78c4ef' : 'transparent',
-                },
-              ]}
-            >
-              <View
-                style={{
-                  backgroundColor: '#33A7E8',
-                  borderRadius: 15,
-                  flexDirection: 'row',
-                  justifyContent: 'center',
-                  alignItems: 'flex-end',
-                  marginRight: 4,
-                  paddingBottom: 0.3,
-                  height: 18,
-                  width: 18,
-                }}
-              >
-                <span style={{ color: '#fff' }}>+</span>
-              </View>
-              <Text
-                style={{
-                  color: '#33A7E8',
-                  fontFamily: theme.fontConfig.medium.fontFamily,
-                  fontSize: 16,
-                  marginBottom: 3,
-                }}
-              >
-                Add CFA
-              </Text>
-            </View>
-          }
-          iconStyles={{
-            padding: 10,
-            marginHorizontal: 2,
-            marginVertical: 4,
-            fontFamily: theme.fontConfig.bold.fontFamily,
-            color: colors.steelBlue.color,
-            cursor: 'pointer',
-            flexDirection: 'row',
-            alignItems: 'baseline',
-            justifyContent: 'space-between',
-            borderRadius: 4,
-            backgroundColor: 'inherit',
-          }}
-          event="click"
-          arrow={false}
-          position={['bottom left', 'bottom right']}
-          content={
-            <View
-            style={{
-              backgroundColor: theme.dropDown.background,
-              borderWidth: 1,
-              borderColor: colors.chineseWhite.primary,
-              borderRadius: 6,
-              borderStyle: 'solid',
-            }}
-          >
-            <Pressable
-              onPress={() => setIsOpenDrawer({ open: true, type: 'new' })}
-              style={[
-                {
-                  paddingHorizontal: 14,
-                  paddingVertical: 10,
-                  alignItems: 'center',
-                  flexDirection: 'row',
-                },
-              ]}
-            >
-              <Icon
-                type={'feather'}
-                name={'plus-circle'}
-                size={18}
-                style={{ marginTop: 2, marginLeft: 3, fontWeight: 'bold' }}
-              />
-              <Text
-                style={[
-                  {
-                    paddingLeft: 8,
-                    fontSize: 16,
-                    color: theme.text.primary,
-                    fontFamily: theme.fontConfig.regular.fontFamily,
-                  },
-                ]}
-              >
-                Add CFA
-              </Text>
-            </Pressable>
-            <Pressable onPress={goToUploadCfa} style={[]}>
+        {({ hovered }) => (
+          <CustomPopUp
+            open={popup}
+            onOpen={() => setPopup(true)}
+            onClose={() => setPopup(false)}
+            icon={
               <View
                 style={[
                   {
-                    paddingHorizontal: 14,
-                    paddingVertical: 10,
-                    alignItems: 'center',
                     flexDirection: 'row',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    height: 38,
+                    borderWidth: 1.2,
+                    borderRadius: 4,
+                    borderStyle: 'solid',
+                    width: 100,
+                    backgroundColor:
+                      hovered || popup ? '#e8f4fb' : 'transparent',
+                    borderColor: hovered || popup ? '#78c4ef' : 'transparent',
                   },
                 ]}
               >
-                <CustomSvg
-                  svg={SVGS.UploadIcon}
-                  colors={{ fill: theme.text.primary }}
-                />
+                <View
+                  style={{
+                    backgroundColor: '#33A7E8',
+                    borderRadius: 15,
+                    flexDirection: 'row',
+                    justifyContent: 'center',
+                    alignItems: 'flex-end',
+                    marginRight: 4,
+                    paddingBottom: 0.3,
+                    height: 18,
+                    width: 18,
+                  }}
+                >
+                  <span style={{ color: '#fff' }}>+</span>
+                </View>
                 <Text
+                  style={{
+                    color: '#33A7E8',
+                    fontFamily: theme.fontConfig.medium.fontFamily,
+                    fontSize: 16,
+                    marginBottom: 3,
+                  }}
+                >
+                  Add CFA
+                </Text>
+              </View>
+            }
+            iconStyles={{
+              padding: 10,
+              marginHorizontal: 2,
+              marginVertical: 4,
+              fontFamily: theme.fontConfig.bold.fontFamily,
+              color: colors.steelBlue.color,
+              cursor: 'pointer',
+              flexDirection: 'row',
+              alignItems: 'baseline',
+              justifyContent: 'space-between',
+              borderRadius: 4,
+              backgroundColor: 'inherit',
+            }}
+            event="click"
+            arrow={false}
+            position={['bottom left', 'bottom right']}
+            content={
+              <View
+                style={{
+                  backgroundColor: theme.dropDown.background,
+                  borderWidth: 1,
+                  borderColor: colors.chineseWhite.primary,
+                  borderRadius: 6,
+                  borderStyle: 'solid',
+                }}
+              >
+                <Pressable
+                  onPress={() => {
+                    setIsOpenDrawer({ open: true, type: 'new' });
+                    setPopup(false);
+                  }}
                   style={[
                     {
-                      paddingLeft: 8,
-                      fontSize: 16,
-                      color: theme.text.primary,
-                      fontFamily: theme.fontConfig.regular.fontFamily,
+                      paddingHorizontal: 14,
+                      paddingVertical: 10,
+                      alignItems: 'center',
+                      flexDirection: 'row',
                     },
                   ]}
                 >
-                  Bulk Upload
-                </Text>
+                  <Icon
+                    type={'feather'}
+                    name={'plus-circle'}
+                    size={18}
+                    style={{ marginTop: 2, marginLeft: 3, fontWeight: 'bold' }}
+                  />
+                  <Text
+                    style={[
+                      {
+                        paddingLeft: 8,
+                        fontSize: 16,
+                        color: theme.text.primary,
+                        fontFamily: theme.fontConfig.regular.fontFamily,
+                      },
+                    ]}
+                  >
+                    Add CFA
+                  </Text>
+                </Pressable>
+                <Pressable onPress={goToUploadCfa} style={[]}>
+                  <View
+                    style={[
+                      {
+                        paddingHorizontal: 14,
+                        paddingVertical: 10,
+                        alignItems: 'center',
+                        flexDirection: 'row',
+                      },
+                    ]}
+                  >
+                    <CustomSvg
+                      svg={SVGS.UploadIcon}
+                      colors={{ fill: theme.text.primary }}
+                    />
+                    <Text
+                      style={[
+                        {
+                          paddingLeft: 8,
+                          fontSize: 16,
+                          color: theme.text.primary,
+                          fontFamily: theme.fontConfig.regular.fontFamily,
+                        },
+                      ]}
+                    >
+                      Bulk Upload
+                    </Text>
+                  </View>
+                </Pressable>
               </View>
-            </Pressable>
-          </View>
-          }
-        />
-      )}
-    </Hoverable>
+            }
+          />
+        )}
+      </Hoverable>
     );
   };
 
@@ -388,7 +391,7 @@ export const CfaScreen: React.FC = () => {
       open: true,
       type: 'edit',
     });
-    cfaDetailsAPI(selectedCFAId);
+    cfaDetailsAPI({cfaId:selectedCFAId, workspaceId: workspaceId});
   };
 
   const isUserPermittedToCreateCFAs = useGetIsUserPermitted(['cfa_write']);

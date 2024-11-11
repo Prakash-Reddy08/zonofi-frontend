@@ -31,6 +31,7 @@ export interface AddChannelMembersProps {
   onClose: () => void;
   isNewChannel?: boolean;
   tabSelection?: string;
+  variant: 'channel' | 'thread';
 }
 
 export const AddChannelMembers: React.FC<AddChannelMembersProps> = ({
@@ -38,6 +39,7 @@ export const AddChannelMembers: React.FC<AddChannelMembersProps> = ({
   onClose,
   isNewChannel = false,
   tabSelection,
+  variant,
 }) => {
   const { theme } = useContext(ThemeContext);
 
@@ -153,14 +155,17 @@ export const AddChannelMembers: React.FC<AddChannelMembersProps> = ({
   };
 
   const onAddMember = (memberId: string) => {
-    setChannelMemberList((prev) => [...prev, memberId]);
+    // setChannelMemberList((prev) => [...prev, memberId]);
     if (selectedType === 'customers') {
-      addChannelMember({ ...addPayload, customerIds: [memberId] });
+      setSelectedIds([...selectedIds, memberId]);
+      // addChannelMember({ ...addPayload, customerIds: [memberId] });
     } else if (selectedType === 'teamMembers') {
-      addChannelMember({
-        ...addPayload,
-        members: [{ id: memberId, role: 'member' }],
-      });
+      setSelectedIds([...selectedIds, memberId]);
+
+      // addChannelMember({
+      //   ...addPayload,
+      //   members: [{ id: memberId, role: 'member' }],
+      // });
     }
   };
 
@@ -255,7 +260,7 @@ export const AddChannelMembers: React.FC<AddChannelMembersProps> = ({
           openSkipModal={() => setSkipModal(true)}
         />
         <AddMembers
-          variant="channel"
+          variant={variant}
           selectedType={selectedType}
           setSelectedType={setSelectedType}
           selectedIds={selectedIds}
@@ -265,6 +270,63 @@ export const AddChannelMembers: React.FC<AddChannelMembersProps> = ({
           onAddMember={onAddMember}
           onRemoveMember={onRemoveMemberModal}
         />
+
+        {selectedIds?.length > 0 && (
+          <CustomFooter
+            customStyles={{ position: 'initial' }}
+            footerWidth={'100%'}
+            marginRight={'0'}
+            left={
+              <div
+                style={{
+                  color: theme.text.primary,
+                  fontFamily: theme.fontConfig.bold.fontFamily,
+                }}
+              >
+                {`${selectedIds.length} ${
+                  selectedType === 'customers'
+                    ? selectedIds?.length > 1
+                      ? 'Customers'
+                      : 'Customer'
+                    : selectedIds?.length > 1
+                    ? 'Team Members'
+                    : 'Team Member'
+                } Selected`}
+              </div>
+            }
+            width={'100%'}
+            right={
+              <Button
+                variant={'gradient'}
+                text={'+ Add'}
+                onPress={onAddMembers}
+                gradientColors={Object.values(theme.gradientButton)}
+                textStyle={[
+                  {
+                    fontFamily: theme.fontConfig.semiBold.fontFamily,
+                    color: '#fff',
+                    fontSize: 15,
+                  },
+                ]}
+                style={{
+                  paddingVertical: 10,
+                  borderRadius: 10,
+                  paddingHorizontal: 15,
+                }}
+                icon={
+                  <Icon
+                    type={'font-awesome'}
+                    name={'arrow-circle-right'}
+                    color={'white'}
+                    size={16}
+                    style={{ marginLeft: 8, marginTop: 3 }}
+                  />
+                }
+                isLoading={addMembersResponse?.isLoading}
+              />
+            }
+          />
+        )}
       </div>
       <SkipModal
         open={skipModal}
@@ -276,59 +338,6 @@ export const AddChannelMembers: React.FC<AddChannelMembersProps> = ({
           setSkipModal(false);
         }}
       />
-      {selectedIds?.length > 0 && (
-        <CustomFooter
-          left={
-            <div
-              style={{
-                color: theme.text.primary,
-                fontFamily: theme.fontConfig.bold.fontFamily,
-              }}
-            >
-              {`${selectedIds.length} ${
-                selectedType === 'customers'
-                  ? selectedIds?.length > 1
-                    ? 'Customers'
-                    : 'Customer'
-                  : selectedIds?.length > 1
-                  ? 'Team Members'
-                  : 'Team Member'
-              } Selected`}
-            </div>
-          }
-          width={'94.7%'}
-          right={
-            <Button
-              variant={'gradient'}
-              text={'+ Add'}
-              onPress={onAddMembers}
-              gradientColors={Object.values(theme.gradientButton)}
-              textStyle={[
-                {
-                  fontFamily: theme.fontConfig.semiBold.fontFamily,
-                  color: '#fff',
-                  fontSize: 15,
-                },
-              ]}
-              style={{
-                paddingVertical: 10,
-                borderRadius: 10,
-                paddingHorizontal: 15,
-              }}
-              icon={
-                <Icon
-                  type={'font-awesome'}
-                  name={'arrow-circle-right'}
-                  color={'white'}
-                  size={16}
-                  style={{ marginLeft: 8, marginTop: 3 }}
-                />
-              }
-              isLoading={addMembersResponse?.isLoading}
-            />
-          }
-        />
-      )}
       <WarningModal
         open={removeMemberModal.open}
         heading={'Warning'}

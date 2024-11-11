@@ -113,6 +113,8 @@ export enum OrderStatus {
   SUBMITTED_BY_CUSTOMER = 'SubmittedByCustomer',
   SUBMITTED = 'Submitted',
   DRAFT = 'Draft',
+  DISPATCHED = 'Dispatched',
+  DELIVERED = 'Delivered',
 }
 
 export enum ClaimStatus {
@@ -155,6 +157,7 @@ export enum AsyncStorageKeys {
   HIDEINTROSCREENS = 'hideIntroScreens',
   GUDIDEDTOURCOMPLETE = 'guidedTourComplete',
   GUIDEDTOURSKIPPED = 'guidedTourSkipped',
+  MAYBELATERPRESSED = 'maybelaterpressed',
 }
 
 export enum EmitterKeys {
@@ -204,6 +207,8 @@ export enum InviteUserType {
   SALES = 'Sales',
   DISTRIBUTOR = 'distributor',
   PRINCIPAL = 'principal',
+  CFA_LOWER = 'cfa',
+  SALES_LOWER = 'sales',
 }
 
 export enum PromotionType {
@@ -228,6 +233,16 @@ export enum FirmDetailsFieldErrors {
   CITY_EMPTY = "City can't be empty.",
   INVALID_CITY = 'Please enter a valid city name.',
   STATE_EMPTY = "State can't be empty.",
+  INVALID_FIRM_NAME = 'Please enter a valid Firm Name.',
+  CUSTOMER_NAME = "Customer Name can't be empty.",
+  CUSTOMER_VALID_NAME = 'Please enter a valid Customer Name.',
+  CUSTOMER_CODE = "Customer Code can't be empty.",
+  CUSTOMER_INVALID_CODE = 'Please enter a valid Customer Code.',
+  PHONE_EMPTY = "Phone Number can't be empty.",
+  PHONE_INVALID = 'Phone Number must contain 10 number.',
+  GST_EMPTY = "GST Number can't be empty.",
+  GST_INVALID = 'Please enter a valid GST Number.',
+  DATE_INVALID = 'Please enter a valid date',
 }
 
 export enum FirmDetailsStatus {
@@ -267,4 +282,39 @@ export enum DiscountType {
 export enum OrderDiscountLevel {
   ITEM = 'item',
   ORDER = 'order',
+}
+
+export enum OrderEditActionType {
+  PRICE = 'price',
+  QUANTITY = 'quantity',
+  DISCOUNT = 'discount',
+  REMAP = 'remap',
+}
+
+export enum SharedIntentActionType {
+  CREATE_ORDER = 'createOrder',
+  UPLOAD_INVOICE = 'uploadInvoice',
+  SEND_IMAGE = 'sendImage',
+}
+
+export const MODAL_TYPES = {
+  ADD_CUSTOMER: 'addcustomer',
+  CFA_DIVISION: 'cfadivision',
+  TEAM_MEMBER: 'teammember',
+  SELECT_MEMBER: 'selectmember',
+  SEND_PRICE: 'sendPrice',
+  SELECT_INSTRUCTION: 'selectInstruction',
+};
+
+export enum VisitActivity {
+  CHECK_IN = 'Check In',
+  ORDER = 'Order Placed',
+  PAYMENT = 'Payment Collected',
+}
+
+export enum ThreadsTab {
+  CUSTOMER = 0,
+  ISSUE = 1,
+  GROUP = 2,
+  CHANNEL = 3,
 }
