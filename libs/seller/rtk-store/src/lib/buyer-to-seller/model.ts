@@ -1,0 +1,27 @@
+export interface ValidateGstInRequest {
+  gstNumber: string;
+  sellerWorkspaceId: string;
+}
+
+export interface ValidateGstInResponse {
+  firm_name: string;
+  address: Address;
+  valid_till: string;
+  gstin_number: string;
+}
+
+export interface Address {
+  bnm: string;
+  st: string;
+  loc: string;
+  bno: string;
+  dst: string;
+  lt: string;
+  locality: string;
+  pncd: string;
+  landMark: string;
+  stcd: string;
+  geocodelvl: string;
+  flno: string;
+  lg: string;
+}

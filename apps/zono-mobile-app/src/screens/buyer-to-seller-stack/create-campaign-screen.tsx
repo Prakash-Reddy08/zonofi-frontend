@@ -14,18 +14,64 @@ import {
   SVGS,
   GradientButton,
 } from '@zonofi/zono-app';
-import { useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { isEmpty } from 'lodash';
+import {
+  getSelectedPrincipalAccount,
+  getWorkspaceId,
+  useAppSelector,
+  useLazyValidateGstInQuery,
+} from '@zonofi/seller-rtk-store';
 
 const IMAGE_SIZE = 198;
 export const CreateCampaignScreen: React.FC<
   BuyerToSellerStackNavProps<'CreateCampaignScreen'>
 > = ({ navigation, route }) => {
   const inputRef = useRef<AnimatedTextInputRef>();
+  const [state, setState] = useState({
+    gstNumber: '',
+    errorMessage: '',
+  });
+
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const sellerWorkspaceId =
+    selectedPrincipal?.principalWorkspaceId || workspaceId;
+
+  const [validateGstInApi, validateGstInApiReponse] =
+    useLazyValidateGstInQuery();
+
   const handleGoBack = () => {
     if (navigation.canGoBack()) {
       navigation.goBack();
     }
   };
+
+  const onValidateGSTPress = () => {
+    if (!isEmpty(state.gstNumber) && state.gstNumber.length === 15) {
+      validateGstInApi({
+        gstNumber: state.gstNumber,
+        sellerWorkspaceId,
+      });
+    } else {
+      setState((prevState) => ({
+        ...prevState,
+        errorMessage: Strings.ENTER_VALID_GSTIN,
+      }));
+    }
+  };
+
+  useEffect(() => {
+    if (validateGstInApiReponse.isSuccess && validateGstInApiReponse.data) {
+    }
+    if (validateGstInApiReponse.isError) {
+      setState((prevState) => ({
+        ...prevState,
+        //@ts-ignore
+        errorMessage: validateGstInApiReponse.error.data?.message?.message,
+      }));
+    }
+  }, [validateGstInApiReponse]);
 
   return (
     <View
@@ -78,21 +124,48 @@ export const CreateCampaignScreen: React.FC<
           //@ts-ignore
           ref={inputRef}
           editable={true}
-          value={''}
+          value={state.gstNumber}
           label={` GSTIN `}
-          onChangeText={(text) => {}}
+          onChangeText={(text) => {
+            setState((prevState) => ({
+              ...prevState,
+              errorMessage: '',
+              gstNumber: text,
+            }));
+          }}
           textInputheight={47}
-          containerStyle={[globalStyles.width100, globalStyles.height47]}
+          containerStyle={[
+            globalStyles.width100,
+            globalStyles.height47,
+            !!state.errorMessage && globalStyles.mB5,
+          ]}
           keyboardType={InputKeyboardType.TEXT}
           labelText={globalStyles.ttHovesMedium15.fontFamily}
-          bordercolor={colors['lightTheme'].textSecondary}
-          labeltextColor={colors['lightTheme'].textSecondary}
+          bordercolor={
+            state.errorMessage
+              ? colors['lightTheme'].red70Opacity
+              : colors['lightTheme'].textSecondary
+          }
+          labeltextColor={
+            state.errorMessage
+              ? colors['lightTheme'].red70Opacity
+              : colors['lightTheme'].textSecondary
+          }
           textFontStyle={globalStyles.ttHovesMedium16}
           autofocus={false}
           requireCount
           maxLength={15}
         />
-
+        {state.errorMessage && (
+          <Text
+            style={[
+              globalStyles.ttHovesMedium14,
+              { color: colors['lightTheme'].red70Opacity },
+            ]}
+          >
+            {state.errorMessage}
+          </Text>
+        )}
         <View
           style={[
             globalStyles.borderWidth1,
@@ -126,11 +199,11 @@ export const CreateCampaignScreen: React.FC<
         ]}
       >
         <GradientButton
-          onPress={() => {}}
-          text={'Validate GSTIN'}
+          onPress={onValidateGSTPress}
+          text={Strings.VALIDATE_GSTIN}
           gradientColor={Object.values(colors.lightTheme.secondaryGradient)}
           disabled={false}
-          isLoading={false}
+          isLoading={validateGstInApiReponse.isLoading}
         />
       </View>
     </View>
