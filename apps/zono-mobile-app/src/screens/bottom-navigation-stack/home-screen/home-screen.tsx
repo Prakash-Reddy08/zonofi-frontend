@@ -62,7 +62,12 @@ export const HomeScreen: React.FC<
 
   const openClockInModal = () => ref.current?.showClockinModal();
 
-  const onBeSellerPress = () => {};
+  const onBeSellerPress = () => {
+    //@ts-ignore
+    navigation.navigate(ZONOAPPROUTES.BUYER_TO_SELLER_STACK, {
+      screen: ZONOAPPROUTES.CREATE_CAMPAIGN__SCREEN,
+    });
+  };
 
   return (
     <View

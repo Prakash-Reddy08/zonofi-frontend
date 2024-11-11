@@ -10,6 +10,7 @@ import {
   Strings,
   Text,
   UpgradeToProCard,
+  ZONOAPPROUTES,
 } from '@zonofi/zono-app';
 import {
   dispatch,
@@ -22,6 +23,7 @@ import {
   updateCampaigns,
   CumulativeCampaignDetails,
 } from '@zonofi/seller-rtk-store';
+import { useNavigation } from '@react-navigation/native';
 
 export const DistributorHome: React.FC = () => {
   const workspace = getWorkspace(store.getState());
@@ -31,6 +33,7 @@ export const DistributorHome: React.FC = () => {
   const [fetchCampaigns, campaignsRes] = useLazyGetCumulativeCampaignsQuery();
   const [fetchAllProducts, allProductsRes] = useGetAllProductsMutation();
   const campaigns = useAppSelector(getCampaigns);
+  const navigation = useNavigation();
 
   const isShowCampaign = React.useMemo(
     () =>
@@ -97,9 +100,16 @@ export const DistributorHome: React.FC = () => {
     });
   }, []);
 
+  const onCreateCampaignPress = () => {
+    //@ts-ignore
+    navigation.navigate(ZONOAPPROUTES.BUYER_TO_SELLER_STACK, {
+      screen: ZONOAPPROUTES.CREATE_CAMPAIGN__SCREEN,
+    });
+  };
+
   return (
     <React.Fragment>
-      <CreateCampaignCard onCreateCampaignPress={() => {}} />
+      <CreateCampaignCard onCreateCampaignPress={onCreateCampaignPress} />
       <CampaignCarouselWidget
         isLoading={campaignsRes.isError || campaignsRes.isFetching}
         isShowCampaign={isShowCampaign}

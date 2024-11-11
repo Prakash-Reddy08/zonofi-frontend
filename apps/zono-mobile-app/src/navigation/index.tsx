@@ -1,8 +1,26 @@
-import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { NavigationContainer } from '@react-navigation/native';
-import { AuthStack } from './auth-stack';
+// External Imports
+import React, { useEffect } from 'react';
+import moment from 'moment-timezone';
 import { Linking } from 'react-native';
+import PubNub from 'pubnub';
+import { NavigationContainer } from '@react-navigation/native';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { BottomSheetModal, BottomSheetModalProvider } from '@gorhom/bottom-sheet';
+import { PubNubProvider } from 'pubnub-react';
+
+// App-Specific Imports
+import { AuthStack } from './auth-stack';
 import { QuickLinksStack } from './quick-links-stack';
+import { CartStack } from './cart-stack';
+import { OrderStack } from './order-stack';
+import { AccountStack } from './account-stack';
+import { SideDrawerStack } from './side-drawer-stack';
+import { ThreadsStack } from './threads-stack';
+import { CustomerStack } from './customer-stack';
+import { SellerActionStack } from './seller-action-stack';
+import { BuyerToSellerStack } from './buyer-to-seller-stack';
+
+// Components and Utilities
 import {
   ConnectivityComponent,
   SharedIntentModal,
@@ -13,9 +31,10 @@ import {
   useNotificationServices,
   useShareIntent,
 } from '@zonofi/zono-app';
-import { CartStack } from './cart-stack';
-import { OrderStack } from './order-stack';
-import { AccountStack } from './account-stack';
+import { SplashScreen } from '../app/SplashScreen';
+import { NotificationEnableScreen } from '../screens';
+
+// Redux and State Management
 import {
   dispatch,
   getIsAuthenticated,
@@ -24,24 +43,14 @@ import {
   updateChannelMemberInvite,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import {
-  BottomSheetModal,
-  BottomSheetModalProvider,
-} from '@gorhom/bottom-sheet';
-import { SplashScreen } from '../app/SplashScreen';
-import { RootStackParamList } from './stack-param-list';
-import { NotificationEnableScreen } from '../screens';
-import { SideDrawerStack } from './side-drawer-stack';
-import { ThreadsStack } from './threads-stack';
-import PubNub from 'pubnub';
-import { PubNubProvider } from 'pubnub-react';
-import React, { useEffect } from 'react';
-import moment from 'moment-timezone';
-import { CustomerStack } from './customer-stack';
-import { SellerActionStack } from './seller-action-stack';
+
+// NewRelic and Common Utility
 import NewRelic from 'newrelic-react-native-agent';
 import { getConfigValue } from '@zonofi/common';
 import { isNull } from 'lodash';
+
+// Stack Param Lists
+import { RootStackParamList } from './stack-param-list';
 
 const RootStack = createNativeStackNavigator<RootStackParamList>();
 
@@ -94,6 +103,10 @@ export const AppNavigator = () => {
       <RootStack.Screen
         name={ZONOAPPROUTES.SELLER_ACTION_STACK}
         component={SellerActionStack}
+      />
+      <RootStack.Screen
+        name={ZONOAPPROUTES.BUYER_TO_SELLER_STACK}
+        component={BuyerToSellerStack}
       />
     </RootStack.Group>
   );

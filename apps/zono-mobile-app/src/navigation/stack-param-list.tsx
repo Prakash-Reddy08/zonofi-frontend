@@ -29,6 +29,7 @@ export type RootStackParamList = {
   CustomerStack: undefined;
   SellerActionStack: undefined;
   NotificationEnableScreen: undefined;
+  BuyerToSellerStack: undefined;
 };
 
 /**
@@ -792,4 +793,33 @@ export type SellerActionStackNavProps<
 > = {
   navigation: NativeStackNavigationProp<SellerActionStackParamList, T>;
   route: RouteProp<SellerActionStackParamList, T>;
+};
+
+/**
+ * @description TypeScript type definition for BuyerToSellerStackParamList.
+ *
+ * Represents the navigation parameter types for the Buyer To Seller Stack in a React Native app.
+ * It defines the available screens with no navigation parameters.
+ *
+ */
+export type BuyerToSellerStackParamList = {
+  CreateCampaignScreen: undefined;
+};
+
+/**
+ * @description
+ * BuyerToSellerStackNavProps
+ * This is to type the navigation props of a react native screen.
+ *
+ * @typeParam T - A generic type parameter that should be a keyof BuyerToSellerStackParamList. It determines the screen for which navigation and route props are defined.
+ *
+ * @property navigation - Represents the navigation prop provided by the React Navigation library for the specified screen.
+ * @property route - Represents the route prop provided by the React Navigation library for the specified screen.
+ *   - The type of the route prop corresponds to the navigation parameters defined in BuyerToSellerStackParamList for the given screen.
+ */
+export type BuyerToSellerStackNavProps<
+  T extends keyof BuyerToSellerStackParamList
+> = {
+  navigation: NativeStackNavigationProp<BuyerToSellerStackParamList, T>;
+  route: RouteProp<BuyerToSellerStackParamList, T>;
 };
