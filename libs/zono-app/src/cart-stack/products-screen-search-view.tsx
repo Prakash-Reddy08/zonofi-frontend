@@ -11,6 +11,8 @@ import {
 import { ProductsInfoCard } from '../quick-links-stack';
 import { ZONOAPPROUTES } from '../constants';
 import { useGetProductsList } from '../hooks';
+import { usePagination } from '../helpers';
+import { isEmpty } from 'lodash';
 
 interface ProductsScreenSearchViewProps {
   navigation?: any;
@@ -24,15 +26,51 @@ export const ProductsScreenSearchView: React.FC<
 > = ({ navigation, route, closeSearch, fromCart = false, screen = '' }) => {
   const searchKey = useAppSelector(getSearchKey);
   const [productsList, setProductsList] = useState<ProductVariants[]>([]);
+  const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
+  const [lastPageNo, setLastPageNo] = useState<number | null>(null);
 
   const { productsResponse } = useGetProductsList({
-    pageNo: 1,
+    pageNo: pageNo,
+    resetPageNo: resetPageNo,
     searchKey,
+    isSearchPaginated: true,
   });
 
   useEffect(() => {
-    setProductsList(productsResponse?.data?.products);
-  }, [productsResponse?.data?.products, screen]);
+    if (
+      !config.loading &&
+      !config.paginatedLoading &&
+      productsResponse.data?.products
+    ) {
+      const currentPageNo = productsResponse?.originalArgs?.params?.pageNo;
+      setProductsList((prevData) => {
+        if (currentPageNo === 1) {
+          return productsResponse.data?.products;
+        } else {
+          if (currentPageNo !== lastPageNo) {
+            return [...prevData, ...productsResponse.data?.products];
+          } else {
+            return prevData;
+          }
+        }
+      });
+      setLastPageNo(Number(currentPageNo));
+    }
+  }, [productsResponse, config]);
+
+  const handleEndReached = () => {
+    if (!isEmpty(productsResponse?.data?.products)) {
+      nextPage();
+    }
+  };
+
+  useEffect(() => {
+    paginate(productsResponse, productsResponse?.data?.products, () => {});
+  }, [productsResponse]);
+
+  // useEffect(() => {
+  //   setProductsList(productsResponse?.data?.products);
+  // }, [productsResponse?.data?.products, screen]);
 
   return (
     <SearchView<ProductVariants>
@@ -40,7 +78,7 @@ export const ProductsScreenSearchView: React.FC<
         fromCart ? RecentSearchTypes.CART : RecentSearchTypes.PRODUCTS
       }
       searchedResponseItems={productsList}
-      isLoading={productsResponse?.isLoading}
+      isLoading={config?.loading}
       recordsFound={productsResponse?.data?.total}
       searchListElement={(item) => (
         <ProductsInfoCard
@@ -66,6 +104,7 @@ export const ProductsScreenSearchView: React.FC<
           screen={screen}
         />
       )}
+      onEndReached={handleEndReached}
     />
   );
 };

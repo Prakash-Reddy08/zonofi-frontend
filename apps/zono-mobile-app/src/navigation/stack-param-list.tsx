@@ -1,7 +1,7 @@
 import { RouteProp } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { FilterInputs, RecentSearchTypes } from '@zonofi/seller-rtk-store';
-import { DateRange, RouteDataType } from '@zonofi/zono-app';
+import { DateRangeInString, RouteDataType } from '@zonofi/zono-app';
 
 /**
  * @description
@@ -118,24 +118,22 @@ export type AuthStackNavProps<T extends keyof AuthStackParamList> = {
 export type BottomNavigationStackParamList = {
   HomeScreen: {
     bottomInsets: number;
-    onPressFeeds?: () => void;
-    onPressPrincipalItem?: () => void;
   };
-  CartScreen: {
+  ThreadsScreen: {
     bottomInsets: number;
   };
-  OrdersScreen: {
-    bottomInsets: number;
-    isThread?: boolean;
-  };
-  ReturnsScreen: {
+  MoreOptionsScreen: {
     bottomInsets: number;
   };
-  MoreOptionsScreen: undefined;
-  QuickLinksStack: {
+  DayBookScreen: {
     bottomInsets: number;
   };
-  ProductsScreen: undefined;
+  PrincipalSelectionScreen: {
+    bottomInsets: number;
+  };
+  OffersScreen: {
+    bottomInsets: number;
+  };
 };
 
 /**
@@ -195,7 +193,7 @@ export type BottomNavigationSalesRepStackParamList = {
   DayBookScreen: {
     bottomInsets: number;
     id?: number;
-    dateRange?: DateRange;
+    dateRange?: DateRangeInString;
   };
   ThreadsScreen: {
     bottomInsets: number;
@@ -503,7 +501,7 @@ export type OrderStackParamList = {
   TrackPODetailsScreen: { id: string };
   ReorderSuccessScreen: { skuCount: string };
   OrderTagAssignScreen: {
-    dateRange: DateRange;
+    dateRange: DateRangeInString;
     appliedFilters: FilterInputs;
   };
 };
@@ -602,11 +600,9 @@ export type AccountStackNavProps<T extends keyof AccountStackParamList> = {
  *
  */
 export type SideDrawerStackParamList = {
+  BottomNavigationStack: undefined;
   AboutScreen: undefined;
   AccountScreen: undefined;
-  ZonoDistributorHomeScreen: undefined;
-  ZonoDistributorBottomNavigationStack: undefined;
-  BottomNavigationSalesRepStack: undefined;
 };
 
 /**

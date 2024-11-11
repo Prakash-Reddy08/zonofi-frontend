@@ -23,7 +23,7 @@ import { colors, globalStyles } from '../styles';
 import { InvoicesBarChart, OrdersBarChart, PaymentBarChart } from './charts';
 import { SalesChartHeader } from './sales-chart-header';
 import {
-  DateRange,
+  DateRangeInString,
   InviteUserType,
   InvoiceChartData,
   OrderChartData,
@@ -32,7 +32,7 @@ import {
 import { Text } from '../common';
 
 interface Props {
-  dateRange: DateRange;
+  dateRange: DateRangeInString;
   isRefetch: boolean;
 }
 

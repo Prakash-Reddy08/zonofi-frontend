@@ -5,6 +5,7 @@ import {
   SchemesSearchCard,
   SchemeAddDrawer,
 } from '@zonofi/commerce-schemes-stack';
+import { findCfaId } from '@zonofi/seller-rtk-store';
 import {
   Button,
   colors,
@@ -189,7 +190,7 @@ export const SchemesScreen: React.FC = () => {
         dispatchFilters:
           Object.keys(appliedFilters)?.length === 0 ? true : false,
         body: {
-          cfaFilter: cfaFilter,
+          cfaFilter: findCfaId(),
           divisionFilter: divisionFilter,
         },
         ...filter,

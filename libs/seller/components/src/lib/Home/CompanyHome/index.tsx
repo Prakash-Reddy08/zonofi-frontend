@@ -25,6 +25,7 @@ import DateList from '../DateList/DateList';
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import { BusinessMetrics } from '../BusinessMetrics/BusinessMetrics';
 import { ZoAICockpit } from '../ZoAiCockpit/ZoAiCockpit';
+import { SegmentAnalysis } from '../SegmentAnalysis/SegmentAnalysis';
 
 export const CompanyHome: React.FC = () => {
   const { theme } = useContext(ThemeContext);
@@ -178,6 +179,7 @@ export const CompanyHome: React.FC = () => {
           <>
             <BusinessMetrics selectedDate={selectedDate} compare={compare} />
             <ZoAICockpit selectedDate={selectedDate} compare={compare} />
+            <SegmentAnalysis selectedDate={selectedDate} compare={compare} />
           </>
         ) : // <div className="company-home-report">
         //   <SalesTeamReport

@@ -34,6 +34,36 @@ export const useErpDataSyncList = () => {
 
   const getStatusTag = (status: ListErpUploadsStatus) => {
     switch (status) {
+      case ListErpUploadsStatus.COLUMN_MAPPING_NOT_FOUND:
+        return (
+          <span
+            style={{
+              padding: '4px 7px',
+              backgroundColor: '#5100C61A',
+              borderRadius: 4,
+              color: '#5100C6',
+              fontSize: 10,
+              ...theme.fontConfig.medium,
+            }}
+          >
+            COLUMN MAPPING NOT FOUND
+          </span>
+        );
+      case ListErpUploadsStatus.COLUMN_MAPPING_FOUND:
+        return (
+          <span
+            style={{
+              padding: '4px 7px',
+              backgroundColor: '#4F9E521A',
+              borderRadius: 4,
+              color: '#4F9E52',
+              fontSize: 10,
+              ...theme.fontConfig.medium,
+            }}
+          >
+            COLUMN MAPPING FOUND
+          </span>
+        );
       case ListErpUploadsStatus.PREPARING:
         return (
           <span

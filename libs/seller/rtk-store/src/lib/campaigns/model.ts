@@ -22,11 +22,24 @@ export interface CampaignItem {
   updatedDate: string;
   code: string;
   name: string;
+  customers: customer[];
   description: string;
   channelId: number;
   productVariants: getProductsDetailsResponse[];
   productVariantAttribute: ProductVariantAttribute;
   assets: campaginAsset[];
+  metric: metric;
+  status: string;
+}
+
+interface customer {
+  createdAt: string;
+  updatedAt: string;
+  campaignId: string;
+  customerId: string;
+  isSent: boolean;
+  id: number;
+  customer: any;
 }
 
 export interface CreateCampaignResponse {
@@ -38,6 +51,13 @@ export interface CreateCampaignResponse {
 export interface CampaignListRequest {
   workspaceId: string;
   sellerWorkspaceId: string;
+  params?: {
+    pageNo?: number;
+    pageSize?: number;
+    searchKeyword?: string;
+    startDate?: string;
+    endDate?: string;
+  };
 }
 
 export interface campaginAsset {
@@ -62,7 +82,21 @@ export interface CampaignListResponse {
   statusCode: number;
   message: string;
   data: CampaignItem[];
+  totalCount: number;
+  startRecord: number;
+  endRecord: number;
 }
+
+ export interface metric {
+  target: number
+  engaged: number
+  id: string
+  impressions: number
+  ordered: number
+  sent: number
+  roi: number
+}
+
 
 export interface CampaignResponse {
   statusCode: number;

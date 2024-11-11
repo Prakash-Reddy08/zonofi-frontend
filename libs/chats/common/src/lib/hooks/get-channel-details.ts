@@ -15,7 +15,6 @@ import {
 import { usePubNub } from 'pubnub-react';
 import { updateLastVisitTimetoken } from '../functions';
 import { useEffect, useState } from 'react';
-import { isUndefined } from 'lodash';
 
 interface GetChannelDetailsProps {
   onSuccess?: (data?: ChannelDetails) => void;

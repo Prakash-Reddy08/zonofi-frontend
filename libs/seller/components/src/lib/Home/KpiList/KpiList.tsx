@@ -4,7 +4,12 @@ import './KpiList.scss';
 import { UserKpis } from '@zonofi/seller-rtk-store';
 
 interface KpiListProps {
-  setKpis: (val: UserKpis[]) => void;
+  setKpis: (
+    kpitList: {
+      kpi_id: string;
+      position: number;
+    }[]
+  ) => void;
   kpiList: UserKpis[];
 }
 
@@ -17,14 +22,16 @@ export const KpiList: React.FC<KpiListProps> = ({ setKpis, kpiList }) => {
       <div className="kpi-list-option-header" style={theme.fontConfig.semiBold}>
         Pinned (Max 8 Metrics)
       </div>
-      {pinnedList.map((item) => (
+      {pinnedList.map((item, index) => (
         <div
           className="kpi-list-option-item"
           onClick={() => {
-            const newKpiList = kpiList?.map((x) => ({
-              kpi_id: x.kpi_id,
-              pinned: x.kpi_id === item.kpi_id ? false : x.pinned,
-            }));
+            const newKpiList = pinnedList
+              ?.filter((i) => i?.kpi_id !== item?.kpi_id)
+              ?.map((x) => ({
+                kpi_id: x.kpi_id,
+                position: x.position,
+              }));
             setKpis(newKpiList);
           }}
         >
@@ -33,7 +40,10 @@ export const KpiList: React.FC<KpiListProps> = ({ setKpis, kpiList }) => {
             alt=""
             className="kpi-list-option-item-icon"
           />
-          <span className="kpi-list-option-item-text" style={theme.fontConfig.regular}>
+          <span
+            className="kpi-list-option-item-text"
+            style={theme.fontConfig.regular}
+          >
             {item.kpi_name}
           </span>
         </div>
@@ -42,15 +52,18 @@ export const KpiList: React.FC<KpiListProps> = ({ setKpis, kpiList }) => {
       <div className="kpi-list-option-header" style={theme.fontConfig.semiBold}>
         Others
       </div>
-      {unPinnedList.map((item) => (
+      {unPinnedList.map((item, index) => (
         <div
           className="kpi-list-option-item"
           onClick={() => {
-            const newKpiList = kpiList?.map((x) => ({
+            const currentKpiList = pinnedList?.map((x) => ({
               kpi_id: x.kpi_id,
-              pinned: x.kpi_id === item.kpi_id ? true : x.pinned,
+              position: x.position,
             }));
-            setKpis(newKpiList);
+            setKpis([
+              ...currentKpiList,
+              { kpi_id: item?.kpi_id, position: pinnedList?.length + 1 },
+            ]);
           }}
         >
           <img
@@ -58,7 +71,10 @@ export const KpiList: React.FC<KpiListProps> = ({ setKpis, kpiList }) => {
             alt=""
             className="kpi-list-option-item-icon"
           />
-          <span className="kpi-list-option-item-text" style={theme.fontConfig.regular}>
+          <span
+            className="kpi-list-option-item-text"
+            style={theme.fontConfig.regular}
+          >
             {item.kpi_name}
           </span>
         </div>

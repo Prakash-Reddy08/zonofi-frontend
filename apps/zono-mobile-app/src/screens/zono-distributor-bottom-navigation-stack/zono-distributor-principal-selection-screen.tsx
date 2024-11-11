@@ -28,11 +28,11 @@ import {
 } from '@zonofi/zono-app';
 import React, { useCallback, useEffect } from 'react';
 import { BackHandler, ScrollView } from 'react-native';
-import { ZonoDistributorBottomNavigationStackNavProps } from '../../navigation';
+import { BottomNavigationStackNavProps } from '../../navigation';
 import { DrawerActions } from '@react-navigation/native';
 
-export const ZonoDistributorPrincipalSelectionScreen: React.FC<
-  ZonoDistributorBottomNavigationStackNavProps<'ZonoDistributorPrincipalSelectionScreen'>
+export const PrincipalSelectionScreen: React.FC<
+  BottomNavigationStackNavProps<'PrincipalSelectionScreen'>
 > = ({ navigation, route }) => {
   const linkedWorkSpaces = useAppSelector(getLinkedWorkspaces);
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);

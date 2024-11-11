@@ -1,0 +1,60 @@
+.segment-analysis-card-root {
+  display: flex;
+  flex-direction: column;
+  min-width: 342px;
+  align-items: center;
+  border: 1px solid #c9ccd680;
+  border-radius: 8px;
+  width: 32.3%;
+  height: 464px;
+  padding-top: 24px;
+  .segment-analysis-card-header {
+    color: #151515;
+    font-size: 14px;
+    line-height: 20px;
+    text-align: center;
+  }
+  .segment-analysis-card-sub-header {
+    color: #151515;
+    font-size: 14px;
+    z-index: 900000;
+    .sub-header-span {
+      color: #32a7e8;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+  }
+}
+
+.border-width-zero {
+  border-right-width: 0px;
+}
+
+.recharts-wrapper {
+  width: 100% !important;
+}
+.recharts-surface {
+  overflow: visible !important;
+}
+
+.rechart-tool-tip {
+  position: absolute;
+  background-color: #fff;
+  border: 1px solid #ccc;
+  padding: 5px;
+  font-size: 12px;
+  border-radius: 5px;
+  pointer-events: none;
+  z-index: 900;
+}
+
+.custom-recharts-wrapper {
+  margin-top: -18.5px;
+}
+
+.segment-analysis-skeleton-loading {
+  display: flex;
+  flex: 1;
+  min-height: 400px;
+  max-width: 430px;
+}

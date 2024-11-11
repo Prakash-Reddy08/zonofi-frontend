@@ -8,7 +8,7 @@ import {
   CheckinSearchModal,
   colors,
   CustomerCheckinCard,
-  DateRange,
+  DateRangeInString,
   EmptyStateView,
   globalStyles,
   Strings,
@@ -28,7 +28,7 @@ export const CustomerCheckinListScreen: React.FC<
 > = ({ navigation }) => {
   // state variable
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
-  const [dateRange, setDateRange] = React.useState<DateRange>({
+  const [dateRange, setDateRange] = React.useState<DateRangeInString>({
     startDate: moment().subtract(7, 'days').toString(),
     endDate: moment().endOf('day').toString(),
   });

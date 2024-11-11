@@ -3,6 +3,7 @@
   flex-direction: column;
   margin: 8px;
   padding: 12px;
+  padding-right: 0px;
   flex: 1;
   overflow: hidden;
   border-radius: 8px;
@@ -31,10 +32,16 @@
     align-items: center;
   }
 
+  &-img-desc {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+  }
+
   &-product-desc {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 2px;
     padding: 12px 0px;
   }
 

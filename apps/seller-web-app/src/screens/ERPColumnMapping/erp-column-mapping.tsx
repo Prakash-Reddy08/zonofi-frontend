@@ -5,7 +5,7 @@ import {
   TableSkeleton,
   ThemeContext,
 } from '@zonofi/shared';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import './erp-column-mapping.scss';
 import { clearAppliedFilter, dispatch } from '@zonofi/seller-rtk-store';
 import { SVGS } from '@zonofi/seller-components';
@@ -16,8 +16,6 @@ import { useErpColumnMapping } from './hooks/use-erp-column-mapping';
 export const ERPColumnMapping: React.FC = () => {
   const { theme } = useContext(ThemeContext);
   const navigate = useNavigate();
-  const [params] = useSearchParams();
-  const erpBatchId = params?.get('batchId');
 
   const {
     listData,
@@ -28,6 +26,12 @@ export const ERPColumnMapping: React.FC = () => {
     setSteps,
     activeStep,
     setActiveStep,
+    isScreenLoading,
+    options,
+    setOptions,
+    columnData,
+    rowData,
+    onSubmit,
   } = useErpColumnMapping();
 
   return (
@@ -47,7 +51,7 @@ export const ERPColumnMapping: React.FC = () => {
           Back
         </div>
         <div>
-          {false ? (
+          {isScreenLoading ? (
             <Skeleton animation="wave" variant="text" width={100} />
           ) : (
             <ScreenStepper steps={steps} activeStep={activeStep} />
@@ -56,19 +60,23 @@ export const ERPColumnMapping: React.FC = () => {
         <div></div>
       </div>
       <div className="erp-column-mapping-body">
-        {false ? (
+        {isScreenLoading ? (
           <TableSkeleton columnCount={5} />
-        ) : false ? (
-          <div className="erp-error-screen">
+        ) : activeStep === 'ERROR' ? (
+          <div className="erp-column-mapping-error-screen">
             <span style={theme.fontConfig.regular}>Something went wrong!</span>
           </div>
         ) : (
           <ColumnMapping
-            onMapColumns={() => {}}
+            onSubmit={onSubmit}
             isMapColumnDisable={false}
             columns={columns}
             listData={listData}
             onSelectValue={onSelectValue}
+            activeMaster={activeStep}
+            options={options}
+            columnData={columnData}
+            rowData={rowData}
           />
         )}
       </div>

@@ -12,6 +12,7 @@ interface ColumnMappingDropDownProps {
   onChange: (val: React.SyntheticEvent<Element, Event>, values: any) => any;
   itemIndex: number;
   onSelect?: (val: React.SyntheticEvent<Element, Event>) => any;
+  error?: boolean;
 }
 
 export const ColumnMappingDropDown: React.FC<ColumnMappingDropDownProps> = ({
@@ -20,6 +21,7 @@ export const ColumnMappingDropDown: React.FC<ColumnMappingDropDownProps> = ({
   onSelect,
   onChange,
   itemIndex,
+  error = false,
 }) => {
   const { theme } = useContext(ThemeContext);
   return (
@@ -49,7 +51,6 @@ export const ColumnMappingDropDown: React.FC<ColumnMappingDropDownProps> = ({
       }}
       value={value}
       onChange={(e, values) => {
-        // console.log('onChange: ', e);
         onChange(e, values);
       }}
       onSelect={(e) => {
@@ -58,6 +59,7 @@ export const ColumnMappingDropDown: React.FC<ColumnMappingDropDownProps> = ({
       renderInput={(params) => (
         <TextField
           {...params}
+          error={error}
           label="Select"
           inputProps={{
             ...params.inputProps,

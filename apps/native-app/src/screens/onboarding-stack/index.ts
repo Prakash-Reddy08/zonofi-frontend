@@ -1,1 +1,0 @@
-export * from './onboarding-swiper-screen/onboarding-swiper-screen'

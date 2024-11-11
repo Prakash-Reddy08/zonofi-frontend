@@ -25,6 +25,7 @@ interface GetProductsRequest {
   productVariantId?: number;
   customerId?: string;
   screen?: string;
+  isSearchPaginated?: boolean;
 }
 
 export const useGetProductsList = (props: GetProductsRequest) => {
@@ -36,6 +37,7 @@ export const useGetProductsList = (props: GetProductsRequest) => {
     resetPageNo,
     productVariantId,
     screen = '',
+    isSearchPaginated = false,
   } = props;
 
   const [fetchProducts, productsResponse] = useGetProductsListMutation();
@@ -139,7 +141,12 @@ export const useGetProductsList = (props: GetProductsRequest) => {
       workspaceId: sellerWorkspaceId || workspaceId,
       body: { searchKey },
       params: {
-        pageNo: 1,
+        ...(isSearchPaginated
+          ? { pageNo: pageNo, pageSize: pageSize }
+          : {
+              pageNo: 1,
+              pageSize: 200,
+            }),
       },
     });
   };
@@ -168,7 +175,12 @@ export const useGetProductsList = (props: GetProductsRequest) => {
   }, [appliedFilters, selectedCategory]);
 
   useEffect(() => {
-    if (searchKey && searchKey?.length > 2) {
+    if (searchKey && isSearchPaginated) resetPageNo && resetPageNo();
+  }, [searchKey]);
+
+  useEffect(() => {
+    // if (searchKey && searchKey?.length > 2) {
+    if (searchKey) {
       getProductsSearch();
     } else {
       getProducts();

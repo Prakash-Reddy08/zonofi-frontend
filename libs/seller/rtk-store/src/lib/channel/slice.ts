@@ -17,6 +17,7 @@ import {
 } from './helpers';
 import { isEmpty, isNull, isUndefined } from 'lodash';
 import { MultiToastType, UnreadMessageCount } from '../helpers';
+import { IssueStatus } from '../thread';
 
 export const COMMUNICATION_FEATURE_KEY = 'commsData';
 
@@ -454,17 +455,17 @@ export const getAllFolders = createSelector(
   (state) => state.folders
 );
 
-export const getCurrentChannel = createSelector(
-  getCommsSliceState,
-  (state) =>
-    ({
-      ...state.channels,
-      ...state.waChannels,
-      ...state.appChannels,
-      ...state.customerThreads,
-      ...state.issueThreads,
-      ...state.groupThreads,
-    }[state.currentChannelId])
+export const getCurrentChannel = createSelector(getCommsSliceState, (state) =>
+  state.currentChannelId !== ''
+    ? {
+        ...state.channels,
+        ...state.waChannels,
+        ...state.appChannels,
+        ...state.customerThreads,
+        ...state.issueThreads,
+        ...state.groupThreads,
+      }[state.currentChannelId]
+    : undefined
 );
 
 export const getActionToastData = createSelector(
@@ -506,10 +507,32 @@ export const getCustomerThreads = createSelector(
   getCommsSliceState,
   (state) => state.customerThreads
 );
-export const getIssueThreads = createSelector(
+
+export const getIssueThreads = createSelector(getCommsSliceState, (state) => {
+  const threads = Object.values(state.issueThreads);
+  const issues = threads.filter(
+    (thread) =>
+      thread.issueStatus !== IssueStatus.CLOSED || (thread.unreadCount || 0) > 0
+  );
+  return issues;
+});
+
+export const getClosedIssueThreads = createSelector(
+  getCommsSliceState,
+  (state) => {
+    const threads = Object.values(state.issueThreads);
+    const issues = threads.filter(
+      (thread) => thread.issueStatus === IssueStatus.CLOSED
+    );
+    return issues;
+  }
+);
+
+export const getAllIssueThreads = createSelector(
   getCommsSliceState,
   (state) => state.issueThreads
 );
+
 export const getGroupThreads = createSelector(
   getCommsSliceState,
   (state) => state.groupThreads

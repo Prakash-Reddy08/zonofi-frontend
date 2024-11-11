@@ -45,7 +45,7 @@
     display: flex;
     flex-wrap: wrap;
     width: 100%;
-    gap: 4px;
+    gap: 14px;
     .align-center {
       align-items: center;
       justify-content: center;
@@ -57,7 +57,6 @@
       flex-direction: column;
       padding: 16px;
       border-radius: 4px;
-      margin-right: 12px;
       background-color: #dcf0fb;
       .kpi-summary-card-header {
         color: #6a6a6a;
@@ -85,39 +84,38 @@
           margin-bottom: 5px;
         }
       }
-      .add-kpi-text{
+      .add-kpi-text {
         font-size: 10px;
         margin-top: 8px;
       }
     }
-  };
+  }
   .zo-ai-analysis {
     display: flex;
     flex-direction: column;
-      .zo-ai-analysis-header {
-        display: flex;
-        align-items: center;
-        .zo-ai-analysis-header-icon {
-          width: 16px;
-          height: 16px;
-          margin-right: 8px;
-        }
+    .zo-ai-analysis-header {
+      display: flex;
+      align-items: center;
+      .zo-ai-analysis-header-icon {
+        width: 16px;
+        height: 16px;
+        margin-right: 8px;
       }
-      .zo-ai-analysis-description {
-        margin-top: 12px;
-        background-color: #F7F8F9;
-        border: 1px solid #C9CCD680;
-        border-radius: 8px;
-        height: 104px;
-        padding: 16px;
-      }
+    }
+    .zo-ai-analysis-description {
+      margin-top: 12px;
+      background-color: #f7f8f9;
+      border: 1px solid #c9ccd680;
+      border-radius: 8px;
+      height: 104px;
+      padding: 16px;
+    }
   }
 }
 
 .select-kpi-right-container {
   display: flex;
   align-items: center;
-  
 }
 
 .select-kpi-label {
@@ -125,7 +123,12 @@
   margin-left: 4px;
 }
 
-.select-kpi{
-  justify-content: space-between!important;
+.select-kpi {
+  justify-content: space-between !important;
 }
 
+.zo-ai-cockpit-skeleton-loading {
+  display: flex;
+  min-width: 200px;
+  min-height: 170px;
+}
