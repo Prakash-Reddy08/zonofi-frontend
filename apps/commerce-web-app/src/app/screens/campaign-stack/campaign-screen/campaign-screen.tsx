@@ -3,6 +3,7 @@ import './campaign-screen.scss';
 import { CustomHeader } from '@zonofi/seller-design-system';
 import {
   AllInclusiveTable,
+  CFA_COMMERCE_APP_ROUTES,
   SHARED_SVGS,
   TableSkeleton,
   ThemeContext,
@@ -13,8 +14,10 @@ import { CustomEllipsis } from '@zonofi/seller-design-system';
 import moment from 'moment';
 import { GetString, KebabMenu } from '@zonofi/ui-components';
 import { EmptyView } from '@zonofi/commerce-design-system';
+import { useNavigate } from 'react-router-dom';
 export const CampaignScreen: React.FC<{}> = () => {
   const { theme } = useContext(ThemeContext);
+  const navigate = useNavigate();
   const {
     columns,
     openDrawer,
@@ -43,8 +46,9 @@ export const CampaignScreen: React.FC<{}> = () => {
             <GetString
               text={item.name}
               fontStyle='semibold'
-              style={{ whiteSpace: 'nowrap' }}
               fontColor=" #32A7E8"
+              style={{ whiteSpace: 'nowrap', cursor:'pointer' }}
+              onClick={()=>navigate(`${CFA_COMMERCE_APP_ROUTES.CAMPAIGN_DETAILS}?id=${item.id}`)}
             />
             <CustomEllipsis
               content={item.description}

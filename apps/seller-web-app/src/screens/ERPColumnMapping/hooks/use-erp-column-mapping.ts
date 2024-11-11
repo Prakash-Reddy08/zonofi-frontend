@@ -3,22 +3,27 @@ import { useEffect, useMemo, useState } from 'react';
 import { ERPDataSyncColumnMappingConfig } from './column-mapping';
 import { data } from './data';
 import {
+  getWorkspace,
   getWorkspaceId,
   useAppSelector,
   useGetErpColumnMappingMutation,
+  useUpdateColumnMappingMutation,
 } from '@zonofi/seller-rtk-store';
-import { useSearchParams } from 'react-router-dom';
-import { camelCase, startCase } from 'lodash';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { camelCase, indexOf, startCase } from 'lodash';
+import { ALL_ROUTES } from '@zonofi/shared';
 
 export interface ListData {
-  id: string;
+  id: number;
   masterColumn: string;
+  masterColumnLabel: string;
   selectedFileColumn: {
     label: string;
     value: string;
   };
   type: string;
   required: boolean;
+  error: boolean;
 }
 
 const codeToMaster = {
@@ -29,11 +34,16 @@ const codeToMaster = {
 };
 
 export const useErpColumnMapping = () => {
+  const navigate = useNavigate();
   const [params] = useSearchParams();
   const erpSyncBatchId = params?.get('erpSyncBatchId');
   const masters = params?.get('masters');
 
   const workspaceId = useAppSelector(getWorkspaceId);
+  const workspaceCode = useAppSelector(getWorkspace)?.code;
+
+  const [steps, setSteps] = useState<string[]>([]);
+  const [activeStep, setActiveStep] = useState<string>();
   const [listData, setListData] = useState<ListData[]>([]);
   const [options, setOptions] = useState<
     {
@@ -41,11 +51,11 @@ export const useErpColumnMapping = () => {
       value: string;
     }[]
   >([]);
-  const [steps, setSteps] = useState<string[]>([]);
-  const [activeStep, setActiveStep] = useState<string>();
 
   const [getErpColumnMappingRequest, getErpColumnMappingResponse] =
     useGetErpColumnMappingMutation();
+  const [updateColumnMappingAPI, updateColumnMappingAPIResponse] =
+    useUpdateColumnMappingMutation();
 
   const columns = useReactTableCell(
     ERPDataSyncColumnMappingConfig,
@@ -81,9 +91,7 @@ export const useErpColumnMapping = () => {
   const rowData = useMemo(() => {
     if (getErpColumnMappingResponse?.isSuccess) {
       return getErpColumnMappingResponse?.data?.fileData?.map((item) => {
-        console.log('item: ', item);
         return columnData?.map((column) => {
-          console.log('column: ', column);
           return item[column];
         });
       });
@@ -91,8 +99,46 @@ export const useErpColumnMapping = () => {
     return [];
   }, [columnData, getErpColumnMappingResponse]);
 
+  const onSubmit = () => {
+    // Check all required fields mapped
+    let requiredFieldsMapped = true;
+    let temp = [...listData];
+
+    temp = temp?.map((i) => {
+      if (i?.required && !i?.selectedFileColumn) {
+        requiredFieldsMapped = false;
+        return { ...i, error: true };
+      }
+      return {
+        ...i,
+        error: false,
+      };
+    });
+
+    // if (!requiredFieldsMapped) {
+    //   setListData(temp);
+    //   return;
+    // }
+
+    const columnMapping = {};
+    listData?.forEach((i) => {
+      if (i?.selectedFileColumn?.value) {
+        columnMapping[i?.masterColumn] = i?.selectedFileColumn?.value;
+      }
+    });
+
+    updateColumnMappingAPI({
+      workspaceId,
+      body: {
+        companyCode: workspaceCode,
+        master: codeToMaster[activeStep],
+        columnMapping: columnMapping,
+      },
+    });
+  };
+
   useEffect(() => {
-    if (activeStep) {
+    if (activeStep && activeStep !== 'ERROR') {
       getErpColumnMappingRequest({
         workspaceId,
         selectedEntity: codeToMaster[activeStep],
@@ -105,10 +151,16 @@ export const useErpColumnMapping = () => {
 
   useEffect(() => {
     if (getErpColumnMappingResponse?.isSuccess) {
-      console.log(
-        'getErpColumnMappingResponse: ',
-        getErpColumnMappingResponse?.data
-      );
+      console.log('getErpColumnMappingResponse: ', getErpColumnMappingResponse);
+      if (
+        !getErpColumnMappingResponse?.data?.fileColumnNames ||
+        !getErpColumnMappingResponse?.data?.masterColumnNames ||
+        // !getErpColumnMappingResponse?.data?.mandatoryColumns ||
+        !getErpColumnMappingResponse?.data?.fileData
+      ) {
+        setActiveStep('ERROR');
+        return;
+      }
       setOptions(() => {
         return getErpColumnMappingResponse?.data?.fileColumnNames?.map(
           (i, index) => {
@@ -119,25 +171,28 @@ export const useErpColumnMapping = () => {
           }
         );
       });
-      if (getErpColumnMappingResponse?.data?.columnMapping) {
-        const columnMapping = Object.keys(
-          getErpColumnMappingResponse?.data?.columnMapping
-        );
+      if (getErpColumnMappingResponse?.data?.masterColumnNames) {
+        const requiredColumns =
+          getErpColumnMappingResponse?.data?.mandatoryColumns?.mandatoryCoulmns;
         setListData(() => {
-          return columnMapping?.map((i, index) => {
-            return {
-              id: index?.toString(),
-              masterColumn: startCase(camelCase(i)),
-              selectedFileColumn: null,
-              type: 'Type: Value - 13 Char',
-              required:
-                getErpColumnMappingResponse?.data?.mandatoryCoulmns?.mandatoryCoulmns?.includes(
-                  i
-                ),
-            };
-          });
+          return getErpColumnMappingResponse?.data?.masterColumnNames?.map(
+            (i, index) => {
+              return {
+                id: index,
+                masterColumn: i,
+                masterColumnLabel: startCase(camelCase(i)),
+                selectedFileColumn: null,
+                type: 'Type: Value - 13 Char',
+                required: requiredColumns?.includes(i),
+                error: false,
+              };
+            }
+          );
         });
       }
+    }
+    if (getErpColumnMappingResponse?.isError) {
+      setActiveStep('ERROR');
     }
   }, [getErpColumnMappingResponse]);
 
@@ -147,6 +202,22 @@ export const useErpColumnMapping = () => {
       setActiveStep(masters?.split(',')?.[0]);
     }
   }, [masters]);
+
+  useEffect(() => {
+    if (updateColumnMappingAPIResponse?.isSuccess) {
+      let isLastStep = false;
+      isLastStep = steps?.indexOf(activeStep) === steps?.length - 1;
+      if (isLastStep) {
+        navigate(ALL_ROUTES.BULK_IMPORTS.path, {
+          state: 'erp',
+        });
+      } else {
+        setActiveStep(steps[steps?.indexOf(activeStep) + 1]);
+      }
+    }
+  }, [updateColumnMappingAPIResponse]);
+
+  console.log('listData: ', listData);
 
   return {
     columns,
@@ -162,5 +233,6 @@ export const useErpColumnMapping = () => {
     setOptions,
     columnData,
     rowData,
+    onSubmit,
   };
 };

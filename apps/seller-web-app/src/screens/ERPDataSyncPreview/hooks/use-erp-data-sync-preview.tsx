@@ -35,14 +35,6 @@ export const useERPDataSyncPreview = () => {
     }
   };
 
-  const onMapColumns = () => {
-    setActiveStep(steps[steps?.indexOf(activeStep) + 1]);
-  };
-
-  const isMapColumnDisable = useMemo(() => {
-    return false;
-  }, []);
-
   const getActiveStep = (activeStep: string) => {
     switch (activeStep) {
       case 'Customers':

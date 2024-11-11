@@ -71,6 +71,7 @@ export interface ListItemsDropDown {
 export interface CustomHeaderProps {
   left: HeaderFeatures[];
   right: HeaderFeatures[];
+  customHeading?: React.JSX.Element;
   heading?: { text: string; fontSize?: number };
   subHeading?: { text: string; fontSize?: number; textColor?: string };
   subHeaderRight?: boolean;
@@ -174,6 +175,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
   customHeight,
   onScheduleOpen,
   SiftScreenType,
+  customHeading,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -617,6 +619,8 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
             multipleKeys={search?.multipleKeys}
             searchKeyboardHandler={search?.searchKeyboardHandler}
           />
+        ) : customHeading ? (
+          customHeading
         ) : (
           left?.map((x, i) => {
             return (

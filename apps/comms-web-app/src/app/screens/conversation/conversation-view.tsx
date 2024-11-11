@@ -435,10 +435,9 @@ export const ConversationView: React.FC<ConversationProps> = ({
                     boxShadow: '0px 4px 8px rgba(0, 0, 0, 0.1)',
                     background: '#FFFFFF',
                     position: 'fixed',
-                    top: '46%',
-                    left: '88%',
-                    transform: 'translate(-50%, -50%)',
-
+                    top: '70px',
+                     
+                    right:'20px',
                     borderRadius: '8px',
 
                     zIndex: 1000,

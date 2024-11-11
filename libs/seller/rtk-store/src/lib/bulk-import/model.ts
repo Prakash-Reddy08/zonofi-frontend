@@ -377,6 +377,8 @@ export enum ListErpUploadsStatus {
   PROCESSING = 'PROCESSING',
   READY_TO_PROCESS = 'READY_TO_PROCESS',
   COMPLETED = 'COMPLETED',
+  COLUMN_MAPPING_FOUND = 'COLUMN_MAPPING_FOUND',
+  COLUMN_MAPPING_NOT_FOUND = 'COLUMN_MAPPING_NOT_FOUND',
 }
 
 export interface ErpUploadBatchDetailsRequest {
@@ -764,6 +766,7 @@ export interface GetErpColumnMappingResponse {
   workspaceId: string;
   master: string;
   erpSystemId: string;
+  masterColumnNames: string[];
   columnMapping:
     | CustomerMasterColumnsForMapping
     | ProductMasterColumnsForMapping
@@ -772,7 +775,7 @@ export interface GetErpColumnMappingResponse {
   isMapped: boolean;
   mappedFields: MappedFields;
   notMappedFields: NotMappedFields;
-  mandatoryCoulmns: MandatoryCoulmns;
+  mandatoryColumns: MandatoryColumns;
   fileColumnNames: string[];
   fileData: any[];
 }
@@ -785,7 +788,7 @@ export interface NotMappedFields {
   notMappedFields: string[];
 }
 
-export interface MandatoryCoulmns {
+export interface MandatoryColumns {
   mandatoryCoulmns: string[];
 }
 
@@ -798,7 +801,7 @@ export interface UpdateColumnMappingRequest {
       | LedgerMasterColumnsForMapping;
     companyCode: string;
     master: string;
-    notMappedFields: string[];
+    notMappedFields?: string[];
   };
   workspaceId: string;
 }

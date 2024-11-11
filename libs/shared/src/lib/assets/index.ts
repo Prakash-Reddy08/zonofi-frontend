@@ -245,6 +245,8 @@ import ResendIcon from './svgs/resend.svg';
 import ZoCoinIcon from './svgs/zo-coin.svg';
 import ListView from './svgs/list-view.svg';
 import GalleryView from './svgs/gallery-view.svg';
+import DownArrowBlue from './svgs/arrow_down-blue.svg';
+import RoiIcon from './svgs/roi-icon.svg';
 import { ReactComponent as CampaignIcon } from './svgs/campaign1.svg';
 import { ReactComponent as ApprovalIcon } from './svgs/approval-icon.svg';
 import { ReactComponent as OutlineWarning } from './svgs/outlined-warning.svg';
@@ -254,12 +256,16 @@ import PinnedIcon from './svgs/pinned.svg';
 import UnPinnedIcon from './svgs/un-pinned.svg';
 import TrendingUpIcon from './svgs/ic-trending-up.svg';
 import TrendingDownIcon from './svgs/ic-trending-down.svg';
+import { ReactComponent as ComboView } from './svgs/combo_view.svg';
+import { ReactComponent as ChartIcon} from './svgs/chart-icon.svg';
 
 export const SHARED_PNGS = {
   DefaultSize: DefaultSize,
 };
 
 export const SHARED_SVGS = {
+  RoiIcon: RoiIcon,
+  DownArrowBlue: DownArrowBlue,
   ListView: ListView,
   GalleryView: GalleryView,
   ZoCoinIcon: ZoCoinIcon,
@@ -509,4 +515,6 @@ export const SHARED_SVGS = {
   UnPinnedIcon,
   TrendingUpIcon,
   TrendingDownIcon,
+  ComboView,
+  ChartIcon
 };

@@ -70,12 +70,14 @@ import {
   SupplyTrackerReportDownloadRequest,
   BusinessSummaryReportResponse,
   BusinessSummaryReportRequest,
-  KpiListResponse,
+  UserKpis,
   KpiListRequest,
   ModifyKpisResponse,
   ModifyKpisRequest,
   KpiDetailsResponse, 
-  KpiDetailsRequest
+  KpiDetailsRequest,
+  SegmentAnalysisRequest,
+  SegmentAnalysisResponse, 
 } from './model';
 import {
   mapDataToInputItems,
@@ -983,29 +985,28 @@ export const reportsApi = Api.injectEndpoints({
     >({
       query(arg) {
         return {
-          url: '/hub/reports/api/v2/business-summary',
+          url: '/hub/reports/api/v2/dashboard/business-summary',
           method: 'POST',
           body: arg,
         };
       },
     }),
 
-    getKpiList: builder.query<KpiListResponse, KpiListRequest>({
+    getKpiList: builder.query<UserKpis[], KpiListRequest>({
       query(arg) {
-        const { userId, ...otherParams } = arg;
         return {
-          url: `/hub/reports/api/v2/kpis/users/${userId}`,
+          url: `/hub/reports/api/v2/dashboard/kpi/users`,
           method: 'GET',
-          params: otherParams,
+          params: arg,
         };
       },
     }),
 
     modifyKpis: builder.mutation<ModifyKpisResponse, ModifyKpisRequest>({
       query(arg) {
-        const { userId, body, ...otherParams } = arg;
+        const { body, ...otherParams } = arg;
         return {
-          url: `/hub/reports/api/v2/kpis/users/${arg.userId}`,
+          url: `/hub/reports/api/v2/dashboard/kpi/users`,
           method: 'POST',
           params: otherParams,
           body,
@@ -1017,16 +1018,23 @@ export const reportsApi = Api.injectEndpoints({
       query(arg) {
         const { body, ...otherParams } = arg;
         return {
-          url: `/hub/reports/api/v2/kpi/details`,
+          url: `/hub/reports/api/v2/dashboard/kpi/details`,
           method: 'POST',
           params: otherParams,
           body,
         };
       },
     }),
-
-
-
+    getSegmentAnalysis: builder.mutation<SegmentAnalysisResponse, SegmentAnalysisRequest>({
+      query(arg) {
+        return {
+          url: `/hub/reports/api/v2/segment-analysis`,
+          method: 'POST',
+          body: arg,
+        };
+      },
+    }),
+    
   }),
 });
 
@@ -1075,4 +1083,5 @@ export const {
   useLazyGetKpiListQuery,
   useModifyKpisMutation,
   useGetKpiDetailsMutation,
+  useGetSegmentAnalysisMutation,
 } = reportsApi;

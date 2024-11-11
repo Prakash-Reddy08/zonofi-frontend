@@ -153,18 +153,23 @@ const HeaderAssignTeamMember: React.FC = () => {
                         gap: 5,
                         justifyContent: 'center',
                         alignContent: 'center',
+                        alignItems: 'center',
+                        color: '#000000',
                       }}
                     >
                       <span style={{ marginTop: 4 }}>
-                        <Avatar
-                          size={20}
+                        <Avatar 
+                          size={32}
+                          
                           cfa={true}
                           title={item?.employeeName}
                         />
                       </span>
 
                       <div>
-                        <span>{item?.employeeName}</span>
+                        <span style={{ fontSize: '14px' }}>
+                          {item?.employeeName}
+                        </span>
                       </div>
                     </div>
                     <AssignTeamMember

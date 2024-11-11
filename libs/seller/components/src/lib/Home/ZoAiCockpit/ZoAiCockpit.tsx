@@ -34,57 +34,6 @@ export const ZoAICockpit: React.FC<ZoAICockpitProps> = ({
     openManageCockpit,
   } = useZoAiCockpit({ selectedDate, compare });
 
-  const kpiDetailsListDummyData = [
-    {
-      kpi_id: '1',
-      kpi_name: 'Avg Order Value',
-      kpi_description: 'dwsd',
-      kpi_value: 346000000,
-      comparision_percent: 454,
-      color_code: 'rgb(253, 247, 188, 0.5)',
-      isAbs: false,
-    },
-    {
-      kpi_id: '2',
-      kpi_name: 'Avg No of Orders/day',
-      kpi_description: 'dwsd',
-      kpi_value: 346000000,
-      comparision_percent: 454,
-      color_code: 'rgb(205, 250, 228, 0.5)',
-      isAbs: false,
-    },
-    {
-      kpi_id: '3',
-      kpi_name: 'Avg No of Orders Pending Invoicing at End of Day',
-      kpi_description: 'dwsd',
-      kpi_value: 346000000,
-      comparision_percent: 454,
-      color_code: 'rgb(249, 213, 254,0.5)',
-      isAbs: false,
-    },
-  ];
-
-  const kpiListDummyData = [
-    { kpi_id: '1', kpi_name: 'Avg Order Value', pinned: true },
-    { kpi_id: '2', kpi_name: 'Avg Num of Orders/ Day', pinned: true },
-    {
-      kpi_id: '3',
-      kpi_name: 'Avg No of Orders pending Invoicing at End of Day',
-      pinned: true,
-    },
-    { kpi_id: '4', kpi_name: 'Avg Items per Order', pinned: false },
-    { kpi_id: '5', kpi_name: 'Avg Order to Invoice TAT', pinned: false },
-    { kpi_id: '6', kpi_name: '%Monthly Repeat Order', pinned: false },
-    { kpi_id: '7', kpi_name: 'Avg % Discount per Invoice', pinned: false },
-    { kpi_id: '8', kpi_name: 'Avg Invoice to Payment TAT', pinned: false },
-    { kpi_id: '9', kpi_name: 'Avg Monthly Orders per Customer', pinned: false },
-    {
-      kpi_id: '10',
-      kpi_name: 'Total num of Items with any Scheme',
-      pinned: false,
-    },
-    { kpi_id: '11', kpi_name: '% of Invoice paid in time', pinned: false },
-  ];
 
   return (
     <div className="zo-ai-cockpit-root">
@@ -148,13 +97,13 @@ export const ZoAICockpit: React.FC<ZoAICockpitProps> = ({
             position={['bottom center']}
             containerStyles={{ borderRadius: 10 }}
             content={
-              <KpiList kpiList={kpiListDummyData} setKpis={modifyKpiList} />
+              <KpiList kpiList={kpiList} setKpis={modifyKpiList} />
             }
           />
         </div>
       </div>
       <div className="zo-ai-cockpit">
-        {kpiDetailsListDummyData?.map((item) => (
+        {kpiDetailsList?.map((item) => (
           <div
             className="kpi-summary-card"
             style={{ backgroundColor: item?.color_code }}
