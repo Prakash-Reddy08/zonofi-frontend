@@ -113,6 +113,8 @@ export enum OrderStatus {
   SUBMITTED_BY_CUSTOMER = 'SubmittedByCustomer',
   SUBMITTED = 'Submitted',
   DRAFT = 'Draft',
+  DISPATCHED = 'Dispatched',
+  DELIVERED = 'Delivered',
 }
 
 export enum ClaimStatus {

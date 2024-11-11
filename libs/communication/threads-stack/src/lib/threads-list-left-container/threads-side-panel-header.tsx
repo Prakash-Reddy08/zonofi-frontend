@@ -37,6 +37,7 @@ import {
   MenuList,
   Paper,
   Popper,
+  Tooltip,
 } from '@mui/material';
 import { getConfigValue } from '@zonofi/common';
 import { AssignTeamMembersThreadsDrawer } from '../assign-team-members-threads-drawer/assign-team-members-threads-drawer';
@@ -372,48 +373,50 @@ export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
 
         {loggedInUserType === 'principal' && (
           <>
-            <Button
-              ref={anchorRef}
-              id="composition-button"
-              aria-controls={open ? 'composition-menu' : undefined}
-              aria-expanded={open ? 'true' : undefined}
-              aria-haspopup="true"
-              onClick={handleToggle}
-              style={{ minWidth: 'unset' }}
-              sx={
-                open
-                  ? {
-                      '&.MuiButton-root:hover': {
+            <Tooltip title="Settings">
+              <Button
+                ref={anchorRef}
+                id="composition-button"
+                aria-controls={open ? 'composition-menu' : undefined}
+                aria-expanded={open ? 'true' : undefined}
+                aria-haspopup="true"
+                onClick={handleToggle}
+                style={{ minWidth: 'unset' }}
+                sx={
+                  open
+                    ? {
+                        '&.MuiButton-root:hover': {
+                          background: '#DCF0FB 0% 0% no-repeat padding-box',
+                        },
                         background: '#DCF0FB 0% 0% no-repeat padding-box',
-                      },
-                      background: '#DCF0FB 0% 0% no-repeat padding-box',
-                      padding: '0px 0px',
+                        padding: '0px 0px',
 
-                      minWidth: '32px',
-                    }
-                  : {
-                      '&.MuiButton-root:hover': {
-                        background: '#DCF0FB 0% 0% no-repeat padding-box',
-                      },
-                      padding: '0px 0px',
-                      minWidth: '32px',
-                    }
-              }
-            >
-              {/* <img
+                        minWidth: '32px',
+                      }
+                    : {
+                        '&.MuiButton-root:hover': {
+                          background: '#DCF0FB 0% 0% no-repeat padding-box',
+                        },
+                        padding: '0px 0px',
+                        minWidth: '32px',
+                      }
+                }
+              >
+                {/* <img
                 src={SHARED_SVGS.KebabMenuIcon2}
                 style={{ width: 30, height: 30 }}
               /> */}
-              <CustomSvg
-                svg={SHARED_SVGS.KebabMenuIcon2}
-                height={30}
-                width={30}
-                colors={{
-                  fill: open ? theme.filter.highlight : theme.filter.text,
-                }}
-              />
-              {/* <MoreVertIcon /> */}
-            </Button>
+                <CustomSvg
+                  svg={SHARED_SVGS.KebabMenuIcon2}
+                  height={30}
+                  width={30}
+                  colors={{
+                    fill: open ? theme.filter.highlight : theme.filter.text,
+                  }}
+                />
+                {/* <MoreVertIcon /> */}
+              </Button>
+            </Tooltip>
             <Popper
               open={open}
               anchorEl={anchorRef.current}
@@ -453,10 +456,11 @@ export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
                           }}
                         >
                           <img
-                            src={SHARED_SVGS.AssignTeamMemberIcon}
+                            src={SHARED_SVGS.AddMember}
                             width={27}
                             height={27}
                             style={{ marginRight: 6 }}
+                            alt="assignTeam"
                           />{' '}
                           Assign Team Members
                         </MenuItem>
@@ -478,6 +482,7 @@ export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
                             width={27}
                             height={27}
                             style={{ marginRight: 6 }}
+                            alt="inviteCustomer"
                           />{' '}
                           Invite Customers
                         </MenuItem>

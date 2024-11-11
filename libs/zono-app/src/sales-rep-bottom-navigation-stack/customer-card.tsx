@@ -108,7 +108,7 @@ export const CustomerCard: React.FC<Props> = ({
       });
     } else {
       // @ts-ignore
-      navigation.navigate(ZONOAPPROUTES.SALES_REP_PRINCIPAL_DETAILS_SCREEN);
+      navigation.navigate(ZONOAPPROUTES.THREAD_SCREEN);
     }
   };
 
@@ -185,8 +185,14 @@ export const CustomerCard: React.FC<Props> = ({
             </View>
           )}
         </View>
-        <View style={[globalStyles.gap2, globalStyles.justifyContentCenter]}>
-          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+        <View
+          style={[
+            globalStyles.gap2,
+            globalStyles.justifyContentCenter,
+            globalStyles.flex95Percent,
+          ]}
+        >
+          <View style={[globalStyles.flexRowAlCenter]}>
             <Text
               style={[
                 globalStyles.ttHovesMedium16,

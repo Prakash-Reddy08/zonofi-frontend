@@ -1,5 +1,5 @@
 import React, { useContext, useEffect, useMemo, useState } from 'react';
-import { ColumnMapping, Customers, Invoices, Products, Ledger } from '../views';
+import { Customers, Invoices, Products, Ledger } from '../views';
 import { MasterEnum, MasterToStepperEnum } from '../model';
 import {
   ErpUploadBatchDetailsResponse,
@@ -16,7 +16,7 @@ export const useERPDataSyncPreview = () => {
   const [params] = useSearchParams();
   const { theme } = useContext(ThemeContext);
   const [steps, setSteps] = useState<string[]>([]);
-  const [activeStep, setActiveStep] = useState<string>();
+  const [activeStep, setActiveStep] = useState<string>('');
   const erpBatchId = params?.get('batchId');
   const erpBatchStatus = params?.get('status') as ListErpUploadsStatus;
 
@@ -35,23 +35,8 @@ export const useERPDataSyncPreview = () => {
     }
   };
 
-  const onMapColumns = () => {
-    setActiveStep(steps[steps?.indexOf(activeStep) + 1]);
-  };
-
-  const isMapColumnDisable = useMemo(() => {
-    return false;
-  }, []);
-
   const getActiveStep = (activeStep: string) => {
     switch (activeStep) {
-      case 'Column Mapping':
-        return (
-          <ColumnMapping
-            onMapColumns={onMapColumns}
-            isMapColumnDisable={isMapColumnDisable}
-          />
-        );
       case 'Customers':
         return (
           <Customers

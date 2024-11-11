@@ -73,6 +73,8 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
   status,
 }) => {
   const { theme } = React.useContext(ThemeContext);
+  const activeIndex =
+    status?.toUpperCase() === 'APPROVED' ? -1 : activeRowInput;
 
   const [sortBy, setSortBy] = useState('');
   const [sortDirection, setSortDirection] = useState('ASC');
@@ -533,7 +535,7 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
       columns={columns}
       data={getRowCellDataMap(data || [])}
       customStyles={{ borderTop: 'none' }}
-      currentActiveIndex={activeRowInput}
+      currentActiveIndex={activeIndex}
       overrideCellWidth={true}
     />
   );

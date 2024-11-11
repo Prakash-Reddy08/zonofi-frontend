@@ -1,0 +1,131 @@
+import { useGetLoggedInUserType } from '@zonofi/seller-rtk-store';
+import { BottomNavigationStackNavProps } from '../../../navigation';
+import React from 'react';
+import { RefreshControl, ScrollView, StatusBar, View } from 'react-native';
+import {
+  colors,
+  DateRangeInDate,
+  DateRangeInString,
+  globalStyles,
+  HomeModalGroup,
+  HomeModalGroupRef,
+  TopHeader,
+  useGetHeaderText,
+  ZONOAPPROUTES,
+} from '@zonofi/zono-app';
+import { DrawerActions } from '@react-navigation/native';
+import { DistributorHome } from './distributor-home';
+import { registerTranslation, en } from 'react-native-paper-dates';
+import { SellerHome } from './seller-home';
+import { SalesHome } from './sales-home';
+import moment from 'moment';
+
+const INITIAL_DATERANGE: DateRangeInDate = {
+  startDate: moment().subtract(7, 'days').toDate(),
+  endDate: moment().endOf('day').toDate(),
+};
+
+export const HomeScreen: React.FC<
+  BottomNavigationStackNavProps<'HomeScreen'>
+> = ({ navigation, route }) => {
+  registerTranslation('en', en);
+  const { bottomInsets = 0 } = route?.params || {};
+  const ref = React.useRef<HomeModalGroupRef>(null);
+  const loggedInUserType = useGetLoggedInUserType();
+  const isBuyer = loggedInUserType === 'distributor';
+  const { headerText, subHeaderText } = useGetHeaderText();
+  const [refreshing, setRefreshing] = React.useState(false);
+  const [dateRange, setDateRange] =
+    React.useState<DateRangeInDate>(INITIAL_DATERANGE);
+
+  const onOpenMenuDrawer = () => {
+    navigation?.dispatch(DrawerActions?.toggleDrawer());
+  };
+
+  const onNavigateToFeeds = () => {
+    // @ts-ignore
+    navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+      screen: ZONOAPPROUTES.FEEDS_SCREEN,
+    });
+  };
+
+  const onRefresh = React.useCallback(() => {
+    setRefreshing(true);
+    setTimeout(() => {
+      setRefreshing(false);
+    }, 2000);
+  }, []);
+
+  const onOpenDatePicker = React.useCallback(() => {
+    ref.current?.showDatePickerModal(true);
+  }, []);
+
+  const openClockInModal = () => ref.current?.showClockinModal();
+
+  return (
+    <View
+      style={[
+        globalStyles.flex1,
+        {
+          backgroundColor: colors['lightTheme'].homeScreen.backgroundColor,
+        },
+      ]}
+    >
+      <StatusBar backgroundColor={colors['lightTheme'].homeScreen.header} />
+      <TopHeader
+        headerText={headerText}
+        subHeaderText={subHeaderText}
+        onOpenMenuDrawer={onOpenMenuDrawer}
+        onNavigateToFeeds={onNavigateToFeeds}
+        onCalendarClick={!isBuyer && onOpenDatePicker}
+      />
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        style={[
+          globalStyles.flex1,
+          globalStyles.pV16,
+          globalStyles.gap16,
+          { backgroundColor: colors['lightTheme'].homeScreen.backgroundColor },
+        ]}
+        contentContainerStyle={[globalStyles.gap16]}
+        keyboardDismissMode="on-drag"
+        keyboardShouldPersistTaps="handled"
+        contentInsetAdjustmentBehavior="always"
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+        }
+      >
+        <HomeScreenContents
+          dateRange={{
+            startDate: moment(dateRange.startDate).toString(),
+            endDate: moment(dateRange.endDate).toString(),
+          }}
+          isRefetch={refreshing}
+          openClockInModal={openClockInModal}
+        />
+        <View
+          style={{ marginBottom: bottomInsets === 0 ? 80 : bottomInsets }}
+        />
+        <HomeModalGroup
+          ref={ref}
+          dateRange={dateRange}
+          setDateRange={setDateRange}
+        />
+      </ScrollView>
+    </View>
+  );
+};
+
+interface HomeScreenContentsProps {
+  dateRange: DateRangeInString;
+  isRefetch: boolean;
+  openClockInModal: () => void;
+}
+
+const HomeScreenContents: React.FC<HomeScreenContentsProps> = (props) => {
+  const loggedInUserType = useGetLoggedInUserType();
+
+  if (loggedInUserType === 'distributor') return <DistributorHome />;
+  if (loggedInUserType === 'sales') return <SalesHome {...props} />;
+  return <SellerHome {...props} />;
+};

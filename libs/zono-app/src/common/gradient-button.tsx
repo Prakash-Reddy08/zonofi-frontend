@@ -20,6 +20,7 @@ interface GradientButtonProps {
   gradientColor?: string[];
   containerStyle?: StyleProp<ViewStyle>;
   textStyle?: StyleProp<TextStyle>;
+  loaderStyle?: StyleProp<ViewStyle>;
 }
 
 export const GradientButton: React.FC<GradientButtonProps> = ({
@@ -38,6 +39,7 @@ export const GradientButton: React.FC<GradientButtonProps> = ({
     globalStyles.ttHovesDemiBold16,
     { color: colors['lightTheme'].textTertiary },
   ],
+  loaderStyle,
 }) => {
   return (
     <TouchableOpacity
@@ -57,6 +59,7 @@ export const GradientButton: React.FC<GradientButtonProps> = ({
           <ActivityIndicator
             size={'small'}
             color={colors['lightTheme'].white}
+            style={loaderStyle}
           />
         ) : (
           <View style={[globalStyles.flexRowAlCenter]}>

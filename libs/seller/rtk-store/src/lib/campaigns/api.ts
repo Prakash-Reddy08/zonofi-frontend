@@ -27,11 +27,11 @@ export const campaginsApi = Api.injectEndpoints({
       },
     }),
     getAllCampaigns: builder.query<CampaignListResponse, CampaignListRequest>({
-      query({ workspaceId, sellerWorkspaceId }) {
+      query({ workspaceId, sellerWorkspaceId, params }) {
         return {
           url: `hub/commerce-v2/campaigns/${workspaceId}`,
           method: 'GET',
-          params: { sellerWorkspaceId, random: Math.random() },
+          params: { ...params, sellerWorkspaceId, random: Math.random() },
         };
       },
     }),
@@ -40,7 +40,7 @@ export const campaginsApi = Api.injectEndpoints({
         return {
           url: `hub/commerce-v2/campaigns/${workspaceId}/${campaignId}`,
           method: 'GET',
-          params: { sellerWorkspaceId, customerId },
+          params: { sellerWorkspaceId, customerId, random: Math.random() },
         };
       },
     }),

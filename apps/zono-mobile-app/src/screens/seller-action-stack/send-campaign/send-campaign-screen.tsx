@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { View } from 'react-native';
 import {
   ACTUAL_HEIGHT,
@@ -22,12 +22,13 @@ import {
   useLazyGetAllCampaignsQuery,
 } from '@zonofi/seller-rtk-store';
 import { SellerActionStackNavProps } from '../../../navigation';
+import { useFocusEffect } from '@react-navigation/native';
 
 export const SendCampaignScreen: React.FC<
   SellerActionStackNavProps<'SendCampaignScreen'>
 > = ({ navigation }) => {
   const channel = getCurrentChannel(store.getState());
-  const selectedPrincipal2 = useAppSelector(getSelectedPrincipalAccount);
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const workspaceId = useAppSelector(getWorkspaceId);
   const { channelName } = channel || {};
 
@@ -35,13 +36,15 @@ export const SendCampaignScreen: React.FC<
 
   const [campaignData, setCampaignData] = useState<CampaignItem[]>();
 
-  useEffect(() => {
-    fetchCampaigns({
-      workspaceId,
-      sellerWorkspaceId:
-        selectedPrincipal2?.principalWorkspaceId || workspaceId,
-    });
-  }, []);
+  useFocusEffect(
+    useCallback(() => {
+      fetchCampaigns({
+        workspaceId,
+        sellerWorkspaceId:
+          selectedPrincipal?.principalWorkspaceId || workspaceId,
+      });
+    }, [workspaceId, selectedPrincipal])
+  );
 
   useEffect(() => {
     if (!campaignsResponse.isLoading && campaignsResponse.data?.data) {
@@ -54,7 +57,14 @@ export const SendCampaignScreen: React.FC<
   };
 
   const onCreateNewCampaign = () => {
+    //@ts-ignore
     navigation.navigate(ZONOAPPROUTES.CREATE_NEW_CAMPAIGN__SCREEN);
+  };
+
+  const onCampaignItemPress = (item: CampaignItem) => {
+    navigation.navigate(ZONOAPPROUTES.CREATE_NEW_CAMPAIGN__SCREEN, {
+      id: item?.id,
+    });
   };
 
   return (
@@ -82,6 +92,7 @@ export const SendCampaignScreen: React.FC<
         <SendCampaignList
           data={campaignData ?? []}
           onCreateCampaign={onCreateNewCampaign}
+          onCampaignItemPress={onCampaignItemPress}
         />
       )}
 

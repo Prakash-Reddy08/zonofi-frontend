@@ -18,7 +18,7 @@ import {
   MappingStatusTag,
   TextPair,
   confirmModalDataCustomer,
-} from '../common';
+} from '@zonofi/seller-components';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { getFormattedAmount } from '@zonofi/common';
 import { useSearchParams } from 'react-router-dom';

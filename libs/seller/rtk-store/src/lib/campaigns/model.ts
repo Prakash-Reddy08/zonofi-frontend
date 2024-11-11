@@ -6,7 +6,6 @@ export interface CreateCampaignRequest {
   body: any;
 }
 
-
 interface MessageBody {
   name: string;
   description: string;
@@ -15,7 +14,7 @@ interface MessageBody {
 interface Message {
   message: string;
   method: string;
-  body: MessageBody
+  body: MessageBody;
 }
 export interface CampaignItem {
   id: string;
@@ -23,6 +22,7 @@ export interface CampaignItem {
   updatedDate: string;
   code: string;
   name: string;
+  customers: customer[];
   description: string;
   channelId: number;
   productVariants: getProductsDetailsResponse[];
@@ -30,15 +30,30 @@ export interface CampaignItem {
   assets: campaginAsset[];
 }
 
+interface customer {
+  createdAt: string;
+  updatedAt: string;
+  campaignId: string;
+  customerId: string;
+  isSent: boolean;
+  id: number;
+  customer: any;
+}
+
 export interface CreateCampaignResponse {
   statusCode: number;
   message: Message | string;
-  data : CampaignItem;
+  data: CampaignItem;
 }
 
 export interface CampaignListRequest {
   workspaceId: string;
   sellerWorkspaceId: string;
+  params?: {
+    pageNo?: number;
+    pageSize?: number;
+    searchKeyword?: string;
+  };
 }
 
 export interface campaginAsset {
@@ -59,11 +74,13 @@ export interface campaginAsset {
   };
 }
 
-
 export interface CampaignListResponse {
   statusCode: number;
   message: string;
   data: CampaignItem[];
+  totalCount: number;
+  startRecord: number;
+  endRecord: number;
 }
 
 export interface CampaignResponse {
@@ -91,7 +108,6 @@ export interface UpdateCampaignRequest {
   sellerWorkspaceId: string;
   body: UpdateCampaignBodyRequest;
 }
-
 
 interface User {
   firstName: string;
@@ -136,11 +152,19 @@ export interface SendChannelCampaignRequest {
     conversation: Conversation;
     chnType: string;
     _v: number;
-    source: string
+    source: string;
   };
   channelId: string;
 }
 
-export interface SendChannelCampaignResponse {
-  
+export interface SendChannelCampaignResponse {}
+
+export interface CampaignType {
+  id: number;
+  title: string;
+  description: string;
+  selected: boolean;
+  first?: boolean;
+  last?: boolean;
+  value: string;
 }

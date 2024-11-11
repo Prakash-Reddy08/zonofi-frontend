@@ -152,7 +152,7 @@ export const AssignTeamMemberDropDown: React.FC = () => {
     includeCustomerGroupAssignments: 1,
     includeWorkspaceMembers: 1,
     searchKey: '',
-    inviteIds: [customerId],
+    inviteId: [customerId],
     includeTeamCustomersMapping: true,
   };
 
@@ -240,7 +240,7 @@ export const AssignTeamMemberDropDown: React.FC = () => {
   return (
     <div style={{ position: 'relative', marginRight: '8px' }}>
       {viewportWidth ? (
-       <Tooltip title="Add Member">
+       <Tooltip title="Assign Member">
        <img
          src={SHARED_SVGS.AddMember}
          style={{ height: 32, width: 32, marginTop: 5, cursor: 'pointer' }}

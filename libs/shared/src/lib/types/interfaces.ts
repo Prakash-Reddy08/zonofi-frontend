@@ -1,6 +1,7 @@
 import { InputKeyboardType } from './enum';
 import { ValidationRule } from '../helpers/function-types';
 import { StyleProp, TextStyle } from 'react-native';
+import { DateFilter } from '../helpers';
 
 export interface ValidationResult {
   error?: string;
@@ -74,4 +75,12 @@ export interface TostMsg {
   toastType: ToastType;
   msg: string;
   title: string;
+}
+
+export interface SelectedReportDate {
+  label: DateFilter;
+  dateTime: {
+    startDate: Date;
+    endDate: Date;
+  };
 }

@@ -81,9 +81,9 @@ export const cfaApi = Api.injectEndpoints({
     getAllLocations: builder.query<CfaResponse, CfaRequest>({
       query(arg) {
         const { workspaceId, ...params } = arg;
-        const queryParams = getQueryParams({...params, sellerWorkspaceId: workspaceId});
+        const queryParams = getQueryParams(params);
         return {
-          url: `hub/orgs/api/cfa/${workspaceId}?${queryParams}`,
+          url: `hub/orgs/api/cfa?sellerWorkspaceId=${workspaceId}&${queryParams}`,
           method: 'GET',
         };
       },
@@ -112,15 +112,19 @@ export const cfaApi = Api.injectEndpoints({
       },
     }),
     getLocationDetailsById: builder.query<
-      { cfa: LocationDetails; status: string; statusCode: number },
-      string
+      // { cfa: LocationDetails; status: string; statusCode: number },
+      Record<'cfa',LocationDetails>,
+      {cfaId: string, workspaceId: string}
     >({
       query(arg) {
         return {
-          url: `fulfillment-location/${arg}`,
+          url: `hub/orgs/api/cfa/${arg.cfaId}?sellerWorkspaceId=${arg.workspaceId}`,
           method: 'GET',
         };
       },
+      transformResponse:(cfaDetails: LocationDetails)=>{
+        return {cfa: cfaDetails}
+      }
     }),
     getAllStates: builder.query<State[], void>({
       query() {
@@ -141,9 +145,8 @@ export const cfaApi = Api.injectEndpoints({
     >({
       query(args) {
         return {
-          url: 'hub/orgs/api/cfa/' + args.workspaceId,
+          url: `hub/orgs/api/cfa?sellerWorkspaceId=${args.workspaceId}`,
           method: 'POST',
-          params: {sellerWorkspaceId: args.workspaceId},
           body: args.body,
         };
       },

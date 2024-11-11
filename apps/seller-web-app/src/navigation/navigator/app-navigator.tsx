@@ -23,6 +23,7 @@ import {
   ERPDataSyncPreview,
   MobileWarningScreen,
   SalesMemberDetailsFromReportScreen,
+  ERPColumnMapping,
 } from '../../screens';
 import {
   dispatch,
@@ -280,17 +281,17 @@ const AppNavigator: React.FC = () => {
       ) : (
         <Routes>
           <Route
-                key={ALL_ROUTES.SALES_TEAM_ACTIVITY_MEMBER_DETAILS.path}
-                path={ALL_ROUTES.SALES_TEAM_ACTIVITY_MEMBER_DETAILS.path}
-                element={
-                  <BaseLayout
-                    component={permissions(
-                      ['product_read'],
-                      SalesMemberDetailsFromReportScreen
-                    )}
-                  />
-                }
+            key={ALL_ROUTES.SALES_TEAM_ACTIVITY_MEMBER_DETAILS.path}
+            path={ALL_ROUTES.SALES_TEAM_ACTIVITY_MEMBER_DETAILS.path}
+            element={
+              <BaseLayout
+                component={permissions(
+                  ['product_read'],
+                  SalesMemberDetailsFromReportScreen
+                )}
               />
+            }
+          />
           {settingsRoutes.map((route) => (
             <Route
               key={route.value}
@@ -420,6 +421,21 @@ const AppNavigator: React.FC = () => {
                     component={permissions(
                       [...ALL_ROUTES.ERP_UPLOAD_BATCH_DETAILS.permissions],
                       ERPDataSyncPreview
+                    )}
+                  />
+                }
+              />
+              <Route
+                key={ALL_ROUTES.ERP_UPLOAD_BATCH_COLUMN_MAPPING.path}
+                path={ALL_ROUTES.ERP_UPLOAD_BATCH_COLUMN_MAPPING.path}
+                element={
+                  <BaseLayout
+                    component={permissions(
+                      [
+                        ...ALL_ROUTES.ERP_UPLOAD_BATCH_COLUMN_MAPPING
+                          .permissions,
+                      ],
+                      ERPColumnMapping
                     )}
                   />
                 }

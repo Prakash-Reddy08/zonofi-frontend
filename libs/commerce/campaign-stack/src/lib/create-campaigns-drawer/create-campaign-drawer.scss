@@ -1,0 +1,169 @@
+.create-campaign-drawer {
+  flex: 1;
+  background-color: #ECF0F4;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+
+  &-campaign-page {
+    display: flex;
+    flex: 1;
+    padding: 16px;
+    overflow: hidden;
+  }
+
+  &-header {
+    display: flex;
+    justify-content: space-between;
+    padding: 16px;
+    background-color: white;
+
+    &-back-icon-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    &-coin-close-btn {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+
+    &-coin {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 12px;
+      border-radius: 50px;
+      border: 1px solid #000000;
+      cursor: pointer;
+    }
+  }
+
+  &-footer {
+    display: flex;
+    justify-content: space-between;
+    padding: 16px;
+    background-color: white;
+  }
+}
+
+.campaign-form {
+
+  &-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 0.5;
+  }
+
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: scroll;
+
+  &-card {
+    flex-direction: column;
+    padding: 16px;
+    background-color: white;
+    display: flex;
+    gap: 8px;
+    border-radius: 12px;
+    border: 1px solid #D9D9D9;
+  }
+
+  &-radio-btn {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 12px;
+    border-radius: 4px;
+    border: 1px solid #32A7E8;
+    background-color: #EBF6FD;
+  }
+
+  &-radio-text {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+}
+
+.campaign-img-upload {
+  position: relative;
+  padding: 40px;
+  display: flex;
+  cursor: pointer;
+  border-radius: 8px;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  background-color: #EBF6FD;
+  border: 1px dashed #7EC8F1;
+}
+
+.campaign-products-list {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  background-color: white;
+  padding-left: 12px;
+
+  &-categories {
+    display: flex;
+    flex-direction: row;
+    height: auto;
+    width: auto;
+    flex-wrap: wrap;
+    max-width: 200px;
+    position: relative;
+    z-index: 0;
+  }
+}
+
+.campaign-customer-list {
+  &-avatar-name {
+    display: flex;
+    gap: 8px;
+  }
+}
+
+.campaign-published-img {
+  width: 100%;
+  height: 100%;
+  padding: 14px 16px;
+  // border: 2px solid;
+  border-radius: 12px;
+  background-color: Green;
+  // border-image-source: linear-gradient(107.76deg, rgba(217, 145, 0, 0.5) 0%, rgba(19, 84, 57, 0.5) 87.78%);
+}
+
+.campaign-mobile-preview {
+  flex: 0.5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  &-msg-template {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 16px;
+    max-width: 204px;
+    overflow-wrap: anywhere;
+    height: max-content;
+    background-color: #FFFFFF;
+    box-shadow: 0px 1px 0.5px #0B141A21;
+    border-radius: 8px 8px 8px 0px;
+  }
+
+  &-img {
+    border-radius: 4px;
+    padding: 50px;
+    background-color: #EBF6FD;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+}

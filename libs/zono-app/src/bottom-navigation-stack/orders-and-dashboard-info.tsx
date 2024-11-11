@@ -1,7 +1,6 @@
 import { View } from 'react-native';
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { LatestInvoiceCard } from './latest-invoice-card';
-import { LatestReturnCard } from './latest-return-card';
 import { Toast } from '../common';
 import { SortDirection } from '../constants';
 import { LatestOrderCard } from './latest-order-card';
@@ -9,15 +8,13 @@ import {
   getLatestReturn,
   getSelectedPrincipalAccount,
   useAppSelector,
-  useGetReturnsMutation,
   useListOrdersMutation,
   useLazyGetInvoiceListQuery,
-  dispatch,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { globalStyles } from '../styles';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import { DateRange } from '../types';
+import { DateRangeInString } from '../types';
 import { getCurrentFinancialYearDates } from '../helpers';
 import { useFocusEffect } from '@react-navigation/native';
 import { InvoiceDownloadModal } from '../quick-links-stack';
@@ -52,7 +49,7 @@ export const OrdersAndDashboardInfo: React.FC<OrdersAndDashboardInfoProps> = ({
 
   const fiscalYear = getCurrentFinancialYearDates(DATE_FORMAT);
 
-  const dateRange: DateRange = {
+  const dateRange: DateRangeInString = {
     startDate: moment().subtract(30, 'days').format().toString(),
     endDate: moment().endOf('day').format().toString(),
   };

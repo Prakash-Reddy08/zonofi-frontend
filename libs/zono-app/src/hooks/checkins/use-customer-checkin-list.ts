@@ -6,10 +6,10 @@ import {
   VisitResponse,
 } from '@zonofi/seller-rtk-store';
 import React from 'react';
-import { DateRange } from '../../types';
+import { DateRangeInString } from '../../types';
 import moment from 'moment';
 interface Params {
-  dateRange: DateRange;
+  dateRange: DateRangeInString;
   isRefetch: boolean;
   customerId?: string;
   teamMemberId?: string;

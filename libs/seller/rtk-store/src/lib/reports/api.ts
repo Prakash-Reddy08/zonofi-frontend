@@ -68,6 +68,16 @@ import {
   PaymentsReportDownloadRequest,
   SalesTeamCheckinReportDownloadRequest,
   SupplyTrackerReportDownloadRequest,
+  BusinessSummaryReportResponse,
+  BusinessSummaryReportRequest,
+  UserKpis,
+  KpiListRequest,
+  ModifyKpisResponse,
+  ModifyKpisRequest,
+  KpiDetailsResponse, 
+  KpiDetailsRequest,
+  SegmentAnalysisRequest,
+  SegmentAnalysisResponse, 
 } from './model';
 import {
   mapDataToInputItems,
@@ -968,6 +978,63 @@ export const reportsApi = Api.injectEndpoints({
         };
       },
     }),
+
+    businessSummaryReport: builder.mutation<
+      BusinessSummaryReportResponse,
+      BusinessSummaryReportRequest
+    >({
+      query(arg) {
+        return {
+          url: '/hub/reports/api/v2/dashboard/business-summary',
+          method: 'POST',
+          body: arg,
+        };
+      },
+    }),
+
+    getKpiList: builder.query<UserKpis[], KpiListRequest>({
+      query(arg) {
+        return {
+          url: `/hub/reports/api/v2/dashboard/kpi/users`,
+          method: 'GET',
+          params: arg,
+        };
+      },
+    }),
+
+    modifyKpis: builder.mutation<ModifyKpisResponse, ModifyKpisRequest>({
+      query(arg) {
+        const { body, ...otherParams } = arg;
+        return {
+          url: `/hub/reports/api/v2/dashboard/kpi/users`,
+          method: 'POST',
+          params: otherParams,
+          body,
+        };
+      },
+    }),
+
+    getKpiDetails: builder.mutation<KpiDetailsResponse, KpiDetailsRequest>({
+      query(arg) {
+        const { body, ...otherParams } = arg;
+        return {
+          url: `/hub/reports/api/v2/dashboard/kpi/details`,
+          method: 'POST',
+          params: otherParams,
+          body,
+        };
+      },
+    }),
+    getSegmentAnalysis: builder.mutation<SegmentAnalysisResponse, SegmentAnalysisRequest>({
+      query(arg) {
+        return {
+          url: `/hub/reports/api/v2/segment-analysis`,
+          method: 'POST',
+          body: arg,
+        };
+      },
+    }),
+    
   }),
 });
 
@@ -1012,4 +1079,9 @@ export const {
   useInvoicesReportDownloadMutation,
   useSalesTeamCheckinDownloadMutation,
   useSupplyTrackerReportDownloadMutation,
+  useBusinessSummaryReportMutation,
+  useLazyGetKpiListQuery,
+  useModifyKpisMutation,
+  useGetKpiDetailsMutation,
+  useGetSegmentAnalysisMutation,
 } = reportsApi;

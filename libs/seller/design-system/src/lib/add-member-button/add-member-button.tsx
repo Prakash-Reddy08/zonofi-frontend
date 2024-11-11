@@ -48,6 +48,8 @@ export const AddMemberButton: React.FC<AddMemberButtonProps> = ({
       customerIds: [customerId],
       teamMemberIds: [teamMemberId],
     });
+    fetchAllList();
+    handlePostAction();
   };
 
   const onRemoveMember = () => {

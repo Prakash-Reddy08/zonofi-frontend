@@ -45,6 +45,8 @@ import {
   InvoiceReportScreen,
   SalesTeamCheckinReportScreen,
   PaymentReportScreen,
+  CampaignScreen,
+  CampaignDetailScreen,
 } from '../../screens';
 import {
   CFA_COMMERCE_APP_ROUTES,
@@ -582,6 +584,24 @@ export const AppNavigator = () => {
         [CFA_COMMERCE_APP_ROUTES.EDIT_PRICE_LIST].map((path) => ({
           path,
           element: permissionWrapper([], EditPriceList),
+        }))
+      )}
+      {useRoutes(
+        [CFA_COMMERCE_APP_ROUTES.CAMPAIGN_LIST].map((path) => ({
+          path,
+          element: permissionWrapper(
+            [],
+            CampaignScreen
+          ),
+        }))
+      )}
+      {useRoutes(
+        [CFA_COMMERCE_APP_ROUTES.CAMPAIGN_DETAILS].map((path) => ({
+          path,
+          element: permissionWrapper(
+            [],
+            CampaignDetailScreen
+          ),
         }))
       )}
     </>
