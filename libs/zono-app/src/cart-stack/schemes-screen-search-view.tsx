@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { SearchView } from '../common';
 import {
   RecentSearchTypes,
@@ -10,6 +10,8 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { SchemesInfoCard } from '../quick-links-stack';
 import { ZONOAPPROUTES } from '../constants';
+import { usePagination } from '../helpers';
+import { isEmpty } from 'lodash';
 
 interface SchemesScreenSearchViewProps {
   navigation: any;
@@ -21,19 +23,48 @@ export const SchemesScreenSearchView: React.FC<
   const [fetchSchemes, fetchSchemesResponse] = useGetAllSchemesMutation();
 
   const searchKey = useAppSelector(getSearchKey);
-
+  const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
+  const [schemesList, setSchemesList] = useState<Scheme[]>([]);
   const { schemesData, totalSchemes } = useGetSchemesList({
     fetchSchemes,
     fetchSchemesResponse,
     pageNo: 1,
-    resetPageNo: () => {},
+    resetPageNo: resetPageNo,
     searchKey: searchKey,
   });
 
+  const handleEndReached = () => {
+    if (isEmpty(fetchSchemesResponse?.data?.promotions)) {
+      nextPage();
+    }
+  };
+
+  useEffect(() => {
+    if (
+      !config.loading &&
+      !config.paginatedLoading &&
+      fetchSchemesResponse?.data
+    ) {
+      if (pageNo === 1) {
+        setSchemesList(schemesData);
+      } else {
+        setSchemesList((prevData) => [...prevData, ...schemesData]);
+      }
+    }
+  }, [schemesData]);
+
+  useEffect(() => {
+    paginate(
+      fetchSchemesResponse,
+      fetchSchemesResponse?.data?.promotions,
+      () => {}
+    );
+  }, [fetchSchemesResponse]);
+
   return (
     <SearchView<Scheme>
-      isLoading={fetchSchemesResponse.isLoading}
-      searchedResponseItems={schemesData}
+      isLoading={config.loading}
+      searchedResponseItems={schemesList}
       recentSearchType={RecentSearchTypes.SCHEMES}
       recordsFound={totalSchemes}
       searchListElement={(item) => (
@@ -47,6 +78,7 @@ export const SchemesScreenSearchView: React.FC<
           schemeItem={item}
         />
       )}
+      onEndReached={handleEndReached}
     />
   );
 };
