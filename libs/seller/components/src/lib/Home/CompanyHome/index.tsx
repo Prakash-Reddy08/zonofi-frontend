@@ -179,7 +179,7 @@ export const CompanyHome: React.FC = () => {
           <>
             <BusinessMetrics selectedDate={selectedDate} compare={compare} />
             <ZoAICockpit selectedDate={selectedDate} compare={compare} />
-            <SegmentAnalysis selectedDate={selectedDate} compare={compare}/>
+            <SegmentAnalysis selectedDate={selectedDate} compare={compare} />
           </>
         ) : // <div className="company-home-report">
         //   <SalesTeamReport
