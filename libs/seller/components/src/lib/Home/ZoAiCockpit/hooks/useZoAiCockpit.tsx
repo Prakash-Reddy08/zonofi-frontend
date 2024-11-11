@@ -28,11 +28,11 @@ export const useZoAiCockpit = ({
   );
   const workspaceId = useAppSelector(getWorkspaceId);
   const userId = useAppSelector(getUserData).id;
-  const [isLoading, setIsLoading] = useState(false);
+  // const [isLoading, setIsLoading] = useState(false);
   const [openManageCockpit, setOpenManageCockpit] = useState(false);
 
   const fetchKpiListApi = () => {
-    setIsLoading(true);
+    // setIsLoading(true);
     fetchKpiList({
       sellerWorkspaceId: workspaceId,
     });
@@ -107,15 +107,16 @@ export const useZoAiCockpit = ({
         '#F5EFCF',
       ];
 
-      const kpiListData: Promise<any>[] =
-        kpiListResponse?.data?.filter(y => y?.pinned)?.map(async (x) => {
+      const kpiListData: Promise<any>[] = kpiListResponse?.data
+        ?.filter((y) => y?.pinned)
+        ?.map(async (x) => {
           const data = await getKpiDetails(x?.kpi_id);
-          console.log('resolvedData44', data)
+          console.log('resolvedData44', data);
           return data;
         });
       const resolvedData = await Promise.all(kpiListData);
-      setIsLoading(false);
-      console.log('resolvedData', resolvedData)
+      // setIsLoading(false);
+      console.log('resolvedData', resolvedData);
       return resolvedData?.map((item, index) => ({
         ...item,
         color_code: hexToRgba(colorCodes?.[index]),
@@ -125,11 +126,19 @@ export const useZoAiCockpit = ({
       }));
     } else {
       if (kpiListResponse?.isError || kpiDetailsResponse?.isError) {
-        setIsLoading(false);
+        // setIsLoading(false);
       }
       return [];
     }
   }, [kpiListResponse]);
+
+  const isLoading = useMemo(() => {
+    return (
+      kpiListResponse?.isLoading ||
+      modifyKpiResponse?.isLoading ||
+      kpiDetailsResponse?.isLoading
+    );
+  }, [kpiListResponse, modifyKpiResponse, kpiDetailsResponse]);
 
   useEffect(() => {
     response.then((resolvedData) => {
