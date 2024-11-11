@@ -128,10 +128,9 @@ const AssignTeamMember: React.FC<AssignTeamMemberProps> = ({
                 }
               >
                 <img
-                  src={SHARED_SVGS?.EyeSvg}
+                  src={SHARED_SVGS?.blackEyeSvg}
                   className="customer-drawer-cfa-division-section-check-box"
                   alt=""
-                
                 />
                 Watcher
               </button>

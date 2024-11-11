@@ -35,6 +35,7 @@ import KebabMenuIcon from './svgs/kabab-menu-icon.svg';
 import CheckBoxGreenSVG from './svgs/checkboxGreen.svg';
 import CheckBoxBlueSVG from './svgs/checkboxBlue.svg';
 import EyeSvg from './svgs/Union.svg';
+import blackEyeSvg from './svgs/blackEye.svg'
 import ChechBoxGreySVG from './svgs/checkboxGrey.svg';
 import { ReactComponent as Notification } from './svgs/Notification.svg';
 import { ReactComponent as ConfigIconSVG } from './svgs/configIcon.svg';
@@ -367,6 +368,7 @@ export const SHARED_SVGS = {
   CheckBoxBlueSVG,
   CheckSvg,
   EyeSvg,
+  blackEyeSvg,
   ChechBoxGreySVG,
   CheckBoxZonoBlue,
   Neutral,
