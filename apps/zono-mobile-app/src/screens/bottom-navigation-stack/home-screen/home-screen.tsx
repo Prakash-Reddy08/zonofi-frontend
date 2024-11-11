@@ -62,6 +62,8 @@ export const HomeScreen: React.FC<
 
   const openClockInModal = () => ref.current?.showClockinModal();
 
+  const onBeSellerPress = () => {};
+
   return (
     <View
       style={[
@@ -78,6 +80,7 @@ export const HomeScreen: React.FC<
         onOpenMenuDrawer={onOpenMenuDrawer}
         onNavigateToFeeds={onNavigateToFeeds}
         onCalendarClick={!isBuyer && onOpenDatePicker}
+        onBeSellerPress={isBuyer && onBeSellerPress}
       />
       <ScrollView
         showsVerticalScrollIndicator={false}

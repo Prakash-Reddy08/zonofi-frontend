@@ -3,6 +3,7 @@ import {
   AsyncStorageKeys,
   CampaignCarouselWidget,
   colors,
+  CreateCampaignCard,
   globalStyles,
   NewProductsWidget,
   storeDataInAsyncStorage,
@@ -98,6 +99,7 @@ export const DistributorHome: React.FC = () => {
 
   return (
     <React.Fragment>
+      <CreateCampaignCard onCreateCampaignPress={() => {}} />
       <CampaignCarouselWidget
         isLoading={campaignsRes.isError || campaignsRes.isFetching}
         isShowCampaign={isShowCampaign}
@@ -110,7 +112,7 @@ export const DistributorHome: React.FC = () => {
             globalStyles.ttHovesBold10,
             globalStyles.lineHeight18,
             globalStyles.letterSpaceOneAndtwoTenth,
-            globalStyles.mB14,
+            // globalStyles.mB14,
             {
               color: colors['lightTheme'].primaryTextBlack,
             },

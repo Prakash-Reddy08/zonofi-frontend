@@ -39,6 +39,7 @@ export const CampaignCarouselWidget: React.FC<CampaignCarouselWidgetProps> = ({
         customerCode: campaign?.customerCode,
       })
     );
+    //@ts-ignore
     navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
       screen: ZONOAPPROUTES.HOME_SCREEN,
     });

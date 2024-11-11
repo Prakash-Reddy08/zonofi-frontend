@@ -293,8 +293,10 @@ import FeedManualOrder from './feeds/feed-manual-order.svg';
 import FeedWhatsappOrder from './feeds/feed-whatsapp-order.svg';
 import LocationBlueXS from './location-blue-xs.svg';
 import UploadImage from './upload-image.svg';
+import BuyerCampaignCard from './buyer-campiagn-card.svg';
 
 export const SVGS = {
+  BuyerCampaignCard: BuyerCampaignCard,
   UploadImage: UploadImage,
   MoneyBag: MoneyBag,
   IconCash: IconCash,
