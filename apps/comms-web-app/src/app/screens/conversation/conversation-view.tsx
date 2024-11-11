@@ -1,5 +1,4 @@
-import React, { useEffect, useMemo, useState, useRef } from 'react';
-import { PopupActions } from 'reactjs-popup/dist/types';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   ChatActionDrawer,
   ForwardMessage,
@@ -56,9 +55,8 @@ import {
   WarningModal,
   colors,
   ResizeImages,
-  CustomPopUp,
+  Tooltip,
 } from '@zonofi/shared';
-import Popup from 'reactjs-popup';
 import { usePubNub } from 'pubnub-react';
 import { AddThreadMembers } from '@zonofi/comms-channels-stack';
 import { useNavigate } from 'react-router-dom';
@@ -69,7 +67,6 @@ import {
   MessageActionType,
   PaymentMessage,
 } from '@zonofi/common';
-import { Tooltip } from '@mui/material';
 import { Toast } from '@zonofi/seller-design-system';
 import './coonverstion-view.scss';
 
@@ -356,7 +353,6 @@ export const ConversationView: React.FC<ConversationProps> = ({
   };
 
   const [assignTeamPop, setAssignTeamPop] = useState(false);
- 
 
   const unreadIssuesCount = useMemo(() => {
     return selectedCustomerIssueThread?.reduce((acc, item) => {
@@ -446,7 +442,6 @@ export const ConversationView: React.FC<ConversationProps> = ({
                     borderRadius: '8px',
 
                     zIndex: 1000,
-                   
                   }}
                 >
                   <div>
@@ -609,6 +604,7 @@ export const ConversationView: React.FC<ConversationProps> = ({
                     <img
                       src={ChatSVGS.Share}
                       className="conversation-header-share-icon"
+                      alt=""
                     />
                   </div>
                 </Tooltip>
@@ -659,17 +655,4 @@ export const ConversationView: React.FC<ConversationProps> = ({
       />
     </>
   );
-};
-const popupStyles = {
-  position: 'fixed',
-  top: '50%',
-  left: '50%',
-  transform: 'translate(-50%, -50%)',
-  width: '300px',
-  padding: '20px',
-  background: '#fff',
-  borderRadius: '8px',
-  boxShadow: '0 4px 8px rgba(0, 0, 0, 0.2)',
-  zIndex: 1000,
-  textAlign: 'center',
 };

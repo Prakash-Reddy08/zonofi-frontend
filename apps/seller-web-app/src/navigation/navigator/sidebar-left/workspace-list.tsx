@@ -24,6 +24,7 @@ import {
   Strings,
   SUPPORT_USER_ROUTES,
   ThemeContext,
+  Tooltip as SharedTooltip,
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { Image, TouchableOpacity } from 'react-native';
@@ -31,7 +32,7 @@ import { useNavigate } from 'react-router-dom';
 import _, { isEmpty } from 'lodash';
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import './side-bar.scss';
-import { Popover, Tooltip as MUIToolTip } from '@mui/material';
+import { Popover } from '@mui/material';
 import { tooltipClasses } from '@mui/material/Tooltip';
 
 export const WorkspaceList: React.FC<{ onOpenFeed: () => void }> = ({
@@ -408,7 +409,7 @@ interface TooltipProps {
 
 const Tooltip: React.FC<TooltipProps> = React.memo(({ title, children }) => {
   return (
-    <MUIToolTip
+    <SharedTooltip
       slotProps={{
         popper: {
           sx: {
@@ -423,6 +424,6 @@ const Tooltip: React.FC<TooltipProps> = React.memo(({ title, children }) => {
       title={title}
     >
       {children}
-    </MUIToolTip>
+    </SharedTooltip>
   );
 });
