@@ -15,6 +15,7 @@ import {
   getIssueThreads,
   getGroupThreads,
   getAppliedThreadsFilter,
+  store,
 } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import { useGetAllChannelsMetaData } from '@zonofi/chats-common';
@@ -49,13 +50,18 @@ export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
     dispatch(upsertChannel(channelMetadata));
   }, [channelMetadata, unReadMessagesCount]);
 
-  const customerThreads = Object.values(useAppSelector(getCustomerThreads));
-  const allIssueThreads = Object.values(useAppSelector(getIssueThreads));
-  const issueThreads = allIssueThreads.filter(
-    (thread) =>
-      thread.issueStatus !== IssueStatus.CLOSED || (thread.unreadCount || 0) > 0
+  const customerThreads = Object.values(getCustomerThreads(store.getState()));
+  const allIssueThreads = Object.values(getIssueThreads(store.getState()));
+  const issueThreads = useMemo(
+    () =>
+      allIssueThreads.filter(
+        (thread) =>
+          thread.issueStatus !== IssueStatus.CLOSED ||
+          (thread.unreadCount || 0) > 0
+      ),
+    [allIssueThreads]
   );
-  const groupThreads = Object.values(useAppSelector(getGroupThreads));
+  const groupThreads = Object.values(getGroupThreads(store.getState()));
   const threadTabNavigationValue = useAppSelector(getThreadTabNavigationValue);
 
   const threadDataMap: Partial<Record<ChannelTypeEnum, ChannelDetails[]>> =

@@ -454,17 +454,17 @@ export const getAllFolders = createSelector(
   (state) => state.folders
 );
 
-export const getCurrentChannel = createSelector(
-  getCommsSliceState,
-  (state) =>
-    ({
-      ...state.channels,
-      ...state.waChannels,
-      ...state.appChannels,
-      ...state.customerThreads,
-      ...state.issueThreads,
-      ...state.groupThreads,
-    }[state.currentChannelId])
+export const getCurrentChannel = createSelector(getCommsSliceState, (state) =>
+  state.currentChannelId !== ''
+    ? {
+        ...state.channels,
+        ...state.waChannels,
+        ...state.appChannels,
+        ...state.customerThreads,
+        ...state.issueThreads,
+        ...state.groupThreads,
+      }[state.currentChannelId]
+    : undefined
 );
 
 export const getActionToastData = createSelector(

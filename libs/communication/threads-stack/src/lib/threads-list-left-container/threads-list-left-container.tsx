@@ -22,21 +22,9 @@ import ThreadsTabNavigator from '../threads-tab-navigator/threads-tab-navigator'
 import './styles.scss';
 import { ThreadArchivedContainer } from '../thread-archived-container/thread-archived-container';
 
-export const ThreadsListLeftContainer: React.FC<{
-  showOrderDrawer: boolean;
-}> = ({ showOrderDrawer }) => {
+export const ThreadsListLeftContainer: React.FC = () => {
   const appliedFilters = useAppSelector(getAppliedThreadsFilter);
-  const issueThreads = Object.values(useAppSelector(getIssueThreads));
-  const threadTabNavigationValue = useAppSelector(getThreadTabNavigationValue);
-
   const [isArchivedShow, setIsArchivedShow] = useState(false);
-
-  const issueThreadArchivedCount = useMemo(
-    () =>
-      issueThreads?.filter((x) => x?.issueStatus === IssueStatus.CLOSED)
-        ?.length,
-    [issueThreads]
-  );
 
   const appliedFiltersCount = useMemo(() => {
     return appliedFilters?.filteredChannels?.length;
@@ -49,19 +37,13 @@ export const ThreadsListLeftContainer: React.FC<{
     };
   }, []);
 
-  useEffect(() => {
-    setIsArchivedShow(false);
-  }, [threadTabNavigationValue]);
-
   return (
     <div
       style={{
         ...globalStyles.displayFlex,
         ...globalStyles.flexColumn,
       }}
-      className={` comms-threads-list-container ${
-        showOrderDrawer ? 'comms-threads-list-container-collapse' : ''
-      } `}
+      className="comms-threads-list-container"
     >
       {isArchivedShow ? (
         <ThreadArchivedContainer
@@ -73,7 +55,7 @@ export const ThreadsListLeftContainer: React.FC<{
       ) : (
         <>
           <ThreadsSidePanelHeader />
-          <ThreadsTabNavigator />
+          <ThreadsTabNavigator onTabPress={() => setIsArchivedShow(false)} />
           {appliedFiltersCount > 0 && (
             <ThreadSidePanelClearFilter
               numOfFilters={appliedFiltersCount}
@@ -87,14 +69,11 @@ export const ThreadsListLeftContainer: React.FC<{
             />
           )}
           <ThreadsSidePanelList isArchivedShow={isArchivedShow} />
-          {threadTabNavigationValue === ChannelTypeEnum.ISSUETHREAD &&
-            issueThreadArchivedCount > 0 && (
-              <ThreadSideArchivedHeader
-                onClickView={() => {
-                  setIsArchivedShow(true);
-                }}
-              />
-            )}
+          <ThreadSideArchivedHeader
+            onClickView={() => {
+              setIsArchivedShow(true);
+            }}
+          />
         </>
       )}
     </div>

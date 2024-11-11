@@ -104,10 +104,6 @@ const AppNavigator: React.FC = () => {
     }))
   );
 
-  const isMobileDevice = () => {
-    return window.matchMedia('(max-width: 767px)').matches;
-  };
-
   const shouldCommerceAppBeRendered = determineShouldCommerceAppBeRendered(
     loggedInUserType,
     location
@@ -180,7 +176,7 @@ const AppNavigator: React.FC = () => {
     return () => {
       document.removeEventListener('keydown', globalKeydownHandler);
     };
-  }, [selectedPrincipalAccount]);
+  }, []);
 
   useEffect(() => {
     dispatch(updateUnreadMessageCount(unreadMessages));
