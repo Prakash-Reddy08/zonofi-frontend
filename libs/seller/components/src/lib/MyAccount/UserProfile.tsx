@@ -1,4 +1,4 @@
-import React, { useContext } from 'react';
+import React, { useContext, useState } from 'react';
 import {
   getUserData,
   useAppSelector,
@@ -16,12 +16,28 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import { ErrorMessage } from './ErrroMessage';
 import { AddressErrorMsg } from './FirmAddress';
 import _ from 'lodash';
+// import { InputText } from '@zonofi/shared';
+// import { InputText } from '../../../../../ui-components/src/lib/Inputs/InputText'
+import { InputText } from '@zonofi/ui-components'
+import { SVGS } from '../Assets';
 
 export interface UserDetails {
   username: string;
   emailId: string;
   contentType?: string;
 }
+
+const getImageIcon = (src: string, marginLeft?: string, size?: string) => {
+  return (
+    <img
+      alt="icon"
+      src={src}
+      width={size || '20px'}
+      height={size || '20px'}
+      style={{ marginLeft: marginLeft || '8px' }}
+    />
+  );
+};
 
 interface UserProfileProps {
   setIsSaveActive: React.Dispatch<React.SetStateAction<boolean>>;
@@ -54,6 +70,7 @@ export const UserProfile: React.FC<UserProfileProps> = ({
 
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+  const [isFocused, setIsFocused] = useState(false);
 
   const sellerId = ['principal', 'cfa'].includes(loggedInUserType)
     ? workspaceData?.id
@@ -61,8 +78,8 @@ export const UserProfile: React.FC<UserProfileProps> = ({
 
   const isEmailDisabled =
     (_.isEmpty(userData.email) || addressErrorMsg?.emailId.isShow) &&
-    userDetailsResponse?.data &&
-    userDetailsResponse?.isSuccess
+      userDetailsResponse?.data &&
+      userDetailsResponse?.isSuccess
       ? false
       : true;
 
@@ -113,12 +130,13 @@ export const UserProfile: React.FC<UserProfileProps> = ({
             marginTop: 12,
             flexWrap: 'wrap',
             width: '100%',
+            gap: 16,
           }}
         >
           <View
-            style={{ flexDirection: 'column', minHeight: 78, maxHeight: 78 }}
+            style={{ flexDirection: 'column', width: '50%', maxWidth: 400 }}
           >
-            <FloatingTextInput
+            {/* <FloatingTextInput
               containerStyle={[
                 styles.inputContainerStyle,
                 {
@@ -154,11 +172,40 @@ export const UserProfile: React.FC<UserProfileProps> = ({
             <ErrorMessage
               message={addressErrorMsg?.userName.msg}
               isShow={addressErrorMsg?.userName.isShow}
-            />
+            /> */}
+            <View style={{ flexDirection: 'column', }}>
+              <InputText
+                name="fullname"
+                title="Full Name"
+                value={userDetails.username}
+                placeholder="Full Name"
+                // startAdornment={getImageIcon(SVGS.InputPlaceHolder)}
+                // endAdornment={getImageIcon(SVGS.InputPlaceHolder)}
+                onFocus={() => setIsFocused(true)}
+                onBlur={() => setIsFocused(false)}
+                inputFieldProps={{
+                  onChange: (e) => {
+                    const newValue = e.target.value.replace(/[^a-zA-Z\s]/g, '');
+                    setIsSaveActive(true);
+                    setUserDetails({
+                      ...userDetails,
+                      username: newValue,
+                    });
+                  },
+                }}
+              // helperText='Help text'
+              // showIcon={true}
+              />
+              <ErrorMessage
+                message={addressErrorMsg?.userName.msg}
+                isShow={addressErrorMsg?.userName.isShow}
+              />
+            </View>
           </View>
 
-          <View style={{ flexDirection: 'column' }}>
-            <FloatingTextInput
+
+          <View style={{ flexDirection: 'column', width: '50%', maxWidth: 400 }}>
+            {/* <FloatingTextInput
               containerStyle={[
                 styles.inputContainerStyle,
                 { borderColor: theme.input.border, marginBottom: 0 },
@@ -194,12 +241,34 @@ export const UserProfile: React.FC<UserProfileProps> = ({
               }}
             >
               This mobile is used for login
-            </Text>
+            </Text> */}
+            <View style={{ flexDirection: 'row', alignItems: 'center', }}>
+              {/* Main input field for the mobile number */}
+              <InputText
+                name="mobileNumber"
+                title="Mobile Number"
+                value={userData?.mobile.slice(3)}
+                placeholder="Mobile Number"
+                startAdornment={
+                  <span style={{ paddingLeft: '8px' }}>
+                    +{userData?.mobile.slice(1, userData?.mobile.length - 10)}
+                  </span>
+                }
+                editable={false}
+                disabled={true}
+                inputFieldProps={{
+                  onChange: () => { }, // No-op function since input is disabled
+                }}
+                onBlur={() => { }}
+                helperText='This mobile is used for login'
+                showIcon={false}
+              />
+            </View>
           </View>
         </View>
-        <View style={{ flexDirection: 'row', minHeight: 76, maxHeight: 76 }}>
-          <View style={{ flexDirection: 'column' }}>
-            <FloatingTextInput
+        <View style={{ flexDirection: 'row', width: '100%', }}>
+          <View style={{ flexDirection: 'column', width: '50%', maxWidth: 400, }}>
+            {/* <FloatingTextInput
               containerStyle={[
                 styles.inputContainerStyle,
                 {
@@ -255,10 +324,155 @@ export const UserProfile: React.FC<UserProfileProps> = ({
               >
                 This email is used for login
               </Text>
+            )} */}
+            <InputText
+              name="emailId"
+              title="Email Id"
+              value={userDetails.emailId}
+              placeholder="Email Id"
+              disabled={isEmailDisabled}
+              editable={!isEmailDisabled}
+              inputFieldProps={{
+                onChange: (e) => {
+                  const newValue = e.target.value;
+                  setAddressErrorMsg({
+                    ...addressErrorMsg,
+                    emailId: { isShow: false, msg: '' },
+                  });
+                  setUserDetails({ ...userDetails, emailId: newValue });
+                },
+              }}
+              helperText={addressErrorMsg?.emailId.isShow
+                ? addressErrorMsg.emailId.msg
+                : 'This email is used for login'}
+              showIcon={false} // Assuming no icon for email field
+              error={addressErrorMsg?.emailId.isShow} // Display error state if needed
+              onBlur={function (val: string): void {
+                throw new Error('Function not implemented.');
+              }} />
+
+            {addressErrorMsg?.emailId.isShow && (
+              <ErrorMessage
+                message={addressErrorMsg.emailId.msg}
+                isShow={addressErrorMsg.emailId.isShow}
+              />
             )}
           </View>
         </View>
       </View>
+      {/* <View
+        style={{
+          width: '100%',
+          height: 1,
+          marginVertical: 20,
+          backgroundColor: theme.enableEdit
+            ? 'rgb(41, 41, 51)'
+            : theme.filter.divider,
+        }}
+      /> */}
+      {/* <div className='myaccount_form'>
+        <div style={{ width: '100%', maxWidth: 816, paddingBottom: 20, }}>
+          <div style={{ display: 'flex', flexFlow: 'wrap', gap: '16px', }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '4', flexShrink: 0, width: 400, }}>
+              <InputText
+              name={'fullname'}
+              title='Full Name'
+              onFocus={() => setIsFocused(true)} // Highlight on focus
+              onBlur={() => setIsFocused(false)} // Remove highlight on blur
+              value='userDetails.username'
+              placeholder="Full Name"
+              startAdornment={getImageIcon(SVGS.InputPlaceHolder)}
+              endAdornment={getImageIcon(SVGS.InputPlaceHolder)}
+              inputFieldProps={{
+                style: {
+                  ...theme.fontConfig.regular,
+                  fontSize: '16px',
+                  color: '#091E42',
+                  padding: '4px 8px',
+                  height: '32px',
+                  // border: `1px solid ${isFocused ? '#3498db' : '#D9D9D9'}`, // Change border color based on focus
+                  outline: 'none', // Prevent default outline
+                  borderRadius: 6,
+                  zIndex: 99,
+                },
+                // onChange: (e) => {
+                //   onChange('userDetails', e.target.value);
+                // },
+              }}
+              textFeildStyleProps={{
+                // height: '60px',
+              }}
+            // helperText='Help Text'
+            />
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '4', flexShrink: 0, width: 400, }}>
+              <InputText
+                name={'mobilenumber'}
+                title='Mobile Number'
+                onFocus={() => setIsFocused(true)} // Highlight on focus
+                onBlur={() => setIsFocused(false)} // Remove highlight on blur
+                // value='FirstName'
+                placeholder="Mobile Number"
+                startAdornment={getImageIcon(SVGS.InputPlaceHolder)}
+                endAdornment={getImageIcon(SVGS.InputPlaceHolder)}
+                inputFieldProps={{
+                  // style: {
+                  //   ...theme.fontConfig.regular,
+                  //   fontSize: '16px',
+                  //   color: '#091E42',
+                  //   padding: '4px 8px',
+                  //   height: '32px',
+                  //   // border: `1px solid ${isFocused ? '#3498db' : '#D9D9D9'}`, // Change border color based on focus
+                  //   outline: 'none', // Prevent default outline
+                  //   borderRadius: 6,
+                  //   zIndex: 99,
+                  // },
+                  // onChange: (e) => {
+                  //   onChange('awbLrDocketNumber', e.target.value);
+                  // },
+                }}
+                textFeildStyleProps={{
+                  // height: '60px',
+                }}
+              // helperText='Help Text'
+              />
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '4', flexShrink: 0, width: 400, }}>
+              <InputText
+                name={'emailid'}
+                title='Email ID'
+                onFocus={() => setIsFocused(true)} // Highlight on focus
+                onBlur={() => setIsFocused(false)} // Remove highlight on blur
+                // value='FirstName'
+                placeholder="Email ID"
+                startAdornment={getImageIcon(SVGS.InputPlaceHolder)}
+                endAdornment={getImageIcon(SVGS.InputPlaceHolder)}
+                inputFieldProps={{
+                  // style: {
+                  //   ...theme.fontConfig.regular,
+                  //   fontSize: '16px',
+                  //   color: '#091E42',
+                  //   padding: '4px 8px',
+                  //   height: '32px',
+                  //   // border: `1px solid ${isFocused ? '#3498db' : '#D9D9D9'}`, // Change border color based on focus
+                  //   outline: 'none', // Prevent default outline
+                  //   borderRadius: 6,
+                  //   zIndex: 99,
+                  // },
+                  // onChange: (e) => {
+                  //   onChange('awbLrDocketNumber', e.target.value);
+                  // },
+                }}
+                textFeildStyleProps={{
+                  // height: '60px',
+                }}
+                helperText='Help Text'
+              />
+            </div>
+          </div>
+        </div>
+
+      </div> */}
       <View
         style={{
           width: '100%',

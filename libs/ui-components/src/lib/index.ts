@@ -7,3 +7,4 @@ export * from './common-ui/get-string';
 export * from './common-ui/getStatus';
 export * from './common-ui/dual-button';
 export * from './common-ui/kebab-menu';
+export * from './Inputs/InputText';
