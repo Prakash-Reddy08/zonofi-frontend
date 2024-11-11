@@ -1,9 +1,10 @@
-import { colors, ThemeContext, Tooltip } from '@zonofi/shared';
+import { colors, Theme, ThemeContext, Tooltip } from '@zonofi/shared';
 import React, { useContext, useState } from 'react';
-import { View, StyleSheet, Text } from 'react-native';
+import { View, Text } from 'react-native';
 import { getToolTipMap } from '../scheme-list/scheme-list';
 import { SVGS } from '@zonofi/commerce-design-system';
 import { Scheme } from '@zonofi/seller-rtk-store';
+import EStyleSheet from 'react-native-extended-stylesheet';
 
 export interface SchemeDrawerHeaderProps {
   closeDrawer: () => void;
@@ -54,7 +55,7 @@ export const SchemeDrawerHeader: React.FC<SchemeDrawerHeaderProps> = ({
         >
           {schemeName}
         </Text>
-        {schemeDetails && getToolTip(schemeDetails)}
+        {schemeDetails && getToolTip(schemeDetails, theme)}
       </View>
       {isHovered ? (
         <img
@@ -77,20 +78,42 @@ export const SchemeDrawerHeader: React.FC<SchemeDrawerHeaderProps> = ({
   );
 };
 
-const getToolTip = (scheme: Scheme) => {
+const getToolTip = (scheme: Scheme, theme: Theme) => {
   const value = getToolTipMap(scheme);
   return (
-    <Tooltip
-      title={value.title}
-      bgColor={value.bgColor}
-      image={value.image}
-      textColor={value.color}
-      text={value.text}
-    />
+    <Tooltip title={value.title}>
+      <div
+        style={{
+          backgroundColor: value.bgColor,
+          display: 'flex',
+          flexDirection: 'row',
+          alignItems: 'center',
+          justifyContent: 'center',
+          borderRadius: 4,
+          paddingRight: 3,
+          paddingLeft: 3,
+          paddingTop: 2,
+          paddingBottom: 2,
+          width: '5vw',
+          gap: 2,
+        }}
+      >
+        <img src={value.image} style={{ height: 16, width: 16 }} alt="" />
+        <p
+          style={{
+            ...theme.fontConfig.regular,
+            fontSize: 10,
+            color: value.color,
+            margin: 0,
+            padding: 0,
+          }}
+        >
+          {value.text}
+        </p>
+      </div>
+    </Tooltip>
   );
 };
-
-import EStyleSheet from 'react-native-extended-stylesheet';
 
 const styles = EStyleSheet.create({
   header: {

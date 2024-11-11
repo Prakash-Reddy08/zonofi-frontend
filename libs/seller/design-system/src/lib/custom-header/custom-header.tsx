@@ -9,6 +9,7 @@ import {
   NewSwitchTabs,
   globalStyles,
   SHARED_SVGS,
+  Tooltip,
 } from '@zonofi/shared';
 import { useContext } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Image } from 'react-native';
@@ -33,7 +34,6 @@ import { Z_SVGS } from '../assets';
 import { CalendarComponent } from '../date-range-calender-view/date-range-calender-view';
 import AddMembersButton from './add-members-button';
 import './custom-header.css';
-import { Tooltip } from '@mui/material';
 import { ColumnFilter } from '../column-filter/column-filter';
 import { Hoverable } from 'react-native-web-hover';
 
