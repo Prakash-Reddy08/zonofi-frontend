@@ -1,0 +1,166 @@
+import React, { useState, useEffect } from 'react';
+import { X, Plus, ChevronRight } from 'lucide-react';
+import { CategorySelector } from './CategorySelector';
+import { TextInput } from './TextInput';
+import { TextArea } from './TextArea';
+import { Product } from '@zonofi/seller-rtk-store';
+import './ProductForm.scss';
+
+interface ProductFormProps {
+  onSubmit: (formData: ProductFormData) => void;
+  onCancel: () => void;
+  isLoading: boolean;
+  existingProduct?: Product;
+  isLoadingProduct: boolean;
+}
+
+interface ProductFormData {
+  title: string;
+  description: string;
+  price: string;
+  sku: string;
+  categories: string[];
+}
+
+const initialFormData: ProductFormData = {
+  title: '',
+  description: '',
+  price: '',
+  sku: '',
+  categories: [],
+};
+
+export const ProductForm: React.FC<ProductFormProps> = ({
+  onSubmit,
+  onCancel,
+  isLoading,
+  existingProduct,
+  isLoadingProduct,
+}) => {
+  const [formData, setFormData] = useState<ProductFormData>(initialFormData);
+
+  useEffect(() => {
+    if (existingProduct) {
+      const variant = existingProduct.productVariants[0];
+      setFormData({
+        title: variant.name,
+        description: variant.shortDescription || '',
+        price: ((variant.price || 0) / 100).toString(),
+        sku: variant.sku,
+        categories:
+          variant.categories?.map((cat) => cat.categoryId.toString()) || [],
+      });
+    }
+  }, [existingProduct]);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    onSubmit(formData);
+  };
+
+  const handleInputChange = (name: string, value: string) => {
+    setFormData((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+  };
+
+  const handleCategoryChange = (categories: string[]) => {
+    setFormData((prev) => ({
+      ...prev,
+      categories,
+    }));
+  };
+
+  if (isLoadingProduct) {
+    return <div>Loading...</div>;
+  }
+
+  return (
+    <>
+      <div className="product-form-header">
+        <h2>{existingProduct ? 'Edit product' : 'Add new product'}</h2>
+        <button className="close-button" onClick={onCancel}>
+          <X size={18} />
+        </button>
+      </div>
+
+      <form onSubmit={handleSubmit} className="product-form">
+        <div className="form-section">
+          <h3>Basic details</h3>
+          <p className="section-description">
+            Fill the below details to create a product.
+          </p>
+
+          <TextInput
+            label="What's the product title?"
+            name="title"
+            value={formData.title}
+            onChange={handleInputChange}
+            required
+          />
+
+          <TextArea
+            label="Add a description"
+            name="description"
+            value={formData.description}
+            onChange={handleInputChange}
+            maxLength={250}
+            helperText="to help buyers understand your product."
+          />
+
+          <div className="form-row">
+            <TextInput
+              label="What's the price?"
+              name="price"
+              value={formData.price}
+              onChange={handleInputChange}
+              type="number"
+              required
+              prefix="₹"
+            />
+
+            <TextInput
+              label="Enter the SKU for your product"
+              name="sku"
+              value={formData.sku}
+              onChange={handleInputChange}
+              required
+            />
+          </div>
+
+          <CategorySelector
+            selectedCategories={formData.categories}
+            onChange={handleCategoryChange}
+          />
+        </div>
+
+        <button type="button" className="other-details-button">
+          <div>
+            <h4>Other details</h4>
+            <p>
+              Click here to enter the product attributes and shipping
+              information
+            </p>
+          </div>
+          <ChevronRight size={20} />
+        </button>
+
+        <div className="form-actions">
+          <button type="button" className="cancel-button" onClick={onCancel}>
+            <X size={18} />
+            Cancel
+          </button>
+          <button type="submit" className="submit-button" disabled={isLoading}>
+            <Plus size={18} />
+            {isLoading
+              ? 'Adding...'
+              : existingProduct
+              ? 'Update Product'
+              : 'Add Product'}
+          </button>
+        </div>
+      </form>
+    </>
+  );
+};
