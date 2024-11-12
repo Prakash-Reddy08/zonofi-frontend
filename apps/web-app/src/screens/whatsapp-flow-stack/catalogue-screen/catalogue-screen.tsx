@@ -128,7 +128,7 @@ export const CatalogueScreen: React.FC = () => {
             {' '}
             Oops!
             <br />
-            No Products Linked to You in This Campaign
+            No Products Found
           </span>
         </div>
       )}

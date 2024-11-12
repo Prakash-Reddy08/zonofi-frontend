@@ -135,6 +135,12 @@ export interface ProductVariant {
   margin: string;
   isActiveForOrderCfaIds: string[];
   salesOrg: null;
+  assets: {
+    filename: string;
+    redirectUrl: string;
+    sequenceNo: number;
+    subType: string;
+  }[];
 }
 
 export interface ProductPromotion {
