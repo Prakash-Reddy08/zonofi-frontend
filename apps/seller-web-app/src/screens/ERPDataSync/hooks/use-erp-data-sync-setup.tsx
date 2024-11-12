@@ -3,6 +3,7 @@ import { Z_PNGS } from '@zonofi/seller-design-system';
 import {
   getWorkspace,
   getWorkspaceId,
+  mastersToCode,
   useAppSelector,
   useErpFileUploadMutation,
 } from '@zonofi/seller-rtk-store';
@@ -15,13 +16,6 @@ import {
 import _ from 'lodash';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-
-const mastersToCode = {
-  PRODUCT_MASTER: 'Product',
-  CUSTOMER_MASTER: 'Customer',
-  INVOICE_INBOUND: 'Invoice',
-  LEDGER_MASTER: 'Ledger',
-};
 
 export const useERPDataSyncSetup = (goToList) => {
   const navigate = useNavigate();
