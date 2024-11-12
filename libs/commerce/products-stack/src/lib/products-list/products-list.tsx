@@ -793,7 +793,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
               2
             )}
           </View>
-        ),
+        ),       
         ptr: (
           // getFormattedAmount((product.PTR ?? 0) / 100),
           <View style={styles.ptsWrapper}>

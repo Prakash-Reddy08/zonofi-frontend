@@ -1,9 +1,10 @@
 import React from 'react';
-import { FlatList } from 'react-native';
+import { ActivityIndicator, FlatList } from 'react-native';
 import { CampaignItem } from '@zonofi/seller-rtk-store';
 import {
   CampaignItemView,
   CampaignListEmptyComponent,
+  colors,
   globalStyles,
 } from '@zonofi/zono-app';
 
@@ -11,6 +12,8 @@ interface SendCampaignListProps {
   data: CampaignItem[];
   onCreateCampaign: () => void;
   onCampaignItemPress: (item: CampaignItem) => void;
+  handleEndReached: () => void;
+  paginatedLoading?: boolean;
 }
 
 export const SendCampaignList: React.FC<SendCampaignListProps> = (props) => {
@@ -18,6 +21,8 @@ export const SendCampaignList: React.FC<SendCampaignListProps> = (props) => {
     data: CampaignData,
     onCreateCampaign = () => {},
     onCampaignItemPress = () => {},
+    handleEndReached = () => {},
+    paginatedLoading,
   } = props;
 
   return (
@@ -33,7 +38,7 @@ export const SendCampaignList: React.FC<SendCampaignListProps> = (props) => {
       keyExtractor={(_, index) => `${index}`}
       contentContainerStyle={[
         globalStyles.pT16,
-        globalStyles.pB80,
+        globalStyles.pB100,
         CampaignData.length === 0 && { flexGrow: 1 },
       ]}
       showsVerticalScrollIndicator={false}
@@ -42,6 +47,16 @@ export const SendCampaignList: React.FC<SendCampaignListProps> = (props) => {
           <CampaignListEmptyComponent onCreateCampaign={onCreateCampaign} />
         );
       }}
+      onEndReached={handleEndReached}
+      onEndReachedThreshold={0.2}
+      ListFooterComponent={
+        paginatedLoading ? (
+          <ActivityIndicator
+            size={'large'}
+            color={colors['lightTheme'].black}
+          />
+        ) : null
+      }
     />
   );
 };

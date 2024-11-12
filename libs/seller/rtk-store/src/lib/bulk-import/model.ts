@@ -369,6 +369,12 @@ export interface ListErpUploadsResponseRecord {
   successfulRecords: string;
   failedRecords: string;
   status: ListErpUploadsStatus;
+  columnMappingDetails: ColumnMappingDetails;
+}
+
+export interface ColumnMappingDetails {
+  mastersWithColumnMapping: any[];
+  mastersWithNoColumnMapping: string[];
 }
 
 export enum ListErpUploadsStatus {
@@ -379,6 +385,7 @@ export enum ListErpUploadsStatus {
   COMPLETED = 'COMPLETED',
   COLUMN_MAPPING_FOUND = 'COLUMN_MAPPING_FOUND',
   COLUMN_MAPPING_NOT_FOUND = 'COLUMN_MAPPING_NOT_FOUND',
+  FAILED = 'FAILED',
 }
 
 export interface ErpUploadBatchDetailsRequest {
@@ -789,7 +796,7 @@ export interface NotMappedFields {
 }
 
 export interface MandatoryColumns {
-  mandatoryCoulmns: string[];
+  mandatoryColumns: string[];
 }
 
 export interface UpdateColumnMappingRequest {
@@ -803,5 +810,22 @@ export interface UpdateColumnMappingRequest {
     master: string;
     notMappedFields?: string[];
   };
+  params: {
+    erpSyncBatchId: string;
+  };
   workspaceId: string;
 }
+
+export const codeToMaster = {
+  Product: 'PRODUCT_MASTER',
+  Customer: 'CUSTOMER_MASTER',
+  Invoice: 'INVOICE_INBOUND',
+  Ledger: 'LEDGER_DETAILS',
+};
+
+export const mastersToCode = {
+  PRODUCT_MASTER: 'Product',
+  CUSTOMER_MASTER: 'Customer',
+  INVOICE_INBOUND: 'Invoice',
+  LEDGER_DETAILS: 'Ledger',
+};

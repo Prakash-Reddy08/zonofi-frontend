@@ -191,6 +191,7 @@ export const bulkImportApi = Api.injectEndpoints({
           url: `mdm-integration/erp-columns-mapping/erps/CUSTOM/workspaces/${arg?.workspaceId}`,
           method: 'POST',
           body: arg?.body,
+          params: arg?.params,
         };
       },
     }),

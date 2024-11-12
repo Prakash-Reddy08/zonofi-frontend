@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import {
   ACTUAL_HEIGHT,
@@ -11,6 +11,7 @@ import {
   ZONOAPPROUTES,
   colors,
   globalStyles,
+  usePagination,
 } from '@zonofi/zono-app';
 import {
   CampaignItem,
@@ -22,7 +23,7 @@ import {
   useLazyGetAllCampaignsQuery,
 } from '@zonofi/seller-rtk-store';
 import { SellerActionStackNavProps } from '../../../navigation';
-import { useFocusEffect } from '@react-navigation/native';
+import { isEmpty } from 'lodash';
 
 export const SendCampaignScreen: React.FC<
   SellerActionStackNavProps<'SendCampaignScreen'>
@@ -32,28 +33,63 @@ export const SendCampaignScreen: React.FC<
   const workspaceId = useAppSelector(getWorkspaceId);
   const { channelName } = channel || {};
 
+  const { paginate, config, pageNo, nextPage, resetPageNo } = usePagination();
   const [fetchCampaigns, campaignsResponse] = useLazyGetAllCampaignsQuery();
 
-  const [campaignData, setCampaignData] = useState<CampaignItem[]>();
-
-  useFocusEffect(
-    useCallback(() => {
-      fetchCampaigns({
-        workspaceId,
-        sellerWorkspaceId:
-          selectedPrincipal?.principalWorkspaceId || workspaceId,
-      });
-    }, [workspaceId, selectedPrincipal])
-  );
-
-  useEffect(() => {
-    if (!campaignsResponse.isLoading && campaignsResponse.data?.data) {
-      setCampaignData(campaignsResponse.data?.data);
-    }
-  }, [campaignsResponse]);
+  const [campaignData, setCampaignData] = useState<CampaignItem[]>([]);
+  const [lastPageNo, setLastPageNo] = useState<number | undefined>(undefined);
 
   const handleGoBack = () => {
     navigation.canGoBack() && navigation.goBack();
+  };
+
+  useEffect(() => {
+    fetchCampaigns({
+      workspaceId,
+      sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
+      params: {
+        pageNo: pageNo,
+        pageSize: 20,
+      },
+    });
+  }, [workspaceId, selectedPrincipal, pageNo]);
+
+  useEffect(() => {
+    resetPageNo();
+  }, []);
+
+  useEffect(() => {
+    paginate(campaignsResponse, campaignsResponse.data?.data, () => {});
+  }, [campaignsResponse]);
+
+  useEffect(() => {
+    if (
+      !config.loading &&
+      !config.paginatedLoading &&
+      !campaignsResponse.isFetching &&
+      campaignsResponse.data?.data
+    ) {
+      const currentPageNo = campaignsResponse?.originalArgs?.params?.pageNo;
+
+      setCampaignData((prevData) => {
+        if (currentPageNo === 1) {
+          return campaignsResponse.data?.data ?? [];
+        } else {
+          if (currentPageNo !== lastPageNo) {
+            return [...prevData, ...(campaignsResponse.data?.data ?? [])];
+          } else {
+            return prevData;
+          }
+        }
+      });
+      setLastPageNo(currentPageNo);
+    }
+  }, [campaignsResponse, config]);
+
+  const handleEndReached = () => {
+    if (!isEmpty(campaignsResponse.data?.data)) {
+      nextPage();
+    }
   };
 
   const onCreateNewCampaign = () => {
@@ -82,7 +118,7 @@ export const SendCampaignScreen: React.FC<
         subHeaderTextWidth={ACTUAL_WIDTH * 0.8}
         truncateText={false}
       />
-      {campaignsResponse.isLoading ? (
+      {pageNo === 1 && config.loading ? (
         <ListShimmerLoader
           paddingTop={10}
           height={ACTUAL_HEIGHT * 0.12}
@@ -93,6 +129,8 @@ export const SendCampaignScreen: React.FC<
           data={campaignData ?? []}
           onCreateCampaign={onCreateNewCampaign}
           onCampaignItemPress={onCampaignItemPress}
+          handleEndReached={handleEndReached}
+          paginatedLoading={config.paginatedLoading}
         />
       )}
 

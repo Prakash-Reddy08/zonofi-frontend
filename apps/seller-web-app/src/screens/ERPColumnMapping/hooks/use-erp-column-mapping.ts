@@ -1,8 +1,8 @@
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { useEffect, useMemo, useState } from 'react';
 import { ERPDataSyncColumnMappingConfig } from './column-mapping';
-import { data } from './data';
 import {
+  codeToMaster,
   getWorkspace,
   getWorkspaceId,
   useAppSelector,
@@ -25,13 +25,6 @@ export interface ListData {
   required: boolean;
   error: boolean;
 }
-
-const codeToMaster = {
-  Product: 'PRODUCT_MASTER',
-  Customer: 'CUSTOMER_MASTER',
-  Invoice: 'INVOICE_MASTER',
-  Ledger: 'LEDGER_MASTER',
-};
 
 export const useErpColumnMapping = () => {
   const navigate = useNavigate();
@@ -115,10 +108,10 @@ export const useErpColumnMapping = () => {
       };
     });
 
-    // if (!requiredFieldsMapped) {
-    //   setListData(temp);
-    //   return;
-    // }
+    if (!requiredFieldsMapped) {
+      setListData(temp);
+      return;
+    }
 
     const columnMapping = {};
     listData?.forEach((i) => {
@@ -129,6 +122,9 @@ export const useErpColumnMapping = () => {
 
     updateColumnMappingAPI({
       workspaceId,
+      params: {
+        erpSyncBatchId: erpSyncBatchId,
+      },
       body: {
         companyCode: workspaceCode,
         master: codeToMaster[activeStep],
@@ -173,7 +169,7 @@ export const useErpColumnMapping = () => {
       });
       if (getErpColumnMappingResponse?.data?.masterColumnNames) {
         const requiredColumns =
-          getErpColumnMappingResponse?.data?.mandatoryColumns?.mandatoryCoulmns;
+          getErpColumnMappingResponse?.data?.mandatoryColumns?.mandatoryColumns;
         setListData(() => {
           return getErpColumnMappingResponse?.data?.masterColumnNames?.map(
             (i, index) => {
@@ -234,5 +230,6 @@ export const useErpColumnMapping = () => {
     columnData,
     rowData,
     onSubmit,
+    updateColumnMappingAPIResponse,
   };
 };

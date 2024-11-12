@@ -219,7 +219,7 @@ export const useErpInvoiceView = (onContinue, uploadBatchId, isLastPage) => {
   };
 
   const onClickFirstButton = () => {
-    if (erpBatchStatus === 'COMPLETED' || !isBatchEditable) {
+    if (erpBatchStatus === 'COMPLETED') {
       onContinue();
       return;
     }

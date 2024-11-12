@@ -15,6 +15,7 @@ interface ColumnMappingProps {
   options: { label: string; value: string }[];
   columnData: string[];
   rowData: string[][];
+  updatingMap: boolean;
 }
 
 export const ColumnMapping: React.FC<ColumnMappingProps> = ({
@@ -27,6 +28,7 @@ export const ColumnMapping: React.FC<ColumnMappingProps> = ({
   options,
   columnData,
   rowData,
+  updatingMap,
 }) => {
   const { theme } = useContext(ThemeContext);
 
@@ -85,10 +87,10 @@ export const ColumnMapping: React.FC<ColumnMappingProps> = ({
               className={`erp-footer-btn-primary ${
                 isMapColumnDisable && 'erp-footer-btn-disabled'
               }`}
-              onClick={onSubmit}
+              onClick={updatingMap ? () => {} : onSubmit}
               aria-disabled={isMapColumnDisable}
             >
-              Map Now
+              {updatingMap ? 'Please wait' : 'Map Now'}
             </div>
           </div>
         </div>
