@@ -32,6 +32,7 @@ import {
   ViewInvoiceScreen,
   ReviewInvoicesScreen,
   CatalogueScreen,
+  FacebookScreen,
   OrderSuccessfull,
   CampaignCartScreen,
   Opps,
@@ -48,6 +49,7 @@ export const AppNavigator = () => {
     <BrowserRouter>
       <Routes>
         <Route path="*" element={<ErrorScreen />} />
+        <Route path={WEBROUTES.FACEBOOK} element={<FacebookScreen />} />
         <Route
           path={WEBROUTES.ORDER_SUCCESSFULL}
           element={<OrderSuccessfull />}
