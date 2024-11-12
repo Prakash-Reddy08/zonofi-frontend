@@ -15,7 +15,6 @@ import {
 import { usePubNub } from 'pubnub-react';
 import { updateLastVisitTimetoken } from '../functions';
 import { useEffect, useState } from 'react';
-import { isUndefined } from 'lodash';
 
 interface GetChannelDetailsProps {
   onSuccess?: (data?: ChannelDetails) => void;
@@ -54,7 +53,7 @@ export const useGetChannelDetails = (props: GetChannelDetailsProps) => {
           if (data?.customerId) {
             fetchCustomer({
               workspaceId,
-              inviteIds: [data?.customerId],
+              inviteId: [data?.customerId],
             });
           }
           onSuccess && onSuccess(data);

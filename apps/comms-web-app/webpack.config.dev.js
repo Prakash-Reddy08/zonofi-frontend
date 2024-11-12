@@ -17,6 +17,12 @@ module.exports = composePlugins(
 
     console.log('using dev webpack - comms');
 
+    config.watchOptions = {
+      aggregateTimeout: 300,
+      poll: 1000,
+      ignored: /node_modules/,
+    };
+
     config.resolve.alias = {
       'react-native': 'react-native-web',
       'react-native-linear-gradient': 'react-native-web-linear-gradient',
@@ -62,7 +68,6 @@ module.exports = composePlugins(
             !/\/react-native-keyboard-aware-scroll-view\//.test(content) &&
             !/\/react-native-animatable\//.test(content) &&
             !/\/react-native-vector-icons\//.test(content) &&
-            !/\/react-native-parallax-header\//.test(content) &&
             !/\/react-native-floating-action\//.test(content) &&
             !/\/react-native-parsed-text\//.test(content) &&
             !/\/react-native-blob-util\//.test(content) &&

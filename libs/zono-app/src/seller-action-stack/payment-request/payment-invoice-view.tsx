@@ -16,7 +16,7 @@ import moment from 'moment';
 import { isEmpty } from 'lodash';
 import { FlashList } from '@shopify/flash-list/src';
 import {
-  DateRange,
+  DateRangeInString,
   EmptyStateView,
   InvoiceInfoCard,
   ListShimmerLoader,
@@ -26,7 +26,7 @@ import {
 } from '@zonofi/zono-app';
 
 interface PaymentInvoiceViewProps {
-  dateRange?: DateRange;
+  dateRange?: DateRangeInString;
   paddingTop?: number;
   screen?: string;
   onTotalInvoicesUpdate?: (totalInvoices: number) => void;

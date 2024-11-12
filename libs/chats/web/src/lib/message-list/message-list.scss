@@ -15,7 +15,7 @@
     flex-direction: column-reverse;
     overflow: scroll;
     height: 100%;
-    scrollbar-width: thin;
+    padding: 8px;
   }
 
   &__unread {

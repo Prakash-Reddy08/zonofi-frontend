@@ -30,7 +30,6 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
   allItems,
   screen,
 }) => {
-  
   const {
     QRcodeData,
     invoiceState,

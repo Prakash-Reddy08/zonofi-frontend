@@ -15,10 +15,10 @@ import {
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
-import { DateRange, InviteUserType } from '../types';
+import { DateRangeInString, InviteUserType } from '../types';
 
 interface LedgerSummaryProps {
-  dateRange: DateRange;
+  dateRange: DateRangeInString;
 }
 
 export const LedgerSummary: React.FC<LedgerSummaryProps> = ({ dateRange }) => {

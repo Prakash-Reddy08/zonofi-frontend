@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { DateRange } from '../types';
+import { DateRangeInString } from '../types';
 import { usePagination } from '../helpers';
 import {
   Invoice,
@@ -35,7 +35,7 @@ import { ZONOAPPROUTES } from '../constants';
 import { useNavigation } from '@react-navigation/native';
 
 interface InvoiceViewProps {
-  dateRange: DateRange;
+  dateRange: DateRangeInString;
   paddingTop?: number;
   screen?: string;
 }
@@ -61,7 +61,7 @@ export const InvoiceView: React.FC<InvoiceViewProps> = ({
   const workspaceId = useAppSelector(getWorkspaceId);
   const [fetchInvoice, fetchInvoiceResponse] = useLazyGetInvoiceListQuery();
   const appliedFilters = useAppSelector(getAppliedFilters);
-  const [lastPageNo, setLastPageNo] = useState(null);
+  const [lastPageNo, setLastPageNo] = useState<number | undefined>(undefined);
   const sortField = appliedFilters?.sortField;
 
   const selectedInvoiceStatus = useAppSelector(getSelectedInvoiceStatus);
@@ -154,10 +154,13 @@ export const InvoiceView: React.FC<InvoiceViewProps> = ({
 
       setInvoiceList((prevData) => {
         if (currentPageNo === 1) {
-          return fetchInvoiceResponse?.data?.invoices;
+          return fetchInvoiceResponse?.data?.invoices ?? [];
         } else {
           if (currentPageNo !== lastPageNo) {
-            return [...prevData, ...fetchInvoiceResponse?.data?.invoices];
+            return [
+              ...prevData,
+              ...(fetchInvoiceResponse?.data?.invoices ?? []),
+            ];
           } else {
             return prevData;
           }
@@ -276,7 +279,12 @@ export const InvoiceView: React.FC<InvoiceViewProps> = ({
           onEndReached={handleEndReached}
           onEndReachedThreshold={0.2}
           ListFooterComponent={
-            config.paginatedLoading && <ActivityIndicator size={'small'} />
+            config.paginatedLoading ? (
+              <ActivityIndicator
+                size={'large'}
+                color={colors['lightTheme'].black}
+              />
+            ) : null
           }
           showsVerticalScrollIndicator={false}
           contentContainerStyle={{

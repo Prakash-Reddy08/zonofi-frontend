@@ -3,14 +3,14 @@ import {
   BooleanInputItemOptions,
   ChannelTypeEnum,
   getAppliedFilters,
+  getClosedIssueThreads,
   getCustomerThreads,
   getGroupThreads,
   getIssueThreads,
   getUnreadMesssageCount,
   getWorkspaceId,
-  IssueStatus,
   useApplyThreadsFilterMutation,
-  useAppSelector
+  useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import React from 'react';
 import {
@@ -30,7 +30,9 @@ export const useApplyThreadsFilter = ({ selectedThread }: Params) => {
   const [post, response] = useApplyThreadsFilterMutation();
   const unReadMessagesCount = useAppSelector(getUnreadMesssageCount);
   const allIssueThreads = Object.values(useAppSelector(getIssueThreads));
-  // const isDistributor = loggedInUser === InviteUserType.DISTRIBUTOR;
+  const closedIssueThreadsCount = Object.values(
+    useAppSelector(getClosedIssueThreads)
+  ).length;
   const [customerFilterIds, setCustomerFilterIds] = React.useState<string[]>(
     []
   );
@@ -50,20 +52,9 @@ export const useApplyThreadsFilter = ({ selectedThread }: Params) => {
       unreadFilter ? (thread.unreadCount as number) > 0 : true
     );
 
-  const closedIssueThreadsCount = React.useMemo(
-    () =>
-      allIssueThreads?.filter((th) => th?.issueStatus === IssueStatus.CLOSED)
-        ?.length || 0,
-    [allIssueThreads]
-  );
-
   const issueThreads = React.useMemo(
     () =>
       allIssueThreads
-        .filter(
-          (thread) =>
-            thread.issueStatus !== IssueStatus.CLOSED || thread.unreadCount > 0
-        )
         .filter((thread) =>
           isAnyIssueFilter
             ? issueFilterIds.find((id) => id === thread.id)

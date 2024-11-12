@@ -3,7 +3,7 @@ import { GoogleMap, MarkerF, InfoWindowF } from '@react-google-maps/api';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { UseActivityTabState, UseGoogleMapState } from '../hooks/modal';
 import { isEmpty } from 'lodash';
-import { GetString } from '@zonofi/ui-components';
+import { GetString } from '@zonofi/zo-components';
 
 const containerStyle = {
   width: '98%',

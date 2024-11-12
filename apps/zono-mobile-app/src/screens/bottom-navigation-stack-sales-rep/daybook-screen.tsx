@@ -1,11 +1,10 @@
 import React from 'react';
-import { BottomNavigationSalesRepStackNavProps } from '../../navigation';
+import { BottomNavigationStackNavProps } from '../../navigation';
 import { View, Animated as RNAnimated, ActivityIndicator } from 'react-native';
 import {
   AppliedFilters,
   CheckInsView,
-  ComingSoonPlaceholder,
-  DateRange,
+  DateRangeInString,
   InitialSortValues,
   InviteUserType,
   InvoiceSearchModal,
@@ -43,7 +42,6 @@ import {
   useAppSelector,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
-
 import moment from 'moment';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { useFocusEffect } from '@react-navigation/native';
@@ -56,9 +54,9 @@ const SLIDER_HEIGHT = 36;
 const SAFE_MARGINS = SLIDER_MARGIN * 2;
 
 export const DayBookScreen: React.FC<
-  BottomNavigationSalesRepStackNavProps<'DayBookScreen'>
+  BottomNavigationStackNavProps<'DayBookScreen'>
 > = ({ navigation, route }) => {
-  const [dateRange, setDateRange] = React.useState<DateRange>({
+  const [dateRange, setDateRange] = React.useState<DateRangeInString>({
     startDate: moment().subtract(30, 'days').toString(),
     endDate: moment().endOf('day').add(1, 'days').toString(),
   });
@@ -221,13 +219,7 @@ export const DayBookScreen: React.FC<
     });
   };
 
-  const navigateToPODetails = (id: string) => {
-    // @ts-ignore
-    navigation.navigate(ZONOAPPROUTES.ORDER_STACK, {
-      screen: ZONOAPPROUTES.TRACKPO_DETAILS_SCREEN,
-      params: { id: id },
-    });
-  };
+  const navigateToPODetails = (id: string) => {};
   const currentTabConfig = useAppSelector(getTabsCurrentIndex);
   const currentTabIndex = currentTabConfig[ZONOAPPROUTES.ORDERS_SCREEN];
 

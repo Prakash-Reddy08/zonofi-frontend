@@ -1,4 +1,13 @@
-import { ThemeContext, globalStyles } from '@zonofi/shared';
+import {
+  ThemeContext,
+  globalStyles,
+  NewSwitchTabs,
+  ReportsDateDefaultOptionsArray,
+  SHARED_SVGS,
+  DateFilter,
+  SelectedReportDate,
+  CustomPopUp,
+} from '@zonofi/shared';
 import React, { useContext, useRef, useState } from 'react';
 import { StyleSheet, Animated } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
@@ -12,17 +21,37 @@ import moment from 'moment';
 import { ReportsDateRangeSelector } from '../ReportsDateRangeSelector/ReportsDateRangeSelector';
 import { SalesTeamReport } from '../SalesTeamReport/SalesTeamReport';
 import './CompanyHome.scss';
+import DateList from '../DateList/DateList';
+import { Z_SVGS } from '@zonofi/seller-design-system';
+import { BusinessMetrics } from '../BusinessMetrics/BusinessMetrics';
+import { ZoAICockpit } from '../ZoAiCockpit/ZoAiCockpit';
+import { SegmentAnalysis } from '../SegmentAnalysis/SegmentAnalysis';
 
 export const CompanyHome: React.FC = () => {
   const { theme } = useContext(ThemeContext);
   const scrollPosition = useRef(new Animated.Value(0)).current;
 
-  const [view, setView] = useState<'dashboard' | 'daybook'>('dashboard');
   const [dateRange, setDateRange] = useState({
     startDate: new Date(moment().subtract(7, 'days').format('YYYY-MM-DD')),
     endDate: new Date(moment().format('YYYY-MM-DD')),
     key: 'selection',
   });
+
+  const dateRef = useRef(null);
+
+  const [openDateList, setOpenDateList] = useState(false);
+
+  const [selectedDate, setSelectedDate] = useState<SelectedReportDate>(
+    ReportsDateDefaultOptionsArray?.[4]
+  );
+  const [compare, setCompare] = useState<boolean>(true);
+
+  const [tab, setTab] = React.useState(0);
+  const tabs = [
+    { tabName: 'Dashboard', tabIcon: null },
+    { tabName: 'Day Book', tabIcon: null },
+    { tabName: 'ZoAnalyser', tabIcon: null },
+  ];
 
   return (
     <LinearGradient
@@ -46,41 +75,93 @@ export const CompanyHome: React.FC = () => {
         )}
         contentInsetAdjustmentBehavior="automatic"
       >
-        <RevenueMetrics />
-
-        <div className="company-home-report">
-          <div className="company-home-report-header">
-            <div
-              className="company-home-report-tabs"
-              style={{ ...theme.fontConfig.regular }}
-            >
+        <div className="company-home-build-your-own-metrics">
+          <img src={SHARED_SVGS.MertricsIcon} alt="" />
+          <div
+            className="build-your-own-metrics-heading"
+            style={theme.fontConfig.regular}
+          >
+            Build your own metric...
+          </div>
+        </div>
+        {/* <RevenueMetrics /> */}
+        <div className="company-home-report-header">
+          <NewSwitchTabs
+            tabs={tabs}
+            selectedTab={tab}
+            setSelectedTab={setTab}
+            tabButtonStyle={{
+              height: 45,
+            }}
+          />
+          <div className="company-home-report-header-right-container">
+            <CustomPopUp
+              popupRef={dateRef}
+              icon={
+                <div className="report-drop-down report-drop-down-select-date">
+                  <div className="company-home-report-header-right-container ">
+                    <img src={Z_SVGS.Calender} alt="" />
+                    <span
+                      className="company-home-selected-date-label"
+                      style={theme.fontConfig.regular}
+                    >
+                      {selectedDate?.label}
+                    </span>
+                  </div>
+                  <img
+                    alt=""
+                    width="12px"
+                    height="6px"
+                    style={{ position: 'absolute', right: '12px' }}
+                    src={
+                      openDateList ? SHARED_SVGS.UpIcon : SHARED_SVGS.DownIcon
+                    }
+                  />
+                </div>
+              }
+              open={openDateList}
+              event="click"
+              onOpen={() => setOpenDateList(true)}
+              onClose={() => setOpenDateList(false)}
+              arrow={false}
+              color={theme.primary}
+              position={['bottom center']}
+              containerStyles={{ borderRadius: 10 }}
+              content={
+                <DateList
+                  setSelectedDate={setSelectedDate}
+                  setOpenDateList={setOpenDateList}
+                  selectedDate={selectedDate}
+                />
+              }
+            />
+            <div className="campare-check-box-container ">
+              <img
+                src={
+                  compare
+                    ? SHARED_SVGS.CheckBoxBlueSVG
+                    : SHARED_SVGS.CheckBoxDefault
+                }
+                onClick={() => {
+                  setCompare(!compare);
+                }}
+                className="campare-check-box-icon"
+                alt=""
+              />
               <div
-                className={`company-home-report-tab ${
-                  view === 'dashboard' && ' tab-active'
-                }`}
-                onClick={() => setView('dashboard')}
+                className="campare-check-box-text"
+                style={theme.fontConfig.regular}
+                onClick={() => {
+                  setCompare(!compare);
+                }}
               >
-                Dashboard
-              </div>
-              <div
-                className={`company-home-report-tab  ${
-                  view === 'daybook' && ' tab-active'
-                }`}
-                onClick={() => setView('daybook')}
-              >
-                DayBook
+                Compare
               </div>
             </div>
-            {view === 'dashboard' && (
-              <ReportsDateRangeSelector
-                dateRange={dateRange}
-                setDateRange={setDateRange}
-              />
-            )}
           </div>
         </div>
 
-        {view === 'daybook' && (
+        {tab === 1 && (
           <div className="company-home-report">
             <div className="company-home-report-header">
               <span
@@ -94,45 +175,49 @@ export const CompanyHome: React.FC = () => {
           </div>
         )}
 
-        {view === 'dashboard' ? (
+        {tab === 0 ? (
           <>
-            <div className="company-home-report">
-              <SalesTeamReport
-                startDate={moment(dateRange?.startDate).format('yyyy-MM-DD')}
-                endDate={moment(dateRange?.endDate).format('yyyy-MM-DD')}
-              />
-            </div>
-
-            <div className="company-home-report">
-              <div className="company-home-report-header">
-                <span
-                  className="company-home-report-title"
-                  style={{ ...theme.fontConfig.bold }}
-                >
-                  Daily Sale Report
-                </span>
-              </div>
-              <DailySalesReport
-                startDate={moment(dateRange?.startDate).format('yyyy-MM-DD')}
-                endDate={moment(dateRange?.endDate).format('yyyy-MM-DD')}
-              />
-            </div>
-
-            <div className="company-home-report">
-              <TopAndBottomCustomers
-                startDate={moment(dateRange?.startDate).format('yyyy-MM-DD')}
-                endDate={moment(dateRange?.endDate).format('yyyy-MM-DD')}
-              />
-            </div>
-
-            <div className="company-home-report">
-              <TopAndBottomProducts
-                startDate={moment(dateRange?.startDate).format('yyyy-MM-DD')}
-                endDate={moment(dateRange?.endDate).format('yyyy-MM-DD')}
-              />
-            </div>
+            <BusinessMetrics selectedDate={selectedDate} compare={compare} />
+            <ZoAICockpit selectedDate={selectedDate} compare={compare} />
+            <SegmentAnalysis selectedDate={selectedDate} compare={compare} />
           </>
-        ) : null}
+        ) : // <div className="company-home-report">
+        //   <SalesTeamReport
+        //     startDate={moment(dateRange?.startDate).format('yyyy-MM-DD')}
+        //     endDate={moment(dateRange?.endDate).format('yyyy-MM-DD')}
+        //   />
+        // </div>
+
+        // <div className="company-home-report">
+        //   <div className="company-home-report-header">
+        //     <span
+        //       className="company-home-report-title"
+        //       style={{ ...theme.fontConfig.bold }}
+        //     >
+        //       Daily Sale Report
+        //     </span>
+        //   </div>
+        //   <DailySalesReport
+        //     startDate={moment(dateRange?.startDate).format('yyyy-MM-DD')}
+        //     endDate={moment(dateRange?.endDate).format('yyyy-MM-DD')}
+        //   />
+        // </div>
+
+        // <div className="company-home-report">
+        //   <TopAndBottomCustomers
+        //     startDate={moment(dateRange?.startDate).format('yyyy-MM-DD')}
+        //     endDate={moment(dateRange?.endDate).format('yyyy-MM-DD')}
+        //   />
+        // </div>
+
+        // <div className="company-home-report">
+        //   <TopAndBottomProducts
+        //     startDate={moment(dateRange?.startDate).format('yyyy-MM-DD')}
+        //     endDate={moment(dateRange?.endDate).format('yyyy-MM-DD')}
+        //   />
+        // </div>
+
+        null}
       </Animated.ScrollView>
     </LinearGradient>
   );

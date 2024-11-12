@@ -41,7 +41,7 @@ import {
   updateChatActionDrawer,
   getActivePOOrderLines,
   openCartModal,
-  getCartSummary
+  getCartSummary,
 } from '@zonofi/seller-rtk-store';
 import { ChatActionType, MessageType } from '@zonofi/common';
 
@@ -62,10 +62,7 @@ interface ChatDrawerForCreateOrderProps {
 
 export const ChatDrawerCreateOrderProductListTab: React.FC<
   ChatDrawerForCreateOrderProps
-> = ({
-  setSelectedIds,
-  selectedIds,
-}) => {
+> = ({ setSelectedIds, selectedIds }) => {
   const activePOOrder = useAppSelector(getActivePoOrderFiles);
   const { theme } = useContext(ThemeContext);
   const appliedFilters = useAppSelector(getAppliedFilters);
@@ -89,8 +86,7 @@ export const ChatDrawerCreateOrderProductListTab: React.FC<
   const [selectedFileIds, setSelectedFileIds] = useState<string[]>([]);
   const [post, response] = useCheckoutOrdersMutation();
 
-  const cartSummary = useAppSelector(getCartSummary)
-
+  const cartSummary = useAppSelector(getCartSummary);
 
   const [keyboardItemMetaData, setKeyboardItemMetaData] =
     useState<KeyboardItemMetaData>({
@@ -296,8 +292,8 @@ export const ChatDrawerCreateOrderProductListTab: React.FC<
           pageNo: pageNo,
           lastPage: Math.ceil(
             productsResponse?.data?.total
-              ? productsResponse?.data?.total
-              : 0 / pageSize
+              ? productsResponse?.data?.total / pageSize
+              : 0
           ),
           setPageSize: onSelectPage,
           pageSize: pageSize,
@@ -712,7 +708,7 @@ export const ChatDrawerCreateOrderProductListTab: React.FC<
 
   const onCartOpen = () => {
     dispatch(openCartModal());
-  }
+  };
 
   useEffect(() => {
     if (response?.isSuccess) {
@@ -837,8 +833,8 @@ export const ChatDrawerCreateOrderProductListTab: React.FC<
               style={{
                 ...theme.fontConfig.semiBold,
                 backgroundColor:
-                cartSummary?.totalSKUCount > 0 ? '#32A7E8' : '#999',
-                cursor:  cartSummary?.totalSKUCount > 0 ? 'pointer' : 'default',
+                  cartSummary?.totalSKUCount > 0 ? '#32A7E8' : '#999',
+                cursor: cartSummary?.totalSKUCount > 0 ? 'pointer' : 'default',
               }}
               onClick={() => {
                 dispatch(
@@ -852,7 +848,7 @@ export const ChatDrawerCreateOrderProductListTab: React.FC<
                     timetoken: '',
                   })
                 );
-                onCartOpen()
+                onCartOpen();
               }}
             >
               View Cart

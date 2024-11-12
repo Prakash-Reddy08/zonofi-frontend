@@ -2,13 +2,11 @@ import {
   authenticate,
   getIsAuthenticated,
   useAppSelector,
-  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import {
   ACTUAL_HEIGHT,
   ACTUAL_WIDTH,
   AsyncStorageKeys,
-  InviteUserType,
   LOTTIE,
   PoweredBy,
   ZONOAPPROUTES,
@@ -30,47 +28,41 @@ export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
 }) => {
   const isAuthenticated = useAppSelector(getIsAuthenticated);
   const [showIntroScreens, setShowIntroScreens] = React.useState(false);
+  const [maybeLaterPressed, setMaybeLaterPressed] = React.useState(false);
   const [animationFinished, setAnimationFinished] = React.useState(false);
-  const loggedInUserType = useGetLoggedInUserType();
-  const isNotDistributor = loggedInUserType !== InviteUserType.DISTRIBUTOR;
 
   useFocusEffect(
     React.useCallback(() => {
       getData();
+      getMaybeLater();
     }, [])
   );
 
-  const navigateToSalesHomeScreen = () => {
+  const navigateToHomeScreen = () => {
     //@ts-ignore
     navigation.navigate(ZONOAPPROUTES.SIDE_DRAWER_STACK, {
-      screen: ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK_SALES_REP,
-    });
-  };
-
-  const navigateToZonoDistributorHomeScreen = () => {
-    //@ts-ignore
-    navigation.navigate(ZONOAPPROUTES.SIDE_DRAWER_STACK, {
-      screen: ZONOAPPROUTES.ZONO_DISTRIBUTOR_BOTTOM_NAVIGATION_STACK,
+      screen: ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK,
     });
   };
 
   const checkNotificationPermission = async () => {
-    checkNotifications()
-      .then(({ status, settings }) => {
-        switch (status) {
-          case RESULTS.GRANTED:
-            //@ts-ignore
-            isNotDistributor
-              ? navigateToSalesHomeScreen()
-              : navigateToZonoDistributorHomeScreen();
-            break;
-          default:
-            //@ts-ignore
-            navigation.navigate(ZONOAPPROUTES.NOTIFICATION_ENABLE_SCREEN);
-            break;
-        }
-      })
-      .catch((err) => console.log(err));
+    if (maybeLaterPressed) {
+      navigateToHomeScreen();
+    } else {
+      checkNotifications()
+        .then(({ status, settings }) => {
+          switch (status) {
+            case RESULTS.GRANTED:
+              navigateToHomeScreen();
+              break;
+            default:
+              //@ts-ignore
+              navigation.navigate(ZONOAPPROUTES.NOTIFICATION_ENABLE_SCREEN);
+              break;
+          }
+        })
+        .catch((err) => console.log(err));
+    }
   };
 
   React.useEffect(() => {
@@ -107,7 +99,16 @@ export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
       } else {
         setShowIntroScreens(true);
       }
-    } catch (e) {}
+    } catch (e) {
+      //
+    }
+  };
+
+  const getMaybeLater = async () => {
+    const myabePressed = await getDataFromAsyncStorage(
+      AsyncStorageKeys.MAYBELATERPRESSED
+    );
+    setMaybeLaterPressed(myabePressed === 'true');
   };
 
   return (

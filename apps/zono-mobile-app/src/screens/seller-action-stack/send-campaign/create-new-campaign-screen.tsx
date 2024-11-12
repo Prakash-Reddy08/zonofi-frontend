@@ -1,84 +1,139 @@
-import { useState } from 'react';
-import { View } from 'react-native';
+import { useRef } from 'react';
+import { ScrollView, View } from 'react-native';
 import {
   ACTUAL_WIDTH,
   Strings,
   TopHeader,
   colors,
   globalStyles,
-  GradientButton,
   CreateCampaignDetails,
   CreateCompaignProducts,
+  CreateCampaignType,
+  CampaignProductModal,
+  CampaignButtonGroup,
+  useCreateCampaign,
 } from '@zonofi/zono-app';
 import {
-  getCurrentChannel,
-  getUserData,
-  store,
-  useAppSelector,
+  dispatch,
+  removeSelectedIds,
+  updateCampaignsProductData,
 } from '@zonofi/seller-rtk-store';
 import { SellerActionStackNavProps } from '../../../navigation';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import { isEmpty } from 'lodash';
 
 export const CreateNewCampaignScreen: React.FC<
   SellerActionStackNavProps<'CreateNewCampaignScreen'>
-> = ({ navigation }) => {
-  const channel = getCurrentChannel(store.getState());
-  const useDetails = useAppSelector(getUserData);
-  const { channelName } = channel || {};
-  const { firstName } = useDetails || {};
+> = ({ navigation, route }) => {
+  const campaignId = route?.params?.id ?? '';
+  const addProductModalRef = useRef<BottomSheetModal>(null);
 
-  const [inputs, setInputs] = useState({
-    title: '',
-    description: '',
+  const {
+    channel,
+    useDetails,
+    campaignProducts,
+    handleGoBack,
+    inputs,
+    setInputs,
+    onUploadImagePress,
+    mediafile,
+    setMediafile,
+    editCampaignLoader,
+    campaignTypeData,
+    onCampaignTypePress,
+    onCreateNewCampaign,
+    onUpdateCampaign,
+    onSendCampaign,
+    sendCampaignLoader,
+    updateCampaignResponse,
+    showLockedCustomerMsg,
+  } = useCreateCampaign({
+    campaignId,
   });
 
-  const handleGoBack = () => {
-    navigation.canGoBack() && navigation.goBack();
-  };
+  const { channelName, isLockedCustomer } = channel || {};
+  const { firstName } = useDetails || {};
 
   return (
-    <View
-      style={[
-        globalStyles.flex1,
-        globalStyles.mB12,
-        { backgroundColor: colors['lightTheme'].cloudedPearl },
-      ]}
-    >
-      <TopHeader
-        headerText={Strings.CREATE_CAMPAIGN}
-        onGoBack={handleGoBack}
-        subHeaderText={`${Strings.THREADS} / ${channelName}`}
-        subHeaderTextWidth={ACTUAL_WIDTH * 0.8}
-        truncateText={false}
-      />
-      <View style={[globalStyles.p16]}>
-        {/* CAMPAIGN_DETAILS */}
-        <CreateCampaignDetails
-          userName={firstName}
-          inputs={inputs}
-          setInputs={setInputs}
-          onUploadImage={() => {}}
-        />
-
-        {/* PRODUCTS IN CAMPAIGN */}
-        <CreateCompaignProducts onAddProducts={() => {}} />
-      </View>
-
-      <View
-        style={[
-          globalStyles.posAbsolute,
-          globalStyles.posBottom10,
-          globalStyles.posLeft16,
-          globalStyles.posRight16,
-        ]}
+    <>
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={[globalStyles.pB80]}
+        keyboardShouldPersistTaps='handled'
       >
-        <GradientButton
-          onPress={() => {}}
-          text={Strings.CREATE_CAMPAIGN}
-          gradientColor={Object.values(colors['lightTheme'].secondaryGradient)}
-          disabled={true}
-          isLoading={false}
-        />
-      </View>
-    </View>
+        <View
+          style={[
+            globalStyles.flex1,
+            globalStyles.mB12,
+            { backgroundColor: colors['lightTheme'].cloudedPearl },
+          ]}
+        >
+          <TopHeader
+            headerText={Strings.CREATE_CAMPAIGN}
+            onGoBack={handleGoBack}
+            subHeaderText={`${Strings.THREADS} / ${channelName}`}
+            subHeaderTextWidth={ACTUAL_WIDTH * 0.8}
+            truncateText={false}
+          />
+          <View style={[globalStyles.p16]}>
+            {/* CAMPAIGN_DETAILS */}
+            <CreateCampaignDetails
+              userName={firstName}
+              inputs={inputs}
+              setInputs={setInputs}
+              onUploadImage={onUploadImagePress}
+              mediafile={mediafile}
+              onRemoveFile={() => setMediafile(null)}
+              showLoader={editCampaignLoader}
+              needCross={!isEmpty(campaignId)}
+            />
+
+            {/* CAMPAIGN TYPE */}
+            <CreateCampaignType
+              campaignTypeData={campaignTypeData}
+              onCampaignTypePress={onCampaignTypePress}
+            />
+
+            {/* PRODUCTS IN CAMPAIGN */}
+            <CreateCompaignProducts
+              onAddProducts={() => addProductModalRef.current?.present()}
+              showLoader={editCampaignLoader}
+            />
+          </View>
+        </View>
+      </ScrollView>
+      <CampaignButtonGroup
+        isNewCampaign={isEmpty(campaignId)}
+        onCreateNewCampaign={
+          isLockedCustomer ? showLockedCustomerMsg : onCreateNewCampaign
+        }
+        onUpdateCampaign={
+          isLockedCustomer ? showLockedCustomerMsg : onUpdateCampaign
+        }
+        onSendCampaign={
+          isLockedCustomer ? showLockedCustomerMsg : onSendCampaign
+        }
+        disabled={
+          mediafile === null ||
+          (mediafile && isEmpty(mediafile.path)) ||
+          isEmpty(campaignProducts) ||
+          !inputs.title.trim() ||
+          !inputs.description.trim()
+        }
+        sendCampaignLoader={sendCampaignLoader}
+        updateCampaignLoader={updateCampaignResponse.isLoading}
+      />
+
+      <CampaignProductModal
+        ref={addProductModalRef}
+        onClose={() => {
+          if (isEmpty(campaignProducts)) {
+            dispatch(updateCampaignsProductData([]));
+            dispatch(removeSelectedIds());
+          }
+          addProductModalRef.current?.close();
+        }}
+      />
+    </>
   );
 };

@@ -47,7 +47,6 @@ module.exports = composePlugins(withNx(), async (config) => {
           !/\/react-native-keyboard-aware-scroll-view\//.test(content) &&
           !/\/react-native-animatable\//.test(content) &&
           !/\/react-native-vector-icons\//.test(content) &&
-          !/\/react-native-parallax-header\//.test(content) &&
           !/\/react-native-floating-action\//.test(content) &&
           !/\/react-native-parsed-text\//.test(content) &&
           !/\/react-native-blob-util\//.test(content) &&

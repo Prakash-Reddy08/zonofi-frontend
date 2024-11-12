@@ -21,7 +21,8 @@ import {
   HierarchySegmentationLayout,
   UploadedBulkFileView,
   ERPDataSyncPreview,
-  MobileWarningScreen,
+  SalesMemberDetailsFromReportScreen,
+  ERPColumnMapping,
 } from '../../screens';
 import {
   dispatch,
@@ -61,7 +62,6 @@ import { usePubNub } from 'pubnub-react';
 import { usePubnubListener } from '@zonofi/chats-common';
 import { useGetUnreadMessageCount } from '@zonofi/chats-common';
 import { useApplySiftFromReduxStore } from '../../helpers/apply-sift-from-redux-store';
-
 
 const AppNavigator: React.FC = () => {
   const pubnub = usePubNub();
@@ -103,10 +103,6 @@ const AppNavigator: React.FC = () => {
       default: PageNotFoundLayout,
     }))
   );
-
-  const isMobileDevice = () => {
-    return window.matchMedia('(max-width: 767px)').matches;
-  };
 
   const shouldCommerceAppBeRendered = determineShouldCommerceAppBeRendered(
     loggedInUserType,
@@ -163,24 +159,20 @@ const AppNavigator: React.FC = () => {
   const shouldSettingsHeaderBeRendered =
     determineShouldSettingsHeaderBeRendered(location);
 
-  useEffect(() => {
-    if (location.pathname === '/') {
-      navigate(ALL_ROUTES.HOME_PAGE.path);
-    }
-  }, []);
+  if (location.pathname === '/') {
+    navigate(ALL_ROUTES.HOME_PAGE.path);
+  }
 
-  useEffect(() => {
-    if (isLoggedInOnBehalf) {
-      navigate(ALL_ROUTES.HOME_PAGE.path);
-    }
-  }, [isLoggedInOnBehalf]);
+  if (isLoggedInOnBehalf) {
+    navigate(ALL_ROUTES.HOME_PAGE.path);
+  }
 
-  useEffect(() => {
-    document.addEventListener('keydown', globalKeydownHandler);
-    return () => {
-      document.removeEventListener('keydown', globalKeydownHandler);
-    };
-  }, [selectedPrincipalAccount]);
+  // useEffect(() => {
+  //   document.addEventListener('keydown', globalKeydownHandler);
+  //   return () => {
+  //     document.removeEventListener('keydown', globalKeydownHandler);
+  //   };
+  // }, []);
 
   useEffect(() => {
     dispatch(updateUnreadMessageCount(unreadMessages));
@@ -247,10 +239,6 @@ const AppNavigator: React.FC = () => {
     );
   }
 
-  // if (isMobileDevice()) {
-  //   return <MobileWarningScreen />;
-  // }
-
   return (
     <>
       <FavIcon />
@@ -279,6 +267,18 @@ const AppNavigator: React.FC = () => {
         <BaseLayout header={true} component={<SuperAdminWebApp />} />
       ) : (
         <Routes>
+          <Route
+            key={ALL_ROUTES.SALES_TEAM_ACTIVITY_MEMBER_DETAILS.path}
+            path={ALL_ROUTES.SALES_TEAM_ACTIVITY_MEMBER_DETAILS.path}
+            element={
+              <BaseLayout
+                component={permissions(
+                  ['product_read'],
+                  SalesMemberDetailsFromReportScreen
+                )}
+              />
+            }
+          />
           {settingsRoutes.map((route) => (
             <Route
               key={route.value}
@@ -408,6 +408,21 @@ const AppNavigator: React.FC = () => {
                     component={permissions(
                       [...ALL_ROUTES.ERP_UPLOAD_BATCH_DETAILS.permissions],
                       ERPDataSyncPreview
+                    )}
+                  />
+                }
+              />
+              <Route
+                key={ALL_ROUTES.ERP_UPLOAD_BATCH_COLUMN_MAPPING.path}
+                path={ALL_ROUTES.ERP_UPLOAD_BATCH_COLUMN_MAPPING.path}
+                element={
+                  <BaseLayout
+                    component={permissions(
+                      [
+                        ...ALL_ROUTES.ERP_UPLOAD_BATCH_COLUMN_MAPPING
+                          .permissions,
+                      ],
+                      ERPColumnMapping
                     )}
                   />
                 }

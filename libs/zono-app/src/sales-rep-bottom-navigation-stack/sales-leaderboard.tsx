@@ -21,13 +21,13 @@ import { getCalculatedAmount } from '@zonofi/common';
 import { colors, globalStyles } from '../styles';
 import { SalesChartHeader } from './sales-chart-header';
 import { camelCase, isEmpty, startCase } from 'lodash';
-import { DateRange } from '../types';
+import { DateRangeInString } from '../types';
 import Icon from 'react-native-easy-icon';
 import { useNavigation } from '@react-navigation/native';
 import { getFormattedName } from '../helpers';
 const ShimmerView = createShimmerPlaceholder(LinearGradient);
 interface Props {
-  dateRange: DateRange;
+  dateRange: DateRangeInString;
   isRefetch: boolean;
 }
 

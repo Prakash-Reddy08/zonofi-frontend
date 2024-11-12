@@ -2,7 +2,7 @@ import React, { useContext, useEffect, useRef, useState } from 'react';
 import { Avatar, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import { Button, Radio } from '@mui/material';
 import { getFormattedAmount, VisitLocationStatus } from '@zonofi/common';
-import { DualButton, GetString, MultiSelect } from '@zonofi/ui-components';
+import { DualButton, GetString, MultiSelect } from '@zonofi/zo-components';
 import { VisitResponse } from '@zonofi/seller-rtk-store';
 import { isEmpty } from 'lodash';
 import { CustomerDetailsDrawer } from '@zonofi/commerce-customers-stack';
@@ -420,6 +420,7 @@ const VisitedCard = (props: VisitedCarsProps) => {
                   secondary={{
                     text: 'Cancel',
                     width: '130px',
+                    fontColor:'#44546F',
                     onClick: () => {
                       setModifyLocation('');
                       setUpdatedLatLng({

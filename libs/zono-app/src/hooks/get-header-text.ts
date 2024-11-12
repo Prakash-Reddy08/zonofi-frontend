@@ -1,8 +1,8 @@
 import {
-    getUserData,
-    getWorkspace,
-    store,
-    useGetLoggedInUserType,
+  getUserData,
+  getWorkspace,
+  store,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import React from 'react';
 import { getFormattedName } from '../helpers';
@@ -17,7 +17,10 @@ export const useGetHeaderText = (headerTxt?: string, subHeaderTxt?: string) => {
   if (loggedInUser === 'sales') {
     headerText = getFormattedName(userName);
     subHeaderText = 'Sales Rep · ' + getFormattedName(firmName);
-  } else if (loggedInUser === 'principal') {
+  } else if (loggedInUser === 'distributor') {
+    headerText = getFormattedName(userName);
+    subHeaderText = getFormattedName(firmName);
+  } else {
     headerText = getFormattedName(firmName);
     subHeaderText = 'Admin · ' + getFormattedName(userName);
   }

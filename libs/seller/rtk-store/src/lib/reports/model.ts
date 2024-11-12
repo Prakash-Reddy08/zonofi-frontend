@@ -1,6 +1,34 @@
 import { SiftScreenEnum } from '../filter';
 import { InvoiceStatusEnum, OrderStatusEnum } from '../helpers';
 
+export enum BusinessMetricsEnum {
+  TOTAL_REVENUE = 'totalRevenue',
+  NO_OF_ORDERS_CONFIRMED = 'noOfOrdersConfirmed',
+  NO_OF_INVOICES_SENT = 'noOfInvoicesSent',
+  TOTAL_OUTSTANDING = 'totalOutstanding',
+  TOTAL_PAYMENTS_RECEIVED = 'totalPaymentsReceived',
+}
+
+export enum SegmentAnalysisEnum {
+ CATEGORY =  'category',
+ PRODUCT = 'product',
+ STATE = 'state',
+ DISTRICT = 'district',
+ PINCODE = 'pincode',
+ CUSTOMER = 'customer',
+}
+
+export enum SegmentDimension {
+  CATEGORY =  'Category',
+  STATE = 'State',
+  CUSTOMER = 'Customer',
+}
+
+export enum Metric {
+  VALUE = 'value',
+  VOLUME = 'volume'
+}
+
 export interface ReportsLoginResponse {
   status: boolean;
   message: string;
@@ -1077,3 +1105,103 @@ export interface SupplyTrackerReportDownloadOrderBy {
   column: string;
   order: string;
 }
+
+export interface BusinessSummaryReportResponse {
+  data: {
+    currDateRange: string;
+    currValue: number;
+    prevDateRange: string;
+    prevValue: number;
+  }[];
+  currTotal: number;
+  prevTotal: number;
+  percentageIncrease: number;
+  updatedAt: string;
+  avgTotal: number;
+}
+
+export interface BusinessSummaryReportRequest {
+  startDate: string;
+  endDate: string;
+  sellerWorkspaceId: string;
+  compare: boolean;
+  report: string;
+  filters?: {
+    categoryIds?: [];
+  };
+}
+
+export interface UserKpis {
+  kpi_id: string;
+  kpi_name?: string;
+  position?: number
+  pinned: boolean;
+}
+export interface KpiListRequest {
+  sellerWorkspaceId: string;
+}
+
+export interface ModifyKpisResponse {}
+export interface ModifyKpisRequest {
+  sellerWorkspaceId: string;
+  body: {
+    kpis: {
+      kpi_id: string;
+      position: number
+    }[];
+  };
+}
+
+export interface KpiDetailsResponse {
+  kpi_id: string;
+  kpi_name:string;
+  kpi_description:string;
+  kpi_value:number;
+  comparision_percent: number | null;
+  color_code: string;
+  isAbs: boolean;
+}
+export interface KpiDetailsRequest {
+  sellerWorkspaceId: string;
+  body:  {
+    kpi_id: string;
+    startDate: string;
+    endDate:  string;
+    isCompare: boolean;
+    filters?: {
+        category_ids?: string[];
+        product_ids?: string[];
+        zipcodes?: string[];
+    };
+  }
+}
+
+export interface SegmentAnalysisRequest {
+  sellerWorkspaceId: string;
+  startDate: string;
+  endDate: string;
+  type: string;
+  drilldownBy?: {
+      type: string;
+      id: string;
+  };
+  metric: string;
+  compare: boolean;
+  filter?: {
+      category?: string[];
+      product?: string[];
+      area?: string[];
+  };
+}
+
+export interface SegmentAnalysisResponse {
+    data: {
+        name: string;
+        id: string;
+        currPercent: string;
+        percentInc: string;
+    }[];
+    type: string;
+    updatedAt: string;
+}
+

@@ -113,6 +113,8 @@ export enum OrderStatus {
   SUBMITTED_BY_CUSTOMER = 'SubmittedByCustomer',
   SUBMITTED = 'Submitted',
   DRAFT = 'Draft',
+  DISPATCHED = 'Dispatched',
+  DELIVERED = 'Delivered',
 }
 
 export enum ClaimStatus {
@@ -155,6 +157,7 @@ export enum AsyncStorageKeys {
   HIDEINTROSCREENS = 'hideIntroScreens',
   GUDIDEDTOURCOMPLETE = 'guidedTourComplete',
   GUIDEDTOURSKIPPED = 'guidedTourSkipped',
+  MAYBELATERPRESSED = 'maybelaterpressed',
 }
 
 export enum EmitterKeys {

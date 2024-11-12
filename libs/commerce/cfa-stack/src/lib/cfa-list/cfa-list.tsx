@@ -8,6 +8,7 @@ import {
   useCreateCfaMutation,
   useAppSelector,
   getWorkspaceId,
+  CfaUpdateRequest,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
@@ -120,21 +121,21 @@ export const CfaList: React.FC<CfaListProps> = ({
                   paddingRight: 12,
                 }}
                 onPress={() => {
-                  const updatedCfa = {
+                  const updatedCfa:CfaUpdateRequest = {
                     id: data?.id,
-                    supplierName: data?.supplierName ?? '',
+                    supplierName: data?.supplierName ,
                     fulfillmentLocationCode:
-                      data?.fulfillmentLocationCode ?? '',
-                    fulfillmentAddress: data?.fulfillmentAddress ?? '',
-                    GSTNumber: data?.GSTNumber ?? '',
-                    businessPan: data?.PAN ?? '',
+                      data?.fulfillmentLocationCode ,
+                    fulfillmentAddress: data?.fulfillmentAddress ,
+                    GSTNumber: data?.GSTNumber ,
+                    businessPan: data?.PAN ,
                     isDefault: data?.isDefault ? false : true,
-                    postalCode: data?.postalCode ?? '',
-                    stateCode: data?.state ?? '',
+                    postalCode: data?.postalCode ,
+                    stateCode: data?.state ,
                     country: 'IN',
-                    workspaceId: workspaceId ?? '',
-                    cityName: data?.city ?? '',
-                    phone: data?.phone ?? '',
+                    workspaceId: workspaceId ,
+                    cityName: data?.city ,
+                    phone: data?.phone ,
                   };
                   makeCFADefault({
                     workspaceId: workspaceId,
@@ -180,7 +181,7 @@ export const CfaList: React.FC<CfaListProps> = ({
       mobile: data.phone ?? '-',
       cfaCode: data?.fulfillmentLocationCode ?? '-',
       city: data?.cityName ?? '-',
-      state: titleTruncate(data?.state ?? '-', 15),
+      state: data.stateName,
       pincode: data?.postalCode ?? '-',
       divisions: data?.numberOfDivisions ?? '-',
       customers: data?.numberOfCustomers ?? '-',

@@ -11,7 +11,7 @@ import {
   ACTUAL_HEIGHT,
   ACTUAL_WIDTH,
   Avatar,
-  DateRange,
+  DateRangeInString,
   EmptyStateView,
   InviteUserType,
   SVGS,
@@ -53,7 +53,7 @@ export const SalesLeaderboardScreen: React.FC<
     useGetSalesLeaderBoardMutation();
   const [refreshing, setRefreshing] = React.useState(false);
   const [openDateRange, setOpenDateRange] = React.useState(false);
-  const [dateRange, setDateRange] = React.useState<DateRange>({
+  const [dateRange, setDateRange] = React.useState<DateRangeInString>({
     startDate: moment().subtract(7, 'days').toString(),
     endDate: moment().endOf('day').toString(),
   });
@@ -257,7 +257,11 @@ export const SalesLeaderboardScreen: React.FC<
           <Theader headers={['Position', 'Name', 'Amount Collected']} />
           {salesLeaderBoardRes.data?.data?.slice(3).map((item, index) => (
             <TView
-              values={[item.position.toString(), item.name, item.totalValue]}
+              values={[
+                item.position.toString(),
+                item.name,
+                item.totalValue || '0',
+              ]}
               isShowDivider={
                 index + 4 !== salesLeaderBoardRes.data?.data?.length
               }
@@ -365,16 +369,15 @@ const StarView: React.FC<StarViewProps> = ({ value, style = {} }) => {
     if (value === 2) return <SVGS.Star2 />;
     if (value === 3) return <SVGS.Star3 />;
     return (
-      <View>
+      <View style={[globalStyles.alignSelfFlexStart]}>
         <SVGS.StarBlank />
         <Text
           style={[
             globalStyles.ttHovesDemiBold12,
             globalStyles.posAbsolute,
-            globalStyles.alignSelfCenter,
             {
               color: colors['lightTheme'].primaryTextBlack,
-              left: '12%',
+              left: String(value).length >= 2 ? '10%' : '12%',
               top: '20%',
             },
           ]}

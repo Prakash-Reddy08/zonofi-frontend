@@ -8,7 +8,7 @@ import {
   CheckinSearchModal,
   colors,
   CustomerCheckinCard,
-  DateRange,
+  DateRangeInString,
   EmptyStateView,
   globalStyles,
   Strings,
@@ -28,18 +28,18 @@ export const CustomerCheckinListScreen: React.FC<
 > = ({ navigation }) => {
   // state variable
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
-  const [dateRange, setDateRange] = React.useState<DateRange>({
+  const [dateRange, setDateRange] = React.useState<DateRangeInString>({
     startDate: moment().subtract(7, 'days').toString(),
-    endDate: moment().endOf('day').add(1, 'days').toString(),
+    endDate: moment().endOf('day').toString(),
   });
   const [openDateRange, setOpenDateRange] = React.useState(false);
   const [refreshing, setRefreshing] = React.useState(false);
   // hooks
-  const { response, isLoading } = useCustomerCheckinList(
+  const { sortedData, isLoading } = useCustomerCheckinList({
     dateRange,
-    refreshing,
-    selectedPrincipal.inviteId
-  );
+    isRefetch: refreshing,
+    customerId: selectedPrincipal.inviteId,
+  });
 
   // ref
   const checkinSearchModalRef = React.useRef<BottomSheetModal>(null);
@@ -163,7 +163,7 @@ export const CustomerCheckinListScreen: React.FC<
         </View>
       </View>
       <FlashList
-        data={isLoading ? Array(5).fill(0) : response.data?.visits}
+        data={isLoading ? Array(5).fill(0) : sortedData}
         renderItem={({ item }) => (
           <CustomerCheckinCard item={item} isLoading={isLoading} />
         )}
@@ -205,10 +205,7 @@ export const CustomerCheckinListScreen: React.FC<
         saveLabel="apply"
         label="Select Range"
       />
-      <CheckinSearchModal
-        ref={checkinSearchModalRef}
-        data={response.data?.visits || []}
-      />
+      <CheckinSearchModal ref={checkinSearchModalRef} data={sortedData || []} />
     </View>
   );
 };

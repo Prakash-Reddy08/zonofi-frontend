@@ -793,8 +793,8 @@ export const ProductsList: React.FC<ProductsListProps> = ({
               2
             )}
           </View>
-        ),
-         ptr: (
+        ),       
+        ptr: (
           // getFormattedAmount((product.PTR ?? 0) / 100),
           <View style={styles.ptsWrapper}>
             {!_.isNaN(disc) && discType !== 'buy_x_get_y_free' ? (

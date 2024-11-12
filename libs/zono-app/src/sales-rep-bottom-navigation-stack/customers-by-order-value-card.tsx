@@ -21,13 +21,13 @@ import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../constants';
 import { getCalculatedAmount } from '@zonofi/common';
 import { colors, globalStyles } from '../styles';
 import { SalesChartHeader } from './sales-chart-header';
-import { DateRange, InviteUserType } from '../types';
+import { DateRangeInString, InviteUserType } from '../types';
 import { Text } from '../common';
 const ShimmerView = createShimmerPlaceholder(LinearGradient);
 
 interface Props {
   chartType: 'top' | 'bottom';
-  dateRange: DateRange;
+  dateRange: DateRangeInString;
   isRefetch: boolean;
 }
 
@@ -202,7 +202,7 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({
                       globalStyles.flex1,
                       {
                         backgroundColor:
-                        data?.purchasedValue === '-1'
+                          data?.purchasedValue === '-1'
                             ? colors['lightTheme'].grey25Opacity
                             : tableChips[treeIndex + index].backGroundColor,
                         maxHeight: parentHeight / (treeIndex + 1),
@@ -256,7 +256,6 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({
               ? Strings.TOP_10_CUSTOMERS_BY_ORDER
               : Strings.BOTTOM_10_CUSTOMERS_BY_ORDER
           }
-          subHeaderText={chartType === 'bottom' && Strings.BY_ORDER_VAlUE}
           dateRange={dateRange}
         />
       </View>
@@ -340,6 +339,7 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({
                   style={[
                     globalStyles.flexRowAlCenterJcSpaceBetn,
                     globalStyles.pV8,
+                    globalStyles.gap4,
                   ]}
                 >
                   <Text
@@ -366,7 +366,6 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({
                   <View style={[styles.purchase]}>
                     <View
                       style={[
-                        globalStyles.pH12,
                         globalStyles.pV2,
                         globalStyles.borderRd4,
                         globalStyles.alignItemsCenter,
@@ -389,9 +388,11 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({
                           },
                         ]}
                       >
-                        {getCalculatedAmount(
-                          String(Number(data?.purchasedValue) / 100)
-                        )}
+                        {`${
+                          Number(data?.purchasedValue) < 0 ? '-' : ''
+                        }${getCalculatedAmount(
+                          String(Math.abs(Number(data?.purchasedValue)) / 100)
+                        )}`}
                       </Text>
                     </View>
                   </View>

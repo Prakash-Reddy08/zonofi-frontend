@@ -206,7 +206,7 @@ export const AddMembers: React.FC<AddMembersProps> = ({
       fetchCustomerFilters({
         ...params,
         searchKey: searchTerm,
-        pageSize: customersResponse?.data?.totalCount ?? pageSize,
+        pageSize,
       });
       setIsCustomPagination(true);
     } else {

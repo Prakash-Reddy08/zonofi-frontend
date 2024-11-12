@@ -2,11 +2,8 @@ import { FlashList } from '@shopify/flash-list/src';
 import {
   VisitResponse,
   getUserData,
-  getWorkspaceId,
   useAppSelector,
   useGetLoggedInUserType,
-  useGetOrdersPlacedBySalesManForCustomerMutation,
-  useLazyGetVisitsQuery,
 } from '@zonofi/seller-rtk-store';
 import _, { camelCase, startCase } from 'lodash';
 import moment from 'moment';
@@ -21,10 +18,10 @@ import {
 import { Divider } from 'react-native-paper';
 import { SVGS } from '../assets';
 import { Avatar, EmptyStateView, ListShimmerLoader, Text } from '../common';
-import { Strings } from '../constants';
+import { ACTUAL_WIDTH, Strings } from '../constants';
 import { colors, globalStyles } from '../styles';
 import { HeaderWithSub } from './header-with-sub';
-import { DateRange, InviteUserType } from '../types';
+import { DateRangeInString, InviteUserType } from '../types';
 import { useCustomerCheckinList } from '../hooks';
 import { getCalculatedAmount } from '@zonofi/common';
 
@@ -32,7 +29,7 @@ interface CheckInsViewProps {
   navigate: (id: string) => void;
   paddingTop?: number;
   headerTransparentOnScroll?: RNAnimated.Value;
-  dateRange?: DateRange;
+  dateRange?: DateRangeInString;
 }
 
 const AnimatedFlashList = RNAnimated.createAnimatedComponent(FlashList);
@@ -43,6 +40,7 @@ export const CheckInsView: React.FC<CheckInsViewProps> = ({
   headerTransparentOnScroll,
   dateRange,
 }) => {
+  const teamMemberId = useAppSelector(getUserData).inviteId;
   const [refreshing, setRefreshing] = React.useState(false);
   const onRefresh = React.useCallback(() => {
     setRefreshing(true);
@@ -52,10 +50,11 @@ export const CheckInsView: React.FC<CheckInsViewProps> = ({
   }, []);
 
   const isSales = useGetLoggedInUserType() === InviteUserType.SALES_LOWER;
-  const { response } = useCustomerCheckinList(
-    dateRange as DateRange,
-    refreshing
-  );
+  const { response } = useCustomerCheckinList({
+    dateRange,
+    isRefetch: refreshing,
+    ...(isSales ? { teamMemberId } : {}),
+  });
 
   const renderItem = React.useCallback(({ item }: { item: VisitResponse }) => {
     return <VisitListItem item={item} isSales={isSales} />;
@@ -164,10 +163,11 @@ const VisitListItem: React.FC<VisitListItemProps> = ({ item, isSales }) => {
             globalStyles.flexRowAlCenter,
             globalStyles.gap8,
             globalStyles.mB12,
+            globalStyles.flexWrap,
           ]}
         >
           <Avatar
-            title={item?.employeeName || ''}
+            title={item?.teamMemberDetails?.employeeName || ''}
             size={24}
             labelStyles={[globalStyles.ttHovesDemiBold10]}
             styles={globalStyles.alignSelfFlexStart}
@@ -178,8 +178,8 @@ const VisitListItem: React.FC<VisitListItemProps> = ({ item, isSales }) => {
               { color: colors['lightTheme'].primaryTextBlack },
             ]}
           >
-            {item?.employeeName
-              ? startCase(camelCase(item?.employeeName))
+            {item?.teamMemberDetails?.employeeName
+              ? startCase(camelCase(item?.teamMemberDetails?.employeeName))
               : '-'}
           </Text>
         </View>
@@ -195,7 +195,11 @@ const VisitListItem: React.FC<VisitListItemProps> = ({ item, isSales }) => {
             <Text
               style={[
                 globalStyles.ttHovesMedium16,
-                { color: colors['lightTheme'].primaryTextBlack },
+                globalStyles.flex60Percent,
+                {
+                  color: colors['lightTheme'].primaryTextBlack,
+                  maxWidth: ACTUAL_WIDTH * 0.7,
+                },
               ]}
             >
               {item?.customerDetails?.companyName
@@ -205,8 +209,10 @@ const VisitListItem: React.FC<VisitListItemProps> = ({ item, isSales }) => {
             <Text
               style={[
                 globalStyles.ttHovesMedium12,
-
-                { color: colors['lightTheme'].textSecondary },
+                {
+                  color: colors['lightTheme'].textSecondary,
+                  maxWidth: ACTUAL_WIDTH * 0.7,
+                },
               ]}
             >
               {item?.customerDetails?.physicalAddress

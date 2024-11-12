@@ -1,5 +1,10 @@
 import { Api } from '../api';
 import {
+  addListInputItems,
+  ListInputItemOptions,
+  mapDataToInputItems,
+} from '../filter';
+import {
   CreateCampaignRequest,
   CreateCampaignResponse,
   CampaignListRequest,
@@ -25,13 +30,33 @@ export const campaginsApi = Api.injectEndpoints({
           body: body,
         };
       },
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled.then((response) => {
+          const statusArray = [
+            { id: '0', name: 'Published' },
+            { id: '1', name: 'Not Published' },
+          ];
+          const statusList = mapDataToInputItems(
+            statusArray,
+            'id',
+            'name'
+          ).filter((x: any) => x.value);
+
+          dispatch(
+            addListInputItems({
+              inputItems: statusList,
+              key: ListInputItemOptions.campaignStatus,
+            })
+          );
+        });
+      },
     }),
     getAllCampaigns: builder.query<CampaignListResponse, CampaignListRequest>({
-      query({ workspaceId, sellerWorkspaceId }) {
+      query({ workspaceId, sellerWorkspaceId, params }) {
         return {
           url: `hub/commerce-v2/campaigns/${workspaceId}`,
           method: 'GET',
-          params: { sellerWorkspaceId, random: Math.random() },
+          params: { ...params, sellerWorkspaceId, random: Math.random() },
         };
       },
     }),
@@ -40,7 +65,7 @@ export const campaginsApi = Api.injectEndpoints({
         return {
           url: `hub/commerce-v2/campaigns/${workspaceId}/${campaignId}`,
           method: 'GET',
-          params: { sellerWorkspaceId, customerId },
+          params: { sellerWorkspaceId, customerId, random: Math.random() },
         };
       },
     }),

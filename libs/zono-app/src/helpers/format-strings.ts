@@ -6,9 +6,8 @@ export const getFormattedName = (val: string) => {
   return val
     .replace(/\s+/g, ' ')
     .trim()
+    .toLowerCase()
     .split(' ')
-    .map(
-      (item) => item?.[0]?.toUpperCase() + item?.slice(1).toLocaleLowerCase?.()
-    )
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
     .join(' ');
 };

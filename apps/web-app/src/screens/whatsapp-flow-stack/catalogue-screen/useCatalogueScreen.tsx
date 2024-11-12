@@ -405,6 +405,23 @@ export const useCatalogueScreen = () => {
             };
           });
         });
+      } else {
+        setOrderSummary({
+          poFileId: manualOrder?.id,
+          orderId: manualOrder?.lines?.[0]?.orderId,
+          skuCount: manualOrder?.skuCount,
+          totalQuantity: manualOrder?.totalItemsCount,
+        });
+        setListData((prevState) => {
+          return prevState?.map((item) => {
+            return {
+              ...item,
+              isAddedToCart: false,
+              addedQty: 0,
+              lineInOrder: null,
+            };
+          });
+        });
       }
     }
   }, [getCartAPIResponse]);
@@ -515,14 +532,16 @@ export const useCatalogueScreen = () => {
   // Function to clear errors every 2 seconds
   useEffect(() => {
     const interval = setInterval(() => {
-      setListData((prevItems) => {
-        return prevItems?.map((i) => {
-          return {
-            ...i,
-            moqError: false,
-          };
+      if (listData?.some((item) => item?.moqError === true)) {
+        setListData((prevItems) => {
+          return prevItems?.map((i) => {
+            return {
+              ...i,
+              moqError: false,
+            };
+          });
         });
-      });
+      }
     }, 2000);
 
     return () => clearInterval(interval);

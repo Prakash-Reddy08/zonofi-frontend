@@ -783,5 +783,12 @@
   "ZONO_DIGITAL": "Zono Digital 2.0",
   "NOTIFICATION_PERMISSION_REQUEST": "Stay up-to-date with your latest order! Allow notifications to receive real-time updates on your order status.",
   "ZOEY_WELCOME_HEADING": "Hi! I am Zö",
-  "ZOEY_WELCOME_MESSAGE": "I can help with placing a new order, get latest orders, claim status, Invoice and ledgers. Find and manage your vendors and retailers."
+  "ZOEY_WELCOME_MESSAGE": "I can help with placing a new order, get latest orders, claim status, Invoice and ledgers. Find and manage your vendors and retailers.",
+  "ADMIN": "Has complete access to all features on the platform, including the ability to create, view, update, and delete anything.",
+  "MEMBER": "Can view all features on the platform but cannot create, update, or delete anything.",
+  "CATALOGUE_MANAGER": "Can create, update, and delete price lists. Has view-only access to all other features.",
+  "ORDER_OPERATOR": "Can create customers and orders, adjust order quantities, and has view-only access to everything else.",
+  "ORDER_MANAGER": "Can create customers, manage orders, adjust quantities and prices, approve orders, and has view-only access to the rest of the platform.",
+  "FINANCE_MANAGER": "Can manage QR codes and confirm payments, with view-only access to all other features.",
+  "CRM_USER": "Can create customers and has view-only access to the rest of the platform."
 }

@@ -4,17 +4,11 @@ import { ThreadsSidePanelHeader } from './threads-side-panel-header';
 import { ThreadsSidePanelList } from './threads-side-panel-list';
 import { ThreadSidePanelClearFilter } from './threads-side-panel-clear-filter';
 import {
-  OrderAction,
   dispatch,
   resetUpdateChannelListForUnread,
   updateChannelListSearchQuery,
   useAppSelector,
-  getThreadTabNavigationValue,
-  ChannelTypeEnum,
-  IssueStatus,
-  getIssueThreads,
   updateCurrentChannel,
-  getWorkspaceId,
   getAppliedThreadsFilter,
   updateAppliedThreadsFitler,
   threadsFiltersInitialState,
@@ -24,44 +18,9 @@ import ThreadsTabNavigator from '../threads-tab-navigator/threads-tab-navigator'
 import './styles.scss';
 import { ThreadArchivedContainer } from '../thread-archived-container/thread-archived-container';
 
-const orderTags = [
-  OrderAction.orderToBeApproved,
-  OrderAction.toBeInvoiced,
-  OrderAction.sendPaymentRequest,
-  OrderAction.paymentReceived,
-];
-
-export const ThreadsListLeftContainer: React.FC<{
-  showOrderDrawer: boolean;
-}> = ({ showOrderDrawer }) => {
+export const ThreadsListLeftContainer: React.FC = () => {
   const appliedFilters = useAppSelector(getAppliedThreadsFilter);
-  const [selectedIds, setSelectedIds] = useState<string[]>([]);
-
-  const issueThreads = Object.values(useAppSelector(getIssueThreads));
-  const threadTabNavigationValue = useAppSelector(getThreadTabNavigationValue);
-  const isUUID = (str: string) => {
-    const uuidPattern =
-      /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-    return uuidPattern.test(str);
-  };
-
   const [isArchivedShow, setIsArchivedShow] = useState(false);
-
-  const isTagsApplied = selectedIds?.some((x) =>
-    (orderTags as string[])?.includes(x)
-  );
-  const isTeamMemberApplied = selectedIds?.some((x) => isUUID(x));
-  const isTransactionFilterApplied =
-    selectedIds?.filter((i) => i !== 'all')?.length > 0 &&
-    !isTagsApplied &&
-    !isTeamMemberApplied;
-
-  const issueThreadArchivedCount = useMemo(
-    () =>
-      issueThreads?.filter((x) => x?.issueStatus === IssueStatus.CLOSED)
-        ?.length,
-    [issueThreads]
-  );
 
   const appliedFiltersCount = useMemo(() => {
     return appliedFilters?.filteredChannels?.length;
@@ -74,20 +33,13 @@ export const ThreadsListLeftContainer: React.FC<{
     };
   }, []);
 
-  useEffect(() => {
-    setSelectedIds([]);
-    setIsArchivedShow(false);
-  }, [threadTabNavigationValue]);
-
   return (
     <div
       style={{
         ...globalStyles.displayFlex,
         ...globalStyles.flexColumn,
       }}
-      className={` comms-threads-list-container ${
-        showOrderDrawer ? 'comms-threads-list-container-collapse' : ''
-      } `}
+      className="comms-threads-list-container"
     >
       {isArchivedShow ? (
         <ThreadArchivedContainer
@@ -98,12 +50,8 @@ export const ThreadsListLeftContainer: React.FC<{
         />
       ) : (
         <>
-          <ThreadsSidePanelHeader
-            setSelectedIds={setSelectedIds}
-            selectedIds={selectedIds}
-            orderTags={orderTags}
-          />
-          <ThreadsTabNavigator />
+          <ThreadsSidePanelHeader />
+          <ThreadsTabNavigator onTabPress={() => setIsArchivedShow(false)} />
           {appliedFiltersCount > 0 && (
             <ThreadSidePanelClearFilter
               numOfFilters={appliedFiltersCount}
@@ -116,23 +64,14 @@ export const ThreadsListLeftContainer: React.FC<{
               }}
             />
           )}
-          <ThreadsSidePanelList
-            selectedIds={selectedIds}
-            isArchivedShow={isArchivedShow}
-            orderTags={orderTags}
+          <ThreadsSidePanelList isArchivedShow={isArchivedShow} />
+          <ThreadSideArchivedHeader
+            onClickView={() => {
+              setIsArchivedShow(true);
+            }}
           />
-          {threadTabNavigationValue === ChannelTypeEnum.ISSUETHREAD &&
-            issueThreadArchivedCount > 0 && (
-              <ThreadSideArchivedHeader
-                onClickView={() => {
-                  setSelectedIds([]);
-                  setIsArchivedShow(true);
-                }}
-              />
-            )}
         </>
       )}
-      {/* <CreateThreadButton /> */}
     </div>
   );
 };

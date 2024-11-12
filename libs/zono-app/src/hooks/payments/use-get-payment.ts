@@ -13,11 +13,11 @@ import {
 import { usePagination } from '../../helpers';
 import React from 'react';
 import { isEmpty } from 'lodash';
-import { DateRange } from '../../types';
+import { DateRangeInString } from '../../types';
 import moment from 'moment';
 
 interface PaymentsParams {
-  dateRange: DateRange;
+  dateRange: DateRangeInString;
   setDatesChanged?: (val: boolean) => void;
   datesChanged?: boolean;
 }

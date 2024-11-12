@@ -325,6 +325,10 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
         }
       }
     }
+    divisionCFACodes = divisionCFACodes.filter(item =>
+     item?.divisionCode 
+    );
+
 
     return divisionCFACodes?.length > 0 ? divisionCFACodes : [];
   };
@@ -407,12 +411,10 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
 
     const cfas: any = getCfas();
 
-    if (cfas?.length > 0) {
       createBody = {
         ...createBody,
         divisionCFACodes: cfas,
       };
-    }
 
     assignCategoriesToProduct({
       workspaceId,
@@ -1094,16 +1096,16 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
 
     data.forEach((item: any) => {
       const existing = result.find(
-        (entry) => entry.code === item.headDivision.code
+        (entry) => entry.code === item.headDivision?.code
       );
 
       if (existing) {
-        existing.data.push({ name: item.name, code: item.code });
+        existing.data.push({ name: item?.name, code: item?.code });
       } else {
         result.push({
-          name: item.headDivision.name,
-          code: item.headDivision.code,
-          data: [{ name: item.name, code: item.code }],
+          name: item.headDivision?.name,
+          code: item.headDivision?.code,
+          data: [{ name: item?.name, code: item?.code }],
         });
       }
     });
