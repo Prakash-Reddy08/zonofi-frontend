@@ -20,6 +20,7 @@ import { isEmpty } from 'lodash';
 import {
   getSelectedPrincipalAccount,
   getWorkspaceId,
+  getWorkspaces,
   useAppSelector,
   useLazyValidateGstInQuery,
 } from '@zonofi/seller-rtk-store';
@@ -34,10 +35,12 @@ export const CreateCampaignScreen: React.FC<
     errorMessage: '',
   });
 
+  const workspaceInfo = useAppSelector(getWorkspaces);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const workspaceId = useAppSelector(getWorkspaceId);
   const sellerWorkspaceId =
     selectedPrincipal?.principalWorkspaceId || workspaceId;
+  const businessDetails = workspaceInfo[0]?.businessDetails;
 
   const [validateGstInApi, validateGstInApiReponse] =
     useLazyValidateGstInQuery();
@@ -61,6 +64,17 @@ export const CreateCampaignScreen: React.FC<
       }));
     }
   };
+
+  useEffect(() => {
+    // Pre-fill GSTIN from businessDetails if available
+    if (!isEmpty(businessDetails) && !isEmpty(businessDetails.gstin)) {
+      setState((prevState) => ({
+        ...prevState,
+        errorMessage: '',
+        gstNumber: businessDetails.gstin,
+      }));
+    }
+  }, [workspaceInfo]);
 
   useEffect(() => {
     if (validateGstInApiReponse.isSuccess && validateGstInApiReponse.data) {

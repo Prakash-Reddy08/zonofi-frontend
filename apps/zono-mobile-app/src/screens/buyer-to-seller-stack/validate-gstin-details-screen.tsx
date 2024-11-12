@@ -1,5 +1,5 @@
+import { useEffect, useMemo } from 'react';
 import { ScrollView, View } from 'react-native';
-import { BuyerToSellerStackNavProps } from '../../navigation';
 import {
   Divider,
   GradientButton,
@@ -26,7 +26,7 @@ import {
   useRegenerateTokenMutation,
 } from '@zonofi/seller-rtk-store';
 import { isEmpty, upperCase } from 'lodash';
-import { useEffect, useState } from 'react';
+import { BuyerToSellerStackNavProps } from '../../navigation';
 
 export const ValidateGSTINDetailsScreen: React.FC<
   BuyerToSellerStackNavProps<'ValidateGSTINDetailsScreen'>
@@ -34,13 +34,11 @@ export const ValidateGSTINDetailsScreen: React.FC<
   const { data } = route?.params;
   const { firm_name, valid_till, address, gstin_number } = data || {};
 
-  const [showloader, setShowloader] = useState(false);
-
   const [buyerToSellerApi, buyerToSellerApiResponse] =
     useBuyerToSellerApiMutation();
   const [regenerateToken, regenerateTokenResponse] =
     useRegenerateTokenMutation();
-  const [fetchWorkspaces] = useLazyGetWorkspaceQuery();
+  const [fetchWorkspaces, fetchWorkspacesResponse] = useLazyGetWorkspaceQuery();
 
   const workspaceId = useAppSelector(getWorkspaceId);
   const uerData = useAppSelector(getUserData);
@@ -119,7 +117,6 @@ export const ValidateGSTINDetailsScreen: React.FC<
   ];
 
   const onConfirmAndContinue = () => {
-    setShowloader(true);
     buyerToSellerApi({
       sellerWorkspaceId: String(workspaceId),
     });
@@ -142,20 +139,26 @@ export const ValidateGSTINDetailsScreen: React.FC<
           type: ErrorVariants.DANGER,
         })
       );
-      setShowloader(false);
     }
   }, [buyerToSellerApiResponse]);
 
   useEffect(() => {
     if (regenerateTokenResponse.isSuccess) {
       fetchWorkspaces();
-      setShowloader(false);
       //@ts-ignore
       navigation.navigate(ZONOAPPROUTES.BUYER_TO_SELLER_STACK, {
         screen: ZONOAPPROUTES.CONTACTS_TO_CUSTOMER_SCREEN,
       });
     }
   }, [regenerateTokenResponse]);
+
+  const isAnyApiLoading = useMemo(
+    () =>
+      buyerToSellerApiResponse.isLoading ||
+      regenerateTokenResponse.isLoading ||
+      fetchWorkspacesResponse.isLoading,
+    [buyerToSellerApiResponse, regenerateTokenResponse, fetchWorkspacesResponse]
+  );
 
   return (
     <View
@@ -268,7 +271,7 @@ export const ValidateGSTINDetailsScreen: React.FC<
           text={Strings.CONFIRM_AND_CONTINUE}
           gradientColor={Object.values(colors.lightTheme.secondaryGradient)}
           disabled={false}
-          isLoading={showloader}
+          isLoading={isAnyApiLoading}
         />
       </View>
     </View>
