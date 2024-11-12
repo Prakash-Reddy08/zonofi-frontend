@@ -4,6 +4,7 @@ import { GetString } from './get-string';
 import Menu from '@mui/material/Menu';
 import MenuItem from '@mui/material/MenuItem';
 import './kebab-menu.scss';
+import { useNavigate } from 'react-router-dom';
 
 export interface KebabMenuProps {
   options: {
@@ -11,10 +12,12 @@ export interface KebabMenuProps {
     icon?: string;
     onClick: () => void;
   }[];
+  CamId?: string;
 }
 
-export const KebabMenu: React.FC<KebabMenuProps> = ({ options }) => {
+export const KebabMenu: React.FC<KebabMenuProps> = ({ options, CamId }) => {
   const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
+  const navigate = useNavigate();
   const open = Boolean(anchorEl);
   const handleClick = (event: React.MouseEvent<HTMLElement>) => {
     setAnchorEl(event.currentTarget);
@@ -22,10 +25,20 @@ export const KebabMenu: React.FC<KebabMenuProps> = ({ options }) => {
   const handleClose = () => {
     setAnchorEl(null);
   };
+  const handleShare=()=>{
+    console.log("handleShare button")
+    navigate(`./facebookShare/${CamId}`)
+  }
 
   return (
     <div>
-      <img alt="kebab" src={SHARED_SVGS.KebabMenu} onClick={handleClick} width={'20px'} height={'20px'} />
+      <img
+        alt="kebab"
+        src={SHARED_SVGS.KebabMenu}
+        onClick={handleClick}
+        width={'20px'}
+        height={'20px'}
+      />
       <Menu
         id="long-menu"
         anchorEl={anchorEl}
@@ -51,7 +64,7 @@ export const KebabMenu: React.FC<KebabMenuProps> = ({ options }) => {
               },
             }}
             key={option.text}
-            onClick={handleClose}
+            onClick={option?.text === 'Share' ? handleShare : handleClose}
           >
             <GetString
               className="kebab-menu-option"

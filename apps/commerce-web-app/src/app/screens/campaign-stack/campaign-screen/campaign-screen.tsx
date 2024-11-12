@@ -102,7 +102,7 @@ export const CampaignScreen: React.FC<{}> = () => {
             width={'20px'}
             height={'20px'}
           />
-          <KebabMenu options={kebabMenuOptions.options} />{' '}
+          <KebabMenu options={kebabMenuOptions.options} CamId={item?.id} />{' '}
         </div>
       ),
     }));
