@@ -1,3 +1,4 @@
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { useNavigation } from '@react-navigation/native';
 import {
   AllCustomersChartCard,
@@ -14,6 +15,7 @@ import {
 } from '@zonofi/zono-app';
 import React from 'react';
 import { TouchableOpacity } from 'react-native';
+import { CategorySelectionModal } from '../../seller-action-stack';
 
 interface SellerHomeProps {
   dateRange: DateRangeInString;
@@ -22,6 +24,7 @@ interface SellerHomeProps {
 
 export const SellerHome: React.FC<SellerHomeProps> = (props) => {
   const navigation = useNavigation();
+  const categorySelectModalRef = React.useRef<BottomSheetModal>(null);
   return (
     <React.Fragment>
       <TouchableOpacity
@@ -34,9 +37,10 @@ export const SellerHome: React.FC<SellerHomeProps> = (props) => {
           },
         ]}
         onPress={() => {
-          navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
-            screen: ZONOAPPROUTES.ADD_PRODUCT_SCREEN,
-          });
+          // navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
+          //   screen: ZONOAPPROUTES.ADD_PRODUCT_SCREEN,
+          // });
+          categorySelectModalRef.current?.present();
         }}
       >
         <Text
@@ -58,6 +62,7 @@ export const SellerHome: React.FC<SellerHomeProps> = (props) => {
       <SalesLeaderBoard {...props} />
       <CustomersByOrderValueCard {...props} key="top" chartType={'top'} />
       <CustomersByOrderValueCard {...props} key="bottom" chartType={'bottom'} />
+      <CategorySelectionModal ref={categorySelectModalRef} />
     </React.Fragment>
   );
 };

@@ -3,6 +3,7 @@ import { withAddProductProvider, ZONOAPPROUTES } from '@zonofi/zono-app';
 import React from 'react';
 import {
   AddProductScreen,
+  CategorySelectionScreen,
   CollectPaymentScreen,
   CreateNewCampaignScreen,
   ListScreen,
@@ -107,6 +108,11 @@ export const SellerActionStack: React.FC<SellerActionStackProps> = () => {
         component={withAddProductProvider(AddProductScreen)}
         options={{ headerShown: false }}
       />
+      {/* <Stack.Screen
+        name={ZONOAPPROUTES.ADD_PRODUCT_SCREEN}
+        component={CategorySelectionScreen}
+        options={{ headerShown: false }}
+      /> */}
     </Stack.Navigator>
   );
 };
