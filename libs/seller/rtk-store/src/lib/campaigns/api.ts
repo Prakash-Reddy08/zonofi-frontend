@@ -1,5 +1,10 @@
 import { Api } from '../api';
 import {
+  addListInputItems,
+  ListInputItemOptions,
+  mapDataToInputItems,
+} from '../filter';
+import {
   CreateCampaignRequest,
   CreateCampaignResponse,
   CampaignListRequest,
@@ -24,6 +29,26 @@ export const campaginsApi = Api.injectEndpoints({
           params: { sellerWorkspaceId },
           body: body,
         };
+      },
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled.then((response) => {
+          const statusArray = [
+            { id: '0', name: 'Published' },
+            { id: '1', name: 'Not Published' },
+          ];
+          const statusList = mapDataToInputItems(
+            statusArray,
+            'id',
+            'name'
+          ).filter((x: any) => x.value);
+
+          dispatch(
+            addListInputItems({
+              inputItems: statusList,
+              key: ListInputItemOptions.campaignStatus,
+            })
+          );
+        });
       },
     }),
     getAllCampaigns: builder.query<CampaignListResponse, CampaignListRequest>({
