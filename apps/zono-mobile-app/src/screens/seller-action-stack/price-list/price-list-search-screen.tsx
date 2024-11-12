@@ -59,7 +59,7 @@ export const PriceListSearchScreen: React.FC<
       <TopHeader
         headerText={Strings.PRODUCT_CATALOGUE}
         onGoBack={onBackPress}
-        subHeaderText={`Send Prices List/… /${channel.channelName}`}
+        subHeaderText={`Send Prices List/… /${channel?.channelName}`}
         subHeaderTextWidth={ACTUAL_WIDTH * 0.7}
         truncateText={false}
         onFilterClick={handlePresentModalPress}
@@ -109,6 +109,7 @@ export const PriceListSearchScreen: React.FC<
               />
             )}
             showsVerticalScrollIndicator={false}
+            keyboardShouldPersistTaps={'handled'}
             ListFooterComponent={
               config.paginatedLoading && searchKey === '' ? (
                 <ActivityIndicator
@@ -130,7 +131,10 @@ export const PriceListSearchScreen: React.FC<
                     color: colors['lightTheme'].black,
                   },
                 ]}
-                subHeaderText={Strings.ADD_X_PRODUCT_TO_CATAALOG.replace('X', searchKey)}
+                subHeaderText={Strings.ADD_X_PRODUCT_TO_CATAALOG.replace(
+                  'X',
+                  searchKey
+                )}
                 subHeaderStyle={{
                   maxWidth: ACTUAL_WIDTH * 0.5,
                   color: colors['lightTheme'].darkGrey,
