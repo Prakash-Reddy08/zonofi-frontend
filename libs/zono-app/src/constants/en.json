@@ -1061,5 +1061,10 @@
   "VALIDATE_GSTIN": "Validate GSTIN",
   "CONFIRM_AND_CONTINUE": "Confirm & Continue",
   "GSTIN_VALIDATED": "GSTIN Validated",
-  "CONFIRM_GSTIN_RELATED_DETAILS": "Great! We’ve pulled your company details based on the\nGSTIN you entered. Please confirm everything is\ncorrect."
+  "CONFIRM_GSTIN_RELATED_DETAILS": "Great! We’ve pulled your company details based on the\nGSTIN you entered. Please confirm everything is\ncorrect.",
+  "VALID_TILL": "Valid Till",
+  "GSTIN_NUMBER": "GSTIN Number",
+  "SELLER_NAME": "Seller Name",
+  "ZOTOK_SELLER_CODE": "Zotok Seller Code",
+  "GSTIN_DETAILS":"GSTIN DETAILS"
 }

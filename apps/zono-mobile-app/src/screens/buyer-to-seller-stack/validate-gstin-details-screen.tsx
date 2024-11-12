@@ -15,7 +15,7 @@ import {
   getUserData,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { isEmpty } from 'lodash';
+import { isEmpty, upperCase } from 'lodash';
 
 export const ValidateGSTINDetailsScreen: React.FC<
   BuyerToSellerStackNavProps<'ValidateGSTINDetailsScreen'>
@@ -43,20 +43,20 @@ export const ValidateGSTINDetailsScreen: React.FC<
 
   const GSTINDetails = [
     {
-      label: 'Firm Name',
+      label: Strings.FIRM_NAME,
       value: firm_name,
       isfirst: true,
     },
     {
-      label: 'Address',
+      label: Strings.ADDRESS,
       value: formatAddress(address),
     },
     {
-      label: 'Valid Till',
+      label: Strings.VALID_TILL,
       value: valid_till,
     },
     {
-      label: 'GSTIN Number',
+      label: Strings.GSTIN_NUMBER,
       value: gstin_number,
       islast: true,
     },
@@ -64,20 +64,20 @@ export const ValidateGSTINDetailsScreen: React.FC<
 
   const OtherDetails = [
     {
-      label: 'Seller Name',
+      label: Strings.SELLER_NAME,
       value: firstName,
       isfirst: true,
     },
     {
-      label: 'Zotok Seller Code',
+      label: Strings.ZOTOK_SELLER_CODE,
       value: 'N.A.',
     },
     {
-      label: 'Mobile  Number',
+      label: Strings.MOBILE_NUMBER,
       value: `+91${mobile?.slice(3)}`,
     },
     {
-      label: 'Email Id',
+      label: Strings.EMAIL_ID,
       value: email,
       islast: true,
     },
@@ -86,12 +86,12 @@ export const ValidateGSTINDetailsScreen: React.FC<
   const allDetailsMapping = [
     {
       key: 0,
-      title: 'GSTIN DETAILS',
+      title: Strings.GSTIN_DETAILS,
       data: GSTINDetails,
     },
     {
       key: 1,
-      title: 'OTHER DETAILS',
+      title: upperCase(Strings.OTHER_DETAILS),
       data: OtherDetails,
     },
   ];
