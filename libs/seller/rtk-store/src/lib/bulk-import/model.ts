@@ -369,6 +369,12 @@ export interface ListErpUploadsResponseRecord {
   successfulRecords: string;
   failedRecords: string;
   status: ListErpUploadsStatus;
+  columnMappingDetails: ColumnMappingDetails;
+}
+
+export interface ColumnMappingDetails {
+  mastersWithColumnMapping: any[];
+  mastersWithNoColumnMapping: string[];
 }
 
 export enum ListErpUploadsStatus {
@@ -379,6 +385,7 @@ export enum ListErpUploadsStatus {
   COMPLETED = 'COMPLETED',
   COLUMN_MAPPING_FOUND = 'COLUMN_MAPPING_FOUND',
   COLUMN_MAPPING_NOT_FOUND = 'COLUMN_MAPPING_NOT_FOUND',
+  FAILED = 'FAILED',
 }
 
 export interface ErpUploadBatchDetailsRequest {
