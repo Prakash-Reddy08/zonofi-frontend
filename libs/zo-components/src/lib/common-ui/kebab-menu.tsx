@@ -27,7 +27,7 @@ export const KebabMenu: React.FC<KebabMenuProps> = ({ options, CamId }) => {
   };
   const handleShare=()=>{
     console.log("handleShare button")
-    navigate(`./facebookShare/${CamId}`)
+    navigate(`/campaign/facebook/${CamId}?auto-redirect=wa'`)
   }
 
   return (
