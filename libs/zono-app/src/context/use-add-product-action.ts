@@ -95,7 +95,7 @@ export const useAddProductAction = () => {
   const navigation = useNavigation();
   const workspaceId = useAppSelector(getWorkspaceId);
   const channel = useAppSelector(getCurrentChannel);
-  const { id: channelId, customerId, sellerWorkspaceId } = channel;
+  const { id: channelId, customerId, sellerWorkspaceId } = channel || {};
   const {
     images,
     product,

@@ -1053,5 +1053,7 @@
   "CAMPAIGN_UPDATED": "Campaign Updated Successfully",
   "SAVE_CAMPAIGN": "Save Campaign",
   "NO_PRODUCT_FOUND": "No product found!",
-  "ADD_X_PRODUCT_TO_CATAALOG":"Add product to the catalogue with “X” product name."
+  "ADD_X_PRODUCT_TO_CATAALOG": "Add product to the catalogue with “X” product name.",
+  "SEARCH_CATEGORY": "Search Category",
+  "SELECT_CATEGORY": "Select Category"
 }
