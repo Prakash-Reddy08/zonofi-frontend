@@ -97,7 +97,7 @@ export const CreateCampaignScreen: React.FC<
         style={[{ backgroundColor: colors['lightTheme'].grey50Opacity }]}
       />
 
-      <View style={[globalStyles.alCentJcCenter]}>
+      <View style={[globalStyles.alCentJcCenter, globalStyles.mT32]}>
         <Image
           source={PNGS.CampaignAnnouncement}
           style={{ width: IMAGE_SIZE, height: IMAGE_SIZE }}
@@ -107,7 +107,7 @@ export const CreateCampaignScreen: React.FC<
           style={[
             globalStyles.ttHovesBold24,
             globalStyles.textAlignCenter,
-            globalStyles.mT16,
+            globalStyles.mT24,
             { color: colors['lightTheme'].black },
           ]}
         >
@@ -118,7 +118,7 @@ export const CreateCampaignScreen: React.FC<
           style={[
             globalStyles.ttHovesMedium14,
             globalStyles.textAlignCenter,
-            globalStyles.mT10,
+            globalStyles.mT12,
             globalStyles.mB40,
             { color: colors['lightTheme'].red70Opacity, lineHeight: 20 },
           ]}
@@ -180,7 +180,7 @@ export const CreateCampaignScreen: React.FC<
             globalStyles.p8,
             globalStyles.borderRd6,
             globalStyles.flexRowAlCenter,
-            globalStyles.mT16,
+            globalStyles.mT12,
             {
               borderColor: colors['lightTheme'].powderBlue,
               backgroundColor: colors['lightTheme'].lightIceBlue,
@@ -191,7 +191,7 @@ export const CreateCampaignScreen: React.FC<
           <Text
             style={[
               globalStyles.ttHovesRegular12,
-              globalStyles.mL8,
+              globalStyles.mL10,
               { color: colors['lightTheme'].royalBlue },
             ]}
           >

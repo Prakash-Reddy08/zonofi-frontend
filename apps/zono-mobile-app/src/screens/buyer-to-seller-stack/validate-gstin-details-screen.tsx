@@ -126,7 +126,7 @@ export const ValidateGSTINDetailsScreen: React.FC<
           <Text
             style={[
               globalStyles.ttHovesDemiBold20,
-              globalStyles.mT10,
+              globalStyles.mT12,
               { color: colors['lightTheme'].black },
             ]}
           >
@@ -136,7 +136,7 @@ export const ValidateGSTINDetailsScreen: React.FC<
           <Text
             style={[
               globalStyles.ttHovesRegular14,
-              globalStyles.mT10,
+              globalStyles.mT12,
               globalStyles.mB5,
               globalStyles.textAlignCenter,
               { color: colors['lightTheme'].davysGrey, lineHeight: 18 },
@@ -149,7 +149,7 @@ export const ValidateGSTINDetailsScreen: React.FC<
         {allDetailsMapping.map((section) => (
           <View
             key={section.key}
-            style={[globalStyles.pH16, globalStyles.mT24]}
+            style={[globalStyles.pH24, globalStyles.mT24]}
           >
             <Text
               style={[
@@ -166,8 +166,8 @@ export const ValidateGSTINDetailsScreen: React.FC<
                 style={[
                   globalStyles.pH16,
                   globalStyles.pB16,
-                  item.isfirst && globalStyles.pT20,
-                  item.islast && globalStyles.pB20,
+                  item.isfirst && globalStyles.pT24,
+                  item.islast && globalStyles.pB24,
                   item.isfirst && globalStyles.borderRdTop12,
                   item.islast && globalStyles.borderRdBottom12,
                   { backgroundColor: colors['lightTheme'].white },
