@@ -21,17 +21,16 @@ import {
   dispatch,
   showToast,
   AllContactsData,
+  updatedCustomerIds,
 } from '@zonofi/seller-rtk-store';
 import Contacts from 'react-native-contacts';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { isEmpty } from 'lodash';
 
 export const ContactsToCustomerScreen: React.FC<
   BuyerToSellerStackNavProps<'ContactsToCustomerScreen'>
 > = ({ navigation }) => {
-  const [AllContactsToCustomerData, setAllContactsData] = useState<
-    AllContactsData[]
-  >([]);
+  const [contactsData, setContactsData] = useState<AllContactsData[]>([]);
 
   const handleGoBack = () => {
     //@ts-ignore
@@ -39,6 +38,12 @@ export const ContactsToCustomerScreen: React.FC<
       screen: ZONOAPPROUTES.HOME_SCREEN,
     });
   };
+
+  useEffect(() => {
+    return () => {
+      dispatch(updatedCustomerIds(''));
+    };
+  }, []);
 
   const onContinuePress = async () => {
     const permissionStatus = await request(PERMISSIONS.ANDROID.READ_CONTACTS);
@@ -61,7 +66,7 @@ export const ContactsToCustomerScreen: React.FC<
               },
             };
           });
-          setAllContactsData(allContactsData);
+          setContactsData(allContactsData);
         })
         .catch((err) => {
           dispatch(
@@ -90,7 +95,7 @@ export const ContactsToCustomerScreen: React.FC<
       style={[
         globalStyles.flex1,
         {
-          backgroundColor: isEmpty(AllContactsToCustomerData)
+          backgroundColor: isEmpty(contactsData)
             ? colors['lightTheme'].white
             : colors['lightTheme'].background,
         },
@@ -100,17 +105,16 @@ export const ContactsToCustomerScreen: React.FC<
         headerText={Strings.SElECT_CUSTOMER}
         onGoBack={handleGoBack}
         subHeaderText={Strings.CREATE_CAMPAIGN}
-        onSearchClick={() => {}}
       />
       <Divider
         style={[{ backgroundColor: colors['lightTheme'].grey50Opacity }]}
       />
 
-      {isEmpty(AllContactsToCustomerData) ? (
+      {isEmpty(contactsData) ? (
         <AccessContactsComponent onContinuePress={onContinuePress} />
       ) : (
         <ContactToCustomerListComponent
-          AllContactsToCustomerData={AllContactsToCustomerData}
+          AllContactsToCustomerData={contactsData}
         />
       )}
     </View>

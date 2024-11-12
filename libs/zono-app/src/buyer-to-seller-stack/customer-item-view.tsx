@@ -1,4 +1,8 @@
-import { AllContactsData } from '@zonofi/seller-rtk-store';
+import {
+  AllContactsData,
+  getSelectedCustomerIds,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 import { TouchableOpacity, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { Avatar, Divider, Text } from '../common';
@@ -17,6 +21,8 @@ export const CustomerItemView: React.FC<CustomerItemView> = ({
   datalength = 0,
   onCustomerPress,
 }) => {
+  const allSelectedCustomerIds = useAppSelector(getSelectedCustomerIds) ?? [];
+  const isSelected = allSelectedCustomerIds?.includes(item.id);
   const { customerDetails } = item || {};
 
   return (
@@ -54,8 +60,7 @@ export const CustomerItemView: React.FC<CustomerItemView> = ({
           </View>
         </View>
         <View style={[globalStyles.mR10]}>
-          <SVGS.UnselectedCheck />
-          {/* {selected ? <SVGS.SelectedCheck /> : <SVGS.UnselectedCheck />} */}
+          {isSelected ? <SVGS.SelectedCheck /> : <SVGS.UnselectedCheck />}
         </View>
       </TouchableOpacity>
       {index !== datalength - 1 && (

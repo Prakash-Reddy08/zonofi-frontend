@@ -165,10 +165,10 @@ export const divisionSlice = createSlice({
         (cfa) => !idsToRemove.includes(cfa.id)
       );
     },
-    updateShowDivisionIdsData: (
+    updateShowDivisionIdsData(
       state,
       action: PayloadAction<{ items?: Location[]; idToCheck?: string }>
-    ) => {
+    ) {
       if (action.payload.items) {
         const newIds = action.payload.items.map((item) => item.id);
         const uniqueIds = new Set([...state.showDivisionDataIds, ...newIds]);
