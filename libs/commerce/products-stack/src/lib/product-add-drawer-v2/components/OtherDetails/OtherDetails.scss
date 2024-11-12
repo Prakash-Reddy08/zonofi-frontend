@@ -3,6 +3,7 @@ $error-color: #ef4444;
 $border-color: #e5e7eb;
 $text-color: #1f2937;
 $background-color: #f9fafb;
+$font-family: 'Segoe UI', sans-serif;
 
 .product-form-header {
   .header-left {
@@ -19,6 +20,7 @@ $background-color: #f9fafb;
       align-items: center;
       justify-content: center;
       transition: color 0.2s;
+      font-family: $font-family;
 
       &:hover {
         color: $text-color;
@@ -30,6 +32,7 @@ $background-color: #f9fafb;
         font-size: 0.75rem;
         color: #6b7280;
         margin-top: 0.25rem;
+        font-family: $font-family;
       }
     }
   }
@@ -46,12 +49,14 @@ $background-color: #f9fafb;
       font-weight: 600;
       color: $text-color;
       margin: 0 0 0.25rem;
+      font-family: $font-family;
     }
 
     .section-description {
       color: #6b7280;
       font-size: 0.875rem;
       margin: 0 0 1.5rem;
+      font-family: $font-family;
     }
   }
 
@@ -75,10 +80,12 @@ $background-color: #f9fafb;
       font-weight: 500;
       color: $text-color;
       margin-bottom: 0.375rem;
+      font-family: $font-family;
 
       .required {
         color: $error-color;
         margin-left: 0.25rem;
+        font-family: $font-family;
       }
     }
 
@@ -93,6 +100,7 @@ $background-color: #f9fafb;
         color: #6b7280;
         font-size: 0.875rem;
         pointer-events: none;
+        font-family: $font-family;
       }
 
       .input-prefix {
@@ -109,6 +117,7 @@ $background-color: #f9fafb;
         &.with-prefix {
           padding-left: 1.75rem;
         }
+        font-family: $font-family;
       }
 
       .info-button {
@@ -128,6 +137,7 @@ $background-color: #f9fafb;
         background: white;
         margin: 0;
         z-index: 1;
+        font-family: $font-family;
 
         &:hover {
           border-color: $primary-color;
@@ -144,11 +154,13 @@ $background-color: #f9fafb;
         color: #6b7280;
         background: none;
         pointer-events: none;
+        font-family: $font-family;
       }
     }
 
     input,
-    select {
+    select,
+    option {
       width: 100%;
       padding: 0.625rem;
       border: 1px solid $border-color;
@@ -156,6 +168,7 @@ $background-color: #f9fafb;
       font-size: 0.875rem;
       transition: all 0.2s;
       background-color: white;
+      font-family: $font-family;
 
       &:focus {
         outline: none;
@@ -175,6 +188,61 @@ $background-color: #f9fafb;
       &.with-suffix {
         padding-right: 2.5rem;
       }
+    }
+  }
+
+  .organize-product,
+  .pricing-tax,
+  .product-attributes,
+  .base-unit,
+  .shipping-size {
+    .form-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+
+      .form-field {
+        flex: 0 0 auto;
+        width: auto;
+
+        .input-wrapper {
+          input,
+          select {
+            width: 150px;
+          }
+        }
+      }
+    }
+  }
+
+  .base-unit,
+  .shipping-size {
+    .form-row {
+      .form-field {
+        .input-wrapper {
+          input,
+          select {
+            width: 120px;
+          }
+        }
+      }
+    }
+  }
+
+  .organize-product {
+    .form-field:not(.form-row .form-field) {
+      select {
+        width: 100%;
+      }
+    }
+  }
+
+  .form-row.three-columns {
+    display: flex;
+    justify-content: flex-start;
+    
+    .form-field {
+      width: auto;
     }
   }
 }
