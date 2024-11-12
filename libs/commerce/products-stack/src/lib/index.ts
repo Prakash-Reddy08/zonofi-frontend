@@ -11,3 +11,4 @@ export * from './product-category-map/product-category-map';
 export * from './category-search-card/category-search-card';
 export * from './download-products-drawer/download-products-drawer';
 export * from './product-list-drawer/product-list-drawer';
+export * from './product-add-drawer-v2/product-add-drawer-v2';
