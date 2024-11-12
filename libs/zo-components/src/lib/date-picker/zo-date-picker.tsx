@@ -63,7 +63,7 @@ interface DatePickerProps {
   inputFieldProps?: React.CSSProperties;
 }
 
-const DatePickers = (props: DatePickerProps) => {
+export const ZoDatePicker = (props: DatePickerProps) => {
   const {
     label,
     isRequired = false,
@@ -159,5 +159,3 @@ const DatePickers = (props: DatePickerProps) => {
     </LocalizationProvider>
   );
 };
-
-export default DatePickers;

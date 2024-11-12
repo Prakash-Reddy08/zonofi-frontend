@@ -18,6 +18,13 @@ import { Z_SVGS } from '@zonofi/seller-design-system';
 import { TailSpin } from 'react-loader-spinner';
 import { isNull } from 'lodash';
 
+const mastersToCode = {
+  PRODUCT_MASTER: 'Product',
+  CUSTOMER_MASTER: 'Customer',
+  INVOICE_INBOUND: 'Invoice',
+  LEDGER_MASTER: 'Ledger',
+};
+
 export const useErpDataSyncList = () => {
   const { theme } = useContext(ThemeContext);
   const navigate = useNavigate();
@@ -139,6 +146,21 @@ export const useErpDataSyncList = () => {
             COMPLETED
           </span>
         );
+      case ListErpUploadsStatus.FAILED:
+        return (
+          <span
+            style={{
+              padding: '4px 7px',
+              backgroundColor: '#c936311a',
+              borderRadius: 4,
+              color: '#c93631',
+              fontSize: 10,
+              ...theme.fontConfig.medium,
+            }}
+          >
+            FAILED
+          </span>
+        );
       default:
         return <>-</>;
     }
@@ -199,16 +221,40 @@ export const useErpDataSyncList = () => {
 
   const getData = (data: ListErpUploadsResponse) => {
     return data?.records?.map((item, index) => {
-      const isActive =
-        item?.status !== ListErpUploadsStatus.PREPARING &&
+      let isActive = true;
+      if (
+        (!isNull(item?.status) &&
+          item?.status === ListErpUploadsStatus.PREPARING) ||
+        item?.status === ListErpUploadsStatus.COLUMN_MAPPING_FOUND
+      ) {
+        isActive = false;
+      }
+
+      const columnMappingFailed =
+        item?.status === ListErpUploadsStatus.COLUMN_MAPPING_NOT_FOUND &&
         !isNull(item?.status);
+
+      const params = new URLSearchParams();
+      let masters = item?.columnMappingDetails?.mastersWithNoColumnMapping?.map(
+        (i) => {
+          return mastersToCode?.[i];
+        }
+      );
+      params?.append('masters', masters?.join(','));
+      params?.append('erpSyncBatchId', item?.id);
       return {
         sNo: listErpUploadsAPIResponse?.data?.startRecord + index,
         fileName: {
           title: item?.fileName ? item?.fileName : '<Not Available>',
-          isHyperLink: isActive ? true : false,
+          isHyperLink: isActive || columnMappingFailed ? true : false,
           navigate: () => {
-            isActive
+            columnMappingFailed
+              ? navigate(
+                  `${
+                    ALL_ROUTES.ERP_UPLOAD_BATCH_COLUMN_MAPPING.path
+                  }?${params?.toString()}`
+                )
+              : isActive
               ? navigate(
                   `${ALL_ROUTES.ERP_UPLOAD_BATCH_DETAILS.path}?batchId=${item?.id}&status=${item?.status}`
                 )

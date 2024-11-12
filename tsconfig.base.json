@@ -141,7 +141,7 @@
         "libs/super-admin/components/index.ts"
       ],
       "@zonofi/support": ["libs/support/src/index.ts"],
-      "@zonofi/ui-components": ["libs/ui-components/src/index.ts"],
+      "@zonofi/zo-components": ["libs/zo-components/src/index.ts"],
       "@zonofi/zono-app": ["libs/zono-app/src/index.ts"],
       "@zonofi/zono-money": ["libs/zono-money/src/index.ts"],
       "@zonofi/zono-money-auth-stack": [

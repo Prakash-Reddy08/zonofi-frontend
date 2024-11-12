@@ -1,6 +1,6 @@
 import { getFormattedAmount } from '@zonofi/common';
 import { SHARED_SVGS } from '@zonofi/shared';
-import { GetString } from '@zonofi/ui-components';
+import { GetString } from '@zonofi/zo-components';
 import React from 'react';
 
 export const Analytics: React.FC = () => {

@@ -126,6 +126,7 @@ const HeaderAssignTeamMember: React.FC = () => {
           onChange={(e) => {
             setTeamMemberSearch(e.target.value);
           }}
+          value={teamMemberSearch}
           className="comms-font-size-regular"
           placeholder="Search"
           inputProps={{ style: { height: '32px', padding: 0 } }}
@@ -141,6 +142,20 @@ const HeaderAssignTeamMember: React.FC = () => {
             >
               <COMMS_SVGS.Search color="#808285" />
             </InputAdornment>
+          }
+          endAdornment={
+            teamMemberSearch.length > 0 && (
+              <InputAdornment
+                position="end"
+                style={{ marginRight: 10, cursor: 'pointer' }}
+                onClick={() => {
+                  setTeamMemberSearch('');
+                }}
+              >
+                <COMMS_SVGS.CloseCross color="#808285" width={13} height={13} />{' '}
+                {/* Add your Close icon here */}
+              </InputAdornment>
+            )
           }
         />
         <div>

@@ -7,7 +7,7 @@ import React, { useContext } from 'react';
 import { useSegmentAnalysisCard } from './hooks/useSegmentAnalysisCard';
 import { PieChart, Pie, Cell, Tooltip } from 'recharts';
 import './SegmentAnalysisCard.scss';
-import { ThemeContext } from '@zonofi/shared';
+import { ChartSkeleton, ThemeContext } from '@zonofi/shared';
 
 interface SegmentAnalysisCardProps {
   segmentDimention: SegmentDimension;
@@ -156,6 +156,14 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
   const chartOffsetY = 0;
 
   const chartData = drilldown ? drillDownDummyData : dummyData;
+
+  if (isLoading) {
+    return (
+      <div className="segment-analysis-skeleton-loading">
+        <ChartSkeleton />
+      </div>
+    );
+  }
 
   return (
     <div className="segment-analysis-card-root">

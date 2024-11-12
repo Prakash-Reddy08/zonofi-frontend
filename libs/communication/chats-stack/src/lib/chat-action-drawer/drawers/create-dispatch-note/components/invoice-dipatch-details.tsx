@@ -1,7 +1,6 @@
 import React, { useContext, useEffect } from 'react';
 import getString from './getString';
-import { SwitchComponent } from '@zonofi/ui-components';
-import { DatePickers } from '@zonofi/ui-components';
+import { ZoDatePicker, ZoSwitch } from '@zonofi/zo-components';
 import {
   InputText,
   onlyDigits,
@@ -12,12 +11,11 @@ import { DispatchNoteState } from '../create-dispatch-note';
 
 import dayjs from 'dayjs';
 
-
 interface DispatchDetailsProps {
   dispatchNoteData: DispatchNoteState;
   onChange: (key: string, val: any) => any;
   actionStatus: boolean;
-  errorInput:string;
+  errorInput: string;
 }
 
 const getImageIcon = (src: string, marginLeft?: string, size?: string) => {
@@ -33,9 +31,9 @@ const getImageIcon = (src: string, marginLeft?: string, size?: string) => {
 };
 
 const InvoiceDispatchDetails = (props: DispatchDetailsProps) => {
-  const { dispatchNoteData, onChange,errorInput } = props;
+  const { dispatchNoteData, onChange, errorInput } = props;
   const { theme } = useContext(ThemeContext);
- 
+
   // const isDispatchDetailsDisplay =
   //   dispatchNoteData?.awbLrDocketNumber !== '' ||
   //   dispatchNoteData?.dispatchDate !== '' ||
@@ -43,7 +41,7 @@ const InvoiceDispatchDetails = (props: DispatchDetailsProps) => {
   //   dispatchNoteData?.totalWeight !== '';
 
   const [showDispathDetails, setshowDispathDetails] = React.useState(false);
-  
+
   const updateDispatchData =
     props.actionStatus === true || dispatchNoteData.isDispatchSelected === true;
   const onDateChange = (val: any) => {
@@ -79,17 +77,22 @@ const InvoiceDispatchDetails = (props: DispatchDetailsProps) => {
         </>
       ) : (
         <div className="dispatch-note-switch-title">
-          <SwitchComponent
+          <ZoSwitch
             checked={dispatchNoteData?.isDispatchSelected}
             onClick={() => {
-              console.log('is checked working')
-              if (dispatchNoteData?.isDispatchSelected){
-                onChange('isDispatchSelected',!dispatchNoteData?.isDispatchSelected)
-                onChange("awbLrDocketNumber",'')
-                
+              console.log('is checked working');
+              if (dispatchNoteData?.isDispatchSelected) {
+                onChange(
+                  'isDispatchSelected',
+                  !dispatchNoteData?.isDispatchSelected
+                );
+                onChange('awbLrDocketNumber', '');
               }
               setshowDispathDetails(!showDispathDetails);
-              onChange('isDispatchSelected',!dispatchNoteData?.isDispatchSelected)
+              onChange(
+                'isDispatchSelected',
+                !dispatchNoteData?.isDispatchSelected
+              );
             }}
           />
           {getString({
@@ -110,9 +113,7 @@ const InvoiceDispatchDetails = (props: DispatchDetailsProps) => {
           <InputText
             name={'awb'}
             onBlur={() => {}}
-            helperText=
-             'Required Field ' 
-            
+            helperText="Required Field "
             value={dispatchNoteData.awbLrDocketNumber}
             placeholder="AWB / LR / Docket Number"
             error={errorInput === 'awbLrDocketNumber' || false}
@@ -132,14 +133,13 @@ const InvoiceDispatchDetails = (props: DispatchDetailsProps) => {
             }}
           />
           {getString({ text: 'Select the dispatch date*', fontSize: '12px' })}
-          <DatePickers
+          <ZoDatePicker
             label={''}
             disablePast
             error={errorInput === 'dispatchDate' || false}
             onChange={(val) => {
               onDateChange(val);
             }}
-           
             value={dispatchNoteData.dispatchDate}
             placeholder="Select date"
             startAdornment={getImageIcon(SHARED_SVGS.CalendarIcon, '0px')}
@@ -150,7 +150,14 @@ const InvoiceDispatchDetails = (props: DispatchDetailsProps) => {
             text: 'Please enter the number of boxes you are sending or the total weight of the package.*',
             fontSize: '12px',
           })}
-          <div style={{ display: 'flex', gap: '10px', alignItems: 'center' ,justifyContent:'space-between'}}>
+          <div
+            style={{
+              display: 'flex',
+              gap: '10px',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+            }}
+          >
             <InputText
               name={'box'}
               onBlur={() => {}}
@@ -178,7 +185,7 @@ const InvoiceDispatchDetails = (props: DispatchDetailsProps) => {
               }}
               textFeildStyleProps={{
                 height: '32px',
-                width:'100%'
+                width: '100%',
               }}
             />
             <span
@@ -217,7 +224,7 @@ const InvoiceDispatchDetails = (props: DispatchDetailsProps) => {
               }}
               textFeildStyleProps={{
                 height: '32px',
-                width:'100%'
+                width: '100%',
               }}
             />
           </div>

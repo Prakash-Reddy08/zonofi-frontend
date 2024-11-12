@@ -104,7 +104,7 @@ export const useCreateCampaign = ({ campaignId }: useCreateCampaignProps) => {
         sellerWorkspaceId:
           selectedPrincipal?.principalWorkspaceId || workspaceId,
         campaignId: campaignId,
-        customerId: channel?.customerId ?? '',
+        customerId: customerId ?? '',
       });
     }
   }, [campaignId]);
@@ -241,6 +241,7 @@ export const useCreateCampaign = ({ campaignId }: useCreateCampaignProps) => {
             name: 'productVariants[]',
             data: String(id),
           })),
+          { name: 'customerIds[]', data: String(customerId) },
           {
             name: 'files',
             filename: `temp.${cntType?.split('/')[1]}`,
@@ -278,7 +279,6 @@ export const useCreateCampaign = ({ campaignId }: useCreateCampaignProps) => {
   };
 
   const sendCampaignApi = (campaignItem: CampaignItem) => {
-    setSendCampaignLoader(true);
     const formData = new FormData();
     const selectedCampaignType = campaignTypeData.find(
       (item) => item.selected
@@ -324,11 +324,11 @@ export const useCreateCampaign = ({ campaignId }: useCreateCampaignProps) => {
       body: formData,
       sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
     }).finally(() => {
-      setSendCampaignLoader(false);
       dispatch(removeSelectedIds());
       dispatch(updateCampaignsProductData([]));
       // @ts-ignore
       navigation.navigate(ZONOAPPROUTES.CONVERSATION_SCREEN);
+      setSendCampaignLoader(false);
     });
   };
 

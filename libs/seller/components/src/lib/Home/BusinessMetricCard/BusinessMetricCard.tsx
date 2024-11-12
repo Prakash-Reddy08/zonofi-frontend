@@ -7,6 +7,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { useBusinessMetricCard } from './hooks/useBusinessMetricCard';
 import {
+  ChartSkeleton,
   SHARED_SVGS,
   SelectedReportDate,
   SummaryCurrencyValue,
@@ -137,7 +138,7 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
               {' '}
               {Math.abs(
                 Math.round(
-                  (metricsData?.data?.percentageIncrease                    
+                  (metricsData?.data?.percentageIncrease
                     ? metricsData?.data?.percentageIncrease
                     : 0 + Number.EPSILON) * 100
                 ) / 100
@@ -148,44 +149,9 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
         </div>
       </div>
       {metricsData?.isLoading ? (
-        <>
-          <div>
-            <Skeleton
-              animation="wave"
-              variant="text"
-              sx={{ fontSize: 12, marginBottom: '8px', marginTop: '8px' }}
-              width={285}
-              height={30}
-            />
-          </div>
-          <div>
-            <Skeleton
-              animation="wave"
-              variant="text"
-              sx={{ fontSize: 12, marginBottom: '8px' }}
-              width={285}
-              height={30}
-            />
-          </div>
-          <div>
-            <Skeleton
-              animation="wave"
-              variant="text"
-              sx={{ fontSize: 12, marginBottom: '8px' }}
-              width={285}
-              height={30}
-            />
-          </div>
-          <div>
-            <Skeleton
-              animation="wave"
-              variant="text"
-              sx={{ fontSize: 12, marginBottom: '8px' }}
-              width={285}
-              height={30}
-            />
-          </div>
-        </>
+        <div className="business-metric-skeleton-loader">
+          <ChartSkeleton />
+        </div>
       ) : (
         <BarChart
           width={315}

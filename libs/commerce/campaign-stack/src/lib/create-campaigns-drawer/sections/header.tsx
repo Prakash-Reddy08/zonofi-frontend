@@ -1,6 +1,6 @@
 import React from 'react';
 import { ScreenStepper, SHARED_SVGS } from '@zonofi/shared';
-import { GetString } from '@zonofi/ui-components';
+import { GetString } from '@zonofi/zo-components';
 
 interface CampaignHeaderProps {
   steps: string[];

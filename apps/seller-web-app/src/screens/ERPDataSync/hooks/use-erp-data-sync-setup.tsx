@@ -19,7 +19,7 @@ import { useNavigate } from 'react-router-dom';
 const mastersToCode = {
   PRODUCT_MASTER: 'Product',
   CUSTOMER_MASTER: 'Customer',
-  INVOICE_MASTER: 'Invoice',
+  INVOICE_INBOUND: 'Invoice',
   LEDGER_MASTER: 'Ledger',
 };
 

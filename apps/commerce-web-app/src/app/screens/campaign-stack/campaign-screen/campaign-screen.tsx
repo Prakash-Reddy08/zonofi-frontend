@@ -12,9 +12,10 @@ import { useCampaingScreen } from '../hooks/useCampaignScreen';
 import { CreateCampaignDrawer } from '@zonofi/commerce-campaign-stack';
 import { CustomEllipsis } from '@zonofi/seller-design-system';
 import moment from 'moment';
-import { GetStatus, GetString, KebabMenu } from '@zonofi/ui-components';
+import { GetStatus, GetString, KebabMenu } from '@zonofi/zo-components';
 import { EmptyView } from '@zonofi/commerce-design-system';
 import { useNavigate } from 'react-router-dom';
+import { ListInputItemOptions } from '@zonofi/seller-rtk-store';
 export const CampaignScreen: React.FC<{}> = () => {
   const { theme } = useContext(ThemeContext);
   const navigate = useNavigate();
@@ -145,6 +146,9 @@ export const CampaignScreen: React.FC<{}> = () => {
             'pagination',
           ]}
           heading={{ text: 'Campaigns' }}
+          filter={{
+            listInputItemOptions: [ListInputItemOptions.campaignStatus],
+          }}
           pagination={{
             startRecord: campaignListResponse?.data?.startRecord || 0,
             endRecord: campaignListResponse?.data?.endRecord || 0,

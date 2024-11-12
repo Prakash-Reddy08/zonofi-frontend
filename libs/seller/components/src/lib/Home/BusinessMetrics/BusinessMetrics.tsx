@@ -7,7 +7,7 @@ import {
   CustomSvg,
   DateFilter,
 } from '@zonofi/shared';
-import { useBusinessMetrics } from './hooks/useBusinessMatrics';
+import { useBusinessMetrics } from './hooks/useBusinessMetrics';
 import { BusinessMetricsCard } from '../BusinessMetricCard/BusinessMetricCard';
 
 interface BusinessMetricsProps {

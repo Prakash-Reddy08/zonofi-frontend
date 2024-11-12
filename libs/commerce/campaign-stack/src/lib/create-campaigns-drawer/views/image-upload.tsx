@@ -1,6 +1,6 @@
 import React from 'react';
 import { colors, SHARED_SVGS } from '@zonofi/shared';
-import { GetString } from '@zonofi/ui-components';
+import { GetString } from '@zonofi/zo-components';
 
 interface ImageUploadPros {
   uploadedFile: File | undefined;
