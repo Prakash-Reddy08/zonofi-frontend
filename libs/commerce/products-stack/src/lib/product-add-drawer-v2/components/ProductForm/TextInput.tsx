@@ -1,7 +1,7 @@
 import React from 'react';
 
 interface TextInputProps {
-  label: string;
+  label: string | React.ReactElement;
   name: string;
   value: string;
   onChange: (name: string, value: string) => void;

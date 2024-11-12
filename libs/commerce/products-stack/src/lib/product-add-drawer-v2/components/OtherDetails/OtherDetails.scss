@@ -61,13 +61,14 @@ $font-family: 'Segoe UI', sans-serif;
   }
 
   .form-row {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    display: flex;
+    justify-content: space-between;
     gap: 1rem;
     margin-bottom: 1rem;
 
     &.three-columns {
-      grid-template-columns: repeat(3, 1fr);
+      justify-content: flex-start;
+      gap: 2rem;
     }
   }
 
@@ -193,11 +194,10 @@ $font-family: 'Segoe UI', sans-serif;
 
   .organize-product,
   .pricing-tax,
-  .product-attributes,
-  .base-unit,
-  .shipping-size {
+  .product-attributes {
     .form-row {
       display: flex;
+      justify-content: space-between;
       flex-wrap: wrap;
       gap: 1rem;
 
@@ -218,6 +218,9 @@ $font-family: 'Segoe UI', sans-serif;
   .base-unit,
   .shipping-size {
     .form-row {
+      justify-content: flex-start;
+      gap: 2rem;
+
       .form-field {
         .input-wrapper {
           input,

@@ -87,13 +87,19 @@ export const ProductForm: React.FC<ProductFormProps> = ({
       </div>
       <div className="form-section">
         <form onSubmit={handleSubmit} className="product-form">
-          <h3>Basic details</h3>
+          <h3 style={{ marginBottom: '0.25rem', fontWeight: 600 }}>
+            Basic details
+          </h3>
           <p className="section-description">
             Fill the below details to create a product.
           </p>
 
           <TextInput
-            label="What's the product title?"
+            label={
+              <>
+                What's the <strong>product </strong>title?
+              </>
+            }
             name="title"
             value={formData.title}
             onChange={handleInputChange}
@@ -101,17 +107,26 @@ export const ProductForm: React.FC<ProductFormProps> = ({
           />
 
           <TextArea
-            label="Add a description"
+            label={
+              <>
+                Add a <strong>description</strong> to help buyers understand
+                your product.
+              </>
+            }
             name="description"
             value={formData.description}
             onChange={handleInputChange}
             maxLength={250}
-            helperText="to help buyers understand your product."
+            // helperText="to help buyers understand your product."
           />
 
           <div className="form-row">
             <TextInput
-              label="What's the price?"
+              label={
+                <>
+                  What's the <strong>price</strong>?
+                </>
+              }
               name="price"
               value={formData.price}
               onChange={handleInputChange}
@@ -121,7 +136,11 @@ export const ProductForm: React.FC<ProductFormProps> = ({
             />
 
             <TextInput
-              label="Enter the SKU for your product"
+              label={
+                <>
+                  Enter the <strong>SKU</strong> for your product
+                </>
+              }
               name="sku"
               value={formData.sku}
               onChange={handleInputChange}
@@ -146,7 +165,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
             Click here to enter the product attributes and shipping information
           </p>
         </div>
-        <ChevronRight size={20} />
+        <ChevronRight color="#32A7E8" size={20} />
       </button>
       <div className="form-actions">
         <button type="button" className="cancel-button" onClick={onCancel}>
