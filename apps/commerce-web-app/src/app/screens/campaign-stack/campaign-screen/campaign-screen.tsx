@@ -12,9 +12,10 @@ import { useCampaingScreen } from '../hooks/useCampaignScreen';
 import { CreateCampaignDrawer } from '@zonofi/commerce-campaign-stack';
 import { CustomEllipsis } from '@zonofi/seller-design-system';
 import moment from 'moment';
-import { GetString, KebabMenu } from '@zonofi/ui-components';
+import { GetStatus, GetString, KebabMenu } from '@zonofi/zo-components';
 import { EmptyView } from '@zonofi/commerce-design-system';
 import { useNavigate } from 'react-router-dom';
+import { ListInputItemOptions } from '@zonofi/seller-rtk-store';
 export const CampaignScreen: React.FC<{}> = () => {
   const { theme } = useContext(ThemeContext);
   const navigate = useNavigate();
@@ -25,6 +26,10 @@ export const CampaignScreen: React.FC<{}> = () => {
     kebabMenuOptions,
     pageNo,
     pageSize,
+    openCalender,
+    dateSelectionRange,
+    setDateSelectionRange,
+    setOpenCalender,
     getColor,
     setPageNo,
     setPageSize,
@@ -45,10 +50,14 @@ export const CampaignScreen: React.FC<{}> = () => {
           <div className="campaign-screen-product-desc">
             <GetString
               text={item.name}
-              fontStyle='semibold'
+              fontStyle="semibold"
               fontColor=" #32A7E8"
-              style={{ whiteSpace: 'nowrap', cursor:'pointer' }}
-              onClick={()=>navigate(`${CFA_COMMERCE_APP_ROUTES.CAMPAIGN_DETAILS}?id=${item.id}`)}
+              style={{ whiteSpace: 'nowrap', cursor: 'pointer' }}
+              onClick={() =>
+                navigate(
+                  `${CFA_COMMERCE_APP_ROUTES.CAMPAIGN_DETAILS}?id=${item.id}`
+                )
+              }
             />
             <CustomEllipsis
               content={item.description}
@@ -72,18 +81,19 @@ export const CampaignScreen: React.FC<{}> = () => {
           </div>
         </div>
       ),
-      target: '-', //item.campaignMetrics.target,
-      sent: '-', //item.campaignMetrics.sent,
-      impressions: '-', //item.campaignMetrics.impressions,
-      engaged: '-', //item.campaignMetrics.engaged,
-      ordered: '-', //item.campaignMetrics.ordered,
-      roi: '-', //item.campaignMetrics.roi,
-      status: '-',
-      // <GetStatus
-      //   text={item.campaignMetrics.status}
-      //   bgColor={getColor(item.campaignMetrics.status).bgColor}
-      //   fontColor={getColor(item.campaignMetrics.status).fontColor}
-      // />
+      target: item.metric.target || '-',
+      sent: item.metric.sent || '-',
+      impressions: item.metric.impressions || '-',
+      engaged: item.metric.engaged || '-',
+      ordered: item.metric.ordered || '-',
+      roi: item.metric.roi || '-',
+      status: (
+        <GetStatus
+          text={item.status}
+          bgColor={getColor(item.status).bgColor}
+          fontColor={getColor(item.status).fontColor}
+        />
+      ),
       actions: (
         <div className="campaign-screen-resend-btn">
           <img
@@ -128,6 +138,7 @@ export const CampaignScreen: React.FC<{}> = () => {
           left={['heading']}
           right={[
             'search',
+            'calendar',
             'columns',
             'filter',
             'other',
@@ -135,6 +146,9 @@ export const CampaignScreen: React.FC<{}> = () => {
             'pagination',
           ]}
           heading={{ text: 'Campaigns' }}
+          filter={{
+            listInputItemOptions: [ListInputItemOptions.campaignStatus],
+          }}
           pagination={{
             startRecord: campaignListResponse?.data?.startRecord || 0,
             endRecord: campaignListResponse?.data?.endRecord || 0,
@@ -149,6 +163,12 @@ export const CampaignScreen: React.FC<{}> = () => {
           }}
           search={{
             placeholderText: 'Search by Campaign Name',
+          }}
+          calendar={{
+            dateSelectionRange: dateSelectionRange,
+            setDateSelectionRange: setDateSelectionRange,
+            open: openCalender,
+            setOpen: setOpenCalender,
           }}
           extraJSXElements={[<CreateCampaign />]}
         />

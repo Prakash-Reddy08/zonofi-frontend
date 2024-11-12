@@ -4,7 +4,7 @@ import { SalesTeamDatePicker } from '../components/sales-team-date-picker';
 import moment from 'moment';
 import TimeLine from './timeline';
 import { isEmpty } from 'lodash';
-import { GetString } from '@zonofi/ui-components';
+import { GetString } from '@zonofi/zo-components';
 import { UseActivityTabState, UseGoogleMapState } from '../hooks/modal';
 import { SVGS } from '../../Assets';
 import { List, ListSubheader } from '@mui/material';

@@ -60,7 +60,7 @@ const AssignTeamMember: React.FC<AssignTeamMemberProps> = ({
                   padding: '6px 12px',
                   border: '2px solid transparent',
                   justifyContent: 'start',
-                  width: 120,
+                  width: 100,
                   alignItems: 'center',
                   ...(assigned
                     ? {
@@ -98,7 +98,7 @@ const AssignTeamMember: React.FC<AssignTeamMemberProps> = ({
                 display: 'flex',
                 flexDirection: 'column',
                 gap: 4,
-                width: '130px',
+                width: '107px',
                 height: 30,
                 backgroundColor: '#f8f9fa', // Light background for card effect
                 borderRadius: 8, // Rounded corners
@@ -128,10 +128,9 @@ const AssignTeamMember: React.FC<AssignTeamMemberProps> = ({
                 }
               >
                 <img
-                  src={SHARED_SVGS?.EyeSvg}
+                  src={SHARED_SVGS?.blackEyeSvg}
                   className="customer-drawer-cfa-division-section-check-box"
                   alt=""
-                
                 />
                 Watcher
               </button>
@@ -160,7 +159,7 @@ const AssignTeamMember: React.FC<AssignTeamMemberProps> = ({
                   padding: '6px 12px',
                   border: '2px solid transparent',
                   justifyContent: 'start',
-                  width: 120,
+                  width: 100,
                   alignItems: 'center',
                   ...(assigned
                     ? {
@@ -199,7 +198,7 @@ const AssignTeamMember: React.FC<AssignTeamMemberProps> = ({
                 display: 'flex',
                 flexDirection: 'column',
                 gap: 4,
-                width: '130px',
+                width: '107px',
                 height: 30,
                 backgroundColor: '#f8f9fa', // Light background for card effect
                 borderRadius: 8, // Rounded corners

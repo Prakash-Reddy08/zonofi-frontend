@@ -59,6 +59,7 @@ export const CreateNewCampaignScreen: React.FC<
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={[globalStyles.pB80]}
+        keyboardShouldPersistTaps='handled'
       >
         <View
           style={[

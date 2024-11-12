@@ -1,7 +1,7 @@
 import {
   useAppSelector,
   getCustomerIssueThreadsMap,
-  getIssueThreads,
+  getAllIssueThreads,
 } from '@zonofi/seller-rtk-store';
 
 export const useGetIssueThreadsByCustomer = ({
@@ -11,7 +11,7 @@ export const useGetIssueThreadsByCustomer = ({
 }) => {
   const customerIssueThreadsMap = useAppSelector(getCustomerIssueThreadsMap);
   const issueThreadsIds = customerIssueThreadsMap?.[customerId] || [];
-  const allIssues = useAppSelector(getIssueThreads);
+  const allIssues = useAppSelector(getAllIssueThreads);
   const issueThreads = issueThreadsIds.map((threadId) => allIssues?.[threadId]);
 
   return { issueThreads };

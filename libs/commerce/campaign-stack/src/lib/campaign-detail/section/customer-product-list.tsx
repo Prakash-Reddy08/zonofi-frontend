@@ -1,5 +1,5 @@
 import { CustomHeader } from '@zonofi/seller-design-system';
-import { GetString } from '@zonofi/ui-components';
+import { GetString } from '@zonofi/zo-components';
 import React, { useState } from 'react';
 import { useCustomersList } from '../hooks/useCustomersList';
 import { CampaignCustomerList } from '../views/campaign-customer-list';

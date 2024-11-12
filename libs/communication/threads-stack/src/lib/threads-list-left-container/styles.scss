@@ -153,6 +153,15 @@
 }
 
 .threads-tab-list-item {
+  display: flex;
+  align-items: center;
+  padding: 10px;
+  cursor: pointer;
+
+  &:hover {
+    background-color: #f0f0f0; /* Optional: hover background */
+  }
+
   &.selected {
     border-right: 5px solid #34a7e8 !important;
     background-color: #dcf0fb;
@@ -161,11 +170,11 @@
   .item-container {
     display: flex;
     flex-direction: row;
-    cursor: pointer;
-    padding-inline: 8px;
-    padding-left: 16px;
-    padding-block: 12px;
     width: 100%;
+    align-items: center;
+    border: none;
+    background: none;
+    padding: 0;
 
     .contents-row {
       display: flex;
@@ -184,6 +193,7 @@
       white-space: nowrap; /* Prevents text from wrapping to a new line */
       text-overflow: ellipsis; /* Displays "..." for overflowed text */
       width: 70%; /* Set the width of the container as needed */
+      text-align: left;
     }
 
     .thread-title {

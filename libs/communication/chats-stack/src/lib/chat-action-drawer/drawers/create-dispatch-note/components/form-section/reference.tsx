@@ -1,6 +1,6 @@
 import React from 'react';
 import getString from '../getString';
-import { SwitchComponent } from '@zonofi/ui-components';
+import { ZoSwitch } from '@zonofi/zo-components';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { DispatchNoteState } from '../../create-dispatch-note';
 import useReference from '../../hooks/use-reference';
@@ -61,7 +61,7 @@ const Reference = (props: ReferenceProps) => {
           marginBottom: '4px',
         }}
       >
-        <SwitchComponent
+        <ZoSwitch
           checked={showReference}
           onClick={() => {
             setReference(!showReference);

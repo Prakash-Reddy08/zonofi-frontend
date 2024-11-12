@@ -102,19 +102,31 @@ const HeaderAssignTeamMember: React.FC = () => {
     <div>
       <div>
         <Input
+          disableUnderline
           style={{
             display: 'flex',
             justifyContent: 'center',
             flex: 1,
             margin: '10px 12px 10px 0px',
             width: 'auto',
-            border: '1px solid #5281B0',
+            border: '1px solid #D9D9D9',
             borderRadius: 6,
+            outline: 'none',
             fontFamily: 'Segoe-UI',
+          }}
+          onFocus={(e) => {
+            e.target.style.borderColor = '#D9D9D9'; // Keeps the border color the same on focus
+          }}
+          onBlur={(e) => {
+            const parentElement = e.target.parentNode as HTMLElement;
+            if (parentElement) {
+              parentElement.style.borderColor = '#D9D9D9'; // Restores border color on blur
+            }
           }}
           onChange={(e) => {
             setTeamMemberSearch(e.target.value);
           }}
+          value={teamMemberSearch}
           className="comms-font-size-regular"
           placeholder="Search"
           inputProps={{ style: { height: '32px', padding: 0 } }}
@@ -131,9 +143,23 @@ const HeaderAssignTeamMember: React.FC = () => {
               <COMMS_SVGS.Search color="#808285" />
             </InputAdornment>
           }
+          endAdornment={
+            teamMemberSearch.length > 0 && (
+              <InputAdornment
+                position="end"
+                style={{ marginRight: 10, cursor: 'pointer' }}
+                onClick={() => {
+                  setTeamMemberSearch('');
+                }}
+              >
+                <COMMS_SVGS.CloseCross color="#808285" width={13} height={13} />{' '}
+                {/* Add your Close icon here */}
+              </InputAdornment>
+            )
+          }
         />
         <div>
-          {teamMembers?.length > 0 ? (
+          {filterTeamMember?.length > 0 ? (
             <div style={{ height: '300px', overflow: 'scroll' }}>
               {filterTeamMember?.map((item, index) => {
                 return (
@@ -145,6 +171,7 @@ const HeaderAssignTeamMember: React.FC = () => {
                       marginBottom: 9,
                       alignContent: 'center',
                       fontFamily: 'Segoe-UI',
+                      paddingRight: 4,
                     }}
                   >
                     <div
@@ -158,16 +185,22 @@ const HeaderAssignTeamMember: React.FC = () => {
                       }}
                     >
                       <span style={{ marginTop: 4 }}>
-                        <Avatar 
-                          size={32}
-                          
+                        <Avatar
+                          size={25}
                           cfa={true}
                           title={item?.employeeName}
                         />
                       </span>
 
                       <div>
-                        <span style={{ fontSize: '14px' }}>
+                        <span
+                          style={{
+                            fontSize: '14px',
+                            fontWeight: 400,
+                            color: '#000000',
+                            fontFamily: 'Segoe-UI',
+                          }}
+                        >
                           {item?.employeeName}
                         </span>
                       </div>
@@ -185,7 +218,16 @@ const HeaderAssignTeamMember: React.FC = () => {
               })}
             </div>
           ) : (
-            <span>No Data Found</span>
+            <div
+              style={{
+                fontSize: '14px',
+                fontWeight: 400,
+                textAlign: 'center',
+                fontFamily: 'Segoe-UI',
+              }}
+            >
+              No Data Found
+            </div>
           )}
         </div>
       </div>
