@@ -1,3 +1,14 @@
+export interface AllContactsData {
+  id: string;
+  phone: string;
+  customerDetails: {
+    name: string;
+    companyName: string;
+    telephone: string;
+    email: string;
+  };
+}
+
 export interface ValidateGstInRequest {
   gstNumber: string;
   sellerWorkspaceId: string;

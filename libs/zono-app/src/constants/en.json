@@ -1067,5 +1067,10 @@
   "SELLER_NAME": "Seller Name",
   "ZOTOK_SELLER_CODE": "Zotok Seller Code",
   "GSTIN_DETAILS": "GSTIN DETAILS",
-  "SElECT_CUSTOMER": "Select Customers"
+  "SElECT_CUSTOMER": "Select Customers",
+  "ACCESS_TO_CONTACTS": "Allow access to contacts",
+  "ACCESS_TO_PHONE_CONTACTS": "We need access to your phone book to help you\nselect customers for this campaign.",
+  "SORRY_NOT_ABLE_TO_FETCH": "Sorry, Not able to fetch contacts from device",
+  "PERMISSION_BLOCKED": "Permission Blocked",
+  "ALLOW_TO_ACCESS_CONTACTS": "Please allow access to contacts from settings to proceed."
 }

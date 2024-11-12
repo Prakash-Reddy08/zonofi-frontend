@@ -205,9 +205,9 @@ export const ValidateGSTINDetailsScreen: React.FC<
       <View
         style={[
           globalStyles.posAbsolute,
-          globalStyles.posLeft10,
-          globalStyles.posRight10,
-          globalStyles.posBottom10,
+          globalStyles.posLeft16,
+          globalStyles.posRight16,
+          globalStyles.posBottom20,
         ]}
       >
         <GradientButton

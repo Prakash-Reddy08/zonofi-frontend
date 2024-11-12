@@ -15,6 +15,7 @@ const common = {
     thirdColor: '#FCF4FF',
   },
   ashGray: '#BFBFBF',
+  smokeGray: '#8C8C8C',
   secondaryBlack: '#091E42',
   primaryTextBlack: '#091E42',
   secondaryTextBlack: '#172B4D',
@@ -231,6 +232,7 @@ const common = {
   powderBlue: '#C2DBFF',
   lightIceBlue: '#E6F0FF',
   royalBlue: '#003B91',
+  snowColor: '#F0F0F0',
 };
 
 const zonoDigitalColors = {

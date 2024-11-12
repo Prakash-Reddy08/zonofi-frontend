@@ -7,7 +7,6 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import { BottomSheetModalMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
 import { Strings } from '../../constants';
 import {
   RecentSearchTypes,
@@ -37,7 +36,6 @@ import { MessageEnvelope } from '@zonofi/common';
 import { useForwardMessage } from '@zonofi/chats-common';
 
 interface ForwardMessageBottomModalProps {
-  ref: React.ForwardedRef<BottomSheetModalMethods>;
   envelope: MessageEnvelope;
   closeModal: () => void;
 }

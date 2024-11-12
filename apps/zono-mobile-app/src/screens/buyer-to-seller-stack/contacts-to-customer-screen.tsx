@@ -1,4 +1,4 @@
-import { View } from 'react-native';
+import { Alert, View } from 'react-native';
 import { BuyerToSellerStackNavProps } from '../../navigation';
 import {
   Divider,
@@ -6,14 +6,82 @@ import {
   TopHeader,
   colors,
   globalStyles,
+  ZONOAPPROUTES,
+  AccessContactsComponent,
+  ContactToCustomerListComponent,
 } from '@zonofi/zono-app';
+import {
+  RESULTS,
+  PERMISSIONS,
+  request,
+  openSettings,
+} from 'react-native-permissions';
+import {
+  ErrorVariants,
+  dispatch,
+  showToast,
+  AllContactsData,
+} from '@zonofi/seller-rtk-store';
+import Contacts from 'react-native-contacts';
+import { useState } from 'react';
+import { isEmpty } from 'lodash';
 
 export const ContactsToCustomerScreen: React.FC<
   BuyerToSellerStackNavProps<'ContactsToCustomerScreen'>
 > = ({ navigation }) => {
+  const [AllContactsToCustomerData, setAllContactsData] = useState<
+    AllContactsData[]
+  >([]);
+
   const handleGoBack = () => {
-    if (navigation.canGoBack()) {
-      navigation.goBack();
+    //@ts-ignore
+    navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK, {
+      screen: ZONOAPPROUTES.HOME_SCREEN,
+    });
+  };
+
+  const onContinuePress = async () => {
+    const permissionStatus = await request(PERMISSIONS.ANDROID.READ_CONTACTS);
+
+    if (permissionStatus === RESULTS.GRANTED) {
+      Contacts.getAll()
+        .then((contacts) => {
+          const allContactsData = contacts.map((contact) => {
+            const formattedNumber = contact.phoneNumbers[0]?.number
+              .replace(/[^\d]/g, '')
+              .replace(/^91/, '');
+            return {
+              id: contact.recordID,
+              phone: `091${formattedNumber}`,
+              customerDetails: {
+                name: contact.displayName || contact.givenName,
+                companyName: contact.displayName || contact.givenName,
+                telephone: `091${formattedNumber}`,
+                email: contact.emailAddresses[0]?.email || '',
+              },
+            };
+          });
+          setAllContactsData(allContactsData);
+        })
+        .catch((err) => {
+          dispatch(
+            showToast({
+              canDisplay: true,
+              message: Strings.SORRY_NOT_ABLE_TO_FETCH,
+              responseStatus: 'Erroe',
+              type: ErrorVariants.DANGER,
+            })
+          );
+        });
+    } else {
+      Alert.alert(
+        Strings.PERMISSION_BLOCKED,
+        Strings.ALLOW_TO_ACCESS_CONTACTS,
+        [
+          { text: Strings.CANCEL, style: 'cancel' },
+          { text: Strings.OPEN_SETTINGS, onPress: () => openSettings() },
+        ]
+      );
     }
   };
 
@@ -21,7 +89,11 @@ export const ContactsToCustomerScreen: React.FC<
     <View
       style={[
         globalStyles.flex1,
-        { backgroundColor: colors['lightTheme'].white },
+        {
+          backgroundColor: isEmpty(AllContactsToCustomerData)
+            ? colors['lightTheme'].white
+            : colors['lightTheme'].background,
+        },
       ]}
     >
       <TopHeader
@@ -33,6 +105,14 @@ export const ContactsToCustomerScreen: React.FC<
       <Divider
         style={[{ backgroundColor: colors['lightTheme'].grey50Opacity }]}
       />
+
+      {isEmpty(AllContactsToCustomerData) ? (
+        <AccessContactsComponent onContinuePress={onContinuePress} />
+      ) : (
+        <ContactToCustomerListComponent
+          AllContactsToCustomerData={AllContactsToCustomerData}
+        />
+      )}
     </View>
   );
 };

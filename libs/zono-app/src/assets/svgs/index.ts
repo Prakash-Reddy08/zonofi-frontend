@@ -293,8 +293,12 @@ import FeedManualOrder from './feeds/feed-manual-order.svg';
 import FeedWhatsappOrder from './feeds/feed-whatsapp-order.svg';
 import LocationBlueXS from './location-blue-xs.svg';
 import UploadImage from './upload-image.svg';
+import UnselectedCheck from './unselected_check.svg';
+import SelectedCheck from './selected_check.svg';
 
 export const SVGS = {
+  SelectedCheck: SelectedCheck,
+  UnselectedCheck: UnselectedCheck,
   UploadImage: UploadImage,
   MoneyBag: MoneyBag,
   IconCash: IconCash,

@@ -85,7 +85,7 @@ export const CustomerCard: React.FC<Props> = ({
         spaceName: startCase(
           camelCase(isPrincipalOrIsCfa ? data?.companyName : data?.name)
         ),
-        workspaceId: workspaceId,
+        workspaceId: String(workspaceId),
         referenceNumber: 0,
         profilePic: '',
         customerCode: '',
@@ -117,7 +117,7 @@ export const CustomerCard: React.FC<Props> = ({
       handleUpdateAndNavigate();
     } else {
       getCustomerDetails({
-        workspaceId: workspaceId,
+        workspaceId: String(workspaceId),
         inviteId: String(data?.id),
         includeInactive: true,
         includeCFA: true,
