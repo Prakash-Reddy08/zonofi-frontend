@@ -17,31 +17,36 @@ import { ImageUploadSection } from './image-upload-section';
 import { ProductEditForm } from './product-edit-form';
 import { AddProductMediaModal } from './add-product-media-modal';
 import { ProductPreviewSection } from './product-preview-section';
+import { CategorySelectionModal } from './category-selection-modal';
 
 export const AddProductScreen: React.FC<
   SellerActionStackNavProps<'AddProductScreen'>
 > = ({ navigation }) => {
   const addProductModalRef = React.useRef<BottomSheetModal>(null);
+  const categorySelectionModalRef = React.useRef<BottomSheetModal>(null);
   const onOpenAddProductModal = () => {
     addProductModalRef.current?.present();
   };
+  const onOpenCategoryModal = React.useCallback(() => {
+    categorySelectionModalRef.current?.present();
+  }, []);
   const onPressUploadBanner = () => {
     //  Todo
   };
 
-  const { currentScreen, setCurrentScreen } = useAddProductContext();
+  const { currentScreen, onPushScreen, onPopScreen } = useAddProductContext();
   const onUpdateCurrentScreen = (screen: AddProductScreenEnum) => {
-    setCurrentScreen(screen);
+    onPushScreen(screen);
   };
 
   const isBackButtonEnable =
     currentScreen === AddProductScreenEnum.PREVIEW_SCREEN;
   const onGoBack = () => {
-    setCurrentScreen(AddProductScreenEnum.PRODUCT_INFO);
+    onPopScreen();
   };
 
   const onCrossPress = () => {
-    navigation.goBack();
+    onPopScreen();
   };
 
   return (
@@ -58,7 +63,7 @@ export const AddProductScreen: React.FC<
             ? 'Preview Product Details'
             : 'Add Product'
         }
-        headerTextWidth={ACTUAL_WIDTH * 0.8}
+        headerTextWidth={ACTUAL_WIDTH}
         onCrossPress={!isBackButtonEnable && onCrossPress}
         onGoBack={isBackButtonEnable && onGoBack}
         containerStyles={[globalStyles.borderSolidBottomWidth1]}
@@ -75,7 +80,7 @@ export const AddProductScreen: React.FC<
             <BannerUploadSection onPress={onPressUploadBanner} />
           )} */}
           {currentScreen === AddProductScreenEnum.PRODUCT_INFO && (
-            <ProductEditForm />
+            <ProductEditForm onCategoryInputPress={onOpenCategoryModal} />
           )}
           {currentScreen === AddProductScreenEnum.PREVIEW_SCREEN && (
             <ProductPreviewSection />
@@ -84,6 +89,7 @@ export const AddProductScreen: React.FC<
         <Footer onUpdateCurrentScreen={onUpdateCurrentScreen} />
       </View>
       <AddProductMediaModal ref={addProductModalRef} />
+      <CategorySelectionModal ref={categorySelectionModalRef} />
     </View>
   );
 };

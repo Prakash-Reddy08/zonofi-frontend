@@ -3,8 +3,10 @@ import { FlashList } from '@shopify/flash-list/src';
 import {
   dispatch,
   getSearchKey,
+  getWorkspaceId,
   updateSearchKey,
   useAppSelector,
+  useGetCategoriesMutation,
 } from '@zonofi/seller-rtk-store';
 import {
   ACTUAL_WIDTH,
@@ -16,13 +18,20 @@ import {
   globalStyles,
   Strings,
   Text,
+  useAddProductContext,
 } from '@zonofi/zono-app';
 import React from 'react';
-import { ScrollView, TouchableOpacity, View } from 'react-native';
+import {
+  ActivityIndicator,
+  ScrollView,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { BottomSheetModalHeader } from './bottomsheet-modal-header';
 import { MultilevelCheckboxItem } from './multilevel-checkbox';
 import { SelectCategoryItem } from './type';
+import { cloneDeep } from 'lodash';
 
 const mockCategories = [
   {
@@ -289,27 +298,63 @@ interface Props {}
 export const CategorySelectionModal = React.forwardRef<BottomSheetModal, Props>(
   (props, ref) => {
     const snapPoints = React.useMemo(() => ['90%'], []);
-    const onClose = () => {
-      ref?.current?.dismiss();
-    };
     const [categoryData, setCategoryData] = React.useState<
       SelectCategoryItem[]
     >([]);
+    const {
+      product: { category: selectedCategories },
+      setProduct,
+    } = useAddProductContext();
     const [searchCategoryData, setSearchCategoryData] =
       React.useState<SelectCategoryItem[]>(categoryData);
-    const [selectedIds, setSelectedIds] = React.useState<string[]>([]);
     const searchKey = useAppSelector(getSearchKey);
-    const onCheckBoxPress = (currentId: string) => {
-      if (selectedIds.includes(currentId)) {
-        const filterIds = selectedIds.filter((id) => id !== currentId);
-        setSelectedIds(filterIds);
+    const workspaceId = useAppSelector(getWorkspaceId);
+    // api
+    const [fetchCategories, categoriesResponse] = useGetCategoriesMutation();
+
+    // handlers
+    const getData = () => {
+      fetchCategories({
+        workspaceId,
+        sellerWorkspaceId: workspaceId,
+        pageSize: 20,
+        pageNo: 1,
+        toplevelOnly: false,
+      });
+    };
+
+    const onClose = () => {
+      ref?.current?.dismiss();
+    };
+    const onCheckBoxPress = (currentItem: SelectCategoryItem) => {
+      if (
+        selectedCategories.find(
+          (currentCategory) => currentCategory.id === currentItem.id
+        )
+      ) {
+        const filteredCategories = selectedCategories.filter(
+          (currentCategory) => currentCategory.id !== currentItem.id
+        );
+        setProduct((prevProduct) => ({
+          ...prevProduct,
+          category: filteredCategories,
+        }));
       } else {
-        setSelectedIds((prev) => [...prev, currentId]);
+        setProduct((prevProduct) => ({
+          ...prevProduct,
+          category: [
+            ...prevProduct.category,
+            {
+              id: currentItem.id,
+              categoryHeirarchy: currentItem.categoryHeirarchy,
+            },
+          ],
+        }));
       }
     };
 
     const modifyCategory = (category: SelectCategoryItem[]) => {
-      const tempCategoryData = [...category];
+      const tempCategoryData = cloneDeep(category);
       for (let i = 0; i < tempCategoryData.length; i++) {
         tempCategoryData[i].categoryHeirarchy = tempCategoryData[i].name;
         recurseCategory(tempCategoryData[i]);
@@ -319,9 +364,12 @@ export const CategorySelectionModal = React.forwardRef<BottomSheetModal, Props>(
 
     const recurseCategory = (category: SelectCategoryItem) => {
       category.isSelected = false;
-      category.categoryHeirarchy = `${category.categoryHeirarchy}-${category.name}`;
+
       if (category.children.length) {
         for (let i = 0; i < category.children.length; i++) {
+          category.children[
+            i
+          ].categoryHeirarchy = `${category.categoryHeirarchy}-${category.children[i].name}`;
           recurseCategory(category.children[i]);
         }
       }
@@ -401,7 +449,7 @@ export const CategorySelectionModal = React.forwardRef<BottomSheetModal, Props>(
       return (
         <MultilevelCheckboxItem
           item={categoryItem}
-          selectedIds={selectedIds}
+          selectedCategories={selectedCategories}
           onPress={onCheckBoxPress}
         />
       );
@@ -462,9 +510,20 @@ export const CategorySelectionModal = React.forwardRef<BottomSheetModal, Props>(
     };
 
     React.useEffect(() => {
-      const modifiedCategoryData = modifyCategory(mockCategories);
-      setCategoryData(modifiedCategoryData);
+      getData();
     }, []);
+    React.useEffect(() => {
+      if (categoriesResponse) {
+        const modifiedCategoryData = modifyCategory(
+          // @ts-ignore
+          categoriesResponse?.data?.categories.filter(
+            // @ts-ignore
+            (item) => !!item?.children?.length
+          ) || []
+        );
+        setCategoryData(modifiedCategoryData);
+      }
+    }, [categoriesResponse]);
 
     React.useEffect(() => {
       if (searchKey) {
@@ -476,6 +535,11 @@ export const CategorySelectionModal = React.forwardRef<BottomSheetModal, Props>(
         setSearchCategoryData(categoryData);
       }
     }, [searchKey]);
+
+    React.useEffect(() => {
+      setSearchCategoryData(categoryData);
+    }, [categoryData]);
+
     return (
       <BottomSheetModalWrapper
         ref={ref}
@@ -483,7 +547,6 @@ export const CategorySelectionModal = React.forwardRef<BottomSheetModal, Props>(
         snapPoints={snapPoints}
         enableOverDrag={false}
         enableContentPanningGesture={false}
-        // enableDynamicSizing={true}
         handleIndicatorStyle={[
           globalStyles.mB12,
           {
@@ -526,10 +589,20 @@ export const CategorySelectionModal = React.forwardRef<BottomSheetModal, Props>(
             data={searchCategoryData}
             renderItem={renderItem}
             estimatedItemSize={20}
-            extraData={selectedIds}
+            extraData={selectedCategories}
+            contentContainerStyle={{ flexGrow: 1 }}
             keyboardShouldPersistTaps={'handled'}
             ListEmptyComponent={() => {
-              return <EmptyStateView headerText="No Category Found" />;
+              return categoriesResponse.isLoading ||
+                categoriesResponse.isUninitialized ? (
+                <ActivityIndicator
+                  size={'large'}
+                  color={colors['lightTheme'].secondaryBlack}
+                  style={[globalStyles.mT5]}
+                />
+              ) : (
+                <EmptyStateView headerText="No Category Found" />
+              );
             }}
           />
         </View>

@@ -1,4 +1,10 @@
-import { colors, globalStyles, useAddProductContext } from '@zonofi/zono-app';
+import { getBackgroundColor } from '@zonofi/chats-common';
+import {
+  colors,
+  globalStyles,
+  Tag,
+  useAddProductContext,
+} from '@zonofi/zono-app';
 import React from 'react';
 import { Image, StyleSheet, Text, View } from 'react-native';
 import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
@@ -70,6 +76,28 @@ export const ProductPreviewSection = () => {
           </View>
         </View>
       </View>
+      {!!product.category?.length && (
+        <View
+          style={[
+            globalStyles.gap12,
+            globalStyles.flexWrap,
+            globalStyles.flexRow,
+          ]}
+        >
+          {product.category.map((item) => {
+            const categoryName =
+              item?.categoryHeirarchy?.split('-')?.at(-1) || '';
+            const bg = getBackgroundColor(categoryName);
+            return (
+              <Tag
+                text={categoryName}
+                textColor="#00000099"
+                backgroundColor={bg}
+              />
+            );
+          })}
+        </View>
+      )}
       <View>
         <Text
           style={[

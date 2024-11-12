@@ -16,6 +16,9 @@ interface FooterProps {
 
 export const Footer: React.FC<FooterProps> = ({ onUpdateCurrentScreen }) => {
   const { currentScreen, images, isLoading } = useAddProductContext();
+  const isDisabled =
+    isLoading ||
+    (currentScreen === AddProductScreenEnum.UPLOAD_MEDIA && !images.length);
   const { onButtonPress } = useAddProductAction();
   return (
     <View
@@ -25,7 +28,7 @@ export const Footer: React.FC<FooterProps> = ({ onUpdateCurrentScreen }) => {
         globalStyles.pH16,
       ]}
     >
-      {currentScreen === AddProductScreenEnum.UPLOAD_MEDIA && !images.length && (
+      {/* {currentScreen === AddProductScreenEnum.UPLOAD_MEDIA && !images.length && (
         <TouchableOpacity
           onPress={() => {
             onUpdateCurrentScreen(AddProductScreenEnum.PRODUCT_INFO);
@@ -42,11 +45,11 @@ export const Footer: React.FC<FooterProps> = ({ onUpdateCurrentScreen }) => {
             I don’t have images
           </Text>
         </TouchableOpacity>
-      )}
+      )} */}
       <GradientButton
         onPress={onButtonPress}
         isLoading={isLoading}
-        disabled={isLoading}
+        disabled={isDisabled}
         text={
           currentScreen === AddProductScreenEnum.PREVIEW_SCREEN
             ? Strings.ADD_PRODUCTS.slice(0, -1)

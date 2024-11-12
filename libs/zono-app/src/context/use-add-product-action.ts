@@ -1,25 +1,25 @@
+import { useNavigation } from '@react-navigation/native';
+import { UploadToS3 } from '@zonofi/common';
 import {
   dispatch,
   ErrorVariants,
   getCurrentChannel,
-  getSelectedPrincipalAccount,
   getWorkspaceId,
   showToast,
   useAppSelector,
   usePostProductDetailsMutation,
   useUploadWorkspaceDocumentsMutation,
 } from '@zonofi/seller-rtk-store';
+import React from 'react';
+import ReactNativeBlobUtil from 'react-native-blob-util';
 import { v4 as uuidv4 } from 'uuid';
+import { Encoding, ZONOAPPROUTES } from '../constants';
 import { UploadFileToBotApi } from '../helpers';
 import {
+  AddProductCategory,
   AddProductScreenEnum,
   useAddProductContext,
 } from './add-product-context';
-import { UploadToS3 } from '@zonofi/common';
-import ReactNativeBlobUtil from 'react-native-blob-util';
-import { Encoding, ZONOAPPROUTES } from '../constants';
-import React from 'react';
-import { useNavigation } from '@react-navigation/native';
 
 const defaultProductVariant = {
   name: '',
@@ -101,7 +101,7 @@ export const useAddProductAction = () => {
     product,
     setProduct,
     currentScreen,
-    setCurrentScreen,
+    onPushScreen,
     setIsLoading,
   } = useAddProductContext();
   //api
@@ -118,7 +118,7 @@ export const useAddProductAction = () => {
         ? res?.title.slice(0, 4) + Math.floor(Math.random() * 1e6).toString()
         : Math.floor(Math.random() * 1e10).toString(),
     }));
-    setCurrentScreen(AddProductScreenEnum.PRODUCT_INFO);
+    onPushScreen(AddProductScreenEnum.PRODUCT_INFO);
   };
 
   const onParseError = () => {
@@ -132,9 +132,29 @@ export const useAddProductAction = () => {
         responseStatus: 'Error',
       })
     );
-    setCurrentScreen(AddProductScreenEnum.PRODUCT_INFO);
+    onPushScreen(AddProductScreenEnum.PRODUCT_INFO);
   };
+  const getCategoryPayload = (category: AddProductCategory[]) => {
+    return category.map((item) => {
+      const categoryNameArray = item.categoryHeirarchy?.split('-') || [];
 
+      return categoryNameArray
+        .reverse()
+        .reduce((categoryMap, currentName, index) => {
+          if (index === 0) {
+            categoryMap = {
+              category: currentName,
+            };
+          } else {
+            categoryMap = {
+              category: currentName,
+              subCategory: { ...categoryMap },
+            };
+          }
+          return categoryMap;
+        }, {});
+    });
+  };
   const activity = {
     type: 'upload',
     intent: 'productImage',
@@ -259,7 +279,7 @@ export const useAddProductAction = () => {
     }
 
     if (currentScreen === AddProductScreenEnum.PRODUCT_INFO) {
-      setCurrentScreen(AddProductScreenEnum.PREVIEW_SCREEN);
+      onPushScreen(AddProductScreenEnum.PREVIEW_SCREEN);
     }
 
     if (currentScreen === AddProductScreenEnum.PREVIEW_SCREEN) {
@@ -278,10 +298,15 @@ export const useAddProductAction = () => {
         sequence: index + 1,
         type: 'IMAGE',
         subType: '',
+        isArchive: 0,
+        isNewAsset: 1,
       }));
 
       defaultProductBody.parentSku = product.sku;
       defaultProductBody.name = product.title;
+      const categoryPayload = getCategoryPayload(product.category);
+      console.log('categoryPayload  => ', categoryPayload);
+      defaultProductBody.categories = categoryPayload;
 
       uploadFilesToS3().then(() => {
         console.log('s3 response');

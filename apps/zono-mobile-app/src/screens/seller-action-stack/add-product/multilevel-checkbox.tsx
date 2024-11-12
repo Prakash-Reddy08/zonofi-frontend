@@ -1,4 +1,9 @@
-import { colors, globalStyles, Text } from '@zonofi/zono-app';
+import {
+  AddProductCategory,
+  colors,
+  globalStyles,
+  Text,
+} from '@zonofi/zono-app';
 import React from 'react';
 import { TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
@@ -6,20 +11,22 @@ import { SelectCategoryItem } from './type';
 
 interface Props {
   item: SelectCategoryItem;
-  selectedIds: string[];
-  onPress: (id: string) => void;
+  selectedCategories: AddProductCategory[];
+  onPress: (id: SelectCategoryItem) => void;
 }
 
 export const MultilevelCheckboxItem: React.FC<Props> = ({
   item,
-  selectedIds,
+  selectedCategories,
   onPress,
 }) => {
-  const isSelected = selectedIds.includes(item.id);
+  const isSelected = !!selectedCategories.find(
+    (currentCategory) => currentCategory.id === item.id
+  );
   return (
     <TouchableOpacity
       style={[globalStyles.flexRow, globalStyles.gap16]}
-      onPress={() => onPress(item.id)}
+      onPress={() => onPress(item)}
     >
       <View>
         {isSelected ? (

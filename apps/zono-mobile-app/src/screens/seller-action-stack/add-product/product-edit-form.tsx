@@ -13,10 +13,15 @@ import React from 'react';
 import { TouchableOpacity } from 'react-native';
 import { View } from 'react-native';
 import Icon from 'react-native-easy-icon';
+import { MultiItemInput } from './multi-item-input';
 
-interface ProductEditFormProps {}
+interface ProductEditFormProps {
+  onCategoryInputPress: () => void;
+}
 
-export const ProductEditForm: React.FC<ProductEditFormProps> = () => {
+export const ProductEditForm: React.FC<ProductEditFormProps> = ({
+  onCategoryInputPress,
+}) => {
   const { product, setProduct } = useAddProductContext();
 
   const onUpdateProductInfo = (key: string, value: string) => {
@@ -56,12 +61,12 @@ export const ProductEditForm: React.FC<ProductEditFormProps> = () => {
         keyboardType: InputKeyboardType.NUMBER,
         validationRules: [valueRequired],
       },
-      // {
-      //   type: 'text',
-      //   key: 'category',
-      //   label: 'Category',
-      //   validationRules: [valueRequired],
-      // },
+      {
+        type: 'text',
+        key: 'category',
+        label: 'Category',
+        validationRules: [valueRequired],
+      },
     ];
     return items;
   }, []);
@@ -78,24 +83,35 @@ export const ProductEditForm: React.FC<ProductEditFormProps> = () => {
           },
         ]}
       >
-        {inputs.map((inputProps) => (
-          <AnimatedTextInput
-            {...inputProps}
-            value={product?.[inputProps.key as keyof AddProduct]}
-            onChangeText={(text) => {
-              const changedText =
-                inputProps?.key === 'invoiceAmount'
-                  ? formatToIndianCurrency(text)
-                  : text;
-              onUpdateProductInfo(inputProps.key, changedText);
-            }}
-            labelText={globalStyles.ttHovesMedium14.fontFamily}
-            bordercolor={colors['lightTheme'].textSecondary}
-            labeltextColor={colors['lightTheme'].textSecondary}
-            textFontStyle={globalStyles.ttHovesMedium16}
-            checkFocus={false}
-          />
-        ))}
+        {inputs.map((inputProps) => {
+          if (inputProps.key === 'category') {
+            return (
+              <MultiItemInput
+                onPress={onCategoryInputPress}
+                inputs={product.category}
+              />
+            );
+          }
+
+          return (
+            <AnimatedTextInput
+              {...inputProps}
+              value={product?.[inputProps.key as keyof AddProduct]}
+              onChangeText={(text) => {
+                const changedText =
+                  inputProps?.key === 'invoiceAmount'
+                    ? formatToIndianCurrency(text)
+                    : text;
+                onUpdateProductInfo(inputProps.key, changedText);
+              }}
+              labelText={globalStyles.ttHovesMedium14.fontFamily}
+              bordercolor={colors['lightTheme'].textSecondary}
+              labeltextColor={colors['lightTheme'].textSecondary}
+              textFontStyle={globalStyles.ttHovesMedium16}
+              checkFocus={false}
+            />
+          );
+        })}
       </View>
       {/* <TouchableOpacity
         style={[

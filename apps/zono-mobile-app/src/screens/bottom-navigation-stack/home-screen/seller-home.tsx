@@ -24,10 +24,9 @@ interface SellerHomeProps {
 
 export const SellerHome: React.FC<SellerHomeProps> = (props) => {
   const navigation = useNavigation();
-  const categorySelectModalRef = React.useRef<BottomSheetModal>(null);
   return (
     <React.Fragment>
-      <TouchableOpacity
+      {/* <TouchableOpacity
         style={[
           globalStyles.p16,
           globalStyles.borderRd16,
@@ -37,10 +36,9 @@ export const SellerHome: React.FC<SellerHomeProps> = (props) => {
           },
         ]}
         onPress={() => {
-          // navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
-          //   screen: ZONOAPPROUTES.ADD_PRODUCT_SCREEN,
-          // });
-          categorySelectModalRef.current?.present();
+          navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
+            screen: ZONOAPPROUTES.ADD_PRODUCT_SCREEN,
+          });
         }}
       >
         <Text
@@ -54,7 +52,7 @@ export const SellerHome: React.FC<SellerHomeProps> = (props) => {
           {' '}
           Go To Add Product Screen
         </Text>
-      </TouchableOpacity>
+      </TouchableOpacity> */}
       <RevenueMetricsCard {...props} />
       <ZoAiInsightsCard {...props} />
       <QuickLinksGroup containerStyle={globalStyles.mT0} />
@@ -62,7 +60,6 @@ export const SellerHome: React.FC<SellerHomeProps> = (props) => {
       <SalesLeaderBoard {...props} />
       <CustomersByOrderValueCard {...props} key="top" chartType={'top'} />
       <CustomersByOrderValueCard {...props} key="bottom" chartType={'bottom'} />
-      <CategorySelectionModal ref={categorySelectModalRef} />
     </React.Fragment>
   );
 };

@@ -1,11 +1,16 @@
 import React, { Dispatch, ReactNode, SetStateAction } from 'react';
 import { UploadFile } from '../types';
+import { useNavigation } from '@react-navigation/native';
 
+interface AddProductCategory {
+  categoryHeirarchy: string;
+  id: string;
+}
 interface AddProduct {
   title: string;
   description: string;
   price: string;
-  category: string;
+  category: AddProductCategory[];
   sku: string;
 }
 
@@ -20,11 +25,16 @@ interface FormContextType {
   banners: string[];
   currentScreen: AddProductScreenEnum;
   isLoading: boolean;
+  navigationStack: AddProductScreenEnum[];
   setImages: Dispatch<SetStateAction<UploadFile[]>>;
   setBanners: Dispatch<SetStateAction<string[]>>;
   setProduct: Dispatch<SetStateAction<AddProduct>>;
   setCurrentScreen: Dispatch<SetStateAction<AddProductScreenEnum>>;
   setIsLoading: Dispatch<SetStateAction<boolean>>;
+  setNavigationStack: Dispatch<SetStateAction<AddProductScreenEnum[]>>;
+  resetFormData: () => void;
+  onPushScreen: (screen: AddProductScreenEnum) => void;
+  onPopScreen: () => void;
 }
 
 const initialFormData = {
@@ -32,18 +42,23 @@ const initialFormData = {
     title: '',
     description: '',
     price: '',
-    category: '',
+    category: [],
     sku: '',
   },
   images: [],
   banners: [],
   currentScreen: AddProductScreenEnum.UPLOAD_MEDIA,
+  navigationStack: [],
   isLoading: false,
   setImages: () => {}, // Placeholder function
   setBanners: () => {},
   setProduct: () => {},
   setCurrentScreen: () => {},
+  setNavigationStack: () => {},
   setIsLoading: () => {},
+  resetFormData: () => {},
+  onPopScreen: () => {},
+  onPushScreen: (screen: AddProductScreenEnum) => {},
 };
 
 const AddProductContext = React.createContext<FormContextType>(initialFormData);
@@ -53,6 +68,7 @@ interface AddProductProviderProps {
 }
 
 const AddProductProvider = ({ children }: AddProductProviderProps) => {
+  // state
   const [product, setProduct] = React.useState(
     initialFormData.product as AddProduct
   );
@@ -61,6 +77,40 @@ const AddProductProvider = ({ children }: AddProductProviderProps) => {
   const [isLoading, setIsLoading] = React.useState<boolean>(false);
   const [currentScreen, setCurrentScreen] =
     React.useState<AddProductScreenEnum>(AddProductScreenEnum.UPLOAD_MEDIA);
+  const [navigationStack, setNavigationStack] = React.useState<
+    AddProductScreenEnum[]
+  >([]);
+  
+  // hook
+  const navigation = useNavigation();
+
+  // handler
+  const onPushScreen = React.useCallback(
+    (screen: AddProductScreenEnum) => {
+      if (currentScreen !== screen) {
+        setNavigationStack((prev) => [...prev, currentScreen]);
+        setCurrentScreen(screen);
+      }
+    },
+    [currentScreen]
+  );
+
+  const onPopScreen = React.useCallback(() => {
+    if (navigationStack.length) {
+      setCurrentScreen(navigationStack.at(-1)!);
+      setNavigationStack((prev) => prev.slice(0, -1));
+    } else {
+      navigation.goBack();
+    }
+  }, [navigationStack, navigation]);
+
+  const resetFormData = React.useCallback(() => {
+    setProduct(initialFormData.product as AddProduct);
+    setImages([]);
+    setBanners([]);
+    setCurrentScreen(AddProductScreenEnum.UPLOAD_MEDIA);
+    setIsLoading(false);
+  }, []);
 
   return (
     <AddProductContext.Provider
@@ -69,12 +119,17 @@ const AddProductProvider = ({ children }: AddProductProviderProps) => {
         images,
         banners,
         currentScreen,
+        navigationStack,
         isLoading,
+        setProduct,
         setImages,
         setBanners,
-        setProduct,
         setCurrentScreen,
+        setNavigationStack,
         setIsLoading,
+        resetFormData,
+        onPushScreen,
+        onPopScreen,
       }}
     >
       {children}
@@ -100,6 +155,7 @@ const withAddProductProvider = <P extends object>(
 };
 
 export {
+  AddProductCategory,
   AddProduct,
   AddProductScreenEnum,
   useAddProductContext,
