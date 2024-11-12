@@ -24,7 +24,6 @@ import {
 import { QuickLinksStackNavProps } from '../../navigation';
 import React from 'react';
 import {
-  DocumentResponse,
   getSelectedPrincipalAccount,
   getWorkspaceId,
   useAppSelector,
@@ -35,7 +34,7 @@ import { Divider } from 'react-native-paper';
 import { padStart } from 'lodash';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { titleTruncate } from '@zonofi/common';
-import { getDocTypeIcon } from '@zonofi/chats-common';
+import { getDocTypeIcon } from '@zonofi/chats-native';
 
 export const InvoiceDetailsScreen: React.FC<
   QuickLinksStackNavProps<'InvoiceDetailsScreen'>
@@ -309,96 +308,6 @@ export const InvoiceDetailsScreen: React.FC<
           },
         ]}
       />
-    </View>
-  );
-};
-
-interface InvoiceDocumentCardProps {
-  data: DocumentResponse[];
-  onZoomImage: (url: string) => void;
-}
-
-const InvoiceDocumentCard: React.FC<InvoiceDocumentCardProps> = ({
-  data,
-  onZoomImage,
-}) => {
-  return (
-    <View style={globalStyles.pH12}>
-      <Text
-        style={[
-          globalStyles.letterSpaceOneAndtwoTenth,
-          globalStyles.pV12,
-          globalStyles.ttHovesDemiBold10,
-          { color: colors['lightTheme'].primaryTextBlack },
-        ]}
-      >
-        {Strings.INVOICE_DOCUMENT.toUpperCase()}
-      </Text>
-      <View
-        style={[globalStyles.flexRow, globalStyles.flexWrap, globalStyles.gap4]}
-      >
-        {data?.map((item) => {
-          let fileName = item.url.slice(
-            item.url.lastIndexOf('/') + 1,
-            item.url.indexOf('?')
-          );
-          const fileExtension = fileName.slice(fileName.lastIndexOf('.') + 1);
-          fileName = fileName.slice(0, fileName.lastIndexOf('.'));
-
-          return (
-            <TouchableOpacity
-              onPress={() => {
-                if (item.url) onZoomImage(item.url);
-              }}
-              style={[
-                globalStyles.borderWidth1,
-                globalStyles.borderRd12,
-                {
-                  borderColor: colors['lightTheme'].textSecondaryGRey,
-                },
-              ]}
-            >
-              <Image
-                source={{ uri: item.url }}
-                style={[
-                  globalStyles.borderRdTop12,
-                  {
-                    width: ACTUAL_WIDTH * 0.32,
-                    height: ACTUAL_HEIGHT * 0.2,
-                  },
-                ]}
-                resizeMode="stretch"
-              />
-              <View
-                style={[
-                  globalStyles.p8,
-                  globalStyles.borderRdBottom12,
-                  {
-                    backgroundColor: colors['lightTheme'].textSecondaryGRey,
-                  },
-                ]}
-              >
-                <Text
-                  style={[
-                    globalStyles.ttHovesMedium8,
-                    { color: colors['lightTheme'].black },
-                  ]}
-                >
-                  {`${titleTruncate(fileName, 20)}.${fileExtension}`}
-                </Text>
-                <Text
-                  style={[
-                    globalStyles.ttHovesMedium8,
-                    { color: colors['lightTheme'].brandiesBlue },
-                  ]}
-                >
-                  {Strings.VIEW}
-                </Text>
-              </View>
-            </TouchableOpacity>
-          );
-        })}
-      </View>
     </View>
   );
 };
