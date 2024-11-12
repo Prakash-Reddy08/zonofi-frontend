@@ -811,6 +811,7 @@ export type BuyerToSellerStackParamList = {
   ValidateGSTINDetailsScreen: {
     data: ValidateGstInResponse;
   };
+  ContactsToCustomerScreen: undefined;
 };
 
 /**

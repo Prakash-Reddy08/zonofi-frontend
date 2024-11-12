@@ -1066,5 +1066,6 @@
   "GSTIN_NUMBER": "GSTIN Number",
   "SELLER_NAME": "Seller Name",
   "ZOTOK_SELLER_CODE": "Zotok Seller Code",
-  "GSTIN_DETAILS":"GSTIN DETAILS"
+  "GSTIN_DETAILS": "GSTIN DETAILS",
+  "SElECT_CUSTOMER": "Select Customers"
 }

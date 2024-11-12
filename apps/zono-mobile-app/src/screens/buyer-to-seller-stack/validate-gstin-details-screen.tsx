@@ -7,6 +7,7 @@ import {
   Strings,
   Text,
   TopHeader,
+  ZONOAPPROUTES,
   colors,
   globalStyles,
 } from '@zonofi/zono-app';
@@ -95,6 +96,13 @@ export const ValidateGSTINDetailsScreen: React.FC<
       data: OtherDetails,
     },
   ];
+
+  const onConfirmAndContinue = () => {
+    //@ts-ignore
+    navigation.navigate(ZONOAPPROUTES.BUYER_TO_SELLER_STACK, {
+      screen: ZONOAPPROUTES.CONTACTS_TO_CUSTOMER_SCREEN,
+    });
+  };
 
   return (
     <View
@@ -203,7 +211,7 @@ export const ValidateGSTINDetailsScreen: React.FC<
         ]}
       >
         <GradientButton
-          onPress={() => {}}
+          onPress={onConfirmAndContinue}
           text={Strings.CONFIRM_AND_CONTINUE}
           gradientColor={Object.values(colors.lightTheme.secondaryGradient)}
           disabled={false}

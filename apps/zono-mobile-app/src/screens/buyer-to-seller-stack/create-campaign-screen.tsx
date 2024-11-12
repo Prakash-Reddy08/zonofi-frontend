@@ -91,7 +91,7 @@ export const CreateCampaignScreen: React.FC<
       <TopHeader
         headerText={Strings.CREATE_CAMPAIGN}
         onCrossPress={handleGoBack}
-        containerStyles={[globalStyles.mB10]}
+        containerStyles={[globalStyles.mB5]}
       />
       <Divider
         style={[{ backgroundColor: colors['lightTheme'].grey50Opacity }]}

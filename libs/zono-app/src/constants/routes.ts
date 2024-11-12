@@ -82,4 +82,5 @@ export const ZONOAPPROUTES = {
   PRINCIPAL_SELECTION_SCREEN: 'PrincipalSelectionScreen',
   CREATE_CAMPAIGN__SCREEN: 'CreateCampaignScreen',
   VALIDATE_GSTIN_DETAILS_SCREEN: 'ValidateGSTINDetailsScreen',
+  CONTACTS_TO_CUSTOMER_SCREEN: 'ContactsToCustomerScreen',
 } as const;
