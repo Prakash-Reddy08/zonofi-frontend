@@ -29,7 +29,7 @@ export interface ListData {
 const codeToMaster = {
   Product: 'PRODUCT_MASTER',
   Customer: 'CUSTOMER_MASTER',
-  Invoice: 'INVOICE_MASTER',
+  Invoice: 'INVOICE_INBOUND',
   Ledger: 'LEDGER_MASTER',
 };
 
