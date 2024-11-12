@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { X, Plus, ChevronRight } from 'lucide-react';
+import { X, Plus, ChevronRight, Check } from 'lucide-react';
 import { CategorySelector } from './CategorySelector';
 import { TextInput } from './TextInput';
 import { TextArea } from './TextArea';
@@ -154,26 +154,32 @@ export const ProductForm: React.FC<ProductFormProps> = ({
           />
         </form>
       </div>
-      <button
-        type="button"
-        onClick={() => setIsOtherDetailsOpen(true)}
-        className="other-details-button"
+      <div
+        className="other-details-button-container"
+        style={{ paddingRight: '48px' }}
       >
-        <div>
-          <h4>Other details</h4>
-          <p>
-            Click here to enter the product attributes and shipping information
-          </p>
-        </div>
-        <ChevronRight color="#32A7E8" size={20} />
-      </button>
+        <button
+          type="button"
+          onClick={() => setIsOtherDetailsOpen(true)}
+          className="other-details-button"
+        >
+          <div>
+            <h4>Other details</h4>
+            <p>
+              Click here to enter the product attributes and shipping
+              information
+            </p>
+          </div>
+          <ChevronRight color="#32A7E8" size={20} />
+        </button>
+      </div>
       <div className="form-actions">
         <button type="button" className="cancel-button" onClick={onCancel}>
-          <X size={18} />
+          <X size={18} color="#DD360C" />
           Cancel
         </button>
         <button type="submit" className="submit-button" disabled={isLoading}>
-          <Plus size={18} />
+          <Check size={18} />
           {isLoading
             ? 'Adding...'
             : existingProduct
