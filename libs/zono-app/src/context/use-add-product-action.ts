@@ -189,7 +189,7 @@ export const useAddProductAction = () => {
     await UploadFileToBotApi(
       sellerWorkspaceId || workspaceId,
       file,
-      testActivity,
+      activity,
       onParseSuccess,
       onParseError
     );
@@ -311,8 +311,8 @@ export const useAddProductAction = () => {
       uploadFilesToS3().then(() => {
         console.log('s3 response');
         createProduct({
-          // workspaceId: sellerWorkspaceId || '',
-          workspaceId: '6f3c81f1-13a3-4e0f-bfde-a2b71f2636bf',
+          workspaceId: sellerWorkspaceId || '',
+          // workspaceId: '6f3c81f1-13a3-4e0f-bfde-a2b71f2636bf',
           body: {
             ...defaultProductBody,
             productVariants: [defaultProductVariant],
