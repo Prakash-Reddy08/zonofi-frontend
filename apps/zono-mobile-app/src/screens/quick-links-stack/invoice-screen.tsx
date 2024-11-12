@@ -24,6 +24,7 @@ import {
   ListInputItemOptions,
   updateListInputItem,
   updateSelectedInvoiceStatus,
+  getWorkspace,
 } from '@zonofi/seller-rtk-store';
 import { useFocusEffect } from '@react-navigation/native';
 
@@ -45,6 +46,7 @@ export const InvoiceScreen: React.FC<
   const [openDateRange, setOpenDateRange] = useState(false);
 
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
+  const workspaceName = useAppSelector(getWorkspace)?.spaceName;
 
   const onDismiss = React.useCallback(() => {
     setOpenDateRange(false);
@@ -122,7 +124,9 @@ export const InvoiceScreen: React.FC<
     >
       <TopHeader
         headerText={Strings.INVOICES}
-        subHeaderText={selectedPrincipalAccount?.spaceName ?? '-'}
+        subHeaderText={
+          selectedPrincipalAccount?.spaceName || workspaceName || ''
+        }
         onGoBack={() => {
           navigation?.canGoBack && navigation?.goBack();
         }}

@@ -2,7 +2,7 @@ import { ALL_ROUTES, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import React, { useContext } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useSaleManagementTabs } from '../hooks/useSalesManagementTabs';
-import { GetStatus } from '@zonofi/ui-components';
+import { GetStatus } from '@zonofi/zo-components';
 
 export const Header = () => {
   const { theme } = useContext(ThemeContext);

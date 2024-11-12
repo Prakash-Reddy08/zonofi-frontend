@@ -1,30 +1,16 @@
-import React, { FC, ReactNode } from 'react';
-import { TouchableOpacity, StyleProp, ViewStyle } from 'react-native';
+import React from 'react';
+import { TouchableOpacity, TouchableOpacityProps } from 'react-native';
 import { useAppSelector, getUserPermissions } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 
-interface ProtectedTouchableOpacityProps {
-  disabled?: boolean;
-  onPress?: () => void;
-  style?: StyleProp<ViewStyle>;
-  children: ReactNode;
+interface ProtectedTouchableOpacityProps extends TouchableOpacityProps {
   permissions?: string[];
 }
 
-export const ProtectedTouchableOpacity: FC<ProtectedTouchableOpacityProps> = ({
-  disabled,
-  onPress,
-  style,
-  children,
-  permissions,
-}) => {
+export const ProtectedTouchableOpacity: React.FC<
+  ProtectedTouchableOpacityProps
+> = ({ permissions = [], children, ...props }) => {
   const userPermissions = useAppSelector(getUserPermissions);
-  // console.log(
-  //   permissions,
-  //   'this is a test 1',
-  //   permissions && permissions.some((item) => userPermissions?.includes(item)),
-  //   userPermissions
-  // );
   if (
     permissions &&
     !_.isEmpty(permissions) &&
@@ -33,15 +19,7 @@ export const ProtectedTouchableOpacity: FC<ProtectedTouchableOpacityProps> = ({
     return null;
   }
 
-  return (
-    <TouchableOpacity
-      style={[{ marginHorizontal: 0 }, style]}
-      disabled={disabled}
-      onPress={onPress}
-    >
-      {children}
-    </TouchableOpacity>
-  );
+  return <TouchableOpacity {...props}>{children}</TouchableOpacity>;
 };
 
 export default ProtectedTouchableOpacity;

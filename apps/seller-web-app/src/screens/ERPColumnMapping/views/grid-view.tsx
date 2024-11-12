@@ -20,7 +20,7 @@ export const ERPGridView: React.FC<ERPGridViewProps> = ({
       };
     });
   });
-  const data = [cols, ...rows];
+  const data = [cols, ...rows ?? []];
   return (
     <Spreadsheet
       data={data}

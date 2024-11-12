@@ -28,7 +28,7 @@ import {
   TextWithOffer,
 } from '@zonofi/seller-design-system';
 import Icon from 'react-native-easy-icon';
-import { Text, TouchableOpacity, View } from 'react-native';
+import { Text, TouchableOpacity, View, Image } from 'react-native';
 import _ from 'lodash';
 import {
   getUserPermissions,
@@ -398,21 +398,43 @@ export const useReactTableCell = (
         );
       case 'toolTip':
         return (
-          <Text nativeID="generic-table-cell-text">
-            <Tooltip
-              title={value.title}
-              bgColor={value.bgColor}
-              image={value.image}
-              textColor={value.color}
-              text={value.text}
-              width={value.width}
-              justifyContent={value.justifyContent}
-              showImage={value.showImage}
-              textFontFamily={theme.fontConfig.regular.fontFamily}
-              textFontSize={value.textFontSize}
-              textFontWeight={theme.fontConfig.regular.fontWeight}
-            />
-          </Text>
+          <Tooltip title={value.title} placement="bottom" arrow={true}>
+            <div
+              style={{
+                backgroundColor: value.bgColor,
+                display: 'flex',
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: value.justifyContent ?? 'center',
+                borderRadius: 4,
+                paddingRight: 3,
+                paddingLeft: 3,
+                paddingTop: 2,
+                paddingBottom: 2,
+                width: value.width ?? '5vw',
+              }}
+            >
+              {value.showImage && (
+                <View style={{ marginRight: 2 }}>
+                  <Image
+                    source={{ uri: value.image }}
+                    style={{ height: 16, width: 16 }}
+                  />
+                </View>
+              )}
+              <p
+                style={{
+                  ...theme.fontConfig.regular,
+                  fontSize: value.textFontSize ?? 10,
+                  color: value.color,
+                  margin: 0,
+                  padding: 0,
+                }}
+              >
+                {value.text}
+              </p>
+            </div>
+          </Tooltip>
         );
       case 'textWithImage':
         return (

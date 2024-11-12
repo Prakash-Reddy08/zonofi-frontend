@@ -5,6 +5,7 @@ import {
   ListErpUploadsStatus,
   getPaginationKey,
   getWorkspaceId,
+  mastersToCode,
   useAppSelector,
   useDownloadErpUploadedFileMutation,
   useListErpUploadsMutation,
@@ -34,6 +35,36 @@ export const useErpDataSyncList = () => {
 
   const getStatusTag = (status: ListErpUploadsStatus) => {
     switch (status) {
+      case ListErpUploadsStatus.COLUMN_MAPPING_NOT_FOUND:
+        return (
+          <span
+            style={{
+              padding: '4px 7px',
+              backgroundColor: '#5100C61A',
+              borderRadius: 4,
+              color: '#5100C6',
+              fontSize: 10,
+              ...theme.fontConfig.medium,
+            }}
+          >
+            COLUMN MAPPING NOT FOUND
+          </span>
+        );
+      case ListErpUploadsStatus.COLUMN_MAPPING_FOUND:
+        return (
+          <span
+            style={{
+              padding: '4px 7px',
+              backgroundColor: '#4F9E521A',
+              borderRadius: 4,
+              color: '#4F9E52',
+              fontSize: 10,
+              ...theme.fontConfig.medium,
+            }}
+          >
+            COLUMN MAPPING FOUND
+          </span>
+        );
       case ListErpUploadsStatus.PREPARING:
         return (
           <span
@@ -109,6 +140,21 @@ export const useErpDataSyncList = () => {
             COMPLETED
           </span>
         );
+      case ListErpUploadsStatus.FAILED:
+        return (
+          <span
+            style={{
+              padding: '4px 7px',
+              backgroundColor: '#c936311a',
+              borderRadius: 4,
+              color: '#c93631',
+              fontSize: 10,
+              ...theme.fontConfig.medium,
+            }}
+          >
+            FAILED
+          </span>
+        );
       default:
         return <>-</>;
     }
@@ -169,16 +215,40 @@ export const useErpDataSyncList = () => {
 
   const getData = (data: ListErpUploadsResponse) => {
     return data?.records?.map((item, index) => {
-      const isActive =
-        item?.status !== ListErpUploadsStatus.PREPARING &&
+      let isActive = true;
+      if (
+        (!isNull(item?.status) &&
+          item?.status === ListErpUploadsStatus.PREPARING) ||
+        item?.status === ListErpUploadsStatus.COLUMN_MAPPING_FOUND
+      ) {
+        isActive = false;
+      }
+
+      const columnMappingFailed =
+        item?.status === ListErpUploadsStatus.COLUMN_MAPPING_NOT_FOUND &&
         !isNull(item?.status);
+
+      const params = new URLSearchParams();
+      let masters = item?.columnMappingDetails?.mastersWithNoColumnMapping?.map(
+        (i) => {
+          return mastersToCode?.[i];
+        }
+      );
+      params?.append('masters', masters?.join(','));
+      params?.append('erpSyncBatchId', item?.id);
       return {
         sNo: listErpUploadsAPIResponse?.data?.startRecord + index,
         fileName: {
           title: item?.fileName ? item?.fileName : '<Not Available>',
-          isHyperLink: isActive ? true : false,
+          isHyperLink: isActive || columnMappingFailed ? true : false,
           navigate: () => {
-            isActive
+            columnMappingFailed
+              ? navigate(
+                  `${
+                    ALL_ROUTES.ERP_UPLOAD_BATCH_COLUMN_MAPPING.path
+                  }?${params?.toString()}`
+                )
+              : isActive
               ? navigate(
                   `${ALL_ROUTES.ERP_UPLOAD_BATCH_DETAILS.path}?batchId=${item?.id}&status=${item?.status}`
                 )

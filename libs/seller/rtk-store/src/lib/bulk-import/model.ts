@@ -369,6 +369,12 @@ export interface ListErpUploadsResponseRecord {
   successfulRecords: string;
   failedRecords: string;
   status: ListErpUploadsStatus;
+  columnMappingDetails: ColumnMappingDetails;
+}
+
+export interface ColumnMappingDetails {
+  mastersWithColumnMapping: any[];
+  mastersWithNoColumnMapping: string[];
 }
 
 export enum ListErpUploadsStatus {
@@ -377,6 +383,9 @@ export enum ListErpUploadsStatus {
   PROCESSING = 'PROCESSING',
   READY_TO_PROCESS = 'READY_TO_PROCESS',
   COMPLETED = 'COMPLETED',
+  COLUMN_MAPPING_FOUND = 'COLUMN_MAPPING_FOUND',
+  COLUMN_MAPPING_NOT_FOUND = 'COLUMN_MAPPING_NOT_FOUND',
+  FAILED = 'FAILED',
 }
 
 export interface ErpUploadBatchDetailsRequest {
@@ -764,6 +773,7 @@ export interface GetErpColumnMappingResponse {
   workspaceId: string;
   master: string;
   erpSystemId: string;
+  masterColumnNames: string[];
   columnMapping:
     | CustomerMasterColumnsForMapping
     | ProductMasterColumnsForMapping
@@ -772,7 +782,7 @@ export interface GetErpColumnMappingResponse {
   isMapped: boolean;
   mappedFields: MappedFields;
   notMappedFields: NotMappedFields;
-  mandatoryCoulmns: MandatoryCoulmns;
+  mandatoryColumns: MandatoryColumns;
   fileColumnNames: string[];
   fileData: any[];
 }
@@ -785,8 +795,8 @@ export interface NotMappedFields {
   notMappedFields: string[];
 }
 
-export interface MandatoryCoulmns {
-  mandatoryCoulmns: string[];
+export interface MandatoryColumns {
+  mandatoryColumns: string[];
 }
 
 export interface UpdateColumnMappingRequest {
@@ -798,7 +808,24 @@ export interface UpdateColumnMappingRequest {
       | LedgerMasterColumnsForMapping;
     companyCode: string;
     master: string;
-    notMappedFields: string[];
+    notMappedFields?: string[];
+  };
+  params: {
+    erpSyncBatchId: string;
   };
   workspaceId: string;
 }
+
+export const codeToMaster = {
+  Product: 'PRODUCT_MASTER',
+  Customer: 'CUSTOMER_MASTER',
+  Invoice: 'INVOICE_INBOUND',
+  Ledger: 'LEDGER_DETAILS',
+};
+
+export const mastersToCode = {
+  PRODUCT_MASTER: 'Product',
+  CUSTOMER_MASTER: 'Customer',
+  INVOICE_INBOUND: 'Invoice',
+  LEDGER_DETAILS: 'Ledger',
+};

@@ -9,6 +9,7 @@ import {
   NewSwitchTabs,
   globalStyles,
   SHARED_SVGS,
+  Tooltip,
 } from '@zonofi/shared';
 import { useContext } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Image } from 'react-native';
@@ -33,7 +34,6 @@ import { Z_SVGS } from '../assets';
 import { CalendarComponent } from '../date-range-calender-view/date-range-calender-view';
 import AddMembersButton from './add-members-button';
 import './custom-header.css';
-import { Tooltip } from '@mui/material';
 import { ColumnFilter } from '../column-filter/column-filter';
 import { Hoverable } from 'react-native-web-hover';
 
@@ -71,6 +71,7 @@ export interface ListItemsDropDown {
 export interface CustomHeaderProps {
   left: HeaderFeatures[];
   right: HeaderFeatures[];
+  customHeading?: React.JSX.Element;
   heading?: { text: string; fontSize?: number };
   subHeading?: { text: string; fontSize?: number; textColor?: string };
   subHeaderRight?: boolean;
@@ -174,6 +175,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
   customHeight,
   onScheduleOpen,
   SiftScreenType,
+  customHeading,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -617,6 +619,8 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
             multipleKeys={search?.multipleKeys}
             searchKeyboardHandler={search?.searchKeyboardHandler}
           />
+        ) : customHeading ? (
+          customHeading
         ) : (
           left?.map((x, i) => {
             return (

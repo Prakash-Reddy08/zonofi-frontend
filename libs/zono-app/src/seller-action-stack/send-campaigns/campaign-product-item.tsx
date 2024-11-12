@@ -66,15 +66,20 @@ export const CampaignProductItem: React.FC<CampaignProductItemProps> = ({
         )}
 
         <View>
-          {item?.collections?.includes(Strings.NEW.toLowerCase()) && <NewTag />}
-          {item?.promotions?.map((item) => (
-            <PromotionTag
-              promotionType={item?.promotionType}
-              baseQty={item?.minQtyASC}
-              freeQty={item?.freeQtyASC}
-              discount={Number(item?.discount)}
-            />
-          ))}
+          <View style={{ alignItems: 'flex-start' }}>
+            {item?.collections?.includes(Strings.NEW.toLowerCase()) && (
+              <NewTag />
+            )}
+            {item?.promotions?.map((promo, index) => (
+              <PromotionTag
+                key={index}
+                promotionType={promo?.promotionType}
+                baseQty={promo?.minQtyASC}
+                freeQty={promo?.freeQtyASC}
+                discount={Number(promo?.discount)}
+              />
+            ))}
+          </View>
           <Text
             style={[
               globalStyles.ttHovesMedium16,

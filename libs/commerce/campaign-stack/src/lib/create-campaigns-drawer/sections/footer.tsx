@@ -1,4 +1,4 @@
-import { DualButton, GetString } from '@zonofi/ui-components';
+import { DualButton, GetString } from '@zonofi/zo-components';
 import React from 'react';
 import { CampaignDataProps } from '../CreateCampaignsDrawer';
 import { isEmpty } from 'lodash';
@@ -37,7 +37,7 @@ export const CampaignFooter: React.FC<CampaignFooterProps> = ({
         return isEmpty(campaignData.productsIds) ? (
           <GetString
             text={'Add New Product'}
-            fontSize="12px"
+            fontSize="16px"
             fontStyle="semibold"
             fontColor="#32A7E8"
             style={{ cursor: 'pointer' }}
@@ -46,7 +46,6 @@ export const CampaignFooter: React.FC<CampaignFooterProps> = ({
         ) : (
           <GetString
             text={`${campaignData.productsIds.length} Products Selected`}
-            fontSize="12px"
             fontStyle="semibold"
           />
         );
@@ -54,7 +53,7 @@ export const CampaignFooter: React.FC<CampaignFooterProps> = ({
         return isEmpty(campaignData.customersIds) ? (
           <GetString
             text={'Create New Customer'}
-            fontSize="12px"
+            fontSize="16px"
             fontStyle="semibold"
             fontColor="#32A7E8"
             onClick={() => {
@@ -65,7 +64,6 @@ export const CampaignFooter: React.FC<CampaignFooterProps> = ({
         ) : (
           <GetString
             text={`${campaignData.customersIds.length} Customers Selected`}
-            fontSize="12px"
             fontStyle="semibold"
           />
         );
@@ -96,6 +94,10 @@ export const CampaignFooter: React.FC<CampaignFooterProps> = ({
                     onChange('publishNow', '0');
                     onClickPublish();
                   },
+                  disabled: !getPrimaryButtonStatus(),
+                  fontColor:'#32A7E8',
+                  backgroundColor:'white',
+                  border:'1px solid #32A7E8',
                 }
               : undefined
           }

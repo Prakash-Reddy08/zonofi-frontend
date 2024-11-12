@@ -35,6 +35,7 @@ import KebabMenuIcon from './svgs/kabab-menu-icon.svg';
 import CheckBoxGreenSVG from './svgs/checkboxGreen.svg';
 import CheckBoxBlueSVG from './svgs/checkboxBlue.svg';
 import EyeSvg from './svgs/Union.svg';
+import blackEyeSvg from './svgs/blackEye.svg'
 import ChechBoxGreySVG from './svgs/checkboxGrey.svg';
 import { ReactComponent as Notification } from './svgs/Notification.svg';
 import { ReactComponent as ConfigIconSVG } from './svgs/configIcon.svg';
@@ -122,6 +123,8 @@ import Message from './svgs/message.svg';
 import Minus from './svgs/minus.svg';
 import AddMember from './svgs/add-member.svg';
 import Info from './svgs/info.svg';
+import InputInfo from './svgs/InputInfo.svg';
+import InputInfoError from './svgs/InputInfo_error.svg';
 import ArrowRight from './svgs/arrow-right.svg';
 import ArrowLeft from './svgs/arrow-left.svg';
 import ArrowDown from './svgs/arrow-up.svg';
@@ -245,10 +248,13 @@ import ResendIcon from './svgs/resend.svg';
 import ZoCoinIcon from './svgs/zo-coin.svg';
 import ListView from './svgs/list-view.svg';
 import GalleryView from './svgs/gallery-view.svg';
+import DownArrowBlue from './svgs/arrow_down-blue.svg';
+import RoiIcon from './svgs/roi-icon.svg';
 import { ReactComponent as CampaignIcon } from './svgs/campaign1.svg';
 import { ReactComponent as ApprovalIcon } from './svgs/approval-icon.svg';
 import { ReactComponent as OutlineWarning } from './svgs/outlined-warning.svg';
 import MertricsIcon from './svgs/metrics-icon.svg';
+import ClickIcon from './svgs/click.svg';
 import KPIIcon from './svgs/kpi.svg';
 import PinnedIcon from './svgs/pinned.svg';
 import UnPinnedIcon from './svgs/un-pinned.svg';
@@ -262,6 +268,9 @@ export const SHARED_PNGS = {
 };
 
 export const SHARED_SVGS = {
+  ClickIcon: ClickIcon,
+  RoiIcon: RoiIcon,
+  DownArrowBlue: DownArrowBlue,
   ListView: ListView,
   GalleryView: GalleryView,
   ZoCoinIcon: ZoCoinIcon,
@@ -363,6 +372,7 @@ export const SHARED_SVGS = {
   CheckBoxBlueSVG,
   CheckSvg,
   EyeSvg,
+  blackEyeSvg,
   ChechBoxGreySVG,
   CheckBoxZonoBlue,
   Neutral,
@@ -459,6 +469,8 @@ export const SHARED_SVGS = {
   Minus,
   AddMember,
   Info,
+  InputInfo,
+  InputInfoError,
   ArrowRight,
   ArrowLeft,
   LeftArrow,

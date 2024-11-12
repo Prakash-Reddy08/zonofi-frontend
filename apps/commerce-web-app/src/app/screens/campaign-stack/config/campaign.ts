@@ -1,10 +1,6 @@
 import { ColumnConfig } from '@zonofi/seller-rtk-store';
 
 export const campaignConfig: Record<any, ColumnConfig> = {
-  image: {
-    name: 'image',
-    field: 'component',
-  },
   name: {
     name: 'Campaign Name',
     field: 'component',

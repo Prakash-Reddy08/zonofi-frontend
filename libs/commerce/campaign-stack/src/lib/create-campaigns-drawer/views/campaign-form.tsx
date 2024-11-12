@@ -1,6 +1,6 @@
 import React from 'react';
 import { ImageUpload } from './image-upload';
-import { GetString, InputTextArea } from '@zonofi/ui-components';
+import { GetString, ZoInputTextArea } from '@zonofi/zo-components';
 import { InputText, SHARED_SVGS } from '@zonofi/shared';
 import { Radio } from '@mui/material';
 import { useUploadImage } from '../hooks/useUploadImg';
@@ -51,7 +51,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
               onChange: (e) => onChange('campaignName', e.target.value),
             }}
           />
-          <InputTextArea
+          <ZoInputTextArea
             title="Description*"
             placeholder="Enter"
             value={campaignData.campaignDescription}
@@ -64,7 +64,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
             className="campaign-form-radio-btn"
             style={
               campaignData.campaignType !== 'ORDER'
-                ? { borderColor: '#D9D9D9', backgroundColor: '#F5F5F5' }
+                ? { borderColor: '#D9D9D9', backgroundColor: '#ffffff' }
                 : {}
             }
           >
@@ -84,7 +84,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
               <GetString text="Book Order" fontStyle="semibold" />
               <GetString
                 text="Display products with prices for buyer to place Order"
-                fontSize="12px"
+                fontSize="14px"
               />
             </div>
           </div>
@@ -92,7 +92,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
             className="campaign-form-radio-btn"
             style={
               campaignData.campaignType !== 'ENQUIRY'
-                ? { borderColor: '#D9D9D9', backgroundColor: '#F5F5F5' }
+                ? { borderColor: '#D9D9D9', backgroundColor: '#ffffff' }
                 : {}
             }
           >
@@ -116,7 +116,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
               <GetString text="Book Enquiries" fontStyle="semibold" />
               <GetString
                 text="Display products without prices for your buyers to enquire about prices"
-                fontSize="12px"
+                fontSize="14px"
               />
             </div>
           </div>
@@ -128,7 +128,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
             className="campaign-form-radio-btn"
             style={
               campaignData.productView !== 'LIST'
-                ? { borderColor: '#D9D9D9', backgroundColor: '#F5F5F5' }
+                ? { borderColor: '#D9D9D9', backgroundColor: '#ffffff' }
                 : {}
             }
           >
@@ -149,7 +149,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
               <img src={SHARED_SVGS.ListView} />
               <GetString
                 text="Display more detail information."
-                fontSize="12px"
+                fontSize="14px"
               />
             </div>
           </div>
@@ -157,7 +157,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
             className="campaign-form-radio-btn"
             style={
               campaignData.productView !== 'GALLERY'
-                ? { borderColor: '#D9D9D9', backgroundColor: '#F5F5F5' }
+                ? { borderColor: '#D9D9D9', backgroundColor: '#ffffff' }
                 : {}
             }
           >
@@ -178,7 +178,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
               <img src={SHARED_SVGS.GalleryView} />
               <GetString
                 text="Display image focused view of products."
-                fontSize="12px"
+                fontSize="14px"
               />
             </div>
           </div>

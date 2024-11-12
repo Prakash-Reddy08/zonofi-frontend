@@ -28,6 +28,8 @@ export interface CampaignItem {
   productVariants: getProductsDetailsResponse[];
   productVariantAttribute: ProductVariantAttribute;
   assets: campaginAsset[];
+  metric: metric;
+  status: string;
 }
 
 interface customer {
@@ -53,6 +55,8 @@ export interface CampaignListRequest {
     pageNo?: number;
     pageSize?: number;
     searchKeyword?: string;
+    startDate?: string;
+    endDate?: string;
   };
 }
 
@@ -82,6 +86,17 @@ export interface CampaignListResponse {
   startRecord: number;
   endRecord: number;
 }
+
+ export interface metric {
+  target: number
+  engaged: number
+  id: string
+  impressions: number
+  ordered: number
+  sent: number
+  roi: number
+}
+
 
 export interface CampaignResponse {
   statusCode: number;

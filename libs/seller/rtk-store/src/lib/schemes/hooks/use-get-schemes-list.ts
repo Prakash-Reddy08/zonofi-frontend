@@ -21,6 +21,7 @@ interface useGetSchemesListProps {
   pageNo: number;
   resetPageNo: () => void;
   searchKey?: string;
+  isSearchPaginated?: boolean;
 }
 export const useGetSchemesList = ({
   fetchSchemes,
@@ -28,6 +29,7 @@ export const useGetSchemesList = ({
   pageNo,
   resetPageNo,
   searchKey = '',
+  isSearchPaginated = false,
 }: useGetSchemesListProps) => {
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const appliedFilters = useAppSelector(getAppliedFilters);
@@ -182,6 +184,10 @@ export const useGetSchemesList = ({
     appliedFilters,
     selectedFilterChip,
   ]);
+
+  useEffect(() => {
+    if (searchKey && isSearchPaginated) resetPageNo();
+  }, [searchKey]);
 
   useEffect(() => {
     if (fetchSchemesResponse?.data && fetchSchemesResponse?.data?.promotions) {

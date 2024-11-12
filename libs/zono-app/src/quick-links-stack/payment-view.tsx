@@ -1,13 +1,18 @@
 import { FlashList } from '@shopify/flash-list/src';
-import { PaymentList } from '@zonofi/seller-rtk-store';
+import {
+  clearAppliedFilter,
+  dispatch,
+  PaymentList,
+} from '@zonofi/seller-rtk-store';
 import { RefreshControl } from 'react-native';
 import { SVGS } from '../assets';
 import { EmptyStateView, ListShimmerLoader } from '../common';
 import { useGetPayment } from '../hooks';
 import { DateRangeInString } from '../types';
 import { PaymentCard } from './payment-card';
-import { useNavigation } from '@react-navigation/native';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { ZONOAPPROUTES } from '../constants';
+import { useCallback } from 'react';
 
 interface Props {
   dateRange: DateRangeInString;
@@ -38,6 +43,14 @@ export const PaymentView: React.FC<Props> = ({
     });
   };
 
+  useFocusEffect(
+    useCallback(() => {
+      return () => {
+        dispatch(clearAppliedFilter());
+      };
+    }, [])
+  );
+  
   const renderItem = ({ item }: { item: PaymentList }) => {
     return <PaymentCard item={item} onPress={onPress} />;
   };
