@@ -9,6 +9,11 @@ import {
 } from '@zonofi/shared';
 import { useBusinessMetrics } from './hooks/useBusinessMatrics';
 import { BusinessMetricsCard } from '../BusinessMetricCard/BusinessMetricCard';
+import { DashboardAppliedFilters } from '../DashboardAppliedFilters/DashboardAppliedFilters';
+import {
+  DashboardFilterEnum,
+  DashboardAppliedFilter,
+} from '@zonofi/seller-rtk-store';
 
 interface BusinessMetricsProps {
   selectedDate: SelectedReportDate;
@@ -20,19 +25,18 @@ export const BusinessMetrics: React.FC<BusinessMetricsProps> = ({
   compare,
 }) => {
   const { theme } = useContext(ThemeContext);
-  const businesMetricsData = useBusinessMetrics({
+  const {
+    businesMetricsData,
+    appliedFiltersData,
+    fetchDashboardFiltersApi,
+    dashboardFiltersData,
+    updateDashboardFiltersApi,
+    filtersOpen,
+    setFiltersOpen,
+  } = useBusinessMetrics({
     selectedDate,
     compare,
   });
-
-  // This_Week = 'This Week',
-  // Last_Week = 'Last Week',
-  // This_Month = 'This Month Till Date',
-  // Last_Month = 'Last Month',
-  // This_Qtr = 'This Qtr Till Date',
-  // Last_Qtr = 'Last Qtr',
-  // TODAY = 'Today',
-  // YESTERDAY = 'Yesterday',
 
   const getSelection = () => {
     switch (selectedDate.label) {
@@ -87,7 +91,14 @@ export const BusinessMetrics: React.FC<BusinessMetricsProps> = ({
             </div>
           )}
 
-          <div className="filter-selection">
+          <div
+            className={
+              filtersOpen ? 'filter-selection-active' : 'filter-selection'
+            }
+            onClick={() => {
+              setFiltersOpen(!filtersOpen);
+            }}
+          >
             <CustomSvg
               svg={SHARED_SVGS.FilterNew}
               colors={{
@@ -105,6 +116,15 @@ export const BusinessMetrics: React.FC<BusinessMetricsProps> = ({
           </div>
         </div>
       </div>
+      {filtersOpen && (
+        <DashboardAppliedFilters
+          appliedFiltersData={appliedFiltersData}
+          fetchDashboardFiltersApi={fetchDashboardFiltersApi}
+          dashboardFiltersData={dashboardFiltersData}
+          updateDashboardFiltersApi={updateDashboardFiltersApi}
+        />
+      )}
+
       <div className="business-metrics-content">
         {businesMetricsData?.map((data, index) => (
           <BusinessMetricsCard

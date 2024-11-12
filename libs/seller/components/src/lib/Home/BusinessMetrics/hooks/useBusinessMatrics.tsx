@@ -1,12 +1,14 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   getWorkspaceId,
   useAppSelector,
   BusinessMetricsEnum,
   useBusinessSummaryReportMutation,
+  DashboardFilterTypeEnum,
 } from '@zonofi/seller-rtk-store';
 import { SelectedReportDate } from '@zonofi/shared';
 import moment from 'moment';
+import { useFilters } from '../../CompanyHome/hooks/useFilters';
 
 interface BusinessMetricsHookProps {
   selectedDate: SelectedReportDate;
@@ -25,8 +27,15 @@ export const useBusinessMetrics = ({
     useBusinessSummaryReportMutation();
   const [fetchTotalOutstanding, totalOutstandingResponse] =
     useBusinessSummaryReportMutation();
-
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const workspaceId = useAppSelector(getWorkspaceId);
+
+  const {
+    appliedFiltersData,
+    fetchDashboardFiltersApi,
+    dashboardFiltersData,
+    updateDashboardFiltersApi,
+  } = useFilters({ filterType: DashboardFilterTypeEnum.BUSINESS_SUMMARY });
 
   const fetchBusinessReportApi = (
     fetchBusinessReport,
@@ -34,11 +43,11 @@ export const useBusinessMetrics = ({
   ) => {
     fetchBusinessReport({
       startDate: moment(selectedDate?.dateTime?.startDate)
-      .format('YYYY-MM-DD')
-      .toString(),
+        .format('YYYY-MM-DD')
+        .toString(),
       endDate: moment(selectedDate?.dateTime?.endDate)
-      .format('YYYY-MM-DD')
-      .toString(),
+        .format('YYYY-MM-DD')
+        .toString(),
       sellerWorkspaceId: workspaceId,
       compare: compare,
       report: reportType,
@@ -81,7 +90,7 @@ export const useBusinessMetrics = ({
     },
     {
       title: 'No of Orders Confirmed',
-      type:  BusinessMetricsEnum.NO_OF_ORDERS_CONFIRMED,
+      type: BusinessMetricsEnum.NO_OF_ORDERS_CONFIRMED,
       data: noOfOrdersConfirmedResponse?.data,
       isLoading: noOfOrdersConfirmedResponse?.isLoading,
       isError: noOfOrdersConfirmedResponse?.isError,
@@ -95,5 +104,13 @@ export const useBusinessMetrics = ({
     },
   ];
 
-  return businesMetricsData;
+  return {
+    businesMetricsData: businesMetricsData,
+    appliedFiltersData: appliedFiltersData,
+    fetchDashboardFiltersApi: fetchDashboardFiltersApi,
+    dashboardFiltersData: dashboardFiltersData,
+    updateDashboardFiltersApi: updateDashboardFiltersApi,
+    filtersOpen, 
+    setFiltersOpen
+  };
 };

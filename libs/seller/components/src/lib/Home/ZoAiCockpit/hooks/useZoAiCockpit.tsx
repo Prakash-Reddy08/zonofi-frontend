@@ -7,9 +7,11 @@ import {
   useModifyKpisMutation,
   useGetKpiDetailsMutation,
   KpiDetailsResponse,
+  DashboardFilterTypeEnum,
 } from '@zonofi/seller-rtk-store';
 import { SelectedReportDate } from '@zonofi/shared';
 import moment from 'moment';
+import { useFilters } from '../../CompanyHome/hooks/useFilters';
 
 interface ZoAiCockpitHookProps {
   selectedDate: SelectedReportDate;
@@ -30,6 +32,13 @@ export const useZoAiCockpit = ({
   const userId = useAppSelector(getUserData).id;
   const [isLoading, setIsLoading] = useState(false);
   const [openManageCockpit, setOpenManageCockpit] = useState(false);
+
+  const {
+    appliedFiltersData,
+    fetchDashboardFiltersApi,
+    dashboardFiltersData,
+    updateDashboardFiltersApi,
+  } = useFilters({ filterType: DashboardFilterTypeEnum.ZOAI_COCKPIT });
 
   const fetchKpiListApi = () => {
     setIsLoading(true);
@@ -144,5 +153,9 @@ export const useZoAiCockpit = ({
     isKpiLoading: isLoading,
     setOpenManageCockpit,
     openManageCockpit,
+    appliedFiltersData,
+    fetchDashboardFiltersApi,
+    dashboardFiltersData,
+    updateDashboardFiltersApi,
   };
 };

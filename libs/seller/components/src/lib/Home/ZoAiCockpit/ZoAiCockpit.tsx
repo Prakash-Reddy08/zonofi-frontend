@@ -32,6 +32,10 @@ export const ZoAICockpit: React.FC<ZoAICockpitProps> = ({
     isKpiLoading,
     setOpenManageCockpit,
     openManageCockpit,
+    appliedFiltersData,
+    fetchDashboardFiltersApi,
+    dashboardFiltersData,
+    updateDashboardFiltersApi,
   } = useZoAiCockpit({ selectedDate, compare });
 
 
