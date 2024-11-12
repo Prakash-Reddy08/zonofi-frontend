@@ -12,11 +12,21 @@ import {
   globalStyles,
 } from '@zonofi/zono-app';
 import {
+  ErrorVariants,
   UserAddress,
+  dispatch,
+  getRefreshToken,
+  getToken,
   getUserData,
+  getWorkspaceId,
+  showToast,
   useAppSelector,
+  useBuyerToSellerApiMutation,
+  useLazyGetWorkspaceQuery,
+  useRegenerateTokenMutation,
 } from '@zonofi/seller-rtk-store';
 import { isEmpty, upperCase } from 'lodash';
+import { useEffect, useState } from 'react';
 
 export const ValidateGSTINDetailsScreen: React.FC<
   BuyerToSellerStackNavProps<'ValidateGSTINDetailsScreen'>
@@ -24,7 +34,18 @@ export const ValidateGSTINDetailsScreen: React.FC<
   const { data } = route?.params;
   const { firm_name, valid_till, address, gstin_number } = data || {};
 
+  const [showloader, setShowloader] = useState(false);
+
+  const [buyerToSellerApi, buyerToSellerApiResponse] =
+    useBuyerToSellerApiMutation();
+  const [regenerateToken, regenerateTokenResponse] =
+    useRegenerateTokenMutation();
+  const [fetchWorkspaces] = useLazyGetWorkspaceQuery();
+
+  const workspaceId = useAppSelector(getWorkspaceId);
   const uerData = useAppSelector(getUserData);
+  const token = useAppSelector(getToken);
+  const refreshToken = useAppSelector(getRefreshToken);
   const { firstName, mobile, email } = uerData || {};
 
   const handleGoBack = () => {
@@ -45,7 +66,7 @@ export const ValidateGSTINDetailsScreen: React.FC<
   const GSTINDetails = [
     {
       label: Strings.FIRM_NAME,
-      value: firm_name,
+      value: firm_name ?? 'N.A.',
       isfirst: true,
     },
     {
@@ -54,11 +75,11 @@ export const ValidateGSTINDetailsScreen: React.FC<
     },
     {
       label: Strings.VALID_TILL,
-      value: valid_till,
+      value: valid_till ?? 'N.A.',
     },
     {
       label: Strings.GSTIN_NUMBER,
-      value: gstin_number,
+      value: gstin_number ?? 'N.A.',
       islast: true,
     },
   ];
@@ -66,7 +87,7 @@ export const ValidateGSTINDetailsScreen: React.FC<
   const OtherDetails = [
     {
       label: Strings.SELLER_NAME,
-      value: firstName,
+      value: firstName ?? 'N.A.',
       isfirst: true,
     },
     {
@@ -75,11 +96,11 @@ export const ValidateGSTINDetailsScreen: React.FC<
     },
     {
       label: Strings.MOBILE_NUMBER,
-      value: `+91${mobile?.slice(3)}`,
+      value: `+91${mobile?.slice(3)}` ?? 'N.A.',
     },
     {
       label: Strings.EMAIL_ID,
-      value: email,
+      value: email ?? 'N.A.',
       islast: true,
     },
   ];
@@ -98,11 +119,43 @@ export const ValidateGSTINDetailsScreen: React.FC<
   ];
 
   const onConfirmAndContinue = () => {
-    //@ts-ignore
-    navigation.navigate(ZONOAPPROUTES.BUYER_TO_SELLER_STACK, {
-      screen: ZONOAPPROUTES.CONTACTS_TO_CUSTOMER_SCREEN,
+    setShowloader(true);
+    buyerToSellerApi({
+      sellerWorkspaceId: String(workspaceId),
     });
   };
+
+  useEffect(() => {
+    if (buyerToSellerApiResponse.isSuccess) {
+      if (token && refreshToken) {
+        regenerateToken({
+          token: token,
+          refreshToken: refreshToken,
+        });
+      }
+    } else if (buyerToSellerApiResponse.isError) {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: Strings.SOMETHING_WENT_WRONG,
+          responseStatus: 'Error',
+          type: ErrorVariants.DANGER,
+        })
+      );
+      setShowloader(false);
+    }
+  }, [buyerToSellerApiResponse]);
+
+  useEffect(() => {
+    if (regenerateTokenResponse.isSuccess) {
+      fetchWorkspaces();
+      setShowloader(false);
+      //@ts-ignore
+      navigation.navigate(ZONOAPPROUTES.BUYER_TO_SELLER_STACK, {
+        screen: ZONOAPPROUTES.CONTACTS_TO_CUSTOMER_SCREEN,
+      });
+    }
+  }, [regenerateTokenResponse]);
 
   return (
     <View
@@ -215,7 +268,7 @@ export const ValidateGSTINDetailsScreen: React.FC<
           text={Strings.CONFIRM_AND_CONTINUE}
           gradientColor={Object.values(colors.lightTheme.secondaryGradient)}
           disabled={false}
-          isLoading={false}
+          isLoading={showloader}
         />
       </View>
     </View>

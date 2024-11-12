@@ -1,5 +1,10 @@
 import { Api } from '../api/root-api';
-import { ValidateGstInRequest, ValidateGstInResponse } from './model';
+import {
+  BuyerToSellerApiRequest,
+  BuyerToSellerApiResponse,
+  ValidateGstInRequest,
+  ValidateGstInResponse,
+} from './model';
 
 export const buyerToSellerApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -12,7 +17,20 @@ export const buyerToSellerApi = Api.injectEndpoints({
         };
       },
     }),
+    buyerToSellerApi: builder.mutation<
+      BuyerToSellerApiResponse,
+      BuyerToSellerApiRequest
+    >({
+      query(payload: BuyerToSellerApiRequest) {
+        const { sellerWorkspaceId } = payload;
+        return {
+          url: `hub/orgs/api/app-subscriptions/buyer-seller/workspace?sellerWorkspaceId=${sellerWorkspaceId}`,
+          method: 'POST',
+        };
+      },
+    }),
   }),
 });
 
-export const { useLazyValidateGstInQuery } = buyerToSellerApi;
+export const { useLazyValidateGstInQuery, useBuyerToSellerApiMutation } =
+  buyerToSellerApi;

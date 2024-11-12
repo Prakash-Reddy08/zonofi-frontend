@@ -36,3 +36,9 @@ export interface UserAddress {
   flno: string;
   lg: string;
 }
+
+export interface BuyerToSellerApiRequest {
+  sellerWorkspaceId: string;
+}
+
+export interface BuyerToSellerApiResponse {}

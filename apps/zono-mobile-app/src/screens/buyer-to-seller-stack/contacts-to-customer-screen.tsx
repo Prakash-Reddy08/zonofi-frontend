@@ -73,7 +73,7 @@ export const ContactsToCustomerScreen: React.FC<
             showToast({
               canDisplay: true,
               message: Strings.SORRY_NOT_ABLE_TO_FETCH,
-              responseStatus: 'Erroe',
+              responseStatus: 'Error',
               type: ErrorVariants.DANGER,
             })
           );
