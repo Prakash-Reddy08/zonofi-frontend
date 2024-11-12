@@ -5,8 +5,8 @@ import {
   updateEpochTimeWithScreen,
   useAppSelector,
   getEpochRangeWithScreen,
+  useLazyGetCampaignByIdQuery,
 } from '@zonofi/seller-rtk-store';
-import { useLazyGetCampaignDetailsQuery } from '@zonofi/zono-money-store';
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 
@@ -18,7 +18,7 @@ export const useCampaignDetail = () => {
     getEpochRangeWithScreen(EpochScreenType.CAMPAIGN_DETAIL)
   );
   const [getCampaign, getCampaignDetailsResponse] =
-    useLazyGetCampaignDetailsQuery();
+    useLazyGetCampaignByIdQuery();
 
   const setDateSelectionRange = (val: { startDate: Date; endDate: Date }) => {
     dispatch(
@@ -34,9 +34,7 @@ export const useCampaignDetail = () => {
     getCampaign({
       workspaceId: workspace.id,
       campaignId: params?.get('id') || '',
-      params: {
-        sellerWorkspaceId: workspace.id,
-      },
+      sellerWorkspaceId: workspace.id,
     });
   };
 
