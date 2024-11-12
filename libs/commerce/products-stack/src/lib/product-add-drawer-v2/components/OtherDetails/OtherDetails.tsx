@@ -1,7 +1,6 @@
 import React from 'react';
-import { ChevronLeft, X } from 'lucide-react';
+import { X, ArrowLeft } from 'lucide-react';
 import './OtherDetails.scss';
-import { Tooltip } from '@mui/material';
 
 interface OtherDetailsProps {
   onClose: () => void;
@@ -9,18 +8,23 @@ interface OtherDetailsProps {
 
 export const OtherDetails: React.FC<OtherDetailsProps> = ({ onClose }) => {
   return (
-    <div className="other-details">
-      <header>
-        <button className="back-button" onClick={onClose}>
-          <ChevronLeft size={20} />
-        </button>
-        <div className="header-content">
-          <h2>Other details</h2>
-          <div className="breadcrumb">Add new product / Product list</div>
+    <>
+      <div className="product-form-header">
+        <div className="header-left">
+          <button className="back-button" onClick={onClose}>
+            <ArrowLeft size={18} />
+          </button>
+          <div className="header-content">
+            <h2>Other details</h2>
+            <div className="breadcrumb">Add new product / Product list</div>
+          </div>
         </div>
-      </header>
+        <button className="close-button" onClick={onClose}>
+          <X size={18} />
+        </button>
+      </div>
 
-      <div className="content">
+      <div className="form-content">
         <section className="organize-product">
           <h3>Organize product</h3>
           <p className="section-description">
@@ -108,11 +112,9 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({ onClose }) => {
               <label>What is the Base UoM</label>
               <div className="input-wrapper">
                 <input type="text" placeholder="CAN" />
-                <Tooltip title="Enter the unit of measure, e.g., kg, pcs, ltrs, etc.">
-                  <button type="button" className="info-button">
-                    i
-                  </button>
-                </Tooltip>
+                <button type="button" className="info-button">
+                  i
+                </button>
               </div>
             </div>
 
@@ -128,11 +130,9 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({ onClose }) => {
               <label>Enter Box Quantity</label>
               <div className="input-wrapper">
                 <input type="number" placeholder="1" />
-                <Tooltip title="Enter the pack size, e.g., 6 bottles, 12 pcs, 500g pack, etc.">
-                  <button type="button" className="info-button">
-                    i
-                  </button>
-                </Tooltip>
+                <button type="button" className="info-button">
+                  i
+                </button>
               </div>
             </div>
           </div>
@@ -149,11 +149,9 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({ onClose }) => {
               <label>What is the Sort Order?</label>
               <div className="input-wrapper">
                 <input type="text" placeholder="Placeholder" />
-                <Tooltip title="Specify the display order, e.g., 1 for top, 2 for second, etc.">
-                  <button type="button" className="info-button">
-                    i
-                  </button>
-                </Tooltip>
+                <button type="button" className="info-button">
+                  i
+                </button>
               </div>
             </div>
 
@@ -227,11 +225,9 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({ onClose }) => {
               <label>Gross Weight</label>
               <div className="input-wrapper">
                 <input type="text" placeholder="Placeholder" />
-                <Tooltip title="Enter the total weight including packaging, e.g., 1.2 kg.">
-                  <button type="button" className="info-button">
-                    i
-                  </button>
-                </Tooltip>
+                <button type="button" className="info-button">
+                  i
+                </button>
               </div>
             </div>
 
@@ -239,11 +235,9 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({ onClose }) => {
               <label>Net Weight</label>
               <div className="input-wrapper">
                 <input type="text" placeholder="Placeholder" />
-                <Tooltip title="Enter the net weight of the product, e.g., 1.0 kg.">
-                  <button type="button" className="info-button">
-                    i
-                  </button>
-                </Tooltip>
+                <button type="button" className="info-button">
+                  i
+                </button>
               </div>
             </div>
 
@@ -251,16 +245,14 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({ onClose }) => {
               <label>Volume</label>
               <div className="input-wrapper">
                 <input type="text" placeholder="Placeholder" />
-                <Tooltip title="Enter the product volume, e.g., 500 ml, 1 cubic meter, etc.">
-                  <button type="button" className="info-button">
-                    i
-                  </button>
-                </Tooltip>
+                <button type="button" className="info-button">
+                  i
+                </button>
               </div>
             </div>
           </div>
         </section>
       </div>
-    </div>
+    </>
   );
 };

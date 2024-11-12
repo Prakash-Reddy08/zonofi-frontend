@@ -4,23 +4,11 @@ $border-color: #e5e7eb;
 $text-color: #1f2937;
 $background-color: #f9fafb;
 
-.other-details {
-//   position: fixed;
-  inset: 0;
-  background-color: white;
-  z-index: 50;
-  overflow-y: auto;
-
-  header {
+.product-form-header {
+  .header-left {
     display: flex;
     align-items: center;
     gap: 1rem;
-    padding: 1rem;
-    border-bottom: 1px solid $border-color;
-    background-color: white;
-    position: sticky;
-    top: 0;
-    z-index: 10;
 
     .back-button {
       background: none;
@@ -38,13 +26,6 @@ $background-color: #f9fafb;
     }
 
     .header-content {
-      h2 {
-        font-size: 1rem;
-        font-weight: 600;
-        color: $text-color;
-        margin: 0;
-      }
-
       .breadcrumb {
         font-size: 0.75rem;
         color: #6b7280;
@@ -52,149 +33,147 @@ $background-color: #f9fafb;
       }
     }
   }
+}
 
-  .content {
-    max-width: 800px;
-    margin: 0 auto;
-    padding: 1.5rem;
+.form-content {
+  padding: 1.5rem;
+  
+  section {
+    margin-bottom: 2rem;
 
-    section {
-      margin-bottom: 2rem;
+    h3 {
+      font-size: 1rem;
+      font-weight: 600;
+      color: $text-color;
+      margin: 0 0 0.25rem;
+    }
 
-      h3 {
-        font-size: 1rem;
-        font-weight: 600;
-        color: $text-color;
-        margin: 0 0 0.25rem;
+    .section-description {
+      color: #6b7280;
+      font-size: 0.875rem;
+      margin: 0 0 1.5rem;
+    }
+  }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+    margin-bottom: 1rem;
+
+    &.three-columns {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  .form-field {
+    margin-bottom: 1rem;
+
+    label {
+      display: block;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: $text-color;
+      margin-bottom: 0.375rem;
+
+      .required {
+        color: $error-color;
+        margin-left: 0.25rem;
       }
+    }
 
-      .section-description {
+    .input-wrapper {
+      position: relative;
+
+      .input-prefix,
+      .input-suffix {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
         color: #6b7280;
         font-size: 0.875rem;
-        margin: 0 0 1.5rem;
+        pointer-events: none;
       }
-    }
 
-    .form-row {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 1rem;
-      margin-bottom: 1rem;
-
-      &.three-columns {
-        grid-template-columns: repeat(3, 1fr);
+      .input-prefix {
+        left: 0.75rem;
       }
-    }
 
-    .form-field {
-      margin-bottom: 1rem;
+      .input-suffix {
+        right: 0.75rem;
+      }
 
-      label {
-        display: block;
-        font-size: 0.875rem;
-        font-weight: 500;
-        color: $text-color;
-        margin-bottom: 0.375rem;
-
-        .required {
-          color: $error-color;
-          margin-left: 0.25rem;
+      input {
+        padding-right: 2.75rem;
+        
+        &.with-prefix {
+          padding-left: 1.75rem;
         }
       }
 
-      .input-wrapper {
-        position: relative;
-
-        .input-prefix,
-        .input-suffix {
-          position: absolute;
-          top: 50%;
-          transform: translateY(-50%);
-          color: #6b7280;
-          font-size: 0.875rem;
-          pointer-events: none;
-        }
-
-        .input-prefix {
-          left: 0.75rem;
-        }
-
-        .input-suffix {
-          right: 0.75rem;
-        }
-
-        input {
-          padding-right: 2.75rem;
-          
-          &.with-prefix {
-            padding-left: 1.75rem;
-          }
-        }
-
-        .info-button {
-          position: absolute;
-          right: 0.5rem;
-          top: 50%;
-          transform: translateY(-50%);
-          width: 20px;
-          height: 20px;
-          border: 1px solid $border-color;
-          border-radius: 50%;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          font-size: 0.75rem;
-          color: #6b7280;
-          background: white;
-          margin: 0;
-          z-index: 1;
-
-          &:hover {
-            border-color: $primary-color;
-            color: $primary-color;
-          }
-        }
-
-        .character-count {
-          position: absolute;
-          right: 0.75rem;
-          top: 50%;
-          transform: translateY(-50%);
-          font-size: 0.75rem;
-          color: #6b7280;
-          background: none;
-          pointer-events: none;
-        }
-      }
-
-      input,
-      select {
-        width: 100%;
-        padding: 0.625rem;
+      .info-button {
+        position: absolute;
+        right: 0.5rem;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 20px;
+        height: 20px;
         border: 1px solid $border-color;
-        border-radius: 0.375rem;
-        font-size: 0.875rem;
-        transition: all 0.2s;
-        background-color: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.75rem;
+        color: #6b7280;
+        background: white;
+        margin: 0;
+        z-index: 1;
 
-        &:focus {
-          outline: none;
+        &:hover {
           border-color: $primary-color;
-          box-shadow: 0 0 0 3px rgba($primary-color, 0.1);
+          color: $primary-color;
         }
       }
 
-      select {
-        appearance: none;
-        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%236b7280'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
-        background-repeat: no-repeat;
-        background-position: right 0.5rem center;
-        background-size: 1.25rem;
-        padding-right: 2rem;
+      .character-count {
+        position: absolute;
+        right: 0.75rem;
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 0.75rem;
+        color: #6b7280;
+        background: none;
+        pointer-events: none;
+      }
+    }
 
-        &.with-suffix {
-          padding-right: 2.5rem;
-        }
+    input,
+    select {
+      width: 100%;
+      padding: 0.625rem;
+      border: 1px solid $border-color;
+      border-radius: 0.375rem;
+      font-size: 0.875rem;
+      transition: all 0.2s;
+      background-color: white;
+
+      &:focus {
+        outline: none;
+        border-color: $primary-color;
+        box-shadow: 0 0 0 3px rgba($primary-color, 0.1);
+      }
+    }
+
+    select {
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%236b7280'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 0.5rem center;
+      background-size: 1.25rem;
+      padding-right: 2rem;
+
+      &.with-suffix {
+        padding-right: 2.5rem;
       }
     }
   }
