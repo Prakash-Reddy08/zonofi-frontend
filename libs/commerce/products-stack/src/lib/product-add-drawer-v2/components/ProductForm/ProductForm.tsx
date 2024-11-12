@@ -4,6 +4,7 @@ import { CategorySelector } from './CategorySelector';
 import { TextInput } from './TextInput';
 import { TextArea } from './TextArea';
 import { Product } from '@zonofi/seller-rtk-store';
+import { OtherDetails } from '../OtherDetails/OtherDetails';
 import './ProductForm.scss';
 
 interface ProductFormProps {
@@ -38,7 +39,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
   isLoadingProduct,
 }) => {
   const [formData, setFormData] = useState<ProductFormData>(initialFormData);
-
+  const [isOtherDetailsOpen, setIsOtherDetailsOpen] = useState(false);
   useEffect(() => {
     if (existingProduct) {
       const variant = existingProduct.productVariants[0];
@@ -76,17 +77,16 @@ export const ProductForm: React.FC<ProductFormProps> = ({
     return <div>Loading...</div>;
   }
 
-  return (
-    <>
+  return !isOtherDetailsOpen ? (
+    <div>
       <div className="product-form-header">
         <h2>{existingProduct ? 'Edit product' : 'Add new product'}</h2>
         <button className="close-button" onClick={onCancel}>
           <X size={18} />
         </button>
       </div>
-
-      <form onSubmit={handleSubmit} className="product-form">
-        <div className="form-section">
+      <div className="form-section">
+        <form onSubmit={handleSubmit} className="product-form">
           <h3>Basic details</h3>
           <p className="section-description">
             Fill the below details to create a product.
@@ -133,34 +133,41 @@ export const ProductForm: React.FC<ProductFormProps> = ({
             selectedCategories={formData.categories}
             onChange={handleCategoryChange}
           />
+        </form>
+      </div>
+      <button
+        type="button"
+        onClick={() => setIsOtherDetailsOpen(true)}
+        className="other-details-button"
+      >
+        <div>
+          <h4>Other details</h4>
+          <p>
+            Click here to enter the product attributes and shipping information
+          </p>
         </div>
-
-        <button type="button" className="other-details-button">
-          <div>
-            <h4>Other details</h4>
-            <p>
-              Click here to enter the product attributes and shipping
-              information
-            </p>
-          </div>
-          <ChevronRight size={20} />
+        <ChevronRight size={20} />
+      </button>
+      <div className="form-actions">
+        <button type="button" className="cancel-button" onClick={onCancel}>
+          <X size={18} />
+          Cancel
         </button>
-
-        <div className="form-actions">
-          <button type="button" className="cancel-button" onClick={onCancel}>
-            <X size={18} />
-            Cancel
-          </button>
-          <button type="submit" className="submit-button" disabled={isLoading}>
-            <Plus size={18} />
-            {isLoading
-              ? 'Adding...'
-              : existingProduct
-              ? 'Update Product'
-              : 'Add Product'}
-          </button>
-        </div>
-      </form>
-    </>
+        <button type="submit" className="submit-button" disabled={isLoading}>
+          <Plus size={18} />
+          {isLoading
+            ? 'Adding...'
+            : existingProduct
+            ? 'Update Product'
+            : 'Add Product'}
+        </button>
+      </div>
+    </div>
+  ) : (
+    <OtherDetails
+      onClose={() => {
+        setIsOtherDetailsOpen(false);
+      }}
+    />
   );
 };
