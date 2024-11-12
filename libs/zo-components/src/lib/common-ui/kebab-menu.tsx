@@ -27,7 +27,9 @@ export const KebabMenu: React.FC<KebabMenuProps> = ({ options, CamId }) => {
   };
   const handleShare=()=>{
     console.log("handleShare button")
-    navigate(`/campaign/facebook/${CamId}?auto-redirect=wa'`)
+    const url = `https://stage.app.zono.money/campaign/facebook/${CamId}?auto-redirect=wa`;
+    window.open(url, '_self'); 
+   
   }
 
   return (
