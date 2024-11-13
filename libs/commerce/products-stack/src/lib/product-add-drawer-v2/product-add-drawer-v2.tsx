@@ -44,6 +44,7 @@ interface CompleteProductFormData {
   // Pricing and tax
   mrp: string;
   tax: { value: string; label: string };
+  taxCategory: string;
 
   // Base unit and pack size
   uom: { value: string; label: string };
@@ -101,6 +102,7 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
     // Pricing and tax
     mrp: '',
     tax: { value: '', label: '' },
+    taxCategory: '',
 
     // Base unit and pack size
     uom: { value: '', label: '' },

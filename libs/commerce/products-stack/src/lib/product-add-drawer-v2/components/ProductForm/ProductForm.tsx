@@ -3,10 +3,15 @@ import { X, Plus, ChevronRight, Check } from 'lucide-react';
 import { CategorySelector } from './CategorySelector';
 import { TextInput } from './TextInput';
 import { TextArea } from './TextArea';
-import { Product } from '@zonofi/seller-rtk-store';
+import {
+  getWorkspaceId,
+  Product,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 import { OtherDetails } from '../OtherDetails/OtherDetails';
 import './ProductForm.scss';
 import { CompleteProductFormData } from '../../types';
+import { useGetCategoriesMutation } from '@zonofi/seller-rtk-store';
 
 interface ProductFormProps {
   formData: CompleteProductFormData;
@@ -28,6 +33,32 @@ export const ProductForm: React.FC<ProductFormProps> = ({
   isLoadingProduct,
 }) => {
   const [isOtherDetailsOpen, setIsOtherDetailsOpen] = useState(false);
+  const [listCategoriesAPI, listCategoriesAPIResponse] =
+    useGetCategoriesMutation();
+  const [categories, setCategories] = useState<
+    Array<{ id: number; name: string }>
+  >([]);
+  const workspaceId = useAppSelector(getWorkspaceId);
+  useEffect(() => {
+    // Fetch categories when component mounts
+    listCategoriesAPI({
+      workspaceId,
+      sellerWorkspaceId: workspaceId,
+      toplevelOnly: false,
+      includeProductCount: true,
+    });
+  }, []);
+
+  useEffect(() => {
+    if (listCategoriesAPIResponse?.data?.individualCategories) {
+      const formattedCategories =
+        listCategoriesAPIResponse.data.individualCategories.map((cat) => ({
+          id: cat.id,
+          name: cat.name,
+        }));
+      setCategories(formattedCategories);
+    }
+  }, [listCategoriesAPIResponse]);
 
   const handleInputChange = (name: string, value: string) => {
     setFormData({
@@ -134,6 +165,8 @@ export const ProductForm: React.FC<ProductFormProps> = ({
           <CategorySelector
             selectedCategories={formData.categories}
             onChange={handleCategoryChange}
+            availableCategories={categories}
+            isLoading={listCategoriesAPIResponse.isLoading}
           />
         </div>
         <div className="other-details-button-container">

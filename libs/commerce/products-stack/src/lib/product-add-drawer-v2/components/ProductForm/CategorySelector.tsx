@@ -1,23 +1,33 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { X, ChevronDown } from 'lucide-react';
 
+interface CategoryOption {
+  id: number;
+  name: string;
+}
+
 interface CategorySelectorProps {
   selectedCategories: string[];
   onChange: (categories: string[]) => void;
+  availableCategories: CategoryOption[];
+  isLoading: boolean;
 }
-
-const AVAILABLE_CATEGORIES = ['Masala', 'Chaat', 'Spices', 'Condiments'];
 
 export const CategorySelector: React.FC<CategorySelectorProps> = ({
   selectedCategories,
-  onChange
+  onChange,
+  availableCategories,
+  isLoading,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+      if (
+        dropdownRef.current &&
+        !dropdownRef.current.contains(event.target as Node)
+      ) {
         setIsOpen(false);
       }
     };
@@ -26,35 +36,53 @@ export const CategorySelector: React.FC<CategorySelectorProps> = ({
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  const handleCategoryClick = (category: string) => {
-    if (selectedCategories.includes(category)) {
-      onChange(selectedCategories.filter(c => c !== category));
+  const handleCategoryClick = (categoryId: string) => {
+    if (selectedCategories.includes(categoryId)) {
+      onChange(selectedCategories.filter((c) => c !== categoryId));
     } else {
-      onChange([...selectedCategories, category]);
+      onChange([...selectedCategories, categoryId]);
     }
   };
 
-  const handleRemoveCategory = (category: string, e: React.MouseEvent) => {
+  const handleRemoveCategory = (categoryId: string, e: React.MouseEvent) => {
     e.stopPropagation();
-    onChange(selectedCategories.filter(c => c !== category));
+    onChange(selectedCategories.filter((c) => c !== categoryId));
   };
+
+  const getCategoryName = (categoryId: string) => {
+    return (
+      availableCategories.find((cat) => cat.id.toString() === categoryId)
+        ?.name || categoryId
+    );
+  };
+
+  if (isLoading) {
+    return (
+      <div className="form-field category-selector">
+        <label>Choose a Category</label>
+        <div className="category-select">
+          <span className="placeholder">Loading categories...</span>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="form-field category-selector" ref={dropdownRef}>
       <label>Choose a Category</label>
-      <div 
+      <div
         className={`category-select ${isOpen ? 'open' : ''}`}
         onClick={() => setIsOpen(!isOpen)}
       >
         <div className="selected-categories">
           {selectedCategories.length > 0 ? (
             <div className="category-tags">
-              {selectedCategories.map(category => (
-                <span key={category} className="category-tag">
-                  {category}
+              {selectedCategories.map((categoryId) => (
+                <span key={categoryId} className="category-tag">
+                  {getCategoryName(categoryId)}
                   <button
                     type="button"
-                    onClick={(e) => handleRemoveCategory(category, e)}
+                    onClick={(e) => handleRemoveCategory(categoryId, e)}
                     className="remove-category"
                   >
                     <X size={14} />
@@ -66,18 +94,25 @@ export const CategorySelector: React.FC<CategorySelectorProps> = ({
             <span className="placeholder">Select categories</span>
           )}
         </div>
-        <ChevronDown size={18} className={`dropdown-icon ${isOpen ? 'open' : ''}`} />
+        <ChevronDown
+          size={18}
+          className={`dropdown-icon ${isOpen ? 'open' : ''}`}
+        />
       </div>
       {isOpen && (
         <div className="category-dropdown">
-          {AVAILABLE_CATEGORIES.map(category => (
+          {availableCategories.map((category) => (
             <button
-              key={category}
+              key={category.id}
               type="button"
-              className={`category-option ${selectedCategories.includes(category) ? 'selected' : ''}`}
-              onClick={() => handleCategoryClick(category)}
+              className={`category-option ${
+                selectedCategories.includes(category.id.toString())
+                  ? 'selected'
+                  : ''
+              }`}
+              onClick={() => handleCategoryClick(category.id.toString())}
             >
-              {category}
+              {category.name}
             </button>
           ))}
         </div>
