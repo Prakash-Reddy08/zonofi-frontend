@@ -4,9 +4,9 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { TouchableOpacity, View } from 'react-native';
-import { colors, globalStyles } from '../styles';
-import { Avatar, Divider, Text } from '../common';
-import { SVGS } from '../assets';
+import { colors, globalStyles } from '../../styles';
+import { Avatar, Divider, Text } from '../../common';
+import { SVGS } from '../../assets';
 
 interface CustomerItemView {
   item: AllContactsData;

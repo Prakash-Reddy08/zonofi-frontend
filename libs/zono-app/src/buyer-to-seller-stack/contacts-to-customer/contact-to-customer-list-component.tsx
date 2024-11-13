@@ -10,13 +10,13 @@ import {
   useAppSelector,
   useBulkCustomersUploadMutation,
 } from '@zonofi/seller-rtk-store';
-import { NextActionButton, Text } from '../common';
-import { colors, globalStyles } from '../styles';
+import { NextActionButton, Text } from '../../common';
+import { colors, globalStyles } from '../../styles';
 import { CustomerItemView } from './customer-item-view';
-import { Strings, ZONOAPPROUTES } from '../constants';
+import { Strings, ZONOAPPROUTES } from '../../constants';
 import { useEffect } from 'react';
 import { useNavigation } from '@react-navigation/native';
-import { ErrorVariants } from '../types';
+import { ErrorVariants } from '../../types';
 
 interface ContactToCustomerListComponent {
   AllContactsToCustomerData: OrganizedContactsData[];
