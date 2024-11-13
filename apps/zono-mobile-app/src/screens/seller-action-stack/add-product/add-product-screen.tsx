@@ -4,6 +4,7 @@ import {
   AddProductScreenEnum,
   colors,
   globalStyles,
+  Strings,
   TopHeader,
   useAddProductContext,
 } from '@zonofi/zono-app';
@@ -18,6 +19,7 @@ import { ProductEditForm } from './product-edit-form';
 import { AddProductMediaModal } from './add-product-media-modal';
 import { ProductPreviewSection } from './product-preview-section';
 import { CategorySelectionModal } from './category-selection-modal';
+import { OtherDetailsSection } from './other-details-section';
 
 export const AddProductScreen: React.FC<
   SellerActionStackNavProps<'AddProductScreen'>
@@ -40,7 +42,8 @@ export const AddProductScreen: React.FC<
   };
 
   const isBackButtonEnable =
-    currentScreen === AddProductScreenEnum.PREVIEW_SCREEN;
+    currentScreen === AddProductScreenEnum.PREVIEW_SCREEN ||
+    AddProductScreenEnum.OTHER_DETAILS;
   const onGoBack = () => {
     onPopScreen();
   };
@@ -61,18 +64,24 @@ export const AddProductScreen: React.FC<
         headerText={
           currentScreen === AddProductScreenEnum.PREVIEW_SCREEN
             ? 'Preview Product Details'
+            : currentScreen === AddProductScreenEnum.OTHER_DETAILS
+            ? Strings.OTHER_DETAILS_OPTIONAL
             : 'Add Product'
         }
-        headerTextWidth={ACTUAL_WIDTH}
         onCrossPress={!isBackButtonEnable && onCrossPress}
         onGoBack={isBackButtonEnable && onGoBack}
+        truncateText={false}
         containerStyles={[globalStyles.borderSolidBottomWidth1]}
       />
       <View style={[globalStyles.flex1, globalStyles.flexColJcSpaceBetn]}>
-        <ScrollView contentContainerStyle={[globalStyles.gap24]}>
-          {currentScreen !== AddProductScreenEnum.PREVIEW_SCREEN && (
-            <Header screen={currentScreen} />
-          )}
+        <ScrollView
+          contentContainerStyle={[globalStyles.gap24]}
+          keyboardShouldPersistTaps={'handled'}
+        >
+          {currentScreen !== AddProductScreenEnum.PREVIEW_SCREEN &&
+            currentScreen !== AddProductScreenEnum.OTHER_DETAILS && (
+              <Header screen={currentScreen} />
+            )}
           {currentScreen === AddProductScreenEnum.UPLOAD_MEDIA && (
             <ImageUploadSection onPress={onOpenAddProductModal} />
           )}
@@ -84,6 +93,9 @@ export const AddProductScreen: React.FC<
           )}
           {currentScreen === AddProductScreenEnum.PREVIEW_SCREEN && (
             <ProductPreviewSection />
+          )}
+          {currentScreen === AddProductScreenEnum.OTHER_DETAILS && (
+            <OtherDetailsSection />
           )}
         </ScrollView>
         <Footer onUpdateCurrentScreen={onUpdateCurrentScreen} />

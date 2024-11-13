@@ -1,10 +1,12 @@
 import {
   AddProduct,
+  AddProductScreenEnum,
   AnimatedTextInput,
   colors,
   formatToIndianCurrency,
   globalStyles,
   InputKeyboardType,
+  Strings,
   Text,
   useAddProductContext,
   valueRequired,
@@ -22,7 +24,7 @@ interface ProductEditFormProps {
 export const ProductEditForm: React.FC<ProductEditFormProps> = ({
   onCategoryInputPress,
 }) => {
-  const { product, setProduct } = useAddProductContext();
+  const { product, setProduct, onPushScreen } = useAddProductContext();
 
   const onUpdateProductInfo = (key: string, value: string) => {
     setProduct((prev) => ({
@@ -113,7 +115,7 @@ export const ProductEditForm: React.FC<ProductEditFormProps> = ({
           );
         })}
       </View>
-      {/* <TouchableOpacity
+      <TouchableOpacity
         style={[
           globalStyles.flexRowAlCenterJcSpaceBetn,
           globalStyles.gap16,
@@ -123,6 +125,7 @@ export const ProductEditForm: React.FC<ProductEditFormProps> = ({
             backgroundColor: colors['lightTheme'].white,
           },
         ]}
+        onPress={() => onPushScreen(AddProductScreenEnum.OTHER_DETAILS)}
       >
         <Text
           style={[
@@ -132,7 +135,7 @@ export const ProductEditForm: React.FC<ProductEditFormProps> = ({
             },
           ]}
         >
-          Other details (optional)
+          {Strings.OTHER_DETAILS_OPTIONAL}
         </Text>
         <Icon
           type={'antdesign'}
@@ -140,7 +143,7 @@ export const ProductEditForm: React.FC<ProductEditFormProps> = ({
           size={18}
           color={colors['lightTheme'].midGrey}
         />
-      </TouchableOpacity> */}
+      </TouchableOpacity>
     </View>
   );
 };

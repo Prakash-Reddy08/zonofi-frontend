@@ -1,0 +1,175 @@
+import {
+  AddProduct,
+  AnimatedTextInput,
+  colors,
+  globalStyles,
+  InputKeyboardType,
+  Text,
+  useAddProductContext,
+} from '@zonofi/zono-app';
+import React from 'react';
+import { TouchableOpacity, View } from 'react-native';
+import Icon from 'react-native-easy-icon';
+
+interface Props {}
+
+export const OtherDetailsSection: React.FC<Props> = () => {
+  const { product, setProduct } = useAddProductContext();
+  const inputs = React.useMemo(() => {
+    const items = [
+      [
+        {
+          type: 'text',
+          key: 'minOrderQty',
+          label: 'Min Order Qty',
+          keyboardType: InputKeyboardType.NUMBER,
+        },
+        {
+          type: 'text',
+          key: 'maxOrderQty',
+          label: 'Max Order Qty',
+          keyboardType: InputKeyboardType.NUMBER,
+        },
+      ],
+      [
+        {
+          type: 'text',
+          key: 'packSize',
+          label: 'Pack Size',
+          keyboardType: InputKeyboardType.NUMBER,
+        },
+        {
+          type: 'text',
+          key: 'qtyMultiplier',
+          label: 'Qty Multiplier',
+          keyboardType: InputKeyboardType.NUMBER,
+        },
+      ],
+      [
+        {
+          type: 'text',
+          key: 'currentStock',
+          label: 'Current Stock',
+          keyboardType: InputKeyboardType.NUMBER,
+        },
+        {
+          type: 'text',
+          key: 'expiryDate',
+          label: 'Inventory Days',
+          keyboardType: InputKeyboardType.NUMBER,
+        },
+      ],
+    ];
+    return items;
+  }, []);
+
+  const onUpdateProductInfo = (key: string, value: string) => {
+    setProduct((prev) => ({
+      ...prev,
+      [key]: value,
+    }));
+  };
+
+  return (
+    <View style={[globalStyles.mT24, globalStyles.gap24, globalStyles.mH16]}>
+      {/* option input section */}
+      <View
+        style={[
+          globalStyles.gap24,
+          globalStyles.p16,
+          globalStyles.borderRd12,
+          {
+            backgroundColor: colors['lightTheme'].white,
+          },
+        ]}
+      >
+        {inputs.map((itemRow) => (
+          <View style={[globalStyles.flexRow, globalStyles.gap16]}>
+            {itemRow.map((inputProps) => (
+              <AnimatedTextInput
+                {...inputProps}
+                value={
+                  product?.[
+                    inputProps.key as keyof Omit<AddProduct, 'category'>
+                  ]
+                }
+                onChangeText={(text) => {
+                  onUpdateProductInfo(inputProps.key, text);
+                }}
+                labelText={globalStyles.ttHovesMedium14.fontFamily}
+                bordercolor={colors['lightTheme'].textSecondary}
+                labeltextColor={colors['lightTheme'].textSecondary}
+                textFontStyle={globalStyles.ttHovesMedium16}
+                checkFocus={false}
+                containerStyle={[globalStyles.flex1]}
+              />
+            ))}
+          </View>
+        ))}
+      </View>
+      {/* assign cfa section */}
+      <View style={globalStyles.gap12}>
+        <Text
+          style={[
+            globalStyles.ttHovesDemiBold10,
+            {
+              color: colors['lightTheme'].primaryTextBlack,
+              letterSpacing: 1.2,
+            },
+          ]}
+        >
+          ASSIGN CFA
+        </Text>
+        <View
+          style={[
+            globalStyles.gap24,
+            globalStyles.p16,
+            globalStyles.pV60,
+            globalStyles.borderRd12,
+            {
+              backgroundColor: colors['lightTheme'].white,
+            },
+          ]}
+        >
+          <TouchableOpacity
+            style={[globalStyles.alCentJcCenter, globalStyles.gap6]}
+            onPress={() => {}}
+          >
+            <View
+              style={[globalStyles.flexRowAlCenterJcCenter, globalStyles.gap4]}
+            >
+              <Icon
+                type="antdesign"
+                name={'plus'}
+                size={16}
+                color={colors['lightTheme'].brandiesBlue}
+              />
+              <Text
+                style={[
+                  globalStyles.ttHovesMedium14,
+                  {
+                    color: colors['lightTheme'].brandiesBlue,
+                  },
+                ]}
+              >
+                Assign
+              </Text>
+            </View>
+            <Text
+              style={[
+                globalStyles.alCentJcCenter,
+                globalStyles.ttHovesRegular12,
+                {
+                  color: colors['lightTheme'].textSecondary,
+                  letterSpacing: -0.12,
+                },
+              ]}
+            >
+              Select and assign CFA’s to the product
+            </Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+    </View>
+  );
+};

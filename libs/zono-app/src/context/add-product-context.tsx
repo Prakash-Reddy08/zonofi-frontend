@@ -12,12 +12,19 @@ interface AddProduct {
   price: string;
   category: AddProductCategory[];
   sku: string;
+  packSize: string;
+  minOrderQty: string;
+  maxOrderQty: string;
+  qtyMultiplier: string;
+  expiryDate: string;
+  currentStock: string;
 }
 
 enum AddProductScreenEnum {
   UPLOAD_MEDIA = 'Upload Media',
   PRODUCT_INFO = 'Product info',
   PREVIEW_SCREEN = 'Product Details Preview',
+  OTHER_DETAILS = 'Other details (optional)',
 }
 interface FormContextType {
   product: AddProduct;
@@ -44,6 +51,12 @@ const initialFormData = {
     price: '',
     category: [],
     sku: '',
+    packSize: '',
+    minOrderQty: '',
+    maxOrderQty: '',
+    qtyMultiplier: '',
+    expiryDate: '',
+    currentStock: '',
   },
   images: [],
   banners: [],
@@ -76,11 +89,11 @@ const AddProductProvider = ({ children }: AddProductProviderProps) => {
   const [banners, setBanners] = React.useState<string[]>([]);
   const [isLoading, setIsLoading] = React.useState<boolean>(false);
   const [currentScreen, setCurrentScreen] =
-    React.useState<AddProductScreenEnum>(AddProductScreenEnum.UPLOAD_MEDIA);
+    React.useState<AddProductScreenEnum>(AddProductScreenEnum.OTHER_DETAILS);
   const [navigationStack, setNavigationStack] = React.useState<
     AddProductScreenEnum[]
   >([]);
-  
+
   // hook
   const navigation = useNavigation();
 

@@ -1055,5 +1055,6 @@
   "NO_PRODUCT_FOUND": "No product found!",
   "ADD_X_PRODUCT_TO_CATAALOG": "Add product to the catalogue with “X” product name.",
   "SEARCH_CATEGORY": "Search Category",
-  "SELECT_CATEGORY": "Select Category"
+  "SELECT_CATEGORY": "Select Category",
+  "OTHER_DETAILS_OPTIONAL": "Other details (optional)"
 }
