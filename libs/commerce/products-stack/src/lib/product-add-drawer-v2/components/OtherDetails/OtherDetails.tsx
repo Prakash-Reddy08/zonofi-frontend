@@ -33,7 +33,9 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({ onClose }) => {
 
           <div className="form-row">
             <div className="form-field">
-              <label>Provide the HSN</label>
+              <label>
+                Provide the <strong>HSN</strong>
+              </label>
               <div className="input-wrapper">
                 <input type="text" placeholder="27285607" maxLength={8} />
                 <div className="character-count">8/8</div>
@@ -41,7 +43,9 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({ onClose }) => {
             </div>
 
             <div className="form-field">
-              <label>Provide the UPC</label>
+              <label>
+                Provide the <strong>UPC</strong>
+              </label>
               <div className="input-wrapper">
                 <input type="text" placeholder="04637333" maxLength={8} />
                 <div className="character-count">8/8</div>
@@ -50,7 +54,9 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({ onClose }) => {
           </div>
 
           <div className="form-field">
-            <label>Collection</label>
+            <label>
+              <strong>Collection</strong>
+            </label>
             <select defaultValue="">
               <option value="" disabled>
                 Placeholder
@@ -60,7 +66,8 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({ onClose }) => {
 
           <div className="form-field">
             <label>
-              Select the Head Division and Division
+              Select the <strong>Head Division</strong> and{' '}
+              <strong>Division</strong>
               <span className="required">*</span>
             </label>
             <select defaultValue="food-masala">
@@ -77,7 +84,9 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({ onClose }) => {
 
           <div className="form-row">
             <div className="form-field">
-              <label>What is the MRP?</label>
+              <label>
+                What is the <strong>MRP</strong>?
+              </label>
               <div className="input-wrapper">
                 <span className="input-prefix">₹</span>
                 <input
@@ -89,7 +98,9 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({ onClose }) => {
             </div>
 
             <div className="form-field">
-              <label>Select the Tax Category</label>
+              <label>
+                Select the <strong>Tax Category</strong>
+              </label>
               <div className="input-wrapper">
                 <select defaultValue="gst18" className="with-suffix">
                   <option value="gst18">GST 18%</option>
@@ -109,7 +120,9 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({ onClose }) => {
 
           <div className="form-row three-columns">
             <div className="form-field">
-              <label>What is the Base UoM</label>
+              <label>
+                What is the <strong>Base UoM</strong>
+              </label>
               <div className="input-wrapper">
                 <input type="text" placeholder="CAN" />
                 <button type="button" className="info-button">
@@ -119,7 +132,9 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({ onClose }) => {
             </div>
 
             <div className="form-field">
-              <label>Enter the Pack Size</label>
+              <label>
+                Enter the <strong>Pack Size</strong>
+              </label>
               <div className="input-wrapper">
                 <input type="number" placeholder="10" />
                 <span className="input-suffix">₹</span>
@@ -127,7 +142,9 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({ onClose }) => {
             </div>
 
             <div className="form-field">
-              <label>Enter Box Quantity</label>
+              <label>
+                Enter <strong>Box Quantity</strong>
+              </label>
               <div className="input-wrapper">
                 <input type="number" placeholder="1" />
                 <button type="button" className="info-button">
@@ -146,7 +163,9 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({ onClose }) => {
 
           <div className="form-row">
             <div className="form-field">
-              <label>What is the Sort Order?</label>
+              <label>
+                What is the <strong>Sort Order</strong>?
+              </label>
               <div className="input-wrapper">
                 <input type="text" placeholder="Placeholder" />
                 <button type="button" className="info-button">
@@ -156,29 +175,9 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({ onClose }) => {
             </div>
 
             <div className="form-field">
-              <label>What is the Remaining Shelf Life?</label>
-              <div className="input-wrapper">
-                <input type="text" placeholder="Placeholder" />
-                <button type="button" className="info-button">
-                  i
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <div className="form-row">
-            <div className="form-field">
-              <label>Enter the Max Order Qty?</label>
-              <div className="input-wrapper">
-                <input type="text" placeholder="Placeholder" />
-                <button type="button" className="info-button">
-                  i
-                </button>
-              </div>
-            </div>
-
-            <div className="form-field">
-              <label>What is the Qty Multiplier</label>
+              <label>
+                What is the <strong>Remaining Shelf Life</strong>?
+              </label>
               <div className="input-wrapper">
                 <input type="text" placeholder="Placeholder" />
                 <button type="button" className="info-button">
@@ -190,7 +189,9 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({ onClose }) => {
 
           <div className="form-row">
             <div className="form-field">
-              <label>When will the Product Expiry?</label>
+              <label>
+                Enter the <strong>Max Order Qty</strong>?
+              </label>
               <div className="input-wrapper">
                 <input type="text" placeholder="Placeholder" />
                 <button type="button" className="info-button">
@@ -200,7 +201,35 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({ onClose }) => {
             </div>
 
             <div className="form-field">
-              <label>What is the product Conditions</label>
+              <label>
+                What is the <strong>Qty Multiplier</strong>?
+              </label>
+              <div className="input-wrapper">
+                <input type="text" placeholder="Placeholder" />
+                <button type="button" className="info-button">
+                  i
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div className="form-row">
+            <div className="form-field">
+              <label>
+                When will the <strong>Product Expiry</strong>?
+              </label>
+              <div className="input-wrapper">
+                <input type="text" placeholder="Placeholder" />
+                <button type="button" className="info-button">
+                  i
+                </button>
+              </div>
+            </div>
+
+            <div className="form-field">
+              <label>
+                What is the product <strong>Conditions</strong>
+              </label>
               <div className="input-wrapper">
                 <select defaultValue="" className="with-suffix">
                   <option value="" disabled>
