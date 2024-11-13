@@ -22,7 +22,7 @@ export const CustomerItemView: React.FC<CustomerItemView> = ({
   onCustomerPress,
 }) => {
   const allSelectedCustomerIds = useAppSelector(getSelectedCustomerIds) ?? [];
-  const isSelected = allSelectedCustomerIds?.includes(item.id);
+  const isSelected = allSelectedCustomerIds?.includes(item?.id);
   const { customerDetails } = item || {};
 
   return (
@@ -36,7 +36,7 @@ export const CustomerItemView: React.FC<CustomerItemView> = ({
           index === datalength - 1 && globalStyles.borderRdBottom12,
           { backgroundColor: colors['lightTheme'].white },
         ]}
-        onPress={() => onCustomerPress(item.id)}
+        onPress={() => onCustomerPress(item?.id)}
       >
         <View style={[globalStyles.flexRowAlCenter]}>
           <Avatar profileUrl="" title={customerDetails?.name} size={36} />

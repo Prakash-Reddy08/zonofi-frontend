@@ -8,6 +8,10 @@ export interface AllContactsData {
     email: string;
   };
 }
+export interface OrganizedContactsData {
+  title: string;
+  data: AllContactsData[];
+}
 
 export interface ValidateGstInRequest {
   gstNumber: string;

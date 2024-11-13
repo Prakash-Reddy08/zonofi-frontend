@@ -22,6 +22,7 @@ import {
   showToast,
   AllContactsData,
   updatedCustomerIds,
+  OrganizedContactsData,
 } from '@zonofi/seller-rtk-store';
 import Contacts from 'react-native-contacts';
 import { useEffect, useState } from 'react';
@@ -30,7 +31,7 @@ import { isEmpty } from 'lodash';
 export const ContactsToCustomerScreen: React.FC<
   BuyerToSellerStackNavProps<'ContactsToCustomerScreen'>
 > = ({ navigation }) => {
-  const [contactsData, setContactsData] = useState<AllContactsData[]>([]);
+  const [contactsData, setContactsData] = useState<OrganizedContactsData[]>([]);
 
   const handleGoBack = () => {
     //@ts-ignore
@@ -45,30 +46,62 @@ export const ContactsToCustomerScreen: React.FC<
     };
   }, []);
 
+  const organizeContacts = (contacts: AllContactsData[]) => {
+    const sections: { [key: string]: AllContactsData[] } = {};
+
+    contacts.forEach((contact: AllContactsData) => {
+      const initialChar = contact.customerDetails.name[0].toUpperCase();
+      const sectionKey = /^[A-Z]$/.test(initialChar) ? initialChar : '#';
+
+      if (!sections[sectionKey]) {
+        sections[sectionKey] = [];
+      }
+      sections[sectionKey].push(contact);
+    });
+
+    const result = Object.keys(sections)
+      .sort((a, b) => (a === '#' ? -1 : b === '#' ? 1 : a.localeCompare(b)))
+      .map((title) => ({
+        title,
+        data: sections[title],
+      }));
+
+    return result;
+  };
+
   const onContinuePress = async () => {
     const permissionStatus = await request(PERMISSIONS.ANDROID.READ_CONTACTS);
 
     if (permissionStatus === RESULTS.GRANTED) {
       Contacts.getAll()
-        .then((contacts) => {
-          const allContactsData = contacts.map((contact) => {
-            const formattedNumber = contact.phoneNumbers[0]?.number
-              .replace(/[^\d]/g, '')
-              .replace(/^91/, '');
-            return {
-              id: contact.recordID,
-              phone: `091${formattedNumber}`,
-              customerDetails: {
-                name: contact.displayName || contact.givenName,
-                companyName: contact.displayName || contact.givenName,
-                telephone: `091${formattedNumber}`,
-                email: contact.emailAddresses[0]?.email || '',
-              },
-            };
-          });
-          setContactsData(allContactsData);
+        .then((contacts: any[]) => {
+          const allContactsData = contacts.map(
+            (contact: {
+              phoneNumbers: { number: string }[];
+              recordID: any;
+              displayName: any;
+              givenName: any;
+              emailAddresses: { email: any }[];
+            }) => {
+              const formattedNumber = contact.phoneNumbers[0]?.number
+                .replace(/[^\d]/g, '')
+                .replace(/^91/, '');
+              return {
+                id: contact.recordID,
+                phone: `091${formattedNumber}`,
+                customerDetails: {
+                  name: contact.displayName || contact.givenName,
+                  companyName: contact.displayName || contact.givenName,
+                  telephone: `091${formattedNumber}`,
+                  email: contact.emailAddresses[0]?.email || '',
+                },
+              };
+            }
+          );
+          const organizedData = organizeContacts(allContactsData);
+          setContactsData(organizedData);
         })
-        .catch((err) => {
+        .catch((err: any) => {
           dispatch(
             showToast({
               canDisplay: true,
