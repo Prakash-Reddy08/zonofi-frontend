@@ -7,7 +7,7 @@ import { CustomPopUp, ThemeContext } from '@zonofi/shared';
 import {
   DashboardAppliedFilter,
   DashboardFilterEnum,
-  DashboardFilterData,
+  AppliedFilterItem,
   DashboardAppliedFiltersEnum,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
@@ -15,7 +15,7 @@ import _ from 'lodash';
 interface DashboardAppliedFiltersFiltersProps {
   appliedFiltersData: DashboardAppliedFilter[];
   fetchDashboardFiltersApi: (dashboardFilterEnum: DashboardFilterEnum) => void;
-  dashboardFiltersData: DashboardFilterData[];
+  dashboardFiltersData: AppliedFilterItem[];
   updateDashboardFiltersApi: (data: DashboardAppliedFilter) => void;
   filtersEdit: boolean;
 }
@@ -63,13 +63,13 @@ export const DashboardAppliedFilters: React.FC<
                   className="top-container-item-text"
                   style={theme.fontConfig.regular}
                 >
-                  {option?.length > 14 ? `${option?.slice(0, 14)}...` : option}
+                  {option?.name?.length > 14 ? `${option?.name?.slice(0, 14)}...` : option?.name}
                 </div>
                 <div
                   className="top-container-item-cross"
                   style={theme.fontConfig.regular}
                   onClick={() => {
-                    const newOptions = options?.filter((y) => y !== option);
+                    const newOptions = options?.filter((y) => y?.id !== option?.id);
                     updateDashboardFiltersApi({
                       name: segmentAnalysis,
                       options: newOptions,
@@ -102,14 +102,14 @@ export const DashboardAppliedFilters: React.FC<
           </div>
           <div className="content-container-list">
             {selectedSegmentList
-              ?.filter((y) => !options?.includes(y?.id))
+              ?.filter((y) => !options?.map(x => x?.id)?.includes(y?.id))
               ?.map((x) => (
                 <div
                   className="content-container-list-item"
                   onClick={() => {
                     updateDashboardFiltersApi({
                       name: segmentAnalysis,
-                      options: [...options, x?.id],
+                      options: [...options, x],
                     });
                   }}
                 >
@@ -189,7 +189,7 @@ export const DashboardAppliedFilters: React.FC<
                   className="dashboard-applied-filter-content-item-text"
                   style={theme.fontConfig.regular}
                 >
-                  {x}
+                  {x?.name}
                 </div>
               </div>
             </>

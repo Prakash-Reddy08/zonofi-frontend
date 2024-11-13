@@ -48,8 +48,6 @@ export const useBusinessMetrics = ({
     }
   }, [appliedFiltersData]);
 
-  
-
   const fetchBusinessReportApi = (
     fetchBusinessReport,
     reportType: BusinessMetricsEnum
@@ -58,10 +56,12 @@ export const useBusinessMetrics = ({
     appliedFiltersData
       ?.filter((x) => x?.options?.length > 0)
       ?.forEach((y) => {
-        filteredData = {...filteredData, [y?.name]: y?.options }
-      
+        filteredData = {
+          ...filteredData,
+          [y?.name]: y?.options?.map((x) => x?.id),
+        };
       });
-  
+
     fetchBusinessReport({
       startDate: moment(selectedDate?.dateTime?.startDate)
         .format('YYYY-MM-DD')
