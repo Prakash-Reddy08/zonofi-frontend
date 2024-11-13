@@ -256,3 +256,40 @@ $font-family: 'Segoe UI', sans-serif;
     }
   }
 }
+
+.product-attributes {
+  .input-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+
+    input {
+      width: 100%;
+      padding-right: 30px;
+    }
+
+    .info-button {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 1px solid #e5e7eb;
+      background: transparent;
+      color: #6b7280;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      margin: 0;
+
+      &:hover {
+        background: #f3f4f6;
+      }
+    }
+  }
+}

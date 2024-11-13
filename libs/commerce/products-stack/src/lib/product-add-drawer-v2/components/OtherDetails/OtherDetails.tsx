@@ -389,7 +389,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                 What is the <strong>Remaining Shelf Life</strong>?
               </label>
               <div className="input-wrapper">
-                <input type="text" placeholder="Placeholder" />
+                <input type="text" placeholder="Enter remaining shelf life" />
                 <button type="button" className="info-button">
                   i
                 </button>
@@ -403,7 +403,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                 Enter the <strong>Max Order Qty</strong>?
               </label>
               <div className="input-wrapper">
-                <input type="text" placeholder="Placeholder" />
+                <input type="text" placeholder="Enter Max Order Qty" />
                 <button type="button" className="info-button">
                   i
                 </button>
@@ -415,7 +415,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                 What is the <strong>Qty Multiplier</strong>?
               </label>
               <div className="input-wrapper">
-                <input type="text" placeholder="Placeholder" />
+                <input type="text" placeholder="Ex: 10" />
                 <button type="button" className="info-button">
                   i
                 </button>
@@ -429,7 +429,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                 When will the <strong>Product Expiry</strong>?
               </label>
               <div className="input-wrapper">
-                <input type="text" placeholder="Placeholder" />
+                <input type="text" placeholder="Product expiry period" />
                 <button type="button" className="info-button">
                   i
                 </button>
@@ -441,7 +441,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                 What is the product <strong>Conditions</strong>
               </label>
               <div className="input-wrapper">
-                <input type="text" placeholder="Enter product condition" />
+                <input type="text" placeholder="Enter few conditions" />
                 <button type="button" className="info-button">
                   i
                 </button>
