@@ -315,9 +315,9 @@ padding-bottom: 12px;
 
     &.cancel-button {
       background: none;
-      border: 1px solid $border-color;
+      border: 1px solid #DD360C;
       margin-left: 24px;
-      color: $text-color;
+      color: #DD360C;
 
       &:hover {
         background-color: $background-color;
@@ -337,7 +337,7 @@ padding-bottom: 12px;
 }
 
 .other-details-button {
-  // width: 100%;
+  width: 100%;
   padding: 1rem;
   margin-left: 24px;
   background: white;

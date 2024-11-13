@@ -1,76 +1,46 @@
 import React, { useState, useEffect } from 'react';
-import { X, Plus, ChevronRight } from 'lucide-react';
+import { X, Plus, ChevronRight, Check } from 'lucide-react';
 import { CategorySelector } from './CategorySelector';
 import { TextInput } from './TextInput';
 import { TextArea } from './TextArea';
 import { Product } from '@zonofi/seller-rtk-store';
 import { OtherDetails } from '../OtherDetails/OtherDetails';
 import './ProductForm.scss';
+import { CompleteProductFormData } from '../../types';
 
 interface ProductFormProps {
-  onSubmit: (formData: ProductFormData) => void;
+  formData: CompleteProductFormData;
+  setFormData: (data: CompleteProductFormData) => void;
+  onSubmit: (formData: CompleteProductFormData) => void;
   onCancel: () => void;
   isLoading: boolean;
   existingProduct?: Product;
   isLoadingProduct: boolean;
 }
 
-interface ProductFormData {
-  title: string;
-  description: string;
-  price: string;
-  sku: string;
-  categories: string[];
-}
-
-const initialFormData: ProductFormData = {
-  title: '',
-  description: '',
-  price: '',
-  sku: '',
-  categories: [],
-};
-
 export const ProductForm: React.FC<ProductFormProps> = ({
+  formData,
+  setFormData,
   onSubmit,
   onCancel,
   isLoading,
   existingProduct,
   isLoadingProduct,
 }) => {
-  const [formData, setFormData] = useState<ProductFormData>(initialFormData);
   const [isOtherDetailsOpen, setIsOtherDetailsOpen] = useState(false);
-  useEffect(() => {
-    if (existingProduct) {
-      const variant = existingProduct.productVariants[0];
-      setFormData({
-        title: variant.name,
-        description: variant.shortDescription || '',
-        price: ((variant.price || 0) / 100).toString(),
-        sku: variant.sku,
-        categories:
-          variant.categories?.map((cat) => cat.categoryId.toString()) || [],
-      });
-    }
-  }, [existingProduct]);
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    onSubmit(formData);
-  };
 
   const handleInputChange = (name: string, value: string) => {
-    setFormData((prev) => ({
-      ...prev,
+    setFormData({
+      ...formData,
       [name]: value,
-    }));
+    });
   };
 
   const handleCategoryChange = (categories: string[]) => {
-    setFormData((prev) => ({
-      ...prev,
+    setFormData({
+      ...formData,
       categories,
-    }));
+    });
   };
 
   if (isLoadingProduct) {
@@ -86,7 +56,13 @@ export const ProductForm: React.FC<ProductFormProps> = ({
         </button>
       </div>
       <div className="form-section">
-        <form onSubmit={handleSubmit} className="product-form">
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            onSubmit(formData);
+          }}
+          className="product-form"
+        >
           <h3 style={{ marginBottom: '0.25rem', fontWeight: 600 }}>
             Basic details
           </h3>
@@ -154,26 +130,32 @@ export const ProductForm: React.FC<ProductFormProps> = ({
           />
         </form>
       </div>
-      <button
-        type="button"
-        onClick={() => setIsOtherDetailsOpen(true)}
-        className="other-details-button"
+      <div
+        className="other-details-button-container"
+        style={{ paddingRight: '48px' }}
       >
-        <div>
-          <h4>Other details</h4>
-          <p>
-            Click here to enter the product attributes and shipping information
-          </p>
-        </div>
-        <ChevronRight color="#32A7E8" size={20} />
-      </button>
+        <button
+          type="button"
+          onClick={() => setIsOtherDetailsOpen(true)}
+          className="other-details-button"
+        >
+          <div>
+            <h4>Other details</h4>
+            <p>
+              Click here to enter the product attributes and shipping
+              information
+            </p>
+          </div>
+          <ChevronRight color="#32A7E8" size={20} />
+        </button>
+      </div>
       <div className="form-actions">
         <button type="button" className="cancel-button" onClick={onCancel}>
-          <X size={18} />
+          <X size={18} color="#DD360C" />
           Cancel
         </button>
         <button type="submit" className="submit-button" disabled={isLoading}>
-          <Plus size={18} />
+          <Check size={18} />
           {isLoading
             ? 'Adding...'
             : existingProduct
@@ -184,9 +166,9 @@ export const ProductForm: React.FC<ProductFormProps> = ({
     </div>
   ) : (
     <OtherDetails
-      onClose={() => {
-        setIsOtherDetailsOpen(false);
-      }}
+      formData={formData}
+      setFormData={setFormData}
+      onClose={() => setIsOtherDetailsOpen(false)}
     />
   );
 };
