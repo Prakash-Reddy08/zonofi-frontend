@@ -5,6 +5,7 @@ import {
   ListErpUploadsStatus,
   getPaginationKey,
   getWorkspaceId,
+  mastersToCode,
   useAppSelector,
   useDownloadErpUploadedFileMutation,
   useListErpUploadsMutation,
@@ -17,13 +18,6 @@ import Popup from 'reactjs-popup';
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import { TailSpin } from 'react-loader-spinner';
 import { isNull } from 'lodash';
-
-const mastersToCode = {
-  PRODUCT_MASTER: 'Product',
-  CUSTOMER_MASTER: 'Customer',
-  INVOICE_INBOUND: 'Invoice',
-  LEDGER_MASTER: 'Ledger',
-};
 
 export const useErpDataSyncList = () => {
   const { theme } = useContext(ThemeContext);

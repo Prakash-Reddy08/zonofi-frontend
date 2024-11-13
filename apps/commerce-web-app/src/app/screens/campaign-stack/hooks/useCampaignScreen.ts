@@ -67,6 +67,11 @@ export const useCampaingScreen = () => {
         onClick: () => {},
         icon: SHARED_SVGS.DeleteIcon,
       },
+      {
+        text: 'Share',
+        onClick: () => {},
+        icon: SHARED_SVGS.CheckIcon,
+      },
     ],
   };
 

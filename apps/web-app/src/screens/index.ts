@@ -19,3 +19,4 @@ export * from './vendor-stack/upi-qr-code-screen/upi-qr-code-screen';
 
 export * from './auth-stack/invite-loading-screen/invite-loading-screen';
 export * from './whatsapp-flow-stack';
+export * from './facebook-stack/facebook-screen';

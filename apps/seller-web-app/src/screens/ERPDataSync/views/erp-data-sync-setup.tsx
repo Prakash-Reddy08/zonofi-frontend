@@ -315,7 +315,9 @@ export const ERPDataSyncSetup: React.FC<ERPDataSyncSetupProps> = ({
               <div
                 className="erp-data-sync-footer-btn"
                 style={theme.fontConfig.semiBold}
-                onClick={onFileUpload}
+                onClick={
+                  uploadFileResponse?.isLoading ? () => {} : onFileUpload
+                }
               >
                 {uploadFileResponse?.isLoading ? 'Please wait...' : `Next`}
               </div>

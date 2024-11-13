@@ -1015,10 +1015,10 @@ export type PrincipalProductColumnKey =
   | 'status'
   | 'categories'
   | 'productTitle'
-  | 'pts'
+  // | 'pts'
   | 'ptr'
   | 'scheme'
-  | 'margin'
+  // | 'margin'
   | 'taxCategory'
   | 'packSize'
   | 'action';
