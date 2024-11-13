@@ -32,6 +32,7 @@ export const ERPColumnMapping: React.FC = () => {
     columnData,
     rowData,
     onSubmit,
+    updateColumnMappingAPIResponse,
   } = useErpColumnMapping();
 
   return (
@@ -77,6 +78,7 @@ export const ERPColumnMapping: React.FC = () => {
             options={options}
             columnData={columnData}
             rowData={rowData}
+            updatingMap={updateColumnMappingAPIResponse?.isLoading}
           />
         )}
       </div>

@@ -29,6 +29,10 @@ export const SegmentAnalysis: React.FC<SegmentAnalysisProps> = ({
     setMetric,
     setComboView,
     comboView,
+    appliedFiltersData,
+    fetchDashboardFiltersApi,
+    dashboardFiltersData,
+    updateDashboardFiltersApi,
   } = useSegmentAnalysis({ selectedDate, compare });
   return (
     <div className="segment-analysis-root">

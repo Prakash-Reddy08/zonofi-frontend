@@ -3,6 +3,7 @@ import { Z_PNGS } from '@zonofi/seller-design-system';
 import {
   getWorkspace,
   getWorkspaceId,
+  mastersToCode,
   useAppSelector,
   useErpFileUploadMutation,
 } from '@zonofi/seller-rtk-store';
@@ -15,13 +16,6 @@ import {
 import _ from 'lodash';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-
-const mastersToCode = {
-  PRODUCT_MASTER: 'Product',
-  CUSTOMER_MASTER: 'Customer',
-  INVOICE_INBOUND: 'Invoice',
-  LEDGER_MASTER: 'Ledger',
-};
 
 export const useERPDataSyncSetup = (goToList) => {
   const navigate = useNavigate();
@@ -109,6 +103,13 @@ export const useERPDataSyncSetup = (goToList) => {
         multiple: false,
       };
     }
+    if (selectedErp === 'other') {
+      fileTypesAllowed = {
+        // type: '.xlsx, .csv',
+        type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel',
+        multiple: false,
+      };
+    }
     getDocumentAsync(fileTypesAllowed)
       .then((result) => {
         if (selectedErp === 'tally') {
@@ -121,20 +122,6 @@ export const useERPDataSyncSetup = (goToList) => {
               [selectedMaster]: result?.output[0]?.file,
             };
           });
-          if (
-            !checkIsValidFile(result?.output[0]?.file, [
-              'application/vnd.ms-excel',
-              'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-              'text/csv',
-            ])
-          ) {
-            setFileErrors((prevState) => {
-              return {
-                ...prevState,
-                [selectedMaster]: 'Format not supported',
-              };
-            });
-          }
         }
       })
       .catch((err) => {

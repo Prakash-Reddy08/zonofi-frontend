@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { BackHandler } from 'react-native';
 import {
   CampaignItem,
@@ -66,7 +66,7 @@ export const useCreateCampaign = ({ campaignId }: useCreateCampaignProps) => {
   const [updateCampaign, updateCampaignResponse] = useUpdateCampaignMutation();
 
   const loggedInUserType = useGetLoggedInUserType();
-  const [sendCampaign] = useSendCampaignsMutation();
+  const [sendCampaign, sendCampaignApiResponse] = useSendCampaignsMutation();
 
   // Local state management
   const [sendCampaignLoader, setSendCampaignLoader] = useState(false);
@@ -328,7 +328,6 @@ export const useCreateCampaign = ({ campaignId }: useCreateCampaignProps) => {
       dispatch(updateCampaignsProductData([]));
       // @ts-ignore
       navigation.navigate(ZONOAPPROUTES.CONVERSATION_SCREEN);
-      setSendCampaignLoader(false);
     });
   };
 
@@ -391,6 +390,10 @@ export const useCreateCampaign = ({ campaignId }: useCreateCampaignProps) => {
     );
   };
 
+  const allSendCampaignApiLoading = useMemo(() => {
+    return sendCampaignLoader || sendCampaignApiResponse.isLoading;
+  }, [sendCampaignLoader, sendCampaignApiResponse.isLoading]);
+
   return {
     channel,
     useDetails,
@@ -407,7 +410,7 @@ export const useCreateCampaign = ({ campaignId }: useCreateCampaignProps) => {
     onCreateNewCampaign,
     onUpdateCampaign,
     onSendCampaign,
-    sendCampaignLoader,
+    allSendCampaignApiLoading,
     updateCampaignResponse,
     showLockedCustomerMsg,
   };

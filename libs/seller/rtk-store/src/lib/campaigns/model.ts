@@ -57,6 +57,8 @@ export interface CampaignListRequest {
     searchKeyword?: string;
     startDate?: string;
     endDate?: string;
+    sort?: string;
+    order?: string;
   };
 }
 
@@ -87,16 +89,15 @@ export interface CampaignListResponse {
   endRecord: number;
 }
 
- export interface metric {
-  target: number
-  engaged: number
-  id: string
-  impressions: number
-  ordered: number
-  sent: number
-  roi: number
+export interface metric {
+  target: number;
+  engaged: number;
+  id: string;
+  impressions: number;
+  ordered: number;
+  sent: number;
+  roi: number;
 }
-
 
 export interface CampaignResponse {
   statusCode: number;
