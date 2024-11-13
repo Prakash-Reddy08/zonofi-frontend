@@ -1,5 +1,18 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { X, ArrowLeft } from 'lucide-react';
+import {
+  Select,
+  MenuItem,
+  ListSubheader,
+  FormControl,
+  InputLabel,
+} from '@mui/material';
+import {
+  useLazyGetDivisionsQuery,
+  useLazyGetHeadDivisionsQuery,
+  useAppSelector,
+  getPrincipalWorkspaceDetails,
+} from '@zonofi/seller-rtk-store';
 import './OtherDetails.scss';
 
 interface OtherDetailsProps {
@@ -7,6 +20,71 @@ interface OtherDetailsProps {
 }
 
 export const OtherDetails: React.FC<OtherDetailsProps> = ({ onClose }) => {
+  // RTK Queries
+  const [listDivisionAPI, listDivisionAPIResponse] = useLazyGetDivisionsQuery();
+  const [listHeadDivisionAPI, listHeadDivisionAPIResponse] =
+    useLazyGetHeadDivisionsQuery();
+
+  // State
+  const [headDivisionOptions, setHeadDivisionOptions] = useState<
+    Array<{
+      name: string;
+      code: string;
+      data: Array<{
+        name: string;
+        code: string;
+      }>;
+    }>
+  >([]);
+  const [selectedDivision, setSelectedDivision] = useState('');
+
+  // Selectors
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+
+  // Load data on component mount instead of dropdown open
+  useEffect(() => {
+    if (selectedPrincipal?.sellerId) {
+      listHeadDivisionAPI(selectedPrincipal.sellerId);
+      listDivisionAPI({
+        workspaceId: selectedPrincipal.sellerId,
+      });
+    }
+  }, [selectedPrincipal?.sellerId]);
+
+  // Remove the onOpenHeadDivisionDropdown handler since we're loading data on mount
+
+  const extractHeadDivisionData = (data: any) => {
+    const result: { name: string; code: string; data: any }[] = [];
+
+    data.forEach((item: any) => {
+      const existing = result.find(
+        (entry) => entry.code === item.headDivision?.code
+      );
+
+      if (existing) {
+        existing.data.push({ name: item?.name, code: item?.code });
+      } else {
+        result.push({
+          name: item.headDivision?.name,
+          code: item.headDivision?.code,
+          data: [{ name: item?.name, code: item?.code }],
+        });
+      }
+    });
+
+    return result;
+  };
+
+  // Effects
+  useEffect(() => {
+    if (listDivisionAPIResponse?.isSuccess) {
+      const extractData = extractHeadDivisionData(
+        listDivisionAPIResponse.data.divisions
+      );
+      setHeadDivisionOptions(extractData);
+    }
+  }, [listDivisionAPIResponse]);
+
   return (
     <>
       <div className="product-form-header">
@@ -37,7 +115,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({ onClose }) => {
                 Provide the <strong>HSN</strong>
               </label>
               <div className="input-wrapper">
-                <input type="text" placeholder="27285607" maxLength={8} />
+                <input type="text" placeholder="Ex: 27285607" maxLength={8} />
                 <div className="character-count">8/8</div>
               </div>
             </div>
@@ -47,13 +125,13 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({ onClose }) => {
                 Provide the <strong>UPC</strong>
               </label>
               <div className="input-wrapper">
-                <input type="text" placeholder="04637333" maxLength={8} />
+                <input type="text" placeholder="Ex: 04637333" maxLength={8} />
                 <div className="character-count">8/8</div>
               </div>
             </div>
           </div>
 
-          <div className="form-field">
+          {/* <div className="form-field">
             <label>
               <strong>Collection</strong>
             </label>
@@ -62,17 +140,73 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({ onClose }) => {
                 Placeholder
               </option>
             </select>
-          </div>
+          </div> */}
 
           <div className="form-field">
-            <label>
-              Select the <strong>Head Division</strong> and{' '}
-              <strong>Division</strong>
-              <span className="required">*</span>
-            </label>
-            <select defaultValue="food-masala">
-              <option value="food-masala">Food / Masala</option>
-            </select>
+            <FormControl fullWidth>
+              <InputLabel id="head-division-label">
+                Select the Head Division and Division
+              </InputLabel>
+              <Select
+                labelId="head-division-label"
+                value={selectedDivision}
+                label="Select the Head Division and Division"
+                onChange={(e) => setSelectedDivision(e.target.value)}
+                MenuProps={{
+                  PaperProps: {
+                    style: {
+                      maxHeight: 400,
+                    },
+                  },
+                }}
+              >
+                {headDivisionOptions.map((headDiv, index) => [
+                  <ListSubheader
+                    key={`header-${headDiv.code}`}
+                    disableSticky
+                    sx={{ padding: '0px' }}
+                    style={{
+                      fontWeight: 'bold',
+                      fontSize: '12px',
+                      color: '#414854',
+                      lineHeight: '20px',
+                      padding: '0px 16px',
+                      textTransform: 'uppercase',
+                    }}
+                  >
+                    {headDiv.name}
+                  </ListSubheader>,
+                  ...(headDiv.data?.map((subDiv) => (
+                    <MenuItem
+                      className="divisionMenuItem"
+                      key={subDiv.code}
+                      value={subDiv.code}
+                      style={{
+                        fontSize: '14px',
+                        color: '#414854',
+                        textTransform: 'capitalize',
+                        lineHeight: '20px',
+                        padding: '8px 16px',
+                        background: 'white',
+                      }}
+                      sx={{
+                        '&.Mui-selected': {
+                          backgroundColor: '#E8F4FA !important',
+                        },
+                      }}
+                    >
+                      {subDiv.name}
+                    </MenuItem>
+                  )) || []),
+                  headDivisionOptions.length - 1 !== index && (
+                    <div
+                      key={`divider-${headDiv.code}`}
+                      className="head-divison-divider"
+                    />
+                  ),
+                ])}
+              </Select>
+            </FormControl>
           </div>
         </section>
 
@@ -103,9 +237,12 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({ onClose }) => {
               </label>
               <div className="input-wrapper">
                 <select defaultValue="gst18" className="with-suffix">
+                  <option value="gst0">GST 0%</option>
+                  <option value="gst5">GST 5%</option>
+                  <option value="gst12">GST 12%</option>
                   <option value="gst18">GST 18%</option>
+                  <option value="gst28">GST 28%</option>
                 </select>
-                <span className="input-suffix">₹</span>
               </div>
             </div>
           </div>
@@ -137,7 +274,6 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({ onClose }) => {
               </label>
               <div className="input-wrapper">
                 <input type="number" placeholder="10" />
-                <span className="input-suffix">₹</span>
               </div>
             </div>
 
@@ -167,7 +303,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({ onClose }) => {
                 What is the <strong>Sort Order</strong>?
               </label>
               <div className="input-wrapper">
-                <input type="text" placeholder="Placeholder" />
+                <input type="text" placeholder="Ex: 1" />
                 <button type="button" className="info-button">
                   i
                 </button>
@@ -231,12 +367,10 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({ onClose }) => {
                 What is the product <strong>Conditions</strong>
               </label>
               <div className="input-wrapper">
-                <select defaultValue="" className="with-suffix">
-                  <option value="" disabled>
-                    Select
-                  </option>
-                </select>
-                <span className="input-suffix">₹</span>
+                <input type="text" placeholder="Enter product condition" />
+                <button type="button" className="info-button">
+                  i
+                </button>
               </div>
             </div>
           </div>

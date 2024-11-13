@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   isOpenDrawerProps,
   Product,
@@ -15,6 +15,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { Drawer } from '@mui/material';
 import { ProductForm } from './components/ProductForm/ProductForm';
+import { CompleteProductFormData } from './types';
 
 interface ProductAddDrawerV2Props {
   isOpenDrawer: isOpenDrawerProps;
@@ -41,6 +42,46 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
   // Selectors
   const workspaceId = useAppSelector(getWorkspaceId);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+
+  // Add form state at drawer level
+  const [formData, setFormData] = useState<CompleteProductFormData>({
+    // Basic details
+    title: '',
+    description: '',
+    price: '',
+    sku: '',
+    categories: [],
+
+    // Organize product
+    hsn: '',
+    upc: '',
+    headDivision: { value: '', label: '' },
+    division: { value: '', label: '' },
+
+    // Pricing and tax
+    mrp: '',
+    tax: { value: '', label: '' },
+
+    // Base unit and pack size
+    uom: { value: '', label: '' },
+    packSize: '',
+    boxQty: '',
+
+    // Product attributes
+    sortOrder: '',
+    shelfLife: '',
+    maxOrderQty: '',
+    qtyMultiplier: '',
+    expiryDate: '',
+    expiryBeforeAfter: { value: '', label: '' },
+    period: { value: '', label: '' },
+    conditions: '',
+
+    // Shipping and size
+    grossWeight: '',
+    netWeight: '',
+    volume: '',
+  });
 
   const handleCreateProduct = async (formData: any) => {
     try {
@@ -124,6 +165,8 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
       }}
     >
       <ProductForm
+        formData={formData}
+        setFormData={setFormData}
         onSubmit={handleCreateProduct}
         isLoading={createProductResponse.isLoading}
         onCancel={() => onCloseAddProductDrawer(false)}
