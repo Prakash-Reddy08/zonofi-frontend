@@ -7,10 +7,31 @@ import {
   colors,
   globalStyles,
 } from '@zonofi/zono-app';
+import {
+  getUserData,
+  getWorkspaceId,
+  useAppSelector,
+  useLazyGetProductsByBuyerQuery,
+} from '@zonofi/seller-rtk-store';
+import { useEffect } from 'react';
 
 export const SelectProductScreen: React.FC<
   BuyerToSellerStackNavProps<'SelectProductScreen'>
 > = ({ navigation }) => {
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const userId = useAppSelector(getUserData)?.id;
+  const [getProductsByBuyerApi, getProductsByBuyerApiResponse] =
+    useLazyGetProductsByBuyerQuery();
+
+  useEffect(() => {
+    getProductsByBuyerApi({
+      sellerWorkspaceId: workspaceId,
+      customerId: String(userId),
+      pageNo: 1,
+      pageSize: 20,
+    });
+  }, []);
+
   const handleGoBack = () => {
     if (navigation.canGoBack()) {
       navigation.goBack();

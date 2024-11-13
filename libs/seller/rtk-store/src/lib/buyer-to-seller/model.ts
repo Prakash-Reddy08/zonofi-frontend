@@ -76,3 +76,12 @@ export interface BulkCustomersUploadResponse {
   errorCount: number;
   errors: any[];
 }
+
+export interface GetProductsByBuyerRequest {
+  sellerWorkspaceId: string;
+  customerId: string;
+  pageSize: number;
+  pageNo: number;
+}
+
+export interface GetProductsByBuyerResponse {}

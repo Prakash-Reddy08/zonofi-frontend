@@ -4,6 +4,8 @@ import {
   BulkCustomersUploadResponse,
   BuyerToSellerApiRequest,
   BuyerToSellerApiResponse,
+  GetProductsByBuyerRequest,
+  GetProductsByBuyerResponse,
   ValidateGstInRequest,
   ValidateGstInResponse,
 } from './model';
@@ -44,6 +46,19 @@ export const buyerToSellerApi = Api.injectEndpoints({
         };
       },
     }),
+    getProductsByBuyer: builder.query<
+      GetProductsByBuyerResponse,
+      GetProductsByBuyerRequest
+    >({
+      query(payload: GetProductsByBuyerRequest) {
+        const { sellerWorkspaceId } = payload;
+        return {
+          url: `hub/commerce-v2/products/order-history/${sellerWorkspaceId}`,
+          method: 'GET',
+          params: payload,
+        };
+      },
+    }),
   }),
 });
 
@@ -51,4 +66,5 @@ export const {
   useLazyValidateGstInQuery,
   useBuyerToSellerApiMutation,
   useBulkCustomersUploadMutation,
+  useLazyGetProductsByBuyerQuery,
 } = buyerToSellerApi;
