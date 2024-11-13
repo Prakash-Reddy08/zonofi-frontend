@@ -758,10 +758,10 @@ export interface LedgerMasterColumnsForMapping {
 }
 
 export interface GetErpColumnMappingRequest {
-  workspaceId: string;
-  selectedEntity: string;
   params: {
     erpSyncBatchId: string;
+    workspaceId: string;
+    master: string;
   };
 }
 
@@ -807,13 +807,13 @@ export interface UpdateColumnMappingRequest {
       | InvoiceMasterColumnsForMapping
       | LedgerMasterColumnsForMapping;
     companyCode: string;
-    master: string;
     notMappedFields?: string[];
   };
   params: {
     erpSyncBatchId: string;
+    workspaceId: string;
+    master: string;
   };
-  workspaceId: string;
 }
 
 export const codeToMaster = {

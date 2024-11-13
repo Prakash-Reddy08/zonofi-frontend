@@ -69,6 +69,23 @@ export const useErpColumnMapping = () => {
       tempArr[selectedIndex] = temp;
       return tempArr;
     });
+
+    // setOptions((prevState) => {
+    //   let temp = [...getErpColumnMappingResponse?.data?.fileColumnNames];
+
+    //   listData?.forEach((i) => {
+    //     if (i?.selectedFileColumn) {
+    //       temp = temp?.filter((j) => j !== i?.selectedFileColumn?.value);
+    //     }
+    //   });
+    //   temp = temp?.filter((i) => i !== selectedValue?.value);
+    //   return temp?.map((i, index) => {
+    //     return {
+    //       label: i,
+    //       value: i,
+    //     };
+    //   });
+    // });
   };
 
   const isScreenLoading = useMemo(() => {
@@ -121,13 +138,13 @@ export const useErpColumnMapping = () => {
     });
 
     updateColumnMappingAPI({
-      workspaceId,
       params: {
         erpSyncBatchId: erpSyncBatchId,
+        master: codeToMaster[activeStep],
+        workspaceId,
       },
       body: {
         companyCode: workspaceCode,
-        master: codeToMaster[activeStep],
         columnMapping: columnMapping,
       },
     });
@@ -136,10 +153,10 @@ export const useErpColumnMapping = () => {
   useEffect(() => {
     if (activeStep && activeStep !== 'ERROR') {
       getErpColumnMappingRequest({
-        workspaceId,
-        selectedEntity: codeToMaster[activeStep],
         params: {
           erpSyncBatchId: erpSyncBatchId,
+          master: codeToMaster[activeStep],
+          workspaceId,
         },
       });
     }

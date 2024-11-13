@@ -207,11 +207,11 @@ export const ProductsScreen: React.FC = () => {
 
   const postAddToCartItems = () => {
     postCart({
-      sellerWorkspaceId: selectedPrincipal?.sellerId,
+      sellerWorkspaceId: selectedPrincipal?.sellerId || workspaceId,
       body: {
         source: 'manual',
         customerId: selectedPrincipal?.inviteId || selectedCustomer?.id,
-        sellerWorkspaceId: selectedPrincipal?.sellerId,
+        sellerWorkspaceId: selectedPrincipal?.sellerId || workspaceId,
         lines: selectedRows.map((row) => ({
           productVariantId: row?.id,
           quantity: row?.minOrderQty,
@@ -239,7 +239,7 @@ export const ProductsScreen: React.FC = () => {
     if (checkNewFilters) {
       salesView
         ? fetchProducts({
-            workspaceId: selectedPrincipal?.sellerId,
+            workspaceId: selectedPrincipal?.sellerId || workspaceId,
             params: {
               pageNo: pageNo,
               pageSize: pageSize,
@@ -259,7 +259,7 @@ export const ProductsScreen: React.FC = () => {
               _.isEmpty(filter?.divisionIds) && _.isEmpty(filter?.cfaIds),
           })
         : fetchProducts({
-            workspaceId: selectedPrincipal?.sellerId,
+            workspaceId: selectedPrincipal?.sellerId || workspaceId,
             params: {
               pageNo: pageNo,
               pageSize: pageSize,
@@ -395,6 +395,8 @@ export const ProductsScreen: React.FC = () => {
   };
 
   useEffect(() => {
+    console.log(selectedPrincipal?.sellerId, 'selectedPrincipal?.sellerId');
+
     if (selectedTab === 0 && _.isEmpty(searchKey)) {
       getProducts();
     }
@@ -416,7 +418,7 @@ export const ProductsScreen: React.FC = () => {
 
   const getProductSearch = (eventType: string) => {
     const params = {
-      workspaceId: selectedPrincipal?.sellerId,
+      workspaceId: selectedPrincipal?.sellerId || workspaceId,
       params: {
         customerId: selectedPrincipal?.inviteId,
         pageSize: pageSize,
@@ -728,7 +730,7 @@ export const ProductsScreen: React.FC = () => {
         ? searchKey
           ? getProductSearch('searchTerm')
           : productSearch({
-              workspaceId: selectedPrincipal?.sellerId,
+              workspaceId: selectedPrincipal?.sellerId || workspaceId,
               params: { pageSize: pageSize },
               body: {
                 searchKey: searchKey,
@@ -740,7 +742,7 @@ export const ProductsScreen: React.FC = () => {
               },
             })
         : productSearch({
-            workspaceId: selectedPrincipal?.sellerId,
+            workspaceId: selectedPrincipal?.sellerId || workspaceId,
             params: {
               customerId: selectedPrincipal?.inviteId,
               pageSize: pageSize,
@@ -939,7 +941,7 @@ export const ProductsScreen: React.FC = () => {
       type: 'edit',
     });
     productDetailsAPI({
-      workspaceId: selectedPrincipal.sellerId,
+      workspaceId: selectedPrincipal.sellerId || workspaceId,
       body: {
         includeFacets: true,
         includeDivisions: true,
