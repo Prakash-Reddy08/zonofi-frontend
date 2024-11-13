@@ -6,6 +6,7 @@ import {
   ListSubheader,
   FormControl,
   InputLabel,
+  Tooltip,
 } from '@mui/material';
 import {
   useLazyGetDivisionsQuery,
@@ -336,9 +337,11 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
               </label>
               <div className="input-wrapper">
                 <input type="text" placeholder="CAN" />
-                <button type="button" className="info-button">
-                  i
-                </button>
+                <Tooltip title="Enter the unit of measure, e.g., kg, pcs, ltrs, etc." arrow>
+                  <button type="button" className="info-button">
+                    i
+                  </button>
+                </Tooltip>
               </div>
             </div>
 
@@ -357,9 +360,11 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
               </label>
               <div className="input-wrapper">
                 <input type="number" placeholder="1" />
-                <button type="button" className="info-button">
-                  i
-                </button>
+                <Tooltip title="Enter the pack size, e.g., 6 bottles, 12 pcs, 500g pack, etc." arrow>
+                  <button type="button" className="info-button">
+                    i
+                  </button>
+                </Tooltip>
               </div>
             </div>
           </div>
@@ -378,9 +383,11 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
               </label>
               <div className="input-wrapper">
                 <input type="text" placeholder="Ex: 1" />
-                <button type="button" className="info-button">
-                  i
-                </button>
+                <Tooltip title="Specify the display order, e.g., 1 for top, 2 for second, etc." arrow>
+                  <button type="button" className="info-button">
+                    i
+                  </button>
+                </Tooltip>
               </div>
             </div>
 
@@ -404,9 +411,11 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
               </label>
               <div className="input-wrapper">
                 <input type="text" placeholder="Enter Max Order Qty" />
-                <button type="button" className="info-button">
-                  i
-                </button>
+                <Tooltip title="Enter the maximum quantity that can be ordered, e.g., 100 units." arrow>
+                  <button type="button" className="info-button">
+                    i
+                  </button>
+                </Tooltip>
               </div>
             </div>
 
@@ -430,9 +439,11 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
               </label>
               <div className="input-wrapper">
                 <input type="text" placeholder="Product expiry period" />
-                <button type="button" className="info-button">
-                  i
-                </button>
+                <Tooltip title="Enter the product expiry duration or date, e.g., 6 months or MM/YYYY." arrow>
+                  <button type="button" className="info-button">
+                    i
+                  </button>
+                </Tooltip>
               </div>
             </div>
 
@@ -462,9 +473,11 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
               <label>Gross Weight</label>
               <div className="input-wrapper">
                 <input type="text" placeholder="Placeholder" />
-                <button type="button" className="info-button">
-                  i
-                </button>
+                <Tooltip title="Enter the total weight including packaging, e.g., 1.2 kg." arrow>
+                  <button type="button" className="info-button">
+                    i
+                  </button>
+                </Tooltip>
               </div>
             </div>
 
@@ -472,9 +485,11 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
               <label>Net Weight</label>
               <div className="input-wrapper">
                 <input type="text" placeholder="Placeholder" />
-                <button type="button" className="info-button">
-                  i
-                </button>
+                <Tooltip title="Enter the net weight of the product, e.g., 1.0 kg." arrow>
+                  <button type="button" className="info-button">
+                    i
+                  </button>
+                </Tooltip>
               </div>
             </div>
 
@@ -482,9 +497,11 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
               <label>Volume</label>
               <div className="input-wrapper">
                 <input type="text" placeholder="Placeholder" />
-                <button type="button" className="info-button">
-                  i
-                </button>
+                <Tooltip title="Enter the product volume, e.g., 500 ml, 1 cubic meter, etc." arrow>
+                  <button type="button" className="info-button">
+                    i
+                  </button>
+                </Tooltip>
               </div>
             </div>
           </div>
