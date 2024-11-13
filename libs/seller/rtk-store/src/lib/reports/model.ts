@@ -1156,9 +1156,9 @@ export interface BusinessSummaryReportRequest {
   filters?: {
     category?: string[];
     product?: string[];
-    state?: string[],
-    district?: string[],
-    pincode?: string[],
+    state?: string[];
+    district?: string[];
+    pincode?: string[];
   };
 }
 
@@ -1202,9 +1202,9 @@ export interface KpiDetailsRequest {
     filters?: {
       category?: string[];
       product?: string[];
-      state?: string[],
-      district?: string[],
-      pincode?: string[],
+      state?: string[];
+      district?: string[];
+      pincode?: string[];
     };
   };
 }
@@ -1223,21 +1223,17 @@ export interface SegmentAnalysisRequest {
   filters?: {
     category?: string[];
     product?: string[];
-    state?: string[],
-    district?: string[],
-    pincode?: string[],
+    state?: string[];
+    district?: string[];
+    pincode?: string[];
   };
 }
 
 export interface SegmentAnalysisResponse {
-  data: {
-    name: string;
-    id: string;
-    currPercent: string;
-    percentInc: string;
-  }[];
-  type: string;
-  updatedAt: string;
+  name: string;
+  id: string;
+  currPercent: string;
+  percentInc: string;
 }
 
 export interface AppliedFilterItem {
