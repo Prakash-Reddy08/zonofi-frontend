@@ -15,6 +15,7 @@ export interface CompleteProductFormData {
   // Pricing and tax
   mrp: string;
   tax: { value: string; label: string };
+  taxCategory: string;
 
   // Base unit and pack size
   uom: { value: string; label: string };

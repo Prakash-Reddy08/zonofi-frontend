@@ -91,21 +91,23 @@ $font-family: 'Segoe UI', sans-serif;
     }
 
     .input-wrapper {
-      position: relative;
-
-      .input-prefix,
-      .input-suffix {
-        position: absolute;
-        top: 50%;
-        transform: translateY(-50%);
-        color: #6b7280;
-        font-size: 0.875rem;
-        pointer-events: none;
-        font-family: $font-family;
-      }
-
+      display: flex;
+      align-items: center;
+      width: 100%;
+      
       .input-prefix {
-        left: 0.75rem;
+        padding: 8px;
+        background-color: #f9fafb;
+        border: 1px solid #e5e7eb;
+        border-right: none;
+        border-radius: 4px 0 0 4px;
+      }
+      
+      input.with-prefix {
+        border-top-left-radius: 0;
+        border-bottom-left-radius: 0;
+        flex: 1;
+        min-width: 0;
       }
 
       .input-suffix {
@@ -113,7 +115,7 @@ $font-family: 'Segoe UI', sans-serif;
       }
 
       input {
-        padding-right: 2.75rem;
+        padding-right: 0.5rem;
         
         &.with-prefix {
           padding-left: 1.75rem;
@@ -162,7 +164,7 @@ $font-family: 'Segoe UI', sans-serif;
     input,
     select,
     option {
-      width: 100%;
+      // width: 100%;
       padding: 0.625rem;
       border: 1px solid $border-color;
       border-radius: 0.375rem;
@@ -197,18 +199,23 @@ $font-family: 'Segoe UI', sans-serif;
   .product-attributes {
     .form-row {
       display: flex;
+
+      flex-direction: row;
       justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 1rem;
+      // flex-wrap: wrap;
+      // gap: 1rem;
 
       .form-field {
-        flex: 0 0 auto;
-        width: auto;
+        flex: 1;
+        flex-direction: column;
+        display: flex;
+       
+
 
         .input-wrapper {
           input,
           select {
-            width: 150px;
+            width: 100%;
           }
         }
       }
@@ -225,7 +232,7 @@ $font-family: 'Segoe UI', sans-serif;
         .input-wrapper {
           input,
           select {
-            width: 120px;
+            width: 150px;
           }
         }
       }

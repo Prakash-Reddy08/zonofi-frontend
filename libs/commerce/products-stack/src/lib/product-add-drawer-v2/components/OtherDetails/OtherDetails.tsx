@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { X, ArrowLeft } from 'lucide-react';
+import { X, ArrowLeft, ChevronDown } from 'lucide-react';
 import {
   Select,
   MenuItem,
@@ -135,7 +135,9 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
 
           <div className="form-row">
             <div className="form-field">
-              <label>HSN</label>
+              <label>
+                Provide the <strong>HSN</strong>
+              </label>
               <input
                 type="text"
                 value={formData.hsn}
@@ -146,7 +148,9 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
             </div>
 
             <div className="form-field">
-              <label>UPC</label>
+              <label>
+                Provide the <strong>UPC</strong>
+              </label>
               <input
                 type="text"
                 value={formData.upc}
@@ -170,14 +174,49 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
 
           <div className="form-field">
             <FormControl fullWidth>
-              <InputLabel id="head-division-label">
-                Select the Head Division and Division
-              </InputLabel>
+              <label>
+                Select the <strong>Head Division</strong> and{' '}
+                <strong>Division</strong>
+              </label>
               <Select
-                labelId="head-division-label"
                 value={selectedDivision}
-                label="Select the Head Division and Division"
+                label=""
                 onChange={(e) => setSelectedDivision(e.target.value)}
+                sx={{
+                  height: '40px',
+                  '& .MuiSelect-select': {
+                    paddingTop: '8px',
+                    paddingBottom: '8px',
+                  },
+                  '& .MuiOutlinedInput-notchedOutline': {
+                    borderColor: '#e5e7eb',
+                  },
+                  '&:hover .MuiOutlinedInput-notchedOutline': {
+                    borderColor: '#e5e7eb',
+                  },
+                  '& .MuiSvgIcon-root': {
+                    color: '#e5e7eb',
+                  },
+                }}
+                displayEmpty
+                renderValue={(selected) => {
+                  if (!selected) {
+                    return (
+                      <span
+                        style={{
+                          color: 'rgba(0, 0, 0, 0.38)',
+                          fontSize: '14px',
+                          fontFamily: 'Segoe UI',
+                        }}
+                      >
+                        Select Head Division and Division
+                      </span>
+                    );
+                  }
+                  return headDivisionOptions
+                    .flatMap((hd) => hd.data)
+                    .find((d) => d.code === selected)?.name;
+                }}
                 MenuProps={{
                   PaperProps: {
                     style: {
@@ -253,6 +292,9 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                   type="number"
                   placeholder="200"
                   className="with-prefix"
+                  value={formData.mrp || ''}
+                  onChange={(e) => handleInputChange('mrp', e.target.value)}
+                  style={{ width: '100%', boxSizing: 'border-box' }}
                 />
               </div>
             </div>
@@ -262,7 +304,13 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                 Select the <strong>Tax Category</strong>
               </label>
               <div className="input-wrapper">
-                <select defaultValue="gst18" className="with-suffix">
+                <select
+                  value={formData.taxCategory || 'gst18'}
+                  onChange={(e) =>
+                    handleInputChange('taxCategory', e.target.value)
+                  }
+                  className="with-suffix"
+                >
                   <option value="gst0">GST 0%</option>
                   <option value="gst5">GST 5%</option>
                   <option value="gst12">GST 12%</option>
