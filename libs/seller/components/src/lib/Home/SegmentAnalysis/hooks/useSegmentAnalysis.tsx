@@ -6,9 +6,11 @@ import {
   SegmentAnalysisEnum,
   Metric,
   SegmentDimension,
+  DashboardFilterTypeEnum
 } from '@zonofi/seller-rtk-store';
 import { SelectedReportDate } from '@zonofi/shared';
 import moment from 'moment';
+import { useFilters } from '../../CompanyHome/hooks/useFilters';
 
 interface SegmentAnalysisHookProps {
   selectedDate: SelectedReportDate;
@@ -28,7 +30,13 @@ export const useSegmentAnalysis = ({
   const workspaceId = useAppSelector(getWorkspaceId);
   const [metric, setMetric] = useState<Metric>(Metric.VALUE);
   const [comboView, setComboView] = useState<boolean>(true)
-
+  
+  const {
+    appliedFiltersData,
+    fetchDashboardFiltersApi,
+    dashboardFiltersData,
+    updateDashboardFiltersApi,
+  } = useFilters({ filterType: DashboardFilterTypeEnum.ZOAI_COCKPIT });
 
   const commonPayload = {
     sellerWorkspaceId: workspaceId,
@@ -107,6 +115,10 @@ export const useSegmentAnalysis = ({
     metric,
     setMetric,
     setComboView,
-    comboView
+    comboView,
+    appliedFiltersData,
+    fetchDashboardFiltersApi,
+    dashboardFiltersData,
+    updateDashboardFiltersApi,
   };
 };
