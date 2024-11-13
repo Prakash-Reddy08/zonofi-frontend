@@ -186,6 +186,7 @@ export interface CatalogListData {
   moqError?: boolean;
   promotions?: ProductPromotion[];
   discountedPrice?: number;
+  productImage?: string;
 }
 
 export interface CatalogueOrderSummary {

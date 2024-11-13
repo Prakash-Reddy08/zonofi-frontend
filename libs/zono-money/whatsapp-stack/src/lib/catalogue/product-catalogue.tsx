@@ -19,6 +19,7 @@ interface ProductCatalogueProps {
   onAddToCart: (item: CatalogListData) => any;
   onDelete: (item: LineInOrder) => any;
   buttonText: string;
+  showImage: boolean;
 }
 
 export const ProductCatalogue: React.FC<ProductCatalogueProps> = ({
@@ -29,6 +30,7 @@ export const ProductCatalogue: React.FC<ProductCatalogueProps> = ({
   onIncrement,
   onDelete,
   buttonText,
+  showImage,
 }) => {
   const { theme } = useContext(ThemeContext);
 
@@ -50,9 +52,17 @@ export const ProductCatalogue: React.FC<ProductCatalogueProps> = ({
         key={index}
         style={theme.fontConfig.semiBold}
       >
-        <div className="product_item_image">
-          <img src={SVGS.DefaultProduct} />
-        </div>
+        {showImage && (
+          <img
+            src={item?.productImage ? item?.productImage : SVGS.DefaultProduct}
+            className="product_item_default_img"
+            alt=""
+            onError={(e) => {
+              e.currentTarget.onerror = null;
+              e.currentTarget.src = SVGS.DefaultProduct;
+            }}
+          />
+        )}
         <div className="product_item_details">
           <div className="product_item_name_section">
             <span className="product_item_sku">SKU: {item?.sku}</span>

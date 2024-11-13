@@ -45,6 +45,7 @@ export const CatalogueScreen: React.FC = () => {
     pricelistDetailsAPIResponse,
     buttonText,
     showPrice,
+    showImage,
   } = useCatalogueScreen();
 
   return (
@@ -146,6 +147,7 @@ export const CatalogueScreen: React.FC = () => {
             onAddToCart={onAddToCart}
             onDelete={onDelete}
             buttonText={buttonText}
+            showImage={showImage}
           />
         ) : (
           <ProductCatalogueWithoutPrice
@@ -156,6 +158,7 @@ export const CatalogueScreen: React.FC = () => {
             onAddToCart={onAddToCart}
             onDelete={onDelete}
             buttonText={buttonText}
+            showImage={showImage}
           />
         )}
         <div ref={lastItemRef} />
@@ -171,7 +174,6 @@ export const CatalogueScreen: React.FC = () => {
       {!getCartAPIResponse?.isLoading &&
         getCartAPIResponse?.isSuccess &&
         !isCatalogueLoading &&
-        orderSummary?.skuCount &&
         orderSummary?.skuCount !== 0 && (
           <div className="catalogue_footer_sec">
             <div className="catalogue_footer_sec_list">

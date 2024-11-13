@@ -3,13 +3,16 @@ import { WEBROUTES, useAppSelector } from '@zonofi/zono-money-helpers';
 import {
   CatalogListData,
   CatalogueOrderSummary,
+  CatalogueView,
   CategoryFilterItem,
+  ConfigModule,
   LineInOrder,
   getCustomerInvite,
   useAddItemToActiveOrderMutation,
   useEditOrderMutation,
   useGetProductsMutation,
   useLazyGetCampaignDetailsQuery,
+  useLazyGetConfigDetailsQuery,
   useLazyListCartQuery,
   useLazyPriceListDetailsQuery,
 } from '@zonofi/zono-money-store';
@@ -50,6 +53,7 @@ export const useCatalogueScreen = () => {
     CategoryFilterItem[]
   >([]);
 
+  const [getConfigAPI, getConfigAPIResponse] = useLazyGetConfigDetailsQuery();
   const [getCampaignDetails, getCampaignDetailsResponse] =
     useLazyGetCampaignDetailsQuery();
   const [addToCartAPI, addToCartAPIResponse] =
@@ -187,7 +191,9 @@ export const useCatalogueScreen = () => {
       getCampaignDetailsResponse?.isLoading ||
       pricelistDetailsAPIResponse?.isLoading ||
       pricelistDetailsAPIResponse?.isFetching ||
-      (listProductsAPIResponse?.isLoading && pageNo === 1)
+      (listProductsAPIResponse?.isLoading && pageNo === 1) ||
+      getConfigAPIResponse?.isFetching ||
+      getConfigAPIResponse?.isLoading
     );
   }, [
     getCampaignDetailsResponse,
@@ -218,6 +224,19 @@ export const useCatalogueScreen = () => {
     }
     return true;
   }, [listData, isPriceList]);
+
+  const showImage = useMemo(() => {
+    if (getConfigAPIResponse?.isSuccess && getConfigAPIResponse?.data) {
+      if (
+        getConfigAPIResponse?.data?.config?.catalogueView &&
+        getConfigAPIResponse?.data?.config?.catalogueView !==
+          CatalogueView.ListView
+      ) {
+        return true;
+      }
+    }
+    return false;
+  }, [getConfigAPIResponse]);
 
   useEffect(() => {
     if (isPriceList && pricelistId) {
@@ -453,6 +472,7 @@ export const useCatalogueScreen = () => {
             lineInOrder: undefined,
             promotions: product?.promotions,
             discountedPrice: discountedPrice,
+            productImage: product?.assets?.[0]?.redirectUrl || '',
           };
         });
       if (selectedCategories?.length === 0) {
@@ -547,6 +567,16 @@ export const useCatalogueScreen = () => {
     return () => clearInterval(interval);
   }, [listData]);
 
+  useEffect(() => {
+    getConfigAPI({
+      workspaceId: workspaceId,
+      module: ConfigModule.CATALOGUE,
+      rollback: false,
+    });
+  }, []);
+
+  console.log('getConfigAPIResponse: ', getConfigAPIResponse);
+
   return {
     pageNo,
     btnDisabled,
@@ -574,5 +604,6 @@ export const useCatalogueScreen = () => {
     pricelistDetailsAPIResponse,
     buttonText,
     showPrice,
+    showImage,
   };
 };
