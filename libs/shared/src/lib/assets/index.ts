@@ -35,7 +35,7 @@ import KebabMenuIcon from './svgs/kabab-menu-icon.svg';
 import CheckBoxGreenSVG from './svgs/checkboxGreen.svg';
 import CheckBoxBlueSVG from './svgs/checkboxBlue.svg';
 import EyeSvg from './svgs/Union.svg';
-import blackEyeSvg from './svgs/blackEye.svg'
+import blackEyeSvg from './svgs/blackEye.svg';
 import ChechBoxGreySVG from './svgs/checkboxGrey.svg';
 import { ReactComponent as Notification } from './svgs/Notification.svg';
 import { ReactComponent as ConfigIconSVG } from './svgs/configIcon.svg';
@@ -152,7 +152,7 @@ import offer from './svgs/offer.svg';
 import Special from './svgs/Special.svg';
 import Folder from './svgs/folder.svg';
 import NoProducts from './svgs/NoProducts.svg';
-import CheckSvg from './svgs/Check.svg';
+import CheckSvg from './svgs/check.svg';
 import ZotokLogo from './svgs/ZoTok_Logo.svg';
 import ZotokCircle from './svgs/ZotokCircle.svg';
 import PlusIcon from './svgs/plusIcon.svg';
@@ -261,7 +261,7 @@ import UnPinnedIcon from './svgs/un-pinned.svg';
 import TrendingUpIcon from './svgs/ic-trending-up.svg';
 import TrendingDownIcon from './svgs/ic-trending-down.svg';
 import { ReactComponent as ComboView } from './svgs/combo_view.svg';
-import { ReactComponent as ChartIcon} from './svgs/chart-icon.svg';
+import { ReactComponent as ChartIcon } from './svgs/chart-icon.svg';
 
 export const SHARED_PNGS = {
   DefaultSize: DefaultSize,
@@ -524,5 +524,5 @@ export const SHARED_SVGS = {
   TrendingUpIcon,
   TrendingDownIcon,
   ComboView,
-  ChartIcon
+  ChartIcon,
 };
