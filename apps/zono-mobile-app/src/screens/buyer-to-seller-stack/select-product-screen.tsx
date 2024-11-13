@@ -52,17 +52,41 @@ export const SelectProductScreen: React.FC<
       const currentPageNo = getProductsByBuyerApiResponse?.originalArgs?.pageNo;
 
       setProductVariantsData((prevData) => {
+        const newVariants =
+          getProductsByBuyerApiResponse?.data?.productVariants?.map(
+            (variant) => ({
+              name: variant.product.translations[0]?.name,
+              shortName: variant.translations[0]?.shortName,
+              shortDescription: variant.translations[0]?.shortDescription,
+              sku: variant.sku,
+              channelId: variant.channelId,
+              id: variant.id,
+              productId: variant.productId,
+              product: variant.product,
+              taxCategory: variant.taxCategory,
+              packSize: variant.productVariantAttribute.packSize,
+              productVariantId:
+                variant.productVariantAttribute.productVariantId,
+              minOrderQty: variant.productVariantAttribute.minOrderQty,
+              maxOrderQty: variant.productVariantAttribute.maxOrderQty,
+              quantity: variant.productVariantAttribute.quantity,
+              MRP: variant.productVariantAttribute.MRP,
+              PTR: variant.productVariantAttribute.PTR,
+              manufacturingDate:
+                variant.productVariantAttribute.manufacturingDate,
+              expiryDate: variant.productVariantAttribute.expiryDate,
+              productVariantPrices: variant.productVariantPrices,
+              price: variant.price,
+              priceWithTax: variant.priceWithTax,
+            })
+          ) || [];
+
         if (currentPageNo === 1) {
-          return getProductsByBuyerApiResponse?.data?.productVariants ?? [];
+          return newVariants;
+        } else if (currentPageNo !== lastPageNo) {
+          return [...prevData, ...newVariants];
         } else {
-          if (currentPageNo !== lastPageNo) {
-            return [
-              ...prevData,
-              ...(getProductsByBuyerApiResponse?.data?.productVariants ?? []),
-            ];
-          } else {
-            return prevData;
-          }
+          return prevData;
         }
       });
       setLastPageNo(currentPageNo);
