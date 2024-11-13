@@ -240,7 +240,12 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
       onClose={() => onCloseAddProductDrawer(false)}
       anchor="right"
       PaperProps={{
-        sx: { width: '35%', overflowX: 'hidden', zIndex: 999999 },
+        sx: {
+          width: '35%',
+          height: '100vh',
+          overflowX: 'hidden',
+          zIndex: 999999,
+        },
       }}
     >
       <ProductForm
