@@ -199,6 +199,7 @@ export const useCatalogueScreen = () => {
     getCampaignDetailsResponse,
     pricelistDetailsAPIResponse,
     listProductsAPIResponse,
+    getConfigAPIResponse,
     pageNo,
   ]);
 
@@ -532,6 +533,7 @@ export const useCatalogueScreen = () => {
             lineInOrder: undefined,
             promotions: [],
             discountedPrice: 0,
+            productImage: item?.assets?.[0]?.redirectUrl || '',
           };
         })
       );

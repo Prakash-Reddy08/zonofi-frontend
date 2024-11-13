@@ -9,6 +9,7 @@ import {
 } from '@zonofi/zono-money-whatsapp-stack';
 import { useCatalogueScreen } from './useCatalogueScreen';
 import './catalogue-screen.scss';
+import { isUndefined } from 'lodash';
 
 export const CatalogueScreen: React.FC = () => {
   const { theme } = useContext(ThemeContext);
@@ -174,6 +175,7 @@ export const CatalogueScreen: React.FC = () => {
       {!getCartAPIResponse?.isLoading &&
         getCartAPIResponse?.isSuccess &&
         !isCatalogueLoading &&
+        !isUndefined(orderSummary?.skuCount) &&
         orderSummary?.skuCount !== 0 && (
           <div className="catalogue_footer_sec">
             <div className="catalogue_footer_sec_list">
