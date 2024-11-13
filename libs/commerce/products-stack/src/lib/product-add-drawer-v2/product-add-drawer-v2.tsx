@@ -15,7 +15,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { Drawer } from '@mui/material';
 import { ProductForm } from './components/ProductForm/ProductForm';
-import { CompleteProductFormData } from './types';
+import dayjs from 'dayjs';
 
 interface ProductAddDrawerV2Props {
   isOpenDrawer: isOpenDrawerProps;
@@ -24,6 +24,46 @@ interface ProductAddDrawerV2Props {
   productDetailsResponse: Product[];
   productDetailsResponseIsLoading: boolean;
   productDetailsDivisionSummary: ProductDivisionSummary | undefined;
+}
+
+// Add interface for complete form data
+interface CompleteProductFormData {
+  // Basic details
+  title: string;
+  description: string;
+  price: string;
+  sku: string;
+  categories: string[];
+
+  // Organize product
+  hsn: string;
+  upc: string;
+  headDivision: { value: string; label: string };
+  division: { value: string; label: string };
+
+  // Pricing and tax
+  mrp: string;
+  tax: { value: string; label: string };
+
+  // Base unit and pack size
+  uom: { value: string; label: string };
+  packSize: string;
+  boxQty: string;
+
+  // Product attributes
+  sortOrder: string;
+  shelfLife: string;
+  maxOrderQty: string;
+  qtyMultiplier: string;
+  expiryDate: string;
+  expiryBeforeAfter: { value: string; label: string };
+  period: { value: string; label: string };
+  conditions: string;
+
+  // Shipping and size
+  grossWeight: string;
+  netWeight: string;
+  volume: string;
 }
 
 export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
@@ -83,26 +123,66 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
     volume: '',
   });
 
-  const handleCreateProduct = async (formData: any) => {
+  const handleCreateProduct = async (formData: CompleteProductFormData) => {
     try {
-      // Create product payload
+      // Create product variant with all fields
       const productVariant = {
         name: formData.title,
         sku: formData.sku,
+        sortOrder: Number(formData.sortOrder) || 0,
+        shortName: formData.title,
         shortDescription: formData.description,
-        price: Number(formData.price) * 100, // Convert to cents
-        taxCategoryCode: '',
-        baseUom: '',
-        minOrderQty: 1,
+        taxCategoryCode: formData.tax?.value,
+        hsnCode: formData.hsn,
+        baseUom: formData.uom?.value,
+        packSize: Number(formData.packSize),
+        minOrderQty: 1, // Default value
+        maxOrderQty: Number(formData.maxOrderQty),
+        qtyMultiplier: Number(formData.qtyMultiplier),
+        grossWeight: Number(formData.grossWeight),
+        netWeight: Number(formData.netWeight),
+        volume: Number(formData.volume),
+        warrentyInformation: '', // Add if needed
+        condition: formData.conditions,
+        facets: [],
+        MRP: Number(formData.mrp) * 100,
+        PTR: 0, // Add if needed
+        price: Number(formData.price) * 100,
+        upcCode: formData.upc,
+        stock: 0, // Add if needed
+        ZINS: false, // Add if needed
+        listPrice: 0,
+        sales: 0, // Add if needed
+        minRemShelfLife: Number(formData.shelfLife),
+
+        expiryDate: formData.expiryDate
+          ? dayjs(formData.expiryDate, 'DD/MM/YYYY').format('YYYY-MM-DD')
+          : '',
+        manufacturingDate: '', // Add if needed
+        bestBeforeOrAfter: formData.expiryBeforeAfter?.value,
+        bestAfter: formData.period?.value,
         quantity: 0,
       };
 
+      // Create main product payload
       const createBody = {
         parentSku: formData.sku,
         name: formData.title,
         productVariants: [productVariant],
         customFields: {},
-        productAttributes: [],
+        productAttributes: [
+          {
+            baseUom: formData.uom?.value ?? '0',
+            packSize: Number(formData.packSize),
+          },
+        ],
+        divisionCFACodes: [
+          {
+            divisionCode: formData.division?.value,
+            cfaCode: formData.division?.value,
+            isActive: true,
+          },
+        ],
       };
 
       // Create product
@@ -112,16 +192,16 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
       }).unwrap();
 
       // Assign categories if any
-      //   if (formData.categories?.length > 0 && response?.data?.id) {
+      //   if (formData.categories?.length > 0 && response?.data?.productVariants?.[0]?.productVariantId) {
       //     await assignCategoriesToProduct({
       //       workspaceId,
       //       sellerWorkspaceId: selectedPrincipal.sellerId || workspaceId,
-      //       productVariantIds: [response.data.id],
-      //       categoryIds: formData.categories,
+      //       productVariantIds: [response.data.productVariants[0].productVariantId],
+      //       categoryIds: formData.categories.map(Number),
       //     }).unwrap();
       //   }
 
-      // Show success message
+      // Show success message and close
       dispatch(
         showToast({
           message: 'Product created successfully!',
@@ -131,7 +211,6 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
         })
       );
 
-      // Close drawer and refresh list
       onCloseAddProductDrawer(true);
     } catch (error: any) {
       dispatch(

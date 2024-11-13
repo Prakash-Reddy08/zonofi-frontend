@@ -14,12 +14,19 @@ import {
   getPrincipalWorkspaceDetails,
 } from '@zonofi/seller-rtk-store';
 import './OtherDetails.scss';
+import { CompleteProductFormData } from '../../types';
 
 interface OtherDetailsProps {
+  formData: CompleteProductFormData;
+  setFormData: (data: CompleteProductFormData) => void;
   onClose: () => void;
 }
 
-export const OtherDetails: React.FC<OtherDetailsProps> = ({ onClose }) => {
+export const OtherDetails: React.FC<OtherDetailsProps> = ({
+  formData,
+  setFormData,
+  onClose,
+}) => {
   // RTK Queries
   const [listDivisionAPI, listDivisionAPIResponse] = useLazyGetDivisionsQuery();
   const [listHeadDivisionAPI, listHeadDivisionAPIResponse] =
@@ -85,6 +92,23 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({ onClose }) => {
     }
   }, [listDivisionAPIResponse]);
 
+  const handleInputChange = (name: string, value: string) => {
+    setFormData({
+      ...formData,
+      [name]: value,
+    });
+  };
+
+  const handleDropdownChange = (
+    name: string,
+    value: { value: string; label: string }
+  ) => {
+    setFormData({
+      ...formData,
+      [name]: value,
+    });
+  };
+
   return (
     <>
       <div className="product-form-header">
@@ -111,23 +135,25 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({ onClose }) => {
 
           <div className="form-row">
             <div className="form-field">
-              <label>
-                Provide the <strong>HSN</strong>
-              </label>
-              <div className="input-wrapper">
-                <input type="text" placeholder="Ex: 27285607" maxLength={8} />
-                <div className="character-count">8/8</div>
-              </div>
+              <label>HSN</label>
+              <input
+                type="text"
+                value={formData.hsn}
+                onChange={(e) => handleInputChange('hsn', e.target.value)}
+                placeholder="Ex: 27285607"
+                maxLength={8}
+              />
             </div>
 
             <div className="form-field">
-              <label>
-                Provide the <strong>UPC</strong>
-              </label>
-              <div className="input-wrapper">
-                <input type="text" placeholder="Ex: 04637333" maxLength={8} />
-                <div className="character-count">8/8</div>
-              </div>
+              <label>UPC</label>
+              <input
+                type="text"
+                value={formData.upc}
+                onChange={(e) => handleInputChange('upc', e.target.value)}
+                placeholder="Ex: 04637333"
+                maxLength={8}
+              />
             </div>
           </div>
 
