@@ -32,7 +32,7 @@ export const InstructionListComp: React.FC<InstructionListCompProps> = ({
           backgroundColor: colors['lightTheme'].white,
         },
       ]}
-      onPress={() => onItemSelect(item)}
+      onPress={() => onItemSelect?.(item)}
     >
       <View
         style={[

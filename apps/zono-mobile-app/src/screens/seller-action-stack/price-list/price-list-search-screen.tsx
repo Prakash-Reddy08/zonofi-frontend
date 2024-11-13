@@ -21,7 +21,7 @@ import {
   CustomerProductList,
   Strings,
   usePriceListSearch,
-  CustomButton,
+  NextActionButton,
 } from '@zonofi/zono-app';
 import { startCase } from 'lodash';
 import { SellerActionStackNavProps } from '../../../navigation';
@@ -58,7 +58,7 @@ export const PriceListSearchScreen: React.FC<
       <TopHeader
         headerText={Strings.PRODUCT_CATALOGUE}
         onGoBack={onBackPress}
-        subHeaderText={`Send Prices List/… /${channel.channelName}`}
+        subHeaderText={`Send Prices List/… /${channel?.channelName}`}
         subHeaderTextWidth={ACTUAL_WIDTH * 0.7}
         truncateText={false}
         onFilterClick={handlePresentModalPress}
@@ -133,14 +133,14 @@ export const PriceListSearchScreen: React.FC<
         </>
       )}
       {savedProductIds.length > 0 && (
-        <CustomButton
-          countText={`${
+        <NextActionButton
+          leftText={`${
             savedProductIds.length > 9
               ? savedProductIds.length
               : `0${savedProductIds.length}`
           } ${startCase(Strings.SELELCTED)}`}
-          titleText={Strings.ADD_TO_PRICE}
-          onButtonPress={onButtonPress}
+          rightActionText={Strings.ADD_TO_PRICE}
+          onNextActionPress={onButtonPress}
           showLoader={addProductsToPriceListAPIResponse.isLoading}
         />
       )}
