@@ -33,7 +33,6 @@ import {
   OrderStatusEnum,
   updateSearchKey,
   useGetLoggedInUserType,
-
 } from '@zonofi/seller-rtk-store';
 import { Hoverable } from 'react-native-web-hover';
 import { ConfirmOrderButton } from '../confirm-order-button/confirm-order-button';
@@ -54,6 +53,7 @@ export interface OrderDetailsHeaderProps {
   goBack: () => void;
   status?: string;
   onSubmit?: () => void;
+  onCancel?: () => void;
   onDownload?: (type: string) => void;
   onPoFileDownload?: () => void;
   isDownloading?: boolean;
@@ -97,6 +97,7 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
   goBack,
   status,
   onSubmit,
+  onCancel,
   isDownloading = false,
   onDownload,
   onPoFileDownload,
@@ -464,6 +465,33 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
     return <></>;
   };
 
+  const getIsCancelDisabled = () => {
+    if (
+      status === OrderStatusEnum.CANCELLED ||
+      status === OrderStatusEnum.BILLED ||
+      status === OrderStatusEnum.BILLED_
+    ) {
+      return true;
+    } else if (loggedInUserType === 'distributor') {
+      if (
+        status === OrderStatusEnum.DRAFT ||
+        status === OrderStatusEnum.ADDING_ITEMS ||
+        status === OrderStatusEnum.SUBMITTED ||
+        status === OrderStatusEnum.SUBMITTED_2 ||
+        status === OrderStatusEnum.SUBMITTED_BY_CFA ||
+        status === OrderStatusEnum.SUBMITTED_BY_CUSTOMER ||
+        status === OrderStatusEnum.SUBMITTED_BY_SALES ||
+        status === OrderStatusEnum.ORDER_SUBMITTED
+      ) {
+        return false;
+      } else {
+        return true;
+      }
+    } else {
+      return false;
+    }
+  };
+
   return (
     <LinearGradientCard cardStyle={styles.container}>
       <View style={styles.left}>
@@ -568,6 +596,27 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
                 onClick={() => openAuditLogs && openAuditLogs(true)}
               />
             )}
+            <TouchableOpacity
+              style={[
+                ...styles.cancelButton,
+                { backgroundColor: getIsCancelDisabled() ? '#999' : '#FCEBE7' },
+              ]}
+              onPress={() => {
+                onCancel && onCancel();
+              }}
+              disabled={getIsCancelDisabled()}
+            >
+              <Text
+                style={{
+                  ...theme.fontConfig.semiBold,
+                  fontSize: 16,
+                  color: getIsCancelDisabled() ? '#fff' : '#de3c12',
+                }}
+              >
+                {'Cancel Order'}
+              </Text>
+            </TouchableOpacity>
+
             {showAcknowledgeBtn && (
               <TouchableOpacity
                 style={{
@@ -612,6 +661,7 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
                 />
               </TouchableOpacity>
             )}
+
             {(loggedInUserType === 'cfa' ||
               loggedInUserType === 'principal' ||
               loggedInUserType === 'sales') &&
@@ -791,6 +841,15 @@ const styles = EStyleSheet.create({
   },
   warningModalButtonOuterStyle: {
     width: '48%',
+  },
+  cancelButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#FCEBE7',
+    borderRadius: 4,
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+    marginRight: 8,
   },
 });
 export default OrderDetailsHeader;

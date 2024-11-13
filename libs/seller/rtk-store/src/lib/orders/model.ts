@@ -280,6 +280,15 @@ export interface CustomerDetails {
   emailAddress: string;
   id: number;
   customerChannels: CustomerChannel[];
+  user?:  {
+    createdAt: string;
+    updatedAt: string;
+    deletedAt: null;
+    identifier: string;
+    verified: boolean;
+    lastLogin: null;
+    id: number;
+}
 }
 
 export interface CustomerChannel {
@@ -2135,4 +2144,64 @@ export interface TagListRes {
   isStatic: boolean;
   isArchived: boolean;
   id: number;
+}
+export interface CancelOrderResponse {
+  createdAt: string;
+  updatedAt: string;
+  code: string;
+  state: string;
+  active: boolean;
+  createdBy: string;
+  lastModifiedBy: null;
+  poFileId: string;
+  orderPlacedAt: string;
+  couponCodes: string[];
+  currencyCode: string;
+  orderMetaDataId: string;
+  fullFillmentLocationId: string;
+  divisionId: null;
+  headDivisionId: null;
+  subTotal: number;
+  subTotalWithTax: number;
+  taxAmount: number;
+  discount: number;
+  shipping: number;
+  shippingWithTax: number;
+  isArchived: boolean;
+  userType: string;
+  importSource: string;
+  total: number;
+  totalWithTax: number;
+  totalQuantity: number;
+  estimatedDeliveryDate: string;
+  totalLineItems: number;
+  id: number;
+  customerId: number;
+  taxZoneId: null;
+  channelId: number;
+  channel: {
+    token: string;
+    createdAt: string;
+    updatedAt: string;
+    code: string;
+    defaultLanguageCode: string;
+    currencyCode: string;
+    pricesIncludeTax: boolean;
+    applyTax: boolean;
+    id: number;
+    customFields: {
+      workspaceName: string;
+    };
+  }
+  lines: LineData[];
+  orderMetaData: OrderMetaData;
+  customer: CustomerDetails;
+  discounts: string[];
+  taxSummary: string[];
+}
+export interface CancelOrderRequest {
+  customerId: string;
+  orderId: number;
+  workspaceId: string;
+  sellerWorkspaceId: string;
 }
