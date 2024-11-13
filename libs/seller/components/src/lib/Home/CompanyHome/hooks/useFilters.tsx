@@ -14,12 +14,10 @@ import {
 import _ from 'lodash';
 
 interface filtersHookProps {
-  filterType: DashboardFilterTypeEnum
+  filterType: DashboardFilterTypeEnum;
 }
 
-export const useFilters = ({
-    filterType
-}: filtersHookProps) => {
+export const useFilters = ({ filterType }: filtersHookProps) => {
   const [fetchAppliedDashboardFilters, appliedDashboardResponse] =
     useLazyAppliedDashboardFiltersQuery();
   const [updateDashboardFilters, updateDashboardFiltersResponse] =
@@ -58,17 +56,30 @@ export const useFilters = ({
   const fetchDashboardFiltersApi = (
     dashboardFilterEnum: DashboardFilterEnum
   ) => {
+    const state = appliedDashboardResponse?.data?.data?.filters?.state?.map(
+      (x) => x?.id
+    );
+    const district =
+      appliedDashboardResponse?.data?.data?.filters?.district?.map((x) => x?.id);
     fetchDashboardFilters({
       sellerWorkspaceId: workspaceId,
-      filter: dashboardFilterEnum,
+      type: dashboardFilterEnum,
+      ...(dashboardFilterEnum === DashboardFilterEnum.PINCODE ||
+      dashboardFilterEnum === DashboardFilterEnum.DISTRICT
+        ? {
+            filters: {
+              ...(dashboardFilterEnum === DashboardFilterEnum.PINCODE
+                ? { district }
+                : { state }),
+            },
+          }
+        : {}),
     });
   };
 
   useEffect(() => {
     fetchAppliedFiltersApi();
   }, []);
-
-
 
   const updateDashboardFiltersApi = (data: DashboardAppliedFilter) => {
     const isIncluded = appliedFiltersData?.some((x) => x?.name === data?.name);
@@ -106,13 +117,12 @@ export const useFilters = ({
     }
   }, [updateDashboardFiltersResponse]);
 
-
   return {
     appliedFiltersData: appliedFiltersData,
     fetchDashboardFiltersApi: fetchDashboardFiltersApi,
     dashboardFiltersData: dashboardFiltersResponse.data?.data,
     updateDashboardFiltersApi: updateDashboardFiltersApi,
-    filtersEdit, 
-    setFiltersEdit
+    filtersEdit,
+    setFiltersEdit,
   };
 };
