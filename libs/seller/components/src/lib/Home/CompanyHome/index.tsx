@@ -120,11 +120,8 @@ export const CompanyHome: React.FC = () => {
                     }}
                   >
                     <span
-                      style={{
-                        ...theme.fontConfig.bold,
-                        fontSize: '14px',
-                        color: 'rgb(128, 130, 133)',
-                      }}
+                    className='company-home-selected-date-label'
+                      style={theme.fontConfig.bold}
                     >
                       {`${moment(selectedDate?.dateTime.startDate).format(
                         'DD-MM-YY'
