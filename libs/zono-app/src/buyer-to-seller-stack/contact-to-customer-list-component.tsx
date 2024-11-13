@@ -4,8 +4,10 @@ import {
   OrganizedContactsData,
   dispatch,
   getSelectedCustomerIds,
+  getWorkspaceId,
   updatedCustomerIds,
   useAppSelector,
+  useBulkCustomersUploadMutation,
 } from '@zonofi/seller-rtk-store';
 import { NextActionButton, Text } from '../common';
 import { colors, globalStyles } from '../styles';
@@ -20,11 +22,31 @@ export const ContactToCustomerListComponent: React.FC<
   ContactToCustomerListComponent
 > = ({ AllContactsToCustomerData = [] }) => {
   const selectedCustomerIds = useAppSelector(getSelectedCustomerIds);
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const [bulkCustomersUploadApi, bulkCustomersUploadApiResponse] =
+    useBulkCustomersUploadMutation();
+
   const onCustomerPress = (id: string) => {
     dispatch(updatedCustomerIds(id));
   };
 
-  const onAddingBulkCustomersPress = () => {};
+  const onAddingBulkCustomersPress = () => {
+    const filteredCustomers = AllContactsToCustomerData.flatMap((section) =>
+      section.data
+        .filter((item) => selectedCustomerIds.includes(item.id))
+        .map((item) => ({
+          phone: item.phone,
+          customerDetails: item.customerDetails,
+        }))
+    );
+
+    const payload = {
+      sellerWorkspaceId: workspaceId,
+      customers: filteredCustomers,
+    };
+
+    // bulkCustomersUploadApi(payload);
+  };
 
   return (
     <>

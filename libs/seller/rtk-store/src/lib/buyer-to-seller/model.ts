@@ -46,3 +46,33 @@ export interface BuyerToSellerApiRequest {
 }
 
 export interface BuyerToSellerApiResponse {}
+
+export interface BulkCustomersUploadRequest {
+  sellerWorkspaceId: string;
+  customers: BulkCustomer[];
+}
+
+export interface BulkCustomer {
+  phone: string;
+  phone2?: string;
+  somekey?: string;
+  senderWorkspaceId?: string;
+  customerDetails: CustomerDetails;
+}
+
+export interface CustomerDetails {
+  name: string;
+  companyName: string;
+  telephone: string;
+  email: string;
+  distributorCode?: string;
+}
+
+export interface BulkCustomersUploadResponse {
+  customersCreated: number;
+  customersUpdated: number;
+  statusCode: number;
+  message: string;
+  errorCount: number;
+  errors: any[];
+}

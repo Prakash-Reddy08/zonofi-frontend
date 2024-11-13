@@ -2,8 +2,9 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { BuyerToSellerStackParamList } from './stack-param-list';
 import { ZONOAPPROUTES } from '@zonofi/zono-app';
 import {
+  BeginCampaignScreen,
   ContactsToCustomerScreen,
-  CreateCampaignScreen,
+  // CreateCampaignScreen,
   ValidateGSTINDetailsScreen,
 } from '../screens';
 
@@ -12,9 +13,9 @@ const Stack = createNativeStackNavigator();
 export const BuyerToSellerStack: React.FC<BuyerToSellerStackParamList> = () => {
   return (
     <Stack.Navigator screenOptions={{ headerShown: false }}>
-      <Stack.Screen
-        name={ZONOAPPROUTES.CREATE_CAMPAIGN__SCREEN}
-        component={CreateCampaignScreen}
+       <Stack.Screen
+        name={ZONOAPPROUTES.BEGIN_CAMPAIGN__SCREEN}
+        component={BeginCampaignScreen}
       />
       <Stack.Screen
         name={ZONOAPPROUTES.VALIDATE_GSTIN_DETAILS_SCREEN}
@@ -24,6 +25,10 @@ export const BuyerToSellerStack: React.FC<BuyerToSellerStackParamList> = () => {
         name={ZONOAPPROUTES.CONTACTS_TO_CUSTOMER_SCREEN}
         component={ContactsToCustomerScreen}
       />
+      {/* <Stack.Screen
+        name={ZONOAPPROUTES.CREATE_CAMPAIGN__SCREEN}
+        component={CreateCampaignScreen}
+      /> */}
     </Stack.Navigator>
   );
 };

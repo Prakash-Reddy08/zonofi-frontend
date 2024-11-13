@@ -1,5 +1,7 @@
 import { Api } from '../api/root-api';
 import {
+  BulkCustomersUploadRequest,
+  BulkCustomersUploadResponse,
   BuyerToSellerApiRequest,
   BuyerToSellerApiResponse,
   ValidateGstInRequest,
@@ -29,8 +31,24 @@ export const buyerToSellerApi = Api.injectEndpoints({
         };
       },
     }),
+    bulkCustomersUpload: builder.mutation<
+      BulkCustomersUploadResponse,
+      BulkCustomersUploadRequest
+    >({
+      query(payload: BulkCustomersUploadRequest) {
+        const { customers, sellerWorkspaceId } = payload;
+        return {
+          url: `hub/orgs/api/customers/create/bulk/${sellerWorkspaceId}?sellerWorkspaceId=${sellerWorkspaceId}`,
+          method: 'POST',
+          body: { customers },
+        };
+      },
+    }),
   }),
 });
 
-export const { useLazyValidateGstInQuery, useBuyerToSellerApiMutation } =
-  buyerToSellerApi;
+export const {
+  useLazyValidateGstInQuery,
+  useBuyerToSellerApiMutation,
+  useBulkCustomersUploadMutation,
+} = buyerToSellerApi;

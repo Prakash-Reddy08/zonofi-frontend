@@ -103,7 +103,7 @@ export const DistributorHome: React.FC = () => {
   const onCreateCampaignPress = () => {
     //@ts-ignore
     navigation.navigate(ZONOAPPROUTES.BUYER_TO_SELLER_STACK, {
-      screen: ZONOAPPROUTES.CREATE_CAMPAIGN__SCREEN,
+      screen: ZONOAPPROUTES.BEGIN_CAMPAIGN__SCREEN,
     });
   };
 

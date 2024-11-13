@@ -807,6 +807,7 @@ export type SellerActionStackNavProps<
  *
  */
 export type BuyerToSellerStackParamList = {
+  BeginCampaignScreen: undefined;
   CreateCampaignScreen: undefined;
   ValidateGSTINDetailsScreen: {
     data: ValidateGstInResponse;

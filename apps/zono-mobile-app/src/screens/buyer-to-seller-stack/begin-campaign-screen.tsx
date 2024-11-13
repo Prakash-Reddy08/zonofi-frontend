@@ -26,8 +26,8 @@ import {
 } from '@zonofi/seller-rtk-store';
 
 const IMAGE_SIZE = 198;
-export const CreateCampaignScreen: React.FC<
-  BuyerToSellerStackNavProps<'CreateCampaignScreen'>
+export const BeginCampaignScreen: React.FC<
+  BuyerToSellerStackNavProps<'BeginCampaignScreen'>
 > = ({ navigation, route }) => {
   const inputRef = useRef<AnimatedTextInputRef>();
   const [state, setState] = useState({
