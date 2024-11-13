@@ -32,6 +32,7 @@ type Props = {
   setSelectedOrderLineId: (id) => void;
   onChangeQuantity: (id: any, qty: any) => void;
   isEditing: boolean;
+  showProductImage: boolean;
 };
 
 // Drawer Find Product start
@@ -63,6 +64,7 @@ const OrderEditScreenLayout: React.FC<Props> = ({
   onDelete,
   setSelectedOrderLineId,
   isEditing,
+  showProductImage,
 }) => {
   const { theme } = useContext(ThemeContext);
   const [params] = useSearchParams();
@@ -264,6 +266,21 @@ const OrderEditScreenLayout: React.FC<Props> = ({
                   padding: '14px 16px',
                 }}
               >
+                {/* {showProductImage && (
+                  <img
+                    src={
+                      lineItem?.prod
+                        ? lineItem?.productImage
+                        : SVGS.DefaultProduct
+                    }
+                    className="line-item-default-img"
+                    alt=""
+                    onError={(e) => {
+                      e.currentTarget.onerror = null;
+                      e.currentTarget.src = SVGS.DefaultProduct;
+                    }}
+                  />
+                )} */}
                 <div
                   style={{
                     display: 'flex',

@@ -13,6 +13,7 @@ interface ProductCatalogueWithoutPriceProps {
   onAddToCart: (item: CatalogListData) => any;
   onDelete: (item: LineInOrder) => any;
   buttonText: string;
+  showImage: boolean;
 }
 
 export const ProductCatalogueWithoutPrice: React.FC<
@@ -25,6 +26,7 @@ export const ProductCatalogueWithoutPrice: React.FC<
   onIncrement,
   onDelete,
   buttonText,
+  showImage,
 }) => {
   const { theme } = useContext(ThemeContext);
   console.log('listData: ', listData);
@@ -32,6 +34,17 @@ export const ProductCatalogueWithoutPrice: React.FC<
   return listData?.map((item) => {
     return (
       <div className="catalog_item_list" key={item?.sku}>
+        {showImage && (
+          <img
+            src={item?.productImage ? item?.productImage : SVGS.DefaultProduct}
+            className="product_item_default_img"
+            alt=""
+            onError={(e) => {
+              e.currentTarget.onerror = null;
+              e.currentTarget.src = SVGS.DefaultProduct;
+            }}
+          />
+        )}
         <div className="product_catalog_without_price_item_list">
           <div className="left">
             <p className="sku">SKU: {item?.sku}</p>
