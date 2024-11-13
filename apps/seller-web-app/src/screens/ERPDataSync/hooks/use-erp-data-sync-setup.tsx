@@ -140,7 +140,7 @@ export const useERPDataSyncSetup = (goToList) => {
     ) {
       Object.keys(uploadedFiles)?.forEach((key) => {
         let file = uploadedFiles?.[key];
-        formData.append('files', file, `${selectedMaster}-${file?.name}`);
+        formData.append('files', file, `${key}-${file?.name}`);
       });
     }
 
