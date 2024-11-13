@@ -219,6 +219,7 @@ export const ValidateGSTINDetailsScreen: React.FC<
               style={[
                 globalStyles.ttHovesDemiBold10,
                 globalStyles.mB12,
+                globalStyles.letterSpaceOneAndtwoTenth,
                 { color: colors.lightTheme.secondaryBlack },
               ]}
             >
