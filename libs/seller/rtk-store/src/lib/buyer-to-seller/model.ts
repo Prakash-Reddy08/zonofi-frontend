@@ -84,4 +84,124 @@ export interface GetProductsByBuyerRequest {
   pageNo: number;
 }
 
-export interface GetProductsByBuyerResponse {}
+export interface GetProductsByBuyerResponse {
+  productVariants: ProductVariantData[];
+  totalCount: number;
+}
+
+export interface ProductVariantData {
+  createdAt: string;
+  updatedAt: string;
+  deletedAt: any;
+  enabled: boolean;
+  isDeleted: boolean;
+  ZINS: boolean;
+  sku: string;
+  sortOrder: number;
+  stockOnHand: number;
+  channelId: number;
+  stockAllocated: number;
+  outOfStockThreshold: number;
+  useGlobalOutOfStockThreshold: boolean;
+  trackInventory: string;
+  id: number;
+  taxCategoryId: number;
+  productId: number;
+  product: ProductData;
+  taxCategory: TaxCategoryData;
+  translations: ProductVariantDataTranslation[];
+  productVariantAttribute: ProductVariantAttributeData;
+  productVariantPrices: ProductVariantPriceData[];
+  price: number;
+  priceWithTax: number;
+}
+
+export interface ProductData {
+  createdAt: string;
+  updatedAt: string;
+  deletedAt: any;
+  parentSku: string;
+  enabled: boolean;
+  id: number;
+  translations: ProductDataTranslation[];
+}
+
+export interface ProductDataTranslation {
+  createdAt: string;
+  updatedAt: string;
+  languageCode: string;
+  name: string;
+  slug: string;
+  description: string;
+  id: number;
+}
+
+export interface TaxCategoryData {
+  createdAt: string;
+  updatedAt: string;
+  name: string;
+  code: string;
+  isDefault: boolean;
+  id: number;
+}
+
+export interface ProductVariantDataTranslation {
+  createdAt: string;
+  updatedAt: string;
+  languageCode: string;
+  name: string;
+  shortName: string;
+  shortDescription: string;
+  baseId: number;
+  id: number;
+}
+
+export interface ProductVariantAttributeData {
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  productVariantId: number;
+  ean?: string;
+  erpId?: string;
+  vairantCode: any;
+  erpUOM?: string;
+  packingInfo: any;
+  hsnCode?: string;
+  upcCode?: string;
+  baseUom?: string;
+  warrentyInformation: string;
+  condition: string;
+  packSize: number;
+  minOrderQty: number;
+  maxOrderQty: number;
+  quantity: number;
+  qtyMultiplier: number;
+  grossWeight?: number;
+  netWeight?: number;
+  volume?: number;
+  MRP: number;
+  PTR: number;
+  caseSize: any;
+  minRemShelfLife: number;
+  erpPriceUOM?: string;
+  isSpecial: any;
+  mfgCode: any;
+  mfgName: any;
+  weightUOM: any;
+  volumeUOM: any;
+  launchDate: any;
+  manufacturingDate: any;
+  expiryDate: any;
+  bestBeforeOrAfter?: string;
+  popularity: number;
+  bestAfter?: string;
+  salesOrg: any;
+}
+
+export interface ProductVariantPriceData {
+  createdAt: string;
+  updatedAt: string;
+  price: number;
+  id: number;
+  channelId: number;
+}

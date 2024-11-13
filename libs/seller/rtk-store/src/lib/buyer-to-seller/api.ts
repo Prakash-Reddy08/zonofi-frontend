@@ -55,7 +55,7 @@ export const buyerToSellerApi = Api.injectEndpoints({
         return {
           url: `hub/commerce-v2/products/order-history/${sellerWorkspaceId}`,
           method: 'GET',
-          params: payload,
+          params: { random: Math.random(), ...payload },
         };
       },
     }),
