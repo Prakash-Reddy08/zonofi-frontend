@@ -6,6 +6,7 @@ import {
   getDivisionListData,
   getSearchKey,
   getWorkspace,
+  Location,
   updateAllSelectedItem,
   updateShowDivisionIdsData,
   useAppSelector,
@@ -36,7 +37,7 @@ export const CustomerCFAsDivisionSelectionModal = forwardRef(
   ) => {
     const { onBackdropPress, onClose, onPreviewButtonPress } = props;
 
-    const [cfasData, setCfasData] = useState([]);
+    const [cfasData, setCfasData] = useState<Location[]>([]);
 
     const insets = useSafeAreaInsets();
     const statusBarHeight = insets.top;

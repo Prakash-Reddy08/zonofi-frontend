@@ -1,6 +1,20 @@
 import {
+  dispatch,
+  DivisionDaum,
+  getSelectedCfaWithDivisions,
+  getWorkspaceId,
+  Location,
+  removeCfaItem,
+  updateAllSelectedItem,
+  updateSelectedCfaWithDivisions,
+  updateShowDivisionIdsData,
+  useAppSelector,
+  useLazyGetDivisionsQuery,
+} from '@zonofi/seller-rtk-store';
+import {
   AddProduct,
   AnimatedTextInput,
+  CFAPreviewItem,
   colors,
   globalStyles,
   InputKeyboardType,
@@ -11,10 +25,25 @@ import React from 'react';
 import { TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 
-interface Props {}
+interface Props {
+  onAssignCfaBtnPress: () => void;
+}
 
-export const OtherDetailsSection: React.FC<Props> = () => {
+export const OtherDetailsSection: React.FC<Props> = ({
+  onAssignCfaBtnPress,
+}) => {
   const { product, setProduct } = useAddProductContext();
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const [divisionsAPI] = useLazyGetDivisionsQuery();
+  const selectedCfaWithDivisions = useAppSelector(getSelectedCfaWithDivisions);
+
+  // divisions api call
+  React.useEffect(() => {
+    divisionsAPI({
+      workspaceId,
+    });
+  }, []);
+
   const inputs = React.useMemo(() => {
     const items = [
       [
@@ -70,8 +99,31 @@ export const OtherDetailsSection: React.FC<Props> = () => {
     }));
   };
 
+  const onRemovePress = (item: any) => {
+    const updatedData = selectedCfaWithDivisions.filter(
+      (cfa) => cfa?.id !== item?.id
+    );
+    dispatch(removeCfaItem(item));
+    dispatch(updateAllSelectedItem(item));
+    dispatch(updateSelectedCfaWithDivisions(updatedData));
+  };
+
+  const onDivisionPress = (cfa: Location, division: DivisionDaum) => {
+    dispatch(
+      updateSelectedCfaWithDivisions({
+        cfa,
+        division,
+        type: 'single',
+      })
+    );
+  };
+
+  const onShowDivisionPress = (item: Location) => {
+    dispatch(updateShowDivisionIdsData({ idToCheck: item.id }));
+  };
+
   return (
-    <View style={[globalStyles.mT24, globalStyles.gap24, globalStyles.mH16]}>
+    <View style={[globalStyles.mV25, globalStyles.gap24, globalStyles.mH16]}>
       {/* option input section */}
       <View
         style={[
@@ -120,6 +172,21 @@ export const OtherDetailsSection: React.FC<Props> = () => {
         >
           ASSIGN CFA
         </Text>
+        {!!selectedCfaWithDivisions.length && (
+          <View style={globalStyles.gap6}>
+            {selectedCfaWithDivisions.map((item, index) => (
+              <CFAPreviewItem
+                divisionKey={'division'}
+                key={index}
+                item={item}
+                index={index}
+                onDivisionPress={onDivisionPress}
+                onRemovePress={onRemovePress}
+                handleShowDivisionPress={onShowDivisionPress}
+              />
+            ))}
+          </View>
+        )}
         <View
           style={[
             globalStyles.gap24,
@@ -133,7 +200,7 @@ export const OtherDetailsSection: React.FC<Props> = () => {
         >
           <TouchableOpacity
             style={[globalStyles.alCentJcCenter, globalStyles.gap6]}
-            onPress={() => {}}
+            onPress={onAssignCfaBtnPress}
           >
             <View
               style={[globalStyles.flexRowAlCenterJcCenter, globalStyles.gap4]}

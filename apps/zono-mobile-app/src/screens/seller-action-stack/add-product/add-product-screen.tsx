@@ -3,10 +3,12 @@ import {
   ACTUAL_WIDTH,
   AddProductScreenEnum,
   colors,
+  CustomerCFAsDivisionSelectionModal,
   globalStyles,
   Strings,
   TopHeader,
   useAddProductContext,
+  ZONOAPPROUTES,
 } from '@zonofi/zono-app';
 import React from 'react';
 import { ScrollView, View } from 'react-native';
@@ -20,18 +22,26 @@ import { AddProductMediaModal } from './add-product-media-modal';
 import { ProductPreviewSection } from './product-preview-section';
 import { CategorySelectionModal } from './category-selection-modal';
 import { OtherDetailsSection } from './other-details-section';
+import { BackHandler } from 'react-native';
 
 export const AddProductScreen: React.FC<
   SellerActionStackNavProps<'AddProductScreen'>
 > = ({ navigation }) => {
   const addProductModalRef = React.useRef<BottomSheetModal>(null);
   const categorySelectionModalRef = React.useRef<BottomSheetModal>(null);
+  const customerCFAsSelectionModalRef = React.useRef<BottomSheetModal>(null);
+
   const onOpenAddProductModal = () => {
     addProductModalRef.current?.present();
   };
   const onOpenCategoryModal = React.useCallback(() => {
     categorySelectionModalRef.current?.present();
   }, []);
+
+  const onOpenCfaAssignModal = React.useCallback(() => {
+    customerCFAsSelectionModalRef.current?.present();
+  }, []);
+
   const onPressUploadBanner = () => {
     //  Todo
   };
@@ -51,6 +61,18 @@ export const AddProductScreen: React.FC<
   const onCrossPress = () => {
     onPopScreen();
   };
+
+  // side effects
+  React.useEffect(() => {
+    const backHandler = BackHandler.addEventListener(
+      'hardwareBackPress',
+      () => {
+        onPopScreen();
+        return true;
+      }
+    );
+    return () => backHandler.remove();
+  }, [onPopScreen]);
 
   return (
     <View
@@ -77,6 +99,7 @@ export const AddProductScreen: React.FC<
         <ScrollView
           contentContainerStyle={[globalStyles.gap24]}
           keyboardShouldPersistTaps={'handled'}
+          keyboardDismissMode="interactive"
         >
           {currentScreen !== AddProductScreenEnum.PREVIEW_SCREEN &&
             currentScreen !== AddProductScreenEnum.OTHER_DETAILS && (
@@ -95,13 +118,29 @@ export const AddProductScreen: React.FC<
             <ProductPreviewSection />
           )}
           {currentScreen === AddProductScreenEnum.OTHER_DETAILS && (
-            <OtherDetailsSection />
+            <OtherDetailsSection onAssignCfaBtnPress={onOpenCfaAssignModal} />
           )}
         </ScrollView>
         <Footer onUpdateCurrentScreen={onUpdateCurrentScreen} />
       </View>
       <AddProductMediaModal ref={addProductModalRef} />
       <CategorySelectionModal ref={categorySelectionModalRef} />
+      <CustomerCFAsDivisionSelectionModal
+        ref={customerCFAsSelectionModalRef}
+        onBackdropPress={() => customerCFAsSelectionModalRef.current?.close()}
+        onClose={() => customerCFAsSelectionModalRef.current?.close()}
+        onPreviewButtonPress={(selectedItems) => {
+          customerCFAsSelectionModalRef.current?.close();
+          // @ts-ignore
+          navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
+            screen: ZONOAPPROUTES.CUSTOMER_CFA_PREVIEW_SCREEN,
+            params: {
+              data: selectedItems,
+              isFromAddProduct: true,
+            },
+          });
+        }}
+      />
     </View>
   );
 };

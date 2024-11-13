@@ -89,7 +89,7 @@ const AddProductProvider = ({ children }: AddProductProviderProps) => {
   const [banners, setBanners] = React.useState<string[]>([]);
   const [isLoading, setIsLoading] = React.useState<boolean>(false);
   const [currentScreen, setCurrentScreen] =
-    React.useState<AddProductScreenEnum>(AddProductScreenEnum.OTHER_DETAILS);
+    React.useState<AddProductScreenEnum>(AddProductScreenEnum.UPLOAD_MEDIA);
   const [navigationStack, setNavigationStack] = React.useState<
     AddProductScreenEnum[]
   >([]);
@@ -124,7 +124,6 @@ const AddProductProvider = ({ children }: AddProductProviderProps) => {
     setCurrentScreen(AddProductScreenEnum.UPLOAD_MEDIA);
     setIsLoading(false);
   }, []);
-
   return (
     <AddProductContext.Provider
       value={{
@@ -173,4 +172,5 @@ export {
   AddProductScreenEnum,
   useAddProductContext,
   withAddProductProvider,
+  AddProductProvider,
 };

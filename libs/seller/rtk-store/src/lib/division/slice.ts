@@ -1,6 +1,6 @@
 import { PayloadAction, createSelector, createSlice } from '@reduxjs/toolkit';
 import { RootState } from '../root';
-import { DivisionResponse } from './model';
+import { DivisionResponse, ISelectedCfaWithDivisions } from './model';
 import { DivisionDaum, Location } from '../cfa';
 import { CustomerSearchCFA } from '../customers';
 
@@ -8,16 +8,7 @@ export const DIVISION_FEATURE_KEY = 'divisionData';
 
 export interface DivisionDataState {
   divisionListData: DivisionResponse;
-  selectedCfaWithDivisions: {
-    id: string;
-    supplierName: string;
-    fulfillmentLocationCode: string;
-    division: {
-      id: string;
-      name: string;
-      code: string;
-    }[];
-  }[];
+  selectedCfaWithDivisions: ISelectedCfaWithDivisions[];
   showDivisionDataIds: string[];
 }
 

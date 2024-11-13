@@ -8,6 +8,8 @@ import {
 import React from 'react';
 import { Image, StyleSheet, Text, View } from 'react-native';
 import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
+import { OtherDetailPreviewSection } from './other-detail-preview-section';
+import { CfaPreviewSection } from './cfa-preview-section';
 
 export const ProductPreviewSection = () => {
   const ref = React.useRef<ICarouselInstance>(null);
@@ -19,133 +21,142 @@ export const ProductPreviewSection = () => {
     height: 174,
   } as const;
   return (
-    <View
-      style={[
-        globalStyles.gap24,
-        globalStyles.pH16,
-        globalStyles.pB16,
-        {
-          backgroundColor: colors['lightTheme'].white,
-        },
-      ]}
-    >
-      <View style={globalStyles.alCentJcCenter}>
-        <View
-          style={[globalStyles.mV14, globalStyles.alCentJcCenter, baseOptions]}
-        >
-          <Carousel
-            {...baseOptions}
-            ref={ref}
-            loop={true}
-            style={[globalStyles.width100]}
-            autoPlay={false}
-            data={images}
-            pagingEnabled={true}
-            //   onScrollBegin={onScrollBegin}
-            onSnapToItem={(index) => setCurrentImageIndex(index)}
-            renderItem={({ item, index }) => {
-              return (
-                <Image
-                  key={index}
-                  source={{ uri: item.path }}
-                  style={{
-                    height: '100%',
-                    width: '100%',
-                  }}
-                />
-              );
-            }}
-          />
-
-          <View style={[defaultStyles.pagination]}>
-            {Array(images.length > 5 ? 5 : images.length)
-              .fill(0)
-              .map((_: any, index: React.Key) => {
-                const isActive = index === currentImageIndex % 5;
-                return (
-                  <View
-                    key={index}
-                    style={[
-                      defaultStyles.dot,
-                      isActive && defaultStyles.activeDot,
-                      { opacity: isActive ? 1 : 0.8 },
-                    ]}
-                  />
-                );
-              })}
-          </View>
-        </View>
-      </View>
-      {!!product.category?.length && (
-        <View
-          style={[
-            globalStyles.gap12,
-            globalStyles.flexWrap,
-            globalStyles.flexRow,
-          ]}
-        >
-          {product.category.map((item) => {
-            const categoryName =
-              item?.categoryHeirarchy?.split('-')?.at(-1) || '';
-            const bg = getBackgroundColor(categoryName);
-            return (
-              <Tag
-                text={categoryName}
-                textColor="#00000099"
-                backgroundColor={bg}
-              />
-            );
-          })}
-        </View>
-      )}
-      <View>
-        <Text
-          style={[
-            globalStyles.ttHovesDemiBold20,
-            {
-              color: colors['lightTheme'].primaryTextBlack,
-              letterSpacing: -0.2,
-            },
-          ]}
-        >
-          {product.title}
-        </Text>
-      </View>
-      <Text
+    <View style={[globalStyles.gap24, globalStyles.mB24]}>
+      <View
         style={[
-          globalStyles.ttHovesDemiBold18,
+          globalStyles.gap24,
+          globalStyles.pH16,
+          globalStyles.pB16,
           {
-            color: colors['lightTheme'].primaryTextBlack,
-            letterSpacing: -0.18,
+            backgroundColor: colors['lightTheme'].white,
           },
         ]}
       >
-        {`Price: ₹${product.price}`}
-      </Text>
-      <View style={globalStyles.gap12}>
+        <View style={globalStyles.alCentJcCenter}>
+          <View
+            style={[
+              globalStyles.mV14,
+              globalStyles.alCentJcCenter,
+              baseOptions,
+            ]}
+          >
+            <Carousel
+              {...baseOptions}
+              ref={ref}
+              loop={true}
+              style={[globalStyles.width100]}
+              autoPlay={false}
+              data={images}
+              pagingEnabled={true}
+              //   onScrollBegin={onScrollBegin}
+              onSnapToItem={(index) => setCurrentImageIndex(index)}
+              renderItem={({ item, index }) => {
+                return (
+                  <Image
+                    key={index}
+                    source={{ uri: item.path }}
+                    style={{
+                      height: '100%',
+                      width: '100%',
+                    }}
+                  />
+                );
+              }}
+            />
+
+            <View style={[defaultStyles.pagination]}>
+              {Array(images.length > 5 ? 5 : images.length)
+                .fill(0)
+                .map((_: any, index: React.Key) => {
+                  const isActive = index === currentImageIndex % 5;
+                  return (
+                    <View
+                      key={index}
+                      style={[
+                        defaultStyles.dot,
+                        isActive && defaultStyles.activeDot,
+                        { opacity: isActive ? 1 : 0.8 },
+                      ]}
+                    />
+                  );
+                })}
+            </View>
+          </View>
+        </View>
+        {!!product.category?.length && (
+          <View
+            style={[
+              globalStyles.gap12,
+              globalStyles.flexWrap,
+              globalStyles.flexRow,
+            ]}
+          >
+            {product.category.map((item) => {
+              const categoryName =
+                item?.categoryHeirarchy?.split('-')?.at(-1) || '';
+              const bg = getBackgroundColor(categoryName);
+              return (
+                <Tag
+                  text={categoryName}
+                  textColor="#00000099"
+                  backgroundColor={bg}
+                />
+              );
+            })}
+          </View>
+        )}
+        <View>
+          <Text
+            style={[
+              globalStyles.ttHovesDemiBold20,
+              {
+                color: colors['lightTheme'].primaryTextBlack,
+                letterSpacing: -0.2,
+              },
+            ]}
+          >
+            {product.title}
+          </Text>
+        </View>
         <Text
           style={[
-            globalStyles.ttHovesDemiBold10,
+            globalStyles.ttHovesDemiBold18,
             {
               color: colors['lightTheme'].primaryTextBlack,
-              letterSpacing: 1.2,
+              letterSpacing: -0.18,
             },
           ]}
         >
-          DESCRIPTION
+          {`Price: ₹${product.price}`}
         </Text>
-        <Text
-          style={[
-            globalStyles.ttHovesRegular14,
-            {
-              color: colors['lightTheme'].primaryTextBlack,
-              letterSpacing: -0.14,
-            },
-          ]}
-        >
-          {product.description}
-        </Text>
+        <View style={globalStyles.gap12}>
+          <Text
+            style={[
+              globalStyles.ttHovesDemiBold10,
+              {
+                color: colors['lightTheme'].primaryTextBlack,
+                letterSpacing: 1.2,
+              },
+            ]}
+          >
+            DESCRIPTION
+          </Text>
+          <Text
+            style={[
+              globalStyles.ttHovesRegular14,
+              {
+                color: colors['lightTheme'].primaryTextBlack,
+                letterSpacing: -0.14,
+              },
+            ]}
+          >
+            {product.description}
+          </Text>
+        </View>
       </View>
+      {/* other details */}
+      <OtherDetailPreviewSection />
+      <CfaPreviewSection />
     </View>
   );
 };

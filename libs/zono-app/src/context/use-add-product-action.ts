@@ -4,7 +4,9 @@ import {
   dispatch,
   ErrorVariants,
   getCurrentChannel,
+  getSelectedCfaWithDivisions,
   getWorkspaceId,
+  ISelectedCfaWithDivisions,
   showToast,
   useAppSelector,
   usePostProductDetailsMutation,
@@ -20,6 +22,7 @@ import {
   AddProductScreenEnum,
   useAddProductContext,
 } from './add-product-context';
+import { IDivisionCFA } from '../types';
 
 const defaultProductVariant = {
   name: '',
@@ -84,6 +87,7 @@ const defaultProductBody = {
     },
   ],
   categories: [],
+  divisionCFACodes: [],
   // divisionCFACodes: [
   //   {
   //     divisionCode: 'Division 69',
@@ -96,6 +100,8 @@ export const useAddProductAction = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const channel = useAppSelector(getCurrentChannel);
   const { id: channelId, customerId, sellerWorkspaceId } = channel || {};
+  const selectedCfaWithDivisions = useAppSelector(getSelectedCfaWithDivisions);
+
   const {
     images,
     product,
@@ -103,6 +109,7 @@ export const useAddProductAction = () => {
     currentScreen,
     onPushScreen,
     setIsLoading,
+    resetFormData,
   } = useAddProductContext();
   //api
   const [uploadDocument] = useUploadWorkspaceDocumentsMutation();
@@ -154,6 +161,20 @@ export const useAddProductAction = () => {
           return categoryMap;
         }, {});
     });
+  };
+  const getDivisionCfaCodes = (
+    cfaWithDivision: ISelectedCfaWithDivisions[]
+  ) => {
+    const divisionCfaCodes: IDivisionCFA[] =
+      cfaWithDivision?.flatMap((item) =>
+        item.division.map((div) => ({
+          cfaCode: item?.fulfillmentLocationCode,
+          divisionCode: div?.code,
+          isActive: true,
+        }))
+      ) || [];
+
+    return divisionCfaCodes;
   };
   const activity = {
     type: 'upload',
@@ -249,7 +270,6 @@ export const useAddProductAction = () => {
   React.useEffect(() => {
     if (createProductResponse.isSuccess) {
       setIsLoading(false);
-      navigation.navigate(ZONOAPPROUTES.PRICE_LIST_SEARCH_SCREEN);
       dispatch(
         showToast({
           canDisplay: true,
@@ -258,8 +278,11 @@ export const useAddProductAction = () => {
           responseStatus: 'Success!',
         })
       );
+      resetFormData();
+      navigation.navigate(ZONOAPPROUTES.PRICE_LIST_SEARCH_SCREEN);
     }
     if (createProductResponse.isError) {
+      resetFormData();
       setIsLoading(false);
       navigation.navigate(ZONOAPPROUTES.PRICE_LIST_SEARCH_SCREEN);
       dispatch(
@@ -276,10 +299,15 @@ export const useAddProductAction = () => {
   const onButtonPress = () => {
     if (currentScreen === AddProductScreenEnum.UPLOAD_MEDIA && images.length) {
       parseImage();
+      return;
     }
 
-    if (currentScreen === AddProductScreenEnum.PRODUCT_INFO) {
+    if (
+      currentScreen === AddProductScreenEnum.PRODUCT_INFO ||
+      currentScreen === AddProductScreenEnum.OTHER_DETAILS
+    ) {
       onPushScreen(AddProductScreenEnum.PREVIEW_SCREEN);
+      return;
     }
 
     if (currentScreen === AddProductScreenEnum.PREVIEW_SCREEN) {
@@ -290,6 +318,18 @@ export const useAddProductAction = () => {
       defaultProductVariant.shortName = product.title;
       defaultProductVariant.shortDescription = product.description;
       defaultProductVariant.MRP = Number(product.price);
+      defaultProductVariant.minOrderQty = product.minOrderQty
+        ? Number(product.minOrderQty)
+        : 1;
+      defaultProductVariant.maxOrderQty = product.maxOrderQty
+        ? Number(product.maxOrderQty)
+        : 10;
+      defaultProductVariant.packSize = product.packSize
+        ? Number(product.packSize)
+        : 1;
+      defaultProductVariant.qtyMultiplier = product.qtyMultiplier
+        ? Number(product.qtyMultiplier)
+        : 1;
 
       // Todo
       defaultProductVariant.assets = images.map((img, index) => ({
@@ -305,20 +345,29 @@ export const useAddProductAction = () => {
       defaultProductBody.parentSku = product.sku;
       defaultProductBody.name = product.title;
       const categoryPayload = getCategoryPayload(product.category);
-      console.log('categoryPayload  => ', categoryPayload);
-      defaultProductBody.categories = categoryPayload;
+      const divisionCFACodesPayload = getDivisionCfaCodes(
+        selectedCfaWithDivisions
+      );
 
-      uploadFilesToS3().then(() => {
-        console.log('s3 response');
-        createProduct({
-          workspaceId: sellerWorkspaceId || '',
-          // workspaceId: '6f3c81f1-13a3-4e0f-bfde-a2b71f2636bf',
-          body: {
-            ...defaultProductBody,
-            productVariants: [defaultProductVariant],
-          },
+      defaultProductBody.categories = categoryPayload;
+      defaultProductBody.divisionCFACodes = divisionCFACodesPayload;
+
+      uploadFilesToS3()
+        .then(() => {
+          console.log('s3 response');
+          createProduct({
+            workspaceId: sellerWorkspaceId || '',
+            // workspaceId: '6f3c81f1-13a3-4e0f-bfde-a2b71f2636bf',
+            body: {
+              ...defaultProductBody,
+              productVariants: [defaultProductVariant],
+            },
+          });
+        })
+        .catch((e) => {
+          console.log('uploadFilesToS3 error  => ', e);
         });
-      });
+      return;
     }
   };
   return { onButtonPress };

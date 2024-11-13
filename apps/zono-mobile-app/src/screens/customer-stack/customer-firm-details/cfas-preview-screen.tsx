@@ -34,17 +34,13 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { isEmpty, isNull, isUndefined } from 'lodash';
 import moment from 'moment';
-
-interface CustomerCFAsPreviewScreenProps {
-  navigation: any;
-  route: any;
-}
+import { CustomerStackNavProps } from '../../../navigation';
 
 export const CustomerCFAsPreviewScreen: React.FC<
-  CustomerCFAsPreviewScreenProps
+  CustomerStackNavProps<'CustomerCFAsPreviewScreen'>
 > = ({ navigation, route }) => {
   //@ts-ignore
-  const { data } = route.params;
+  const { data, isFromAddProduct } = route.params ?? {};
   const [allCFAsDivisionData, setAllCFAsDivisionData] = useState<Location[]>(
     []
   );
@@ -110,6 +106,14 @@ export const CustomerCFAsPreviewScreen: React.FC<
 
   const onAddCFAsPress = () => {
     setIsLoading(true);
+
+    if (isFromAddProduct) {
+      // @ts-ignore
+      navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
+        screen: ZONOAPPROUTES.ADD_PRODUCT_SCREEN,
+      });
+      return;
+    }
     const newCfaData = selectedCfaDivisions.map((cfa) => ({
       cfaCode: cfa.fulfillmentLocationCode,
       divisionCodes: cfa.division
@@ -201,9 +205,16 @@ export const CustomerCFAsPreviewScreen: React.FC<
     }
 
     dispatch(updateAllSelectedItem({}));
-    navigation.navigate(ZONOAPPROUTES.CUSTOMER_FIRM_DETAILS_SCREEN, {
-      initialPage: 2,
-    });
+    if (isFromAddProduct) {
+      // @ts-ignore
+      navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
+        screen: ZONOAPPROUTES.ADD_PRODUCT_SCREEN,
+      });
+    } else {
+      navigation.navigate(ZONOAPPROUTES.CUSTOMER_FIRM_DETAILS_SCREEN, {
+        initialPage: 2,
+      });
+    }
   };
 
   return (

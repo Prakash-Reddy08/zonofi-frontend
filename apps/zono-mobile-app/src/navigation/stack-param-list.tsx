@@ -702,7 +702,7 @@ export type CustomerStackParamList = {
     headerText: string;
     navigationScreen: string;
   };
-  CustomerCFAsPreviewScreen: { data: any };
+  CustomerCFAsPreviewScreen: { data: any; isFromAddProduct: boolean };
 };
 
 /**
