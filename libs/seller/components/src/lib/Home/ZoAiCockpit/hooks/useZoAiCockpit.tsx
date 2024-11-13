@@ -30,21 +30,32 @@ export const useZoAiCockpit = ({
   );
   const workspaceId = useAppSelector(getWorkspaceId);
   const userId = useAppSelector(getUserData).id;
-  // const [isLoading, setIsLoading] = useState(false);
   const [openManageCockpit, setOpenManageCockpit] = useState(false);
+  const [filtersOpen, setFiltersOpen] = useState(false);
 
   const {
     appliedFiltersData,
     fetchDashboardFiltersApi,
     dashboardFiltersData,
     updateDashboardFiltersApi,
+    filtersEdit, 
+    setFiltersEdit
   } = useFilters({ filterType: DashboardFilterTypeEnum.ZOAI_COCKPIT });
 
+  useEffect(() => {
+    if (appliedFiltersData?.length > 0) {
+     setFiltersOpen(true)
+    }
+ },[appliedFiltersData])
+
+
   const fetchKpiListApi = () => {
-    // setIsLoading(true);
-    fetchKpiList({
-      sellerWorkspaceId: workspaceId,
-    });
+    setTimeout(() => {
+      fetchKpiList({
+        sellerWorkspaceId: workspaceId,
+      });
+    },5000)
+
   };
 
   useEffect(() => {
@@ -72,6 +83,14 @@ export const useZoAiCockpit = ({
   };
 
   const response = useMemo(async () => {
+    let filteredData = {};
+    appliedFiltersData
+      ?.filter((x) => x?.options?.length > 0)
+      ?.forEach((y) => {
+        filteredData = {...filteredData, [y?.name]: y?.options }
+      
+      });
+  
     const getKpiDetails = async (kpiId: string) => {
       return await fetchKpiDetails({
         sellerWorkspaceId: workspaceId,
@@ -84,6 +103,9 @@ export const useZoAiCockpit = ({
             .format('YYYY-MM-DD')
             .toString(),
           isCompare: compare,
+          filters: {
+            ...filteredData
+          }
         },
       })
         .unwrap()
@@ -96,15 +118,15 @@ export const useZoAiCockpit = ({
     const hexToRgba = (hexColor) => {
       hexColor = hexColor?.replace('#', '');
 
-      const r = parseInt(hexColor.substring(0, 2), 16);
-      const g = parseInt(hexColor.substring(2, 4), 16);
-      const b = parseInt(hexColor.substring(4, 6), 16);
+      const r = parseInt(hexColor?.substring(0, 2), 16);
+      const g = parseInt(hexColor?.substring(2, 4), 16);
+      const b = parseInt(hexColor?.substring(4, 6), 16);
       const o = 0.5;
 
       return `rgba(${r}, ${g}, ${b},${o})`;
     };
 
-    if (kpiListResponse?.isSuccess && kpiListResponse?.data) {
+    if (kpiListResponse?.isSuccess) {
       const colorCodes = [
         '#FDF7BC',
         '#CDFAE4',
@@ -120,13 +142,10 @@ export const useZoAiCockpit = ({
         ?.filter((y) => y?.pinned)
         ?.map(async (x) => {
           const data = await getKpiDetails(x?.kpi_id);
-          console.log('resolvedData44', data);
           return data;
         });
       const resolvedData = await Promise.all(kpiListData);
-      // setIsLoading(false);
-      console.log('resolvedData', resolvedData);
-      return resolvedData?.map((item, index) => ({
+      return resolvedData?.slice(0, 8)?.map((item, index) => ({
         ...item,
         color_code: hexToRgba(colorCodes?.[index]),
         isAbs: item?.comparision_percent
@@ -134,12 +153,10 @@ export const useZoAiCockpit = ({
           : false,
       }));
     } else {
-      if (kpiListResponse?.isError || kpiDetailsResponse?.isError) {
-        // setIsLoading(false);
-      }
       return [];
     }
-  }, [kpiListResponse]);
+  }, [kpiListResponse, selectedDate, appliedFiltersData]);
+
 
   const isLoading = useMemo(() => {
     return (
@@ -166,5 +183,8 @@ export const useZoAiCockpit = ({
     fetchDashboardFiltersApi,
     dashboardFiltersData,
     updateDashboardFiltersApi,
+    filtersEdit, 
+    setFiltersEdit,
+    filtersOpen, 
   };
 };

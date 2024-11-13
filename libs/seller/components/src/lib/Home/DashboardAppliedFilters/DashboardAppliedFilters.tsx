@@ -17,6 +17,7 @@ interface DashboardAppliedFiltersFiltersProps {
   fetchDashboardFiltersApi: (dashboardFilterEnum: DashboardFilterEnum) => void;
   dashboardFiltersData: DashboardFilterData[];
   updateDashboardFiltersApi: (data: DashboardAppliedFilter) => void;
+  filtersEdit: boolean;
 }
 
 export const DashboardAppliedFilters: React.FC<
@@ -26,6 +27,7 @@ export const DashboardAppliedFilters: React.FC<
   fetchDashboardFiltersApi,
   dashboardFiltersData,
   updateDashboardFiltersApi,
+  filtersEdit
 }) => {
   const { theme } = useContext(ThemeContext);
   const {
@@ -50,22 +52,36 @@ export const DashboardAppliedFilters: React.FC<
   const getDashBoardFilterBy = (
     segmentAnalysis: DashboardAppliedFiltersEnum
   ) => {
+    const options = getAppliedSegmentData(segmentAnalysis)?.options;
     return (
       <div className="dashboard-filters-by">
         <div className="top-container">
-          <div className='top-container-list'>
-          {getAppliedSegmentData(segmentAnalysis)?.options?.map((option) => (
-            <div className="top-container-item">
-              <div
-                className="top-container-item-text"
-                style={theme.fontConfig.regular}
-              >
-                {option}
+          <div className="top-container-list">
+            {options?.map((option) => (
+              <div className="top-container-item">
+                <div
+                  className="top-container-item-text"
+                  style={theme.fontConfig.regular}
+                >
+                  {option?.length > 14 ? `${option?.slice(0, 14)}...` : option}
+                </div>
+                <div
+                  className="top-container-item-cross"
+                  style={theme.fontConfig.regular}
+                  onClick={() => {
+                    const newOptions = options?.filter((y) => y !== option);
+                    updateDashboardFiltersApi({
+                      name: segmentAnalysis,
+                      options: newOptions,
+                    });
+                  }}
+                >
+                  ⛌
+                </div>
               </div>
-            </div>
-          ))}
+            ))}
           </div>
-     
+
           <input
             ref={inputRef}
             value={segmentInput}
@@ -85,24 +101,28 @@ export const DashboardAppliedFilters: React.FC<
             {getFilterHeaderText(segmentAnalysis)}
           </div>
           <div className="content-container-list">
-            {selectedSegmentList?.map((x) => (
-              <div
-                className="content-container-list-item"
-                onClick={() => {
-                  updateDashboardFiltersApi({
-                    name: segmentAnalysis,
-                    options: [x?.id],
-                  });
-                }}
-              >
+            {selectedSegmentList
+              ?.filter((y) => !options?.includes(y?.id))
+              ?.map((x) => (
                 <div
-                  className="content-container-list-item-text"
-                  style={theme.fontConfig.regular}
+                  className="content-container-list-item"
+                  onClick={() => {
+                    updateDashboardFiltersApi({
+                      name: segmentAnalysis,
+                      options: [...options, x?.id],
+                    });
+                  }}
                 >
-                  {x?.name}
+                  <div
+                    className="content-container-list-item-text"
+                    style={theme.fontConfig.regular}
+                  >
+                    {x?.name?.length > 17
+                      ? `${x?.name?.slice(0, 17)}...`
+                      : x?.name}
+                  </div>
                 </div>
-              </div>
-            ))}
+              ))}
           </div>
         </div>
       </div>
@@ -149,7 +169,10 @@ export const DashboardAppliedFilters: React.FC<
   };
 
   return (
-    <div className="dashboard-applied-filters-root">
+    <div
+      className="dashboard-applied-filters-root"
+      style={{ borderColor: filtersEdit ? '#32A7E8' : '#F1F2F4' }}
+    >
       {appliedFiltersList?.map((item) => (
         <div className="dashboard-applied-filter-item">
           <div
@@ -173,33 +196,35 @@ export const DashboardAppliedFilters: React.FC<
           ))}
         </div>
       ))}
-      <CustomPopUp
-        popupRef={popupRef}
-        icon={
-          <input
-            ref={inputRef}
-            value={textInput}
-            onChange={(e) => {
-              setTextInput(e.target.value);
-            }}
-            style={theme.fontConfig.regular}
-            placeholder={isAppliedFilters ? '' : 'No Filters'}
-            className="dashboard-applied-filter-input"
-          />
-        }
-        open={openFilters}
-        event="click"
-        onOpen={() => setOpenFilters(true)}
-        onClose={() => {
-          setSelectedFilter(undefined);
-          setOpenFilters(false);
-        }}
-        arrow={false}
-        color={theme.primary}
-        position={['bottom center']}
-        containerStyles={{ borderRadius: 10 }}
-        content={renderFiltersList()}
-      />
+      {filtersEdit && (
+        <CustomPopUp
+          popupRef={popupRef}
+          icon={
+            <input
+              ref={inputRef}
+              value={textInput}
+              onChange={(e) => {
+                setTextInput(e.target.value);
+              }}
+              style={theme.fontConfig.regular}
+              placeholder={isAppliedFilters ? '' : 'No Filters'}
+              className="dashboard-applied-filter-input"
+            />
+          }
+          open={openFilters}
+          event="click"
+          onOpen={() => setOpenFilters(true)}
+          onClose={() => {
+            setSelectedFilter(undefined);
+            setOpenFilters(false);
+          }}
+          arrow={false}
+          color={theme.primary}
+          position={['bottom center']}
+          containerStyles={{ borderRadius: 10 }}
+          content={renderFiltersList()}
+        />
+      )}
     </div>
   );
 };

@@ -26,7 +26,7 @@ export const useDashboardAppliedFilters = ({
   const popupRef = useRef(null);
   const [openFilters, setOpenFilters] = useState(false);
   const [selectedFilter, setSelectedFilter] = useState<
-     DashboardAppliedFiltersEnum | undefined
+    DashboardAppliedFiltersEnum | undefined
   >();
   const [dashboardFiltersList, setDashboardFiltersList] = useState<
     filterItem[]
@@ -118,23 +118,22 @@ export const useDashboardAppliedFilters = ({
     }
   }, [segmentInput]);
 
-
   const getFilterHeaderText = (name: DashboardAppliedFiltersEnum) => {
     switch (selectedFilter) {
-        case DashboardAppliedFiltersEnum.CATEGORY:
-          return 'Categories'
-        case DashboardAppliedFiltersEnum.PRODUCT:
-          return 'Products'
-        case DashboardAppliedFiltersEnum.STATE:
-          return 'States'
-        case DashboardAppliedFiltersEnum.DISTRICT:
-          return 'Districts'
-        case DashboardAppliedFiltersEnum.PINCODE:
-          return 'Pincodes'
-        default:
-          return ''
-      }
-  }
+      case DashboardAppliedFiltersEnum.CATEGORY:
+        return 'Categories';
+      case DashboardAppliedFiltersEnum.PRODUCT:
+        return 'Products';
+      case DashboardAppliedFiltersEnum.STATE:
+        return 'States';
+      case DashboardAppliedFiltersEnum.DISTRICT:
+        return 'Districts';
+      case DashboardAppliedFiltersEnum.PINCODE:
+        return 'Pincodes';
+      default:
+        return '';
+    }
+  };
 
   const selectedSegmentList =
     dashboardFiltersSearchList?.length > 0
@@ -157,6 +156,6 @@ export const useDashboardAppliedFilters = ({
     segmentInput,
     setSegmentInput,
     selectedSegmentList,
-    getFilterHeaderText
+    getFilterHeaderText,
   };
 };

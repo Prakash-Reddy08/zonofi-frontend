@@ -28,6 +28,7 @@ export const useBusinessMetrics = ({
   const [fetchTotalOutstanding, totalOutstandingResponse] =
     useBusinessSummaryReportMutation();
   const [filtersOpen, setFiltersOpen] = useState(false);
+
   const workspaceId = useAppSelector(getWorkspaceId);
 
   const {
@@ -35,12 +36,32 @@ export const useBusinessMetrics = ({
     fetchDashboardFiltersApi,
     dashboardFiltersData,
     updateDashboardFiltersApi,
-  } = useFilters({ filterType: DashboardFilterTypeEnum.BUSINESS_SUMMARY });
+    filtersEdit,
+    setFiltersEdit,
+  } = useFilters({
+    filterType: DashboardFilterTypeEnum.BUSINESS_SUMMARY,
+  });
+
+  useEffect(() => {
+    if (appliedFiltersData?.length > 0) {
+      setFiltersOpen(true);
+    }
+  }, [appliedFiltersData]);
+
+  
 
   const fetchBusinessReportApi = (
     fetchBusinessReport,
     reportType: BusinessMetricsEnum
   ) => {
+    let filteredData = {};
+    appliedFiltersData
+      ?.filter((x) => x?.options?.length > 0)
+      ?.forEach((y) => {
+        filteredData = {...filteredData, [y?.name]: y?.options }
+      
+      });
+  
     fetchBusinessReport({
       startDate: moment(selectedDate?.dateTime?.startDate)
         .format('YYYY-MM-DD')
@@ -51,6 +72,9 @@ export const useBusinessMetrics = ({
       sellerWorkspaceId: workspaceId,
       compare: compare,
       report: reportType,
+      filters: {
+        ...filteredData,
+      },
     });
   };
 
@@ -71,7 +95,7 @@ export const useBusinessMetrics = ({
       fetchTotalOutstanding,
       BusinessMetricsEnum.TOTAL_OUTSTANDING
     );
-  }, [selectedDate]);
+  }, [selectedDate, appliedFiltersData]);
 
   const businesMetricsData = [
     {
@@ -110,7 +134,8 @@ export const useBusinessMetrics = ({
     fetchDashboardFiltersApi: fetchDashboardFiltersApi,
     dashboardFiltersData: dashboardFiltersData,
     updateDashboardFiltersApi: updateDashboardFiltersApi,
-    filtersOpen, 
-    setFiltersOpen
+    filtersOpen,
+    filtersEdit,
+    setFiltersEdit,
   };
 };

@@ -29,6 +29,7 @@ export const useFilters = ({
   const [appliedFiltersData, setAppliedFiltersData] = useState<
     DashboardAppliedFilter[]
   >([]);
+  const [filtersEdit, setFiltersEdit] = useState(false);
 
   const workspaceId = useAppSelector(getWorkspaceId);
 
@@ -54,11 +55,6 @@ export const useFilters = ({
       type: filterType,
     });
   };
-
-  useEffect(() => {
-    fetchAppliedFiltersApi();
-  }, []);
-
   const fetchDashboardFiltersApi = (
     dashboardFilterEnum: DashboardFilterEnum
   ) => {
@@ -68,6 +64,12 @@ export const useFilters = ({
     });
   };
 
+  useEffect(() => {
+    fetchAppliedFiltersApi();
+  }, []);
+
+
+
   const updateDashboardFiltersApi = (data: DashboardAppliedFilter) => {
     const isIncluded = appliedFiltersData?.some((x) => x?.name === data?.name);
     let allData: DashboardAppliedFilter[] = [];
@@ -76,7 +78,7 @@ export const useFilters = ({
         if (item.name === data?.name) {
           return {
             ...item,
-            options: [...item.options, ...data.options],
+            options: data.options,
           };
         } else {
           return item;
@@ -110,5 +112,7 @@ export const useFilters = ({
     fetchDashboardFiltersApi: fetchDashboardFiltersApi,
     dashboardFiltersData: dashboardFiltersResponse.data?.data,
     updateDashboardFiltersApi: updateDashboardFiltersApi,
+    filtersEdit, 
+    setFiltersEdit
   };
 };

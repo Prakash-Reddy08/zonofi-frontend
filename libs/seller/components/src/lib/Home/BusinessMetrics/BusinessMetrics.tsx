@@ -32,7 +32,8 @@ export const BusinessMetrics: React.FC<BusinessMetricsProps> = ({
     dashboardFiltersData,
     updateDashboardFiltersApi,
     filtersOpen,
-    setFiltersOpen,
+    filtersEdit,
+    setFiltersEdit
   } = useBusinessMetrics({
     selectedDate,
     compare,
@@ -93,10 +94,10 @@ export const BusinessMetrics: React.FC<BusinessMetricsProps> = ({
 
           <div
             className={
-              filtersOpen ? 'filter-selection-active' : 'filter-selection'
+              filtersEdit ? 'filter-selection-active' : 'filter-selection'
             }
             onClick={() => {
-              setFiltersOpen(!filtersOpen);
+              setFiltersEdit(!filtersEdit)
             }}
           >
             <CustomSvg
@@ -116,15 +117,15 @@ export const BusinessMetrics: React.FC<BusinessMetricsProps> = ({
           </div>
         </div>
       </div>
-      {filtersOpen && (
+      {(filtersOpen || filtersEdit) && (
         <DashboardAppliedFilters
           appliedFiltersData={appliedFiltersData}
           fetchDashboardFiltersApi={fetchDashboardFiltersApi}
           dashboardFiltersData={dashboardFiltersData}
           updateDashboardFiltersApi={updateDashboardFiltersApi}
+          filtersEdit={filtersEdit}
         />
       )}
-
       <div className="business-metrics-content">
         {businesMetricsData?.map((data, index) => (
           <BusinessMetricsCard
