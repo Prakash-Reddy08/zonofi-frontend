@@ -813,6 +813,7 @@ export type BuyerToSellerStackParamList = {
     data: ValidateGstInResponse;
   };
   ContactsToCustomerScreen: undefined;
+  SelectProductScreen: undefined;
 };
 
 /**

@@ -7,6 +7,7 @@ import {
   MediaFile,
   Strings,
   TopHeader,
+  ZONOAPPROUTES,
   colors,
   globalStyles,
 } from '@zonofi/zono-app';
@@ -59,10 +60,17 @@ export const CreateCampaignScreen: React.FC<
           type: ErrorVariants.DANGER,
           message: Strings.SOMETHING_WENT_WRONG,
           canDisplay: true,
-          responseStatus: 'error',
+          responseStatus: 'Error',
         })
       );
     }
+  };
+
+  const onSelectProductPress = () => {
+    //@ts-ignore
+    navigation.navigate(ZONOAPPROUTES.BUYER_TO_SELLER_STACK, {
+      screen: ZONOAPPROUTES.SELECT_PRODUCT_SCREEN,
+    });
   };
 
   return (
@@ -98,7 +106,7 @@ export const CreateCampaignScreen: React.FC<
         ]}
       >
         <GradientButton
-          onPress={() => {}}
+          onPress={onSelectProductPress}
           text={Strings.SELECT_PRODUCTS}
           gradientColor={Object.values(colors.lightTheme.secondaryGradient)}
           disabled={false}

@@ -5,6 +5,7 @@ import {
   BeginCampaignScreen,
   ContactsToCustomerScreen,
   CreateCampaignScreen,
+  SelectProductScreen,
   ValidateGSTINDetailsScreen,
 } from '../screens';
 
@@ -28,6 +29,10 @@ export const BuyerToSellerStack: React.FC<BuyerToSellerStackParamList> = () => {
       <Stack.Screen
         name={ZONOAPPROUTES.CREATE_CAMPAIGN__SCREEN}
         component={CreateCampaignScreen}
+      />
+      <Stack.Screen
+        name={ZONOAPPROUTES.SELECT_PRODUCT_SCREEN}
+        component={SelectProductScreen}
       />
     </Stack.Navigator>
   );
