@@ -42,7 +42,7 @@ export const ProductDetailsDrawer = ({
           zIndex: 999999,
         }}
       >
-        <ProductDetails />
+        <ProductDetails selectedId={selectedId} />
       </Drawer>
     </Modal>
   );

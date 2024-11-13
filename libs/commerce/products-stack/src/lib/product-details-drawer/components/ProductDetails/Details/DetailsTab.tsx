@@ -58,10 +58,10 @@ const DetailsTab: React.FC<DetailsTabProps> = ({ product }) => {
         </div>
       </section>
 
-      <button className="edit-button">
+      {/* <button className="edit-button">
         <span className="edit-icon">✎</span>
         Edit Product Details
-      </button>
+      </button> */}
     </div>
   );
 };
