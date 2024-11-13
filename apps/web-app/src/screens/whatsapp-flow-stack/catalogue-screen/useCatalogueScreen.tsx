@@ -577,8 +577,6 @@ export const useCatalogueScreen = () => {
     });
   }, []);
 
-  console.log('getConfigAPIResponse: ', getConfigAPIResponse);
-
   return {
     pageNo,
     btnDisabled,
