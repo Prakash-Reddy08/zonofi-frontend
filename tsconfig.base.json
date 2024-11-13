@@ -24,6 +24,9 @@
       "@zonofi/commerce-bulk-upload-stack": [
         "libs/commerce/bulk-upload-stack/src/index.ts"
       ],
+      "@zonofi/commerce-campaign-stack": [
+        "libs/commerce/campaign-stack/src/index.ts"
+      ],
       "@zonofi/commerce-cart-stack": ["libs/commerce/cart-stack/src/index.ts"],
       "@zonofi/commerce-cfa-stack": ["libs/commerce/cfa-stack/src/index.ts"],
       "@zonofi/commerce-common": ["libs/commerce/common/src/index.ts"],
@@ -176,7 +179,6 @@
       "@zonofi/zono-money-whatsapp-stack": [
         "libs/zono-money/whatsapp-stack/src/index.ts"
       ],
-      "@zonofi/commerce-campaign-stack": ["libs/commerce/campaign-stack/src/index.ts"],
       "data-hooks": ["libs/data-hooks/src/index.ts"]
     }
   },
