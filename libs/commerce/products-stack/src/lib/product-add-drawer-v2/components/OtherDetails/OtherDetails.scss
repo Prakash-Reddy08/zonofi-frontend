@@ -210,11 +210,23 @@ $font-family: 'Segoe UI', sans-serif;
   }
 
   .form-row.three-columns {
-    display: flex;
-    justify-content: flex-start;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    width: 100%;
     
     .form-field {
-      width: auto;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .input-wrapper {
+      width: 100%;
+      
+      input {
+        width: 100%;
+        min-width: 0;
+      }
     }
   }
 }
