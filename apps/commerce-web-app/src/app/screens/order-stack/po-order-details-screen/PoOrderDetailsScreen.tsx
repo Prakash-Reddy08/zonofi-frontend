@@ -48,6 +48,7 @@ import {
   DiscountType,
   getWorkspaceId,
   getSelectedPrincipalAccount,
+  useCancelOrderMutation,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate, useLocation } from 'react-router-dom';
 import LinearGradient from 'react-native-linear-gradient';
@@ -98,6 +99,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
   );
   const [downloadPoFileDetails, downloadPoFileResponse] =
     useLazyDownloadPOFileDetailsQuery();
+  const [cancelOrder, cancelOrderResponse] = useCancelOrderMutation();
 
   const [errorMessage, setErrorMessage] = useState('');
   const [toast, setToast] = useState(false);
@@ -260,6 +262,21 @@ export const PoOrderDetailsScreen: React.FC = () => {
   }
 
   const unfilteredColumnConfig = useAppSelector(getConfigByTableKey(columnKey));
+
+  const onCancelOrder = () => {
+    cancelOrder({
+      workspaceId: workspaceId,
+      sellerWorkspaceId:
+        loggedInUserType === 'distributor'
+          ? principalWorkspaceDetails?.sellerId
+          : workspaceId,
+      orderId: orderId,
+      customerId:
+        location.state?.customerId ||
+        response?.data?.customerId ||
+        selectedPrincipal?.inviteId,
+    });
+  };
 
   const columnConfig = useMemo(() => {
     if (
@@ -478,6 +495,22 @@ export const PoOrderDetailsScreen: React.FC = () => {
         btnRightText: 'Cancel',
         btnRightOnClick: () => {
           setDeletingLine(undefined);
+          setShowWarningModal(false);
+        },
+      });
+    } else if (activeModalType === 'cancelOrder') {
+      return renderWarningModal({
+        type: 'warning',
+        title: 'Warning',
+        description: 'Are you sure, you want to Cancel Order?',
+        singleBtn: false,
+        btnLeftText: 'No',
+        btnLeftOnClick: () => {
+          setShowWarningModal(false);
+        },
+        btnRightText: 'Yes',
+        btnRightOnClick: () => {
+          onCancelOrder();
           setShowWarningModal(false);
         },
       });
@@ -1267,6 +1300,12 @@ export const PoOrderDetailsScreen: React.FC = () => {
     };
   }, [response]);
 
+  useEffect(() => {
+    if (cancelOrderResponse?.isSuccess && cancelOrderResponse?.data) {
+      fetch(getPayload());
+    }
+  }, [cancelOrderResponse]);
+
   return (
     <LinearGradient
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
@@ -1275,6 +1314,10 @@ export const PoOrderDetailsScreen: React.FC = () => {
       <OrderDetailsHeader
         value={response?.data?.refOrderNumber ?? '-'}
         isDownloading={isDownLoading}
+        onCancel={() => {
+          setActiveModalType('cancelOrder');
+          setShowWarningModal(true);
+        }}
         goBack={goBack}
         invoices={response?.data?.invoiceSummary?.invoices?.map(
           (curInvoice) => ({
