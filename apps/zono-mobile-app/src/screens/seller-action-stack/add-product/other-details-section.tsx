@@ -74,20 +74,20 @@ export const OtherDetailsSection: React.FC<Props> = ({
           keyboardType: InputKeyboardType.NUMBER,
         },
       ],
-      [
-        {
-          type: 'text',
-          key: 'currentStock',
-          label: 'Current Stock',
-          keyboardType: InputKeyboardType.NUMBER,
-        },
-        {
-          type: 'text',
-          key: 'expiryDate',
-          label: 'Inventory Days',
-          keyboardType: InputKeyboardType.NUMBER,
-        },
-      ],
+    //   [
+    //     {
+    //       type: 'text',
+    //       key: 'currentStock',
+    //       label: 'Current Stock',
+    //       keyboardType: InputKeyboardType.NUMBER,
+    //     },
+    //     {
+    //       type: 'text',
+    //       key: 'expiryDate',
+    //       label: 'Inventory Days',
+    //       keyboardType: InputKeyboardType.NUMBER,
+    //     },
+    //   ],
     ];
     return items;
   }, []);

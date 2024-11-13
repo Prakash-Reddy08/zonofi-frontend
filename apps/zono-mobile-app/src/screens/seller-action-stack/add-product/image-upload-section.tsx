@@ -71,7 +71,7 @@ export const ImageUploadSection: React.FC<ImageUploadSectionProps> = ({
                 },
               ]}
             />
-            <TouchableOpacity
+            {/* <TouchableOpacity
               onPress={() => {}}
               activeOpacity={0.4}
               style={[
@@ -91,7 +91,7 @@ export const ImageUploadSection: React.FC<ImageUploadSectionProps> = ({
                 size={14}
                 color={colors['lightTheme'].white}
               />
-            </TouchableOpacity>
+            </TouchableOpacity> */}
           </View>
         ))}
       </View>

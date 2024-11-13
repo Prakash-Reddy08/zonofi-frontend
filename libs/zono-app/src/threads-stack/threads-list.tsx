@@ -55,13 +55,7 @@ export const ThreadsList: React.FC<ThreadsListProps> = ({
 
   return (
     <FlashList
-      data={
-        isLoading
-          ? Array(10)
-              .fill(0)
-              .map((_) => ({ id: Math.random() * 1e10 }))
-          : threadsData
-      }
+      data={threadsData}
       estimatedItemSize={180}
       contentContainerStyle={{
         backgroundColor: colors['lightTheme'].white,

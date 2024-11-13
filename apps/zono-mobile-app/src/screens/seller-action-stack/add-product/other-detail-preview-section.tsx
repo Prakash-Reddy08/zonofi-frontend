@@ -35,20 +35,20 @@ export const OtherDetailPreviewSection: React.FC<Props> = () => {
           name: 'Qty Multiplier',
         },
       ],
-      [
-        {
-          key: 'currentStock',
-          name: 'Current Stock',
-        },
-        {
-          key: 'expiryDate',
-          name: 'InventoryDays',
-        },
-      ],
+    //   [
+    //     {
+    //       key: 'currentStock',
+    //       name: 'Current Stock',
+    //     },
+    //     {
+    //       key: 'expiryDate',
+    //       name: 'InventoryDays',
+    //     },
+    //   ],
     ],
     []
   );
-  
+
   return (
     <View style={[globalStyles.gap16]}>
       <Text
