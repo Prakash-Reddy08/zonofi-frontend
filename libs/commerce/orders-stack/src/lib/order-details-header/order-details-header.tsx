@@ -469,7 +469,10 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
     if (
       status === OrderStatusEnum.CANCELLED ||
       status === OrderStatusEnum.BILLED ||
-      status === OrderStatusEnum.BILLED_
+      status === OrderStatusEnum.BILLED_ ||
+      status === OrderStatusEnum.DISPATCHED ||
+      status === OrderStatusEnum.DELIVERED ||
+      status === OrderStatusEnum.DELIVERED_
     ) {
       return true;
     } else if (loggedInUserType === 'distributor') {

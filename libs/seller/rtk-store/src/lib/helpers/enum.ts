@@ -81,6 +81,8 @@ export enum OrderStatusEnum {
   PARSING_FAILED = 'PARSING_FAILED',
   MAPPING_FAILED = 'MAPPING_FAILED',
   DRAFT = 'DRAFT',
+  DELIVERED = 'Delivered',
+  DELIVERED_ = 'DELIVERED'
 }
 
 export enum InvoiceStatusEnum {
