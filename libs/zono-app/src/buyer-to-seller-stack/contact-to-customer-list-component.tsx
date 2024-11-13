@@ -5,6 +5,7 @@ import {
   dispatch,
   getSelectedCustomerIds,
   getWorkspaceId,
+  showToast,
   updatedCustomerIds,
   useAppSelector,
   useBulkCustomersUploadMutation,
@@ -12,7 +13,10 @@ import {
 import { NextActionButton, Text } from '../common';
 import { colors, globalStyles } from '../styles';
 import { CustomerItemView } from './customer-item-view';
-import { Strings } from '../constants';
+import { Strings, ZONOAPPROUTES } from '../constants';
+import { useEffect } from 'react';
+import { useNavigation } from '@react-navigation/native';
+import { ErrorVariants } from '../types';
 
 interface ContactToCustomerListComponent {
   AllContactsToCustomerData: OrganizedContactsData[];
@@ -21,8 +25,10 @@ interface ContactToCustomerListComponent {
 export const ContactToCustomerListComponent: React.FC<
   ContactToCustomerListComponent
 > = ({ AllContactsToCustomerData = [] }) => {
+  const navigation = useNavigation();
   const selectedCustomerIds = useAppSelector(getSelectedCustomerIds);
   const workspaceId = useAppSelector(getWorkspaceId);
+
   const [bulkCustomersUploadApi, bulkCustomersUploadApiResponse] =
     useBulkCustomersUploadMutation();
 
@@ -44,9 +50,29 @@ export const ContactToCustomerListComponent: React.FC<
       sellerWorkspaceId: workspaceId,
       customers: filteredCustomers,
     };
-
-    // bulkCustomersUploadApi(payload);
+    bulkCustomersUploadApi(payload);
   };
+
+  useEffect(() => {
+    if (
+      bulkCustomersUploadApiResponse.isSuccess &&
+      bulkCustomersUploadApiResponse.data?.statusCode === 200
+    ) {
+      //@ts-ignore
+      navigation.navigate(ZONOAPPROUTES.BUYER_TO_SELLER_STACK, {
+        screen: ZONOAPPROUTES.CREATE_CAMPAIGN__SCREEN,
+      });
+    } else if (bulkCustomersUploadApiResponse.data?.statusCode === 400) {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: bulkCustomersUploadApiResponse.data.message,
+          responseStatus: 'WARNING',
+          type: ErrorVariants.WARNING,
+        })
+      );
+    }
+  }, [bulkCustomersUploadApiResponse]);
 
   return (
     <>
@@ -101,6 +127,7 @@ export const ContactToCustomerListComponent: React.FC<
                 : Strings.CUSTOMER
             }`}
             onNextActionPress={onAddingBulkCustomersPress}
+            showLoader={bulkCustomersUploadApiResponse.isLoading}
           />
         </View>
       )}

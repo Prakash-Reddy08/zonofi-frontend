@@ -26,7 +26,7 @@ export const NextActionButton: React.FC<NextActionButtonProps> = (props) => {
         globalStyles.pR16,
         globalStyles.borderRd12,
         globalStyles.flexRowAlCenterJcSpaceBetn,
-        showLoader ? globalStyles.pV18 : globalStyles.pV16,
+        globalStyles.pV16,
         { backgroundColor: colors['lightTheme'].black },
       ]}
       onPress={onNextActionPress}
