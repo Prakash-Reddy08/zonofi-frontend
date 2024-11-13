@@ -1,31 +1,77 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { X } from 'lucide-react';
 import TabHeader from './Tabs/TabHeader';
 import DetailsTab from './Details/DetailsTab';
 import ImagesTab from './Images/ImagesTab';
 import CFAsTab from './CFAs/CFAsTab';
+import {
+  getPrincipalWorkspaceDetails,
+  getWorkspaceId,
+  useAppSelector,
+  useGetProductsListMutation,
+} from '@zonofi/seller-rtk-store';
 import './ProductDetails.scss';
 
 interface ProductDetailsProps {
   onClose?: () => void;
+  selectedId?: number;
 }
 
-const ProductDetails: React.FC<ProductDetailsProps> = ({ onClose }) => {
-  const [activeTab, setActiveTab] = useState<'details' | 'images' | 'cfas'>('details');
+const ProductDetails: React.FC<ProductDetailsProps> = ({
+  onClose,
+  selectedId,
+}) => {
+  const [activeTab, setActiveTab] = useState<'details' | 'images' | 'cfas'>(
+    'details'
+  );
+  const [getProducts, { data, isLoading }] = useGetProductsListMutation();
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const customerId = selectedPrincipal?.inviteId;
 
-  const mockProduct = {
-    sku: '998181444513',
-    name: 'Catch Chat Masala Powder Sprinkler, 100g Can',
-    packSize: '19',
-    taxCategory: 'GST-18%',
-    price: '₹180.40',
-    tags: ['Masala', 'Chaat'],
-    description: 'Spice up your salads, snacks and fruits by sprinkling a pinch of Catch Chat Masala Sprinkler. The ingredients of Catch Chat Masala are sourced from the prime spice growing locations in India giving you high-quality spices.',
-    hsnCode: '2399283749',
-    baseUom: 'CAN',
-    packSizeValue: '19',
-    boxQuantity: '10',
-    isFreeProduct: true
+  useEffect(() => {
+    if (selectedId) {
+      getProducts({
+        workspaceId,
+        body: {
+          includeFacets: true,
+          includeDivisions: true,
+          includeCfas: true,
+          productVariantId: Number(selectedId),
+        },
+        params: {
+          pageNo: 1,
+          pageSize: 10,
+          customerId,
+        },
+      });
+    }
+  }, [selectedId, workspaceId, customerId, getProducts]);
+
+  const productDetails = data?.products?.[0]?.productVariants?.[0] ?? null;
+
+  if (isLoading) {
+    return <div>Loading...</div>;
+  }
+
+  if (!productDetails) {
+    return <div>No product details found</div>;
+  }
+
+  const transformedProduct = {
+    sku: productDetails.sku || '-',
+    name: productDetails.name || '-',
+    packSize: productDetails.packSize?.toString() || '-',
+    taxCategory: productDetails.taxCategory?.name || '-',
+    price: `₹${(productDetails.price / 100).toFixed(2)}`,
+    tags: [],
+    description: productDetails.shortDescription || '-',
+    hsnCode: productDetails.hsnCode || '-',
+    baseUom: productDetails.baseUom || '-',
+    packSizeValue: productDetails.packSize?.toString() || '-',
+    boxQuantity: '0',
+    // boxQuantity: productDetails.boxQuantity?.toString() || '-',
+    // isFreeProduct: productDetails.isFreeProduct || false
   };
 
   return (
@@ -38,13 +84,17 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({ onClose }) => {
       </header>
 
       <div className="tabs">
-        <TabHeader 
-          activeTab={activeTab} 
-          onTabChange={(tab) => setActiveTab(tab as 'details' | 'images' | 'cfas')} 
+        <TabHeader
+          activeTab={activeTab}
+          onTabChange={(tab) =>
+            setActiveTab(tab as 'details' | 'images' | 'cfas')
+          }
         />
 
         <div className="tab-content">
-          {activeTab === 'details' && <DetailsTab product={mockProduct} />}
+          {activeTab === 'details' && (
+            <DetailsTab product={transformedProduct} />
+          )}
           {activeTab === 'images' && <ImagesTab />}
           {activeTab === 'cfas' && <CFAsTab />}
         </div>
