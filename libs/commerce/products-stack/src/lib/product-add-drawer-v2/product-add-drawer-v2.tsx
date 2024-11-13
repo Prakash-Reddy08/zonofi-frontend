@@ -44,6 +44,7 @@ interface CompleteProductFormData {
   // Pricing and tax
   mrp: string;
   tax: { value: string; label: string };
+  taxCategory: string;
 
   // Base unit and pack size
   uom: { value: string; label: string };
@@ -101,6 +102,7 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
     // Pricing and tax
     mrp: '',
     tax: { value: '', label: '' },
+    taxCategory: '',
 
     // Base unit and pack size
     uom: { value: '', label: '' },
@@ -240,7 +242,12 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
       onClose={() => onCloseAddProductDrawer(false)}
       anchor="right"
       PaperProps={{
-        sx: { width: '35%', overflowX: 'hidden', zIndex: 999999 },
+        sx: {
+          width: '35%',
+          height: '100vh',
+          overflowX: 'hidden',
+          zIndex: 999999,
+        },
       }}
     >
       <ProductForm

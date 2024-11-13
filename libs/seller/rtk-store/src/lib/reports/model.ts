@@ -43,19 +43,17 @@ export enum DashboardFilterTypeEnum {
   SEGMENET_ANALYSIS = 'SA',
 }
 
-
-
 export enum DashboardAppliedFiltersEnum {
-  CATEGORY =  'category',
+  CATEGORY = 'category',
   PRODUCT = 'product',
   STATE = 'state',
   DISTRICT = 'district',
-  PINCODE = 'pincode'
-};
+  PINCODE = 'pincode',
+}
 
 export interface DashboardAppliedFilter {
   name: DashboardAppliedFiltersEnum;
-  options: string[];
+  options: { id: string; name: string }[];
 }
 
 export interface ReportsLoginResponse {
@@ -1156,7 +1154,11 @@ export interface BusinessSummaryReportRequest {
   compare: boolean;
   report: string;
   filters?: {
-    categoryIds?: [];
+    category?: string[];
+    product?: string[];
+    state?: string[];
+    district?: string[];
+    pincode?: string[];
   };
 }
 
@@ -1198,9 +1200,11 @@ export interface KpiDetailsRequest {
     endDate: string;
     isCompare: boolean;
     filters?: {
-      category_ids?: string[];
-      product_ids?: string[];
-      zipcodes?: string[];
+      category?: string[];
+      product?: string[];
+      state?: string[];
+      district?: string[];
+      pincode?: string[];
     };
   };
 }
@@ -1216,45 +1220,37 @@ export interface SegmentAnalysisRequest {
   };
   metric: string;
   compare: boolean;
-  filter?: {
+  filters?: {
     category?: string[];
     product?: string[];
-    area?: string[];
+    state?: string[];
+    district?: string[];
+    pincode?: string[];
   };
 }
 
 export interface SegmentAnalysisResponse {
-  data: {
-    name: string;
-    id: string;
-    currPercent: string;
-    percentInc: string;
-  }[];
-  type: string;
-  updatedAt: string;
+  name: string;
+  id: string;
+  currPercent: string;
+  percentInc: string;
 }
 
+export interface AppliedFilterItem {
+  id: string;
+  name: string;
+}
 
 export interface AppliedDashboardFilters {
-  state?: string[];
-  pincode?: string[];
-  product?: string[];
-  category?: string[];
-  district?: string[];
-}
-
-export interface DashboardFilterData {
-  sku?: string;
-  product?: string;
-  categoryId?: string;
-  category?: string;
-  state?: string;
-  district?: string;
-  pincode?: string;
+  state?: AppliedFilterItem[];
+  pincode?: AppliedFilterItem[];
+  product?: AppliedFilterItem[];
+  category?: AppliedFilterItem[];
+  district?: AppliedFilterItem[];
 }
 
 export interface DashboardFilterResponse {
-  data: DashboardFilterData[];
+  data: AppliedFilterItem[];
   totalRecords: number;
   startRecord: null;
   endRecord: null;
@@ -1262,7 +1258,11 @@ export interface DashboardFilterResponse {
 
 export interface DashboardFilterRequest {
   sellerWorkspaceId: string;
-  filter: DashboardFilterEnum;
+  type: DashboardFilterEnum;
+  filters?: {
+    district?: string[];
+    state?: string[];
+  };
 }
 
 export interface UpdateDashboardFilterRequest {

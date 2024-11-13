@@ -70,7 +70,7 @@ export const usePriceListSearch = () => {
         return {
           productId,
           name,
-          productVariantId,
+          productVariantId: Number(productVariantId),
           ptr: Number((PTR ?? 0) / 100),
           pts: Number((price ?? 0) / 100),
           cfas: cfas || [],

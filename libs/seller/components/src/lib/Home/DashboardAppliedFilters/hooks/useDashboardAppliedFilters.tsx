@@ -1,19 +1,13 @@
 import {
   DashboardAppliedFilter,
   DashboardAppliedFiltersEnum,
-  DashboardFilterData,
-  SegmentAnalysisEnum,
+  AppliedFilterItem
 } from '@zonofi/seller-rtk-store';
 import React, { useRef, useState, useEffect } from 'react';
 
 interface dashboardAppliedFiltersHookProps {
   appliedFiltersData: DashboardAppliedFilter[];
-  dashboardFiltersData: DashboardFilterData[];
-}
-
-interface filterItem {
-  name: string;
-  id?: string;
+  dashboardFiltersData: AppliedFilterItem[];
 }
 
 export const useDashboardAppliedFilters = ({
@@ -28,11 +22,8 @@ export const useDashboardAppliedFilters = ({
   const [selectedFilter, setSelectedFilter] = useState<
     DashboardAppliedFiltersEnum | undefined
   >();
-  const [dashboardFiltersList, setDashboardFiltersList] = useState<
-    filterItem[]
-  >([]);
   const [dashboardFiltersSearchList, setDashboardFiltersSearchList] = useState<
-    filterItem[]
+  AppliedFilterItem[]
   >([]);
 
   useEffect(() => {
@@ -57,56 +48,9 @@ export const useDashboardAppliedFilters = ({
   };
 
   useEffect(() => {
-    switch (selectedFilter) {
-      case DashboardAppliedFiltersEnum.CATEGORY:
-        setDashboardFiltersList(
-          dashboardFiltersData?.map((x) => ({
-            id: x?.categoryId,
-            name: x?.category,
-          }))
-        );
-        break;
-      case DashboardAppliedFiltersEnum.PRODUCT:
-        setDashboardFiltersList(
-          dashboardFiltersData?.map((x) => ({
-            id: x?.sku,
-            name: x?.product,
-          }))
-        );
-        break;
-      case DashboardAppliedFiltersEnum.STATE:
-        setDashboardFiltersList(
-          dashboardFiltersData?.map((x) => ({
-            id: x?.state,
-            name: x?.state,
-          }))
-        );
-        break;
-      case DashboardAppliedFiltersEnum.DISTRICT:
-        setDashboardFiltersList(
-          dashboardFiltersData?.map((x) => ({
-            id: x?.district,
-            name: x?.district,
-          }))
-        );
-        break;
-      case DashboardAppliedFiltersEnum.PINCODE:
-        setDashboardFiltersList(
-          dashboardFiltersData?.map((x) => ({
-            id: x?.pincode,
-            name: x?.pincode,
-          }))
-        );
-        break;
-      default:
-        break;
-    }
-  }, [dashboardFiltersData]);
-
-  useEffect(() => {
     if (segmentInput?.length > 1) {
       setDashboardFiltersSearchList(
-        dashboardFiltersList?.filter((item) =>
+        dashboardFiltersData?.filter((item) =>
           item?.name
             ?.toLowerCase()
             ?.replace(' ', '')
@@ -138,7 +82,7 @@ export const useDashboardAppliedFilters = ({
   const selectedSegmentList =
     dashboardFiltersSearchList?.length > 0
       ? dashboardFiltersSearchList
-      : dashboardFiltersList;
+      : dashboardFiltersData;
 
   return {
     textInput,

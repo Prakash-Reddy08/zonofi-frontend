@@ -1,6 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import {
+  CatalogueView,
+  ConfigModule,
   ProductVariant,
   getCustomerInvite,
   useAddItemToActiveOrderMutation,
@@ -8,6 +10,7 @@ import {
   useGetOrderDetailsMutation,
   useGetProductsMutation,
   useGetTrackPODetailsMutation,
+  useLazyGetConfigDetailsQuery,
   useLazyPoFileDetailsByIdQuery,
   useNotifyToBuyerMutation,
 } from '@zonofi/zono-money-store';
@@ -56,6 +59,7 @@ export const OrderDetailsScreen: React.FC = () => {
   ] = useLazyPoFileDetailsByIdQuery();
   const [addToCartAPI, addToCartAPIResponse] =
     useAddItemToActiveOrderMutation();
+  const [getConfigAPI, getConfigAPIResponse] = useLazyGetConfigDetailsQuery();
 
   const [searchKey, setSearchKey] = useState('');
   const [selectedOrderLineId, setSelectedOrderLineId] = useState('');
@@ -210,6 +214,19 @@ export const OrderDetailsScreen: React.FC = () => {
       },
     });
   };
+
+  const showImage = useMemo(() => {
+    if (getConfigAPIResponse?.isSuccess && getConfigAPIResponse?.data) {
+      if (
+        getConfigAPIResponse?.data?.config?.catalogueView &&
+        getConfigAPIResponse?.data?.config?.catalogueView !==
+          CatalogueView.ListView
+      ) {
+        return true;
+      }
+    }
+    return false;
+  }, [getConfigAPIResponse]);
 
   const addMoreProducts = useMemo(() => {
     if (
@@ -500,6 +517,14 @@ export const OrderDetailsScreen: React.FC = () => {
     return () => clearInterval(interval);
   }, [data]);
 
+  useEffect(() => {
+    getConfigAPI({
+      workspaceId: seller?.workspaceId,
+      module: ConfigModule.CATALOGUE,
+      rollback: false,
+    });
+  }, []);
+
   if (
     fetchOrderResponse?.isLoading ||
     fetchPoFileResponse?.isLoading ||
@@ -548,10 +573,11 @@ export const OrderDetailsScreen: React.FC = () => {
         setSelectedOrderLineId={setSelectedOrderLineId}
         onChangeQuantity={onChangeQuantity}
         isEditing={editOrderResponse?.isLoading}
+        showProductImage={showImage}
       />
       {/* <ToastComponent onDismiss={onDismiss} /> */}
     </>
   ) : (
-    <OrderDetailsScreenLayout orderData={data} />
+    <OrderDetailsScreenLayout orderData={data} showProductImage={showImage} />
   );
 };
