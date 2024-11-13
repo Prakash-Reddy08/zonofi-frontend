@@ -1,11 +1,12 @@
 import React, { useState, useEffect } from 'react';
-import { X, ArrowLeft } from 'lucide-react';
+import { X, ArrowLeft, ChevronDown } from 'lucide-react';
 import {
   Select,
   MenuItem,
   ListSubheader,
   FormControl,
   InputLabel,
+  Tooltip,
 } from '@mui/material';
 import {
   useLazyGetDivisionsQuery,
@@ -135,7 +136,9 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
 
           <div className="form-row">
             <div className="form-field">
-              <label>HSN</label>
+              <label>
+                Provide the <strong>HSN</strong>
+              </label>
               <input
                 type="text"
                 value={formData.hsn}
@@ -146,7 +149,9 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
             </div>
 
             <div className="form-field">
-              <label>UPC</label>
+              <label>
+                Provide the <strong>UPC</strong>
+              </label>
               <input
                 type="text"
                 value={formData.upc}
@@ -170,14 +175,49 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
 
           <div className="form-field">
             <FormControl fullWidth>
-              <InputLabel id="head-division-label">
-                Select the Head Division and Division
-              </InputLabel>
+              <label>
+                Select the <strong>Head Division</strong> and{' '}
+                <strong>Division</strong>
+              </label>
               <Select
-                labelId="head-division-label"
                 value={selectedDivision}
-                label="Select the Head Division and Division"
+                label=""
                 onChange={(e) => setSelectedDivision(e.target.value)}
+                sx={{
+                  height: '40px',
+                  '& .MuiSelect-select': {
+                    paddingTop: '8px',
+                    paddingBottom: '8px',
+                  },
+                  '& .MuiOutlinedInput-notchedOutline': {
+                    borderColor: '#e5e7eb',
+                  },
+                  '&:hover .MuiOutlinedInput-notchedOutline': {
+                    borderColor: '#e5e7eb',
+                  },
+                  '& .MuiSvgIcon-root': {
+                    color: '#e5e7eb',
+                  },
+                }}
+                displayEmpty
+                renderValue={(selected) => {
+                  if (!selected) {
+                    return (
+                      <span
+                        style={{
+                          color: 'rgba(0, 0, 0, 0.38)',
+                          fontSize: '14px',
+                          fontFamily: 'Segoe UI',
+                        }}
+                      >
+                        Select Head Division and Division
+                      </span>
+                    );
+                  }
+                  return headDivisionOptions
+                    .flatMap((hd) => hd.data)
+                    .find((d) => d.code === selected)?.name;
+                }}
                 MenuProps={{
                   PaperProps: {
                     style: {
@@ -253,6 +293,9 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                   type="number"
                   placeholder="200"
                   className="with-prefix"
+                  value={formData.mrp || ''}
+                  onChange={(e) => handleInputChange('mrp', e.target.value)}
+                  style={{ width: '100%', boxSizing: 'border-box' }}
                 />
               </div>
             </div>
@@ -262,7 +305,13 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                 Select the <strong>Tax Category</strong>
               </label>
               <div className="input-wrapper">
-                <select defaultValue="gst18" className="with-suffix">
+                <select
+                  value={formData.taxCategory || 'gst18'}
+                  onChange={(e) =>
+                    handleInputChange('taxCategory', e.target.value)
+                  }
+                  className="with-suffix"
+                >
                   <option value="gst0">GST 0%</option>
                   <option value="gst5">GST 5%</option>
                   <option value="gst12">GST 12%</option>
@@ -288,9 +337,14 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
               </label>
               <div className="input-wrapper">
                 <input type="text" placeholder="CAN" />
-                <button type="button" className="info-button">
-                  i
-                </button>
+                <Tooltip
+                  title="Enter the unit of measure, e.g., kg, pcs, ltrs, etc."
+                  arrow
+                >
+                  <button type="button" className="info-button">
+                    i
+                  </button>
+                </Tooltip>
               </div>
             </div>
 
@@ -309,9 +363,14 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
               </label>
               <div className="input-wrapper">
                 <input type="number" placeholder="1" />
-                <button type="button" className="info-button">
-                  i
-                </button>
+                <Tooltip
+                  title="Enter the pack size, e.g., 6 bottles, 12 pcs, 500g pack, etc."
+                  arrow
+                >
+                  <button type="button" className="info-button">
+                    i
+                  </button>
+                </Tooltip>
               </div>
             </div>
           </div>
@@ -330,9 +389,14 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
               </label>
               <div className="input-wrapper">
                 <input type="text" placeholder="Ex: 1" />
-                <button type="button" className="info-button">
-                  i
-                </button>
+                <Tooltip
+                  title="Specify the display order, e.g., 1 for top, 2 for second, etc."
+                  arrow
+                >
+                  <button type="button" className="info-button">
+                    i
+                  </button>
+                </Tooltip>
               </div>
             </div>
 
@@ -341,7 +405,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                 What is the <strong>Remaining Shelf Life</strong>?
               </label>
               <div className="input-wrapper">
-                <input type="text" placeholder="Placeholder" />
+                <input type="text" placeholder="Enter remaining shelf life" />
                 <button type="button" className="info-button">
                   i
                 </button>
@@ -355,10 +419,15 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                 Enter the <strong>Max Order Qty</strong>?
               </label>
               <div className="input-wrapper">
-                <input type="text" placeholder="Placeholder" />
-                <button type="button" className="info-button">
-                  i
-                </button>
+                <input type="text" placeholder="Enter Max Order Qty" />
+                <Tooltip
+                  title="Enter the maximum quantity that can be ordered, e.g., 100 units."
+                  arrow
+                >
+                  <button type="button" className="info-button">
+                    i
+                  </button>
+                </Tooltip>
               </div>
             </div>
 
@@ -367,7 +436,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                 What is the <strong>Qty Multiplier</strong>?
               </label>
               <div className="input-wrapper">
-                <input type="text" placeholder="Placeholder" />
+                <input type="text" placeholder="Ex: 10" />
                 <button type="button" className="info-button">
                   i
                 </button>
@@ -381,10 +450,15 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                 When will the <strong>Product Expiry</strong>?
               </label>
               <div className="input-wrapper">
-                <input type="text" placeholder="Placeholder" />
-                <button type="button" className="info-button">
-                  i
-                </button>
+                <input type="text" placeholder="Product expiry period" />
+                <Tooltip
+                  title="Enter the product expiry duration or date, e.g., 6 months or MM/YYYY."
+                  arrow
+                >
+                  <button type="button" className="info-button">
+                    i
+                  </button>
+                </Tooltip>
               </div>
             </div>
 
@@ -393,7 +467,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                 What is the product <strong>Conditions</strong>
               </label>
               <div className="input-wrapper">
-                <input type="text" placeholder="Enter product condition" />
+                <input type="text" placeholder="Enter few conditions" />
                 <button type="button" className="info-button">
                   i
                 </button>
@@ -413,30 +487,45 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
             <div className="form-field">
               <label>Gross Weight</label>
               <div className="input-wrapper">
-                <input type="text" placeholder="Placeholder" />
-                <button type="button" className="info-button">
-                  i
-                </button>
+                <input type="text" placeholder="Ex: 1.2 kg" />
+                <Tooltip
+                  title="Enter the total weight including packaging, e.g., 1.2 kg."
+                  arrow
+                >
+                  <button type="button" className="info-button">
+                    i
+                  </button>
+                </Tooltip>
               </div>
             </div>
 
             <div className="form-field">
               <label>Net Weight</label>
               <div className="input-wrapper">
-                <input type="text" placeholder="Placeholder" />
-                <button type="button" className="info-button">
-                  i
-                </button>
+                <input type="text" placeholder="Ex: 1.0 kg" />
+                <Tooltip
+                  title="Enter the net weight of the product, e.g., 1.0 kg."
+                  arrow
+                >
+                  <button type="button" className="info-button">
+                    i
+                  </button>
+                </Tooltip>
               </div>
             </div>
 
             <div className="form-field">
               <label>Volume</label>
               <div className="input-wrapper">
-                <input type="text" placeholder="Placeholder" />
-                <button type="button" className="info-button">
-                  i
-                </button>
+                <input type="text" placeholder="Ex: 500 ml" />
+                <Tooltip
+                  title="Enter the product volume, e.g., 500 ml, 1 cubic meter, etc."
+                  arrow
+                >
+                  <button type="button" className="info-button">
+                    i
+                  </button>
+                </Tooltip>
               </div>
             </div>
           </div>

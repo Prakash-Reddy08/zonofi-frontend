@@ -59,6 +59,7 @@ import {
   useUpdateQtyOrRemapOrderMutation,
   getUserData,
   store,
+  useCancelOrderMutation,
 } from '@zonofi/seller-rtk-store';
 import { downloadOrder } from 'libs/commerce/orders-stack/src/lib/orders-list/download-order';
 import { useNavigate, useLocation, useSearchParams } from 'react-router-dom';
@@ -161,6 +162,8 @@ export const OrderDetailsScreen: React.FC = () => {
   const loggedInUserType = useGetLoggedInUserType();
   const [getCustomerDivisionCreditLimit, customerDivisionCreditLimitRes] =
     useGetCustomerDivisionCreditLimitMutation();
+
+  const [cancelOrder, cancelOrderResponse] = useCancelOrderMutation();
 
   const [downloadPoFileDetails, downloadPoFileResponse] =
     useLazyDownloadPOFileDetailsQuery();
@@ -352,6 +355,12 @@ export const OrderDetailsScreen: React.FC = () => {
       rollback: false,
     });
   }, []);
+
+  useEffect(() => {
+     if ( cancelOrderResponse?.isSuccess && cancelOrderResponse?.data ) {
+      fetch(getPayload());
+     }
+  },[cancelOrderResponse])
 
   const [sortDirection, setSortDirection] = useState('DESC');
 
@@ -711,6 +720,19 @@ export const OrderDetailsScreen: React.FC = () => {
           status: OrderStatusEnum.APPROVED,
         },
       ],
+    });
+  };
+
+  const onCancelOrder = () => {
+    cancelOrder({
+      workspaceId: workspaceId,
+      sellerWorkspaceId:
+        loggedInUserType === 'distributor'
+          ? principalWorkspaceDetails?.sellerId
+          : workspaceId,
+      orderId: orderId,
+      customerId:
+        selectedCustomer?.id || selectedPrincipal?.inviteId || customerId,
     });
   };
 
@@ -1100,6 +1122,22 @@ export const OrderDetailsScreen: React.FC = () => {
           setShowWarningModal(false);
         },
       });
+    } else if (activeModalType === 'cancelOrder') {
+      return renderWarningModal({
+        type: 'warning',
+        title: 'Warning',
+        description: 'Are you sure, you want to Cancel Order?',
+        singleBtn: false,
+        btnLeftText: 'No',
+        btnLeftOnClick: () => {
+          setShowWarningModal(false);
+        },
+        btnRightText: 'Yes',
+        btnRightOnClick: () => {
+          onCancelOrder();
+          setShowWarningModal(false);
+        },
+      });
     }
     return <></>;
   };
@@ -1306,6 +1344,10 @@ export const OrderDetailsScreen: React.FC = () => {
         status={getStatus(orderDetailsSummary?.status)}
         tagRequired={true}
         onSubmit={onSubmitOrder}
+        onCancel={() => {
+          setActiveModalType('cancelOrder');
+          setShowWarningModal(true);
+        }}
         onDownload={onDownloadOrder}
         invoices={
           orderDetailsSummary?.invoiceSummary?.invoices?.map((x) => ({

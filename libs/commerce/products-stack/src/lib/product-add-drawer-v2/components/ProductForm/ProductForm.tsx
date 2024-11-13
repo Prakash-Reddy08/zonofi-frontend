@@ -48,21 +48,28 @@ export const ProductForm: React.FC<ProductFormProps> = ({
   }
 
   return !isOtherDetailsOpen ? (
-    <div>
+    <div
+      style={{
+        height: '100%',
+        display: 'flex',
+        flexDirection: 'column',
+        justifyContent: 'space-between',
+      }}
+    >
       <div className="product-form-header">
         <h2>{existingProduct ? 'Edit product' : 'Add new product'}</h2>
         <button className="close-button" onClick={onCancel}>
           <X size={18} />
         </button>
       </div>
-      <div className="form-section">
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            onSubmit(formData);
-          }}
-          className="product-form"
-        >
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          onSubmit(formData);
+        }}
+        className="product-form"
+      >
+        <div className="form-section">
           <h3 style={{ marginBottom: '0.25rem', fontWeight: 600 }}>
             Basic details
           </h3>
@@ -128,41 +135,34 @@ export const ProductForm: React.FC<ProductFormProps> = ({
             selectedCategories={formData.categories}
             onChange={handleCategoryChange}
           />
-        </form>
-      </div>
-      <div
-        className="other-details-button-container"
-        style={{ paddingRight: '48px' }}
-      >
-        <button
-          type="button"
-          onClick={() => setIsOtherDetailsOpen(true)}
-          className="other-details-button"
-        >
-          <div>
-            <h4>Other details</h4>
-            <p>
-              Click here to enter the product attributes and shipping
-              information
-            </p>
-          </div>
-          <ChevronRight color="#32A7E8" size={20} />
-        </button>
-      </div>
-      <div className="form-actions">
-        <button type="button" className="cancel-button" onClick={onCancel}>
-          <X size={18} color="#DD360C" />
-          Cancel
-        </button>
-        <button type="submit" className="submit-button" disabled={isLoading}>
-          <Check size={18} />
-          {isLoading
-            ? 'Adding...'
-            : existingProduct
-            ? 'Update Product'
-            : 'Add Product'}
-        </button>
-      </div>
+        </div>
+        <div className="other-details-button-container">
+          <button
+            type="button"
+            onClick={() => setIsOtherDetailsOpen(true)}
+            className="other-details-button"
+          >
+            <div>
+              <h4>Other details</h4>
+              <p>
+                Click here to enter the product attributes and shipping
+                information
+              </p>
+            </div>
+            <ChevronRight color="#32A7E8" size={20} />
+          </button>
+        </div>
+        <div className="form-actions">
+          <button type="button" className="cancel-button" onClick={onCancel}>
+            <X size={18} color="#DD360C" />
+            Cancel
+          </button>
+          <button type="submit" className="submit-button" disabled={isLoading}>
+            <Check size={18} />
+            {isLoading ? 'Adding...' : 'Add Product'}
+          </button>
+        </div>
+      </form>
     </div>
   ) : (
     <OtherDetails

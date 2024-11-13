@@ -38,24 +38,22 @@ export const useZoAiCockpit = ({
     fetchDashboardFiltersApi,
     dashboardFiltersData,
     updateDashboardFiltersApi,
-    filtersEdit, 
-    setFiltersEdit
+    filtersEdit,
+    setFiltersEdit,
   } = useFilters({ filterType: DashboardFilterTypeEnum.ZOAI_COCKPIT });
 
   useEffect(() => {
     if (appliedFiltersData?.length > 0) {
-     setFiltersOpen(true)
+      setFiltersOpen(true);
     }
- },[appliedFiltersData])
-
+  }, [appliedFiltersData]);
 
   const fetchKpiListApi = () => {
     setTimeout(() => {
       fetchKpiList({
         sellerWorkspaceId: workspaceId,
       });
-    },5000)
-
+    }, 5000);
   };
 
   useEffect(() => {
@@ -87,10 +85,12 @@ export const useZoAiCockpit = ({
     appliedFiltersData
       ?.filter((x) => x?.options?.length > 0)
       ?.forEach((y) => {
-        filteredData = {...filteredData, [y?.name]: y?.options }
-      
+        filteredData = {
+          ...filteredData,
+          [y?.name]: y?.options?.map((x) => x?.id),
+        };
       });
-  
+
     const getKpiDetails = async (kpiId: string) => {
       return await fetchKpiDetails({
         sellerWorkspaceId: workspaceId,
@@ -104,8 +104,8 @@ export const useZoAiCockpit = ({
             .toString(),
           isCompare: compare,
           filters: {
-            ...filteredData
-          }
+            ...filteredData,
+          },
         },
       })
         .unwrap()
@@ -157,7 +157,6 @@ export const useZoAiCockpit = ({
     }
   }, [kpiListResponse, selectedDate, appliedFiltersData]);
 
-
   const isLoading = useMemo(() => {
     return (
       kpiListResponse?.isLoading ||
@@ -183,8 +182,8 @@ export const useZoAiCockpit = ({
     fetchDashboardFiltersApi,
     dashboardFiltersData,
     updateDashboardFiltersApi,
-    filtersEdit, 
+    filtersEdit,
     setFiltersEdit,
-    filtersOpen, 
+    filtersOpen,
   };
 };
