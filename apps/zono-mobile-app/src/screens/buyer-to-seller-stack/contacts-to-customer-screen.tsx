@@ -78,10 +78,10 @@ export const ContactsToCustomerScreen: React.FC<
           const allContactsData = contacts.map(
             (contact: {
               phoneNumbers: { number: string }[];
-              recordID: any;
-              displayName: any;
-              givenName: any;
-              emailAddresses: { email: any }[];
+              recordID: string;
+              displayName: string;
+              givenName: string;
+              emailAddresses: { email: string }[];
             }) => {
               const formattedNumber = contact.phoneNumbers[0]?.number
                 .replace(/[^\d]/g, '')
