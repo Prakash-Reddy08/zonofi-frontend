@@ -121,10 +121,9 @@ export const ConversationView: React.FC<ConversationProps> = ({
   );
   const loggedInUser = useGetLoggedInUserType();
 
-  const { issueThreads: selectedCustomerIssueThread } =
-    useGetIssueThreadsByCustomer({
-      customerId: customerId ?? '',
-    });
+  const { unreadCount: unreadIssuesCount } = useGetIssueThreadsByCustomer({
+    customerId: customerId ?? '',
+  });
 
   const onCloseModal = () => {
     dispatch(
@@ -349,18 +348,10 @@ export const ConversationView: React.FC<ConversationProps> = ({
       toastType: ToastType.ERROR,
       msg: `${channelName || 'Customer'} is Locked`,
       title: `Error`,
-
     });
   };
 
   const [assignTeamPop, setAssignTeamPop] = useState(false);
-
-  const unreadIssuesCount = useMemo(() => {
-    return selectedCustomerIssueThread?.reduce((acc, item) => {
-      acc += item?.unreadCount ?? 0;
-      return acc;
-    }, 0);
-  }, [selectedCustomerIssueThread]);
 
   const isActiveActivities =
     actionDrawer.subType === SelectedTabEnum.ACTIVITIES;

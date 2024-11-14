@@ -1,5 +1,5 @@
 import { PayloadAction, createSelector, createSlice } from '@reduxjs/toolkit';
-import { RootState } from '../root';
+import { RootState, store } from '../root';
 import {
   ChannelListResponse,
   StoredFolder,
@@ -18,6 +18,7 @@ import {
 import { isEmpty, isNull, isUndefined } from 'lodash';
 import { MultiToastType, UnreadMessageCount } from '../helpers';
 import { IssueStatus } from '../thread';
+import { getUnreadMesssageCount } from '../message';
 
 export const COMMUNICATION_FEATURE_KEY = 'commsData';
 
@@ -510,9 +511,11 @@ export const getCustomerThreads = createSelector(
 
 export const getIssueThreads = createSelector(getCommsSliceState, (state) => {
   const threads = Object.values(state.issueThreads);
+  const unreadCount = getUnreadMesssageCount(store.getState());
   const issues = threads.filter(
     (thread) =>
-      thread.issueStatus !== IssueStatus.CLOSED || (thread.unreadCount || 0) > 0
+      thread.issueStatus !== IssueStatus.CLOSED ||
+      (unreadCount?.[thread?.id]?.count ?? 0) > 0
   );
   return issues;
 });
