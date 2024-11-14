@@ -188,7 +188,7 @@ export const bulkImportApi = Api.injectEndpoints({
     updateColumnMapping: builder.mutation<any, UpdateColumnMappingRequest>({
       query(arg) {
         return {
-          url: `mdm-integration/erp-columns-mapping/erps/CUSTOM/workspaces/${arg?.workspaceId}`,
+          url: `mdm-integration/erp-sync/column-mapping`,
           method: 'POST',
           body: arg?.body,
           params: arg?.params,
@@ -201,8 +201,8 @@ export const bulkImportApi = Api.injectEndpoints({
     >({
       query(arg) {
         return {
-          url: `mdm-integration/erp-columns-mapping/erps/CUSTOM/workspaces/${arg?.workspaceId}/masters/${arg?.selectedEntity}`,
-          method: 'POST',
+          url: `mdm-integration/erp-sync/column-mapping`,
+          method: 'GET',
           params: arg?.params,
         };
       },

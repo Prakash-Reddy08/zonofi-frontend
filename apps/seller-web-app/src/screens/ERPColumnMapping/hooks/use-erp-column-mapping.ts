@@ -10,7 +10,7 @@ import {
   useUpdateColumnMappingMutation,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { camelCase, indexOf, startCase } from 'lodash';
+import { camelCase, indexOf, isNull, startCase } from 'lodash';
 import { ALL_ROUTES } from '@zonofi/shared';
 
 export interface ListData {
@@ -69,6 +69,26 @@ export const useErpColumnMapping = () => {
       tempArr[selectedIndex] = temp;
       return tempArr;
     });
+
+    let temp = [...getErpColumnMappingResponse?.data?.fileColumnNames];
+    listData?.forEach((i, index) => {
+      if (
+        i?.selectedFileColumn &&
+        !isNull(selectedValue) &&
+        selectedIndex !== index
+      ) {
+        temp = temp?.filter((j) => j !== i?.selectedFileColumn?.value);
+      }
+    });
+    temp = temp?.filter((i) => i !== selectedValue?.value);
+    setOptions((prevState) => {
+      return temp?.map((i, index) => {
+        return {
+          label: i,
+          value: i,
+        };
+      });
+    });
   };
 
   const isScreenLoading = useMemo(() => {
@@ -121,13 +141,13 @@ export const useErpColumnMapping = () => {
     });
 
     updateColumnMappingAPI({
-      workspaceId,
       params: {
         erpSyncBatchId: erpSyncBatchId,
+        master: codeToMaster[activeStep],
+        workspaceId,
       },
       body: {
         companyCode: workspaceCode,
-        master: codeToMaster[activeStep],
         columnMapping: columnMapping,
       },
     });
@@ -136,10 +156,10 @@ export const useErpColumnMapping = () => {
   useEffect(() => {
     if (activeStep && activeStep !== 'ERROR') {
       getErpColumnMappingRequest({
-        workspaceId,
-        selectedEntity: codeToMaster[activeStep],
         params: {
           erpSyncBatchId: erpSyncBatchId,
+          master: codeToMaster[activeStep],
+          workspaceId,
         },
       });
     }
@@ -147,7 +167,6 @@ export const useErpColumnMapping = () => {
 
   useEffect(() => {
     if (getErpColumnMappingResponse?.isSuccess) {
-      console.log('getErpColumnMappingResponse: ', getErpColumnMappingResponse);
       if (
         !getErpColumnMappingResponse?.data?.fileColumnNames ||
         !getErpColumnMappingResponse?.data?.masterColumnNames ||
@@ -212,8 +231,6 @@ export const useErpColumnMapping = () => {
       }
     }
   }, [updateColumnMappingAPIResponse]);
-
-  console.log('listData: ', listData);
 
   return {
     columns,

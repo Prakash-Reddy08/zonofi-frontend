@@ -31,6 +31,7 @@ import {
 } from '@zonofi/seller-components';
 import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import { getFormattedAmount } from '@zonofi/common';
+import { getTaskTag } from './getTaskStatus';
 
 export const useErpProductView = (
   onContinue,
@@ -390,6 +391,12 @@ export const useErpProductView = (
             subText={getMappingBasedOnText(item?.mapping_criteria?.criteria)}
           />
         ),
+        reason: (
+          <div style={{ maxWidth: 200, fontSize: 12, ...theme.fontConfig.regular }}>
+            {item?.mdmerror?.message ?? '-'}
+          </div>
+        ),
+        taskStatus: item?.upload_status ? getTaskTag(item?.upload_status) : '',
       };
     });
   }, [getProductsPreviewAPIResponse, editedRecords]);

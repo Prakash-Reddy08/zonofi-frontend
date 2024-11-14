@@ -1,0 +1,105 @@
+import {
+  DashboardAppliedFilter,
+  DashboardAppliedFiltersEnum,
+  AppliedFilterItem
+} from '@zonofi/seller-rtk-store';
+import React, { useRef, useState, useEffect } from 'react';
+
+interface dashboardAppliedFiltersHookProps {
+  appliedFiltersData: DashboardAppliedFilter[];
+  dashboardFiltersData: AppliedFilterItem[];
+}
+
+export const useDashboardAppliedFilters = ({
+  appliedFiltersData,
+  dashboardFiltersData,
+}: dashboardAppliedFiltersHookProps) => {
+  const [textInput, setTextInput] = useState('');
+  const [segmentInput, setSegmentInput] = useState('');
+  const inputRef = useRef(null);
+  const popupRef = useRef(null);
+  const [openFilters, setOpenFilters] = useState(false);
+  const [selectedFilter, setSelectedFilter] = useState<
+    DashboardAppliedFiltersEnum | undefined
+  >();
+  const [dashboardFiltersSearchList, setDashboardFiltersSearchList] = useState<
+  AppliedFilterItem[]
+  >([]);
+
+  useEffect(() => {
+    inputRef.current?.focus();
+  }, []);
+  const isAppliedFilters = appliedFiltersData?.some(
+    (x) => x?.options?.length > 0
+  );
+  const appliedFiltersList = appliedFiltersData?.filter(
+    (x) => x?.options?.length > 0 || x?.name === selectedFilter
+  );
+  const filterList = [
+    DashboardAppliedFiltersEnum.CATEGORY,
+    DashboardAppliedFiltersEnum.DISTRICT,
+    DashboardAppliedFiltersEnum.PINCODE,
+    DashboardAppliedFiltersEnum.PRODUCT,
+    DashboardAppliedFiltersEnum.STATE,
+  ];
+
+  const getAppliedSegmentData = (name: DashboardAppliedFiltersEnum) => {
+    return appliedFiltersList?.find?.((item) => item?.name === name);
+  };
+
+  useEffect(() => {
+    if (segmentInput?.length > 1) {
+      setDashboardFiltersSearchList(
+        dashboardFiltersData?.filter((item) =>
+          item?.name
+            ?.toLowerCase()
+            ?.replace(' ', '')
+            ?.includes(segmentInput?.toLowerCase()?.replace(' ', ''))
+        )
+      );
+    } else {
+      setDashboardFiltersSearchList([]);
+    }
+  }, [segmentInput]);
+
+  const getFilterHeaderText = (name: DashboardAppliedFiltersEnum) => {
+    switch (selectedFilter) {
+      case DashboardAppliedFiltersEnum.CATEGORY:
+        return 'Categories';
+      case DashboardAppliedFiltersEnum.PRODUCT:
+        return 'Products';
+      case DashboardAppliedFiltersEnum.STATE:
+        return 'States';
+      case DashboardAppliedFiltersEnum.DISTRICT:
+        return 'Districts';
+      case DashboardAppliedFiltersEnum.PINCODE:
+        return 'Pincodes';
+      default:
+        return '';
+    }
+  };
+
+  const selectedSegmentList =
+    dashboardFiltersSearchList?.length > 0
+      ? dashboardFiltersSearchList
+      : dashboardFiltersData;
+
+  return {
+    textInput,
+    setTextInput,
+    inputRef,
+    popupRef,
+    isAppliedFilters,
+    appliedFiltersList,
+    openFilters,
+    setOpenFilters,
+    selectedFilter,
+    setSelectedFilter,
+    filterList,
+    getAppliedSegmentData,
+    segmentInput,
+    setSegmentInput,
+    selectedSegmentList,
+    getFilterHeaderText,
+  };
+};

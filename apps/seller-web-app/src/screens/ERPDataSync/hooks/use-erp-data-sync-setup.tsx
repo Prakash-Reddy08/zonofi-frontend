@@ -103,6 +103,13 @@ export const useERPDataSyncSetup = (goToList) => {
         multiple: false,
       };
     }
+    if (selectedErp === 'other') {
+      fileTypesAllowed = {
+        // type: '.xlsx, .csv',
+        type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel',
+        multiple: false,
+      };
+    }
     getDocumentAsync(fileTypesAllowed)
       .then((result) => {
         if (selectedErp === 'tally') {
@@ -115,20 +122,6 @@ export const useERPDataSyncSetup = (goToList) => {
               [selectedMaster]: result?.output[0]?.file,
             };
           });
-          if (
-            !checkIsValidFile(result?.output[0]?.file, [
-              'application/vnd.ms-excel',
-              'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-              'text/csv',
-            ])
-          ) {
-            setFileErrors((prevState) => {
-              return {
-                ...prevState,
-                [selectedMaster]: 'Format not supported',
-              };
-            });
-          }
         }
       })
       .catch((err) => {
@@ -147,7 +140,7 @@ export const useERPDataSyncSetup = (goToList) => {
     ) {
       Object.keys(uploadedFiles)?.forEach((key) => {
         let file = uploadedFiles?.[key];
-        formData.append('files', file, `${selectedMaster}-${file?.name}`);
+        formData.append('files', file, `${key}-${file?.name}`);
       });
     }
 

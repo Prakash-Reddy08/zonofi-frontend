@@ -37,7 +37,9 @@ export const DateList: React.FC<DateListProps> = ({
           }}
           onClick={() => {
             setSelectedDate(item);
-            setOpenDateList(false);
+            if (item?.label !== DateFilter.CUSTOM_DATE) {
+              setOpenDateList(false);
+            }
           }}
         >
           <span className="option-item-text" style={theme.fontConfig.regular}>

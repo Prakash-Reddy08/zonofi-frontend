@@ -14,6 +14,7 @@ import { useZoAiCockpit } from './hooks/useZoAiCockpit';
 import { KpiList } from '../KpiList/KpiList';
 import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
 import { ZoAiCockpitSkeleton } from './hooks/ZoAiCockpitSkeleton';
+import { DashboardAppliedFilters } from '../DashboardAppliedFilters/DashboardAppliedFilters';
 
 interface ZoAICockpitProps {
   selectedDate: SelectedReportDate;
@@ -34,7 +35,15 @@ export const ZoAICockpit: React.FC<ZoAICockpitProps> = ({
     isKpiLoading,
     setOpenManageCockpit,
     openManageCockpit,
+    appliedFiltersData,
+    fetchDashboardFiltersApi,
+    dashboardFiltersData,
+    updateDashboardFiltersApi,
+    filtersEdit,
+    setFiltersEdit,
+    filtersOpen,
   } = useZoAiCockpit({ selectedDate, compare });
+
 
   return (
     <div className="zo-ai-cockpit-root">
@@ -46,7 +55,14 @@ export const ZoAICockpit: React.FC<ZoAICockpitProps> = ({
           ZoAI Cockpit
         </div>
         <div className="zo-ai-cockpit-filters">
-          <div className="filter-selection">
+          <div
+            className={
+              filtersEdit ? 'filter-selection-active' : 'filter-selection'
+            }
+            onClick={() => {
+              setFiltersEdit(!filtersEdit);
+            }}
+          >
             <CustomSvg
               svg={SHARED_SVGS.FilterNew}
               colors={{
@@ -101,6 +117,15 @@ export const ZoAICockpit: React.FC<ZoAICockpitProps> = ({
           />
         </div>
       </div>
+      {(filtersOpen || filtersEdit) && (
+        <DashboardAppliedFilters
+          appliedFiltersData={appliedFiltersData}
+          fetchDashboardFiltersApi={fetchDashboardFiltersApi}
+          dashboardFiltersData={dashboardFiltersData}
+          updateDashboardFiltersApi={updateDashboardFiltersApi}
+          filtersEdit={filtersEdit}
+        />
+      )}
       <div className="zo-ai-cockpit">
         {isKpiLoading ? (
           <ZoAiCockpitSkeleton />

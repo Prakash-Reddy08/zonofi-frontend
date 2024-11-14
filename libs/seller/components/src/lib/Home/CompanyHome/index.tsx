@@ -22,7 +22,7 @@ import { ReportsDateRangeSelector } from '../ReportsDateRangeSelector/ReportsDat
 import { SalesTeamReport } from '../SalesTeamReport/SalesTeamReport';
 import './CompanyHome.scss';
 import DateList from '../DateList/DateList';
-import { Z_SVGS } from '@zonofi/seller-design-system';
+import { DateRangeCalendar, Z_SVGS } from '@zonofi/seller-design-system';
 import { BusinessMetrics } from '../BusinessMetrics/BusinessMetrics';
 import { ZoAICockpit } from '../ZoAiCockpit/ZoAiCockpit';
 import { SegmentAnalysis } from '../SegmentAnalysis/SegmentAnalysis';
@@ -31,13 +31,8 @@ export const CompanyHome: React.FC = () => {
   const { theme } = useContext(ThemeContext);
   const scrollPosition = useRef(new Animated.Value(0)).current;
 
-  const [dateRange, setDateRange] = useState({
-    startDate: new Date(moment().subtract(7, 'days').format('YYYY-MM-DD')),
-    endDate: new Date(moment().format('YYYY-MM-DD')),
-    key: 'selection',
-  });
-
   const dateRef = useRef(null);
+  const popupRef = useRef(null);
 
   const [openDateList, setOpenDateList] = useState(false);
 
@@ -45,6 +40,16 @@ export const CompanyHome: React.FC = () => {
     ReportsDateDefaultOptionsArray?.[4]
   );
   const [compare, setCompare] = useState<boolean>(true);
+
+  const setDateSelectionRange = (val: { startDate: Date; endDate: Date }) => {
+    setSelectedDate({
+      label: DateFilter.CUSTOM_DATE,
+      dateTime: {
+        startDate: val.startDate,
+        endDate: val.endDate,
+      },
+    });
+  };
 
   const [tab, setTab] = React.useState(0);
   const tabs = [
@@ -98,41 +103,92 @@ export const CompanyHome: React.FC = () => {
             <CustomPopUp
               popupRef={dateRef}
               icon={
-                <div className="report-drop-down report-drop-down-select-date">
-                  <div className="company-home-report-header-right-container ">
-                    <img src={Z_SVGS.Calender} alt="" />
+                selectedDate?.label === DateFilter.CUSTOM_DATE ? (
+                  <div
+                    className="report-drop-down"
+                    style={{ width: 226 }}
+                    onClick={() => {
+                      setSelectedDate({
+                        label: DateFilter.This_Week,
+                        dateTime: {
+                          startDate: new Date(
+                            moment().startOf('week').toDate()
+                          ),
+                          endDate: new Date(moment().format('YYYY-MM-DD')),
+                        },
+                      });
+                    }}
+                  >
                     <span
-                      className="company-home-selected-date-label"
-                      style={theme.fontConfig.regular}
+                    className='company-home-selected-date-label'
+                      style={theme.fontConfig.bold}
                     >
-                      {selectedDate?.label}
+                      {`${moment(selectedDate?.dateTime.startDate).format(
+                        'DD-MM-YY'
+                      )} to ${moment(selectedDate?.dateTime.endDate).format(
+                        'DD-MM-YY'
+                      )}`}
                     </span>
+                    <img
+                      alt=""
+                      width="12px"
+                      height="6px"
+                      style={{ position: 'absolute', right: '12px' }}
+                      src={
+                        openDateList ? SHARED_SVGS.UpIcon : SHARED_SVGS.DownIcon
+                      }
+                    />
                   </div>
-                  <img
-                    alt=""
-                    width="12px"
-                    height="6px"
-                    style={{ position: 'absolute', right: '12px' }}
-                    src={
-                      openDateList ? SHARED_SVGS.UpIcon : SHARED_SVGS.DownIcon
-                    }
-                  />
-                </div>
+                ) : (
+                  <div className="report-drop-down report-drop-down-select-date">
+                    <div className="company-home-report-header-right-container ">
+                      <img src={Z_SVGS.Calender} alt="" />
+                      <span
+                        className="company-home-selected-date-label"
+                        style={theme.fontConfig.regular}
+                      >
+                        {selectedDate?.label}
+                      </span>
+                    </div>
+                    <img
+                      alt=""
+                      width="12px"
+                      height="6px"
+                      style={{ position: 'absolute', right: '12px' }}
+                      src={
+                        openDateList ? SHARED_SVGS.UpIcon : SHARED_SVGS.DownIcon
+                      }
+                    />
+                  </div>
+                )
               }
               open={openDateList}
               event="click"
               onOpen={() => setOpenDateList(true)}
-              onClose={() => setOpenDateList(false)}
+              onClose={() => {
+                setOpenDateList(false);
+              }}
               arrow={false}
               color={theme.primary}
               position={['bottom center']}
               containerStyles={{ borderRadius: 10 }}
               content={
-                <DateList
-                  setSelectedDate={setSelectedDate}
-                  setOpenDateList={setOpenDateList}
-                  selectedDate={selectedDate}
-                />
+                selectedDate?.label === DateFilter.CUSTOM_DATE ? (
+                  <DateRangeCalendar
+                    closeDialog={() => {
+                      popupRef.current?.close();
+                    }}
+                    startDate={selectedDate.dateTime?.startDate}
+                    endDate={selectedDate.dateTime?.endDate}
+                    setDateSelectionRange={setDateSelectionRange}
+                  />
+                ) : (
+                  <DateList
+                    setSelectedDate={setSelectedDate}
+                    setOpenDateList={setOpenDateList}
+                    selectedDate={selectedDate}
+                  />
+                )
               }
             />
             <div className="campare-check-box-container ">

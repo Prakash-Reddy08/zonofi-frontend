@@ -4,6 +4,7 @@ import {
   ListErpUploadsResponse,
   ListErpUploadsStatus,
   getPaginationKey,
+  getToken,
   getWorkspaceId,
   mastersToCode,
   useAppSelector,
@@ -18,12 +19,15 @@ import Popup from 'reactjs-popup';
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import { TailSpin } from 'react-loader-spinner';
 import { isNull } from 'lodash';
+import { fetchEventSource } from '@microsoft/fetch-event-source';
+import { getConfigValue } from '@zonofi/common';
 
 export const useErpDataSyncList = () => {
   const { theme } = useContext(ThemeContext);
   const navigate = useNavigate();
   const workspaceId = useAppSelector(getWorkspaceId);
   const pagination = useAppSelector(getPaginationKey);
+  const accessToken = useAppSelector(getToken);
 
   const [pageNo, setPageNo] = useState(1);
   const [pageSize, setPageSize] = useState(pagination);
@@ -325,6 +329,70 @@ export const useErpDataSyncList = () => {
       window.open(downloadFileAPIResponse?.data?.signedUrl?.signedURL);
     }
   }, [downloadFileAPIResponse]);
+
+  useEffect(() => {
+    console.log('useEffect running');
+    let ctrl = new AbortController();
+    const fetchData = async () => {
+      try {
+        await fetchEventSource(
+          getConfigValue('API_ENDPOINT') +
+            'communication-v2/api/sse/listen?sellerWorkspaceId=' +
+            workspaceId,
+          {
+            headers: {
+              Accept: 'text/event-stream',
+              Authorization: 'Bearer ' + accessToken,
+            },
+            signal: ctrl.signal,
+            onopen: async (res) => {
+              console.log('connection established');
+              console.log('res: ', res);
+              const contentType = res.headers.get('content-type');
+              console.log('contentType: ', contentType);
+              if (!contentType && !contentType?.includes('text/event-stream')) {
+                console.log('Content type is not event stream');
+                console.log('aborting connection');
+                ctrl.abort();
+              }
+            },
+            onmessage(event) {
+              console.log('received event');
+              console.log('event: ', event);
+              if (event?.data !== '') {
+              }
+            },
+            onclose() {
+              console.log('Connection closed by the server');
+              console.log('aborting connection');
+              ctrl.abort();
+              // New instance of ctrl will discard the earlier connection completely
+              ctrl = new AbortController();
+            },
+            onerror(err) {
+              console.log('onerror triggered');
+              console.log('err', err);
+              throw new Error(err);
+            },
+          }
+        );
+      } catch (error) {
+        console.log('error: ', error);
+        console.log('aborting connection');
+        ctrl.abort();
+        // New instance of ctrl will discard the earlier connection completely
+        ctrl = new AbortController();
+        fetchData();
+      }
+    };
+
+    fetchData();
+
+    return () => {
+      console.log('aborting connection');
+      ctrl.abort();
+    };
+  }, []);
 
   return {
     listErpUploadsAPIResponse,

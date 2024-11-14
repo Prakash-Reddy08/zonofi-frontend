@@ -74,10 +74,15 @@ import {
   KpiListRequest,
   ModifyKpisResponse,
   ModifyKpisRequest,
-  KpiDetailsResponse, 
+  KpiDetailsResponse,
   KpiDetailsRequest,
   SegmentAnalysisRequest,
-  SegmentAnalysisResponse, 
+  SegmentAnalysisResponse,
+  DashboardFilterResponse,
+  DashboardFilterRequest,
+  UpdateDashboardFilterRequest,
+  AppliedDashboardFiltersResponse,
+  AppliedDashboardFiltersRequest,
 } from './model';
 import {
   mapDataToInputItems,
@@ -1025,16 +1030,57 @@ export const reportsApi = Api.injectEndpoints({
         };
       },
     }),
-    getSegmentAnalysis: builder.mutation<SegmentAnalysisResponse, SegmentAnalysisRequest>({
+    getSegmentAnalysis: builder.mutation<
+      SegmentAnalysisResponse[],
+      SegmentAnalysisRequest
+    >({
       query(arg) {
         return {
-          url: `/hub/reports/api/v2/segment-analysis`,
+          url: `/hub/reports/api/v2/dashboard/segment-analysis/details`,
+          method: 'POST',
+          params: {sellerWorkspaceId: arg.sellerWorkspaceId},
+          body: arg,
+        };
+      },
+    }),
+
+    getDashboardFilters: builder.mutation<
+      DashboardFilterResponse,
+      DashboardFilterRequest
+    >({
+      query(arg) {
+        return {
+          url: `/hub/reports/api/v2/dashboard/filter`,
           method: 'POST',
           body: arg,
         };
       },
     }),
-    
+
+    updateDashboardFilters: builder.mutation<
+      string,
+      UpdateDashboardFilterRequest
+    >({
+      query(arg) {
+        return {
+          url: `/hub/reports/api/v2/dashboard/reports/filters`,
+          method: 'POST',
+          body: arg,
+        };
+      },
+    }),
+    appliedDashboardFilters: builder.query<
+      AppliedDashboardFiltersResponse,
+      AppliedDashboardFiltersRequest
+    >({
+      query(arg) {
+        return {
+          url: `/hub/reports/api/v2/dashboard/filters`,
+          method: 'GET',
+          params: arg,
+        };
+      },
+    }),
   }),
 });
 
@@ -1084,4 +1130,7 @@ export const {
   useModifyKpisMutation,
   useGetKpiDetailsMutation,
   useGetSegmentAnalysisMutation,
+  useUpdateDashboardFiltersMutation,
+  useGetDashboardFiltersMutation,
+  useLazyAppliedDashboardFiltersQuery,
 } = reportsApi;

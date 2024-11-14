@@ -88,7 +88,7 @@ export const WEBROUTES = {
   CAMPAIGN_CART: '/campaign/:id',
   CATALOGUE: '/catalogue',
   PRICELIST: '/pricelist',
-  FACEBOOK:'/facebookShare/:id'
+  FACEBOOK:'/campaign/facebook/:id'
 };
 
 export const SELLER_NATIVE_APP_ROUTES = {
