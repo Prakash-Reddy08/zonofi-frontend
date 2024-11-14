@@ -1,134 +1,339 @@
-.images-tab {
-  .images-header {
-    margin-bottom: 16px;
+// Variables
+// Variables
+$primary-blue: #0066FF;
+$text-primary: #111827;
+$text-secondary: #6B7280;
+$border-color: #E5E7EB;
+$danger-color: #DC2626;
+$white: #ffffff;
 
-    h3 {
-      font-size: 14px;
-      font-weight: 600;
-      color: #111827;
-      margin: 0 0 4px 0;
-    }
 
-    p {
-      font-size: 12px;
-      color: #6b7280;
-      margin: 0;
-    }
+
+// Empty state styles
+.empty-state-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 2rem;
+  text-align: center;
+  max-width: 400px;
+  margin: 0 auto;
+}
+
+.empty-state-illustration {
+  width: 200px;
+  height: 200px;
+  margin-bottom: 1.5rem;
+}
+
+.empty-state-title {
+  font-size: 1rem;
+  font-weight: 600;
+  color: $text-primary;
+  margin-bottom: 0.5rem;
+}
+
+.empty-state-description {
+  font-size: 0.875rem;
+  color: $text-secondary;
+  margin-bottom: 1.5rem;
+  max-width: 280px;
+}
+
+// Dropdown styles
+.dropdown-wrapper {
+  position: relative;
+  width: 100%;
+  max-width: 200px;
+}
+
+.add-image-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.625rem 1rem;
+  background-color: $primary-blue;
+  color: $white;
+  border: none;
+  border-radius: 0.375rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.2s;
+
+  &:hover {
+    background-color: darken($primary-blue, 5%);
+  }
+}
+
+.dropdown-menu {
+  position: absolute;
+  top: calc(100% + 0.25rem);
+  left: 0;
+  right: 0;
+  background-color: $white;
+  border-radius: 0.375rem;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  border: 1px solid $border-color;
+  overflow: hidden;
+}
+
+.menu-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.625rem 1rem;
+  background: none;
+  border: none;
+  color: $text-primary;
+  font-size: 0.875rem;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.2s;
+
+  &:hover {
+    background-color: #F3F4F6;
   }
 
-  .product-images {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-    margin-bottom: 20px;
+  &:not(:last-child) {
+    border-bottom: 1px solid $border-color;
+  }
+}
 
-    .image-card {
-      border: 1px solid #e5e7eb;
-      border-radius: 8px;
-      overflow: hidden;
-      position: relative;
+// Image List styles
+.image-list {
+  background: $white;
+  border-radius: 0.5rem;
+  border: 1px solid $border-color;
+}
 
-      img {
-        width: 100%;
-        height: auto;
-        display: block;
-      }
+.image-list-header {
+  padding: 1rem;
+  border-bottom: 1px solid $border-color;
+  
+  h3 {
+    font-size: 0.875rem;
+    color: $text-secondary;
+    font-weight: normal;
+  }
+}
 
-      .features {
-        position: absolute;
-        top: 16px;
-        right: 16px;
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
+.media-items {
+  max-height: 480px;
+  overflow-y: auto;
+}
 
-        .feature {
-          display: flex;
-          align-items: center;
-          gap: 8px;
-          background: rgba(255, 255, 255, 0.9);
-          padding: 4px 8px;
-          border-radius: 4px;
-          font-size: 12px;
-          color: #111827;
-
-          .icon {
-            font-size: 14px;
-          }
-        }
-      }
-
-      .disclaimer {
-        position: absolute;
-        bottom: 8px;
-        right: 8px;
-        background: rgba(255, 255, 255, 0.9);
-        padding: 2px 4px;
-        border-radius: 2px;
-        font-size: 10px;
-        color: #6b7280;
-      }
-    }
+.media-item {
+  display: flex;
+  align-items: center;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid $border-color;
+  gap: 0.75rem;
+  position: relative;
+  
+  &:hover {
+    background-color: #F9FAFB;
   }
 
-  .edit-button {
+  &:last-child {
+    border-bottom: none;
+  }
+}
+
+.media-item-drag {
+  color: $text-secondary;
+  cursor: move;
+  padding: 0.25rem;
+  margin: -0.25rem;
+  border-radius: 0.25rem;
+  
+  &:hover {
+    background-color: #F3F4F6;
+    color: $text-primary;
+  }
+}
+
+.media-item-preview {
+  width: 40px;
+  height: 40px;
+  border-radius: 0.25rem;
+  overflow: hidden;
+  border: 1px solid $border-color;
+  flex-shrink: 0;
+  
+  img {
     width: 100%;
-    padding: 12px;
-    background: white;
-    border: 1px solid #e5e7eb;
-    border-radius: 6px;
-    color: #0ea5e9;
-    font-size: 14px;
-    font-weight: 500;
-    cursor: pointer;
+    height: 100%;
+    object-fit: cover;
+  }
+  
+  .video-preview {
+    width: 100%;
+    height: 100%;
+    background: #F3F4F6;
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 8px;
-    font-family: 'Segoe UI', sans-serif;
-
-    .edit-icon {
-      font-size: 16px;
-    }
-
-    &:hover {
-      background: #f9fafb;
-    }
+    color: $text-secondary;
   }
 }
 
-.image-modal {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background-color: rgba(0, 0, 0, 0.7);
+.media-item-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.media-item-name {
+  font-size: 0.875rem;
+  color: $text-primary;
   display: flex;
-  justify-content: center;
   align-items: center;
-  z-index: 1000;
+  gap: 0.5rem;
+  margin-bottom: 0.125rem;
 }
 
-.modal-content {
-  position: relative;
-  max-width: 90%;
-  max-height: 90vh;
-  
-  img {
-    max-width: 100%;
-    max-height: 90vh;
-    object-fit: contain;
-  }
+.main-image-badge {
+  font-size: 0.75rem;
+  padding: 0.125rem 0.5rem;
+  background: #EEF2FF;
+  color: #4F46E5;
+  border-radius: 1rem;
+  font-weight: 500;
 }
 
-.close-button {
-  position: absolute;
-  top: -40px;
-  right: -40px;
+.media-item-meta {
+  font-size: 0.75rem;
+  color: $text-secondary;
+}
+
+.media-item-source {
+  color: $text-secondary;
+  font-size: 0.75rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 400px;
+}
+
+.media-item-menu {
+  padding: 0.375rem;
+  color: $text-secondary;
   background: none;
   border: none;
-  color: white;
-  font-size: 2rem;
   cursor: pointer;
+  border-radius: 0.375rem;
+  margin: -0.375rem;
+  
+  &:hover {
+    background-color: #F3F4F6;
+    color: $text-primary;
+  }
+}
+
+.menu-dropdown {
+  position: absolute;
+  right: 0.5rem;
+  top: 100%;
+  background: $white;
+  border-radius: 0.375rem;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  border: 1px solid $border-color;
+  z-index: 10;
+  min-width: 160px;
+  margin-top: 0.25rem;
+  
+  .menu-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    width: 100%;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.875rem;
+    color: $text-primary;
+    background: none;
+    border: none;
+    cursor: pointer;
+    text-align: left;
+    
+    &:hover {
+      background-color: #F9FAFB;
+    }
+    
+    &.delete {
+      color: $danger-color;
+      
+      &:hover {
+        background-color: #FEE2E2;
+      }
+    }
+  }
+}
+
+.image-list-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 1rem;
+  background: #F9FAFB;
+  border-top: 1px solid $border-color;
+}
+
+.upload-count {
+  font-size: 0.875rem;
+  color: $text-secondary;
+}
+
+.add-media-wrapper {
+  position: relative;
+}
+
+.add-media-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  background: $primary-blue;
+  color: $white;
+  border: none;
+  border-radius: 0.375rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  
+  &:hover {
+    background-color: darken($primary-blue, 5%);
+  }
+}
+
+.add-media-dropdown {
+  position: absolute;
+  bottom: calc(100% + 0.5rem);
+  right: 0;
+  background: $white;
+  border-radius: 0.375rem;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  border: 1px solid $border-color;
+  z-index: 10;
+  min-width: 160px;
+  
+  .menu-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    width: 100%;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.875rem;
+    color: $text-primary;
+    background: none;
+    border: none;
+    cursor: pointer;
+    text-align: left;
+    
+    &:hover {
+      background-color: #F9FAFB;
+    }
+  }
 }

@@ -95,7 +95,7 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
           {activeTab === 'details' && (
             <DetailsTab product={transformedProduct} />
           )}
-          {activeTab === 'images' && <ImagesTab />}
+          {activeTab === 'images' && <ImagesTab images={[]} />}
           {activeTab === 'cfas' && <CFAsTab />}
         </div>
       </div>

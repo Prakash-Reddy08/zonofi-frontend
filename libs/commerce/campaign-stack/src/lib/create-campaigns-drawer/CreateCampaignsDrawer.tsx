@@ -6,6 +6,7 @@ import './create-campaign-drawer.scss';
 import { DrawerWrapperNew } from '@zonofi/zo-components';
 import { useCreateCampaign } from './hooks/useCreateCampaign';
 import { SuccessModal, WarningModal } from '@zonofi/shared';
+import { SHARED_SVGS } from '@zonofi/shared';
 
 interface CreateCampaignDrawerProps {
   open: boolean;
@@ -47,7 +48,6 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
   const [warningModal, setWarningModal] = useState(false);
   const [successModal, setSuccessModal] = useState(false);
   const onCloseActionDrawer = () => {
-    setCampaignData(campaignInitialState);
     setCurrentStep('Details');
     onClose();
   };
@@ -63,7 +63,7 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
     });
   };
 
-  // console.log('campaignData', campaignData);
+  console.log('campaignData', campaignData);
   return (
     <>
       <DrawerWrapperNew
@@ -123,21 +123,83 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
         heading={
           campaignData.publishNow === '1'
             ? 'Campaign Published'
-            : 'Campaign Saved'
+            : 'Campaign Saved as Draft'
         }
         content={
-          campaignData.publishNow === '1'
-            ? 'You have successfully published campaign'
-            : 'Campaign saved successfully! You can publish it from the campaign list or detailed view.'
+          campaignData.publishNow === '1' ? (
+            <div
+              style={{
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center', // or 'center' if you want centered alignment
+              }}
+            >
+              <p
+                style={{
+                  fontSize: 16,
+                  fontWeight: 400,
+                  color: '#595959',
+                  fontFamily: 'Segeo UI',
+                }}
+              >
+                You have successfully published campaign
+              </p>
+              <p
+                style={{
+                  backgroundColor: '#EBF6FD',
+                  padding: 8,
+                  gap: 4,
+                  fontFamily: 'Segeo UI',
+                }}
+              >
+                {`${campaignData?.productsIds.length} products  & ${campaignData?.customersIds?.length} customers are added to this campaign`}{' '}
+              </p>
+            </div>
+          ) : (
+            <div
+              style={{
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center', // or 'center' if you want centered alignment
+              }}
+            >
+              <p
+                style={{
+                  fontSize: 16,
+                  fontWeight: 400,
+                  color: '#595959',
+                  fontFamily: 'Segeo UI',
+                }}
+              >
+                Campaign saved successfully! You can publish later from the
+                campaign list or detailed view
+              </p>
+              <p
+                style={{
+                  backgroundColor: '#EBF6FD',
+                  padding: 8,
+                  gap: 4,
+                  fontFamily: 'Segeo UI',
+                }}
+              >
+                {`${campaignData?.productsIds?.length} products  & ${campaignData?.customersIds?.length} customers are added to this campaign`}{' '}
+              </p>
+            </div>
+          )
         }
         primaryButton={{
           text: 'View Campaign',
           onPress: () => setSuccessModal(false),
         }}
         cancelButton={{
-          text: 'Cancel',
+          text: 'Close',
           onPress: () => setSuccessModal(false),
         }}
+        headingStyle={{ fontSize: 14, color: '#000000', fontWeight: 600 }}
+        contentStyle={{ fontSize: 16, fontWeight: 400, color: '#595959' }}
+        imageContent={
+          <img src={SHARED_SVGS?.CampaginSuccessSvg} alt="campaginSuccess" />
+        }
       />
     </>
   );
