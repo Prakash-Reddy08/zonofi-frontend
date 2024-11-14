@@ -6,7 +6,6 @@ import { ERPGridView } from './grid-view';
 import { ListData } from '@zonofi/seller-rtk-store';
 
 interface ColumnMappingProps {
-  isMapColumnDisable: boolean;
   onSubmit: () => any;
   listData: ListData[];
   onSelectValue: (selectedIndex: number, selectedValue: any) => any;
@@ -19,7 +18,6 @@ interface ColumnMappingProps {
 }
 
 export const ColumnMapping: React.FC<ColumnMappingProps> = ({
-  isMapColumnDisable,
   onSubmit,
   listData,
   onSelectValue,
@@ -88,11 +86,8 @@ export const ColumnMapping: React.FC<ColumnMappingProps> = ({
             style={theme.fontConfig.semiBold}
           >
             <div
-              className={`erp-footer-btn-primary ${
-                isMapColumnDisable && 'erp-footer-btn-disabled'
-              }`}
+              className={`erp-footer-btn-primary `}
               onClick={updatingMap ? () => {} : onSubmit}
-              aria-disabled={isMapColumnDisable}
             >
               {updatingMap ? 'Please wait' : 'Map Now'}
             </div>

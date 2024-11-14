@@ -6,6 +6,7 @@ import { useErpSyncConfigDrawer } from './hooks/use-erp-sync-config-drawer';
 import { Configure } from './views/configure';
 import { Mapping } from './views/mapping';
 import { Download } from './views/download';
+import './erp-sync-config-drawer.scss';
 
 interface ErpSyncConfigDrawerProps {
   open: boolean;
@@ -42,7 +43,7 @@ export const ErpSyncConfigDrawer: React.FC<ErpSyncConfigDrawerProps> = ({
         disabled={!value}
         label={
           <div className="erp-sync-config-tab">
-            <Icon style={{ fill: 'red' }} />
+            <Icon />
             <span className=""> {label} </span>
           </div>
         }
@@ -96,8 +97,14 @@ export const ErpSyncConfigDrawer: React.FC<ErpSyncConfigDrawerProps> = ({
               },
             }}
             TabIndicatorProps={{
+              style: {
+                backgroundColor: '#33A7E8',
+                color: '#33A7E8',
+                fontSize: 14,
+              },
               sx: {
-                backgroundColor: '#32A7E8',
+                backgroundColor: '#33A7E8',
+                color: '#33A7E8',
                 fontSize: 14,
               },
             }}

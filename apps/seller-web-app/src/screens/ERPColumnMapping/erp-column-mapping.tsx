@@ -70,7 +70,6 @@ export const ERPColumnMapping: React.FC = () => {
         ) : (
           <ColumnMapping
             onSubmit={onSubmit}
-            isMapColumnDisable={false}
             columns={columns}
             listData={listData}
             onSelectValue={onSelectValue}
