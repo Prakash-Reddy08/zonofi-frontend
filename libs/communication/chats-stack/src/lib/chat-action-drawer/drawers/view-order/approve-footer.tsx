@@ -16,7 +16,7 @@ import {
   MultiToastType,
   actionToastContent,
 } from '@zonofi/seller-rtk-store';
-import { ThemeContext, SHARED_SVGS } from '@zonofi/shared';
+import { ThemeContext, SHARED_SVGS, colors, CustomSvg } from '@zonofi/shared';
 import { OrderLevelDiscount } from '@zonofi/seller-design-system';
 import _ from 'lodash';
 import React, { useEffect, useRef, useState } from 'react';
@@ -26,6 +26,7 @@ import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 export interface OrderSummaryDetails {
   netOrderValue: number;
   schemeSavings: number;
+  status: string;
 }
 interface ApproveFooterProps {
   skuCount: number;
@@ -47,6 +48,7 @@ interface ApproveFooterProps {
   onSave: (updatedLine: OrderDataLine, isPriceUpdated?: boolean) => void;
   isZoAIScreen?: boolean;
   onOrderAccept?: (id: string) => void;
+  onCancel: () => void;
   editOrderInParentDrawer: (data: UpdateOrderRequest) => void;
 }
 
@@ -66,6 +68,7 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
   isZoAIScreen,
   editOrderInParentDrawer,
   poFileId,
+  onCancel,
 }) => {
   const { theme } = React.useContext(ThemeContext);
 
@@ -188,6 +191,36 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
   const isUserAllowedToAcceptOrder = useGetIsUserPermitted([
     'sales_order_accept',
   ]);
+
+  const getIsCancelDisabled = () => {
+    if (
+      orderSummaryDetails?.status === OrderStatusEnum.CANCELLED ||
+      orderSummaryDetails?.status === OrderStatusEnum.BILLED ||
+      orderSummaryDetails?.status === OrderStatusEnum.BILLED_ ||
+      orderSummaryDetails?.status === OrderStatusEnum.DISPATCHED ||
+      orderSummaryDetails?.status === OrderStatusEnum.DELIVERED ||
+      orderSummaryDetails?.status === OrderStatusEnum.DELIVERED_
+    ) {
+      return true;
+    } else if (loggedInUserType === 'distributor') {
+      if (
+        orderSummaryDetails?.status === OrderStatusEnum.DRAFT ||
+        orderSummaryDetails?.status === OrderStatusEnum.ADDING_ITEMS ||
+        orderSummaryDetails?.status === OrderStatusEnum.SUBMITTED ||
+        orderSummaryDetails?.status === OrderStatusEnum.SUBMITTED_2 ||
+        orderSummaryDetails?.status === OrderStatusEnum.SUBMITTED_BY_CFA ||
+        orderSummaryDetails?.status === OrderStatusEnum.SUBMITTED_BY_CUSTOMER ||
+        orderSummaryDetails?.status === OrderStatusEnum.SUBMITTED_BY_SALES ||
+        orderSummaryDetails?.status === OrderStatusEnum.ORDER_SUBMITTED
+      ) {
+        return false;
+      } else {
+        return true;
+      }
+    } else {
+      return false;
+    }
+  };
 
   return (
     <footer>
@@ -320,6 +353,31 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
         <COMMS_SVGS.CloseCross />
         Reject
       </button> */}
+        <button
+          style={{
+            backgroundColor: getIsCancelDisabled() ? '#999' : '#FCEBE7',
+            color: getIsCancelDisabled() ? '#FFFFFF' : '#de3c12',
+            borderRadius: 44,
+            padding: 8,
+            fontSize: 13.4,
+            display: 'flex',
+            alignItems: 'center',
+            height: 34,
+          }}
+          onClick={() => {
+            onCancel();
+          }}
+        >
+          <CustomSvg
+            svg={SHARED_SVGS.RejectCross}
+            colors={{
+              fill: getIsCancelDisabled() ? '#FFFFFF' : '#de3c12',
+            }}
+            height={16}
+            width={16}
+          />
+          {` Cancel Order`}
+        </button>
         {isUserAllowedToAcceptOrder && (
           <button
             style={{

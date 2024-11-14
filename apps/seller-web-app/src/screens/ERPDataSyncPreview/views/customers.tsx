@@ -102,7 +102,6 @@ export const Customers: React.FC<CustomersProps> = ({
             <AllInclusiveTable
               headerPaddingLeft={32}
               rowPaddingLeft={32}
-              overrideCellWidth={true}
               columns={columns}
               data={getData() || []}
               wrapperClassName={'fixActionColumn'}
