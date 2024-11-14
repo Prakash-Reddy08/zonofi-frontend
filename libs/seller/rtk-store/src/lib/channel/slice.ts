@@ -15,7 +15,7 @@ import {
   updateChannelListForUnreadHelper,
   getChannelsAndFolders,
 } from './helpers';
-import { isEmpty, isNull, isUndefined } from 'lodash';
+import { isNull, isUndefined } from 'lodash';
 import { MultiToastType, UnreadMessageCount } from '../helpers';
 import { IssueStatus } from '../thread';
 import { getUnreadMesssageCount } from '../message';
@@ -69,7 +69,7 @@ export interface CommsState {
   zoai: Record<string, ChannelDetails>;
   commonThreads: ChannelThread[];
   recentThreadSearchList: RecentThreadSearcList[];
-  customersIssueThreadsMap: Record<string, string[]>;
+  customersIssueThreadsMap: Record<string, Set<string>>;
 }
 
 export const initialCommsState: CommsState = {
@@ -217,16 +217,18 @@ export const commsSlice = createSlice({
     ) {
       const data = action.payload;
 
+      const stateMap = {
+        ...state.channels,
+        ...state.appChannels,
+        ...state.waChannels,
+        ...state.customerThreads,
+        ...state.issueThreads,
+        ...state.groupThreads,
+        ...state.zoai,
+      };
+
       for (const cId in data) {
-        const oldData = {
-          ...state.channels,
-          ...state.appChannels,
-          ...state.waChannels,
-          ...state.customerThreads,
-          ...state.issueThreads,
-          ...state.groupThreads,
-          ...state.zoai,
-        }[cId];
+        const oldData = stateMap[cId];
         const newData = data[cId];
         const updatedData = { ...(oldData || {}), ...newData };
         if (updatedData.channelType === 'C')
@@ -253,18 +255,14 @@ export const commsSlice = createSlice({
             ? state.groupThreads
             : state.channels;
 
-        targetState[cId] = updatedData as ChannelDetails;
+        if (JSON.stringify(targetState[cId]) !== JSON.stringify(updatedData))
+          targetState[cId] = updatedData as ChannelDetails;
 
-        if (type === ChannelTypeEnum.ISSUETHREAD && !isEmpty(customerId)) {
-          // Ensure the map is initialized for the customerId
-          if (!(customerId in state.customersIssueThreadsMap)) {
-            state.customersIssueThreadsMap[customerId] = [];
+        if (type === ChannelTypeEnum.ISSUETHREAD && customerId) {
+          if (!state.customersIssueThreadsMap[customerId]) {
+            state.customersIssueThreadsMap[customerId] = new Set<string>();
           }
-
-          // Add cId if it doesn't already exist
-          if (!state.customersIssueThreadsMap[customerId].includes(cId)) {
-            state.customersIssueThreadsMap[customerId].push(cId);
-          }
+          state.customersIssueThreadsMap[customerId].add(cId);
         }
       }
     },
@@ -280,40 +278,41 @@ export const commsSlice = createSlice({
     },
     removeThread(state, action: PayloadAction<string>) {
       const channelId = action.payload;
-      const allThreads = Object.entries({
+
+      // Find the channel type in one pass
+      const allThreads = {
         ...state.customerThreads,
         ...state.issueThreads,
         ...state.groupThreads,
-      });
-      const curr = allThreads?.[channelId];
-      if (curr) {
-        const { type } = curr;
-        if (type === ChannelTypeEnum.CUSTOMERTHREAD) {
-          state.customerThreads = Object.fromEntries(
-            Object.entries({ ...state.customerThreads }).filter(
-              ([key]) => key !== channelId
-            )
-          );
-          const newChannelId = Object.keys(state.customerThreads)[0];
-          state.currentChannelId = newChannelId;
-        } else if (type === ChannelTypeEnum.ISSUETHREAD) {
-          state.issueThreads = Object.fromEntries(
-            Object.entries({ ...state.issueThreads }).filter(
-              ([key]) => key !== channelId
-            )
-          );
-          const newChannelId = Object.keys(state.issueThreads)[0];
-          state.currentChannelId = newChannelId;
-        } else if (type === ChannelTypeEnum.GROUPTHREAD) {
-          state.groupThreads = Object.fromEntries(
-            Object.entries({ ...state.groupThreads }).filter(
-              ([key]) => key !== channelId
-            )
-          );
-          const newChannelId = Object.keys(state.groupThreads)[0];
-          state.currentChannelId = newChannelId;
-        }
+      };
+
+      const curr = allThreads[channelId];
+      if (!curr) return; // If no channel found, early return
+
+      const { type } = curr;
+      let targetState;
+
+      // Determine which state to remove the thread from based on the type
+      switch (type) {
+        case ChannelTypeEnum.CUSTOMERTHREAD:
+          targetState = state.customerThreads;
+          break;
+        case ChannelTypeEnum.ISSUETHREAD:
+          targetState = state.issueThreads;
+          break;
+        case ChannelTypeEnum.GROUPTHREAD:
+          targetState = state.groupThreads;
+          break;
+        default:
+          return; // If no matching type, do nothing
       }
+
+      // Delete the channelId directly from the respective state
+      delete targetState[channelId];
+
+      // Update the currentChannelId to the first available channelId after removal
+      const newChannelId = Object.keys(targetState)[0];
+      state.currentChannelId = newChannelId || ''; // If no new ID, set as empty
     },
     clearAllChannelData(state) {
       state.channels = {};

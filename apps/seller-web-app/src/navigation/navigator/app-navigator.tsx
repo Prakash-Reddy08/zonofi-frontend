@@ -35,7 +35,6 @@ import {
   getWorkspaceId,
   updateInviteChannelData,
   updateSelectedPrincipal,
-  updateUnreadMessageCount,
   useAppSelector,
   useGetLoggedInUserType,
   LoggedInUserType,
@@ -49,7 +48,7 @@ import {
 } from '@zonofi/shared';
 import BaseLayout from './base-layout/base-layout-new';
 import { OrdersCart } from '@zonofi/commerce-cart-stack';
-import { useGlobalKeyboardEvents } from '@zonofi/seller-utilities';
+// import { useGlobalKeyboardEvents } from '@zonofi/seller-utilities';
 import _ from 'lodash';
 import { useUpdateNavigateMethodsInStore } from './update-navigate-methods-in-store';
 import { HEADER_TRUE_PATHS } from './header-true-paths';
@@ -73,7 +72,7 @@ const AppNavigator: React.FC = () => {
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
   const isAuthenticated = useAppSelector(getIsAuthenticated);
   const userPermissions = useAppSelector(getUserPermissions);
-  const globalKeydownHandler = useGlobalKeyboardEvents(navigate);
+  // const globalKeydownHandler = useGlobalKeyboardEvents(navigate);
   const userId = useAppSelector(getUserData)?.id;
   const isLoggedInOnBehalf = useAppSelector(getIsLoggedInOnBehalf);
   useUpdateNavigateMethodsInStore();
@@ -83,7 +82,7 @@ const AppNavigator: React.FC = () => {
   }, [userId]);
 
   usePubnubListener();
-  const { unreadMessages } = useGetUnreadMessageCount(
+  useGetUnreadMessageCount(
     selectedPrincipalAccount?.principalWorkspaceId || workspaceId || ''
   );
 
@@ -174,15 +173,18 @@ const AppNavigator: React.FC = () => {
   //   };
   // }, []);
 
-  useEffect(() => {
-    dispatch(updateUnreadMessageCount(unreadMessages));
-  }, [unreadMessages]);
+  // useEffect(() => {
+  //   dispatch(updateUnreadMessageCount(unreadMessages));
+  // }, [unreadMessages]);
 
   useEffect(() => {
-    if (pubnub) {
+    if (pubnub && userId) {
       try {
+        pubnub.setUUID(userId);
+
         const channelGroup = `${userId}_CGD`;
         const inboundChannel = `${userId}_inbound_v1`;
+
         pubnub.subscribe({
           channels: [`${userId}_zonofi_alerts`, inboundChannel],
           channelGroups: [channelGroup],
@@ -193,10 +195,6 @@ const AppNavigator: React.FC = () => {
       }
     }
   }, [pubnub, userId]);
-
-  useEffect(() => {
-    if (userId) pubnub.setUUID(userId);
-  }, [userId]);
 
   if (location.pathname === ALL_ROUTES.CHANNEL_INVITE_ACCEPT.path) {
     const searchParams = new URLSearchParams(location.search);
