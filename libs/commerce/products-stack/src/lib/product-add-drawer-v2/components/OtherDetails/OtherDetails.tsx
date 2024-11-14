@@ -136,9 +136,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
 
           <div className="form-row">
             <div className="form-field">
-              <label>
-                Provide the <strong>HSN</strong>
-              </label>
+              <label>HSN</label>
               <input
                 type="text"
                 value={formData.hsn}
@@ -149,9 +147,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
             </div>
 
             <div className="form-field">
-              <label>
-                Provide the <strong>UPC</strong>
-              </label>
+              <label>UPC</label>
               <input
                 type="text"
                 value={formData.upc}
@@ -175,10 +171,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
 
           <div className="form-field">
             <FormControl fullWidth>
-              <label>
-                Select the <strong>Head Division</strong> and{' '}
-                <strong>Division</strong>
-              </label>
+              <label>Head Division and Division</label>
               <Select
                 value={selectedDivision}
                 label=""
@@ -207,7 +200,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                         style={{
                           color: 'rgba(0, 0, 0, 0.38)',
                           fontSize: '14px',
-                          fontFamily: 'Segoe UI',
+                          fontFamily: 'Segoe-UI',
                         }}
                       >
                         Select Head Division and Division
@@ -276,6 +269,8 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
           </div>
         </section>
 
+        <div className="section-divider" />
+
         <section className="pricing-tax">
           <h3>Pricing and tax</h3>
           <p className="section-description">
@@ -284,10 +279,8 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
 
           <div className="form-row">
             <div className="form-field">
-              <label>
-                What is the <strong>MRP</strong>?
-              </label>
-              <div className="input-wrapper">
+              <label>MRP</label>
+              <div className="input-wrapper" style={{ position: 'relative' }}>
                 <span className="input-prefix">₹</span>
                 <input
                   type="number"
@@ -301,9 +294,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
             </div>
 
             <div className="form-field">
-              <label>
-                Select the <strong>Tax Category</strong>
-              </label>
+              <label>Tax Category</label>
               <div className="input-wrapper">
                 <select
                   value={formData.taxCategory || 'gst18'}
@@ -323,6 +314,8 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
           </div>
         </section>
 
+        <div className="section-divider" />
+
         <section className="base-unit">
           <h3>Base unit and pack size</h3>
           <p className="section-description">
@@ -332,9 +325,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
 
           <div className="form-row three-columns">
             <div className="form-field">
-              <label>
-                What is the <strong>Base UoM</strong>
-              </label>
+              <label>Base UoM</label>
               <div className="input-wrapper">
                 <input type="text" placeholder="CAN" />
                 <Tooltip
@@ -349,18 +340,14 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
             </div>
 
             <div className="form-field">
-              <label>
-                Enter the <strong>Pack Size</strong>
-              </label>
+              <label>Pack Size</label>
               <div className="input-wrapper">
                 <input type="number" placeholder="10" />
               </div>
             </div>
 
             <div className="form-field">
-              <label>
-                Enter <strong>Box Quantity</strong>
-              </label>
+              <label>Box Quantity</label>
               <div className="input-wrapper">
                 <input type="number" placeholder="1" />
                 <Tooltip
@@ -376,6 +363,8 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
           </div>
         </section>
 
+        <div className="section-divider" />
+
         <section className="product-attributes">
           <h3>Product attributes</h3>
           <p className="section-description">
@@ -384,9 +373,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
 
           <div className="form-row">
             <div className="form-field">
-              <label>
-                What is the <strong>Sort Order</strong>?
-              </label>
+              <label>Sort Order</label>
               <div className="input-wrapper">
                 <input type="text" placeholder="Ex: 1" />
                 <Tooltip
@@ -401,9 +388,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
             </div>
 
             <div className="form-field">
-              <label>
-                What is the <strong>Remaining Shelf Life</strong>?
-              </label>
+              <label>Remaining Shelf Life</label>
               <div className="input-wrapper">
                 <input type="text" placeholder="Enter remaining shelf life" />
                 <button type="button" className="info-button">
@@ -415,9 +400,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
 
           <div className="form-row">
             <div className="form-field">
-              <label>
-                Enter the <strong>Max Order Qty</strong>?
-              </label>
+              <label>Max Order Qty</label>
               <div className="input-wrapper">
                 <input type="text" placeholder="Enter Max Order Qty" />
                 <Tooltip
@@ -432,9 +415,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
             </div>
 
             <div className="form-field">
-              <label>
-                What is the <strong>Qty Multiplier</strong>?
-              </label>
+              <label>Qty Multiplier</label>
               <div className="input-wrapper">
                 <input type="text" placeholder="Ex: 10" />
                 <button type="button" className="info-button">
@@ -446,9 +427,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
 
           <div className="form-row">
             <div className="form-field">
-              <label>
-                When will the <strong>Product Expiry</strong>?
-              </label>
+              <label>Product Expiry</label>
               <div className="input-wrapper">
                 <input type="text" placeholder="Product expiry period" />
                 <Tooltip
@@ -463,9 +442,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
             </div>
 
             <div className="form-field">
-              <label>
-                What is the product <strong>Conditions</strong>
-              </label>
+              <label>Conditions</label>
               <div className="input-wrapper">
                 <input type="text" placeholder="Enter few conditions" />
                 <button type="button" className="info-button">
@@ -475,6 +452,8 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
             </div>
           </div>
         </section>
+
+        <div className="section-divider" />
 
         <section className="shipping-size">
           <h3>Shipping and size</h3>
