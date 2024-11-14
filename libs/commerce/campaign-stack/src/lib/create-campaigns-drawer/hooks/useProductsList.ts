@@ -231,19 +231,22 @@ export const useProductsList = (props: ProductListHookProps) => {
   }, [
     selectedPrincipal.sellerId,
     skuCode,
+    pageNo,
+    pageSize,
+
     Object.keys(appliedFilters)?.length && appliedFilters,
   ]);
 
-  const fetchProductsList = () => {
-    fetchProducts({
-      workspaceId: workspace.id,
-      params: {
-        pageNo: pageNo,
-        pageSize: pageSize,
-      },
-      body: {},
-    });
-  };
+  // const fetchProductsList = () => {
+  //   fetchProducts({
+  //     workspaceId: workspace.id,
+  //     params: {
+  //       pageNo: pageNo,
+  //       pageSize: pageSize,
+  //     },
+  //     body: {},
+  //   });
+  // };
 
   const debounceSearch = useCallback(
     debounce((searchKey) => {
@@ -258,9 +261,7 @@ export const useProductsList = (props: ProductListHookProps) => {
     [searchKey]
   );
 
-  useEffect(() => {
-    fetchProductsList();
-  }, [pageNo, pageSize]);
+ 
 
   useEffect(() => {
     if (searchKey !== '') {
@@ -268,7 +269,7 @@ export const useProductsList = (props: ProductListHookProps) => {
     }
 
     if (searchKey?.length === 0) {
-      fetchProductsList();
+      getProduct();
     }
 
     return () => {
