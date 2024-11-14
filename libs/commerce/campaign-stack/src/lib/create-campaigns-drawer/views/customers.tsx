@@ -14,6 +14,7 @@ import { CampaignDataProps } from '../CreateCampaignsDrawer';
 import { GetStatus, GetString } from '@zonofi/zo-components';
 import { EmptyView } from '@zonofi/commerce-design-system';
 import {
+  clearAppliedFilter,
   dispatch,
   ListInputItemOptions,
   StringInputItemOptions,
@@ -41,7 +42,7 @@ export const CustomersList: React.FC<CustomersListProps> = ({
   } = useCustomersList({ campaignData, onChange });
 
   React.useEffect(() => {
-    dispatch(updateAppliedFilters());
+    dispatch(clearAppliedFilter());
   }, []);
 
   const getCustomerData = () => {

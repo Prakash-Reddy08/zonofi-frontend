@@ -237,17 +237,6 @@ export const useProductsList = (props: ProductListHookProps) => {
     Object.keys(appliedFilters)?.length && appliedFilters,
   ]);
 
-  // const fetchProductsList = () => {
-  //   fetchProducts({
-  //     workspaceId: workspace.id,
-  //     params: {
-  //       pageNo: pageNo,
-  //       pageSize: pageSize,
-  //     },
-  //     body: {},
-  //   });
-  // };
-
   const debounceSearch = useCallback(
     debounce((searchKey) => {
       fetchProducts({
@@ -260,8 +249,6 @@ export const useProductsList = (props: ProductListHookProps) => {
     }, 1000),
     [searchKey]
   );
-
- 
 
   useEffect(() => {
     if (searchKey !== '') {
