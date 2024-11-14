@@ -342,32 +342,3 @@
   color: #c93532;
   font-size: 10px;
 }
-
-.erp-sync-config-header {
-  background-color: #eeeff2;
-  display: flex;
-  justify-content: space-between;
-  padding: 20px 25px;
-}
-
-.erp-sync-config-title {
-  font-size: 20px;
-}
-
-.erp-sync-config-close {
-  min-width: 0 !important;
-  padding: 5px !important;
-  border-radius: 20px !important;
-}
-
-.erp-sync-config-tabs {
-  display: flex;
-  align-items: center;
-  background-color: #eeeff2;
-}
-
-.erp-sync-config-tab {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
