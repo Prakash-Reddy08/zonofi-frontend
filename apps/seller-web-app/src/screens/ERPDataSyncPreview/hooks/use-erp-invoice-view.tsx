@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useContext, useEffect, useMemo, useState } from 'react';
 import {
   BulkImportDataRecord,
   BulkImportStatus,
@@ -19,12 +19,14 @@ import {
   TextPair,
   confirmModalDataCustomer,
 } from '@zonofi/seller-components';
-import { SHARED_SVGS } from '@zonofi/shared';
+import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import { getFormattedAmount } from '@zonofi/common';
 import { useSearchParams } from 'react-router-dom';
 import { InvoiceStatusTags } from '@zonofi/commerce-common';
+import { getTaskTag } from './getTaskStatus';
 
 export const useErpInvoiceView = (onContinue, uploadBatchId, isLastPage) => {
+  const { theme } = useContext(ThemeContext);
   const [params] = useSearchParams();
   const erpBatchStatus = params?.get('status');
   const searchKey = useAppSelector(getSearchKey);
@@ -150,6 +152,12 @@ export const useErpInvoiceView = (onContinue, uploadBatchId, isLastPage) => {
         mappingStatus: (
           <MappingStatusTag status={item?.mapping_status} entity="INVOICE" />
         ),
+        reason: (
+          <div style={{ maxWidth: 200, fontSize: 12, ...theme.fontConfig.regular }}>
+            {item?.mdmerror?.message ?? '-'}
+          </div>
+        ),
+        taskStatus: item?.upload_status ? getTaskTag(item?.upload_status) : '',
       };
     });
   };

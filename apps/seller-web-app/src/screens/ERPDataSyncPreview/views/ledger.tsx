@@ -92,7 +92,6 @@ export const Ledger: React.FC<LedgerProps> = ({
               <AllInclusiveTable
                 headerPaddingLeft={32}
                 rowPaddingLeft={32}
-                overrideCellWidth={true}
                 columns={columns}
                 data={getColumnData() || []}
                 wrapperClassName={'fixActionColumn'}
