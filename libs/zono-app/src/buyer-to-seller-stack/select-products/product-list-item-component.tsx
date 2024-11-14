@@ -52,9 +52,13 @@ export const ProductListItem: React.FC<ProductListItemProps> = ({
             ]}
           >
             {isSelected ? (
-              <SVGS.SquareSelected style={{ top: -2 }} />
+              <View style={{ top: -2 }}>
+                <SVGS.SquareSelected />
+              </View>
             ) : (
-              <SVGS.SquareUnselected style={{ top: -2 }} />
+              <View style={{ top: -2 }}>
+                <SVGS.SquareUnselected />
+              </View>
             )}
             <SVGS.UploadBlack width={24} height={23} style={{ right: 4 }} />
           </View>
