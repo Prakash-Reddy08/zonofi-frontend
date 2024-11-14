@@ -82,13 +82,13 @@ export const WEBROUTES = {
   ORDER: '/order',
   MANUAL_ORDER: '/manual-order',
   REVIEW_INVOICES: '/review-invoices',
-  ORDER_SUCCESSFULL:'/order-successful',
-  OPPS:'/Opps',
+  ORDER_SUCCESSFULL: '/order-successful',
+  OPPS: '/Opps',
   CAMPAIGN: '/campaign',
   CAMPAIGN_CART: '/campaign/:id',
   CATALOGUE: '/catalogue',
   PRICELIST: '/pricelist',
-  FACEBOOK:'/campaign/facebook/:id'
+  FACEBOOK: '/campaign/lp/:id?auto-redirect=wa',
 };
 
 export const SELLER_NATIVE_APP_ROUTES = {
