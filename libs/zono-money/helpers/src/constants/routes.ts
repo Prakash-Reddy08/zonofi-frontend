@@ -88,7 +88,7 @@ export const WEBROUTES = {
   CAMPAIGN_CART: '/campaign/:id',
   CATALOGUE: '/catalogue',
   PRICELIST: '/pricelist',
-  FACEBOOK: '/campaign/lp/:id?auto-redirect=wa',
+  FACEBOOK: '/campaign/lp/:id',
 };
 
 export const SELLER_NATIVE_APP_ROUTES = {

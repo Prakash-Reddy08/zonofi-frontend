@@ -14,7 +14,7 @@ export const FacebookScreen: React.FC = () => {
   const title = 'Zotok Campaign';
   const description = 'Description about Campaign';
   const location = useLocation();
-  const campaignId = location.search.split('/')[3];
+  const campaignId = location.pathname.split('/')[3];
 
   React.useEffect(() => {
     console.log('campaignId', campaignId);
