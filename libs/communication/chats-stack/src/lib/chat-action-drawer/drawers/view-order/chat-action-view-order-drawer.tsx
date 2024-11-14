@@ -576,6 +576,7 @@ export const ChatActionViewOrderDrawer: React.FC<{
             setSearchActive={setSearchActive}
             searchKey={searchKey}
             setSearchKey={setSearchKey}
+            getOrder={getOrder}
             orderId={orderId}
             onCloseActionDrawer={onCloseActionDrawer}
             notifyToBuyerFlag={

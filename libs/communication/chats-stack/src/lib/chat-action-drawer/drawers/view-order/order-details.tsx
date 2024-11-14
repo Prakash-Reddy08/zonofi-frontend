@@ -1,4 +1,4 @@
-import { LoadingSpinner, ThemeContext } from '@zonofi/shared';
+import { LoadingSpinner, ThemeContext, WarningModal } from '@zonofi/shared';
 import React, {
   KeyboardEvent,
   useEffect,
@@ -20,6 +20,7 @@ import {
   useGetCfaProductsListMutation,
   useGetProductsListMutation,
   useGetLoggedInUserType,
+  useCancelOrderMutation
 } from '@zonofi/seller-rtk-store';
 import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 import { OrderRawData } from './order-raw-data';
@@ -56,7 +57,12 @@ interface OrderDetailsProps {
   setSelectedPoLineId: (val: string) => void;
   isZoAIScreen?: boolean;
   onOrderAccept?: (id: string) => void;
+  getOrder: () => Promise<void>;
   editOrderInParentDrawer: (data: UpdateOrderRequest) => void;
+}
+interface warningModal {
+  warningMsg: any;
+  action: () => void;
 }
 
 export const OrderDetails: React.FC<OrderDetailsProps> = ({
@@ -86,6 +92,7 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
   isZoAIScreen,
   onOrderAccept,
   editOrderInParentDrawer,
+  getOrder
 }) => {
   const { theme } = React.useContext(ThemeContext);
   const loggedInUser = useGetLoggedInUserType();
@@ -101,6 +108,13 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
   const [activeInputType, setActiveInputType] = useState<'price' | 'quantity'>(
     'price'
   );
+  const [cancelOrder, cancelOrderResponse] = useCancelOrderMutation();
+  const [openWarningModal, setOpenWarningModal] = useState(false);
+  const [warningModal, setWarningModal] = useState<warningModal>({
+    warningMsg: '',
+    action: () => {},
+  });
+
   const [deletedRowInput, setDeletedRowInput] = useState(-1);
 
   const columnConfigOrder = useAppSelector(
@@ -142,6 +156,60 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
       }
     }
   };
+
+  const onCancelOrder = () => {
+    cancelOrder({
+      workspaceId: workspaceId,
+      sellerWorkspaceId:
+      selectedPrincipal?.principalWorkspaceId || workspaceId,
+      orderId: Number(orderId),
+      customerId: customerId,
+    });
+  };
+
+
+  useEffect(() => {
+    if ( cancelOrderResponse?.isSuccess && cancelOrderResponse?.data ) {
+      getOrder();
+    }
+ },[cancelOrderResponse])
+
+
+ const onCancel = () => {
+  setOpenWarningModal(true);
+  setWarningModal({
+    warningMsg:
+      'Are you sure, you want to Cancel Order?',
+    action: () => {
+      onCancelOrder()
+    },
+  });
+ }
+
+
+
+  // const getActiveModal = () => {
+  //   if (activeModalType === 'cancelOrder') {
+  //     return renderWarningModal({
+  //       type: 'warning',
+  //       title: 'Warning',
+  //       description: 'Are you sure, you want to Cancel Order?',
+  //       singleBtn: false,
+  //       btnLeftText: 'No',
+  //       btnLeftOnClick: () => {
+  //         setShowWarningModal(false);
+  //       },
+  //       btnRightText: 'Yes',
+  //       btnRightOnClick: () => {
+  //         onCancelOrder();
+  //         setShowWarningModal(false);
+  //       },
+  //     });
+  //   } else {
+  //     return <></>;
+  //   }
+
+  // };
 
   const handleKeyPress = (
     itemIndex: number,
@@ -469,11 +537,29 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
         </div>
         {tabData[selectedTab]}
       </section>
+      <WarningModal
+        open={openWarningModal}
+        onClose={() => setOpenWarningModal(false)}
+        heading={'Warning'}
+        content={warningModal.warningMsg}
+        cancelButton={{
+          text: 'No',
+          onPress: () => setOpenWarningModal(false),
+        }}
+        primaryButton={{
+          text: 'Yes',
+          onPress: () => {
+            warningModal?.action();
+            setOpenWarningModal(false);
+          },
+        }}
+      />
       {shouldApproveBeRendered && (
         <ApproveFooter
           orderSummaryDetails={{
             netOrderValue: data?.totalWithTax,
             schemeSavings: data?.discount,
+            status: data?.status,
           }}
           skuCount={Number(data?.skuCount || 0)}
           customerId={customerId}
@@ -486,6 +572,7 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
           showNotify={showNotify}
           onSave={onSave}
           lineData={data}
+          onCancel={onCancel}
           isZoAIScreen={isZoAIScreen}
           onOrderAccept={onOrderAccept}
           editOrderInParentDrawer={editOrderInParentDrawer}
