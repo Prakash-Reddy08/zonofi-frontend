@@ -1,18 +1,24 @@
-import { AppliedSmartFilterView, CustomHeader } from '@zonofi/seller-design-system';
+import {
+  AppliedSmartFilterView,
+  CustomHeader,
+} from '@zonofi/seller-design-system';
 import {
   AllInclusiveTable,
   Avatar,
   SHARED_SVGS,
   TableSkeleton,
 } from '@zonofi/shared';
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useCustomersList } from '../hooks/useCustomersList';
 import { CampaignDataProps } from '../CreateCampaignsDrawer';
 import { GetStatus, GetString } from '@zonofi/zo-components';
 import { EmptyView } from '@zonofi/commerce-design-system';
 import {
+  clearAppliedFilter,
+  dispatch,
   ListInputItemOptions,
   StringInputItemOptions,
+  updateAppliedFilters,
 } from '@zonofi/seller-rtk-store';
 
 interface CustomersListProps {
@@ -34,6 +40,10 @@ export const CustomersList: React.FC<CustomersListProps> = ({
     setPageNo,
     setPageSize,
   } = useCustomersList({ campaignData, onChange });
+
+  React.useEffect(() => {
+    dispatch(clearAppliedFilter());
+  }, []);
 
   const getCustomerData = () => {
     if (customersListResponse.isSuccess) {

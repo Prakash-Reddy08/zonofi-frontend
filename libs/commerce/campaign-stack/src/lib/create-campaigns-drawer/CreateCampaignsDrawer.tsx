@@ -123,7 +123,7 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
         heading={
           campaignData.publishNow === '1'
             ? 'Campaign Published'
-            : 'Campaign Saved'
+            : 'Campaign Saved as Draft'
         }
         content={
           campaignData.publishNow === '1' ? (
