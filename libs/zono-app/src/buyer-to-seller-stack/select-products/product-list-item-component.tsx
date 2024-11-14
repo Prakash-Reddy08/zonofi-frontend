@@ -1,9 +1,9 @@
+import { TextInput, TouchableOpacity, View, Image } from 'react-native';
 import {
   ProductVariantStateData,
   getBuyerSelectedIds,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { TextInput, TouchableOpacity, View, Image } from 'react-native';
 import { colors, globalStyles } from '../../styles';
 import { PNGS, SVGS } from '../../assets';
 import { Text } from '../../common';
