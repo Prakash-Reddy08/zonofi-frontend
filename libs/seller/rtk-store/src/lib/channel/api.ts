@@ -30,6 +30,7 @@ import {
   SendCampaignRequest,
   SendCampaignResponse,
   PublishToBotRes,
+  GenerateShortUrlRequest,
 } from './model';
 import {
   commsSlice,
@@ -570,6 +571,16 @@ export const communicationApi = Api.injectEndpoints({
         };
       },
     }),
+    generateShortUrl: builder.mutation<any, GenerateShortUrlRequest>({
+      query({ body, sellerWorkspaceId }) {
+        return {
+          url: `hub/communication-v2/api/shorturl/${sellerWorkspaceId}`,
+          method: 'POST',
+          // params: { sellerWorkspaceId },
+          body: body,
+        };
+      },
+    }),
   }),
 });
 
@@ -600,4 +611,5 @@ export const {
   useLazyGetCommonThreadsQuery,
   useParseFileMutation,
   useSendCampaignsMutation,
+  useGenerateShortUrlMutation,
 } = communicationApi;

@@ -15,6 +15,9 @@ import {
   openZoeyDrawer,
   useTrackEventMutation,
   useGetLoggedInUserType,
+  useGenerateShortUrlMutation,
+  useAppSelector,
+  getWorkspaceId,
 } from '@zonofi/seller-rtk-store';
 import {
   Button,
@@ -37,6 +40,10 @@ export const ThreadsSidePanelHeader: React.FC = () => {
   const loggedInUserType = useGetLoggedInUserType();
   const [open, setOpen] = useState(false);
   const anchorRef = useRef<HTMLButtonElement>(null);
+  const [generateShortUrlAPI, generateShortUrlAPIResponse] =
+    useGenerateShortUrlMutation();
+
+  const workspaceId = useAppSelector(getWorkspaceId);
 
   const handleToggle = () => {
     setOpen((prevOpen) => !prevOpen);
@@ -97,6 +104,13 @@ export const ThreadsSidePanelHeader: React.FC = () => {
 
     prevOpen.current = open;
   }, [open]);
+
+  React.useEffect(() => {
+    generateShortUrlAPI({
+      body: { type: 'CUSTOMER_INVITE', url: invite_url },
+      sellerWorkspaceId: workspaceId,
+    });
+  }, []);
 
   return (
     <div
@@ -325,7 +339,7 @@ export const ThreadsSidePanelHeader: React.FC = () => {
                   className="wapp-invite-modal-description comms-font-size-regular"
                   style={{ ...theme.fontConfig.regular }}
                 >
-                  Copy the link and share it with in your WhatsApp groups.
+                  {generateShortUrlAPIResponse.data?.shortUrl}
                 </span>
               </div>
               <div className="wapp-invite-modal-copy-container">
