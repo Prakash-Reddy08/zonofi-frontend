@@ -1361,7 +1361,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
           </div>
         )}
 
-        {/* {fileData?.uri?.startsWith('https') ? (
+        {fileData?.uri?.startsWith('https') ? (
           activeScreen === ActiveCampaignView.PRODUCT_SELECT_VIEW ? (
             <div
               className="continue-button"
@@ -1377,86 +1377,90 @@ export const ChatDrawerForCreateCampaign: React.FC<
             >
               Save
             </div>
-          ) : ( */}
-        <div
-          style={{
-            ...globalStyles.displayFlex,
-            ...globalStyles.flexRowAlCenter,
-          }}
-        >
-          <div
-            className="continue-button"
-            style={{
-              ...theme.fontConfig.semiBold,
-              backgroundColor: isContinueEnable ? '#32A7E8' : '#999',
-              cursor: isContinueEnable ? 'pointer' : 'default',
-              ...globalStyles.mR10,
-            }}
-            onClick={() => {
-              if (!currentChannel?.isLockedCustomer) {
-                fetchCreateCampaign();
-              } else {
-                setCustomerLockedMsg();
-              }
-            }}
-          >
-            Update
-          </div>
-          <div
-            className="continue-button"
-            style={{
-              ...theme.fontConfig.semiBold,
-              backgroundColor: isContinueEnable ? '#32A7E8' : '#999',
-              cursor: isContinueEnable ? 'pointer' : 'default',
-            }}
-            onClick={() => {
-              if (
-                !currentChannel?.isLockedCustomer &&
-                currentChannel?.type !== 'T'
-              ) {
-                sendCampaigns();
-              } else if (
-                !currentChannel?.isLockedCustomer &&
-                currentChannel?.type === 'T'
-              ) {
-              } else {
-                setCustomerLockedMsg();
-              }
-            }}
-          >
-            Send
-          </div>
-          <div>
-            <Helmet>
-              <title>{title || 'Default Title'}</title>
-              <meta
-                name="description"
-                content={description || 'Default description'}
-              />
-              <meta
-                property="og:url"
-                content="https://app-qa.zono.digital/admin/thread"
-              />
-              <meta property="og:type" content="website" />
-              <meta property="og:title" content={title || 'Default Title'} />
-              <meta
-                property="og:description"
-                content={description || 'Default description'}
-              />
-              <meta property="og:image" content={imageUrl} />
-              <meta property="og:image:type" content="image/*" />
-              <meta property="og:quote" content={'quote description'} />
-              <meta property="og:hashtag" content={'#defaultHashtag'} />
-            </Helmet>
-            <button onClick={shareOnFacebook}>Share FB</button>
-            <button onClick={shareUrll}>share</button>
-            <button onClick={shareOnFeed}>Feed</button>
-            <a href="https://www.facebook.com/sharer/sharer.php?u=https://app-qa.zono.digital/admin/thread">
-              Share anchor{' '}
-            </a>
-          </div>
-        </div>
-        {/* )
+          ) : (
+            <div
+              style={{
+                ...globalStyles.displayFlex,
+                ...globalStyles.flexRowAlCenter,
+              }}
+            >
+              <div
+                className="continue-button"
+                style={{
+                  ...theme.fontConfig.semiBold,
+                  backgroundColor: isContinueEnable ? '#32A7E8' : '#999',
+                  cursor: isContinueEnable ? 'pointer' : 'default',
+                  ...globalStyles.mR10,
+                }}
+                onClick={() => {
+                  if (!currentChannel?.isLockedCustomer) {
+                    fetchCreateCampaign();
+                  } else {
+                    setCustomerLockedMsg();
+                  }
+                }}
+              >
+                Update
+              </div>
+              <div
+                className="continue-button"
+                style={{
+                  ...theme.fontConfig.semiBold,
+                  backgroundColor: isContinueEnable ? '#32A7E8' : '#999',
+                  cursor: isContinueEnable ? 'pointer' : 'default',
+                }}
+                onClick={() => {
+                  if (
+                    !currentChannel?.isLockedCustomer &&
+                    currentChannel?.type !== 'T'
+                  ) {
+                    sendCampaigns();
+                  } else if (
+                    !currentChannel?.isLockedCustomer &&
+                    currentChannel?.type === 'T'
+                  ) {
+                    // Handle T type case
+                  } else {
+                    setCustomerLockedMsg();
+                  }
+                }}
+              >
+                Send
+              </div>
+              <div>
+                <Helmet>
+                  <title>{title || 'Default Title'}</title>
+                  <meta
+                    name="description"
+                    content={description || 'Default description'}
+                  />
+                  <meta
+                    property="og:url"
+                    content="https://app-qa.zono.digital/admin/thread"
+                  />
+                  <meta property="og:type" content="website" />
+                  <meta
+                    property="og:title"
+                    content={title || 'Default Title'}
+                  />
+                  <meta
+                    property="og:description"
+                    content={description || 'Default description'}
+                  />
+                  <meta property="og:image" content={imageUrl} />
+                  <meta property="og:image:type" content="image/*" />
+                  <meta property="og:quote" content={'quote description'} />
+                  <meta property="og:hashtag" content={'#defaultHashtag'} />
+                </Helmet>
+                <button onClick={shareOnFacebook}>Share FB</button>
+                <button onClick={shareUrll}>share</button>
+                <button onClick={shareOnFeed}>Feed</button>
+                <a href="https://www.facebook.com/sharer/sharer.php?u=https://app-qa.zono.digital/admin/thread">
+                  Share anchor
+                </a>
+              </div>
+            </div>
+          )
         ) : (
           <div
             className="continue-button"
@@ -1485,7 +1489,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
               ? 'Create & Send Campaign'
               : ' Continue'}
           </div>
-        )} */}
+        )}
       </div>
     </main>
   );

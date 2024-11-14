@@ -1,6 +1,7 @@
+import { getConfigValue } from '@zonofi/common';
 import React, { useEffect, useState } from 'react';
 import { Helmet } from 'react-helmet';
-import { useLocation, useParams } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 
 declare global {
   interface Window {
@@ -14,10 +15,12 @@ export const FacebookScreen: React.FC = () => {
   const title = 'Zotok Campaign';
   const description = 'Description about Campaign';
   const location = useLocation();
-  const campaignId = location.search.split('/')[3];
-
+  const campaignId = location.pathname.split('/')[3];
+  const wapp_platform_number = getConfigValue('WAPP_PLATFORM_NUMBER');
   React.useEffect(() => {
-    console.log('campaignId', campaignId);
+    window.location.href = `https://api.whatsapp.com/send/?phone=${encodeURIComponent(
+      wapp_platform_number || ''
+    )}&text=Hi`;
   }, [campaignId]);
   return (
     <div>
