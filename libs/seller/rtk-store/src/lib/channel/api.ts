@@ -576,7 +576,7 @@ export const communicationApi = Api.injectEndpoints({
         return {
           url: `hub/communication-v2/api/shorturl/${sellerWorkspaceId}`,
           method: 'POST',
-          // params: { sellerWorkspaceId },
+          params: { sellerWorkspaceId },
           body: body,
         };
       },
