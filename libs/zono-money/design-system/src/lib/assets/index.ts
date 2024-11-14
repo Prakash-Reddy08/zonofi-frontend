@@ -78,6 +78,7 @@ import InfoIcon from './svgs/info_icon.svg';
 import DeleteIcon from './svgs/delete_icon.svg';
 import OppsIcon from './svgs/opps_icon.svg';
 import ZotokNewLogo from './svgs/ZoTok_Logo.svg';
+import DefaultProduct from './svgs/default-product.svg';
 
 export const SVGS = {
   ZonoFiSmallLogo: ZonoFiSmallLogo,
@@ -154,6 +155,7 @@ export const SVGS = {
   DeleteIcon,
   OppsIcon,
   ZotokNewLogo,
+  DefaultProduct,
 };
 
 export const PNGS = {

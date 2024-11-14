@@ -1031,13 +1031,14 @@ export const reportsApi = Api.injectEndpoints({
       },
     }),
     getSegmentAnalysis: builder.mutation<
-      SegmentAnalysisResponse,
+      SegmentAnalysisResponse[],
       SegmentAnalysisRequest
     >({
       query(arg) {
         return {
-          url: `/hub/reports/api/v2/segment-analysis`,
+          url: `/hub/reports/api/v2/dashboard/segment-analysis/details`,
           method: 'POST',
+          params: {sellerWorkspaceId: arg.sellerWorkspaceId},
           body: arg,
         };
       },

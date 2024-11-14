@@ -6,7 +6,7 @@ import {
   SegmentAnalysisEnum,
   Metric,
   SegmentDimension,
-  DashboardFilterTypeEnum
+  DashboardFilterTypeEnum,
 } from '@zonofi/seller-rtk-store';
 import { SelectedReportDate } from '@zonofi/shared';
 import moment from 'moment';
@@ -29,14 +29,25 @@ export const useSegmentAnalysis = ({
     useGetSegmentAnalysisMutation();
   const workspaceId = useAppSelector(getWorkspaceId);
   const [metric, setMetric] = useState<Metric>(Metric.VALUE);
-  const [comboView, setComboView] = useState<boolean>(true)
-  
+  const [comboView, setComboView] = useState<boolean>(true);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+
   const {
     appliedFiltersData,
     fetchDashboardFiltersApi,
     dashboardFiltersData,
     updateDashboardFiltersApi,
-  } = useFilters({ filterType: DashboardFilterTypeEnum.ZOAI_COCKPIT });
+    filtersEdit,
+    setFiltersEdit,
+  } = useFilters({
+    filterType: DashboardFilterTypeEnum.ZOAI_COCKPIT,
+  });
+
+  useEffect(() => {
+    if (appliedFiltersData?.length > 0) {
+      setFiltersOpen(true);
+    }
+  }, [appliedFiltersData]);
 
   const commonPayload = {
     sellerWorkspaceId: workspaceId,
@@ -55,9 +66,22 @@ export const useSegmentAnalysis = ({
     type: SegmentAnalysisEnum,
     drilldownBy?: { type: SegmentAnalysisEnum; id: string }
   ) => {
+    let filteredData = {};
+    appliedFiltersData
+      ?.filter((x) => x?.options?.length > 0)
+      ?.forEach((y) => {
+        filteredData = {
+          ...filteredData,
+          [y?.name]: y?.options?.map((x) => x?.id),
+        };
+      });
+
     const payload = {
       ...commonPayload,
       type,
+      filters: {
+        ...filteredData,
+      },
       ...(drilldownBy ? { drilldownBy } : {}),
     };
 
@@ -86,29 +110,29 @@ export const useSegmentAnalysis = ({
       SegmentDimension.CUSTOMER,
       SegmentAnalysisEnum.CUSTOMER
     );
-  }, []);
+  }, [metric, compare, selectedDate, appliedFiltersData]);
 
   const segmentAnalysisData = [
     {
-      segmentDimention:  SegmentDimension.CATEGORY,
+      segmentDimention: SegmentDimension.CATEGORY,
       data: productCategoryLinesResponse?.data,
-      isLoading:  productCategoryLinesResponse?.isLoading,
-      isError:  productCategoryLinesResponse?.isError
-    } ,
-   {
-      segmentDimention:  SegmentDimension.STATE,
+      isLoading: productCategoryLinesResponse?.isLoading,
+      isError: productCategoryLinesResponse?.isError,
+    },
+    {
+      segmentDimention: SegmentDimension.STATE,
       data: stateDistrictResponse?.data,
       isLoading: stateDistrictResponse?.isLoading,
       isError: stateDistrictResponse?.isError,
-    } ,
-   {
-      segmentDimention:  SegmentDimension.CUSTOMER,
+    },
+    {
+      segmentDimention: SegmentDimension.CUSTOMER,
       data: customerCategoryResponse?.data,
       isLoading: customerCategoryResponse?.isLoading,
-      isError: customerCategoryResponse?.isError
-    } 
-  ]
- 
+      isError: customerCategoryResponse?.isError,
+    },
+  ];
+
   return {
     fetchSegmentAnalysis,
     segmentAnalysisData,
@@ -120,5 +144,8 @@ export const useSegmentAnalysis = ({
     fetchDashboardFiltersApi,
     dashboardFiltersData,
     updateDashboardFiltersApi,
+    filtersOpen,
+    filtersEdit,
+    setFiltersEdit,
   };
 };
