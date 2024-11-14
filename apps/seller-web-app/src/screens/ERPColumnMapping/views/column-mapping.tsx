@@ -75,7 +75,11 @@ export const ColumnMapping: React.FC<ColumnMappingProps> = ({
           />
         </div>
         <div className="erp-sync-column-mapping-body">
-          <AllInclusiveTable columns={columns} data={getData() || []} />
+          <AllInclusiveTable
+            columns={columns}
+            data={getData() || []}
+            overrideCellWidth={true}
+          />
         </div>
         <div className="erp-column-mapping-footer">
           <div></div>
