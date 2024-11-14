@@ -5,7 +5,7 @@ import { Divider } from 'react-native-paper';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
 import { Text, UploadFileView } from '../../common';
 import { MediaFile } from '../../types';
-import { isEmpty, isUndefined } from 'lodash';
+import { isEmpty, isNull, isUndefined } from 'lodash';
 import { DocumentView } from '../upload-invoice';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import LinearGradient from 'react-native-linear-gradient';
@@ -20,7 +20,7 @@ interface CreateCampaignDetailsProps {
   mediafile: MediaFile | null | undefined;
   onRemoveFile: () => void;
   showLoader?: boolean;
-  needCross?: boolean;
+  noNeedCross?: boolean;
 }
 
 export const CreateCampaignDetails: React.FC<CreateCampaignDetailsProps> = ({
@@ -31,7 +31,7 @@ export const CreateCampaignDetails: React.FC<CreateCampaignDetailsProps> = ({
   mediafile,
   onRemoveFile,
   showLoader = false,
-  needCross,
+  noNeedCross,
 }) => {
   const ShimmerView = createShimmerPlaceholder(LinearGradient);
 
@@ -109,7 +109,7 @@ export const CreateCampaignDetails: React.FC<CreateCampaignDetailsProps> = ({
         ]}
       >
         <View style={[globalStyles.p16]}>
-          {!isUndefined(mediafile) && !isEmpty(mediafile) ? (
+          {!isEmpty(mediafile) && !isNull(mediafile) ? (
             <View>
               <DocumentView
                 item={mediafile}
@@ -118,7 +118,7 @@ export const CreateCampaignDetails: React.FC<CreateCampaignDetailsProps> = ({
                 imageWidth={ACTUAL_WIDTH * 0.84}
                 imageHeight={ACTUAL_HEIGHT * 0.192}
                 resizeMode="cover"
-                needCross={needCross}
+                noNeedCross={noNeedCross}
               />
             </View>
           ) : showLoader ? (

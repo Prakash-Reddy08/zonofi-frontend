@@ -41,7 +41,7 @@ import {
   useGetLoggedInUserType,
   useQrCodeWorkspaceDocumentsMutation,
 } from '@zonofi/seller-rtk-store';
-import { isEmpty } from 'lodash';
+import { isEmpty, isNull } from 'lodash';
 import { UploadToS3 } from '@zonofi/common';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import { SellerActionStackNavProps } from '../../../navigation';
@@ -308,7 +308,7 @@ export const PaymentAddQRScreen: React.FC<
               ]}
               disabled={!isEmpty(uploadedFiles)}
             >
-              {!isEmpty(uploadedFiles) ? (
+              {!isEmpty(uploadedFiles) && !isNull(uploadedFiles) ? (
                 <DocumentView
                   item={uploadedFiles}
                   onCrossPress={() => setUploadedFiles(null)}
