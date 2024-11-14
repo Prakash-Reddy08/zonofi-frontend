@@ -23,13 +23,22 @@ import { ProductPreviewSection } from './product-preview-section';
 import { CategorySelectionModal } from './category-selection-modal';
 import { OtherDetailsSection } from './other-details-section';
 import { BackHandler } from 'react-native';
+import {
+  dispatch,
+  DivisionDaum,
+  updateSelectedCfaWithDivisions,
+} from '@zonofi/seller-rtk-store';
+import { ImageActionModal } from './image-action-modal';
 
 export const AddProductScreen: React.FC<
   SellerActionStackNavProps<'AddProductScreen'>
 > = ({ navigation }) => {
+  const [selecteImgId, setSelectedImgId] = React.useState<number | null>(null);
+
   const addProductModalRef = React.useRef<BottomSheetModal>(null);
   const categorySelectionModalRef = React.useRef<BottomSheetModal>(null);
   const customerCFAsSelectionModalRef = React.useRef<BottomSheetModal>(null);
+  const imageActionModalRef = React.useRef<BottomSheetModal>(null);
 
   const onOpenAddProductModal = () => {
     addProductModalRef.current?.present();
@@ -42,10 +51,21 @@ export const AddProductScreen: React.FC<
     customerCFAsSelectionModalRef.current?.present();
   }, []);
 
+  const onOpenImageActionModal = React.useCallback(() => {
+    imageActionModalRef.current?.present();
+  }, []);
+
+  const onEditImage = React.useCallback((imageIndex: number) => {
+    setSelectedImgId(imageIndex);
+    onOpenImageActionModal();
+  }, []);
+
   const onPressUploadBanner = () => {
     //  Todo
   };
-
+  const resetSelectedImageId = () => {
+    setSelectedImgId(null);
+  };
   const { currentScreen, onPushScreen, onPopScreen } = useAddProductContext();
   const onUpdateCurrentScreen = (screen: AddProductScreenEnum) => {
     onPushScreen(screen);
@@ -106,7 +126,10 @@ export const AddProductScreen: React.FC<
               <Header screen={currentScreen} />
             )}
           {currentScreen === AddProductScreenEnum.UPLOAD_MEDIA && (
-            <ImageUploadSection onPress={onOpenAddProductModal} />
+            <ImageUploadSection
+              onUploadImage={onOpenAddProductModal}
+              onEditImage={onEditImage}
+            />
           )}
           {/* {currentScreen === AddProductScreenEnum.UPLOAD_MEDIA && (
             <BannerUploadSection onPress={onPressUploadBanner} />
@@ -130,16 +153,32 @@ export const AddProductScreen: React.FC<
         onBackdropPress={() => customerCFAsSelectionModalRef.current?.close()}
         onClose={() => customerCFAsSelectionModalRef.current?.close()}
         onPreviewButtonPress={(selectedItems) => {
+          const modifiedPayload = selectedItems.map(
+            (item: {
+              id: string;
+              supplierName: string;
+              fulfillmentLocationCode: string;
+              divisionData: DivisionDaum[];
+            }) => ({
+              id: item.id,
+              name: item?.supplierName,
+              cfaCode: item?.fulfillmentLocationCode,
+              divisions: [],
+            })
+          );
           customerCFAsSelectionModalRef.current?.close();
-          // @ts-ignore
-          navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
-            screen: ZONOAPPROUTES.CUSTOMER_CFA_PREVIEW_SCREEN,
-            params: {
-              data: selectedItems,
-              isFromAddProduct: true,
-            },
-          });
+          dispatch(
+            updateSelectedCfaWithDivisions({
+              type: 'batch',
+              cfaList: modifiedPayload,
+            })
+          );
         }}
+      />
+      <ImageActionModal
+        ref={imageActionModalRef}
+        imageId={selecteImgId!}
+        resetImageId={resetSelectedImageId}
       />
     </View>
   );

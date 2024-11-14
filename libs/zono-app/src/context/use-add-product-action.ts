@@ -218,21 +218,24 @@ export const useAddProductAction = () => {
 
   const uploadFilesToS3 = async () => {
     let errorOccured = false;
-    const presignedUrlRes = await uploadDocument({
-      workspaceId: sellerWorkspaceId || workspaceId,
-      documentType: 'products',
-      mimeType: 'image/jpeg',
-      subType: 'featured',
-    })
-      .unwrap()
-      .catch((e) => {
-        setIsLoading(false);
-        console.log('error ', e);
-        errorOccured = true;
-      });
 
-    if (presignedUrlRes?.presignedUrl) {
-      const uploadPromises = images.map(async (item, index) => {
+    const uploadPromises = images.map(async (item, index) => {
+      const presignedUrlRes = await uploadDocument({
+        workspaceId: sellerWorkspaceId || workspaceId,
+        documentType: 'products',
+        mimeType: 'image/jpeg',
+        subType: 'featured',
+        // path: 'filename.jpg'
+        entityId: item.path?.split('/')?.at(-1)?.split('.')?.[0],
+      })
+        .unwrap()
+        .catch((e) => {
+          setIsLoading(false);
+          console.log('error ', e);
+          errorOccured = true;
+        });
+
+      if (presignedUrlRes?.presignedUrl) {
         try {
           const file = await ReactNativeBlobUtil.fs.readFile(
             item.path,
@@ -246,14 +249,14 @@ export const useAddProductAction = () => {
         } catch (e) {
           errorOccured = true;
         }
-      });
+      }
+    });
 
-      await Promise.all(uploadPromises).catch((e) => {
-        setIsLoading(false);
-        errorOccured = true;
-        console.log('errror => ', e);
-      });
-    }
+    await Promise.all(uploadPromises).catch((e) => {
+      setIsLoading(false);
+      errorOccured = true;
+      console.log('errror => ', e);
+    });
 
     if (errorOccured) {
       dispatch(
@@ -333,7 +336,7 @@ export const useAddProductAction = () => {
 
       // Todo
       defaultProductVariant.assets = images.map((img, index) => ({
-        fileName: img.path?.split('/')?.at(-1) || img?.name,
+        fileName: img.path?.split('/')?.at(-1),
         mimeType: img.type,
         sequence: index + 1,
         type: 'IMAGE',

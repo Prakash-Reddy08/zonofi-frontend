@@ -23,6 +23,13 @@ interface AddProduct {
   expiryDate: string;
   currentStock: string;
 }
+interface AddProductError {
+  title: string;
+  description: string;
+  price: string;
+  category: string;
+  sku: string;
+}
 
 enum AddProductScreenEnum {
   UPLOAD_MEDIA = 'Upload Media',
@@ -62,6 +69,13 @@ const initialFormData = {
     expiryDate: '',
     currentStock: '',
   },
+  error: {
+    title: '',
+    description: '',
+    price: '',
+    sku: '',
+    category: '',
+  },
   images: [],
   banners: [],
   currentScreen: AddProductScreenEnum.UPLOAD_MEDIA,
@@ -70,6 +84,7 @@ const initialFormData = {
   setImages: () => {}, // Placeholder function
   setBanners: () => {},
   setProduct: () => {},
+  setProductError: () => {},
   setCurrentScreen: () => {},
   setNavigationStack: () => {},
   setIsLoading: () => {},
@@ -88,6 +103,9 @@ const AddProductProvider = ({ children }: AddProductProviderProps) => {
   // state
   const [product, setProduct] = React.useState(
     initialFormData.product as AddProduct
+  );
+  const [error, setError] = React.useState<AddProductError>(
+    initialFormData.error
   );
   const [images, setImages] = React.useState<UploadFile[]>([]);
   const [banners, setBanners] = React.useState<string[]>([]);

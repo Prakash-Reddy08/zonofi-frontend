@@ -1,6 +1,8 @@
 import {
   dispatch,
   DivisionDaum,
+  getAllSelectedItems,
+  getDivisionListData,
   getSelectedCfaWithDivisions,
   getWorkspaceId,
   Location,
@@ -32,11 +34,16 @@ interface Props {
 export const OtherDetailsSection: React.FC<Props> = ({
   onAssignCfaBtnPress,
 }) => {
+  console.log('other screen')
   const { product, setProduct } = useAddProductContext();
   const workspaceId = useAppSelector(getWorkspaceId);
   const [divisionsAPI] = useLazyGetDivisionsQuery();
+  const allDivisionData = useAppSelector(getDivisionListData);
   const selectedCfaWithDivisions = useAppSelector(getSelectedCfaWithDivisions);
-
+  const selectedCfaWithAllDivisions = selectedCfaWithDivisions.map((cfa) => ({
+    ...cfa,
+    divisionData: allDivisionData.divisions,
+  }));
   // divisions api call
   React.useEffect(() => {
     divisionsAPI({
@@ -74,20 +81,20 @@ export const OtherDetailsSection: React.FC<Props> = ({
           keyboardType: InputKeyboardType.NUMBER,
         },
       ],
-    //   [
-    //     {
-    //       type: 'text',
-    //       key: 'currentStock',
-    //       label: 'Current Stock',
-    //       keyboardType: InputKeyboardType.NUMBER,
-    //     },
-    //     {
-    //       type: 'text',
-    //       key: 'expiryDate',
-    //       label: 'Inventory Days',
-    //       keyboardType: InputKeyboardType.NUMBER,
-    //     },
-    //   ],
+      //   [
+      //     {
+      //       type: 'text',
+      //       key: 'currentStock',
+      //       label: 'Current Stock',
+      //       keyboardType: InputKeyboardType.NUMBER,
+      //     },
+      //     {
+      //       type: 'text',
+      //       key: 'expiryDate',
+      //       label: 'Inventory Days',
+      //       keyboardType: InputKeyboardType.NUMBER,
+      //     },
+      //   ],
     ];
     return items;
   }, []);
@@ -100,12 +107,11 @@ export const OtherDetailsSection: React.FC<Props> = ({
   };
 
   const onRemovePress = (item: any) => {
-    const updatedData = selectedCfaWithDivisions.filter(
+    const updatedData = selectedCfaWithDivisions?.filter(
       (cfa) => cfa?.id !== item?.id
     );
     dispatch(removeCfaItem(item));
     dispatch(updateAllSelectedItem(item));
-    dispatch(updateSelectedCfaWithDivisions(updatedData));
   };
 
   const onDivisionPress = (cfa: Location, division: DivisionDaum) => {
@@ -118,7 +124,7 @@ export const OtherDetailsSection: React.FC<Props> = ({
     );
   };
 
-  const onShowDivisionPress = (item: Location) => {
+  const onShowDivisionPress1 = (item: Location) => {
     dispatch(updateShowDivisionIdsData({ idToCheck: item.id }));
   };
 
@@ -172,17 +178,16 @@ export const OtherDetailsSection: React.FC<Props> = ({
         >
           ASSIGN CFA
         </Text>
-        {!!selectedCfaWithDivisions.length && (
+        {!!selectedCfaWithAllDivisions.length && (
           <View style={globalStyles.gap6}>
-            {selectedCfaWithDivisions.map((item, index) => (
+            {selectedCfaWithAllDivisions.map((item, index) => (
               <CFAPreviewItem
-                divisionKey={'division'}
                 key={index}
                 item={item}
                 index={index}
                 onDivisionPress={onDivisionPress}
                 onRemovePress={onRemovePress}
-                handleShowDivisionPress={onShowDivisionPress}
+                handleShowDivisionPress={onShowDivisionPress1}
               />
             ))}
           </View>
