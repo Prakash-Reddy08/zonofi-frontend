@@ -1,67 +1,59 @@
-import React, { useState } from 'react';
+import React from 'react';
+import { Link2, Upload } from 'lucide-react';
 import './ImagesTab.scss';
+import noProductImage from './no-product-image.png';
 
-const ImagesTab: React.FC = () => {
-  const [selectedImage, setSelectedImage] = useState<string | null>(null);
+interface ProductImagesProps {
+  images: any[];
+}
 
-  const handleImageClick = (imageSrc: string) => {
-    setSelectedImage(imageSrc);
-  };
+const ImagesTab: React.FC<ProductImagesProps> = ({ images }) => {
+  const dummyImages = [];
+  const [isDropdownOpen, setIsDropdownOpen] = React.useState(false);
 
-  const handleCloseModal = () => {
-    setSelectedImage(null);
-  };
+  const emptyStateRender = () => {
+    return (
+      <div className="empty-state-container">
+        <img
+          src={noProductImage}
+          alt="No images"
+          className="empty-state-illustration"
+        />
+        <h2 className="empty-state-title">No product images yet</h2>
+        <p className="empty-state-description">
+          Add images to showcase your product and help customers get a better
+          look.
+        </p>
 
-  const handleModalClick = (e: React.MouseEvent) => {
-    e.stopPropagation();
+        <div className="dropdown-wrapper">
+          <button
+            className="add-image-btn"
+            onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+          >
+            <Upload size={18} />
+            Add Image
+          </button>
+
+          {isDropdownOpen && (
+            <div className="dropdown-menu">
+              <button className="menu-item">
+                <Upload size={18} />
+                Upload Image
+              </button>
+              <button className="menu-item">
+                <Link2 size={18} />
+                Add Video Link
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+    );
   };
 
   return (
-    <div className="images-tab">
-      <div className="images-header">
-        <h3>Product images</h3>
-        <p>Click to view the images in the full screen</p>
-      </div>
-
-      <div
-        className="product-images"
-        style={{
-          maxHeight: '400px',
-          overflowY: 'auto',
-          padding: '0.5rem',
-        }}
-      >
-        {[
-          'https://images.unsplash.com/photo-1596040033229-a9821ebd058d?w=600',
-          'https://images.unsplash.com/photo-1596040033229-a9821ebd058d?w=600',
-          'https://images.unsplash.com/photo-1596040033229-a9821ebd058d?w=600',
-          'https://images.unsplash.com/photo-1599599810769-bcde5a160d32?w=600',
-        ].map((src, index) => (
-          <div
-            key={index}
-            className="image-card"
-            onClick={() => handleImageClick(src)}
-          >
-            <img src={src} alt={`Product view ${index + 1}`} />
-          </div>
-        ))}
-      </div>
-
-      <button className="edit-button">
-        <span className="edit-icon">✎</span>
-        Edit Product Images
-      </button>
-
-      {selectedImage && (
-        <div className="image-modal" onClick={handleCloseModal}>
-          <div className="modal-content" onClick={handleModalClick}>
-            <button className="close-button" onClick={handleCloseModal}>
-              ×
-            </button>
-            <img src={selectedImage} alt="Preview" />
-          </div>
-        </div>
-      )}
+    <div className="product-images">
+      {dummyImages.length === 0 ? emptyStateRender() : null}
     </div>
   );
 };
