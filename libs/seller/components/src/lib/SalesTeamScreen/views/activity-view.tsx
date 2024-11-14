@@ -76,7 +76,7 @@ export const ActivityView = (props: ActivityViewProps) => {
       </div>
       <div className="sales-detail-screen-timeline-wrapper">
         {!isEmpty(userClockInData) ? (
-          userClockInData.map((data) => (
+          userClockInData?.map((data) => (
             <>
               <div className="visited-card-date">
                 <div style={{ width: '100%', border: '1px solid #DFE0E0' }} />
@@ -102,19 +102,19 @@ export const ActivityView = (props: ActivityViewProps) => {
                   clockinTime={
                     isEmpty(data.dayActivity[0]?.clockIn)
                       ? '-'
-                      : moment(data.dayActivity[0].clockIn, 'HH:mm:ss').format(
+                      : moment(data.dayActivity[0]?.clockIn, 'HH:mm:ss').format(
                           'hh:mm A'
                         )
                   }
                   clockOutTime={
-                    isEmpty(data.dayActivity.at(-1).clockOut)
+                    isEmpty(data.dayActivity.at(-1)?.clockOut)
                       ? '-'
                       : moment(
-                          data.dayActivity.at(-1).clockOut,
+                          data.dayActivity.at(-1)?.clockOut,
                           'HH:mm:ss'
                         ).format('hh:mm A')
                   }
-                  visits={getVisitData(data.date)}
+                  visits={getVisitData(data?.date)}
                 />
               </div>
             </>
