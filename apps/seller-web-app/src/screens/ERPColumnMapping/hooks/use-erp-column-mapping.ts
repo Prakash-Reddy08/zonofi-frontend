@@ -10,7 +10,7 @@ import {
   useUpdateColumnMappingMutation,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { camelCase, indexOf, startCase } from 'lodash';
+import { camelCase, indexOf, isNull, startCase } from 'lodash';
 import { ALL_ROUTES } from '@zonofi/shared';
 
 export interface ListData {
@@ -70,22 +70,25 @@ export const useErpColumnMapping = () => {
       return tempArr;
     });
 
-    // setOptions((prevState) => {
-    //   let temp = [...getErpColumnMappingResponse?.data?.fileColumnNames];
-
-    //   listData?.forEach((i) => {
-    //     if (i?.selectedFileColumn) {
-    //       temp = temp?.filter((j) => j !== i?.selectedFileColumn?.value);
-    //     }
-    //   });
-    //   temp = temp?.filter((i) => i !== selectedValue?.value);
-    //   return temp?.map((i, index) => {
-    //     return {
-    //       label: i,
-    //       value: i,
-    //     };
-    //   });
-    // });
+    let temp = [...getErpColumnMappingResponse?.data?.fileColumnNames];
+    listData?.forEach((i, index) => {
+      if (
+        i?.selectedFileColumn &&
+        !isNull(selectedValue) &&
+        selectedIndex !== index
+      ) {
+        temp = temp?.filter((j) => j !== i?.selectedFileColumn?.value);
+      }
+    });
+    temp = temp?.filter((i) => i !== selectedValue?.value);
+    setOptions((prevState) => {
+      return temp?.map((i, index) => {
+        return {
+          label: i,
+          value: i,
+        };
+      });
+    });
   };
 
   const isScreenLoading = useMemo(() => {
@@ -164,7 +167,6 @@ export const useErpColumnMapping = () => {
 
   useEffect(() => {
     if (getErpColumnMappingResponse?.isSuccess) {
-      console.log('getErpColumnMappingResponse: ', getErpColumnMappingResponse);
       if (
         !getErpColumnMappingResponse?.data?.fileColumnNames ||
         !getErpColumnMappingResponse?.data?.masterColumnNames ||
@@ -229,8 +231,6 @@ export const useErpColumnMapping = () => {
       }
     }
   }, [updateColumnMappingAPIResponse]);
-
-  console.log('listData: ', listData);
 
   return {
     columns,

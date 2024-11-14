@@ -98,7 +98,6 @@ export const Invoices: React.FC<InvoicesProps> = ({
               <AllInclusiveTable
                 headerPaddingLeft={32}
                 rowPaddingLeft={32}
-                overrideCellWidth={true}
                 columns={columns}
                 data={getColumnData() || []}
                 wrapperClassName={'fixActionColumn'}
