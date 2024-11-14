@@ -42,4 +42,11 @@ export const ERPDataSyncInvoiceConfig: Record<any, ColumnConfig> = {
   //   name: 'Status',
   //   isComponent: true,
   // },
+  reason: {
+    name: 'Reason',
+    field: 'component',
+  },
+  taskStatus: {
+    name: 'Task Status',
+  },
 };
