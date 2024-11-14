@@ -1,9 +1,9 @@
 import React, { useContext } from 'react';
 import { CustomHeader, Z_SVGS } from '@zonofi/seller-design-system';
 import { AllInclusiveTable, ThemeContext } from '@zonofi/shared';
-import { ListData } from '../hooks/use-erp-column-mapping';
 import { ColumnMappingDropDown, TextPair } from '@zonofi/seller-components';
 import { ERPGridView } from './grid-view';
+import { ListData } from '@zonofi/seller-rtk-store';
 
 interface ColumnMappingProps {
   isMapColumnDisable: boolean;
@@ -67,10 +67,10 @@ export const ColumnMapping: React.FC<ColumnMappingProps> = ({
             left={['heading']}
             right={[]}
             heading={{
-              text: 'Column Mapping',
+              text: `Column Mapping - ${activeMaster}`,
             }}
             subHeading={{
-              text: 'Map Zotok master data columns with Xml file columns',
+              text: 'Map Zotok master data columns with file columns',
             }}
           />
         </div>

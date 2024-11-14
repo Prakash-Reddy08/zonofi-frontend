@@ -10,7 +10,7 @@ import './erp-column-mapping.scss';
 import { clearAppliedFilter, dispatch } from '@zonofi/seller-rtk-store';
 import { SVGS } from '@zonofi/seller-components';
 import { Skeleton } from '@mui/material';
-import { ColumnMapping } from './views/column-mapping';
+import { ColumnMapping } from '@zonofi/seller-erp-stack';
 import { useErpColumnMapping } from './hooks/use-erp-column-mapping';
 
 export const ERPColumnMapping: React.FC = () => {
