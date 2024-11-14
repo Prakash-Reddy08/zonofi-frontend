@@ -3,10 +3,10 @@ import {
   AllContactsData,
   OrganizedContactsData,
   dispatch,
-  getSelectedCustomerIds,
+  getBuyerSelectedIds,
   getWorkspaceId,
   showToast,
-  updatedCustomerIds,
+  updatedBuyerSelectedIds,
   useAppSelector,
   useBulkCustomersUploadMutation,
 } from '@zonofi/seller-rtk-store';
@@ -26,14 +26,14 @@ export const ContactToCustomerListComponent: React.FC<
   ContactToCustomerListComponent
 > = ({ AllContactsToCustomerData = [] }) => {
   const navigation = useNavigation();
-  const selectedCustomerIds = useAppSelector(getSelectedCustomerIds);
+  const selectedCustomerIds = useAppSelector(getBuyerSelectedIds);
   const workspaceId = useAppSelector(getWorkspaceId);
 
   const [bulkCustomersUploadApi, bulkCustomersUploadApiResponse] =
     useBulkCustomersUploadMutation();
 
   const onCustomerPress = (id: string) => {
-    dispatch(updatedCustomerIds(id));
+    dispatch(updatedBuyerSelectedIds(id));
   };
 
   const onAddingBulkCustomersPress = () => {

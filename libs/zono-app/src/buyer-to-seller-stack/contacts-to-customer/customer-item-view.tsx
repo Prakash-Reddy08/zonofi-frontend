@@ -1,6 +1,6 @@
 import {
   AllContactsData,
-  getSelectedCustomerIds,
+  getBuyerSelectedIds,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { TouchableOpacity, View } from 'react-native';
@@ -21,7 +21,7 @@ export const CustomerItemView: React.FC<CustomerItemView> = ({
   datalength = 0,
   onCustomerPress,
 }) => {
-  const allSelectedCustomerIds = useAppSelector(getSelectedCustomerIds) ?? [];
+  const allSelectedCustomerIds = useAppSelector(getBuyerSelectedIds) ?? [];
   const isSelected = allSelectedCustomerIds?.includes(item?.id);
   const { customerDetails } = item || {};
 

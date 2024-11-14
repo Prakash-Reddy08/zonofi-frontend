@@ -21,7 +21,7 @@ import {
   dispatch,
   showToast,
   AllContactsData,
-  updatedCustomerIds,
+  updatedBuyerSelectedIds,
   OrganizedContactsData,
 } from '@zonofi/seller-rtk-store';
 import Contacts from 'react-native-contacts';
@@ -42,7 +42,7 @@ export const ContactsToCustomerScreen: React.FC<
 
   useEffect(() => {
     return () => {
-      dispatch(updatedCustomerIds(''));
+      dispatch(updatedBuyerSelectedIds(null));
     };
   }, []);
 

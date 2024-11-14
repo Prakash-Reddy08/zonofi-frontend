@@ -22,8 +22,7 @@ export const NextActionButton: React.FC<NextActionButtonProps> = (props) => {
       activeOpacity={0.7}
       style={[
         globalStyles.mH16,
-        globalStyles.pL12,
-        globalStyles.pR16,
+        globalStyles.pH12,
         globalStyles.borderRd12,
         globalStyles.flexRowAlCenterJcSpaceBetn,
         globalStyles.pV16,
@@ -46,7 +45,6 @@ export const NextActionButton: React.FC<NextActionButtonProps> = (props) => {
           <Text
             style={[
               globalStyles.ttHovesDemiBold16,
-              globalStyles.mR4,
               { color: colors['lightTheme'].white },
             ]}
           >

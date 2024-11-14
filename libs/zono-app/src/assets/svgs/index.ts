@@ -295,8 +295,14 @@ import LocationBlueXS from './location-blue-xs.svg';
 import UploadImage from './upload-image.svg';
 import UnselectedCheck from './unselected_check.svg';
 import SelectedCheck from './selected_check.svg';
+import PackageDelivery from './package-delivery.svg';
+import SquareSelected from './square-selected.svg';
+import SquareUnselected from './square-unselected.svg';
 
 export const SVGS = {
+  SquareSelected: SquareSelected,
+  SquareUnselected: SquareUnselected,
+  PackageDelivery: PackageDelivery,
   SelectedCheck: SelectedCheck,
   UnselectedCheck: UnselectedCheck,
   UploadImage: UploadImage,

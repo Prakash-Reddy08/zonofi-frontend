@@ -181,21 +181,21 @@ export interface ProductVariantAttributeData {
   volume?: number;
   MRP: number;
   PTR: number;
-  caseSize: any;
+  caseSize?: any;
   minRemShelfLife: number;
   erpPriceUOM?: string;
-  isSpecial: any;
-  mfgCode: any;
-  mfgName: any;
-  weightUOM: any;
-  volumeUOM: any;
-  launchDate: any;
-  manufacturingDate: any;
-  expiryDate: any;
+  isSpecial?: any;
+  mfgCode?: any;
+  mfgName?: any;
+  weightUOM?: any;
+  volumeUOM?: any;
+  launchDate?: any;
+  manufacturingDate?: any;
+  expiryDate?: any;
   bestBeforeOrAfter?: string;
   popularity: number;
   bestAfter?: string;
-  salesOrg: any;
+  salesOrg?: any;
 }
 
 export interface ProductVariantPriceData {
@@ -204,4 +204,28 @@ export interface ProductVariantPriceData {
   price: number;
   id: number;
   channelId: number;
+}
+
+export interface ProductVariantStateData {
+  name: string;
+  shortName: string;
+  shortDescription: string;
+  sku: string;
+  channelId: number;
+  id: number;
+  productId: number;
+  product: ProductData;
+  taxCategory: TaxCategoryData;
+  packSize: number;
+  productVariantId: number;
+  minOrderQty: number;
+  maxOrderQty: number;
+  quantity: number;
+  MRP: number;
+  PTR: number;
+  manufacturingDate?: any;
+  expiryDate?: any;
+  productVariantPrices: ProductVariantPriceData[];
+  price: number;
+  priceWithTax: number;
 }

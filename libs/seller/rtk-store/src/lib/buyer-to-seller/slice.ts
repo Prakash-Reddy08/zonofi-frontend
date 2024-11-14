@@ -1,32 +1,36 @@
 import { PayloadAction, createSelector, createSlice } from '@reduxjs/toolkit';
-import { isEmpty } from 'lodash';
+import { isNull } from 'lodash';
 import { RootState } from '../root';
 
 export const BUYER_TO_SELLER_FEATURE_KEY = 'buyerToSellerData';
 
 export interface BuyerToSellerDataState {
-  customerIds: string[];
+  buyerSelectedIds: (string | number)[];
 }
 
 export const initialBuyerToSellerState: BuyerToSellerDataState = {
-  customerIds: [],
+  buyerSelectedIds: [],
 };
 
 export const buyerToSellerSlice = createSlice({
   name: BUYER_TO_SELLER_FEATURE_KEY,
   initialState: initialBuyerToSellerState,
   reducers: {
-    updatedCustomerIds(state, action: PayloadAction<string>) {
-      if (!isEmpty(action.payload)) {
+    updatedBuyerSelectedIds(
+      state,
+      action: PayloadAction<string | number | null>
+    ) {
+      if (!isNull(action.payload)) {
         const id = action.payload;
-        const index = state.customerIds.indexOf(id);
+        const index = state.buyerSelectedIds.indexOf(id);
+
         if (index === -1) {
-          state.customerIds.push(id);
+          state.buyerSelectedIds.push(id);
         } else {
-          state.customerIds.splice(index, 1);
+          state.buyerSelectedIds.splice(index, 1);
         }
       } else {
-        state.customerIds = [];
+        state.buyerSelectedIds = [];
       }
     },
   },
@@ -34,13 +38,13 @@ export const buyerToSellerSlice = createSlice({
 
 export const buyerToSellerReducer = buyerToSellerSlice.reducer;
 
-export const { updatedCustomerIds } = buyerToSellerSlice.actions;
+export const { updatedBuyerSelectedIds } = buyerToSellerSlice.actions;
 
 export const getBuyerToSellerSliceState = (
   rootState: RootState
 ): BuyerToSellerDataState => rootState[BUYER_TO_SELLER_FEATURE_KEY];
 
-export const getSelectedCustomerIds = createSelector(
+export const getBuyerSelectedIds = createSelector(
   getBuyerToSellerSliceState,
-  (state) => state.customerIds
+  (state) => state.buyerSelectedIds
 );

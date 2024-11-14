@@ -1074,5 +1074,6 @@
   "PERMISSION_BLOCKED": "Permission Blocked",
   "ALLOW_TO_ACCESS_CONTACTS": "Please allow access to contacts from settings to proceed.",
   "CAMPAIGN": "Campaign",
-  "SELECT_PRODUCTS": "Select Products"
+  "SELECT_PRODUCTS": "Select Products",
+  "PRODUCTS_AND_REVIEW": "Products & Review"
 }
