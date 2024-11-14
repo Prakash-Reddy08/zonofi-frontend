@@ -647,7 +647,7 @@ export const ordersApi = Api.injectEndpoints({
                   includeActiveOrders: true,
                   includeSummary: true,
                 },
-                workspaceId: request.sellerWorkspaceId,
+                workspaceId: request?.sellerWorkspaceId,
               })
             )
             if (request.importSource && request.importSource !== 'manual') {
@@ -955,6 +955,8 @@ export const ordersApi = Api.injectEndpoints({
         url: `hub/commerce-v2/poFiles/summary/${args.sellerWorkspaceId}?customerId=${args.customerId}&sellerWorkspaceId=${args.sellerWorkspaceId}`,
         method: 'GET',
       }),
+      
+      
     }),
 
     orderSchemeSummary: builder.mutation<

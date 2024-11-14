@@ -501,7 +501,7 @@ export const ConversationView: React.FC<ConversationProps> = ({
         handleUploadMedia={handleUploadMedia}
         onCustomerLocked={onCustomerLocked}
       />
-      <ChatActionDrawer getCartSummary={getCartSummary} cartCount={cartCount} />
+      <ChatActionDrawer />
       <ForwardMessage
         openModal={action === 'forward'}
         onClose={onCloseModal}
