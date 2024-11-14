@@ -11,6 +11,7 @@ import {
 } from './svgs/side-bar-icons';
 
 import Email from './svgs/email.svg';
+import CampaginSuccessSvg from './svgs/campaignSuccessIcon.svg'
 import SidebarPrincipalsIcon from './svgs/sidebar-principals-icon.svg';
 import SidebarReportsIcon from './svgs/sidebar-reports-icon.svg';
 import SidebarSalesIcon from './svgs/sidebar-sales-icon.svg';
@@ -346,6 +347,7 @@ export const SHARED_SVGS = {
   sidebarNotificationIcon,
   sidebarPaymentsIcon,
   sidebarTeamIcon,
+  CampaginSuccessSvg,
   sidebarAppsAndConcentIcon,
   sidebarReturnsIcon,
   sidebarConfigSettingsIcon,
