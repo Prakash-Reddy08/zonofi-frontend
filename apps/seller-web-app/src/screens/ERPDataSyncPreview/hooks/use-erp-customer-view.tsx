@@ -30,6 +30,7 @@ import {
   confirmModalDataCustomer,
 } from '@zonofi/seller-components';
 import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
+import { getTaskTag } from './getTaskStatus';
 
 export const useErpCustomerView = (
   onContinue,
@@ -402,6 +403,12 @@ export const useErpCustomerView = (
             subText={getMappingBasedOnText(item?.mapping_criteria?.criteria)}
           />
         ),
+        reason: (
+          <div style={{ maxWidth: 200, fontSize: 12, ...theme.fontConfig.regular }}>
+            {item?.mdmerror?.message ?? '-'}
+          </div>
+        ),
+        taskStatus: item?.upload_status ? getTaskTag(item?.upload_status) : '',
       };
     });
   }, [getCustomersPreviewAPIResponse, editedRecords]);

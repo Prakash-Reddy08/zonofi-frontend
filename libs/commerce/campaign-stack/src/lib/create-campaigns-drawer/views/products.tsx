@@ -1,4 +1,4 @@
-import { CustomHeader } from '@zonofi/seller-design-system';
+import { AppliedSmartFilterView, CustomHeader } from '@zonofi/seller-design-system';
 import {
   AllInclusiveTable,
   getTagItem,
@@ -11,6 +11,10 @@ import { getFormattedAmount } from '@zonofi/common';
 import { GetString } from '@zonofi/zo-components';
 import { EmptyView } from '@zonofi/commerce-design-system';
 import { CampaignDataProps } from '../CreateCampaignsDrawer';
+import {
+  StringInputItemOptions,
+  ListInputItemOptions,
+} from '@zonofi/seller-rtk-store';
 
 interface ProductsListProps {
   campaignData: CampaignDataProps;
@@ -109,7 +113,25 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         search={{
           placeholderText: 'Search by Product Name',
         }}
+        filter={{
+          stringInputItemOptions: [
+            StringInputItemOptions.skuCode,
+            // StringInputItemOptions.composition,
+          ],
+          listInputItemOptions: [
+            ListInputItemOptions.activeStatus,
+            ListInputItemOptions.divisions,
+            ListInputItemOptions.categories,
+            // ListInputItemOptions.collections,
+            // ListInputItemOptions.cfaInventory,
+            // ListInputItemOptions.stockLevel,
+            ListInputItemOptions.cfa,
+            ListInputItemOptions.schemeType,
+          ],
+         
+        }}
       />
+      <AppliedSmartFilterView/>
       {productsResponse.isLoading ? (
         <div style={{ height: '100vh', display: 'flex' }}>
           <TableSkeleton columnCount={5} />

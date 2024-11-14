@@ -24,6 +24,7 @@ import {
 import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import { getFormattedAmount } from '@zonofi/common';
 import { useSearchParams } from 'react-router-dom';
+import { getTaskTag } from './getTaskStatus';
 
 export const useErpLedgerView = (onContinue, uploadBatchId) => {
   const [params] = useSearchParams();
@@ -393,6 +394,12 @@ export const useErpLedgerView = (onContinue, uploadBatchId) => {
             subText={getMappingBasedOnText(item?.mapping_criteria?.criteria)}
           />
         ),
+        reason: (
+          <div style={{ maxWidth: 200, fontSize: 12, ...theme.fontConfig.regular }}>
+            {item?.mdmerror?.message ?? '-'}
+          </div>
+        ),
+        taskStatus: item?.upload_status ? getTaskTag(item?.upload_status) : '',
       };
     });
   };
