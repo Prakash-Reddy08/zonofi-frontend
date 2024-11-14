@@ -1,6 +1,5 @@
 import React from 'react';
-import { ERPDataSyncList } from './views/erp-data-sync-list';
-import { ERPDataSyncSetup } from './views/erp-data-sync-setup';
+import { ERPDataSyncList, ERPDataSyncSetup } from '@zonofi/seller-erp-stack';
 import { useERPDataSync } from './hooks/use-erp-data-sync';
 import './erp-data-sync.scss';
 
