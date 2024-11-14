@@ -1056,5 +1056,8 @@
   "ADD_X_PRODUCT_TO_CATAALOG": "Add product to the catalogue with “X” product name.",
   "SEARCH_CATEGORY": "Search Category",
   "SELECT_CATEGORY": "Select Category",
-  "OTHER_DETAILS_OPTIONAL": "Other details (optional)"
+  "OTHER_DETAILS_OPTIONAL": "Other details (optional)",
+  "MAIN": "Main",
+  "PRODUCT_IMAGES":"PRODUCT IMAGES"
+
 }

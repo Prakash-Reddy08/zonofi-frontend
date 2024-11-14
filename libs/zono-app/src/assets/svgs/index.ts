@@ -298,6 +298,9 @@ import MediaCamera from './media_camera.svg';
 import MediaFile from './media_file.svg';
 import MediaVideo from './media_video.svg';
 import UploadImage from './upload-image.svg';
+import DeleteM from './delete-m.svg';
+import ReplaceM from './replace-m.svg';
+import Right from './right.svg';
 
 export const SVGS = {
   UploadImage: UploadImage,
@@ -513,6 +516,7 @@ export const SVGS = {
   Airplane,
   Copy: Copy,
   Delete: Delete,
+  DeleteM: DeleteM,
   EditGrey: EditGrey,
   Forward: Forward,
   Pin: Pin,
@@ -539,6 +543,7 @@ export const SVGS = {
   PhoneBlue: PhoneBlue,
   ThreadBlue: ThreadBlue,
   Replace: Replace,
+  ReplaceM: ReplaceM,
   PromotionPurple: PromotionPurple,
   PhoneBlack: PhoneBlack,
   ZoAiTransparent: ZoAiTransparent,
@@ -607,4 +612,5 @@ export const SVGS = {
   MediaCamera,
   MediaFile,
   MediaVideo,
+  Right
 };

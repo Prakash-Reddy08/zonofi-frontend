@@ -2,6 +2,7 @@ import {
   ACTUAL_WIDTH,
   colors,
   globalStyles,
+  Strings,
   Text,
   useAddProductContext,
 } from '@zonofi/zono-app';
@@ -11,11 +12,13 @@ import Icon from 'react-native-easy-icon';
 const PRODUCT_IMG_SIZE = ACTUAL_WIDTH / 4;
 
 interface ImageUploadSectionProps {
-  onPress: () => void;
+  onUploadImage: () => void;
+  onEditImage: (index: number) => void;
 }
 
 export const ImageUploadSection: React.FC<ImageUploadSectionProps> = ({
-  onPress,
+  onUploadImage,
+  onEditImage,
 }) => {
   const { images } = useAddProductContext();
   return (
@@ -28,7 +31,7 @@ export const ImageUploadSection: React.FC<ImageUploadSectionProps> = ({
           },
         ]}
       >
-        PRODUCT IMAGES
+        {Strings.PRODUCT_IMAGES}
       </Text>
       <View
         style={[
@@ -39,9 +42,9 @@ export const ImageUploadSection: React.FC<ImageUploadSectionProps> = ({
       >
         <TouchableOpacity
           activeOpacity={0.6}
-          onPress={onPress}
+          onPress={onUploadImage}
           style={[
-            styles.productImage,
+            styles.uploadImage,
             globalStyles.alCentJcCenter,
             globalStyles.borderRd12,
           ]}
@@ -53,26 +56,18 @@ export const ImageUploadSection: React.FC<ImageUploadSectionProps> = ({
             color={colors['lightTheme'].brandiesBlue}
           />
         </TouchableOpacity>
-        {images.map((img) => (
+        {images.map((img, index) => (
           <View
+            key={index}
             style={[
-              styles.productImage,
+              styles.uploadImage,
               globalStyles.alCentJcCenter,
               globalStyles.borderRd12,
             ]}
           >
-            <Image
-              source={{ uri: img?.path }}
-              style={[
-                {
-                  width: PRODUCT_IMG_SIZE * 0.8,
-                  height: PRODUCT_IMG_SIZE * 0.8,
-                  resizeMode: 'cover',
-                },
-              ]}
-            />
-            {/* <TouchableOpacity
-              onPress={() => {}}
+            <Image source={{ uri: img?.path }} style={styles.imageDimension} />
+            <TouchableOpacity
+              onPress={() => onEditImage(index)}
               activeOpacity={0.4}
               style={[
                 globalStyles.posAbsolute,
@@ -91,7 +86,22 @@ export const ImageUploadSection: React.FC<ImageUploadSectionProps> = ({
                 size={14}
                 color={colors['lightTheme'].white}
               />
-            </TouchableOpacity> */}
+            </TouchableOpacity>
+            {index === 0 && (
+              <Text
+                style={[
+                  globalStyles.posAbsolute,
+                  globalStyles.borderRd4,
+                  globalStyles.ttHovesMedium8,
+                  globalStyles.alCentJcCenter,
+                  globalStyles.pV2,
+                  globalStyles.pH4,
+                  styles.mainTag,
+                ]}
+              >
+               {Strings.MAIN}
+              </Text>
+            )}
           </View>
         ))}
       </View>
@@ -100,9 +110,20 @@ export const ImageUploadSection: React.FC<ImageUploadSectionProps> = ({
 };
 
 const styles = StyleSheet.create({
-  productImage: {
+  uploadImage: {
     height: PRODUCT_IMG_SIZE,
     width: PRODUCT_IMG_SIZE,
     backgroundColor: colors['lightTheme'].white,
+  },
+  mainTag: {
+    color: colors['lightTheme'].white,
+    backgroundColor: colors['lightTheme'].black,
+    left: 4,
+    top: 4,
+  },
+  imageDimension: {
+    width: PRODUCT_IMG_SIZE * 0.8,
+    height: PRODUCT_IMG_SIZE * 0.8,
+    resizeMode: 'cover',
   },
 });

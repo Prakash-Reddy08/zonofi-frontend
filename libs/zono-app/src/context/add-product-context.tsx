@@ -1,6 +1,10 @@
 import React, { Dispatch, ReactNode, SetStateAction } from 'react';
 import { UploadFile } from '../types';
 import { useNavigation } from '@react-navigation/native';
+import {
+  dispatch,
+  updateSelectedCfaWithDivisions,
+} from '@zonofi/seller-rtk-store';
 
 interface AddProductCategory {
   categoryHeirarchy: string;
@@ -113,6 +117,7 @@ const AddProductProvider = ({ children }: AddProductProviderProps) => {
       setCurrentScreen(navigationStack.at(-1)!);
       setNavigationStack((prev) => prev.slice(0, -1));
     } else {
+      resetFormData();
       navigation.goBack();
     }
   }, [navigationStack, navigation]);
@@ -121,9 +126,11 @@ const AddProductProvider = ({ children }: AddProductProviderProps) => {
     setProduct(initialFormData.product as AddProduct);
     setImages([]);
     setBanners([]);
+    dispatch(updateSelectedCfaWithDivisions({ type: 'empty' }));
     setCurrentScreen(AddProductScreenEnum.UPLOAD_MEDIA);
     setIsLoading(false);
   }, []);
+
   return (
     <AddProductContext.Provider
       value={{

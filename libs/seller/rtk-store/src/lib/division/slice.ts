@@ -52,7 +52,7 @@ export const divisionSlice = createSlice({
         cfa?: Location;
         division?: DivisionDaum;
         cfaList?: CustomerSearchCFA[];
-        type: 'single' | 'batch';
+        type: 'single' | 'batch' | 'empty';
       }>
     ) {
       const { cfa, division, cfaList, type } = action.payload || {};
@@ -141,6 +141,8 @@ export const divisionSlice = createSlice({
             });
           }
         }
+      } else if (type === 'empty') {
+        state.selectedCfaWithDivisions = [];
       }
     },
     removeCfaItem(
