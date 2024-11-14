@@ -1075,5 +1075,6 @@
   "ALLOW_TO_ACCESS_CONTACTS": "Please allow access to contacts from settings to proceed.",
   "CAMPAIGN": "Campaign",
   "SELECT_PRODUCTS": "Select Products",
-  "PRODUCTS_AND_REVIEW": "Products & Review"
+  "PRODUCTS_AND_REVIEW": "Products & Review",
+  "UPLOAD_PRODUCT": "Upload Product"
 }

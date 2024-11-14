@@ -814,6 +814,7 @@ export type BuyerToSellerStackParamList = {
   };
   ContactsToCustomerScreen: undefined;
   SelectProductScreen: undefined;
+  UploadProductScreen: undefined;
 };
 
 /**

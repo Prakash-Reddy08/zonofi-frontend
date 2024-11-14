@@ -85,4 +85,5 @@ export const ZONOAPPROUTES = {
   VALIDATE_GSTIN_DETAILS_SCREEN: 'ValidateGSTINDetailsScreen',
   CONTACTS_TO_CUSTOMER_SCREEN: 'ContactsToCustomerScreen',
   SELECT_PRODUCT_SCREEN: 'SelectProductScreen',
+  UPLOAD_PRODUCT_SCREEN: 'UploadProductScreen',
 } as const;
