@@ -3,7 +3,7 @@ import { View, TouchableOpacity, FlatList } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { colors, globalStyles } from '../../styles';
 import { ACTUAL_WIDTH, Strings } from '../../constants';
-import { Divider, Text } from '../../common';
+import { AddItemsView, Divider, Text } from '../../common';
 import { getCampaignsProduct, useAppSelector } from '@zonofi/seller-rtk-store';
 import { CampaignProductItem } from './campaign-product-item';
 import { isEmpty } from 'lodash';
@@ -33,48 +33,22 @@ export const CreateCompaignProducts: React.FC<CreateCompaignProductsProps> = ({
         {Strings.PRODUCTS_CAMPAIGN}
       </Text>
 
-      <TouchableOpacity
-        onPress={onAddProducts}
-        activeOpacity={0.7}
-        style={[
-          isEmpty(campaignProducts)
+      <AddItemsView
+        onAddItemsViewPress={onAddProducts}
+        containerStyle={{
+          ...(isEmpty(campaignProducts)
             ? globalStyles.borderRd12
-            : globalStyles.borderRdTop12,
-          globalStyles.p16,
-          globalStyles.flexRowAlCenter,
-          {
-            backgroundColor: colors['lightTheme'].white,
-          },
-        ]}
-      >
-        <View
-          style={[
-            globalStyles.p12,
-            globalStyles.borderRd100,
-            {
-              backgroundColor: colors['lightTheme'].cerulean,
-            },
-          ]}
-        >
-          <Icon
-            type={'feather'}
-            name={'plus'}
-            size={18}
-            color={colors['lightTheme'].brandiesBlue}
-          />
-        </View>
-        <Text
-          style={[
-            globalStyles.ttHovesMedium16,
-            globalStyles.mL12,
-            {
-              color: colors['lightTheme'].brandiesBlue,
-            },
-          ]}
-        >
-          {Strings.ADD_PRODUCTS}
-        </Text>
-      </TouchableOpacity>
+            : globalStyles.borderRdTop12),
+        }}
+        title={Strings.ADD_PRODUCTS}
+        titleStyle={{ color: colors['lightTheme'].brandiesBlue }}
+        iconViewStyle={{
+          ...globalStyles.p10,
+          backgroundColor: colors['lightTheme'].cerulean,
+        }}
+        titleViewStyle={{ ...globalStyles.mL12 }}
+      />
+
       {!isEmpty(campaignProducts) && (
         <View>
           <Divider

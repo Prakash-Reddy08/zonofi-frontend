@@ -1076,5 +1076,10 @@
   "CAMPAIGN": "Campaign",
   "SELECT_PRODUCTS": "Select Products",
   "PRODUCTS_AND_REVIEW": "Products & Review",
-  "UPLOAD_PRODUCT": "Upload Product"
+  "UPLOAD_PRODUCT": "Upload Product",
+  "UPLOAD_PRODUCTS_FROM_FILE": "UPLOAD PRODUCT LIST FROM FILE",
+  "ACCEPTED_FILE_FORMAT": "Accepted file formats: csv. Maximum file size: 5MB.",
+  "ADD_NEW_PRODUCT": "OR ADD A NEW PRODUCT",
+  "ENTER_PRODUCT_DETAILS": "Enter the details of the product you want to add to your campaign.",
+  "FILL_OUT_INFO": "Fill out the product name, description, price, and other details manually."
 }
