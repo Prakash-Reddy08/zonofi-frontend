@@ -8,6 +8,10 @@ export const ERPDataSyncColumnMappingConfig: Record<any, ColumnConfig> = {
     name: 'Master data columns',
     field: 'component',
   },
+  arrow: {
+    name: '',
+    field: 'component',
+  },
   fileColumns: {
     name: 'Uploaded file columns',
     field: 'component',
