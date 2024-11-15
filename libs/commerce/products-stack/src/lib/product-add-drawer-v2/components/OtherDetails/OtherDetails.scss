@@ -304,3 +304,41 @@ $font-family: 'Segoe-UI', sans-serif;
     padding: 24px;
   }
 }
+
+.selected-cfas {
+  margin-top: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.cfa-chip {
+  display: flex;
+  align-items: center;
+  padding: 4px 12px;
+  background-color: #E8F4FA;
+  border-radius: 4px;
+  font-size: 12px;
+  gap: 8px;
+
+  .moq-input {
+    input {
+      width: 60px;
+      padding: 2px 4px;
+      border: 1px solid #33A7E8;
+      border-radius: 4px;
+    }
+  }
+
+  button {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: #666;
+    padding: 0 4px;
+
+    &:hover {
+      color: #333;
+    }
+  }
+}
