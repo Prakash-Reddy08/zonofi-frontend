@@ -8,16 +8,21 @@ import {
   InputLabel,
   Tooltip,
   SelectChangeEvent,
+  Autocomplete,
+  TextField,
+  Chip,
+  Paper,
 } from '@mui/material';
 import {
   useLazyGetDivisionsQuery,
   useLazyGetHeadDivisionsQuery,
   useAppSelector,
   getPrincipalWorkspaceDetails,
+  useLazyGetAllLocationsQuery,
 } from '@zonofi/seller-rtk-store';
 import './OtherDetails.scss';
 import { CompleteProductFormData } from '../../types';
-import { taxOptions, uomOptions } from '@zonofi/shared';
+import { AvatarNameStatus, taxOptions, uomOptions } from '@zonofi/shared';
 
 interface OtherDetailsProps {
   formData: CompleteProductFormData;
@@ -34,19 +39,6 @@ interface DivisionOption {
   }>;
 }
 
-const baseUomOptions = [
-  { value: 'PCS', label: 'Pieces' },
-  { value: 'KG', label: 'Kilogram' },
-  { value: 'L', label: 'Litre' },
-  { value: 'M', label: 'Metre' },
-  { value: 'BOX', label: 'Box' },
-  { value: 'CAN', label: 'Can' },
-  { value: 'BTL', label: 'Bottle' },
-  { value: 'PKT', label: 'Packet' },
-  { value: 'BAG', label: 'Bag' },
-  { value: 'CTN', label: 'Carton' },
-];
-
 export const OtherDetails: React.FC<OtherDetailsProps> = ({
   formData,
   setFormData,
@@ -56,11 +48,13 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
   const [listDivisionAPI, listDivisionAPIResponse] = useLazyGetDivisionsQuery();
   const [listHeadDivisionAPI, listHeadDivisionAPIResponse] =
     useLazyGetHeadDivisionsQuery();
+  const [cfaSearchAPI, cfaSearchAPIResponse] = useLazyGetAllLocationsQuery();
 
   // State
   const [headDivisionOptions, setHeadDivisionOptions] = useState<
     DivisionOption[]
   >([]);
+  const [cfaSearchTerm, setCfaSearchTerm] = useState('');
 
   // Selectors
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
@@ -122,6 +116,58 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
   const handleDivisionChange = (event: SelectChangeEvent<unknown>) => {
     const value = event.target.value as string;
     handleInputChange('division', value);
+  };
+
+  // Add CFA handlers
+  const onOpenCFADropdown = () => {
+    cfaSearchAPI({
+      workspaceId: selectedPrincipal.sellerId,
+      searchKey: cfaSearchTerm,
+    });
+  };
+
+  const onSelectCfa = (selectedCfaId: string) => {
+    const selectedCfa = cfaSearchAPIResponse?.data?.cfas?.find(
+      (cfa) => cfa?.id === selectedCfaId
+    );
+    if (selectedCfa) {
+      setFormData({
+        ...formData,
+        cfas: [...(formData.cfas || []), { ...selectedCfa, minOrderQty: 1 }],
+      });
+    }
+  };
+
+  const onUpdateMOQ = (moqValue: number, selectedCfaId: string) => {
+    if (formData.cfas && moqValue > 0) {
+      setFormData({
+        ...formData,
+        cfas: formData.cfas.map((item) => {
+          if (item?.id === selectedCfaId) {
+            return { ...item, minOrderQty: moqValue };
+          }
+          return item;
+        }),
+      });
+    }
+  };
+
+  const onDeleteCfa = (id: string) => {
+    if (formData.cfas) {
+      setFormData({
+        ...formData,
+        cfas: formData.cfas.filter((cfa) => cfa?.id !== id),
+      });
+    }
+  };
+
+  // Add search handler
+  const handleCfaSearch = (searchValue: string) => {
+    setCfaSearchTerm(searchValue);
+    cfaSearchAPI({
+      workspaceId: selectedPrincipal.sellerId,
+      searchKey: searchValue,
+    });
   };
 
   return (
@@ -284,6 +330,66 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
               </Select>
             </FormControl>
           </div>
+
+          <div className="form-field">
+            <label>Select CFAs</label>
+            <select
+              value=""
+              onChange={(e) => onSelectCfa(e.target.value)}
+              style={{
+                width: '100%',
+                height: '40px',
+                padding: '8px 12px',
+                border: '1px solid #e5e7eb',
+                borderRadius: '4px',
+                fontSize: '14px',
+                fontFamily: 'Segoe-UI',
+              }}
+            >
+              <option value="" disabled>
+                Select CFAs
+              </option>
+              {cfaSearchAPIResponse?.data?.cfas?.map((cfa) => (
+                <option
+                  key={cfa.id}
+                  value={cfa.id}
+                  disabled={formData.cfas?.some(
+                    (selectedCfa) => selectedCfa.id === cfa.id
+                  )}
+                >
+                  {cfa.supplierName}{' '}
+                  {formData.cfas?.some(
+                    (selectedCfa) => selectedCfa.id === cfa.id
+                  )
+                    ? '(Added)'
+                    : ''}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {/* Display selected CFAs */}
+          {formData.cfas && formData.cfas.length > 0 && (
+            <div className="selected-cfas">
+              {formData.cfas.map((cfa) => (
+                <div key={cfa.id} className="cfa-chip">
+                  <span>{cfa.supplierName}</span>
+                  <div className="moq-input">
+                    <input
+                      type="number"
+                      value={cfa.minOrderQty}
+                      onChange={(e) =>
+                        onUpdateMOQ(Number(e.target.value), cfa.id)
+                      }
+                      min="1"
+                      placeholder="MOQ"
+                    />
+                  </div>
+                  <button onClick={() => onDeleteCfa(cfa.id)}>✕</button>
+                </div>
+              ))}
+            </div>
+          )}
         </section>
 
         <div className="section-divider" />

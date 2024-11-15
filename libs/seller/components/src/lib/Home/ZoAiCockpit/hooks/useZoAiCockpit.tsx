@@ -155,7 +155,7 @@ export const useZoAiCockpit = ({
     } else {
       return [];
     }
-  }, [kpiListResponse, selectedDate, appliedFiltersData]);
+  }, [kpiListResponse, selectedDate, appliedFiltersData, compare]);
 
   const isLoading = useMemo(() => {
     return (
