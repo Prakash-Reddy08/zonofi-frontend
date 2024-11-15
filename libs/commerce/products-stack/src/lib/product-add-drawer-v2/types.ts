@@ -36,4 +36,7 @@ export interface CompleteProductFormData {
   grossWeight: string;
   netWeight: string;
   volume: string;
+
+  // Base unit
+  baseUom?: string;
 }
