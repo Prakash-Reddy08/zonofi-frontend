@@ -1,4 +1,5 @@
 import { Image, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
 import { BuyerToSellerStackNavProps } from '../../navigation';
 import {
   Divider,
@@ -15,7 +16,6 @@ import {
   GradientButton,
   ZONOAPPROUTES,
 } from '@zonofi/zono-app';
-import { useEffect, useRef, useState } from 'react';
 import { isEmpty } from 'lodash';
 import {
   getSelectedPrincipalAccount,
@@ -24,12 +24,15 @@ import {
   useAppSelector,
   useLazyValidateGstInQuery,
 } from '@zonofi/seller-rtk-store';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 
 const IMAGE_SIZE = 198;
 export const BeginCampaignScreen: React.FC<
   BuyerToSellerStackNavProps<'BeginCampaignScreen'>
 > = ({ navigation, route }) => {
   const inputRef = useRef<AnimatedTextInputRef>();
+  const scrollViewRef = useRef<KeyboardAwareScrollView>(null);
+
   const [state, setState] = useState({
     gstNumber: '',
     errorMessage: '',
@@ -110,112 +113,120 @@ export const BeginCampaignScreen: React.FC<
       <Divider
         style={[{ backgroundColor: colors['lightTheme'].grey50Opacity }]}
       />
+      <KeyboardAwareScrollView
+        ref={scrollViewRef}
+        keyboardShouldPersistTaps={'handled'}
+        enableOnAndroid={true}
+        showsVerticalScrollIndicator={false}
+      >
+        <View style={[globalStyles.alCentJcCenter, globalStyles.mT32]}>
+          <Image
+            source={PNGS.CampaignAnnouncement}
+            style={{ width: IMAGE_SIZE, height: IMAGE_SIZE }}
+          />
 
-      <View style={[globalStyles.alCentJcCenter, globalStyles.mT32]}>
-        <Image
-          source={PNGS.CampaignAnnouncement}
-          style={{ width: IMAGE_SIZE, height: IMAGE_SIZE }}
-        />
+          <Text
+            style={[
+              globalStyles.ttHovesBold24,
+              globalStyles.textAlignCenter,
+              globalStyles.mT24,
+              { color: colors['lightTheme'].black },
+            ]}
+          >
+            {Strings.START_WITH_CAMPAIGN}
+          </Text>
 
-        <Text
-          style={[
-            globalStyles.ttHovesBold24,
-            globalStyles.textAlignCenter,
-            globalStyles.mT24,
-            { color: colors['lightTheme'].black },
-          ]}
-        >
-          {Strings.START_WITH_CAMPAIGN}
-        </Text>
-
-        <Text
-          style={[
-            globalStyles.ttHovesMedium14,
-            globalStyles.textAlignCenter,
-            globalStyles.mT12,
-            globalStyles.mB40,
-            { color: colors['lightTheme'].red70Opacity, lineHeight: 20 },
-          ]}
-        >
-          {Strings.REGISTER_AS_SELLER_WITH_GSTIN}
-        </Text>
-      </View>
-
-      <View style={[globalStyles.mH32]}>
-        <AnimatedTextInput
-          //@ts-ignore
-          ref={inputRef}
-          editable={true}
-          value={state.gstNumber}
-          label={` GSTIN `}
-          onChangeText={(text) => {
-            setState((prevState) => ({
-              ...prevState,
-              errorMessage: '',
-              gstNumber: text,
-            }));
-          }}
-          textInputheight={47}
-          containerStyle={[
-            globalStyles.width100,
-            globalStyles.height47,
-            !!state.errorMessage && globalStyles.mB5,
-          ]}
-          keyboardType={InputKeyboardType.TEXT}
-          labelText={globalStyles.ttHovesMedium15.fontFamily}
-          bordercolor={
-            state.errorMessage
-              ? colors['lightTheme'].red70Opacity
-              : colors['lightTheme'].textSecondary
-          }
-          labeltextColor={
-            state.errorMessage
-              ? colors['lightTheme'].red70Opacity
-              : colors['lightTheme'].textSecondary
-          }
-          textFontStyle={globalStyles.ttHovesMedium16}
-          autofocus={false}
-          requireCount
-          maxLength={15}
-        />
-        {state.errorMessage && (
           <Text
             style={[
               globalStyles.ttHovesMedium14,
-              { color: colors['lightTheme'].red70Opacity },
+              globalStyles.textAlignCenter,
+              globalStyles.mT12,
+              globalStyles.mB40,
+              { color: colors['lightTheme'].red70Opacity, lineHeight: 20 },
             ]}
           >
-            {state.errorMessage}
-          </Text>
-        )}
-        <View
-          style={[
-            globalStyles.borderWidth1,
-            globalStyles.p8,
-            globalStyles.borderRd6,
-            globalStyles.flexRowAlCenter,
-            globalStyles.mT12,
-            {
-              borderColor: colors['lightTheme'].powderBlue,
-              backgroundColor: colors['lightTheme'].lightIceBlue,
-            },
-          ]}
-        >
-          <SVGS.InfoIconBlue width={22} height={22} />
-          <Text
-            style={[
-              globalStyles.ttHovesRegular12,
-              globalStyles.mL10,
-              { color: colors['lightTheme'].royalBlue },
-            ]}
-          >
-            {Strings.USE_GSTIN_TO_FETCH_INFORMATION}
+            {Strings.REGISTER_AS_SELLER_WITH_GSTIN}
           </Text>
         </View>
-      </View>
+
+        <View style={[globalStyles.mH32]}>
+          <AnimatedTextInput
+            //@ts-ignore
+            ref={inputRef}
+            editable={true}
+            value={state.gstNumber}
+            label={` GSTIN `}
+            onChangeText={(text) => {
+              setState((prevState) => ({
+                ...prevState,
+                errorMessage: '',
+                gstNumber: text,
+              }));
+            }}
+            textInputheight={47}
+            containerStyle={[
+              globalStyles.width100,
+              globalStyles.height47,
+              !!state.errorMessage && globalStyles.mB5,
+            ]}
+            keyboardType={InputKeyboardType.TEXT}
+            labelText={globalStyles.ttHovesMedium15.fontFamily}
+            bordercolor={
+              state.errorMessage
+                ? colors['lightTheme'].red70Opacity
+                : colors['lightTheme'].textSecondary
+            }
+            labeltextColor={
+              state.errorMessage
+                ? colors['lightTheme'].red70Opacity
+                : colors['lightTheme'].textSecondary
+            }
+            textFontStyle={globalStyles.ttHovesMedium16}
+            autofocus={false}
+            requireCount
+            maxLength={15}
+          />
+          {state.errorMessage && (
+            <Text
+              style={[
+                globalStyles.ttHovesMedium14,
+                { color: colors['lightTheme'].red70Opacity },
+              ]}
+            >
+              {state.errorMessage}
+            </Text>
+          )}
+          <View
+            style={[
+              globalStyles.borderWidth1,
+              globalStyles.p8,
+              globalStyles.borderRd6,
+              globalStyles.flexRowAlCenter,
+              globalStyles.mT12,
+              {
+                borderColor: colors['lightTheme'].powderBlue,
+                backgroundColor: colors['lightTheme'].lightIceBlue,
+              },
+            ]}
+          >
+            <SVGS.InfoIconBlue width={22} height={22} />
+            <Text
+              style={[
+                globalStyles.ttHovesRegular12,
+                globalStyles.mL10,
+                { color: colors['lightTheme'].royalBlue },
+              ]}
+            >
+              {Strings.USE_GSTIN_TO_FETCH_INFORMATION}
+            </Text>
+          </View>
+        </View>
+      </KeyboardAwareScrollView>
+
       <View
         style={[
-          globalStyles.m16,
+          globalStyles.mH16,
+          globalStyles.mB10,
           globalStyles.flex1,
           globalStyles.justifyContentFlexEnd,
         ]}

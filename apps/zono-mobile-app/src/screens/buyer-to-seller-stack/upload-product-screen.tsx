@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import {
   Divider,
@@ -14,6 +15,7 @@ import {
   Encoding,
   ProductListItem,
   SelectedCSVViewComponent,
+  ZONOAPPROUTES,
 } from '@zonofi/zono-app';
 import {
   ErrorVariants,
@@ -26,7 +28,6 @@ import {
 } from '@zonofi/seller-rtk-store';
 import DocumentPicker from 'react-native-document-picker';
 import { BuyerToSellerStackNavProps } from '../../navigation';
-import { useState } from 'react';
 import { isEmpty, isNull } from 'lodash';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 
@@ -53,7 +54,7 @@ export const UploadProductScreen: React.FC<
   >([]);
   const [postBulkProducts, bulkProductsResponse] = useBulkUploadMutation();
   const workspaceDetails = useAppSelector(getWorkspace);
-
+  console.log('workspaceDetails-=========<>>>', workspaceDetails);
   const handleGoBack = () => {
     if (navigation.canGoBack()) {
       navigation.goBack();
@@ -155,14 +156,126 @@ export const UploadProductScreen: React.FC<
   };
 
   const onUploadProductPress = () => {
+    const records = productVariantsData.map((product) => {
+      let divisionCFACodes = [];
+
+      if (!Array.isArray(product?.cfa)) {
+        if (product?.cfa?.length) {
+          product?.cfa?.split(',')?.forEach((cfaCode) => {
+            divisionCFACodes.push({
+              cfaCode: cfaCode,
+              divisionCode: product?.divisionCode,
+              isActive: true,
+            });
+          });
+        } else {
+          divisionCFACodes.push({
+            divisionCode: product?.divisionCode,
+            isActive: true,
+          });
+        }
+      } else {
+        divisionCFACodes = product?.cfa?.map((cfa, index) => {
+          let cfaMoq = null;
+
+          if (Array.isArray(product?.minOrderQty)) {
+            cfaMoq = product?.minOrderQty?.[index] || 1;
+          } else {
+            cfaMoq = product?.minOrderQty || 1;
+          }
+
+          return {
+            cfaCode: cfa?.fulfillmentLocationCode,
+            divisionCode: product?.divisionCode,
+            isActive: true,
+            ...(cfaMoq ? { minOrderQty: cfaMoq } : {}),
+          };
+        });
+      }
+
+      return {
+        parentSku: product.sku,
+        name: product.name,
+        productVariants: [
+          {
+            name: product.name,
+            sku: product.sku,
+            sortOrder: product.sortOrder || 0,
+            shortName: product.shortName,
+            shortDescription: product.shortDescription,
+            taxCategoryCode: product.taxCategoryCodes,
+            hsnCode: product.hsnCode,
+            enabled: true,
+            baseUom: product.baseUnitOfMeasurement,
+            packSize: product.packSize,
+            minOrderQty: product.minOrderQty,
+            maxOrderQty: product.maxOrderQty,
+            qtyMultiplier: product.quantityMultiplier,
+            grossWeight: product.grossWeight || 0,
+            netWeight: product.netWeight || 0,
+            volume: product.volume || 0,
+            warrentyInformation: product.warrantyInformation || '',
+            condition: product.conditions || '',
+            facets: [],
+            MRP: product.MRP * 100,
+            PTR: product.PTR * 100,
+            price: product.productVariantPrice * 100,
+            upcCode: product.upcCode || '',
+            stock: product.currentStock || 0,
+            ZINS: false,
+            listPrice: product.price * 100,
+            sales: product.sales || 0,
+            minRemShelfLife: 0,
+            expiryDate: product.expiryDate.split('-').reverse().join('-'),
+            manufacturingDate: product.manufacturingDate
+              .split('-')
+              .reverse()
+              .join('-'),
+            bestBeforeOrAfter: product.expiryBeforeAfter,
+            bestAfter: `${product.expiryPeriod} Months`,
+            ean: '',
+            erpId: '',
+            erpUOM: '',
+            erpPriceUOM: '',
+            quantity: product.quantity,
+          },
+        ],
+        customFields: {},
+        productAttributes: [
+          {
+            baseUom: product.baseUnitOfMeasurement,
+            packSize: product.packSize,
+          },
+        ],
+        divisionCFACodes: divisionCFACodes,
+      };
+    });
+
     postBulkProducts({
       entity: 'PRODUCT_MASTER',
-      records: [],
+      records: records,
       companyCode: workspaceDetails?.code,
       fileName: mediafile?.name ?? '',
       workspaceId: workspaceDetails?.id,
     });
   };
+
+  useEffect(() => {
+    if (bulkProductsResponse.isSuccess && bulkProductsResponse.data) {
+      navigation.navigate(ZONOAPPROUTES.SELECT_PRODUCT_SCREEN);
+    }
+    if (bulkProductsResponse.isError) {
+      dispatch(
+        showToast({
+          message:
+            'Error while uploading products please check the product details',
+          type: ErrorVariants.DANGER,
+          canDisplay: true,
+          responseStatus: 'Error',
+        })
+      );
+    }
+  }, [bulkProductsResponse]);
 
   return (
     <View
@@ -249,7 +362,7 @@ export const UploadProductScreen: React.FC<
           text={`${Strings.UPLOAD_PRODUCT}s`}
           gradientColor={Object.values(colors.lightTheme.secondaryGradient)}
           disabled={productVariantsData?.length === 0}
-          isLoading={false}
+          isLoading={bulkProductsResponse.isLoading}
         />
       </View>
     </View>
