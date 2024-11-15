@@ -84,7 +84,6 @@ export const ProductForm: React.FC<ProductFormProps> = ({
         height: '100%',
         display: 'flex',
         flexDirection: 'column',
-        justifyContent: 'space-between',
       }}
     >
       <div className="product-form-header">
@@ -111,7 +110,12 @@ export const ProductForm: React.FC<ProductFormProps> = ({
           onSubmit(formData);
         }}
         className="product-form"
-        style={{ backgroundColor: 'rgb(236,242,247)' }}
+        style={{
+          backgroundColor: 'rgb(236,242,247)',
+          flex: 1,
+          overflow: 'auto',
+          position: 'relative',
+        }}
       >
         <div style={{ backgroundColor: 'rgb(236,242,247)' }}>
           <div
@@ -192,7 +196,22 @@ export const ProductForm: React.FC<ProductFormProps> = ({
             <ChevronRight color="#32A7E8" size={20} />
           </button>
         </div>
-        <div className="form-actions">
+        <div style={{ height: '200px' }} />
+        <div
+          className="form-actions"
+          style={{
+            position: 'absolute',
+            bottom: 0,
+            left: 0,
+            right: 0,
+            padding: '1rem',
+            backgroundColor: 'white',
+            borderTop: '1px solid #e5e7eb',
+            display: 'flex',
+            justifyContent: 'space-around',
+            zIndex: 10,
+          }}
+        >
           <button
             style={{ width: '40%', display: 'flex', justifyContent: 'center' }}
             type="button"

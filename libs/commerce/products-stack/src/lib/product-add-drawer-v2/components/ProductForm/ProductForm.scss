@@ -72,7 +72,7 @@ $font-family: "Segoe-UI";
   padding-bottom: 0px ;
 display: flex;
 flex-direction: column;
-justify-content: space-between;
+justify-content: flex-start;
     .section-description {
       color: #8c8c8c;
       font-size: 0.875rem;
@@ -346,7 +346,7 @@ padding-bottom: 12px;
   // padding-bottom: 0px;
   // margin-left: 24px;
   background: white;
-  border: 1px solid $border-color;
+  // border: 1px solid $border-color;
   border-radius: 12px;
   display: flex;
   align-items: center;
