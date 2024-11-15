@@ -1,3 +1,10 @@
+interface CFA {
+  id: string;
+  supplierName: string;
+  minOrderQty: number;
+  // ... other CFA properties
+}
+
 export interface CompleteProductFormData {
   // Basic details
   title: string;
@@ -39,4 +46,7 @@ export interface CompleteProductFormData {
 
   // Base unit
   baseUom?: string;
+
+  // CFA multiselect dropdown
+  cfas?: CFA[];
 }
