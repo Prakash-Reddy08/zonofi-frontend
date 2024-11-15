@@ -759,7 +759,7 @@ export interface LedgerMasterColumnsForMapping {
 
 export interface GetErpColumnMappingRequest {
   params: {
-    erpSyncBatchId: string;
+    erpSyncBatchId?: string;
     workspaceId: string;
     master: string;
   };

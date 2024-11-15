@@ -1,7 +1,6 @@
 import { Button, Drawer, Tab, Tabs } from '@mui/material';
-import { SVGS } from '@zonofi/seller-components';
 import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
-import React, { useContext, useState } from 'react';
+import React, { useContext } from 'react';
 import { useErpSyncConfigDrawer } from './hooks/use-erp-sync-config-drawer';
 import { Configure } from './views/configure';
 import { Mapping } from './views/mapping';

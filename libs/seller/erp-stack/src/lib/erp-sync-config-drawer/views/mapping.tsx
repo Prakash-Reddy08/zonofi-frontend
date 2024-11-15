@@ -14,12 +14,19 @@ import {
   useGetErpColumnMappingMutation,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import { AllInclusiveTable, ThemeContext } from '@zonofi/shared';
+import { AllInclusiveTable, TableSkeleton, ThemeContext } from '@zonofi/shared';
 import { camelCase, startCase } from 'lodash';
 import React, { useContext, useEffect, useState } from 'react';
-import { ERPDataSyncColumnMappingConfig } from '../hooks/column-mapping';
+import { ERPDataSyncColumnMappingConfig } from '../hooks/mapping';
+import { useLocation } from 'react-router-dom';
 
 export const Mapping: React.FC = () => {
+  const location = useLocation();
+  const params = new URLSearchParams(location.search);
+
+  const latestErpId = params.get('id');
+  console.log('latestErpId: ', latestErpId);
+
   const { theme } = useContext(ThemeContext);
   const workspaceId = useAppSelector(getWorkspaceId);
 
@@ -45,9 +52,9 @@ export const Mapping: React.FC = () => {
         masterColumns: (
           <div className="erp-mapping-master-column">
             <TextPair firstText={firstText} secondText={item?.type} />
-            <img src={Z_SVGS.RightArrow} />
           </div>
         ),
+        arrow: <img src={Z_SVGS.RightArrow} />,
         fileColumns: (
           <ColumnMappingDropDown
             options={[]}
@@ -66,9 +73,9 @@ export const Mapping: React.FC = () => {
   useEffect(() => {
     getErpColumnMappingRequest({
       params: {
-        erpSyncBatchId: '',
-        master: selectedMaster?.split(' ')?.[0],
+        master: selectedMaster?.toUpperCase()?.replace(' ', '_'),
         workspaceId,
+        ...(latestErpId ? { erpSyncBatchId: latestErpId } : {}),
       },
     });
   }, [selectedMaster]);
@@ -185,42 +192,48 @@ export const Mapping: React.FC = () => {
           </Select>
         </div>
       </div>
-      <div className="erp-config-mapping-search">
-        <span className="primary-font-semibold">{selectedMaster}</span>
-        <div>
-          <TextField
-            variant="outlined"
-            inputProps={{
-              style: { fontSize: 13 },
-            }}
-            InputLabelProps={{ style: { fontSize: 13 } }}
-            InputProps={{
-              sx: {
-                borderRadius: '6px',
-                minWidth: 300,
-              },
-              //   startAdornment: (
-              //     <InputAdornment position="start">
-              //       <span style={{ fontSize: '13px' }}>&#8377;</span>
-              //     </InputAdornment>
-              //   ),
-            }}
-            placeholder={'Select column name'}
-            onChange={(e) => {}}
-            value={''}
-            style={{
-              fontFamily: theme.fontConfig.regular.fontFamily,
-            }}
-          />
-        </div>
-      </div>
-      <div className="erp-config-mapping-table">
-        <AllInclusiveTable
-          columns={columns}
-          data={getData() || []}
-          overrideCellWidth={true}
-        />
-      </div>
+      {getErpColumnMappingResponse?.isLoading ? (
+        <TableSkeleton columnCount={5} />
+      ) : (
+        <>
+          {/* <div className="erp-config-mapping-search">
+            <span className="primary-font-semibold">{selectedMaster}</span>
+            <div>
+              <TextField
+                variant="outlined"
+                inputProps={{
+                  style: { fontSize: 13 },
+                }}
+                InputLabelProps={{ style: { fontSize: 13 } }}
+                InputProps={{
+                  sx: {
+                    borderRadius: '6px',
+                    minWidth: 300,
+                  },
+                  //   startAdornment: (
+                  //     <InputAdornment position="start">
+                  //       <span style={{ fontSize: '13px' }}>&#8377;</span>
+                  //     </InputAdornment>
+                  //   ),
+                }}
+                placeholder={'Select column name'}
+                onChange={(e) => {}}
+                value={''}
+                style={{
+                  fontFamily: theme.fontConfig.regular.fontFamily,
+                }}
+              />
+            </div>
+          </div> */}
+          <div className="erp-config-mapping-table">
+            <AllInclusiveTable
+              columns={columns}
+              data={getData() || []}
+              overrideCellWidth={true}
+            />
+          </div>
+        </>
+      )}
     </div>
   );
 };
