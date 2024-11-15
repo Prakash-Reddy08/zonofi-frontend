@@ -31,7 +31,7 @@ export const useErpDataSyncList = () => {
 
   const [pageNo, setPageNo] = useState(1);
   const [pageSize, setPageSize] = useState(pagination);
-  const [openConfigModal, setOpenConfigModal] = useState(true);
+  const [openConfigModal, setOpenConfigModal] = useState(false);
 
   const [listErpUploadsAPI, listErpUploadsAPIResponse] =
     useListErpUploadsMutation();
@@ -40,6 +40,17 @@ export const useErpDataSyncList = () => {
 
   const toggleConfigModal = () => {
     setOpenConfigModal(!openConfigModal);
+
+    let latestErpId = listErpUploadsAPIResponse?.data?.records?.[0]?.id;
+    const currentPath = window.location.pathname;
+
+    const params = new URLSearchParams(window.location.search);
+    if (!openConfigModal && latestErpId) {
+      params.set('id', latestErpId);
+      navigate(`${currentPath}?${params.toString()}`);
+    } else {
+      navigate(currentPath);
+    }
   };
 
   const getStatusTag = (status: ListErpUploadsStatus) => {
