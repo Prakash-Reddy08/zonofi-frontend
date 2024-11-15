@@ -7,19 +7,22 @@ import {
 import { colors, globalStyles } from '../../styles';
 import { PNGS, SVGS } from '../../assets';
 import { Text } from '../../common';
-import { Strings } from '../../constants';
+import { ACTUAL_WIDTH, Strings } from '../../constants';
 import { InputKeyboardType } from '../../types';
+import { Grayscale } from 'react-native-color-matrix-image-filters';
 
 interface ProductListItemProps {
   item: ProductVariantStateData;
   index: number;
-  onProductSelectedPress: (id: number) => void;
+  onProductSelectedPress?: (id: number) => void;
+  needSelection?: boolean;
 }
 
 export const ProductListItem: React.FC<ProductListItemProps> = ({
   item,
   index,
   onProductSelectedPress,
+  needSelection = false,
 }) => {
   const allSelectedProductIds = useAppSelector(getBuyerSelectedIds);
   const isSelected = allSelectedProductIds?.includes(item?.productVariantId);
@@ -28,7 +31,7 @@ export const ProductListItem: React.FC<ProductListItemProps> = ({
     <View style={[globalStyles.mH16, globalStyles.mB8]}>
       <TouchableOpacity
         activeOpacity={0.7}
-        onPress={() => onProductSelectedPress(item?.productVariantId)}
+        onPress={() => onProductSelectedPress?.(item?.productVariantId)}
         style={[
           globalStyles.p12,
           globalStyles.borderRd12,
@@ -36,46 +39,61 @@ export const ProductListItem: React.FC<ProductListItemProps> = ({
           { backgroundColor: colors['lightTheme'].white },
         ]}
       >
-        <View
-          style={{
-            paddingHorizontal: 22,
-            paddingVertical: 31,
-            borderRadius: 12,
-            backgroundColor: '#F5F5F5',
-          }}
-        >
-          <View
-            style={[
-              globalStyles.posAbsolute,
-              globalStyles.flexRowAlCenterJcSpaceBetn,
-              { width: 92 },
-            ]}
-          >
-            {isSelected ? (
-              <View style={{ top: -2 }}>
-                <SVGS.SquareSelected />
-              </View>
-            ) : (
-              <View style={{ top: -2 }}>
-                <SVGS.SquareUnselected />
-              </View>
-            )}
-            <SVGS.UploadBlack width={24} height={23} style={{ right: 4 }} />
-          </View>
-          <SVGS.PackageDelivery />
-        </View>
         {/* <View
+          style={[globalStyles.pH22,
+            globalStyles.pV31,
+            globalStyles.borderRd12, {
+            backgroundColor: '#F5F5F5',
+          }]}
+        >
+          {needSelection && (
+            <View
+              style={[
+                globalStyles.posAbsolute,
+                globalStyles.flexRowAlCenterJcSpaceBetn,
+                globalStyles.width92,
+              ]}
+            >
+              {isSelected ? (
+                <View style={[globalStyles.posTopMinus2]}>
+                  <SVGS.SquareSelected />
+                </View>
+              ) : (
+                <View style={[globalStyles.posTopMinus2]}>
+                  <SVGS.SquareUnselected />
+                </View>
+              )}
+              <SVGS.UploadBlack width={24} height={23} style={globalStyles.posRight4} />
+            </View>
+          )}
+
+          <SVGS.PackageDelivery />
+        </View> */}
+        <View
           style={[
             globalStyles.alCentJcCenter,
             globalStyles.borderRd12,
-            {
-              width: 92,
-              height: 110,
-              backgroundColor: colors['lightTheme'].white,
-            },
+            globalStyles.width92,
+            globalStyles.height110,
+            { backgroundColor: colors['lightTheme'].white },
           ]}
         >
-          <Image source={PNGS.PhoneBook} style={{ width: 92, height: 94 }} />
+          {isSelected ? (
+            <Image
+              //@ts-ignore
+              source={PNGS.Masala}
+              style={[globalStyles.width92, globalStyles.height94]}
+            />
+          ) : (
+            <Grayscale>
+              <Image
+                //@ts-ignore
+                source={PNGS.Masala}
+                style={[globalStyles.width92, globalStyles.height94]}
+              />
+            </Grayscale>
+          )}
+
           <View
             style={[
               globalStyles.posAbsolute,
@@ -83,26 +101,32 @@ export const ProductListItem: React.FC<ProductListItemProps> = ({
               globalStyles.posTop0,
             ]}
           >
-            {isSelected ? <SVGS.SquareSelected style={{ top: 1 }}/> : <SVGS.SquareUnselected style={{ top: 1 }} />}
+            {isSelected ? (
+              <SVGS.SquareSelected
+                //@ts-ignore
+                style={[globalStyles.posTop1]}
+              />
+            ) : (
+              <SVGS.SquareUnselected
+                //@ts-ignore
+                style={[globalStyles.posTop1]}
+              />
+            )}
           </View>
-        </View> */}
-        <View
-          style={[
-            globalStyles.mL12,
-            {
-              flexDirection: 'column',
-              justifyContent: 'space-between',
-            },
-          ]}
-        >
+        </View>
+        <View style={[globalStyles.mL12, globalStyles.flexColumnJcSpaceBtwn]}>
           <View>
             <Text
               style={[
                 globalStyles.ttHovesMedium16,
-                { color: colors['lightTheme'].secondaryBlack },
+                {
+                  color: colors['lightTheme'].secondaryBlack,
+                  maxWidth: ACTUAL_WIDTH * 0.6,
+                },
               ]}
+              numberOfLines={2}
             >
-              {item?.shortDescription}
+              {item?.shortName}
             </Text>
 
             <View style={[globalStyles.flexRow, globalStyles.mT4]}>
@@ -142,12 +166,17 @@ export const ProductListItem: React.FC<ProductListItemProps> = ({
                   globalStyles.ttHovesDemiBold16,
                   globalStyles.mL8,
                   globalStyles.posAbsolute,
-                  { color: colors['lightTheme'].black },
+                  {
+                    color: isSelected
+                      ? colors['lightTheme'].black
+                      : colors['lightTheme'].textFive,
+                  },
                 ]}
               >
                 {Strings.RUPEE_SIGN}
               </Text>
               <TextInput
+                editable={isSelected}
                 style={[
                   globalStyles.borderWidth1,
                   globalStyles.borderRd8,
@@ -155,15 +184,17 @@ export const ProductListItem: React.FC<ProductListItemProps> = ({
                   globalStyles.pL18,
                   globalStyles.pR12,
                   globalStyles.ttHovesDemiBold16,
+                  globalStyles.height35,
+                  globalStyles.width110,
                   {
-                    height: 35,
-                    width: 110,
                     borderColor: colors['lightTheme'].textSecondary,
-                    color: colors['lightTheme'].black,
+                    color: isSelected
+                      ? colors['lightTheme'].black
+                      : colors['lightTheme'].textFive,
                   },
                 ]}
                 onChangeText={(text) => {}}
-                value={String(item?.productVariantPrices[0]?.price / 100)}
+                value={String(item?.productVariantPrices[0]?.price)}
                 placeholder="000"
                 keyboardType={InputKeyboardType.PHONE}
               />

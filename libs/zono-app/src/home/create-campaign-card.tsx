@@ -8,6 +8,7 @@ import { Text } from '../common';
 interface CreateCampaignCardProps {
   onCreateCampaignPress: () => void;
 }
+
 const IMAGE_SIZE = 136;
 export const CreateCampaignCard: React.FC<CreateCampaignCardProps> = ({
   onCreateCampaignPress,
@@ -20,11 +21,11 @@ export const CreateCampaignCard: React.FC<CreateCampaignCardProps> = ({
         globalStyles.pR12,
         globalStyles.mH16,
         globalStyles.borderRd12,
-        globalStyles.flexRowJcSpaceBetn,
-        { backgroundColor: colors.lightTheme.white },
+        globalStyles.flexRowAlCenter,
+        { backgroundColor: colors['lightTheme'].white },
       ]}
     >
-      <View style={[globalStyles.mT10]}>
+      <View style={[globalStyles.flex1, globalStyles.mR10]}>
         <Text
           style={[
             globalStyles.ttHovesDemiBold16,
@@ -33,6 +34,7 @@ export const CreateCampaignCard: React.FC<CreateCampaignCardProps> = ({
         >
           {Strings.LAUNCH_YOUR_CAMPIAGN}
         </Text>
+
         <Text
           style={[
             globalStyles.ttHovesRegular14,
@@ -50,10 +52,8 @@ export const CreateCampaignCard: React.FC<CreateCampaignCardProps> = ({
             globalStyles.pV8,
             globalStyles.borderRd20,
             globalStyles.mT20,
-            {
-              maxWidth: ACTUAL_WIDTH * 0.34,
-              backgroundColor: colors.lightTheme.black,
-            },
+            globalStyles.alignSelfFlexStart,
+            { backgroundColor: colors.lightTheme.black },
           ]}
         >
           <Text
@@ -70,7 +70,12 @@ export const CreateCampaignCard: React.FC<CreateCampaignCardProps> = ({
       <Image
         //@ts-ignore
         source={PNGS.CampaignAnnouncement}
-        style={{ width: IMAGE_SIZE, height: IMAGE_SIZE }}
+        style={{
+          width: IMAGE_SIZE,
+          height: IMAGE_SIZE,
+          flexShrink: 1,
+        }}
+        resizeMode="contain"
       />
     </View>
   );

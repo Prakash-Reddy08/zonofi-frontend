@@ -117,9 +117,9 @@ export interface ProductVariantData {
 }
 
 export interface ProductData {
-  createdAt: string;
-  updatedAt: string;
-  deletedAt: any;
+  createdAt?: string;
+  updatedAt?: string;
+  deletedAt?: any;
   parentSku: string;
   enabled: boolean;
   id: number;
@@ -127,8 +127,8 @@ export interface ProductData {
 }
 
 export interface ProductDataTranslation {
-  createdAt: string;
-  updatedAt: string;
+  createdAt?: string;
+  updatedAt?: string;
   languageCode: string;
   name: string;
   slug: string;
@@ -137,8 +137,8 @@ export interface ProductDataTranslation {
 }
 
 export interface TaxCategoryData {
-  createdAt: string;
-  updatedAt: string;
+  createdAt?: string;
+  updatedAt?: string;
   name: string;
   code: string;
   isDefault: boolean;
@@ -146,8 +146,8 @@ export interface TaxCategoryData {
 }
 
 export interface ProductVariantDataTranslation {
-  createdAt: string;
-  updatedAt: string;
+  createdAt?: string;
+  updatedAt?: string;
   languageCode: string;
   name: string;
   shortName: string;
@@ -158,8 +158,8 @@ export interface ProductVariantDataTranslation {
 
 export interface ProductVariantAttributeData {
   id: string;
-  createdDate: string;
-  updatedDate: string;
+  createdDate?: string;
+  updatedDate?: string;
   productVariantId: number;
   ean?: string;
   erpId?: string;
@@ -199,11 +199,11 @@ export interface ProductVariantAttributeData {
 }
 
 export interface ProductVariantPriceData {
-  createdAt: string;
-  updatedAt: string;
+  createdAt?: string;
+  updatedAt?: string;
   price: number;
   id: number;
-  channelId: number;
+  channelId?: number;
 }
 
 export interface ProductVariantStateData {
@@ -211,10 +211,9 @@ export interface ProductVariantStateData {
   shortName: string;
   shortDescription: string;
   sku: string;
-  channelId: number;
-  id: number;
+  id?: number;
   productId: number;
-  product: ProductData;
+  product?: ProductData;
   taxCategory: TaxCategoryData;
   packSize: number;
   productVariantId: number;
@@ -227,5 +226,5 @@ export interface ProductVariantStateData {
   expiryDate?: any;
   productVariantPrices: ProductVariantPriceData[];
   price: number;
-  priceWithTax: number;
+  priceWithTax?: number;
 }

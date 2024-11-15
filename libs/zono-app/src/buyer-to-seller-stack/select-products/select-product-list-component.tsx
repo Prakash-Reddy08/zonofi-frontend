@@ -15,7 +15,7 @@ import { colors, globalStyles } from '../../styles';
 import { Strings } from '../../constants';
 import { usePagination } from '../../helpers';
 import { ProductListItem } from './product-list-item-component';
-import { isEmpty, isUndefined } from 'lodash';
+import { isEmpty, isUndefined, upperCase } from 'lodash';
 
 interface SelectProductListComponentProps {
   onAddAndReviewProductPress: () => void;
@@ -79,7 +79,6 @@ export const SelectProductListComponent: React.FC<
               shortName: variant.translations[0]?.shortName,
               shortDescription: variant.translations[0]?.shortDescription,
               sku: variant.sku,
-              channelId: variant.channelId,
               id: variant.id,
               productId: variant.productId,
               product: variant.product,
@@ -90,13 +89,18 @@ export const SelectProductListComponent: React.FC<
               minOrderQty: variant.productVariantAttribute.minOrderQty,
               maxOrderQty: variant.productVariantAttribute.maxOrderQty,
               quantity: variant.productVariantAttribute.quantity,
-              MRP: variant.productVariantAttribute.MRP,
-              PTR: variant.productVariantAttribute.PTR,
+              MRP: Number(variant.productVariantAttribute?.MRP) / 100,
+              PTR: Number(variant.productVariantAttribute?.PTR) / 100,
               manufacturingDate:
                 variant.productVariantAttribute.manufacturingDate,
               expiryDate: variant.productVariantAttribute.expiryDate,
-              productVariantPrices: variant.productVariantPrices,
-              price: variant.price,
+              productVariantPrices: [
+                {
+                  price: Number(variant.productVariantPrices[0]?.price) / 100,
+                  id: variant.productVariantPrices[0]?.id,
+                },
+              ],
+              price: Number(variant?.price) / 100,
               priceWithTax: variant.priceWithTax,
             })
           ) || [];
@@ -143,7 +147,11 @@ export const SelectProductListComponent: React.FC<
             globalStyles.mB8,
             { color: colors['lightTheme'].secondaryBlack },
           ]}
-        >{`${selectedProductsLength}/${getProductsByBuyerApiResponse.data?.totalCount} PRODUCTS SELECTED`}</Text>
+        >{`${selectedProductsLength}/${
+          getProductsByBuyerApiResponse.data?.totalCount > 9
+            ? getProductsByBuyerApiResponse.data?.totalCount
+            : `0${getProductsByBuyerApiResponse.data?.totalCount}`
+        } ${upperCase(Strings.PRODUCT_SELECTED)}`}</Text>
       )}
       <FlatList
         data={productVariantsData}
@@ -153,10 +161,11 @@ export const SelectProductListComponent: React.FC<
               item={item}
               index={index}
               onProductSelectedPress={onProductSelectedPress}
+              needSelection
             />
           );
         }}
-        keyExtractor={(item) => item.id.toString()}
+        keyExtractor={(item) => item.productVariantId?.toString()}
         onEndReached={handleEndReached}
         onEndReachedThreshold={0.5}
         contentContainerStyle={[globalStyles.pB100]}

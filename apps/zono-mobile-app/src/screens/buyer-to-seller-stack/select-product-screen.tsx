@@ -44,9 +44,9 @@ export const SelectProductScreen: React.FC<
       <Divider
         style={[{ backgroundColor: colors['lightTheme'].grey50Opacity }]}
       />
-      {/* <SelectProductListComponent
+      <SelectProductListComponent
         onAddAndReviewProductPress={onAddAndReviewProductPress}
-      /> */}
+      />
     </View>
   );
 };
