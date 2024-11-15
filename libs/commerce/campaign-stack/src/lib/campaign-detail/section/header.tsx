@@ -4,8 +4,18 @@ import { GetStatus, GetString } from '@zonofi/zo-components';
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useHeader } from '../hooks/useHeader';
+import { CampaignDetails } from '@zonofi/seller-rtk-store';
 
-export const CampaignDetailHeader: React.FC = () => {
+interface CampaignDetailsHeaderProps {
+  campaginDetails: {
+    isLoading: boolean;
+    data?: CampaignDetails;
+  };
+}
+
+export const CampaignDetailHeader: React.FC<CampaignDetailsHeaderProps> = ({
+  campaginDetails,
+}) => {
   const navigate = useNavigate();
   const { actionButtonOptions, openAction, getColor, setOpenAction } =
     useHeader();
@@ -26,11 +36,13 @@ export const CampaignDetailHeader: React.FC = () => {
           fontStyle="semibold"
           fontColor="#595959"
         />
-        <GetStatus
-          text={'Published'}
-          bgColor={getColor('Published').bgColor}
-          fontColor={getColor('Published').fontColor}
-        />
+        {campaginDetails?.data?.status && (
+          <GetStatus
+            text={campaginDetails?.data?.status}
+            bgColor={getColor(campaginDetails?.data?.status).bgColor}
+            fontColor={getColor(campaginDetails?.data?.status).fontColor}
+          />
+        )}
       </div>
       <div className="campaign-analytics-card-header-action-btn">
         <Button
@@ -56,8 +68,11 @@ export const CampaignDetailHeader: React.FC = () => {
               <GetString
                 text={option.text}
                 icon={option.icon}
-                onClick={() =>{ option.onClick(); setOpenAction(false)}}
-                className='campaign-analytics-card-header-action-btn-option'
+                onClick={() => {
+                  option.onClick();
+                  setOpenAction(false);
+                }}
+                className="campaign-analytics-card-header-action-btn-option"
               />
             ))}
           </div>

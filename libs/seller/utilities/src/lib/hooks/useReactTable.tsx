@@ -190,6 +190,7 @@ export const useReactTableCell = (
     const headerText = headerConfig.name;
     const isSortable = !!headerConfig.sortField;
     const isCheckboxField = headerConfig.isCheckboxField;
+    const customIcon = headerConfig.icon;
     const handleCheckboxClick =
       checkboxData && checkboxData.handleCheckboxClick;
     const checkboxIcon = checkboxData && checkboxData.checkboxIcon;
@@ -217,6 +218,11 @@ export const useReactTableCell = (
         width: 10,
         height: 12,
         marginLeft: 10,
+      },
+      customIcon: {
+        width: 20,
+        height: 20,
+        marginLeft: 4,
       },
     });
 
@@ -260,8 +266,11 @@ export const useReactTableCell = (
             headerExtras(extraElement)}
           {isSortable && (
             <TouchableOpacity onPress={() => handleSort(headerText)}>
-              <img style={headerStyles.sortIcon} src={sortIcon} />
+              <img style={headerStyles.sortIcon} src={sortIcon} alt="" />
             </TouchableOpacity>
+          )}
+          {customIcon && (
+            <img style={headerStyles['customIcon']} src={customIcon} alt="" />
           )}
         </Text>
         {extraElement &&

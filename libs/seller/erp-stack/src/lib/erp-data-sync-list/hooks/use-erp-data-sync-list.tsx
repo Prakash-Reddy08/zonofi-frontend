@@ -31,11 +31,16 @@ export const useErpDataSyncList = () => {
 
   const [pageNo, setPageNo] = useState(1);
   const [pageSize, setPageSize] = useState(pagination);
+  const [openConfigModal, setOpenConfigModal] = useState(true);
 
   const [listErpUploadsAPI, listErpUploadsAPIResponse] =
     useListErpUploadsMutation();
   const [downloadFileAPI, downloadFileAPIResponse] =
     useDownloadErpUploadedFileMutation();
+
+  const toggleConfigModal = () => {
+    setOpenConfigModal(!openConfigModal);
+  };
 
   const getStatusTag = (status: ListErpUploadsStatus) => {
     switch (status) {
@@ -403,5 +408,7 @@ export const useErpDataSyncList = () => {
     pageSize,
     setPageSize,
     onRefreshList,
+    openConfigModal,
+    toggleConfigModal,
   };
 };

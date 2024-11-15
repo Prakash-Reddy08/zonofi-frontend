@@ -11,24 +11,28 @@ export const CampaignDetail = () => {
     endDate,
     popup,
     setPopup,
-    getCampaignDetails,
     setDateSelectionRange,
-    getCampaignDetailsResponse,
+    campaginDetails,
   } = useCampaignDetail();
+
+
   return (
     <div className="campaign-detail">
-      <CampaignDetailHeader />
-      <CampaignInformation />
-      <CampaignAnalytics
-        datePicker={{
-          popup,
-          startDate,
-          endDate,
-          setPopup,
-          setDateSelectionRange,
-        }}
-      />
-      <CustomerProductList />
+      <CampaignDetailHeader campaginDetails={campaginDetails} />
+      <CampaignInformation campaginDetails={campaginDetails} onCampaignEdit={() => {}} />
+      <div className="campaign-detail-content">
+        <CampaignAnalytics
+          datePicker={{
+            popup,
+            startDate,
+            endDate,
+            setPopup,
+            setDateSelectionRange,
+          }}
+          campaginDetails={campaginDetails}
+        />
+        <CustomerProductList />
+      </div>
     </div>
   );
 };

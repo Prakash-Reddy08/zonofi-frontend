@@ -3,7 +3,7 @@ import { Avatar, ThemeContext } from '@zonofi/shared';
 interface getStringProps {
   text: string;
   fontSize?: string;
-  fontStyle?: 'semibold' | 'regular';
+  fontStyle?: 'semibold' | 'regular' | 'bold';
   fontColor?: string;
   style?: React.CSSProperties;
   showAvatar?: boolean;
@@ -26,13 +26,15 @@ export const GetString: React.FC<getStringProps> = ({
 }) => {
   const { theme } = useContext(ThemeContext);
   const fontConfig =
-    fontStyle === 'semibold'
+    fontStyle === 'bold'
+      ? theme.fontConfig.bold
+      : fontStyle === 'semibold'
       ? { ...theme.fontConfig.semiBold }
       : { ...theme.fontConfig.regular };
   return (
     <div
       className={className && className}
-      style={{ display: 'flex', gap: '8px', alignItems:'center' }}
+      style={{ display: 'flex', gap: '8px', alignItems: 'center' }}
       onClick={() => onClick && onClick()}
     >
       {showAvatar && <Avatar size={24} cfa={true} title={text} />}
