@@ -140,7 +140,7 @@ interface User {
   id: string;
 }
 
-interface Product {
+interface Product_ {
   name: string;
   price: number;
   qty: number;
@@ -153,7 +153,7 @@ interface Data {
   type: string;
   sellerName: string;
   assetUrl: string;
-  products: Product[];
+  products: Product_[];
 }
 
 interface Conversation {
