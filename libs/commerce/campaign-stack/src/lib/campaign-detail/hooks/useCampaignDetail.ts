@@ -5,7 +5,7 @@ import {
   updateEpochTimeWithScreen,
   useAppSelector,
   getEpochRangeWithScreen,
-  useLazyGetCampaignByIdQuery,
+  useLazyGetCampaignDetailsQuery,
 } from '@zonofi/seller-rtk-store';
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
@@ -18,7 +18,7 @@ export const useCampaignDetail = () => {
     getEpochRangeWithScreen(EpochScreenType.CAMPAIGN_DETAIL)
   );
   const [getCampaign, getCampaignDetailsResponse] =
-    useLazyGetCampaignByIdQuery();
+    useLazyGetCampaignDetailsQuery();
 
   const setDateSelectionRange = (val: { startDate: Date; endDate: Date }) => {
     dispatch(
@@ -42,13 +42,17 @@ export const useCampaignDetail = () => {
     getCampaignDetails();
   }, []);
 
+  const campaignDetails = {
+    isLoading: getCampaignDetailsResponse?.isLoading,
+    data: getCampaignDetailsResponse?.data?.data
+  }
+
   return {
     popup,
     startDate,
     endDate,
-    getCampaignDetailsResponse,
+    campaginDetails: campaignDetails,
     setPopup,
-    getCampaignDetails,
     setDateSelectionRange,
   };
 };

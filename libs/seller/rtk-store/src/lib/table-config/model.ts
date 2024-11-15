@@ -1328,6 +1328,7 @@ export interface ColumnConfig {
   sortField?: string;
   isAdditional?: boolean;
   isActionable?: boolean;
+  icon?: any;
   alignment?:
     | 'flex-start'
     | 'flex-end'

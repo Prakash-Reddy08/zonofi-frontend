@@ -262,6 +262,17 @@ import TrendingUpIcon from './svgs/ic-trending-up.svg';
 import TrendingDownIcon from './svgs/ic-trending-down.svg';
 import { ReactComponent as ComboView } from './svgs/combo_view.svg';
 import { ReactComponent as ChartIcon} from './svgs/chart-icon.svg';
+import ErrorIcon from './svgs/error.svg';
+import AddCircleIcon from './svgs/add-circle-icon.svg';
+import Click from './svgs/click-icon.svg';
+import OrderIcon_ from './svgs/order-icon.svg';
+import RightBlack from './svgs/right-black.svg';
+import RightBlue from './svgs/right-blue.svg';
+import Roi from './svgs/roi.svg';
+import ViewIcon from './svgs/view.svg';
+import { ReactComponent as CustomersIcon} from './svgs/customersTabIcon.svg';
+import { ReactComponent as ProductIcon } from './svgs/product-icon.svg';
+import { ReactComponent as GraphIcon } from './svgs/graph.svg';
 
 export const SHARED_PNGS = {
   DefaultSize: DefaultSize,
@@ -524,5 +535,16 @@ export const SHARED_SVGS = {
   TrendingUpIcon,
   TrendingDownIcon,
   ComboView,
-  ChartIcon
+  ChartIcon,
+  ErrorIcon,
+  AddCircleIcon,
+  Click,
+  OrderIcon_,
+  RightBlack,
+  RightBlue,
+  Roi,
+  ViewIcon,
+  ProductIcon,
+  CustomersIcon,
+  GraphIcon
 };
