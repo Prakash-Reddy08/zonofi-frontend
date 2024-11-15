@@ -169,6 +169,9 @@ export interface Product {
   parentSku: string;
   enabled: boolean;
   id: number;
+  totalOrders?: number;
+  totalQuantity?: number;
+  totalOrderValue?: number;
   productVariants: ProductVariants[];
   productAsset?: any;
   source?: string;

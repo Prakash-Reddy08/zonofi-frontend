@@ -78,7 +78,7 @@ export const CatalogueScreen: React.FC = () => {
                 ? 'Book order for'
                 : 'Get Quote for'}
               <span style={{ ...theme.fontConfig.condensedSemiBold }}>
-                {` ${getCampaignDetailsResponse?.data?.data?.name || ''} `}
+                {` ${getCampaignDetailsResponse?.data?.data?.campaignName || ''} `}
               </span>
               {campaignId && 'products'}
             </span>
@@ -125,11 +125,9 @@ export const CatalogueScreen: React.FC = () => {
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
+              textAlign: 'center',
             }}
           >
-            {' '}
-            Oops!
-            <br />
             No Products Found
           </span>
         </div>

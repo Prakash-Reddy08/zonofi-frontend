@@ -11,6 +11,7 @@ import {
 } from './svgs/side-bar-icons';
 
 import Email from './svgs/email.svg';
+import CampaginSuccessSvg from './svgs/campaignSuccessIcon.svg'
 import SidebarPrincipalsIcon from './svgs/sidebar-principals-icon.svg';
 import SidebarReportsIcon from './svgs/sidebar-reports-icon.svg';
 import SidebarSalesIcon from './svgs/sidebar-sales-icon.svg';
@@ -35,7 +36,7 @@ import KebabMenuIcon from './svgs/kabab-menu-icon.svg';
 import CheckBoxGreenSVG from './svgs/checkboxGreen.svg';
 import CheckBoxBlueSVG from './svgs/checkboxBlue.svg';
 import EyeSvg from './svgs/Union.svg';
-import blackEyeSvg from './svgs/blackEye.svg'
+import blackEyeSvg from './svgs/blackEye.svg';
 import ChechBoxGreySVG from './svgs/checkboxGrey.svg';
 import { ReactComponent as Notification } from './svgs/Notification.svg';
 import { ReactComponent as ConfigIconSVG } from './svgs/configIcon.svg';
@@ -261,7 +262,19 @@ import UnPinnedIcon from './svgs/un-pinned.svg';
 import TrendingUpIcon from './svgs/ic-trending-up.svg';
 import TrendingDownIcon from './svgs/ic-trending-down.svg';
 import { ReactComponent as ComboView } from './svgs/combo_view.svg';
-import { ReactComponent as ChartIcon} from './svgs/chart-icon.svg';
+import { ReactComponent as ChartIcon } from './svgs/chart-icon.svg';
+import ConfigSetting from './svgs/config-setting.svg';
+import ErrorIcon from './svgs/error.svg';
+import AddCircleIcon from './svgs/add-circle-icon.svg';
+import Click from './svgs/click-icon.svg';
+import OrderIcon_ from './svgs/order-icon.svg';
+import RightBlack from './svgs/right-black.svg';
+import RightBlue from './svgs/right-blue.svg';
+import Roi from './svgs/roi.svg';
+import ViewIcon from './svgs/view.svg';
+import { ReactComponent as CustomersIcon} from './svgs/customersTabIcon.svg';
+import { ReactComponent as ProductIcon } from './svgs/product-icon.svg';
+import { ReactComponent as GraphIcon } from './svgs/graph.svg';
 
 export const SHARED_PNGS = {
   DefaultSize: DefaultSize,
@@ -346,6 +359,7 @@ export const SHARED_SVGS = {
   sidebarNotificationIcon,
   sidebarPaymentsIcon,
   sidebarTeamIcon,
+  CampaginSuccessSvg,
   sidebarAppsAndConcentIcon,
   sidebarReturnsIcon,
   sidebarConfigSettingsIcon,
@@ -524,5 +538,17 @@ export const SHARED_SVGS = {
   TrendingUpIcon,
   TrendingDownIcon,
   ComboView,
-  ChartIcon
+  ChartIcon,
+  ConfigSetting,
+  ErrorIcon,
+  AddCircleIcon,
+  Click,
+  OrderIcon_,
+  RightBlack,
+  RightBlue,
+  Roi,
+  ViewIcon,
+  ProductIcon,
+  CustomersIcon,
+  GraphIcon
 };

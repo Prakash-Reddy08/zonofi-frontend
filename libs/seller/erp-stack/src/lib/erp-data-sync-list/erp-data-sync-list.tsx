@@ -7,7 +7,8 @@ import {
   ThemeContext,
 } from '@zonofi/shared';
 import { EmptyView } from '@zonofi/seller-design-system';
-import { useErpDataSyncList } from '../hooks/use-erp-data-sync-list';
+import { useErpDataSyncList } from './hooks/use-erp-data-sync-list';
+import { ErpSyncConfigDrawer } from '@zonofi/seller-erp-stack';
 
 interface ERPDataSyncListProps {
   goToSetup: () => any;
@@ -26,6 +27,8 @@ export const ERPDataSyncList: React.FC<ERPDataSyncListProps> = ({
     pageSize,
     setPageSize,
     onRefreshList,
+    openConfigModal,
+    toggleConfigModal,
   } = useErpDataSyncList();
 
   const NewSyncBtn = () => {
@@ -60,6 +63,14 @@ export const ERPDataSyncList: React.FC<ERPDataSyncListProps> = ({
     );
   };
 
+  const ConfigSettingBtn = () => {
+    return (
+      <div className="erp-config-btn" onClick={toggleConfigModal}>
+        <img src={SHARED_SVGS.ConfigSetting} />
+      </div>
+    );
+  };
+
   return (
     <div className="erp-data-sync-list">
       <div style={{ padding: '0px 14px' }}>
@@ -78,7 +89,11 @@ export const ERPDataSyncList: React.FC<ERPDataSyncListProps> = ({
             pageSize: pageSize,
             setPageSize: setPageSize,
           }}
-          extraJSXElements={[<ReloadBtn />, <NewSyncBtn />]}
+          extraJSXElements={[
+            <ReloadBtn />,
+            <NewSyncBtn />,
+            <ConfigSettingBtn />,
+          ]}
           heading={{
             text: 'ERP Data Sync',
           }}
@@ -105,6 +120,10 @@ export const ERPDataSyncList: React.FC<ERPDataSyncListProps> = ({
           data={getData(listErpUploadsAPIResponse?.data) || []}
         />
       )}
+      <ErpSyncConfigDrawer
+        open={openConfigModal}
+        onCloseDrawer={toggleConfigModal}
+      />
     </div>
   );
 };

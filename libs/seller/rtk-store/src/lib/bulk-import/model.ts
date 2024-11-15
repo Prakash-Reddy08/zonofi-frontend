@@ -829,3 +829,16 @@ export const mastersToCode = {
   INVOICE_INBOUND: 'Invoice',
   LEDGER_DETAILS: 'Ledger',
 };
+
+export interface ListData {
+  id: number;
+  masterColumn: string;
+  masterColumnLabel: string;
+  selectedFileColumn: {
+    label: string;
+    value: string;
+  };
+  type: string;
+  required: boolean;
+  error: boolean;
+}

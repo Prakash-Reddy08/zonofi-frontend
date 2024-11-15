@@ -1,10 +1,12 @@
 import { SHARED_SVGS } from '@zonofi/shared';
 import { useState } from 'react';
+import { PublishStatus } from '@zonofi/seller-rtk-store'
 
 export const useHeader = () => {
   const [openAction, setOpenAction] = useState(false);
-  const getColor = (status: string) => {
-    if (status === 'not published') {
+  const getColor = (status: PublishStatus) => {
+    
+    if (status === PublishStatus.NOT_PUBLISHED) {
       return {
         bgColor: '#fdf3ec',
         fontColor: '#F08943',

@@ -15,6 +15,9 @@ import {
   openZoeyDrawer,
   useTrackEventMutation,
   useGetLoggedInUserType,
+  useGenerateShortUrlMutation,
+  useAppSelector,
+  getWorkspaceId,
 } from '@zonofi/seller-rtk-store';
 import {
   Button,
@@ -37,6 +40,10 @@ export const ThreadsSidePanelHeader: React.FC = () => {
   const loggedInUserType = useGetLoggedInUserType();
   const [open, setOpen] = useState(false);
   const anchorRef = useRef<HTMLButtonElement>(null);
+  const [generateShortUrlAPI, generateShortUrlAPIResponse] =
+    useGenerateShortUrlMutation();
+
+  const workspaceId = useAppSelector(getWorkspaceId);
 
   const handleToggle = () => {
     setOpen((prevOpen) => !prevOpen);
@@ -71,9 +78,7 @@ export const ThreadsSidePanelHeader: React.FC = () => {
   const [trackEventAPI] = useTrackEventMutation();
 
   const wapp_platform_number = getConfigValue('WAPP_PLATFORM_NUMBER');
-  // const invite_url = `${client_base_url}/wa-invite?wa=${encodeURIComponent(
-  //   wapp_platform_number || ''
-  // )}&token=${token}`;
+
   const invite_url = `https://api.whatsapp.com/send/?phone=${encodeURIComponent(
     wapp_platform_number || ''
   )}&text=hi`;
@@ -97,6 +102,13 @@ export const ThreadsSidePanelHeader: React.FC = () => {
 
     prevOpen.current = open;
   }, [open]);
+
+  React.useEffect(() => {
+    generateShortUrlAPI({
+      body: { type: 'CUSTOMER_INVITE', url: invite_url },
+      sellerWorkspaceId: workspaceId,
+    });
+  }, []);
 
   return (
     <div
@@ -293,40 +305,47 @@ export const ThreadsSidePanelHeader: React.FC = () => {
                 trackEventAPI({
                   eventType: TrackEventType.WAPP_INVITE_SHARED,
                 });
-                navigator.clipboard.writeText(invite_url || '');
+                navigator.clipboard.writeText(
+                  generateShortUrlAPIResponse.data?.short_url || ''
+                );
                 setCopied(true);
               }}
               onMouseEnter={() => setHovered(true)}
               onMouseLeave={() => setHovered(false)}
             >
-              <div>
-                <CustomSvg
-                  colors={
-                    hovered
-                      ? {
-                          fill: '#4481b4',
-                          stroke: '4481b4',
-                        }
-                      : {}
-                  }
-                  svg={SHARED_SVGS.InviteLinkIconComponent}
-                  width={26}
-                  height={26}
-                />
-              </div>
-              <div className="invite-modal-section-3-text">
-                <span
-                  className="wapp-invite-modal-sub-heading-3 comms-font-size-medium"
-                  style={{ ...theme.fontConfig.regular }}
+              <div style={{ display: 'flex', flexDirection: 'row' }}>
+                <div>
+                  <CustomSvg
+                    colors={
+                      hovered
+                        ? {
+                            fill: '#4481b4',
+                            stroke: '4481b4',
+                          }
+                        : {}
+                    }
+                    svg={SHARED_SVGS.InviteLinkIconComponent}
+                    width={26}
+                    height={26}
+                  />
+                </div>
+                <div
+                  style={{ marginLeft: 16 }}
+                  className="invite-modal-section-3-text"
                 >
-                  Share URL
-                </span>
-                <span
-                  className="wapp-invite-modal-description comms-font-size-regular"
-                  style={{ ...theme.fontConfig.regular }}
-                >
-                  Copy the link and share it with in your WhatsApp groups.
-                </span>
+                  <span
+                    className="wapp-invite-modal-sub-heading-3 comms-font-size-medium"
+                    style={{ ...theme.fontConfig.regular }}
+                  >
+                    Share URL
+                  </span>
+                  <span
+                    className="wapp-invite-modal-description comms-font-size-regular"
+                    style={{ ...theme.fontConfig.regular }}
+                  >
+                    {generateShortUrlAPIResponse.data?.short_url}
+                  </span>
+                </div>
               </div>
               <div className="wapp-invite-modal-copy-container">
                 {copied ? (

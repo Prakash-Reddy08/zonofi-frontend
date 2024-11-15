@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { X, ArrowLeft, ChevronDown } from 'lucide-react';
+import { X, ArrowLeft, ChevronDown, ChevronLeft } from 'lucide-react';
 import {
   Select,
   MenuItem,
@@ -115,7 +115,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
       <div className="product-form-header">
         <div className="header-left">
           <button className="back-button" onClick={onClose}>
-            <ArrowLeft size={18} />
+            <ChevronLeft size={18} />
           </button>
           <div className="header-content">
             <h2>Other details</h2>

@@ -236,9 +236,7 @@ export const useCustomersList = (props: CustomersListHookProps) => {
     [searchKey]
   );
 
-  useEffect(() => {
-    getCustomerList();
-  }, [pageNo, pageSize]);
+ 
 
   useEffect(() => {
     if (searchKey !== '') {

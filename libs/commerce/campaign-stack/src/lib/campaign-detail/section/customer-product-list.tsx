@@ -3,10 +3,20 @@ import { GetString } from '@zonofi/zo-components';
 import React, { useState } from 'react';
 import { useCustomersList } from '../hooks/useCustomersList';
 import { CampaignCustomerList } from '../views/campaign-customer-list';
+import { CustomSvg, SHARED_SVGS, globalStyles } from '@zonofi/shared';
 
 export const CustomerProductList: React.FC = () => {
-  const tabs = ['Cusotmers'];
-  const [selectedTab, setSelectedTab] = useState('Cusotmers');
+  const tabs = [
+    {
+      tabName: 'Customers',
+      tabIcon: SHARED_SVGS.CustomersIcon,
+    },
+    {
+      tabName: 'Products',
+      tabIcon: SHARED_SVGS.ProductIcon,
+    },
+  ];
+  const [selectedTab, setSelectedTab] = useState('Customers');
   const { columns, pageNo, pageSize, setPageNo, setPageSize } =
     useCustomersList();
 
@@ -14,17 +24,28 @@ export const CustomerProductList: React.FC = () => {
     return (
       <div style={{ display: 'flex' }}>
         {tabs.map((tab) => (
-          <GetString
-            text={tab}
-            fontStyle={tab === selectedTab ? 'semibold' : 'regular'}
-            fontColor={tab === selectedTab ? '#2C9AD9' : '#626F86'}
-            onClick={() => setSelectedTab(tab)}
-            style={{
-              cursor: 'pointer',
-              padding: '12px 16px',
-              borderBottom: tab === selectedTab ? '2px solid #2C9AD9' : '',
-            }}
-          />
+          <div style={{ display: 'flex', alignItems: 'center', ...globalStyles.pL16 }}>
+            <CustomSvg
+              svg={tab.tabIcon}
+              height={16}
+              width={16}
+              colors={{
+                fill: selectedTab === tab?.tabName ? '#32A7E8' : '#000000',
+              }}
+            />
+            <GetString
+              text={tab?.tabName}
+              fontStyle={'bold'}
+              fontColor={tab.tabName === selectedTab ? '#2C9AD9' : '#626F86'}
+              onClick={() => setSelectedTab(tab?.tabName)}
+              style={{
+                cursor: 'pointer',
+                padding: '19.9px 8px',
+                borderBottom:
+                  tab?.tabName === selectedTab ? '2px solid #2C9AD9' : '',
+              }}
+            />
+          </div>
         ))}
       </div>
     );
@@ -32,10 +53,12 @@ export const CustomerProductList: React.FC = () => {
 
   return (
     <div className="customer-products-list">
+
       <CustomHeader
         left={['heading']}
         right={['search', 'break', 'pagination']}
         customHeading={customHeading()}
+        customHeight={60}
         pagination={{
           startRecord: 0,
           endRecord: 0,
