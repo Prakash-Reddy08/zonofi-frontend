@@ -32,13 +32,14 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
     return new File([blob], filename, { type: 'image/png' });
   };
 
-  const onClickPublish = () => {
+  const onClickPublish = async (publishedNow: string) => {
     const formData = new FormData();
     formData.append('name', campaignData?.campaignName);
     formData.append('description', campaignData?.campaignDescription);
     formData.append('type', campaignData?.campaignType);
     formData.append('imagesPreview', campaignData?.productView);
-    formData.append('sendNow', campaignData.publishNow);
+    formData.append('sendNow', publishedNow);
+
     campaignData.customersIds?.forEach((id) => {
       formData.append('customerIds[]', id);
     });
@@ -51,7 +52,8 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
       campaignData?.uploadFile?.name?.slice(0, 25) ?? 'image.png'
     );
     formData.append('files', file);
-    createCampaign({
+
+    await createCampaign({
       workspaceId: workspace.id,
       sellerWorkspaceId: workspace.id,
       body: formData,

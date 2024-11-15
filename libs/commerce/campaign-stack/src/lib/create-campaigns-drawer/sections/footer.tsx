@@ -11,7 +11,7 @@ interface CampaignFooterProps {
   campaignData: CampaignDataProps;
   currentStep: string;
   onClick: () => void;
-  onClickPublish: () => void;
+  onClickPublish: (publishedNow:string) => void;
   onChange: (key: string, val: any) => void;
 }
 
@@ -83,7 +83,7 @@ export const CampaignFooter: React.FC<CampaignFooterProps> = ({
                 ? 'Select Customers'
                 : 'Publish Now',
             onClick: () =>
-              currentStep === 'Customers' ? onClickPublish() : onClick(),
+              currentStep === 'Customers' ? onClickPublish('1') : onClick(),
             disabled: !getPrimaryButtonStatus(),
             backgroundColor: !getPrimaryButtonStatus() ? '#7EC8F1' : '',
           }}
@@ -93,7 +93,7 @@ export const CampaignFooter: React.FC<CampaignFooterProps> = ({
                   text: 'Publish Later',
                   onClick: () => {
                     onChange('publishNow', '0');
-                    onClickPublish();
+                    onClickPublish('0');
                   },
                   disabled: !getPrimaryButtonStatus(),
                   fontColor: '#32A7E8',
