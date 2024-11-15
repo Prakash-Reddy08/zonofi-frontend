@@ -47,7 +47,7 @@ export const CampaignProductItem: React.FC<CampaignProductItemProps> = ({
           globalStyles.p14,
           requireBorder && globalStyles.borderRd12,
           isLast && globalStyles.borderRdBottom12,
-          topSpace && globalStyles.mT10,
+          !isLast && globalStyles.mB10,
           { backgroundColor: colors['lightTheme'].white },
         ]}
       >
@@ -83,10 +83,13 @@ export const CampaignProductItem: React.FC<CampaignProductItemProps> = ({
           <Text
             style={[
               globalStyles.ttHovesMedium16,
-              { color: colors['lightTheme'].secondaryBlack },
+              {
+                color: colors['lightTheme'].secondaryBlack,
+                width: ACTUAL_WIDTH * 0.75,
+              },
             ]}
           >
-            {item.shortDescription}
+            {item?.name}
           </Text>
           <View
             style={[

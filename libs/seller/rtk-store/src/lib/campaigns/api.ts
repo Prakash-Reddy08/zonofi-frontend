@@ -19,7 +19,9 @@ import {
   CampaignCustomersResponse,
   CampaignCustomersRequest,
   CampaignProductsResponse,
-  CampaignProductsRequest
+  CampaignProductsRequest,
+  CampaignDetailsV2Response,
+  CampaignDetailsV2Request,
 } from './model';
 
 export const campaginsApi = Api.injectEndpoints({
@@ -121,20 +123,31 @@ export const campaginsApi = Api.injectEndpoints({
         };
       },
     }),
-     
-  getCampaignProducts: builder.query<
-    CampaignProductsResponse,
-    CampaignProductsRequest
-  >({
-    query({ workspaceId, ...params }) {
-      return {
-        url: `/hub/commerce-v2/campaigns/products/${workspaceId}`,
-        method: 'GET',
-        params: params,
-      };
-    },
-  }),
 
+    getCampaignProducts: builder.query<
+      CampaignProductsResponse,
+      CampaignProductsRequest
+    >({
+      query({ workspaceId, ...params }) {
+        return {
+          url: `/hub/commerce-v2/campaigns/products/${workspaceId}`,
+          method: 'GET',
+          params: params,
+        };
+      },
+    }),
+    getCampaignDetailsV2: builder.query<
+      CampaignDetailsV2Response,
+      CampaignDetailsV2Request
+    >({
+      query: (args) => {
+        return {
+          url: `hub/commerce-v2/campaigns/details/customer/${args?.workspaceId}`,
+          params: args?.params,
+          method: 'GET',
+        };
+      },
+    }),
   }),
 });
 
@@ -147,4 +160,5 @@ export const {
   useLazyGetCampaignDetailsQuery,
   useLazyGetCampaignCustomersQuery,
   useLazyGetCampaignProductsQuery,
+  useLazyGetCampaignDetailsV2Query,
 } = campaginsApi;

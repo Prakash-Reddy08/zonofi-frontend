@@ -1,5 +1,11 @@
-import React from 'react';
-import { View, TextInput, TouchableOpacity, ScrollView } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import {
+  View,
+  TextInput,
+  TouchableOpacity,
+  NativeSyntheticEvent,
+  TextInputContentSizeChangeEventData,
+} from 'react-native';
 import { colors, globalStyles } from '../../styles';
 import { Divider } from 'react-native-paper';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
@@ -36,7 +42,11 @@ export const CreateCampaignDetails: React.FC<CreateCampaignDetailsProps> = ({
 }) => {
   const ShimmerView = createShimmerPlaceholder(LinearGradient);
 
+  const [descriptionHeight, setDescriptionHeight] = useState(38);
   const handleTextChange = (key: keyof typeof inputs) => (text: string) => {
+    if (key === 'description' && text === '') {
+      setDescriptionHeight(38);
+    }
     setInputs((prev) => ({
       ...prev,
       [key]: text,
@@ -48,6 +58,16 @@ export const CreateCampaignDetails: React.FC<CreateCampaignDetailsProps> = ({
       event.preventDefault();
     }
   };
+
+  useEffect(() => {
+    if (inputs?.description.length > 0) {
+      const defaultHeight = Math.max(
+        38,
+        inputs?.description.split('\n').length * 22
+      );
+      setDescriptionHeight(defaultHeight);
+    }
+  }, [inputs?.description]);
 
   const inputFields = [
     {
@@ -67,6 +87,15 @@ export const CreateCampaignDetails: React.FC<CreateCampaignDetailsProps> = ({
       autofocus: false,
     },
   ];
+
+  const handleContentSizeChange = (
+    e: NativeSyntheticEvent<TextInputContentSizeChangeEventData>
+  ) => {
+    const contentHeight = e.nativeEvent.contentSize.height;
+    if (contentHeight > descriptionHeight) {
+      setDescriptionHeight(contentHeight);
+    }
+  };
 
   const options = [
     {
@@ -185,7 +214,12 @@ export const CreateCampaignDetails: React.FC<CreateCampaignDetailsProps> = ({
               ) : (
                 <TextInput
                   key={input.key}
-                  style={[input.textStyle]}
+                  style={[
+                    input.textStyle,
+                    input.key === 'description' && {
+                      height: descriptionHeight,
+                    },
+                  ]}
                   placeholder={input.placeholder}
                   value={input.value}
                   onChangeText={handleTextChange(input.key)}
@@ -195,10 +229,14 @@ export const CreateCampaignDetails: React.FC<CreateCampaignDetailsProps> = ({
                   placeholderTextColor={colors['lightTheme'].textSecondaryGRey}
                   multiline={input.multiline}
                   autoFocus={input.autofocus}
+                  onContentSizeChange={
+                    input.key === 'description'
+                      ? handleContentSizeChange
+                      : undefined
+                  }
                 />
               )
             )}
-
             <Text
               style={[
                 globalStyles.ttHovesRegular16,

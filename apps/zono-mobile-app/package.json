@@ -91,6 +91,7 @@
     "react-native-geocoding": "*",
     "redux-thunk": "*",
     "redux": "*",
-    "freerasp-react-native": "*"
+    "freerasp-react-native": "*",
+    "prop-types": "*"
   }
 }
