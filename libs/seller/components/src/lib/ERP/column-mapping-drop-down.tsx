@@ -29,10 +29,6 @@ export const ColumnMappingDropDown: React.FC<ColumnMappingDropDownProps> = ({
       disablePortal
       options={options}
       style={{
-        marginLeft: 5,
-        marginRight: 5,
-        marginTop: 5,
-        marginBottom: 5,
         fontFamily: theme.fontConfig.regular.fontFamily,
       }}
       getOptionLabel={(option) => option?.label}

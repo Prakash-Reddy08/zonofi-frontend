@@ -49,6 +49,15 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  flex: 1;
+
+  .erp-config-error {
+    display: flex;
+    flex: 1;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+  }
 
   .erp-config-mapping-select-master {
     padding: 20px 25px;
