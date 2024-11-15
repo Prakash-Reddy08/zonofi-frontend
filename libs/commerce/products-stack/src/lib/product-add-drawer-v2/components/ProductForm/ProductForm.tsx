@@ -114,7 +114,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
           backgroundColor: 'rgb(236,242,247)',
           flex: 1,
           overflow: 'auto',
-          position: 'relative',
+          paddingBottom: '0200px',
         }}
       >
         <div style={{ backgroundColor: 'rgb(236,242,247)' }}>
