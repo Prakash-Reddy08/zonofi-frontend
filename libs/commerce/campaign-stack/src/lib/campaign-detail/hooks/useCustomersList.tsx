@@ -1,0 +1,173 @@
+import { useReactTableCell } from '@zonofi/seller-utilities';
+import { customersList } from '../configs/customers';
+import {
+  getPaginationKey,
+  getSearchKey,
+  getWorkspace,
+  useAppSelector,
+  useLazyGetCampaignCustomersQuery,
+  CampaignCustomer,
+} from '@zonofi/seller-rtk-store';
+import { useCallback, useEffect, useState } from 'react';
+import { debounce } from 'lodash';
+import { useSearchParams } from 'react-router-dom';
+import { CustomSvg, SHARED_SVGS } from '@zonofi/shared';
+import { getFormattedAmount } from '@zonofi/common';
+
+export const useCustomersList = () => {
+  const workspace = useAppSelector(getWorkspace);
+  const pagination = useAppSelector(getPaginationKey);
+  const searchKey = useAppSelector(getSearchKey);
+  const [pageSize, setPageSize] = useState(pagination);
+  const [pageNo, setPageNo] = useState(1);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [fetchCampaignCustomer, campaignCustomersResponse] =
+    useLazyGetCampaignCustomersQuery();
+  const [params] = useSearchParams();
+
+  const getCustomerList = () => {
+    fetchCampaignCustomer({
+      campaignId: params?.get('id') || '',
+      workspaceId: workspace.id,
+      page: pageNo,
+      pageSize,
+    });
+  };
+
+  const debounceSearch = useCallback(
+    debounce((searchKey) => {
+      //TODO
+    }, 1000),
+    [searchKey]
+  );
+
+  useEffect(() => {
+    getCustomerList();
+  }, [pageNo, pageSize]);
+
+  useEffect(() => {
+    if (searchKey !== '') {
+      debounceSearch(searchKey);
+    }
+
+    if (searchKey?.length === 0) {
+      getCustomerList();
+    }
+
+    return () => {
+      debounceSearch.cancel();
+    };
+  }, [searchKey]);
+
+  const renderTickIcon = () => (
+    <img src={SHARED_SVGS?.RightBlack} style={{ height: 20, width: 20 }} />
+  );
+
+  const selectedData =
+    campaignCustomersResponse?.data?.data?.customers?.map((x) => x?.inviteId) ??
+    [];
+
+  const checkboxData = {
+    checkboxIcon:
+      selectedIds?.length > 0
+        ? selectedData?.every((x) => selectedIds?.includes(x))
+          ? SHARED_SVGS.CheckBoxBlueSVG
+          : SHARED_SVGS.Neutral
+        : SHARED_SVGS.CheckBoxDefault,
+    handleCheckboxClick: () => {
+      if (selectedData?.every((x) => selectedIds?.includes(x))) {
+        setSelectedIds(selectedIds?.filter((x) => !selectedData?.includes(x)));
+      } else {
+        selectedData && setSelectedIds([...selectedIds, ...selectedData]);
+      }
+    },
+  };
+  const getTableData = (data: CampaignCustomer[]) => {
+    return data?.map((item, index) => ({
+      sNo: {
+        title: index,
+        image: (
+          <div
+            onClick={() => {
+              if (selectedIds?.includes(item?.inviteId)) {
+                setSelectedIds(
+                  selectedIds?.filter((x) => x !== item?.inviteId)
+                );
+              } else {
+                setSelectedIds([...selectedIds, item?.inviteId]);
+              }
+            }}
+            style={{
+              paddingRight: 20,
+              paddingLeft: 5,
+              cursor: 'pointer'
+            }}
+          >
+            <img
+              src={
+                selectedIds?.includes(item?.inviteId)
+                  ? SHARED_SVGS.CheckBoxBlueSVG
+                  : SHARED_SVGS.CheckBoxDefault
+              }
+              style={{
+                height: 15,
+                width: 15,
+              }}
+              alt=""
+            />
+          </div>
+        ),
+        isHyperLink: false,
+        navigate: () => {},
+        textOverflowLimit: 20,
+      },
+      customerCode: item?.customerCode ?? '-',
+      customerName: {
+        companyName: item?.firmName ?? '-',
+        name: `${item?.firmName ?? '-'} • ${item?.phoneNumber ?? '-'}`,
+        profilePic: '',
+        status: '',
+        isHyperLink: false,
+        onClick: () => {},
+        textStyle: { color: '#32A7E8' },
+        textOverflowLimit: 25,
+      },
+      sent: item?.metric?.sent ? renderTickIcon() : '-',
+      impressions: item?.metric?.impression ? renderTickIcon() : '-',
+      engaged: item?.metric?.engaged ? renderTickIcon() : '-',
+      ordered: item?.metric?.ordered ? renderTickIcon() : '-',
+      roi: item?.totalReturn ? getFormattedAmount(item?.totalReturn) : '-',
+      actions: (
+        <div style={{ cursor: 'pointer' }} onClick={() => {}}>
+          <CustomSvg
+            svg={SHARED_SVGS?.DeleteIconComponent}
+            colors={{
+              fill: '#DD360C',
+            }}
+          />
+        </div>
+      ),
+    }));
+  };
+
+  const columns = useReactTableCell(
+    customersList,
+    () => {},
+    '',
+    () => {},
+    '',
+    () => {},
+    checkboxData
+  );
+
+  return {
+    columns,
+    pageNo,
+    pageSize,
+    setPageNo,
+    setPageSize,
+    columnData: getTableData(
+      campaignCustomersResponse?.data?.data?.customers ?? []
+    ),
+  };
+};
