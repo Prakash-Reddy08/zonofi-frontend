@@ -15,7 +15,19 @@ export interface KebabMenuProps {
   CamId?: string;
 }
 
-export const KebabMenu: React.FC<KebabMenuProps> = ({ options, CamId }) => {
+export interface KebabMenuCampaignProps {
+  options: {
+    text: string;
+    icon?: string;
+    onClick: ([campaignId]: string) => void;
+  }[];
+  CamId?: string;
+}
+
+export const KebabMenu: React.FC<KebabMenuProps | KebabMenuCampaignProps> = ({
+  options,
+  CamId,
+}) => {
   const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
   const navigate = useNavigate();
   const open = Boolean(anchorEl);
@@ -25,12 +37,7 @@ export const KebabMenu: React.FC<KebabMenuProps> = ({ options, CamId }) => {
   const handleClose = () => {
     setAnchorEl(null);
   };
-  const handleShare=()=>{
-    console.log("handleShare button")
-    const url = `https://stage.app.zono.money/campaign/facebook/${CamId}?auto-redirect=wa`;
-    window.open(url, '_self'); 
-   
-  }
+  const handleShare = () => {};
 
   return (
     <div>
@@ -66,7 +73,13 @@ export const KebabMenu: React.FC<KebabMenuProps> = ({ options, CamId }) => {
               },
             }}
             key={option.text}
-            onClick={option?.text === 'Share' ? handleShare : handleClose}
+            onClick={
+              option?.text === 'Share'
+                ? () => {
+                    CamId && option?.onClick(CamId);
+                  }
+                : handleClose
+            }
           >
             <GetString
               className="kebab-menu-option"

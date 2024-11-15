@@ -1,0 +1,85 @@
+.erp-sync-config-header {
+  background-color: #eeeff2;
+  display: flex;
+  justify-content: space-between;
+  padding: 20px 25px;
+}
+
+.erp-sync-config-title {
+  font-size: 20px;
+}
+
+.erp-sync-config-close {
+  min-width: 0 !important;
+  padding: 5px !important;
+  border-radius: 20px !important;
+}
+
+.erp-sync-config-tabs {
+  display: flex;
+  align-items: center;
+  background-color: #eeeff2;
+  padding: 0px 20px;
+}
+
+.erp-sync-config-tab {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  span {
+    text-transform: none;
+  }
+}
+
+.erp-sync-config-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  overflow: hidden;
+}
+
+.erp-sync-config-screen {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  overflow: hidden;
+}
+
+.erp-config-mapping {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+
+  .erp-config-mapping-select-master {
+    padding: 20px 25px;
+  }
+
+  .erp-config-mapping-select-master-title {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+
+    span:nth-child(2) {
+      color: #6a6a6a;
+      font-size: 13px;
+    }
+  }
+
+  .erp-config-mapping-select-master {
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .erp-config-mapping-search {
+    display: flex;
+    justify-content: space-between;
+    padding: 0px 25px;
+    align-items: center;
+  }
+
+  .erp-config-mapping-table {
+    padding: 25px;
+    padding-top: 0;
+    overflow: hidden;
+  }
+}

@@ -199,6 +199,10 @@ import ZoAiReportIcon2 from './svgs/zoai-report-icon-2.svg';
 import ZoAiReportIcon3 from './svgs/zoai-report-icon-3.svg';
 import ZoAiReportIcon4 from './svgs/zoai-report-icon-4.svg';
 
+import { ReactComponent as ERPConfigTabIcon1 } from './svgs/erp-config-tab.svg';
+import { ReactComponent as ERPConfigTabIcon2 } from './svgs/erp-column-mapping-tab.svg';
+import { ReactComponent as ERPConfigTabIcon3 } from './svgs/erp-download-tab.svg';
+
 export const PNGS = {
   BroadCast: BroadCast,
   ChatImage: ChatImage,
@@ -400,4 +404,7 @@ export const SVGS = {
   SalesTeamActivityTabIcon,
   InputInfo,
   InputPlaceHolder,
+  ERPConfigTabIcon1,
+  ERPConfigTabIcon2,
+  ERPConfigTabIcon3,
 };

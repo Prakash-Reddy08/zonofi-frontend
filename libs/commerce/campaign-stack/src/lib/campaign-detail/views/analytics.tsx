@@ -1,9 +1,17 @@
 import { getFormattedAmount } from '@zonofi/common';
+import { CampaignDetails } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { GetString } from '@zonofi/zo-components';
 import React from 'react';
 
-export const Analytics: React.FC = () => {
+interface AnalyticsProps {
+  data: {
+    isLoading: boolean;
+    data?: CampaignDetails;
+  };
+}
+
+export const Analytics: React.FC<AnalyticsProps> = ({ data }) => {
   const ProgressBar: React.FC<{ percentage: string; bgColor: string }> = ({
     percentage,
     bgColor,
@@ -17,12 +25,14 @@ export const Analytics: React.FC = () => {
       </div>
     );
   };
+
+  const funnel = data?.data?.campaignFunnel;
   return (
     <div className="campaign-analytics-card-wrapper">
       <div className="campaign-analytics-card">
         <div className="campaign-analytics-card-header">
           <GetString text={'Campaign Funnel'} fontStyle="semibold" />
-          <GetString text="60 Total Customers" />
+          <GetString text={`${data?.data?.customerCount} Total Customers`} />
         </div>
         <div
           className="campaign-analytics-card-content"
@@ -54,19 +64,63 @@ export const Analytics: React.FC = () => {
             className="campaign-analytics-card-section"
             style={{ alignItems: 'center', flex: 1 }}
           >
-            {ProgressBar({ percentage: '100', bgColor: '#F4ECFF' })}
-            {ProgressBar({ percentage: '100', bgColor: '#E3D0FF' })}
-            {ProgressBar({ percentage: '60', bgColor: '#CEABFF' })}
-            {ProgressBar({ percentage: '40', bgColor: '#B784FF' })}
+            {ProgressBar({
+              percentage: `${
+                funnel?.sentCount?.percentage?.toFixed(2) ??
+                funnel?.MESSAGE_SENT?.percentage?.toFixed(2) ??
+                0
+              }`,
+              bgColor: '#F4ECFF',
+            })}
+            {ProgressBar({
+              percentage: `${
+                funnel?.deliveredCount?.percentage?.toFixed(2) ??
+                funnel?.MESSAGE_DELIVERED?.percentage?.toFixed(2) ??
+                0
+              }`,
+              bgColor: '#E3D0FF',
+            })}
+            {ProgressBar({
+              percentage: `${
+                funnel?.engagedCount?.percentage?.toFixed(2) ?? 0
+              }`,
+              bgColor: '#CEABFF',
+            })}
+            {ProgressBar({
+              percentage: `${
+                funnel?.orderedCount?.percentage?.toFixed(2) ?? 0
+              }`,
+              bgColor: '#B784FF',
+            })}
           </div>
           <div
             className="campaign-analytics-card-section"
             style={{ whiteSpace: 'nowrap' }}
           >
-            <GetString text="24" style={{ padding: '4px' }} />
-            <GetString text="24" style={{ padding: '4px' }} />
-            <GetString text="14" style={{ padding: '4px' }} />
-            <GetString text="10" style={{ padding: '4px' }} />
+            <GetString
+              text={`${
+                funnel?.sentCount?.number ??
+                funnel?.MESSAGE_DELIVERED?.number ??
+                0
+              }`}
+              style={{ padding: '4px' }}
+            />
+            <GetString
+              text={`${
+                funnel?.deliveredCount?.number ??
+                funnel?.MESSAGE_DELIVERED?.number ??
+                0
+              }`}
+              style={{ padding: '4px' }}
+            />
+            <GetString
+              text={`${funnel?.engagedCount?.number ?? 0}`}
+              style={{ padding: '4px' }}
+            />
+            <GetString
+              text={`${funnel?.orderedCount?.number ?? 0}`}
+              style={{ padding: '4px' }}
+            />
           </div>
         </div>
       </div>
@@ -90,7 +144,17 @@ export const Analytics: React.FC = () => {
                 fontSize="12px"
                 fontStyle="semibold"
               />
-              <GetString icon={SHARED_SVGS.ZoCoinIcon} text="48" />
+
+              <GetString
+                icon={SHARED_SVGS.ZoCoinIcon}
+                text={
+                  data?.data?.returnOnInvestments?.campaignBudget
+                    ? getFormattedAmount(
+                        data?.data?.returnOnInvestments?.campaignBudget
+                      )
+                    : '-'
+                }
+              />
             </div>
             <div
               className="campaign-analytics-roi-content-box"
@@ -103,7 +167,9 @@ export const Analytics: React.FC = () => {
                 fontStyle="semibold"
               />
               <GetString
-                text={getFormattedAmount(20000)}
+                text={getFormattedAmount(
+                  data?.data?.returnOnInvestments?.totalReturn
+                )}
                 fontStyle="semibold"
               />
             </div>

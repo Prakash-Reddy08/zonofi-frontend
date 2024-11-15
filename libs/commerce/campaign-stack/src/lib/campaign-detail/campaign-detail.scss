@@ -20,6 +20,14 @@
       align-items: center;
     }
   }
+  &-content {
+    background-color: #fff;
+    border-radius: 4px;
+    display: flex;
+    flex-direction: column;
+    min-height: 100%;
+    overflow: scroll;
+  }
 
   &-info {
     padding: 16px 24px;
@@ -35,6 +43,11 @@
       flex-direction: column;
       gap: 8px;
     }
+    &-edit {
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+    }
   }
 }
 
@@ -45,20 +58,30 @@
 
   &-header {
     display: flex;
+    flex-direction: column;
     justify-content: space-between;
-    align-items: center;
-    padding: 4px;
   }
 
   &-analytics-ab-test {
     display: flex;
-    gap: 16px;
+    padding-left: 16px;
+  }
+  &-tabs-view {
+    display: flex;
+    align-items: center;
+    line-height: 30px;
+  }
+
+  &-hr-line {
+    width: 100%;
+    background-color: #D9D9D9;
+    height: 1px;
   }
 
   &-card-wrapper {
     display: flex;
     flex: 1;
-    gap: 12px;
+    padding: 16px;
   }
 
   &-card {
@@ -67,9 +90,10 @@
     flex: 0.5;
     border-radius: 8px;
     gap: 24px;
+    border: 1px solid #c9ccd680;
     flex-direction: column;
     background-color: #FFFFFF;
-
+    
     &-header {
       display: flex;
       justify-content: space-between;
@@ -118,6 +142,10 @@
     }
   }
 
+  &-card:first-child {
+    margin-right: 16px;
+  }
+
   &-roi-content {
     display: flex;
     flex-direction: column;
@@ -154,5 +182,8 @@
   display: flex;
   background-color: white;
   border-radius: 8px;
+  min-height: 100%;
   flex-direction: column;
+  border: 1px solid #c9ccd680;
+  margin: 16px;
 }

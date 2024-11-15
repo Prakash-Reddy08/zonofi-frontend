@@ -2,6 +2,7 @@ import { useReactTableCell } from '@zonofi/seller-utilities';
 import { useEffect, useMemo, useState } from 'react';
 import { ERPDataSyncColumnMappingConfig } from './column-mapping';
 import {
+  ListData,
   codeToMaster,
   getWorkspace,
   getWorkspaceId,
@@ -10,21 +11,8 @@ import {
   useUpdateColumnMappingMutation,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { camelCase, indexOf, isNull, startCase } from 'lodash';
+import { camelCase, isNull, startCase } from 'lodash';
 import { ALL_ROUTES } from '@zonofi/shared';
-
-export interface ListData {
-  id: number;
-  masterColumn: string;
-  masterColumnLabel: string;
-  selectedFileColumn: {
-    label: string;
-    value: string;
-  };
-  type: string;
-  required: boolean;
-  error: boolean;
-}
 
 export const useErpColumnMapping = () => {
   const navigate = useNavigate();

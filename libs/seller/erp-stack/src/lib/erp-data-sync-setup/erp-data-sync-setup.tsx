@@ -1,7 +1,7 @@
 import React, { useContext } from 'react';
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import { CustomSvg, SHARED_SVGS, ThemeContext, colors } from '@zonofi/shared';
-import { useERPDataSyncSetup } from '../hooks/use-erp-data-sync-setup';
+import { useERPDataSyncSetup } from './hooks/use-erp-data-sync-setup';
 import { isEmpty, startCase } from 'lodash';
 
 interface ERPDataSyncSetupProps {
@@ -276,7 +276,7 @@ export const ERPDataSyncSetup: React.FC<ERPDataSyncSetupProps> = ({
                           Upload file
                         </span>
                         <span style={theme.fontConfig.regular}>
-                          xls, xlxs or csv file of maximum 5 mb size
+                          xls or xlxs
                         </span>
                       </div>
                       {selectedType === 'upload' && (

@@ -1,4 +1,11 @@
+import { string } from 'prop-types';
 import { getProductsDetailsResponse, ProductVariantAttribute } from '../orders';
+import { Product } from '../products';
+
+export enum PublishStatus {
+  PUBLISHED = 'Published',
+  NOT_PUBLISHED = 'Not Published',
+}
 
 export interface CreateCampaignRequest {
   workspaceId: string;
@@ -133,7 +140,7 @@ interface User {
   id: string;
 }
 
-interface Product {
+interface Product_ {
   name: string;
   price: number;
   qty: number;
@@ -146,7 +153,7 @@ interface Data {
   type: string;
   sellerName: string;
   assetUrl: string;
-  products: Product[];
+  products: Product_[];
 }
 
 interface Conversation {
@@ -183,4 +190,154 @@ export interface CampaignType {
   first?: boolean;
   last?: boolean;
   value: string;
+}
+
+interface FunnelCount {
+  number: number;
+  percentage: number;
+}
+
+export interface CampaignDetails {
+  campaignName: string;
+  status: PublishStatus;
+  customerCount: number;
+  productCount: number;
+  createdDate: string;
+  publishedDate: string;
+  campaignFunnel: {
+    deliveredCount: FunnelCount;
+    sentCount: FunnelCount;
+    engagedCount: FunnelCount;
+    orderedCount: FunnelCount;
+    seenCount: FunnelCount;
+    MESSAGE_DELIVERED: FunnelCount;
+    MESSAGE_SENT: FunnelCount;
+    MESSAGE_SEEN: FunnelCount;
+    MESSAGE_ENGAGED: FunnelCount;
+  };
+  returnOnInvestments: {
+    campaignBudget: number;
+    totalReturn: number;
+  };
+}
+
+export interface CampaignDetailsResponse {
+  statusCode: number;
+  message: string;
+  data: CampaignDetails;
+}
+
+export interface CampaignDetailsRequest {
+  campaignId: string;
+  workspaceId: string;
+  sellerWorkspaceId: string;
+}
+
+export interface CampaignCustomer {
+  firmName: string;
+  phoneNumber: string;
+  inviteId: string;
+  shortName: string;
+  customerCode: string;
+  totalReturn: number;
+  metric: {
+    sent: boolean;
+    engaged: boolean;
+    impression: boolean;
+    ordered: boolean;
+  };
+}
+
+export interface CampaignCustomersData {
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  code: string;
+  name: string;
+  description: string;
+  type: string;
+  template: any;
+  publishedDate: string;
+  imagePreview: string;
+  channelId: number;
+  customers: CampaignCustomer[];
+  asset: {
+    createdAt: string;
+    updatedAt: string;
+    name: string;
+    type: string;
+    mimeType: string;
+    width: number;
+    height: number;
+    id: number;
+  }[];
+  filter: {
+    type: string;
+    options: {
+      name: string;
+      count: number;
+    }[];
+  }[];
+  totalItems: number;
+  totalPages: number;
+  status: string;
+}
+
+export interface CampaignCustomersResponse {
+  statusCode: number;
+  message: string;
+  data: CampaignCustomersData;
+}
+
+export interface CampaignCustomersRequest {
+  campaignId: string;
+  workspaceId: string;
+  page: number;
+  pageSize: number;
+};
+
+export interface CampaignProduct {
+  total: number;
+  startRecord: number;
+  endRecord: number;
+  products: Product;
+  categoryCodes: {
+    categoryName: string;
+    categoryCode: string;
+    categoryId: string;
+  }[];
+  divisionSummary: {
+    divisionCode: string;
+    divisionId: string;
+    name: string;
+    headDivisionId: string;
+    headDivision: {
+      id: string;
+      code: string;
+      name: string;
+    };
+    isDefault: boolean;
+  }[];
+  cfaSummary: {
+    cfaCode: string;
+    cfaId: string;
+    supplierName: string;
+    isDefault: boolean;
+  }[];
+  status: string;
+
+  statusCode: number;
+}
+
+export interface CampaignProductsResponse {
+  statusCode: number;
+  message: string;
+  data: CampaignProduct;
+}
+export interface CampaignProductsRequest {
+  campaignId: string;
+  workspaceId: string;
+  searchKey?: string;
+  divisionIds?: string[];
+  categoryCodes?: string[];
 }

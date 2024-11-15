@@ -59,6 +59,7 @@ export const CampaignScreen: React.FC<{}> = () => {
                 )
               }
             />
+            
             <CustomEllipsis
               content={item.description}
               maxLength={50}

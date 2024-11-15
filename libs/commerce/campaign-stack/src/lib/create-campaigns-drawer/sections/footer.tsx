@@ -22,6 +22,7 @@ export const CampaignFooter: React.FC<CampaignFooterProps> = ({
   onClickPublish,
   onChange,
 }) => {
+
   const {
     openAddProductDrawer,
     openAddCustomerDrawer,
@@ -95,9 +96,9 @@ export const CampaignFooter: React.FC<CampaignFooterProps> = ({
                     onClickPublish();
                   },
                   disabled: !getPrimaryButtonStatus(),
-                  fontColor:'#32A7E8',
-                  backgroundColor:'white',
-                  border:'1px solid #32A7E8',
+                  fontColor: '#32A7E8',
+                  backgroundColor: 'white',
+                  border: '1px solid #32A7E8',
                 }
               : undefined
           }
