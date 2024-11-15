@@ -16,6 +16,7 @@ import {
 import { Drawer } from '@mui/material';
 import { ProductForm } from './components/ProductForm/ProductForm';
 import dayjs from 'dayjs';
+import { CompleteProductFormData } from './types';
 
 interface ProductAddDrawerV2Props {
   isOpenDrawer: isOpenDrawerProps;
@@ -27,45 +28,6 @@ interface ProductAddDrawerV2Props {
 }
 
 // Add interface for complete form data
-interface CompleteProductFormData {
-  // Basic details
-  title: string;
-  description: string;
-  price: string;
-  sku: string;
-  categories: string[];
-
-  // Organize product
-  hsn: string;
-  upc: string;
-  headDivision: { value: string; label: string };
-  division: { value: string; label: string };
-
-  // Pricing and tax
-  mrp: string;
-  tax: { value: string; label: string };
-  taxCategory: string;
-
-  // Base unit and pack size
-  uom: { value: string; label: string };
-  packSize: string;
-  boxQty: string;
-
-  // Product attributes
-  sortOrder: string;
-  shelfLife: string;
-  maxOrderQty: string;
-  qtyMultiplier: string;
-  expiryDate: string;
-  expiryBeforeAfter: { value: string; label: string };
-  period: { value: string; label: string };
-  conditions: string;
-
-  // Shipping and size
-  grossWeight: string;
-  netWeight: string;
-  volume: string;
-}
 
 export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
   isOpenDrawer,
@@ -105,9 +67,10 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
     taxCategory: '',
 
     // Base unit and pack size
-    uom: { value: '', label: '' },
+    baseUom: '',
     packSize: '',
     boxQty: '',
+    uom: { value: '', label: '' },
 
     // Product attributes
     sortOrder: '',
@@ -134,9 +97,9 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
         sortOrder: Number(formData.sortOrder) || 0,
         shortName: formData.title,
         shortDescription: formData.description,
-        taxCategoryCode: formData.tax?.value,
+        taxCategoryCode: formData.taxCategory,
         hsnCode: formData.hsn,
-        baseUom: formData.uom?.value,
+        baseUom: formData?.baseUom,
         packSize: Number(formData.packSize),
         minOrderQty: 1, // Default value
         maxOrderQty: Number(formData.maxOrderQty),
@@ -158,12 +121,12 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
         minRemShelfLife: Number(formData.shelfLife),
 
         expiryDate: formData.expiryDate
-          ? dayjs(formData.expiryDate, 'DD/MM/YYYY').format('YYYY-MM-DD')
+          ? dayjs(formData.expiryDate).format('YYYY-MM-DD')
           : '',
         manufacturingDate: '', // Add if needed
         bestBeforeOrAfter: formData.expiryBeforeAfter?.value,
         bestAfter: formData.period?.value,
-        quantity: 0,
+        quantity: Number(formData.boxQty),
       };
 
       // Create main product payload
@@ -180,8 +143,8 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
         ],
         divisionCFACodes: [
           {
-            divisionCode: formData.division?.value,
-            cfaCode: formData.division?.value,
+            divisionCode: formData.division,
+            // cfaCode: formData.division,
             isActive: true,
           },
         ],

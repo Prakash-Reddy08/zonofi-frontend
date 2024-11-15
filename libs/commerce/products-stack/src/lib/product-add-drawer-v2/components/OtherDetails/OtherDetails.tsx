@@ -7,6 +7,7 @@ import {
   FormControl,
   InputLabel,
   Tooltip,
+  SelectChangeEvent,
 } from '@mui/material';
 import {
   useLazyGetDivisionsQuery,
@@ -16,12 +17,35 @@ import {
 } from '@zonofi/seller-rtk-store';
 import './OtherDetails.scss';
 import { CompleteProductFormData } from '../../types';
+import { taxOptions, uomOptions } from '@zonofi/shared';
 
 interface OtherDetailsProps {
   formData: CompleteProductFormData;
   setFormData: (data: CompleteProductFormData) => void;
   onClose: () => void;
 }
+
+interface DivisionOption {
+  name: string;
+  code: string;
+  data: Array<{
+    name: string;
+    code: string;
+  }>;
+}
+
+const baseUomOptions = [
+  { value: 'PCS', label: 'Pieces' },
+  { value: 'KG', label: 'Kilogram' },
+  { value: 'L', label: 'Litre' },
+  { value: 'M', label: 'Metre' },
+  { value: 'BOX', label: 'Box' },
+  { value: 'CAN', label: 'Can' },
+  { value: 'BTL', label: 'Bottle' },
+  { value: 'PKT', label: 'Packet' },
+  { value: 'BAG', label: 'Bag' },
+  { value: 'CTN', label: 'Carton' },
+];
 
 export const OtherDetails: React.FC<OtherDetailsProps> = ({
   formData,
@@ -35,16 +59,8 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
 
   // State
   const [headDivisionOptions, setHeadDivisionOptions] = useState<
-    Array<{
-      name: string;
-      code: string;
-      data: Array<{
-        name: string;
-        code: string;
-      }>;
-    }>
+    DivisionOption[]
   >([]);
-  const [selectedDivision, setSelectedDivision] = useState('');
 
   // Selectors
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
@@ -83,6 +99,8 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
     return result;
   };
 
+  console.log(formData, 'formData formData formData');
+
   // Effects
   useEffect(() => {
     if (listDivisionAPIResponse?.isSuccess) {
@@ -100,19 +118,15 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
     });
   };
 
-  const handleDropdownChange = (
-    name: string,
-    value: { value: string; label: string }
-  ) => {
-    setFormData({
-      ...formData,
-      [name]: value,
-    });
+  // Simplify division change handler
+  const handleDivisionChange = (event: SelectChangeEvent<unknown>) => {
+    const value = event.target.value as string;
+    handleInputChange('division', value);
   };
 
   return (
-    <>
-      <div className="product-form-header">
+    <div className="other-details-container">
+      <div className="product-form-header fixed">
         <div className="header-left">
           <button className="back-button" onClick={onClose}>
             <ChevronLeft size={18} />
@@ -127,12 +141,12 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
         </button>
       </div>
 
-      <div className="form-content">
+      <div className="form-content scrollable">
         <section className="organize-product">
           <h3>Organize product</h3>
-          <p className="section-description">
+          {/* <p className="section-description">
             Below are CFAs assigned to this product.
-          </p>
+          </p> */}
 
           <div className="form-row">
             <div className="form-field">
@@ -173,14 +187,16 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
             <FormControl fullWidth>
               <label>Head Division and Division</label>
               <Select
-                value={selectedDivision}
-                label=""
-                onChange={(e) => setSelectedDivision(e.target.value)}
+                value={formData.division || ''}
+                onChange={(e) => handleDivisionChange(e)}
                 sx={{
                   height: '40px',
                   '& .MuiSelect-select': {
                     paddingTop: '8px',
                     paddingBottom: '8px',
+                    color: 'rgba(0, 0, 0, 0.38)',
+                    fontSize: '14px',
+                    fontFamily: 'Segoe-UI',
                   },
                   '& .MuiOutlinedInput-notchedOutline': {
                     borderColor: '#e5e7eb',
@@ -207,9 +223,10 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                       </span>
                     );
                   }
+                  const selectedValue = String(selected);
                   return headDivisionOptions
                     .flatMap((hd) => hd.data)
-                    .find((d) => d.code === selected)?.name;
+                    .find((d) => d.code === selectedValue)?.name;
                 }}
                 MenuProps={{
                   PaperProps: {
@@ -297,17 +314,17 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
               <label>Tax Category</label>
               <div className="input-wrapper">
                 <select
-                  value={formData.taxCategory || 'gst18'}
+                  value={formData.taxCategory}
                   onChange={(e) =>
                     handleInputChange('taxCategory', e.target.value)
                   }
                   className="with-suffix"
                 >
-                  <option value="gst0">GST 0%</option>
-                  <option value="gst5">GST 5%</option>
-                  <option value="gst12">GST 12%</option>
-                  <option value="gst18">GST 18%</option>
-                  <option value="gst28">GST 28%</option>
+                  {taxOptions.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.label}
+                    </option>
+                  ))}
                 </select>
               </div>
             </div>
@@ -327,9 +344,22 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
             <div className="form-field">
               <label>Base UoM</label>
               <div className="input-wrapper">
-                <input type="text" placeholder="CAN" />
+                <select
+                  value={formData.baseUom || ''}
+                  onChange={(e) => handleInputChange('baseUom', e.target.value)}
+                  className="with-suffix"
+                >
+                  <option value="" disabled>
+                    Select UoM
+                  </option>
+                  {uomOptions.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.label} ({option.value})
+                    </option>
+                  ))}
+                </select>
                 <Tooltip
-                  title="Enter the unit of measure, e.g., kg, pcs, ltrs, etc."
+                  title="Select the unit of measure for your product"
                   arrow
                 >
                   <button type="button" className="info-button">
@@ -342,14 +372,26 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
             <div className="form-field">
               <label>Pack Size</label>
               <div className="input-wrapper">
-                <input type="number" placeholder="10" />
+                <input
+                  type="number"
+                  placeholder="10"
+                  value={formData.packSize || ''}
+                  onChange={(e) =>
+                    handleInputChange('packSize', e.target.value)
+                  }
+                />
               </div>
             </div>
 
             <div className="form-field">
               <label>Box Quantity</label>
               <div className="input-wrapper">
-                <input type="number" placeholder="1" />
+                <input
+                  type="number"
+                  placeholder="1"
+                  value={formData.boxQty || ''}
+                  onChange={(e) => handleInputChange('boxQty', e.target.value)}
+                />
                 <Tooltip
                   title="Enter the pack size, e.g., 6 bottles, 12 pcs, 500g pack, etc."
                   arrow
@@ -375,7 +417,14 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
             <div className="form-field">
               <label>Sort Order</label>
               <div className="input-wrapper">
-                <input type="text" placeholder="Ex: 1" />
+                <input
+                  type="text"
+                  placeholder="Ex: 1"
+                  value={formData.sortOrder || ''}
+                  onChange={(e) =>
+                    handleInputChange('sortOrder', e.target.value)
+                  }
+                />
                 <Tooltip
                   title="Specify the display order, e.g., 1 for top, 2 for second, etc."
                   arrow
@@ -390,7 +439,14 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
             <div className="form-field">
               <label>Remaining Shelf Life</label>
               <div className="input-wrapper">
-                <input type="text" placeholder="Enter remaining shelf life" />
+                <input
+                  type="text"
+                  placeholder="Enter remaining shelf life"
+                  value={formData.shelfLife || ''}
+                  onChange={(e) =>
+                    handleInputChange('shelfLife', e.target.value)
+                  }
+                />
                 <button type="button" className="info-button">
                   i
                 </button>
@@ -402,7 +458,14 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
             <div className="form-field">
               <label>Max Order Qty</label>
               <div className="input-wrapper">
-                <input type="text" placeholder="Enter Max Order Qty" />
+                <input
+                  type="text"
+                  placeholder="Enter Max Order Qty"
+                  value={formData.maxOrderQty || ''}
+                  onChange={(e) =>
+                    handleInputChange('maxOrderQty', e.target.value)
+                  }
+                />
                 <Tooltip
                   title="Enter the maximum quantity that can be ordered, e.g., 100 units."
                   arrow
@@ -417,7 +480,14 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
             <div className="form-field">
               <label>Qty Multiplier</label>
               <div className="input-wrapper">
-                <input type="text" placeholder="Ex: 10" />
+                <input
+                  type="text"
+                  placeholder="Ex: 10"
+                  value={formData.qtyMultiplier || ''}
+                  onChange={(e) =>
+                    handleInputChange('qtyMultiplier', e.target.value)
+                  }
+                />
                 <button type="button" className="info-button">
                   i
                 </button>
@@ -429,11 +499,15 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
             <div className="form-field">
               <label>Product Expiry</label>
               <div className="input-wrapper">
-                <input type="text" placeholder="Product expiry period" />
-                <Tooltip
-                  title="Enter the product expiry duration or date, e.g., 6 months or MM/YYYY."
-                  arrow
-                >
+                <input
+                  type="date"
+                  value={formData.expiryDate || ''}
+                  onChange={(e) =>
+                    handleInputChange('expiryDate', e.target.value)
+                  }
+                  min={new Date().toISOString().split('T')[0]}
+                />
+                <Tooltip title="Select the product expiry date" arrow>
                   <button type="button" className="info-button">
                     i
                   </button>
@@ -444,7 +518,14 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
             <div className="form-field">
               <label>Conditions</label>
               <div className="input-wrapper">
-                <input type="text" placeholder="Enter few conditions" />
+                <input
+                  type="text"
+                  placeholder="Enter few conditions"
+                  value={formData.conditions || ''}
+                  onChange={(e) =>
+                    handleInputChange('conditions', e.target.value)
+                  }
+                />
                 <button type="button" className="info-button">
                   i
                 </button>
@@ -466,7 +547,14 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
             <div className="form-field">
               <label>Gross Weight</label>
               <div className="input-wrapper">
-                <input type="text" placeholder="Ex: 1.2 kg" />
+                <input
+                  type="text"
+                  placeholder="Ex: 1.2 kg"
+                  value={formData.grossWeight || ''}
+                  onChange={(e) =>
+                    handleInputChange('grossWeight', e.target.value)
+                  }
+                />
                 <Tooltip
                   title="Enter the total weight including packaging, e.g., 1.2 kg."
                   arrow
@@ -481,7 +569,14 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
             <div className="form-field">
               <label>Net Weight</label>
               <div className="input-wrapper">
-                <input type="text" placeholder="Ex: 1.0 kg" />
+                <input
+                  type="text"
+                  placeholder="Ex: 1.0 kg"
+                  value={formData.netWeight || ''}
+                  onChange={(e) =>
+                    handleInputChange('netWeight', e.target.value)
+                  }
+                />
                 <Tooltip
                   title="Enter the net weight of the product, e.g., 1.0 kg."
                   arrow
@@ -496,7 +591,12 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
             <div className="form-field">
               <label>Volume</label>
               <div className="input-wrapper">
-                <input type="text" placeholder="Ex: 500 ml" />
+                <input
+                  type="text"
+                  placeholder="Ex: 500 ml"
+                  value={formData.volume || ''}
+                  onChange={(e) => handleInputChange('volume', e.target.value)}
+                />
                 <Tooltip
                   title="Enter the product volume, e.g., 500 ml, 1 cubic meter, etc."
                   arrow
@@ -510,6 +610,6 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
           </div>
         </section>
       </div>
-    </>
+    </div>
   );
 };
