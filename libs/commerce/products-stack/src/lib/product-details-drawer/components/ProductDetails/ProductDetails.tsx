@@ -70,6 +70,16 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
     baseUom: productDetails.baseUom || '-',
     packSizeValue: productDetails.packSize?.toString() || '-',
     boxQuantity: '0',
+    maxOrderQty: productDetails?.maxOrderQty,
+    qtyMultiplier: productDetails?.qtyMultiplier,
+    expiryDate: productDetails?.expiryDate || '-',
+    minRemShelfLife:productDetails?.minRemShelfLife ,
+    condition: productDetails?.condition || '-',
+    sortOrder: productDetails?.sortOrder || '-',
+    grossWeight: productDetails?.grossWeight || '-',
+    netWeight: productDetails?.netWeight || '-',
+    volume: productDetails?.volume || '-',
+
     // boxQuantity: productDetails.boxQuantity?.toString() || '-',
     // isFreeProduct: productDetails.isFreeProduct || false
   };
