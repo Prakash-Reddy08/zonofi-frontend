@@ -7,6 +7,7 @@ import {
   globalStyles,
   InputKeyboardType,
   Strings,
+  Tag,
   Text,
   useAddProductContext,
   valueRequired,
@@ -15,7 +16,8 @@ import React from 'react';
 import { TouchableOpacity } from 'react-native';
 import { View } from 'react-native';
 import Icon from 'react-native-easy-icon';
-import { MultiItemInput } from './multi-item-input';
+import { SelectInput } from './select-input';
+import { getBackgroundColor } from '@zonofi/chats-common';
 
 interface ProductEditFormProps {
   onCategoryInputPress: () => void;
@@ -88,9 +90,23 @@ export const ProductEditForm: React.FC<ProductEditFormProps> = ({
         {inputs.map((inputProps) => {
           if (inputProps.key === 'category') {
             return (
-              <MultiItemInput
+              <SelectInput
                 onPress={onCategoryInputPress}
-                inputs={product.category}
+                isEmpty={!product.category.length}
+                placeholderText="Category*"
+                children={product.category.map((item, index) => {
+                  const categoryName =
+                    item?.categoryHeirarchy?.split('-')?.at(-1) || '';
+                  const bg = getBackgroundColor(categoryName);
+                  return (
+                    <Tag
+                      key={index}
+                      text={categoryName}
+                      textColor="#00000099"
+                      backgroundColor={bg}
+                    />
+                  );
+                })}
               />
             );
           }

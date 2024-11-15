@@ -22,7 +22,7 @@ import {
   AddProductScreenEnum,
   useAddProductContext,
 } from './add-product-context';
-import { IDivisionCFA } from '../types';
+import { IDivisionCFA, ProductAssetSubTypeEnum } from '../types';
 
 const defaultProductVariant = {
   name: '',
@@ -210,7 +210,7 @@ export const useAddProductAction = () => {
     await UploadFileToBotApi(
       sellerWorkspaceId || workspaceId,
       file,
-      activity,
+      testActivity,
       onParseSuccess,
       onParseError
     );
@@ -224,7 +224,10 @@ export const useAddProductAction = () => {
         workspaceId: sellerWorkspaceId || workspaceId,
         documentType: 'products',
         mimeType: 'image/jpeg',
-        subType: 'featured',
+        subType:
+          index === 0
+            ? ProductAssetSubTypeEnum.FEATURED
+            : ProductAssetSubTypeEnum.GALLERY,
         // path: 'filename.jpg'
         entityId: item.path?.split('/')?.at(-1)?.split('.')?.[0],
       })
@@ -316,11 +319,11 @@ export const useAddProductAction = () => {
     if (currentScreen === AddProductScreenEnum.PREVIEW_SCREEN) {
       setIsLoading(true);
       defaultProductVariant.sku = product.sku;
-      defaultProductVariant.price = Number(product.price);
+      defaultProductVariant.price = Number(product.price || 0) * 100;
       defaultProductVariant.name = product.title;
       defaultProductVariant.shortName = product.title;
       defaultProductVariant.shortDescription = product.description;
-      defaultProductVariant.MRP = Number(product.price);
+      defaultProductVariant.MRP = Number(product.price || 0) * 100;
       defaultProductVariant.minOrderQty = product.minOrderQty
         ? Number(product.minOrderQty)
         : 1;
@@ -340,7 +343,10 @@ export const useAddProductAction = () => {
         mimeType: img.type,
         sequence: index + 1,
         type: 'IMAGE',
-        subType: '',
+        subType:
+          index === 0
+            ? ProductAssetSubTypeEnum.FEATURED
+            : ProductAssetSubTypeEnum.GALLERY,
         isArchive: 0,
         isNewAsset: 1,
       }));
@@ -359,8 +365,8 @@ export const useAddProductAction = () => {
         .then(() => {
           console.log('s3 response');
           createProduct({
-            workspaceId: sellerWorkspaceId || '',
-            // workspaceId: '6f3c81f1-13a3-4e0f-bfde-a2b71f2636bf',
+            // workspaceId: sellerWorkspaceId || '',
+            workspaceId: '6f3c81f1-13a3-4e0f-bfde-a2b71f2636bf',
             body: {
               ...defaultProductBody,
               productVariants: [defaultProductVariant],

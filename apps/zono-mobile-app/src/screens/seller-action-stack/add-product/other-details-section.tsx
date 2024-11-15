@@ -26,15 +26,18 @@ import {
 import React from 'react';
 import { TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
+import { SelectInput } from './select-input';
 
 interface Props {
   onAssignCfaBtnPress: () => void;
+  onSelectDivisionBtnPress: () => void;
 }
 
 export const OtherDetailsSection: React.FC<Props> = ({
   onAssignCfaBtnPress,
+  onSelectDivisionBtnPress,
 }) => {
-  console.log('other screen')
+  console.log('other screen');
   const { product, setProduct } = useAddProductContext();
   const workspaceId = useAppSelector(getWorkspaceId);
   const [divisionsAPI] = useLazyGetDivisionsQuery();
@@ -53,6 +56,14 @@ export const OtherDetailsSection: React.FC<Props> = ({
 
   const inputs = React.useMemo(() => {
     const items = [
+      [
+        {
+          type: 'text',
+          key: 'division',
+          label: 'Head Division (Division)',
+          keyboardType: InputKeyboardType.NUMBER,
+        },
+      ],
       [
         {
           type: 'text',
@@ -143,25 +154,36 @@ export const OtherDetailsSection: React.FC<Props> = ({
       >
         {inputs.map((itemRow) => (
           <View style={[globalStyles.flexRow, globalStyles.gap16]}>
-            {itemRow.map((inputProps) => (
-              <AnimatedTextInput
-                {...inputProps}
-                value={
-                  product?.[
-                    inputProps.key as keyof Omit<AddProduct, 'category'>
-                  ]
-                }
-                onChangeText={(text) => {
-                  onUpdateProductInfo(inputProps.key, text);
-                }}
-                labelText={globalStyles.ttHovesMedium14.fontFamily}
-                bordercolor={colors['lightTheme'].textSecondary}
-                labeltextColor={colors['lightTheme'].textSecondary}
-                textFontStyle={globalStyles.ttHovesMedium16}
-                checkFocus={false}
-                containerStyle={[globalStyles.flex1]}
-              />
-            ))}
+            {itemRow.map((inputProps) => {
+              if (inputProps.key === 'division') {
+                return (
+                  <SelectInput
+                    onPress={onSelectDivisionBtnPress}
+                    placeholderText="Head Division (Division)"
+                    isEmpty={true}
+                  />
+                );
+              }
+              return (
+                <AnimatedTextInput
+                  {...inputProps}
+                  value={
+                    product?.[
+                      inputProps.key as keyof Omit<AddProduct, 'category'>
+                    ]
+                  }
+                  onChangeText={(text) => {
+                    onUpdateProductInfo(inputProps.key, text);
+                  }}
+                  labelText={globalStyles.ttHovesMedium14.fontFamily}
+                  bordercolor={colors['lightTheme'].textSecondary}
+                  labeltextColor={colors['lightTheme'].textSecondary}
+                  textFontStyle={globalStyles.ttHovesMedium16}
+                  checkFocus={false}
+                  containerStyle={[globalStyles.flex1]}
+                />
+              );
+            })}
           </View>
         ))}
       </View>
