@@ -1419,6 +1419,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
                     !currentChannel?.isLockedCustomer &&
                     currentChannel?.type === 'T'
                   ) {
+                    // Handle T type case
                   } else {
                     setCustomerLockedMsg();
                   }
@@ -1454,7 +1455,9 @@ export const ChatDrawerForCreateCampaign: React.FC<
                 <button onClick={shareOnFacebook}>Share FB</button>
                 <button onClick={shareUrll}>share</button>
                 <button onClick={shareOnFeed}>Feed</button>
-                <a href="https://www.facebook.com/sharer/sharer.php?u=https://app-qa.zono.digital/admin/thread" >Share anchor </a>
+                <a href="https://www.facebook.com/sharer/sharer.php?u=https://app-qa.zono.digital/admin/thread">
+                  Share anchor
+                </a>
               </div>
             </div>
           )

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { campaignConfig } from '../config/campaign';
-import { KebabMenuProps } from '@zonofi/zo-components';
+import { KebabMenuCampaignProps, KebabMenuProps } from '@zonofi/zo-components';
 import { SHARED_SVGS } from '@zonofi/shared';
 
 import {
@@ -40,7 +40,30 @@ export const useCampaingScreen = () => {
     endDate: new Date(moment().format('YYYY-MM-DD')),
   });
 
-  const kebabMenuOptions: KebabMenuProps = {
+  const shareUrll = (campaignId: string) => {
+    const shareUrl = encodeURIComponent(
+      `https://stage.app.zono.money/campaign/lp/${campaignId}?auto-redirect=wa`
+    );
+    if (navigator.share) {
+      navigator
+        .share({
+          url: `https://stage.app.zono.money/campaign/lp/${campaignId}?auto-redirect=wa`,
+          title: 'Sharing Cool things',
+          text: 'Check out my really cool website.',
+        })
+        .then(() => console.log('Shared successfully!'))
+        .catch((error) => console.error('Sharing failed:', error));
+    } else {
+      const facebookShareUrl = `https://www.facebook.com/sharer/sharer.php?u=${shareUrl}`;
+      window.open(
+        facebookShareUrl,
+        '_blank',
+        'width=600,height=400,noopener=yes,noreferrer=yes'
+      );
+    }
+  };
+
+  const kebabMenuOptions: KebabMenuCampaignProps = {
     options: [
       {
         text: 'Edit',
@@ -69,7 +92,9 @@ export const useCampaingScreen = () => {
       },
       {
         text: 'Share',
-        onClick: () => {},
+        onClick: (campaignId: string) => {
+          shareUrll(campaignId);
+        },
         icon: SHARED_SVGS.CheckIcon,
       },
     ],

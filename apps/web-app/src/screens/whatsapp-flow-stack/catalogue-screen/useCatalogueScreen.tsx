@@ -11,7 +11,7 @@ import {
   useAddItemToActiveOrderMutation,
   useEditOrderMutation,
   useGetProductsMutation,
-  useLazyGetCampaignDetailsQuery,
+  useLazyGetCampaignDetailsV2Query,
   useLazyGetConfigDetailsQuery,
   useLazyListCartQuery,
   useLazyPriceListDetailsQuery,
@@ -55,7 +55,7 @@ export const useCatalogueScreen = () => {
 
   const [getConfigAPI, getConfigAPIResponse] = useLazyGetConfigDetailsQuery();
   const [getCampaignDetails, getCampaignDetailsResponse] =
-    useLazyGetCampaignDetailsQuery();
+    useLazyGetCampaignDetailsV2Query();
   const [addToCartAPI, addToCartAPIResponse] =
     useAddItemToActiveOrderMutation();
   const [editOrder, editOrderResponse] = useEditOrderMutation();
@@ -263,10 +263,11 @@ export const useCatalogueScreen = () => {
     if (campaignId) {
       getCampaignDetails({
         workspaceId,
-        campaignId,
         params: {
           customerId,
           sellerWorkspaceId: workspaceId,
+          campaignId,
+          includeProducts: true,
         },
       });
     }
@@ -355,17 +356,19 @@ export const useCatalogueScreen = () => {
       });
       setListData(
         getCampaignDetailsResponse?.data?.data?.productVariants?.map((item) => {
+          let pv = item?.productVariants?.[0];
           return {
-            name: item?.translations?.[0]?.name,
-            productVariantId: item?.productVariantAttribute?.productVariantId,
-            sku: item?.sku,
-            minOrderQty: item?.productVariantAttribute?.minOrderQty,
-            pts: item?.productVariantPrices?.[0]?.price,
+            name: pv?.name,
+            productVariantId: pv?.id,
+            sku: pv?.sku,
+            minOrderQty: pv?.minOrderQty,
+            pts: pv?.price,
             isAddedToCart: false,
             addedQty: null,
             lineInOrder: undefined,
-            promotions: item?.promotions ?? [],
+            promotions: pv?.promotions ?? [],
             discountedPrice: 0,
+            productImage: pv?.assets?.[0]?.redirectUrl || '',
           };
         })
       );
