@@ -27,6 +27,8 @@ export const useBusinessMetrics = ({
     useBusinessSummaryReportMutation();
   const [fetchTotalOutstanding, totalOutstandingResponse] =
     useBusinessSummaryReportMutation();
+  const [fetchTotalPaymentsReceived, totalPaymentsReceivedResponse] =
+    useBusinessSummaryReportMutation();
   const [filtersOpen, setFiltersOpen] = useState(false);
 
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -95,6 +97,11 @@ export const useBusinessMetrics = ({
       fetchTotalOutstanding,
       BusinessMetricsEnum.TOTAL_OUTSTANDING
     );
+    fetchBusinessReportApi(
+      fetchTotalPaymentsReceived,
+      BusinessMetricsEnum.TOTAL_PAYMENTS_RECEIVED
+    );
+
   }, [selectedDate, appliedFiltersData]);
 
   const businesMetricsData = [
@@ -125,6 +132,13 @@ export const useBusinessMetrics = ({
       data: totalOutstandingResponse?.data,
       isLoading: totalOutstandingResponse?.isLoading,
       isError: totalOutstandingResponse?.isError,
+    },
+    {
+      title: 'Total Payments Received',
+      type: BusinessMetricsEnum.TOTAL_OUTSTANDING,
+      data: totalPaymentsReceivedResponse?.data,
+      isLoading: totalPaymentsReceivedResponse?.isLoading,
+      isError: totalPaymentsReceivedResponse?.isError,
     },
   ];
 

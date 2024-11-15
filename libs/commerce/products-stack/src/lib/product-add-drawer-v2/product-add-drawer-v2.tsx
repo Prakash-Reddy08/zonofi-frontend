@@ -12,6 +12,7 @@ import {
   getWorkspaceId,
   getPrincipalWorkspaceDetails,
   useAppSelector,
+  CreateProductRequest,
 } from '@zonofi/seller-rtk-store';
 import { Drawer } from '@mui/material';
 import { ProductForm } from './components/ProductForm/ProductForm';
@@ -92,59 +93,59 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
     try {
       // Create product variant with all fields
       const productVariant = {
-        name: formData.title,
-        sku: formData.sku,
-        sortOrder: Number(formData.sortOrder) || 0,
-        shortName: formData.title,
-        shortDescription: formData.description,
-        taxCategoryCode: formData.taxCategory,
-        hsnCode: formData.hsn,
+        name: formData?.title,
+        sku: formData?.sku,
+        sortOrder: Number(formData?.sortOrder) || 0,
+        shortName: formData?.title,
+        shortDescription: formData?.description,
+        taxCategoryCode: formData?.taxCategory,
+        hsnCode: formData?.hsn,
         baseUom: formData?.baseUom,
-        packSize: Number(formData.packSize),
+        packSize: Number(formData?.packSize),
         minOrderQty: 1, // Default value
-        maxOrderQty: Number(formData.maxOrderQty),
-        qtyMultiplier: Number(formData.qtyMultiplier),
-        grossWeight: Number(formData.grossWeight),
-        netWeight: Number(formData.netWeight),
-        volume: Number(formData.volume),
+        maxOrderQty: Number(formData?.maxOrderQty),
+        qtyMultiplier: Number(formData?.qtyMultiplier),
+        grossWeight: Number(formData?.grossWeight),
+        netWeight: Number(formData?.netWeight),
+        volume: Number(formData?.volume),
         warrentyInformation: '', // Add if needed
-        condition: formData.conditions,
+        condition: formData?.conditions,
         facets: [],
-        MRP: Number(formData.mrp) * 100,
+        MRP: Number(formData?.mrp) * 100,
         PTR: 0, // Add if needed
-        price: Number(formData.price) * 100,
-        upcCode: formData.upc,
+        price: Number(formData?.price) * 100,
+        upcCode: formData?.upc,
         stock: 0, // Add if needed
         ZINS: false, // Add if needed
         listPrice: 0,
         sales: 0, // Add if needed
-        minRemShelfLife: Number(formData.shelfLife),
+        minRemShelfLife: Number(formData?.shelfLife),
 
-        expiryDate: formData.expiryDate
-          ? dayjs(formData.expiryDate).format('YYYY-MM-DD')
+        expiryDate: formData?.expiryDate
+          ? dayjs(formData?.expiryDate).format('YYYY-MM-DD')
           : '',
         manufacturingDate: '', // Add if needed
-        bestBeforeOrAfter: formData.expiryBeforeAfter?.value,
-        bestAfter: formData.period?.value,
-        quantity: Number(formData.boxQty),
+        bestBeforeOrAfter: formData?.expiryBeforeAfter?.value,
+        bestAfter: formData?.period?.value,
+        quantity: Number(formData?.boxQty),
       };
 
       // Create main product payload
-      const createBody = {
-        parentSku: formData.sku,
-        name: formData.title,
+      const createBody: CreateProductRequest = {
+        parentSku: formData?.sku,
+        name: formData?.title,
         productVariants: [productVariant],
         customFields: {},
         productAttributes: [
           {
-            baseUom: formData.uom?.value ?? '0',
-            packSize: Number(formData.packSize),
+            baseUom: formData?.uom?.value ?? '0',
+            packSize: Number(formData?.packSize),
           },
         ],
         divisionCFACodes: [
           {
-            divisionCode: formData.division,
-            // cfaCode: formData.division,
+            divisionCode: formData?.division?.value,
+            cfaCode: formData?.division?.value,
             isActive: true,
           },
         ],
