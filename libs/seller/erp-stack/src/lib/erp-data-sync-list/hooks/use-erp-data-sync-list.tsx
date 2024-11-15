@@ -31,7 +31,7 @@ export const useErpDataSyncList = () => {
 
   const [pageNo, setPageNo] = useState(1);
   const [pageSize, setPageSize] = useState(pagination);
-  const [openConfigModal, setOpenConfigModal] = useState(true);
+  const [openConfigModal, setOpenConfigModal] = useState(false);
 
   const [listErpUploadsAPI, listErpUploadsAPIResponse] =
     useListErpUploadsMutation();
