@@ -52,7 +52,6 @@ import { OrdersCart } from '@zonofi/commerce-cart-stack';
 import _ from 'lodash';
 import { useUpdateNavigateMethodsInStore } from './update-navigate-methods-in-store';
 import { HEADER_TRUE_PATHS } from './header-true-paths';
-import { FavIcon } from '../../favIcon';
 import onboardingRoutes from './routes-split/onboardingRoutes';
 import settingsRoutes from './routes-split/settingsRoutes';
 import miscSellerAppRoutes from './routes-split/miscSellerAppRoutes';
@@ -239,7 +238,6 @@ const AppNavigator: React.FC = () => {
 
   return (
     <>
-      <FavIcon />
       {!isAuthenticated ? (
         <Routes>
           {onboardingRoutes.map((route) => (
