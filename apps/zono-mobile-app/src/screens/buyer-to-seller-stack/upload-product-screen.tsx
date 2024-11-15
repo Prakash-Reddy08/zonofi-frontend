@@ -19,7 +19,10 @@ import {
   ErrorVariants,
   ProductVariantStateData,
   dispatch,
+  getWorkspace,
   showToast,
+  useAppSelector,
+  useBulkUploadMutation,
 } from '@zonofi/seller-rtk-store';
 import DocumentPicker from 'react-native-document-picker';
 import { BuyerToSellerStackNavProps } from '../../navigation';
@@ -48,6 +51,8 @@ export const UploadProductScreen: React.FC<
   const [productVariantsData, setProductVariantsData] = useState<
     ProductVariantStateData[]
   >([]);
+  const [postBulkProducts, bulkProductsResponse] = useBulkUploadMutation();
+  const workspaceDetails = useAppSelector(getWorkspace);
 
   const handleGoBack = () => {
     if (navigation.canGoBack()) {
@@ -75,40 +80,44 @@ export const UploadProductScreen: React.FC<
     return dataArray.map((item, index) => ({
       name: item['Product Name'] || '',
       shortName: item['Product Name'] || '',
-      shortDescription: item['Short Description'] || '',
+      shortDescription: item['Description'] || '',
       sku: item['SKU Code'] || '',
       id: index + 1,
       productId: index + 1,
-      product: {
-        parentSku: item['SKU Code'] || '',
-        enabled: true,
-        id: index + 1,
-        translations: [],
-      },
-      taxCategory: {
-        name: item['Tax Category'] || '',
-        code: item['Tax Category'] || '',
-        isDefault: false,
-        id: index + 1,
-      },
+      taxCategoryCodes: item['Tax Category'] || '',
       packSize: Number(item['Pack Size']) || 1,
       productVariantId: index + 1,
-      minOrderQty: Number(item['Min Order Quantity']) || 1,
-      maxOrderQty: Number(item['Max Order Quantity']) || 1000,
+      minOrderQty: Number(item['Min Order Quantity']) || 0,
+      maxOrderQty: Number(item['Max Order Quantity']) || 0,
       quantity: Number(item['Quantity']) || 1,
       MRP: Number(item['MRP']) || 0,
       PTR: Number(item['Buyer Price']) || 0,
       manufacturingDate: item['Manufacturing Date']
-        ? new Date(item['Manufacturing Date'])
+        ? item['Manufacturing Date']
         : null,
-      expiryDate: item['Expiry Date'] ? new Date(item['Expiry Date']) : null,
-      productVariantPrices: [
-        {
-          price: Number(item['Seller Price']) || 0,
-          id: index + 1,
-        },
-      ],
+      expiryDate: item['Expiry Date'] ? item['Expiry Date'] : null,
+      productVariantPrice: Number(item['Seller Price']) || 0,
       price: Number(item['Seller Price']) || 0,
+      expiryBeforeAfter: item['Expiry Before/After'] || '',
+      expiryPeriod: item['Expiry Period'] || '',
+      baseUnitOfMeasurement: item['Base Unit of Measurement'] || '',
+      quantityMultiplier: Number(item['Quantity Multiplier']) || 1,
+      currentStock: item['Current Stock'] || '',
+      cfaInventory: item['CFA Inventory'] || '',
+      sales: item['Sales'] || '',
+      inventoryDays: item['Inventory Days'] || '',
+      sortOrder: item['Sort Order'] || '',
+      shelfLife: item['Shelf Life'] || '',
+      conditions: item['Conditions'] || '',
+      warrantyInformation: item['Warranty Information'] || '',
+      grossWeight: item['Gross Weight'] || 0,
+      netWeight: item['Net Weight'] || 0,
+      volume: item['Volume'] || 0,
+      cfa: item['CFA'] || '',
+      upcCode: item['UPC Code'] || '',
+      hsnCode: item['HSN Code'] || '',
+      headDivisionCode: item['Head Division Code'] || '',
+      divisionCode: item['Division Code'] || '',
     }));
   };
 
@@ -121,6 +130,7 @@ export const UploadProductScreen: React.FC<
       const file = {
         path: response?.uri,
         type: String(response?.type),
+        name: String(response?.name),
       };
       const fileData = await ReactNativeBlobUtil.fs.readFile(
         response?.uri,
@@ -128,6 +138,7 @@ export const UploadProductScreen: React.FC<
       );
 
       const dataArray = csvToArray(fileData);
+
       const convertedData = CSVDataToProductVariantStateData(dataArray);
       setProductVariantsData(convertedData);
       setMediafile(file);
@@ -143,7 +154,15 @@ export const UploadProductScreen: React.FC<
     }
   };
 
-  const onUploadProductPress = () => {};
+  const onUploadProductPress = () => {
+    postBulkProducts({
+      entity: 'PRODUCT_MASTER',
+      records: [],
+      companyCode: workspaceDetails?.code,
+      fileName: mediafile?.name ?? '',
+      workspaceId: workspaceDetails?.id,
+    });
+  };
 
   return (
     <View
@@ -211,7 +230,7 @@ export const UploadProductScreen: React.FC<
         {productVariantsData?.map((item, index) => {
           return (
             <View key={index}>
-              <ProductListItem item={item} index={index} />
+              <ProductListItem item={item} index={index} isSelected />
             </View>
           );
         })}

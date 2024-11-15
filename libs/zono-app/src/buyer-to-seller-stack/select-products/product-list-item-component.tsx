@@ -1,8 +1,6 @@
 import { TextInput, TouchableOpacity, View, Image } from 'react-native';
 import {
   ProductVariantStateData,
-  getBuyerSelectedIds,
-  useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { colors, globalStyles } from '../../styles';
 import { PNGS, SVGS } from '../../assets';
@@ -16,6 +14,8 @@ interface ProductListItemProps {
   index: number;
   onProductSelectedPress?: (id: number) => void;
   needSelection?: boolean;
+  needGrayscale?: boolean;
+  isSelected: boolean;
 }
 
 export const ProductListItem: React.FC<ProductListItemProps> = ({
@@ -23,15 +23,14 @@ export const ProductListItem: React.FC<ProductListItemProps> = ({
   index,
   onProductSelectedPress,
   needSelection = false,
+  needGrayscale = false,
+  isSelected,
 }) => {
-  const allSelectedProductIds = useAppSelector(getBuyerSelectedIds);
-  const isSelected = allSelectedProductIds?.includes(item?.productVariantId);
-
   return (
     <View style={[globalStyles.mH16, globalStyles.mB8]}>
       <TouchableOpacity
         activeOpacity={0.7}
-        onPress={() => onProductSelectedPress?.(item?.productVariantId)}
+        onPress={() => onProductSelectedPress?.(Number(item?.productVariantId))}
         style={[
           globalStyles.p12,
           globalStyles.borderRd12,
@@ -78,41 +77,51 @@ export const ProductListItem: React.FC<ProductListItemProps> = ({
             { backgroundColor: colors['lightTheme'].white },
           ]}
         >
-          {isSelected ? (
-            <Image
-              //@ts-ignore
-              source={PNGS.Masala}
-              style={[globalStyles.width92, globalStyles.height94]}
-            />
-          ) : (
-            <Grayscale>
+          {needGrayscale ? (
+            isSelected ? (
               <Image
                 //@ts-ignore
                 source={PNGS.Masala}
                 style={[globalStyles.width92, globalStyles.height94]}
               />
-            </Grayscale>
+            ) : (
+              <Grayscale>
+                <Image
+                  //@ts-ignore
+                  source={PNGS.Masala}
+                  style={[globalStyles.width92, globalStyles.height94]}
+                />
+              </Grayscale>
+            )
+          ) : (
+            <Image
+              //@ts-ignore
+              source={PNGS.Masala}
+              style={[globalStyles.width92, globalStyles.height94]}
+            />
           )}
 
-          <View
-            style={[
-              globalStyles.posAbsolute,
-              globalStyles.posLeft0,
-              globalStyles.posTop0,
-            ]}
-          >
-            {isSelected ? (
-              <SVGS.SquareSelected
-                //@ts-ignore
-                style={[globalStyles.posTop1]}
-              />
-            ) : (
-              <SVGS.SquareUnselected
-                //@ts-ignore
-                style={[globalStyles.posTop1]}
-              />
-            )}
-          </View>
+          {needSelection && (
+            <View
+              style={[
+                globalStyles.posAbsolute,
+                globalStyles.posLeft0,
+                globalStyles.posTop0,
+              ]}
+            >
+              {isSelected ? (
+                <SVGS.SquareSelected
+                  //@ts-ignore
+                  style={[globalStyles.posTop1]}
+                />
+              ) : (
+                <SVGS.SquareUnselected
+                  //@ts-ignore
+                  style={[globalStyles.posTop1]}
+                />
+              )}
+            </View>
+          )}
         </View>
         <View style={[globalStyles.mL12, globalStyles.flexColumnJcSpaceBtwn]}>
           <View>
@@ -131,7 +140,7 @@ export const ProductListItem: React.FC<ProductListItemProps> = ({
 
             <View style={[globalStyles.flexRow, globalStyles.mT4]}>
               {[
-                `${Strings.TAX}: ${item?.taxCategory?.code}`,
+                `${Strings.TAX}: ${item?.taxCategoryCodes}`,
                 ` ${Strings.DOT_SEPERATOR_M} `,
                 `${Strings.PACK_SIZE} ${
                   item?.packSize < 9 ? `0${item?.packSize}` : item?.packSize
@@ -194,7 +203,7 @@ export const ProductListItem: React.FC<ProductListItemProps> = ({
                   },
                 ]}
                 onChangeText={(text) => {}}
-                value={String(item?.productVariantPrices[0]?.price)}
+                value={String(item?.productVariantPrice)}
                 placeholder="000"
                 keyboardType={InputKeyboardType.PHONE}
               />
