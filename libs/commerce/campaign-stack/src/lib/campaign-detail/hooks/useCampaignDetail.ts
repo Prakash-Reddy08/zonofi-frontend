@@ -6,7 +6,9 @@ import {
   useAppSelector,
   getEpochRangeWithScreen,
   useLazyGetCampaignDetailsQuery,
-  CampaignActionType
+  CampaignActionType,
+  useLazyGetCampaignCustomersQuery,
+  useGetCampaignProductsMutation
 } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { useEffect, useState } from 'react';
@@ -24,6 +26,7 @@ export const useCampaignDetail = () => {
   const [openCampaignDrawer, setOpenCampaignDrawer]  = useState<boolean>(false)
   const [actionType, setActionType] = useState<CampaignActionType>(CampaignActionType.CREATE_CAMPAIGN)
   const [selectedTab, setSelectedTab] = useState('Products');
+
   const tabs = [
     {
         tabName: 'Customers',
@@ -76,6 +79,6 @@ export const useCampaignDetail = () => {
     setActionType,
     selectedTab, 
     setSelectedTab,
-    tabs
+    tabs,
   };
 };

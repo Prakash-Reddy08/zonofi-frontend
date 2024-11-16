@@ -54,6 +54,7 @@ export type HeaderFeatures =
   | 'msg'
   | 'customComponent'
   | 'allDivisions'
+  | 'add'
   | 'text'
   | 'download'
   | 'scheduler';
@@ -144,6 +145,7 @@ export interface CustomHeaderProps {
   };
   onScheduleOpen?: () => void;
   SiftScreenType?: SiftScreenEnum;
+  onAddAction?: () => void;
 }
 
 export const CustomHeader: React.FC<CustomHeaderProps> = ({
@@ -176,6 +178,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
   onScheduleOpen,
   SiftScreenType,
   customHeading,
+  onAddAction,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -283,6 +286,19 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
           )}
         </View>
       ) : null,
+    },
+    {
+      id: 'add',
+      content: (
+        <img
+          src={SHARED_SVGS.PlusOutline}
+          style={{ cursor: 'pointer' }}
+          alt=""
+          onClick={() => {
+            onAddAction && onAddAction();
+          }}
+        />
+      ),
     },
     {
       id: 'allDivisions',

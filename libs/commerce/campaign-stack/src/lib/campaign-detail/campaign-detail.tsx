@@ -9,6 +9,8 @@ import { CampaignActionType } from '@zonofi/seller-rtk-store';
 import { CampaignAnalytics } from './section/campaign-analytics';
 import { CampaignCustomers } from './section/campaign-customers';
 import { CampaignProducts } from './section/campaign-products';
+import { useCustomersList } from './hooks/useCustomersList';
+import { useProductsList } from './hooks/useProductsList';
 
 export const CampaignDetail = () => {
   const {
@@ -27,6 +29,13 @@ export const CampaignDetail = () => {
     tabs,
   } = useCampaignDetail();
 
+  const { customersData } =
+    useCustomersList();
+
+  const { productsdata } =
+    useProductsList();
+
+    
   return (
     <div className="campaign-detail">
       <CampaignDetailHeader campaginDetails={campaginDetails} />
@@ -53,6 +62,16 @@ export const CampaignDetail = () => {
             selectedTab={selectedTab}
             setSelectedTab={setSelectedTab}
             tabs={tabs}
+            onAddCustomers={() => {
+              setActionType(CampaignActionType.CUSTOMER_EDIT);
+              setOpenCampaignDrawer(true);
+            }}
+            columns={customersData?.columns}
+            pageNo={customersData?.pageNo}
+            pageSize={customersData?.pageSize}
+            setPageNo={customersData?.setPageNo}
+            setPageSize={customersData?.setPageSize}
+            columnData={customersData?.columnData}
           />
         )}
 
@@ -61,12 +80,24 @@ export const CampaignDetail = () => {
             selectedTab={selectedTab}
             setSelectedTab={setSelectedTab}
             tabs={tabs}
+            onAddProducts={() => {
+              setActionType(CampaignActionType.PRODUCT_EDIT);
+              setOpenCampaignDrawer(true);
+            }}
+            columns={productsdata?.columns}
+            pageNo={productsdata?.pageNo}
+            pageSize={productsdata?.pageSize}
+            setPageNo={productsdata?.setPageNo}
+            setPageSize={productsdata?.setPageSize}
+            columnData={productsdata?.columnData}
           />
         )}
       </div>
       <CreateCampaignDrawer
         open={openCampaignDrawer}
         onClose={() => {
+          productsdata?.getProductList();
+          customersData?.getCustomerList();
           setOpenCampaignDrawer(false);
         }}
         actionType={actionType}
