@@ -482,7 +482,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
             product.
           </p>
 
-          <div className="form-row three-columns">
+          <div className="form-row ">
             <div className="form-field">
               <label>Base UoM</label>
               <div className="input-wrapper">
@@ -524,7 +524,8 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                 />
               </div>
             </div>
-
+          </div>
+          <div className="form-row">
             <div className="form-field">
               <label>Box Quantity</label>
               <div className="input-wrapper">
@@ -685,7 +686,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
             product.
           </p>
 
-          <div className="form-row three-columns">
+          <div className="form-row">
             <div className="form-field">
               <label>Gross Weight</label>
               <div className="input-wrapper">
@@ -729,7 +730,8 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                 </Tooltip>
               </div>
             </div>
-
+          </div>
+          <div className="form-row">
             <div className="form-field">
               <label>Volume</label>
               <div className="input-wrapper">
