@@ -29,6 +29,7 @@ interface OtherDetailsProps {
   formData: CompleteProductFormData;
   setFormData: (data: CompleteProductFormData) => void;
   onClose: () => void;
+  isEdit: boolean;
 }
 
 interface DivisionOption {
@@ -49,6 +50,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
   formData,
   setFormData,
   onClose,
+  isEdit,
 }) => {
   // RTK Queries
   const [listDivisionAPI, listDivisionAPIResponse] = useLazyGetDivisionsQuery();
@@ -241,7 +243,6 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                 placeholder="Ex: 27285607"
                 maxLength={8}
               />
-              <div className="character-count">8/8</div>
             </div>
 
             <div className="form-field">
@@ -840,7 +841,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
           onClick={onClose}
         >
           <Check size={18} />
-          Save Changes
+          {isEdit ? 'Update Product' : 'Add Product'}
         </button>
       </div>
     </div>
