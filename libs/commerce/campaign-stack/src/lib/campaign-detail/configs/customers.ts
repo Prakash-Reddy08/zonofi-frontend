@@ -4,6 +4,8 @@ import { SHARED_SVGS } from '@zonofi/shared';
 export const customersList: Record<any, ColumnConfig> = {
   sNo: {
     name: 'S.No',
+    isCheckboxField: true,
+    isComponent: true,
   },
   customerCode: {
     name: 'Customer Code',
