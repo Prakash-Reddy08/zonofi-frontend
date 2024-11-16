@@ -1,4 +1,5 @@
 import {
+  LinearProgress,
   ListItemText,
   MenuItem,
   OutlinedInput,
@@ -9,20 +10,27 @@ import { ColumnMappingDropDown, TextPair } from '@zonofi/seller-components';
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import {
   ListData,
+  getWorkspace,
   getWorkspaceId,
   useAppSelector,
   useGetErpColumnMappingMutation,
+  useUpdateColumnMappingMutation,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { AllInclusiveTable, TableSkeleton } from '@zonofi/shared';
-import { camelCase, startCase } from 'lodash';
-import React, { useEffect, useState } from 'react';
+import { camelCase, isEmpty, isUndefined, startCase } from 'lodash';
+import React, { useEffect, useMemo, useState } from 'react';
 import { ERPDataSyncColumnMappingConfig } from '../hooks/mapping';
 import { useLocation } from 'react-router-dom';
 
-export const Mapping: React.FC = () => {
+interface MappingProps {
+  onMappingComplete: () => any;
+}
+
+export const Mapping: React.FC<MappingProps> = ({ onMappingComplete }) => {
   const location = useLocation();
   const workspaceId = useAppSelector(getWorkspaceId);
+  const workspaceCode = useAppSelector(getWorkspace)?.code;
 
   const [selectedMaster, setSelectedMaster] = useState('Customer Master');
   const [error, setError] = useState(false);
@@ -36,6 +44,8 @@ export const Mapping: React.FC = () => {
 
   const [getErpColumnMappingRequest, getErpColumnMappingResponse] =
     useGetErpColumnMappingMutation();
+  const [updateColumnMappingAPI, updateColumnMappingAPIResponse] =
+    useUpdateColumnMappingMutation();
 
   const columns = useReactTableCell(
     ERPDataSyncColumnMappingConfig,
@@ -143,6 +153,65 @@ export const Mapping: React.FC = () => {
     });
   };
 
+  const mappedValue = useMemo(() => {
+    if (listData?.length !== 0) {
+      return listData?.filter((i) => !isEmpty(i?.selectedFileColumn?.value))
+        ?.length;
+    }
+    return 0;
+  }, [JSON.stringify(listData)]);
+
+  const totalValue = useMemo(() => {
+    if (getErpColumnMappingResponse?.isSuccess) {
+      return getErpColumnMappingResponse?.data?.masterColumnNames?.length;
+    }
+    return 0;
+  }, [getErpColumnMappingResponse]);
+
+  const percentage = useMemo(() => {
+    return Math.round((mappedValue / totalValue) * 100);
+  }, [mappedValue, totalValue]);
+
+  const onSubmit = () => {
+    // Check all required fields mapped
+    let requiredFieldsMapped = true;
+    let temp = [...listData];
+
+    temp = temp?.map((i) => {
+      if (i?.required && !i?.selectedFileColumn) {
+        requiredFieldsMapped = false;
+        return { ...i, error: true };
+      }
+      return {
+        ...i,
+        error: false,
+      };
+    });
+
+    if (!requiredFieldsMapped) {
+      setListData(temp);
+      return;
+    }
+
+    const columnMapping: Record<string, any> = {};
+    listData?.forEach((i) => {
+      if (i?.selectedFileColumn?.value) {
+        columnMapping[i?.masterColumn] = i?.selectedFileColumn?.value;
+      }
+    });
+
+    updateColumnMappingAPI({
+      params: {
+        master: selectedMaster?.toUpperCase()?.replace(' ', '_'),
+        workspaceId,
+      },
+      body: {
+        companyCode: workspaceCode,
+        columnMapping: columnMapping,
+      },
+    });
+  };
+
   useEffect(() => {
     const params = new URLSearchParams(location.search);
     const latestErpId = params.get('id');
@@ -157,9 +226,11 @@ export const Mapping: React.FC = () => {
 
   useEffect(() => {
     if (getErpColumnMappingResponse?.isSuccess) {
+      const response = getErpColumnMappingResponse?.data;
       if (
-        // !getErpColumnMappingResponse?.data?.fileColumnNames ||
-        !getErpColumnMappingResponse?.data?.masterColumnNames
+        // !response?.fileColumnNames ||
+        !response?.masterColumnNames
+        // !response?.columnMapping
         // ||
         // !getErpColumnMappingResponse?.data?.mandatoryColumns ||
         // !getErpColumnMappingResponse?.data?.fileData
@@ -167,11 +238,13 @@ export const Mapping: React.FC = () => {
         setError(true);
         return;
       }
-      const response = getErpColumnMappingResponse?.data;
 
       let tempOptions: any[] = [];
 
-      if (Object?.keys(response?.columnMapping)?.length !== 0) {
+      if (
+        response?.columnMapping &&
+        Object?.keys(response?.columnMapping)?.length !== 0
+      ) {
         tempOptions = [
           ...Object?.keys(response?.columnMapping)?.map(
             //@ts-ignore
@@ -209,7 +282,8 @@ export const Mapping: React.FC = () => {
                 // @ts-ignore
                 value: response?.columnMapping?.[i] || '',
               },
-              type: 'Type: Value - 13 Char',
+              // type: 'Type: Value - 13 Char',
+              type: '',
               required: requiredColumns?.includes(i),
               error: false,
             };
@@ -222,7 +296,11 @@ export const Mapping: React.FC = () => {
     }
   }, [getErpColumnMappingResponse]);
 
-  console.log('rendering mapping');
+  useEffect(() => {
+    if (updateColumnMappingAPIResponse?.isSuccess) {
+      onMappingComplete();
+    }
+  }, [updateColumnMappingAPIResponse]);
 
   return (
     <div className="erp-config-mapping">
@@ -333,6 +411,45 @@ export const Mapping: React.FC = () => {
               data={getData() || []}
               overrideCellWidth={true}
             />
+          </div>
+          <div className="mapping-footer">
+            <div className="mapping-footer-progress">
+              <span className="mapping-progress-text primary-font-regular">{`${mappedValue}/${totalValue} Mapped`}</span>
+              <span className="mapping-progress-text">•</span>
+              <LinearProgress
+                variant="determinate"
+                value={percentage}
+                sx={{
+                  height: '12px',
+                  borderRadius: '30px',
+                  width: '100%',
+                  [`&.MuiLinearProgress-colorPrimary`]: {
+                    backgroundColor: '#F1F2F4',
+                  },
+                  [`& .MuiLinearProgress-bar1Determinate`]: {
+                    borderRadius: 5,
+                    backgroundColor: '#32A7E8',
+                  },
+                }}
+              />
+              <span className="mapping-progress-percentage primary-font-semibold">
+                {percentage}%
+              </span>
+            </div>
+            <div className="mapping-footer-btns primary-font-semibold">
+              <div
+                className={`erp-footer-btn-primary `}
+                onClick={
+                  updateColumnMappingAPIResponse?.isLoading
+                    ? () => {}
+                    : onSubmit
+                }
+              >
+                {updateColumnMappingAPIResponse?.isLoading
+                  ? 'Please wait'
+                  : 'Map Now'}
+              </div>
+            </div>
           </div>
         </>
       )}

@@ -370,6 +370,7 @@ export interface ListErpUploadsResponseRecord {
   failedRecords: string;
   status: ListErpUploadsStatus;
   columnMappingDetails: ColumnMappingDetails;
+  erpSystemCode: string;
 }
 
 export interface ColumnMappingDetails {
@@ -810,7 +811,7 @@ export interface UpdateColumnMappingRequest {
     notMappedFields?: string[];
   };
   params: {
-    erpSyncBatchId: string;
+    erpSyncBatchId?: string;
     workspaceId: string;
     master: string;
   };
