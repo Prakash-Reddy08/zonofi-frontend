@@ -3,6 +3,7 @@ import { getWorkspace, useAppSelector } from '@zonofi/seller-rtk-store';
 import { GetString } from '@zonofi/zo-components';
 import React from 'react';
 import { CampaignDataProps } from '../CreateCampaignsDrawer';
+import _ from 'lodash';
 
 interface MobilePreviewProps {
   campaignData: CampaignDataProps;
@@ -33,9 +34,14 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
             className="campaign-mobile-preview-img"
             style={{ padding: campaignData.uploadFile ? '0px' : '' }}
           >
-            {campaignData.uploadFile ? (
+            {campaignData.uploadFile ||
+            (campaignData.uri && !_.isEmpty(campaignData.uri)) ? (
               <img
-                src={URL.createObjectURL(campaignData.uploadFile)}
+                src={
+                  campaignData.uploadFile
+                    ? URL.createObjectURL(campaignData.uploadFile)
+                    : campaignData.uri
+                }
                 alt="Uploaded"
                 style={{
                   width: '100%',

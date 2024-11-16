@@ -4,16 +4,25 @@ import {
   useAppSelector,
   useCreateCampaignMutation,
   useUpdateCampaignMutation,
-  useLazyGetCampaignDetailsQuery
+  useLazyGetCampaignDetailsQuery,
+  useLazyGetCampaignCustomersQuery,
+  useGetCampaignProductsMutation,
 } from '@zonofi/seller-rtk-store';
 import React, { useEffect, useState } from 'react';
 import { CampaignDataProps } from '../CreateCampaignsDrawer';
 import { useSearchParams } from 'react-router-dom';
+import _ from 'lodash';
 
 const steps = ['Details', 'Products', 'Customers'];
 interface CreareCampaignProps {
   actionType: CampaignActionType;
-  onClose: () => void
+  onClose: () => void;
+}
+
+interface fileData {
+  uri: string;
+  type: string;
+  data: any;
 }
 
 const campaignInitialState: CampaignDataProps = {
@@ -35,60 +44,103 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
   const [currentStep, setCurrentStep] = useState(steps[0]);
   const [createCampaign, createCampaignResponse] = useCreateCampaignMutation();
   const [getCampaign, getCampaignDetailsResponse] =
-  useLazyGetCampaignDetailsQuery();
-
-  const [campaignData, setCampaignData] = useState<CampaignDataProps>(campaignInitialState);
-const [warningModal, setWarningModal] = useState(false);
-const [successModal, setSuccessModal] = useState(false);
-const onCloseActionDrawer = () => {
-  setCurrentStep('Details');
-  onClose && onClose();
-};
-const [params] = useSearchParams();
-
-const onChange = (key: string, val: any) => {
-  setCampaignData((prevState) => {
-    return {
-      ...prevState,
-      [key]: val,
-    };
+    useLazyGetCampaignDetailsQuery();
+  const [openUploadModal, setOpenUploadModal] = useState(false);
+  const [fileUploaded, setFileUploaded] = useState(false);
+  const [campaignData, setCampaignData] =
+    useState<CampaignDataProps>(campaignInitialState);
+  const [warningModal, setWarningModal] = useState(false);
+  const [successModal, setSuccessModal] = useState(false);
+  const [uploadedFileDetails, setUploadedFileDetails] = useState<File>();
+  const [fileData, setFileData] = useState<fileData>({
+    uri: '',
+    type: '',
+    data: '',
   });
-};
+  const [fetchCampaignCustomer, campaignCustomersResponse] =
+    useLazyGetCampaignCustomersQuery();
+  const [fetchCampaignProduct, campaignProductsResponse] =
+    useGetCampaignProductsMutation();
 
-const getCampaignDetails = () => {
-  const campaignId = params?.get('id') || ''
-  getCampaign({
-    workspaceId: workspace.id,
-    campaignId,
-    sellerWorkspaceId: workspace.id,
-  });
-};
+  const getCustomerList = () => {
+    fetchCampaignCustomer({
+      id: params?.get('id') || '',
+      workspaceId: workspace.id,
+      pageNo: 1,
+      pageSize: 100,
+      sellerWorkspaceId: workspace.id,
+    });
+  };
 
+  const onCloseActionDrawer = () => {
+    setCurrentStep('Details');
+    onClose && onClose();
+  };
+  const [params] = useSearchParams();
 
-useEffect(() => {
+  const onChange = (key: string, val: any) => {
+    setCampaignData((prevState) => {
+      return {
+        ...prevState,
+        [key]: val,
+      };
+    });
+  };
+
+  const getCampaignDetails = () => {
+    const campaignId = params?.get('id') || '';
+    getCampaign({
+      workspaceId: workspace.id,
+      campaignId,
+      sellerWorkspaceId: workspace.id,
+    });
+  };
+
+  useEffect(() => {
     if (actionType === CampaignActionType.CAMPAIGN_EDIT) {
-      getCampaignDetails()
+      getCampaignDetails();
+    } else if (actionType === CampaignActionType.CUSTOMER_EDIT) {
+      getCustomerList();
+    } else if (actionType === CampaignActionType.PRODUCT_EDIT) {
+
     }
-},[])
+  }, [actionType]);
 
+  useEffect(() => {
+    const getProductList = () => {
+      fetchCampaignProduct({
+        campaignId: params?.get('id') || '',
+        workspaceId: workspace.id,
+        pageNo: 1,
+        pageSize: 100,
+        sellerWorkspaceId: workspace.id,
+      });
+    };
+  }, []);
 
-useEffect(() => {
-    if (getCampaignDetailsResponse?.data && getCampaignDetailsResponse?.isSuccess) {
-      const data_ = getCampaignDetailsResponse?.data?.data
+  useEffect(() => {
+    if (
+      getCampaignDetailsResponse?.data &&
+      getCampaignDetailsResponse?.isSuccess
+    ) {
+      const data_ = getCampaignDetailsResponse?.data?.data;
+      if (data_?.source && !_.isEmpty(data_?.source)) {
+        setFileUploaded(true);
+      }
       setCampaignData({
-        campaignName:  data_?.campaignName ?? '',
+        campaignName: data_?.campaignName ?? '',
         campaignDescription: data_?.description ?? '',
-        campaignType:  data_.type,
+        campaignType: data_.type,
         productView: data_.productView,
         productsIds: [],
         customersIds: [],
         uri: data_?.source,
+        status: data_?.status,
         fileError: false,
-        publishNow: false
-      })
+        publishNow: false,
+      });
     }
-},[getCampaignDetailsResponse])
-
+  }, [getCampaignDetailsResponse]);
 
   const base64ToFile = (dataURI: string, fileName: string) => {
     const base64String = dataURI.split(',')[1];
@@ -112,18 +164,31 @@ useEffect(() => {
     //@ts-ignore
     formData.append('sendNow', publishedNow);
 
+    if (campaignData?.customersIds && campaignData?.customersIds?.length > 0) {
+    }
     campaignData.customersIds?.forEach((id) => {
       formData.append('customerIds[]', id);
     });
-    campaignData.productsIds?.forEach((id) => {
-      formData.append('productVariants[]', id);
-    });
+
+    if (campaignData?.productsIds && campaignData?.productsIds?.length > 0) {
+      campaignData?.productsIds?.forEach((id) => {
+        formData.append('productVariants[]', id);
+      });
+    }
+
+    if (!(actionType === CampaignActionType.CREATE_CAMPAIGN)) {
+      formData.append('id', params?.get('id') || '');
+    }
 
     const file = base64ToFile(
       campaignData?.uri ?? '',
       campaignData?.uploadFile?.name?.slice(0, 25) ?? 'image.png'
     );
-    formData.append('files', file);
+
+    if (campaignData?.uploadFile) {
+      formData.append('files', file);
+    }
+
 
     await createCampaign({
       workspaceId: workspace.id,
@@ -144,11 +209,19 @@ useEffect(() => {
     setCurrentStep,
     onClickPublish,
     campaignData,
-    warningModal, 
+    warningModal,
     setWarningModal,
     onCloseActionDrawer,
     onChange,
     successModal,
-    setSuccessModal
+    setSuccessModal,
+    openUploadModal,
+    setOpenUploadModal,
+    fileUploaded,
+    setFileUploaded,
+    fileData,
+    setFileData,
+    uploadedFileDetails,
+    setUploadedFileDetails,
   };
 };

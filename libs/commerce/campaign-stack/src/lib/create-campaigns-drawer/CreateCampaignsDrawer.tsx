@@ -3,11 +3,17 @@ import { CampaignHeader } from './sections/header';
 import { Campaign } from './sections/campaign';
 import { CampaignFooter } from './sections/footer';
 import './create-campaign-drawer.scss';
-import { DrawerWrapperNew } from '@zonofi/zo-components';
+import { DrawerWrapperNew, GetString } from '@zonofi/zo-components';
 import { useCreateCampaign } from './hooks/useCreateCampaign';
-import { SuccessModal, WarningModal } from '@zonofi/shared';
+import {
+  globalStyles,
+  Modal,
+  SuccessModal,
+  WarningModal,
+} from '@zonofi/shared';
 import { SHARED_SVGS } from '@zonofi/shared';
-import { CampaignActionType } from '@zonofi/seller-rtk-store';
+import { CampaignActionType, PublishStatus } from '@zonofi/seller-rtk-store';
+import { ImageUploadModalContent } from './views';
 
 interface CreateCampaignDrawerProps {
   open: boolean;
@@ -25,6 +31,7 @@ export interface CampaignDataProps {
   fileError?: boolean;
   uploadFile?: File | undefined;
   publishNow: boolean;
+  status?: PublishStatus;
 }
 
 export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
@@ -44,7 +51,20 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
     onChange,
     successModal,
     setSuccessModal,
+    openUploadModal,
+    setOpenUploadModal,
+    fileUploaded,
+    setFileUploaded,
+    fileData,
+    setFileData,
+    uploadedFileDetails,
+    setUploadedFileDetails,
   } = useCreateCampaign({ onClose, actionType });
+
+  const cancelUpload = () => {
+    setUploadedFileDetails(undefined);
+    setFileUploaded(false);
+  };
 
   return (
     <>
@@ -59,17 +79,22 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
             onClose={() => setWarningModal(true)}
             currentStep={currentStep}
             steps={steps}
+            actionType={actionType}
             onClick={() =>
               setCurrentStep(steps[steps.indexOf(currentStep) - 1])
             }
+            status={campaignData.status}
           />
           <Campaign
             currentStep={currentStep}
             campaignData={campaignData}
             onChange={onChange}
+            fileUploaded={fileUploaded}
+            setFileUploaded={setFileUploaded}
           />
           <CampaignFooter
             campaignData={campaignData}
+            actionType={actionType}
             currentStep={currentStep}
             onClick={() =>
               setCurrentStep(steps[steps.indexOf(currentStep) + 1])
@@ -82,11 +107,51 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
           />
         </div>
       </DrawerWrapperNew>
+      <Modal
+        open={openUploadModal}
+        onClickClose={() => setOpenUploadModal(false)}
+        modalContent={
+          <ImageUploadModalContent
+            setFileUploaded={setFileUploaded}
+            fileUploaded={fileUploaded}
+            setFileData={setFileData}
+            fileData={fileData}
+            cancelUpload={cancelUpload}
+            setOpenUploadModal={setOpenUploadModal}
+            setUploadedFileDetails={setUploadedFileDetails}
+          />
+        }
+        customModalStyle={{
+          width: '48%',
+          height: '65%',
+          borderRadius: 16,
+          minWidth: 480,
+          minHeight: 440,
+          padding: 50,
+          paddingRight: 70,
+          paddingLeft: 70,
+        }}
+        customModalCloseButtonStyle={{
+          color: '#9295A5',
+        }}
+      />
       <WarningModal
         open={warningModal}
         onClose={() => setWarningModal(false)}
-        heading="Discard Creating Campaign"
-        content="All unsaved data will be lost if you discard this campaign"
+        heading={
+          actionType === CampaignActionType.CREATE_CAMPAIGN
+            ? 'Discard Creating Campaign'
+            : actionType === CampaignActionType.CAMPAIGN_EDIT
+            ? 'Discard Campaign Edit'
+            : actionType === CampaignActionType.CUSTOMER_EDIT
+            ? 'Discard Customer Edit'
+            : 'Discard Product Edit'
+        }
+        content={
+          actionType === CampaignActionType.CREATE_CAMPAIGN
+            ? 'All unsaved data will be lost if you discard this campaign'
+            : 'All unsaved changes will be lost'
+        }
         primaryButton={{
           text: 'Discard',
           onPress: () => {
