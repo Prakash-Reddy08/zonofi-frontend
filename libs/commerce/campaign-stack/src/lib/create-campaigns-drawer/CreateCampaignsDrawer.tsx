@@ -101,7 +101,7 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
       />
       <SuccessModal
         open={successModal}
-        onClose={() => onCloseSetSuccessModal}
+        onClose={() => setWarningModal(false)}
         heading={
           campaignData.publishNow === true
             ? 'Campaign Published'
