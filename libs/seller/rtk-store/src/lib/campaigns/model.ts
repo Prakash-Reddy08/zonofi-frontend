@@ -6,7 +6,12 @@ export enum PublishStatus {
   PUBLISHED = 'Published',
   NOT_PUBLISHED = 'Not Published',
 }
-
+export enum CampaignActionType {
+  'CREATE_CAMPAIGN' = 'Create Campaign',
+  'CAMPAIGN_EDIT' = 'Campaign Edit',
+  'CUSTOMER_EDIT' = 'Customer Edit',
+  'PRODUCT_EDIT' = 'Product Edit',
+}
 export interface CreateCampaignRequest {
   workspaceId: string;
   sellerWorkspaceId: string;
@@ -204,6 +209,10 @@ export interface CampaignDetails {
   productCount: number;
   createdDate: string;
   publishedDate: string;
+  description: string;
+  type: string;
+  productView: string;
+  source: string;
   campaignFunnel: {
     deliveredCount: FunnelCount;
     sentCount: FunnelCount;
@@ -290,10 +299,11 @@ export interface CampaignCustomersResponse {
 }
 
 export interface CampaignCustomersRequest {
-  campaignId: string;
+  id: string;
   workspaceId: string;
-  page: number;
+  pageNo: number;
   pageSize: number;
+  sellerWorkspaceId: string;
 };
 
 export interface CampaignProduct {
@@ -336,6 +346,7 @@ export interface CampaignProductsResponse {
 }
 export interface CampaignProductsRequest {
   campaignId: string;
+  sellerWorkspaceId: string;
   workspaceId: string;
   searchKey?: string;
   divisionIds?: string[];

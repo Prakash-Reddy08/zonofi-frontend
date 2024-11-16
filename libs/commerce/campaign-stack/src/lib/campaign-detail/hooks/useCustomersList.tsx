@@ -27,10 +27,11 @@ export const useCustomersList = () => {
 
   const getCustomerList = () => {
     fetchCampaignCustomer({
-      campaignId: params?.get('id') || '',
+      id: params?.get('id') || '',
       workspaceId: workspace.id,
-      page: pageNo,
+      pageNo: pageNo,
       pageSize,
+      sellerWorkspaceId: workspace.id,
     });
   };
 
