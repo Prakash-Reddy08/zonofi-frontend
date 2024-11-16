@@ -5,7 +5,7 @@ import { isEmpty } from 'lodash';
 import { useFooter } from '../hooks/useFooter';
 import { ProductAddDrawer } from '@zonofi/commerce-products-stack';
 import { CustomerAddDrawer } from '@zonofi/commerce-customers-stack';
-import { EditLineData } from '@zonofi/seller-rtk-store';
+import { CampaignActionType, EditLineData } from '@zonofi/seller-rtk-store';
 
 interface CampaignFooterProps {
   campaignData: CampaignDataProps;
@@ -13,6 +13,7 @@ interface CampaignFooterProps {
   onClick: () => void;
   onClickPublish: (publishedNow: boolean) => Promise<void>;
   onChange: (key: string, val: any) => void;
+  actionType: CampaignActionType;
 }
 
 export const CampaignFooter: React.FC<CampaignFooterProps> = ({
@@ -21,8 +22,8 @@ export const CampaignFooter: React.FC<CampaignFooterProps> = ({
   onClick,
   onClickPublish,
   onChange,
+  actionType,
 }) => {
-
   const {
     openAddProductDrawer,
     openAddCustomerDrawer,
@@ -74,35 +75,49 @@ export const CampaignFooter: React.FC<CampaignFooterProps> = ({
     <>
       <div className="create-campaign-drawer-footer">
         {getLeftContent()}
-        <DualButton
-          primary={{
-            text:
-              currentStep === 'Details'
-                ? 'Select Prodcuts'
-                : currentStep === 'Products'
-                ? 'Select Customers'
-                : 'Publish Now',
-            onClick: () =>
-              currentStep === 'Customers' ? onClickPublish(true) : onClick(),
-            disabled: !getPrimaryButtonStatus(),
-            backgroundColor: !getPrimaryButtonStatus() ? '#7EC8F1' : '',
-          }}
-          secondary={
-            currentStep === 'Customers'
-              ? {
-                  text: 'Publish Later',
-                  onClick: () => {
-                    onChange('publishNow', false);
-                    onClickPublish(false);
-                  },
-                  disabled: !getPrimaryButtonStatus(),
-                  fontColor: '#32A7E8',
-                  backgroundColor: 'white',
-                  border: '1px solid #32A7E8',
-                }
-              : undefined
-          }
-        />
+        {actionType === CampaignActionType.CREATE_CAMPAIGN ? (
+          <DualButton
+            primary={{
+              text:
+                currentStep === 'Details'
+                  ? 'Select Prodcuts'
+                  : currentStep === 'Products'
+                  ? 'Select Customers'
+                  : 'Publish Now',
+              onClick: () =>
+                currentStep === 'Customers' ? onClickPublish(true) : onClick(),
+              disabled: !getPrimaryButtonStatus(),
+              backgroundColor: !getPrimaryButtonStatus() ? '#7EC8F1' : '',
+            }}
+            secondary={
+              currentStep === 'Customers'
+                ? {
+                    text: 'Publish Later',
+                    onClick: () => {
+                      onChange('publishNow', false);
+                      onClickPublish(false);
+                    },
+                    disabled: !getPrimaryButtonStatus(),
+                    fontColor: '#32A7E8',
+                    backgroundColor: 'white',
+                    border: '1px solid #32A7E8',
+                  }
+                : undefined
+            }
+          />
+        ) : (
+          <DualButton
+            primary={{
+              text: 'Save',
+              onClick: () => onClickPublish(false),
+              disabled: false,
+              backgroundColor: '#32A7E8',
+              width:'62px',
+              height: '44px'
+            }}
+            
+          />
+        )}
       </div>
       <CustomerAddDrawer
         isOpenDrawer={openAddCustomerDrawer}
