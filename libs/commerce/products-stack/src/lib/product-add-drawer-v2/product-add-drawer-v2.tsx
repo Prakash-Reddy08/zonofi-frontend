@@ -13,6 +13,8 @@ import {
   getPrincipalWorkspaceDetails,
   useAppSelector,
   CreateProductRequest,
+  useGetProductsDetailsMutation,
+  useGetProductsListMutation,
 } from '@zonofi/seller-rtk-store';
 import { Drawer } from '@mui/material';
 import { ProductForm } from './components/ProductForm/ProductForm';
@@ -26,6 +28,7 @@ interface ProductAddDrawerV2Props {
   productDetailsResponse: Product[];
   productDetailsResponseIsLoading: boolean;
   productDetailsDivisionSummary: ProductDivisionSummary | undefined;
+  selectedId: number;
 }
 
 // Add interface for complete form data
@@ -36,6 +39,7 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
   getProducts,
   productDetailsResponse,
   productDetailsResponseIsLoading,
+  selectedId,
 }) => {
   // RTK Queries
   const [createProduct, createProductResponse] =
@@ -200,6 +204,30 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
       getProducts();
     }
   };
+
+  const [getProductDetails, { data, isLoading }] = useGetProductsListMutation();
+  const customerId = selectedPrincipal?.inviteId;
+
+  React.useEffect(() => {
+    if (selectedId) {
+      getProductDetails({
+        workspaceId,
+        body: {
+          includeFacets: true,
+          includeDivisions: true,
+          includeCfas: true,
+          productVariantId: Number(selectedId),
+        },
+        params: {
+          pageNo: 1,
+          pageSize: 10,
+          customerId,
+        },
+      });
+    }
+  }, [selectedId, workspaceId, customerId, getProducts]);
+
+  const productDetails = data?.products?.[0]?.productVariants?.[0] ?? null;
 
   return (
     <Drawer

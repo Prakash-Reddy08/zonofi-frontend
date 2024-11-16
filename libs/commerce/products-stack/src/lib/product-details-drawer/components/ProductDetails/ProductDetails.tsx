@@ -15,11 +15,13 @@ import './ProductDetails.scss';
 interface ProductDetailsProps {
   onClose?: () => void;
   selectedId?: number;
+  onOpenEditDrawer?: () => void;
 }
 
 const ProductDetails: React.FC<ProductDetailsProps> = ({
   onClose,
   selectedId,
+  onOpenEditDrawer,
 }) => {
   const [activeTab, setActiveTab] = useState<'details' | 'images' | 'cfas'>(
     'details'
@@ -73,7 +75,7 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
     maxOrderQty: productDetails?.maxOrderQty,
     qtyMultiplier: productDetails?.qtyMultiplier,
     expiryDate: productDetails?.expiryDate || '-',
-    minRemShelfLife:productDetails?.minRemShelfLife ,
+    minRemShelfLife: productDetails?.minRemShelfLife,
     condition: productDetails?.condition || '-',
     sortOrder: productDetails?.sortOrder || '-',
     grossWeight: productDetails?.grossWeight || '-',
@@ -103,7 +105,10 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
 
         <div className="tab-content">
           {activeTab === 'details' && (
-            <DetailsTab product={transformedProduct} />
+            <DetailsTab
+              product={transformedProduct}
+              onOpenEditDrawer={onOpenEditDrawer}
+            />
           )}
           {activeTab === 'images' && <ImagesTab images={[]} />}
           {activeTab === 'cfas' && <CFAsTab />}

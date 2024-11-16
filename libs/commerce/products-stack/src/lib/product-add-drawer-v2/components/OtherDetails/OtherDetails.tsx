@@ -241,6 +241,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                 placeholder="Ex: 27285607"
                 maxLength={8}
               />
+              <div className="character-count">8/8</div>
             </div>
 
             <div className="form-field">
