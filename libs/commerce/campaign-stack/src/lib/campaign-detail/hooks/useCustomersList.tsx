@@ -146,6 +146,8 @@ export const useCustomersList = () => {
             colors={{
               fill: '#DD360C',
             }}
+            height={20}
+            width={20}
           />
         </div>
       ),
