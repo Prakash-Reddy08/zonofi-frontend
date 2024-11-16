@@ -152,7 +152,14 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
         <div
           className="segment-analysis-card-sub-header"
           style={theme.fontConfig.semiBold}
-          onClick={() => setDrillDown(false)}
+          onClick={() => {
+
+            setDrillDown(false)
+            fetchSegmentAnalysis(
+              segmentDimention,
+              getDrillDownProps()[1],
+            );
+          } }
         >
           <span className="sub-header-span">{selectedDrilldownObj?.name}</span>
           {subHeaderText}

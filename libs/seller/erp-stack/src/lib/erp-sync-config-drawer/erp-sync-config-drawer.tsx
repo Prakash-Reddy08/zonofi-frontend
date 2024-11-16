@@ -1,5 +1,5 @@
 import { Button, Drawer, Tab, Tabs } from '@mui/material';
-import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
+import { CustomSvg, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import React, { useContext } from 'react';
 import { useErpSyncConfigDrawer } from './hooks/use-erp-sync-config-drawer';
 import { Configure } from './views/configure';
@@ -39,11 +39,18 @@ export const ErpSyncConfigDrawer: React.FC<ErpSyncConfigDrawerProps> = ({
           ...theme.fontConfig.semiBold,
         }}
         value={value}
-        disabled={!value}
         label={
           <div className="erp-sync-config-tab">
-            <Icon />
-            <span className=""> {label} </span>
+            <CustomSvg
+              svg={Icon}
+              colors={{ fill: selectedTab === value ? '#33A7E8' : 'initial' }}
+            />
+            <span
+              className=""
+              style={{ color: selectedTab === value ? '#33A7E8' : 'initial' }}
+            >
+              {label}
+            </span>
           </div>
         }
       />
