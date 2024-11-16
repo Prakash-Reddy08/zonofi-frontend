@@ -1,7 +1,7 @@
 import React, { useContext, useEffect, useState } from 'react';
 import './list.scss';
 import { InputText, SHARED_SVGS, Strings, ThemeContext, colors } from '@zonofi/shared';
-import MultiInputDropDwon from './multi-input-drop-down';
+import { MultiInputDropDwon } from './multi-input-drop-down';
 import DatePickers from './date-picker';
 import dayjs from 'dayjs';
 import {
