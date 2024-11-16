@@ -134,7 +134,7 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
                   fontFamily: 'Segeo UI',
                 }}
               >
-                {`${campaignData?.productsIds.length} products  & ${campaignData?.customersIds?.length} customers are added to this campaign`}{' '}
+                {`${campaignData?.productsIds?.length} products  & ${campaignData?.customersIds?.length} customers are added to this campaign`}{' '}
               </p>
             </div>
           ) : (
@@ -171,11 +171,11 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
         }
         primaryButton={{
           text: 'View Campaign',
-          onPress: () => onCloseSetSuccessModal,
+          onPress: () => setSuccessModal(true),
         }}
         cancelButton={{
           text: 'Close',
-          onPress: () => onCloseSetSuccessModal,
+          onPress: () => setSuccessModal(false),
         }}
         headingStyle={{ fontSize: 14, color: '#000000', fontWeight: 600 }}
         contentStyle={{ fontSize: 16, fontWeight: 400, color: '#595959' }}
