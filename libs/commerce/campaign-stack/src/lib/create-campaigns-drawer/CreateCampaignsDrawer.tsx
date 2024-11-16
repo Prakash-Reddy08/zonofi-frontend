@@ -28,6 +28,7 @@ export interface CampaignDataProps {
   productsIds?: string[];
   customersIds?: string[];
   uri?: string;
+  imageUri?: string;
   fileError?: boolean;
   uploadFile?: File | undefined;
   publishNow: boolean;

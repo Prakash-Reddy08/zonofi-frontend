@@ -35,12 +35,12 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
             style={{ padding: campaignData.uploadFile ? '0px' : '' }}
           >
             {campaignData.uploadFile ||
-            (campaignData.uri && !_.isEmpty(campaignData.uri)) ? (
+            (campaignData.imageUri && !_.isEmpty(campaignData.imageUri)) ? (
               <img
                 src={
                   campaignData.uploadFile
                     ? URL.createObjectURL(campaignData.uploadFile)
-                    : campaignData.uri
+                    : campaignData.imageUri
                 }
                 alt="Uploaded"
                 style={{
