@@ -1,5 +1,5 @@
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import { customersList } from '../configs/customers';
+import { productsList } from '../configs/products';
 import {
   getPaginationKey,
   getSearchKey,
@@ -454,7 +454,7 @@ export const useProductsList = () => {
   };
 
   const columns = useReactTableCell(
-    customersList,
+    productsList,
     () => {},
     '',
     () => {},

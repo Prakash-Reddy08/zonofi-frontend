@@ -2,7 +2,7 @@ import { CustomHeader } from '@zonofi/seller-design-system';
 import { GetString } from '@zonofi/zo-components';
 import React, { useState } from 'react';
 import { useProductsList } from '../hooks/useProductsList';
-import { CampaignCustomerList } from '../views/campaign-customer-list';
+import { CampaignProductList } from '../views/campaign-product-list';
 import { CustomSvg, SHARED_SVGS, globalStyles } from '@zonofi/shared';
 
 interface CampaignProductsProps {
@@ -78,7 +78,7 @@ export const CampaignProducts: React.FC<CampaignProductsProps> = ({
         }}
         search={{}}
       />
-      <CampaignCustomerList columns={columns} columnData={columnData} />
+      <CampaignProductList columns={columns} columnData={columnData} />
     </div>
   );
 };
