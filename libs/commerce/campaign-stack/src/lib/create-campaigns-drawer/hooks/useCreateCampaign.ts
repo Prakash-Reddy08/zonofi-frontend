@@ -73,6 +73,16 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
     });
   };
 
+  const getProductList = () => {
+    fetchCampaignProduct({
+      campaignId: params?.get('id') || '',
+      workspaceId: workspace.id,
+      pageNo: 1,
+      pageSize: 100,
+      sellerWorkspaceId: workspace.id,
+    });
+  };
+
   const onCloseActionDrawer = () => {
     setCurrentStep('Details');
     onClose && onClose();
@@ -103,21 +113,9 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
     } else if (actionType === CampaignActionType.CUSTOMER_EDIT) {
       getCustomerList();
     } else if (actionType === CampaignActionType.PRODUCT_EDIT) {
-
+      getProductList()
     }
   }, [actionType]);
-
-  useEffect(() => {
-    const getProductList = () => {
-      fetchCampaignProduct({
-        campaignId: params?.get('id') || '',
-        workspaceId: workspace.id,
-        pageNo: 1,
-        pageSize: 100,
-        sellerWorkspaceId: workspace.id,
-      });
-    };
-  }, []);
 
   useEffect(() => {
     if (
