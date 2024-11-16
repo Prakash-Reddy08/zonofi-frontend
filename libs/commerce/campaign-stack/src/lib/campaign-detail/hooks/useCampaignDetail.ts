@@ -8,6 +8,7 @@ import {
   useLazyGetCampaignDetailsQuery,
   CampaignActionType
 } from '@zonofi/seller-rtk-store';
+import { SHARED_SVGS } from '@zonofi/shared';
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 
@@ -22,6 +23,18 @@ export const useCampaignDetail = () => {
     useLazyGetCampaignDetailsQuery();
   const [openCampaignDrawer, setOpenCampaignDrawer]  = useState<boolean>(false)
   const [actionType, setActionType] = useState<CampaignActionType>(CampaignActionType.CREATE_CAMPAIGN)
+  const [selectedTab, setSelectedTab] = useState('Products');
+  const tabs = [
+    {
+        tabName: 'Customers',
+        tabIcon: SHARED_SVGS.CustomersIcon,
+      },
+    {
+      tabName: 'Products',
+      tabIcon: SHARED_SVGS.ProductIcon,
+    },
+  ];
+
 
   const setDateSelectionRange = (val: { startDate: Date; endDate: Date }) => {
     dispatch(
@@ -60,6 +73,9 @@ export const useCampaignDetail = () => {
     openCampaignDrawer, 
     setOpenCampaignDrawer,
     actionType, 
-    setActionType
+    setActionType,
+    selectedTab, 
+    setSelectedTab,
+    tabs
   };
 };

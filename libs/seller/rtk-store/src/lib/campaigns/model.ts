@@ -291,7 +291,7 @@ export interface CampaignProduct {
   total: number;
   startRecord: number;
   endRecord: number;
-  products: Product;
+  products: Product[];
   categoryCodes: {
     categoryName: string;
     categoryCode: string;
@@ -316,7 +316,6 @@ export interface CampaignProduct {
     isDefault: boolean;
   }[];
   status: string;
-
   statusCode: number;
 }
 
@@ -332,4 +331,6 @@ export interface CampaignProductsRequest {
   searchKey?: string;
   divisionIds?: string[];
   categoryCodes?: string[];
+  pageNo: number;
+  pageSize: number;
 }
