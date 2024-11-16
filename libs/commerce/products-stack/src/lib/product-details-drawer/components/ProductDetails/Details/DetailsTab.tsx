@@ -29,9 +29,13 @@ interface Product {
 }
 interface DetailsTabProps {
   product: Product;
+  onOpenEditDrawer?: () => void;
 }
 
-const DetailsTab: React.FC<DetailsTabProps> = ({ product }) => {
+const DetailsTab: React.FC<DetailsTabProps> = ({
+  product,
+  onOpenEditDrawer,
+}) => {
   return (
     <div className="details-tab">
       <div className="handle-scroll">
@@ -123,13 +127,14 @@ const DetailsTab: React.FC<DetailsTabProps> = ({ product }) => {
           </div>
         </section>
       </div>
-      <hr className="product-hr" />
-      <button className="edit-button">
-        <span className="edit-icon">
-          <img src={SHARED_SVGS?.EditIcon} alt="editIcon" />
-        </span>
-        Edit Product Details
-      </button>
+      <div className="edit-button-container">
+        <button className="edit-button" onClick={onOpenEditDrawer}>
+          <span className="edit-icon">
+            <img src={SHARED_SVGS?.EditIcon} alt="editIcon" />
+          </span>
+          Edit Product Details
+        </button>
+      </div>
     </div>
   );
 };

@@ -21,6 +21,7 @@ interface ProductFormProps {
   isLoading: boolean;
   existingProduct?: Product;
   isLoadingProduct: boolean;
+  isEdit: boolean;
 }
 
 export const ProductForm: React.FC<ProductFormProps> = ({
@@ -31,6 +32,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
   isLoading,
   existingProduct,
   isLoadingProduct,
+  isEdit,
 }) => {
   const [isOtherDetailsOpen, setIsOtherDetailsOpen] = useState(false);
   const [listCategoriesAPI, listCategoriesAPIResponse] =
@@ -228,7 +230,11 @@ export const ProductForm: React.FC<ProductFormProps> = ({
             disabled={isLoading}
           >
             <Check size={18} />
-            {isLoading ? 'Adding...' : 'Add Product'}
+            {isLoading
+              ? 'Adding...'
+              : isEdit
+              ? 'Update Product'
+              : 'Add Product'}
           </button>
         </div>
       </form>
@@ -238,6 +244,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
       formData={formData}
       setFormData={setFormData}
       onClose={() => setIsOtherDetailsOpen(false)}
+      isEdit={isEdit}
     />
   );
 };

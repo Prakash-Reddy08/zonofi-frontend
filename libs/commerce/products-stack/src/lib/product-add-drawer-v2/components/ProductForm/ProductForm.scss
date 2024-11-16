@@ -137,6 +137,7 @@ justify-content: flex-start;
       font-size: 0.875rem;
       transition: border-color 0.2s;
       box-sizing: border-box;
+      font-family: $font-family;
 
       &:focus {
         outline: none;

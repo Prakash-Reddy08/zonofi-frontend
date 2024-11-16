@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import {
   GripVertical,
   MoreVertical,
@@ -11,6 +11,13 @@ import {
 } from 'lucide-react';
 import './ImagesTab.scss';
 import noProductImage from './no-product-image.png';
+import {
+  getWorkspaceId,
+  useUploadWorkspaceDocumentsMutation,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
+import { UploadToS3, FileUploadOutput } from '@zonofi/common';
+import { getDocumentAsync } from '@zonofi/shared';
 
 interface ProductImagesProps {
   images: any[];
@@ -27,7 +34,6 @@ interface MediaItem {
 }
 
 const ImagesTab: React.FC<ProductImagesProps> = ({ images }) => {
-  let dummyImages = [];
   const [isDropdownOpen, setIsDropdownOpen] = React.useState(false);
   const [showEmptyState, setShowEmptyState] = React.useState(true);
 
@@ -87,6 +93,8 @@ const ImagesTab: React.FC<ProductImagesProps> = ({ images }) => {
 
   const [activeMenu, setActiveMenu] = React.useState<string | null>(null);
   const [showAddMediaMenu, setShowAddMediaMenu] = React.useState(false);
+  const [file, setFile] = useState<FileUploadOutput>();
+  const [isUploading, setIsUploading] = useState(false);
 
   const handleMenuClick = (id: string, e: React.MouseEvent) => {
     e.stopPropagation();
@@ -102,6 +110,61 @@ const ImagesTab: React.FC<ProductImagesProps> = ({ images }) => {
     document.addEventListener('click', handleClickOutside);
     return () => document.removeEventListener('click', handleClickOutside);
   }, []);
+  const workspaceId = useAppSelector(getWorkspaceId);
+
+  const [getPresignedUrl, getPresignedUrlRespnse] =
+    useUploadWorkspaceDocumentsMutation();
+
+  const handleFileSelect = async () => {
+    const result = await getDocumentAsync({
+      type: 'image/*',
+      multiple: true,
+    });
+
+    if (result && result.type === 'success' && result.output) {
+      setIsUploading(true);
+      const imageFile = result.output[0]; // Handle first file for now
+      setFile(imageFile);
+
+      getPresignedUrl({
+        documentType: 'products',
+        mimeType: imageFile.file.type,
+        subType: 'featured',
+        entityId: imageFile.file.name,
+        workspaceId: workspaceId,
+      });
+    }
+  };
+
+  const handleUploadClick = () => {
+    handleFileSelect();
+  };
+
+  const onUploadFile = async (presignedUrl: string) => {
+    if (!file) return;
+
+    const uploadFile = {
+      type: file.file.type,
+      uri: file.uri,
+    };
+
+    try {
+      //@ts-ignore
+      await UploadToS3(presignedUrl, uploadFile);
+      // Handle successful upload (e.g., refresh image list)
+    } catch (error) {
+      console.error('Upload failed:', error);
+    } finally {
+      setIsUploading(false);
+    }
+  };
+
+  React.useEffect(() => {
+    if (getPresignedUrlRespnse.isSuccess && getPresignedUrlRespnse.data) {
+      const { presignedUrl } = getPresignedUrlRespnse.data;
+      onUploadFile(presignedUrl);
+    }
+  }, [getPresignedUrlRespnse]);
 
   const emptyStateRender = () => {
     return (
@@ -121,7 +184,7 @@ const ImagesTab: React.FC<ProductImagesProps> = ({ images }) => {
           <button
             className="add-image-btn"
             onClick={() => {
-              setShowEmptyState(false);
+              // setShowEmptyState(false);
               setIsDropdownOpen(!isDropdownOpen);
             }}
           >
@@ -131,7 +194,7 @@ const ImagesTab: React.FC<ProductImagesProps> = ({ images }) => {
 
           {isDropdownOpen && (
             <div className="dropdown-menu">
-              <button className="menu-item">
+              <button className="menu-item" onClick={handleUploadClick}>
                 <Upload size={18} />
                 Upload Image
               </button>
@@ -235,7 +298,7 @@ const ImagesTab: React.FC<ProductImagesProps> = ({ images }) => {
                 className="add-media-dropdown"
                 onClick={(e) => e.stopPropagation()}
               >
-                <button className="menu-item">
+                <button className="menu-item" onClick={handleUploadClick}>
                   <Upload size={16} />
                   Upload Image
                 </button>
