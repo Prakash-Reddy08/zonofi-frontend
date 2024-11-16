@@ -331,6 +331,6 @@ export interface CampaignProductsRequest {
   searchKey?: string;
   divisionIds?: string[];
   categoryCodes?: string[];
-  pageNo: number;
-  pageSize: number;
+  pageNo?: number;
+  pageSize?: number;
 }

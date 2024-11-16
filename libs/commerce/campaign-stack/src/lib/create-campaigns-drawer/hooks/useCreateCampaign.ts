@@ -68,7 +68,7 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
       id: params?.get('id') || '',
       workspaceId: workspace.id,
       pageNo: 1,
-      pageSize: 100,
+      pageSize: 2000,
       sellerWorkspaceId: workspace.id,
     });
   };
@@ -77,8 +77,6 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
     fetchCampaignProduct({
       campaignId: params?.get('id') || '',
       workspaceId: workspace.id,
-      pageNo: 1,
-      pageSize: 100,
       sellerWorkspaceId: workspace.id,
     });
   };
@@ -113,9 +111,21 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
     } else if (actionType === CampaignActionType.CUSTOMER_EDIT) {
       getCustomerList();
     } else if (actionType === CampaignActionType.PRODUCT_EDIT) {
-      getProductList()
+      getProductList();
     }
   }, [actionType]);
+
+  useEffect(() => {
+    if (
+      campaignProductsResponse?.data?.data?.products &&
+      campaignProductsResponse?.isSuccess
+    ) {
+      const productsIds = campaignProductsResponse?.data?.data?.products?.map(
+        (x) => x?.productVariants?.[0]?.id?.toString()
+      );
+      setCampaignData({ ...campaignData, productsIds });
+    }
+  }, [campaignProductsResponse]);
 
   useEffect(() => {
     if (
@@ -140,6 +150,25 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
       });
     }
   }, [getCampaignDetailsResponse]);
+
+  useEffect(() => {
+    if (
+      campaignCustomersResponse?.data?.data?.customers &&
+      campaignCustomersResponse?.isSuccess
+    ) {
+      const customersIds =
+        campaignCustomersResponse?.data?.data?.customers?.map(
+          (x) => x?.inviteId
+        );
+      setCampaignData({ ...campaignData, customersIds });
+    }
+  }, [campaignCustomersResponse]);
+
+  useEffect(() => {
+    if (!openUploadModal) {
+      setCampaignData(campaignInitialState);
+    }
+  }, [openUploadModal]);
 
   const base64ToFile = (dataURI: string, fileName: string) => {
     const base64String = dataURI.split(',')[1];
@@ -179,16 +208,14 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
       formData.append('id', params?.get('id') || '');
     }
 
-
     if (campaignData?.uploadFile) {
       const file = base64ToFile(
         campaignData?.uri ?? '',
         campaignData?.uploadFile?.name?.slice(0, 25) ?? 'image.png'
       );
-  
+
       formData.append('files', file);
     }
-
 
     await createCampaign({
       workspaceId: workspace.id,
