@@ -15,7 +15,10 @@ import moment from 'moment';
 import { GetStatus, GetString, KebabMenu } from '@zonofi/zo-components';
 import { EmptyView } from '@zonofi/commerce-design-system';
 import { useNavigate } from 'react-router-dom';
-import { ListInputItemOptions } from '@zonofi/seller-rtk-store';
+import {
+  ListInputItemOptions,
+  CampaignActionType,
+} from '@zonofi/seller-rtk-store';
 export const CampaignScreen: React.FC<{}> = () => {
   const { theme } = useContext(ThemeContext);
   const navigate = useNavigate();
@@ -59,7 +62,7 @@ export const CampaignScreen: React.FC<{}> = () => {
                 )
               }
             />
-            
+
             <CustomEllipsis
               content={item.description}
               maxLength={50}
@@ -200,6 +203,7 @@ export const CampaignScreen: React.FC<{}> = () => {
           setOpenDrawer(false);
           getAllCampaignList();
         }}
+        actionType={CampaignActionType.CREATE_CAMPAIGN}
       />
     </>
   );

@@ -5,7 +5,7 @@ import { useCustomersList } from '../hooks/useCustomersList';
 import { CampaignCustomerList } from '../views/campaign-customer-list';
 import { CustomSvg, SHARED_SVGS, globalStyles } from '@zonofi/shared';
 
-export const CustomerProductList: React.FC = () => {
+export const CampaignCustomers: React.FC = () => {
   const tabs = [
     {
       tabName: 'Customers',
@@ -17,14 +17,20 @@ export const CustomerProductList: React.FC = () => {
     },
   ];
   const [selectedTab, setSelectedTab] = useState('Customers');
-  const { columns, pageNo, pageSize, setPageNo, setPageSize } =
+  const { columns, pageNo, pageSize, setPageNo, setPageSize, columnData } =
     useCustomersList();
 
   const customHeading = () => {
     return (
       <div style={{ display: 'flex' }}>
         {tabs.map((tab) => (
-          <div style={{ display: 'flex', alignItems: 'center', ...globalStyles.pL16 }}>
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              ...globalStyles.pL16,
+            }}
+          >
             <CustomSvg
               svg={tab.tabIcon}
               height={16}
@@ -53,7 +59,6 @@ export const CustomerProductList: React.FC = () => {
 
   return (
     <div className="customer-products-list">
-
       <CustomHeader
         left={['heading']}
         right={['search', 'break', 'pagination']}
@@ -71,7 +76,7 @@ export const CustomerProductList: React.FC = () => {
         }}
         search={{}}
       />
-      <CampaignCustomerList columns={columns} columnData={[]} />
+      <CampaignCustomerList columns={columns} columnData={columnData} />
     </div>
   );
 };

@@ -11,7 +11,7 @@ interface CampaignFooterProps {
   campaignData: CampaignDataProps;
   currentStep: string;
   onClick: () => void;
-  onClickPublish: (publishedNow:string) => void;
+  onClickPublish: (publishedNow: boolean) => Promise<void>;
   onChange: (key: string, val: any) => void;
 }
 
@@ -46,12 +46,12 @@ export const CampaignFooter: React.FC<CampaignFooterProps> = ({
           />
         ) : (
           <GetString
-            text={`${campaignData.productsIds.length} Products Selected`}
+            text={`${campaignData?.productsIds?.length} Products Selected`}
             fontStyle="semibold"
           />
         );
       case 'Customers':
-        return isEmpty(campaignData.customersIds) ? (
+        return isEmpty(campaignData?.customersIds) ? (
           <GetString
             text={'Create New Customer'}
             fontSize="16px"
@@ -64,7 +64,7 @@ export const CampaignFooter: React.FC<CampaignFooterProps> = ({
           />
         ) : (
           <GetString
-            text={`${campaignData.customersIds.length} Customers Selected`}
+            text={`${campaignData?.customersIds?.length} Customers Selected`}
             fontStyle="semibold"
           />
         );
@@ -83,7 +83,7 @@ export const CampaignFooter: React.FC<CampaignFooterProps> = ({
                 ? 'Select Customers'
                 : 'Publish Now',
             onClick: () =>
-              currentStep === 'Customers' ? onClickPublish('1') : onClick(),
+              currentStep === 'Customers' ? onClickPublish(true) : onClick(),
             disabled: !getPrimaryButtonStatus(),
             backgroundColor: !getPrimaryButtonStatus() ? '#7EC8F1' : '',
           }}
@@ -92,8 +92,8 @@ export const CampaignFooter: React.FC<CampaignFooterProps> = ({
               ? {
                   text: 'Publish Later',
                   onClick: () => {
-                    onChange('publishNow', '0');
-                    onClickPublish('0');
+                    onChange('publishNow', false);
+                    onClickPublish(false);
                   },
                   disabled: !getPrimaryButtonStatus(),
                   fontColor: '#32A7E8',
