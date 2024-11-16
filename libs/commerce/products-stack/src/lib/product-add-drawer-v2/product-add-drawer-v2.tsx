@@ -64,7 +64,7 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
     hsn: '',
     upc: '',
     headDivision: { value: '', label: '' },
-    division: { value: '', label: '' },
+    division: '',
 
     // Pricing and tax
     mrp: '',
@@ -132,7 +132,11 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
         bestBeforeOrAfter: formData?.expiryBeforeAfter?.value,
         bestAfter: formData?.period?.value,
         quantity: Number(formData?.boxQty),
+        id: undefined,
       };
+      if (isOpenDrawer?.type === 'edit') {
+        productVariant.id = selectedId;
+      }
 
       // Create main product payload
       const createBody: CreateProductRequest = {
@@ -147,11 +151,11 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
           },
         ],
         divisionCFACodes: [
-          {
-            divisionCode: formData.division.value,
-            cfaCode: formData.division.value,
-            isActive: true,
-          },
+          // {
+          //   divisionCode: formData.division,
+          //   // cfaCode: formData.division,
+          //   isActive: true,
+          // },
         ],
       };
 
@@ -228,10 +232,10 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
   }, [selectedId, workspaceId, customerId, getProducts]);
 
   const productDetails = data?.products?.[0]?.productVariants?.[0] ?? null;
-
+  console.log('productDetails', productDetails);
   // Add useEffect to set form data when productDetails is available
   React.useEffect(() => {
-    if (productDetails) {
+    if (productDetails && isOpenDrawer?.type === 'edit') {
       setFormData({
         // Basic details
         title: productDetails.name || '',
@@ -244,7 +248,7 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
         categories:
           productDetails.categories?.map((cat) => cat.categoryId.toString()) ||
           [],
-
+        cfas: productDetails.cfas || [],
         // Organize product
         hsn: productDetails.hsnCode || '',
         upc: productDetails.upcCode || '',
@@ -254,12 +258,9 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
               label: productDetails.division[0].headDivision?.name || '',
             }
           : { value: '', label: '' },
-        division: productDetails.division?.[0]
-          ? {
-              value: productDetails.division[0].divisionCode || '',
-              label: productDetails.division[0].name || '',
-            }
-          : { value: '', label: '' },
+        division: productDetails.division?.[0]?.divisionCode
+          ? productDetails?.division[0]?.divisionCode
+          : '',
 
         // Pricing and tax
         mrp: productDetails.MRP ? (productDetails.MRP / 100).toString() : '',

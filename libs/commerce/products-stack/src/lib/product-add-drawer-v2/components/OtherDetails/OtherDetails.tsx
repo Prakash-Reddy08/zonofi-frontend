@@ -370,83 +370,84 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
             </div>
           </div>
 
-          <div className="form-field">
-            <label>Select CFAs</label>
-            <FormControl fullWidth>
-              <Select
-                multiple
-                value={formData.cfas?.map((cfa) => cfa.id) || []}
-                onChange={(event) => {
-                  const selectedIds = event.target.value as string[];
-                  const selectedCfas = cfaSearchAPIResponse?.data?.cfas
-                    ?.filter((cfa) => selectedIds.includes(cfa.id))
-                    .map((cfa) => ({ ...cfa, minOrderQty: 1 }));
+          {!isEdit && (
+            <div className="form-field">
+              <label>Select CFAs</label>
+              <FormControl fullWidth>
+                <Select
+                  multiple
+                  value={formData.cfas?.map((cfa) => cfa.id) || []}
+                  onChange={(event) => {
+                    const selectedIds = event.target.value as string[];
+                    const selectedCfas = cfaSearchAPIResponse?.data?.cfas
+                      ?.filter((cfa) => selectedIds.includes(cfa.id))
+                      .map((cfa) => ({ ...cfa, minOrderQty: 1 }));
 
-                  setFormData({
-                    ...formData,
-                    cfas: selectedCfas || [],
-                  });
-                }}
-                renderValue={(selected) => (
-                  <div
-                    style={{ display: 'flex', flexWrap: 'wrap', gap: '5px' }}
-                  >
-                    {formData.cfas?.map((cfa) => (
-                      <Chip
-                        key={cfa.id}
-                        label={cfa.supplierName}
-                        size="small"
-                        onDelete={() => onDeleteCfa(cfa.id)}
-                        style={{ margin: '2px' }}
-                      />
-                    ))}
-                  </div>
-                )}
-                sx={{
-                  height: 'auto',
-                  minHeight: '40px',
-                  '& .MuiSelect-select': {
-                    padding: '8px',
-                    color: 'black',
-                    fontSize: '14px',
-                    fontFamily: 'Segoe-UI',
-                  },
-                  '& .MuiOutlinedInput-notchedOutline': {
-                    borderColor: '#e5e7eb',
-                  },
-                }}
-                MenuProps={{
-                  PaperProps: {
-                    style: {
-                      maxHeight: 400,
-                    },
-                  },
-                }}
-              >
-                {cfaSearchAPIResponse?.data?.cfas?.map((cfa) => (
-                  <MenuItem
-                    key={cfa.id}
-                    value={cfa.id}
-                    style={{
+                    setFormData({
+                      ...formData,
+                      cfas: selectedCfas || [],
+                    });
+                  }}
+                  renderValue={(selected) => (
+                    <div
+                      style={{ display: 'flex', flexWrap: 'wrap', gap: '5px' }}
+                    >
+                      {formData.cfas?.map((cfa) => (
+                        <Chip
+                          key={cfa.id}
+                          label={cfa.supplierName}
+                          size="small"
+                          onDelete={() => onDeleteCfa(cfa.id)}
+                          style={{ margin: '2px' }}
+                        />
+                      ))}
+                    </div>
+                  )}
+                  sx={{
+                    height: 'auto',
+                    minHeight: '40px',
+                    '& .MuiSelect-select': {
+                      padding: '8px',
+                      color: 'black',
                       fontSize: '14px',
-                      color: '#414854',
-                      textTransform: 'capitalize',
-                      padding: '8px 16px',
-                    }}
-                  >
-                    <Checkbox
-                      checked={formData.cfas?.some(
-                        (selected) => selected.id === cfa.id
-                      )}
-                      style={{ padding: '4px' }}
-                    />
-                    {cfa.supplierName}
-                  </MenuItem>
-                ))}
-              </Select>
-            </FormControl>
-          </div>
-
+                      fontFamily: 'Segoe-UI',
+                    },
+                    '& .MuiOutlinedInput-notchedOutline': {
+                      borderColor: '#e5e7eb',
+                    },
+                  }}
+                  MenuProps={{
+                    PaperProps: {
+                      style: {
+                        maxHeight: 400,
+                      },
+                    },
+                  }}
+                >
+                  {cfaSearchAPIResponse?.data?.cfas?.map((cfa) => (
+                    <MenuItem
+                      key={cfa.id}
+                      value={cfa.id}
+                      style={{
+                        fontSize: '14px',
+                        color: '#414854',
+                        textTransform: 'capitalize',
+                        padding: '8px 16px',
+                      }}
+                    >
+                      <Checkbox
+                        checked={formData.cfas?.some(
+                          (selected) => selected.id === cfa.id
+                        )}
+                        style={{ padding: '4px' }}
+                      />
+                      {cfa.supplierName}
+                    </MenuItem>
+                  ))}
+                </Select>
+              </FormControl>
+            </div>
+          )}
           {/* {formData.cfas && formData.cfas.length > 0 && (
             <div className="moq-inputs" style={{ marginTop: '10px' }}>
               {formData.cfas.map((cfa) => (
