@@ -122,15 +122,16 @@ export const campaginsApi = Api.injectEndpoints({
       },
     }),
      
-  getCampaignProducts: builder.query<
+  getCampaignProducts: builder.mutation<
     CampaignProductsResponse,
     CampaignProductsRequest
   >({
-    query({ workspaceId, ...params }) {
+    query({ workspaceId, sellerWorkspaceId, ...body }) {
       return {
         url: `/hub/commerce-v2/campaigns/products/${workspaceId}`,
         method: 'GET',
-        params: params,
+        params: {sellerWorkspaceId},
+        body: body
       };
     },
   }),
@@ -146,5 +147,5 @@ export const {
   useSendChannelCampaignMutation,
   useLazyGetCampaignDetailsQuery,
   useLazyGetCampaignCustomersQuery,
-  useLazyGetCampaignProductsQuery,
+  useGetCampaignProductsMutation,
 } = campaginsApi;

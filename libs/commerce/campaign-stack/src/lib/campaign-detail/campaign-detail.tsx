@@ -6,11 +6,9 @@ import { CampaignInformation } from './views/campaign-details-info';
 import { useCampaignDetail } from './hooks/useCampaignDetail';
 import { CreateCampaignDrawer } from '../create-campaigns-drawer/CreateCampaignsDrawer';
 import { CampaignActionType } from '@zonofi/seller-rtk-store';
-export {
-  CampaignAnalytics,
-  CampaignProducts,
-  CampaignCustomers,
-} from './section/index';
+import { CampaignAnalytics } from './section/campaign-analytics';
+import { CampaignCustomers } from './section/campaign-customers';
+import { CampaignProducts } from './section/campaign-products';
 
 export const CampaignDetail = () => {
   const {

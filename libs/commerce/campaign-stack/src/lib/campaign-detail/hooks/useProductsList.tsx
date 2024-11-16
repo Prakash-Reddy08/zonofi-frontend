@@ -5,7 +5,7 @@ import {
   getSearchKey,
   getWorkspace,
   useAppSelector,
-  useLazyGetCampaignProductsQuery,
+  useGetCampaignProductsMutation,
   Product,
   SchemeTypes,
   CategoryFilterItem,
@@ -38,7 +38,7 @@ export const useProductsList = () => {
   const [pageNo, setPageNo] = useState(1);
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
   const [fetchCampaignProduct, campaignProductsResponse] =
-    useLazyGetCampaignProductsQuery();
+    useGetCampaignProductsMutation();
   const [params] = useSearchParams();
   const [selectedCategoryId, setSelectedCategoryId] = useState<number>();
 
