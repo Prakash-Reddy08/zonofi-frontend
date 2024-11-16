@@ -23,7 +23,7 @@ import {
 import './OtherDetails.scss';
 import { CompleteProductFormData } from '../../types';
 import { AvatarNameStatus, taxOptions, uomOptions } from '@zonofi/shared';
-
+import { MultiInputDropDwon } from '@zonofi/commerce-price-list-stack';
 interface OtherDetailsProps {
   formData: CompleteProductFormData;
   setFormData: (data: CompleteProductFormData) => void;
@@ -37,6 +37,11 @@ interface DivisionOption {
     name: string;
     code: string;
   }>;
+}
+
+interface Option {
+  name: string;
+  id: string;
 }
 
 export const OtherDetails: React.FC<OtherDetailsProps> = ({
@@ -55,6 +60,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
     DivisionOption[]
   >([]);
   const [cfaSearchTerm, setCfaSearchTerm] = useState('');
+  const [cfaOptions, setCfaOptions] = useState<Option[]>([]);
 
   // Selectors
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
@@ -170,6 +176,36 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
     });
   };
 
+  React.useEffect(() => {
+    onOpenCFADropdown();
+  }, []);
+
+  // Add debounced search effect
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      if (selectedPrincipal?.sellerId) {
+        cfaSearchAPI({
+          workspaceId: selectedPrincipal.sellerId,
+          searchKey: cfaSearchTerm,
+        });
+      }
+    }, 300); // 300ms delay
+
+    return () => clearTimeout(timer);
+  }, [cfaSearchTerm, selectedPrincipal?.sellerId]);
+
+  // Update CFA response effect
+  useEffect(() => {
+    if (cfaSearchAPIResponse.isSuccess) {
+      const options =
+        cfaSearchAPIResponse.data?.cfas?.map((cfa) => ({
+          name: cfa.supplierName,
+          id: cfa.id,
+        })) || [];
+      setCfaOptions(options);
+    }
+  }, [cfaSearchAPIResponse]);
+
   return (
     <div className="other-details-container">
       <div className="product-form-header fixed">
@@ -218,117 +254,117 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
             </div>
           </div>
 
-          {/* <div className="form-field">
-            <label>
-              <strong>Collection</strong>
-            </label>
-            <select defaultValue="">
-              <option value="" disabled>
-                Placeholder
-              </option>
-            </select>
-          </div> */}
-
           <div className="form-field">
-            <FormControl fullWidth>
-              <label>Head Division and Division</label>
-              <Select
-                value={formData.division || ''}
-                onChange={(e) => handleDivisionChange(e)}
-                sx={{
-                  height: '40px',
-                  '& .MuiSelect-select': {
-                    paddingTop: '8px',
-                    paddingBottom: '8px',
-                    color: 'rgba(0, 0, 0, 0.38)',
-                    fontSize: '14px',
-                    fontFamily: 'Segoe-UI',
-                  },
-                  '& .MuiOutlinedInput-notchedOutline': {
-                    borderColor: '#e5e7eb',
-                  },
-                  '&:hover .MuiOutlinedInput-notchedOutline': {
-                    borderColor: '#e5e7eb',
-                  },
-                  '& .MuiSvgIcon-root': {
-                    color: '#e5e7eb',
-                  },
-                }}
-                displayEmpty
-                renderValue={(selected) => {
-                  if (!selected) {
-                    return (
-                      <span
-                        style={{
-                          color: 'rgba(0, 0, 0, 0.38)',
-                          fontSize: '14px',
-                          fontFamily: 'Segoe-UI',
-                        }}
-                      >
-                        Select Head Division and Division
-                      </span>
-                    );
-                  }
-                  const selectedValue = String(selected);
-                  return headDivisionOptions
-                    .flatMap((hd) => hd.data)
-                    .find((d) => d.code === selectedValue)?.name;
-                }}
-                MenuProps={{
-                  PaperProps: {
-                    style: {
-                      maxHeight: 400,
+            <div className="form-row">
+              <FormControl fullWidth>
+                <label>Head Division and Division</label>
+                <Select
+                  value={formData.division || ''}
+                  onChange={(e) => handleDivisionChange(e)}
+                  sx={{
+                    height: '40px',
+                    '& .MuiSelect-select': {
+                      paddingTop: '8px',
+                      paddingBottom: '8px',
+                      color: 'black',
+                      fontSize: '14px',
+                      fontFamily: 'Segoe-UI',
                     },
-                  },
-                }}
-              >
-                {headDivisionOptions.map((headDiv, index) => [
-                  <ListSubheader
-                    key={`header-${headDiv.code}`}
-                    disableSticky
-                    sx={{ padding: '0px' }}
-                    style={{
-                      fontWeight: 'bold',
-                      fontSize: '12px',
-                      color: '#414854',
-                      lineHeight: '20px',
-                      padding: '0px 16px',
-                      textTransform: 'uppercase',
-                    }}
-                  >
-                    {headDiv.name}
-                  </ListSubheader>,
-                  ...(headDiv.data?.map((subDiv) => (
-                    <MenuItem
-                      className="divisionMenuItem"
-                      key={subDiv.code}
-                      value={subDiv.code}
+                    '& .MuiOutlinedInput-notchedOutline': {
+                      borderColor: '#e5e7eb',
+                    },
+                    '&:hover .MuiOutlinedInput-notchedOutline': {
+                      borderColor: '#e5e7eb',
+                    },
+                    '& .MuiSvgIcon-root': {
+                      color: '#e5e7eb',
+                    },
+                  }}
+                  displayEmpty
+                  renderValue={(selected) => {
+                    if (!selected) {
+                      return (
+                        <span
+                          style={{
+                            color: 'rgba(0, 0, 0, 0.38)',
+                            fontSize: '14px',
+                            fontFamily: 'Segoe-UI',
+                          }}
+                        >
+                          Select Head Division and Division
+                        </span>
+                      );
+                    }
+                    const selectedValue = String(selected);
+                    const selectedDivision = headDivisionOptions
+                      .flatMap((hd) =>
+                        hd.data.map((d) => ({
+                          ...d,
+                          headDivisionName: hd.name,
+                        }))
+                      )
+                      .find((d) => d.code === selectedValue);
+
+                    return selectedDivision
+                      ? `${selectedDivision.headDivisionName} / ${selectedDivision.name}`
+                      : '';
+                  }}
+                  MenuProps={{
+                    PaperProps: {
+                      style: {
+                        maxHeight: 400,
+                      },
+                    },
+                  }}
+                >
+                  {headDivisionOptions.map((headDiv, index) => [
+                    <ListSubheader
+                      key={`header-${headDiv.code}`}
+                      disableSticky
+                      sx={{ padding: '0px' }}
                       style={{
-                        fontSize: '14px',
+                        fontWeight: 'bold',
+                        fontSize: '12px',
                         color: '#414854',
-                        textTransform: 'capitalize',
                         lineHeight: '20px',
-                        padding: '8px 16px',
-                        background: 'white',
-                      }}
-                      sx={{
-                        '&.Mui-selected': {
-                          backgroundColor: '#E8F4FA !important',
-                        },
+                        padding: '0px 16px',
+                        textTransform: 'uppercase',
                       }}
                     >
-                      {subDiv.name}
-                    </MenuItem>
-                  )) || []),
-                  headDivisionOptions.length - 1 !== index && (
-                    <div
-                      key={`divider-${headDiv.code}`}
-                      className="head-divison-divider"
-                    />
-                  ),
-                ])}
-              </Select>
-            </FormControl>
+                      {headDiv.name}
+                    </ListSubheader>,
+                    ...(headDiv.data?.map((subDiv) => (
+                      <MenuItem
+                        className="divisionMenuItem"
+                        key={subDiv.code}
+                        value={subDiv.code}
+                        style={{
+                          fontSize: '14px',
+                          color: '#414854',
+                          textTransform: 'capitalize',
+                          lineHeight: '20px',
+                          padding: '8px 16px',
+                          background: 'white',
+                        }}
+                        sx={{
+                          '&.Mui-selected': {
+                            backgroundColor: '#E8F4FA !important',
+                          },
+                        }}
+                      >
+                        {subDiv.name}
+                      </MenuItem>
+                    )) || []),
+                    headDivisionOptions.length - 1 !== index && (
+                      <div
+                        key={`divider-${headDiv.code}`}
+                        className="head-divison-divider"
+                      />
+                    ),
+                  ])}
+                </Select>
+              </FormControl>
+            </div>
           </div>
 
           <div className="form-field">
