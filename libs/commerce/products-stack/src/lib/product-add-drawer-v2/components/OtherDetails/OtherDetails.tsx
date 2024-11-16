@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { X, ArrowLeft, ChevronDown, ChevronLeft } from 'lucide-react';
+import { X, ArrowLeft, ChevronDown, ChevronLeft, Check } from 'lucide-react';
 import {
   Select,
   MenuItem,
@@ -753,6 +753,45 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
             </div>
           </div>
         </section>
+
+        {/* Add extra space at bottom for footer visibility */}
+        <div style={{ height: '200px' }} />
+      </div>
+
+      {/* Add form actions footer */}
+      <div
+        className="form-actions"
+        style={{
+          position: 'absolute',
+          bottom: 0,
+          left: 0,
+          right: 0,
+          padding: '1rem',
+          backgroundColor: 'white',
+          borderTop: '1px solid #e5e7eb',
+          display: 'flex',
+          justifyContent: 'space-around',
+          zIndex: 10,
+        }}
+      >
+        <button
+          style={{ width: '40%', display: 'flex', justifyContent: 'center' }}
+          type="button"
+          className="cancel-button"
+          onClick={onClose}
+        >
+          <X size={18} color="#DD360C" />
+          Cancel
+        </button>
+        <button
+          style={{ width: '40%', display: 'flex', justifyContent: 'center' }}
+          type="submit"
+          className="submit-button"
+          onClick={onClose}
+        >
+          <Check size={18} />
+          Save Changes
+        </button>
       </div>
     </div>
   );
