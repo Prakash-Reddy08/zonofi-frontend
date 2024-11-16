@@ -123,7 +123,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
           <div
             className="form-section"
             style={{
-              margin: '1.5rem',
+              margin: '24px 16px 16px 16px',
               padding: '1.5rem',
               borderRadius: 12,
               backgroundColor: 'white',
@@ -168,6 +168,8 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                 value={formData.sku}
                 onChange={handleInputChange}
                 required
+                maxLength={12}
+                showCharCount
               />
             </div>
 
@@ -181,7 +183,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
         </div>
         <div
           className="other-details-button-container"
-          style={{ backgroundColor: 'rgb(236,242,247', padding: '1.5rem' }}
+          style={{ backgroundColor: 'rgb(236,242,247', padding: '16px' }}
         >
           <button
             type="button"
