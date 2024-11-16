@@ -164,7 +164,7 @@ export const useCustomersList = () => {
     checkboxData
   );
 
-  return {
+  const customersData = {
     columns,
     pageNo,
     pageSize,
@@ -173,5 +173,10 @@ export const useCustomersList = () => {
     columnData: getTableData(
       campaignCustomersResponse?.data?.data?.customers ?? []
     ),
+    getCustomerList
+  }
+
+  return {
+    customersData 
   };
 };

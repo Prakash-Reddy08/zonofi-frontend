@@ -462,8 +462,8 @@ export const useProductsList = () => {
     () => {},
     checkboxData
   );
-
-  return {
+  
+  const productsdata = {
     columns,
     pageNo,
     pageSize,
@@ -472,5 +472,9 @@ export const useProductsList = () => {
     columnData: getTableData(
       campaignProductsResponse?.data?.data?.products ?? []
     ),
+    getProductList
+  }
+  return {
+    productsdata
   };
 };

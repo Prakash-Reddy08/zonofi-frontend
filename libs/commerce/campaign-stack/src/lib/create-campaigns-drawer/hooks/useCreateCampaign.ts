@@ -42,7 +42,7 @@ const campaignInitialState: CampaignDataProps = {
 export const useCreateCampaign = (props: CreareCampaignProps) => {
   const { onClose, actionType } = props;
   const workspace = useAppSelector(getWorkspace);
-  const [currentStep, setCurrentStep] = useState(steps[0]);
+  const [currentStep, setCurrentStep] = useState<string>();
   const [createCampaign, createCampaignResponse] = useCreateCampaignMutation();
   const [getCampaign, getCampaignDetailsResponse] =
     useLazyGetCampaignDetailsQuery();
@@ -82,8 +82,11 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
   };
 
   const onCloseActionDrawer = () => {
-    setCurrentStep('Details');
+    if (actionType === CampaignActionType.CREATE_CAMPAIGN) {
+      setCurrentStep('Details');
+    }
     onClose && onClose();
+
   };
   const [params] = useSearchParams();
 
@@ -108,9 +111,12 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
   useEffect(() => {
     if (actionType === CampaignActionType.CAMPAIGN_EDIT) {
       getCampaignDetails();
+      setCurrentStep(steps[0]);
     } else if (actionType === CampaignActionType.CUSTOMER_EDIT) {
+      setCurrentStep(steps[2]);
       getCustomerList();
     } else if (actionType === CampaignActionType.PRODUCT_EDIT) {
+      setCurrentStep(steps[1]);
       getProductList();
     }
   }, [actionType]);

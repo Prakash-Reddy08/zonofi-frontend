@@ -12,15 +12,28 @@ interface CampaignProductsProps {
     tabName: string;
     tabIcon: any;
   }[];
+  onAddProducts: () => void;
+  setPageSize: React.Dispatch<React.SetStateAction<number>>;
+  setPageNo: React.Dispatch<React.SetStateAction<number>>
+  pageSize: number;
+  pageNo: number;
+  columns: any;
+  columnData: any
 }
 
 export const CampaignProducts: React.FC<CampaignProductsProps> = ({
   setSelectedTab,
   selectedTab,
   tabs,
+  onAddProducts,
+  columns, 
+  pageNo, 
+  pageSize, 
+  setPageNo, 
+  setPageSize, 
+  columnData
 }) => {
-  const { columns, pageNo, pageSize, setPageNo, setPageSize, columnData } =
-    useProductsList();
+
 
   const customHeading = () => {
     return (
@@ -63,7 +76,7 @@ export const CampaignProducts: React.FC<CampaignProductsProps> = ({
     <div className="customer-products-list">
       <CustomHeader
         left={['heading']}
-        right={['search', 'break', 'pagination']}
+        right={[ 'add', 'break', 'pagination']}
         customHeading={customHeading()}
         customHeight={60}
         pagination={{
@@ -77,6 +90,7 @@ export const CampaignProducts: React.FC<CampaignProductsProps> = ({
           pageSize: pageSize,
         }}
         search={{}}
+        onAddAction={onAddProducts}
       />
       <CampaignProductList columns={columns} columnData={columnData} />
     </div>
