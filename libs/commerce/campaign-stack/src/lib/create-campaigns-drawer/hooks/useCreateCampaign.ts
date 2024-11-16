@@ -103,14 +103,15 @@ useEffect(() => {
     return new File([blob], filename, { type: 'image/png' });
   };
 
-  const onClickPublish = () => {
+  const onClickPublish = async (publishedNow: boolean) => {
     const formData = new FormData();
     formData.append('name', campaignData?.campaignName);
     formData.append('description', campaignData?.campaignDescription);
     formData.append('type', campaignData?.campaignType);
     formData.append('imagesPreview', campaignData?.productView);
     //@ts-ignore
-    formData.append('sendNow', campaignData?.publishNow );
+    formData.append('sendNow', publishedNow);
+
     campaignData.customersIds?.forEach((id) => {
       formData.append('customerIds[]', id);
     });
@@ -123,7 +124,8 @@ useEffect(() => {
       campaignData?.uploadFile?.name?.slice(0, 25) ?? 'image.png'
     );
     formData.append('files', file);
-    createCampaign({
+
+    await createCampaign({
       workspaceId: workspace.id,
       sellerWorkspaceId: workspace.id,
       body: formData,

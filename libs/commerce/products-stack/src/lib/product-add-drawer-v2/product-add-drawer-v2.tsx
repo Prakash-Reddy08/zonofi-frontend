@@ -144,8 +144,8 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
         ],
         divisionCFACodes: [
           {
-            divisionCode: formData?.division?.value,
-            cfaCode: formData?.division?.value,
+            divisionCode: formData.division.value,
+            cfaCode: formData.division.value,
             isActive: true,
           },
         ],
@@ -154,6 +154,7 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
       // Create product
       const response = await createProduct({
         workspaceId: selectedPrincipal?.sellerId,
+        //@ts-ignore
         body: createBody,
       }).unwrap();
 
@@ -211,6 +212,7 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
           height: '100vh',
           overflowX: 'hidden',
           zIndex: 999999,
+          backgroundColor: 'none',
         },
       }}
     >

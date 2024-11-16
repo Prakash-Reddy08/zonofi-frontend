@@ -43,7 +43,7 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
     onCloseActionDrawer,
     onChange,
     successModal,
-    setSuccessModal
+    setSuccessModal,
   } = useCreateCampaign({ onClose, actionType });
 
   return (
@@ -74,8 +74,8 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
             onClick={() =>
               setCurrentStep(steps[steps.indexOf(currentStep) + 1])
             }
-            onClickPublish={() => {
-              onClickPublish();
+            onClickPublish={async (publishedNow: boolean) => {
+              await onClickPublish(publishedNow);
               onCloseActionDrawer();
             }}
             onChange={onChange}
@@ -101,14 +101,14 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
       />
       <SuccessModal
         open={successModal}
-        onClose={() => setSuccessModal(false)}
+        onClose={() => onCloseSetSuccessModal}
         heading={
           campaignData.publishNow === true
             ? 'Campaign Published'
             : 'Campaign Saved as Draft'
         }
         content={
-          campaignData.publishNow ===  true ? (
+          campaignData.publishNow === true ? (
             <div
               style={{
                 display: 'flex',
@@ -171,11 +171,11 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
         }
         primaryButton={{
           text: 'View Campaign',
-          onPress: () => setSuccessModal(false),
+          onPress: () => onCloseSetSuccessModal,
         }}
         cancelButton={{
           text: 'Close',
-          onPress: () => setSuccessModal(false),
+          onPress: () => onCloseSetSuccessModal,
         }}
         headingStyle={{ fontSize: 14, color: '#000000', fontWeight: 600 }}
         contentStyle={{ fontSize: 16, fontWeight: 400, color: '#595959' }}
