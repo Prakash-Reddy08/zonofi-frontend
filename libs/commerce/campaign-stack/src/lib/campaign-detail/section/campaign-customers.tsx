@@ -5,18 +5,21 @@ import { useCustomersList } from '../hooks/useCustomersList';
 import { CampaignCustomerList } from '../views/campaign-customer-list';
 import { CustomSvg, SHARED_SVGS, globalStyles } from '@zonofi/shared';
 
-export const CampaignCustomers: React.FC = () => {
-  const tabs = [
-    {
-      tabName: 'Customers',
-      tabIcon: SHARED_SVGS.CustomersIcon,
-    },
-    {
-      tabName: 'Products',
-      tabIcon: SHARED_SVGS.ProductIcon,
-    },
-  ];
-  const [selectedTab, setSelectedTab] = useState('Customers');
+interface CampaignCustomersProps {
+  setSelectedTab: React.Dispatch<React.SetStateAction<string>>
+  selectedTab: string;
+  tabs: {
+    tabName: string;
+    tabIcon: any;
+  }[];
+}
+
+export const CampaignCustomers: React.FC<CampaignCustomersProps> = ({
+  setSelectedTab,
+  selectedTab,
+  tabs
+}) => {
+
   const { columns, pageNo, pageSize, setPageNo, setPageSize, columnData } =
     useCustomersList();
 
@@ -70,11 +73,13 @@ export const CampaignCustomers: React.FC = () => {
           totalRecords: 0,
           setPageNo: setPageNo,
           pageNo: pageNo,
-          lastPage: 0, //Math.ceil((customersListResponse?.data?.totalCount || 0) / pageSize),
+          lastPage: 0,
           setPageSize: setPageSize,
           pageSize: pageSize,
         }}
-        search={{}}
+        search={{
+
+        }}
       />
       <CampaignCustomerList columns={columns} columnData={columnData} />
     </div>

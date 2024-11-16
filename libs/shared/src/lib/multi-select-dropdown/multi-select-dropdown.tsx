@@ -491,7 +491,7 @@ export const getTagItem = (
           borderColor: 'transparent',
         },
         styles['tagContainer'],
-        { width: 'auto', height: 18, zIndex: 98997989987 },
+        { width: 'max-content', height: 18, zIndex: 98997989987 },
       ]}
     >
       {mainText?.length < 17 ? (

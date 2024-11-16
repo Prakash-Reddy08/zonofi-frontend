@@ -2,11 +2,14 @@ import React from 'react';
 import './campaign-detail.scss';
 import { CampaignDetailHeader } from './section/header';
 import { CampaignInformation } from './views/campaign-details-info';
-import { CampaignAnalytics } from './section/campaign-analytics';
-import { CampaignCustomers } from './section/campaign-customers';
+
 import { useCampaignDetail } from './hooks/useCampaignDetail';
 import { CreateCampaignDrawer } from '../create-campaigns-drawer/CreateCampaignsDrawer';
 import { CampaignActionType } from '@zonofi/seller-rtk-store';
+import { CampaignAnalytics } from './section/campaign-analytics';
+import { CampaignCustomers } from './section/campaign-customers';
+import { CampaignProducts } from './section/campaign-products';
+
 export const CampaignDetail = () => {
   const {
     startDate,
@@ -19,6 +22,9 @@ export const CampaignDetail = () => {
     setOpenCampaignDrawer,
     actionType,
     setActionType,
+    selectedTab,
+    setSelectedTab,
+    tabs,
   } = useCampaignDetail();
 
   return (
@@ -42,7 +48,21 @@ export const CampaignDetail = () => {
           }}
           campaginDetails={campaginDetails}
         />
-        <CampaignCustomers />
+        {selectedTab === 'Customers' && (
+          <CampaignCustomers
+            selectedTab={selectedTab}
+            setSelectedTab={setSelectedTab}
+            tabs={tabs}
+          />
+        )}
+
+        {selectedTab === 'Products' && (
+          <CampaignProducts
+            selectedTab={selectedTab}
+            setSelectedTab={setSelectedTab}
+            tabs={tabs}
+          />
+        )}
       </div>
       <CreateCampaignDrawer
         open={openCampaignDrawer}

@@ -19,7 +19,7 @@ import {
   CampaignCustomersResponse,
   CampaignCustomersRequest,
   CampaignProductsResponse,
-  CampaignProductsRequest
+  CampaignProductsRequest,
 } from './model';
 
 export const campaginsApi = Api.injectEndpoints({
@@ -121,20 +121,20 @@ export const campaginsApi = Api.injectEndpoints({
         };
       },
     }),
-     
-  getCampaignProducts: builder.query<
-    CampaignProductsResponse,
-    CampaignProductsRequest
-  >({
-    query({ workspaceId, ...params }) {
-      return {
-        url: `/hub/commerce-v2/campaigns/products/${workspaceId}`,
-        method: 'GET',
-        params: params,
-      };
-    },
-  }),
 
+    getCampaignProducts: builder.mutation<
+      CampaignProductsResponse,
+      CampaignProductsRequest
+    >({
+      query({ workspaceId, sellerWorkspaceId, ...body }) {
+        return {
+          url: `/hub/commerce-v2/campaigns/products/${workspaceId}`,
+          method: 'POST',
+          params: { sellerWorkspaceId },
+          body: body,
+        };
+      },
+    }),
   }),
 });
 
@@ -146,5 +146,5 @@ export const {
   useSendChannelCampaignMutation,
   useLazyGetCampaignDetailsQuery,
   useLazyGetCampaignCustomersQuery,
-  useLazyGetCampaignProductsQuery,
+  useGetCampaignProductsMutation,
 } = campaginsApi;
