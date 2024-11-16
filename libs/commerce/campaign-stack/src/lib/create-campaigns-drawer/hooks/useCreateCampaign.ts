@@ -181,12 +181,13 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
       formData.append('id', params?.get('id') || '');
     }
 
-    const file = base64ToFile(
-      campaignData?.uri ?? '',
-      campaignData?.uploadFile?.name?.slice(0, 25) ?? 'image.png'
-    );
 
     if (campaignData?.uploadFile) {
+      const file = base64ToFile(
+        campaignData?.uri ?? '',
+        campaignData?.uploadFile?.name?.slice(0, 25) ?? 'image.png'
+      );
+  
       formData.append('files', file);
     }
 
