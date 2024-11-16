@@ -246,7 +246,8 @@ export interface CampaignCustomer {
   firmName: string;
   phoneNumber: string;
   inviteId: string;
-  shortName: string;
+  lastName: string;
+  firstName: string;
   customerCode: string;
   totalReturn: number;
   metric: {
@@ -258,28 +259,11 @@ export interface CampaignCustomer {
 }
 
 export interface CampaignCustomersData {
-  id: string;
-  createdDate: string;
-  updatedDate: string;
-  code: string;
-  name: string;
-  description: string;
-  type: string;
-  template: any;
-  publishedDate: string;
-  imagePreview: string;
-  channelId: number;
   customers: CampaignCustomer[];
-  asset: {
-    createdAt: string;
-    updatedAt: string;
-    name: string;
-    type: string;
-    mimeType: string;
-    width: number;
-    height: number;
-    id: number;
-  }[];
+  endRecord: number;
+  startRecord: number;
+  totalItems: number;
+  totalPages: number;
   filter: {
     type: string;
     options: {
@@ -287,9 +271,6 @@ export interface CampaignCustomersData {
       count: number;
     }[];
   }[];
-  totalItems: number;
-  totalPages: number;
-  status: string;
 }
 
 export interface CampaignCustomersResponse {

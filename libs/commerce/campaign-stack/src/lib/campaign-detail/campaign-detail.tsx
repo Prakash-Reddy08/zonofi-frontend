@@ -3,7 +3,7 @@ import './campaign-detail.scss';
 import { CampaignDetailHeader } from './section/header';
 import { CampaignInformation } from './views/campaign-details-info';
 import { CampaignAnalytics } from './section/campaign-analytics';
-import { CustomerProductList } from './section/customer-product-list';
+import { CampaignCustomers } from './section/campaign-customers';
 import { useCampaignDetail } from './hooks/useCampaignDetail';
 import { CreateCampaignDrawer } from '../create-campaigns-drawer/CreateCampaignsDrawer';
 import { CampaignActionType } from '@zonofi/seller-rtk-store';
@@ -42,7 +42,7 @@ export const CampaignDetail = () => {
           }}
           campaginDetails={campaginDetails}
         />
-        <CustomerProductList />
+        <CampaignCustomers />
       </div>
       <CreateCampaignDrawer
         open={openCampaignDrawer}

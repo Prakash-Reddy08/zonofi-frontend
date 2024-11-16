@@ -6,7 +6,7 @@ import {
   useUpdateCampaignMutation,
   useLazyGetCampaignDetailsQuery
 } from '@zonofi/seller-rtk-store';
-import { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { CampaignDataProps } from '../CreateCampaignsDrawer';
 import { useSearchParams } from 'react-router-dom';
 

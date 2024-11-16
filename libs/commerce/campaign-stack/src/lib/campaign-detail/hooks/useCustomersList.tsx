@@ -13,6 +13,7 @@ import { debounce } from 'lodash';
 import { useSearchParams } from 'react-router-dom';
 import { CustomSvg, SHARED_SVGS } from '@zonofi/shared';
 import { getFormattedAmount } from '@zonofi/common';
+import React from 'react';
 
 export const useCustomersList = () => {
   const workspace = useAppSelector(getWorkspace);
@@ -101,7 +102,7 @@ export const useCustomersList = () => {
             style={{
               paddingRight: 20,
               paddingLeft: 5,
-              cursor: 'pointer'
+              cursor: 'pointer',
             }}
           >
             <img
@@ -125,7 +126,7 @@ export const useCustomersList = () => {
       customerCode: item?.customerCode ?? '-',
       customerName: {
         companyName: item?.firmName ?? '-',
-        name: `${item?.firmName ?? '-'} • ${item?.phoneNumber ?? '-'}`,
+        name: `${item?.firstName ?? '-'} • ${item?.phoneNumber ?? '-'}`,
         profilePic: '',
         status: '',
         isHyperLink: false,
