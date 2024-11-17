@@ -213,6 +213,9 @@ export const useCustomersList = (props: CustomersListProps) => {
     pageSize,
     setPageNo,
     setPageSize,
+    startRecord: campaignCustomersResponse?.data?.data?.startRecord,
+    endRecord: campaignCustomersResponse?.data?.data?.endRecord,
+    totalRecords: campaignCustomersResponse?.data?.data?.totalItems,
     columnData: getTableData(
       campaignCustomersResponse?.data?.data?.customers ?? []
     ),
