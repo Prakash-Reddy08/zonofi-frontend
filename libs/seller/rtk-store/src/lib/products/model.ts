@@ -209,6 +209,7 @@ export interface ProductVariants {
   baseUom?: null | string;
   warrentyInformation?: string;
   condition?: string;
+  assets: Asset[];
   packSize?: number;
   minOrderQty: number;
   maxOrderQty?: number;
@@ -355,6 +356,7 @@ export interface ProductVariantList {
   grossWeight?: number;
   netWeight?: number;
   volume?: number;
+
   warrentyInformation?: string;
   condition?: string;
   facets?: FacetListObj[];
@@ -776,3 +778,10 @@ export type PriceListMobileState = {
   date: Date | undefined;
   open: boolean;
 };
+
+export interface Asset {
+  filename: string;
+  redirectUrl: string;
+  sequenceNo: number;
+  subType: string;
+}

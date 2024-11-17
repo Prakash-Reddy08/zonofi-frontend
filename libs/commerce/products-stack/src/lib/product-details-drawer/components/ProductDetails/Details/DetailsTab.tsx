@@ -43,16 +43,14 @@ const DetailsTab: React.FC<DetailsTabProps> = ({
 
         <section className="description ">
           <h3>Description</h3>
-          <p>{product.description}</p>
-        </section>
-        <hr className="product-hr" />
-        <section>
+          <p style={{ marginTop: '12px' }}>{product.description}</p>
+
           <h3>HSN Code</h3>
           <p>{product.hsnCode}</p>
         </section>
         <hr className="product-hr" />
         <section className="pricing">
-          <h3>Pricing & Tax</h3>
+          <h3 className="section-heading">Pricing & Tax</h3>
           <div className="pricing-grid">
             <div>
               <label>Selling Price</label>
@@ -70,7 +68,7 @@ const DetailsTab: React.FC<DetailsTabProps> = ({
         </section>
         <hr className="product-hr" />
         <section className="pack-size">
-          <h3>Base Unit & Pack Size</h3>
+          <h3 className="section-heading">Base Unit & Pack Size</h3>
           <div className="pack-size-grid">
             <div>
               <label>Base UoM</label>
@@ -88,7 +86,7 @@ const DetailsTab: React.FC<DetailsTabProps> = ({
         </section>
         <hr className="product-hr" />
         <section className="pack-size">
-          <h3>Product Attributes</h3>
+          <h3 className="section-heading">Product Attributes</h3>
           <div className="pack-size-grid">
             <div>
               <label>Remaining Shelf Life</label>
@@ -110,7 +108,7 @@ const DetailsTab: React.FC<DetailsTabProps> = ({
         </section>
         <hr className="product-hr" />
         <section className="pack-size">
-          <h3>Shipping and size</h3>
+          <h3 className="section-heading">Shipping and size</h3>
           <div className="pack-size-grid">
             <div>
               <label>Gross Weight</label>
