@@ -7,7 +7,7 @@ import {
   useAppSelector,
   useLazyGetCampaignCustomersQuery,
   CampaignCustomer,
-  useRemoveCustomerFromCampaignMutation
+  useRemoveCustomerFromCampaignMutation,
 } from '@zonofi/seller-rtk-store';
 import { useCallback, useEffect, useState } from 'react';
 import { debounce } from 'lodash';
@@ -25,11 +25,11 @@ export const useCustomersList = () => {
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [fetchCampaignCustomer, campaignCustomersResponse] =
     useLazyGetCampaignCustomersQuery();
-    const [removeCustomerFromCampaign, removeCustomerFromCampaignResponse] =
-    useRemoveCustomerFromCampaignMutation();  
+  const [removeCustomerFromCampaign, removeCustomerFromCampaignResponse] =
+    useRemoveCustomerFromCampaignMutation();
   const [params] = useSearchParams();
 
-  const campaignId = params?.get('id') || ''
+  const campaignId = params?.get('id') || '';
 
   const getCustomerList = () => {
     fetchCampaignCustomer({
@@ -50,13 +50,13 @@ export const useCustomersList = () => {
 
   useEffect(() => {
     getCustomerList();
-  }, [pageNo, pageSize, ]);
+  }, [pageNo, pageSize]);
 
   useEffect(() => {
-      if (removeCustomerFromCampaignResponse?.isSuccess) {
-        getCustomerList()
-      }
-  },[removeCustomerFromCampaignResponse])
+    if (removeCustomerFromCampaignResponse?.isSuccess) {
+      getCustomerList();
+    }
+  }, [removeCustomerFromCampaignResponse]);
 
   useEffect(() => {
     if (searchKey !== '') {
@@ -72,14 +72,13 @@ export const useCustomersList = () => {
     };
   }, [searchKey]);
 
-
   const removeCustomer = (customerIds: string[]) => {
     removeCustomerFromCampaign({
       campaignId,
       sellerWorkspaceId: workspace.id,
-      customerIds
-    })
-  }
+      customerIds,
+    });
+  };
 
   const renderTickIcon = () => (
     <img src={SHARED_SVGS?.RightBlack} style={{ height: 20, width: 20 }} />
@@ -160,9 +159,12 @@ export const useCustomersList = () => {
       ordered: item?.metric?.ordered ? renderTickIcon() : '-',
       roi: item?.totalReturn ? getFormattedAmount(item?.totalReturn) : '-',
       actions: (
-        <div style={{ cursor: 'pointer' }} onClick={() => {
-          removeCustomer([item?.inviteId])
-        }}>
+        <div
+          style={{ cursor: 'pointer' }}
+          onClick={() => {
+            removeCustomer([item?.inviteId]);
+          }}
+        >
           <CustomSvg
             svg={SHARED_SVGS?.DeleteIconComponent}
             colors={{
@@ -195,10 +197,16 @@ export const useCustomersList = () => {
     columnData: getTableData(
       campaignCustomersResponse?.data?.data?.customers ?? []
     ),
-    getCustomerList
-  }
+    getCustomerList,
+    selectedIds,
+    setSelectedIds,
+    customerIds: campaignCustomersResponse?.data?.data?.customers?.map(
+      (x) => x?.inviteId
+    ),
+    removeCustomer,
+  };
 
   return {
-    customersData 
+    customersData,
   };
 };

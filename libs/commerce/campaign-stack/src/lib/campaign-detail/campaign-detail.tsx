@@ -12,8 +12,14 @@ import { CampaignProducts } from './section/campaign-products';
 import { useCustomersList } from './hooks/useCustomersList';
 import { useProductsList } from './hooks/useProductsList';
 import { CampaignLatestInfoToast } from './views/campaign-latest-info-toast';
-import { SHARED_SVGS, SuccessModal } from '@zonofi/shared';
-import { GetString } from '@zonofi/zo-components';
+import {
+  CustomFooter,
+  CustomSvg,
+  SHARED_SVGS,
+  SuccessModal,
+  WarningModal,
+} from '@zonofi/shared';
+import { DualButton, GetString } from '@zonofi/zo-components';
 
 export const CampaignDetail = () => {
   const { customersData } = useCustomersList();
@@ -38,6 +44,8 @@ export const CampaignDetail = () => {
     onClickPublish,
     successModal,
     setSuccessModal,
+    warningModal,
+    setWarningModal,
   } = useCampaignDetail({ productIds: productsdata?.productIds });
 
   return (
@@ -47,7 +55,7 @@ export const CampaignDetail = () => {
         <CampaignLatestInfoToast
           message={`${recentAddedCustomerIds?.length} new customers have been added to your campaign. Ready to publish the campaign to them?`}
           onClickAction={() => {
-            onClickPublish(true);
+            onClickPublish(true, recentAddedCustomerIds);
           }}
         />
       )}
@@ -106,6 +114,150 @@ export const CampaignDetail = () => {
           />
         )}
       </div>
+      {((selectedTab === 'Customers' &&
+        customersData?.selectedIds?.length > 0) ||
+        (selectedTab === 'Products' &&
+          productsdata?.selectedIds?.length > 0)) && (
+        <CustomFooter
+          left={
+            <div style={{ display: 'flex', alignItems: 'center' }}>
+              <GetString
+                text={
+                  selectedTab === 'Customers'
+                    ? `${customersData?.selectedIds?.length} Customers  Selected`
+                    : `${productsdata?.selectedIds?.length} Products Selected`
+                }
+                fontColor="#595959"
+                fontSize="14px"
+                fontStyle="regular"
+                style={{ marginRight: 6 }}
+              />
+              <div
+                onClick={() => {
+                  selectedTab === 'Customers'
+                    ? customersData?.setSelectedIds([])
+                    : productsdata?.setSelectedIds([]);
+                }}
+                style={{ cursor: 'ponter' }}
+              >
+                <GetString
+                  text={'Clear Selection'}
+                  fontColor="#DD360C"
+                  fontSize="14px"
+                  fontStyle="regular"
+                />
+              </div>
+            </div>
+          }
+          right={
+            <DualButton
+              primary={{
+                text: `${
+                  selectedTab === 'Customers'
+                    ? customersData?.selectedIds?.every((x) =>
+                        customersData?.customerIds?.includes(x)
+                      )
+                      ? ' Delete'
+                      : ' Delete'
+                    : productsdata?.selectedIds?.every((x) =>
+                        productsdata?.productIds?.includes(x?.toString())
+                      )
+                    ? ' Delete'
+                    : ' Delete'
+                }`,
+                styles: { fontWeight: '600' },
+                onClick: () => {
+                  setWarningModal({
+                    open: true,
+                    heading: `${
+                      selectedTab === 'Customers'
+                        ? customersData?.selectedIds?.every((x) =>
+                            customersData?.customerIds?.includes(x)
+                          )
+                          ? `Delete ${selectedTab}`
+                          : `Delete ${selectedTab}`
+                        : productsdata?.selectedIds?.every((x) =>
+                            productsdata?.productIds?.includes(x?.toString())
+                          )
+                        ? `Delete ${selectedTab}`
+                        : `Delete ${selectedTab}`
+                    }`,
+                    description: `${
+                      selectedTab === 'Customers'
+                        ? customersData?.selectedIds?.every((x) =>
+                            customersData?.customerIds?.includes(x)
+                          )
+                          ? `${customersData?.selectedIds?.length}`
+                          : `${customersData?.selectedIds?.length}`
+                        : productsdata?.selectedIds?.every((x) =>
+                            productsdata?.productIds?.includes(x?.toString())
+                          )
+                        ?`${productsdata?.selectedIds?.length}`
+                        : `${productsdata?.selectedIds?.length}`
+                    }  ${selectedTab} will be removed from the campaign`,
+                    onClick: () => {
+                      if (selectedTab === 'Customers') {
+                        customersData?.removeCustomer(
+                          customersData?.selectedIds
+                        )
+                        customersData?.setSelectedIds([])
+                      } else {
+                        productsdata?.removeProduct(
+                          productsdata?.selectedIds
+                        );
+                        productsdata?.setSelectedIds([])
+                      }           
+                    },
+                  });
+                },
+                disabled: false,
+                backgroundColor: '#fff',
+                width: '122px',
+                fontColor: '#DD360C',
+                border: '1px solid #DD360C',
+                borderRadius: '4px',
+                height: '44px',
+                icon: (
+                  <CustomSvg
+                    svg={SHARED_SVGS?.DeleteIconComponent}
+                    colors={{
+                      fill: '#DD360C',
+                    }}
+                    height={20}
+                    width={20}
+                  />
+                ),
+              }}
+              secondary={
+                selectedTab === 'Customers'
+                  ? {
+                      text: 'Publish',
+                      onClick: () => {
+                        onClickPublish(true, customersData?.selectedIds);
+                      },
+                      disabled: false,
+                      backgroundColor: '#32A7E8',
+                      width: '122px',
+                      height: '44px',
+                      borderRadius: '4px',
+                      icon: (
+                        <CustomSvg
+                          svg={SHARED_SVGS?.RightIcon}
+                          colors={{
+                            fill: '#fff',
+                          }}
+                          height={20}
+                          width={20}
+                        />
+                      ),
+                    }
+                  : undefined
+              }
+            />
+          }
+        />
+      )}
+
       <CreateCampaignDrawer
         open={openCampaignDrawer}
         onClose={() => {
@@ -116,6 +268,24 @@ export const CampaignDetail = () => {
         actionType={actionType}
         setRecentAddedCustomerIds={setRecentAddedCustomerIds}
       />
+      <WarningModal
+        open={warningModal?.open}
+        onClose={() => setWarningModal({ ...warningModal, open: false })}
+        heading={warningModal?.heading}
+        content={warningModal?.description}
+        primaryButton={{
+          text: 'Yes',
+          onPress: () => {
+            warningModal?.onClick && warningModal?.onClick();
+            setWarningModal({ ...warningModal, open: false });
+          },
+        }}
+        cancelButton={{
+          text: 'No',
+          onPress: () => setWarningModal({ ...warningModal, open: false }),
+        }}
+      />
+
       <SuccessModal
         open={successModal}
         onClose={() => setSuccessModal(false)}

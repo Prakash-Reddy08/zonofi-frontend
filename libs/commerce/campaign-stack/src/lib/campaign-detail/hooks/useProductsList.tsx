@@ -13,7 +13,7 @@ import {
   useRemoveProductFromCampaignMutation,
 } from '@zonofi/seller-rtk-store';
 import { useCallback, useEffect, useState } from 'react';
-import { debounce } from 'lodash';
+import { debounce, remove } from 'lodash';
 import { useSearchParams } from 'react-router-dom';
 import {
   CustomPopUp,
@@ -500,6 +500,9 @@ export const useProductsList = () => {
       (x) => x?.productVariants?.[0]?.id?.toString()
     ),
     getProductList,
+    selectedIds,
+    setSelectedIds,
+    removeProduct
   };
   return {
     productsdata,

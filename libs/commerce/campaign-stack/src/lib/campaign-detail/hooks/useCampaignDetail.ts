@@ -15,11 +15,11 @@ import React, { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 
 interface CampaignDetaiProps {
-   productIds?: string[];
+  productIds?: string[];
 }
 
-export const useCampaignDetail = (props: CampaignDetaiProps)=> {
-  const {productIds} = props
+export const useCampaignDetail = (props: CampaignDetaiProps) => {
+  const { productIds } = props;
   const workspace = useAppSelector(getWorkspace);
   const [params] = useSearchParams();
   const [popup, setPopup] = useState(false);
@@ -28,26 +28,33 @@ export const useCampaignDetail = (props: CampaignDetaiProps)=> {
   );
   const [getCampaign, getCampaignDetailsResponse] =
     useLazyGetCampaignDetailsQuery();
-  const [openCampaignDrawer, setOpenCampaignDrawer]  = useState<boolean>(false)
-  const [actionType, setActionType] = useState<CampaignActionType>(CampaignActionType.CREATE_CAMPAIGN)
+  const [openCampaignDrawer, setOpenCampaignDrawer] = useState<boolean>(false);
+  const [actionType, setActionType] = useState<CampaignActionType>(
+    CampaignActionType.CREATE_CAMPAIGN
+  );
   const [selectedTab, setSelectedTab] = useState('Customers');
-  const [recentAddedCustomerIds, setRecentAddedCustomerIds] =  useState<string[]>([])
+  const [recentAddedCustomerIds, setRecentAddedCustomerIds] = useState<
+    string[]
+  >([]);
   const [createCampaign, createCampaignResponse] = useCreateCampaignMutation();
-  const [successModal, setSuccessModal] = useState(false)
+  const [successModal, setSuccessModal] = useState(false);
+  const [warningModal, setWarningModal] = useState({
+    open: false,
+    heading: '',
+    description: '',
+    onClick: () => {}
+  });
 
   const tabs = [
     {
-        tabName: 'Customers',
-        tabIcon: SHARED_SVGS.CustomersIcon,
-      },
+      tabName: 'Customers',
+      tabIcon: SHARED_SVGS.CustomersIcon,
+    },
     {
       tabName: 'Products',
       tabIcon: SHARED_SVGS.ProductIcon,
     },
   ];
-
-  console.log('recentAddedCustomerIds', recentAddedCustomerIds)
-
 
   const setDateSelectionRange = (val: { startDate: Date; endDate: Date }) => {
     dispatch(
@@ -68,59 +75,60 @@ export const useCampaignDetail = (props: CampaignDetaiProps)=> {
   };
 
   useEffect(() => {
-     if(createCampaignResponse?.isSuccess) {
-      setRecentAddedCustomerIds([])
-      setSuccessModal(true)
-     }
-  },[createCampaignResponse])
+    if (createCampaignResponse?.isSuccess) {
+      setRecentAddedCustomerIds([]);
+      setSuccessModal(true);
+    }
+  }, [createCampaignResponse]);
 
   useEffect(() => {
     getCampaignDetails();
   }, []);
 
-const convertImageUrlToBase64 = async (imageUrl: string) => {
-  try {
-    const response = await fetch(imageUrl);
-    const blob = await response.blob();
-    const reader = new FileReader();
-    return new Promise((resolve, reject) => {
-      reader.onloadend = () => {
-        resolve(reader.result);
-      };
+  const convertImageUrlToBase64 = async (imageUrl: string) => {
+    try {
+      const response = await fetch(imageUrl);
+      const blob = await response.blob();
+      const reader = new FileReader();
+      return new Promise((resolve, reject) => {
+        reader.onloadend = () => {
+          resolve(reader.result);
+        };
 
-      reader.onerror = () => {
-        reject('Error reading the image blob');
-      };
-      reader.readAsDataURL(blob);
-    });
-  } catch (error) {
-    console.error('Error converting image URL to base64:', error);
-    return '';
-  }
-};
+        reader.onerror = () => {
+          reject('Error reading the image blob');
+        };
+        reader.readAsDataURL(blob);
+      });
+    } catch (error) {
+      console.error('Error converting image URL to base64:', error);
+      return '';
+    }
+  };
 
-const base64ToFile = (dataURI: string, fileName: string) => {
-  const base64String = dataURI.split(',')[1];
-  const binaryString = window.atob(base64String);
-  const len = binaryString.length;
-  const byteArray = new Uint8Array(len);
-  for (let i = 0; i < len; i++) {
-    byteArray[i] = binaryString.charCodeAt(i);
-  }
-  const blob = new Blob([byteArray], { type: 'image/png' });
-  const filename = fileName.replace(/\.[^/.]+$/, '') + '.png';
-  return new File([blob], filename, { type: 'image/png' });
-};
-const  getFileNameFromUrl = (url: string): string => {
-  const parts = url.split('/');
-  return parts[parts.length - 1];
-}
+  const base64ToFile = (dataURI: string, fileName: string) => {
+    const base64String = dataURI.split(',')[1];
+    const binaryString = window.atob(base64String);
+    const len = binaryString.length;
+    const byteArray = new Uint8Array(len);
+    for (let i = 0; i < len; i++) {
+      byteArray[i] = binaryString.charCodeAt(i);
+    }
+    const blob = new Blob([byteArray], { type: 'image/png' });
+    const filename = fileName.replace(/\.[^/.]+$/, '') + '.png';
+    return new File([blob], filename, { type: 'image/png' });
+  };
+  const getFileNameFromUrl = (url: string): string => {
+    const parts = url.split('/');
+    return parts[parts.length - 1];
+  };
 
-
-
-  const onClickPublish = async (publishedNow: boolean) => {
+  const onClickPublish = async (
+    publishedNow: boolean,
+    customerIds?: string[]
+  ) => {
     const formData = new FormData();
-    const campaignData = getCampaignDetailsResponse?.data?.data
+    const campaignData = getCampaignDetailsResponse?.data?.data;
     //@ts-ignore
     formData.append('sendNow', publishedNow);
     formData.append('name', campaignData?.campaignName ?? '');
@@ -128,8 +136,8 @@ const  getFileNameFromUrl = (url: string): string => {
     formData.append('type', campaignData?.type ?? '');
     formData.append('imagesPreview', campaignData?.productView ?? '');
 
-    if (recentAddedCustomerIds && !_.isEmpty(recentAddedCustomerIds)) {
-      recentAddedCustomerIds?.forEach((id) => {
+    if (customerIds && !_.isEmpty(customerIds)) {
+      customerIds?.forEach((id) => {
         formData.append('customerIds[]', id);
       });
     }
@@ -140,12 +148,11 @@ const  getFileNameFromUrl = (url: string): string => {
       });
     }
 
-
     if (campaignData?.source && !_.isEmpty(campaignData?.source)) {
-      const dataURI: any = await convertImageUrlToBase64(campaignData?.source)
+      const dataURI: any = await convertImageUrlToBase64(campaignData?.source);
       const file = base64ToFile(
         dataURI ?? '',
-        getFileNameFromUrl(campaignData?.source) ??  'image'
+        getFileNameFromUrl(campaignData?.source) ?? 'image'
       );
 
       formData.append('files', file);
@@ -158,11 +165,10 @@ const  getFileNameFromUrl = (url: string): string => {
     });
   };
 
-
   const campaignDetails = {
     isLoading: getCampaignDetailsResponse?.isLoading,
-    data: getCampaignDetailsResponse?.data?.data
-  }
+    data: getCampaignDetailsResponse?.data?.data,
+  };
 
   return {
     popup,
@@ -171,17 +177,19 @@ const  getFileNameFromUrl = (url: string): string => {
     campaginDetails: campaignDetails,
     setPopup,
     setDateSelectionRange,
-    openCampaignDrawer, 
+    openCampaignDrawer,
     setOpenCampaignDrawer,
-    actionType, 
+    actionType,
     setActionType,
-    selectedTab, 
+    selectedTab,
     setSelectedTab,
     tabs,
-    recentAddedCustomerIds, 
+    recentAddedCustomerIds,
     setRecentAddedCustomerIds,
     onClickPublish,
-    successModal, 
-    setSuccessModal
+    successModal,
+    setSuccessModal,
+    warningModal, 
+    setWarningModal
   };
 };
