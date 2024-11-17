@@ -20,6 +20,10 @@ import {
   CampaignCustomersRequest,
   CampaignProductsResponse,
   CampaignProductsRequest,
+  RemoveProductFromCampaigntResponse,
+  RemoveProductFromCampaignRequest,
+  RemoveCustomerFromCampaigntResponse,
+  RemoveCustomerProductFromCampaignRequest,
 } from './model';
 
 export const campaginsApi = Api.injectEndpoints({
@@ -135,6 +139,34 @@ export const campaginsApi = Api.injectEndpoints({
         };
       },
     }),
+
+    removeProductFromCampaign: builder.mutation<
+      RemoveProductFromCampaigntResponse,
+      RemoveProductFromCampaignRequest
+    >({
+      query({ productVariantIds, ...params }) {
+        return {
+          url: `/hub/commerce-v2/campaigns/products`,
+          method: 'DELETE',
+          params: params,
+          body: { productVariantIds },
+        };
+      },
+    }),
+
+    removeCustomerFromCampaign: builder.mutation<
+      RemoveCustomerFromCampaigntResponse,
+      RemoveCustomerProductFromCampaignRequest
+    >({
+      query({ customerIds, ...params }) {
+        return {
+          url: `/hub/commerce-v2/campaigns/customers`,
+          method: 'DELETE',
+          params: params,
+          body: { customerIds },
+        };
+      },
+    }),
   }),
 });
 
@@ -147,4 +179,6 @@ export const {
   useLazyGetCampaignDetailsQuery,
   useLazyGetCampaignCustomersQuery,
   useGetCampaignProductsMutation,
+  useRemoveCustomerFromCampaignMutation,
+  useRemoveProductFromCampaignMutation,
 } = campaginsApi;

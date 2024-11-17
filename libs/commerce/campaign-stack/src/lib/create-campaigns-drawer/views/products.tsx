@@ -1,4 +1,7 @@
-import { AppliedSmartFilterView, CustomHeader } from '@zonofi/seller-design-system';
+import {
+  AppliedSmartFilterView,
+  CustomHeader,
+} from '@zonofi/seller-design-system';
 import {
   AllInclusiveTable,
   getTagItem,
@@ -24,7 +27,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
   campaignData,
   onChange,
 }) => {
-  const { productsIds } = campaignData;
+  const { productsIds, assignedProductIds } = campaignData;
   const {
     columns,
     pageNo,
@@ -42,28 +45,48 @@ export const ProductsList: React.FC<ProductsListProps> = ({
           image: (
             <img
               src={
-                productsIds.includes(item.productVariants[0].id.toString())
+                assignedProductIds?.includes(
+                  item.productVariants?.[0]?.id.toString()
+                )
+                  ? SHARED_SVGS.ChechBoxGreySVG
+                  : productsIds?.includes(
+                      item.productVariants[0]?.id?.toString()
+                    )
                   ? SHARED_SVGS.CheckBoxBlueSVG
                   : SHARED_SVGS.UncheckedBox
               }
               width={'15px'}
               height={'15px'}
-              style={{ paddingLeft: '4px', paddingRight: '12px' }}
-              onClick={() =>
-                productsIds.some(
-                  (id) => item.productVariants[0].id.toString() === id
+              style={{
+                paddingLeft: '4px',
+                paddingRight: '12px',
+                cursor: assignedProductIds?.includes(
+                  item.productVariants?.[0]?.id.toString()
                 )
-                  ? onChange(
-                      'productsIds',
-                      productsIds.filter(
-                        (x) => x !== item?.productVariants[0].id.toString()
+                  ? 'default'
+                  : 'pointer',
+              }}
+              onClick={() => {
+                if (
+                  !assignedProductIds?.includes(
+                    item.productVariants?.[0]?.id.toString()
+                  )
+                ) {
+                  productsIds?.some(
+                    (id) => item.productVariants?.[0]?.id.toString() === id
+                  )
+                    ? onChange(
+                        'productsIds',
+                        productsIds?.filter(
+                          (x) => x !== item?.productVariants?.[0]?.id.toString()
+                        )
                       )
-                    )
-                  : onChange('productsIds', [
-                      ...productsIds,
-                      item?.productVariants[0].id.toString(),
-                    ])
-              }
+                    : onChange('productsIds', [
+                        ...productsIds,
+                        item?.productVariants?.[0]?.id.toString(),
+                      ]);
+                }
+              }}
             />
           ),
         },
@@ -88,7 +111,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                 )}
             </div>
           ),
-        price: getFormattedAmount(Number(item.productVariants[0].PTR) / 100),
+        price: getFormattedAmount(Number(item.productVariants[0]?.PTR) / 100),
       }));
     }
 
@@ -128,10 +151,9 @@ export const ProductsList: React.FC<ProductsListProps> = ({
             ListInputItemOptions.cfa,
             ListInputItemOptions.schemeType,
           ],
-         
         }}
       />
-      <AppliedSmartFilterView/>
+      <AppliedSmartFilterView />
       {productsResponse.isLoading ? (
         <div style={{ height: '100vh', display: 'flex' }}>
           <TableSkeleton columnCount={5} />
@@ -139,15 +161,15 @@ export const ProductsList: React.FC<ProductsListProps> = ({
       ) : productsResponse.data?.products.length === 0 ? (
         <EmptyView header={'Product not found'} />
       ) : (
-        <AllInclusiveTable
-          columns={columns}
-          data={getProductData() || []}
-          overrideCellWidth={true}
-          customStyles={{
-            borderTop: '1px solid #EEEFF2',
-            borderBottom: '1px solid #EEEFF2',
-          }}
-        />
+          <AllInclusiveTable
+            columns={columns}
+            data={getProductData() || []}
+            overrideCellWidth={true}
+            customStyles={{
+              borderTop: '1px solid #EEEFF2',
+              borderBottom: '1px solid #EEEFF2',
+            }}
+          />
       )}
     </div>
   );

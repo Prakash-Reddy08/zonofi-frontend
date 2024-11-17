@@ -10,6 +10,7 @@ import {
   SchemeTypes,
   CategoryFilterItem,
   ProductVariants,
+  useRemoveProductFromCampaignMutation,
 } from '@zonofi/seller-rtk-store';
 import { useCallback, useEffect, useState } from 'react';
 import { debounce } from 'lodash';
@@ -41,10 +42,13 @@ export const useProductsList = () => {
     useGetCampaignProductsMutation();
   const [params] = useSearchParams();
   const [selectedCategoryId, setSelectedCategoryId] = useState<number>();
+  const [removeProductFromCampaign, removeProductFromCampaignResponse] =
+    useRemoveProductFromCampaignMutation();
 
+  const campaignId =  params?.get('id') || ''  
   const getProductList = () => {
     fetchCampaignProduct({
-      campaignId: params?.get('id') || '',
+      campaignId,
       ...(searchKey && searchKey?.length > 1 ? { searchKey } : {}),
       workspaceId: workspace.id,
       pageNo: pageNo,
@@ -52,6 +56,15 @@ export const useProductsList = () => {
       sellerWorkspaceId: workspace.id,
     });
   };
+  
+
+  const removeProduct = (productVariantIds: number[]) => {
+    removeProductFromCampaign({
+      campaignId,
+      sellerWorkspaceId: workspace.id,
+      productVariantIds
+    })
+  }
 
   const debounceSearch = useCallback(
     debounce((searchKey) => {
@@ -77,6 +90,12 @@ export const useProductsList = () => {
       debounceSearch.cancel();
     };
   }, [searchKey]);
+
+  useEffect(() => {
+      if (removeProductFromCampaignResponse?.isSuccess) {
+        getProductList()
+      }
+  },[removeProductFromCampaignResponse])
 
   const getTag = (text: string, image: string, index: number) => {
     return (
@@ -438,7 +457,11 @@ export const useProductsList = () => {
           ? getFormattedAmount(item?.totalOrderValue)
           : '-',
         actions: (
-          <div style={{ cursor: 'pointer' }} onClick={() => {}}>
+          <div style={{ cursor: 'pointer' }} onClick={() => {
+            removeProduct(
+              [product?.id]
+            )
+          }}>
             <CustomSvg
               svg={SHARED_SVGS?.DeleteIconComponent}
               colors={{
@@ -462,7 +485,7 @@ export const useProductsList = () => {
     () => {},
     checkboxData
   );
-  
+
   const productsdata = {
     columns,
     pageNo,
@@ -472,9 +495,9 @@ export const useProductsList = () => {
     columnData: getTableData(
       campaignProductsResponse?.data?.data?.products ?? []
     ),
-    getProductList
-  }
+    getProductList,
+  };
   return {
-    productsdata
+    productsdata,
   };
 };

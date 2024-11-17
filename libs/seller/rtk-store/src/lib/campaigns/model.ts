@@ -334,3 +334,21 @@ export interface CampaignProductsRequest {
   pageNo?: number;
   pageSize?: number;
 }
+
+export interface RemoveProductFromCampaigntResponse {
+  message: string;
+}
+export interface RemoveProductFromCampaignRequest {
+  productVariantIds: number[];
+  campaignId: string;
+  sellerWorkspaceId: string;
+} 
+
+export interface RemoveCustomerFromCampaigntResponse {
+  message: string;
+}
+export interface RemoveCustomerProductFromCampaignRequest {
+  customerIds: string[];
+  campaignId: string;
+  sellerWorkspaceId: string;
+}

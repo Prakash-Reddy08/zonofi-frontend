@@ -26,6 +26,8 @@ export interface CampaignDataProps {
   campaignType: string;
   productView: string;
   productsIds?: string[];
+  assignedProductIds?: string[];
+  assignedCustomerIds?: string[];
   customersIds?: string[];
   uri?: string;
   imageUri?: string;
