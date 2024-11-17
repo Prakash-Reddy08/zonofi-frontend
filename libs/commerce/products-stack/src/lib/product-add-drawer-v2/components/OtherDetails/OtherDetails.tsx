@@ -24,7 +24,6 @@ import {
 import './OtherDetails.scss';
 import { CompleteProductFormData } from '../../types';
 import { AvatarNameStatus, taxOptions, uomOptions } from '@zonofi/shared';
-import { MultiInputDropDwon } from '@zonofi/commerce-price-list-stack';
 
 // Create a custom dropdown icon component
 const CustomDropdownIcon = () => (
@@ -47,6 +46,10 @@ const commonSelectStyles = {
   '&:hover .MuiOutlinedInput-notchedOutline': {
     borderColor: '#e5e7eb',
   },
+  // '& .MuiInputBase-input::placeholder': {
+  //   fontFamily: 'Segoe-UI',
+  //   fontSize: '10px',
+  // },
 };
 
 interface OtherDetailsProps {
@@ -274,6 +277,12 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                   onChange={(e) => handleInputChange('hsn', e.target.value)}
                   placeholder="Ex: 27285607"
                   maxLength={8}
+                  style={{
+                    '&::placeholder': {
+                      fontFamily: 'Segoe-UI',
+                      fontSize: '14px',
+                    },
+                  }}
                 />
                 <span className="character-count">
                   {formData.hsn?.length || 0}/8
@@ -414,10 +423,20 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                       ?.filter((cfa) => selectedIds.includes(cfa.id))
                       .map((cfa) => ({ ...cfa, minOrderQty: 1 }));
 
-                    setFormData({
-                      ...formData,
-                      cfas: selectedCfas || [],
-                    });
+                    selectedCfas &&
+                      setFormData({
+                        ...formData,
+                        //@ts-ignore
+                        cfaMap: {
+                          ...formData.cfaMap,
+                          ...Object.fromEntries(
+                            selectedCfas
+                              .filter((cfa) => cfa.cfaCode)
+                              .map((cfa) => [cfa.id, cfa.cfaCode])
+                          ),
+                        },
+                        cfas: selectedCfas || [],
+                      });
                   }}
                   IconComponent={CustomDropdownIcon}
                   renderValue={(selected) => (
@@ -429,8 +448,8 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                           key={cfa.id}
                           label={cfa.supplierName}
                           size="small"
-                          onDelete={() => {
-                            // Remove the selected CFA from formData
+                          onDelete={(e) => {
+                            e.stopPropagation();
                             setFormData({
                               ...formData,
                               cfas:
@@ -439,6 +458,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                                 ) || [],
                             });
                           }}
+                          onClick={(e) => e.stopPropagation()}
                           style={{ margin: '2px' }}
                         />
                       ))}
@@ -461,6 +481,37 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                     },
                   }}
                 >
+                  <MenuItem
+                    disableRipple
+                    style={{
+                      padding: '8px 16px',
+                      position: 'sticky',
+                      top: 0,
+                      backgroundColor: 'white',
+                      zIndex: 1,
+                    }}
+                    onKeyDown={(e) => e.stopPropagation()}
+                  >
+                    <TextField
+                      size="small"
+                      placeholder="Search CFAs..."
+                      value={cfaSearchTerm}
+                      onChange={(e) => handleCfaSearch(e.target.value)}
+                      onClick={(e) => e.stopPropagation()}
+                      fullWidth
+                      variant="outlined"
+                      sx={{
+                        '& .MuiOutlinedInput-root': {
+                          backgroundColor: '#f9fafb',
+                        },
+                      }}
+                    />
+                  </MenuItem>
+                  {cfaSearchAPIResponse.isLoading && (
+                    <MenuItem disabled style={{ justifyContent: 'center' }}>
+                      Loading...
+                    </MenuItem>
+                  )}
                   {cfaSearchAPIResponse?.data?.cfas?.map((cfa) => (
                     <MenuItem
                       key={cfa.id}
@@ -481,6 +532,12 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                       {cfa.supplierName}
                     </MenuItem>
                   ))}
+                  {!cfaSearchAPIResponse.isLoading &&
+                    cfaSearchAPIResponse?.data?.cfas?.length === 0 && (
+                      <MenuItem disabled style={{ justifyContent: 'center' }}>
+                        No CFAs found
+                      </MenuItem>
+                    )}
                 </Select>
               </FormControl>
             </div>
