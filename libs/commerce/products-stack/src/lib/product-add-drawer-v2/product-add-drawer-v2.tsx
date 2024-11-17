@@ -65,7 +65,8 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
     upc: '',
     headDivision: { value: '', label: '' },
     division: '',
-
+    cfas: [],
+    cfaMap: {},
     // Pricing and tax
     mrp: '',
     tax: { value: '', label: '' },
@@ -92,6 +93,53 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
     netWeight: '',
     volume: '',
   });
+
+  React.useEffect(() => {
+    return () => {
+      setFormData({
+        // Basic details
+        title: '',
+        description: '',
+        price: '',
+        sku: '',
+        categories: [],
+
+        // Organize product
+        hsn: '',
+        upc: '',
+        headDivision: { value: '', label: '' },
+        division: '',
+        cfas: [],
+        cfaMap: {},
+
+        // Pricing and tax
+        mrp: '',
+        tax: { value: '', label: '' },
+        taxCategory: '',
+
+        // Base unit and pack size
+        baseUom: '',
+        packSize: '',
+        boxQty: '',
+        uom: { value: '', label: '' },
+
+        // Product attributes
+        sortOrder: '',
+        shelfLife: '',
+        maxOrderQty: '',
+        qtyMultiplier: '',
+        expiryDate: '',
+        expiryBeforeAfter: { value: '', label: '' },
+        period: { value: '', label: '' },
+        conditions: '',
+
+        // Shipping and size
+        grossWeight: '',
+        netWeight: '',
+        volume: '',
+      });
+    };
+  }, []);
 
   const handleCreateProduct = async (formData: CompleteProductFormData) => {
     try {
@@ -138,6 +186,12 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
         productVariant.id = selectedId;
       }
 
+      const divisionCFACodes = formData.cfas?.map((cfa) => ({
+        divisionCode: formData.division,
+        cfaCode: formData.cfaMap[cfa.id],
+        isActive: true,
+      }));
+
       // Create main product payload
       const createBody: CreateProductRequest = {
         parentSku: formData?.sku,
@@ -151,11 +205,12 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
           },
         ],
         divisionCFACodes: [
-          // {
-          //   divisionCode: formData.division,
-          //   // cfaCode: formData.division,
-          //   isActive: true,
-          // },
+          {
+            divisionCode: formData.division,
+            cfaCode: formData.division,
+            isActive: true,
+            minOrderQty: 1,
+          },
         ],
       };
 

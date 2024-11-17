@@ -940,6 +940,7 @@ export const ProductsScreen: React.FC = () => {
       open: true,
       type: 'edit',
     });
+    setSelectedId(selectedProductId);
     productDetailsAPI({
       workspaceId: selectedPrincipal.sellerId || workspaceId,
       body: {

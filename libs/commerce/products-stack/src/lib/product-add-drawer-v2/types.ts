@@ -49,4 +49,5 @@ export interface CompleteProductFormData {
 
   // CFA multiselect dropdown
   cfas?: CFA[];
+  cfaMap?: Record<string, string>;
 }
