@@ -225,6 +225,7 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
         primaryButton={{
           text: 'View Campaign',
           onPress: () => {
+            console.log('updatedCampaignId', updatedCampaignId);
             if (updatedCampaignId) {
               navigate(
                 `${CFA_COMMERCE_APP_ROUTES.CAMPAIGN_DETAILS}?id=${updatedCampaignId}`
