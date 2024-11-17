@@ -28,6 +28,8 @@ interface fileData {
 const campaignInitialState: CampaignDataProps = {
   customersIds: [],
   productsIds: [],
+  assignedCustomerIds: [],
+  assignedProductIds: [],
   campaignName: '',
   campaignDescription: '',
   campaignType: 'ORDER',
@@ -36,7 +38,7 @@ const campaignInitialState: CampaignDataProps = {
   imageUri: '',
   uploadFile: undefined,
   fileError: false,
-  publishNow: true,
+  publishNow: false,
 };
 
 export const useCreateCampaign = (props: CreareCampaignProps) => {
@@ -86,7 +88,6 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
       setCurrentStep('Details');
     }
     onClose && onClose();
-
   };
   const [params] = useSearchParams();
 
@@ -126,10 +127,10 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
       campaignProductsResponse?.data?.data?.products &&
       campaignProductsResponse?.isSuccess
     ) {
-      const productsIds = campaignProductsResponse?.data?.data?.products?.map(
+      const  assignedProductIds = campaignProductsResponse?.data?.data?.products?.map(
         (x) => x?.productVariants?.[0]?.id?.toString()
       );
-      setCampaignData({ ...campaignData, productsIds });
+      setCampaignData({ ...campaignData, assignedProductIds });
     }
   }, [campaignProductsResponse]);
 
@@ -162,11 +163,11 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
       campaignCustomersResponse?.data?.data?.customers &&
       campaignCustomersResponse?.isSuccess
     ) {
-      const customersIds =
+      const assignedCustomerIds =
         campaignCustomersResponse?.data?.data?.customers?.map(
           (x) => x?.inviteId
         );
-      setCampaignData({ ...campaignData, customersIds });
+      setCampaignData({ ...campaignData, assignedCustomerIds });
     }
   }, [campaignCustomersResponse]);
 
@@ -191,20 +192,34 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
 
   const onClickPublish = async (publishedNow: boolean) => {
     const formData = new FormData();
-    formData.append('name', campaignData?.campaignName);
-    formData.append('description', campaignData?.campaignDescription);
-    formData.append('type', campaignData?.campaignType);
-    formData.append('imagesPreview', campaignData?.productView);
+
+    if (
+      actionType === CampaignActionType.CAMPAIGN_EDIT ||
+      actionType === CampaignActionType.CREATE_CAMPAIGN
+    ) {
+      formData.append('name', campaignData?.campaignName);
+      formData.append('description', campaignData?.campaignDescription);
+      formData.append('type', campaignData?.campaignType);
+      formData.append('imagesPreview', campaignData?.productView);
+    }
+
     //@ts-ignore
     formData.append('sendNow', publishedNow);
 
-    if (campaignData?.customersIds && campaignData?.customersIds?.length > 0) {
+    if (campaignData?.customersIds && !_.isEmpty(campaignData?.customersIds)) {
+      campaignData?.assignedCustomerIds?.forEach((id) => {
+        formData.append('customerIds[]', id);
+      });
+      campaignData.customersIds?.forEach((id) => {
+        formData.append('customerIds[]', id);
+      });
     }
-    campaignData.customersIds?.forEach((id) => {
-      formData.append('customerIds[]', id);
-    });
+ 
 
-    if (campaignData?.productsIds && campaignData?.productsIds?.length > 0) {
+    if (campaignData?.productsIds && !_.isEmpty(campaignData?.productsIds)) {
+      campaignData?.assignedProductIds?.forEach((id) => {
+        formData.append('productVariants[]', id);
+      });
       campaignData?.productsIds?.forEach((id) => {
         formData.append('productVariants[]', id);
       });

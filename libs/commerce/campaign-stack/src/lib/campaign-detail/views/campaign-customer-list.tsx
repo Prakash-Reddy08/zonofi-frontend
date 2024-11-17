@@ -11,7 +11,7 @@ export const CampaignCustomerList: React.FC<CampaignCustomerListProps> = ({
   columns,
 }) => {
   return (
-    <div>
+    <div style={{ height: '75vh' }}>
       <AllInclusiveTable
         columns={columns}
         data={columnData || []}
