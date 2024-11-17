@@ -105,13 +105,14 @@ export const ZoAICockpit: React.FC<ZoAICockpitProps> = ({
                 />
               </div>
             }
+            
             open={openManageCockpit}
             event="click"
             onOpen={() => setOpenManageCockpit(true)}
             onClose={() => setOpenManageCockpit(false)}
             arrow={false}
             color={theme.primary}
-            position={['bottom center']}
+            position={['bottom left']}
             containerStyles={{ borderRadius: 10 }}
             content={<KpiList kpiList={kpiList} setKpis={modifyKpiList} />}
           />
