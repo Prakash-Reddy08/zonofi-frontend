@@ -275,6 +275,7 @@ import ViewIcon from './svgs/view.svg';
 import { ReactComponent as CustomersIcon} from './svgs/customersTabIcon.svg';
 import { ReactComponent as ProductIcon } from './svgs/product-icon.svg';
 import { ReactComponent as GraphIcon } from './svgs/graph.svg';
+import { ReactComponent as RightIcon} from './svgs/right-blue.svg';
 import PlusOutline from './svgs/plus-outline.svg';
 import InfoNew from './svgs/info-icon-new.svg'
 
@@ -554,5 +555,6 @@ export const SHARED_SVGS = {
   CustomersIcon,
   GraphIcon,
   PlusOutline,
-  InfoNew
+  InfoNew,
+  RightIcon
 };
