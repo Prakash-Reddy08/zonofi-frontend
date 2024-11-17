@@ -248,15 +248,14 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
 
   useEffect(() => {
     if (createCampaignResponse.isSuccess) {
-      console.log('actionType', actionType)
       if (actionType === CampaignActionType.CUSTOMER_EDIT) {
         setRecentAddedCustomerIds &&
           setRecentAddedCustomerIds(campaignData?.customersIds ?? []);
       }
-      setCampaignData(campaignInitialState);
       setSuccessModal(true);
     }
   }, [createCampaignResponse]);
+
 
   return {
     steps,
@@ -280,7 +279,7 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
     uploadedFileDetails,
     setUploadedFileDetails,
     campaignInitialState,
-    updatedCampaignId: createCampaignResponse?.data?.data?.id ?? '',
+    updatedCampaignId: createCampaignResponse?.data?.id,
     navigate
   };
 };

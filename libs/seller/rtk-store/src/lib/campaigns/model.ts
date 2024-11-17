@@ -56,6 +56,7 @@ interface customer {
 export interface CreateCampaignResponse {
   statusCode: number;
   message: Message | string;
+  id: string;
   data: CampaignItem;
 }
 
