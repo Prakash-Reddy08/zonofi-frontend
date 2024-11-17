@@ -6,6 +6,7 @@ import './create-campaign-drawer.scss';
 import { DrawerWrapperNew, GetString } from '@zonofi/zo-components';
 import { useCreateCampaign } from './hooks/useCreateCampaign';
 import {
+  CFA_COMMERCE_APP_ROUTES,
   globalStyles,
   Modal,
   SuccessModal,
@@ -64,6 +65,10 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
     setFileData,
     uploadedFileDetails,
     setUploadedFileDetails,
+    setCampaignData,
+    campaignInitialState,
+    updatedCampaignId,
+    navigate,
   } = useCreateCampaign({
     onClose,
     actionType,
@@ -179,9 +184,10 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
         onClose={() => {
           setSuccessModal(false);
           setWarningModal(false);
+          setCampaignData(campaignInitialState);
         }}
         heading={
-          campaignData.publishNow === true
+          campaignData.publishNow
             ? 'Campaign Published'
             : 'Campaign Saved as Draft'
         }
@@ -218,11 +224,20 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
         }
         primaryButton={{
           text: 'View Campaign',
-          onPress: () => setSuccessModal(true),
+          onPress: () => {
+            if (updatedCampaignId) {
+              navigate(
+                `${CFA_COMMERCE_APP_ROUTES.CAMPAIGN_DETAILS}?id=${updatedCampaignId}`
+              );
+            }
+          },
         }}
         cancelButton={{
           text: 'Close',
-          onPress: () => setSuccessModal(false),
+          onPress: () => {
+            setCampaignData(campaignInitialState);
+            setSuccessModal(false);
+          },
         }}
         headingStyle={{ fontSize: 14, color: '#000000', fontWeight: 600 }}
         contentStyle={{ fontSize: 16, fontWeight: 400, color: '#595959' }}

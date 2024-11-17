@@ -19,6 +19,9 @@ interface CampaignCustomersProps {
   pageNo: number;
   columns: any;
   columnData: any
+  startRecord: number;
+  endRecord: number;
+  totalRecords: number;
 }
 
 export const CampaignCustomers: React.FC<CampaignCustomersProps> = ({
@@ -31,8 +34,15 @@ export const CampaignCustomers: React.FC<CampaignCustomersProps> = ({
   pageSize, 
   setPageNo, 
   setPageSize, 
-  columnData
+  columnData,
+  startRecord,
+  endRecord,
+  totalRecords
 }) => {
+  const onSelectPage = (pageSize: number) => {
+    setPageSize(pageSize);
+    setPageNo(1);
+  };
 
 
   const customHeading = () => {
@@ -80,14 +90,14 @@ export const CampaignCustomers: React.FC<CampaignCustomersProps> = ({
         customHeading={customHeading()}
         customHeight={60}
         pagination={{
-          startRecord: 0,
-          endRecord: 0,
-          totalRecords: 0,
+          startRecord: startRecord,
+          endRecord: endRecord,
+          totalRecords: totalRecords,
           setPageNo: setPageNo,
           pageNo: pageNo,
-          lastPage: 0,
-          setPageSize: setPageSize,
+          lastPage: Math.ceil(totalRecords / pageSize),
           pageSize: pageSize,
+          setPageSize: onSelectPage,
         }}
         onAddAction={onAddCustomers}
         search={{

@@ -522,6 +522,9 @@ export const useProductsList = (props: ProductsListProps) => {
     pageSize,
     setPageNo,
     setPageSize,
+    startRecord: campaignProductsResponse?.data?.data?.startRecord,
+    endRecord: campaignProductsResponse?.data?.data?.endRecord,
+    totalRecords:  campaignProductsResponse?.data?.data?.total,
     columnData: getTableData(
       campaignProductsResponse?.data?.data?.products ?? []
     ),

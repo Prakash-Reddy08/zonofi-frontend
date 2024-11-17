@@ -10,7 +10,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import React, { useEffect, useState } from 'react';
 import { CampaignDataProps } from '../CreateCampaignsDrawer';
-import { useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import _ from 'lodash';
 
 const steps = ['Details', 'Products', 'Customers'];
@@ -66,6 +66,7 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
     useLazyGetCampaignCustomersQuery();
   const [fetchCampaignProduct, campaignProductsResponse] =
     useGetCampaignProductsMutation();
+  const navigate = useNavigate();
 
   const getCustomerList = () => {
     fetchCampaignCustomer({
@@ -177,11 +178,6 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
     }
   }, [campaignCustomersResponse]);
 
-  useEffect(() => {
-    if (!openUploadModal) {
-      setCampaignData(campaignInitialState);
-    }
-  }, [openUploadModal]);
 
   const base64ToFile = (dataURI: string, fileName: string) => {
     const base64String = dataURI.split(',')[1];
@@ -268,6 +264,7 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
     setCurrentStep,
     onClickPublish,
     campaignData,
+    setCampaignData,
     warningModal,
     setWarningModal,
     onCloseActionDrawer,
@@ -282,5 +279,8 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
     setFileData,
     uploadedFileDetails,
     setUploadedFileDetails,
+    campaignInitialState,
+    updatedCampaignId: createCampaignResponse?.data?.data?.id ?? '',
+    navigate
   };
 };

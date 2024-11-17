@@ -18,7 +18,10 @@ interface CampaignProductsProps {
   pageSize: number;
   pageNo: number;
   columns: any;
-  columnData: any
+  columnData: any;
+  startRecord: number;
+  endRecord: number;
+  totalRecords: number;
 }
 
 export const CampaignProducts: React.FC<CampaignProductsProps> = ({
@@ -26,14 +29,20 @@ export const CampaignProducts: React.FC<CampaignProductsProps> = ({
   selectedTab,
   tabs,
   onAddProducts,
-  columns, 
-  pageNo, 
-  pageSize, 
-  setPageNo, 
-  setPageSize, 
-  columnData
+  columns,
+  pageNo,
+  pageSize,
+  setPageNo,
+  setPageSize,
+  columnData,
+  startRecord,
+  endRecord,
+  totalRecords
 }) => {
-
+  const onSelectPage = (pageSize: number) => {
+    setPageSize(pageSize);
+    setPageNo(1);
+  };
 
   const customHeading = () => {
     return (
@@ -76,18 +85,18 @@ export const CampaignProducts: React.FC<CampaignProductsProps> = ({
     <div className="customer-products-list">
       <CustomHeader
         left={['heading']}
-        right={[ 'add', 'break', 'pagination']}
+        right={['add', 'break', 'pagination']}
         customHeading={customHeading()}
         customHeight={60}
         pagination={{
-          startRecord: 0,
-          endRecord: 0,
-          totalRecords: 0,
+          startRecord: startRecord,
+          endRecord: endRecord,
+          totalRecords: totalRecords,
           setPageNo: setPageNo,
           pageNo: pageNo,
-          lastPage: 0,
-          setPageSize: setPageSize,
+          lastPage: Math.ceil(totalRecords / pageSize),
           pageSize: pageSize,
+          setPageSize: onSelectPage,
         }}
         search={{}}
         onAddAction={onAddProducts}
