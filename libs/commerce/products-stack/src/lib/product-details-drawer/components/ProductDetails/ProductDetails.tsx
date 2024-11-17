@@ -119,7 +119,7 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
               images={[]}
             />
           )}
-          {activeTab === 'cfas' && <CFAsTab />}
+          {activeTab === 'cfas' && <CFAsTab data={data} />}
         </div>
       </div>
     </div>
