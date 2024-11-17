@@ -30,8 +30,20 @@ import _ from 'lodash';
 import { OfferTooltip } from '@zonofi/seller-design-system';
 import { SVGS } from '@zonofi/commerce-design-system';
 import Icon from 'react-native-easy-icon';
+interface ProductsListProps {
+  setWarningModal: React.Dispatch<
+    React.SetStateAction<{
+      open: boolean;
+      heading: string;
+      description: string;
+      onClick: () => void;
+    }>
+  >;
+  setProductIds: React.Dispatch<React.SetStateAction<string[]>>;
+}
 
-export const useProductsList = () => {
+export const useProductsList = (props: ProductsListProps) => {
+  const { setWarningModal, setProductIds } = props;
   const workspace = useAppSelector(getWorkspace);
   const pagination = useAppSelector(getPaginationKey);
   const searchKey = useAppSelector(getSearchKey);
@@ -64,6 +76,16 @@ export const useProductsList = () => {
       productVariantIds,
     });
   };
+
+  useEffect(() => {
+    if (campaignProductsResponse?.data && campaignProductsResponse?.isSuccess) {
+      setProductIds(
+        campaignProductsResponse?.data?.data?.products?.map((x) =>
+          x?.productVariants?.[0]?.id?.toString()
+        ) ?? []
+      );
+    }
+  }, [campaignProductsResponse]);
 
   const debounceSearch = useCallback(
     debounce((searchKey) => {
@@ -460,7 +482,14 @@ export const useProductsList = () => {
           <div
             style={{ cursor: 'pointer' }}
             onClick={() => {
-              removeProduct([product?.id]);
+              setWarningModal({
+                open: true,
+                heading: `Delete Product`,
+                description: `${product?.name} product will be removed from the campaign`,
+                onClick: () => {
+                  removeProduct([product?.id]);
+                },
+              });
             }}
           >
             <CustomSvg
@@ -496,13 +525,13 @@ export const useProductsList = () => {
     columnData: getTableData(
       campaignProductsResponse?.data?.data?.products ?? []
     ),
-    productIds: campaignProductsResponse?.data?.data?.products?.map(
-      (x) => x?.productVariants?.[0]?.id?.toString()
+    productIds: campaignProductsResponse?.data?.data?.products?.map((x) =>
+      x?.productVariants?.[0]?.id?.toString()
     ),
     getProductList,
     selectedIds,
     setSelectedIds,
-    removeProduct
+    removeProduct,
   };
   return {
     productsdata,
