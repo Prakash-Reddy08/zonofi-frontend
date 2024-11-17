@@ -14,12 +14,9 @@ import _ from 'lodash';
 import React, { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 
-interface CampaignDetaiProps {
-  productIds?: string[];
-}
 
-export const useCampaignDetail = (props: CampaignDetaiProps) => {
-  const { productIds } = props;
+
+export const useCampaignDetail = () => {
   const workspace = useAppSelector(getWorkspace);
   const [params] = useSearchParams();
   const [popup, setPopup] = useState(false);
@@ -36,6 +33,9 @@ export const useCampaignDetail = (props: CampaignDetaiProps) => {
   const [recentAddedCustomerIds, setRecentAddedCustomerIds] = useState<
     string[]
   >([]);
+  const [productIds, setProductIds] =  useState<
+  string[]
+>([]);
   const [createCampaign, createCampaignResponse] = useCreateCampaignMutation();
   const [successModal, setSuccessModal] = useState(false);
   const [warningModal, setWarningModal] = useState({
@@ -186,6 +186,7 @@ export const useCampaignDetail = (props: CampaignDetaiProps) => {
     tabs,
     recentAddedCustomerIds,
     setRecentAddedCustomerIds,
+    setProductIds,
     onClickPublish,
     successModal,
     setSuccessModal,

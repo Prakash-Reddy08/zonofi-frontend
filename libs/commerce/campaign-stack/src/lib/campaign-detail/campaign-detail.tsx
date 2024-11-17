@@ -22,9 +22,6 @@ import {
 import { DualButton, GetString } from '@zonofi/zo-components';
 
 export const CampaignDetail = () => {
-  const { customersData } = useCustomersList();
-
-  const { productsdata } = useProductsList();
   const {
     startDate,
     endDate,
@@ -46,7 +43,10 @@ export const CampaignDetail = () => {
     setSuccessModal,
     warningModal,
     setWarningModal,
-  } = useCampaignDetail({ productIds: productsdata?.productIds });
+    setProductIds,
+  } = useCampaignDetail();
+  const { customersData } = useCustomersList({ setWarningModal });
+  const { productsdata } = useProductsList({ setWarningModal, setProductIds });
 
   return (
     <div className="campaign-detail">
@@ -192,21 +192,19 @@ export const CampaignDetail = () => {
                         : productsdata?.selectedIds?.every((x) =>
                             productsdata?.productIds?.includes(x?.toString())
                           )
-                        ?`${productsdata?.selectedIds?.length}`
+                        ? `${productsdata?.selectedIds?.length}`
                         : `${productsdata?.selectedIds?.length}`
                     }  ${selectedTab} will be removed from the campaign`,
                     onClick: () => {
                       if (selectedTab === 'Customers') {
                         customersData?.removeCustomer(
                           customersData?.selectedIds
-                        )
-                        customersData?.setSelectedIds([])
-                      } else {
-                        productsdata?.removeProduct(
-                          productsdata?.selectedIds
                         );
-                        productsdata?.setSelectedIds([])
-                      }           
+                        customersData?.setSelectedIds([]);
+                      } else {
+                        productsdata?.removeProduct(productsdata?.selectedIds);
+                        productsdata?.setSelectedIds([]);
+                      }
                     },
                   });
                 },
