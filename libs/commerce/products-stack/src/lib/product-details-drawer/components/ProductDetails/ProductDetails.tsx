@@ -30,23 +30,25 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
   const workspaceId = useAppSelector(getWorkspaceId);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const customerId = selectedPrincipal?.inviteId;
-
+  const fetchProductDetails = () => {
+    getProducts({
+      workspaceId,
+      body: {
+        includeFacets: true,
+        includeDivisions: true,
+        includeCfas: true,
+        productVariantId: Number(selectedId),
+      },
+      params: {
+        pageNo: 1,
+        pageSize: 10,
+        customerId,
+      },
+    });
+  };
   useEffect(() => {
     if (selectedId) {
-      getProducts({
-        workspaceId,
-        body: {
-          includeFacets: true,
-          includeDivisions: true,
-          includeCfas: true,
-          productVariantId: Number(selectedId),
-        },
-        params: {
-          pageNo: 1,
-          pageSize: 10,
-          customerId,
-        },
-      });
+      fetchProductDetails();
     }
   }, [selectedId, workspaceId, customerId, getProducts]);
 
@@ -110,7 +112,13 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
               onOpenEditDrawer={onOpenEditDrawer}
             />
           )}
-          {activeTab === 'images' && <ImagesTab images={[]} />}
+          {activeTab === 'images' && data && (
+            <ImagesTab
+              fetchProductDetails={fetchProductDetails}
+              data={data}
+              images={[]}
+            />
+          )}
           {activeTab === 'cfas' && <CFAsTab />}
         </div>
       </div>

@@ -89,7 +89,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
       }}
     >
       <div className="product-form-header">
-        <h2>{existingProduct ? 'Edit product' : 'Add new product'}</h2>
+        <h2>{isEdit ? 'Edit product' : 'Add new product'}</h2>
         <button
           className="close-button"
           onClick={onCancel}

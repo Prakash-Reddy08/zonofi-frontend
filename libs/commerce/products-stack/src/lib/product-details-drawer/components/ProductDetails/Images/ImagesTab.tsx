@@ -15,12 +15,17 @@ import {
   getWorkspaceId,
   useUploadWorkspaceDocumentsMutation,
   useAppSelector,
+  Products,
+  usePostProductDetailsMutation,
+  getPrincipalWorkspaceDetails,
 } from '@zonofi/seller-rtk-store';
 import { UploadToS3, FileUploadOutput } from '@zonofi/common';
 import { getDocumentAsync } from '@zonofi/shared';
 
 interface ProductImagesProps {
   images: any[];
+  data: Products;
+  fetchProductDetails: () => void;
 }
 
 interface MediaItem {
@@ -33,9 +38,16 @@ interface MediaItem {
   source?: string;
 }
 
-const ImagesTab: React.FC<ProductImagesProps> = ({ images }) => {
+const ImagesTab: React.FC<ProductImagesProps> = ({
+  images,
+  data,
+  fetchProductDetails,
+}) => {
   const [isDropdownOpen, setIsDropdownOpen] = React.useState(false);
-  const [showEmptyState, setShowEmptyState] = React.useState(true);
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+
+  const showEmptyState =
+    data?.products?.[0]?.productVariants?.[0]?.assets?.length === 0;
 
   const [mediaItems] = useState<MediaItem[]>([
     {
@@ -96,6 +108,9 @@ const ImagesTab: React.FC<ProductImagesProps> = ({ images }) => {
   const [file, setFile] = useState<FileUploadOutput>();
   const [isUploading, setIsUploading] = useState(false);
 
+  const [updateProduct, updateProductResponse] =
+    usePostProductDetailsMutation();
+
   const handleMenuClick = (id: string, e: React.MouseEvent) => {
     e.stopPropagation();
     setActiveMenu(activeMenu === id ? null : id);
@@ -151,8 +166,104 @@ const ImagesTab: React.FC<ProductImagesProps> = ({ images }) => {
     try {
       //@ts-ignore
       await UploadToS3(presignedUrl, uploadFile);
-      // Handle successful upload (e.g., refresh image list)
-    } catch (error) {
+
+      // Get existing product details from response
+      const existingProduct = data?.products?.[0];
+      const productVariant = existingProduct?.productVariants?.[0];
+
+      if (!productVariant) {
+        throw new Error('Product variant not found');
+      }
+
+      // Create updated variant maintaining all existing fields from productDetails
+      const updatedVariant = {
+        name: productVariant.name,
+        sku: productVariant.sku,
+        sortOrder: productVariant.sortOrder || 0,
+        shortName: productVariant.name,
+        shortDescription: productVariant.shortDescription,
+        taxCategoryCode: productVariant.taxCategory?.code,
+        hsnCode: productVariant.hsnCode,
+        baseUom: productVariant.baseUom,
+        packSize: productVariant.packSize,
+        minOrderQty: productVariant.minOrderQty || 1,
+        maxOrderQty: productVariant.maxOrderQty,
+        qtyMultiplier: productVariant.qtyMultiplier,
+        grossWeight: productVariant.grossWeight,
+        netWeight: productVariant.netWeight,
+        volume: productVariant.volume,
+        warrentyInformation: productVariant.warrentyInformation || '',
+        condition: productVariant.condition,
+        facets: productVariant.facets || [],
+        MRP: productVariant.MRP,
+        PTR: productVariant.PTR || 0,
+        price: productVariant.price,
+        upcCode: productVariant.upcCode,
+        stock: productVariant.stock || 0,
+        ZINS: productVariant.ZINS || false,
+        listPrice: productVariant.listPrice || 0,
+        sales: productVariant.sales || 0,
+        minRemShelfLife: productVariant.minRemShelfLife,
+        expiryDate: productVariant.expiryDate || '',
+        manufacturingDate: productVariant.manufacturingDate || '',
+        bestBeforeOrAfter: productVariant.bestBeforeOrAfter,
+        bestAfter: productVariant.bestAfter,
+        quantity: Number(productVariant.quantity),
+        id: productVariant.id,
+        // Add the new image to existing images
+        assets: [
+          {
+            fileName: file.file.name,
+            mimeType: 'image/jpeg',
+            sequence: productVariant.assets.length + 1,
+            type: 'IMAGE',
+            subType:
+              productVariant.assets.length === 0 ? 'featured' : 'gallery',
+            isArchived: 0,
+            isNewAsset: 1,
+          },
+        ],
+      };
+
+      // Create minimal update payload with just the images
+      const updateBody = {
+        parentSku: productVariant.sku,
+        name: productVariant.name,
+        productVariants: [updatedVariant],
+        productAttributes: [
+          {
+            baseUom: productVariant.baseUom,
+            packSize: productVariant.packSize,
+          },
+        ],
+        divisionCFACodes: [],
+        customFields: {},
+      };
+
+      // Update product
+      await updateProduct({
+        workspaceId: selectedPrincipal?.sellerId,
+        body: updateBody,
+      })
+        .unwrap()
+        .then(() => {
+          // setShowEmptyState(false);
+          fetchProductDetails();
+        });
+
+      // dispatch(
+      //   showToast({
+      //     message: 'Product image updated successfully!',
+      //     type: ErrorVariants.SUCCESS,
+      //     canDisplay: true,
+      //     responseStatus: 'Success',
+      //   })
+      // );
+
+      // if (onSuccess) {
+      //   onSuccess();
+      // }
+    } catch (error: any) {
       console.error('Upload failed:', error);
     } finally {
       setIsUploading(false);
@@ -198,10 +309,10 @@ const ImagesTab: React.FC<ProductImagesProps> = ({ images }) => {
                 <Upload size={18} />
                 Upload Image
               </button>
-              <button className="menu-item">
+              {/* <button className="menu-item">
                 <Link2 size={18} />
                 Add Video Link
-              </button>
+              </button> */}
             </div>
           )}
         </div>
@@ -209,6 +320,7 @@ const ImagesTab: React.FC<ProductImagesProps> = ({ images }) => {
     );
   };
   const renderImages = () => {
+    const images = data?.products?.[0]?.productVariants?.[0]?.assets;
     return (
       <div className="image-list">
         <div className="image-list-header">
@@ -216,47 +328,49 @@ const ImagesTab: React.FC<ProductImagesProps> = ({ images }) => {
         </div>
 
         <div className="media-items">
-          {mediaItems.map((item) => (
-            <div key={item.id} className="media-item">
+          {images.map((item) => (
+            <div key={item.filename} className="media-item">
               <div className="media-item-drag">
                 <GripVertical size={16} />
               </div>
 
               <div className="media-item-preview">
-                {item.type === 'video' ? (
+                {false ? (
                   <div className="video-preview">
                     <Play size={20} />
                   </div>
                 ) : (
-                  <img src={item.url} alt={item.name} />
+                  <img src={item.redirectUrl} alt={item.filename} />
                 )}
               </div>
 
               <div className="media-item-info">
                 <div className="media-item-name">
-                  {item.name}
-                  {item.isMain && (
+                  {item.filename}
+                  {item.subType === 'featured' && (
                     <span className="main-image-badge">Main Image</span>
                   )}
                 </div>
                 <div className="media-item-meta">
-                  {item.type === 'video' ? 'MP4' : 'JPG'} • {item.size}
-                  {item.source && (
+                  {false ? 'MP4' : 'JPG'}
+                  {/* • */}
+                  {/* {item.size} */}
+                  {/* {item.source && (
                     <div className="media-item-source">
                       Source: {item.source}
                     </div>
-                  )}
+                  )} */}
                 </div>
               </div>
-
+              {/* 
               <button
                 className="media-item-menu"
-                onClick={(e) => handleMenuClick(item.id, e)}
+                onClick={(e) => handleMenuClick(item.filename, e)}
               >
                 <MoreVertical size={16} />
-              </button>
+              </button> */}
 
-              {activeMenu === item.id && (
+              {/* {activeMenu === item.filename && (
                 <div
                   className="menu-dropdown"
                   onClick={(e) => e.stopPropagation()}
@@ -274,13 +388,13 @@ const ImagesTab: React.FC<ProductImagesProps> = ({ images }) => {
                     Delete
                   </button>
                 </div>
-              )}
+              )} */}
             </div>
           ))}
         </div>
 
         <div className="image-list-footer">
-          <div className="upload-count">7/7 image uploaded</div>
+          {/* <div className="upload-count">7/7 image uploaded</div> */}
           <div className="add-media-wrapper">
             <button
               className="add-media-btn"
@@ -302,10 +416,10 @@ const ImagesTab: React.FC<ProductImagesProps> = ({ images }) => {
                   <Upload size={16} />
                   Upload Image
                 </button>
-                <button className="menu-item">
+                {/* <button className="menu-item">
                   <Link2 size={16} />
                   Add Video Link
-                </button>
+                </button> */}
               </div>
             )}
           </div>
