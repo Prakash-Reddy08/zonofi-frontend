@@ -49,6 +49,12 @@ export const DashboardAppliedFilters: React.FC<
     getFilterHeaderText,
   } = useDashboardAppliedFilters({ appliedFiltersData, dashboardFiltersData });
 
+  React.useEffect(() => {
+    if (filtersEdit) {
+      setOpenFilters(true);
+    }
+  }, [filtersEdit]);
+
   const getDashBoardFilterBy = (
     segmentAnalysis: DashboardAppliedFiltersEnum
   ) => {
@@ -210,7 +216,7 @@ export const DashboardAppliedFilters: React.FC<
               onChange={(e) => {
                 setTextInput(e.target.value);
               }}
-              style={{...theme.fontConfig.regular,width:'95%'}}
+              style={{ ...theme.fontConfig.regular, width: '95%' }}
               placeholder={isAppliedFilters ? '' : 'No Filters'}
               className="dashboard-applied-filter-input"
             />
