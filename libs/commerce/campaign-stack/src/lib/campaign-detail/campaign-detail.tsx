@@ -22,9 +22,6 @@ import {
 import { DualButton, GetString } from '@zonofi/zo-components';
 
 export const CampaignDetail = () => {
-  const { customersData } = useCustomersList();
-
-  const { productsdata } = useProductsList();
   const {
     startDate,
     endDate,
@@ -46,11 +43,20 @@ export const CampaignDetail = () => {
     setSuccessModal,
     warningModal,
     setWarningModal,
-  } = useCampaignDetail({ productIds: productsdata?.productIds });
+    setProductIds,
+    campaignId,
+  } = useCampaignDetail();
+  const { customersData } = useCustomersList({ setWarningModal });
+  const { productsdata } = useProductsList({ setWarningModal, setProductIds });
 
   return (
     <div className="campaign-detail">
-      <CampaignDetailHeader campaginDetails={campaginDetails} />
+      <CampaignDetailHeader
+        campaginDetails={campaginDetails}
+        onPublish={() => {
+          onClickPublish(true, customersData?.customerIds, campaignId);
+        }}
+      />
       {recentAddedCustomerIds?.length > 0 && (
         <CampaignLatestInfoToast
           message={`${recentAddedCustomerIds?.length} new customers have been added to your campaign. Ready to publish the campaign to them?`}
@@ -83,6 +89,9 @@ export const CampaignDetail = () => {
             selectedTab={selectedTab}
             setSelectedTab={setSelectedTab}
             tabs={tabs}
+            startRecord={customersData?.startRecord ?? 1}
+            endRecord={customersData?.endRecord ?? 20}
+            totalRecords={customersData?.totalRecords ?? 0}
             onAddCustomers={() => {
               setActionType(CampaignActionType.CUSTOMER_EDIT);
               setOpenCampaignDrawer(true);
@@ -105,6 +114,9 @@ export const CampaignDetail = () => {
               setActionType(CampaignActionType.PRODUCT_EDIT);
               setOpenCampaignDrawer(true);
             }}
+            startRecord={productsdata?.startRecord ?? 1}
+            endRecord={productsdata?.endRecord ?? 20}
+            totalRecords={productsdata?.totalRecords ?? 0}
             columns={productsdata?.columns}
             pageNo={productsdata?.pageNo}
             pageSize={productsdata?.pageSize}
@@ -192,21 +204,19 @@ export const CampaignDetail = () => {
                         : productsdata?.selectedIds?.every((x) =>
                             productsdata?.productIds?.includes(x?.toString())
                           )
-                        ?`${productsdata?.selectedIds?.length}`
+                        ? `${productsdata?.selectedIds?.length}`
                         : `${productsdata?.selectedIds?.length}`
                     }  ${selectedTab} will be removed from the campaign`,
                     onClick: () => {
                       if (selectedTab === 'Customers') {
                         customersData?.removeCustomer(
                           customersData?.selectedIds
-                        )
-                        customersData?.setSelectedIds([])
-                      } else {
-                        productsdata?.removeProduct(
-                          productsdata?.selectedIds
                         );
-                        productsdata?.setSelectedIds([])
-                      }           
+                        customersData?.setSelectedIds([]);
+                      } else {
+                        productsdata?.removeProduct(productsdata?.selectedIds);
+                        productsdata?.setSelectedIds([]);
+                      }
                     },
                   });
                 },

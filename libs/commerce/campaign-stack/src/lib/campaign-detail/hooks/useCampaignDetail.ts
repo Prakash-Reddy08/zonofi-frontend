@@ -14,12 +14,9 @@ import _ from 'lodash';
 import React, { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 
-interface CampaignDetaiProps {
-  productIds?: string[];
-}
 
-export const useCampaignDetail = (props: CampaignDetaiProps) => {
-  const { productIds } = props;
+
+export const useCampaignDetail = () => {
   const workspace = useAppSelector(getWorkspace);
   const [params] = useSearchParams();
   const [popup, setPopup] = useState(false);
@@ -36,6 +33,9 @@ export const useCampaignDetail = (props: CampaignDetaiProps) => {
   const [recentAddedCustomerIds, setRecentAddedCustomerIds] = useState<
     string[]
   >([]);
+  const [productIds, setProductIds] =  useState<
+  string[]
+>([]);
   const [createCampaign, createCampaignResponse] = useCreateCampaignMutation();
   const [successModal, setSuccessModal] = useState(false);
   const [warningModal, setWarningModal] = useState({
@@ -78,6 +78,7 @@ export const useCampaignDetail = (props: CampaignDetaiProps) => {
     if (createCampaignResponse?.isSuccess) {
       setRecentAddedCustomerIds([]);
       setSuccessModal(true);
+      getCampaignDetails();
     }
   }, [createCampaignResponse]);
 
@@ -125,7 +126,8 @@ export const useCampaignDetail = (props: CampaignDetaiProps) => {
 
   const onClickPublish = async (
     publishedNow: boolean,
-    customerIds?: string[]
+    customerIds?: string[],
+    campaignId?: string
   ) => {
     const formData = new FormData();
     const campaignData = getCampaignDetailsResponse?.data?.data;
@@ -158,6 +160,10 @@ export const useCampaignDetail = (props: CampaignDetaiProps) => {
       formData.append('files', file);
     }
 
+    if (campaignId) {
+      formData.append('id', campaignId);
+    }
+
     await createCampaign({
       workspaceId: workspace.id,
       sellerWorkspaceId: workspace.id,
@@ -169,7 +175,7 @@ export const useCampaignDetail = (props: CampaignDetaiProps) => {
     isLoading: getCampaignDetailsResponse?.isLoading,
     data: getCampaignDetailsResponse?.data?.data,
   };
-
+  const campaignId =  params?.get('id') || '';
   return {
     popup,
     startDate,
@@ -186,10 +192,12 @@ export const useCampaignDetail = (props: CampaignDetaiProps) => {
     tabs,
     recentAddedCustomerIds,
     setRecentAddedCustomerIds,
+    setProductIds,
     onClickPublish,
     successModal,
     setSuccessModal,
     warningModal, 
-    setWarningModal
+    setWarningModal,
+    campaignId
   };
 };

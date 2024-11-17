@@ -16,7 +16,19 @@ import { CustomSvg, SHARED_SVGS } from '@zonofi/shared';
 import { getFormattedAmount } from '@zonofi/common';
 import React from 'react';
 
-export const useCustomersList = () => {
+interface CustomersListProps {
+  setWarningModal: React.Dispatch<
+    React.SetStateAction<{
+      open: boolean;
+      heading: string;
+      description: string;
+      onClick: () => void;
+    }>
+  >;
+}
+
+export const useCustomersList = (props: CustomersListProps) => {
+  const { setWarningModal } = props;
   const workspace = useAppSelector(getWorkspace);
   const pagination = useAppSelector(getPaginationKey);
   const searchKey = useAppSelector(getSearchKey);
@@ -162,7 +174,14 @@ export const useCustomersList = () => {
         <div
           style={{ cursor: 'pointer' }}
           onClick={() => {
-            removeCustomer([item?.inviteId]);
+            setWarningModal({
+              open: true,
+              heading: `Delete Customer`,
+              description: `${item?.firmName} customer will be removed from the campaign`,
+              onClick: () => {
+                removeCustomer([item?.inviteId]);
+              },
+            });
           }}
         >
           <CustomSvg
@@ -194,6 +213,9 @@ export const useCustomersList = () => {
     pageSize,
     setPageNo,
     setPageSize,
+    startRecord: campaignCustomersResponse?.data?.data?.startRecord,
+    endRecord: campaignCustomersResponse?.data?.data?.endRecord,
+    totalRecords: campaignCustomersResponse?.data?.data?.totalItems,
     columnData: getTableData(
       campaignCustomersResponse?.data?.data?.customers ?? []
     ),

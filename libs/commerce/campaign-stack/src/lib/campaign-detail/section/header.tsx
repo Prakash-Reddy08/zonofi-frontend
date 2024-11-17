@@ -11,14 +11,16 @@ interface CampaignDetailsHeaderProps {
     isLoading: boolean;
     data?: CampaignDetails;
   };
+  onPublish: () => void;
 }
 
 export const CampaignDetailHeader: React.FC<CampaignDetailsHeaderProps> = ({
   campaginDetails,
+  onPublish
 }) => {
   const navigate = useNavigate();
   const { actionButtonOptions, openAction, getColor, setOpenAction } =
-    useHeader();
+    useHeader({ onPublish });
   return (
     <div className="campaign-detail-header">
       <div className="campaign-detail-header-back-btn">
