@@ -256,7 +256,6 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
     }
   }, [createCampaignResponse]);
 
-  console.log('check47', createCampaignResponse?.data)
 
   return {
     steps,
