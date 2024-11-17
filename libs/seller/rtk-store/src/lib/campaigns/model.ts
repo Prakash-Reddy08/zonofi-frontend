@@ -1,4 +1,3 @@
-import { string } from 'prop-types';
 import { getProductsDetailsResponse, ProductVariantAttribute } from '../orders';
 import { Product } from '../products';
 
@@ -294,7 +293,7 @@ export interface CampaignCustomersRequest {
   workspaceId: string;
   page: number;
   pageSize: number;
-};
+}
 
 export interface CampaignProduct {
   total: number;
