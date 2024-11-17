@@ -115,7 +115,6 @@ export const CampaignFooter: React.FC<CampaignFooterProps> = ({
               width:'62px',
               height: '44px'
             }}
-            
           />
         )}
       </div>

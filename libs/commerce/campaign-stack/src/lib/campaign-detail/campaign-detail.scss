@@ -186,3 +186,15 @@
   border: 1px solid #c9ccd680;
   margin: 16px;
 }
+
+.campaign-latest-info-toast {
+  height: 56px;
+  width: auto;
+  padding: 12px 16px;
+  border-radius:  4px;
+  background-color: #B57900;
+  display: flex;
+  .campaign-latest-info-icon {
+    margin-right: 4px;
+  }
+}

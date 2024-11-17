@@ -19,6 +19,7 @@ interface CreateCampaignDrawerProps {
   open: boolean;
   onClose: () => void;
   actionType: CampaignActionType;
+  setRecentAddedCustomerIds?: (ids: string[]) => void;
 }
 export interface CampaignDataProps {
   campaignName: string;
@@ -41,6 +42,7 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
   open,
   onClose,
   actionType,
+  setRecentAddedCustomerIds,
 }) => {
   const {
     currentStep,
@@ -62,7 +64,12 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
     setFileData,
     uploadedFileDetails,
     setUploadedFileDetails,
-  } = useCreateCampaign({ onClose, actionType, open });
+  } = useCreateCampaign({
+    onClose,
+    actionType,
+    open,
+    setRecentAddedCustomerIds,
+  });
 
   const cancelUpload = () => {
     setUploadedFileDetails(undefined);
@@ -176,66 +183,35 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
             : 'Campaign Saved as Draft'
         }
         content={
-          campaignData.publishNow === true ? (
-            <div
-              style={{
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center', // or 'center' if you want centered alignment
-              }}
-            >
-              <p
-                style={{
-                  fontSize: 16,
-                  fontWeight: 400,
-                  color: '#595959',
-                  fontFamily: 'Segeo UI',
-                }}
-              >
-                You have successfully published campaign
-              </p>
-              <p
-                style={{
-                  backgroundColor: '#EBF6FD',
-                  padding: 8,
-                  gap: 4,
-                  fontFamily: 'Segeo UI',
-                }}
-              >
-                {`${campaignData?.productsIds?.length} products  & ${campaignData?.customersIds?.length} customers are added to this campaign`}{' '}
-              </p>
-            </div>
-          ) : (
-            <div
-              style={{
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center', // or 'center' if you want centered alignment
-              }}
-            >
-              <p
-                style={{
-                  fontSize: 16,
-                  fontWeight: 400,
-                  color: '#595959',
-                  fontFamily: 'Segeo UI',
-                }}
-              >
-                Campaign saved successfully! You can publish later from the
-                campaign list or detailed view
-              </p>
-              <p
-                style={{
-                  backgroundColor: '#EBF6FD',
-                  padding: 8,
-                  gap: 4,
-                  fontFamily: 'Segeo UI',
-                }}
-              >
-                {`${campaignData?.productsIds?.length} products  & ${campaignData?.customersIds?.length} customers are added to this campaign`}{' '}
-              </p>
-            </div>
-          )
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+            }}
+          >
+            <GetString
+              text={
+                campaignData.publishNow
+                  ? 'You have successfully published campaign'
+                  : 'Campaign saved successfully! You can publish later from the campaign list or detailed view'
+              }
+              fontColor="#595959"
+              fontSize="16px"
+              fontStyle="regular"
+            />
+            <GetString
+              text={
+                campaignData.publishNow
+                  ? `${campaignData?.productsIds?.length} products  & ${campaignData?.customersIds?.length} customers are added to this campaign `
+                  : `${campaignData?.productsIds?.length} products  & ${campaignData?.customersIds?.length} customers are added to this campaign`
+              }
+              fontColor="#595959"
+              fontSize="16px"
+              fontStyle="regular"
+              style={{ backgroundColor: '#EBF6FD', padding: 8, gap: 4 }}
+            />
+          </div>
         }
         primaryButton={{
           text: 'View Campaign',
