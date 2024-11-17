@@ -78,6 +78,7 @@ export const useCampaignDetail = () => {
     if (createCampaignResponse?.isSuccess) {
       setRecentAddedCustomerIds([]);
       setSuccessModal(true);
+      getCampaignDetails();
     }
   }, [createCampaignResponse]);
 
@@ -125,7 +126,8 @@ export const useCampaignDetail = () => {
 
   const onClickPublish = async (
     publishedNow: boolean,
-    customerIds?: string[]
+    customerIds?: string[],
+    campaignId?: string
   ) => {
     const formData = new FormData();
     const campaignData = getCampaignDetailsResponse?.data?.data;
@@ -158,6 +160,10 @@ export const useCampaignDetail = () => {
       formData.append('files', file);
     }
 
+    if (campaignId) {
+      formData.append('id', campaignId);
+    }
+
     await createCampaign({
       workspaceId: workspace.id,
       sellerWorkspaceId: workspace.id,
@@ -169,7 +175,7 @@ export const useCampaignDetail = () => {
     isLoading: getCampaignDetailsResponse?.isLoading,
     data: getCampaignDetailsResponse?.data?.data,
   };
-
+  const campaignId =  params?.get('id') || '';
   return {
     popup,
     startDate,
@@ -191,6 +197,7 @@ export const useCampaignDetail = () => {
     successModal,
     setSuccessModal,
     warningModal, 
-    setWarningModal
+    setWarningModal,
+    campaignId
   };
 };

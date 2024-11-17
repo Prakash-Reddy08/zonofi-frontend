@@ -2,7 +2,12 @@ import { SHARED_SVGS } from '@zonofi/shared';
 import { useState } from 'react';
 import { PublishStatus } from '@zonofi/seller-rtk-store'
 
-export const useHeader = () => {
+interface HeaderProps {
+  onPublish: () => void;
+}
+
+export const useHeader = (props: HeaderProps) => {
+  const {onPublish} = props;
   const [openAction, setOpenAction] = useState(false);
   const getColor = (status: PublishStatus) => {
     
@@ -19,7 +24,7 @@ export const useHeader = () => {
     options: [
       {
         text: 'Resend',
-        onClick: () => {},
+        onClick: onPublish,
         icon: SHARED_SVGS.ResendIcon,
       },
       // {
