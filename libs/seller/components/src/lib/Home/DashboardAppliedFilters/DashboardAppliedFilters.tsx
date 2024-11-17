@@ -27,7 +27,7 @@ export const DashboardAppliedFilters: React.FC<
   fetchDashboardFiltersApi,
   dashboardFiltersData,
   updateDashboardFiltersApi,
-  filtersEdit
+  filtersEdit,
 }) => {
   const { theme } = useContext(ThemeContext);
   const {
@@ -63,13 +63,17 @@ export const DashboardAppliedFilters: React.FC<
                   className="top-container-item-text"
                   style={theme.fontConfig.regular}
                 >
-                  {option?.name?.length > 14 ? `${option?.name?.slice(0, 14)}...` : option?.name}
+                  {option?.name?.length > 14
+                    ? `${option?.name?.slice(0, 14)}...`
+                    : option?.name}
                 </div>
                 <div
                   className="top-container-item-cross"
                   style={theme.fontConfig.regular}
                   onClick={() => {
-                    const newOptions = options?.filter((y) => y?.id !== option?.id);
+                    const newOptions = options?.filter(
+                      (y) => y?.id !== option?.id
+                    );
                     updateDashboardFiltersApi({
                       name: segmentAnalysis,
                       options: newOptions,
@@ -102,7 +106,7 @@ export const DashboardAppliedFilters: React.FC<
           </div>
           <div className="content-container-list">
             {selectedSegmentList
-              ?.filter((y) => !options?.map(x => x?.id)?.includes(y?.id))
+              ?.filter((y) => !options?.map((x) => x?.id)?.includes(y?.id))
               ?.map((x) => (
                 <div
                   className="content-container-list-item"
@@ -206,7 +210,7 @@ export const DashboardAppliedFilters: React.FC<
               onChange={(e) => {
                 setTextInput(e.target.value);
               }}
-              style={theme.fontConfig.regular}
+              style={{...theme.fontConfig.regular,width:'95%'}}
               placeholder={isAppliedFilters ? '' : 'No Filters'}
               className="dashboard-applied-filter-input"
             />
@@ -220,9 +224,10 @@ export const DashboardAppliedFilters: React.FC<
           }}
           arrow={false}
           color={theme.primary}
-          position={['bottom center']}
+          position={['bottom left']}
           containerStyles={{ borderRadius: 10 }}
           content={renderFiltersList()}
+          topContainerStyles={{ flexGrow: 1 }}
         />
       )}
     </div>
