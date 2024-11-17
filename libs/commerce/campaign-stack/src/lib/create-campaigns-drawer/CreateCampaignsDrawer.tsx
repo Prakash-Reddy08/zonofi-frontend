@@ -62,7 +62,7 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
     setFileData,
     uploadedFileDetails,
     setUploadedFileDetails,
-  } = useCreateCampaign({ onClose, actionType });
+  } = useCreateCampaign({ onClose, actionType, open });
 
   const cancelUpload = () => {
     setUploadedFileDetails(undefined);

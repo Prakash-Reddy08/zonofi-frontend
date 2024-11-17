@@ -17,6 +17,7 @@ const steps = ['Details', 'Products', 'Customers'];
 interface CreareCampaignProps {
   actionType: CampaignActionType;
   onClose: () => void;
+  open: boolean;
 }
 
 interface fileData {
@@ -42,7 +43,7 @@ const campaignInitialState: CampaignDataProps = {
 };
 
 export const useCreateCampaign = (props: CreareCampaignProps) => {
-  const { onClose, actionType } = props;
+  const { onClose, actionType, open } = props;
   const workspace = useAppSelector(getWorkspace);
   const [currentStep, setCurrentStep] = useState<string>();
   const [createCampaign, createCampaignResponse] = useCreateCampaignMutation();
@@ -120,7 +121,7 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
       setCurrentStep(steps[1]);
       getProductList();
     }
-  }, [actionType]);
+  }, [actionType, open]);
 
   useEffect(() => {
     if (
@@ -130,6 +131,10 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
       const  assignedProductIds = campaignProductsResponse?.data?.data?.products?.map(
         (x) => x?.productVariants?.[0]?.id?.toString()
       );
+      const  assignedProductNames = campaignProductsResponse?.data?.data?.products?.map(
+        (x) => x?.productVariants?.[0]?.name
+      );
+      console.log('assignedProductIds', assignedProductNames)
       setCampaignData({ ...campaignData, assignedProductIds });
     }
   }, [campaignProductsResponse]);
