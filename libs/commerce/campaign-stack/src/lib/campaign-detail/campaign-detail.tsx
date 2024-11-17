@@ -44,13 +44,19 @@ export const CampaignDetail = () => {
     warningModal,
     setWarningModal,
     setProductIds,
+    campaignId,
   } = useCampaignDetail();
   const { customersData } = useCustomersList({ setWarningModal });
   const { productsdata } = useProductsList({ setWarningModal, setProductIds });
 
   return (
     <div className="campaign-detail">
-      <CampaignDetailHeader campaginDetails={campaginDetails} />
+      <CampaignDetailHeader
+        campaginDetails={campaginDetails}
+        onPublish={() => {
+          onClickPublish(true, customersData?.customerIds, campaignId);
+        }}
+      />
       {recentAddedCustomerIds?.length > 0 && (
         <CampaignLatestInfoToast
           message={`${recentAddedCustomerIds?.length} new customers have been added to your campaign. Ready to publish the campaign to them?`}
