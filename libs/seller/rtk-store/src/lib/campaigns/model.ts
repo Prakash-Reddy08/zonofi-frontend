@@ -1,4 +1,3 @@
-import { string } from 'prop-types';
 import { getProductsDetailsResponse, ProductVariantAttribute } from '../orders';
 import { Product } from '../products';
 
@@ -285,7 +284,7 @@ export interface CampaignCustomersRequest {
   pageNo: number;
   pageSize: number;
   sellerWorkspaceId: string;
-};
+}
 
 export interface CampaignProduct {
   total: number;
@@ -342,7 +341,7 @@ export interface RemoveProductFromCampaignRequest {
   productVariantIds: number[];
   campaignId: string;
   sellerWorkspaceId: string;
-} 
+}
 
 export interface RemoveCustomerFromCampaigntResponse {
   message: string;

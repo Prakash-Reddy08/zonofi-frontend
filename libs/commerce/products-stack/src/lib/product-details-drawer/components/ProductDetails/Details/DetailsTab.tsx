@@ -29,9 +29,13 @@ interface Product {
 }
 interface DetailsTabProps {
   product: Product;
+  onOpenEditDrawer?: () => void;
 }
 
-const DetailsTab: React.FC<DetailsTabProps> = ({ product }) => {
+const DetailsTab: React.FC<DetailsTabProps> = ({
+  product,
+  onOpenEditDrawer,
+}) => {
   return (
     <div className="details-tab">
       <div className="handle-scroll">
@@ -39,16 +43,14 @@ const DetailsTab: React.FC<DetailsTabProps> = ({ product }) => {
 
         <section className="description ">
           <h3>Description</h3>
-          <p>{product.description}</p>
-        </section>
-        <hr className="product-hr" />
-        <section>
+          <p style={{ marginTop: '12px' }}>{product.description}</p>
+
           <h3>HSN Code</h3>
           <p>{product.hsnCode}</p>
         </section>
         <hr className="product-hr" />
         <section className="pricing">
-          <h3>Pricing & Tax</h3>
+          <h3 className="section-heading">Pricing & Tax</h3>
           <div className="pricing-grid">
             <div>
               <label>Selling Price</label>
@@ -66,7 +68,7 @@ const DetailsTab: React.FC<DetailsTabProps> = ({ product }) => {
         </section>
         <hr className="product-hr" />
         <section className="pack-size">
-          <h3>Base Unit & Pack Size</h3>
+          <h3 className="section-heading">Base Unit & Pack Size</h3>
           <div className="pack-size-grid">
             <div>
               <label>Base UoM</label>
@@ -84,7 +86,7 @@ const DetailsTab: React.FC<DetailsTabProps> = ({ product }) => {
         </section>
         <hr className="product-hr" />
         <section className="pack-size">
-          <h3>Product Attributes</h3>
+          <h3 className="section-heading">Product Attributes</h3>
           <div className="pack-size-grid">
             <div>
               <label>Remaining Shelf Life</label>
@@ -106,7 +108,7 @@ const DetailsTab: React.FC<DetailsTabProps> = ({ product }) => {
         </section>
         <hr className="product-hr" />
         <section className="pack-size">
-          <h3>Shipping and size</h3>
+          <h3 className="section-heading">Shipping and size</h3>
           <div className="pack-size-grid">
             <div>
               <label>Gross Weight</label>
@@ -123,13 +125,14 @@ const DetailsTab: React.FC<DetailsTabProps> = ({ product }) => {
           </div>
         </section>
       </div>
-      <hr className="product-hr" />
-      <button className="edit-button">
-        <span className="edit-icon">
-          <img src={SHARED_SVGS?.EditIcon} alt="editIcon" />
-        </span>
-        Edit Product Details
-      </button>
+      <div className="edit-button-container">
+        <button className="edit-button" onClick={onOpenEditDrawer}>
+          <span className="edit-icon">
+            <img src={SHARED_SVGS?.EditIcon} alt="editIcon" />
+          </span>
+          Edit Product Details
+        </button>
+      </div>
     </div>
   );
 };

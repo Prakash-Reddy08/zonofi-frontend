@@ -54,7 +54,11 @@ export const useErpDataSyncList = () => {
   const toggleConfigModal = () => {
     setOpenConfigModal(!openConfigModal);
 
-    let latestErpId = listErpUploadsAPIResponse?.data?.records?.[0]?.id;
+    const customBatch = listErpUploadsAPIResponse?.data?.records?.find(
+      (i) => i?.erpSystemCode === 'CUSTOM'
+    );
+
+    let latestErpId = customBatch?.id;
     const currentPath = window.location.pathname;
 
     const params = new URLSearchParams(window.location.search);
