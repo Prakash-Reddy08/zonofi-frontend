@@ -45,7 +45,7 @@ export const useProductsList = () => {
   const [removeProductFromCampaign, removeProductFromCampaignResponse] =
     useRemoveProductFromCampaignMutation();
 
-  const campaignId =  params?.get('id') || ''  
+  const campaignId = params?.get('id') || '';
   const getProductList = () => {
     fetchCampaignProduct({
       campaignId,
@@ -56,15 +56,14 @@ export const useProductsList = () => {
       sellerWorkspaceId: workspace.id,
     });
   };
-  
 
   const removeProduct = (productVariantIds: number[]) => {
     removeProductFromCampaign({
       campaignId,
       sellerWorkspaceId: workspace.id,
-      productVariantIds
-    })
-  }
+      productVariantIds,
+    });
+  };
 
   const debounceSearch = useCallback(
     debounce((searchKey) => {
@@ -92,10 +91,10 @@ export const useProductsList = () => {
   }, [searchKey]);
 
   useEffect(() => {
-      if (removeProductFromCampaignResponse?.isSuccess) {
-        getProductList()
-      }
-  },[removeProductFromCampaignResponse])
+    if (removeProductFromCampaignResponse?.isSuccess) {
+      getProductList();
+    }
+  }, [removeProductFromCampaignResponse]);
 
   const getTag = (text: string, image: string, index: number) => {
     return (
@@ -212,6 +211,7 @@ export const useProductsList = () => {
                             borderWidth: 1,
                             borderRadius: 4,
                             backgroundColor: '#4481B41A',
+                            width: 'max-content',
                           }}
                         >
                           <GetString
@@ -457,11 +457,12 @@ export const useProductsList = () => {
           ? getFormattedAmount(item?.totalOrderValue)
           : '-',
         actions: (
-          <div style={{ cursor: 'pointer' }} onClick={() => {
-            removeProduct(
-              [product?.id]
-            )
-          }}>
+          <div
+            style={{ cursor: 'pointer' }}
+            onClick={() => {
+              removeProduct([product?.id]);
+            }}
+          >
             <CustomSvg
               svg={SHARED_SVGS?.DeleteIconComponent}
               colors={{
@@ -494,6 +495,9 @@ export const useProductsList = () => {
     setPageSize,
     columnData: getTableData(
       campaignProductsResponse?.data?.data?.products ?? []
+    ),
+    productIds: campaignProductsResponse?.data?.data?.products?.map(
+      (x) => x?.productVariants?.[0]?.id?.toString()
     ),
     getProductList,
   };

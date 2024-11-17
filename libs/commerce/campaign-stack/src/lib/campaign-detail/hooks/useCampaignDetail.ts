@@ -7,14 +7,19 @@ import {
   getEpochRangeWithScreen,
   useLazyGetCampaignDetailsQuery,
   CampaignActionType,
-  useLazyGetCampaignCustomersQuery,
-  useGetCampaignProductsMutation
+  useCreateCampaignMutation,
 } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS } from '@zonofi/shared';
-import { useEffect, useState } from 'react';
+import _ from 'lodash';
+import React, { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 
-export const useCampaignDetail = () => {
+interface CampaignDetaiProps {
+   productIds?: string[];
+}
+
+export const useCampaignDetail = (props: CampaignDetaiProps)=> {
+  const {productIds} = props
   const workspace = useAppSelector(getWorkspace);
   const [params] = useSearchParams();
   const [popup, setPopup] = useState(false);
@@ -25,7 +30,10 @@ export const useCampaignDetail = () => {
     useLazyGetCampaignDetailsQuery();
   const [openCampaignDrawer, setOpenCampaignDrawer]  = useState<boolean>(false)
   const [actionType, setActionType] = useState<CampaignActionType>(CampaignActionType.CREATE_CAMPAIGN)
-  const [selectedTab, setSelectedTab] = useState('Products');
+  const [selectedTab, setSelectedTab] = useState('Customers');
+  const [recentAddedCustomerIds, setRecentAddedCustomerIds] =  useState<string[]>([])
+  const [createCampaign, createCampaignResponse] = useCreateCampaignMutation();
+  const [successModal, setSuccessModal] = useState(false)
 
   const tabs = [
     {
@@ -37,6 +45,8 @@ export const useCampaignDetail = () => {
       tabIcon: SHARED_SVGS.ProductIcon,
     },
   ];
+
+  console.log('recentAddedCustomerIds', recentAddedCustomerIds)
 
 
   const setDateSelectionRange = (val: { startDate: Date; endDate: Date }) => {
@@ -58,8 +68,96 @@ export const useCampaignDetail = () => {
   };
 
   useEffect(() => {
+     if(createCampaignResponse?.isSuccess) {
+      setRecentAddedCustomerIds([])
+      setSuccessModal(true)
+     }
+  },[createCampaignResponse])
+
+  useEffect(() => {
     getCampaignDetails();
   }, []);
+
+const convertImageUrlToBase64 = async (imageUrl: string) => {
+  try {
+    const response = await fetch(imageUrl);
+    const blob = await response.blob();
+    const reader = new FileReader();
+    return new Promise((resolve, reject) => {
+      reader.onloadend = () => {
+        resolve(reader.result);
+      };
+
+      reader.onerror = () => {
+        reject('Error reading the image blob');
+      };
+      reader.readAsDataURL(blob);
+    });
+  } catch (error) {
+    console.error('Error converting image URL to base64:', error);
+    return '';
+  }
+};
+
+const base64ToFile = (dataURI: string, fileName: string) => {
+  const base64String = dataURI.split(',')[1];
+  const binaryString = window.atob(base64String);
+  const len = binaryString.length;
+  const byteArray = new Uint8Array(len);
+  for (let i = 0; i < len; i++) {
+    byteArray[i] = binaryString.charCodeAt(i);
+  }
+  const blob = new Blob([byteArray], { type: 'image/png' });
+  const filename = fileName.replace(/\.[^/.]+$/, '') + '.png';
+  return new File([blob], filename, { type: 'image/png' });
+};
+const  getFileNameFromUrl = (url: string): string => {
+  const parts = url.split('/');
+  return parts[parts.length - 1];
+}
+
+
+
+  const onClickPublish = async (publishedNow: boolean) => {
+    const formData = new FormData();
+    const campaignData = getCampaignDetailsResponse?.data?.data
+    //@ts-ignore
+    formData.append('sendNow', publishedNow);
+    formData.append('name', campaignData?.campaignName ?? '');
+    formData.append('description', campaignData?.description ?? '');
+    formData.append('type', campaignData?.type ?? '');
+    formData.append('imagesPreview', campaignData?.productView ?? '');
+
+    if (recentAddedCustomerIds && !_.isEmpty(recentAddedCustomerIds)) {
+      recentAddedCustomerIds?.forEach((id) => {
+        formData.append('customerIds[]', id);
+      });
+    }
+
+    if (productIds && !_.isEmpty(productIds)) {
+      productIds?.forEach((id) => {
+        formData.append('productVariants[]', id);
+      });
+    }
+
+
+    if (campaignData?.source && !_.isEmpty(campaignData?.source)) {
+      const dataURI: any = await convertImageUrlToBase64(campaignData?.source)
+      const file = base64ToFile(
+        dataURI ?? '',
+        getFileNameFromUrl(campaignData?.source) ??  'image'
+      );
+
+      formData.append('files', file);
+    }
+
+    await createCampaign({
+      workspaceId: workspace.id,
+      sellerWorkspaceId: workspace.id,
+      body: formData,
+    });
+  };
+
 
   const campaignDetails = {
     isLoading: getCampaignDetailsResponse?.isLoading,
@@ -80,5 +178,10 @@ export const useCampaignDetail = () => {
     selectedTab, 
     setSelectedTab,
     tabs,
+    recentAddedCustomerIds, 
+    setRecentAddedCustomerIds,
+    onClickPublish,
+    successModal, 
+    setSuccessModal
   };
 };

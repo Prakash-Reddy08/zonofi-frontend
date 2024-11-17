@@ -18,6 +18,7 @@ interface CreareCampaignProps {
   actionType: CampaignActionType;
   onClose: () => void;
   open: boolean;
+  setRecentAddedCustomerIds?: (ids: string[]) => void;
 }
 
 interface fileData {
@@ -43,7 +44,7 @@ const campaignInitialState: CampaignDataProps = {
 };
 
 export const useCreateCampaign = (props: CreareCampaignProps) => {
-  const { onClose, actionType, open } = props;
+  const { onClose, actionType, open, setRecentAddedCustomerIds } = props;
   const workspace = useAppSelector(getWorkspace);
   const [currentStep, setCurrentStep] = useState<string>();
   const [createCampaign, createCampaignResponse] = useCreateCampaignMutation();
@@ -111,7 +112,9 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
   };
 
   useEffect(() => {
-    if (actionType === CampaignActionType.CAMPAIGN_EDIT) {
+    if (actionType === CampaignActionType.CREATE_CAMPAIGN) {
+      setCurrentStep(steps[0]);
+    } else if (actionType === CampaignActionType.CAMPAIGN_EDIT) {
       getCampaignDetails();
       setCurrentStep(steps[0]);
     } else if (actionType === CampaignActionType.CUSTOMER_EDIT) {
@@ -128,13 +131,11 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
       campaignProductsResponse?.data?.data?.products &&
       campaignProductsResponse?.isSuccess
     ) {
-      const  assignedProductIds = campaignProductsResponse?.data?.data?.products?.map(
-        (x) => x?.productVariants?.[0]?.id?.toString()
-      );
-      const  assignedProductNames = campaignProductsResponse?.data?.data?.products?.map(
-        (x) => x?.productVariants?.[0]?.name
-      );
-      console.log('assignedProductIds', assignedProductNames)
+      const assignedProductIds =
+        campaignProductsResponse?.data?.data?.products?.map((x) =>
+          x?.productVariants?.[0]?.id?.toString()
+        );
+
       setCampaignData({ ...campaignData, assignedProductIds });
     }
   }, [campaignProductsResponse]);
@@ -219,7 +220,6 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
         formData.append('customerIds[]', id);
       });
     }
- 
 
     if (campaignData?.productsIds && !_.isEmpty(campaignData?.productsIds)) {
       campaignData?.assignedProductIds?.forEach((id) => {
@@ -252,6 +252,12 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
 
   useEffect(() => {
     if (createCampaignResponse.isSuccess) {
+      console.log('actionType', actionType)
+      if (actionType === CampaignActionType.CUSTOMER_EDIT) {
+        setRecentAddedCustomerIds &&
+          setRecentAddedCustomerIds(campaignData?.customersIds ?? []);
+      }
+      setCampaignData(campaignInitialState);
       setSuccessModal(true);
     }
   }, [createCampaignResponse]);
