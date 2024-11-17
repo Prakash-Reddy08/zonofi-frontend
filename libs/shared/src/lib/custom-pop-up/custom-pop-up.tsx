@@ -69,7 +69,7 @@ export const CustomPopUp: React.FC<CustomPopUpProps> = ({
   topContainerStyles,
 }) => {
   return (
-    <View style={{ flexGrow: 1 }}>
+    <View style={topContainerStyles}>
       <Popup
         ref={popupRef}
         trigger={<View style={iconStyles}>{icon}</View>}
