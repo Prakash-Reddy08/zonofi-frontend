@@ -183,8 +183,8 @@ export const ZoAICockpit: React.FC<ZoAICockpitProps> = ({
                       {' '}
                       {Math.abs(
                         Math.round(
-                          (item?.comparision_percent
-                            ? item?.comparision_percent
+                          (item?.comparison_percent
+                            ? item?.comparison_percent
                             : 0 + Number.EPSILON) * 100
                         ) / 100
                       )}

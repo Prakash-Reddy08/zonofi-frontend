@@ -90,10 +90,10 @@ export const useSegmentAnalysis = ({
         fetchProductCategoryLines(payload);
         break;
       case SegmentDimension.CUSTOMER:
-        fetchStateDistrictLines(payload);
+        fetchCustomerCategoryLines(payload);
         break;
       case SegmentDimension.STATE:
-        fetchCustomerCategoryLines(payload);
+        fetchStateDistrictLines(payload);
         break;
       default:
         break;

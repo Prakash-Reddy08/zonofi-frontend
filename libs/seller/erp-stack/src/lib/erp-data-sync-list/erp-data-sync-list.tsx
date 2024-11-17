@@ -120,10 +120,12 @@ export const ERPDataSyncList: React.FC<ERPDataSyncListProps> = ({
           data={getData(listErpUploadsAPIResponse?.data) || []}
         />
       )}
-      <ErpSyncConfigDrawer
-        open={openConfigModal}
-        onCloseDrawer={toggleConfigModal}
-      />
+      {openConfigModal && (
+        <ErpSyncConfigDrawer
+          open={openConfigModal}
+          onCloseDrawer={toggleConfigModal}
+        />
+      )}
     </div>
   );
 };

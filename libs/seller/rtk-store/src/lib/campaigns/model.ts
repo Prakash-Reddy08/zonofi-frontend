@@ -5,7 +5,12 @@ export enum PublishStatus {
   PUBLISHED = 'Published',
   NOT_PUBLISHED = 'Not Published',
 }
-
+export enum CampaignActionType {
+  'CREATE_CAMPAIGN' = 'Create Campaign',
+  'CAMPAIGN_EDIT' = 'Campaign Edit',
+  'CUSTOMER_EDIT' = 'Customer Edit',
+  'PRODUCT_EDIT' = 'Product Edit',
+}
 export interface CreateCampaignRequest {
   workspaceId: string;
   sellerWorkspaceId: string;
@@ -203,6 +208,10 @@ export interface CampaignDetails {
   productCount: number;
   createdDate: string;
   publishedDate: string;
+  description: string;
+  type: string;
+  productView: string;
+  source: string;
   campaignFunnel: {
     deliveredCount: FunnelCount;
     sentCount: FunnelCount;
@@ -236,7 +245,8 @@ export interface CampaignCustomer {
   firmName: string;
   phoneNumber: string;
   inviteId: string;
-  shortName: string;
+  lastName: string;
+  firstName: string;
   customerCode: string;
   totalReturn: number;
   metric: {
@@ -248,28 +258,11 @@ export interface CampaignCustomer {
 }
 
 export interface CampaignCustomersData {
-  id: string;
-  createdDate: string;
-  updatedDate: string;
-  code: string;
-  name: string;
-  description: string;
-  type: string;
-  template: any;
-  publishedDate: string;
-  imagePreview: string;
-  channelId: number;
   customers: CampaignCustomer[];
-  asset: {
-    createdAt: string;
-    updatedAt: string;
-    name: string;
-    type: string;
-    mimeType: string;
-    width: number;
-    height: number;
-    id: number;
-  }[];
+  endRecord: number;
+  startRecord: number;
+  totalItems: number;
+  totalPages: number;
   filter: {
     type: string;
     options: {
@@ -277,9 +270,6 @@ export interface CampaignCustomersData {
       count: number;
     }[];
   }[];
-  totalItems: number;
-  totalPages: number;
-  status: string;
 }
 
 export interface CampaignCustomersResponse {
@@ -289,17 +279,18 @@ export interface CampaignCustomersResponse {
 }
 
 export interface CampaignCustomersRequest {
-  campaignId: string;
+  id: string;
   workspaceId: string;
-  page: number;
+  pageNo: number;
   pageSize: number;
+  sellerWorkspaceId: string;
 }
 
 export interface CampaignProduct {
   total: number;
   startRecord: number;
   endRecord: number;
-  products: Product;
+  products: Product[];
   categoryCodes: {
     categoryName: string;
     categoryCode: string;
@@ -324,7 +315,6 @@ export interface CampaignProduct {
     isDefault: boolean;
   }[];
   status: string;
-
   statusCode: number;
 }
 
@@ -335,8 +325,29 @@ export interface CampaignProductsResponse {
 }
 export interface CampaignProductsRequest {
   campaignId: string;
+  sellerWorkspaceId: string;
   workspaceId: string;
   searchKey?: string;
   divisionIds?: string[];
   categoryCodes?: string[];
+  pageNo?: number;
+  pageSize?: number;
+}
+
+export interface RemoveProductFromCampaigntResponse {
+  message: string;
+}
+export interface RemoveProductFromCampaignRequest {
+  productVariantIds: number[];
+  campaignId: string;
+  sellerWorkspaceId: string;
+}
+
+export interface RemoveCustomerFromCampaigntResponse {
+  message: string;
+}
+export interface RemoveCustomerProductFromCampaignRequest {
+  customerIds: string[];
+  campaignId: string;
+  sellerWorkspaceId: string;
 }

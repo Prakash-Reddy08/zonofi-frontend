@@ -43,13 +43,13 @@ export const useProductsList = (props: ProductListHookProps) => {
   const workspace = useAppSelector(getWorkspace);
   const checkboxData = {
     checkboxIcon:
-      productsIds.length > 0
-        ? productsIds.length === productsResponse.data?.products.length
+    productsIds && productsIds?.length > 0
+        ? productsIds?.length === productsResponse.data?.products.length
           ? SHARED_SVGS.CheckBoxZonoBlue
           : SHARED_SVGS.Neutral
         : SHARED_SVGS.CheckBoxDefault,
     handleCheckboxClick: () => {
-      if (productsIds.length === productsResponse.data?.products.length) {
+      if (productsIds?.length === productsResponse.data?.products.length) {
         onChange('productsIds', []);
       } else {
         const data =

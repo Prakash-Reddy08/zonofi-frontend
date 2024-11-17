@@ -326,8 +326,17 @@ export const useErpLedgerView = (onContinue, uploadBatchId) => {
     );
   };
 
+  let tempConfig = ERPDataSyncLedgerConfig;
+  if (
+    erpBatchStatus !== BulkImportStatus.SUCCESSFUL &&
+    erpBatchStatus !== BulkImportStatus.FAILED
+  ) {
+    const { taskStatus, reason, ...rest } = ERPDataSyncLedgerConfig;
+    tempConfig = rest;
+  }
+
   const columns = useReactTableCell(
-    ERPDataSyncLedgerConfig,
+    tempConfig,
     () => {},
     '',
     () => {},
@@ -395,7 +404,9 @@ export const useErpLedgerView = (onContinue, uploadBatchId) => {
           />
         ),
         reason: (
-          <div style={{ maxWidth: 200, fontSize: 12, ...theme.fontConfig.regular }}>
+          <div
+            style={{ maxWidth: 200, fontSize: 12, ...theme.fontConfig.regular }}
+          >
             {item?.mdmerror?.message ?? '-'}
           </div>
         ),

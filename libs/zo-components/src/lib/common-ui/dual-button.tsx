@@ -27,6 +27,8 @@ interface ButtonProps {
    * Width of the button. by default 150px is given for both butotn
    */
   width?: string;
+
+  height?: string;
   /**
    * disabled button. By default false is given.
    */
@@ -56,6 +58,7 @@ export const DualButton = (props: DualButtonProps) => {
           fontSize: primary.fontSize || '14px',
           color: primary.fontColor || 'white',
           padding: '4px 12px',
+          ...(primary.height ? {height: primary.height}: {}),
           width: primary.width || '150px',
           borderRadius: '8px',
           backgroundColor: primary.backgroundColor || '#32A7E8',

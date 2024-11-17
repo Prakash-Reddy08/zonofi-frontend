@@ -4,7 +4,7 @@ $primary-color: #0284c7;
 $error-color: #ef4444;
 $border-color: #e5e7eb;
 $text-color: black;
-$background-color: #f9fafb;
+$background-color: none;
 $font-family: "Segoe-UI";
 
 
@@ -37,7 +37,7 @@ $font-family: "Segoe-UI";
   justify-content: space-between;
   padding: 1rem 1.5rem;
   border-bottom: 1px solid #d9d9d9;
-  box-shadow: 0px 0px 6px 0px rgba(0, 0, 0, 0.25);
+  // box-shadow: 0px 0px 6px 0px rgba(0, 0, 0, 0.25);
   border-top-left-radius: 0.75rem;
   border-top-right-radius: 0.75rem;
   font-family: $font-family;
@@ -66,13 +66,13 @@ $font-family: "Segoe-UI";
 }
 
 .product-form {
-  padding: 1.5rem;
+ 
   font-family: $font-family;
   height: 100%;
   padding-bottom: 0px ;
 display: flex;
 flex-direction: column;
-justify-content: space-between;
+justify-content: flex-start;
     .section-description {
       color: #8c8c8c;
       font-size: 0.875rem;
@@ -137,6 +137,7 @@ justify-content: space-between;
       font-size: 0.875rem;
       transition: border-color 0.2s;
       box-sizing: border-box;
+      font-family: $font-family;
 
       &:focus {
         outline: none;
@@ -159,8 +160,9 @@ justify-content: space-between;
     .character-count {
       color: #6b7280;
       font-size: 0.75rem;
-      text-align: right;
       margin-top: 0.25rem;
+      position: absolute;
+      right: 12px;
     }
   }
 
@@ -346,8 +348,8 @@ padding-bottom: 12px;
   // padding-bottom: 0px;
   // margin-left: 24px;
   background: white;
-  border: 1px solid $border-color;
-  border-radius: 0.5rem;
+  // border: 1px solid $border-color;
+  border-radius: 12px;
   display: flex;
   align-items: center;
   justify-content: space-between;
