@@ -1,30 +1,51 @@
 import { CustomHeader } from '@zonofi/seller-design-system';
 import { GetString } from '@zonofi/zo-components';
 import React, { useState } from 'react';
-import { useCustomersList } from '../hooks/useCustomersList';
-import { CampaignCustomerList } from '../views/campaign-customer-list';
+import { useProductsList } from '../hooks/useProductsList';
+import { CampaignProductList } from '../views/campaign-product-list';
 import { CustomSvg, SHARED_SVGS, globalStyles } from '@zonofi/shared';
 
-export const CustomerProductList: React.FC = () => {
-  const tabs = [
-    {
-      tabName: 'Customers',
-      tabIcon: SHARED_SVGS.CustomersIcon,
-    },
-    {
-      tabName: 'Products',
-      tabIcon: SHARED_SVGS.ProductIcon,
-    },
-  ];
-  const [selectedTab, setSelectedTab] = useState('Customers');
-  const { columns, pageNo, pageSize, setPageNo, setPageSize } =
-    useCustomersList();
+interface CampaignProductsProps {
+  setSelectedTab: React.Dispatch<React.SetStateAction<string>>;
+  selectedTab: string;
+  tabs: {
+    tabName: string;
+    tabIcon: any;
+  }[];
+  onAddProducts: () => void;
+  setPageSize: React.Dispatch<React.SetStateAction<number>>;
+  setPageNo: React.Dispatch<React.SetStateAction<number>>
+  pageSize: number;
+  pageNo: number;
+  columns: any;
+  columnData: any
+}
+
+export const CampaignProducts: React.FC<CampaignProductsProps> = ({
+  setSelectedTab,
+  selectedTab,
+  tabs,
+  onAddProducts,
+  columns, 
+  pageNo, 
+  pageSize, 
+  setPageNo, 
+  setPageSize, 
+  columnData
+}) => {
+
 
   const customHeading = () => {
     return (
       <div style={{ display: 'flex' }}>
         {tabs.map((tab) => (
-          <div style={{ display: 'flex', alignItems: 'center', ...globalStyles.pL16 }}>
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              ...globalStyles.pL16,
+            }}
+          >
             <CustomSvg
               svg={tab.tabIcon}
               height={16}
@@ -53,10 +74,9 @@ export const CustomerProductList: React.FC = () => {
 
   return (
     <div className="customer-products-list">
-
       <CustomHeader
         left={['heading']}
-        right={['search', 'break', 'pagination']}
+        right={[ 'add', 'break', 'pagination']}
         customHeading={customHeading()}
         customHeight={60}
         pagination={{
@@ -65,13 +85,14 @@ export const CustomerProductList: React.FC = () => {
           totalRecords: 0,
           setPageNo: setPageNo,
           pageNo: pageNo,
-          lastPage: 0, //Math.ceil((customersListResponse?.data?.totalCount || 0) / pageSize),
+          lastPage: 0,
           setPageSize: setPageSize,
           pageSize: pageSize,
         }}
         search={{}}
+        onAddAction={onAddProducts}
       />
-      <CampaignCustomerList columns={columns} columnData={[]} />
+      <CampaignProductList columns={columns} columnData={columnData} />
     </div>
   );
 };

@@ -481,6 +481,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
       customerId: currentChannel?.customerId ?? '',
     });
   };
+  
 
   const isContinueEnable =
     (fileData?.uri &&

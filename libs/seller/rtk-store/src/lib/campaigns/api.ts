@@ -19,7 +19,11 @@ import {
   CampaignCustomersResponse,
   CampaignCustomersRequest,
   CampaignProductsResponse,
-  CampaignProductsRequest
+  CampaignProductsRequest,
+  RemoveProductFromCampaigntResponse,
+  RemoveProductFromCampaignRequest,
+  RemoveCustomerFromCampaigntResponse,
+  RemoveCustomerProductFromCampaignRequest,
 } from './model';
 
 export const campaginsApi = Api.injectEndpoints({
@@ -121,20 +125,48 @@ export const campaginsApi = Api.injectEndpoints({
         };
       },
     }),
-     
-  getCampaignProducts: builder.query<
-    CampaignProductsResponse,
-    CampaignProductsRequest
-  >({
-    query({ workspaceId, ...params }) {
-      return {
-        url: `/hub/commerce-v2/campaigns/products/${workspaceId}`,
-        method: 'GET',
-        params: params,
-      };
-    },
-  }),
 
+    getCampaignProducts: builder.mutation<
+      CampaignProductsResponse,
+      CampaignProductsRequest
+    >({
+      query({ workspaceId, sellerWorkspaceId, ...body }) {
+        return {
+          url: `/hub/commerce-v2/campaigns/products/${workspaceId}`,
+          method: 'POST',
+          params: { sellerWorkspaceId },
+          body: body,
+        };
+      },
+    }),
+
+    removeProductFromCampaign: builder.mutation<
+      RemoveProductFromCampaigntResponse,
+      RemoveProductFromCampaignRequest
+    >({
+      query({ productVariantIds, ...params }) {
+        return {
+          url: `/hub/commerce-v2/campaigns/products`,
+          method: 'DELETE',
+          params: params,
+          body: { productVariantIds },
+        };
+      },
+    }),
+
+    removeCustomerFromCampaign: builder.mutation<
+      RemoveCustomerFromCampaigntResponse,
+      RemoveCustomerProductFromCampaignRequest
+    >({
+      query({ customerIds, ...params }) {
+        return {
+          url: `/hub/commerce-v2/campaigns/customers`,
+          method: 'DELETE',
+          params: params,
+          body: { customerIds },
+        };
+      },
+    }),
   }),
 });
 
@@ -146,5 +178,7 @@ export const {
   useSendChannelCampaignMutation,
   useLazyGetCampaignDetailsQuery,
   useLazyGetCampaignCustomersQuery,
-  useLazyGetCampaignProductsQuery,
+  useGetCampaignProductsMutation,
+  useRemoveCustomerFromCampaignMutation,
+  useRemoveProductFromCampaignMutation,
 } = campaginsApi;

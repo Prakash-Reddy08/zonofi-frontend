@@ -1,7 +1,6 @@
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { customersList } from '../configs/customers';
 import { SHARED_SVGS } from '@zonofi/shared';
-
 import {
   getAppliedFilters,
   getPaginationKey,
@@ -14,7 +13,7 @@ import {
   useGetLoggedInUserType,
   useLazyGetCustomerListQuery,
 } from '@zonofi/seller-rtk-store';
-import { useCallback, useEffect, useState } from 'react';
+import React,{ useCallback, useEffect, useState } from 'react';
 import { CampaignDataProps } from '../CreateCampaignsDrawer';
 import { debounce } from 'lodash';
 

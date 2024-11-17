@@ -7,12 +7,14 @@ import {
   useAppSelector,
   useLazyGetCampaignCustomersQuery,
   CampaignCustomer,
+  useRemoveCustomerFromCampaignMutation,
 } from '@zonofi/seller-rtk-store';
 import { useCallback, useEffect, useState } from 'react';
 import { debounce } from 'lodash';
 import { useSearchParams } from 'react-router-dom';
 import { CustomSvg, SHARED_SVGS } from '@zonofi/shared';
 import { getFormattedAmount } from '@zonofi/common';
+import React from 'react';
 
 export const useCustomersList = () => {
   const workspace = useAppSelector(getWorkspace);
@@ -23,14 +25,19 @@ export const useCustomersList = () => {
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [fetchCampaignCustomer, campaignCustomersResponse] =
     useLazyGetCampaignCustomersQuery();
+  const [removeCustomerFromCampaign, removeCustomerFromCampaignResponse] =
+    useRemoveCustomerFromCampaignMutation();
   const [params] = useSearchParams();
+
+  const campaignId = params?.get('id') || '';
 
   const getCustomerList = () => {
     fetchCampaignCustomer({
-      campaignId: params?.get('id') || '',
+      id: campaignId,
       workspaceId: workspace.id,
-      page: pageNo,
+      pageNo: pageNo,
       pageSize,
+      sellerWorkspaceId: workspace.id,
     });
   };
 
@@ -46,6 +53,12 @@ export const useCustomersList = () => {
   }, [pageNo, pageSize]);
 
   useEffect(() => {
+    if (removeCustomerFromCampaignResponse?.isSuccess) {
+      getCustomerList();
+    }
+  }, [removeCustomerFromCampaignResponse]);
+
+  useEffect(() => {
     if (searchKey !== '') {
       debounceSearch(searchKey);
     }
@@ -58,6 +71,14 @@ export const useCustomersList = () => {
       debounceSearch.cancel();
     };
   }, [searchKey]);
+
+  const removeCustomer = (customerIds: string[]) => {
+    removeCustomerFromCampaign({
+      campaignId,
+      sellerWorkspaceId: workspace.id,
+      customerIds,
+    });
+  };
 
   const renderTickIcon = () => (
     <img src={SHARED_SVGS?.RightBlack} style={{ height: 20, width: 20 }} />
@@ -100,7 +121,7 @@ export const useCustomersList = () => {
             style={{
               paddingRight: 20,
               paddingLeft: 5,
-              cursor: 'pointer'
+              cursor: 'pointer',
             }}
           >
             <img
@@ -124,7 +145,7 @@ export const useCustomersList = () => {
       customerCode: item?.customerCode ?? '-',
       customerName: {
         companyName: item?.firmName ?? '-',
-        name: `${item?.firmName ?? '-'} • ${item?.phoneNumber ?? '-'}`,
+        name: `${item?.firstName ?? '-'} • ${item?.phoneNumber ?? '-'}`,
         profilePic: '',
         status: '',
         isHyperLink: false,
@@ -138,12 +159,19 @@ export const useCustomersList = () => {
       ordered: item?.metric?.ordered ? renderTickIcon() : '-',
       roi: item?.totalReturn ? getFormattedAmount(item?.totalReturn) : '-',
       actions: (
-        <div style={{ cursor: 'pointer' }} onClick={() => {}}>
+        <div
+          style={{ cursor: 'pointer' }}
+          onClick={() => {
+            removeCustomer([item?.inviteId]);
+          }}
+        >
           <CustomSvg
             svg={SHARED_SVGS?.DeleteIconComponent}
             colors={{
               fill: '#DD360C',
             }}
+            height={20}
+            width={20}
           />
         </div>
       ),
@@ -160,7 +188,7 @@ export const useCustomersList = () => {
     checkboxData
   );
 
-  return {
+  const customersData = {
     columns,
     pageNo,
     pageSize,
@@ -169,5 +197,16 @@ export const useCustomersList = () => {
     columnData: getTableData(
       campaignCustomersResponse?.data?.data?.customers ?? []
     ),
+    getCustomerList,
+    selectedIds,
+    setSelectedIds,
+    customerIds: campaignCustomersResponse?.data?.data?.customers?.map(
+      (x) => x?.inviteId
+    ),
+    removeCustomer,
+  };
+
+  return {
+    customersData,
   };
 };
