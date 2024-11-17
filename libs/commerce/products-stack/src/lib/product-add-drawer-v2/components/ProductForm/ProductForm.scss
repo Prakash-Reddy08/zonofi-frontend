@@ -160,8 +160,9 @@ justify-content: flex-start;
     .character-count {
       color: #6b7280;
       font-size: 0.75rem;
-      text-align: right;
       margin-top: 0.25rem;
+      position: absolute;
+      right: 12px;
     }
   }
 

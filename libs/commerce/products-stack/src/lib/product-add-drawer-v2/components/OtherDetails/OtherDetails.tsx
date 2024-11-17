@@ -251,7 +251,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
       </div>
 
       <div className="form-content scrollable">
-        <section className="organize-product">
+        <section className="organize-product" style={{ marginTop: '16px' }}>
           <h3>Organize product</h3>
           {/* <p className="section-description">
             Below are CFAs assigned to this product.
@@ -904,7 +904,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
         </section>
 
         {/* Add extra space at bottom for footer visibility */}
-        <div style={{ height: '200px' }} />
+        <div style={{ height: '100px' }} />
       </div>
 
       {/* Add form actions footer */}

@@ -183,7 +183,10 @@ export const ProductForm: React.FC<ProductFormProps> = ({
         </div>
         <div
           className="other-details-button-container"
-          style={{ backgroundColor: 'rgb(236,242,247', padding: '16px' }}
+          style={{
+            backgroundColor: 'rgb(236,242,247',
+            padding: '0px 16px 16px 16px',
+          }}
         >
           <button
             type="button"
