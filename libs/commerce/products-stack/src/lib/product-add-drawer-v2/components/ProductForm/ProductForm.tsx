@@ -108,6 +108,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
 
       <form
         onSubmit={(e) => {
+          console.log('form is getting submitted');
           e.preventDefault();
           onSubmit(formData);
         }}
