@@ -148,7 +148,7 @@ export const MyAccount: React.FC = () => {
     });
     setDetails({
       timeZone: workspaceData?.timeZone ?? '',
-      currency: workspaceData?.defaultCurrencyCode ?? '',
+      currency: workspaceData?.defaultCurrencyCode ?? undefined,
     });
   };
 

@@ -12,6 +12,8 @@ export const ProductImage: React.FC<ProductImageProps> = ({ productImage }) => {
       src={productImage ? productImage : SHARED_SVGS.DefaultProduct}
       className="product_item_default_img"
       alt=""
+      width={40}
+      height={40}
       onError={(e) => {
         e.currentTarget.onerror = null;
         e.currentTarget.src = SHARED_SVGS.DefaultProduct;

@@ -83,4 +83,4 @@ jobs:
       - name: Publish Zono Money
         if: github.event.inputs.pod == 'zono-digital'
         run: |
-          yarn publish-web:${{ github.event.inputs.env }}
+          yarn publish-zono-money-web:${{ github.event.inputs.env }}

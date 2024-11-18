@@ -1465,6 +1465,7 @@ export const ProductsScreen: React.FC = () => {
         }}
       />
       <ProductAddDrawerV2
+        setIsOpenDeatilsDrawer={setIsOpenDeatilsDrawer}
         getProducts={getProducts}
         isOpenDrawer={isOpenDrawer}
         setIsOpenDrawer={setIsOpenDrawer}

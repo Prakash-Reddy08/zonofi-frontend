@@ -75,10 +75,10 @@ export const ColumnMapping: React.FC<ColumnMappingProps> = ({
             left={['heading']}
             right={[]}
             heading={{
-              text: `Column Mapping - ${activeMaster}`,
+              text: `${activeMaster} Column Mapping`,
             }}
             subHeading={{
-              text: 'Map Zotok master data columns with file columns',
+              text: 'Map Zotok master data columns with uploaded file columns',
             }}
           />
         </div>
