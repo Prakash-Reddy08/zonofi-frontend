@@ -82,6 +82,11 @@
 .css-kk1bwy-MuiButtonBase-root-MuiMenuItem-root.Mui-selected:hover {
   background-color: var(--primary-cyan-prim-c1) !important;
 }
+.custom-select {
+  .MuiSelect-icon {
+    right: 4px; // Adjust icon position if needed
+  }
+}
 
 // Font Family
 .font-regular {

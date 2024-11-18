@@ -101,6 +101,22 @@ const closeIcon = (
     />
 );
 
+const ArrowIcon = ({ isOpen }: { isOpen: boolean }) => (
+    <img
+        src={isOpen ? SHARED_SVGS.SelectArrowUp : SHARED_SVGS.SelectArrowDown}
+        alt="Arrow Icon"
+        style={{
+            width: '16px',
+            height: '16px',
+            marginRight: '10px',
+            transition: 'transform 0.3s ease',
+            filter: isOpen
+                ? 'invert(29%) sepia(10%) saturate(178%) hue-rotate(199deg) brightness(87%) contrast(88%)' // Example dark color
+                : 'invert(29%) sepia(10%) saturate(178%) hue-rotate(199deg) brightness(87%) contrast(88%)' // Example gray color
+        }}
+    />
+);
+
 export function ZoSelect(props: SingleSelectProps) {
     const {
         title,
@@ -122,6 +138,7 @@ export function ZoSelect(props: SingleSelectProps) {
     const { theme } = useContext(ThemeContext);
     const [borderColor, setBorderColor] = useState('#626F86');
     const [val, setVal] = useState('');
+    const [open, setOpen] = useState(false);
     console.log(value, options, "return the values res")
 
     const titleColor = val ? '#2C9AD9' : '#000';
@@ -144,6 +161,8 @@ export function ZoSelect(props: SingleSelectProps) {
         }
         setVal(selectedValue);
     };
+    const handleOpen = () => setOpen(true); // Dropdown opened
+    const handleClose = () => setOpen(false); // Dropdown closed
 
     return (
         <div className="zo-select-container">
@@ -166,6 +185,9 @@ export function ZoSelect(props: SingleSelectProps) {
                 renderValue={(selected) => {
                     return selected || placeholder;
                 }}
+                onOpen={handleOpen} // Trigger open state
+                onClose={handleClose} // Trigger close state
+                IconComponent={() => <ArrowIcon isOpen={open} />}
                 className="custom-select"
             >
                 {options.map((option) => {
