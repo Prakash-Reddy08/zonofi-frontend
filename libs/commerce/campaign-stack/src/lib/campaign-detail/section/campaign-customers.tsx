@@ -142,6 +142,13 @@ export const CampaignCustomers: React.FC<CampaignCustomersProps> = ({
                 imgUrl: SHARED_SVGS.ErrorIcon,
               },
             ]}
+            // searchInputOptions={[
+            //   {
+
+            //   }
+            // ]}
+            filterType={'search'}
+            secondaryHeader={'SENT'}
             setSelectedIds={() => {}}
             selectedIds={[]}
             searchInput={{

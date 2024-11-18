@@ -36,15 +36,24 @@ interface Tabs {
   tabButtonStyle: any;
   setSelectedTab: React.Dispatch<React.SetStateAction<number>>;
 }
+interface SearchInputOptions {
+  headerText: string;
+  placeholderText: string;
+  setTextInput: (text: string) => void;
+  textInput: string;
+}
 
 interface CustomFiltersProps {
   multiSelection: boolean;
   options: FilterOption[];
   secondaryOptions?: FilterOption[];
+  searchInputOptions?: SearchInputOptions[];
+  secondaryHeader?: string;
   setSelectedIds: React.Dispatch<React.SetStateAction<string[]>>;
   selectedIds: string[];
   searchInput?: SearchInput;
   textWithImage?: boolean;
+  filterType?: 'search' | 'option';
   tabs: Tabs;
 }
 
@@ -57,13 +66,16 @@ export const CustomFilters: React.FC<CustomFiltersProps> = ({
   textWithImage,
   tabs,
   secondaryOptions,
+  secondaryHeader,
+  filterType,
+  searchInputOptions,
 }) => {
   const [searchText, setSearchText] = useState('');
   const [highlight, setHighlight] = useState(false);
   const [open, setOpen] = useState(false);
   const [filteredData, setFilteredData] = useState<FilterOption[]>([]);
 
-  const [ids, setIds] = useState<string[]>(['all']);
+  const [ids, setIds] = useState<string[]>(['']);
 
   const theme = useContext(ThemeContext).theme;
   const ref = useRef() as any;
@@ -92,12 +104,12 @@ export const CustomFilters: React.FC<CustomFiltersProps> = ({
     }
   }, [searchText, tabs]);
 
-  const handleKeyDown = (e: any) => {
-    if (e.code === 'Enter') {
-      console.log(e, 'event');
-      setSearchText(e?.target?.value);
-    }
-  };
+  // const handleKeyDown = (e: any) => {
+  //   if (e.code === 'Enter') {
+  //     console.log(e, 'event');
+  //     setSearchText(e?.target?.value);
+  //   }
+  // };
 
   const optionsData = filteredData?.length > 0 ? filteredData : options;
 
@@ -205,8 +217,8 @@ export const CustomFilters: React.FC<CustomFiltersProps> = ({
           >
             <CustomSvg
               svg={SHARED_SVGS.FilterNew}
-              height={30}
-              width={30}
+              height={20}
+              width={20}
               colors={{
                 fill: highlight ? theme.filter.highlight : theme.filter.text,
               }}
@@ -250,75 +262,83 @@ export const CustomFilters: React.FC<CustomFiltersProps> = ({
             tabButtonContainerStyles={{ paddingTop: 12 }}
           />
           <div className="hr-line" />
-          {searchInput?.isSearchIncludes && (
-            <div
-              style={{
-                borderWidth: 1,
-                borderColor: '#D5DAE3',
-                flexDirection: 'row',
-                borderRadius: 6,
-                maxHeight: 36,
-                paddingLeft: 5,
-                paddingRight: 5,
-                marginLeft: 15,
-                marginRight: 15,
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                marginTop: 7,
-                display: 'flex',
-              }}
-            >
+          {filterType === 'option' ? (
+            <>
               <div
+                ref={scrolldivRef}
                 style={{
-                  border: 'none',
-                  width: '100%',
-                  borderRadius: 4,
-                  borderWidth: 0.5,
-                  padding: 5,
-                  flexDirection: 'row',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  overflow: 'hidden',
+                  paddingTop: 10,
                 }}
               >
-                <img
-                  src={SHARED_SVGS.searchIcon}
-                  style={{ width: 26, height: 26 }}
-                />
-                <input
-                  style={{
-                    width: '90%',
-                    border: 'none',
-                    color: theme.text.primary,
-                    ...theme.fontConfig.semiBold,
-                  }}
-                  value={searchText}
-                  onKeyDown={handleKeyDown}
-                  onChange={(e) => {
-                    setSearchText(e.target.value);
-                  }}
-                  placeholder={searchInput.placeholderText}
-                  // placeholderTextColor={'#BFC0C2'}
-                />
+                {optionsData?.map((option) => renderListItem(option))}
               </div>
-            </div>
+
+              {secondaryOptions && (
+                <>
+                  <div className="hr-line" />
+                  <div
+                    style={{
+                      ...theme.fontConfig.regular,
+                      fontSize: 14,
+                      color: '#242b35',
+                      lineHeight: 16,
+                    }}
+                  >
+                    {secondaryHeader ?? ''}
+                  </div>
+                  {secondaryOptions?.map((option) => renderListItem(option))}
+                </>
+              )}
+            </>
+          ) : (
+            searchInputOptions?.map((item) => (
+              <div style={{ display: 'flex', flexDirection: 'column' }}>
+                <div
+                  style={{
+                    marginLeft: 15,
+                    marginRight: 15,
+                    marginTop: 7,
+                    display: 'flex',
+                  }}
+                >
+                  <div
+                    style={{
+                      border: '1px solid #D9D9D9',
+                      width: '100%',
+                      borderRadius: 6,
+                      borderWidth: 1,
+                      padding: 5,
+                      flexDirection: 'row',
+                      display: 'flex',
+                    }}
+                  >
+                    <img
+                      src={SHARED_SVGS.searchIcon}
+                      style={{ width: 26, height: 26 }}
+                    />
+                    <input
+                      style={{
+                        width: '90%',
+                        border: 'none',
+                        color: theme.text.primary,
+                        ...theme.fontConfig.semiBold,
+                      }}
+                      value={item.textInput}
+                      onChange={(e) => {
+                        item?.setTextInput(e.target.value);
+                      }}
+                      placeholder={item.placeholderText}
+                      // placeholderTextColor={'#BFC0C2'}
+                    />
+                  </div>
+                </div>
+              </div>
+            ))
           )}
 
-          <div
-            ref={scrolldivRef}
-            style={{
-              display: 'flex',
-              flexDirection: 'column',
-              height: 248,
-              overflow: 'hidden',
-              paddingTop: 10,
-            }}
-          >
-            {optionsData?.map((option) => renderListItem(option))}
-          </div>
-          {secondaryOptions && (
-            <>
-              <div className="hr-line" />
-              {secondaryOptions?.map((option) => renderListItem(option))}
-            </>
-          )}
           <div className="hr-line" />
 
           <div
@@ -341,7 +361,7 @@ export const CustomFilters: React.FC<CustomFiltersProps> = ({
               <div
                 style={{
                   fontSize: 14,
-                  fontFamily: theme.fontConfig.bold.fontFamily,
+                  ...theme.fontConfig.semiBold,
                   color:
                     ids?.length > 0 ? '#DD360C' : theme.addToCart.backGround,
                 }}
