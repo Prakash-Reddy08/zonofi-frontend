@@ -109,7 +109,7 @@ export const CreateCampaignScreen: React.FC<
 
       <View
         style={[
-          globalStyles.m16,
+          globalStyles.p16,
           globalStyles.flex1,
           globalStyles.justifyContentFlexEnd,
         ]}
