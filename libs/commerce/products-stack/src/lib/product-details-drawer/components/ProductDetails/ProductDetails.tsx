@@ -73,7 +73,6 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
     hsnCode: productDetails.hsnCode || '-',
     baseUom: productDetails.baseUom || '-',
     packSizeValue: productDetails.packSize?.toString() || '-',
-    boxQuantity: '0',
     maxOrderQty: productDetails?.maxOrderQty,
     qtyMultiplier: productDetails?.qtyMultiplier,
     expiryDate: productDetails?.expiryDate || '-',
@@ -84,8 +83,11 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
     netWeight: productDetails?.netWeight || '-',
     volume: productDetails?.volume || '-',
     redirectUrl: productDetails?.assets?.[0]?.redirectUrl || '-',
+    MRP: productDetails?.MRP
+      ? `₹${(productDetails.MRP / 100).toFixed(2)}`
+      : '-',
 
-    // boxQuantity: productDetails.boxQuantity?.toString() || '-',
+    boxQuantity: productDetails?.quantity?.toString() || '-',
     // isFreeProduct: productDetails.isFreeProduct || false
   };
 
