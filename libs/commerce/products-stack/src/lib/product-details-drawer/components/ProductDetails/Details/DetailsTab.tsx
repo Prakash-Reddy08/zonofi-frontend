@@ -26,6 +26,7 @@ interface Product {
   grossWeight?: any;
   netWeight?: any;
   volume?: any;
+  redirectUrl?: string;
 }
 interface DetailsTabProps {
   product: Product;

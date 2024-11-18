@@ -411,7 +411,10 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
         setFormData={setFormData}
         onSubmit={handleCreateProduct}
         isLoading={createProductResponse.isLoading}
-        onCancel={() => onCloseAddProductDrawer(false)}
+        onCancel={() => {
+          onCloseAddProductDrawer(false);
+          setIsOpenDeatilsDrawer(true);
+        }}
         existingProduct={productDetailsResponse?.[0]}
         isLoadingProduct={productDetailsResponseIsLoading}
         isEdit={isOpenDrawer?.type === 'edit'}

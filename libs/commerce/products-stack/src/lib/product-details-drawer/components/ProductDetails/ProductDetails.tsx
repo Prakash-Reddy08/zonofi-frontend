@@ -83,6 +83,7 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
     grossWeight: productDetails?.grossWeight || '-',
     netWeight: productDetails?.netWeight || '-',
     volume: productDetails?.volume || '-',
+    redirectUrl: productDetails?.assets?.[0]?.redirectUrl || '-',
 
     // boxQuantity: productDetails.boxQuantity?.toString() || '-',
     // isFreeProduct: productDetails.isFreeProduct || false
