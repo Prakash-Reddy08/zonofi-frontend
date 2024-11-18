@@ -18,6 +18,7 @@ import {
   useGenerateShortUrlMutation,
   useAppSelector,
   getWorkspaceId,
+  getWorkspace,
 } from '@zonofi/seller-rtk-store';
 import {
   Button,
@@ -78,10 +79,11 @@ export const ThreadsSidePanelHeader: React.FC = () => {
   const [trackEventAPI] = useTrackEventMutation();
 
   const wapp_platform_number = getConfigValue('WAPP_PLATFORM_NUMBER');
-
+  const workspaceData = useAppSelector(getWorkspace);
+  const firmName = workspaceData?.businessDetails?.legalName;
   const invite_url = `https://api.whatsapp.com/send/?phone=${encodeURIComponent(
     wapp_platform_number || ''
-  )}&text=hi `;
+  )}&text=hi ${firmName}`;
 
   const onClick = () => {
     dispatch(openZoeyDrawer());
