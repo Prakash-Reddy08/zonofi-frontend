@@ -65,8 +65,8 @@ export const HomeScreen: React.FC<
   const onBeSellerPress = () => {
     //@ts-ignore
     navigation.navigate(ZONOAPPROUTES.BUYER_TO_SELLER_STACK, {
-      screen: ZONOAPPROUTES.UPLOAD_PRODUCT_SCREEN,
-      // screen: ZONOAPPROUTES.BEGIN_CAMPAIGN__SCREEN,
+      // screen: ZONOAPPROUTES.CAMPAIGN_STATUS_SCREEN,
+      screen: ZONOAPPROUTES.BEGIN_CAMPAIGN__SCREEN,
     });
   };
 

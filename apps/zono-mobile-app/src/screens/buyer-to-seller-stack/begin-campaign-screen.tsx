@@ -114,7 +114,6 @@ export const BeginCampaignScreen: React.FC<
       <Divider
         style={[{ backgroundColor: colors['lightTheme'].grey50Opacity }]}
       />
-
       <KeyboardAwareScrollView
         ref={scrollViewRef}
         keyboardShouldPersistTaps={'handled'}
@@ -226,7 +225,6 @@ export const BeginCampaignScreen: React.FC<
           </View>
         </View>
       </KeyboardAwareScrollView>
-
       <View
         style={[
           globalStyles.posAbsolute,
