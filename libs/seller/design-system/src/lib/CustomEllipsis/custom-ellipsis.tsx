@@ -40,7 +40,7 @@ export const CustomEllipsis: FC<CustomEllipsisProps> = ({
     ? customTextStyle
     : defaultStyle;
 
-  if (content.length < mL || disableHoverText) {
+  if (content?.length < mL || disableHoverText) {
     return (
       <span>
         <span style={textStyle} className={customClass}>
