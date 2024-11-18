@@ -11,7 +11,7 @@ import {
 } from './svgs/side-bar-icons';
 
 import Email from './svgs/email.svg';
-import CampaginSuccessSvg from './svgs/campaignSuccessIcon.svg'
+import CampaginSuccessSvg from './svgs/campaignSuccessIcon.svg';
 import SidebarPrincipalsIcon from './svgs/sidebar-principals-icon.svg';
 import SidebarReportsIcon from './svgs/sidebar-reports-icon.svg';
 import SidebarSalesIcon from './svgs/sidebar-sales-icon.svg';
@@ -272,12 +272,13 @@ import RightBlack from './svgs/right-black.svg';
 import RightBlue from './svgs/right-blue.svg';
 import Roi from './svgs/roi.svg';
 import ViewIcon from './svgs/view.svg';
-import { ReactComponent as CustomersIcon} from './svgs/customersTabIcon.svg';
+import { ReactComponent as CustomersIcon } from './svgs/customersTabIcon.svg';
 import { ReactComponent as ProductIcon } from './svgs/product-icon.svg';
 import { ReactComponent as GraphIcon } from './svgs/graph.svg';
-import { ReactComponent as RightIcon} from './svgs/right-blue.svg';
+import { ReactComponent as RightIcon } from './svgs/right-blue.svg';
 import PlusOutline from './svgs/plus-outline.svg';
 import InfoNew from './svgs/info-icon-new.svg';
+import DefaultProduct from './svgs/default-product.svg';
 import NoResults from './svgs/no-results.svg';
 
 export const SHARED_PNGS = {
@@ -558,5 +559,6 @@ export const SHARED_SVGS = {
   PlusOutline,
   InfoNew,
   RightIcon,
-  NoResults
+  DefaultProduct,
+  NoResults,
 };
