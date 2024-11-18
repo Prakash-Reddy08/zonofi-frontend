@@ -3,67 +3,90 @@ import { CampaignHeader } from './sections/header';
 import { Campaign } from './sections/campaign';
 import { CampaignFooter } from './sections/footer';
 import './create-campaign-drawer.scss';
-import { DrawerWrapperNew } from '@zonofi/zo-components';
+import { DrawerWrapperNew, GetString } from '@zonofi/zo-components';
 import { useCreateCampaign } from './hooks/useCreateCampaign';
-import { SuccessModal, WarningModal } from '@zonofi/shared';
+import {
+  CFA_COMMERCE_APP_ROUTES,
+  globalStyles,
+  Modal,
+  SuccessModal,
+  WarningModal,
+} from '@zonofi/shared';
 import { SHARED_SVGS } from '@zonofi/shared';
+import {
+  CampaignActionType,
+  PublishStatus,
+  dispatch,
+  updateSearchKey,
+  updateSearchActive,
+} from '@zonofi/seller-rtk-store';
+import { ImageUploadModalContent } from './views';
 
 interface CreateCampaignDrawerProps {
   open: boolean;
   onClose: () => void;
+  actionType: CampaignActionType;
+  setRecentAddedCustomerIds?: (ids: string[]) => void;
 }
-
 export interface CampaignDataProps {
   campaignName: string;
   campaignDescription: string;
   campaignType: string;
   productView: string;
-  productsIds: string[];
-  customersIds: string[];
-  uri: string;
-  fileError: boolean;
-  uploadFile: File | undefined;
-  publishNow: string;
+  productsIds?: string[];
+  assignedProductIds?: string[];
+  assignedCustomerIds?: string[];
+  customersIds?: string[];
+  uri?: string;
+  imageUri?: string;
+  fileError?: boolean;
+  uploadFile?: File | undefined;
+  publishNow: boolean;
+  status?: PublishStatus;
 }
-
-const campaignInitialState: CampaignDataProps = {
-  customersIds: [],
-  productsIds: [],
-  campaignName: '',
-  campaignDescription: '',
-  campaignType: 'ORDER',
-  productView: 'LIST',
-  uri: '',
-  uploadFile: undefined,
-  fileError: false,
-  publishNow: '1',
-};
 
 export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
   open,
   onClose,
+  actionType,
+  setRecentAddedCustomerIds,
 }) => {
-  const [campaignData, setCampaignData] =
-    React.useState<CampaignDataProps>(campaignInitialState);
-  const [warningModal, setWarningModal] = useState(false);
-  const [successModal, setSuccessModal] = useState(false);
-  const onCloseActionDrawer = () => {
-    setCurrentStep('Details');
-    onClose();
-  };
-  const { currentStep, steps, setCurrentStep, onClickPublish } =
-    useCreateCampaign({ campaignData, setSuccessModal });
+  const {
+    currentStep,
+    steps,
+    setCurrentStep,
+    onClickPublish,
+    campaignData,
+    warningModal,
+    setWarningModal,
+    onCloseActionDrawer,
+    onChange,
+    successModal,
+    setSuccessModal,
+    openUploadModal,
+    setOpenUploadModal,
+    fileUploaded,
+    setFileUploaded,
+    fileData,
+    setFileData,
+    uploadedFileDetails,
+    setUploadedFileDetails,
+    setCampaignData,
+    campaignInitialState,
+    updatedCampaignId,
+    navigate,
+  } = useCreateCampaign({
+    onClose,
+    actionType,
+    open,
+    setRecentAddedCustomerIds,
+  });
 
-  const onChange = (key: string, val: any) => {
-    setCampaignData((prevState) => {
-      return {
-        ...prevState,
-        [key]: val,
-      };
-    });
+  const cancelUpload = () => {
+    setUploadedFileDetails(undefined);
+    setFileUploaded(false);
   };
 
-  console.log('campaignData', campaignData);
   return (
     <>
       <DrawerWrapperNew
@@ -74,37 +97,92 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
       >
         <div className="create-campaign-drawer">
           <CampaignHeader
-            onClose={() => setWarningModal(true)}
+            onClose={() => {
+              dispatch(updateSearchKey(''));
+              dispatch(updateSearchActive(false));
+              setWarningModal(true);
+            }}
             currentStep={currentStep}
             steps={steps}
-            onClick={() =>
-              setCurrentStep(steps[steps.indexOf(currentStep) - 1])
-            }
+            actionType={actionType}
+            onClick={() => {
+              dispatch(updateSearchKey(''));
+              dispatch(updateSearchActive(false));
+              setCurrentStep(steps[steps.indexOf(currentStep) - 1]);
+            }}
+            status={campaignData.status}
           />
           <Campaign
             currentStep={currentStep}
             campaignData={campaignData}
             onChange={onChange}
+            fileUploaded={fileUploaded}
+            setFileUploaded={setFileUploaded}
           />
           <CampaignFooter
             campaignData={campaignData}
+            actionType={actionType}
             currentStep={currentStep}
-            onClick={() =>
-              setCurrentStep(steps[steps.indexOf(currentStep) + 1])
-            }
-            onClickPublish={() => {
-              onClickPublish();
+            onClick={() => {
+              dispatch(updateSearchKey(''));
+              dispatch(updateSearchActive(false));
+              setCurrentStep(steps[steps.indexOf(currentStep) + 1]);
+            }}
+            onClickPublish={async (publishedNow: boolean) => {
+              await onClickPublish(publishedNow);
               onCloseActionDrawer();
+              dispatch(updateSearchActive(false));
+              dispatch(updateSearchKey(''));
             }}
             onChange={onChange}
           />
         </div>
       </DrawerWrapperNew>
+      <Modal
+        open={openUploadModal}
+        onClickClose={() => setOpenUploadModal(false)}
+        modalContent={
+          <ImageUploadModalContent
+            setFileUploaded={setFileUploaded}
+            fileUploaded={fileUploaded}
+            setFileData={setFileData}
+            fileData={fileData}
+            cancelUpload={cancelUpload}
+            setOpenUploadModal={setOpenUploadModal}
+            setUploadedFileDetails={setUploadedFileDetails}
+          />
+        }
+        customModalStyle={{
+          width: '48%',
+          height: '65%',
+          borderRadius: 16,
+          minWidth: 480,
+          minHeight: 440,
+          padding: 50,
+          paddingRight: 70,
+          paddingLeft: 70,
+        }}
+        customModalCloseButtonStyle={{
+          color: '#9295A5',
+        }}
+      />
       <WarningModal
         open={warningModal}
         onClose={() => setWarningModal(false)}
-        heading="Discard Creating Campaign"
-        content="All unsaved data will be lost if you discard this campaign"
+        heading={
+          actionType === CampaignActionType.CREATE_CAMPAIGN
+            ? 'Discard Creating Campaign'
+            : actionType === CampaignActionType.CAMPAIGN_EDIT
+            ? 'Discard Campaign Edit'
+            : actionType === CampaignActionType.CUSTOMER_EDIT
+            ? 'Discard Customer Edit'
+            : 'Discard Product Edit'
+        }
+        content={
+          actionType === CampaignActionType.CREATE_CAMPAIGN
+            ? 'All unsaved data will be lost if you discard this campaign'
+            : 'All unsaved changes will be lost'
+        }
         primaryButton={{
           text: 'Discard',
           onPress: () => {
@@ -119,81 +197,63 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
       />
       <SuccessModal
         open={successModal}
-        onClose={() => setSuccessModal(false)}
+        onClose={() => {
+          setSuccessModal(false);
+          setWarningModal(false);
+          setCampaignData(campaignInitialState);
+        }}
         heading={
-          campaignData.publishNow === '1'
+          campaignData.publishNow
             ? 'Campaign Published'
             : 'Campaign Saved as Draft'
         }
         content={
-          campaignData.publishNow === '1' ? (
-            <div
-              style={{
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center', // or 'center' if you want centered alignment
-              }}
-            >
-              <p
-                style={{
-                  fontSize: 16,
-                  fontWeight: 400,
-                  color: '#595959',
-                  fontFamily: 'Segeo UI',
-                }}
-              >
-                You have successfully published campaign
-              </p>
-              <p
-                style={{
-                  backgroundColor: '#EBF6FD',
-                  padding: 8,
-                  gap: 4,
-                  fontFamily: 'Segeo UI',
-                }}
-              >
-                {`${campaignData?.productsIds.length} products  & ${campaignData?.customersIds?.length} customers are added to this campaign`}{' '}
-              </p>
-            </div>
-          ) : (
-            <div
-              style={{
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center', // or 'center' if you want centered alignment
-              }}
-            >
-              <p
-                style={{
-                  fontSize: 16,
-                  fontWeight: 400,
-                  color: '#595959',
-                  fontFamily: 'Segeo UI',
-                }}
-              >
-                Campaign saved successfully! You can publish later from the
-                campaign list or detailed view
-              </p>
-              <p
-                style={{
-                  backgroundColor: '#EBF6FD',
-                  padding: 8,
-                  gap: 4,
-                  fontFamily: 'Segeo UI',
-                }}
-              >
-                {`${campaignData?.productsIds?.length} products  & ${campaignData?.customersIds?.length} customers are added to this campaign`}{' '}
-              </p>
-            </div>
-          )
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+            }}
+          >
+            <GetString
+              text={
+                campaignData.publishNow
+                  ? 'You have successfully published campaign'
+                  : 'Campaign saved successfully! You can publish later from the campaign list or detailed view'
+              }
+              fontColor="#595959"
+              fontSize="16px"
+              fontStyle="regular"
+            />
+            <GetString
+              text={
+                campaignData.publishNow
+                  ? `${campaignData?.productsIds?.length} products  & ${campaignData?.customersIds?.length} customers are added to this campaign `
+                  : `${campaignData?.productsIds?.length} products  & ${campaignData?.customersIds?.length} customers are added to this campaign`
+              }
+              fontColor="#595959"
+              fontSize="16px"
+              fontStyle="regular"
+              style={{ backgroundColor: '#EBF6FD', padding: 8, gap: 4 }}
+            />
+          </div>
         }
         primaryButton={{
           text: 'View Campaign',
-          onPress: () => setSuccessModal(false),
+          onPress: () => {
+            if (updatedCampaignId) {
+              navigate(
+                `${CFA_COMMERCE_APP_ROUTES.CAMPAIGN_DETAILS}?id=${updatedCampaignId}`
+              );
+            }
+          },
         }}
         cancelButton={{
           text: 'Close',
-          onPress: () => setSuccessModal(false),
+          onPress: () => {
+            setCampaignData(campaignInitialState);
+            setSuccessModal(false);
+          },
         }}
         headingStyle={{ fontSize: 14, color: '#000000', fontWeight: 600 }}
         contentStyle={{ fontSize: 16, fontWeight: 400, color: '#595959' }}

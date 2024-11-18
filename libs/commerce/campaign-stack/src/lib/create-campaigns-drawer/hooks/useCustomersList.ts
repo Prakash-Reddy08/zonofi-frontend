@@ -1,10 +1,10 @@
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { customersList } from '../configs/customers';
 import { SHARED_SVGS } from '@zonofi/shared';
-
 import {
   getAppliedFilters,
   getPaginationKey,
+  getSearchActiveScreen,
   getSearchKey,
   getWorkspace,
   InputItem,
@@ -14,7 +14,7 @@ import {
   useGetLoggedInUserType,
   useLazyGetCustomerListQuery,
 } from '@zonofi/seller-rtk-store';
-import { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { CampaignDataProps } from '../CreateCampaignsDrawer';
 import { debounce } from 'lodash';
 
@@ -38,6 +38,7 @@ export const useCustomersList = (props: CustomersListHookProps) => {
   const [pageSize, setPageSize] = useState(pagination);
   const [pageNo, setPageNo] = useState(1);
   const appliedFilters = useAppSelector(getAppliedFilters);
+  const activeSearchScreen = useAppSelector(getSearchActiveScreen);
   const checkboxData = {
     checkboxIcon:
       customersIds.length > 0
@@ -183,10 +184,8 @@ export const useCustomersList = (props: CustomersListHookProps) => {
         includeOrderCount: 1,
       };
     }
-     await FetchCustomerList(payloadObj);
+    await FetchCustomerList(payloadObj);
   };
-  
-  
 
   useEffect(() => {
     buildData();
@@ -228,15 +227,15 @@ export const useCustomersList = (props: CustomersListHookProps) => {
 
   const debounceSearch = useCallback(
     debounce((searchKey) => {
-      FetchCustomerList({
-        workspaceId: workspace.id,
-        searchKey: searchKey,
-      });
+      if (activeSearchScreen === 'campaignAddCustomers') {
+        FetchCustomerList({
+          workspaceId: workspace.id,
+          searchKey: searchKey,
+        });
+      }
     }, 1000),
     [searchKey]
   );
-
- 
 
   useEffect(() => {
     if (searchKey !== '') {
@@ -244,7 +243,9 @@ export const useCustomersList = (props: CustomersListHookProps) => {
     }
 
     if (searchKey?.length === 0) {
-      getCustomerList();
+      if (activeSearchScreen === 'campaignAddCustomers') {
+        getCustomerList();
+      }
     }
 
     return () => {

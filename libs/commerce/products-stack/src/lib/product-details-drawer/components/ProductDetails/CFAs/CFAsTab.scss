@@ -22,7 +22,8 @@
     margin-bottom: 20px;
 
     .cfa-list-header {
-      display: grid;
+      display: flex;
+      justify-content: space-between;
       grid-template-columns: 1fr 80px 80px;
       padding: 8px 0;
       border-bottom: 1px solid #e5e7eb;
@@ -36,7 +37,8 @@
     }
 
     .cfa-item {
-      display: grid;
+      display: flex;
+      justify-content: space-between;
       grid-template-columns: 1fr 80px 80px;
       padding: 12px 0;
       border-bottom: 1px solid #e5e7eb;

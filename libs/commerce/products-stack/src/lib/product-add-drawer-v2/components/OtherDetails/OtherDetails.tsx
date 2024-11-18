@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { X, ArrowLeft, ChevronDown, ChevronLeft } from 'lucide-react';
+import { X, ArrowLeft, ChevronDown, ChevronLeft, Check } from 'lucide-react';
 import {
   Select,
   MenuItem,
@@ -8,21 +8,55 @@ import {
   InputLabel,
   Tooltip,
   SelectChangeEvent,
+  Autocomplete,
+  TextField,
+  Chip,
+  Paper,
+  Checkbox,
 } from '@mui/material';
 import {
   useLazyGetDivisionsQuery,
   useLazyGetHeadDivisionsQuery,
   useAppSelector,
   getPrincipalWorkspaceDetails,
+  useLazyGetAllLocationsQuery,
 } from '@zonofi/seller-rtk-store';
 import './OtherDetails.scss';
 import { CompleteProductFormData } from '../../types';
-import { taxOptions, uomOptions } from '@zonofi/shared';
+import { AvatarNameStatus, taxOptions, uomOptions } from '@zonofi/shared';
+
+// Create a custom dropdown icon component
+const CustomDropdownIcon = () => (
+  <ChevronDown size={24} style={{ color: '#000000', marginRight: '6px' }} />
+);
+
+// Common Select styles you can reuse
+const commonSelectStyles = {
+  height: '40px',
+  '& .MuiSelect-select': {
+    paddingTop: '8px',
+    paddingBottom: '8px',
+    color: 'black',
+    fontSize: '14px',
+    fontFamily: 'Segoe-UI',
+  },
+  '& .MuiOutlinedInput-notchedOutline': {
+    borderColor: '#e5e7eb',
+  },
+  '&:hover .MuiOutlinedInput-notchedOutline': {
+    borderColor: '#e5e7eb',
+  },
+  // '& .MuiInputBase-input::placeholder': {
+  //   fontFamily: 'Segoe-UI',
+  //   fontSize: '10px',
+  // },
+};
 
 interface OtherDetailsProps {
   formData: CompleteProductFormData;
   setFormData: (data: CompleteProductFormData) => void;
   onClose: () => void;
+  isEdit: boolean;
 }
 
 interface DivisionOption {
@@ -34,33 +68,29 @@ interface DivisionOption {
   }>;
 }
 
-const baseUomOptions = [
-  { value: 'PCS', label: 'Pieces' },
-  { value: 'KG', label: 'Kilogram' },
-  { value: 'L', label: 'Litre' },
-  { value: 'M', label: 'Metre' },
-  { value: 'BOX', label: 'Box' },
-  { value: 'CAN', label: 'Can' },
-  { value: 'BTL', label: 'Bottle' },
-  { value: 'PKT', label: 'Packet' },
-  { value: 'BAG', label: 'Bag' },
-  { value: 'CTN', label: 'Carton' },
-];
+interface Option {
+  name: string;
+  id: string;
+}
 
 export const OtherDetails: React.FC<OtherDetailsProps> = ({
   formData,
   setFormData,
   onClose,
+  isEdit,
 }) => {
   // RTK Queries
   const [listDivisionAPI, listDivisionAPIResponse] = useLazyGetDivisionsQuery();
   const [listHeadDivisionAPI, listHeadDivisionAPIResponse] =
     useLazyGetHeadDivisionsQuery();
+  const [cfaSearchAPI, cfaSearchAPIResponse] = useLazyGetAllLocationsQuery();
 
   // State
   const [headDivisionOptions, setHeadDivisionOptions] = useState<
     DivisionOption[]
   >([]);
+  const [cfaSearchTerm, setCfaSearchTerm] = useState('');
+  const [cfaOptions, setCfaOptions] = useState<Option[]>([]);
 
   // Selectors
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
@@ -124,6 +154,88 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
     handleInputChange('division', value);
   };
 
+  // Add CFA handlers
+  const onOpenCFADropdown = () => {
+    cfaSearchAPI({
+      workspaceId: selectedPrincipal.sellerId,
+      searchKey: cfaSearchTerm,
+    });
+  };
+
+  const onSelectCfa = (selectedCfaId: string) => {
+    const selectedCfa = cfaSearchAPIResponse?.data?.cfas?.find(
+      (cfa) => cfa?.id === selectedCfaId
+    );
+    if (selectedCfa) {
+      setFormData({
+        ...formData,
+        cfas: [...(formData.cfas || []), { ...selectedCfa, minOrderQty: 1 }],
+      });
+    }
+  };
+
+  const onUpdateMOQ = (moqValue: number, selectedCfaId: string) => {
+    if (formData.cfas && moqValue > 0) {
+      setFormData({
+        ...formData,
+        cfas: formData.cfas.map((item) => {
+          if (item?.id === selectedCfaId) {
+            return { ...item, minOrderQty: moqValue };
+          }
+          return item;
+        }),
+      });
+    }
+  };
+
+  const onDeleteCfa = (id: string) => {
+    if (formData.cfas) {
+      setFormData({
+        ...formData,
+        cfas: formData.cfas.filter((cfa) => cfa?.id !== id),
+      });
+    }
+  };
+
+  // Add search handler
+  const handleCfaSearch = (searchValue: string) => {
+    setCfaSearchTerm(searchValue);
+    cfaSearchAPI({
+      workspaceId: selectedPrincipal.sellerId,
+      searchKey: searchValue,
+    });
+  };
+
+  React.useEffect(() => {
+    onOpenCFADropdown();
+  }, []);
+
+  // Add debounced search effect
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      if (selectedPrincipal?.sellerId) {
+        cfaSearchAPI({
+          workspaceId: selectedPrincipal.sellerId,
+          searchKey: cfaSearchTerm,
+        });
+      }
+    }, 300); // 300ms delay
+
+    return () => clearTimeout(timer);
+  }, [cfaSearchTerm, selectedPrincipal?.sellerId]);
+
+  // Update CFA response effect
+  useEffect(() => {
+    if (cfaSearchAPIResponse.isSuccess) {
+      const options =
+        cfaSearchAPIResponse.data?.cfas?.map((cfa) => ({
+          name: cfa.supplierName,
+          id: cfa.id,
+        })) || [];
+      setCfaOptions(options);
+    }
+  }, [cfaSearchAPIResponse]);
+
   return (
     <div className="other-details-container">
       <div className="product-form-header fixed">
@@ -142,7 +254,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
       </div>
 
       <div className="form-content scrollable">
-        <section className="organize-product">
+        <section className="organize-product" style={{ marginTop: '16px' }}>
           <h3>Organize product</h3>
           {/* <p className="section-description">
             Below are CFAs assigned to this product.
@@ -151,142 +263,340 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
           <div className="form-row">
             <div className="form-field">
               <label>HSN</label>
-              <input
-                type="text"
-                value={formData.hsn}
-                onChange={(e) => handleInputChange('hsn', e.target.value)}
-                placeholder="Ex: 27285607"
-                maxLength={8}
-              />
+              <div
+                className="input-wrapper"
+                style={{
+                  position: 'relative',
+                  display: 'flex',
+                  alignItems: 'center',
+                }}
+              >
+                <input
+                  type="text"
+                  value={formData.hsn}
+                  onChange={(e) => handleInputChange('hsn', e.target.value)}
+                  placeholder="Ex: 27285607"
+                  maxLength={8}
+                  style={{
+                    //@ts-ignore
+                    '&::placeholder': {
+                      fontFamily: 'Segoe-UI',
+                      fontSize: '14px',
+                    },
+                  }}
+                />
+                <span className="character-count">
+                  {formData.hsn?.length || 0}/8
+                </span>
+              </div>
             </div>
 
             <div className="form-field">
               <label>UPC</label>
-              <input
-                type="text"
-                value={formData.upc}
-                onChange={(e) => handleInputChange('upc', e.target.value)}
-                placeholder="Ex: 04637333"
-                maxLength={8}
-              />
+              <div
+                className="input-wrapper"
+                style={{
+                  position: 'relative',
+                  display: 'flex',
+                  alignItems: 'center',
+                }}
+              >
+                <input
+                  type="text"
+                  value={formData.upc}
+                  onChange={(e) => handleInputChange('upc', e.target.value)}
+                  placeholder="Ex: 04637333"
+                  maxLength={8}
+                />
+                <span className="character-count">
+                  {formData.upc?.length || 0}/8
+                </span>
+              </div>
             </div>
           </div>
 
-          {/* <div className="form-field">
-            <label>
-              <strong>Collection</strong>
-            </label>
-            <select defaultValue="">
-              <option value="" disabled>
-                Placeholder
-              </option>
-            </select>
-          </div> */}
-
           <div className="form-field">
-            <FormControl fullWidth>
-              <label>Head Division and Division</label>
-              <Select
-                value={formData.division || ''}
-                onChange={(e) => handleDivisionChange(e)}
-                sx={{
-                  height: '40px',
-                  '& .MuiSelect-select': {
-                    paddingTop: '8px',
-                    paddingBottom: '8px',
-                    color: 'rgba(0, 0, 0, 0.38)',
-                    fontSize: '14px',
-                    fontFamily: 'Segoe-UI',
-                  },
-                  '& .MuiOutlinedInput-notchedOutline': {
-                    borderColor: '#e5e7eb',
-                  },
-                  '&:hover .MuiOutlinedInput-notchedOutline': {
-                    borderColor: '#e5e7eb',
-                  },
-                  '& .MuiSvgIcon-root': {
-                    color: '#e5e7eb',
-                  },
-                }}
-                displayEmpty
-                renderValue={(selected) => {
-                  if (!selected) {
-                    return (
-                      <span
+            <div className="form-row">
+              <FormControl fullWidth>
+                <label>Head Division and Division</label>
+                <Select
+                  value={formData.division || ''}
+                  onChange={(e) => handleDivisionChange(e)}
+                  IconComponent={CustomDropdownIcon}
+                  sx={commonSelectStyles}
+                  displayEmpty
+                  renderValue={(selected) => {
+                    if (!selected) {
+                      return (
+                        <span
+                          style={{
+                            color: 'rgba(0, 0, 0, 0.38)',
+                            fontSize: '14px',
+                            fontFamily: 'Segoe-UI',
+                          }}
+                        >
+                          Select Head Division and Division
+                        </span>
+                      );
+                    }
+                    const selectedValue = String(selected);
+                    const selectedDivision = headDivisionOptions
+                      .flatMap((hd) =>
+                        hd.data.map((d) => ({
+                          ...d,
+                          headDivisionName: hd.name,
+                        }))
+                      )
+                      .find((d) => d.code === selectedValue);
+
+                    return selectedDivision
+                      ? `${selectedDivision.headDivisionName} / ${selectedDivision.name}`
+                      : '';
+                  }}
+                  MenuProps={{
+                    PaperProps: {
+                      style: {
+                        maxHeight: 400,
+                      },
+                    },
+                  }}
+                >
+                  {headDivisionOptions.map((headDiv, index) => [
+                    <ListSubheader
+                      key={`header-${headDiv.code}`}
+                      disableSticky
+                      sx={{ padding: '0px' }}
+                      style={{
+                        fontWeight: 'bold',
+                        fontSize: '12px',
+                        color: '#414854',
+                        lineHeight: '20px',
+                        padding: '0px 16px',
+                        textTransform: 'uppercase',
+                      }}
+                    >
+                      {headDiv.name}
+                    </ListSubheader>,
+                    ...(headDiv.data?.map((subDiv) => (
+                      <MenuItem
+                        className="divisionMenuItem"
+                        key={subDiv.code}
+                        value={subDiv.code}
                         style={{
-                          color: 'rgba(0, 0, 0, 0.38)',
                           fontSize: '14px',
-                          fontFamily: 'Segoe-UI',
+                          color: '#414854',
+                          textTransform: 'capitalize',
+                          lineHeight: '20px',
+                          padding: '8px 16px',
+                          background: 'white',
+                        }}
+                        sx={{
+                          '&.Mui-selected': {
+                            backgroundColor: '#E8F4FA !important',
+                          },
                         }}
                       >
-                        Select Head Division and Division
-                      </span>
-                    );
-                  }
-                  const selectedValue = String(selected);
-                  return headDivisionOptions
-                    .flatMap((hd) => hd.data)
-                    .find((d) => d.code === selectedValue)?.name;
-                }}
-                MenuProps={{
-                  PaperProps: {
-                    style: {
-                      maxHeight: 400,
-                    },
-                  },
-                }}
+                        {subDiv.name}
+                      </MenuItem>
+                    )) || []),
+                    headDivisionOptions.length - 1 !== index && (
+                      <div
+                        key={`divider-${headDiv.code}`}
+                        className="head-divison-divider"
+                      />
+                    ),
+                  ])}
+                </Select>
+              </FormControl>
+            </div>
+          </div>
+
+          {!isEdit && formData.division && (
+            <div className="form-field">
+              <label>
+                Select CFAs
+                <span style={{ color: '#DD360C', marginLeft: '2px' }}>*</span>
+              </label>
+              <FormControl
+                fullWidth
+                error={
+                  formData.division &&
+                  (!formData.cfas || formData.cfas.length === 0)
+                }
               >
-                {headDivisionOptions.map((headDiv, index) => [
-                  <ListSubheader
-                    key={`header-${headDiv.code}`}
-                    disableSticky
-                    sx={{ padding: '0px' }}
+                <Select
+                  multiple
+                  value={formData.cfas?.map((cfa) => cfa.id) || []}
+                  onChange={(event) => {
+                    event.stopPropagation();
+                    const selectedIds = event.target.value as string[];
+                    const selectedCfas = cfaSearchAPIResponse?.data?.cfas
+                      ?.filter((cfa) => selectedIds.includes(cfa.id))
+                      .map((cfa) => ({ ...cfa, minOrderQty: 1 }));
+
+                    selectedCfas &&
+                      setFormData({
+                        ...formData,
+                        //@ts-ignore
+                        cfaMap: {
+                          ...formData.cfaMap,
+                          ...Object.fromEntries(
+                            selectedCfas
+                              .filter((cfa) => cfa.cfaCode)
+                              .map((cfa) => [cfa.id, cfa.cfaCode])
+                          ),
+                        },
+                        cfas: selectedCfas || [],
+                      });
+                  }}
+                  IconComponent={CustomDropdownIcon}
+                  renderValue={(selected) => (
+                    <div
+                      style={{ display: 'flex', flexWrap: 'wrap', gap: '5px' }}
+                    >
+                      {formData.cfas?.map((cfa) => (
+                        <Chip
+                          key={cfa.id}
+                          label={cfa.supplierName}
+                          size="small"
+                          onDelete={(e) => {
+                            e.stopPropagation();
+                            setFormData({
+                              ...formData,
+                              cfas:
+                                formData.cfas?.filter(
+                                  (item) => item.id !== cfa.id
+                                ) || [],
+                            });
+                          }}
+                          onClick={(e) => e.stopPropagation()}
+                          style={{ margin: '2px' }}
+                        />
+                      ))}
+                    </div>
+                  )}
+                  sx={{
+                    ...commonSelectStyles,
+                    height: 'auto',
+                    minHeight: '40px',
+                    '& .MuiSelect-select': {
+                      ...commonSelectStyles['& .MuiSelect-select'],
+                      padding: '8px',
+                    },
+                  }}
+                  MenuProps={{
+                    PaperProps: {
+                      style: {
+                        maxHeight: 400,
+                      },
+                    },
+                  }}
+                >
+                  <MenuItem
+                    disableRipple
                     style={{
-                      fontWeight: 'bold',
-                      fontSize: '12px',
-                      color: '#414854',
-                      lineHeight: '20px',
-                      padding: '0px 16px',
-                      textTransform: 'uppercase',
+                      padding: '8px 16px',
+                      position: 'sticky',
+                      top: 0,
+                      backgroundColor: 'white',
+                      zIndex: 1,
                     }}
+                    onKeyDown={(e) => e.stopPropagation()}
                   >
-                    {headDiv.name}
-                  </ListSubheader>,
-                  ...(headDiv.data?.map((subDiv) => (
+                    <TextField
+                      size="small"
+                      placeholder="Search CFAs..."
+                      value={cfaSearchTerm}
+                      onChange={(e) => handleCfaSearch(e.target.value)}
+                      onClick={(e) => e.stopPropagation()}
+                      fullWidth
+                      variant="outlined"
+                      sx={{
+                        '& .MuiOutlinedInput-root': {
+                          backgroundColor: '#f9fafb',
+                        },
+                      }}
+                    />
+                  </MenuItem>
+                  {cfaSearchAPIResponse.isLoading && (
+                    <MenuItem disabled style={{ justifyContent: 'center' }}>
+                      Loading...
+                    </MenuItem>
+                  )}
+                  {cfaSearchAPIResponse?.data?.cfas?.map((cfa) => (
                     <MenuItem
-                      className="divisionMenuItem"
-                      key={subDiv.code}
-                      value={subDiv.code}
+                      key={cfa.id}
+                      value={cfa.id}
                       style={{
                         fontSize: '14px',
                         color: '#414854',
                         textTransform: 'capitalize',
-                        lineHeight: '20px',
                         padding: '8px 16px',
-                        background: 'white',
-                      }}
-                      sx={{
-                        '&.Mui-selected': {
-                          backgroundColor: '#E8F4FA !important',
-                        },
                       }}
                     >
-                      {subDiv.name}
+                      <Checkbox
+                        checked={formData.cfas?.some(
+                          (selected) => selected.id === cfa.id
+                        )}
+                        style={{ padding: '4px' }}
+                      />
+                      {cfa.supplierName}
                     </MenuItem>
-                  )) || []),
-                  headDivisionOptions.length - 1 !== index && (
+                  ))}
+                  {!cfaSearchAPIResponse.isLoading &&
+                    cfaSearchAPIResponse?.data?.cfas?.length === 0 && (
+                      <MenuItem disabled style={{ justifyContent: 'center' }}>
+                        No CFAs found
+                      </MenuItem>
+                    )}
+                </Select>
+                {formData.division &&
+                  (!formData.cfas || formData.cfas.length === 0) && (
                     <div
-                      key={`divider-${headDiv.code}`}
-                      className="head-divison-divider"
+                      style={{
+                        color: '#DD360C',
+                        fontSize: '12px',
+                        marginTop: '4px',
+                        fontFamily: 'Segoe-UI',
+                      }}
+                    >
+                      Please select at least one CFA
+                    </div>
+                  )}
+              </FormControl>
+            </div>
+          )}
+          {/* {formData.cfas && formData.cfas.length > 0 && (
+            <div className="moq-inputs" style={{ marginTop: '10px' }}>
+              {formData.cfas.map((cfa) => (
+                <div key={cfa.id} style={{ 
+                  display: 'flex', 
+                  alignItems: 'center', 
+                  gap: '10px',
+                  marginBottom: '8px' 
+                }}>
+                  <span style={{ flex: 1 }}>{cfa.supplierName}</span>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
+                    <label style={{ fontSize: '14px' }}>MOQ:</label>
+                    <input
+                      type="number"
+                      value={cfa.minOrderQty}
+                      onChange={(e) => onUpdateMOQ(Number(e.target.value), cfa.id)}
+                      min="1"
+                      style={{
+                        width: '80px',
+                        height: '32px',
+                        padding: '4px 8px',
+                        border: '1px solid #e5e7eb',
+                        borderRadius: '4px'
+                      }}
                     />
-                  ),
-                ])}
-              </Select>
-            </FormControl>
-          </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )} */}
         </section>
-
-        <div className="section-divider" />
 
         <section className="pricing-tax">
           <h3>Pricing and tax</h3>
@@ -312,26 +622,54 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
 
             <div className="form-field">
               <label>Tax Category</label>
-              <div className="input-wrapper">
-                <select
-                  value={formData.taxCategory}
+              <FormControl fullWidth>
+                <Select
+                  value={formData.taxCategory || ''}
                   onChange={(e) =>
                     handleInputChange('taxCategory', e.target.value)
                   }
-                  className="with-suffix"
+                  IconComponent={CustomDropdownIcon}
+                  sx={commonSelectStyles}
+                  displayEmpty
+                  renderValue={(selected) => {
+                    if (!selected) {
+                      return (
+                        <span
+                          style={{
+                            color: 'rgba(0, 0, 0, 0.38)',
+                            fontSize: '14px',
+                            fontFamily: 'Segoe-UI',
+                          }}
+                        >
+                          Select Tax Category
+                        </span>
+                      );
+                    }
+                    return (
+                      taxOptions.find((option) => option.value === selected)
+                        ?.label || ''
+                    );
+                  }}
                 >
                   {taxOptions.map((option) => (
-                    <option key={option.value} value={option.value}>
+                    <MenuItem
+                      key={option.value}
+                      value={option.value}
+                      style={{
+                        fontSize: '14px',
+                        color: '#414854',
+                        textTransform: 'capitalize',
+                        padding: '8px 16px',
+                      }}
+                    >
                       {option.label}
-                    </option>
+                    </MenuItem>
                   ))}
-                </select>
-              </div>
+                </Select>
+              </FormControl>
             </div>
           </div>
         </section>
-
-        <div className="section-divider" />
 
         <section className="base-unit">
           <h3>Base unit and pack size</h3>
@@ -340,33 +678,64 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
             product.
           </p>
 
-          <div className="form-row three-columns">
+          <div className="form-row ">
             <div className="form-field">
               <label>Base UoM</label>
-              <div className="input-wrapper">
-                <select
+              <FormControl fullWidth>
+                <Select
                   value={formData.baseUom || ''}
                   onChange={(e) => handleInputChange('baseUom', e.target.value)}
-                  className="with-suffix"
+                  IconComponent={CustomDropdownIcon}
+                  sx={commonSelectStyles}
+                  displayEmpty
+                  renderValue={(selected) => {
+                    if (!selected) {
+                      return (
+                        <span
+                          style={{
+                            color: 'rgba(0, 0, 0, 0.38)',
+                            fontSize: '14px',
+                            fontFamily: 'Segoe-UI',
+                          }}
+                        >
+                          Select UoM
+                        </span>
+                      );
+                    }
+                    const selectedOption = uomOptions.find(
+                      (opt) => opt.value === selected
+                    );
+                    return `${selectedOption?.label} (${selectedOption?.value})`;
+                  }}
                 >
-                  <option value="" disabled>
-                    Select UoM
-                  </option>
                   {uomOptions.map((option) => (
-                    <option key={option.value} value={option.value}>
+                    <MenuItem
+                      key={option.value}
+                      value={option.value}
+                      style={{
+                        fontSize: '14px',
+                        color: '#414854',
+                        textTransform: 'capitalize',
+                        padding: '8px 16px',
+                      }}
+                    >
                       {option.label} ({option.value})
-                    </option>
+                    </MenuItem>
                   ))}
-                </select>
-                <Tooltip
-                  title="Select the unit of measure for your product"
-                  arrow
+                </Select>
+              </FormControl>
+              <Tooltip
+                title="Select the unit of measure for your product"
+                arrow
+              >
+                <button
+                  type="button"
+                  className="info-button"
+                  style={{ position: 'absolute', right: '-40px', top: '30px' }}
                 >
-                  <button type="button" className="info-button">
-                    i
-                  </button>
-                </Tooltip>
-              </div>
+                  i
+                </button>
+              </Tooltip>
             </div>
 
             <div className="form-field">
@@ -380,9 +749,18 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                     handleInputChange('packSize', e.target.value)
                   }
                 />
+                <Tooltip
+                  title="Enter the Pack size, e.g., 6 bottles, 12 pcs, 500g pack, etc."
+                  arrow
+                >
+                  <button type="button" className="info-button">
+                    i
+                  </button>
+                </Tooltip>
               </div>
             </div>
-
+          </div>
+          <div className="form-row">
             <div className="form-field">
               <label>Box Quantity</label>
               <div className="input-wrapper">
@@ -393,7 +771,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                   onChange={(e) => handleInputChange('boxQty', e.target.value)}
                 />
                 <Tooltip
-                  title="Enter the pack size, e.g., 6 bottles, 12 pcs, 500g pack, etc."
+                  title="Enter the Box Quantity, e.g., 10, 24, 50, etc."
                   arrow
                 >
                   <button type="button" className="info-button">
@@ -405,12 +783,10 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
           </div>
         </section>
 
-        <div className="section-divider" />
-
         <section className="product-attributes">
           <h3>Product attributes</h3>
           <p className="section-description">
-            Provide the pricing details and tax information for your product.
+            Provide the product attributes information for your product.
           </p>
 
           <div className="form-row">
@@ -418,7 +794,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
               <label>Sort Order</label>
               <div className="input-wrapper">
                 <input
-                  type="text"
+                  type="number"
                   placeholder="Ex: 1"
                   value={formData.sortOrder || ''}
                   onChange={(e) =>
@@ -440,16 +816,16 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
               <label>Remaining Shelf Life</label>
               <div className="input-wrapper">
                 <input
-                  type="text"
+                  type="number"
                   placeholder="Enter remaining shelf life"
                   value={formData.shelfLife || ''}
                   onChange={(e) =>
                     handleInputChange('shelfLife', e.target.value)
                   }
                 />
-                <button type="button" className="info-button">
+                {/* <button type="button" className="info-button">
                   i
-                </button>
+                </button> */}
               </div>
             </div>
           </div>
@@ -459,7 +835,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
               <label>Max Order Qty</label>
               <div className="input-wrapper">
                 <input
-                  type="text"
+                  type="number"
                   placeholder="Enter Max Order Qty"
                   value={formData.maxOrderQty || ''}
                   onChange={(e) =>
@@ -481,16 +857,16 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
               <label>Qty Multiplier</label>
               <div className="input-wrapper">
                 <input
-                  type="text"
+                  type="number"
                   placeholder="Ex: 10"
                   value={formData.qtyMultiplier || ''}
                   onChange={(e) =>
                     handleInputChange('qtyMultiplier', e.target.value)
                   }
                 />
-                <button type="button" className="info-button">
+                {/* <button type="button" className="info-button">
                   i
-                </button>
+                </button> */}
               </div>
             </div>
           </div>
@@ -526,24 +902,21 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                     handleInputChange('conditions', e.target.value)
                   }
                 />
-                <button type="button" className="info-button">
+                {/* <button type="button" className="info-button">
                   i
-                </button>
+                </button> */}
               </div>
             </div>
           </div>
         </section>
 
-        <div className="section-divider" />
-
         <section className="shipping-size">
           <h3>Shipping and size</h3>
           <p className="section-description">
-            Specify the base unit of measure and packaging details for your
-            product.
+            Specify the shipping and size details for your product. product.
           </p>
 
-          <div className="form-row three-columns">
+          <div className="form-row">
             <div className="form-field">
               <label>Gross Weight</label>
               <div className="input-wrapper">
@@ -587,7 +960,8 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                 </Tooltip>
               </div>
             </div>
-
+          </div>
+          <div className="form-row" style={{ width: 'calc(50% - 1rem' }}>
             <div className="form-field">
               <label>Volume</label>
               <div className="input-wrapper">
@@ -609,6 +983,45 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
             </div>
           </div>
         </section>
+
+        {/* Add extra space at bottom for footer visibility */}
+        <div style={{ height: '100px' }} />
+      </div>
+
+      {/* Add form actions footer */}
+      <div
+        className="form-actions"
+        style={{
+          position: 'absolute',
+          bottom: 0,
+          left: 0,
+          right: 0,
+          padding: '1rem',
+          backgroundColor: 'white',
+          borderTop: '1px solid #e5e7eb',
+          display: 'flex',
+          justifyContent: 'space-around',
+          zIndex: 10,
+        }}
+      >
+        <button
+          style={{ width: '40%', display: 'flex', justifyContent: 'center' }}
+          type="button"
+          className="cancel-button"
+          onClick={onClose}
+        >
+          <X size={18} color="#DD360C" />
+          Cancel
+        </button>
+        <button
+          style={{ width: '40%', display: 'flex', justifyContent: 'center' }}
+          type="submit"
+          className="submit-button"
+          onClick={onClose}
+        >
+          <Check size={18} />
+          {isEdit ? 'Update Product' : 'Add Product'}
+        </button>
       </div>
     </div>
   );

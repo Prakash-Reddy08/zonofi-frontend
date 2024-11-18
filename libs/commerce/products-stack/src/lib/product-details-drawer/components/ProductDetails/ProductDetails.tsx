@@ -15,11 +15,13 @@ import './ProductDetails.scss';
 interface ProductDetailsProps {
   onClose?: () => void;
   selectedId?: number;
+  onOpenEditDrawer?: () => void;
 }
 
 const ProductDetails: React.FC<ProductDetailsProps> = ({
   onClose,
   selectedId,
+  onOpenEditDrawer,
 }) => {
   const [activeTab, setActiveTab] = useState<'details' | 'images' | 'cfas'>(
     'details'
@@ -28,23 +30,25 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
   const workspaceId = useAppSelector(getWorkspaceId);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const customerId = selectedPrincipal?.inviteId;
-
+  const fetchProductDetails = () => {
+    getProducts({
+      workspaceId,
+      body: {
+        includeFacets: true,
+        includeDivisions: true,
+        includeCfas: true,
+        productVariantId: Number(selectedId),
+      },
+      params: {
+        pageNo: 1,
+        pageSize: 10,
+        customerId,
+      },
+    });
+  };
   useEffect(() => {
     if (selectedId) {
-      getProducts({
-        workspaceId,
-        body: {
-          includeFacets: true,
-          includeDivisions: true,
-          includeCfas: true,
-          productVariantId: Number(selectedId),
-        },
-        params: {
-          pageNo: 1,
-          pageSize: 10,
-          customerId,
-        },
-      });
+      fetchProductDetails();
     }
   }, [selectedId, workspaceId, customerId, getProducts]);
 
@@ -70,6 +74,16 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
     baseUom: productDetails.baseUom || '-',
     packSizeValue: productDetails.packSize?.toString() || '-',
     boxQuantity: '0',
+    maxOrderQty: productDetails?.maxOrderQty,
+    qtyMultiplier: productDetails?.qtyMultiplier,
+    expiryDate: productDetails?.expiryDate || '-',
+    minRemShelfLife: productDetails?.minRemShelfLife,
+    condition: productDetails?.condition || '-',
+    sortOrder: productDetails?.sortOrder || '-',
+    grossWeight: productDetails?.grossWeight || '-',
+    netWeight: productDetails?.netWeight || '-',
+    volume: productDetails?.volume || '-',
+
     // boxQuantity: productDetails.boxQuantity?.toString() || '-',
     // isFreeProduct: productDetails.isFreeProduct || false
   };
@@ -93,10 +107,21 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
 
         <div className="tab-content">
           {activeTab === 'details' && (
-            <DetailsTab product={transformedProduct} />
+            <DetailsTab
+              product={transformedProduct}
+              onOpenEditDrawer={onOpenEditDrawer}
+            />
           )}
-          {activeTab === 'images' && <ImagesTab images={[]} />}
-          {activeTab === 'cfas' && <CFAsTab />}
+          {activeTab === 'images' && data && (
+            <ImagesTab
+              fetchProductDetails={fetchProductDetails}
+              data={data}
+              images={[]}
+            />
+          )}
+          {activeTab === 'cfas' && data && (
+            <CFAsTab fetchProductDetails={fetchProductDetails} data={data} />
+          )}
         </div>
       </div>
     </div>

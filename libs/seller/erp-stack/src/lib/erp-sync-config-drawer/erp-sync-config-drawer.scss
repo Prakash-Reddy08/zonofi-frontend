@@ -49,6 +49,15 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  flex: 1;
+
+  .erp-config-error {
+    display: flex;
+    flex: 1;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+  }
 
   .erp-config-mapping-select-master {
     padding: 20px 25px;
@@ -78,8 +87,43 @@
   }
 
   .erp-config-mapping-table {
-    padding: 25px;
-    padding-top: 0;
+    padding: 0 25px;
+    flex: 1;
     overflow: hidden;
+  }
+
+  .erp-mapping-master-column {
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .mapping-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 15px;
+    box-shadow: 0px -4px 10px 0px rgba($color: #000000, $alpha: 0.1);
+  }
+
+  .mapping-footer-btns {
+    display: flex;
+    gap: 15px;
+  }
+
+  .mapping-footer-progress {
+    width: 290px;
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+
+  .mapping-progress-text {
+    font-size: 14px;
+    color: #414854;
+    white-space: nowrap;
+  }
+
+  .mapping-progress-percentage {
+    color: #9295a5;
   }
 }

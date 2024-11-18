@@ -56,6 +56,9 @@ export interface CustomSearchBarProps {
   multipleKeys?: boolean;
   borderless?: boolean;
   searchKeyboardHandler?: boolean;
+  iconSize?: number;
+  containerWidth?: number;
+  borderColor?: string;
 }
 
 export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
@@ -71,6 +74,9 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
   multipleKeys = false,
   borderless = false,
   searchKeyboardHandler = false,
+  iconSize = 32,
+  borderColor = '#5281B080',
+  containerWidth,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -287,17 +293,26 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
   }, []);
 
   return (
-    <View style={{ position: 'relative', flex: 1 }}>
+    <View
+      style={{
+        position: 'relative',
+        ...(containerWidth ? { width: containerWidth } : { flex: 1 }),
+      }}
+    >
       <View
         style={[
           styles.container,
-          { borderWidth: borderless ? 0 : 1, backgroundColor: viewColor },
+          {
+            borderWidth: borderless ? 0 : 1,
+            backgroundColor: viewColor,
+            borderColor,
+          },
         ]}
       >
         <View style={[styles.inputBox]}>
           <Image
             source={{ uri: Z_SVGS.SearchNew }}
-            style={{ width: 32, height: 32 }}
+            style={{ width: iconSize, height: iconSize }}
           />
           {multipleKeys &&
             searchList?.map((item: string) => (
@@ -350,7 +365,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
             <Icon
               type={'antdesign'}
               name={'close'}
-              color={theme.text.primary}
+              color={'#DD360C'}
               size={20}
             />
           </TouchableOpacity>
@@ -382,7 +397,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
                     maxHeight: 350,
                     overflow: 'scroll',
                     position: 'relative',
-                    zIndex: 99999
+                    zIndex: 99999,
                   }}
                   ref={containerRef}
                 >
@@ -455,7 +470,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
 
 const styles = EStyleSheet.create({
   container: {
-    // height: 35,
+    height: 36,
     borderWidth: 1,
     borderColor: '#5281B080',
     flexDirection: 'row',

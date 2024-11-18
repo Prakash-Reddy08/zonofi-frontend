@@ -16,6 +16,7 @@ interface KpiListProps {
 export const KpiList: React.FC<KpiListProps> = ({ setKpis, kpiList }) => {
   const { theme } = useContext(ThemeContext);
   const pinnedList = kpiList?.filter((x) => x?.pinned);
+
   const unPinnedList = kpiList?.filter((x) => !x?.pinned);
   return (
     <div className="kpi-list-option">
@@ -52,33 +53,46 @@ export const KpiList: React.FC<KpiListProps> = ({ setKpis, kpiList }) => {
       <div className="kpi-list-option-header" style={theme.fontConfig.semiBold}>
         Others
       </div>
-      {unPinnedList.map((item, index) => (
-        <div
-          className="kpi-list-option-item"
-          onClick={() => {
-            const currentKpiList = pinnedList?.map((x) => ({
-              kpi_id: x.kpi_id,
-              position: x.position,
-            }));
-            setKpis([
-              ...currentKpiList,
-              { kpi_id: item?.kpi_id, position: pinnedList?.length + 1 },
-            ]);
-          }}
-        >
-          <img
-            src={SHARED_SVGS.UnPinnedIcon}
-            alt=""
-            className="kpi-list-option-item-icon"
-          />
-          <span
-            className="kpi-list-option-item-text"
-            style={theme.fontConfig.regular}
+      <div style={{ overflowY: 'scroll', maxHeight: '115px' }}>
+        {unPinnedList.map((item, index) => (
+          <div
+            className={
+              pinnedList?.length >= 8
+                ? 'kpi-list-option-otherItem'
+                : 'kpi-list-option-item'
+            }
+            onClick={
+              pinnedList?.length >= 8
+                ? undefined
+                : () => {
+                    const currentKpiList = pinnedList?.map((x) => ({
+                      kpi_id: x.kpi_id,
+                      position: x.position,
+                    }));
+                    setKpis([
+                      ...currentKpiList,
+                      {
+                        kpi_id: item?.kpi_id,
+                        position: pinnedList?.length + 1,
+                      },
+                    ]);
+                  }
+            }
           >
-            {item.kpi_name}
-          </span>
-        </div>
-      ))}
+            <img
+              src={SHARED_SVGS.UnPinnedIcon}
+              alt=""
+              className="kpi-list-option-item-icon"
+            />
+            <span
+              className="kpi-list-option-item-text"
+              style={theme.fontConfig.regular}
+            >
+              {item.kpi_name}
+            </span>
+          </div>
+        ))}
+      </div>
     </div>
   );
 };
