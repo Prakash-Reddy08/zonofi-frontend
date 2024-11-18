@@ -191,7 +191,7 @@ const CFAsTab: React.FC<{
       } catch (error) {
         console.error('Failed to update CFAs:', error);
         setIsEditing(false);
-        alert('Failed to update CFAs');
+        // alert('Failed to update CFAs');
       }
     } else {
       setIsEditing(true);
