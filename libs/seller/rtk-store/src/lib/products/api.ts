@@ -160,7 +160,7 @@ export const productsApi = Api.injectEndpoints({
     }),
     postProductDetails: builder.mutation<
       {
-        product: CreateProductResponse;
+        product: number;
         status: string;
         statusCode: number;
         message: string;
