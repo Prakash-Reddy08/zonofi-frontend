@@ -70,8 +70,8 @@ interface DivisionOption {
 }
 
 interface Option {
-  name: string;
   id: string;
+  cfaCode: string;
 }
 
 export const OtherDetails: React.FC<OtherDetailsProps> = ({
@@ -164,7 +164,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
 
   const onSelectCfa = (selectedCfaId: string) => {
     const selectedCfa = cfaSearchAPIResponse?.data?.cfas?.find(
-      (cfa) => cfa?.id === selectedCfaId
+      (cfa) => cfa?.fulfillmentLocationCode === selectedCfaId
     );
     if (selectedCfa) {
       setFormData({
@@ -230,18 +230,6 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
 
     return () => clearTimeout(timer);
   }, [cfaSearchTerm, selectedPrincipal?.sellerId]);
-
-  // Update CFA response effect
-  useEffect(() => {
-    if (cfaSearchAPIResponse.isSuccess) {
-      const options =
-        cfaSearchAPIResponse.data?.cfas?.map((cfa) => ({
-          name: cfa.supplierName,
-          id: cfa.id,
-        })) || [];
-      setCfaOptions(options);
-    }
-  }, [cfaSearchAPIResponse]);
 
   return (
     <div className="other-details-container">
@@ -433,59 +421,60 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
               >
                 <Select
                   multiple
-                  value={formData.cfas?.map((cfa) => cfa.id) || []}
+                  value={formData.cfas?.map((cfa) => cfa.cfaCode) || []}
                   onChange={(event) => {
                     event.stopPropagation();
                     const selectedIds = event.target.value as string[];
                     const selectedCfas = cfaSearchAPIResponse?.data?.cfas
-                      ?.filter((cfa) => selectedIds.includes(cfa.id))
+                      ?.filter((cfa) =>
+                        selectedIds.includes(cfa.fulfillmentLocationCode)
+                      )
                       .map((cfa) => ({
                         ...cfa,
                         minOrderQty: 1,
                         cfaCode: cfa.fulfillmentLocationCode || '',
                       }));
-
+                    console.log(selectedCfas, 'selectedCfas');
                     selectedCfas &&
                       setFormData({
                         ...formData,
-                        //@ts-ignore
-                        cfaMap: {
-                          ...formData.cfaMap,
-                          ...Object.fromEntries(
-                            selectedCfas
-                              .filter((cfa) => cfa.cfaCode)
-                              .map((cfa) => [cfa.id, cfa.cfaCode])
-                          ),
-                        },
                         cfas: selectedCfas || [],
                       });
                   }}
                   IconComponent={CustomDropdownIcon}
-                  renderValue={(selected) => (
-                    <div
-                      style={{ display: 'flex', flexWrap: 'wrap', gap: '5px' }}
-                    >
-                      {formData.cfas?.map((cfa) => (
-                        <Chip
-                          key={cfa.id}
-                          label={cfa.supplierName}
-                          size="small"
-                          onDelete={(e) => {
-                            e.stopPropagation();
-                            setFormData({
-                              ...formData,
-                              cfas:
-                                formData.cfas?.filter(
-                                  (item) => item.id !== cfa.id
-                                ) || [],
-                            });
-                          }}
-                          onClick={(e) => e.stopPropagation()}
-                          style={{ margin: '2px' }}
-                        />
-                      ))}
-                    </div>
-                  )}
+                  renderValue={(selected) => {
+                    console.log(selected, 'selected cfa values');
+
+                    return (
+                      <div
+                        style={{
+                          display: 'flex',
+                          flexWrap: 'wrap',
+                          gap: '5px',
+                        }}
+                      >
+                        {formData.cfas?.map((cfa) => (
+                          <Chip
+                            key={cfa.id}
+                            label={cfa.supplierName}
+                            size="small"
+                            onDelete={(e) => {
+                              e.stopPropagation();
+                              setFormData({
+                                ...formData,
+                                cfas:
+                                  formData.cfas?.filter(
+                                    (item) => item.cfaCode !== cfa.cfaCode
+                                  ) || [],
+                              });
+                            }}
+                            onClick={(e) => e.stopPropagation()}
+                            style={{ margin: '2px' }}
+                          />
+                        ))}
+                      </div>
+                    );
+                  }}
                   sx={{
                     ...commonSelectStyles,
                     height: 'auto',
@@ -537,7 +526,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                   {cfaSearchAPIResponse?.data?.cfas?.map((cfa) => (
                     <MenuItem
                       key={cfa.id}
-                      value={cfa.id}
+                      value={cfa.fulfillmentLocationCode}
                       style={{
                         fontSize: '14px',
                         color: '#414854',
@@ -547,7 +536,8 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                     >
                       <Checkbox
                         checked={formData.cfas?.some(
-                          (selected) => selected.id === cfa.id
+                          (selected) =>
+                            selected.cfaCode === cfa.fulfillmentLocationCode
                         )}
                         style={{ padding: '4px' }}
                       />

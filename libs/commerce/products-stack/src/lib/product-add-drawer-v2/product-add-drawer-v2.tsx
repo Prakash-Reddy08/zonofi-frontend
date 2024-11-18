@@ -203,13 +203,11 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
         productVariant.id = selectedId;
       }
 
-      const divisionCFACodes =
-        formData.cfaMap &&
-        formData.cfas?.map((cfa) => ({
-          divisionCode: formData.division,
-          cfaCode: cfa.cfaCode,
-          isActive: true,
-        }));
+      const divisionCFACodes = formData.cfas?.map((cfa) => ({
+        divisionCode: formData.division,
+        cfaCode: cfa.cfaCode,
+        isActive: true,
+      }));
 
       // Create main product payload
       const createBody: CreateProductRequest = {
@@ -327,9 +325,9 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
           productDetails.categories?.map((cat) => cat.categoryId.toString()) ||
           [],
         cfas:
-          productDetails.cfas?.map((cfa) => ({
-            cfaCode: cfa.fulfillmentLocationCode,
-            id: cfa.id,
+          data?.cfaSummary?.map((cfa) => ({
+            cfaCode: cfa.cfaCode,
+            id: cfa.cfaId,
             supplierName: cfa.supplierName,
             minOrderQty: cfa.minOrderQty,
           })) || [],
