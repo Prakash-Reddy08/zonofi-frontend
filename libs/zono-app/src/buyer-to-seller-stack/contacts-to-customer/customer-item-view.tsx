@@ -6,28 +6,99 @@ import {
 import { TouchableOpacity, View } from 'react-native';
 import { colors, globalStyles } from '../../styles';
 import { Avatar, Divider, Text } from '../../common';
-import { SVGS } from '../../assets';
+import { LOTTIE, SVGS } from '../../assets';
+import { Strings } from '../../constants';
+import LottieView from 'lottie-react-native';
 
 interface CustomerItemView {
   item: AllContactsData;
   index: number;
   datalength?: number;
-  onCustomerPress: (id: string) => void;
+  onCustomerPress?: (id: string) => void;
+  isDisabled?: boolean;
+  showSelection?: boolean;
+  showStatus?: boolean;
 }
 
+type StatusType = 'send' | 'failed' | 'sending';
 export const CustomerItemView: React.FC<CustomerItemView> = ({
   item,
   index,
   datalength = 0,
   onCustomerPress,
+  isDisabled = false,
+  showSelection = false,
+  showStatus = false,
 }) => {
   const allSelectedCustomerIds = useAppSelector(getBuyerSelectedIds) ?? [];
   const isSelected = allSelectedCustomerIds?.includes(item?.id);
   const { customerDetails } = item || {};
 
+  const messageStatusComponents: Record<
+    StatusType,
+    {
+      text: string;
+      textStyle: object;
+      icon: JSX.Element;
+      viewStyle?: object;
+    }
+  > = {
+    send: {
+      text: Strings.SENT,
+      textStyle: { color: colors['lightTheme'].smokeGray },
+      icon: <SVGS.SelectedNeon />,
+    },
+    failed: {
+      text: Strings.FAILED,
+      textStyle: { color: colors['lightTheme'].smokeGray, ...globalStyles.mR8 },
+      icon: (
+        <SVGS.DangerXS
+          //@ts-ignore
+          width={20}
+          height={18}
+        />
+      ),
+      viewStyle: { ...globalStyles.mR4 },
+    },
+    sending: {
+      text: Strings.SENDING,
+      textStyle: { color: colors['lightTheme'].smokeGray },
+      icon: (
+        <LottieView
+          source={LOTTIE.CampaignStatus}
+          autoPlay
+          loop
+          style={{ height: 34, width: 34 }}
+        />
+      ),
+    },
+  };
+
+  const messageSentStatus = (status: string) => {
+    const statusComponent =
+      messageStatusComponents[status as StatusType] ||
+      messageStatusComponents.sending;
+
+    return (
+      <View style={[globalStyles.flexRowAlCenter, statusComponent.viewStyle]}>
+        <Text
+          style={[
+            globalStyles.ttHovesRegular12,
+            globalStyles.mR4,
+            statusComponent.textStyle,
+          ]}
+        >
+          {statusComponent.text}
+        </Text>
+        {statusComponent.icon}
+      </View>
+    );
+  };
+
   return (
     <View style={[globalStyles.mH16]}>
       <TouchableOpacity
+        disabled={isDisabled}
         activeOpacity={0.7}
         style={[
           globalStyles.flexRowAlCenterJcSpaceBetn,
@@ -37,7 +108,7 @@ export const CustomerItemView: React.FC<CustomerItemView> = ({
           index === datalength - 1 && globalStyles.borderRdBottom12,
           { backgroundColor: colors['lightTheme'].white },
         ]}
-        onPress={() => onCustomerPress(item?.id)}
+        onPress={() => onCustomerPress?.(item?.id)}
       >
         <View style={[globalStyles.flexRowAlCenter]}>
           <Avatar profileUrl="" title={customerDetails?.name} size={36} />
@@ -60,9 +131,16 @@ export const CustomerItemView: React.FC<CustomerItemView> = ({
             </Text>
           </View>
         </View>
-        <View style={[globalStyles.mR10]}>
-          {isSelected ? <SVGS.SelectedCheck /> : <SVGS.UnselectedCheck />}
-        </View>
+        {showSelection && (
+          <View style={[globalStyles.mR10]}>
+            {isSelected ? <SVGS.SelectedCheck /> : <SVGS.UnselectedCheck />}
+          </View>
+        )}
+        {showStatus && (
+          <View style={[globalStyles.mR10]}>
+            {messageSentStatus(String(item?.customerDetails?.status))}
+          </View>
+        )}
       </TouchableOpacity>
       {index !== datalength - 1 && (
         <Divider

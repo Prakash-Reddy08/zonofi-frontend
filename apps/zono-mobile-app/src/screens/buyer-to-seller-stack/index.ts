@@ -4,3 +4,4 @@ export * from './contacts-to-customer-screen';
 export * from './create-campaign-screen';
 export * from './select-product-screen';
 export * from './upload-product-screen';
+export * from './campaign-status-screen';

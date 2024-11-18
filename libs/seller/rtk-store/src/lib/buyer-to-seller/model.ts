@@ -5,7 +5,8 @@ export interface AllContactsData {
     name: string;
     companyName: string;
     telephone: string;
-    email: string;
+    email?: string;
+    status?: string;
   };
 }
 export interface OrganizedContactsData {

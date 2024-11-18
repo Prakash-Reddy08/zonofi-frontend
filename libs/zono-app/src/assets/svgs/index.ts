@@ -298,8 +298,12 @@ import SelectedCheck from './selected_check.svg';
 import PackageDelivery from './package-delivery.svg';
 import SquareSelected from './square-selected.svg';
 import SquareUnselected from './square-unselected.svg';
+import VerifiedGreen from './verified_green.svg';
+import SelectedNeon from './selected-neon.svg';
 
 export const SVGS = {
+  SelectedNeon: SelectedNeon,
+  VerifiedGreen: VerifiedGreen,
   SquareSelected: SquareSelected,
   SquareUnselected: SquareUnselected,
   PackageDelivery: PackageDelivery,

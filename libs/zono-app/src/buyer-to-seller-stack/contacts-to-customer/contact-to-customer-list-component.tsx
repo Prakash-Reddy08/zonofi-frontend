@@ -42,7 +42,10 @@ export const ContactToCustomerListComponent: React.FC<
         .filter((item) => selectedCustomerIds.includes(item.id))
         .map((item) => ({
           phone: item.phone,
-          customerDetails: item.customerDetails,
+          customerDetails: {
+            ...item.customerDetails,
+            email: String(item.customerDetails?.email),
+          },
         }))
     );
 
@@ -110,6 +113,7 @@ export const ContactToCustomerListComponent: React.FC<
               index={index}
               datalength={sectionLength}
               onCustomerPress={onCustomerPress}
+              showSelection
             />
           );
         }}

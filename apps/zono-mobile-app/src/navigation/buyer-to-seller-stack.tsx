@@ -3,6 +3,7 @@ import { BuyerToSellerStackParamList } from './stack-param-list';
 import { ZONOAPPROUTES } from '@zonofi/zono-app';
 import {
   BeginCampaignScreen,
+  CampaignStatusScreen,
   ContactsToCustomerScreen,
   CreateCampaignScreen,
   SelectProductScreen,
@@ -38,6 +39,10 @@ export const BuyerToSellerStack: React.FC<BuyerToSellerStackParamList> = () => {
       <Stack.Screen
         name={ZONOAPPROUTES.UPLOAD_PRODUCT_SCREEN}
         component={UploadProductScreen}
+      />
+      <Stack.Screen
+        name={ZONOAPPROUTES.CAMPAIGN_STATUS_SCREEN}
+        component={CampaignStatusScreen}
       />
     </Stack.Navigator>
   );
