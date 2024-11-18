@@ -40,7 +40,7 @@ export const ValidateGSTINDetailsScreen: React.FC<
     useRegenerateTokenMutation();
   const [fetchWorkspaces, fetchWorkspacesResponse] = useLazyGetWorkspaceQuery();
 
-  const workspaceId = useAppSelector(getWorkspaceId);
+  const workspaceId = useAppSelector(getWorkspaceId) ?? '';
   const uerData = useAppSelector(getUserData);
   const token = useAppSelector(getToken);
   const refreshToken = useAppSelector(getRefreshToken);

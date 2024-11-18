@@ -27,6 +27,7 @@ import {
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 
 const IMAGE_SIZE = 198;
+
 export const BeginCampaignScreen: React.FC<
   BuyerToSellerStackNavProps<'BeginCampaignScreen'>
 > = ({ navigation, route }) => {
@@ -113,11 +114,14 @@ export const BeginCampaignScreen: React.FC<
       <Divider
         style={[{ backgroundColor: colors['lightTheme'].grey50Opacity }]}
       />
+
       <KeyboardAwareScrollView
         ref={scrollViewRef}
         keyboardShouldPersistTaps={'handled'}
         enableOnAndroid={true}
         showsVerticalScrollIndicator={false}
+        extraScrollHeight={120}
+        enableAutomaticScroll={true}
       >
         <View style={[globalStyles.alCentJcCenter, globalStyles.mT32]}>
           <Image
@@ -225,10 +229,10 @@ export const BeginCampaignScreen: React.FC<
 
       <View
         style={[
-          globalStyles.mH16,
-          globalStyles.mB10,
-          globalStyles.flex1,
-          globalStyles.justifyContentFlexEnd,
+          globalStyles.posAbsolute,
+          globalStyles.posLeft16,
+          globalStyles.posRight16,
+          globalStyles.posBottom10,
         ]}
       >
         <GradientButton
