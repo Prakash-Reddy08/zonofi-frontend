@@ -40,7 +40,7 @@ export const useSegmentAnalysis = ({
     filtersEdit,
     setFiltersEdit,
   } = useFilters({
-    filterType: DashboardFilterTypeEnum.ZOAI_COCKPIT,
+    filterType: DashboardFilterTypeEnum.SEGMENET_ANALYSIS,
   });
 
   useEffect(() => {

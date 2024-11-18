@@ -530,7 +530,7 @@ export const useProductsList = (props: ProductsListProps) => {
     handleKeyEnter,
     productIds: campaignProductsResponse?.data?.data?.products?.map((x) =>
       x?.productVariants?.[0]?.id?.toString()
-    ),
+    ) ?? [],
     getProductList,
     selectedIds,
     setSelectedIds,

@@ -13,7 +13,7 @@ interface SuccessModalProps {
   headingStyle?: React.CSSProperties;
   content?: string | JSX.Element;
   contentStyle?: React.CSSProperties;
-  primaryButton: {
+  primaryButton?: {
     text: string;
     onPress?: () => void;
   };
@@ -127,27 +127,29 @@ export const SuccessModal: React.FC<SuccessModalProps> = ({
                 </div>
               </div>
             )}
-            <div
-              style={{
-                width: cancelButton ? '48%' : '100%',
-                ...globalStyles.pT12,
-                ...globalStyles.pB12,
-                ...globalStyles.borderRd6,
-                cursor: 'pointer',
-                background: gradientColor,
-              }}
-              onClick={primaryButton.onPress}
-            >
+            {primaryButton && (
               <div
                 style={{
-                  ...theme.fontConfig.bold,
-                  fontSize: 16,
-                  color: theme.primary,
+                  width: cancelButton ? '48%' : '100%',
+                  ...globalStyles.pT12,
+                  ...globalStyles.pB12,
+                  ...globalStyles.borderRd6,
+                  cursor: 'pointer',
+                  background: gradientColor,
                 }}
+                onClick={primaryButton?.onPress}
               >
-                {primaryButton.text}
+                <div
+                  style={{
+                    ...theme.fontConfig.bold,
+                    fontSize: 16,
+                    color: theme.primary,
+                  }}
+                >
+                  {primaryButton?.text}
+                </div>
               </div>
-            </div>
+            )}
           </div>
         </div>
       }

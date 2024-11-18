@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { useCustomersList } from '../hooks/useCustomersList';
 import { CampaignCustomerList } from '../views/campaign-customer-list';
 import {
+  CustomFilters,
   CustomSvg,
   SHARED_SVGS,
   TableSkeleton,
@@ -100,7 +101,7 @@ export const CampaignCustomers: React.FC<CampaignCustomersProps> = ({
     <div className="customer-products-list">
       <CustomHeader
         left={['heading']}
-        right={['search', 'add', 'break', 'pagination']}
+        right={['search', 'other', 'add', 'break', 'pagination']}
         customHeading={customHeading()}
         customHeight={60}
         pagination={{
@@ -123,7 +124,47 @@ export const CampaignCustomers: React.FC<CampaignCustomersProps> = ({
           borderColor: '#32A7E8',
           placeholderText: 'Search by firm, contact name',
         }}
+        extraJSXElements={[
+          <CustomFilters
+            multiSelection={true}
+            options={[
+              { id: '0', text: 'Impressions', imgUrl: SHARED_SVGS.ViewIcon },
+              { id: '1', text: 'Engaged', imgUrl: SHARED_SVGS.Click },
+              { id: '2', text: 'Ordered', imgUrl: SHARED_SVGS.OrderIcon_ },
+            ]}
+            secondaryOptions={[
+              { id: '0', text: 'Success', imgUrl: SHARED_SVGS.RightBlue },
+              { id: '1', text: 'Number error', imgUrl: SHARED_SVGS.ErrorIcon },
+              { id: '2', text: 'Setup error', imgUrl: SHARED_SVGS.ErrorIcon },
+              {
+                id: '3',
+                text: 'Rate limit hit',
+                imgUrl: SHARED_SVGS.ErrorIcon,
+              },
+            ]}
+            // searchInputOptions={[
+            //   {
+
+            //   }
+            // ]}
+            filterType={'search'}
+            secondaryHeader={'SENT'}
+            setSelectedIds={() => {}}
+            selectedIds={[]}
+            searchInput={{
+              isSearchIncludes: true,
+            }}
+            textWithImage={true}
+            tabs={{
+              tabItems: [{ tabName: 'Status' }, { tabName: 'Others' }],
+              selectedTab: 0,
+              tabButtonStyle: {},
+              setSelectedTab: () => {},
+            }}
+          />,
+        ]}
       />
+
       {isLoading ? (
         <div>
           <TableSkeleton columnCount={5} />

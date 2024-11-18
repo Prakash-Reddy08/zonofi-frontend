@@ -113,7 +113,7 @@ export const useCustomersList = (props: CustomersListProps) => {
   const getTableData = (data: CampaignCustomer[]) => {
     return data?.map((item, index) => ({
       sNo: {
-        title: index,
+        title: index + 1 + (campaignCustomersResponse?.data?.data?.startRecord || 0) ,
         image: (
           <div
             onClick={() => {
@@ -225,7 +225,7 @@ export const useCustomersList = (props: CustomersListProps) => {
     setSelectedIds,
     customerIds: campaignCustomersResponse?.data?.data?.customers?.map(
       (x) => x?.inviteId
-    ),
+    ) ?? [],
     removeCustomer,
   };
 
