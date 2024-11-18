@@ -37,7 +37,7 @@ export const ProductCatalogueWithoutPrice: React.FC<
         {showImage && (
           <img
             src={item?.productImage ? item?.productImage : SVGS.DefaultProduct}
-            className="product_item_default_img"
+            className="product_catalogue_item_default_img"
             alt=""
             onError={(e) => {
               e.currentTarget.onerror = null;
