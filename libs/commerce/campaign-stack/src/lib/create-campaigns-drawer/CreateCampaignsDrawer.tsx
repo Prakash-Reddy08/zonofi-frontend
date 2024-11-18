@@ -120,12 +120,16 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
             campaignData={campaignData}
             actionType={actionType}
             currentStep={currentStep}
-            onClick={() =>
+            onClick={() => {
+              dispatch(updateSearchKey(''))
               setCurrentStep(steps[steps.indexOf(currentStep) + 1])
+            }
+
             }
             onClickPublish={async (publishedNow: boolean) => {
               await onClickPublish(publishedNow);
               onCloseActionDrawer();
+              dispatch(updateSearchKey(''))
             }}
             onChange={onChange}
           />
