@@ -84,8 +84,14 @@ export const CampaignFooter: React.FC<CampaignFooterProps> = ({
                   : currentStep === 'Products'
                   ? 'Select Customers'
                   : 'Publish Now',
-              onClick: () =>
-                currentStep === 'Customers' ? onClickPublish(true) : onClick(),
+              onClick: () => {
+                if (currentStep === 'Customers') {
+                  onChange('publishNow', true);
+                  onClickPublish(true) 
+                } else {
+                  onClick()
+                }
+              },
               disabled: !getPrimaryButtonStatus(),
               backgroundColor: !getPrimaryButtonStatus() ? '#7EC8F1' : '',
             }}
@@ -109,7 +115,10 @@ export const CampaignFooter: React.FC<CampaignFooterProps> = ({
           <DualButton
             primary={{
               text: 'Save',
-              onClick: () => onClickPublish(false),
+              onClick: () => {
+                onChange('publishNow', false);
+                onClickPublish(false)
+              },
               disabled: false,
               backgroundColor: '#32A7E8',
               width:'62px',

@@ -41,7 +41,7 @@ export interface CampaignItem {
   productVariantAttribute: ProductVariantAttribute;
   assets: campaginAsset[];
   metric: metric;
-  status: string;
+  status: PublishStatus;
 }
 
 interface customer {
@@ -57,6 +57,7 @@ interface customer {
 export interface CreateCampaignResponse {
   statusCode: number;
   message: Message | string;
+  id: string;
   data: CampaignItem;
 }
 
@@ -284,6 +285,7 @@ export interface CampaignCustomersRequest {
   workspaceId: string;
   pageNo: number;
   pageSize: number;
+  searchKey?: string;
   sellerWorkspaceId: string;
 };
 

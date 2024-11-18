@@ -1,11 +1,16 @@
 import { SHARED_SVGS } from '@zonofi/shared';
 import { useState } from 'react';
-import { PublishStatus } from '@zonofi/seller-rtk-store'
+import { PublishStatus } from '@zonofi/seller-rtk-store';
 
-export const useHeader = () => {
+interface HeaderProps {
+  onPublish: () => void;
+  isPublished: boolean;
+}
+
+export const useHeader = (props: HeaderProps) => {
+  const { onPublish, isPublished } = props;
   const [openAction, setOpenAction] = useState(false);
   const getColor = (status: PublishStatus) => {
-    
     if (status === PublishStatus.NOT_PUBLISHED) {
       return {
         bgColor: '#fdf3ec',
@@ -18,8 +23,8 @@ export const useHeader = () => {
   const actionButtonOptions = {
     options: [
       {
-        text: 'Resend',
-        onClick: () => {},
+        text: isPublished ? 'Resend' : 'Publish',
+        onClick: onPublish,
         icon: SHARED_SVGS.ResendIcon,
       },
       // {

@@ -135,6 +135,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         }}
         search={{
           placeholderText: 'Search by Product Name',
+          searchActiveScreen: 'campaignAddProducts',
         }}
         filter={{
           stringInputItemOptions: [

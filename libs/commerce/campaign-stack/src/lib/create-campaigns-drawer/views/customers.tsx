@@ -134,6 +134,7 @@ export const CustomersList: React.FC<CustomersListProps> = ({
           pageSize: pageSize,
         }}
         search={{
+          searchActiveScreen: 'campaignAddCustomers',
           placeholderText: 'Search by Firm Name',
         }}
         filter={{

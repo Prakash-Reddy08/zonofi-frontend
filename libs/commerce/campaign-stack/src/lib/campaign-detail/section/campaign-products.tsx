@@ -3,7 +3,12 @@ import { GetString } from '@zonofi/zo-components';
 import React, { useState } from 'react';
 import { useProductsList } from '../hooks/useProductsList';
 import { CampaignProductList } from '../views/campaign-product-list';
-import { CustomSvg, SHARED_SVGS, globalStyles } from '@zonofi/shared';
+import {
+  CustomSvg,
+  SHARED_SVGS,
+  TableSkeleton,
+  globalStyles,
+} from '@zonofi/shared';
 
 interface CampaignProductsProps {
   setSelectedTab: React.Dispatch<React.SetStateAction<string>>;
@@ -14,11 +19,19 @@ interface CampaignProductsProps {
   }[];
   onAddProducts: () => void;
   setPageSize: React.Dispatch<React.SetStateAction<number>>;
-  setPageNo: React.Dispatch<React.SetStateAction<number>>
+  setPageNo: React.Dispatch<React.SetStateAction<number>>;
   pageSize: number;
   pageNo: number;
   columns: any;
-  columnData: any
+  columnData: any;
+  startRecord: number;
+  endRecord: number;
+  totalRecords: number;
+  onCancelSearch: () => void;
+  handleKeyEnter: () => void;
+  isLoading: boolean;
+  isError: boolean;
+  productIds: string[];
 }
 
 export const CampaignProducts: React.FC<CampaignProductsProps> = ({
@@ -26,14 +39,25 @@ export const CampaignProducts: React.FC<CampaignProductsProps> = ({
   selectedTab,
   tabs,
   onAddProducts,
-  columns, 
-  pageNo, 
-  pageSize, 
-  setPageNo, 
-  setPageSize, 
-  columnData
+  columns,
+  pageNo,
+  pageSize,
+  setPageNo,
+  setPageSize,
+  columnData,
+  startRecord,
+  endRecord,
+  totalRecords,
+  onCancelSearch,
+  handleKeyEnter,
+  isLoading,
+  isError,
+  productIds,
 }) => {
-
+  const onSelectPage = (pageSize: number) => {
+    setPageSize(pageSize);
+    setPageNo(1);
+  };
 
   const customHeading = () => {
     return (
@@ -61,7 +85,7 @@ export const CampaignProducts: React.FC<CampaignProductsProps> = ({
               onClick={() => setSelectedTab(tab?.tabName)}
               style={{
                 cursor: 'pointer',
-                padding: '19.9px 8px',
+                padding: '15.4px 8px',
                 borderBottom:
                   tab?.tabName === selectedTab ? '2px solid #2C9AD9' : '',
               }}
@@ -76,23 +100,58 @@ export const CampaignProducts: React.FC<CampaignProductsProps> = ({
     <div className="customer-products-list">
       <CustomHeader
         left={['heading']}
-        right={[ 'add', 'break', 'pagination']}
+        right={['search', 'add', 'break', 'pagination']}
         customHeading={customHeading()}
         customHeight={60}
         pagination={{
-          startRecord: 0,
-          endRecord: 0,
-          totalRecords: 0,
+          startRecord: startRecord,
+          endRecord: endRecord,
+          totalRecords: totalRecords,
           setPageNo: setPageNo,
           pageNo: pageNo,
-          lastPage: 0,
-          setPageSize: setPageSize,
+          lastPage: Math.ceil(totalRecords / pageSize),
           pageSize: pageSize,
+          setPageSize: onSelectPage,
         }}
-        search={{}}
+        iconSize={25}
+        search={{
+          handleKeyEnter: handleKeyEnter,
+          onCancelSearch: onCancelSearch,
+          width: 278,
+          borderColor: '#32A7E8',
+          placeholderText: 'Search by Sku, product name',
+          searchActiveScreen: 'campaignProducts',
+        }}
         onAddAction={onAddProducts}
       />
-      <CampaignProductList columns={columns} columnData={columnData} />
+
+      {isLoading ? (
+        <div>
+          <TableSkeleton columnCount={5} />
+        </div>
+      ) : productIds?.length === 0 || isError ? (
+        <div
+          style={{
+            ...globalStyles.displayFlex,
+            ...globalStyles.flexColAlCenterJcCenter,
+          }}
+        >
+          <img
+            src={SHARED_SVGS.NoResults}
+            style={{ height: 180, width: 180 }}
+          />
+          <GetString
+            text={'No Results Found'}
+            fontStyle={'semibold'}
+            fontColor={'#626F86'}
+            style={{
+              textAlign: 'center',
+            }}
+          />
+        </div>
+      ) : (
+        <CampaignProductList columns={columns} columnData={columnData} />
+      )}
     </div>
   );
 };

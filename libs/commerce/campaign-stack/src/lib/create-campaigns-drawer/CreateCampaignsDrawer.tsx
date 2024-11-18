@@ -6,13 +6,20 @@ import './create-campaign-drawer.scss';
 import { DrawerWrapperNew, GetString } from '@zonofi/zo-components';
 import { useCreateCampaign } from './hooks/useCreateCampaign';
 import {
+  CFA_COMMERCE_APP_ROUTES,
   globalStyles,
   Modal,
   SuccessModal,
   WarningModal,
 } from '@zonofi/shared';
 import { SHARED_SVGS } from '@zonofi/shared';
-import { CampaignActionType, PublishStatus } from '@zonofi/seller-rtk-store';
+import {
+  CampaignActionType,
+  PublishStatus,
+  dispatch,
+  updateSearchKey,
+  updateSearchActive,
+} from '@zonofi/seller-rtk-store';
 import { ImageUploadModalContent } from './views';
 
 interface CreateCampaignDrawerProps {
@@ -64,6 +71,10 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
     setFileData,
     uploadedFileDetails,
     setUploadedFileDetails,
+    setCampaignData,
+    campaignInitialState,
+    updatedCampaignId,
+    navigate,
   } = useCreateCampaign({
     onClose,
     actionType,
@@ -86,13 +97,19 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
       >
         <div className="create-campaign-drawer">
           <CampaignHeader
-            onClose={() => setWarningModal(true)}
+            onClose={() => {
+              dispatch(updateSearchKey(''));
+              dispatch(updateSearchActive(false));
+              setWarningModal(true);
+            }}
             currentStep={currentStep}
             steps={steps}
             actionType={actionType}
-            onClick={() =>
-              setCurrentStep(steps[steps.indexOf(currentStep) - 1])
-            }
+            onClick={() => {
+              dispatch(updateSearchKey(''));
+              dispatch(updateSearchActive(false));
+              setCurrentStep(steps[steps.indexOf(currentStep) - 1]);
+            }}
             status={campaignData.status}
           />
           <Campaign
@@ -106,12 +123,16 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
             campaignData={campaignData}
             actionType={actionType}
             currentStep={currentStep}
-            onClick={() =>
-              setCurrentStep(steps[steps.indexOf(currentStep) + 1])
-            }
+            onClick={() => {
+              dispatch(updateSearchKey(''));
+              dispatch(updateSearchActive(false));
+              setCurrentStep(steps[steps.indexOf(currentStep) + 1]);
+            }}
             onClickPublish={async (publishedNow: boolean) => {
               await onClickPublish(publishedNow);
               onCloseActionDrawer();
+              dispatch(updateSearchActive(false));
+              dispatch(updateSearchKey(''));
             }}
             onChange={onChange}
           />
@@ -179,9 +200,10 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
         onClose={() => {
           setSuccessModal(false);
           setWarningModal(false);
+          setCampaignData(campaignInitialState);
         }}
         heading={
-          campaignData.publishNow === true
+          campaignData.publishNow
             ? 'Campaign Published'
             : 'Campaign Saved as Draft'
         }
@@ -218,11 +240,20 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
         }
         primaryButton={{
           text: 'View Campaign',
-          onPress: () => setSuccessModal(true),
+          onPress: () => {
+            if (updatedCampaignId) {
+              navigate(
+                `${CFA_COMMERCE_APP_ROUTES.CAMPAIGN_DETAILS}?id=${updatedCampaignId}`
+              );
+            }
+          },
         }}
         cancelButton={{
           text: 'Close',
-          onPress: () => setSuccessModal(false),
+          onPress: () => {
+            setCampaignData(campaignInitialState);
+            setSuccessModal(false);
+          },
         }}
         headingStyle={{ fontSize: 14, color: '#000000', fontWeight: 600 }}
         contentStyle={{ fontSize: 16, fontWeight: 400, color: '#595959' }}

@@ -4,21 +4,28 @@ import { GetStatus, GetString } from '@zonofi/zo-components';
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useHeader } from '../hooks/useHeader';
-import { CampaignDetails } from '@zonofi/seller-rtk-store';
+import { CampaignDetails, PublishStatus } from '@zonofi/seller-rtk-store';
 
 interface CampaignDetailsHeaderProps {
   campaginDetails: {
     isLoading: boolean;
     data?: CampaignDetails;
   };
+  onPublish: () => void;
 }
 
 export const CampaignDetailHeader: React.FC<CampaignDetailsHeaderProps> = ({
   campaginDetails,
+  onPublish,
 }) => {
   const navigate = useNavigate();
   const { actionButtonOptions, openAction, getColor, setOpenAction } =
-    useHeader();
+    useHeader({
+      onPublish,
+      isPublished: campaginDetails?.data?.status
+        ? campaginDetails?.data?.status === PublishStatus?.PUBLISHED
+        : false,
+    });
   return (
     <div className="campaign-detail-header">
       <div className="campaign-detail-header-back-btn">

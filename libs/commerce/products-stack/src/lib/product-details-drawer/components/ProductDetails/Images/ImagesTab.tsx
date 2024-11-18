@@ -141,11 +141,17 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
       const imageFile = result.output[0]; // Handle first file for now
       setFile(imageFile);
 
+      // Remove file extension from the name
+      const fileNameWithoutExtension = imageFile.file.name.replace(
+        /\.[^/.]+$/,
+        ''
+      );
+
       getPresignedUrl({
         documentType: 'products',
         mimeType: imageFile.file.type,
-        subType: 'featured',
-        entityId: imageFile.file.name,
+        subType: images.length === 0 ? 'featured' : 'gallery',
+        entityId: fileNameWithoutExtension,
         workspaceId: workspaceId,
       });
     }
@@ -174,7 +180,15 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
       if (!productVariant) {
         throw new Error('Product variant not found');
       }
-
+      // const existingAssets = productVariant.assets.map((asset) => ({
+      //   fileName: asset.filename,
+      //   mimeType: asset.mimeType,
+      //   sequence: asset.sequenceNo,
+      //   type: "IMAGE",
+      //   subType: asset.subType,
+      //   isArchived: 0,
+      //   isNewAsset: 0,
+      // }));
       // Create updated variant maintaining all existing fields from productDetails
       const updatedVariant = {
         name: productVariant.name,
@@ -214,7 +228,7 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
         assets: [
           {
             fileName: file.file.name,
-            mimeType: 'image/jpeg',
+            mimeType: file.file.type,
             sequence: productVariant.assets.length + 1,
             type: 'IMAGE',
             subType:
