@@ -135,6 +135,7 @@ interface CfaSummary {
   cfaCode: string;
   cfaId: string;
   supplierName: string;
+  minOrderQty: number;
 }
 
 export interface ProductDivisionSummary {

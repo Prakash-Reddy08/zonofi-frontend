@@ -1011,6 +1011,7 @@ export type CfaAddProductToOrderConfig =
   | 'addToOrder';
 
 export type PrincipalProductColumnKey =
+  | 'productWithImage'
   | 'skuCode'
   | 'status'
   | 'categories'
