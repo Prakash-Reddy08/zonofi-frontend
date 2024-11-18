@@ -326,7 +326,13 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
         categories:
           productDetails.categories?.map((cat) => cat.categoryId.toString()) ||
           [],
-        cfas: productDetails.cfas || [],
+        cfas:
+          productDetails.cfas?.map((cfa) => ({
+            cfaCode: cfa.fulfillmentLocationCode,
+            id: cfa.id,
+            supplierName: cfa.supplierName,
+            minOrderQty: cfa.minOrderQty,
+          })) || [],
         // Organize product
         hsn: productDetails.hsnCode || '',
         upc: productDetails.upcCode || '',
