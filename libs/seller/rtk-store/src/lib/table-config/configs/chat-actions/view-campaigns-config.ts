@@ -6,7 +6,7 @@ export const chatActionViewCampaignsConfig: Record<
 > = {
   campaignName: {
     name: 'Campaign Name',
-    isComponent: true,
+    field: 'component',
   },
   createdDate: {
     name: 'Created Date',
