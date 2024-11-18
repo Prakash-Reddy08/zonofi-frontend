@@ -11,4 +11,5 @@ export interface Product {
   packSizeValue: string;
   boxQuantity: string;
   isFreeProduct?: boolean;
+  redirectUrl?: string;
 }
