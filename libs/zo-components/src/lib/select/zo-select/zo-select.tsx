@@ -100,9 +100,6 @@ const closeIcon = (
         style={{ cursor: 'pointer' }}
     />
 );
-// const CustomArrowIcon = () => (
-//     <Icon type="material" name="keyboard-arrow-down" size={22} color="#999" />
-// );
 
 export function ZoSelect(props: SingleSelectProps) {
     const {
@@ -122,8 +119,6 @@ export function ZoSelect(props: SingleSelectProps) {
         limitTag = 4,
         onclick,
     } = props;
-    // const optionss = options || []; // Ensure options is not undefined
-    // const values = value || [];
     const { theme } = useContext(ThemeContext);
     const [borderColor, setBorderColor] = useState('#626F86');
     const [val, setVal] = useState('');
@@ -171,68 +166,8 @@ export function ZoSelect(props: SingleSelectProps) {
                 renderValue={(selected) => {
                     return selected || placeholder;
                 }}
-                // IconComponent={CustomArrowIcon} // Replace the default arrow icon
                 className="custom-select"
-            // onChange={(e) => {
-            //     setVal(e.target.value);
-            //     onSelectValue(e.target.value);  // Pass the selected value to parent callback
-            // }}
-            // input={
-            //     <OutlinedInput
-            //         label={'Hello'}
-            //         sx={{ fontSize: 14 }}
-            //         placeholder={'Select Any One'}
-            //     />
-            // }
-            // MenuProps={{
-            //     PaperProps: {
-            //         style: {
-            //             fontSize: '14px',
-            //         },
-            //     },
-            // }}
-            // sx={{
-            //     borderRadius: '6px',
-            //     height: '42px',
-            //     // border: `1px solid ${val ? '#2C9AD9' : '#626F86'}`, // Default border color
-            //     "& .MuiSelect-select": {
-            //         // color: val ? '#2C9AD9' : '#000', // Text color based on selection
-            //     },
-            //     "&.Mui-focused .MuiSelect-select": {
-            //         // color: '#2C9AD9', // Text color when focused
-            //         borderColor: '#2C9AD9', // Border color when focused
-            //         borderWidth: '1px',
-            //     },
-            //     "&.Mui-focused": {
-            //         borderColor: '#2C9AD9', // Border color when focused
-            //         borderWidth: '1px',
-            //     },
-            //     "&.Mui-focused .MuiOutlinedInput-notchedOutline": {
-            //         borderColor: '#2C9AD9', // Set border color to blue
-            //         borderWidth: '1px',     // Set border width to 1px
-            //     },
-            // }}
             >
-                {/* {[{ value: "1", label: "One" }, { value: "2", label: "Two" }, { value: "3", label: "Three" }]?.map((option) => {
-                    return (
-                        <MenuItem key={option?.value} value={option?.value}>
-                            <ListItemText
-                                disableTypography
-                                primary={option?.label}
-                                sx={{ fontSize: 14, margin: 0 }}
-                            />
-                        </MenuItem>
-                    )
-                })} */}
-                {/* {optionss.map((option) => (
-                    <MenuItem key={option.value} value={option.value}>
-                        <ListItemText
-                            disableTypography
-                            primary={option.label}
-                            sx={{ fontSize: 14, margin: 0 }}
-                        />
-                    </MenuItem>
-                ))} */}
                 {options.map((option) => {
                     return (
                         <MenuItem key={option.value} value={option.value}>
