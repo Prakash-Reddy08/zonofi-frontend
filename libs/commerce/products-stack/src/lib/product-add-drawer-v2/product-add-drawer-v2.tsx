@@ -209,7 +209,7 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
             divisionCode: formData.division,
             cfaCode: formData.division,
             isActive: true,
-            minOrderQty: 1,
+            // minOrderQty: 1,
           },
         ],
       };

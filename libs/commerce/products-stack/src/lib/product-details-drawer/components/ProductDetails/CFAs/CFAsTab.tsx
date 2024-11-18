@@ -283,6 +283,7 @@ const CFAsTab: React.FC<{
                 profilePic=""
                 textOverflowLimit={40}
                 status=""
+                onClick={() => {}}
                 isHyperLink={false}
                 textStyle={{ fontSize: 13 }}
               />
@@ -323,6 +324,7 @@ const CFAsTab: React.FC<{
               textOverflowLimit={40}
               status=""
               isHyperLink={false}
+              onClick={() => {}}
               rootStyle={{
                 margin: '10px 0',
                 display: 'flex',
