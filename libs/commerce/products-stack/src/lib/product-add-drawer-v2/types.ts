@@ -17,7 +17,7 @@ export interface CompleteProductFormData {
   hsn: string;
   upc: string;
   headDivision: { value: string; label: string };
-  division: { value: string; label: string };
+  division: string;
 
   // Pricing and tax
   mrp: string;
@@ -49,4 +49,5 @@ export interface CompleteProductFormData {
 
   // CFA multiselect dropdown
   cfas?: CFA[];
+  cfaMap?: Record<string, string>;
 }

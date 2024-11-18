@@ -21,6 +21,7 @@ interface ProductFormProps {
   isLoading: boolean;
   existingProduct?: Product;
   isLoadingProduct: boolean;
+  isEdit: boolean;
 }
 
 export const ProductForm: React.FC<ProductFormProps> = ({
@@ -31,6 +32,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
   isLoading,
   existingProduct,
   isLoadingProduct,
+  isEdit,
 }) => {
   const [isOtherDetailsOpen, setIsOtherDetailsOpen] = useState(false);
   const [listCategoriesAPI, listCategoriesAPIResponse] =
@@ -87,7 +89,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
       }}
     >
       <div className="product-form-header">
-        <h2>{existingProduct ? 'Edit product' : 'Add new product'}</h2>
+        <h2>{isEdit ? 'Edit product' : 'Add new product'}</h2>
         <button
           className="close-button"
           onClick={onCancel}
@@ -121,7 +123,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
           <div
             className="form-section"
             style={{
-              margin: '1.5rem',
+              margin: '24px 16px 16px 16px',
               padding: '1.5rem',
               borderRadius: 12,
               backgroundColor: 'white',
@@ -166,6 +168,8 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                 value={formData.sku}
                 onChange={handleInputChange}
                 required
+                maxLength={12}
+                showCharCount
               />
             </div>
 
@@ -179,7 +183,10 @@ export const ProductForm: React.FC<ProductFormProps> = ({
         </div>
         <div
           className="other-details-button-container"
-          style={{ backgroundColor: 'rgb(236,242,247', padding: '1.5rem' }}
+          style={{
+            backgroundColor: 'rgb(236,242,247',
+            padding: '0px 16px 16px 16px',
+          }}
         >
           <button
             type="button"
@@ -228,7 +235,11 @@ export const ProductForm: React.FC<ProductFormProps> = ({
             disabled={isLoading}
           >
             <Check size={18} />
-            {isLoading ? 'Adding...' : 'Add Product'}
+            {isLoading
+              ? 'Adding...'
+              : isEdit
+              ? 'Update Product'
+              : 'Add Product'}
           </button>
         </div>
       </form>
@@ -238,6 +249,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
       formData={formData}
       setFormData={setFormData}
       onClose={() => setIsOtherDetailsOpen(false)}
+      isEdit={isEdit}
     />
   );
 };

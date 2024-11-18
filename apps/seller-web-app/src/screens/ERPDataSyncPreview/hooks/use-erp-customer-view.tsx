@@ -75,8 +75,17 @@ export const useErpCustomerView = (
     setPageNo(1);
   };
 
+  let tempConfig = ERPDataSyncCustomersConfig;
+  if (
+    erpBatchStatus !== BulkImportStatus.SUCCESSFUL &&
+    erpBatchStatus !== BulkImportStatus.FAILED
+  ) {
+    const { taskStatus, reason, ...rest } = ERPDataSyncCustomersConfig;
+    tempConfig = rest;
+  }
+
   const columns = useReactTableCell(
-    ERPDataSyncCustomersConfig,
+    tempConfig,
     () => {},
     '',
     () => {},
@@ -404,7 +413,9 @@ export const useErpCustomerView = (
           />
         ),
         reason: (
-          <div style={{ maxWidth: 200, fontSize: 12, ...theme.fontConfig.regular }}>
+          <div
+            style={{ maxWidth: 200, fontSize: 12, ...theme.fontConfig.regular }}
+          >
             {item?.mdmerror?.message ?? '-'}
           </div>
         ),

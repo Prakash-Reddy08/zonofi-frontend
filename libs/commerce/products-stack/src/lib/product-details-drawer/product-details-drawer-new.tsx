@@ -13,6 +13,7 @@ interface ProductDetailsDrawerProps {
   showAddToCart?: boolean;
   selectedSku?: string;
   fetchProducts?: () => void;
+  onOpenEditDrawer?: () => void;
 }
 
 export const ProductDetailsDrawer = ({
@@ -23,6 +24,7 @@ export const ProductDetailsDrawer = ({
   showAddToCart = true,
   selectedSku,
   fetchProducts,
+  onOpenEditDrawer,
 }: ProductDetailsDrawerProps) => {
   const [activeTab, setActiveTab] = React.useState('details');
 
@@ -42,7 +44,11 @@ export const ProductDetailsDrawer = ({
           zIndex: 999999,
         }}
       >
-        <ProductDetails selectedId={selectedId} />
+        <ProductDetails
+          onOpenEditDrawer={onOpenEditDrawer}
+          selectedId={selectedId}
+          onClose={closeDrawer}
+        />
       </Drawer>
     </Modal>
   );

@@ -31,19 +31,6 @@
   border-radius: 6px;
 }
 
-.erp-column-mapping-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 10px 15px;
-  box-shadow: 0px -4px 10px 0px rgba($color: #000000, $alpha: 0.1);
-}
-
-.erp-column-mapping-footer-btns {
-  display: flex;
-  gap: 15px;
-}
-
 .erp-footer-btn-primary {
   display: flex;
   align-items: center;
@@ -75,76 +62,10 @@
 .erp-footer-btn-disabled {
 }
 
-.erp-sync-column-mapping {
-  display: flex;
-  flex: 1;
-  gap: 8px;
-  overflow: hidden;
-}
-
-.erp-sync-column-mapping-map {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  overflow: hidden;
-  background-color: #fff;
-  border-radius: 6px;
-}
-
-.erp-sync-column-mapping-preview {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  overflow: hidden;
-  background-color: #fff;
-  border-radius: 6px;
-}
-
-.erp-sync-column-mapping-custom-header {
-  padding: 12px 22px;
-}
-
-.erp-sync-column-mapping-body {
-  display: flex;
-  flex: 1;
-  overflow: auto;
-}
-
-.erp-mapping-master-column {
-  display: flex;
-  justify-content: space-between;
-}
-
-.erp-sync-checkbox {
-  cursor: pointer;
-}
-
-.erp-column-mapping {
-  &-custom-header {
-    padding: 9px 16px 14px 24px;
-  }
-
-  &-table {
-    display: flex;
-    flex: 1;
-    overflow: auto;
-  }
-}
-
 .erp-column-mapping-error-screen {
   display: flex;
   justify-content: center;
   align-items: center;
   flex: 1;
   background-color: #fff;
-}
-
-.erp-sync-column-mapping-grid {
-  margin: 20px;
-  margin-top: 0px;
-  overflow: auto;
-}
-
-.erp-grid-view {
-  font: normal normal 400 14px/24px 'Segoe-UI';
 }

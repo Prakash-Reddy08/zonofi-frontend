@@ -940,6 +940,7 @@ export const ProductsScreen: React.FC = () => {
       open: true,
       type: 'edit',
     });
+    setSelectedId(selectedProductId);
     productDetailsAPI({
       workspaceId: selectedPrincipal.sellerId || workspaceId,
       body: {
@@ -1416,17 +1417,11 @@ export const ProductsScreen: React.FC = () => {
         selectedId={selectedId}
         showAddToCart={selectedTab !== 1}
         fetchProducts={getProducts}
+        onOpenEditDrawer={() => {
+          setIsOpenDeatilsDrawer(false);
+          setIsOpenDrawer({ open: true, type: 'edit' });
+        }}
       />
-      {/* <ProductAddDrawer
-         getProducts={getProducts}
-         isOpenDrawer={isOpenDrawer}
-         setIsOpenDrawer={setIsOpenDrawer}
-         productDetailsResponse={productDetailsAPIResponse?.data?.products}
-         productDetailsDivisionSummary={
-           productDetailsAPIResponse?.data?.divisionSummary[0]
-         }
-         productDetailsResponseIsLoading={productDetailsAPIResponse?.isLoading}
-       /> */}
       <ProductAddDrawerV2
         getProducts={getProducts}
         isOpenDrawer={isOpenDrawer}
@@ -1435,6 +1430,7 @@ export const ProductsScreen: React.FC = () => {
         productDetailsDivisionSummary={
           productDetailsAPIResponse?.data?.divisionSummary[0]
         }
+        selectedId={selectedId}
         productDetailsResponseIsLoading={productDetailsAPIResponse?.isLoading}
       />
       <DownloadProductsDrawer
