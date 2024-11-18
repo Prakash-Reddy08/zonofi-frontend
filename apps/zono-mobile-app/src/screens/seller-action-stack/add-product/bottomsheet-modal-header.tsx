@@ -9,6 +9,9 @@ interface Props {
   headerStyle?: StyleProp<TextStyle>;
   isContainerFlex?: boolean;
   containerStyle?: StyleProp<ViewStyle>;
+  isRightBtn?: boolean;
+  rightBtnText?: string;
+  onPressRightBtn?: () => void;
 }
 
 export const BottomSheetModalHeader: React.FC<Props> = ({
@@ -17,6 +20,9 @@ export const BottomSheetModalHeader: React.FC<Props> = ({
   headerStyle,
   isContainerFlex = true,
   containerStyle,
+  isRightBtn = false,
+  rightBtnText,
+  onPressRightBtn,
 }) => {
   return (
     <View
@@ -58,7 +64,24 @@ export const BottomSheetModalHeader: React.FC<Props> = ({
       >
         {headerText}
       </Text>
-      <View style={globalStyles.flex1} />
+      <TouchableOpacity
+        disabled={!isRightBtn}
+        onPress={() => onPressRightBtn?.()}
+        style={globalStyles.flex1}
+      >
+        {isRightBtn && (
+          <Text
+            style={[
+              globalStyles.ttHovesDemiBold16,
+              {
+                color: colors['lightTheme'].brandiesBlue,
+              },
+            ]}
+          >
+            {rightBtnText}
+          </Text>
+        )}
+      </TouchableOpacity>
     </View>
   );
 };

@@ -223,13 +223,13 @@ export const useAddProductAction = () => {
       const presignedUrlRes = await uploadDocument({
         workspaceId: sellerWorkspaceId || workspaceId,
         documentType: 'products',
-        mimeType: 'image/jpeg',
+        mimeType: item?.type,
         subType:
           index === 0
             ? ProductAssetSubTypeEnum.FEATURED
             : ProductAssetSubTypeEnum.GALLERY,
         // path: 'filename.jpg'
-        entityId: item.path?.split('/')?.at(-1)?.split('.')?.[0],
+        entityId: item?.path?.split('/')?.at(-1)?.split('.')?.[0],
       })
         .unwrap()
         .catch((e) => {
@@ -339,7 +339,7 @@ export const useAddProductAction = () => {
 
       // Todo
       defaultProductVariant.assets = images.map((img, index) => ({
-        fileName: img.path?.split('/')?.at(-1),
+        fileName: getFileName(img?.path, img?.type),
         mimeType: img.type,
         sequence: index + 1,
         type: 'IMAGE',
@@ -380,4 +380,18 @@ export const useAddProductAction = () => {
     }
   };
   return { onButtonPress };
+};
+
+/*
+ if file is 'jpg' and mime type is 'jpeg'
+ then fileName with extension should be 'file_name.jpeg'
+*/
+const getFileName = (filePath: string, mimeType: string) => {
+  const fileNameWithExt = filePath.split('/').at(-1);
+  const ext = fileNameWithExt?.split('.')?.[1];
+  const fileName = fileNameWithExt?.split('.')?.[0];
+  if (ext === 'jpg' && mimeType.split('/')?.[1] === 'jpeg') {
+    return `${fileName}.jpeg`;
+  }
+  return fileNameWithExt;
 };

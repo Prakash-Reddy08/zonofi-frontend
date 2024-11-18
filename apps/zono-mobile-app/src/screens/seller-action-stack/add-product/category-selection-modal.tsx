@@ -29,7 +29,7 @@ import {
 } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { BottomSheetModalHeader } from './bottomsheet-modal-header';
-import { MultilevelCheckboxItem } from './multilevel-checkbox';
+import { CategoryCheckboxItem } from './category-checkbox';
 import { SelectCategoryItem } from './type';
 import { cloneDeep } from 'lodash';
 
@@ -447,7 +447,7 @@ export const CategorySelectionModal = React.forwardRef<BottomSheetModal, Props>(
       }
 
       return (
-        <MultilevelCheckboxItem
+        <CategoryCheckboxItem
           item={categoryItem}
           selectedCategories={selectedCategories}
           onPress={onCheckBoxPress}

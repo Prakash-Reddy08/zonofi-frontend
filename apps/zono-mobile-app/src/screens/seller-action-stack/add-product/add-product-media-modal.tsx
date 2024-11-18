@@ -78,6 +78,7 @@ export const AddProductMediaModal = React.forwardRef<BottomSheetModal, Props>(
       onClose: onClose,
       galleryOptions: {
         multiple: true,
+        compressImageQuality: undefined,
       },
     });
     const fetchPhotos = async () => {

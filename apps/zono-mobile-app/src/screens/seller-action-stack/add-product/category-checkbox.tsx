@@ -15,7 +15,7 @@ interface Props {
   onPress: (id: SelectCategoryItem) => void;
 }
 
-export const MultilevelCheckboxItem: React.FC<Props> = ({
+export const CategoryCheckboxItem: React.FC<Props> = ({
   item,
   selectedCategories,
   onPress,

@@ -1,18 +1,14 @@
-import {
-  colors,
-  globalStyles,
-  Text
-} from '@zonofi/zono-app';
-import { PropsWithChildren } from 'react';
+import { colors, globalStyles, Text } from '@zonofi/zono-app';
 import { ScrollView, TouchableOpacity } from 'react-native';
 
-type MultiSelectInputProps = PropsWithChildren<{
+interface SelectInputProps {
   onPress: () => void;
   isEmpty: boolean;
   placeholderText: string;
-}>;
+  children?: React.ReactNode;
+}
 
-export const SelectInput: React.FC<MultiSelectInputProps> = ({
+export const SelectInput: React.FC<SelectInputProps> = ({
   onPress,
   isEmpty = true,
   placeholderText,

@@ -29,6 +29,7 @@ import {
   updateSelectedCfaWithDivisions,
 } from '@zonofi/seller-rtk-store';
 import { ImageActionModal } from './image-action-modal';
+import { HeadDivisionSelectionModal } from './head-division-selection-modal';
 
 export const AddProductScreen: React.FC<
   SellerActionStackNavProps<'AddProductScreen'>
@@ -38,6 +39,7 @@ export const AddProductScreen: React.FC<
   const addProductModalRef = React.useRef<BottomSheetModal>(null);
   const categorySelectionModalRef = React.useRef<BottomSheetModal>(null);
   const customerCFAsSelectionModalRef = React.useRef<BottomSheetModal>(null);
+  const divisionSelectModalRef = React.useRef<BottomSheetModal>(null);
   const imageActionModalRef = React.useRef<BottomSheetModal>(null);
 
   const onOpenAddProductModal = () => {
@@ -50,7 +52,9 @@ export const AddProductScreen: React.FC<
   const onOpenCfaAssignModal = React.useCallback(() => {
     customerCFAsSelectionModalRef.current?.present();
   }, []);
-
+  const onOpenDivisionSelectModal = React.useCallback(() => {
+    divisionSelectModalRef.current?.present();
+  }, []);
   const onOpenImageActionModal = React.useCallback(() => {
     imageActionModalRef.current?.present();
   }, []);
@@ -141,7 +145,10 @@ export const AddProductScreen: React.FC<
             <ProductPreviewSection />
           )}
           {currentScreen === AddProductScreenEnum.OTHER_DETAILS && (
-            <OtherDetailsSection onAssignCfaBtnPress={onOpenCfaAssignModal} />
+            <OtherDetailsSection
+              onAssignCfaBtnPress={onOpenCfaAssignModal}
+              onSelectDivisionBtnPress={onOpenDivisionSelectModal}
+            />
           )}
         </ScrollView>
         <Footer onUpdateCurrentScreen={onUpdateCurrentScreen} />
@@ -180,6 +187,7 @@ export const AddProductScreen: React.FC<
         imageId={selecteImgId!}
         resetImageId={resetSelectedImageId}
       />
+      <HeadDivisionSelectionModal ref={divisionSelectModalRef} />
     </View>
   );
 };
