@@ -28,7 +28,6 @@ export const GetStatus = (props: getStatusProps) => {
         display: 'flex',
         alignItems: 'center',
         gap: '4px',
-        textTransform: 'uppercase',
         ...(props?.customStyles ? props?.customStyles : {})
       }}
     >
