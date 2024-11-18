@@ -246,6 +246,7 @@ export interface ProductVariants {
   listPrice?: any;
   quantity?: string;
   isLocked?: boolean;
+  redirectUrl?: string;
 }
 
 export interface Promotion {
