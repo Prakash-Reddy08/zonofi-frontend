@@ -1,4 +1,4 @@
-import { View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import {
   CreateCampaignDetails,
   Divider,
@@ -74,30 +74,39 @@ export const CreateCampaignScreen: React.FC<
   };
 
   return (
-    <View
-      style={[
-        globalStyles.flex1,
-        { backgroundColor: colors['lightTheme'].background },
-      ]}
-    >
-      <TopHeader
-        headerText={Strings.CAMPAIGN}
-        onGoBack={handleGoBack}
-        subHeaderText={Strings.CREATE_CAMPAIGN}
-      />
-      <Divider
-        style={[{ backgroundColor: colors['lightTheme'].grey50Opacity }]}
-      />
-      <View style={[globalStyles.p16]}>
-        <CreateCampaignDetails
-          userName={firstName}
-          inputs={inputs}
-          setInputs={setInputs}
-          onUploadImage={onUploadImagePress}
-          mediafile={mediafile}
-          onRemoveFile={() => setMediafile(null)}
-        />
-      </View>
+    <>
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={[globalStyles.pB80]}
+        keyboardShouldPersistTaps="handled"
+      >
+        <View
+          style={[
+            globalStyles.flex1,
+            { backgroundColor: colors['lightTheme'].background },
+          ]}
+        >
+          <TopHeader
+            headerText={Strings.CAMPAIGN}
+            onGoBack={handleGoBack}
+            subHeaderText={Strings.CREATE_CAMPAIGN}
+          />
+          <Divider
+            style={[{ backgroundColor: colors['lightTheme'].grey50Opacity }]}
+          />
+          <View style={[globalStyles.p16]}>
+            <CreateCampaignDetails
+              userName={firstName}
+              inputs={inputs}
+              setInputs={setInputs}
+              onUploadImage={onUploadImagePress}
+              mediafile={mediafile}
+              onRemoveFile={() => setMediafile(null)}
+            />
+          </View>
+        </View>
+      </ScrollView>
+
       <View
         style={[
           globalStyles.m16,
@@ -113,6 +122,6 @@ export const CreateCampaignScreen: React.FC<
           isLoading={false}
         />
       </View>
-    </View>
+    </>
   );
 };

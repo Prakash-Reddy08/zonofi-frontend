@@ -41,6 +41,7 @@ export const CreateCampaignDetails: React.FC<CreateCampaignDetailsProps> = ({
   const ShimmerView = createShimmerPlaceholder(LinearGradient);
 
   const [descriptionHeight, setDescriptionHeight] = useState(38);
+
   const handleTextChange = (key: keyof typeof inputs) => (text: string) => {
     if (key === 'description' && text === '') {
       setDescriptionHeight(38);
@@ -59,13 +60,24 @@ export const CreateCampaignDetails: React.FC<CreateCampaignDetailsProps> = ({
 
   useEffect(() => {
     if (inputs?.description.length > 0) {
-      const defaultHeight = Math.max(
+      const newHeight = Math.max(
         38,
         inputs?.description.split('\n').length * 22
       );
-      setDescriptionHeight(defaultHeight);
+      if (newHeight !== descriptionHeight) {
+        setDescriptionHeight(newHeight);
+      }
     }
   }, [inputs?.description]);
+
+  const handleContentSizeChange = (
+    e: NativeSyntheticEvent<TextInputContentSizeChangeEventData>
+  ) => {
+    const contentHeight = e.nativeEvent.contentSize.height;
+    if (contentHeight !== descriptionHeight) {
+      setDescriptionHeight(contentHeight);
+    }
+  };
 
   const inputFields = [
     {
@@ -85,15 +97,6 @@ export const CreateCampaignDetails: React.FC<CreateCampaignDetailsProps> = ({
       autofocus: false,
     },
   ];
-
-  const handleContentSizeChange = (
-    e: NativeSyntheticEvent<TextInputContentSizeChangeEventData>
-  ) => {
-    const contentHeight = e.nativeEvent.contentSize.height;
-    if (contentHeight > descriptionHeight) {
-      setDescriptionHeight(contentHeight);
-    }
-  };
 
   const options = [
     {
