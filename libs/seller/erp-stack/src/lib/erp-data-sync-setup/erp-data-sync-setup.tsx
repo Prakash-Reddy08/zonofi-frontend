@@ -319,7 +319,7 @@ export const ERPDataSyncSetup: React.FC<ERPDataSyncSetupProps> = ({
                   uploadFileResponse?.isLoading ? () => {} : onFileUpload
                 }
               >
-                {uploadFileResponse?.isLoading ? 'Please wait...' : `Next`}
+                {uploadFileResponse?.isLoading ? 'Please wait...' : `Continue`}
               </div>
             </div>
           )}
