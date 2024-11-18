@@ -218,15 +218,7 @@ export const ZoAICockpit: React.FC<ZoAICockpitProps> = ({
           </div>
         )}
       </div>
-      <div className="zo-ai-analysis">
-        <div className="zo-ai-analysis-header">
-          <COMMS_SVGS.ZoeyIcon className="zo-ai-analysis-header-icon" />
-          <div style={theme.fontConfig.semiBold}>ZoAI Analysis</div>
-        </div>
-        <div className="zo-ai-analysis-description">
-          <div style={theme.fontConfig.regular}>• Avg Order Value</div>
-        </div>
-      </div>
+    
     </div>
   );
 };
