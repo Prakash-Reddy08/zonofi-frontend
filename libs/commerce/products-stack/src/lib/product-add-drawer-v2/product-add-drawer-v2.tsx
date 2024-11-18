@@ -219,7 +219,11 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
         workspaceId: selectedPrincipal?.sellerId,
         //@ts-ignore
         body: createBody,
-      }).unwrap();
+      })
+        .unwrap()
+        .then((res) => {
+          console.log(res, 'res');
+        });
 
       // Assign categories if any
       //   if (formData.categories?.length > 0 && response?.data?.productVariants?.[0]?.productVariantId) {
@@ -253,6 +257,20 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
       );
     }
   };
+
+  React.useEffect(() => {
+    if (createProductResponse?.isSuccess) {
+      createProductResponse?.data &&
+        assignCategoriesToProduct({
+          workspaceId,
+          sellerWorkspaceId: selectedPrincipal.sellerId || workspaceId,
+          productVariantIds: createProductResponse?.data?.product
+            ? [createProductResponse?.data?.product]
+            : [],
+          categoryIds: formData?.categories.map((item) => Number(item)),
+        });
+    }
+  }, [createProductResponse?.isSuccess]);
 
   const onCloseAddProductDrawer = (refreshList: boolean) => {
     setIsOpenDrawer({
@@ -359,6 +377,10 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
       });
     }
   }, [productDetails]);
+
+  React.useEffect(() => {
+    console.log(formData, 'formData');
+  }, [formData]);
 
   return (
     <Drawer
