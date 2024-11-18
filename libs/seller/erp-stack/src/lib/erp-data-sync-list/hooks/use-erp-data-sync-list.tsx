@@ -18,9 +18,22 @@ import { ALL_ROUTES, ThemeContext } from '@zonofi/shared';
 import Popup from 'reactjs-popup';
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import { TailSpin } from 'react-loader-spinner';
-import { isNull } from 'lodash';
+import { isNull, isUndefined } from 'lodash';
 import { fetchEventSource } from '@microsoft/fetch-event-source';
 import { getConfigValue } from '@zonofi/common';
+
+export interface ERPEventResponse {
+  sellerWorkspaceId: string;
+  data: Data;
+}
+
+export interface Data {
+  fileName: string;
+  workspaceId: string;
+  erpSyncBatchId: string;
+  message: string;
+  requestId: string;
+}
 
 export const useErpDataSyncList = () => {
   const { theme } = useContext(ThemeContext);
@@ -41,7 +54,11 @@ export const useErpDataSyncList = () => {
   const toggleConfigModal = () => {
     setOpenConfigModal(!openConfigModal);
 
-    let latestErpId = listErpUploadsAPIResponse?.data?.records?.[0]?.id;
+    const customBatch = listErpUploadsAPIResponse?.data?.records?.find(
+      (i) => i?.erpSystemCode === 'CUSTOM'
+    );
+
+    let latestErpId = customBatch?.id;
     const currentPath = window.location.pathname;
 
     const params = new URLSearchParams(window.location.search);
@@ -375,8 +392,15 @@ export const useErpDataSyncList = () => {
             onmessage(event) {
               console.log('received event');
               console.log('event: ', event);
-              if (event?.data !== '') {
+              console.log('event.data: ', event?.data);
+              if (!event?.data?.length) {
+                return;
               }
+              const eventResponse: ERPEventResponse = JSON.parse(event?.data);
+              // const eventResponse: ERPEventResponse = JSON.parse(event?.data);
+
+              console.log('eventResponse: ', eventResponse);
+              onRefreshList();
             },
             onclose() {
               console.log('Connection closed by the server');

@@ -15,7 +15,11 @@ import moment from 'moment';
 import { GetStatus, GetString, KebabMenu } from '@zonofi/zo-components';
 import { EmptyView } from '@zonofi/commerce-design-system';
 import { useNavigate } from 'react-router-dom';
-import { ListInputItemOptions } from '@zonofi/seller-rtk-store';
+import {
+  ListInputItemOptions,
+  CampaignActionType,
+  PublishStatus,
+} from '@zonofi/seller-rtk-store';
 export const CampaignScreen: React.FC<{}> = () => {
   const { theme } = useContext(ThemeContext);
   const navigate = useNavigate();
@@ -44,7 +48,7 @@ export const CampaignScreen: React.FC<{}> = () => {
           <img
             alt="img"
             src={item?.assets[0]?.source ?? SHARED_SVGS.SampleProductIcon}
-            width={'52px'}
+            width={'78px'}
             height={'52px'}
           />
           <div className="campaign-screen-product-desc">
@@ -59,7 +63,7 @@ export const CampaignScreen: React.FC<{}> = () => {
                 )
               }
             />
-            
+
             <CustomEllipsis
               content={item.description}
               maxLength={50}
@@ -99,7 +103,11 @@ export const CampaignScreen: React.FC<{}> = () => {
         <div className="campaign-screen-resend-btn">
           <img
             alt=""
-            src={true ? SHARED_SVGS.CheckIcon : SHARED_SVGS.ResendIcon}
+            src={
+              item?.status === PublishStatus.PUBLISHED
+                ? SHARED_SVGS.RightBlue
+                : SHARED_SVGS.ResendIcon
+            }
             width={'20px'}
             height={'20px'}
           />
@@ -164,6 +172,7 @@ export const CampaignScreen: React.FC<{}> = () => {
           }}
           search={{
             placeholderText: 'Search by Campaign Name',
+            searchActiveScreen: 'campaignScreen',
           }}
           calendar={{
             dateSelectionRange: dateSelectionRange,
@@ -200,6 +209,7 @@ export const CampaignScreen: React.FC<{}> = () => {
           setOpenDrawer(false);
           getAllCampaignList();
         }}
+        actionType={CampaignActionType.CREATE_CAMPAIGN}
       />
     </>
   );

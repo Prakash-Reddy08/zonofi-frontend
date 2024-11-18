@@ -7,14 +7,31 @@ import {
   useAppSelector,
   useLazyGetCampaignCustomersQuery,
   CampaignCustomer,
+  useRemoveCustomerFromCampaignMutation,
+  dispatch,
+  updateSearchKey,
+  getSearchActiveScreen,
 } from '@zonofi/seller-rtk-store';
 import { useCallback, useEffect, useState } from 'react';
-import { debounce } from 'lodash';
+import { debounce, isError } from 'lodash';
 import { useSearchParams } from 'react-router-dom';
 import { CustomSvg, SHARED_SVGS } from '@zonofi/shared';
 import { getFormattedAmount } from '@zonofi/common';
+import React from 'react';
 
-export const useCustomersList = () => {
+interface CustomersListProps {
+  setWarningModal: React.Dispatch<
+    React.SetStateAction<{
+      open: boolean;
+      heading: string;
+      description: string;
+      onClick: () => void;
+    }>
+  >;
+}
+
+export const useCustomersList = (props: CustomersListProps) => {
+  const { setWarningModal } = props;
   const workspace = useAppSelector(getWorkspace);
   const pagination = useAppSelector(getPaginationKey);
   const searchKey = useAppSelector(getSearchKey);
@@ -23,41 +40,52 @@ export const useCustomersList = () => {
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [fetchCampaignCustomer, campaignCustomersResponse] =
     useLazyGetCampaignCustomersQuery();
+  const [removeCustomerFromCampaign, removeCustomerFromCampaignResponse] =
+    useRemoveCustomerFromCampaignMutation();
   const [params] = useSearchParams();
+  const activeSearchScreen = useAppSelector(getSearchActiveScreen);
+  const campaignId = params?.get('id') || '';
 
-  const getCustomerList = () => {
+  const getCustomerList = (searchKey?: string) => {
     fetchCampaignCustomer({
-      campaignId: params?.get('id') || '',
+      id: campaignId,
+      ...(searchKey ? { searchKey } : {}),
       workspaceId: workspace.id,
-      page: pageNo,
+      pageNo: pageNo,
       pageSize,
+      sellerWorkspaceId: workspace.id,
     });
   };
-
-  const debounceSearch = useCallback(
-    debounce((searchKey) => {
-      //TODO
-    }, 1000),
-    [searchKey]
-  );
 
   useEffect(() => {
     getCustomerList();
   }, [pageNo, pageSize]);
 
   useEffect(() => {
-    if (searchKey !== '') {
-      debounceSearch(searchKey);
-    }
-
-    if (searchKey?.length === 0) {
+    if (
+      searchKey &&
+      searchKey?.length > 1 &&
+      activeSearchScreen === 'campaignCustomers'
+    ) {
+      getCustomerList(searchKey);
+    } else if (activeSearchScreen === 'campaignCustomers') {
       getCustomerList();
     }
-
-    return () => {
-      debounceSearch.cancel();
-    };
   }, [searchKey]);
+
+  useEffect(() => {
+    if (removeCustomerFromCampaignResponse?.isSuccess) {
+      getCustomerList();
+    }
+  }, [removeCustomerFromCampaignResponse]);
+
+  const removeCustomer = (customerIds: string[]) => {
+    removeCustomerFromCampaign({
+      campaignId,
+      sellerWorkspaceId: workspace.id,
+      customerIds,
+    });
+  };
 
   const renderTickIcon = () => (
     <img src={SHARED_SVGS?.RightBlack} style={{ height: 20, width: 20 }} />
@@ -100,7 +128,7 @@ export const useCustomersList = () => {
             style={{
               paddingRight: 20,
               paddingLeft: 5,
-              cursor: 'pointer'
+              cursor: 'pointer',
             }}
           >
             <img
@@ -124,7 +152,7 @@ export const useCustomersList = () => {
       customerCode: item?.customerCode ?? '-',
       customerName: {
         companyName: item?.firmName ?? '-',
-        name: `${item?.firmName ?? '-'} • ${item?.phoneNumber ?? '-'}`,
+        name: `${item?.firstName ?? '-'} • ${item?.phoneNumber ?? '-'}`,
         profilePic: '',
         status: '',
         isHyperLink: false,
@@ -138,12 +166,26 @@ export const useCustomersList = () => {
       ordered: item?.metric?.ordered ? renderTickIcon() : '-',
       roi: item?.totalReturn ? getFormattedAmount(item?.totalReturn) : '-',
       actions: (
-        <div style={{ cursor: 'pointer' }} onClick={() => {}}>
+        <div
+          style={{ cursor: 'pointer' }}
+          onClick={() => {
+            setWarningModal({
+              open: true,
+              heading: `Delete Customer`,
+              description: `${item?.firmName} customer will be removed from the campaign`,
+              onClick: () => {
+                removeCustomer([item?.inviteId]);
+              },
+            });
+          }}
+        >
           <CustomSvg
             svg={SHARED_SVGS?.DeleteIconComponent}
             colors={{
               fill: '#DD360C',
             }}
+            height={20}
+            width={20}
           />
         </div>
       ),
@@ -160,14 +202,34 @@ export const useCustomersList = () => {
     checkboxData
   );
 
-  return {
+  const handleKeyEnter = () => {};
+
+  const customersData = {
     columns,
     pageNo,
     pageSize,
     setPageNo,
     setPageSize,
+    startRecord: campaignCustomersResponse?.data?.data?.startRecord ?? 1,
+    endRecord: campaignCustomersResponse?.data?.data?.endRecord ?? 20,
+    totalRecords: campaignCustomersResponse?.data?.data?.totalItems ?? 0,
+    isLoading: campaignCustomersResponse?.isLoading,
+    isError: campaignCustomersResponse?.isError,
+    onCancelSearch: () => dispatch(updateSearchKey('')),
+    handleKeyEnter,
     columnData: getTableData(
       campaignCustomersResponse?.data?.data?.customers ?? []
     ),
+    getCustomerList,
+    selectedIds,
+    setSelectedIds,
+    customerIds: campaignCustomersResponse?.data?.data?.customers?.map(
+      (x) => x?.inviteId
+    ),
+    removeCustomer,
+  };
+
+  return {
+    customersData,
   };
 };

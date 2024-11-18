@@ -2,11 +2,12 @@ import { useCallback, useEffect, useState } from 'react';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { campaignConfig } from '../config/campaign';
 import { KebabMenuCampaignProps, KebabMenuProps } from '@zonofi/zo-components';
-import { SHARED_SVGS } from '@zonofi/shared';
+import { CFA_COMMERCE_APP_ROUTES, SHARED_SVGS } from '@zonofi/shared';
 
 import {
   getAppliedFilters,
   getPaginationKey,
+  getSearchActiveScreen,
   getSearchKey,
   getWorkspace,
   useAppSelector,
@@ -14,6 +15,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { debounce, isEmpty } from 'lodash';
 import moment from 'moment';
+import { useNavigate } from 'react-router-dom';
 
 export const useCampaingScreen = () => {
   const workspace = useAppSelector(getWorkspace);
@@ -23,11 +25,13 @@ export const useCampaingScreen = () => {
   const selectedDateFilters = appliedFilters?.calendarInputItem
     ? Object.entries(appliedFilters.calendarInputItem).flat(1)[0]
     : [];
+  const navigate = useNavigate();
   const [openCalender, setOpenCalender] = useState(false);
   const [openDrawer, setOpenDrawer] = useState(false);
   const [pageSize, setPageSize] = useState(pagination);
   const [pageNo, setPageNo] = useState(1);
   const [getCampaignList, campaignListResponse] = useLazyGetAllCampaignsQuery();
+  const activeSearchScreen = useAppSelector(getSearchActiveScreen);
   const columns = useReactTableCell(
     campaignConfig,
     () => {},
@@ -67,29 +71,38 @@ export const useCampaingScreen = () => {
     options: [
       {
         text: 'Edit',
-        onClick: () => {},
+        onClick: (campaignId) => {
+          navigate(
+            `${CFA_COMMERCE_APP_ROUTES.CAMPAIGN_DETAILS}?id=${campaignId}`
+          );
+        },
         icon: SHARED_SVGS.EditPencilIcon,
       },
       {
         text: 'Publish ',
-        onClick: () => {},
+        onClick: (campaignId) => {
+          // onPublish()
+          // navigate(
+          //   `${CFA_COMMERCE_APP_ROUTES.CAMPAIGN_DETAILS}?id=${campaignId}`
+          // )
+        },
         icon: SHARED_SVGS.CheckIcon,
       },
-      {
-        text: 'Copy Embedded Code',
-        onClick: () => {},
-        icon: SHARED_SVGS.Copy,
-      },
-      {
-        text: 'Clone',
-        onClick: () => {},
-        icon: SHARED_SVGS.CloneIcon,
-      },
-      {
-        text: 'Delete',
-        onClick: () => {},
-        icon: SHARED_SVGS.DeleteIcon,
-      },
+      // {
+      //   text: 'Copy Embedded Code',
+      //   onClick: () => {},
+      //   icon: SHARED_SVGS.Copy,
+      // },
+      // {
+      //   text: 'Clone',
+      //   onClick: () => {},
+      //   icon: SHARED_SVGS.CloneIcon,
+      // },
+      // {
+      //   text: 'Delete',
+      //   onClick: () => {},
+      //   icon: SHARED_SVGS.DeleteIcon,
+      // },
       {
         text: 'Share',
         onClick: (campaignId: string) => {
@@ -130,13 +143,15 @@ export const useCampaingScreen = () => {
 
   const debounceSearch = useCallback(
     debounce((searchKey) => {
-      getCampaignList({
-        workspaceId: workspace.id,
-        sellerWorkspaceId: workspace.id,
-        params: {
-          searchKeyword: searchKey,
-        },
-      });
+      if (activeSearchScreen === 'campaignScreen') {
+        getCampaignList({
+          workspaceId: workspace.id,
+          sellerWorkspaceId: workspace.id,
+          params: {
+            searchKeyword: searchKey,
+          },
+        });
+      }
     }, 1000),
     [searchKey]
   );
@@ -151,7 +166,9 @@ export const useCampaingScreen = () => {
     }
 
     if (searchKey?.length === 0) {
-      getAllCampaignList();
+      if (activeSearchScreen === 'campaignScreen') {
+        getAllCampaignList();
+      }
     }
 
     return () => {

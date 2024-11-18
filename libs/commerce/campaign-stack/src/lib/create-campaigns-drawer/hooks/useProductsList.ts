@@ -4,6 +4,7 @@ import { SHARED_SVGS } from '@zonofi/shared';
 import {
   getAppliedFilters,
   getPrincipalWorkspaceDetails,
+  getSearchActiveScreen,
   getSelectedFilterIds,
   ListInputItemOptions,
   StringInputItemOptions,
@@ -40,16 +41,17 @@ export const useProductsList = (props: ProductListHookProps) => {
   const [fetchProducts, productsResponse] = useGetProductsListMutation();
   const appliedFilters = useAppSelector(getAppliedFilters);
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
+  const activeSearchScreen = useAppSelector(getSearchActiveScreen);
   const workspace = useAppSelector(getWorkspace);
   const checkboxData = {
     checkboxIcon:
-      productsIds.length > 0
-        ? productsIds.length === productsResponse.data?.products.length
+      productsIds && productsIds?.length > 0
+        ? productsIds?.length === productsResponse.data?.products.length
           ? SHARED_SVGS.CheckBoxZonoBlue
           : SHARED_SVGS.Neutral
         : SHARED_SVGS.CheckBoxDefault,
     handleCheckboxClick: () => {
-      if (productsIds.length === productsResponse.data?.products.length) {
+      if (productsIds?.length === productsResponse.data?.products.length) {
         onChange('productsIds', []);
       } else {
         const data =
@@ -239,13 +241,15 @@ export const useProductsList = (props: ProductListHookProps) => {
 
   const debounceSearch = useCallback(
     debounce((searchKey) => {
-      fetchProducts({
-        workspaceId: workspace.id,
-        params: {},
-        body: {
-          searchKey: searchKey,
-        },
-      });
+      if (activeSearchScreen === 'campaignAddProducts') {
+        fetchProducts({
+          workspaceId: workspace.id,
+          params: {},
+          body: {
+            searchKey: searchKey,
+          },
+        });
+      }
     }, 1000),
     [searchKey]
   );
@@ -256,7 +260,9 @@ export const useProductsList = (props: ProductListHookProps) => {
     }
 
     if (searchKey?.length === 0) {
-      getProduct();
+      if (activeSearchScreen === 'campaignAddProducts') {
+        getProduct();
+      }
     }
 
     return () => {

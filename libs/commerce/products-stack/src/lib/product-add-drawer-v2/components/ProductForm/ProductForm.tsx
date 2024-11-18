@@ -21,6 +21,7 @@ interface ProductFormProps {
   isLoading: boolean;
   existingProduct?: Product;
   isLoadingProduct: boolean;
+  isEdit: boolean;
 }
 
 export const ProductForm: React.FC<ProductFormProps> = ({
@@ -31,6 +32,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
   isLoading,
   existingProduct,
   isLoadingProduct,
+  isEdit,
 }) => {
   const [isOtherDetailsOpen, setIsOtherDetailsOpen] = useState(false);
   const [listCategoriesAPI, listCategoriesAPIResponse] =
@@ -84,92 +86,108 @@ export const ProductForm: React.FC<ProductFormProps> = ({
         height: '100%',
         display: 'flex',
         flexDirection: 'column',
-        justifyContent: 'space-between',
       }}
     >
       <div className="product-form-header">
-        <h2>{existingProduct ? 'Edit product' : 'Add new product'}</h2>
-        <button className="close-button" onClick={onCancel}>
+        <h2>{isEdit ? 'Edit product' : 'Add new product'}</h2>
+        <button
+          className="close-button"
+          onClick={onCancel}
+          style={{
+            backgroundColor: '#d9d9d9',
+            borderRadius: '50%',
+            padding: '4px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
           <X size={18} />
         </button>
       </div>
+
       <form
         onSubmit={(e) => {
           e.preventDefault();
           onSubmit(formData);
         }}
         className="product-form"
+        style={{
+          backgroundColor: 'rgb(236,242,247)',
+          flex: 1,
+          overflow: 'auto',
+          paddingBottom: '100px',
+        }}
       >
-        <div className="form-section">
-          <h3 style={{ marginBottom: '0.25rem', fontWeight: 600 }}>
-            Basic details
-          </h3>
-          <p className="section-description">
-            Fill the below details to create a product.
-          </p>
+        <div style={{ backgroundColor: 'rgb(236,242,247)' }}>
+          <div
+            className="form-section"
+            style={{
+              margin: '24px 16px 16px 16px',
+              padding: '1.5rem',
+              borderRadius: 12,
+              backgroundColor: 'white',
+            }}
+          >
+            <h3 style={{ marginBottom: '0.25rem', fontWeight: 600 }}>
+              Basic details
+            </h3>
+            <p className="section-description">
+              Fill the below details to create a product.
+            </p>
 
-          <TextInput
-            label={
-              <>
-                What's the <strong>product </strong>title?
-              </>
-            }
-            name="title"
-            value={formData.title}
-            onChange={handleInputChange}
-            required
-          />
-
-          <TextArea
-            label={
-              <>
-                Add a <strong>description</strong> to help buyers understand
-                your product.
-              </>
-            }
-            name="description"
-            value={formData.description}
-            onChange={handleInputChange}
-            maxLength={250}
-            // helperText="to help buyers understand your product."
-          />
-
-          <div className="form-row">
             <TextInput
-              label={
-                <>
-                  What's the <strong>price</strong>?
-                </>
-              }
-              name="price"
-              value={formData.price}
+              label={<>Product title</>}
+              name="title"
+              value={formData.title}
               onChange={handleInputChange}
-              type="number"
               required
-              prefix="₹"
             />
 
-            <TextInput
-              label={
-                <>
-                  Enter the <strong>SKU</strong> for your product
-                </>
-              }
-              name="sku"
-              value={formData.sku}
+            <TextArea
+              label={<>Description</>}
+              name="description"
+              value={formData.description}
               onChange={handleInputChange}
-              required
+            />
+
+            <div className="form-row">
+              <TextInput
+                label={<>Price</>}
+                name="price"
+                value={formData.price}
+                onChange={handleInputChange}
+                type="number"
+                required
+                prefix="₹"
+              />
+
+              <TextInput
+                label={<>SKU Code</>}
+                name="sku"
+                value={formData.sku}
+                onChange={handleInputChange}
+                required
+                maxLength={12}
+                showCharCount
+              />
+            </div>
+
+            <CategorySelector
+              selectedCategories={formData.categories}
+              onChange={handleCategoryChange}
+              availableCategories={categories}
+              isLoading={listCategoriesAPIResponse.isLoading}
             />
           </div>
-
-          <CategorySelector
-            selectedCategories={formData.categories}
-            onChange={handleCategoryChange}
-            availableCategories={categories}
-            isLoading={listCategoriesAPIResponse.isLoading}
-          />
         </div>
-        <div className="other-details-button-container">
+        <div
+          className="other-details-button-container"
+          style={{
+            backgroundColor: 'rgb(236,242,247',
+            padding: '0px 16px 16px 16px',
+          }}
+        >
           <button
             type="button"
             onClick={() => setIsOtherDetailsOpen(true)}
@@ -185,14 +203,43 @@ export const ProductForm: React.FC<ProductFormProps> = ({
             <ChevronRight color="#32A7E8" size={20} />
           </button>
         </div>
-        <div className="form-actions">
-          <button type="button" className="cancel-button" onClick={onCancel}>
+        <div style={{ height: '200px' }} />
+        <div
+          className="form-actions"
+          style={{
+            position: 'absolute',
+            bottom: 0,
+            left: 0,
+            right: 0,
+            padding: '1rem',
+            backgroundColor: 'white',
+            borderTop: '1px solid #e5e7eb',
+            display: 'flex',
+            justifyContent: 'space-around',
+            zIndex: 10,
+          }}
+        >
+          <button
+            style={{ width: '40%', display: 'flex', justifyContent: 'center' }}
+            type="button"
+            className="cancel-button"
+            onClick={onCancel}
+          >
             <X size={18} color="#DD360C" />
             Cancel
           </button>
-          <button type="submit" className="submit-button" disabled={isLoading}>
+          <button
+            style={{ width: '40%', display: 'flex', justifyContent: 'center' }}
+            type="submit"
+            className="submit-button"
+            disabled={isLoading}
+          >
             <Check size={18} />
-            {isLoading ? 'Adding...' : 'Add Product'}
+            {isLoading
+              ? 'Adding...'
+              : isEdit
+              ? 'Update Product'
+              : 'Add Product'}
           </button>
         </div>
       </form>
@@ -202,6 +249,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
       formData={formData}
       setFormData={setFormData}
       onClose={() => setIsOtherDetailsOpen(false)}
+      isEdit={isEdit}
     />
   );
 };

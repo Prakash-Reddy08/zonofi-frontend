@@ -13,6 +13,8 @@ import {
   getPrincipalWorkspaceDetails,
   useAppSelector,
   CreateProductRequest,
+  useGetProductsDetailsMutation,
+  useGetProductsListMutation,
 } from '@zonofi/seller-rtk-store';
 import { Drawer } from '@mui/material';
 import { ProductForm } from './components/ProductForm/ProductForm';
@@ -26,6 +28,7 @@ interface ProductAddDrawerV2Props {
   productDetailsResponse: Product[];
   productDetailsResponseIsLoading: boolean;
   productDetailsDivisionSummary: ProductDivisionSummary | undefined;
+  selectedId: number;
 }
 
 // Add interface for complete form data
@@ -36,6 +39,7 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
   getProducts,
   productDetailsResponse,
   productDetailsResponseIsLoading,
+  selectedId,
 }) => {
   // RTK Queries
   const [createProduct, createProductResponse] =
@@ -60,8 +64,9 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
     hsn: '',
     upc: '',
     headDivision: { value: '', label: '' },
-    division: { value: '', label: '' },
-
+    division: '',
+    cfas: [],
+    cfaMap: {},
     // Pricing and tax
     mrp: '',
     tax: { value: '', label: '' },
@@ -88,6 +93,53 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
     netWeight: '',
     volume: '',
   });
+
+  React.useEffect(() => {
+    return () => {
+      setFormData({
+        // Basic details
+        title: '',
+        description: '',
+        price: '',
+        sku: '',
+        categories: [],
+
+        // Organize product
+        hsn: '',
+        upc: '',
+        headDivision: { value: '', label: '' },
+        division: '',
+        cfas: [],
+        cfaMap: {},
+
+        // Pricing and tax
+        mrp: '',
+        tax: { value: '', label: '' },
+        taxCategory: '',
+
+        // Base unit and pack size
+        baseUom: '',
+        packSize: '',
+        boxQty: '',
+        uom: { value: '', label: '' },
+
+        // Product attributes
+        sortOrder: '',
+        shelfLife: '',
+        maxOrderQty: '',
+        qtyMultiplier: '',
+        expiryDate: '',
+        expiryBeforeAfter: { value: '', label: '' },
+        period: { value: '', label: '' },
+        conditions: '',
+
+        // Shipping and size
+        grossWeight: '',
+        netWeight: '',
+        volume: '',
+      });
+    };
+  }, []);
 
   const handleCreateProduct = async (formData: CompleteProductFormData) => {
     try {
@@ -128,7 +180,17 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
         bestBeforeOrAfter: formData?.expiryBeforeAfter?.value,
         bestAfter: formData?.period?.value,
         quantity: Number(formData?.boxQty),
+        id: undefined,
       };
+      if (isOpenDrawer?.type === 'edit') {
+        productVariant.id = selectedId;
+      }
+
+      const divisionCFACodes = formData.cfas?.map((cfa) => ({
+        divisionCode: formData.division,
+        cfaCode: formData.cfaMap[cfa.id],
+        isActive: true,
+      }));
 
       // Create main product payload
       const createBody: CreateProductRequest = {
@@ -144,9 +206,10 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
         ],
         divisionCFACodes: [
           {
-            divisionCode: formData?.division?.value,
-            cfaCode: formData?.division?.value,
+            divisionCode: formData.division,
+            cfaCode: formData.division,
             isActive: true,
+            // minOrderQty: 1,
           },
         ],
       };
@@ -154,6 +217,7 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
       // Create product
       const response = await createProduct({
         workspaceId: selectedPrincipal?.sellerId,
+        //@ts-ignore
         body: createBody,
       }).unwrap();
 
@@ -200,6 +264,102 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
     }
   };
 
+  const [getProductDetails, { data, isLoading }] = useGetProductsListMutation();
+  const customerId = selectedPrincipal?.inviteId;
+
+  React.useEffect(() => {
+    if (selectedId) {
+      getProductDetails({
+        workspaceId,
+        body: {
+          includeFacets: true,
+          includeDivisions: true,
+          includeCfas: true,
+          productVariantId: Number(selectedId),
+        },
+        params: {
+          pageNo: 1,
+          pageSize: 10,
+          customerId,
+        },
+      });
+    }
+  }, [selectedId, workspaceId, customerId, getProducts]);
+
+  const productDetails = data?.products?.[0]?.productVariants?.[0] ?? null;
+  console.log('productDetails', productDetails);
+  // Add useEffect to set form data when productDetails is available
+  React.useEffect(() => {
+    if (productDetails && isOpenDrawer?.type === 'edit') {
+      setFormData({
+        // Basic details
+        title: productDetails.name || '',
+        description: productDetails.shortDescription || '',
+        price: productDetails.price
+          ? (productDetails.price / 100).toString()
+          : '',
+        sku: productDetails.sku || '',
+
+        categories:
+          productDetails.categories?.map((cat) => cat.categoryId.toString()) ||
+          [],
+        cfas: productDetails.cfas || [],
+        // Organize product
+        hsn: productDetails.hsnCode || '',
+        upc: productDetails.upcCode || '',
+        headDivision: productDetails.division?.[0]?.headDivision
+          ? {
+              value: productDetails.division[0].headDivision?.code || '',
+              label: productDetails.division[0].headDivision?.name || '',
+            }
+          : { value: '', label: '' },
+        division: productDetails.division?.[0]?.divisionCode
+          ? productDetails?.division[0]?.divisionCode
+          : '',
+
+        // Pricing and tax
+        mrp: productDetails.MRP ? (productDetails.MRP / 100).toString() : '',
+        tax: productDetails.taxCategory
+          ? {
+              value: productDetails.taxCategory.id?.toString() || '',
+              label: productDetails.taxCategory.name || '',
+            }
+          : { value: '', label: '' },
+        taxCategory: productDetails.taxCategory?.code || '',
+
+        // Base unit and pack size
+        baseUom: productDetails.baseUom || '',
+        packSize: productDetails.packSize?.toString() || '',
+        boxQty: productDetails.quantity?.toString() || '',
+        uom: productDetails.erpUOM
+          ? { value: productDetails.erpUOM, label: productDetails.erpUOM }
+          : { value: '', label: '' },
+
+        // Product attributes
+        sortOrder: productDetails.sortOrder?.toString() || '',
+        shelfLife: productDetails.minRemShelfLife?.toString() || '',
+        maxOrderQty: productDetails.maxOrderQty?.toString() || '',
+        qtyMultiplier: productDetails.qtyMultiplier?.toString() || '',
+        expiryDate: productDetails.expiryDate || '',
+        expiryBeforeAfter: productDetails.bestBeforeOrAfter
+          ? {
+              value: productDetails.bestBeforeOrAfter,
+              label: productDetails.bestBeforeOrAfter,
+            }
+          : { value: '', label: '' },
+        period: productDetails.bestAfter
+          ? { value: productDetails.bestAfter, label: productDetails.bestAfter }
+          : { value: '', label: '' },
+        conditions: productDetails.condition || '',
+
+        // Shipping and size
+        grossWeight: productDetails.grossWeight?.toString() || '',
+        netWeight: productDetails.netWeight?.toString() || '',
+        volume: productDetails.volume?.toString() || '',
+      });
+    }
+  }, [productDetails]);
+
   return (
     <Drawer
       open={isOpenDrawer?.open}
@@ -211,6 +371,7 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
           height: '100vh',
           overflowX: 'hidden',
           zIndex: 999999,
+          backgroundColor: 'none',
         },
       }}
     >
@@ -222,6 +383,7 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
         onCancel={() => onCloseAddProductDrawer(false)}
         existingProduct={productDetailsResponse?.[0]}
         isLoadingProduct={productDetailsResponseIsLoading}
+        isEdit={isOpenDrawer?.type === 'edit'}
       />
     </Drawer>
   );

@@ -72,7 +72,7 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
     chartOffsetX,
     chartOffsetY
   ) => {
-    const percentage = (percent * 100).toFixed(0);
+    const percentage = (percent * 100).toFixed(2);
     const textAnchor = x > cx ? 'start' : 'end';
     const dx = x > cx ? 10 : -10;
 
@@ -152,7 +152,14 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
         <div
           className="segment-analysis-card-sub-header"
           style={theme.fontConfig.semiBold}
-          onClick={() => setDrillDown(false)}
+          onClick={() => {
+
+            setDrillDown(false)
+            fetchSegmentAnalysis(
+              segmentDimention,
+              getDrillDownProps()[1],
+            );
+          } }
         >
           <span className="sub-header-span">{selectedDrilldownObj?.name}</span>
           {subHeaderText}

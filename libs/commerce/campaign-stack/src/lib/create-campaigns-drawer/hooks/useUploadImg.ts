@@ -5,11 +5,11 @@ import { CampaignDataProps } from '../CreateCampaignsDrawer';
 interface UploadImageProps {
   campaignData: CampaignDataProps;
   onChange: (key: string, val: any) => void;
+  setFileUploaded: React.Dispatch<React.SetStateAction<boolean>>
 }
 
 export const useUploadImage = (props: UploadImageProps) => {
-  const { campaignData, onChange } = props;
-  const [isFileUploaded, setIsFileUploaded] = useState<boolean>(false);
+  const { campaignData, onChange, setFileUploaded } = props;
   const [uploadedFile, setUploadedFile] = useState<File>();
   const [fileSize, setFileSize] = useState({ size: 0, unit: 'bytes' });
   const [fileError, setFileError] = useState('');
@@ -19,7 +19,7 @@ export const useUploadImage = (props: UploadImageProps) => {
       .then((result) => {
         setUploadedFile(result?.output[0]?.file);
         onChange('uri', result?.output[0]?.uri?.toString());
-        setIsFileUploaded(true);
+        setFileUploaded(true);
       })
       .catch((err) => {
         console.log('err: ', err);
@@ -28,7 +28,7 @@ export const useUploadImage = (props: UploadImageProps) => {
 
   const cancelUpload = () => {
     setUploadedFile(undefined);
-    setIsFileUploaded(false);
+    setFileUploaded(false);
     setFileError('');
     onChange('fileError', false);
     onChange('uri', '');
@@ -62,7 +62,6 @@ export const useUploadImage = (props: UploadImageProps) => {
 
   return {
     uploadedFile,
-    isFileUploaded,
     fileSize,
     fileError,
     openFileSelector,

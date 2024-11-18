@@ -48,8 +48,17 @@ export const useErpInvoiceView = (onContinue, uploadBatchId, isLastPage) => {
     setPageNo(1);
   };
 
+  let tempConfig = ERPDataSyncInvoiceConfig;
+  if (
+    erpBatchStatus !== BulkImportStatus.SUCCESSFUL &&
+    erpBatchStatus !== BulkImportStatus.FAILED
+  ) {
+    const { taskStatus, reason, ...rest } = ERPDataSyncInvoiceConfig;
+    tempConfig = rest;
+  }
+
   const columns = useReactTableCell(
-    ERPDataSyncInvoiceConfig,
+    tempConfig,
     () => {},
     '',
     () => {},
@@ -153,7 +162,9 @@ export const useErpInvoiceView = (onContinue, uploadBatchId, isLastPage) => {
           <MappingStatusTag status={item?.mapping_status} entity="INVOICE" />
         ),
         reason: (
-          <div style={{ maxWidth: 200, fontSize: 12, ...theme.fontConfig.regular }}>
+          <div
+            style={{ maxWidth: 200, fontSize: 12, ...theme.fontConfig.regular }}
+          >
             {item?.mdmerror?.message ?? '-'}
           </div>
         ),

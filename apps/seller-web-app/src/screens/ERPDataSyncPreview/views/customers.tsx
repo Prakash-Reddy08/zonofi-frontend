@@ -90,9 +90,9 @@ export const Customers: React.FC<CustomersProps> = ({
           }}
         />
       </div>
-      <div style={{ zIndex: 1, position: 'relative' }}>
+      {/* <div style={{ zIndex: 1, position: 'relative' }}>
         <AppliedSmartFilterView />
-      </div>
+      </div> */}
       {getCustomersPreviewAPIResponse?.isFetching ||
       getCustomersPreviewAPIResponse?.isLoading ? (
         <TableSkeleton columnCount={5} />
