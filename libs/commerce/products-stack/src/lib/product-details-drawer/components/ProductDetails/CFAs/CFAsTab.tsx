@@ -233,8 +233,12 @@ const CFAsTab: React.FC<{
   return (
     <div className="cfas-tab">
       <div className="cfas-header">
-        <h3>CFAs</h3>
-        <p>Below are CFAs assigned to this product.</p>
+        {selectedCFAs.length > 0 && (
+          <>
+            <h3>CFAs</h3>
+            <p>Below are CFAs assigned to this product.</p>
+          </>
+        )}
       </div>
 
       {isEditing && (
@@ -325,6 +329,7 @@ const CFAsTab: React.FC<{
                 textOverflowLimit={40}
                 status=""
                 isHyperLink={false}
+                onClick={() => {}}
                 rootStyle={{
                   margin: '10px 0',
                   display: 'flex',
@@ -375,7 +380,9 @@ const CFAsTab: React.FC<{
             }}
           >
             No CFAs have been assigned to this product yet.
-            {!isEditing && <div>Pls select divisions before adding CFAs</div>}
+            {!isEditing && (
+              <div>Please select divisions before adding CFAs</div>
+            )}
           </div>
         )}
       </div>

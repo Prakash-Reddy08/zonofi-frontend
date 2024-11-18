@@ -169,7 +169,14 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
     if (selectedCfa) {
       setFormData({
         ...formData,
-        cfas: [...(formData.cfas || []), { ...selectedCfa, minOrderQty: 1 }],
+        cfas: [
+          ...(formData.cfas || []),
+          {
+            ...selectedCfa,
+            minOrderQty: 1,
+            cfaCode: selectedCfa.fulfillmentLocationCode || '',
+          },
+        ],
       });
     }
   };
