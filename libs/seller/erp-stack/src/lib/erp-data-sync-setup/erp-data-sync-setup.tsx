@@ -86,7 +86,7 @@ export const ERPDataSyncSetup: React.FC<ERPDataSyncSetupProps> = ({
               </span>
               <div className="erp-data-sync-types">
                 <div
-                  className={`erp-data-sync-type-box ${
+                  className={`erp-data-sync-type-box erp-data-sync-type-box-upload ${
                     selectedType === 'upload' && 'erp-data-sync-type-active'
                   }`}
                   onClick={() => setSelectedType('upload')}
@@ -265,7 +265,7 @@ export const ERPDataSyncSetup: React.FC<ERPDataSyncSetupProps> = ({
                   0 && (
                   <div className="erp-data-sync-type-box-container">
                     <div
-                      className={`erp-data-sync-type-box`}
+                      className={`erp-data-sync-type-box erp-data-sync-type-box-upload`}
                       onClick={() => {
                         setShowMasterList(!showMasterList);
                       }}

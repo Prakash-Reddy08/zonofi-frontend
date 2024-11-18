@@ -223,76 +223,58 @@ export const Mapping: React.FC<MappingProps> = ({ onMappingComplete }) => {
       },
     });
   }, [selectedMaster]);
-
   useEffect(() => {
-    if (getErpColumnMappingResponse?.isSuccess) {
-      const response = getErpColumnMappingResponse?.data;
-      if (
-        // !response?.fileColumnNames ||
-        !response?.masterColumnNames
-        // !response?.columnMapping
-        // ||
-        // !getErpColumnMappingResponse?.data?.mandatoryColumns ||
-        // !getErpColumnMappingResponse?.data?.fileData
-      ) {
+    if (!getErpColumnMappingResponse) return;
+
+    const { isSuccess, isError, data } = getErpColumnMappingResponse;
+
+    if (isError) {
+      setError(true);
+      return;
+    }
+
+    if (isSuccess) {
+      const {
+        columnMapping,
+        fileColumnNames,
+        masterColumnNames,
+        mandatoryColumns,
+      } = data || {};
+
+      if (!masterColumnNames.length) {
         setError(true);
         return;
       }
+      setError(false);
 
-      let tempOptions: any[] = [];
+      const columnMappingOptions = Object.values(columnMapping);
+      const combinedOptions = [...columnMappingOptions, ...fileColumnNames];
 
-      if (
-        response?.columnMapping &&
-        Object?.keys(response?.columnMapping)?.length !== 0
-      ) {
-        tempOptions = [
-          ...Object?.keys(response?.columnMapping)?.map(
-            //@ts-ignore
-            (key) => response?.columnMapping[key]
-          ),
-        ];
-      }
+      setOptions(
+        combinedOptions.map((option, index) => ({
+          label: option,
+          value: option,
+          type: 'option',
+        }))
+      );
 
-      if (response?.fileColumnNames) {
-        tempOptions = [...tempOptions, ...response?.fileColumnNames];
-      }
+      const requiredColumnsSet = new Set(
+        mandatoryColumns?.mandatoryColumns || []
+      );
+      const newListData = masterColumnNames.map((column, index) => ({
+        id: index,
+        masterColumn: column,
+        masterColumnLabel: startCase(camelCase(column)),
+        selectedFileColumn: {
+          label: columnMapping[column] || '',
+          value: columnMapping[column] || '',
+        },
+        type: '',
+        required: requiredColumnsSet.has(column),
+        error: false,
+      }));
 
-      // tempOptions = [...tempOptions, '+ Add Custom'];
-
-      setOptions(() => {
-        return tempOptions?.map((i, index) => {
-          return {
-            label: i,
-            value: i,
-          };
-        });
-      });
-
-      if (response?.masterColumnNames) {
-        const requiredColumns = response?.mandatoryColumns?.mandatoryColumns;
-        setListData(() => {
-          return response?.masterColumnNames?.map((i, index) => {
-            return {
-              id: index,
-              masterColumn: i,
-              masterColumnLabel: startCase(camelCase(i)),
-              selectedFileColumn: {
-                // @ts-ignore
-                label: response?.columnMapping?.[i] || '',
-                // @ts-ignore
-                value: response?.columnMapping?.[i] || '',
-              },
-              // type: 'Type: Value - 13 Char',
-              type: '',
-              required: requiredColumns?.includes(i),
-              error: false,
-            };
-          });
-        });
-      }
-    }
-    if (getErpColumnMappingResponse?.isError) {
-      setError(true);
+      setListData(newListData);
     }
   }, [getErpColumnMappingResponse]);
 
@@ -301,6 +283,8 @@ export const Mapping: React.FC<MappingProps> = ({ onMappingComplete }) => {
       onMappingComplete();
     }
   }, [updateColumnMappingAPIResponse]);
+
+  console.log('listData: ', listData);
 
   return (
     <div className="erp-config-mapping">
