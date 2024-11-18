@@ -39,6 +39,7 @@ export const useSegmentAnalysis = ({
     updateDashboardFiltersApi,
     filtersEdit,
     setFiltersEdit,
+    setAppliedFiltersData
   } = useFilters({
     filterType: DashboardFilterTypeEnum.ZOAI_COCKPIT,
   });
@@ -147,5 +148,6 @@ export const useSegmentAnalysis = ({
     filtersOpen,
     filtersEdit,
     setFiltersEdit,
+    setAppliedFiltersData,
   };
 };

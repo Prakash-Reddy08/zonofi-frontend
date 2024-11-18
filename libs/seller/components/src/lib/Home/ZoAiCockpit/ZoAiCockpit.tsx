@@ -42,6 +42,7 @@ export const ZoAICockpit: React.FC<ZoAICockpitProps> = ({
     filtersEdit,
     setFiltersEdit,
     filtersOpen,
+    setAppliedFiltersData,
   } = useZoAiCockpit({ selectedDate, compare });
 
 
@@ -125,6 +126,7 @@ export const ZoAICockpit: React.FC<ZoAICockpitProps> = ({
           dashboardFiltersData={dashboardFiltersData}
           updateDashboardFiltersApi={updateDashboardFiltersApi}
           filtersEdit={filtersEdit}
+          setAppliedFiltersData={setAppliedFiltersData}
         />
       )}
       <div className="zo-ai-cockpit">
