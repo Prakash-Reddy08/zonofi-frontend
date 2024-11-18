@@ -75,14 +75,16 @@ export const useErpCustomerView = (
     setPageNo(1);
   };
 
-  let tempConfig = ERPDataSyncCustomersConfig;
-  if (
-    erpBatchStatus !== BulkImportStatus.SUCCESSFUL &&
-    erpBatchStatus !== BulkImportStatus.FAILED
-  ) {
-    const { taskStatus, reason, ...rest } = ERPDataSyncCustomersConfig;
-    tempConfig = rest;
-  }
+  const tempConfig = useMemo(() => {
+    if (
+      erpBatchStatus !== BulkImportStatus.COMPLETED &&
+      erpBatchStatus !== BulkImportStatus.FAILED
+    ) {
+      const { taskStatus, reason, ...rest } = ERPDataSyncCustomersConfig;
+      return rest;
+    }
+    return ERPDataSyncCustomersConfig;
+  }, [erpBatchStatus]);
 
   const columns = useReactTableCell(
     tempConfig,

@@ -48,14 +48,16 @@ export const useErpInvoiceView = (onContinue, uploadBatchId, isLastPage) => {
     setPageNo(1);
   };
 
-  let tempConfig = ERPDataSyncInvoiceConfig;
-  if (
-    erpBatchStatus !== BulkImportStatus.SUCCESSFUL &&
-    erpBatchStatus !== BulkImportStatus.FAILED
-  ) {
-    const { taskStatus, reason, ...rest } = ERPDataSyncInvoiceConfig;
-    tempConfig = rest;
-  }
+  const tempConfig = useMemo(() => {
+    if (
+      erpBatchStatus !== BulkImportStatus.COMPLETED &&
+      erpBatchStatus !== BulkImportStatus.FAILED
+    ) {
+      const { taskStatus, reason, ...rest } = ERPDataSyncInvoiceConfig;
+      return rest;
+    }
+    return ERPDataSyncInvoiceConfig;
+  }, [erpBatchStatus]);
 
   const columns = useReactTableCell(
     tempConfig,
