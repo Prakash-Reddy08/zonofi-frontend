@@ -4,6 +4,8 @@ import { AllInclusiveTable, ThemeContext } from '@zonofi/shared';
 import { ColumnMappingDropDown, TextPair } from '@zonofi/seller-components';
 import { ERPGridView } from './grid-view';
 import { ListData } from '@zonofi/seller-rtk-store';
+import { LinearProgress } from '@mui/material';
+import './column-mapping.scss';
 
 interface ColumnMappingProps {
   onSubmit: () => any;
@@ -12,9 +14,13 @@ interface ColumnMappingProps {
   columns: any;
   activeMaster: string;
   options: { label: string; value: string }[];
+  headerColumnData: string[];
   columnData: string[];
   rowData: string[][];
   updatingMap: boolean;
+  mappedValue: number;
+  totalValue: number;
+  percentage: number;
 }
 
 export const ColumnMapping: React.FC<ColumnMappingProps> = ({
@@ -24,9 +30,13 @@ export const ColumnMapping: React.FC<ColumnMappingProps> = ({
   columns,
   activeMaster,
   options,
+  headerColumnData,
   columnData,
   rowData,
   updatingMap,
+  mappedValue = 0,
+  totalValue = 0,
+  percentage = 0,
 }) => {
   const { theme } = useContext(ThemeContext);
 
@@ -36,7 +46,7 @@ export const ColumnMapping: React.FC<ColumnMappingProps> = ({
       return {
         sNo: index + 1,
         masterColumns: (
-          <div className="erp-mapping-master-column">
+          <div className="mapping-master-column">
             <TextPair firstText={firstText} secondText={item?.type} />
             <img src={Z_SVGS.RightArrow} />
           </div>
@@ -57,45 +67,67 @@ export const ColumnMapping: React.FC<ColumnMappingProps> = ({
   };
 
   return (
-    <div className="erp-sync-column-mapping">
-      <div className="erp-sync-column-mapping-map">
-        <div className="erp-sync-column-mapping-custom-header">
+    <div className="column-mapping">
+      <div className="column-mapping-map">
+        <div className="column-mapping-custom-header">
           <CustomHeader
             customHeight={50}
             left={['heading']}
             right={[]}
             heading={{
-              text: `Column Mapping - ${activeMaster}`,
+              text: `${activeMaster} Column Mapping`,
             }}
             subHeading={{
-              text: 'Map Zotok master data columns with file columns',
+              text: 'Map Zotok master data columns with uploaded file columns',
             }}
           />
         </div>
-        <div className="erp-sync-column-mapping-body">
+        <div className="column-mapping-body">
           <AllInclusiveTable
             columns={columns}
             data={getData() || []}
             overrideCellWidth={true}
           />
         </div>
-        <div className="erp-column-mapping-footer">
-          <div></div>
+        <div className="column-mapping-footer">
+          <div className="column-mapping-footer-progress">
+            <span className="column-mapping-progress-text primary-font-regular">{`${mappedValue}/${totalValue} Mapped`}</span>
+            <span className="column-mapping-progress-text">•</span>
+            <LinearProgress
+              variant="determinate"
+              value={percentage}
+              sx={{
+                height: '12px',
+                borderRadius: '30px',
+                width: '100%',
+                [`&.MuiLinearProgress-colorPrimary`]: {
+                  backgroundColor: '#F1F2F4',
+                },
+                [`& .MuiLinearProgress-bar1Determinate`]: {
+                  borderRadius: 5,
+                  backgroundColor: '#32A7E8',
+                },
+              }}
+            />
+            <span className="column-mapping-progress-percentage primary-font-semibold">
+              {percentage}%
+            </span>
+          </div>
           <div
-            className="erp-column-mapping-footer-btns"
+            className="column-mapping-footer-btns"
             style={theme.fontConfig.semiBold}
           >
             <div
               className={`erp-footer-btn-primary `}
               onClick={updatingMap ? () => {} : onSubmit}
             >
-              {updatingMap ? 'Please wait' : 'Map Now'}
+              {updatingMap ? 'Please wait' : 'Map & Continue'}
             </div>
           </div>
         </div>
       </div>
-      <div className="erp-sync-column-mapping-preview">
-        <div className="erp-sync-column-mapping-custom-header">
+      <div className="column-mapping-preview">
+        <div className="column-mapping-custom-header">
           <CustomHeader
             customHeight={50}
             left={['heading']}
@@ -108,8 +140,12 @@ export const ColumnMapping: React.FC<ColumnMappingProps> = ({
             }}
           />
         </div>
-        <div className="erp-sync-column-mapping-grid">
-          <ERPGridView columnData={columnData} rowData={rowData} />
+        <div className="column-mapping-grid">
+          <ERPGridView
+            headerColumnData={headerColumnData}
+            columnData={columnData}
+            rowData={rowData}
+          />
         </div>
       </div>
     </div>

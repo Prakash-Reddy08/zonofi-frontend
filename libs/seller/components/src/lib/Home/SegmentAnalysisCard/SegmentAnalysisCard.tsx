@@ -72,7 +72,7 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
     chartOffsetX,
     chartOffsetY
   ) => {
-    const percentage = (percent * 100).toFixed(0);
+    const percentage = (percent * 100).toFixed(2);
     const textAnchor = x > cx ? 'start' : 'end';
     const dx = x > cx ? 10 : -10;
 

@@ -40,6 +40,7 @@ import Popup from 'reactjs-popup';
 import { Hoverable } from 'react-native-web-hover';
 import Icon from 'react-native-easy-icon';
 import { getFormattedAmount, titleTruncate } from '@zonofi/common';
+import { ProductTitleWithImage } from '../product-title-with-image/product-title-with-image';
 
 export interface ProductsListProps {
   data: ProductVariants[];
@@ -467,6 +468,12 @@ export const ProductsList: React.FC<ProductsListProps> = ({
       }
       return {
         id: product.id,
+        productWithImage: (
+          <ProductTitleWithImage
+            product={product}
+            onClick={() => onOpenDrawer(Number(product?.id))}
+          />
+        ),
         skuCode: categoryEdit
           ? {
               title: product.sku,
@@ -793,7 +800,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
               2
             )}
           </View>
-        ),       
+        ),
         ptr: (
           // getFormattedAmount((product.PTR ?? 0) / 100),
           <View style={styles.ptsWrapper}>

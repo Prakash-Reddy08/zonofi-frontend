@@ -18,6 +18,7 @@ import { useNavigate } from 'react-router-dom';
 import {
   ListInputItemOptions,
   CampaignActionType,
+  PublishStatus,
 } from '@zonofi/seller-rtk-store';
 export const CampaignScreen: React.FC<{}> = () => {
   const { theme } = useContext(ThemeContext);
@@ -47,7 +48,7 @@ export const CampaignScreen: React.FC<{}> = () => {
           <img
             alt="img"
             src={item?.assets[0]?.source ?? SHARED_SVGS.SampleProductIcon}
-            width={'52px'}
+            width={'78px'}
             height={'52px'}
           />
           <div className="campaign-screen-product-desc">
@@ -64,7 +65,7 @@ export const CampaignScreen: React.FC<{}> = () => {
             />
 
             <CustomEllipsis
-              content={item.description}
+              content={item?.description}
               maxLength={50}
               customTextStyle={{
                 ...theme.fontConfig.regular,
@@ -73,7 +74,7 @@ export const CampaignScreen: React.FC<{}> = () => {
               }}
             />
             <GetString
-              text={`Created on ${moment(item.createdDate).format(
+              text={`Created on ${moment(item?.createdDate).format(
                 'DD MMM YYYY'
               )}  | ${item?.customers?.length || 0} Customers  |  ${
                 item?.productVariants?.length || 0
@@ -85,24 +86,28 @@ export const CampaignScreen: React.FC<{}> = () => {
           </div>
         </div>
       ),
-      target: item.metric.target || '-',
-      sent: item.metric.sent || '-',
-      impressions: item.metric.impressions || '-',
-      engaged: item.metric.engaged || '-',
-      ordered: item.metric.ordered || '-',
-      roi: item.metric.roi || '-',
+      target: item?.metric.target || '-',
+      sent: item?.metric.sent || '-',
+      impressions: item?.metric?.impressions || '-',
+      engaged: item?.metric?.engaged || '-',
+      ordered: item?.metric?.ordered || '-',
+      roi: item?.metric?.roi || '-',
       status: (
         <GetStatus
-          text={item.status}
-          bgColor={getColor(item.status).bgColor}
-          fontColor={getColor(item.status).fontColor}
+          text={item?.status}
+          bgColor={getColor(item?.status).bgColor}
+          fontColor={getColor(item?.status).fontColor}
         />
       ),
       actions: (
         <div className="campaign-screen-resend-btn">
           <img
             alt=""
-            src={true ? SHARED_SVGS.CheckIcon : SHARED_SVGS.ResendIcon}
+            src={
+              item?.status === PublishStatus.PUBLISHED
+                ?  SHARED_SVGS.ResendIcon
+                : SHARED_SVGS.RightBlue
+            }
             width={'20px'}
             height={'20px'}
           />
@@ -167,6 +172,7 @@ export const CampaignScreen: React.FC<{}> = () => {
           }}
           search={{
             placeholderText: 'Search by Campaign Name',
+            searchActiveScreen: 'campaignScreen',
           }}
           calendar={{
             dateSelectionRange: dateSelectionRange,
@@ -181,7 +187,7 @@ export const CampaignScreen: React.FC<{}> = () => {
             <div style={{ flex: 1, display: 'flex' }}>
               <TableSkeleton columnCount={5} />
             </div>
-          ) : campaignListResponse.data?.data.length === 0 ? (
+          ) : campaignListResponse?.data?.data?.length === 0 ? (
             <EmptyView header={'Campaign not found'} />
           ) : (
             <AllInclusiveTable

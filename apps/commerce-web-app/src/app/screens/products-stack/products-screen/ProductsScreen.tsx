@@ -51,6 +51,10 @@ import {
   useLazyDownloadGeneratedProductListQuery,
   getUserData,
   getConfigByTableKey,
+  ConfigModule,
+  useLazyGetConfigDetailsQuery,
+  CatalogueView,
+  ColumnKey,
 } from '@zonofi/seller-rtk-store';
 import { CustomFooter, EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import { View, Text, Pressable } from 'react-native';
@@ -94,6 +98,7 @@ export const ProductsScreen: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
+  const [getConfigAPI, getConfigAPIResponse] = useLazyGetConfigDetailsQuery();
   const [fetchProducts, productsResponse] = useGetProductsListMutation();
   const [productSearch, productSearchResponse] = useGetProductsListMutation();
   const [downloadCatalogListAPI, downloadCatalogListAPIResponse] =
@@ -144,7 +149,7 @@ export const ProductsScreen: React.FC = () => {
     msg: '',
     extraComponents: null,
   });
-  const [skuCode, setSkuCode] = useState('');
+  const [filtersSkuCode, setFilterSkuCode] = useState('');
   const [compositionKey, setCompositionKey] = useState('');
   const [sortDirection, setSortDirection] = useState('ASC');
   const [sortBy, setSortBy] = useState('');
@@ -176,7 +181,7 @@ export const ProductsScreen: React.FC = () => {
     getConfigByTableKey('principalProducts')
   );
 
-  const columnConfig = useMemo(() => {
+  let tempColumnConfig = useMemo(() => {
     if (userType === 'principal' && categoryEdit) {
       const modifiedConfig: Record<any, ColumnConfig> = {
         ...productsConfig,
@@ -198,6 +203,43 @@ export const ProductsScreen: React.FC = () => {
       return productsConfig;
     }
   }, [categoryEdit]);
+
+  const showImage = useMemo(() => {
+    if (getConfigAPIResponse?.isSuccess && getConfigAPIResponse?.data) {
+      if (
+        getConfigAPIResponse?.data?.config?.catalogueView &&
+        getConfigAPIResponse?.data?.config?.catalogueView !==
+          CatalogueView.ListView
+      ) {
+        return true;
+      }
+    }
+    return false;
+  }, [getConfigAPIResponse]);
+
+  const columnConfig: Record<any, ColumnConfig> = useMemo(() => {
+    if (showImage) {
+      const { skuCode, productTitle, categories, ...rest } = tempColumnConfig;
+      return rest;
+    } else {
+      const { productWithImage, ...rest } = tempColumnConfig;
+      return rest;
+    }
+  }, [showImage]);
+
+  const isLoading = useMemo(() => {
+    return (
+      productsResponse?.isUninitialized ||
+      productsResponse?.isLoading ||
+      getConfigAPIResponse?.isFetching ||
+      getConfigAPIResponse?.isLoading
+    );
+  }, [
+    productsResponse,
+    productsResponse,
+    getConfigAPIResponse,
+    getConfigAPIResponse,
+  ]);
 
   const onSelectPage = (pageSize: number) => {
     dispatch(updatePaginationKey(pageSize));
@@ -250,7 +292,7 @@ export const ProductsScreen: React.FC = () => {
               includeDivisions: true,
               includeCfas: true,
               includeCategoryCodesList: true,
-              skuCode: skuCode,
+              skuCode: filtersSkuCode,
               sortDirection: sortDirection,
               sortBy: sortBy,
               ...filter,
@@ -271,7 +313,7 @@ export const ProductsScreen: React.FC = () => {
               includeDivisions: true,
               includeCategoryCodesList: true,
               includeCfas: true,
-              skuCode: skuCode,
+              skuCode: filtersSkuCode,
               sortDirection: sortDirection,
               sortBy: sortBy,
               ...filter,
@@ -298,7 +340,7 @@ export const ProductsScreen: React.FC = () => {
       const skuCode = appliedFilters?.stringInputItem
         ? appliedFilters?.stringInputItem[StringInputItemOptions.skuCode]
         : '';
-      setSkuCode(skuCode);
+      setFilterSkuCode(skuCode);
     }
     if (selectedFilters) {
       let temp: any[] = [];
@@ -405,7 +447,7 @@ export const ProductsScreen: React.FC = () => {
     pageNo,
     Object.keys(appliedFilters)?.length && appliedFilters,
     pageSize,
-    skuCode,
+    filtersSkuCode,
     sortBy,
     sortDirection,
     selectedTab,
@@ -864,7 +906,7 @@ export const ProductsScreen: React.FC = () => {
         includeDivisions: true,
         includeCfas: true,
         includeCategoryCodesList: true,
-        skuCode: skuCode,
+        skuCode: filtersSkuCode,
         sortDirection: 'ASC',
         sortBy: '',
         inventoryFilter: '',
@@ -889,7 +931,7 @@ export const ProductsScreen: React.FC = () => {
         includeDivisions: true,
         includeCfas: true,
         includeCategoryCodesList: true,
-        skuCode: skuCode,
+        skuCode: filtersSkuCode,
         sortDirection: '',
         sortBy: '',
         inventoryFilter: '',
@@ -1181,6 +1223,14 @@ export const ProductsScreen: React.FC = () => {
     );
   };
 
+  useEffect(() => {
+    getConfigAPI({
+      workspaceId: workspaceId,
+      module: ConfigModule.CATALOGUE,
+      rollback: false,
+    });
+  }, []);
+
   return (
     <>
       <LinearGradientCard
@@ -1300,16 +1350,8 @@ export const ProductsScreen: React.FC = () => {
           maxHeight={selectedIds?.length > 0 ? '81%' : '100%'}
         >
           {selectedTab === 0 ? (
-            productsResponse?.isUninitialized || productsResponse?.isLoading ? (
-              <View
-                // @ts-ignore
-                style={{ height: '83vh' }}
-              >
-                <TableSkeleton
-                  // columnCount={Object?.keys(columnConfig)?.length}
-                  columnCount={5}
-                />
-              </View>
+            isLoading ? (
+              <TableSkeleton columnCount={5} />
             ) : productsData?.length > 0 &&
               productsResponse?.data?.total > 0 ? (
               <ProductsList

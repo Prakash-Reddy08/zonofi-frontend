@@ -29,10 +29,14 @@ export const ERPColumnMapping: React.FC = () => {
     isScreenLoading,
     options,
     setOptions,
+    headerColumnData,
     columnData,
     rowData,
     onSubmit,
     updateColumnMappingAPIResponse,
+    mappedValue,
+    totalValue,
+    percentage,
   } = useErpColumnMapping();
 
   return (
@@ -75,9 +79,13 @@ export const ERPColumnMapping: React.FC = () => {
             onSelectValue={onSelectValue}
             activeMaster={activeStep}
             options={options}
+            headerColumnData={headerColumnData}
             columnData={columnData}
             rowData={rowData}
             updatingMap={updateColumnMappingAPIResponse?.isLoading}
+            mappedValue={mappedValue}
+            totalValue={totalValue}
+            percentage={percentage}
           />
         )}
       </div>

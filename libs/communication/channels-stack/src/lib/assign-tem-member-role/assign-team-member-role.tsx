@@ -228,7 +228,7 @@ const AssignTeamMember: React.FC<AssignTeamMemberProps> = ({
                 }
               >
                 <img
-                  src={SHARED_SVGS.CheckIcon}
+                  src={SHARED_SVGS.RightBlack}
                   className="customer-drawer-cfa-division-section-check-box"
                   alt=""
                 />

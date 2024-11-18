@@ -62,7 +62,7 @@ export const ErpSyncConfigDrawer: React.FC<ErpSyncConfigDrawerProps> = ({
       case 'configure':
         return <Configure />;
       case 'columnMapping':
-        return <Mapping />;
+        return <Mapping onMappingComplete={onCloseDrawer}/>;
       case 'download':
         return <Download />;
       default:

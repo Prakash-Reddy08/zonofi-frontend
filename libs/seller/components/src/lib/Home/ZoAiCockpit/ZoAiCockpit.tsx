@@ -105,13 +105,14 @@ export const ZoAICockpit: React.FC<ZoAICockpitProps> = ({
                 />
               </div>
             }
+            
             open={openManageCockpit}
             event="click"
             onOpen={() => setOpenManageCockpit(true)}
             onClose={() => setOpenManageCockpit(false)}
             arrow={false}
             color={theme.primary}
-            position={['bottom center']}
+            position={['bottom left']}
             containerStyles={{ borderRadius: 10 }}
             content={<KpiList kpiList={kpiList} setKpis={modifyKpiList} />}
           />
@@ -217,15 +218,7 @@ export const ZoAICockpit: React.FC<ZoAICockpitProps> = ({
           </div>
         )}
       </div>
-      <div className="zo-ai-analysis">
-        <div className="zo-ai-analysis-header">
-          <COMMS_SVGS.ZoeyIcon className="zo-ai-analysis-header-icon" />
-          <div style={theme.fontConfig.semiBold}>ZoAI Analysis</div>
-        </div>
-        <div className="zo-ai-analysis-description">
-          <div style={theme.fontConfig.regular}>• Avg Order Value</div>
-        </div>
-      </div>
+    
     </div>
   );
 };

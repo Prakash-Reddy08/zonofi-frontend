@@ -278,6 +278,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                   placeholder="Ex: 27285607"
                   maxLength={8}
                   style={{
+                    //@ts-ignore
                     '&::placeholder': {
                       fontFamily: 'Segoe-UI',
                       fontSize: '14px',

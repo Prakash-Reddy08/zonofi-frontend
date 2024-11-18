@@ -30,7 +30,7 @@ export const CustomersList: React.FC<CustomersListProps> = ({
   campaignData,
   onChange,
 }) => {
-  const { customersIds } = campaignData;
+  const { customersIds, assignedCustomerIds } = campaignData;
   const {
     columns,
     customersListResponse,
@@ -73,21 +73,31 @@ export const CustomersList: React.FC<CustomersListProps> = ({
           image: (
             <img
               src={
-                customersIds.includes(item.id)
-                  ? SHARED_SVGS.CheckBoxBlueSVG
-                  : SHARED_SVGS.UncheckedBox
+                assignedCustomerIds?.includes(item.id)
+                  ?  SHARED_SVGS.ChechBoxGreySVG : customersIds?.includes(item.id)
+                    ? SHARED_SVGS.CheckBoxBlueSVG
+                    : SHARED_SVGS.UncheckedBox
+                  
               }
               width={'15px'}
               height={'15px'}
-              style={{ paddingLeft: '4px', paddingRight: '12px' }}
-              onClick={() =>
-                customersIds.some((id) => item.id === id)
-                  ? onChange(
-                      'customersIds',
-                      customersIds.filter((x) => x !== item?.id)
-                    )
-                  : onChange('customersIds', [...customersIds, item?.id])
-              }
+              style={{
+                paddingLeft: '4px',
+                paddingRight: '12px',
+                cursor: assignedCustomerIds?.includes(item.id)
+                  ? 'default'
+                  : 'pointer',
+              }}
+              onClick={() => {
+                if (!assignedCustomerIds?.includes(item.id)) {
+                  customersIds?.some((id) => item.id === id)
+                    ? onChange(
+                        'customersIds',
+                        customersIds?.filter((x) => x !== item?.id)
+                      )
+                    : onChange('customersIds', [...customersIds, item?.id]);
+                }
+              }}
             />
           ),
         },
@@ -124,6 +134,7 @@ export const CustomersList: React.FC<CustomersListProps> = ({
           pageSize: pageSize,
         }}
         search={{
+          searchActiveScreen: 'campaignAddCustomers',
           placeholderText: 'Search by Firm Name',
         }}
         filter={{

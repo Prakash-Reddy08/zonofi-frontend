@@ -41,7 +41,7 @@ export interface CampaignItem {
   productVariantAttribute: ProductVariantAttribute;
   assets: campaginAsset[];
   metric: metric;
-  status: string;
+  status: PublishStatus;
 }
 
 interface customer {
@@ -57,6 +57,7 @@ interface customer {
 export interface CreateCampaignResponse {
   statusCode: number;
   message: Message | string;
+  id: string;
   data: CampaignItem;
 }
 
@@ -284,6 +285,7 @@ export interface CampaignCustomersRequest {
   workspaceId: string;
   pageNo: number;
   pageSize: number;
+  searchKey?: string;
   sellerWorkspaceId: string;
 };
 
@@ -291,7 +293,7 @@ export interface CampaignProduct {
   total: number;
   startRecord: number;
   endRecord: number;
-  products: Product;
+  products: Product[];
   categoryCodes: {
     categoryName: string;
     categoryCode: string;
@@ -316,7 +318,6 @@ export interface CampaignProduct {
     isDefault: boolean;
   }[];
   status: string;
-
   statusCode: number;
 }
 
@@ -332,4 +333,24 @@ export interface CampaignProductsRequest {
   searchKey?: string;
   divisionIds?: string[];
   categoryCodes?: string[];
+  pageNo?: number;
+  pageSize?: number;
+}
+
+export interface RemoveProductFromCampaigntResponse {
+  message: string;
+}
+export interface RemoveProductFromCampaignRequest {
+  productVariantIds: number[];
+  campaignId: string;
+  sellerWorkspaceId: string;
+} 
+
+export interface RemoveCustomerFromCampaigntResponse {
+  message: string;
+}
+export interface RemoveCustomerProductFromCampaignRequest {
+  customerIds: string[];
+  campaignId: string;
+  sellerWorkspaceId: string;
 }
