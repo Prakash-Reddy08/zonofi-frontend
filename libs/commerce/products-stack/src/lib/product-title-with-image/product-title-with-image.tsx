@@ -5,13 +5,15 @@ import { ProductVariants } from '@zonofi/seller-rtk-store';
 
 interface ProductTitleWithImageProps {
   product: ProductVariants;
+  onClick: () => any;
 }
 
 export const ProductTitleWithImage: React.FC<ProductTitleWithImageProps> = ({
   product,
+  onClick,
 }) => {
   return (
-    <div className="product-title-with-image">
+    <div className="product-title-with-image" onClick={onClick}>
       <ProductImage productImage={product?.assets?.[0]?.redirectUrl} />
       <div className="product-title-with-image-info">
         <span className="product-title-with-image-sku  primary-font-regular">

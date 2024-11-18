@@ -468,7 +468,12 @@ export const ProductsList: React.FC<ProductsListProps> = ({
       }
       return {
         id: product.id,
-        productWithImage: <ProductTitleWithImage product={product} />,
+        productWithImage: (
+          <ProductTitleWithImage
+            product={product}
+            onClick={() => onOpenDrawer(Number(product?.id))}
+          />
+        ),
         skuCode: categoryEdit
           ? {
               title: product.sku,
