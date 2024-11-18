@@ -18,6 +18,7 @@ import {
   PublishStatus,
   dispatch,
   updateSearchKey,
+  updateSearchActive,
 } from '@zonofi/seller-rtk-store';
 import { ImageUploadModalContent } from './views';
 
@@ -98,6 +99,7 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
           <CampaignHeader
             onClose={() => {
               dispatch(updateSearchKey(''));
+              dispatch(updateSearchActive(false));
               setWarningModal(true);
             }}
             currentStep={currentStep}
@@ -105,6 +107,7 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
             actionType={actionType}
             onClick={() => {
               dispatch(updateSearchKey(''));
+              dispatch(updateSearchActive(false));
               setCurrentStep(steps[steps.indexOf(currentStep) - 1]);
             }}
             status={campaignData.status}
@@ -121,15 +124,15 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
             actionType={actionType}
             currentStep={currentStep}
             onClick={() => {
-              dispatch(updateSearchKey(''))
-              setCurrentStep(steps[steps.indexOf(currentStep) + 1])
-            }
-
-            }
+              dispatch(updateSearchKey(''));
+              dispatch(updateSearchActive(false));
+              setCurrentStep(steps[steps.indexOf(currentStep) + 1]);
+            }}
             onClickPublish={async (publishedNow: boolean) => {
               await onClickPublish(publishedNow);
               onCloseActionDrawer();
-              dispatch(updateSearchKey(''))
+              dispatch(updateSearchActive(false));
+              dispatch(updateSearchKey(''));
             }}
             onChange={onChange}
           />
