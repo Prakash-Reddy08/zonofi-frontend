@@ -1,7 +1,5 @@
 import { TextInput, TouchableOpacity, View, Image } from 'react-native';
-import {
-  ProductVariantStateData,
-} from '@zonofi/seller-rtk-store';
+import { ProductVariantStateData } from '@zonofi/seller-rtk-store';
 import { colors, globalStyles } from '../../styles';
 import { PNGS, SVGS } from '../../assets';
 import { Text } from '../../common';
@@ -13,6 +11,7 @@ interface ProductListItemProps {
   item: ProductVariantStateData;
   index: number;
   onProductSelectedPress?: (id: number) => void;
+  onPriceChange?: (productVariantId: number, newPrice: number) => void;
   needSelection?: boolean;
   needGrayscale?: boolean;
   isSelected: boolean;
@@ -22,10 +21,18 @@ export const ProductListItem: React.FC<ProductListItemProps> = ({
   item,
   index,
   onProductSelectedPress,
+  onPriceChange,
   needSelection = false,
   needGrayscale = false,
   isSelected,
 }) => {
+  const handlePriceChange = (newPrice: string) => {
+    const price = parseFloat(newPrice);
+    if (onPriceChange && !isNaN(price)) {
+      onPriceChange(Number(item.productVariantId), price);
+    }
+  };
+
   return (
     <View style={[globalStyles.mH16, globalStyles.mB8]}>
       <TouchableOpacity
@@ -202,10 +209,10 @@ export const ProductListItem: React.FC<ProductListItemProps> = ({
                       : colors['lightTheme'].textFive,
                   },
                 ]}
-                onChangeText={(text) => {}}
+                onChangeText={handlePriceChange}
                 value={String(item?.productVariantPrice)}
                 placeholder="000"
-                keyboardType={InputKeyboardType.PHONE}
+                keyboardType={InputKeyboardType.NUMBER}
               />
             </View>
           </View>

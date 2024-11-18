@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import {
   Divider,
@@ -30,6 +30,7 @@ import DocumentPicker from 'react-native-document-picker';
 import { BuyerToSellerStackNavProps } from '../../navigation';
 import { isEmpty, isNull } from 'lodash';
 import ReactNativeBlobUtil from 'react-native-blob-util';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 
 const commonTextStyles = {
   heading: [
@@ -49,12 +50,13 @@ export const UploadProductScreen: React.FC<
   BuyerToSellerStackNavProps<'UploadProductScreen'>
 > = ({ navigation }) => {
   const [mediafile, setMediafile] = useState<MediaFile | null>(null);
+  const scrollViewRef = useRef<KeyboardAwareScrollView>(null);
+
   const [productVariantsData, setProductVariantsData] = useState<
     ProductVariantStateData[]
   >([]);
   const [postBulkProducts, bulkProductsResponse] = useBulkUploadMutation();
   const workspaceDetails = useAppSelector(getWorkspace);
-  console.log('workspaceDetails-=========<>>>', workspaceDetails);
   const handleGoBack = () => {
     if (navigation.canGoBack()) {
       navigation.goBack();
@@ -277,6 +279,20 @@ export const UploadProductScreen: React.FC<
     }
   }, [bulkProductsResponse]);
 
+  const handlePriceChange = (productVariantId: number, newPrice: number) => {
+    setProductVariantsData((prevData) => {
+      return prevData.map((variant) => {
+        if (variant.productVariantId === productVariantId) {
+          return {
+            ...variant,
+            productVariantPrice: newPrice,
+          };
+        }
+        return variant;
+      });
+    });
+  };
+
   return (
     <View
       style={[
@@ -292,62 +308,77 @@ export const UploadProductScreen: React.FC<
       <Divider
         style={[{ backgroundColor: colors['lightTheme'].grey50Opacity }]}
       />
-      <ScrollView contentContainerStyle={[globalStyles.pB80]}>
-        <View style={[globalStyles.p16]}>
-          <Text style={[commonTextStyles.heading]}>
-            {Strings.UPLOAD_PRODUCTS_FROM_FILE}
-          </Text>
-          <Text style={[commonTextStyles.body, globalStyles.mB12]}>
-            {Strings.ACCEPTED_FILE_FORMAT}
-          </Text>
+      <KeyboardAwareScrollView
+        ref={scrollViewRef}
+        keyboardShouldPersistTaps={'handled'}
+        enableOnAndroid={true}
+        showsVerticalScrollIndicator={false}
+        extraScrollHeight={250}
+        enableAutomaticScroll={true}
+      >
+        <ScrollView contentContainerStyle={[globalStyles.pB80]}>
+          <View style={[globalStyles.p16]}>
+            <Text style={[commonTextStyles.heading]}>
+              {Strings.UPLOAD_PRODUCTS_FROM_FILE}
+            </Text>
+            <Text style={[commonTextStyles.body, globalStyles.mB12]}>
+              {Strings.ACCEPTED_FILE_FORMAT}
+            </Text>
 
-          {!isEmpty(mediafile) && !isNull(mediafile) ? (
-            <SelectedCSVViewComponent
-              onCrossPress={() => {
-                setMediafile(null);
-                setProductVariantsData([]);
+            {!isEmpty(mediafile) && !isNull(mediafile) ? (
+              <SelectedCSVViewComponent
+                onCrossPress={() => {
+                  setMediafile(null);
+                  setProductVariantsData([]);
+                }}
+              />
+            ) : (
+              <UploadFileView
+                onUploadFilePress={onUploadFile}
+                title={Strings.UPLOAD_FILE}
+              />
+            )}
+
+            <Text style={[commonTextStyles.heading, globalStyles.mT24]}>
+              {Strings.ADD_NEW_PRODUCT}
+            </Text>
+            <Text style={[commonTextStyles.body]}>
+              {Strings.ENTER_PRODUCT_DETAILS}
+            </Text>
+
+            <AddItemsView
+              onAddItemsViewPress={() => {}}
+              containerStyle={{ ...globalStyles.flexRowAlCenterJcSpaceBetn }}
+              title={Strings.ADD_PRODUCTS}
+              subHeading={Strings.FILL_OUT_INFO}
+              titleStyle={{ color: colors['lightTheme'].secondaryBlack }}
+              iconViewStyle={{
+                ...globalStyles.p4,
+                backgroundColor: colors['lightTheme'].lightIceBlue,
               }}
+              subHeadingStyle={{
+                ...globalStyles.mT4,
+                maxWidth: ACTUAL_WIDTH * 0.65,
+              }}
+              titleViewStyle={{ marginLeft: -20 }}
+              needRightArrow
             />
-          ) : (
-            <UploadFileView
-              onUploadFilePress={onUploadFile}
-              title={Strings.UPLOAD_FILE}
-            />
-          )}
+          </View>
 
-          <Text style={[commonTextStyles.heading, globalStyles.mT24]}>
-            {Strings.ADD_NEW_PRODUCT}
-          </Text>
-          <Text style={[commonTextStyles.body]}>
-            {Strings.ENTER_PRODUCT_DETAILS}
-          </Text>
-
-          <AddItemsView
-            onAddItemsViewPress={() => {}}
-            containerStyle={{ ...globalStyles.flexRowAlCenterJcSpaceBetn }}
-            title={Strings.ADD_PRODUCTS}
-            subHeading={Strings.FILL_OUT_INFO}
-            titleStyle={{ color: colors['lightTheme'].secondaryBlack }}
-            iconViewStyle={{
-              ...globalStyles.p4,
-              backgroundColor: colors['lightTheme'].lightIceBlue,
-            }}
-            subHeadingStyle={{
-              ...globalStyles.mT4,
-              maxWidth: ACTUAL_WIDTH * 0.65,
-            }}
-            titleViewStyle={{ marginLeft: -20 }}
-            needRightArrow
-          />
-        </View>
-        {productVariantsData?.map((item, index) => {
-          return (
-            <View key={index}>
-              <ProductListItem item={item} index={index} isSelected />
-            </View>
-          );
-        })}
-      </ScrollView>
+          {productVariantsData?.map((item, index) => {
+            return (
+              <View key={index}>
+                <ProductListItem
+                  item={item}
+                  index={index}
+                  isSelected
+                  onPriceChange={handlePriceChange}
+                />
+              </View>
+            );
+          })}
+        </ScrollView>
+      </KeyboardAwareScrollView>
 
       <View
         style={[
