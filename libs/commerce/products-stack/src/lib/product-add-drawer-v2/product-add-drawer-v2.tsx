@@ -29,6 +29,7 @@ interface ProductAddDrawerV2Props {
   productDetailsResponseIsLoading: boolean;
   productDetailsDivisionSummary: ProductDivisionSummary | undefined;
   selectedId: number;
+  setIsOpenDeatilsDrawer: (val: boolean) => void;
 }
 
 // Add interface for complete form data
@@ -40,6 +41,7 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
   productDetailsResponse,
   productDetailsResponseIsLoading,
   selectedId,
+  setIsOpenDeatilsDrawer,
 }) => {
   // RTK Queries
   const [createProduct, createProductResponse] =
@@ -201,11 +203,13 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
         productVariant.id = selectedId;
       }
 
-      const divisionCFACodes = formData.cfas?.map((cfa) => ({
-        divisionCode: formData.division,
-        cfaCode: formData.cfaMap[cfa.id],
-        isActive: true,
-      }));
+      const divisionCFACodes =
+        formData.cfaMap &&
+        formData.cfas?.map((cfa) => ({
+          divisionCode: formData.division,
+          cfaCode: cfa.cfaCode,
+          isActive: true,
+        }));
 
       // Create main product payload
       const createBody: CreateProductRequest = {
@@ -219,18 +223,11 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
             packSize: Number(formData?.packSize),
           },
         ],
-        divisionCFACodes: [
-          {
-            divisionCode: formData.division,
-            cfaCode: formData.division,
-            isActive: true,
-            // minOrderQty: 1,
-          },
-        ],
+        divisionCFACodes: divisionCFACodes,
       };
 
       // Create product
-      const response = await createProduct({
+      await createProduct({
         workspaceId: selectedPrincipal?.sellerId,
         //@ts-ignore
         body: createBody,
@@ -240,17 +237,6 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
           console.log(res, 'res');
         });
 
-      // Assign categories if any
-      //   if (formData.categories?.length > 0 && response?.data?.productVariants?.[0]?.productVariantId) {
-      //     await assignCategoriesToProduct({
-      //       workspaceId,
-      //       sellerWorkspaceId: selectedPrincipal.sellerId || workspaceId,
-      //       productVariantIds: [response.data.productVariants[0].productVariantId],
-      //       categoryIds: formData.categories.map(Number),
-      //     }).unwrap();
-      //   }
-
-      // Show success message and close
       dispatch(
         showToast({
           message: 'Product created successfully!',
@@ -284,6 +270,10 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
             : [],
           categoryIds: formData?.categories.map((item) => Number(item)),
         });
+
+      if (isOpenDrawer?.type === 'edit') {
+        setIsOpenDeatilsDrawer(true);
+      }
     }
   }, [createProductResponse?.isSuccess]);
 

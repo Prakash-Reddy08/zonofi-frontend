@@ -57,6 +57,7 @@ interface OtherDetailsProps {
   setFormData: (data: CompleteProductFormData) => void;
   onClose: () => void;
   isEdit: boolean;
+  listDivisionAPIResponse: any;
 }
 
 interface DivisionOption {
@@ -78,11 +79,10 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
   setFormData,
   onClose,
   isEdit,
+  listDivisionAPIResponse,
 }) => {
   // RTK Queries
-  const [listDivisionAPI, listDivisionAPIResponse] = useLazyGetDivisionsQuery();
-  const [listHeadDivisionAPI, listHeadDivisionAPIResponse] =
-    useLazyGetHeadDivisionsQuery();
+
   const [cfaSearchAPI, cfaSearchAPIResponse] = useLazyGetAllLocationsQuery();
 
   // State
@@ -97,12 +97,12 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
 
   // Load data on component mount instead of dropdown open
   useEffect(() => {
-    if (selectedPrincipal?.sellerId) {
-      listHeadDivisionAPI(selectedPrincipal.sellerId);
-      listDivisionAPI({
-        workspaceId: selectedPrincipal.sellerId,
-      });
-    }
+    // if (selectedPrincipal?.sellerId) {
+    //   listHeadDivisionAPI(selectedPrincipal.sellerId);
+    //   listDivisionAPI({
+    //     workspaceId: selectedPrincipal.sellerId,
+    //   });
+    // }
   }, [selectedPrincipal?.sellerId]);
 
   // Remove the onOpenHeadDivisionDropdown handler since we're loading data on mount
@@ -411,7 +411,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
             </div>
           </div>
 
-          {!isEdit && formData.division && (
+          {formData.division && (
             <div className="form-field">
               <label>
                 Select CFAs
@@ -432,7 +432,11 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                     const selectedIds = event.target.value as string[];
                     const selectedCfas = cfaSearchAPIResponse?.data?.cfas
                       ?.filter((cfa) => selectedIds.includes(cfa.id))
-                      .map((cfa) => ({ ...cfa, minOrderQty: 1 }));
+                      .map((cfa) => ({
+                        ...cfa,
+                        minOrderQty: 1,
+                        cfaCode: cfa.fulfillmentLocationCode || '',
+                      }));
 
                     selectedCfas &&
                       setFormData({

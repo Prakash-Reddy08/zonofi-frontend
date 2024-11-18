@@ -2,7 +2,7 @@ interface CFA {
   id: string;
   supplierName: string;
   minOrderQty: number;
-  // ... other CFA properties
+  cfaCode: string;
 }
 
 export interface CompleteProductFormData {

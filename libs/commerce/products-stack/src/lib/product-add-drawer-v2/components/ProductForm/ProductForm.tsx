@@ -4,9 +4,14 @@ import { CategorySelector } from './CategorySelector';
 import { TextInput } from './TextInput';
 import { TextArea } from './TextArea';
 import {
+  getPrincipalWorkspaceDetails,
+  getSelectedPrincipal,
+  getSelectedPrincipalAccount,
   getWorkspaceId,
   Product,
   useAppSelector,
+  useLazyGetDivisionsQuery,
+  useLazyGetHeadDivisionsQuery,
 } from '@zonofi/seller-rtk-store';
 import { OtherDetails } from '../OtherDetails/OtherDetails';
 import './ProductForm.scss';
@@ -40,6 +45,9 @@ export const ProductForm: React.FC<ProductFormProps> = ({
   const [categories, setCategories] = useState<
     Array<{ id: number; name: string }>
   >([]);
+  const [listDivisionAPI, listDivisionAPIResponse] = useLazyGetDivisionsQuery();
+  const [listHeadDivisionAPI, listHeadDivisionAPIResponse] =
+    useLazyGetHeadDivisionsQuery();
   const workspaceId = useAppSelector(getWorkspaceId);
   useEffect(() => {
     // Fetch categories when component mounts
@@ -50,6 +58,17 @@ export const ProductForm: React.FC<ProductFormProps> = ({
       includeProductCount: true,
     });
   }, []);
+
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+
+  useEffect(() => {
+    if (selectedPrincipal?.sellerId) {
+      listHeadDivisionAPI(selectedPrincipal.sellerId);
+      listDivisionAPI({
+        workspaceId: selectedPrincipal.sellerId,
+      });
+    }
+  }, [selectedPrincipal?.sellerId]);
 
   useEffect(() => {
     if (listCategoriesAPIResponse?.data?.individualCategories) {
@@ -218,7 +237,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
               width: '100%',
             }}
           >
-            CFA selection is required if division is selected
+            CFA selection in other details is required if division is selected
           </div>
         )}
         <div
@@ -267,6 +286,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
       setFormData={setFormData}
       onClose={() => setIsOtherDetailsOpen(false)}
       isEdit={isEdit}
+      listDivisionAPIResponse={listDivisionAPIResponse}
     />
   );
 };
