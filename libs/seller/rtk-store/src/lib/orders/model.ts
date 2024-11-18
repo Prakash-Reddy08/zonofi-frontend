@@ -149,6 +149,7 @@ export interface Order {
 
 export interface OrderLine {
   id: number;
+  assets?: Asset[];
   sku: string;
   skuName: string;
   description: string;
