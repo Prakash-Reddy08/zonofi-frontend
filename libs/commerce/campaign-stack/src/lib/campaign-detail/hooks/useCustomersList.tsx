@@ -8,9 +8,12 @@ import {
   useLazyGetCampaignCustomersQuery,
   CampaignCustomer,
   useRemoveCustomerFromCampaignMutation,
+  dispatch,
+  updateSearchKey,
+  getSearchActiveScreen,
 } from '@zonofi/seller-rtk-store';
 import { useCallback, useEffect, useState } from 'react';
-import { debounce } from 'lodash';
+import { debounce, isError } from 'lodash';
 import { useSearchParams } from 'react-router-dom';
 import { CustomSvg, SHARED_SVGS } from '@zonofi/shared';
 import { getFormattedAmount } from '@zonofi/common';
@@ -40,12 +43,13 @@ export const useCustomersList = (props: CustomersListProps) => {
   const [removeCustomerFromCampaign, removeCustomerFromCampaignResponse] =
     useRemoveCustomerFromCampaignMutation();
   const [params] = useSearchParams();
-
+  const activeSearchScreen = useAppSelector(getSearchActiveScreen);
   const campaignId = params?.get('id') || '';
 
-  const getCustomerList = () => {
+  const getCustomerList = (searchKey?: string) => {
     fetchCampaignCustomer({
       id: campaignId,
+      ...(searchKey ? { searchKey } : {}),
       workspaceId: workspace.id,
       pageNo: pageNo,
       pageSize,
@@ -53,36 +57,27 @@ export const useCustomersList = (props: CustomersListProps) => {
     });
   };
 
-  const debounceSearch = useCallback(
-    debounce((searchKey) => {
-      //TODO
-    }, 1000),
-    [searchKey]
-  );
-
   useEffect(() => {
     getCustomerList();
   }, [pageNo, pageSize]);
+
+  useEffect(() => {
+    if (
+      searchKey &&
+      searchKey?.length > 1 &&
+      activeSearchScreen === 'campaignCustomers'
+    ) {
+      getCustomerList(searchKey);
+    } else if (activeSearchScreen === 'campaignCustomers') {
+      getCustomerList();
+    }
+  }, [searchKey]);
 
   useEffect(() => {
     if (removeCustomerFromCampaignResponse?.isSuccess) {
       getCustomerList();
     }
   }, [removeCustomerFromCampaignResponse]);
-
-  useEffect(() => {
-    if (searchKey !== '') {
-      debounceSearch(searchKey);
-    }
-
-    if (searchKey?.length === 0) {
-      getCustomerList();
-    }
-
-    return () => {
-      debounceSearch.cancel();
-    };
-  }, [searchKey]);
 
   const removeCustomer = (customerIds: string[]) => {
     removeCustomerFromCampaign({
@@ -207,15 +202,21 @@ export const useCustomersList = (props: CustomersListProps) => {
     checkboxData
   );
 
+  const handleKeyEnter = () => {};
+
   const customersData = {
     columns,
     pageNo,
     pageSize,
     setPageNo,
     setPageSize,
-    startRecord: campaignCustomersResponse?.data?.data?.startRecord,
-    endRecord: campaignCustomersResponse?.data?.data?.endRecord,
-    totalRecords: campaignCustomersResponse?.data?.data?.totalItems,
+    startRecord: campaignCustomersResponse?.data?.data?.startRecord ?? 1,
+    endRecord: campaignCustomersResponse?.data?.data?.endRecord ?? 20,
+    totalRecords: campaignCustomersResponse?.data?.data?.totalItems ?? 0,
+    isLoading: campaignCustomersResponse?.isLoading,
+    isError: campaignCustomersResponse?.isError,
+    onCancelSearch: () => dispatch(updateSearchKey('')),
+    handleKeyEnter,
     columnData: getTableData(
       campaignCustomersResponse?.data?.data?.customers ?? []
     ),

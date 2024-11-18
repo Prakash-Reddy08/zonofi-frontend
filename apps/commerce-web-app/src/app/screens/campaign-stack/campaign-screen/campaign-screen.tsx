@@ -18,6 +18,7 @@ import { useNavigate } from 'react-router-dom';
 import {
   ListInputItemOptions,
   CampaignActionType,
+  PublishStatus,
 } from '@zonofi/seller-rtk-store';
 export const CampaignScreen: React.FC<{}> = () => {
   const { theme } = useContext(ThemeContext);
@@ -47,7 +48,7 @@ export const CampaignScreen: React.FC<{}> = () => {
           <img
             alt="img"
             src={item?.assets[0]?.source ?? SHARED_SVGS.SampleProductIcon}
-            width={'52px'}
+            width={'78px'}
             height={'52px'}
           />
           <div className="campaign-screen-product-desc">
@@ -102,7 +103,11 @@ export const CampaignScreen: React.FC<{}> = () => {
         <div className="campaign-screen-resend-btn">
           <img
             alt=""
-            src={true ? SHARED_SVGS.CheckIcon : SHARED_SVGS.ResendIcon}
+            src={
+              item?.status === PublishStatus.PUBLISHED
+                ? SHARED_SVGS.RightBlue
+                : SHARED_SVGS.ResendIcon
+            }
             width={'20px'}
             height={'20px'}
           />
@@ -167,6 +172,7 @@ export const CampaignScreen: React.FC<{}> = () => {
           }}
           search={{
             placeholderText: 'Search by Campaign Name',
+            searchActiveScreen: 'campaignScreen',
           }}
           calendar={{
             dateSelectionRange: dateSelectionRange,

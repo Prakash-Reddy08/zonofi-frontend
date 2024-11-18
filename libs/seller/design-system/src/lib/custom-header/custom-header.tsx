@@ -42,6 +42,7 @@ export type HeaderFeatures =
   | 'tabs'
   | 'newTabs'
   | 'search'
+  | 'searchNew'
   | 'filter'
   | 'columns'
   | 'calendar'
@@ -126,6 +127,8 @@ export interface CustomHeaderProps {
     custom?: React.ReactNode;
     searchKeyboardHandler?: boolean;
     searchActiveScreen?: string;
+    width?: number;
+    borderColor?: string;
   };
   middleText?: string;
   share?: JSX.Element;
@@ -616,25 +619,49 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
         },
       }}
     >
-      <View style={styles.left}>
+      <View
+        style={{
+          ...styles.left,
+          ...(search?.width &&
+          isSearchActive &&
+          activeSearchScreen === search.searchActiveScreen
+            ? { justifyContent: 'space-between', alignItems: 'center' }
+            : {}),
+        }}
+      >
         {search &&
         !search.custom &&
         (activeSearchScreen === search.searchActiveScreen ||
           activeSearchScreen === '') &&
         isSearchActive ? (
-          <CustomSearchBar
-            data={search.searchData}
-            handleKeyEnter={search.handleKeyEnter}
-            renderSearchCard={search.renderSearchCard}
-            showSearchCard={search.showSearchCard}
-            viewColor={iconViewColor}
-            placeholderText={search?.placeholderText}
-            key={heading?.text ?? ''}
-            onCancelSearch={search.onCancelSearch}
-            isLoading={search?.isLoading}
-            multipleKeys={search?.multipleKeys}
-            searchKeyboardHandler={search?.searchKeyboardHandler}
-          />
+          <>
+            {search?.width &&
+              left?.map((x, i) => {
+                return customHeading ? (
+                  customHeading
+                ) : (
+                  <React.Fragment key={i}>
+                    {features.find((item) => item.id === x)?.content}
+                  </React.Fragment>
+                );
+              })}
+            <CustomSearchBar
+              data={search.searchData}
+              handleKeyEnter={search.handleKeyEnter}
+              renderSearchCard={search.renderSearchCard}
+              showSearchCard={search.showSearchCard}
+              viewColor={iconViewColor}
+              placeholderText={search?.placeholderText}
+              key={heading?.text ?? ''}
+              onCancelSearch={search.onCancelSearch}
+              isLoading={search?.isLoading}
+              multipleKeys={search?.multipleKeys}
+              searchKeyboardHandler={search?.searchKeyboardHandler}
+              iconSize={iconSize}
+              containerWidth={search?.width}
+              borderColor={search?.borderColor}
+            />
+          </>
         ) : customHeading ? (
           customHeading
         ) : (
