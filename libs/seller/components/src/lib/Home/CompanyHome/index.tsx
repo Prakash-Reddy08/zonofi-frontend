@@ -120,7 +120,7 @@ export const CompanyHome: React.FC = () => {
                     }}
                   >
                     <span
-                    className='company-home-selected-date-label'
+                      className="company-home-selected-date-label"
                       style={theme.fontConfig.bold}
                     >
                       {`${moment(selectedDate?.dateTime.startDate).format(
@@ -177,6 +177,7 @@ export const CompanyHome: React.FC = () => {
                   <DateRangeCalendar
                     closeDialog={() => {
                       popupRef.current?.close();
+                      setOpenDateList(false);
                     }}
                     startDate={selectedDate.dateTime?.startDate}
                     endDate={selectedDate.dateTime?.endDate}

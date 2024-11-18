@@ -1,22 +1,47 @@
 .details-tab {
-  .handle-scroll{
-    max-height: 660px;
-  overflow-x: scroll;
+  position: relative;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  
+  .handle-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 0 16px;
+    padding-bottom: 250px;
   }
- 
+
+  .edit-button-container {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: white;
+    padding: 16px;
+    border-top: 1px solid #ccc;
+    z-index: 10;
+  }
+
   section {
     margin-bottom: 24px;
 
     h3 {
       font-size: 14px;
+      font-weight: 400;
+      color: #8c8c8c;
+      margin: 0 0 8px 0;
+    }
+
+    .section-heading {
+      font-size: 14px;
       font-weight: 600;
-      color: #111827;
+      color: #000000;
       margin: 0 0 8px 0;
     }
 
     p {
       font-size: 14px;
-      color: #4b5563;
+      color: #000000;
       line-height: 1.5;
       margin: 0;
     }
@@ -26,7 +51,7 @@
     margin: 2rem 0;
     border: none;  
     height: 1px;  
-    background-color: #ccc;
+    background-color: #f0f0f0;
   }
 
   .pricing-grid,
