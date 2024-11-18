@@ -13,7 +13,12 @@ import {
   WarningModal,
 } from '@zonofi/shared';
 import { SHARED_SVGS } from '@zonofi/shared';
-import { CampaignActionType, PublishStatus } from '@zonofi/seller-rtk-store';
+import {
+  CampaignActionType,
+  PublishStatus,
+  dispatch,
+  updateSearchKey,
+} from '@zonofi/seller-rtk-store';
 import { ImageUploadModalContent } from './views';
 
 interface CreateCampaignDrawerProps {
@@ -91,13 +96,17 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
       >
         <div className="create-campaign-drawer">
           <CampaignHeader
-            onClose={() => setWarningModal(true)}
+            onClose={() => {
+              dispatch(updateSearchKey(''));
+              setWarningModal(true);
+            }}
             currentStep={currentStep}
             steps={steps}
             actionType={actionType}
-            onClick={() =>
-              setCurrentStep(steps[steps.indexOf(currentStep) - 1])
-            }
+            onClick={() => {
+              dispatch(updateSearchKey(''));
+              setCurrentStep(steps[steps.indexOf(currentStep) - 1]);
+            }}
             status={campaignData.status}
           />
           <Campaign
