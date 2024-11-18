@@ -76,6 +76,8 @@ export const ProductForm: React.FC<ProductFormProps> = ({
     });
   };
 
+  const showCFAError = formData.division && formData.cfas?.length === 0;
+
   if (isLoadingProduct) {
     return <div>Loading...</div>;
   }
@@ -205,6 +207,20 @@ export const ProductForm: React.FC<ProductFormProps> = ({
           </button>
         </div>
         <div style={{ height: '200px' }} />
+        {showCFAError && (
+          <div
+            style={{
+              color: '#DD360C',
+              textAlign: 'center',
+              padding: '0.5rem',
+              position: 'absolute',
+              bottom: '80px',
+              width: '100%',
+            }}
+          >
+            CFA selection is required if division is selected
+          </div>
+        )}
         <div
           className="form-actions"
           style={{

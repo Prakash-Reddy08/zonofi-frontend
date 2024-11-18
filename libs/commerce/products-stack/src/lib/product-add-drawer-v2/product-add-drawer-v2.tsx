@@ -95,7 +95,7 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
   });
 
   React.useEffect(() => {
-    return () => {
+    if (!isOpenDrawer?.open) {
       setFormData({
         // Basic details
         title: '',
@@ -138,10 +138,25 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
         netWeight: '',
         volume: '',
       });
-    };
-  }, []);
+    }
+  }, [isOpenDrawer]);
 
   const handleCreateProduct = async (formData: CompleteProductFormData) => {
+    const isCFAError = formData.division && formData.cfas?.length === 0;
+
+    // Return early if there's a CFA error
+    if (isCFAError) {
+      dispatch(
+        showToast({
+          message: 'Please select at least one CFA when division is selected',
+          type: ErrorVariants.DANGER,
+          canDisplay: true,
+          responseStatus: 'Error',
+        })
+      );
+      return;
+    }
+
     try {
       // Create product variant with all fields
       const productVariant = {

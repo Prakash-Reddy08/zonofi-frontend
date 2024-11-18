@@ -411,14 +411,24 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
             </div>
           </div>
 
-          {!isEdit && (
+          {!isEdit && formData.division && (
             <div className="form-field">
-              <label>Select CFAs</label>
-              <FormControl fullWidth>
+              <label>
+                Select CFAs
+                <span style={{ color: '#DD360C', marginLeft: '2px' }}>*</span>
+              </label>
+              <FormControl
+                fullWidth
+                error={
+                  formData.division &&
+                  (!formData.cfas || formData.cfas.length === 0)
+                }
+              >
                 <Select
                   multiple
                   value={formData.cfas?.map((cfa) => cfa.id) || []}
                   onChange={(event) => {
+                    event.stopPropagation();
                     const selectedIds = event.target.value as string[];
                     const selectedCfas = cfaSearchAPIResponse?.data?.cfas
                       ?.filter((cfa) => selectedIds.includes(cfa.id))
@@ -540,6 +550,19 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                       </MenuItem>
                     )}
                 </Select>
+                {formData.division &&
+                  (!formData.cfas || formData.cfas.length === 0) && (
+                    <div
+                      style={{
+                        color: '#DD360C',
+                        fontSize: '12px',
+                        marginTop: '4px',
+                        fontFamily: 'Segoe-UI',
+                      }}
+                    >
+                      Please select at least one CFA
+                    </div>
+                  )}
               </FormControl>
             </div>
           )}
