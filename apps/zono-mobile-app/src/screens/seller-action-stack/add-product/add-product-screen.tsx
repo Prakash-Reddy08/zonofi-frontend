@@ -1,9 +1,7 @@
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import {
-  ACTUAL_WIDTH,
   AddProductScreenEnum,
   colors,
-  CustomerCFAsDivisionSelectionModal,
   globalStyles,
   Strings,
   TopHeader,
@@ -23,13 +21,9 @@ import { ProductPreviewSection } from './product-preview-section';
 import { CategorySelectionModal } from './category-selection-modal';
 import { OtherDetailsSection } from './other-details-section';
 import { BackHandler } from 'react-native';
-import {
-  dispatch,
-  DivisionDaum,
-  updateSelectedCfaWithDivisions,
-} from '@zonofi/seller-rtk-store';
 import { ImageActionModal } from './image-action-modal';
 import { HeadDivisionSelectionModal } from './head-division-selection-modal';
+import { CfaSelectionModal } from './cfa-selection-modal';
 
 export const AddProductScreen: React.FC<
   SellerActionStackNavProps<'AddProductScreen'>
@@ -38,7 +32,7 @@ export const AddProductScreen: React.FC<
 
   const addProductModalRef = React.useRef<BottomSheetModal>(null);
   const categorySelectionModalRef = React.useRef<BottomSheetModal>(null);
-  const customerCFAsSelectionModalRef = React.useRef<BottomSheetModal>(null);
+  const cfaSelectionModal = React.useRef<BottomSheetModal>(null);
   const divisionSelectModalRef = React.useRef<BottomSheetModal>(null);
   const imageActionModalRef = React.useRef<BottomSheetModal>(null);
 
@@ -50,7 +44,7 @@ export const AddProductScreen: React.FC<
   }, []);
 
   const onOpenCfaAssignModal = React.useCallback(() => {
-    customerCFAsSelectionModalRef.current?.present();
+    cfaSelectionModal.current?.present();
   }, []);
   const onOpenDivisionSelectModal = React.useCallback(() => {
     divisionSelectModalRef.current?.present();
@@ -153,35 +147,11 @@ export const AddProductScreen: React.FC<
         </ScrollView>
         <Footer onUpdateCurrentScreen={onUpdateCurrentScreen} />
       </View>
+
+      {/* modals */}
       <AddProductMediaModal ref={addProductModalRef} />
       <CategorySelectionModal ref={categorySelectionModalRef} />
-      <CustomerCFAsDivisionSelectionModal
-        ref={customerCFAsSelectionModalRef}
-        onBackdropPress={() => customerCFAsSelectionModalRef.current?.close()}
-        onClose={() => customerCFAsSelectionModalRef.current?.close()}
-        onPreviewButtonPress={(selectedItems) => {
-          const modifiedPayload = selectedItems.map(
-            (item: {
-              id: string;
-              supplierName: string;
-              fulfillmentLocationCode: string;
-              divisionData: DivisionDaum[];
-            }) => ({
-              id: item.id,
-              name: item?.supplierName,
-              cfaCode: item?.fulfillmentLocationCode,
-              divisions: [],
-            })
-          );
-          customerCFAsSelectionModalRef.current?.close();
-          dispatch(
-            updateSelectedCfaWithDivisions({
-              type: 'batch',
-              cfaList: modifiedPayload,
-            })
-          );
-        }}
-      />
+      <CfaSelectionModal ref={cfaSelectionModal} />
       <ImageActionModal
         ref={imageActionModalRef}
         imageId={selecteImgId!}
