@@ -81,7 +81,7 @@ export const ThreadsSidePanelHeader: React.FC = () => {
 
   const invite_url = `https://api.whatsapp.com/send/?phone=${encodeURIComponent(
     wapp_platform_number || ''
-  )}&text=hi`;
+  )}&text=hi `;
 
   const onClick = () => {
     dispatch(openZoeyDrawer());
