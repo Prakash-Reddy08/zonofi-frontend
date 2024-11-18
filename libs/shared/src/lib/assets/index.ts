@@ -277,7 +277,8 @@ import { ReactComponent as ProductIcon } from './svgs/product-icon.svg';
 import { ReactComponent as GraphIcon } from './svgs/graph.svg';
 import { ReactComponent as RightIcon} from './svgs/right-blue.svg';
 import PlusOutline from './svgs/plus-outline.svg';
-import InfoNew from './svgs/info-icon-new.svg'
+import InfoNew from './svgs/info-icon-new.svg';
+import NoResults from './svgs/no-results.svg';
 
 export const SHARED_PNGS = {
   DefaultSize: DefaultSize,
@@ -556,5 +557,6 @@ export const SHARED_SVGS = {
   GraphIcon,
   PlusOutline,
   InfoNew,
-  RightIcon
+  RightIcon,
+  NoResults
 };

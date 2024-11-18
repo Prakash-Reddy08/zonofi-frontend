@@ -89,19 +89,11 @@ export const CampaignDetail = () => {
             selectedTab={selectedTab}
             setSelectedTab={setSelectedTab}
             tabs={tabs}
-            startRecord={customersData?.startRecord ?? 1}
-            endRecord={customersData?.endRecord ?? 20}
-            totalRecords={customersData?.totalRecords ?? 0}
+            {...customersData}
             onAddCustomers={() => {
               setActionType(CampaignActionType.CUSTOMER_EDIT);
               setOpenCampaignDrawer(true);
             }}
-            columns={customersData?.columns}
-            pageNo={customersData?.pageNo}
-            pageSize={customersData?.pageSize}
-            setPageNo={customersData?.setPageNo}
-            setPageSize={customersData?.setPageSize}
-            columnData={customersData?.columnData}
           />
         )}
 
@@ -114,15 +106,7 @@ export const CampaignDetail = () => {
               setActionType(CampaignActionType.PRODUCT_EDIT);
               setOpenCampaignDrawer(true);
             }}
-            startRecord={productsdata?.startRecord ?? 1}
-            endRecord={productsdata?.endRecord ?? 20}
-            totalRecords={productsdata?.totalRecords ?? 0}
-            columns={productsdata?.columns}
-            pageNo={productsdata?.pageNo}
-            pageSize={productsdata?.pageSize}
-            setPageNo={productsdata?.setPageNo}
-            setPageSize={productsdata?.setPageSize}
-            columnData={productsdata?.columnData}
+            {...productsdata}
           />
         )}
       </div>

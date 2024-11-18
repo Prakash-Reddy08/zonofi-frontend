@@ -11,6 +11,9 @@ import {
   CategoryFilterItem,
   ProductVariants,
   useRemoveProductFromCampaignMutation,
+  dispatch,
+  updateSearchKey,
+  getSearchActiveScreen,
 } from '@zonofi/seller-rtk-store';
 import { useCallback, useEffect, useState } from 'react';
 import { debounce, remove } from 'lodash';
@@ -56,12 +59,13 @@ export const useProductsList = (props: ProductsListProps) => {
   const [selectedCategoryId, setSelectedCategoryId] = useState<number>();
   const [removeProductFromCampaign, removeProductFromCampaignResponse] =
     useRemoveProductFromCampaignMutation();
+  const activeSearchScreen = useAppSelector(getSearchActiveScreen);
 
   const campaignId = params?.get('id') || '';
-  const getProductList = () => {
+  const getProductList = (searchKey?: string) => {
     fetchCampaignProduct({
       campaignId,
-      ...(searchKey && searchKey?.length > 1 ? { searchKey } : {}),
+      ...(searchKey ? { searchKey } : {}),
       workspaceId: workspace.id,
       pageNo: pageNo,
       pageSize,
@@ -87,29 +91,20 @@ export const useProductsList = (props: ProductsListProps) => {
     }
   }, [campaignProductsResponse]);
 
-  const debounceSearch = useCallback(
-    debounce((searchKey) => {
-      //TODO
-    }, 1000),
-    [searchKey]
-  );
-
   useEffect(() => {
     getProductList();
   }, [pageNo, pageSize]);
 
   useEffect(() => {
-    if (searchKey !== '') {
-      debounceSearch(searchKey);
-    }
-
-    if (searchKey?.length === 0) {
+    if (
+      searchKey &&
+      searchKey?.length > 1 &&
+      activeSearchScreen === 'campaignProducts'
+    ) {
+      getProductList(searchKey);
+    } else if (activeSearchScreen === 'campaignProducts') {
       getProductList();
     }
-
-    return () => {
-      debounceSearch.cancel();
-    };
   }, [searchKey]);
 
   useEffect(() => {
@@ -515,6 +510,7 @@ export const useProductsList = (props: ProductsListProps) => {
     () => {},
     checkboxData
   );
+  const handleKeyEnter = () => {};
 
   const productsdata = {
     columns,
@@ -522,12 +518,16 @@ export const useProductsList = (props: ProductsListProps) => {
     pageSize,
     setPageNo,
     setPageSize,
-    startRecord: campaignProductsResponse?.data?.data?.startRecord,
-    endRecord: campaignProductsResponse?.data?.data?.endRecord,
-    totalRecords:  campaignProductsResponse?.data?.data?.total,
+    startRecord: campaignProductsResponse?.data?.data?.startRecord ?? 1,
+    endRecord: campaignProductsResponse?.data?.data?.endRecord ?? 20,
+    totalRecords: campaignProductsResponse?.data?.data?.total ?? 0,
     columnData: getTableData(
       campaignProductsResponse?.data?.data?.products ?? []
     ),
+    isLoading: campaignProductsResponse?.isLoading,
+    isError: campaignProductsResponse?.isError,
+    onCancelSearch: () => dispatch(updateSearchKey('')),
+    handleKeyEnter,
     productIds: campaignProductsResponse?.data?.data?.products?.map((x) =>
       x?.productVariants?.[0]?.id?.toString()
     ),
