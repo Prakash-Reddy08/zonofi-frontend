@@ -309,6 +309,7 @@ const CFAsTab: React.FC<{
                   <span
                     onClick={() => handleCfaSelect(option.value)}
                     className="cfa-add-button"
+                    style={{ cursor: 'pointer' }}
                   >
                     + Add
                   </span>
