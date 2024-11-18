@@ -263,8 +263,8 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
         assignCategoriesToProduct({
           workspaceId,
           sellerWorkspaceId: selectedPrincipal.sellerId || workspaceId,
-          productVariantIds: createProductResponse?.data?.product
-            ? [createProductResponse?.data?.product]
+          productVariantIds: createProductResponse?.data?.productVariantId
+            ? [createProductResponse?.data?.productVariantId]
             : [],
           categoryIds: formData?.categories.map((item) => Number(item)),
         });
@@ -413,7 +413,7 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
         isLoading={createProductResponse.isLoading}
         onCancel={() => {
           onCloseAddProductDrawer(false);
-          setIsOpenDeatilsDrawer(true);
+          isOpenDrawer?.type === 'edit' && setIsOpenDeatilsDrawer(true);
         }}
         existingProduct={productDetailsResponse?.[0]}
         isLoadingProduct={productDetailsResponseIsLoading}
