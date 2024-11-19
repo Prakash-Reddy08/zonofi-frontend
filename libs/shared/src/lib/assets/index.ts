@@ -155,7 +155,7 @@ import offer from './svgs/offer.svg';
 import Special from './svgs/Special.svg';
 import Folder from './svgs/folder.svg';
 import NoProducts from './svgs/NoProducts.svg';
-import CheckSvg from './svgs/Check.svg';
+import CheckSvg from './svgs/check.svg';
 import ZotokLogo from './svgs/ZoTok_Logo.svg';
 import ZotokCircle from './svgs/ZotokCircle.svg';
 import PlusIcon from './svgs/plusIcon.svg';
@@ -567,5 +567,5 @@ export const SHARED_SVGS = {
   DefaultProduct,
   NoResults,
   DownArrow,
-  ArrowUpNew
+  ArrowUpNew,
 };
