@@ -2,6 +2,7 @@ import { BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
 import {
   AddCustomerHeader,
   BottomSheetModalWrapper,
+  CFAWithMOQ,
   colors,
   globalStyles,
   GradientButton,
@@ -13,6 +14,7 @@ import React from 'react';
 import { FlatList, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AssignCfaItem } from './assigned-cfa-item';
+import { getSearchKey, useAppSelector } from '@zonofi/seller-rtk-store';
 
 interface CfaSelectionModalProps {}
 
@@ -24,9 +26,10 @@ export const CfaSelectionModal = React.forwardRef<
   const statusBarHeight = insets.top;
   const activeOffsetY = [-300, 300];
   const snapPoints = React.useMemo(() => ['90%'], []);
+  const searchKey = useAppSelector(getSearchKey);
   const { cfaWithMOQ, selectedCfaWithMOQ, setSelectedCfaWithMOQ } =
     useAddProductContext();
-
+  const [searchData, setSearchData] = React.useState<CFAWithMOQ[]>(cfaWithMOQ);
   const onClose = () => {
     ref?.current?.dismiss();
   };
@@ -66,6 +69,17 @@ export const CfaSelectionModal = React.forwardRef<
     );
   }, []);
 
+  React.useEffect(() => {
+    if (searchKey) {
+      const searchDataTemp = cfaWithMOQ.filter((cfa) =>
+        cfa.name.toLowerCase().includes(searchKey.toLowerCase())
+      );
+      setSearchData(searchDataTemp);
+    } else {
+      setSearchData(cfaWithMOQ);
+    }
+  }, [cfaWithMOQ]);
+
   return (
     <BottomSheetModalWrapper
       ref={ref}
@@ -103,7 +117,7 @@ export const CfaSelectionModal = React.forwardRef<
 
           <FlatList
             extraData={selectedCfaWithMOQ}
-            data={cfaWithMOQ}
+            data={searchData}
             renderItem={({ item, index }) => (
               <AssignCfaItem
                 key={index}
