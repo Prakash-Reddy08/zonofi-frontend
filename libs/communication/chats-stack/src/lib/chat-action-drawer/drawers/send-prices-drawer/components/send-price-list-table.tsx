@@ -8,6 +8,7 @@ import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
   AllInclusiveTable,
   colors,
+  ProductTitleWithImageCommon,
   TableSkeleton,
   ThemeContext,
 } from '@zonofi/shared';
@@ -55,7 +56,7 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
     },
     productTitle: {
       name: 'Product Title',
-      field: 'checkboxNavigate',
+      field: 'component ',
     },
     newPrice: {
       name: 'Price',
@@ -119,16 +120,33 @@ export default function SendPriceListTable(props: SendPriceListTableProps) {
   };
 
   const getData = () => {
+    console.log(addedPriceListItems, 'i am the addedPriceListItems');
     const data = [];
     const currentItems: PriceListItemForPayload[] = addedPriceListItems;
     for (let i = 0; i < currentItems.length; i++) {
+      console.log(currentItems[i], 'i am the currentItems');
       data.push({
         sNo: getString((i + 1).toString(), '12px'),
         productVariantId: currentItems[i].productVariantId,
-        productTitle: {
-          title: getString(currentItems[i].name, '12px'),
-          image: null,
-        },
+        productTitle: (
+          <ProductTitleWithImageCommon
+            product={{
+              name: currentItems[i].name,
+              sku: currentItems[i].sku,
+              categories: currentItems[i].categories,
+              redirectUrl: currentItems[i].assets?.[0]?.redirectUrl,
+              // price: currentItems[i].pts,
+              // id: currentItems[i].productVariantId,
+              // assets: currentItems[i].assets || [],
+              // minOrderQty: 1,
+            }}
+            onClick={() => null}
+          />
+        ),
+        // {
+        //   title: getString(currentItems[i].name, '12px'),
+        //   image: null,
+        // },
         price: getString(getFormattedAmount(currentItems[i].pts)),
         newPrice: (
           <div

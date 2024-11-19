@@ -270,6 +270,7 @@ const CFAsTab: React.FC<{
                 ...params.InputProps,
                 sx: { borderRadius: '10px' },
               }}
+              onChange={(event) => handleCfaSearch(event.target.value)}
             />
           )}
           renderOption={(props, option) => (

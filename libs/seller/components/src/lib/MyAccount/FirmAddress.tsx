@@ -1,4 +1,4 @@
-import React, { useContext } from 'react';
+import React, { useContext, useState } from 'react';
 import {
   Workspace,
   getUserData,
@@ -12,6 +12,8 @@ import { fontConfig, ThemeContext } from '@zonofi/shared';
 import { FirmDetailsConstants, stateOptions } from './constants';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { Effects } from './TimeZoneAndHierarchyDetails';
+import { ZoInputText } from '@zonofi/zo-components';
+import { ZoSelect } from '@zonofi/zo-components';
 
 export interface FirmDetails_ {
   gstin: string;
@@ -73,6 +75,7 @@ export const FirmAddress: React.FC<FirmAddressProps> = ({
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const user = useAppSelector(getUserData);
+  const [isFocused, setIsFocused] = useState(false);
 
   const placeHolderColor = user?.workspaceRoles?.includes('adm')
     ? theme.input.placeHolder
@@ -82,21 +85,35 @@ export const FirmAddress: React.FC<FirmAddressProps> = ({
     : '#BFC0C2';
   const isDisabled = !user?.workspaceRoles?.includes('adm');
 
+  // const stateOptions = [
+  //   { id: '1', name: 'Andhra Pradesh' },
+  //   { id: '2', name: 'Maharashtra' },
+  //   { id: '3', name: 'Telangana' },
+  //   // Other states
+  // ];
+
   return (
     <View>
       <Text
         style={{
-          fontSize: 16,
+          fontSize: 20,
           color: theme.enableEdit ? theme.input.label : '#808285',
-          fontFamily: theme.fontConfig.semiBold.fontFamily,
-          marginVertical: 26,
+          fontFamily: theme.fontConfig.regular.fontFamily,
+          marginBottom: 24,
         }}
       >
         {FirmDetailsConstants.ADDRESS_DETAILS}
       </Text>
-      <View style={styles.container2}>
-        <View style={{ flexDirection: 'column', minHeight: 76, maxHeight: 76 }}>
-          <FloatingTextInput
+      {/* <View style={styles.container2}> */}
+      <View style={{
+        flexDirection: 'row',
+        width: '100%',
+        flexWrap: 'wrap',
+        marginBottom: 20,
+        gap: 16,
+      }}>
+        <View style={{ flexDirection: 'column', width: '50%', maxWidth: 400 }}>
+          {/* <FloatingTextInput
             containerStyle={[
               styles.inputContainerStyle,
               { borderColor: theme.input.border, marginBottom: 0 },
@@ -127,14 +144,40 @@ export const FirmAddress: React.FC<FirmAddressProps> = ({
                 },
               });
             }}
+          /> */}
+          <ZoInputText
+            name="address"
+            title="Address"
+            value={firmDetails?.physicalAddress?.formatted}
+            disabled={isDisabled}
+            required={true}
+            onFocus={() => setIsFocused(true)} // Highlight on focus
+            onBlur={() => setIsFocused(false)} // Remove highlight on blur
+            inputFieldProps={{
+              onChange: (e) => {
+                const newValue = e.target.value;
+                setIsSaveActive(true);
+                setAddressErrorMsg({
+                  ...addressErrorMsg,
+                  address: { isShow: false, msg: '' },
+                });
+                setFirmDetails({
+                  ...firmDetails,
+                  physicalAddress: {
+                    ...firmDetails.physicalAddress,
+                    formatted: newValue,
+                  },
+                });
+              },
+            }}
           />
           <ErrorMessage
             message={addressErrorMsg?.address.msg}
             isShow={addressErrorMsg?.address.isShow}
           />
         </View>
-        <View style={{ flexDirection: 'column' }}>
-          <FloatingTextInput
+        <View style={{ flexDirection: 'column', width: '50%', maxWidth: 400 }}>
+          {/* <FloatingTextInput
             maxLength={6}
             containerStyle={[
               styles.inputContainerStyle,
@@ -175,14 +218,44 @@ export const FirmAddress: React.FC<FirmAddressProps> = ({
                 },
               });
             }}
+          /> */}
+          <ZoInputText
+            name="pincode"
+            title="Pincode"
+            value={firmDetails?.physicalAddress?.postcode}
+            disabled={isDisabled}
+            required={true}
+            onFocus={() => setIsFocused(true)} // Highlight on focus
+            onBlur={() => setIsFocused(false)} // Remove highlight on blur
+            inputFieldProps={{
+              onChange: (e) => {
+                let newValue = e.target.value.replace(/\D/g, ''); // Removes non-numeric characters
+                if (newValue.length > 6) {
+                  newValue = newValue.slice(0, 6); // Limits to 6 digits
+                }
+                setIsSaveActive(true);
+                setAddressErrorMsg({
+                  ...addressErrorMsg,
+                  pincode: { isShow: false, msg: '' },
+                });
+                setFirmDetails({
+                  ...firmDetails,
+                  physicalAddress: {
+                    ...firmDetails.physicalAddress,
+                    postcode: newValue,
+                  },
+                });
+              },
+            }}
+
           />
           <ErrorMessage
             message={addressErrorMsg?.pincode.msg}
             isShow={addressErrorMsg?.pincode.isShow}
           />
         </View>
-        <View style={{ flexDirection: 'column' }}>
-          <FloatingTextInput
+        <View style={{ flexDirection: 'column', width: '50%', maxWidth: 400 }}>
+          {/* <FloatingTextInput
             containerStyle={[
               styles.inputContainerStyle,
               {
@@ -217,6 +290,32 @@ export const FirmAddress: React.FC<FirmAddressProps> = ({
                 },
               });
             }}
+          /> */}
+          <ZoInputText
+            name="city"
+            title="City"
+            value={firmDetails?.physicalAddress?.city}
+            disabled={isDisabled}
+            required={true}
+            onFocus={() => setIsFocused(true)} // Highlight on focus
+            onBlur={() => setIsFocused(false)} // Remove highlight on blur
+            inputFieldProps={{
+              onChange: (e) => {
+                let newValue = e.target.value.replace(/[^a-zA-Z\s]/g, ''); // Allows only letters and spaces
+                setIsSaveActive(true);
+                setAddressErrorMsg({
+                  ...addressErrorMsg,
+                  city: { isShow: false, msg: '' },
+                });
+                setFirmDetails({
+                  ...firmDetails,
+                  physicalAddress: {
+                    ...firmDetails.physicalAddress,
+                    city: newValue,
+                  },
+                });
+              },
+            }}
           />
           <ErrorMessage
             message={addressErrorMsg?.city.msg}
@@ -228,13 +327,15 @@ export const FirmAddress: React.FC<FirmAddressProps> = ({
           // @ts-ignore
           style={{
             flexDirection: 'row',
-            width: '400rem',
+            // width: '400rem',
+            width: '100%',
+            gap: 16,
             marginBottom: 10,
             marginTop: screenWidth <= 1010 ? 10 : undefined,
           }}
         >
-          <View style={{ flexDirection: 'column' }}>
-            <SelectDropDown
+          <View style={{ flexDirection: 'column', width: '50%', maxWidth: 400 }}>
+            {/* <SelectDropDown
               data={stateOptions}
               title="State*"
               showDropdown={showState}
@@ -274,12 +375,48 @@ export const FirmAddress: React.FC<FirmAddressProps> = ({
                 });
               }}
             />
+
+            <ErrorMessage
+              message={addressErrorMsg?.state.msg}
+              isShow={addressErrorMsg?.state.isShow}
+            /> */}
+            <ZoSelect
+              title="State"
+              value={firmDetails?.physicalAddress?.state || ""}
+              onSelectValue={(selected) => {
+                setIsSaveActive(true);
+                setAddressErrorMsg({
+                  ...addressErrorMsg,
+                  state: { isShow: false, msg: '' },
+                });
+                setFirmDetails({
+                  ...firmDetails,
+                  physicalAddress: {
+                    ...firmDetails.physicalAddress,
+                    state: selected,
+                  },
+                });
+              }}
+              disabled={isDisabled}
+              placeholder="Select State"
+              required={true}
+              options={stateOptions?.map((i) => {
+                return {
+                  value: i,
+                  label: i
+                }
+              })} // Assuming stateOptions is an array of options
+              singleSelect={true} // Enabling single select mode
+              showAvatar={false}
+            />
             <ErrorMessage
               message={addressErrorMsg?.state.msg}
               isShow={addressErrorMsg?.state.isShow}
             />
+
           </View>
-          <FloatingTextInput
+          <View style={{ flexDirection: 'column', width: '50%', maxWidth: 400 }}>
+            {/* <FloatingTextInput
             containerStyle={[
               styles.inputContainerStyle,
               { borderColor: theme.input.border, maxWidth: 192.5 },
@@ -301,7 +438,20 @@ export const FirmAddress: React.FC<FirmAddressProps> = ({
               workspaceData?.address?.country ??
               'India'
             }
-          />
+          /> */}
+            <ZoInputText
+              name="country"
+              title="Country"
+              onFocus={() => setIsFocused(true)} // Highlight on focus
+              onBlur={() => setIsFocused(false)} // Remove highlight on blur
+              disabled={true}
+              value={
+                workspaceData?.businessDetails?.physicalAddress?.country ??
+                workspaceData?.address?.country ??
+                'India'
+              }
+            />
+          </View>
         </View>
       </View>
     </View>

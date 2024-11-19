@@ -13,7 +13,7 @@ export enum CampaignActionType {
   'PRODUCT_EDIT' = 'Product Edit',
 }
 
-export enum MessageStatus {
+export enum CampaignMessageStatus {
   IMPRESSIONS = 'IMPRESSIONS',
   SUCCESS = 'SUCCESS',
   ORDERED = 'ORDERED',
@@ -297,6 +297,7 @@ export interface CampaignCustomersRequest {
   pageNo: number;
   pageSize: number;
   searchKey?: string;
+  status?: string;
   sellerWorkspaceId: string;
 }
 

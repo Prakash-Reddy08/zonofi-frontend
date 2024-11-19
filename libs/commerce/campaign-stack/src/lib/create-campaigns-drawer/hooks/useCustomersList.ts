@@ -191,9 +191,9 @@ export const useCustomersList = (props: CustomersListHookProps) => {
     buildData();
   }, [pageNo, pageSize, Object.keys(appliedFilters)?.length && appliedFilters]);
 
-  const getStatus = (status: string) => {
+  const getStatus = (status: number | undefined) => {
     switch (status) {
-      case 'N':
+      case 0:
         return {
           text: 'Locked',
           bgColor: '#fdf3ec',

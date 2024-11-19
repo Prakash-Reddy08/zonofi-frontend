@@ -11,6 +11,11 @@ import {
   dispatch,
   updateSearchKey,
   getSearchActiveScreen,
+  CampaignMessageStatus,
+  ListInputItemOptions,
+  StringInputItemOptions,
+  getAppliedFilters,
+  getSelectedFilterIds,
 } from '@zonofi/seller-rtk-store';
 import { useCallback, useEffect, useState } from 'react';
 import { debounce, isError } from 'lodash';
@@ -45,21 +50,102 @@ export const useCustomersList = (props: CustomersListProps) => {
   const [params] = useSearchParams();
   const activeSearchScreen = useAppSelector(getSearchActiveScreen);
   const campaignId = params?.get('id') || '';
+  const [filterTab, setFilterTab] = useState(0);
+  const appliedFilters = useAppSelector(getAppliedFilters);
+  const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
 
   const getCustomerList = (searchKey?: string) => {
+    const status = getSelectedIds(ListInputItemOptions.messageStatus)?.join(
+      ','
+    );
+    const Status = getSelectedIds(ListInputItemOptions.messageStatus)[0];
     fetchCampaignCustomer({
       id: campaignId,
       ...(searchKey ? { searchKey } : {}),
       workspaceId: workspace.id,
       pageNo: pageNo,
       pageSize,
+      ...(Status ? { status } : {}),
       sellerWorkspaceId: workspace.id,
     });
   };
 
+  const customerCode =
+    appliedFilters?.stringInputItem &&
+    appliedFilters?.stringInputItem[StringInputItemOptions.customerCode];
+
+  const listInputItems = [
+    {
+      key: ListInputItemOptions.messageStatus,
+      showDropdown: false,
+      expanded: true,
+      multiSelection: true,
+      textWithImage: true,
+      options: [
+        {
+          id: CampaignMessageStatus.IMPRESSIONS,
+          text: 'Impressions',
+          imgUrl: SHARED_SVGS.ViewIcon,
+        },
+        {
+          id: CampaignMessageStatus.ENGAGED,
+          text: 'Engaged',
+          imgUrl: SHARED_SVGS.Click,
+        },
+        {
+          id: CampaignMessageStatus.ORDERED,
+          text: 'Ordered',
+          imgUrl: SHARED_SVGS.OrderIcon_,
+        },
+      ],
+      secondaryOptionsHeader: 'SENT',
+      secondaryOptions: [
+        {
+          id: CampaignMessageStatus.SUCCESS,
+          text: 'Success',
+          imgUrl: SHARED_SVGS.RightBlue,
+        },
+        {
+          id: CampaignMessageStatus.NUMBER_ERROR,
+          text: 'Number error',
+          imgUrl: SHARED_SVGS.ErrorIcon,
+        },
+        {
+          id: CampaignMessageStatus.SETUP_ERROR,
+          text: 'Setup error',
+          imgUrl: SHARED_SVGS.ErrorIcon,
+        },
+        {
+          id: CampaignMessageStatus.RATE_LIMIT_HIT,
+          text: 'Rate limit hit',
+          imgUrl: SHARED_SVGS.ErrorIcon,
+        },
+      ],
+    },
+  ];
+
+  const textInputsItems = [
+    {
+      key: StringInputItemOptions.customerCode,
+      label: 'Customer Code',
+      placeholderText: 'Enter series',
+    },
+    // {
+    //   key: StringInputItemOptions.sellerName,
+    //   label: 'Customer Name',
+    //   placeholderText: 'Enter Firm',
+    // },
+  ];
+
   useEffect(() => {
     getCustomerList();
-  }, [pageNo, pageSize]);
+  }, [pageNo, pageSize, appliedFilters]);
+
+  useEffect(() => {
+    if (customerCode && customerCode?.length > 1) {
+      getCustomerList(customerCode);
+    }
+  },[customerCode])
 
   useEffect(() => {
     if (
@@ -113,7 +199,8 @@ export const useCustomersList = (props: CustomersListProps) => {
   const getTableData = (data: CampaignCustomer[]) => {
     return data?.map((item, index) => ({
       sNo: {
-        title: index + 1 + (campaignCustomersResponse?.data?.data?.startRecord || 0) ,
+        title:
+          index + 1 + (campaignCustomersResponse?.data?.data?.startRecord || 0),
         image: (
           <div
             onClick={() => {
@@ -223,10 +310,15 @@ export const useCustomersList = (props: CustomersListProps) => {
     getCustomerList,
     selectedIds,
     setSelectedIds,
-    customerIds: campaignCustomersResponse?.data?.data?.customers?.map(
-      (x) => x?.inviteId
-    ) ?? [],
+    customerIds:
+      campaignCustomersResponse?.data?.data?.customers?.map(
+        (x) => x?.inviteId
+      ) ?? [],
     removeCustomer,
+    listInputItems,
+    textInputsItems,
+    filterTab,
+    setFilterTab,
   };
 
   return {

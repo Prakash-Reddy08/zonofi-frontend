@@ -33,7 +33,8 @@ export const BusinessMetrics: React.FC<BusinessMetricsProps> = ({
     updateDashboardFiltersApi,
     filtersOpen,
     filtersEdit,
-    setFiltersEdit
+    setFiltersEdit,
+    setAppliedFiltersData,
   } = useBusinessMetrics({
     selectedDate,
     compare,
@@ -97,7 +98,7 @@ export const BusinessMetrics: React.FC<BusinessMetricsProps> = ({
               filtersEdit ? 'filter-selection-active' : 'filter-selection'
             }
             onClick={() => {
-              setFiltersEdit(!filtersEdit)
+              setFiltersEdit(!filtersEdit);
             }}
           >
             <CustomSvg
@@ -124,6 +125,7 @@ export const BusinessMetrics: React.FC<BusinessMetricsProps> = ({
           dashboardFiltersData={dashboardFiltersData}
           updateDashboardFiltersApi={updateDashboardFiltersApi}
           filtersEdit={filtersEdit}
+          setAppliedFiltersData={setAppliedFiltersData}
         />
       )}
       <div className="business-metrics-content">

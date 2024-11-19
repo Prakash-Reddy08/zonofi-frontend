@@ -130,6 +130,8 @@ import ArrowRight from './svgs/arrow-right.svg';
 import ArrowLeft from './svgs/arrow-left.svg';
 import ArrowDown from './svgs/arrow-up.svg';
 import ArrowUp from './svgs/arrow-down.svg';
+import SelectArrowDown from './svgs/select_arrow_down.svg';
+import SelectArrowUp from './svgs/select_arrow_up.svg';
 import BlueArrowDown from './svgs/arrow_down.svg';
 import { ReactComponent as WarningIconComponent } from './svgs/warning-icon.svg';
 import Warning from './svgs/warning-icon.svg';
@@ -280,7 +282,8 @@ import PlusOutline from './svgs/plus-outline.svg';
 import InfoNew from './svgs/info-icon-new.svg';
 import DefaultProduct from './svgs/default-product.svg';
 import NoResults from './svgs/no-results.svg';
-
+import DownArrow from './svgs/down-arrow.svg';
+import ArrowUpNew from './svgs/arrow-up-new.svg';
 export const SHARED_PNGS = {
   DefaultSize: DefaultSize,
 };
@@ -496,6 +499,8 @@ export const SHARED_SVGS = {
   ArrowUp,
   BlueArrowDown,
   ArrowDown,
+  SelectArrowDown,
+  SelectArrowUp,
   ZotokCircle,
   ZotokLogo,
   DiscountIcon,
@@ -561,4 +566,6 @@ export const SHARED_SVGS = {
   RightIcon,
   DefaultProduct,
   NoResults,
+  DownArrow,
+  ArrowUpNew
 };
