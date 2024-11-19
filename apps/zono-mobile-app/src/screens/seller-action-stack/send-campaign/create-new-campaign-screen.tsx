@@ -18,15 +18,17 @@ import {
   removeSelectedIds,
   updateCampaignsProductData,
 } from '@zonofi/seller-rtk-store';
+import { isEmpty } from 'lodash';
 import { SellerActionStackNavProps } from '../../../navigation';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import { isEmpty } from 'lodash';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 
 export const CreateNewCampaignScreen: React.FC<
   SellerActionStackNavProps<'CreateNewCampaignScreen'>
 > = ({ navigation, route }) => {
   const campaignId = route?.params?.id ?? '';
   const addProductModalRef = useRef<BottomSheetModal>(null);
+  const scrollViewRef = useRef<KeyboardAwareScrollView>(null);
 
   const {
     channel,
@@ -75,31 +77,40 @@ export const CreateNewCampaignScreen: React.FC<
             subHeaderTextWidth={ACTUAL_WIDTH * 0.8}
             truncateText={false}
           />
-          <View style={[globalStyles.p16]}>
-            {/* CAMPAIGN_DETAILS */}
-            <CreateCampaignDetails
-              userName={firstName}
-              inputs={inputs}
-              setInputs={setInputs}
-              onUploadImage={onUploadImagePress}
-              mediafile={mediafile}
-              onRemoveFile={() => setMediafile(null)}
-              showLoader={editCampaignLoader}
-              needCross={!isEmpty(campaignId)}
-            />
+          <KeyboardAwareScrollView
+            ref={scrollViewRef}
+            keyboardShouldPersistTaps={'handled'}
+            enableOnAndroid={true}
+            showsVerticalScrollIndicator={false}
+            extraScrollHeight={200}
+            enableAutomaticScroll={true}
+          >
+            <View style={[globalStyles.p16]}>
+              {/* CAMPAIGN_DETAILS */}
+              <CreateCampaignDetails
+                userName={firstName}
+                inputs={inputs}
+                setInputs={setInputs}
+                onUploadImage={onUploadImagePress}
+                mediafile={mediafile}
+                onRemoveFile={() => setMediafile(null)}
+                showLoader={editCampaignLoader}
+                needCross={!isEmpty(campaignId)}
+              />
 
-            {/* CAMPAIGN TYPE */}
-            <CreateCampaignType
-              campaignTypeData={campaignTypeData}
-              onCampaignTypePress={onCampaignTypePress}
-            />
+              {/* CAMPAIGN TYPE */}
+              <CreateCampaignType
+                campaignTypeData={campaignTypeData}
+                onCampaignTypePress={onCampaignTypePress}
+              />
 
-            {/* PRODUCTS IN CAMPAIGN */}
-            <CreateCompaignProducts
-              onAddProducts={() => addProductModalRef.current?.present()}
-              showBottomSpace={isEmpty(campaignId)}
-            />
-          </View>
+              {/* PRODUCTS IN CAMPAIGN */}
+              <CreateCompaignProducts
+                onAddProducts={() => addProductModalRef.current?.present()}
+                showBottomSpace={false}
+              />
+            </View>
+          </KeyboardAwareScrollView>
         </View>
       </ScrollView>
       <CampaignButtonGroup

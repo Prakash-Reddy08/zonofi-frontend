@@ -501,3 +501,17 @@ export interface CampaignDetailsV2Request {
     includeProducts: boolean;
   };
 }
+
+export interface SendCampaignInterface {
+  id: string;
+  name: string;
+  description: string;
+  type: string;
+  sellerName: string;
+  assetUrl: string;
+  products: {
+    translations: { name: string }[];
+    productVariantPrices: { price: number }[];
+    productVariantAttribute: { minOrderQty: number };
+  };
+}
