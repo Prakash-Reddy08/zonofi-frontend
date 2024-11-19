@@ -16,6 +16,7 @@ import {
   StringInputItemOptions,
   getAppliedFilters,
   getSelectedFilterIds,
+  CampaignMessageEnum,
 } from '@zonofi/seller-rtk-store';
 import { useCallback, useEffect, useState } from 'react';
 import { debounce, isError } from 'lodash';
@@ -75,6 +76,20 @@ export const useCustomersList = (props: CustomersListProps) => {
     appliedFilters?.stringInputItem &&
     appliedFilters?.stringInputItem[StringInputItemOptions.customerCode];
 
+  const normalizeString = (str: string) => {
+    return str
+      .toLowerCase()
+      .split('_')
+      .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+      .join(' ');
+  };
+
+  const messageErrors = Object.values(CampaignMessageEnum)?.map((x) => ({
+    id: x,
+    text: normalizeString(x),
+    imgUrl: SHARED_SVGS.ErrorIcon,
+  }));
+
   const listInputItems = [
     {
       key: ListInputItemOptions.messageStatus,
@@ -106,21 +121,7 @@ export const useCustomersList = (props: CustomersListProps) => {
           text: 'Success',
           imgUrl: SHARED_SVGS.RightBlue,
         },
-        {
-          id: CampaignMessageStatus.NUMBER_ERROR,
-          text: 'Number error',
-          imgUrl: SHARED_SVGS.ErrorIcon,
-        },
-        {
-          id: CampaignMessageStatus.SETUP_ERROR,
-          text: 'Setup error',
-          imgUrl: SHARED_SVGS.ErrorIcon,
-        },
-        {
-          id: CampaignMessageStatus.RATE_LIMIT_HIT,
-          text: 'Rate limit hit',
-          imgUrl: SHARED_SVGS.ErrorIcon,
-        },
+        ...messageErrors,
       ],
     },
   ];
@@ -180,7 +181,7 @@ export const useCustomersList = (props: CustomersListProps) => {
 
   const renderErrorIcon = () => (
     <img src={SHARED_SVGS?.ErrorIcon} style={{ height: 20, width: 20 }} />
-  )
+  );
 
   const selectedData =
     campaignCustomersResponse?.data?.data?.customers?.map((x) => x?.inviteId) ??
@@ -252,58 +253,78 @@ export const useCustomersList = (props: CustomersListProps) => {
         textStyle: { color: '#32A7E8' },
         textOverflowLimit: 25,
       },
-      sent: item?.metric?.MESSAGE_SENT || item?.metric?.MESSAGE_DELIVERED ? (
-        <div style={{ display: 'flex', flexDirection: 'column' }}>
-          {renderTickIcon()}
-          <GetString
-            text={item?.metric?.MESSAGE_SENT?.description || item?.metric?.MESSAGE_DELIVERED?.description}
-            fontStyle="regular"
-            fontSize="10px"
-            fontColor="#8C8C8C"
-          />
-        </div>
-      ) : (
-        renderErrorIcon()
-      ),
-      impressions: item?.metric?.MESSAGE_SEEN ? (
-        <div style={{ display: 'flex', flexDirection: 'column' }}>
-          {renderTickIcon()}
-          <GetString
-            text={item?.metric?.MESSAGE_SEEN?.description}
-            fontStyle="regular"
-            fontSize="10px"
-            fontColor="#8C8C8C"
-          />
-        </div>
-      ) : (
-        '-'
-      ),
-      engaged:item?.metric?.engaged ? (
-        <div style={{ display: 'flex', flexDirection: 'column' }}>
-          {renderTickIcon()}
-          <GetString
-            text={item?.metric?.engaged?.description}
-            fontStyle="regular"
-            fontSize="10px"
-            fontColor="#8C8C8C"
-          />
-        </div>
-      ) : (
-         '-'
-      ),
-      ordered: item?.metric?.ordered? (
-        <div style={{ display: 'flex', flexDirection: 'column' }}>
-          {renderTickIcon()}
-          <GetString
-            text={item?.metric?.ordered?.description}
-            fontStyle="regular"
-            fontSize="10px"
-            fontColor="#8C8C8C"
-          />
-        </div>
-      ) : (
-        '-'
-      ),
+      sent:
+        item?.metric?.MESSAGE_SENT || item?.metric?.MESSAGE_DELIVERED ? (
+          <div style={{ display: 'flex', flexDirection: 'column' }}>
+            {renderTickIcon()}
+            <GetString
+              text={
+                item?.metric?.MESSAGE_SENT?.description ||
+                item?.metric?.MESSAGE_DELIVERED?.description
+              }
+              fontStyle="regular"
+              fontSize="10px"
+              fontColor="#8C8C8C"
+            />
+          </div>
+        ) : (
+          <div style={{ display: 'flex', flexDirection: 'column' }}>
+            {renderErrorIcon()}
+            <GetString
+              text={
+                item?.metric?.NUMBER_ERROR?.description ||
+                item?.metric?.SETUP_ERROR?.description ||
+                item?.metric?.RATE_LIMIT_HIT?.description ||
+                item?.metric?.SYSTEM_ERROR?.description ||
+                item?.metric?.SPAM_RATE_LIMIT_HIT?.description ||
+                item?.metric?.TOO_MANY_REQUEST?.description ||
+                item?.metric?.CATALOGUE_NOT_FOUND?.description ||
+                item?.metric?.CATALOGUE_NOT_LINKED?.description ||
+                item?.metric?.INVALID_HEADER?.description ||
+                item?.metric?.INVALID_PARAM?.description ||
+                item?.metric?.UNKNOWN_ERROR?.description ||
+                item?.metric?.MISSING_PARAM?.description ||
+                item?.metric?.INVALID_PARAM_VALUE?.description ||
+                item?.metric?.TEMPLATE_ERROR?.description ||
+                item?.metric?.TEMPLATE_PARAM_ERROR?.description ||
+                item?.metric?.TEMPLATE_NOT_FOUND?.description ||
+                item?.metric?.TEMPLATE_TEXT_TOO_LONG?.description ||
+                item?.metric?.INCAPABLE_RECIPIENT?.description ||
+                item?.metric?.INVALID_RECIPIENT?.description ||
+                item?.metric?.RECIPIENT_BLOCKED?.description ||
+                item?.metric?.UNSUPPORTED_MESSAGE?.description ||
+                item?.metric?.INVALID_REQUEST?.description ||
+                item?.metric?.INVALID_TEMPLATE_NAMESPACE?.description ||
+                item?.metric?.MEDIA_DOWNLOAD_ERROR?.description ||
+                item?.metric?.MEDIA_UPLOAD_ERROR?.description ||
+                item?.metric?.MEDIA_UPLOAD_ERROR?.description ||
+                item?.metric?.MESSAGE_EXPIRED?.description ||
+                item?.metric?.MESSAGE_PENDING_TOO_LONG?.description ||
+                item?.metric?.MESSAGE_TOO_LONG?.description ||
+                item?.metric?.WEBHOOK_ERROR?.description ||
+                item?.metric?.SECTION_COUNT_ERROR?.description ||
+                item?.metric?.ROWS_COUNT_ERROR?.description ||
+                item?.metric?.PRODUCT_COUNT_ERROR?.description ||
+                item?.metric?.CATALOGUE_NOT_FOUND?.description ||
+                item?.metric?.CATALOGUE_NOT_LINKED?.description ||
+                item?.metric?.MISSING_PRODUCT?.description ||
+                item?.metric?.PRODUCT_NOT_FOUND?.description ||
+                item?.metric?.PRODUCT_COMPLIANCE_ERROR?.description ||
+                item?.metric?.MISSING_COMPLIANCE?.description ||
+                item?.metric?.CHAR_POLICY_VIOLATION?.description ||
+                item?.metric?.RESTRICTED_BY_META?.description ||
+                item?.metric?.CHAR_POLICY_VIOLATION?.description ||
+                item?.metric?.REENGAGEMENT_ERROR?.description
+              }
+              fontStyle="regular"
+              fontSize="10px"
+              fontColor="#DD360C"
+            />
+          </div>
+        ),
+      impressions: item?.metric?.MESSAGE_SEEN ? renderTickIcon() : '-',
+      engaged: item?.metric?.engaged ? renderTickIcon() : '-',
+      ordered: item?.metric?.ordered ? renderTickIcon() : '-',
       roi: item?.totalReturn ? getFormattedAmount(item?.totalReturn) : '-',
       actions: (
         <div
