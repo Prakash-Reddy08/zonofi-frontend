@@ -1,12 +1,9 @@
 import { createDrawerNavigator } from '@react-navigation/drawer';
 import {
-  dispatch,
   getUserData,
   getWorkspace,
   getWorkspaceId,
   store,
-  updateUnreadMessageCount,
-  upsertChannel,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import {

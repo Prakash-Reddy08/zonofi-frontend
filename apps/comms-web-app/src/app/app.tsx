@@ -1,30 +1,9 @@
-import React, { useEffect } from 'react';
-import {
-  dispatch,
-  getSelectedPrincipalAccount,
-  getWorkspaceId,
-  upsertChannel,
-  useAppSelector,
-  useGetWhatsappTemplatesMutation,
-} from '@zonofi/seller-rtk-store';
+import React from 'react';
 import { AppNavigator } from './navigation/app-navigator';
 import './app.scss';
 import { ZoeyDrawer } from './screens';
 
-function App(): JSX.Element {
-  const workspaceId = useAppSelector(getWorkspaceId);
-  const sellerWorkspaceId = useAppSelector(
-    getSelectedPrincipalAccount
-  )?.principalWorkspaceId;
-
-  const [getTemplatesAPI] = useGetWhatsappTemplatesMutation();
-  useEffect(() => {
-    getTemplatesAPI({
-      sellerWorkspaceId: sellerWorkspaceId || workspaceId,
-      name: 'custom',
-    });
-  }, []);
-
+const App: React.FC = () => {
   return (
     <div
       style={{
@@ -36,6 +15,6 @@ function App(): JSX.Element {
       <ZoeyDrawer />
     </div>
   );
-}
+};
 
 export default App;
