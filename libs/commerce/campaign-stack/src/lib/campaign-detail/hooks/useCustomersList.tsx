@@ -212,8 +212,9 @@ export const useCustomersList = (props: CustomersListProps) => {
   const getTableData = (data: CampaignCustomer[]) => {
     return data?.map((item, index) => ({
       sNo: {
-        title:
-          index + (campaignCustomersResponse?.data?.data?.startRecord || 1),
+        title: (
+          index + (campaignCustomersResponse?.data?.data?.startRecord || 1)
+        )?.toString(),
         image: (
           <div
             onClick={() => {

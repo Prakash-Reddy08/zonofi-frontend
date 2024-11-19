@@ -107,11 +107,11 @@ export const campaginsApi = Api.injectEndpoints({
       CampaignDetailsResponse,
       CampaignDetailsRequest
     >({
-      query({ workspaceId, ...params }) {
+      query(args) {
         return {
-          url: `/hub/commerce-v2/campaigns/details/${workspaceId}`,
+          url: `/hub/commerce-v2/campaigns/details/${args?.workspaceId}`,
           method: 'GET',
-          params: { params, random: Math.random() },
+          params: { ...args, random: Math.random() },
         };
       },
     }),
