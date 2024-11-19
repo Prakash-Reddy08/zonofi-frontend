@@ -26,7 +26,6 @@ import {
 export interface CustomFilterOption {
   id: string;
   text: string;
-  avatarName?: string;
   imgUrl?: string;
   subText?: string;
 }
@@ -69,7 +68,7 @@ interface CustomFiltersProps {
   listInputItems: CustomListInputItems[];
   textInputItems?: CustomTextInputItems[];
   filterTypes: CustomFilterTypes[];
-  tabs: Tabs;
+  tabs?: Tabs;
 }
 
 interface SearchInputs {
@@ -283,6 +282,7 @@ export const CustomFilters: React.FC<CustomFiltersProps> = ({
           <div
             style={{
               borderRadius: 6,
+              marginTop: 4,
               borderWidth: 1,
               ...(highlight
                 ? theme.filterButton.selected
@@ -293,8 +293,8 @@ export const CustomFilters: React.FC<CustomFiltersProps> = ({
           >
             <CustomSvg
               svg={SHARED_SVGS.FilterNew}
-              height={20}
-              width={20}
+              height={25}
+              width={25}
               colors={{
                 fill: highlight ? theme.filter.highlight : theme.filter.text,
               }}
@@ -322,305 +322,312 @@ export const CustomFilters: React.FC<CustomFiltersProps> = ({
         }}
       >
         <div className="custom-filters-popup-container">
-          <div className="custom-filters-popup-header-container">
-            <div
-              style={theme.fontConfig.bold}
-              className="custom-filters-popup-header-text"
-            >
-              FILTERS
-            </div>
-          </div>
-          <NewSwitchTabs
-            tabs={tabs?.tabItems}
-            selectedTab={tabs?.selectedTab}
-            setSelectedTab={tabs?.setSelectedTab}
-            tabButtonStyle={tabs?.tabButtonStyle}
-            tabButtonContainerStyles={{ paddingTop: 12 }}
-          />
-          <div className="hr-line" />
-          {filterTypes?.includes(CustomFilterTypes.SEARCH_INPUT) &&
-            textInputItems?.map((item) => (
-              <div style={{ display: 'flex', flexDirection: 'column' }}>
-                <div
-                  style={{
-                    ...theme.fontConfig.regular,
-                    fontSize: 14,
-                    color: '#242b35',
-                    marginLeft: 16,
-                    lineHeight: '16px',
-                  }}
-                >
-                  {item?.label ?? ''}
-                </div>
-                <div
-                  style={{
-                    marginLeft: 15,
-                    marginRight: 15,
-                    marginTop: 7,
-                    display: 'flex',
-                  }}
-                >
-                  <div
-                    style={{
-                      border: '1px solid #D9D9D9',
-                      width: '100%',
-                      borderRadius: 6,
-                      borderWidth: 1,
-                      padding: 5,
-                      display: 'flex',
-                      alignItems: 'center',
-                      height: 40,
-                    }}
-                  >
-                    <img
-                      src={SHARED_SVGS.searchIcon}
-                      style={{ width: 26, height: 26 }}
-                    />
-                    <input
-                      style={{
-                        width: '90%',
-                        border: 'none',
-                        color: theme.text.primary,
-                        ...theme.fontConfig.semiBold,
-                      }}
-                      value={searchInputs ? searchInputs[item?.key] : ''}
-                      onChange={(e) => {
-                        setSearchInputs({
-                          ...searchInputs,
-                          [item?.key]: e?.target?.value,
-                        });
-                      }}
-                      placeholder={item.placeholderText}
-                      // placeholderTextColor={'#BFC0C2'}
-                    />
-                  </div>
-                </div>
+          <div className="customer-filters-top-container">
+            <div className="custom-filters-popup-header-container">
+              <div
+                style={theme.fontConfig.bold}
+                className="custom-filters-popup-header-text"
+              >
+                FILTERS
               </div>
-            ))}
-          {filterTypes?.includes(CustomFilterTypes.LIST_INPUT) &&
-            listInputItems?.map((listInputItem) => (
-              <>
-                {listInputItem?.showDropdown && (
+            </div>
+            {tabs && (
+              <NewSwitchTabs
+                tabs={tabs?.tabItems}
+                selectedTab={tabs?.selectedTab}
+                setSelectedTab={tabs?.setSelectedTab}
+                tabButtonStyle={tabs?.tabButtonStyle}
+                tabButtonContainerStyles={{ paddingTop: 12 }}
+              />
+            )}
+
+            <div className="hr-line" />
+            {filterTypes?.includes(CustomFilterTypes.SEARCH_INPUT) &&
+              textInputItems?.map((item) => (
+                <div style={{ display: 'flex', flexDirection: 'column' }}>
                   <div
                     style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      cursor:
-                        expandedListInputs &&
-                        expandedListInputs[listInputItem.key]
-                          ? 'pointer'
-                          : 'default',
-                    }}
-                    onClick={() => {
-                      if (
-                        expandedListInputs &&
-                        expandedListInputs[listInputItem.key]
-                      ) {
-                        setExpandedListInputs({
-                          ...expandedListInputs,
-                          [listInputItem.key]: false,
-                        });
-                      }
+                      ...theme.fontConfig.regular,
+                      fontSize: 14,
+                      color: '#242b35',
+                      marginLeft: 16,
+                      lineHeight: '16px',
+                      marginTop: 12,
                     }}
                   >
-                    <div
-                      style={{
-                        ...theme.fontConfig.regular,
-                        fontSize: 14,
-                        color: '#242b35',
-                        lineHeight: '24px',
-                        marginTop: 12,
-                        marginLeft: 16,
-                      }}
-                    >
-                      {listInputItem?.label}
-                    </div>
-
-                    {expandedListInputs &&
-                      expandedListInputs[listInputItem.key] && (
-                        <img
-                          src={SHARED_SVGS.ArrowUpNew}
-                          alt=""
-                          style={{ height: 20, width: 20 }}
-                        />
-                      )}
+                    {item?.label ?? ''}
                   </div>
-                )}
-                {listInputItem?.showDropdown &&
-                  !(
-                    expandedListInputs && expandedListInputs[listInputItem.key]
-                  ) && (
+                  <div
+                    style={{
+                      marginLeft: 15,
+                      marginRight: 15,
+                      marginTop: 7,
+                      display: 'flex',
+                    }}
+                  >
                     <div
                       style={{
                         border: '1px solid #D9D9D9',
                         width: '100%',
                         borderRadius: 6,
                         borderWidth: 1,
-                        justifyContent: 'space-between',
-                        alignItems: 'center',
+                        padding: 5,
                         display: 'flex',
-                        height: 40,
-                        marginLeft: 15,
-                        marginRight: 15,
-                        marginTop: 7,
-                        paddingLeft: 4,
-                        paddingRight: 4,
-                        cursor: 'pointer',
+                        alignItems: 'center',
+                        height: 30,
+                      }}
+                    >
+                      <img
+                        src={SHARED_SVGS.searchIcon}
+                        style={{ width: 26, height: 26 }}
+                      />
+                      <input
+                        style={{
+                          width: '90%',
+                          border: 'none',
+                          color: theme.text.primary,
+                          ...theme.fontConfig.semiBold,
+                        }}
+                        value={searchInputs ? searchInputs[item?.key] : ''}
+                        onChange={(e) => {
+                          setSearchInputs({
+                            ...searchInputs,
+                            [item?.key]: e?.target?.value,
+                          });
+                        }}
+                        placeholder={item.placeholderText}
+                        // placeholderTextColor={'#BFC0C2'}
+                      />
+                    </div>
+                  </div>
+                </div>
+              ))}
+            {filterTypes?.includes(CustomFilterTypes.LIST_INPUT) &&
+              listInputItems?.map((listInputItem) => (
+                <>
+                  {listInputItem?.showDropdown && (
+                    <div
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        cursor:
+                          expandedListInputs &&
+                          expandedListInputs[listInputItem.key]
+                            ? 'pointer'
+                            : 'default',
                       }}
                       onClick={() => {
-                        setExpandedListInputs({
-                          ...expandedListInputs,
-                          [listInputItem.key]: true,
-                        });
+                        if (
+                          expandedListInputs &&
+                          expandedListInputs[listInputItem.key]
+                        ) {
+                          setExpandedListInputs({
+                            ...expandedListInputs,
+                            [listInputItem.key]: false,
+                          });
+                        }
                       }}
                     >
                       <div
                         style={{
                           ...theme.fontConfig.regular,
                           fontSize: 14,
-                          color: '#8C8C8C',
+                          color: '#242b35',
+                          lineHeight: '24px',
+                          marginTop: 12,
                           marginLeft: 16,
-                          lineHeight: '16px',
                         }}
                       >
-                        {listInputItem?.label ?? 'Select'}
+                        {listInputItem?.label}
                       </div>
-                      <img
-                        src={SHARED_SVGS.DownArrow}
-                        alt=""
-                        style={{ height: 20, width: 20 }}
-                      />
+
+                      {expandedListInputs &&
+                        expandedListInputs[listInputItem.key] && (
+                          <img
+                            src={SHARED_SVGS.ArrowUpNew}
+                            alt=""
+                            style={{ height: 20, width: 20, marginRight: 20 }}
+                          />
+                        )}
                     </div>
                   )}
-                {expandedListInputs && expandedListInputs[listInputItem.key] && (
-                  <>
-                    <div
-                      ref={scrolldivRef}
-                      style={{
-                        display: 'flex',
-                        flexDirection: 'column',
-                        overflow: 'scroll',
-                        paddingTop: 10,
-                      }}
-                    >
-                      {listInputItem?.options?.map((option) =>
-                        renderListItem(
-                          option,
-                          listInputItem.key,
-                          listInputItem.textWithImage ?? false
-                        )
-                      )}
-                    </div>
-                    {listInputItem?.secondaryOptions && (
-                      <>
-                        <div className="hr-line" />
+                  {listInputItem?.showDropdown &&
+                    !(
+                      expandedListInputs &&
+                      expandedListInputs[listInputItem.key]
+                    ) && (
+                      <div
+                        style={{
+                          border: '1px solid #D9D9D9',
+                          borderRadius: 6,
+                          borderWidth: 1,
+                          justifyContent: 'space-between',
+                          alignItems: 'center',
+                          display: 'flex',
+                          height: 40,
+                          marginLeft: 15,
+                          marginRight: 15,
+                          marginTop: 7,
+                          paddingLeft: 4,
+                          paddingRight: 4,
+                          cursor: 'pointer',
+                        }}
+                        onClick={() => {
+                          setExpandedListInputs({
+                            ...expandedListInputs,
+                            [listInputItem.key]: true,
+                          });
+                        }}
+                      >
                         <div
                           style={{
                             ...theme.fontConfig.regular,
                             fontSize: 14,
-                            color: '#242b35',
-                            marginLeft: 16,
+                            color: '#8C8C8C',
+                            marginLeft: 4,
                             lineHeight: '16px',
                           }}
                         >
-                          {listInputItem?.secondaryOptionsHeader ?? ''}
+                          {listInputItem?.label ?? 'Select'}
                         </div>
-                        {listInputItem?.secondaryOptions?.map((option) =>
+                        <img
+                          src={SHARED_SVGS.DownArrow}
+                          alt=""
+                          style={{ height: 20, width: 20, marginRight: 4 }}
+                        />
+                      </div>
+                    )}
+                  {expandedListInputs && expandedListInputs[listInputItem.key] && (
+                    <>
+                      <div
+                        ref={scrolldivRef}
+                        style={{
+                          display: 'flex',
+                          flexDirection: 'column',
+                          overflow: 'scroll',
+                          paddingTop: 10,
+                        }}
+                      >
+                        {listInputItem?.options?.map((option) =>
                           renderListItem(
                             option,
-                            listInputItem?.key,
+                            listInputItem.key,
                             listInputItem.textWithImage ?? false
                           )
                         )}
-                      </>
-                    )}
-                  </>
-                )}
-              </>
-            ))}
+                      </div>
+                      {listInputItem?.secondaryOptions && (
+                        <>
+                          <div className="hr-line" />
+                          <div
+                            style={{
+                              ...theme.fontConfig.regular,
+                              fontSize: 14,
+                              color: '#242b35',
+                              marginLeft: 16,
+                              lineHeight: '16px',
+                            }}
+                          >
+                            {listInputItem?.secondaryOptionsHeader ?? ''}
+                          </div>
+                          {listInputItem?.secondaryOptions?.map((option) =>
+                            renderListItem(
+                              option,
+                              listInputItem?.key,
+                              listInputItem.textWithImage ?? false
+                            )
+                          )}
+                        </>
+                      )}
+                    </>
+                  )}
+                </>
+              ))}
+          </div>
 
-          <div className="hr-line" />
-
-          <div
-            style={{
-              marginLeft: 15,
-              marginRight: 15,
-              display: 'flex',
-              alignItems: 'center',
-              height: 48,
-              justifyContent: 'space-between',
-            }}
-          >
+          <div style={{ display: 'flex', flexDirection: 'column' }}>
+            <div className="hr-line" />
             <div
-              onClick={() => {
-                setInitializer()
-                dispatch(clearAppliedFilter());
+              style={{
+                marginLeft: 15,
+                marginRight: 15,
+                display: 'flex',
+                alignItems: 'center',
+                height: 48,
+                justifyContent: 'space-between',
               }}
             >
               <div
-                style={{
-                  fontSize: 14,
-                  ...theme.fontConfig.semiBold,
-                  color:
-                    ids?.length > 0 ? '#DD360C' : theme.addToCart.backGround,
+                onClick={() => {
+                  setInitializer();
+                  dispatch(clearAppliedFilter());
                 }}
               >
-                Clear Filter
+                <div
+                  style={{
+                    fontSize: 14,
+                    ...theme.fontConfig.semiBold,
+                    color:
+                      ids?.length > 0 ? '#DD360C' : theme.addToCart.backGround,
+                  }}
+                >
+                  Clear Filter
+                </div>
               </div>
-            </div>
-            <Button
-              variant="gradient"
-              gradientColors={
-                ids?.length > 0
-                  ? Object.values(theme.gradientButton)
-                  : ['#999', '#999']
-              }
-              text={'Apply'}
-              disabled={false}
-              style={{
-                height: 32,
-                width: 132,
-                borderRadius: 4,
-                flexDirection: 'row',
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-              textStyle={{
-                color: '#fff',
-                fontSize: 14,
-                fontFamily: theme.fontConfig.semiBold.fontFamily,
-              }}
-              onPress={() => {
-                if (filterTypes?.includes(CustomFilterTypes.LIST_INPUT)) {
-                  selectedListInputItems?.forEach((x) => {
-                    dispatch(
-                      updateListInputItem({
-                        value: x?.value,
-                        key: x?.key,
-                      })
-                    );
-                  });
+              <Button
+                variant="gradient"
+                gradientColors={
+                  ids?.length > 0
+                    ? Object.values(theme.gradientButton)
+                    : ['#999', '#999']
                 }
-                if (
-                  filterTypes?.includes(CustomFilterTypes.SEARCH_INPUT) &&
-                  searchInputs
-                ) {
-                  Object.keys(searchInputs)?.map((key) => {
-                    dispatch(
-                      updateStringInputItems({
-                        key,
-                        value: searchInputs[key],
-                      })
-                    );
-                  });
-                }
+                text={'Apply'}
+                disabled={false}
+                style={{
+                  height: 32,
+                  width: 132,
+                  borderRadius: 4,
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+                textStyle={{
+                  color: '#fff',
+                  fontSize: 14,
+                  fontFamily: theme.fontConfig.semiBold.fontFamily,
+                }}
+                onPress={() => {
+                  if (filterTypes?.includes(CustomFilterTypes.LIST_INPUT)) {
+                    selectedListInputItems?.forEach((x) => {
+                      dispatch(
+                        updateListInputItem({
+                          value: x?.value,
+                          key: x?.key,
+                        })
+                      );
+                    });
+                  }
+                  if (
+                    filterTypes?.includes(CustomFilterTypes.SEARCH_INPUT) &&
+                    searchInputs
+                  ) {
+                    Object.keys(searchInputs)?.map((key) => {
+                      dispatch(
+                        updateStringInputItems({
+                          key,
+                          value: searchInputs[key],
+                        })
+                      );
+                    });
+                  }
 
-                setTimeout(() => {
-                  dispatch(updateAppliedFilters());
-                }, 1000);
-              }}
-            />
+                  setTimeout(() => {
+                    dispatch(updateAppliedFilters());
+                  }, 1000);
+                }}
+              />
+            </div>
           </div>
         </div>
       </Popup>
