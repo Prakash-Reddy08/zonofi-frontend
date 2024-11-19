@@ -107,7 +107,8 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
   const [showAddMediaMenu, setShowAddMediaMenu] = React.useState(false);
   const [file, setFile] = useState<FileUploadOutput>();
   const [isUploading, setIsUploading] = useState(false);
-
+  const [reuploading, setReuploading] = useState(false);
+  const [reuploadSequenceNo, setReuploadSequenceNo] = useState<number>(0);
   const [updateProduct, updateProductResponse] =
     usePostProductDetailsMutation();
 
@@ -169,17 +170,29 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
     handleFileSelect();
   };
 
-  const onUploadFile = async (presignedUrl: string) => {
-    if (!file) return;
+  const onUploadFile = async ({
+    presignedUrl,
+    uploadType,
+    sequenceNo,
+  }: {
+    presignedUrl: string;
+    uploadType: 'new_upload' | 'delete_upload' | 'reupload';
+    sequenceNo?: number;
+  }) => {
+    // if (!file) return;
 
     const uploadFile = {
-      type: file.file.type,
-      uri: file.uri,
+      type: file?.file?.type,
+      uri: file?.uri,
     };
+
+    if (uploadType !== 'delete_upload') {
+      //@ts-ignore
+      await UploadToS3(presignedUrl, uploadFile);
+    }
 
     try {
       //@ts-ignore
-      await UploadToS3(presignedUrl, uploadFile);
 
       // Get existing product details from response
       const existingProduct = data?.products?.[0];
@@ -188,17 +201,64 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
       if (!productVariant) {
         throw new Error('Product variant not found');
       }
-      // const existingAssets = productVariant.assets.map((asset) => ({
-      //   fileName: asset.filename,
-      //   mimeType: asset.mimeType,
-      //   sequence: asset.sequenceNo,
-      //   type: "IMAGE",
-      //   subType: asset.subType,
-      //   isArchived: 0,
-      //   isNewAsset: 0,
-      // }));
-      // Create updated variant maintaining all existing fields from productDetails
-      const fileExtensionFromFileName = file.file.name.split('.').pop();
+      const fileExtensionFromFileName = file?.file?.name.split('.').pop();
+      let assets: any[] = [];
+      if (uploadType === 'new_upload') {
+        assets = [
+          {
+            fileName: file.file.name,
+            mimeType:
+              fileExtensionFromFileName === 'jpg'
+                ? 'image/jpg'
+                : file.file.type,
+            sequence: productVariant.assets.length + 1,
+            type: 'IMAGE',
+            subType:
+              data?.products?.[0]?.productVariants?.[0]?.assets?.length === 0
+                ? 'featured'
+                : 'gallery',
+            isArchived: 0,
+            isNewAsset: 1,
+          },
+        ];
+      } else if (uploadType === 'delete_upload') {
+        const toBeDeletedAsset = productVariant.assets.find(
+          (asset) => asset.sequenceNo === sequenceNo
+        );
+        assets = [
+          {
+            fileName: toBeDeletedAsset?.filename,
+            // mimeType: toBeDeletedAsset?.,
+            sequence: toBeDeletedAsset?.sequenceNo,
+            type: 'IMAGE',
+            subType: toBeDeletedAsset?.subType,
+            isArchived: 1,
+            isNewAsset: 0,
+          },
+        ];
+      } else if (uploadType === 'reupload') {
+        const toBeReuploadedAsset = productVariant.assets.find(
+          (asset) => asset.sequenceNo === reuploadSequenceNo
+        );
+        assets = [
+          {
+            fileName: file.file.name,
+            mimeType:
+              fileExtensionFromFileName === 'jpg'
+                ? 'image/jpg'
+                : file.file.type,
+            sequence: toBeReuploadedAsset?.sequenceNo,
+            type: 'IMAGE',
+            subType:
+              data?.products?.[0]?.productVariants?.[0]?.assets?.length === 0
+                ? 'featured'
+                : 'gallery',
+            isArchived: 0,
+            isNewAsset: 0,
+          },
+        ];
+      }
+
       const updatedVariant = {
         name: productVariant.name,
         sku: productVariant.sku,
@@ -227,6 +287,7 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
         listPrice: productVariant.listPrice || 0,
         sales: productVariant.sales || 0,
         minRemShelfLife: productVariant.minRemShelfLife,
+        assets: assets,
         expiryDate: productVariant.expiryDate || '',
         manufacturingDate: productVariant.manufacturingDate || '',
         bestBeforeOrAfter: productVariant.bestBeforeOrAfter,
@@ -234,23 +295,6 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
         quantity: Number(productVariant.quantity),
         id: productVariant.id,
         // Add the new image to existing images
-        assets: [
-          {
-            fileName: file.file.name,
-            mimeType:
-              fileExtensionFromFileName === 'jpg'
-                ? 'image/jpg'
-                : file.file.type,
-            sequence: productVariant.assets.length + 1,
-            type: 'IMAGE',
-            subType:
-              data?.products?.[0]?.productVariants?.[0]?.assets?.length === 0
-                ? 'featured'
-                : 'gallery',
-            isArchived: 0,
-            isNewAsset: 1,
-          },
-        ],
       };
 
       // Create minimal update payload with just the images
@@ -277,6 +321,8 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
         .then(() => {
           // setShowEmptyState(false);
           fetchProductDetails();
+          setReuploading(false);
+          setReuploadSequenceNo(0);
         });
 
       // dispatch(
@@ -301,7 +347,11 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
   React.useEffect(() => {
     if (getPresignedUrlRespnse.isSuccess && getPresignedUrlRespnse.data) {
       const { presignedUrl } = getPresignedUrlRespnse.data;
-      onUploadFile(presignedUrl);
+      onUploadFile({
+        presignedUrl,
+        uploadType: reuploading ? 'reupload' : 'new_upload',
+        sequenceNo: reuploadSequenceNo,
+      });
     }
   }, [getPresignedUrlRespnse]);
 
@@ -390,15 +440,15 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
                   )} */}
                 </div>
               </div>
-              {/* 
+
               <button
                 className="media-item-menu"
                 onClick={(e) => handleMenuClick(item.filename, e)}
               >
                 <MoreVertical size={16} />
-              </button> */}
+              </button>
 
-              {/* {activeMenu === item.filename && (
+              {activeMenu === item.filename && (
                 <div
                   className="menu-dropdown"
                   onClick={(e) => e.stopPropagation()}
@@ -407,16 +457,32 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
                     <Eye size={16} />
                     View Image
                   </button>
-                  <button className="menu-item">
+                  <button
+                    onClick={() => {
+                      setReuploading(true);
+                      setReuploadSequenceNo(item.sequenceNo);
+                      handleUploadClick();
+                    }}
+                    className="menu-item"
+                  >
                     <RotateCw size={16} />
                     Re-upload
                   </button>
-                  <button className="menu-item delete">
+                  <button
+                    onClick={() =>
+                      onUploadFile({
+                        presignedUrl: item.redirectUrl,
+                        uploadType: 'delete_upload',
+                        sequenceNo: item.sequenceNo,
+                      })
+                    }
+                    className="menu-item delete"
+                  >
                     <Trash2 size={16} />
                     Delete
                   </button>
                 </div>
-              )} */}
+              )}
             </div>
           ))}
         </div>
