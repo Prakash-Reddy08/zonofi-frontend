@@ -541,7 +541,7 @@ export const useProductsList = (props: ProductsListProps) => {
             )}
           </div>
         ),
-        price: product?.price ?? '-',
+        price: product?.price ? (product?.price / 100)?.toFixed(0) : '-',
         totalOrders: item?.totalOrders,
         totalQty: item?.totalQuantity ?? '-',
         totalOrderValue: item?.totalOrderValue
@@ -612,7 +612,7 @@ export const useProductsList = (props: ProductsListProps) => {
     removeProduct,
     listInputItems,
     textInputsItems,
-    removeProductFromCampaignResponse,
+    isSuccess: removeProductFromCampaignResponse?.isSuccess
   };
   return {
     productsdata,

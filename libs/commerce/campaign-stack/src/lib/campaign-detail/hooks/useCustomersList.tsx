@@ -372,6 +372,7 @@ export const useCustomersList = (props: CustomersListProps) => {
     textInputsItems,
     filterTab,
     setFilterTab,
+    isSuccess: removeCustomerFromCampaignResponse?.isSuccess,
   };
 
   return {
