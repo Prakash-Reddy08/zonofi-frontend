@@ -2,7 +2,7 @@ import {
   dispatch,
   getAllChannelsAndThreads,
   getChannelMessages,
-  getIssueThreads,
+  getAllIssueThreads,
   store,
   updateChatActionDrawer,
   updateSelectedMessage,
@@ -58,7 +58,7 @@ const getThreadInfo = (
     }[]
   >
 ): ThreadInfo => {
-  const allIssues = getIssueThreads(store.getState());
+  const allIssues = getAllIssueThreads(store.getState());
   const threadDetails = Object.entries(threadsActions || {})?.[0];
   const threadId = threadDetails?.[0];
   if (threadId) {

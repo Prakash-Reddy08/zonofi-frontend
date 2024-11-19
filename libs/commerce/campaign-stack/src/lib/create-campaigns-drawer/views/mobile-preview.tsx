@@ -1,8 +1,9 @@
 import { ChatMobileLayout } from '@zonofi/communication-chats-stack';
 import { getWorkspace, useAppSelector } from '@zonofi/seller-rtk-store';
-import { GetString } from '@zonofi/ui-components';
+import { GetString } from '@zonofi/zo-components';
 import React from 'react';
 import { CampaignDataProps } from '../CreateCampaignsDrawer';
+import _ from 'lodash';
 
 interface MobilePreviewProps {
   campaignData: CampaignDataProps;
@@ -33,9 +34,14 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
             className="campaign-mobile-preview-img"
             style={{ padding: campaignData.uploadFile ? '0px' : '' }}
           >
-            {campaignData.uploadFile ? (
+            {campaignData.uploadFile ||
+            (campaignData.imageUri && !_.isEmpty(campaignData.imageUri)) ? (
               <img
-                src={URL.createObjectURL(campaignData.uploadFile)}
+                src={
+                  campaignData.uploadFile
+                    ? URL.createObjectURL(campaignData.uploadFile)
+                    : campaignData.imageUri
+                }
                 alt="Uploaded"
                 style={{
                   width: '100%',

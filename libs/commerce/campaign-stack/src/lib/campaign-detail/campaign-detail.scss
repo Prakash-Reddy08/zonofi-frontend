@@ -20,6 +20,14 @@
       align-items: center;
     }
   }
+  &-content {
+    background-color: #fff;
+    border-radius: 4px;
+    display: flex;
+    flex-direction: column;
+    min-height: 100%;
+    overflow: scroll;
+  }
 
   &-info {
     padding: 16px 24px;
@@ -35,6 +43,11 @@
       flex-direction: column;
       gap: 8px;
     }
+    &-edit {
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+    }
   }
 }
 
@@ -45,20 +58,30 @@
 
   &-header {
     display: flex;
+    flex-direction: column;
     justify-content: space-between;
-    align-items: center;
-    padding: 4px;
   }
 
   &-analytics-ab-test {
     display: flex;
-    gap: 16px;
+    padding-left: 16px;
+  }
+  &-tabs-view {
+    display: flex;
+    align-items: center;
+    line-height: 30px;
+  }
+
+  &-hr-line {
+    width: 100%;
+    background-color: #D9D9D9;
+    height: 1px;
   }
 
   &-card-wrapper {
     display: flex;
     flex: 1;
-    gap: 12px;
+    padding: 16px;
   }
 
   &-card {
@@ -67,12 +90,36 @@
     flex: 0.5;
     border-radius: 8px;
     gap: 24px;
+    border: 1px solid #c9ccd680;
     flex-direction: column;
     background-color: #FFFFFF;
-
+    
     &-header {
       display: flex;
       justify-content: space-between;
+
+      &-action-btn {
+        position: relative;
+
+        &-option-list {
+          right: 0;
+          position: absolute;
+          z-index: 999;
+          display: flex;
+          flex-direction: column;
+          background-color: #FFFFFF;
+          box-shadow: 0px 0px 12px 0px #00000040;
+        }
+
+        &-option {
+          padding: 8px;
+          white-space: nowrap;
+          cursor: pointer;
+          &:hover {
+            background-color: #e8f4fb;
+          }
+        }
+      }
     }
 
     &-content {
@@ -95,6 +142,10 @@
     }
   }
 
+  &-card:first-child {
+    margin-right: 16px;
+  }
+
   &-roi-content {
     display: flex;
     flex-direction: column;
@@ -114,6 +165,16 @@
       gap: 10px;
     }
   }
+
+  &-date-picker-wrapper {
+    display: flex;
+    padding: 8px 12px;
+    gap: 16px;
+    border-radius: 6px;
+    justify-content: space-between;
+    background-color: white;
+    border: 1px solid #D9D9D9;
+  }
 }
 
 .customer-products-list {
@@ -122,4 +183,18 @@
   background-color: white;
   border-radius: 8px;
   flex-direction: column;
+  border: 1px solid #c9ccd680;
+  margin: 16px;
+}
+
+.campaign-latest-info-toast {
+  height: 56px;
+  width: auto;
+  padding: 12px 16px;
+  border-radius:  4px;
+  background-color: #B57900;
+  display: flex;
+  .campaign-latest-info-icon {
+    margin-right: 4px;
+  }
 }

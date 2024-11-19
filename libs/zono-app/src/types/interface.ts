@@ -294,3 +294,11 @@ export interface MediaFile {
   path: string;
   type: string;
 }
+
+export interface IDivisionCFA {
+  cfaCode?: string;
+  divisionCode?: string;
+  isActive?: boolean;
+  packSize?: number;
+  minOrderQty?: number;
+}

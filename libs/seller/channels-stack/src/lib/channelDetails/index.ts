@@ -1,5 +1,0 @@
-export {default as ChannelDetails} from "./channel-details"
-export * from "./editChannel/index"
-export * from "./addMember/index"
-export * from "./RenderWebActions"
-export * from "./RenderWebOptions"

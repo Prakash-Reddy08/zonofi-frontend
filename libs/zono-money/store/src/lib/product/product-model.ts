@@ -135,6 +135,12 @@ export interface ProductVariant {
   margin: string;
   isActiveForOrderCfaIds: string[];
   salesOrg: null;
+  assets: {
+    filename: string;
+    redirectUrl: string;
+    sequenceNo: number;
+    subType: string;
+  }[];
 }
 
 export interface ProductPromotion {
@@ -180,6 +186,7 @@ export interface CatalogListData {
   moqError?: boolean;
   promotions?: ProductPromotion[];
   discountedPrice?: number;
+  productImage?: string;
 }
 
 export interface CatalogueOrderSummary {

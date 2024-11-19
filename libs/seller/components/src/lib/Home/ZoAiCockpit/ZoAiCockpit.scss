@@ -39,6 +39,23 @@
           line-height: 24px;
         }
       }
+      .filter-selection-active {
+        border: 1px solid #32A7E8;
+        width: 94px;
+        height: 36px;
+        margin-left: 24px;
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        border-radius: 4px;
+        margin-right: 16px;
+        .filter-selection-heading {
+           margin-left: 10px;
+           line-height: 24px;
+        }
+      }
     }
   }
   .zo-ai-cockpit {
@@ -84,39 +101,38 @@
           margin-bottom: 5px;
         }
       }
-      .add-kpi-text{
+      .add-kpi-text {
         font-size: 10px;
         margin-top: 8px;
       }
     }
-  };
+  }
   .zo-ai-analysis {
     display: flex;
     flex-direction: column;
-      .zo-ai-analysis-header {
-        display: flex;
-        align-items: center;
-        .zo-ai-analysis-header-icon {
-          width: 16px;
-          height: 16px;
-          margin-right: 8px;
-        }
+    .zo-ai-analysis-header {
+      display: flex;
+      align-items: center;
+      .zo-ai-analysis-header-icon {
+        width: 16px;
+        height: 16px;
+        margin-right: 8px;
       }
-      .zo-ai-analysis-description {
-        margin-top: 12px;
-        background-color: #F7F8F9;
-        border: 1px solid #C9CCD680;
-        border-radius: 8px;
-        height: 104px;
-        padding: 16px;
-      }
+    }
+    .zo-ai-analysis-description {
+      margin-top: 12px;
+      background-color: #f7f8f9;
+      border: 1px solid #c9ccd680;
+      border-radius: 8px;
+      height: 104px;
+      padding: 16px;
+    }
   }
 }
 
 .select-kpi-right-container {
   display: flex;
   align-items: center;
-  
 }
 
 .select-kpi-label {
@@ -124,7 +140,12 @@
   margin-left: 4px;
 }
 
-.select-kpi{
-  justify-content: space-between!important;
+.select-kpi {
+  justify-content: space-between !important;
 }
 
+.zo-ai-cockpit-skeleton-loading {
+  display: flex;
+  min-width: 200px;
+  min-height: 170px;
+}

@@ -309,6 +309,7 @@ export enum BulkImportStatus {
   SKIPPED = 'SKIPPED',
   CONFIRMED = 'CONFIRMED',
   SENT_TO_QUEUE = 'SENT_TO_QUEUE',
+  COMPLETED = 'COMPLETED',
 }
 
 export enum BulkImportEntityType {
@@ -369,6 +370,13 @@ export interface ListErpUploadsResponseRecord {
   successfulRecords: string;
   failedRecords: string;
   status: ListErpUploadsStatus;
+  columnMappingDetails: ColumnMappingDetails;
+  erpSystemCode: string;
+}
+
+export interface ColumnMappingDetails {
+  mastersWithColumnMapping: any[];
+  mastersWithNoColumnMapping: string[];
 }
 
 export enum ListErpUploadsStatus {
@@ -379,6 +387,7 @@ export enum ListErpUploadsStatus {
   COMPLETED = 'COMPLETED',
   COLUMN_MAPPING_FOUND = 'COLUMN_MAPPING_FOUND',
   COLUMN_MAPPING_NOT_FOUND = 'COLUMN_MAPPING_NOT_FOUND',
+  FAILED = 'FAILED',
 }
 
 export interface ErpUploadBatchDetailsRequest {
@@ -751,10 +760,10 @@ export interface LedgerMasterColumnsForMapping {
 }
 
 export interface GetErpColumnMappingRequest {
-  workspaceId: string;
-  selectedEntity: string;
   params: {
-    erpSyncBatchId: string;
+    erpSyncBatchId?: string;
+    workspaceId: string;
+    master: string;
   };
 }
 
@@ -789,7 +798,7 @@ export interface NotMappedFields {
 }
 
 export interface MandatoryColumns {
-  mandatoryCoulmns: string[];
+  mandatoryColumns: string[];
 }
 
 export interface UpdateColumnMappingRequest {
@@ -800,8 +809,38 @@ export interface UpdateColumnMappingRequest {
       | InvoiceMasterColumnsForMapping
       | LedgerMasterColumnsForMapping;
     companyCode: string;
-    master: string;
     notMappedFields?: string[];
   };
-  workspaceId: string;
+  params: {
+    erpSyncBatchId?: string;
+    workspaceId: string;
+    master: string;
+  };
+}
+
+export const codeToMaster = {
+  Product: 'PRODUCT_MASTER',
+  Customer: 'CUSTOMER_MASTER',
+  Invoice: 'INVOICE_INBOUND',
+  Ledger: 'LEDGER_DETAILS',
+};
+
+export const mastersToCode = {
+  PRODUCT_MASTER: 'Product',
+  CUSTOMER_MASTER: 'Customer',
+  INVOICE_INBOUND: 'Invoice',
+  LEDGER_DETAILS: 'Ledger',
+};
+
+export interface ListData {
+  id: number;
+  masterColumn: string;
+  masterColumnLabel: string;
+  selectedFileColumn: {
+    label: string;
+    value: string;
+  };
+  type: string;
+  required: boolean;
+  error: boolean;
 }

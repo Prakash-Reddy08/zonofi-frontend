@@ -1,0 +1,272 @@
+import React, { useContext, useState } from 'react';
+
+import { useDashboardAppliedFilters } from './hooks/useDashboardAppliedFilters';
+
+import './DashboardAppliedFilters.scss';
+import { CustomPopUp, ThemeContext } from '@zonofi/shared';
+import {
+  DashboardAppliedFilter,
+  DashboardFilterEnum,
+  AppliedFilterItem,
+  DashboardAppliedFiltersEnum,
+} from '@zonofi/seller-rtk-store';
+import _ from 'lodash';
+
+interface DashboardAppliedFiltersFiltersProps {
+  appliedFiltersData: DashboardAppliedFilter[];
+  fetchDashboardFiltersApi: (dashboardFilterEnum: DashboardFilterEnum) => void;
+  dashboardFiltersData: AppliedFilterItem[];
+  updateDashboardFiltersApi: (data: DashboardAppliedFilter) => void;
+  filtersEdit: boolean;
+  setAppliedFiltersData?: any;
+}
+
+export const DashboardAppliedFilters: React.FC<
+  DashboardAppliedFiltersFiltersProps
+> = ({
+  appliedFiltersData,
+  fetchDashboardFiltersApi,
+  dashboardFiltersData,
+  updateDashboardFiltersApi,
+  filtersEdit,
+  setAppliedFiltersData,
+}) => {
+  const { theme } = useContext(ThemeContext);
+  const {
+    textInput,
+    setTextInput,
+    inputRef,
+    popupRef,
+    isAppliedFilters,
+    appliedFiltersList,
+    openFilters,
+    setOpenFilters,
+    selectedFilter,
+    setSelectedFilter,
+    filterList,
+    getAppliedSegmentData,
+    segmentInput,
+    setSegmentInput,
+    selectedSegmentList,
+    getFilterHeaderText,
+  } = useDashboardAppliedFilters({ appliedFiltersData, dashboardFiltersData });
+
+  React.useEffect(() => {
+    if (filtersEdit) {
+      inputRef.current?.focus();
+    }
+  }, [filtersEdit]);
+
+  const getDashBoardFilterBy = (
+    segmentAnalysis: DashboardAppliedFiltersEnum
+  ) => {
+    const options = getAppliedSegmentData(segmentAnalysis)?.options;
+
+    return (
+      <div className="dashboard-filters-by">
+        <div className="top-container">
+          <div className="top-container-list">
+            {options?.map((option) => (
+              <div className="top-container-item">
+                <div
+                  className="top-container-item-text"
+                  style={theme.fontConfig.regular}
+                >
+                  {option?.name?.length > 14
+                    ? `${option?.name?.slice(0, 14)}...`
+                    : option?.name}
+                </div>
+                <div
+                  className="top-container-item-cross"
+                  style={theme.fontConfig.regular}
+                  onClick={() => {
+                    const newOptions = options?.filter(
+                      (y) => y?.id !== option?.id
+                    );
+
+                    updateDashboardFiltersApi({
+                      name: segmentAnalysis,
+                      options: newOptions,
+                    });
+                    console.log('onClickEvent at DashBoared');
+                  }}
+                >
+                  ⛌
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <input
+            ref={inputRef}
+            value={segmentInput}
+            onChange={(e) => {
+              console.log('click input');
+              setSegmentInput(e.target.value);
+            }}
+            style={theme.fontConfig.regular}
+            placeholder={`Search Filter...`}
+            className="top-container-input"
+          />
+        </div>
+        <div className="content-container">
+          <div
+            className="content-container-header"
+            style={theme.fontConfig.semiBold}
+          >
+            {getFilterHeaderText(segmentAnalysis)}
+          </div>
+          <div className="content-container-list">
+            {selectedSegmentList
+              ?.filter((y) => !options?.map((x) => x?.id)?.includes(y?.id))
+              ?.map((x) => (
+                <div
+                  className="content-container-list-item"
+                  onClick={() => {
+                    console.log('return newOptionsm,', options, x);
+                    const updateOptions = options ? [...options, x] : [x];
+                    updateDashboardFiltersApi({
+                      name: segmentAnalysis,
+                      options: updateOptions,
+                    });
+                  }}
+                >
+                  <div
+                    className="content-container-list-item-text"
+                    style={theme.fontConfig.regular}
+                  >
+                    {x?.name?.length > 17
+                      ? `${x?.name?.slice(0, 17)}...`
+                      : x?.name}
+                  </div>
+                </div>
+              ))}
+          </div>
+        </div>
+      </div>
+    );
+  };
+
+  const renderFiltersList = () => {
+    if (!_.isUndefined(selectedFilter)) {
+      return getDashBoardFilterBy(selectedFilter);
+    } else {
+      return (
+        <div className="dashboard-filters-list">
+          <div
+            className="dashboard-filters-list-header"
+            style={theme.fontConfig.semiBold}
+          >
+            Filter by
+          </div>
+          <div className="dashboard-filters-list-container">
+            {filterList?.map((item) => (
+              <div
+                className="dashboard-filters-list-item"
+                onClick={() => {
+                  setSelectedFilter(item);
+                  fetchDashboardFiltersApi(
+                    DashboardAppliedFiltersEnum.PRODUCT === item
+                      ? DashboardFilterEnum.SKU
+                      : (item as any)
+                  );
+                }}
+              >
+                <div
+                  className="dashboard-filters-list-item-text"
+                  style={theme.fontConfig.regular}
+                >
+                  {item}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+    }
+  };
+
+  return (
+    <div
+      className="dashboard-applied-filters-root"
+      style={{ borderColor: filtersEdit ? '#32A7E8' : '#F1F2F4' }}
+    >
+      {appliedFiltersList?.map((item) => (
+        <div className="dashboard-applied-filter-item">
+          <div
+            className="dashboard-applied-filter-item-header"
+            style={theme.fontConfig.regular}
+          >
+            {item?.name}
+          </div>
+          {item?.options?.slice(0, 2)?.map((x) => (
+            <>
+              <div className="dashboard-applied-filter-vr-line" />
+              <div className="dashboard-applied-filter-content-item">
+                <div
+                  className="dashboard-applied-filter-content-item-text"
+                  style={theme.fontConfig.regular}
+                >
+                  {x?.name}
+                </div>
+              </div>
+            </>
+          ))}
+        </div>
+      ))}
+      {filtersEdit && (
+        <CustomPopUp
+          popupRef={popupRef}
+          icon={
+            <div
+              style={{
+                display: 'flex',
+                flexDirection: 'row',
+                justifyContent: 'space-between',
+              }}
+            >
+              <input
+                ref={inputRef}
+                value={textInput}
+                onChange={(e) => {
+                  setTextInput(e.target.value);
+                }}
+                style={{ ...theme.fontConfig.regular, width: '80%' }}
+                placeholder={isAppliedFilters ? '' : 'No Filters'}
+                className="dashboard-applied-filter-input"
+              />
+
+              {appliedFiltersData.length > 0 && (
+                <button
+                  style={{
+                    color: 'rgb(107, 190, 77)',
+                    fontSize: '12px',
+                    fontFamily: 'Segoe-UI-SemiBold',
+                  }}
+                  onClick={() => {
+                    setAppliedFiltersData([]);
+                  }}
+                >
+                  clear Filter
+                </button>
+              )}
+            </div>
+          }
+          open={openFilters}
+          event="click"
+          onOpen={() => setOpenFilters(true)}
+          onClose={() => {
+            setSelectedFilter(undefined);
+            setOpenFilters(false);
+          }}
+          arrow={false}
+          color={theme.primary}
+          position={['bottom left']}
+          containerStyles={{ borderRadius: 10 }}
+          content={renderFiltersList()}
+          topContainerStyles={{ flexGrow: 1 }}
+        />
+      )}
+    </div>
+  );
+};

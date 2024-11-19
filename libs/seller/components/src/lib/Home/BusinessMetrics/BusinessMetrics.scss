@@ -59,14 +59,28 @@
            line-height: 24px;
         }
       }
+      .filter-selection-active {
+        border: 1px solid #32A7E8;
+        width: 94px;
+        height: 36px;
+        margin-left: 24px;
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        border-radius: 4px;
+        .filter-selection-heading {
+           margin-left: 10px;
+           line-height: 24px;
+        }
+      }
       
     }
   }
   .business-metrics-content {
     display: flex;
-    flex-wrap: wrap;
     width: 100%;
-    gap: 4px;
     justify-content: space-between;
   }
 }

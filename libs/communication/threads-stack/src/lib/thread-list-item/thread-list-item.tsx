@@ -118,6 +118,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
     warningMsg: '',
     action: () => {},
   });
+  
   const loggedInUser = useGetLoggedInUserType();
   const [changeChannelMemberRole, channelMmeberRoleResponse] =
     useChangeChannelMemberRoleMutation();

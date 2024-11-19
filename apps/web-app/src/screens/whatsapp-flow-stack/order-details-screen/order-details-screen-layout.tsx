@@ -8,6 +8,7 @@ import React, { useContext } from 'react';
 
 type Props = {
   orderData: any;
+  showProductImage: boolean;
 };
 
 export interface DiscountDetails {
@@ -18,7 +19,10 @@ export interface DiscountDetails {
   lineDiscount?: LineDiscount;
 }
 
-const OrderDetailsScreenLayout: React.FC<Props> = ({ orderData }) => {
+const OrderDetailsScreenLayout: React.FC<Props> = ({
+  orderData,
+  showProductImage,
+}) => {
   const { theme } = useContext(ThemeContext);
   const inviteDetails = useAppSelector(getCustomerInvite);
   const { buyer, seller } = inviteDetails;

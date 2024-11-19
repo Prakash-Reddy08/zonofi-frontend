@@ -39,6 +39,23 @@
           line-height: 24px;
         }
       }
+      .filter-selection-active {
+        border: 1px solid #32a7e8;
+        width: 94px;
+        height: 36px;
+        margin-left: 24px;
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        border-radius: 4px;
+        margin-right: 16px;
+        .filter-selection-heading {
+          margin-left: 10px;
+          line-height: 24px;
+        }
+      }
       .segment-analysis-metric-container {
         display: flex;
         .segment-analysis-metric-button {
@@ -47,7 +64,7 @@
           display: flex;
           align-items: center;
           justify-content: center;
-          border: 1px solid #DCDFE4;
+          border: 1px solid #dcdfe4;
           cursor: pointer;
           .segment-analysis-metric-button-text {
             font-size: 14px;
@@ -78,7 +95,7 @@
       .segment-analysis-view-container {
         display: flex;
         margin-left: 16px;
-        border: 1px solid #DCDFE4;
+        border: 1px solid #dcdfe4;
         cursor: pointer;
         .segment-analysis-view-button {
           width: 38px;

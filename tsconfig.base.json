@@ -24,6 +24,9 @@
       "@zonofi/commerce-bulk-upload-stack": [
         "libs/commerce/bulk-upload-stack/src/index.ts"
       ],
+      "@zonofi/commerce-campaign-stack": [
+        "libs/commerce/campaign-stack/src/index.ts"
+      ],
       "@zonofi/commerce-cart-stack": ["libs/commerce/cart-stack/src/index.ts"],
       "@zonofi/commerce-cfa-stack": ["libs/commerce/cfa-stack/src/index.ts"],
       "@zonofi/commerce-common": ["libs/commerce/common/src/index.ts"],
@@ -117,6 +120,7 @@
       "@zonofi/seller-design-system": [
         "libs/seller/design-system/src/index.ts"
       ],
+      "@zonofi/seller-erp-stack": ["libs/seller/erp-stack/src/index.ts"],
       "@zonofi/seller-home-stack": ["libs/seller/home-stack/src/index.ts"],
       "@zonofi/seller-onboarding-stack": [
         "libs/seller/onboarding-stack/src/index.ts"
@@ -141,7 +145,7 @@
         "libs/super-admin/components/index.ts"
       ],
       "@zonofi/support": ["libs/support/src/index.ts"],
-      "@zonofi/ui-components": ["libs/ui-components/src/index.ts"],
+      "@zonofi/zo-components": ["libs/zo-components/src/index.ts"],
       "@zonofi/zono-app": ["libs/zono-app/src/index.ts"],
       "@zonofi/zono-money": ["libs/zono-money/src/index.ts"],
       "@zonofi/zono-money-auth-stack": [
@@ -176,7 +180,6 @@
       "@zonofi/zono-money-whatsapp-stack": [
         "libs/zono-money/whatsapp-stack/src/index.ts"
       ],
-      "@zonofi/commerce-campaign-stack": ["libs/commerce/campaign-stack/src/index.ts"],
       "data-hooks": ["libs/data-hooks/src/index.ts"]
     }
   },

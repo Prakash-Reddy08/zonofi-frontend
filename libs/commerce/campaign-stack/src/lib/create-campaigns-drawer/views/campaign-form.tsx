@@ -1,6 +1,6 @@
 import React from 'react';
 import { ImageUpload } from './image-upload';
-import { GetString, InputTextArea } from '@zonofi/ui-components';
+import { GetString, ZoInputTextArea } from '@zonofi/zo-components';
 import { InputText, SHARED_SVGS } from '@zonofi/shared';
 import { Radio } from '@mui/material';
 import { useUploadImage } from '../hooks/useUploadImg';
@@ -9,19 +9,23 @@ import { CampaignDataProps } from '../CreateCampaignsDrawer';
 interface CampaignFormProps {
   campaignData: CampaignDataProps;
   onChange: (key: string, val: any) => void;
+  fileUploaded: boolean;
+  setFileUploaded: React.Dispatch<React.SetStateAction<boolean>>
 }
 export const CampaignForm: React.FC<CampaignFormProps> = ({
   campaignData,
   onChange,
+  fileUploaded,
+  setFileUploaded
 }) => {
   const {
     uploadedFile,
     fileError,
     fileSize,
-    isFileUploaded,
+     
     cancelUpload,
     openFileSelector,
-  } = useUploadImage({ campaignData, onChange });
+  } = useUploadImage({ campaignData, onChange, setFileUploaded });
   return (
     <div className="campaign-form-wrapper">
       <GetString text="Campaign Details" fontStyle="semibold" />
@@ -33,13 +37,15 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
             fontSize="12px"
             fontColor="#8C8C8C"
           />
+          
           <ImageUpload
             openFileSelector={openFileSelector}
             uploadedFile={uploadedFile}
             fileSize={fileSize}
+            campaignData={campaignData}
             fileError={fileError}
             cancelUpload={cancelUpload}
-            isFileUploaded={isFileUploaded}
+            isFileUploaded={fileUploaded}
           />
           <InputText
             name={'Campaign Name*'}
@@ -51,7 +57,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
               onChange: (e) => onChange('campaignName', e.target.value),
             }}
           />
-          <InputTextArea
+          <ZoInputTextArea
             title="Description*"
             placeholder="Enter"
             value={campaignData.campaignDescription}

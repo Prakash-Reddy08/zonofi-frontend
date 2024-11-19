@@ -13,8 +13,6 @@ import {
   ThreadTagListItem,
 } from '@zonofi/seller-rtk-store';
 import './styles.scss';
-import { ListItem, ListItemButton } from '@mui/material';
-import 'react-pulse-dot/dist/index.css';
 import { displayDateTime } from '@zonofi/common';
 import { Avatar } from '@zonofi/chats-web';
 import { useGetChannelDetails, ChatSVGS } from '@zonofi/chats-common';
@@ -89,7 +87,7 @@ const MoreThreadsTags: React.FC<{ tags: ThreadTagListItem[] }> = ({
   );
 };
 
-export const ThreadsTab: React.FC<IThreadsTab> = ({
+const ThreadsTabView: React.FC<IThreadsTab> = ({
   tab,
   fromActivites = false,
 }) => {
@@ -112,15 +110,19 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({
     [tab?.unreadCount]
   );
 
+  const moreThreadTags = useMemo(
+    () => (tab?.threadTags || [])?.slice(2),
+    [tab?.threadTags]
+  );
+
   return (
-    <ListItem
-      disablePadding
+    <div
       onClick={onPress}
       className={`threads-tab-list-item ${
         tab?.id === currentThread ? 'selected' : ''
       }`}
     >
-      <ListItemButton disableGutters className="item-container">
+      <button className="item-container">
         {activeTheadTab !== ChannelTypeEnum.ISSUETHREAD ? (
           <Avatar
             title={tab.channelName || tab.description || tab.id}
@@ -181,7 +183,7 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({
               }}
               className="comms-font-size-small thread-description text-ellipsis"
             >
-              {tab.latestMessage || 'No message avaiable'}
+              {tab.latestMessage || 'No message available'}
             </div>
             <div
               style={{
@@ -198,11 +200,15 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({
               {(tab.threadTags || []).slice(0, 2).map((item, index) => (
                 <ThreadTag {...item} key={index} />
               ))}
-              <MoreThreadsTags tags={(tab.threadTags || [])?.slice(2)} />
+              {moreThreadTags?.length > 0 && (
+                <MoreThreadsTags tags={moreThreadTags} />
+              )}
             </div>
           )}
         </div>
-      </ListItemButton>
-    </ListItem>
+      </button>
+    </div>
   );
 };
+
+export const ThreadsTab = React.memo(ThreadsTabView);

@@ -1,15 +1,25 @@
-import { CustomHeader } from '@zonofi/seller-design-system';
+import {
+  AppliedSmartFilterView,
+  CustomHeader,
+} from '@zonofi/seller-design-system';
 import {
   AllInclusiveTable,
   Avatar,
   SHARED_SVGS,
   TableSkeleton,
 } from '@zonofi/shared';
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useCustomersList } from '../hooks/useCustomersList';
 import { CampaignDataProps } from '../CreateCampaignsDrawer';
-import { GetStatus, GetString } from '@zonofi/ui-components';
+import { GetStatus, GetString } from '@zonofi/zo-components';
 import { EmptyView } from '@zonofi/commerce-design-system';
+import {
+  clearAppliedFilter,
+  dispatch,
+  ListInputItemOptions,
+  StringInputItemOptions,
+  updateAppliedFilters,
+} from '@zonofi/seller-rtk-store';
 
 interface CustomersListProps {
   campaignData: CampaignDataProps;
@@ -20,7 +30,7 @@ export const CustomersList: React.FC<CustomersListProps> = ({
   campaignData,
   onChange,
 }) => {
-  const { customersIds } = campaignData;
+  const { customersIds, assignedCustomerIds } = campaignData;
   const {
     columns,
     customersListResponse,
@@ -30,6 +40,10 @@ export const CustomersList: React.FC<CustomersListProps> = ({
     setPageNo,
     setPageSize,
   } = useCustomersList({ campaignData, onChange });
+
+  React.useEffect(() => {
+    dispatch(clearAppliedFilter());
+  }, []);
 
   const getCustomerData = () => {
     if (customersListResponse.isSuccess) {
@@ -59,29 +73,39 @@ export const CustomersList: React.FC<CustomersListProps> = ({
           image: (
             <img
               src={
-                customersIds.includes(item.id)
+                assignedCustomerIds?.includes(item.id)
+                  ? SHARED_SVGS.ChechBoxGreySVG
+                  : customersIds?.includes(item.id)
                   ? SHARED_SVGS.CheckBoxBlueSVG
                   : SHARED_SVGS.UncheckedBox
               }
               width={'15px'}
               height={'15px'}
-              style={{ paddingLeft: '4px', paddingRight: '12px' }}
-              onClick={() =>
-                customersIds.some((id) => item.id === id)
-                  ? onChange(
-                      'customersIds',
-                      customersIds.filter((x) => x !== item?.id)
-                    )
-                  : onChange('customersIds', [...customersIds, item?.id])
-              }
+              style={{
+                paddingLeft: '4px',
+                paddingRight: '12px',
+                cursor: assignedCustomerIds?.includes(item.id)
+                  ? 'default'
+                  : 'pointer',
+              }}
+              onClick={() => {
+                if (!assignedCustomerIds?.includes(item.id)) {
+                  customersIds?.some((id) => item.id === id)
+                    ? onChange(
+                        'customersIds',
+                        customersIds?.filter((x) => x !== item?.id)
+                      )
+                    : onChange('customersIds', [...customersIds, item?.id]);
+                }
+              }}
             />
           ),
         },
         status: (
           <GetStatus
-            text={getStatus(item.status).text}
-            bgColor={getStatus(item.status).bgColor}
-            fontColor={getStatus(item.status).fontColor}
+            text={getStatus(item.isActive).text}
+            bgColor={getStatus(item.isActive).bgColor}
+            fontColor={getStatus(item.isActive).fontColor}
           />
         ),
         city: item.cityName || '-',
@@ -110,9 +134,23 @@ export const CustomersList: React.FC<CustomersListProps> = ({
           pageSize: pageSize,
         }}
         search={{
+          searchActiveScreen: 'campaignAddCustomers',
           placeholderText: 'Search by Firm Name',
         }}
+        filter={{
+          listInputItemOptions: [
+            ListInputItemOptions.divisions,
+            // ListInputItemOptions.groups,
+            ListInputItemOptions.customerStatus,
+            ListInputItemOptions.onboardingStatus,
+          ],
+          stringInputItemOptions: [
+            StringInputItemOptions.customerCode,
+            StringInputItemOptions.mobileNumber,
+          ],
+        }}
       />
+      <AppliedSmartFilterView />
       {customersListResponse.isLoading ? (
         <div style={{ flex: 1, display: 'flex' }}>
           <TableSkeleton columnCount={5} />

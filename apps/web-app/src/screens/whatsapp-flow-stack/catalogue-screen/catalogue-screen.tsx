@@ -9,6 +9,7 @@ import {
 } from '@zonofi/zono-money-whatsapp-stack';
 import { useCatalogueScreen } from './useCatalogueScreen';
 import './catalogue-screen.scss';
+import { isUndefined } from 'lodash';
 
 export const CatalogueScreen: React.FC = () => {
   const { theme } = useContext(ThemeContext);
@@ -45,6 +46,7 @@ export const CatalogueScreen: React.FC = () => {
     pricelistDetailsAPIResponse,
     buttonText,
     showPrice,
+    showImage,
   } = useCatalogueScreen();
 
   return (
@@ -76,7 +78,7 @@ export const CatalogueScreen: React.FC = () => {
                 ? 'Book order for'
                 : 'Get Quote for'}
               <span style={{ ...theme.fontConfig.condensedSemiBold }}>
-                {` ${getCampaignDetailsResponse?.data?.data?.name || ''} `}
+                {` ${getCampaignDetailsResponse?.data?.data?.campaignName || ''} `}
               </span>
               {campaignId && 'products'}
             </span>
@@ -123,12 +125,10 @@ export const CatalogueScreen: React.FC = () => {
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
+              textAlign: 'center',
             }}
           >
-            {' '}
-            Oops!
-            <br />
-            No Products Linked to You in This Campaign
+            No Products Found
           </span>
         </div>
       )}
@@ -146,6 +146,7 @@ export const CatalogueScreen: React.FC = () => {
             onAddToCart={onAddToCart}
             onDelete={onDelete}
             buttonText={buttonText}
+            showImage={showImage}
           />
         ) : (
           <ProductCatalogueWithoutPrice
@@ -156,6 +157,7 @@ export const CatalogueScreen: React.FC = () => {
             onAddToCart={onAddToCart}
             onDelete={onDelete}
             buttonText={buttonText}
+            showImage={showImage}
           />
         )}
         <div ref={lastItemRef} />
@@ -171,7 +173,7 @@ export const CatalogueScreen: React.FC = () => {
       {!getCartAPIResponse?.isLoading &&
         getCartAPIResponse?.isSuccess &&
         !isCatalogueLoading &&
-        orderSummary?.skuCount &&
+        !isUndefined(orderSummary?.skuCount) &&
         orderSummary?.skuCount !== 0 && (
           <div className="catalogue_footer_sec">
             <div className="catalogue_footer_sec_list">

@@ -1,41 +1,84 @@
 import React from 'react';
 import { ScreenStepper, SHARED_SVGS } from '@zonofi/shared';
-import { GetString } from '@zonofi/ui-components';
+import { GetStatus, GetString } from '@zonofi/zo-components';
+import { CampaignActionType, PublishStatus } from '@zonofi/seller-rtk-store';
 
 interface CampaignHeaderProps {
   steps: string[];
   currentStep: string;
   onClick: () => void;
   onClose: () => void;
+  actionType: CampaignActionType;
+  status?: PublishStatus;
 }
 export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
   steps,
   currentStep,
   onClick,
   onClose,
+  actionType,
+  status,
 }) => {
+  const getColor = (status: PublishStatus) => {
+    if (status === PublishStatus.NOT_PUBLISHED) {
+      return {
+        bgColor: '#fdf3ec',
+        fontColor: '#F08943',
+      };
+    }
+
+    return { bgColor: '#4F9E521A', fontColor: '#4F9E52' };
+  };
   return (
     <div className="create-campaign-drawer-header">
-      <div className="create-campaign-drawer-header-back-icon-header">
-        {currentStep !== 'Details' && (
-          <img
-            alt="right"
-            src={SHARED_SVGS.BackArrowLT}
-            style={{
-              cursor: 'pointer',
-            }}
-            width={'14px'}
-            height={'14px'}
-            onClick={() => onClick()}
+      {actionType === CampaignActionType.CREATE_CAMPAIGN ? (
+        <>
+          <div className="create-campaign-drawer-header-back-icon-header">
+            {currentStep !== 'Details' && (
+              <img
+                alt="right"
+                src={SHARED_SVGS.BackArrowLT}
+                style={{
+                  cursor: 'pointer',
+                }}
+                width={'14px'}
+                height={'14px'}
+                onClick={() => onClick()}
+              />
+            )}
+            <GetString
+              text="Create Campaign"
+              fontSize="16px"
+              fontStyle="semibold"
+            />
+          </div>
+          <ScreenStepper steps={steps} activeStep={currentStep} />
+        </>
+      ) : (
+        <div style={{ display: 'flex', alignItems: 'center' }}>
+          <GetString
+            text={
+              CampaignActionType.CAMPAIGN_EDIT
+                ? 'Edit Campaign'
+                : CampaignActionType.CUSTOMER_EDIT
+                ? 'Edit Customer'
+                : 'Edit Product'
+            }
+            fontSize="16px"
+            fontStyle="semibold"
+            style={{ marginRight: 4 }}
           />
-        )}
-        <GetString
-          text="Create Campaign"
-          fontSize="16px"
-          fontStyle="semibold"
-        />
-      </div>
-      <ScreenStepper steps={steps} activeStep={currentStep} />
+          {status && (
+            <GetStatus
+              text={status}
+              bgColor={getColor(status).bgColor}
+              fontColor={getColor(status).fontColor}
+              customStyles={{ marginTop: 4 }}
+            />
+          )}
+        </div>
+      )}
+
       <div className="create-campaign-drawer-header-coin-close-btn">
         {/* <div className="create-campaign-drawer-header-coin">
           <img alt="zo-coin" src={SHARED_SVGS.ZoCoinIcon} />

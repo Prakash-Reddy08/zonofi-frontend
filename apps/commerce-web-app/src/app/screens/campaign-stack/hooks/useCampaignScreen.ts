@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { campaignConfig } from '../config/campaign';
-import { KebabMenuProps } from '@zonofi/ui-components';
-import { SHARED_SVGS } from '@zonofi/shared';
+import { KebabMenuCampaignProps, KebabMenuProps } from '@zonofi/zo-components';
+import { CFA_COMMERCE_APP_ROUTES, SHARED_SVGS } from '@zonofi/shared';
 
 import {
   getAppliedFilters,
   getPaginationKey,
+  getSearchActiveScreen,
   getSearchKey,
   getWorkspace,
   useAppSelector,
@@ -14,6 +15,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { debounce, isEmpty } from 'lodash';
 import moment from 'moment';
+import { useNavigate } from 'react-router-dom';
 
 export const useCampaingScreen = () => {
   const workspace = useAppSelector(getWorkspace);
@@ -23,11 +25,13 @@ export const useCampaingScreen = () => {
   const selectedDateFilters = appliedFilters?.calendarInputItem
     ? Object.entries(appliedFilters.calendarInputItem).flat(1)[0]
     : [];
+  const navigate = useNavigate();
   const [openCalender, setOpenCalender] = useState(false);
   const [openDrawer, setOpenDrawer] = useState(false);
   const [pageSize, setPageSize] = useState(pagination);
   const [pageNo, setPageNo] = useState(1);
   const [getCampaignList, campaignListResponse] = useLazyGetAllCampaignsQuery();
+  const activeSearchScreen = useAppSelector(getSearchActiveScreen);
   const columns = useReactTableCell(
     campaignConfig,
     () => {},
@@ -40,32 +44,114 @@ export const useCampaingScreen = () => {
     endDate: new Date(moment().format('YYYY-MM-DD')),
   });
 
-  const kebabMenuOptions: KebabMenuProps = {
+  const shareUrll = (campaignId: string) => {
+    const shareUrl = encodeURIComponent(
+      `https://stage.app.zono.money/campaign/lp/${campaignId}?auto-redirect=wa`
+    );
+    if (navigator.share) {
+      navigator
+        .share({
+          url: `https://stage.app.zono.money/campaign/lp/${campaignId}?auto-redirect=wa`,
+          title: 'Sharing Cool things',
+          text: 'Check out my really cool website.',
+        })
+        .then(() => console.log('Shared successfully!'))
+        .catch((error) => console.error('Sharing failed:', error));
+    } else {
+      const facebookShareUrl = `https://www.facebook.com/sharer/sharer.php?u=${shareUrl}`;
+      window.open(
+        facebookShareUrl,
+        '_blank',
+        'width=600,height=400,noopener=yes,noreferrer=yes'
+      );
+    }
+  };
+
+  const kebabMenuOptions: KebabMenuCampaignProps = {
     options: [
+      // {
+      //   text: 'Edit',
+      //   onClick: (campaignId) => {
+      //     navigate(
+      //       `${CFA_COMMERCE_APP_ROUTES.CAMPAIGN_DETAILS}?id=${campaignId}`
+      //     );
+      //   },
+      //   icon: SHARED_SVGS.EditPencilIcon,
+      // },
       {
-        text: 'Edit',
-        onClick: () => {},
-        icon: SHARED_SVGS.EditPencilIcon,
-      },
-      {
-        text: 'Publish ',
-        onClick: () => {},
+        text: 'Resend ',
+        onClick: (campaignId) => {
+          // onPublish()
+          // navigate(
+          //   `${CFA_COMMERCE_APP_ROUTES.CAMPAIGN_DETAILS}?id=${campaignId}`
+          // )
+        },
         icon: SHARED_SVGS.CheckIcon,
       },
+      // {
+      //   text: 'Copy Embedded Code',
+      //   onClick: () => {},
+      //   icon: SHARED_SVGS.Copy,
+      // },
+      // {
+      //   text: 'Clone',
+      //   onClick: () => {},
+      //   icon: SHARED_SVGS.CloneIcon,
+      // },
+      // {
+      //   text: 'Delete',
+      //   onClick: () => {},
+      //   icon: SHARED_SVGS.DeleteIcon,
+      // },
       {
-        text: 'Copy Embedded Code',
-        onClick: () => {},
-        icon: SHARED_SVGS.Copy,
+        text: 'Share',
+        onClick: (campaignId: string) => {
+          shareUrll(campaignId);
+        },
+        icon: SHARED_SVGS.CheckIcon,
       },
+    ],
+    optionsForNotPublished: [
+      // {
+      //   text: 'Edit',
+      //   onClick: (campaignId) => {
+      //     navigate(
+      //       `${CFA_COMMERCE_APP_ROUTES.CAMPAIGN_DETAILS}?id=${campaignId}`
+      //     );
+      //   },
+      //   icon: SHARED_SVGS.EditPencilIcon,
+      // },
       {
-        text: 'Clone',
-        onClick: () => {},
-        icon: SHARED_SVGS.CloneIcon,
+        text: 'Publish ',
+        onClick: (campaignId) => {
+          // onPublish()
+          // navigate(
+          //   `${CFA_COMMERCE_APP_ROUTES.CAMPAIGN_DETAILS}?id=${campaignId}`
+          // )
+        },
+        icon: SHARED_SVGS.CheckIcon,
       },
+      // {
+      //   text: 'Copy Embedded Code',
+      //   onClick: () => {},
+      //   icon: SHARED_SVGS.Copy,
+      // },
+      // {
+      //   text: 'Clone',
+      //   onClick: () => {},
+      //   icon: SHARED_SVGS.CloneIcon,
+      // },
+      // {
+      //   text: 'Delete',
+      //   onClick: () => {},
+      //   icon: SHARED_SVGS.DeleteIcon,
+      // },
       {
-        text: 'Delete',
-        onClick: () => {},
-        icon: SHARED_SVGS.DeleteIcon,
+        text: 'Share',
+        onClick: (campaignId: string) => {
+          shareUrll(campaignId);
+        },
+        icon: SHARED_SVGS.CheckIcon,
       },
     ],
   };
@@ -100,13 +186,15 @@ export const useCampaingScreen = () => {
 
   const debounceSearch = useCallback(
     debounce((searchKey) => {
-      getCampaignList({
-        workspaceId: workspace.id,
-        sellerWorkspaceId: workspace.id,
-        params: {
-          searchKeyword: searchKey,
-        },
-      });
+      if (activeSearchScreen === 'campaignScreen') {
+        getCampaignList({
+          workspaceId: workspace.id,
+          sellerWorkspaceId: workspace.id,
+          params: {
+            searchKeyword: searchKey,
+          },
+        });
+      }
     }, 1000),
     [searchKey]
   );
@@ -121,7 +209,9 @@ export const useCampaingScreen = () => {
     }
 
     if (searchKey?.length === 0) {
-      getAllCampaignList();
+      if (activeSearchScreen === 'campaignScreen') {
+        getAllCampaignList();
+      }
     }
 
     return () => {

@@ -1,4 +1,11 @@
-import React, { useContext, useState, useRef, ClipboardEvent } from 'react';
+import React, {
+  useContext,
+  useState,
+  useRef,
+  ClipboardEvent,
+  useMemo,
+  useEffect,
+} from 'react';
 import {
   ThemeContext,
   SHARED_SVGS,
@@ -21,17 +28,17 @@ import {
   getWorkspaceId,
   useCreateCampaignMutation,
   getPrincipalWorkspaceDetails,
-  useLazyGetCampaignByIdQuery,
   useSendCampaignsMutation,
   getWorkspace,
   getSelectedPrincipal,
   useGetLoggedInUserType,
   useUpdateCampaignMutation,
   useSendChannelCampaignMutation,
-  CampaignItem,
   getUserData,
   store,
   SendChannelCampaignRequest,
+  useLazyGetCampaignDetailsQuery,
+  useLazyGetCampaignDetailsV2Query,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import uuid from 'react-native-uuid';
@@ -46,17 +53,7 @@ import _ from 'lodash';
 import { FormControlLabel, Radio, RadioGroup, TextField } from '@mui/material';
 import { TransformWrapper, TransformComponent } from 'react-zoom-pan-pinch';
 import { Toast } from '@zonofi/seller-design-system';
-import { ChatMobileLayout } from '../../../chat-mobile-layout/chat-mobile-layout';
-import { TemplatePreviewBubble } from './template-preview-bubble';
 import { Avatar } from '@zonofi/chats-web';
-import Helmet from 'react-helmet';
-
-// declare global {
-//   interface Window {
-//     FB: any;
-//     fbAsyncInit: () => void;
-//   }
-// }
 
 interface ChatDrawerForCreateCampaign {}
 
@@ -92,7 +89,9 @@ export const ChatDrawerForCreateCampaign: React.FC<
   const userId = user?.id;
 
   const [fetchCampaignById, campaignByIdResponse] =
-    useLazyGetCampaignByIdQuery();
+    useLazyGetCampaignDetailsQuery();
+  const [fetchCampaignProductsByIdAPI, fetchCampaignProductsByIdAPIResponse] =
+    useLazyGetCampaignDetailsV2Query();
   const workspace = useAppSelector(getWorkspace);
   const selectedSeller = useAppSelector(getSelectedPrincipal);
   const loggedInUserType = useGetLoggedInUserType();
@@ -168,10 +167,8 @@ export const ChatDrawerForCreateCampaign: React.FC<
     setFileUploaded(false);
   };
 
-  console.log('currentChannel', currentChannel);
-
   const ALLOWED_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
-  React.useEffect(() => {
+  useEffect(() => {
     if (uploadedFileDetails) {
       const fileSize = getFileSize(uploadedFileDetails.size);
       if (fileSize.size > 5 && fileSize.unit === 'mb') {
@@ -204,39 +201,44 @@ export const ChatDrawerForCreateCampaign: React.FC<
     setFileUploaded(false);
   };
 
-  React.useEffect(() => {
+  useEffect(() => {
     clearData();
     return () => {
       setActiveScreen(ActiveCampaignView.Campaign_List_View);
     };
   }, [actionDrawer]);
 
-  React.useEffect(() => {
+  useEffect(() => {
     if (campaignByIdResponse?.data?.data && campaignByIdResponse?.isSuccess) {
-      setCampaignName(campaignByIdResponse?.data?.data?.name ?? '');
+      setCampaignName(campaignByIdResponse?.data?.data?.campaignName ?? '');
       setCampaignDescription(
         campaignByIdResponse?.data?.data?.description ?? ''
       );
 
       setFileData({
         ...fileData,
-        uri: campaignByIdResponse?.data?.data?.assets?.[0]?.source ?? '',
+        uri: campaignByIdResponse?.data?.data?.source ?? '',
       });
-      setSelectedIds(
-        campaignByIdResponse?.data?.data?.productVariants?.map((x) => x?.id) ??
-          []
-      );
-      if (campaignByIdResponse?.data?.data?.assets?.[0]?.source) {
+
+      if (campaignByIdResponse?.data?.data?.source) {
         setFileUploaded(true);
       } else {
         setFileUploaded(false);
       }
 
-      setActiveScreen(ActiveCampaignView.CREATE_CAMPAIGN_VIEW);
+      fetchCampaignProductsByIdAPI({
+        workspaceId,
+        params: {
+          campaignId: selectedCampaignId,
+          includeProducts: true,
+          sellerWorkspaceId: workspaceId,
+          customerId: currentChannel?.customerId,
+        },
+      });
     }
   }, [campaignByIdResponse]);
 
-  React.useEffect(() => {
+  useEffect(() => {
     if (imgRef.current && cropperRef.current && fileUploaded) {
       const img = imgRef.current;
       const cropper = cropperRef.current;
@@ -304,7 +306,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
       formData.append('productVariants[]', id);
     });
     formData.append('type', selectedCampaignType);
-    formData.append('customerIds[]', currentChannel?.customerId || '')
+    formData.append('customerIds[]', currentChannel?.customerId || '');
 
     if (fileData?.uri?.startsWith('https')) {
       updateCampaign({
@@ -334,12 +336,22 @@ export const ChatDrawerForCreateCampaign: React.FC<
     }
   };
 
-  const fetchSendCampaign = (campaignItem: CampaignItem) => {
+  const fetchSendCampaign = (campaignItem: {
+    id: string;
+    name: string;
+    description: string;
+    productVariants: {
+      name: string;
+      price: number;
+      minOrderQty: number;
+    }[];
+    source: string;
+  }) => {
     const formData = new FormData();
     const products = campaignItem?.productVariants?.map((x) => ({
-      name: x?.translations?.[0]?.name,
-      price: x?.productVariantPrices?.[0]?.price,
-      qty: x?.productVariantAttribute?.minOrderQty ?? 0,
+      name: x?.name,
+      price: x?.price,
+      qty: x?.minOrderQty ?? 0,
     }));
 
     const prefilledVariables = {
@@ -352,7 +364,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
           loggedInUserType === 'distributor'
             ? selectedSeller?.spaceName
             : workspace?.spaceName,
-        assetUrl: campaignItem?.assets?.[0]?.source,
+        assetUrl: campaignItem?.source,
         products: products,
       },
     };
@@ -393,7 +405,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
             loggedInUserType === 'distributor'
               ? selectedSeller?.spaceName ?? ''
               : workspace?.spaceName,
-          assetUrl: campaignItem?.assets?.[0]?.source,
+          assetUrl: campaignItem?.source,
           products: products,
         },
         intent: 'campaign',
@@ -418,7 +430,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
     setActiveScreen(ActiveCampaignView.Campaign_List_View);
   };
 
-  React.useEffect(() => {
+  useEffect(() => {
     if (createCampaignResponse?.isSuccess && createCampaignResponse?.data) {
       setToastMsg({
         toast: true,
@@ -426,7 +438,41 @@ export const ChatDrawerForCreateCampaign: React.FC<
         msg: 'Campaign Created Successfully',
         title: ToastType.SUCCESS,
       });
-      fetchSendCampaign(createCampaignResponse?.data?.data);
+      setActiveScreen(ActiveCampaignView.Campaign_List_View);
+
+      fetchCampaignById({
+        workspaceId,
+        sellerWorkspaceId: selectedPrincipal?.sellerId || workspaceId,
+        campaignId: createCampaignResponse?.data?.id,
+      })
+        ?.unwrap()
+        ?.then((res1) => {
+          fetchCampaignProductsByIdAPI({
+            workspaceId,
+            params: {
+              campaignId: createCampaignResponse?.data?.id,
+              includeProducts: true,
+              sellerWorkspaceId: workspaceId,
+              customerId: currentChannel?.customerId,
+            },
+          })
+            ?.unwrap()
+            ?.then((res) => {
+              fetchSendCampaign({
+                id: createCampaignResponse?.data?.id,
+                source: res1?.data?.source,
+                name: campaignName,
+                description: campaignDescription,
+                productVariants: res?.data?.productVariants?.map((i) => {
+                  return {
+                    name: i?.productVariants?.[0]?.name,
+                    minOrderQty: i?.productVariants?.[0]?.minOrderQty,
+                    price: i?.productVariants?.[0]?.price,
+                  };
+                }),
+              });
+            });
+        });
     } else if (createCampaignResponse?.isError) {
       setToastMsg({
         toast: true,
@@ -446,7 +492,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
     }
   }, [createCampaignResponse]);
 
-  React.useEffect(() => {
+  useEffect(() => {
     if (updateCampaignResponse?.isSuccess && updateCampaignResponse?.data) {
       setToastMsg({
         toast: true,
@@ -465,6 +511,15 @@ export const ChatDrawerForCreateCampaign: React.FC<
         title: ToastType.ERROR,
       });
     }
+    fetchCampaignProductsByIdAPI({
+      workspaceId,
+      params: {
+        campaignId: selectedCampaignId,
+        includeProducts: true,
+        sellerWorkspaceId: workspaceId,
+        customerId: currentChannel?.customerId,
+      },
+    });
     if (toastMsg) {
       setTimeout(() => {
         setToastMsg({ ...toastMsg, title: '', msg: '', toast: false });
@@ -473,8 +528,23 @@ export const ChatDrawerForCreateCampaign: React.FC<
   }, [updateCampaignResponse]);
 
   const sendCampaigns = () => {
-    if (campaignByIdResponse?.data?.data) {
-      fetchSendCampaign(campaignByIdResponse?.data?.data);
+    if (fetchCampaignProductsByIdAPIResponse?.data?.data) {
+      fetchSendCampaign({
+        id: fetchCampaignProductsByIdAPIResponse?.data?.data?.id,
+        source: campaignByIdResponse?.data?.data?.source || '',
+        name: campaignByIdResponse?.data?.data?.campaignName || '',
+        description: campaignByIdResponse?.data?.data?.description || '',
+        productVariants:
+          fetchCampaignProductsByIdAPIResponse?.data?.data?.productVariants?.map(
+            (i) => {
+              return {
+                name: i?.productVariants?.[0]?.name,
+                minOrderQty: i?.productVariants?.[0]?.minOrderQty,
+                price: i?.productVariants?.[0]?.price,
+              };
+            }
+          ),
+      });
     }
   };
 
@@ -484,18 +554,21 @@ export const ChatDrawerForCreateCampaign: React.FC<
       workspaceId,
       sellerWorkspaceId: selectedPrincipal?.sellerId || workspaceId,
       campaignId: id,
-      customerId: currentChannel?.customerId ?? '',
+      // customerId: currentChannel?.customerId ?? '',
     });
   };
 
-  const isContinueEnable =
-    (fileData?.uri &&
-      !_.isEmpty(fileData?.uri) &&
-      !_.isEmpty(campaignName) &&
-      !_.isEmpty(campaignDescription) &&
-      activeScreen === ActiveCampaignView.CREATE_CAMPAIGN_VIEW) ||
-    (activeScreen === ActiveCampaignView.PRODUCT_SELECT_VIEW &&
-      selectedIds?.length > 0);
+  const isContinueEnable = useMemo(() => {
+    return (
+      (fileData?.uri &&
+        !_.isEmpty(fileData?.uri) &&
+        !_.isEmpty(campaignName) &&
+        !_.isEmpty(campaignDescription) &&
+        activeScreen === ActiveCampaignView.CREATE_CAMPAIGN_VIEW) ||
+      (activeScreen === ActiveCampaignView.PRODUCT_SELECT_VIEW &&
+        selectedIds?.length > 0)
+    );
+  }, [fileData, campaignName, campaignDescription, activeScreen, selectedIds]);
 
   const openFileSelector = () => {
     getDocumentAsync({})
@@ -722,142 +795,6 @@ export const ChatDrawerForCreateCampaign: React.FC<
     );
   };
 
-  const shareUrll = () => {
-
-    if (navigator.share) {
-      console.log("return the navigatore")
-      navigator
-        .share({
-          url: "https://app-qa.zono.digital/admin/thread'",
-          title: 'Sharing Cool things',
-          text: 'Check out my really cool website.',
-        })
-        .then(() => console.log('Shared successfully!'))
-        .catch((error) => console.error('Sharing failed:', error));
-
-      return;
-    } else {
-      const facebookShareUrl = `https://www.facebook.com/sharer/sharer.php?u=${
-        shareUrl
-      }`;
-      window.open(facebookShareUrl, '_blank', 'noopener,noreferrer');
-    }
-  };
-  // console.log(fileData, 'return the fileDAta');
-  // React.useEffect(() => {
-  //   if (!window.FB) {
-  //     ((d: Document, s: string, id: string) => {
-  //       const fjs = d.getElementsByTagName(s)[0] as HTMLScriptElement | null;
-  //       if (d.getElementById(id)) return;
-  //       console.log('sdk useCase');
-  //       const js = d.createElement(s) as HTMLScriptElement;
-  //       js.id = id;
-  //       js.src = 'https://connect.facebook.net/en_US/sdk.js';
-
-  //       // Ensure fjs and its parentNode are non-null before inserting the new script
-  //       if (fjs && fjs.parentNode) {
-  //         fjs.parentNode.insertBefore(js, fjs);
-  //       }
-  //     })(document, 'script', 'facebook-jssdk');
-  //   }
-  //   window.fbAsyncInit = function () {
-  //     window.FB.init({
-  //       appId: '344418548727963', // Replace with your Facebook App ID
-  //       autoLogAppEvents: true,
-  //       xfbml: true,
-  //       version: 'v10.0',
-  //     });
-  //   };
-  // }, []);
-
-  const title = 'Zotok Campaign';
-  const description = 'Description about Campaign';
-  const imageUrl = '	https://www.zotok.ai/HomePageSlider/Slide_01.png';
-
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  // const shareOnFacebook = () => {
-  //   const urlll = 'https://google.com';
-  //   const shareUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(
-  //     urlll
-  //   )}&quote=${encodeURIComponent(description)}`;
-  //   window.open(shareUrl, '_blank', 'width=600,height=400');
-  //   // window.FB.ui(
-  //   //   {
-  //   //      display: 'popup',
-  //   //     method: 'share',
-  //   //     href: 'https://app-qa.zono.digital/admin/thread',
-  //   //     quote: `${title} - ${description}`,
-  //   //   },
-  //   //   function (response: any) {
-  //   //     if (response && !response.error_message) {
-  //   //       console.log('Post was shared');
-  //   //     } else {
-  //   //       console.log('Error while sharing');
-  //   //     }
-  //   //   }
-  //   // );
-  // };
-
-  const shareOnFacebook = () => {
-    //@ts-ignore
-    window.FB.ui(
-      {
-        display: 'popup',
-        method: 'share',
-        href: 'https://app-qa.zono.digital/admin/thread',
-      },
-      function (response: any) {
-        if (response && !response.error_message) {
-          console.log('Post was shared');
-        } else {
-          console.log(response, 'return the response');
-          console.log('Error while sharing');
-        }
-      }
-    );
-  };
-  const shareUrl = encodeURIComponent(
-    'https://app-qa.zono.digital/admin/thread'
-  );
-
-  // Event handler to open the Facebook share dialog
-  const handleFacebookShare = () => {
-    const facebookShareUrl = `https://www.facebook.com/sharer/sharer.php?u=${shareUrl}`;
-    window.open(facebookShareUrl, '_blank', 'noopener,noreferrer');
-  };
-
-  const shareOnFeed = () => {
-    //@ts-ignore
-
-    window.FB.ui(
-      {
-        display: 'popup',
-        method: 'feed',
-        name: 'ZoTok Campaign', // Title of the post
-        description: 'A description of the ZoTok Campaign',
-        link: 'https://app-qa.zono.digital/admin/thread',
-        picture:imageUrl,
-      },
-      function (response: any) {
-        if (response && !response.error_message) {
-          console.log('Post was shared');
-        } else {
-          console.log('Error while sharing');
-        }
-      }
-    );
-  };
-
-  // const shareOnFacebook = () => {
-  //   const title = 'facebook title';
-  //   const description = 'facebook description';
-  //   const link = 'facebook link';
-  //   const url = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(
-  //     link
-  //   )}&quote=${encodeURIComponent(title + ' - ' + description)}`;
-  //   window.open(url, '_blank', 'noopener,noreferrer');
-  // };
-
   const handlePaste = (e: ClipboardEvent<HTMLDivElement>) => {
     e.preventDefault();
 
@@ -885,20 +822,20 @@ export const ChatDrawerForCreateCampaign: React.FC<
       <ChatDetailsHeader onClose={onCloseActionDrawer} />
       <div className="create-campaign-container">
         <div className="header-section">
-          <div className="header-content">
-            <div
-              className="back-icon"
-              onClick={() => {
-                if (activeScreen === ActiveCampaignView.CREATE_CAMPAIGN_VIEW) {
-                  clearData();
-                  setActiveScreen(ActiveCampaignView.Campaign_List_View);
-                } else if (
-                  activeScreen === ActiveCampaignView.PRODUCT_SELECT_VIEW
-                ) {
-                  setActiveScreen(ActiveCampaignView.CREATE_CAMPAIGN_VIEW);
-                }
-              }}
-            >
+          <div
+            className="header-content"
+            onClick={() => {
+              if (activeScreen === ActiveCampaignView.CREATE_CAMPAIGN_VIEW) {
+                clearData();
+                setActiveScreen(ActiveCampaignView.Campaign_List_View);
+              } else if (
+                activeScreen === ActiveCampaignView.PRODUCT_SELECT_VIEW
+              ) {
+                setActiveScreen(ActiveCampaignView.CREATE_CAMPAIGN_VIEW);
+              }
+            }}
+          >
+            <div className="back-icon">
               <img src={SHARED_SVGS.LeftArrow} alt="" />
             </div>
             <div className="title" style={theme.fontConfig.semiBold}>
@@ -1144,8 +1081,8 @@ export const ChatDrawerForCreateCampaign: React.FC<
                       <div className="avatar">
                         <Avatar
                           size="mini"
-                          title={currentChannel?.channelName}
-                          id={currentChannel?.id}
+                          title={currentChannel?.channelName || ''}
+                          id={currentChannel?.id || ''}
                           variant={'user'}
                         />
                       </div>
@@ -1419,42 +1356,13 @@ export const ChatDrawerForCreateCampaign: React.FC<
                     !currentChannel?.isLockedCustomer &&
                     currentChannel?.type === 'T'
                   ) {
+                    // Handle T type case
                   } else {
                     setCustomerLockedMsg();
                   }
                 }}
               >
                 Send
-              </div>
-              <div>
-                <Helmet>
-                  <title>{title || 'Default Title'}</title>
-                  <meta
-                    name="description"
-                    content={description || 'Default description'}
-                  />
-                  <meta
-                    property="og:url"
-                    content="https://app-qa.zono.digital/admin/thread"
-                  />
-                  <meta property="og:type" content="website" />
-                  <meta
-                    property="og:title"
-                    content={title || 'Default Title'}
-                  />
-                  <meta
-                    property="og:description"
-                    content={description || 'Default description'}
-                  />
-                  <meta property="og:image" content={imageUrl} />
-                  <meta property="og:image:type" content="image/*" />
-                  <meta property="og:quote" content={'quote description'} />
-                  <meta property="og:hashtag" content={'#defaultHashtag'} />
-                </Helmet>
-                <button onClick={shareOnFacebook}>Share FB</button>
-                <button onClick={shareUrll}>share</button>
-                <button onClick={shareOnFeed}>Feed</button>
-                <a href="https://www.facebook.com/sharer/sharer.php?u=https://app-qa.zono.digital/admin/thread" >Share anchor </a>
               </div>
             </div>
           )
@@ -1651,6 +1559,21 @@ export const ChatDrawerForCreateCampaign: React.FC<
         return null;
     }
   };
+
+  useEffect(() => {
+    if (
+      fetchCampaignProductsByIdAPIResponse?.isSuccess &&
+      !fetchCampaignProductsByIdAPIResponse?.isFetching &&
+      !fetchCampaignProductsByIdAPIResponse?.isLoading
+    ) {
+      setSelectedIds(
+        fetchCampaignProductsByIdAPIResponse?.data?.data?.productVariants?.map(
+          (x) => x?.productVariants?.[0]?.productVariantId
+        ) ?? []
+      );
+      setActiveScreen(ActiveCampaignView.CREATE_CAMPAIGN_VIEW);
+    }
+  }, [fetchCampaignProductsByIdAPIResponse]);
 
   return (
     <DrawerWrapper

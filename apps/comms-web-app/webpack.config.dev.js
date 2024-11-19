@@ -17,6 +17,12 @@ module.exports = composePlugins(
 
     console.log('using dev webpack - comms');
 
+    config.watchOptions = {
+      aggregateTimeout: 300,
+      poll: 1000,
+      ignored: /node_modules/,
+    };
+
     config.resolve.alias = {
       'react-native': 'react-native-web',
       'react-native-linear-gradient': 'react-native-web-linear-gradient',

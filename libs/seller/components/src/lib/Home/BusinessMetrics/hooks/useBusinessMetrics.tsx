@@ -1,0 +1,156 @@
+import React, { useEffect, useState } from 'react';
+import {
+  getWorkspaceId,
+  useAppSelector,
+  BusinessMetricsEnum,
+  useBusinessSummaryReportMutation,
+  DashboardFilterTypeEnum,
+} from '@zonofi/seller-rtk-store';
+import { SelectedReportDate } from '@zonofi/shared';
+import moment from 'moment';
+import { useFilters } from '../../CompanyHome/hooks/useFilters';
+
+interface BusinessMetricsHookProps {
+  selectedDate: SelectedReportDate;
+  compare: boolean;
+}
+
+export const useBusinessMetrics = ({
+  selectedDate,
+  compare,
+}: BusinessMetricsHookProps) => {
+  const [fetchTotalRevenue, fetchTotalRevenueResponse] =
+    useBusinessSummaryReportMutation();
+  const [fetchNoOfInvoicesSent, noOfInvoicesSentResponse] =
+    useBusinessSummaryReportMutation();
+  const [fetchNoOfOrdersConfirmed, noOfOrdersConfirmedResponse] =
+    useBusinessSummaryReportMutation();
+  const [fetchTotalOutstanding, totalOutstandingResponse] =
+    useBusinessSummaryReportMutation();
+  const [fetchTotalPaymentsReceived, totalPaymentsReceivedResponse] =
+    useBusinessSummaryReportMutation();
+  const [filtersOpen, setFiltersOpen] = useState(false);
+
+  const workspaceId = useAppSelector(getWorkspaceId);
+
+  const {
+    appliedFiltersData,
+    fetchDashboardFiltersApi,
+    dashboardFiltersData,
+    updateDashboardFiltersApi,
+    filtersEdit,
+    setFiltersEdit,
+    setAppliedFiltersData,
+  } = useFilters({
+    filterType: DashboardFilterTypeEnum.BUSINESS_SUMMARY,
+  });
+
+  useEffect(() => {
+    if (appliedFiltersData?.length > 0) {
+      setFiltersOpen(true);
+    }
+  }, [appliedFiltersData]);
+
+  const fetchBusinessReportApi = (
+    fetchBusinessReport,
+    reportType: BusinessMetricsEnum
+  ) => {
+    let filteredData = {};
+    appliedFiltersData
+      ?.filter((x) => x?.options?.length > 0)
+      ?.forEach((y) => {
+        filteredData = {
+          ...filteredData,
+          [y?.name]: y?.options?.map((x) => x?.id),
+        };
+      });
+
+    fetchBusinessReport({
+      startDate: moment(selectedDate?.dateTime?.startDate)
+        .format('YYYY-MM-DD')
+        .toString(),
+      endDate: moment(selectedDate?.dateTime?.endDate)
+        .format('YYYY-MM-DD')
+        .toString(),
+      sellerWorkspaceId: workspaceId,
+      compare: compare,
+      report: reportType,
+      filters: {
+        ...filteredData,
+      },
+    });
+  };
+
+  useEffect(() => {
+    fetchBusinessReportApi(
+      fetchTotalRevenue,
+      BusinessMetricsEnum.TOTAL_REVENUE
+    );
+    fetchBusinessReportApi(
+      fetchNoOfInvoicesSent,
+      BusinessMetricsEnum.NO_OF_INVOICES_SENT
+    );
+    fetchBusinessReportApi(
+      fetchNoOfOrdersConfirmed,
+      BusinessMetricsEnum.NO_OF_ORDERS_CONFIRMED
+    );
+    fetchBusinessReportApi(
+      fetchTotalOutstanding,
+      BusinessMetricsEnum.TOTAL_OUTSTANDING
+    );
+    fetchBusinessReportApi(
+      fetchTotalPaymentsReceived,
+      BusinessMetricsEnum.TOTAL_PAYMENTS_RECEIVED
+    );
+  }, [selectedDate, appliedFiltersData,compare]);
+
+  const businesMetricsData = [
+    {
+      title: 'Total Revenue',
+      type: BusinessMetricsEnum.TOTAL_REVENUE,
+      data: fetchTotalRevenueResponse?.data,
+      isLoading: fetchTotalRevenueResponse?.isLoading,
+      isError: fetchTotalRevenueResponse?.isError,
+    },
+    {
+      title: 'No of Invoices Sent',
+      type: BusinessMetricsEnum.NO_OF_INVOICES_SENT,
+      data: noOfInvoicesSentResponse?.data,
+      isLoading: noOfInvoicesSentResponse?.isLoading,
+      isError: noOfInvoicesSentResponse?.isError,
+    },
+    {
+      title: 'No of Orders Confirmed',
+      type: BusinessMetricsEnum.NO_OF_ORDERS_CONFIRMED,
+      data: noOfOrdersConfirmedResponse?.data,
+      isLoading: noOfOrdersConfirmedResponse?.isLoading,
+      isError: noOfOrdersConfirmedResponse?.isError,
+    },
+    {
+      title: 'Total Outstanding',
+      type: BusinessMetricsEnum.TOTAL_OUTSTANDING,
+      data: totalOutstandingResponse?.data,
+      isLoading: totalOutstandingResponse?.isLoading,
+      isError: totalOutstandingResponse?.isError,
+    },
+    {
+      title: 'Total Payments Received',
+      type: BusinessMetricsEnum.TOTAL_OUTSTANDING,
+      data: totalPaymentsReceivedResponse?.data,
+      isLoading: totalPaymentsReceivedResponse?.isLoading,
+      isError: totalPaymentsReceivedResponse?.isError,
+    },
+  ];
+
+  return {
+    businesMetricsData: businesMetricsData,
+    appliedFiltersData: appliedFiltersData,
+    fetchDashboardFiltersApi: fetchDashboardFiltersApi,
+    dashboardFiltersData: dashboardFiltersData,
+    updateDashboardFiltersApi: updateDashboardFiltersApi,
+    filtersOpen,
+    filtersEdit,
+    setFiltersEdit,
+    setAppliedFiltersData
+  };
+};

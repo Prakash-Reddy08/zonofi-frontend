@@ -70,7 +70,7 @@ export const usePriceListSearch = () => {
         return {
           productId,
           name,
-          productVariantId,
+          productVariantId: Number(productVariantId),
           ptr: Number((PTR ?? 0) / 100),
           pts: Number((price ?? 0) / 100),
           cfas: cfas || [],
@@ -162,7 +162,9 @@ export const usePriceListSearch = () => {
     dispatch(clearProductId());
     if (isEmpty(priceListSearchData.products)) {
       //@ts-ignore
-      navigation.navigate(ZONOAPPROUTES.CONVERSATION_SCREEN);
+      navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
+        screen: ZONOAPPROUTES.CONVERSATION_SCREEN,
+      });
       return true;
     } else {
       navigation.canGoBack() && navigation.goBack();
@@ -175,7 +177,9 @@ export const usePriceListSearch = () => {
     dispatch(clearProductId());
     if (isEmpty(priceListSearchData.products)) {
       //@ts-ignore
-      navigation.navigate(ZONOAPPROUTES.CONVERSATION_SCREEN);
+      navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
+        screen: ZONOAPPROUTES.CONVERSATION_SCREEN,
+      });
     } else {
       navigation.canGoBack() && navigation.goBack();
     }

@@ -1,5 +1,10 @@
 import { Api } from '../api';
 import {
+  addListInputItems,
+  ListInputItemOptions,
+  mapDataToInputItems,
+} from '../filter';
+import {
   CreateCampaignRequest,
   CreateCampaignResponse,
   CampaignListRequest,
@@ -9,6 +14,18 @@ import {
   UpdateCampaignRequest,
   SendChannelCampaignResponse,
   SendChannelCampaignRequest,
+  CampaignDetailsResponse,
+  CampaignDetailsRequest,
+  CampaignCustomersResponse,
+  CampaignCustomersRequest,
+  CampaignProductsResponse,
+  CampaignProductsRequest,
+  RemoveProductFromCampaigntResponse,
+  RemoveProductFromCampaignRequest,
+  RemoveCustomerFromCampaigntResponse,
+  RemoveCustomerProductFromCampaignRequest,
+  CampaignDetailsV2Response,
+  CampaignDetailsV2Request,
 } from './model';
 
 export const campaginsApi = Api.injectEndpoints({
@@ -24,6 +41,26 @@ export const campaginsApi = Api.injectEndpoints({
           params: { sellerWorkspaceId },
           body: body,
         };
+      },
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled.then((response) => {
+          const statusArray = [
+            { id: '0', name: 'Published' },
+            { id: '1', name: 'Not Published' },
+          ];
+          const statusList = mapDataToInputItems(
+            statusArray,
+            'id',
+            'name'
+          ).filter((x: any) => x.value);
+
+          dispatch(
+            addListInputItems({
+              inputItems: statusList,
+              key: ListInputItemOptions.campaignStatus,
+            })
+          );
+        });
       },
     }),
     getAllCampaigns: builder.query<CampaignListResponse, CampaignListRequest>({
@@ -66,6 +103,85 @@ export const campaginsApi = Api.injectEndpoints({
         };
       },
     }),
+    getCampaignDetails: builder.query<
+      CampaignDetailsResponse,
+      CampaignDetailsRequest
+    >({
+      query({ workspaceId, ...params }) {
+        return {
+          url: `/hub/commerce-v2/campaigns/details/${workspaceId}`,
+          method: 'GET',
+          params: params,
+        };
+      },
+    }),
+    getCampaignCustomers: builder.query<
+      CampaignCustomersResponse,
+      CampaignCustomersRequest
+    >({
+      query({ workspaceId, ...params }) {
+        return {
+          url: `/hub/commerce-v2/campaigns/customers/${workspaceId}`,
+          method: 'GET',
+          params: params,
+        };
+      },
+    }),
+
+    getCampaignProducts: builder.mutation<
+      CampaignProductsResponse,
+      CampaignProductsRequest
+    >({
+      query({ workspaceId, sellerWorkspaceId, ...body }) {
+        return {
+          url: `/hub/commerce-v2/campaigns/products/${workspaceId}`,
+          method: 'POST',
+          params: { sellerWorkspaceId },
+          body: body,
+        };
+      },
+    }),
+
+    removeProductFromCampaign: builder.mutation<
+      RemoveProductFromCampaigntResponse,
+      RemoveProductFromCampaignRequest
+    >({
+      query({ productVariantIds, ...params }) {
+        return {
+          url: `/hub/commerce-v2/campaigns/products`,
+          method: 'DELETE',
+          params: params,
+          body: { productVariantIds },
+        };
+      },
+    }),
+
+    removeCustomerFromCampaign: builder.mutation<
+      RemoveCustomerFromCampaigntResponse,
+      RemoveCustomerProductFromCampaignRequest
+    >({
+      query({ customerIds, ...params }) {
+        return {
+          url: `/hub/commerce-v2/campaigns/customers`,
+          method: 'DELETE',
+          params: params,
+          body: { customerIds },
+        };
+      },
+    }),
+
+    getCampaignDetailsV2: builder.query<
+      CampaignDetailsV2Response,
+      CampaignDetailsV2Request
+    >({
+      query: (args) => {
+        return {
+          url: `hub/commerce-v2/campaigns/details/customer/${args?.workspaceId}`,
+          params: args?.params,
+          method: 'GET',
+        };
+      },
+    }),
   }),
 });
 
@@ -75,4 +191,10 @@ export const {
   useLazyGetCampaignByIdQuery,
   useUpdateCampaignMutation,
   useSendChannelCampaignMutation,
+  useLazyGetCampaignDetailsQuery,
+  useLazyGetCampaignCustomersQuery,
+  useGetCampaignProductsMutation,
+  useRemoveCustomerFromCampaignMutation,
+  useRemoveProductFromCampaignMutation,
+  useLazyGetCampaignDetailsV2Query,
 } = campaginsApi;
