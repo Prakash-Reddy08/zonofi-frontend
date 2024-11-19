@@ -40,7 +40,7 @@ export const CustomerCFAsDivisionSelectionModal = forwardRef(
       onBackdropPress,
       onClose,
       onPreviewButtonPress,
-      checkDefaultCfa = false,
+      checkDefaultCfa = true,
     } = props;
 
     const [cfasData, setCfasData] = useState<Location[]>([]);
