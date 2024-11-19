@@ -23,6 +23,7 @@ import { useSearchParams } from 'react-router-dom';
 import { CustomSvg, SHARED_SVGS } from '@zonofi/shared';
 import { getFormattedAmount } from '@zonofi/common';
 import React from 'react';
+import { GetString } from '@zonofi/zo-components';
 
 interface CustomersListProps {
   setWarningModal: React.Dispatch<
@@ -177,6 +178,10 @@ export const useCustomersList = (props: CustomersListProps) => {
     <img src={SHARED_SVGS?.RightBlack} style={{ height: 20, width: 20 }} />
   );
 
+  const renderErrorIcon = () => (
+    <img src={SHARED_SVGS?.ErrorIcon} style={{ height: 20, width: 20 }} />
+  )
+
   const selectedData =
     campaignCustomersResponse?.data?.data?.customers?.map((x) => x?.inviteId) ??
     [];
@@ -200,7 +205,7 @@ export const useCustomersList = (props: CustomersListProps) => {
     return data?.map((item, index) => ({
       sNo: {
         title:
-          index + 1 + (campaignCustomersResponse?.data?.data?.startRecord || 0),
+          index + (campaignCustomersResponse?.data?.data?.startRecord || 1),
         image: (
           <div
             onClick={() => {
@@ -247,10 +252,58 @@ export const useCustomersList = (props: CustomersListProps) => {
         textStyle: { color: '#32A7E8' },
         textOverflowLimit: 25,
       },
-      sent: item?.metric?.sent ? renderTickIcon() : '-',
-      impressions: item?.metric?.impression ? renderTickIcon() : '-',
-      engaged: item?.metric?.engaged ? renderTickIcon() : '-',
-      ordered: item?.metric?.ordered ? renderTickIcon() : '-',
+      sent: item?.metric?.MESSAGE_SENT || item?.metric?.MESSAGE_DELIVERED ? (
+        <div style={{ display: 'flex', flexDirection: 'column' }}>
+          {renderTickIcon()}
+          <GetString
+            text={item?.metric?.MESSAGE_SENT?.description || item?.metric?.MESSAGE_DELIVERED?.description}
+            fontStyle="regular"
+            fontSize="10px"
+            fontColor="#8C8C8C"
+          />
+        </div>
+      ) : (
+        renderErrorIcon()
+      ),
+      impressions: item?.metric?.MESSAGE_SEEN ? (
+        <div style={{ display: 'flex', flexDirection: 'column' }}>
+          {renderTickIcon()}
+          <GetString
+            text={item?.metric?.MESSAGE_SEEN?.description}
+            fontStyle="regular"
+            fontSize="10px"
+            fontColor="#8C8C8C"
+          />
+        </div>
+      ) : (
+        '-'
+      ),
+      engaged:item?.metric?.engaged ? (
+        <div style={{ display: 'flex', flexDirection: 'column' }}>
+          {renderTickIcon()}
+          <GetString
+            text={item?.metric?.engaged?.description}
+            fontStyle="regular"
+            fontSize="10px"
+            fontColor="#8C8C8C"
+          />
+        </div>
+      ) : (
+         '-'
+      ),
+      ordered: item?.metric?.ordered? (
+        <div style={{ display: 'flex', flexDirection: 'column' }}>
+          {renderTickIcon()}
+          <GetString
+            text={item?.metric?.ordered?.description}
+            fontStyle="regular"
+            fontSize="10px"
+            fontColor="#8C8C8C"
+          />
+        </div>
+      ) : (
+        '-'
+      ),
       roi: item?.totalReturn ? getFormattedAmount(item?.totalReturn) : '-',
       actions: (
         <div
@@ -319,7 +372,6 @@ export const useCustomersList = (props: CustomersListProps) => {
     textInputsItems,
     filterTab,
     setFilterTab,
-    removeCustomerFromCampaignResponse,
   };
 
   return {
