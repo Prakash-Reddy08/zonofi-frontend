@@ -208,14 +208,24 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
     //@ts-ignore
     formData.append('sendNow', publishedNow);
 
-    if (campaignData?.customersIds && !_.isEmpty(campaignData?.customersIds)) {
-      campaignData.customersIds?.forEach((id) => {
+    // Filter out already assigned customer IDs
+    const newCustomerIds = campaignData.customersIds?.filter(
+      (id) => !campaignData.assignedCustomerIds?.includes(id)
+    );
+
+    if (newCustomerIds && !_.isEmpty(newCustomerIds)) {
+      newCustomerIds.forEach((id) => {
         formData.append('customerIds[]', id);
       });
     }
 
-    if (campaignData?.productsIds && !_.isEmpty(campaignData?.productsIds)) {
-      campaignData?.productsIds?.forEach((id) => {
+    // Filter out already assigned product IDs
+    const newProductIds = campaignData.productsIds?.filter(
+      (id) => !campaignData.assignedProductIds?.includes(id)
+    );
+
+    if (newProductIds && !_.isEmpty(newProductIds)) {
+      newProductIds.forEach((id) => {
         formData.append('productVariants[]', id);
       });
     }
