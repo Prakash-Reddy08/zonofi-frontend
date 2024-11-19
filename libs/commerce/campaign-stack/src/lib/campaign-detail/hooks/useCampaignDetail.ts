@@ -15,11 +15,9 @@ import React, { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 
 export const useCampaignDetail = ({
-  removeCustomerFromCampaignResponseIsSuccess,
-  removeProductFromCampaignResponseIsSuccess,
+  removalSuccess,
 }: {
-  removeCustomerFromCampaignResponseIsSuccess: boolean;
-  removeProductFromCampaignResponseIsSuccess: boolean;
+  removalSuccess: boolean;
 }) => {
   const workspace = useAppSelector(getWorkspace);
   const [params] = useSearchParams();
@@ -80,8 +78,7 @@ export const useCampaignDetail = ({
   useEffect(() => {
     if (
       createCampaignResponse?.isSuccess ||
-      removeCustomerFromCampaignResponseIsSuccess ||
-      removeProductFromCampaignResponseIsSuccess
+      removalSuccess
     ) {
       setRecentAddedCustomerIds([]);
       setSuccessModal(true);
@@ -90,8 +87,7 @@ export const useCampaignDetail = ({
   }, [
     createCampaignResponse,
     openCampaignDrawer,
-    removeCustomerFromCampaignResponseIsSuccess,
-    removeProductFromCampaignResponseIsSuccess,
+    remova  lSuccess,
   ]);
 
   useEffect(() => {
