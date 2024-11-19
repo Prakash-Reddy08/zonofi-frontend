@@ -27,6 +27,7 @@ export const Analytics: React.FC<AnalyticsProps> = ({ data }) => {
   };
 
   const funnel = data?.data?.campaignFunnel;
+  console.log(funnel, 'funnel funnel funnel');
   return (
     <div className="campaign-analytics-card-wrapper">
       <div className="campaign-analytics-card">
@@ -99,7 +100,7 @@ export const Analytics: React.FC<AnalyticsProps> = ({ data }) => {
           >
             <GetString
               text={`${
-                funnel?.sentCount?.number ??
+                funnel?.MESSAGE_SENT?.number ??
                 funnel?.MESSAGE_DELIVERED?.number ??
                 0
               }`}
@@ -107,7 +108,7 @@ export const Analytics: React.FC<AnalyticsProps> = ({ data }) => {
             />
             <GetString
               text={`${
-                funnel?.deliveredCount?.number ??
+                funnel?.MESSAGE_SEEN?.number ??
                 funnel?.MESSAGE_DELIVERED?.number ??
                 0
               }`}

@@ -155,10 +155,10 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
           fileExtensionFromFileName === 'jpg'
             ? 'image/jpg'
             : imageFile.file.type,
-        subType:
-          data?.products?.[0]?.productVariants?.[0]?.assets.length === 0
-            ? 'featured'
-            : 'gallery',
+        // subType:
+        //   data?.products?.[0]?.productVariants?.[0]?.assets.length === 0
+        //     ? 'featured'
+        //     : 'gallery',
         entityId: fileNameWithoutExtension,
         workspaceId: workspaceId,
       });

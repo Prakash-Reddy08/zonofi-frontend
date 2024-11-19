@@ -1,5 +1,7 @@
 import React from 'react';
-import { BottomNavigationStackNavProps } from '../../navigation';
+import {
+  QuickLinksStackNavProps,
+} from '../../navigation';
 import {
   StatusBar,
   View,
@@ -53,8 +55,8 @@ import { useFocusEffect } from '@react-navigation/native';
 import { getConfigValue } from '@zonofi/common';
 const IMAGE_DIMENTION = ACTUAL_WIDTH * 0.84;
 
-export const OldHomeScreen: React.FC<
-  BottomNavigationStackNavProps<'HomeScreen'>
+export const PrincipalHomeScreen: React.FC<
+  QuickLinksStackNavProps<'PrincipalHomeScreen'>
 > = ({ navigation }) => {
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
   const loggedInUserType = useGetLoggedInUserType();

@@ -41,6 +41,7 @@ interface CampaignProductsProps {
   productIds: string[];
   textInputsItems: CustomTextInputItems[];
   listInputItems: CustomListInputItems[];
+  isRefreshing: boolean;
 }
 
 export const CampaignProducts: React.FC<CampaignProductsProps> = ({
@@ -64,6 +65,7 @@ export const CampaignProducts: React.FC<CampaignProductsProps> = ({
   productIds,
   textInputsItems,
   listInputItems,
+  isRefreshing,
 }) => {
   const onSelectPage = (pageSize: number) => {
     setPageSize(pageSize);
@@ -146,8 +148,8 @@ export const CampaignProducts: React.FC<CampaignProductsProps> = ({
         ]}
       />
       <AppliedSmartFilterView />
-      {isLoading ? (
-       <div style={{width: '100%'}}>
+      {isLoading || isRefreshing ? (
+       <div style={{width: '100%', display: 'flex'}}>
           <TableSkeleton columnCount={7} />
         </div>
       ) : productIds?.length === 0 || isError ? (

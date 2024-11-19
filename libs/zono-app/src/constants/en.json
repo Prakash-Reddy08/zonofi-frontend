@@ -1036,6 +1036,7 @@
   "WALLET": "Wallet",
   "ONLINE": "Online",
   "ERROR_DECODING_QR": "Error decoding QR code. Please make sure the image contains a valid QR code.",
+  "ADD_MEDIA": "Add Media",
   "CAMPAIGN_TYPE": "CAMPAIGN TYPE",
   "KNOW_MORE": "Know More",
   "BOOK_ORDERS": "Book Orders",
@@ -1050,5 +1051,14 @@
   "ORDER_FROM": "Order from",
   "MOQ_2": "MOQ",
   "CAMPAIGN_UPDATED": "Campaign Updated Successfully",
-  "SAVE_CAMPAIGN": "Save Campaign"
+  "SAVE_CAMPAIGN": "Save Campaign",
+  "NO_PRODUCT_FOUND": "No product found!",
+  "ADD_X_PRODUCT_TO_CATAALOG": "Add product to the catalogue with “X” product name.",
+  "SEARCH_CATEGORY": "Search Category",
+  "SELECT_CATEGORY": "Select Category",
+  "OTHER_DETAILS_OPTIONAL": "Other details (optional)",
+  "MAIN": "Main",
+  "PRODUCT_IMAGES":"PRODUCT IMAGES",
+  "HEAD_DIVISION_DIV":"Head Division (Division)"
+
 }

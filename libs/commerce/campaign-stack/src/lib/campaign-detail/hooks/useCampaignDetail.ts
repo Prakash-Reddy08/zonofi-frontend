@@ -14,7 +14,11 @@ import _ from 'lodash';
 import React, { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 
-export const useCampaignDetail = () => {
+export const useCampaignDetail = ({
+  removalSuccess,
+}: {
+  removalSuccess: boolean;
+}) => {
   const workspace = useAppSelector(getWorkspace);
   const [params] = useSearchParams();
   const [popup, setPopup] = useState(false);
@@ -63,6 +67,7 @@ export const useCampaignDetail = () => {
   };
 
   const getCampaignDetails = () => {
+    console.log('getCampaignDetails is being called');
     getCampaign({
       workspaceId: workspace.id,
       campaignId: params?.get('id') || '',
@@ -71,11 +76,12 @@ export const useCampaignDetail = () => {
   };
 
   useEffect(() => {
-    if (createCampaignResponse?.isSuccess) {
+    if (createCampaignResponse?.isSuccess || removalSuccess) {
+      setRecentAddedCustomerIds([]);
       setSuccessModal(true);
       getCampaignDetails();
     }
-  }, [createCampaignResponse]);
+  }, [createCampaignResponse, openCampaignDrawer, removalSuccess]);
 
   useEffect(() => {
     getCampaignDetails();
@@ -170,7 +176,6 @@ export const useCampaignDetail = () => {
     isLoading: getCampaignDetailsResponse?.isLoading,
     data: getCampaignDetailsResponse?.data?.data,
   };
-
   return {
     popup,
     startDate,
@@ -194,5 +199,6 @@ export const useCampaignDetail = () => {
     warningModal,
     setWarningModal,
     campaignId,
+    getCampaignDetails,
   };
 };

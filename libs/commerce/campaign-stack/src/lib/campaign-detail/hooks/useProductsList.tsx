@@ -125,7 +125,7 @@ export const useProductsList = (props: ProductsListProps) => {
     if (skuCode && skuCode?.length > 1) {
       getProductList(skuCode);
     }
-  },[skuCode])
+  }, [skuCode]);
 
   const divisions = productFiltersResponse?.data?.data?.divisionSummary?.map(
     (x) => ({
@@ -612,6 +612,7 @@ export const useProductsList = (props: ProductsListProps) => {
     removeProduct,
     listInputItems,
     textInputsItems,
+    removeProductFromCampaignResponse,
   };
   return {
     productsdata,

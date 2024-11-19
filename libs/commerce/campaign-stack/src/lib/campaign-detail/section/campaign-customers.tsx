@@ -42,6 +42,7 @@ interface CampaignCustomersProps {
   listInputItems: CustomListInputItems[];
   filterTab: number;
   setFilterTab: React.Dispatch<React.SetStateAction<number>>;
+  isRefreshing: boolean;
 }
 
 export const CampaignCustomers: React.FC<CampaignCustomersProps> = ({
@@ -67,6 +68,7 @@ export const CampaignCustomers: React.FC<CampaignCustomersProps> = ({
   textInputsItems,
   filterTab,
   setFilterTab,
+  isRefreshing,
 }) => {
   const onSelectPage = (pageSize: number) => {
     setPageSize(pageSize);
@@ -156,8 +158,8 @@ export const CampaignCustomers: React.FC<CampaignCustomersProps> = ({
         ]}
       />
       <AppliedSmartFilterView />
-      {isLoading ? (
-        <div style={{width: '100%'}}>
+      {isLoading || isRefreshing ? (
+        <div style={{width: '100%', display: 'flex' }}>
           <TableSkeleton columnCount={7} />
         </div>
       ) : customerIds?.length === 0 || isError ? (

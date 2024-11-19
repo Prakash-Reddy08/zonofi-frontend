@@ -45,9 +45,9 @@ export const KpiList: React.FC<KpiListProps> = ({ setKpis, kpiList }) => {
           onClick={() => {
             const newKpiList = pinnedList
               ?.filter((i) => i?.kpi_id !== item?.kpi_id)
-              ?.map((x) => ({
+              ?.map((x, indexVaue) => ({
                 kpi_id: x.kpi_id,
-                position: x.position,
+                position: indexVaue + 1,
               }));
             setKpis(newKpiList);
           }}

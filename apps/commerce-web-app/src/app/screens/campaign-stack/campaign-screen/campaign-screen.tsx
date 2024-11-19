@@ -111,7 +111,20 @@ export const CampaignScreen: React.FC<{}> = () => {
             width={'20px'}
             height={'20px'}
           />
-          <KebabMenu options={kebabMenuOptions.options} CamId={item?.id} />{' '}
+          <KebabMenu
+            options={
+              item?.status === PublishStatus.PUBLISHED
+                ? kebabMenuOptions.options.map((option) => ({
+                    ...option,
+                    onClick: () => option.onClick(item.id),
+                  }))
+                : kebabMenuOptions.optionsForNotPublished.map((option) => ({
+                    ...option,
+                    onClick: () => option.onClick(item.id),
+                  }))
+            }
+            CamId={item?.id}
+          />{' '}
         </div>
       ),
     }));
