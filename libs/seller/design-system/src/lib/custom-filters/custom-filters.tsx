@@ -26,7 +26,6 @@ import {
 export interface CustomFilterOption {
   id: string;
   text: string;
-  avatarName?: string;
   imgUrl?: string;
   subText?: string;
 }
@@ -69,7 +68,7 @@ interface CustomFiltersProps {
   listInputItems: CustomListInputItems[];
   textInputItems?: CustomTextInputItems[];
   filterTypes: CustomFilterTypes[];
-  tabs: Tabs;
+  tabs?: Tabs;
 }
 
 interface SearchInputs {
@@ -330,13 +329,16 @@ export const CustomFilters: React.FC<CustomFiltersProps> = ({
               FILTERS
             </div>
           </div>
-          <NewSwitchTabs
-            tabs={tabs?.tabItems}
-            selectedTab={tabs?.selectedTab}
-            setSelectedTab={tabs?.setSelectedTab}
-            tabButtonStyle={tabs?.tabButtonStyle}
-            tabButtonContainerStyles={{ paddingTop: 12 }}
-          />
+          {tabs && (
+            <NewSwitchTabs
+              tabs={tabs?.tabItems}
+              selectedTab={tabs?.selectedTab}
+              setSelectedTab={tabs?.setSelectedTab}
+              tabButtonStyle={tabs?.tabButtonStyle}
+              tabButtonContainerStyles={{ paddingTop: 12 }}
+            />
+          )}
+
           <div className="hr-line" />
           {filterTypes?.includes(CustomFilterTypes.SEARCH_INPUT) &&
             textInputItems?.map((item) => (
@@ -442,7 +444,7 @@ export const CustomFilters: React.FC<CustomFiltersProps> = ({
                         <img
                           src={SHARED_SVGS.ArrowUpNew}
                           alt=""
-                          style={{ height: 20, width: 20 }}
+                          style={{ height: 20, width: 20, marginRight: 20 }}
                         />
                       )}
                   </div>
@@ -454,7 +456,6 @@ export const CustomFilters: React.FC<CustomFiltersProps> = ({
                     <div
                       style={{
                         border: '1px solid #D9D9D9',
-                        width: '100%',
                         borderRadius: 6,
                         borderWidth: 1,
                         justifyContent: 'space-between',
@@ -480,7 +481,7 @@ export const CustomFilters: React.FC<CustomFiltersProps> = ({
                           ...theme.fontConfig.regular,
                           fontSize: 14,
                           color: '#8C8C8C',
-                          marginLeft: 16,
+                          marginLeft: 4,
                           lineHeight: '16px',
                         }}
                       >
@@ -489,7 +490,7 @@ export const CustomFilters: React.FC<CustomFiltersProps> = ({
                       <img
                         src={SHARED_SVGS.DownArrow}
                         alt=""
-                        style={{ height: 20, width: 20 }}
+                        style={{ height: 20, width: 20, marginRight: 4 }}
                       />
                     </div>
                   )}
@@ -554,7 +555,7 @@ export const CustomFilters: React.FC<CustomFiltersProps> = ({
           >
             <div
               onClick={() => {
-                setInitializer()
+                setInitializer();
                 dispatch(clearAppliedFilter());
               }}
             >
