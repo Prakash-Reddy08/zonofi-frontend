@@ -12,6 +12,17 @@ export enum CampaignActionType {
   'CUSTOMER_EDIT' = 'Customer Edit',
   'PRODUCT_EDIT' = 'Product Edit',
 }
+
+export enum CampaignMessageStatus {
+  IMPRESSIONS = 'IMPRESSIONS',
+  SUCCESS = 'SUCCESS',
+  ORDERED = 'ORDERED',
+  ENGAGED = 'ENGAGED',
+  SETUP_ERROR = 'SETUP_ERROR',
+  RATE_LIMIT_HIT = 'RATE_LIMIT_HIT',
+  SYSTEM_ERROR = 'SYSTEM_ERROR',
+  NUMBER_ERROR = 'NUMBER_ERROR',
+}
 export interface CreateCampaignRequest {
   workspaceId: string;
   sellerWorkspaceId: string;
@@ -286,8 +297,9 @@ export interface CampaignCustomersRequest {
   pageNo: number;
   pageSize: number;
   searchKey?: string;
+  status?: string;
   sellerWorkspaceId: string;
-};
+}
 
 export interface CampaignProduct {
   total: number;
@@ -344,7 +356,7 @@ export interface RemoveProductFromCampaignRequest {
   productVariantIds: number[];
   campaignId: string;
   sellerWorkspaceId: string;
-} 
+}
 
 export interface RemoveCustomerFromCampaigntResponse {
   message: string;

@@ -40,6 +40,7 @@ export const useZoAiCockpit = ({
     updateDashboardFiltersApi,
     filtersEdit,
     setFiltersEdit,
+    setAppliedFiltersData,
   } = useFilters({ filterType: DashboardFilterTypeEnum.ZOAI_COCKPIT });
 
   useEffect(() => {
@@ -185,5 +186,6 @@ export const useZoAiCockpit = ({
     filtersEdit,
     setFiltersEdit,
     filtersOpen,
+    setAppliedFiltersData
   };
 };

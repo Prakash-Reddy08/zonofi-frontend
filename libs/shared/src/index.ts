@@ -103,3 +103,4 @@ export * from './lib/dispatch-note-detail-drawer/dispatch-note-detail-drawer';
 export * from './lib/drill-down-text/drill-down-text';
 export * from './lib/summary-currency-value/summary-currency-value';
 export * from './lib/product-image/product-image';
+export * from './lib/product-title-with-image-common/product-title-with-image-common';

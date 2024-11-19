@@ -14,8 +14,6 @@ import _ from 'lodash';
 import React, { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 
-
-
 export const useCampaignDetail = () => {
   const workspace = useAppSelector(getWorkspace);
   const [params] = useSearchParams();
@@ -33,16 +31,14 @@ export const useCampaignDetail = () => {
   const [recentAddedCustomerIds, setRecentAddedCustomerIds] = useState<
     string[]
   >([]);
-  const [productIds, setProductIds] =  useState<
-  string[]
->([]);
+  const [productIds, setProductIds] = useState<string[]>([]);
   const [createCampaign, createCampaignResponse] = useCreateCampaignMutation();
   const [successModal, setSuccessModal] = useState(false);
   const [warningModal, setWarningModal] = useState({
     open: false,
     heading: '',
     description: '',
-    onClick: () => {}
+    onClick: () => {},
   });
 
   const tabs = [
@@ -76,7 +72,6 @@ export const useCampaignDetail = () => {
 
   useEffect(() => {
     if (createCampaignResponse?.isSuccess) {
-      setRecentAddedCustomerIds([]);
       setSuccessModal(true);
       getCampaignDetails();
     }
@@ -124,10 +119,12 @@ export const useCampaignDetail = () => {
     return parts[parts.length - 1];
   };
 
+  const campaignId = params?.get('id') || '';
+
   const onClickPublish = async (
     publishedNow: boolean,
     customerIds?: string[],
-    campaignId?: string
+    id?: string
   ) => {
     const formData = new FormData();
     const campaignData = getCampaignDetailsResponse?.data?.data;
@@ -136,7 +133,7 @@ export const useCampaignDetail = () => {
     formData.append('name', campaignData?.campaignName ?? '');
     formData.append('description', campaignData?.description ?? '');
     formData.append('type', campaignData?.type ?? '');
-    formData.append('imagesPreview', campaignData?.productView ?? '');
+    formData.append('imagePreview', campaignData?.productView ?? '');
 
     if (customerIds && !_.isEmpty(customerIds)) {
       customerIds?.forEach((id) => {
@@ -160,9 +157,7 @@ export const useCampaignDetail = () => {
       formData.append('files', file);
     }
 
-    if (campaignId) {
-      formData.append('id', campaignId);
-    }
+    formData.append('id', campaignId);
 
     await createCampaign({
       workspaceId: workspace.id,
@@ -175,7 +170,7 @@ export const useCampaignDetail = () => {
     isLoading: getCampaignDetailsResponse?.isLoading,
     data: getCampaignDetailsResponse?.data?.data,
   };
-  const campaignId =  params?.get('id') || '';
+
   return {
     popup,
     startDate,
@@ -196,8 +191,8 @@ export const useCampaignDetail = () => {
     onClickPublish,
     successModal,
     setSuccessModal,
-    warningModal, 
+    warningModal,
     setWarningModal,
-    campaignId
+    campaignId,
   };
 };

@@ -60,7 +60,7 @@ const DetailsTab: React.FC<DetailsTabProps> = ({
             </div>
             <div>
               <label>MRP</label>
-              <span>{product.mrp}</span>
+              <span>{product.MRP}</span>
             </div>
             <div>
               <label>Tax Category</label>

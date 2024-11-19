@@ -75,14 +75,16 @@ export const useErpProductView = (
     setPageNo(1);
   };
 
-  let tempConfig = ERPDataSyncProductConfig;
-  if (
-    erpBatchStatus !== BulkImportStatus.SUCCESSFUL &&
-    erpBatchStatus !== BulkImportStatus.FAILED
-  ) {
-    const { taskStatus, reason, ...rest } = ERPDataSyncProductConfig;
-    tempConfig = rest;
-  }
+  const tempConfig = useMemo(() => {
+    if (
+      erpBatchStatus !== BulkImportStatus.COMPLETED &&
+      erpBatchStatus !== BulkImportStatus.FAILED
+    ) {
+      const { taskStatus, reason, ...rest } = ERPDataSyncProductConfig;
+      return rest;
+    }
+    return ERPDataSyncProductConfig;
+  }, [erpBatchStatus]);
 
   const columns = useReactTableCell(
     tempConfig,
@@ -661,9 +663,6 @@ export const useErpProductView = (
       );
     }
   }, [updateRecordAPIResponse]);
-
-  console.log('editedRecords: ', editedRecords);
-  console.log('originalStatuses: ', originalStatuses);
 
   return {
     pageNo,
