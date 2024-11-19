@@ -47,7 +47,7 @@ export const useCustomerDivisionFetch = () => {
           divisionName: div.name,
           divisionCode: div.code,
           divionsCount: currCFA?.divisions?.length,
-          moq: '',
+          moq: '1',
         }))
       );
  

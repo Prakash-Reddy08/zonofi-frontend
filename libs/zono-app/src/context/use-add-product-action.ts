@@ -370,6 +370,7 @@ export const useAddProductAction = () => {
       defaultProductBody.divisionCFACodes = selectedCfaWithMOQ.map((item) => ({
         cfaCode: item?.cfaCode,
         divisionCode: item?.divisionCode,
+        minOrderQty: Number(item?.moq) || 1,
         isActive: true,
       }));
 
