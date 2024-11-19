@@ -38,22 +38,23 @@ export const useCustomerDivisionFetch = () => {
 
   React.useEffect(() => {
     if (customerDetailsRes.isSuccess && divisionApiRes.isSuccess) {
-      const customerCfaData = customerDetailsRes.data.cfa?.flatMap((currCFA) =>
-        currCFA.divisions.map((div) => ({
-          name: currCFA.name,
-          cfaId: currCFA.id,
-          divisionId: div.id,
-          cfaCode: currCFA.cfaCode,
-          divisionName: div.name,
-          divisionCode: div.code,
-          divionsCount: currCFA?.divisions?.length,
-          moq: '1',
-        }))
-      );
- 
+      const customerCfaData =
+        customerDetailsRes.data.cfa?.flatMap((currCFA) =>
+          currCFA.divisions.map((div) => ({
+            name: currCFA.name,
+            cfaId: currCFA.id,
+            divisionId: div.id,
+            cfaCode: currCFA.cfaCode,
+            divisionName: div.name,
+            divisionCode: div.code,
+            divionsCount: currCFA?.divisions?.length,
+            moq: '1',
+          }))
+        ) || [];
+
       const tempCustomerAssignedDivisions =
         divisionApiRes.data.divisions.filter((division) =>
-          customerCfaData.find(
+          customerCfaData?.find(
             (curDivision) => curDivision.divisionId === division.id
           )
         );
