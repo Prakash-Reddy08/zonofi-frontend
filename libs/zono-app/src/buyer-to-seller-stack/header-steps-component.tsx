@@ -1,11 +1,23 @@
 import React from 'react';
-import { Divider, TopHeader, Text } from '../common';
-import { ScrollView, View, ViewStyle } from 'react-native';
+import { ScrollView, TouchableOpacity, View } from 'react-native';
+import { Divider, Text } from '../common';
 import { colors, globalStyles } from '../styles';
+import { SVGS } from '../assets';
+import { getFormattedName } from '../helpers';
+import { ACTUAL_WIDTH } from '../constants';
+import { titleTruncate } from '@zonofi/common';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 interface HeaderWithStepsProps {
+  onCrossPress?: (() => void) | false;
+  headerText: string;
+  truncateText?: boolean;
+  subHeaderText?: string;
+  subHeaderTextWidth?: number;
   currentStep: number;
+  onGoBack?: (() => void) | false;
+  onSearchClick?: (() => void) | false;
+  onMenuOptionClick?: (() => void) | false;
 }
 
 const steps = [
@@ -17,19 +29,115 @@ const steps = [
 ];
 
 export const HeaderWithSteps: React.FC<HeaderWithStepsProps> = ({
+  headerText = '',
   currentStep = 1,
+  truncateText = true,
+  subHeaderText = '',
+  subHeaderTextWidth,
+  onGoBack,
+  onCrossPress,
+  onSearchClick,
+  onMenuOptionClick,
 }) => {
   const insets = useSafeAreaInsets();
 
   return (
-    <View>
+    <View
+      style={{
+        paddingTop: insets.top,
+        backgroundColor: colors['lightTheme'].white,
+      }}
+    >
+      <View
+        style={[
+          globalStyles.flexRowAlCenterJcSpaceBetn,
+          globalStyles.pH12,
+          globalStyles.pV20,
+        ]}
+      >
+        <View style={[globalStyles.flexRowAlCenter, globalStyles.gap12]}>
+          {onGoBack && (
+            <TouchableOpacity
+              activeOpacity={0.7}
+              onPress={() => {
+                onGoBack?.();
+              }}
+              hitSlop={globalStyles.hitSlopStyle}
+            >
+              <SVGS.BackIcon />
+            </TouchableOpacity>
+          )}
+          {onCrossPress && (
+            <TouchableOpacity
+              activeOpacity={0.7}
+              onPress={() => {
+                onCrossPress?.();
+              }}
+              hitSlop={globalStyles.hitSlopStyle}
+            >
+              <SVGS.CrossBlack />
+            </TouchableOpacity>
+          )}
+        </View>
+        <View
+          style={[
+            globalStyles.flex1,
+            globalStyles.mL14,
+            { alignItems: 'flex-start' },
+          ]}
+        >
+          <Text
+            style={[
+              globalStyles.ttHovesDemiBold16,
+              { color: colors['lightTheme'].textPrimary },
+            ]}
+          >
+            {truncateText
+              ? titleTruncate(getFormattedName(String(headerText)), 18)
+              : headerText}
+          </Text>
+          {!!subHeaderText && (
+            <Text
+              style={[
+                globalStyles.ttHovesMedium12,
+                {
+                  color: colors['lightTheme'].textSecondary,
+                  letterSpacing: -0.12,
+                  maxWidth: subHeaderTextWidth || ACTUAL_WIDTH * 0.5,
+                },
+              ]}
+            >
+              {subHeaderText}
+            </Text>
+          )}
+        </View>
+
+        <View style={[globalStyles.flexRowAlCenter, globalStyles.gap16]}>
+          {onSearchClick && (
+            <TouchableOpacity
+              activeOpacity={0.7}
+              onPress={() => onSearchClick?.()}
+            >
+              <SVGS.SearchIconBold />
+            </TouchableOpacity>
+          )}
+          {onMenuOptionClick && (
+            <TouchableOpacity
+              activeOpacity={0.7}
+              onPress={() => onMenuOptionClick?.()}
+            >
+              <SVGS.MenuList />
+            </TouchableOpacity>
+          )}
+        </View>
+      </View>
+      <Divider
+        style={[{ backgroundColor: colors['lightTheme'].grey50Opacity }]}
+      />
       <ScrollView
         horizontal
-        showsHorizontalScrollIndicator={true}
-        contentContainerStyle={[
-          globalStyles.pT8,
-          globalStyles.pH16,
-        ]}
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={[globalStyles.pV8, globalStyles.pH16]}
       >
         {steps.map((item) => {
           const isCurrent = item.id === currentStep;
@@ -42,7 +150,7 @@ export const HeaderWithSteps: React.FC<HeaderWithStepsProps> = ({
                 <View
                   style={[
                     globalStyles.alCentJcCenter,
-                    globalStyles.borderWidth1,
+                    globalStyles.borderWidth1plus,
                     globalStyles.borderRd100,
                     globalStyles.WH20,
                     isCurrent && {
@@ -78,11 +186,9 @@ export const HeaderWithSteps: React.FC<HeaderWithStepsProps> = ({
                       globalStyles.mL24,
                       globalStyles.mTMinus10,
                       globalStyles.mR4,
-                      {
-                        width: 72,
-                        height: 2,
-                        backgroundColor: colors['lightTheme'].ashGray,
-                      },
+                      globalStyles.width72,
+                      globalStyles.height2,
+                      { backgroundColor: colors['lightTheme'].ashGray },
                       isPassed && {
                         backgroundColor: colors['lightTheme'].limeGreen,
                       },
@@ -93,7 +199,7 @@ export const HeaderWithSteps: React.FC<HeaderWithStepsProps> = ({
               <Text
                 style={[
                   globalStyles.ttHovesMedium10,
-                  globalStyles.mT10,
+                  item.id < 5 && globalStyles.mT10,
                   { color: colors['lightTheme'].smokeGray },
                   isPassed && { color: colors['lightTheme'].limeGreen },
                   isCurrent && { color: colors['lightTheme'].black },

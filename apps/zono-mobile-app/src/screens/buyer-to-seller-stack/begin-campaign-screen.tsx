@@ -1,11 +1,8 @@
 import { Image, View } from 'react-native';
 import { useEffect, useRef, useState } from 'react';
-import { BuyerToSellerStackNavProps } from '../../navigation';
 import {
-  Divider,
   PNGS,
   Strings,
-  TopHeader,
   colors,
   globalStyles,
   Text,
@@ -15,8 +12,8 @@ import {
   SVGS,
   GradientButton,
   ZONOAPPROUTES,
+  HeaderWithSteps,
 } from '@zonofi/zono-app';
-import { isEmpty } from 'lodash';
 import {
   getSelectedPrincipalAccount,
   getWorkspaceId,
@@ -24,6 +21,8 @@ import {
   useAppSelector,
   useLazyValidateGstInQuery,
 } from '@zonofi/seller-rtk-store';
+import { isEmpty } from 'lodash';
+import { BuyerToSellerStackNavProps } from '../../navigation';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 
 const IMAGE_SIZE = 198;
@@ -106,13 +105,10 @@ export const BeginCampaignScreen: React.FC<
         { backgroundColor: colors['lightTheme'].white },
       ]}
     >
-      <TopHeader
+      <HeaderWithSteps
         headerText={Strings.CREATE_CAMPAIGN}
+        currentStep={1}
         onCrossPress={handleGoBack}
-        containerStyles={[globalStyles.mB5]}
-      />
-      <Divider
-        style={[{ backgroundColor: colors['lightTheme'].grey50Opacity }]}
       />
       <KeyboardAwareScrollView
         ref={scrollViewRef}

@@ -1357,6 +1357,9 @@ export const globalStyles = StyleSheet.create({
   width2: {
     width: 2,
   },
+  width72: {
+    width: 72,
+  },
   width92: {
     width: 92,
   },
@@ -1395,6 +1398,9 @@ export const globalStyles = StyleSheet.create({
   },
   height1: {
     height: 1,
+  },
+  height2: {
+    height: 2,
   },
   height35: {
     height: 35,
@@ -1611,4 +1617,5 @@ export const globalStyles = StyleSheet.create({
     width: ACTUAL_WIDTH * 0.28,
   },
   campaignImage: { width: 70, height: 70, borderRadius: 6 },
+  hitSlopStyle: { left: 10, right: 10, top: 10, bottom: 10 },
 });
