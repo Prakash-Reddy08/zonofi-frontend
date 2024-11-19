@@ -21,7 +21,7 @@ import {
 import { useCallback, useEffect, useState } from 'react';
 import { debounce, isError } from 'lodash';
 import { useSearchParams } from 'react-router-dom';
-import { CustomSvg, SHARED_SVGS } from '@zonofi/shared';
+import { CustomSvg, SHARED_SVGS, TexWithTruncate } from '@zonofi/shared';
 import { getFormattedAmount } from '@zonofi/common';
 import React from 'react';
 import { GetString } from '@zonofi/zo-components';
@@ -270,8 +270,8 @@ export const useCustomersList = (props: CustomersListProps) => {
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column' }}>
             {renderErrorIcon()}
-            <GetString
-              text={
+            <TexWithTruncate
+              title={
                 item?.metric?.NUMBER_ERROR?.description ||
                 item?.metric?.SETUP_ERROR?.description ||
                 item?.metric?.RATE_LIMIT_HIT?.description ||
@@ -316,9 +316,9 @@ export const useCustomersList = (props: CustomersListProps) => {
                 item?.metric?.CHAR_POLICY_VIOLATION?.description ||
                 item?.metric?.REENGAGEMENT_ERROR?.description
               }
-              fontStyle="regular"
-              fontSize="10px"
-              fontColor="#DD360C"
+              truncateValue={36}
+              color="#DD360C"
+              fontSize={10}
             />
           </div>
         ),
