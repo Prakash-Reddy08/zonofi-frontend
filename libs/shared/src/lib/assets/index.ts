@@ -280,7 +280,8 @@ import PlusOutline from './svgs/plus-outline.svg';
 import InfoNew from './svgs/info-icon-new.svg';
 import DefaultProduct from './svgs/default-product.svg';
 import NoResults from './svgs/no-results.svg';
-
+import DownArrow from './svgs/down-arrow.svg';
+import ArrowUpNew from './svgs/arrow-up-new.svg';
 export const SHARED_PNGS = {
   DefaultSize: DefaultSize,
 };
@@ -561,4 +562,6 @@ export const SHARED_SVGS = {
   RightIcon,
   DefaultProduct,
   NoResults,
+  DownArrow,
+  ArrowUpNew
 };
