@@ -67,7 +67,18 @@ export const CampaignDetailHeader: React.FC<CampaignDetailsHeaderProps> = ({
             alignItems: 'center',
           }}
         >
-          <img width={'20px'} height={'20px'} src={SHARED_SVGS.ResendIcon} />
+          <img
+            width={'20px'}
+            height={'20px'}
+            src={SHARED_SVGS.RefreshIconCampaign}
+            style={{ marginRight: '8px' }}
+          />
+          <GetString
+            text="Actions"
+            fontColor="#32A7E8"
+            fontSize="16px"
+            fontStyle="semibold"
+          />
         </div>
         <Button
           variant="outlined"

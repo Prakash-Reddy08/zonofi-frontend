@@ -284,6 +284,7 @@ import DefaultProduct from './svgs/default-product.svg';
 import NoResults from './svgs/no-results.svg';
 import DownArrow from './svgs/down-arrow.svg';
 import ArrowUpNew from './svgs/arrow-up-new.svg';
+import RefreshIconCampaign from './svgs/refresh-icon-campaign.svg';
 export const SHARED_PNGS = {
   DefaultSize: DefaultSize,
 };
@@ -567,5 +568,6 @@ export const SHARED_SVGS = {
   DefaultProduct,
   NoResults,
   DownArrow,
-  ArrowUpNew
+  ArrowUpNew,
+  RefreshIconCampaign,
 };
