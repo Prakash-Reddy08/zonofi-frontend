@@ -1,5 +1,11 @@
 import React, { useContext } from 'react';
-import { CustomPopUp, SHARED_SVGS, ThemeContext, colors } from '@zonofi/shared';
+import {
+  CustomPopUp,
+  ProductImage,
+  SHARED_SVGS,
+  ThemeContext,
+  colors,
+} from '@zonofi/shared';
 import DiscountDetailsBelowSKU from '../discount-details-below-sku/discount-details-below-sku';
 import { LineDiscount } from '@zonofi/seller-rtk-store';
 import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
@@ -45,6 +51,7 @@ export interface SkuNameOrderDetailsProps {
   updateDiscount: (data: DiscountPayloadData) => void;
   isEdit: boolean;
   discountDetails: DiscountDetails | undefined;
+  assets?: Asset[];
 }
 
 export interface DiscountDetails {
@@ -70,6 +77,7 @@ export const SkuNameOrderDetails: React.FC<SkuNameOrderDetailsProps> = ({
   updateDiscount,
   isEdit,
   discountDetails,
+  assets,
 }) => {
   const currentTheme = useContext(ThemeContext);
 
@@ -85,7 +93,7 @@ export const SkuNameOrderDetails: React.FC<SkuNameOrderDetailsProps> = ({
           <span
             style={{
               ...theme.fontConfig.semiBold,
-              fontWeight:500,
+              fontWeight: 500,
               color: theme.text.primary,
               padding: 0,
               margin: 0,
@@ -120,7 +128,7 @@ export const SkuNameOrderDetails: React.FC<SkuNameOrderDetailsProps> = ({
       <span
         style={{
           ...theme.fontConfig.semiBold,
-          fontWeight:500,
+          fontWeight: 500,
           color: theme.text.primary,
           padding: 0,
           margin: 0,
@@ -253,7 +261,7 @@ export const SkuNameOrderDetails: React.FC<SkuNameOrderDetailsProps> = ({
   return (
     <div>
       <div>
-        <ProductImage productImage={product?.assets?.[0]?.redirectUrl} />
+        <ProductImage productImage={assets?.[0]?.redirectUrl} />
       </div>
       <div style={{ display: 'flex', flexDirection: 'column' }}>
         {productVariantId ? productName() : productNameUnmapped()}
