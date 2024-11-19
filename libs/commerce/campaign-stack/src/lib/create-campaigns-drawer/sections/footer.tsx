@@ -37,7 +37,8 @@ export const CampaignFooter: React.FC<CampaignFooterProps> = ({
         return <div />;
       case 'Products':
         return isEmpty(campaignData.productsIds) ? (
-          null
+          <div />
+        ) : (
           // <GetString
           //   text={'Add New Product'}
           //   fontSize="16px"
@@ -46,7 +47,6 @@ export const CampaignFooter: React.FC<CampaignFooterProps> = ({
           //   style={{ cursor: 'pointer' }}
           //   onClick={() => setOpenAddProductDrawer({ open: true, type: 'new' })}
           // />
-        ) : (
           <GetString
             text={`${campaignData?.productsIds?.length} Products Selected`}
             fontStyle="semibold"
@@ -54,7 +54,8 @@ export const CampaignFooter: React.FC<CampaignFooterProps> = ({
         );
       case 'Customers':
         return isEmpty(campaignData?.customersIds) ? (
-          null
+          <div />
+        ) : (
           // <GetString
           //   text={'Create New Customer'}
           //   fontSize="16px"
@@ -65,7 +66,6 @@ export const CampaignFooter: React.FC<CampaignFooterProps> = ({
           //   }}
           //   style={{ cursor: 'pointer' }}
           // />
-        ) : (
           <GetString
             text={`${campaignData?.customersIds?.length} Customers Selected`}
             fontStyle="semibold"
@@ -89,9 +89,9 @@ export const CampaignFooter: React.FC<CampaignFooterProps> = ({
               onClick: () => {
                 if (currentStep === 'Customers') {
                   onChange('publishNow', true);
-                  onClickPublish(true) 
+                  onClickPublish(true);
                 } else {
-                  onClick()
+                  onClick();
                 }
               },
               disabled: !getPrimaryButtonStatus(),
@@ -119,12 +119,12 @@ export const CampaignFooter: React.FC<CampaignFooterProps> = ({
               text: 'Save',
               onClick: () => {
                 onChange('publishNow', false);
-                onClickPublish(false)
+                onClickPublish(false);
               },
               disabled: false,
               backgroundColor: '#32A7E8',
-              width:'62px',
-              height: '44px'
+              width: '62px',
+              height: '44px',
             }}
           />
         )}
