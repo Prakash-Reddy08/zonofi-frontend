@@ -87,6 +87,7 @@ export const useCampaignDetail = ({
     getCampaignDetails();
   }, []);
 
+
   const campaignId = params?.get('id') || '';
 
   const onClickPublish = async (
@@ -127,7 +128,6 @@ export const useCampaignDetail = ({
     isLoading: getCampaignDetailsResponse?.isLoading,
     data: getCampaignDetailsResponse?.data?.data,
   };
-
   return {
     popup,
     startDate,
