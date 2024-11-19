@@ -20,12 +20,12 @@ import {
   CampaignCustomersRequest,
   CampaignProductsResponse,
   CampaignProductsRequest,
-  CampaignDetailsV2Response,
-  CampaignDetailsV2Request,
   RemoveProductFromCampaigntResponse,
   RemoveProductFromCampaignRequest,
   RemoveCustomerFromCampaigntResponse,
   RemoveCustomerProductFromCampaignRequest,
+  CampaignDetailsV2Response,
+  CampaignDetailsV2Request,
 } from './model';
 
 export const campaginsApi = Api.injectEndpoints({

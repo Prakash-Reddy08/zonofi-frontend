@@ -27,14 +27,14 @@ export interface UserDetails {
   contentType?: string;
 }
 
-const getImageIcon = (src: string, marginLeft?: string, size?: string) => {
+const getImageIcon = (src: string, marginLeft?: string, marginRight?: string, size?: string) => {
   return (
     <img
       alt="icon"
       src={src}
       width={size || '20px'}
       height={size || '20px'}
-      style={{ marginLeft: marginLeft || '8px' }}
+      style={{ marginLeft: marginLeft || '0px', marginRight: marginRight || '0px' }}
     />
   );
 };
@@ -78,8 +78,8 @@ export const UserProfile: React.FC<UserProfileProps> = ({
 
   const isEmailDisabled =
     (_.isEmpty(userData.email) || addressErrorMsg?.emailId.isShow) &&
-    userDetailsResponse?.data &&
-    userDetailsResponse?.isSuccess
+      userDetailsResponse?.data &&
+      userDetailsResponse?.isSuccess
       ? false
       : true;
 
@@ -107,10 +107,10 @@ export const UserProfile: React.FC<UserProfileProps> = ({
       <Text
         style={[
           {
-            fontSize: 16,
+            fontSize: 20,
             color: theme.text.primary,
             fontFamily: theme.fontConfig.semiBold.fontFamily,
-            marginTop: 20,
+            marginTop: 24,
           },
         ]}
       >
@@ -136,7 +136,7 @@ export const UserProfile: React.FC<UserProfileProps> = ({
           <View
             style={{ flexDirection: 'column', width: '50%', maxWidth: 400 }}
           >
-            <FloatingTextInput
+            {/* <FloatingTextInput
               containerStyle={[
                 styles.inputContainerStyle,
                 {
@@ -171,14 +171,15 @@ export const UserProfile: React.FC<UserProfileProps> = ({
             <ErrorMessage
               message={addressErrorMsg?.userName.msg}
               isShow={addressErrorMsg?.userName.isShow}
-            />
-            {/* 
-            {/* <View style={{ flexDirection: 'column' }}>
+            /> */}
+
+            <View style={{ flexDirection: 'column' }}>
               <ZoInputText
                 name="fullname"
-                title="Full Name"
+                title="Seller Name"
                 value={userDetails.username}
-                placeholder="Full Name"
+                placeholder="Seller Name"
+                required={true}
                 // startAdornment={getImageIcon(SVGS.InputPlaceHolder)}
                 // endAdornment={getImageIcon(SVGS.InputPlaceHolder)}
                 onFocus={() => setIsFocused(true)}
@@ -193,20 +194,20 @@ export const UserProfile: React.FC<UserProfileProps> = ({
                     });
                   },
                 }}
-                // helperText='Help text'
-                // showIcon={true}
+              // helperText='Help text'
+              // showIcon={true}
               />
               <ErrorMessage
                 message={addressErrorMsg?.userName.msg}
                 isShow={addressErrorMsg?.userName.isShow}
               />
-            </View> */}
+            </View>
           </View>
 
           <View
             style={{ flexDirection: 'column', width: '50%', maxWidth: 400 }}
           >
-            <FloatingTextInput
+            {/* <FloatingTextInput
               containerStyle={[
                 styles.inputContainerStyle,
                 { borderColor: theme.input.border, marginBottom: 0 },
@@ -242,36 +243,34 @@ export const UserProfile: React.FC<UserProfileProps> = ({
               }}
             >
               This mobile is used for login
-            </Text>
+            </Text> */}
             {/* Main input field for the mobile number */}
-            {/* <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
               <ZoInputText
                 name="mobileNumber"
                 title="Mobile Number"
                 value={userData?.mobile.slice(3)}
                 placeholder="Mobile Number"
                 startAdornment={
-                  <span style={{ paddingLeft: '8px' }}>
+                  <span className='m_country_code'>
                     +{userData?.mobile.slice(1, userData?.mobile.length - 10)}
                   </span>
                 }
                 editable={false}
                 disabled={true}
                 inputFieldProps={{
-                  onChange: () => {}, // No-op function since input is disabled
+                  onChange: () => { }, // No-op function since input is disabled
                 }}
-                onBlur={() => {}}
+                onBlur={() => { }}
                 helperText="This mobile is used for login"
                 showIcon={false}
               />
-            </View> */}
+            </View>
           </View>
-        </View>
-        <View style={{ flexDirection: 'row', width: '100%' }}>
           <View
             style={{ flexDirection: 'column', width: '50%', maxWidth: 400 }}
           >
-            <FloatingTextInput
+            {/* <FloatingTextInput
               containerStyle={[
                 styles.inputContainerStyle,
                 {
@@ -327,12 +326,13 @@ export const UserProfile: React.FC<UserProfileProps> = ({
               >
                 This email is used for login
               </Text>
-            )}
-            {/* <ZoInputText
+            )} */}
+            <ZoInputText
               name="emailId"
               title="Email Id"
               value={userDetails.emailId}
               placeholder="Email Id"
+              required={true}
               disabled={isEmailDisabled}
               editable={!isEmailDisabled}
               inputFieldProps={{
@@ -355,7 +355,7 @@ export const UserProfile: React.FC<UserProfileProps> = ({
               onBlur={function (val: string): void {
                 throw new Error('Function not implemented.');
               }}
-            /> */}
+            />
 
             {addressErrorMsg?.emailId.isShow && (
               <ErrorMessage

@@ -309,6 +309,7 @@ export enum BulkImportStatus {
   SKIPPED = 'SKIPPED',
   CONFIRMED = 'CONFIRMED',
   SENT_TO_QUEUE = 'SENT_TO_QUEUE',
+  COMPLETED = 'COMPLETED',
 }
 
 export enum BulkImportEntityType {

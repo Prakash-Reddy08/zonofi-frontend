@@ -1,6 +1,5 @@
-import { string } from 'prop-types';
 import { getProductsDetailsResponse, ProductVariantAttribute } from '../orders';
-import { Product } from '../products';
+import { Product, Promotion } from '../products';
 
 export enum PublishStatus {
   PUBLISHED = 'Published',
@@ -11,6 +10,17 @@ export enum CampaignActionType {
   'CAMPAIGN_EDIT' = 'Campaign Edit',
   'CUSTOMER_EDIT' = 'Customer Edit',
   'PRODUCT_EDIT' = 'Product Edit',
+}
+
+export enum CampaignMessageStatus {
+  IMPRESSIONS = 'IMPRESSIONS',
+  SUCCESS = 'SUCCESS',
+  ORDERED = 'ORDERED',
+  ENGAGED = 'ENGAGED',
+  SETUP_ERROR = 'SETUP_ERROR',
+  RATE_LIMIT_HIT = 'RATE_LIMIT_HIT',
+  SYSTEM_ERROR = 'SYSTEM_ERROR',
+  NUMBER_ERROR = 'NUMBER_ERROR',
 }
 export interface CreateCampaignRequest {
   workspaceId: string;
@@ -285,6 +295,9 @@ export interface CampaignCustomersRequest {
   workspaceId: string;
   pageNo: number;
   pageSize: number;
+  searchKey?: string;
+  status?: string;
+  sellerWorkspaceId: string;
 }
 
 export interface CampaignProduct {
@@ -353,16 +366,6 @@ export interface RemoveCustomerProductFromCampaignRequest {
   sellerWorkspaceId: string;
 }
 
-export interface CampaignDetailsV2Request {
-  workspaceId: string;
-  params: {
-    campaignId: string;
-    customerId?: string;
-    sellerWorkspaceId: string;
-    includeProducts: boolean;
-  };
-}
-
 export interface CampaignDetailsV2Response {
   statusCode: number;
   message: string;
@@ -371,7 +374,6 @@ export interface CampaignDetailsV2Response {
 
 export interface CampaignDetailsV2Data {
   campaignName: string;
-  description: string;
   type: string;
   createdDate: string;
   id: string;
@@ -379,7 +381,6 @@ export interface CampaignDetailsV2Data {
   startRecord: number;
   endRecord: number;
   total: number;
-  source: string;
 }
 
 export interface CampaignDetailsV2ProductVariant {
@@ -447,7 +448,7 @@ export interface CampaignDetailsV2ProductVariant2 {
   division: CampaignDetailsV2Division[];
   cfas: CampaignDetailsV2Cfa[];
   collections: any[];
-  promotions: ProductPromotion[];
+  promotions: Promotion[];
   stock: number;
   sales: number;
   margin: string;
@@ -489,19 +490,12 @@ export interface CampaignDetailsV2Cfa {
   minOrderQty: number;
 }
 
-export interface ProductPromotion {
-  id: number;
-  name: string;
-  promotionType: string;
-  promotionCode: string;
-  enabled: boolean;
-  startsAt: Date;
-  endsAt: Date;
-  productVariantId: number;
-  discount: string;
-  discountType: string;
-  minQtyASC: number;
-  freeQtyASC: number;
-  promotionSubType: null;
-  promotion: string;
+export interface CampaignDetailsV2Request {
+  workspaceId: string;
+  params: {
+    campaignId: string;
+    customerId?: string;
+    sellerWorkspaceId: string;
+    includeProducts: boolean;
+  };
 }

@@ -1,3 +1,5 @@
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import { useNavigation } from '@react-navigation/native';
 import {
   AllCustomersChartCard,
   DateRangeInString,
@@ -7,8 +9,13 @@ import {
   ZoAiInsightsCard,
   SalesLeaderBoard,
   CustomersByOrderValueCard,
+  colors,
+  ZONOAPPROUTES,
+  Text,
 } from '@zonofi/zono-app';
 import React from 'react';
+import { TouchableOpacity } from 'react-native';
+import { CategorySelectionModal } from '../../seller-action-stack';
 
 interface SellerHomeProps {
   dateRange: DateRangeInString;
@@ -16,8 +23,36 @@ interface SellerHomeProps {
 }
 
 export const SellerHome: React.FC<SellerHomeProps> = (props) => {
+  const navigation = useNavigation();
   return (
     <React.Fragment>
+      {/* <TouchableOpacity
+        style={[
+          globalStyles.p16,
+          globalStyles.borderRd16,
+          globalStyles.mH16,
+          {
+            backgroundColor: colors['lightTheme'].black,
+          },
+        ]}
+        onPress={() => {
+          navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
+            screen: ZONOAPPROUTES.ADD_PRODUCT_SCREEN,
+          });
+        }}
+      >
+        <Text
+          style={[
+            globalStyles.ttHovesDemiBold14,
+            {
+              color: colors['lightTheme'].white,
+            },
+          ]}
+        >
+          {' '}
+          Go To Add Product Screen
+        </Text>
+      </TouchableOpacity> */}
       <RevenueMetricsCard {...props} />
       <ZoAiInsightsCard {...props} />
       <QuickLinksGroup containerStyle={globalStyles.mT0} />

@@ -128,6 +128,12 @@ export const SalesLeaderboardScreen: React.FC<
         !salesLeaderBoardRes.data?.data?.length),
     [salesLeaderBoardRes]
   );
+
+  const isLoading = React.useMemo(
+    () => salesLeaderBoardRes.isUninitialized || salesLeaderBoardRes.isLoading,
+    [salesLeaderBoardRes]
+  );
+
   return (
     <View
       style={{
@@ -154,7 +160,7 @@ export const SalesLeaderboardScreen: React.FC<
           }
         />
       )}
-      {salesLeaderBoardRes.isLoading && (
+      {isLoading ? (
         <View style={[globalStyles.flexColAlCenterJcCenter, globalStyles.mT16]}>
           <ShimmerView
             height={ACTUAL_HEIGHT * 0.2}
@@ -163,8 +169,14 @@ export const SalesLeaderboardScreen: React.FC<
             shimmerStyle={{ marginVertical: 10, borderRadius: 12 }}
           />
         </View>
-      )}
-      {!!filteredData.length && (
+      ) : !filteredData.length ? (
+        <EmptyStateView
+          headerText={Strings.NO_DATA_FOUND.slice(0, -1)}
+          isIcon={false}
+          containerStyle={[globalStyles.alCentJcCenter]}
+          headerStyle={[globalStyles.alCentJcCenter, {}]}
+        />
+      ) : (
         <View
           style={[
             globalStyles.p16,
@@ -241,7 +253,7 @@ export const SalesLeaderboardScreen: React.FC<
           </View>
         </View>
       )}
-      {(salesLeaderBoardRes.data?.data?.length as number) > 3 && (
+      {(filteredData.length as number) > 3 && (
         <ScrollView
           contentContainerStyle={[
             globalStyles.p16,
@@ -255,7 +267,7 @@ export const SalesLeaderboardScreen: React.FC<
           }
         >
           <Theader headers={['Position', 'Name', 'Amount Collected']} />
-          {salesLeaderBoardRes.data?.data?.slice(3).map((item, index) => (
+          {filteredData?.slice(3).map((item, index) => (
             <TView
               values={[
                 item.position.toString(),

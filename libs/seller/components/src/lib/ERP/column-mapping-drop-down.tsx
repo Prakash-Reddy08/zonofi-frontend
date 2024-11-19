@@ -1,19 +1,25 @@
 import React, { useContext } from 'react';
-import { Autocomplete, TextField } from '@mui/material';
+import { Autocomplete, TextField, createFilterOptions } from '@mui/material';
 import { ThemeContext } from '@zonofi/shared';
 import './column-mapping-drop-down.scss';
 
+interface Option {
+  label: string;
+  value: string;
+  type?: string;
+  inputValue?: string;
+}
+
 interface ColumnMappingDropDownProps {
-  options: {
-    label: string;
-    value: string;
-  }[];
+  options: Option[];
   value: any;
   onChange: (val: React.SyntheticEvent<Element, Event>, values: any) => any;
   itemIndex: number;
   onSelect?: (val: React.SyntheticEvent<Element, Event>) => any;
   error?: boolean;
 }
+
+const filter = createFilterOptions<Option>();
 
 export const ColumnMappingDropDown: React.FC<ColumnMappingDropDownProps> = ({
   options,
@@ -31,23 +37,44 @@ export const ColumnMappingDropDown: React.FC<ColumnMappingDropDownProps> = ({
       style={{
         fontFamily: theme.fontConfig.regular.fontFamily,
       }}
-      getOptionLabel={(option) => option?.label}
       size="small"
-      //   renderOption={(props, option) => {
-      //     return (
-      //       <div key={props?.id} className="column-mapping-option">
-      //         <span className="column-mapping-option-label">{option?.label}</span>
-      //       </div>
-      //     );
-      //   }}
-      sx={{
-        '& .MuiAutocomplete-option': {
-          fontSize: '18px', // Adjust font size here
-        },
+      freeSolo
+      selectOnFocus
+      clearOnBlur
+      handleHomeEndKeys
+      filterOptions={(options, params) => {
+        const filtered = filter(options, params);
+        const { inputValue } = params;
+        const isExisting = options.some(
+          (option) => inputValue === option.value
+        );
+        if (inputValue !== '' && !isExisting) {
+          filtered.push({
+            label: `Add "${inputValue}"`,
+            value: inputValue,
+            inputValue: inputValue,
+          });
+        }
+        return filtered;
+      }}
+      getOptionLabel={(option) => {
+        if (typeof option === 'string') {
+          return option;
+        }
+        return option.label;
       }}
       value={value}
-      onChange={(e, values) => {
-        onChange(e, values);
+      onChange={(e, newValue) => {
+        if (typeof newValue === 'string') {
+          onChange(e, newValue);
+        } else if (newValue && newValue.inputValue) {
+          onChange(e, {
+            label: newValue?.inputValue,
+            value: newValue?.inputValue,
+          });
+        } else {
+          onChange(e, newValue);
+        }
       }}
       onSelect={(e) => {
         onSelect && onSelect(e);

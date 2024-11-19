@@ -1,6 +1,6 @@
 {
   "name": "zonofi",
-  "version": "0.0.74",
+  "version": "0.0.75",
   "license": "MIT",
   "scripts": {
     "start": "nx serve",
@@ -150,6 +150,7 @@
     "@notifee/react-native": "^7.8.2",
     "@react-google-maps/api": "^2.18.1",
     "@react-native-async-storage/async-storage": "1.19.8",
+    "@react-native-camera-roll/camera-roll": "^7.8.3",
     "@react-native-clipboard/clipboard": "^1.14.1",
     "@react-native-community/blur": "^4.3.2",
     "@react-native-community/geolocation": "^3.1.0",
@@ -170,6 +171,7 @@
     "@shopify/flash-list": "^1.6.3",
     "@shopify/react-native-skia": "^0.1.170",
     "@tanstack/react-table": "^8.9.2",
+    "@tanstack/react-virtual": "^3.10.9",
     "@types/dompurify": "^3.0.5",
     "@types/pubnub": "^7.2.0",
     "@types/react-date-range": "^1.4.4",

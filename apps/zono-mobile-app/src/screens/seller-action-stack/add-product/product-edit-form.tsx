@@ -1,0 +1,173 @@
+import { getBackgroundColor } from '@zonofi/chats-common';
+import {
+  AddProduct,
+  AddProductScreenEnum,
+  AnimatedTextInput,
+  colors,
+  globalStyles,
+  InputKeyboardType,
+  Strings,
+  Tag,
+  Text,
+  useAddProductContext,
+  ValidationRule,
+  valueRequired,
+} from '@zonofi/zono-app';
+import React from 'react';
+import { TouchableOpacity, View } from 'react-native';
+import Icon from 'react-native-easy-icon';
+import { SelectInput } from './select-input';
+
+interface ProductEditFormProps {
+  onCategoryInputPress: () => void;
+}
+interface InputItem {
+  type: string;
+  key: keyof AddProduct;
+  label: string;
+  multiline?: boolean;
+  numberOfLines?: number;
+  validationRules?: ValidationRule[];
+  prefix?: string;
+  keyboardType?: InputKeyboardType;
+}
+
+export const ProductEditForm: React.FC<ProductEditFormProps> = ({
+  onCategoryInputPress,
+}) => {
+  const { product, setProduct, onPushScreen } = useAddProductContext();
+
+  const onUpdateProductInfo = (key: string, value: string) => {
+    setProduct((prev) => ({
+      ...prev,
+      [key]: value,
+    }));
+  };
+
+  const inputs: InputItem[] = React.useMemo(
+    () => [
+      {
+        type: 'text',
+        key: 'title',
+        label: 'Product Title*',
+        validationRules: [valueRequired],
+      },
+      {
+        type: 'text',
+        key: 'description',
+        label: 'Description',
+        multiline: true,
+        numberOfLines: 2,
+        validationRules: [valueRequired],
+      },
+      {
+        type: 'text',
+        key: 'sku',
+        label: 'SKU Code*',
+        validationRules: [valueRequired],
+      },
+      {
+        type: 'text',
+        key: 'price',
+        label: 'Selling Price*',
+        prefix: '₹',
+        keyboardType: InputKeyboardType.NUMBER,
+        validationRules: [valueRequired],
+      },
+      {
+        type: 'text',
+        key: 'category',
+        label: 'Category*',
+        validationRules: [valueRequired],
+      },
+    ],
+    []
+  );
+
+  return (
+    <View style={[globalStyles.gap16, globalStyles.pH16]}>
+      <View
+        style={[
+          globalStyles.gap16,
+          globalStyles.p16,
+          globalStyles.borderRd12,
+          {
+            backgroundColor: colors['lightTheme'].white,
+          },
+        ]}
+      >
+        {inputs.map((inputProps) => {
+          if (inputProps.key === 'category') {
+            return (
+              <SelectInput
+                onPress={onCategoryInputPress}
+                isEmpty={!product.category.length}
+                placeholderText="Category*"
+                children={product.category.map((item, index) => {
+                  const categoryName =
+                    item?.categoryHeirarchy?.split('-')?.at(-1) || '';
+                  const bg = getBackgroundColor(categoryName);
+                  return (
+                    <Tag
+                      key={index}
+                      text={categoryName}
+                      textColor="#00000099"
+                      backgroundColor={bg}
+                    />
+                  );
+                })}
+              />
+            );
+          }
+
+          return (
+            <AnimatedTextInput
+              {...inputProps}
+              value={
+                product?.[inputProps.key as keyof Omit<AddProduct, 'category'>]
+              }
+              onChangeText={(text) => {
+                onUpdateProductInfo(inputProps.key, text);
+              }}
+              labelText={globalStyles.ttHovesMedium14.fontFamily}
+              bordercolor={colors['lightTheme'].textSecondary}
+              labeltextColor={colors['lightTheme'].textSecondary}
+              textFontStyle={globalStyles.ttHovesMedium16}
+              errorTextStyle={globalStyles.textAlignLeft}
+              checkFocus={false}
+            />
+          );
+        })}
+      </View>
+      <TouchableOpacity
+        style={[
+          globalStyles.flexRowAlCenterJcSpaceBetn,
+          globalStyles.gap16,
+          globalStyles.p16,
+          globalStyles.borderRd12,
+          {
+            backgroundColor: colors['lightTheme'].white,
+          },
+        ]}
+        onPress={() => onPushScreen(AddProductScreenEnum.OTHER_DETAILS)}
+      >
+        <Text
+          style={[
+            globalStyles.ttHovesMedium16,
+            {
+              color: colors['lightTheme'].primaryTextBlack,
+            },
+          ]}
+        >
+          {Strings.OTHER_DETAILS_OPTIONAL}
+        </Text>
+        <Icon
+          type={'antdesign'}
+          name="right"
+          size={18}
+          color={colors['lightTheme'].midGrey}
+        />
+      </TouchableOpacity>
+    </View>
+  );
+};

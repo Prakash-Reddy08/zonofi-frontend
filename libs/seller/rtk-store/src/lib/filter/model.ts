@@ -73,6 +73,7 @@ export enum ListInputItemOptions {
   threadDivision = 'Division',
   dueDate = 'Due Date',
   dispatchDate = 'Dispatch Date',
+  messageStatus = ' Status',
 }
 
 export enum StringInputItemOptions {
@@ -201,6 +202,7 @@ export enum SiftScreenEnum {
   PAYMENTS_REPORT = 'PAYMENTS_REPORT',
   SUPPLY_TRACKER = 'SUPPLY_TRACKER',
   SALES_LEADERBOARD_REPORT = 'SALES_LEADERBOARD_REPORT',
+
 }
 
 type SiftScreenValueType = {

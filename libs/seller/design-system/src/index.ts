@@ -44,3 +44,4 @@ export * from './lib/new-switch-tabs/new-switch-tabs';
 export * from './lib/discount-details-below-sku/discount-details-below-sku';
 export * from './lib/multi-toast/multi-toast';
 export * from './lib/applied-smart-filter-view/applied-sift-filter-view';
+export * from './lib/custom-filters/custom-filters';

@@ -147,10 +147,18 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
         ''
       );
 
+      const fileExtensionFromFileName = imageFile.file.name.split('.').pop();
+
       getPresignedUrl({
         documentType: 'products',
-        mimeType: imageFile.file.type,
-        subType: images.length === 0 ? 'featured' : 'gallery',
+        mimeType:
+          fileExtensionFromFileName === 'jpg'
+            ? 'image/jpg'
+            : imageFile.file.type,
+        subType:
+          data?.products?.[0]?.productVariants?.[0]?.assets.length === 0
+            ? 'featured'
+            : 'gallery',
         entityId: fileNameWithoutExtension,
         workspaceId: workspaceId,
       });
@@ -190,6 +198,7 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
       //   isNewAsset: 0,
       // }));
       // Create updated variant maintaining all existing fields from productDetails
+      const fileExtensionFromFileName = file.file.name.split('.').pop();
       const updatedVariant = {
         name: productVariant.name,
         sku: productVariant.sku,
@@ -228,11 +237,16 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
         assets: [
           {
             fileName: file.file.name,
-            mimeType: file.file.type,
+            mimeType:
+              fileExtensionFromFileName === 'jpg'
+                ? 'image/jpg'
+                : file.file.type,
             sequence: productVariant.assets.length + 1,
             type: 'IMAGE',
             subType:
-              productVariant.assets.length === 0 ? 'featured' : 'gallery',
+              data?.products?.[0]?.productVariants?.[0]?.assets?.length === 0
+                ? 'featured'
+                : 'gallery',
             isArchived: 0,
             isNewAsset: 1,
           },

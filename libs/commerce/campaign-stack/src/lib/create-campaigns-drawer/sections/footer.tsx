@@ -80,7 +80,7 @@ export const CampaignFooter: React.FC<CampaignFooterProps> = ({
             primary={{
               text:
                 currentStep === 'Details'
-                  ? 'Select Prodcuts'
+                  ? 'Select Products'
                   : currentStep === 'Products'
                   ? 'Select Customers'
                   : 'Publish Now',
