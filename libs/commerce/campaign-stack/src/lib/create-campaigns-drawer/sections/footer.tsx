@@ -37,14 +37,15 @@ export const CampaignFooter: React.FC<CampaignFooterProps> = ({
         return <div />;
       case 'Products':
         return isEmpty(campaignData.productsIds) ? (
-          <GetString
-            text={'Add New Product'}
-            fontSize="16px"
-            fontStyle="semibold"
-            fontColor="#32A7E8"
-            style={{ cursor: 'pointer' }}
-            onClick={() => setOpenAddProductDrawer({ open: true, type: 'new' })}
-          />
+          null
+          // <GetString
+          //   text={'Add New Product'}
+          //   fontSize="16px"
+          //   fontStyle="semibold"
+          //   fontColor="#32A7E8"
+          //   style={{ cursor: 'pointer' }}
+          //   onClick={() => setOpenAddProductDrawer({ open: true, type: 'new' })}
+          // />
         ) : (
           <GetString
             text={`${campaignData?.productsIds?.length} Products Selected`}
@@ -53,16 +54,17 @@ export const CampaignFooter: React.FC<CampaignFooterProps> = ({
         );
       case 'Customers':
         return isEmpty(campaignData?.customersIds) ? (
-          <GetString
-            text={'Create New Customer'}
-            fontSize="16px"
-            fontStyle="semibold"
-            fontColor="#32A7E8"
-            onClick={() => {
-              setOpenCustomerDrawer({ open: true, type: 'new' });
-            }}
-            style={{ cursor: 'pointer' }}
-          />
+          null
+          // <GetString
+          //   text={'Create New Customer'}
+          //   fontSize="16px"
+          //   fontStyle="semibold"
+          //   fontColor="#32A7E8"
+          //   onClick={() => {
+          //     setOpenCustomerDrawer({ open: true, type: 'new' });
+          //   }}
+          //   style={{ cursor: 'pointer' }}
+          // />
         ) : (
           <GetString
             text={`${campaignData?.customersIds?.length} Customers Selected`}
