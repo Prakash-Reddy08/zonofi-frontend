@@ -54,6 +54,7 @@ export const DashboardAppliedFilters: React.FC<
   React.useEffect(() => {
     if (filtersEdit) {
       inputRef.current?.focus();
+      setOpenFilters(true);
     }
   }, [filtersEdit]);
 

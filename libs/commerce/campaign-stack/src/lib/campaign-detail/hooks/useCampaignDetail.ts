@@ -8,6 +8,7 @@ import {
   useLazyGetCampaignDetailsQuery,
   CampaignActionType,
   useCreateCampaignMutation,
+  getWorkspaceId,
 } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS } from '@zonofi/shared';
 import _ from 'lodash';
@@ -20,6 +21,7 @@ export const useCampaignDetail = ({
   removalSuccess: boolean;
 }) => {
   const workspace = useAppSelector(getWorkspace);
+  const workspaceId = useAppSelector(getWorkspaceId);
   const [params] = useSearchParams();
   const [popup, setPopup] = useState(false);
   const { startDate, endDate } = useAppSelector(
@@ -66,9 +68,8 @@ export const useCampaignDetail = ({
   };
 
   const getCampaignDetails = () => {
-    console.log('getCampaignDetails is being called');
     getCampaign({
-      workspaceId: workspace.id,
+      workspaceId,
       campaignId: params?.get('id') || '',
       sellerWorkspaceId: workspace.id,
     });
@@ -85,7 +86,6 @@ export const useCampaignDetail = ({
   useEffect(() => {
     getCampaignDetails();
   }, []);
-
 
   const campaignId = params?.get('id') || '';
 
@@ -127,6 +127,7 @@ export const useCampaignDetail = ({
     isLoading: getCampaignDetailsResponse?.isLoading,
     data: getCampaignDetailsResponse?.data?.data,
   };
+
   return {
     popup,
     startDate,

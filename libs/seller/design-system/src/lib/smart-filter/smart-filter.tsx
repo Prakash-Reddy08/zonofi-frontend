@@ -404,6 +404,12 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                     selected: false,
                     eitherOr: true,
                   },
+                  {
+                    id: 'New Entry',
+                    value: 'New Entry',
+                    selected: false,
+                    eitherOr: true,
+                  },
                 ],
               })
             );

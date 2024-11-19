@@ -425,6 +425,8 @@ export interface CampaignDetailsV2Response {
 
 export interface CampaignDetailsV2Data {
   campaignName: string;
+  description?: string;
+  source?: string;
   type: string;
   createdDate: string;
   id: string;
@@ -548,5 +550,19 @@ export interface CampaignDetailsV2Request {
     customerId?: string;
     sellerWorkspaceId: string;
     includeProducts: boolean;
+  };
+}
+
+export interface SendCampaignInterface {
+  id: string;
+  name: string;
+  description: string;
+  type: string;
+  sellerName: string;
+  assetUrl: string;
+  products: {
+    translations: { name: string }[];
+    productVariantPrices: { price: number }[];
+    productVariantAttribute: { minOrderQty: number };
   };
 }
