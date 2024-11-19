@@ -1,26 +1,35 @@
+import { getBackgroundColor } from '@zonofi/chats-common';
 import {
   AddProduct,
   AddProductScreenEnum,
   AnimatedTextInput,
   colors,
-  formatToIndianCurrency,
   globalStyles,
   InputKeyboardType,
   Strings,
   Tag,
   Text,
   useAddProductContext,
+  ValidationRule,
   valueRequired,
 } from '@zonofi/zono-app';
 import React from 'react';
-import { TouchableOpacity } from 'react-native';
-import { View } from 'react-native';
+import { TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { SelectInput } from './select-input';
-import { getBackgroundColor } from '@zonofi/chats-common';
 
 interface ProductEditFormProps {
   onCategoryInputPress: () => void;
+}
+interface InputItem {
+  type: string;
+  key: keyof AddProduct;
+  label: string;
+  multiline?: boolean;
+  numberOfLines?: number;
+  validationRules?: ValidationRule[];
+  prefix?: string;
+  keyboardType?: InputKeyboardType;
 }
 
 export const ProductEditForm: React.FC<ProductEditFormProps> = ({
@@ -35,8 +44,8 @@ export const ProductEditForm: React.FC<ProductEditFormProps> = ({
     }));
   };
 
-  const inputs = React.useMemo(() => {
-    const items: any[] = [
+  const inputs: InputItem[] = React.useMemo(
+    () => [
       {
         type: 'text',
         key: 'title',
@@ -71,9 +80,9 @@ export const ProductEditForm: React.FC<ProductEditFormProps> = ({
         label: 'Category*',
         validationRules: [valueRequired],
       },
-    ];
-    return items;
-  }, []);
+    ],
+    []
+  );
 
   return (
     <View style={[globalStyles.gap16, globalStyles.pH16]}>
@@ -114,13 +123,11 @@ export const ProductEditForm: React.FC<ProductEditFormProps> = ({
           return (
             <AnimatedTextInput
               {...inputProps}
-              value={product?.[inputProps.key as keyof AddProduct]}
+              value={
+                product?.[inputProps.key as keyof Omit<AddProduct, 'category'>]
+              }
               onChangeText={(text) => {
-                const changedText =
-                  inputProps?.key === 'invoiceAmount'
-                    ? formatToIndianCurrency(text)
-                    : text;
-                onUpdateProductInfo(inputProps.key, changedText);
+                onUpdateProductInfo(inputProps.key, text);
               }}
               labelText={globalStyles.ttHovesMedium14.fontFamily}
               bordercolor={colors['lightTheme'].textSecondary}
