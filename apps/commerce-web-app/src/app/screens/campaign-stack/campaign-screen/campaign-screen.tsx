@@ -1,6 +1,9 @@
 import React, { useContext } from 'react';
 import './campaign-screen.scss';
-import { CustomHeader } from '@zonofi/seller-design-system';
+import {
+  AppliedSmartFilterView,
+  CustomHeader,
+} from '@zonofi/seller-design-system';
 import {
   AllInclusiveTable,
   CFA_COMMERCE_APP_ROUTES,
@@ -44,7 +47,14 @@ export const CampaignScreen: React.FC<{}> = () => {
   const getColumnData = () => {
     return campaignListResponse?.data?.data?.map((item) => ({
       name: (
-        <div className="campaign-screen-img-desc">
+        <div
+          className="campaign-screen-img-desc"
+          onClick={() =>
+            navigate(
+              `${CFA_COMMERCE_APP_ROUTES.CAMPAIGN_DETAILS}?id=${item.id}`
+            )
+          }
+        >
           <img
             alt="img"
             src={item?.assets[0]?.source ?? SHARED_SVGS.SampleProductIcon}
@@ -57,11 +67,6 @@ export const CampaignScreen: React.FC<{}> = () => {
               fontStyle="semibold"
               fontColor=" #32A7E8"
               style={{ whiteSpace: 'nowrap', cursor: 'pointer' }}
-              onClick={() =>
-                navigate(
-                  `${CFA_COMMERCE_APP_ROUTES.CAMPAIGN_DETAILS}?id=${item.id}`
-                )
-              }
             />
 
             <CustomEllipsis
@@ -195,8 +200,10 @@ export const CampaignScreen: React.FC<{}> = () => {
           }}
           extraJSXElements={[<CreateCampaign />]}
         />
+        <AppliedSmartFilterView />
         <div className="campaign-screen-table-wrapper">
-          {campaignListResponse.isLoading ? (
+          {campaignListResponse.isLoading ||
+          campaignListResponse?.isFetching ? (
             <div style={{ flex: 1, display: 'flex' }}>
               <TableSkeleton columnCount={5} />
             </div>

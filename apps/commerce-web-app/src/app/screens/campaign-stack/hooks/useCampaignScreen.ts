@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { campaignConfig } from '../config/campaign';
-import { KebabMenuCampaignProps, KebabMenuProps } from '@zonofi/zo-components';
-import { CFA_COMMERCE_APP_ROUTES, SHARED_SVGS } from '@zonofi/shared';
+import { KebabMenuCampaignProps } from '@zonofi/zo-components';
+import { SHARED_SVGS } from '@zonofi/shared';
 
 import {
   getAppliedFilters,
@@ -15,17 +15,19 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { debounce, isEmpty } from 'lodash';
 import moment from 'moment';
-import { useNavigate } from 'react-router-dom';
 
 export const useCampaingScreen = () => {
   const workspace = useAppSelector(getWorkspace);
   const pagination = useAppSelector(getPaginationKey);
   const searchKey = useAppSelector(getSearchKey);
   const appliedFilters = useAppSelector(getAppliedFilters);
-  const selectedDateFilters = appliedFilters?.calendarInputItem
-    ? Object.entries(appliedFilters.calendarInputItem).flat(1)[0]
+  const { calendarInputItem } = appliedFilters;
+  const selectedDateFilters = calendarInputItem
+    ? Object.values(calendarInputItem).reduce(
+        (acc, curr) => acc.concat(curr),
+        []
+      )
     : [];
-  const navigate = useNavigate();
   const [openCalender, setOpenCalender] = useState(false);
   const [openDrawer, setOpenDrawer] = useState(false);
   const [pageSize, setPageSize] = useState(pagination);
@@ -168,18 +170,24 @@ export const useCampaingScreen = () => {
   };
 
   const getAllCampaignList = () => {
+    const startDate = selectedDateFilters?.[0]
+      ? dateSelectionRange?.startDate
+      : moment().subtract(30, 'days').toDate();
+    const endDate = selectedDateFilters?.[0]
+      ? dateSelectionRange?.endDate
+      : moment().toDate();
     getCampaignList({
       sellerWorkspaceId: workspace.id,
       workspaceId: workspace.id,
       params: {
         pageNo: pageNo,
         pageSize: pageSize,
-        startDate: !isEmpty(selectedDateFilters)
-          ? moment(dateSelectionRange.startDate).format('YYYY-MM-DD')
-          : '',
-        endDate: !isEmpty(selectedDateFilters)
-          ? moment(dateSelectionRange.endDate).format('YYYY-MM-DD')
-          : '',
+        ...(!isEmpty(selectedDateFilters)
+          ? {
+              startDate: moment(startDate?.toString()).format('YYYY-MM-DD'),
+              endDate: moment(endDate?.toString()).format('YYYY-MM-DD'),
+            }
+          : {}),
       },
     });
   };
@@ -201,7 +209,7 @@ export const useCampaingScreen = () => {
 
   useEffect(() => {
     getAllCampaignList();
-  }, [pageNo, pageSize, dateSelectionRange]);
+  }, [pageNo, pageSize, JSON.stringify(appliedFilters)]);
 
   useEffect(() => {
     if (searchKey !== '') {
