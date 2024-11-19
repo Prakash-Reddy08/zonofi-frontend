@@ -96,7 +96,7 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     data,
   } = message || {};
 
-  const { customerId, channelId } = useGetCurrentChannelData();
+  const { customerId } = useGetCurrentChannelData();
   const channelMessagesSelector = getChannelMessages(channel);
   const messages = channelMessagesSelector(store.getState());
   const repliedForMessage = messages?.find(
@@ -106,7 +106,7 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
   const { setMessageSeen } = useSetMessageStatus();
 
   useEffect(() => {
-    setMessageSeen(envelope, channelId);
+    setMessageSeen(envelope);
   }, []);
 
   const {

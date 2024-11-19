@@ -12,10 +12,11 @@ import {
 import {
   updateCurrentChannel,
   dispatch,
+  useAppSelector,
+  getThreadTabNavigationValue,
   ChannelTypeEnum,
   IssueTransactionType,
 } from '@zonofi/seller-rtk-store';
-import { IssueAvatarMap } from '../helpers';
 
 interface ChatHeaderWebProps extends ChatHeaderProps {
   rightSection: JSX.Element;
@@ -29,17 +30,34 @@ export const ChatHeader: React.FC<ChatHeaderWebProps> = ({
 }) => {
   const {
     channelId,
-    channelName = '',
+    channelName,
     channelMembersNames,
     isApp,
     locked,
-    transactionType = IssueTransactionType.UNKNOWN,
+    transactionType,
     optedOut,
-    type,
   } = useGetCurrentChannelData();
+  const activeTheadTab = useAppSelector(getThreadTabNavigationValue);
 
   const goBack = () => {
     dispatch(updateCurrentChannel(''));
+  };
+
+  const getIssueThreadAvatar = (
+    transactionType: IssueTransactionType | undefined
+  ) => {
+    switch (transactionType) {
+      case IssueTransactionType.DISPATCH:
+        return ChatSVGS.ChatAvatarDispatch;
+      case IssueTransactionType.INVOICE:
+        return ChatSVGS.ChatAvatarInvoice;
+      case IssueTransactionType.ORDER:
+        return ChatSVGS.ChatAvatarOrder;
+      case IssueTransactionType.PAYMENT:
+        return ChatSVGS.ChatAvatarPayment;
+      default:
+        return ChatSVGS.ChatAvatarGeneral;
+    }
   };
 
   return (
@@ -58,16 +76,17 @@ export const ChatHeader: React.FC<ChatHeaderWebProps> = ({
           </div>
         )}
         <div className="chat-flexRowAlCenter" onClick={onOpenDetails}>
-          {type !== ChannelTypeEnum.ISSUETHREAD ? (
+          {activeTheadTab !== ChannelTypeEnum.ISSUETHREAD && (
             <Avatar
               id={channelId}
               size={'small'}
               title={channelName}
               variant={locked ? 'locked' : 'user'}
             />
-          ) : (
+          )}
+          {activeTheadTab === ChannelTypeEnum.ISSUETHREAD && (
             <img
-              src={IssueAvatarMap?.[transactionType]}
+              src={getIssueThreadAvatar(transactionType)}
               alt=""
               className="threads-tab-issue-thread-avatar"
             />

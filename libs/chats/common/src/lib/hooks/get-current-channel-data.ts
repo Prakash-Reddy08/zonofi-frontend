@@ -78,8 +78,8 @@ export const useGetCurrentChannelData = () => {
     () =>
       isEmpty(channelId) ||
       isClosedThread ||
-      ([ChannelTypeEnum.PRINCIPAL, ChannelTypeEnum.APP] as string[]).includes(
-        type || ''
+      ([ChannelTypeEnum.PRINCIPAL, ChannelTypeEnum.APP] as string[])?.includes(
+        type
       ),
     [channelId, isClosedThread, type]
   );

@@ -29,6 +29,7 @@ export const useApplyThreadsFilter = ({ selectedThread }: Params) => {
     appliedFilters?.booleanInputItem?.[BooleanInputItemOptions.UnreadMessages];
   const [post, response] = useApplyThreadsFilterMutation();
   const unReadMessagesCount = useAppSelector(getUnreadMesssageCount);
+  const allIssueThreads = Object.values(useAppSelector(getIssueThreads));
   const closedIssueThreadsCount = Object.values(
     useAppSelector(getClosedIssueThreads)
   ).length;
@@ -40,6 +41,7 @@ export const useApplyThreadsFilter = ({ selectedThread }: Params) => {
     React.useState<boolean>(false);
   const [isAnyCustomerFilter, setIsAnyCustomerFilter] =
     React.useState<boolean>(false);
+  // const [groupFilterIds, setGroupFilterIds] = React.useState<string[]>([]);
   const customerThreads = Object.values(useAppSelector(getCustomerThreads))
     .filter((thread) =>
       isAnyCustomerFilter
@@ -47,21 +49,31 @@ export const useApplyThreadsFilter = ({ selectedThread }: Params) => {
         : true
     )
     .filter((thread) =>
-      unreadFilter ? unReadMessagesCount?.[thread?.id]?.count > 0 : true
+      unreadFilter ? (thread.unreadCount as number) > 0 : true
     );
 
-  const issueThreads = Object.values(useAppSelector(getIssueThreads))
-    .filter((thread) =>
-      isAnyIssueFilter ? issueFilterIds.find((id) => id === thread.id) : true
-    )
-    .filter((thread) =>
-      unreadFilter ? unReadMessagesCount?.[thread?.id]?.count > 0 : true
-    );
-
-  const groupThreads = Object.values(useAppSelector(getGroupThreads)).filter(
-    (thread) =>
-      unreadFilter ? unReadMessagesCount?.[thread?.id]?.count > 0 : true
+  const issueThreads = React.useMemo(
+    () =>
+      allIssueThreads
+        .filter((thread) =>
+          isAnyIssueFilter
+            ? issueFilterIds.find((id) => id === thread.id)
+            : true
+        )
+        .filter((thread) =>
+          unreadFilter ? (thread.unreadCount as number) > 0 : true
+        ),
+    [issueFilterIds, allIssueThreads, isAnyIssueFilter, unreadFilter]
   );
+
+  const groupThreads = Object.values(useAppSelector(getGroupThreads))
+    ?.map((thread) => ({
+      ...thread,
+      unreadCount: unReadMessagesCount?.[thread.id]?.count || 0,
+    }))
+    .filter((thread) =>
+      unreadFilter ? (thread.unreadCount as number) > 0 : true
+    );
 
   const handlePost = (payload: ApplyThreadsFilterBodyRequest) => {
     post({
