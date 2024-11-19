@@ -76,19 +76,12 @@ export const useCampaignDetail = ({
   };
 
   useEffect(() => {
-    if (
-      createCampaignResponse?.isSuccess ||
-      removalSuccess
-    ) {
+    if (createCampaignResponse?.isSuccess || removalSuccess) {
       setRecentAddedCustomerIds([]);
       setSuccessModal(true);
       getCampaignDetails();
     }
-  }, [
-    createCampaignResponse,
-    openCampaignDrawer,
-    remova  lSuccess,
-  ]);
+  }, [createCampaignResponse, openCampaignDrawer, removalSuccess]);
 
   useEffect(() => {
     getCampaignDetails();
