@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ActivityIndicator, FlatList, View } from 'react-native';
 import {
   ProductVariantStateData,
@@ -16,7 +16,6 @@ import { Strings } from '../../constants';
 import { usePagination } from '../../helpers';
 import { ProductListItem } from './product-list-item-component';
 import { isEmpty, isUndefined, upperCase } from 'lodash';
-import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 
 interface SelectProductListComponentProps {
   onAddAndReviewProductPress: () => void;
@@ -25,7 +24,6 @@ interface SelectProductListComponentProps {
 export const SelectProductListComponent: React.FC<
   SelectProductListComponentProps
 > = ({ onAddAndReviewProductPress = () => {} }) => {
-  const scrollViewRef = useRef<KeyboardAwareScrollView>(null);
   const [productVariantsData, setProductVariantsData] = useState<
     ProductVariantStateData[]
   >([]);
@@ -42,6 +40,9 @@ export const SelectProductListComponent: React.FC<
 
   useEffect(() => {
     resetPageNo();
+    return () => {
+      dispatch(updatedBuyerSelectedIds(null));
+    };
   }, []);
 
   useEffect(() => {
@@ -184,53 +185,44 @@ export const SelectProductListComponent: React.FC<
         } ${upperCase(Strings.PRODUCT_SELECTED)}`}</Text>
       )}
 
-      <KeyboardAwareScrollView
-        ref={scrollViewRef}
-        keyboardShouldPersistTaps={'handled'}
-        enableOnAndroid={true}
-        showsVerticalScrollIndicator={false}
-        extraScrollHeight={100}
-        enableAutomaticScroll={true}
-      >
-        <FlatList
-          data={productVariantsData}
-          renderItem={({ item, index }) => {
-            const isSelected = allSelectedProductIds?.includes(
-              Number(item?.productVariantId)
-            );
-            return (
-              <ProductListItem
-                item={item}
-                index={index}
-                onProductSelectedPress={onProductSelectedPress}
-                needSelection
-                needGrayscale
-                isSelected={isSelected}
-                onPriceChange={handlePriceChange}
-              />
-            );
-          }}
-          keyExtractor={(item) => item.id?.toString()}
-          onEndReached={handleEndReached}
-          onEndReachedThreshold={0.5}
-          contentContainerStyle={[globalStyles.pB100]}
-          ListEmptyComponent={() => (
-            <EmptyStateView
-              icon={<SVGS.NoProduct />}
-              headerText={Strings.NO_PRODUCT}
+      <FlatList
+        data={productVariantsData}
+        renderItem={({ item, index }) => {
+          const isSelected = allSelectedProductIds?.includes(
+            Number(item?.productVariantId)
+          );
+          return (
+            <ProductListItem
+              item={item}
+              index={index}
+              onProductSelectedPress={onProductSelectedPress}
+              needSelection
+              needGrayscale
+              isSelected={isSelected}
+              onPriceChange={handlePriceChange}
             />
-          )}
-          showsVerticalScrollIndicator={false}
-          ListFooterComponent={
-            config.paginatedLoading ? (
-              <ActivityIndicator
-                size={'large'}
-                color={colors['lightTheme'].secondaryBlack}
-              />
-            ) : null
-          }
-        />
-      </KeyboardAwareScrollView>
+          );
+        }}
+        keyExtractor={(item) => item.id?.toString()}
+        onEndReached={handleEndReached}
+        onEndReachedThreshold={0.5}
+        contentContainerStyle={[globalStyles.pB100]}
+        ListEmptyComponent={() => (
+          <EmptyStateView
+            icon={<SVGS.NoProduct />}
+            headerText={Strings.NO_PRODUCT}
+          />
+        )}
+        showsVerticalScrollIndicator={false}
+        ListFooterComponent={
+          config.paginatedLoading ? (
+            <ActivityIndicator
+              size={'large'}
+              color={colors['lightTheme'].secondaryBlack}
+            />
+          ) : null
+        }
+      />
       {allSelectedProductIds?.length > 0 && (
         <View
           style={[
