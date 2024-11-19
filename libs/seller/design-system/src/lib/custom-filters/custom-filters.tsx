@@ -584,6 +584,7 @@ export const CustomFilters: React.FC<CustomFiltersProps> = ({
                     ...theme.fontConfig.semiBold,
                     color:
                       ids?.length > 0 ? '#DD360C' : theme.addToCart.backGround,
+                    cursor: 'pointer',
                   }}
                 >
                   Clear Filter
@@ -638,7 +639,8 @@ export const CustomFilters: React.FC<CustomFiltersProps> = ({
 
                   setTimeout(() => {
                     dispatch(updateAppliedFilters());
-                  }, 1000);
+                  }, 500);
+                  ref?.current?.close();
                 }}
               />
             </div>
