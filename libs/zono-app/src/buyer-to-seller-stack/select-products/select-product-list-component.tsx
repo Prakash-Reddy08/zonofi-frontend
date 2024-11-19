@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, FlatList, View } from 'react-native';
+import { ActivityIndicator, FlatList } from 'react-native';
 import {
   ProductVariantStateData,
   dispatch,
@@ -9,7 +9,7 @@ import {
   useAppSelector,
   useLazyGetProductsByBuyerQuery,
 } from '@zonofi/seller-rtk-store';
-import { EmptyStateView, NextActionButton, Text } from '../../common';
+import { EmptyStateView, Text } from '../../common';
 import { SVGS } from '../../assets';
 import { colors, globalStyles } from '../../styles';
 import { Strings } from '../../constants';
@@ -17,13 +17,11 @@ import { usePagination } from '../../helpers';
 import { ProductListItem } from './product-list-item-component';
 import { isEmpty, isUndefined, upperCase } from 'lodash';
 
-interface SelectProductListComponentProps {
-  onAddAndReviewProductPress: () => void;
-}
+interface SelectProductListComponentProps {}
 
 export const SelectProductListComponent: React.FC<
   SelectProductListComponentProps
-> = ({ onAddAndReviewProductPress = () => {} }) => {
+> = () => {
   const [productVariantsData, setProductVariantsData] = useState<
     ProductVariantStateData[]
   >([]);
@@ -223,22 +221,6 @@ export const SelectProductListComponent: React.FC<
           ) : null
         }
       />
-      {allSelectedProductIds?.length > 0 && (
-        <View
-          style={[
-            globalStyles.posAbsolute,
-            globalStyles.posLeft0,
-            globalStyles.posRight0,
-            globalStyles.posBottom12,
-          ]}
-        >
-          <NextActionButton
-            rightActionText={`${Strings.ADD} ${selectedProductsLength} ${Strings.PRODUCTS_AND_REVIEW}`}
-            onNextActionPress={onAddAndReviewProductPress}
-            showLoader={false}
-          />
-        </View>
-      )}
     </>
   );
 };

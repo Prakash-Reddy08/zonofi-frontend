@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { ScrollView, View } from 'react-native';
+import { useRef, useState } from 'react';
+import { View } from 'react-native';
 import {
   CreateCampaignDetails,
   ErrorVariants,
@@ -19,6 +19,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { BuyerToSellerStackNavProps } from '../../navigation';
 import ImagePicker, { Options } from 'react-native-image-crop-picker';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 
 const imagePickerConfig = {
   cropping: true,
@@ -30,6 +31,8 @@ const imagePickerConfig = {
 export const CreateCampaignScreen: React.FC<
   BuyerToSellerStackNavProps<'CreateCampaignScreen'>
 > = ({ navigation }) => {
+  const scrollViewRef = useRef<KeyboardAwareScrollView>(null);
+
   const useDetails = useAppSelector(getUserData);
   const { firstName } = useDetails || {};
 
@@ -38,7 +41,6 @@ export const CreateCampaignScreen: React.FC<
     title: '',
     description: '',
   });
-
   const handleGoBack = () => {
     if (navigation.canGoBack()) {
       navigation.goBack();
@@ -74,23 +76,26 @@ export const CreateCampaignScreen: React.FC<
 
   return (
     <>
-      <ScrollView
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={[globalStyles.pB80]}
-        keyboardShouldPersistTaps="handled"
+      <View
+        style={[
+          globalStyles.flex1,
+          { backgroundColor: colors['lightTheme'].background },
+        ]}
       >
-        <View
-          style={[
-            globalStyles.flex1,
-            { backgroundColor: colors['lightTheme'].background },
-          ]}
+        <HeaderWithSteps
+          headerText={Strings.CAMPAIGN}
+          subHeaderText={Strings.CREATE_CAMPAIGN}
+          currentStep={3}
+          onGoBack={handleGoBack}
+        />
+        <KeyboardAwareScrollView
+          ref={scrollViewRef}
+          keyboardShouldPersistTaps={'handled'}
+          enableOnAndroid={true}
+          showsVerticalScrollIndicator={false}
+          extraScrollHeight={100}
+          enableAutomaticScroll={true}
         >
-          <HeaderWithSteps
-            headerText={Strings.CAMPAIGN}
-            subHeaderText={Strings.CREATE_CAMPAIGN}
-            currentStep={3}
-            onGoBack={handleGoBack}
-          />
           <View style={[globalStyles.p16]}>
             <CreateCampaignDetails
               userName={firstName}
@@ -101,14 +106,15 @@ export const CreateCampaignScreen: React.FC<
               onRemoveFile={() => setMediafile(null)}
             />
           </View>
-        </View>
-      </ScrollView>
+        </KeyboardAwareScrollView>
+      </View>
 
       <View
         style={[
-          globalStyles.p16,
-          globalStyles.flex1,
-          globalStyles.justifyContentFlexEnd,
+          globalStyles.posAbsolute,
+          globalStyles.posLeft16,
+          globalStyles.posRight16,
+          globalStyles.posBottom12,
         ]}
       >
         <GradientButton

@@ -7,14 +7,17 @@ import {
   SelectProductListComponent,
   ZONOAPPROUTES,
   HeaderWithSteps,
+  NextActionButton,
 } from '@zonofi/zono-app';
 import { BuyerToSellerStackNavProps } from '../../navigation';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
+import { getBuyerSelectedIds, useAppSelector } from '@zonofi/seller-rtk-store';
 
 export const SelectProductScreen: React.FC<
   BuyerToSellerStackNavProps<'SelectProductScreen'>
 > = ({ navigation }) => {
   const scrollViewRef = useRef<KeyboardAwareScrollView>(null);
+  const allSelectedProductIds = useAppSelector(getBuyerSelectedIds);
 
   const handleGoBack = () => {
     if (navigation.canGoBack()) {
@@ -30,6 +33,11 @@ export const SelectProductScreen: React.FC<
   };
 
   const onAddAndReviewProductPress = () => {};
+
+  const selectedProductsLength =
+    allSelectedProductIds?.length < 9
+      ? `0${allSelectedProductIds?.length}`
+      : allSelectedProductIds?.length;
 
   return (
     <View
@@ -55,10 +63,24 @@ export const SelectProductScreen: React.FC<
         extraScrollHeight={150}
         enableAutomaticScroll={true}
       >
-        <SelectProductListComponent
-          onAddAndReviewProductPress={onAddAndReviewProductPress}
-        />
+        <SelectProductListComponent />
       </KeyboardAwareScrollView>
+      {allSelectedProductIds?.length > 0 && (
+        <View
+          style={[
+            globalStyles.posAbsolute,
+            globalStyles.posLeft0,
+            globalStyles.posRight0,
+            globalStyles.posBottom12,
+          ]}
+        >
+          <NextActionButton
+            rightActionText={`${Strings.ADD} ${selectedProductsLength} ${Strings.PRODUCTS_AND_REVIEW}`}
+            onNextActionPress={onAddAndReviewProductPress}
+            showLoader={false}
+          />
+        </View>
+      )}
     </View>
   );
 };

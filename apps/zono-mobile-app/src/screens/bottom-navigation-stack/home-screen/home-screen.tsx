@@ -65,8 +65,8 @@ export const HomeScreen: React.FC<
   const onBeSellerPress = () => {
     //@ts-ignore
     navigation.navigate(ZONOAPPROUTES.BUYER_TO_SELLER_STACK, {
-      screen: ZONOAPPROUTES.CONTACTS_TO_CUSTOMER_SCREEN,
-      // screen: ZONOAPPROUTES.BEGIN_CAMPAIGN__SCREEN,
+      //  screen: ZONOAPPROUTES.CREATE_CAMPAIGN__SCREEN,
+      screen: ZONOAPPROUTES.BEGIN_CAMPAIGN__SCREEN,
     });
   };
 
@@ -86,7 +86,7 @@ export const HomeScreen: React.FC<
         onOpenMenuDrawer={onOpenMenuDrawer}
         onNavigateToFeeds={onNavigateToFeeds}
         onCalendarClick={!isBuyer && onOpenDatePicker}
-        onBeSellerPress={isBuyer && onBeSellerPress}
+        onBeSellerPress={!isBuyer && onBeSellerPress}
       />
       <ScrollView
         showsVerticalScrollIndicator={false}

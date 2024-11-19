@@ -115,7 +115,7 @@ export const BeginCampaignScreen: React.FC<
         keyboardShouldPersistTaps={'handled'}
         enableOnAndroid={true}
         showsVerticalScrollIndicator={false}
-        extraScrollHeight={120}
+        extraScrollHeight={200}
         enableAutomaticScroll={true}
       >
         <View style={[globalStyles.alCentJcCenter, globalStyles.mT32]}>
@@ -226,7 +226,7 @@ export const BeginCampaignScreen: React.FC<
           globalStyles.posAbsolute,
           globalStyles.posLeft16,
           globalStyles.posRight16,
-          globalStyles.posBottom10,
+          globalStyles.posBottom12,
         ]}
       >
         <GradientButton

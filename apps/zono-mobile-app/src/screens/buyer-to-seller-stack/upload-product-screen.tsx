@@ -57,6 +57,7 @@ export const UploadProductScreen: React.FC<
   >([]);
   const [postBulkProducts, bulkProductsResponse] = useBulkUploadMutation();
   const workspaceDetails = useAppSelector(getWorkspace);
+  console.log('workspaceDetails=-=-=-=-=-=-=-=<>>>', workspaceDetails?.code);
   const handleGoBack = () => {
     if (navigation.canGoBack()) {
       navigation.goBack();

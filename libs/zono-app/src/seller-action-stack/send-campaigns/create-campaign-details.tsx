@@ -84,7 +84,12 @@ export const CreateCampaignDetails: React.FC<CreateCampaignDetailsProps> = ({
       placeholder: Strings.ENTER_CAMPAIGN_TITILE,
       value: inputs.title,
       key: 'title' as const,
-      textStyle: { ...globalStyles.ttHovesMedium16, height: 38, padding: 0 },
+      textStyle: {
+        ...globalStyles.ttHovesMedium16,
+        height: 38,
+        padding: 0,
+        color: colors['lightTheme'].secondaryBlack,
+      },
       multiline: false,
       autofocus: true,
     },
@@ -92,7 +97,12 @@ export const CreateCampaignDetails: React.FC<CreateCampaignDetailsProps> = ({
       placeholder: Strings.ENTER_CAMPAIGN_DESC,
       value: inputs.description,
       key: 'description' as const,
-      textStyle: { ...globalStyles.ttHovesRegular16, height: 38, padding: 0 },
+      textStyle: {
+        ...globalStyles.ttHovesRegular16,
+        height: 38,
+        padding: 0,
+        color: colors['lightTheme'].secondaryBlack,
+      },
       multiline: true,
       autofocus: false,
     },
@@ -165,7 +175,6 @@ export const CreateCampaignDetails: React.FC<CreateCampaignDetailsProps> = ({
               title={Strings.UPLOAD_IMAGE}
             />
           )}
-
           <View style={[globalStyles.mT24]}>
             <Text
               style={[
