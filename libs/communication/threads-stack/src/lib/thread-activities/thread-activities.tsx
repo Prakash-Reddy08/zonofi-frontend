@@ -21,9 +21,10 @@ export const ThreadActivities: React.FC<ThreadActivitiesProps> = () => {
   const channel = useAppSelector(getCurrentChannel);
   const { theme } = React.useContext(ThemeContext);
 
-  const selectedCustomerIssueThread = useGetIssueThreadsByCustomer({
-    customerId: channel?.customerId ?? '',
-  })?.issueThreads;
+  const { issueThreads: selectedCustomerIssueThread } =
+    useGetIssueThreadsByCustomer({
+      customerId: channel?.customerId ?? '',
+    });
 
   return (
     <div style={globalStyles.flexColumn}>

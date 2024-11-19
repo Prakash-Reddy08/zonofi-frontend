@@ -1,12 +1,11 @@
-import React, { useMemo } from 'react';
+import React from 'react';
 import { ThemeContext, colors } from '@zonofi/shared';
 import './styles.scss';
 import {
-  getIssueThreads,
-  IssueStatus,
   useAppSelector,
   ChannelTypeEnum,
   getThreadTabNavigationValue,
+  getClosedIssueThreads,
 } from '@zonofi/seller-rtk-store';
 
 interface ThreadSideArchivedHeaderProps {
@@ -17,16 +16,12 @@ export const ThreadSideArchivedHeader: React.FC<
   ThreadSideArchivedHeaderProps
 > = ({ onClickView }) => {
   const { theme } = React.useContext(ThemeContext);
-  const issueThreads = Object.values(useAppSelector(getIssueThreads));
-  const hasClosedIssues = useMemo(
-    () => issueThreads?.some((x) => x?.issueStatus === IssueStatus.CLOSED),
-    [issueThreads]
-  );
+  const closedIssues = Object.values(useAppSelector(getClosedIssueThreads));
   const threadTabNavigationValue = useAppSelector(getThreadTabNavigationValue);
 
   if (
     threadTabNavigationValue === ChannelTypeEnum.ISSUETHREAD &&
-    hasClosedIssues
+    closedIssues.length > 0
   )
     return (
       <div className="thread-archived-header">
