@@ -71,10 +71,10 @@ export const CampaignDetailHeader: React.FC<CampaignDetailsHeaderProps> = ({
             width={'20px'}
             height={'20px'}
             src={SHARED_SVGS.RefreshIconCampaign}
-            style={{ marginRight: '8px' }}
+            style={{ marginRight: '12px' }}
           />
           <GetString
-            text="Actions"
+            text="Refresh"
             fontColor="#32A7E8"
             fontSize="16px"
             fontStyle="semibold"
