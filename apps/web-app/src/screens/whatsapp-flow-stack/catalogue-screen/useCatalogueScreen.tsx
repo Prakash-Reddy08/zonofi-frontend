@@ -126,6 +126,7 @@ export const useCatalogueScreen = () => {
       sellerWorkspaceId: workspaceId,
       customerId,
       source: 'manual',
+      ...(campaignId ? { campaignId: campaignId } : {}),
       lines: [
         {
           productVariantId: item?.productVariantId,

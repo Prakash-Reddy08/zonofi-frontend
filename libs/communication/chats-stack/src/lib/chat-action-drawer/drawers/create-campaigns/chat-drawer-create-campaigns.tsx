@@ -1,4 +1,11 @@
-import React, { useContext, useState, useRef, ClipboardEvent } from 'react';
+import React, {
+  useContext,
+  useState,
+  useRef,
+  ClipboardEvent,
+  useMemo,
+  useEffect,
+} from 'react';
 import {
   ThemeContext,
   SHARED_SVGS,
@@ -21,17 +28,17 @@ import {
   getWorkspaceId,
   useCreateCampaignMutation,
   getPrincipalWorkspaceDetails,
-  useLazyGetCampaignByIdQuery,
   useSendCampaignsMutation,
   getWorkspace,
   getSelectedPrincipal,
   useGetLoggedInUserType,
   useUpdateCampaignMutation,
   useSendChannelCampaignMutation,
-  CampaignItem,
   getUserData,
   store,
   SendChannelCampaignRequest,
+  useLazyGetCampaignDetailsQuery,
+  useLazyGetCampaignDetailsV2Query,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import uuid from 'react-native-uuid';
@@ -46,11 +53,7 @@ import _ from 'lodash';
 import { FormControlLabel, Radio, RadioGroup, TextField } from '@mui/material';
 import { TransformWrapper, TransformComponent } from 'react-zoom-pan-pinch';
 import { Toast } from '@zonofi/seller-design-system';
-import { ChatMobileLayout } from '../../../chat-mobile-layout/chat-mobile-layout';
-import { TemplatePreviewBubble } from './template-preview-bubble';
 import { Avatar } from '@zonofi/chats-web';
-
-
 
 interface ChatDrawerForCreateCampaign {}
 
@@ -86,7 +89,9 @@ export const ChatDrawerForCreateCampaign: React.FC<
   const userId = user?.id;
 
   const [fetchCampaignById, campaignByIdResponse] =
-    useLazyGetCampaignByIdQuery();
+    useLazyGetCampaignDetailsQuery();
+  const [fetchCampaignProductsByIdAPI, fetchCampaignProductsByIdAPIResponse] =
+    useLazyGetCampaignDetailsV2Query();
   const workspace = useAppSelector(getWorkspace);
   const selectedSeller = useAppSelector(getSelectedPrincipal);
   const loggedInUserType = useGetLoggedInUserType();
@@ -162,10 +167,8 @@ export const ChatDrawerForCreateCampaign: React.FC<
     setFileUploaded(false);
   };
 
-  console.log('currentChannel', currentChannel);
-
   const ALLOWED_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
-  React.useEffect(() => {
+  useEffect(() => {
     if (uploadedFileDetails) {
       const fileSize = getFileSize(uploadedFileDetails.size);
       if (fileSize.size > 5 && fileSize.unit === 'mb') {
@@ -198,39 +201,44 @@ export const ChatDrawerForCreateCampaign: React.FC<
     setFileUploaded(false);
   };
 
-  React.useEffect(() => {
+  useEffect(() => {
     clearData();
     return () => {
       setActiveScreen(ActiveCampaignView.Campaign_List_View);
     };
   }, [actionDrawer]);
 
-  React.useEffect(() => {
+  useEffect(() => {
     if (campaignByIdResponse?.data?.data && campaignByIdResponse?.isSuccess) {
-      setCampaignName(campaignByIdResponse?.data?.data?.name ?? '');
+      setCampaignName(campaignByIdResponse?.data?.data?.campaignName ?? '');
       setCampaignDescription(
         campaignByIdResponse?.data?.data?.description ?? ''
       );
 
       setFileData({
         ...fileData,
-        uri: campaignByIdResponse?.data?.data?.assets?.[0]?.source ?? '',
+        uri: campaignByIdResponse?.data?.data?.source ?? '',
       });
-      setSelectedIds(
-        campaignByIdResponse?.data?.data?.productVariants?.map((x) => x?.id) ??
-          []
-      );
-      if (campaignByIdResponse?.data?.data?.assets?.[0]?.source) {
+
+      if (campaignByIdResponse?.data?.data?.source) {
         setFileUploaded(true);
       } else {
         setFileUploaded(false);
       }
 
-      setActiveScreen(ActiveCampaignView.CREATE_CAMPAIGN_VIEW);
+      fetchCampaignProductsByIdAPI({
+        workspaceId,
+        params: {
+          campaignId: selectedCampaignId,
+          includeProducts: true,
+          sellerWorkspaceId: workspaceId,
+          customerId: currentChannel?.customerId,
+        },
+      });
     }
   }, [campaignByIdResponse]);
 
-  React.useEffect(() => {
+  useEffect(() => {
     if (imgRef.current && cropperRef.current && fileUploaded) {
       const img = imgRef.current;
       const cropper = cropperRef.current;
@@ -328,12 +336,22 @@ export const ChatDrawerForCreateCampaign: React.FC<
     }
   };
 
-  const fetchSendCampaign = (campaignItem: CampaignItem) => {
+  const fetchSendCampaign = (campaignItem: {
+    id: string;
+    name: string;
+    description: string;
+    productVariants: {
+      name: string;
+      price: number;
+      minOrderQty: number;
+    }[];
+    source: string;
+  }) => {
     const formData = new FormData();
     const products = campaignItem?.productVariants?.map((x) => ({
-      name: x?.translations?.[0]?.name,
-      price: x?.productVariantPrices?.[0]?.price,
-      qty: x?.productVariantAttribute?.minOrderQty ?? 0,
+      name: x?.name,
+      price: x?.price,
+      qty: x?.minOrderQty ?? 0,
     }));
 
     const prefilledVariables = {
@@ -346,7 +364,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
           loggedInUserType === 'distributor'
             ? selectedSeller?.spaceName
             : workspace?.spaceName,
-        assetUrl: campaignItem?.assets?.[0]?.source,
+        assetUrl: campaignItem?.source,
         products: products,
       },
     };
@@ -387,7 +405,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
             loggedInUserType === 'distributor'
               ? selectedSeller?.spaceName ?? ''
               : workspace?.spaceName,
-          assetUrl: campaignItem?.assets?.[0]?.source,
+          assetUrl: campaignItem?.source,
           products: products,
         },
         intent: 'campaign',
@@ -412,7 +430,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
     setActiveScreen(ActiveCampaignView.Campaign_List_View);
   };
 
-  React.useEffect(() => {
+  useEffect(() => {
     if (createCampaignResponse?.isSuccess && createCampaignResponse?.data) {
       setToastMsg({
         toast: true,
@@ -420,7 +438,41 @@ export const ChatDrawerForCreateCampaign: React.FC<
         msg: 'Campaign Created Successfully',
         title: ToastType.SUCCESS,
       });
-      fetchSendCampaign(createCampaignResponse?.data?.data);
+      setActiveScreen(ActiveCampaignView.Campaign_List_View);
+
+      fetchCampaignById({
+        workspaceId,
+        sellerWorkspaceId: selectedPrincipal?.sellerId || workspaceId,
+        campaignId: createCampaignResponse?.data?.id,
+      })
+        ?.unwrap()
+        ?.then((res1) => {
+          fetchCampaignProductsByIdAPI({
+            workspaceId,
+            params: {
+              campaignId: createCampaignResponse?.data?.id,
+              includeProducts: true,
+              sellerWorkspaceId: workspaceId,
+              customerId: currentChannel?.customerId,
+            },
+          })
+            ?.unwrap()
+            ?.then((res) => {
+              fetchSendCampaign({
+                id: createCampaignResponse?.data?.id,
+                source: res1?.data?.source,
+                name: campaignName,
+                description: campaignDescription,
+                productVariants: res?.data?.productVariants?.map((i) => {
+                  return {
+                    name: i?.productVariants?.[0]?.name,
+                    minOrderQty: i?.productVariants?.[0]?.minOrderQty,
+                    price: i?.productVariants?.[0]?.price,
+                  };
+                }),
+              });
+            });
+        });
     } else if (createCampaignResponse?.isError) {
       setToastMsg({
         toast: true,
@@ -440,7 +492,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
     }
   }, [createCampaignResponse]);
 
-  React.useEffect(() => {
+  useEffect(() => {
     if (updateCampaignResponse?.isSuccess && updateCampaignResponse?.data) {
       setToastMsg({
         toast: true,
@@ -459,6 +511,15 @@ export const ChatDrawerForCreateCampaign: React.FC<
         title: ToastType.ERROR,
       });
     }
+    fetchCampaignProductsByIdAPI({
+      workspaceId,
+      params: {
+        campaignId: selectedCampaignId,
+        includeProducts: true,
+        sellerWorkspaceId: workspaceId,
+        customerId: currentChannel?.customerId,
+      },
+    });
     if (toastMsg) {
       setTimeout(() => {
         setToastMsg({ ...toastMsg, title: '', msg: '', toast: false });
@@ -467,8 +528,23 @@ export const ChatDrawerForCreateCampaign: React.FC<
   }, [updateCampaignResponse]);
 
   const sendCampaigns = () => {
-    if (campaignByIdResponse?.data?.data) {
-      fetchSendCampaign(campaignByIdResponse?.data?.data);
+    if (fetchCampaignProductsByIdAPIResponse?.data?.data) {
+      fetchSendCampaign({
+        id: fetchCampaignProductsByIdAPIResponse?.data?.data?.id,
+        source: campaignByIdResponse?.data?.data?.source || '',
+        name: campaignByIdResponse?.data?.data?.campaignName || '',
+        description: campaignByIdResponse?.data?.data?.description || '',
+        productVariants:
+          fetchCampaignProductsByIdAPIResponse?.data?.data?.productVariants?.map(
+            (i) => {
+              return {
+                name: i?.productVariants?.[0]?.name,
+                minOrderQty: i?.productVariants?.[0]?.minOrderQty,
+                price: i?.productVariants?.[0]?.price,
+              };
+            }
+          ),
+      });
     }
   };
 
@@ -478,19 +554,21 @@ export const ChatDrawerForCreateCampaign: React.FC<
       workspaceId,
       sellerWorkspaceId: selectedPrincipal?.sellerId || workspaceId,
       campaignId: id,
-      customerId: currentChannel?.customerId ?? '',
+      // customerId: currentChannel?.customerId ?? '',
     });
   };
-  
 
-  const isContinueEnable =
-    (fileData?.uri &&
-      !_.isEmpty(fileData?.uri) &&
-      !_.isEmpty(campaignName) &&
-      !_.isEmpty(campaignDescription) &&
-      activeScreen === ActiveCampaignView.CREATE_CAMPAIGN_VIEW) ||
-    (activeScreen === ActiveCampaignView.PRODUCT_SELECT_VIEW &&
-      selectedIds?.length > 0);
+  const isContinueEnable = useMemo(() => {
+    return (
+      (fileData?.uri &&
+        !_.isEmpty(fileData?.uri) &&
+        !_.isEmpty(campaignName) &&
+        !_.isEmpty(campaignDescription) &&
+        activeScreen === ActiveCampaignView.CREATE_CAMPAIGN_VIEW) ||
+      (activeScreen === ActiveCampaignView.PRODUCT_SELECT_VIEW &&
+        selectedIds?.length > 0)
+    );
+  }, [fileData, campaignName, campaignDescription, activeScreen, selectedIds]);
 
   const openFileSelector = () => {
     getDocumentAsync({})
@@ -717,8 +795,6 @@ export const ChatDrawerForCreateCampaign: React.FC<
     );
   };
 
-
-
   const handlePaste = (e: ClipboardEvent<HTMLDivElement>) => {
     e.preventDefault();
 
@@ -746,20 +822,20 @@ export const ChatDrawerForCreateCampaign: React.FC<
       <ChatDetailsHeader onClose={onCloseActionDrawer} />
       <div className="create-campaign-container">
         <div className="header-section">
-          <div className="header-content">
-            <div
-              className="back-icon"
-              onClick={() => {
-                if (activeScreen === ActiveCampaignView.CREATE_CAMPAIGN_VIEW) {
-                  clearData();
-                  setActiveScreen(ActiveCampaignView.Campaign_List_View);
-                } else if (
-                  activeScreen === ActiveCampaignView.PRODUCT_SELECT_VIEW
-                ) {
-                  setActiveScreen(ActiveCampaignView.CREATE_CAMPAIGN_VIEW);
-                }
-              }}
-            >
+          <div
+            className="header-content"
+            onClick={() => {
+              if (activeScreen === ActiveCampaignView.CREATE_CAMPAIGN_VIEW) {
+                clearData();
+                setActiveScreen(ActiveCampaignView.Campaign_List_View);
+              } else if (
+                activeScreen === ActiveCampaignView.PRODUCT_SELECT_VIEW
+              ) {
+                setActiveScreen(ActiveCampaignView.CREATE_CAMPAIGN_VIEW);
+              }
+            }}
+          >
+            <div className="back-icon">
               <img src={SHARED_SVGS.LeftArrow} alt="" />
             </div>
             <div className="title" style={theme.fontConfig.semiBold}>
@@ -1005,8 +1081,8 @@ export const ChatDrawerForCreateCampaign: React.FC<
                       <div className="avatar">
                         <Avatar
                           size="mini"
-                          title={currentChannel?.channelName}
-                          id={currentChannel?.id}
+                          title={currentChannel?.channelName || ''}
+                          id={currentChannel?.id || ''}
                           variant={'user'}
                         />
                       </div>
@@ -1483,6 +1559,21 @@ export const ChatDrawerForCreateCampaign: React.FC<
         return null;
     }
   };
+
+  useEffect(() => {
+    if (
+      fetchCampaignProductsByIdAPIResponse?.isSuccess &&
+      !fetchCampaignProductsByIdAPIResponse?.isFetching &&
+      !fetchCampaignProductsByIdAPIResponse?.isLoading
+    ) {
+      setSelectedIds(
+        fetchCampaignProductsByIdAPIResponse?.data?.data?.productVariants?.map(
+          (x) => x?.productVariants?.[0]?.productVariantId
+        ) ?? []
+      );
+      setActiveScreen(ActiveCampaignView.CREATE_CAMPAIGN_VIEW);
+    }
+  }, [fetchCampaignProductsByIdAPIResponse]);
 
   return (
     <DrawerWrapper
