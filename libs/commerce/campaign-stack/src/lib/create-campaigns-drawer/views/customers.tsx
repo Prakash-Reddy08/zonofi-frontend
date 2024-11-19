@@ -74,10 +74,10 @@ export const CustomersList: React.FC<CustomersListProps> = ({
             <img
               src={
                 assignedCustomerIds?.includes(item.id)
-                  ?  SHARED_SVGS.ChechBoxGreySVG : customersIds?.includes(item.id)
-                    ? SHARED_SVGS.CheckBoxBlueSVG
-                    : SHARED_SVGS.UncheckedBox
-                  
+                  ? SHARED_SVGS.ChechBoxGreySVG
+                  : customersIds?.includes(item.id)
+                  ? SHARED_SVGS.CheckBoxBlueSVG
+                  : SHARED_SVGS.UncheckedBox
               }
               width={'15px'}
               height={'15px'}
@@ -103,9 +103,9 @@ export const CustomersList: React.FC<CustomersListProps> = ({
         },
         status: (
           <GetStatus
-            text={getStatus(item.status).text}
-            bgColor={getStatus(item.status).bgColor}
-            fontColor={getStatus(item.status).fontColor}
+            text={getStatus(item.isActive).text}
+            bgColor={getStatus(item.isActive).bgColor}
+            fontColor={getStatus(item.isActive).fontColor}
           />
         ),
         city: item.cityName || '-',
