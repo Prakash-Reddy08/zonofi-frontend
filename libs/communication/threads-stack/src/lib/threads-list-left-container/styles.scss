@@ -287,6 +287,18 @@
   flex-direction: column;
   overflow: auto;
   flex: 1;
+
+  .threads-list-container {
+    position: relative;
+    width: 100%;
+
+    .threads-list-item {
+      position: absolute;
+      width: 100%;
+      transform-origin: 0 0;
+      transition: transform 0.2s ease-out;
+    }
+  }
 }
 
 .threads-side-panel-list-empty-screen {
