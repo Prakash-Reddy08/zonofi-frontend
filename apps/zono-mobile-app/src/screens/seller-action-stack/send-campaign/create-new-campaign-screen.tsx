@@ -97,7 +97,7 @@ export const CreateNewCampaignScreen: React.FC<
             {/* PRODUCTS IN CAMPAIGN */}
             <CreateCompaignProducts
               onAddProducts={() => addProductModalRef.current?.present()}
-              showLoader={editCampaignLoader}
+              showBottomSpace={isEmpty(campaignId)}
             />
           </View>
         </View>

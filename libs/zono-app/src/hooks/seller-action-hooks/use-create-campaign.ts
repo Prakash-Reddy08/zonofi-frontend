@@ -131,7 +131,7 @@ export const useCreateCampaign = ({ campaignId }: useCreateCampaignProps) => {
 
       if (!isEmpty(source)) {
         setMediafile({
-          path: source,
+          path: String(source),
           type: 'image/jpg',
         });
       }
@@ -172,7 +172,9 @@ export const useCreateCampaign = ({ campaignId }: useCreateCampaignProps) => {
       }));
 
       // Dispatching the selected product data to the store
-      dispatch(updateSelectedIds(selectedItems.map((item) => item.id)));
+      dispatch(
+        updateSelectedIds(selectedItems.map((item) => item.productVariantId))
+      );
       dispatch(updateCampaignsProductData(selectedItems));
       setEditCampaignLoader(false);
     } else if (getCampaignDetailsResponse.isError) {
@@ -297,11 +299,11 @@ export const useCreateCampaign = ({ campaignId }: useCreateCampaignProps) => {
               id: result?.data?.id,
               name: result?.data?.name,
               description: result?.data?.description,
-              type: selectedCampaignType,
+              type: String(selectedCampaignType),
               sellerName:
                 loggedInUserType === 'distributor'
-                  ? selectedPrincipal?.spaceName
-                  : workspace?.spaceName,
+                  ? String(selectedPrincipal?.spaceName)
+                  : String(workspace?.spaceName),
               assetUrl: result?.data?.assets?.[0]?.source,
               products: products,
             };
@@ -336,8 +338,8 @@ export const useCreateCampaign = ({ campaignId }: useCreateCampaignProps) => {
     id: string;
     name: string;
     description: string;
-    type: string | undefined;
-    sellerName: string | undefined;
+    type: string;
+    sellerName: string;
     assetUrl: string;
     products: {
       translations: { name: string }[];
@@ -349,7 +351,17 @@ export const useCreateCampaign = ({ campaignId }: useCreateCampaignProps) => {
     const conversation = { id: uuid.v4() };
 
     const activity = {
-      campaignData,
+      prefilledVariables: {
+        campaign: {
+          id: campaignData.id,
+          name: campaignData.name,
+          description: campaignData.description,
+          type: campaignData.type,
+          sellerName: campaignData.sellerName,
+          assetUrl: campaignData.assetUrl,
+          products: campaignData.products,
+        },
+      },
       intent: 'campaign',
       type: 'campaign Request',
       text: 'campaign Request',
@@ -410,13 +422,13 @@ export const useCreateCampaign = ({ campaignId }: useCreateCampaignProps) => {
       const preparedCampaignData = {
         id: data?.id,
         name: data?.campaignName,
-        description: data?.description,
-        type: selectedCampaignType,
+        description: String(data?.description),
+        type: String(selectedCampaignType),
         sellerName:
           loggedInUserType === 'distributor'
-            ? selectedPrincipal?.spaceName
-            : workspace?.spaceName,
-        assetUrl: data?.source,
+            ? String(selectedPrincipal?.spaceName)
+            : String(workspace?.spaceName),
+        assetUrl: String(data?.source),
         products: products,
       };
       sendCampaignApi(preparedCampaignData);

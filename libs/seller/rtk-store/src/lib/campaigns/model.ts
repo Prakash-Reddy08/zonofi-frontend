@@ -374,6 +374,8 @@ export interface CampaignDetailsV2Response {
 
 export interface CampaignDetailsV2Data {
   campaignName: string;
+  description?: string;
+  source?: string;
   type: string;
   createdDate: string;
   id: string;

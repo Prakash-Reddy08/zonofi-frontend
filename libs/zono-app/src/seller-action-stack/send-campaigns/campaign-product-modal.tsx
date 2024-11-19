@@ -1,4 +1,4 @@
-import React, {
+import {
   Ref,
   forwardRef,
   useCallback,
@@ -7,7 +7,6 @@ import React, {
   useState,
 } from 'react';
 import { ActivityIndicator, FlatList, RefreshControl } from 'react-native';
-import Animated, { SlideInDown, SlideOutDown } from 'react-native-reanimated';
 import {
   ProductVariants,
   dispatch,
@@ -19,15 +18,16 @@ import {
   updateSelectedIds,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { isEmpty, isUndefined } from 'lodash';
 import { colors, globalStyles } from '../../styles';
-import { SVGS } from '../../assets';
 import { EmptyStateView, ModalWrapper, Text } from '../../common';
 import { Strings } from '../../constants';
 import { useGetProductsList } from '../../hooks';
 import { usePagination } from '../../helpers';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { CampaignProductItem } from './campaign-product-item';
+import { SVGS } from '../../assets';
+import { isEmpty } from 'lodash';
+import Animated, { SlideInDown, SlideOutDown } from 'react-native-reanimated';
 
 interface CampaignProductModalProps {
   onClose: () => void;
@@ -195,7 +195,7 @@ export const CampaignProductModal = forwardRef(
         content={RenderContent()}
         requireSearchBar
         onCrossIconPress={resetPageNo}
-        rightText={!isEmpty(selectedIds) && '+Add'}
+        rightText={!isEmpty(selectedIds) ? '+Add' : ''}
         onRightPress={onAddPress}
         loading={addLoader}
         onBackAction={onClose}
