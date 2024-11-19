@@ -24,6 +24,8 @@ import {
   RemoveProductFromCampaignRequest,
   RemoveCustomerFromCampaigntResponse,
   RemoveCustomerProductFromCampaignRequest,
+  CampaignDetailsV2Response,
+  CampaignDetailsV2Request,
 } from './model';
 
 export const campaginsApi = Api.injectEndpoints({
@@ -167,6 +169,19 @@ export const campaginsApi = Api.injectEndpoints({
         };
       },
     }),
+
+    getCampaignDetailsV2: builder.query<
+      CampaignDetailsV2Response,
+      CampaignDetailsV2Request
+    >({
+      query: (args) => {
+        return {
+          url: `hub/commerce-v2/campaigns/details/customer/${args?.workspaceId}`,
+          params: args?.params,
+          method: 'GET',
+        };
+      },
+    }),
   }),
 });
 
@@ -181,4 +196,5 @@ export const {
   useGetCampaignProductsMutation,
   useRemoveCustomerFromCampaignMutation,
   useRemoveProductFromCampaignMutation,
+  useLazyGetCampaignDetailsV2Query,
 } = campaginsApi;

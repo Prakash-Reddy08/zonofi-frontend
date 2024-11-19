@@ -433,6 +433,7 @@ export interface AddItemToActiveOrderRequest {
   fullFillmentLocationId?: string;
   poFileId?: string;
   lines: Line[];
+  campaignId?: string;
 }
 
 export interface Line {
