@@ -166,19 +166,11 @@ export const useAddProductAction = () => {
     intent: 'productImage',
     conversation: { id: uuidv4() },
     channelId: channelId,
+    // channelId: '2620b203-b473-4ef2-8021-79da276f2d8c',
     inviteId: customerId,
+    // inviteId: '69e93da3-8d58-40b8-a740-f864c0d8764e',
     workspaceId: sellerWorkspaceId,
-    text: 'productImage',
-    isParse: true,
-  };
-
-  const testActivity = {
-    type: 'upload',
-    intent: 'productImage',
-    conversation: { id: uuidv4() },
-    channelId: '2620b203-b473-4ef2-8021-79da276f2d8c',
-    inviteId: '69e93da3-8d58-40b8-a740-f864c0d8764e',
-    workspaceId: '6f3c81f1-13a3-4e0f-bfde-a2b71f2636bf',
+    // workspaceId: '6f3c81f1-13a3-4e0f-bfde-a2b71f2636bf',
     text: 'productImage',
     isParse: true,
   };
@@ -209,10 +201,6 @@ export const useAddProductAction = () => {
         workspaceId: sellerWorkspaceId || workspaceId,
         documentType: 'products',
         mimeType: getMimeType(item.path, item.type),
-        subType:
-          index === 0
-            ? ProductAssetSubTypeEnum.FEATURED
-            : ProductAssetSubTypeEnum.GALLERY,
         // path: 'filename.jpg'
         entityId: item?.path?.split('/')?.at(-1)?.split('.')?.[0],
       })
@@ -232,7 +220,7 @@ export const useAddProductAction = () => {
 
           await UploadToS3(presignedUrlRes?.presignedUrl, {
             uri: file as any,
-            type: item?.type,
+            type: getMimeType(item?.path, item?.type),
           });
         } catch (e) {
           errorOccured = true;
