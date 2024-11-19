@@ -1,6 +1,7 @@
 import {
   ChannelDetails,
   ChannelTypeEnum,
+  getChannelUnreadMesssageCount,
   getLinkedWorkspaces,
   getUserData,
   IssueStatus,
@@ -29,6 +30,7 @@ export const formatChannelMetaData = (
     issueStatus,
     ...restMetaData
   } = channelMetaData || {};
+  const unreadCount = getChannelUnreadMesssageCount(id)(store.getState());
   const channelType = getTypeFromCustomMetadata(
     title === 'zo.ai' ? 'zo.ai' : type
   );
@@ -61,6 +63,7 @@ export const formatChannelMetaData = (
     type: channelType,
     channelName,
     profilePic,
+    unreadCount,
     customerId,
     customerName,
     companyName,

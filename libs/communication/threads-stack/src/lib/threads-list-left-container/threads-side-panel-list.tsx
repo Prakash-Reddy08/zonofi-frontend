@@ -1,9 +1,12 @@
-import React, { useCallback, useMemo } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import { ThreadsTab } from './threads-tab';
 import {
+  dispatch,
   getSelectedPrincipalAccount,
   getThreadTabNavigationValue,
+  getUnreadMesssageCount,
   getWorkspaceId,
+  upsertChannel,
   useAppSelector,
   ChannelDetails,
   ChannelTypeEnum,
@@ -17,7 +20,6 @@ import {
 import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import { useGetAllChannelsMetaData } from '@zonofi/chats-common';
 import { isEmpty, isUndefined } from 'lodash';
-import { useVirtualizer } from '@tanstack/react-virtual';
 
 interface ThreadsSidePanelListProps {
   isArchivedShow?: boolean;
@@ -26,15 +28,28 @@ interface ThreadsSidePanelListProps {
 export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
   isArchivedShow = false,
 }) => {
-  const { theme } = React.useContext(ThemeContext);
-  const listRef = React.useRef<HTMLDivElement>(null);
   const workspaceId = getWorkspaceId(store.getState());
   const appliedFilters = useAppSelector(getAppliedThreadsFilter);
   const sellerWorkspaceId = useAppSelector(
     getSelectedPrincipalAccount
   )?.principalWorkspaceId;
 
-  useGetAllChannelsMetaData(sellerWorkspaceId || workspaceId);
+  const { theme } = React.useContext(ThemeContext);
+  const { channelMetadata } = useGetAllChannelsMetaData(
+    sellerWorkspaceId || workspaceId
+  );
+  const unReadMessagesCount = useAppSelector(getUnreadMesssageCount);
+  useEffect(() => {
+    for (const chId in unReadMessagesCount) {
+      const channel = {
+        ...channelMetadata[chId],
+        unreadCount: unReadMessagesCount[chId].count,
+      };
+      channelMetadata[chId] = channel;
+    }
+    dispatch(upsertChannel(channelMetadata));
+  }, [channelMetadata, unReadMessagesCount]);
+
   const customerThreads = Object.values(getCustomerThreads(store.getState()));
   const issueThreads = Object.values(getIssueThreads(store.getState()));
   const groupThreads = Object.values(getGroupThreads(store.getState()));
@@ -51,35 +66,39 @@ export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
       [customerThreads, groupThreads, issueThreads]
     );
 
+  const threadData: ChannelDetails[] = useMemo(
+    () =>
+      (threadDataMap?.[threadTabNavigationValue] || [])
+        ?.map((thread) => ({
+          ...thread,
+          unreadCount: unReadMessagesCount?.[thread.id]?.count || 0,
+          hasPriceListEnquiry: thread.hasPriceListEnquiry,
+          action: thread.action,
+        }))
+        .sort(
+          (a, b) =>
+            Number(b.latestMessageTimeToken || '0') -
+            Number(a.latestMessageTimeToken || '0')
+        ),
+    [threadDataMap, threadTabNavigationValue, unReadMessagesCount]
+  );
+
   const dataToDisplay = useMemo(() => {
-    let threadData = threadDataMap?.[threadTabNavigationValue] || [];
     if (isArchivedShow) {
-      threadData = closedIssues;
+      return closedIssues;
     }
     if (appliedFilters?.filteredChannels?.length !== 0) {
-      threadData = threadData?.filter((i) =>
+      return threadData?.filter((i) =>
         appliedFilters?.filteredChannels?.includes(i?.id)
       );
     }
-    return threadData.sort(
-      (a, b) =>
-        Number(b.latestMessageTimeToken || '0') -
-        Number(a.latestMessageTimeToken || '0')
-    );
+    return threadData;
   }, [
     isArchivedShow,
-    threadDataMap,
-    threadTabNavigationValue,
+    threadData,
     closedIssues,
     appliedFilters?.filteredChannels,
   ]);
-
-  const rowVirtualizer = useVirtualizer({
-    count: dataToDisplay.length,
-    getScrollElement: () => listRef.current,
-    estimateSize: useCallback(() => 75, []), // Estimated height of each row
-    overscan: 5, // Number of items to render outside of the visible area
-  });
 
   return isEmpty(dataToDisplay) || isUndefined(dataToDisplay) ? (
     <div className="threads-side-panel-list-empty-screen">
@@ -96,26 +115,16 @@ export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
       </span>
     </div>
   ) : (
-    <div ref={listRef} className="threads-side-panel-list">
-      <div
-        className="threads-list-container"
-        style={{
-          height: `${rowVirtualizer.getTotalSize()}px`,
-        }}
-      >
-        {rowVirtualizer.getVirtualItems().map((virtualItem) => (
-          <div
-            key={dataToDisplay[virtualItem.index].id}
-            className="threads-list-item"
-            style={{
-              height: `${virtualItem.size}px`,
-              transform: `translateY(${virtualItem.start}px)`,
-            }}
-          >
-            <ThreadsTab tab={dataToDisplay[virtualItem.index]} />
-          </div>
+    <div className="threads-side-panel-list">
+      {dataToDisplay
+        .sort(
+          (a, b) =>
+            Number(b.latestMessageTimeToken || '0') -
+            Number(a.latestMessageTimeToken || '0')
+        )
+        .map((tab) => (
+          <ThreadsTab key={tab.id} tab={tab} />
         ))}
-      </div>
     </div>
   );
 };
