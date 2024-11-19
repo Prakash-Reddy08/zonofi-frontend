@@ -15,13 +15,11 @@ import {
   useAppSelector,
   getShowDivisionIds,
   getSelectedCfaWithDivisions,
-  DivisionDaum,
 } from '@zonofi/seller-rtk-store';
 
 interface CFAPreviewRenderItemProps {
   item: Location;
   index?: number;
-  divisionKey?: 'divisionData' | 'division';
   onDivisionPress: (
     cfa: {
       id: string;
@@ -43,7 +41,6 @@ export const CFAPreviewItem: React.FC<CFAPreviewRenderItemProps> = ({
   onDivisionPress = () => {},
   onRemovePress = () => {},
   handleShowDivisionPress = () => {},
-  divisionKey = 'divisionData',
 }) => {
   const showDivisionDataIds = useAppSelector(getShowDivisionIds);
   const showDivision = showDivisionDataIds.includes(item?.id);
@@ -66,30 +63,28 @@ export const CFAPreviewItem: React.FC<CFAPreviewRenderItemProps> = ({
           { backgroundColor: colors['lightTheme'].white },
         ]}
       >
-        {item?.[divisionKey as keyof Location]?.map(
-          (division: DivisionDaum) => (
-            <DivisionItemView
-              key={division.id}
-              item={division}
-              cfaId={item.id}
-              onPress={() => {
-                const cfa = {
-                  id: item.id,
-                  supplierName: item.supplierName,
-                  fulfillmentLocationCode: item.fulfillmentLocationCode,
-                };
+        {item?.divisionData?.map((division) => (
+          <DivisionItemView
+            key={division.id}
+            item={division}
+            cfaId={item.id}
+            onPress={() => {
+              const cfa = {
+                id: item.id,
+                supplierName: item.supplierName,
+                fulfillmentLocationCode: item.fulfillmentLocationCode,
+              };
 
-                const selectedDivision = {
-                  id: division.id,
-                  name: division.name,
-                  code: division.code,
-                };
-                onDivisionPress?.(cfa, selectedDivision);
-              }}
-              isEdit
-            />
-          )
-        )}
+              const selectedDivision = {
+                id: division.id,
+                name: division.name,
+                code: division.code,
+              };
+              onDivisionPress?.(cfa, selectedDivision);
+            }}
+            isEdit
+          />
+        ))}
       </View>
     </>
   );
@@ -132,9 +127,7 @@ export const CFAPreviewItem: React.FC<CFAPreviewRenderItemProps> = ({
             ]}
           >
             {`${divisionLength > 9 ? divisionLength : `0${divisionLength}`}/${
-              item?.[divisionKey as keyof Location]?.length > 9
-                ? item?.[divisionKey as keyof Location]?.length
-                : `0${item?.[divisionKey as keyof Location]?.length}`
+              item?.divisionData?.length
             } ${Strings.DIVISIONS}`}
           </Text>
         </View>
