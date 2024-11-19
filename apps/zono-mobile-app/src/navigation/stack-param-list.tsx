@@ -409,7 +409,7 @@ export type QuickLinksStackParamList = {
     headerText: string;
     navigationScreen: string;
   };
-  HomeScreen: undefined;
+  PrincipalHomeScreen: undefined;
   FeedsScreen: undefined;
   SalesLeaderboardScreen: undefined;
   PaymentScreen: undefined;
