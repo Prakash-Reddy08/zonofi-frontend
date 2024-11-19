@@ -54,13 +54,13 @@ export const ProductEditForm: React.FC<ProductEditFormProps> = ({
       {
         type: 'text',
         key: 'sku',
-        label: 'Sku',
+        label: 'SKU Code*',
         validationRules: [valueRequired],
       },
       {
         type: 'text',
         key: 'price',
-        label: 'Price',
+        label: 'Selling Price*',
         prefix: '₹',
         keyboardType: InputKeyboardType.NUMBER,
         validationRules: [valueRequired],
@@ -68,7 +68,7 @@ export const ProductEditForm: React.FC<ProductEditFormProps> = ({
       {
         type: 'text',
         key: 'category',
-        label: 'Category',
+        label: 'Category*',
         validationRules: [valueRequired],
       },
     ];
@@ -126,6 +126,7 @@ export const ProductEditForm: React.FC<ProductEditFormProps> = ({
               bordercolor={colors['lightTheme'].textSecondary}
               labeltextColor={colors['lightTheme'].textSecondary}
               textFontStyle={globalStyles.ttHovesMedium16}
+              errorTextStyle={globalStyles.textAlignLeft}
               checkFocus={false}
             />
           );

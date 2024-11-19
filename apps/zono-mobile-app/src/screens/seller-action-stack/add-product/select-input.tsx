@@ -5,6 +5,7 @@ interface SelectInputProps {
   onPress: () => void;
   isEmpty: boolean;
   placeholderText: string;
+  isDisabled?: boolean;
   children?: React.ReactNode;
 }
 
@@ -13,6 +14,7 @@ export const SelectInput: React.FC<SelectInputProps> = ({
   isEmpty = true,
   placeholderText,
   children,
+  isDisabled = false,
 }) => {
   return (
     <ScrollView
@@ -29,6 +31,7 @@ export const SelectInput: React.FC<SelectInputProps> = ({
       <TouchableOpacity
         activeOpacity={0.8}
         onPress={onPress}
+        disabled={isDisabled}
         style={[
           globalStyles.gap12,
           globalStyles.flexWrap,

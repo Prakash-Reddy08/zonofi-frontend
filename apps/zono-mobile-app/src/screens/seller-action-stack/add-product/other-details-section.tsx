@@ -1,22 +1,6 @@
 import {
-  dispatch,
-  DivisionDaum,
-  getAllSelectedItems,
-  getDivisionListData,
-  getSelectedCfaWithDivisions,
-  getWorkspaceId,
-  Location,
-  removeCfaItem,
-  updateAllSelectedItem,
-  updateSelectedCfaWithDivisions,
-  updateShowDivisionIdsData,
-  useAppSelector,
-  useLazyGetDivisionsQuery,
-} from '@zonofi/seller-rtk-store';
-import {
   AddProduct,
   AnimatedTextInput,
-  CFAPreviewItem,
   colors,
   globalStyles,
   InputKeyboardType,
@@ -26,6 +10,7 @@ import {
 import React from 'react';
 import { TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
+import { AssignCfaItem } from './assigned-cfa-item';
 import { SelectInput } from './select-input';
 
 interface Props {
@@ -37,23 +22,19 @@ export const OtherDetailsSection: React.FC<Props> = ({
   onAssignCfaBtnPress,
   onSelectDivisionBtnPress,
 }) => {
-  console.log('other screen');
-  const { product, setProduct } = useAddProductContext();
-  const workspaceId = useAppSelector(getWorkspaceId);
-  const [divisionsAPI] = useLazyGetDivisionsQuery();
-  const allDivisionData = useAppSelector(getDivisionListData);
-  const selectedCfaWithDivisions = useAppSelector(getSelectedCfaWithDivisions);
-  const selectedCfaWithAllDivisions = selectedCfaWithDivisions.map((cfa) => ({
-    ...cfa,
-    divisionData: allDivisionData.divisions,
-  }));
-  // divisions api call
-  React.useEffect(() => {
-    divisionsAPI({
-      workspaceId,
-    });
-  }, []);
+  const {
+    product,
+    setProduct,
+    selectedCfaWithMOQ,
+    selectedDivisionId,
+    setSelectedCfaWithMOQ,
+    divisionList,
+  } = useAddProductContext();
 
+  const selectedDivision = React.useMemo(
+    () => divisionList.find((division) => division.id === selectedDivisionId),
+    [divisionList, selectedDivisionId]
+  );
   const inputs = React.useMemo(() => {
     const items = [
       [
@@ -117,27 +98,24 @@ export const OtherDetailsSection: React.FC<Props> = ({
     }));
   };
 
-  const onRemovePress = (item: any) => {
-    const updatedData = selectedCfaWithDivisions?.filter(
-      (cfa) => cfa?.id !== item?.id
-    );
-    dispatch(removeCfaItem(item));
-    dispatch(updateAllSelectedItem(item));
-  };
+  const onDeleteCfa = React.useCallback((id: string) => {
+    setSelectedCfaWithMOQ((prev) => prev.filter((item) => item.cfaId !== id));
+  }, []);
 
-  const onDivisionPress = (cfa: Location, division: DivisionDaum) => {
-    dispatch(
-      updateSelectedCfaWithDivisions({
-        cfa,
-        division,
-        type: 'single',
+  const onUpdateMOQ = React.useCallback((id: string, val: string) => {
+    setSelectedCfaWithMOQ((prev) =>
+      prev.map((item) => {
+        if (item.cfaId === id) {
+          return {
+            ...item,
+            moq: val,
+          };
+        }
+
+        return { ...item };
       })
     );
-  };
-
-  const onShowDivisionPress1 = (item: Location) => {
-    dispatch(updateShowDivisionIdsData({ idToCheck: item.id }));
-  };
+  }, []);
 
   return (
     <View style={[globalStyles.mV25, globalStyles.gap24, globalStyles.mH16]}>
@@ -160,8 +138,33 @@ export const OtherDetailsSection: React.FC<Props> = ({
                   <SelectInput
                     onPress={onSelectDivisionBtnPress}
                     placeholderText="Head Division (Division)"
-                    isEmpty={true}
-                  />
+                    isEmpty={!selectedDivision}
+                    isDisabled={true}
+                  >
+                    <View
+                      style={[
+                        globalStyles.flex1,
+                        globalStyles.flexRowAlCenterJcSpaceBetn,
+                      ]}
+                    >
+                      <Text
+                        style={[
+                          globalStyles.ttHovesMedium16,
+                          {
+                            color: colors['lightTheme'].primaryTextBlack,
+                          },
+                        ]}
+                      >
+                        {selectedDivision?.name || 'you'}
+                      </Text>
+                      <Icon
+                        type={'antdesign'}
+                        name={'down'}
+                        size={18}
+                        color={colors['lightTheme'].grey}
+                      />
+                    </View>
+                  </SelectInput>
                 );
               }
               return (
@@ -200,16 +203,17 @@ export const OtherDetailsSection: React.FC<Props> = ({
         >
           ASSIGN CFA
         </Text>
-        {!!selectedCfaWithAllDivisions.length && (
+        {!!selectedCfaWithMOQ.length && (
           <View style={globalStyles.gap6}>
-            {selectedCfaWithAllDivisions.map((item, index) => (
-              <CFAPreviewItem
+            {selectedCfaWithMOQ.map((item, index) => (
+              <AssignCfaItem
+                totalCount={selectedCfaWithMOQ.length}
                 key={index}
-                item={item}
-                index={index}
-                onDivisionPress={onDivisionPress}
-                onRemovePress={onRemovePress}
-                handleShowDivisionPress={onShowDivisionPress1}
+                id={item.cfaId}
+                name={item.name}
+                moq={item.moq}
+                onDelete={onDeleteCfa}
+                onUpdateMOQ={onUpdateMOQ}
               />
             ))}
           </View>

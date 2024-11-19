@@ -3,6 +3,7 @@ import { UploadFile } from '../types';
 import { useNavigation } from '@react-navigation/native';
 import {
   dispatch,
+  Division,
   updateSelectedCfaWithDivisions,
 } from '@zonofi/seller-rtk-store';
 
@@ -23,12 +24,16 @@ interface AddProduct {
   expiryDate: string;
   currentStock: string;
 }
-interface AddProductError {
-  title: string;
-  description: string;
-  price: string;
-  category: string;
-  sku: string;
+
+interface CFAWithMOQ {
+  name: string;
+  cfaId: string;
+  divisionId: string;
+  divisionName: string;
+  divisionCode: string;
+  cfaCode: string;
+  divionsCount: number;
+  moq: string;
 }
 
 enum AddProductScreenEnum {
@@ -42,6 +47,10 @@ interface FormContextType {
   images: UploadFile[];
   banners: string[];
   currentScreen: AddProductScreenEnum;
+  divisionList: Division[];
+  selectedDivisionId: string;
+  cfaWithMOQ: CFAWithMOQ[];
+  selectedCfaWithMOQ: CFAWithMOQ[];
   isLoading: boolean;
   navigationStack: AddProductScreenEnum[];
   setImages: Dispatch<SetStateAction<UploadFile[]>>;
@@ -50,6 +59,10 @@ interface FormContextType {
   setCurrentScreen: Dispatch<SetStateAction<AddProductScreenEnum>>;
   setIsLoading: Dispatch<SetStateAction<boolean>>;
   setNavigationStack: Dispatch<SetStateAction<AddProductScreenEnum[]>>;
+  setDivisionList: Dispatch<SetStateAction<Division[]>>;
+  setSelectedDivisionId: Dispatch<SetStateAction<string>>;
+  setCfaWithMOQ: Dispatch<SetStateAction<CFAWithMOQ[]>>;
+  setSelectedCfaWithMOQ: Dispatch<SetStateAction<CFAWithMOQ[]>>;
   resetFormData: () => void;
   onPushScreen: (screen: AddProductScreenEnum) => void;
   onPopScreen: () => void;
@@ -69,22 +82,23 @@ const initialFormData = {
     expiryDate: '',
     currentStock: '',
   },
-  error: {
-    title: '',
-    description: '',
-    price: '',
-    sku: '',
-    category: '',
-  },
   images: [],
   banners: [],
+  divisionList: [],
+  cfaWithMOQ: [],
+  selectedCfaWithMOQ: [],
+  customerDivisionList: [],
+  selectedDivisionId: '',
   currentScreen: AddProductScreenEnum.UPLOAD_MEDIA,
   navigationStack: [],
   isLoading: false,
-  setImages: () => {}, // Placeholder function
+  setImages: () => {}, // Placeholder functions
   setBanners: () => {},
   setProduct: () => {},
-  setProductError: () => {},
+  setDivisionList: () => {},
+  setSelectedDivisionId: () => {},
+  setCfaWithMOQ: () => {},
+  setSelectedCfaWithMOQ: () => {},
   setCurrentScreen: () => {},
   setNavigationStack: () => {},
   setIsLoading: () => {},
@@ -104,11 +118,15 @@ const AddProductProvider = ({ children }: AddProductProviderProps) => {
   const [product, setProduct] = React.useState(
     initialFormData.product as AddProduct
   );
-  const [error, setError] = React.useState<AddProductError>(
-    initialFormData.error
-  );
   const [images, setImages] = React.useState<UploadFile[]>([]);
   const [banners, setBanners] = React.useState<string[]>([]);
+  const [divisionList, setDivisionList] = React.useState<Division[]>([]);
+  const [cfaWithMOQ, setCfaWithMOQ] = React.useState<CFAWithMOQ[]>([]);
+  const [selectedCfaWithMOQ, setSelectedCfaWithMOQ] = React.useState<
+    CFAWithMOQ[]
+  >([]);
+  const [selectedDivisionId, setSelectedDivisionId] =
+    React.useState<string>('');
   const [isLoading, setIsLoading] = React.useState<boolean>(false);
   const [currentScreen, setCurrentScreen] =
     React.useState<AddProductScreenEnum>(AddProductScreenEnum.UPLOAD_MEDIA);
@@ -155,13 +173,21 @@ const AddProductProvider = ({ children }: AddProductProviderProps) => {
         product,
         images,
         banners,
+        divisionList,
+        selectedDivisionId,
+        cfaWithMOQ,
+        selectedCfaWithMOQ,
         currentScreen,
         navigationStack,
         isLoading,
         setProduct,
         setImages,
         setBanners,
+        setDivisionList,
+        setCfaWithMOQ,
         setCurrentScreen,
+        setSelectedDivisionId,
+        setSelectedCfaWithMOQ,
         setNavigationStack,
         setIsLoading,
         resetFormData,
@@ -195,6 +221,7 @@ export {
   AddProductCategory,
   AddProduct,
   AddProductScreenEnum,
+  CFAWithMOQ,
   useAddProductContext,
   withAddProductProvider,
   AddProductProvider,

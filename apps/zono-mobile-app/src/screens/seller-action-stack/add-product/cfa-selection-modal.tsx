@@ -1,18 +1,18 @@
 import { BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
-import { Location } from '@zonofi/seller-rtk-store';
 import {
   AddCustomerHeader,
   BottomSheetModalWrapper,
-  CfaItemView,
   colors,
   globalStyles,
   GradientButton,
   Strings,
   Text,
+  useAddProductContext,
 } from '@zonofi/zono-app';
 import React from 'react';
 import { FlatList, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { AssignCfaItem } from './assigned-cfa-item';
 
 interface CfaSelectionModalProps {}
 
@@ -24,11 +24,48 @@ export const CfaSelectionModal = React.forwardRef<
   const statusBarHeight = insets.top;
   const activeOffsetY = [-300, 300];
   const snapPoints = React.useMemo(() => ['90%'], []);
-  const [cfasData, setCfasData] = React.useState<Location[]>([]);
+  const { cfaWithMOQ, selectedCfaWithMOQ, setSelectedCfaWithMOQ } =
+    useAddProductContext();
+
   const onClose = () => {
     ref?.current?.dismiss();
   };
-  const onItemPress = () => {};
+
+  const onCheckboxPress = React.useCallback(
+    (id: string) => {
+      setSelectedCfaWithMOQ((prev) => {
+        if (prev.length > 1) {
+          const isSelected = prev.find((item) => item.cfaId === id);
+          if (isSelected) {
+            return prev.filter((item) => item.cfaId === id);
+          } else {
+            const foundCfaWithMOQ = cfaWithMOQ.find(
+              (item) => item.cfaId === id
+            );
+            return [...prev, foundCfaWithMOQ!];
+          }
+        }
+        return [...prev];
+      });
+    },
+    [cfaWithMOQ]
+  );
+
+  const onUpdateMOQ = React.useCallback((id: string, val: string) => {
+    setSelectedCfaWithMOQ((prev) =>
+      prev.map((item) => {
+        if (item.cfaId === id) {
+          return {
+            ...item,
+            moq: val,
+          };
+        }
+
+        return { ...item };
+      })
+    );
+  }, []);
+
   return (
     <BottomSheetModalWrapper
       ref={ref}
@@ -62,21 +99,31 @@ export const CfaSelectionModal = React.forwardRef<
               globalStyles.mT24,
               { color: colors['lightTheme'].secondaryBlack },
             ]}
-          >{`${cfasData?.length} ${Strings.CFAS}`}</Text>
+          >{`${cfaWithMOQ?.length} ${Strings.CFAS}`}</Text>
 
           <FlatList
-            extraData={cfasData}
-            data={cfasData}
+            extraData={selectedCfaWithMOQ}
+            data={cfaWithMOQ}
             renderItem={({ item, index }) => (
-              <CfaItemView
-                item={item}
-                index={index}
-                onItemPress={onItemPress}
-                isLast={index === cfasData?.length - 1}
-                numberOfDivisions={20}
+              <AssignCfaItem
+                key={index}
+                id={item.cfaId}
+                name={item.name}
+                moq={
+                  selectedCfaWithMOQ.find((cfa) => cfa.cfaId === item.cfaId)
+                    ?.moq || ''
+                }
+                onCheckboxPress={onCheckboxPress}
+                onUpdateMOQ={onUpdateMOQ}
+                totalCount={selectedCfaWithMOQ.length}
+                isSelected={
+                  !!selectedCfaWithMOQ.find((cfa) => cfa.cfaId === item.cfaId)
+                }
+                isEditFlow={false}
+                divisionCount={item.divionsCount}
               />
             )}
-            keyExtractor={(item) => item.id.toString()}
+            keyExtractor={(item) => item.cfaId.toString()}
             showsVerticalScrollIndicator={false}
             keyboardShouldPersistTaps="handled"
             contentContainerStyle={[globalStyles.pB100]}

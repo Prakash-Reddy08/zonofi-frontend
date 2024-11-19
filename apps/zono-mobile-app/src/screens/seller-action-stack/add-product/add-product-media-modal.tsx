@@ -102,6 +102,11 @@ export const AddProductMediaModal = React.forwardRef<BottomSheetModal, Props>(
 
     const actions = [
       {
+        name: 'Gallery',
+        icon: <SVGS.GalleryBlack />,
+        onPress: onGalleryOpen,
+      },
+      {
         name: 'Photo camera',
         icon: <SVGS.CameraBlack />,
         onPress: onCameraOpen,
@@ -158,15 +163,15 @@ export const AddProductMediaModal = React.forwardRef<BottomSheetModal, Props>(
             onClose={onClose}
             headerText={Strings.ADD_MEDIA}
           />
-          <GalleryContainer
+          {/* <GalleryContainer
             photos={galleryPhotos}
             onUpdateGalleryPhotos={onUpdateGalleryPhotos}
             onGalleryOpen={onGalleryOpen}
-          />
+          /> */}
           <View
             style={[
+              globalStyles.mV16,
               globalStyles.mH16,
-              globalStyles.mB16,
               globalStyles.borderRd12,
               {
                 backgroundColor: colors['lightTheme'].white,

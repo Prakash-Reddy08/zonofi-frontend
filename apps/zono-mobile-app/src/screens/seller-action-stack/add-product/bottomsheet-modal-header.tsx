@@ -39,7 +39,7 @@ export const BottomSheetModalHeader: React.FC<Props> = ({
         containerStyle,
       ]}
     >
-      <TouchableOpacity onPress={onClose} style={globalStyles.flex1}>
+      <TouchableOpacity onPress={onClose} style={[globalStyles.flex1]}>
         <Text
           style={[
             globalStyles.ttHovesDemiBold16,
@@ -67,7 +67,7 @@ export const BottomSheetModalHeader: React.FC<Props> = ({
       <TouchableOpacity
         disabled={!isRightBtn}
         onPress={() => onPressRightBtn?.()}
-        style={globalStyles.flex1}
+        style={[globalStyles.flex1, globalStyles.flexColumnAlFlexEnd]}
       >
         {isRightBtn && (
           <Text

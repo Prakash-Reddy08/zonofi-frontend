@@ -6,6 +6,7 @@ import {
   Strings,
   TopHeader,
   useAddProductContext,
+  useCustomerDivisionFetch,
   ZONOAPPROUTES,
 } from '@zonofi/zono-app';
 import React from 'react';
@@ -65,6 +66,9 @@ export const AddProductScreen: React.FC<
     setSelectedImgId(null);
   };
   const { currentScreen, onPushScreen, onPopScreen } = useAddProductContext();
+  // fetch selected customer divisions and assign default division and cfa
+  useCustomerDivisionFetch();
+
   const onUpdateCurrentScreen = (screen: AddProductScreenEnum) => {
     onPushScreen(screen);
   };

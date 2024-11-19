@@ -1,9 +1,13 @@
 import {
-  getSelectedCfaWithDivisions,
-  ISelectedCfaWithDivisions,
-  useAppSelector,
+  ISelectedCfaWithDivisions
 } from '@zonofi/seller-rtk-store';
-import { colors, globalStyles, Strings, Text } from '@zonofi/zono-app';
+import {
+  colors,
+  globalStyles,
+  Strings,
+  Text,
+  useAddProductContext,
+} from '@zonofi/zono-app';
 import React from 'react';
 import { View } from 'react-native';
 import { Divider } from 'react-native-paper';
@@ -11,7 +15,24 @@ import { Divider } from 'react-native-paper';
 interface Props {}
 
 export const CfaPreviewSection: React.FC<Props> = () => {
-  const selectedCfaWithDivisions = useAppSelector(getSelectedCfaWithDivisions);
+  const { selectedCfaWithMOQ } = useAddProductContext();
+  const cfaWithGroupedDivisions = React.useMemo(
+    () =>
+      selectedCfaWithMOQ.map((item) => ({
+        id: item.cfaId,
+        supplierName: item.name,
+        fulfillmentLocationCode: item.cfaCode,
+        division: [
+          {
+            id: item.divisionId,
+            name: item.divisionName,
+            code: item.divisionCode,
+          },
+        ],
+      })),
+    [selectedCfaWithMOQ]
+  );
+
   return (
     <View style={[globalStyles.gap16]}>
       <Text
@@ -36,7 +57,7 @@ export const CfaPreviewSection: React.FC<Props> = () => {
           },
         ]}
       >
-        {selectedCfaWithDivisions.map((item, index) => (
+        {cfaWithGroupedDivisions.map((item, index) => (
           <React.Fragment key={index}>
             <CfaWithDivisionCard key={index} item={item} />
             {index !== 0 && (

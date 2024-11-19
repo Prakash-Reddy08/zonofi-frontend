@@ -4,9 +4,7 @@ import {
   dispatch,
   ErrorVariants,
   getCurrentChannel,
-  getSelectedCfaWithDivisions,
   getWorkspaceId,
-  ISelectedCfaWithDivisions,
   showToast,
   useAppSelector,
   usePostProductDetailsMutation,
@@ -17,12 +15,13 @@ import ReactNativeBlobUtil from 'react-native-blob-util';
 import { v4 as uuidv4 } from 'uuid';
 import { Encoding, ZONOAPPROUTES } from '../constants';
 import { UploadFileToBotApi } from '../helpers';
+import { ProductAssetSubTypeEnum } from '../types';
 import {
+  AddProduct,
   AddProductCategory,
   AddProductScreenEnum,
   useAddProductContext,
 } from './add-product-context';
-import { IDivisionCFA, ProductAssetSubTypeEnum } from '../types';
 
 const defaultProductVariant = {
   name: '',
@@ -100,8 +99,6 @@ export const useAddProductAction = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const channel = useAppSelector(getCurrentChannel);
   const { id: channelId, customerId, sellerWorkspaceId } = channel || {};
-  const selectedCfaWithDivisions = useAppSelector(getSelectedCfaWithDivisions);
-
   const {
     images,
     product,
@@ -110,6 +107,7 @@ export const useAddProductAction = () => {
     onPushScreen,
     setIsLoading,
     resetFormData,
+    selectedCfaWithMOQ,
   } = useAddProductContext();
   //api
   const [uploadDocument] = useUploadWorkspaceDocumentsMutation();
@@ -162,20 +160,7 @@ export const useAddProductAction = () => {
         }, {});
     });
   };
-  const getDivisionCfaCodes = (
-    cfaWithDivision: ISelectedCfaWithDivisions[]
-  ) => {
-    const divisionCfaCodes: IDivisionCFA[] =
-      cfaWithDivision?.flatMap((item) =>
-        item.division.map((div) => ({
-          cfaCode: item?.fulfillmentLocationCode,
-          divisionCode: div?.code,
-          isActive: true,
-        }))
-      ) || [];
 
-    return divisionCfaCodes;
-  };
   const activity = {
     type: 'upload',
     intent: 'productImage',
@@ -210,7 +195,7 @@ export const useAddProductAction = () => {
     await UploadFileToBotApi(
       sellerWorkspaceId || workspaceId,
       file,
-      testActivity,
+      activity,
       onParseSuccess,
       onParseError
     );
@@ -223,7 +208,7 @@ export const useAddProductAction = () => {
       const presignedUrlRes = await uploadDocument({
         workspaceId: sellerWorkspaceId || workspaceId,
         documentType: 'products',
-        mimeType: item?.type,
+        mimeType: getMimeType(item.path, item.type),
         subType:
           index === 0
             ? ProductAssetSubTypeEnum.FEATURED
@@ -273,6 +258,20 @@ export const useAddProductAction = () => {
     }
   };
 
+  /* 
+  Function to show error toast
+  */
+  const showErrorToast = (errors: string[]) => {
+    dispatch(
+      showToast({
+        type: ErrorVariants.DANGER,
+        message: errors.join('\n'),
+        canDisplay: true,
+        responseStatus: 'error',
+      })
+    );
+  };
+
   React.useEffect(() => {
     if (createProductResponse.isSuccess) {
       setIsLoading(false);
@@ -303,15 +302,27 @@ export const useAddProductAction = () => {
   }, [createProductResponse]);
 
   const onButtonPress = () => {
-    if (currentScreen === AddProductScreenEnum.UPLOAD_MEDIA && images.length) {
-      parseImage();
+    if (currentScreen === AddProductScreenEnum.UPLOAD_MEDIA) {
+      if (images.length) {
+        parseImage();
+      } else {
+        showErrorToast([
+          'Atleast one product image is required to create product',
+        ]);
+      }
       return;
     }
 
-    if (
-      currentScreen === AddProductScreenEnum.PRODUCT_INFO ||
-      currentScreen === AddProductScreenEnum.OTHER_DETAILS
-    ) {
+    if (currentScreen === AddProductScreenEnum.PRODUCT_INFO) {
+      const validationErrors = getValidateProductPayload(product);
+      if (validationErrors.length) {
+        showErrorToast(validationErrors);
+      } else {
+        onPushScreen(AddProductScreenEnum.PREVIEW_SCREEN);
+      }
+      return;
+    }
+    if (currentScreen === AddProductScreenEnum.OTHER_DETAILS) {
       onPushScreen(AddProductScreenEnum.PREVIEW_SCREEN);
       return;
     }
@@ -339,8 +350,9 @@ export const useAddProductAction = () => {
 
       // Todo
       defaultProductVariant.assets = images.map((img, index) => ({
-        fileName: getFileName(img?.path, img?.type),
-        mimeType: img.type,
+        fileName: img.path?.split('/').at(-1),
+        mimeType: getMimeType(img.path, img.type),
+
         sequence: index + 1,
         type: 'IMAGE',
         subType:
@@ -354,19 +366,19 @@ export const useAddProductAction = () => {
       defaultProductBody.parentSku = product.sku;
       defaultProductBody.name = product.title;
       const categoryPayload = getCategoryPayload(product.category);
-      const divisionCFACodesPayload = getDivisionCfaCodes(
-        selectedCfaWithDivisions
-      );
-
       defaultProductBody.categories = categoryPayload;
-      defaultProductBody.divisionCFACodes = divisionCFACodesPayload;
+      defaultProductBody.divisionCFACodes = selectedCfaWithMOQ.map((item) => ({
+        cfaCode: item?.cfaCode,
+        divisionCode: item?.divisionCode,
+        isActive: true,
+      }));
 
       uploadFilesToS3()
         .then(() => {
           console.log('s3 response');
           createProduct({
-            // workspaceId: sellerWorkspaceId || '',
-            workspaceId: '6f3c81f1-13a3-4e0f-bfde-a2b71f2636bf',
+            workspaceId: sellerWorkspaceId || '',
+            // workspaceId: '6f3c81f1-13a3-4e0f-bfde-a2b71f2636bf',
             body: {
               ...defaultProductBody,
               productVariants: [defaultProductVariant],
@@ -384,14 +396,34 @@ export const useAddProductAction = () => {
 
 /*
  if file is 'jpg' and mime type is 'jpeg'
- then fileName with extension should be 'file_name.jpeg'
+ then mimeType  should be 'image/jpg'
 */
-const getFileName = (filePath: string, mimeType: string) => {
+const getMimeType = (filePath: string, mimeType: string) => {
   const fileNameWithExt = filePath.split('/').at(-1);
   const ext = fileNameWithExt?.split('.')?.[1];
-  const fileName = fileNameWithExt?.split('.')?.[0];
   if (ext === 'jpg' && mimeType.split('/')?.[1] === 'jpeg') {
-    return `${fileName}.jpeg`;
+    return 'image/jpg';
   }
-  return fileNameWithExt;
+  return mimeType;
+};
+
+/*
+ Function to validate the product required fields payload
+ */
+const getValidateProductPayload = (payload: AddProduct) => {
+  console.log('product validation => ', payload);
+  const errors = [];
+  if (!payload.title) {
+    errors.push(`Product title is required`);
+  }
+  if (!payload.sku) {
+    errors.push(`Sku code is required`);
+  }
+  if (!payload.price) {
+    errors.push(`Selling price is required`);
+  }
+  if (!payload.category.length) {
+    errors.push(`Category  is required`);
+  }
+  return errors;
 };
