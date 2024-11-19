@@ -85,7 +85,7 @@ export const PrincipalSelectionScreen: React.FC<
         );
       }
       navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
-        screen: ZONOAPPROUTES.HOME_SCREEN,
+        screen: ZONOAPPROUTES.PRINCIPAL_HOME_SCREEN,
       });
     },
     [selectedPrincipalAccount]
@@ -95,10 +95,10 @@ export const PrincipalSelectionScreen: React.FC<
     setCompanyName('');
     if (bottomSheetIndex === -1) {
       setBackdrop(true);
-      bottomSheetModalRef.current.expand();
+      bottomSheetModalRef?.current?.expand();
     } else {
       setBackdrop(false);
-      bottomSheetModalRef.current.close();
+      bottomSheetModalRef?.current?.close();
       dispatch(updatePrincipalDetailsModalOpen(false));
     }
   };
@@ -111,13 +111,13 @@ export const PrincipalSelectionScreen: React.FC<
     };
     if (bottomSheetIndex === -1) {
       setBackdrop(true);
-      bottomSheetModalRef.current.expand();
+      bottomSheetModalRef?.current?.expand();
       dispatch(updatePrincipalDetailsModalOpen(true));
       setCurrentTeamMember(teamMember);
       setCompanyName(item?.senderWorkspace?.spaceName);
     } else {
       setBackdrop(false);
-      bottomSheetModalRef.current.close();
+      bottomSheetModalRef?.current?.close();
       dispatch(updatePrincipalDetailsModalOpen(false));
       setCurrentTeamMember({
         name: '',

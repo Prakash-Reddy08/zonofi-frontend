@@ -1,11 +1,11 @@
-import React from 'react';
+import React, { useState } from 'react';
 import './campaign-detail.scss';
 import { CampaignDetailHeader } from './section/header';
 import { CampaignInformation } from './views/campaign-details-info';
 
 import { useCampaignDetail } from './hooks/useCampaignDetail';
 import { CreateCampaignDrawer } from '../create-campaigns-drawer/CreateCampaignsDrawer';
-import { CampaignActionType } from '@zonofi/seller-rtk-store';
+import { CampaignActionType, PublishStatus } from '@zonofi/seller-rtk-store';
 import { CampaignAnalytics } from './section/campaign-analytics';
 import { CampaignCustomers } from './section/campaign-customers';
 import { CampaignProducts } from './section/campaign-products';
@@ -22,6 +22,8 @@ import {
 import { DualButton, GetString } from '@zonofi/zo-components';
 
 export const CampaignDetail = () => {
+  const [isRefreshing, setIsRefreshing] = useState(false);
+
   const {
     startDate,
     endDate,
@@ -45,9 +47,32 @@ export const CampaignDetail = () => {
     setWarningModal,
     setProductIds,
     campaignId,
-  } = useCampaignDetail();
+    getCampaignDetails,
+  } = useCampaignDetail({
+    removeCustomerFromCampaignResponseIsSuccess:
+      customersData?.removeCustomerFromCampaignResponse?.isSuccess,
+    removeProductFromCampaignResponseIsSuccess:
+      productsdata?.removeProductFromCampaignResponse?.isSuccess,
+  });
   const { customersData } = useCustomersList({ setWarningModal });
-  const { productsdata } = useProductsList({ setWarningModal, setProductIds });
+  const { productsdata } = useProductsList({
+    setWarningModal,
+    setProductIds,
+  });
+
+  const handleRefresh = () => {
+    setIsRefreshing(true);
+
+    // Call all refresh functions
+    customersData?.getCustomerList();
+    productsdata?.getProductList();
+    getCampaignDetails();
+
+    // Reset loading state after 1.5 seconds
+    setTimeout(() => {
+      setIsRefreshing(false);
+    }, 1500);
+  };
 
   return (
     <div className="campaign-detail">
@@ -56,6 +81,7 @@ export const CampaignDetail = () => {
         onPublish={() => {
           onClickPublish(true, customersData?.customerIds, campaignId);
         }}
+        onRefresh={handleRefresh}
       />
       {recentAddedCustomerIds?.length > 0 && (
         <CampaignLatestInfoToast
@@ -72,6 +98,7 @@ export const CampaignDetail = () => {
           setActionType(CampaignActionType.CAMPAIGN_EDIT);
           setOpenCampaignDrawer(true);
         }}
+        isRefreshing={isRefreshing}
       />
       <div className="campaign-detail-content">
         <CampaignAnalytics
@@ -94,12 +121,14 @@ export const CampaignDetail = () => {
               setActionType(CampaignActionType.CUSTOMER_EDIT);
               setOpenCampaignDrawer(true);
             }}
+            isRefreshing={isRefreshing}
           />
         )}
 
         {selectedTab === 'Products' && (
           <CampaignProducts
             selectedTab={selectedTab}
+            isRefreshing={isRefreshing}
             setSelectedTab={setSelectedTab}
             tabs={tabs}
             onAddProducts={() => {
@@ -219,7 +248,8 @@ export const CampaignDetail = () => {
                 ),
               }}
               secondary={
-                selectedTab === 'Customers'
+                selectedTab === 'Customers' &&
+                campaginDetails?.data?.status !== PublishStatus.NOT_PUBLISHED
                   ? {
                       text: 'Publish',
                       onClick: () => {

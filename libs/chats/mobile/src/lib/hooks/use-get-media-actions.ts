@@ -16,7 +16,7 @@ import DocumentPicker, {
 
 const ACTUAL_WIDTH = Dimensions.get('screen').width;
 
-const pickerProps = {
+const defaultPickerProps = {
   cropping: true,
   freeStyleCropEnabled: true,
   mediaType: 'photo',
@@ -31,16 +31,21 @@ interface Params {
   onUploadPic: (media: CropRectImage) => void;
   onUploadDoc: (response: DocumentPickerResponse[]) => void;
   onClose: () => void;
+  galleryOptions?: Options;
 }
 
 export const useGetMediaActions = ({
   onUploadPic,
   onUploadDoc,
   onClose,
+  galleryOptions,
 }: Params) => {
   const onCameraOpen = () => {
     try {
-      ImagePicker.openCamera(pickerProps as Options).then(onUploadPic, onClose);
+      ImagePicker.openCamera(defaultPickerProps as Options).then(
+        onUploadPic,
+        onClose
+      );
     } catch (error) {
       onClose();
     }
@@ -48,7 +53,10 @@ export const useGetMediaActions = ({
 
   const onGalleryOpen = () => {
     try {
-      ImagePicker.openPicker(pickerProps as Options).then(onUploadPic, onClose);
+      ImagePicker.openPicker({
+        ...defaultPickerProps,
+        ...galleryOptions,
+      } as Options).then(onUploadPic, onClose);
     } catch (error) {
       onClose();
     }

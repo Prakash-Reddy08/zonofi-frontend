@@ -7,7 +7,7 @@ import {
   colors,
 } from '@zonofi/shared';
 import DiscountDetailsBelowSKU from '../discount-details-below-sku/discount-details-below-sku';
-import { LineDiscount } from '@zonofi/seller-rtk-store';
+import { Asset, LineDiscount } from '@zonofi/seller-rtk-store';
 import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 import { titleTruncate } from '@zonofi/common';
 

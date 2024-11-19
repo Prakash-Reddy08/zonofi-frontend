@@ -907,6 +907,9 @@ export const globalStyles = StyleSheet.create({
   gap16: {
     gap: 16,
   },
+  gap18: {
+    gap: 18,
+  },
   gap20: {
     gap: 20,
   },
@@ -985,6 +988,9 @@ export const globalStyles = StyleSheet.create({
   },
   borderRd32: {
     borderRadius: 32,
+  },
+  borderRd40: {
+    borderRadius: 40,
   },
   borderRdLeft8: {
     borderTopLeftRadius: 8,
@@ -1619,4 +1625,9 @@ export const globalStyles = StyleSheet.create({
   },
   campaignImage: { width: 70, height: 70, borderRadius: 6 },
   hitSlopStyle: { left: 10, right: 10, top: 10, bottom: 10 },
+  bSheetHandleStyle: {
+    marginBottom: 12,
+    backgroundColor: colors['lightTheme'].silverSand,
+    width: ACTUAL_WIDTH * 0.28,
+  },
 });

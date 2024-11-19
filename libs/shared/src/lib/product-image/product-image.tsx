@@ -7,13 +7,27 @@ interface ProductImageProps {
 }
 
 export const ProductImage: React.FC<ProductImageProps> = ({ productImage }) => {
+  const getModifiedImageUrl = (url: string) => {
+    if (!url) return SHARED_SVGS.DefaultProduct;
+    try {
+      const urlObj = new URL(url);
+      urlObj.searchParams.set('width', '40');
+      urlObj.searchParams.set('height', '40');
+      return urlObj.toString();
+    } catch {
+      return url;
+    }
+  };
+
   return (
     <img
-      src={productImage ? productImage : SHARED_SVGS.DefaultProduct}
+      src={
+        productImage
+          ? getModifiedImageUrl(productImage)
+          : SHARED_SVGS.DefaultProduct
+      }
       className="product_item_default_img"
       alt=""
-      width={40}
-      height={40}
       onError={(e) => {
         e.currentTarget.onerror = null;
         e.currentTarget.src = SHARED_SVGS.DefaultProduct;

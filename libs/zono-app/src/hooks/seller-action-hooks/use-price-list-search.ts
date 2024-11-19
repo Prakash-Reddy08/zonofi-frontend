@@ -162,7 +162,9 @@ export const usePriceListSearch = () => {
     dispatch(clearProductId());
     if (isEmpty(priceListSearchData.products)) {
       //@ts-ignore
-      navigation.navigate(ZONOAPPROUTES.CONVERSATION_SCREEN);
+      navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
+        screen: ZONOAPPROUTES.CONVERSATION_SCREEN,
+      });
       return true;
     } else {
       navigation.canGoBack() && navigation.goBack();
@@ -175,7 +177,9 @@ export const usePriceListSearch = () => {
     dispatch(clearProductId());
     if (isEmpty(priceListSearchData.products)) {
       //@ts-ignore
-      navigation.navigate(ZONOAPPROUTES.CONVERSATION_SCREEN);
+      navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
+        screen: ZONOAPPROUTES.CONVERSATION_SCREEN,
+      });
     } else {
       navigation.canGoBack() && navigation.goBack();
     }

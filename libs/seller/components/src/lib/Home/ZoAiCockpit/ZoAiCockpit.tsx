@@ -44,7 +44,7 @@ export const ZoAICockpit: React.FC<ZoAICockpitProps> = ({
     filtersOpen,
     setAppliedFiltersData,
   } = useZoAiCockpit({ selectedDate, compare });
-
+ 
 
   return (
     <div className="zo-ai-cockpit-root">
@@ -106,7 +106,6 @@ export const ZoAICockpit: React.FC<ZoAICockpitProps> = ({
                 />
               </div>
             }
-            
             open={openManageCockpit}
             event="click"
             onOpen={() => setOpenManageCockpit(true)}
@@ -146,7 +145,7 @@ export const ZoAICockpit: React.FC<ZoAICockpitProps> = ({
               </div>
 
               <div className="kpi-summary-card-content">
-                {true ? (
+                {item && item?.kpi_name?.includes('Value') ? (
                   <SummaryCurrencyValue
                     value={item?.kpi_value}
                     popupLabel={item?.kpi_name}
@@ -220,7 +219,6 @@ export const ZoAICockpit: React.FC<ZoAICockpitProps> = ({
           </div>
         )}
       </div>
-    
     </div>
   );
 };

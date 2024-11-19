@@ -6,6 +6,7 @@ import {
   getDivisionListData,
   getSearchKey,
   getWorkspace,
+  Location,
   updateAllSelectedItem,
   updateShowDivisionIdsData,
   useAppSelector,
@@ -26,6 +27,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 interface CustomerCFAsDivisionSelectionModalProps {
   onBackdropPress: () => void;
   onClose: () => void;
+  checkDefaultCfa?: boolean;
   onPreviewButtonPress?: (item: any) => void;
 }
 
@@ -34,9 +36,14 @@ export const CustomerCFAsDivisionSelectionModal = forwardRef(
     props: CustomerCFAsDivisionSelectionModalProps,
     ref: Ref<BottomSheetModal>
   ) => {
-    const { onBackdropPress, onClose, onPreviewButtonPress } = props;
+    const {
+      onBackdropPress,
+      onClose,
+      onPreviewButtonPress,
+      checkDefaultCfa = true,
+    } = props;
 
-    const [cfasData, setCfasData] = useState([]);
+    const [cfasData, setCfasData] = useState<Location[]>([]);
 
     const insets = useSafeAreaInsets();
     const statusBarHeight = insets.top;
@@ -146,7 +153,7 @@ export const CustomerCFAsDivisionSelectionModal = forwardRef(
                   onItemPress={onItemPress}
                   isLast={index === cfasData?.length - 1}
                   numberOfDivisions={divisionData?.totalRecords}
-                  checDefaultCfa={true}
+                  checDefaultCfa={checkDefaultCfa}
                 />
               )}
               keyExtractor={(item) => item.id.toString()}

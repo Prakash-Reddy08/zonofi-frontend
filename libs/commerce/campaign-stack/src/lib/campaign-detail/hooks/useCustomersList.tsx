@@ -145,7 +145,7 @@ export const useCustomersList = (props: CustomersListProps) => {
     if (customerCode && customerCode?.length > 1) {
       getCustomerList(customerCode);
     }
-  },[customerCode])
+  }, [customerCode]);
 
   useEffect(() => {
     if (
@@ -319,6 +319,7 @@ export const useCustomersList = (props: CustomersListProps) => {
     textInputsItems,
     filterTab,
     setFilterTab,
+    removeCustomerFromCampaignResponse,
   };
 
   return {

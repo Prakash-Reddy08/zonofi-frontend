@@ -1,6 +1,5 @@
-import { string } from 'prop-types';
 import { getProductsDetailsResponse, ProductVariantAttribute } from '../orders';
-import { Product } from '../products';
+import { Product, Promotion } from '../products';
 
 export enum PublishStatus {
   PUBLISHED = 'Published',
@@ -365,4 +364,138 @@ export interface RemoveCustomerProductFromCampaignRequest {
   customerIds: string[];
   campaignId: string;
   sellerWorkspaceId: string;
+}
+
+export interface CampaignDetailsV2Response {
+  statusCode: number;
+  message: string;
+  data: CampaignDetailsV2Data;
+}
+
+export interface CampaignDetailsV2Data {
+  campaignName: string;
+  type: string;
+  createdDate: string;
+  id: string;
+  productVariants: CampaignDetailsV2ProductVariant[];
+  startRecord: number;
+  endRecord: number;
+  total: number;
+}
+
+export interface CampaignDetailsV2ProductVariant {
+  parentSku: string;
+  productAsset: CampaignDetailsV2ProductAsset;
+  source: string;
+  preview: string;
+  enabled: boolean;
+  id: number;
+  productVariants: CampaignDetailsV2ProductVariant2[];
+  channelId: number;
+  workspaceId: string;
+}
+
+export interface CampaignDetailsV2ProductAsset {}
+
+export interface CampaignDetailsV2ProductVariant2 {
+  facets: any[];
+  assets: {
+    filename: string;
+    redirectUrl: string;
+    sequenceNo: number;
+    subType: string;
+  }[];
+  taxCategory: CampaignDetailsV2TaxCategory;
+  enabled: boolean;
+  price: number;
+  MRP: number;
+  PTR: number;
+  isSpecial: any;
+  sku: string;
+  sortOrder: number;
+  id: number;
+  taxCategoryId: number;
+  productId: number;
+  name: string;
+  shortName: string;
+  shortDescription: string;
+  categories: CampaignDetailsV2Category[];
+  productVariantId: number;
+  ean: string;
+  erpId: string;
+  erpPriceUOM: string;
+  erpUOM: string;
+  ZINS: boolean;
+  hsnCode: string;
+  upcCode: string;
+  baseUom: string;
+  quantity: number;
+  warrentyInformation: string;
+  condition: string;
+  packSize: number;
+  manufacturingDate: any;
+  expiryDate: any;
+  bestBeforeOrAfter: any;
+  popularity: number;
+  bestAfter: any;
+  minOrderQty: number;
+  maxOrderQty: number;
+  minRemShelfLife: number;
+  qtyMultiplier: number;
+  grossWeight: any;
+  netWeight: any;
+  volume: any;
+  division: CampaignDetailsV2Division[];
+  cfas: CampaignDetailsV2Cfa[];
+  collections: any[];
+  promotions: Promotion[];
+  stock: number;
+  sales: number;
+  margin: string;
+  isActiveForOrderCfaIds: string[];
+  salesOrg: any;
+}
+
+export interface CampaignDetailsV2TaxCategory {
+  id: number;
+  name: string;
+}
+
+export interface CampaignDetailsV2Category {
+  categoryId: number;
+  categoryName: string;
+  categoryCode: string;
+}
+
+export interface CampaignDetailsV2Division {
+  divisionCode: string;
+  divisionId: string;
+  name: string;
+  headDivisionId: string;
+  headDivision: CampaignDetailsV2HeadDivision;
+  isDefault: boolean;
+}
+
+export interface CampaignDetailsV2HeadDivision {
+  id: string;
+  code: string;
+  name: string;
+}
+
+export interface CampaignDetailsV2Cfa {
+  cfaCode: string;
+  cfaId: string;
+  supplierName: string;
+  isDefault: boolean;
+  minOrderQty: number;
+}
+
+export interface CampaignDetailsV2Request {
+  workspaceId: string;
+  params: {
+    campaignId: string;
+    customerId?: string;
+    sellerWorkspaceId: string;
+    includeProducts: boolean;
+  };
 }

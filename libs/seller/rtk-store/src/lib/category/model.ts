@@ -11,7 +11,7 @@ interface Translations {
 
 export interface Children {
   categoryCode: string;
-    // children: any[];
+  children?: any[];
   id: number;
   name: string;
   parentId: number;
@@ -48,11 +48,12 @@ export interface Categories {
   parentId: number;
   description: string;
   children: Children[];
-  productsCount:  number;
+  productsCount: number;
 }
 
 export interface CategoriesResponse {
   individualCategories: Categories[];
+  categories?: Children[];
   categoriesCount: number;
   pageNo: number;
   sortOrder: string;
@@ -180,7 +181,7 @@ export interface removeCategoryRequest {
 
 export interface unmapCategoryFromProductResponse {
   message: string;
-  productVariants: ProductVariants[]
+  productVariants: ProductVariants[];
 }
 
 export interface unmapCategoryFromProductRequest {

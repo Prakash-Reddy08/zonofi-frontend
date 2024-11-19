@@ -143,6 +143,7 @@ const common = {
   crayolaBlue: '#004DBF',
   crayolaBlueOpacity10: '#004DBF1A',
   black: '#000000',
+  black16: '#00000029',
   lightBlack: '#1D1D22',
   lightBlack80Opacity: '#1D1D22CC',
   white: '#FFFFFF',

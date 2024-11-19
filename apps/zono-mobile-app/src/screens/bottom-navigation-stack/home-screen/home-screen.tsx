@@ -10,6 +10,7 @@ import {
   HomeModalGroup,
   HomeModalGroupRef,
   TopHeader,
+  useBackPressExitApp,
   useGetHeaderText,
   ZONOAPPROUTES,
 } from '@zonofi/zono-app';
@@ -37,7 +38,7 @@ export const HomeScreen: React.FC<
   const [refreshing, setRefreshing] = React.useState(false);
   const [dateRange, setDateRange] =
     React.useState<DateRangeInDate>(INITIAL_DATERANGE);
-
+  useBackPressExitApp();
   const onOpenMenuDrawer = () => {
     navigation?.dispatch(DrawerActions?.toggleDrawer());
   };

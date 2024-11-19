@@ -25,16 +25,16 @@ export interface Division {
 }
 
 export interface DivisionDetail {
-  id: string
-  createdDate: string
-  updatedDate: string
-  name: string
-  code: string
-  workspaceId: string
-  isDefault: boolean
-  isActive: boolean
-  headDivisionId: string
-  stateId: any
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  name: string;
+  code: string;
+  workspaceId: string;
+  isDefault: boolean;
+  isActive: boolean;
+  headDivisionId: string;
+  stateId: any;
 }
 
 interface HeadDivisionItem {
@@ -166,3 +166,13 @@ export type LoaderStateKeys =
   | 'shippingLoader';
 
 export type LoaderStates = Partial<Record<LoaderStateKeys, boolean>>;
+export interface ISelectedCfaWithDivisions {
+  id: string;
+  supplierName: string;
+  fulfillmentLocationCode: string;
+  division: {
+    id: string;
+    name: string;
+    code: string;
+  }[];
+}
