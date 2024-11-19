@@ -27,8 +27,7 @@ export const useFilters = ({ filterType }: filtersHookProps) => {
   const [appliedFiltersData, setAppliedFiltersData] = useState<
     DashboardAppliedFilter[]
   >([]);
-  const [filtersEdit, setFiltersEdit] = useState(false);
-  console.log()
+  const [filtersEdit, setFiltersEdit] = useState(true);
   const workspaceId = useAppSelector(getWorkspaceId);
  
 
