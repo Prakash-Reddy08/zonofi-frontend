@@ -155,7 +155,10 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
           fileExtensionFromFileName === 'jpg'
             ? 'image/jpg'
             : imageFile.file.type,
-        subType: images.length === 0 ? 'featured' : 'gallery',
+        subType:
+          data?.products?.[0]?.productVariants?.[0]?.assets.length === 0
+            ? 'featured'
+            : 'gallery',
         entityId: fileNameWithoutExtension,
         workspaceId: workspaceId,
       });
@@ -241,7 +244,9 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
             sequence: productVariant.assets.length + 1,
             type: 'IMAGE',
             subType:
-              productVariant.assets.length === 0 ? 'featured' : 'gallery',
+              data?.products?.[0]?.productVariants?.[0]?.assets?.length === 0
+                ? 'featured'
+                : 'gallery',
             isArchived: 0,
             isNewAsset: 1,
           },

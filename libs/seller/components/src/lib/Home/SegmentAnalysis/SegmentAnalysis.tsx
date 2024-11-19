@@ -9,7 +9,7 @@ import { useSegmentAnalysis } from './hooks/useSegmentAnalysis';
 import { Metric } from '@zonofi/seller-rtk-store';
 import { SegmentAnalysisCard } from '../SegmentAnalysisCard/SegmentAnalysisCard';
 import { DashboardAppliedFilters } from '../DashboardAppliedFilters/DashboardAppliedFilters';
-import './SegmentAnalysis.scss'
+import './SegmentAnalysis.scss';
 
 interface SegmentAnalysisProps {
   selectedDate: SelectedReportDate;
@@ -37,6 +37,7 @@ export const SegmentAnalysis: React.FC<SegmentAnalysisProps> = ({
     filtersOpen,
     filtersEdit,
     setFiltersEdit,
+    setAppliedFiltersData,
   } = useSegmentAnalysis({ selectedDate, compare });
   return (
     <div className="segment-analysis-root">
@@ -48,11 +49,14 @@ export const SegmentAnalysis: React.FC<SegmentAnalysisProps> = ({
           Segment Analysis
         </div>
         <div className="segment-analysis-filters">
-
-          <div className={filtersEdit ? 'filter-selection-active' : 'filter-selection'}    
-          onClick={() => {
-              setFiltersEdit(!filtersEdit)
-            }}>
+          <div
+            className={
+              filtersEdit ? 'filter-selection-active' : 'filter-selection'
+            }
+            onClick={() => {
+              setFiltersEdit(!filtersEdit);
+            }}
+          >
             <CustomSvg
               svg={SHARED_SVGS.FilterNew}
               colors={{
@@ -155,6 +159,7 @@ export const SegmentAnalysis: React.FC<SegmentAnalysisProps> = ({
           dashboardFiltersData={dashboardFiltersData}
           updateDashboardFiltersApi={updateDashboardFiltersApi}
           filtersEdit={filtersEdit}
+          setAppliedFiltersData={setAppliedFiltersData}
         />
       )}
       <div className="segment-analysis-content">

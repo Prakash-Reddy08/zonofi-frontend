@@ -1,5 +1,5 @@
 import { OrderStatusEnum } from '../helpers';
-import { Cfa } from '../products';
+import { Asset, Cfa } from '../products';
 
 export enum OrderLogsTypes {
   UPDATE = 'update',
@@ -149,6 +149,7 @@ export interface Order {
 
 export interface OrderLine {
   id: number;
+  assets?: Asset[];
   sku: string;
   skuName: string;
   description: string;
@@ -257,6 +258,7 @@ export interface ProductVariant {
   packSize: number;
   PTR: number;
   cfas: Cfa[];
+  assets: Asset[];
 }
 
 export interface ProductDetails {

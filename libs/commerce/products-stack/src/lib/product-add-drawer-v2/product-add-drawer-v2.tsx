@@ -352,7 +352,7 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
               label: productDetails.taxCategory.name || '',
             }
           : { value: '', label: '' },
-        taxCategory: productDetails.taxCategory?.code || '',
+        taxCategory: productDetails.taxCategory?.name || '',
 
         // Base unit and pack size
         baseUom: productDetails.baseUom || '',

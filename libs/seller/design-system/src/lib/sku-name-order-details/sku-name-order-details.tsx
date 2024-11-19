@@ -251,18 +251,23 @@ export const SkuNameOrderDetails: React.FC<SkuNameOrderDetailsProps> = ({
     });
   };
   return (
-    <div style={{ display: 'flex', flexDirection: 'column' }}>
-      {productVariantId ? productName() : productNameUnmapped()}
+    <div>
+      <div>
+        <ProductImage productImage={product?.assets?.[0]?.redirectUrl} />
+      </div>
+      <div style={{ display: 'flex', flexDirection: 'column' }}>
+        {productVariantId ? productName() : productNameUnmapped()}
 
-      {uploadedProductName && parsedText()}
-      {promotionName && promotionNameRender()}
-      {discountDetails && isUserAllowedToEditDiscount && (
-        <DiscountDetailsBelowSKU
-          handleApplyDiscount={handleApplyDiscount}
-          handleRemoveDiscount={handleRemoveDiscount} // Added prop to pass handleRemoveDiscount
-          discountDetails={discountDetails}
-        />
-      )}
+        {uploadedProductName && parsedText()}
+        {promotionName && promotionNameRender()}
+        {discountDetails && isUserAllowedToEditDiscount && (
+          <DiscountDetailsBelowSKU
+            handleApplyDiscount={handleApplyDiscount}
+            handleRemoveDiscount={handleRemoveDiscount} // Added prop to pass handleRemoveDiscount
+            discountDetails={discountDetails}
+          />
+        )}
+      </div>
     </div>
   );
 };

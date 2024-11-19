@@ -177,6 +177,7 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
               textOverflowLimit={24}
               uploadedProductName={item?.uploadedProductName}
               productVariantId={item?.productVariantId}
+              assets={item?.assets}
               discountDetails={
                 //@ts-ignore
                 BeforeConfirmedOrderStatuses.includes(status) &&
