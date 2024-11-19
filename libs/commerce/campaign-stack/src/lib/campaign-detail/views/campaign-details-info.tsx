@@ -1,19 +1,23 @@
 import { CampaignDetails } from '@zonofi/seller-rtk-store';
 import { CustomSvg, SHARED_SVGS, globalStyles } from '@zonofi/shared';
 import { GetString } from '@zonofi/zo-components';
+import { Skeleton } from '@mui/material';
 import moment from 'moment';
 import React from 'react';
+
 interface CampaignInformationProps {
   campaginDetails: {
     isLoading: boolean;
     data?: CampaignDetails;
   };
   onCampaignEdit: () => void;
+  isRefreshing: boolean;
 }
 
 export const CampaignInformation: React.FC<CampaignInformationProps> = ({
   campaginDetails,
   onCampaignEdit,
+  isRefreshing,
 }) => {
   return (
     <div className="campaign-detail-info">
@@ -24,7 +28,11 @@ export const CampaignInformation: React.FC<CampaignInformationProps> = ({
           fontSize="12px"
           fontColor="#8C8C8C"
         />
-        <GetString text={campaginDetails?.data?.campaignName ?? '-'} />
+        {isRefreshing ? (
+          <Skeleton width={150} />
+        ) : (
+          <GetString text={campaginDetails?.data?.campaignName ?? '-'} />
+        )}
       </div>
       <div className="campaign-detail-info-desc">
         <GetString
@@ -33,9 +41,13 @@ export const CampaignInformation: React.FC<CampaignInformationProps> = ({
           fontSize="12px"
           fontColor="#8C8C8C"
         />
-        <GetString
-          text={campaginDetails?.data?.customerCount?.toString() ?? '-'}
-        />
+        {isRefreshing ? (
+          <Skeleton width={50} />
+        ) : (
+          <GetString
+            text={campaginDetails?.data?.customerCount?.toString() ?? '-'}
+          />
+        )}
       </div>
       <div className="campaign-detail-info-desc">
         <GetString
@@ -44,9 +56,13 @@ export const CampaignInformation: React.FC<CampaignInformationProps> = ({
           fontSize="12px"
           fontColor="#8C8C8C"
         />
-        <GetString
-          text={campaginDetails?.data?.productCount?.toString() ?? '-'}
-        />
+        {isRefreshing ? (
+          <Skeleton width={50} />
+        ) : (
+          <GetString
+            text={campaginDetails?.data?.productCount?.toString() ?? '-'}
+          />
+        )}
       </div>
       <div className="campaign-detail-info-desc">
         <GetString
@@ -55,15 +71,19 @@ export const CampaignInformation: React.FC<CampaignInformationProps> = ({
           fontSize="12px"
           fontColor="#8C8C8C"
         />
-        <GetString
-          text={
-            campaginDetails?.data?.createdDate
-              ? moment(campaginDetails?.data?.createdDate).format(
-                  'Do MMM, YYYY'
-                )
-              : '-'
-          }
-        />
+        {isRefreshing ? (
+          <Skeleton width={100} />
+        ) : (
+          <GetString
+            text={
+              campaginDetails?.data?.createdDate
+                ? moment(campaginDetails?.data?.createdDate).format(
+                    'Do MMM, YYYY'
+                  )
+                : '-'
+            }
+          />
+        )}
       </div>
       <div className="campaign-detail-info-desc">
         <GetString
@@ -72,34 +92,40 @@ export const CampaignInformation: React.FC<CampaignInformationProps> = ({
           fontSize="12px"
           fontColor="#8C8C8C"
         />
-        <GetString
-          text={
-            campaginDetails?.data?.publishedDate
-              ? moment(campaginDetails?.data?.publishedDate).format(
-                  'Do MMM, YYYY'
-                )
-              : '-'
-          }
-        />
+        {isRefreshing ? (
+          <Skeleton width={100} />
+        ) : (
+          <GetString
+            text={
+              campaginDetails?.data?.publishedDate
+                ? moment(campaginDetails?.data?.publishedDate).format(
+                    'Do MMM, YYYY'
+                  )
+                : '-'
+            }
+          />
+        )}
       </div>
-      <div
-        className="campaign-detail-info-edit"
-        onClick={() => onCampaignEdit()}
-      >
-        <CustomSvg
-          svg={SHARED_SVGS.EditIconComponent}
-          colors={{
-            fill: '#32A7E8',
-          }}
-        />
-        <GetString
-          text="Edit Campaign Details"
-          fontStyle="semibold"
-          fontSize="14px"
-          fontColor="#32A7E8"
-          style={globalStyles.mL2}
-        />
-      </div>
+      {!isRefreshing && (
+        <div
+          className="campaign-detail-info-edit"
+          onClick={() => onCampaignEdit()}
+        >
+          <CustomSvg
+            svg={SHARED_SVGS.EditIconComponent}
+            colors={{
+              fill: '#32A7E8',
+            }}
+          />
+          <GetString
+            text="Edit Campaign Details"
+            fontStyle="semibold"
+            fontSize="14px"
+            fontColor="#32A7E8"
+            style={globalStyles.mL2}
+          />
+        </div>
+      )}
     </div>
   );
 };
