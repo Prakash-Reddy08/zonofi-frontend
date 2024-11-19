@@ -28,14 +28,12 @@ import {
   getWorkspaceId,
   useCreateCampaignMutation,
   getPrincipalWorkspaceDetails,
-  useLazyGetCampaignByIdQuery,
   useSendCampaignsMutation,
   getWorkspace,
   getSelectedPrincipal,
   useGetLoggedInUserType,
   useUpdateCampaignMutation,
   useSendChannelCampaignMutation,
-  CampaignItem,
   getUserData,
   store,
   SendChannelCampaignRequest,
@@ -55,8 +53,6 @@ import _ from 'lodash';
 import { FormControlLabel, Radio, RadioGroup, TextField } from '@mui/material';
 import { TransformWrapper, TransformComponent } from 'react-zoom-pan-pinch';
 import { Toast } from '@zonofi/seller-design-system';
-import { ChatMobileLayout } from '../../../chat-mobile-layout/chat-mobile-layout';
-import { TemplatePreviewBubble } from './template-preview-bubble';
 import { Avatar } from '@zonofi/chats-web';
 
 interface ChatDrawerForCreateCampaign {}
@@ -171,8 +167,6 @@ export const ChatDrawerForCreateCampaign: React.FC<
     setFileUploaded(false);
   };
 
-  console.log('currentChannel', currentChannel);
-
   const ALLOWED_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
   useEffect(() => {
     if (uploadedFileDetails) {
@@ -225,11 +219,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
         ...fileData,
         uri: campaignByIdResponse?.data?.data?.source ?? '',
       });
-      // setSelectedIds(
-      //   campaignByIdResponse?.data?.data?.productVariants?.map((x) => x?.id)
-      //   ??
-      //   []
-      // );
+
       if (campaignByIdResponse?.data?.data?.source) {
         setFileUploaded(true);
       } else {
@@ -346,12 +336,22 @@ export const ChatDrawerForCreateCampaign: React.FC<
     }
   };
 
-  const fetchSendCampaign = (campaignItem: CampaignItem) => {
+  const fetchSendCampaign = (campaignItem: {
+    id: string;
+    name: string;
+    description: string;
+    productVariants: {
+      name: string;
+      price: number;
+      minOrderQty: number;
+    }[];
+    source: string;
+  }) => {
     const formData = new FormData();
     const products = campaignItem?.productVariants?.map((x) => ({
-      name: x?.translations?.[0]?.name,
-      price: x?.productVariantPrices?.[0]?.price,
-      qty: x?.productVariantAttribute?.minOrderQty ?? 0,
+      name: x?.name,
+      price: x?.price,
+      qty: x?.minOrderQty ?? 0,
     }));
 
     const prefilledVariables = {
@@ -364,7 +364,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
           loggedInUserType === 'distributor'
             ? selectedSeller?.spaceName
             : workspace?.spaceName,
-        assetUrl: campaignItem?.assets?.[0]?.source,
+        assetUrl: campaignItem?.source,
         products: products,
       },
     };
@@ -405,7 +405,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
             loggedInUserType === 'distributor'
               ? selectedSeller?.spaceName ?? ''
               : workspace?.spaceName,
-          assetUrl: campaignItem?.assets?.[0]?.source,
+          assetUrl: campaignItem?.source,
           products: products,
         },
         intent: 'campaign',
@@ -438,7 +438,41 @@ export const ChatDrawerForCreateCampaign: React.FC<
         msg: 'Campaign Created Successfully',
         title: ToastType.SUCCESS,
       });
-      fetchSendCampaign(createCampaignResponse?.data?.data);
+      setActiveScreen(ActiveCampaignView.Campaign_List_View);
+
+      fetchCampaignById({
+        workspaceId,
+        sellerWorkspaceId: selectedPrincipal?.sellerId || workspaceId,
+        campaignId: createCampaignResponse?.data?.id,
+      })
+        ?.unwrap()
+        ?.then((res1) => {
+          fetchCampaignProductsByIdAPI({
+            workspaceId,
+            params: {
+              campaignId: createCampaignResponse?.data?.id,
+              includeProducts: true,
+              sellerWorkspaceId: workspaceId,
+              customerId: currentChannel?.customerId,
+            },
+          })
+            ?.unwrap()
+            ?.then((res) => {
+              fetchSendCampaign({
+                id: createCampaignResponse?.data?.id,
+                source: res1?.data?.source,
+                name: campaignName,
+                description: campaignDescription,
+                productVariants: res?.data?.productVariants?.map((i) => {
+                  return {
+                    name: i?.productVariants?.[0]?.name,
+                    minOrderQty: i?.productVariants?.[0]?.minOrderQty,
+                    price: i?.productVariants?.[0]?.price,
+                  };
+                }),
+              });
+            });
+        });
     } else if (createCampaignResponse?.isError) {
       setToastMsg({
         toast: true,
@@ -477,6 +511,15 @@ export const ChatDrawerForCreateCampaign: React.FC<
         title: ToastType.ERROR,
       });
     }
+    fetchCampaignProductsByIdAPI({
+      workspaceId,
+      params: {
+        campaignId: selectedCampaignId,
+        includeProducts: true,
+        sellerWorkspaceId: workspaceId,
+        customerId: currentChannel?.customerId,
+      },
+    });
     if (toastMsg) {
       setTimeout(() => {
         setToastMsg({ ...toastMsg, title: '', msg: '', toast: false });
@@ -485,8 +528,23 @@ export const ChatDrawerForCreateCampaign: React.FC<
   }, [updateCampaignResponse]);
 
   const sendCampaigns = () => {
-    if (campaignByIdResponse?.data?.data) {
-      // fetchSendCampaign(campaignByIdResponse?.data?.data);
+    if (fetchCampaignProductsByIdAPIResponse?.data?.data) {
+      fetchSendCampaign({
+        id: fetchCampaignProductsByIdAPIResponse?.data?.data?.id,
+        source: campaignByIdResponse?.data?.data?.source || '',
+        name: campaignByIdResponse?.data?.data?.campaignName || '',
+        description: campaignByIdResponse?.data?.data?.description || '',
+        productVariants:
+          fetchCampaignProductsByIdAPIResponse?.data?.data?.productVariants?.map(
+            (i) => {
+              return {
+                name: i?.productVariants?.[0]?.name,
+                minOrderQty: i?.productVariants?.[0]?.minOrderQty,
+                price: i?.productVariants?.[0]?.price,
+              };
+            }
+          ),
+      });
     }
   };
 
@@ -1214,13 +1272,10 @@ export const ChatDrawerForCreateCampaign: React.FC<
               className="footer-left-content"
               style={theme.fontConfig.semiBold}
             >
-              {(fetchCampaignProductsByIdAPIResponse?.data?.data
-                ?.productVariants &&
-                fetchCampaignProductsByIdAPIResponse?.data?.data
-                  ?.productVariants?.length > 0) ||
+              {selectedIds?.length > 0 ||
               (activeScreen === ActiveCampaignView.CREATE_CAMPAIGN_VIEW &&
                 fileData?.uri?.startsWith('https'))
-                ? `${fetchCampaignProductsByIdAPIResponse?.data?.data?.productVariants?.length} Products Selected`
+                ? `${selectedIds?.length} Products Selected`
                 : 'Select Products'}
             </div>
             {activeScreen === ActiveCampaignView.CREATE_CAMPAIGN_VIEW &&
@@ -1511,12 +1566,12 @@ export const ChatDrawerForCreateCampaign: React.FC<
       !fetchCampaignProductsByIdAPIResponse?.isFetching &&
       !fetchCampaignProductsByIdAPIResponse?.isLoading
     ) {
-      setActiveScreen(ActiveCampaignView.CREATE_CAMPAIGN_VIEW);
       setSelectedIds(
         fetchCampaignProductsByIdAPIResponse?.data?.data?.productVariants?.map(
-          (x) => x?.id
+          (x) => x?.productVariants?.[0]?.productVariantId
         ) ?? []
       );
+      setActiveScreen(ActiveCampaignView.CREATE_CAMPAIGN_VIEW);
     }
   }, [fetchCampaignProductsByIdAPIResponse]);
 
