@@ -109,6 +109,17 @@ const OrderEditScreenLayout: React.FC<Props> = ({
     return true;
   }, [fromScreen]);
 
+  const getModifiedImageUrl = (url: string) => {
+    try {
+      const urlObj = new URL(url);
+      urlObj.searchParams.set('width', '65');
+      urlObj.searchParams.set('height', '65');
+      return urlObj.toString();
+    } catch {
+      return url;
+    }
+  };
+
   useEffect(() => {
     let quantityMapData = {};
     orderData?.lines?.forEach((item) => {
@@ -266,21 +277,6 @@ const OrderEditScreenLayout: React.FC<Props> = ({
                   padding: '14px 16px',
                 }}
               >
-                {/* {showProductImage && (
-                  <img
-                    src={
-                      lineItem?.prod
-                        ? lineItem?.productImage
-                        : SVGS.DefaultProduct
-                    }
-                    className="line-item-default-img"
-                    alt=""
-                    onError={(e) => {
-                      e.currentTarget.onerror = null;
-                      e.currentTarget.src = SVGS.DefaultProduct;
-                    }}
-                  />
-                )} */}
                 <div
                   style={{
                     display: 'flex',
@@ -288,106 +284,132 @@ const OrderEditScreenLayout: React.FC<Props> = ({
                     alignItems: 'center',
                   }}
                 >
-                  <div>
-                    <span
-                      style={{
-                        fontSize: 12,
-                        color: '#8590A2',
-                        fontWeight: 600,
-                        textTransform: 'uppercase',
-                      }}
-                    >
-                      SKU: {lineItem?.skuCode}
-                    </span>
-                    <h4
-                      style={{
-                        padding: '0 0 6px',
-                        margin: 0,
-                        fontSize: '14px',
-                        lineHeight: '16px',
-                        color: '#091E42',
-                        ...theme.fontConfig.condensedSemiBold,
-                      }}
-                    >
-                      {lineItem?.title || '-'}
-                    </h4>
-                    {orderData?.showPrice && (
-                      <div
+                  <div
+                    style={{
+                      display: 'flex',
+                      gap: 10,
+                    }}
+                  >
+                    {showProductImage && (
+                      <img
+                        src={
+                          lineItem?.productImage
+                            ? getModifiedImageUrl(lineItem?.productImage)
+                            : SVGS.DefaultProduct
+                        }
+                        className="line-item-default-img"
                         style={{
-                          display: 'flex',
-                          gap: 5,
-                          alignItems: 'center',
-                          paddingBottom: 5,
+                          width: 65,
+                          height: 65,
+                        }}
+                        alt=""
+                        onError={(e) => {
+                          e.currentTarget.onerror = null;
+                          e.currentTarget.src = SVGS.DefaultProduct;
+                        }}
+                      />
+                    )}
+                    <div>
+                      <span
+                        style={{
+                          fontSize: 12,
+                          color: '#8590A2',
+                          fontWeight: 600,
+                          textTransform: 'uppercase',
                         }}
                       >
-                        <span
-                          className=""
-                          style={{
-                            color: '#8590a2',
-                            ...theme.fontConfig.condensedSemiBold,
-                            fontSize: 13,
-                          }}
-                        >
-                          Price:
-                        </span>
-
-                        <span
-                          style={{
-                            color:
-                              lineItem?.newPrice !== lineItem?.price
-                                ? '#8590a2'
-                                : '#091E42',
-                            ...theme.fontConfig.condensedSemiBold,
-                            fontSize: 14,
-                            textDecorationLine:
-                              lineItem?.newPrice !== lineItem?.price
-                                ? 'line-through'
-                                : 'none',
-                          }}
-                        >
-                          {getFormattedAmount(lineItem?.price)}
-                        </span>
-                        {lineItem?.newPrice !== lineItem?.price && (
-                          <span
-                            style={{
-                              color: '#091E42',
-                              ...theme.fontConfig.condensedSemiBold,
-                              fontSize: 14,
-                            }}
-                          >
-                            {getFormattedAmount(lineItem?.newPrice)}
-                          </span>
-                        )}
-                      </div>
-                    )}
-                    {lineItem?.promotionIds?.length !== 0 && (
-                      <div style={{ display: 'flex' }}>
+                        SKU: {lineItem?.skuCode}
+                      </span>
+                      <h4
+                        style={{
+                          padding: '0 0 6px',
+                          margin: 0,
+                          fontSize: '14px',
+                          lineHeight: '16px',
+                          color: '#091E42',
+                          ...theme.fontConfig.condensedSemiBold,
+                        }}
+                      >
+                        {lineItem?.title || '-'}
+                      </h4>
+                      {orderData?.showPrice && (
                         <div
                           style={{
-                            background: '#d3f7c7',
-                            padding: '2px 6px',
-                            margin: '0 0 2px',
                             display: 'flex',
-                            justifyContent: 'center',
+                            gap: 5,
                             alignItems: 'center',
-                            gap: '5px',
-                            borderRadius: '3px',
+                            paddingBottom: 5,
                           }}
                         >
-                          {/* <img height={10} src={SVGS.DiscountIconFindProduct} /> */}
                           <span
+                            className=""
                             style={{
-                              fontSize: '10px',
-                              color: '#6bbe4d',
-                              textTransform: 'none',
+                              color: '#8590a2',
                               ...theme.fontConfig.condensedSemiBold,
+                              fontSize: 13,
                             }}
                           >
-                            Offer Applied
+                            Price:
                           </span>
+
+                          <span
+                            style={{
+                              color:
+                                lineItem?.newPrice !== lineItem?.price
+                                  ? '#8590a2'
+                                  : '#091E42',
+                              ...theme.fontConfig.condensedSemiBold,
+                              fontSize: 14,
+                              textDecorationLine:
+                                lineItem?.newPrice !== lineItem?.price
+                                  ? 'line-through'
+                                  : 'none',
+                            }}
+                          >
+                            {getFormattedAmount(lineItem?.price)}
+                          </span>
+                          {lineItem?.newPrice !== lineItem?.price && (
+                            <span
+                              style={{
+                                color: '#091E42',
+                                ...theme.fontConfig.condensedSemiBold,
+                                fontSize: 14,
+                              }}
+                            >
+                              {getFormattedAmount(lineItem?.newPrice)}
+                            </span>
+                          )}
                         </div>
-                      </div>
-                    )}
+                      )}
+                      {lineItem?.promotionIds?.length !== 0 && (
+                        <div style={{ display: 'flex' }}>
+                          <div
+                            style={{
+                              background: '#d3f7c7',
+                              padding: '2px 6px',
+                              margin: '0 0 2px',
+                              display: 'flex',
+                              justifyContent: 'center',
+                              alignItems: 'center',
+                              gap: '5px',
+                              borderRadius: '3px',
+                            }}
+                          >
+                            {/* <img height={10} src={SVGS.DiscountIconFindProduct} /> */}
+                            <span
+                              style={{
+                                fontSize: '10px',
+                                color: '#6bbe4d',
+                                textTransform: 'none',
+                                ...theme.fontConfig.condensedSemiBold,
+                              }}
+                            >
+                              Offer Applied
+                            </span>
+                          </div>
+                        </div>
+                      )}
+                    </div>
                   </div>
                   <div
                     style={{
