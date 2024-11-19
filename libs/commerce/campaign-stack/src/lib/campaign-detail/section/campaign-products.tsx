@@ -4,6 +4,7 @@ import {
   CustomFilters,
   CustomListInputItems,
   CustomTextInputItems,
+  AppliedSmartFilterView,
 } from '@zonofi/seller-design-system';
 import { GetString } from '@zonofi/zo-components';
 import React, { useState } from 'react';
@@ -144,7 +145,7 @@ export const CampaignProducts: React.FC<CampaignProductsProps> = ({
           />,
         ]}
       />
-
+      <AppliedSmartFilterView />
       {isLoading ? (
         <div>
           <TableSkeleton columnCount={5} />
