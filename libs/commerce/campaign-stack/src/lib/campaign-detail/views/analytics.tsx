@@ -99,7 +99,7 @@ export const Analytics: React.FC<AnalyticsProps> = ({ data }) => {
           >
             <GetString
               text={`${
-                funnel?.sentCount?.number ??
+                funnel?.MESSAGE_SENT?.number ??
                 funnel?.MESSAGE_DELIVERED?.number ??
                 0
               }`}

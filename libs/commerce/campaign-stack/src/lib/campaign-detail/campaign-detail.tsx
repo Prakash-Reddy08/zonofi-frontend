@@ -22,6 +22,8 @@ import {
 import { DualButton, GetString } from '@zonofi/zo-components';
 
 export const CampaignDetail = () => {
+ 
+
   const {
     startDate,
     endDate,
@@ -45,9 +47,17 @@ export const CampaignDetail = () => {
     setWarningModal,
     setProductIds,
     campaignId,
-  } = useCampaignDetail();
+  } = useCampaignDetail({
+    removeCustomerFromCampaignResponseIsSuccess:
+      customersData?.removeCustomerFromCampaignResponse?.isSuccess,
+    removeProductFromCampaignResponseIsSuccess:
+      productsdata?.removeProductFromCampaignResponse?.isSuccess,
+  });
   const { customersData } = useCustomersList({ setWarningModal });
-  const { productsdata } = useProductsList({ setWarningModal, setProductIds });
+  const { productsdata } = useProductsList({
+    setWarningModal,
+    setProductIds,
+  });
 
   return (
     <div className="campaign-detail">

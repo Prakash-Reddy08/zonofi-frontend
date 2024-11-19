@@ -14,7 +14,13 @@ import _ from 'lodash';
 import React, { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 
-export const useCampaignDetail = () => {
+export const useCampaignDetail = ({
+  removeCustomerFromCampaignResponseIsSuccess,
+  removeProductFromCampaignResponseIsSuccess,
+}: {
+  removeCustomerFromCampaignResponseIsSuccess: boolean;
+  removeProductFromCampaignResponseIsSuccess: boolean;
+}) => {
   const workspace = useAppSelector(getWorkspace);
   const [params] = useSearchParams();
   const [popup, setPopup] = useState(false);
@@ -71,11 +77,21 @@ export const useCampaignDetail = () => {
   };
 
   useEffect(() => {
-    if (createCampaignResponse?.isSuccess) {
+    if (
+      createCampaignResponse?.isSuccess ||
+      removeCustomerFromCampaignResponseIsSuccess ||
+      removeProductFromCampaignResponseIsSuccess
+    ) {
+      setRecentAddedCustomerIds([]);
       setSuccessModal(true);
       getCampaignDetails();
     }
-  }, [createCampaignResponse]);
+  }, [
+    createCampaignResponse,
+    openCampaignDrawer,
+    removeCustomerFromCampaignResponseIsSuccess,
+    removeProductFromCampaignResponseIsSuccess,
+  ]);
 
   useEffect(() => {
     getCampaignDetails();
@@ -170,7 +186,6 @@ export const useCampaignDetail = () => {
     isLoading: getCampaignDetailsResponse?.isLoading,
     data: getCampaignDetailsResponse?.data?.data,
   };
-
   return {
     popup,
     startDate,

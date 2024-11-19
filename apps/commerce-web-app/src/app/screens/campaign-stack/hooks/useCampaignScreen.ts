@@ -79,6 +79,49 @@ export const useCampaingScreen = () => {
       //   icon: SHARED_SVGS.EditPencilIcon,
       // },
       {
+        text: 'Resend ',
+        onClick: (campaignId) => {
+          // onPublish()
+          // navigate(
+          //   `${CFA_COMMERCE_APP_ROUTES.CAMPAIGN_DETAILS}?id=${campaignId}`
+          // )
+        },
+        icon: SHARED_SVGS.CheckIcon,
+      },
+      // {
+      //   text: 'Copy Embedded Code',
+      //   onClick: () => {},
+      //   icon: SHARED_SVGS.Copy,
+      // },
+      // {
+      //   text: 'Clone',
+      //   onClick: () => {},
+      //   icon: SHARED_SVGS.CloneIcon,
+      // },
+      // {
+      //   text: 'Delete',
+      //   onClick: () => {},
+      //   icon: SHARED_SVGS.DeleteIcon,
+      // },
+      {
+        text: 'Share',
+        onClick: (campaignId: string) => {
+          shareUrll(campaignId);
+        },
+        icon: SHARED_SVGS.CheckIcon,
+      },
+    ],
+    optionsForNotPublished: [
+      // {
+      //   text: 'Edit',
+      //   onClick: (campaignId) => {
+      //     navigate(
+      //       `${CFA_COMMERCE_APP_ROUTES.CAMPAIGN_DETAILS}?id=${campaignId}`
+      //     );
+      //   },
+      //   icon: SHARED_SVGS.EditPencilIcon,
+      // },
+      {
         text: 'Publish ',
         onClick: (campaignId) => {
           // onPublish()
