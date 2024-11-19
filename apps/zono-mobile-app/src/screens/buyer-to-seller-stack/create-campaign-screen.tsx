@@ -1,25 +1,24 @@
+import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import {
   CreateCampaignDetails,
-  Divider,
   ErrorVariants,
   GradientButton,
+  HeaderWithSteps,
   MediaFile,
   Strings,
-  TopHeader,
   ZONOAPPROUTES,
   colors,
   globalStyles,
 } from '@zonofi/zono-app';
-import { BuyerToSellerStackNavProps } from '../../navigation';
 import {
   dispatch,
   getUserData,
   showToast,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
+import { BuyerToSellerStackNavProps } from '../../navigation';
 import ImagePicker, { Options } from 'react-native-image-crop-picker';
-import { useState } from 'react';
 
 const imagePickerConfig = {
   cropping: true,
@@ -86,13 +85,11 @@ export const CreateCampaignScreen: React.FC<
             { backgroundColor: colors['lightTheme'].background },
           ]}
         >
-          <TopHeader
+          <HeaderWithSteps
             headerText={Strings.CAMPAIGN}
-            onGoBack={handleGoBack}
             subHeaderText={Strings.CREATE_CAMPAIGN}
-          />
-          <Divider
-            style={[{ backgroundColor: colors['lightTheme'].grey50Opacity }]}
+            currentStep={3}
+            onGoBack={handleGoBack}
           />
           <View style={[globalStyles.p16]}>
             <CreateCampaignDetails

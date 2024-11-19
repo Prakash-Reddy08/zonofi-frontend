@@ -1,12 +1,11 @@
 import { View } from 'react-native';
 import {
-  Divider,
   Strings,
-  TopHeader,
   colors,
   globalStyles,
   SelectProductListComponent,
   ZONOAPPROUTES,
+  HeaderWithSteps,
 } from '@zonofi/zono-app';
 import { BuyerToSellerStackNavProps } from '../../navigation';
 
@@ -19,7 +18,7 @@ export const SelectProductScreen: React.FC<
     }
   };
 
-  const onMenuOptionClick = () => {
+  const onPlusIconPress = () => {
     //@ts-ignore
     navigation.navigate(ZONOAPPROUTES.BUYER_TO_SELLER_STACK, {
       screen: ZONOAPPROUTES.UPLOAD_PRODUCT_SCREEN,
@@ -35,14 +34,12 @@ export const SelectProductScreen: React.FC<
         { backgroundColor: colors['lightTheme'].background },
       ]}
     >
-      <TopHeader
+      <HeaderWithSteps
         headerText={Strings.SELECT_PRODUCTS}
-        onGoBack={handleGoBack}
         subHeaderText={`${Strings.CAMPAIGN} / ${Strings.CREATE_CAMPAIGN}`}
-        onMenuOptionClick={onMenuOptionClick}
-      />
-      <Divider
-        style={[{ backgroundColor: colors['lightTheme'].grey50Opacity }]}
+        onGoBack={handleGoBack}
+        currentStep={4}
+        onPlusIconPress={onPlusIconPress}
       />
       <SelectProductListComponent
         onAddAndReviewProductPress={onAddAndReviewProductPress}

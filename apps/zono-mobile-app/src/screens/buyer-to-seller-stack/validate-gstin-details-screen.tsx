@@ -1,12 +1,11 @@
 import { useEffect, useMemo } from 'react';
 import { ScrollView, View } from 'react-native';
 import {
-  Divider,
   GradientButton,
+  HeaderWithSteps,
   SVGS,
   Strings,
   Text,
-  TopHeader,
   ZONOAPPROUTES,
   colors,
   globalStyles,
@@ -31,7 +30,7 @@ import { BuyerToSellerStackNavProps } from '../../navigation';
 export const ValidateGSTINDetailsScreen: React.FC<
   BuyerToSellerStackNavProps<'ValidateGSTINDetailsScreen'>
 > = ({ navigation, route }) => {
-  const { data } = route?.params;
+  const { data } = route?.params || {};
   const { firm_name, valid_till, address, gstin_number } = data || {};
 
   const [buyerToSellerApi, buyerToSellerApiResponse] =
@@ -69,7 +68,7 @@ export const ValidateGSTINDetailsScreen: React.FC<
     },
     {
       label: Strings.ADDRESS,
-      value: formatAddress(address),
+      value: formatAddress(address) ?? 'N.A',
     },
     {
       label: Strings.VALID_TILL,
@@ -167,16 +166,16 @@ export const ValidateGSTINDetailsScreen: React.FC<
         { backgroundColor: colors['lightTheme'].background },
       ]}
     >
-      <TopHeader
+      <HeaderWithSteps
         headerText={Strings.VALIDATE_GSTIN}
-        onGoBack={handleGoBack}
         subHeaderText={Strings.CREATE_CAMPAIGN}
-      />
-      <Divider
-        style={[{ backgroundColor: colors['lightTheme'].grey50Opacity }]}
+        currentStep={1}
+        onGoBack={handleGoBack}
+        stepsBackgroundColor={colors['lightTheme'].background}
+        isUpcomingBackgroundColor={colors['lightTheme'].background}
       />
       <ScrollView
-        contentContainerStyle={[globalStyles.pB80]}
+        contentContainerStyle={[globalStyles.pB100]}
         showsVerticalScrollIndicator={false}
       >
         <View

@@ -1,8 +1,8 @@
-import React from 'react';
-import { ScrollView, TouchableOpacity, View } from 'react-native';
+import React, { useEffect, useRef } from 'react';
+import { ColorValue, ScrollView, TouchableOpacity, View } from 'react-native';
+import { SVGS } from '../assets';
 import { Divider, Text } from '../common';
 import { colors, globalStyles } from '../styles';
-import { SVGS } from '../assets';
 import { getFormattedName } from '../helpers';
 import { ACTUAL_WIDTH } from '../constants';
 import { titleTruncate } from '@zonofi/common';
@@ -15,9 +15,12 @@ interface HeaderWithStepsProps {
   subHeaderText?: string;
   subHeaderTextWidth?: number;
   currentStep: number;
+  stepsBackgroundColor?: ColorValue;
+  isUpcomingBackgroundColor?: ColorValue;
+
   onGoBack?: (() => void) | false;
   onSearchClick?: (() => void) | false;
-  onMenuOptionClick?: (() => void) | false;
+  onPlusIconPress?: (() => void) | false;
 }
 
 const steps = [
@@ -34,12 +37,22 @@ export const HeaderWithSteps: React.FC<HeaderWithStepsProps> = ({
   truncateText = true,
   subHeaderText = '',
   subHeaderTextWidth,
+  stepsBackgroundColor = colors['lightTheme'].white,
+  isUpcomingBackgroundColor = colors['lightTheme'].white,
+
   onGoBack,
   onCrossPress,
   onSearchClick,
-  onMenuOptionClick,
+  onPlusIconPress,
 }) => {
   const insets = useSafeAreaInsets();
+  const scrollViewRef = useRef<ScrollView>(null);
+
+  useEffect(() => {
+    if (currentStep >= 4) {
+      scrollViewRef.current?.scrollToEnd({ animated: true });
+    }
+  }, [currentStep]);
 
   return (
     <View
@@ -52,7 +65,7 @@ export const HeaderWithSteps: React.FC<HeaderWithStepsProps> = ({
         style={[
           globalStyles.flexRowAlCenterJcSpaceBetn,
           globalStyles.pH12,
-          globalStyles.pV20,
+          !!subHeaderText ? globalStyles.pV18 : globalStyles.pV22,
         ]}
       >
         <View style={[globalStyles.flexRowAlCenter, globalStyles.gap12]}>
@@ -102,7 +115,6 @@ export const HeaderWithSteps: React.FC<HeaderWithStepsProps> = ({
                 globalStyles.ttHovesMedium12,
                 {
                   color: colors['lightTheme'].textSecondary,
-                  letterSpacing: -0.12,
                   maxWidth: subHeaderTextWidth || ACTUAL_WIDTH * 0.5,
                 },
               ]}
@@ -121,12 +133,12 @@ export const HeaderWithSteps: React.FC<HeaderWithStepsProps> = ({
               <SVGS.SearchIconBold />
             </TouchableOpacity>
           )}
-          {onMenuOptionClick && (
+          {onPlusIconPress && (
             <TouchableOpacity
               activeOpacity={0.7}
-              onPress={() => onMenuOptionClick?.()}
+              onPress={() => onPlusIconPress?.()}
             >
-              <SVGS.MenuList />
+              <SVGS.PlusIconBlack />
             </TouchableOpacity>
           )}
         </View>
@@ -135,9 +147,14 @@ export const HeaderWithSteps: React.FC<HeaderWithStepsProps> = ({
         style={[{ backgroundColor: colors['lightTheme'].grey50Opacity }]}
       />
       <ScrollView
+        ref={scrollViewRef}
         horizontal
         showsHorizontalScrollIndicator={false}
-        contentContainerStyle={[globalStyles.pV8, globalStyles.pH16]}
+        contentContainerStyle={[
+          globalStyles.pV8,
+          globalStyles.pH16,
+          { backgroundColor: stepsBackgroundColor },
+        ]}
       >
         {steps.map((item) => {
           const isCurrent = item.id === currentStep;
@@ -150,7 +167,7 @@ export const HeaderWithSteps: React.FC<HeaderWithStepsProps> = ({
                 <View
                   style={[
                     globalStyles.alCentJcCenter,
-                    globalStyles.borderWidth1plus,
+                    globalStyles.borderWidth1,
                     globalStyles.borderRd100,
                     globalStyles.WH20,
                     isCurrent && {
@@ -158,7 +175,7 @@ export const HeaderWithSteps: React.FC<HeaderWithStepsProps> = ({
                       borderColor: colors['lightTheme'].black,
                     },
                     isUpcoming && {
-                      backgroundColor: colors['lightTheme'].white,
+                      backgroundColor: isUpcomingBackgroundColor,
                       borderStyle: 'dashed',
                       borderColor: colors['lightTheme'].ashGray,
                     },

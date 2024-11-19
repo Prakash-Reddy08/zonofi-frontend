@@ -1,14 +1,13 @@
+import { useEffect, useState } from 'react';
 import { Alert, View } from 'react-native';
-import { BuyerToSellerStackNavProps } from '../../navigation';
 import {
-  Divider,
   Strings,
-  TopHeader,
   colors,
   globalStyles,
   ZONOAPPROUTES,
   AccessContactsComponent,
   ContactToCustomerListComponent,
+  HeaderWithSteps,
 } from '@zonofi/zono-app';
 import {
   RESULTS,
@@ -24,9 +23,9 @@ import {
   updatedBuyerSelectedIds,
   OrganizedContactsData,
 } from '@zonofi/seller-rtk-store';
-import Contacts from 'react-native-contacts';
-import { useEffect, useState } from 'react';
 import { isEmpty } from 'lodash';
+import Contacts from 'react-native-contacts';
+import { BuyerToSellerStackNavProps } from '../../navigation';
 
 export const ContactsToCustomerScreen: React.FC<
   BuyerToSellerStackNavProps<'ContactsToCustomerScreen'>
@@ -123,6 +122,8 @@ export const ContactsToCustomerScreen: React.FC<
     }
   };
 
+  const onSearchClick = () => {};
+
   return (
     <View
       style={[
@@ -134,15 +135,13 @@ export const ContactsToCustomerScreen: React.FC<
         },
       ]}
     >
-      <TopHeader
+      <HeaderWithSteps
         headerText={Strings.SElECT_CUSTOMER}
-        onGoBack={handleGoBack}
         subHeaderText={Strings.CREATE_CAMPAIGN}
+        currentStep={2}
+        onGoBack={handleGoBack}
+        onSearchClick={!isEmpty(contactsData) && onSearchClick}
       />
-      <Divider
-        style={[{ backgroundColor: colors['lightTheme'].grey50Opacity }]}
-      />
-
       {isEmpty(contactsData) ? (
         <AccessContactsComponent onContinuePress={onContinuePress} />
       ) : (
