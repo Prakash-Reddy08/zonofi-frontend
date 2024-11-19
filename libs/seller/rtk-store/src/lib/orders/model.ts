@@ -609,6 +609,7 @@ export interface LineData {
   discountType?: 'direct' | 'percent';
   lineDiscount?: LineDiscount;
   cfaId?: string;
+  assets?: Asset[];
 }
 
 export interface invoiceLineSummary {
@@ -1317,6 +1318,7 @@ export interface POLines {
   moqError?: boolean;
   updatedQty?: number;
   lineDiscount?: LineDiscount;
+  assets?: Asset[];
 }
 
 export interface ManualProductMappingRequest {

@@ -69,15 +69,15 @@ export const useCampaingScreen = () => {
 
   const kebabMenuOptions: KebabMenuCampaignProps = {
     options: [
-      {
-        text: 'Edit',
-        onClick: (campaignId) => {
-          navigate(
-            `${CFA_COMMERCE_APP_ROUTES.CAMPAIGN_DETAILS}?id=${campaignId}`
-          );
-        },
-        icon: SHARED_SVGS.EditPencilIcon,
-      },
+      // {
+      //   text: 'Edit',
+      //   onClick: (campaignId) => {
+      //     navigate(
+      //       `${CFA_COMMERCE_APP_ROUTES.CAMPAIGN_DETAILS}?id=${campaignId}`
+      //     );
+      //   },
+      //   icon: SHARED_SVGS.EditPencilIcon,
+      // },
       {
         text: 'Publish ',
         onClick: (campaignId) => {
