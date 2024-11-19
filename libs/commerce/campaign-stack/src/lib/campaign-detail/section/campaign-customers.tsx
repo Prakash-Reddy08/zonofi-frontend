@@ -157,8 +157,8 @@ export const CampaignCustomers: React.FC<CampaignCustomersProps> = ({
       />
       <AppliedSmartFilterView />
       {isLoading ? (
-        <div>
-          <TableSkeleton columnCount={5} />
+        <div style={{width: '100%'}}>
+          <TableSkeleton columnCount={7} />
         </div>
       ) : customerIds?.length === 0 || isError ? (
         <div
