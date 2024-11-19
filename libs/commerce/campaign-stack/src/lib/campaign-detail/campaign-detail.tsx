@@ -297,6 +297,7 @@ export const CampaignDetail = () => {
           productsdata?.getProductList();
           customersData?.getCustomerList();
           setOpenCampaignDrawer(false);
+          getCampaignDetails();
         }}
         actionType={actionType}
         setRecentAddedCustomerIds={setRecentAddedCustomerIds}
