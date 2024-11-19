@@ -30,6 +30,9 @@ interface InputItem {
   validationRules?: ValidationRule[];
   prefix?: string;
   keyboardType?: InputKeyboardType;
+  textInputheight?: number;
+  maxLength?: number;
+  requireCount?: boolean;
 }
 
 export const ProductEditForm: React.FC<ProductEditFormProps> = ({
@@ -58,12 +61,7 @@ export const ProductEditForm: React.FC<ProductEditFormProps> = ({
         label: 'Description',
         multiline: true,
         numberOfLines: 2,
-        validationRules: [valueRequired],
-      },
-      {
-        type: 'text',
-        key: 'sku',
-        label: 'SKU Code*',
+        textInputheight: 150,
         validationRules: [valueRequired],
       },
       {
@@ -73,6 +71,14 @@ export const ProductEditForm: React.FC<ProductEditFormProps> = ({
         prefix: '₹',
         keyboardType: InputKeyboardType.NUMBER,
         validationRules: [valueRequired],
+      },
+      {
+        type: 'text',
+        key: 'sku',
+        label: 'SKU Code*',
+        maxLength: 12,
+        validationRules: [valueRequired],
+        requireCount: true,
       },
       {
         type: 'text',
