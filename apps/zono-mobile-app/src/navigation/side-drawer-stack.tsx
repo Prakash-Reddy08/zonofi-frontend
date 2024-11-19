@@ -1,9 +1,12 @@
 import { createDrawerNavigator } from '@react-navigation/drawer';
 import {
+  dispatch,
   getUserData,
   getWorkspace,
   getWorkspaceId,
   store,
+  updateUnreadMessageCount,
+  upsertChannel,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import {
@@ -53,10 +56,24 @@ export const SideDrawerStack: React.FC = () => {
     }
   }, [pubnub, userId]);
 
-  useGetUnreadMessageCount(!isDistributor ? workspaceId : '');
-  useGetAllChannelsMetaData(
+  const { unreadMessages } = useGetUnreadMessageCount(
+    !isDistributor ? workspaceId : ''
+  );
+  const { channelMetadata } = useGetAllChannelsMetaData(
     isDistributor ? principalWorkspaceIds : workspaceId
   );
+
+  React.useEffect(() => {
+    for (const chId in unreadMessages) {
+      const channel = {
+        ...channelMetadata[chId],
+        unreadCount: unreadMessages[chId].count,
+      };
+      channelMetadata[chId] = channel;
+    }
+    dispatch(upsertChannel(channelMetadata));
+    dispatch(updateUnreadMessageCount(unreadMessages));
+  }, [channelMetadata, unreadMessages]);
 
   return (
     <Drawer.Navigator

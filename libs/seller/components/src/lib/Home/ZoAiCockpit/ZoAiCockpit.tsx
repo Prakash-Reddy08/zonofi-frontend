@@ -44,8 +44,8 @@ export const ZoAICockpit: React.FC<ZoAICockpitProps> = ({
     filtersOpen,
     setAppliedFiltersData,
   } = useZoAiCockpit({ selectedDate, compare });
- 
 
+ 
   return (
     <div className="zo-ai-cockpit-root">
       <div className="zo-ai-cockpit-header">
@@ -157,7 +157,13 @@ export const ZoAICockpit: React.FC<ZoAICockpitProps> = ({
                       ...globalStyles.font20,
                     }}
                   >
-                    {item?.kpi_value}
+                    {Math.abs(
+                      Math.round(
+                        (item?.kpi_value
+                          ? item?.kpi_value
+                          : 0 + Number.EPSILON) * 100
+                      ) / 100
+                    )}
                   </div>
                 )}
 

@@ -17,9 +17,15 @@ import {
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import { cloneDeep, isString, set as setDeep } from 'lodash';
-import { BaseObjectsEvent, MessageActionEvent } from 'pubnub';
+import {
+  BaseObjectsEvent,
+  MessageActionEvent,
+  PresenceEvent,
+  SignalEvent,
+  StatusEvent,
+} from 'pubnub';
 import { usePubNub } from 'pubnub-react';
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useMemo } from 'react';
 import {
   formatChannelMetaData,
   getPresignedUrl,
@@ -150,14 +156,7 @@ export const usePubnubListener = () => {
         console.error(e);
       }
     },
-    [
-      allChannnels,
-      currentChannel,
-      loggedInUserType,
-      pubnub,
-      setMessageDelivered,
-      unReadMessagesCount,
-    ]
+    [currentChannel, loggedInUserType, unReadMessagesCount]
   );
 
   const handleAction = useCallback(
@@ -204,52 +203,61 @@ export const usePubnubListener = () => {
     [unReadMessagesCount]
   );
 
-  // const handleSignalEvent = useCallback((signal: SignalEvent) => {}, []);
+  const handleSignalEvent = useCallback((signal: SignalEvent) => {}, []);
 
-  // const handlePresenceEvent = useCallback((event: PresenceEvent) => {}, []);
+  const handlePresenceEvent = useCallback((event: PresenceEvent) => {}, []);
 
-  const handleObjectsEvent = useCallback(
-    (event: BaseObjectsEvent) => {
-      try {
-        const { channel, message } = event;
-        const { data, type } = message;
-        if (type === 'channel') {
-          const channelMetadata = (data as any)?.['custom'] as ChannelMetaData;
-          const channelObj: Partial<ChannelDetails> = formatChannelMetaData(
-            channelMetadata,
-            loggedInUserType === 'distributor'
-          );
+  const handleObjectsEvent = useCallback((event: BaseObjectsEvent) => {
+    try {
+      const { channel, message } = event;
+      const { data, type } = message;
+      if (type === 'channel') {
+        const channelMetadata = (data as any)?.['custom'] as ChannelMetaData;
+        const channelObj: Partial<ChannelDetails> = formatChannelMetaData(
+          channelMetadata,
+          loggedInUserType === 'distributor'
+        );
 
-          dispatch(
-            upsertChannel({
-              [channel]: { ...channelObj, id: channel },
-            })
-          );
-        }
-      } catch (e) {
-        console.error(e);
+        dispatch(
+          upsertChannel({
+            [channel]: { ...channelObj, id: channel },
+          })
+        );
       }
-    },
-    [loggedInUserType]
+    } catch (e) {
+      console.error(e);
+    }
+  }, []);
+
+  const handleStatusEvent = useCallback((event: StatusEvent) => {}, []);
+
+  const listener = useMemo(
+    () => ({
+      message: (
+        m: Required<
+          Pick<
+            MessageEnvelope,
+            'channel' | 'message' | 'timetoken' | 'publisher'
+          >
+        >
+      ) => handleMessage(m),
+      messageAction: (m: MessageActionEvent) => handleAction(m),
+      presence: (e: PresenceEvent) => handlePresenceEvent(e),
+      objects: (e: BaseObjectsEvent) => handleObjectsEvent(e),
+      signal: (e: SignalEvent) => handleSignalEvent(e),
+      status: (e: StatusEvent) => handleStatusEvent(e),
+    }),
+    [
+      handleAction,
+      handleMessage,
+      handleObjectsEvent,
+      handlePresenceEvent,
+      handleSignalEvent,
+      handleStatusEvent,
+    ]
   );
 
-  // const handleStatusEvent = useCallback((event: StatusEvent) => {}, []);
-
-  const listenerRef = useRef({
-    message: (
-      m: Required<
-        Pick<MessageEnvelope, 'channel' | 'message' | 'timetoken' | 'publisher'>
-      >
-    ) => handleMessage(m),
-    messageAction: (m: MessageActionEvent) => handleAction(m),
-    objects: (e: BaseObjectsEvent) => handleObjectsEvent(e),
-    // presence: (e: PresenceEvent) => handlePresenceEvent(e),
-    // signal: (e: SignalEvent) => handleSignalEvent(e),
-    // status: (e: StatusEvent) => handleStatusEvent(e),
-  });
-
   useEffect(() => {
-    const listener = listenerRef?.current;
     if (pubnub)
       try {
         pubnub.addListener(listener);
@@ -262,5 +270,5 @@ export const usePubnubListener = () => {
         pubnub.removeListener(listener);
       }
     };
-  }, [pubnub]);
+  }, [pubnub, listener]);
 };
