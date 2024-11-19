@@ -202,25 +202,19 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
       formData.append('name', campaignData?.campaignName);
       formData.append('description', campaignData?.campaignDescription);
       formData.append('type', campaignData?.campaignType);
-      formData.append('imagesPreview', campaignData?.productView);
+      formData.append('imagePreview', campaignData?.productView);
     }
 
     //@ts-ignore
     formData.append('sendNow', publishedNow);
 
     if (campaignData?.customersIds && !_.isEmpty(campaignData?.customersIds)) {
-      campaignData?.assignedCustomerIds?.forEach((id) => {
-        formData.append('customerIds[]', id);
-      });
       campaignData.customersIds?.forEach((id) => {
         formData.append('customerIds[]', id);
       });
     }
 
     if (campaignData?.productsIds && !_.isEmpty(campaignData?.productsIds)) {
-      campaignData?.assignedProductIds?.forEach((id) => {
-        formData.append('productVariants[]', id);
-      });
       campaignData?.productsIds?.forEach((id) => {
         formData.append('productVariants[]', id);
       });

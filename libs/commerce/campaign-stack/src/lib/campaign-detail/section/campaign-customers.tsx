@@ -1,4 +1,4 @@
-import { CustomHeader } from '@zonofi/seller-design-system';
+import { AppliedSmartFilterView, CustomHeader } from '@zonofi/seller-design-system';
 import { GetString } from '@zonofi/zo-components';
 import React, { useState } from 'react';
 import { useCustomersList } from '../hooks/useCustomersList';
@@ -9,6 +9,12 @@ import {
   TableSkeleton,
   globalStyles,
 } from '@zonofi/shared';
+import {
+  CustomFilters,
+  CustomTextInputItems,
+  CustomListInputItems,
+  CustomFilterTypes,
+} from '@zonofi/seller-design-system';
 
 interface CampaignCustomersProps {
   setSelectedTab: React.Dispatch<React.SetStateAction<string>>;
@@ -32,6 +38,10 @@ interface CampaignCustomersProps {
   isLoading: boolean;
   isError: boolean;
   customerIds: string[];
+  textInputsItems: CustomTextInputItems[];
+  listInputItems: CustomListInputItems[];
+  filterTab: number;
+  setFilterTab: React.Dispatch<React.SetStateAction<number>>;
 }
 
 export const CampaignCustomers: React.FC<CampaignCustomersProps> = ({
@@ -53,6 +63,10 @@ export const CampaignCustomers: React.FC<CampaignCustomersProps> = ({
   isLoading,
   isError,
   customerIds,
+  listInputItems,
+  textInputsItems,
+  filterTab,
+  setFilterTab,
 }) => {
   const onSelectPage = (pageSize: number) => {
     setPageSize(pageSize);
@@ -100,7 +114,7 @@ export const CampaignCustomers: React.FC<CampaignCustomersProps> = ({
     <div className="customer-products-list">
       <CustomHeader
         left={['heading']}
-        right={['search', 'add', 'break', 'pagination']}
+        right={['search', 'other', 'add', 'break', 'pagination']}
         customHeading={customHeading()}
         customHeight={60}
         pagination={{
@@ -123,7 +137,25 @@ export const CampaignCustomers: React.FC<CampaignCustomersProps> = ({
           borderColor: '#32A7E8',
           placeholderText: 'Search by firm, contact name',
         }}
+        extraJSXElements={[
+          <CustomFilters
+            listInputItems={listInputItems}
+            textInputItems={textInputsItems}
+            filterTypes={
+              filterTab === 0
+                ? [CustomFilterTypes.LIST_INPUT]
+                : [CustomFilterTypes.SEARCH_INPUT]
+            }
+            tabs={{
+              tabItems: [{ tabName: 'Status' }, { tabName: 'Others' }],
+              selectedTab: filterTab,
+              tabButtonStyle: {},
+              setSelectedTab: setFilterTab,
+            }}
+          />,
+        ]}
       />
+      <AppliedSmartFilterView />
       {isLoading ? (
         <div>
           <TableSkeleton columnCount={5} />

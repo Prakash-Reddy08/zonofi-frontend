@@ -150,15 +150,13 @@ export const CampaignDetail = () => {
               primary={{
                 text: `${
                   selectedTab === 'Customers'
-                    ? customersData?.selectedIds?.every((x) =>
-                        customersData?.customerIds?.includes(x)
-                      )
-                      ? ' Delete'
-                      : ' Delete'
-                    : productsdata?.selectedIds?.every((x) =>
-                        productsdata?.productIds?.includes(x?.toString())
-                      )
-                    ? ' Delete'
+                    ? customersData?.selectedIds?.length ===
+                      customersData?.customerIds?.length
+                      ? 'Delete All'
+                      : 'Delete'
+                    : productsdata?.selectedIds?.length ===
+                      productsdata?.productIds?.length
+                    ? ' Delete All'
                     : ' Delete'
                 }`,
                 styles: { fontWeight: '600' },
@@ -167,15 +165,13 @@ export const CampaignDetail = () => {
                     open: true,
                     heading: `${
                       selectedTab === 'Customers'
-                        ? customersData?.selectedIds?.every((x) =>
-                            customersData?.customerIds?.includes(x)
-                          )
-                          ? `Delete ${selectedTab}`
+                        ? customersData?.selectedIds?.length ===
+                          customersData?.customerIds?.length
+                          ? `“All” Delete ${selectedTab}`
                           : `Delete ${selectedTab}`
-                        : productsdata?.selectedIds?.every((x) =>
-                            productsdata?.productIds?.includes(x?.toString())
-                          )
-                        ? `Delete ${selectedTab}`
+                        : productsdata?.selectedIds?.length ===
+                          productsdata?.productIds?.length
+                        ? `“All” Delete ${selectedTab}`
                         : `Delete ${selectedTab}`
                     }`,
                     description: `${
@@ -300,10 +296,6 @@ export const CampaignDetail = () => {
             />
           </div>
         }
-        primaryButton={{
-          text: 'View Campaign',
-          onPress: () => setSuccessModal(true),
-        }}
         cancelButton={{
           text: 'Close',
           onPress: () => setSuccessModal(false),

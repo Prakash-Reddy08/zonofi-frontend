@@ -22,10 +22,12 @@ interface Product {
   expiryDate?: string;
   minRemShelfLife?: any;
   condition?: string;
-  sortOrder?: any
+  sortOrder?: any;
   grossWeight?: any;
   netWeight?: any;
   volume?: any;
+  redirectUrl?: string;
+  MRP?: string;
 }
 interface DetailsTabProps {
   product: Product;
@@ -58,7 +60,7 @@ const DetailsTab: React.FC<DetailsTabProps> = ({
             </div>
             <div>
               <label>MRP</label>
-              <span>₹90</span>
+              <span>{product.MRP}</span>
             </div>
             <div>
               <label>Tax Category</label>

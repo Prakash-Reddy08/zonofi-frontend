@@ -112,6 +112,11 @@
   min-width: 300px;
   cursor: pointer;
   position: relative;
+
+  &-upload {
+    background-color: #dcf0fb80;
+    border: 2px dashed #99d3f3;
+  }
 }
 
 .erp-data-sync-type-active {

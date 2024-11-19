@@ -86,7 +86,7 @@ export const CampaignScreen: React.FC<{}> = () => {
           </div>
         </div>
       ),
-      target: item?.metric.target || '-',
+      target: item?.customers?.length || '-',
       sent: item?.metric.sent || '-',
       impressions: item?.metric?.impressions || '-',
       engaged: item?.metric?.engaged || '-',
@@ -105,7 +105,7 @@ export const CampaignScreen: React.FC<{}> = () => {
             alt=""
             src={
               item?.status === PublishStatus.PUBLISHED
-                ?  SHARED_SVGS.ResendIcon
+                ? SHARED_SVGS.ResendIcon
                 : SHARED_SVGS.RightBlue
             }
             width={'20px'}
