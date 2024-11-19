@@ -92,6 +92,7 @@
     "redux-thunk": "*",
     "redux": "*",
     "freerasp-react-native": "*",
-    "@react-native-camera-roll/camera-roll": "*"
+    "@react-native-camera-roll/camera-roll": "*",
+    "react-native-draggable-flatlist": "*"
   }
 }
