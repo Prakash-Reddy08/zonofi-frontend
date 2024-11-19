@@ -3,8 +3,9 @@ import React from 'react';
 import ProductHeader from './ProductHeader';
 import { SHARED_SVGS } from '@zonofi/shared';
 import './DetailsTab.scss';
+import { CategoryFilterItem } from '@zonofi/seller-rtk-store';
 
-interface Product {
+export interface Product {
   sku: string;
   name: string;
   packSize: string;
@@ -28,6 +29,7 @@ interface Product {
   volume?: any;
   redirectUrl?: string;
   MRP?: string;
+  categories?: CategoryFilterItem[];
 }
 interface DetailsTabProps {
   product: Product;

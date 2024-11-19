@@ -498,7 +498,7 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
               }}
             >
               <Upload size={16} />
-              Add Media
+              Add Image
             </button>
 
             {showAddMediaMenu && (
