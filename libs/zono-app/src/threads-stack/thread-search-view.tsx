@@ -62,7 +62,7 @@ export const ThreadSearchView: React.FC<ThreadSearchViewProps> = ({
   };
 
   React.useEffect(() => {
-    if (searchKey.length) {
+    if (searchKey?.length) {
       fetchSearchThreads({
         searchKey,
         sellerWorkspaceId: workspaceId,
@@ -71,7 +71,7 @@ export const ThreadSearchView: React.FC<ThreadSearchViewProps> = ({
   }, [searchKey]);
 
   const customerThreadsCount =
-    searchThreadsRes.data?.customerThread.length || 0;
+    searchThreadsRes.data?.customerThread?.length || 0;
   const threadsCount = searchThreadsRes.data?.threads.length || 0;
   const membersCount = searchThreadsRes.data?.members.length || 0;
   const sellerWorkspaceId =
@@ -168,7 +168,7 @@ export const ThreadSearchView: React.FC<ThreadSearchViewProps> = ({
       descText: thread?.channelName || '-',
       onPress: () => thread.id && routeToConversationScreen(thread.id),
       isloading: loader && loadingUserId === thread?.id,
-    }));
+    })) || [];
 
   const memberSearch: ThreadDetailItemProps[] =
     searchThreadsRes.data?.members?.map((thread) => ({
@@ -183,9 +183,9 @@ export const ThreadSearchView: React.FC<ThreadSearchViewProps> = ({
         />
       ),
       descText: thread?.firstName || '-',
-      onPress: () => onCreateThread(thread?.teamMemberId),
+      onPress: () => onCreateThread(String(thread?.teamMemberId)),
       isloading: loader && loadingUserId === thread?.teamMemberId,
-    }));
+    })) || [];
 
   const searchListData: ThreadSectionProps[] =
     [

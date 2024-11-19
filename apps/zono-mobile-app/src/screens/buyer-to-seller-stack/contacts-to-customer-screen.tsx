@@ -22,6 +22,8 @@ import {
   AllContactsData,
   updatedBuyerSelectedIds,
   OrganizedContactsData,
+  useAppSelector,
+  getSearchKey,
 } from '@zonofi/seller-rtk-store';
 import { isEmpty } from 'lodash';
 import Contacts from 'react-native-contacts';
@@ -31,7 +33,11 @@ export const ContactsToCustomerScreen: React.FC<
   BuyerToSellerStackNavProps<'ContactsToCustomerScreen'>
 > = ({ navigation }) => {
   const [contactsData, setContactsData] = useState<OrganizedContactsData[]>([]);
+  const [filteredContacts, setFilteredContacts] = useState<
+    OrganizedContactsData[]
+  >([]);
   const [showSearch, setShowSearch] = useState<boolean>(false);
+  const searchKey = useAppSelector(getSearchKey);
 
   const handleGoBack = () => {
     //@ts-ignore
@@ -100,6 +106,7 @@ export const ContactsToCustomerScreen: React.FC<
           );
           const organizedData = organizeContacts(allContactsData);
           setContactsData(organizedData);
+          setFilteredContacts(organizedData);
         })
         .catch((err: any) => {
           dispatch(
@@ -123,6 +130,24 @@ export const ContactsToCustomerScreen: React.FC<
     }
   };
 
+  useEffect(() => {
+    if (searchKey) {
+      const filtered = contactsData
+        .map((section) => ({
+          ...section,
+          data: section.data.filter((contact) =>
+            contact.customerDetails.name
+              .toLowerCase()
+              .includes(searchKey.toLowerCase())
+          ),
+        }))
+        .filter((section) => section.data.length > 0);
+      setFilteredContacts(filtered);
+    } else {
+      setFilteredContacts(contactsData);
+    }
+  }, [searchKey, contactsData]);
+
   const onSearchClick = () => {
     setShowSearch(!showSearch);
   };
@@ -132,7 +157,7 @@ export const ContactsToCustomerScreen: React.FC<
       style={[
         globalStyles.flex1,
         {
-          backgroundColor: isEmpty(contactsData)
+          backgroundColor: isEmpty(filteredContacts)
             ? colors['lightTheme'].white
             : colors['lightTheme'].background,
         },
@@ -143,16 +168,18 @@ export const ContactsToCustomerScreen: React.FC<
         subHeaderText={Strings.CREATE_CAMPAIGN}
         currentStep={2}
         onGoBack={handleGoBack}
-        onSearchClick={!isEmpty(contactsData) && !showSearch && onSearchClick}
+        onSearchClick={
+          !isEmpty(filteredContacts) && !showSearch && onSearchClick
+        }
         searchPlaceHolder={'Search Customers'}
         showSearchBar={showSearch}
         onRemoveSearch={showSearch && onSearchClick}
       />
-      {isEmpty(contactsData) ? (
+      {isEmpty(filteredContacts) ? (
         <AccessContactsComponent onContinuePress={onContinuePress} />
       ) : (
         <ContactToCustomerListComponent
-          AllContactsToCustomerData={contactsData}
+          AllContactsToCustomerData={filteredContacts}
         />
       )}
     </View>
