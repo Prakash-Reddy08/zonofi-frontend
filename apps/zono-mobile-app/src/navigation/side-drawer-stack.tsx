@@ -56,24 +56,10 @@ export const SideDrawerStack: React.FC = () => {
     }
   }, [pubnub, userId]);
 
-  const { unreadMessages } = useGetUnreadMessageCount(
-    !isDistributor ? workspaceId : ''
-  );
-  const { channelMetadata } = useGetAllChannelsMetaData(
+  useGetUnreadMessageCount(!isDistributor ? workspaceId : '');
+  useGetAllChannelsMetaData(
     isDistributor ? principalWorkspaceIds : workspaceId
   );
-
-  React.useEffect(() => {
-    for (const chId in unreadMessages) {
-      const channel = {
-        ...channelMetadata[chId],
-        unreadCount: unreadMessages[chId].count,
-      };
-      channelMetadata[chId] = channel;
-    }
-    dispatch(upsertChannel(channelMetadata));
-    dispatch(updateUnreadMessageCount(unreadMessages));
-  }, [channelMetadata, unreadMessages]);
 
   return (
     <Drawer.Navigator
