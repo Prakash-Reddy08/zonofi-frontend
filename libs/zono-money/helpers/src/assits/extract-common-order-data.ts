@@ -88,6 +88,7 @@ export const extractDataFromOrder = (
       lineTax,
       linePrice,
       adjustedPrice,
+      productImage: productVariant?.assetUrl,
     };
   });
 
@@ -192,6 +193,7 @@ export const extractDataFromPO = (data: PoOrderDetailsResponse): OrderData => {
       lineTax,
       linePrice,
       adjustedPrice,
+      productImage: productVariant?.assetUrl,
     };
   });
 
@@ -249,7 +251,9 @@ export const extractDataFromPOForManual = (
       taxCategory,
       linePrice,
       promotionId,
+      assetUrl,
     } = line || {};
+
     return {
       sequence: '',
       skuCode: product?.sku || '-',
@@ -279,6 +283,7 @@ export const extractDataFromPOForManual = (
       lineTax: 0,
       linePrice,
       adjustedPrice: 0,
+      productImage: assetUrl,
     };
   });
 

@@ -528,7 +528,9 @@ export const OrderDetailsScreen: React.FC = () => {
   if (
     fetchOrderResponse?.isLoading ||
     fetchPoFileResponse?.isLoading ||
-    getPoDetailsWithIdAPIResponse?.isLoading
+    getPoDetailsWithIdAPIResponse?.isLoading ||
+    getConfigAPIResponse?.isFetching ||
+    getConfigAPIResponse?.isLoading
   ) {
     return (
       <div
