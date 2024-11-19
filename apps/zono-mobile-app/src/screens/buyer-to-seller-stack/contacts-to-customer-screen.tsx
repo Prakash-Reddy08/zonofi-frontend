@@ -31,6 +31,7 @@ export const ContactsToCustomerScreen: React.FC<
   BuyerToSellerStackNavProps<'ContactsToCustomerScreen'>
 > = ({ navigation }) => {
   const [contactsData, setContactsData] = useState<OrganizedContactsData[]>([]);
+  const [showSearch, setShowSearch] = useState<boolean>(false);
 
   const handleGoBack = () => {
     //@ts-ignore
@@ -122,7 +123,9 @@ export const ContactsToCustomerScreen: React.FC<
     }
   };
 
-  const onSearchClick = () => {};
+  const onSearchClick = () => {
+    setShowSearch(!showSearch);
+  };
 
   return (
     <View
@@ -140,7 +143,10 @@ export const ContactsToCustomerScreen: React.FC<
         subHeaderText={Strings.CREATE_CAMPAIGN}
         currentStep={2}
         onGoBack={handleGoBack}
-        onSearchClick={!isEmpty(contactsData) && onSearchClick}
+        onSearchClick={!isEmpty(contactsData) && !showSearch && onSearchClick}
+        searchPlaceHolder={'Search Customers'}
+        showSearchBar={showSearch}
+        onRemoveSearch={showSearch && onSearchClick}
       />
       {isEmpty(contactsData) ? (
         <AccessContactsComponent onContinuePress={onContinuePress} />

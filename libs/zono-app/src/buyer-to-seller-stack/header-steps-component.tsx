@@ -1,11 +1,11 @@
 import React, { useEffect, useRef } from 'react';
 import { ColorValue, ScrollView, TouchableOpacity, View } from 'react-native';
 import { SVGS } from '../assets';
-import { Divider, Text } from '../common';
 import { colors, globalStyles } from '../styles';
 import { getFormattedName } from '../helpers';
 import { ACTUAL_WIDTH } from '../constants';
 import { titleTruncate } from '@zonofi/common';
+import { AnimatedSearchBar, Divider, Text } from '../common';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 interface HeaderWithStepsProps {
@@ -17,9 +17,13 @@ interface HeaderWithStepsProps {
   currentStep: number;
   stepsBackgroundColor?: ColorValue;
   isUpcomingBackgroundColor?: ColorValue;
+  searchPlaceHolder?: string;
+  showSearchBar?: boolean;
+  autoFocus?: boolean;
 
   onGoBack?: (() => void) | false;
   onSearchClick?: (() => void) | false;
+  onRemoveSearch?: (() => void) | false;
   onPlusIconPress?: (() => void) | false;
 }
 
@@ -39,9 +43,13 @@ export const HeaderWithSteps: React.FC<HeaderWithStepsProps> = ({
   subHeaderTextWidth,
   stepsBackgroundColor = colors['lightTheme'].white,
   isUpcomingBackgroundColor = colors['lightTheme'].white,
+  searchPlaceHolder = '',
+  showSearchBar = false,
+  autoFocus = false,
 
   onGoBack,
   onCrossPress,
+  onRemoveSearch,
   onSearchClick,
   onPlusIconPress,
 }) => {
@@ -133,6 +141,17 @@ export const HeaderWithSteps: React.FC<HeaderWithStepsProps> = ({
               <SVGS.SearchIconBold />
             </TouchableOpacity>
           )}
+          {onRemoveSearch && (
+            <TouchableOpacity
+              activeOpacity={0.7}
+              onPress={() => {
+                onRemoveSearch?.();
+              }}
+              hitSlop={globalStyles.hitSlopStyle}
+            >
+              <SVGS.CrossBlack />
+            </TouchableOpacity>
+          )}
           {onPlusIconPress && (
             <TouchableOpacity
               activeOpacity={0.7}
@@ -143,6 +162,26 @@ export const HeaderWithSteps: React.FC<HeaderWithStepsProps> = ({
           )}
         </View>
       </View>
+      {showSearchBar && (
+        <View style={[globalStyles.mTMinus16]}>
+          <AnimatedSearchBar
+            placeholder={searchPlaceHolder}
+            hideCancel
+            showSearchIcon
+            iconColor={colors['lightTheme'].secondaryBlack}
+            placeholderTextColor={colors['lightTheme'].textSecondary}
+            placeHolderStyle={[
+              globalStyles.ttHovesRegular16,
+              globalStyles.pH10,
+              globalStyles.height40,
+              globalStyles.pV0,
+            ]}
+            ICON_SIZE={16}
+            autoFocus={autoFocus}
+          />
+        </View>
+      )}
+
       <Divider
         style={[{ backgroundColor: colors['lightTheme'].grey50Opacity }]}
       />

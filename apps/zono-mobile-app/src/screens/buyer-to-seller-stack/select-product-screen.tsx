@@ -40,6 +40,8 @@ export const SelectProductScreen: React.FC<
         onGoBack={handleGoBack}
         currentStep={4}
         onPlusIconPress={onPlusIconPress}
+        searchPlaceHolder={Strings.SEARCH_PRODUCTS}
+        showSearchBar
       />
       <SelectProductListComponent
         onAddAndReviewProductPress={onAddAndReviewProductPress}
