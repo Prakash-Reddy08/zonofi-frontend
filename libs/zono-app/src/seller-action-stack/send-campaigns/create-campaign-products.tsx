@@ -10,12 +10,12 @@ import { isEmpty } from 'lodash';
 
 interface CreateCompaignProductsProps {
   onAddProducts: () => void;
-  showLoader?: boolean;
+  showBottomSpace?: boolean;
 }
 
 export const CreateCompaignProducts: React.FC<CreateCompaignProductsProps> = ({
   onAddProducts = () => {},
-  showLoader = false,
+  showBottomSpace=true,
 }) => {
   const campaignProducts = useAppSelector(getCampaignsProduct);
 
@@ -94,6 +94,7 @@ export const CreateCompaignProducts: React.FC<CreateCompaignProductsProps> = ({
                 topSpace={false}
                 requireBorder={false}
                 isLast={index === campaignProducts.length - 1}
+                showBottomSpace={showBottomSpace}
               />
             )}
             showsVerticalScrollIndicator={false}

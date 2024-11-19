@@ -22,6 +22,54 @@ export enum CampaignMessageStatus {
   SYSTEM_ERROR = 'SYSTEM_ERROR',
   NUMBER_ERROR = 'NUMBER_ERROR',
 }
+
+export enum CampaignMessageEnum {
+  MESSAGE_SENT = 'MESSAGE_SENT',
+  MESSAGE_DELIVERED = 'MESSAGE_DELIVERED',
+  MESSAGE_SEEN = 'MESSAGE_SEEN',
+  SYSTEM_ERROR = 'SYSTEM_ERROR',
+  NUMBER_ERROR = 'NUMBER_ERROR',
+  SETUP_ERROR = 'SETUP_ERROR',
+  RATE_LIMIT_HIT = 'RATE_LIMIT_HIT',
+  SPAM_RATE_LIMIT_HIT = 'SPAM_RATE_LIMIT_HIT',
+  TOO_MANY_REQUEST = 'TOO_MANY_REQUEST',
+  INVALID_REQUEST = 'INVALID_REQUEST',
+  UNKNOWN_ERROR = 'UNKNOWN_ERROR',
+  INVALID_RECIPIENT = 'INVALID_RECIPIENT',
+  INCAPABLE_RECIPIENT = 'INCAPABLE_RECIPIENT',
+  RECIPIENT_BLOCKED = 'RECIPIENT_BLOCKED',
+  UNSUPPORTED_MESSAGE = 'UNSUPPORTED_MESSAGE',
+  MEDIA_DOWNLOAD_ERROR = 'MEDIA_DOWNLOAD_ERROR',
+  MEDIA_UPLOAD_ERROR = 'MEDIA_UPLOAD_ERROR',
+  REENGAGEMENT_ERROR = 'REENGAGEMENT_ERROR',
+  INVALID_PARAM = 'INVALID_PARAM',
+  MISSING_PARAM = 'MISSING_PARAM',
+  INVALID_PARAM_VALUE = 'INVALID_PARAM_VALUE',
+  TEMPLATE_ERROR = 'TEMPLATE_ERROR',
+  TEMPLATE_PARAM_ERROR = 'TEMPLATE_PARAM_ERROR',
+  TEMPLATE_NOT_FOUND = 'TEMPLATE_NOT_FOUND',
+  TEMPLATE_TEXT_TOO_LONG = 'TEMPLATE_TEXT_TOO_LONG',
+  INVALID_TEMPLATE_NAMESPA = 'INVALID_TEMPLATE_NAMESPACE',
+  MESSAGE_PENDING_TOO_LONG = 'MESSAGE_PENDING_TOO_LONG',
+  MESSAGE_EXPIRED = 'MESSAGE_EXPIRED',
+  MESSAGE_TOO_LONG = 'MESSAGE_TOO_LONG',
+  WEBHOOK_ERROR = 'WEBHOOK_ERROR',
+  SECTION_COUNT_ERROR = 'SECTION_COUNT_ERROR',
+  ROWS_COUNT_ERROR = 'ROWS_COUNT_ERROR',
+  PRODUCT_COUNT_ERROR = 'PRODUCT_COUNT_ERROR',
+  CATALOGUE_NOT_FOUND = 'CATALOGUE_NOT_FOUND',
+  CATALOGUE_NOT_LINKED = 'CATALOGUE_NOT_LINKED',
+  MISSING_PRODUCT = 'MISSING_PRODUCT',
+  PRODUCT_NOT_FOUND = 'PRODUCT_NOT_FOUND',
+  PRODUCT_COMPLIANCE_ERROR = 'PRODUCT_COMPLIANCE_ERROR',
+  INVALID_HEADER = 'INVALID_HEADER',
+  MISSING_COMPLIANCE = 'MISSING_COMPLIANCE',
+  CHAR_POLICY_VIOLATION = 'CHAR_POLICY_VIOLATION',
+  RESTRICTED_BY_META = 'RESTRICTED_BY_META',
+  engaged = 'engaged',
+  ordered = 'ordered',
+}
+
 export interface CreateCampaignRequest {
   workspaceId: string;
   sellerWorkspaceId: string;
@@ -241,6 +289,15 @@ export interface CampaignDetails {
   };
 }
 
+interface MetricDataItem {
+  dateTime: string;
+  description: string;
+}
+
+
+
+export type MetricData = Record<CampaignMessageEnum, MetricDataItem>
+
 export interface CampaignDetailsResponse {
   statusCode: number;
   message: string;
@@ -261,14 +318,8 @@ export interface CampaignCustomer {
   firstName: string;
   customerCode: string;
   totalReturn: number;
-  metric: {
-    sent: boolean;
-    engaged: boolean;
-    impression: boolean;
-    ordered: boolean;
-  };
+  metric: MetricData;
 }
-
 export interface CampaignCustomersData {
   customers: CampaignCustomer[];
   endRecord: number;
@@ -374,6 +425,8 @@ export interface CampaignDetailsV2Response {
 
 export interface CampaignDetailsV2Data {
   campaignName: string;
+  description?: string;
+  source?: string;
   type: string;
   createdDate: string;
   id: string;
@@ -497,5 +550,19 @@ export interface CampaignDetailsV2Request {
     customerId?: string;
     sellerWorkspaceId: string;
     includeProducts: boolean;
+  };
+}
+
+export interface SendCampaignInterface {
+  id: string;
+  name: string;
+  description: string;
+  type: string;
+  sellerName: string;
+  assetUrl: string;
+  products: {
+    translations: { name: string }[];
+    productVariantPrices: { price: number }[];
+    productVariantAttribute: { minOrderQty: number };
   };
 }

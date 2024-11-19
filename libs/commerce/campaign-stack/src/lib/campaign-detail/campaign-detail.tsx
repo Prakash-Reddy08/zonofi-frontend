@@ -60,8 +60,8 @@ export const CampaignDetail = () => {
 
   React.useEffect(() => {
     if (
-      customersData?.removeCustomerFromCampaignResponse?.isSuccess ||
-      productsdata?.removeProductFromCampaignResponse?.isSuccess
+      customersData?.isSuccess ||
+      productsdata?.isSuccess
     ) {
       setRemovalSuccess(true);
       setTimeout(() => {
@@ -69,8 +69,8 @@ export const CampaignDetail = () => {
       }, 3000);
     }
   }, [
-    customersData?.removeCustomerFromCampaignResponse?.isSuccess,
-    productsdata?.removeProductFromCampaignResponse?.isSuccess,
+    customersData?.isSuccess,
+    productsdata?.isSuccess
   ]);
 
   const handleRefresh = () => {
@@ -297,6 +297,7 @@ export const CampaignDetail = () => {
           productsdata?.getProductList();
           customersData?.getCustomerList();
           setOpenCampaignDrawer(false);
+          getCampaignDetails();
         }}
         actionType={actionType}
         setRecentAddedCustomerIds={setRecentAddedCustomerIds}

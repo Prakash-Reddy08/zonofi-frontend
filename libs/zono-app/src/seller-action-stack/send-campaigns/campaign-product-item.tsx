@@ -19,6 +19,7 @@ type CampaignProductItemProps = {
   topSpace?: boolean;
   requireBorder?: boolean;
   isLast?: boolean;
+  showBottomSpace?: boolean;
 };
 
 export const CampaignProductItem: React.FC<CampaignProductItemProps> = ({
@@ -29,6 +30,7 @@ export const CampaignProductItem: React.FC<CampaignProductItemProps> = ({
   topSpace = true,
   requireBorder = true,
   isLast = false,
+  showBottomSpace = true,
 }) => {
   const selectedIds = useAppSelector(getSelectedIds);
   const isSelected = selectedIds?.some(
@@ -38,7 +40,7 @@ export const CampaignProductItem: React.FC<CampaignProductItemProps> = ({
   return (
     <TouchableOpacity
       activeOpacity={0.8}
-      onPress={() => onCampaignProductPress(Number(item?.productVariantId))}
+      onPress={() => onCampaignProductPress?.(Number(item?.productVariantId))}
       disabled={isDisable}
     >
       <View
@@ -47,7 +49,7 @@ export const CampaignProductItem: React.FC<CampaignProductItemProps> = ({
           globalStyles.p14,
           requireBorder && globalStyles.borderRd12,
           isLast && globalStyles.borderRdBottom12,
-          topSpace && globalStyles.mT10,
+          !isLast && showBottomSpace && globalStyles.mB10,
           { backgroundColor: colors['lightTheme'].white },
         ]}
       >
@@ -83,10 +85,13 @@ export const CampaignProductItem: React.FC<CampaignProductItemProps> = ({
           <Text
             style={[
               globalStyles.ttHovesMedium16,
-              { color: colors['lightTheme'].secondaryBlack },
+              {
+                color: colors['lightTheme'].secondaryBlack,
+                width: ACTUAL_WIDTH * 0.75,
+              },
             ]}
           >
-            {item.shortDescription}
+            {item?.name}
           </Text>
           <View
             style={[
