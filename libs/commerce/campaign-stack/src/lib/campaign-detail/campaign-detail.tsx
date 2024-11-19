@@ -5,7 +5,7 @@ import { CampaignInformation } from './views/campaign-details-info';
 
 import { useCampaignDetail } from './hooks/useCampaignDetail';
 import { CreateCampaignDrawer } from '../create-campaigns-drawer/CreateCampaignsDrawer';
-import { CampaignActionType } from '@zonofi/seller-rtk-store';
+import { CampaignActionType, PublishStatus } from '@zonofi/seller-rtk-store';
 import { CampaignAnalytics } from './section/campaign-analytics';
 import { CampaignCustomers } from './section/campaign-customers';
 import { CampaignProducts } from './section/campaign-products';
@@ -248,7 +248,8 @@ export const CampaignDetail = () => {
                 ),
               }}
               secondary={
-                selectedTab === 'Customers'
+                selectedTab === 'Customers' &&
+                campaginDetails?.data?.status !== PublishStatus.NOT_PUBLISHED
                   ? {
                       text: 'Publish',
                       onClick: () => {
