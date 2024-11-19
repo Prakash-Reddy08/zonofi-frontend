@@ -30,6 +30,8 @@
   flex-direction: column;
   justify-content: space-between;
   .custom-filters-top-container {
+    display:'flex';
+     flex-direction: column;
     .custom-filters-popup-header-container {
         display: flex;
         flex-direction: row;

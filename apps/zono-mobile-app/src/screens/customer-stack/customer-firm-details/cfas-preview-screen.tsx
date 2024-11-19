@@ -34,17 +34,13 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { isEmpty, isNull, isUndefined } from 'lodash';
 import moment from 'moment';
-
-interface CustomerCFAsPreviewScreenProps {
-  navigation: any;
-  route: any;
-}
+import { CustomerStackNavProps } from '../../../navigation';
 
 export const CustomerCFAsPreviewScreen: React.FC<
-  CustomerCFAsPreviewScreenProps
+  CustomerStackNavProps<'CustomerCFAsPreviewScreen'>
 > = ({ navigation, route }) => {
   //@ts-ignore
-  const { data } = route.params;
+  const { data } = route.params ?? {};
   const [allCFAsDivisionData, setAllCFAsDivisionData] = useState<Location[]>(
     []
   );

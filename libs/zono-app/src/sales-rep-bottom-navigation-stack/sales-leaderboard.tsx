@@ -10,7 +10,7 @@ import { StyleProp, TouchableOpacity, View, ViewStyle } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import { SVGS } from '../assets';
-import { Avatar, Text } from '../common';
+import { Avatar, EmptyStateView, Text } from '../common';
 import {
   ACTUAL_HEIGHT,
   ACTUAL_WIDTH,
@@ -110,6 +110,18 @@ export const SalesLeaderBoard: React.FC<Props> = ({ dateRange, isRefetch }) => {
                 width={ACTUAL_WIDTH * 0.8}
                 visible={false}
                 shimmerStyle={{ marginVertical: 10, borderRadius: 12 }}
+              />
+            ) : !filteredData.length ? (
+              <EmptyStateView
+                headerText={Strings.NO_DATA_FOUND.slice(0, -1)}
+                isIcon={false}
+                containerStyle={[
+                  globalStyles.alCentJcCenter,
+                  {
+                    backgroundColor: colors['lightTheme'].frenchPassBlue,
+                  },
+                ]}
+                headerStyle={[globalStyles.alCentJcCenter, {}]}
               />
             ) : (
               filteredData?.slice(0, 3).map((data, index) => (
