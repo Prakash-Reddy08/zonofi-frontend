@@ -40,7 +40,7 @@ export const CustomerCFAsPreviewScreen: React.FC<
   CustomerStackNavProps<'CustomerCFAsPreviewScreen'>
 > = ({ navigation, route }) => {
   //@ts-ignore
-  const { data, isFromAddProduct } = route.params ?? {};
+  const { data } = route.params ?? {};
   const [allCFAsDivisionData, setAllCFAsDivisionData] = useState<Location[]>(
     []
   );
@@ -106,14 +106,6 @@ export const CustomerCFAsPreviewScreen: React.FC<
 
   const onAddCFAsPress = () => {
     setIsLoading(true);
-
-    if (isFromAddProduct) {
-      // @ts-ignore
-      navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
-        screen: ZONOAPPROUTES.ADD_PRODUCT_SCREEN,
-      });
-      return;
-    }
     const newCfaData = selectedCfaDivisions.map((cfa) => ({
       cfaCode: cfa.fulfillmentLocationCode,
       divisionCodes: cfa.division
@@ -205,16 +197,9 @@ export const CustomerCFAsPreviewScreen: React.FC<
     }
 
     dispatch(updateAllSelectedItem({}));
-    if (isFromAddProduct) {
-      // @ts-ignore
-      navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
-        screen: ZONOAPPROUTES.ADD_PRODUCT_SCREEN,
-      });
-    } else {
-      navigation.navigate(ZONOAPPROUTES.CUSTOMER_FIRM_DETAILS_SCREEN, {
-        initialPage: 2,
-      });
-    }
+    navigation.navigate(ZONOAPPROUTES.CUSTOMER_FIRM_DETAILS_SCREEN, {
+      initialPage: 2,
+    });
   };
 
   return (
