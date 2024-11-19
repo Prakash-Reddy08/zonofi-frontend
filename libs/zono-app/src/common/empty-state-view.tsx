@@ -1,20 +1,39 @@
-import { View } from 'react-native';
+import {
+  StyleProp,
+  TextStyle,
+  TouchableOpacity,
+  View,
+  ViewStyle,
+} from 'react-native';
 import { colors, globalStyles } from '../styles';
 import React from 'react';
 import { Text } from './text';
+import { Strings } from '../constants';
 
 interface EmptyStateProps {
   headerText: string;
-  icon: React.ReactNode;
+  icon?: React.ReactNode;
+  isIcon?: boolean;
   subHeaderText?: string;
   backGroundColor?: string;
+  isShowButton?: boolean;
+  onButtonPress?: () => void;
+  subHeaderStyle?: StyleProp<TextStyle>;
+  headerStyle?: StyleProp<TextStyle>;
+  containerStyle?: StyleProp<ViewStyle>;
 }
 
 export const EmptyStateView: React.FC<EmptyStateProps> = ({
   headerText,
   icon,
+  isIcon = true,
   subHeaderText,
   backGroundColor,
+  isShowButton = false,
+  onButtonPress,
+  headerStyle,
+  subHeaderStyle,
+  containerStyle,
 }) => {
   return (
     <View
@@ -27,14 +46,16 @@ export const EmptyStateView: React.FC<EmptyStateProps> = ({
         {
           backgroundColor: backGroundColor ?? colors['lightTheme'].background,
         },
+        containerStyle,
       ]}
     >
-      <View style={[globalStyles.pV16]}>{icon}</View>
+      {isIcon && <View style={[globalStyles.pV16]}>{icon}</View>}
       <Text
         style={[
           globalStyles.ttHovesDemiBold16,
           globalStyles.textAlignCenter,
           { color: colors['lightTheme'].textPrimary },
+          headerStyle,
         ]}
       >
         {headerText}
@@ -46,10 +67,39 @@ export const EmptyStateView: React.FC<EmptyStateProps> = ({
             globalStyles.textAlignCenter,
             globalStyles.pV8,
             { color: colors['lightTheme'].textSecondary },
+            subHeaderStyle,
           ]}
         >
           {subHeaderText}
         </Text>
+      )}
+      {isShowButton && (
+        <TouchableOpacity
+          activeOpacity={0.7}
+          style={[
+            globalStyles.pH28,
+            globalStyles.pV14,
+            globalStyles.borderRd12,
+            globalStyles.mT24,
+            {
+              backgroundColor: colors['lightTheme'].black,
+            },
+          ]}
+          onPress={() => {
+            onButtonPress?.();
+          }}
+        >
+          <Text
+            style={[
+              globalStyles.ttHovesDemiBold16,
+              {
+                color: colors['lightTheme'].white,
+              },
+            ]}
+          >
+            {Strings.ADD_PRODUCTS.slice(0, -1)}
+          </Text>
+        </TouchableOpacity>
       )}
     </View>
   );
