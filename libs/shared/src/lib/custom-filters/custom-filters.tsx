@@ -316,6 +316,7 @@ export const CustomFilters: React.FC<CustomFiltersProps> = ({
                       padding: 5,
                       flexDirection: 'row',
                       display: 'flex',
+                      height: 30,
                     }}
                   >
                     <img
