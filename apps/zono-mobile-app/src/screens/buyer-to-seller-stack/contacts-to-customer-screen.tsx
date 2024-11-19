@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Alert, View } from 'react-native';
 import {
   Strings,
@@ -33,9 +33,6 @@ export const ContactsToCustomerScreen: React.FC<
   BuyerToSellerStackNavProps<'ContactsToCustomerScreen'>
 > = ({ navigation }) => {
   const [contactsData, setContactsData] = useState<OrganizedContactsData[]>([]);
-  const [filteredContacts, setFilteredContacts] = useState<
-    OrganizedContactsData[]
-  >([]);
   const [showSearch, setShowSearch] = useState<boolean>(false);
   const searchKey = useAppSelector(getSearchKey);
 
@@ -65,19 +62,16 @@ export const ContactsToCustomerScreen: React.FC<
       sections[sectionKey].push(contact);
     });
 
-    const result = Object.keys(sections)
+    return Object.keys(sections)
       .sort((a, b) => (a === '#' ? -1 : b === '#' ? 1 : a.localeCompare(b)))
       .map((title) => ({
         title,
         data: sections[title],
       }));
-
-    return result;
   };
 
   const onContinuePress = async () => {
     const permissionStatus = await request(PERMISSIONS.ANDROID.READ_CONTACTS);
-
     if (permissionStatus === RESULTS.GRANTED) {
       Contacts.getAll()
         .then((contacts: any[]) => {
@@ -106,9 +100,8 @@ export const ContactsToCustomerScreen: React.FC<
           );
           const organizedData = organizeContacts(allContactsData);
           setContactsData(organizedData);
-          setFilteredContacts(organizedData);
         })
-        .catch((err: any) => {
+        .catch(() => {
           dispatch(
             showToast({
               canDisplay: true,
@@ -130,27 +123,20 @@ export const ContactsToCustomerScreen: React.FC<
     }
   };
 
-  useEffect(() => {
-    if (searchKey) {
-      const filtered = contactsData
-        .map((section) => ({
-          ...section,
-          data: section.data.filter((contact) =>
-            contact.customerDetails.name
-              .toLowerCase()
-              .includes(searchKey.toLowerCase())
-          ),
-        }))
-        .filter((section) => section.data.length > 0);
-      setFilteredContacts(filtered);
-    } else {
-      setFilteredContacts(contactsData);
-    }
-  }, [searchKey, contactsData]);
+  const filteredContacts = useMemo(() => {
+    return contactsData
+      .map((section) => ({
+        ...section,
+        data: section.data.filter((contact) =>
+          contact.customerDetails.name
+            .toLowerCase()
+            .includes(String(searchKey)?.toLowerCase())
+        ),
+      }))
+      .filter((section) => section.data.length > 0);
+  }, [contactsData, searchKey]);
 
-  const onSearchClick = () => {
-    setShowSearch(!showSearch);
-  };
+  const onSearchClick = () => setShowSearch(!showSearch);
 
   return (
     <View
@@ -174,6 +160,7 @@ export const ContactsToCustomerScreen: React.FC<
         searchPlaceHolder={'Search Customers'}
         showSearchBar={showSearch}
         onRemoveSearch={showSearch && onSearchClick}
+        autoFocus
       />
       {isEmpty(filteredContacts) ? (
         <AccessContactsComponent onContinuePress={onContinuePress} />
