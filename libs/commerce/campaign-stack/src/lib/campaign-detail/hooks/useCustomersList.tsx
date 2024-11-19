@@ -302,7 +302,7 @@ export const useCustomersList = (props: CustomersListProps) => {
           />
         </div>
       ) : (
-        renderErrorIcon()
+        '-'
       ),
       roi: item?.totalReturn ? getFormattedAmount(item?.totalReturn) : '-',
       actions: (
@@ -372,7 +372,6 @@ export const useCustomersList = (props: CustomersListProps) => {
     textInputsItems,
     filterTab,
     setFilterTab,
-    removeCustomerFromCampaignResponse,
   };
 
   return {
