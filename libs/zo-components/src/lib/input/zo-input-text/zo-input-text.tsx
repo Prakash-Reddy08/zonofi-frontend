@@ -203,7 +203,7 @@ export const ZoInputText: React.FC<InputTextProps> = ({
         fontSize: '16px',
         fontFamily: 'Segoe-UI',
         outline: 'none',
-        zIndex: 99,
+        zIndex: 9,
         borderRadius: 6,
         ...(inputFieldProps?.style || {}),
     };
@@ -264,7 +264,7 @@ export const ZoInputText: React.FC<InputTextProps> = ({
                     className: "input_text__label",
                 }}
                 InputProps={{
-                    style: { paddingLeft: 12, paddingRight: 12, fontSize: 16, fontFamily: 'Segoe-UI', },
+                    style: { paddingLeft: 12, paddingRight: 12, fontSize: 16, fontFamily: 'Segoe-UI', ...textFeildStyleProps },
                     // startAdornment: startAdornment && startAdornment,
                     startAdornment: startAdornment && (
                         <span className="custom-adornment-class"> {/* Apply custom class here */}
