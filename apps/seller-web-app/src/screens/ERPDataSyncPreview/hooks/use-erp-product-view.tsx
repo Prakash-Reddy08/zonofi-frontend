@@ -31,6 +31,7 @@ import {
 } from '@zonofi/seller-components';
 import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import { getFormattedAmount } from '@zonofi/common';
+import { getTaskTag } from './getTaskStatus';
 
 export const useErpProductView = (
   onContinue,
@@ -74,8 +75,19 @@ export const useErpProductView = (
     setPageNo(1);
   };
 
+  const tempConfig = useMemo(() => {
+    if (
+      erpBatchStatus !== BulkImportStatus.COMPLETED &&
+      erpBatchStatus !== BulkImportStatus.FAILED
+    ) {
+      const { taskStatus, reason, ...rest } = ERPDataSyncProductConfig;
+      return rest;
+    }
+    return ERPDataSyncProductConfig;
+  }, [erpBatchStatus]);
+
   const columns = useReactTableCell(
-    ERPDataSyncProductConfig,
+    tempConfig,
     () => {},
     '',
     () => {},
@@ -390,6 +402,14 @@ export const useErpProductView = (
             subText={getMappingBasedOnText(item?.mapping_criteria?.criteria)}
           />
         ),
+        reason: (
+          <div
+            style={{ maxWidth: 200, fontSize: 12, ...theme.fontConfig.regular }}
+          >
+            {item?.mdmerror?.message ?? '-'}
+          </div>
+        ),
+        taskStatus: item?.upload_status ? getTaskTag(item?.upload_status) : '',
       };
     });
   }, [getProductsPreviewAPIResponse, editedRecords]);
@@ -643,9 +663,6 @@ export const useErpProductView = (
       );
     }
   }, [updateRecordAPIResponse]);
-
-  console.log('editedRecords: ', editedRecords);
-  console.log('originalStatuses: ', originalStatuses);
 
   return {
     pageNo,

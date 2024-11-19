@@ -3,13 +3,16 @@ import { WEBROUTES, useAppSelector } from '@zonofi/zono-money-helpers';
 import {
   CatalogListData,
   CatalogueOrderSummary,
+  CatalogueView,
   CategoryFilterItem,
+  ConfigModule,
   LineInOrder,
   getCustomerInvite,
   useAddItemToActiveOrderMutation,
   useEditOrderMutation,
   useGetProductsMutation,
-  useLazyGetCampaignDetailsQuery,
+  useLazyGetCampaignDetailsV2Query,
+  useLazyGetConfigDetailsQuery,
   useLazyListCartQuery,
   useLazyPriceListDetailsQuery,
 } from '@zonofi/zono-money-store';
@@ -50,8 +53,9 @@ export const useCatalogueScreen = () => {
     CategoryFilterItem[]
   >([]);
 
+  const [getConfigAPI, getConfigAPIResponse] = useLazyGetConfigDetailsQuery();
   const [getCampaignDetails, getCampaignDetailsResponse] =
-    useLazyGetCampaignDetailsQuery();
+    useLazyGetCampaignDetailsV2Query();
   const [addToCartAPI, addToCartAPIResponse] =
     useAddItemToActiveOrderMutation();
   const [editOrder, editOrderResponse] = useEditOrderMutation();
@@ -187,12 +191,15 @@ export const useCatalogueScreen = () => {
       getCampaignDetailsResponse?.isLoading ||
       pricelistDetailsAPIResponse?.isLoading ||
       pricelistDetailsAPIResponse?.isFetching ||
-      (listProductsAPIResponse?.isLoading && pageNo === 1)
+      (listProductsAPIResponse?.isLoading && pageNo === 1) ||
+      getConfigAPIResponse?.isFetching ||
+      getConfigAPIResponse?.isLoading
     );
   }, [
     getCampaignDetailsResponse,
     pricelistDetailsAPIResponse,
     listProductsAPIResponse,
+    getConfigAPIResponse,
     pageNo,
   ]);
 
@@ -219,6 +226,19 @@ export const useCatalogueScreen = () => {
     return true;
   }, [listData, isPriceList]);
 
+  const showImage = useMemo(() => {
+    if (getConfigAPIResponse?.isSuccess && getConfigAPIResponse?.data) {
+      if (
+        getConfigAPIResponse?.data?.config?.catalogueView &&
+        getConfigAPIResponse?.data?.config?.catalogueView !==
+          CatalogueView.ListView
+      ) {
+        return true;
+      }
+    }
+    return false;
+  }, [getConfigAPIResponse]);
+
   useEffect(() => {
     if (isPriceList && pricelistId) {
       // if (
@@ -243,10 +263,11 @@ export const useCatalogueScreen = () => {
     if (campaignId) {
       getCampaignDetails({
         workspaceId,
-        campaignId,
         params: {
           customerId,
           sellerWorkspaceId: workspaceId,
+          campaignId,
+          includeProducts: true,
         },
       });
     }
@@ -335,17 +356,19 @@ export const useCatalogueScreen = () => {
       });
       setListData(
         getCampaignDetailsResponse?.data?.data?.productVariants?.map((item) => {
+          let pv = item?.productVariants?.[0];
           return {
-            name: item?.translations?.[0]?.name,
-            productVariantId: item?.productVariantAttribute?.productVariantId,
-            sku: item?.sku,
-            minOrderQty: item?.productVariantAttribute?.minOrderQty,
-            pts: item?.productVariantPrices?.[0]?.price,
+            name: pv?.name,
+            productVariantId: pv?.id,
+            sku: pv?.sku,
+            minOrderQty: pv?.minOrderQty,
+            pts: pv?.price,
             isAddedToCart: false,
             addedQty: null,
             lineInOrder: undefined,
-            promotions: item?.promotions ?? [],
+            promotions: pv?.promotions ?? [],
             discountedPrice: 0,
+            productImage: pv?.assets?.[0]?.redirectUrl || '',
           };
         })
       );
@@ -453,6 +476,7 @@ export const useCatalogueScreen = () => {
             lineInOrder: undefined,
             promotions: product?.promotions,
             discountedPrice: discountedPrice,
+            productImage: product?.assets?.[0]?.redirectUrl || '',
           };
         });
       if (selectedCategories?.length === 0) {
@@ -512,6 +536,7 @@ export const useCatalogueScreen = () => {
             lineInOrder: undefined,
             promotions: [],
             discountedPrice: 0,
+            productImage: item?.assets?.[0]?.redirectUrl || '',
           };
         })
       );
@@ -547,6 +572,14 @@ export const useCatalogueScreen = () => {
     return () => clearInterval(interval);
   }, [listData]);
 
+  useEffect(() => {
+    getConfigAPI({
+      workspaceId: workspaceId,
+      module: ConfigModule.CATALOGUE,
+      rollback: false,
+    });
+  }, []);
+
   return {
     pageNo,
     btnDisabled,
@@ -574,5 +607,6 @@ export const useCatalogueScreen = () => {
     pricelistDetailsAPIResponse,
     buttonText,
     showPrice,
+    showImage,
   };
 };

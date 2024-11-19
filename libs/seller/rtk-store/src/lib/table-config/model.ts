@@ -1011,14 +1011,15 @@ export type CfaAddProductToOrderConfig =
   | 'addToOrder';
 
 export type PrincipalProductColumnKey =
+  | 'productWithImage'
   | 'skuCode'
   | 'status'
   | 'categories'
   | 'productTitle'
-  | 'pts'
+  // | 'pts'
   | 'ptr'
   | 'scheme'
-  | 'margin'
+  // | 'margin'
   | 'taxCategory'
   | 'packSize'
   | 'action';
@@ -1328,6 +1329,7 @@ export interface ColumnConfig {
   sortField?: string;
   isAdditional?: boolean;
   isActionable?: boolean;
+  icon?: any;
   alignment?:
     | 'flex-start'
     | 'flex-end'

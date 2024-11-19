@@ -12,6 +12,7 @@ import {
   TostMsg,
   CustomSvg,
   globalStyles,
+  ProductTitleWithImageCommon,
 } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import {
@@ -463,52 +464,60 @@ export const ChatDrawerCreateOrderProductListTab: React.FC<
         },
         productTitle: [
           product?.name && !_.isEmpty(product?.name) ? (
-            product?.name?.length < 22 ? (
-              getProductTitle(product?.name, isActiveForOrder, product?.id)
-            ) : (
-              <div style={{ display: 'flex', alignItems: 'center' }}>
-                <CustomPopUp
-                  icon={
-                    <p
-                      style={{
-                        color: isActiveForOrder
-                          ? theme.text.primary
-                          : '#808285',
-
-                        fontFamily: theme.fontConfig.regular.fontFamily,
-                        padding: 0,
-                        margin: 0,
-                        marginBottom: 3,
-                        marginRight: 5,
-                      }}
-                      id="generic-table-cell-text"
-                    >
-                      {titleTruncate(product.name ?? '-', 30)}
-                    </p>
-                  }
-                  arrow={true}
-                  color={'#9399B0'}
-                  event={'hover'}
-                  content={
-                    <div
-                      style={{
-                        color: '#fff',
-                        fontSize: 16,
-                        fontFamily: theme.fontConfig.regular.fontFamily,
-                      }}
-                    >
-                      {product?.name}
-                    </div>
-                  }
-                  padding={'10px'}
-                  border={{
-                    borderRadius: 3,
-                  }}
-                />
-                {/* {!isActiveForOrder && renderLock(product?.id)} */}
-              </div>
-            )
+            // product?.name?.length < 22 ? (
+            <ProductTitleWithImageCommon
+              product={{
+                name: product?.name,
+                sku: product?.sku,
+                categories: [],
+                redirectUrl: product?.assets?.[0]?.redirectUrl,
+              }}
+              onClick={() => {}}
+            />
           ) : (
+            //   ) : (
+            //     <div style={{ display: 'flex', alignItems: 'center' }}>
+            //       <CustomPopUp
+            //         icon={
+            //           <p
+            //             style={{
+            //               color: isActiveForOrder
+            //                 ? theme.text.primary
+            //                 : '#808285',
+
+            //               fontFamily: theme.fontConfig.regular.fontFamily,
+            //               padding: 0,
+            //               margin: 0,
+            //               marginBottom: 3,
+            //               marginRight: 5,
+            //             }}
+            //             id="generic-table-cell-text"
+            //           >
+            //             {titleTruncate(product.name ?? '-', 30)}
+            //           </p>
+            //         }
+            //         arrow={true}
+            //         color={'#9399B0'}
+            //         event={'hover'}
+            //         content={
+            //           <div
+            //             style={{
+            //               color: '#fff',
+            //               fontSize: 16,
+            //               fontFamily: theme.fontConfig.regular.fontFamily,
+            //             }}
+            //           >
+            //             {product?.name}
+            //           </div>
+            //         }
+            //         padding={'10px'}
+            //         border={{
+            //           borderRadius: 3,
+            //         }}
+            //       />
+            //       {/* {!isActiveForOrder && renderLock(product?.id)} */}
+            //     </div>
+            //   )
             '-'
           ),
           !_.isEmpty(allOffers) ? (

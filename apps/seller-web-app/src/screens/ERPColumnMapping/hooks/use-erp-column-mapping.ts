@@ -1,8 +1,9 @@
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { useEffect, useMemo, useState } from 'react';
 import { ERPDataSyncColumnMappingConfig } from './column-mapping';
-import { data } from './data';
 import {
+  ListData,
+  codeToMaster,
   getWorkspace,
   getWorkspaceId,
   useAppSelector,
@@ -10,28 +11,8 @@ import {
   useUpdateColumnMappingMutation,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { camelCase, indexOf, startCase } from 'lodash';
+import { camelCase, isNull, isUndefined, startCase } from 'lodash';
 import { ALL_ROUTES } from '@zonofi/shared';
-
-export interface ListData {
-  id: number;
-  masterColumn: string;
-  masterColumnLabel: string;
-  selectedFileColumn: {
-    label: string;
-    value: string;
-  };
-  type: string;
-  required: boolean;
-  error: boolean;
-}
-
-const codeToMaster = {
-  Product: 'PRODUCT_MASTER',
-  Customer: 'CUSTOMER_MASTER',
-  Invoice: 'INVOICE_MASTER',
-  Ledger: 'LEDGER_MASTER',
-};
 
 export const useErpColumnMapping = () => {
   const navigate = useNavigate();
@@ -76,11 +57,35 @@ export const useErpColumnMapping = () => {
       tempArr[selectedIndex] = temp;
       return tempArr;
     });
+
+    let temp = [...getErpColumnMappingResponse?.data?.fileColumnNames];
+    listData?.forEach((i, index) => {
+      if (i?.selectedFileColumn && selectedIndex !== index) {
+        temp = temp?.filter((j) => j !== i?.selectedFileColumn?.value);
+      }
+    });
+    if (!isNull(selectedValue)) {
+      temp = temp?.filter((i) => i !== selectedValue?.value);
+    }
+    setOptions((prevState) => {
+      return temp?.map((i, index) => {
+        return {
+          label: i,
+          value: i,
+        };
+      });
+    });
   };
 
   const isScreenLoading = useMemo(() => {
     return getErpColumnMappingResponse?.isLoading;
   }, [getErpColumnMappingResponse]);
+
+  const headerColumnData = useMemo(() => {
+    return listData
+      ?.filter((i) => i?.selectedFileColumn)
+      ?.map((i) => i?.masterColumnLabel);
+  }, [JSON.stringify(listData)]);
 
   const columnData = useMemo(() => {
     return listData
@@ -99,6 +104,25 @@ export const useErpColumnMapping = () => {
     return [];
   }, [columnData, getErpColumnMappingResponse]);
 
+  const mappedValue = useMemo(() => {
+    if (listData?.length !== 0) {
+      return listData?.filter((i) => !isUndefined(i?.selectedFileColumn?.value))
+        ?.length;
+    }
+    return 0;
+  }, [JSON.stringify(listData)]);
+
+  const totalValue = useMemo(() => {
+    if (getErpColumnMappingResponse?.isSuccess) {
+      return getErpColumnMappingResponse?.data?.masterColumnNames?.length;
+    }
+    return 0;
+  }, [getErpColumnMappingResponse]);
+
+  const percentage = useMemo(() => {
+    return Math.round((mappedValue / totalValue) * 100);
+  }, [mappedValue, totalValue]);
+
   const onSubmit = () => {
     // Check all required fields mapped
     let requiredFieldsMapped = true;
@@ -115,10 +139,10 @@ export const useErpColumnMapping = () => {
       };
     });
 
-    // if (!requiredFieldsMapped) {
-    //   setListData(temp);
-    //   return;
-    // }
+    if (!requiredFieldsMapped) {
+      setListData(temp);
+      return;
+    }
 
     const columnMapping = {};
     listData?.forEach((i) => {
@@ -128,10 +152,13 @@ export const useErpColumnMapping = () => {
     });
 
     updateColumnMappingAPI({
-      workspaceId,
+      params: {
+        erpSyncBatchId: erpSyncBatchId,
+        master: codeToMaster[activeStep],
+        workspaceId,
+      },
       body: {
         companyCode: workspaceCode,
-        master: codeToMaster[activeStep],
         columnMapping: columnMapping,
       },
     });
@@ -140,10 +167,10 @@ export const useErpColumnMapping = () => {
   useEffect(() => {
     if (activeStep && activeStep !== 'ERROR') {
       getErpColumnMappingRequest({
-        workspaceId,
-        selectedEntity: codeToMaster[activeStep],
         params: {
           erpSyncBatchId: erpSyncBatchId,
+          master: codeToMaster[activeStep],
+          workspaceId,
         },
       });
     }
@@ -151,7 +178,6 @@ export const useErpColumnMapping = () => {
 
   useEffect(() => {
     if (getErpColumnMappingResponse?.isSuccess) {
-      console.log('getErpColumnMappingResponse: ', getErpColumnMappingResponse);
       if (
         !getErpColumnMappingResponse?.data?.fileColumnNames ||
         !getErpColumnMappingResponse?.data?.masterColumnNames ||
@@ -173,7 +199,7 @@ export const useErpColumnMapping = () => {
       });
       if (getErpColumnMappingResponse?.data?.masterColumnNames) {
         const requiredColumns =
-          getErpColumnMappingResponse?.data?.mandatoryColumns?.mandatoryCoulmns;
+          getErpColumnMappingResponse?.data?.mandatoryColumns?.mandatoryColumns;
         setListData(() => {
           return getErpColumnMappingResponse?.data?.masterColumnNames?.map(
             (i, index) => {
@@ -182,7 +208,8 @@ export const useErpColumnMapping = () => {
                 masterColumn: i,
                 masterColumnLabel: startCase(camelCase(i)),
                 selectedFileColumn: null,
-                type: 'Type: Value - 13 Char',
+                // type: 'Type: Value - 13 Char',
+                type: '',
                 required: requiredColumns?.includes(i),
                 error: false,
               };
@@ -217,8 +244,6 @@ export const useErpColumnMapping = () => {
     }
   }, [updateColumnMappingAPIResponse]);
 
-  console.log('listData: ', listData);
-
   return {
     columns,
     listData,
@@ -231,8 +256,13 @@ export const useErpColumnMapping = () => {
     isScreenLoading,
     options,
     setOptions,
+    headerColumnData,
     columnData,
     rowData,
     onSubmit,
+    updateColumnMappingAPIResponse,
+    mappedValue,
+    totalValue,
+    percentage,
   };
 };

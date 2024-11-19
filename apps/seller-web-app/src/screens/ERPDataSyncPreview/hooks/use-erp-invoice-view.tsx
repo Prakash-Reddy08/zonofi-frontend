@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useContext, useEffect, useMemo, useState } from 'react';
 import {
   BulkImportDataRecord,
   BulkImportStatus,
@@ -19,12 +19,14 @@ import {
   TextPair,
   confirmModalDataCustomer,
 } from '@zonofi/seller-components';
-import { SHARED_SVGS } from '@zonofi/shared';
+import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import { getFormattedAmount } from '@zonofi/common';
 import { useSearchParams } from 'react-router-dom';
 import { InvoiceStatusTags } from '@zonofi/commerce-common';
+import { getTaskTag } from './getTaskStatus';
 
 export const useErpInvoiceView = (onContinue, uploadBatchId, isLastPage) => {
+  const { theme } = useContext(ThemeContext);
   const [params] = useSearchParams();
   const erpBatchStatus = params?.get('status');
   const searchKey = useAppSelector(getSearchKey);
@@ -46,8 +48,19 @@ export const useErpInvoiceView = (onContinue, uploadBatchId, isLastPage) => {
     setPageNo(1);
   };
 
+  const tempConfig = useMemo(() => {
+    if (
+      erpBatchStatus !== BulkImportStatus.COMPLETED &&
+      erpBatchStatus !== BulkImportStatus.FAILED
+    ) {
+      const { taskStatus, reason, ...rest } = ERPDataSyncInvoiceConfig;
+      return rest;
+    }
+    return ERPDataSyncInvoiceConfig;
+  }, [erpBatchStatus]);
+
   const columns = useReactTableCell(
-    ERPDataSyncInvoiceConfig,
+    tempConfig,
     () => {},
     '',
     () => {},
@@ -150,6 +163,14 @@ export const useErpInvoiceView = (onContinue, uploadBatchId, isLastPage) => {
         mappingStatus: (
           <MappingStatusTag status={item?.mapping_status} entity="INVOICE" />
         ),
+        reason: (
+          <div
+            style={{ maxWidth: 200, fontSize: 12, ...theme.fontConfig.regular }}
+          >
+            {item?.mdmerror?.message ?? '-'}
+          </div>
+        ),
+        taskStatus: item?.upload_status ? getTaskTag(item?.upload_status) : '',
       };
     });
   };
@@ -219,7 +240,7 @@ export const useErpInvoiceView = (onContinue, uploadBatchId, isLastPage) => {
   };
 
   const onClickFirstButton = () => {
-    if (erpBatchStatus === 'COMPLETED' || !isBatchEditable) {
+    if (erpBatchStatus === 'COMPLETED') {
       onContinue();
       return;
     }

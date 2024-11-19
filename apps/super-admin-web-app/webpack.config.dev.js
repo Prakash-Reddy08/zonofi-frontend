@@ -17,6 +17,12 @@ module.exports = composePlugins(
 
     console.log('using dev webpack - supper-admin');
 
+    config.watchOptions = {
+      aggregateTimeout: 300,
+      poll: 1000,
+      ignored: /node_modules/,
+    };
+
     const babelPlugins = [
       [
         'module-resolver',

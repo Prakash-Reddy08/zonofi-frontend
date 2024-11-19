@@ -14,6 +14,7 @@ import { useZoAiCockpit } from './hooks/useZoAiCockpit';
 import { KpiList } from '../KpiList/KpiList';
 import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
 import { ZoAiCockpitSkeleton } from './hooks/ZoAiCockpitSkeleton';
+import { DashboardAppliedFilters } from '../DashboardAppliedFilters/DashboardAppliedFilters';
 
 interface ZoAICockpitProps {
   selectedDate: SelectedReportDate;
@@ -34,7 +35,16 @@ export const ZoAICockpit: React.FC<ZoAICockpitProps> = ({
     isKpiLoading,
     setOpenManageCockpit,
     openManageCockpit,
+    appliedFiltersData,
+    fetchDashboardFiltersApi,
+    dashboardFiltersData,
+    updateDashboardFiltersApi,
+    filtersEdit,
+    setFiltersEdit,
+    filtersOpen,
+    setAppliedFiltersData,
   } = useZoAiCockpit({ selectedDate, compare });
+
 
   return (
     <div className="zo-ai-cockpit-root">
@@ -46,7 +56,14 @@ export const ZoAICockpit: React.FC<ZoAICockpitProps> = ({
           ZoAI Cockpit
         </div>
         <div className="zo-ai-cockpit-filters">
-          <div className="filter-selection">
+          <div
+            className={
+              filtersEdit ? 'filter-selection-active' : 'filter-selection'
+            }
+            onClick={() => {
+              setFiltersEdit(!filtersEdit);
+            }}
+          >
             <CustomSvg
               svg={SHARED_SVGS.FilterNew}
               colors={{
@@ -89,18 +106,29 @@ export const ZoAICockpit: React.FC<ZoAICockpitProps> = ({
                 />
               </div>
             }
+            
             open={openManageCockpit}
             event="click"
             onOpen={() => setOpenManageCockpit(true)}
             onClose={() => setOpenManageCockpit(false)}
             arrow={false}
             color={theme.primary}
-            position={['bottom center']}
+            position={['bottom left']}
             containerStyles={{ borderRadius: 10 }}
             content={<KpiList kpiList={kpiList} setKpis={modifyKpiList} />}
           />
         </div>
       </div>
+      {(filtersOpen || filtersEdit) && (
+        <DashboardAppliedFilters
+          appliedFiltersData={appliedFiltersData}
+          fetchDashboardFiltersApi={fetchDashboardFiltersApi}
+          dashboardFiltersData={dashboardFiltersData}
+          updateDashboardFiltersApi={updateDashboardFiltersApi}
+          filtersEdit={filtersEdit}
+          setAppliedFiltersData={setAppliedFiltersData}
+        />
+      )}
       <div className="zo-ai-cockpit">
         {isKpiLoading ? (
           <ZoAiCockpitSkeleton />
@@ -158,8 +186,8 @@ export const ZoAICockpit: React.FC<ZoAICockpitProps> = ({
                       {' '}
                       {Math.abs(
                         Math.round(
-                          (item?.comparision_percent
-                            ? item?.comparision_percent
+                          (item?.comparison_percent
+                            ? item?.comparison_percent
                             : 0 + Number.EPSILON) * 100
                         ) / 100
                       )}
@@ -192,15 +220,7 @@ export const ZoAICockpit: React.FC<ZoAICockpitProps> = ({
           </div>
         )}
       </div>
-      <div className="zo-ai-analysis">
-        <div className="zo-ai-analysis-header">
-          <COMMS_SVGS.ZoeyIcon className="zo-ai-analysis-header-icon" />
-          <div style={theme.fontConfig.semiBold}>ZoAI Analysis</div>
-        </div>
-        <div className="zo-ai-analysis-description">
-          <div style={theme.fontConfig.regular}>• Avg Order Value</div>
-        </div>
-      </div>
+    
     </div>
   );
 };

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { BackHandler } from 'react-native';
 import {
   CampaignItem,
@@ -66,7 +66,7 @@ export const useCreateCampaign = ({ campaignId }: useCreateCampaignProps) => {
   const [updateCampaign, updateCampaignResponse] = useUpdateCampaignMutation();
 
   const loggedInUserType = useGetLoggedInUserType();
-  const [sendCampaign] = useSendCampaignsMutation();
+  const [sendCampaign, sendCampaignApiResponse] = useSendCampaignsMutation();
 
   // Local state management
   const [sendCampaignLoader, setSendCampaignLoader] = useState(false);
@@ -104,7 +104,7 @@ export const useCreateCampaign = ({ campaignId }: useCreateCampaignProps) => {
         sellerWorkspaceId:
           selectedPrincipal?.principalWorkspaceId || workspaceId,
         campaignId: campaignId,
-        customerId: channel?.customerId ?? '',
+        customerId: customerId ?? '',
       });
     }
   }, [campaignId]);
@@ -241,6 +241,7 @@ export const useCreateCampaign = ({ campaignId }: useCreateCampaignProps) => {
             name: 'productVariants[]',
             data: String(id),
           })),
+          { name: 'customerIds[]', data: String(customerId) },
           {
             name: 'files',
             filename: `temp.${cntType?.split('/')[1]}`,
@@ -278,7 +279,6 @@ export const useCreateCampaign = ({ campaignId }: useCreateCampaignProps) => {
   };
 
   const sendCampaignApi = (campaignItem: CampaignItem) => {
-    setSendCampaignLoader(true);
     const formData = new FormData();
     const selectedCampaignType = campaignTypeData.find(
       (item) => item.selected
@@ -324,7 +324,6 @@ export const useCreateCampaign = ({ campaignId }: useCreateCampaignProps) => {
       body: formData,
       sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
     }).finally(() => {
-      setSendCampaignLoader(false);
       dispatch(removeSelectedIds());
       dispatch(updateCampaignsProductData([]));
       // @ts-ignore
@@ -391,6 +390,10 @@ export const useCreateCampaign = ({ campaignId }: useCreateCampaignProps) => {
     );
   };
 
+  const allSendCampaignApiLoading = useMemo(() => {
+    return sendCampaignLoader || sendCampaignApiResponse.isLoading;
+  }, [sendCampaignLoader, sendCampaignApiResponse.isLoading]);
+
   return {
     channel,
     useDetails,
@@ -407,7 +410,7 @@ export const useCreateCampaign = ({ campaignId }: useCreateCampaignProps) => {
     onCreateNewCampaign,
     onUpdateCampaign,
     onSendCampaign,
-    sendCampaignLoader,
+    allSendCampaignApiLoading,
     updateCampaignResponse,
     showLockedCustomerMsg,
   };

@@ -1,4 +1,5 @@
 export const ROUTES = {
+
   AUTHSTACK: 'AuthStack',
   HOMESTACK: 'HomeStack',
   ONBOARDINGSTACK: 'OnBoardingStack',
@@ -81,12 +82,13 @@ export const WEBROUTES = {
   ORDER: '/order',
   MANUAL_ORDER: '/manual-order',
   REVIEW_INVOICES: '/review-invoices',
-  ORDER_SUCCESSFULL:'/order-successful',
-  OPPS:'/Opps',
+  ORDER_SUCCESSFULL: '/order-successful',
+  OPPS: '/Opps',
   CAMPAIGN: '/campaign',
   CAMPAIGN_CART: '/campaign/:id',
   CATALOGUE: '/catalogue',
   PRICELIST: '/pricelist',
+  FACEBOOK: '/campaign/lp/:id',
 };
 
 export const SELLER_NATIVE_APP_ROUTES = {

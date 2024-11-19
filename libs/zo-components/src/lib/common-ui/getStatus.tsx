@@ -6,6 +6,7 @@ interface getStatusProps {
   bgColor: string;
   fontColor: string;
   icon?: React.JSX.Element;
+  customStyles?: React.CSSProperties;
 }
 
 export const GetStatus = (props: getStatusProps) => {
@@ -27,7 +28,7 @@ export const GetStatus = (props: getStatusProps) => {
         display: 'flex',
         alignItems: 'center',
         gap: '4px',
-        textTransform: 'uppercase',
+        ...(props?.customStyles ? props?.customStyles : {})
       }}
     >
       {icon && icon}

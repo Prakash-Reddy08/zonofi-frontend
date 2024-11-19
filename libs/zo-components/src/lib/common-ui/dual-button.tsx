@@ -27,6 +27,8 @@ interface ButtonProps {
    * Width of the button. by default 150px is given for both butotn
    */
   width?: string;
+
+  height?: string;
   /**
    * disabled button. By default false is given.
    */
@@ -35,6 +37,9 @@ interface ButtonProps {
    * Border for the button.
    */
   border?: string;
+  borderRadius?: string;
+  icon?: any;
+  styles?:  React.CSSProperties;
 }
 
 interface DualButtonProps {
@@ -56,15 +61,19 @@ export const DualButton = (props: DualButtonProps) => {
           fontSize: primary.fontSize || '14px',
           color: primary.fontColor || 'white',
           padding: '4px 12px',
+          ...(primary.height ? {height: primary.height}: {}),
           width: primary.width || '150px',
-          borderRadius: '8px',
+          borderRadius: primary.borderRadius || '8px',
           backgroundColor: primary.backgroundColor || '#32A7E8',
           boxShadow: 'none',
           textTransform: 'capitalize',
-          border: primary.border
+          border: primary.border,
+          ...(primary?.styles ? primary?.styles: {}),
+    
         }}
         disabled={primary.disabled}
       >
+        {primary.icon && primary.icon} 
         {primary.text}
       </Button>
       {secondary && (
@@ -76,11 +85,12 @@ export const DualButton = (props: DualButtonProps) => {
             color: secondary.fontColor || 'white',
             padding: '4px 12px',
             width: secondary.width || '150px',
-            borderRadius: '8px',
+            borderRadius: primary.borderRadius || '8px',
             backgroundColor: secondary.backgroundColor || '#DCDFE4',
             boxShadow: 'none',
             textTransform: 'capitalize',
-            border: secondary.border
+            border: secondary.border,
+            ...(secondary?.styles ? primary?.styles: {}),
           }}
           disabled={secondary.disabled}
         >

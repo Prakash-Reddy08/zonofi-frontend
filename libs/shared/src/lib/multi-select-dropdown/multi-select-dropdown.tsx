@@ -491,7 +491,7 @@ export const getTagItem = (
           borderColor: 'transparent',
         },
         styles['tagContainer'],
-        { width: 'auto', height: 18, zIndex: 98997989987 },
+        { width: 'max-content', height: 18, zIndex: 9 },
       ]}
     >
       {mainText?.length < 17 ? (
@@ -518,6 +518,7 @@ export const getTagItem = (
                 paddingHorizontal: 3,
                 borderRadius: 2,
                 backgroundColor: bgColor.background,
+                fontFamily: 'Segoe-UI',
               },
             ]}
           >

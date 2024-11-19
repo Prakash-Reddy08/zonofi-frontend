@@ -2,6 +2,15 @@ import { useReactTableCell } from '@zonofi/seller-utilities';
 import { productList } from '../configs/products';
 import { SHARED_SVGS } from '@zonofi/shared';
 import {
+  getAppliedFilters,
+  getPrincipalWorkspaceDetails,
+  getSearchActiveScreen,
+  getSelectedFilterIds,
+  ListInputItemOptions,
+  StringInputItemOptions,
+} from '@zonofi/seller-rtk-store';
+
+import {
   getPaginationKey,
   getSearchKey,
   getWorkspace,
@@ -11,6 +20,7 @@ import {
 import { useCallback, useEffect, useState } from 'react';
 import { debounce } from 'lodash';
 import { CampaignDataProps } from '../CreateCampaignsDrawer';
+import _ from 'lodash';
 
 interface ProductListHookProps {
   campaignData: CampaignDataProps;
@@ -19,22 +29,29 @@ interface ProductListHookProps {
 
 export const useProductsList = (props: ProductListHookProps) => {
   const { campaignData, onChange } = props;
+  const [skuCode, setSkuCode] = useState('');
+
+  const [compositionKey, setCompositionKey] = useState('');
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const { productsIds } = campaignData;
   const pagination = useAppSelector(getPaginationKey);
   const searchKey = useAppSelector(getSearchKey);
   const [pageSize, setPageSize] = useState(pagination);
   const [pageNo, setPageNo] = useState(1);
   const [fetchProducts, productsResponse] = useGetProductsListMutation();
+  const appliedFilters = useAppSelector(getAppliedFilters);
+  const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
+  const activeSearchScreen = useAppSelector(getSearchActiveScreen);
   const workspace = useAppSelector(getWorkspace);
   const checkboxData = {
     checkboxIcon:
-      productsIds.length > 0
-        ? productsIds.length === productsResponse.data?.products.length
+      productsIds && productsIds?.length > 0
+        ? productsIds?.length === productsResponse.data?.products.length
           ? SHARED_SVGS.CheckBoxZonoBlue
           : SHARED_SVGS.Neutral
         : SHARED_SVGS.CheckBoxDefault,
     handleCheckboxClick: () => {
-      if (productsIds.length === productsResponse.data?.products.length) {
+      if (productsIds?.length === productsResponse.data?.products.length) {
         onChange('productsIds', []);
       } else {
         const data =
@@ -57,33 +74,185 @@ export const useProductsList = (props: ProductListHookProps) => {
     checkboxData
   );
 
-  const fetchProductsList = () => {
-    fetchProducts({
-      workspaceId: workspace.id,
-      params: {
-        pageNo: pageNo,
-        pageSize: pageSize,
-      },
-      body: {},
-    });
+  const getData = (
+    filter: {
+      inventoryFilter: string;
+      stockFilter: string;
+      divisionIds: string[];
+      categoryCodes: string[];
+      cfaIds?: string[];
+      statusFilter: string;
+      collectionIds: string[];
+    },
+    composition: string
+  ) => {
+    const checkNewFilters =
+      filter?.inventoryFilter === '' &&
+      filter?.stockFilter === '' &&
+      composition === '';
+    if (checkNewFilters) {
+      fetchProducts({
+        workspaceId: workspace.id,
+        params: {
+          pageNo: pageNo,
+          pageSize: pageSize,
+          customerId: selectedPrincipal?.inviteId,
+        },
+        body: {
+          searchKey: searchKey,
+          includeFacets: true,
+          includeDivisions: true,
+          includeCategoryCodesList: true,
+          includeCfas: true,
+          skuCode: skuCode,
+          ...filter,
+        },
+        dispatchFilter:
+          _.isEmpty(filter?.divisionIds) && _.isEmpty(filter?.cfaIds),
+      });
+    }
   };
+
+  const getProduct = () => {
+    const selectedFilters =
+      appliedFilters?.listInputItem &&
+      Object.entries(appliedFilters?.listInputItem);
+    let composition = '';
+    if (appliedFilters) {
+      composition = appliedFilters?.stringInputItem
+        ? appliedFilters?.stringInputItem[StringInputItemOptions.composition] ||
+          ''
+        : '';
+      setCompositionKey(composition);
+      const skuCode = appliedFilters?.stringInputItem
+        ? appliedFilters?.stringInputItem[StringInputItemOptions.skuCode]
+        : '';
+      setSkuCode(skuCode);
+    }
+    if (selectedFilters) {
+      let temp: any[] = [];
+      let selectedDivisions: any[] = [];
+      let selectedStatus: any = [];
+      let selectedCollections: any = [];
+      let selectedInventories: any[] = [];
+      let selectedStocks: any[] = [];
+      let selectedCFAs: any[] = [];
+      let selectedSchemes: any[] = [];
+      const findDiv = selectedFilters.find((x) => x[0] === 'Divisions');
+      const findCFA = selectedFilters.find((x) => x[0] === 'CFAs');
+      const findStatus = selectedFilters.find((x) => x[0] === 'Status ');
+      const findCollections = selectedFilters.find(
+        (x) => x[0] === 'Collections'
+      );
+      const findInventories = selectedFilters.find(
+        (x) => x[0] === 'CFA Inventory'
+      );
+      const findStocks = selectedFilters.find((x) => x[0] === 'Stock Level');
+      const findSchemes = selectedFilters.find((x) => x[0] === 'Scheme Type');
+      selectedDivisions = !_.isUndefined(findDiv) ? findDiv[1] : [];
+      selectedCFAs = !_.isUndefined(findCFA) ? findCFA[1] : [];
+      selectedStatus = !_.isUndefined(findStatus) ? findStatus[1] : [];
+      selectedCollections = !_.isUndefined(findCollections)
+        ? findCollections[1]
+        : [];
+      selectedInventories = !_.isUndefined(findInventories)
+        ? findInventories[1]
+        : [];
+      selectedStocks = !_.isUndefined(findStocks) ? findStocks[1] : [];
+      selectedSchemes = !_.isUndefined(findSchemes) ? findSchemes[1] : [];
+      selectedFilters
+        ?.filter(
+          (x) =>
+            x[0] !== 'Divisions' &&
+            'Status ' &&
+            'Category' &&
+            'CFA Inventory' &&
+            'Stock Level' &&
+            'CFAs'
+        )
+        ?.map((x) => (temp = [...temp, ...x[1]]));
+      const collections = selectedCollections
+        ?.filter((x) => x.selected)
+        ?.map((x) => x.id);
+      const finalCollections = collections?.map((x) => x?.toString());
+
+      const filterResult = {
+        statusFilter: selectedStatus
+          ?.filter((x) => x.selected)
+          .map((x) => x.id)
+          .toString(),
+        inventoryFilter: selectedInventories
+          ?.filter((x) => x.selected)
+          .map((x) => x.id)
+          .toString(),
+        stockFilter: selectedStocks
+          ?.filter((x) => x.selected)
+          .map((x) => x.id)
+          .toString(),
+        divisionIds: selectedDivisions
+          ?.filter((x) => x.selected)
+          .map((x) => x.id),
+        categoryCodes: getSelectedIds(ListInputItemOptions.categories),
+        cfaIds: selectedCFAs?.filter((x) => x.selected).map((x) => x.id),
+        schemeType: selectedSchemes
+          ?.filter((x) => x.selected)
+          .map((x) => {
+            if (x.value === 'Free Product') {
+              return 'buy_x_get_y_free';
+            } else {
+              return 'product_discount';
+            }
+          }),
+
+        collectionIds: finalCollections,
+      };
+      getData(filterResult, composition);
+    } else {
+      getData(
+        {
+          inventoryFilter: '',
+          stockFilter: '',
+          divisionIds: [],
+          cfaIds: [],
+          categoryCodes: [],
+          statusFilter: '',
+          collectionIds: [],
+        },
+        composition
+      );
+    }
+  };
+
+  useEffect(() => {
+    // console.log(selectedPrincipal?.sellerId, 'selectedPrincipal?.sellerId');
+
+    // if (selectedTab === 0 && _.isEmpty(searchKey)) {
+    //   getProducts();
+    // }
+    getProduct();
+  }, [
+    selectedPrincipal.sellerId,
+    skuCode,
+    pageNo,
+    pageSize,
+
+    Object.keys(appliedFilters)?.length && appliedFilters,
+  ]);
 
   const debounceSearch = useCallback(
     debounce((searchKey) => {
-      fetchProducts({
-        workspaceId: workspace.id,
-        params: {},
-        body: {
-          searchKey: searchKey,
-        },
-      });
+      if (activeSearchScreen === 'campaignAddProducts') {
+        fetchProducts({
+          workspaceId: workspace.id,
+          params: {},
+          body: {
+            searchKey: searchKey,
+          },
+        });
+      }
     }, 1000),
     [searchKey]
   );
-
-  useEffect(() => {
-    fetchProductsList();
-  }, [pageNo, pageSize]);
 
   useEffect(() => {
     if (searchKey !== '') {
@@ -91,7 +260,9 @@ export const useProductsList = (props: ProductListHookProps) => {
     }
 
     if (searchKey?.length === 0) {
-      fetchProductsList();
+      if (activeSearchScreen === 'campaignAddProducts') {
+        getProduct();
+      }
     }
 
     return () => {

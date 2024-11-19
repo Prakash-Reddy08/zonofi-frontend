@@ -460,6 +460,10 @@ export interface SendCampaignRequest {
   body: any;
   sellerWorkspaceId: string;
 }
+export interface GenerateShortUrlRequest {
+  body: { type: string; url: string };
+  sellerWorkspaceId: string;
+}
 
 export interface SendCampaignResponse {}
 

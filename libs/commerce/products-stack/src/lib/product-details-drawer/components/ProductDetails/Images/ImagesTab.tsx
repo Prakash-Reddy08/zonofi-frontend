@@ -1,49 +1,463 @@
-import React from 'react';
+import React, { useState, useRef } from 'react';
+import {
+  GripVertical,
+  MoreVertical,
+  Play,
+  Eye,
+  RotateCw,
+  Trash2,
+  Upload,
+  Link2,
+} from 'lucide-react';
 import './ImagesTab.scss';
+import noProductImage from './no-product-image.png';
+import {
+  getWorkspaceId,
+  useUploadWorkspaceDocumentsMutation,
+  useAppSelector,
+  Products,
+  usePostProductDetailsMutation,
+  getPrincipalWorkspaceDetails,
+} from '@zonofi/seller-rtk-store';
+import { UploadToS3, FileUploadOutput } from '@zonofi/common';
+import { getDocumentAsync } from '@zonofi/shared';
 
-const ImagesTab: React.FC = () => {
-  return (
-    <div className="images-tab">
-      <div className="images-header">
-        <h3>Product images</h3>
-        <p>Click to view the images in the full screen</p>
+interface ProductImagesProps {
+  images: any[];
+  data: Products;
+  fetchProductDetails: () => void;
+}
+
+interface MediaItem {
+  id: string;
+  name: string;
+  type: 'image' | 'video';
+  size: string;
+  url?: string;
+  isMain?: boolean;
+  source?: string;
+}
+
+const ImagesTab: React.FC<ProductImagesProps> = ({
+  images,
+  data,
+  fetchProductDetails,
+}) => {
+  const [isDropdownOpen, setIsDropdownOpen] = React.useState(false);
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+
+  const showEmptyState =
+    data?.products?.[0]?.productVariants?.[0]?.assets?.length === 0;
+
+  const [mediaItems] = useState<MediaItem[]>([
+    {
+      id: '1',
+      name: 'Product image 1.jpg',
+      type: 'image',
+      size: '1.3 MB',
+      url: 'https://via.placeholder.com/40',
+      isMain: true,
+    },
+    {
+      id: '2',
+      name: 'Product image 2.jpg',
+      type: 'image',
+      size: '1.3 MB',
+      url: 'https://via.placeholder.com/40',
+    },
+    {
+      id: '3',
+      name: 'Product image 3.jpg',
+      type: 'image',
+      size: '1.3 MB',
+      url: 'https://via.placeholder.com/40',
+    },
+    {
+      id: '4',
+      name: 'Product image 4.jpg',
+      type: 'image',
+      size: '1.3 MB',
+      url: 'https://via.placeholder.com/40',
+    },
+    {
+      id: '5',
+      name: 'Product image 5.jpg',
+      type: 'image',
+      size: '1.3 MB',
+      url: 'https://via.placeholder.com/40',
+    },
+    {
+      id: '6',
+      name: 'Product image 6.jpg',
+      type: 'image',
+      size: '1.3 MB',
+      url: 'https://via.placeholder.com/40',
+    },
+    {
+      id: '7',
+      name: 'Product video.mp4',
+      type: 'video',
+      size: '1.3 MB',
+      source:
+        'https://www.amazon.in/xyz/1985a93866354ab59d0d1fbdf493967/products',
+    },
+  ]);
+
+  const [activeMenu, setActiveMenu] = React.useState<string | null>(null);
+  const [showAddMediaMenu, setShowAddMediaMenu] = React.useState(false);
+  const [file, setFile] = useState<FileUploadOutput>();
+  const [isUploading, setIsUploading] = useState(false);
+
+  const [updateProduct, updateProductResponse] =
+    usePostProductDetailsMutation();
+
+  const handleMenuClick = (id: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    setActiveMenu(activeMenu === id ? null : id);
+  };
+
+  const handleClickOutside = () => {
+    setActiveMenu(null);
+    setShowAddMediaMenu(false);
+  };
+
+  React.useEffect(() => {
+    document.addEventListener('click', handleClickOutside);
+    return () => document.removeEventListener('click', handleClickOutside);
+  }, []);
+  const workspaceId = useAppSelector(getWorkspaceId);
+
+  const [getPresignedUrl, getPresignedUrlRespnse] =
+    useUploadWorkspaceDocumentsMutation();
+
+  const handleFileSelect = async () => {
+    const result = await getDocumentAsync({
+      type: 'image/*',
+      multiple: true,
+    });
+
+    if (result && result.type === 'success' && result.output) {
+      setIsUploading(true);
+      const imageFile = result.output[0]; // Handle first file for now
+      setFile(imageFile);
+
+      // Remove file extension from the name
+      const fileNameWithoutExtension = imageFile.file.name.replace(
+        /\.[^/.]+$/,
+        ''
+      );
+
+      const fileExtensionFromFileName = imageFile.file.name.split('.').pop();
+
+      getPresignedUrl({
+        documentType: 'products',
+        mimeType:
+          fileExtensionFromFileName === 'jpg'
+            ? 'image/jpg'
+            : imageFile.file.type,
+        subType:
+          data?.products?.[0]?.productVariants?.[0]?.assets.length === 0
+            ? 'featured'
+            : 'gallery',
+        entityId: fileNameWithoutExtension,
+        workspaceId: workspaceId,
+      });
+    }
+  };
+
+  const handleUploadClick = () => {
+    handleFileSelect();
+  };
+
+  const onUploadFile = async (presignedUrl: string) => {
+    if (!file) return;
+
+    const uploadFile = {
+      type: file.file.type,
+      uri: file.uri,
+    };
+
+    try {
+      //@ts-ignore
+      await UploadToS3(presignedUrl, uploadFile);
+
+      // Get existing product details from response
+      const existingProduct = data?.products?.[0];
+      const productVariant = existingProduct?.productVariants?.[0];
+
+      if (!productVariant) {
+        throw new Error('Product variant not found');
+      }
+      // const existingAssets = productVariant.assets.map((asset) => ({
+      //   fileName: asset.filename,
+      //   mimeType: asset.mimeType,
+      //   sequence: asset.sequenceNo,
+      //   type: "IMAGE",
+      //   subType: asset.subType,
+      //   isArchived: 0,
+      //   isNewAsset: 0,
+      // }));
+      // Create updated variant maintaining all existing fields from productDetails
+      const fileExtensionFromFileName = file.file.name.split('.').pop();
+      const updatedVariant = {
+        name: productVariant.name,
+        sku: productVariant.sku,
+        sortOrder: productVariant.sortOrder || 0,
+        shortName: productVariant.name,
+        shortDescription: productVariant.shortDescription,
+        taxCategoryCode: productVariant.taxCategory?.code,
+        hsnCode: productVariant.hsnCode,
+        baseUom: productVariant.baseUom,
+        packSize: productVariant.packSize,
+        minOrderQty: productVariant.minOrderQty || 1,
+        maxOrderQty: productVariant.maxOrderQty,
+        qtyMultiplier: productVariant.qtyMultiplier,
+        grossWeight: productVariant.grossWeight,
+        netWeight: productVariant.netWeight,
+        volume: productVariant.volume,
+        warrentyInformation: productVariant.warrentyInformation || '',
+        condition: productVariant.condition,
+        facets: productVariant.facets || [],
+        MRP: productVariant.MRP,
+        PTR: productVariant.PTR || 0,
+        price: productVariant.price,
+        upcCode: productVariant.upcCode,
+        stock: productVariant.stock || 0,
+        ZINS: productVariant.ZINS || false,
+        listPrice: productVariant.listPrice || 0,
+        sales: productVariant.sales || 0,
+        minRemShelfLife: productVariant.minRemShelfLife,
+        expiryDate: productVariant.expiryDate || '',
+        manufacturingDate: productVariant.manufacturingDate || '',
+        bestBeforeOrAfter: productVariant.bestBeforeOrAfter,
+        bestAfter: productVariant.bestAfter,
+        quantity: Number(productVariant.quantity),
+        id: productVariant.id,
+        // Add the new image to existing images
+        assets: [
+          {
+            fileName: file.file.name,
+            mimeType:
+              fileExtensionFromFileName === 'jpg'
+                ? 'image/jpg'
+                : file.file.type,
+            sequence: productVariant.assets.length + 1,
+            type: 'IMAGE',
+            subType:
+              data?.products?.[0]?.productVariants?.[0]?.assets?.length === 0
+                ? 'featured'
+                : 'gallery',
+            isArchived: 0,
+            isNewAsset: 1,
+          },
+        ],
+      };
+
+      // Create minimal update payload with just the images
+      const updateBody = {
+        parentSku: productVariant.sku,
+        name: productVariant.name,
+        productVariants: [updatedVariant],
+        productAttributes: [
+          {
+            baseUom: productVariant.baseUom,
+            packSize: productVariant.packSize,
+          },
+        ],
+        divisionCFACodes: [],
+        customFields: {},
+      };
+
+      // Update product
+      await updateProduct({
+        workspaceId: selectedPrincipal?.sellerId,
+        body: updateBody,
+      })
+        .unwrap()
+        .then(() => {
+          // setShowEmptyState(false);
+          fetchProductDetails();
+        });
+
+      // dispatch(
+      //   showToast({
+      //     message: 'Product image updated successfully!',
+      //     type: ErrorVariants.SUCCESS,
+      //     canDisplay: true,
+      //     responseStatus: 'Success',
+      //   })
+      // );
+
+      // if (onSuccess) {
+      //   onSuccess();
+      // }
+    } catch (error: any) {
+      console.error('Upload failed:', error);
+    } finally {
+      setIsUploading(false);
+    }
+  };
+
+  React.useEffect(() => {
+    if (getPresignedUrlRespnse.isSuccess && getPresignedUrlRespnse.data) {
+      const { presignedUrl } = getPresignedUrlRespnse.data;
+      onUploadFile(presignedUrl);
+    }
+  }, [getPresignedUrlRespnse]);
+
+  const emptyStateRender = () => {
+    return (
+      <div className="empty-state-container">
+        <img
+          src={noProductImage}
+          alt="No images"
+          className="empty-state-illustration"
+        />
+        <h2 className="empty-state-title">No product images yet</h2>
+        <p className="empty-state-description">
+          Add images to showcase your product and help customers get a better
+          look.
+        </p>
+
+        <div className="dropdown-wrapper">
+          <button
+            className="add-image-btn"
+            onClick={() => {
+              // setShowEmptyState(false);
+              setIsDropdownOpen(!isDropdownOpen);
+            }}
+          >
+            <Upload size={18} />
+            Add Image
+          </button>
+
+          {isDropdownOpen && (
+            <div className="dropdown-menu">
+              <button className="menu-item" onClick={handleUploadClick}>
+                <Upload size={18} />
+                Upload Image
+              </button>
+              {/* <button className="menu-item">
+                <Link2 size={18} />
+                Add Video Link
+              </button> */}
+            </div>
+          )}
+        </div>
       </div>
+    );
+  };
+  const renderImages = () => {
+    const images = data?.products?.[0]?.productVariants?.[0]?.assets;
+    return (
+      <div className="image-list">
+        <div className="image-list-header">
+          <h3>Add, delete, and set main image easily from below</h3>
+        </div>
 
-      <div className="product-images">
-        <div className="image-card">
-          <img 
-            src="https://images.unsplash.com/photo-1596040033229-a9821ebd058d?w=600" 
-            alt="Product front view" 
-          />
-          <div className="features">
-            <div className="feature">
-              <span className="icon">↗</span>
-              <span>Free Flow</span>
+        <div className="media-items">
+          {images.map((item) => (
+            <div key={item.filename} className="media-item">
+              <div className="media-item-drag">
+                <GripVertical size={16} />
+              </div>
+
+              <div className="media-item-preview">
+                {false ? (
+                  <div className="video-preview">
+                    <Play size={20} />
+                  </div>
+                ) : (
+                  <img src={item.redirectUrl} alt={item.filename} />
+                )}
+              </div>
+
+              <div className="media-item-info">
+                <div className="media-item-name">
+                  {item.filename}
+                  {item.subType === 'featured' && (
+                    <span className="main-image-badge">Main Image</span>
+                  )}
+                </div>
+                <div className="media-item-meta">
+                  {false ? 'MP4' : 'JPG'}
+                  {/* • */}
+                  {/* {item.size} */}
+                  {/* {item.source && (
+                    <div className="media-item-source">
+                      Source: {item.source}
+                    </div>
+                  )} */}
+                </div>
+              </div>
+              {/* 
+              <button
+                className="media-item-menu"
+                onClick={(e) => handleMenuClick(item.filename, e)}
+              >
+                <MoreVertical size={16} />
+              </button> */}
+
+              {/* {activeMenu === item.filename && (
+                <div
+                  className="menu-dropdown"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <button className="menu-item">
+                    <Eye size={16} />
+                    View Image
+                  </button>
+                  <button className="menu-item">
+                    <RotateCw size={16} />
+                    Re-upload
+                  </button>
+                  <button className="menu-item delete">
+                    <Trash2 size={16} />
+                    Delete
+                  </button>
+                </div>
+              )} */}
             </div>
-            <div className="feature">
-              <span className="icon">🔒</span>
-              <span>HIPS Container keeps the Condiment Moisture Free</span>
-            </div>
-            <div className="feature">
-              <span className="icon">👥</span>
-              <span>Easy Dispensing</span>
-            </div>
+          ))}
+        </div>
+
+        <div className="image-list-footer">
+          {/* <div className="upload-count">7/7 image uploaded</div> */}
+          <div className="add-media-wrapper">
+            <button
+              className="add-media-btn"
+              onClick={(e) => {
+                e.stopPropagation();
+                setShowAddMediaMenu(!showAddMediaMenu);
+              }}
+            >
+              <Upload size={16} />
+              Add Media
+            </button>
+
+            {showAddMediaMenu && (
+              <div
+                className="add-media-dropdown"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <button className="menu-item" onClick={handleUploadClick}>
+                  <Upload size={16} />
+                  Upload Image
+                </button>
+                {/* <button className="menu-item">
+                  <Link2 size={16} />
+                  Add Video Link
+                </button> */}
+              </div>
+            )}
           </div>
-          <div className="disclaimer">Pictures are for representation purposes only</div>
-        </div>
-
-        <div className="image-card">
-          <img 
-            src="https://images.unsplash.com/photo-1599599810769-bcde5a160d32?w=600" 
-            alt="Product features" 
-          />
         </div>
       </div>
-
-      <button className="edit-button">
-        <span className="edit-icon">✎</span>
-        Edit Product Images
-      </button>
+    );
+  };
+  return (
+    <div className="product-images">
+      {showEmptyState ? emptyStateRender() : renderImages()}
     </div>
   );
 };

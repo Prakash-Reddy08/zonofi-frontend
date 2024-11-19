@@ -139,7 +139,7 @@ export const useGetProductsList = (props: GetProductsRequest) => {
   const getProductsSearch = () => {
     fetch({
       workspaceId: sellerWorkspaceId || workspaceId,
-      body: { searchKey },
+      body: { searchKey, ...(isByCustomer ? { customerId } : {}) },
       params: {
         ...(isSearchPaginated
           ? { pageNo: pageNo, pageSize: pageSize }

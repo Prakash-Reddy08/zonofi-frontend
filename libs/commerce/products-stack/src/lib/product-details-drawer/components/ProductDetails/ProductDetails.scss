@@ -1,10 +1,10 @@
 @font-face {
-  font-family: 'Segoe UI';
-  src: local('Segoe UI');
+  font-family: 'Segoe-UI';
+  src: local('Segoe-UI');
 }
 
 .product-details {
-  font-family: 'Segoe UI', sans-serif;
+  font-family: 'Segoe-UI', sans-serif;
   background: white;
   border-radius: 8px;
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
@@ -17,13 +17,16 @@
     justify-content: space-between;
     align-items: center;
     padding: 16px 20px;
-    border-bottom: 1px solid #e5e7eb;
+    
 
     h1 {
       font-size: 16px;
       font-weight: 600;
       color: #111827;
       margin: 0;
+      font-size: 14px;
+      font-weight: 600;
+      
     }
 
     .close-button {

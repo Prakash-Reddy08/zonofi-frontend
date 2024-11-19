@@ -576,6 +576,7 @@ export const ChatActionViewOrderDrawer: React.FC<{
             setSearchActive={setSearchActive}
             searchKey={searchKey}
             setSearchKey={setSearchKey}
+            getOrder={getOrder}
             orderId={orderId}
             onCloseActionDrawer={onCloseActionDrawer}
             notifyToBuyerFlag={
@@ -659,6 +660,7 @@ const extractDataFromOrder = (
       uploadedProductName,
       uploadedQty,
       lineDiscount,
+      assets,
     } = line || {};
     return {
       sequence: line?.sequence,
@@ -685,6 +687,7 @@ const extractDataFromOrder = (
       uploadedProductName,
       uploadedQuantity: uploadedQty,
       lineDiscount,
+      assets,
     };
   });
 
@@ -748,6 +751,7 @@ const extractDataFromPO = (data: PoOrderDetailsResponse): OrderData => {
       promotionNames,
       lineDiscount,
       cfaId,
+      assets,
     } = line || {};
     return {
       sequence: line?.sequence,
@@ -775,6 +779,7 @@ const extractDataFromPO = (data: PoOrderDetailsResponse): OrderData => {
       uploadedQuantity: uploadedQty,
       lineDiscount,
       cfaId,
+      assets,
     };
   });
 

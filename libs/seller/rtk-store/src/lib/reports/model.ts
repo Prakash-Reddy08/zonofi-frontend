@@ -10,23 +10,50 @@ export enum BusinessMetricsEnum {
 }
 
 export enum SegmentAnalysisEnum {
- CATEGORY =  'category',
- PRODUCT = 'product',
- STATE = 'state',
- DISTRICT = 'district',
- PINCODE = 'pincode',
- CUSTOMER = 'customer',
+  CATEGORY = 'category',
+  PRODUCT = 'product',
+  STATE = 'state',
+  DISTRICT = 'district',
+  PINCODE = 'pincode',
+  CUSTOMER = 'customer',
 }
 
 export enum SegmentDimension {
-  CATEGORY =  'Category',
+  CATEGORY = 'Category',
   STATE = 'State',
   CUSTOMER = 'Customer',
 }
 
 export enum Metric {
   VALUE = 'value',
-  VOLUME = 'volume'
+  VOLUME = 'volume',
+}
+
+export enum DashboardFilterEnum {
+  CATEGORY = 'category',
+  SKU = 'sku',
+  STATE = 'state',
+  DISTRICT = 'district',
+  PINCODE = 'pincode',
+}
+
+export enum DashboardFilterTypeEnum {
+  BUSINESS_SUMMARY = 'BS',
+  ZOAI_COCKPIT = 'ZC',
+  SEGMENET_ANALYSIS = 'SA',
+}
+
+export enum DashboardAppliedFiltersEnum {
+  CATEGORY = 'category',
+  PRODUCT = 'product',
+  STATE = 'state',
+  DISTRICT = 'district',
+  PINCODE = 'pincode',
+}
+
+export interface DashboardAppliedFilter {
+  name: DashboardAppliedFiltersEnum;
+  options: { id: string; name: string }[];
 }
 
 export interface ReportsLoginResponse {
@@ -1127,14 +1154,18 @@ export interface BusinessSummaryReportRequest {
   compare: boolean;
   report: string;
   filters?: {
-    categoryIds?: [];
+    category?: string[];
+    product?: string[];
+    state?: string[];
+    district?: string[];
+    pincode?: string[];
   };
 }
 
 export interface UserKpis {
   kpi_id: string;
   kpi_name?: string;
-  position?: number
+  position?: number;
   pinned: boolean;
 }
 export interface KpiListRequest {
@@ -1147,33 +1178,35 @@ export interface ModifyKpisRequest {
   body: {
     kpis: {
       kpi_id: string;
-      position: number
+      position: number;
     }[];
   };
 }
 
 export interface KpiDetailsResponse {
   kpi_id: string;
-  kpi_name:string;
-  kpi_description:string;
-  kpi_value:number;
-  comparision_percent: number | null;
+  kpi_name: string;
+  kpi_description: string;
+  kpi_value: number;
+  comparison_percent: number | null;
   color_code: string;
   isAbs: boolean;
 }
 export interface KpiDetailsRequest {
   sellerWorkspaceId: string;
-  body:  {
+  body: {
     kpi_id: string;
     startDate: string;
-    endDate:  string;
+    endDate: string;
     isCompare: boolean;
     filters?: {
-        category_ids?: string[];
-        product_ids?: string[];
-        zipcodes?: string[];
+      category?: string[];
+      product?: string[];
+      state?: string[];
+      district?: string[];
+      pincode?: string[];
     };
-  }
+  };
 }
 
 export interface SegmentAnalysisRequest {
@@ -1182,26 +1215,75 @@ export interface SegmentAnalysisRequest {
   endDate: string;
   type: string;
   drilldownBy?: {
-      type: string;
-      id: string;
+    type: string;
+    id: string;
   };
   metric: string;
   compare: boolean;
-  filter?: {
-      category?: string[];
-      product?: string[];
-      area?: string[];
+  filters?: {
+    category?: string[];
+    product?: string[];
+    state?: string[];
+    district?: string[];
+    pincode?: string[];
   };
 }
 
 export interface SegmentAnalysisResponse {
-    data: {
-        name: string;
-        id: string;
-        currPercent: string;
-        percentInc: string;
-    }[];
-    type: string;
-    updatedAt: string;
+  name: string;
+  id: string;
+  currPercent: string;
+  percentInc: string;
 }
 
+export interface AppliedFilterItem {
+  id: string;
+  name: string;
+}
+
+export interface AppliedDashboardFilters {
+  state?: AppliedFilterItem[];
+  pincode?: AppliedFilterItem[];
+  product?: AppliedFilterItem[];
+  category?: AppliedFilterItem[];
+  district?: AppliedFilterItem[];
+}
+
+export interface DashboardFilterResponse {
+  data: AppliedFilterItem[];
+  totalRecords: number;
+  startRecord: null;
+  endRecord: null;
+}
+
+export interface DashboardFilterRequest {
+  sellerWorkspaceId: string;
+  type: DashboardFilterEnum;
+  filters?: {
+    district?: string[];
+    state?: string[];
+  };
+}
+
+export interface UpdateDashboardFilterRequest {
+  sellerWorkspaceId: string;
+  type: DashboardFilterTypeEnum;
+  filters: AppliedDashboardFilters;
+}
+
+export interface AppliedDashboardFiltersResponse {
+  data: {
+    id: string;
+    createdDate: string;
+    updatedDate: string;
+    sellerWorkspaceId: string;
+    userId: string;
+    type: DashboardFilterTypeEnum;
+    filters?: AppliedDashboardFilters;
+  };
+}
+
+export interface AppliedDashboardFiltersRequest {
+  sellerWorkspaceId: string;
+  type: DashboardFilterTypeEnum;
+}

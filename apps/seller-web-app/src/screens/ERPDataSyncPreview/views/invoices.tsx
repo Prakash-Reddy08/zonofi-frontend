@@ -85,9 +85,9 @@ export const Invoices: React.FC<InvoicesProps> = ({
           search={{}}
         />
       </div>
-      <div style={{ zIndex: 1, position: 'relative' }}>
+      {/* <div style={{ zIndex: 1, position: 'relative' }}>
         <AppliedSmartFilterView />
-      </div>
+      </div> */}
       <div className="invoice-table">
         {getInvoicesPreviewAPIResponse?.isFetching ||
         getInvoicesPreviewAPIResponse?.isLoading ? (
@@ -98,7 +98,6 @@ export const Invoices: React.FC<InvoicesProps> = ({
               <AllInclusiveTable
                 headerPaddingLeft={32}
                 rowPaddingLeft={32}
-                overrideCellWidth={true}
                 columns={columns}
                 data={getColumnData() || []}
                 wrapperClassName={'fixActionColumn'}

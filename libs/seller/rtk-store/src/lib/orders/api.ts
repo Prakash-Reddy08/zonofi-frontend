@@ -50,6 +50,8 @@ import {
   OrderFilterResponse,
   OrderFilterRequest,
   TagListRes,
+  CancelOrderResponse,
+  CancelOrderRequest,
 } from './model';
 import {
   addListInputItems,
@@ -78,7 +80,7 @@ export const ordersApi = Api.injectEndpoints({
       addItemsToOrderResponse,
       { body: addItemsToOrderRequest; workspaceId: string }
     >({
-      query: (args) => ({
+    query: (args) => ({
         url: `hub/commerce-v2/orders/additemtoorder/${args.workspaceId}?sellerWorkspaceId=${args.workspaceId}`,
         method: 'POST',
         body: args.body,
@@ -552,20 +554,18 @@ export const ordersApi = Api.injectEndpoints({
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
         queryFulfilled.then((response) => {
           if (response?.data) {
+            // dispatch(
+            //   ordersApi.endpoints.listCart.initiate({
+            //     body: {
+            //       customerId: request?.body?.customerId,
+            //       includeActiveOrders: true,
+            //       includeSummary: true,
+            //     },
+            //     workspaceId: request.sellerWorkspaceId,
+            //   })
+            // )
 
-
-              // dispatch(
-              //   ordersApi.endpoints.listCart.initiate({
-              //     body: {
-              //       customerId: request?.body?.customerId,
-              //       includeActiveOrders: true,
-              //       includeSummary: true,
-              //     },
-              //     workspaceId: request.sellerWorkspaceId,
-              //   })
-              // )
-
-             //  for orders other than manual
+            //  for orders other than manual
             if (request.body.source && request.body.source !== 'manual') {
               dispatch(
                 ordersApi.endpoints.getTrackPODetails.initiate({
@@ -649,7 +649,7 @@ export const ordersApi = Api.injectEndpoints({
                 },
                 workspaceId: request?.sellerWorkspaceId,
               })
-            )
+            );
             if (request.importSource && request.importSource !== 'manual') {
               dispatch(
                 ordersApi.endpoints.getTrackPODetails.initiate({
@@ -673,7 +673,7 @@ export const ordersApi = Api.injectEndpoints({
                 });
             }
           }
-        })
+        });
       },
     }),
     getLatestOrdersDetails: builder.query<
@@ -955,8 +955,6 @@ export const ordersApi = Api.injectEndpoints({
         url: `hub/commerce-v2/poFiles/summary/${args.sellerWorkspaceId}?customerId=${args.customerId}&sellerWorkspaceId=${args.sellerWorkspaceId}`,
         method: 'GET',
       }),
-      
-      
     }),
 
     orderSchemeSummary: builder.mutation<
@@ -1159,6 +1157,17 @@ export const ordersApi = Api.injectEndpoints({
         };
       },
     }),
+
+    cancelOrder: builder.mutation<CancelOrderResponse, CancelOrderRequest>({
+      query(arg) {
+        const { orderId, sellerWorkspaceId, ...body } = arg;
+        return {
+          url: `hub/commerce-v2/${sellerWorkspaceId}/order/cancel/${orderId}?sellerWorkspaceId=${sellerWorkspaceId}`,
+          method: 'POST',
+          body: body,
+        };
+      },
+    }),
   }),
 });
 
@@ -1206,4 +1215,5 @@ export const {
   useLazyTagListQuery,
   useCreateTagMutation,
   useApplyTagMutation,
+  useCancelOrderMutation,
 } = ordersApi;

@@ -11,7 +11,7 @@ import { ChartSkeleton, ThemeContext } from '@zonofi/shared';
 
 interface SegmentAnalysisCardProps {
   segmentDimention: SegmentDimension;
-  data: SegmentAnalysisResponse;
+  data: SegmentAnalysisResponse[];
   isLoading: boolean;
   isError: boolean;
   fetchSegmentAnalysis: (
@@ -43,36 +43,13 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
     drilldown,
     headerText,
     subHeaderText,
+    selectedDrilldownObj,
+    setselectedDrilldownObj,
+    getDrillDownProps,
   } = useSegmentAnalysisCard({
     segmentData: data,
     segmentDimention,
   });
-
-  const dummyData = [
-    { name: 'Other', value: 4, id: '1' },
-    { name: 'Oral Care', value: 18, id: '2' },
-    { name: 'Hair Care', value: 14, id: '3' },
-    { name: 'Ethical', value: 8, id: '4' },
-    { name: 'Health Supplement', value: 6, id: '5' },
-    { name: 'Food', value: 12, id: '6' },
-    { name: 'Digestives', value: 13, id: '7' },
-    { name: 'Skin Care', value: 10, id: '8' },
-    { name: 'Home Care', value: 7, id: '9' },
-    { name: 'Cold & Cough', value: 6, id: '10' },
-  ];
-
-  const drillDownDummyData = [
-    { name: 'BHIWAPURI MIRCHI POWDER', value: 4, id: '1' },
-    { name: 'SHAHI CHEF HALDI POWDER', value: 18, id: '2' },
-    { name: 'Mutton Masala', value: 14, id: '3' },
-    { name: 'Mirchi Powder', value: 8, id: '4' },
-    { name: 'Delux Haldi Powder 12g', value: 6, id: '5' },
-    { name: 'Dhaniya Powder 15g', value: 12, id: '6' },
-    { name: 'Methi Patta 100g', value: 13, id: '7' },
-    { name: 'Sufalam Mirchi Powder 5KG', value: 10, id: '8' },
-    { name: 'Waigaon Haldi Powder 100g', value: 7, id: '9' },
-    { name: 'Varhadi Meat Masala (BOX)', value: 6, id: '10' },
-  ];
 
   const CustomTooltip = (props) => {
     const { active, payload } = props;
@@ -95,7 +72,7 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
     chartOffsetX,
     chartOffsetY
   ) => {
-    const percentage = (percent * 100).toFixed(0);
+    const percentage = (percent * 100).toFixed(2);
     const textAnchor = x > cx ? 'start' : 'end';
     const dx = x > cx ? 10 : -10;
 
@@ -130,8 +107,8 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
           textAnchor={textAnchor}
           cursor={'pointer'}
         >
-          {name.length > 14
-            ? `${name.slice(0, 10)}... (${percentage}%)`
+          {name?.length > 14
+            ? `${name?.slice(0, 10)}... (${percentage}%)`
             : `${name} (${percentage}%)`}
         </text>
       </g>
@@ -155,8 +132,6 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
   const chartOffsetX = getPieChartContainerPosition(chartIndex);
   const chartOffsetY = 0;
 
-  const chartData = drilldown ? drillDownDummyData : dummyData;
-
   if (isLoading) {
     return (
       <div className="segment-analysis-skeleton-loading">
@@ -177,9 +152,16 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
         <div
           className="segment-analysis-card-sub-header"
           style={theme.fontConfig.semiBold}
-          onClick={() => setDrillDown(false)}
+          onClick={() => {
+
+            setDrillDown(false)
+            fetchSegmentAnalysis(
+              segmentDimention,
+              getDrillDownProps()[1],
+            );
+          } }
         >
-          <span className="sub-header-span">Digestives</span>
+          <span className="sub-header-span">{selectedDrilldownObj?.name}</span>
           {subHeaderText}
         </div>
       )}
@@ -191,7 +173,7 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
       >
         {/* <Tooltip content={<CustomTooltip />} /> */}
         <Pie
-          data={drillDownDummyData}
+          data={pieChartData ?? []}
           dataKey="value"
           cx="50%"
           cy="50%"
@@ -200,7 +182,7 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
           fill="#151515"
           label={(props) => renderLabel(props, chartOffsetX, chartOffsetY)}
         >
-          {drillDownDummyData.map((entry, index) => (
+          {pieChartData?.map((entry, index) => (
             <Cell
               key={`cell-${index}`}
               stroke="none"
@@ -209,13 +191,14 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
               onClick={() => {
                 if (!drilldown) {
                   fetchSegmentAnalysis(
-                    SegmentDimension.CATEGORY,
-                    SegmentAnalysisEnum.PRODUCT,
+                    segmentDimention,
+                    getDrillDownProps()[0],
                     {
-                      type: SegmentAnalysisEnum.CATEGORY,
+                      type: getDrillDownProps()[1],
                       id: entry.id,
                     }
                   );
+                  setselectedDrilldownObj(entry);
                   setDrillDown(true);
                 }
               }}
@@ -224,7 +207,7 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
         </Pie>
         {drilldown && (
           <Pie
-            data={[chartData[chartData?.length - 1]]}
+            data={[selectedDrilldownObj]}
             dataKey="value"
             cx="50%"
             cy="50%"
@@ -233,7 +216,7 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
             fill="#151515"
             label={(props) => null}
           >
-            {[chartData[chartData?.length - 1]].map((entry, index) => (
+            {[selectedDrilldownObj].map((entry, index) => (
               <Cell key={`cell-${index}`} stroke="none" fill={'#f3af3d'} />
             ))}
           </Pie>
@@ -250,7 +233,7 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
               top: hoveredLabel.y + chartOffsetY + 125,
             }}
           >
-            {hoveredLabel.name}
+            {hoveredLabel?.name}
           </div>
         )}
     </div>

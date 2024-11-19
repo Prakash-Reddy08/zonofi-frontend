@@ -44,7 +44,7 @@ export const CreateNewCampaignScreen: React.FC<
     onCreateNewCampaign,
     onUpdateCampaign,
     onSendCampaign,
-    sendCampaignLoader,
+    allSendCampaignApiLoading,
     updateCampaignResponse,
     showLockedCustomerMsg,
   } = useCreateCampaign({
@@ -59,6 +59,7 @@ export const CreateNewCampaignScreen: React.FC<
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={[globalStyles.pB80]}
+        keyboardShouldPersistTaps="handled"
       >
         <View
           style={[
@@ -119,7 +120,7 @@ export const CreateNewCampaignScreen: React.FC<
           !inputs.title.trim() ||
           !inputs.description.trim()
         }
-        sendCampaignLoader={sendCampaignLoader}
+        sendCampaignLoader={allSendCampaignApiLoading}
         updateCampaignLoader={updateCampaignResponse.isLoading}
       />
 

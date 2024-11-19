@@ -22,6 +22,12 @@
   }
 }
 
+.erp-config-btn {
+  display: flex;
+  justify-content: center;
+  padding: 0px 5px;
+}
+
 .erp-data-sync-setup {
   display: flex;
   flex-direction: column;
@@ -106,6 +112,11 @@
   min-width: 300px;
   cursor: pointer;
   position: relative;
+
+  &-upload {
+    background-color: #dcf0fb80;
+    border: 2px dashed #99d3f3;
+  }
 }
 
 .erp-data-sync-type-active {

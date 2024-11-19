@@ -1,0 +1,235 @@
+import { useReactTableCell } from '@zonofi/seller-utilities';
+import { customersList } from '../configs/customers';
+import {
+  getPaginationKey,
+  getSearchKey,
+  getWorkspace,
+  useAppSelector,
+  useLazyGetCampaignCustomersQuery,
+  CampaignCustomer,
+  useRemoveCustomerFromCampaignMutation,
+  dispatch,
+  updateSearchKey,
+  getSearchActiveScreen,
+} from '@zonofi/seller-rtk-store';
+import { useCallback, useEffect, useState } from 'react';
+import { debounce, isError } from 'lodash';
+import { useSearchParams } from 'react-router-dom';
+import { CustomSvg, SHARED_SVGS } from '@zonofi/shared';
+import { getFormattedAmount } from '@zonofi/common';
+import React from 'react';
+
+interface CustomersListProps {
+  setWarningModal: React.Dispatch<
+    React.SetStateAction<{
+      open: boolean;
+      heading: string;
+      description: string;
+      onClick: () => void;
+    }>
+  >;
+}
+
+export const useCustomersList = (props: CustomersListProps) => {
+  const { setWarningModal } = props;
+  const workspace = useAppSelector(getWorkspace);
+  const pagination = useAppSelector(getPaginationKey);
+  const searchKey = useAppSelector(getSearchKey);
+  const [pageSize, setPageSize] = useState(pagination);
+  const [pageNo, setPageNo] = useState(1);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [fetchCampaignCustomer, campaignCustomersResponse] =
+    useLazyGetCampaignCustomersQuery();
+  const [removeCustomerFromCampaign, removeCustomerFromCampaignResponse] =
+    useRemoveCustomerFromCampaignMutation();
+  const [params] = useSearchParams();
+  const activeSearchScreen = useAppSelector(getSearchActiveScreen);
+  const campaignId = params?.get('id') || '';
+
+  const getCustomerList = (searchKey?: string) => {
+    fetchCampaignCustomer({
+      id: campaignId,
+      ...(searchKey ? { searchKey } : {}),
+      workspaceId: workspace.id,
+      pageNo: pageNo,
+      pageSize,
+      sellerWorkspaceId: workspace.id,
+    });
+  };
+
+  useEffect(() => {
+    getCustomerList();
+  }, [pageNo, pageSize]);
+
+  useEffect(() => {
+    if (
+      searchKey &&
+      searchKey?.length > 1 &&
+      activeSearchScreen === 'campaignCustomers'
+    ) {
+      getCustomerList(searchKey);
+    } else if (activeSearchScreen === 'campaignCustomers') {
+      getCustomerList();
+    }
+  }, [searchKey]);
+
+  useEffect(() => {
+    if (removeCustomerFromCampaignResponse?.isSuccess) {
+      getCustomerList();
+    }
+  }, [removeCustomerFromCampaignResponse]);
+
+  const removeCustomer = (customerIds: string[]) => {
+    removeCustomerFromCampaign({
+      campaignId,
+      sellerWorkspaceId: workspace.id,
+      customerIds,
+    });
+  };
+
+  const renderTickIcon = () => (
+    <img src={SHARED_SVGS?.RightBlack} style={{ height: 20, width: 20 }} />
+  );
+
+  const selectedData =
+    campaignCustomersResponse?.data?.data?.customers?.map((x) => x?.inviteId) ??
+    [];
+
+  const checkboxData = {
+    checkboxIcon:
+      selectedIds?.length > 0
+        ? selectedData?.every((x) => selectedIds?.includes(x))
+          ? SHARED_SVGS.CheckBoxBlueSVG
+          : SHARED_SVGS.Neutral
+        : SHARED_SVGS.CheckBoxDefault,
+    handleCheckboxClick: () => {
+      if (selectedData?.every((x) => selectedIds?.includes(x))) {
+        setSelectedIds(selectedIds?.filter((x) => !selectedData?.includes(x)));
+      } else {
+        selectedData && setSelectedIds([...selectedIds, ...selectedData]);
+      }
+    },
+  };
+  const getTableData = (data: CampaignCustomer[]) => {
+    return data?.map((item, index) => ({
+      sNo: {
+        title: index + 1 + (campaignCustomersResponse?.data?.data?.startRecord || 0) ,
+        image: (
+          <div
+            onClick={() => {
+              if (selectedIds?.includes(item?.inviteId)) {
+                setSelectedIds(
+                  selectedIds?.filter((x) => x !== item?.inviteId)
+                );
+              } else {
+                setSelectedIds([...selectedIds, item?.inviteId]);
+              }
+            }}
+            style={{
+              paddingRight: 20,
+              paddingLeft: 5,
+              cursor: 'pointer',
+            }}
+          >
+            <img
+              src={
+                selectedIds?.includes(item?.inviteId)
+                  ? SHARED_SVGS.CheckBoxBlueSVG
+                  : SHARED_SVGS.CheckBoxDefault
+              }
+              style={{
+                height: 15,
+                width: 15,
+              }}
+              alt=""
+            />
+          </div>
+        ),
+        isHyperLink: false,
+        navigate: () => {},
+        textOverflowLimit: 20,
+      },
+      customerCode: item?.customerCode ?? '-',
+      customerName: {
+        companyName: item?.firmName ?? '-',
+        name: `${item?.firstName ?? '-'} • ${item?.phoneNumber ?? '-'}`,
+        profilePic: '',
+        status: '',
+        isHyperLink: false,
+        onClick: () => {},
+        textStyle: { color: '#32A7E8' },
+        textOverflowLimit: 25,
+      },
+      sent: item?.metric?.sent ? renderTickIcon() : '-',
+      impressions: item?.metric?.impression ? renderTickIcon() : '-',
+      engaged: item?.metric?.engaged ? renderTickIcon() : '-',
+      ordered: item?.metric?.ordered ? renderTickIcon() : '-',
+      roi: item?.totalReturn ? getFormattedAmount(item?.totalReturn) : '-',
+      actions: (
+        <div
+          style={{ cursor: 'pointer' }}
+          onClick={() => {
+            setWarningModal({
+              open: true,
+              heading: `Delete Customer`,
+              description: `${item?.firmName} customer will be removed from the campaign`,
+              onClick: () => {
+                removeCustomer([item?.inviteId]);
+              },
+            });
+          }}
+        >
+          <CustomSvg
+            svg={SHARED_SVGS?.DeleteIconComponent}
+            colors={{
+              fill: '#DD360C',
+            }}
+            height={20}
+            width={20}
+          />
+        </div>
+      ),
+    }));
+  };
+
+  const columns = useReactTableCell(
+    customersList,
+    () => {},
+    '',
+    () => {},
+    '',
+    () => {},
+    checkboxData
+  );
+
+  const handleKeyEnter = () => {};
+
+  const customersData = {
+    columns,
+    pageNo,
+    pageSize,
+    setPageNo,
+    setPageSize,
+    startRecord: campaignCustomersResponse?.data?.data?.startRecord ?? 1,
+    endRecord: campaignCustomersResponse?.data?.data?.endRecord ?? 20,
+    totalRecords: campaignCustomersResponse?.data?.data?.totalItems ?? 0,
+    isLoading: campaignCustomersResponse?.isLoading,
+    isError: campaignCustomersResponse?.isError,
+    onCancelSearch: () => dispatch(updateSearchKey('')),
+    handleKeyEnter,
+    columnData: getTableData(
+      campaignCustomersResponse?.data?.data?.customers ?? []
+    ),
+    getCustomerList,
+    selectedIds,
+    setSelectedIds,
+    customerIds: campaignCustomersResponse?.data?.data?.customers?.map(
+      (x) => x?.inviteId
+    ) ?? [],
+    removeCustomer,
+  };
+
+  return {
+    customersData,
+  };
+};

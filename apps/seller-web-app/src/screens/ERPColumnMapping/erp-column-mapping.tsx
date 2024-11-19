@@ -10,7 +10,7 @@ import './erp-column-mapping.scss';
 import { clearAppliedFilter, dispatch } from '@zonofi/seller-rtk-store';
 import { SVGS } from '@zonofi/seller-components';
 import { Skeleton } from '@mui/material';
-import { ColumnMapping } from './views/column-mapping';
+import { ColumnMapping } from '@zonofi/seller-erp-stack';
 import { useErpColumnMapping } from './hooks/use-erp-column-mapping';
 
 export const ERPColumnMapping: React.FC = () => {
@@ -29,9 +29,14 @@ export const ERPColumnMapping: React.FC = () => {
     isScreenLoading,
     options,
     setOptions,
+    headerColumnData,
     columnData,
     rowData,
     onSubmit,
+    updateColumnMappingAPIResponse,
+    mappedValue,
+    totalValue,
+    percentage,
   } = useErpColumnMapping();
 
   return (
@@ -69,14 +74,18 @@ export const ERPColumnMapping: React.FC = () => {
         ) : (
           <ColumnMapping
             onSubmit={onSubmit}
-            isMapColumnDisable={false}
             columns={columns}
             listData={listData}
             onSelectValue={onSelectValue}
             activeMaster={activeStep}
             options={options}
+            headerColumnData={headerColumnData}
             columnData={columnData}
             rowData={rowData}
+            updatingMap={updateColumnMappingAPIResponse?.isLoading}
+            mappedValue={mappedValue}
+            totalValue={totalValue}
+            percentage={percentage}
           />
         )}
       </div>

@@ -135,6 +135,7 @@ interface CfaSummary {
   cfaCode: string;
   cfaId: string;
   supplierName: string;
+  minOrderQty: number;
 }
 
 export interface ProductDivisionSummary {
@@ -169,6 +170,9 @@ export interface Product {
   parentSku: string;
   enabled: boolean;
   id: number;
+  totalOrders?: number;
+  totalQuantity?: number;
+  totalOrderValue?: number;
   productVariants: ProductVariants[];
   productAsset?: any;
   source?: string;
@@ -206,6 +210,7 @@ export interface ProductVariants {
   baseUom?: null | string;
   warrentyInformation?: string;
   condition?: string;
+  assets: Asset[];
   packSize?: number;
   minOrderQty: number;
   maxOrderQty?: number;
@@ -241,6 +246,7 @@ export interface ProductVariants {
   listPrice?: any;
   quantity?: string;
   isLocked?: boolean;
+  redirectUrl?: string;
 }
 
 export interface Promotion {
@@ -352,6 +358,7 @@ export interface ProductVariantList {
   grossWeight?: number;
   netWeight?: number;
   volume?: number;
+
   warrentyInformation?: string;
   condition?: string;
   facets?: FacetListObj[];
@@ -773,3 +780,10 @@ export type PriceListMobileState = {
   date: Date | undefined;
   open: boolean;
 };
+
+export interface Asset {
+  filename: string;
+  redirectUrl: string;
+  sequenceNo: number;
+  subType: string;
+}

@@ -3,19 +3,29 @@ import { CFA_COMMERCE_APP_ROUTES, SHARED_SVGS } from '@zonofi/shared';
 import { GetStatus, GetString } from '@zonofi/zo-components';
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useHeader } from '../hooks/useHeader';
+import { CampaignDetails, PublishStatus } from '@zonofi/seller-rtk-store';
 
-export const CampaignDetailHeader: React.FC = () => {
-  const navigate = useNavigate();
-  const getColor = (status: string) => {
-    if (status === 'not published') {
-      return {
-        bgColor: '#fdf3ec',
-        fontColor: '#F08943',
-      };
-    }
-
-    return { bgColor: '#4F9E521A', fontColor: '#4F9E52' };
+interface CampaignDetailsHeaderProps {
+  campaginDetails: {
+    isLoading: boolean;
+    data?: CampaignDetails;
   };
+  onPublish: () => void;
+}
+
+export const CampaignDetailHeader: React.FC<CampaignDetailsHeaderProps> = ({
+  campaginDetails,
+  onPublish,
+}) => {
+  const navigate = useNavigate();
+  const { actionButtonOptions, openAction, getColor, setOpenAction } =
+    useHeader({
+      onPublish,
+      isPublished: campaginDetails?.data?.status
+        ? campaginDetails?.data?.status === PublishStatus?.PUBLISHED
+        : false,
+    });
   return (
     <div className="campaign-detail-header">
       <div className="campaign-detail-header-back-btn">
@@ -33,28 +43,48 @@ export const CampaignDetailHeader: React.FC = () => {
           fontStyle="semibold"
           fontColor="#595959"
         />
-        <GetStatus
-          text={'Published'}
-          bgColor={getColor('Published').bgColor}
-          fontColor={getColor('Published').fontColor}
-        />
+        {campaginDetails?.data?.status && (
+          <GetStatus
+            text={campaginDetails?.data?.status}
+            bgColor={getColor(campaginDetails?.data?.status).bgColor}
+            fontColor={getColor(campaginDetails?.data?.status).fontColor}
+          />
+        )}
       </div>
-      <Button
-        variant="outlined"
-        style={{
-          borderColor: '#32A7E8',
-          height: '34px',
-          padding: '6px 12px',
-        }}
-        endIcon={<img src={SHARED_SVGS.DownArrowBlue} />}
-      >
-        <GetString
-          text="Actions"
-          fontColor="#32A7E8"
-          fontSize="16px"
-          fontStyle="semibold"
-        />
-      </Button>
+      <div className="campaign-analytics-card-header-action-btn">
+        <Button
+          variant="outlined"
+          style={{
+            borderColor: '#32A7E8',
+            height: '34px',
+            padding: '6px 12px',
+          }}
+          onClick={() => setOpenAction(!openAction)}
+          endIcon={<img src={SHARED_SVGS.DownArrowBlue} />}
+        >
+          <GetString
+            text="Actions"
+            fontColor="#32A7E8"
+            fontSize="16px"
+            fontStyle="semibold"
+          />
+        </Button>
+        {openAction && (
+          <div className="campaign-analytics-card-header-action-btn-option-list">
+            {actionButtonOptions.options.map((option) => (
+              <GetString
+                text={option.text}
+                icon={option.icon}
+                onClick={() => {
+                  option.onClick();
+                  setOpenAction(false);
+                }}
+                className="campaign-analytics-card-header-action-btn-option"
+              />
+            ))}
+          </div>
+        )}
+      </div>
     </div>
   );
 };

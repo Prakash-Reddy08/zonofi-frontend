@@ -1,6 +1,8 @@
 import React from 'react';
 import { colors, SHARED_SVGS } from '@zonofi/shared';
 import { GetString } from '@zonofi/zo-components';
+import { CampaignDataProps } from '../CreateCampaignsDrawer';
+import _ from 'lodash';
 
 interface ImageUploadPros {
   uploadedFile: File | undefined;
@@ -12,6 +14,7 @@ interface ImageUploadPros {
   fileError: string;
   cancelUpload: () => void;
   openFileSelector: () => void;
+  campaignData: CampaignDataProps;
 }
 export const ImageUpload: React.FC<ImageUploadPros> = ({
   uploadedFile,
@@ -20,7 +23,9 @@ export const ImageUpload: React.FC<ImageUploadPros> = ({
   isFileUploaded,
   cancelUpload,
   openFileSelector,
+  campaignData,
 }) => {
+
   return (
     <div
       className="campaign-img-upload"
@@ -36,9 +41,13 @@ export const ImageUpload: React.FC<ImageUploadPros> = ({
           />
           <GetString fontSize="10px" text={fileError} fontColor="red" />
         </>
-      ) : isFileUploaded && uploadedFile && !fileError ? (
+      ) : isFileUploaded &&
+        (uploadedFile || (campaignData?.imageUri && !_.isEmpty(campaignData?.imageUri))) &&
+        !fileError ? (
         <img
-          src={URL.createObjectURL(uploadedFile)}
+          src={
+            uploadedFile ? URL.createObjectURL(uploadedFile) : campaignData?.imageUri
+          }
           alt="Uploaded"
           style={{
             width: '100%',
