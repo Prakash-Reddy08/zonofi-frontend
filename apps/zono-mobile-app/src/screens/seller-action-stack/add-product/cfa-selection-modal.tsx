@@ -96,6 +96,7 @@ export const CfaSelectionModal = React.forwardRef<
           leftButtonPress={() => {
             onClose?.();
           }}
+          searchBarPlaceholder={Strings.SEARCH_WITH_CFA}
           showSearch
         />
         <View

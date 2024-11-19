@@ -1,10 +1,10 @@
+import { getBackgroundColor } from '@zonofi/chats-common';
 import {
-  ISelectedCfaWithDivisions
-} from '@zonofi/seller-rtk-store';
-import {
+  CFAWithMOQ,
   colors,
   globalStyles,
   Strings,
+  SVGS,
   Text,
   useAddProductContext,
 } from '@zonofi/zono-app';
@@ -16,22 +16,6 @@ interface Props {}
 
 export const CfaPreviewSection: React.FC<Props> = () => {
   const { selectedCfaWithMOQ } = useAddProductContext();
-  const cfaWithGroupedDivisions = React.useMemo(
-    () =>
-      selectedCfaWithMOQ.map((item) => ({
-        id: item.cfaId,
-        supplierName: item.name,
-        fulfillmentLocationCode: item.cfaCode,
-        division: [
-          {
-            id: item.divisionId,
-            name: item.divisionName,
-            code: item.divisionCode,
-          },
-        ],
-      })),
-    [selectedCfaWithMOQ]
-  );
 
   return (
     <View style={[globalStyles.gap16]}>
@@ -57,9 +41,9 @@ export const CfaPreviewSection: React.FC<Props> = () => {
           },
         ]}
       >
-        {cfaWithGroupedDivisions.map((item, index) => (
+        {selectedCfaWithMOQ.map((item, index) => (
           <React.Fragment key={index}>
-            <CfaWithDivisionCard key={index} item={item} />
+            <CfaWithMOQCard key={index} item={item} />
             {index !== 0 && (
               <Divider key={index} style={globalStyles.divider} />
             )}
@@ -70,9 +54,10 @@ export const CfaPreviewSection: React.FC<Props> = () => {
   );
 };
 
-const CfaWithDivisionCard: React.FC<{
-  item: ISelectedCfaWithDivisions;
+const CfaWithMOQCard: React.FC<{
+  item: CFAWithMOQ;
 }> = ({ item }) => {
+  const avatarBgColor = getBackgroundColor(item.name);
   return (
     <View
       style={[
@@ -82,47 +67,52 @@ const CfaWithDivisionCard: React.FC<{
         },
       ]}
     >
-      <Text
-        style={[
-          globalStyles.pH16,
-          globalStyles.ttHovesMedium16,
-          {
-            color: colors['lightTheme'].primaryTextBlack,
-          },
-        ]}
-      >
-        {item?.supplierName}
-      </Text>
-      {!!item?.division?.length && (
+      <View style={[globalStyles.flexRowAlCenter, globalStyles.gap16]}>
         <View
           style={[
-            globalStyles.pH16,
-            globalStyles.flexWrap,
-            globalStyles.flexRow,
-            globalStyles.gap4,
+            globalStyles.alCentJcCenter,
+            globalStyles.borderRd100,
+            globalStyles.WH36,
+            { backgroundColor: avatarBgColor },
           ]}
         >
-          {item?.division
-            ?.filter((item) => item.code)
-            .map((division, index) => (
-              <Text
-                key={index}
-                style={[
-                  globalStyles.borderRd6,
-                  globalStyles.pH8,
-                  globalStyles.pV6,
-                  globalStyles.ttHovesDemiBold10,
-                  {
-                    backgroundColor: colors['lightTheme'].cloudedPearl,
-                    color: colors['lightTheme'].primaryTextBlack,
-                  },
-                ]}
-              >
-                {division?.name}
-              </Text>
-            ))}
+          <SVGS.CFASLocation />
         </View>
-      )}
+        <Text
+          style={[
+            globalStyles.pH16,
+            globalStyles.ttHovesMedium16,
+            {
+              color: colors['lightTheme'].primaryTextBlack,
+            },
+          ]}
+        >
+          {item?.name}
+        </Text>
+      </View>
+      <View
+        style={[
+          globalStyles.pH16,
+          globalStyles.flexWrap,
+          globalStyles.flexRow,
+          globalStyles.gap4,
+        ]}
+      >
+        <Text
+          style={[
+            globalStyles.borderRd6,
+            globalStyles.pH8,
+            globalStyles.pV6,
+            globalStyles.ttHovesDemiBold10,
+            {
+              backgroundColor: colors['lightTheme'].cloudedPearl,
+              color: colors['lightTheme'].primaryTextBlack,
+            },
+          ]}
+        >
+          {`MOQ: ${item?.moq}`}
+        </Text>
+      </View>
     </View>
   );
 };
