@@ -442,7 +442,12 @@ export const CustomFilters: React.FC<CustomFiltersProps> = ({
                           <img
                             src={SHARED_SVGS.ArrowUpNew}
                             alt=""
-                            style={{ height: 20, width: 20, marginRight: 20 }}
+                            style={{
+                              height: 20,
+                              width: 20,
+                              marginRight: 20,
+                              marginTop: 10,
+                            }}
                           />
                         )}
                     </div>
@@ -524,7 +529,7 @@ export const CustomFilters: React.FC<CustomFiltersProps> = ({
                               marginLeft: 16,
                               lineHeight: '16px',
                               marginTop: 10,
-                              marginBottom: 2
+                              marginBottom: 2,
                             }}
                           >
                             {listInputItem?.secondaryOptionsHeader ?? ''}
