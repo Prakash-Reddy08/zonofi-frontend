@@ -27,6 +27,7 @@ export const Analytics: React.FC<AnalyticsProps> = ({ data }) => {
   };
 
   const funnel = data?.data?.campaignFunnel;
+  console.log(funnel, 'funnel funnel funnel');
   return (
     <div className="campaign-analytics-card-wrapper">
       <div className="campaign-analytics-card">

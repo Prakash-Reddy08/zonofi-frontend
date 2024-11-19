@@ -69,6 +69,7 @@ export const useCampaignDetail = ({
   };
 
   const getCampaignDetails = () => {
+    console.log('getCampaignDetails is being called');
     getCampaign({
       workspaceId: workspace.id,
       campaignId: params?.get('id') || '',
@@ -209,5 +210,6 @@ export const useCampaignDetail = ({
     warningModal,
     setWarningModal,
     campaignId,
+    getCampaignDetails,
   };
 };
