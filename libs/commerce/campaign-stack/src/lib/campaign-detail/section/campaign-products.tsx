@@ -149,8 +149,8 @@ export const CampaignProducts: React.FC<CampaignProductsProps> = ({
       />
       <AppliedSmartFilterView />
       {isLoading || isRefreshing ? (
-        <div style={{ display: 'flex' }}>
-          <TableSkeleton columnCount={5} />
+       <div style={{width: '100%', display: 'flex'}}>
+          <TableSkeleton columnCount={7} />
         </div>
       ) : productIds?.length === 0 || isError ? (
         <div

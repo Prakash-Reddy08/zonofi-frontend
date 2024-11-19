@@ -284,11 +284,6 @@ export const CustomFilters: React.FC<CustomFiltersProps> = ({
               borderRadius: 6,
               marginTop: 4,
               borderWidth: 1,
-              ...(highlight
-                ? theme.filterButton.selected
-                : baseColor
-                ? { backgroundColor: baseColor, borderColor: baseColor }
-                : theme.filterButton.unselected),
             }}
           >
             <CustomSvg
@@ -505,6 +500,7 @@ export const CustomFilters: React.FC<CustomFiltersProps> = ({
                         style={{
                           display: 'flex',
                           flexDirection: 'column',
+                          maxHeight: 160,
                           overflow: 'scroll',
                           paddingTop: 10,
                         }}
@@ -527,17 +523,30 @@ export const CustomFilters: React.FC<CustomFiltersProps> = ({
                               color: '#242b35',
                               marginLeft: 16,
                               lineHeight: '16px',
+                              marginTop: 10,
+                              marginBottom: 2
                             }}
                           >
                             {listInputItem?.secondaryOptionsHeader ?? ''}
                           </div>
-                          {listInputItem?.secondaryOptions?.map((option) =>
-                            renderListItem(
-                              option,
-                              listInputItem?.key,
-                              listInputItem.textWithImage ?? false
-                            )
-                          )}
+                          <div
+                            ref={scrolldivRef}
+                            style={{
+                              display: 'flex',
+                              flexDirection: 'column',
+                              overflow: 'scroll',
+                              maxHeight: 160,
+                              paddingTop: 6,
+                            }}
+                          >
+                            {listInputItem?.secondaryOptions?.map((option) =>
+                              renderListItem(
+                                option,
+                                listInputItem?.key,
+                                listInputItem.textWithImage ?? false
+                              )
+                            )}
+                          </div>
                         </>
                       )}
                     </>
