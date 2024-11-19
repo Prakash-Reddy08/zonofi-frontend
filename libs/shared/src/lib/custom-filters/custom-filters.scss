@@ -16,8 +16,8 @@
   cursor: pointer;
 }
 .custom-filters-popup-container {
-    border-top-left-radius: 8px;
-    border-top-right-radius: 8px;
+  border-top-left-radius: 8px;
+  border-top-right-radius: 8px;
   border-width: 1px;
   border-style: solid;
   width: 332px;
@@ -26,20 +26,31 @@
   background-color: #fff;
   border-color: #c9ccd680;
   box-shadow: 0 0 20px #0000000a;
-  .custom-filters-popup-header-container {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    background-color: #164b68;
-    padding-left: 16px;
-    border-top-left-radius: 8px;
-    border-top-right-radius: 8px;
-    height: 28px;
-    .custom-filters-popup-header-text {
-      font-size: 14px;
-      color: #fff;
-    }
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  .custom-filters-top-container {
+    .custom-filters-popup-header-container {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        background-color: #164b68;
+        padding-left: 16px;
+        border-top-left-radius: 8px;
+        border-top-right-radius: 8px;
+        height: 28px;
+        .custom-filters-popup-header-text {
+          font-size: 14px;
+          color: #fff;
+        }
+      }
+      .hrLine {
+        width: 100%;
+        height: 1px;
+        background-color: #dfe0e0;
+      }
   }
+ 
   .hrLine {
     width: 100%;
     height: 1px;
