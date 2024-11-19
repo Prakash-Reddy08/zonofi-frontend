@@ -35,20 +35,19 @@ export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
   )?.principalWorkspaceId;
 
   const { theme } = React.useContext(ThemeContext);
-  const { channelMetadata } = useGetAllChannelsMetaData(
-    sellerWorkspaceId || workspaceId
-  );
-  const unReadMessagesCount = useAppSelector(getUnreadMesssageCount);
-  useEffect(() => {
-    for (const chId in unReadMessagesCount) {
-      const channel = {
-        ...channelMetadata[chId],
-        unreadCount: unReadMessagesCount[chId].count,
-      };
-      channelMetadata[chId] = channel;
-    }
-    dispatch(upsertChannel(channelMetadata));
-  }, [channelMetadata, unReadMessagesCount]);
+  // const { channelMetadata } =
+  useGetAllChannelsMetaData(sellerWorkspaceId || workspaceId);
+  // const unReadMessagesCount = useAppSelector(getUnreadMesssageCount);
+  // useEffect(() => {
+  //   for (const chId in unReadMessagesCount) {
+  //     const channel = {
+  //       ...channelMetadata[chId],
+  //       unreadCount: unReadMessagesCount[chId].count,
+  //     };
+  //     channelMetadata[chId] = channel;
+  //   }
+  //   dispatch(upsertChannel(channelMetadata));
+  // }, [channelMetadata, unReadMessagesCount]);
 
   const customerThreads = Object.values(getCustomerThreads(store.getState()));
   const issueThreads = Object.values(getIssueThreads(store.getState()));
@@ -66,36 +65,25 @@ export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
       [customerThreads, groupThreads, issueThreads]
     );
 
-  const threadData: ChannelDetails[] = useMemo(
-    () =>
-      (threadDataMap?.[threadTabNavigationValue] || [])
-        ?.map((thread) => ({
-          ...thread,
-          unreadCount: unReadMessagesCount?.[thread.id]?.count || 0,
-          hasPriceListEnquiry: thread.hasPriceListEnquiry,
-          action: thread.action,
-        }))
-        .sort(
-          (a, b) =>
-            Number(b.latestMessageTimeToken || '0') -
-            Number(a.latestMessageTimeToken || '0')
-        ),
-    [threadDataMap, threadTabNavigationValue, unReadMessagesCount]
-  );
-
   const dataToDisplay = useMemo(() => {
+    let threadData = threadDataMap?.[threadTabNavigationValue] || [];
     if (isArchivedShow) {
-      return closedIssues;
+      threadData = closedIssues;
     }
     if (appliedFilters?.filteredChannels?.length !== 0) {
-      return threadData?.filter((i) =>
+      threadData = threadData?.filter((i) =>
         appliedFilters?.filteredChannels?.includes(i?.id)
       );
     }
-    return threadData;
+    return threadData.sort(
+      (a, b) =>
+        Number(b.latestMessageTimeToken || '0') -
+        Number(a.latestMessageTimeToken || '0')
+    );
   }, [
     isArchivedShow,
-    threadData,
+    threadDataMap,
+    threadTabNavigationValue,
     closedIssues,
     appliedFilters?.filteredChannels,
   ]);
@@ -116,15 +104,9 @@ export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
     </div>
   ) : (
     <div className="threads-side-panel-list">
-      {dataToDisplay
-        .sort(
-          (a, b) =>
-            Number(b.latestMessageTimeToken || '0') -
-            Number(a.latestMessageTimeToken || '0')
-        )
-        .map((tab) => (
-          <ThreadsTab key={tab.id} tab={tab} />
-        ))}
+      {dataToDisplay.map((tab) => (
+        <ThreadsTab key={tab.id} tab={tab} />
+      ))}
     </div>
   );
 };

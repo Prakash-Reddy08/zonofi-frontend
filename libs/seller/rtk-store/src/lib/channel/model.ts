@@ -164,6 +164,7 @@ export enum IssueTransactionType {
   ORDER = 'order',
   INVOICE = 'invoice',
   PAYMENT = 'payment',
+  UNKNOWN = 'unknown',
 }
 
 export interface ChannelDetails {
