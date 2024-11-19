@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { X, Plus, ChevronRight, Check } from 'lucide-react';
 import { CategorySelector } from './CategorySelector';
 import { TextInput } from './TextInput';
+import { ZoInputText } from '@zonofi/zo-components';
 import { TextArea } from './TextArea';
 import {
   getPrincipalWorkspaceDetails,
@@ -40,6 +41,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
   isEdit,
 }) => {
   const [isOtherDetailsOpen, setIsOtherDetailsOpen] = useState(false);
+  const [isFocused, setIsFocused] = useState(false);
   const [listCategoriesAPI, listCategoriesAPIResponse] =
     useGetCategoriesMutation();
   const [categories, setCategories] = useState<
@@ -145,8 +147,8 @@ export const ProductForm: React.FC<ProductFormProps> = ({
           <div
             className="form-section"
             style={{
-              margin: '24px 16px 16px 16px',
-              padding: '1.5rem',
+              margin: '16px',
+              padding: '16px 16px .1px',
               borderRadius: 12,
               backgroundColor: 'white',
             }}
@@ -158,23 +160,52 @@ export const ProductForm: React.FC<ProductFormProps> = ({
               Fill the below details to create a product.
             </p>
 
-            <TextInput
+            {/* <TextInput
               label={<>Product title</>}
               name="title"
               value={formData.title}
               onChange={handleInputChange}
               required
-            />
-
+            /> */}
+            <div style={{
+              marginBottom: 20,
+            }}>
+              <ZoInputText
+                title="Product title"
+                required={true}
+                placeholder='Enter Product Title'
+                onFocus={() => setIsFocused(true)}
+                onBlur={() => setIsFocused(false)}
+                inputFieldProps={{
+                  name: 'title',
+                  value: formData.title,
+                  onChange: (e: { target: { value: string; }; }) => handleInputChange('title', e.target.value),
+                }} name={''} />
+            </div>
             <TextArea
               label={<>Description</>}
               name="description"
               value={formData.description}
               onChange={handleInputChange}
             />
+            {/* <div style={{
+              marginBottom: 20,
+            }}>
+              <ZoInputText
+                title="Description"
+                placeholder='Enter description'
+                inputFieldProps={{
+                  name: 'description',
+                  value: formData.description,
+                  onChange: (e: { target: { value: string; }; }) => handleInputChange('description', e.target.value),
+                }}
+                required={false} // Make it optional if needed
+                onFocus={() => setIsFocused(true)}
+                onBlur={() => setIsFocused(false)} name={''} />
+            </div> */}
 
-            <div className="form-row">
-              <TextInput
+            <div className="form-row" style={{ marginBottom: 20, }}>
+              {/* <TextInput
                 label={<>Price</>}
                 name="price"
                 value={formData.price}
@@ -182,9 +213,25 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                 type="number"
                 required
                 prefix="₹"
+              /> */}
+              <ZoInputText
+                title="Price"
+                placeholder="Enter Price"
+                inputFieldProps={{
+                  name: 'price',
+                  value: formData.price,
+                  onChange: (e: { target: { value: string } }) =>
+                    handleInputChange('price', e.target.value),
+                  type: 'number', // Ensures input is numeric
+                }}
+                required={true} // Make it required
+                startAdornment={<span style={{ fontSize: '16px' }}>₹</span>} // Adds the ₹ prefix
+                onFocus={() => setIsFocused(true)}
+                onBlur={() => setIsFocused(false)}
+                name="price"
               />
 
-              <TextInput
+              {/* <TextInput
                 label={<>SKU Code</>}
                 name="sku"
                 value={formData.sku}
@@ -192,7 +239,28 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                 required
                 maxLength={12}
                 showCharCount
+              /> */}
+              <ZoInputText
+                title="SKU Code"
+                placeholder="Enter SKU Code"
+                inputFieldProps={{
+                  name: 'sku',
+                  value: formData.sku,
+                  onChange: (e: { target: { value: string } }) =>
+                    handleInputChange('sku', e.target.value),
+                  maxLength: 12, // Limits the maximum length of the input
+                }}
+                required={true} // Marks the field as required
+                endAdornment={
+                  <span style={{ fontSize: '14px', color: '#888' }}>
+                    {formData.sku?.length || 0}/12
+                  </span>
+                }
+                onFocus={() => setIsFocused(true)}
+                onBlur={() => setIsFocused(false)}
+                name="sku"
               />
+
             </div>
 
             <CategorySelector
@@ -216,13 +284,13 @@ export const ProductForm: React.FC<ProductFormProps> = ({
             className="other-details-button"
           >
             <div>
-              <h4>Other details</h4>
+              <h3 style={{ marginBottom: '0.25rem', marginTop: 0, fontWeight: 600 }}>Other details</h3>
               <p>
                 Click here to enter the product attributes and shipping
                 information
               </p>
             </div>
-            <ChevronRight color="#32A7E8" size={20} />
+            <ChevronRight color="#32A7E8" size={24} />
           </button>
         </div>
         <div style={{ height: '200px' }} />
@@ -274,8 +342,8 @@ export const ProductForm: React.FC<ProductFormProps> = ({
             {isLoading
               ? 'Adding...'
               : isEdit
-              ? 'Update Product'
-              : 'Add Product'}
+                ? 'Update Product'
+                : 'Add Product'}
           </button>
         </div>
       </form>
