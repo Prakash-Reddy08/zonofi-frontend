@@ -198,8 +198,8 @@ export const ZoInputText: React.FC<InputTextProps> = ({
     }, [value]);
 
     const mergedStyles = {
-        height: '32px',
-        padding: '8px 8px',
+        height: 'auto',
+        padding: '10px 0px',
         fontSize: '16px',
         fontFamily: 'Segoe-UI',
         outline: 'none',
@@ -213,7 +213,8 @@ export const ZoInputText: React.FC<InputTextProps> = ({
         <div className='input_text font-regular'>
             {title && (
                 <span className={`input_text__title ${error ? 'input_text__error' : isFocused ? 'input_text__focused' : ''}`}>
-                    {title}<span className="input_text__asterisk">*</span>
+                    {title}
+                    {required && <span className="input_text__asterisk">*</span>}
                 </span>
             )}
             <TextField
@@ -263,8 +264,13 @@ export const ZoInputText: React.FC<InputTextProps> = ({
                     className: "input_text__label",
                 }}
                 InputProps={{
-                    style: { paddingLeft: 0, fontSize: 16, fontFamily: 'Segoe-UI', },
-                    startAdornment: startAdornment && startAdornment,
+                    style: { paddingLeft: 12, paddingRight: 12, fontSize: 16, fontFamily: 'Segoe-UI', },
+                    // startAdornment: startAdornment && startAdornment,
+                    startAdornment: startAdornment && (
+                        <span className="custom-adornment-class"> {/* Apply custom class here */}
+                            {startAdornment}
+                        </span>
+                    ),
                     endAdornment: endAdornment && endAdornment,
                 }}
                 inputProps={{

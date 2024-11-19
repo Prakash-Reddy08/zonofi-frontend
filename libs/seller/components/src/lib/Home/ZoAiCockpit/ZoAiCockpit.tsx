@@ -42,8 +42,9 @@ export const ZoAICockpit: React.FC<ZoAICockpitProps> = ({
     filtersEdit,
     setFiltersEdit,
     filtersOpen,
+    setAppliedFiltersData,
   } = useZoAiCockpit({ selectedDate, compare });
-
+ 
 
   return (
     <div className="zo-ai-cockpit-root">
@@ -105,7 +106,6 @@ export const ZoAICockpit: React.FC<ZoAICockpitProps> = ({
                 />
               </div>
             }
-            
             open={openManageCockpit}
             event="click"
             onOpen={() => setOpenManageCockpit(true)}
@@ -125,6 +125,7 @@ export const ZoAICockpit: React.FC<ZoAICockpitProps> = ({
           dashboardFiltersData={dashboardFiltersData}
           updateDashboardFiltersApi={updateDashboardFiltersApi}
           filtersEdit={filtersEdit}
+          setAppliedFiltersData={setAppliedFiltersData}
         />
       )}
       <div className="zo-ai-cockpit">
@@ -144,7 +145,7 @@ export const ZoAICockpit: React.FC<ZoAICockpitProps> = ({
               </div>
 
               <div className="kpi-summary-card-content">
-                {true ? (
+                {item && item?.kpi_name?.includes('Value') ? (
                   <SummaryCurrencyValue
                     value={item?.kpi_value}
                     popupLabel={item?.kpi_name}
@@ -217,15 +218,6 @@ export const ZoAICockpit: React.FC<ZoAICockpitProps> = ({
             </div>
           </div>
         )}
-      </div>
-      <div className="zo-ai-analysis">
-        <div className="zo-ai-analysis-header">
-          <COMMS_SVGS.ZoeyIcon className="zo-ai-analysis-header-icon" />
-          <div style={theme.fontConfig.semiBold}>ZoAI Analysis</div>
-        </div>
-        <div className="zo-ai-analysis-description">
-          <div style={theme.fontConfig.regular}>• Avg Order Value</div>
-        </div>
       </div>
     </div>
   );

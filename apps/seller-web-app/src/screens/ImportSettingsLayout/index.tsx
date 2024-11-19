@@ -26,16 +26,16 @@ export const ImportSettingsLayout: React.FC = () => {
         style={{ ...theme.fontConfig.semiBold }}
       >
         <span
-          className={`import-setting-tab ${selectedTab === 0 && ' active-tab'}`}
-          onClick={() => setSelectedTab(0)}
-        >
-          Import Source
-        </span>
-        <span
           className={`import-setting-tab ${selectedTab === 1 && ' active-tab'}`}
           onClick={() => setSelectedTab(1)}
         >
           ERP Data Sync
+        </span>
+        <span
+          className={`import-setting-tab ${selectedTab === 0 && ' active-tab'}`}
+          onClick={() => setSelectedTab(0)}
+        >
+          Import Source
         </span>
       </div>
       {selectedTab === 0 ? <BulkImports /> : <ERPDataSync />}

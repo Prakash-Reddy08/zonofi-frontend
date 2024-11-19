@@ -27,9 +27,9 @@ export const useFilters = ({ filterType }: filtersHookProps) => {
   const [appliedFiltersData, setAppliedFiltersData] = useState<
     DashboardAppliedFilter[]
   >([]);
-  const [filtersEdit, setFiltersEdit] = useState(false);
-
+  const [filtersEdit, setFiltersEdit] = useState(true);
   const workspaceId = useAppSelector(getWorkspaceId);
+ 
 
   useEffect(() => {
     if (
@@ -124,5 +124,6 @@ export const useFilters = ({ filterType }: filtersHookProps) => {
     updateDashboardFiltersApi: updateDashboardFiltersApi,
     filtersEdit,
     setFiltersEdit,
+    setAppliedFiltersData,
   };
 };

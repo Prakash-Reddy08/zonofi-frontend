@@ -1,12 +1,13 @@
 import React from 'react';
 import { TouchableOpacity, View } from 'react-native';
-import { Text, colors, globalStyles } from '@zonofi/zono-app';
 import Icon from 'react-native-easy-icon';
 import {
   DivisionDaum,
   getSelectedCfaWithDivisions,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
+import { Text } from '../common';
+import { colors, globalStyles } from '../styles';
 
 interface DivisionItemViewProps {
   item: DivisionDaum;

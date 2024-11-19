@@ -326,14 +326,16 @@ export const useErpLedgerView = (onContinue, uploadBatchId) => {
     );
   };
 
-  let tempConfig = ERPDataSyncLedgerConfig;
-  if (
-    erpBatchStatus !== BulkImportStatus.SUCCESSFUL &&
-    erpBatchStatus !== BulkImportStatus.FAILED
-  ) {
-    const { taskStatus, reason, ...rest } = ERPDataSyncLedgerConfig;
-    tempConfig = rest;
-  }
+  const tempConfig = useMemo(() => {
+    if (
+      erpBatchStatus !== BulkImportStatus.COMPLETED &&
+      erpBatchStatus !== BulkImportStatus.FAILED
+    ) {
+      const { taskStatus, reason, ...rest } = ERPDataSyncLedgerConfig;
+      return rest;
+    }
+    return ERPDataSyncLedgerConfig;
+  }, [erpBatchStatus]);
 
   const columns = useReactTableCell(
     tempConfig,

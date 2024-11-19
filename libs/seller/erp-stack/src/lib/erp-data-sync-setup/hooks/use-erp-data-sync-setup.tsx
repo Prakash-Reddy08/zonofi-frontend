@@ -1,9 +1,12 @@
 import { checkIsValidFile } from '@zonofi/common';
 import { Z_PNGS } from '@zonofi/seller-design-system';
 import {
+  ErrorVariants,
+  dispatch,
   getWorkspace,
   getWorkspaceId,
   mastersToCode,
+  showToast,
   useAppSelector,
   useErpFileUploadMutation,
 } from '@zonofi/seller-rtk-store';
@@ -41,13 +44,13 @@ export const useERPDataSyncSetup = (goToList) => {
     disable: boolean;
   }[] = [
     {
-      id: 'tally',
-      icon: Z_PNGS.ERP1,
+      id: 'other',
+      icon: Z_PNGS.ERP6,
       disable: false,
     },
     {
-      id: 'other',
-      icon: Z_PNGS.ERP6,
+      id: 'tally',
+      icon: Z_PNGS.ERP1,
       disable: false,
     },
     {
@@ -103,25 +106,43 @@ export const useERPDataSyncSetup = (goToList) => {
         multiple: false,
       };
     }
+    const allowedExtensions = [
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      'application/vnd.ms-excel',
+    ];
     if (selectedErp === 'other') {
       fileTypesAllowed = {
         // type: '.xlsx, .csv',
-        type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel',
+        type: allowedExtensions?.join(','),
         multiple: false,
       };
     }
+
     getDocumentAsync(fileTypesAllowed)
       .then((result) => {
         if (selectedErp === 'tally') {
           setUploadedFile(result?.output[0]?.file);
           setIsFileUploaded(true);
         } else if (selectedErp === 'other') {
-          setUploadedFiles((pervState) => {
-            return {
-              ...pervState,
-              [selectedMaster]: result?.output[0]?.file,
-            };
-          });
+          if (
+            allowedExtensions?.includes(result?.output?.[0]?.file?.type || '')
+          ) {
+            setUploadedFiles((pervState) => {
+              return {
+                ...pervState,
+                [selectedMaster]: result?.output[0]?.file,
+              };
+            });
+          } else {
+            dispatch(
+              showToast({
+                canDisplay: true,
+                message: 'Invalid file uploaded',
+                responseStatus: 'Upload failed!',
+                type: ErrorVariants.DANGER,
+              })
+            );
+          }
         }
       })
       .catch((err) => {

@@ -18,6 +18,7 @@ interface DashboardAppliedFiltersFiltersProps {
   dashboardFiltersData: AppliedFilterItem[];
   updateDashboardFiltersApi: (data: DashboardAppliedFilter) => void;
   filtersEdit: boolean;
+  setAppliedFiltersData?: any;
 }
 
 export const DashboardAppliedFilters: React.FC<
@@ -28,6 +29,7 @@ export const DashboardAppliedFilters: React.FC<
   dashboardFiltersData,
   updateDashboardFiltersApi,
   filtersEdit,
+  setAppliedFiltersData,
 }) => {
   const { theme } = useContext(ThemeContext);
   const {
@@ -51,7 +53,7 @@ export const DashboardAppliedFilters: React.FC<
 
   React.useEffect(() => {
     if (filtersEdit) {
-      setOpenFilters(true);
+      inputRef.current?.focus();
     }
   }, [filtersEdit]);
 
@@ -59,6 +61,7 @@ export const DashboardAppliedFilters: React.FC<
     segmentAnalysis: DashboardAppliedFiltersEnum
   ) => {
     const options = getAppliedSegmentData(segmentAnalysis)?.options;
+
     return (
       <div className="dashboard-filters-by">
         <div className="top-container">
@@ -80,10 +83,12 @@ export const DashboardAppliedFilters: React.FC<
                     const newOptions = options?.filter(
                       (y) => y?.id !== option?.id
                     );
+
                     updateDashboardFiltersApi({
                       name: segmentAnalysis,
                       options: newOptions,
                     });
+                    console.log('onClickEvent at DashBoared');
                   }}
                 >
                   ⛌
@@ -96,6 +101,7 @@ export const DashboardAppliedFilters: React.FC<
             ref={inputRef}
             value={segmentInput}
             onChange={(e) => {
+              console.log('click input');
               setSegmentInput(e.target.value);
             }}
             style={theme.fontConfig.regular}
@@ -117,9 +123,11 @@ export const DashboardAppliedFilters: React.FC<
                 <div
                   className="content-container-list-item"
                   onClick={() => {
+                    console.log('return newOptionsm,', options, x);
+                    const updateOptions = options ? [...options, x] : [x];
                     updateDashboardFiltersApi({
                       name: segmentAnalysis,
-                      options: [...options, x],
+                      options: updateOptions,
                     });
                   }}
                 >
@@ -210,16 +218,39 @@ export const DashboardAppliedFilters: React.FC<
         <CustomPopUp
           popupRef={popupRef}
           icon={
-            <input
-              ref={inputRef}
-              value={textInput}
-              onChange={(e) => {
-                setTextInput(e.target.value);
+            <div
+              style={{
+                display: 'flex',
+                flexDirection: 'row',
+                justifyContent: 'space-between',
               }}
-              style={{ ...theme.fontConfig.regular, width: '95%' }}
-              placeholder={isAppliedFilters ? '' : 'No Filters'}
-              className="dashboard-applied-filter-input"
-            />
+            >
+              <input
+                ref={inputRef}
+                value={textInput}
+                onChange={(e) => {
+                  setTextInput(e.target.value);
+                }}
+                style={{ ...theme.fontConfig.regular, width: '80%' }}
+                placeholder={isAppliedFilters ? '' : 'No Filters'}
+                className="dashboard-applied-filter-input"
+              />
+
+              {appliedFiltersData.length > 0 && (
+                <button
+                  style={{
+                    color: 'rgb(107, 190, 77)',
+                    fontSize: '12px',
+                    fontFamily: 'Segoe-UI-SemiBold',
+                  }}
+                  onClick={() => {
+                    setAppliedFiltersData([]);
+                  }}
+                >
+                  clear Filter
+                </button>
+              )}
+            </div>
           }
           open={openFilters}
           event="click"

@@ -660,6 +660,7 @@ const extractDataFromOrder = (
       uploadedProductName,
       uploadedQty,
       lineDiscount,
+      assets,
     } = line || {};
     return {
       sequence: line?.sequence,
@@ -686,6 +687,7 @@ const extractDataFromOrder = (
       uploadedProductName,
       uploadedQuantity: uploadedQty,
       lineDiscount,
+      assets,
     };
   });
 
@@ -749,6 +751,7 @@ const extractDataFromPO = (data: PoOrderDetailsResponse): OrderData => {
       promotionNames,
       lineDiscount,
       cfaId,
+      assets,
     } = line || {};
     return {
       sequence: line?.sequence,
@@ -776,6 +779,7 @@ const extractDataFromPO = (data: PoOrderDetailsResponse): OrderData => {
       uploadedQuantity: uploadedQty,
       lineDiscount,
       cfaId,
+      assets,
     };
   });
 

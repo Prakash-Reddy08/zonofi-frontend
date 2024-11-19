@@ -292,7 +292,15 @@ import CircleBilled from './feeds/circle-billed.svg';
 import FeedManualOrder from './feeds/feed-manual-order.svg';
 import FeedWhatsappOrder from './feeds/feed-whatsapp-order.svg';
 import LocationBlueXS from './location-blue-xs.svg';
+import GalleryBlack from './gallery_black.svg';
+import LinkBlack from './link_black.svg';
+import MediaCamera from './media_camera.svg';
+import MediaFile from './media_file.svg';
+import MediaVideo from './media_video.svg';
 import UploadImage from './upload-image.svg';
+import DeleteM from './delete-m.svg';
+import ReplaceM from './replace-m.svg';
+import Right from './right.svg';
 
 export const SVGS = {
   UploadImage: UploadImage,
@@ -508,6 +516,7 @@ export const SVGS = {
   Airplane,
   Copy: Copy,
   Delete: Delete,
+  DeleteM: DeleteM,
   EditGrey: EditGrey,
   Forward: Forward,
   Pin: Pin,
@@ -534,6 +543,7 @@ export const SVGS = {
   PhoneBlue: PhoneBlue,
   ThreadBlue: ThreadBlue,
   Replace: Replace,
+  ReplaceM: ReplaceM,
   PromotionPurple: PromotionPurple,
   PhoneBlack: PhoneBlack,
   ZoAiTransparent: ZoAiTransparent,
@@ -597,4 +607,10 @@ export const SVGS = {
   ExternalLinkXS,
   DangerXS,
   LocationBlueXS,
+  GalleryBlack,
+  LinkBlack,
+  MediaCamera,
+  MediaFile,
+  MediaVideo,
+  Right
 };
