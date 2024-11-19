@@ -118,7 +118,7 @@ export const useCampaignDetail = () => {
     const parts = url.split('/');
     return parts[parts.length - 1];
   };
-  
+
   const campaignId = params?.get('id') || '';
 
   const onClickPublish = async (
@@ -133,7 +133,7 @@ export const useCampaignDetail = () => {
     formData.append('name', campaignData?.campaignName ?? '');
     formData.append('description', campaignData?.description ?? '');
     formData.append('type', campaignData?.type ?? '');
-    formData.append('imagesPreview', campaignData?.productView ?? '');
+    formData.append('imagePreview', campaignData?.productView ?? '');
 
     if (customerIds && !_.isEmpty(customerIds)) {
       customerIds?.forEach((id) => {

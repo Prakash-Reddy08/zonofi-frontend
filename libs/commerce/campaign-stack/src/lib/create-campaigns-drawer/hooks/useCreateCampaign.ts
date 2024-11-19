@@ -202,7 +202,7 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
       formData.append('name', campaignData?.campaignName);
       formData.append('description', campaignData?.campaignDescription);
       formData.append('type', campaignData?.campaignType);
-      formData.append('imagesPreview', campaignData?.productView);
+      formData.append('imagePreview', campaignData?.productView);
     }
 
     //@ts-ignore
