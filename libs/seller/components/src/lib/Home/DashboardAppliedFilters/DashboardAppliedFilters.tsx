@@ -53,7 +53,7 @@ export const DashboardAppliedFilters: React.FC<
 
   React.useEffect(() => {
     if (filtersEdit) {
-      setOpenFilters(true);
+      inputRef.current?.focus();
     }
   }, [filtersEdit]);
 
@@ -61,6 +61,7 @@ export const DashboardAppliedFilters: React.FC<
     segmentAnalysis: DashboardAppliedFiltersEnum
   ) => {
     const options = getAppliedSegmentData(segmentAnalysis)?.options;
+
     return (
       <div className="dashboard-filters-by">
         <div className="top-container">
