@@ -82,15 +82,14 @@ export const CampaignScreen: React.FC<{}> = () => {
             />
             <GetString
               text={
-                item?.updatedDate
-                  ? `Updated on ${moment(item?.updatedDate).format(
+                moment(item?.updatedDate).isSame(moment(item?.createdDate))
+                  ? `Created on ${moment(item?.createdDate).format(
                       'DD MMM YYYY'
-                    )}  | ${item?.customers?.length || 0} Customers  |  ${
-                      item?.productVariants?.length || 0
-                    } Products`
-                  : `Created on ${moment(item?.createdDate).format(
+                    )}`
+                  : `Updated on ${moment(item?.updatedDate).format(
                       'DD MMM YYYY'
-                    )}  | ${item?.customers?.length || 0} Customers  |  ${
+                    )}` +
+                    `  | ${item?.customers?.length || 0} Customers  |  ${
                       item?.productVariants?.length || 0
                     } Products`
               }
