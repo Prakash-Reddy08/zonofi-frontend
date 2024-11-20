@@ -100,7 +100,11 @@ export const KebabMenu: React.FC<KebabMenuProps | KebabMenuCampaignProps> = ({
                       option?.onClick(CamId, CamName, CamDescription);
                     }
                   }
-                : handleClose
+                : () => {
+                    if (CamId && CamName && CamDescription) {
+                      option?.onClick(CamId, CamName, CamDescription);
+                    }
+                  }
             }
           >
             <GetString

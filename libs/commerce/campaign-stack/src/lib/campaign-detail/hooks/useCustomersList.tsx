@@ -116,8 +116,6 @@ export const useCustomersList = (props: CustomersListProps) => {
       ];
     }
 
-    console.log('messages', messages)
-
     return (
       [
         {
@@ -144,14 +142,7 @@ export const useCustomersList = (props: CustomersListProps) => {
             },
           ],
           secondaryOptionsHeader: 'SENT',
-          secondaryOptions: [
-            {
-              id: CampaignMessageStatus.SUCCESS,
-              text: 'Success',
-              imgUrl: SHARED_SVGS.RightBlue,
-            },
-            ...messages,
-          ],
+          secondaryOptions: messages,
         },
       ]
     );

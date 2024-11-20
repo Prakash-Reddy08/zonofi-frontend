@@ -54,6 +54,7 @@ export const useCampaingScreen = () => {
     () => {},
     ''
   );
+  const [campaignId, setCampaignId] = useState<string>()
   const [dateSelectionRange, setDateSelectionRange] = useState({
     startDate: new Date(moment().subtract(30, 'days').format()),
     endDate: new Date(moment().endOf('day').format()),
@@ -82,6 +83,14 @@ export const useCampaingScreen = () => {
       );
     }
   };
+
+  useEffect(() => {
+     if(createCampaignResponse?.isSuccess) {
+      navigate(
+        `${CFA_COMMERCE_APP_ROUTES.CAMPAIGN_DETAILS}?id=${campaignId}`
+      )
+     }
+  },[createCampaignResponse])
 
   const onClickPublish = async (
     campaignId: string,
@@ -118,10 +127,8 @@ export const useCampaingScreen = () => {
       {
         text: 'Resend ',
         onClick: (campaignId, campaignName, campaignDescription) => {
+          setCampaignId(campaignId)
           onClickPublish(campaignId, campaignName, campaignDescription);
-          navigate(
-            `${CFA_COMMERCE_APP_ROUTES.CAMPAIGN_DETAILS}?id=${campaignId}`
-          )
         },
         icon: SHARED_SVGS.CheckIcon,
       },
@@ -161,10 +168,8 @@ export const useCampaingScreen = () => {
       {
         text: 'Publish ',
         onClick: (campaignId, campaignName, campaignDescription) => {
+          setCampaignId(campaignId)
           onClickPublish(campaignId, campaignName, campaignDescription);
-          navigate(
-            `${CFA_COMMERCE_APP_ROUTES.CAMPAIGN_DETAILS}?id=${campaignId}`
-          )
         },
          
         
