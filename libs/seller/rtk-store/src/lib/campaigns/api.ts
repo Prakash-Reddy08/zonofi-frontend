@@ -65,12 +65,16 @@ export const campaginsApi = Api.injectEndpoints({
         });
       },
     }),
-    getAllCampaigns: builder.query<CampaignListResponse, CampaignListRequest>({
-      query({ workspaceId, sellerWorkspaceId, params }) {
+    getAllCampaigns: builder.mutation<
+      CampaignListResponse,
+      CampaignListRequest
+    >({
+      query({ workspaceId, sellerWorkspaceId, body, params }) {
         return {
-          url: `hub/commerce-v2/campaigns/${workspaceId}`,
-          method: 'GET',
+          url: `hub/commerce-v2/campaigns/list/${workspaceId}`,
+          method: 'POST',
           params: { ...params, sellerWorkspaceId, random: Math.random() },
+          body,
         };
       },
     }),
@@ -214,7 +218,6 @@ export const campaginsApi = Api.injectEndpoints({
             'eitherOr'
           ).filter((x: any) => x.value);
 
-
           dispatch(
             addListInputItems({
               inputItems: statusList,
@@ -229,7 +232,8 @@ export const campaginsApi = Api.injectEndpoints({
 
 export const {
   useCreateCampaignMutation,
-  useLazyGetAllCampaignsQuery,
+  useGetAllCampaignsMutation,
+  // useLazyGetAllCampaignsQuery,
   useLazyGetCampaignByIdQuery,
   useUpdateCampaignMutation,
   useSendChannelCampaignMutation,

@@ -13,11 +13,11 @@ import {
   useAppSelector,
   getConfigByTableKey,
   getPrincipalWorkspaceDetails,
-  useLazyGetAllCampaignsQuery,
   getWorkspaceId,
   CampaignItem,
   ActiveCampaignView,
   getPaginationKey,
+  useGetAllCampaignsMutation,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { ChatDetailsHeader } from './chat-details-header';
@@ -50,7 +50,7 @@ export const ChatDrawerForViewCampaign: React.FC<
   const [pageNo, setPageNo] = useState(1);
 
   const [fetchCampaignsAPI, fetchCampaignsAPIResponse] =
-    useLazyGetAllCampaignsQuery();
+    useGetAllCampaignsMutation();
 
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -75,6 +75,9 @@ export const ChatDrawerForViewCampaign: React.FC<
       params: {
         pageNo: pageNo,
         pageSize: pageSize,
+      },
+      body: {
+        status: [],
       },
     });
   }, []);
