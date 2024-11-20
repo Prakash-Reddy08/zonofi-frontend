@@ -29,10 +29,10 @@ import uuid from 'react-native-uuid';
 import { MediaFile } from '../../types';
 import { getConfigValue } from '@zonofi/common';
 import { Strings, ZONOAPPROUTES } from '../../constants';
-import { transformProductVariants } from '../../helpers';
 import { useNavigation } from '@react-navigation/native';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import ImagePicker, { Options } from 'react-native-image-crop-picker';
+import { transformProductVariants } from './transform-products-variants';
 
 const imagePickerConfig = {
   cropping: true,
