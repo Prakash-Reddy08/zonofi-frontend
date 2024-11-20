@@ -59,21 +59,15 @@ export const ProductImage: React.FC<ProductImageProps> = ({ productImage }) => {
   };
 
   return (
-    <>
-      {isLoading ? (
-        <div className="product_item_loading">Loading...</div>
-      ) : (
-        <img
-          src={imageSrc}
-          className="product_item_default_img"
-          alt="Product"
-          onError={(e) => {
-            console.warn(`Image failed to load: ${imageSrc}`);
-            e.currentTarget.onerror = null;
-            e.currentTarget.src = SHARED_SVGS.DefaultProduct;
-          }}
-        />
-      )}
-    </>
+    <img
+      src={imageSrc}
+      className="product_item_default_img"
+      alt="Product"
+      onError={(e) => {
+        console.warn(`Image failed to load: ${imageSrc}`);
+        e.currentTarget.onerror = null;
+        e.currentTarget.src = SHARED_SVGS.DefaultProduct;
+      }}
+    />
   );
 };
