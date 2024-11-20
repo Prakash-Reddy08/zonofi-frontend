@@ -28,6 +28,7 @@ interface CreateCampaignDetailsProps {
   onRemoveFile: () => void;
   showLoader?: boolean;
   needCross?: boolean;
+  isNewCampaign?: boolean;
 }
 
 export const CreateCampaignDetails: React.FC<CreateCampaignDetailsProps> = ({
@@ -39,6 +40,7 @@ export const CreateCampaignDetails: React.FC<CreateCampaignDetailsProps> = ({
   onRemoveFile,
   showLoader = false,
   needCross,
+  isNewCampaign,
 }) => {
   const ShimmerView = createShimmerPlaceholder(LinearGradient);
 
@@ -249,10 +251,16 @@ export const CreateCampaignDetails: React.FC<CreateCampaignDetailsProps> = ({
             )}
             <Text
               style={[
-                globalStyles.ttHovesRegular16,
+                !isNewCampaign
+                  ? globalStyles.ttHovesMedium16
+                  : globalStyles.ttHovesRegular16,
                 globalStyles.mT8,
                 globalStyles.mB10,
-                { color: colors['lightTheme'].textSecondaryGRey },
+                {
+                  color: !isNewCampaign
+                    ? colors['lightTheme'].secondaryBlack
+                    : colors['lightTheme'].textSecondaryGRey,
+                },
               ]}
             >
               {Strings.HURRY_EXCLUSIVE_QUOTE}

@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { ScrollView, View } from 'react-native';
+import { View } from 'react-native';
 import {
   ACTUAL_WIDTH,
   Strings,
@@ -91,6 +91,7 @@ export const CreateNewCampaignScreen: React.FC<
               onRemoveFile={() => setMediafile(null)}
               showLoader={editCampaignLoader}
               needCross={!isEmpty(campaignId)}
+              isNewCampaign={isEmpty(campaignId)}
             />
 
             {/* CAMPAIGN TYPE */}
