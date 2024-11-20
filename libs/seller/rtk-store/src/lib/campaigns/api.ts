@@ -26,6 +26,8 @@ import {
   RemoveCustomerProductFromCampaignRequest,
   CampaignDetailsV2Response,
   CampaignDetailsV2Request,
+  CampaignFiltersResponse,
+  CampaignFiltersRequest,
 } from './model';
 
 export const campaginsApi = Api.injectEndpoints({
@@ -180,6 +182,60 @@ export const campaginsApi = Api.injectEndpoints({
         };
       },
     }),
+
+    getCampaignFilters: builder.query<
+      CampaignFiltersResponse,
+      CampaignFiltersRequest
+    >({
+      query({ workspaceId, ...params }) {
+        return {
+          url: `/hub/commerce-v2/campaigns/filter/${workspaceId}`,
+          method: 'GET',
+          params: params,
+        };
+      },
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled.then((response) => {
+          const statusArray = response?.data?.status?.map((status) => ({
+            id: status,
+            name: status,
+            eitherOr: true,
+          }));
+          const customersArray = response?.data?.customers?.map((customer) => ({
+            id: customer?.customerId,
+            name: customer?.customerName,
+            eitherOr: true,
+          }));
+
+          const statusList = mapDataToInputItems(
+            statusArray,
+            'id',
+            'name',
+            'eitherOr'
+          ).filter((x: any) => x.value);
+
+          const customerList = mapDataToInputItems(
+            customersArray,
+            'id',
+            'name',
+            'eitherOr'
+          ).filter((x: any) => x.value);
+
+          dispatch(
+            addListInputItems({
+              inputItems: statusList,
+              key: ListInputItemOptions.campaignStatus,
+            })
+          );
+          dispatch(
+            addListInputItems({
+              inputItems: customerList,
+              key: ListInputItemOptions.campaignCustomers,
+            })
+          );
+        });
+      },
+    }),
   }),
 });
 
@@ -195,4 +251,5 @@ export const {
   useRemoveCustomerFromCampaignMutation,
   useRemoveProductFromCampaignMutation,
   useGetCampaignProductsMutation,
+  useLazyGetCampaignFiltersQuery,
 } = campaginsApi;
