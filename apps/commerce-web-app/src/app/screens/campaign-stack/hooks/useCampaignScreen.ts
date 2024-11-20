@@ -225,7 +225,7 @@ export const useCampaingScreen = () => {
       pageNo: 1,
       pageSize: 40,
     });
-  });
+  }, []);
 
   useEffect(() => {
     getAllCampaignList();
