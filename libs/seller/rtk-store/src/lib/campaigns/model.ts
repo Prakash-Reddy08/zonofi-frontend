@@ -347,7 +347,7 @@ export interface CampaignCustomersRequest {
   pageNo: number;
   pageSize: number;
   searchKey?: string;
-  status?: string;
+  stats?: string;
   sellerWorkspaceId: string;
 }
 

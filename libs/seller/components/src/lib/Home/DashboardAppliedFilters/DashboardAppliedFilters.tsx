@@ -203,12 +203,31 @@ export const DashboardAppliedFilters: React.FC<
           {item?.options?.slice(0, 2)?.map((x) => (
             <>
               <div className="dashboard-applied-filter-vr-line" />
-              <div className="dashboard-applied-filter-content-item">
+              <div
+                className="dashboard-applied-filter-content-item"
+                style={{ gap: 3 }}
+              >
                 <div
                   className="dashboard-applied-filter-content-item-text"
                   style={theme.fontConfig.regular}
                 >
                   {x?.name}
+                </div>
+                <div
+                  className="filter-close-item"
+                  style={theme.fontConfig.regular}
+                  onClick={() => {
+                    const newOptions = item?.options?.filter(
+                      (y) => y?.id !== x?.id
+                    );
+
+                    updateDashboardFiltersApi({
+                      name: item?.name,
+                      options: newOptions,
+                    });
+                  }}
+                >
+                  ⛌
                 </div>
               </div>
             </>
