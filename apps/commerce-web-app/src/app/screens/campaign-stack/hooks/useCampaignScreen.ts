@@ -229,7 +229,8 @@ export const useCampaingScreen = () => {
 
   useEffect(() => {
     getAllCampaignList();
-  }, [pageNo, pageSize, JSON.stringify(appliedFilters));
+  }, [pageNo, pageSize, JSON.stringify(appliedFilters)]
+);
 
   useEffect(() => {
     if (searchKey !== '') {
