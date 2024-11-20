@@ -148,15 +148,13 @@ export const bulkImportApi = Api.injectEndpoints({
         };
       },
     }),
-    downloadErpUploadedFile: builder.mutation<
-      DownloadErpFileResponse,
-      DownloadErpFileRequest
-    >({
+    downloadErpUploadedFile: builder.mutation<any, DownloadErpFileRequest>({
       query(arg) {
         return {
           url: `mdm-integration/erp-sync/details/download/${arg?.id}`,
           params: arg?.params,
           method: 'POST',
+          responseHandler: (response) => response.blob(),
         };
       },
     }),
