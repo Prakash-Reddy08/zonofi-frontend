@@ -199,12 +199,12 @@ export const campaginsApi = Api.injectEndpoints({
           const statusArray = response?.data?.status?.map((status) => ({
             id: status,
             name: status,
-            eitherOr: false,
+            eitherOr: true,
           }));
           const customersArray = response?.data?.customers?.map((customer) => ({
             id: customer?.customerId,
             name: customer?.customerName,
-            eitherOr: false,
+            eitherOr: true,
           }));
 
           const statusList = mapDataToInputItems(
