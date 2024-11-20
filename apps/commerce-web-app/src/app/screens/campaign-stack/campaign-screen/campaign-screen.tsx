@@ -1,6 +1,10 @@
 import React, { useContext } from 'react';
 import './campaign-screen.scss';
-import { CustomHeader } from '@zonofi/seller-design-system';
+import {
+  AppliedSiftFilterView,
+  AppliedSmartFilterView,
+  CustomHeader,
+} from '@zonofi/seller-design-system';
 import {
   AllInclusiveTable,
   CFA_COMMERCE_APP_ROUTES,
@@ -19,6 +23,7 @@ import {
   ListInputItemOptions,
   CampaignActionType,
   PublishStatus,
+  SiftScreenEnum,
 } from '@zonofi/seller-rtk-store';
 export const CampaignScreen: React.FC<{}> = () => {
   const { theme } = useContext(ThemeContext);
@@ -44,7 +49,14 @@ export const CampaignScreen: React.FC<{}> = () => {
   const getColumnData = () => {
     return campaignListResponse?.data?.data?.map((item) => ({
       name: (
-        <div className="campaign-screen-img-desc">
+        <div
+          className="campaign-screen-img-desc"
+          onClick={() =>
+            navigate(
+              `${CFA_COMMERCE_APP_ROUTES.CAMPAIGN_DETAILS}?id=${item.id}`
+            )
+          }
+        >
           <img
             alt="img"
             src={item?.assets[0]?.source ?? SHARED_SVGS.SampleProductIcon}
@@ -57,11 +69,6 @@ export const CampaignScreen: React.FC<{}> = () => {
               fontStyle="semibold"
               fontColor=" #32A7E8"
               style={{ whiteSpace: 'nowrap', cursor: 'pointer' }}
-              onClick={() =>
-                navigate(
-                  `${CFA_COMMERCE_APP_ROUTES.CAMPAIGN_DETAILS}?id=${item.id}`
-                )
-              }
             />
 
             <CustomEllipsis
@@ -74,11 +81,19 @@ export const CampaignScreen: React.FC<{}> = () => {
               }}
             />
             <GetString
-              text={`Created on ${moment(item?.createdDate).format(
-                'DD MMM YYYY'
-              )}  | ${item?.customers?.length || 0} Customers  |  ${
-                item?.productVariants?.length || 0
-              } Products`}
+              text={
+                item?.updatedDate
+                  ? `Updated on ${moment(item?.updatedDate).format(
+                      'DD MMM YYYY'
+                    )}  | ${item?.customers?.length || 0} Customers  |  ${
+                      item?.productVariants?.length || 0
+                    } Products`
+                  : `Created on ${moment(item?.createdDate).format(
+                      'DD MMM YYYY'
+                    )}  | ${item?.customers?.length || 0} Customers  |  ${
+                      item?.productVariants?.length || 0
+                    } Products`
+              }
               fontSize="12px"
               fontColor="#8C8C8C"
               style={{ whiteSpace: 'nowrap' }}
@@ -168,9 +183,6 @@ export const CampaignScreen: React.FC<{}> = () => {
             'pagination',
           ]}
           heading={{ text: 'Campaigns' }}
-          filter={{
-            listInputItemOptions: [ListInputItemOptions.campaignStatus],
-          }}
           pagination={{
             startRecord: campaignListResponse?.data?.startRecord || 0,
             endRecord: campaignListResponse?.data?.endRecord || 0,
@@ -193,8 +205,13 @@ export const CampaignScreen: React.FC<{}> = () => {
             open: openCalender,
             setOpen: setOpenCalender,
           }}
+          // Please Use Sift Filter
+          filter={{}}
+          SiftScreenType={SiftScreenEnum.CAMPAIGN_LIST_SCREEN}
           extraJSXElements={[<CreateCampaign />]}
         />
+        {/* <AppliedSmartFilterView /> */}
+        <AppliedSiftFilterView />
         <div className="campaign-screen-table-wrapper">
           {campaignListResponse.isLoading ? (
             <div style={{ flex: 1, display: 'flex' }}>

@@ -7,6 +7,7 @@ import {
   getSearchActiveScreen,
   getSelectedFilterIds,
   ListInputItemOptions,
+  SortDirection,
   StringInputItemOptions,
 } from '@zonofi/seller-rtk-store';
 
@@ -117,7 +118,6 @@ export const useProductsList = (props: ProductListHookProps) => {
         params: {
           pageNo: pageNo,
           pageSize: pageSize,
-          customerId: selectedPrincipal?.inviteId,
         },
         body: {
           searchKey: searchKey,
@@ -126,6 +126,7 @@ export const useProductsList = (props: ProductListHookProps) => {
           includeCategoryCodesList: true,
           includeCfas: true,
           skuCode: skuCode,
+          sortDirection: SortDirection.ASCENDING,
           ...filter,
         },
         dispatchFilter:

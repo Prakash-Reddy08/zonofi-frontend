@@ -10,6 +10,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import {
   ACTUAL_WIDTH,
+  AddProductCategory,
   AnimatedSearchBar,
   BottomSheetModalWrapper,
   colors,
@@ -41,9 +42,11 @@ export const CategorySelectionModal = React.forwardRef<BottomSheetModal, Props>(
       SelectCategoryItem[]
     >([]);
     const {
-      product: { category: selectedCategories },
+      product: { category },
       setProduct,
     } = useAddProductContext();
+    const [selectedCategories, setSelectedCategories] =
+      React.useState<AddProductCategory[]>(category);
     const [searchCategoryData, setSearchCategoryData] =
       React.useState<SelectCategoryItem[]>(categoryData);
     const searchKey = useAppSelector(getSearchKey);
@@ -63,33 +66,39 @@ export const CategorySelectionModal = React.forwardRef<BottomSheetModal, Props>(
     };
 
     const onClose = () => {
+      setSelectedCategories(category);
       ref?.current?.dismiss();
     };
+
+    const onSubmit = React.useCallback(() => {
+      setProduct((prev) => ({
+        ...prev,
+        category: selectedCategories,
+      }));
+      onClose();
+    }, [selectedCategories]);
+
     const onCheckBoxPress = (currentItem: SelectCategoryItem) => {
-      if (
-        selectedCategories.find(
-          (currentCategory) => currentCategory.id === currentItem.id
-        )
-      ) {
-        const filteredCategories = selectedCategories.filter(
-          (currentCategory) => currentCategory.id !== currentItem.id
-        );
-        setProduct((prevProduct) => ({
-          ...prevProduct,
-          category: filteredCategories,
-        }));
-      } else {
-        setProduct((prevProduct) => ({
-          ...prevProduct,
-          category: [
-            ...prevProduct.category,
-            {
-              id: currentItem.id,
-              categoryHeirarchy: currentItem.categoryHeirarchy,
-            },
-          ],
-        }));
-      }
+      setSelectedCategories((prevCategories) => {
+        if (
+          prevCategories.find(
+            (currentCategory) => currentCategory.id === currentItem.id
+          )
+        ) {
+          const filteredCategories = prevCategories.filter(
+            (currentCategory) => currentCategory.id !== currentItem.id
+          );
+          return filteredCategories;
+        }
+
+        return [
+          ...prevCategories,
+          {
+            id: currentItem.id,
+            categoryHeirarchy: currentItem.categoryHeirarchy,
+          },
+        ];
+      });
     };
 
     const modifyCategory = (category: SelectCategoryItem[]) => {
@@ -251,6 +260,11 @@ export const CategorySelectionModal = React.forwardRef<BottomSheetModal, Props>(
     React.useEffect(() => {
       getData();
     }, []);
+
+    React.useEffect(() => {
+      setSelectedCategories(category);
+    }, [category]);
+
     React.useEffect(() => {
       if (categoriesResponse) {
         const modifiedCategoryData = modifyCategory(
@@ -286,6 +300,9 @@ export const CategorySelectionModal = React.forwardRef<BottomSheetModal, Props>(
         snapPoints={snapPoints}
         enableOverDrag={false}
         enableContentPanningGesture={false}
+        onBackdropPress={onClose}
+        enablePanDownToClose={false}
+        onBackAction={onClose}
         handleIndicatorStyle={[
           globalStyles.mB12,
           {
@@ -314,6 +331,9 @@ export const CategorySelectionModal = React.forwardRef<BottomSheetModal, Props>(
                   paddingBottom: 0,
                 },
               ]}
+              onPressRightBtn={onSubmit}
+              isRightBtn={true}
+              rightBtnText={Strings.DONE}
             />
             <AnimatedSearchBar
               onPress={() => {

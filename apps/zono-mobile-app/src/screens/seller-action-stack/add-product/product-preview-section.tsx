@@ -43,7 +43,7 @@ export const ProductPreviewSection = () => {
             <Carousel
               {...baseOptions}
               ref={ref}
-              loop={true}
+              loop={images.length > 1}
               style={[globalStyles.width100]}
               autoPlay={false}
               data={images}

@@ -1,13 +1,25 @@
 import { View, Text } from 'react-native';
 import React, { useContext } from 'react';
 import OfferTooltip from '../offer-tooltip/offer-tooltip';
-import { CustomPopUp, ThemeContext, colors } from '@zonofi/shared';
+import {
+  CustomPopUp,
+  ProductImage,
+  ThemeContext,
+  colors,
+} from '@zonofi/shared';
 import DiscountDetailsBelowSKU from '../discount-details-below-sku/discount-details-below-sku';
 import {
   DiscountDetails,
   DiscountPayloadData,
 } from '../sku-name-order-details/sku-name-order-details';
 import { titleTruncate } from '@zonofi/common';
+import {
+  CatalogueView,
+  ConfigModule,
+  getWorkspaceId,
+  useAppSelector,
+  useLazyGetConfigDetailsQuery,
+} from '@zonofi/seller-rtk-store';
 
 /* eslint-disable-next-line */
 export interface TextWithOfferProps {
@@ -16,6 +28,7 @@ export interface TextWithOfferProps {
   textOverflowLimit?: number;
   updateDiscount?: (data: DiscountPayloadData) => void;
   discountDetails?: DiscountDetails | undefined;
+  assetUrl?: string;
 }
 
 export const TextWithOffer: React.FC<TextWithOfferProps> = ({
@@ -24,6 +37,7 @@ export const TextWithOffer: React.FC<TextWithOfferProps> = ({
   textOverflowLimit = 20,
   updateDiscount,
   discountDetails,
+  assetUrl,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -36,75 +50,106 @@ export const TextWithOffer: React.FC<TextWithOfferProps> = ({
       });
   };
 
+  const [getConfigAPI, getConfigAPIResponse] = useLazyGetConfigDetailsQuery();
+  const showImage = React.useMemo(() => {
+    if (getConfigAPIResponse?.isSuccess && getConfigAPIResponse?.data) {
+      if (
+        getConfigAPIResponse?.data?.config?.catalogueView &&
+        getConfigAPIResponse?.data?.config?.catalogueView !==
+          CatalogueView.ListView
+      ) {
+        return true;
+      }
+    }
+    return false;
+  }, [getConfigAPIResponse]);
+  const workspaceId = useAppSelector(getWorkspaceId);
+
+  React.useEffect(() => {
+    getConfigAPI({
+      workspaceId: workspaceId,
+      module: ConfigModule.CATALOGUE,
+      rollback: false,
+    });
+  }, []);
+
   return (
-    <View
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-      }}
-    >
-      {text?.length > textOverflowLimit ? (
-        <CustomPopUp
-          icon={
-            <Text
-              style={{
-                color: theme.text.primary,
-                fontFamily: theme.fontConfig.regular.fontFamily,
-                padding: 0,
-                margin: 0,
-                marginBottom: 3,
-              }}
-              nativeID="generic-table-cell-text"
-            >
-              {titleTruncate(text ?? '-', 20)}
-            </Text>
-          }
-          arrow={true}
-          color={'#9399B0'}
-          event={'hover'}
-          content={
-            <span
-              style={{
-                color: colors.white.color,
-                ...theme.fontConfig.regular,
-              }}
-              id="generic-table-cell-text"
-            >
-              {text}
-            </span>
-          }
-          padding={'10px'}
-          border={{
-            borderRadius: 3,
-          }}
-        />
-      ) : (
-        <Text
-          style={{
-            color: theme.text.primary,
-            fontFamily: theme.fontConfig.regular.fontFamily,
-            fontSize: 16,
-            padding: 0,
-            margin: 0,
-            marginBottom: 3,
-          }}
-          nativeID="generic-table-cell-text"
-        >
-          {text}
-        </Text>
+    <div style={{ display: 'flex', flexDirection: 'row' }}>
+      {showImage && (
+        <div style={{ marginRight: 4 }}>
+          <ProductImage productImage={assetUrl ?? ''} />
+        </div>
       )}
-      {promotionId !== 0 ? (
-        <OfferTooltip variant={'Offer Applied'} promotionId={promotionId} />
-      ) : null}
-      {/* {isEdit && ( */}
-      {discountDetails && (
-        <DiscountDetailsBelowSKU
-          handleApplyDiscount={handleApplyDiscount}
-          discountDetails={discountDetails}
-        />
-      )}
-      {/* )} */}
-    </View>
+      <View
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          justifyContent: 'center',
+        }}
+      >
+        {text?.length > textOverflowLimit ? (
+          <CustomPopUp
+            icon={
+              <Text
+                style={{
+                  color: theme.text.primary,
+                  fontFamily: theme.fontConfig.regular.fontFamily,
+                  padding: 0,
+                  margin: 0,
+                  marginBottom: 3,
+                }}
+                nativeID="generic-table-cell-text"
+              >
+                {titleTruncate(text ?? '-', 20)}
+              </Text>
+            }
+            arrow={true}
+            color={'#9399B0'}
+            event={'hover'}
+            content={
+              <span
+                style={{
+                  color: colors.white.color,
+                  ...theme.fontConfig.regular,
+                }}
+                id="generic-table-cell-text"
+              >
+                {text}
+              </span>
+            }
+            padding={'10px'}
+            border={{
+              borderRadius: 3,
+            }}
+          />
+        ) : (
+          <Text
+            style={{
+              color: theme.text.primary,
+              fontFamily: theme.fontConfig.regular.fontFamily,
+              fontSize: 16,
+              padding: 0,
+              margin: 0,
+              marginBottom: 3,
+            }}
+            nativeID="generic-table-cell-text"
+          >
+            {text}
+          </Text>
+        )}
+        {promotionId !== 0 ? (
+          <OfferTooltip variant={'Offer Applied'} promotionId={promotionId} />
+        ) : null}
+        {/* {isEdit && ( */}
+        {discountDetails && (
+          <DiscountDetailsBelowSKU
+            handleApplyDiscount={handleApplyDiscount}
+            discountDetails={discountDetails}
+          />
+        )}
+        {/* )} */}
+      </View>
+    </div>
   );
 };
 

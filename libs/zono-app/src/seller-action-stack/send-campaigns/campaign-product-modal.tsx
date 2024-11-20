@@ -120,6 +120,7 @@ export const CampaignProductModal = forwardRef(
         selectedIds?.length > 9
           ? selectedIds?.length
           : `0${selectedIds?.length}`;
+
       const formattedTotalCount = productsResponse?.data?.total
         ? productsResponse?.data?.total > 9
           ? productsResponse?.data?.total

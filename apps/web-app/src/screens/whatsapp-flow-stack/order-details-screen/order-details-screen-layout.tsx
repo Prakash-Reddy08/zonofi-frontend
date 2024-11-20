@@ -27,6 +27,17 @@ const OrderDetailsScreenLayout: React.FC<Props> = ({
   const inviteDetails = useAppSelector(getCustomerInvite);
   const { buyer, seller } = inviteDetails;
 
+  const getModifiedImageUrl = (url: string) => {
+    try {
+      const urlObj = new URL(url);
+      urlObj.searchParams.set('width', '65');
+      urlObj.searchParams.set('height', '65');
+      return urlObj.toString();
+    } catch {
+      return url;
+    }
+  };
+
   const getBillDetails = () => {
     const sections = [
       {
@@ -271,114 +282,137 @@ const OrderDetailsScreenLayout: React.FC<Props> = ({
                     borderBottom: '1px solid #F1F2F4',
                     padding: '12px 16px',
                     margin: 0,
+                    display: 'flex',
+                    gap: 10,
                   }}
                 >
-                  <h4
-                    style={{
-                      padding: '0 0 0px',
-                      margin: 0,
-                      fontSize: '14px',
-                      color: '#091E42',
-                      ...theme.fontConfig.condensedSemiBold,
-                    }}
-                  >
-                    {
-                      //@ts-ignore
-                      orderItem?.title
-                    }
-                  </h4>
-                  {isDiscountApplied && (
-                    <p
-                      id="orderdetails_offer"
+                  {showProductImage && (
+                    <img
+                      src={
+                        orderItem?.productImage
+                          ? getModifiedImageUrl(orderItem?.productImage)
+                          : SVGS.DefaultProduct
+                      }
+                      className="line-item-default-img"
                       style={{
-                        fontSize: '12px',
-                        color: '#249F6C',
-                        padding: 0,
-                        margin: 0,
+                        width: 65,
+                        height: 65,
                       }}
-                    >
-                      {discountValue() ? discountValue() : ''} Offer applied!
-                      <span
-                        style={{
-                          color: '#758195',
-                          padding: '0 5px',
-                          margin: 0,
-                        }}
-                      >
-                        worth
-                      </span>
-                      {getFormattedAmount(
-                        Number(orderItem?.totalWithoutTax) -
-                          orderItem?.discountedLinePrice
-                      )}
-                    </p>
+                      alt=""
+                      onError={(e) => {
+                        e.currentTarget.onerror = null;
+                        e.currentTarget.src = SVGS.DefaultProduct;
+                      }}
+                    />
                   )}
                   <div
                     style={{
                       display: 'flex',
-                      justifyContent: 'space-between',
-                      alignItems: 'center',
-                      padding: '0 0 0px',
-                      margin: 0,
+                      flexDirection: 'column',
+                      flex: 1,
                     }}
                   >
-                    <p
+                    <h4
                       style={{
-                        padding: 0,
+                        padding: '0 0 0px',
                         margin: 0,
-                        fontSize: '12px',
-                        fontWeight: 'normal',
+                        fontSize: '14px',
+                        color: '#091E42',
                         ...theme.fontConfig.condensedSemiBold,
                       }}
                     >
-                      <span
+                      {
+                        //@ts-ignore
+                        orderItem?.title
+                      }
+                    </h4>
+                    {isDiscountApplied && (
+                      <p
+                        id="orderdetails_offer"
                         style={{
-                          color: '#758195',
-                          ...theme.fontConfig.regular,
+                          fontSize: '12px',
+                          color: '#249F6C',
+                          padding: 0,
+                          margin: 0,
                         }}
                       >
-                        Buying Price:{' '}
-                      </span>
-                      ₹{orderItem?.discountedPrice}
-                    </p>
-                    <p
+                        {discountValue() ? discountValue() : ''} Offer applied!
+                        <span
+                          style={{
+                            color: '#758195',
+                            padding: '0 5px',
+                            margin: 0,
+                          }}
+                        >
+                          worth
+                        </span>
+                        {getFormattedAmount(
+                          Number(orderItem?.totalWithoutTax) -
+                            orderItem?.discountedLinePrice
+                        )}
+                      </p>
+                    )}
+                    <div
                       style={{
-                        padding: 0,
-                        margin: 0,
-                        fontSize: '12px',
-                        fontWeight: 'normal',
-                        ...theme.fontConfig.condensedSemiBold,
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        flex: 1,
+                        gap: 5,
                       }}
                     >
-                      <span
+                      <p
                         style={{
-                          color: '#758195',
-                          ...theme.fontConfig.regular,
+                          fontSize: '12px',
+                          fontWeight: 'normal',
+                          ...theme.fontConfig.condensedSemiBold,
                         }}
                       >
-                        Qty:{' '}
-                      </span>
-                      {orderItem.quantity}
-                    </p>
-                    <p
-                      style={{
-                        padding: 0,
-                        margin: 0,
-                        fontSize: '12px',
-                        fontWeight: 'normal',
-                        ...theme.fontConfig.condensedSemiBold,
-                      }}
-                    >
-                      <span
+                        <span
+                          style={{
+                            color: '#758195',
+                            ...theme.fontConfig.regular,
+                          }}
+                        >
+                          Buying Price:{' '}
+                        </span>
+                        ₹{orderItem?.discountedPrice}
+                      </p>
+                      <p
                         style={{
-                          color: '#758195',
-                          ...theme.fontConfig.regular,
+                          fontSize: '12px',
+                          fontWeight: 'normal',
+                          ...theme.fontConfig.condensedSemiBold,
                         }}
                       >
-                        Total Amount:{' '}
-                      </span>
-                      {getFormattedAmount(orderItem?.discountedLinePrice)}
-                    </p>
+                        <span
+                          style={{
+                            color: '#758195',
+                            ...theme.fontConfig.regular,
+                          }}
+                        >
+                          Qty:{' '}
+                        </span>
+                        {orderItem.quantity}
+                      </p>
+                      <p
+                        style={{
+                          fontSize: '12px',
+                          fontWeight: 'normal',
+                          ...theme.fontConfig.condensedSemiBold,
+                        }}
+                      >
+                        <span
+                          style={{
+                            color: '#758195',
+                            ...theme.fontConfig.regular,
+                          }}
+                        >
+                          Total Amount:{' '}
+                        </span>
+                        {getFormattedAmount(orderItem?.discountedLinePrice)}
+                      </p>
+                    </div>
                   </div>
                 </div>
               );

@@ -442,7 +442,12 @@ export const CustomFilters: React.FC<CustomFiltersProps> = ({
                           <img
                             src={SHARED_SVGS.ArrowUpNew}
                             alt=""
-                            style={{ height: 20, width: 20, marginRight: 20 }}
+                            style={{
+                              height: 20,
+                              width: 20,
+                              marginRight: 20,
+                              marginTop: 10,
+                            }}
                           />
                         )}
                     </div>
@@ -524,7 +529,7 @@ export const CustomFilters: React.FC<CustomFiltersProps> = ({
                               marginLeft: 16,
                               lineHeight: '16px',
                               marginTop: 10,
-                              marginBottom: 2
+                              marginBottom: 2,
                             }}
                           >
                             {listInputItem?.secondaryOptionsHeader ?? ''}
@@ -579,6 +584,7 @@ export const CustomFilters: React.FC<CustomFiltersProps> = ({
                     ...theme.fontConfig.semiBold,
                     color:
                       ids?.length > 0 ? '#DD360C' : theme.addToCart.backGround,
+                    cursor: 'pointer',
                   }}
                 >
                   Clear Filter
@@ -633,7 +639,8 @@ export const CustomFilters: React.FC<CustomFiltersProps> = ({
 
                   setTimeout(() => {
                     dispatch(updateAppliedFilters());
-                  }, 1000);
+                  }, 500);
+                  ref?.current?.close();
                 }}
               />
             </div>

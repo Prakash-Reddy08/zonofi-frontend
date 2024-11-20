@@ -54,13 +54,23 @@ export const AddProductMediaModal = React.forwardRef<BottomSheetModal, Props>(
     const onClose = () => {
       ref?.current?.dismiss();
     };
-    const onUploadPic = async (media: CropRectImage[]) => {
-      const newImages = media.map((img) => ({
-        type: img?.mime,
-        path: img?.path,
-      }));
+    const onUploadPic = async (media: CropRectImage[] | CropRectImage) => {
+      if (Array.isArray(media)) {
+        const newImages = media.map((img) => ({
+          type: img?.mime,
+          path: img?.path,
+        }));
+        setImages((prev) => [...prev, ...newImages]);
+      } else {
+        setImages((prev) => [
+          ...prev,
+          {
+            type: media?.mime,
+            path: media?.path,
+          },
+        ]);
+      }
       onClose();
-      setImages((prev) => [...prev, ...newImages]);
     };
     const onUploadDoc = async (response: DocumentPickerResponse[]) => {
       onClose();
@@ -78,7 +88,6 @@ export const AddProductMediaModal = React.forwardRef<BottomSheetModal, Props>(
       onClose: onClose,
       galleryOptions: {
         multiple: true,
-        compressImageQuality: undefined,
       },
     });
     const fetchPhotos = async () => {

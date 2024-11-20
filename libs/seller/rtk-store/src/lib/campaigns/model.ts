@@ -49,7 +49,7 @@ export enum CampaignMessageEnum {
   TEMPLATE_PARAM_ERROR = 'TEMPLATE_PARAM_ERROR',
   TEMPLATE_NOT_FOUND = 'TEMPLATE_NOT_FOUND',
   TEMPLATE_TEXT_TOO_LONG = 'TEMPLATE_TEXT_TOO_LONG',
-  INVALID_TEMPLATE_NAMESPA = 'INVALID_TEMPLATE_NAMESPACE',
+  INVALID_TEMPLATE_NAMESPACE = 'INVALID_TEMPLATE_NAMESPACE',
   MESSAGE_PENDING_TOO_LONG = 'MESSAGE_PENDING_TOO_LONG',
   MESSAGE_EXPIRED = 'MESSAGE_EXPIRED',
   MESSAGE_TOO_LONG = 'MESSAGE_TOO_LONG',
@@ -122,6 +122,9 @@ export interface CreateCampaignResponse {
 export interface CampaignListRequest {
   workspaceId: string;
   sellerWorkspaceId: string;
+  body: {
+    status: string[];
+  },
   params?: {
     pageNo?: number;
     pageSize?: number;
@@ -130,6 +133,7 @@ export interface CampaignListRequest {
     endDate?: string;
     sort?: string;
     order?: string;
+    customerId?: any;
   };
 }
 
@@ -294,9 +298,7 @@ interface MetricDataItem {
   description: string;
 }
 
-
-
-export type MetricData = Record<CampaignMessageEnum, MetricDataItem>
+export type MetricData = Record<CampaignMessageEnum, MetricDataItem>;
 
 export interface CampaignDetailsResponse {
   statusCode: number;
@@ -347,7 +349,7 @@ export interface CampaignCustomersRequest {
   pageNo: number;
   pageSize: number;
   searchKey?: string;
-  status?: string;
+  stats?: string;
   sellerWorkspaceId: string;
 }
 
@@ -565,4 +567,18 @@ export interface SendCampaignInterface {
     productVariantPrices: { price: number }[];
     productVariantAttribute: { minOrderQty: number };
   };
+}
+
+export interface CampaignFiltersResponse {
+  status: PublishStatus[];
+  customers: {
+    customerId: number;
+    customerName: string;
+  }[];
+}
+export interface CampaignFiltersRequest {
+  workspaceId: string;
+  sellerWorkspaceId: string;
+  pageNo: number;
+  pageSize: number;
 }

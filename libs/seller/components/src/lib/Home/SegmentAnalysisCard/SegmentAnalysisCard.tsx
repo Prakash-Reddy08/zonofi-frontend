@@ -23,6 +23,7 @@ interface SegmentAnalysisCardProps {
     }
   ) => void;
   chartIndex: number;
+  selectedDate?: any;
 }
 
 export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
@@ -32,6 +33,7 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
   isLoading,
   isError,
   chartIndex,
+  selectedDate,
 }) => {
   const { theme } = useContext(ThemeContext);
   const {
@@ -50,6 +52,9 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
     segmentData: data,
     segmentDimention,
   });
+  React.useEffect(() => {
+    setDrillDown(false);
+  }, [selectedDate]);
 
   const CustomTooltip = (props) => {
     const { active, payload } = props;
@@ -153,13 +158,9 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
           className="segment-analysis-card-sub-header"
           style={theme.fontConfig.semiBold}
           onClick={() => {
-
-            setDrillDown(false)
-            fetchSegmentAnalysis(
-              segmentDimention,
-              getDrillDownProps()[1],
-            );
-          } }
+            setDrillDown(false);
+            fetchSegmentAnalysis(segmentDimention, getDrillDownProps()[1]);
+          }}
         >
           <span className="sub-header-span">{selectedDrilldownObj?.name}</span>
           {subHeaderText}

@@ -1,36 +1,49 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { campaignConfig } from '../config/campaign';
-import { KebabMenuCampaignProps, KebabMenuProps } from '@zonofi/zo-components';
-import { CFA_COMMERCE_APP_ROUTES, SHARED_SVGS } from '@zonofi/shared';
+import { KebabMenuCampaignProps } from '@zonofi/zo-components';
+import { SHARED_SVGS } from '@zonofi/shared';
 
 import {
+  ListInputItemOptions,
+  SiftScreenEnum,
+  clearAppliedFilter,
+  dispatch,
   getAppliedFilters,
+  getAppliedFiltersByScreen,
   getPaginationKey,
   getSearchActiveScreen,
   getSearchKey,
-  getWorkspace,
+  getSelectedFilterIds,
+  getWorkspaceId,
   useAppSelector,
-  useLazyGetAllCampaignsQuery,
+  useGetAllCampaignsMutation,
+  useLazyGetCampaignFiltersQuery,
 } from '@zonofi/seller-rtk-store';
 import { debounce, isEmpty } from 'lodash';
 import moment from 'moment';
-import { useNavigate } from 'react-router-dom';
 
 export const useCampaingScreen = () => {
-  const workspace = useAppSelector(getWorkspace);
+  const workspaceId = useAppSelector(getWorkspaceId);
   const pagination = useAppSelector(getPaginationKey);
   const searchKey = useAppSelector(getSearchKey);
   const appliedFilters = useAppSelector(getAppliedFilters);
-  const selectedDateFilters = appliedFilters?.calendarInputItem
-    ? Object.entries(appliedFilters.calendarInputItem).flat(1)[0]
+  const appliedSiftFilters = useAppSelector(
+    getAppliedFiltersByScreen(SiftScreenEnum.CAMPAIGN_LIST_SCREEN)
+  );
+  const { calendarInputItem } = appliedFilters;
+  const selectedDateFilters = calendarInputItem
+    ? Object.values(calendarInputItem).reduce(
+        (acc, curr) => acc.concat(curr),
+        []
+      )
     : [];
-  const navigate = useNavigate();
   const [openCalender, setOpenCalender] = useState(false);
   const [openDrawer, setOpenDrawer] = useState(false);
   const [pageSize, setPageSize] = useState(pagination);
   const [pageNo, setPageNo] = useState(1);
-  const [getCampaignList, campaignListResponse] = useLazyGetAllCampaignsQuery();
+  const [getCampaignList, campaignListResponse] = useGetAllCampaignsMutation();
+  const [getCampaignFilters] = useLazyGetCampaignFiltersQuery();
   const activeSearchScreen = useAppSelector(getSearchActiveScreen);
   const columns = useReactTableCell(
     campaignConfig,
@@ -40,9 +53,10 @@ export const useCampaingScreen = () => {
     ''
   );
   const [dateSelectionRange, setDateSelectionRange] = useState({
-    startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
-    endDate: new Date(moment().format('YYYY-MM-DD')),
+    startDate: new Date(moment().subtract(30, 'days').format()),
+    endDate: new Date(moment().endOf('day').format()),
   });
+  const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
 
   const shareUrll = (campaignId: string) => {
     const shareUrl = encodeURIComponent(
@@ -168,18 +182,33 @@ export const useCampaingScreen = () => {
   };
 
   const getAllCampaignList = () => {
+    const customerId = getSelectedIds(
+      ListInputItemOptions.campaignCustomers
+    )[0];
+    const status = appliedSiftFilters?.campaignStatus;
+    const startDate = selectedDateFilters?.[0]
+      ? dateSelectionRange?.startDate
+      : moment().subtract(30, 'days').toDate();
+    const endDate = selectedDateFilters?.[0]
+      ? dateSelectionRange?.endDate
+      : moment().toDate();
+
     getCampaignList({
-      sellerWorkspaceId: workspace.id,
-      workspaceId: workspace.id,
+      sellerWorkspaceId: workspaceId,
+      workspaceId: workspaceId,
+      body: {
+        status: status
+      },
       params: {
         pageNo: pageNo,
         pageSize: pageSize,
-        startDate: !isEmpty(selectedDateFilters)
-          ? moment(dateSelectionRange.startDate).format('YYYY-MM-DD')
-          : '',
-        endDate: !isEmpty(selectedDateFilters)
-          ? moment(dateSelectionRange.endDate).format('YYYY-MM-DD')
-          : '',
+        ...(!isEmpty(selectedDateFilters)
+          ? {
+              startDate: moment(startDate).format().toString(),
+              endDate: moment(endDate).endOf('day').format().toString(),
+            }
+          : {}),
+        ...(customerId ? { customerId } : {}),
       },
     });
   };
@@ -188,8 +217,11 @@ export const useCampaingScreen = () => {
     debounce((searchKey) => {
       if (activeSearchScreen === 'campaignScreen') {
         getCampaignList({
-          workspaceId: workspace.id,
-          sellerWorkspaceId: workspace.id,
+          workspaceId: workspaceId,
+          sellerWorkspaceId: workspaceId,
+          body: {
+            status: []
+          },
           params: {
             searchKeyword: searchKey,
           },
@@ -200,8 +232,21 @@ export const useCampaingScreen = () => {
   );
 
   useEffect(() => {
+    getCampaignFilters({
+      workspaceId: workspaceId,
+      sellerWorkspaceId: workspaceId,
+      pageNo: 1,
+      pageSize: 40,
+    });
+  }, []);
+
+  useEffect(() => {
     getAllCampaignList();
-  }, [pageNo, pageSize, dateSelectionRange]);
+  }, [
+    pageNo,
+    pageSize,
+    JSON.stringify(appliedSiftFilters),
+  ]);
 
   useEffect(() => {
     if (searchKey !== '') {
@@ -218,6 +263,10 @@ export const useCampaingScreen = () => {
       debounceSearch.cancel();
     };
   }, [searchKey]);
+
+  useEffect(() => {
+    dispatch(clearAppliedFilter);
+  }, []);
 
   return {
     columns,

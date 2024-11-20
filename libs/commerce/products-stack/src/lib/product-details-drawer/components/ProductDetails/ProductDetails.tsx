@@ -88,9 +88,12 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
       : '-',
 
     boxQuantity: productDetails?.quantity?.toString() || '-',
+    categories: productDetails?.categories || [],
     // isFreeProduct: productDetails.isFreeProduct || false
   };
 
+  console.log(transformedProduct, 'transformedProduct', productDetails);
+  
   return (
     <div className="product-details">
       <header>
