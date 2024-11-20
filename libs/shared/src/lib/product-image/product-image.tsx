@@ -23,6 +23,7 @@ export const ProductImage: React.FC<ProductImageProps> = ({ productImage }) => {
   }, [productImage]);
 
   const checkImageExists = async (url: string): Promise<boolean> => {
+    return true;
     try {
       const response = await fetch(url, {
         method: 'HEAD',

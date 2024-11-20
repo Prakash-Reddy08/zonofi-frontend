@@ -21,6 +21,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { UploadToS3, FileUploadOutput } from '@zonofi/common';
 import { getDocumentAsync } from '@zonofi/shared';
+import { Button, Menu, MenuItem } from '@mui/material';
 
 interface ProductImagesProps {
   images: any[];
@@ -240,17 +241,21 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
         const toBeReuploadedAsset = productVariant.assets.find(
           (asset) => asset.sequenceNo === reuploadSequenceNo
         );
+        const highestSequence = Math.max(
+          0,
+          ...productVariant.assets.map((asset) => asset.sequenceNo || 0)
+        );
         assets = [
           {
-            fileName: file.file.name,
+            fileName: toBeReuploadedAsset?.filename,
             mimeType:
               fileExtensionFromFileName === 'jpg'
                 ? 'image/jpg'
                 : file.file.type,
-            sequence: toBeReuploadedAsset?.sequenceNo,
+            sequence: highestSequence + 1,
             type: 'IMAGE',
             subType:
-              data?.products?.[0]?.productVariants?.[0]?.assets?.length === 0
+              data?.products?.[0]?.productVariants?.[0]?.assets?.length === 1
                 ? 'featured'
                 : 'gallery',
             isArchive: 0,
@@ -451,13 +456,19 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
               {activeMenu === item.filename && (
                 <div
                   className="menu-dropdown"
+                  style={{
+                    position: 'absolute',
+                    top: '100%',
+                    zIndex: 100000,
+                    // left: 20,
+                  }}
                   onClick={(e) => e.stopPropagation()}
                 >
                   <button className="menu-item">
                     <Eye size={16} />
                     View Image
                   </button>
-                  <button
+                  {/* <button
                     onClick={() => {
                       setReuploading(true);
                       setReuploadSequenceNo(item.sequenceNo);
@@ -467,7 +478,7 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
                   >
                     <RotateCw size={16} />
                     Re-upload
-                  </button>
+                  </button> */}
                   <button
                     onClick={() =>
                       onUploadFile({
@@ -489,11 +500,10 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
 
         <div className="image-list-footer">
           {/* <div className="upload-count">7/7 image uploaded</div> */}
-          <div className="add-media-wrapper">
+          <div className="dropdown-wrapper">
             <button
-              className="add-media-btn"
+              className="add-image-btn"
               onClick={(e) => {
-                e.stopPropagation();
                 setShowAddMediaMenu(!showAddMediaMenu);
               }}
             >
@@ -503,7 +513,7 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
 
             {showAddMediaMenu && (
               <div
-                className="add-media-dropdown"
+                className="dropdown-menu"
                 onClick={(e) => e.stopPropagation()}
               >
                 <button className="menu-item" onClick={handleUploadClick}>
