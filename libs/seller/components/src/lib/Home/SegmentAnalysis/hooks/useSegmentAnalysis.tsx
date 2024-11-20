@@ -80,7 +80,7 @@ export const useSegmentAnalysis = ({
     const payload = {
       ...commonPayload,
       type,
-      filter: {
+      filters: {
         ...filteredData,
       },
       ...(drilldownBy ? { drilldownBy } : {}),
