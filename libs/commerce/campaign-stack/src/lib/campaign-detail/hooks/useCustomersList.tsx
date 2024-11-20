@@ -57,10 +57,9 @@ export const useCustomersList = (props: CustomersListProps) => {
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
 
   const getCustomerList = (searchKey?: string) => {
-    const status = getSelectedIds(ListInputItemOptions.messageStatus)?.join(
+    const stats = getSelectedIds(ListInputItemOptions.messageStatus)?.join(
       ','
     );
-    const stats = getSelectedIds(ListInputItemOptions.messageStatus)[0];
     fetchCampaignCustomer({
       id: campaignId,
       ...(searchKey ? { searchKey } : {}),
@@ -84,18 +83,26 @@ export const useCustomersList = (props: CustomersListProps) => {
       .join(' ');
   };
 
-  const messageErrors = Object.values(CampaignMessageEnum)
-    ?.filter(
-      (i) =>
-        i !== CampaignMessageEnum.MESSAGE_SENT &&
-        i !== CampaignMessageEnum.MESSAGE_SEEN &&
-        i !== CampaignMessageEnum.MESSAGE_DELIVERED
-    )
-    ?.map((x) => ({
-      id: x,
-      text: normalizeString(x),
-      imgUrl: SHARED_SVGS.ErrorIcon,
-    }));
+  const messages =
+    campaignCustomersResponse?.data?.data?.filter?.[0]?.options?.map((x) => {
+      if (
+        x?.name === CampaignMessageEnum.MESSAGE_SEEN ||
+        x?.name === CampaignMessageEnum.MESSAGE_DELIVERED ||
+        x?.name === CampaignMessageEnum.MESSAGE_SENT
+      ) {
+        return {
+          id: normalizeString(CampaignMessageEnum.MESSAGE_DELIVERED),
+          text: 'Success',
+          imgUrl: SHARED_SVGS.RightBlue,
+        };
+      } else {
+        return {
+          id: x?.name,
+          text: normalizeString(x?.name),
+          imgUrl: SHARED_SVGS.ErrorIcon,
+        };
+      }
+    }) ?? [];
 
   const listInputItems = [
     {
@@ -106,30 +113,23 @@ export const useCustomersList = (props: CustomersListProps) => {
       textWithImage: true,
       options: [
         {
-          id: CampaignMessageStatus.IMPRESSIONS,
+          id: CampaignMessageEnum.MESSAGE_SEEN,
           text: 'Impressions',
           imgUrl: SHARED_SVGS.ViewIcon,
         },
         {
-          id: CampaignMessageStatus.ENGAGED,
+          id:  CampaignMessageEnum.engaged,
           text: 'Engaged',
           imgUrl: SHARED_SVGS.Click,
         },
         {
-          id: CampaignMessageStatus.ORDERED,
+          id:  CampaignMessageEnum.ordered,
           text: 'Ordered',
           imgUrl: SHARED_SVGS.OrderIcon_,
         },
       ],
       secondaryOptionsHeader: 'SENT',
-      secondaryOptions: [
-        {
-          id: CampaignMessageStatus.SUCCESS,
-          text: 'Success',
-          imgUrl: SHARED_SVGS.RightBlue,
-        },
-        ...messageErrors,
-      ],
+      secondaryOptions: messages,
     },
   ];
 

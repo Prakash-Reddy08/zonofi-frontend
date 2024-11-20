@@ -15,8 +15,8 @@ export enum CampaignActionType {
 export enum CampaignMessageStatus {
   IMPRESSIONS = 'IMPRESSIONS',
   SUCCESS = 'SUCCESS',
-  ORDERED = 'ORDERED',
-  ENGAGED = 'ENGAGED',
+  ORDERED = 'ordered',
+  ENGAGED = 'engaged',
   SETUP_ERROR = 'SETUP_ERROR',
   RATE_LIMIT_HIT = 'RATE_LIMIT_HIT',
   SYSTEM_ERROR = 'SYSTEM_ERROR',
@@ -331,7 +331,7 @@ export interface CampaignCustomersData {
   filter: {
     type: string;
     options: {
-      name: string;
+      name: CampaignMessageEnum;
       count: number;
     }[];
   }[];

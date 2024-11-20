@@ -13,25 +13,39 @@ export interface KebabMenuProps {
     onClick: () => void;
   }[];
   CamId?: string;
+  CamName?: string;
+  CamDescription?: string;
 }
 
 export interface KebabMenuCampaignProps {
   options: {
     text: string;
     icon?: string;
-    onClick: ([campaignId]: string) => void;
+    onClick: (
+      [campaignId]: string,
+      campaignName: string,
+      campaignDescription: string
+    ) => void;
   }[];
   optionsForNotPublished: {
     text: string;
     icon?: string;
-    onClick: ([campaignId]: string) => void;
+    onClick: (
+      [campaignId]: string,
+      campaignName: string,
+      campaignDescription: string
+    ) => void;
   }[];
   CamId?: string;
+  CamName?: string;
+  CamDescription?: string;
 }
 
 export const KebabMenu: React.FC<KebabMenuProps | KebabMenuCampaignProps> = ({
   options,
   CamId,
+  CamName,
+  CamDescription,
 }) => {
   const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
   const navigate = useNavigate();
@@ -63,6 +77,7 @@ export const KebabMenu: React.FC<KebabMenuProps | KebabMenuCampaignProps> = ({
             style: {
               width: '200px',
               left: '780px',
+              height: '110px',
             },
           },
         }}
@@ -81,7 +96,9 @@ export const KebabMenu: React.FC<KebabMenuProps | KebabMenuCampaignProps> = ({
             onClick={
               option?.text === 'Share'
                 ? () => {
-                    CamId && option?.onClick(CamId);
+                    if (CamId && CamName && CamDescription) {
+                      option?.onClick(CamId, CamName, CamDescription);
+                    }
                   }
                 : handleClose
             }
