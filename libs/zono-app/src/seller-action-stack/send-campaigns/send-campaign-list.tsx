@@ -145,7 +145,7 @@ export const SendCampaignList: React.FC<SendCampaignListProps> = (props) => {
         <View
           style={[
             globalStyles.posAbsolute,
-            globalStyles.posBottom10,
+            globalStyles.posBottom0,
             globalStyles.posLeft16,
             globalStyles.posRight16,
           ]}

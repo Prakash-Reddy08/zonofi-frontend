@@ -61,7 +61,7 @@ export const CreateNewCampaignScreen: React.FC<
       <View
         style={[
           globalStyles.flex1,
-          globalStyles.mB12,
+          globalStyles.pB80,
           { backgroundColor: colors['lightTheme'].cloudedPearl },
         ]}
       >
@@ -77,7 +77,7 @@ export const CreateNewCampaignScreen: React.FC<
           keyboardShouldPersistTaps={'handled'}
           enableOnAndroid={true}
           showsVerticalScrollIndicator={false}
-          extraScrollHeight={200}
+          extraScrollHeight={150}
           enableAutomaticScroll={true}
         >
           <View style={[globalStyles.p16]}>
