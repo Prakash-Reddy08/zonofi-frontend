@@ -430,12 +430,15 @@ export const OrderDetailsScreen: React.FC = () => {
   const showCancelOrderBtn = useMemo(() => {
     if (loggedInUserType === 'distributor') {
       if (
-        response?.data?.userType !== 'C' &&
+        // response?.data?.userType !== 'C' &&
         response?.data?.status?.toLowerCase()?.includes('submitted')
       ) {
         return true;
       }
-    } else if (response?.data?.status?.toLowerCase()?.includes('submitted')) {
+    } else if (
+      response?.data?.status?.toLowerCase()?.includes('submitted') ||
+      response?.data?.status?.toLowerCase()?.includes('approved')
+    ) {
       return true;
     }
 
