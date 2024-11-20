@@ -127,6 +127,7 @@ export const SegmentAnalysis: React.FC<SegmentAnalysisProps> = ({
             {...data}
             fetchSegmentAnalysis={fetchSegmentAnalysis}
             chartIndex={index}
+            selectedDate={selectedDate}
           />
         ))}
       </div>
