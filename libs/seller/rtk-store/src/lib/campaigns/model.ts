@@ -130,6 +130,8 @@ export interface CampaignListRequest {
     endDate?: string;
     sort?: string;
     order?: string;
+    status?: string;
+    customerId?: any;
   };
 }
 
@@ -294,9 +296,7 @@ interface MetricDataItem {
   description: string;
 }
 
-
-
-export type MetricData = Record<CampaignMessageEnum, MetricDataItem>
+export type MetricData = Record<CampaignMessageEnum, MetricDataItem>;
 
 export interface CampaignDetailsResponse {
   statusCode: number;
@@ -565,4 +565,18 @@ export interface SendCampaignInterface {
     productVariantPrices: { price: number }[];
     productVariantAttribute: { minOrderQty: number };
   };
+}
+
+export interface CampaignFiltersResponse {
+  status: PublishStatus[];
+  customers: {
+    customerId: number;
+    customerName: string;
+  }[];
+}
+export interface CampaignFiltersRequest {
+  workspaceId: string;
+  sellerWorkspaceId: string;
+  pageNo: number;
+  pageSize: number;
 }

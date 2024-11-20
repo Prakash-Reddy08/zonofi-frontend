@@ -174,7 +174,10 @@ export const CampaignScreen: React.FC<{}> = () => {
           ]}
           heading={{ text: 'Campaigns' }}
           filter={{
-            listInputItemOptions: [ListInputItemOptions.campaignStatus],
+            listInputItemOptions: [
+              ListInputItemOptions.campaignStatus,
+              ListInputItemOptions.campaignCustomers,
+            ],
           }}
           pagination={{
             startRecord: campaignListResponse?.data?.startRecord || 0,

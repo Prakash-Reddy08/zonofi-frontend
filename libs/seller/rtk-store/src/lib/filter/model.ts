@@ -3,6 +3,7 @@ export enum ListInputItemOptions {
   dispatchStatus = 'Dispatch Status',
   tags = 'Tags',
   customers = 'Customers',
+  campaignCustomers = ' Customers',
   status = 'status',
   priceListStatus = 'Status  ',
   routes = 'Routes',
