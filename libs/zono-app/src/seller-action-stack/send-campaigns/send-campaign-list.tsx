@@ -12,24 +12,19 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { isEmpty } from 'lodash';
 import { usePagination } from '../../helpers';
+import { ListShimmerLoader } from '../../common';
 import { colors, globalStyles } from '../../styles';
 import { CampaignItemView } from './campaign-item-view';
-import { GradientButton, ListShimmerLoader } from '../../common';
-import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../../constants';
 import { CampaignListEmptyComponent } from './campaign-list-empty-component';
 
 interface SendCampaignListProps {
   onCreateCampaign: () => void;
   onCampaignItemPress: (item: CampaignItem) => void;
-  onCreateNewCampaign: () => void;
 }
 
 export const SendCampaignList: React.FC<SendCampaignListProps> = (props) => {
-  const {
-    onCreateCampaign = () => {},
-    onCampaignItemPress = () => {},
-    onCreateNewCampaign = () => {},
-  } = props;
+  const { onCreateCampaign = () => {}, onCampaignItemPress = () => {} } = props;
 
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -113,7 +108,7 @@ export const SendCampaignList: React.FC<SendCampaignListProps> = (props) => {
         keyExtractor={(_, index) => `${index}`}
         contentContainerStyle={[
           globalStyles.pT16,
-          globalStyles.pB100,
+          globalStyles.pB50,
           campaignData.length === 0 && { flexGrow: 1 },
         ]}
         showsVerticalScrollIndicator={false}
@@ -131,27 +126,6 @@ export const SendCampaignList: React.FC<SendCampaignListProps> = (props) => {
           ) : null
         }
       />
-
-      {campaignData && campaignData?.length > 0 && (
-        <View
-          style={[
-            globalStyles.posAbsolute,
-            globalStyles.posBottom0,
-            globalStyles.posLeft16,
-            globalStyles.posRight16,
-          ]}
-        >
-          <GradientButton
-            onPress={onCreateNewCampaign}
-            text={Strings.NEW_CAMPAIGN}
-            gradientColor={Object.values(
-              colors['lightTheme'].secondaryGradient
-            )}
-            disabled={false}
-            isLoading={false}
-          />
-        </View>
-      )}
     </>
   );
 };

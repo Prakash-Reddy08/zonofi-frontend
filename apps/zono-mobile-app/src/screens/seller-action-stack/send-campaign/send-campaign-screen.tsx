@@ -1,5 +1,5 @@
 import React from 'react';
-import { View } from 'react-native';
+import { TouchableOpacity, View } from 'react-native';
 import {
   ACTUAL_WIDTH,
   SendCampaignList,
@@ -8,6 +8,7 @@ import {
   ZONOAPPROUTES,
   colors,
   globalStyles,
+  Text,
 } from '@zonofi/zono-app';
 import {
   CampaignItem,
@@ -46,16 +47,37 @@ export const SendCampaignScreen: React.FC<
       ]}
     >
       <TopHeader
-        headerText={Strings.SEND_CAMPAIGN}
+        headerText={Strings.CAMPAIGNS}
         onGoBack={handleGoBack}
         subHeaderText={`${Strings.THREADS} / ${channelName}`}
         subHeaderTextWidth={ACTUAL_WIDTH * 0.8}
         truncateText={false}
+        extraAction={
+          <TouchableOpacity
+            activeOpacity={0.7}
+            onPress={onCreateNewCampaign}
+            style={[
+              globalStyles.pH12,
+              globalStyles.pV8,
+              globalStyles.borderRd24,
+              globalStyles.borderWidth1,
+              { borderColor: colors['lightTheme'].black },
+            ]}
+          >
+            <Text
+              style={[
+                globalStyles.ttHovesDemiBold14,
+                { color: colors['lightTheme'].black },
+              ]}
+            >
+              {Strings.CREATE_NEW}
+            </Text>
+          </TouchableOpacity>
+        }
       />
       <SendCampaignList
         onCreateCampaign={onCreateNewCampaign}
         onCampaignItemPress={onCampaignItemPress}
-        onCreateNewCampaign={onCreateNewCampaign}
       />
     </View>
   );

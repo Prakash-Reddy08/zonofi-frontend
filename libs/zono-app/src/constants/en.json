@@ -1058,7 +1058,8 @@
   "SELECT_CATEGORY": "Select Category",
   "OTHER_DETAILS_OPTIONAL": "Other details (optional)",
   "MAIN": "Main",
-  "PRODUCT_IMAGES":"PRODUCT IMAGES",
-  "HEAD_DIVISION_DIV":"Head Division (Division)"
-
+  "PRODUCT_IMAGES": "PRODUCT IMAGES",
+  "HEAD_DIVISION_DIV": "Head Division (Division)",
+  "CAMPAIGNS": "Campaigns",
+  "CREATE_NEW": "Create New"
 }
