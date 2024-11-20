@@ -26,11 +26,11 @@ export const ProductImage: React.FC<ProductImageProps> = ({ productImage }) => {
     try {
       const response = await fetch(url, {
         method: 'HEAD',
-        cache: 'no-cache', // Prevent caching of HEAD requests
+        cache: 'no-cache',
       });
       return (
         response.ok &&
-        response.headers.get('Content-Type')?.startsWith('image/')
+        (response.headers.get('Content-Type')?.startsWith('image/') ?? false)
       );
     } catch {
       return false;

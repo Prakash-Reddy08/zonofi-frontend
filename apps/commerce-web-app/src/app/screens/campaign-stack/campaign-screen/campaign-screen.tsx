@@ -1,6 +1,7 @@
 import React, { useContext } from 'react';
 import './campaign-screen.scss';
 import {
+  AppliedSiftFilterView,
   AppliedSmartFilterView,
   CustomHeader,
 } from '@zonofi/seller-design-system';
@@ -22,6 +23,7 @@ import {
   ListInputItemOptions,
   CampaignActionType,
   PublishStatus,
+  SiftScreenEnum,
 } from '@zonofi/seller-rtk-store';
 export const CampaignScreen: React.FC<{}> = () => {
   const { theme } = useContext(ThemeContext);
@@ -175,15 +177,12 @@ export const CampaignScreen: React.FC<{}> = () => {
             'search',
             'calendar',
             'columns',
-            'filter',
+            // 'filter',
             'other',
             'break',
             'pagination',
           ]}
           heading={{ text: 'Campaigns' }}
-          filter={{
-            listInputItemOptions: [ListInputItemOptions.campaignStatus],
-          }}
           pagination={{
             startRecord: campaignListResponse?.data?.startRecord || 0,
             endRecord: campaignListResponse?.data?.endRecord || 0,
@@ -206,9 +205,13 @@ export const CampaignScreen: React.FC<{}> = () => {
             open: openCalender,
             setOpen: setOpenCalender,
           }}
+          // Please Use Sift Filter
+          filter={{}}
+          SiftScreenType={SiftScreenEnum.CAMPAIGN_LIST_SCREEN}
           extraJSXElements={[<CreateCampaign />]}
         />
-        <AppliedSmartFilterView />
+        {/* <AppliedSmartFilterView /> */}
+        <AppliedSiftFilterView />
         <div className="campaign-screen-table-wrapper">
           {campaignListResponse.isLoading ||
           campaignListResponse?.isFetching ? (

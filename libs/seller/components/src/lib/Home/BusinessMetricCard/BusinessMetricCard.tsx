@@ -12,6 +12,7 @@ import {
   SelectedReportDate,
   SummaryCurrencyValue,
   ThemeContext,
+  TogglePopUp,
   globalStyles,
 } from '@zonofi/shared';
 import {
@@ -23,7 +24,7 @@ import {
   ReferenceLine,
 } from 'recharts';
 import './BusinessMetricCard.scss';
-import { getCalculatedAmount } from '@zonofi/common';
+import { getCalculatedAmount, getFormattedAmount } from '@zonofi/common';
 interface BusinessMetricsCardProps {
   metricsData: {
     title: string;
@@ -87,6 +88,7 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
       </text>
     );
   };
+  const divsionBy = metricsData?.data?.currTotal / 100;
 
   return (
     <div
@@ -103,11 +105,42 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
       <div className="bussiness-metric-card-content">
         {metricsData?.type === BusinessMetricsEnum.TOTAL_REVENUE ||
         metricsData?.type === BusinessMetricsEnum.TOTAL_OUTSTANDING ? (
-          <SummaryCurrencyValue
-            value={metricsData?.data?.currTotal}
-            popupLabel={metricsData?.title}
-          />
+          <div
+            style={{
+              ...globalStyles.flexRowAlCenter,
+              ...globalStyles.displayFlex,
+            }}
+          >
+            <div
+              style={{ ...theme.fontConfig.semiBold, ...globalStyles.font20 }}
+            >
+              {metricsData?.type === BusinessMetricsEnum.TOTAL_REVENUE
+                ? getCalculatedAmount(
+                    metricsData?.data?.currTotal
+                      ? (metricsData?.data?.currTotal / 100).toString()
+                      : '0'
+                  )
+                : getCalculatedAmount(
+                    metricsData?.data?.currTotal
+                      ? metricsData?.data?.currTotal.toString()
+                      : '0'
+                  )}
+            </div>
+            <TogglePopUp
+              heading={metricsData?.title}
+              value={
+                metricsData?.type === BusinessMetricsEnum.TOTAL_REVENUE
+                  ? getFormattedAmount(metricsData?.data?.currTotal / 100) ??
+                    '0'
+                  : getFormattedAmount(metricsData?.data?.currTotal) ?? '0'
+              }
+            />
+          </div>
         ) : (
+          // <SummaryCurrencyValue
+          //   value={metricsData?.data?.currTotal}
+          //   popupLabel={metricsData?.title}
+          // />
           <div
             style={{
               ...theme.fontConfig.semiBold,
