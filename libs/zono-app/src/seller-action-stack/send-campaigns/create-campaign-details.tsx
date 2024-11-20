@@ -67,7 +67,7 @@ export const CreateCampaignDetails: React.FC<CreateCampaignDetailsProps> = ({
       );
       setDescriptionHeight(defaultHeight);
     }
-  }, [inputs?.description]);
+  }, []);
 
   const inputFields = [
     {

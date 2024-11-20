@@ -25,7 +25,7 @@ export const CampaignButtonGroup: React.FC<CampaignButtonGroupProps> = ({
   <View
     style={[
       globalStyles.posAbsolute,
-      globalStyles.posBottom20,
+      globalStyles.posBottom12,
       globalStyles.posLeft16,
       globalStyles.posRight16,
       isNewCampaign ? {} : globalStyles.flexRowAlCenterJcSpaceBetn,
