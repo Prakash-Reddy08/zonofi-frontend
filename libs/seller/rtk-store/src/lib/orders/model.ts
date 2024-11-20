@@ -413,6 +413,7 @@ export interface ProductVariant {
   currencyCode: string;
   languageCode: string;
   name: string;
+  assetUrl: string;
 }
 
 export interface ProductVariantPrice {

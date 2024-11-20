@@ -217,7 +217,7 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
               data?.products?.[0]?.productVariants?.[0]?.assets?.length === 0
                 ? 'featured'
                 : 'gallery',
-            isArchived: 0,
+            isArchive: 0,
             isNewAsset: 1,
           },
         ];
@@ -232,7 +232,7 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
             sequence: toBeDeletedAsset?.sequenceNo,
             type: 'IMAGE',
             subType: toBeDeletedAsset?.subType,
-            isArchived: 1,
+            isArchive: 1,
             isNewAsset: 0,
           },
         ];
@@ -253,7 +253,7 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
               data?.products?.[0]?.productVariants?.[0]?.assets?.length === 0
                 ? 'featured'
                 : 'gallery',
-            isArchived: 0,
+            isArchive: 0,
             isNewAsset: 0,
           },
         ];
