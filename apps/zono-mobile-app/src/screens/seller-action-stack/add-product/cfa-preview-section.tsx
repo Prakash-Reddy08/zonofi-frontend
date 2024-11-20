@@ -44,7 +44,7 @@ export const CfaPreviewSection: React.FC<Props> = () => {
         {selectedCfaWithMOQ.map((item, index) => (
           <React.Fragment key={index}>
             <CfaWithMOQCard key={index} item={item} />
-            {index !== 0 && (
+            {index + 1 !== selectedCfaWithMOQ.length && (
               <Divider key={index} style={globalStyles.divider} />
             )}
           </React.Fragment>
@@ -57,27 +57,18 @@ export const CfaPreviewSection: React.FC<Props> = () => {
 const CfaWithMOQCard: React.FC<{
   item: CFAWithMOQ;
 }> = ({ item }) => {
-  const avatarBgColor = getBackgroundColor(item.name);
   return (
     <View
       style={[
         globalStyles.gap10,
+        globalStyles.pH16,
         {
           borderBottomColor: colors['lightTheme'].chineseWhite,
         },
       ]}
     >
-      <View style={[globalStyles.flexRowAlCenter, globalStyles.gap16]}>
-        <View
-          style={[
-            globalStyles.alCentJcCenter,
-            globalStyles.borderRd100,
-            globalStyles.WH36,
-            { backgroundColor: avatarBgColor },
-          ]}
-        >
-          <SVGS.CFASLocation />
-        </View>
+      <View style={[globalStyles.flexRowAlCenter]}>
+        <SVGS.CFASLocation />
         <Text
           style={[
             globalStyles.pH16,
@@ -92,7 +83,7 @@ const CfaWithMOQCard: React.FC<{
       </View>
       <View
         style={[
-          globalStyles.pH16,
+          globalStyles.pH32,
           globalStyles.flexWrap,
           globalStyles.flexRow,
           globalStyles.gap4,

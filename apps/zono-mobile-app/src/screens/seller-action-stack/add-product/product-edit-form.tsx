@@ -151,6 +151,7 @@ export const ProductEditForm: React.FC<ProductEditFormProps> = ({
           globalStyles.gap16,
           globalStyles.p16,
           globalStyles.borderRd12,
+          globalStyles.mB16,
           {
             backgroundColor: colors['lightTheme'].white,
           },

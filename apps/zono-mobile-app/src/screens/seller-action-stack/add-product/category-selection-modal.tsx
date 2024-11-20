@@ -66,6 +66,7 @@ export const CategorySelectionModal = React.forwardRef<BottomSheetModal, Props>(
     };
 
     const onClose = () => {
+      setSelectedCategories(category);
       ref?.current?.dismiss();
     };
 
@@ -299,6 +300,9 @@ export const CategorySelectionModal = React.forwardRef<BottomSheetModal, Props>(
         snapPoints={snapPoints}
         enableOverDrag={false}
         enableContentPanningGesture={false}
+        onBackdropPress={onClose}
+        enablePanDownToClose={false}
+        onBackAction={onClose}
         handleIndicatorStyle={[
           globalStyles.mB12,
           {

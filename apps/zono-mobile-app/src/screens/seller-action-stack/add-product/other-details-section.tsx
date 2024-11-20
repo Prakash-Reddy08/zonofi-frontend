@@ -30,7 +30,6 @@ export const OtherDetailsSection: React.FC<Props> = ({
     setSelectedCfaWithMOQ,
     divisionList,
   } = useAddProductContext();
-
   const selectedDivision = React.useMemo(
     () => divisionList.find((division) => division.id === selectedDivisionId),
     [divisionList, selectedDivisionId]
@@ -204,16 +203,20 @@ export const OtherDetailsSection: React.FC<Props> = ({
           ASSIGN CFA
         </Text>
         {!!selectedCfaWithMOQ.length && (
-          <View style={globalStyles.gap6}>
-            {selectedCfaWithMOQ.map((item, index) => (
+          <View style={[globalStyles.gap6]}>
+            {selectedCfaWithMOQ?.map((item, index) => (
               <AssignCfaItem
-                totalCount={selectedCfaWithMOQ.length}
+                totalCfaCount={selectedCfaWithMOQ.length}
                 key={index}
-                id={item.cfaId}
-                name={item.name}
-                moq={item.moq}
+                id={item?.cfaId}
+                index={index}
+                containerLength={selectedCfaWithMOQ.length}
+                name={item?.name}
+                moq={item?.moq}
                 onDelete={onDeleteCfa}
                 onUpdateMOQ={onUpdateMOQ}
+                containerStyle={[globalStyles.p16, globalStyles.borderRd12]}
+                item={item}
               />
             ))}
           </View>
