@@ -17,7 +17,7 @@ import {
   getSelectedFilterIds,
   getWorkspaceId,
   useAppSelector,
-  useLazyGetAllCampaignsQuery,
+  useGetAllCampaignsMutation,
   useLazyGetCampaignFiltersQuery,
 } from '@zonofi/seller-rtk-store';
 import { debounce, isEmpty } from 'lodash';
@@ -42,7 +42,7 @@ export const useCampaingScreen = () => {
   const [openDrawer, setOpenDrawer] = useState(false);
   const [pageSize, setPageSize] = useState(pagination);
   const [pageNo, setPageNo] = useState(1);
-  const [getCampaignList, campaignListResponse] = useLazyGetAllCampaignsQuery();
+  const [getCampaignList, campaignListResponse] = useGetAllCampaignsMutation();
   const [getCampaignFilters] = useLazyGetCampaignFiltersQuery();
   const activeSearchScreen = useAppSelector(getSearchActiveScreen);
   const columns = useReactTableCell(
@@ -185,7 +185,7 @@ export const useCampaingScreen = () => {
     const customerId = getSelectedIds(
       ListInputItemOptions.campaignCustomers
     )[0];
-    const status = getSelectedIds(ListInputItemOptions.campaignStatus)[0];
+    const status = getSelectedIds(ListInputItemOptions.campaignStatus);
     const startDate = selectedDateFilters?.[0]
       ? dateSelectionRange?.startDate
       : moment().subtract(30, 'days').toDate();
@@ -196,6 +196,9 @@ export const useCampaingScreen = () => {
     getCampaignList({
       sellerWorkspaceId: workspaceId,
       workspaceId: workspaceId,
+      body: {
+        status: status
+      },
       params: {
         pageNo: pageNo,
         pageSize: pageSize,
@@ -217,6 +220,9 @@ export const useCampaingScreen = () => {
         getCampaignList({
           workspaceId: workspaceId,
           sellerWorkspaceId: workspaceId,
+          body: {
+            status: []
+          },
           params: {
             searchKeyword: searchKey,
           },

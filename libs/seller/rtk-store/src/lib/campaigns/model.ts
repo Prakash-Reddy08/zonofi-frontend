@@ -122,6 +122,9 @@ export interface CreateCampaignResponse {
 export interface CampaignListRequest {
   workspaceId: string;
   sellerWorkspaceId: string;
+  body: {
+    status: string[];
+  },
   params?: {
     pageNo?: number;
     pageSize?: number;
@@ -130,7 +133,6 @@ export interface CampaignListRequest {
     endDate?: string;
     sort?: string;
     order?: string;
-    status?: string;
     customerId?: any;
   };
 }
