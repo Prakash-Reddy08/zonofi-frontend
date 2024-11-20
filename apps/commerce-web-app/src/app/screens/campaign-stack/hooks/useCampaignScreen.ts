@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { campaignConfig } from '../config/campaign';
-import { KebabMenuCampaignProps, KebabMenuProps } from '@zonofi/zo-components';
-import { CFA_COMMERCE_APP_ROUTES, SHARED_SVGS } from '@zonofi/shared';
+import { KebabMenuCampaignProps } from '@zonofi/zo-components';
+import { SHARED_SVGS } from '@zonofi/shared';
 
 import {
   ListInputItemOptions,
@@ -18,17 +18,19 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { debounce, isEmpty } from 'lodash';
 import moment from 'moment';
-import { useNavigate } from 'react-router-dom';
 
 export const useCampaingScreen = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const pagination = useAppSelector(getPaginationKey);
   const searchKey = useAppSelector(getSearchKey);
   const appliedFilters = useAppSelector(getAppliedFilters);
-  const selectedDateFilters = appliedFilters?.calendarInputItem
-    ? Object.entries(appliedFilters.calendarInputItem).flat(1)[0]
+  const { calendarInputItem } = appliedFilters;
+  const selectedDateFilters = calendarInputItem
+    ? Object.values(calendarInputItem).reduce(
+        (acc, curr) => acc.concat(curr),
+        []
+      )
     : [];
-  const navigate = useNavigate();
   const [openCalender, setOpenCalender] = useState(false);
   const [openDrawer, setOpenDrawer] = useState(false);
   const [pageSize, setPageSize] = useState(pagination);
@@ -177,6 +179,12 @@ export const useCampaingScreen = () => {
       ListInputItemOptions.campaignCustomers
     )[0];
     const status = getSelectedIds(ListInputItemOptions.campaignStatus)[0];
+    const startDate = selectedDateFilters?.[0]
+      ? dateSelectionRange?.startDate
+      : moment().subtract(30, 'days').toDate();
+    const endDate = selectedDateFilters?.[0]
+      ? dateSelectionRange?.endDate
+      : moment().toDate();
     getCampaignList({
       sellerWorkspaceId: workspaceId,
       workspaceId: workspaceId,
@@ -184,12 +192,12 @@ export const useCampaingScreen = () => {
         pageNo: pageNo,
         pageSize: pageSize,
         ...(status ? { status } : {}),
-        startDate: !isEmpty(selectedDateFilters)
-          ? moment(dateSelectionRange.startDate).format('YYYY-MM-DD')
-          : '',
-        endDate: !isEmpty(selectedDateFilters)
-          ? moment(dateSelectionRange.endDate).format('YYYY-MM-DD')
-          : '',
+        ...(!isEmpty(selectedDateFilters)
+          ? {
+              startDate: moment(startDate?.toString()).format('YYYY-MM-DD'),
+              endDate: moment(endDate?.toString()).format('YYYY-MM-DD'),
+            }
+          : {}),
         ...(customerId ? { customerId } : {}),
       },
     });
@@ -221,7 +229,7 @@ export const useCampaingScreen = () => {
 
   useEffect(() => {
     getAllCampaignList();
-  }, [pageNo, pageSize, dateSelectionRange, appliedFilters]);
+  }, [pageNo, pageSize, JSON.stringify(appliedFilters));
 
   useEffect(() => {
     if (searchKey !== '') {
