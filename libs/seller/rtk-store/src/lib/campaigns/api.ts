@@ -3,6 +3,8 @@ import {
   addListInputItems,
   ListInputItemOptions,
   mapDataToInputItems,
+  SiftScreenEnum,
+  updateSiftByScreen,
 } from '../filter';
 import {
   CreateCampaignRequest,
@@ -204,24 +206,21 @@ export const campaginsApi = Api.injectEndpoints({
             id: status,
             name: status,
             eitherOr: true,
+            selected: false,
           }));
-          const customersArray = response?.data?.customers?.map((customer) => ({
-            id: customer?.customerId,
-            name: customer?.customerName,
-            eitherOr: true,
-          }));
-
           const statusList = mapDataToInputItems(
             statusArray,
             'id',
             'name',
-            'eitherOr'
+            'false'
           ).filter((x: any) => x.value);
 
           dispatch(
-            addListInputItems({
-              inputItems: statusList,
-              key: ListInputItemOptions.campaignStatus,
+            updateSiftByScreen({
+              screen: SiftScreenEnum.CAMPAIGN_LIST_SCREEN,
+              filters: {
+                campaignStatus: statusList,
+              },
             })
           );
         });

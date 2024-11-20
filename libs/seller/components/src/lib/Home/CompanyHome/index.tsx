@@ -127,123 +127,129 @@ export const CompanyHome: React.FC = () => {
               height: 45,
             }}
           />
-          <div className="company-home-report-header-right-container">
-            <CustomPopUp
-              popupRef={dateRef}
-              icon={
-                selectedDate?.label === DateFilter.CUSTOM_DATE ? (
-                  <div
-                    className="report-drop-down"
-                    style={{ width: 226 }}
-                    onClick={() => {
-                      setSelectedDate({
-                        label: DateFilter.This_Week,
-                        dateTime: {
-                          startDate: new Date(
-                            moment().startOf('week').toDate()
-                          ),
-                          endDate: new Date(moment().format('YYYY-MM-DD')),
-                        },
-                      });
-                    }}
-                  >
-                    <span
-                      className="company-home-selected-date-label"
-                      style={theme.fontConfig.bold}
+          {tab === 0 && (
+            <div className="company-home-report-header-right-container">
+              <CustomPopUp
+                popupRef={dateRef}
+                icon={
+                  selectedDate?.label === DateFilter.CUSTOM_DATE ? (
+                    <div
+                      className="report-drop-down"
+                      style={{ width: 226 }}
+                      onClick={() => {
+                        setSelectedDate({
+                          label: DateFilter.This_Week,
+                          dateTime: {
+                            startDate: new Date(
+                              moment().startOf('week').toDate()
+                            ),
+                            endDate: new Date(moment().format('YYYY-MM-DD')),
+                          },
+                        });
+                      }}
                     >
-                      {`${moment(selectedDate?.dateTime.startDate).format(
-                        'DD-MM-YY'
-                      )} to ${moment(selectedDate?.dateTime.endDate).format(
-                        'DD-MM-YY'
-                      )}`}
-                    </span>
-                    <img
-                      alt=""
-                      width="12px"
-                      height="6px"
-                      style={{ position: 'absolute', right: '12px' }}
-                      src={
-                        openDateList ? SHARED_SVGS.UpIcon : SHARED_SVGS.DownIcon
-                      }
-                    />
-                  </div>
-                ) : (
-                  <div className="report-drop-down report-drop-down-select-date">
-                    <div className="company-home-report-header-right-container ">
-                      <img src={Z_SVGS.Calender} alt="" />
                       <span
                         className="company-home-selected-date-label"
-                        style={theme.fontConfig.regular}
+                        style={theme.fontConfig.bold}
                       >
-                        {selectedDate?.label}
+                        {`${moment(selectedDate?.dateTime.startDate).format(
+                          'DD-MM-YY'
+                        )} to ${moment(selectedDate?.dateTime.endDate).format(
+                          'DD-MM-YY'
+                        )}`}
                       </span>
+                      <img
+                        alt=""
+                        width="12px"
+                        height="6px"
+                        style={{ position: 'absolute', right: '12px' }}
+                        src={
+                          openDateList
+                            ? SHARED_SVGS.UpIcon
+                            : SHARED_SVGS.DownIcon
+                        }
+                      />
                     </div>
-                    <img
-                      alt=""
-                      width="12px"
-                      height="6px"
-                      style={{ position: 'absolute', right: '12px' }}
-                      src={
-                        openDateList ? SHARED_SVGS.UpIcon : SHARED_SVGS.DownIcon
-                      }
-                    />
-                  </div>
-                )
-              }
-              open={openDateList}
-              event="click"
-              onOpen={() => setOpenDateList(true)}
-              onClose={() => {
-                setOpenDateList(false);
-              }}
-              arrow={false}
-              color={theme.primary}
-              position={['bottom center']}
-              containerStyles={{ borderRadius: 10 }}
-              content={
-                selectedDate?.label === DateFilter.CUSTOM_DATE ? (
-                  <DateRangeCalendar
-                    closeDialog={() => {
-                      popupRef.current?.close();
-                      setOpenDateList(false);
-                    }}
-                    startDate={selectedDate.dateTime?.startDate}
-                    endDate={selectedDate.dateTime?.endDate}
-                    setDateSelectionRange={setDateSelectionRange}
-                  />
-                ) : (
-                  <DateList
-                    setSelectedDate={setSelectedDate}
-                    setOpenDateList={setOpenDateList}
-                    selectedDate={selectedDate}
-                  />
-                )
-              }
-            />
-            <div className="campare-check-box-container ">
-              <img
-                src={
-                  compare
-                    ? SHARED_SVGS.CheckBoxBlueSVG
-                    : SHARED_SVGS.CheckBoxDefault
+                  ) : (
+                    <div className="report-drop-down report-drop-down-select-date">
+                      <div className="company-home-report-header-right-container ">
+                        <img src={Z_SVGS.Calender} alt="" />
+                        <span
+                          className="company-home-selected-date-label"
+                          style={theme.fontConfig.regular}
+                        >
+                          {selectedDate?.label}
+                        </span>
+                      </div>
+                      <img
+                        alt=""
+                        width="12px"
+                        height="6px"
+                        style={{ position: 'absolute', right: '12px' }}
+                        src={
+                          openDateList
+                            ? SHARED_SVGS.UpIcon
+                            : SHARED_SVGS.DownIcon
+                        }
+                      />
+                    </div>
+                  )
                 }
-                onClick={() => {
-                  setCompare(!compare);
+                open={openDateList}
+                event="click"
+                onOpen={() => setOpenDateList(true)}
+                onClose={() => {
+                  setOpenDateList(false);
                 }}
-                className="campare-check-box-icon"
-                alt=""
+                arrow={false}
+                color={theme.primary}
+                position={['bottom center']}
+                containerStyles={{ borderRadius: 10 }}
+                content={
+                  selectedDate?.label === DateFilter.CUSTOM_DATE ? (
+                    <DateRangeCalendar
+                      closeDialog={() => {
+                        popupRef.current?.close();
+                        setOpenDateList(false);
+                      }}
+                      startDate={selectedDate.dateTime?.startDate}
+                      endDate={selectedDate.dateTime?.endDate}
+                      setDateSelectionRange={setDateSelectionRange}
+                    />
+                  ) : (
+                    <DateList
+                      setSelectedDate={setSelectedDate}
+                      setOpenDateList={setOpenDateList}
+                      selectedDate={selectedDate}
+                    />
+                  )
+                }
               />
-              <div
-                className="campare-check-box-text"
-                style={theme.fontConfig.regular}
-                onClick={() => {
-                  setCompare(!compare);
-                }}
-              >
-                Compare
+              <div className="campare-check-box-container ">
+                <img
+                  src={
+                    compare
+                      ? SHARED_SVGS.CheckBoxBlueSVG
+                      : SHARED_SVGS.CheckBoxDefault
+                  }
+                  onClick={() => {
+                    setCompare(!compare);
+                  }}
+                  className="campare-check-box-icon"
+                  alt=""
+                />
+                <div
+                  className="campare-check-box-text"
+                  style={theme.fontConfig.regular}
+                  onClick={() => {
+                    setCompare(!compare);
+                  }}
+                >
+                  Compare
+                </div>
               </div>
             </div>
-          </div>
+          )}
         </div>
 
         {tab === 1 && (

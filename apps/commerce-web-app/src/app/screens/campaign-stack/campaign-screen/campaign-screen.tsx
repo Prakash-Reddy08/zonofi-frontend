@@ -177,7 +177,7 @@ export const CampaignScreen: React.FC<{}> = () => {
             'search',
             'calendar',
             'columns',
-            // 'filter',
+            'filter',
             'other',
             'break',
             'pagination',
