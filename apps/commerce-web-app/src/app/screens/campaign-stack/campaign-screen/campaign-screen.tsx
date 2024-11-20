@@ -213,8 +213,7 @@ export const CampaignScreen: React.FC<{}> = () => {
         {/* <AppliedSmartFilterView /> */}
         <AppliedSiftFilterView />
         <div className="campaign-screen-table-wrapper">
-          {campaignListResponse.isLoading ||
-          campaignListResponse?.isFetching ? (
+          {campaignListResponse.isLoading ? (
             <div style={{ flex: 1, display: 'flex' }}>
               <TableSkeleton columnCount={5} />
             </div>

@@ -220,8 +220,7 @@ export const ChatDrawerForViewCampaign: React.FC<
             pageSize: pageSize,
           }}
         />
-        {fetchCampaignsAPIResponse?.isLoading ||
-        fetchCampaignsAPIResponse?.isFetching ? (
+        {fetchCampaignsAPIResponse?.isLoading ? (
           <TableSkeleton columnCount={5} />
         ) : (
           <AllInclusiveTable
