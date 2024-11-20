@@ -191,7 +191,7 @@ export const campaginsApi = Api.injectEndpoints({
         return {
           url: `/hub/commerce-v2/campaigns/filter/${workspaceId}`,
           method: 'GET',
-          params: { params },
+          params: params,
         };
       },
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
