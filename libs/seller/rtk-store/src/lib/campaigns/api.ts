@@ -214,23 +214,11 @@ export const campaginsApi = Api.injectEndpoints({
             'eitherOr'
           ).filter((x: any) => x.value);
 
-          const customerList = mapDataToInputItems(
-            customersArray,
-            'id',
-            'name',
-            'eitherOr'
-          ).filter((x: any) => x.value);
 
           dispatch(
             addListInputItems({
               inputItems: statusList,
               key: ListInputItemOptions.campaignStatus,
-            })
-          );
-          dispatch(
-            addListInputItems({
-              inputItems: customerList,
-              key: ListInputItemOptions.campaignCustomers,
             })
           );
         });

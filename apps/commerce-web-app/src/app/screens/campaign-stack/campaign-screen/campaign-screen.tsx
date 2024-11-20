@@ -171,12 +171,11 @@ export const CampaignScreen: React.FC<{}> = () => {
             'other',
             'break',
             'pagination',
-          ]}
+        ]}
           heading={{ text: 'Campaigns' }}
           filter={{
             listInputItemOptions: [
               ListInputItemOptions.campaignStatus,
-              ListInputItemOptions.campaignCustomers,
             ],
           }}
           pagination={{
