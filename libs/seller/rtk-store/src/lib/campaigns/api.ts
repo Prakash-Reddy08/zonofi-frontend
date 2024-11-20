@@ -212,7 +212,7 @@ export const campaginsApi = Api.injectEndpoints({
             statusArray,
             'id',
             'name',
-            'eitherOr'
+            'false'
           ).filter((x: any) => x.value);
 
           dispatch(

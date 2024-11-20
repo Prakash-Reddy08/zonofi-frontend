@@ -211,12 +211,7 @@ export const CampaignScreen: React.FC<{}> = () => {
           extraJSXElements={[<CreateCampaign />]}
         />
         {/* <AppliedSmartFilterView /> */}
-        <AppliedSiftFilterView
-          extraJSXElements={{
-            left: [
-            ],
-          }}
-        />
+        <AppliedSiftFilterView />
         <div className="campaign-screen-table-wrapper">
           {campaignListResponse.isLoading ? (
             <div style={{ flex: 1, display: 'flex' }}>
