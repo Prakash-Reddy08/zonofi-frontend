@@ -5,20 +5,23 @@ import { KebabMenuCampaignProps, KebabMenuProps } from '@zonofi/zo-components';
 import { CFA_COMMERCE_APP_ROUTES, SHARED_SVGS } from '@zonofi/shared';
 
 import {
+  ListInputItemOptions,
   getAppliedFilters,
   getPaginationKey,
   getSearchActiveScreen,
   getSearchKey,
-  getWorkspace,
+  getSelectedFilterIds,
+  getWorkspaceId,
   useAppSelector,
   useLazyGetAllCampaignsQuery,
+  useLazyGetCampaignFiltersQuery,
 } from '@zonofi/seller-rtk-store';
 import { debounce, isEmpty } from 'lodash';
 import moment from 'moment';
 import { useNavigate } from 'react-router-dom';
 
 export const useCampaingScreen = () => {
-  const workspace = useAppSelector(getWorkspace);
+  const workspaceId = useAppSelector(getWorkspaceId);
   const pagination = useAppSelector(getPaginationKey);
   const searchKey = useAppSelector(getSearchKey);
   const appliedFilters = useAppSelector(getAppliedFilters);
@@ -31,6 +34,7 @@ export const useCampaingScreen = () => {
   const [pageSize, setPageSize] = useState(pagination);
   const [pageNo, setPageNo] = useState(1);
   const [getCampaignList, campaignListResponse] = useLazyGetAllCampaignsQuery();
+  const [getCampaignFilters] = useLazyGetCampaignFiltersQuery();
   const activeSearchScreen = useAppSelector(getSearchActiveScreen);
   const columns = useReactTableCell(
     campaignConfig,
@@ -43,6 +47,7 @@ export const useCampaingScreen = () => {
     startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
     endDate: new Date(moment().format('YYYY-MM-DD')),
   });
+  const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
 
   const shareUrll = (campaignId: string) => {
     const shareUrl = encodeURIComponent(
@@ -168,18 +173,24 @@ export const useCampaingScreen = () => {
   };
 
   const getAllCampaignList = () => {
+    const customerId = getSelectedIds(
+      ListInputItemOptions.campaignCustomers
+    )[0];
+    const status = getSelectedIds(ListInputItemOptions.campaignStatus)[0];
     getCampaignList({
-      sellerWorkspaceId: workspace.id,
-      workspaceId: workspace.id,
+      sellerWorkspaceId: workspaceId,
+      workspaceId: workspaceId,
       params: {
         pageNo: pageNo,
         pageSize: pageSize,
+        ...(status ? { status } : {}),
         startDate: !isEmpty(selectedDateFilters)
           ? moment(dateSelectionRange.startDate).format('YYYY-MM-DD')
           : '',
         endDate: !isEmpty(selectedDateFilters)
           ? moment(dateSelectionRange.endDate).format('YYYY-MM-DD')
           : '',
+        ...(customerId ? { customerId } : {}),
       },
     });
   };
@@ -188,8 +199,8 @@ export const useCampaingScreen = () => {
     debounce((searchKey) => {
       if (activeSearchScreen === 'campaignScreen') {
         getCampaignList({
-          workspaceId: workspace.id,
-          sellerWorkspaceId: workspace.id,
+          workspaceId: workspaceId,
+          sellerWorkspaceId: workspaceId,
           params: {
             searchKeyword: searchKey,
           },
@@ -200,8 +211,17 @@ export const useCampaingScreen = () => {
   );
 
   useEffect(() => {
+    getCampaignFilters({
+      workspaceId: workspaceId,
+      sellerWorkspaceId: workspaceId,
+      pageNo: 1,
+      pageSize: 40,
+    });
+  });
+
+  useEffect(() => {
     getAllCampaignList();
-  }, [pageNo, pageSize, dateSelectionRange]);
+  }, [pageNo, pageSize, dateSelectionRange, appliedFilters]);
 
   useEffect(() => {
     if (searchKey !== '') {
