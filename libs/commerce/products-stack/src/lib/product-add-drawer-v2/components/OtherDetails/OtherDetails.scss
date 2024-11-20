@@ -702,9 +702,12 @@ input[type='number'] {
 .form-content .form-field select,
 .form-content .form-field option {
   border: 0;
-  border-radius: none;
+  border-radius: inherit;
   transition: inherit;
   background-color: inherit;
+  padding: 0;
+  font-size: 0;
+  font-family: 'Segoe-UI';
 }
 .form-content .form-field input:focus,
 .form-content .form-field select:focus,
@@ -731,3 +734,47 @@ input[type='number'] {
 .other-details-container .form-content .shipping-size {
   padding: 16px 16px 2px;
 }
+.zo-select-container
+  .css-cbqfdl-MuiInputBase-root-MuiOutlinedInput-root-MuiSelect-root
+  .MuiSelect-select {
+  color: #454545;
+  font-family: 'Segoe-UI';
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+.css-cbqfdl-MuiInputBase-root-MuiOutlinedInput-root-MuiSelect-root.Mui-focused
+  .MuiOutlinedInput-notchedOutline
+  .MuiSelect-select {
+  color: #000;
+}
+.zo-select-container .css-1d3z3hw-MuiOutlinedInput-notchedOutline {
+  border-color: #d9d9d9;
+}
+.zo-select-container .Mui-focused .MuiOutlinedInput-notchedOutline {
+  border-color: #32a7e8 !important;
+  border-width: 1px !important;
+}
+
+// .zo-select-container
+//   fieldset.MuiOutlinedInput-notchedOutline.css-1d3z3hw-MuiOutlinedInput-notchedOutline {
+//   border: 1px solid #d9d9d9;
+// }
+// .zo-select-container
+//   fieldset.MuiOutlinedInput-notchedOutline.css-1d3z3hw-MuiOutlinedInput-notchedOutline:hover {
+//   border: 1px solid #000;
+// }
+// .css-11u53oe-MuiSelect-select-MuiInputBase-input-MuiOutlinedInput-input.MuiSelect-select {
+//   color: #999;
+// }
+// .zo-select-container
+//   .css-11u53oe-MuiSelect-select-MuiInputBase-input-MuiOutlinedInput-input.css-11u53oe-MuiSelect-select-MuiInputBase-input-MuiOutlinedInput-input.css-11u53oe-MuiSelect-select-MuiInputBase-input-MuiOutlinedInput-input {
+//   color: #000;
+//   font-size: 14px;
+//   font-family: 'Segoe-UI';
+//   font-weight: 400;
+// }
+// .zo-select-container
+//   .css-11u53oe-MuiSelect-select-MuiInputBase-input-MuiOutlinedInput-input.css-11u53oe-MuiSelect-select-MuiInputBase-input-MuiOutlinedInput-input.css-11u53oe-MuiSelect-select-MuiInputBase-input-MuiOutlinedInput-input:hover
+//   fieldset.MuiOutlinedInput-notchedOutline.css-1d3z3hw-MuiOutlinedInput-notchedOutline:hover {
+//   border: 1px solid #000;
+// }

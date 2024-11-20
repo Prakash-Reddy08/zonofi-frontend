@@ -182,13 +182,34 @@ export function ZoSelect(props: SingleSelectProps) {
                 value={val}
                 disabled={disabled}
                 onChange={handleChange}
+                placeholder={placeholder}
                 renderValue={(selected) => {
                     return selected || placeholder;
                 }}
+                // renderValue={(selected) => {
+                //     if (!selected) {
+                //         return (
+                //             <span style={{ color: 'rgba(0, 0, 0, 0.38)', fontSize: '14px', fontFamily: 'Segoe UI' }}>
+                //                 {placeholder}
+                //             </span>
+                //         );
+                //     }
+                //     return selected;
+                // }}
+
                 onOpen={handleOpen} // Trigger open state
                 onClose={handleClose} // Trigger close state
                 IconComponent={() => <ArrowIcon isOpen={open} />}
                 className="custom-select"
+                sx={{
+                    // Apply customInputStyle if provided, otherwise use default styles
+                    ...customInputStyle,
+                    '& .MuiSelect-select': {
+                        // Additional specific styles for the select text
+                        color: val ? '#000' : 'rgba(0, 0, 0, 0.38)', // Black if value is selected, gray for placeholder
+                        fontFamily: 'Segoe UI',
+                    },
+                }}
             >
                 {options.map((option) => {
                     return (

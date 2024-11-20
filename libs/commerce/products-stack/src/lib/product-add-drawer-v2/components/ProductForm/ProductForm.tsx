@@ -153,7 +153,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
               backgroundColor: 'white',
             }}
           >
-            <h3 style={{ marginBottom: '0.25rem', fontWeight: 600 }}>
+            <h3>
               Basic details
             </h3>
             <p className="section-description">
@@ -252,7 +252,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                 }}
                 required={true} // Marks the field as required
                 endAdornment={
-                  <span style={{ fontSize: '14px', color: '#888' }}>
+                  <span style={{ fontSize: '12px', color: '#8C8C8C' }}>
                     {formData.sku?.length || 0}/12
                   </span>
                 }
@@ -284,7 +284,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
             className="other-details-button"
           >
             <div>
-              <h3 style={{ marginBottom: '0.25rem', marginTop: 0, fontWeight: 600 }}>Other details</h3>
+              <h3 style={{ marginBottom: 0, marginTop: 0, fontWeight: 600, lineHeight: '22px', }}>Other details</h3>
               <p>
                 Click here to enter the product attributes and shipping
                 information

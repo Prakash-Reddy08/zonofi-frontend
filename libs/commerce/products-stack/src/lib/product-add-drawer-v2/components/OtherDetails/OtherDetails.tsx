@@ -677,9 +677,9 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
             </div>
 
             <div className="form-field">
-              <label>Tax Category</label>
+              {/* <label>Tax Category</label> */}
               <FormControl fullWidth>
-                <Select
+                {/* <Select
                   value={formData.taxCategory || ''}
                   onChange={(e) =>
                     handleInputChange('taxCategory', e.target.value)
@@ -721,22 +721,27 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                       {option.label}
                     </MenuItem>
                   ))}
-                </Select>
+                </Select> */}
+                <ZoSelect
+                  title="Tax Category"
+                  value={formData.taxCategory || 'Select Tax Category'}
+                  options={taxOptions.map((option) => ({
+                    value: option.value,
+                    label: option.label,
+                  }))}
+                  placeholder="Select Tax Category"
+                  onSelectValue={(value) => handleInputChange('taxCategory', value)}
+                  required={false} // Set `true` if the field is required
+                  endAdornment={<CustomDropdownIcon />} // Optional: if you want a custom dropdown icon
+                // customInputStyle={{
+                //   color: formData.taxCategory ? '#000' : 'rgba(0, 0, 0, 0.38)', // Black for selected value, gray for placeholder
+                //   fontSize: '14px',
+                //   paddingTop: '10px',
+                //   paddingBottom: '10px',
+                //   fontFamily: 'Segoe UI',
+                // }}
+                />
               </FormControl>
-              {/* <ZoSelect
-                title="Tax Category"
-                placeholder="Select Tax Category"
-                value={formData.taxCategory || ''}
-                onSelectValue={(selectedValue) => handleInputChange('taxCategory', selectedValue)}
-                options={taxOptions.map((option) => ({
-                  value: option.value,
-                  label: option.label,
-                }))}
-                required={false} // Optional, set to true if this field is mandatory
-                singleSelect={true} // Enabling single select mode
-                showAvatar={false}
-              // endAdornment={<CustomDropdownIcon />} // Optional custom dropdown icon
-              /> */}
 
             </div>
           </div>
@@ -751,9 +756,9 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
 
           <div className="form-row ">
             <div className="form-field">
-              <label>Base UoM</label>
+              {/* <label>Base UoM</label> */}
               <FormControl fullWidth>
-                <Select
+                {/* <Select
                   value={formData.baseUom || ''}
                   onChange={(e) => handleInputChange('baseUom', e.target.value)}
                   IconComponent={CustomDropdownIcon}
@@ -793,7 +798,28 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                       {option.label} ({option.value})
                     </MenuItem>
                   ))}
-                </Select>
+                </Select> */}
+                <ZoSelect
+                  title="Base UoM"
+                  value={formData.baseUom || 'Select UoM'}
+                  options={uomOptions.map((option) => ({
+                    value: option.value,
+                    label: `${option.label} (${option.value})`,
+                  }))}
+                  placeholder="Select UoM"
+                  onSelectValue={(value) => handleInputChange('baseUom', value)}
+                  endAdornment={<CustomDropdownIcon />} // Custom dropdown icon
+                  // customInputStyle={{
+                  //   color: formData.baseUom ? '#000' : 'rgba(0, 0, 0, 0.38)', // Black for selected value, gray for placeholder
+                  //   fontSize: '14px',
+                  //   fontFamily: 'Segoe UI',
+                  //   padding: '8px 16px',
+                  // }}
+                  singleSelect={true} // Ensure it's a single-select dropdown
+                  required={false} // Optional: Set to true if it's required
+                  disabled={false} // Optional: Disable the select if needed
+                />
+
               </FormControl>
               <Tooltip
                 title="Select the unit of measure for your product"
