@@ -195,9 +195,7 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
                 let filename = '';
                 let extension = '';
                 try {
-                  const urlObj = new URL(i);
-                  filename =
-                    urlObj.searchParams.get('filename') || item?.productName;
+                  filename = i?.split('products/')?.[1] || item?.productName;
                   extension =
                     filename?.split('.')?.[filename?.split('.')?.length - 1];
                   return {
