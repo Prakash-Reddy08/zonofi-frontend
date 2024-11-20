@@ -17,8 +17,8 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { SellerActionStackNavProps } from '../../../navigation';
 
-export const SendCampaignScreen: React.FC<
-  SellerActionStackNavProps<'SendCampaignScreen'>
+export const SendCampaignListScreen: React.FC<
+  SellerActionStackNavProps<'SendCampaignListScreen'>
 > = ({ navigation }) => {
   const channel = getCurrentChannel(store.getState());
   const { channelName } = channel || {};
@@ -33,7 +33,7 @@ export const SendCampaignScreen: React.FC<
   };
 
   const onCampaignItemPress = (item: CampaignItem) => {
-    navigation.navigate(ZONOAPPROUTES.CREATE_NEW_CAMPAIGN__SCREEN, {
+    navigation.navigate(ZONOAPPROUTES.CAMPAIGN_DETAILS_SCREEN, {
       id: item?.id,
     });
   };

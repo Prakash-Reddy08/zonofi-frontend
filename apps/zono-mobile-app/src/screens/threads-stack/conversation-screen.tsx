@@ -1,10 +1,10 @@
+import React, { useEffect } from 'react';
 import { Conversation } from '@zonofi/chats-native';
 import {
   useCreateIssueThread,
   useGetChannelDetails,
   useGetCurrentChannelData,
 } from '@zonofi/chats-common';
-import { ChatActionType, MessageEnvelope } from '@zonofi/common';
 import {
   ChannelTypeEnum,
   closeChatActionDrawer,
@@ -35,9 +35,9 @@ import {
   Strings,
   ZONOAPPROUTES,
 } from '@zonofi/zono-app';
-import { ThreadsStackNavProps } from '../../navigation';
-import React, { useEffect } from 'react';
 import moment from 'moment';
+import { ChatActionType, MessageEnvelope } from '@zonofi/common';
+import { ThreadsStackNavProps } from '../../navigation';
 
 export const ConversationScreen: React.FC<
   ThreadsStackNavProps<'ConversationScreen' | 'IssueThreadScreen'>
@@ -105,7 +105,7 @@ export const ConversationScreen: React.FC<
     dispatch(
       updateCheckinCustomer({
         id: channel?.customerId || '',
-        name: channel?.channelName,
+        name: String(channel?.channelName),
         physicalAddress: JSON.parse(
           channel?.customerInfo?.physicalAddress || '{}'
         ),
@@ -235,15 +235,15 @@ export const ConversationScreen: React.FC<
   }, [selectedPrincipal]);
 
   useEffect(() => {
-    const isCustomerThread = channel.type === ChannelTypeEnum.CUSTOMERTHREAD;
+    const isCustomerThread = channel?.type === ChannelTypeEnum.CUSTOMERTHREAD;
     if (
       isCustomerThread &&
       loggedInUser === 'sales' &&
-      channel.sellerWorkspaceId &&
+      channel?.sellerWorkspaceId &&
       teamMemberId
     ) {
       fetchVisits({
-        sellerWorkspaceId: channel.sellerWorkspaceId || '',
+        sellerWorkspaceId: channel?.sellerWorkspaceId || '',
         isSeller: false,
         startDate: moment().format('YYYY-MM-DD').toString(),
         endDate: moment().format('YYYY-MM-DD').toString(),
