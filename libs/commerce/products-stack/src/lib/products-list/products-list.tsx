@@ -468,7 +468,62 @@ export const ProductsList: React.FC<ProductsListProps> = ({
       }
       return {
         id: product.id,
-        productWithImage: (
+        productWithImage: categoryEdit ? (
+          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+            <TouchableOpacity
+              onPress={() => {
+                if (
+                  categoryActionType === 'remove' &&
+                  product?.categories?.length === 0
+                ) {
+                  return;
+                }
+
+                if (selectedIds?.includes(product?.productVariantId)) {
+                  setSelectedIds(
+                    selectedIds.filter((x) => x !== product?.productVariantId)
+                  );
+                  setSelectedRows(
+                    selectedRows.filter(
+                      (x) => x?.id !== product?.productVariantId
+                    )
+                  );
+                } else {
+                  setSelectedIds([...selectedIds, product?.productVariantId]);
+                  setSelectedRows([...selectedRows, product]);
+                }
+              }}
+              disabled={
+                categoryActionType === 'remove' &&
+                product?.categories?.length === 0
+              }
+              style={{
+                paddingRight: 20,
+                paddingLeft: 5,
+              }}
+            >
+              <Image
+                source={{
+                  uri:
+                    categoryActionType === 'remove' &&
+                    product?.categories?.length === 0
+                      ? SVGS.CheckBoxGrey
+                      : selectedIds?.includes(product?.productVariantId)
+                      ? SVGS.Checked
+                      : SVGS.DefaultCheck,
+                }}
+                style={{
+                  height: 15,
+                  width: 15,
+                }}
+              />
+            </TouchableOpacity>
+            <ProductTitleWithImage
+              product={product}
+              onClick={() => onOpenDrawer(Number(product?.id))}
+            />
+          </View>
+        ) : (
           <ProductTitleWithImage
             product={product}
             onClick={() => onOpenDrawer(Number(product?.id))}
