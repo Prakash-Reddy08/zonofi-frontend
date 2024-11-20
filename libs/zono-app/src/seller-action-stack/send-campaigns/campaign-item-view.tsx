@@ -1,13 +1,13 @@
 import React from 'react';
 import { View, Image, TouchableOpacity } from 'react-native';
 import { CampaignItem } from '@zonofi/seller-rtk-store';
-import moment from 'moment';
-import { isEmpty } from 'lodash';
-import { Text } from '../../common';
-import { SVGS } from '../../assets';
-import Icon from 'react-native-easy-icon';
-import { colors, globalStyles } from '../../styles';
 import { ACTUAL_WIDTH, Strings } from '../../constants';
+import { colors, globalStyles } from '../../styles';
+import Icon from 'react-native-easy-icon';
+import { SVGS } from '../../assets';
+import { Text } from '../../common';
+import { isEmpty } from 'lodash';
+import moment from 'moment';
 
 interface CampaignItemProps {
   item: CampaignItem;

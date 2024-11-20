@@ -100,6 +100,7 @@ export interface CampaignItem {
   assets: campaginAsset[];
   metric: metric;
   status: PublishStatus;
+  isPublish?: boolean;
 }
 
 interface customer {
