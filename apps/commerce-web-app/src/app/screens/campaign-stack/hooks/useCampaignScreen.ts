@@ -185,7 +185,7 @@ export const useCampaingScreen = () => {
     const customerId = getSelectedIds(
       ListInputItemOptions.campaignCustomers
     )[0];
-    const status = getSelectedIds(ListInputItemOptions.campaignStatus);
+    const status = appliedSiftFilters?.campaignStatus;
     const startDate = selectedDateFilters?.[0]
       ? dateSelectionRange?.startDate
       : moment().subtract(30, 'days').toDate();
@@ -245,7 +245,6 @@ export const useCampaingScreen = () => {
   }, [
     pageNo,
     pageSize,
-    JSON.stringify(appliedFilters),
     JSON.stringify(appliedSiftFilters),
   ]);
 
