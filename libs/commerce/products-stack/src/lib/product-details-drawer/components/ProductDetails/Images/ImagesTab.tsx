@@ -21,6 +21,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { UploadToS3, FileUploadOutput } from '@zonofi/common';
 import { getDocumentAsync } from '@zonofi/shared';
+import { Button, Menu, MenuItem } from '@mui/material';
 
 interface ProductImagesProps {
   images: any[];
@@ -240,17 +241,21 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
         const toBeReuploadedAsset = productVariant.assets.find(
           (asset) => asset.sequenceNo === reuploadSequenceNo
         );
+        const highestSequence = Math.max(
+          0,
+          ...productVariant.assets.map((asset) => asset.sequenceNo || 0)
+        );
         assets = [
           {
-            fileName: file.file.name,
+            fileName: toBeReuploadedAsset?.filename,
             mimeType:
               fileExtensionFromFileName === 'jpg'
                 ? 'image/jpg'
                 : file.file.type,
-            sequence: toBeReuploadedAsset?.sequenceNo,
+            sequence: highestSequence + 1,
             type: 'IMAGE',
             subType:
-              data?.products?.[0]?.productVariants?.[0]?.assets?.length === 0
+              data?.products?.[0]?.productVariants?.[0]?.assets?.length === 1
                 ? 'featured'
                 : 'gallery',
             isArchive: 0,
