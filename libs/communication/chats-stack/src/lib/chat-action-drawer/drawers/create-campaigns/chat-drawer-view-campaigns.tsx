@@ -13,10 +13,11 @@ import {
   useAppSelector,
   getConfigByTableKey,
   getPrincipalWorkspaceDetails,
-  useLazyGetAllCampaignsQuery,
   getWorkspaceId,
   CampaignItem,
   ActiveCampaignView,
+  getPaginationKey,
+  useGetAllCampaignsMutation,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { ChatDetailsHeader } from './chat-details-header';
@@ -25,6 +26,7 @@ import './create-campaigns.scss';
 import moment from 'moment';
 import Icon from 'react-native-easy-icon';
 import { titleTruncate } from '@zonofi/common';
+import { CustomHeader } from '@zonofi/seller-design-system';
 
 interface ChatDrawerForViewCampaignProps {
   onCloseActionDrawer: () => void;
@@ -42,7 +44,13 @@ export const ChatDrawerForViewCampaign: React.FC<
   clearData,
 }) => {
   const { theme } = useContext(ThemeContext);
-  const [fetchCampaigns, campaignsResponse] = useLazyGetAllCampaignsQuery();
+  const pagination = useAppSelector(getPaginationKey);
+
+  const [pageSize, setPageSize] = useState(pagination);
+  const [pageNo, setPageNo] = useState(1);
+
+  const [fetchCampaignsAPI, fetchCampaignsAPIResponse] =
+    useGetAllCampaignsMutation();
 
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -61,20 +69,27 @@ export const ChatDrawerForViewCampaign: React.FC<
   );
 
   useEffect(() => {
-    fetchCampaigns({
+    fetchCampaignsAPI({
       workspaceId,
       sellerWorkspaceId: selectedPrincipal?.sellerId || workspaceId,
+      params: {
+        pageNo: pageNo,
+        pageSize: pageSize,
+      },
+      body: {
+        status: [],
+      },
     });
   }, []);
 
   React.useEffect(() => {
     if (
-      _.isEmpty(campaignsResponse?.data?.data) &&
-      campaignsResponse?.isSuccess
+      _.isEmpty(fetchCampaignsAPIResponse?.data?.data) &&
+      fetchCampaignsAPIResponse?.isSuccess
     ) {
       setActiveScreen(ActiveCampaignView.EMPTY_VIEW);
     }
-  }, [campaignsResponse?.data?.data]);
+  }, [fetchCampaignsAPIResponse?.data?.data]);
 
   const renderCampaignTitle = (item: CampaignItem) => (
     <div
@@ -82,6 +97,7 @@ export const ChatDrawerForViewCampaign: React.FC<
         ...globalStyles.displayFlex,
         ...globalStyles.flexRowAlCenter,
         cursor: 'pointer',
+        margin: '18px 20px',
       }}
       onClick={() => {
         clearData();
@@ -173,7 +189,7 @@ export const ChatDrawerForViewCampaign: React.FC<
     }));
   };
 
-  const data_ = campaignsResponse?.data?.data ?? [];
+  const data_ = fetchCampaignsAPIResponse?.data?.data ?? [];
   const data = [...data_]?.sort(
     (a, b) =>
       new Date(b?.updatedDate).getTime() - new Date(a?.updatedDate).getTime() ||
@@ -188,7 +204,23 @@ export const ChatDrawerForViewCampaign: React.FC<
         clearData={clearData}
       />
       <div className="campaigns-list-container">
-        {campaignsResponse?.isLoading || campaignsResponse?.isFetching ? (
+        <CustomHeader
+          left={[]}
+          right={['pagination']}
+          pagination={{
+            startRecord: fetchCampaignsAPIResponse?.data?.startRecord || 0,
+            endRecord: fetchCampaignsAPIResponse?.data?.endRecord || 0,
+            totalRecords: fetchCampaignsAPIResponse?.data?.totalCount || 0,
+            setPageNo: setPageNo,
+            pageNo: pageNo,
+            lastPage: Math.ceil(
+              (fetchCampaignsAPIResponse?.data?.totalCount || 0) / pageSize
+            ),
+            setPageSize: setPageSize,
+            pageSize: pageSize,
+          }}
+        />
+        {fetchCampaignsAPIResponse?.isLoading ? (
           <TableSkeleton columnCount={5} />
         ) : (
           <AllInclusiveTable

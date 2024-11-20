@@ -28,9 +28,7 @@ export const useFilters = ({ filterType }: filtersHookProps) => {
     DashboardAppliedFilter[]
   >([]);
   const [filtersEdit, setFiltersEdit] = useState(false);
-  console.log()
   const workspaceId = useAppSelector(getWorkspaceId);
- 
 
   useEffect(() => {
     if (
@@ -61,7 +59,9 @@ export const useFilters = ({ filterType }: filtersHookProps) => {
       (x) => x?.id
     );
     const district =
-      appliedDashboardResponse?.data?.data?.filters?.district?.map((x) => x?.id);
+      appliedDashboardResponse?.data?.data?.filters?.district?.map(
+        (x) => x?.id
+      );
     fetchDashboardFilters({
       sellerWorkspaceId: workspaceId,
       type: dashboardFilterEnum,
@@ -77,10 +77,6 @@ export const useFilters = ({ filterType }: filtersHookProps) => {
         : {}),
     });
   };
-
-  useEffect(() => {
-    fetchAppliedFiltersApi();
-  }, []);
 
   const updateDashboardFiltersApi = (data: DashboardAppliedFilter) => {
     const isIncluded = appliedFiltersData?.some((x) => x?.name === data?.name);

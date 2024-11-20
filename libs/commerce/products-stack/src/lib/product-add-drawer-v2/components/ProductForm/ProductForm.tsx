@@ -167,20 +167,25 @@ export const ProductForm: React.FC<ProductFormProps> = ({
               onChange={handleInputChange}
               required
             /> */}
-            <div style={{
-              marginBottom: 20,
-            }}>
+            <div
+              style={{
+                marginBottom: 20,
+              }}
+            >
               <ZoInputText
                 title="Product title"
                 required={true}
-                placeholder='Enter Product Title'
+                placeholder="Enter Product Title"
                 onFocus={() => setIsFocused(true)}
                 onBlur={() => setIsFocused(false)}
                 inputFieldProps={{
                   name: 'title',
                   value: formData.title,
-                  onChange: (e: { target: { value: string; }; }) => handleInputChange('title', e.target.value),
-                }} name={''} />
+                  onChange: (e: { target: { value: string } }) =>
+                    handleInputChange('title', e.target.value),
+                }}
+                name={''}
+              />
             </div>
             <TextArea
               label={<>Description</>}
@@ -204,7 +209,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                 onBlur={() => setIsFocused(false)} name={''} />
             </div> */}
 
-            <div className="form-row" style={{ marginBottom: 20, }}>
+            <div className="form-row" style={{ marginBottom: 20 }}>
               {/* <TextInput
                 label={<>Price</>}
                 name="price"
@@ -243,6 +248,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
               <ZoInputText
                 title="SKU Code"
                 placeholder="Enter SKU Code"
+                disabled={isEdit}
                 inputFieldProps={{
                   name: 'sku',
                   value: formData.sku,
@@ -260,7 +266,6 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                 onBlur={() => setIsFocused(false)}
                 name="sku"
               />
-
             </div>
 
             <CategorySelector
@@ -284,7 +289,15 @@ export const ProductForm: React.FC<ProductFormProps> = ({
             className="other-details-button"
           >
             <div>
-              <h3 style={{ marginBottom: 0, marginTop: 0, fontWeight: 600, lineHeight: '22px', }}>Other details</h3>
+              <h3
+                style={{
+                  marginBottom: '0.25rem',
+                  marginTop: 0,
+                  fontWeight: 600,
+                }}
+              >
+                Other details
+              </h3>
               <p>
                 Click here to enter the product attributes and shipping
                 information

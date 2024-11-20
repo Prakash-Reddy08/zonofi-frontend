@@ -14,6 +14,10 @@ import {
   dispatch,
   updateSearchKey,
   getSearchActiveScreen,
+  getSelectedFilterIds,
+  getAppliedFilters,
+  ListInputItemOptions,
+  StringInputItemOptions,
 } from '@zonofi/seller-rtk-store';
 import { useCallback, useEffect, useState } from 'react';
 import { debounce, remove } from 'lodash';
@@ -42,11 +46,10 @@ interface ProductsListProps {
       onClick: () => void;
     }>
   >;
-  setProductIds: React.Dispatch<React.SetStateAction<string[]>>;
 }
 
 export const useProductsList = (props: ProductsListProps) => {
-  const { setWarningModal, setProductIds } = props;
+  const { setWarningModal } = props;
   const workspace = useAppSelector(getWorkspace);
   const pagination = useAppSelector(getPaginationKey);
   const searchKey = useAppSelector(getSearchKey);
@@ -55,20 +58,34 @@ export const useProductsList = (props: ProductsListProps) => {
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
   const [fetchCampaignProduct, campaignProductsResponse] =
     useGetCampaignProductsMutation();
+  const [fetchProdctFilters, productFiltersResponse] =
+    useGetCampaignProductsMutation();
   const [params] = useSearchParams();
   const [selectedCategoryId, setSelectedCategoryId] = useState<number>();
   const [removeProductFromCampaign, removeProductFromCampaignResponse] =
     useRemoveProductFromCampaignMutation();
   const activeSearchScreen = useAppSelector(getSearchActiveScreen);
 
+  const appliedFilters = useAppSelector(getAppliedFilters);
+  const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
+
   const campaignId = params?.get('id') || '';
+
+  const skuCode =
+    appliedFilters?.stringInputItem &&
+    appliedFilters?.stringInputItem[StringInputItemOptions.skuCode];
+
   const getProductList = (searchKey?: string) => {
+    const categoryCodes = getSelectedIds(ListInputItemOptions.categories) ?? [];
+    const divisionIds = getSelectedIds(ListInputItemOptions.divisions) ?? [];
     fetchCampaignProduct({
       campaignId,
       ...(searchKey ? { searchKey } : {}),
       workspaceId: workspace.id,
       pageNo: pageNo,
       pageSize,
+      ...(categoryCodes?.length > 0 ? { categoryCodes } : {}),
+      ...(divisionIds?.length > 0 ? { divisionIds } : {}),
       sellerWorkspaceId: workspace.id,
     });
   };
@@ -82,18 +99,64 @@ export const useProductsList = (props: ProductsListProps) => {
   };
 
   useEffect(() => {
-    if (campaignProductsResponse?.data && campaignProductsResponse?.isSuccess) {
-      setProductIds(
-        campaignProductsResponse?.data?.data?.products?.map((x) =>
-          x?.productVariants?.[0]?.id?.toString()
-        ) ?? []
-      );
-    }
-  }, [campaignProductsResponse]);
+    getProductList();
+  }, [pageNo, pageSize, appliedFilters]);
 
   useEffect(() => {
-    getProductList();
-  }, [pageNo, pageSize]);
+    fetchProdctFilters({
+      campaignId,
+      workspaceId: workspace.id,
+      sellerWorkspaceId: workspace.id,
+    });
+  }, []);
+
+  useEffect(() => {
+    if (skuCode && skuCode?.length > 1) {
+      getProductList(skuCode);
+    }
+  }, [skuCode]);
+
+  const divisions = productFiltersResponse?.data?.data?.divisionSummary?.map(
+    (x) => ({
+      id: x?.divisionId,
+      text: x?.name,
+    })
+  );
+  const categories = productFiltersResponse?.data?.data?.categoryCodes?.map(
+    (x) => ({
+      id: x?.categoryCode,
+      text: x?.categoryName,
+    })
+  );
+
+  const listInputItems = [
+    {
+      key: ListInputItemOptions.divisions,
+      showDropdown: true,
+      expanded: false,
+      multiSelection: true,
+      textWithImage: false,
+      options: divisions,
+      label: 'DIVISIONS',
+    },
+    {
+      key: ListInputItemOptions.categories,
+      showDropdown: true,
+      expanded: false,
+      multiSelection: true,
+      textWithImage: false,
+      options: categories,
+      label: 'CATEGORIES',
+    },
+  ];
+
+  const textInputsItems = [
+    {
+      key: StringInputItemOptions.skuCode,
+      label: 'SKU Code',
+      placeholderText: 'Enter',
+    },
+  ];
 
   useEffect(() => {
     if (
@@ -467,7 +530,7 @@ export const useProductsList = (props: ProductsListProps) => {
             )}
           </div>
         ),
-        price: product?.price ?? '-',
+        price: product?.price ? (product?.price / 100)?.toFixed(0) : '-',
         totalOrders: item?.totalOrders,
         totalQty: item?.totalQuantity ?? '-',
         totalOrderValue: item?.totalOrderValue
@@ -528,13 +591,17 @@ export const useProductsList = (props: ProductsListProps) => {
     isError: campaignProductsResponse?.isError,
     onCancelSearch: () => dispatch(updateSearchKey('')),
     handleKeyEnter,
-    productIds: campaignProductsResponse?.data?.data?.products?.map((x) =>
-      x?.productVariants?.[0]?.id?.toString()
-    ) ?? [],
+    productIds:
+      campaignProductsResponse?.data?.data?.products?.map((x) =>
+        x?.productVariants?.[0]?.id?.toString()
+      ) ?? [],
     getProductList,
     selectedIds,
     setSelectedIds,
     removeProduct,
+    listInputItems,
+    textInputsItems,
+    isSuccess: removeProductFromCampaignResponse?.isSuccess
   };
   return {
     productsdata,

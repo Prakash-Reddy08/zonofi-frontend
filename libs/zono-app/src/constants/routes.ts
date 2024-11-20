@@ -14,6 +14,7 @@ export const ZONOAPPROUTES = {
   LOGIN_SCREEN: 'LoginScreen',
   OTP_SCREEN: 'OtpScreen',
   HOME_SCREEN: 'HomeScreen',
+  PRINCIPAL_HOME_SCREEN: 'PrincipalHomeScreen',
   CUSTOMERS_SCREEN: 'CustomersScreen',
   CUSTOMERS_SELECTION_SCREEN: 'CustomerSelectionScreen',
   CUSTOMER_CFA_PREVIEW_SCREEN: 'CustomerCFAsPreviewScreen',
@@ -77,6 +78,7 @@ export const ZONOAPPROUTES = {
   CUSTOMER_CHECKIN_LIST_SCREEN: 'CustomerCheckinListScreen',
   COLLECT_PAYMENT_SCREEN: 'CollectPaymentScreen',
   PAYMENT_CONFIRMATION_SCREEN: 'PaymentConfirmationScreen',
+  ADD_PRODUCT_SCREEN: 'AddProductScreen',
   PAYMENT_DETAILS_SCREEN: 'PaymentDetailsScreen',
   PRINCIPAL_SELECTION_SCREEN: 'PrincipalSelectionScreen',
 } as const;

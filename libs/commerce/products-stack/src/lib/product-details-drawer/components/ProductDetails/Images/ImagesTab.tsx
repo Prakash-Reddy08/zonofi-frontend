@@ -21,6 +21,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { UploadToS3, FileUploadOutput } from '@zonofi/common';
 import { getDocumentAsync } from '@zonofi/shared';
+import { Button, Menu, MenuItem } from '@mui/material';
 
 interface ProductImagesProps {
   images: any[];
@@ -107,7 +108,8 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
   const [showAddMediaMenu, setShowAddMediaMenu] = React.useState(false);
   const [file, setFile] = useState<FileUploadOutput>();
   const [isUploading, setIsUploading] = useState(false);
-
+  const [reuploading, setReuploading] = useState(false);
+  const [reuploadSequenceNo, setReuploadSequenceNo] = useState<number>(0);
   const [updateProduct, updateProductResponse] =
     usePostProductDetailsMutation();
 
@@ -155,10 +157,10 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
           fileExtensionFromFileName === 'jpg'
             ? 'image/jpg'
             : imageFile.file.type,
-        subType:
-          data?.products?.[0]?.productVariants?.[0]?.assets.length === 0
-            ? 'featured'
-            : 'gallery',
+        // subType:
+        //   data?.products?.[0]?.productVariants?.[0]?.assets.length === 0
+        //     ? 'featured'
+        //     : 'gallery',
         entityId: fileNameWithoutExtension,
         workspaceId: workspaceId,
       });
@@ -169,17 +171,29 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
     handleFileSelect();
   };
 
-  const onUploadFile = async (presignedUrl: string) => {
-    if (!file) return;
+  const onUploadFile = async ({
+    presignedUrl,
+    uploadType,
+    sequenceNo,
+  }: {
+    presignedUrl: string;
+    uploadType: 'new_upload' | 'delete_upload' | 'reupload';
+    sequenceNo?: number;
+  }) => {
+    // if (!file) return;
 
     const uploadFile = {
-      type: file.file.type,
-      uri: file.uri,
+      type: file?.file?.type,
+      uri: file?.uri,
     };
+
+    if (uploadType !== 'delete_upload') {
+      //@ts-ignore
+      await UploadToS3(presignedUrl, uploadFile);
+    }
 
     try {
       //@ts-ignore
-      await UploadToS3(presignedUrl, uploadFile);
 
       // Get existing product details from response
       const existingProduct = data?.products?.[0];
@@ -188,17 +202,68 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
       if (!productVariant) {
         throw new Error('Product variant not found');
       }
-      // const existingAssets = productVariant.assets.map((asset) => ({
-      //   fileName: asset.filename,
-      //   mimeType: asset.mimeType,
-      //   sequence: asset.sequenceNo,
-      //   type: "IMAGE",
-      //   subType: asset.subType,
-      //   isArchived: 0,
-      //   isNewAsset: 0,
-      // }));
-      // Create updated variant maintaining all existing fields from productDetails
-      const fileExtensionFromFileName = file.file.name.split('.').pop();
+      const fileExtensionFromFileName = file?.file?.name.split('.').pop();
+      let assets: any[] = [];
+      if (uploadType === 'new_upload') {
+        assets = [
+          {
+            fileName: file.file.name,
+            mimeType:
+              fileExtensionFromFileName === 'jpg'
+                ? 'image/jpg'
+                : file.file.type,
+            sequence: productVariant.assets.length + 1,
+            type: 'IMAGE',
+            subType:
+              data?.products?.[0]?.productVariants?.[0]?.assets?.length === 0
+                ? 'featured'
+                : 'gallery',
+            isArchive: 0,
+            isNewAsset: 1,
+          },
+        ];
+      } else if (uploadType === 'delete_upload') {
+        const toBeDeletedAsset = productVariant.assets.find(
+          (asset) => asset.sequenceNo === sequenceNo
+        );
+        assets = [
+          {
+            fileName: toBeDeletedAsset?.filename,
+            // mimeType: toBeDeletedAsset?.,
+            sequence: toBeDeletedAsset?.sequenceNo,
+            type: 'IMAGE',
+            subType: toBeDeletedAsset?.subType,
+            isArchive: 1,
+            isNewAsset: 0,
+          },
+        ];
+      } else if (uploadType === 'reupload') {
+        const toBeReuploadedAsset = productVariant.assets.find(
+          (asset) => asset.sequenceNo === reuploadSequenceNo
+        );
+        const highestSequence = Math.max(
+          0,
+          ...productVariant.assets.map((asset) => asset.sequenceNo || 0)
+        );
+        assets = [
+          {
+            fileName: toBeReuploadedAsset?.filename,
+            mimeType:
+              fileExtensionFromFileName === 'jpg'
+                ? 'image/jpg'
+                : file.file.type,
+            sequence: highestSequence + 1,
+            type: 'IMAGE',
+            subType:
+              data?.products?.[0]?.productVariants?.[0]?.assets?.length === 1
+                ? 'featured'
+                : 'gallery',
+            isArchive: 0,
+            isNewAsset: 0,
+          },
+        ];
+      }
+
       const updatedVariant = {
         name: productVariant.name,
         sku: productVariant.sku,
@@ -227,6 +292,7 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
         listPrice: productVariant.listPrice || 0,
         sales: productVariant.sales || 0,
         minRemShelfLife: productVariant.minRemShelfLife,
+        assets: assets,
         expiryDate: productVariant.expiryDate || '',
         manufacturingDate: productVariant.manufacturingDate || '',
         bestBeforeOrAfter: productVariant.bestBeforeOrAfter,
@@ -234,23 +300,6 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
         quantity: Number(productVariant.quantity),
         id: productVariant.id,
         // Add the new image to existing images
-        assets: [
-          {
-            fileName: file.file.name,
-            mimeType:
-              fileExtensionFromFileName === 'jpg'
-                ? 'image/jpg'
-                : file.file.type,
-            sequence: productVariant.assets.length + 1,
-            type: 'IMAGE',
-            subType:
-              data?.products?.[0]?.productVariants?.[0]?.assets?.length === 0
-                ? 'featured'
-                : 'gallery',
-            isArchived: 0,
-            isNewAsset: 1,
-          },
-        ],
       };
 
       // Create minimal update payload with just the images
@@ -277,6 +326,8 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
         .then(() => {
           // setShowEmptyState(false);
           fetchProductDetails();
+          setReuploading(false);
+          setReuploadSequenceNo(0);
         });
 
       // dispatch(
@@ -301,7 +352,11 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
   React.useEffect(() => {
     if (getPresignedUrlRespnse.isSuccess && getPresignedUrlRespnse.data) {
       const { presignedUrl } = getPresignedUrlRespnse.data;
-      onUploadFile(presignedUrl);
+      onUploadFile({
+        presignedUrl,
+        uploadType: reuploading ? 'reupload' : 'new_upload',
+        sequenceNo: reuploadSequenceNo,
+      });
     }
   }, [getPresignedUrlRespnse]);
 
@@ -350,107 +405,145 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
   const renderImages = () => {
     const images = data?.products?.[0]?.productVariants?.[0]?.assets;
     return (
-      <div className="image-list">
-        <div className="image-list-header">
-          <h3>Add, delete, and set main image easily from below</h3>
-        </div>
+      <div
+        style={{
+          flex: 1,
+          display: 'flex',
+          flexDirection: 'column',
+          justifyContent: 'space-between',
+        }}
+      >
+        <div style={{ height: '80%' }} className="image-list">
+          <div className="image-list-header">
+            <h3>Add, delete, and set main image easily from below</h3>
+          </div>
 
-        <div className="media-items">
-          {images.map((item) => (
-            <div key={item.filename} className="media-item">
-              <div className="media-item-drag">
-                <GripVertical size={16} />
-              </div>
+          <div className="media-items">
+            {images.map((item) => (
+              <div key={item.filename} className="media-item">
+                <div className="media-item-drag">
+                  <GripVertical size={16} />
+                </div>
 
-              <div className="media-item-preview">
-                {false ? (
-                  <div className="video-preview">
-                    <Play size={20} />
-                  </div>
-                ) : (
-                  <img src={item.redirectUrl} alt={item.filename} />
-                )}
-              </div>
-
-              <div className="media-item-info">
-                <div className="media-item-name">
-                  {item.filename}
-                  {item.subType === 'featured' && (
-                    <span className="main-image-badge">Main Image</span>
+                <div className="media-item-preview">
+                  {false ? (
+                    <div className="video-preview">
+                      <Play size={20} />
+                    </div>
+                  ) : (
+                    <img src={item.redirectUrl} alt={item.filename} />
                   )}
                 </div>
-                <div className="media-item-meta">
-                  {false ? 'MP4' : 'JPG'}
-                  {/* • */}
-                  {/* {item.size} */}
-                  {/* {item.source && (
+
+                <div className="media-item-info">
+                  <div className="media-item-name">
+                    {item.filename}
+                    {item.subType === 'featured' && (
+                      <span className="main-image-badge">Main Image</span>
+                    )}
+                  </div>
+                  <div className="media-item-meta">
+                    {false ? 'MP4' : 'JPG'}
+                    {/* • */}
+                    {/* {item.size} */}
+                    {/* {item.source && (
                     <div className="media-item-source">
                       Source: {item.source}
                     </div>
                   )} */}
+                  </div>
                 </div>
-              </div>
-              {/* 
-              <button
-                className="media-item-menu"
-                onClick={(e) => handleMenuClick(item.filename, e)}
-              >
-                <MoreVertical size={16} />
-              </button> */}
 
-              {/* {activeMenu === item.filename && (
-                <div
-                  className="menu-dropdown"
-                  onClick={(e) => e.stopPropagation()}
+                <button
+                  className="media-item-menu"
+                  onClick={(e) => handleMenuClick(item.filename, e)}
                 >
-                  <button className="menu-item">
-                    <Eye size={16} />
-                    View Image
-                  </button>
-                  <button className="menu-item">
+                  <MoreVertical size={16} />
+                </button>
+
+                {activeMenu === item.filename && (
+                  <div
+                    className="menu-dropdown"
+                    style={{
+                      position: 'absolute',
+                      top: 'auto',
+
+                      right: 0,
+                      zIndex: 1000,
+                    }}
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <button className="menu-item">
+                      <Eye size={16} />
+                      View Image
+                    </button>
+                    {/* <button
+                    onClick={() => {
+                      setReuploading(true);
+                      setReuploadSequenceNo(item.sequenceNo);
+                      handleUploadClick();
+                    }}
+                    className="menu-item"
+                  >
                     <RotateCw size={16} />
                     Re-upload
-                  </button>
-                  <button className="menu-item delete">
-                    <Trash2 size={16} />
-                    Delete
-                  </button>
-                </div>
-              )} */}
-            </div>
-          ))}
+                  </button> */}
+                    <button
+                      onClick={() =>
+                        onUploadFile({
+                          presignedUrl: item.redirectUrl,
+                          uploadType: 'delete_upload',
+                          sequenceNo: item.sequenceNo,
+                        })
+                      }
+                      className="menu-item delete"
+                    >
+                      <Trash2 size={16} />
+                      Delete
+                    </button>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
         </div>
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'flex-end',
+            width: '100%',
+            position: 'relative',
+            marginTop: '10px',
+          }}
+        >
+          <button
+            className="add-image-btn"
+            onClick={() => {
+              handleUploadClick();
+              // setIsDropdownOpen(!isDropdownOpen);
+            }}
+          >
+            <Upload size={18} />
+            Add Image
+          </button>
 
-        <div className="image-list-footer">
-          {/* <div className="upload-count">7/7 image uploaded</div> */}
-          <div className="add-media-wrapper">
-            <button
-              className="add-media-btn"
-              onClick={(e) => {
-                e.stopPropagation();
-                setShowAddMediaMenu(!showAddMediaMenu);
+          {isDropdownOpen && (
+            <div
+              className="dropdown-menu"
+              style={{
+                position: 'absolute',
+
+                right: 0,
+                zIndex: 1000,
+                marginTop: '4px',
               }}
             >
-              <Upload size={16} />
-              Add Media
-            </button>
-
-            {showAddMediaMenu && (
-              <div
-                className="add-media-dropdown"
-                onClick={(e) => e.stopPropagation()}
-              >
-                <button className="menu-item" onClick={handleUploadClick}>
-                  <Upload size={16} />
-                  Upload Image
-                </button>
-                {/* <button className="menu-item">
-                  <Link2 size={16} />
-                  Add Video Link
-                </button> */}
-              </div>
-            )}
-          </div>
+              <button className="menu-item" onClick={handleUploadClick}>
+                <Upload size={18} />
+                Upload Image
+              </button>
+            </div>
+          )}
         </div>
       </div>
     );

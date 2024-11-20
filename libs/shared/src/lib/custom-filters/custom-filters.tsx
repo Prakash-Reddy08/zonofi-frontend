@@ -207,6 +207,7 @@ export const CustomFilters: React.FC<CustomFiltersProps> = ({
           <div
             style={{
               borderRadius: 6,
+              marginTop: 4,
               borderWidth: 1,
               ...(highlight
                 ? theme.filterButton.selected
@@ -217,8 +218,8 @@ export const CustomFilters: React.FC<CustomFiltersProps> = ({
           >
             <CustomSvg
               svg={SHARED_SVGS.FilterNew}
-              height={20}
-              width={20}
+              height={25}
+              width={25}
               colors={{
                 fill: highlight ? theme.filter.highlight : theme.filter.text,
               }}
@@ -246,6 +247,8 @@ export const CustomFilters: React.FC<CustomFiltersProps> = ({
         }}
       >
         <div className="custom-filters-popup-container">
+          
+          <div className='custom-filters-top-container'>
           <div className="custom-filters-popup-header-container">
             <div
               style={theme.fontConfig.bold}
@@ -313,6 +316,7 @@ export const CustomFilters: React.FC<CustomFiltersProps> = ({
                       padding: 5,
                       flexDirection: 'row',
                       display: 'flex',
+                      height: 30,
                     }}
                   >
                     <img
@@ -338,9 +342,11 @@ export const CustomFilters: React.FC<CustomFiltersProps> = ({
               </div>
             ))
           )}
+          </div>
 
-          <div className="hr-line" />
-
+      
+        <div style={{display: 'flex', flexDirection: 'column'}}>
+        <div className="hr-line" />
           <div
             style={{
               marginLeft: 15,
@@ -398,6 +404,9 @@ export const CustomFilters: React.FC<CustomFiltersProps> = ({
               }}
             />
           </div>
+        </div>
+
+         
         </div>
       </Popup>
     </div>

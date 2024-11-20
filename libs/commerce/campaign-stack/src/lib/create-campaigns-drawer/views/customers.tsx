@@ -153,7 +153,7 @@ export const CustomersList: React.FC<CustomersListProps> = ({
       <AppliedSmartFilterView />
       {customersListResponse.isLoading ? (
         <div style={{ flex: 1, display: 'flex' }}>
-          <TableSkeleton columnCount={5} />
+          <TableSkeleton columnCount={3} />
         </div>
       ) : customersListResponse.data?.customers?.length === 0 ? (
         <EmptyView header={'Customer not found'} />

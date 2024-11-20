@@ -7,11 +7,10 @@ import {
   IssueStatus as IssueStatusEnum,
   IssueTransactionType,
 } from '@zonofi/seller-rtk-store';
-import { getIssueThreadAvatarStyle } from '../helpers';
+import { IssueThreadAvatar } from './issue-thread-avatar';
 
 interface Props {
   channelName: string;
-  profilePic: string;
   companyName: string;
   issueStatus: IssueStatusEnum;
   transactionType: IssueTransactionType;
@@ -19,12 +18,10 @@ interface Props {
 
 export const IssueThreadInfo: React.FC<Props> = ({
   channelName,
-  profilePic,
   companyName,
   issueStatus,
   transactionType,
 }) => {
-  const avatarStyle = getIssueThreadAvatarStyle(transactionType);
   return (
     <View
       style={[
@@ -38,17 +35,7 @@ export const IssueThreadInfo: React.FC<Props> = ({
         },
       ]}
     >
-      <Avatar
-        title={channelName}
-        profileUrl={profilePic}
-        icon={avatarStyle?.icon}
-        styles={[
-          {
-            backgroundColor: avatarStyle?.bg,
-          },
-          globalStyles.alignSelfCenter,
-        ]}
-      />
+      <IssueThreadAvatar type={transactionType} />
       <View style={[globalStyles.gap4]}>
         <Text
           style={[

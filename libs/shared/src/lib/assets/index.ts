@@ -155,7 +155,7 @@ import offer from './svgs/offer.svg';
 import Special from './svgs/Special.svg';
 import Folder from './svgs/folder.svg';
 import NoProducts from './svgs/NoProducts.svg';
-import CheckSvg from './svgs/Check.svg';
+import CheckSvg from './svgs/check.svg';
 import ZotokLogo from './svgs/ZoTok_Logo.svg';
 import ZotokCircle from './svgs/ZotokCircle.svg';
 import PlusIcon from './svgs/plusIcon.svg';
@@ -284,6 +284,9 @@ import DefaultProduct from './svgs/default-product.svg';
 import NoResults from './svgs/no-results.svg';
 import DownArrow from './svgs/down-arrow.svg';
 import ArrowUpNew from './svgs/arrow-up-new.svg';
+import RefreshIconCampaign from './svgs/refresh-icon-campaign.svg';
+import MiscTagForCustomer from './svgs/miscTagForCustomer.svg';
+
 export const SHARED_PNGS = {
   DefaultSize: DefaultSize,
 };
@@ -567,5 +570,7 @@ export const SHARED_SVGS = {
   DefaultProduct,
   NoResults,
   DownArrow,
-  ArrowUpNew
+  ArrowUpNew,
+  RefreshIconCampaign,
+  MiscTagForCustomer,
 };

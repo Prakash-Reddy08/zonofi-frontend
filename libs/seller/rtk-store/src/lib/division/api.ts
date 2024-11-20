@@ -26,14 +26,25 @@ export const divisionApi = Api.injectEndpoints({
         sortDirection?: string;
         sortBy?: string;
         headDivisionCode?: string;
+        isNoCache?: boolean;
       }
     >({
       query(arg) {
         const { workspaceId, ...params } = arg;
-        const queryParams = getQueryParams({...params, sellerWorkspaceId: workspaceId});
+        const queryParams = getQueryParams({
+          ...params,
+          sellerWorkspaceId: workspaceId,
+        });
         return {
           url: `hub/orgs/api/division?workspaceId=${workspaceId}&${queryParams}`,
           method: 'GET',
+          ...(arg.isNoCache
+            ? {
+                headers: {
+                  'Cache-control': 'no-cache',
+                },
+              }
+            : {}),
         };
       },
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
@@ -62,7 +73,10 @@ export const divisionApi = Api.injectEndpoints({
     >({
       query(arg) {
         const { workspaceId, ...params } = arg;
-        const queryParams = getQueryParams({...params, sellerWorkspaceId: workspaceId});
+        const queryParams = getQueryParams({
+          ...params,
+          sellerWorkspaceId: workspaceId,
+        });
         return {
           url: `hub/orgs/api/division?workspaceId=${workspaceId}&${queryParams}`,
           method: 'GET',
@@ -122,7 +136,7 @@ export const divisionApi = Api.injectEndpoints({
         return {
           url: `hub/orgs/api/division`,
           body: arg?.body,
-          params: {sellerWorkspaceId: arg?.workspaceId},
+          params: { sellerWorkspaceId: arg?.workspaceId },
           method: 'POST',
         };
       },
@@ -158,7 +172,7 @@ export const divisionApi = Api.injectEndpoints({
         return {
           url: `hub/orgs/api/headDivision/${arg}`,
           method: 'GET',
-          params: {sellerWorkspaceId: arg}
+          params: { sellerWorkspaceId: arg },
         };
       },
     }),
@@ -173,7 +187,7 @@ export const divisionApi = Api.injectEndpoints({
         return {
           url: `hub/orgs/api/headDivision/${args?.workspaceId}`,
           method: 'POST',
-          params: {sellerWorkspaceId: args?.workspaceId},
+          params: { sellerWorkspaceId: args?.workspaceId },
           body: args?.body,
         };
       },

@@ -47,7 +47,6 @@ main.empty-container {
           gap: 12px;
         }
       }
-
     }
   }
   .empty-campaigns-container {
@@ -89,6 +88,9 @@ main.campaigns-container {
   display: flex;
   flex-direction: column;
   background-color: #fff;
+  overflow: hidden;
+  background-color: #ecf0f4;
+
   section {
     display: flex;
     flex-direction: row;
@@ -96,11 +98,9 @@ main.campaigns-container {
     justify-content: space-between;
 
     &.header-section {
-      margin-block: 4px;
       padding-left: 38px;
       padding-right: 24px;
-      padding-top: 20px;
-      padding-bottom: 15px;
+      padding-top: 10px;
       .header-content {
         display: flex;
         flex-direction: column;
@@ -140,10 +140,10 @@ main.campaigns-container {
             border-color: #78c4ef;
           }
           .edit-campaign-button {
-            background-color: #33A7E8;
+            background-color: #33a7e8;
             border-radius: 15px;
             color: #fff;
-            display: flex; 
+            display: flex;
             flex-direction: row;
             justify-content: center;
             align-items: flex-end;
@@ -163,14 +163,17 @@ main.campaigns-container {
           gap: 12px;
         }
       }
-      }
-     
+    }
   }
   .campaigns-list-container {
     display: flex;
+    flex-direction: column;
     flex: 1;
+    overflow: hidden;
+    background-color: #fff;
+    border-radius: 8px;
+    margin: 20px;
   }
-
 }
 
 main.create-campaign-container {
@@ -341,7 +344,7 @@ main.create-campaign-container {
       padding: 32px;
       flex: 1;
       overflow: auto;
-      
+
       .content-container {
         display: flex;
         justify-content: space-between;
@@ -350,7 +353,7 @@ main.create-campaign-container {
           display: flex;
           flex-direction: column;
           width: 45%;
-          
+
           .uploaded-container {
             height: 198px;
             border: 1px solid #dfe0e0;

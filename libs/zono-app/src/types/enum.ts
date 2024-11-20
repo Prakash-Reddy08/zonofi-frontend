@@ -318,3 +318,9 @@ export enum ThreadsTab {
   GROUP = 2,
   CHANNEL = 3,
 }
+
+export enum ProductAssetSubTypeEnum {
+  FEATURED = 'featured',
+  GALLERY = 'gallery',
+  PROMOTION = 'promotion',
+}

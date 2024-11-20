@@ -1,10 +1,13 @@
 import {
   AppliedSmartFilterView,
   CustomHeader,
+  OfferTooltip,
 } from '@zonofi/seller-design-system';
 import {
   AllInclusiveTable,
+  CustomPopUp,
   getTagItem,
+  ProductTitleWithImageCommon,
   SHARED_SVGS,
   TableSkeleton,
 } from '@zonofi/shared';
@@ -17,7 +20,9 @@ import { CampaignDataProps } from '../CreateCampaignsDrawer';
 import {
   StringInputItemOptions,
   ListInputItemOptions,
+  SchemeTypes,
 } from '@zonofi/seller-rtk-store';
+import { isEmpty, isString } from 'lodash';
 
 interface ProductsListProps {
   campaignData: CampaignDataProps;
@@ -41,7 +46,18 @@ export const ProductsList: React.FC<ProductsListProps> = ({
     if (productsResponse.isSuccess) {
       return productsResponse.data.products.map((item) => ({
         sku: {
-          title: <GetString text={item.parentSku} fontColor="#32A7E8" />,
+          title: (
+            <ProductTitleWithImageCommon
+              product={{
+                name: item.productVariants[0].name,
+                sku: item.parentSku,
+                categories: item.productVariants[0].categories || [],
+                redirectUrl: item.productVariants[0]?.assets[0]?.redirectUrl,
+              }}
+              onClick={() => {}}
+            />
+          ),
+          // <GetString text={item.parentSku} fontColor="#32A7E8" />,
           image: (
             <img
               src={
@@ -90,7 +106,35 @@ export const ProductsList: React.FC<ProductsListProps> = ({
             />
           ),
         },
-        productTitle: item.productVariants[0].name,
+        productTitle: [
+          item?.productVariants?.[0]?.name
+            ? item?.productVariants?.[0]?.name
+            : '-',
+          item?.productVariants?.[0]?.promotions &&
+          !isEmpty(item?.productVariants?.[0]?.promotions) ? (
+            <div style={{}}>
+              {item?.productVariants?.[0]?.promotions
+                .slice(0, 2)
+                .map((item) => {
+                  return (
+                    <OfferTooltip
+                      variant={
+                        item?.promotionType === SchemeTypes.BUYXGETY
+                          ? 'Free Product'
+                          : 'Discount'
+                      }
+                      text={
+                        item?.promotionType === SchemeTypes.BUYXGETY
+                          ? `Buy ${item?.minQtyASC} Qty, get ${item?.freeQtyASC} free`
+                          : `Buy ${item?.minQtyASC} Qty, get ${item?.discount} % off`
+                      }
+                      promotionId={item?.id}
+                    />
+                  );
+                })}
+            </div>
+          ) : null,
+        ],
         categories:
           item.productVariants[0]?.categories?.length === 0 ? (
             '-'
@@ -152,25 +196,26 @@ export const ProductsList: React.FC<ProductsListProps> = ({
             ListInputItemOptions.cfa,
             ListInputItemOptions.schemeType,
           ],
+          sales: true,
         }}
       />
       <AppliedSmartFilterView />
       {productsResponse.isLoading ? (
         <div style={{ height: '100vh', display: 'flex' }}>
-          <TableSkeleton columnCount={5} />
+          <TableSkeleton columnCount={3} />
         </div>
       ) : productsResponse.data?.products.length === 0 ? (
         <EmptyView header={'Product not found'} />
       ) : (
-          <AllInclusiveTable
-            columns={columns}
-            data={getProductData() || []}
-            overrideCellWidth={true}
-            customStyles={{
-              borderTop: '1px solid #EEEFF2',
-              borderBottom: '1px solid #EEEFF2',
-            }}
-          />
+        <AllInclusiveTable
+          columns={columns}
+          data={getProductData() || []}
+          overrideCellWidth={true}
+          customStyles={{
+            borderTop: '1px solid #EEEFF2',
+            borderBottom: '1px solid #EEEFF2',
+          }}
+        />
       )}
     </div>
   );

@@ -134,6 +134,7 @@ export interface OrderProduct {
   translations: Translation[];
   packSize: number;
   productVariantId: number;
+  assetUrl: string;
 }
 
 export interface TaxLine {
@@ -433,6 +434,7 @@ export interface AddItemToActiveOrderRequest {
   fullFillmentLocationId?: string;
   poFileId?: string;
   lines: Line[];
+  campaignId?: string;
 }
 
 export interface Line {
@@ -756,6 +758,7 @@ export interface POFileDetailsByIdResponse {
     status: string;
     orderLineId: number;
     productVariantId: number;
+    assetUrl: string;
     linePrice: number;
     linePriceWithTax: number;
     discountedLinePrice: number;

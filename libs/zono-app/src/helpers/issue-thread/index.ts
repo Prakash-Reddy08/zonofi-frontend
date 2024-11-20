@@ -1,1 +1,0 @@
-export * from './get-issue-thread-avatar-style';

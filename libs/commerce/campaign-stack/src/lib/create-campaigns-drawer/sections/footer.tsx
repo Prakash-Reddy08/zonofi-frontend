@@ -37,15 +37,16 @@ export const CampaignFooter: React.FC<CampaignFooterProps> = ({
         return <div />;
       case 'Products':
         return isEmpty(campaignData.productsIds) ? (
-          <GetString
-            text={'Add New Product'}
-            fontSize="16px"
-            fontStyle="semibold"
-            fontColor="#32A7E8"
-            style={{ cursor: 'pointer' }}
-            onClick={() => setOpenAddProductDrawer({ open: true, type: 'new' })}
-          />
+          <div />
         ) : (
+          // <GetString
+          //   text={'Add New Product'}
+          //   fontSize="16px"
+          //   fontStyle="semibold"
+          //   fontColor="#32A7E8"
+          //   style={{ cursor: 'pointer' }}
+          //   onClick={() => setOpenAddProductDrawer({ open: true, type: 'new' })}
+          // />
           <GetString
             text={`${campaignData?.productsIds?.length} Products Selected`}
             fontStyle="semibold"
@@ -53,17 +54,18 @@ export const CampaignFooter: React.FC<CampaignFooterProps> = ({
         );
       case 'Customers':
         return isEmpty(campaignData?.customersIds) ? (
-          <GetString
-            text={'Create New Customer'}
-            fontSize="16px"
-            fontStyle="semibold"
-            fontColor="#32A7E8"
-            onClick={() => {
-              setOpenCustomerDrawer({ open: true, type: 'new' });
-            }}
-            style={{ cursor: 'pointer' }}
-          />
+          <div />
         ) : (
+          // <GetString
+          //   text={'Create New Customer'}
+          //   fontSize="16px"
+          //   fontStyle="semibold"
+          //   fontColor="#32A7E8"
+          //   onClick={() => {
+          //     setOpenCustomerDrawer({ open: true, type: 'new' });
+          //   }}
+          //   style={{ cursor: 'pointer' }}
+          // />
           <GetString
             text={`${campaignData?.customersIds?.length} Customers Selected`}
             fontStyle="semibold"
@@ -80,16 +82,16 @@ export const CampaignFooter: React.FC<CampaignFooterProps> = ({
             primary={{
               text:
                 currentStep === 'Details'
-                  ? 'Select Prodcuts'
+                  ? 'Select Products'
                   : currentStep === 'Products'
                   ? 'Select Customers'
                   : 'Publish Now',
               onClick: () => {
                 if (currentStep === 'Customers') {
                   onChange('publishNow', true);
-                  onClickPublish(true) 
+                  onClickPublish(true);
                 } else {
-                  onClick()
+                  onClick();
                 }
               },
               disabled: !getPrimaryButtonStatus(),
@@ -117,12 +119,12 @@ export const CampaignFooter: React.FC<CampaignFooterProps> = ({
               text: 'Save',
               onClick: () => {
                 onChange('publishNow', false);
-                onClickPublish(false)
+                onClickPublish(false);
               },
               disabled: false,
               backgroundColor: '#32A7E8',
-              width:'62px',
-              height: '44px'
+              width: '62px',
+              height: '44px',
             }}
           />
         )}

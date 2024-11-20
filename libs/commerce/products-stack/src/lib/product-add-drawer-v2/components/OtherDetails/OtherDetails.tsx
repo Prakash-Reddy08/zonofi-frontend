@@ -1276,7 +1276,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
           onClick={onClose}
         >
           <Check size={18} />
-          {isEdit ? 'Update Product' : 'Add Product'}
+          {isEdit ? 'Continue' : 'Add Product'}
         </button>
       </div>
     </div>

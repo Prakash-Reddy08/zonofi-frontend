@@ -44,11 +44,11 @@ export enum DashboardFilterTypeEnum {
 }
 
 export enum DashboardAppliedFiltersEnum {
-  CATEGORY = 'category',
-  PRODUCT = 'product',
   STATE = 'state',
   DISTRICT = 'district',
   PINCODE = 'pincode',
+  CATEGORY = 'category',
+  PRODUCT = 'product',
 }
 
 export interface DashboardAppliedFilter {

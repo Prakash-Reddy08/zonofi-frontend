@@ -1,4 +1,4 @@
-import { Button } from '@mui/material';
+import { Button, Skeleton } from '@mui/material';
 import { CFA_COMMERCE_APP_ROUTES, SHARED_SVGS } from '@zonofi/shared';
 import { GetStatus, GetString } from '@zonofi/zo-components';
 import React from 'react';
@@ -12,11 +12,13 @@ interface CampaignDetailsHeaderProps {
     data?: CampaignDetails;
   };
   onPublish: () => void;
+  onRefresh: () => void;
 }
 
 export const CampaignDetailHeader: React.FC<CampaignDetailsHeaderProps> = ({
   campaginDetails,
   onPublish,
+  onRefresh,
 }) => {
   const navigate = useNavigate();
   const { actionButtonOptions, openAction, getColor, setOpenAction } =
@@ -28,14 +30,15 @@ export const CampaignDetailHeader: React.FC<CampaignDetailsHeaderProps> = ({
     });
   return (
     <div className="campaign-detail-header">
-      <div className="campaign-detail-header-back-btn">
+      <div
+        className="campaign-detail-header-back-btn"
+        onClick={() => navigate(CFA_COMMERCE_APP_ROUTES.CAMPAIGN_LIST)}
+      >
         <img
           alt="back-btn"
           src={SHARED_SVGS.BackArrowLT}
           height={'16px'}
           width={'16px'}
-          style={{ cursor: 'pointer' }}
-          onClick={() => navigate(CFA_COMMERCE_APP_ROUTES.CAMPAIGN_LIST)}
         />
         <GetString
           text={'Detail View'}
@@ -51,7 +54,33 @@ export const CampaignDetailHeader: React.FC<CampaignDetailsHeaderProps> = ({
           />
         )}
       </div>
-      <div className="campaign-analytics-card-header-action-btn">
+
+      <div
+        className="campaign-analytics-card-header-action-btn"
+        style={{ display: 'flex', alignItems: 'center' }}
+      >
+        <div
+          onClick={onRefresh}
+          style={{
+            cursor: 'pointer',
+            marginRight: '10px',
+            display: 'flex',
+            alignItems: 'center',
+          }}
+        >
+          <img
+            width={'20px'}
+            height={'20px'}
+            src={SHARED_SVGS.RefreshIconCampaign}
+            style={{ marginRight: '12px' }}
+          />
+          <GetString
+            text="Refresh"
+            fontColor="#32A7E8"
+            fontSize="16px"
+            fontStyle="semibold"
+          />
+        </div>
         <Button
           variant="outlined"
           style={{

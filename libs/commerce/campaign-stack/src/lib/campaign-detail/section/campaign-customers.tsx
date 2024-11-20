@@ -1,9 +1,11 @@
-import { AppliedSmartFilterView, CustomHeader } from '@zonofi/seller-design-system';
-import { GetString } from '@zonofi/zo-components';
-import React, { useState } from 'react';
-import { useCustomersList } from '../hooks/useCustomersList';
-import { CampaignCustomerList } from '../views/campaign-customer-list';
 import {
+  AppliedSmartFilterView,
+  CustomHeader,
+} from '@zonofi/seller-design-system';
+import { GetString } from '@zonofi/zo-components';
+import React from 'react';
+import {
+  AllInclusiveTable,
   CustomSvg,
   SHARED_SVGS,
   TableSkeleton,
@@ -42,6 +44,7 @@ interface CampaignCustomersProps {
   listInputItems: CustomListInputItems[];
   filterTab: number;
   setFilterTab: React.Dispatch<React.SetStateAction<number>>;
+  isRefreshing: boolean;
 }
 
 export const CampaignCustomers: React.FC<CampaignCustomersProps> = ({
@@ -67,6 +70,7 @@ export const CampaignCustomers: React.FC<CampaignCustomersProps> = ({
   textInputsItems,
   filterTab,
   setFilterTab,
+  isRefreshing,
 }) => {
   const onSelectPage = (pageSize: number) => {
     setPageSize(pageSize);
@@ -156,9 +160,9 @@ export const CampaignCustomers: React.FC<CampaignCustomersProps> = ({
         ]}
       />
       <AppliedSmartFilterView />
-      {isLoading ? (
-        <div>
-          <TableSkeleton columnCount={5} />
+      {isLoading || isRefreshing ? (
+        <div style={{width: '100%', display: 'flex' }}>
+          <TableSkeleton columnCount={7} />
         </div>
       ) : customerIds?.length === 0 || isError ? (
         <div
@@ -181,7 +185,11 @@ export const CampaignCustomers: React.FC<CampaignCustomersProps> = ({
           />
         </div>
       ) : (
-        <CampaignCustomerList columns={columns} columnData={columnData} />
+        <AllInclusiveTable
+          columns={columns}
+          data={columnData || []}
+          overrideCellWidth={true}
+        />
       )}
     </div>
   );

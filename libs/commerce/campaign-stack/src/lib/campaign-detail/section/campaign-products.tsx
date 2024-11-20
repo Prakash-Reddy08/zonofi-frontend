@@ -1,4 +1,11 @@
-import { CustomHeader } from '@zonofi/seller-design-system';
+import {
+  CustomFilterTypes,
+  CustomHeader,
+  CustomFilters,
+  CustomListInputItems,
+  CustomTextInputItems,
+  AppliedSmartFilterView,
+} from '@zonofi/seller-design-system';
 import { GetString } from '@zonofi/zo-components';
 import React, { useState } from 'react';
 import { useProductsList } from '../hooks/useProductsList';
@@ -32,6 +39,9 @@ interface CampaignProductsProps {
   isLoading: boolean;
   isError: boolean;
   productIds: string[];
+  textInputsItems: CustomTextInputItems[];
+  listInputItems: CustomListInputItems[];
+  isRefreshing: boolean;
 }
 
 export const CampaignProducts: React.FC<CampaignProductsProps> = ({
@@ -53,6 +63,9 @@ export const CampaignProducts: React.FC<CampaignProductsProps> = ({
   isLoading,
   isError,
   productIds,
+  textInputsItems,
+  listInputItems,
+  isRefreshing,
 }) => {
   const onSelectPage = (pageSize: number) => {
     setPageSize(pageSize);
@@ -100,7 +113,7 @@ export const CampaignProducts: React.FC<CampaignProductsProps> = ({
     <div className="customer-products-list">
       <CustomHeader
         left={['heading']}
-        right={['search', 'add', 'break', 'pagination']}
+        right={['search', 'other', 'add', 'break', 'pagination']}
         customHeading={customHeading()}
         customHeight={60}
         pagination={{
@@ -123,11 +136,21 @@ export const CampaignProducts: React.FC<CampaignProductsProps> = ({
           searchActiveScreen: 'campaignProducts',
         }}
         onAddAction={onAddProducts}
+        extraJSXElements={[
+          <CustomFilters
+            listInputItems={listInputItems}
+            textInputItems={textInputsItems}
+            filterTypes={[
+              CustomFilterTypes.SEARCH_INPUT,
+              CustomFilterTypes.LIST_INPUT,
+            ]}
+          />,
+        ]}
       />
-
-      {isLoading ? (
-        <div>
-          <TableSkeleton columnCount={5} />
+      <AppliedSmartFilterView />
+      {isLoading || isRefreshing ? (
+       <div style={{width: '100%', display: 'flex'}}>
+          <TableSkeleton columnCount={7} />
         </div>
       ) : productIds?.length === 0 || isError ? (
         <div
