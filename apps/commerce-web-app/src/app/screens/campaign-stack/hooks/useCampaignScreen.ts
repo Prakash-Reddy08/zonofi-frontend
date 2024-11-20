@@ -202,7 +202,6 @@ export const useCampaingScreen = () => {
       params: {
         pageNo: pageNo,
         pageSize: pageSize,
-        ...(status ? { status } : {}),
         ...(!isEmpty(selectedDateFilters)
           ? {
               startDate: moment(startDate).format().toString(),
