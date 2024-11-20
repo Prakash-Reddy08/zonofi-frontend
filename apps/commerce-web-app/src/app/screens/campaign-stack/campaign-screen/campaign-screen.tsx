@@ -78,12 +78,21 @@ export const CampaignScreen: React.FC<{}> = () => {
                 color: '#1F1F1F',
               }}
             />
+            {}
             <GetString
-              text={`Created on ${moment(item?.createdDate).format(
-                'DD MMM YYYY'
-              )}  | ${item?.customers?.length || 0} Customers  |  ${
-                item?.productVariants?.length || 0
-              } Products`}
+              text={
+                item?.updatedDate
+                  ? `Updated on ${moment(item?.updatedDate).format(
+                      'DD MMM YYYY'
+                    )}  | ${item?.customers?.length || 0} Customers  |  ${
+                      item?.productVariants?.length || 0
+                    } Products`
+                  : `Created on ${moment(item?.createdDate).format(
+                      'DD MMM YYYY'
+                    )}  | ${item?.customers?.length || 0} Customers  |  ${
+                      item?.productVariants?.length || 0
+                    } Products`
+              }
               fontSize="12px"
               fontColor="#8C8C8C"
               style={{ whiteSpace: 'nowrap' }}
@@ -171,12 +180,10 @@ export const CampaignScreen: React.FC<{}> = () => {
             'other',
             'break',
             'pagination',
-        ]}
+          ]}
           heading={{ text: 'Campaigns' }}
           filter={{
-            listInputItemOptions: [
-              ListInputItemOptions.campaignStatus,
-            ],
+            listInputItemOptions: [ListInputItemOptions.campaignStatus],
           }}
           pagination={{
             startRecord: campaignListResponse?.data?.startRecord || 0,
