@@ -18,7 +18,7 @@ import {
   getSelectedFilterIds,
   CampaignMessageEnum,
 } from '@zonofi/seller-rtk-store';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { debounce, isError } from 'lodash';
 import { useSearchParams } from 'react-router-dom';
 import { CustomSvg, SHARED_SVGS, TexWithTruncate } from '@zonofi/shared';
@@ -80,69 +80,86 @@ export const useCustomersList = (props: CustomersListProps) => {
       .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
       .join(' ');
   };
+  
 
-  let messages =
-    campaignCustomersResponse?.data?.data?.filter?.[0]?.options
-      ?.map((x) => {
-        return {
-          id: x?.name,
-          text: normalizeString(x?.name),
-          imgUrl: SHARED_SVGS.ErrorIcon,
-        };
-      })
-      ?.filter(
-        (x) =>
-          !(x?.id === CampaignMessageEnum.MESSAGE_SEEN) &&
-          !(x?.id === CampaignMessageEnum.MESSAGE_DELIVERED) &&
-          !(x?.id === CampaignMessageEnum.MESSAGE_SENT)
-      ) ?? [];
+  const  listInputItems  = useMemo(() => {
 
-  if (
-    campaignCustomersResponse?.data?.data?.filter?.[0]?.options?.some(
+    let messages = campaignCustomersResponse?.data?.data?.filter?.[0]?.options
+    ?.map((x) => {
+      return {
+        id: x?.name,
+        text: normalizeString(x?.name),
+        imgUrl: SHARED_SVGS.ErrorIcon,
+      };
+    })
+    ?.filter(
       (x) =>
-        x?.name === CampaignMessageEnum.MESSAGE_SEEN ||
-        x?.name === CampaignMessageEnum.MESSAGE_DELIVERED ||
-        x?.name === CampaignMessageEnum.MESSAGE_SENT
-    )
-  ) {
-    messages = [
-      ...messages,
-      {
-        id: CampaignMessageEnum.MESSAGE_DELIVERED,
-        text: 'Success',
-        imgUrl: SHARED_SVGS.RightBlue,
-      },
-    ];
-  }
+        !(x?.id === CampaignMessageEnum.MESSAGE_SEEN) &&
+        !(x?.id === CampaignMessageEnum.MESSAGE_DELIVERED) &&
+        !(x?.id === CampaignMessageEnum.MESSAGE_SENT)
+    ) ?? []
+    if (
+      campaignCustomersResponse?.data?.data?.filter?.[0]?.options?.some(
+        (x) =>
+          x?.name === CampaignMessageEnum.MESSAGE_SEEN ||
+          x?.name === CampaignMessageEnum.MESSAGE_DELIVERED ||
+          x?.name === CampaignMessageEnum.MESSAGE_SENT
+      )
+    ) {
+      messages = [
+        ...messages,
+        {
+          id: CampaignMessageEnum.MESSAGE_DELIVERED,
+          text: 'Success',
+          imgUrl: SHARED_SVGS.RightBlue,
+        },
+      ];
+    }
 
-  const listInputItems = [
-    {
-      key: ListInputItemOptions.messageStatus,
-      showDropdown: false,
-      expanded: true,
-      multiSelection: true,
-      textWithImage: true,
-      options: [
+    console.log('messages', messages)
+
+    return (
+      [
         {
-          id: CampaignMessageEnum.MESSAGE_SEEN,
-          text: 'Impressions',
-          imgUrl: SHARED_SVGS.ViewIcon,
+          key: ListInputItemOptions.messageStatus,
+          showDropdown: false,
+          expanded: true,
+          multiSelection: true,
+          textWithImage: true,
+          options: [
+            {
+              id: CampaignMessageEnum.MESSAGE_SEEN,
+              text: 'Impressions',
+              imgUrl: SHARED_SVGS.ViewIcon,
+            },
+            {
+              id: CampaignMessageEnum.engaged,
+              text: 'Engaged',
+              imgUrl: SHARED_SVGS.Click,
+            },
+            {
+              id: CampaignMessageEnum.ordered,
+              text: 'Ordered',
+              imgUrl: SHARED_SVGS.OrderIcon_,
+            },
+          ],
+          secondaryOptionsHeader: 'SENT',
+          secondaryOptions: [
+            {
+              id: CampaignMessageStatus.SUCCESS,
+              text: 'Success',
+              imgUrl: SHARED_SVGS.RightBlue,
+            },
+            ...messages,
+          ],
         },
-        {
-          id: CampaignMessageEnum.engaged,
-          text: 'Engaged',
-          imgUrl: SHARED_SVGS.Click,
-        },
-        {
-          id: CampaignMessageEnum.ordered,
-          text: 'Ordered',
-          imgUrl: SHARED_SVGS.OrderIcon_,
-        },
-      ],
-      secondaryOptionsHeader: 'SENT',
-      secondaryOptions: messages,
-    },
-  ];
+      ]
+    );
+  }, [campaignCustomersResponse]);
+
+
+
+
 
   const textInputsItems = [
     {
