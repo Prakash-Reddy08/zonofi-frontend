@@ -184,10 +184,16 @@ const CFAsTab: React.FC<{
         await updateProduct({
           workspaceId: selectedPrincipal?.sellerId,
           body: updateBody,
-        }).unwrap();
-
-        fetchProductDetails();
-        setIsEditing(false);
+        })
+          .unwrap()
+          .then(() => {
+            fetchProductDetails();
+            setIsEditing(false);
+          })
+          .catch((error) => {
+            console.error('Failed to update CFAs:', error);
+            setIsEditing(false);
+          });
       } catch (error) {
         console.error('Failed to update CFAs:', error);
         setIsEditing(false);

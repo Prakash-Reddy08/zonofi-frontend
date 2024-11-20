@@ -26,6 +26,8 @@ import {
   RemoveCustomerProductFromCampaignRequest,
   CampaignDetailsV2Response,
   CampaignDetailsV2Request,
+  CampaignFiltersResponse,
+  CampaignFiltersRequest,
 } from './model';
 
 export const campaginsApi = Api.injectEndpoints({
@@ -107,11 +109,11 @@ export const campaginsApi = Api.injectEndpoints({
       CampaignDetailsResponse,
       CampaignDetailsRequest
     >({
-      query({ workspaceId, ...params }) {
+      query(args) {
         return {
-          url: `/hub/commerce-v2/campaigns/details/${workspaceId}`,
+          url: `/hub/commerce-v2/campaigns/details/${args?.workspaceId}`,
           method: 'GET',
-          params: params,
+          params: { ...args, random: Math.random() },
         };
       },
     }),
@@ -141,7 +143,18 @@ export const campaginsApi = Api.injectEndpoints({
         };
       },
     }),
-
+    getCampaignDetailsV2: builder.query<
+      CampaignDetailsV2Response,
+      CampaignDetailsV2Request
+    >({
+      query: (args) => {
+        return {
+          url: `hub/commerce-v2/campaigns/details/customer/${args?.workspaceId}`,
+          params: args?.params,
+          method: 'GET',
+        };
+      },
+    }),
     removeProductFromCampaign: builder.mutation<
       RemoveProductFromCampaigntResponse,
       RemoveProductFromCampaignRequest
@@ -164,22 +177,51 @@ export const campaginsApi = Api.injectEndpoints({
         return {
           url: `/hub/commerce-v2/campaigns/customers`,
           method: 'DELETE',
-          params: params,
+          params: { params, random: Math.random() },
           body: { customerIds },
         };
       },
     }),
 
-    getCampaignDetailsV2: builder.query<
-      CampaignDetailsV2Response,
-      CampaignDetailsV2Request
+    getCampaignFilters: builder.query<
+      CampaignFiltersResponse,
+      CampaignFiltersRequest
     >({
-      query: (args) => {
+      query({ workspaceId, ...params }) {
         return {
-          url: `hub/commerce-v2/campaigns/details/customer/${args?.workspaceId}`,
-          params: args?.params,
+          url: `/hub/commerce-v2/campaigns/filter/${workspaceId}`,
           method: 'GET',
+          params: params,
         };
+      },
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled.then((response) => {
+          const statusArray = response?.data?.status?.map((status) => ({
+            id: status,
+            name: status,
+            eitherOr: true,
+          }));
+          const customersArray = response?.data?.customers?.map((customer) => ({
+            id: customer?.customerId,
+            name: customer?.customerName,
+            eitherOr: true,
+          }));
+
+          const statusList = mapDataToInputItems(
+            statusArray,
+            'id',
+            'name',
+            'eitherOr'
+          ).filter((x: any) => x.value);
+
+
+          dispatch(
+            addListInputItems({
+              inputItems: statusList,
+              key: ListInputItemOptions.campaignStatus,
+            })
+          );
+        });
       },
     }),
   }),
@@ -193,8 +235,9 @@ export const {
   useSendChannelCampaignMutation,
   useLazyGetCampaignDetailsQuery,
   useLazyGetCampaignCustomersQuery,
-  useGetCampaignProductsMutation,
+  useLazyGetCampaignDetailsV2Query,
   useRemoveCustomerFromCampaignMutation,
   useRemoveProductFromCampaignMutation,
-  useLazyGetCampaignDetailsV2Query,
+  useGetCampaignProductsMutation,
+  useLazyGetCampaignFiltersQuery,
 } = campaginsApi;

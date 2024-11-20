@@ -16,11 +16,12 @@ import {
   StringInputItemOptions,
   getAppliedFilters,
   getSelectedFilterIds,
+  CampaignMessageEnum,
 } from '@zonofi/seller-rtk-store';
 import { useCallback, useEffect, useState } from 'react';
 import { debounce, isError } from 'lodash';
 import { useSearchParams } from 'react-router-dom';
-import { CustomSvg, SHARED_SVGS } from '@zonofi/shared';
+import { CustomSvg, SHARED_SVGS, TexWithTruncate } from '@zonofi/shared';
 import { getFormattedAmount } from '@zonofi/common';
 import React from 'react';
 import { GetString } from '@zonofi/zo-components';
@@ -59,14 +60,14 @@ export const useCustomersList = (props: CustomersListProps) => {
     const status = getSelectedIds(ListInputItemOptions.messageStatus)?.join(
       ','
     );
-    const Status = getSelectedIds(ListInputItemOptions.messageStatus)[0];
+    const stats = getSelectedIds(ListInputItemOptions.messageStatus)[0];
     fetchCampaignCustomer({
       id: campaignId,
       ...(searchKey ? { searchKey } : {}),
       workspaceId: workspace.id,
       pageNo: pageNo,
       pageSize,
-      ...(Status ? { status } : {}),
+      ...(stats ? { stats } : {}),
       sellerWorkspaceId: workspace.id,
     });
   };
@@ -74,6 +75,27 @@ export const useCustomersList = (props: CustomersListProps) => {
   const customerCode =
     appliedFilters?.stringInputItem &&
     appliedFilters?.stringInputItem[StringInputItemOptions.customerCode];
+
+  const normalizeString = (str: string) => {
+    return str
+      .toLowerCase()
+      .split('_')
+      .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+      .join(' ');
+  };
+
+  const messageErrors = Object.values(CampaignMessageEnum)
+    ?.filter(
+      (i) =>
+        i !== CampaignMessageEnum.MESSAGE_SENT &&
+        i !== CampaignMessageEnum.MESSAGE_SEEN &&
+        i !== CampaignMessageEnum.MESSAGE_DELIVERED
+    )
+    ?.map((x) => ({
+      id: x,
+      text: normalizeString(x),
+      imgUrl: SHARED_SVGS.ErrorIcon,
+    }));
 
   const listInputItems = [
     {
@@ -106,21 +128,7 @@ export const useCustomersList = (props: CustomersListProps) => {
           text: 'Success',
           imgUrl: SHARED_SVGS.RightBlue,
         },
-        {
-          id: CampaignMessageStatus.NUMBER_ERROR,
-          text: 'Number error',
-          imgUrl: SHARED_SVGS.ErrorIcon,
-        },
-        {
-          id: CampaignMessageStatus.SETUP_ERROR,
-          text: 'Setup error',
-          imgUrl: SHARED_SVGS.ErrorIcon,
-        },
-        {
-          id: CampaignMessageStatus.RATE_LIMIT_HIT,
-          text: 'Rate limit hit',
-          imgUrl: SHARED_SVGS.ErrorIcon,
-        },
+        ...messageErrors,
       ],
     },
   ];
@@ -180,7 +188,7 @@ export const useCustomersList = (props: CustomersListProps) => {
 
   const renderErrorIcon = () => (
     <img src={SHARED_SVGS?.ErrorIcon} style={{ height: 20, width: 20 }} />
-  )
+  );
 
   const selectedData =
     campaignCustomersResponse?.data?.data?.customers?.map((x) => x?.inviteId) ??
@@ -204,8 +212,9 @@ export const useCustomersList = (props: CustomersListProps) => {
   const getTableData = (data: CampaignCustomer[]) => {
     return data?.map((item, index) => ({
       sNo: {
-        title:
-          index + (campaignCustomersResponse?.data?.data?.startRecord || 1),
+        title: (
+          index + (campaignCustomersResponse?.data?.data?.startRecord || 1)
+        )?.toString(),
         image: (
           <div
             onClick={() => {
@@ -252,58 +261,137 @@ export const useCustomersList = (props: CustomersListProps) => {
         textStyle: { color: '#32A7E8' },
         textOverflowLimit: 25,
       },
-      sent: item?.metric?.MESSAGE_SENT || item?.metric?.MESSAGE_DELIVERED ? (
-        <div style={{ display: 'flex', flexDirection: 'column' }}>
-          {renderTickIcon()}
-          <GetString
-            text={item?.metric?.MESSAGE_SENT?.description || item?.metric?.MESSAGE_DELIVERED?.description}
-            fontStyle="regular"
-            fontSize="10px"
-            fontColor="#8C8C8C"
-          />
-        </div>
-      ) : (
-        renderErrorIcon()
-      ),
-      impressions: item?.metric?.MESSAGE_SEEN ? (
-        <div style={{ display: 'flex', flexDirection: 'column' }}>
-          {renderTickIcon()}
-          <GetString
-            text={item?.metric?.MESSAGE_SEEN?.description}
-            fontStyle="regular"
-            fontSize="10px"
-            fontColor="#8C8C8C"
-          />
-        </div>
-      ) : (
-        '-'
-      ),
-      engaged:item?.metric?.engaged ? (
-        <div style={{ display: 'flex', flexDirection: 'column' }}>
-          {renderTickIcon()}
-          <GetString
-            text={item?.metric?.engaged?.description}
-            fontStyle="regular"
-            fontSize="10px"
-            fontColor="#8C8C8C"
-          />
-        </div>
-      ) : (
-         '-'
-      ),
-      ordered: item?.metric?.ordered? (
-        <div style={{ display: 'flex', flexDirection: 'column' }}>
-          {renderTickIcon()}
-          <GetString
-            text={item?.metric?.ordered?.description}
-            fontStyle="regular"
-            fontSize="10px"
-            fontColor="#8C8C8C"
-          />
-        </div>
-      ) : (
-        '-'
-      ),
+      sent:
+        item?.metric?.MESSAGE_SENT || item?.metric?.MESSAGE_DELIVERED ? (
+          <div style={{ display: 'flex', flexDirection: 'column' }}>
+            <CustomSvg
+              svg={SHARED_SVGS.RightIcon}
+              colors={{
+                fill: '#2ABB7F',
+              }}
+              height={20}
+              width={20}
+            />
+            <GetString
+              text={
+                item?.metric?.MESSAGE_SENT?.description ||
+                item?.metric?.MESSAGE_DELIVERED?.description
+              }
+              fontStyle="regular"
+              fontSize="10px"
+              fontColor="#2ABB7F"
+            />
+          </div>
+        ) : (
+          <div style={{ display: 'flex', flexDirection: 'column' }}>
+            {renderErrorIcon()}
+            <TexWithTruncate
+              title={
+                (item?.metric?.NUMBER_ERROR &&
+                  normalizeString(CampaignMessageEnum.NUMBER_ERROR)) ||
+                (item?.metric?.SETUP_ERROR &&
+                  normalizeString(CampaignMessageEnum.SETUP_ERROR)) ||
+                (item?.metric?.RATE_LIMIT_HIT &&
+                  normalizeString(CampaignMessageEnum.RATE_LIMIT_HIT)) ||
+                (item?.metric?.SYSTEM_ERROR &&
+                  normalizeString(CampaignMessageEnum.SYSTEM_ERROR)) ||
+                (item?.metric?.SPAM_RATE_LIMIT_HIT &&
+                  normalizeString(CampaignMessageEnum.SPAM_RATE_LIMIT_HIT)) ||
+                (item?.metric?.TOO_MANY_REQUEST &&
+                  normalizeString(CampaignMessageEnum.TOO_MANY_REQUEST)) ||
+                (item?.metric?.CATALOGUE_NOT_FOUND &&
+                  normalizeString(CampaignMessageEnum.CATALOGUE_NOT_FOUND)) ||
+                (item?.metric?.CATALOGUE_NOT_LINKED &&
+                  normalizeString(CampaignMessageEnum.CATALOGUE_NOT_LINKED)) ||
+                (item?.metric?.INVALID_HEADER &&
+                  normalizeString(CampaignMessageEnum.INVALID_HEADER)) ||
+                (item?.metric?.INVALID_PARAM &&
+                  normalizeString(CampaignMessageEnum.INVALID_PARAM)) ||
+                (item?.metric?.UNKNOWN_ERROR &&
+                  normalizeString(CampaignMessageEnum.UNKNOWN_ERROR)) ||
+                (item?.metric?.MISSING_PARAM &&
+                  normalizeString(CampaignMessageEnum.MISSING_PARAM)) ||
+                (item?.metric?.INVALID_PARAM_VALUE &&
+                  normalizeString(CampaignMessageEnum.INVALID_PARAM_VALUE)) ||
+                (item?.metric?.TEMPLATE_ERROR &&
+                  normalizeString(CampaignMessageEnum.TEMPLATE_ERROR)) ||
+                (item?.metric?.TEMPLATE_PARAM_ERROR &&
+                  normalizeString(CampaignMessageEnum.TEMPLATE_PARAM_ERROR)) ||
+                (item?.metric?.TEMPLATE_NOT_FOUND &&
+                  normalizeString(CampaignMessageEnum.TEMPLATE_NOT_FOUND)) ||
+                (item?.metric?.TEMPLATE_TEXT_TOO_LONG &&
+                  normalizeString(
+                    CampaignMessageEnum.TEMPLATE_TEXT_TOO_LONG
+                  )) ||
+                (item?.metric?.INCAPABLE_RECIPIENT &&
+                  normalizeString(CampaignMessageEnum.INCAPABLE_RECIPIENT)) ||
+                (item?.metric?.INVALID_RECIPIENT &&
+                  normalizeString(CampaignMessageEnum.INVALID_RECIPIENT)) ||
+                (item?.metric?.RECIPIENT_BLOCKED &&
+                  normalizeString(CampaignMessageEnum.RECIPIENT_BLOCKED)) ||
+                (item?.metric?.UNSUPPORTED_MESSAGE &&
+                  normalizeString(CampaignMessageEnum.UNSUPPORTED_MESSAGE)) ||
+                (item?.metric?.INVALID_REQUEST &&
+                  normalizeString(CampaignMessageEnum.INVALID_REQUEST)) ||
+                (item?.metric?.INVALID_TEMPLATE_NAMESPACE &&
+                  normalizeString(
+                    CampaignMessageEnum.INVALID_TEMPLATE_NAMESPACE
+                  )) ||
+                (item?.metric?.MEDIA_DOWNLOAD_ERROR &&
+                  normalizeString(CampaignMessageEnum.MEDIA_DOWNLOAD_ERROR)) ||
+                (item?.metric?.MEDIA_UPLOAD_ERROR &&
+                  normalizeString(CampaignMessageEnum.MEDIA_UPLOAD_ERROR)) ||
+                (item?.metric?.MEDIA_UPLOAD_ERROR &&
+                  normalizeString(CampaignMessageEnum.MEDIA_UPLOAD_ERROR)) ||
+                (item?.metric?.MESSAGE_EXPIRED &&
+                  normalizeString(CampaignMessageEnum.MESSAGE_EXPIRED)) ||
+                (item?.metric?.MESSAGE_PENDING_TOO_LONG &&
+                  normalizeString(
+                    CampaignMessageEnum.MESSAGE_PENDING_TOO_LONG
+                  )) ||
+                (item?.metric?.MESSAGE_TOO_LONG &&
+                  normalizeString(CampaignMessageEnum.MESSAGE_TOO_LONG)) ||
+                (item?.metric?.WEBHOOK_ERROR &&
+                  normalizeString(CampaignMessageEnum.WEBHOOK_ERROR)) ||
+                (item?.metric?.SECTION_COUNT_ERROR &&
+                  normalizeString(CampaignMessageEnum.SECTION_COUNT_ERROR)) ||
+                (item?.metric?.ROWS_COUNT_ERROR &&
+                  normalizeString(CampaignMessageEnum.ROWS_COUNT_ERROR)) ||
+                (item?.metric?.PRODUCT_COUNT_ERROR &&
+                  normalizeString(CampaignMessageEnum.PRODUCT_COUNT_ERROR)) ||
+                (item?.metric?.CATALOGUE_NOT_FOUND &&
+                  normalizeString(CampaignMessageEnum.CATALOGUE_NOT_FOUND)) ||
+                (item?.metric?.CATALOGUE_NOT_LINKED &&
+                  normalizeString(CampaignMessageEnum.CATALOGUE_NOT_LINKED)) ||
+                (item?.metric?.MISSING_PRODUCT &&
+                  normalizeString(CampaignMessageEnum.MISSING_PRODUCT)) ||
+                (item?.metric?.PRODUCT_NOT_FOUND &&
+                  normalizeString(CampaignMessageEnum.PRODUCT_NOT_FOUND)) ||
+                (item?.metric?.PRODUCT_COMPLIANCE_ERROR &&
+                  normalizeString(
+                    CampaignMessageEnum.PRODUCT_COMPLIANCE_ERROR
+                  )) ||
+                (item?.metric?.MISSING_COMPLIANCE &&
+                  normalizeString(CampaignMessageEnum.MISSING_COMPLIANCE)) ||
+                (item?.metric?.CHAR_POLICY_VIOLATION &&
+                  normalizeString(CampaignMessageEnum.CHAR_POLICY_VIOLATION)) ||
+                (item?.metric?.RESTRICTED_BY_META &&
+                  normalizeString(CampaignMessageEnum.RESTRICTED_BY_META)) ||
+                (item?.metric?.CHAR_POLICY_VIOLATION &&
+                  normalizeString(CampaignMessageEnum.CHAR_POLICY_VIOLATION)) ||
+                (item?.metric?.REENGAGEMENT_ERROR &&
+                  normalizeString(CampaignMessageEnum.REENGAGEMENT_ERROR)) ||
+                ''
+              }
+              truncateValue={36}
+              color="#DD360C"
+              fontSize={10}
+            />
+          </div>
+        ),
+      impressions: item?.metric?.MESSAGE_SEEN ? renderTickIcon() : '-',
+      engaged: item?.metric?.engaged ? renderTickIcon() : '-',
+      ordered: item?.metric?.ordered ? renderTickIcon() : '-',
       roi: item?.totalReturn ? getFormattedAmount(item?.totalReturn) : '-',
       actions: (
         <div

@@ -17,6 +17,7 @@ import { ClosedThreadActionHeader } from './closed-thread-action-header';
 import { MessageCounter } from './show-message-counter';
 import { ThreadItem } from './thread-item';
 import { ThreadsList } from './threads-list';
+import { ThreadsListLoader } from './threads-list-loader';
 
 const MAX_THREAD_TAB_WIDTH = 150;
 
@@ -156,7 +157,8 @@ export const ThreadsView: React.FC<ThreadsViewProps> = ({
     }
   };
 
-  if (isDistributor)
+  if (isDistributor) {
+    if (isLoading) return <ThreadsListLoader />;
     return (
       <SectionList<ChannelDetails>
         estimatedItemSize={90}
@@ -204,6 +206,7 @@ export const ThreadsView: React.FC<ThreadsViewProps> = ({
         }
       />
     );
+  }
 
   return (
     <>

@@ -2,8 +2,11 @@ import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, FlatList, View } from 'react-native';
 import {
   CampaignItem,
+  dispatch,
   getSelectedPrincipalAccount,
   getWorkspaceId,
+  removeSelectedIds,
+  updateCampaignsProductData,
   useAppSelector,
   useLazyGetAllCampaignsQuery,
 } from '@zonofi/seller-rtk-store';
@@ -40,6 +43,10 @@ export const SendCampaignList: React.FC<SendCampaignListProps> = (props) => {
 
   useEffect(() => {
     resetPageNo();
+    return () => {
+      dispatch(updateCampaignsProductData([]));
+      dispatch(removeSelectedIds());
+    };
   }, []);
 
   useEffect(() => {
@@ -138,7 +145,7 @@ export const SendCampaignList: React.FC<SendCampaignListProps> = (props) => {
         <View
           style={[
             globalStyles.posAbsolute,
-            globalStyles.posBottom10,
+            globalStyles.posBottom0,
             globalStyles.posLeft16,
             globalStyles.posRight16,
           ]}

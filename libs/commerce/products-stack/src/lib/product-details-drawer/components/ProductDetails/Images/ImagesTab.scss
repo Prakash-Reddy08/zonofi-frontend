@@ -93,6 +93,7 @@ $white: #ffffff;
   text-align: left;
   cursor: pointer;
   transition: background-color 0.2s;
+  justify-content: center;
 
   &:hover {
     background-color: #F3F4F6;
@@ -275,7 +276,7 @@ $white: #ffffff;
 .image-list-footer {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   padding: 0.75rem 1rem;
   background: #F9FAFB;
   border-top: 1px solid $border-color;
@@ -287,7 +288,8 @@ $white: #ffffff;
 }
 
 .add-media-wrapper {
-  position: relative;
+  display: flex;
+  align-items: flex-end;
 }
 
 .add-media-btn {

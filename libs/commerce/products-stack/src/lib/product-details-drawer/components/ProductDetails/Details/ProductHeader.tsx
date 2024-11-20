@@ -1,6 +1,7 @@
 import React from 'react';
-import { Product } from '../../../types/product';
 import './ProductHeader.scss';
+import { Chip } from '@mui/material';
+import { Product } from './DetailsTab';
 
 interface ProductHeaderProps {
   product: Product;
@@ -25,14 +26,18 @@ const ProductHeader: React.FC<ProductHeaderProps> = ({ product }) => {
           )}
         </div>
         <h2>{product.name}</h2>
+
+        <div className="price">{product.price}</div>
         <div className="tags">
-          {product.tags.map((tag) => (
-            <span key={tag} className={`tag ${tag.toLowerCase()}`}>
-              {tag}
+          {product.categories?.map((category) => (
+            <span className="tag" key={category.categoryName}>
+              {category.categoryName}
             </span>
           ))}
         </div>
-        <div className="price">{product.price}</div>
+        {/* <div className="categori">
+          <Chip label="Draft" />
+        </div> */}
       </div>
     </div>
   );

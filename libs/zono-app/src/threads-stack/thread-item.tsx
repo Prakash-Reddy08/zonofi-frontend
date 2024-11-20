@@ -6,34 +6,26 @@ import {
   ChannelTypeEnum,
   dispatch,
   getSelectedPrincipalAccount,
+  IssueTransactionType,
   store,
   updateSelectedPrincipal,
   useGetLoggedInUserType,
+  useAppSelector,
+  getChannelUnreadMesssageCount,
 } from '@zonofi/seller-rtk-store';
-import {
-  ACTUAL_WIDTH,
-  Avatar,
-  MessageCounter,
-  Strings,
-  ZONOAPPROUTES,
-  colors,
-  getIssueThreadAvatarStyle,
-  globalStyles,
-} from '@zonofi/zono-app';
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { ActivityIndicator, Pressable, View } from 'react-native';
-import { Text } from '../common';
-import { ThreadItemLoader } from '../loaders';
+import { Avatar, Text } from '../common';
+import { IssueThreadAvatar } from './issue-thread-avatar';
+import { colors, globalStyles } from '../styles';
+import { ACTUAL_WIDTH, Strings, ZONOAPPROUTES } from '../constants';
+import { MessageCounter } from './show-message-counter';
 
 interface ThreadItemProps {
   data: ChannelDetails;
-  isLoading?: boolean;
 }
 
-const ThreadItemView: React.FC<ThreadItemProps> = ({
-  data,
-  isLoading = false,
-}) => {
+const ThreadItemView: React.FC<ThreadItemProps> = ({ data }) => {
   const navigation = useNavigation();
 
   const [isloading, setIsloading] = useState(false);
@@ -42,16 +34,16 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
 
   const {
+    id: channelId,
     type,
     customerId = '',
     sellerWorkspaceId = '',
     channelName,
-    transactionType,
+    transactionType = IssueTransactionType.UNKNOWN,
     description,
     companyName,
     profilePic,
     latestMessage = Strings.NO_MSG_AVAILABLE,
-    unreadCount,
     latestMessageTimeToken = '0',
     threadTags = [],
     optedOut = false,
@@ -59,9 +51,8 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({
 
   const isCustomerThread = type === ChannelTypeEnum.CUSTOMERTHREAD;
   const isIssueThread = type === ChannelTypeEnum.ISSUETHREAD;
-  const issueThreadStyle = getIssueThreadAvatarStyle(transactionType);
   const channelTitle = channelName || description;
-  const unreadMessages = useMemo(() => Boolean(unreadCount > 0), [unreadCount]);
+  const unreadCount = useAppSelector(getChannelUnreadMesssageCount(channelId));
 
   const handleChannelResponse = (data?: ChannelDetails) => {
     if (isDistributor || isCustomerThread) {
@@ -79,7 +70,7 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({
       navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
         screen: ZONOAPPROUTES.ISSUE_THREAD_SCREEN,
         params: {
-          id: data?.id,
+          id: channelId,
         },
       });
     } else {
@@ -98,12 +89,10 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({
 
   const onPress = useCallback(() => {
     setIsloading(true);
-    getChannelDetails(data.id);
-  }, [data.id]);
+    getChannelDetails(channelId);
+  }, [channelId, getChannelDetails]);
 
-  return isLoading ? (
-    <ThreadItemLoader />
-  ) : (
+  return (
     <Pressable
       style={[
         globalStyles.flexRowAlCenterJcSpaceBetn,
@@ -123,18 +112,15 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({
       )}
 
       <View style={[globalStyles.flexRow, globalStyles.gap16]}>
-        <Avatar
-          title={channelTitle}
-          profileUrl={profilePic}
-          icon={isIssueThread ? issueThreadStyle.icon : false}
-          styles={[
-            globalStyles.mL16,
-            isIssueThread && {
-              backgroundColor: issueThreadStyle.backgroundColor,
-            },
-            globalStyles.alignSelfCenter,
-          ]}
-        />
+        {isIssueThread ? (
+          <IssueThreadAvatar type={transactionType} />
+        ) : (
+          <Avatar
+            title={channelTitle}
+            profileUrl={profilePic}
+            styles={[globalStyles.mL16, globalStyles.alignSelfCenter]}
+          />
+        )}
         <View style={[globalStyles.flex1, globalStyles.alignSelfCenter]}>
           <View
             style={[
@@ -197,7 +183,7 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({
             >
               {latestMessage}
             </Text>
-            {unreadMessages && (
+            {unreadCount > 0 && (
               <MessageCounter
                 number={unreadCount}
                 containerStyle={globalStyles.alignSelfFlexEnd}
@@ -205,12 +191,7 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({
             )}
           </View>
           {threadTags.length > 0 && (
-            <View
-              style={[
-                globalStyles.flexRow,
-                globalStyles.gap4,
-              ]}
-            >
+            <View style={[globalStyles.flexRow, globalStyles.gap4]}>
               {threadTags
                 .slice(0, 3)
                 .map(({ backgroundColor, color, text, icon: Icon }, index) => (

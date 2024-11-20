@@ -49,7 +49,7 @@ export enum CampaignMessageEnum {
   TEMPLATE_PARAM_ERROR = 'TEMPLATE_PARAM_ERROR',
   TEMPLATE_NOT_FOUND = 'TEMPLATE_NOT_FOUND',
   TEMPLATE_TEXT_TOO_LONG = 'TEMPLATE_TEXT_TOO_LONG',
-  INVALID_TEMPLATE_NAMESPA = 'INVALID_TEMPLATE_NAMESPACE',
+  INVALID_TEMPLATE_NAMESPACE = 'INVALID_TEMPLATE_NAMESPACE',
   MESSAGE_PENDING_TOO_LONG = 'MESSAGE_PENDING_TOO_LONG',
   MESSAGE_EXPIRED = 'MESSAGE_EXPIRED',
   MESSAGE_TOO_LONG = 'MESSAGE_TOO_LONG',
@@ -130,6 +130,8 @@ export interface CampaignListRequest {
     endDate?: string;
     sort?: string;
     order?: string;
+    status?: string;
+    customerId?: any;
   };
 }
 
@@ -294,9 +296,7 @@ interface MetricDataItem {
   description: string;
 }
 
-
-
-export type MetricData = Record<CampaignMessageEnum, MetricDataItem>
+export type MetricData = Record<CampaignMessageEnum, MetricDataItem>;
 
 export interface CampaignDetailsResponse {
   statusCode: number;
@@ -347,7 +347,7 @@ export interface CampaignCustomersRequest {
   pageNo: number;
   pageSize: number;
   searchKey?: string;
-  status?: string;
+  stats?: string;
   sellerWorkspaceId: string;
 }
 
@@ -425,6 +425,8 @@ export interface CampaignDetailsV2Response {
 
 export interface CampaignDetailsV2Data {
   campaignName: string;
+  description?: string;
+  source?: string;
   type: string;
   createdDate: string;
   id: string;
@@ -549,4 +551,32 @@ export interface CampaignDetailsV2Request {
     sellerWorkspaceId: string;
     includeProducts: boolean;
   };
+}
+
+export interface SendCampaignInterface {
+  id: string;
+  name: string;
+  description: string;
+  type: string;
+  sellerName: string;
+  assetUrl: string;
+  products: {
+    translations: { name: string }[];
+    productVariantPrices: { price: number }[];
+    productVariantAttribute: { minOrderQty: number };
+  };
+}
+
+export interface CampaignFiltersResponse {
+  status: PublishStatus[];
+  customers: {
+    customerId: number;
+    customerName: string;
+  }[];
+}
+export interface CampaignFiltersRequest {
+  workspaceId: string;
+  sellerWorkspaceId: string;
+  pageNo: number;
+  pageSize: number;
 }

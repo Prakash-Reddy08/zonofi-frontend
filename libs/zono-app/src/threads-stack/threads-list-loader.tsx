@@ -6,7 +6,11 @@ import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../constants';
 import { colors, globalStyles } from '../styles';
 const ShimmerView = createShimmerPlaceholder(LinearGradient);
 
-export const ThreadItemLoader = () => {
+export const ThreadsListLoader: React.FC = () => {
+  return Array.from({ length: 10 }).map((_) => <ThreadItemLoader />);
+};
+
+const ThreadItemLoader: React.FC = () => {
   return (
     <View style={[styles.container, globalStyles.pH16]}>
       <View
@@ -17,12 +21,7 @@ export const ThreadItemLoader = () => {
           <TextLoader />
           <TextLoader />
         </View>
-        <View
-          style={[
-            globalStyles.gap10,
-            globalStyles.alignItemsCenter,
-          ]}
-        >
+        <View style={[globalStyles.gap10, globalStyles.alignItemsCenter]}>
           <CountLoader />
           <DateLoader />
         </View>
@@ -31,7 +30,7 @@ export const ThreadItemLoader = () => {
   );
 };
 
-const AvatarLoader = () => (
+const AvatarLoader: React.FC = () => (
   <ShimmerView
     height={ACTUAL_HEIGHT * 0.04}
     width={ACTUAL_WIDTH * 0.09}
@@ -40,7 +39,7 @@ const AvatarLoader = () => (
   />
 );
 
-const TextLoader = () => (
+const TextLoader: React.FC = () => (
   <ShimmerView
     height={ACTUAL_HEIGHT * 0.02}
     width={ACTUAL_WIDTH * 0.66}
@@ -48,7 +47,7 @@ const TextLoader = () => (
     shimmerStyle={[globalStyles.borderRd6]}
   />
 );
-const DateLoader = () => (
+const DateLoader: React.FC = () => (
   <ShimmerView
     height={ACTUAL_HEIGHT * 0.01}
     width={ACTUAL_WIDTH * 0.1}
@@ -57,7 +56,7 @@ const DateLoader = () => (
   />
 );
 
-const CountLoader = () => (
+const CountLoader: React.FC = () => (
   <ShimmerView
     height={ACTUAL_HEIGHT * 0.02}
     width={ACTUAL_WIDTH * 0.04}

@@ -1,5 +1,11 @@
-import React from 'react';
-import { View, TextInput, TouchableOpacity, ScrollView } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import {
+  View,
+  TextInput,
+  TouchableOpacity,
+  NativeSyntheticEvent,
+  TextInputContentSizeChangeEventData,
+} from 'react-native';
 import { colors, globalStyles } from '../../styles';
 import { Divider } from 'react-native-paper';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
@@ -22,6 +28,7 @@ interface CreateCampaignDetailsProps {
   onRemoveFile: () => void;
   showLoader?: boolean;
   needCross?: boolean;
+  isNewCampaign?: boolean;
 }
 
 export const CreateCampaignDetails: React.FC<CreateCampaignDetailsProps> = ({
@@ -33,10 +40,15 @@ export const CreateCampaignDetails: React.FC<CreateCampaignDetailsProps> = ({
   onRemoveFile,
   showLoader = false,
   needCross,
+  isNewCampaign,
 }) => {
   const ShimmerView = createShimmerPlaceholder(LinearGradient);
 
+  const [descriptionHeight, setDescriptionHeight] = useState(38);
   const handleTextChange = (key: keyof typeof inputs) => (text: string) => {
+    if (key === 'description' && text === '') {
+      setDescriptionHeight(38);
+    }
     setInputs((prev) => ({
       ...prev,
       [key]: text,
@@ -49,12 +61,27 @@ export const CreateCampaignDetails: React.FC<CreateCampaignDetailsProps> = ({
     }
   };
 
+  useEffect(() => {
+    if (inputs?.description.length > 0) {
+      const defaultHeight = Math.max(
+        38,
+        inputs?.description.split('\n').length * 22
+      );
+      setDescriptionHeight(defaultHeight);
+    }
+  }, []);
+
   const inputFields = [
     {
       placeholder: Strings.ENTER_CAMPAIGN_TITILE,
       value: inputs.title,
       key: 'title' as const,
-      textStyle: { ...globalStyles.ttHovesMedium16, height: 38, padding: 0 },
+      textStyle: {
+        ...globalStyles.ttHovesMedium16,
+        height: 38,
+        padding: 0,
+        color: colors['lightTheme'].secondaryBlack,
+      },
       multiline: false,
       autofocus: true,
     },
@@ -62,11 +89,25 @@ export const CreateCampaignDetails: React.FC<CreateCampaignDetailsProps> = ({
       placeholder: Strings.ENTER_CAMPAIGN_DESC,
       value: inputs.description,
       key: 'description' as const,
-      textStyle: { ...globalStyles.ttHovesRegular16, height: 38, padding: 0 },
+      textStyle: {
+        ...globalStyles.ttHovesRegular16,
+        height: 38,
+        padding: 0,
+        color: colors['lightTheme'].secondaryBlack,
+      },
       multiline: true,
       autofocus: false,
     },
   ];
+
+  const handleContentSizeChange = (
+    e: NativeSyntheticEvent<TextInputContentSizeChangeEventData>
+  ) => {
+    const contentHeight = e.nativeEvent.contentSize.height;
+    if (contentHeight > descriptionHeight) {
+      setDescriptionHeight(contentHeight);
+    }
+  };
 
   const options = [
     {
@@ -185,7 +226,12 @@ export const CreateCampaignDetails: React.FC<CreateCampaignDetailsProps> = ({
               ) : (
                 <TextInput
                   key={input.key}
-                  style={[input.textStyle]}
+                  style={[
+                    input.textStyle,
+                    input.key === 'description' && {
+                      height: descriptionHeight,
+                    },
+                  ]}
                   placeholder={input.placeholder}
                   value={input.value}
                   onChangeText={handleTextChange(input.key)}
@@ -195,16 +241,26 @@ export const CreateCampaignDetails: React.FC<CreateCampaignDetailsProps> = ({
                   placeholderTextColor={colors['lightTheme'].textSecondaryGRey}
                   multiline={input.multiline}
                   autoFocus={input.autofocus}
+                  onContentSizeChange={
+                    input.key === 'description'
+                      ? handleContentSizeChange
+                      : undefined
+                  }
                 />
               )
             )}
-
             <Text
               style={[
-                globalStyles.ttHovesRegular16,
+                !isNewCampaign
+                  ? globalStyles.ttHovesMedium16
+                  : globalStyles.ttHovesRegular16,
                 globalStyles.mT8,
                 globalStyles.mB10,
-                { color: colors['lightTheme'].textSecondaryGRey },
+                {
+                  color: !isNewCampaign
+                    ? colors['lightTheme'].secondaryBlack
+                    : colors['lightTheme'].textSecondaryGRey,
+                },
               ]}
             >
               {Strings.HURRY_EXCLUSIVE_QUOTE}

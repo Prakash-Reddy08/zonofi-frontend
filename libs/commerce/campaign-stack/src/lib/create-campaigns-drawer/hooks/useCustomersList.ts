@@ -40,22 +40,53 @@ export const useCustomersList = (props: CustomersListHookProps) => {
   const appliedFilters = useAppSelector(getAppliedFilters);
   const activeSearchScreen = useAppSelector(getSearchActiveScreen);
   const checkboxData = {
-    checkboxIcon:
-      customersIds.length > 0
-        ? customersIds.length === customersListResponse?.data?.customers?.length
-          ? SHARED_SVGS.CheckBoxZonoBlue
-          : SHARED_SVGS.Neutral
-        : SHARED_SVGS.CheckBoxDefault,
+    checkboxIcon: (() => {
+      if (!customersIds?.length) {
+        return SHARED_SVGS.CheckBoxDefault;
+      }
+
+      const currentPageIds =
+        customersListResponse?.data?.customers?.map((item) => item.id) || [];
+      const currentPageSelectedCount = currentPageIds.filter((id) =>
+        customersIds.includes(id)
+      ).length;
+
+      if (currentPageSelectedCount === 0) {
+        return SHARED_SVGS.CheckBoxDefault;
+      }
+      if (currentPageSelectedCount === currentPageIds.length) {
+        return SHARED_SVGS.CheckBoxZonoBlue;
+      }
+      return SHARED_SVGS.Neutral;
+    })(),
     handleCheckboxClick: () => {
       if (
-        customersIds.length === customersListResponse.data?.customers?.length
+        customersListResponse?.data?.customers?.every((customer) =>
+          customersIds.includes(customer.id)
+        )
       ) {
-        onChange('customersIds', []);
-      } else {
-        const data = customersListResponse?.data?.customers?.map(
+        // Deselect only the customers from current page
+        const currentPageIds = customersListResponse.data.customers.map(
           (item) => item.id
         );
-        onChange('customersIds', data);
+        const newSelectedIds = customersIds.filter(
+          (id) => !currentPageIds.includes(id)
+        );
+        onChange('customersIds', newSelectedIds);
+      } else {
+        // Add current page customers to existing selection
+        const currentPageIds = customersListResponse.data.customers.map(
+          (item) => item.id
+        );
+        const newSelectedIds = [...(customersIds ?? []), ...currentPageIds];
+        console.log(
+          'newSelectedIds',
+          newSelectedIds,
+          currentPageIds,
+          customersListResponse?.data?.customers,
+          customersIds
+        );
+        onChange('customersIds', newSelectedIds);
       }
     },
   };

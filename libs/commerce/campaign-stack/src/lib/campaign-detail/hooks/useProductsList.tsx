@@ -46,11 +46,10 @@ interface ProductsListProps {
       onClick: () => void;
     }>
   >;
-  setProductIds: React.Dispatch<React.SetStateAction<string[]>>;
 }
 
 export const useProductsList = (props: ProductsListProps) => {
-  const { setWarningModal, setProductIds } = props;
+  const { setWarningModal } = props;
   const workspace = useAppSelector(getWorkspace);
   const pagination = useAppSelector(getPaginationKey);
   const searchKey = useAppSelector(getSearchKey);
@@ -98,16 +97,6 @@ export const useProductsList = (props: ProductsListProps) => {
       productVariantIds,
     });
   };
-
-  useEffect(() => {
-    if (campaignProductsResponse?.data && campaignProductsResponse?.isSuccess) {
-      setProductIds(
-        campaignProductsResponse?.data?.data?.products?.map((x) =>
-          x?.productVariants?.[0]?.id?.toString()
-        ) ?? []
-      );
-    }
-  }, [campaignProductsResponse]);
 
   useEffect(() => {
     getProductList();
