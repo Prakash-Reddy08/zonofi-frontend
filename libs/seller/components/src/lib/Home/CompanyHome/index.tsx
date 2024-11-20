@@ -55,7 +55,7 @@ export const CompanyHome: React.FC = () => {
   const tabs = [
     { tabName: 'Dashboard', tabIcon: null },
     { tabName: 'Day Book', tabIcon: null },
-    { tabName: 'ZoAnalyser', tabIcon: null },
+    // { tabName: 'ZoAnalyser', tabIcon: null },
   ];
 
   return (
@@ -81,12 +81,40 @@ export const CompanyHome: React.FC = () => {
         contentInsetAdjustmentBehavior="automatic"
       >
         <div className="company-home-build-your-own-metrics">
-          <img src={SHARED_SVGS.MertricsIcon} alt="" />
           <div
-            className="build-your-own-metrics-heading"
-            style={theme.fontConfig.regular}
+            style={{
+              display: 'flex',
+              justifyContent: 'center',
+              alignItems: 'center',
+            }}
           >
-            Build your own metric...
+            <img src={SHARED_SVGS.MertricsIcon} alt="" />
+            <div
+              className="build-your-own-metrics-heading"
+              style={theme.fontConfig.regular}
+            >
+              Build your own metric...
+            </div>
+          </div>
+          <div>
+            {' '}
+            <span
+              style={{
+                padding: 8,
+                borderRadius: 4,
+                width: 100,
+                textAlign: 'center',
+                backgroundColor: '#F9E9D4',
+                display: 'inline-block',
+                ...{
+                  fontSize: 12,
+                  ...theme.fontConfig.bold,
+                  color: '#A37151',
+                },
+              }}
+            >
+              COMING SOON
+            </span>
           </div>
         </div>
         {/* <RevenueMetrics /> */}
