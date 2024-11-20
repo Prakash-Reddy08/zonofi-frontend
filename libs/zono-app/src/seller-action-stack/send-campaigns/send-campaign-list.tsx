@@ -8,14 +8,14 @@ import {
   removeSelectedIds,
   updateCampaignsProductData,
   useAppSelector,
-  useLazyGetAllCampaignsQuery,
+  useGetAllCampaignsMutation,
 } from '@zonofi/seller-rtk-store';
 import { isEmpty } from 'lodash';
 import { usePagination } from '../../helpers';
+import { colors, globalStyles } from '../../styles';
+import { CampaignItemView } from './campaign-item-view';
 import { GradientButton, ListShimmerLoader } from '../../common';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
-import { CampaignItemView } from './campaign-item-view';
-import { colors, globalStyles } from '../../styles';
 import { CampaignListEmptyComponent } from './campaign-list-empty-component';
 
 interface SendCampaignListProps {
@@ -35,11 +35,9 @@ export const SendCampaignList: React.FC<SendCampaignListProps> = (props) => {
   const workspaceId = useAppSelector(getWorkspaceId);
 
   const { paginate, config, pageNo, nextPage, resetPageNo } = usePagination();
-  const [fetchCampaigns, campaignsResponse] = useLazyGetAllCampaignsQuery();
+  const [fetchCampaigns, campaignsResponse] = useGetAllCampaignsMutation();
 
   const [campaignData, setCampaignData] = useState<CampaignItem[]>([]);
-  const [lastPageNo, setLastPageNo] = useState<number | undefined>(undefined);
-  const [isFetchingPage, setIsFetchingPage] = useState<boolean>(false);
 
   useEffect(() => {
     resetPageNo();
@@ -50,20 +48,19 @@ export const SendCampaignList: React.FC<SendCampaignListProps> = (props) => {
   }, []);
 
   useEffect(() => {
-    if (pageNo !== lastPageNo && !isFetchingPage) {
-      setIsFetchingPage(true);
-      fetchCampaigns({
-        workspaceId,
-        sellerWorkspaceId:
-          selectedPrincipal?.principalWorkspaceId || workspaceId,
-        params: {
-          pageNo: pageNo,
-          pageSize: 20,
-          sort: 'createdDate',
-          order: 'DESC',
-        },
-      }).then(() => setIsFetchingPage(false));
-    }
+    fetchCampaigns({
+      workspaceId,
+      sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
+      params: {
+        pageNo: pageNo,
+        pageSize: 20,
+        sort: 'createdDate',
+        order: 'DESC',
+      },
+      body: {
+        status: [],
+      },
+    });
   }, [pageNo]);
 
   useEffect(() => {
@@ -74,26 +71,20 @@ export const SendCampaignList: React.FC<SendCampaignListProps> = (props) => {
     if (
       !config.loading &&
       !config.paginatedLoading &&
-      !campaignsResponse.isFetching &&
       campaignsResponse?.data?.data
     ) {
-      const currentPageNo = campaignsResponse?.originalArgs?.params?.pageNo;
-
       setCampaignData((prevData) => {
-        if (currentPageNo === 1) {
+        if (pageNo === 1) {
           return campaignsResponse.data?.data ?? [];
-        } else if (currentPageNo !== lastPageNo) {
-          return [...prevData, ...(campaignsResponse.data?.data ?? [])];
         } else {
-          return prevData;
+          return [...prevData, ...(campaignsResponse.data?.data ?? [])];
         }
       });
-      setLastPageNo(currentPageNo);
     }
   }, [campaignsResponse, config]);
 
   const handleEndReached = () => {
-    if (!isEmpty(campaignsResponse.data?.data) && !isFetchingPage) {
+    if (!isEmpty(campaignsResponse.data?.data)) {
       nextPage();
     }
   };
