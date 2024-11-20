@@ -78,7 +78,6 @@ export const CampaignScreen: React.FC<{}> = () => {
                 color: '#1F1F1F',
               }}
             />
-            {}
             <GetString
               text={
                 item?.updatedDate
