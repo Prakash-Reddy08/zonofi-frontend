@@ -90,7 +90,7 @@ export const CreateNewCampaignScreen: React.FC<
               mediafile={mediafile}
               onRemoveFile={() => setMediafile(null)}
               showLoader={editCampaignLoader}
-              needCross={!isEmpty(campaignId)}
+              needCross={isEmpty(campaignId)}
               isNewCampaign={isEmpty(campaignId)}
             />
 

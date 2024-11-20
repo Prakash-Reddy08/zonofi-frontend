@@ -6,16 +6,16 @@ import {
   NativeSyntheticEvent,
   TextInputContentSizeChangeEventData,
 } from 'react-native';
-import { colors, globalStyles } from '../../styles';
-import { Divider } from 'react-native-paper';
-import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
 import { Text } from '../../common';
 import { SVGS } from '../../assets';
 import { MediaFile } from '../../types';
-import { isEmpty, isUndefined } from 'lodash';
+import { isEmpty, isNull } from 'lodash';
+import { Divider } from 'react-native-paper';
 import { DocumentView } from '../upload-invoice';
-import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
+import { colors, globalStyles } from '../../styles';
 import LinearGradient from 'react-native-linear-gradient';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
+import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 
 interface CreateCampaignDetailsProps {
   userName: string;
@@ -151,7 +151,7 @@ export const CreateCampaignDetails: React.FC<CreateCampaignDetailsProps> = ({
         ]}
       >
         <View style={[globalStyles.p16]}>
-          {!isUndefined(mediafile) && !isEmpty(mediafile) ? (
+          {!isNull(mediafile) && !isEmpty(mediafile) ? (
             <View>
               <DocumentView
                 item={mediafile}
