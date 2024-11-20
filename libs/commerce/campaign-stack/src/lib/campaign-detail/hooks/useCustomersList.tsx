@@ -60,14 +60,14 @@ export const useCustomersList = (props: CustomersListProps) => {
     const status = getSelectedIds(ListInputItemOptions.messageStatus)?.join(
       ','
     );
-    const Status = getSelectedIds(ListInputItemOptions.messageStatus)[0];
+    const stats = getSelectedIds(ListInputItemOptions.messageStatus)[0];
     fetchCampaignCustomer({
       id: campaignId,
       ...(searchKey ? { searchKey } : {}),
       workspaceId: workspace.id,
       pageNo: pageNo,
       pageSize,
-      ...(Status ? { status } : {}),
+      ...(stats ? { stats } : {}),
       sellerWorkspaceId: workspace.id,
     });
   };
