@@ -3,6 +3,7 @@ import {
   colors,
   globalStyles,
   Strings,
+  SVGS,
   Text,
   useAddProductContext,
 } from '@zonofi/zono-app';
@@ -49,12 +50,7 @@ export const ImageUploadSection: React.FC<ImageUploadSectionProps> = ({
             globalStyles.borderRd12,
           ]}
         >
-          <Icon
-            name="image"
-            type={'evilicon'}
-            size={24}
-            color={colors['lightTheme'].brandiesBlue}
-          />
+          <SVGS.UploadImagePlus />
         </TouchableOpacity>
         {images.map((img, index) => (
           <View
@@ -99,7 +95,7 @@ export const ImageUploadSection: React.FC<ImageUploadSectionProps> = ({
                   styles.mainTag,
                 ]}
               >
-               {Strings.MAIN}
+                {Strings.MAIN}
               </Text>
             )}
           </View>

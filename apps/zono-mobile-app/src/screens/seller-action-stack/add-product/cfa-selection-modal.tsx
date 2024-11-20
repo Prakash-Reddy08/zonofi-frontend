@@ -11,10 +11,11 @@ import {
   useAddProductContext,
 } from '@zonofi/zono-app';
 import React from 'react';
-import { FlatList, View } from 'react-native';
+import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AssignCfaItem } from './assigned-cfa-item';
 import { getSearchKey, useAppSelector } from '@zonofi/seller-rtk-store';
+import { FlashList } from '@shopify/flash-list/src';
 
 interface CfaSelectionModalProps {}
 
@@ -35,39 +36,39 @@ export const CfaSelectionModal = React.forwardRef<
   };
 
   const onCheckboxPress = React.useCallback(
-    (id: string) => {
+    (item: CFAWithMOQ) => {
       setSelectedCfaWithMOQ((prev) => {
-        if (prev.length > 1) {
-          const isSelected = prev.find((item) => item.cfaId === id);
-          if (isSelected) {
-            return prev.filter((item) => item.cfaId === id);
-          } else {
-            const foundCfaWithMOQ = cfaWithMOQ.find(
-              (item) => item.cfaId === id
-            );
-            return [...prev, foundCfaWithMOQ!];
-          }
+        const isSelected = prev?.find(
+          (prevItem) => prevItem?.cfaId === item.cfaId
+        );
+        if (isSelected) {
+          if (prev.length > 1)
+            return prev?.filter((prevItem) => prevItem?.cfaId !== item.cfaId);
+          else return prev;
+        } else {
+          return [...prev, item];
         }
-        return [...prev];
       });
     },
-    [cfaWithMOQ]
+    [setSelectedCfaWithMOQ]
   );
 
-  const onUpdateMOQ = React.useCallback((id: string, val: string) => {
-    setSelectedCfaWithMOQ((prev) =>
-      prev.map((item) => {
-        if (item.cfaId === id) {
-          return {
-            ...item,
-            moq: val,
-          };
-        }
-
-        return { ...item };
-      })
-    );
-  }, []);
+  const onUpdateMOQ = React.useCallback(
+    (id: string, val: string) => {
+      setSelectedCfaWithMOQ((prev) =>
+        prev.map((item) => {
+          if (item.cfaId === id) {
+            return {
+              ...item,
+              moq: val,
+            };
+          }
+          return item;
+        })
+      );
+    },
+    [setSelectedCfaWithMOQ]
+  );
 
   React.useEffect(() => {
     if (searchKey) {
@@ -78,7 +79,7 @@ export const CfaSelectionModal = React.forwardRef<
     } else {
       setSearchData(cfaWithMOQ);
     }
-  }, [cfaWithMOQ]);
+  }, [searchKey, cfaWithMOQ]);
 
   return (
     <BottomSheetModalWrapper
@@ -96,6 +97,7 @@ export const CfaSelectionModal = React.forwardRef<
           leftButtonPress={() => {
             onClose?.();
           }}
+          searchBarPlaceholder={Strings.SEARCH_WITH_CFA}
           showSearch
         />
         <View
@@ -115,32 +117,48 @@ export const CfaSelectionModal = React.forwardRef<
             ]}
           >{`${cfaWithMOQ?.length} ${Strings.CFAS}`}</Text>
 
-          <FlatList
-            extraData={selectedCfaWithMOQ}
+          <FlashList
             data={searchData}
-            renderItem={({ item, index }) => (
-              <AssignCfaItem
-                key={index}
-                id={item.cfaId}
-                name={item.name}
-                moq={
-                  selectedCfaWithMOQ.find((cfa) => cfa.cfaId === item.cfaId)
-                    ?.moq || ''
-                }
-                onCheckboxPress={onCheckboxPress}
-                onUpdateMOQ={onUpdateMOQ}
-                totalCount={selectedCfaWithMOQ.length}
-                isSelected={
-                  !!selectedCfaWithMOQ.find((cfa) => cfa.cfaId === item.cfaId)
-                }
-                isEditFlow={false}
-                divisionCount={item.divionsCount}
-              />
-            )}
-            keyExtractor={(item) => item.cfaId.toString()}
+            renderItem={({ item, index }) => {
+              const foundItem = selectedCfaWithMOQ.find(
+                (cfa) => cfa?.cfaId === item?.cfaId
+              );
+              return (
+                <AssignCfaItem
+                  key={index}
+                  id={item.cfaId}
+                  name={item.name}
+                  index={index}
+                  item={item}
+                  moq={foundItem?.moq || item.moq}
+                  onCheckboxPress={onCheckboxPress}
+                  onUpdateMOQ={onUpdateMOQ}
+                  totalCfaCount={selectedCfaWithMOQ.length}
+                  containerLength={searchData.length}
+                  isSelected={!!foundItem}
+                  isEditFlow={false}
+                  divisionCount={item.divionsCount}
+                  // containerStyle={globalStyles.pV12}
+                  containerStyle={[
+                    {
+                      borderRadius: 0,
+                      padding: 0,
+                    },
+                    index === 0 && globalStyles.borderRdTop12,
+                    index + 1 === searchData.length &&
+                      globalStyles.borderRdBottom12,
+                    index + 1 === searchData.length && globalStyles.pB16,
+                    globalStyles.pT16,
+                    globalStyles.pL16,
+                  ]}
+                />
+              );
+            }}
+            keyExtractor={(item) => item?.cfaId?.toString()}
+            extraData={selectedCfaWithMOQ}
             showsVerticalScrollIndicator={false}
             keyboardShouldPersistTaps="handled"
-            contentContainerStyle={[globalStyles.pB100]}
+            contentContainerStyle={{ paddingBottom: 100 }}
           />
         </View>
         <View
@@ -152,8 +170,8 @@ export const CfaSelectionModal = React.forwardRef<
           ]}
         >
           <GradientButton
-            onPress={() => {}}
-            text={Strings.PREVIEW}
+            onPress={onClose}
+            text={Strings.NEXT}
             gradientColor={Object.values(
               colors['lightTheme'].secondaryGradient
             )}

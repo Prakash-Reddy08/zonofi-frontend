@@ -298,6 +298,7 @@ import MediaCamera from './media_camera.svg';
 import MediaFile from './media_file.svg';
 import MediaVideo from './media_video.svg';
 import UploadImage from './upload-image.svg';
+import UploadImagePlus from './add_image.svg';
 import DeleteM from './delete-m.svg';
 import ReplaceM from './replace-m.svg';
 import Right from './right.svg';
@@ -612,5 +613,6 @@ export const SVGS = {
   MediaCamera,
   MediaFile,
   MediaVideo,
-  Right
+  Right,
+  UploadImagePlus,
 };
