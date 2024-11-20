@@ -81,11 +81,19 @@ export const CampaignScreen: React.FC<{}> = () => {
               }}
             />
             <GetString
-              text={`Created on ${moment(item?.createdDate).format(
-                'DD MMM YYYY'
-              )}  | ${item?.customers?.length || 0} Customers  |  ${
-                item?.productVariants?.length || 0
-              } Products`}
+              text={
+                item?.updatedDate
+                  ? `Updated on ${moment(item?.updatedDate).format(
+                      'DD MMM YYYY'
+                    )}  | ${item?.customers?.length || 0} Customers  |  ${
+                      item?.productVariants?.length || 0
+                    } Products`
+                  : `Created on ${moment(item?.createdDate).format(
+                      'DD MMM YYYY'
+                    )}  | ${item?.customers?.length || 0} Customers  |  ${
+                      item?.productVariants?.length || 0
+                    } Products`
+              }
               fontSize="12px"
               fontColor="#8C8C8C"
               style={{ whiteSpace: 'nowrap' }}
@@ -205,8 +213,7 @@ export const CampaignScreen: React.FC<{}> = () => {
         {/* <AppliedSmartFilterView /> */}
         <AppliedSiftFilterView />
         <div className="campaign-screen-table-wrapper">
-          {campaignListResponse.isLoading ||
-          campaignListResponse?.isFetching ? (
+          {campaignListResponse.isLoading ? (
             <div style={{ flex: 1, display: 'flex' }}>
               <TableSkeleton columnCount={5} />
             </div>

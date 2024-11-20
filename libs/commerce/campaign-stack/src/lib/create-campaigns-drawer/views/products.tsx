@@ -7,6 +7,7 @@ import {
   AllInclusiveTable,
   CustomPopUp,
   getTagItem,
+  ProductTitleWithImageCommon,
   SHARED_SVGS,
   TableSkeleton,
 } from '@zonofi/shared';
@@ -45,7 +46,18 @@ export const ProductsList: React.FC<ProductsListProps> = ({
     if (productsResponse.isSuccess) {
       return productsResponse.data.products.map((item) => ({
         sku: {
-          title: <GetString text={item.parentSku} fontColor="#32A7E8" />,
+          title: (
+            <ProductTitleWithImageCommon
+              product={{
+                name: item.productVariants[0].name,
+                sku: item.parentSku,
+                categories: item.productVariants[0].categories || [],
+                redirectUrl: item.productVariants[0]?.assets[0]?.redirectUrl,
+              }}
+              onClick={() => {}}
+            />
+          ),
+          // <GetString text={item.parentSku} fontColor="#32A7E8" />,
           image: (
             <img
               src={
