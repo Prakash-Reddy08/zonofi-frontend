@@ -357,10 +357,10 @@ export const OrderDetailsScreen: React.FC = () => {
   }, []);
 
   useEffect(() => {
-     if ( cancelOrderResponse?.isSuccess && cancelOrderResponse?.data ) {
+    if (cancelOrderResponse?.isSuccess && cancelOrderResponse?.data) {
       fetch(getPayload());
-     }
-  },[cancelOrderResponse])
+    }
+  }, [cancelOrderResponse]);
 
   const [sortDirection, setSortDirection] = useState('DESC');
 
@@ -426,6 +426,21 @@ export const OrderDetailsScreen: React.FC = () => {
     BeforeConfirmedOrderStatuses.includes(
       orderDetailsSummary?.status as OrderStatusEnum
     );
+
+  const showCancelOrderBtn = useMemo(() => {
+    if (loggedInUserType === 'distributor') {
+      if (
+        response?.data?.userType !== 'C' &&
+        response?.data?.status?.toLowerCase()?.includes('submitted')
+      ) {
+        return true;
+      }
+    } else if (response?.data?.status?.toLowerCase()?.includes('submitted')) {
+      return true;
+    }
+
+    return false;
+  }, [loggedInUserType, response]);
 
   const isEditable =
     loggedInUserType !== 'distributor' &&
@@ -1388,6 +1403,7 @@ export const OrderDetailsScreen: React.FC = () => {
         }
         isDivisionCredit={showCreditLimit}
         showAcknowledgeBtn={showAcknowledgeBtn}
+        showCancelOrderBtn={showCancelOrderBtn}
       />
       <MultiToast
         toastsInfoList={[

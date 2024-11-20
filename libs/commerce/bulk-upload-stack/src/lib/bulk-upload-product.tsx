@@ -191,6 +191,29 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
               erpUOM: '',
               erpPriceUOM: '',
               quantity: Number(item?.quantity) || 0,
+              assets: item?.productImages?.map((i: any, index: number) => {
+                let filename = '';
+                let extension = '';
+                try {
+                  const urlObj = new URL(i);
+                  filename =
+                    urlObj.searchParams.get('filename') || item?.productName;
+                  extension =
+                    filename?.split('.')?.[filename?.split('.')?.length - 1];
+                  return {
+                    fileName: filename,
+                    mimeType: `image/${extension}`,
+                    sequence: 1,
+                    type: 'IMAGE',
+                    subType: index === 0 ? 'featured' : 'gallery',
+                    isArchived: 0,
+                    isNewAsset: 1,
+                  };
+                } catch (error) {
+                  console.warn(`Invalid image URL: `, error);
+                  return {};
+                }
+              }),
             },
           ],
           customFields: {},
@@ -255,6 +278,7 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
   );
 
   useEffect(() => {
+    console.log('fileData: ', fileData);
     setConvertedData(fileData);
     setTotalRecords(fileData?.length);
   }, [fileData]);
@@ -428,6 +452,12 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
 
     return data?.map((item: any) => {
       const reformedItem = item;
+
+      let productImages;
+      if (item?.productImages && isString(item?.productImages)) {
+        productImages = item?.productImages?.split(',');
+      }
+
       const divisions = isObject(reformedItem?.divisionCode)
         ? reformedItem?.divisionCode
         : divisionDropdownOptions?.filter(
@@ -557,7 +587,8 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
         expiryBeforeAfter ||
         headDivisions ||
         expDate ||
-        mfdDate
+        mfdDate ||
+        productImages
       ) {
         return {
           ...reformedItem,
@@ -574,6 +605,7 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
             { ...divisions?.[0], headDivision: { ...headDivisions?.[0] } },
           ],
           country: 'IN',
+          productImages: productImages,
         };
       }
 
@@ -604,8 +636,27 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
   ]);
 
   const getRowCellDataMap = (data: ProductUpload[]) => {
-    return data?.map((item, index) => {
+    return data?.map((item) => {
       return {
+        productImages:
+          item?.productImages?.length !== 0 ? (
+            <div
+              style={{
+                display: 'flex',
+                gap: 10,
+                alignItems: 'center',
+              }}
+            >
+              <img src={item?.productImages?.[0]} width={60} height={60} />
+              {item?.productImages?.length - 1 !== 0 && (
+                <span className="primary-font-regular">
+                  +{item?.productImages?.length - 1}
+                </span>
+              )}
+            </div>
+          ) : (
+            '-'
+          ),
         productName: item?.productName,
         description: item?.description,
         skuCode: item?.skuCode,
@@ -819,6 +870,8 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
     setEndRecord(newPageSize);
     setPageSize(newPageSize);
   };
+
+  console.log('editableData: ', editableData);
 
   const isLoading = useMemo(() => {
     return (

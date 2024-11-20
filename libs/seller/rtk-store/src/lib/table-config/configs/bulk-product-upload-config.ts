@@ -4,6 +4,7 @@ export const bulkProductUploadConfig: Record<
   BulkProductColumnKey,
   ColumnConfig
 > = {
+  productImages: { name: 'Product Images', field: 'component' },
   productName: { name: 'Product Name' },
   description: { name: 'Description' },
   skuCode: { name: 'SKU Code' },
