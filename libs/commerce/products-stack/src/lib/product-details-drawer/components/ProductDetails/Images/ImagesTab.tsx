@@ -456,13 +456,19 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
               {activeMenu === item.filename && (
                 <div
                   className="menu-dropdown"
+                  style={{
+                    position: 'absolute',
+                    top: '100%',
+                    zIndex: 100000,
+                    // left: 20,
+                  }}
                   onClick={(e) => e.stopPropagation()}
                 >
                   <button className="menu-item">
                     <Eye size={16} />
                     View Image
                   </button>
-                  <button
+                  {/* <button
                     onClick={() => {
                       setReuploading(true);
                       setReuploadSequenceNo(item.sequenceNo);
@@ -472,7 +478,7 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
                   >
                     <RotateCw size={16} />
                     Re-upload
-                  </button>
+                  </button> */}
                   <button
                     onClick={() =>
                       onUploadFile({
@@ -494,11 +500,10 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
 
         <div className="image-list-footer">
           {/* <div className="upload-count">7/7 image uploaded</div> */}
-          <div className="add-media-wrapper">
+          <div className="dropdown-wrapper">
             <button
-              className="add-media-btn"
+              className="add-image-btn"
               onClick={(e) => {
-                e.stopPropagation();
                 setShowAddMediaMenu(!showAddMediaMenu);
               }}
             >
@@ -508,7 +513,7 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
 
             {showAddMediaMenu && (
               <div
-                className="add-media-dropdown"
+                className="dropdown-menu"
                 onClick={(e) => e.stopPropagation()}
               >
                 <button className="menu-item" onClick={handleUploadClick}>
