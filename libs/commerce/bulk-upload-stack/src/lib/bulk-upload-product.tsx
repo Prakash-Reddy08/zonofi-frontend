@@ -192,15 +192,27 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
               erpPriceUOM: '',
               quantity: Number(item?.quantity) || 0,
               assets: item?.productImages?.map((i: any, index: number) => {
-                return {
-                  fileName: item?.productName,
-                  mimeType: 'image/png',
-                  sequence: 1,
-                  type: 'IMAGE',
-                  subType: index === 0 ? 'featured' : 'gallery',
-                  isArchived: 0,
-                  isNewAsset: 1,
-                };
+                let filename = '';
+                let extension = '';
+                try {
+                  const urlObj = new URL(i);
+                  filename =
+                    urlObj.searchParams.get('filename') || item?.productName;
+                  extension =
+                    filename?.split('.')?.[filename?.split('.')?.length - 1];
+                  return {
+                    fileName: filename,
+                    mimeType: `image/${extension}`,
+                    sequence: 1,
+                    type: 'IMAGE',
+                    subType: index === 0 ? 'featured' : 'gallery',
+                    isArchived: 0,
+                    isNewAsset: 1,
+                  };
+                } catch (error) {
+                  console.warn(`Invalid image URL: `, error);
+                  return {};
+                }
               }),
             },
           ],
@@ -624,7 +636,7 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
   ]);
 
   const getRowCellDataMap = (data: ProductUpload[]) => {
-    return data?.map((item, index) => {
+    return data?.map((item) => {
       return {
         productImages:
           item?.productImages?.length !== 0 ? (
