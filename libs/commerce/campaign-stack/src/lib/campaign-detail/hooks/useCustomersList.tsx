@@ -57,9 +57,7 @@ export const useCustomersList = (props: CustomersListProps) => {
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
 
   const getCustomerList = (searchKey?: string) => {
-    const stats = getSelectedIds(ListInputItemOptions.messageStatus)?.join(
-      ','
-    );
+    const stats = getSelectedIds(ListInputItemOptions.messageStatus)?.join(',');
     fetchCampaignCustomer({
       id: campaignId,
       ...(searchKey ? { searchKey } : {}),
@@ -83,26 +81,39 @@ export const useCustomersList = (props: CustomersListProps) => {
       .join(' ');
   };
 
-  const messages =
-    campaignCustomersResponse?.data?.data?.filter?.[0]?.options?.map((x) => {
-      if (
-        x?.name === CampaignMessageEnum.MESSAGE_SEEN ||
-        x?.name === CampaignMessageEnum.MESSAGE_DELIVERED ||
-        x?.name === CampaignMessageEnum.MESSAGE_SENT
-      ) {
-        return {
-          id: normalizeString(CampaignMessageEnum.MESSAGE_DELIVERED),
-          text: 'Success',
-          imgUrl: SHARED_SVGS.RightBlue,
-        };
-      } else {
+  let messages =
+    campaignCustomersResponse?.data?.data?.filter?.[0]?.options
+      ?.map((x) => {
         return {
           id: x?.name,
           text: normalizeString(x?.name),
           imgUrl: SHARED_SVGS.ErrorIcon,
         };
-      }
-    }) ?? [];
+      })
+      ?.filter(
+        (x) =>
+          !(x?.id === CampaignMessageEnum.MESSAGE_SEEN) &&
+          !(x?.id === CampaignMessageEnum.MESSAGE_DELIVERED) &&
+          !(x?.id === CampaignMessageEnum.MESSAGE_SENT)
+      ) ?? [];
+
+  if (
+    campaignCustomersResponse?.data?.data?.filter?.[0]?.options?.some(
+      (x) =>
+        x?.name === CampaignMessageEnum.MESSAGE_SEEN ||
+        x?.name === CampaignMessageEnum.MESSAGE_DELIVERED ||
+        x?.name === CampaignMessageEnum.MESSAGE_SENT
+    )
+  ) {
+    messages = [
+      ...messages,
+      {
+        id: CampaignMessageEnum.MESSAGE_DELIVERED,
+        text: 'Success',
+        imgUrl: SHARED_SVGS.RightBlue,
+      },
+    ];
+  }
 
   const listInputItems = [
     {
@@ -118,12 +129,12 @@ export const useCustomersList = (props: CustomersListProps) => {
           imgUrl: SHARED_SVGS.ViewIcon,
         },
         {
-          id:  CampaignMessageEnum.engaged,
+          id: CampaignMessageEnum.engaged,
           text: 'Engaged',
           imgUrl: SHARED_SVGS.Click,
         },
         {
-          id:  CampaignMessageEnum.ordered,
+          id: CampaignMessageEnum.ordered,
           text: 'Ordered',
           imgUrl: SHARED_SVGS.OrderIcon_,
         },
