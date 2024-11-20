@@ -4,6 +4,7 @@ import {
   colors,
   globalStyles,
   InputKeyboardType,
+  SelectInput,
   Text,
   useAddProductContext,
 } from '@zonofi/zono-app';
@@ -11,7 +12,6 @@ import React from 'react';
 import { TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { AssignCfaItem } from './assigned-cfa-item';
-import { SelectInput } from './select-input';
 
 interface Props {
   onAssignCfaBtnPress: () => void;
@@ -136,12 +136,17 @@ export const OtherDetailsSection: React.FC<Props> = ({
                 return (
                   <SelectInput
                     onPress={onSelectDivisionBtnPress}
-                    placeholderText="Head Division (Division)"
+                    placeholderText=" Head Division (Division) "
+                    borderColor={colors['lightTheme'].textSecondary}
+                    labeltextColor={colors['lightTheme'].textSecondary}
+                    labelTextStyle={globalStyles.ttHovesMedium14.fontFamily}
                     isEmpty={!selectedDivision}
                     isDisabled={true}
+                    containerStyle={globalStyles.flex1}
                   >
                     <View
                       style={[
+                        globalStyles.flexRow,
                         globalStyles.flex1,
                         globalStyles.flexRowAlCenterJcSpaceBetn,
                       ]}
