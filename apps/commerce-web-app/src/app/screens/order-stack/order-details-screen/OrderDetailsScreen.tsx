@@ -816,7 +816,7 @@ export const OrderDetailsScreen: React.FC = () => {
     .filter((key) => columnConfig[key].isAdditional)
     .map((filteredKey) => ({ ...columnConfig[filteredKey], key: filteredKey }));
 
-  const onDownloadOrder = (type: string) => {
+  const onDownloadOrder = (type: string,downloadtype:string) => {
     console.log(response?.data, 'return the responsedatass');
     downloadOrder({
       workspaceId: workspaceId,
@@ -825,6 +825,7 @@ export const OrderDetailsScreen: React.FC = () => {
       customerId:
         selectedCustomer?.id || selectedPrincipal?.inviteId || customerId,
       type: type,
+      downloadtype:downloadtype
     });
 
     // downloadOrderDetails({

@@ -54,7 +54,7 @@ export interface OrderDetailsHeaderProps {
   status?: string;
   onSubmit?: () => void;
   onCancel?: () => void;
-  onDownload?: (type: string) => void;
+  onDownload?: (type: string,downloadtype:string) => void;
   onPoFileDownload?: () => void;
   isDownloading?: boolean;
   invoices?: { id: string; invoiceNumber: string }[];
@@ -720,7 +720,7 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
             <TouchableOpacity disabled={isDownloading}>
               <OrderDownloadButton
                 invoices={invoices}
-                onSubmit={(type: string) => onDownload && onDownload(type)}
+                onSubmit={(type: string,downloadtype:string) => onDownload && onDownload(type,downloadtype)}
                 id={0}
               />
             </TouchableOpacity>
