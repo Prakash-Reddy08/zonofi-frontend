@@ -6,7 +6,11 @@ import { SHARED_SVGS } from '@zonofi/shared';
 
 import {
   ListInputItemOptions,
+  SiftScreenEnum,
+  clearAppliedFilter,
+  dispatch,
   getAppliedFilters,
+  getAppliedFiltersByScreen,
   getPaginationKey,
   getSearchActiveScreen,
   getSearchKey,
@@ -24,6 +28,9 @@ export const useCampaingScreen = () => {
   const pagination = useAppSelector(getPaginationKey);
   const searchKey = useAppSelector(getSearchKey);
   const appliedFilters = useAppSelector(getAppliedFilters);
+  const appliedSiftFilters = useAppSelector(
+    getAppliedFiltersByScreen(SiftScreenEnum.CAMPAIGN_LIST_SCREEN)
+  );
   const { calendarInputItem } = appliedFilters;
   const selectedDateFilters = calendarInputItem
     ? Object.values(calendarInputItem).reduce(
@@ -46,8 +53,8 @@ export const useCampaingScreen = () => {
     ''
   );
   const [dateSelectionRange, setDateSelectionRange] = useState({
-    startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
-    endDate: new Date(moment().format('YYYY-MM-DD')),
+    startDate: new Date(moment().subtract(30, 'days').format()),
+    endDate: new Date(moment().endOf('day').format()),
   });
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
 
@@ -185,6 +192,7 @@ export const useCampaingScreen = () => {
     const endDate = selectedDateFilters?.[0]
       ? dateSelectionRange?.endDate
       : moment().toDate();
+
     getCampaignList({
       sellerWorkspaceId: workspaceId,
       workspaceId: workspaceId,
@@ -194,8 +202,8 @@ export const useCampaingScreen = () => {
         ...(status ? { status } : {}),
         ...(!isEmpty(selectedDateFilters)
           ? {
-              startDate: moment(startDate?.toString()).format('YYYY-MM-DD'),
-              endDate: moment(endDate?.toString()).format('YYYY-MM-DD'),
+              startDate: moment(startDate).format().toString(),
+              endDate: moment(endDate).endOf('day').format().toString(),
             }
           : {}),
         ...(customerId ? { customerId } : {}),
@@ -229,8 +237,12 @@ export const useCampaingScreen = () => {
 
   useEffect(() => {
     getAllCampaignList();
-  }, [pageNo, pageSize, JSON.stringify(appliedFilters)]
-);
+  }, [
+    pageNo,
+    pageSize,
+    JSON.stringify(appliedFilters),
+    JSON.stringify(appliedSiftFilters),
+  ]);
 
   useEffect(() => {
     if (searchKey !== '') {
@@ -247,6 +259,10 @@ export const useCampaingScreen = () => {
       debounceSearch.cancel();
     };
   }, [searchKey]);
+
+  useEffect(() => {
+    dispatch(clearAppliedFilter);
+  }, []);
 
   return {
     columns,
