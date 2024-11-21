@@ -10,9 +10,9 @@ import {
   GradientButton,
   UploadFile,
   CampaignInfoCard,
+  SVGS,
 } from '@zonofi/zono-app';
 import {
-  CampaignFunnelDetails,
   ErrorVariants,
   dispatch,
   getSelectedPrincipalAccount,
@@ -36,14 +36,19 @@ interface CampaignDataState {
 
 interface CampaignFunnelDataState {
   customerCount: number;
-  campaignFunnel: CampaignFunnelDetails;
+  funnelMetrics: Array<{
+    name: string;
+    number: number;
+    icon: JSX.Element;
+    islast?: boolean;
+  }>;
 }
 
 export const CampaignDetailsScreen: React.FC<
   SellerActionStackNavProps<'CampaignDetailsScreen'>
 > = ({ navigation, route }) => {
   const campaignId = route?.params?.id ?? '';
-  const workspaceId = useAppSelector(getWorkspaceId);
+  const workspaceId: string = useAppSelector(getWorkspaceId);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
 
   const [campaignData, setCampaignData] = useState<CampaignDataState | null>(
@@ -81,6 +86,31 @@ export const CampaignDetailsScreen: React.FC<
         productCount,
         campaignFunnel,
       } = campaignByIdResponse.data?.data;
+
+      const funnelMetrics = [
+        {
+          name: 'Sent',
+          number: campaignFunnel.MESSAGE_SENT.number,
+          icon: <SVGS.SmallTick />,
+        },
+        {
+          name: 'Impression',
+          number: campaignFunnel.MESSAGE_SEEN.number,
+          icon: <SVGS.Impression />,
+        },
+        {
+          name: 'Engaged',
+          number: campaignFunnel.engagedCount.number,
+          icon: <SVGS.Engaged />,
+        },
+        {
+          name: 'Order',
+          number: campaignFunnel.orderedCount.number,
+          icon: <SVGS.Ordered />,
+          islast: true,
+        },
+      ];
+
       setMediafile(source ? { path: String(source), type: 'image/jpg' } : null);
       setCampaignData({
         campaignName,
@@ -92,7 +122,7 @@ export const CampaignDetailsScreen: React.FC<
       });
       setCampaignFunnelData({
         customerCount,
-        campaignFunnel,
+        funnelMetrics,
       });
       setIsLoading(false);
     } else if (campaignByIdResponse.isError) {
@@ -203,9 +233,45 @@ export const CampaignDetailsScreen: React.FC<
             >
               {'Targeted Customers'}
             </Text>
-
-           
           </View>
+          {campaignFunnelData?.funnelMetrics.map((item, index) => {
+            return (
+              <View
+                key={index}
+                style={[
+                  globalStyles.flexRowAlCenterJcSpaceBetn,
+                  !item?.islast && globalStyles.mB6,
+                ]}
+              >
+                <View style={[globalStyles.flexRowAlCenter]}>
+                  {item?.icon}
+                  <Text
+                    style={[
+                      globalStyles.ttHovesRegular10,
+                      globalStyles.mL4,
+                      { color: colors['lightTheme'].dimGray },
+                    ]}
+                  >
+                    {item?.name}
+                  </Text>
+                </View>
+
+                <View
+                  style={{
+                    width: 191,
+                    height: 12,
+                    backgroundColor: '#8C3CFF',
+                  }}
+                />
+                <Text
+                  style={[
+                    globalStyles.ttHovesRegular10,
+                    { color: colors['lightTheme'].dimGray },
+                  ]}
+                >{`${item?.number} Cust`}</Text>
+              </View>
+            );
+          })}
         </View>
       </ScrollView>
 
