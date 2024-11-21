@@ -7,3 +7,4 @@ export * from './create-campaign-type';
 export * from './campaign-product-modal';
 export * from './campaign-product-item';
 export * from './campaign-button-group';
+export * from './expanded-campaign-description';

@@ -11,10 +11,15 @@ import {
   DocumentView,
   ACTUAL_HEIGHT,
   UploadFile,
+  SVGS,
+  ExpandedCampaignDescription,
 } from '@zonofi/zono-app';
 import {
+  ErrorVariants,
+  dispatch,
   getSelectedPrincipalAccount,
   getWorkspaceId,
+  showToast,
   useAppSelector,
   useLazyGetCampaignDetailsQuery,
 } from '@zonofi/seller-rtk-store';
@@ -44,7 +49,7 @@ export const CampaignDetailsScreen: React.FC<
 
   const [campaignData, setCampaignData] = useState<CampaignDataState>();
   const [mediafile, setMediafile] = useState<UploadFile | null>(null);
-
+  const [loader, setLoader] = useState(true);
   const [fetchCampaignById, campaignByIdResponse] =
     useLazyGetCampaignDetailsQuery();
 
@@ -74,12 +79,8 @@ export const CampaignDetailsScreen: React.FC<
         customerCount,
         productCount,
       } = campaignByIdResponse.data?.data;
-      if (!isEmpty(source)) {
-        setMediafile({
-          path: String(source),
-          type: 'image/jpg',
-        });
-      }
+      setMediafile(source ? { path: String(source), type: 'image/jpg' } : null);
+
       setCampaignData({
         campaignName,
         description,
@@ -88,8 +89,45 @@ export const CampaignDetailsScreen: React.FC<
         customerCount,
         productCount,
       });
+      setLoader(false);
+    }
+    if (campaignByIdResponse.isError) {
+      dispatch(
+        showToast({
+          message: Strings.SOMETHING_WENT_WRONG,
+          type: ErrorVariants.DANGER,
+          canDisplay: true,
+          responseStatus: 'Error',
+        })
+      );
+      setLoader(false);
     }
   }, [campaignByIdResponse]);
+
+  const isLoading = loader || campaignByIdResponse.isLoading;
+
+  const shimmerData = [
+    {
+      key: 0,
+      width: ACTUAL_WIDTH * 0.2,
+      height: ACTUAL_HEIGHT * 0.02,
+    },
+    {
+      key: 1,
+      width: ACTUAL_WIDTH * 0.8,
+      height: ACTUAL_HEIGHT * 0.04,
+    },
+    {
+      key: 2,
+      width: ACTUAL_WIDTH * 0.8,
+      height: ACTUAL_HEIGHT * 0.07,
+    },
+    {
+      key: 3,
+      width: ACTUAL_WIDTH * 0.35,
+      height: ACTUAL_HEIGHT * 0.022,
+    },
+  ];
 
   return (
     <View
@@ -118,7 +156,7 @@ export const CampaignDetailsScreen: React.FC<
           { color: colors['lightTheme'].secondaryBlack },
         ]}
       >
-        {'PUBLISHED CAMPAIGN'}
+        {Strings.PUBLISHED_CAMPAIGN}
       </Text>
       <ScrollView
         showsVerticalScrollIndicator={false}
@@ -132,89 +170,138 @@ export const CampaignDetailsScreen: React.FC<
           ]}
         >
           {!isNull(mediafile) && !isEmpty(mediafile) ? (
-            <DocumentView
-              item={mediafile}
-              needViewComponent={false}
-              imageWidth={ACTUAL_WIDTH * 0.858}
-              imageHeight={ACTUAL_HEIGHT * 0.192}
-              resizeMode="cover"
-              needCross={false}
-            />
-          ) : (
+            <View>
+              <DocumentView
+                item={mediafile}
+                needViewComponent={false}
+                imageWidth={ACTUAL_WIDTH * 0.858}
+                imageHeight={ACTUAL_HEIGHT * 0.192}
+                resizeMode="cover"
+                needCross={false}
+              />
+            </View>
+          ) : isLoading ? (
             <ShimmerView
               height={ACTUAL_HEIGHT * 0.192}
-              width={ACTUAL_WIDTH * 0.84}
+              width={ACTUAL_WIDTH * 0.858}
               visible={false}
               shimmerStyle={[globalStyles.mR6, globalStyles.borderRd12]}
             />
-          )}
-
-          <View style={[globalStyles.pH8, globalStyles.mT12]}>
+          ) : (
             <View
               style={[
-                globalStyles.alignSelfFlexStart,
-                globalStyles.pH4,
-                globalStyles.pV2,
-                globalStyles.borderRd4,
+                globalStyles.pH12,
+                globalStyles.borderRd12,
+                globalStyles.borderWidth1plus,
+                globalStyles.alCentJcCenter,
+                globalStyles.pV44,
                 {
-                  backgroundColor: isEmpty(campaignData?.publishedDate)
-                    ? colors['lightTheme'].lightCream
-                    : colors['lightTheme'].honeyDew,
+                  borderColor: colors['lightTheme'].ashGray,
+                  backgroundColor: colors['lightTheme'].lightGray,
                 },
               ]}
             >
-              <Text
-                style={[
-                  globalStyles.ttHovesMedium12,
-                  {
-                    color: isEmpty(campaignData?.publishedDate)
-                      ? colors['lightTheme'].goldenYellow
-                      : colors['lightTheme'].checkGreen,
-                  },
-                ]}
-              >
-                {isEmpty(campaignData?.publishedDate)
-                  ? 'Not Published'
-                  : 'Published'}
-              </Text>
+              <SVGS.Photos width={80} height={80} />
             </View>
+          )}
 
-            <Text
-              style={[
-                globalStyles.ttHovesDemiBold20,
-                globalStyles.mV4,
-                { color: colors['lightTheme'].black },
-              ]}
-            >
-              {campaignData?.campaignName}
-            </Text>
+          <View style={[globalStyles.pH8, globalStyles.mT12]}>
+            {isLoading ? (
+              <>
+                {shimmerData.map((item, index) => {
+                  return (
+                    <View key={index}>
+                      <ShimmerView
+                        key={item?.key}
+                        height={item?.height}
+                        width={item?.width}
+                        visible={false}
+                        shimmerStyle={[
+                          globalStyles.mV4,
+                          globalStyles.borderRd12,
+                        ]}
+                      />
+                    </View>
+                  );
+                })}
+              </>
+            ) : (
+              <>
+                <View
+                  style={[
+                    globalStyles.alignSelfFlexStart,
+                    globalStyles.pH4,
+                    globalStyles.pV2,
+                    globalStyles.borderRd4,
+                    {
+                      backgroundColor: isEmpty(campaignData?.publishedDate)
+                        ? colors['lightTheme'].lightCream
+                        : colors['lightTheme'].honeyDew,
+                    },
+                  ]}
+                >
+                  <Text
+                    style={[
+                      globalStyles.ttHovesMedium12,
+                      {
+                        color: isEmpty(campaignData?.publishedDate)
+                          ? colors['lightTheme'].goldenYellow
+                          : colors['lightTheme'].checkGreen,
+                      },
+                    ]}
+                  >
+                    {isEmpty(campaignData?.publishedDate)
+                      ? Strings.NOT_PUBLISHED
+                      : Strings.PUBLISHED}
+                  </Text>
+                </View>
 
-            <Text
-              style={[
-                globalStyles.ttHovesRegular14,
-                { color: colors['lightTheme'].textSecondary },
-              ]}
-            >
-              {campaignData?.description}
-            </Text>
+                <Text
+                  style={[
+                    globalStyles.ttHovesDemiBold20,
+                    globalStyles.mV4,
+                    { color: colors['lightTheme'].black, lineHeight: 20 },
+                  ]}
+                >
+                  {campaignData?.campaignName}
+                </Text>
 
-            <Text
-              style={[
-                globalStyles.ttHovesRegular14,
-                globalStyles.mT4,
-                { color: colors['lightTheme'].textSecondary },
-              ]}
-            >
-              {`${campaignData?.customerCount ?? 0} ${Strings.CUSTOMERS} ${
-                Strings.DOT_SEPERATOR_M
-              } ${
-                !isUndefined(campaignData?.productCount)
-                  ? campaignData.productCount > 9
-                    ? campaignData.productCount
-                    : `0${campaignData.productCount}`
-                  : '00'
-              } ${Strings.PRODUCTS}`}
-            </Text>
+                <ExpandedCampaignDescription
+                  description={String(campaignData?.description)}
+                  textStyle={{
+                    ...globalStyles.ttHovesRegular14,
+                    color: colors['lightTheme'].textSecondary,
+                    lineHeight: 20,
+                  }}
+                  readTextStyle={{
+                    ...globalStyles.ttHovesMedium14,
+                    color: colors['lightTheme'].brandiesBlue,
+                  }}
+                />
+
+                <Text
+                  style={[
+                    globalStyles.ttHovesRegular14,
+                    globalStyles.mT4,
+                    { color: colors['lightTheme'].textSecondary },
+                  ]}
+                >
+                  {`${
+                    !isUndefined(campaignData?.customerCount)
+                      ? campaignData?.customerCount > 9
+                        ? campaignData?.customerCount
+                        : `0${campaignData?.customerCount}`
+                      : '00'
+                  } ${Strings.CUSTOMERS} ${Strings.DOT_SEPERATOR_M} ${
+                    !isUndefined(campaignData?.productCount)
+                      ? campaignData.productCount > 9
+                        ? campaignData.productCount
+                        : `0${campaignData.productCount}`
+                      : '00'
+                  } ${Strings.PRODUCTS}`}
+                </Text>
+              </>
+            )}
           </View>
         </View>
       </ScrollView>
@@ -229,7 +316,7 @@ export const CampaignDetailsScreen: React.FC<
       >
         <GradientButton
           onPress={() => {}}
-          text={'Publish Campaign'}
+          text={Strings.PUBLISH_CAMPAIGN}
           gradientColor={Object.values(colors.lightTheme.secondaryGradient)}
           disabled={false}
           isLoading={false}

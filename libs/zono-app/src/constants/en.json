@@ -1061,5 +1061,11 @@
   "PRODUCT_IMAGES": "PRODUCT IMAGES",
   "HEAD_DIVISION_DIV": "Head Division (Division)",
   "CAMPAIGNS": "Campaigns",
-  "CREATE_NEW": "Create New"
+  "CREATE_NEW": "Create New",
+  "READ_MORE": "Read More",
+  "READ_LESS": "Read Less",
+  "PUBLISH_CAMPAIGN": "Publish Campaign",
+  "NOT_PUBLISHED": "Not Published",
+  "PUBLISHED": "Published",
+  "PUBLISHED_CAMPAIGN":"PUBLISHED CAMPAIGN"
 }
