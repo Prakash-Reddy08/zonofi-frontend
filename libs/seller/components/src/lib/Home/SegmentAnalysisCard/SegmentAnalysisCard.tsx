@@ -245,22 +245,32 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
           </Pie>
         )}
       </PieChart>
-      <div
-        style={{
-          textAlign: 'center',
-        }}
-      >
-        <p
-          style={{ ...theme.fontConfig.regular, fontSize: 16, fontWeight: 600 }}
+      {pieChartData?.length <= 0 && (
+        <div
+          style={{
+            textAlign: 'center',
+          }}
         >
-          No Data Found
-        </p>
-        <p
-          style={{ ...theme.fontConfig.regular, fontSize: 16, fontWeight: 400 }}
-        >
-          You don’t have any data at the moment
-        </p>
-      </div>
+          <p
+            style={{
+              ...theme.fontConfig.regular,
+              fontSize: 16,
+              fontWeight: 600,
+            }}
+          >
+            No Data Found
+          </p>
+          <p
+            style={{
+              ...theme.fontConfig.regular,
+              fontSize: 16,
+              fontWeight: 400,
+            }}
+          >
+            You don’t have any data at the moment
+          </p>
+        </div>
+      )}
       {hoveredLabel.show &&
         hoveredLabel.chartOffsetX === chartOffsetX &&
         hoveredLabel.chartOffsetY === chartOffsetY && (
