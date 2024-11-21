@@ -262,7 +262,6 @@ export const useAddProductAction = () => {
 
   React.useEffect(() => {
     if (createProductResponse.isSuccess) {
-      setIsLoading(false);
       dispatch(
         showToast({
           canDisplay: true,
@@ -272,12 +271,17 @@ export const useAddProductAction = () => {
         })
       );
       resetFormData();
-      navigation.navigate(ZONOAPPROUTES.PRICE_LIST_SEARCH_SCREEN);
+      setTimeout(() => {
+        setIsLoading(false);
+        navigation.navigate(ZONOAPPROUTES.PRICE_LIST_SCREEN);
+      }, 2000);
     }
     if (createProductResponse.isError) {
       resetFormData();
-      setIsLoading(false);
-      navigation.navigate(ZONOAPPROUTES.PRICE_LIST_SEARCH_SCREEN);
+      setTimeout(() => {
+        setIsLoading(false);
+        navigation.navigate(ZONOAPPROUTES.PRICE_LIST_SCREEN);
+      }, 2000);
       dispatch(
         showToast({
           canDisplay: true,
@@ -359,7 +363,7 @@ export const useAddProductAction = () => {
       defaultProductBody.divisionCFACodes = selectedCfaWithMOQ.map((item) => ({
         cfaCode: item?.cfaCode,
         divisionCode: item?.divisionCode,
-        minOrderQty: Number(item?.moq) || 1,
+        minOrderQty: Number(item?.moq || 1),
         isActive: true,
       }));
 

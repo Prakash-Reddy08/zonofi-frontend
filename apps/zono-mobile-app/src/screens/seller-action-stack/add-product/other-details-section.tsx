@@ -161,12 +161,14 @@ export const OtherDetailsSection: React.FC<Props> = ({
                       >
                         {selectedDivision?.name || 'you'}
                       </Text>
-                      <Icon
-                        type={'antdesign'}
-                        name={'down'}
-                        size={18}
-                        color={colors['lightTheme'].grey}
-                      />
+                      {!selectedDivision && (
+                        <Icon
+                          type={'antdesign'}
+                          name={'down'}
+                          size={18}
+                          color={colors['lightTheme'].grey}
+                        />
+                      )}
                     </View>
                   </SelectInput>
                 );
