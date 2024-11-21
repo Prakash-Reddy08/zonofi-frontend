@@ -4,6 +4,7 @@ import { StyleProp, StyleSheet, ViewStyle } from 'react-native';
 import { ActivityIndicator } from 'react-native-paper';
 import { colors } from '../colors/colors';
 import { TailSpin } from 'react-loader-spinner';
+import { isNumber } from 'lodash';
 
 /* eslint-disable-next-line */
 export interface LoadingSpinnerProps {
@@ -17,8 +18,8 @@ export const LoadingSpinner: React.FC<LoadingSpinnerProps> = ({
 }) => {
   return (
     <TailSpin
-      height={size === 'small' ? 25 : 45}
-      width={size === 'small' ? 25 : 45}
+      height={isNumber(size) ? size : size === 'small' ? 25 : 45}
+      width={isNumber(size) ? size : size === 'small' ? 25 : 45}
       wrapperStyle={{
         padding: '8px',
       }}
