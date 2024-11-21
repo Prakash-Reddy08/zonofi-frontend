@@ -190,6 +190,10 @@ export const ProductsScreen: React.FC = () => {
           isCheckboxField: true,
           field: 'checkboxNavigate',
         },
+        productWithImage: {
+          ...productsConfig.productWithImage,
+          isCheckboxField: true,
+        },
       };
       return modifiedConfig;
     } else if (

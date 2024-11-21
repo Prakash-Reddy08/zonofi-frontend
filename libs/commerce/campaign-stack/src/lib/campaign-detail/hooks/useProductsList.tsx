@@ -165,7 +165,10 @@ export const useProductsList = (props: ProductsListProps) => {
       activeSearchScreen === 'campaignProducts'
     ) {
       getProductList(searchKey);
-    } else if (activeSearchScreen === 'campaignProducts') {
+    } else if (
+      activeSearchScreen === 'campaignProducts' ||
+      searchKey?.length === 0
+    ) {
       getProductList();
     }
   }, [searchKey]);
@@ -601,7 +604,7 @@ export const useProductsList = (props: ProductsListProps) => {
     removeProduct,
     listInputItems,
     textInputsItems,
-    isSuccess: removeProductFromCampaignResponse?.isSuccess
+    isSuccess: removeProductFromCampaignResponse?.isSuccess,
   };
   return {
     productsdata,
