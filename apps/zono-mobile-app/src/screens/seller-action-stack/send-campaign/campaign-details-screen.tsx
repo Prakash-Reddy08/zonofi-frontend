@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState, useCallback } from 'react';
 import { ScrollView, View } from 'react-native';
 import {
   ACTUAL_WIDTH,
@@ -44,8 +44,8 @@ interface CampaignDataState {
 export const CampaignDetailsScreen: React.FC<
   SellerActionStackNavProps<'CampaignDetailsScreen'>
 > = ({ navigation, route }) => {
-  const campaignId = route?.params?.id ?? '';
-  const workspaceId: string = useAppSelector(getWorkspaceId);
+  const { id: campaignId } = route?.params ?? {};
+  const workspaceId = useAppSelector(getWorkspaceId);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
 
   const [campaignData, setCampaignData] = useState<CampaignDataState | null>(
@@ -57,7 +57,6 @@ export const CampaignDetailsScreen: React.FC<
     campaignBudget: 0,
     totalReturn: 0,
   });
-
   const [mediafile, setMediafile] = useState<UploadFile | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [menuOptionsOpen, setMenuOptionsOpen] = useState(false);
@@ -100,37 +99,33 @@ export const CampaignDetailsScreen: React.FC<
         productCount,
       });
 
-      let funnelMetrics: FunnelMetrics[] = [];
-      if (!isUndefined(campaignFunnel)) {
-        funnelMetrics = [
-          {
-            name: Strings.SENT,
-            number: campaignFunnel.MESSAGE_SENT?.number ?? 0,
-            icon: <SVGS.SmallTick />,
-          },
-          {
-            name: Strings.IMPRESSION,
-            number: campaignFunnel.MESSAGE_SEEN?.number ?? 0,
-            icon: <SVGS.Impression />,
-          },
-          {
-            name: Strings.ENGAGED,
-            number: campaignFunnel.engagedCount?.number ?? 0,
-            icon: <SVGS.Engaged />,
-          },
-          {
-            name: Strings.ORDER,
-            number: campaignFunnel.orderedCount?.number ?? 0,
-            icon: <SVGS.Ordered />,
-            islast: true,
-          },
-        ];
-      }
-      setCampaignFunnelData({
-        customerCount,
-        funnelMetrics,
-      });
+      const funnelMetrics = campaignFunnel
+        ? [
+            {
+              name: Strings.SENT,
+              number: campaignFunnel.MESSAGE_SENT?.number ?? 0,
+              icon: <SVGS.SmallTick />,
+            },
+            {
+              name: Strings.IMPRESSION,
+              number: campaignFunnel.MESSAGE_SEEN?.number ?? 0,
+              icon: <SVGS.Impression />,
+            },
+            {
+              name: Strings.ENGAGED,
+              number: campaignFunnel.engagedCount?.number ?? 0,
+              icon: <SVGS.Engaged />,
+            },
+            {
+              name: Strings.ORDER,
+              number: campaignFunnel.orderedCount?.number ?? 0,
+              icon: <SVGS.Ordered />,
+              islast: true,
+            },
+          ]
+        : [];
 
+      setCampaignFunnelData({ customerCount, funnelMetrics });
       setROIData(returnOnInvestments);
       setIsLoading(false);
     } else if (campaignByIdResponse.isError) {
@@ -154,25 +149,27 @@ export const CampaignDetailsScreen: React.FC<
     return Math.max(
       ...(campaignFunnelData?.funnelMetrics.map((item) => item.number) || [0])
     );
-  }, [campaignFunnelData?.funnelMetrics]);
+  }, [campaignFunnelData]);
 
   const onMenuOptionClick = useCallback(() => {
-    setMenuOptionsOpen(!menuOptionsOpen);
+    setMenuOptionsOpen((prev) => !prev);
   }, []);
 
-  const MenuOptionsData = [
-    {
-      text: Strings.EDIT,
-      icon: <SVGS.EditBlack />,
-      onPress: () => {
-        setMenuOptionsOpen(false);
-        // @ts-ignore
-        navigation.navigate(ZONOAPPROUTES.CREATE_NEW_CAMPAIGN__SCREEN, {
-          id: campaignId,
-        });
+  const MenuOptionsData = useMemo(
+    () => [
+      {
+        text: Strings.EDIT,
+        icon: <SVGS.EditBlack />,
+        onPress: () => {
+          setMenuOptionsOpen(false);
+          navigation.navigate(ZONOAPPROUTES.CREATE_NEW_CAMPAIGN__SCREEN, {
+            id: campaignId,
+          });
+        },
       },
-    },
-  ];
+    ],
+    [campaignId, navigation]
+  );
 
   return (
     <View
@@ -190,17 +187,16 @@ export const CampaignDetailsScreen: React.FC<
             : moment(campaignData?.createdDate).format('MMMM D, YYYY h:mm A')
         }
         subHeaderTextWidth={ACTUAL_WIDTH * 0.8}
-        truncateText={false}
         onMenuOptionClick={onMenuOptionClick}
       />
 
       <ScrollView
-        showsVerticalScrollIndicator={false}
         contentContainerStyle={[
           { flexGrow: 1 },
           globalStyles.pH16,
           globalStyles.pB100,
         ]}
+        showsVerticalScrollIndicator={false}
       >
         <Text
           style={[
@@ -219,6 +215,7 @@ export const CampaignDetailsScreen: React.FC<
           mediafile={mediafile}
           campaignData={campaignData}
         />
+
         <Text
           style={[
             globalStyles.ttHovesDemiBold10,
@@ -238,7 +235,6 @@ export const CampaignDetailsScreen: React.FC<
           maxNumber={maxNumber}
           isLoading={isLoading}
         />
-
         <CampaignReturnOnInvest ROIData={ROIData} isLoading={isLoading} />
       </ScrollView>
 
@@ -261,7 +257,7 @@ export const CampaignDetailsScreen: React.FC<
 
       <CampaignMenuModal
         menuOptionsOpen={menuOptionsOpen}
-        onRequestClose={() => setMenuOptionsOpen(!menuOptionsOpen)}
+        onRequestClose={() => setMenuOptionsOpen(false)}
         menuOptionsData={MenuOptionsData}
       />
     </View>
