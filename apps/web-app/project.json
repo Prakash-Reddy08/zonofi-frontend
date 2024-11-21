@@ -17,7 +17,6 @@
         "assets": ["apps/web-app/src/favicon.ico", "apps/web-app/src/assets"],
         "styles": [],
         "scripts": [],
-        "webpackConfig": "apps/web-app/webpack.js",
         "progress": true
       },
       "configurations": {
@@ -33,13 +32,16 @@
           "sourceMap": false,
           "namedChunks": false,
           "extractLicenses": true,
-          "vendorChunk": false
+          "vendorChunk": false,
+          "webpackConfig": "apps/web-app/webpack.config.js"
         },
         "development": {
           "extractLicenses": false,
           "optimization": false,
           "sourceMap": true,
-          "vendorChunk": true
+          "vendorChunk": true,
+          "outputHashing": "none",
+          "webpackConfig": "apps/web-app/webpack.config.dev.js"
         }
       }
     },

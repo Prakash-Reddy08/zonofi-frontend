@@ -2,6 +2,7 @@ const { composePlugins, withNx } = require('@nx/webpack');
 // const { withReact } = require('@nx/react');
 const webpack = require('webpack');
 const { BundleAnalyzerPlugin } = require('webpack-bundle-analyzer');
+
 module.exports = composePlugins(withNx(), async (config) => {
   config.resolve.alias = {
     'react-native$': 'react-native-web',
@@ -64,63 +65,77 @@ module.exports = composePlugins(withNx(), async (config) => {
           !/\/react-native-easy-icon\//.test(content)
         );
       },
-      use: {
-        loader: require.resolve('babel-loader'),
-        options: {
-          cacheDirectory: true,
-          presets: [
-            [
-              '@nx/react/babel',
-              {
-                runtime: 'automatic',
-                importSource: 'react',
-                useBuiltIns: 'usage',
-                decorators: {
-                  decoratorsBeforeExport: true,
-                  legacy: false,
-                },
-                loose: false,
-              },
-            ],
-            [
-              '@babel/preset-env',
-              {
-                useBuiltIns: 'entry',
-                loose: true,
-                shippedProposals: true,
-                corejs: 3,
-              },
-            ],
-            '@babel/preset-react',
-            '@babel/preset-flow',
-          ],
-          plugins: [
-            [
-              'module-resolver',
-              {
-                alias: {
-                  '^react-native$': 'react-native-web',
-                  'react-native-linear-gradient':
-                    'react-native-web-linear-gradient',
-                  'react-native-localization': 'react-localization',
-                  'react-native-maps': 'react-native-web-maps',
-                  'victory-native': 'victory',
-                },
-              },
-            ],
-            ['react-native-web'],
-            ['@babel/plugin-proposal-private-methods', { loose: true }],
-            [
-              '@babel/plugin-proposal-private-property-in-object',
-              { loose: true },
-            ],
-            ['@babel/plugin-proposal-class-properties', { loose: true }],
-            ['@babel/plugin-transform-react-jsx', { loose: true }],
-            ['@babel/plugin-proposal-export-default-from', { loose: true }],
-            ['@babel/plugin-transform-private-methods', { loose: false }],
-          ],
+      use: [
+        {
+          loader: 'thread-loader',
+          options: {
+            // Number of worker threads to use, default is the number of CPU cores
+            workers: require('os').cpus.length,
+            workerParallelJobs: 2000,
+            poolRespawn: false,
+            poolTimeout: 4000,
+            poolParallelJobs: 200,
+            workerNodeArgs: ['--max-old-space-size=16384'],
+          },
         },
-      },
+        {
+          loader: require.resolve('babel-loader'),
+          options: {
+            cacheDirectory: true,
+            presets: [
+              [
+                '@nx/react/babel',
+                {
+                  runtime: 'automatic',
+                  importSource: 'react',
+                  useBuiltIns: 'usage',
+                  decorators: {
+                    decoratorsBeforeExport: true,
+                    legacy: false,
+                  },
+                  loose: false,
+                },
+              ],
+              [
+                '@babel/preset-env',
+                {
+                  useBuiltIns: 'entry',
+                  loose: true,
+                  shippedProposals: true,
+                  corejs: 3,
+                },
+              ],
+              '@babel/preset-react',
+              '@babel/preset-flow',
+            ],
+            plugins: [
+              [
+                'module-resolver',
+                {
+                  alias: {
+                    '^react-native$': 'react-native-web',
+                    'react-native-linear-gradient':
+                      'react-native-web-linear-gradient',
+                    'react-native-localization': 'react-localization',
+                    'react-native-maps': 'react-native-web-maps',
+                    'victory-native': 'victory',
+                  },
+                },
+              ],
+              ['react-native-web'],
+              ['@babel/plugin-proposal-private-methods', { loose: true }],
+              [
+                '@babel/plugin-proposal-private-property-in-object',
+                { loose: true },
+              ],
+              ['@babel/plugin-proposal-class-properties', { loose: true }],
+              ['@babel/plugin-transform-react-jsx', { loose: true }],
+              ['@babel/plugin-proposal-export-default-from', { loose: true }],
+              ['@babel/plugin-transform-private-methods', { loose: false }],
+            ],
+          },
+        },
+      ],
     }
   );
 
