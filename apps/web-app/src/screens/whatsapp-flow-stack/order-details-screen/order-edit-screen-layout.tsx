@@ -1100,44 +1100,46 @@ const OrderEditScreenLayout: React.FC<Props> = ({
           </div>
         </div>
 
-        <div
-          id="bottom_sendorder_section"
-          style={{
-            position: 'fixed',
-            bottom: 15,
-            zIndex: 1,
-            width: 'calc(100% - 28px)',
-            height: '52px',
-            padding: '0px',
-            margin: '0px',
-          }}
-          onClick={onConfirm}
-        >
-          <Button
-            disableRipple
-            disableFocusRipple
-            disableElevation
-            sx={{
-              all: 'unset',
-              cursor: 'pointer',
-              textAlign: 'center',
-              background: '#000',
-              boxShadow: 'none',
-              border: 0,
-              padding: 0,
-              margin: 0,
-              fontFamily: `${theme.fontConfig.condensedSemiBold} !important`,
-              fontSize: '16px',
-              color: '#fff',
-              lineHeight: '52px',
-              width: '100%',
-              borderRadius: '10px',
-              fontWeight: 600,
+        {orderData?.importSource === 'manual' && (
+          <div
+            id="bottom_sendorder_section"
+            style={{
+              position: 'fixed',
+              bottom: 15,
+              zIndex: 1,
+              width: 'calc(100% - 28px)',
+              height: '52px',
+              padding: '0px',
+              margin: '0px',
             }}
+            onClick={onConfirm}
           >
-            Send Requirement
-          </Button>
-        </div>
+            <Button
+              disableRipple
+              disableFocusRipple
+              disableElevation
+              sx={{
+                all: 'unset',
+                cursor: 'pointer',
+                textAlign: 'center',
+                background: '#000',
+                boxShadow: 'none',
+                border: 0,
+                padding: 0,
+                margin: 0,
+                fontFamily: `${theme.fontConfig.condensedSemiBold} !important`,
+                fontSize: '16px',
+                color: '#fff',
+                lineHeight: '52px',
+                width: '100%',
+                borderRadius: '10px',
+                fontWeight: 600,
+              }}
+            >
+              Submit Order
+            </Button>
+          </div>
+        )}
       </div>
     </div>
   );

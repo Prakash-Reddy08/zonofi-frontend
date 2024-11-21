@@ -24,12 +24,12 @@ export const OrderSuccessfull: React.FC = () => {
       </div>
       <div className="content">
         <h4 style={{ ...theme.fontConfig.condensedSemiBold }}>
-          Requirement send successfully!
+          Order submitted successfully!
         </h4>
         {skuCount !== 0 && (
           <p>
-            Your request for requirement of {skuCount} SKU's has been sent to{' '}
-            {seller?.name}.
+            Your order for {skuCount} SKU's has been submitted to {seller?.name}
+            .
           </p>
         )}
       </div>
