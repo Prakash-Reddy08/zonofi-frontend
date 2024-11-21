@@ -67,3 +67,4 @@ export * from './animated-picker';
 export * from './animated-date-picker';
 export * from './animated-time-picker';
 export * from './select-input';
+export * from './modal';

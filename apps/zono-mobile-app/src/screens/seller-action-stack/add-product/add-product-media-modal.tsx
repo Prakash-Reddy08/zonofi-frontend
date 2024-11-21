@@ -7,6 +7,7 @@ import { CameraRoll } from '@react-native-camera-roll/camera-roll';
 import { useGetMediaActions } from '@zonofi/chats-native';
 import {
   ACTUAL_WIDTH,
+  BottomSheetModalHeader,
   BottomSheetModalWrapper,
   colors,
   globalStyles,
@@ -24,7 +25,6 @@ import { Divider } from 'react-native-paper';
 import { v4 as uuidv4 } from 'uuid';
 import { GalleryContainer } from './gallery-container';
 import { PhotoProps } from './type';
-import { BottomSheetModalHeader } from './bottomsheet-modal-header';
 
 interface Props {}
 

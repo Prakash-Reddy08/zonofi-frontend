@@ -12,6 +12,7 @@ import {
   ACTUAL_WIDTH,
   AddProductCategory,
   AnimatedSearchBar,
+  BottomSheetModalHeader,
   BottomSheetModalWrapper,
   colors,
   Divider,
@@ -29,7 +30,6 @@ import {
   View,
 } from 'react-native';
 import Icon from 'react-native-easy-icon';
-import { BottomSheetModalHeader } from './bottomsheet-modal-header';
 import { CategoryCheckboxItem } from './category-checkbox';
 import { SelectCategoryItem } from './type';
 import { cloneDeep } from 'lodash';
