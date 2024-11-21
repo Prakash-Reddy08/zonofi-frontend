@@ -1,6 +1,5 @@
 import React, { useContext } from 'react';
-import { ThemeContext } from '../../contexts/ThemeContext';
-
+import { ThemeContext } from '../../../../../../shared/src/lib/contexts/ThemeContext';
 
 interface getStatusProps {
   text: string;

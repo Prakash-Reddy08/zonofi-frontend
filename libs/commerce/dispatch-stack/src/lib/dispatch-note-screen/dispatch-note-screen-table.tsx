@@ -1,4 +1,4 @@
-import React, { useContext } from 'react';
+import { useContext } from 'react';
 import {
   AppliedSmartFilterView,
   CustomHeader,
@@ -10,7 +10,6 @@ import {
 } from '@zonofi/seller-rtk-store';
 import {
   AllInclusiveTable,
-  DispatchNoteDetailDrawer,
   SHARED_SVGS,
   TableSkeleton,
   ThemeContext,
@@ -20,8 +19,7 @@ import useDispatchNote from './hooks/useDispatchNote';
 import GetString from './components/getString';
 import moment from 'moment';
 import GetStatus from './components/getStatus';
-import { DownloadButton } from '@zonofi/commerce-common';
-import { SVGS } from '@zonofi/commerce-design-system';
+import { DispatchNoteDetailDrawer } from '../dispatch-note-detail-drawer/dispatch-note-detail-drawer';
 
 export const DispatchNoteTableScreen = () => {
   const { theme } = useContext(ThemeContext);
@@ -85,11 +83,11 @@ export const DispatchNoteTableScreen = () => {
         <GetString text={`${item.numOfBoxes} & ${item.totalWeightINKg}Kg`} />
       ),
       download: item.docs !== null && (
-        <div className='create-dispatch-download-icon'>
+        <div className="create-dispatch-download-icon">
           <img
             alt="download-icon"
             src={SHARED_SVGS.DownloadBlue}
-            style={{cursor:'pointer'}}
+            style={{ cursor: 'pointer' }}
             onClick={() => {
               getDispatchDocuments('dispatch', item.id);
             }}
