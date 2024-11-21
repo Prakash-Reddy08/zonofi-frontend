@@ -20,6 +20,7 @@ import {
   useGetAllCampaignsMutation,
   useLazyGetCampaignFiltersQuery,
   useCreateCampaignMutation,
+  usePublishCampaignMutation,
 } from '@zonofi/seller-rtk-store';
 import { debounce, isEmpty } from 'lodash';
 import moment from 'moment';
@@ -39,7 +40,8 @@ export const useCampaingScreen = () => {
         []
       )
     : [];
-  const [createCampaign, createCampaignResponse] = useCreateCampaignMutation();
+  const [publishCampaign, publishCampaignResponse] =
+    usePublishCampaignMutation();
   const [openCalender, setOpenCalender] = useState(false);
   const [openDrawer, setOpenDrawer] = useState(false);
   const [pageSize, setPageSize] = useState(pagination);
@@ -85,30 +87,19 @@ export const useCampaingScreen = () => {
   };
 
   useEffect(() => {
-    if (createCampaignResponse?.isSuccess) {
+    if (publishCampaignResponse?.isSuccess) {
       navigate(`${CFA_COMMERCE_APP_ROUTES.CAMPAIGN_DETAILS}?id=${campaignId}`);
     }
-  }, [createCampaignResponse]);
+  }, [publishCampaignResponse]);
 
-  const onClickPublish = async (
-    campaignId: string,
-    campaignName: string,
-    campaignDescription: string,
-    nowOrAll: 'sendNow' | 'sendAll'
-  ) => {
-    const formData = new FormData();
-
-    formData.append('name', campaignName);
-    formData.append('description', campaignDescription);
-    //@ts-ignore
-    formData.append(nowOrAll, true);
-
-    formData.append('id', campaignId);
-
-    await createCampaign({
+  const onClickPublish = (campaignId: string) => {
+    publishCampaign({
       workspaceId,
       sellerWorkspaceId: workspaceId,
-      body: formData,
+      body: {
+        campaignId,
+        sendAll: true,
+      },
     });
   };
 
@@ -125,14 +116,9 @@ export const useCampaingScreen = () => {
       // },
       {
         text: 'Resend ',
-        onClick: (campaignId, campaignName, campaignDescription) => {
+        onClick: (campaignId) => {
           setCampaignId(campaignId);
-          onClickPublish(
-            campaignId,
-            campaignName,
-            campaignDescription,
-            'sendAll'
-          );
+          onClickPublish(campaignId);
         },
         icon: SHARED_SVGS.CheckIcon,
       },
@@ -171,14 +157,9 @@ export const useCampaingScreen = () => {
       // },
       {
         text: 'Publish ',
-        onClick: (campaignId, campaignName, campaignDescription) => {
+        onClick: (campaignId) => {
           setCampaignId(campaignId);
-          onClickPublish(
-            campaignId,
-            campaignName,
-            campaignDescription,
-            'sendAll'
-          );
+          onClickPublish(campaignId);
         },
 
         icon: SHARED_SVGS.CheckIcon,
@@ -203,7 +184,7 @@ export const useCampaingScreen = () => {
         onClick: (campaignId: string) => {
           shareUrll(campaignId);
         },
-        icon: SHARED_SVGS.CheckIcon,
+        icon: SHARED_SVGS.ShareIcon,
       },
     ],
   };
@@ -288,9 +269,7 @@ export const useCampaingScreen = () => {
     }
 
     if (searchKey?.length === 0) {
-      if (activeSearchScreen === 'campaignScreen') {
-        getAllCampaignList();
-      }
+      getAllCampaignList();
     }
 
     return () => {
