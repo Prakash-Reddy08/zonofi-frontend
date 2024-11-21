@@ -34,7 +34,7 @@ export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
     getSelectedPrincipalAccount
   )?.principalWorkspaceId;
 
-  useGetAllChannelsMetaData(sellerWorkspaceId || workspaceId);
+  useGetAllChannelsMetaData([sellerWorkspaceId || workspaceId || '']);
   const customerThreads = Object.values(getCustomerThreads(store.getState()));
   const issueThreads = Object.values(getIssueThreads(store.getState()));
   const groupThreads = Object.values(getGroupThreads(store.getState()));
