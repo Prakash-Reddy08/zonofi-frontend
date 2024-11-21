@@ -3,41 +3,17 @@ import { Provider } from 'react-redux';
 import { persistor, store } from '@zonofi/zono-money-store';
 import { PersistGate } from 'redux-persist/integration/react';
 import { AppNavigator } from '../navigation';
-import PubNub from 'pubnub';
-import { PubNubProvider } from 'pubnub-react';
-import { getConfigValue } from '@zonofi/common';
 import { ThemeContextProvider } from '@zonofi/shared';
 import './fonts.css';
 
-function addExternalLib(url: string) {
-  const script = document.createElement('script');
-  script.src = url;
-  script.async = true;
-  document.body.appendChild(script);
-}
-
 export function App() {
-  const pubNubClient = new PubNub({
-    publishKey: getConfigValue('PUBNUB_PUBLISH_KEY'),
-    subscribeKey: getConfigValue('PUBNUB_SUBSCRIBE_KEY'),
-    uuid: PubNub.generateUUID(),
-  });
-
-  React.useEffect(() => {
-    const cashfreeUrl = getConfigValue('CASHFREE_SDK_URL');
-    if (cashfreeUrl) addExternalLib(cashfreeUrl);
-  }, []);
-
   return (
     <Provider store={store}>
-      <PubNubProvider client={pubNubClient}>
-        <PersistGate loading={null} persistor={persistor}>
-          <ThemeContextProvider>
-            <AppNavigator />
-          </ThemeContextProvider>
-        </PersistGate>
-      </PubNubProvider>
-      {/* <ToastComponent /> */}
+      <PersistGate loading={null} persistor={persistor}>
+        <ThemeContextProvider>
+          <AppNavigator />
+        </ThemeContextProvider>
+      </PersistGate>
     </Provider>
   );
 }
