@@ -366,7 +366,7 @@ export const useAddProductAction = () => {
         .then(() => {
           console.log('s3 response');
           createProduct({
-            workspaceId: sellerWorkspaceId || '',
+            workspaceId: sellerWorkspaceId || workspaceId || '',
             // workspaceId: '6f3c81f1-13a3-4e0f-bfde-a2b71f2636bf',
             body: {
               ...defaultProductBody,

@@ -54,7 +54,7 @@ export interface OrderDetailsHeaderProps {
   status?: string;
   onSubmit?: () => void;
   onCancel?: () => void;
-  onDownload?: (type: string) => void;
+  onDownload?: (type: string,downloadtype:string) => void;
   onPoFileDownload?: () => void;
   isDownloading?: boolean;
   invoices?: { id: string; invoiceNumber: string }[];
@@ -72,6 +72,7 @@ export interface OrderDetailsHeaderProps {
   multiMappingAvailable?: boolean;
   showOrderLogs?: boolean;
   showAcknowledgeBtn?: boolean;
+  showCancelOrderBtn?: boolean;
   showNotifyBtn?: boolean;
   enableNotifyButton?: boolean;
   onConfirmOrder?: (coNo: string) => any;
@@ -116,6 +117,7 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
   multiMappingAvailable,
   showOrderLogs = true,
   showAcknowledgeBtn = false,
+  showCancelOrderBtn = false,
   showNotifyBtn,
   onConfirmOrder = () => {},
   unconfirmedLines,
@@ -465,36 +467,6 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
     return <></>;
   };
 
-  const getIsCancelDisabled = () => {
-    if (
-      status === OrderStatusEnum.CANCELLED ||
-      status === OrderStatusEnum.BILLED ||
-      status === OrderStatusEnum.BILLED_ ||
-      status === OrderStatusEnum.DISPATCHED ||
-      status === OrderStatusEnum.DELIVERED ||
-      status === OrderStatusEnum.DELIVERED_
-    ) {
-      return true;
-    } else if (loggedInUserType === 'distributor') {
-      if (
-        status === OrderStatusEnum.DRAFT ||
-        status === OrderStatusEnum.ADDING_ITEMS ||
-        status === OrderStatusEnum.SUBMITTED ||
-        status === OrderStatusEnum.SUBMITTED_2 ||
-        status === OrderStatusEnum.SUBMITTED_BY_CFA ||
-        status === OrderStatusEnum.SUBMITTED_BY_CUSTOMER ||
-        status === OrderStatusEnum.SUBMITTED_BY_SALES ||
-        status === OrderStatusEnum.ORDER_SUBMITTED
-      ) {
-        return false;
-      } else {
-        return true;
-      }
-    } else {
-      return false;
-    }
-  };
-
   return (
     <LinearGradientCard cardStyle={styles.container}>
       <View style={styles.left}>
@@ -599,26 +571,24 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
                 onClick={() => openAuditLogs && openAuditLogs(true)}
               />
             )}
-            <TouchableOpacity
-              style={[
-                ...styles.cancelButton,
-                { backgroundColor: getIsCancelDisabled() ? '#999' : '#FCEBE7' },
-              ]}
-              onPress={() => {
-                onCancel && onCancel();
-              }}
-              disabled={getIsCancelDisabled()}
-            >
-              <Text
-                style={{
-                  ...theme.fontConfig.semiBold,
-                  fontSize: 16,
-                  color: getIsCancelDisabled() ? '#fff' : '#de3c12',
+            {showCancelOrderBtn && (
+              <TouchableOpacity
+                style={[...styles.cancelButton]}
+                onPress={() => {
+                  onCancel && onCancel();
                 }}
               >
-                {'Cancel Order'}
-              </Text>
-            </TouchableOpacity>
+                <Text
+                  style={{
+                    ...theme.fontConfig.semiBold,
+                    fontSize: 16,
+                    color: '#fff',
+                  }}
+                >
+                  {'Cancel Order'}
+                </Text>
+              </TouchableOpacity>
+            )}
 
             {showAcknowledgeBtn && (
               <TouchableOpacity
@@ -720,7 +690,7 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
             <TouchableOpacity disabled={isDownloading}>
               <OrderDownloadButton
                 invoices={invoices}
-                onSubmit={(type: string) => onDownload && onDownload(type)}
+                onSubmit={(type: string,downloadtype:string) => onDownload && onDownload(type,downloadtype)}
                 id={0}
               />
             </TouchableOpacity>
@@ -848,7 +818,7 @@ const styles = EStyleSheet.create({
   cancelButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FCEBE7',
+    backgroundColor: '#de3c12',
     borderRadius: 4,
     paddingVertical: 8,
     paddingHorizontal: 12,

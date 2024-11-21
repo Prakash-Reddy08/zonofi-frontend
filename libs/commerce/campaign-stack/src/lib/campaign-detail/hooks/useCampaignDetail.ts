@@ -92,7 +92,6 @@ export const useCampaignDetail = ({
   const onClickPublish = async (
     publishedNow: boolean,
     customerIds?: string[],
-    id?: string
   ) => {
     const formData = new FormData();
     const campaignData = getCampaignDetailsResponse?.data?.data;

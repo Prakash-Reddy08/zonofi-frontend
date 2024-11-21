@@ -217,6 +217,7 @@ export const useCustomersList = (props: CustomersListHookProps) => {
     }
     await FetchCustomerList(payloadObj);
   };
+  
 
   useEffect(() => {
     buildData();
@@ -274,9 +275,7 @@ export const useCustomersList = (props: CustomersListHookProps) => {
     }
 
     if (searchKey?.length === 0) {
-      if (activeSearchScreen === 'campaignAddCustomers') {
         getCustomerList();
-      }
     }
 
     return () => {

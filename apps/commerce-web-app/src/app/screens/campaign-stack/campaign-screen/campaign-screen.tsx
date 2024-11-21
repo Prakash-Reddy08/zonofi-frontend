@@ -82,15 +82,14 @@ export const CampaignScreen: React.FC<{}> = () => {
             />
             <GetString
               text={
-                item?.updatedDate
-                  ? `Updated on ${moment(item?.updatedDate).format(
+                moment(item?.updatedDate).isSame(moment(item?.createdDate))
+                  ? `Created on ${moment(item?.createdDate).format(
                       'DD MMM YYYY'
-                    )}  | ${item?.customers?.length || 0} Customers  |  ${
-                      item?.productVariants?.length || 0
-                    } Products`
-                  : `Created on ${moment(item?.createdDate).format(
+                    )}`
+                  : `Updated on ${moment(item?.updatedDate).format(
                       'DD MMM YYYY'
-                    )}  | ${item?.customers?.length || 0} Customers  |  ${
+                    )}` +
+                    `  | ${item?.customers?.length || 0} Customers  |  ${
                       item?.productVariants?.length || 0
                     } Products`
               }
@@ -131,14 +130,16 @@ export const CampaignScreen: React.FC<{}> = () => {
               item?.status === PublishStatus.PUBLISHED
                 ? kebabMenuOptions.options.map((option) => ({
                     ...option,
-                    onClick: () => option.onClick(item.id),
+                    onClick: () => option.onClick(item.id, item?.name, item?.description),
                   }))
                 : kebabMenuOptions.optionsForNotPublished.map((option) => ({
                     ...option,
-                    onClick: () => option.onClick(item.id),
+                    onClick: () => option.onClick(item.id, item?.name, item?.description),
                   }))
             }
             CamId={item?.id}
+            CamDescription={item?.description}
+            CamName={item?.name}
           />{' '}
         </div>
       ),
@@ -211,12 +212,7 @@ export const CampaignScreen: React.FC<{}> = () => {
           extraJSXElements={[<CreateCampaign />]}
         />
         {/* <AppliedSmartFilterView /> */}
-        <AppliedSiftFilterView
-          extraJSXElements={{
-            left: [
-            ],
-          }}
-        />
+        <AppliedSiftFilterView />
         <div className="campaign-screen-table-wrapper">
           {campaignListResponse.isLoading ? (
             <div style={{ flex: 1, display: 'flex' }}>

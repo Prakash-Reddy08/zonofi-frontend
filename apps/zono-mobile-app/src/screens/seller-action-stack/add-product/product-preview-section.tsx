@@ -67,7 +67,7 @@ export const ProductPreviewSection = () => {
             <View style={[defaultStyles.pagination]}>
               {Array(images.length > 5 ? 5 : images.length)
                 .fill(0)
-                .map((_: any, index: React.Key) => {
+                .map((_, index: React.Key) => {
                   const isActive = index === currentImageIndex % 5;
                   return (
                     <View
