@@ -15,10 +15,11 @@
 }
 
 .product-title-with-image-info {
-  min-width: 350px;
+  min-width: 180px;
+  max-width: 180px;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 2px;  
 }
 
 .product-title-with-image-title {
