@@ -24,6 +24,20 @@ export const CampaignReturnOnInvest: React.FC<CampaignReturnOnInvestProps> = ({
 }) => {
   const ShimmerView = createShimmerPlaceholder(LinearGradient);
 
+  const ReturnOrInvestData = [
+    {
+      icon: <SVGS.ZoapsCoin />,
+      value: ROIData?.campaignBudget ?? 0,
+      label: Strings.CAMPAIGN_BUDGET,
+    },
+    {
+      value: `${Strings.RUPEE_SIGN}${
+        formatToIndianCurrency(ROIData?.totalReturn) ?? 0
+      }`,
+      label: Strings.TOTAL_RETURN,
+    },
+  ];
+
   return (
     <View
       style={[
@@ -55,6 +69,7 @@ export const CampaignReturnOnInvest: React.FC<CampaignReturnOnInvestProps> = ({
             .fill(null)
             .map((_, index) => (
               <ShimmerView
+                key={index}
                 height={ACTUAL_HEIGHT * 0.05}
                 width={ACTUAL_WIDTH * 0.25}
                 visible={false}
@@ -63,50 +78,42 @@ export const CampaignReturnOnInvest: React.FC<CampaignReturnOnInvestProps> = ({
             ))
         ) : (
           <>
-            <View>
-              <View style={[globalStyles.flexRowAlCenter]}>
-                <SVGS.ZoapsCoin />
+            {ReturnOrInvestData?.map(({ icon, value, label }, index) => (
+              <View key={index}>
+                {icon && (
+                  <View style={[globalStyles.flexRowAlCenter]}>
+                    {icon}
+                    <Text
+                      style={[
+                        globalStyles.ttHovesDemiBold24,
+                        globalStyles.mL4,
+                        { color: colors['lightTheme'].black },
+                      ]}
+                    >
+                      {value}
+                    </Text>
+                  </View>
+                )}
+                {!icon && (
+                  <Text
+                    style={[
+                      globalStyles.ttHovesDemiBold24,
+                      { color: colors['lightTheme'].black },
+                    ]}
+                  >
+                    {value}
+                  </Text>
+                )}
                 <Text
                   style={[
-                    globalStyles.ttHovesDemiBold24,
-                    globalStyles.mL4,
-                    { color: colors['lightTheme'].black },
+                    globalStyles.ttHovesMedium12,
+                    { color: colors['lightTheme'].dimGray },
                   ]}
                 >
-                  {ROIData?.campaignBudget ?? 0}
+                  {label}
                 </Text>
               </View>
-
-              <Text
-                style={[
-                  globalStyles.ttHovesMedium12,
-                  { color: colors['lightTheme'].dimGray },
-                ]}
-              >
-                {Strings.CAMPAIGN_BUDGET}
-              </Text>
-            </View>
-
-            <View>
-              <Text
-                style={[
-                  globalStyles.ttHovesDemiBold24,
-                  { color: colors['lightTheme'].black },
-                ]}
-              >
-                {`${Strings.RUPEE_SIGN}${
-                  formatToIndianCurrency(ROIData?.totalReturn) ?? 0
-                }`}
-              </Text>
-              <Text
-                style={[
-                  globalStyles.ttHovesMedium12,
-                  { color: colors['lightTheme'].dimGray },
-                ]}
-              >
-                {Strings.TOTAL_RETURN}
-              </Text>
-            </View>
+            ))}
           </>
         )}
       </View>
