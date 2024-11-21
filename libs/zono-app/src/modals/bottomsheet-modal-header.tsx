@@ -1,7 +1,9 @@
-import { colors, globalStyles, Strings, Text } from '@zonofi/zono-app';
 import React from 'react';
 import { ViewStyle } from 'react-native';
 import { StyleProp, TextStyle, TouchableOpacity, View } from 'react-native';
+import { colors, globalStyles } from '../styles';
+import { Text } from '../common/text';
+import { Strings } from '../constants';
 
 interface Props {
   onClose: () => void;

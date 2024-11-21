@@ -3,8 +3,10 @@ import {
   AddProductScreenEnum,
   colors,
   globalStyles,
+  ImageCropModal,
   Strings,
   TopHeader,
+  UploadFile,
   useAddProductContext,
   useCustomerDivisionFetch,
   ZONOAPPROUTES,
@@ -29,13 +31,16 @@ import { CfaSelectionModal } from './cfa-selection-modal';
 export const AddProductScreen: React.FC<
   SellerActionStackNavProps<'AddProductScreen'>
 > = ({ navigation }) => {
-  const [selecteImgId, setSelectedImgId] = React.useState<number | null>(null);
-
+  const { setImages } = useAddProductContext();
+  const [selectedImgId, setSelectedImgId] = React.useState<number | null>(null);
+  const [cropImgs, setCropImgs] = React.useState<UploadFile[]>([]);
+  const [isCropImgsAppend, setIsCropImgsAppend] = React.useState<boolean>(true);
   const addProductModalRef = React.useRef<BottomSheetModal>(null);
   const categorySelectionModalRef = React.useRef<BottomSheetModal>(null);
   const cfaSelectionModal = React.useRef<BottomSheetModal>(null);
   const divisionSelectModalRef = React.useRef<BottomSheetModal>(null);
   const imageActionModalRef = React.useRef<BottomSheetModal>(null);
+  const imageCropModalRef = React.useRef<BottomSheetModal>(null);
 
   const onOpenAddProductModal = () => {
     addProductModalRef.current?.present();
@@ -58,6 +63,32 @@ export const AddProductScreen: React.FC<
     setSelectedImgId(imageIndex);
     onOpenImageActionModal();
   }, []);
+
+  const onCropImageSubmit = React.useCallback(
+    (imgs: UploadFile[]) => {
+      if (isCropImgsAppend) {
+        setImages((prev) => [...prev, ...imgs]);
+      } else {
+        setImages(imgs);
+      }
+    },
+    [isCropImgsAppend]
+  );
+
+  const onCropImageModalOpen = React.useCallback(
+    (
+      imgs: UploadFile[],
+      isAppend: boolean,
+      currentImageIndex: number | null
+    ) => {
+      setSelectedImgId(currentImageIndex);
+      setIsCropImgsAppend(isAppend);
+      setCropImgs(imgs);
+      
+      imageCropModalRef.current?.present();
+    },
+    []
+  );
 
   const onPressUploadBanner = () => {
     //  Todo
@@ -131,6 +162,7 @@ export const AddProductScreen: React.FC<
             <ImageUploadSection
               onUploadImage={onOpenAddProductModal}
               onEditImage={onEditImage}
+              onOpenCropPress={onCropImageModalOpen}
             />
           )}
           {/* {currentScreen === AddProductScreenEnum.UPLOAD_MEDIA && (
@@ -153,15 +185,24 @@ export const AddProductScreen: React.FC<
       </View>
 
       {/* modals */}
-      <AddProductMediaModal ref={addProductModalRef} />
+      <AddProductMediaModal
+        ref={addProductModalRef}
+        onMediaUpload={onCropImageModalOpen}
+      />
       <CategorySelectionModal ref={categorySelectionModalRef} />
       <CfaSelectionModal ref={cfaSelectionModal} />
       <ImageActionModal
         ref={imageActionModalRef}
-        imageId={selecteImgId!}
+        imageId={selectedImgId!}
         resetImageId={resetSelectedImageId}
       />
       <HeadDivisionSelectionModal ref={divisionSelectModalRef} />
+      <ImageCropModal
+        ref={imageCropModalRef}
+        media={cropImgs}
+        onSubmit={onCropImageSubmit}
+        currentMediaPosition={selectedImgId}
+      />
     </View>
   );
 };
