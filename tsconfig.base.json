@@ -96,7 +96,7 @@
       "@zonofi/seller-utilities": ["libs/seller/utilities/src/index.ts"],
       "@zonofi/shared": ["libs/shared/src/index.ts"],
       "@zonofi/super-admin-components": [
-        "libs/super-admin/components/index.ts"
+        "libs/super-admin/components/src/index.ts"
       ],
       "@zonofi/support": ["libs/support/src/index.ts"],
       "@zonofi/zo-components": ["libs/zo-components/src/index.ts"],
