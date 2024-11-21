@@ -3,7 +3,6 @@ import './product-title-with-image.scss';
 import { ProductImage, getTagItem } from '@zonofi/shared';
 import { ProductVariants, SchemeTypes } from '@zonofi/seller-rtk-store';
 import { OfferTooltip } from '@zonofi/seller-design-system';
-import { isString } from 'lodash';
 
 interface ProductTitleWithImageProps {
   product: ProductVariants;

@@ -1,6 +1,6 @@
 import React, { useContext } from 'react';
-import { ThemeContext } from '../../contexts/ThemeContext';
-import { SHARED_SVGS } from '../../assets';
+import { ThemeContext } from '../../../../../../shared/src/lib/contexts/ThemeContext';
+import { SHARED_SVGS } from '../../../../../../shared/src/lib/assets';
 import { DispatchNoteDetailState } from '../dispatch-note-detail-drawer';
 import GetStatus from './getStatus';
 

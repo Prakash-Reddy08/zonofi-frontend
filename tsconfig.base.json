@@ -36,6 +36,9 @@
       "@zonofi/commerce-design-system": [
         "libs/commerce/design-system/src/index.ts"
       ],
+      "@zonofi/commerce-dispatch-stack": [
+        "libs/commerce/dispatch-stack/src/index.ts"
+      ],
       "@zonofi/commerce-divisions-stack": [
         "libs/commerce/divisions-stack/src/index.ts"
       ],

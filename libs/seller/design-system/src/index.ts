@@ -25,7 +25,6 @@ export * from './lib/toast-component/toast-component';
 export * from './lib/tag/Tag';
 export * from './lib/avatar/avatar';
 export * from './lib/button/button';
-export * from './lib/seller-app-design-system';
 export * from './lib/colors/colors';
 export * from './lib/assets';
 export * from './lib/toast/toast';
