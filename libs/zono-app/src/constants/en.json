@@ -1072,5 +1072,8 @@
   "ENGAGED": "Engaged",
   "METRICS": "METRICS",
   "CAMPAIGN_FUNNEL": "Campaign Funnel",
-  "TARGETED_CUSTOMERS": "Targeted Customers"
+  "TARGETED_CUSTOMERS": "Targeted Customers",
+  "RETURN_ON_INVEST": "Return on Investments (ROI)",
+  "CAMPAIGN_BUDGET": "Campaign Budget",
+  "TOTAL_RETURN": "Total Returns"
 }

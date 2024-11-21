@@ -12,11 +12,13 @@ import {
   CampaignInfoCard,
   SVGS,
   CampaignFunnelCard,
+  CampaignReturnOnInvest,
 } from '@zonofi/zono-app';
 import {
   CampaignFunnelDataState,
   ErrorVariants,
   FunnelMetrics,
+  ReturnOnInvestmentsDetails,
   dispatch,
   getSelectedPrincipalAccount,
   getWorkspaceId,
@@ -49,6 +51,10 @@ export const CampaignDetailsScreen: React.FC<
   );
   const [campaignFunnelData, setCampaignFunnelData] =
     useState<CampaignFunnelDataState | null>(null);
+  const [ROIData, setROIData] = useState<ReturnOnInvestmentsDetails>({
+    campaignBudget: 0,
+    totalReturn: 0,
+  });
 
   const [mediafile, setMediafile] = useState<UploadFile | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -78,7 +84,18 @@ export const CampaignDetailsScreen: React.FC<
         customerCount,
         productCount,
         campaignFunnel,
+        returnOnInvestments,
       } = campaignByIdResponse.data?.data;
+
+      setMediafile(source ? { path: String(source), type: 'image/jpg' } : null);
+      setCampaignData({
+        campaignName,
+        description,
+        publishedDate,
+        createdDate,
+        customerCount,
+        productCount,
+      });
 
       let funnelMetrics: FunnelMetrics[] = [];
       if (!isUndefined(campaignFunnel)) {
@@ -106,20 +123,12 @@ export const CampaignDetailsScreen: React.FC<
           },
         ];
       }
-
-      setMediafile(source ? { path: String(source), type: 'image/jpg' } : null);
-      setCampaignData({
-        campaignName,
-        description,
-        publishedDate,
-        createdDate,
-        customerCount,
-        productCount,
-      });
       setCampaignFunnelData({
         customerCount,
         funnelMetrics,
       });
+
+      setROIData(returnOnInvestments);
       setIsLoading(false);
     } else if (campaignByIdResponse.isError) {
       dispatch(
@@ -180,6 +189,7 @@ export const CampaignDetailsScreen: React.FC<
         >
           {Strings.PUBLISHED_CAMPAIGN}
         </Text>
+
         <CampaignInfoCard
           isLoading={isLoading}
           mediafile={mediafile}
@@ -204,6 +214,8 @@ export const CampaignDetailsScreen: React.FC<
           maxNumber={maxNumber}
           isLoading={isLoading}
         />
+
+        <CampaignReturnOnInvest ROIData={ROIData} isLoading={isLoading} />
       </ScrollView>
 
       <View

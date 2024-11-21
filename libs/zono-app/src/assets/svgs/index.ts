@@ -306,8 +306,10 @@ import Ordered from './ordered.svg';
 import Engaged from './engaged.svg';
 import Impression from './impression.svg';
 import SmallTick from './small-tick.svg';
+import ZoapsCoin from './zops-coin.svg';
 
 export const SVGS = {
+  ZoapsCoin: ZoapsCoin,
   SmallTick: SmallTick,
   Engaged: Engaged,
   Ordered: Ordered,
