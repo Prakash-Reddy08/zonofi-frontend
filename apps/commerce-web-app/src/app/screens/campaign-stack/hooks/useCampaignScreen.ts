@@ -54,7 +54,7 @@ export const useCampaingScreen = () => {
     () => {},
     ''
   );
-  const [campaignId, setCampaignId] = useState<string>()
+  const [campaignId, setCampaignId] = useState<string>();
   const [dateSelectionRange, setDateSelectionRange] = useState({
     startDate: new Date(moment().subtract(30, 'days').format()),
     endDate: new Date(moment().endOf('day').format()),
@@ -85,24 +85,23 @@ export const useCampaingScreen = () => {
   };
 
   useEffect(() => {
-     if(createCampaignResponse?.isSuccess) {
-      navigate(
-        `${CFA_COMMERCE_APP_ROUTES.CAMPAIGN_DETAILS}?id=${campaignId}`
-      )
-     }
-  },[createCampaignResponse])
+    if (createCampaignResponse?.isSuccess) {
+      navigate(`${CFA_COMMERCE_APP_ROUTES.CAMPAIGN_DETAILS}?id=${campaignId}`);
+    }
+  }, [createCampaignResponse]);
 
   const onClickPublish = async (
     campaignId: string,
     campaignName: string,
-    campaignDescription: string
+    campaignDescription: string,
+    nowOrAll: 'sendNow' | 'sendAll'
   ) => {
     const formData = new FormData();
 
     formData.append('name', campaignName);
     formData.append('description', campaignDescription);
     //@ts-ignore
-    formData.append('sendNow', true);
+    formData.append(nowOrAll, true);
 
     formData.append('id', campaignId);
 
@@ -127,8 +126,13 @@ export const useCampaingScreen = () => {
       {
         text: 'Resend ',
         onClick: (campaignId, campaignName, campaignDescription) => {
-          setCampaignId(campaignId)
-          onClickPublish(campaignId, campaignName, campaignDescription);
+          setCampaignId(campaignId);
+          onClickPublish(
+            campaignId,
+            campaignName,
+            campaignDescription,
+            'sendAll'
+          );
         },
         icon: SHARED_SVGS.CheckIcon,
       },
@@ -168,11 +172,15 @@ export const useCampaingScreen = () => {
       {
         text: 'Publish ',
         onClick: (campaignId, campaignName, campaignDescription) => {
-          setCampaignId(campaignId)
-          onClickPublish(campaignId, campaignName, campaignDescription);
+          setCampaignId(campaignId);
+          onClickPublish(
+            campaignId,
+            campaignName,
+            campaignDescription,
+            'sendAll'
+          );
         },
-         
-        
+
         icon: SHARED_SVGS.CheckIcon,
       },
       // {
