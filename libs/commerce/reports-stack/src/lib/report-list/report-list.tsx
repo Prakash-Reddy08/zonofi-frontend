@@ -226,28 +226,29 @@ export const ReportList: React.FC<ReportListProps> = ({
           item?.salesPersonsName ?? '-'
         ),
       customers:
-        reportType === ReportType.SALES_LEADERBOARD_REPORT
-          ? // <TexWithTruncate
-            //   textWithHyperLink={!item?.isFooter && true}
-            //   onClickAction={() => {
-            //     index - 1 !== reportsData.length &&
-            //       navigate(
-            //         `${PRINCIPAL_COMMERCE_APP_ROUTES?.CUSTOMER_PERFORMACE_REPORTS}?salesTeamMemberId=${item?.salesTeamMemberId}`
-            //       );
-            //     dispatch(
-            //       updateAppliedFiltersByScreenAndValue({
-            //         screen: SiftScreenEnum?.CUSTOMER_PERFORMANCE_REPORTS,
-            //         value: { salesTeamMemberId: [item?.salesTeamMemberId] },
-            //       })
-            //     );
-            //   }}
-            //   title={item?.customers ?? '0'}
-            //   truncateValue={20}
-            // />
-            item?.customers
-          : item?.totalInvoices ?? '-',
+        reportType === ReportType.SALES_LEADERBOARD_REPORT ? (
+          <TexWithTruncate
+            textWithHyperLink={!item?.isFooter && true}
+            onClickAction={() => {
+              index - 1 !== reportsData.length &&
+                navigate(
+                  `${PRINCIPAL_COMMERCE_APP_ROUTES?.CUSTOMER_PERFORMACE_REPORTS}?salesTeamMemberId=${item?.salesTeamMemberId}`
+                );
+              dispatch(
+                updateAppliedFiltersByScreenAndValue({
+                  screen: SiftScreenEnum?.CUSTOMER_PERFORMANCE_REPORTS,
+                  value: { salesTeamMemberId: [item?.salesTeamMemberId] },
+                })
+              );
+            }}
+            title={item?.customers ?? '0'}
+            truncateValue={20}
+          />
+        ) : (
+          item?.customers ?? '-'
+        ),
       checkIns:
-        reportType === ReportType.SALES_LEADERBOARD_REPORT && false ? (
+        reportType === ReportType.SALES_LEADERBOARD_REPORT ? (
           <TexWithTruncate
             textWithHyperLink={!item?.isFooter && true}
             onClickAction={() => {
@@ -340,6 +341,8 @@ export const ReportList: React.FC<ReportListProps> = ({
         [
           ReportType.CUSTOMER_PERFORMANCE_REPORT,
           ReportType.PRODUCT_PERFORMANCE_REPORT,
+          // ReportType.SALES_TEAM_CHECKINS_REPORT,
+          ReportType.SALES_LEADERBOARD_REPORT,
         ].includes(reportType) ? (
           <TexWithTruncate
             textWithHyperLink={!item?.isFooter && true}
@@ -373,6 +376,23 @@ export const ReportList: React.FC<ReportListProps> = ({
                 );
               } else if (
                 reportType === ReportType.SALES_LEADERBOARD_REPORT &&
+                (item?.salesTeamMemberId || item?.id)
+              ) {
+                navigate(
+                  `${
+                    PRINCIPAL_COMMERCE_APP_ROUTES?.ORDER_REPORTS
+                  }?salesTeamMemberIds=${item?.salesTeamMemberId || item?.id}`
+                );
+                dispatch(
+                  updateAppliedFiltersByScreenAndValue({
+                    screen: SiftScreenEnum?.ORDER_DETAILS_REPORT,
+                    value: {
+                      salesTeamMemberIds: [item?.salesTeamMemberId || item?.id],
+                    },
+                  })
+                );
+              } else if (
+                reportType === ReportType.SALES_TEAM_CHECKINS_REPORT &&
                 (item?.salesTeamMemberId || item?.id)
               ) {
                 navigate(
