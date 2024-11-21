@@ -318,7 +318,8 @@ export const useAddProductAction = () => {
     if (currentScreen === AddProductScreenEnum.PREVIEW_SCREEN) {
       setIsLoading(true);
       defaultProductVariant.sku = product.sku;
-      defaultProductVariant.price = Number(product.price || 0) * 100;
+      defaultProductVariant.price =
+        Number(product.price?.replace(/,/g, '') || 0) * 100;
       defaultProductVariant.name = product.title;
       defaultProductVariant.shortName = product.title;
       defaultProductVariant.shortDescription = product.description;
