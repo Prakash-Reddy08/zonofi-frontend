@@ -159,6 +159,8 @@ const common = {
   limeGreen: '#2ABB7F',
   frenchPassBlue: '#BEEBFC',
   lightPurple: '#8C3CFF',
+  lavenderPurple: '#B784FF',
+  paleOrchid: '#CEABFF',
   purpleOpacity50: '#E8D8FF',
   lightCyan: '#CAFAF9',
   darkCyan: '#098B9B',

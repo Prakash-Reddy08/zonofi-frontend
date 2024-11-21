@@ -1067,5 +1067,10 @@
   "PUBLISH_CAMPAIGN": "Publish Campaign",
   "NOT_PUBLISHED": "Not Published",
   "PUBLISHED": "Published",
-  "PUBLISHED_CAMPAIGN":"PUBLISHED CAMPAIGN"
+  "PUBLISHED_CAMPAIGN": "PUBLISHED CAMPAIGN",
+  "IMPRESSION": "Impression",
+  "ENGAGED": "Engaged",
+  "METRICS": "METRICS",
+  "CAMPAIGN_FUNNEL": "Campaign Funnel",
+  "TARGETED_CUSTOMERS": "Targeted Customers"
 }

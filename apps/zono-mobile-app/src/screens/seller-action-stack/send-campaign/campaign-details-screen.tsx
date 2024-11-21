@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import {
   ACTUAL_WIDTH,
@@ -23,7 +23,7 @@ import {
   useLazyGetCampaignDetailsQuery,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
-import { camelCase, startCase } from 'lodash';
+import { camelCase, isUndefined, startCase } from 'lodash';
 import { SellerActionStackNavProps } from '../../../navigation';
 
 interface CampaignDataState {
@@ -35,14 +35,16 @@ interface CampaignDataState {
   productCount: number;
 }
 
+interface FunnelMetrics {
+  name: string;
+  number: number;
+  icon: JSX.Element;
+  islast?: boolean;
+}
+
 interface CampaignFunnelDataState {
   customerCount: number;
-  funnelMetrics: Array<{
-    name: string;
-    number: number;
-    icon: JSX.Element;
-    islast?: boolean;
-  }>;
+  funnelMetrics: FunnelMetrics[];
 }
 
 export const CampaignDetailsScreen: React.FC<
@@ -88,29 +90,32 @@ export const CampaignDetailsScreen: React.FC<
         campaignFunnel,
       } = campaignByIdResponse.data?.data;
 
-      const funnelMetrics = [
-        {
-          name: 'Sent',
-          number: campaignFunnel.MESSAGE_SENT.number,
-          icon: <SVGS.SmallTick />,
-        },
-        {
-          name: 'Impression',
-          number: campaignFunnel.MESSAGE_SEEN.number,
-          icon: <SVGS.Impression />,
-        },
-        {
-          name: 'Engaged',
-          number: campaignFunnel.engagedCount.number,
-          icon: <SVGS.Engaged />,
-        },
-        {
-          name: 'Order',
-          number: campaignFunnel.orderedCount.number,
-          icon: <SVGS.Ordered />,
-          islast: true,
-        },
-      ];
+      let funnelMetrics: FunnelMetrics[] = [];
+      if (!isUndefined(campaignFunnel)) {
+        funnelMetrics = [
+          {
+            name: Strings.SENT,
+            number: campaignFunnel.MESSAGE_SENT?.number ?? 0,
+            icon: <SVGS.SmallTick />,
+          },
+          {
+            name: Strings.IMPRESSION,
+            number: campaignFunnel.MESSAGE_SEEN?.number ?? 0,
+            icon: <SVGS.Impression />,
+          },
+          {
+            name: Strings.ENGAGED,
+            number: campaignFunnel.engagedCount?.number ?? 0,
+            icon: <SVGS.Engaged />,
+          },
+          {
+            name: Strings.ORDER,
+            number: campaignFunnel.orderedCount?.number ?? 0,
+            icon: <SVGS.Ordered />,
+            islast: true,
+          },
+        ];
+      }
 
       setMediafile(source ? { path: String(source), type: 'image/jpg' } : null);
       setCampaignData({
@@ -142,6 +147,12 @@ export const CampaignDetailsScreen: React.FC<
   const handleGoBack = () => {
     navigation.canGoBack() && navigation.goBack();
   };
+
+  const maxNumber = useMemo(() => {
+    return Math.max(
+      ...(campaignFunnelData?.funnelMetrics.map((item) => item.number) || [0])
+    );
+  }, [campaignFunnelData?.funnelMetrics]);
 
   return (
     <View
@@ -193,7 +204,7 @@ export const CampaignDetailsScreen: React.FC<
             { color: colors['lightTheme'].secondaryBlack },
           ]}
         >
-          {'METRICS'}
+          {Strings.METRICS}
         </Text>
 
         <View
@@ -210,7 +221,7 @@ export const CampaignDetailsScreen: React.FC<
               { color: colors['lightTheme'].black },
             ]}
           >
-            {'Campaign Funnel'}
+            {Strings.CAMPAIGN_FUNNEL}
           </Text>
 
           <View style={[globalStyles.mV16]}>
@@ -228,14 +239,28 @@ export const CampaignDetailsScreen: React.FC<
             </Text>
             <Text
               style={[
-                globalStyles.ttHovesMedium12,
+                globalStyles.ttHovesMedium14,
                 { color: colors['lightTheme'].dimGray },
               ]}
             >
-              {'Targeted Customers'}
+              {Strings.TARGETED_CUSTOMERS}
             </Text>
           </View>
           {campaignFunnelData?.funnelMetrics.map((item, index) => {
+            let itemWidth = ACTUAL_WIDTH * 0.5;
+            let itemBackgroundColor = colors['lightTheme'].lightPurple;
+
+            if (item.number < maxNumber && item.number >= maxNumber * 0.75) {
+              itemWidth = ACTUAL_WIDTH * 0.38;
+              itemBackgroundColor = colors['lightTheme'].lavenderPurple;
+            } else if (item.number < maxNumber * 0.75) {
+              itemWidth = ACTUAL_WIDTH * 0.28;
+              itemBackgroundColor = colors['lightTheme'].paleOrchid;
+            } else if (item.number < maxNumber * 0.75) {
+              itemWidth = ACTUAL_WIDTH * 0.18;
+              itemBackgroundColor = colors['lightTheme'].purpleOpacity50;
+            }
+
             return (
               <View
                 key={index}
@@ -247,13 +272,13 @@ export const CampaignDetailsScreen: React.FC<
                 <View
                   style={[
                     globalStyles.flexRowAlCenter,
-                    { width: ACTUAL_WIDTH * 0.165 },
+                    { width: ACTUAL_WIDTH * 0.175 },
                   ]}
                 >
                   {item?.icon}
                   <Text
                     style={[
-                      globalStyles.ttHovesRegular10,
+                      globalStyles.ttHovesRegular12,
                       globalStyles.mL4,
                       { color: colors['lightTheme'].dimGray },
                     ]}
@@ -262,16 +287,19 @@ export const CampaignDetailsScreen: React.FC<
                   </Text>
                 </View>
 
-                <View
-                  style={{
-                    width: ACTUAL_WIDTH * 0.52,
-                    height: ACTUAL_HEIGHT * 0.0135,
-                    backgroundColor: '#8C3CFF',
-                  }}
-                />
+                {item?.number > 0 && (
+                  <View
+                    style={{
+                      width: itemWidth,
+                      height: ACTUAL_HEIGHT * 0.0135,
+                      backgroundColor: itemBackgroundColor,
+                    }}
+                  />
+                )}
+
                 <Text
                   style={[
-                    globalStyles.ttHovesRegular10,
+                    globalStyles.ttHovesRegular12,
                     { color: colors['lightTheme'].dimGray },
                   ]}
                 >{`${item?.number} Cust`}</Text>
