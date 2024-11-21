@@ -112,6 +112,8 @@ export const SuccessModal: React.FC<SuccessModalProps> = ({
                   ...globalStyles.pT12,
                   ...globalStyles.pB12,
                   ...globalStyles.borderRd6,
+                  ...(primaryButton ? {marginRight: 20} : {})
+                  
                 }}
                 onClick={cancelButton.onPress}
               >
