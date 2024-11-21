@@ -1,14 +1,10 @@
 import React from 'react';
-import { View, Text } from 'react-native';
-import {
-  SVGS,
-  Strings,
-  colors,
-  globalStyles,
-  ACTUAL_HEIGHT,
-  ACTUAL_WIDTH,
-  formatToIndianCurrency,
-} from '@zonofi/zono-app';
+import { View } from 'react-native';
+import { SVGS } from '../../../assets';
+import { Text } from '../../../common';
+import { colors, globalStyles } from '../../../styles';
+import { formatToIndianCurrency } from '../../../helpers';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../../constants';
 import LinearGradient from 'react-native-linear-gradient';
 import { ReturnOnInvestmentsDetails } from '@zonofi/seller-rtk-store';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';

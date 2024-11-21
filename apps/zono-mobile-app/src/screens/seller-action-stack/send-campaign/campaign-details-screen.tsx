@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import {
   ACTUAL_WIDTH,
@@ -13,6 +13,8 @@ import {
   SVGS,
   CampaignFunnelCard,
   CampaignReturnOnInvest,
+  ZONOAPPROUTES,
+  CampaignMenuModal,
 } from '@zonofi/zono-app';
 import {
   CampaignFunnelDataState,
@@ -58,6 +60,7 @@ export const CampaignDetailsScreen: React.FC<
 
   const [mediafile, setMediafile] = useState<UploadFile | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [menuOptionsOpen, setMenuOptionsOpen] = useState(false);
 
   const [fetchCampaignById, campaignByIdResponse] =
     useLazyGetCampaignDetailsQuery();
@@ -153,6 +156,24 @@ export const CampaignDetailsScreen: React.FC<
     );
   }, [campaignFunnelData?.funnelMetrics]);
 
+  const onMenuOptionClick = useCallback(() => {
+    setMenuOptionsOpen(!menuOptionsOpen);
+  }, []);
+
+  const MenuOptionsData = [
+    {
+      text: Strings.EDIT,
+      icon: <SVGS.EditBlack />,
+      onPress: () => {
+        setMenuOptionsOpen(false);
+        // @ts-ignore
+        navigation.navigate(ZONOAPPROUTES.CREATE_NEW_CAMPAIGN__SCREEN, {
+          id: campaignId,
+        });
+      },
+    },
+  ];
+
   return (
     <View
       style={[
@@ -163,11 +184,14 @@ export const CampaignDetailsScreen: React.FC<
       <TopHeader
         headerText={startCase(camelCase(Strings.CAMPAIGN_DETAILS))}
         onGoBack={handleGoBack}
-        subHeaderText={moment(campaignData?.createdDate).format(
-          'MMMM D, YYYY h:mm A'
-        )}
+        subHeaderText={
+          isLoading
+            ? '...'
+            : moment(campaignData?.createdDate).format('MMMM D, YYYY h:mm A')
+        }
         subHeaderTextWidth={ACTUAL_WIDTH * 0.8}
         truncateText={false}
+        onMenuOptionClick={onMenuOptionClick}
       />
 
       <ScrollView
@@ -234,6 +258,12 @@ export const CampaignDetailsScreen: React.FC<
           isLoading={false}
         />
       </View>
+
+      <CampaignMenuModal
+        menuOptionsOpen={menuOptionsOpen}
+        onRequestClose={() => setMenuOptionsOpen(!menuOptionsOpen)}
+        menuOptionsData={MenuOptionsData}
+      />
     </View>
   );
 };
