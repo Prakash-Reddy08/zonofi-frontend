@@ -9,10 +9,10 @@ import {
   Text,
   GradientButton,
   UploadFile,
-  ACTUAL_HEIGHT,
   CampaignInfoCard,
 } from '@zonofi/zono-app';
 import {
+  CampaignFunnelDetails,
   ErrorVariants,
   dispatch,
   getSelectedPrincipalAccount,
@@ -34,6 +34,11 @@ interface CampaignDataState {
   productCount: number;
 }
 
+interface CampaignFunnelDataState {
+  customerCount: number;
+  campaignFunnel: CampaignFunnelDetails;
+}
+
 export const CampaignDetailsScreen: React.FC<
   SellerActionStackNavProps<'CampaignDetailsScreen'>
 > = ({ navigation, route }) => {
@@ -44,6 +49,9 @@ export const CampaignDetailsScreen: React.FC<
   const [campaignData, setCampaignData] = useState<CampaignDataState | null>(
     null
   );
+  const [campaignFunnelData, setCampaignFunnelData] =
+    useState<CampaignFunnelDataState | null>(null);
+
   const [mediafile, setMediafile] = useState<UploadFile | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -71,6 +79,7 @@ export const CampaignDetailsScreen: React.FC<
         createdDate,
         customerCount,
         productCount,
+        campaignFunnel,
       } = campaignByIdResponse.data?.data;
       setMediafile(source ? { path: String(source), type: 'image/jpg' } : null);
       setCampaignData({
@@ -80,6 +89,10 @@ export const CampaignDetailsScreen: React.FC<
         createdDate,
         customerCount,
         productCount,
+      });
+      setCampaignFunnelData({
+        customerCount,
+        campaignFunnel,
       });
       setIsLoading(false);
     } else if (campaignByIdResponse.isError) {
@@ -99,12 +112,6 @@ export const CampaignDetailsScreen: React.FC<
     navigation.canGoBack() && navigation.goBack();
   };
 
-  const shimmerData = [
-    { width: ACTUAL_WIDTH * 0.8, height: ACTUAL_HEIGHT * 0.04 },
-    { width: ACTUAL_WIDTH * 0.8, height: ACTUAL_HEIGHT * 0.07 },
-    { width: ACTUAL_WIDTH * 0.35, height: ACTUAL_HEIGHT * 0.022 },
-  ];
-
   return (
     <View
       style={[
@@ -122,23 +129,25 @@ export const CampaignDetailsScreen: React.FC<
         truncateText={false}
       />
 
-      <Text
-        style={[
-          globalStyles.ttHovesDemiBold10,
-          globalStyles.letterSpaceOneAndtwoTenth,
-          globalStyles.pH16,
-          globalStyles.mT16,
-          globalStyles.mB12,
-          { color: colors['lightTheme'].secondaryBlack },
-        ]}
-      >
-        {Strings.PUBLISHED_CAMPAIGN}
-      </Text>
-
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={[globalStyles.flex1, globalStyles.pH16]}
+        contentContainerStyle={[
+          { flexGrow: 1 },
+          globalStyles.pH16,
+          globalStyles.pB100,
+        ]}
       >
+        <Text
+          style={[
+            globalStyles.ttHovesDemiBold10,
+            globalStyles.letterSpaceOneAndtwoTenth,
+            globalStyles.mT16,
+            globalStyles.mB12,
+            { color: colors['lightTheme'].secondaryBlack },
+          ]}
+        >
+          {Strings.PUBLISHED_CAMPAIGN}
+        </Text>
         <CampaignInfoCard
           isLoading={isLoading}
           mediafile={mediafile}
@@ -172,6 +181,31 @@ export const CampaignDetailsScreen: React.FC<
           >
             {'Campaign Funnel'}
           </Text>
+
+          <View style={[globalStyles.mV16]}>
+            <Text
+              style={[
+                globalStyles.ttHovesDemiBold24,
+                { color: colors['lightTheme'].black },
+              ]}
+            >
+              {`${
+                (campaignFunnelData?.customerCount ?? 0) > 9
+                  ? campaignFunnelData?.customerCount
+                  : `0${campaignFunnelData?.customerCount ?? 0}`
+              }`}
+            </Text>
+            <Text
+              style={[
+                globalStyles.ttHovesMedium12,
+                { color: colors['lightTheme'].dimGray },
+              ]}
+            >
+              {'Targeted Customers'}
+            </Text>
+
+           
+          </View>
         </View>
       </ScrollView>
 
