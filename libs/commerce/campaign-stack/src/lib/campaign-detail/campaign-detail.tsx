@@ -90,7 +90,7 @@ export const CampaignDetail = () => {
       <CampaignDetailHeader
         campaginDetails={campaginDetails}
         onPublish={() => {
-          onClickPublish(true, customersData?.customerIds, campaignId);
+          onClickPublish(true);
         }}
         onRefresh={handleRefresh}
       />

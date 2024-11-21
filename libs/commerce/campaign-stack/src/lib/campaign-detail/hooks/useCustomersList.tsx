@@ -80,24 +80,23 @@ export const useCustomersList = (props: CustomersListProps) => {
       .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
       .join(' ');
   };
-  
 
-  const  listInputItems  = useMemo(() => {
-
-    let messages = campaignCustomersResponse?.data?.data?.filter?.[0]?.options
-    ?.map((x) => {
-      return {
-        id: x?.name,
-        text: normalizeString(x?.name),
-        imgUrl: SHARED_SVGS.ErrorIcon,
-      };
-    })
-    ?.filter(
-      (x) =>
-        !(x?.id === CampaignMessageEnum.MESSAGE_SEEN) &&
-        !(x?.id === CampaignMessageEnum.MESSAGE_DELIVERED) &&
-        !(x?.id === CampaignMessageEnum.MESSAGE_SENT)
-    ) ?? []
+  const listInputItems = useMemo(() => {
+    let messages =
+      campaignCustomersResponse?.data?.data?.filter?.[0]?.options
+        ?.map((x) => {
+          return {
+            id: x?.name,
+            text: normalizeString(x?.name),
+            imgUrl: SHARED_SVGS.ErrorIcon,
+          };
+        })
+        ?.filter(
+          (x) =>
+            !(x?.id === CampaignMessageEnum.MESSAGE_SEEN) &&
+            !(x?.id === CampaignMessageEnum.MESSAGE_DELIVERED) &&
+            !(x?.id === CampaignMessageEnum.MESSAGE_SENT)
+        ) ?? [];
     if (
       campaignCustomersResponse?.data?.data?.filter?.[0]?.options?.some(
         (x) =>
@@ -116,41 +115,35 @@ export const useCustomersList = (props: CustomersListProps) => {
       ];
     }
 
-    return (
-      [
-        {
-          key: ListInputItemOptions.messageStatus,
-          showDropdown: false,
-          expanded: true,
-          multiSelection: true,
-          textWithImage: true,
-          options: [
-            {
-              id: CampaignMessageEnum.MESSAGE_SEEN,
-              text: 'Impressions',
-              imgUrl: SHARED_SVGS.ViewIcon,
-            },
-            {
-              id: CampaignMessageEnum.engaged,
-              text: 'Engaged',
-              imgUrl: SHARED_SVGS.Click,
-            },
-            {
-              id: CampaignMessageEnum.ordered,
-              text: 'Ordered',
-              imgUrl: SHARED_SVGS.OrderIcon_,
-            },
-          ],
-          secondaryOptionsHeader: 'SENT',
-          secondaryOptions: messages,
-        },
-      ]
-    );
+    return [
+      {
+        key: ListInputItemOptions.messageStatus,
+        showDropdown: false,
+        expanded: true,
+        multiSelection: true,
+        textWithImage: true,
+        options: [
+          {
+            id: CampaignMessageEnum.MESSAGE_SEEN,
+            text: 'Impressions',
+            imgUrl: SHARED_SVGS.ViewIcon,
+          },
+          {
+            id: CampaignMessageEnum.engaged,
+            text: 'Engaged',
+            imgUrl: SHARED_SVGS.Click,
+          },
+          {
+            id: CampaignMessageEnum.ordered,
+            text: 'Ordered',
+            imgUrl: SHARED_SVGS.OrderIcon_,
+          },
+        ],
+        secondaryOptionsHeader: 'SENT',
+        secondaryOptions: messages,
+      },
+    ];
   }, [campaignCustomersResponse]);
-
-
-
-
 
   const textInputsItems = [
     {
@@ -176,13 +169,12 @@ export const useCustomersList = (props: CustomersListProps) => {
   }, [customerCode]);
 
   useEffect(() => {
-    if (
-      searchKey &&
-      searchKey?.length > 1 &&
-      activeSearchScreen === 'campaignCustomers'
-    ) {
+    if (activeSearchScreen === 'campaignCustomers') {
       getCustomerList(searchKey);
-    } else if (activeSearchScreen === 'campaignCustomers') {
+    } else if (
+      activeSearchScreen === 'campaignCustomers' ||
+      searchKey?.length === 0
+    ) {
       getCustomerList();
     }
   }, [searchKey]);

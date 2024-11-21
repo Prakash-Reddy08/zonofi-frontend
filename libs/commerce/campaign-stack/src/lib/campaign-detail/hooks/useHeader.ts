@@ -1,6 +1,7 @@
 import { SHARED_SVGS } from '@zonofi/shared';
 import { useState } from 'react';
 import { PublishStatus } from '@zonofi/seller-rtk-store';
+import { useSearchParams } from 'react-router-dom';
 
 interface HeaderProps {
   onPublish: () => void;
@@ -10,6 +11,7 @@ interface HeaderProps {
 export const useHeader = (props: HeaderProps) => {
   const { onPublish, isPublished } = props;
   const [openAction, setOpenAction] = useState(false);
+  const [params] = useSearchParams();
   const getColor = (status: PublishStatus) => {
     if (status === PublishStatus.NOT_PUBLISHED) {
       return {
@@ -20,12 +22,37 @@ export const useHeader = (props: HeaderProps) => {
 
     return { bgColor: '#4F9E521A', fontColor: '#4F9E52' };
   };
+  const campaignId = params?.get('id') || '';
+
+  const shareUrl = (campaignId: string) => {
+    const shareUrl = encodeURIComponent(
+      `https://stage.app.zono.money/campaign/lp/${campaignId}?auto-redirect=wa`
+    );
+    if (navigator.share) {
+      navigator
+        .share({
+          url: `https://stage.app.zono.money/campaign/lp/${campaignId}?auto-redirect=wa`,
+          title: 'Sharing Cool things',
+          text: 'Check out my really cool website.',
+        })
+        .then(() => console.log('Shared successfully!'))
+        .catch((error) => console.error('Sharing failed:', error));
+    } else {
+      const facebookShareUrl = `https://www.facebook.com/sharer/sharer.php?u=${shareUrl}`;
+      window.open(
+        facebookShareUrl,
+        '_blank',
+        'width=600,height=400,noopener=yes,noreferrer=yes'
+      );
+    }
+  };
+
   const actionButtonOptions = {
     options: [
       {
         text: isPublished ? 'Resend' : 'Publish',
         onClick: onPublish,
-        icon: SHARED_SVGS.ResendIcon,
+        icon: isPublished ? SHARED_SVGS.RightBlue : SHARED_SVGS.ResendIcon,
       },
       // {
       //   text: 'Edit',
@@ -44,7 +71,9 @@ export const useHeader = (props: HeaderProps) => {
       // },
       {
         text: 'Share',
-        onClick: () => {},
+        onClick: () => {
+          shareUrl(campaignId);
+        },
         icon: SHARED_SVGS.ShareIcon,
       },
       // {
