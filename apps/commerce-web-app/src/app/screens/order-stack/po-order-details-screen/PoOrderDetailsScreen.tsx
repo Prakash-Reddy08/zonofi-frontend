@@ -231,13 +231,13 @@ export const PoOrderDetailsScreen: React.FC = () => {
     if (loggedInUserType === 'distributor') {
       if (
         // response?.data?.userType !== 'C' &&
-        response?.data?.status?.toLowerCase()?.includes('submitted')
+        response?.data?.orderState?.toLowerCase()?.includes('submitted')
       ) {
         return true;
       }
     } else if (
-      response?.data?.status?.toLowerCase()?.includes('submitted') ||
-      response?.data?.status?.toLowerCase()?.includes('approved')
+      response?.data?.orderState?.toLowerCase()?.includes('submitted') ||
+      response?.data?.orderState?.toLowerCase()?.includes('approved')
     ) {
       return true;
     }
