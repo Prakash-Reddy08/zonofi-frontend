@@ -587,3 +587,15 @@ export interface CampaignFiltersRequest {
   pageNo: number;
   pageSize: number;
 }
+
+export interface FunnelMetrics {
+  name: string;
+  number: number;
+  icon: JSX.Element;
+  islast?: boolean;
+}
+
+export interface CampaignFunnelDataState {
+  customerCount: number;
+  funnelMetrics: FunnelMetrics[];
+}

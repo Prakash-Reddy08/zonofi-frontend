@@ -8,4 +8,4 @@ export * from './campaign-product-modal';
 export * from './campaign-product-item';
 export * from './campaign-button-group';
 export * from './expanded-campaign-description';
-export * from './campiagn-info-card'
+export * from './campaign-details'

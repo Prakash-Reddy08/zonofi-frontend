@@ -11,10 +11,12 @@ import {
   UploadFile,
   CampaignInfoCard,
   SVGS,
-  ACTUAL_HEIGHT,
+  CampaignFunnelCard,
 } from '@zonofi/zono-app';
 import {
+  CampaignFunnelDataState,
   ErrorVariants,
+  FunnelMetrics,
   dispatch,
   getSelectedPrincipalAccount,
   getWorkspaceId,
@@ -33,18 +35,6 @@ interface CampaignDataState {
   createdDate: string;
   customerCount: number;
   productCount: number;
-}
-
-interface FunnelMetrics {
-  name: string;
-  number: number;
-  icon: JSX.Element;
-  islast?: boolean;
-}
-
-interface CampaignFunnelDataState {
-  customerCount: number;
-  funnelMetrics: FunnelMetrics[];
 }
 
 export const CampaignDetailsScreen: React.FC<
@@ -207,106 +197,13 @@ export const CampaignDetailsScreen: React.FC<
           {Strings.METRICS}
         </Text>
 
-        <View
-          style={[
-            globalStyles.pV20,
-            globalStyles.pH16,
-            globalStyles.borderRd12,
-            { backgroundColor: colors['lightTheme'].white },
-          ]}
-        >
-          <Text
-            style={[
-              globalStyles.ttHovesDemiBold14,
-              { color: colors['lightTheme'].black },
-            ]}
-          >
-            {Strings.CAMPAIGN_FUNNEL}
-          </Text>
-
-          <View style={[globalStyles.mV16]}>
-            <Text
-              style={[
-                globalStyles.ttHovesDemiBold24,
-                { color: colors['lightTheme'].black },
-              ]}
-            >
-              {`${
-                (campaignFunnelData?.customerCount ?? 0) > 9
-                  ? campaignFunnelData?.customerCount
-                  : `0${campaignFunnelData?.customerCount ?? 0}`
-              }`}
-            </Text>
-            <Text
-              style={[
-                globalStyles.ttHovesMedium14,
-                { color: colors['lightTheme'].dimGray },
-              ]}
-            >
-              {Strings.TARGETED_CUSTOMERS}
-            </Text>
-          </View>
-          {campaignFunnelData?.funnelMetrics.map((item, index) => {
-            let itemWidth = ACTUAL_WIDTH * 0.5;
-            let itemBackgroundColor = colors['lightTheme'].lightPurple;
-
-            if (item.number < maxNumber && item.number >= maxNumber * 0.75) {
-              itemWidth = ACTUAL_WIDTH * 0.38;
-              itemBackgroundColor = colors['lightTheme'].lavenderPurple;
-            } else if (item.number < maxNumber * 0.75) {
-              itemWidth = ACTUAL_WIDTH * 0.28;
-              itemBackgroundColor = colors['lightTheme'].paleOrchid;
-            } else if (item.number < maxNumber * 0.75) {
-              itemWidth = ACTUAL_WIDTH * 0.18;
-              itemBackgroundColor = colors['lightTheme'].purpleOpacity50;
-            }
-
-            return (
-              <View
-                key={index}
-                style={[
-                  globalStyles.flexRowAlCenterJcSpaceBetn,
-                  !item?.islast && globalStyles.mB6,
-                ]}
-              >
-                <View
-                  style={[
-                    globalStyles.flexRowAlCenter,
-                    { width: ACTUAL_WIDTH * 0.175 },
-                  ]}
-                >
-                  {item?.icon}
-                  <Text
-                    style={[
-                      globalStyles.ttHovesRegular12,
-                      globalStyles.mL4,
-                      { color: colors['lightTheme'].dimGray },
-                    ]}
-                  >
-                    {item?.name}
-                  </Text>
-                </View>
-
-                {item?.number > 0 && (
-                  <View
-                    style={{
-                      width: itemWidth,
-                      height: ACTUAL_HEIGHT * 0.0135,
-                      backgroundColor: itemBackgroundColor,
-                    }}
-                  />
-                )}
-
-                <Text
-                  style={[
-                    globalStyles.ttHovesRegular12,
-                    { color: colors['lightTheme'].dimGray },
-                  ]}
-                >{`${item?.number} Cust`}</Text>
-              </View>
-            );
-          })}
-        </View>
+        <CampaignFunnelCard
+          campaignFunnelData={
+            campaignFunnelData || { customerCount: 0, funnelMetrics: [] }
+          }
+          maxNumber={maxNumber}
+          isLoading={isLoading}
+        />
       </ScrollView>
 
       <View
