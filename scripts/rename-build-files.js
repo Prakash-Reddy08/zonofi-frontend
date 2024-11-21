@@ -3,7 +3,12 @@ const path = require('path');
 
 const appName = process.argv[2];
 
-const directoryPath = `./dist/apps/${appName}-web-app`; // replace with your actual directory path
+let directoryPath;
+if (appName === 'web-app') {
+  directoryPath = `./dist/apps/web-app`;
+} else {
+  directoryPath = `./dist/apps/${appName}-web-app`;
+}
 
 fs.readdir(directoryPath, (err, files) => {
   if (err) {
