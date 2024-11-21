@@ -125,7 +125,7 @@ export interface CampaignListRequest {
   sellerWorkspaceId: string;
   body: {
     status: string[];
-  },
+  };
   params?: {
     pageNo?: number;
     pageSize?: number;
@@ -277,21 +277,25 @@ export interface CampaignDetails {
   type: string;
   productView: string;
   source: string;
-  campaignFunnel: {
-    deliveredCount: FunnelCount;
-    sentCount: FunnelCount;
-    engagedCount: FunnelCount;
-    orderedCount: FunnelCount;
-    seenCount: FunnelCount;
-    MESSAGE_DELIVERED: FunnelCount;
-    MESSAGE_SENT: FunnelCount;
-    MESSAGE_SEEN: FunnelCount;
-    MESSAGE_ENGAGED: FunnelCount;
-  };
-  returnOnInvestments: {
-    campaignBudget: number;
-    totalReturn: number;
-  };
+  campaignFunnel: CampaignFunnelDetails;
+  returnOnInvestments: ReturnOnInvestmentsDetails;
+}
+
+export interface CampaignFunnelDetails {
+  deliveredCount: FunnelCount;
+  sentCount: FunnelCount;
+  engagedCount: FunnelCount;
+  orderedCount: FunnelCount;
+  seenCount: FunnelCount;
+  MESSAGE_DELIVERED: FunnelCount;
+  MESSAGE_SENT: FunnelCount;
+  MESSAGE_SEEN: FunnelCount;
+  MESSAGE_ENGAGED: FunnelCount;
+}
+
+export interface ReturnOnInvestmentsDetails {
+  campaignBudget: number;
+  totalReturn: number;
 }
 
 interface MetricDataItem {
