@@ -5,16 +5,13 @@ import {
 } from '@zonofi/seller-design-system';
 import {
   AllInclusiveTable,
-  CustomPopUp,
   getTagItem,
-  ProductTitleWithImageCommon,
   SHARED_SVGS,
   TableSkeleton,
 } from '@zonofi/shared';
 import React from 'react';
 import { useProductsList } from '../hooks/useProductsList';
 import { getFormattedAmount } from '@zonofi/common';
-import { GetString } from '@zonofi/zo-components';
 import { EmptyView } from '@zonofi/commerce-design-system';
 import { CampaignDataProps } from '../CreateCampaignsDrawer';
 import {
@@ -22,7 +19,8 @@ import {
   ListInputItemOptions,
   SchemeTypes,
 } from '@zonofi/seller-rtk-store';
-import { isEmpty, isString } from 'lodash';
+import { isEmpty } from 'lodash';
+import { ProductTitleWithImageCommon } from '@zonofi/commerce-common';
 
 interface ProductsListProps {
   campaignData: CampaignDataProps;

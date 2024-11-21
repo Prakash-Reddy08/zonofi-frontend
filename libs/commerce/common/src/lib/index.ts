@@ -15,5 +15,6 @@ export * from './order-status-tags/order-status-tags';
 export * from './invoice-status-tags/invoice-status-tags';
 export * from './payment-status-tags/payment-status-tags';
 export * from './drawer-wrapper/drawer-wrapper';
-export * from './customer-drawer-cfa-section'
-export * from './customer-drawer-division-section'
+export * from './customer-drawer-cfa-section';
+export * from './customer-drawer-division-section';
+export * from './product-title-with-image-common/product-title-with-image-common';

@@ -67,6 +67,8 @@ export const SalesLeaderboardReportScreen: React.FC<
     selectedTab,
   } = useSalesLeaderboardReport();
 
+  console.log('tableData', tableData);
+
   return (
     <ReportsBaseLayout>
       <ReportHeader

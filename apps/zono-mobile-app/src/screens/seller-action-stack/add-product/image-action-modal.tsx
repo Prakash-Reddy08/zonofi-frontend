@@ -6,6 +6,7 @@ import {
 } from '@gorhom/bottom-sheet';
 import {
   ACTUAL_WIDTH,
+  BottomSheetModalHeader,
   BottomSheetModalWrapper,
   colors,
   globalStyles,
@@ -16,7 +17,6 @@ import {
 } from '@zonofi/zono-app';
 import React from 'react';
 import { Image as CropRectImage } from 'react-native-image-crop-picker';
-import { BottomSheetModalHeader } from './bottomsheet-modal-header';
 import { Image } from 'react-native';
 import { StyleSheet } from 'react-native';
 import { Divider } from 'react-native-paper';
@@ -144,13 +144,7 @@ export const ImageActionModal = React.forwardRef<BottomSheetModal, Props>(
           />
           <Image
             source={{ uri: selectedImageUrl }}
-            style={[
-              styles.image,
-              globalStyles.alignSelfCenter,
-              {
-              
-              },
-            ]}
+            style={[styles.image, globalStyles.alignSelfCenter]}
           />
           <View
             style={[

@@ -1,16 +1,28 @@
-import { BusinessSummaryReportResponse } from '@zonofi/seller-rtk-store';
+import { getFormattedAmount } from '@zonofi/common';
+import {
+  BusinessMetricsEnum,
+  BusinessSummaryReportResponse,
+} from '@zonofi/seller-rtk-store';
 import { SelectedReportDate, DateFilter } from '@zonofi/shared';
 import moment from 'moment';
 
 interface BusinessMatricCardHookProps {
-  metricsData: BusinessSummaryReportResponse;
+  metricsDataRes: {
+    title: string;
+    data: BusinessSummaryReportResponse;
+    isLoading: boolean;
+    isError: boolean;
+    type: BusinessMetricsEnum;
+  };
   selectedDate: SelectedReportDate;
 }
 
 export const useBusinessMetricCard = ({
-  metricsData,
+  metricsDataRes,
   selectedDate,
 }: BusinessMatricCardHookProps) => {
+  const metricsData = metricsDataRes?.data;
+
   const data = metricsData?.data?.map((item) => {
     const prevDate = item?.currDateRange?.split(' - ')[0];
     const currentDate = item?.currDateRange?.split(' - ')[1];
@@ -29,10 +41,22 @@ export const useBusinessMetricCard = ({
             currentDate,
             'DD-MM-YYYY'
           ).format('DD-MM')}`;
+    const updateCurrValue =
+      metricsDataRes?.type === BusinessMetricsEnum.TOTAL_REVENUE ||
+      BusinessMetricsEnum.TOTAL_PAYMENTS_RECEIVED ||
+      BusinessMetricsEnum.TOTAL_OUTSTANDING
+        ? getFormattedAmount(Number(item?.currValue) / 100)
+        : item?.currValue;
+    const updatePrevValue =
+      metricsDataRes?.type === BusinessMetricsEnum.TOTAL_REVENUE ||
+      BusinessMetricsEnum.TOTAL_PAYMENTS_RECEIVED ||
+      BusinessMetricsEnum.TOTAL_OUTSTANDING
+        ? getFormattedAmount(Number(item?.prevValue) / 100)
+        : item?.prevValue;
     return {
       name,
-      currValue: item?.currValue,
-      prevValue: item?.prevValue,
+      currValue: updateCurrValue,
+      prevValue: updatePrevValue,
     };
   });
   return data;

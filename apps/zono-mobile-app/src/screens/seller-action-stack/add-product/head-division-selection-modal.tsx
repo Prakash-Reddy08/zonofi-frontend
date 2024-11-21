@@ -8,6 +8,7 @@ import {
 import {
   ACTUAL_WIDTH,
   AnimatedSearchBar,
+  BottomSheetModalHeader,
   BottomSheetModalWrapper,
   colors,
   EmptyStateView,
@@ -21,7 +22,6 @@ import React from 'react';
 import { View } from 'react-native';
 import { ActivityIndicator } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { BottomSheetModalHeader } from './bottomsheet-modal-header';
 import { Checkbox } from './check-box';
 
 interface Props {}
