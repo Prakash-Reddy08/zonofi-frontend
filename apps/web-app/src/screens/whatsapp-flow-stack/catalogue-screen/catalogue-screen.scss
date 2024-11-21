@@ -127,10 +127,12 @@
   gap: 5px;
   justify-content: center;
   align-items: center;
+  font-size: 14px;
+  line-height: 2px;
 }
 .catalogue_footer_sec_list .right .right_arrow {
   rotate: 180deg;
-  width: 10px;
+  width: 8px;
 }
 .order_item_cat {
   padding: 0;
@@ -208,4 +210,35 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
+}
+
+.catalogue_toast_error {
+  padding: 12px;
+  margin: 10px 15px;
+  background-color: #dd360c;
+  border-radius: 7px;
+  color: #fff;
+  display: flex;
+  justify-content: space-between;
+
+  span {
+    font-size: 13px;
+  }
+}
+
+.catalogue_search_container {
+  margin: 5px 15px;
+  padding: 0 10px;
+  background-color: #fff;
+  display: flex;
+  align-items: center;
+  border-radius: 6px;
+}
+
+.catalogue_search_input {
+  border: 0;
+  flex: 1;
+  font-size: 14px;
+  padding: 12px 8px;
+  border-radius: 6px;
 }

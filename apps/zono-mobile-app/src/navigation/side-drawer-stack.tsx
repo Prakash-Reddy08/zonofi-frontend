@@ -55,7 +55,7 @@ export const SideDrawerStack: React.FC = () => {
 
   useGetUnreadMessageCount(!isDistributor ? workspaceId : '');
   useGetAllChannelsMetaData(
-    isDistributor ? principalWorkspaceIds : workspaceId
+    isDistributor ? principalWorkspaceIds : [workspaceId]
   );
 
   return (
