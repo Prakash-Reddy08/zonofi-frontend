@@ -15,11 +15,10 @@ import {
   CampaignReturnOnInvest,
   ZONOAPPROUTES,
   CampaignMenuModal,
+  CampaignFunnelDataState,
 } from '@zonofi/zono-app';
 import {
-  CampaignFunnelDataState,
   ErrorVariants,
-  FunnelMetrics,
   ReturnOnInvestmentsDetails,
   dispatch,
   getSelectedPrincipalAccount,
@@ -29,7 +28,7 @@ import {
   useLazyGetCampaignDetailsQuery,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
-import { camelCase, isUndefined, startCase } from 'lodash';
+import { camelCase, startCase } from 'lodash';
 import { SellerActionStackNavProps } from '../../../navigation';
 
 interface CampaignDataState {

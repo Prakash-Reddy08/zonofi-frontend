@@ -588,18 +588,6 @@ export interface CampaignFiltersRequest {
   pageSize: number;
 }
 
-export interface FunnelMetrics {
-  name: string;
-  number: number;
-  icon: JSX.Element;
-  islast?: boolean;
-}
-
-export interface CampaignFunnelDataState {
-  customerCount: number;
-  funnelMetrics: FunnelMetrics[];
-}
-
 export interface PublishCampaignResponse {}
 export interface PublishCampaignRequest {
   workspaceId: string;

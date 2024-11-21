@@ -2,10 +2,10 @@ import React from 'react';
 import { View, ViewStyle } from 'react-native';
 import { Text } from '../../../common';
 import { colors, globalStyles } from '../../../styles';
-import { FunnelMetrics } from '@zonofi/seller-rtk-store';
 import LinearGradient from 'react-native-linear-gradient';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../../constants';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
+import { FunnelMetrics } from '../../../types';
 
 interface CampaignFunnelCardProps {
   campaignFunnelData: {
