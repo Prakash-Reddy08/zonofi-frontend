@@ -14,6 +14,7 @@ import {
   Strings,
   SVGS,
   Text,
+  UploadFile,
   useAddProductContext,
 } from '@zonofi/zono-app';
 import React from 'react';
@@ -26,11 +27,18 @@ import { v4 as uuidv4 } from 'uuid';
 import { GalleryContainer } from './gallery-container';
 import { PhotoProps } from './type';
 
-interface Props {}
+interface Props {
+  onMediaUpload: (
+    imgs: UploadFile[],
+    isAppend: boolean,
+    currentIndex: number | null
+  ) => void;
+}
 
 export const AddProductMediaModal = React.forwardRef<BottomSheetModal, Props>(
   (props, ref) => {
     const snapPoints = React.useMemo(() => ['CONTENT_HEIGHT'], []);
+    const { onMediaUpload } = props;
     const {
       animatedHandleHeight,
       animatedSnapPoints,
@@ -54,23 +62,27 @@ export const AddProductMediaModal = React.forwardRef<BottomSheetModal, Props>(
     const onClose = () => {
       ref?.current?.dismiss();
     };
+
     const onUploadPic = async (media: CropRectImage[] | CropRectImage) => {
+      onClose();
       if (Array.isArray(media)) {
         const newImages = media.map((img) => ({
           type: img?.mime,
           path: img?.path,
         }));
-        setImages((prev) => [...prev, ...newImages]);
+        onMediaUpload(newImages, true, null);
       } else {
-        setImages((prev) => [
-          ...prev,
-          {
-            type: media?.mime,
-            path: media?.path,
-          },
-        ]);
+        onMediaUpload(
+          [
+            {
+              type: media?.mime,
+              path: media?.path,
+            },
+          ],
+          true,
+          null
+        );
       }
-      onClose();
     };
     const onUploadDoc = async (response: DocumentPickerResponse[]) => {
       onClose();
@@ -88,6 +100,9 @@ export const AddProductMediaModal = React.forwardRef<BottomSheetModal, Props>(
       onClose: onClose,
       galleryOptions: {
         multiple: true,
+      },
+      cameraOptions: {
+        cropping: false,
       },
     });
     const fetchPhotos = async () => {

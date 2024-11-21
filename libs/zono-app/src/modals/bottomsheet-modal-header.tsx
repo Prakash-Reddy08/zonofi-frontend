@@ -1,9 +1,9 @@
 import React from 'react';
 import { ViewStyle } from 'react-native';
 import { StyleProp, TextStyle, TouchableOpacity, View } from 'react-native';
-import { colors, globalStyles } from '../../styles';
-import { Text } from '../text';
-import { Strings } from '../../constants';
+import { colors, globalStyles } from '../styles';
+import { Text } from '../common/text';
+import { Strings } from '../constants';
 
 interface Props {
   onClose: () => void;
