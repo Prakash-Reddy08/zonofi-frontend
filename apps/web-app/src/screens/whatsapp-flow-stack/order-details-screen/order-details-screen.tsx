@@ -325,19 +325,20 @@ export const OrderDetailsScreen: React.FC = () => {
   };
 
   const onConfirm = () => {
-    if (data?.poFileId) {
+    if (data?.poFileId && data?.importSource === 'manual') {
       checkout({
         sellerWorkspaceId: seller?.workspaceId,
         customerId: inviteId,
         poFileIds: [data?.poFileId],
       });
+    } else {
+      notifyToBuyer({
+        sellerWorkspaceId: seller?.workspaceId,
+        poFileId: data?.poFileId,
+        customerId: inviteId,
+      });
     }
-    // notifyToBuyer({
-    //   sellerWorkspaceId: seller?.workspaceId,
-    //   poFileId: data?.poFileId,
-    //   customerId: inviteId,
-    // });
-  };;
+  };
 
   useEffect(() => {
     getOrder();
@@ -440,13 +441,17 @@ export const OrderDetailsScreen: React.FC = () => {
   }, [fetchPoFileAfterEditResponse]);
 
   useEffect(() => {
-    // if (notifyToBuyerResponse?.isSuccess) {
-    //   let skuCount = data?.lines?.length;
-    //   navigate(`${WEBROUTES.ORDER_SUCCESSFULL}?skuCount=${skuCount}`);
-    // }
+    if (notifyToBuyerResponse?.isSuccess) {
+      let skuCount = data?.lines?.length;
+      navigate(
+        `${WEBROUTES.ORDER_SUCCESSFULL}?skuCount=${skuCount}&successType=requirement`
+      );
+    }
     if (checkoutResponse?.isSuccess) {
       let skuCount = data?.lines?.length;
-      navigate(`${WEBROUTES.ORDER_SUCCESSFULL}?skuCount=${skuCount}`);
+      navigate(
+        `${WEBROUTES.ORDER_SUCCESSFULL}?skuCount=${skuCount}&successType=order`
+      );
     }
   }, [notifyToBuyerResponse, checkoutResponse]);
 

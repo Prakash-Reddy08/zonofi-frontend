@@ -14,6 +14,7 @@ export const OrderSuccessfull: React.FC = () => {
   const [params] = useSearchParams();
   const skuCount = Number(params?.get('skuCount'));
   const { seller } = inviteDetails;
+  const successType = params?.get('successType');
   return (
     <div
       className="order_successfull"
@@ -24,12 +25,15 @@ export const OrderSuccessfull: React.FC = () => {
       </div>
       <div className="content">
         <h4 style={{ ...theme.fontConfig.condensedSemiBold }}>
-          Order submitted successfully!
+          {successType === 'order'
+            ? 'Order submitted successfully!'
+            : 'Requirement sent successfully!'}
         </h4>
         {skuCount !== 0 && (
           <p>
-            Your order for {skuCount} SKU's has been submitted to {seller?.name}
-            .
+            {successType === 'order'
+              ? `Your order for ${skuCount} SKU's has been submitted to ${seller?.name}.`
+              : `Your request for requirement of ${skuCount} SKU's has been sent to ${seller?.name}.`}
           </p>
         )}
       </div>
