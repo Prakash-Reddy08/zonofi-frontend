@@ -1,15 +1,15 @@
 import React from 'react';
-import { View, Text } from 'react-native';
+import { View, Text, ViewStyle } from 'react-native';
 import {
-  globalStyles,
   colors,
+  Strings,
   ACTUAL_WIDTH,
   ACTUAL_HEIGHT,
-  Strings,
+  globalStyles,
 } from '@zonofi/zono-app';
 import { FunnelMetrics } from '@zonofi/seller-rtk-store';
-import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import LinearGradient from 'react-native-linear-gradient';
+import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 
 interface CampaignFunnelCardProps {
   campaignFunnelData: {
@@ -23,9 +23,22 @@ interface CampaignFunnelCardProps {
 export const CampaignFunnelCard: React.FC<CampaignFunnelCardProps> = ({
   campaignFunnelData,
   maxNumber,
-  isLoading,
+  isLoading = false,
 }) => {
   const ShimmerView = createShimmerPlaceholder(LinearGradient);
+
+  const renderShimmerPlaceholder = (
+    height: number,
+    width: number,
+    shimmerStyle: ViewStyle
+  ) => (
+    <ShimmerView
+      height={height}
+      width={width}
+      visible={false}
+      shimmerStyle={shimmerStyle}
+    />
+  );
 
   return (
     <View
@@ -47,27 +60,22 @@ export const CampaignFunnelCard: React.FC<CampaignFunnelCardProps> = ({
 
       <View style={[globalStyles.mV16]}>
         {isLoading ? (
-          <ShimmerView
-            height={ACTUAL_HEIGHT * 0.034}
-            width={ACTUAL_WIDTH * 0.15}
-            visible={false}
-            shimmerStyle={[globalStyles.borderRd8]}
-          />
+          renderShimmerPlaceholder(ACTUAL_HEIGHT * 0.034, ACTUAL_WIDTH * 0.15, {
+            ...globalStyles.borderRd6,
+          })
         ) : (
-          <>
-            <Text
-              style={[
-                globalStyles.ttHovesDemiBold24,
-                { color: colors['lightTheme'].black },
-              ]}
-            >
-              {`${
-                (campaignFunnelData?.customerCount ?? 0) > 9
-                  ? campaignFunnelData?.customerCount
-                  : `0${campaignFunnelData?.customerCount}`
-              }`}
-            </Text>
-          </>
+          <Text
+            style={[
+              globalStyles.ttHovesDemiBold24,
+              { color: colors['lightTheme'].black },
+            ]}
+          >
+            {`${
+              (campaignFunnelData?.customerCount ?? 0) > 9
+                ? campaignFunnelData?.customerCount
+                : `0${campaignFunnelData?.customerCount}`
+            }`}
+          </Text>
         )}
         <Text
           style={[
@@ -79,22 +87,17 @@ export const CampaignFunnelCard: React.FC<CampaignFunnelCardProps> = ({
         </Text>
       </View>
 
-      {isLoading ? (
-        <>
-          {[0, 1, 2, 4].map((item, index) => {
-            return (
-              <ShimmerView
-                height={ACTUAL_HEIGHT * 0.018}
-                width={ACTUAL_WIDTH * 0.85}
-                visible={false}
-                shimmerStyle={[globalStyles.mB6, globalStyles.borderRd8]}
-              />
-            );
-          })}
-        </>
-      ) : (
-        <>
-          {campaignFunnelData?.funnelMetrics.map((item, index) => {
+      {isLoading
+        ? Array(4)
+            .fill(null)
+            .map((_, index) =>
+              renderShimmerPlaceholder(
+                ACTUAL_HEIGHT * 0.018,
+                ACTUAL_WIDTH * 0.85,
+                { ...globalStyles.mB6, ...globalStyles.borderRd6 }
+              )
+            )
+        : campaignFunnelData?.funnelMetrics.map((item, index) => {
             let itemWidth = ACTUAL_WIDTH * 0.5;
             let itemBackgroundColor = colors['lightTheme'].lightPurple;
 
@@ -154,8 +157,6 @@ export const CampaignFunnelCard: React.FC<CampaignFunnelCardProps> = ({
               </View>
             );
           })}
-        </>
-      )}
     </View>
   );
 };

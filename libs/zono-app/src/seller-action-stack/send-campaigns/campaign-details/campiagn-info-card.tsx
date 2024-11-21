@@ -1,5 +1,5 @@
 import React from 'react';
-import { View } from 'react-native';
+import { View, ViewStyle } from 'react-native';
 import { SVGS } from '../../../assets';
 import { Text } from '../../../common';
 import { DocumentView } from '../../upload-invoice';
@@ -34,6 +34,19 @@ export const CampaignInfoCard: React.FC<CampaignInfoCardProps> = ({
     { width: ACTUAL_WIDTH * 0.35, height: ACTUAL_HEIGHT * 0.022 },
   ];
 
+  const renderShimmerPlaceholder = (
+    height: number,
+    width: number,
+    shimmerStyle: ViewStyle
+  ) => (
+    <ShimmerView
+      height={height}
+      width={width}
+      visible={false}
+      shimmerStyle={shimmerStyle}
+    />
+  );
+
   return (
     <View
       style={[
@@ -43,12 +56,10 @@ export const CampaignInfoCard: React.FC<CampaignInfoCardProps> = ({
       ]}
     >
       {isLoading ? (
-        <ShimmerView
-          height={ACTUAL_HEIGHT * 0.192}
-          width={ACTUAL_WIDTH * 0.858}
-          visible={false}
-          shimmerStyle={[globalStyles.mR6, globalStyles.borderRd12]}
-        />
+        renderShimmerPlaceholder(ACTUAL_HEIGHT * 0.192, ACTUAL_WIDTH * 0.858, {
+          ...globalStyles.mR6,
+          ...globalStyles.borderRd12,
+        })
       ) : mediafile ? (
         <DocumentView
           item={mediafile}
@@ -82,15 +93,12 @@ export const CampaignInfoCard: React.FC<CampaignInfoCardProps> = ({
 
       <View style={[globalStyles.pH8, globalStyles.mT12]}>
         {isLoading ? (
-          shimmerData.map((item, index) => (
-            <ShimmerView
-              key={index}
-              height={item.height}
-              width={item.width}
-              visible={false}
-              shimmerStyle={[globalStyles.mV4, globalStyles.borderRd12]}
-            />
-          ))
+          shimmerData.map((item, index) =>
+            renderShimmerPlaceholder(item.height, item.width, {
+              ...globalStyles.mV4,
+              ...globalStyles.borderRd6,
+            })
+          )
         ) : (
           <>
             <View
