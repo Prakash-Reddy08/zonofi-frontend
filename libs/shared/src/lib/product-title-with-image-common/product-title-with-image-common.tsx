@@ -52,7 +52,7 @@ export const ProductTitleWithImageCommon: React.FC<
 
   return (
     <div className="product-title-with-image" onClick={onClick}>
-      {showImage && <ProductImage productImage={product?.redirectUrl} />}
+      {/* {showImage && <ProductImage productImage={product?.redirectUrl} />} */}
       <div className="product-title-with-image-info">
         <span className="product-title-with-image-sku  primary-font-regular">
           SKU: {product?.sku}

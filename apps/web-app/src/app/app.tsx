@@ -5,9 +5,7 @@ import { PersistGate } from 'redux-persist/integration/react';
 import { AppNavigator } from '../navigation';
 import PubNub from 'pubnub';
 import { PubNubProvider } from 'pubnub-react';
-import { ToastComponent } from '@zonofi/zono-money-design-system';
 import { getConfigValue } from '@zonofi/common';
-import { SafeAreaView } from 'react-native';
 import { ThemeContextProvider } from '@zonofi/shared';
 import './fonts.css';
 

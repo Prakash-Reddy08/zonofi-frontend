@@ -1,7 +1,7 @@
 const { composePlugins, withNx } = require('@nx/webpack');
 // const { withReact } = require('@nx/react');
 const webpack = require('webpack');
-
+const { BundleAnalyzerPlugin } = require('webpack-bundle-analyzer');
 module.exports = composePlugins(withNx(), async (config) => {
   config.resolve.alias = {
     'react-native$': 'react-native-web',
@@ -10,6 +10,16 @@ module.exports = composePlugins(withNx(), async (config) => {
     'react-native-maps': 'react-native-web-maps',
     'victory-native': 'victory',
   };
+
+  if (process.env.ANALYZE) {
+    config.plugins.push(
+      new BundleAnalyzerPlugin({
+        analyzerMode: 'server',
+        analyzerPort: 8888,
+        openAnalyzer: true,
+      })
+    );
+  }
 
   config.plugins.push(
     new webpack.DefinePlugin({
