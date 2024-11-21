@@ -11,7 +11,7 @@ import {
   RecentPaymentsReportResponse,
   getUserData,
   useGetLoggedInUserType,
-  useLazyRecentPaymentReportQuery,
+  useGetPaymentReportApiMutation,
 } from '@zonofi/seller-rtk-store';
 import '../LatestActivityReport.scss';
 import {
@@ -31,7 +31,7 @@ export const RecentPaymentsReport: React.FC = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
 
   const [fetchPaymentsOrders, fetchRecentPaytmentsResponse] =
-    useLazyRecentPaymentReportQuery();
+    useGetPaymentReportApiMutation();
 
   const getStatusName = (status: string) => {
     switch (status) {
@@ -66,7 +66,7 @@ export const RecentPaymentsReport: React.FC = () => {
     },
   };
 
-  const getRowCellDataMap = (data: RecentPaymentsReportResponse[]) => {
+  const getRowCellDataMap = (data: any[]) => {
     return data?.map((item) => {
       const isSubmitted = item?.status === 'Submitted' ? '#B1C4ED' : '#B1D7A4';
 
@@ -111,10 +111,14 @@ export const RecentPaymentsReport: React.FC = () => {
       fetchPaymentsOrders({
         sellerWorkspaceId: workspaceId,
         cfaId: cfaId,
+        pageNo: 1,
+        pageSize: 10,
       });
     } else {
       fetchPaymentsOrders({
         sellerWorkspaceId: workspaceId,
+        pageNo: 1,
+        pageSize: 10,
       });
     }
   }, []);
@@ -132,7 +136,7 @@ export const RecentPaymentsReport: React.FC = () => {
           <ChartSkeleton />
         </div>
       ) : fetchRecentPaytmentsResponse?.isError ||
-        fetchRecentPaytmentsResponse?.data?.length === 0 ? (
+        fetchRecentPaytmentsResponse?.data?.data?.length === 0 ? (
         <span
           className="recent-latest-no-data-table"
           style={{ ...theme.fontConfig.regular }}
@@ -142,7 +146,9 @@ export const RecentPaymentsReport: React.FC = () => {
       ) : (
         <AllInclusiveTable
           columns={columns}
-          data={getRowCellDataMap(fetchRecentPaytmentsResponse?.data ?? [])}
+          data={getRowCellDataMap(
+            fetchRecentPaytmentsResponse?.data?.data ?? []
+          )}
         />
       )}
     </HomeCard>

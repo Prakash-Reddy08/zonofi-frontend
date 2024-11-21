@@ -8,15 +8,14 @@ import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
   AllInclusiveTable,
   colors,
-  ProductTitleWithImageCommon,
   TableSkeleton,
   ThemeContext,
 } from '@zonofi/shared';
 import React, { KeyboardEvent, useEffect, useRef, useState } from 'react';
 import { getFormattedAmount } from '@zonofi/common';
-import _ from 'lodash';
 import { COMMS_SVGS } from '../../../../assets';
 import { PriceListItemForPayload } from '../../../../data-hooks';
+import { ProductTitleWithImageCommon } from '@zonofi/commerce-common';
 
 export interface SendPriceListTableProps {
   selectedOption: Array<string>;

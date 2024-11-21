@@ -2,8 +2,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { campaignConfig } from '../config/campaign';
 import { KebabMenuCampaignProps } from '@zonofi/zo-components';
-import { SHARED_SVGS } from '@zonofi/shared';
-
+import { CFA_COMMERCE_APP_ROUTES, SHARED_SVGS } from '@zonofi/shared';
+import { useNavigate } from 'react-router-dom';
 import {
   ListInputItemOptions,
   SiftScreenEnum,
@@ -19,6 +19,8 @@ import {
   useAppSelector,
   useGetAllCampaignsMutation,
   useLazyGetCampaignFiltersQuery,
+  useCreateCampaignMutation,
+  usePublishCampaignMutation,
 } from '@zonofi/seller-rtk-store';
 import { debounce, isEmpty } from 'lodash';
 import moment from 'moment';
@@ -38,6 +40,8 @@ export const useCampaingScreen = () => {
         []
       )
     : [];
+  const [publishCampaign, publishCampaignResponse] =
+    usePublishCampaignMutation();
   const [openCalender, setOpenCalender] = useState(false);
   const [openDrawer, setOpenDrawer] = useState(false);
   const [pageSize, setPageSize] = useState(pagination);
@@ -52,12 +56,13 @@ export const useCampaingScreen = () => {
     () => {},
     ''
   );
+  const [campaignId, setCampaignId] = useState<string>();
   const [dateSelectionRange, setDateSelectionRange] = useState({
     startDate: new Date(moment().subtract(30, 'days').format()),
     endDate: new Date(moment().endOf('day').format()),
   });
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
-
+  const navigate = useNavigate();
   const shareUrll = (campaignId: string) => {
     const shareUrl = encodeURIComponent(
       `https://stage.app.zono.money/campaign/lp/${campaignId}?auto-redirect=wa`
@@ -81,6 +86,23 @@ export const useCampaingScreen = () => {
     }
   };
 
+  useEffect(() => {
+    if (publishCampaignResponse?.isSuccess) {
+      navigate(`${CFA_COMMERCE_APP_ROUTES.CAMPAIGN_DETAILS}?id=${campaignId}`);
+    }
+  }, [publishCampaignResponse]);
+
+  const onClickPublish = (campaignId: string) => {
+    publishCampaign({
+      workspaceId,
+      sellerWorkspaceId: workspaceId,
+      body: {
+        campaignId,
+        sendAll: true,
+      },
+    });
+  };
+
   const kebabMenuOptions: KebabMenuCampaignProps = {
     options: [
       // {
@@ -95,10 +117,8 @@ export const useCampaingScreen = () => {
       {
         text: 'Resend ',
         onClick: (campaignId) => {
-          // onPublish()
-          // navigate(
-          //   `${CFA_COMMERCE_APP_ROUTES.CAMPAIGN_DETAILS}?id=${campaignId}`
-          // )
+          setCampaignId(campaignId);
+          onClickPublish(campaignId);
         },
         icon: SHARED_SVGS.CheckIcon,
       },
@@ -122,7 +142,7 @@ export const useCampaingScreen = () => {
         onClick: (campaignId: string) => {
           shareUrll(campaignId);
         },
-        icon: SHARED_SVGS.CheckIcon,
+        icon: SHARED_SVGS.ShareIcon,
       },
     ],
     optionsForNotPublished: [
@@ -138,11 +158,10 @@ export const useCampaingScreen = () => {
       {
         text: 'Publish ',
         onClick: (campaignId) => {
-          // onPublish()
-          // navigate(
-          //   `${CFA_COMMERCE_APP_ROUTES.CAMPAIGN_DETAILS}?id=${campaignId}`
-          // )
+          setCampaignId(campaignId);
+          onClickPublish(campaignId);
         },
+
         icon: SHARED_SVGS.CheckIcon,
       },
       // {
@@ -165,7 +184,7 @@ export const useCampaingScreen = () => {
         onClick: (campaignId: string) => {
           shareUrll(campaignId);
         },
-        icon: SHARED_SVGS.CheckIcon,
+        icon: SHARED_SVGS.ShareIcon,
       },
     ],
   };
@@ -197,7 +216,7 @@ export const useCampaingScreen = () => {
       sellerWorkspaceId: workspaceId,
       workspaceId: workspaceId,
       body: {
-        status: status
+        status: status,
       },
       params: {
         pageNo: pageNo,
@@ -220,7 +239,7 @@ export const useCampaingScreen = () => {
           workspaceId: workspaceId,
           sellerWorkspaceId: workspaceId,
           body: {
-            status: []
+            status: [],
           },
           params: {
             searchKeyword: searchKey,
@@ -242,11 +261,7 @@ export const useCampaingScreen = () => {
 
   useEffect(() => {
     getAllCampaignList();
-  }, [
-    pageNo,
-    pageSize,
-    JSON.stringify(appliedSiftFilters),
-  ]);
+  }, [pageNo, pageSize, JSON.stringify(appliedSiftFilters)]);
 
   useEffect(() => {
     if (searchKey !== '') {
@@ -254,9 +269,7 @@ export const useCampaingScreen = () => {
     }
 
     if (searchKey?.length === 0) {
-      if (activeSearchScreen === 'campaignScreen') {
-        getAllCampaignList();
-      }
+      getAllCampaignList();
     }
 
     return () => {

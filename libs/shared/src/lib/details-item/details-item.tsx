@@ -8,9 +8,7 @@ import Popup from 'reactjs-popup';
 import Icon from 'react-native-easy-icon';
 import { colors } from '../colors/colors';
 import { TogglePopUp } from '../toggle-pop-up/toggle-pop-up';
-// import { DiscountType } from '@zonofi/seller-rtk-store';
 import { OrderLevelDiscount2 } from './order-level-discount-2';
-// import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 
 type DiscountType = 'percent' | 'direct';
 interface HandleDiscountPayload {

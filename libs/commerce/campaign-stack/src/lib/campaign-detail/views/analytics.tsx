@@ -78,8 +78,7 @@ export const Analytics: React.FC<AnalyticsProps> = ({ data }) => {
             })}
             {ProgressBar({
               percentage: `${
-                funnel?.deliveredCount?.percentage?.toFixed(2) ??
-                funnel?.MESSAGE_DELIVERED?.percentage?.toFixed(2) ??
+                funnel?.MESSAGE_SEEN?.percentage?.toFixed(2) ??
                 0
               }`,
               bgColor: '#E3D0FF',

@@ -19,12 +19,16 @@ export interface KebabMenuCampaignProps {
   options: {
     text: string;
     icon?: string;
-    onClick: ([campaignId]: string) => void;
+    onClick: (
+      [campaignId]: string,
+    ) => void;
   }[];
   optionsForNotPublished: {
     text: string;
     icon?: string;
-    onClick: ([campaignId]: string) => void;
+    onClick: (
+      [campaignId]: string,
+    ) => void;
   }[];
   CamId?: string;
 }
@@ -63,6 +67,7 @@ export const KebabMenu: React.FC<KebabMenuProps | KebabMenuCampaignProps> = ({
             style: {
               width: '200px',
               left: '780px',
+              height: '110px',
             },
           },
         }}
@@ -81,9 +86,15 @@ export const KebabMenu: React.FC<KebabMenuProps | KebabMenuCampaignProps> = ({
             onClick={
               option?.text === 'Share'
                 ? () => {
-                    CamId && option?.onClick(CamId);
+                    if (CamId) {
+                      option?.onClick(CamId);
+                    }
                   }
-                : handleClose
+                : () => {
+                    if (CamId) {
+                      option?.onClick(CamId);
+                    }
+                  }
             }
           >
             <GetString

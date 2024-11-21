@@ -7,6 +7,7 @@ import {
   RecentInvoicesReportResponse,
   getUserData,
   useGetLoggedInUserType,
+  useInvoiceReportMutation,
   useLazyRecentInvoiceReportQuery,
 } from '@zonofi/seller-rtk-store';
 import '../LatestActivityReport.scss';
@@ -27,8 +28,10 @@ export const RecentInvoicesReport: React.FC = () => {
   const cfaId = useAppSelector(getUserData).cfaIDs?.[0];
   const workspaceId = useAppSelector(getWorkspaceId);
 
+  // const [fetchRecentInvoice, fetchRecentInvoiceResponse] =
+  //   useLazyRecentInvoiceReportQuery();
   const [fetchRecentInvoice, fetchRecentInvoiceResponse] =
-    useLazyRecentInvoiceReportQuery();
+    useInvoiceReportMutation();
 
   enum PaymentCodes {
     All_Payments = '',
@@ -141,7 +144,7 @@ export const RecentInvoicesReport: React.FC = () => {
     },
   };
 
-  const getRowCellDataMap = (data: RecentInvoicesReportResponse[]) => {
+  const getRowCellDataMap = (data: any[]) => {
     return data?.map((item) => {
       const isSubmitted = item?.status === 'Submitted' ? '#B1C4ED' : '#B1D7A4';
 
@@ -175,10 +178,14 @@ export const RecentInvoicesReport: React.FC = () => {
       fetchRecentInvoice({
         sellerWorkspaceId: workspaceId,
         cfaId: cfaId,
+        pageNo: 1,
+        pageSize: 10,
       });
     } else {
       fetchRecentInvoice({
         sellerWorkspaceId: workspaceId,
+        pageNo: 1,
+        pageSize: 10,
       });
     }
   }, []);
@@ -196,7 +203,7 @@ export const RecentInvoicesReport: React.FC = () => {
           <ChartSkeleton />
         </div>
       ) : fetchRecentInvoiceResponse?.isError ||
-        fetchRecentInvoiceResponse?.data?.length === 0 ? (
+        fetchRecentInvoiceResponse?.data?.data?.length === 0 ? (
         <span
           className="recent-latest-no-data-table"
           style={{ ...theme.fontConfig.regular }}
@@ -206,7 +213,7 @@ export const RecentInvoicesReport: React.FC = () => {
       ) : (
         <AllInclusiveTable
           columns={columns}
-          data={getRowCellDataMap(fetchRecentInvoiceResponse?.data ?? [])}
+          data={getRowCellDataMap(fetchRecentInvoiceResponse?.data?.data ?? [])}
         />
       )}
     </HomeCard>

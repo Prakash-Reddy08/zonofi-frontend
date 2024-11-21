@@ -282,9 +282,7 @@ export const useProductsList = (props: ProductListHookProps) => {
     }
 
     if (searchKey?.length === 0) {
-      if (activeSearchScreen === 'campaignAddProducts') {
         getProduct();
-      }
     }
 
     return () => {
