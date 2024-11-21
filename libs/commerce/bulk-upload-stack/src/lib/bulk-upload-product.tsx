@@ -199,7 +199,7 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
                   extension =
                     filename?.split('.')?.[filename?.split('.')?.length - 1];
                   return {
-                    fileName: filename,
+                    fileName: filename?.replace(/\+/g, ' '),
                     mimeType: `image/${extension}`,
                     sequence: 1,
                     type: 'IMAGE',
@@ -454,6 +454,7 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
       let productImages;
       if (item?.productImages && isString(item?.productImages)) {
         productImages = item?.productImages?.split(',');
+        productImages = productImages?.map((i: string) => i?.trim());
       }
 
       const divisions = isObject(reformedItem?.divisionCode)
