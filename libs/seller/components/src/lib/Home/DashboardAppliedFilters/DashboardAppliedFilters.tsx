@@ -107,7 +107,7 @@ export const DashboardAppliedFilters: React.FC<
       DashboardAppliedFiltersEnum.CATEGORY,
       DashboardAppliedFiltersEnum.PRODUCT,
     ];
-  }, [appliedFiltersData, dashboardFiltersData]);
+  }, [appliedFiltersData]);
 
   React.useEffect(() => {
     if (filtersEdit) {
