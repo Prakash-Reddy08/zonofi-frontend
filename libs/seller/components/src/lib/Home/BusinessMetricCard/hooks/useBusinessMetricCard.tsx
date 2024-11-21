@@ -7,22 +7,16 @@ import { SelectedReportDate, DateFilter } from '@zonofi/shared';
 import moment from 'moment';
 
 interface BusinessMatricCardHookProps {
-  metricsDataRes: {
-    title: string;
-    data: BusinessSummaryReportResponse;
-    isLoading: boolean;
-    isError: boolean;
-    type: BusinessMetricsEnum;
-  };
+  metricsData: BusinessSummaryReportResponse;
   selectedDate: SelectedReportDate;
+  type: any;
 }
 
 export const useBusinessMetricCard = ({
-  metricsDataRes,
+  metricsData,
   selectedDate,
+  type,
 }: BusinessMatricCardHookProps) => {
-  const metricsData = metricsDataRes?.data;
-
   const data = metricsData?.data?.map((item) => {
     const prevDate = item?.currDateRange?.split(' - ')[0];
     const currentDate = item?.currDateRange?.split(' - ')[1];
@@ -32,7 +26,7 @@ export const useBusinessMetricCard = ({
     const weekDaysShort = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
     const dayOfWeek = date.getDay();
     const weekdayName = weekDaysShort[dayOfWeek];
-
+    console.log(item, 'return the item ');
     const name =
       selectedDate.label === DateFilter.This_Week ||
       selectedDate.label === DateFilter.Last_Week
@@ -41,21 +35,22 @@ export const useBusinessMetricCard = ({
             currentDate,
             'DD-MM-YYYY'
           ).format('DD-MM')}`;
-    const updateCurrValue =
-      metricsDataRes?.type === BusinessMetricsEnum.TOTAL_REVENUE ||
+    const updateCurValue =
+      type === BusinessMetricsEnum.TOTAL_REVENUE ||
       BusinessMetricsEnum.TOTAL_PAYMENTS_RECEIVED ||
       BusinessMetricsEnum.TOTAL_OUTSTANDING
-        ? getFormattedAmount(Number(item?.currValue) / 100)
-        : item?.currValue;
+        ? Number(item?.currValue) / 100
+        : Number(item?.currValue);
     const updatePrevValue =
-      metricsDataRes?.type === BusinessMetricsEnum.TOTAL_REVENUE ||
+      type === BusinessMetricsEnum.TOTAL_REVENUE ||
       BusinessMetricsEnum.TOTAL_PAYMENTS_RECEIVED ||
       BusinessMetricsEnum.TOTAL_OUTSTANDING
-        ? getFormattedAmount(Number(item?.prevValue) / 100)
-        : item?.prevValue;
+        ? Number(item?.currValue) / 100
+        : item?.currValue;
+
     return {
       name,
-      currValue: updateCurrValue,
+      currValue: updateCurValue,
       prevValue: updatePrevValue,
     };
   });
