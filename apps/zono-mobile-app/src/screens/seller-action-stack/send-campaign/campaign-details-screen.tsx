@@ -11,6 +11,7 @@ import {
   UploadFile,
   CampaignInfoCard,
   SVGS,
+  ACTUAL_HEIGHT,
 } from '@zonofi/zono-app';
 import {
   ErrorVariants,
@@ -243,7 +244,12 @@ export const CampaignDetailsScreen: React.FC<
                   !item?.islast && globalStyles.mB6,
                 ]}
               >
-                <View style={[globalStyles.flexRowAlCenter]}>
+                <View
+                  style={[
+                    globalStyles.flexRowAlCenter,
+                    { width: ACTUAL_WIDTH * 0.165 },
+                  ]}
+                >
                   {item?.icon}
                   <Text
                     style={[
@@ -258,8 +264,8 @@ export const CampaignDetailsScreen: React.FC<
 
                 <View
                   style={{
-                    width: 191,
-                    height: 12,
+                    width: ACTUAL_WIDTH * 0.52,
+                    height: ACTUAL_HEIGHT * 0.0135,
                     backgroundColor: '#8C3CFF',
                   }}
                 />
