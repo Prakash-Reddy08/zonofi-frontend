@@ -6,6 +6,7 @@ import {
   updateUnreadMessageCount,
 } from '@zonofi/seller-rtk-store';
 import { usePubNub } from 'pubnub-react';
+import Pubnub from 'pubnub';
 
 interface ChannelMetaData {
   type: string;
@@ -17,106 +18,163 @@ interface UnreadMessageCount {
   count: number;
 }
 
+const BATCH_SIZE = 100;
+const CHANNEL_TYPES = {
+  ZO_AI: 'zo.ai',
+  THREAD: 'thread',
+  CHANNEL: 'channel',
+} as const;
+
 export const useGetUnreadMessageCount = (workspaceId: string) => {
   const pubnub = usePubNub();
   const uuid = getUserData(store.getState()).id;
   const nextPageTokenRef = useRef<string | undefined>(undefined);
+  const abortControllerRef = useRef<AbortController | null>(null);
+  const batchQueueRef = useRef<{
+    channels: string[];
+    timetokens: string[];
+    metadata: Record<string, ChannelMetaData>;
+  }>({
+    channels: [],
+    timetokens: [],
+    metadata: {},
+  });
 
-  const fetchUnreadMessages = useCallback(
-    async (
-      channels: string[],
-      timetokens: string[],
-      channelMetadata: Record<string, ChannelMetaData>
-    ) => {
-      try {
-        const response = await pubnub.messageCounts({
-          channels: channels,
-          channelTimetokens: timetokens,
-        });
+  const processBatch = useCallback(async () => {
+    const { channels, timetokens, metadata } = batchQueueRef.current;
+    if (channels.length === 0) return;
 
-        const unreadMessages: Record<string, UnreadMessageCount> = {};
-        Object.entries(response.channels).forEach(([ch, cnt]) => {
-          unreadMessages[ch] = {
-            type: channelMetadata[ch]?.type || '',
-            count: cnt,
-          };
-        });
+    try {
+      const response = await pubnub.messageCounts({
+        channels,
+        channelTimetokens: timetokens,
+      });
 
-        dispatch(updateUnreadMessageCount(unreadMessages));
-      } catch (error) {
-        console.error('Error fetching unread message count:', error);
+      const unreadMessages: Record<string, UnreadMessageCount> = {};
+      Object.entries(response.channels).forEach(([ch, cnt]) => {
+        unreadMessages[ch] = {
+          type: metadata[ch]?.type || '',
+          count: cnt,
+        };
+      });
+
+      dispatch(updateUnreadMessageCount(unreadMessages));
+
+      // Reset batch queue
+      batchQueueRef.current = {
+        channels: [],
+        timetokens: [],
+        metadata: {},
+      };
+    } catch (error) {
+      if (!abortControllerRef.current?.signal.aborted) {
+        console.error('Error processing unread message batch:', error);
+      }
+    }
+  }, [pubnub]);
+
+  const addToBatchQueue = useCallback(
+    (channelId: string, timetoken: string, metadata: ChannelMetaData) => {
+      batchQueueRef.current.channels.push(channelId);
+      batchQueueRef.current.timetokens.push(timetoken);
+      batchQueueRef.current.metadata[channelId] = metadata;
+
+      // Process batch when it reaches the size limit
+      if (batchQueueRef.current.channels.length >= BATCH_SIZE) {
+        processBatch();
       }
     },
-    [pubnub, dispatch, updateUnreadMessageCount]
+    [processBatch]
   );
 
+  const getChannelType = useCallback((channelCustom: any): string => {
+    if (channelCustom?.['title'] === CHANNEL_TYPES.ZO_AI) {
+      return CHANNEL_TYPES.ZO_AI;
+    }
+    return channelCustom?.['type']?.includes('thread')
+      ? CHANNEL_TYPES.THREAD
+      : CHANNEL_TYPES.CHANNEL;
+  }, []);
+
+  const createFilter = useCallback(() => {
+    const exceptInbound = `channel.id != "${uuid}_inbound_v1"`;
+    return `${exceptInbound} && channel.custom.title != ''`;
+  }, [uuid]);
+
   const fetchAllMemberShips = useCallback(async () => {
+    if (!pubnub) return;
+
+    // Cancel any ongoing requests
+    abortControllerRef.current?.abort();
+    abortControllerRef.current = new AbortController();
+
     try {
       let hasNextPage = true;
-      const exceptInbound = `channel.id != "${uuid}_inbound_v1"`;
-      const filter = `${
-        workspaceId ? `custom.sid == "${workspaceId}" && ` : ''
-      }${exceptInbound} && channel.custom.title != ''`;
+      nextPageTokenRef.current = undefined;
+      const filter = createFilter();
 
-      while (hasNextPage) {
-        const response = await pubnub.objects.getMemberships({
-          uuid: uuid,
+      while (hasNextPage && !abortControllerRef.current.signal.aborted) {
+        const response: Pubnub.ManageMembershipsResponse<
+          Pubnub.ObjectCustom,
+          Pubnub.ObjectCustom
+        > = await pubnub.objects.getMemberships({
+          uuid,
           include: { customFields: true, customChannelFields: true },
-          limit: 100,
+          limit: BATCH_SIZE,
           page: { next: nextPageTokenRef.current },
-          filter: filter,
+          filter,
         });
 
-        if (response.status === 200 && response?.data?.length > 0) {
-          const channelMetadata: Record<string, ChannelMetaData> = {};
-          const channels: string[] = [];
-          const timetokens: string[] = [];
+        if (response.status !== 200 || !response?.data?.length) {
+          hasNextPage = false;
+          break;
+        }
 
-          response.data.forEach((item) => {
-            if (item?.channel?.id && item['custom']) {
-              const channelId = item.channel.id;
-              const lastMessageTimeToken = String(
-                item['custom']['last_message_time_token'] || '0'
-              );
-              const channelCustom = (item?.channel as any)?.['custom'] || {};
-              const channelType =
-                channelCustom['title'] === 'zo.ai'
-                  ? 'zo.ai'
-                  : channelCustom['type'].includes('thread')
-                  ? 'thread'
-                  : 'channel';
+        response.data.forEach((item) => {
+          if (!item?.channel?.id || !item['custom']) return;
 
-              channels.push(channelId);
-              timetokens.push(lastMessageTimeToken);
-              channelMetadata[channelId] = {
-                type: channelType,
-                lastMessageTimeToken: lastMessageTimeToken,
-              };
-            }
+          const channelId = item.channel.id;
+          const lastMessageTimeToken = String(
+            item['custom']['last_message_time_token'] || '0'
+          );
+          const channelCustom = (item?.channel as any)?.['custom'] || {};
+
+          addToBatchQueue(channelId, lastMessageTimeToken, {
+            type: getChannelType(channelCustom),
+            lastMessageTimeToken,
           });
+        });
 
-          // Fetch unread messages after all channels in the current page are processed
-          await fetchUnreadMessages(channels, timetokens, channelMetadata);
-
-          // Check for next page
-          if (response.next !== nextPageTokenRef.current) {
-            nextPageTokenRef.current = response.next;
-          } else {
-            hasNextPage = false;
-          }
+        if (response.next !== nextPageTokenRef.current) {
+          nextPageTokenRef.current = response.next;
         } else {
           hasNextPage = false;
         }
       }
+
+      // Process any remaining items in the batch
+      if (batchQueueRef.current.channels.length > 0) {
+        await processBatch();
+      }
     } catch (error) {
-      console.error('Error fetching channel metadata:', error);
+      if (!abortControllerRef.current?.signal.aborted) {
+        console.error('Error fetching memberships:', error);
+      }
     }
-  }, [uuid, workspaceId, pubnub, fetchUnreadMessages]);
+  }, [
+    pubnub,
+    uuid,
+    createFilter,
+    getChannelType,
+    addToBatchQueue,
+    processBatch,
+  ]);
 
   useEffect(() => {
-    if (pubnub) {
-      nextPageTokenRef.current = undefined;
-      fetchAllMemberShips();
-    }
-  }, [fetchAllMemberShips, pubnub, workspaceId]);
+    fetchAllMemberShips();
+
+    return () => {
+      abortControllerRef.current?.abort();
+    };
+  }, [fetchAllMemberShips, workspaceId]);
 };

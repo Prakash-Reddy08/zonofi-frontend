@@ -73,23 +73,31 @@ export const CustomersList: React.FC<CustomersListProps> = ({
           image: (
             <img
               src={
-                assignedCustomerIds?.includes(item.id)
-                  ? SHARED_SVGS.ChechBoxGreySVG
-                  : customersIds?.includes(item.id)
-                  ? SHARED_SVGS.CheckBoxBlueSVG
-                  : SHARED_SVGS.UncheckedBox
+                assignedCustomerIds?.includes(item.id) ? (
+                  SHARED_SVGS.ChechBoxGreySVG
+                ) : item?.isActive === 0 ? (
+                  SHARED_SVGS.NeutralGrey
+                ) : customersIds?.includes(item.id) ? (
+                  SHARED_SVGS.CheckBoxBlueSVG
+                ) : (
+                  SHARED_SVGS.UncheckedBox
+                )
               }
               width={'15px'}
               height={'15px'}
               style={{
                 paddingLeft: '4px',
                 paddingRight: '12px',
-                cursor: assignedCustomerIds?.includes(item.id)
-                  ? 'default'
-                  : 'pointer',
+                cursor:
+                  assignedCustomerIds?.includes(item.id) || item?.isActive === 0
+                    ? 'default'
+                    : 'pointer',
               }}
               onClick={() => {
-                if (!assignedCustomerIds?.includes(item.id)) {
+                if (
+                  !assignedCustomerIds?.includes(item.id) &&
+                  item?.isActive === 1
+                ) {
                   customersIds?.some((id) => item.id === id)
                     ? onChange(
                         'customersIds',

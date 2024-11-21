@@ -599,3 +599,13 @@ export interface CampaignFunnelDataState {
   customerCount: number;
   funnelMetrics: FunnelMetrics[];
 }
+
+export interface PublishCampaignResponse {}
+export interface PublishCampaignRequest {
+  workspaceId: string;
+  sellerWorkspaceId: string;
+  body: {
+    campaignId: string;
+    sendAll: boolean;
+  };
+}
