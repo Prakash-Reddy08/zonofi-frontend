@@ -94,7 +94,7 @@
     "compress-before-publish": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "node scripts/compress-build-files.js web-app && node scripts/rename-build-files.js seller"
+        "command": "node scripts/compress-build-files.js web-app && node scripts/rename-build-files.js web-app"
       }
     }
   },
