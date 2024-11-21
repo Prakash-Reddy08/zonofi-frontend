@@ -23,15 +23,18 @@ export const Campaign: React.FC<CampaignProps> = ({
   return (
     <div className="create-campaign-drawer-campaign-page">
       {currentStep === 'Details' && (
-        <>
-          <CampaignForm
-            campaignData={campaignData}
-            onChange={onChange}
-            fileUploaded={fileUploaded}
-            setFileUploaded={setFileUploaded}
-          />
+        <div
+          style={{ display: 'flex', padding: 16, height: '100%' }}
+        >
+            <CampaignForm
+              campaignData={campaignData}
+              onChange={onChange}
+              fileUploaded={fileUploaded}
+              setFileUploaded={setFileUploaded}
+            />
+
           <CampaignMobilePreview campaignData={campaignData} />
-        </>
+        </div>
       )}
       {currentStep === 'Products' && (
         <ProductsList campaignData={campaignData} onChange={onChange} />
