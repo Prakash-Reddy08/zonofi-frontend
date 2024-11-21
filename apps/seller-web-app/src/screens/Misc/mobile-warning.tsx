@@ -1,6 +1,5 @@
 import React, { useContext } from 'react';
 import { ThemeContext } from '@zonofi/shared';
-import { SVGS, PNGS } from '@zonofi/zono-money-design-system';
 import './mobile-warning.scss';
 import Link from '@mui/material/Link';
 
@@ -11,12 +10,12 @@ export const MobileWarningScreen: React.FC = () => {
     <div className="opps">
       <div className="head_sec">
         <Link href="#">
-          <img className="svg-icon" height={32} src={SVGS.ZotokNewLogo} />
+          {/* <img className="svg-icon" height={32} src={SVGS.ZotokNewLogo} /> */}
         </Link>
       </div>
       <div className="opp_list" style={{ ...theme.fontConfig.regular }}>
         <div className="icon">
-          <img className="svg-icon" height={32} src={SVGS.OppsIcon} />
+          {/* <img className="svg-icon" height={32} src={SVGS.OppsIcon} /> */}
         </div>
         <h2 style={{ ...theme.fontConfig.bold }}>
           Opps!
@@ -33,7 +32,7 @@ export const MobileWarningScreen: React.FC = () => {
         </p>
         <p className="gpay">
           <Link href="https://play.google.com/store/apps/details?id=com.zotok&hl=en_IN">
-            <img className="svg-icon" height={47} src={PNGS.Gpay} />
+            {/* <img className="svg-icon" height={47} src={PNGS.Gpay} /> */}
           </Link>
         </p>
       </div>

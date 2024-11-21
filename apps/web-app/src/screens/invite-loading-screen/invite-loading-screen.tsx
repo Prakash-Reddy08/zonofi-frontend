@@ -1,5 +1,5 @@
 import { getConfigValue } from '@zonofi/common';
-import { ThemeContext, getQueryParams } from '@zonofi/shared';
+import { ThemeContext } from '@zonofi/shared';
 import { LoadingSpinner } from '@zonofi/zono-money-design-system';
 import { WEBROUTES, dispatch } from '@zonofi/zono-money-helpers';
 import { OnGuestUserAuthenticated, onSuccess } from '@zonofi/zono-money-store';
