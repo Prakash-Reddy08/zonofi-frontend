@@ -1,15 +1,14 @@
 import { Button } from '@mui/material';
 import { getFormattedAmount } from '@zonofi/common';
 import { ThemeContext } from '@zonofi/shared';
-import { SVGS } from '@zonofi/zono-money-design-system';
+import { LoadingSpinner, SVGS } from '@zonofi/zono-money-design-system';
 import {
   CatalogListData,
-  CategoryFilterItem,
   LineInOrder,
   SchemeTypes,
 } from '@zonofi/zono-money-store';
 import { isNaN } from 'lodash';
-import React, { useContext } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 
 interface ProductCatalogueProps {
   listData: CatalogListData[];
@@ -18,6 +17,7 @@ interface ProductCatalogueProps {
   onIncrement: (item: LineInOrder) => any;
   onAddToCart: (item: CatalogListData) => any;
   onDelete: (item: LineInOrder) => any;
+  onChangeQuantity: (item: LineInOrder, newQty: number) => any;
   buttonText: string;
   showImage: boolean;
 }
@@ -29,10 +29,22 @@ export const ProductCatalogue: React.FC<ProductCatalogueProps> = ({
   onDecrement,
   onIncrement,
   onDelete,
+  onChangeQuantity,
   buttonText,
   showImage,
 }) => {
   const { theme } = useContext(ThemeContext);
+  const [quantityMap, setQuantityMap] = useState<Record<number, any>>({});
+
+  useEffect(() => {
+    let quantityMapData: Record<number, any> = {};
+    listData?.forEach((item) => {
+      if (item?.productVariantId) {
+        quantityMapData[item?.productVariantId] = item?.addedQty;
+      }
+    });
+    setQuantityMap({ ...quantityMapData });
+  }, [listData]);
 
   return listData?.map((item, index) => {
     const disc = Number(item?.promotions?.[0]?.discount);
@@ -124,7 +136,41 @@ export const ProductCatalogue: React.FC<ProductCatalogueProps> = ({
                       src={SVGS.MinusIconWhite}
                       onClick={() => onDecrement(item?.lineInOrder)}
                     />
-                    {item?.addedQty}
+                    {item?.updatingQty ? (
+                      <LoadingSpinner size={15} />
+                    ) : (
+                      <input
+                        className="product_add_to_cart_qty_input"
+                        type="text"
+                        inputMode="numeric"
+                        pattern="[0-9]*[.,]?[0-9]+"
+                        key={item?.productVariantId}
+                        onKeyDown={(e) => {
+                          e.key === 'Enter' &&
+                            onChangeQuantity(
+                              item?.lineInOrder,
+                              quantityMap[item?.productVariantId]
+                            );
+                        }}
+                        onBlur={() => {
+                          onChangeQuantity(
+                            item?.lineInOrder,
+                            quantityMap[item?.productVariantId]
+                          );
+                        }}
+                        onChange={(e) => {
+                          if (!isNaN(Number(e.target.value))) {
+                            let initialQuantiyMap = quantityMap;
+                            if (item?.productVariantId) {
+                              initialQuantiyMap[item?.productVariantId] =
+                                Number(e.target.value);
+                            }
+                            setQuantityMap({ ...initialQuantiyMap });
+                          }
+                        }}
+                        value={quantityMap[item?.productVariantId]}
+                      />
+                    )}
                     <img
                       src={SVGS.PlusIconWhite}
                       onClick={() => onIncrement(item?.lineInOrder)}
