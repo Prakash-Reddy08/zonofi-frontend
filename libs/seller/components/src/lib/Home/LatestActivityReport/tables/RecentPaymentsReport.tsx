@@ -143,7 +143,7 @@ export const RecentPaymentsReport: React.FC<RecentPaymentsReport> = ({
           .toString(),
       });
     }
-  }, []);
+  }, [selectedDate]);
 
   return (
     <HomeCard
