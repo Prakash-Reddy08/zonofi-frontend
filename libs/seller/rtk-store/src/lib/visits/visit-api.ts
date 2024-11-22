@@ -35,7 +35,7 @@ export const visitApi = Api.injectEndpoints({
       query: (args) => {
         const newArgs = { ...args, random: Math.random() };
         return {
-          url: `hub/orgs/api/visit/${args.sellerWorkspaceId}`,
+          url: `hub/reports/api/v1/salesmen-detail-report/${args.sellerWorkspaceId}`,
           method: 'GET',
           params: newArgs,
         };

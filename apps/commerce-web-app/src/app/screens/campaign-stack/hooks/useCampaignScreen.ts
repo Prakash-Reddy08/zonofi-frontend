@@ -43,9 +43,9 @@ export const useCampaingScreen = () => {
       )
     : [];
   const dateSelectionRange = useAppSelector(
-    getEpochRangeWithScreen(EpochScreenType.REPORT)
+    getEpochRangeWithScreen(EpochScreenType.CAMPAIGN_LIST)
   );
-  
+
   const [publishCampaign, publishCampaignResponse] =
     usePublishCampaignMutation();
   const [openCalender, setOpenCalender] = useState(false);
