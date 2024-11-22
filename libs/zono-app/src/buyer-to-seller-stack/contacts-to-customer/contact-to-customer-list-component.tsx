@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { SectionList, View } from 'react-native';
 import {
   AllContactsData,
@@ -10,13 +11,12 @@ import {
   useAppSelector,
   useBulkCustomersUploadMutation,
 } from '@zonofi/seller-rtk-store';
-import { NextActionButton, Text } from '../../common';
+import { ErrorVariants } from '../../types';
 import { colors, globalStyles } from '../../styles';
+import { NextActionButton, Text } from '../../common';
 import { CustomerItemView } from './customer-item-view';
 import { Strings, ZONOAPPROUTES } from '../../constants';
-import { useEffect } from 'react';
 import { useNavigation } from '@react-navigation/native';
-import { ErrorVariants } from '../../types';
 
 interface ContactToCustomerListComponent {
   AllContactsToCustomerData: OrganizedContactsData[];
@@ -64,6 +64,9 @@ export const ContactToCustomerListComponent: React.FC<
       //@ts-ignore
       navigation.navigate(ZONOAPPROUTES.BUYER_TO_SELLER_STACK, {
         screen: ZONOAPPROUTES.CREATE_CAMPAIGN__SCREEN,
+        params: {
+          isNewCampaign: false,
+        },
       });
     } else if (bulkCustomersUploadApiResponse.data?.statusCode === 400) {
       dispatch(

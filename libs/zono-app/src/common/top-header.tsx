@@ -58,7 +58,6 @@ export interface TopHeaderProps {
   onShowLoader?: boolean;
   onPlusIconPress?: (() => void) | false;
   onCrossPress?: (() => void) | false;
-  onBeSellerPress?: (() => void) | false;
 
   // Additional styles
   containerStyles?: StyleProp<ViewStyle>;
@@ -95,7 +94,6 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
   onShowLoader,
   onPlusIconPress,
   onCrossPress,
-  onBeSellerPress,
 
   containerStyles,
   blurryBackground = true,
@@ -379,29 +377,6 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
                 </Text>
               </TouchableOpacity>
             )}
-            {onBeSellerPress && (
-              <TouchableOpacity
-                activeOpacity={0.7}
-                style={[
-                  globalStyles.pH12,
-                  globalStyles.pV8,
-                  globalStyles.borderWidth1,
-                  globalStyles.borderRd50,
-                  { borderColor: colors['lightTheme'].black },
-                ]}
-                onPress={() => onBeSellerPress?.()}
-              >
-                <Text
-                  style={[
-                    globalStyles.ttHovesDemiBold14,
-                    { color: colors['lightTheme'].black },
-                  ]}
-                >
-                  {Strings.BE_SELLER}
-                </Text>
-              </TouchableOpacity>
-            )}
-
             {onNavigateToFeeds && (
               <NofiticationBell onPress={() => onNavigateToFeeds?.()} />
             )}

@@ -30,7 +30,8 @@ const imagePickerConfig = {
 
 export const CreateCampaignScreen: React.FC<
   BuyerToSellerStackNavProps<'CreateCampaignScreen'>
-> = ({ navigation }) => {
+> = ({ navigation, route }) => {
+  const { isNewCampaign } = route?.params;
   const scrollViewRef = useRef<KeyboardAwareScrollView>(null);
 
   const useDetails = useAppSelector(getUserData);
@@ -104,6 +105,7 @@ export const CreateCampaignScreen: React.FC<
               onUploadImage={onUploadImagePress}
               mediafile={mediafile}
               onRemoveFile={() => setMediafile(null)}
+              isNewCampaign={isNewCampaign}
             />
           </View>
         </KeyboardAwareScrollView>

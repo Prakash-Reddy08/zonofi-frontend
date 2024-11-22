@@ -1,4 +1,4 @@
-import { Image, View } from 'react-native';
+import { Keyboard, Image, View } from 'react-native';
 import { useEffect, useRef, useState } from 'react';
 import {
   PNGS,
@@ -29,14 +29,9 @@ const IMAGE_SIZE = 198;
 
 export const BeginCampaignScreen: React.FC<
   BuyerToSellerStackNavProps<'BeginCampaignScreen'>
-> = ({ navigation, route }) => {
+> = ({ navigation }) => {
   const inputRef = useRef<AnimatedTextInputRef>();
   const scrollViewRef = useRef<KeyboardAwareScrollView>(null);
-
-  const [state, setState] = useState({
-    gstNumber: '',
-    errorMessage: '',
-  });
 
   const workspaceInfo = useAppSelector(getWorkspaces);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
@@ -47,6 +42,32 @@ export const BeginCampaignScreen: React.FC<
 
   const [validateGstInApi, validateGstInApiReponse] =
     useLazyValidateGstInQuery();
+
+  const [keyboardVisible, setKeyboardVisible] = useState(false);
+  const [state, setState] = useState({
+    gstNumber: '',
+    errorMessage: '',
+  });
+
+  useEffect(() => {
+    const keyboardDidShowListener = Keyboard.addListener(
+      'keyboardDidShow',
+      () => {
+        setKeyboardVisible(true);
+      }
+    );
+    const keyboardDidHideListener = Keyboard.addListener(
+      'keyboardDidHide',
+      () => {
+        setKeyboardVisible(false);
+      }
+    );
+
+    return () => {
+      keyboardDidShowListener.remove();
+      keyboardDidHideListener.remove();
+    };
+  }, []);
 
   const handleGoBack = () => {
     if (navigation.canGoBack()) {
@@ -115,7 +136,7 @@ export const BeginCampaignScreen: React.FC<
         keyboardShouldPersistTaps={'handled'}
         enableOnAndroid={true}
         showsVerticalScrollIndicator={false}
-        extraScrollHeight={200}
+        extraScrollHeight={keyboardVisible ? 120 : 0}
         enableAutomaticScroll={true}
       >
         <View style={[globalStyles.alCentJcCenter, globalStyles.mT32]}>
@@ -123,7 +144,6 @@ export const BeginCampaignScreen: React.FC<
             source={PNGS.CampaignAnnouncement}
             style={{ width: IMAGE_SIZE, height: IMAGE_SIZE }}
           />
-
           <Text
             style={[
               globalStyles.ttHovesBold24,
@@ -134,7 +154,6 @@ export const BeginCampaignScreen: React.FC<
           >
             {Strings.START_WITH_CAMPAIGN}
           </Text>
-
           <Text
             style={[
               globalStyles.ttHovesMedium14,
