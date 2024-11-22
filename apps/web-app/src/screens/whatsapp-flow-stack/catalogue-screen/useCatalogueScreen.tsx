@@ -57,6 +57,7 @@ export const useCatalogueScreen = () => {
     CategoryFilterItem[]
   >([]);
   const [searchKey, setSearchKey] = useState('');
+  const [showSearchBar, setShowSearchBar] = useState(false);
 
   const [getConfigAPI, getConfigAPIResponse] = useLazyGetConfigDetailsQuery();
   const [getCampaignDetails, getCampaignDetailsResponse] =
@@ -697,5 +698,7 @@ export const useCatalogueScreen = () => {
     setShowToastError,
     searchKey,
     setSearchKey,
+    showSearchBar,
+    setShowSearchBar,
   };
 };
