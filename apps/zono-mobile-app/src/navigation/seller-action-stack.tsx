@@ -1,8 +1,7 @@
-import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { withAddProductProvider, ZONOAPPROUTES } from '@zonofi/zono-app';
 import React from 'react';
 import {
   AddProductScreen,
+  CampaignDetailsScreen,
   CollectPaymentScreen,
   CreateNewCampaignScreen,
   ListScreen,
@@ -15,10 +14,12 @@ import {
   PreviewScreen,
   PriceListScreen,
   PriceListSearchScreen,
-  SendCampaignScreen,
+  SendCampaignListScreen,
   SendLedgerScreen,
   UploadInvoiceScreen,
 } from '../screens';
+import { withAddProductProvider, ZONOAPPROUTES } from '@zonofi/zono-app';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { SellerActionStackParamList } from './stack-param-list';
 
 const Stack = createNativeStackNavigator<SellerActionStackParamList>();
@@ -74,12 +75,17 @@ export const SellerActionStack: React.FC<SellerActionStackProps> = () => {
 
       <Stack.Screen
         name={ZONOAPPROUTES.SEND_CAMPAIGN_LIST_SCREEN}
-        component={SendCampaignScreen}
+        component={SendCampaignListScreen}
         options={{ headerShown: false }}
       />
       <Stack.Screen
         name={ZONOAPPROUTES.CREATE_NEW_CAMPAIGN__SCREEN}
         component={CreateNewCampaignScreen}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name={ZONOAPPROUTES.CAMPAIGN_DETAILS_SCREEN}
+        component={CampaignDetailsScreen}
         options={{ headerShown: false }}
       />
       <Stack.Screen
