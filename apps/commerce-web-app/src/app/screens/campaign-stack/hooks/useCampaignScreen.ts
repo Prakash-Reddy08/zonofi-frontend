@@ -21,6 +21,8 @@ import {
   useLazyGetCampaignFiltersQuery,
   useCreateCampaignMutation,
   usePublishCampaignMutation,
+  getEpochRangeWithScreen,
+  EpochScreenType,
 } from '@zonofi/seller-rtk-store';
 import { debounce, isEmpty } from 'lodash';
 import moment from 'moment';
@@ -40,6 +42,10 @@ export const useCampaingScreen = () => {
         []
       )
     : [];
+  const dateSelectionRange = useAppSelector(
+    getEpochRangeWithScreen(EpochScreenType.REPORT)
+  );
+  
   const [publishCampaign, publishCampaignResponse] =
     usePublishCampaignMutation();
   const [openCalender, setOpenCalender] = useState(false);
@@ -57,10 +63,10 @@ export const useCampaingScreen = () => {
     ''
   );
   const [campaignId, setCampaignId] = useState<string>();
-  const [dateSelectionRange, setDateSelectionRange] = useState({
-    startDate: new Date(moment().subtract(30, 'days').format()),
-    endDate: new Date(moment().endOf('day').format()),
-  });
+  // const [dateSelectionRange, setDateSelectionRange] = useState({
+  //   startDate: new Date(moment().subtract(30, 'days').format()),
+  //   endDate: new Date(moment().endOf('day').format()),
+  // });
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
   const navigate = useNavigate();
   const shareUrll = (campaignId: string) => {
@@ -261,7 +267,12 @@ export const useCampaingScreen = () => {
 
   useEffect(() => {
     getAllCampaignList();
-  }, [pageNo, pageSize, JSON.stringify(appliedSiftFilters)]);
+  }, [
+    pageNo,
+    pageSize,
+    JSON.stringify(appliedSiftFilters),
+    JSON.stringify(dateSelectionRange),
+  ]);
 
   useEffect(() => {
     if (searchKey !== '') {
@@ -290,7 +301,6 @@ export const useCampaingScreen = () => {
     pageNo,
     openCalender,
     dateSelectionRange,
-    setDateSelectionRange,
     setOpenCalender,
     getAllCampaignList,
     setPageNo,

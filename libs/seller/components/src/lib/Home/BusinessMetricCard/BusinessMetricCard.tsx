@@ -115,7 +115,9 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
             <div
               style={{ ...theme.fontConfig.semiBold, ...globalStyles.font20 }}
             >
-              {metricsData?.type === BusinessMetricsEnum.TOTAL_REVENUE
+              {metricsData?.type === BusinessMetricsEnum.TOTAL_REVENUE ||
+              BusinessMetricsEnum.TOTAL_PAYMENTS_RECEIVED ||
+              BusinessMetricsEnum.TOTAL_OUTSTANDING
                 ? getCalculatedAmount(
                     metricsData?.data?.currTotal
                       ? (metricsData?.data?.currTotal / 100).toString()
@@ -130,7 +132,9 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
             <TogglePopUp
               heading={metricsData?.title}
               value={
-                metricsData?.type === BusinessMetricsEnum.TOTAL_REVENUE
+                metricsData?.type === BusinessMetricsEnum.TOTAL_REVENUE ||
+                BusinessMetricsEnum.TOTAL_PAYMENTS_RECEIVED ||
+                BusinessMetricsEnum.TOTAL_OUTSTANDING
                   ? getFormattedAmount(metricsData?.data?.currTotal / 100) ??
                     '0'
                   : getFormattedAmount(metricsData?.data?.currTotal) ?? '0'

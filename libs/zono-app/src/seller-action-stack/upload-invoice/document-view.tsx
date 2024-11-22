@@ -9,7 +9,7 @@ import { getDocTypeIcon, getFileExtension } from '@zonofi/chats-native';
 
 export const DocumentView: React.FC<{
   item: UploadFile;
-  onCrossPress: (item: any) => void;
+  onCrossPress?: (item: any) => void;
   imageWidth?: number;
   imageHeight?: number;
   needViewComponent?: boolean;
@@ -24,7 +24,7 @@ export const DocumentView: React.FC<{
   needViewComponent = true,
   showViewText = true,
   resizeMode = 'stretch',
-  needCross = false,
+  needCross = true,
 }) => {
   return (
     <View
@@ -36,7 +36,7 @@ export const DocumentView: React.FC<{
         },
       ]}
     >
-      {!needCross && (
+      {needCross && (
         <TouchableOpacity
           style={[
             globalStyles.posAbsolute,
@@ -70,7 +70,7 @@ export const DocumentView: React.FC<{
 
       {item?.type?.includes('image') && (
         <Image
-          source={{ uri: item.path }}
+          source={{ uri: item?.path }}
           style={[
             globalStyles.borderRdTop12,
             !needViewComponent && globalStyles.borderRdBottom12,
@@ -91,7 +91,7 @@ export const DocumentView: React.FC<{
             globalStyles.pV42,
           ]}
         >
-          {getDocTypeIcon(getFileExtension(item.type))}
+          {getDocTypeIcon(getFileExtension(item?.type))}
         </View>
       )}
       {needViewComponent && (
@@ -111,8 +111,8 @@ export const DocumentView: React.FC<{
               { color: colors['lightTheme'].black },
             ]}
           >
-            {`${titleTruncate(String(item.name), 20)}.${getFileExtension(
-              item.type
+            {`${titleTruncate(String(item?.name), 20)}.${getFileExtension(
+              item?.type
             )}`}
           </Text>
           {showViewText && (
