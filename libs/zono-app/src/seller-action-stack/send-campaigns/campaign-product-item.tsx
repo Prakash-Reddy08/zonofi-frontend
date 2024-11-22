@@ -1,7 +1,5 @@
 import React from 'react';
 import { TouchableOpacity, View } from 'react-native';
-import { colors, globalStyles } from '../../styles';
-import { ACTUAL_WIDTH, Strings } from '../../constants';
 import { NewTag, Text } from '../../common';
 import { PromotionTag } from '../../cart-stack';
 import {
@@ -9,6 +7,8 @@ import {
   getSelectedIds,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
+import { colors, globalStyles } from '../../styles';
+import { ACTUAL_WIDTH, Strings } from '../../constants';
 import Icon from 'react-native-easy-icon';
 
 type CampaignProductItemProps = {
@@ -36,6 +36,28 @@ export const CampaignProductItem: React.FC<CampaignProductItemProps> = ({
   const isSelected = selectedIds?.some(
     (selectedItem) => selectedItem === item.productVariantId
   );
+
+  const ProductPriceData = [
+    {
+      label: Strings.PTS,
+      value: (Number(item?.price) / 100).toFixed(
+        Number.isInteger(Number(item?.price) / 100) ? 0 : 2
+      ),
+      isCurrency: true,
+    },
+    {
+      label: Strings.PTR,
+      value: (Number(item?.PTR) / 100).toFixed(
+        Number.isInteger(Number(item?.PTR) / 100) ? 0 : 2
+      ),
+      isCurrency: true,
+    },
+    {
+      label: Strings.MOQ_2,
+      value: item?.minOrderQty,
+      isCurrency: false,
+    },
+  ];
 
   return (
     <TouchableOpacity
@@ -96,53 +118,29 @@ export const CampaignProductItem: React.FC<CampaignProductItemProps> = ({
           >
             {item?.name}
           </Text>
+
           <View
             style={[
               globalStyles.flexRowAlCenterJcSpaceBetn,
               { width: ACTUAL_WIDTH * 0.75 },
             ]}
           >
-            <Text
-              style={[
-                globalStyles.ttHovesMedium12,
-                { color: colors['lightTheme'].textSecondary },
-              ]}
-            >
-              {`${Strings.PTS}: `}
-              <Text style={{ color: colors['lightTheme'].secondaryBlack }}>
-                {`${Strings.RUPEE_SIGN}${(Number(item?.price) / 100).toFixed(
-                  Number.isInteger(Number(item?.price) / 100) ? 0 : 2
-                )}`}
-              </Text>
-            </Text>
-
-            <Text>{Strings.DOT_SEPERATOR_M}</Text>
-            <Text
-              style={[
-                globalStyles.ttHovesMedium12,
-                { color: colors['lightTheme'].textSecondary },
-              ]}
-            >
-              {`${Strings.PTR}: `}
-              <Text style={{ color: colors['lightTheme'].secondaryBlack }}>
-                {`${Strings.RUPEE_SIGN}${(Number(item?.PTR) / 100).toFixed(
-                  Number.isInteger(Number(item?.PTR) / 100) ? 0 : 2
-                )}`}
-              </Text>
-            </Text>
-
-            <Text>{Strings.DOT_SEPERATOR_M}</Text>
-            <Text
-              style={[
-                globalStyles.ttHovesMedium12,
-                { color: colors['lightTheme'].textSecondary },
-              ]}
-            >
-              {`${Strings.MOQ_2}: `}
-              <Text style={{ color: colors['lightTheme'].secondaryBlack }}>
-                {item?.minOrderQty}
-              </Text>
-            </Text>
+            {ProductPriceData?.map(({ label, value, isCurrency }, index) => (
+              <React.Fragment key={index}>
+                <Text
+                  style={[
+                    globalStyles.ttHovesMedium12,
+                    { color: colors['lightTheme'].textSecondary },
+                  ]}
+                >
+                  {`${label}: `}
+                  <Text style={{ color: colors['lightTheme'].secondaryBlack }}>
+                    {isCurrency ? `${Strings.RUPEE_SIGN}${value}` : value}
+                  </Text>
+                </Text>
+                {index < 2 && <Text>{Strings.DOT_SEPERATOR_M}</Text>}
+              </React.Fragment>
+            ))}
           </View>
         </View>
       </View>
