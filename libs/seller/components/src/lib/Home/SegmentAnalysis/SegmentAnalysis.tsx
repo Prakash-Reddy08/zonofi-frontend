@@ -109,47 +109,6 @@ export const SegmentAnalysis: React.FC<SegmentAnalysisProps> = ({
               </div>
             </div>
           </div>
-
-          <div className="segment-analysis-view-container">
-            <div
-              className={`${
-                comboView
-                  ? 'segment-analysis-view-button-active'
-                  : 'segment-analysis-view-button'
-              } border-left`}
-              onClick={() => {
-                setComboView(true);
-              }}
-            >
-              <CustomSvg
-                svg={SHARED_SVGS.ComboView}
-                colors={{
-                  fill: comboView ? '#fff' : '#555555',
-                }}
-                height={14}
-                width={14}
-              />
-            </div>
-            <div
-              className={`${
-                !comboView
-                  ? 'segment-analysis-view-button-active'
-                  : 'segment-analysis-view-button'
-              } border-right`}
-              onClick={() => {
-                setComboView(false);
-              }}
-            >
-              <CustomSvg
-                svg={SHARED_SVGS.ChartIcon}
-                colors={{
-                  fill: !comboView ? '#fff' : '#555555',
-                }}
-                height={14}
-                width={14}
-              />
-            </div>
-          </div>
         </div>
       </div>
       {(filtersOpen || filtersEdit) && (
@@ -168,6 +127,7 @@ export const SegmentAnalysis: React.FC<SegmentAnalysisProps> = ({
             {...data}
             fetchSegmentAnalysis={fetchSegmentAnalysis}
             chartIndex={index}
+            selectedDate={selectedDate}
           />
         ))}
       </div>

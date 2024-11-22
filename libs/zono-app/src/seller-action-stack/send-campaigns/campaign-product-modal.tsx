@@ -1,6 +1,12 @@
-import { Ref, forwardRef, useCallback, useEffect, useState } from 'react';
+import {
+  Ref,
+  forwardRef,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
 import { ActivityIndicator, FlatList, RefreshControl } from 'react-native';
-import Animated, { SlideInDown, SlideOutDown } from 'react-native-reanimated';
 import {
   ProductVariants,
   dispatch,
@@ -12,15 +18,16 @@ import {
   updateSelectedIds,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { isEmpty } from 'lodash';
 import { colors, globalStyles } from '../../styles';
-import { SVGS } from '../../assets';
-import { EmptyStateView, ModalWrapper } from '../../common';
+import { EmptyStateView, ModalWrapper, Text } from '../../common';
 import { Strings } from '../../constants';
 import { useGetProductsList } from '../../hooks';
 import { usePagination } from '../../helpers';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { CampaignProductItem } from './campaign-product-item';
+import { SVGS } from '../../assets';
+import { isEmpty } from 'lodash';
+import Animated, { SlideInDown, SlideOutDown } from 'react-native-reanimated';
 
 interface CampaignProductModalProps {
   onClose: () => void;
@@ -64,10 +71,10 @@ export const CampaignProductModal = forwardRef(
         const currentPageNo = productsResponse?.originalArgs?.params?.pageNo;
         setProductsList((prevData) => {
           if (currentPageNo === 1) {
-            return productsResponse.data?.products;
+            return productsResponse.data?.products ?? [];
           } else {
             if (currentPageNo !== lastPageNo) {
-              return [...prevData, ...productsResponse.data?.products];
+              return [...prevData, ...(productsResponse.data?.products ?? [])];
             } else {
               return prevData;
             }
@@ -108,6 +115,20 @@ export const CampaignProductModal = forwardRef(
       setAddLoader(false);
     };
 
+    const selectedProductsCount = useMemo(() => {
+      const formattedSelectedCount =
+        selectedIds?.length > 9
+          ? selectedIds?.length
+          : `0${selectedIds?.length}`;
+
+      const formattedTotalCount = productsResponse?.data?.total
+        ? productsResponse?.data?.total > 9
+          ? productsResponse?.data?.total
+          : `0${productsResponse?.data?.total}`
+        : '00';
+      return `${formattedSelectedCount}/${formattedTotalCount}`;
+    }, [selectedIds]);
+
     const RenderContent = () => {
       return (
         <Animated.View
@@ -119,6 +140,16 @@ export const CampaignProductModal = forwardRef(
             { backgroundColor: colors['lightTheme'].cloudedPearl },
           ]}
         >
+          <Text
+            style={[
+              globalStyles.ttHovesMedium16,
+              globalStyles.mV10,
+              { color: colors['lightTheme'].secondaryBlack },
+            ]}
+          >
+            {`${selectedProductsCount} ${Strings.PRODUCT_SELECTED}`}
+          </Text>
+
           <FlatList
             data={productsList}
             keyExtractor={(item) => item?.id?.toString()}
@@ -138,7 +169,7 @@ export const CampaignProductModal = forwardRef(
                 />
               ) : null
             }
-            contentContainerStyle={[globalStyles.pB40]}
+            contentContainerStyle={[globalStyles.pB50]}
             ListEmptyComponent={() => (
               <EmptyStateView
                 icon={<SVGS.NoProduct />}
@@ -165,7 +196,7 @@ export const CampaignProductModal = forwardRef(
         content={RenderContent()}
         requireSearchBar
         onCrossIconPress={resetPageNo}
-        rightText={!isEmpty(selectedIds) && '+Add'}
+        rightText={!isEmpty(selectedIds) ? '+Add' : ''}
         onRightPress={onAddPress}
         loading={addLoader}
         onBackAction={onClose}

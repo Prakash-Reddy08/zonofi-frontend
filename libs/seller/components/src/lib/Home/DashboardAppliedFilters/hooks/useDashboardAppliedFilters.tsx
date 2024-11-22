@@ -1,7 +1,7 @@
 import {
   DashboardAppliedFilter,
   DashboardAppliedFiltersEnum,
-  AppliedFilterItem
+  AppliedFilterItem,
 } from '@zonofi/seller-rtk-store';
 import React, { useRef, useState, useEffect } from 'react';
 
@@ -23,7 +23,7 @@ export const useDashboardAppliedFilters = ({
     DashboardAppliedFiltersEnum | undefined
   >();
   const [dashboardFiltersSearchList, setDashboardFiltersSearchList] = useState<
-  AppliedFilterItem[]
+    AppliedFilterItem[]
   >([]);
 
   useEffect(() => {
@@ -36,11 +36,11 @@ export const useDashboardAppliedFilters = ({
     (x) => x?.options?.length > 0 || x?.name === selectedFilter
   );
   const filterList = [
-    DashboardAppliedFiltersEnum.CATEGORY,
+    DashboardAppliedFiltersEnum.STATE,
     DashboardAppliedFiltersEnum.DISTRICT,
     DashboardAppliedFiltersEnum.PINCODE,
+    DashboardAppliedFiltersEnum.CATEGORY,
     DashboardAppliedFiltersEnum.PRODUCT,
-    DashboardAppliedFiltersEnum.STATE,
   ];
 
   const getAppliedSegmentData = (name: DashboardAppliedFiltersEnum) => {
@@ -64,16 +64,17 @@ export const useDashboardAppliedFilters = ({
 
   const getFilterHeaderText = (name: DashboardAppliedFiltersEnum) => {
     switch (selectedFilter) {
-      case DashboardAppliedFiltersEnum.CATEGORY:
-        return 'Categories';
-      case DashboardAppliedFiltersEnum.PRODUCT:
-        return 'Products';
       case DashboardAppliedFiltersEnum.STATE:
         return 'States';
       case DashboardAppliedFiltersEnum.DISTRICT:
         return 'Districts';
+      case DashboardAppliedFiltersEnum.CATEGORY:
+        return 'Categories';
       case DashboardAppliedFiltersEnum.PINCODE:
         return 'Pincodes';
+      case DashboardAppliedFiltersEnum.PRODUCT:
+        return 'Products';
+
       default:
         return '';
     }

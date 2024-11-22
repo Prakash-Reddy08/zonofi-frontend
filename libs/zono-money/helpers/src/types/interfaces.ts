@@ -123,6 +123,7 @@ export interface OrderDataLine {
   tax?: number;
   taxCategory?: string;
   moqError?: boolean;
+  productImage?: string;
 }
 
 export type DiscountType = 'percent' | 'direct';

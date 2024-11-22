@@ -355,11 +355,13 @@ export const useErpDataSyncList = () => {
   }, [pageNo, pageSize]);
 
   useEffect(() => {
-    if (
-      downloadFileAPIResponse?.isSuccess &&
-      downloadFileAPIResponse?.data?.signedUrl?.signedURL
-    ) {
-      window.open(downloadFileAPIResponse?.data?.signedUrl?.signedURL);
+    if (downloadFileAPIResponse?.isSuccess) {
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(downloadFileAPIResponse?.data);
+      link.download = downloadFileAPIResponse?.originalArgs?.id + '.zip';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
     }
   }, [downloadFileAPIResponse]);
 

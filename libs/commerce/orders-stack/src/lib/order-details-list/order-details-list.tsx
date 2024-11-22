@@ -424,6 +424,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
                 : 0
             }
             textOverflowLimit={17}
+            assetUrl={item?.productVariant?.assetUrl}
           />
         ),
         pts:

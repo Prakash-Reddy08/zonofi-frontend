@@ -1,7 +1,8 @@
 import React from 'react';
 import './product-title-with-image.scss';
 import { ProductImage, getTagItem } from '@zonofi/shared';
-import { ProductVariants } from '@zonofi/seller-rtk-store';
+import { ProductVariants, SchemeTypes } from '@zonofi/seller-rtk-store';
+import { OfferTooltip } from '@zonofi/seller-design-system';
 
 interface ProductTitleWithImageProps {
   product: ProductVariants;
@@ -12,13 +13,43 @@ export const ProductTitleWithImage: React.FC<ProductTitleWithImageProps> = ({
   product,
   onClick,
 }) => {
+  const additionalOffers = product?.promotions?.slice(2);
   return (
     <div className="product-title-with-image" onClick={onClick}>
       <ProductImage productImage={product?.assets?.[0]?.redirectUrl} />
       <div className="product-title-with-image-info">
-        <span className="product-title-with-image-sku  primary-font-regular">
-          SKU: {product?.sku}
-        </span>
+        <div className="product-title-with-image-title">
+          <span className="product-title-with-image-sku  primary-font-regular">
+            SKU: {product?.sku}
+          </span>
+          {product?.promotions?.length !== 0 ? (
+            <>
+              <div className="dot" />
+              {product?.promotions?.slice(0, 2)?.map((item) => {
+                return (
+                  <OfferTooltip
+                    variant={
+                      item?.promotionType === SchemeTypes.BUYXGETY
+                        ? 'Free Product'
+                        : 'Discount'
+                    }
+                    text={
+                      item?.promotionType === SchemeTypes.BUYXGETY
+                        ? `Buy ${item?.minQtyASC} Qty, get ${item?.freeQtyASC} free`
+                        : `Buy ${item?.minQtyASC} Qty, get ${item?.discount} % off`
+                    }
+                    promotionId={item?.id}
+                  />
+                );
+              })}
+              {additionalOffers?.length !== 0 && (
+                <span className="primary-font-regular product-title-with-image-additional-offer">
+                  {`+${additionalOffers?.length}`}
+                </span>
+              )}
+            </>
+          ) : null}
+        </div>
         <span className="product-title-with-image-name  primary-font-bold">
           {product?.name}
         </span>

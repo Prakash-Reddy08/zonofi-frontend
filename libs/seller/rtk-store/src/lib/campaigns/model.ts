@@ -15,8 +15,8 @@ export enum CampaignActionType {
 export enum CampaignMessageStatus {
   IMPRESSIONS = 'IMPRESSIONS',
   SUCCESS = 'SUCCESS',
-  ORDERED = 'ORDERED',
-  ENGAGED = 'ENGAGED',
+  ORDERED = 'ordered',
+  ENGAGED = 'engaged',
   SETUP_ERROR = 'SETUP_ERROR',
   RATE_LIMIT_HIT = 'RATE_LIMIT_HIT',
   SYSTEM_ERROR = 'SYSTEM_ERROR',
@@ -49,7 +49,7 @@ export enum CampaignMessageEnum {
   TEMPLATE_PARAM_ERROR = 'TEMPLATE_PARAM_ERROR',
   TEMPLATE_NOT_FOUND = 'TEMPLATE_NOT_FOUND',
   TEMPLATE_TEXT_TOO_LONG = 'TEMPLATE_TEXT_TOO_LONG',
-  INVALID_TEMPLATE_NAMESPA = 'INVALID_TEMPLATE_NAMESPACE',
+  INVALID_TEMPLATE_NAMESPACE = 'INVALID_TEMPLATE_NAMESPACE',
   MESSAGE_PENDING_TOO_LONG = 'MESSAGE_PENDING_TOO_LONG',
   MESSAGE_EXPIRED = 'MESSAGE_EXPIRED',
   MESSAGE_TOO_LONG = 'MESSAGE_TOO_LONG',
@@ -122,6 +122,9 @@ export interface CreateCampaignResponse {
 export interface CampaignListRequest {
   workspaceId: string;
   sellerWorkspaceId: string;
+  body: {
+    status: string[];
+  },
   params?: {
     pageNo?: number;
     pageSize?: number;
@@ -130,6 +133,7 @@ export interface CampaignListRequest {
     endDate?: string;
     sort?: string;
     order?: string;
+    customerId?: any;
   };
 }
 
@@ -294,9 +298,7 @@ interface MetricDataItem {
   description: string;
 }
 
-
-
-export type MetricData = Record<CampaignMessageEnum, MetricDataItem>
+export type MetricData = Record<CampaignMessageEnum, MetricDataItem>;
 
 export interface CampaignDetailsResponse {
   statusCode: number;
@@ -329,7 +331,7 @@ export interface CampaignCustomersData {
   filter: {
     type: string;
     options: {
-      name: string;
+      name: CampaignMessageEnum;
       count: number;
     }[];
   }[];
@@ -347,7 +349,7 @@ export interface CampaignCustomersRequest {
   pageNo: number;
   pageSize: number;
   searchKey?: string;
-  status?: string;
+  stats?: string;
   sellerWorkspaceId: string;
 }
 
@@ -425,6 +427,8 @@ export interface CampaignDetailsV2Response {
 
 export interface CampaignDetailsV2Data {
   campaignName: string;
+  description?: string;
+  source?: string;
   type: string;
   createdDate: string;
   id: string;
@@ -549,4 +553,45 @@ export interface CampaignDetailsV2Request {
     sellerWorkspaceId: string;
     includeProducts: boolean;
   };
+}
+
+export interface SendCampaignInterface {
+  id: string;
+  name: string;
+  description: string;
+  type: string;
+  sellerName: string;
+  assetUrl: string;
+  products: {
+    translations: { name: string }[];
+    productVariantPrices: { price: number }[];
+    productVariantAttribute: { minOrderQty: number };
+  };
+}
+
+export interface CampaignFiltersResponse {
+  status: PublishStatus[];
+  customers: {
+    customerId: number;
+    customerName: string;
+  }[];
+}
+export interface CampaignFiltersRequest {
+  workspaceId: string;
+  sellerWorkspaceId: string;
+  pageNo: number;
+  pageSize: number;
+}
+
+
+export interface PublishCampaignResponse {
+
+}
+export interface PublishCampaignRequest {
+  workspaceId: string;
+  sellerWorkspaceId: string;
+  body: {
+    campaignId: string;
+    sendAll: boolean;
+  }
 }

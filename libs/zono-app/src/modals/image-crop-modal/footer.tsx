@@ -1,0 +1,87 @@
+import { ScrollView, TouchableOpacity, View } from 'react-native';
+import { UploadFile } from '../../types';
+import { colors, globalStyles } from '../../styles';
+import { ImageBox } from './image-box';
+import { Text } from '../../common';
+import Icon from 'react-native-easy-icon';
+import { Strings } from '../../constants';
+
+interface FooterProps {
+  onSubmit: () => void;
+  images?: UploadFile[];
+  currentImgIndex?: number;
+  onUpdateCurrentImgIndex?: (index: number) => void;
+  onRemoveImage: (index: number) => void;
+}
+
+export const Footer: React.FC<FooterProps> = ({
+  onSubmit,
+  images,
+  currentImgIndex,
+  onUpdateCurrentImgIndex,
+  onRemoveImage,
+}) => {
+  return (
+    <View
+      style={[
+        globalStyles.flex1,
+        globalStyles.p16,
+        globalStyles.gap16,
+        {
+          backgroundColor: colors['lightTheme'].black,
+        },
+      ]}
+    >
+      <ScrollView
+        horizontal
+        style={[globalStyles.alignSelfCenter]}
+        contentContainerStyle={[
+            globalStyles.pT16,
+          globalStyles.gap6,
+          globalStyles.alignItemsCenter,
+        ]}
+      >
+        {images?.map((item, index) => (
+          <ImageBox
+            item={item}
+            index={index}
+            currentImageIndex={currentImgIndex!}
+            onUpdateCurrentImgIndex={onUpdateCurrentImgIndex}
+            onLongPress={onRemoveImage}
+          />
+        ))}
+      </ScrollView>
+      <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
+        <Text
+          style={[
+            globalStyles.borderRd2,
+            globalStyles.ttHovesMedium14,
+            globalStyles.pV4,
+            globalStyles.pH6,
+            {
+              color: colors['lightTheme'].white,
+              backgroundColor: '#404040',
+            },
+          ]}
+        >
+          {Strings.ADD_PRODUCT}
+        </Text>
+        <TouchableOpacity
+          onPress={onSubmit}
+          style={[
+            globalStyles.borderRd50,
+            globalStyles.p8,
+            { backgroundColor: colors['lightTheme'].brandiesBlue },
+          ]}
+        >
+          <Icon
+            name={'send'}
+            type={'ionicon'}
+            size={16}
+            color={colors['lightTheme'].white}
+          />
+        </TouchableOpacity>
+      </View>
+    </View>
+  );
+};

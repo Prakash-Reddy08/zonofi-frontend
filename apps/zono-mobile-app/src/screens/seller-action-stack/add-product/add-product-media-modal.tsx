@@ -3,17 +3,18 @@ import {
   BottomSheetView,
   useBottomSheetDynamicSnapPoints,
 } from '@gorhom/bottom-sheet';
-import { CameraRoll } from '@react-native-camera-roll/camera-roll';
 import { useGetMediaActions } from '@zonofi/chats-native';
 import {
   ACTUAL_WIDTH,
+  BottomSheetModalHeader,
   BottomSheetModalWrapper,
   colors,
   globalStyles,
+  GradientButton,
   Strings,
   SVGS,
   Text,
-  useAddProductContext,
+  UploadFile,
 } from '@zonofi/zono-app';
 import React from 'react';
 import { TouchableOpacity, View } from 'react-native';
@@ -24,20 +25,27 @@ import { Divider } from 'react-native-paper';
 import { v4 as uuidv4 } from 'uuid';
 import { GalleryContainer } from './gallery-container';
 import { PhotoProps } from './type';
-import { BottomSheetModalHeader } from './bottomsheet-modal-header';
 
-interface Props {}
+interface Props {
+  onMediaUpload: (
+    imgs: UploadFile[],
+    isAppend: boolean,
+    currentIndex: number | null
+  ) => void;
+  galleryImgs: PhotoProps[];
+}
 
 export const AddProductMediaModal = React.forwardRef<BottomSheetModal, Props>(
   (props, ref) => {
     const snapPoints = React.useMemo(() => ['CONTENT_HEIGHT'], []);
+    const { galleryImgs, onMediaUpload } = props;
     const {
       animatedHandleHeight,
       animatedSnapPoints,
       animatedContentHeight,
       handleContentLayout,
     } = useBottomSheetDynamicSnapPoints(snapPoints);
-    const { images, setImages } = useAddProductContext();
+    const [isLoading, setIsLoading] = React.useState(false);
     const [galleryPhotos, setGalleryPhotos] = React.useState<PhotoProps[]>([
       {
         id: uuidv4(),
@@ -47,67 +55,85 @@ export const AddProductMediaModal = React.forwardRef<BottomSheetModal, Props>(
       },
     ]);
 
+    const galleryPhotosSelectedCount = React.useMemo(
+      () => galleryPhotos.filter((item) => item.isSelected).length,
+      [galleryPhotos]
+    );
+
     const onUpdateGalleryPhotos = (photos: PhotoProps[]) => {
       setGalleryPhotos(photos);
     };
 
     const onClose = () => {
       ref?.current?.dismiss();
+      if (galleryPhotosSelectedCount) {
+        setGalleryPhotos(galleryImgs);
+      }
     };
+
     const onUploadPic = async (media: CropRectImage[] | CropRectImage) => {
       if (Array.isArray(media)) {
         const newImages = media.map((img) => ({
           type: img?.mime,
           path: img?.path,
         }));
-        setImages((prev) => [...prev, ...newImages]);
+        onMediaUpload(newImages, true, null);
       } else {
-        setImages((prev) => [
-          ...prev,
-          {
-            type: media?.mime,
-            path: media?.path,
-          },
-        ]);
+        onMediaUpload(
+          [
+            {
+              type: media?.mime,
+              path: media?.path,
+            },
+          ],
+          true,
+          null
+        );
       }
       onClose();
     };
     const onUploadDoc = async (response: DocumentPickerResponse[]) => {
+      onMediaUpload(
+        [
+          {
+            type: response?.[0]?.type || '',
+            path: response?.[0]?.uri,
+          },
+        ],
+        true,
+        null
+      );
       onClose();
-      setImages((prev) => [
-        ...prev,
-        {
-          type: response?.[0]?.type || '',
-          path: response?.[0]?.uri,
-        },
-      ]);
     };
-    const { onCameraOpen, onGalleryOpen, onDocumentOpen } = useGetMediaActions({
+
+    const { onCameraOpen, onGalleryOpen } = useGetMediaActions({
       onUploadPic,
       onUploadDoc,
       onClose: onClose,
       galleryOptions: {
         multiple: true,
-        compressImageQuality: undefined,
+      },
+      cameraOptions: {
+        cropping: false,
       },
     });
-    const fetchPhotos = async () => {
-      try {
-        const photos = await CameraRoll.getPhotos({
-          first: 20, // Number of photos to retrieve
-          assetType: 'Photos', // 'All', 'Photos', or 'Videos'
+
+    const onButtonPress = () => {
+      setIsLoading(true);
+      Promise.resolve()
+        .then(() => {
+          onClose();
+          const selectedPhotos = galleryPhotos
+            .filter((item) => item.isSelected)
+            .map((item) => ({
+              type: item?.type,
+              path: item?.path,
+            }));
+          onMediaUpload(selectedPhotos, true, null);
+        })
+        .finally(() => {
+          setIsLoading(false);
         });
-        setGalleryPhotos((prev) => [
-          ...prev,
-          ...photos.edges.map((node) => ({
-            id: uuidv4(),
-            path: node.node.image.filepath || node.node.image.uri,
-            type: node.node.image.extension || '',
-          })),
-        ]);
-      } catch (error) {
-        console.log('photo library error => ', error);
-      }
     };
 
     const actions = [
@@ -139,8 +165,8 @@ export const AddProductMediaModal = React.forwardRef<BottomSheetModal, Props>(
     ];
 
     React.useEffect(() => {
-      // fetchPhotos();
-    }, []);
+      setGalleryPhotos(galleryImgs);
+    }, [galleryImgs]);
 
     return (
       <BottomSheetModalWrapper
@@ -151,7 +177,8 @@ export const AddProductMediaModal = React.forwardRef<BottomSheetModal, Props>(
         contentHeight={animatedContentHeight}
         enableOverDrag={false}
         enableContentPanningGesture={false}
-        enableDynamicSizing={true}
+        enableDynamicSizing
+        enablePanDownToClose={false}
         handleIndicatorStyle={[
           globalStyles.mB12,
           {
@@ -171,77 +198,94 @@ export const AddProductMediaModal = React.forwardRef<BottomSheetModal, Props>(
         >
           <BottomSheetModalHeader
             onClose={onClose}
-            headerText={Strings.ADD_MEDIA}
+            headerText={
+              galleryPhotosSelectedCount
+                ? `${galleryPhotosSelectedCount} selected`
+                : Strings.ADD_MEDIA
+            }
           />
-          {/* <GalleryContainer
+          <GalleryContainer
             photos={galleryPhotos}
             onUpdateGalleryPhotos={onUpdateGalleryPhotos}
             onGalleryOpen={onGalleryOpen}
-          /> */}
-          <View
-            style={[
-              globalStyles.mV16,
-              globalStyles.mH16,
-              globalStyles.borderRd12,
-              {
-                backgroundColor: colors['lightTheme'].white,
-              },
-            ]}
-          >
-            {actions.map((action, index) => (
-              <React.Fragment key={index}>
-                <TouchableOpacity
-                  style={[
-                    globalStyles.flexRowAlCenterJcSpaceBetn,
-                    globalStyles.pL14,
-                    globalStyles.pV16,
-                  ]}
-                  onPress={action.onPress}
-                >
-                  <View
-                    style={[globalStyles.flexRowAlCenter, globalStyles.gap8]}
+          />
+          {!galleryPhotosSelectedCount && (
+            <View
+              style={[
+                globalStyles.mV16,
+                globalStyles.mH16,
+                globalStyles.borderRd12,
+                {
+                  backgroundColor: colors['lightTheme'].white,
+                },
+              ]}
+            >
+              {actions.map((action, index) => (
+                <React.Fragment key={index}>
+                  <TouchableOpacity
+                    style={[
+                      globalStyles.flexRowAlCenterJcSpaceBetn,
+                      globalStyles.pL14,
+                      globalStyles.pV16,
+                    ]}
+                    onPress={action.onPress}
                   >
                     <View
-                      style={[
-                        globalStyles.borderRd100,
-                        globalStyles.p10,
-                        {
-                          backgroundColor: colors['lightTheme'].cloudedPearl,
-                        },
-                      ]}
+                      style={[globalStyles.flexRowAlCenter, globalStyles.gap8]}
                     >
-                      {action.icon}
+                      <View
+                        style={[
+                          globalStyles.borderRd100,
+                          globalStyles.p10,
+                          {
+                            backgroundColor: colors['lightTheme'].cloudedPearl,
+                          },
+                        ]}
+                      >
+                        {action.icon}
+                      </View>
+                      <Text
+                        style={[
+                          globalStyles.ttHovesMedium16,
+                          {
+                            color: colors['lightTheme'].primaryTextBlack,
+                          },
+                        ]}
+                      >
+                        {action.name}
+                      </Text>
                     </View>
-                    <Text
+                    <Icon
+                      type={'antdesign'}
+                      name="right"
+                      size={22}
+                      color={colors['lightTheme'].midGrey}
+                      style={[globalStyles.mR20]}
+                    />
+                  </TouchableOpacity>
+                  {index !== actions.length - 1 && (
+                    <Divider
                       style={[
-                        globalStyles.ttHovesMedium16,
-                        {
-                          color: colors['lightTheme'].primaryTextBlack,
-                        },
+                        globalStyles.dividerGray,
+                        { backgroundColor: colors['lightTheme'].background },
                       ]}
-                    >
-                      {action.name}
-                    </Text>
-                  </View>
-                  <Icon
-                    type={'antdesign'}
-                    name="right"
-                    size={22}
-                    color={colors['lightTheme'].midGrey}
-                    style={[globalStyles.mR20]}
-                  />
-                </TouchableOpacity>
-                {index !== actions.length - 1 && (
-                  <Divider
-                    style={[
-                      globalStyles.dividerGray,
-                      { backgroundColor: colors['lightTheme'].background },
-                    ]}
-                  />
-                )}
-              </React.Fragment>
-            ))}
-          </View>
+                    />
+                  )}
+                </React.Fragment>
+              ))}
+            </View>
+          )}
+          {!!galleryPhotosSelectedCount && (
+            <View style={[globalStyles.pH16, globalStyles.p16]}>
+              <GradientButton
+                onPress={onButtonPress}
+                isLoading={isLoading}
+                disabled={isLoading}
+                text={Strings.ADD}
+                gradientColor={Array(2).fill(colors['lightTheme'].black)}
+              />
+            </View>
+          )}
         </BottomSheetView>
       </BottomSheetModalWrapper>
     );

@@ -1,99 +1,166 @@
-import { useCallback, useRef, useState, useEffect } from 'react';
+import { useCallback, useRef, useEffect } from 'react';
 import {
   ChannelDetails,
   getUserData,
   store,
   useGetLoggedInUserType,
+  dispatch,
+  upsertChannel,
 } from '@zonofi/seller-rtk-store';
-import { isArray } from 'lodash';
 import { usePubNub } from 'pubnub-react';
 import { formatChannelMetaData } from '../functions';
 import { ChannelMetaData } from '../types';
+import Pubnub from 'pubnub';
 
-export const useGetAllChannelsMetaData = (workspaceId?: string | string[]) => {
+const BATCH_SIZE = 100;
+const DEBOUNCE_DELAY = 500;
+
+export const useGetAllChannelsMetaData = (workspaceIds: string[]) => {
   const pubnub = usePubNub();
-
-  const [channelMetadata, setChannelMetadata] = useState<
-    Record<string, Partial<ChannelDetails>>
-  >({});
   const user = getUserData(store.getState());
   const uuid = user.id;
   const nextPageTokenRef = useRef<string | undefined>(undefined);
+  const abortControllerRef = useRef<AbortController | null>(null);
+  const batchQueueRef = useRef<Record<string, Partial<ChannelDetails>>>({});
+  const debounceTimerRef = useRef<NodeJS.Timeout>();
+
   const loggedInUserType = useGetLoggedInUserType();
   const isDistributor = loggedInUserType === 'distributor';
 
-  const fetchMetaData = useCallback(
-    async (workspaceId?: string | string[]) => {
-      let hasNextPage = true;
-      const filterId = workspaceId
-        ? !isArray(workspaceId)
-          ? `custom.sid == "${workspaceId}"`
-          : workspaceId.map((wId) => `custom.sid == "${wId}"`).join(' || ')
-        : '';
-      const filterType = `channel.custom.type LIKE "*thread" && channel.custom.title != ""`;
+  // Memoized filter creation
+  const createFilter = useCallback(
+    (workspaceIds: string[]) => {
+      const exceptInbound = `channel.id != "${uuid}_inbound_v1"`;
+      const filterId = workspaceIds
+        .map((wId) => `custom.sid == "${wId}"`)
+        .join(' || ');
+      const filterType = `channel.custom.type LIKE "*thread" && channel.custom.title != "" && ${exceptInbound}`;
 
-      const filter = `(${filterId}) && (${filterType}) || channel.custom.title == "zo.ai"`;
-
-      while (hasNextPage) {
-        try {
-          const response = await pubnub.objects.getMemberships({
-            uuid: uuid,
-            include: {
-              customFields: true,
-              channelFields: true,
-              customChannelFields: true,
-            },
-            limit: 100, // Adjust as needed
-            page: { next: nextPageTokenRef.current },
-            sort: { 'channel.updated': 'desc' },
-            filter: filter,
-          });
-          if (response.status === 200 && response?.data?.length > 0) {
-            setChannelMetadata((currentMetadata) => {
-              const newMetadata = { ...currentMetadata };
-              response.data.forEach((item) => {
-                const channel = item.channel as any;
-                if (channel?.id && channel?.['custom']) {
-                  const channelCustom = {
-                    ...channel?.['custom'],
-                    id: channel.id,
-                    sellerWorkspaceId: (item?.custom?.['sid'] as string) || '',
-                    latestMessageTimeToken:
-                      channel?.['custom']?.latestMessageTimeToken ||
-                      new Date(channel?.updated).getTime().toString() + '0000',
-                  } as ChannelMetaData;
-                  newMetadata[channel?.id] = formatChannelMetaData(
-                    channelCustom,
-                    isDistributor
-                  );
-                }
-              });
-              return newMetadata;
-            });
-
-            if (response.next !== nextPageTokenRef.current) {
-              nextPageTokenRef.current = response.next;
-            } else {
-              hasNextPage = false;
-            }
-          } else {
-            hasNextPage = false;
-          }
-        } catch (error) {
-          console.error('Error fetching channel metadata:', error);
-          hasNextPage = false;
-        }
-      }
+      return `(${filterId}) && (${filterType}) || channel.custom.title == "zo.ai"`;
     },
     [uuid]
   );
 
-  useEffect(() => {
-    if (pubnub) {
-      nextPageTokenRef.current = undefined;
-      fetchMetaData(workspaceId);
+  // Batch process channel metadata
+  const processBatch = useCallback(() => {
+    if (Object.keys(batchQueueRef.current).length > 0) {
+      dispatch(upsertChannel(batchQueueRef.current));
+      batchQueueRef.current = {};
     }
-  }, [JSON.stringify(workspaceId)]);
+  }, []);
 
-  return { channelMetadata };
+  // Add to batch queue with debounced processing
+  const addToBatchQueue = useCallback(
+    (channelData: Record<string, Partial<ChannelDetails>>) => {
+      batchQueueRef.current = {
+        ...batchQueueRef.current,
+        ...channelData,
+      };
+
+      if (debounceTimerRef.current) {
+        clearTimeout(debounceTimerRef.current);
+      }
+
+      debounceTimerRef.current = setTimeout(processBatch, DEBOUNCE_DELAY);
+    },
+    [processBatch]
+  );
+
+  // Process channel data
+  const processChannelData = useCallback(
+    (channel: any, customSid?: string): Partial<ChannelDetails> | null => {
+      if (!channel?.id || !channel?.['custom']) return null;
+
+      const channelCustom = {
+        ...channel?.['custom'],
+        id: channel.id,
+        sellerWorkspaceId: customSid || '',
+        latestMessageTimeToken:
+          channel?.['custom']?.latestMessageTimeToken ||
+          new Date(channel?.updated).getTime().toString() + '0000',
+      } as ChannelMetaData;
+
+      return formatChannelMetaData(channelCustom, isDistributor);
+    },
+    [isDistributor]
+  );
+
+  const fetchMetaData = useCallback(async () => {
+    if (!pubnub) return;
+
+    // Cancel any ongoing requests
+    abortControllerRef.current?.abort();
+    abortControllerRef.current = new AbortController();
+
+    const filter = createFilter(workspaceIds);
+    let hasNextPage = true;
+    nextPageTokenRef.current = undefined;
+
+    try {
+      while (hasNextPage && !abortControllerRef.current.signal.aborted) {
+        const response: Pubnub.ManageMembershipsResponse<
+          Pubnub.ObjectCustom,
+          Pubnub.ObjectCustom
+        > = await pubnub.objects.getMemberships({
+          uuid,
+          include: {
+            customFields: true,
+            channelFields: true,
+            customChannelFields: true,
+          },
+          limit: BATCH_SIZE,
+          page: { next: nextPageTokenRef.current },
+          sort: { 'channel.updated': 'desc' },
+          filter,
+        });
+
+        if (response.status !== 200 || !response?.data?.length) {
+          hasNextPage = false;
+          break;
+        }
+
+        const channelMetadata: Record<string, Partial<ChannelDetails>> = {};
+
+        response.data.forEach((item) => {
+          const processedChannel = processChannelData(
+            item.channel,
+            item?.custom?.['sid'] as string
+          );
+          if (processedChannel) {
+            channelMetadata[item.channel.id] = processedChannel;
+          }
+        });
+
+        addToBatchQueue(channelMetadata);
+
+        if (response.next !== nextPageTokenRef.current) {
+          nextPageTokenRef.current = response.next;
+        } else {
+          hasNextPage = false;
+        }
+      }
+    } catch (error) {
+      if (!abortControllerRef.current.signal.aborted) {
+        console.error('Error fetching channel metadata:', error);
+      }
+    }
+  }, [
+    pubnub,
+    uuid,
+    workspaceIds,
+    createFilter,
+    processChannelData,
+    addToBatchQueue,
+  ]);
+
+  useEffect(() => {
+    fetchMetaData();
+
+    return () => {
+      abortControllerRef.current?.abort();
+      if (debounceTimerRef.current) {
+        clearTimeout(debounceTimerRef.current);
+      }
+    };
+  }, [fetchMetaData]);
 };

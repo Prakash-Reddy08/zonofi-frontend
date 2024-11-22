@@ -227,6 +227,24 @@ export const PoOrderDetailsScreen: React.FC = () => {
     isCFAPermittedToCreateOrder,
   ]);
 
+  const showCancelOrderBtn = useMemo(() => {
+    if (loggedInUserType === 'distributor') {
+      if (
+        // response?.data?.userType !== 'C' &&
+        response?.data?.orderState?.toLowerCase()?.includes('submitted')
+      ) {
+        return true;
+      }
+    } else if (
+      response?.data?.orderState?.toLowerCase()?.includes('submitted') ||
+      response?.data?.orderState?.toLowerCase()?.includes('approved')
+    ) {
+      return true;
+    }
+
+    return false;
+  }, [loggedInUserType, response]);
+
   const showNotifyBtn = useMemo(() => {
     if (
       !['distributor'].includes(loggedInUserType) &&
@@ -1355,6 +1373,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
         onConfirmOrder={onConfirmOrder}
         isConfirming={updateCoNumberResponse?.isLoading}
         unconfirmedLines={unconfirmedLines}
+        showCancelOrderBtn={showCancelOrderBtn}
       />
       <PoOrderDetailsSummary
         summary={summaryData}

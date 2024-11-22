@@ -15,9 +15,9 @@ export const ImageBox: React.FC<ImageBox> = ({ photo, onPress }) => {
     <TouchableOpacity
       activeOpacity={0.7}
       onPress={() => onPress(photo)}
+      hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
       style={[
-        globalStyles.mL12,
-        globalStyles.mV12,
+        globalStyles.mL6,
         globalStyles.alCentJcCenter,
         globalStyles.borderRd8,
         globalStyles.borderWidth1,
@@ -38,8 +38,8 @@ export const ImageBox: React.FC<ImageBox> = ({ photo, onPress }) => {
               StyleSheet.absoluteFill,
               {
                 zIndex: 9999999999999,
-                top: 4,
-                left: 4,
+                top: 8,
+                left: 8,
               },
             ]}
           >
@@ -51,7 +51,7 @@ export const ImageBox: React.FC<ImageBox> = ({ photo, onPress }) => {
                 size={16}
               />
             ) : (
-              <TouchableOpacity
+              <View
                 style={[
                   globalStyles.borderWidth2,
                   globalStyles.borderRd100,

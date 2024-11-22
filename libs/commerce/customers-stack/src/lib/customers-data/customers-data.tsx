@@ -396,7 +396,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                   : renderAddFirmName(item?.id)
               }
               profilePic={item.profilePic}
-              status={''}
+              status={item.status}
               showStatus={false}
               name={item?.name}
               onClick={() => {

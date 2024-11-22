@@ -4,8 +4,10 @@ import {
   AddProductScreenEnum,
   AnimatedTextInput,
   colors,
+  formatToIndianCurrency,
   globalStyles,
   InputKeyboardType,
+  SelectInput,
   Strings,
   Tag,
   Text,
@@ -16,7 +18,6 @@ import {
 import React from 'react';
 import { TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
-import { SelectInput } from './select-input';
 
 interface ProductEditFormProps {
   onCategoryInputPress: () => void;
@@ -40,10 +41,14 @@ export const ProductEditForm: React.FC<ProductEditFormProps> = ({
 }) => {
   const { product, setProduct, onPushScreen } = useAddProductContext();
 
-  const onUpdateProductInfo = (key: string, value: string) => {
+  const onUpdateProductInfo = (key: keyof AddProduct, value: string) => {
+    let updatedVal = value;
+    if (key === 'price') {
+      updatedVal = key === 'price' ? formatToIndianCurrency(value) : value;
+    }
     setProduct((prev) => ({
       ...prev,
-      [key]: value,
+      [key]: updatedVal,
     }));
   };
 
@@ -52,13 +57,13 @@ export const ProductEditForm: React.FC<ProductEditFormProps> = ({
       {
         type: 'text',
         key: 'title',
-        label: 'Product Title*',
+        label: ' Product Title* ',
         validationRules: [valueRequired],
       },
       {
         type: 'text',
         key: 'description',
-        label: 'Description',
+        label: ' Description ',
         multiline: true,
         numberOfLines: 2,
         textInputheight: 150,
@@ -67,7 +72,7 @@ export const ProductEditForm: React.FC<ProductEditFormProps> = ({
       {
         type: 'text',
         key: 'price',
-        label: 'Selling Price*',
+        label: ' Selling Price* ',
         prefix: '₹',
         keyboardType: InputKeyboardType.NUMBER,
         validationRules: [valueRequired],
@@ -75,7 +80,7 @@ export const ProductEditForm: React.FC<ProductEditFormProps> = ({
       {
         type: 'text',
         key: 'sku',
-        label: 'SKU Code*',
+        label: ' SKU Code* ',
         maxLength: 12,
         validationRules: [valueRequired],
         requireCount: true,
@@ -83,7 +88,7 @@ export const ProductEditForm: React.FC<ProductEditFormProps> = ({
       {
         type: 'text',
         key: 'category',
-        label: 'Category*',
+        label: ' Category* ',
         validationRules: [valueRequired],
       },
     ],
@@ -108,7 +113,10 @@ export const ProductEditForm: React.FC<ProductEditFormProps> = ({
               <SelectInput
                 onPress={onCategoryInputPress}
                 isEmpty={!product.category.length}
-                placeholderText="Category*"
+                placeholderText=" Category* "
+                borderColor={colors['lightTheme'].textSecondary}
+                labeltextColor={colors['lightTheme'].textSecondary}
+                labelTextStyle={globalStyles.ttHovesMedium14.fontFamily}
                 children={product.category.map((item, index) => {
                   const categoryName =
                     item?.categoryHeirarchy?.split('-')?.at(-1) || '';
@@ -151,6 +159,7 @@ export const ProductEditForm: React.FC<ProductEditFormProps> = ({
           globalStyles.gap16,
           globalStyles.p16,
           globalStyles.borderRd12,
+          globalStyles.mB16,
           {
             backgroundColor: colors['lightTheme'].white,
           },

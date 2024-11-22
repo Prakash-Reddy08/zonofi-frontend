@@ -79,6 +79,8 @@ import DeleteIcon from './svgs/delete_icon.svg';
 import OppsIcon from './svgs/opps_icon.svg';
 import ZotokNewLogo from './svgs/ZoTok_Logo.svg';
 import DefaultProduct from './svgs/default-product.svg';
+import XCircle from './svgs/x-circle.svg';
+import { ReactComponent as XCircleComponent } from './svgs/x-circle.svg';
 
 export const SVGS = {
   ZonoFiSmallLogo: ZonoFiSmallLogo,
@@ -156,6 +158,8 @@ export const SVGS = {
   OppsIcon,
   ZotokNewLogo,
   DefaultProduct,
+  XCircle,
+  XCircleComponent,
 };
 
 export const PNGS = {

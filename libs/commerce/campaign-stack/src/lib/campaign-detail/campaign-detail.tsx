@@ -46,7 +46,6 @@ export const CampaignDetail = () => {
     setSuccessModal,
     warningModal,
     setWarningModal,
-    setProductIds,
     campaignId,
     getCampaignDetails,
   } = useCampaignDetail({
@@ -55,7 +54,6 @@ export const CampaignDetail = () => {
   const { customersData } = useCustomersList({ setWarningModal });
   const { productsdata } = useProductsList({
     setWarningModal,
-    setProductIds,
   });
 
   React.useEffect(() => {
@@ -92,7 +90,7 @@ export const CampaignDetail = () => {
       <CampaignDetailHeader
         campaginDetails={campaginDetails}
         onPublish={() => {
-          onClickPublish(true, customersData?.customerIds, campaignId);
+          onClickPublish(true);
         }}
         onRefresh={handleRefresh}
       />
@@ -183,6 +181,9 @@ export const CampaignDetail = () => {
                   fontColor="#DD360C"
                   fontSize="14px"
                   fontStyle="regular"
+                  style={{
+                    cursor: 'ponter'
+                  }}
                 />
               </div>
             </div>
@@ -297,6 +298,7 @@ export const CampaignDetail = () => {
           productsdata?.getProductList();
           customersData?.getCustomerList();
           setOpenCampaignDrawer(false);
+          getCampaignDetails();
         }}
         actionType={actionType}
         setRecentAddedCustomerIds={setRecentAddedCustomerIds}

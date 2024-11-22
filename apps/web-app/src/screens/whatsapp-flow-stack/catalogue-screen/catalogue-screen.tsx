@@ -1,5 +1,5 @@
 import React, { useContext } from 'react';
-import { ThemeContext } from '@zonofi/shared';
+import { CustomSvg, ThemeContext } from '@zonofi/shared';
 import { LoadingSpinner, SVGS } from '@zonofi/zono-money-design-system';
 import { useAppSelector } from '@zonofi/zono-money-helpers';
 import { getCustomerInvite } from '@zonofi/zono-money-store';
@@ -37,6 +37,7 @@ export const CatalogueScreen: React.FC = () => {
     onDecrement,
     onIncrement,
     onDelete,
+    onChangeQuantity,
     addToCartAPIResponse,
     editOrderResponse,
     getCampaignDetailsResponse,
@@ -47,6 +48,10 @@ export const CatalogueScreen: React.FC = () => {
     buttonText,
     showPrice,
     showImage,
+    showToastError,
+    setShowToastError,
+    searchKey,
+    setSearchKey,
   } = useCatalogueScreen();
 
   return (
@@ -78,7 +83,9 @@ export const CatalogueScreen: React.FC = () => {
                 ? 'Book order for'
                 : 'Get Quote for'}
               <span style={{ ...theme.fontConfig.condensedSemiBold }}>
-                {` ${getCampaignDetailsResponse?.data?.data?.campaignName || ''} `}
+                {` ${
+                  getCampaignDetailsResponse?.data?.data?.campaignName || ''
+                } `}
               </span>
               {campaignId && 'products'}
             </span>
@@ -109,6 +116,22 @@ export const CatalogueScreen: React.FC = () => {
               </span>
             );
           })}
+        </div>
+      )}
+      {isCatalogue && (
+        <div className="catalogue_search_container">
+          <img height={20} width={20} src={SVGS.SearchIconOrder} />
+          <input
+            className="catalogue_search_input"
+            value={searchKey}
+            placeholder="Search with Product name or SKU"
+            onChange={(e) => {
+              setSearchKey(e?.target?.value);
+            }}
+          />
+          {searchKey?.length !== 0 && (
+            <img src={SVGS.XCircle} onClick={() => setSearchKey('')} />
+          )}
         </div>
       )}
       {error?.show && (
@@ -145,6 +168,7 @@ export const CatalogueScreen: React.FC = () => {
             onIncrement={onIncrement}
             onAddToCart={onAddToCart}
             onDelete={onDelete}
+            onChangeQuantity={onChangeQuantity}
             buttonText={buttonText}
             showImage={showImage}
           />
@@ -156,6 +180,7 @@ export const CatalogueScreen: React.FC = () => {
             onIncrement={onIncrement}
             onAddToCart={onAddToCart}
             onDelete={onDelete}
+            onChangeQuantity={onChangeQuantity}
             buttonText={buttonText}
             showImage={showImage}
           />
@@ -170,6 +195,20 @@ export const CatalogueScreen: React.FC = () => {
       )}
       {/* main section end  */}
       {/* footer section start */}
+      {showToastError?.show && (
+        <div className="catalogue_toast_error">
+          <span>{showToastError?.message}</span>
+          <img
+            src={SVGS.XCircle}
+            onClick={() =>
+              setShowToastError({
+                show: false,
+                message: '',
+              })
+            }
+          />
+        </div>
+      )}
       {!getCartAPIResponse?.isLoading &&
         getCartAPIResponse?.isSuccess &&
         !isCatalogueLoading &&

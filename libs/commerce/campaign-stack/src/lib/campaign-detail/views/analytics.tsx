@@ -19,7 +19,10 @@ export const Analytics: React.FC<AnalyticsProps> = ({ data }) => {
     return (
       <div
         className="campaign-analytics-card-progress"
-        style={{ width: percentage + '%', backgroundColor: bgColor }}
+        style={{
+          width: `${Math.min(parseFloat(percentage), 100)}%`,
+          backgroundColor: bgColor,
+        }}
       >
         <GetString text={percentage + '%'} />
       </div>
@@ -75,8 +78,7 @@ export const Analytics: React.FC<AnalyticsProps> = ({ data }) => {
             })}
             {ProgressBar({
               percentage: `${
-                funnel?.deliveredCount?.percentage?.toFixed(2) ??
-                funnel?.MESSAGE_DELIVERED?.percentage?.toFixed(2) ??
+                funnel?.MESSAGE_SEEN?.percentage?.toFixed(2) ??
                 0
               }`,
               bgColor: '#E3D0FF',

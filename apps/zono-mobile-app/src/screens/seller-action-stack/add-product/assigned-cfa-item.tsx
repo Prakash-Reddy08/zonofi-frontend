@@ -1,15 +1,15 @@
 import { getBackgroundColor } from '@zonofi/chats-common';
 import {
   AnimatedTextInput,
+  CFAWithMOQ,
   colors,
   globalStyles,
   InputKeyboardType,
   SVGS,
   Text,
 } from '@zonofi/zono-app';
-import { padStart } from 'lodash';
 import React from 'react';
-import { TouchableOpacity, View } from 'react-native';
+import { StyleProp, TouchableOpacity, View, ViewStyle } from 'react-native';
 import { Checkbox } from './check-box';
 interface Props {
   id: string;
@@ -17,11 +17,15 @@ interface Props {
   moq: string;
   onDelete?: (id: string) => void;
   onUpdateMOQ: (id: string, moq: string) => void;
-  onCheckboxPress?: (id: string) => void;
-  totalCount: number;
+  onCheckboxPress?: (item: CFAWithMOQ) => void;
+  totalCfaCount: number;
   isSelected?: boolean;
   isEditFlow?: boolean;
   divisionCount?: number;
+  containerStyle?: StyleProp<ViewStyle>;
+  index: number;
+  containerLength: number;
+  item: CFAWithMOQ;
 }
 export const AssignCfaItem: React.FC<Props> = ({
   id,
@@ -30,10 +34,14 @@ export const AssignCfaItem: React.FC<Props> = ({
   onDelete,
   onUpdateMOQ,
   onCheckboxPress,
-  totalCount,
+  totalCfaCount,
   isSelected = false,
   isEditFlow = true,
   divisionCount = 0,
+  item,
+  containerStyle,
+  containerLength,
+  index,
 }) => {
   const [isEdit, setIsEdit] = React.useState<boolean>(false);
   const onEditPress = () => {
@@ -46,11 +54,11 @@ export const AssignCfaItem: React.FC<Props> = ({
       isDisable: false,
       onPress: onEditPress,
     },
-    ...(totalCount > 1
+    ...(totalCfaCount > 1
       ? [
           {
             icon: <SVGS.RemoveThread color={colors['lightTheme'].grey} />,
-            isDisable: totalCount <= 1,
+            isDisable: totalCfaCount <= 1,
             onPress: () => onDelete?.(id),
           },
         ]
@@ -62,7 +70,7 @@ export const AssignCfaItem: React.FC<Props> = ({
         <Checkbox
           isSelected={isSelected}
           id={id}
-          onPress={() => onCheckboxPress?.(id)}
+          onPress={() => onCheckboxPress?.(item)}
         />
       ),
       isDisable: true,
@@ -72,12 +80,11 @@ export const AssignCfaItem: React.FC<Props> = ({
   return (
     <View
       style={[
-        globalStyles.borderRd12,
-        globalStyles.p16,
         globalStyles.flexRowAlCenterJcSpaceBetn,
         {
           backgroundColor: colors['lightTheme'].white,
         },
+        containerStyle,
       ]}
     >
       <View style={[globalStyles.flexRow, globalStyles.gap12]}>
@@ -91,7 +98,20 @@ export const AssignCfaItem: React.FC<Props> = ({
         >
           <SVGS.CFASLocation />
         </View>
-        <View style={[globalStyles.flex1, globalStyles.gap6]}>
+        <View
+          style={[
+            globalStyles.flex1,
+            globalStyles.gap6,
+            !isEditFlow && [
+              index + 1 !== containerLength && globalStyles.borderBWith1,
+              globalStyles.pB16,
+              globalStyles.pR16,
+              {
+                borderBottomColor: colors['lightTheme'].lightGreyOpacity50,
+              },
+            ],
+          ]}
+        >
           <View style={[globalStyles.flexRowJcSpaceBetn, globalStyles.flex1]}>
             <View style={[globalStyles.gap12]}>
               <Text
@@ -116,24 +136,12 @@ export const AssignCfaItem: React.FC<Props> = ({
                   {`MOQ: ${moq ? moq : '-'}`}
                 </Text>
               )}
-              {!isEditFlow && (
-                <Text
-                  style={[
-                    globalStyles.ttHovesMedium12,
-                    {
-                      color: colors['lightTheme'].textPrimaryGrey,
-                    },
-                  ]}
-                >
-                  {`${padStart(divisionCount?.toString(), 2, '0')}`}
-                </Text>
-              )}
             </View>
             <Actions items={isEditFlow ? editFLowActions : selectActions} />
           </View>
           {(isEdit || isSelected) && (
             <AnimatedTextInput
-              label="MOQ"
+              label=" MOQ "
               value={moq}
               onChangeText={(text) => {
                 onUpdateMOQ(id, text);
