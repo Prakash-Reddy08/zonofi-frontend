@@ -18,10 +18,14 @@ import {
   clearAppliedFiltersByScreen,
   getSiftByScreen,
   SiftScreenEnum,
+  EpochScreenType,
+  getEpochRangeWithScreen,
+  updateEpochTimeWithScreen,
 } from '@zonofi/seller-rtk-store';
 import { getSiftKey, routeSiftMap } from '@zonofi/seller-utilities';
 import { ThemeContext, colors } from '@zonofi/shared';
 import _, { startCase, toLower } from 'lodash';
+import moment from 'moment';
 import React, { useContext, useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
@@ -39,16 +43,22 @@ interface AppliedSmartFilterViewProps {
     left?: React.JSX.Element[];
     right?: React.JSX.Element[];
   };
+  epochScreenType?: EpochScreenType;
 }
 
 export const AppliedSiftFilterView: React.FC<AppliedSmartFilterViewProps> = ({
   extraJSXElements,
+  epochScreenType,
 }) => {
   const location = useLocation();
   const navigate = useNavigate();
   const filterInputs = useAppSelector(getAppliedFilters);
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+
+  const dateSelectionRange =
+    epochScreenType && useAppSelector(getEpochRangeWithScreen(epochScreenType));
+
   const [dropDown, setDropdown] = useState<DropDown>({ id: '', isOpen: false });
   const getSelectedListItemFilters = () => {
     const selectedValues = Object.keys(
@@ -63,6 +73,20 @@ export const AppliedSiftFilterView: React.FC<AppliedSmartFilterViewProps> = ({
       ?.filter((x) => x?.length > 0);
     return selectedValues;
   };
+
+  const defaultDates = {
+    startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
+    endDate: new Date(moment().format('YYYY-MM-DD')),
+  };
+
+  const isAppliedDateSelection =
+    dateSelectionRange &&
+    !(
+      moment(dateSelectionRange?.startDate).format('YYYY-MM-DD') ===
+        moment(defaultDates?.startDate).format('YYYY-MM-DD') &&
+      moment(dateSelectionRange?.endDate).format('YYYY-MM-DD') ===
+        moment(defaultDates.endDate).format('YYYY-MM-DD')
+    );
 
   const handleItemsCancellation = (key: string, value: string) => {
     if (value === 'Applied Date') {
@@ -461,9 +485,6 @@ export const AppliedSiftFilterView: React.FC<AppliedSmartFilterViewProps> = ({
       ? getSiftKey(location.pathname)
       : undefined;
 
-
- 
-
   const appliedFilterValuesForCurrentScreen = useAppSelector(
     currentScreenShiftKey
       ? getAppliedFiltersByScreen(currentScreenShiftKey)
@@ -644,7 +665,72 @@ export const AppliedSiftFilterView: React.FC<AppliedSmartFilterViewProps> = ({
     );
   };
 
-  return isFilterAppliedForCurrentScreen ? (
+  const FilterOptions4 = () => {
+    return (
+      <Popup
+        trigger={
+          dateSelectionRange ? (
+            <View style={styles.filterContainer}>
+              <View style={{ paddingHorizontal: 4 }}>
+                <Icon
+                  name="calendar"
+                  type="antdesign"
+                  size={16}
+                  color={theme.enableEdit ? '#cfcdcc' : '#9295A5'}
+                />
+              </View>
+
+              <Text
+                style={[
+                  styles.regularText,
+                  { color: theme.text.primary, ...theme.fontConfig.regular },
+                ]}
+              >
+                {`${moment(dateSelectionRange.startDate).format(
+                  'DD MMMM YYYY'
+                )} - ${moment(dateSelectionRange.endDate).format(
+                  'DD MMMM YYYY'
+                )} `}
+              </Text>
+            </View>
+          ) : (
+            <View />
+          )
+        }
+        on={'click'}
+        position={'bottom center'}
+      >
+        <View
+          style={[
+            styles.filterContainer,
+            {
+              backgroundColor: theme.enableEdit
+                ? theme.secondary
+                : theme.primary,
+            },
+            { width: 'auto' },
+          ]}
+        >
+          <Text
+            style={[
+              styles.regularText,
+              { color: theme.text.primary, ...theme.fontConfig.regular },
+            ]}
+          >
+            {dateSelectionRange
+              ? `${moment(dateSelectionRange.startDate).format(
+                  'DD MMMM YYYY'
+                )} - ${moment(dateSelectionRange.endDate).format(
+                  'DD MMMM YYYY'
+                )} `
+              : ''}
+          </Text>
+        </View>
+      </Popup>
+    );
+  };
+
+  return isFilterAppliedForCurrentScreen || isAppliedDateSelection ? (
     <>
       <View
         style={{
@@ -684,8 +770,9 @@ export const AppliedSiftFilterView: React.FC<AppliedSmartFilterViewProps> = ({
             Applied Filters
           </span>
 
-          {FilterOptions3(appliedFilterValuesForCurrentScreen)}
-
+          {appliedFilterValuesForCurrentScreen &&
+            FilterOptions3(appliedFilterValuesForCurrentScreen)}
+          {isAppliedDateSelection && FilterOptions4()}
           <TouchableOpacity
             onPress={() => {
               if (currentScreenShiftKey) {
@@ -697,6 +784,15 @@ export const AppliedSiftFilterView: React.FC<AppliedSmartFilterViewProps> = ({
                 });
                 dispatch(
                   clearAppliedFiltersByScreen({ screen: currentScreenShiftKey })
+                );
+              }
+              if (isAppliedDateSelection) {
+                dispatch(
+                  updateEpochTimeWithScreen({
+                    startDate: defaultDates?.startDate,
+                    endDate: defaultDates?.endDate,
+                    screen: epochScreenType,
+                  })
                 );
               }
             }}

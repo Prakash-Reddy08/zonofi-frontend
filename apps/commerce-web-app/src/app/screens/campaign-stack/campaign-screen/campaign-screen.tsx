@@ -91,7 +91,6 @@ export const CampaignScreen: React.FC<{}> = () => {
                   : `Updated on ${moment(item?.updatedDate).format(
                       'DD MMM YYYY'
                     )}` +
-
                     `  | ${item?.customersCount || 0} Customers  |  ${
                       item?.productVariantsCount || 0
                     } Products`
@@ -211,7 +210,7 @@ export const CampaignScreen: React.FC<{}> = () => {
                   screen: EpochScreenType.CAMPAIGN_LIST,
                 })
               );
-            } ,
+            },
             open: openCalender,
             setOpen: setOpenCalender,
           }}
@@ -221,7 +220,9 @@ export const CampaignScreen: React.FC<{}> = () => {
           extraJSXElements={[<CreateCampaign />]}
         />
         {/* <AppliedSmartFilterView /> */}
-        <AppliedSiftFilterView />
+        <AppliedSiftFilterView
+          epochScreenType={EpochScreenType.CAMPAIGN_LIST}
+        />
         <div className="campaign-screen-table-wrapper">
           {campaignListResponse.isLoading ? (
             <div style={{ flex: 1, display: 'flex' }}>
