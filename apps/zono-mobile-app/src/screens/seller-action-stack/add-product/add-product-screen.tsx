@@ -133,7 +133,6 @@ export const AddProductScreen: React.FC<
           type: node.node.type || DocumentMimeTypes.JPEG,
         })),
       ];
-      console.log('galleryPhotos => ', photos.edges);
       setGallerImgs(tempPhotos);
     } catch (error) {
       console.log('photo library error => ', error);
