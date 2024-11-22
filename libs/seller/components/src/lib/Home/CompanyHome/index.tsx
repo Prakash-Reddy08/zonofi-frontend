@@ -36,9 +36,13 @@ export const CompanyHome: React.FC = () => {
 
   const [openDateList, setOpenDateList] = useState(false);
 
-  const [selectedDate, setSelectedDate] = useState<SelectedReportDate>(
-    ReportsDateDefaultOptionsArray?.[4]
-  );
+  const [selectedDate, setSelectedDate] = useState<SelectedReportDate>({
+    label: DateFilter.This_Week,
+    dateTime: {
+      startDate: new Date(moment().startOf('week').toDate()),
+      endDate: new Date(moment().format('YYYY-MM-DD')),
+    },
+  });
   const [compare, setCompare] = useState<boolean>(true);
 
   const setDateSelectionRange = (val: { startDate: Date; endDate: Date }) => {
