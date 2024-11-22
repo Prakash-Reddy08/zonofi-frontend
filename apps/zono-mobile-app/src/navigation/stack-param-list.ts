@@ -119,6 +119,9 @@ export type BottomNavigationStackParamList = {
   HomeScreen: {
     bottomInsets: number;
   };
+  CustomersScreen: {
+    bottomInsets: number;
+  };
   ThreadsScreen: {
     bottomInsets: number;
   };
@@ -763,9 +766,8 @@ export type SellerActionStackParamList = {
   PriceListScreen: undefined;
   PriceListSearchScreen: undefined;
   SendLedgerScreen: undefined;
-  SendCampaignListScreen: undefined;
+  SendCampaignScreen: undefined;
   CreateNewCampaignScreen: { id?: string };
-  CampaignDetailsScreen: { id?: string };
   CollectPaymentScreen: {
     fileSource: string;
     contentType: string;
