@@ -6,10 +6,10 @@
   overflow: hidden;
 
   &-campaign-page {
-    // display: flex;
+    display: flex;
     flex: 1;
     padding: 16px;
-    overflow: hidden;
+    overflow: scroll;
   }
 
   &-header {
@@ -110,7 +110,7 @@
   background-color: white;
   padding-left: 12px;
   border-radius: 8px;
-
+  width: 100%;
   &-categories {
     display: flex;
     flex-direction: row;

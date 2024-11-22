@@ -130,7 +130,7 @@ export const ImageCropModal = React.forwardRef<BottomSheetModal, Props>(
 
     React.useEffect(() => {
       if (isNumber(currentMediaPosition))
-        onUpdateCurrentImgIndex(currentMediaPosition);
+        setTimeout(() => onUpdateCurrentImgIndex(currentMediaPosition), 20);
     }, [currentMediaPosition]);
 
     return (
@@ -140,7 +140,10 @@ export const ImageCropModal = React.forwardRef<BottomSheetModal, Props>(
         enablePanDownToClose={false}
         bottomInset={bottomInset}
       >
-        <StatusBar backgroundColor={colors['lightTheme'].black} barStyle={'light-content'}/>
+        <StatusBar
+          backgroundColor={colors['lightTheme'].black}
+          barStyle={'light-content'}
+        />
         <View
           style={[
             globalStyles.flex1,
