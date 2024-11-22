@@ -1,43 +1,48 @@
 import { useRef } from 'react';
-import { ScrollView, View } from 'react-native';
+import { View } from 'react-native';
 import {
-  ACTUAL_WIDTH,
+  colors,
   Strings,
   TopHeader,
-  colors,
   globalStyles,
+  ACTUAL_WIDTH,
+  useCreateCampaign,
+  CreateCampaignType,
+  CampaignButtonGroup,
+  CampaignProductModal,
   CreateCampaignDetails,
   CreateCompaignProducts,
-  CreateCampaignType,
-  CampaignProductModal,
-  CampaignButtonGroup,
-  useCreateCampaign,
 } from '@zonofi/zono-app';
 import {
   dispatch,
+  getUserData,
+  useAppSelector,
   removeSelectedIds,
+  getCampaignsProduct,
   updateCampaignsProductData,
 } from '@zonofi/seller-rtk-store';
-import { SellerActionStackNavProps } from '../../../navigation';
-import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { isEmpty } from 'lodash';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import { SellerActionStackNavProps } from '../../../navigation';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 
 export const CreateNewCampaignScreen: React.FC<
   SellerActionStackNavProps<'CreateNewCampaignScreen'>
 > = ({ navigation, route }) => {
   const campaignId = route?.params?.id ?? '';
   const addProductModalRef = useRef<BottomSheetModal>(null);
+  const scrollViewRef = useRef<KeyboardAwareScrollView>(null);
+  const campaignProducts = useAppSelector(getCampaignsProduct);
+  const userDetails = useAppSelector(getUserData);
 
   const {
     channel,
-    useDetails,
-    campaignProducts,
     handleGoBack,
     inputs,
     setInputs,
     onUploadImagePress,
     mediafile,
-    setMediafile,
+    onRemoveFile,
     editCampaignLoader,
     campaignTypeData,
     onCampaignTypePress,
@@ -52,29 +57,34 @@ export const CreateNewCampaignScreen: React.FC<
   });
 
   const { channelName, isLockedCustomer } = channel || {};
-  const { firstName } = useDetails || {};
+  const { firstName } = userDetails || {};
 
   return (
     <>
-      <ScrollView
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={[globalStyles.pB80]}
-        keyboardShouldPersistTaps="handled"
+      <View
+        style={[
+          globalStyles.flex1,
+          globalStyles.pB80,
+          { backgroundColor: colors['lightTheme'].cloudedPearl },
+        ]}
       >
-        <View
-          style={[
-            globalStyles.flex1,
-            globalStyles.mB12,
-            { backgroundColor: colors['lightTheme'].cloudedPearl },
-          ]}
+        <TopHeader
+          headerText={
+            isEmpty(campaignId) ? Strings.CREATE_CAMPAIGN : 'Edit Campaign'
+          }
+          onGoBack={handleGoBack}
+          subHeaderText={`${Strings.THREADS} / ${channelName}`}
+          subHeaderTextWidth={ACTUAL_WIDTH * 0.8}
+          truncateText={false}
+        />
+        <KeyboardAwareScrollView
+          ref={scrollViewRef}
+          keyboardShouldPersistTaps={'handled'}
+          enableOnAndroid={true}
+          showsVerticalScrollIndicator={false}
+          extraScrollHeight={150}
+          enableAutomaticScroll={true}
         >
-          <TopHeader
-            headerText={Strings.CREATE_CAMPAIGN}
-            onGoBack={handleGoBack}
-            subHeaderText={`${Strings.THREADS} / ${channelName}`}
-            subHeaderTextWidth={ACTUAL_WIDTH * 0.8}
-            truncateText={false}
-          />
           <View style={[globalStyles.p16]}>
             {/* CAMPAIGN_DETAILS */}
             <CreateCampaignDetails
@@ -83,9 +93,10 @@ export const CreateNewCampaignScreen: React.FC<
               setInputs={setInputs}
               onUploadImage={onUploadImagePress}
               mediafile={mediafile}
-              onRemoveFile={() => setMediafile(null)}
+              onRemoveFile={onRemoveFile}
               showLoader={editCampaignLoader}
-              noNeedCross={!isEmpty(campaignId)}
+              needCross={isEmpty(campaignId)}
+              isNewCampaign={isEmpty(campaignId)}
             />
 
             {/* CAMPAIGN TYPE */}
@@ -97,11 +108,11 @@ export const CreateNewCampaignScreen: React.FC<
             {/* PRODUCTS IN CAMPAIGN */}
             <CreateCompaignProducts
               onAddProducts={() => addProductModalRef.current?.present()}
-              showLoader={editCampaignLoader}
+              showBottomSpace={false}
             />
           </View>
-        </View>
-      </ScrollView>
+        </KeyboardAwareScrollView>
+      </View>
       <CampaignButtonGroup
         isNewCampaign={isEmpty(campaignId)}
         onCreateNewCampaign={

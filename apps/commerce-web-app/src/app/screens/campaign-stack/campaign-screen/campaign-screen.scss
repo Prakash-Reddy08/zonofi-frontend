@@ -34,7 +34,7 @@
 
   &-img-desc {
     display: flex;
-    gap: 4px;
+    gap: 20px;
     align-items: center;
   }
 
@@ -43,6 +43,7 @@
     flex-direction: column;
     gap: 2px;
     padding: 12px 0px;
+    cursor: pointer;
   }
 
   &-table-wrapper {

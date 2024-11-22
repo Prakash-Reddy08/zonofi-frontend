@@ -187,6 +187,7 @@ export interface CatalogListData {
   promotions?: ProductPromotion[];
   discountedPrice?: number;
   productImage?: string;
+  updatingQty?: boolean;
 }
 
 export interface CatalogueOrderSummary {

@@ -735,6 +735,9 @@ export const globalStyles = StyleSheet.create({
   pV35: {
     paddingVertical: 35,
   },
+  pV44: {
+    paddingVertical: 44,
+  },
   pV60: {
     paddingVertical: 60,
   },
@@ -1623,8 +1626,8 @@ export const globalStyles = StyleSheet.create({
     backgroundColor: colors['lightTheme'].silverSand,
     width: ACTUAL_WIDTH * 0.28,
   },
-  campaignImage: { width: 70, height: 70, borderRadius: 6 },
   hitSlopStyle: { left: 10, right: 10, top: 10, bottom: 10 },
+  campaignImage: { width: 80, height: 78, borderRadius: 6 },
   bSheetHandleStyle: {
     marginBottom: 12,
     backgroundColor: colors['lightTheme'].silverSand,

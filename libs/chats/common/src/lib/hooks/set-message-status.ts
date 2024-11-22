@@ -1,12 +1,10 @@
 import { MessageAction, MessageEnvelope } from '@zonofi/common';
-import { getCurrentChannelId, useAppSelector } from '@zonofi/seller-rtk-store';
 import { usePubNub } from 'pubnub-react';
 import { useCallback } from 'react';
 
 export const useSetMessageStatus = () => {
   const pubnub = usePubNub();
   const pnuuid = pubnub.getUUID();
-  const currentChannel = useAppSelector(getCurrentChannelId);
 
   const getIsSender = useCallback(
     (userId: string) => {
@@ -64,7 +62,10 @@ export const useSetMessageStatus = () => {
     }
   };
 
-  const setMessageSeen = (envelope: MessageEnvelope) => {
+  const setMessageSeen = (
+    envelope: MessageEnvelope,
+    currentChannel: string
+  ) => {
     const { publisher, uuid, actions, channel, timetoken } = envelope || {};
     const isSender = getIsSender(publisher || uuid || '');
     const isDelivered = getIsDelivered(actions);

@@ -23,6 +23,7 @@ import { DualButton, GetString } from '@zonofi/zo-components';
 
 export const CampaignDetail = () => {
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const [removalSuccess, setRemovalSuccess] = useState(false);
 
   const {
     startDate,
@@ -45,20 +46,30 @@ export const CampaignDetail = () => {
     setSuccessModal,
     warningModal,
     setWarningModal,
-    setProductIds,
     campaignId,
     getCampaignDetails,
   } = useCampaignDetail({
-    removeCustomerFromCampaignResponseIsSuccess:
-      customersData?.removeCustomerFromCampaignResponse?.isSuccess,
-    removeProductFromCampaignResponseIsSuccess:
-      productsdata?.removeProductFromCampaignResponse?.isSuccess,
+    removalSuccess,
   });
   const { customersData } = useCustomersList({ setWarningModal });
   const { productsdata } = useProductsList({
     setWarningModal,
-    setProductIds,
   });
+
+  React.useEffect(() => {
+    if (
+      customersData?.isSuccess ||
+      productsdata?.isSuccess
+    ) {
+      setRemovalSuccess(true);
+      setTimeout(() => {
+        setRemovalSuccess(false);
+      }, 3000);
+    }
+  }, [
+    customersData?.isSuccess,
+    productsdata?.isSuccess
+  ]);
 
   const handleRefresh = () => {
     setIsRefreshing(true);
@@ -79,7 +90,7 @@ export const CampaignDetail = () => {
       <CampaignDetailHeader
         campaginDetails={campaginDetails}
         onPublish={() => {
-          onClickPublish(true, customersData?.customerIds, campaignId);
+          onClickPublish(true);
         }}
         onRefresh={handleRefresh}
       />
@@ -170,6 +181,9 @@ export const CampaignDetail = () => {
                   fontColor="#DD360C"
                   fontSize="14px"
                   fontStyle="regular"
+                  style={{
+                    cursor: 'ponter'
+                  }}
                 />
               </div>
             </div>
@@ -284,6 +298,7 @@ export const CampaignDetail = () => {
           productsdata?.getProductList();
           customersData?.getCustomerList();
           setOpenCampaignDrawer(false);
+          getCampaignDetails();
         }}
         actionType={actionType}
         setRecentAddedCustomerIds={setRecentAddedCustomerIds}

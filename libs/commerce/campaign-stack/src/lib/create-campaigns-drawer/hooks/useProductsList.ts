@@ -7,6 +7,7 @@ import {
   getSearchActiveScreen,
   getSelectedFilterIds,
   ListInputItemOptions,
+  SortDirection,
   StringInputItemOptions,
 } from '@zonofi/seller-rtk-store';
 
@@ -43,24 +44,46 @@ export const useProductsList = (props: ProductListHookProps) => {
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
   const activeSearchScreen = useAppSelector(getSearchActiveScreen);
   const workspace = useAppSelector(getWorkspace);
+  const [selectedCategoryId, setSelectedCategoryId] = useState<number>();
   const checkboxData = {
-    checkboxIcon:
-      productsIds && productsIds?.length > 0
-        ? productsIds?.length === productsResponse.data?.products.length
-          ? SHARED_SVGS.CheckBoxZonoBlue
-          : SHARED_SVGS.Neutral
-        : SHARED_SVGS.CheckBoxDefault,
+    checkboxIcon: (() => {
+      if (!productsIds?.length) {
+        return SHARED_SVGS.CheckBoxDefault;
+      }
+
+      const currentPageIds =
+        productsResponse.data?.products?.flatMap((item) =>
+          item.productVariants.map((variant) => variant.id.toString())
+        ) || [];
+
+      const currentPageSelectedCount = currentPageIds.filter((id) =>
+        productsIds.includes(id)
+      ).length;
+
+      if (currentPageSelectedCount === 0) {
+        return SHARED_SVGS.CheckBoxDefault;
+      }
+      if (currentPageSelectedCount === currentPageIds.length) {
+        return SHARED_SVGS.CheckBoxZonoBlue;
+      }
+      return SHARED_SVGS.Neutral;
+    })(),
     handleCheckboxClick: () => {
-      if (productsIds?.length === productsResponse.data?.products.length) {
-        onChange('productsIds', []);
+      const currentPageIds =
+        productsResponse.data?.products?.flatMap((item) =>
+          item.productVariants.map((variant) => variant.id.toString())
+        ) || [];
+
+      if (currentPageIds.every((id) => productsIds?.includes(id))) {
+        // Deselect only the products from current page
+        const newSelectedIds = productsIds.filter(
+          (id) => !currentPageIds.includes(id)
+        );
+        onChange('productsIds', newSelectedIds);
       } else {
-        const data =
-          productsResponse.data?.products?.flatMap((item) =>
-            item.productVariants.map((productVariant) =>
-              productVariant.id.toString()
-            )
-          ) || [];
-        onChange('productsIds', data);
+        // Add current page products to existing selection
+        const newSelectedIds = [...(productsIds ?? []), ...currentPageIds];
+        onChange('productsIds', newSelectedIds);
       }
     },
   };
@@ -96,7 +119,6 @@ export const useProductsList = (props: ProductListHookProps) => {
         params: {
           pageNo: pageNo,
           pageSize: pageSize,
-          customerId: selectedPrincipal?.inviteId,
         },
         body: {
           searchKey: searchKey,
@@ -105,6 +127,7 @@ export const useProductsList = (props: ProductListHookProps) => {
           includeCategoryCodesList: true,
           includeCfas: true,
           skuCode: skuCode,
+          sortDirection: SortDirection.ASCENDING,
           ...filter,
         },
         dispatchFilter:
@@ -260,9 +283,7 @@ export const useProductsList = (props: ProductListHookProps) => {
     }
 
     if (searchKey?.length === 0) {
-      if (activeSearchScreen === 'campaignAddProducts') {
         getProduct();
-      }
     }
 
     return () => {
@@ -277,5 +298,7 @@ export const useProductsList = (props: ProductListHookProps) => {
     productsResponse,
     setPageNo,
     setPageSize,
+    selectedCategoryId, 
+    setSelectedCategoryId
   };
 };

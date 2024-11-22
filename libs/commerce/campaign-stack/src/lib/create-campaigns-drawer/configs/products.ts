@@ -8,6 +8,7 @@ export const productList: Record<any, ColumnConfig> = {
   },
   productTitle: {
     name: 'Product Title',
+    field: 'multiLine',
   },
   categories: {
     name: 'Categories',

@@ -23,6 +23,7 @@ interface SegmentAnalysisCardProps {
     }
   ) => void;
   chartIndex: number;
+  selectedDate?: any;
 }
 
 export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
@@ -32,6 +33,7 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
   isLoading,
   isError,
   chartIndex,
+  selectedDate,
 }) => {
   const { theme } = useContext(ThemeContext);
   const {
@@ -50,6 +52,10 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
     segmentData: data,
     segmentDimention,
   });
+
+  React.useEffect(() => {
+    setDrillDown(false);
+  }, [selectedDate]);
 
   const CustomTooltip = (props) => {
     const { active, payload } = props;
@@ -139,6 +145,16 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
       </div>
     );
   }
+  const isPieChart =
+    pieChartData?.length > 0
+      ? pieChartData
+      : [
+          { id: 1, name: 'Category 1', value: 10 },
+          { id: 2, name: 'Category 2', value: 20 },
+          { id: 3, name: 'Category 3', value: 30 },
+          { id: 4, name: 'Category 4', value: 40 },
+          { id: 5, name: 'Category 5', value: 50 },
+        ];
 
   return (
     <div className="segment-analysis-card-root">
@@ -153,13 +169,9 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
           className="segment-analysis-card-sub-header"
           style={theme.fontConfig.semiBold}
           onClick={() => {
-
-            setDrillDown(false)
-            fetchSegmentAnalysis(
-              segmentDimention,
-              getDrillDownProps()[1],
-            );
-          } }
+            setDrillDown(false);
+            fetchSegmentAnalysis(segmentDimention, getDrillDownProps()[1]);
+          }}
         >
           <span className="sub-header-span">{selectedDrilldownObj?.name}</span>
           {subHeaderText}
@@ -168,43 +180,54 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
 
       <PieChart
         width={400}
-        height={400}
+        height={pieChartData?.length > 0 ? 400 : 350}
         className={drilldown ? 'custom-recharts-wrapper' : ''}
       >
         {/* <Tooltip content={<CustomTooltip />} /> */}
         <Pie
-          data={pieChartData ?? []}
+          data={pieChartData?.length > 0 ? pieChartData : isPieChart ?? []}
           dataKey="value"
           cx="50%"
           cy="50%"
           innerRadius={50}
           outerRadius={90}
           fill="#151515"
-          label={(props) => renderLabel(props, chartOffsetX, chartOffsetY)}
+          label={
+            pieChartData?.length > 0
+              ? (props) => renderLabel(props, chartOffsetX, chartOffsetY)
+              : undefined
+          }
         >
-          {pieChartData?.map((entry, index) => (
-            <Cell
-              key={`cell-${index}`}
-              stroke="none"
-              cursor={'pointer'}
-              fill={colors[index % colors.length]}
-              onClick={() => {
-                if (!drilldown) {
-                  fetchSegmentAnalysis(
-                    segmentDimention,
-                    getDrillDownProps()[0],
-                    {
-                      type: getDrillDownProps()[1],
-                      id: entry.id,
-                    }
-                  );
-                  setselectedDrilldownObj(entry);
-                  setDrillDown(true);
+          {(pieChartData?.length > 0 ? pieChartData : isPieChart)?.map(
+            (entry, index) => (
+              <Cell
+                key={`cell-${index}`}
+                stroke="none"
+                cursor={'pointer'}
+                fill={colors[index % colors.length]}
+                onClick={
+                  pieChartData?.length > 0
+                    ? () => {
+                        if (!drilldown) {
+                          fetchSegmentAnalysis(
+                            segmentDimention,
+                            getDrillDownProps()[0],
+                            {
+                              type: getDrillDownProps()[1],
+                              id: entry.id,
+                            }
+                          );
+                          setselectedDrilldownObj(entry);
+                          setDrillDown(true);
+                        }
+                      }
+                    : undefined // No action if not clickable
                 }
-              }}
-            />
-          ))}
+              />
+            )
+          )}
         </Pie>
+
         {drilldown && (
           <Pie
             data={[selectedDrilldownObj]}
@@ -222,6 +245,32 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
           </Pie>
         )}
       </PieChart>
+      {pieChartData?.length <= 0 && (
+        <div
+          style={{
+            textAlign: 'center',
+          }}
+        >
+          <p
+            style={{
+              ...theme.fontConfig.regular,
+              fontSize: 16,
+              fontWeight: 600,
+            }}
+          >
+            No Data Found
+          </p>
+          <p
+            style={{
+              ...theme.fontConfig.regular,
+              fontSize: 16,
+              fontWeight: 400,
+            }}
+          >
+            You don’t have any data at the moment
+          </p>
+        </div>
+      )}
       {hoveredLabel.show &&
         hoveredLabel.chartOffsetX === chartOffsetX &&
         hoveredLabel.chartOffsetY === chartOffsetY && (

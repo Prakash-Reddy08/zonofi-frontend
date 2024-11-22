@@ -26,6 +26,7 @@ export const useCustomerDivisionFetch = () => {
   React.useEffect(() => {
     divisionsAPI({
       workspaceId,
+      isNoCache: true,
     });
 
     fetchCustomerDetails({
@@ -33,6 +34,7 @@ export const useCustomerDivisionFetch = () => {
       inviteId: customerId || '',
       includeInactive: true,
       includeCFA: true,
+      isNoCache: true,
     });
   }, []);
 
@@ -50,10 +52,10 @@ export const useCustomerDivisionFetch = () => {
           moq: '1',
         }))
       );
- 
+
       const tempCustomerAssignedDivisions =
         divisionApiRes.data.divisions.filter((division) =>
-          customerCfaData.find(
+          customerCfaData?.find(
             (curDivision) => curDivision.divisionId === division.id
           )
         );
@@ -62,14 +64,13 @@ export const useCustomerDivisionFetch = () => {
 
       if (
         tempCustomerAssignedDivisions.length &&
-        tempCustomerAssignedDivisions?.[1]?.id
+        tempCustomerAssignedDivisions?.[0]?.id
       ) {
         const filteredCfaList = customerCfaData.filter(
-          (cfa) => cfa.divisionId === tempCustomerAssignedDivisions[1].id
+          (cfa) => cfa.divisionId === tempCustomerAssignedDivisions[0].id
         );
-        console.log('filteredCfaList ', filteredCfaList);
         setCfaWithMOQ(filteredCfaList);
-        setSelectedDivisionId(tempCustomerAssignedDivisions[1].id);
+        setSelectedDivisionId(tempCustomerAssignedDivisions[0].id);
 
         if (!selectedCfaWithMOQ.length && filteredCfaList.length) {
           setSelectedCfaWithMOQ([filteredCfaList[0]]);

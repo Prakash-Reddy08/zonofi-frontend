@@ -1,9 +1,11 @@
-import { AppliedSmartFilterView, CustomHeader } from '@zonofi/seller-design-system';
-import { GetString } from '@zonofi/zo-components';
-import React, { useState } from 'react';
-import { useCustomersList } from '../hooks/useCustomersList';
-import { CampaignCustomerList } from '../views/campaign-customer-list';
 import {
+  AppliedSmartFilterView,
+  CustomHeader,
+} from '@zonofi/seller-design-system';
+import { GetString } from '@zonofi/zo-components';
+import React from 'react';
+import {
+  AllInclusiveTable,
   CustomSvg,
   SHARED_SVGS,
   TableSkeleton,
@@ -159,8 +161,8 @@ export const CampaignCustomers: React.FC<CampaignCustomersProps> = ({
       />
       <AppliedSmartFilterView />
       {isLoading || isRefreshing ? (
-        <div style={{ display: 'flex' }}>
-          <TableSkeleton columnCount={5} />
+        <div style={{width: '100%', display: 'flex' }}>
+          <TableSkeleton columnCount={7} />
         </div>
       ) : customerIds?.length === 0 || isError ? (
         <div
@@ -183,7 +185,11 @@ export const CampaignCustomers: React.FC<CampaignCustomersProps> = ({
           />
         </div>
       ) : (
-        <CampaignCustomerList columns={columns} columnData={columnData} />
+        <AllInclusiveTable
+          columns={columns}
+          data={columnData || []}
+          overrideCellWidth={true}
+        />
       )}
     </div>
   );

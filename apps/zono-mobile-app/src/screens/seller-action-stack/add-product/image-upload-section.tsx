@@ -3,7 +3,9 @@ import {
   colors,
   globalStyles,
   Strings,
+  SVGS,
   Text,
+  UploadFile,
   useAddProductContext,
 } from '@zonofi/zono-app';
 import { Image, StyleSheet, TouchableOpacity, View } from 'react-native';
@@ -14,11 +16,17 @@ const PRODUCT_IMG_SIZE = ACTUAL_WIDTH / 4;
 interface ImageUploadSectionProps {
   onUploadImage: () => void;
   onEditImage: (index: number) => void;
+  onOpenCropPress: (
+    imgs: UploadFile[],
+    isAppend: boolean,
+    index: number | null
+  ) => void;
 }
 
 export const ImageUploadSection: React.FC<ImageUploadSectionProps> = ({
   onUploadImage,
   onEditImage,
+  onOpenCropPress,
 }) => {
   const { images } = useAddProductContext();
   return (
@@ -49,21 +57,17 @@ export const ImageUploadSection: React.FC<ImageUploadSectionProps> = ({
             globalStyles.borderRd12,
           ]}
         >
-          <Icon
-            name="image"
-            type={'evilicon'}
-            size={24}
-            color={colors['lightTheme'].brandiesBlue}
-          />
+          <SVGS.UploadImagePlus />
         </TouchableOpacity>
         {images.map((img, index) => (
-          <View
-            key={index}
+          <TouchableOpacity
+            onPress={() => onOpenCropPress([...images], false, index)}
             style={[
               styles.uploadImage,
               globalStyles.alCentJcCenter,
               globalStyles.borderRd12,
             ]}
+            activeOpacity={0.4}
           >
             <Image source={{ uri: img?.path }} style={styles.imageDimension} />
             <TouchableOpacity
@@ -99,10 +103,10 @@ export const ImageUploadSection: React.FC<ImageUploadSectionProps> = ({
                   styles.mainTag,
                 ]}
               >
-               {Strings.MAIN}
+                {Strings.MAIN}
               </Text>
             )}
-          </View>
+          </TouchableOpacity>
         ))}
       </View>
     </View>

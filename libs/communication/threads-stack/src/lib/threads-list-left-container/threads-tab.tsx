@@ -11,32 +11,18 @@ import {
   ChannelTypeEnum,
   IssueTransactionType,
   ThreadTagListItem,
+  getChannelUnreadMesssageCount,
 } from '@zonofi/seller-rtk-store';
 import './styles.scss';
 import { displayDateTime } from '@zonofi/common';
-import { Avatar } from '@zonofi/chats-web';
+import { Avatar, IssueAvatarMap } from '@zonofi/chats-web';
 import { useGetChannelDetails, ChatSVGS } from '@zonofi/chats-common';
-import { isUndefined } from 'lodash';
-import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
 import Popup from 'reactjs-popup';
 
 interface IThreadsTab {
   tab: ChannelDetails;
   fromActivites?: boolean;
 }
-
-const getIssueThreadAvatar = (type?: IssueTransactionType) => {
-  if (isUndefined(type)) {
-    return COMMS_SVGS.ChatAvatarGeneral;
-  }
-  const avatarMap: Record<IssueTransactionType, string> = {
-    [IssueTransactionType.DISPATCH]: COMMS_SVGS.ChatAvatarDispatch,
-    [IssueTransactionType.INVOICE]: COMMS_SVGS.ChatAvatarInvoice,
-    [IssueTransactionType.ORDER]: COMMS_SVGS.ChatAvatarOrder,
-    [IssueTransactionType.PAYMENT]: COMMS_SVGS.ChatAvatarPayment,
-  };
-  return avatarMap[type] || COMMS_SVGS.ChatAvatarGeneral;
-};
 
 const ThreadTag: React.FC<ThreadTagListItem> = ({
   text,
@@ -87,11 +73,123 @@ const MoreThreadsTags: React.FC<{ tags: ThreadTagListItem[] }> = ({
   );
 };
 
+const ThreadTagsList: React.FC<{ tags: ThreadTagListItem[] }> = ({ tags }) => {
+  const moreTags = useMemo(() => (tags || [])?.slice(2), [tags]);
+
+  return (
+    <div className="tags-list">
+      {(tags || []).slice(0, 2).map((item, index) => (
+        <ThreadTag {...item} key={index} />
+      ))}
+      {moreTags?.length > 0 && <MoreThreadsTags tags={moreTags} />}
+    </div>
+  );
+};
+
+const UnreadMessageCount: React.FC<{ unreadCount: number }> = ({
+  unreadCount,
+}) => {
+  const { theme } = React.useContext(ThemeContext);
+  if (unreadCount === 0) return null;
+  return (
+    <div
+      style={{
+        ...theme.fontConfig.semiBold,
+        backgroundColor: theme.secondary,
+      }}
+      className="comms-font-size-small unread-count"
+    >
+      {unreadCount}
+    </div>
+  );
+};
+
+const TabContents: React.FC<{
+  tab: ChannelDetails;
+  activeTheadTab: ChannelTypeEnum;
+}> = ({ tab }) => {
+  const { theme } = React.useContext(ThemeContext);
+  const {
+    channelName,
+    description,
+    optedOut,
+    type,
+    companyName = '-',
+    latestMessage = 'No message available',
+    latestMessageTimeToken = '0',
+    threadTags = [],
+  } = tab || {};
+  const unreadMessages = useAppSelector(getChannelUnreadMesssageCount(tab?.id));
+  const dateTime = useMemo(
+    () => displayDateTime(latestMessageTimeToken, 'short'),
+    [latestMessageTimeToken]
+  );
+  return (
+    <div className="contents-column">
+      <div className="contents-row">
+        <div className="contents-column">
+          <div
+            style={{
+              ...(unreadMessages
+                ? theme.fontConfig.semiBoldRegFW
+                : theme.fontConfig.regular),
+              color: theme.text.primary,
+            }}
+            className="comms-font-size-regular thread-title text-ellipsis"
+          >
+            {channelName || description}
+            {optedOut && <ChatSVGS.Unsubscribe color="#DD360C" />}
+          </div>
+          {type === ChannelTypeEnum.ISSUETHREAD && (
+            <div
+              style={{
+                ...theme.fontConfig.regular,
+                color: theme.text.tertiary,
+              }}
+              className="comms-font-size-small thread-description text-ellipsis"
+            >
+              {companyName}
+            </div>
+          )}
+        </div>
+        <UnreadMessageCount unreadCount={unreadMessages} />
+      </div>
+      <div className="contents-row">
+        <div
+          style={{
+            ...theme.fontConfig.regular,
+            color: theme.text.tertiary,
+          }}
+          className="comms-font-size-small thread-description text-ellipsis"
+        >
+          {latestMessage}
+        </div>
+        <div
+          style={{
+            ...theme.fontConfig.regular,
+            color: unreadMessages ? theme.secondary : theme.text.tertiary,
+          }}
+          className="comms-font-size-small thread-description"
+        >
+          {dateTime}
+        </div>
+      </div>
+      {threadTags?.length > 0 && <ThreadTagsList tags={threadTags} />}
+    </div>
+  );
+};
+
 const ThreadsTabView: React.FC<IThreadsTab> = ({
   tab,
   fromActivites = false,
 }) => {
-  const { theme } = React.useContext(ThemeContext);
+  const {
+    id: threadId,
+    channelName,
+    description,
+    transactionType = IssueTransactionType.UNKNOWN,
+    type,
+  } = tab;
   const currentThread = useAppSelector(getCurrentChannelId);
   const { getChannelDetails } = useGetChannelDetails({});
   const threadTab = useAppSelector(getThreadTabNavigationValue);
@@ -105,108 +203,30 @@ const ThreadsTabView: React.FC<IThreadsTab> = ({
     getChannelDetails(threadId);
     dispatch(updateSelectedMessage({ action: null, envelope: undefined }));
   };
-  const unreadMessages = useMemo(
-    () => Boolean(tab?.unreadCount > 0),
-    [tab?.unreadCount]
-  );
-
-  const moreThreadTags = useMemo(
-    () => (tab?.threadTags || [])?.slice(2),
-    [tab?.threadTags]
-  );
 
   return (
     <div
       onClick={onPress}
       className={`threads-tab-list-item ${
-        tab?.id === currentThread ? 'selected' : ''
+        threadId === currentThread ? 'selected' : ''
       }`}
     >
-      <button className="item-container">
-        {activeTheadTab !== ChannelTypeEnum.ISSUETHREAD ? (
+      <div className="item-container">
+        {type !== ChannelTypeEnum.ISSUETHREAD ? (
           <Avatar
-            title={tab.channelName || tab.description || tab.id}
-            id={tab.id}
+            title={channelName || description || threadId}
+            id={threadId}
             size={'small'}
           />
         ) : (
           <img
-            src={getIssueThreadAvatar(tab?.transactionType)}
-            alt={`${tab?.transactionType} avatar`}
+            src={IssueAvatarMap?.[transactionType]}
+            alt={`${transactionType} avatar`}
             className="threads-tab-issue-thread-avatar"
           />
         )}
-        <div className="contents-column">
-          <div className="contents-row">
-            <div className="contents-column">
-              <div
-                style={{
-                  ...(unreadMessages
-                    ? theme.fontConfig.semiBoldRegFW
-                    : theme.fontConfig.regular),
-                  color: theme.text.primary,
-                }}
-                className="comms-font-size-regular thread-title text-ellipsis"
-              >
-                {tab?.channelName || tab.description}
-                {tab?.optedOut && <ChatSVGS.Unsubscribe color="#DD360C" />}
-              </div>
-              {activeTheadTab === ChannelTypeEnum.ISSUETHREAD && (
-                <div
-                  style={{
-                    ...theme.fontConfig.regular,
-                    color: theme.text.tertiary,
-                  }}
-                  className="comms-font-size-small thread-description text-ellipsis"
-                >
-                  {tab?.companyName ?? '-'}
-                </div>
-              )}
-            </div>
-            {unreadMessages && (
-              <div
-                style={{
-                  ...theme.fontConfig.semiBold,
-                  backgroundColor: theme.secondary,
-                }}
-                className="comms-font-size-small unread-count"
-              >
-                {tab.unreadCount}
-              </div>
-            )}
-          </div>
-          <div className="contents-row">
-            <div
-              style={{
-                ...theme.fontConfig.regular,
-                color: theme.text.tertiary,
-              }}
-              className="comms-font-size-small thread-description text-ellipsis"
-            >
-              {tab.latestMessage || 'No message available'}
-            </div>
-            <div
-              style={{
-                ...theme.fontConfig.regular,
-                color: unreadMessages ? theme.secondary : theme.text.tertiary,
-              }}
-              className="comms-font-size-small thread-description"
-            >
-              {displayDateTime(tab.latestMessageTimeToken || '0', 'short')}
-            </div>
-          </div>
-          {(tab.threadTags || [])?.length > 0 && (
-            <div className="tags-list">
-              {(tab.threadTags || []).slice(0, 2).map((item, index) => (
-                <ThreadTag {...item} key={index} />
-              ))}
-              {moreThreadTags?.length > 0 && (
-                <MoreThreadsTags tags={moreThreadTags} />
-              )}
-            </div>
-          )}
-        </div>
-      </button>
+        <TabContents tab={tab} activeTheadTab={activeTheadTab} />
+      </div>
     </div>
   );
 };

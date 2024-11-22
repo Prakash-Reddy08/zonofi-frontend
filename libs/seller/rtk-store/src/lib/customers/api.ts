@@ -373,6 +373,7 @@ export const customersApi = Api.injectEndpoints({
         inviteId: string;
         includeInactive: boolean;
         includeCFA: boolean;
+        isNoCache?: boolean;
       }
     >({
       query(arg) {
@@ -384,6 +385,13 @@ export const customersApi = Api.injectEndpoints({
             includeCFA: arg.includeCFA,
           },
           method: 'GET',
+          ...(arg.isNoCache
+            ? {
+                headers: {
+                  'Cache-control': 'no-cache',
+                },
+              }
+            : {}),
         };
       },
     }),

@@ -8,6 +8,8 @@ import {
   useLazyGetCampaignDetailsQuery,
   CampaignActionType,
   useCreateCampaignMutation,
+  getWorkspaceId,
+  usePublishCampaignMutation,
 } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS } from '@zonofi/shared';
 import _ from 'lodash';
@@ -15,13 +17,12 @@ import React, { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 
 export const useCampaignDetail = ({
-  removeCustomerFromCampaignResponseIsSuccess,
-  removeProductFromCampaignResponseIsSuccess,
+  removalSuccess,
 }: {
-  removeCustomerFromCampaignResponseIsSuccess: boolean;
-  removeProductFromCampaignResponseIsSuccess: boolean;
+  removalSuccess: boolean;
 }) => {
   const workspace = useAppSelector(getWorkspace);
+  const workspaceId = useAppSelector(getWorkspaceId);
   const [params] = useSearchParams();
   const [popup, setPopup] = useState(false);
   const { startDate, endDate } = useAppSelector(
@@ -37,7 +38,6 @@ export const useCampaignDetail = ({
   const [recentAddedCustomerIds, setRecentAddedCustomerIds] = useState<
     string[]
   >([]);
-  const [productIds, setProductIds] = useState<string[]>([]);
   const [createCampaign, createCampaignResponse] = useCreateCampaignMutation();
   const [successModal, setSuccessModal] = useState(false);
   const [warningModal, setWarningModal] = useState({
@@ -46,6 +46,8 @@ export const useCampaignDetail = ({
     description: '',
     onClick: () => {},
   });
+  const [publishCampaign, publishCampaignResponse] =
+    usePublishCampaignMutation();
 
   const tabs = [
     {
@@ -69,124 +71,80 @@ export const useCampaignDetail = ({
   };
 
   const getCampaignDetails = () => {
-    console.log('getCampaignDetails is being called');
     getCampaign({
-      workspaceId: workspace.id,
+      workspaceId,
       campaignId: params?.get('id') || '',
       sellerWorkspaceId: workspace.id,
     });
   };
 
   useEffect(() => {
-    if (
-      createCampaignResponse?.isSuccess ||
-      removeCustomerFromCampaignResponseIsSuccess ||
-      removeProductFromCampaignResponseIsSuccess
-    ) {
+    if (createCampaignResponse?.isSuccess || removalSuccess) {
       setRecentAddedCustomerIds([]);
       setSuccessModal(true);
       getCampaignDetails();
     }
-  }, [
-    createCampaignResponse,
-    openCampaignDrawer,
-    removeCustomerFromCampaignResponseIsSuccess,
-    removeProductFromCampaignResponseIsSuccess,
-  ]);
+  }, [createCampaignResponse, openCampaignDrawer, removalSuccess]);
+
+  useEffect(() => {
+    if (publishCampaignResponse?.isSuccess) {
+      setSuccessModal(true);
+    }
+  }, [publishCampaignResponse]);
 
   useEffect(() => {
     getCampaignDetails();
   }, []);
 
-  const convertImageUrlToBase64 = async (imageUrl: string) => {
-    try {
-      const response = await fetch(imageUrl);
-      const blob = await response.blob();
-      const reader = new FileReader();
-      return new Promise((resolve, reject) => {
-        reader.onloadend = () => {
-          resolve(reader.result);
-        };
-
-        reader.onerror = () => {
-          reject('Error reading the image blob');
-        };
-        reader.readAsDataURL(blob);
-      });
-    } catch (error) {
-      console.error('Error converting image URL to base64:', error);
-      return '';
-    }
-  };
-
-  const base64ToFile = (dataURI: string, fileName: string) => {
-    const base64String = dataURI.split(',')[1];
-    const binaryString = window.atob(base64String);
-    const len = binaryString.length;
-    const byteArray = new Uint8Array(len);
-    for (let i = 0; i < len; i++) {
-      byteArray[i] = binaryString.charCodeAt(i);
-    }
-    const blob = new Blob([byteArray], { type: 'image/png' });
-    const filename = fileName.replace(/\.[^/.]+$/, '') + '.png';
-    return new File([blob], filename, { type: 'image/png' });
-  };
-  const getFileNameFromUrl = (url: string): string => {
-    const parts = url.split('/');
-    return parts[parts.length - 1];
-  };
-
   const campaignId = params?.get('id') || '';
 
   const onClickPublish = async (
     publishedNow: boolean,
-    customerIds?: string[],
-    id?: string
+    customerIds?: string[]
   ) => {
-    const formData = new FormData();
-    const campaignData = getCampaignDetailsResponse?.data?.data;
-    //@ts-ignore
-    formData.append('sendNow', publishedNow);
-    formData.append('name', campaignData?.campaignName ?? '');
-    formData.append('description', campaignData?.description ?? '');
-    formData.append('type', campaignData?.type ?? '');
-    formData.append('imagePreview', campaignData?.productView ?? '');
-
     if (customerIds && !_.isEmpty(customerIds)) {
+      const formData = new FormData();
+      const campaignData = getCampaignDetailsResponse?.data?.data;
+      //@ts-ignore
+      formData.append('sendNow', publishedNow);
+      formData.append('name', campaignData?.campaignName ?? '');
+      formData.append('description', campaignData?.description ?? '');
+
+      if (campaignData?.type) {
+        formData.append('type', campaignData?.type ?? '');
+      }
+      if (campaignData?.productView) {
+        formData.append('imagePreview', campaignData?.productView ?? '');
+      }
+
       customerIds?.forEach((id) => {
         formData.append('customerIds[]', id);
       });
-    }
 
-    if (productIds && !_.isEmpty(productIds)) {
-      productIds?.forEach((id) => {
-        formData.append('productVariants[]', id);
+      formData.append('id', campaignId);
+
+      await createCampaign({
+        workspaceId: workspace.id,
+        sellerWorkspaceId: workspace.id,
+        body: formData,
+      });
+    } else {
+      publishCampaign({
+        workspaceId,
+        sellerWorkspaceId: workspaceId,
+        body: {
+          campaignId,
+          sendAll: true,
+        },
       });
     }
-
-    if (campaignData?.source && !_.isEmpty(campaignData?.source)) {
-      const dataURI: any = await convertImageUrlToBase64(campaignData?.source);
-      const file = base64ToFile(
-        dataURI ?? '',
-        getFileNameFromUrl(campaignData?.source) ?? 'image'
-      );
-
-      formData.append('files', file);
-    }
-
-    formData.append('id', campaignId);
-
-    await createCampaign({
-      workspaceId: workspace.id,
-      sellerWorkspaceId: workspace.id,
-      body: formData,
-    });
   };
 
   const campaignDetails = {
     isLoading: getCampaignDetailsResponse?.isLoading,
     data: getCampaignDetailsResponse?.data?.data,
   };
+
   return {
     popup,
     startDate,
@@ -203,7 +161,6 @@ export const useCampaignDetail = ({
     tabs,
     recentAddedCustomerIds,
     setRecentAddedCustomerIds,
-    setProductIds,
     onClickPublish,
     successModal,
     setSuccessModal,

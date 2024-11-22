@@ -5,15 +5,15 @@ import {
   NativeSyntheticEvent,
   TextInputContentSizeChangeEventData,
 } from 'react-native';
-import { colors, globalStyles } from '../../styles';
-import { Divider } from 'react-native-paper';
-import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
 import { Text, UploadFileView } from '../../common';
 import { MediaFile } from '../../types';
 import { isEmpty, isNull } from 'lodash';
+import { Divider } from 'react-native-paper';
 import { DocumentView } from '../upload-invoice';
-import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
+import { colors, globalStyles } from '../../styles';
 import LinearGradient from 'react-native-linear-gradient';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
+import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 
 interface CreateCampaignDetailsProps {
   userName: string;
@@ -25,7 +25,8 @@ interface CreateCampaignDetailsProps {
   mediafile: MediaFile | null | undefined;
   onRemoveFile: () => void;
   showLoader?: boolean;
-  noNeedCross?: boolean;
+  needCross?: boolean;
+  isNewCampaign?: boolean;
 }
 
 export const CreateCampaignDetails: React.FC<CreateCampaignDetailsProps> = ({
@@ -36,12 +37,12 @@ export const CreateCampaignDetails: React.FC<CreateCampaignDetailsProps> = ({
   mediafile,
   onRemoveFile,
   showLoader = false,
-  noNeedCross,
+  needCross,
+  isNewCampaign,
 }) => {
   const ShimmerView = createShimmerPlaceholder(LinearGradient);
 
   const [descriptionHeight, setDescriptionHeight] = useState(38);
-
   const handleTextChange = (key: keyof typeof inputs) => (text: string) => {
     if (key === 'description' && text === '') {
       setDescriptionHeight(38);
@@ -60,24 +61,13 @@ export const CreateCampaignDetails: React.FC<CreateCampaignDetailsProps> = ({
 
   useEffect(() => {
     if (inputs?.description.length > 0) {
-      const newHeight = Math.max(
+      const defaultHeight = Math.max(
         38,
         inputs?.description.split('\n').length * 22
       );
-      if (newHeight !== descriptionHeight) {
-        setDescriptionHeight(newHeight);
-      }
+      setDescriptionHeight(defaultHeight);
     }
-  }, [inputs?.description]);
-
-  const handleContentSizeChange = (
-    e: NativeSyntheticEvent<TextInputContentSizeChangeEventData>
-  ) => {
-    const contentHeight = e.nativeEvent.contentSize.height;
-    if (contentHeight !== descriptionHeight) {
-      setDescriptionHeight(contentHeight);
-    }
-  };
+  }, []);
 
   const inputFields = [
     {
@@ -107,6 +97,15 @@ export const CreateCampaignDetails: React.FC<CreateCampaignDetailsProps> = ({
       autofocus: false,
     },
   ];
+
+  const handleContentSizeChange = (
+    e: NativeSyntheticEvent<TextInputContentSizeChangeEventData>
+  ) => {
+    const contentHeight = e.nativeEvent.contentSize.height;
+    if (contentHeight > descriptionHeight) {
+      setDescriptionHeight(contentHeight);
+    }
+  };
 
   const options = [
     {
@@ -150,7 +149,7 @@ export const CreateCampaignDetails: React.FC<CreateCampaignDetailsProps> = ({
         ]}
       >
         <View style={[globalStyles.p16]}>
-          {!isEmpty(mediafile) && !isNull(mediafile) ? (
+          {!isNull(mediafile) && !isEmpty(mediafile) ? (
             <View>
               <DocumentView
                 item={mediafile}
@@ -159,7 +158,7 @@ export const CreateCampaignDetails: React.FC<CreateCampaignDetailsProps> = ({
                 imageWidth={ACTUAL_WIDTH * 0.84}
                 imageHeight={ACTUAL_HEIGHT * 0.192}
                 resizeMode="cover"
-                noNeedCross={noNeedCross}
+                needCross={needCross}
               />
             </View>
           ) : showLoader ? (
@@ -189,12 +188,16 @@ export const CreateCampaignDetails: React.FC<CreateCampaignDetailsProps> = ({
             {inputFields.map((input) =>
               showLoader ? (
                 <ShimmerView
-                  height={ACTUAL_HEIGHT * 0.03}
+                  height={
+                    input.key === 'description'
+                      ? ACTUAL_HEIGHT * 0.06
+                      : ACTUAL_HEIGHT * 0.025
+                  }
                   width={ACTUAL_WIDTH * 0.84}
                   visible={false}
                   shimmerStyle={[
                     globalStyles.mR6,
-                    globalStyles.borderRd12,
+                    globalStyles.borderRd6,
                     globalStyles.mT10,
                   ]}
                 />
@@ -226,10 +229,16 @@ export const CreateCampaignDetails: React.FC<CreateCampaignDetailsProps> = ({
             )}
             <Text
               style={[
-                globalStyles.ttHovesRegular16,
+                !isNewCampaign
+                  ? globalStyles.ttHovesMedium16
+                  : globalStyles.ttHovesRegular16,
                 globalStyles.mT8,
                 globalStyles.mB10,
-                { color: colors['lightTheme'].textSecondaryGRey },
+                {
+                  color: !isNewCampaign
+                    ? colors['lightTheme'].secondaryBlack
+                    : colors['lightTheme'].textSecondaryGRey,
+                },
               ]}
             >
               {Strings.HURRY_EXCLUSIVE_QUOTE}

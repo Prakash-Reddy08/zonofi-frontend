@@ -1,3 +1,5 @@
+import { CategoryFilterItem } from '@zonofi/seller-rtk-store';
+
 export interface Product {
   sku: string;
   name: string;
@@ -12,4 +14,5 @@ export interface Product {
   boxQuantity: string;
   isFreeProduct?: boolean;
   redirectUrl?: string;
+  categories?: CategoryFilterItem[];
 }

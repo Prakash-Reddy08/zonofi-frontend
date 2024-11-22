@@ -1,15 +1,21 @@
-import { BusinessSummaryReportResponse } from '@zonofi/seller-rtk-store';
+import { getFormattedAmount } from '@zonofi/common';
+import {
+  BusinessMetricsEnum,
+  BusinessSummaryReportResponse,
+} from '@zonofi/seller-rtk-store';
 import { SelectedReportDate, DateFilter } from '@zonofi/shared';
 import moment from 'moment';
 
 interface BusinessMatricCardHookProps {
   metricsData: BusinessSummaryReportResponse;
   selectedDate: SelectedReportDate;
+  type: any;
 }
 
 export const useBusinessMetricCard = ({
   metricsData,
   selectedDate,
+  type,
 }: BusinessMatricCardHookProps) => {
   const data = metricsData?.data?.map((item) => {
     const prevDate = item?.currDateRange?.split(' - ')[0];
@@ -20,7 +26,7 @@ export const useBusinessMetricCard = ({
     const weekDaysShort = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
     const dayOfWeek = date.getDay();
     const weekdayName = weekDaysShort[dayOfWeek];
-
+    console.log(item, 'return the item ');
     const name =
       selectedDate.label === DateFilter.This_Week ||
       selectedDate.label === DateFilter.Last_Week
@@ -29,10 +35,23 @@ export const useBusinessMetricCard = ({
             currentDate,
             'DD-MM-YYYY'
           ).format('DD-MM')}`;
+    const updateCurValue =
+      type === BusinessMetricsEnum.TOTAL_REVENUE ||
+      BusinessMetricsEnum.TOTAL_PAYMENTS_RECEIVED ||
+      BusinessMetricsEnum.TOTAL_OUTSTANDING
+        ? Number(item?.currValue) / 100
+        : Number(item?.currValue);
+    const updatePrevValue =
+      type === BusinessMetricsEnum.TOTAL_REVENUE ||
+      BusinessMetricsEnum.TOTAL_PAYMENTS_RECEIVED ||
+      BusinessMetricsEnum.TOTAL_OUTSTANDING
+        ? Number(item?.currValue) / 100
+        : item?.currValue;
+
     return {
       name,
-      currValue: item?.currValue,
-      prevValue: item?.prevValue,
+      currValue: updateCurValue,
+      prevValue: updatePrevValue,
     };
   });
   return data;

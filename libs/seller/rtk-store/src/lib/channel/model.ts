@@ -46,7 +46,7 @@ export interface Channel {
   channelName: string;
   linkedWorkspaceId: string;
   accessType: string;
-  profilePic: null;
+  profilePic?: string;
   updatedBy: null;
   workspaceId: string;
   description: string;
@@ -164,6 +164,7 @@ export enum IssueTransactionType {
   ORDER = 'order',
   INVOICE = 'invoice',
   PAYMENT = 'payment',
+  UNKNOWN = 'unknown',
 }
 
 export interface ChannelDetails {
@@ -209,18 +210,6 @@ export interface ChannelDetails {
   totalMessageCount?: number;
   issueStatus?: string;
   phoneNumber?: string;
-  hasLatestOrder?: boolean;
-  orderAction?: string;
-  invoiceAction?: string;
-  hasLatestInvoice?: boolean;
-  hasPriceListEnquiry?: boolean;
-  priceListAction?: string;
-  hasLatestPayment?: boolean;
-  paymentAction?: string;
-  hasLatestCampaign?: boolean;
-  campaignAction?: string;
-  hasLatestDispatch?: boolean;
-  dispatchAction?: string;
   threadTags?: ThreadTagListItem[];
   marketingMessageLimitExhausted?: boolean;
   optedOut?: boolean;

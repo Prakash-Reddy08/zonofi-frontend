@@ -170,7 +170,7 @@ export const CustomFilters: React.FC<CustomFiltersProps> = ({
 
   useEffect(() => {
     setInitializer();
-  }, []);
+  }, [listInputItems]);
 
   const renderListItem = (
     option: CustomFilterOption,
@@ -180,7 +180,7 @@ export const CustomFilters: React.FC<CustomFiltersProps> = ({
     const isOptionIncludes = selectedListInputItems
       ?.find((x) => x?.key === key)
       ?.value?.find((y) => y?.id === option?.id)?.selected;
-
+    
     const updateFilter = () => {
       const newSelectedListInputItems = selectedListInputItems?.map((x) => {
         if (x?.key === key) {
@@ -284,11 +284,6 @@ export const CustomFilters: React.FC<CustomFiltersProps> = ({
               borderRadius: 6,
               marginTop: 4,
               borderWidth: 1,
-              ...(highlight
-                ? theme.filterButton.selected
-                : baseColor
-                ? { backgroundColor: baseColor, borderColor: baseColor }
-                : theme.filterButton.unselected),
             }}
           >
             <CustomSvg
@@ -447,7 +442,12 @@ export const CustomFilters: React.FC<CustomFiltersProps> = ({
                           <img
                             src={SHARED_SVGS.ArrowUpNew}
                             alt=""
-                            style={{ height: 20, width: 20, marginRight: 20 }}
+                            style={{
+                              height: 20,
+                              width: 20,
+                              marginRight: 20,
+                              marginTop: 10,
+                            }}
                           />
                         )}
                     </div>
@@ -505,6 +505,7 @@ export const CustomFilters: React.FC<CustomFiltersProps> = ({
                         style={{
                           display: 'flex',
                           flexDirection: 'column',
+                          maxHeight: 160,
                           overflow: 'scroll',
                           paddingTop: 10,
                         }}
@@ -527,17 +528,30 @@ export const CustomFilters: React.FC<CustomFiltersProps> = ({
                               color: '#242b35',
                               marginLeft: 16,
                               lineHeight: '16px',
+                              marginTop: 10,
+                              marginBottom: 2,
                             }}
                           >
                             {listInputItem?.secondaryOptionsHeader ?? ''}
                           </div>
-                          {listInputItem?.secondaryOptions?.map((option) =>
-                            renderListItem(
-                              option,
-                              listInputItem?.key,
-                              listInputItem.textWithImage ?? false
-                            )
-                          )}
+                          <div
+                            ref={scrolldivRef}
+                            style={{
+                              display: 'flex',
+                              flexDirection: 'column',
+                              overflow: 'scroll',
+                              maxHeight: 160,
+                              paddingTop: 6,
+                            }}
+                          >
+                            {listInputItem?.secondaryOptions?.map((option) =>
+                              renderListItem(
+                                option,
+                                listInputItem?.key,
+                                listInputItem.textWithImage ?? false
+                              )
+                            )}
+                          </div>
                         </>
                       )}
                     </>
@@ -570,6 +584,7 @@ export const CustomFilters: React.FC<CustomFiltersProps> = ({
                     ...theme.fontConfig.semiBold,
                     color:
                       ids?.length > 0 ? '#DD360C' : theme.addToCart.backGround,
+                    cursor: 'pointer',
                   }}
                 >
                   Clear Filter
@@ -624,7 +639,8 @@ export const CustomFilters: React.FC<CustomFiltersProps> = ({
 
                   setTimeout(() => {
                     dispatch(updateAppliedFilters());
-                  }, 1000);
+                  }, 500);
+                  ref?.current?.close();
                 }}
               />
             </div>

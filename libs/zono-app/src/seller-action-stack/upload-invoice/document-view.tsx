@@ -21,7 +21,7 @@ export const DocumentView: React.FC<{
   needViewComponent?: boolean;
   showViewText?: boolean;
   resizeMode?: ImageResizeMode;
-  noNeedCross?: boolean;
+  needCross?: boolean;
   notImageMediaStyle?: ViewStyle;
 }> = ({
   item,
@@ -31,8 +31,8 @@ export const DocumentView: React.FC<{
   needViewComponent = true,
   showViewText = true,
   resizeMode = 'stretch',
-  noNeedCross = false,
   notImageMediaStyle,
+  needCross = true,
 }) => {
   return (
     <View
@@ -44,7 +44,7 @@ export const DocumentView: React.FC<{
         },
       ]}
     >
-      {!noNeedCross && (
+      {needCross && (
         <TouchableOpacity
           style={[
             globalStyles.posAbsolute,
@@ -78,7 +78,7 @@ export const DocumentView: React.FC<{
 
       {item?.type?.includes('image') && (
         <Image
-          source={{ uri: item.path }}
+          source={{ uri: item?.path }}
           style={[
             globalStyles.borderRdTop12,
             !needViewComponent && globalStyles.borderRdBottom12,
@@ -100,7 +100,7 @@ export const DocumentView: React.FC<{
             notImageMediaStyle,
           ]}
         >
-          {getDocTypeIcon(getFileExtension(item.type))}
+          {getDocTypeIcon(getFileExtension(item?.type))}
         </View>
       )}
       {needViewComponent && (
@@ -120,8 +120,8 @@ export const DocumentView: React.FC<{
               { color: colors['lightTheme'].black },
             ]}
           >
-            {`${titleTruncate(String(item.name), 20)}.${getFileExtension(
-              item.type
+            {`${titleTruncate(String(item?.name), 20)}.${getFileExtension(
+              item?.type
             )}`}
           </Text>
           {showViewText && (

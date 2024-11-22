@@ -100,7 +100,6 @@ export const SuccessModal: React.FC<SuccessModalProps> = ({
               ...globalStyles.displayFlex,
               ...globalStyles.flexRowAlCenterJcSpaceBetn,
               ...globalStyles.flex1,
-              ...globalStyles.width100,
               ...globalStyles.mT60,
               cursor: 'pointer',
             }}
@@ -108,11 +107,13 @@ export const SuccessModal: React.FC<SuccessModalProps> = ({
             {cancelButton && (
               <div
                 style={{
-                  width: '48%',
+                  width: 140,
                   border: `1px solid ${theme.secondary}`,
                   ...globalStyles.pT12,
                   ...globalStyles.pB12,
                   ...globalStyles.borderRd6,
+                  ...(primaryButton ? {marginRight: 20} : {})
+                  
                 }}
                 onClick={cancelButton.onPress}
               >
@@ -130,7 +131,7 @@ export const SuccessModal: React.FC<SuccessModalProps> = ({
             {primaryButton && (
               <div
                 style={{
-                  width: cancelButton ? '48%' : '100%',
+                  width: cancelButton ? 140 : '100%',
                   ...globalStyles.pT12,
                   ...globalStyles.pB12,
                   ...globalStyles.borderRd6,

@@ -12,9 +12,15 @@ import { View } from 'react-native';
 interface Props {}
 
 export const OtherDetailPreviewSection: React.FC<Props> = () => {
-  const { product } = useAddProductContext();
+  const { product, selectedCfaWithMOQ } = useAddProductContext();
   const otherDetailsItem = React.useMemo(
     () => [
+      [
+        {
+          key: 'division',
+          name: 'Head Division (Division)',
+        },
+      ],
       [
         {
           key: 'minOrderQty',
@@ -35,16 +41,16 @@ export const OtherDetailPreviewSection: React.FC<Props> = () => {
           name: 'Qty Multiplier',
         },
       ],
-    //   [
-    //     {
-    //       key: 'currentStock',
-    //       name: 'Current Stock',
-    //     },
-    //     {
-    //       key: 'expiryDate',
-    //       name: 'InventoryDays',
-    //     },
-    //   ],
+      //   [
+      //     {
+      //       key: 'currentStock',
+      //       name: 'Current Stock',
+      //     },
+      //     {
+      //       key: 'expiryDate',
+      //       name: 'InventoryDays',
+      //     },
+      //   ],
     ],
     []
   );
@@ -96,8 +102,11 @@ export const OtherDetailPreviewSection: React.FC<Props> = () => {
                     },
                   ]}
                 >
-                  {product?.[item.key as keyof Omit<AddProduct, 'category'>] ||
-                    '-'}
+                  {item.key === 'division'
+                    ? selectedCfaWithMOQ?.[0]?.divisionName || '-'
+                    : product?.[
+                        item.key as keyof Omit<AddProduct, 'category'>
+                      ] || '-'}
                 </Text>
               </View>
             ))}
