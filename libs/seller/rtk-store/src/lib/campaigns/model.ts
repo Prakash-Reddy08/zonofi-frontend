@@ -215,7 +215,11 @@ interface User {
 interface Product_ {
   name: string;
   price: number;
-  qty: number;
+  qty?: number;
+  sku?: string;
+  assetUrl?: string;
+  description?: string;
+  minOrderQty?: number;
 }
 
 interface Data {
@@ -597,6 +601,7 @@ export interface PublishCampaignRequest {
   sellerWorkspaceId: string;
   body: {
     campaignId: string;
-    sendAll: boolean;
+    sendAll?: boolean;
+    customerIds?: string[];
   };
 }
