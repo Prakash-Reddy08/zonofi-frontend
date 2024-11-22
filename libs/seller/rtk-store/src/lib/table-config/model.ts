@@ -513,6 +513,7 @@ export type BulkImportsColumnKey =
   | 'notProcessedRecords';
 
 export type BulkProductColumnKey =
+  | 'productImages'
   | 'productName'
   | 'description'
   | 'skuCode'

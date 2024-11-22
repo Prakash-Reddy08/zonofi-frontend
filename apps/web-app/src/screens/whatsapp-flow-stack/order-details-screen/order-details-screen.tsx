@@ -6,6 +6,7 @@ import {
   ProductVariant,
   getCustomerInvite,
   useAddItemToActiveOrderMutation,
+  useCheckoutOrdersMutation,
   useEditOrderMutation,
   useGetOrderDetailsMutation,
   useGetProductsMutation,
@@ -60,6 +61,7 @@ export const OrderDetailsScreen: React.FC = () => {
   const [addToCartAPI, addToCartAPIResponse] =
     useAddItemToActiveOrderMutation();
   const [getConfigAPI, getConfigAPIResponse] = useLazyGetConfigDetailsQuery();
+  const [checkout, checkoutResponse] = useCheckoutOrdersMutation();
 
   const [searchKey, setSearchKey] = useState('');
   const [selectedOrderLineId, setSelectedOrderLineId] = useState('');
@@ -323,12 +325,19 @@ export const OrderDetailsScreen: React.FC = () => {
   };
 
   const onConfirm = () => {
-    if (data?.poFileId)
+    if (data?.poFileId && data?.importSource === 'manual') {
+      checkout({
+        sellerWorkspaceId: seller?.workspaceId,
+        customerId: inviteId,
+        poFileIds: [data?.poFileId],
+      });
+    } else {
       notifyToBuyer({
         sellerWorkspaceId: seller?.workspaceId,
         poFileId: data?.poFileId,
         customerId: inviteId,
       });
+    }
   };
 
   useEffect(() => {
@@ -434,9 +443,17 @@ export const OrderDetailsScreen: React.FC = () => {
   useEffect(() => {
     if (notifyToBuyerResponse?.isSuccess) {
       let skuCount = data?.lines?.length;
-      navigate(`${WEBROUTES.ORDER_SUCCESSFULL}?skuCount=${skuCount}`);
+      navigate(
+        `${WEBROUTES.ORDER_SUCCESSFULL}?skuCount=${skuCount}&successType=requirement`
+      );
     }
-  }, [notifyToBuyerResponse]);
+    if (checkoutResponse?.isSuccess) {
+      let skuCount = data?.lines?.length;
+      navigate(
+        `${WEBROUTES.ORDER_SUCCESSFULL}?skuCount=${skuCount}&successType=order`
+      );
+    }
+  }, [notifyToBuyerResponse, checkoutResponse]);
 
   const onSearchHandler = (value: string) => {
     setSearchKey(value);

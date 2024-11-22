@@ -3,9 +3,9 @@ const invalidationIds = require('./invalidationIds.json');
 
 // Retrieve command-line arguments
 const env = process.argv[2];
-const appName = process.argv[3];
+let appName = process.argv[3];
 const pod = process.argv[4];
-const invalidationId = invalidationIds[pod][env][appName];
+let invalidationId = invalidationIds[pod][env][appName];
 
 // Define S3 bucket and region
 let s3Domain;
@@ -18,19 +18,28 @@ if (pod === 'zono-digital') {
 let s3Bucket = `s3://app-${env}.${s3Domain}`;
 const region = 'ap-southeast-1';
 
-
 if (appName !== 'seller') {
   s3Bucket = s3Bucket + `/apps/${appName}`;
 }
 
+if (appName === 'web' && env === 'qa') {
+  s3Bucket = `s3://stage.app.zono.money`;
+  appName = '';
+  invalidationId = 'E2HRK4Y67G3L1O';
+} else if (appName === 'web' && env === 'prod') {
+  s3Bucket = `s3://app.zono.money`;
+  appName = '';
+  invalidationId = 'E13R5WA1R0NV16';
+}
+
 // Define AWS CLI commands
-const command1 = `aws s3 cp dist/apps/${appName}-web-app/ ${s3Bucket} \
+let command1 = `aws s3 cp dist/apps/${appName}-web-app/ ${s3Bucket} \
   --cache-control max-age=0 \
   --recursive \
   --exclude '*.js' \
   --region ${region}`;
 
-const command2 = `aws s3 cp dist/apps/${appName}-web-app/ ${s3Bucket} \
+let command2 = `aws s3 cp dist/apps/${appName}-web-app/ ${s3Bucket} \
   --cache-control max-age=0 \
   --recursive \
   --exclude '*' \
@@ -41,6 +50,23 @@ const command2 = `aws s3 cp dist/apps/${appName}-web-app/ ${s3Bucket} \
 const command3 = `aws cloudfront create-invalidation \
   --distribution-id ${invalidationId} \
   --paths "/*"`;
+
+if (appName === '') {
+  // Modify commands for web app case
+  command1 = `aws s3 cp dist/apps/web-app/ ${s3Bucket} \
+    --cache-control max-age=0 \
+    --recursive \
+    --exclude '*.js' \
+    --region ${region}`;
+
+  command2 = `aws s3 cp dist/apps/web-app/ ${s3Bucket} \
+    --cache-control max-age=0 \
+    --recursive \
+    --exclude '*' \
+    --include '*.js' \
+    --region ${region} \
+    --content-encoding gzip`;
+}
 
 try {
   // Execute the first command

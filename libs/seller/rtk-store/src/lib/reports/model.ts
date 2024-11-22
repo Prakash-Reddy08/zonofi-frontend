@@ -763,6 +763,7 @@ export interface InvoiceReport {
 }
 
 export interface InvoiceReportResponse {
+  length: number;
   data: InvoiceReport[];
   totalInvoicesIssued: number;
   totalInvoiceValue: number;
@@ -780,8 +781,8 @@ export interface InvoiceReportResponse {
   updatedAt: string;
 }
 export interface InvoiceReportRequest {
-  startDate: string;
-  endDate: string;
+  startDate?: string;
+  endDate?: string;
   pageNo: number;
   pageSize: number;
   sellerWorkspaceId: string;
@@ -1009,13 +1010,13 @@ export interface SalesTeamCheckinReportDownloadRequest {
 }
 
 export interface PaymentsReportRequest {
-  startDate: string;
-  endDate: string;
-  pageNo: number;
-  pageSize: number;
+  startDate?: string;
+  endDate?: string;
+  pageNo?: number;
+  pageSize?: number;
   sellerWorkspaceId: string;
   searchKey?: string;
-  orderBy: {
+  orderBy?: {
     column: string;
     order: string;
   }[];
@@ -1024,6 +1025,7 @@ export interface PaymentsReportRequest {
     status?: string[];
     orderNumber?: string[];
   };
+  cfaId?: string;
 }
 
 export interface PaymentsReport {
@@ -1042,6 +1044,7 @@ export interface PaymentsReport {
   orderNumber: string;
 }
 export interface PaymentsReportResponse {
+  length: number;
   data: PaymentsReport[];
   totalPayments: string;
   totalTransactionsValue: string;

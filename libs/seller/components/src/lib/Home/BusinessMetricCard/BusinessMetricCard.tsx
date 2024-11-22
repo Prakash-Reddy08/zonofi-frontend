@@ -47,6 +47,7 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
   const { theme } = useContext(ThemeContext);
   const data = useBusinessMetricCard({
     metricsData: metricsData?.data,
+    type: metricsData?.type,
     selectedDate,
   });
   const isAbs = metricsData?.data?.percentageIncrease

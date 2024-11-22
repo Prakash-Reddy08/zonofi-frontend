@@ -44,6 +44,7 @@ export const useProductsList = (props: ProductListHookProps) => {
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
   const activeSearchScreen = useAppSelector(getSearchActiveScreen);
   const workspace = useAppSelector(getWorkspace);
+  const [selectedCategoryId, setSelectedCategoryId] = useState<number>();
   const checkboxData = {
     checkboxIcon: (() => {
       if (!productsIds?.length) {
@@ -282,9 +283,7 @@ export const useProductsList = (props: ProductListHookProps) => {
     }
 
     if (searchKey?.length === 0) {
-      if (activeSearchScreen === 'campaignAddProducts') {
         getProduct();
-      }
     }
 
     return () => {
@@ -299,5 +298,7 @@ export const useProductsList = (props: ProductListHookProps) => {
     productsResponse,
     setPageNo,
     setPageSize,
+    selectedCategoryId, 
+    setSelectedCategoryId
   };
 };

@@ -1135,7 +1135,9 @@ const OrderEditScreenLayout: React.FC<Props> = ({
               fontWeight: 600,
             }}
           >
-            Send Requirement
+            {orderData?.importSource === 'manual'
+              ? 'Submit Order'
+              : 'Send Requirement'}
           </Button>
         </div>
       </div>

@@ -446,34 +446,6 @@ const styles = EStyleSheet.create({
 
 export default MultiSelectDropDown;
 
-const getBackgrounds = (enableEdit: boolean) => {
-  return enableEdit
-    ? [
-        { background: colors.colorVarient.varientA, color: colors.white.color },
-        { background: colors.colorVarient.varientB, color: colors.white.color },
-        { background: colors.colorVarient.varientC, color: colors.white.color },
-        { background: colors.colorVarient.varientD, color: colors.white.color },
-        { background: colors.colorVarient.varientE, color: colors.white.color },
-        { background: colors.colorVarient.varientF, color: colors.white.color },
-        { background: colors.colorVarient.varientG, color: colors.white.color },
-        { background: colors.colorVarient.varientH, color: colors.white.color },
-        { background: colors.colorVarient.varientI, color: colors.white.color },
-        { background: colors.colorVarient.varientJ, color: colors.white.color },
-        { background: colors.colorVarient.varientK, color: colors.white.color },
-      ]
-    : [
-        { background: '#DBD1F5', color: '#24118A' },
-        { background: '#EFFBDA', color: '#7AA049' },
-        { background: '#F6DDD4', color: '#A38E4E' },
-        { background: '#DEF0FC', color: '#862E29' },
-        { background: '#FDF6D6', color: '#5E9A75' },
-        { background: '#F9E9D4', color: '#8D532F' },
-        { background: '#F1D5D6', color: '#862E29' },
-        { background: '#F1EFE6', color: '#A38E4E' },
-        { background: '#DFFBEF', color: '#5E9A75' },
-      ];
-};
-
 export const getTagItem = (
   mainText: string,
   truncate: number,
@@ -481,7 +453,7 @@ export const getTagItem = (
   isEdit?: boolean | string,
   onDelete?: () => void
 ) => {
-  const backGrounds = getBackgrounds(enableEdit);
+  const backGrounds = colors.tagColors;
   const bgColor = backGrounds[hash(mainText, backGrounds.length)];
   return (
     <View

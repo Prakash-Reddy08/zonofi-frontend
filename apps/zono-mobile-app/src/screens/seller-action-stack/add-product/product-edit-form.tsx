@@ -4,6 +4,7 @@ import {
   AddProductScreenEnum,
   AnimatedTextInput,
   colors,
+  formatToIndianCurrency,
   globalStyles,
   InputKeyboardType,
   SelectInput,
@@ -40,10 +41,14 @@ export const ProductEditForm: React.FC<ProductEditFormProps> = ({
 }) => {
   const { product, setProduct, onPushScreen } = useAddProductContext();
 
-  const onUpdateProductInfo = (key: string, value: string) => {
+  const onUpdateProductInfo = (key: keyof AddProduct, value: string) => {
+    let updatedVal = value;
+    if (key === 'price') {
+      updatedVal = key === 'price' ? formatToIndianCurrency(value) : value;
+    }
     setProduct((prev) => ({
       ...prev,
-      [key]: value,
+      [key]: updatedVal,
     }));
   };
 
