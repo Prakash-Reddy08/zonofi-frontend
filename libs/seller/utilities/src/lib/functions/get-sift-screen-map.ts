@@ -21,7 +21,7 @@ export const routeSiftMap: RouteSiftMap = {
   [PRINCIPAL_COMMERCE_APP_ROUTES.CFA_REPORTS]: SiftScreenEnum.SUPPLY_TRACKER,
   [PRINCIPAL_COMMERCE_APP_ROUTES.ORDER_REPORTS]:
     SiftScreenEnum.ORDER_DETAILS_REPORT,
-  [ALL_ROUTES.CAMPAIGNS_BASE_ROUTE]: SiftScreenEnum.CAMPAIGN_LIST_SCREEN,
+  [ALL_ROUTES.CAMPAIGNS_BASE_ROUTE.path]: SiftScreenEnum.CAMPAIGN_LIST_SCREEN,
 };
 
 export const getSiftKey = (pathname: keyof RouteSiftMap): SiftScreenEnum => {

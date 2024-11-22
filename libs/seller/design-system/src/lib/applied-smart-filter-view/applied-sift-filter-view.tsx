@@ -461,6 +461,9 @@ export const AppliedSiftFilterView: React.FC<AppliedSmartFilterViewProps> = ({
       ? getSiftKey(location.pathname)
       : undefined;
 
+
+ 
+
   const appliedFilterValuesForCurrentScreen = useAppSelector(
     currentScreenShiftKey
       ? getAppliedFiltersByScreen(currentScreenShiftKey)
