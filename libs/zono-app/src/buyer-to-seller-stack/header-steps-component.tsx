@@ -256,7 +256,7 @@ export const HeaderWithSteps: React.FC<HeaderWithStepsProps> = ({
                 style={[
                   globalStyles.ttHovesMedium10,
                   item.id < 5 && globalStyles.mT10,
-                  { color: colors['lightTheme'].smokeGray },
+                  { color: colors['lightTheme'].dimGray },
                   isPassed && { color: colors['lightTheme'].limeGreen },
                   isCurrent && { color: colors['lightTheme'].black },
                 ]}

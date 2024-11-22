@@ -15,7 +15,6 @@ const common = {
     thirdColor: '#FCF4FF',
   },
   ashGray: '#BFBFBF',
-  smokeGray: '#8C8C8C',
   dimGray: '#8C8C8C',
   secondaryBlack: '#091E42',
   primaryTextBlack: '#091E42',

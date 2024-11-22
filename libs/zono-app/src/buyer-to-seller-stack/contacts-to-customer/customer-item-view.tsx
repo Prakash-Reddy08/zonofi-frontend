@@ -45,12 +45,12 @@ export const CustomerItemView: React.FC<CustomerItemView> = ({
   > = {
     send: {
       text: Strings.SENT,
-      textStyle: { color: colors['lightTheme'].smokeGray },
+      textStyle: { color: colors['lightTheme'].dimGray },
       icon: <SVGS.SelectedNeon />,
     },
     failed: {
       text: Strings.FAILED,
-      textStyle: { color: colors['lightTheme'].smokeGray, ...globalStyles.mR8 },
+      textStyle: { color: colors['lightTheme'].dimGray, ...globalStyles.mR8 },
       icon: (
         <SVGS.DangerXS
           //@ts-ignore
@@ -62,7 +62,7 @@ export const CustomerItemView: React.FC<CustomerItemView> = ({
     },
     sending: {
       text: Strings.SENDING,
-      textStyle: { color: colors['lightTheme'].smokeGray },
+      textStyle: { color: colors['lightTheme'].dimGray },
       icon: (
         <LottieView
           source={LOTTIE.CampaignStatus}
@@ -124,7 +124,7 @@ export const CustomerItemView: React.FC<CustomerItemView> = ({
             <Text
               style={[
                 globalStyles.ttHovesRegular12,
-                { color: colors['lightTheme'].smokeGray },
+                { color: colors['lightTheme'].dimGray },
               ]}
             >
               {customerDetails?.telephone?.slice(3)}
