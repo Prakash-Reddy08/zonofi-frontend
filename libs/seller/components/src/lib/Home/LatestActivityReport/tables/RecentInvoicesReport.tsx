@@ -1,4 +1,9 @@
-import { AllInclusiveTable, ChartSkeleton, ThemeContext } from '@zonofi/shared';
+import {
+  AllInclusiveTable,
+  ChartSkeleton,
+  SelectedReportDate,
+  ThemeContext,
+} from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
 
 import React, { useContext, useEffect } from 'react';
@@ -19,9 +24,17 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { getFormattedAmount } from '@zonofi/common';
+import moment from 'moment';
 
-export const RecentInvoicesReport: React.FC = () => {
+interface RecentInvoicesReport {
+  selectedDate: SelectedReportDate;
+}
+
+export const RecentInvoicesReport: React.FC<RecentInvoicesReport> = ({
+  selectedDate,
+}) => {
   const navigate = useNavigate();
+
   const { theme } = useContext(ThemeContext);
   const loggedInUserType = useGetLoggedInUserType();
 
@@ -153,20 +166,20 @@ export const RecentInvoicesReport: React.FC = () => {
           <button
             onClick={() =>
               navigate(
-                `/admin/invoices/details?id=${item?.invoiceid}&inviteId=${item.inviteid}`
+                `/admin/invoices/details?id=${item?.invoiceId}&inviteId=${item.inviteid}`
               )
             }
             type="button"
             className="recent-id"
           >
-            {item?.docnumber}
+            {item?.invoiceId}
           </button>
         ),
-        date: item?.invoicedate,
+        date: item?.invoiceDate,
         qty: item?.qty || 0,
         value: getFormattedAmount(Number(item?.totalvalue)),
-        customer: item?.customername,
-        status: getStatus(item?.status, theme),
+        customer: item?.customerName,
+        status: getStatus(item?.invoiceStatus, theme),
       };
     });
   };
@@ -180,15 +193,27 @@ export const RecentInvoicesReport: React.FC = () => {
         cfaId: cfaId,
         pageNo: 1,
         pageSize: 10,
+        startDate: moment(selectedDate?.dateTime?.startDate)
+          .format('YYYY-MM-DD')
+          .toString(),
+        endDate: moment(selectedDate?.dateTime?.endDate)
+          .format('YYYY-MM-DD')
+          .toString(),
       });
     } else {
       fetchRecentInvoice({
         sellerWorkspaceId: workspaceId,
         pageNo: 1,
         pageSize: 10,
+        startDate: moment(selectedDate?.dateTime?.startDate)
+          .format('YYYY-MM-DD')
+          .toString(),
+        endDate: moment(selectedDate?.dateTime?.endDate)
+          .format('YYYY-MM-DD')
+          .toString(),
       });
     }
-  }, []);
+  }, [selectedDate]);
 
   return (
     <HomeCard
