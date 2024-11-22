@@ -13,7 +13,6 @@ import { ChannelMetaData } from '../types';
 import Pubnub from 'pubnub';
 
 const BATCH_SIZE = 100;
-const DEBOUNCE_DELAY = 500;
 
 export const useGetAllChannelsMetaData = (workspaceIds: string[]) => {
   const pubnub = usePubNub();
@@ -22,7 +21,7 @@ export const useGetAllChannelsMetaData = (workspaceIds: string[]) => {
   const nextPageTokenRef = useRef<string | undefined>(undefined);
   const abortControllerRef = useRef<AbortController | null>(null);
   const batchQueueRef = useRef<Record<string, Partial<ChannelDetails>>>({});
-  const debounceTimerRef = useRef<NodeJS.Timeout>();
+  const processingRef = useRef(false);
 
   const loggedInUserType = useGetLoggedInUserType();
   const isDistributor = loggedInUserType === 'distributor';
@@ -41,30 +40,22 @@ export const useGetAllChannelsMetaData = (workspaceIds: string[]) => {
     [uuid]
   );
 
-  // Batch process channel metadata
+  // Batch process channel metadata with debouncing
   const processBatch = useCallback(() => {
-    if (Object.keys(batchQueueRef.current).length > 0) {
+    if (
+      Object.keys(batchQueueRef.current).length === 0 ||
+      processingRef.current
+    )
+      return;
+
+    try {
+      processingRef.current = true;
       dispatch(upsertChannel(batchQueueRef.current));
+    } finally {
       batchQueueRef.current = {};
+      processingRef.current = false;
     }
   }, []);
-
-  // Add to batch queue with debounced processing
-  const addToBatchQueue = useCallback(
-    (channelData: Record<string, Partial<ChannelDetails>>) => {
-      batchQueueRef.current = {
-        ...batchQueueRef.current,
-        ...channelData,
-      };
-
-      if (debounceTimerRef.current) {
-        clearTimeout(debounceTimerRef.current);
-      }
-
-      debounceTimerRef.current = setTimeout(processBatch, DEBOUNCE_DELAY);
-    },
-    [processBatch]
-  );
 
   // Process channel data
   const processChannelData = useCallback(
@@ -85,8 +76,15 @@ export const useGetAllChannelsMetaData = (workspaceIds: string[]) => {
     [isDistributor]
   );
 
+  const addToBatchQueue = useCallback(
+    (channelId: string, channelData: Partial<ChannelDetails>) => {
+      batchQueueRef.current[channelId] = channelData;
+    },
+    []
+  );
+
   const fetchMetaData = useCallback(async () => {
-    if (!pubnub) return;
+    if (!pubnub || processingRef.current || !workspaceIds.length) return;
 
     // Cancel any ongoing requests
     abortControllerRef.current?.abort();
@@ -119,19 +117,17 @@ export const useGetAllChannelsMetaData = (workspaceIds: string[]) => {
           break;
         }
 
-        const channelMetadata: Record<string, Partial<ChannelDetails>> = {};
-
         response.data.forEach((item) => {
           const processedChannel = processChannelData(
             item.channel,
             item?.custom?.['sid'] as string
           );
           if (processedChannel) {
-            channelMetadata[item.channel.id] = processedChannel;
+            addToBatchQueue(item.channel.id, processedChannel);
           }
         });
-
-        addToBatchQueue(channelMetadata);
+        // Process batch after collecting all channels from current page
+        processBatch();
 
         if (response.next !== nextPageTokenRef.current) {
           nextPageTokenRef.current = response.next;
@@ -151,6 +147,7 @@ export const useGetAllChannelsMetaData = (workspaceIds: string[]) => {
     createFilter,
     processChannelData,
     addToBatchQueue,
+    processBatch,
   ]);
 
   useEffect(() => {
@@ -158,9 +155,7 @@ export const useGetAllChannelsMetaData = (workspaceIds: string[]) => {
 
     return () => {
       abortControllerRef.current?.abort();
-      if (debounceTimerRef.current) {
-        clearTimeout(debounceTimerRef.current);
-      }
+      processingRef.current = false;
     };
   }, [fetchMetaData]);
 };
