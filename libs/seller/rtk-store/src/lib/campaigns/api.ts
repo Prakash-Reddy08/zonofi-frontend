@@ -31,7 +31,7 @@ import {
   CampaignFiltersResponse,
   CampaignFiltersRequest,
   PublishCampaignResponse,
-  PublishCampaignRequest
+  PublishCampaignRequest,
 } from './model';
 
 export const campaginsApi = Api.injectEndpoints({
@@ -158,7 +158,7 @@ export const campaginsApi = Api.injectEndpoints({
       query: (args) => {
         return {
           url: `hub/commerce-v2/campaigns/details/customer/${args?.workspaceId}`,
-          params: args?.params,
+          params: { ...args?.params, random: Math.random() },
           method: 'GET',
         };
       },
