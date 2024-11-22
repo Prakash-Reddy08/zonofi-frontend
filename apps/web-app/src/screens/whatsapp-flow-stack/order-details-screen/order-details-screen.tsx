@@ -29,6 +29,11 @@ import OrderDetailsScreenLayout from './order-details-screen-layout';
 import OrderEditScreenLayout from './order-edit-screen-layout';
 import { LoadingSpinner } from '@zonofi/zono-money-design-system';
 import { OrderDetailsEmptyCart } from './order-details-empty-cart';
+import './order-details-screen.scss';
+
+interface ProductsList extends ProductVariant {
+  updatingQty?: boolean;
+}
 
 export const OrderDetailsScreen: React.FC = () => {
   const navigate = useNavigate();
@@ -40,7 +45,7 @@ export const OrderDetailsScreen: React.FC = () => {
   const inviteDetails = useAppSelector(getCustomerInvite);
   const { seller, inviteId } = inviteDetails;
 
-  const [productsList, setProductsList] = useState<ProductVariant[]>([]);
+  const [productsList, setProductsList] = useState<ProductsList[]>([]);
 
   const [data, setData] = useState<any>();
 
@@ -62,6 +67,7 @@ export const OrderDetailsScreen: React.FC = () => {
     useAddItemToActiveOrderMutation();
   const [getConfigAPI, getConfigAPIResponse] = useLazyGetConfigDetailsQuery();
   const [checkout, checkoutResponse] = useCheckoutOrdersMutation();
+  const [editOrder, editOrderResponse] = useEditOrderMutation();
 
   const [searchKey, setSearchKey] = useState('');
   const [selectedOrderLineId, setSelectedOrderLineId] = useState('');
@@ -81,7 +87,6 @@ export const OrderDetailsScreen: React.FC = () => {
     });
   };
 
-  const [editOrder, editOrderResponse] = useEditOrderMutation();
   const onIncrement = (productVariantId) => {
     const selectedLine = data?.lines.find(
       (item) => item?.productVariantId === productVariantId
@@ -541,6 +546,35 @@ export const OrderDetailsScreen: React.FC = () => {
       rollback: false,
     });
   }, []);
+
+  useEffect(() => {
+    if (editOrderResponse?.isLoading) {
+      const pvid =
+        editOrderResponse?.originalArgs?.body?.lines?.[0]?.productVariantId;
+      if (pvid) {
+        setProductsList((prevState) => {
+          return prevState?.map((i) => {
+            if (i?.productVariantId === pvid) {
+              return {
+                ...i,
+                updatingQty: true,
+              };
+            }
+            return i;
+          });
+        });
+      }
+    } else {
+      setProductsList((prevState) => {
+        return prevState?.map((i) => {
+          return {
+            ...i,
+            updatingQty: false,
+          };
+        });
+      });
+    }
+  }, [editOrderResponse]);
 
   if (
     fetchOrderResponse?.isLoading ||

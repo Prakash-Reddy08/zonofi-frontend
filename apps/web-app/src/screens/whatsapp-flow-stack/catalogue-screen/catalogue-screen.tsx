@@ -52,6 +52,8 @@ export const CatalogueScreen: React.FC = () => {
     setShowToastError,
     searchKey,
     setSearchKey,
+    showSearchBar,
+    setShowSearchBar,
   } = useCatalogueScreen();
 
   return (
@@ -60,41 +62,74 @@ export const CatalogueScreen: React.FC = () => {
       style={{ background: '#F1F2F4', ...theme.fontConfig.regular }}
     >
       {/* header section start  */}
-      <div className="catalogue_header_section">
-        <div className="left_sec">
-          <div>
-            <div
-              className="leftname"
-              style={{ ...theme.fontConfig.condensedSemiBold }}
-            >
-              {getName(inviteData?.buyer?.name)}
+      {showSearchBar && isCatalogue ? (
+        <div className="catalogue_search_container">
+          <div className="catalogue_search_bar">
+            <img
+              height={20}
+              width={20}
+              src={SVGS.LeftArrowBlack}
+              onClick={() => setShowSearchBar(false)}
+            />
+            {/* <img height={20} width={20} src={SVGS.SearchIconOrder} /> */}
+            <input
+              className="catalogue_search_input"
+              value={searchKey}
+              placeholder="Search with Product name or SKU"
+              onChange={(e) => {
+                setSearchKey(e?.target?.value);
+              }}
+            />
+            {searchKey?.length !== 0 && (
+              <img src={SVGS.XCircle} onClick={() => setSearchKey('')} />
+            )}
+          </div>
+        </div>
+      ) : (
+        <div className="catalogue_header_section">
+          <div className="left_sec">
+            <div>
+              <div
+                className="leftname"
+                style={{ ...theme.fontConfig.condensedSemiBold }}
+              >
+                {getName(inviteData?.buyer?.name)}
+              </div>
+            </div>
+            <div className="head_name">
+              <h3 style={{ ...theme.fontConfig.condensedSemiBold }}>
+                {inviteData?.buyer?.name}
+              </h3>
+              <span className="catalogue">
+                {isCatalogue
+                  ? 'Catalogue'
+                  : isPriceList
+                  ? 'Price List'
+                  : getCampaignDetailsResponse?.data?.data?.type === 'ORDER'
+                  ? 'Book order for'
+                  : 'Get Quote for'}
+                <span style={{ ...theme.fontConfig.condensedSemiBold }}>
+                  {` ${
+                    getCampaignDetailsResponse?.data?.data?.campaignName || ''
+                  } `}
+                </span>
+                {campaignId && 'products'}
+              </span>
             </div>
           </div>
-          <div className="head_name">
-            <h3 style={{ ...theme.fontConfig.condensedSemiBold }}>
-              {inviteData?.buyer?.name}
-            </h3>
-            <span className="catalogue">
-              {isCatalogue
-                ? 'Catalogue'
-                : isPriceList
-                ? 'Price List'
-                : getCampaignDetailsResponse?.data?.data?.type === 'ORDER'
-                ? 'Book order for'
-                : 'Get Quote for'}
-              <span style={{ ...theme.fontConfig.condensedSemiBold }}>
-                {` ${
-                  getCampaignDetailsResponse?.data?.data?.campaignName || ''
-                } `}
-              </span>
-              {campaignId && 'products'}
-            </span>
+          <div className="right_sec">
+            {isCatalogue ? (
+              <img
+                src={SVGS.SearchBlack}
+                className="search_img"
+                onClick={() => setShowSearchBar(true)}
+              />
+            ) : (
+              <img src={SVGS.ZotokLogoGreen} />
+            )}
           </div>
         </div>
-        <div className="right_sec">
-          <img src={SVGS.ZotokLogoGreen} />
-        </div>
-      </div>
+      )}
       {/* header section end  */}
       {/* main section start  */}
       {categories && (
@@ -116,22 +151,6 @@ export const CatalogueScreen: React.FC = () => {
               </span>
             );
           })}
-        </div>
-      )}
-      {isCatalogue && (
-        <div className="catalogue_search_container">
-          <img height={20} width={20} src={SVGS.SearchIconOrder} />
-          <input
-            className="catalogue_search_input"
-            value={searchKey}
-            placeholder="Search with Product name or SKU"
-            onChange={(e) => {
-              setSearchKey(e?.target?.value);
-            }}
-          />
-          {searchKey?.length !== 0 && (
-            <img src={SVGS.XCircle} onClick={() => setSearchKey('')} />
-          )}
         </div>
       )}
       {error?.show && (
