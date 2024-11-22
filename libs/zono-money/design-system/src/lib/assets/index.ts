@@ -81,6 +81,8 @@ import ZotokNewLogo from './svgs/ZoTok_Logo.svg';
 import DefaultProduct from './svgs/default-product.svg';
 import XCircle from './svgs/x-circle.svg';
 import { ReactComponent as XCircleComponent } from './svgs/x-circle.svg';
+import SearchBlack from './svgs/search-black.svg';
+import LeftArrowBlack from './svgs/left-arrow-black.svg';
 
 export const SVGS = {
   ZonoFiSmallLogo: ZonoFiSmallLogo,
@@ -160,6 +162,8 @@ export const SVGS = {
   DefaultProduct,
   XCircle,
   XCircleComponent,
+  SearchBlack,
+  LeftArrowBlack,
 };
 
 export const PNGS = {

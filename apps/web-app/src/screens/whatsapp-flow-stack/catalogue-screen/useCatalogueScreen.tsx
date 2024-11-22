@@ -57,6 +57,7 @@ export const useCatalogueScreen = () => {
     CategoryFilterItem[]
   >([]);
   const [searchKey, setSearchKey] = useState('');
+  const [showSearchBar, setShowSearchBar] = useState(false);
 
   const [getConfigAPI, getConfigAPIResponse] = useLazyGetConfigDetailsQuery();
   const [getCampaignDetails, getCampaignDetailsResponse] =
@@ -534,7 +535,12 @@ export const useCatalogueScreen = () => {
         });
         return;
       }
-      setCategories(listProductsAPIResponse?.data?.categoryCodes);
+      if (
+        listProductsAPIResponse?.data?.categoryCodes?.length >
+        categories?.length
+      ) {
+        setCategories(listProductsAPIResponse?.data?.categoryCodes);
+      }
       if (selectedCategories?.length === 0) {
         setListData((prevState) => {
           return [...prevState, ...productsToAdd];
@@ -697,5 +703,7 @@ export const useCatalogueScreen = () => {
     setShowToastError,
     searchKey,
     setSearchKey,
+    showSearchBar,
+    setShowSearchBar,
   };
 };
