@@ -1,21 +1,24 @@
 import { useRef } from 'react';
 import { View } from 'react-native';
 import {
-  ACTUAL_WIDTH,
+  colors,
   Strings,
   TopHeader,
-  colors,
   globalStyles,
+  ACTUAL_WIDTH,
+  useCreateCampaign,
+  CreateCampaignType,
+  CampaignButtonGroup,
+  CampaignProductModal,
   CreateCampaignDetails,
   CreateCompaignProducts,
-  CreateCampaignType,
-  CampaignProductModal,
-  CampaignButtonGroup,
-  useCreateCampaign,
 } from '@zonofi/zono-app';
 import {
   dispatch,
+  getUserData,
+  useAppSelector,
   removeSelectedIds,
+  getCampaignsProduct,
   updateCampaignsProductData,
 } from '@zonofi/seller-rtk-store';
 import { isEmpty } from 'lodash';
@@ -29,17 +32,17 @@ export const CreateNewCampaignScreen: React.FC<
   const campaignId = route?.params?.id ?? '';
   const addProductModalRef = useRef<BottomSheetModal>(null);
   const scrollViewRef = useRef<KeyboardAwareScrollView>(null);
+  const campaignProducts = useAppSelector(getCampaignsProduct);
+  const userDetails = useAppSelector(getUserData);
 
   const {
     channel,
-    useDetails,
-    campaignProducts,
     handleGoBack,
     inputs,
     setInputs,
     onUploadImagePress,
     mediafile,
-    setMediafile,
+    onRemoveFile,
     editCampaignLoader,
     campaignTypeData,
     onCampaignTypePress,
@@ -54,7 +57,7 @@ export const CreateNewCampaignScreen: React.FC<
   });
 
   const { channelName, isLockedCustomer } = channel || {};
-  const { firstName } = useDetails || {};
+  const { firstName } = userDetails || {};
 
   return (
     <>
@@ -66,7 +69,9 @@ export const CreateNewCampaignScreen: React.FC<
         ]}
       >
         <TopHeader
-          headerText={Strings.CREATE_CAMPAIGN}
+          headerText={
+            isEmpty(campaignId) ? Strings.CREATE_CAMPAIGN : 'Edit Campaign'
+          }
           onGoBack={handleGoBack}
           subHeaderText={`${Strings.THREADS} / ${channelName}`}
           subHeaderTextWidth={ACTUAL_WIDTH * 0.8}
@@ -88,7 +93,7 @@ export const CreateNewCampaignScreen: React.FC<
               setInputs={setInputs}
               onUploadImage={onUploadImagePress}
               mediafile={mediafile}
-              onRemoveFile={() => setMediafile(null)}
+              onRemoveFile={onRemoveFile}
               showLoader={editCampaignLoader}
               needCross={isEmpty(campaignId)}
               isNewCampaign={isEmpty(campaignId)}

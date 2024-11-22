@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, FlatList, View } from 'react-native';
 import {
   CampaignItem,
@@ -17,6 +17,7 @@ import { colors, globalStyles } from '../../styles';
 import { CampaignItemView } from './campaign-item-view';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../../constants';
 import { CampaignListEmptyComponent } from './campaign-list-empty-component';
+import { useFocusEffect } from '@react-navigation/native';
 
 interface SendCampaignListProps {
   onCreateCampaign: () => void;
@@ -42,21 +43,24 @@ export const SendCampaignList: React.FC<SendCampaignListProps> = (props) => {
     };
   }, []);
 
-  useEffect(() => {
-    fetchCampaigns({
-      workspaceId,
-      sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
-      params: {
-        pageNo: pageNo,
-        pageSize: 20,
-        sort: 'createdDate',
-        order: 'DESC',
-      },
-      body: {
-        status: [],
-      },
-    });
-  }, [pageNo]);
+  useFocusEffect(
+    useCallback(() => {
+      fetchCampaigns({
+        workspaceId,
+        sellerWorkspaceId:
+          selectedPrincipal?.principalWorkspaceId || workspaceId,
+        params: {
+          pageNo: pageNo,
+          pageSize: 20,
+          sort: 'createdDate',
+          order: 'DESC',
+        },
+        body: {
+          status: [],
+        },
+      });
+    }, [pageNo])
+  );
 
   useEffect(() => {
     paginate(campaignsResponse, campaignsResponse.data?.data, () => {});

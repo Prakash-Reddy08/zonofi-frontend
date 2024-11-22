@@ -72,16 +72,19 @@ export const CampaignProductItem: React.FC<CampaignProductItemProps> = ({
             {item?.collections?.includes(Strings.NEW.toLowerCase()) && (
               <NewTag />
             )}
-            {item?.promotions?.map((promo, index) => (
-              <PromotionTag
-                key={index}
-                promotionType={promo?.promotionType}
-                baseQty={promo?.minQtyASC}
-                freeQty={promo?.freeQtyASC}
-                discount={Number(promo?.discount)}
-              />
-            ))}
+            <View style={[globalStyles.flexRowAlCenter, globalStyles.gap10]}>
+              {item?.promotions?.slice(0, 2)?.map((promo, index) => (
+                <PromotionTag
+                  key={index}
+                  promotionType={promo?.promotionType}
+                  baseQty={promo?.minQtyASC || 0}
+                  freeQty={promo?.freeQtyASC || 0}
+                  discount={Number(promo?.discount) || 0}
+                />
+              ))}
+            </View>
           </View>
+
           <Text
             style={[
               globalStyles.ttHovesMedium16,
@@ -107,7 +110,9 @@ export const CampaignProductItem: React.FC<CampaignProductItemProps> = ({
             >
               {`${Strings.PTS}: `}
               <Text style={{ color: colors['lightTheme'].secondaryBlack }}>
-                {`${Strings.RUPEE_SIGN}${Number(item?.price) / 100}`}
+                {`${Strings.RUPEE_SIGN}${(Number(item?.price) / 100).toFixed(
+                  Number.isInteger(Number(item?.price) / 100) ? 0 : 2
+                )}`}
               </Text>
             </Text>
 
@@ -120,7 +125,9 @@ export const CampaignProductItem: React.FC<CampaignProductItemProps> = ({
             >
               {`${Strings.PTR}: `}
               <Text style={{ color: colors['lightTheme'].secondaryBlack }}>
-                {`${Strings.RUPEE_SIGN}${Number(item?.PTR) / 100}`}
+                {`${Strings.RUPEE_SIGN}${(Number(item?.PTR) / 100).toFixed(
+                  Number.isInteger(Number(item?.PTR) / 100) ? 0 : 2
+                )}`}
               </Text>
             </Text>
 

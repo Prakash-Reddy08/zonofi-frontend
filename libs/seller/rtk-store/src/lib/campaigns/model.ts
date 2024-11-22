@@ -92,15 +92,18 @@ export interface CampaignItem {
   updatedDate: string;
   code: string;
   name: string;
-  customers: customer[];
+  customers?: customer[];
   description: string;
-  channelId: number;
-  productVariants: getProductsDetailsResponse[];
-  productVariantAttribute: ProductVariantAttribute;
+  channelId?: number;
+  productVariants?: getProductsDetailsResponse[];
+  productVariantAttribute?: ProductVariantAttribute;
   assets: campaginAsset[];
   metric: metric;
   status: PublishStatus;
-  isPublish?: boolean;
+  customersCount: number;
+  productVariantsCount: number;
+  publishedDate: string;
+  type: string;
 }
 
 interface customer {

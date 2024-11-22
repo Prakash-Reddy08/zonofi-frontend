@@ -214,12 +214,16 @@ export const CreateCampaignDetails: React.FC<CreateCampaignDetailsProps> = ({
             {inputFields.map((input) =>
               showLoader ? (
                 <ShimmerView
-                  height={ACTUAL_HEIGHT * 0.03}
+                  height={
+                    input.key === 'description'
+                      ? ACTUAL_HEIGHT * 0.06
+                      : ACTUAL_HEIGHT * 0.025
+                  }
                   width={ACTUAL_WIDTH * 0.84}
                   visible={false}
                   shimmerStyle={[
                     globalStyles.mR6,
-                    globalStyles.borderRd12,
+                    globalStyles.borderRd6,
                     globalStyles.mT10,
                   ]}
                 />

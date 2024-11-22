@@ -77,9 +77,9 @@ export const CampaignItemView: React.FC<CampaignItemProps> = ({
               {`${moment(item?.createdDate).format('MMMM DD, YYYY')} ${
                 Strings.DOT_SEPERATOR_M
               } ${Strings.CUSTOMERS}: ${
-                item?.customers?.length < 10
-                  ? `0${item?.customers?.length}`
-                  : item?.customers?.length
+                item?.customersCount < 9
+                  ? `0${item?.customersCount}`
+                  : item?.customersCount
               }`}
             </Text>
           </View>
@@ -91,7 +91,7 @@ export const CampaignItemView: React.FC<CampaignItemProps> = ({
               globalStyles.pV2,
               globalStyles.borderRd4,
               {
-                backgroundColor: item?.isPublish
+                backgroundColor: item?.publishedDate
                   ? colors['lightTheme'].honeyDew
                   : colors['lightTheme'].lightCream,
               },
@@ -101,7 +101,7 @@ export const CampaignItemView: React.FC<CampaignItemProps> = ({
               style={[
                 globalStyles.ttHovesMedium12,
                 {
-                  color: item?.isPublish
+                  color: item?.publishedDate
                     ? colors['lightTheme'].checkGreen
                     : colors['lightTheme'].goldenYellow,
                 },
