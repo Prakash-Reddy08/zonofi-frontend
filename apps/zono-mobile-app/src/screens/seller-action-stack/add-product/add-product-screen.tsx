@@ -1,6 +1,7 @@
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import {
   AddProductScreenEnum,
+  checkPhotoPermission,
   colors,
   globalStyles,
   ImageCropModal,
@@ -27,6 +28,9 @@ import { BackHandler } from 'react-native';
 import { ImageActionModal } from './image-action-modal';
 import { HeadDivisionSelectionModal } from './head-division-selection-modal';
 import { CfaSelectionModal } from './cfa-selection-modal';
+import { PhotoProps } from './type';
+import { CameraRoll } from '@react-native-camera-roll/camera-roll';
+import { v4 as uuidv4 } from 'uuid';
 
 export const AddProductScreen: React.FC<
   SellerActionStackNavProps<'AddProductScreen'>
@@ -34,6 +38,14 @@ export const AddProductScreen: React.FC<
   const { setImages } = useAddProductContext();
   const [selectedImgId, setSelectedImgId] = React.useState<number | null>(null);
   const [cropImgs, setCropImgs] = React.useState<UploadFile[]>([]);
+  const [galleryImgs, setGallerImgs] = React.useState<PhotoProps[]>([
+    {
+      id: uuidv4(),
+      type: '',
+      path: '',
+      isEmpty: true,
+    },
+  ]);
   const [isCropImgsAppend, setIsCropImgsAppend] = React.useState<boolean>(true);
   const addProductModalRef = React.useRef<BottomSheetModal>(null);
   const categorySelectionModalRef = React.useRef<BottomSheetModal>(null);
@@ -41,10 +53,9 @@ export const AddProductScreen: React.FC<
   const divisionSelectModalRef = React.useRef<BottomSheetModal>(null);
   const imageActionModalRef = React.useRef<BottomSheetModal>(null);
   const imageCropModalRef = React.useRef<BottomSheetModal>(null);
-
-  const onOpenAddProductModal = () => {
-    addProductModalRef.current?.present();
-  };
+  const { currentScreen, onPushScreen, onPopScreen } = useAddProductContext();
+  // fetch selected customer divisions and assign default division and cfa
+  useCustomerDivisionFetch();
   const onOpenCategoryModal = React.useCallback(() => {
     categorySelectionModalRef.current?.present();
   }, []);
@@ -84,7 +95,7 @@ export const AddProductScreen: React.FC<
       setSelectedImgId(currentImageIndex);
       setIsCropImgsAppend(isAppend);
       setCropImgs(imgs);
-      
+
       imageCropModalRef.current?.present();
     },
     []
@@ -96,14 +107,46 @@ export const AddProductScreen: React.FC<
   const resetSelectedImageId = () => {
     setSelectedImgId(null);
   };
-  const { currentScreen, onPushScreen, onPopScreen } = useAddProductContext();
-  // fetch selected customer divisions and assign default division and cfa
-  useCustomerDivisionFetch();
 
   const onUpdateCurrentScreen = (screen: AddProductScreenEnum) => {
     onPushScreen(screen);
   };
 
+  const fetchGalleryPhotos = async () => {
+    try {
+      const photos = await CameraRoll.getPhotos({
+        first: 20, // Number of photos to retrieve
+        assetType: 'Photos', // 'All', 'Photos', or 'Videos'
+      });
+
+      const tempPhotos = [
+        {
+          id: uuidv4(),
+          type: '',
+          path: '',
+          isEmpty: true,
+        },
+        ...photos.edges.map((node) => ({
+          id: uuidv4(),
+          path: node.node.image.filepath || node.node.image.uri,
+          type: node.node.image.extension || '',
+        })),
+      ];
+      console.log('galleryPhotos => ', tempPhotos);
+      setGallerImgs(tempPhotos);
+    } catch (error) {
+      console.log('photo library error => ', error);
+    }
+  };
+
+  const onOpenAddProductModal = () => {
+    checkPhotoPermission({
+      onSuccess: async () => {
+        await fetchGalleryPhotos();
+        addProductModalRef.current?.present();
+      },
+    });
+  };
   const isBackButtonEnable =
     currentScreen === AddProductScreenEnum.PREVIEW_SCREEN ||
     AddProductScreenEnum.OTHER_DETAILS;
@@ -187,6 +230,7 @@ export const AddProductScreen: React.FC<
       {/* modals */}
       <AddProductMediaModal
         ref={addProductModalRef}
+        galleryImgs={galleryImgs}
         onMediaUpload={onCropImageModalOpen}
       />
       <CategorySelectionModal ref={categorySelectionModalRef} />
