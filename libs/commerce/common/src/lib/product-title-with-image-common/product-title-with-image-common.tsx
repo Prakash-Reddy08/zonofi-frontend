@@ -9,7 +9,7 @@ import {
   useLazyGetConfigDetailsQuery,
 } from '@zonofi/seller-rtk-store';
 import Popup from 'reactjs-popup';
-import { colors, ThemeContext } from '@zonofi/shared';
+import { colors, TexWithTruncate, ThemeContext } from '@zonofi/shared';
 import { hash, titleTruncate } from '@zonofi/common';
 
 interface ProductTitleWithImageProps {
@@ -55,7 +55,12 @@ export const ProductTitleWithImageCommon: React.FC<
       {/* {showImage && <ProductImage productImage={product?.redirectUrl} />} */}
       <div className="product-title-with-image-info">
         <span className="product-title-with-image-sku  primary-font-regular">
-          SKU: {product?.sku}
+          <TexWithTruncate
+            title={`SKU: ${product?.sku}`}
+            truncateValue={28}
+            color="#595959"
+            fontSize={11}
+          />
         </span>
         <span className="product-title-with-image-name  primary-font-bold">
           {product?.name}

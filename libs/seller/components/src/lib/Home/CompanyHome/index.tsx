@@ -37,7 +37,7 @@ export const CompanyHome: React.FC = () => {
   const [openDateList, setOpenDateList] = useState(false);
 
   const [selectedDate, setSelectedDate] = useState<SelectedReportDate>(
-    ReportsDateDefaultOptionsArray?.[3]
+    ReportsDateDefaultOptionsArray?.[4]
   );
   const [compare, setCompare] = useState<boolean>(true);
 

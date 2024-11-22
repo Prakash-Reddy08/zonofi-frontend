@@ -8,6 +8,7 @@ import {
   getTagItem,
   SHARED_SVGS,
   TableSkeleton,
+  TexWithTruncate,
 } from '@zonofi/shared';
 import React from 'react';
 import { useProductsList } from '../hooks/useProductsList';
@@ -230,7 +231,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         },
         productTitle: [
           item?.productVariants?.[0]?.name
-            ? item?.productVariants?.[0]?.name
+            ?  <TexWithTruncate  title={item?.productVariants?.[0]?.name} truncateValue={20} /> 
             : '-',
           item?.productVariants?.[0]?.promotions &&
           !isEmpty(item?.productVariants?.[0]?.promotions) ? (
