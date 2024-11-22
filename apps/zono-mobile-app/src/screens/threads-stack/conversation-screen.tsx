@@ -252,10 +252,16 @@ export const ConversationScreen: React.FC<
     }
   }, [channel]);
 
+  useEffect(() => {
+    return () => {
+      onGoBack();
+    };
+  }, []);
+
   return (
     <>
       <Conversation
-        onGoBack={onGoBack}
+        onGoBack={() => navigation.canGoBack() && navigation.goBack()}
         onOpenDetails={() => {
           dispatch(closeChatActionDrawer());
           navigation.navigate(ZONOAPPROUTES.THREAD_DETAILS);

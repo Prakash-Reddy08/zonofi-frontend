@@ -1,13 +1,13 @@
 import React from 'react';
 import { View, Image, TouchableOpacity } from 'react-native';
 import { CampaignItem } from '@zonofi/seller-rtk-store';
-import { ACTUAL_WIDTH, Strings } from '../../constants';
-import { colors, globalStyles } from '../../styles';
-import Icon from 'react-native-easy-icon';
+import moment from 'moment';
+import { isEmpty } from 'lodash';
 import { SVGS } from '../../assets';
 import { Text } from '../../common';
-import { isEmpty } from 'lodash';
-import moment from 'moment';
+import Icon from 'react-native-easy-icon';
+import { colors, globalStyles } from '../../styles';
+import { ACTUAL_WIDTH, Strings } from '../../constants';
 
 interface CampaignItemProps {
   item: CampaignItem;
@@ -34,9 +34,9 @@ export const CampaignItemView: React.FC<CampaignItemProps> = ({
       ]}
     >
       <View style={[globalStyles.flexRow]}>
-        {!isEmpty(item?.assets) && item?.assets?.[0]?.preview ? (
+        {!isEmpty(item?.assets) && item?.assets?.[0]?.source ? (
           <Image
-            source={{ uri: item?.assets?.[0].preview }}
+            source={{ uri: item?.assets?.[0].source }}
             style={[globalStyles.campaignImage]}
             resizeMode="cover"
           />

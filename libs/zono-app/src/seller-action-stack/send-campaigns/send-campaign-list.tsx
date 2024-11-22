@@ -16,8 +16,8 @@ import { ListShimmerLoader } from '../../common';
 import { colors, globalStyles } from '../../styles';
 import { CampaignItemView } from './campaign-item-view';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../../constants';
-import { CampaignListEmptyComponent } from './campaign-list-empty-component';
 import { useFocusEffect } from '@react-navigation/native';
+import { CampaignListEmptyComponent } from './campaign-list-empty-component';
 
 interface SendCampaignListProps {
   onCreateCampaign: () => void;
@@ -59,7 +59,7 @@ export const SendCampaignList: React.FC<SendCampaignListProps> = (props) => {
           status: [],
         },
       });
-    }, [pageNo])
+    }, [workspaceId, pageNo])
   );
 
   useEffect(() => {

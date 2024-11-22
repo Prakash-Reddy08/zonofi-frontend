@@ -105,7 +105,6 @@ export const useCreateCampaign = ({ campaignId }: useCreateCampaignProps) => {
   // Fetch Campaign Details
   useEffect(() => {
     if (!campaignId) return;
-
     setEditCampaignLoader(true);
     getCampaignDetails({
       workspaceId,
@@ -308,8 +307,6 @@ export const useCreateCampaign = ({ campaignId }: useCreateCampaignProps) => {
       body: formData,
       sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
     }).finally(() => {
-      dispatch(removeSelectedIds());
-      dispatch(updateCampaignsProductData([]));
       // @ts-ignore
       navigation.navigate(ZONOAPPROUTES.CONVERSATION_SCREEN);
     });
@@ -341,7 +338,8 @@ export const useCreateCampaign = ({ campaignId }: useCreateCampaignProps) => {
             type: ErrorVariants.SUCCESS,
           })
         );
-        handleGoBack();
+        //@ts-ignore
+        navigation.navigate(ZONOAPPROUTES.SEND_CAMPAIGN_LIST_SCREEN);
       })
       .catch((err) => {
         showErrorToast();
