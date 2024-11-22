@@ -92,14 +92,18 @@ export interface CampaignItem {
   updatedDate: string;
   code: string;
   name: string;
-  customers: customer[];
+  customers?: customer[];
   description: string;
-  channelId: number;
-  productVariants: getProductsDetailsResponse[];
-  productVariantAttribute: ProductVariantAttribute;
+  channelId?: number;
+  productVariants?: getProductsDetailsResponse[];
+  productVariantAttribute?: ProductVariantAttribute;
   assets: campaginAsset[];
   metric: metric;
   status: PublishStatus;
+  customersCount: number;
+  productVariantsCount: number;
+  publishedDate: string;
+  type: string;
 }
 
 interface customer {
@@ -124,7 +128,7 @@ export interface CampaignListRequest {
   sellerWorkspaceId: string;
   body: {
     status: string[];
-  },
+  };
   params?: {
     pageNo?: number;
     pageSize?: number;
@@ -276,21 +280,25 @@ export interface CampaignDetails {
   type: string;
   productView: string;
   source: string;
-  campaignFunnel: {
-    deliveredCount: FunnelCount;
-    sentCount: FunnelCount;
-    engagedCount: FunnelCount;
-    orderedCount: FunnelCount;
-    seenCount: FunnelCount;
-    MESSAGE_DELIVERED: FunnelCount;
-    MESSAGE_SENT: FunnelCount;
-    MESSAGE_SEEN: FunnelCount;
-    MESSAGE_ENGAGED: FunnelCount;
-  };
-  returnOnInvestments: {
-    campaignBudget: number;
-    totalReturn: number;
-  };
+  campaignFunnel: CampaignFunnelDetails;
+  returnOnInvestments: ReturnOnInvestmentsDetails;
+}
+
+export interface CampaignFunnelDetails {
+  deliveredCount: FunnelCount;
+  sentCount: FunnelCount;
+  engagedCount: FunnelCount;
+  orderedCount: FunnelCount;
+  seenCount: FunnelCount;
+  MESSAGE_DELIVERED: FunnelCount;
+  MESSAGE_SENT: FunnelCount;
+  MESSAGE_SEEN: FunnelCount;
+  MESSAGE_ENGAGED: FunnelCount;
+}
+
+export interface ReturnOnInvestmentsDetails {
+  campaignBudget: number;
+  totalReturn: number;
 }
 
 interface MetricDataItem {
@@ -583,15 +591,12 @@ export interface CampaignFiltersRequest {
   pageSize: number;
 }
 
-
-export interface PublishCampaignResponse {
-
-}
+export interface PublishCampaignResponse {}
 export interface PublishCampaignRequest {
   workspaceId: string;
   sellerWorkspaceId: string;
   body: {
     campaignId: string;
     sendAll: boolean;
-  }
+  };
 }
