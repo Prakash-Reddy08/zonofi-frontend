@@ -166,7 +166,7 @@ export const RecentInvoicesReport: React.FC<RecentInvoicesReport> = ({
           <button
             onClick={() =>
               navigate(
-                `/admin/invoices/details?id=${item?.invoiceId}&inviteId=${item.inviteid}`
+                `/admin/invoices/details?id=${item?.invoiceId}&inviteId=${item.customerId}`
               )
             }
             type="button"
