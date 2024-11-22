@@ -39,6 +39,10 @@ export const useCatalogueScreen = () => {
     code: null,
     message: null,
   });
+  const [showToastError, setShowToastError] = useState({
+    show: false,
+    message: '',
+  });
   const [listData, setListData] = useState<CatalogListData[]>([]);
   const [orderSummary, setOrderSummary] = useState<CatalogueOrderSummary>({
     poFileId: undefined,
@@ -52,6 +56,8 @@ export const useCatalogueScreen = () => {
   const [selectedCategories, setSelectedCategories] = useState<
     CategoryFilterItem[]
   >([]);
+  const [searchKey, setSearchKey] = useState('');
+  const [showSearchBar, setShowSearchBar] = useState(false);
 
   const [getConfigAPI, getConfigAPIResponse] = useLazyGetConfigDetailsQuery();
   const [getCampaignDetails, getCampaignDetailsResponse] =
@@ -146,6 +152,33 @@ export const useCatalogueScreen = () => {
           {
             quantity: '0',
             productVariantId: lineInOrder?.productVariantId,
+          },
+        ],
+        orderId: lineInOrder?.orderId?.toString(),
+      },
+    });
+  };
+
+  const onChangeQuantity = (lineInOrder: LineInOrder, newQty: number) => {
+    if (newQty === lineInOrder?.quantity) {
+      return;
+    }
+
+    let operator = 'add';
+
+    if (newQty < lineInOrder?.quantity) {
+      operator = 'minus';
+    }
+
+    editOrder({
+      workspaceId: workspaceId,
+      body: {
+        customerId,
+        lines: [
+          {
+            quantity: newQty?.toString(),
+            productVariantId: lineInOrder?.productVariantId,
+            ...(newQty !== 0 && { operator: operator }),
           },
         ],
         orderId: lineInOrder?.orderId?.toString(),
@@ -291,13 +324,16 @@ export const useCatalogueScreen = () => {
           pageSize: 20,
         },
         body: {
+          ...(searchKey?.length !== 0 ? { searchKey: searchKey } : {}),
           sortDirection: 'ASC',
           includeCategoryCodesList: true,
-          categoryCodes: selectedCategories?.map((i) => i?.categoryCode),
+          ...(searchKey?.length === 0
+            ? { categoryCodes: selectedCategories?.map((i) => i?.categoryCode) }
+            : {}),
         },
       });
     }
-  }, [isCatalogue, pageNo, selectedCategories]);
+  }, [isCatalogue, pageNo, selectedCategories, searchKey]);
 
   useEffect(() => {
     if (addToCartAPIResponse?.isSuccess) {
@@ -340,6 +376,11 @@ export const useCatalogueScreen = () => {
             }
             return product;
           });
+        });
+      } else {
+        setShowToastError({
+          show: true,
+          message: 'Error: Something went wrong!',
         });
       }
     }
@@ -452,7 +493,6 @@ export const useCatalogueScreen = () => {
 
   useEffect(() => {
     if (listProductsAPIResponse?.isSuccess) {
-      setCategories(listProductsAPIResponse?.data?.categoryCodes);
       const productsToAdd: CatalogListData[] =
         listProductsAPIResponse?.data?.products?.map((item) => {
           const product = item?.productVariants?.[0];
@@ -480,6 +520,27 @@ export const useCatalogueScreen = () => {
             productImage: product?.assets?.[0]?.redirectUrl || '',
           };
         });
+
+      getCartAPI({
+        workspaceId,
+        body: {
+          customerId,
+          includeActiveOrders: true,
+          includeSummary: false,
+        },
+      });
+      if (searchKey?.length !== 0) {
+        setListData((prevState) => {
+          return [...productsToAdd];
+        });
+        return;
+      }
+      if (
+        listProductsAPIResponse?.data?.categoryCodes?.length >
+        categories?.length
+      ) {
+        setCategories(listProductsAPIResponse?.data?.categoryCodes);
+      }
       if (selectedCategories?.length === 0) {
         setListData((prevState) => {
           return [...prevState, ...productsToAdd];
@@ -489,14 +550,6 @@ export const useCatalogueScreen = () => {
           return [...productsToAdd];
         });
       }
-      getCartAPI({
-        workspaceId,
-        body: {
-          customerId,
-          includeActiveOrders: true,
-          includeSummary: false,
-        },
-      });
     } else if (listProductsAPIResponse?.isError) {
       console.log('error: ', listProductsAPIResponse?.error);
       if (listProductsAPIResponse?.error) {
@@ -581,6 +634,42 @@ export const useCatalogueScreen = () => {
     });
   }, []);
 
+  useEffect(() => {
+    if (editOrderResponse?.isLoading) {
+      const pvid =
+        editOrderResponse?.originalArgs?.body?.lines?.[0]?.productVariantId;
+      if (pvid) {
+        setListData((prevState) => {
+          return prevState?.map((i) => {
+            if (i?.productVariantId === pvid) {
+              return {
+                ...i,
+                updatingQty: true,
+              };
+            }
+            return i;
+          });
+        });
+      }
+    } else {
+      setListData((prevState) => {
+        return prevState?.map((i) => {
+          return {
+            ...i,
+            updatingQty: false,
+          };
+        });
+      });
+    }
+  }, [editOrderResponse]);
+
+  useEffect(() => {
+    if (searchKey?.length !== 0) {
+      setSelectedCategories([]);
+      setPageNo(1);
+    }
+  }, [searchKey]);
+
   return {
     pageNo,
     btnDisabled,
@@ -598,6 +687,7 @@ export const useCatalogueScreen = () => {
     onDecrement,
     onAddToCart,
     onDelete,
+    onChangeQuantity,
     onClickCategory,
     getCampaignDetailsResponse,
     addToCartAPIResponse,
@@ -609,5 +699,11 @@ export const useCatalogueScreen = () => {
     buttonText,
     showPrice,
     showImage,
+    showToastError,
+    setShowToastError,
+    searchKey,
+    setSearchKey,
+    showSearchBar,
+    setShowSearchBar,
   };
 };

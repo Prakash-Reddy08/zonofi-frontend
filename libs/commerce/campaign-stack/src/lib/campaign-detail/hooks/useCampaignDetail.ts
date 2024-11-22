@@ -9,6 +9,7 @@ import {
   CampaignActionType,
   useCreateCampaignMutation,
   getWorkspaceId,
+  usePublishCampaignMutation,
 } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS } from '@zonofi/shared';
 import _ from 'lodash';
@@ -45,6 +46,8 @@ export const useCampaignDetail = ({
     description: '',
     onClick: () => {},
   });
+  const [publishCampaign, publishCampaignResponse] =
+    usePublishCampaignMutation();
 
   const tabs = [
     {
@@ -84,6 +87,12 @@ export const useCampaignDetail = ({
   }, [createCampaignResponse, openCampaignDrawer, removalSuccess]);
 
   useEffect(() => {
+    if (publishCampaignResponse?.isSuccess) {
+      setSuccessModal(true);
+    }
+  }, [publishCampaignResponse]);
+
+  useEffect(() => {
     getCampaignDetails();
   }, []);
 
@@ -91,36 +100,44 @@ export const useCampaignDetail = ({
 
   const onClickPublish = async (
     publishedNow: boolean,
-    customerIds?: string[],
-    id?: string
+    customerIds?: string[]
   ) => {
-    const formData = new FormData();
-    const campaignData = getCampaignDetailsResponse?.data?.data;
-    //@ts-ignore
-    formData.append('sendNow', publishedNow);
-    formData.append('name', campaignData?.campaignName ?? '');
-    formData.append('description', campaignData?.description ?? '');
-
-    if (campaignData?.type) {
-      formData.append('type', campaignData?.type ?? '');
-    }
-    if (campaignData?.productView) {
-      formData.append('imagePreview', campaignData?.productView ?? '');
-    }
-
     if (customerIds && !_.isEmpty(customerIds)) {
+      const formData = new FormData();
+      const campaignData = getCampaignDetailsResponse?.data?.data;
+      //@ts-ignore
+      formData.append('sendNow', publishedNow);
+      formData.append('name', campaignData?.campaignName ?? '');
+      formData.append('description', campaignData?.description ?? '');
+
+      if (campaignData?.type) {
+        formData.append('type', campaignData?.type ?? '');
+      }
+      if (campaignData?.productView) {
+        formData.append('imagePreview', campaignData?.productView ?? '');
+      }
+
       customerIds?.forEach((id) => {
         formData.append('customerIds[]', id);
       });
+
+      formData.append('id', campaignId);
+
+      await createCampaign({
+        workspaceId: workspace.id,
+        sellerWorkspaceId: workspace.id,
+        body: formData,
+      });
+    } else {
+      publishCampaign({
+        workspaceId,
+        sellerWorkspaceId: workspaceId,
+        body: {
+          campaignId,
+          sendAll: true,
+        },
+      });
     }
-
-    formData.append('id', campaignId);
-
-    await createCampaign({
-      workspaceId: workspace.id,
-      sellerWorkspaceId: workspace.id,
-      body: formData,
-    });
   };
 
   const campaignDetails = {

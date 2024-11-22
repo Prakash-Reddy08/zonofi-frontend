@@ -922,6 +922,7 @@
   "GET_QUOTATION": "Get Quotation",
   "PRODUCTS_CAMPAIGN": "PRODUCTS IN CAMPAIGN",
   "ADD_PRODUCTS": "Add Products",
+  "ADD_PRODUCT": "Add Product",
   "LICENSE_NUMBER": "License Number",
   "LICENSE_DATE": "License Expiry Date",
   "ASSIGN_CFA_DIVISION": "ASSIGN CFA / DIVISION",
@@ -1058,7 +1059,22 @@
   "SELECT_CATEGORY": "Select Category",
   "OTHER_DETAILS_OPTIONAL": "Other details (optional)",
   "MAIN": "Main",
-  "PRODUCT_IMAGES":"PRODUCT IMAGES",
-  "HEAD_DIVISION_DIV":"Head Division (Division)"
-
+  "PRODUCT_IMAGES": "PRODUCT IMAGES",
+  "HEAD_DIVISION_DIV": "Head Division (Division)",
+  "CAMPAIGNS": "Campaigns",
+  "CREATE_NEW": "Create New",
+  "READ_MORE": "Read More",
+  "READ_LESS": "Read Less",
+  "PUBLISH_CAMPAIGN": "Publish Campaign",
+  "NOT_PUBLISHED": "Not Published",
+  "PUBLISHED": "Published",
+  "PUBLISHED_CAMPAIGN": "PUBLISHED CAMPAIGN",
+  "IMPRESSION": "Impression",
+  "ENGAGED": "Engaged",
+  "METRICS": "METRICS",
+  "CAMPAIGN_FUNNEL": "Campaign Funnel",
+  "TARGETED_CUSTOMERS": "Targeted Customers",
+  "RETURN_ON_INVEST": "Return on Investments (ROI)",
+  "CAMPAIGN_BUDGET": "Campaign Budget",
+  "TOTAL_RETURN": "Total Returns"
 }

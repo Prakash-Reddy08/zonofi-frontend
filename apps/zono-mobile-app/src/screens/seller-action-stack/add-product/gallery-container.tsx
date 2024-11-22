@@ -37,7 +37,10 @@ export const GalleryContainer: React.FC<GalleryContainerProps> = ({
     <FlashList
       horizontal
       showsHorizontalScrollIndicator={false}
-      contentContainerStyle={{}}
+      contentContainerStyle={{
+        paddingHorizontal: 16,
+        paddingVertical: 16,
+      }}
       data={photos}
       renderItem={renderItem}
       estimatedItemSize={40}

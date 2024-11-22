@@ -1,6 +1,7 @@
 import React, { useContext } from 'react';
 import './campaign-screen.scss';
 import {
+  AppliedSiftFilterView,
   AppliedSmartFilterView,
   CustomHeader,
 } from '@zonofi/seller-design-system';
@@ -22,6 +23,10 @@ import {
   ListInputItemOptions,
   CampaignActionType,
   PublishStatus,
+  SiftScreenEnum,
+  updateEpochTimeWithScreen,
+  dispatch,
+  EpochScreenType,
 } from '@zonofi/seller-rtk-store';
 export const CampaignScreen: React.FC<{}> = () => {
   const { theme } = useContext(ThemeContext);
@@ -35,7 +40,6 @@ export const CampaignScreen: React.FC<{}> = () => {
     pageSize,
     openCalender,
     dateSelectionRange,
-    setDateSelectionRange,
     setOpenCalender,
     getColor,
     setPageNo,
@@ -79,11 +83,18 @@ export const CampaignScreen: React.FC<{}> = () => {
               }}
             />
             <GetString
-              text={`Created on ${moment(item?.createdDate).format(
-                'DD MMM YYYY'
-              )}  | ${item?.customers?.length || 0} Customers  |  ${
-                item?.productVariants?.length || 0
-              } Products`}
+              text={
+                moment(item?.updatedDate).isSame(moment(item?.createdDate))
+                  ? `Created on ${moment(item?.createdDate).format(
+                      'DD MMM YYYY'
+                    )}`
+                  : `Updated on ${moment(item?.updatedDate).format(
+                      'DD MMM YYYY'
+                    )}` +
+                    `  | ${item?.customersCount || 0} Customers  |  ${
+                      item?.productVariantsCount || 0
+                    } Products`
+              }
               fontSize="12px"
               fontColor="#8C8C8C"
               style={{ whiteSpace: 'nowrap' }}
@@ -91,7 +102,7 @@ export const CampaignScreen: React.FC<{}> = () => {
           </div>
         </div>
       ),
-      target: item?.customers?.length || '-',
+      target: item?.customersCount || '-',
       sent: item?.metric.sent || '-',
       impressions: item?.metric?.impressions || '-',
       engaged: item?.metric?.engaged || '-',
@@ -173,9 +184,6 @@ export const CampaignScreen: React.FC<{}> = () => {
             'pagination',
           ]}
           heading={{ text: 'Campaigns' }}
-          filter={{
-            listInputItemOptions: [ListInputItemOptions.campaignStatus],
-          }}
           pagination={{
             startRecord: campaignListResponse?.data?.startRecord || 0,
             endRecord: campaignListResponse?.data?.endRecord || 0,
@@ -194,16 +202,29 @@ export const CampaignScreen: React.FC<{}> = () => {
           }}
           calendar={{
             dateSelectionRange: dateSelectionRange,
-            setDateSelectionRange: setDateSelectionRange,
+            setDateSelectionRange: (val) => {
+              dispatch(
+                updateEpochTimeWithScreen({
+                  startDate: val?.startDate,
+                  endDate: val?.endDate,
+                  screen: EpochScreenType.CAMPAIGN_LIST,
+                })
+              );
+            },
             open: openCalender,
             setOpen: setOpenCalender,
           }}
+          // Please Use Sift Filter
+          filter={{}}
+          SiftScreenType={SiftScreenEnum.CAMPAIGN_LIST_SCREEN}
           extraJSXElements={[<CreateCampaign />]}
         />
-        <AppliedSmartFilterView />
+        {/* <AppliedSmartFilterView /> */}
+        <AppliedSiftFilterView
+          epochScreenType={EpochScreenType.CAMPAIGN_LIST}
+        />
         <div className="campaign-screen-table-wrapper">
-          {campaignListResponse.isLoading ||
-          campaignListResponse?.isFetching ? (
+          {campaignListResponse.isLoading ? (
             <div style={{ flex: 1, display: 'flex' }}>
               <TableSkeleton columnCount={5} />
             </div>

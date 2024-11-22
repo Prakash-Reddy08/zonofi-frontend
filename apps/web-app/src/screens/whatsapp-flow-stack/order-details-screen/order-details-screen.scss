@@ -1,0 +1,40 @@
+.order-add-more-qty-btn {
+  display: flex;
+  border: 1px solid #000;
+  background-color: #000;
+  color: #fff;
+  height: 32px;
+  width: 96px;
+  border-radius: 20px;
+  text-align: center;
+  line-height: 22px;
+  font-size: 14px;
+  font-weight: 600;
+  justify-content: space-around;
+  align-items: center;
+}
+
+.order-add-more-add-to-cart-input {
+  min-width: 10px;
+  max-width: 35px;
+  text-align: center;
+  border: 0;
+  background-color: inherit;
+  color: #fff;
+}
+
+.order-add-more-add-to-cart {
+  border: 1px solid #000;
+  height: 32px;
+  width: 96px;
+  border-radius: 20px;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 600;
+  box-shadow: 0px 2px 0px #333;
+  margin: 0 0 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+

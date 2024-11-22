@@ -298,11 +298,22 @@ import MediaCamera from './media_camera.svg';
 import MediaFile from './media_file.svg';
 import MediaVideo from './media_video.svg';
 import UploadImage from './upload-image.svg';
+import UploadImagePlus from './add_image.svg';
 import DeleteM from './delete-m.svg';
 import ReplaceM from './replace-m.svg';
 import Right from './right.svg';
+import Ordered from './ordered.svg';
+import Engaged from './engaged.svg';
+import Impression from './impression.svg';
+import SmallTick from './small-tick.svg';
+import ZoapsCoin from './zops-coin.svg';
 
 export const SVGS = {
+  ZoapsCoin: ZoapsCoin,
+  SmallTick: SmallTick,
+  Engaged: Engaged,
+  Ordered: Ordered,
+  Impression: Impression,
   UploadImage: UploadImage,
   MoneyBag: MoneyBag,
   IconCash: IconCash,
@@ -612,5 +623,6 @@ export const SVGS = {
   MediaCamera,
   MediaFile,
   MediaVideo,
-  Right
+  Right,
+  UploadImagePlus,
 };

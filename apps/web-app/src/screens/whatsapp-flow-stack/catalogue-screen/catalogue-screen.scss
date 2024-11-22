@@ -8,15 +8,13 @@
   top: 0;
   z-index: 9;
   width: 100%;
-  height: 64px;
   background: #fff;
   border-bottom: 1px solid #ddd;
   color: #fff;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 0 14px;
-  margin: 0;
+  padding: 14px;
   box-sizing: border-box;
 
   .head_name {
@@ -54,8 +52,7 @@
     text-align: center;
     line-height: 40px;
   }
-  .right_sec .search {
-    margin-right: 10px;
+  .right_sec .search_img {
   }
   .right_sec .cart {
     position: relative;
@@ -127,10 +124,12 @@
   gap: 5px;
   justify-content: center;
   align-items: center;
+  font-size: 14px;
+  line-height: 2px;
 }
 .catalogue_footer_sec_list .right .right_arrow {
   rotate: 180deg;
-  width: 10px;
+  width: 8px;
 }
 .order_item_cat {
   padding: 0;
@@ -208,4 +207,40 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
+}
+
+.catalogue_toast_error {
+  padding: 12px;
+  margin: 10px 15px;
+  background-color: #dd360c;
+  border-radius: 7px;
+  color: #fff;
+  display: flex;
+  justify-content: space-between;
+
+  span {
+    font-size: 13px;
+  }
+}
+
+.catalogue_search_container {
+  padding: 14px;
+  background-color: #fff;
+  border-bottom: 1px solid #ddd;
+}
+
+.catalogue_search_bar {
+  display: flex;
+  align-items: center;
+  border-radius: 6px;
+  border: 1px solid #d9d9d9;
+  padding: 0 7px;
+}
+
+.catalogue_search_input {
+  border: 0;
+  flex: 1;
+  font-size: 14px;
+  padding: 11px 8px;
+  border-radius: 6px;
 }

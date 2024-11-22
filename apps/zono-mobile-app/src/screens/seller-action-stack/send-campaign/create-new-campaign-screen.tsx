@@ -1,26 +1,29 @@
 import { useRef } from 'react';
-import { ScrollView, View } from 'react-native';
+import { View } from 'react-native';
 import {
-  ACTUAL_WIDTH,
+  colors,
   Strings,
   TopHeader,
-  colors,
   globalStyles,
+  ACTUAL_WIDTH,
+  useCreateCampaign,
+  CreateCampaignType,
+  CampaignButtonGroup,
+  CampaignProductModal,
   CreateCampaignDetails,
   CreateCompaignProducts,
-  CreateCampaignType,
-  CampaignProductModal,
-  CampaignButtonGroup,
-  useCreateCampaign,
 } from '@zonofi/zono-app';
 import {
   dispatch,
+  getUserData,
+  useAppSelector,
   removeSelectedIds,
+  getCampaignsProduct,
   updateCampaignsProductData,
 } from '@zonofi/seller-rtk-store';
 import { isEmpty } from 'lodash';
-import { SellerActionStackNavProps } from '../../../navigation';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import { SellerActionStackNavProps } from '../../../navigation';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 
 export const CreateNewCampaignScreen: React.FC<
@@ -29,17 +32,17 @@ export const CreateNewCampaignScreen: React.FC<
   const campaignId = route?.params?.id ?? '';
   const addProductModalRef = useRef<BottomSheetModal>(null);
   const scrollViewRef = useRef<KeyboardAwareScrollView>(null);
+  const campaignProducts = useAppSelector(getCampaignsProduct);
+  const userDetails = useAppSelector(getUserData);
 
   const {
     channel,
-    useDetails,
-    campaignProducts,
     handleGoBack,
     inputs,
     setInputs,
     onUploadImagePress,
     mediafile,
-    setMediafile,
+    onRemoveFile,
     editCampaignLoader,
     campaignTypeData,
     onCampaignTypePress,
@@ -54,65 +57,62 @@ export const CreateNewCampaignScreen: React.FC<
   });
 
   const { channelName, isLockedCustomer } = channel || {};
-  const { firstName } = useDetails || {};
+  const { firstName } = userDetails || {};
 
   return (
     <>
-      <ScrollView
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={[globalStyles.pB80]}
-        keyboardShouldPersistTaps="handled"
+      <View
+        style={[
+          globalStyles.flex1,
+          globalStyles.pB80,
+          { backgroundColor: colors['lightTheme'].cloudedPearl },
+        ]}
       >
-        <View
-          style={[
-            globalStyles.flex1,
-            globalStyles.mB12,
-            { backgroundColor: colors['lightTheme'].cloudedPearl },
-          ]}
+        <TopHeader
+          headerText={
+            isEmpty(campaignId) ? Strings.CREATE_CAMPAIGN : 'Edit Campaign'
+          }
+          onGoBack={handleGoBack}
+          subHeaderText={`${Strings.THREADS} / ${channelName}`}
+          subHeaderTextWidth={ACTUAL_WIDTH * 0.8}
+          truncateText={false}
+        />
+        <KeyboardAwareScrollView
+          ref={scrollViewRef}
+          keyboardShouldPersistTaps={'handled'}
+          enableOnAndroid={true}
+          showsVerticalScrollIndicator={false}
+          extraScrollHeight={150}
+          enableAutomaticScroll={true}
         >
-          <TopHeader
-            headerText={Strings.CREATE_CAMPAIGN}
-            onGoBack={handleGoBack}
-            subHeaderText={`${Strings.THREADS} / ${channelName}`}
-            subHeaderTextWidth={ACTUAL_WIDTH * 0.8}
-            truncateText={false}
-          />
-          <KeyboardAwareScrollView
-            ref={scrollViewRef}
-            keyboardShouldPersistTaps={'handled'}
-            enableOnAndroid={true}
-            showsVerticalScrollIndicator={false}
-            extraScrollHeight={200}
-            enableAutomaticScroll={true}
-          >
-            <View style={[globalStyles.p16]}>
-              {/* CAMPAIGN_DETAILS */}
-              <CreateCampaignDetails
-                userName={firstName}
-                inputs={inputs}
-                setInputs={setInputs}
-                onUploadImage={onUploadImagePress}
-                mediafile={mediafile}
-                onRemoveFile={() => setMediafile(null)}
-                showLoader={editCampaignLoader}
-                needCross={!isEmpty(campaignId)}
-              />
+          <View style={[globalStyles.p16]}>
+            {/* CAMPAIGN_DETAILS */}
+            <CreateCampaignDetails
+              userName={firstName}
+              inputs={inputs}
+              setInputs={setInputs}
+              onUploadImage={onUploadImagePress}
+              mediafile={mediafile}
+              onRemoveFile={onRemoveFile}
+              showLoader={editCampaignLoader}
+              needCross={isEmpty(campaignId)}
+              isNewCampaign={isEmpty(campaignId)}
+            />
 
-              {/* CAMPAIGN TYPE */}
-              <CreateCampaignType
-                campaignTypeData={campaignTypeData}
-                onCampaignTypePress={onCampaignTypePress}
-              />
+            {/* CAMPAIGN TYPE */}
+            <CreateCampaignType
+              campaignTypeData={campaignTypeData}
+              onCampaignTypePress={onCampaignTypePress}
+            />
 
-              {/* PRODUCTS IN CAMPAIGN */}
-              <CreateCompaignProducts
-                onAddProducts={() => addProductModalRef.current?.present()}
-                showBottomSpace={false}
-              />
-            </View>
-          </KeyboardAwareScrollView>
-        </View>
-      </ScrollView>
+            {/* PRODUCTS IN CAMPAIGN */}
+            <CreateCompaignProducts
+              onAddProducts={() => addProductModalRef.current?.present()}
+              showBottomSpace={false}
+            />
+          </View>
+        </KeyboardAwareScrollView>
+      </View>
       <CampaignButtonGroup
         isNewCampaign={isEmpty(campaignId)}
         onCreateNewCampaign={

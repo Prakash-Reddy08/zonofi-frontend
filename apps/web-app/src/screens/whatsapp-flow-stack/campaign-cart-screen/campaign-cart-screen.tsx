@@ -21,9 +21,7 @@ import {
 import { Dimensions, StyleSheet } from 'react-native';
 import '../whatsapp-flow.scss';
 import { isEmpty } from 'lodash';
-import { ToastComponent } from '@zonofi/zono-money-design-system';
 import { getConfigValue } from '@zonofi/common';
-import OrderEditScreenLayout from './../order-details-screen/order-edit-screen-layout';
 
 export const CampaignCartScreen: React.FC = () => {
   const { theme } = useContext(ThemeContext);
@@ -292,7 +290,7 @@ export const CampaignCartScreen: React.FC = () => {
     onSearchHandler(searchKey);
   }, [searchKey]);
 
-  return null
+  return null;
 
   // return (
   //   <>

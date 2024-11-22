@@ -3,6 +3,7 @@ export enum ListInputItemOptions {
   dispatchStatus = 'Dispatch Status',
   tags = 'Tags',
   customers = 'Customers',
+  campaignCustomers = ' Customers',
   status = 'status',
   priceListStatus = 'Status  ',
   routes = 'Routes',
@@ -182,7 +183,8 @@ export enum EpochScreenType {
   ORDERLIST = 'ORDER LIST',
   INVOICELIST = 'INVOICE LIST',
   SALES_TEAM_ACTIVITY = 'SALES TEAM ACTIVITY',
-  CAMPAIGN_DETAIL = 'CAMPAIGN DETAIL'
+  CAMPAIGN_DETAIL = 'CAMPAIGN DETAIL',
+  CAMPAIGN_LIST = 'CAMPAIGN_LIST'
 }
 
 export interface Epoch {
@@ -202,7 +204,7 @@ export enum SiftScreenEnum {
   PAYMENTS_REPORT = 'PAYMENTS_REPORT',
   SUPPLY_TRACKER = 'SUPPLY_TRACKER',
   SALES_LEADERBOARD_REPORT = 'SALES_LEADERBOARD_REPORT',
-
+  CAMPAIGN_LIST_SCREEN = 'CAMPAIGN_LIST_SCREEN',
 }
 
 type SiftScreenValueType = {

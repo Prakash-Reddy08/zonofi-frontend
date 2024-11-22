@@ -69,7 +69,7 @@ export interface CommsState {
   zoai: Record<string, ChannelDetails>;
   commonThreads: ChannelThread[];
   recentThreadSearchList: RecentThreadSearcList[];
-  customersIssueThreadsMap: Record<string, Set<string>>;
+  customersIssueThreadsMap: Record<string, Array<string>>;
 }
 
 export const initialCommsState: CommsState = {
@@ -259,10 +259,12 @@ export const commsSlice = createSlice({
           targetState[cId] = updatedData as ChannelDetails;
 
         if (type === ChannelTypeEnum.ISSUETHREAD && customerId) {
-          if (!state.customersIssueThreadsMap[customerId]) {
-            state.customersIssueThreadsMap[customerId] = new Set<string>();
-          }
-          state.customersIssueThreadsMap[customerId].add(cId);
+          const existingThreads =
+            state.customersIssueThreadsMap[customerId] || [];
+          const uniqueThreads = new Set(existingThreads);
+          uniqueThreads.add(cId);
+          state.customersIssueThreadsMap[customerId] =
+            Array.from(uniqueThreads);
         }
       }
     },

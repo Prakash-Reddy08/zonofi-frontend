@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, FlatList, View } from 'react-native';
 import {
   CampaignItem,
@@ -8,38 +8,32 @@ import {
   removeSelectedIds,
   updateCampaignsProductData,
   useAppSelector,
-  useLazyGetAllCampaignsQuery,
+  useGetAllCampaignsMutation,
 } from '@zonofi/seller-rtk-store';
 import { isEmpty } from 'lodash';
 import { usePagination } from '../../helpers';
-import { GradientButton, ListShimmerLoader } from '../../common';
-import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
-import { CampaignItemView } from './campaign-item-view';
+import { ListShimmerLoader } from '../../common';
 import { colors, globalStyles } from '../../styles';
+import { CampaignItemView } from './campaign-item-view';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../../constants';
+import { useFocusEffect } from '@react-navigation/native';
 import { CampaignListEmptyComponent } from './campaign-list-empty-component';
 
 interface SendCampaignListProps {
   onCreateCampaign: () => void;
   onCampaignItemPress: (item: CampaignItem) => void;
-  onCreateNewCampaign: () => void;
 }
 
 export const SendCampaignList: React.FC<SendCampaignListProps> = (props) => {
-  const {
-    onCreateCampaign = () => {},
-    onCampaignItemPress = () => {},
-    onCreateNewCampaign = () => {},
-  } = props;
+  const { onCreateCampaign = () => {}, onCampaignItemPress = () => {} } = props;
 
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const workspaceId = useAppSelector(getWorkspaceId);
 
   const { paginate, config, pageNo, nextPage, resetPageNo } = usePagination();
-  const [fetchCampaigns, campaignsResponse] = useLazyGetAllCampaignsQuery();
+  const [fetchCampaigns, campaignsResponse] = useGetAllCampaignsMutation();
 
   const [campaignData, setCampaignData] = useState<CampaignItem[]>([]);
-  const [lastPageNo, setLastPageNo] = useState<number | undefined>(undefined);
-  const [isFetchingPage, setIsFetchingPage] = useState<boolean>(false);
 
   useEffect(() => {
     resetPageNo();
@@ -49,9 +43,8 @@ export const SendCampaignList: React.FC<SendCampaignListProps> = (props) => {
     };
   }, []);
 
-  useEffect(() => {
-    if (pageNo !== lastPageNo && !isFetchingPage) {
-      setIsFetchingPage(true);
+  useFocusEffect(
+    useCallback(() => {
       fetchCampaigns({
         workspaceId,
         sellerWorkspaceId:
@@ -62,9 +55,12 @@ export const SendCampaignList: React.FC<SendCampaignListProps> = (props) => {
           sort: 'createdDate',
           order: 'DESC',
         },
-      }).then(() => setIsFetchingPage(false));
-    }
-  }, [pageNo]);
+        body: {
+          status: [],
+        },
+      });
+    }, [workspaceId, pageNo])
+  );
 
   useEffect(() => {
     paginate(campaignsResponse, campaignsResponse.data?.data, () => {});
@@ -74,26 +70,20 @@ export const SendCampaignList: React.FC<SendCampaignListProps> = (props) => {
     if (
       !config.loading &&
       !config.paginatedLoading &&
-      !campaignsResponse.isFetching &&
       campaignsResponse?.data?.data
     ) {
-      const currentPageNo = campaignsResponse?.originalArgs?.params?.pageNo;
-
       setCampaignData((prevData) => {
-        if (currentPageNo === 1) {
+        if (pageNo === 1) {
           return campaignsResponse.data?.data ?? [];
-        } else if (currentPageNo !== lastPageNo) {
-          return [...prevData, ...(campaignsResponse.data?.data ?? [])];
         } else {
-          return prevData;
+          return [...prevData, ...(campaignsResponse.data?.data ?? [])];
         }
       });
-      setLastPageNo(currentPageNo);
     }
   }, [campaignsResponse, config]);
 
   const handleEndReached = () => {
-    if (!isEmpty(campaignsResponse.data?.data) && !isFetchingPage) {
+    if (!isEmpty(campaignsResponse.data?.data)) {
       nextPage();
     }
   };
@@ -122,7 +112,7 @@ export const SendCampaignList: React.FC<SendCampaignListProps> = (props) => {
         keyExtractor={(_, index) => `${index}`}
         contentContainerStyle={[
           globalStyles.pT16,
-          globalStyles.pB100,
+          globalStyles.pB50,
           campaignData.length === 0 && { flexGrow: 1 },
         ]}
         showsVerticalScrollIndicator={false}
@@ -140,27 +130,6 @@ export const SendCampaignList: React.FC<SendCampaignListProps> = (props) => {
           ) : null
         }
       />
-
-      {campaignData && campaignData?.length > 0 && (
-        <View
-          style={[
-            globalStyles.posAbsolute,
-            globalStyles.posBottom10,
-            globalStyles.posLeft16,
-            globalStyles.posRight16,
-          ]}
-        >
-          <GradientButton
-            onPress={onCreateNewCampaign}
-            text={Strings.NEW_CAMPAIGN}
-            gradientColor={Object.values(
-              colors['lightTheme'].secondaryGradient
-            )}
-            disabled={false}
-            isLoading={false}
-          />
-        </View>
-      )}
     </>
   );
 };

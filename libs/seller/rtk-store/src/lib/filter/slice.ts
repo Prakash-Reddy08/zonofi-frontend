@@ -69,6 +69,10 @@ const initialState: FiltersState = {
       startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
       endDate: new Date(moment().format('YYYY-MM-DD')),
     },
+    [EpochScreenType.CAMPAIGN_LIST]: {
+      startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
+      endDate: new Date(moment().format('YYYY-MM-DD')),
+    },
     [EpochScreenType.SALES_TEAM_ACTIVITY]: {
       startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
       endDate: new Date(moment().format('YYYY-MM-DD')),
@@ -96,6 +100,7 @@ const initialState: FiltersState = {
     [SiftScreenEnum.SUPPLY_TRACKER]: undefined,
     [SiftScreenEnum.ORDER_DETAILS_REPORT]: undefined,
     [SiftScreenEnum.SALES_LEADERBOARD_REPORT]: undefined,
+    [SiftScreenEnum.CAMPAIGN_LIST_SCREEN]: undefined,
   },
   threadsFilters: {
     transactionStatus: {

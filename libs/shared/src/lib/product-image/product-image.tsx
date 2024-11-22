@@ -1,7 +1,7 @@
 import React from 'react';
 import './product-image.scss';
 import { SHARED_SVGS } from '../assets';
-import { useState, useEffect } from 'react';
+import { useState, useLayoutEffect } from 'react';
 
 interface ProductImageProps {
   productImage: string;
@@ -11,7 +11,7 @@ export const ProductImage: React.FC<ProductImageProps> = ({ productImage }) => {
   const [imageSrc, setImageSrc] = useState(SHARED_SVGS.DefaultProduct);
   const [isLoading, setIsLoading] = useState(true);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     setIsLoading(true);
     if (productImage) {
       getModifiedImageUrl(productImage)
@@ -23,14 +23,15 @@ export const ProductImage: React.FC<ProductImageProps> = ({ productImage }) => {
   }, [productImage]);
 
   const checkImageExists = async (url: string): Promise<boolean> => {
+    return true;
     try {
       const response = await fetch(url, {
         method: 'HEAD',
-        cache: 'no-cache', // Prevent caching of HEAD requests
+        cache: 'no-cache',
       });
       return (
         response.ok &&
-        response.headers.get('Content-Type')?.startsWith('image/')
+        (response.headers.get('Content-Type')?.startsWith('image/') ?? false)
       );
     } catch {
       return false;
@@ -59,21 +60,15 @@ export const ProductImage: React.FC<ProductImageProps> = ({ productImage }) => {
   };
 
   return (
-    <>
-      {isLoading ? (
-        <div className="product_item_loading">Loading...</div>
-      ) : (
-        <img
-          src={imageSrc}
-          className="product_item_default_img"
-          alt="Product"
-          onError={(e) => {
-            console.warn(`Image failed to load: ${imageSrc}`);
-            e.currentTarget.onerror = null;
-            e.currentTarget.src = SHARED_SVGS.DefaultProduct;
-          }}
-        />
-      )}
-    </>
+    <img
+      src={imageSrc}
+      className="product_item_default_img"
+      alt="Product"
+      onError={(e) => {
+        console.warn(`Image failed to load: ${imageSrc}`);
+        e.currentTarget.onerror = null;
+        e.currentTarget.src = SHARED_SVGS.DefaultProduct;
+      }}
+    />
   );
 };

@@ -7,7 +7,6 @@ import {
   SHARED_SVGS,
   emailValidate,
   fontConfig,
-  MultiSelectDropDown,
   getTagItem,
 } from '@zonofi/shared';
 import {
@@ -846,8 +845,8 @@ export const useDrawer = ({
                   PaperProps: {
                     style: {
                       fontSize: 13,
-                      maxHeight:'22rem',
-                      paddingTop:'8px'
+                      maxHeight: '22rem',
+                      paddingTop: '8px',
                     },
                   },
                 }}
@@ -883,7 +882,9 @@ export const useDrawer = ({
                   <div style={{ flex: 1 }}>
                     <LoadingSpinner size={'small'} />
                   </div>
-                ): (customDropdown && customDropdown[drawerInput?.name])}
+                ) : (
+                  customDropdown && customDropdown[drawerInput?.name]
+                )}
               </Select>
               {errorInput === drawerInput?.name ? (
                 <FormHelperText>Required field</FormHelperText>

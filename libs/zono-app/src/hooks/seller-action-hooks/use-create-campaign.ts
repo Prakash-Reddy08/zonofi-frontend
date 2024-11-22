@@ -1,16 +1,14 @@
-import { useEffect, useMemo, useState } from 'react';
-import { BackHandler } from 'react-native';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
+  CampaignDetailsV2Data,
   CampaignType,
   ErrorVariants,
   SendCampaignInterface,
   dispatch,
-  getCampaignsProduct,
   getCurrentChannel,
   getSelectedIds,
   getSelectedPrincipalAccount,
   getToken,
-  getUserData,
   getWorkspace,
   getWorkspaceId,
   removeSelectedIds,
@@ -26,12 +24,13 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { isEmpty } from 'lodash';
 import uuid from 'react-native-uuid';
-import { getConfigValue } from '@zonofi/common';
 import { MediaFile } from '../../types';
+import { getConfigValue } from '@zonofi/common';
 import { Strings, ZONOAPPROUTES } from '../../constants';
 import { useNavigation } from '@react-navigation/native';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import ImagePicker, { Options } from 'react-native-image-crop-picker';
+import { transformProductVariants } from './transform-products-variants';
 
 const imagePickerConfig = {
   cropping: true,
@@ -47,36 +46,28 @@ interface useCreateCampaignProps {
 export const useCreateCampaign = ({ campaignId }: useCreateCampaignProps) => {
   const navigation = useNavigation();
 
-  // Redux & State selectors
+  // Redux Selectors
   const accessToken = getToken(store.getState());
-  const channel = getCurrentChannel(store.getState());
-  const useDetails = useAppSelector(getUserData);
+  const channel = useAppSelector(getCurrentChannel);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const workspace = useAppSelector(getWorkspace);
   const workspaceId = useAppSelector(getWorkspaceId);
-  const campaignProducts = useAppSelector(getCampaignsProduct);
   const selectedIds = useAppSelector(getSelectedIds);
+  const loggedInUserType = useGetLoggedInUserType();
 
-  // Destructuring values from selectors
   const { customerId, id: channelId, channelName } = channel || {};
 
-  // Lazy query for fetching campaign details
+  // API Hooks
   const [getCampaignDetails, getCampaignDetailsResponse] =
     useLazyGetCampaignDetailsV2Query();
-
   const [updateCampaign, updateCampaignResponse] = useUpdateCampaignMutation();
-
-  const loggedInUserType = useGetLoggedInUserType();
   const [sendCampaign, sendCampaignApiResponse] = useSendCampaignsMutation();
 
   // Local state management
   const [sendCampaignLoader, setSendCampaignLoader] = useState(false);
   const [editCampaignLoader, setEditCampaignLoader] = useState(false);
   const [mediafile, setMediafile] = useState<MediaFile | null>(null);
-  const [inputs, setInputs] = useState({
-    title: '',
-    description: '',
-  });
+  const [inputs, setInputs] = useState({ title: '', description: '' });
   const [campaignTypeData, setCampaignTypeData] = useState<CampaignType[]>([
     {
       id: 1,
@@ -96,144 +87,121 @@ export const useCreateCampaign = ({ campaignId }: useCreateCampaignProps) => {
     },
   ]);
 
-  // Fetch campaign details when campaignId is available
-  useEffect(() => {
-    if (campaignId) {
-      setEditCampaignLoader(true);
-      getCampaignDetails({
-        workspaceId,
-        params: {
-          customerId,
-          sellerWorkspaceId: workspaceId,
-          campaignId,
-          includeProducts: true,
-        },
-      });
-    }
-  }, [campaignId]);
-
-  // Update input fields when campaign data is fetched successfully
-  useEffect(() => {
-    if (
-      getCampaignDetailsResponse.isSuccess &&
-      getCampaignDetailsResponse.data
-    ) {
-      const {
-        campaignName = '',
-        description = '',
-        productVariants = [],
-        source,
-      } = getCampaignDetailsResponse.data?.data || {};
-
-      setInputs({
-        title: campaignName,
-        description: description,
-      });
-
-      if (!isEmpty(source)) {
-        setMediafile({
-          path: String(source),
-          type: 'image/jpg',
-        });
-      }
-
-      const selectedItems = productVariants?.map((variant) => ({
-        sku: variant.parentSku,
-        id: variant.id,
-        price: variant.productVariants?.[0]?.price,
-        PTR: variant.productVariants?.[0]?.PTR,
-        maxOrderQty: variant.productVariants?.[0]?.maxOrderQty,
-        minOrderQty: variant.productVariants?.[0]?.minOrderQty,
-        MRP: variant.productVariants?.[0]?.MRP,
-        name: variant.productVariants?.[0]?.name,
-        shortDescription: variant.productVariants?.[0]?.shortDescription,
-        shortName: variant.productVariants?.[0]?.shortName,
-        productVariantId: variant.productVariants?.[0]?.productVariantId,
-        packSize: variant.productVariants?.[0]?.packSize,
-        createdDate: variant.productVariants?.[0]?.manufacturingDate,
-        expiryDate: variant.productVariants?.[0]?.expiryDate,
-        promotions: variant.productVariants?.[0]?.promotions?.map(
-          (promotion) => ({
-            id: promotion.id,
-            name: promotion.name,
-            promotionType: promotion.promotionType,
-            promotionCode: promotion.promotionCode,
-            enabled: promotion.enabled,
-            startsAt: promotion.startsAt ? promotion.startsAt.toString() : '',
-            endsAt: promotion.endsAt ? promotion.endsAt.toString() : '',
-            productVariantId: promotion.productVariantId,
-            discount: promotion.discount,
-            discountType: promotion.discountType || '',
-            minQtyASC: promotion.minQtyASC,
-            freeQtyASC: promotion.freeQtyASC,
-            promotion: promotion.promotion,
-          })
-        ),
-        assets: [],
-      }));
-
-      // Dispatching the selected product data to the store
-      dispatch(
-        updateSelectedIds(selectedItems.map((item) => item.productVariantId))
-      );
-      dispatch(updateCampaignsProductData(selectedItems));
-      setEditCampaignLoader(false);
-    } else if (getCampaignDetailsResponse.isError) {
-      setEditCampaignLoader(false);
-    }
-  }, [getCampaignDetailsResponse]);
-
-  // Handle going back to the previous screen
-  const handleGoBack = () => {
-    if (navigation.canGoBack()) {
-      navigation.goBack();
-      dispatch(removeSelectedIds());
-      dispatch(updateCampaignsProductData([]));
-    }
-  };
-
-  // Handle hardware back press to reset data
-  useEffect(() => {
-    const backHandler = BackHandler.addEventListener(
-      'hardwareBackPress',
-      () => {
-        handleGoBack();
-        return true;
-      }
-    );
-    return () => backHandler.remove();
-  }, []);
-
-  // Handle image upload
-  const onUploadImagePress = () => {
-    try {
-      ImagePicker.openPicker(imagePickerConfig as Options).then((media) => {
-        setMediafile({
-          path: media.path,
-          type: media.mime,
-        });
-      });
-    } catch (error) {
+  // Toast Notification
+  const showErrorToast = useCallback(
+    (message = Strings.SOMETHING_WENT_WRONG) => {
       dispatch(
         showToast({
           type: ErrorVariants.DANGER,
-          message: Strings.SOMETHING_WENT_WRONG,
+          message,
           canDisplay: true,
           responseStatus: 'error',
         })
       );
+    },
+    []
+  );
+
+  // Fetch Campaign Details
+  useEffect(() => {
+    if (!campaignId) return;
+    setEditCampaignLoader(true);
+    getCampaignDetails({
+      workspaceId,
+      params: {
+        customerId: customerId,
+        sellerWorkspaceId: workspaceId,
+        campaignId,
+        includeProducts: true,
+      },
+    })
+      .unwrap()
+      .then((data) => {
+        const { campaignName, description, productVariants, source } =
+          data?.data || {};
+
+        setInputs({
+          title: campaignName || '',
+          description: description || '',
+        });
+        setMediafile(
+          source ? { path: String(source), type: 'image/jpg' } : null
+        );
+
+        const selectedItems = transformProductVariants(productVariants || []);
+        dispatch(
+          updateSelectedIds(selectedItems.map((item) => item.productVariantId))
+        );
+        dispatch(updateCampaignsProductData(selectedItems));
+      })
+      .catch(() => showErrorToast())
+      .finally(() => setEditCampaignLoader(false));
+  }, [campaignId]);
+
+  // Clean up selected data on unmount
+  useEffect(() => {
+    return () => {
+      dispatch(removeSelectedIds());
+      dispatch(updateCampaignsProductData([]));
+    };
+  }, []);
+
+  const handleGoBack = useCallback(() => {
+    if (navigation.canGoBack()) navigation.goBack();
+  }, [navigation]);
+
+  // Campaign Type Selection
+  const onCampaignTypePress = useCallback((id: number) => {
+    setCampaignTypeData((prev) =>
+      prev.map((item) => ({ ...item, selected: item.id === id }))
+    );
+  }, []);
+
+  const onRemoveFile = useCallback(() => {
+    setMediafile(null);
+  }, []);
+
+  const onUploadImagePress = async () => {
+    try {
+      const media = await ImagePicker.openPicker(imagePickerConfig as Options);
+      setMediafile({ path: media.path, type: media.mime });
+    } catch {
+      showErrorToast();
     }
   };
 
-  // Handle campaign type selection
-  const onCampaignTypePress = (id: number) => {
-    setCampaignTypeData((prevData) =>
-      prevData.map((item) => ({
-        ...item,
-        selected: item.id === id,
-      }))
-    );
-  };
+  const prepareSendCampaignData = useCallback(
+    (campaignData: CampaignDetailsV2Data) => {
+      const selectedCampaignType = campaignTypeData.find(
+        (item) => item.selected
+      )?.value;
+
+      const products = campaignData?.productVariants?.map((product) => {
+        const variant = product.productVariants[0];
+        return {
+          translations: [{ name: variant.name }],
+          productVariantPrices: [{ price: variant.price }],
+          productVariantAttribute: {
+            minOrderQty: variant.minOrderQty,
+          },
+        };
+      })[0];
+
+      return {
+        id: campaignData?.id,
+        name: campaignData?.campaignName,
+        description: String(campaignData?.description),
+        type: String(selectedCampaignType),
+        sellerName:
+          loggedInUserType === 'distributor'
+            ? String(selectedPrincipal?.spaceName)
+            : String(workspace?.spaceName),
+        assetUrl: String(campaignData?.source),
+        products: products,
+      };
+    },
+    [campaignTypeData, loggedInUserType]
+  );
 
   const onCreateNewCampaign = async () => {
     setSendCampaignLoader(true);
@@ -291,59 +259,19 @@ export const useCreateCampaign = ({ campaignId }: useCreateCampaignProps) => {
             })
               ?.unwrap()
               ?.then((response) => {
-                const selectedCampaignType = campaignTypeData.find(
-                  (item) => item.selected
-                )?.value;
-
-                const products = response?.data?.productVariants.map(
-                  (product) => {
-                    const variant = product.productVariants[0];
-                    return {
-                      translations: [{ name: variant.name }],
-                      productVariantPrices: [{ price: variant.price }],
-                      productVariantAttribute: {
-                        minOrderQty: variant.minOrderQty,
-                      },
-                    };
-                  }
-                )[0];
-
-                const preparedCampaignData = {
-                  id: response?.data?.id,
-                  name: response?.data?.campaignName,
-                  description: String(response?.data?.description),
-                  type: String(selectedCampaignType),
-                  sellerName:
-                    loggedInUserType === 'distributor'
-                      ? String(selectedPrincipal?.spaceName)
-                      : String(workspace?.spaceName),
-                  assetUrl: String(response?.data?.source),
-                  products: products,
-                };
+                const campaignData = response?.data;
+                const preparedCampaignData =
+                  prepareSendCampaignData(campaignData);
                 sendCampaignApi(preparedCampaignData);
               });
           }
         })
         .catch((error) => {
-          dispatch(
-            showToast({
-              canDisplay: true,
-              message: Strings.SOMETHING_WENT_WRONG,
-              responseStatus: 'Warning',
-              type: ErrorVariants.WARNING,
-            })
-          );
+          showErrorToast();
         });
       setSendCampaignLoader(false);
     } catch (error) {
-      dispatch(
-        showToast({
-          canDisplay: true,
-          message: Strings.SOMETHING_WENT_WRONG,
-          responseStatus: 'Warning',
-          type: ErrorVariants.WARNING,
-        })
-      );
+      showErrorToast();
       setSendCampaignLoader(false);
     }
   };
@@ -379,8 +307,6 @@ export const useCreateCampaign = ({ campaignId }: useCreateCampaignProps) => {
       body: formData,
       sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
     }).finally(() => {
-      dispatch(removeSelectedIds());
-      dispatch(updateCampaignsProductData([]));
       // @ts-ignore
       navigation.navigate(ZONOAPPROUTES.CONVERSATION_SCREEN);
     });
@@ -401,64 +327,32 @@ export const useCreateCampaign = ({ campaignId }: useCreateCampaignProps) => {
         type: selectedCampaignType,
         productVariants: selectedIds,
       },
-    });
+    })
+      .unwrap()
+      .then(() => {
+        dispatch(
+          showToast({
+            canDisplay: true,
+            message: Strings.CAMPAIGN_UPDATED,
+            responseStatus: 'Success',
+            type: ErrorVariants.SUCCESS,
+          })
+        );
+        //@ts-ignore
+        navigation.navigate(ZONOAPPROUTES.SEND_CAMPAIGN_LIST_SCREEN);
+      })
+      .catch((err) => {
+        showErrorToast();
+      });
   };
 
   const onSendCampaign = () => {
     if (!isEmpty(getCampaignDetailsResponse.data?.data)) {
-      const { data } = getCampaignDetailsResponse.data;
-      const selectedCampaignType = campaignTypeData.find(
-        (item) => item.selected
-      )?.value;
-
-      const products = data?.productVariants.map((product) => {
-        const variant = product.productVariants[0];
-        return {
-          translations: [{ name: variant.name }],
-          productVariantPrices: [{ price: variant.price }],
-          productVariantAttribute: { minOrderQty: variant.minOrderQty },
-        };
-      })[0];
-
-      // Prepare campaign data
-      const preparedCampaignData = {
-        id: data?.id,
-        name: data?.campaignName,
-        description: String(data?.description),
-        type: String(selectedCampaignType),
-        sellerName:
-          loggedInUserType === 'distributor'
-            ? String(selectedPrincipal?.spaceName)
-            : String(workspace?.spaceName),
-        assetUrl: String(data?.source),
-        products: products,
-      };
+      const { data: campaignData } = getCampaignDetailsResponse.data;
+      const preparedCampaignData = prepareSendCampaignData(campaignData);
       sendCampaignApi(preparedCampaignData);
     }
   };
-
-  useEffect(() => {
-    if (updateCampaignResponse.isSuccess && updateCampaignResponse.data) {
-      dispatch(
-        showToast({
-          canDisplay: true,
-          message: Strings.CAMPAIGN_UPDATED,
-          responseStatus: 'Success',
-          type: ErrorVariants.SUCCESS,
-        })
-      );
-      handleGoBack();
-    } else if (updateCampaignResponse.isError) {
-      dispatch(
-        showToast({
-          canDisplay: true,
-          message: Strings.SOMETHING_WENT_WRONG,
-          responseStatus: 'Warning',
-          type: ErrorVariants.WARNING,
-        })
-      );
-    }
-  }, [updateCampaignResponse]);
 
   const showLockedCustomerMsg = () => {
     dispatch(
@@ -481,14 +375,12 @@ export const useCreateCampaign = ({ campaignId }: useCreateCampaignProps) => {
 
   return {
     channel,
-    useDetails,
-    campaignProducts,
     handleGoBack,
     inputs,
     setInputs,
     onUploadImagePress,
     mediafile,
-    setMediafile,
+    onRemoveFile,
     editCampaignLoader,
     campaignTypeData,
     onCampaignTypePress,

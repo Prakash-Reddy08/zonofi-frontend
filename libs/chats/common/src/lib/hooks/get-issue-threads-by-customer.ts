@@ -12,17 +12,17 @@ export const useGetIssueThreadsByCustomer = ({
   customerId: string;
 }) => {
   const customerIssueThreadsMap = useAppSelector(getCustomerIssueThreadsMap);
-  const issueThreadsIds = new Set(customerIssueThreadsMap?.[customerId] || []);
+  const issueThreadsIds = Array.from(
+    new Set(customerIssueThreadsMap?.[customerId] || [])
+  );
   const allIssues = getAllIssueThreads(store.getState());
   const unreadMessageCount = getUnreadMesssageCount(store.getState());
 
   // Convert Set to Array when mapping
-  const issueThreads = Array.from(issueThreadsIds).map(
-    (threadId) => allIssues?.[threadId]
-  );
+  const issueThreads = issueThreadsIds.map((threadId) => allIssues?.[threadId]);
 
   // Use Set for unreadCount calculation to ensure unique thread IDs
-  const unreadCount = Array.from(issueThreadsIds).reduce(
+  const unreadCount = issueThreadsIds.reduce(
     (acc, threadId) => acc + (unreadMessageCount?.[threadId]?.count ?? 0),
     0
   );

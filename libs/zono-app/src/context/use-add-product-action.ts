@@ -262,7 +262,6 @@ export const useAddProductAction = () => {
 
   React.useEffect(() => {
     if (createProductResponse.isSuccess) {
-      setIsLoading(false);
       dispatch(
         showToast({
           canDisplay: true,
@@ -272,12 +271,17 @@ export const useAddProductAction = () => {
         })
       );
       resetFormData();
-      navigation.navigate(ZONOAPPROUTES.PRICE_LIST_SEARCH_SCREEN);
+      setTimeout(() => {
+        setIsLoading(false);
+        navigation.navigate(ZONOAPPROUTES.PRICE_LIST_SCREEN);
+      }, 2000);
     }
     if (createProductResponse.isError) {
       resetFormData();
-      setIsLoading(false);
-      navigation.navigate(ZONOAPPROUTES.PRICE_LIST_SEARCH_SCREEN);
+      setTimeout(() => {
+        setIsLoading(false);
+        navigation.navigate(ZONOAPPROUTES.PRICE_LIST_SCREEN);
+      }, 2000);
       dispatch(
         showToast({
           canDisplay: true,
@@ -318,7 +322,8 @@ export const useAddProductAction = () => {
     if (currentScreen === AddProductScreenEnum.PREVIEW_SCREEN) {
       setIsLoading(true);
       defaultProductVariant.sku = product.sku;
-      defaultProductVariant.price = Number(product.price || 0) * 100;
+      defaultProductVariant.price =
+        Number(product.price?.replace(/,/g, '') || 0) * 100;
       defaultProductVariant.name = product.title;
       defaultProductVariant.shortName = product.title;
       defaultProductVariant.shortDescription = product.description;
@@ -338,7 +343,7 @@ export const useAddProductAction = () => {
 
       // Todo
       defaultProductVariant.assets = images.map((img, index) => ({
-        fileName: img.path?.split('/').at(-1),
+        fileName: getFilePathWithExt(img.path, img.type),
         mimeType: getMimeType(img.path, img.type),
 
         sequence: index + 1,
@@ -358,7 +363,7 @@ export const useAddProductAction = () => {
       defaultProductBody.divisionCFACodes = selectedCfaWithMOQ.map((item) => ({
         cfaCode: item?.cfaCode,
         divisionCode: item?.divisionCode,
-        minOrderQty: Number(item?.moq) || 1,
+        minOrderQty: Number(item?.moq || 1),
         isActive: true,
       }));
 
@@ -366,7 +371,7 @@ export const useAddProductAction = () => {
         .then(() => {
           console.log('s3 response');
           createProduct({
-            workspaceId: sellerWorkspaceId || '',
+            workspaceId: sellerWorkspaceId || workspaceId || '',
             // workspaceId: '6f3c81f1-13a3-4e0f-bfde-a2b71f2636bf',
             body: {
               ...defaultProductBody,
@@ -394,6 +399,18 @@ const getMimeType = (filePath: string, mimeType: string) => {
     return 'image/jpg';
   }
   return mimeType;
+};
+
+/*
+ some filepath doesn't have ext at the end so need to append it the end. 
+*/
+const getFilePathWithExt = (filePath: string, mimeType: string) => {
+  const fileName = filePath.split('/')?.at(-1);
+  let ext = fileName?.split('.')?.[1];
+  if (ext) return fileName;
+
+  ext = mimeType.split('/').at(-1);
+  return `${fileName}.${ext}`;
 };
 
 /*

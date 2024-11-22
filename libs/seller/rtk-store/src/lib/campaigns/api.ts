@@ -3,6 +3,8 @@ import {
   addListInputItems,
   ListInputItemOptions,
   mapDataToInputItems,
+  SiftScreenEnum,
+  updateSiftByScreen,
 } from '../filter';
 import {
   CreateCampaignRequest,
@@ -26,6 +28,10 @@ import {
   RemoveCustomerProductFromCampaignRequest,
   CampaignDetailsV2Response,
   CampaignDetailsV2Request,
+  CampaignFiltersResponse,
+  CampaignFiltersRequest,
+  PublishCampaignResponse,
+  PublishCampaignRequest,
 } from './model';
 
 export const campaginsApi = Api.injectEndpoints({
@@ -63,12 +69,16 @@ export const campaginsApi = Api.injectEndpoints({
         });
       },
     }),
-    getAllCampaigns: builder.query<CampaignListResponse, CampaignListRequest>({
-      query({ workspaceId, sellerWorkspaceId, params }) {
+    getAllCampaigns: builder.mutation<
+      CampaignListResponse,
+      CampaignListRequest
+    >({
+      query({ workspaceId, sellerWorkspaceId, body, params }) {
         return {
-          url: `hub/commerce-v2/campaigns/${workspaceId}`,
-          method: 'GET',
+          url: `hub/commerce-v2/campaigns/list/${workspaceId}`,
+          method: 'POST',
           params: { ...params, sellerWorkspaceId, random: Math.random() },
+          body,
         };
       },
     }),
@@ -148,7 +158,7 @@ export const campaginsApi = Api.injectEndpoints({
       query: (args) => {
         return {
           url: `hub/commerce-v2/campaigns/details/customer/${args?.workspaceId}`,
-          params: args?.params,
+          params: { ...args?.params, random: Math.random() },
           method: 'GET',
         };
       },
@@ -180,12 +190,66 @@ export const campaginsApi = Api.injectEndpoints({
         };
       },
     }),
+
+    publishCampaign: builder.mutation<
+      PublishCampaignResponse,
+      PublishCampaignRequest
+    >({
+      query({ workspaceId, sellerWorkspaceId, body }) {
+        return {
+          url: `/hub/commerce-v2/campaigns/publish/${workspaceId}`,
+          method: 'POST',
+          params: { sellerWorkspaceId },
+          body: body,
+        };
+      },
+    }),
+
+    getCampaignFilters: builder.query<
+      CampaignFiltersResponse,
+      CampaignFiltersRequest
+    >({
+      query({ workspaceId, ...params }) {
+        return {
+          url: `/hub/commerce-v2/campaigns/filter/${workspaceId}`,
+          method: 'GET',
+          params: params,
+        };
+      },
+
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled.then((response) => {
+          const statusArray = response?.data?.status?.map((status) => ({
+            id: status,
+            name: status,
+            eitherOr: true,
+            selected: false,
+          }));
+          const statusList = mapDataToInputItems(
+            statusArray,
+            'id',
+            'name',
+            'false'
+          ).filter((x: any) => x.value);
+
+          dispatch(
+            updateSiftByScreen({
+              screen: SiftScreenEnum.CAMPAIGN_LIST_SCREEN,
+              filters: {
+                campaignStatus: statusList,
+              },
+            })
+          );
+        });
+      },
+    }),
   }),
 });
 
 export const {
   useCreateCampaignMutation,
-  useLazyGetAllCampaignsQuery,
+  useGetAllCampaignsMutation,
+  // useLazyGetAllCampaignsQuery,
   useLazyGetCampaignByIdQuery,
   useUpdateCampaignMutation,
   useSendChannelCampaignMutation,
@@ -195,4 +259,6 @@ export const {
   useRemoveCustomerFromCampaignMutation,
   useRemoveProductFromCampaignMutation,
   useGetCampaignProductsMutation,
+  useLazyGetCampaignFiltersQuery,
+  usePublishCampaignMutation,
 } = campaginsApi;

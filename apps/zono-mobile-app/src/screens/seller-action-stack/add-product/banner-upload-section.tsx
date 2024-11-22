@@ -1,4 +1,4 @@
-import { colors, globalStyles, Text } from '@zonofi/zono-app';
+import { colors, globalStyles, SVGS, Text } from '@zonofi/zono-app';
 import { StyleSheet, TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 
@@ -29,12 +29,7 @@ export const BannerUploadSection: React.FC<BannerUploadSectionProps> = ({
         globalStyles.borderRd12,
       ]}
     >
-      <Icon
-        name="image"
-        type={'evilicon'}
-        size={24}
-        color={colors['lightTheme'].brandiesBlue}
-      />
+      <SVGS.UploadImagePlus />
       <Text
         style={[
           globalStyles.ttHovesRegular16,

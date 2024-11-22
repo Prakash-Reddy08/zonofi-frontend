@@ -6,16 +6,16 @@ import {
   NativeSyntheticEvent,
   TextInputContentSizeChangeEventData,
 } from 'react-native';
-import { colors, globalStyles } from '../../styles';
-import { Divider } from 'react-native-paper';
-import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
 import { Text } from '../../common';
 import { SVGS } from '../../assets';
 import { MediaFile } from '../../types';
-import { isEmpty, isUndefined } from 'lodash';
+import { isEmpty, isNull } from 'lodash';
+import { Divider } from 'react-native-paper';
 import { DocumentView } from '../upload-invoice';
-import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
+import { colors, globalStyles } from '../../styles';
 import LinearGradient from 'react-native-linear-gradient';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
+import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 
 interface CreateCampaignDetailsProps {
   userName: string;
@@ -28,6 +28,7 @@ interface CreateCampaignDetailsProps {
   onRemoveFile: () => void;
   showLoader?: boolean;
   needCross?: boolean;
+  isNewCampaign?: boolean;
 }
 
 export const CreateCampaignDetails: React.FC<CreateCampaignDetailsProps> = ({
@@ -39,6 +40,7 @@ export const CreateCampaignDetails: React.FC<CreateCampaignDetailsProps> = ({
   onRemoveFile,
   showLoader = false,
   needCross,
+  isNewCampaign,
 }) => {
   const ShimmerView = createShimmerPlaceholder(LinearGradient);
 
@@ -67,7 +69,7 @@ export const CreateCampaignDetails: React.FC<CreateCampaignDetailsProps> = ({
       );
       setDescriptionHeight(defaultHeight);
     }
-  }, [inputs?.description]);
+  }, []);
 
   const inputFields = [
     {
@@ -149,7 +151,7 @@ export const CreateCampaignDetails: React.FC<CreateCampaignDetailsProps> = ({
         ]}
       >
         <View style={[globalStyles.p16]}>
-          {!isUndefined(mediafile) && !isEmpty(mediafile) ? (
+          {!isNull(mediafile) && !isEmpty(mediafile) ? (
             <View>
               <DocumentView
                 item={mediafile}
@@ -212,12 +214,16 @@ export const CreateCampaignDetails: React.FC<CreateCampaignDetailsProps> = ({
             {inputFields.map((input) =>
               showLoader ? (
                 <ShimmerView
-                  height={ACTUAL_HEIGHT * 0.03}
+                  height={
+                    input.key === 'description'
+                      ? ACTUAL_HEIGHT * 0.06
+                      : ACTUAL_HEIGHT * 0.025
+                  }
                   width={ACTUAL_WIDTH * 0.84}
                   visible={false}
                   shimmerStyle={[
                     globalStyles.mR6,
-                    globalStyles.borderRd12,
+                    globalStyles.borderRd6,
                     globalStyles.mT10,
                   ]}
                 />
@@ -249,10 +255,16 @@ export const CreateCampaignDetails: React.FC<CreateCampaignDetailsProps> = ({
             )}
             <Text
               style={[
-                globalStyles.ttHovesRegular16,
+                !isNewCampaign
+                  ? globalStyles.ttHovesMedium16
+                  : globalStyles.ttHovesRegular16,
                 globalStyles.mT8,
                 globalStyles.mB10,
-                { color: colors['lightTheme'].textSecondaryGRey },
+                {
+                  color: !isNewCampaign
+                    ? colors['lightTheme'].secondaryBlack
+                    : colors['lightTheme'].textSecondaryGRey,
+                },
               ]}
             >
               {Strings.HURRY_EXCLUSIVE_QUOTE}
