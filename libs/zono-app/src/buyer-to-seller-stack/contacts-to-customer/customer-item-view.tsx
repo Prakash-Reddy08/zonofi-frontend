@@ -68,7 +68,7 @@ export const CustomerItemView: React.FC<CustomerItemView> = ({
           source={LOTTIE.CampaignStatus}
           autoPlay
           loop
-          style={{ height: 34, width: 34 }}
+          style={[globalStyles.WH34]}
         />
       ),
     },
