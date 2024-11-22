@@ -31,6 +31,7 @@ import { CfaSelectionModal } from './cfa-selection-modal';
 import { PhotoProps } from './type';
 import { CameraRoll } from '@react-native-camera-roll/camera-roll';
 import { v4 as uuidv4 } from 'uuid';
+import { DocumentMimeTypes } from '@zonofi/seller-rtk-store';
 
 export const AddProductScreen: React.FC<
   SellerActionStackNavProps<'AddProductScreen'>
@@ -129,10 +130,10 @@ export const AddProductScreen: React.FC<
         ...photos.edges.map((node) => ({
           id: uuidv4(),
           path: node.node.image.filepath || node.node.image.uri,
-          type: node.node.image.extension || '',
+          type: node.node.type || DocumentMimeTypes.JPEG,
         })),
       ];
-      console.log('galleryPhotos => ', tempPhotos);
+      console.log('galleryPhotos => ', photos.edges);
       setGallerImgs(tempPhotos);
     } catch (error) {
       console.log('photo library error => ', error);
