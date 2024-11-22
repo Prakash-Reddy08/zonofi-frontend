@@ -220,7 +220,7 @@ export const CampaignScreen: React.FC<{}> = () => {
           SiftScreenType={SiftScreenEnum.CAMPAIGN_LIST_SCREEN}
           extraJSXElements={[<CreateCampaign />]}
         />
-        <AppliedSmartFilterView />
+        {/* <AppliedSmartFilterView /> */}
         <AppliedSiftFilterView />
         <div className="campaign-screen-table-wrapper">
           {campaignListResponse.isLoading ? (

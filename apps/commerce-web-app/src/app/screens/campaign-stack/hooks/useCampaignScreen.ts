@@ -42,10 +42,10 @@ export const useCampaingScreen = () => {
         []
       )
     : [];
-    const dateSelectionRange = useAppSelector(
-      getEpochRangeWithScreen(EpochScreenType.REPORT)
-    );
-    
+  const dateSelectionRange = useAppSelector(
+    getEpochRangeWithScreen(EpochScreenType.REPORT)
+  );
+  
   const [publishCampaign, publishCampaignResponse] =
     usePublishCampaignMutation();
   const [openCalender, setOpenCalender] = useState(false);
@@ -267,7 +267,12 @@ export const useCampaingScreen = () => {
 
   useEffect(() => {
     getAllCampaignList();
-  }, [pageNo, pageSize, JSON.stringify(appliedSiftFilters), dateSelectionRange]);
+  }, [
+    pageNo,
+    pageSize,
+    JSON.stringify(appliedSiftFilters),
+    JSON.stringify(dateSelectionRange),
+  ]);
 
   useEffect(() => {
     if (searchKey !== '') {
