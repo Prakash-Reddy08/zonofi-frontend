@@ -354,7 +354,7 @@ $font-family: 'Segoe-UI';
 
   &:hover {
     background-color: $background-color;
-    border-color: darken($border-color, 10%);
+    border: 1px solid $primary-color;
   }
 
   div {
