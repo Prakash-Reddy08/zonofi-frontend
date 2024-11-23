@@ -180,7 +180,7 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
 
       <PieChart
         width={400}
-        height={pieChartData?.length > 0 ? 400 : 350}
+        height={400}
         className={drilldown ? 'custom-recharts-wrapper' : ''}
       >
         {/* <Tooltip content={<CustomTooltip />} /> */}
@@ -249,6 +249,7 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
         <div
           style={{
             textAlign: 'center',
+            marginTop: -64,
           }}
         >
           <p
