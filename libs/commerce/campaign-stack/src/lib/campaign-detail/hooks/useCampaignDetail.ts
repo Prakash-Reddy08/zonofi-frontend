@@ -10,6 +10,8 @@ import {
   useCreateCampaignMutation,
   getWorkspaceId,
   usePublishCampaignMutation,
+  clearAppliedFilter,
+  updateCalendarInputItem,
 } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS } from '@zonofi/shared';
 import _ from 'lodash';
@@ -94,6 +96,13 @@ export const useCampaignDetail = ({
 
   useEffect(() => {
     getCampaignDetails();
+    dispatch(clearAppliedFilter());
+    dispatch(
+      updateCalendarInputItem({
+        value: '',
+        key: '',
+      })
+    );
   }, []);
 
   const campaignId = params?.get('id') || '';

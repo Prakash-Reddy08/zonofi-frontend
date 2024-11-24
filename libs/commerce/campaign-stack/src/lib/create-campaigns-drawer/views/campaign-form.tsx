@@ -1,31 +1,159 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import { ImageUpload } from './image-upload';
 import { GetString, ZoInputTextArea } from '@zonofi/zo-components';
-import { InputText, SHARED_SVGS } from '@zonofi/shared';
+import {
+  InputText,
+  SHARED_SVGS,
+  ThemeContext,
+  colors,
+  globalStyles,
+} from '@zonofi/shared';
 import { Radio } from '@mui/material';
 import { useUploadImage } from '../hooks/useUploadImg';
 import { CampaignDataProps } from '../CreateCampaignsDrawer';
+import { fileData } from '../hooks/useCreateCampaign';
+import _ from 'lodash';
+import './image-upload-modal-content.scss';
 
 interface CampaignFormProps {
   campaignData: CampaignDataProps;
   onChange: (key: string, val: any) => void;
   fileUploaded: boolean;
-  setFileUploaded: React.Dispatch<React.SetStateAction<boolean>>
+  fileData: fileData;
+  openUploadModal: boolean;
+  uploadedFileDetails?: File;
+  fileSize: {
+    size: number;
+    unit: string;
+  };
+  error: string;
+  openFileSelector: () => void;
+  cancelUpload: () => void;
 }
 export const CampaignForm: React.FC<CampaignFormProps> = ({
   campaignData,
   onChange,
   fileUploaded,
-  setFileUploaded
+  fileData,
+  openUploadModal,
+  uploadedFileDetails,
+  fileSize,
+  error,
+  openFileSelector,
+  cancelUpload,
 }) => {
-  const {
-    uploadedFile,
-    fileError,
-    fileSize,
-     
-    cancelUpload,
-    openFileSelector,
-  } = useUploadImage({ campaignData, onChange, setFileUploaded });
+  const { theme } = useContext(ThemeContext);
+
+  const renderUploadButton = () => {
+    return fileUploaded && !openUploadModal ? (
+      <div
+        className="image-modal-uploaded-container"
+        style={{
+          backgroundImage: _.isEmpty(error)
+            ? `url(${fileData?.uri ? fileData?.uri : campaignData.imageUri})`
+            : undefined,
+          backgroundSize: 'cover',
+          backgroundRepeat: 'repeat',
+        }}
+      >
+        {!_.isEmpty(error) ? (
+          <>
+            <div
+              style={{
+                ...theme.fontConfig.semiBold,
+                ...globalStyles.mB6,
+                ...globalStyles.font14,
+              }}
+            >
+              {uploadedFileDetails && uploadedFileDetails?.name}
+            </div>
+
+            <div
+              style={{
+                ...globalStyles.displayFlex,
+                ...globalStyles.flexRowAlCenterJcCenter,
+              }}
+            >
+              <div
+                style={{ ...{ color: '#9295A5' }, ...theme.fontConfig.italic }}
+              >
+                {`${fileSize.size} ${fileSize.unit} - `}
+              </div>
+              <div
+                style={{
+                  ...{ color: '#9295A5' },
+
+                  ...{
+                    ...theme.fontConfig.italic,
+                    color: !_.isEmpty(error)
+                      ? theme.status.danger
+                      : theme.status.success,
+                  },
+                }}
+              >
+                {error}
+              </div>
+            </div>
+            <div
+              style={{
+                backgroundColor: !_.isEmpty(error)
+                  ? theme.status.danger
+                  : theme.status.success,
+                height: 3,
+                borderRadius: 5,
+                width: 150,
+                alignSelf: 'center',
+                marginTop: 10,
+                marginBottom: 10,
+              }}
+            />
+            <div
+              style={{
+                ...theme.fontConfig.bold,
+                color: colors.vividSkyBlue.color,
+                fontSize: 14,
+              }}
+              onClick={() => openFileSelector()}
+            >
+              Reupload File
+            </div>
+          </>
+        ) : (
+          (fileData?.uri && _.isEmpty(error)) ||
+          (campaignData.imageUri && !_.isEmpty(campaignData.imageUri) && (
+            <div className="close-icon">
+              <img
+                src={SHARED_SVGS.CrossIcon}
+                onClick={cancelUpload}
+                style={{ cursor: 'pointer', height: 12, width: 12 }}
+              />
+            </div>
+          ))
+        )}
+      </div>
+    ) : (
+      <div
+        className="image-modal-upload-container"
+        onClick={() => {
+          openFileSelector();
+        }}
+      >
+        <img
+          src={SHARED_SVGS.UploadFileIcon}
+          alt=""
+          style={{ ...globalStyles.mR8 }}
+        />
+        <div
+          style={{
+            ...theme.fontConfig.regular,
+            ...globalStyles.font14,
+          }}
+        >
+          Upload image
+        </div>
+      </div>
+    );
+  };
   return (
     <div className="campaign-form-wrapper">
       <GetString text="Campaign Details" fontStyle="semibold" />
@@ -37,16 +165,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
             fontSize="12px"
             fontColor="#8C8C8C"
           />
-          
-          <ImageUpload
-            openFileSelector={openFileSelector}
-            uploadedFile={uploadedFile}
-            fileSize={fileSize}
-            campaignData={campaignData}
-            fileError={fileError}
-            cancelUpload={cancelUpload}
-            isFileUploaded={fileUploaded}
-          />
+          {renderUploadButton()}
           <InputText
             name={'Campaign Name*'}
             onBlur={() => {}}

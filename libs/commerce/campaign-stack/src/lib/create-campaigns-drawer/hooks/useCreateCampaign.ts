@@ -12,6 +12,8 @@ import React, { useEffect, useState } from 'react';
 import { CampaignDataProps } from '../CreateCampaignsDrawer';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import _ from 'lodash';
+import { Strings, getDocumentAsync, getFileSize } from '@zonofi/shared';
+import { checkIsValidFile } from '@zonofi/common';
 
 const steps = ['Details', 'Products', 'Customers'];
 interface CreareCampaignProps {
@@ -21,7 +23,7 @@ interface CreareCampaignProps {
   setRecentAddedCustomerIds?: (ids: string[]) => void;
 }
 
-interface fileData {
+export interface fileData {
   uri: string;
   type: string;
   data: any;
@@ -57,6 +59,8 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
   const [warningModal, setWarningModal] = useState(false);
   const [successModal, setSuccessModal] = useState(false);
   const [uploadedFileDetails, setUploadedFileDetails] = useState<File>();
+  const [error, setError] = useState('');
+  const [fileSize, setFileSize] = useState({ size: 0, unit: 'bytes' });
   const [fileData, setFileData] = useState<fileData>({
     uri: '',
     type: '',
@@ -111,6 +115,31 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
       sellerWorkspaceId: workspace.id,
     });
   };
+
+  const cancelUpload = () => {
+    setUploadedFileDetails(undefined);
+    setFileUploaded(false);
+  };
+
+
+  const ALLOWED_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+
+  React.useEffect(() => {
+    if (uploadedFileDetails) {
+      const fileSize = getFileSize(uploadedFileDetails.size);
+      if (fileSize.size > 5 && fileSize.unit === 'mb') {
+        setFileUploaded(true);
+        setError(Strings.FILE_SIZE_EXCEEDED_ERROR);
+      } else if (!checkIsValidFile(uploadedFileDetails, ALLOWED_MIME_TYPES)) {
+        setFileUploaded(true);
+        setError(Strings.INVALID_FILE_FORMAT_ERROR);
+      } else {
+        setFileSize(fileSize);
+        setOpenUploadModal(true);
+        setError('');
+      }
+    }
+  }, [uploadedFileDetails]);
 
   useEffect(() => {
     if (actionType === CampaignActionType.CREATE_CAMPAIGN) {
@@ -178,7 +207,6 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
     }
   }, [campaignCustomersResponse]);
 
-
   const base64ToFile = (dataURI: string, fileName: string) => {
     const base64String = dataURI.split(',')[1];
     const binaryString = window.atob(base64String);
@@ -234,12 +262,11 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
       formData.append('id', params?.get('id') || '');
     }
 
-    if (campaignData?.uploadFile) {
+    if (fileData?.uri) {
       const file = base64ToFile(
-        campaignData?.uri ?? '',
-        campaignData?.uploadFile?.name?.slice(0, 25) ?? 'image.png'
+        fileData?.uri ?? '',
+        uploadedFileDetails?.name?.slice(0, 25) ?? 'image.png'
       );
-
       formData.append('files', file);
     }
 
@@ -260,6 +287,23 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
     }
   }, [createCampaignResponse]);
 
+  const openFileSelector = () => {
+    getDocumentAsync({})
+      .then((result: any) => {
+        const file = result?.output[0].file;
+
+        setFileData({
+          uri: result?.output[0].uri as string,
+          type: result?.output[0].file.type,
+          data: result?.output[0].data,
+        });
+
+        setUploadedFileDetails(file);
+      })
+      .catch((err) => {
+        console.log('err: ', err);
+      });
+  };
 
   return {
     steps,
@@ -284,6 +328,12 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
     setUploadedFileDetails,
     campaignInitialState,
     updatedCampaignId: createCampaignResponse?.data?.id,
-    navigate
+    navigate,
+    error,
+    setError,
+    fileSize,
+    setFileSize,
+    openFileSelector,
+    cancelUpload,
   };
 };

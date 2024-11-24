@@ -150,8 +150,8 @@
     display: flex;
     flex-direction: column;
     gap: 8px;
-    padding: 16px;
-    max-width: 204px;
+    width: 80%;
+    margin-left: 10px;
     overflow-wrap: anywhere;
     height: max-content;
     background-color: #FFFFFF;
@@ -160,11 +160,30 @@
   }
 
   &-img {
-    border-radius: 4px;
-    padding: 50px;
+    border-radius: 16px;
+    height: 130px;
+    margin-left: 8px;
+    margin-right: 8px;
+    margin-top: 16px;
     background-color: #EBF6FD;
     display: flex;
     align-items: center;
+    border: 1px dashed #cfd3d8;
     justify-content: center;
   }
+  &-hr-line {
+    background-color: #0b141a21;
+    height: 1px;
+    width: 100%;
+  }
+  &-bottom-button {
+    color: #32a7e8;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    align-items: center;
+    cursor: default;
+  }
 }
+    
