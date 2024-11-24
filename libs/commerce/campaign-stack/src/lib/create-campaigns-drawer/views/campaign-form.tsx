@@ -13,7 +13,7 @@ import { useUploadImage } from '../hooks/useUploadImg';
 import { CampaignDataProps } from '../CreateCampaignsDrawer';
 import { fileData } from '../hooks/useCreateCampaign';
 import _ from 'lodash';
-import './image-upload-modal-content.scss';
+import './image-upload-modal-content.scss'
 
 interface CampaignFormProps {
   campaignData: CampaignDataProps;
@@ -28,7 +28,7 @@ interface CampaignFormProps {
   };
   error: string;
   openFileSelector: () => void;
-  cancelUpload: () => void;
+  cancelUpload: () => void
 }
 export const CampaignForm: React.FC<CampaignFormProps> = ({
   campaignData,
@@ -40,8 +40,9 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
   fileSize,
   error,
   openFileSelector,
-  cancelUpload,
+  cancelUpload
 }) => {
+
   const { theme } = useContext(ThemeContext);
 
   const renderUploadButton = () => {
@@ -62,8 +63,9 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
               style={{
                 ...theme.fontConfig.semiBold,
                 ...globalStyles.mB6,
-                ...globalStyles.font14,
+                ...globalStyles.font14
               }}
+
             >
               {uploadedFileDetails && uploadedFileDetails?.name}
             </div>
@@ -119,8 +121,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
             </div>
           </>
         ) : (
-          (fileData?.uri && _.isEmpty(error)) ||
-          (campaignData.imageUri && !_.isEmpty(campaignData.imageUri) && (
+          
             <div className="close-icon">
               <img
                 src={SHARED_SVGS.CrossIcon}
@@ -128,7 +129,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
                 style={{ cursor: 'pointer', height: 12, width: 12 }}
               />
             </div>
-          ))
+     
         )}
       </div>
     ) : (
@@ -146,7 +147,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
         <div
           style={{
             ...theme.fontConfig.regular,
-            ...globalStyles.font14,
+            ...globalStyles.font14
           }}
         >
           Upload image

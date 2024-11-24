@@ -262,7 +262,7 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
       formData.append('id', params?.get('id') || '');
     }
 
-    if (fileData?.uri) {
+    if (fileData?.uri && !_.isEmpty(fileData?.uri)) {
       const file = base64ToFile(
         fileData?.uri ?? '',
         uploadedFileDetails?.name?.slice(0, 25) ?? 'image.png'
