@@ -94,6 +94,7 @@ export interface CampaignItem {
   name: string;
   customers?: customer[];
   description: string;
+  imagePreview: string;
   channelId?: number;
   productVariants?: getProductsDetailsResponse[];
   productVariantAttribute?: ProductVariantAttribute;

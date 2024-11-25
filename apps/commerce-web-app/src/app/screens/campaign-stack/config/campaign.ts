@@ -5,6 +5,12 @@ export const campaignConfig: Record<any, ColumnConfig> = {
     name: 'Campaign Name',
     field: 'component',
   },
+  type: {
+    name: 'Type',
+  },
+  view: {
+    name: 'view',
+  },
   target: {
     name: 'Target',
   },

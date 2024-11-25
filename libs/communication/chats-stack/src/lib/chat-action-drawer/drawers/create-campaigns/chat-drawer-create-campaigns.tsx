@@ -104,6 +104,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
     usePublishCampaignMutation();
   const [sendChannelCampaign] = useSendChannelCampaignMutation();
   const [updateCampaign, updateCampaignResponse] = useUpdateCampaignMutation();
+
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const workspaceId = useAppSelector(getWorkspaceId);
   const [selectedCampaignType, setSelectedCampaignType] =
@@ -303,7 +304,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
   const cropperWidth = 369;
   const cropperHeight = (9 / 16) * cropperWidth;
 
-  const fetchCreateCampaign = async () => {
+  const fetchCreateCampaign = async (sendNow: boolean) => {
     const formData = new FormData();
 
     formData.append('name', campaignName);
@@ -315,18 +316,15 @@ export const ChatDrawerForCreateCampaign: React.FC<
     formData.append('type', selectedCampaignType);
     formData.append('imagePreview', selectedProductView);
     formData.append('customerIds[]', currentChannel?.customerId || '');
+      //@ts-ignore
+    formData.append('sendNow', sendNow)
+
 
     if (fileData?.uri?.startsWith('https')) {
-      updateCampaign({
+      createCampaign({
         workspaceId,
         sellerWorkspaceId: selectedPrincipal?.sellerId || workspaceId,
-        campaignId: selectedCampaignId,
-        body: {
-          name: campaignName,
-          description: campaignDescription,
-          type: selectedCampaignType,
-          productVariants: selectedIds,
-        },
+        body: formData,
       });
       setSelectedIds([]);
     } else {
@@ -1460,7 +1458,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
                 }}
                 onClick={() => {
                   if (!currentChannel?.isLockedCustomer) {
-                    fetchCreateCampaign();
+                    fetchCreateCampaign(false);
                   } else {
                     setCustomerLockedMsg();
                   }
@@ -1480,6 +1478,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
                     !currentChannel?.isLockedCustomer &&
                     currentChannel?.type !== 'T'
                   ) {
+                    fetchCreateCampaign(true);
                     sendCampaigns();
                   } else if (
                     !currentChannel?.isLockedCustomer &&
@@ -1511,7 +1510,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
                   ) {
                     setActiveScreen(ActiveCampaignView.PRODUCT_SELECT_VIEW);
                   } else {
-                    fetchCreateCampaign();
+                    fetchCreateCampaign(true);
                   }
                 }
               } else {
