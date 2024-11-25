@@ -191,6 +191,20 @@ export const campaginsApi = Api.injectEndpoints({
       },
     }),
 
+    publishCampaign: builder.mutation<
+    PublishCampaignResponse,
+    PublishCampaignRequest
+  >({
+    query({ workspaceId, sellerWorkspaceId, body }) {
+      return {
+        url: `/hub/commerce-v2/campaigns/publish/${workspaceId}`,
+        method: 'POST',
+        params: { sellerWorkspaceId },
+        body: body,
+      };
+    },
+  }),
+
     getCampaignFilters: builder.query<
       CampaignFiltersResponse,
       CampaignFiltersRequest
@@ -245,4 +259,5 @@ export const {
   useRemoveProductFromCampaignMutation,
   useGetCampaignProductsMutation,
   useLazyGetCampaignFiltersQuery,
+  usePublishCampaignMutation,
 } = campaginsApi;

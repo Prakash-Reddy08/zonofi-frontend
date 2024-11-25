@@ -76,9 +76,9 @@ export const CampaignInformation: React.FC<CampaignInformationProps> = ({
           <GetString
             text={
               campaginDetails?.data?.productView
-                ? campaginDetails?.data?.productView
-                    ?.toLowerCase()
-                    .replace(/(^\w|\s\w)/g, (match) => match.toUpperCase())
+                ? campaginDetails?.data?.productView === 'LIST'
+                  ? 'One Frame'
+                  : 'Carousel'
                 : '-'
             }
           />

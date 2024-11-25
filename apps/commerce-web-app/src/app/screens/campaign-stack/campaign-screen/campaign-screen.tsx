@@ -111,9 +111,9 @@ export const CampaignScreen: React.FC<{}> = () => {
             .replace(/(^\w|\s\w)/g, (match) => match.toUpperCase())
         : '-',
       view: item?.imagePreview
-        ? item?.imagePreview
-            ?.toLowerCase()
-            .replace(/(^\w|\s\w)/g, (match) => match.toUpperCase())
+        ? item?.imagePreview === 'LIST'
+          ? 'One Frame'
+          : 'Carousel'
         : '-',
       target: item?.customersCount || '-',
       sent: item?.metric.sent || '-',
