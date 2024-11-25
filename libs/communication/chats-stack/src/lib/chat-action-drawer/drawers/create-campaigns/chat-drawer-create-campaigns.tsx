@@ -299,7 +299,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
   const cropperWidth = 369;
   const cropperHeight = (9 / 16) * cropperWidth;
 
-  const fetchCreateCampaign = async (sendNow: boolean) => {
+  const fetchCreateCampaign = async (sendNow: boolean, type: string) => {
     const formData = new FormData();
 
     formData.append('name', campaignName);
@@ -313,9 +313,12 @@ export const ChatDrawerForCreateCampaign: React.FC<
     formData.append('customerIds[]', currentChannel?.customerId || '');
       //@ts-ignore
     formData.append('sendNow', sendNow)
-
+    if (type === 'update') {
+      formData.append('id', selectedCampaignId || '');
+    }
 
     if (fileData?.uri?.startsWith('https')) {
+
       createCampaign({
         workspaceId,
         sellerWorkspaceId: selectedPrincipal?.sellerId || workspaceId,
@@ -1423,7 +1426,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
                 }}
                 onClick={() => {
                   if (!currentChannel?.isLockedCustomer) {
-                    fetchCreateCampaign(false);
+                    fetchCreateCampaign(false, 'update');
                   } else {
                     setCustomerLockedMsg();
                   }
@@ -1443,7 +1446,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
                     !currentChannel?.isLockedCustomer &&
                     currentChannel?.type !== 'T'
                   ) {
-                    fetchCreateCampaign(true);
+                    fetchCreateCampaign(true, 'update');
                     sendCampaigns();
                   } else if (
                     !currentChannel?.isLockedCustomer &&
@@ -1475,7 +1478,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
                   ) {
                     setActiveScreen(ActiveCampaignView.PRODUCT_SELECT_VIEW);
                   } else {
-                    fetchCreateCampaign(true);
+                    fetchCreateCampaign(true, 'create');
                   }
                 }
               } else {

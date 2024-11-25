@@ -9,7 +9,7 @@ export const campaignConfig: Record<any, ColumnConfig> = {
     name: 'Type',
   },
   view: {
-    name: 'view',
+    name: 'View',
   },
   target: {
     name: 'Target',
