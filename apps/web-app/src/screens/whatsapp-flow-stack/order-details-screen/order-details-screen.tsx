@@ -87,6 +87,27 @@ export const OrderDetailsScreen: React.FC = () => {
     });
   };
 
+  const onValueChange = (productVariantId, value) => {
+    const selectedLine = data?.lines.find(
+      (item) => item?.productVariantId === productVariantId
+    );
+
+    editOrder({
+      workspaceId: seller?.workspaceId,
+      body: {
+        customerId: inviteId,
+        lines: [
+          {
+            quantity: value,
+            productVariantId: productVariantId,
+            operator: 'add',
+          },
+        ],
+        orderId: selectedLine?.orderId?.toString(),
+      },
+    });
+  };
+
   const onIncrement = (productVariantId) => {
     const selectedLine = data?.lines.find(
       (item) => item?.productVariantId === productVariantId
@@ -592,6 +613,12 @@ export const OrderDetailsScreen: React.FC = () => {
     [memoizedProductsList, searchKey, setSearchKey]
   );
 
+  React.useEffect(() => {
+    return () => {
+      console.log('unmounting order details screen');
+    };
+  }, []);
+
   if (
     fetchOrderResponse?.isLoading ||
     fetchPoFileResponse?.isLoading ||
@@ -630,6 +657,7 @@ export const OrderDetailsScreen: React.FC = () => {
         productsData={memoizedProductsData}
         onIncrement={onIncrement}
         onDecrement={onDecrement}
+        onValueChange={onValueChange}
         orderData={data}
         onConfirm={onConfirm}
         onDelete={onDelete}

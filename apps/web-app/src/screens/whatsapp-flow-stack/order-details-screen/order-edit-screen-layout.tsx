@@ -38,6 +38,7 @@ type Props = {
   onChangeQuantity: (id: any, qty: any) => void;
   isEditing: boolean;
   showProductImage: boolean;
+  onValueChange: (id: any, qty: any) => void;
 };
 
 // Drawer Find Product start
@@ -67,6 +68,7 @@ const OrderEditScreenLayout: React.FC<Props> = ({
   onDecrement,
   onIncrement,
   onDelete,
+  onValueChange,
   setSelectedOrderLineId,
   isEditing,
   showProductImage,
@@ -113,6 +115,12 @@ const OrderEditScreenLayout: React.FC<Props> = ({
     }
     return true;
   }, [fromScreen]);
+
+  React.useEffect(() => {
+    return () => {
+      console.log('unmounting order edit screen layout');
+    };
+  }, []);
 
   const getModifiedImageUrl = (url: string) => {
     try {
@@ -623,6 +631,7 @@ const OrderEditScreenLayout: React.FC<Props> = ({
             onIncrement={onIncrement}
             onDecrement={onDecrement}
             isEditing={isEditing}
+            onValueChange={onValueChange}
           />
         </div>
 
