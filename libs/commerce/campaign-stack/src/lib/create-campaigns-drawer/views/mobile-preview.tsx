@@ -1,18 +1,30 @@
 import { ChatMobileLayout } from '@zonofi/communication-chats-stack';
 import { getWorkspace, useAppSelector } from '@zonofi/seller-rtk-store';
 import { GetString } from '@zonofi/zo-components';
-import React from 'react';
+import React, { useContext } from 'react';
 import { CampaignDataProps } from '../CreateCampaignsDrawer';
 import _ from 'lodash';
+import { fileData } from '../hooks/useCreateCampaign';
+import { ThemeContext, globalStyles } from '@zonofi/shared';
+import './image-upload-modal-content.scss';
 
 interface MobilePreviewProps {
   campaignData: CampaignDataProps;
+  fileData: fileData;
+  error: string;
+  fileUploaded: boolean;
+  openUploadModal: boolean;
 }
 
 export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
   campaignData,
+  fileData,
+  error,
+  fileUploaded,
+  openUploadModal,
 }) => {
   const workspace = useAppSelector(getWorkspace);
+  const { theme } = useContext(ThemeContext);
   const dummyBtnCss: React.CSSProperties = {
     width: '100%',
     padding: '8px 0px',
@@ -34,18 +46,18 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
             className="campaign-mobile-preview-img"
             style={{ padding: campaignData.uploadFile ? '0px' : '' }}
           >
-            {campaignData.uploadFile ||
+            {(fileData?.uri &&
+              fileUploaded &&
+              !openUploadModal &&
+              _.isEmpty(error)) ||
             (campaignData.imageUri && !_.isEmpty(campaignData.imageUri)) ? (
               <img
-                src={
-                  campaignData.uploadFile
-                    ? URL.createObjectURL(campaignData.uploadFile)
-                    : campaignData.imageUri
-                }
+                src={fileData?.uri ? fileData?.uri : campaignData.imageUri}
                 alt="Uploaded"
                 style={{
                   width: '100%',
-                  height: 'auto',
+                  height: '100%',
+                  borderRadius: 16,
                 }}
               />
             ) : (
@@ -57,35 +69,72 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
               />
             )}
           </div>
-          <GetString text={workspace.spaceName} fontStyle="semibold" />
-          <div style={{ border: '1px dashed', width: '100%' }} />
-          <GetString
-            text={
-              campaignData.campaignName
-                ? campaignData.campaignName
-                : 'Campaign name appears here'
-            }
-            fontColor={campaignData.campaignName ? '#1d1d22' : '#8C8C8C'}
-          />
-          <span>
-            <GetString text="Amazing offer on" />
+          <div style={{ ...globalStyles.mL16, ...globalStyles.mR16 }}>
+            <GetString text={`🏠 ${workspace.spaceName}`} fontStyle="semibold" />
+            <div
+              style={{
+                border: '1px dashed',
+                width: '100%',
+                ...globalStyles.mT10,
+                ...globalStyles.mB10,
+              }}
+            />
             <GetString
               text={
-                campaignData.campaignDescription
-                  ? campaignData.campaignDescription
-                  : 'your description goes here'
+                campaignData.campaignName
+                  ? campaignData.campaignName
+                  : 'Campaign name appears here'
               }
-              fontColor={
-                campaignData.campaignDescription ? '#1d1d22' : '#8C8C8C'
-              }
+              style={{ ...globalStyles.mT8 }}
+              fontColor={campaignData.campaignName ? '#1d1d22' : '#8C8C8C'}
             />
-          </span>
-          <GetString
-            text="Hurry up!!! Get your exclusive quote today"
-            fontStyle="semibold"
+            <span>
+              <GetString
+                text="Amazing offer on"
+                style={{ ...globalStyles.mT12 }}
+              />
+              <GetString
+                text={
+                  campaignData.campaignDescription
+                    ? campaignData.campaignDescription
+                    : 'your description goes here'
+                }
+                fontColor={
+                  campaignData.campaignDescription ? '#1d1d22' : '#8C8C8C'
+                }
+                style={{ ...globalStyles.mT12 }}
+              />
+            </span>
+            <GetString
+              text="🔥Hurry up!!! Get your exclusive quote today"
+              fontStyle="semibold"
+              style={{ ...globalStyles.mT12 }}
+            />
+          </div>
+          <div
+            className="campaign-mobile-preview-hr-line"
+            style={globalStyles.mT12}
           />
-          <GetString text="Know More" style={dummyBtnCss} />
-          <GetString text="May be Later" style={dummyBtnCss} />
+          <div
+            className="campaign-mobile-preview-bottom-button"
+            style={{
+              ...theme.fontConfig.semiBold,
+              ...globalStyles.font14,
+            }}
+          >
+            Know More
+          </div>
+          <div className="campaign-mobile-preview-hr-line" />
+          <div
+            className="campaign-mobile-preview-bottom-button"
+            style={{
+              ...theme.fontConfig.semiBold,
+              ...globalStyles.font14,
+              ...globalStyles.mB10,
+            }}
+          >
+            May Be Later
+          </div>
         </div>
       </ChatMobileLayout>
     </div>

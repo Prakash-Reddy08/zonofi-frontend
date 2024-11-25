@@ -164,7 +164,7 @@ export const ChatDrawerForViewCampaign: React.FC<
             : '-'}
         </span>
       ),
-      products: item?.productVariants?.length,
+      products: item?.productVariantsCount,
       action: (
         <div
           style={{

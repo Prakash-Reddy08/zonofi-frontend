@@ -13,10 +13,10 @@ export const LatestActivityReport: React.FC<latestActivityReport> = ({
   return (
     <div style={{ display: 'flex', gap: 20, flexDirection: 'column' }}>
       <div style={{ display: 'flex', gap: 20 }}>
-        <RecentOrdersReport />
-        <RecentInvoicesReport selectedDate={selectedDate}/>
+        <RecentOrdersReport selectedDate={selectedDate} />
+        <RecentInvoicesReport selectedDate={selectedDate} />
       </div>
-      <RecentPaymentsReport selectedDate={selectedDate}/>
+      <RecentPaymentsReport selectedDate={selectedDate} />
     </div>
   );
 };

@@ -2,14 +2,18 @@ import { useState } from 'react';
 import { CampaignDataProps } from '../CreateCampaignsDrawer';
 import { isEmpty, isUndefined } from 'lodash';
 import { isOpenDrawerProps } from '@zonofi/seller-rtk-store';
+import { fileData } from './useCreateCampaign';
+import _ from 'lodash';
 
 interface FooterProps {
   campaignData: CampaignDataProps;
   currentStep: string;
+  fileData: fileData;
+  error: string;
 }
 
 export const useFooter = (props: FooterProps) => {
-  const { campaignData, currentStep } = props;
+  const { campaignData, currentStep, fileData, error } = props;
   const {
     campaignName,
     campaignDescription,
@@ -33,10 +37,10 @@ export const useFooter = (props: FooterProps) => {
     switch (currentStep) {
       case 'Details':
         return (
-          !fileError &&
-          !isUndefined(uploadFile) &&
-          (campaignName &&
-          campaignDescription)
+          _.isEmpty(error) &&
+          !_.isEmpty(fileData?.uri) &&
+          campaignName &&
+          campaignDescription
         );
       case 'Products':
         return !isEmpty(productsIds);

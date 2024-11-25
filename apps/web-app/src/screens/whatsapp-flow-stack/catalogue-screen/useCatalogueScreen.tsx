@@ -273,6 +273,25 @@ export const useCatalogueScreen = () => {
     return false;
   }, [getConfigAPIResponse]);
 
+  const getProductsList = () => {
+    listProductsAPI({
+      workspaceId,
+      params: {
+        customerId,
+        pageNo: pageNo,
+        pageSize: 20,
+      },
+      body: {
+        ...(searchKey?.length !== 0 ? { searchKey: searchKey } : {}),
+        sortDirection: 'ASC',
+        includeCategoryCodesList: true,
+        ...(searchKey?.length === 0
+          ? { categoryCodes: selectedCategories?.map((i) => i?.categoryCode) }
+          : {}),
+      },
+    });
+  };
+
   useEffect(() => {
     if (isPriceList && pricelistId) {
       // if (
@@ -310,28 +329,13 @@ export const useCatalogueScreen = () => {
   useEffect(() => {
     if (isCatalogue) {
       if (
-        pageNo !== 1 &&
-        listProductsAPIResponse?.data?.endRecord >
+        listProductsAPIResponse?.isSuccess &&
+        listProductsAPIResponse?.data?.endRecord >=
           listProductsAPIResponse?.data?.total
       ) {
         return;
       }
-      listProductsAPI({
-        workspaceId,
-        params: {
-          customerId,
-          pageNo: pageNo,
-          pageSize: 20,
-        },
-        body: {
-          ...(searchKey?.length !== 0 ? { searchKey: searchKey } : {}),
-          sortDirection: 'ASC',
-          includeCategoryCodesList: true,
-          ...(searchKey?.length === 0
-            ? { categoryCodes: selectedCategories?.map((i) => i?.categoryCode) }
-            : {}),
-        },
-      });
+      getProductsList();
     }
   }, [isCatalogue, pageNo, selectedCategories, searchKey]);
 
@@ -669,6 +673,11 @@ export const useCatalogueScreen = () => {
       setPageNo(1);
     }
   }, [searchKey]);
+
+  useEffect(() => {
+    setPageNo(1);
+    getProductsList();
+  }, [selectedCategories]);
 
   return {
     pageNo,
