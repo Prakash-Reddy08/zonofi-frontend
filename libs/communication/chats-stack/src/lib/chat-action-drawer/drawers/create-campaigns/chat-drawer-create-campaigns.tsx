@@ -1097,7 +1097,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
                             lineHeight: '19px',
                           }}
                         >
-                          List View
+                          One Frame
                         </div>
                         <img src={SHARED_SVGS.ListView} />
                         <div
@@ -1106,7 +1106,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
                             ...globalStyles.font12,
                           }}
                         >
-                          Display More Detail Information.
+                          For the single image template
                         </div>
                       </div>
                     }
@@ -1130,7 +1130,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
                             lineHeight: '19px',
                           }}
                         >
-                          Gallery View
+                          Carousel
                         </div>
                         <img src={SHARED_SVGS.GalleryView} />
                         <div
@@ -1139,7 +1139,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
                             ...globalStyles.font12,
                           }}
                         >
-                          Display Image Focused View Of Products.
+                          For the multi-image swipeable template.
                         </div>
                       </div>
                     }

@@ -11,6 +11,7 @@ import {
   SHARED_SVGS,
   TableSkeleton,
   ThemeContext,
+  TexWithTruncate,
 } from '@zonofi/shared';
 import { useCampaingScreen } from '../hooks/useCampaignScreen';
 import { CreateCampaignDrawer } from '@zonofi/commerce-campaign-stack';
@@ -66,11 +67,13 @@ export const CampaignScreen: React.FC<{}> = () => {
             height={'52px'}
           />
           <div className="campaign-screen-product-desc">
-            <GetString
-              text={item.name}
-              fontStyle="semibold"
-              fontColor=" #32A7E8"
-              style={{ whiteSpace: 'nowrap', cursor: 'pointer' }}
+            <TexWithTruncate
+              title={item.name}
+              truncateValue={28}
+              color={'#32A7E8'}
+              textWithHover={true}
+              fontSize={14}
+              fontFamily={theme.fontConfig.semiBold.fontFamily}
             />
 
             <CustomEllipsis
