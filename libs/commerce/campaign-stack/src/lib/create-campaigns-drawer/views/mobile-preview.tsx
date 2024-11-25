@@ -5,7 +5,7 @@ import React, { useContext } from 'react';
 import { CampaignDataProps } from '../CreateCampaignsDrawer';
 import _ from 'lodash';
 import { fileData } from '../hooks/useCreateCampaign';
-import { ThemeContext, globalStyles } from '@zonofi/shared';
+import { SHARED_SVGS, ThemeContext, globalStyles } from '@zonofi/shared';
 import './image-upload-modal-content.scss';
 
 interface MobilePreviewProps {
@@ -61,16 +61,22 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
                 }}
               />
             ) : (
-              <GetString
-                text="Image appears here"
-                fontSize="12px"
-                fontColor="#8C8C8C"
-                style={{ whiteSpace: 'nowrap' }}
+              <img
+                src={SHARED_SVGS.Image}
+                alt="Uploaded"
+                style={{
+                  width: '100%',
+                  height: '100%',
+                  borderRadius: 16,
+                }}
               />
             )}
           </div>
           <div style={{ ...globalStyles.mL16, ...globalStyles.mR16 }}>
-            <GetString text={`🏠 ${workspace.spaceName}`} fontStyle="semibold" />
+            <GetString
+              text={`🏠 ${workspace.spaceName}`}
+              fontStyle="semibold"
+            />
             <div
               style={{
                 border: '1px dashed',

@@ -1270,17 +1270,12 @@ export const ChatDrawerForCreateCampaign: React.FC<
                             }}
                           />
                         ) : (
-                          <div className="empty-image-container">
-                            <img src={SHARED_SVGS.PhotoIcon} alt="" />
-                            <div
-                              style={{
-                                ...theme.fontConfig.regular,
-                                ...globalStyles.font12,
-                              }}
-                            >
-                              No Image
-                            </div>
-                          </div>
+                          <div
+                            className="image-container"
+                            style={{
+                              backgroundImage: `url(${SHARED_SVGS.Image})`,
+                            }}
+                          />
                         )}
                         <div
                           style={{
