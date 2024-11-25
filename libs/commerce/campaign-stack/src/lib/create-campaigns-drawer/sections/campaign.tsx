@@ -40,7 +40,7 @@ export const Campaign: React.FC<CampaignProps> = ({
   return (
     <div className="create-campaign-drawer-campaign-page">
       {currentStep === 'Details' && (
-        <div style={{ display: 'flex', padding: 16, height: '100%' }}>
+        <div style={{ display: 'flex',  height: '100%' }}>
           <CampaignForm
             campaignData={campaignData}
             onChange={onChange}

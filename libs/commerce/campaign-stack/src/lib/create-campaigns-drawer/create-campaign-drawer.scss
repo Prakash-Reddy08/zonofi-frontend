@@ -1,14 +1,15 @@
 .create-campaign-drawer {
   flex: 1;
-  background-color: #ECF0F4;
+  background-color: #ecf0f4;
   display: flex;
   flex-direction: column;
   overflow: hidden;
-
+  min-width: 62.6vw;
   &-campaign-page {
     display: flex;
     flex: 1;
     padding: 16px;
+    padding-right: 0px;
     overflow: scroll;
   }
 
@@ -50,7 +51,6 @@
 }
 
 .campaign-form {
-
   &-wrapper {
     display: flex;
     flex-direction: column;
@@ -70,7 +70,7 @@
     display: flex;
     gap: 8px;
     border-radius: 12px;
-    border: 1px solid #D9D9D9;
+    border: 1px solid #d9d9d9;
   }
 
   &-radio-btn {
@@ -79,8 +79,8 @@
     gap: 8px;
     padding: 12px;
     border-radius: 4px;
-    border: 1px solid #32A7E8;
-    background-color: #EBF6FD;
+    border: 1px solid #32a7e8;
+    background-color: #ebf6fd;
   }
 
   &-radio-text {
@@ -99,8 +99,8 @@
   align-items: center;
   justify-content: center;
   flex-direction: column;
-  background-color: #EBF6FD;
-  border: 1px dashed #7EC8F1;
+  background-color: #ebf6fd;
+  border: 1px dashed #7ec8f1;
 }
 
 .campaign-products-list {
@@ -143,7 +143,6 @@
 .campaign-mobile-preview {
   flex: 0.5;
   display: flex;
-  align-items: center;
   justify-content: center;
 
   &-msg-template {
@@ -154,8 +153,8 @@
     margin-left: 10px;
     overflow-wrap: anywhere;
     height: max-content;
-    background-color: #FFFFFF;
-    box-shadow: 0px 1px 0.5px #0B141A21;
+    background-color: #ffffff;
+    box-shadow: 0px 1px 0.5px #0b141a21;
     border-radius: 8px 8px 8px 0px;
   }
 
@@ -165,7 +164,7 @@
     margin-left: 8px;
     margin-right: 8px;
     margin-top: 16px;
-    background-color: #EBF6FD;
+    background-color: #ebf6fd;
     display: flex;
     align-items: center;
     border: 1px dashed #cfd3d8;
@@ -186,4 +185,7 @@
     cursor: default;
   }
 }
-    
+
+// .css-vwmvl4-MuiPaper-root-MuiDrawer-paper {
+//   min-width: 62.6%;
+// }

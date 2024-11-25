@@ -616,15 +616,24 @@ export const ChatDrawerForCreateCampaign: React.FC<
 
   const isContinueEnable = useMemo(() => {
     return (
-      (fileData?.uri &&
+      (((fileData?.uri &&
         !_.isEmpty(fileData?.uri) &&
+        selectedProductView === 'LIST') ||
+        selectedProductView === 'GALLERY') &&
         !_.isEmpty(campaignName) &&
         !_.isEmpty(campaignDescription) &&
         activeScreen === ActiveCampaignView.CREATE_CAMPAIGN_VIEW) ||
       (activeScreen === ActiveCampaignView.PRODUCT_SELECT_VIEW &&
         selectedIds?.length > 0)
     );
-  }, [fileData, campaignName, campaignDescription, activeScreen, selectedIds]);
+  }, [
+    fileData,
+    campaignName,
+    campaignDescription,
+    activeScreen,
+    selectedIds,
+    selectedProductView,
+  ]);
 
   const openFileSelector = () => {
     getDocumentAsync({})
@@ -908,27 +917,127 @@ export const ChatDrawerForCreateCampaign: React.FC<
               Campaign Details
             </div> */}
             <div className="content-container">
-              <div className="content-left-container">
+              <div
+                className="content-left-container"
+                style={selectedProductView === 'LIST' ? { height: '72vh' } : {}}
+              >
                 <div
                   style={{
                     ...theme.fontConfig.semiBold,
+                    lineHeight: '16px',
+                    ...globalStyles.mB6,
                     ...globalStyles.font12,
-                    ...globalStyles.mB8,
-                    lineHeight: '17px',
                   }}
                 >
-                  Campaign Image
+                  Template View
                 </div>
-                <div
-                  style={{
-                    ...theme.fontConfig.regular,
-                    ...globalStyles.font12,
-                    color: '#676769',
-                  }}
+                <RadioGroup
+                  row
+                  name="campaign-type-radio"
+                  value={selectedProductView}
+                  defaultValue={selectedProductView}
+                  onChange={(e) => setSelectedProductView(e?.target?.value)}
                 >
-                  {Strings.CAMPAIGN_FILE_FORMAT_TEXT}
-                </div>
-                {renderUploadButton()}
+                  <div style={{ display: 'flex' }}>
+                    <FormControlLabel
+                      value="LIST"
+                      style={{ alignItems: 'flex-start' }}
+                      control={
+                        <Radio
+                          style={{ zIndex: 20, fontSize: 20, color: '#32A7E8' }}
+                          checked={selectedProductView === 'LIST'}
+                        />
+                      }
+                      label={
+                        <div
+                          style={{ ...globalStyles.flexColumn, marginTop: 8 }}
+                        >
+                          <div
+                            style={{
+                              ...theme.fontConfig.semiBold,
+                              ...globalStyles.font14,
+
+                              lineHeight: '19px',
+                            }}
+                          >
+                            One Frame
+                          </div>
+                          <img src={SHARED_SVGS.ListView} />
+                          <div
+                            style={{
+                              ...theme.fontConfig.regular,
+                              ...globalStyles.font12,
+                            }}
+                          >
+                            For the single image template
+                          </div>
+                        </div>
+                      }
+                    />
+                    <FormControlLabel
+                      value="GALLERY"
+                      style={{ alignItems: 'flex-start' }}
+                      control={
+                        <Radio
+                          style={{ zIndex: 20, fontSize: 20, color: '#32A7E8' }}
+                          checked={selectedProductView === 'GALLERY'}
+                        />
+                      }
+                      label={
+                        <div
+                          style={{ ...globalStyles.flexColumn, marginTop: 8 }}
+                        >
+                          <div
+                            style={{
+                              ...theme.fontConfig.semiBold,
+                              ...globalStyles.font14,
+
+                              lineHeight: '19px',
+                            }}
+                          >
+                            Carousel
+                          </div>
+                          <img src={SHARED_SVGS.GalleryView} />
+                          <div
+                            style={{
+                              ...theme.fontConfig.regular,
+                              ...globalStyles.font12,
+                            }}
+                          >
+                            For the multi-image swipeable template.
+                          </div>
+                        </div>
+                      }
+                    />
+                  </div>
+                </RadioGroup>
+
+                {selectedProductView === 'LIST' && (
+                  <>
+                    <div
+                      style={{
+                        ...theme.fontConfig.semiBold,
+                        ...globalStyles.font12,
+                        ...globalStyles.mB8,
+                        ...globalStyles.mT20,
+                        lineHeight: '17px',
+                      }}
+                    >
+                      Campaign Image
+                    </div>
+                    <div
+                      style={{
+                        ...theme.fontConfig.regular,
+                        ...globalStyles.font12,
+                        color: '#676769',
+                      }}
+                    >
+                      {Strings.CAMPAIGN_FILE_FORMAT_TEXT}
+                    </div>
+                    {renderUploadButton()}
+                  </>
+                )}
+
                 <TextField
                   variant="outlined"
                   inputProps={{
@@ -1101,92 +1210,6 @@ export const ChatDrawerForCreateCampaign: React.FC<
                         >
                           Display products without prices for your buyers to
                           enquire about prices
-                        </div>
-                      </div>
-                    }
-                  />
-                </RadioGroup>
-
-                <div
-                  style={{
-                    ...theme.fontConfig.semiBold,
-                    lineHeight: '16px',
-                    ...globalStyles.mB6,
-                    ...globalStyles.mT20,
-                    ...globalStyles.font12,
-                  }}
-                >
-                  Products View
-                </div>
-                <RadioGroup
-                  row
-                  name="campaign-type-radio"
-                  value={selectedProductView}
-                  defaultValue={selectedProductView}
-                  onChange={(e) => setSelectedProductView(e?.target?.value)}
-                >
-                  <FormControlLabel
-                    value="LIST"
-                    style={{ alignItems: 'flex-start' }}
-                    control={
-                      <Radio
-                        style={{ zIndex: 20, fontSize: 20, color: '#32A7E8' }}
-                        checked={selectedProductView === 'LIST'}
-                      />
-                    }
-                    label={
-                      <div style={{ ...globalStyles.flexColumn, marginTop: 8 }}>
-                        <div
-                          style={{
-                            ...theme.fontConfig.semiBold,
-                            ...globalStyles.font14,
-
-                            lineHeight: '19px',
-                          }}
-                        >
-                          One Frame
-                        </div>
-                        <img src={SHARED_SVGS.ListView} />
-                        <div
-                          style={{
-                            ...theme.fontConfig.regular,
-                            ...globalStyles.font12,
-                          }}
-                        >
-                          For the single image template
-                        </div>
-                      </div>
-                    }
-                  />
-                  <FormControlLabel
-                    value="GALLERY"
-                    style={{ alignItems: 'flex-start' }}
-                    control={
-                      <Radio
-                        style={{ zIndex: 20, fontSize: 20, color: '#32A7E8' }}
-                        checked={selectedProductView === 'GALLERY'}
-                      />
-                    }
-                    label={
-                      <div style={{ ...globalStyles.flexColumn, marginTop: 8 }}>
-                        <div
-                          style={{
-                            ...theme.fontConfig.semiBold,
-                            ...globalStyles.font14,
-
-                            lineHeight: '19px',
-                          }}
-                        >
-                          Carousel
-                        </div>
-                        <img src={SHARED_SVGS.GalleryView} />
-                        <div
-                          style={{
-                            ...theme.fontConfig.regular,
-                            ...globalStyles.font12,
-                          }}
-                        >
-                          For the multi-image swipeable template.
                         </div>
                       </div>
                     }
@@ -1720,7 +1743,6 @@ export const ChatDrawerForCreateCampaign: React.FC<
       setActiveScreen(ActiveCampaignView.CREATE_CAMPAIGN_VIEW);
     }
   }, [fetchCampaignProductsByIdAPIResponse]);
-
 
   return (
     <DrawerWrapper
