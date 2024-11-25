@@ -30,8 +30,6 @@ import {
   CampaignDetailsV2Request,
   CampaignFiltersResponse,
   CampaignFiltersRequest,
-  PublishCampaignResponse,
-  PublishCampaignRequest
 } from './model';
 
 export const campaginsApi = Api.injectEndpoints({
@@ -185,22 +183,8 @@ export const campaginsApi = Api.injectEndpoints({
         return {
           url: `/hub/commerce-v2/campaigns/customers`,
           method: 'DELETE',
-          params: { params, random: Math.random() },
+          params: { ...params, random: Math.random() },
           body: { customerIds },
-        };
-      },
-    }),
-
-    publishCampaign: builder.mutation<
-      PublishCampaignResponse,
-      PublishCampaignRequest
-    >({
-      query({ workspaceId, sellerWorkspaceId, body }) {
-        return {
-          url: `/hub/commerce-v2/campaigns/publish/${workspaceId}`,
-          method: 'POST',
-          params: { sellerWorkspaceId },
-          body: body,
         };
       },
     }),
@@ -216,7 +200,6 @@ export const campaginsApi = Api.injectEndpoints({
           params: params,
         };
       },
-
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
         queryFulfilled.then((response) => {
           const statusArray = response?.data?.status?.map((status) => ({
@@ -260,5 +243,4 @@ export const {
   useRemoveProductFromCampaignMutation,
   useGetCampaignProductsMutation,
   useLazyGetCampaignFiltersQuery,
-  usePublishCampaignMutation,
 } = campaginsApi;
