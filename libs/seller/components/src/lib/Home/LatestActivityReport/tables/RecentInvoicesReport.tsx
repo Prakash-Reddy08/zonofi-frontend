@@ -177,7 +177,7 @@ export const RecentInvoicesReport: React.FC<RecentInvoicesReport> = ({
         ),
         date: item?.invoiceDate,
         qty: item?.qty || 0,
-        value: getFormattedAmount(Number(item?.totalvalue)),
+        value: getFormattedAmount(Number(item?.invoiceValue)),
         customer: item?.customerName,
         status: getStatus(item?.invoiceStatus, theme),
       };
