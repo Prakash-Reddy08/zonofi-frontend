@@ -119,6 +119,9 @@ export type BottomNavigationStackParamList = {
   HomeScreen: {
     bottomInsets: number;
   };
+  CustomersScreen: {
+    bottomInsets: number;
+  };
   ThreadsScreen: {
     bottomInsets: number;
   };

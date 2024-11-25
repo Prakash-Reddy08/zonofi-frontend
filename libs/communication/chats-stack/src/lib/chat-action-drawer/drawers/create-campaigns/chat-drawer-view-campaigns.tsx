@@ -50,7 +50,7 @@ export const ChatDrawerForViewCampaign: React.FC<
   const [pageNo, setPageNo] = useState(1);
 
   const [fetchCampaignsAPI, fetchCampaignsAPIResponse] =
-    useGetAllCampaignsMutation();
+  useGetAllCampaignsMutation();
 
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -119,7 +119,7 @@ export const ChatDrawerForViewCampaign: React.FC<
         </div>
       ) : (
         <img
-          src={item?.assets?.[0].preview}
+          src={item?.assets?.[0].source}
           alt=""
           className="campaign-preview-container"
         />
@@ -164,7 +164,7 @@ export const ChatDrawerForViewCampaign: React.FC<
             : '-'}
         </span>
       ),
-      products: item?.productVariants?.length,
+      products: item?.productVariantsCount,
       action: (
         <div
           style={{

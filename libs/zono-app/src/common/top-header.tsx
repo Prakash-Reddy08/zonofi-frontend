@@ -201,7 +201,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
               ]}
             >
               {truncateText
-                ? titleTruncate(getFormattedName(headerText), 18)
+                ? titleTruncate(getFormattedName(String(headerText)), 18)
                 : headerText}
             </Text>
             {getSubHeaderText()}

@@ -24,6 +24,9 @@ import {
   CampaignActionType,
   PublishStatus,
   SiftScreenEnum,
+  updateEpochTimeWithScreen,
+  dispatch,
+  EpochScreenType,
 } from '@zonofi/seller-rtk-store';
 export const CampaignScreen: React.FC<{}> = () => {
   const { theme } = useContext(ThemeContext);
@@ -37,7 +40,6 @@ export const CampaignScreen: React.FC<{}> = () => {
     pageSize,
     openCalender,
     dateSelectionRange,
-    setDateSelectionRange,
     setOpenCalender,
     getColor,
     setPageNo,
@@ -89,8 +91,8 @@ export const CampaignScreen: React.FC<{}> = () => {
                   : `Updated on ${moment(item?.updatedDate).format(
                       'DD MMM YYYY'
                     )}` +
-                    `  | ${item?.customers?.length || 0} Customers  |  ${
-                      item?.productVariants?.length || 0
+                    `  | ${item?.customersCount || 0} Customers  |  ${
+                      item?.productVariantsCount || 0
                     } Products`
               }
               fontSize="12px"
@@ -100,7 +102,7 @@ export const CampaignScreen: React.FC<{}> = () => {
           </div>
         </div>
       ),
-      target: item?.customers?.length || '-',
+      target: item?.customersCount || '-',
       sent: item?.metric.sent || '-',
       impressions: item?.metric?.impressions || '-',
       engaged: item?.metric?.engaged || '-',
@@ -200,7 +202,15 @@ export const CampaignScreen: React.FC<{}> = () => {
           }}
           calendar={{
             dateSelectionRange: dateSelectionRange,
-            setDateSelectionRange: setDateSelectionRange,
+            setDateSelectionRange: (val) => {
+              dispatch(
+                updateEpochTimeWithScreen({
+                  startDate: val?.startDate,
+                  endDate: val?.endDate,
+                  screen: EpochScreenType.CAMPAIGN_LIST,
+                })
+              );
+            },
             open: openCalender,
             setOpen: setOpenCalender,
           }}
@@ -210,7 +220,9 @@ export const CampaignScreen: React.FC<{}> = () => {
           extraJSXElements={[<CreateCampaign />]}
         />
         {/* <AppliedSmartFilterView /> */}
-        <AppliedSiftFilterView />
+        <AppliedSiftFilterView
+          epochScreenType={EpochScreenType.CAMPAIGN_LIST}
+        />
         <div className="campaign-screen-table-wrapper">
           {campaignListResponse.isLoading ? (
             <div style={{ flex: 1, display: 'flex' }}>
