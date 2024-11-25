@@ -23,8 +23,8 @@ export enum DateFilter {
   TODAY = 'Today',
   YESTERDAY = 'Yesterday',
   CUSTOM_DATE = 'Custom Date',
-  This_Year="This Year Till Date",
-  Last_Year="Last Year"
+  This_Year = 'This Year Till Date',
+  Last_Year = 'Last Year',
 }
 
 const getQuarterDates = (today: Date) => {
@@ -146,10 +146,7 @@ export const ReportsDateDefaultOptionsArray = [
       ),
     },
   },
- 
- 
 
- 
   {
     label: DateFilter.CUSTOM_DATE,
     dateTime: {
@@ -172,6 +169,13 @@ export const ReportDayBookDefaultOptionsArray = [
     dateTime: {
       startDate: new Date(moment().subtract(1, 'days').format('YYYY-MM-DD')),
       endDate: new Date(moment().subtract(1, 'days').format('YYYY-MM-DD')),
+    },
+  },
+  {
+    label: DateFilter.This_Week,
+    dateTime: {
+      startDate: new Date(moment().startOf('week').toDate()),
+      endDate: new Date(moment().format('YYYY-MM-DD')),
     },
   },
 
