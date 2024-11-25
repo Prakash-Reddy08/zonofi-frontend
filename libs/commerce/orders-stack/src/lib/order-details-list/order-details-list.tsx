@@ -18,7 +18,10 @@ import {
   ColumnKey,
   OrderStatusEnum,
 } from '@zonofi/seller-rtk-store';
-import { useGetIsUserPermitted, useReactTableCell } from '@zonofi/seller-utilities';
+import {
+  useGetIsUserPermitted,
+  useReactTableCell,
+} from '@zonofi/seller-utilities';
 import { TouchableOpacity } from 'react-native-gesture-handler';
 import _ from 'lodash';
 import Popup from 'reactjs-popup';
@@ -129,12 +132,16 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const loggedInUserType = useGetLoggedInUserType();
-  const isUserPermittedToEditPrice = useGetIsUserPermitted(['sales_order_price_edit'])
+  const isUserPermittedToEditPrice = useGetIsUserPermitted([
+    'sales_order_price_edit',
+  ]);
   const [openReplaceDropdown, setOpenReplaceDropdown] = useState(false);
   const [activeRow, setActiveRow] = useState<number>(0);
   const [activeInputType, setActiveInputType] = useState<'price' | 'quantity'>(
     'price'
   );
+  const popupRef = useRef() as any;
+  const [openModal, setOpenModal] = useState({ open: false, id: '' });
 
   const [isActiveEditLine, setIsActiveEditLine] = useState<activeEditLine>({
     id: 0,
@@ -262,96 +269,93 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
     </ProtectedTouchableOpacity>
   );
 
-  const getRowCellDataMap = (orderItems: LineData[]) => {
-    const popupRef = useRef() as any;
-    const [openModal, setOpenModal] = useState({ open: false, id: '' });
-
-    const renderinvoiceNumbers = (invoiceNumberList: string[], id: string) => {
-      return invoiceNumberList?.length > 0 ? (
-        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-          <Text
-            style={{
-              fontSize: 14,
-              color: theme.text.primary,
-              fontFamily: theme.fontConfig.regular.fontFamily,
-              marginRight: 3,
-            }}
-          >
-            {invoiceNumberList[0]}
-          </Text>
-          {invoiceNumberList?.length > 1 && (
-            <TouchableOpacity>
-              <Popup
-                ref={popupRef}
-                trigger={
-                  <View>
-                    <Text
-                      style={[
-                        {
-                          fontSize: 13,
-                          padding: 3,
-                          fontFamily: theme.fontConfig.regular.fontFamily,
-                          color: theme.enableEdit
-                            ? colors.manatee.color
-                            : '#4481B4',
-                          textDecorationLine: 'underline',
-                          textDecorationColor: '#4481B4',
-                        },
-                      ]}
-                    >
-                      {`+ ${invoiceNumberList.length - 1}`}
-                    </Text>
-                  </View>
-                }
-                open={openModal.open && openModal.id === id}
-                onOpen={() => setOpenModal({ open: true, id })}
-                on={['focus', 'hover']}
-                onClose={() => setOpenModal({ open: false, id: '' })}
-                position={['bottom left', 'bottom center']}
-                contentStyle={{ zIndex: 420000 }}
-              >
-                <View
-                  style={{
-                    backgroundColor: theme?.menu?.background,
-                    borderColor: theme.enableEdit ? 'transparent' : '#DFE0E0',
-                    height: 'auto',
-                    width: 'auto',
-                    shadowColor: '#00000029',
-                    shadowOffset: {
-                      width: 0,
-                      height: 3,
-                    },
-                    flexDirection: 'column',
-                    shadowOpacity: 0.6,
-                    shadowRadius: 6,
-                    padding: 8,
-                    borderRadius: 8,
-                  }}
-                >
-                  {invoiceNumberList?.map((x) => (
-                    <Text
-                      style={[
-                        {
-                          fontSize: 12,
-                          color: theme.text.primary,
-                          fontFamily: theme.fontConfig.regular.fontFamily,
-                          marginBottom: 4,
-                        },
-                      ]}
-                    >
-                      {x}
-                    </Text>
-                  ))}
+  const renderinvoiceNumbers = (invoiceNumberList: string[], id: string) => {
+    return invoiceNumberList?.length > 0 ? (
+      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+        <Text
+          style={{
+            fontSize: 14,
+            color: theme.text.primary,
+            fontFamily: theme.fontConfig.regular.fontFamily,
+            marginRight: 3,
+          }}
+        >
+          {invoiceNumberList[0]}
+        </Text>
+        {invoiceNumberList?.length > 1 && (
+          <TouchableOpacity>
+            <Popup
+              ref={popupRef}
+              trigger={
+                <View>
+                  <Text
+                    style={[
+                      {
+                        fontSize: 13,
+                        padding: 3,
+                        fontFamily: theme.fontConfig.regular.fontFamily,
+                        color: theme.enableEdit
+                          ? colors.manatee.color
+                          : '#4481B4',
+                        textDecorationLine: 'underline',
+                        textDecorationColor: '#4481B4',
+                      },
+                    ]}
+                  >
+                    {`+ ${invoiceNumberList.length - 1}`}
+                  </Text>
                 </View>
-              </Popup>
-            </TouchableOpacity>
-          )}
-        </View>
-      ) : (
-        '-'
-      );
-    };
+              }
+              open={openModal.open && openModal.id === id}
+              onOpen={() => setOpenModal({ open: true, id })}
+              on={['focus', 'hover']}
+              onClose={() => setOpenModal({ open: false, id: '' })}
+              position={['bottom left', 'bottom center']}
+              contentStyle={{ zIndex: 420000 }}
+            >
+              <View
+                style={{
+                  backgroundColor: theme?.menu?.background,
+                  borderColor: theme.enableEdit ? 'transparent' : '#DFE0E0',
+                  height: 'auto',
+                  width: 'auto',
+                  shadowColor: '#00000029',
+                  shadowOffset: {
+                    width: 0,
+                    height: 3,
+                  },
+                  flexDirection: 'column',
+                  shadowOpacity: 0.6,
+                  shadowRadius: 6,
+                  padding: 8,
+                  borderRadius: 8,
+                }}
+              >
+                {invoiceNumberList?.map((x) => (
+                  <Text
+                    style={[
+                      {
+                        fontSize: 12,
+                        color: theme.text.primary,
+                        fontFamily: theme.fontConfig.regular.fontFamily,
+                        marginBottom: 4,
+                      },
+                    ]}
+                  >
+                    {x}
+                  </Text>
+                ))}
+              </View>
+            </Popup>
+          </TouchableOpacity>
+        )}
+      </View>
+    ) : (
+      '-'
+    );
+  };
 
+  const getRowCellDataMap = (orderItems: LineData[]) => {
     return orderItems.map((item, index) => {
       const orderLine: EditLineData = {
         ...getFilteredObj(item),
@@ -430,7 +434,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
         pts:
           item?.productVariant?.id === null ? (
             <span>-</span>
-          ) : isUserPermittedToEditPrice ? (
+          ) : isEditable && isUserPermittedToEditPrice ? (
             <div
               style={{
                 display: 'flex',
