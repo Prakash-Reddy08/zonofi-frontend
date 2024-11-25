@@ -280,6 +280,7 @@ export interface CampaignDetails {
   productCount: number;
   createdDate: string;
   publishedDate: string;
+  updatedDate: string;
   description: string;
   type: string;
   productView: string;
