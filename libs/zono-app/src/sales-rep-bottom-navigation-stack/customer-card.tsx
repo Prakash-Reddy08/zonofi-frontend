@@ -108,7 +108,9 @@ export const CustomerCard: React.FC<Props> = ({
       });
     } else {
       // @ts-ignore
-      navigation.navigate(ZONOAPPROUTES.THREAD_SCREEN);
+      navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+        screen: ZONOAPPROUTES.PRINCIPAL_HOME_SCREEN,
+      });
     }
   };
 
