@@ -271,10 +271,10 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
               }}
             />
             <div className="campaign-form-radio-text">
-              <GetString text="List View" fontStyle="semibold" />
+              <GetString text="One Frame" fontStyle="semibold" />
               <img src={SHARED_SVGS.ListView} />
               <GetString
-                text="Display more detail information."
+                text="For the single image template."
                 fontSize="14px"
               />
             </div>
@@ -300,10 +300,10 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
               }}
             />
             <div className="campaign-form-radio-text">
-              <GetString text="Gallery View" fontStyle="semibold" />
+              <GetString text="Carousel" fontStyle="semibold" />
               <img src={SHARED_SVGS.GalleryView} />
               <GetString
-                text="Display image focused view of products."
+                text="For the multi-image swipeable template."
                 fontSize="14px"
               />
             </div>
