@@ -15,7 +15,7 @@ main.empty-container {
 
     &.header-section {
       margin-block: 4px;
-      padding-left: 38px;
+      padding-left: 18px;
       padding-right: 24px;
       padding-top: 20px;
       padding-bottom: 15px;
@@ -98,7 +98,7 @@ main.campaigns-container {
     justify-content: space-between;
 
     &.header-section {
-      padding-left: 38px;
+      padding-left: 18px;
       padding-right: 24px;
       padding-top: 10px;
       .header-content {
@@ -342,7 +342,7 @@ main.create-campaign-container {
     }
 
     .content-section {
-      padding: 32px;
+      padding: 16px;
       flex: 1;
 
       .content-container {

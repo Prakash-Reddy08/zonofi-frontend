@@ -55,10 +55,11 @@ import { FormControlLabel, Radio, RadioGroup, TextField } from '@mui/material';
 import { TransformWrapper, TransformComponent } from 'react-zoom-pan-pinch';
 import { Toast } from '@zonofi/seller-design-system';
 import { Avatar } from '@zonofi/chats-web';
+import { CampaignMobilePreview } from './mobile-preview';
 
 interface ChatDrawerForCreateCampaign {}
 
-interface fileData {
+export interface fileData {
   uri: string;
   type: string;
   data: any;
@@ -882,32 +883,25 @@ export const ChatDrawerForCreateCampaign: React.FC<
     });
   };
 
+  const onGoBack = () => {
+    if (
+      activeScreen === ActiveCampaignView.CREATE_CAMPAIGN_VIEW
+    ) {
+      clearData();
+      setActiveScreen(ActiveCampaignView.Campaign_List_View);
+    } else if (
+      activeScreen === ActiveCampaignView.PRODUCT_SELECT_VIEW
+    ) {
+      setActiveScreen(
+        ActiveCampaignView.CREATE_CAMPAIGN_VIEW
+      );
+    }
+  }
+
   const renderCreateCampaignView = () => (
     <main className="chat-drawer-main create-campaign-container">
-      <ChatDetailsHeader onClose={onCloseActionDrawer} />
+      <ChatDetailsHeader onClose={onCloseActionDrawer}  onGoBack={onGoBack} />
       <div className="create-campaign-container">
-        <div className="header-section">
-          <div
-            className="header-content"
-            onClick={() => {
-              if (activeScreen === ActiveCampaignView.CREATE_CAMPAIGN_VIEW) {
-                clearData();
-                setActiveScreen(ActiveCampaignView.Campaign_List_View);
-              } else if (
-                activeScreen === ActiveCampaignView.PRODUCT_SELECT_VIEW
-              ) {
-                setActiveScreen(ActiveCampaignView.CREATE_CAMPAIGN_VIEW);
-              }
-            }}
-          >
-            <div className="back-icon">
-              <img src={SHARED_SVGS.LeftArrow} alt="" />
-            </div>
-            <div className="title" style={theme.fontConfig.semiBold}>
-              Create Campaign
-            </div>
-          </div>
-        </div>
         {activeScreen === ActiveCampaignView.CREATE_CAMPAIGN_VIEW ? (
           <div className="content-section">
             {/* <div
@@ -921,6 +915,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
                 className="content-left-container"
                 style={selectedProductView === 'LIST' ? { height: '72vh' } : {}}
               >
+              
                 <div
                   style={{
                     ...theme.fontConfig.semiBold,
@@ -1217,186 +1212,15 @@ export const ChatDrawerForCreateCampaign: React.FC<
                 </RadioGroup>
               </div>
               <div className="content-right-container">
-                <div className="preview-container">
-                  <div className="preview-header">
-                    <img
-                      src={SHARED_SVGS.ZotokIcon}
-                      alt=""
-                      style={{ ...globalStyles.mR8 }}
-                    />
-                    <div
-                      style={{
-                        ...theme.fontConfig.semiBold,
-                        ...globalStyles.font13,
-                      }}
-                    >
-                      Zotok powered by Zono
-                    </div>
-                  </div>
-                  <div
-                    className="preview-content"
-                    style={{
-                      backgroundImage: `url(${SHARED_SVGS.WhatsAppBackground})`,
-                      maxHeight: 500,
-                      overflowY: 'scroll',
-                      borderRadius: 18,
-                    }}
-                  >
-                    <div className="bubble-container">
-                      <div className="avatar">
-                        <Avatar
-                          size="mini"
-                          title={currentChannel?.channelName || ''}
-                          id={currentChannel?.id || ''}
-                          variant={'user'}
-                        />
-                      </div>
-                      <div className="preview-card">
-                        <div
-                          className="text"
-                          style={{
-                            ...theme.fontConfig.semiBold,
-                          }}
-                        >
-                          You
-                        </div>
-                        {fileData?.uri &&
-                        !_.isEmpty(fileData?.uri) &&
-                        fileUploaded ? (
-                          <div
-                            className="image-container"
-                            style={{
-                              backgroundImage: `url(${fileData?.uri})`,
-                            }}
-                          />
-                        ) : (
-                          <div
-                            className="image-container"
-                            style={{
-                              backgroundImage: `url(${SHARED_SVGS.Image})`,
-                            }}
-                          />
-                        )}
-                        <div
-                          style={{
-                            ...globalStyles.mL16,
-                            ...globalStyles.mR16,
-                          }}
-                        >
-                          <div
-                            style={{
-                              ...theme.fontConfig.semiBold,
-                              ...globalStyles.font14,
-                              lineHeight: '20px',
-                              ...globalStyles.mT12,
-                            }}
-                          >
-                            {`🏠 ${
-                              loggedInUserType === 'distributor'
-                                ? selectedSeller?.spaceName
-                                : workspace?.spaceName
-                            }`}
-                          </div>
-                          <div
-                            style={{
-                              ...theme.fontConfig.semiBold,
-                              whiteSpace: 'nowrap',
-                              overflow: 'hidden',
-                              textOverflow: 'clip',
-                            }}
-                          >
-                            -------------------------------------
-                          </div>
-                          {!_.isEmpty(campaignName) ? (
-                            <div
-                              style={{
-                                ...theme.fontConfig.semiBold,
-                                ...globalStyles.font14,
-                                ...globalStyles.mT12,
-                                wordWrap: 'break-word',
-                              }}
-                            >
-                              {campaignName}
-                            </div>
-                          ) : (
-                            <div
-                              style={{
-                                ...theme.fontConfig.regular,
-                                ...globalStyles.mT12,
-                                lineHeight: '19px',
-                              }}
-                              className="content-grey"
-                            >
-                              Enter campaign title
-                            </div>
-                          )}
-                          {!_.isEmpty(campaignDescription) ? (
-                            <div
-                              style={{
-                                ...theme.fontConfig.regular,
-                                ...globalStyles.font14,
-                                ...globalStyles.mT12,
-                                wordWrap: 'break-word',
-                              }}
-                            >
-                              {`Amazing Offer on ${campaignDescription}`}
-                            </div>
-                          ) : (
-                            <div
-                              style={{
-                                ...theme.fontConfig.regular,
-                                ...globalStyles.mT12,
-                                lineHeight: '19px',
-                              }}
-                              className="content-grey"
-                            >
-                              <span
-                                style={{
-                                  ...theme.fontConfig.regular,
-                                  color: theme.text.primary,
-                                }}
-                              >
-                                Amazing Offer on{' '}
-                              </span>
-                              <br />
-                              Enter campaign description here…
-                            </div>
-                          )}
-                          <div
-                            style={{
-                              ...theme.fontConfig.semiBold,
-                              ...globalStyles.mT12,
-                              ...globalStyles.font14,
-                            }}
-                          >
-                            {`🔥Hurry up !!! Get your exclusive quote today.`}
-                          </div>
-                        </div>
-
-                        <div className="hr-line" style={globalStyles.mT12} />
-                        <div
-                          className="bottom-button"
-                          style={{
-                            ...theme.fontConfig.semiBold,
-                            ...globalStyles.font14,
-                          }}
-                        >
-                          Know More
-                        </div>
-                        <div className="hr-line" />
-                        <div
-                          className="bottom-button"
-                          style={{
-                            ...theme.fontConfig.semiBold,
-                            ...globalStyles.font14,
-                          }}
-                        >
-                          May Be Later
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
+                <CampaignMobilePreview
+                  fileData={fileData}
+                  campaignName={campaignName}
+                  campaignDescription={campaignDescription}
+                  selectedProductView={selectedProductView}
+                  error={error}
+                  fileUploaded={fileUploaded}
+                  openUploadModal={openUploadModal}
+                />
                 {/* <ChatMobileLayout>
                   <TemplatePreviewBubble />
                 </ChatMobileLayout> */}
