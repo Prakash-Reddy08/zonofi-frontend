@@ -112,6 +112,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
   const [selectedProductView, setSelectedProductView] =
     useState<string>('LIST');
   const [selectedCampaignId, setSelctedCampaignId] = useState('');
+  const [sendNow, setSendNow] = useState<boolean>(false);
 
   const [toastMsg, setToastMsg] = useState<TostMsg>({
     toast: false,
@@ -233,7 +234,11 @@ export const ChatDrawerForCreateCampaign: React.FC<
       } else {
         setFileUploaded(false);
       }
-
+      setSelectedIds(
+        campaignByIdResponse?.data?.data?.productVariants?.map(
+          (x) => x?.productVariants?.[0]?.id
+        ) ?? []
+      );
       fetchCampaignProductsByIdAPI({
         workspaceId,
         params: {
@@ -316,14 +321,13 @@ export const ChatDrawerForCreateCampaign: React.FC<
     formData.append('type', selectedCampaignType);
     formData.append('imagePreview', selectedProductView);
     formData.append('customerIds[]', currentChannel?.customerId || '');
-      //@ts-ignore
-    formData.append('sendNow', sendNow)
+    //@ts-ignore
+    formData.append('sendNow', sendNow);
     if (type === 'update') {
       formData.append('id', selectedCampaignId || '');
     }
 
     if (fileData?.uri?.startsWith('https')) {
-
       createCampaign({
         workspaceId,
         sellerWorkspaceId: selectedPrincipal?.sellerId || workspaceId,
@@ -466,44 +470,51 @@ export const ChatDrawerForCreateCampaign: React.FC<
       setToastMsg({
         toast: true,
         toastType: ToastType.SUCCESS,
-        msg: 'Campaign Created Successfully',
+        msg: selectedCampaignId
+          ? sendNow
+            ? `${campaignName} Sent Successfully to ${currentChannel?.customerName}`
+            : 'Campaign Updated Successfully'
+          : 'Campaign Created Successfully',
         title: ToastType.SUCCESS,
       });
       setActiveScreen(ActiveCampaignView.Campaign_List_View);
 
-      fetchCampaignById({
-        workspaceId,
-        sellerWorkspaceId: selectedPrincipal?.sellerId || workspaceId,
-        campaignId: createCampaignResponse?.data?.id,
-      })
-        ?.unwrap()
-        ?.then((res1) => {
-          fetchCampaignProductsByIdAPI({
-            workspaceId,
-            params: {
-              campaignId: createCampaignResponse?.data?.id,
-              includeProducts: true,
-              sellerWorkspaceId: workspaceId,
-              customerId: currentChannel?.customerId,
-            },
-          })
-            ?.unwrap()
-            ?.then((res) => {
-              fetchSendCampaign({
-                id: createCampaignResponse?.data?.id,
-                source: res1?.data?.source,
-                name: campaignName,
-                description: campaignDescription,
-                productVariants: res?.data?.productVariants?.map((i) => {
-                  return {
-                    name: i?.productVariants?.[0]?.name,
-                    minOrderQty: i?.productVariants?.[0]?.minOrderQty,
-                    price: i?.productVariants?.[0]?.price,
-                  };
-                }),
+      if (selectedCampaignId) {
+        fetchCampaignById({
+          workspaceId,
+          sellerWorkspaceId: selectedPrincipal?.sellerId || workspaceId,
+          campaignId: selectedCampaignId,
+          includeProducts: true,
+        })
+          ?.unwrap()
+          ?.then((res1) => {
+            fetchCampaignProductsByIdAPI({
+              workspaceId,
+              params: {
+                campaignId: selectedCampaignId,
+                includeProducts: true,
+                sellerWorkspaceId: workspaceId,
+                customerId: currentChannel?.customerId,
+              },
+            })
+              ?.unwrap()
+              ?.then((res) => {
+                fetchSendCampaign({
+                  id: selectedCampaignId,
+                  source: res1?.data?.source,
+                  name: campaignName,
+                  description: campaignDescription,
+                  productVariants: res?.data?.productVariants?.map((i) => {
+                    return {
+                      name: i?.productVariants?.[0]?.name,
+                      minOrderQty: i?.productVariants?.[0]?.minOrderQty,
+                      price: i?.productVariants?.[0]?.price,
+                    };
+                  }),
+                });
               });
-            });
-        });
+          });
+      }
     } else if (createCampaignResponse?.isError) {
       setToastMsg({
         toast: true,
@@ -590,6 +601,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
       workspaceId,
       sellerWorkspaceId: selectedPrincipal?.sellerId || workspaceId,
       campaignId: id,
+      includeProducts: true,
       // customerId: currentChannel?.customerId ?? '',
     });
     fetchAllCampaignProductsAPI({
@@ -1461,6 +1473,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
                 }}
                 onClick={() => {
                   if (!currentChannel?.isLockedCustomer) {
+                    setSendNow(false);
                     fetchCreateCampaign(false, 'update');
                   } else {
                     setCustomerLockedMsg();
@@ -1481,6 +1494,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
                     !currentChannel?.isLockedCustomer &&
                     currentChannel?.type !== 'T'
                   ) {
+                    setSendNow(true);
                     fetchCreateCampaign(true, 'update');
                     sendCampaigns();
                   } else if (
@@ -1568,6 +1582,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
             : undefined,
           backgroundSize: 'cover',
           backgroundRepeat: 'repeat',
+          minHeight: 198,
         }}
       >
         {!_.isEmpty(error) ? (
@@ -1705,6 +1720,8 @@ export const ChatDrawerForCreateCampaign: React.FC<
       setActiveScreen(ActiveCampaignView.CREATE_CAMPAIGN_VIEW);
     }
   }, [fetchCampaignProductsByIdAPIResponse]);
+
+  console.log(selectedIds, 'selectedIds')
 
   return (
     <DrawerWrapper
