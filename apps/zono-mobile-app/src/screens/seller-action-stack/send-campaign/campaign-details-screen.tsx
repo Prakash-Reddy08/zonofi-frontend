@@ -16,6 +16,7 @@ import {
   ZONOAPPROUTES,
   CampaignMenuModal,
   CampaignFunnelDataState,
+  useCreateCampaign,
 } from '@zonofi/zono-app';
 import {
   ErrorVariants,
@@ -62,6 +63,17 @@ export const CampaignDetailsScreen: React.FC<
 
   const [fetchCampaignById, campaignByIdResponse] =
     useLazyGetCampaignDetailsQuery();
+
+  const {
+    channel,
+    onSendCampaign,
+    showLockedCustomerMsg,
+    allSendCampaignApiLoading,
+  } = useCreateCampaign({
+    campaignId: String(campaignId),
+  });
+
+  const { isLockedCustomer } = channel || {};
 
   useEffect(() => {
     if (campaignId) {
@@ -246,11 +258,11 @@ export const CampaignDetailsScreen: React.FC<
         ]}
       >
         <GradientButton
-          onPress={() => {}}
+          onPress={isLockedCustomer ? showLockedCustomerMsg : onSendCampaign}
           text={Strings.PUBLISH_CAMPAIGN}
           gradientColor={Object.values(colors.lightTheme.secondaryGradient)}
           disabled={false}
-          isLoading={false}
+          isLoading={allSendCampaignApiLoading}
         />
       </View>
 

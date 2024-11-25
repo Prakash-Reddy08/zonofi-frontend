@@ -1,4 +1,4 @@
-import { useCallback, useRef, useEffect } from 'react';
+import { useCallback, useRef, useEffect, useMemo } from 'react';
 import {
   ChannelDetails,
   getUserData,
@@ -13,7 +13,6 @@ import { ChannelMetaData } from '../types';
 import Pubnub from 'pubnub';
 
 const BATCH_SIZE = 100;
-const DEBOUNCE_DELAY = 500;
 
 export const useGetAllChannelsMetaData = (workspaceIds: string[]) => {
   const pubnub = usePubNub();
@@ -22,65 +21,39 @@ export const useGetAllChannelsMetaData = (workspaceIds: string[]) => {
   const nextPageTokenRef = useRef<string | undefined>(undefined);
   const abortControllerRef = useRef<AbortController | null>(null);
   const batchQueueRef = useRef<Record<string, Partial<ChannelDetails>>>({});
-  const debounceTimerRef = useRef<NodeJS.Timeout>();
 
   const loggedInUserType = useGetLoggedInUserType();
   const isDistributor = loggedInUserType === 'distributor';
 
   // Memoized filter creation
-  const createFilter = useCallback(
-    (workspaceIds: string[]) => {
-      const exceptInbound = `channel.id != "${uuid}_inbound_v1"`;
-      const filterId = workspaceIds
-        .map((wId) => `custom.sid == "${wId}"`)
-        .join(' || ');
-      const filterType = `channel.custom.type LIKE "*thread" && channel.custom.title != "" && ${exceptInbound}`;
-
-      return `(${filterId}) && (${filterType}) || channel.custom.title == "zo.ai"`;
-    },
-    [uuid]
-  );
-
-  // Batch process channel metadata
-  const processBatch = useCallback(() => {
-    if (Object.keys(batchQueueRef.current).length > 0) {
-      dispatch(upsertChannel(batchQueueRef.current));
-      batchQueueRef.current = {};
-    }
-  }, []);
-
-  // Add to batch queue with debounced processing
-  const addToBatchQueue = useCallback(
-    (channelData: Record<string, Partial<ChannelDetails>>) => {
-      batchQueueRef.current = {
-        ...batchQueueRef.current,
-        ...channelData,
-      };
-
-      if (debounceTimerRef.current) {
-        clearTimeout(debounceTimerRef.current);
-      }
-
-      debounceTimerRef.current = setTimeout(processBatch, DEBOUNCE_DELAY);
-    },
-    [processBatch]
-  );
+  const filter = useMemo(() => {
+    const filterWorkspaceId = workspaceIds
+      .map((wId) => `custom.sid == "${wId}"`)
+      .join(' || ');
+    const filterType = `channel.custom.type LIKE "*thread" && channel.custom.title != ""`;
+    return `(${filterWorkspaceId}) && (${filterType}) || channel.custom.title == "zo.ai"`;
+  }, [workspaceIds]);
 
   // Process channel data
   const processChannelData = useCallback(
-    (channel: any, customSid?: string): Partial<ChannelDetails> | null => {
-      if (!channel?.id || !channel?.['custom']) return null;
+    (channel: any, customSid: string) => {
+      if (!channel?.id || !channel?.['custom']) return;
 
       const channelCustom = {
         ...channel?.['custom'],
         id: channel.id,
-        sellerWorkspaceId: customSid || '',
+        sellerWorkspaceId: customSid,
         latestMessageTimeToken:
           channel?.['custom']?.latestMessageTimeToken ||
           new Date(channel?.updated).getTime().toString() + '0000',
       } as ChannelMetaData;
 
-      return formatChannelMetaData(channelCustom, isDistributor);
+      const channelId = channel.id;
+      const channelMetadata = formatChannelMetaData(
+        channelCustom,
+        isDistributor
+      );
+      batchQueueRef.current[channelId] = channelMetadata;
     },
     [isDistributor]
   );
@@ -92,7 +65,6 @@ export const useGetAllChannelsMetaData = (workspaceIds: string[]) => {
     abortControllerRef.current?.abort();
     abortControllerRef.current = new AbortController();
 
-    const filter = createFilter(workspaceIds);
     let hasNextPage = true;
     nextPageTokenRef.current = undefined;
 
@@ -119,19 +91,14 @@ export const useGetAllChannelsMetaData = (workspaceIds: string[]) => {
           break;
         }
 
-        const channelMetadata: Record<string, Partial<ChannelDetails>> = {};
-
         response.data.forEach((item) => {
-          const processedChannel = processChannelData(
-            item.channel,
-            item?.custom?.['sid'] as string
-          );
-          if (processedChannel) {
-            channelMetadata[item.channel.id] = processedChannel;
-          }
+          processChannelData(item.channel, item?.custom?.['sid'] as string);
         });
-
-        addToBatchQueue(channelMetadata);
+        // Process batch after collecting all channels from current page
+        if (Object.keys(batchQueueRef.current).length !== 0) {
+          dispatch(upsertChannel(batchQueueRef.current));
+          batchQueueRef.current = {};
+        }
 
         if (response.next !== nextPageTokenRef.current) {
           nextPageTokenRef.current = response.next;
@@ -144,23 +111,13 @@ export const useGetAllChannelsMetaData = (workspaceIds: string[]) => {
         console.error('Error fetching channel metadata:', error);
       }
     }
-  }, [
-    pubnub,
-    uuid,
-    workspaceIds,
-    createFilter,
-    processChannelData,
-    addToBatchQueue,
-  ]);
+  }, [pubnub, uuid, filter, processChannelData]);
 
   useEffect(() => {
-    fetchMetaData();
+    if (workspaceIds.length) fetchMetaData();
 
     return () => {
       abortControllerRef.current?.abort();
-      if (debounceTimerRef.current) {
-        clearTimeout(debounceTimerRef.current);
-      }
     };
-  }, [fetchMetaData]);
+  }, [fetchMetaData, workspaceIds.length]);
 };

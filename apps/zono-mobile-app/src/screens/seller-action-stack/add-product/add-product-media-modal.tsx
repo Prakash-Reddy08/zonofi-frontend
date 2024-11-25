@@ -138,11 +138,6 @@ export const AddProductMediaModal = React.forwardRef<BottomSheetModal, Props>(
 
     const actions = [
       {
-        name: 'Gallery',
-        icon: <SVGS.GalleryBlack />,
-        onPress: onGalleryOpen,
-      },
-      {
         name: 'Photo camera',
         icon: <SVGS.CameraBlack />,
         onPress: onCameraOpen,
@@ -212,7 +207,7 @@ export const AddProductMediaModal = React.forwardRef<BottomSheetModal, Props>(
           {!galleryPhotosSelectedCount && (
             <View
               style={[
-                globalStyles.mV16,
+                globalStyles.mB16,
                 globalStyles.mH16,
                 globalStyles.borderRd12,
                 {

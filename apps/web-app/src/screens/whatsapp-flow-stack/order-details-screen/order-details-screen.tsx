@@ -29,6 +29,11 @@ import OrderDetailsScreenLayout from './order-details-screen-layout';
 import OrderEditScreenLayout from './order-edit-screen-layout';
 import { LoadingSpinner } from '@zonofi/zono-money-design-system';
 import { OrderDetailsEmptyCart } from './order-details-empty-cart';
+import './order-details-screen.scss';
+
+interface ProductsList extends ProductVariant {
+  updatingQty?: boolean;
+}
 
 export const OrderDetailsScreen: React.FC = () => {
   const navigate = useNavigate();
@@ -40,7 +45,7 @@ export const OrderDetailsScreen: React.FC = () => {
   const inviteDetails = useAppSelector(getCustomerInvite);
   const { seller, inviteId } = inviteDetails;
 
-  const [productsList, setProductsList] = useState<ProductVariant[]>([]);
+  const [productsList, setProductsList] = useState<ProductsList[]>([]);
 
   const [data, setData] = useState<any>();
 
@@ -62,6 +67,7 @@ export const OrderDetailsScreen: React.FC = () => {
     useAddItemToActiveOrderMutation();
   const [getConfigAPI, getConfigAPIResponse] = useLazyGetConfigDetailsQuery();
   const [checkout, checkoutResponse] = useCheckoutOrdersMutation();
+  const [editOrder, editOrderResponse] = useEditOrderMutation();
 
   const [searchKey, setSearchKey] = useState('');
   const [selectedOrderLineId, setSelectedOrderLineId] = useState('');
@@ -81,7 +87,27 @@ export const OrderDetailsScreen: React.FC = () => {
     });
   };
 
-  const [editOrder, editOrderResponse] = useEditOrderMutation();
+  const onValueChange = (productVariantId, value) => {
+    const selectedLine = data?.lines.find(
+      (item) => item?.productVariantId === productVariantId
+    );
+
+    editOrder({
+      workspaceId: seller?.workspaceId,
+      body: {
+        customerId: inviteId,
+        lines: [
+          {
+            quantity: value,
+            productVariantId: productVariantId,
+            operator: 'add',
+          },
+        ],
+        orderId: selectedLine?.orderId?.toString(),
+      },
+    });
+  };
+
   const onIncrement = (productVariantId) => {
     const selectedLine = data?.lines.find(
       (item) => item?.productVariantId === productVariantId
@@ -542,6 +568,57 @@ export const OrderDetailsScreen: React.FC = () => {
     });
   }, []);
 
+  useEffect(() => {
+    if (editOrderResponse?.isLoading) {
+      const pvid =
+        editOrderResponse?.originalArgs?.body?.lines?.[0]?.productVariantId;
+      if (pvid) {
+        setProductsList((prevState) => {
+          return prevState?.map((i) => {
+            if (i?.productVariantId === pvid) {
+              return {
+                ...i,
+                updatingQty: true,
+              };
+            }
+            return i;
+          });
+        });
+      }
+    } else {
+      setProductsList((prevState) => {
+        return prevState?.map((i) => {
+          return {
+            ...i,
+            updatingQty: false,
+          };
+        });
+      });
+    }
+  }, [editOrderResponse]);
+
+  const memoizedProductsList = useMemo(() => {
+    return productsList.map((product) => ({
+      ...product,
+      updatingQty: false,
+    }));
+  }, [productsList]);
+
+  const memoizedProductsData = useMemo(
+    () => ({
+      products: memoizedProductsList,
+      searchKey,
+      setSearchKey,
+    }),
+    [memoizedProductsList, searchKey, setSearchKey]
+  );
+
+  React.useEffect(() => {
+    return () => {
+      console.log('unmounting order details screen');
+    };
+  }, []);
+
   if (
     fetchOrderResponse?.isLoading ||
     fetchPoFileResponse?.isLoading ||
@@ -577,13 +654,10 @@ export const OrderDetailsScreen: React.FC = () => {
     data?.status === OrderStatusEnum.ORDER_CREATED ? (
     <>
       <OrderEditScreenLayout
-        productsData={{
-          products: productsList,
-          searchKey: searchKey,
-          setSearchKey: setSearchKey,
-        }}
+        productsData={memoizedProductsData}
         onIncrement={onIncrement}
         onDecrement={onDecrement}
+        onValueChange={onValueChange}
         orderData={data}
         onConfirm={onConfirm}
         onDelete={onDelete}

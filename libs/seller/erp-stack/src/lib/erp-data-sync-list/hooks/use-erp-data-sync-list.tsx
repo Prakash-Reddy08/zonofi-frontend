@@ -424,7 +424,7 @@ export const useErpDataSyncList = () => {
         ctrl.abort();
         // New instance of ctrl will discard the earlier connection completely
         ctrl = new AbortController();
-        fetchData();
+        // fetchData();
       }
     };
 

@@ -205,7 +205,7 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
                     type: 'IMAGE',
                     subType: index === 0 ? 'featured' : 'gallery',
                     isArchived: 0,
-                    isNewAsset: 1,
+                    isNewAsset: 0,
                   };
                 } catch (error) {
                   console.warn(`Invalid image URL: `, error);

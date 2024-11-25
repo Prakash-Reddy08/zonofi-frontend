@@ -343,7 +343,7 @@ export const useAddProductAction = () => {
 
       // Todo
       defaultProductVariant.assets = images.map((img, index) => ({
-        fileName: img.path?.split('/').at(-1),
+        fileName: getFilePathWithExt(img.path, img.type),
         mimeType: getMimeType(img.path, img.type),
 
         sequence: index + 1,
@@ -399,6 +399,18 @@ const getMimeType = (filePath: string, mimeType: string) => {
     return 'image/jpg';
   }
   return mimeType;
+};
+
+/*
+ some filepath doesn't have ext at the end so need to append it the end. 
+*/
+const getFilePathWithExt = (filePath: string, mimeType: string) => {
+  const fileName = filePath.split('/')?.at(-1);
+  let ext = fileName?.split('.')?.[1];
+  if (ext) return fileName;
+
+  ext = mimeType.split('/').at(-1);
+  return `${fileName}.${ext}`;
 };
 
 /*

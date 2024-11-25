@@ -39,6 +39,7 @@ import {
   SendChannelCampaignRequest,
   useLazyGetCampaignDetailsQuery,
   useLazyGetCampaignDetailsV2Query,
+  usePublishCampaignMutation,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import uuid from 'react-native-uuid';
@@ -92,11 +93,15 @@ export const ChatDrawerForCreateCampaign: React.FC<
     useLazyGetCampaignDetailsQuery();
   const [fetchCampaignProductsByIdAPI, fetchCampaignProductsByIdAPIResponse] =
     useLazyGetCampaignDetailsV2Query();
+  const [fetchAllCampaignProductsAPI, fetchAllCampaignProductsAPIResponse] =
+    useLazyGetCampaignDetailsV2Query();
   const workspace = useAppSelector(getWorkspace);
   const selectedSeller = useAppSelector(getSelectedPrincipal);
   const loggedInUserType = useGetLoggedInUserType();
   const [createCampaign, createCampaignResponse] = useCreateCampaignMutation();
   const [sendCampaign] = useSendCampaignsMutation();
+  const [publishCampaignAPI, publishCampaignAPIResponse] =
+    usePublishCampaignMutation();
   const [sendChannelCampaign] = useSendChannelCampaignMutation();
   const [updateCampaign, updateCampaignResponse] = useUpdateCampaignMutation();
 
@@ -352,11 +357,25 @@ export const ChatDrawerForCreateCampaign: React.FC<
     source: string;
   }) => {
     const formData = new FormData();
-    const products = campaignItem?.productVariants?.map((x) => ({
-      name: x?.name,
-      price: x?.price,
-      qty: x?.minOrderQty ?? 0,
-    }));
+    // const products = campaignItem?.productVariants?.map((x) => ({
+    //   name: x?.name,
+    //   price: x?.price,
+    //   qty: x?.minOrderQty ?? 0,
+    // }));
+
+    const products =
+      fetchAllCampaignProductsAPIResponse?.data?.data?.productVariants?.map(
+        (i) => {
+          return {
+            name: i?.productVariants?.[0]?.name,
+            minOrderQty: i?.productVariants?.[0]?.minOrderQty,
+            price: i?.productVariants?.[0]?.price,
+            sku: i?.productVariants?.[0]?.sku,
+            assetUrl: i?.productVariants?.[0]?.assets?.[0]?.redirectUrl,
+            // description: i?.productAsset?.
+          };
+        }
+      );
 
     const prefilledVariables = {
       campaign: {
@@ -425,9 +444,17 @@ export const ChatDrawerForCreateCampaign: React.FC<
     if (currentChannel?.channelType === 'T') {
       sendChannelCampaign(sendChannelCampaignPayload);
     } else {
-      sendCampaign({
-        body: formData,
+      // sendCampaign({
+      //   body: formData,
+      //   sellerWorkspaceId: selectedPrincipal?.sellerId || workspaceId,
+      // });
+      publishCampaignAPI({
+        workspaceId,
         sellerWorkspaceId: selectedPrincipal?.sellerId || workspaceId,
+        body: {
+          campaignId: campaignItem?.id,
+          customerIds: [currentChannel?.customerId ?? ''],
+        },
       });
     }
 
@@ -564,6 +591,14 @@ export const ChatDrawerForCreateCampaign: React.FC<
       sellerWorkspaceId: selectedPrincipal?.sellerId || workspaceId,
       campaignId: id,
       // customerId: currentChannel?.customerId ?? '',
+    });
+    fetchAllCampaignProductsAPI({
+      workspaceId,
+      params: {
+        campaignId: id,
+        includeProducts: true,
+        sellerWorkspaceId: workspaceId,
+      },
     });
   };
 

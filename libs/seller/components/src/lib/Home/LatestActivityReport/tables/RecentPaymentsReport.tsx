@@ -2,6 +2,7 @@ import {
   AllInclusiveTable,
   ChartSkeleton,
   PaymentStatusTag,
+  SelectedReportDate,
   ThemeContext,
 } from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
@@ -21,8 +22,15 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { PaymentStatusCode, getFormattedAmount } from '@zonofi/common';
+import moment from 'moment';
 
-export const RecentPaymentsReport: React.FC = () => {
+interface RecentPaymentsReport {
+  selectedDate: SelectedReportDate;
+}
+
+export const RecentPaymentsReport: React.FC<RecentPaymentsReport> = ({
+  selectedDate,
+}) => {
   const navigate = useNavigate();
   const { theme } = useContext(ThemeContext);
   const loggedInUserType = useGetLoggedInUserType();
@@ -41,6 +49,8 @@ export const RecentPaymentsReport: React.FC = () => {
         return 'SETTLED';
       case PaymentStatusCode.CONFIRMED:
         return 'CONFIRMED';
+      case PaymentStatusCode.SENT:
+        return 'SEND';
       default:
         return '';
     }
@@ -74,21 +84,21 @@ export const RecentPaymentsReport: React.FC = () => {
         paymentId: (
           <button
             onClick={() =>
-              navigate(`/admin/payments/details/${item?.paymentid}`, {
+              navigate(`/admin/payments/details/${item?.paymentId}`, {
                 state: {
-                  paymentId: item?.paymentid,
+                  paymentId: item?.paymentId,
                 },
               })
             }
             type="button"
             className="recent-id"
           >
-            {item?.paymentcode}
+            {item?.paymentCode}
           </button>
         ),
-        date: item?.paymentdate,
-        value: getFormattedAmount(Number(item?.totalvalue)),
-        customer: item?.customername,
+        date: item?.paymentDate,
+        value: getFormattedAmount(Number(item?.totalValue)),
+        customer: item?.customerName,
         status: (
           <span
             style={{
@@ -113,15 +123,27 @@ export const RecentPaymentsReport: React.FC = () => {
         cfaId: cfaId,
         pageNo: 1,
         pageSize: 10,
+        startDate: moment(selectedDate?.dateTime?.startDate)
+          .format('YYYY-MM-DD')
+          .toString(),
+        endDate: moment(selectedDate?.dateTime?.endDate)
+          .format('YYYY-MM-DD')
+          .toString(),
       });
     } else {
       fetchPaymentsOrders({
         sellerWorkspaceId: workspaceId,
         pageNo: 1,
         pageSize: 10,
+        startDate: moment(selectedDate?.dateTime?.startDate)
+          .format('YYYY-MM-DD')
+          .toString(),
+        endDate: moment(selectedDate?.dateTime?.endDate)
+          .format('YYYY-MM-DD')
+          .toString(),
       });
     }
-  }, []);
+  }, [selectedDate]);
 
   return (
     <HomeCard

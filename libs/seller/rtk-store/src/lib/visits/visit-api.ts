@@ -14,12 +14,15 @@ import { updateTodayVisitedCustomerIds } from './visit-slice';
 
 export const visitApi = Api.injectEndpoints({
   endpoints: (builder) => ({
-    getVisits: builder.query<VisitResponse[], VisitRequestParams>({
-      query: (VisitRequestParams) => ({
-        url: `visit`,
-        method: 'GET',
-        params: VisitRequestParams,
-      }),
+    getVisits: builder.query<VisitCustomerRes, VisitCustomerReq>({
+      query: (args) => {
+        const newArgs = { ...args, random: Math.random() };
+        return {
+          url: `hub/reports/api/v1/salesmen-detail-report/${args.sellerWorkspaceId}`,
+          method: 'GET',
+          params: newArgs,
+        };
+      },
     }),
     recordVisit: builder.mutation<RecordCheckInResponse, RecordCheckInRequest>({
       query: (args) => {
@@ -35,7 +38,7 @@ export const visitApi = Api.injectEndpoints({
       query: (args) => {
         const newArgs = { ...args, random: Math.random() };
         return {
-          url: `hub/orgs/api/visit/${args.sellerWorkspaceId}`,
+          url: `hub/reports/api/v1/salesmen-detail-report/${args.sellerWorkspaceId}`,
           method: 'GET',
           params: newArgs,
         };

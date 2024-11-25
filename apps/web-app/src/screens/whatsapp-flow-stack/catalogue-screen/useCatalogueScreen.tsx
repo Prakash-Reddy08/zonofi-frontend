@@ -57,6 +57,7 @@ export const useCatalogueScreen = () => {
     CategoryFilterItem[]
   >([]);
   const [searchKey, setSearchKey] = useState('');
+  const [showSearchBar, setShowSearchBar] = useState(false);
 
   const [getConfigAPI, getConfigAPIResponse] = useLazyGetConfigDetailsQuery();
   const [getCampaignDetails, getCampaignDetailsResponse] =
@@ -272,6 +273,25 @@ export const useCatalogueScreen = () => {
     return false;
   }, [getConfigAPIResponse]);
 
+  const getProductsList = () => {
+    listProductsAPI({
+      workspaceId,
+      params: {
+        customerId,
+        pageNo: pageNo,
+        pageSize: 20,
+      },
+      body: {
+        ...(searchKey?.length !== 0 ? { searchKey: searchKey } : {}),
+        sortDirection: 'ASC',
+        includeCategoryCodesList: true,
+        ...(searchKey?.length === 0
+          ? { categoryCodes: selectedCategories?.map((i) => i?.categoryCode) }
+          : {}),
+      },
+    });
+  };
+
   useEffect(() => {
     if (isPriceList && pricelistId) {
       // if (
@@ -309,28 +329,13 @@ export const useCatalogueScreen = () => {
   useEffect(() => {
     if (isCatalogue) {
       if (
-        pageNo !== 1 &&
-        listProductsAPIResponse?.data?.endRecord >
+        listProductsAPIResponse?.isSuccess &&
+        listProductsAPIResponse?.data?.endRecord >=
           listProductsAPIResponse?.data?.total
       ) {
         return;
       }
-      listProductsAPI({
-        workspaceId,
-        params: {
-          customerId,
-          pageNo: pageNo,
-          pageSize: 20,
-        },
-        body: {
-          ...(searchKey?.length !== 0 ? { searchKey: searchKey } : {}),
-          sortDirection: 'ASC',
-          includeCategoryCodesList: true,
-          ...(searchKey?.length === 0
-            ? { categoryCodes: selectedCategories?.map((i) => i?.categoryCode) }
-            : {}),
-        },
-      });
+      getProductsList();
     }
   }, [isCatalogue, pageNo, selectedCategories, searchKey]);
 
@@ -534,7 +539,12 @@ export const useCatalogueScreen = () => {
         });
         return;
       }
-      setCategories(listProductsAPIResponse?.data?.categoryCodes);
+      if (
+        listProductsAPIResponse?.data?.categoryCodes?.length >
+        categories?.length
+      ) {
+        setCategories(listProductsAPIResponse?.data?.categoryCodes);
+      }
       if (selectedCategories?.length === 0) {
         setListData((prevState) => {
           return [...prevState, ...productsToAdd];
@@ -664,6 +674,11 @@ export const useCatalogueScreen = () => {
     }
   }, [searchKey]);
 
+  useEffect(() => {
+    setPageNo(1);
+    getProductsList();
+  }, [selectedCategories]);
+
   return {
     pageNo,
     btnDisabled,
@@ -697,5 +712,7 @@ export const useCatalogueScreen = () => {
     setShowToastError,
     searchKey,
     setSearchKey,
+    showSearchBar,
+    setShowSearchBar,
   };
 };
