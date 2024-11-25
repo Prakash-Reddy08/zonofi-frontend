@@ -288,6 +288,7 @@ import RefreshIconCampaign from './svgs/refresh-icon-campaign.svg';
 import MiscTagForCustomer from './svgs/miscTagForCustomer.svg';
 import NeutralGrey from './svgs/Neutral-grey.svg';
 import Image from './svgs/image.svg';
+import Loader from './svgs/loader.svg';
 export const SHARED_PNGS = {
   DefaultSize: DefaultSize,
 };
@@ -575,5 +576,6 @@ export const SHARED_SVGS = {
   RefreshIconCampaign,
   MiscTagForCustomer,
   NeutralGrey,
-  Image
+  Image,
+  Loader
 };

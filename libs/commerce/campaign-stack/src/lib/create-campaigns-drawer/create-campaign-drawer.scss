@@ -176,7 +176,7 @@
     width: 100%;
   }
   &-bottom-button {
-    color: #32a7e8;
+    color: #2ABB7F;
     height: 28px;
     display: flex;
     align-items: center;
@@ -185,7 +185,14 @@
     cursor: default;
   }
 }
-
-// .css-vwmvl4-MuiPaper-root-MuiDrawer-paper {
-//   min-width: 62.6%;
-// }
+.campaign-mobile-preview-carousel-name {
+  border-radius: 12px 12px 12px 0px;
+  box-shadow: 0px 1px 0px 0px rgba(0, 0, 0, 0.16);
+  padding: 12px;
+  margin-bottom: 4px;
+  background-color: #FFF;
+}
+.campaign-mobile-preview-carousel-container {
+  display: flex;
+  overflow: scroll;
+}
