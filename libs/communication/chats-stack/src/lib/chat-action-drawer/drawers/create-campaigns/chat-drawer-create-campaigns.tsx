@@ -1721,7 +1721,6 @@ export const ChatDrawerForCreateCampaign: React.FC<
     }
   }, [fetchCampaignProductsByIdAPIResponse]);
 
-  console.log(selectedIds, 'selectedIds')
 
   return (
     <DrawerWrapper
