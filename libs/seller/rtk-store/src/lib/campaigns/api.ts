@@ -185,25 +185,25 @@ export const campaginsApi = Api.injectEndpoints({
         return {
           url: `/hub/commerce-v2/campaigns/customers`,
           method: 'DELETE',
-          params: { params, random: Math.random() },
+          params: { ...params, random: Math.random() },
           body: { customerIds },
         };
       },
     }),
 
     publishCampaign: builder.mutation<
-      PublishCampaignResponse,
-      PublishCampaignRequest
-    >({
-      query({ workspaceId, sellerWorkspaceId, body }) {
-        return {
-          url: `/hub/commerce-v2/campaigns/publish/${workspaceId}`,
-          method: 'POST',
-          params: { sellerWorkspaceId },
-          body: body,
-        };
-      },
-    }),
+    PublishCampaignResponse,
+    PublishCampaignRequest
+  >({
+    query({ workspaceId, sellerWorkspaceId, body }) {
+      return {
+        url: `/hub/commerce-v2/campaigns/publish/${workspaceId}`,
+        method: 'POST',
+        params: { sellerWorkspaceId },
+        body: body,
+      };
+    },
+  }),
 
     getCampaignFilters: builder.query<
       CampaignFiltersResponse,
@@ -216,7 +216,6 @@ export const campaginsApi = Api.injectEndpoints({
           params: params,
         };
       },
-
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
         queryFulfilled.then((response) => {
           const statusArray = response?.data?.status?.map((status) => ({

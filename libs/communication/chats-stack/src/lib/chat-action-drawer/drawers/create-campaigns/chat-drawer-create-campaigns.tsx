@@ -304,7 +304,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
   const cropperWidth = 369;
   const cropperHeight = (9 / 16) * cropperWidth;
 
-  const fetchCreateCampaign = async (sendNow: boolean) => {
+  const fetchCreateCampaign = async (sendNow: boolean, type: string) => {
     const formData = new FormData();
 
     formData.append('name', campaignName);
@@ -318,9 +318,12 @@ export const ChatDrawerForCreateCampaign: React.FC<
     formData.append('customerIds[]', currentChannel?.customerId || '');
       //@ts-ignore
     formData.append('sendNow', sendNow)
-
+    if (type === 'update') {
+      formData.append('id', selectedCampaignId || '');
+    }
 
     if (fileData?.uri?.startsWith('https')) {
+
       createCampaign({
         workspaceId,
         sellerWorkspaceId: selectedPrincipal?.sellerId || workspaceId,
@@ -1129,7 +1132,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
                             lineHeight: '19px',
                           }}
                         >
-                          List View
+                          One Frame
                         </div>
                         <img src={SHARED_SVGS.ListView} />
                         <div
@@ -1138,7 +1141,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
                             ...globalStyles.font12,
                           }}
                         >
-                          Display More Detail Information.
+                          For the single image template
                         </div>
                       </div>
                     }
@@ -1162,7 +1165,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
                             lineHeight: '19px',
                           }}
                         >
-                          Gallery View
+                          Carousel
                         </div>
                         <img src={SHARED_SVGS.GalleryView} />
                         <div
@@ -1171,7 +1174,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
                             ...globalStyles.font12,
                           }}
                         >
-                          Display Image Focused View Of Products.
+                          For the multi-image swipeable template.
                         </div>
                       </div>
                     }
@@ -1458,7 +1461,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
                 }}
                 onClick={() => {
                   if (!currentChannel?.isLockedCustomer) {
-                    fetchCreateCampaign(false);
+                    fetchCreateCampaign(false, 'update');
                   } else {
                     setCustomerLockedMsg();
                   }
@@ -1478,7 +1481,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
                     !currentChannel?.isLockedCustomer &&
                     currentChannel?.type !== 'T'
                   ) {
-                    fetchCreateCampaign(true);
+                    fetchCreateCampaign(true, 'update');
                     sendCampaigns();
                   } else if (
                     !currentChannel?.isLockedCustomer &&
@@ -1510,7 +1513,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
                   ) {
                     setActiveScreen(ActiveCampaignView.PRODUCT_SELECT_VIEW);
                   } else {
-                    fetchCreateCampaign(true);
+                    fetchCreateCampaign(true, 'create');
                   }
                 }
               } else {
