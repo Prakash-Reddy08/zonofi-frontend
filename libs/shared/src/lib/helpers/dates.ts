@@ -1,6 +1,6 @@
 import moment from 'moment';
 
-export enum ReportDateFilter  {
+export enum ReportDateFilter {
   This_Week = 'This Week',
   Last_Week = 'Last Week',
   This_Month = 'This Month',
@@ -13,7 +13,6 @@ export enum ReportDateFilter  {
   CUSTOM_DATE = 'Custom Date',
 }
 
-
 export enum DateFilter {
   This_Week = 'This Week',
   Last_Week = 'Last Week',
@@ -24,11 +23,13 @@ export enum DateFilter {
   TODAY = 'Today',
   YESTERDAY = 'Yesterday',
   CUSTOM_DATE = 'Custom Date',
+  This_Year="This Year Till Date",
+  Last_Year="Last Year"
 }
 
 const getQuarterDates = (today: Date) => {
-  const month = today.getMonth() + 1; 
-  const year = today.getFullYear(); 
+  const month = today.getMonth() + 1;
+  const year = today.getFullYear();
 
   let thisQuarterStartMonth, lastQuarterStartMonth;
   let lastQuarterYear = year;
@@ -45,11 +46,15 @@ const getQuarterDates = (today: Date) => {
   } else {
     thisQuarterStartMonth = 1;
     lastQuarterStartMonth = 10;
-    lastQuarterYear = year - 1; 
+    lastQuarterYear = year - 1;
   }
   const thisQuarterStartDate = new Date(year, thisQuarterStartMonth - 1, 1);
   const thisQuarterEndDate = today;
-  const lastQuarterStartDate = new Date(lastQuarterYear, lastQuarterStartMonth - 1, 1);
+  const lastQuarterStartDate = new Date(
+    lastQuarterYear,
+    lastQuarterStartMonth - 1,
+    1
+  );
   const lastQuarterEndDate = new Date(year, thisQuarterStartMonth - 1, 0);
 
   return {
@@ -62,7 +67,7 @@ const getQuarterDates = (today: Date) => {
       endDate: lastQuarterEndDate,
     },
   };
-}
+};
 
 export const ReportsDateDefaultOptionsArray = [
   {
@@ -79,14 +84,6 @@ export const ReportsDateDefaultOptionsArray = [
       endDate: new Date(moment().subtract(1, 'days').format('YYYY-MM-DD')),
     },
   },
-   {
-    label: DateFilter.This_Qtr,
-    dateTime: getQuarterDates(new Date()).thisQuarterDate,
-   },
-   {
-    label: DateFilter.Last_Qtr,
-    dateTime: getQuarterDates(new Date()).lastQuarterDate,
-   },
   {
     label: DateFilter.This_Week,
     dateTime: {
@@ -124,10 +121,69 @@ export const ReportsDateDefaultOptionsArray = [
     },
   },
   {
+    label: DateFilter.This_Qtr,
+    dateTime: getQuarterDates(new Date()).thisQuarterDate,
+  },
+  {
+    label: DateFilter.Last_Qtr,
+    dateTime: getQuarterDates(new Date()).lastQuarterDate,
+  },
+  {
+    label: DateFilter.This_Year,
+    dateTime: {
+      startDate: new Date(moment().startOf('year').toDate()),
+      endDate: new Date(moment().format('YYYY-MM-DD')),
+    },
+  },
+  {
+    label: DateFilter.Last_Year,
+    dateTime: {
+      startDate: new Date(
+        moment().clone().subtract(1, 'year').startOf('year').toDate()
+      ),
+      endDate: new Date(
+        moment().clone().subtract(1, 'year').endOf('year').toDate()
+      ),
+    },
+  },
+ 
+ 
+
+ 
+  {
     label: DateFilter.CUSTOM_DATE,
     dateTime: {
       startDate: new Date(moment().format('YYYY-MM-DD')),
       endDate: new Date(moment().format('YYYY-MM-DD')),
+    },
+  },
+];
+
+export const ReportDayBookDefaultOptionsArray = [
+  {
+    label: DateFilter.TODAY,
+    dateTime: {
+      startDate: new Date(moment().format('YYYY-MM-DD')),
+      endDate: new Date(moment().format('YYYY-MM-DD')),
+    },
+  },
+  {
+    label: DateFilter.YESTERDAY,
+    dateTime: {
+      startDate: new Date(moment().subtract(1, 'days').format('YYYY-MM-DD')),
+      endDate: new Date(moment().subtract(1, 'days').format('YYYY-MM-DD')),
+    },
+  },
+
+  {
+    label: DateFilter.Last_Week,
+    dateTime: {
+      startDate: new Date(
+        moment().subtract(1, 'weeks').startOf('week').add(1, 'days').toDate()
+      ),
+      endDate: new Date(
+        moment().subtract(1, 'weeks').endOf('week').add(1, 'days').toDate()
+      ),
     },
   },
 ];
