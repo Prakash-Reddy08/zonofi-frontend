@@ -9,11 +9,13 @@ import { ProductsInfoCard } from '../quick-links-stack';
 import { Strings, ZONOAPPROUTES } from '../constants';
 import { SVGS } from '../assets';
 import {
+  CatalogueView,
   CategoryChildren,
   ProductVariants,
   clearAppliedFilter,
   dispatch,
   getActivePoOrderFiles,
+  getCatalogConfig,
   getCategoriesList,
   getSelectedPrincipalAccount,
   store,
@@ -77,6 +79,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
   const [productsList, setProductsList] = useState<ProductVariants[]>([]);
   const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
+  const catalogueConfg = useAppSelector(getCatalogConfig);
 
   const [lastPageNo, setLastPageNo] = useState<number | null>(null);
 
@@ -85,7 +88,6 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
   );
 
   const CategoryList = useAppSelector(getCategoriesList);
-
   const totalManualSkuCounts = cartData?.[0]?.skuCount;
 
   const totalManualOrderValue = cartData?.reduce(
@@ -213,12 +215,13 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
             item={item}
             index={index}
             screen={screen}
+            isShowImg={catalogueConfg === CatalogueView.ListWithImagesView}
             onProductItemPress={(item: ProductVariants) =>
               dispatch(updateAllSelectedItem(item))
             }
           />
         ),
-    [screen, route]
+    [screen, catalogueConfg, route]
   );
 
   useFocusEffect(
