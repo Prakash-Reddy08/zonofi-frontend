@@ -20,6 +20,7 @@ import { MessageCounter } from './show-message-counter';
 import { ThreadItem } from './thread-item';
 import { ThreadsList } from './threads-list';
 import { ThreadsListLoader } from './threads-list-loader';
+import { sortThreads } from '@zonofi/chats-common';
 
 const MAX_THREAD_TAB_WIDTH = 150;
 
@@ -75,11 +76,7 @@ export const ThreadsView: React.FC<ThreadsViewProps> = ({
       ? [
           {
             title: `${customerThreads.length} ${Strings.PRINCIPALS}`,
-            data: customerThreads.sort(
-              (a, b) =>
-                Number(b.latestMessageTimeToken || '0') -
-                Number(a.latestMessageTimeToken || '0')
-            ),
+            data: sortThreads(customerThreads),
           },
         ]
       : [];
@@ -88,11 +85,7 @@ export const ThreadsView: React.FC<ThreadsViewProps> = ({
       ? [
           {
             title: `${threads.length} ${Strings.THREADS}`,
-            data: threads.sort(
-              (a, b) =>
-                Number(b.latestMessageTimeToken || '0') -
-                Number(a.latestMessageTimeToken || '0')
-            ),
+            data: sortThreads(threads),
           },
         ]
       : [];
