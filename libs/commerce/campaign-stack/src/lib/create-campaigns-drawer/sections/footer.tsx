@@ -6,6 +6,7 @@ import { useFooter } from '../hooks/useFooter';
 import { ProductAddDrawer } from '@zonofi/commerce-products-stack';
 import { CustomerAddDrawer } from '@zonofi/commerce-customers-stack';
 import { CampaignActionType, EditLineData } from '@zonofi/seller-rtk-store';
+import { fileData } from '../hooks/useCreateCampaign';
 
 interface CampaignFooterProps {
   campaignData: CampaignDataProps;
@@ -14,6 +15,8 @@ interface CampaignFooterProps {
   onClickPublish: (publishedNow: boolean) => Promise<void>;
   onChange: (key: string, val: any) => void;
   actionType: CampaignActionType;
+  fileData: fileData;
+  error: string;
 }
 
 export const CampaignFooter: React.FC<CampaignFooterProps> = ({
@@ -23,6 +26,8 @@ export const CampaignFooter: React.FC<CampaignFooterProps> = ({
   onClickPublish,
   onChange,
   actionType,
+  fileData, 
+  error 
 }) => {
   const {
     openAddProductDrawer,
@@ -30,7 +35,7 @@ export const CampaignFooter: React.FC<CampaignFooterProps> = ({
     setOpenCustomerDrawer,
     setOpenAddProductDrawer,
     getPrimaryButtonStatus,
-  } = useFooter({ currentStep, campaignData });
+  } = useFooter({ currentStep, campaignData, fileData, error });
   const getLeftContent = () => {
     switch (currentStep) {
       case 'Details':

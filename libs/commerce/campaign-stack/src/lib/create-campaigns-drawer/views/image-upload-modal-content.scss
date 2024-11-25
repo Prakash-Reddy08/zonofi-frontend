@@ -1,0 +1,92 @@
+.image-modal-uploaded-container {
+    height: 168px;
+    border: 1px solid #dfe0e0;
+    border-radius: 4px;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    margin-top: 12px;
+    border-radius: 12px;
+    .close-icon {
+      height: 24px;
+      width: 24px;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: #fff;
+      border: 1px solid #dfe0e0;
+      margin-bottom: auto;
+      align-self: flex-end;
+      margin-top: 8px;
+      margin-right: 8px;
+    }
+  }
+  .image-modal-upload-container {
+    border: 1px dashed #cfd3d8;
+    background: #EBF6FD 0% 0% no-repeat padding-box;
+    border-radius: 8px;
+    padding: 5%;
+    text-align: center;
+    flex-direction: row;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 12px;
+    min-height: 128px;
+  }
+
+
+
+
+  .transform-component-module_wrapper__SPB86 {
+    height: 100% !important;
+    width: 100% !important;
+  }
+  .transform-component-module_content__FBWxo {
+    width: 100% !important;
+  }
+  .cropper {
+    min-height: 211px;
+    min-width: 407px;
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    box-sizing: border-box;
+    overflow: hidden;
+    box-shadow: 0 0 0 9999em rgba(0, 0, 0, 0.5);
+    color: rgba(0, 0, 0, 0.5);
+    z-index: 10;
+  }
+  
+  .campaign-zoom-container {
+    position: absolute;
+    top: 40%;
+    left: 88%;
+    z-index: 1;
+    width: 48px;
+    height: 24px;
+    transform: rotate(270deg);
+    background-color: #000;
+    border-radius: 4px;
+    display: flex;
+    z-index: 200;
+  }
+  .campaign-zoom-button {
+    width: 50%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    justify-content: center;
+  }
+  
+  .hr-line {
+    background-color: #0b141a21;
+    height: 1px;
+    width: 100%;
+  }
