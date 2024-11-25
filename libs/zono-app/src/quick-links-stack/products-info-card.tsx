@@ -276,18 +276,26 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
             style={[isShowImg ? globalStyles.mT12 : globalStyles.mT32]}
           />
         )}
-        {isShowImg && (
-          <Image
-            style={[
-              styles.img,
-              globalStyles.borderRd4,
-              globalStyles.alignSelfCenter,
-            ]}
-            source={{
-              uri: item.assets?.[0].redirectUrl,
-            }}
-          />
-        )}
+        {isShowImg &&
+          (item?.assets?.[0]?.redirectUrl ? (
+            <Image
+              style={[
+                styles.img,
+                globalStyles.borderRd4,
+                globalStyles.alignSelfCenter,
+              ]}
+              source={{
+                uri: item.assets?.[0].redirectUrl,
+              }}
+            />
+          ) : (
+            <Icon
+              type="entypo"
+              name={'image'}
+              size={40}
+              color={colors['lightTheme'].grey25Opacity}
+            />
+          ))}
       </View>
       <ProductsInfoCardData />
     </TouchableOpacity>
