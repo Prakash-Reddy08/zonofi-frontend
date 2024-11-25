@@ -343,7 +343,6 @@ main.create-campaign-container {
     .content-section {
       padding: 32px;
       flex: 1;
-      overflow: auto;
 
       .content-container {
         display: flex;
@@ -353,7 +352,9 @@ main.create-campaign-container {
           display: flex;
           flex-direction: column;
           width: 45%;
-
+          overflow: scroll;
+          padding-right: 20px;
+          height: 74vh;
           .uploaded-container {
             height: 198px;
             border: 1px solid #dfe0e0;

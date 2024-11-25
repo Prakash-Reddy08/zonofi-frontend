@@ -1,5 +1,10 @@
 import { CampaignDetails } from '@zonofi/seller-rtk-store';
-import { CustomSvg, SHARED_SVGS, globalStyles } from '@zonofi/shared';
+import {
+  CustomSvg,
+  SHARED_SVGS,
+  globalStyles,
+  TexWithTruncate,
+} from '@zonofi/shared';
 import { GetString } from '@zonofi/zo-components';
 import { Skeleton } from '@mui/material';
 import moment from 'moment';
@@ -31,7 +36,52 @@ export const CampaignInformation: React.FC<CampaignInformationProps> = ({
         {isRefreshing ? (
           <Skeleton width={150} />
         ) : (
-          <GetString text={campaginDetails?.data?.campaignName ?? '-'} />
+          <TexWithTruncate
+            title={campaginDetails?.data?.campaignName ?? '-'}
+            truncateValue={20}
+          />
+        )}
+      </div>
+      <div className="campaign-detail-info-desc">
+        <GetString
+          text="Type"
+          fontStyle="semibold"
+          fontSize="12px"
+          fontColor="#8C8C8C"
+        />
+        {isRefreshing ? (
+          <Skeleton width={150} />
+        ) : (
+          <GetString
+            text={
+              campaginDetails?.data?.type
+                ? campaginDetails?.data?.type
+                    .toLowerCase()
+                    .replace(/(^\w|\s\w)/g, (match) => match.toUpperCase())
+                : '-'
+            }
+          />
+        )}
+      </div>
+      <div className="campaign-detail-info-desc">
+        <GetString
+          text="View"
+          fontStyle="semibold"
+          fontSize="12px"
+          fontColor="#8C8C8C"
+        />
+        {isRefreshing ? (
+          <Skeleton width={150} />
+        ) : (
+          <GetString
+            text={
+              campaginDetails?.data?.productView
+                ? campaginDetails?.data?.productView
+                    ?.toLowerCase()
+                    .replace(/(^\w|\s\w)/g, (match) => match.toUpperCase())
+                : '-'
+            }
+          />
         )}
       </div>
       <div className="campaign-detail-info-desc">
@@ -106,6 +156,27 @@ export const CampaignInformation: React.FC<CampaignInformationProps> = ({
           />
         )}
       </div>
+      <div className="campaign-detail-info-desc">
+        <GetString
+          text="Updated Date"
+          fontStyle="semibold"
+          fontSize="12px"
+          fontColor="#8C8C8C"
+        />
+        {isRefreshing ? (
+          <Skeleton width={150} />
+        ) : (
+          <GetString
+            text={
+              campaginDetails?.data?.updatedDate
+                ? moment(campaginDetails?.data?.updatedDate).format(
+                    'Do MMM, YYYY'
+                  )
+                : '-'
+            }
+          />
+        )}
+      </div>
       {!isRefreshing && (
         <div
           className="campaign-detail-info-edit"
@@ -118,7 +189,7 @@ export const CampaignInformation: React.FC<CampaignInformationProps> = ({
             }}
           />
           <GetString
-            text="Edit Campaign Details"
+            text="Edit"
             fontStyle="semibold"
             fontSize="14px"
             fontColor="#32A7E8"

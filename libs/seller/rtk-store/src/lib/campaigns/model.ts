@@ -94,6 +94,7 @@ export interface CampaignItem {
   name: string;
   customers?: customer[];
   description: string;
+  imagePreview: string;
   channelId?: number;
   productVariants?: getProductsDetailsResponse[];
   productVariantAttribute?: ProductVariantAttribute;
@@ -280,6 +281,7 @@ export interface CampaignDetails {
   productCount: number;
   createdDate: string;
   publishedDate: string;
+  updatedDate: string;
   description: string;
   type: string;
   productView: string;

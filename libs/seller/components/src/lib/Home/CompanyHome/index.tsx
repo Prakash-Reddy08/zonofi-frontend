@@ -61,6 +61,15 @@ export const CompanyHome: React.FC = () => {
     { tabName: 'Day Book', tabIcon: null },
     // { tabName: 'ZoAnalyser', tabIcon: null },
   ];
+  React.useEffect(() => {
+    setSelectedDate({
+      label: DateFilter.This_Week,
+      dateTime: {
+        startDate: new Date(moment().startOf('week').toDate()),
+        endDate: new Date(moment().format('YYYY-MM-DD')),
+      },
+    });
+  }, [tab]);
 
   return (
     <LinearGradient
@@ -217,10 +226,12 @@ export const CompanyHome: React.FC = () => {
                     setDateSelectionRange={setDateSelectionRange}
                   />
                 ) : (
+
                   <DateList
                     setSelectedDate={setSelectedDate}
                     setOpenDateList={setOpenDateList}
                     selectedDate={selectedDate}
+                    tabIndex={tab}
                   />
                 )
               }

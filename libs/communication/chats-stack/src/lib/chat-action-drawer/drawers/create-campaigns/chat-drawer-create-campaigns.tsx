@@ -104,10 +104,13 @@ export const ChatDrawerForCreateCampaign: React.FC<
     usePublishCampaignMutation();
   const [sendChannelCampaign] = useSendChannelCampaignMutation();
   const [updateCampaign, updateCampaignResponse] = useUpdateCampaignMutation();
+
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const workspaceId = useAppSelector(getWorkspaceId);
   const [selectedCampaignType, setSelectedCampaignType] =
     useState<string>('order');
+  const [selectedProductView, setSelectedProductView] =
+    useState<string>('LIST');
   const [selectedCampaignId, setSelctedCampaignId] = useState('');
 
   const [toastMsg, setToastMsg] = useState<TostMsg>({
@@ -301,7 +304,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
   const cropperWidth = 369;
   const cropperHeight = (9 / 16) * cropperWidth;
 
-  const fetchCreateCampaign = async () => {
+  const fetchCreateCampaign = async (sendNow: boolean) => {
     const formData = new FormData();
 
     formData.append('name', campaignName);
@@ -311,19 +314,17 @@ export const ChatDrawerForCreateCampaign: React.FC<
       formData.append('productVariants[]', id);
     });
     formData.append('type', selectedCampaignType);
+    formData.append('imagePreview', selectedProductView);
     formData.append('customerIds[]', currentChannel?.customerId || '');
+      //@ts-ignore
+    formData.append('sendNow', sendNow)
+
 
     if (fileData?.uri?.startsWith('https')) {
-      updateCampaign({
+      createCampaign({
         workspaceId,
         sellerWorkspaceId: selectedPrincipal?.sellerId || workspaceId,
-        campaignId: selectedCampaignId,
-        body: {
-          name: campaignName,
-          description: campaignDescription,
-          type: selectedCampaignType,
-          productVariants: selectedIds,
-        },
+        body: formData,
       });
       setSelectedIds([]);
     } else {
@@ -572,6 +573,11 @@ export const ChatDrawerForCreateCampaign: React.FC<
             }
           ),
       });
+
+      campaignByIdResponse?.data?.data?.type &&
+        setSelectedCampaignType(campaignByIdResponse?.data?.data?.type);
+      campaignByIdResponse?.data?.data?.productView &&
+        setSelectedProductView(campaignByIdResponse?.data?.data?.productView);
     }
   };
 
@@ -1004,7 +1010,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
                   style={{
                     ...theme.fontConfig.semiBold,
                     lineHeight: '16px',
-                    ...globalStyles.mB12,
+                    ...globalStyles.mB6,
                     ...globalStyles.mT20,
                     ...globalStyles.font12,
                   }}
@@ -1080,6 +1086,92 @@ export const ChatDrawerForCreateCampaign: React.FC<
                         >
                           Display products without prices for your buyers to
                           enquire about prices
+                        </div>
+                      </div>
+                    }
+                  />
+                </RadioGroup>
+
+                <div
+                  style={{
+                    ...theme.fontConfig.semiBold,
+                    lineHeight: '16px',
+                    ...globalStyles.mB6,
+                    ...globalStyles.mT20,
+                    ...globalStyles.font12,
+                  }}
+                >
+                  Products View
+                </div>
+                <RadioGroup
+                  row
+                  name="campaign-type-radio"
+                  value={selectedProductView}
+                  defaultValue={selectedProductView}
+                  onChange={(e) => setSelectedProductView(e?.target?.value)}
+                >
+                  <FormControlLabel
+                    value="LIST"
+                    style={{ alignItems: 'flex-start' }}
+                    control={
+                      <Radio
+                        style={{ zIndex: 20, fontSize: 20, color: '#32A7E8' }}
+                        checked={selectedProductView === 'LIST'}
+                      />
+                    }
+                    label={
+                      <div style={{ ...globalStyles.flexColumn, marginTop: 8 }}>
+                        <div
+                          style={{
+                            ...theme.fontConfig.semiBold,
+                            ...globalStyles.font14,
+
+                            lineHeight: '19px',
+                          }}
+                        >
+                          List View
+                        </div>
+                        <img src={SHARED_SVGS.ListView} />
+                        <div
+                          style={{
+                            ...theme.fontConfig.regular,
+                            ...globalStyles.font12,
+                          }}
+                        >
+                          Display More Detail Information.
+                        </div>
+                      </div>
+                    }
+                  />
+                  <FormControlLabel
+                    value="GALLERY"
+                    style={{ alignItems: 'flex-start' }}
+                    control={
+                      <Radio
+                        style={{ zIndex: 20, fontSize: 20, color: '#32A7E8' }}
+                        checked={selectedProductView === 'GALLERY'}
+                      />
+                    }
+                    label={
+                      <div style={{ ...globalStyles.flexColumn, marginTop: 8 }}>
+                        <div
+                          style={{
+                            ...theme.fontConfig.semiBold,
+                            ...globalStyles.font14,
+
+                            lineHeight: '19px',
+                          }}
+                        >
+                          Gallery View
+                        </div>
+                        <img src={SHARED_SVGS.GalleryView} />
+                        <div
+                          style={{
+                            ...theme.fontConfig.regular,
+                            ...globalStyles.font12,
+                          }}
+                        >
+                          Display Image Focused View Of Products.
                         </div>
                       </div>
                     }
@@ -1366,7 +1458,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
                 }}
                 onClick={() => {
                   if (!currentChannel?.isLockedCustomer) {
-                    fetchCreateCampaign();
+                    fetchCreateCampaign(false);
                   } else {
                     setCustomerLockedMsg();
                   }
@@ -1386,6 +1478,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
                     !currentChannel?.isLockedCustomer &&
                     currentChannel?.type !== 'T'
                   ) {
+                    fetchCreateCampaign(true);
                     sendCampaigns();
                   } else if (
                     !currentChannel?.isLockedCustomer &&
@@ -1417,7 +1510,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
                   ) {
                     setActiveScreen(ActiveCampaignView.PRODUCT_SELECT_VIEW);
                   } else {
-                    fetchCreateCampaign();
+                    fetchCreateCampaign(true);
                   }
                 }
               } else {

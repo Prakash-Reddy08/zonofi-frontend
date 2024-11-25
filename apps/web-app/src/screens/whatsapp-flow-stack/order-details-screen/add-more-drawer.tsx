@@ -3,7 +3,13 @@ import { grey } from '@mui/material/colors';
 import { getFormattedAmount } from '@zonofi/common';
 import { ThemeContext } from '@zonofi/shared';
 import { LoadingSpinner, SVGS } from '@zonofi/zono-money-design-system';
-import React, { useContext, useState } from 'react';
+import React, {
+  useContext,
+  useState,
+  useCallback,
+  useRef,
+  useEffect,
+} from 'react';
 import { ProductVariant } from '@zonofi/zono-money-store';
 import { OrderData } from '@zonofi/zono-money-helpers';
 
@@ -28,7 +34,81 @@ interface AddMoreProductsDrawerProps {
   onIncrement: (id: any) => void;
   onDecrement: (id: any) => void;
   isEditing: boolean;
+  onValueChange: (productVariantId: any, value: any) => void;
 }
+
+const SearchInput = ({
+  searchKey,
+  handleSearchChange,
+  theme,
+}: {
+  searchKey: string;
+  handleSearchChange: (val: string) => void;
+  theme: any;
+}) => {
+  const [val, setVal] = useState<string>(searchKey || '');
+  const ref = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (ref.current) {
+      ref.current.focus();
+      ref.current.setSelectionRange(val.length, val.length);
+    }
+  }, [val]);
+
+  return (
+    <div
+      id="find_search_section"
+      style={{
+        background: '#fff',
+        borderRadius: '8px',
+        padding: 0,
+        margin: '10px 0px 5px',
+      }}
+    >
+      <div
+        style={{
+          height: '37px',
+          display: 'flex',
+          justifyContent: 'start',
+          alignItems: 'center',
+          gap: '5px',
+          padding: '0 10px',
+          border: '1px solid #DCDFE4',
+          borderRadius: '8px',
+        }}
+      >
+        <p
+          style={{
+            padding: 0,
+            margin: 0,
+            display: 'flex',
+            alignItems: 'center',
+          }}
+        >
+          <img height={20} width={20} src={SVGS.SearchIconOrder} />
+        </p>
+        <input
+          style={{
+            border: 0,
+            fontSize: '16px',
+            fontFamily: `${theme.fontConfig.regular} !important`,
+            width: '100%',
+            outline: 'none',
+          }}
+          type="text"
+          placeholder="Search product to add"
+          ref={ref}
+          value={val}
+          onChange={(e) => {
+            setVal(e.target.value);
+            handleSearchChange(e.target.value);
+          }}
+        />
+      </div>
+    </div>
+  );
+};
 
 export const AddMoreProductsDrawer: React.FC<AddMoreProductsDrawerProps> = ({
   open,
@@ -41,6 +121,7 @@ export const AddMoreProductsDrawer: React.FC<AddMoreProductsDrawerProps> = ({
   onDecrement,
   onIncrement,
   isEditing,
+  onValueChange,
 }) => {
   const { theme } = useContext(ThemeContext);
 
@@ -59,6 +140,28 @@ export const AddMoreProductsDrawer: React.FC<AddMoreProductsDrawerProps> = ({
   }));
 
   console.log('orderData: ', orderData);
+
+  const handleSearchChange = useCallback(
+    (value: string) => {
+      productsData?.setSearchKey(value);
+    },
+    [productsData?.setSearchKey]
+  );
+
+  const inputRefs = useRef<{ [key: string]: HTMLInputElement | null }>({});
+  const [lastFocusedId, setLastFocusedId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (lastFocusedId) {
+      inputRefs.current[lastFocusedId]?.focus();
+    }
+  }, [lastFocusedId, productsData?.products]);
+
+  React.useEffect(() => {
+    return () => {
+      console.log('unmounting add more drawer');
+    };
+  }, []);
 
   return (
     <SwipeableDrawer
@@ -139,50 +242,11 @@ export const AddMoreProductsDrawer: React.FC<AddMoreProductsDrawerProps> = ({
               Close
             </Button>
           </div>
-          <div
-            id="find_search_section"
-            style={{
-              background: '#fff',
-              borderRadius: '8px',
-              padding: 0,
-              margin: '10px 0px 5px',
-            }}
-          >
-            <div
-              style={{
-                height: '37px',
-                display: 'flex',
-                justifyContent: 'start',
-                alignItems: 'center',
-                gap: '5px',
-                padding: '0 10px',
-                border: '1px solid #DCDFE4',
-                borderRadius: '8px',
-              }}
-            >
-              <p
-                style={{
-                  padding: 0,
-                  margin: 0,
-                  display: 'flex',
-                  alignItems: 'center',
-                }}
-              >
-                <img height={20} width={20} src={SVGS.SearchIconOrder} />
-              </p>
-              <input
-                style={{
-                  border: 0,
-                  fontSize: '16px',
-                  fontFamily: `${theme.fontConfig.regular} !important`,
-                }}
-                type="text"
-                placeholder="Search product to add"
-                value={productsData?.searchKey}
-                onChange={(e) => productsData?.setSearchKey(e.target.value)}
-              />
-            </div>
-          </div>
+          <SearchInput
+            searchKey={productsData?.searchKey}
+            handleSearchChange={handleSearchChange}
+            theme={theme}
+          />
         </Typography>
       </StyledBox>
       <StyledBox
@@ -311,8 +375,9 @@ export const AddMoreProductsDrawer: React.FC<AddMoreProductsDrawerProps> = ({
                     }}
                   >
                     <img
-                      src={SVGS.MinusIconWhite}
+                      src={SVGS.MinusPrimaryCyan}
                       onClick={() => {
+                        setLastFocusedId(product.productVariantId.toString());
                         onDecrement(product?.productVariantId);
                       }}
                     />
@@ -320,42 +385,29 @@ export const AddMoreProductsDrawer: React.FC<AddMoreProductsDrawerProps> = ({
                       <LoadingSpinner size={15} />
                     ) : (
                       <input
+                        ref={(el) =>
+                          (inputRefs.current[product.productVariantId] = el)
+                        }
                         className="order-add-more-add-to-cart-input"
                         type="text"
                         inputMode="numeric"
                         pattern="[0-9]*[.,]?[0-9]+"
-                        onKeyDown={(e) => {
-                          // e.key === 'Enter' &&
-                          //   onChangeQuantity(
-                          //     item?.lineInOrder,
-                          //     quantityMap[item?.productVariantId]
-                          //   );
-                        }}
-                        onBlur={() => {
-                          // onChangeQuantity(
-                          //   item?.lineInOrder,
-                          //   quantityMap[item?.productVariantId]
-                          // );
-                        }}
-                        onChange={(e) => {
-                          // if (!isNaN(Number(e.target.value))) {
-                          //   let initialQuantiyMap = quantityMap;
-                          //   if (item?.productVariantId) {
-                          //     initialQuantiyMap[
-                          //       item?.productVariantId
-                          //     ] = Number(e.target.value);
-                          //   }
-                          //   setQuantityMap({
-                          //     ...initialQuantiyMap,
-                          //   });
-                          // }
-                        }}
                         value={qty}
+                        onChange={(e) => {
+                          onValueChange(
+                            product?.productVariantId,
+                            e.target.value
+                          );
+                        }}
+                        onFocus={() =>
+                          setLastFocusedId(product.productVariantId.toString())
+                        }
                       />
                     )}
                     <img
-                      src={SVGS.PlusIconWhite}
+                      src={SVGS.PlusPrimaryCyan}
                       onClick={() => {
+                        setLastFocusedId(product.productVariantId.toString());
                         onIncrement(product?.productVariantId);
                       }}
                     />
