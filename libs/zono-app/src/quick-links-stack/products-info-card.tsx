@@ -1,4 +1,10 @@
-import { Image, StyleSheet, TouchableOpacity, View } from 'react-native';
+import {
+  Image,
+  ImageSourcePropType,
+  StyleSheet,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import { ThreeVerticalSectionsCard } from '../bottom-navigation-stack';
 import { colors, globalStyles } from '../styles';
 import Icon from 'react-native-easy-icon';
@@ -21,7 +27,7 @@ import {
 } from '../types';
 import { startCase, camelCase } from 'lodash';
 import { AddToOrder } from '../order-stack';
-import { SVGS } from '../assets';
+import { PNGS, SVGS } from '../assets';
 import { Divider } from 'react-native-paper';
 
 interface ProductsInfoCardProps {
@@ -66,9 +72,17 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
 }) => {
   const CategoryList = useAppSelector(getCategoriesList);
   const allSelectedItems = useAppSelector(getAllSelectedItems);
+  const [imgUrl, setImgUrl] = React.useState<ImageSourcePropType>({
+    uri: item?.assets?.[0]?.redirectUrl,
+  });
   const isSelected = allSelectedItems.some(
     (selectedItem) => selectedItem.id === item.id?.toString()
   );
+
+  const onImgError = () => {
+    // set Default product img
+    setImgUrl(PNGS.RuppeeIcon as ImageSourcePropType);
+  };
 
   const isAddToCart = useMemo(
     () =>
@@ -276,26 +290,17 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
             style={[isShowImg ? globalStyles.mT12 : globalStyles.mT32]}
           />
         )}
-        {isShowImg &&
-          (item?.assets?.[0]?.redirectUrl ? (
-            <Image
-              style={[
-                styles.img,
-                globalStyles.borderRd4,
-                globalStyles.alignSelfCenter,
-              ]}
-              source={{
-                uri: item.assets?.[0].redirectUrl,
-              }}
-            />
-          ) : (
-            <Icon
-              type="entypo"
-              name={'image'}
-              size={40}
-              color={colors['lightTheme'].grey25Opacity}
-            />
-          ))}
+        {isShowImg && (
+          <Image
+            style={[
+              styles.img,
+              globalStyles.borderRd4,
+              globalStyles.alignSelfCenter,
+            ]}
+            source={imgUrl}
+            onError={onImgError}
+          />
+        )}
       </View>
       <ProductsInfoCardData />
     </TouchableOpacity>
@@ -339,6 +344,5 @@ const styles = StyleSheet.create({
     width: ACTUAL_WIDTH * 0.25,
     height: '80%',
     resizeMode: 'contain',
-    borderWidth: 1,
   },
 });
