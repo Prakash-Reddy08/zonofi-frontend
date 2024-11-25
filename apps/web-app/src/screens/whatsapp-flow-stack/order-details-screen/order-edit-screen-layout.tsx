@@ -137,6 +137,15 @@ const OrderEditScreenLayout: React.FC<Props> = ({
     setQuantityMap({ ...quantityMapData });
   }, [orderData]);
 
+  const memoizedProductsData = useMemo(
+    () => ({
+      searchKey: productsData.searchKey,
+      products: productsData.products,
+      setSearchKey: productsData.setSearchKey,
+    }),
+    [productsData.searchKey, productsData.products]
+  );
+
   return (
     <div
       className="order_screen"
@@ -607,7 +616,7 @@ const OrderEditScreenLayout: React.FC<Props> = ({
             open={open}
             toggleDrawer={toggleDrawer}
             isSearchDrawer={isSearchDrawer}
-            productsData={productsData}
+            productsData={memoizedProductsData}
             orderData={orderData}
             handleAddProductFromSearch={handleAddProductFromSearch}
             handleReplaceProductFromSearch={handleReplaceProductFromSearch}

@@ -242,7 +242,7 @@
       border: 1px solid #000;
       height: 32px;
       width: 96px;
-      border-radius: 20px;
+      border-radius: 6px;
       text-align: center;
       font-size: 14px;
       font-weight: 600;
@@ -253,12 +253,12 @@
       opacity: 0.5;
     }
     .qtn_btn {
-      border: 1px solid #000;
-      background-color: #000;
-      color: #fff;
+      border: 1px solid #32a7b8;
+  background-color: #ebf6fd;
+  color: black;
       height: 32px;
       width: 96px;
-      border-radius: 20px;
+      border-radius: 6px;
       display: flex;
       text-align: center;
       line-height: 22px;
@@ -281,7 +281,7 @@
       text-align: center;
       border: 0;
       background-color: inherit;
-      color: #fff;
+       color: black;
     }
   }
 }

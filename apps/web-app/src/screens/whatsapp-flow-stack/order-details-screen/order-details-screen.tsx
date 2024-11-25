@@ -576,6 +576,22 @@ export const OrderDetailsScreen: React.FC = () => {
     }
   }, [editOrderResponse]);
 
+  const memoizedProductsList = useMemo(() => {
+    return productsList.map((product) => ({
+      ...product,
+      updatingQty: false,
+    }));
+  }, [productsList]);
+
+  const memoizedProductsData = useMemo(
+    () => ({
+      products: memoizedProductsList,
+      searchKey,
+      setSearchKey,
+    }),
+    [memoizedProductsList, searchKey, setSearchKey]
+  );
+
   if (
     fetchOrderResponse?.isLoading ||
     fetchPoFileResponse?.isLoading ||
@@ -611,11 +627,7 @@ export const OrderDetailsScreen: React.FC = () => {
     data?.status === OrderStatusEnum.ORDER_CREATED ? (
     <>
       <OrderEditScreenLayout
-        productsData={{
-          products: productsList,
-          searchKey: searchKey,
-          setSearchKey: setSearchKey,
-        }}
+        productsData={memoizedProductsData}
         onIncrement={onIncrement}
         onDecrement={onDecrement}
         orderData={data}
