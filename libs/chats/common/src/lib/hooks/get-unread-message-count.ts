@@ -30,6 +30,7 @@ export const useGetUnreadMessageCount = (workspaceId: string) => {
   const uuid = getUserData(store.getState()).id;
   const nextPageTokenRef = useRef<string | undefined>(undefined);
   const abortControllerRef = useRef<AbortController | null>(null);
+  const processingRef = useRef(false);
   const batchQueueRef = useRef<{
     channels: string[];
     timetokens: string[];
@@ -41,10 +42,13 @@ export const useGetUnreadMessageCount = (workspaceId: string) => {
   });
 
   const processBatch = useCallback(async () => {
-    const { channels, timetokens, metadata } = batchQueueRef.current;
-    if (channels.length === 0) return;
+    if (!batchQueueRef.current.channels.length || processingRef.current) return;
 
     try {
+      processingRef.current = true;
+      const { channels, timetokens, metadata } = batchQueueRef.current;
+
+      // Process in chunks of BATCH_SIZE
       const response = await pubnub.messageCounts({
         channels,
         channelTimetokens: timetokens,
@@ -59,41 +63,35 @@ export const useGetUnreadMessageCount = (workspaceId: string) => {
       });
 
       dispatch(updateUnreadMessageCount(unreadMessages));
-
-      // Reset batch queue
+    } catch (error) {
+      console.error('Error processing unread message batch:', error);
+    } finally {
+      // Reset batch queue and processing flag
       batchQueueRef.current = {
         channels: [],
         timetokens: [],
         metadata: {},
       };
-    } catch (error) {
-      if (!abortControllerRef.current?.signal.aborted) {
-        console.error('Error processing unread message batch:', error);
-      }
+      processingRef.current = false;
     }
   }, [pubnub]);
 
   const addToBatchQueue = useCallback(
     (channelId: string, timetoken: string, metadata: ChannelMetaData) => {
-      batchQueueRef.current.channels.push(channelId);
-      batchQueueRef.current.timetokens.push(timetoken);
-      batchQueueRef.current.metadata[channelId] = metadata;
-
-      // Process batch when it reaches the size limit
-      if (batchQueueRef.current.channels.length >= BATCH_SIZE) {
-        processBatch();
+      if (!batchQueueRef.current.channels.includes(channelId)) {
+        batchQueueRef.current.channels.push(channelId);
+        batchQueueRef.current.timetokens.push(timetoken);
+        batchQueueRef.current.metadata[channelId] = metadata;
       }
     },
-    [processBatch]
+    []
   );
 
   const getChannelType = useCallback((channelCustom: any): string => {
     if (channelCustom?.['title'] === CHANNEL_TYPES.ZO_AI) {
       return CHANNEL_TYPES.ZO_AI;
     }
-    return channelCustom?.['type']?.includes('thread')
-      ? CHANNEL_TYPES.THREAD
-      : CHANNEL_TYPES.CHANNEL;
+    return channelCustom?.['type'] || 'channel';
   }, []);
 
   const createFilter = useCallback(() => {
@@ -102,9 +100,8 @@ export const useGetUnreadMessageCount = (workspaceId: string) => {
   }, [uuid]);
 
   const fetchAllMemberShips = useCallback(async () => {
-    if (!pubnub) return;
+    if (!pubnub || processingRef.current) return;
 
-    // Cancel any ongoing requests
     abortControllerRef.current?.abort();
     abortControllerRef.current = new AbortController();
 
@@ -145,16 +142,14 @@ export const useGetUnreadMessageCount = (workspaceId: string) => {
           });
         });
 
+        // Process batch after collecting all channels from current page
+        await processBatch();
+
         if (response.next !== nextPageTokenRef.current) {
           nextPageTokenRef.current = response.next;
         } else {
           hasNextPage = false;
         }
-      }
-
-      // Process any remaining items in the batch
-      if (batchQueueRef.current.channels.length > 0) {
-        await processBatch();
       }
     } catch (error) {
       if (!abortControllerRef.current?.signal.aborted) {
@@ -175,6 +170,7 @@ export const useGetUnreadMessageCount = (workspaceId: string) => {
 
     return () => {
       abortControllerRef.current?.abort();
+      processingRef.current = false;
     };
   }, [fetchAllMemberShips, workspaceId]);
 };

@@ -1,4 +1,9 @@
-import { AllInclusiveTable, ChartSkeleton, ThemeContext } from '@zonofi/shared';
+import {
+  AllInclusiveTable,
+  ChartSkeleton,
+  SelectedReportDate,
+  ThemeContext,
+} from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
 
 import React, { useContext, useEffect } from 'react';
@@ -18,8 +23,14 @@ import {
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { OrderStatusTags, getOrderStatusText } from '@zonofi/commerce-common';
 import { getFormattedAmount } from '@zonofi/common';
+import moment from 'moment';
+interface recentOrdersReport {
+  selectedDate: SelectedReportDate;
+}
 
-export const RecentOrdersReport: React.FC = () => {
+export const RecentOrdersReport: React.FC<recentOrdersReport> = ({
+  selectedDate,
+}) => {
   const navigate = useNavigate();
   const { theme } = useContext(ThemeContext);
   const loggedInUserType = useGetLoggedInUserType();
@@ -100,13 +111,25 @@ export const RecentOrdersReport: React.FC = () => {
       fetchRecentOrders({
         sellerWorkspaceId: workspaceId,
         cfaId: cfaId,
+        startDate: moment(selectedDate?.dateTime?.startDate)
+          .format('YYYY-MM-DD')
+          .toString(),
+        endDate: moment(selectedDate?.dateTime?.endDate)
+          .format('YYYY-MM-DD')
+          .toString(),
       });
     } else {
       fetchRecentOrders({
         sellerWorkspaceId: workspaceId,
+        startDate: moment(selectedDate?.dateTime?.startDate)
+          .format('YYYY-MM-DD')
+          .toString(),
+        endDate: moment(selectedDate?.dateTime?.endDate)
+          .format('YYYY-MM-DD')
+          .toString(),
       });
     }
-  }, []);
+  }, [selectedDate]);
 
   return (
     <HomeCard

@@ -7,6 +7,7 @@ import {
   OffersScreen,
   ThreadsScreen,
   PrincipalSelectionScreen,
+  CustomersScreen,
 } from '../screens';
 import {
   Strings,
@@ -19,10 +20,101 @@ import { StyleSheet } from 'react-native';
 import {
   getBottomTabBarHeight,
   useAppSelector,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import React from 'react';
 
 const Tab = createBottomTabNavigator<BottomNavigationStackParamList>();
+
+interface TabBarItemProps {
+  name: keyof BottomNavigationStackParamList;
+  component: any;
+  tabBarLabel: string;
+}
+
+const distributorStackList: TabBarItemProps[] = [
+  {
+    name: ZONOAPPROUTES.HOME_SCREEN,
+    component: HomeScreen,
+    tabBarLabel: Strings.HOME,
+  },
+  {
+    name: ZONOAPPROUTES.THREAD_SCREEN,
+    component: ThreadsScreen,
+    tabBarLabel: Strings.THREADS,
+  },
+  {
+    name: ZONOAPPROUTES.MORE_OPTIONS_SCREEN,
+    component: MoreOptionsScreen,
+    tabBarLabel: Strings.ACTIONS,
+  },
+  {
+    name: ZONOAPPROUTES.PRINCIPAL_SELECTION_SCREEN,
+    component: PrincipalSelectionScreen,
+    tabBarLabel: Strings.BUY,
+  },
+  {
+    name: ZONOAPPROUTES.OFFERS_SCREEN,
+    component: OffersScreen,
+    tabBarLabel: Strings.OFFERS,
+  },
+];
+
+const salesStackList: TabBarItemProps[] = [
+  {
+    name: ZONOAPPROUTES.HOME_SCREEN,
+    component: HomeScreen,
+    tabBarLabel: Strings.HOME,
+  },
+  {
+    name: ZONOAPPROUTES.CUSTOMERS_SCREEN,
+    component: CustomersScreen,
+    tabBarLabel: Strings.CUSTOMERS,
+  },
+  {
+    name: ZONOAPPROUTES.MORE_OPTIONS_SCREEN,
+    component: MoreOptionsScreen,
+    tabBarLabel: Strings.ACTIONS,
+  },
+  {
+    name: ZONOAPPROUTES.DAYBOOK_SCREEN,
+    component: DayBookScreen,
+    tabBarLabel: Strings.DAYBOOK,
+  },
+  {
+    name: ZONOAPPROUTES.THREAD_SCREEN,
+    component: ThreadsScreen,
+    tabBarLabel: Strings.THREADS,
+  },
+];
+
+const sellerStackList: TabBarItemProps[] = [
+  {
+    name: ZONOAPPROUTES.HOME_SCREEN,
+    component: HomeScreen,
+    tabBarLabel: Strings.HOME,
+  },
+  {
+    name: ZONOAPPROUTES.THREAD_SCREEN,
+    component: ThreadsScreen,
+    tabBarLabel: Strings.THREADS,
+  },
+  {
+    name: ZONOAPPROUTES.MORE_OPTIONS_SCREEN,
+    component: MoreOptionsScreen,
+    tabBarLabel: Strings.ACTIONS,
+  },
+  {
+    name: ZONOAPPROUTES.DAYBOOK_SCREEN,
+    component: DayBookScreen,
+    tabBarLabel: Strings.DAYBOOK,
+  },
+  {
+    name: ZONOAPPROUTES.OFFERS_SCREEN,
+    component: OffersScreen,
+    tabBarLabel: Strings.OFFERS,
+  },
+];
 
 export const BottomNavigationStack: React.FC = () => {
   const bottomTabBarHeight = useAppSelector(getBottomTabBarHeight);
@@ -30,6 +122,14 @@ export const BottomNavigationStack: React.FC = () => {
     () => bottomTabBarHeight,
     [bottomTabBarHeight]
   );
+  const loggedInUserType = useGetLoggedInUserType();
+
+  const BottomNavigationStackRouteList: TabBarItemProps[] =
+    loggedInUserType === 'distributor'
+      ? distributorStackList
+      : loggedInUserType === 'sales'
+      ? salesStackList
+      : sellerStackList;
 
   return (
     <Tab.Navigator
@@ -45,63 +145,19 @@ export const BottomNavigationStack: React.FC = () => {
           },
         ],
         tabBarLabelStyle: [globalStyles.ttHovesBold10, globalStyles.mB5],
+        headerShown: false,
       }}
     >
-      <Tab.Screen
-        name={ZONOAPPROUTES.HOME_SCREEN}
-        component={HomeScreen}
-        initialParams={{
-          bottomInsets: bottomInsets,
-        }}
-        options={{
-          tabBarLabel: Strings.HOME,
-          headerShown: false,
-        }}
-      />
-      <Tab.Screen
-        name={ZONOAPPROUTES.THREAD_SCREEN}
-        component={ThreadsScreen}
-        initialParams={{ bottomInsets: bottomInsets }}
-        options={{
-          headerShown: false,
-          tabBarLabel: Strings.THREADS,
-        }}
-      />
-      <Tab.Screen
-        name={ZONOAPPROUTES.MORE_OPTIONS_SCREEN}
-        component={MoreOptionsScreen}
-        options={{
-          headerShown: false,
-          tabBarLabel: Strings.ACTIONS,
-        }}
-      />
-      <Tab.Screen
-        name={ZONOAPPROUTES.PRINCIPAL_SELECTION_SCREEN}
-        component={PrincipalSelectionScreen}
-        initialParams={{ bottomInsets: bottomInsets }}
-        options={{
-          headerShown: false,
-          tabBarLabel: Strings.BUY,
-        }}
-      />
-      <Tab.Screen
-        name={ZONOAPPROUTES.DAYBOOK_SCREEN}
-        component={DayBookScreen}
-        initialParams={{ bottomInsets: bottomInsets }}
-        options={{
-          headerShown: false,
-          tabBarLabel: Strings.DAYBOOK,
-        }}
-      />
-      <Tab.Screen
-        name={ZONOAPPROUTES.OFFERS_SCREEN}
-        component={OffersScreen}
-        initialParams={{ bottomInsets: bottomInsets }}
-        options={{
-          headerShown: false,
-          tabBarLabel: Strings.OFFERS,
-        }}
-      />
+      {BottomNavigationStackRouteList.map(
+        ({ name, component, tabBarLabel }) => (
+          <Tab.Screen
+            name={name}
+            component={component}
+            initialParams={{ bottomInsets: bottomInsets }}
+            options={{ tabBarLabel }}
+          />
+        )
+      )}
     </Tab.Navigator>
   );
 };

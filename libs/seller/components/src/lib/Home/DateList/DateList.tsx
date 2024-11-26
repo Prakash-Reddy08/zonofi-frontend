@@ -2,6 +2,7 @@ import {
   ReportsDateDefaultOptionsArray,
   DateFilter,
   ThemeContext,
+  ReportDayBookDefaultOptionsArray,
 } from '@zonofi/shared';
 import React, { useContext } from 'react';
 import './DateList.scss';
@@ -17,15 +18,21 @@ interface DateListProps {
   selectedDate: SelectedDate;
   setSelectedDate: (val: SelectedDate) => any;
   setOpenDateList: React.Dispatch<React.SetStateAction<boolean>>;
+  tabIndex: number;
 }
 
 export const DateList: React.FC<DateListProps> = ({
   selectedDate,
   setSelectedDate,
   setOpenDateList,
+  tabIndex,
 }) => {
   const { theme } = useContext(ThemeContext);
-  const DateObj = ReportsDateDefaultOptionsArray;
+
+  const DateObj =
+    tabIndex === 0
+      ? ReportsDateDefaultOptionsArray
+      : ReportDayBookDefaultOptionsArray;
   return (
     <div className="date-list-option">
       {DateObj.map((item) => (

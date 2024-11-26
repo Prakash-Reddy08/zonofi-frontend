@@ -1,5 +1,10 @@
 import React, { useContext } from 'react';
-import { ThemeContext, colors } from '@zonofi/shared';
+import {
+  SHARED_SVGS,
+  ThemeContext,
+  colors,
+  globalStyles,
+} from '@zonofi/shared';
 import {
   useAppSelector,
   getCurrentChannel,
@@ -13,42 +18,54 @@ interface ChatDetailsHeader {
   onClose: () => void;
   setActiveScreen?: React.Dispatch<React.SetStateAction<ActiveCampaignView>>;
   clearData?: () => void;
+  onGoBack?: () => void;
 }
 
 export const ChatDetailsHeader: React.FC<ChatDetailsHeader> = ({
   onClose,
   setActiveScreen,
   clearData,
+  onGoBack,
 }) => {
   const { theme } = useContext(ThemeContext);
   const currentChannel = useAppSelector(getCurrentChannel);
 
   return (
     <section className="header-section">
-      <div className="header-content">
-        <div className="title" style={theme.fontConfig.regular}>
-          Send Campaign to
+      <div
+        className="header-content"
+        style={{ ...globalStyles.displayFlex, ...globalStyles.flexRowAlCenter }}
+      >
+        <div style={{ ...globalStyles.mR10, cursor: 'pointer' }} onClick={onGoBack}>
+          <img src={SHARED_SVGS.ArrowLeft} alt="" />
         </div>
-        {currentChannel?.channelName && (
-          <div className="customer">
-            <Avatar
-              size="mini"
-              title={currentChannel?.channelName}
-              id={currentChannel?.id}
-              variant={'user'}
-            />
-            <span
-              style={{
-                ...theme.fontConfig.semiBold,
-                color: theme.text.primary,
-                marginLeft: -4,
-              }}
-              className="comms-font-size-regular"
-            >
-              {currentChannel?.channelName}
-            </span>
+        <div
+          style={{ ...globalStyles.displayFlex, ...globalStyles.flexColumn }}
+        >
+          <div className="title" style={theme.fontConfig.regular}>
+            Send Campaign to
           </div>
-        )}
+          {currentChannel?.channelName && (
+            <div className="customer">
+              <Avatar
+                size="mini"
+                title={currentChannel?.channelName}
+                id={currentChannel?.id}
+                variant={'user'}
+              />
+              <span
+                style={{
+                  ...theme.fontConfig.semiBold,
+                  color: theme.text.primary,
+                  marginLeft: -4,
+                }}
+                className="comms-font-size-regular"
+              >
+                {currentChannel?.channelName}
+              </span>
+            </div>
+          )}
+        </div>
       </div>
       <div className="campaign-header-right">
         <div

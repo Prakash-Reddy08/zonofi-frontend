@@ -11,6 +11,7 @@ import {
   SHARED_SVGS,
   TableSkeleton,
   ThemeContext,
+  TexWithTruncate,
 } from '@zonofi/shared';
 import { useCampaingScreen } from '../hooks/useCampaignScreen';
 import { CreateCampaignDrawer } from '@zonofi/commerce-campaign-stack';
@@ -66,11 +67,13 @@ export const CampaignScreen: React.FC<{}> = () => {
             height={'52px'}
           />
           <div className="campaign-screen-product-desc">
-            <GetString
-              text={item.name}
-              fontStyle="semibold"
-              fontColor=" #32A7E8"
-              style={{ whiteSpace: 'nowrap', cursor: 'pointer' }}
+            <TexWithTruncate
+              title={item.name}
+              truncateValue={28}
+              color={'#32A7E8'}
+              textWithHover={true}
+              fontSize={14}
+              fontFamily={theme.fontConfig.semiBold.fontFamily}
             />
 
             <CustomEllipsis
@@ -102,6 +105,16 @@ export const CampaignScreen: React.FC<{}> = () => {
           </div>
         </div>
       ),
+      type: item?.type
+        ? item?.type
+            ?.toLowerCase()
+            .replace(/(^\w|\s\w)/g, (match) => match.toUpperCase())
+        : '-',
+      view: item?.imagePreview
+        ? item?.imagePreview === 'LIST'
+          ? 'One Frame'
+          : 'Carousel'
+        : '-',
       target: item?.customersCount || '-',
       sent: item?.metric.sent || '-',
       impressions: item?.metric?.impressions || '-',
@@ -117,16 +130,6 @@ export const CampaignScreen: React.FC<{}> = () => {
       ),
       actions: (
         <div className="campaign-screen-resend-btn">
-          <img
-            alt=""
-            src={
-              item?.status === PublishStatus.PUBLISHED
-                ? SHARED_SVGS.ResendIcon
-                : SHARED_SVGS.RightBlue
-            }
-            width={'20px'}
-            height={'20px'}
-          />
           <KebabMenu
             options={
               item?.status === PublishStatus.PUBLISHED

@@ -33,7 +33,7 @@ import { ActivityIndicator } from 'react-native';
 import { colors, globalStyles } from '../../styles';
 import { isEmpty } from 'lodash';
 import { MessageEnvelope } from '@zonofi/common';
-import { useForwardMessage } from '@zonofi/chats-common';
+import { useForwardMessage, sortThreads } from '@zonofi/chats-common';
 
 interface ForwardMessageBottomModalProps {
   envelope: MessageEnvelope;
@@ -63,15 +63,12 @@ export const ForwardMessageBottomModal = forwardRef(
     const { type: channelType } = currentChannel || {};
     const issueThreads = useAppSelector(getAllIssueThreads);
     const groupThreads = useAppSelector(getGroupThreads);
-    const threadList = Object.values({ ...issueThreads, ...groupThreads })
-      .filter(
+    const threadList = sortThreads(
+      Object.values({ ...issueThreads, ...groupThreads }).filter(
         ({ sellerWorkspaceId }) =>
           currentChannel?.sellerWorkspaceId === sellerWorkspaceId
       )
-      .sort(
-        (a, b) =>
-          Number(b.latestMessageTimeToken) - Number(a.latestMessageTimeToken)
-      );
+    );
     const debounceTimeoutRef = useRef<NodeJS.Timeout | null>(null);
     const [selectedThreads, setSelectedThreads] = useState('');
 

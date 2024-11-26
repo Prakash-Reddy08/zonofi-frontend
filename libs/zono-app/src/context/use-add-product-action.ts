@@ -273,13 +273,14 @@ export const useAddProductAction = () => {
       resetFormData();
       setTimeout(() => {
         setIsLoading(false);
+        resetFormData();
         navigation.navigate(ZONOAPPROUTES.PRICE_LIST_SCREEN);
       }, 2000);
     }
     if (createProductResponse.isError) {
-      resetFormData();
       setTimeout(() => {
         setIsLoading(false);
+        resetFormData();
         navigation.navigate(ZONOAPPROUTES.PRICE_LIST_SCREEN);
       }, 2000);
       dispatch(

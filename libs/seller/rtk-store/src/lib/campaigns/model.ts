@@ -94,6 +94,7 @@ export interface CampaignItem {
   name: string;
   customers?: customer[];
   description: string;
+  imagePreview: string;
   channelId?: number;
   productVariants?: getProductsDetailsResponse[];
   productVariantAttribute?: ProductVariantAttribute;
@@ -215,7 +216,11 @@ interface User {
 interface Product_ {
   name: string;
   price: number;
-  qty: number;
+  qty?: number;
+  sku?: string;
+  assetUrl?: string;
+  description?: string;
+  minOrderQty?: number;
 }
 
 interface Data {
@@ -276,10 +281,12 @@ export interface CampaignDetails {
   productCount: number;
   createdDate: string;
   publishedDate: string;
+  updatedDate: string;
   description: string;
   type: string;
   productView: string;
   source: string;
+  productVariants: Product[]
   campaignFunnel: CampaignFunnelDetails;
   returnOnInvestments: ReturnOnInvestmentsDetails;
 }
@@ -318,6 +325,7 @@ export interface CampaignDetailsRequest {
   campaignId: string;
   workspaceId: string;
   sellerWorkspaceId: string;
+  includeProducts?: boolean
 }
 
 export interface CampaignCustomer {
@@ -597,6 +605,7 @@ export interface PublishCampaignRequest {
   sellerWorkspaceId: string;
   body: {
     campaignId: string;
-    sendAll: boolean;
+    sendAll?: boolean;
+    customerIds?: string[];
   };
 }

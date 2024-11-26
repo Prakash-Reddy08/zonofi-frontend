@@ -15,7 +15,7 @@ main.empty-container {
 
     &.header-section {
       margin-block: 4px;
-      padding-left: 38px;
+      padding-left: 18px;
       padding-right: 24px;
       padding-top: 20px;
       padding-bottom: 15px;
@@ -98,7 +98,7 @@ main.campaigns-container {
     justify-content: space-between;
 
     &.header-section {
-      padding-left: 38px;
+      padding-left: 18px;
       padding-right: 24px;
       padding-top: 10px;
       .header-content {
@@ -236,6 +236,7 @@ main.create-campaign-container {
     overflow: hidden;
 
     .header-section {
+      min-height: 48px;
       height: 48px;
       display: flex;
       flex-direction: row;
@@ -341,19 +342,21 @@ main.create-campaign-container {
     }
 
     .content-section {
-      padding: 32px;
+      padding: 16px;
       flex: 1;
-      overflow: auto;
 
       .content-container {
         display: flex;
         justify-content: space-between;
+        overflow: scroll;
 
         .content-left-container {
           display: flex;
           flex-direction: column;
-          width: 45%;
-
+          width: 48%;
+          overflow: scroll;
+          padding-right: 20px;
+          // height: 74vh;
           .uploaded-container {
             height: 198px;
             border: 1px solid #dfe0e0;
@@ -382,7 +385,7 @@ main.create-campaign-container {
           }
           .upload-container {
             border: 1px dashed #cfd3d8;
-            background: #4481b41a 0% 0% no-repeat padding-box;
+            background: #EBF6FD 0% 0% no-repeat padding-box;
             border-radius: 8px;
             padding: 5%;
             text-align: center;
