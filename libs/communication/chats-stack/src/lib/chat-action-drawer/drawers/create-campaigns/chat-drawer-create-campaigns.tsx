@@ -1453,6 +1453,9 @@ export const ChatDrawerForCreateCampaign: React.FC<
               backgroundColor: isContinueEnable ? '#32A7E8' : '#999',
               cursor: isContinueEnable ? 'pointer' : 'default',
               width: 'auto',
+              ...(activeScreen === ActiveCampaignView.PRODUCT_SELECT_VIEW
+                ? { paddingLeft: 8, paddingRight: 8 }
+                : {}),
             }}
             onClick={() => {
               if (!currentChannel?.isLockedCustomer) {
