@@ -112,7 +112,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
     useState<string>('order');
   const [selectedProductView, setSelectedProductView] =
     useState<string>('LIST');
-  const [selectedCampaignId, setSelctedCampaignId] = useState('');
+  const [selectedCampaignId, setSelctedCampaignId] = useState<string>();
   const [sendNow, setSendNow] = useState<boolean>(false);
 
   const [toastMsg, setToastMsg] = useState<TostMsg>({
@@ -240,6 +240,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
           (x) => x?.productVariants?.[0]?.id
         ) ?? []
       );
+
       fetchCampaignProductsByIdAPI({
         workspaceId,
         params: {
@@ -328,7 +329,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
       formData.append('id', selectedCampaignId || '');
     }
 
-    if (fileData?.uri?.startsWith('https')) {
+    if (fileData?.uri?.startsWith('https') || selectedCampaignId) {
       createCampaign({
         workspaceId,
         sellerWorkspaceId: selectedPrincipal?.sellerId || workspaceId,
@@ -592,7 +593,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
       campaignByIdResponse?.data?.data?.type &&
         setSelectedCampaignType(campaignByIdResponse?.data?.data?.type);
       campaignByIdResponse?.data?.data?.productView &&
-        setSelectedProductView(campaignByIdResponse?.data?.data?.productView);
+        setSelectedProductView(campaignByIdResponse?.data?.data?.imagePreview);
     }
   };
 
@@ -884,23 +885,19 @@ export const ChatDrawerForCreateCampaign: React.FC<
   };
 
   const onGoBack = () => {
-    if (
-      activeScreen === ActiveCampaignView.CREATE_CAMPAIGN_VIEW
-    ) {
+    if (activeScreen === ActiveCampaignView.CREATE_CAMPAIGN_VIEW) {
       clearData();
       setActiveScreen(ActiveCampaignView.Campaign_List_View);
-    } else if (
-      activeScreen === ActiveCampaignView.PRODUCT_SELECT_VIEW
-    ) {
-      setActiveScreen(
-        ActiveCampaignView.CREATE_CAMPAIGN_VIEW
-      );
+    } else if (activeScreen === ActiveCampaignView.PRODUCT_SELECT_VIEW) {
+      setActiveScreen(ActiveCampaignView.CREATE_CAMPAIGN_VIEW);
     }
-  }
+  };
+
+  // console.log('selectedProductView', selectedProductView)
 
   const renderCreateCampaignView = () => (
     <main className="chat-drawer-main create-campaign-container">
-      <ChatDetailsHeader onClose={onCloseActionDrawer}  onGoBack={onGoBack} />
+      <ChatDetailsHeader onClose={onCloseActionDrawer} onGoBack={onGoBack} />
       <div className="create-campaign-container">
         {activeScreen === ActiveCampaignView.CREATE_CAMPAIGN_VIEW ? (
           <div className="content-section">
@@ -913,9 +910,12 @@ export const ChatDrawerForCreateCampaign: React.FC<
             <div className="content-container">
               <div
                 className="content-left-container"
-                style={selectedProductView === 'LIST' ? { height: '80vh' } : {height: 'fit-content'}}
+                style={
+                  selectedProductView === 'LIST'
+                    ? { height: '80vh' }
+                    : { height: 'fit-content' }
+                }
               >
-              
                 <div
                   style={{
                     ...theme.fontConfig.semiBold,
@@ -1239,50 +1239,54 @@ export const ChatDrawerForCreateCampaign: React.FC<
         style={{
           justifyContent:
             activeScreen === ActiveCampaignView.PRODUCT_SELECT_VIEW ||
-            fileData?.uri?.startsWith('https')
+            fileData?.uri?.startsWith('https') ||
+            selectedCampaignId
               ? 'space-between'
               : 'flex-end',
         }}
       >
-        {(activeScreen === ActiveCampaignView.PRODUCT_SELECT_VIEW ||
-          fileData?.uri?.startsWith('https')) && (
-          <div
-            style={{
-              ...globalStyles.displayFlex,
-              ...globalStyles.flexRowAlCenter,
-            }}
-          >
+        {activeScreen === ActiveCampaignView.PRODUCT_SELECT_VIEW ||
+          fileData?.uri?.startsWith('https') ||
+          (selectedCampaignId && (
             <div
-              className="footer-left-content"
-              style={theme.fontConfig.semiBold}
+              style={{
+                ...globalStyles.displayFlex,
+                ...globalStyles.flexRowAlCenter,
+              }}
             >
-              {selectedIds?.length > 0 ||
-              (activeScreen === ActiveCampaignView.CREATE_CAMPAIGN_VIEW &&
-                fileData?.uri?.startsWith('https'))
-                ? `${selectedIds?.length} Products Selected`
-                : 'Select Products'}
+              <div
+                className="footer-left-content"
+                style={theme.fontConfig.semiBold}
+              >
+                {selectedIds?.length > 0 ||
+                (activeScreen === ActiveCampaignView.CREATE_CAMPAIGN_VIEW &&
+                  fileData?.uri?.startsWith('https')) ||
+                selectedCampaignId
+                  ? `${selectedIds?.length} Products Selected`
+                  : 'Select Products'}
+              </div>
+              {(activeScreen === ActiveCampaignView.CREATE_CAMPAIGN_VIEW &&
+                fileData?.uri?.startsWith('https')) ||
+                (selectedCampaignId && (
+                  <div
+                    className="continue-button"
+                    style={{
+                      ...theme.fontConfig.semiBold,
+                      backgroundColor: '#32A7E8',
+                      cursor: 'pointer',
+                      ...globalStyles.mL14,
+                    }}
+                    onClick={() => {
+                      setActiveScreen(ActiveCampaignView.PRODUCT_SELECT_VIEW);
+                    }}
+                  >
+                    Edit Products
+                  </div>
+                ))}
             </div>
-            {activeScreen === ActiveCampaignView.CREATE_CAMPAIGN_VIEW &&
-              fileData?.uri?.startsWith('https') && (
-                <div
-                  className="continue-button"
-                  style={{
-                    ...theme.fontConfig.semiBold,
-                    backgroundColor: '#32A7E8',
-                    cursor: 'pointer',
-                    ...globalStyles.mL14,
-                  }}
-                  onClick={() => {
-                    setActiveScreen(ActiveCampaignView.PRODUCT_SELECT_VIEW);
-                  }}
-                >
-                  Edit Products
-                </div>
-              )}
-          </div>
-        )}
+          ))}
 
-        {fileData?.uri?.startsWith('https') ? (
+        {fileData?.uri?.startsWith('https') || selectedCampaignId ? (
           activeScreen === ActiveCampaignView.PRODUCT_SELECT_VIEW ? (
             <div
               className="continue-button"
@@ -1406,7 +1410,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
               setActiveScreen(ActiveCampaignView.CREATE_CAMPAIGN_VIEW);
             }}
           >
-            {fileData?.uri?.startsWith('https')
+            {fileData?.uri?.startsWith('https') || selectedCampaignId
               ? 'Modify Campaign'
               : ' Create Campaign'}
           </div>
@@ -1490,7 +1494,8 @@ export const ChatDrawerForCreateCampaign: React.FC<
             </div>
           </>
         ) : (
-          !fileData?.uri?.startsWith('https') && (
+          !fileData?.uri?.startsWith('https') ||
+          (selectedCampaignId && (
             <div className="close-icon">
               <COMMS_SVGS.CloseCross
                 height={12}
@@ -1499,7 +1504,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
                 style={{ cursor: 'pointer' }}
               />
             </div>
-          )
+          ))
         )}
       </div>
     ) : (
