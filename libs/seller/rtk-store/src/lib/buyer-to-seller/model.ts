@@ -5,6 +5,7 @@ export interface AllContactsData {
     name: string;
     companyName: string;
     telephone: string;
+    customerCode: string;
     email?: string;
     status?: string;
   };
@@ -66,7 +67,7 @@ export interface CustomerDetails {
   companyName: string;
   telephone: string;
   email: string;
-  distributorCode?: string;
+  customerCode: string;
 }
 
 export interface BulkCustomersUploadResponse {

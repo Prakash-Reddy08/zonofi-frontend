@@ -24,8 +24,9 @@ import {
   OrganizedContactsData,
   useAppSelector,
   getSearchKey,
+  getWorkspace,
 } from '@zonofi/seller-rtk-store';
-import { isEmpty } from 'lodash';
+import { isEmpty, upperCase } from 'lodash';
 import Contacts from 'react-native-contacts';
 import { BuyerToSellerStackNavProps } from '../../navigation';
 
@@ -35,6 +36,7 @@ export const ContactsToCustomerScreen: React.FC<
   const [contactsData, setContactsData] = useState<OrganizedContactsData[]>([]);
   const [showSearch, setShowSearch] = useState<boolean>(false);
   const searchKey = useAppSelector(getSearchKey);
+  const workspace = useAppSelector(getWorkspace);
 
   const handleGoBack = () => {
     //@ts-ignore
@@ -94,6 +96,9 @@ export const ContactsToCustomerScreen: React.FC<
                   companyName: contact.displayName || contact.givenName,
                   telephone: `091${formattedNumber}`,
                   email: contact.emailAddresses[0]?.email || '',
+                  customerCode: `${upperCase(
+                    workspace?.spaceName?.slice(0, 3)
+                  )}${formattedNumber?.slice(0, 4)}`,
                 },
               };
             }
