@@ -69,7 +69,10 @@ export const CatalogueScreen: React.FC = () => {
               height={20}
               width={20}
               src={SVGS.LeftArrowBlack}
-              onClick={() => setShowSearchBar(false)}
+              onClick={() => {
+                setSearchKey('');
+                setShowSearchBar(false);
+              }}
             />
             {/* <img height={20} width={20} src={SVGS.SearchIconOrder} /> */}
             <input
@@ -81,7 +84,12 @@ export const CatalogueScreen: React.FC = () => {
               }}
             />
             {searchKey?.length !== 0 && (
-              <img src={SVGS.XCircle} onClick={() => setSearchKey('')} />
+              <img
+                src={SVGS.XCircle}
+                onClick={() => {
+                  setSearchKey('');
+                }}
+              />
             )}
           </div>
         </div>
