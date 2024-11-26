@@ -10,6 +10,7 @@ import { ColumnMappingDropDown, TextPair } from '@zonofi/seller-components';
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import {
   ListData,
+  codeToMaster,
   getWorkspace,
   getWorkspaceId,
   useAppSelector,
@@ -217,12 +218,14 @@ export const Mapping: React.FC<MappingProps> = ({ onMappingComplete }) => {
     const latestErpId = params.get('id');
     getErpColumnMappingRequest({
       params: {
-        master: selectedMaster?.toUpperCase()?.replace(' ', '_'),
+        // @ts-ignore
+        master: codeToMaster[selectedMaster?.split(' ')?.[1]],
         workspaceId,
         ...(latestErpId ? { erpSyncBatchId: latestErpId } : {}),
       },
     });
   }, [selectedMaster]);
+
   useEffect(() => {
     if (!getErpColumnMappingResponse) return;
 
