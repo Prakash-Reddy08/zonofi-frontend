@@ -286,6 +286,7 @@ export interface CampaignDetails {
   type: string;
   productView: string;
   source: string;
+  productVariants: Product[]
   campaignFunnel: CampaignFunnelDetails;
   returnOnInvestments: ReturnOnInvestmentsDetails;
 }
@@ -324,6 +325,7 @@ export interface CampaignDetailsRequest {
   campaignId: string;
   workspaceId: string;
   sellerWorkspaceId: string;
+  includeProducts?: boolean
 }
 
 export interface CampaignCustomer {

@@ -55,10 +55,11 @@ import { FormControlLabel, Radio, RadioGroup, TextField } from '@mui/material';
 import { TransformWrapper, TransformComponent } from 'react-zoom-pan-pinch';
 import { Toast } from '@zonofi/seller-design-system';
 import { Avatar } from '@zonofi/chats-web';
+import { CampaignMobilePreview } from './mobile-preview';
 
 interface ChatDrawerForCreateCampaign {}
 
-interface fileData {
+export interface fileData {
   uri: string;
   type: string;
   data: any;
@@ -112,6 +113,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
   const [selectedProductView, setSelectedProductView] =
     useState<string>('LIST');
   const [selectedCampaignId, setSelctedCampaignId] = useState('');
+  const [sendNow, setSendNow] = useState<boolean>(false);
 
   const [toastMsg, setToastMsg] = useState<TostMsg>({
     toast: false,
@@ -233,7 +235,11 @@ export const ChatDrawerForCreateCampaign: React.FC<
       } else {
         setFileUploaded(false);
       }
-
+      setSelectedIds(
+        campaignByIdResponse?.data?.data?.productVariants?.map(
+          (x) => x?.productVariants?.[0]?.id
+        ) ?? []
+      );
       fetchCampaignProductsByIdAPI({
         workspaceId,
         params: {
@@ -316,14 +322,13 @@ export const ChatDrawerForCreateCampaign: React.FC<
     formData.append('type', selectedCampaignType);
     formData.append('imagePreview', selectedProductView);
     formData.append('customerIds[]', currentChannel?.customerId || '');
-      //@ts-ignore
-    formData.append('sendNow', sendNow)
+    //@ts-ignore
+    formData.append('sendNow', sendNow);
     if (type === 'update') {
       formData.append('id', selectedCampaignId || '');
     }
 
     if (fileData?.uri?.startsWith('https')) {
-
       createCampaign({
         workspaceId,
         sellerWorkspaceId: selectedPrincipal?.sellerId || workspaceId,
@@ -466,44 +471,51 @@ export const ChatDrawerForCreateCampaign: React.FC<
       setToastMsg({
         toast: true,
         toastType: ToastType.SUCCESS,
-        msg: 'Campaign Created Successfully',
+        msg: selectedCampaignId
+          ? sendNow
+            ? `${campaignName} Sent Successfully to ${currentChannel?.customerName}`
+            : 'Campaign Updated Successfully'
+          : 'Campaign Created Successfully',
         title: ToastType.SUCCESS,
       });
       setActiveScreen(ActiveCampaignView.Campaign_List_View);
 
-      fetchCampaignById({
-        workspaceId,
-        sellerWorkspaceId: selectedPrincipal?.sellerId || workspaceId,
-        campaignId: createCampaignResponse?.data?.id,
-      })
-        ?.unwrap()
-        ?.then((res1) => {
-          fetchCampaignProductsByIdAPI({
-            workspaceId,
-            params: {
-              campaignId: createCampaignResponse?.data?.id,
-              includeProducts: true,
-              sellerWorkspaceId: workspaceId,
-              customerId: currentChannel?.customerId,
-            },
-          })
-            ?.unwrap()
-            ?.then((res) => {
-              fetchSendCampaign({
-                id: createCampaignResponse?.data?.id,
-                source: res1?.data?.source,
-                name: campaignName,
-                description: campaignDescription,
-                productVariants: res?.data?.productVariants?.map((i) => {
-                  return {
-                    name: i?.productVariants?.[0]?.name,
-                    minOrderQty: i?.productVariants?.[0]?.minOrderQty,
-                    price: i?.productVariants?.[0]?.price,
-                  };
-                }),
+      if (selectedCampaignId) {
+        fetchCampaignById({
+          workspaceId,
+          sellerWorkspaceId: selectedPrincipal?.sellerId || workspaceId,
+          campaignId: selectedCampaignId,
+          includeProducts: true,
+        })
+          ?.unwrap()
+          ?.then((res1) => {
+            fetchCampaignProductsByIdAPI({
+              workspaceId,
+              params: {
+                campaignId: selectedCampaignId,
+                includeProducts: true,
+                sellerWorkspaceId: workspaceId,
+                customerId: currentChannel?.customerId,
+              },
+            })
+              ?.unwrap()
+              ?.then((res) => {
+                fetchSendCampaign({
+                  id: selectedCampaignId,
+                  source: res1?.data?.source,
+                  name: campaignName,
+                  description: campaignDescription,
+                  productVariants: res?.data?.productVariants?.map((i) => {
+                    return {
+                      name: i?.productVariants?.[0]?.name,
+                      minOrderQty: i?.productVariants?.[0]?.minOrderQty,
+                      price: i?.productVariants?.[0]?.price,
+                    };
+                  }),
+                });
               });
-            });
-        });
+          });
+      }
     } else if (createCampaignResponse?.isError) {
       setToastMsg({
         toast: true,
@@ -590,6 +602,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
       workspaceId,
       sellerWorkspaceId: selectedPrincipal?.sellerId || workspaceId,
       campaignId: id,
+      includeProducts: true,
       // customerId: currentChannel?.customerId ?? '',
     });
     fetchAllCampaignProductsAPI({
@@ -604,15 +617,24 @@ export const ChatDrawerForCreateCampaign: React.FC<
 
   const isContinueEnable = useMemo(() => {
     return (
-      (fileData?.uri &&
+      (((fileData?.uri &&
         !_.isEmpty(fileData?.uri) &&
+        selectedProductView === 'LIST') ||
+        selectedProductView === 'GALLERY') &&
         !_.isEmpty(campaignName) &&
         !_.isEmpty(campaignDescription) &&
         activeScreen === ActiveCampaignView.CREATE_CAMPAIGN_VIEW) ||
       (activeScreen === ActiveCampaignView.PRODUCT_SELECT_VIEW &&
         selectedIds?.length > 0)
     );
-  }, [fileData, campaignName, campaignDescription, activeScreen, selectedIds]);
+  }, [
+    fileData,
+    campaignName,
+    campaignDescription,
+    activeScreen,
+    selectedIds,
+    selectedProductView,
+  ]);
 
   const openFileSelector = () => {
     getDocumentAsync({})
@@ -861,32 +883,25 @@ export const ChatDrawerForCreateCampaign: React.FC<
     });
   };
 
+  const onGoBack = () => {
+    if (
+      activeScreen === ActiveCampaignView.CREATE_CAMPAIGN_VIEW
+    ) {
+      clearData();
+      setActiveScreen(ActiveCampaignView.Campaign_List_View);
+    } else if (
+      activeScreen === ActiveCampaignView.PRODUCT_SELECT_VIEW
+    ) {
+      setActiveScreen(
+        ActiveCampaignView.CREATE_CAMPAIGN_VIEW
+      );
+    }
+  }
+
   const renderCreateCampaignView = () => (
     <main className="chat-drawer-main create-campaign-container">
-      <ChatDetailsHeader onClose={onCloseActionDrawer} />
+      <ChatDetailsHeader onClose={onCloseActionDrawer}  onGoBack={onGoBack} />
       <div className="create-campaign-container">
-        <div className="header-section">
-          <div
-            className="header-content"
-            onClick={() => {
-              if (activeScreen === ActiveCampaignView.CREATE_CAMPAIGN_VIEW) {
-                clearData();
-                setActiveScreen(ActiveCampaignView.Campaign_List_View);
-              } else if (
-                activeScreen === ActiveCampaignView.PRODUCT_SELECT_VIEW
-              ) {
-                setActiveScreen(ActiveCampaignView.CREATE_CAMPAIGN_VIEW);
-              }
-            }}
-          >
-            <div className="back-icon">
-              <img src={SHARED_SVGS.LeftArrow} alt="" />
-            </div>
-            <div className="title" style={theme.fontConfig.semiBold}>
-              Create Campaign
-            </div>
-          </div>
-        </div>
         {activeScreen === ActiveCampaignView.CREATE_CAMPAIGN_VIEW ? (
           <div className="content-section">
             {/* <div
@@ -896,27 +911,128 @@ export const ChatDrawerForCreateCampaign: React.FC<
               Campaign Details
             </div> */}
             <div className="content-container">
-              <div className="content-left-container">
+              <div
+                className="content-left-container"
+                style={selectedProductView === 'LIST' ? { height: '80vh' } : {height: 'fit-content'}}
+              >
+              
                 <div
                   style={{
                     ...theme.fontConfig.semiBold,
+                    lineHeight: '16px',
+                    ...globalStyles.mB6,
                     ...globalStyles.font12,
-                    ...globalStyles.mB8,
-                    lineHeight: '17px',
                   }}
                 >
-                  Campaign Image
+                  Template View
                 </div>
-                <div
-                  style={{
-                    ...theme.fontConfig.regular,
-                    ...globalStyles.font12,
-                    color: '#676769',
-                  }}
+                <RadioGroup
+                  row
+                  name="campaign-type-radio"
+                  value={selectedProductView}
+                  defaultValue={selectedProductView}
+                  onChange={(e) => setSelectedProductView(e?.target?.value)}
                 >
-                  {Strings.CAMPAIGN_FILE_FORMAT_TEXT}
-                </div>
-                {renderUploadButton()}
+                  <div style={{ display: 'flex' }}>
+                    <FormControlLabel
+                      value="LIST"
+                      style={{ alignItems: 'flex-start' }}
+                      control={
+                        <Radio
+                          style={{ zIndex: 20, fontSize: 20, color: '#32A7E8' }}
+                          checked={selectedProductView === 'LIST'}
+                        />
+                      }
+                      label={
+                        <div
+                          style={{ ...globalStyles.flexColumn, marginTop: 8 }}
+                        >
+                          <div
+                            style={{
+                              ...theme.fontConfig.semiBold,
+                              ...globalStyles.font14,
+
+                              lineHeight: '19px',
+                            }}
+                          >
+                            One Frame
+                          </div>
+                          <img src={SHARED_SVGS.ListView} />
+                          <div
+                            style={{
+                              ...theme.fontConfig.regular,
+                              ...globalStyles.font12,
+                            }}
+                          >
+                            For the single image template
+                          </div>
+                        </div>
+                      }
+                    />
+                    <FormControlLabel
+                      value="GALLERY"
+                      style={{ alignItems: 'flex-start' }}
+                      control={
+                        <Radio
+                          style={{ zIndex: 20, fontSize: 20, color: '#32A7E8' }}
+                          checked={selectedProductView === 'GALLERY'}
+                        />
+                      }
+                      label={
+                        <div
+                          style={{ ...globalStyles.flexColumn, marginTop: 8 }}
+                        >
+                          <div
+                            style={{
+                              ...theme.fontConfig.semiBold,
+                              ...globalStyles.font14,
+
+                              lineHeight: '19px',
+                            }}
+                          >
+                            Carousel
+                          </div>
+                          <img src={SHARED_SVGS.GalleryView} />
+                          <div
+                            style={{
+                              ...theme.fontConfig.regular,
+                              ...globalStyles.font12,
+                            }}
+                          >
+                            For the multi-image swipeable template.
+                          </div>
+                        </div>
+                      }
+                    />
+                  </div>
+                </RadioGroup>
+
+                {selectedProductView === 'LIST' && (
+                  <>
+                    <div
+                      style={{
+                        ...theme.fontConfig.semiBold,
+                        ...globalStyles.font12,
+                        ...globalStyles.mB8,
+                        ...globalStyles.mT20,
+                        lineHeight: '17px',
+                      }}
+                    >
+                      Campaign Image
+                    </div>
+                    <div
+                      style={{
+                        ...theme.fontConfig.regular,
+                        ...globalStyles.font12,
+                        color: '#676769',
+                      }}
+                    >
+                      {Strings.CAMPAIGN_FILE_FORMAT_TEXT}
+                    </div>
+                    {renderUploadButton()}
+                  </>
+                )}
+
                 <TextField
                   variant="outlined"
                   inputProps={{
@@ -1094,279 +1210,17 @@ export const ChatDrawerForCreateCampaign: React.FC<
                     }
                   />
                 </RadioGroup>
-
-                <div
-                  style={{
-                    ...theme.fontConfig.semiBold,
-                    lineHeight: '16px',
-                    ...globalStyles.mB6,
-                    ...globalStyles.mT20,
-                    ...globalStyles.font12,
-                  }}
-                >
-                  Products View
-                </div>
-                <RadioGroup
-                  row
-                  name="campaign-type-radio"
-                  value={selectedProductView}
-                  defaultValue={selectedProductView}
-                  onChange={(e) => setSelectedProductView(e?.target?.value)}
-                >
-                  <FormControlLabel
-                    value="LIST"
-                    style={{ alignItems: 'flex-start' }}
-                    control={
-                      <Radio
-                        style={{ zIndex: 20, fontSize: 20, color: '#32A7E8' }}
-                        checked={selectedProductView === 'LIST'}
-                      />
-                    }
-                    label={
-                      <div style={{ ...globalStyles.flexColumn, marginTop: 8 }}>
-                        <div
-                          style={{
-                            ...theme.fontConfig.semiBold,
-                            ...globalStyles.font14,
-
-                            lineHeight: '19px',
-                          }}
-                        >
-                          One Frame
-                        </div>
-                        <img src={SHARED_SVGS.ListView} />
-                        <div
-                          style={{
-                            ...theme.fontConfig.regular,
-                            ...globalStyles.font12,
-                          }}
-                        >
-                          For the single image template
-                        </div>
-                      </div>
-                    }
-                  />
-                  <FormControlLabel
-                    value="GALLERY"
-                    style={{ alignItems: 'flex-start' }}
-                    control={
-                      <Radio
-                        style={{ zIndex: 20, fontSize: 20, color: '#32A7E8' }}
-                        checked={selectedProductView === 'GALLERY'}
-                      />
-                    }
-                    label={
-                      <div style={{ ...globalStyles.flexColumn, marginTop: 8 }}>
-                        <div
-                          style={{
-                            ...theme.fontConfig.semiBold,
-                            ...globalStyles.font14,
-
-                            lineHeight: '19px',
-                          }}
-                        >
-                          Carousel
-                        </div>
-                        <img src={SHARED_SVGS.GalleryView} />
-                        <div
-                          style={{
-                            ...theme.fontConfig.regular,
-                            ...globalStyles.font12,
-                          }}
-                        >
-                          For the multi-image swipeable template.
-                        </div>
-                      </div>
-                    }
-                  />
-                </RadioGroup>
               </div>
               <div className="content-right-container">
-                <div className="preview-container">
-                  <div className="preview-header">
-                    <img
-                      src={SHARED_SVGS.ZotokIcon}
-                      alt=""
-                      style={{ ...globalStyles.mR8 }}
-                    />
-                    <div
-                      style={{
-                        ...theme.fontConfig.semiBold,
-                        ...globalStyles.font13,
-                      }}
-                    >
-                      Zotok powered by Zono
-                    </div>
-                  </div>
-                  <div
-                    className="preview-content"
-                    style={{
-                      backgroundImage: `url(${SHARED_SVGS.WhatsAppBackground})`,
-                      maxHeight: 500,
-                      overflowY: 'scroll',
-                      borderRadius: 18,
-                    }}
-                  >
-                    <div className="bubble-container">
-                      <div className="avatar">
-                        <Avatar
-                          size="mini"
-                          title={currentChannel?.channelName || ''}
-                          id={currentChannel?.id || ''}
-                          variant={'user'}
-                        />
-                      </div>
-                      <div className="preview-card">
-                        <div
-                          className="text"
-                          style={{
-                            ...theme.fontConfig.semiBold,
-                          }}
-                        >
-                          You
-                        </div>
-                        {fileData?.uri &&
-                        !_.isEmpty(fileData?.uri) &&
-                        fileUploaded ? (
-                          <div
-                            className="image-container"
-                            style={{
-                              backgroundImage: `url(${fileData?.uri})`,
-                            }}
-                          />
-                        ) : (
-                          <div className="empty-image-container">
-                            <img src={SHARED_SVGS.PhotoIcon} alt="" />
-                            <div
-                              style={{
-                                ...theme.fontConfig.regular,
-                                ...globalStyles.font12,
-                              }}
-                            >
-                              No Image
-                            </div>
-                          </div>
-                        )}
-                        <div
-                          style={{
-                            ...globalStyles.mL16,
-                            ...globalStyles.mR16,
-                          }}
-                        >
-                          <div
-                            style={{
-                              ...theme.fontConfig.semiBold,
-                              ...globalStyles.font14,
-                              lineHeight: '20px',
-                              ...globalStyles.mT12,
-                            }}
-                          >
-                            {`🏠 ${
-                              loggedInUserType === 'distributor'
-                                ? selectedSeller?.spaceName
-                                : workspace?.spaceName
-                            }`}
-                          </div>
-                          <div
-                            style={{
-                              ...theme.fontConfig.semiBold,
-                              whiteSpace: 'nowrap',
-                              overflow: 'hidden',
-                              textOverflow: 'clip',
-                            }}
-                          >
-                            -------------------------------------
-                          </div>
-                          {!_.isEmpty(campaignName) ? (
-                            <div
-                              style={{
-                                ...theme.fontConfig.semiBold,
-                                ...globalStyles.font14,
-                                ...globalStyles.mT12,
-                                wordWrap: 'break-word',
-                              }}
-                            >
-                              {campaignName}
-                            </div>
-                          ) : (
-                            <div
-                              style={{
-                                ...theme.fontConfig.regular,
-                                ...globalStyles.mT12,
-                                lineHeight: '19px',
-                              }}
-                              className="content-grey"
-                            >
-                              Enter campaign title
-                            </div>
-                          )}
-                          {!_.isEmpty(campaignDescription) ? (
-                            <div
-                              style={{
-                                ...theme.fontConfig.regular,
-                                ...globalStyles.font14,
-                                ...globalStyles.mT12,
-                                wordWrap: 'break-word',
-                              }}
-                            >
-                              {`Amazing Offer on ${campaignDescription}`}
-                            </div>
-                          ) : (
-                            <div
-                              style={{
-                                ...theme.fontConfig.regular,
-                                ...globalStyles.mT12,
-                                lineHeight: '19px',
-                              }}
-                              className="content-grey"
-                            >
-                              <span
-                                style={{
-                                  ...theme.fontConfig.regular,
-                                  color: theme.text.primary,
-                                }}
-                              >
-                                Amazing Offer on{' '}
-                              </span>
-                              <br />
-                              Enter campaign description here…
-                            </div>
-                          )}
-                          <div
-                            style={{
-                              ...theme.fontConfig.semiBold,
-                              ...globalStyles.mT12,
-                              ...globalStyles.font14,
-                            }}
-                          >
-                            {`🔥Hurry up !!! Get your exclusive quote today.`}
-                          </div>
-                        </div>
-
-                        <div className="hr-line" style={globalStyles.mT12} />
-                        <div
-                          className="bottom-button"
-                          style={{
-                            ...theme.fontConfig.semiBold,
-                            ...globalStyles.font14,
-                          }}
-                        >
-                          Know More
-                        </div>
-                        <div className="hr-line" />
-                        <div
-                          className="bottom-button"
-                          style={{
-                            ...theme.fontConfig.semiBold,
-                            ...globalStyles.font14,
-                          }}
-                        >
-                          May Be Later
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
+                <CampaignMobilePreview
+                  fileData={fileData}
+                  campaignName={campaignName}
+                  campaignDescription={campaignDescription}
+                  selectedProductView={selectedProductView}
+                  error={error}
+                  fileUploaded={fileUploaded}
+                  openUploadModal={openUploadModal}
+                />
                 {/* <ChatMobileLayout>
                   <TemplatePreviewBubble />
                 </ChatMobileLayout> */}
@@ -1461,6 +1315,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
                 }}
                 onClick={() => {
                   if (!currentChannel?.isLockedCustomer) {
+                    setSendNow(false);
                     fetchCreateCampaign(false, 'update');
                   } else {
                     setCustomerLockedMsg();
@@ -1481,6 +1336,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
                     !currentChannel?.isLockedCustomer &&
                     currentChannel?.type !== 'T'
                   ) {
+                    setSendNow(true);
                     fetchCreateCampaign(true, 'update');
                     sendCampaigns();
                   } else if (
@@ -1568,6 +1424,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
             : undefined,
           backgroundSize: 'cover',
           backgroundRepeat: 'repeat',
+          minHeight: 198,
         }}
       >
         {!_.isEmpty(error) ? (

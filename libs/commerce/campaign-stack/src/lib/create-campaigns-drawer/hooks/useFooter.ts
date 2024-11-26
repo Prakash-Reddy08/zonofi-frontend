@@ -20,6 +20,7 @@ export const useFooter = (props: FooterProps) => {
     fileError,
     customersIds,
     productsIds,
+    productView,
     uploadFile,
   } = campaignData;
   const [openAddProductDrawer, setOpenAddProductDrawer] =
@@ -38,7 +39,8 @@ export const useFooter = (props: FooterProps) => {
       case 'Details':
         return (
           _.isEmpty(error) &&
-          !_.isEmpty(fileData?.uri) &&
+          ((!_.isEmpty(fileData?.uri) && productView === 'LIST') ||
+            productView === 'GALLERY') &&
           campaignName &&
           campaignDescription
         );
