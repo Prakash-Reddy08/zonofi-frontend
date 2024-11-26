@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import {
+  ChannelDetails,
   ErrorVariants,
   ParsedPaymentDetails,
   PaymentEditableData,
@@ -77,7 +78,7 @@ export const useCollectPaymentDetails = (
   fileSource: string | null,
   contentType: string | null
 ) => {
-  const channel = getCurrentChannel(store.getState());
+  const channel = getCurrentChannel(store.getState()) as ChannelDetails;
   const {
     id: channelId,
     customerId,
@@ -542,7 +543,7 @@ export const useCollectPaymentDetails = (
       text: '',
       type: MessageType.MEDIA,
       sId: user.id,
-      cId: channel.id,
+      cId: channel?.id,
       cAt: moment().valueOf(),
       user: {
         firstName: user?.firstName,
@@ -552,7 +553,7 @@ export const useCollectPaymentDetails = (
         id: user?.id,
       },
       media: [fileInfo],
-      chnType: channel.channelType,
+      chnType: channel?.channelType,
       _v: 2,
     } as MessagePayload;
 

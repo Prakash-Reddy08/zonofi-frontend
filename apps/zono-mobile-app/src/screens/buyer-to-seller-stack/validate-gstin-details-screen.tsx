@@ -63,20 +63,20 @@ export const ValidateGSTINDetailsScreen: React.FC<
   const GSTINDetails = [
     {
       label: Strings.FIRM_NAME,
-      value: firm_name ?? 'N.A.',
+      value: firm_name || 'N.A.',
       isfirst: true,
     },
     {
       label: Strings.ADDRESS,
-      value: formatAddress(address) ?? 'N.A',
+      value: formatAddress(address) || 'N.A',
     },
     {
       label: Strings.VALID_TILL,
-      value: valid_till ?? 'N.A.',
+      value: valid_till || 'N.A.',
     },
     {
       label: Strings.GSTIN_NUMBER,
-      value: gstin_number ?? 'N.A.',
+      value: gstin_number || 'N.A.',
       islast: true,
     },
   ];
@@ -84,7 +84,7 @@ export const ValidateGSTINDetailsScreen: React.FC<
   const OtherDetails = [
     {
       label: Strings.SELLER_NAME,
-      value: firstName ?? 'N.A.',
+      value: firstName || 'N.A.',
       isfirst: true,
     },
     {
@@ -93,11 +93,11 @@ export const ValidateGSTINDetailsScreen: React.FC<
     },
     {
       label: Strings.MOBILE_NUMBER,
-      value: `+91${mobile?.slice(3)}` ?? 'N.A.',
+      value: `+91${mobile?.slice(3)}` || 'N.A.',
     },
     {
       label: Strings.EMAIL_ID,
-      value: email ?? 'N.A.',
+      value: email || 'N.A.',
       islast: true,
     },
   ];

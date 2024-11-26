@@ -58,7 +58,7 @@ export interface BulkCustomer {
   phone: string;
   phone2?: string;
   somekey?: string;
-  senderWorkspaceId?: string;
+  senderWorkspaceId: string;
   customerDetails: CustomerDetails;
 }
 

@@ -42,6 +42,7 @@ export const ContactToCustomerListComponent: React.FC<
         .filter((item) => selectedCustomerIds.includes(item.id))
         .map((item) => ({
           phone: item.phone,
+          senderWorkspaceId: workspaceId,
           customerDetails: {
             ...item.customerDetails,
             email: String(item.customerDetails?.email),
@@ -65,7 +66,7 @@ export const ContactToCustomerListComponent: React.FC<
       navigation.navigate(ZONOAPPROUTES.BUYER_TO_SELLER_STACK, {
         screen: ZONOAPPROUTES.CREATE_CAMPAIGN__SCREEN,
         params: {
-          isNewCampaign: false,
+          isNewCampaign: true,
         },
       });
     } else if (bulkCustomersUploadApiResponse.data?.statusCode === 400) {

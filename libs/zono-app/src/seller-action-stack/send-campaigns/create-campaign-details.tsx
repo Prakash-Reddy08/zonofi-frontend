@@ -182,7 +182,7 @@ export const CreateCampaignDetails: React.FC<CreateCampaignDetailsProps> = ({
                 { color: colors['lightTheme'].secondaryBlack },
               ]}
             >
-              {userName ?? ''}
+              {userName || '-'}
             </Text>
 
             {inputFields.map((input) =>

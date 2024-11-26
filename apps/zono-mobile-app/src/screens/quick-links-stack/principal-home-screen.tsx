@@ -1,7 +1,5 @@
 import React from 'react';
-import {
-  QuickLinksStackNavProps,
-} from '../../navigation';
+import { QuickLinksStackNavProps } from '../../navigation';
 import {
   StatusBar,
   View,
@@ -110,15 +108,15 @@ export const PrincipalHomeScreen: React.FC<
 
   const navigateToProducts = () => {
     dispatch(updatefromSellerAction(false));
+    //@ts-ignore
     navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
-      //@ts-ignore
       screen: ZONOAPPROUTES.PRODUCTS_SCREEN,
     });
   };
   const navigateToSchemes = () => {
     dispatch(updatefromSellerAction(false));
+    //@ts-ignore
     navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
-      //@ts-ignore
       screen: ZONOAPPROUTES.PRODUCTS_SCREEN,
       params: {
         id: 1,
@@ -127,8 +125,8 @@ export const PrincipalHomeScreen: React.FC<
   };
 
   const navigateToOrders = () => {
+    //@ts-ignore
     navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
-      //@ts-ignore
       screen: ZONOAPPROUTES.ORDERS_SCREEN,
     });
   };
@@ -137,8 +135,8 @@ export const PrincipalHomeScreen: React.FC<
     navigation.navigate(ZONOAPPROUTES.RETURNS_SCREEN);
   };
   const navigateToInvoice = () => {
+    //@ts-ignore
     navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
-      //@ts-ignore
       screen: ZONOAPPROUTES.INVOICE_SCREEN,
     });
   };
@@ -302,10 +300,7 @@ export const PrincipalHomeScreen: React.FC<
               ))}
             </ScrollView>
           )}
-          <QuickLinksGroup
-            navigation={navigation}
-            containerStyle={[globalStyles.mT8]}
-          />
+          <QuickLinksGroup containerStyle={[globalStyles.mT8]} />
           <View
             style={[
               globalStyles.flexRow,
