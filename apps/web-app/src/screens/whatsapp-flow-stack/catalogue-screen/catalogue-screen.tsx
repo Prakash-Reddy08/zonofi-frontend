@@ -16,6 +16,7 @@ export const CatalogueScreen: React.FC = () => {
 
   const isCatalogue = location?.pathname?.includes('catalogue');
   const isPriceList = location?.pathname?.includes('pricelist');
+  const isCampaign = location?.pathname?.includes('campaign');
 
   const inviteData = useAppSelector(getCustomerInvite);
 
@@ -62,7 +63,7 @@ export const CatalogueScreen: React.FC = () => {
       style={{ background: '#F1F2F4', ...theme.fontConfig.regular }}
     >
       {/* header section start  */}
-      {showSearchBar && isCatalogue ? (
+      {showSearchBar && (isCatalogue || isCampaign) ? (
         <div className="catalogue_search_container">
           <div className="catalogue_search_bar">
             <img
@@ -126,7 +127,7 @@ export const CatalogueScreen: React.FC = () => {
             </div>
           </div>
           <div className="right_sec">
-            {isCatalogue ? (
+            {isCatalogue || isCampaign ? (
               <img
                 src={SVGS.SearchBlack}
                 className="search_img"

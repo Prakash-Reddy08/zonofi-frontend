@@ -64,10 +64,7 @@ const OrderEditScreenLayout: React.FC<Props> = ({
   // Drawer Find Product end
 
   const showAddMore = useMemo(() => {
-    if (
-      fromScreen &&
-      (fromScreen === 'campaign' || fromScreen === 'price-list')
-    ) {
+    if (fromScreen && fromScreen === 'price-list') {
       return false;
     }
     return true;
