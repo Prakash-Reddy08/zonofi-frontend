@@ -1249,46 +1249,42 @@ export const ChatDrawerForCreateCampaign: React.FC<
               : 'flex-end',
         }}
       >
-        {activeScreen === ActiveCampaignView.PRODUCT_SELECT_VIEW ||
+        {(activeScreen === ActiveCampaignView.PRODUCT_SELECT_VIEW ||
           fileData?.uri?.startsWith('https') ||
-          (selectedCampaignId && (
+          selectedCampaignId) && (
+          <div
+            style={{
+              ...globalStyles.displayFlex,
+              ...globalStyles.flexRowAlCenter,
+            }}
+          >
             <div
-              style={{
-                ...globalStyles.displayFlex,
-                ...globalStyles.flexRowAlCenter,
-              }}
+              className="footer-left-content"
+              style={theme.fontConfig.semiBold}
             >
-              <div
-                className="footer-left-content"
-                style={theme.fontConfig.semiBold}
-              >
-                {selectedIds?.length > 0 ||
-                (activeScreen === ActiveCampaignView.CREATE_CAMPAIGN_VIEW &&
-                  fileData?.uri?.startsWith('https')) ||
-                selectedCampaignId
-                  ? `${selectedIds?.length} Products Selected`
-                  : 'Select Products'}
-              </div>
-              {(activeScreen === ActiveCampaignView.CREATE_CAMPAIGN_VIEW &&
-                fileData?.uri?.startsWith('https')) ||
-                (selectedCampaignId && (
-                  <div
-                    className="continue-button"
-                    style={{
-                      ...theme.fontConfig.semiBold,
-                      backgroundColor: '#32A7E8',
-                      cursor: 'pointer',
-                      ...globalStyles.mL14,
-                    }}
-                    onClick={() => {
-                      setActiveScreen(ActiveCampaignView.PRODUCT_SELECT_VIEW);
-                    }}
-                  >
-                    Edit Products
-                  </div>
-                ))}
+              {activeScreen === ActiveCampaignView.CREATE_CAMPAIGN_VIEW &&
+              selectedCampaignId
+                ? `${selectedIds?.length} Products Selected`
+                : 'Select Products'}
             </div>
-          ))}
+            {activeScreen === ActiveCampaignView.CREATE_CAMPAIGN_VIEW && (
+              <div
+                className="continue-button"
+                style={{
+                  ...theme.fontConfig.semiBold,
+                  backgroundColor: '#32A7E8',
+                  cursor: 'pointer',
+                  ...globalStyles.mL14,
+                }}
+                onClick={() => {
+                  setActiveScreen(ActiveCampaignView.PRODUCT_SELECT_VIEW);
+                }}
+              >
+                Edit Products
+              </div>
+            )}
+          </div>
+        )}
 
         {fileData?.uri?.startsWith('https') || selectedCampaignId ? (
           activeScreen === ActiveCampaignView.PRODUCT_SELECT_VIEW ? (
