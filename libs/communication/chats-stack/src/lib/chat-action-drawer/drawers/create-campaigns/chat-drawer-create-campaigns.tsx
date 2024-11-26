@@ -894,7 +894,6 @@ export const ChatDrawerForCreateCampaign: React.FC<
     }
   };
 
-  console.log('selectedProductView', selectedProductView);
 
   const renderCreateCampaignView = () => (
     <main className="chat-drawer-main create-campaign-container">
