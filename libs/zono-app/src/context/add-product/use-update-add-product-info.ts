@@ -30,6 +30,8 @@ export const useUpdateAddProductInfo = () => {
     setImages,
     setNavigationStack,
     setCurrentScreen,
+    setIsProductDetailLoading,
+    setProductDetail,
   } = useAddProductContext();
   const workspaceId = useAppSelector(getWorkspaceId);
   const channel = useAppSelector(getCurrentChannel);
@@ -40,7 +42,8 @@ export const useUpdateAddProductInfo = () => {
   const [fetchProduct, productsRes] = useGetProductsListMutation();
   const [fetchCustomerDetails, customerDetailsRes] =
     useLazySearchCustomerQuery();
-  const isCreateOrUpdateFlow = useGetLoggedInUserType() !== 'distributor';
+  const loggedInUserType = useGetLoggedInUserType();
+  const isCreateOrUpdateFlow = loggedInUserType !== 'distributor';
 
   React.useEffect(() => {
     if (params?.id) {
@@ -49,6 +52,7 @@ export const useUpdateAddProductInfo = () => {
           includeFacets: true,
           includeDivisions: true,
           includeCfas: true,
+          includeCategoryTreeList: true,
           productVariantId: params?.id,
         },
         params: {
@@ -83,14 +87,24 @@ export const useUpdateAddProductInfo = () => {
   React.useEffect(() => {
     if (params?.id) {
       if (productsRes.isLoading || productsRes.isUninitialized) {
-        // setIsLoading(true);
+        setIsProductDetailLoading(true);
       }
       if (productsRes.isSuccess) {
-        const rootCategoryPayload = productsRes?.data?.categoryTree.find(
+        const rootCategoryPayload = productsRes?.data?.categoryTree?.find(
           (item) => item.name === '__root_category__'
         );
-        const product: ProductVariants = productsRes?.data?.products?.[0]
+        let product: ProductVariants = productsRes?.data?.products?.[0]
           ?.productVariants?.[0] as ProductVariants;
+        const cfaId =
+          (loggedInUserType === 'cfa' ? product?.cfas?.[0]?.cfaId : '') ||
+          undefined;
+        product = {
+          ...product,
+          isLocked: cfaId
+            ? !product?.isActiveForOrderCfaIds?.includes(cfaId)
+            : false,
+        };
+
         const assets =
           product.assets?.map((asset) => ({
             type: `image/${asset.filename.split('.')?.[1] ?? 'jpeg'}`,
@@ -126,9 +140,11 @@ export const useUpdateAddProductInfo = () => {
         });
         setImages(assets);
         setSelectedCfaWithMOQ(selectedCfa);
+        setProductDetail(product);
+        setIsProductDetailLoading(false);
       }
       if (productsRes.isError) {
-        //  ToDo
+        setIsProductDetailLoading(false);
       }
     }
   }, [productsRes, params]);

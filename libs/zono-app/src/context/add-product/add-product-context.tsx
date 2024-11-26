@@ -4,6 +4,7 @@ import { useNavigation } from '@react-navigation/native';
 import {
   dispatch,
   Division,
+  ProductVariants,
   updateSelectedCfaWithDivisions,
 } from '@zonofi/seller-rtk-store';
 
@@ -66,6 +67,12 @@ interface FormContextType {
   resetFormData: () => void;
   onPushScreen: (screen: AddProductScreenEnum) => void;
   onPopScreen: () => void;
+
+  /* product detail */
+  productDetail?: ProductVariants;
+  isProductDetailLoading: boolean;
+  setProductDetail: Dispatch<SetStateAction<ProductVariants>>;
+  setIsProductDetailLoading: Dispatch<SetStateAction<boolean>>;
 }
 
 const initialFormData = {
@@ -105,6 +112,11 @@ const initialFormData = {
   resetFormData: () => {},
   onPopScreen: () => {},
   onPushScreen: (screen: AddProductScreenEnum) => {},
+
+  /* product detail */
+  isProductDetailLoading: true,
+  setProductDetail: () => {},
+  setIsProductDetailLoading: () => {},
 };
 
 const AddProductContext = React.createContext<FormContextType>(initialFormData);
@@ -117,6 +129,11 @@ const AddProductProvider = ({ children }: AddProductProviderProps) => {
   // state
   const [product, setProduct] = React.useState(
     initialFormData.product as IAddProduct
+  );
+  const [isProductDetailLoading, setIsProductDetailLoading] =
+    React.useState<boolean>(true);
+  const [productDetail, setProductDetail] = React.useState<ProductVariants>(
+    {} as ProductVariants
   );
   const [images, setImages] = React.useState<UploadFile[]>([]);
   const [banners, setBanners] = React.useState<string[]>([]);
@@ -193,6 +210,12 @@ const AddProductProvider = ({ children }: AddProductProviderProps) => {
         resetFormData,
         onPushScreen,
         onPopScreen,
+
+        /* product details */
+        isProductDetailLoading,
+        setIsProductDetailLoading,
+        productDetail,
+        setProductDetail,
       }}
     >
       {children}

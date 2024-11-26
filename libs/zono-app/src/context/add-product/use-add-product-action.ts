@@ -298,19 +298,20 @@ export const useAddProductAction = () => {
       );
     }
   }, [createProductResponse]);
+
   const uploadScreenButtonPress = () => {
-    if (params?.isProductDetail) {
+    if (!images.length) {
+      showErrorToast([
+        'Atleast one product image is required to create product',
+      ]);
+      return;
+    }
+    if (params?.id) {
       // Todo
       // update product api with update image,
       // navigate to product details screen (aka preview screen)
     } else {
-      if (images.length) {
-        parseImage();
-      } else {
-        showErrorToast([
-          'Atleast one product image is required to create product',
-        ]);
-      }
+      parseImage();
     }
   };
 
@@ -320,7 +321,7 @@ export const useAddProductAction = () => {
     if (validationErrors.length) {
       showErrorToast(validationErrors);
     } else {
-      if (params?.isProductDetail) {
+      if (params?.id) {
         // Todo
         // update product api with updated
         // navigation to products details screen (aka preview screen)
@@ -397,7 +398,7 @@ export const useAddProductAction = () => {
   };
 
   const previewScreenButtonPress = () => {
-    if (params?.isProductDetail) {
+    if (params?.id) {
       // add to cart handler
     } else {
       addProductCreateHandle();
@@ -405,7 +406,7 @@ export const useAddProductAction = () => {
   };
 
   const otherDetailsScreenButtonPress = () => {
-    if (params?.isProductDetail) {
+    if (params?.id) {
       onPushScreen(AddProductScreenEnum.PRODUCT_INFO);
     } else {
       onPushScreen(AddProductScreenEnum.PREVIEW_SCREEN);
@@ -433,19 +434,19 @@ export const useAddProductAction = () => {
   const getFooterButtonTitle = () => {
     switch (currentScreen) {
       case AddProductScreenEnum.UPLOAD_MEDIA:
-        if (params?.isProductDetail) {
+        if (params?.id) {
           return 'Update Images';
         }
         return Strings.NEXT;
       case AddProductScreenEnum.PRODUCT_INFO:
-        if (params?.isProductDetail) {
+        if (params?.id) {
           return 'Update Product';
         }
         return Strings.PREVIEW;
       case AddProductScreenEnum.OTHER_DETAILS:
         return Strings.PREVIEW;
       case AddProductScreenEnum.PREVIEW_SCREEN:
-        if (params?.isProductDetail) {
+        if (params?.id) {
           return 'Handle Case Product Detail';
         }
         return Strings.ADD_PRODUCTS.slice(0, -1);
