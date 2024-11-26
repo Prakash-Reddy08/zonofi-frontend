@@ -6,6 +6,7 @@ import {
   checkPhotoPermission,
   colors,
   globalStyles,
+  ListShimmerLoader,
   Strings,
   TopHeader,
   UploadFile,
@@ -24,6 +25,7 @@ import { OtherDetailsSection } from './other-details-section';
 import { ProductEditForm } from './product-edit-form';
 import { ProductPreviewSection } from './product-preview-section';
 import { PhotoProps } from './type';
+import { StatusBar } from 'react-native';
 
 export const AddProductScreen: React.FC<
   SellerActionStackNavProps<'AddProductScreen'>
@@ -41,11 +43,34 @@ export const AddProductScreen: React.FC<
   ]);
   const [isCropImgsAppend, setIsCropImgsAppend] = React.useState<boolean>(true);
   const addProductGroupModalRef = React.useRef<AddProductGroupModalRef>(null);
-  const { currentScreen, onPushScreen, onPopScreen } = useAddProductContext();
+  const { currentScreen, onPushScreen, onPopScreen, isProductDetailLoading } =
+    useAddProductContext();
 
   //1. add product case: fetch selected customer divisions and assign default division and cfa,
   //2. update product case: fetch product details along with case 1,
   useUpdateAddProductInfo();
+
+  const isProductDetails = React.useMemo(
+    () => !!route.params?.id,
+    [route.params?.id]
+  );
+
+  const headerText = React.useMemo(() => {
+    if (isProductDetails) {
+      return isProductDetailLoading ||
+        currentScreen === AddProductScreenEnum.PREVIEW_SCREEN
+        ? Strings.PRODUCT_DETAILS
+        : currentScreen === AddProductScreenEnum.OTHER_DETAILS
+        ? Strings.OTHER_DETAILS_OPTIONAL
+        : Strings.UPDATE_PRODUCT;
+    } else {
+      return currentScreen === AddProductScreenEnum.PREVIEW_SCREEN
+        ? Strings.PREVIEW_PRODUCT_DETAILS
+        : currentScreen === AddProductScreenEnum.OTHER_DETAILS
+        ? Strings.OTHER_DETAILS_OPTIONAL
+        : Strings.ADD_PRODUCT;
+    }
+  }, [currentScreen, isProductDetails, isProductDetailLoading]);
 
   // add product modal open handler
   const onCategoryInputPress = React.useCallback(() => {
@@ -165,59 +190,56 @@ export const AddProductScreen: React.FC<
         { backgroundColor: colors['lightTheme'].cloudedPearl },
       ]}
     >
+      <StatusBar
+        translucent
+        backgroundColor={colors['lightTheme'].white}
+        barStyle={'dark-content'}
+      />
       <TopHeader
-        headerText={
-          currentScreen === AddProductScreenEnum.PREVIEW_SCREEN
-            ? route.params?.id
-              ? 'Product Details'
-              : 'Preview Product Details'
-            : currentScreen === AddProductScreenEnum.OTHER_DETAILS
-            ? Strings.OTHER_DETAILS_OPTIONAL
-            : route.params?.id
-            ? 'Update Product'
-            : 'Add Product'
-        }
+        headerText={headerText}
         onCrossPress={!isBackButtonEnable && onGoBack}
         onGoBack={isBackButtonEnable && onGoBack}
         truncateText={false}
         containerStyles={[globalStyles.borderSolidBottomWidth1]}
       />
-      <View style={[globalStyles.flex1, globalStyles.flexColJcSpaceBetn]}>
-        <ScrollView
-          contentContainerStyle={[globalStyles.gap24]}
-          keyboardShouldPersistTaps={'handled'}
-          keyboardDismissMode="interactive"
-        >
-          {currentScreen !== AddProductScreenEnum.PREVIEW_SCREEN &&
-            currentScreen !== AddProductScreenEnum.OTHER_DETAILS && (
-              <Header screen={currentScreen} />
+      {(!isProductDetails || !isProductDetailLoading) && (
+        <View style={[globalStyles.flex1, globalStyles.flexColJcSpaceBetn]}>
+          <ScrollView
+            contentContainerStyle={[globalStyles.gap24]}
+            keyboardShouldPersistTaps={'handled'}
+            keyboardDismissMode="interactive"
+          >
+            {currentScreen !== AddProductScreenEnum.PREVIEW_SCREEN &&
+              currentScreen !== AddProductScreenEnum.OTHER_DETAILS && (
+                <Header screen={currentScreen} />
+              )}
+            {currentScreen === AddProductScreenEnum.UPLOAD_MEDIA && (
+              <ImageUploadSection
+                onUploadImage={onUploadImage}
+                onEditImage={onEditImage}
+                onOpenCropPress={onCropImageModalOpen}
+              />
             )}
-          {currentScreen === AddProductScreenEnum.UPLOAD_MEDIA && (
-            <ImageUploadSection
-              onUploadImage={onUploadImage}
-              onEditImage={onEditImage}
-              onOpenCropPress={onCropImageModalOpen}
-            />
-          )}
-          {/* {currentScreen === AddProductScreenEnum.UPLOAD_MEDIA && (
+            {/* {currentScreen === AddProductScreenEnum.UPLOAD_MEDIA && (
             <BannerUploadSection onPress={onPressUploadBanner} />
           )} */}
-          {currentScreen === AddProductScreenEnum.PRODUCT_INFO && (
-            <ProductEditForm onCategoryInputPress={onCategoryInputPress} />
-          )}
-          {currentScreen === AddProductScreenEnum.PREVIEW_SCREEN && (
-            <ProductPreviewSection />
-          )}
-          {currentScreen === AddProductScreenEnum.OTHER_DETAILS && (
-            <OtherDetailsSection
-              onAssignCfaBtnPress={onAssignCfaBtnPress}
-              onSelectDivisionBtnPress={onSelectDivisionBtnPress}
-            />
-          )}
-        </ScrollView>
-        <Footer onUpdateCurrentScreen={onUpdateCurrentScreen} />
-      </View>
-
+            {currentScreen === AddProductScreenEnum.PRODUCT_INFO && (
+              <ProductEditForm onCategoryInputPress={onCategoryInputPress} />
+            )}
+            {currentScreen === AddProductScreenEnum.PREVIEW_SCREEN && (
+              <ProductPreviewSection />
+            )}
+            {currentScreen === AddProductScreenEnum.OTHER_DETAILS && (
+              <OtherDetailsSection
+                onAssignCfaBtnPress={onAssignCfaBtnPress}
+                onSelectDivisionBtnPress={onSelectDivisionBtnPress}
+              />
+            )}
+          </ScrollView>
+          <Footer onUpdateCurrentScreen={onUpdateCurrentScreen} />
+        </View>
+      )}
+      {isProductDetails && isProductDetailLoading && <ListShimmerLoader />}
       {/*add product modals group */}
       <AddProductGroupModal
         ref={addProductGroupModalRef}

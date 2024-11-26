@@ -1,4 +1,5 @@
-import { useRoute } from '@react-navigation/native';
+import { RouteProp, useRoute } from '@react-navigation/native';
+import { getIsDistributorFlow, useAppSelector } from '@zonofi/seller-rtk-store';
 import {
   AddProductScreenEnum,
   AddToCart,
@@ -6,6 +7,7 @@ import {
   colors,
   globalStyles,
   GradientButton,
+  SellerActionStackParamList,
   useAddProductAction,
   useAddProductContext,
 } from '@zonofi/zono-app';
@@ -16,7 +18,9 @@ interface FooterProps {
 }
 
 export const Footer: React.FC<FooterProps> = ({ onUpdateCurrentScreen }) => {
-  const { params } = useRoute();
+  const { params } =
+    useRoute<RouteProp<SellerActionStackParamList, 'AddProductScreen'>>();
+
   const {
     currentScreen,
     images,
@@ -24,10 +28,20 @@ export const Footer: React.FC<FooterProps> = ({ onUpdateCurrentScreen }) => {
     isProductDetailLoading,
     productDetail,
   } = useAddProductContext();
+
   const isDisabled =
     isLoading ||
     (currentScreen === AddProductScreenEnum.UPLOAD_MEDIA && !images.length);
   const { onButtonPress, getFooterButtonTitle } = useAddProductAction();
+  const isDistributorFlow = useAppSelector(getIsDistributorFlow);
+
+  const isShowCart =
+    params.id &&
+    currentScreen === AddProductScreenEnum.PREVIEW_SCREEN &&
+    productDetail &&
+    !isProductDetailLoading &&
+    isDistributorFlow &&
+    !productDetail?.isLocked;
 
   return (
     <View
@@ -55,7 +69,9 @@ export const Footer: React.FC<FooterProps> = ({ onUpdateCurrentScreen }) => {
           </Text>
         </TouchableOpacity>
       )} */}
-      {!params.id && (
+      {!(
+        params.id && currentScreen === AddProductScreenEnum.PREVIEW_SCREEN
+      ) && (
         <GradientButton
           onPress={onButtonPress}
           isLoading={isLoading}
@@ -65,7 +81,7 @@ export const Footer: React.FC<FooterProps> = ({ onUpdateCurrentScreen }) => {
         />
       )}
 
-      {params.id && !isProductDetailLoading && (
+      {isShowCart && (
         <AddToCart
           selectedOrder={productDetail}
           variant={AddToCartVariant.DETAILS}
