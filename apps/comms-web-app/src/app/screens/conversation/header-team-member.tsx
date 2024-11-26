@@ -29,7 +29,12 @@ const HeaderAssignTeamMember: React.FC = () => {
   const [toastMsg, setToastMsg] = useState({ title: '', description: '' });
   const [teamMemberSearch, setTeamMemberSearch] = useState('');
   const [filterTeamMember, setFilterTeamMember] = useState(teamMembers);
-
+  const filterAssigned = filterTeamMember?.filter(
+    (eachFilterAssigned) => eachFilterAssigned?.issueRole === IssueRole.ASSIGNED
+  );
+  const fiterWatcher = filterTeamMember?.filter(
+    (eachFilterWatcher) => eachFilterWatcher?.issueRole === IssueRole.WATCHER
+  );
   const unassignMemberToChannel = (teamMemberInvite: string, name: string) => {
     updateChannelMemberRole({
       channelId: channel.id,
@@ -75,7 +80,20 @@ const HeaderAssignTeamMember: React.FC = () => {
       description: `${name} can now respond to the messages for this issue`,
     });
   };
-  console.log(teamMembers, 'return the teamMemaber data');
+  const getStringRole = (role) => {
+    switch (role) {
+      case 'ADMIN':
+        return 'Admin';
+      case 'editor':
+        return 'Content Editor';
+      case 'viewer':
+        return 'Viewer';
+      case 'guest':
+        return 'Guest User';
+      default:
+        return '';
+    }
+  };
 
   const searchTeamMember: (x: ChannelTeamMember) => boolean = (x) =>
     (x?.employeeName
@@ -158,10 +176,107 @@ const HeaderAssignTeamMember: React.FC = () => {
             )
           }
         />
-        <div>
-          {filterTeamMember?.length > 0 ? (
-            <div style={{ height: '300px', overflow: 'scroll' }}>
-              {filterTeamMember?.map((item, index) => {
+        <p
+          style={{
+            fontFamily: 'Segoe-UI',
+            fontWeight: 400,
+            color: '#595959',
+            fontSize: 12,
+          }}
+        >
+          Assigned
+        </p>
+        <div style={{ height: 359, overflow: 'scroll' }}>
+          {filterAssigned?.length > 0 ? (
+            <div>
+              {filterAssigned?.map((eachAssigned, index) => (
+                <div
+                  key={index}
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    marginBottom: 9,
+                    alignContent: 'center',
+                    fontFamily: 'Segoe-UI',
+                    paddingRight: 4,
+                  }}
+                >
+                  <div
+                    style={{
+                      display: 'flex',
+                      gap: 5,
+                      justifyContent: 'center',
+                      alignContent: 'center',
+                      alignItems: 'center',
+                      color: '#000000',
+                    }}
+                  >
+                    <span style={{ marginTop: 4, marginRight: 4 }}>
+                      <Avatar
+                        size={25}
+                        cfa={true}
+                        title={eachAssigned?.employeeName}
+                      />
+                    </span>
+
+                    <div>
+                      <span
+                        style={{
+                          fontSize: '14px',
+                          fontWeight: 500,
+                          color: '#000000',
+                          fontFamily: 'Segoe-UI',
+                        }}
+                      >
+                        {eachAssigned?.employeeName}
+                      </span>
+                      <div
+                        style={{
+                          fontSize: '12px',
+                          fontWeight: 400,
+                          color: '#000000',
+                          fontFamily: 'Segoe-UI',
+                        }}
+                      >
+                        {getStringRole(eachAssigned?.role)}
+                      </div>
+                    </div>
+                  </div>
+                  <AssignTeamMember
+                    updateChannelMemberRoleRes={updateChannelMemberRoleResponse}
+                    eachItemRes={eachAssigned}
+                    unassignMemberToChannel={unassignMemberToChannel}
+                    assignMemberToChannel={assignMemberToChannel}
+                  />
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div
+              style={{
+                fontSize: '14px',
+                fontWeight: 400,
+                textAlign: 'center',
+                fontFamily: 'Segoe-UI',
+              }}
+            >
+              No Data Found
+            </div>
+          )}
+          <p
+            style={{
+              fontFamily: 'Segoe-UI',
+              fontWeight: 400,
+              color: '#595959',
+              fontSize: 12,
+            }}
+          >
+            All Members
+          </p>
+
+          {fiterWatcher?.length > 0 ? (
+            <div>
+              {fiterWatcher?.map((item, index) => {
                 return (
                   <div
                     key={index}
@@ -171,7 +286,7 @@ const HeaderAssignTeamMember: React.FC = () => {
                       marginBottom: 9,
                       alignContent: 'center',
                       fontFamily: 'Segoe-UI',
-                      paddingRight: 4,
+                      paddingRight: 10,
                     }}
                   >
                     <div
@@ -196,15 +311,26 @@ const HeaderAssignTeamMember: React.FC = () => {
                         <span
                           style={{
                             fontSize: '14px',
-                            fontWeight: 400,
+                            fontWeight: 500,
                             color: '#000000',
                             fontFamily: 'Segoe-UI',
                           }}
                         >
                           {item?.employeeName}
                         </span>
+                        <div
+                          style={{
+                            fontSize: '14px',
+                            fontWeight: 400,
+                            color: '#000000',
+                            fontFamily: 'Segoe-UI',
+                          }}
+                        >
+                          {getStringRole(item?.role)}
+                        </div>
                       </div>
                     </div>
+
                     <AssignTeamMember
                       updateChannelMemberRoleRes={
                         updateChannelMemberRoleResponse
