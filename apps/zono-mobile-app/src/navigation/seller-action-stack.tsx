@@ -20,7 +20,7 @@ import {
 } from '../screens';
 import { withAddProductProvider, ZONOAPPROUTES } from '@zonofi/zono-app';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { SellerActionStackParamList } from './stack-param-list';
+import { SellerActionStackParamList } from '@zonofi/zono-app';
 
 const Stack = createNativeStackNavigator<SellerActionStackParamList>();
 type SellerActionStackProps = {};

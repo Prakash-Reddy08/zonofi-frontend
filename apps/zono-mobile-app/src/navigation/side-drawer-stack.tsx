@@ -15,7 +15,7 @@ import {
 } from '@zonofi/zono-app';
 import { usePubNub } from 'pubnub-react';
 import React from 'react';
-import { SideDrawerStackParamList } from './stack-param-list';
+import { SideDrawerStackParamList } from '@zonofi/zono-app';
 import {
   usePubnubListener,
   useGetUnreadMessageCount,

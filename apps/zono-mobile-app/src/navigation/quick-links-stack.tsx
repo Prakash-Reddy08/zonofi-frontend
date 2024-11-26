@@ -1,5 +1,5 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { QuickLinksStackParamList } from './stack-param-list';
+import { QuickLinksStackParamList } from '@zonofi/zono-app';
 import React from 'react';
 import {
   FAQScreen,
