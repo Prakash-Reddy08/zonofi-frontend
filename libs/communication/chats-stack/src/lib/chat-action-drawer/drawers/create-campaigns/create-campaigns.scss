@@ -348,6 +348,7 @@ main.create-campaign-container {
       .content-container {
         display: flex;
         justify-content: space-between;
+        overflow: scroll;
 
         .content-left-container {
           display: flex;

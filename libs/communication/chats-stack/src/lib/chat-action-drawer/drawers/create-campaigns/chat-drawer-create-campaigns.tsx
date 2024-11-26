@@ -913,7 +913,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
             <div className="content-container">
               <div
                 className="content-left-container"
-                style={selectedProductView === 'LIST' ? { height: '72vh' } : {}}
+                style={selectedProductView === 'LIST' ? { height: '80vh' } : {height: 'fit-content'}}
               >
               
                 <div
