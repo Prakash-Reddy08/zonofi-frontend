@@ -109,7 +109,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const workspaceId = useAppSelector(getWorkspaceId);
   const [selectedCampaignType, setSelectedCampaignType] =
-    useState<string>('order');
+    useState<string>('ORDER');
   const [selectedProductView, setSelectedProductView] =
     useState<string>('LIST');
   const [selectedCampaignId, setSelctedCampaignId] = useState<string>();
@@ -1148,12 +1148,12 @@ export const ChatDrawerForCreateCampaign: React.FC<
                   onChange={(e) => setSelectedCampaignType(e?.target?.value)}
                 >
                   <FormControlLabel
-                    value="order"
+                    value="ORDER"
                     style={{ alignItems: 'flex-start' }}
                     control={
                       <Radio
                         style={{ zIndex: 20, fontSize: 20, color: '#32A7E8' }}
-                        checked={selectedCampaignType === 'order'}
+                        checked={selectedCampaignType === 'ORDER'}
                       />
                     }
                     label={
@@ -1181,12 +1181,12 @@ export const ChatDrawerForCreateCampaign: React.FC<
                     }
                   />
                   <FormControlLabel
-                    value="enquiry"
+                    value="ENQUIRY"
                     style={{ alignItems: 'flex-start' }}
                     control={
                       <Radio
                         style={{ zIndex: 20, fontSize: 20, color: '#32A7E8' }}
-                        checked={selectedCampaignType === 'enquiry'}
+                        checked={selectedCampaignType === 'ENQUIRY'}
                       />
                     }
                     label={
