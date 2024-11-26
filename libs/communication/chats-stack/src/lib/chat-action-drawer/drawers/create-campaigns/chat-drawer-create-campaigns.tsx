@@ -241,15 +241,16 @@ export const ChatDrawerForCreateCampaign: React.FC<
         ) ?? []
       );
 
-      fetchCampaignProductsByIdAPI({
-        workspaceId,
-        params: {
-          campaignId: selectedCampaignId,
-          includeProducts: true,
-          sellerWorkspaceId: workspaceId,
-          customerId: currentChannel?.customerId,
-        },
-      });
+      selectedCampaignId &&
+        fetchCampaignProductsByIdAPI({
+          workspaceId,
+          params: {
+            campaignId: selectedCampaignId,
+            includeProducts: true,
+            sellerWorkspaceId: workspaceId,
+            customerId: currentChannel?.customerId,
+          },
+        });
     }
   }, [campaignByIdResponse]);
 
@@ -589,10 +590,10 @@ export const ChatDrawerForCreateCampaign: React.FC<
             }
           ),
       });
-
+ 
       campaignByIdResponse?.data?.data?.type &&
         setSelectedCampaignType(campaignByIdResponse?.data?.data?.type);
-      campaignByIdResponse?.data?.data?.productView &&
+      campaignByIdResponse?.data?.data?.imagePreview &&
         setSelectedProductView(campaignByIdResponse?.data?.data?.imagePreview);
     }
   };
@@ -893,7 +894,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
     }
   };
 
-  // console.log('selectedProductView', selectedProductView)
+  console.log('selectedProductView', selectedProductView);
 
   const renderCreateCampaignView = () => (
     <main className="chat-drawer-main create-campaign-container">
