@@ -402,11 +402,14 @@ export const ChatDrawerForCreateCampaign: React.FC<
       });
       setSelectedIds([]);
     } else {
-      const file = base64ToFile(
-        fileData?.uri,
-        uploadedFileDetails?.name?.slice(0, 25) ?? 'image.png'
-      );
-      formData.append('files', file);
+      if (!_.isEmpty(fileData?.uri)) {
+        const file = base64ToFile(
+          fileData?.uri,
+          uploadedFileDetails?.name?.slice(0, 25) ?? 'image.png'
+        );
+        formData.append('files', file);
+      }
+
       setSelectedIds([]);
       createCampaign({
         workspaceId,
