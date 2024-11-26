@@ -1,5 +1,5 @@
 import {
-  AddProduct,
+  IAddProduct,
   AnimatedTextInput,
   colors,
   globalStyles,
@@ -178,7 +178,7 @@ export const OtherDetailsSection: React.FC<Props> = ({
                   {...inputProps}
                   value={
                     product?.[
-                      inputProps.key as keyof Omit<AddProduct, 'category'>
+                      inputProps.key as keyof Omit<IAddProduct, 'category'>
                     ]
                   }
                   onChangeText={(text) => {

@@ -11,7 +11,7 @@ interface AddProductCategory {
   categoryHeirarchy: string;
   id: string;
 }
-interface AddProduct {
+interface IAddProduct {
   title: string;
   description: string;
   price: string;
@@ -43,7 +43,7 @@ enum AddProductScreenEnum {
   OTHER_DETAILS = 'Other details (optional)',
 }
 interface FormContextType {
-  product: AddProduct;
+  product: IAddProduct;
   images: UploadFile[];
   banners: string[];
   currentScreen: AddProductScreenEnum;
@@ -55,7 +55,7 @@ interface FormContextType {
   navigationStack: AddProductScreenEnum[];
   setImages: Dispatch<SetStateAction<UploadFile[]>>;
   setBanners: Dispatch<SetStateAction<string[]>>;
-  setProduct: Dispatch<SetStateAction<AddProduct>>;
+  setProduct: Dispatch<SetStateAction<IAddProduct>>;
   setCurrentScreen: Dispatch<SetStateAction<AddProductScreenEnum>>;
   setIsLoading: Dispatch<SetStateAction<boolean>>;
   setNavigationStack: Dispatch<SetStateAction<AddProductScreenEnum[]>>;
@@ -116,7 +116,7 @@ interface AddProductProviderProps {
 const AddProductProvider = ({ children }: AddProductProviderProps) => {
   // state
   const [product, setProduct] = React.useState(
-    initialFormData.product as AddProduct
+    initialFormData.product as IAddProduct
   );
   const [images, setImages] = React.useState<UploadFile[]>([]);
   const [banners, setBanners] = React.useState<string[]>([]);
@@ -159,7 +159,7 @@ const AddProductProvider = ({ children }: AddProductProviderProps) => {
   }, [navigationStack, navigation]);
 
   const resetFormData = React.useCallback(() => {
-    setProduct(initialFormData.product as AddProduct);
+    setProduct(initialFormData.product as IAddProduct);
     setImages([]);
     setBanners([]);
     dispatch(updateSelectedCfaWithDivisions({ type: 'empty' }));
@@ -219,7 +219,7 @@ const withAddProductProvider = <P extends object>(
 
 export {
   AddProductCategory,
-  AddProduct,
+  IAddProduct,
   AddProductScreenEnum,
   CFAWithMOQ,
   useAddProductContext,

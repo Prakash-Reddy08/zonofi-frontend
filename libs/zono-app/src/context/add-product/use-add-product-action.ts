@@ -1,4 +1,4 @@
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation, useRoute } from '@react-navigation/native';
 import { UploadToS3 } from '@zonofi/common';
 import {
   dispatch,
@@ -13,15 +13,20 @@ import {
 import React from 'react';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import { v4 as uuidv4 } from 'uuid';
-import { Encoding, ZONOAPPROUTES } from '../../constants';
+import { Encoding, Strings, ZONOAPPROUTES } from '../../constants';
 import { UploadFileToBotApi } from '../../helpers';
 import { ProductAssetSubTypeEnum } from '../../types';
 import {
-  AddProduct,
+  IAddProduct,
   AddProductCategory,
   AddProductScreenEnum,
   useAddProductContext,
 } from './add-product-context';
+import {
+  getFilePathWithExt,
+  getMimeType,
+  getValidateProductPayload,
+} from './helper';
 
 const defaultProductVariant = {
   name: '',
@@ -96,6 +101,7 @@ const defaultProductBody = {
 
 export const useAddProductAction = () => {
   const navigation = useNavigation();
+  const { params } = useRoute();
   const workspaceId = useAppSelector(getWorkspaceId);
   const channel = useAppSelector(getCurrentChannel);
   const { id: channelId, customerId, sellerWorkspaceId } = channel || {};
@@ -292,9 +298,12 @@ export const useAddProductAction = () => {
       );
     }
   }, [createProductResponse]);
-
-  const onButtonPress = () => {
-    if (currentScreen === AddProductScreenEnum.UPLOAD_MEDIA) {
+  const uploadScreenButtonPress = () => {
+    if (params?.isProductDetail) {
+      // Todo
+      // update product api with update image,
+      // navigate to product details screen (aka preview screen)
+    } else {
       if (images.length) {
         parseImage();
       } else {
@@ -302,134 +311,147 @@ export const useAddProductAction = () => {
           'Atleast one product image is required to create product',
         ]);
       }
-      return;
     }
+  };
 
-    if (currentScreen === AddProductScreenEnum.PRODUCT_INFO) {
-      const validationErrors = getValidateProductPayload(product);
-      if (validationErrors.length) {
-        showErrorToast(validationErrors);
+  const productInfoScreenButtonPress = () => {
+    // validate product form input errors
+    const validationErrors = getValidateProductPayload(product);
+    if (validationErrors.length) {
+      showErrorToast(validationErrors);
+    } else {
+      if (params?.isProductDetail) {
+        // Todo
+        // update product api with updated
+        // navigation to products details screen (aka preview screen)
       } else {
         onPushScreen(AddProductScreenEnum.PREVIEW_SCREEN);
       }
-      return;
-    }
-    if (currentScreen === AddProductScreenEnum.OTHER_DETAILS) {
-      onPushScreen(AddProductScreenEnum.PREVIEW_SCREEN);
-      return;
-    }
-
-    if (currentScreen === AddProductScreenEnum.PREVIEW_SCREEN) {
-      setIsLoading(true);
-      defaultProductVariant.sku = product.sku;
-      defaultProductVariant.price =
-        Number(product.price?.replace(/,/g, '') || 0) * 100;
-      defaultProductVariant.name = product.title;
-      defaultProductVariant.shortName = product.title;
-      defaultProductVariant.shortDescription = product.description;
-      defaultProductVariant.MRP = Number(product.price || 0) * 100;
-      defaultProductVariant.minOrderQty = product.minOrderQty
-        ? Number(product.minOrderQty)
-        : 1;
-      defaultProductVariant.maxOrderQty = product.maxOrderQty
-        ? Number(product.maxOrderQty)
-        : 10;
-      defaultProductVariant.packSize = product.packSize
-        ? Number(product.packSize)
-        : 1;
-      defaultProductVariant.qtyMultiplier = product.qtyMultiplier
-        ? Number(product.qtyMultiplier)
-        : 1;
-
-      // Todo
-      defaultProductVariant.assets = images.map((img, index) => ({
-        fileName: getFilePathWithExt(img.path, img.type),
-        mimeType: getMimeType(img.path, img.type),
-
-        sequence: index + 1,
-        type: 'IMAGE',
-        subType:
-          index === 0
-            ? ProductAssetSubTypeEnum.FEATURED
-            : ProductAssetSubTypeEnum.GALLERY,
-        isArchive: 0,
-        isNewAsset: 1,
-      }));
-
-      defaultProductBody.parentSku = product.sku;
-      defaultProductBody.name = product.title;
-      const categoryPayload = getCategoryPayload(product.category);
-      defaultProductBody.categories = categoryPayload;
-      defaultProductBody.divisionCFACodes = selectedCfaWithMOQ.map((item) => ({
-        cfaCode: item?.cfaCode,
-        divisionCode: item?.divisionCode,
-        minOrderQty: Number(item?.moq || 1),
-        isActive: true,
-      }));
-
-      uploadFilesToS3()
-        .then(() => {
-          console.log('s3 response');
-          createProduct({
-            workspaceId: sellerWorkspaceId || workspaceId || '',
-            // workspaceId: '6f3c81f1-13a3-4e0f-bfde-a2b71f2636bf',
-            body: {
-              ...defaultProductBody,
-              productVariants: [defaultProductVariant],
-            },
-          });
-        })
-        .catch((e) => {
-          console.log('uploadFilesToS3 error  => ', e);
-        });
-      return;
     }
   };
-  return { onButtonPress };
-};
 
-/*
- if file is 'jpg' and mime type is 'jpeg'
- then mimeType  should be 'image/jpg'
-*/
-const getMimeType = (filePath: string, mimeType: string) => {
-  const fileNameWithExt = filePath.split('/').at(-1);
-  const ext = fileNameWithExt?.split('.')?.[1];
-  if (ext === 'jpg' && mimeType.split('/')?.[1] === 'jpeg') {
-    return 'image/jpg';
-  }
-  return mimeType;
-};
+  const addProductCreateHandle = () => {
+    setIsLoading(true);
+    defaultProductVariant.sku = product.sku;
+    defaultProductVariant.price =
+      Number(product.price?.replace(/,/g, '') || 0) * 100;
+    defaultProductVariant.name = product.title;
+    defaultProductVariant.shortName = product.title;
+    defaultProductVariant.shortDescription = product.description;
+    defaultProductVariant.MRP = Number(product.price || 0) * 100;
+    defaultProductVariant.minOrderQty = product.minOrderQty
+      ? Number(product.minOrderQty)
+      : 1;
+    defaultProductVariant.maxOrderQty = product.maxOrderQty
+      ? Number(product.maxOrderQty)
+      : 10;
+    defaultProductVariant.packSize = product.packSize
+      ? Number(product.packSize)
+      : 1;
+    defaultProductVariant.qtyMultiplier = product.qtyMultiplier
+      ? Number(product.qtyMultiplier)
+      : 1;
 
-/*
- some filepath doesn't have ext at the end so need to append it the end. 
-*/
-const getFilePathWithExt = (filePath: string, mimeType: string) => {
-  const fileName = filePath.split('/')?.at(-1);
-  let ext = fileName?.split('.')?.[1];
-  if (ext) return fileName;
+    // Todo
+    defaultProductVariant.assets = images.map((img, index) => ({
+      fileName: getFilePathWithExt(img.path, img.type),
+      mimeType: getMimeType(img.path, img.type),
 
-  ext = mimeType.split('/').at(-1);
-  return `${fileName}.${ext}`;
-};
+      sequence: index + 1,
+      type: 'IMAGE',
+      subType:
+        index === 0
+          ? ProductAssetSubTypeEnum.FEATURED
+          : ProductAssetSubTypeEnum.GALLERY,
+      isArchive: 0,
+      isNewAsset: 1,
+    }));
 
-/*
- Function to validate the product required fields payload
- */
-const getValidateProductPayload = (payload: AddProduct) => {
-  console.log('product validation => ', payload);
-  const errors = [];
-  if (!payload.title) {
-    errors.push(`Product title is required`);
-  }
-  if (!payload.sku) {
-    errors.push(`Sku code is required`);
-  }
-  if (!payload.price) {
-    errors.push(`Selling price is required`);
-  }
-  if (!payload.category.length) {
-    errors.push(`Category  is required`);
-  }
-  return errors;
+    defaultProductBody.parentSku = product.sku;
+    defaultProductBody.name = product.title;
+    const categoryPayload = getCategoryPayload(product.category);
+    defaultProductBody.categories = categoryPayload;
+    defaultProductBody.divisionCFACodes = selectedCfaWithMOQ.map((item) => ({
+      cfaCode: item?.cfaCode,
+      divisionCode: item?.divisionCode,
+      minOrderQty: Number(item?.moq || 1),
+      isActive: true,
+    }));
+
+    uploadFilesToS3()
+      .then(() => {
+        console.log('s3 response');
+        createProduct({
+          workspaceId: sellerWorkspaceId || workspaceId || '',
+          // workspaceId: '6f3c81f1-13a3-4e0f-bfde-a2b71f2636bf',
+          body: {
+            ...defaultProductBody,
+            productVariants: [defaultProductVariant],
+          },
+        });
+      })
+      .catch((e) => {
+        console.log('uploadFilesToS3 error  => ', e);
+      });
+    return;
+  };
+
+  const previewScreenButtonPress = () => {
+    if (params?.isProductDetail) {
+      // add to cart handler
+    } else {
+      addProductCreateHandle();
+    }
+  };
+
+  const otherDetailsScreenButtonPress = () => {
+    if (params?.isProductDetail) {
+      onPushScreen(AddProductScreenEnum.PRODUCT_INFO);
+    } else {
+      onPushScreen(AddProductScreenEnum.PREVIEW_SCREEN);
+    }
+  };
+
+  const onButtonPress = () => {
+    switch (currentScreen) {
+      case AddProductScreenEnum.UPLOAD_MEDIA:
+        uploadScreenButtonPress();
+        return;
+      case AddProductScreenEnum.PRODUCT_INFO:
+        productInfoScreenButtonPress();
+        return;
+      case AddProductScreenEnum.OTHER_DETAILS:
+        otherDetailsScreenButtonPress();
+        return;
+      case AddProductScreenEnum.PREVIEW_SCREEN:
+        previewScreenButtonPress();
+        return;
+      default:
+        return;
+    }
+  };
+  const getFooterButtonTitle = () => {
+    switch (currentScreen) {
+      case AddProductScreenEnum.UPLOAD_MEDIA:
+        if (params?.isProductDetail) {
+          return 'Update Images';
+        }
+        return Strings.NEXT;
+      case AddProductScreenEnum.PRODUCT_INFO:
+        if (params?.isProductDetail) {
+          return 'Update Product';
+        }
+        return Strings.PREVIEW;
+      case AddProductScreenEnum.OTHER_DETAILS:
+        return Strings.PREVIEW;
+      case AddProductScreenEnum.PREVIEW_SCREEN:
+        if (params?.isProductDetail) {
+          return 'Handle Case Product Detail';
+        }
+        return Strings.ADD_PRODUCTS.slice(0, -1);
+      default:
+        return 'Invalide Case';
+    }
+  };
+  return { onButtonPress, getFooterButtonTitle };
 };

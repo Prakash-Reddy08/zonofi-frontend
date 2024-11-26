@@ -3,12 +3,10 @@ import {
   colors,
   globalStyles,
   GradientButton,
-  Strings,
-  Text,
   useAddProductAction,
-  useAddProductContext,
+  useAddProductContext
 } from '@zonofi/zono-app';
-import { TouchableOpacity, View } from 'react-native';
+import { View } from 'react-native';
 
 interface FooterProps {
   onUpdateCurrentScreen: (screen: AddProductScreenEnum) => void;
@@ -19,7 +17,7 @@ export const Footer: React.FC<FooterProps> = ({ onUpdateCurrentScreen }) => {
   const isDisabled =
     isLoading ||
     (currentScreen === AddProductScreenEnum.UPLOAD_MEDIA && !images.length);
-  const { onButtonPress } = useAddProductAction();
+  const { onButtonPress, getFooterButtonTitle } = useAddProductAction();
   return (
     <View
       style={[
@@ -50,13 +48,7 @@ export const Footer: React.FC<FooterProps> = ({ onUpdateCurrentScreen }) => {
         onPress={onButtonPress}
         isLoading={isLoading}
         disabled={isDisabled}
-        text={
-          currentScreen === AddProductScreenEnum.PREVIEW_SCREEN
-            ? Strings.ADD_PRODUCTS.slice(0, -1)
-            : currentScreen === AddProductScreenEnum.UPLOAD_MEDIA
-            ? Strings.NEXT
-            : Strings.PREVIEW
-        }
+        text={getFooterButtonTitle()}
         gradientColor={Array(2).fill(colors['lightTheme'].black)}
       />
     </View>

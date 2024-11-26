@@ -1,6 +1,6 @@
 import { getBackgroundColor } from '@zonofi/chats-common';
 import {
-  AddProduct,
+  IAddProduct,
   AddProductScreenEnum,
   AnimatedTextInput,
   colors,
@@ -24,7 +24,7 @@ interface ProductEditFormProps {
 }
 interface InputItem {
   type: string;
-  key: keyof AddProduct;
+  key: keyof IAddProduct;
   label: string;
   multiline?: boolean;
   numberOfLines?: number;
@@ -41,7 +41,7 @@ export const ProductEditForm: React.FC<ProductEditFormProps> = ({
 }) => {
   const { product, setProduct, onPushScreen } = useAddProductContext();
 
-  const onUpdateProductInfo = (key: keyof AddProduct, value: string) => {
+  const onUpdateProductInfo = (key: keyof IAddProduct, value: string) => {
     let updatedVal = value;
     if (key === 'price') {
       updatedVal = key === 'price' ? formatToIndianCurrency(value) : value;
@@ -138,7 +138,7 @@ export const ProductEditForm: React.FC<ProductEditFormProps> = ({
             <AnimatedTextInput
               {...inputProps}
               value={
-                product?.[inputProps.key as keyof Omit<AddProduct, 'category'>]
+                product?.[inputProps.key as keyof Omit<IAddProduct, 'category'>]
               }
               onChangeText={(text) => {
                 onUpdateProductInfo(inputProps.key, text);
