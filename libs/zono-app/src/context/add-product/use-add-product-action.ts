@@ -270,7 +270,6 @@ export const useAddProductAction = () => {
           responseStatus: 'Success!',
         })
       );
-      resetFormData();
       setTimeout(() => {
         setIsLoading(false);
         resetFormData();
