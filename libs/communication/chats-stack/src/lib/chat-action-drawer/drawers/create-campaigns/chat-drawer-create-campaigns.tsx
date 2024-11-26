@@ -530,7 +530,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
           : 'Campaign Created Successfully',
         title: ToastType.SUCCESS,
       });
-      // setActiveScreen(ActiveCampaignView.Campaign_List_View);
+      setActiveScreen(ActiveCampaignView.Campaign_List_View);
 
       if (selectedCampaignId) {
         fetchCampaignById({
