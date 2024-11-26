@@ -145,10 +145,6 @@ export const AddProductScreen: React.FC<
     onPopScreen();
   };
 
-  const onCrossPress = () => {
-    onPopScreen();
-  };
-
   // side effects
   React.useEffect(() => {
     const backHandler = BackHandler.addEventListener(
@@ -172,12 +168,16 @@ export const AddProductScreen: React.FC<
       <TopHeader
         headerText={
           currentScreen === AddProductScreenEnum.PREVIEW_SCREEN
-            ? route'Preview Product Details'
+            ? route.params?.id
+              ? 'Product Details'
+              : 'Preview Product Details'
             : currentScreen === AddProductScreenEnum.OTHER_DETAILS
             ? Strings.OTHER_DETAILS_OPTIONAL
+            : route.params?.id
+            ? 'Update Product'
             : 'Add Product'
         }
-        onCrossPress={!isBackButtonEnable && onCrossPress}
+        onCrossPress={!isBackButtonEnable && onGoBack}
         onGoBack={isBackButtonEnable && onGoBack}
         truncateText={false}
         containerStyles={[globalStyles.borderSolidBottomWidth1]}
