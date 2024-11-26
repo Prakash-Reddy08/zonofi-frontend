@@ -97,7 +97,7 @@ export const RecentPaymentsReport: React.FC<RecentPaymentsReport> = ({
           </button>
         ),
         date: item?.paymentDate,
-        value: getFormattedAmount(Number(item?.transactionValue)),
+        value: getFormattedAmount(Number(item?.transactionValue)/100),
         customer: item?.customerName,
         status: (
           <span
