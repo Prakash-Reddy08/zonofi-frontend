@@ -270,7 +270,7 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
         sortOrder: productVariant.sortOrder || 0,
         shortName: productVariant.name,
         shortDescription: productVariant.shortDescription,
-        taxCategoryCode: productVariant.taxCategory?.code,
+        taxCategoryCode: productVariant.taxCategory?.name,
         hsnCode: productVariant.hsnCode,
         baseUom: productVariant.baseUom,
         packSize: productVariant.packSize,

@@ -619,6 +619,15 @@ export const OrderDetailsScreen: React.FC = () => {
     };
   }, []);
 
+  const showOrderEditScreen = useMemo(() => {
+    return (
+      (data?.status === OrderStatusEnum.ADDING_ITEMS ||
+        data?.status === OrderStatusEnum.ORDER_CREATED ||
+        data?.status?.toLowerCase()?.includes('submitted')) &&
+      data?.userType !== 'C'
+    );
+  }, [data]);
+
   if (
     fetchOrderResponse?.isLoading ||
     fetchPoFileResponse?.isLoading ||
@@ -650,8 +659,7 @@ export const OrderDetailsScreen: React.FC = () => {
     return <OrderDetailsEmptyCart />;
   }
 
-  return data?.status === OrderStatusEnum.ADDING_ITEMS ||
-    data?.status === OrderStatusEnum.ORDER_CREATED ? (
+  return showOrderEditScreen ? (
     <>
       <OrderEditScreenLayout
         productsData={memoizedProductsData}
