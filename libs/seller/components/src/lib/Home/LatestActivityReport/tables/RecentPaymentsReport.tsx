@@ -50,7 +50,7 @@ export const RecentPaymentsReport: React.FC<RecentPaymentsReport> = ({
       case PaymentStatusCode.CONFIRMED:
         return 'CONFIRMED';
       case PaymentStatusCode.SENT:
-        return 'SEND';
+        return 'SENT';
       default:
         return '';
     }
@@ -62,7 +62,7 @@ export const RecentPaymentsReport: React.FC<RecentPaymentsReport> = ({
       isComponent: true,
     },
     date: {
-      name: 'Date',
+      name: 'Payment Date',
     },
     value: {
       name: 'Value',
@@ -97,19 +97,28 @@ export const RecentPaymentsReport: React.FC<RecentPaymentsReport> = ({
           </button>
         ),
         date: item?.paymentDate,
-        value: getFormattedAmount(Number(item?.transactionValue)),
+        value: getFormattedAmount(Number(item?.transactionValue) / 100),
         customer: item?.customerName,
         status: (
-          <span
+          <div
             style={{
-              background: isSubmitted,
-              padding: '8px',
-              color: 'black',
-              borderRadius: '4px',
+              backgroundColor: 'rgba(100, 230, 186, 0.1)',
+              borderColor: 'rgba(0, 0, 0, 0)',
+              paddingRight: '4px',
+              paddingLeft: '4px',
             }}
           >
-            {getStatusName(item?.status)}
-          </span>
+            <span
+              style={{
+                color: 'rgb(0, 193, 127)',
+                fontSize: '12px',
+                fontFamily: 'Segoe-UI-Bold',
+                fontWeight: 900,
+              }}
+            >
+              {getStatusName(item?.status)}
+            </span>
+          </div>
         ),
       };
     });
@@ -129,6 +138,16 @@ export const RecentPaymentsReport: React.FC<RecentPaymentsReport> = ({
         endDate: moment(selectedDate?.dateTime?.endDate)
           .format('YYYY-MM-DD')
           .toString(),
+        orderBy: [
+          {
+            column: 'paymentDate',
+            order: 'DESC',
+          },
+          {
+            column: 'referenceNumber',
+            order: 'ASC',
+          },
+        ],
       });
     } else {
       fetchPaymentsOrders({
@@ -141,6 +160,16 @@ export const RecentPaymentsReport: React.FC<RecentPaymentsReport> = ({
         endDate: moment(selectedDate?.dateTime?.endDate)
           .format('YYYY-MM-DD')
           .toString(),
+        orderBy: [
+          {
+            column: 'paymentDate',
+            order: 'DESC',
+          },
+          {
+            column: 'referenceNumber',
+            order: 'ASC',
+          },
+        ],
       });
     }
   }, [selectedDate]);
