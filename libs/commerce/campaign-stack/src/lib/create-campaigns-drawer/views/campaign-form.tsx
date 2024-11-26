@@ -13,7 +13,7 @@ import { useUploadImage } from '../hooks/useUploadImg';
 import { CampaignDataProps } from '../CreateCampaignsDrawer';
 import { fileData } from '../hooks/useCreateCampaign';
 import _ from 'lodash';
-import './image-upload-modal-content.scss'
+import './image-upload-modal-content.scss';
 
 interface CampaignFormProps {
   campaignData: CampaignDataProps;
@@ -28,7 +28,7 @@ interface CampaignFormProps {
   };
   error: string;
   openFileSelector: () => void;
-  cancelUpload: () => void
+  cancelUpload: () => void;
 }
 export const CampaignForm: React.FC<CampaignFormProps> = ({
   campaignData,
@@ -40,9 +40,8 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
   fileSize,
   error,
   openFileSelector,
-  cancelUpload
+  cancelUpload,
 }) => {
-
   const { theme } = useContext(ThemeContext);
 
   const renderUploadButton = () => {
@@ -63,9 +62,8 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
               style={{
                 ...theme.fontConfig.semiBold,
                 ...globalStyles.mB6,
-                ...globalStyles.font14
+                ...globalStyles.font14,
               }}
-
             >
               {uploadedFileDetails && uploadedFileDetails?.name}
             </div>
@@ -121,15 +119,13 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
             </div>
           </>
         ) : (
-          
-            <div className="close-icon">
-              <img
-                src={SHARED_SVGS.CrossIcon}
-                onClick={cancelUpload}
-                style={{ cursor: 'pointer', height: 12, width: 12 }}
-              />
-            </div>
-     
+          <div className="close-icon">
+            <img
+              src={SHARED_SVGS.CrossIcon}
+              onClick={cancelUpload}
+              style={{ cursor: 'pointer', height: 12, width: 12 }}
+            />
+          </div>
         )}
       </div>
     ) : (
@@ -147,7 +143,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
         <div
           style={{
             ...theme.fontConfig.regular,
-            ...globalStyles.font14
+            ...globalStyles.font14,
           }}
         >
           Upload image
@@ -160,13 +156,85 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
       <GetString text="Campaign Details" fontStyle="semibold" />
       <div className="campaign-form">
         <div className="campaign-form-card">
-          <GetString text="Campaign Image" fontStyle="semibold" />
-          <GetString
-            text="Accepted file formats: PNG and JPEG. Maximum file size: 5MB. Minimum image dimensions: 1280px * 720px"
-            fontSize="12px"
-            fontColor="#8C8C8C"
-          />
-          {renderUploadButton()}
+          <GetString text="Template View" fontStyle="semibold" />
+          <div style={{ display: 'flex', gap: '16px' }}>
+            <div
+              className="campaign-form-radio-btn"
+              style={
+                campaignData.productView !== 'LIST'
+                  ? { borderColor: '#D9D9D9', backgroundColor: '#ffffff' }
+                  : {}
+              }
+            >
+              <Radio
+                checked={campaignData.productView === 'LIST'}
+                size="small"
+                value="LIST"
+                onChange={() => onChange('productView', 'LIST')}
+                style={{
+                  padding: '0px',
+                  color: `${
+                    campaignData.productView !== 'LIST' ? '#758195' : '#32A7E8'
+                  }`,
+                }}
+              />
+              <div className="campaign-form-radio-text">
+                <GetString text="One Frame" fontStyle="semibold" />
+                <img src={SHARED_SVGS.ListView} />
+                <GetString
+                  text="For the single image template."
+                  fontSize="14px"
+                />
+              </div>
+            </div>
+            <div
+              className="campaign-form-radio-btn"
+              style={
+                campaignData.productView !== 'GALLERY'
+                  ? { borderColor: '#D9D9D9', backgroundColor: '#ffffff' }
+                  : {}
+              }
+            >
+              <Radio
+                checked={campaignData.productView === 'GALLERY'}
+                size="small"
+                value="GALLERY"
+                onChange={() => onChange('productView', 'GALLERY')}
+                style={{
+                  padding: '0px',
+                  color: `${
+                    campaignData.productView !== 'GALLERY'
+                      ? '#758195'
+                      : '#32A7E8'
+                  }`,
+                }}
+              />
+              <div className="campaign-form-radio-text">
+                <GetString text="Carousel" fontStyle="semibold" />
+                <img src={SHARED_SVGS.GalleryView} />
+                <GetString
+                  text="For the multi-image swipeable template."
+                  fontSize="14px"
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* </div> */}
+        </div>
+        <div className="campaign-form-card">
+          {campaignData.productView === 'LIST' && (
+            <>
+              <GetString text="Campaign Image" fontStyle="semibold" />
+              <GetString
+                text="Accepted file formats: PNG and JPEG. Maximum file size: 5MB. Minimum image dimensions: 1280px * 720px"
+                fontSize="12px"
+                fontColor="#8C8C8C"
+              />
+              {renderUploadButton()}
+            </>
+          )}
+
           <InputText
             name={'Campaign Name*'}
             onBlur={() => {}}
@@ -176,12 +244,14 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
               value: campaignData.campaignName,
               onChange: (e) => onChange('campaignName', e.target.value),
             }}
+            containerStyles={{ ...globalStyles.mT10 }}
           />
           <ZoInputTextArea
             title="Description*"
             placeholder="Enter"
             value={campaignData.campaignDescription}
             onChange={(e) => onChange('campaignDescription', e.target.value)}
+            containerStyles={{ ...globalStyles.mT10 }}
           />
         </div>
         <div className="campaign-form-card">
@@ -246,69 +316,6 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
               />
             </div>
           </div>
-        </div>
-        <div className="campaign-form-card">
-          <GetString text="Products View" fontStyle="semibold" />
-          {/* <div style={{ display: 'flex', gap: '16px' }}> */}
-          <div
-            className="campaign-form-radio-btn"
-            style={
-              campaignData.productView !== 'LIST'
-                ? { borderColor: '#D9D9D9', backgroundColor: '#ffffff' }
-                : {}
-            }
-          >
-            <Radio
-              checked={campaignData.productView === 'LIST'}
-              size="small"
-              value="LIST"
-              onChange={() => onChange('productView', 'LIST')}
-              style={{
-                padding: '0px',
-                color: `${
-                  campaignData.productView !== 'LIST' ? '#758195' : '#32A7E8'
-                }`,
-              }}
-            />
-            <div className="campaign-form-radio-text">
-              <GetString text="One Frame" fontStyle="semibold" />
-              <img src={SHARED_SVGS.ListView} />
-              <GetString
-                text="For the single image template."
-                fontSize="14px"
-              />
-            </div>
-          </div>
-          <div
-            className="campaign-form-radio-btn"
-            style={
-              campaignData.productView !== 'GALLERY'
-                ? { borderColor: '#D9D9D9', backgroundColor: '#ffffff' }
-                : {}
-            }
-          >
-            <Radio
-              checked={campaignData.productView === 'GALLERY'}
-              size="small"
-              value="GALLERY"
-              onChange={() => onChange('productView', 'GALLERY')}
-              style={{
-                padding: '0px',
-                color: `${
-                  campaignData.productView !== 'GALLERY' ? '#758195' : '#32A7E8'
-                }`,
-              }}
-            />
-            <div className="campaign-form-radio-text">
-              <GetString text="Carousel" fontStyle="semibold" />
-              <img src={SHARED_SVGS.GalleryView} />
-              <GetString
-                text="For the multi-image swipeable template."
-                fontSize="14px"
-              />
-            </div>
-          </div>
-          {/* </div> */}
         </div>
       </div>
     </div>

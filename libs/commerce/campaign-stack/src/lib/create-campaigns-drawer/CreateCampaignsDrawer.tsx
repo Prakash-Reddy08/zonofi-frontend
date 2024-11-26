@@ -78,7 +78,7 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
     navigate,
     error,
     fileSize,
-    cancelUpload
+    cancelUpload,
   } = useCreateCampaign({
     onClose,
     actionType,
@@ -89,7 +89,7 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
   return (
     <>
       <DrawerWrapperNew
-        width="800px"
+        width="auto"
         open={open}
         onClose={() => setWarningModal(true)}
         variant="default"
