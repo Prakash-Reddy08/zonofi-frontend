@@ -7,15 +7,17 @@ import { COMMS_PNGS, COMMS_SVGS } from '../assets';
 interface ChatMobileLayoutProps {
   children?: any;
   chatMobileStyle?: React.CSSProperties;
+  mobileLayoutStyles?: React.CSSProperties;
 }
 
 export const ChatMobileLayout: React.FC<ChatMobileLayoutProps> = ({
   children,
   chatMobileStyle,
+  mobileLayoutStyles
 }) => {
   const { theme } = useContext(ThemeContext);
   return (
-    <div className="chat-mobile-layout">
+    <div className="chat-mobile-layout" style={mobileLayoutStyles}>
       <div className="chat-mobile-layout-header-section">
         <div className="chat-mobile-layout-header">
           <div

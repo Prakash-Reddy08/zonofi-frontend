@@ -8,6 +8,7 @@ export type toastDataType = {
     | 'deleted'
     | 'copied'
     | 'submitted'
+    | 'updated'
     | 'approved'
     | 'sent'
     | 'uploaded'
