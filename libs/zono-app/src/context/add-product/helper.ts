@@ -1,4 +1,5 @@
-import { IAddProduct } from './add-product-context';
+import { CategoryChildren } from '@zonofi/seller-rtk-store';
+import { AddProductCategory, IAddProduct } from './add-product-context';
 
 /*
  if file is 'jpg' and mime type is 'jpeg'
@@ -44,6 +45,40 @@ const getValidateProductPayload = (payload: IAddProduct) => {
     errors.push(`Category  is required`);
   }
   return errors;
+};
+
+/**
+ * take root category tree children from product details payload and return selected categories,
+ * @param categoryInput { CategoryChildren } - ' __root_category__' children,
+ * @returns {AddProductCategory[]} -  selected categories,
+ */
+export const modifiedCategoryPayload = (
+  categoryInput: CategoryChildren | undefined
+): AddProductCategory[] => {
+  const categoryOutput: AddProductCategory[] = [];
+  if (categoryInput) {
+    recurseCategory(categoryInput, categoryOutput);
+  }
+  return categoryOutput;
+};
+
+const recurseCategory = (
+  categoryInput: CategoryChildren,
+  categoryOutput: AddProductCategory[]
+) => {
+  if (categoryInput.children.length) {
+    for (let i = 0; i < categoryInput.children.length; i++) {
+      categoryInput.children[
+        i
+      ].name = `${categoryInput.name}-${categoryInput.children[i].name}`;
+      recurseCategory(categoryInput.children[i], categoryOutput);
+    }
+  } else {
+    categoryOutput.push({
+      id: categoryInput.id,
+      categoryHeirarchy: categoryInput.name,
+    });
+  }
 };
 
 export { getMimeType, getFilePathWithExt, getValidateProductPayload };

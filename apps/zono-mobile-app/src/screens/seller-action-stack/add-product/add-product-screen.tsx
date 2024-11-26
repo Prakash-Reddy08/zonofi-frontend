@@ -10,7 +10,7 @@ import {
   TopHeader,
   UploadFile,
   useAddProductContext,
-  useCustomerDivisionFetch,
+  useUpdateAddProductInfo,
 } from '@zonofi/zono-app';
 import React from 'react';
 import { BackHandler, ScrollView, View } from 'react-native';
@@ -42,8 +42,10 @@ export const AddProductScreen: React.FC<
   const [isCropImgsAppend, setIsCropImgsAppend] = React.useState<boolean>(true);
   const addProductGroupModalRef = React.useRef<AddProductGroupModalRef>(null);
   const { currentScreen, onPushScreen, onPopScreen } = useAddProductContext();
-  // fetch selected customer divisions and assign default division and cfa
-  useCustomerDivisionFetch();
+  
+  //1. add product case: fetch selected customer divisions and assign default division and cfa,
+  //2. update product case: fetch product details along with case 1,
+  useUpdateAddProductInfo();
 
   // add product modal open handler
   const onCategoryInputPress = React.useCallback(() => {

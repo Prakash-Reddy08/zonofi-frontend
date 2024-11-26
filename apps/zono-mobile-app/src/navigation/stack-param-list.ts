@@ -1,7 +1,10 @@
 import { RouteProp } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { FilterInputs, RecentSearchTypes } from '@zonofi/seller-rtk-store';
-import { DateRangeInString, RouteDataType } from '@zonofi/zono-app';
+import {
+  DateRangeInString,
+  RouteDataType,
+} from '@zonofi/zono-app';
 
 /**
  * @description
@@ -776,7 +779,9 @@ export type SellerActionStackParamList = {
     amount: string;
     type: string;
   };
-  AddProductScreen: undefined;
+  AddProductScreen: {
+    id?: number;
+  };
 };
 
 /**
