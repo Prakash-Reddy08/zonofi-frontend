@@ -55,7 +55,10 @@ export const SellerHome: React.FC<SellerHomeProps> = (props) => {
       </TouchableOpacity> */}
       <RevenueMetricsCard {...props} />
       <ZoAiInsightsCard {...props} />
-      <QuickLinksGroup containerStyle={globalStyles.mT0} />
+      <QuickLinksGroup
+        containerStyle={globalStyles.mT0}
+        isDistributorFlow={false}
+      />
       <AllCustomersChartCard {...props} />
       <SalesLeaderBoard {...props} />
       <CustomersByOrderValueCard {...props} key="top" chartType={'top'} />
