@@ -21,7 +21,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { Divider } from 'react-native-paper';
 import { isEmpty } from 'lodash';
-import { SellerActionStackNavProps } from '../../../navigation';
+import { SellerActionStackNavProps } from '@zonofi/zono-app';
 import { MessageType } from '@zonofi/common';
 
 interface RemoveButtonProps {

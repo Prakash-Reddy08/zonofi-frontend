@@ -1,5 +1,5 @@
 import { SafeAreaView, ScrollView, View } from 'react-native';
-import { QuickLinksStackNavProps } from '../../navigation';
+import { QuickLinksStackNavProps } from '@zonofi/zono-app';
 import {
   AppliedFilters,
   ScreenHeaderModalGroupRefObject,

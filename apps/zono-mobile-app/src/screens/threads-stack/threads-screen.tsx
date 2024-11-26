@@ -1,5 +1,5 @@
 import { View } from 'react-native';
-import { ZonoDistributorBottomNavigationStackNavProps } from '../../navigation';
+import { ZonoDistributorBottomNavigationStackNavProps } from '@zonofi/zono-app';
 import {
   InviteUserType,
   Strings,

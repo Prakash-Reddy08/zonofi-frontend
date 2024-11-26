@@ -37,7 +37,7 @@ import {
 } from '@zonofi/zono-app';
 import moment from 'moment';
 import { ChatActionType, MessageEnvelope } from '@zonofi/common';
-import { ThreadsStackNavProps } from '../../navigation';
+import { ThreadsStackNavProps } from '@zonofi/zono-app';
 
 export const ConversationScreen: React.FC<
   ThreadsStackNavProps<'ConversationScreen' | 'IssueThreadScreen'>

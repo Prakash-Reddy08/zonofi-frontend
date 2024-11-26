@@ -15,7 +15,7 @@ import {
 import React from 'react';
 import { BackHandler, ScrollView, View } from 'react-native';
 import { v4 as uuidv4 } from 'uuid';
-import { SellerActionStackNavProps } from '../../../navigation';
+import { SellerActionStackNavProps } from '@zonofi/zono-app';
 import { AddProductGroupModal } from './add-product-group-modal';
 import { Footer } from './footer';
 import { Header } from './header';
@@ -27,7 +27,7 @@ import { PhotoProps } from './type';
 
 export const AddProductScreen: React.FC<
   SellerActionStackNavProps<'AddProductScreen'>
-> = ({ navigation }) => {
+> = ({ navigation, route }) => {
   const { setImages } = useAddProductContext();
   const [selectedImgId, setSelectedImgId] = React.useState<number | null>(null);
   const [cropImgs, setCropImgs] = React.useState<UploadFile[]>([]);
@@ -42,7 +42,7 @@ export const AddProductScreen: React.FC<
   const [isCropImgsAppend, setIsCropImgsAppend] = React.useState<boolean>(true);
   const addProductGroupModalRef = React.useRef<AddProductGroupModalRef>(null);
   const { currentScreen, onPushScreen, onPopScreen } = useAddProductContext();
-  
+
   //1. add product case: fetch selected customer divisions and assign default division and cfa,
   //2. update product case: fetch product details along with case 1,
   useUpdateAddProductInfo();
@@ -172,7 +172,7 @@ export const AddProductScreen: React.FC<
       <TopHeader
         headerText={
           currentScreen === AddProductScreenEnum.PREVIEW_SCREEN
-            ? 'Preview Product Details'
+            ? route'Preview Product Details'
             : currentScreen === AddProductScreenEnum.OTHER_DETAILS
             ? Strings.OTHER_DETAILS_OPTIONAL
             : 'Add Product'

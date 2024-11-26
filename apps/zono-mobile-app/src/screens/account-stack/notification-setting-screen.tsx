@@ -1,5 +1,5 @@
 import { ActivityIndicator, SafeAreaView, View } from 'react-native';
-import { AccountStackNavProps } from '../../navigation';
+import { AccountStackNavProps } from '@zonofi/zono-app';
 import {
   AppId,
   NotificationCard,

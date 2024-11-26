@@ -1,7 +1,7 @@
 import React from 'react';
 import {
   QuickLinksStackNavProps,
-} from '../../navigation';
+} from '@zonofi/zono-app';
 import {
   StatusBar,
   View,

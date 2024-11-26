@@ -1,5 +1,5 @@
 import React from 'react';
-import { CartStackNavProps } from '../../navigation';
+import { CartStackNavProps } from '@zonofi/zono-app';
 import {
   CartsScreenHeader,
   ManualOrderView,

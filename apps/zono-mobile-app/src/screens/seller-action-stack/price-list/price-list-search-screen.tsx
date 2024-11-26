@@ -25,7 +25,7 @@ import {
   ZONOAPPROUTES,
 } from '@zonofi/zono-app';
 import { startCase } from 'lodash';
-import { SellerActionStackNavProps } from '../../../navigation';
+import { SellerActionStackNavProps } from '@zonofi/zono-app';
 
 export const PriceListSearchScreen: React.FC<
   SellerActionStackNavProps<'PriceListSearchScreen'>

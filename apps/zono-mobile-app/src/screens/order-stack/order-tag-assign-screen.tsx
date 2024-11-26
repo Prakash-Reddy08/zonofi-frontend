@@ -11,7 +11,7 @@ import {
   useOrderTag,
 } from '@zonofi/zono-app';
 import React from 'react';
-import { OrderStackNavProps } from '../../navigation';
+import { OrderStackNavProps } from '@zonofi/zono-app';
 import { SafeAreaView, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { TouchableOpacity } from 'react-native';

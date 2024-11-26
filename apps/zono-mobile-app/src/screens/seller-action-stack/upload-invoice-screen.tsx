@@ -46,7 +46,7 @@ import { Image as CropRectImage } from 'react-native-image-crop-picker';
 import moment from 'moment';
 import { DocumentPickerResponse } from 'react-native-document-picker';
 import { v4 as uuidv4 } from 'uuid';
-import { SellerActionStackNavProps } from '../../navigation';
+import { SellerActionStackNavProps } from '@zonofi/zono-app';
 import { useGetMediaActions } from '@zonofi/chats-native';
 
 const initialInvoiceDetails: UploadInvoiceInputs = {

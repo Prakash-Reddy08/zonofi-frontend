@@ -7,7 +7,7 @@ import {
   globalStyles,
   useEventsPagination,
 } from '@zonofi/zono-app';
-import { QuickLinksStackNavProps } from '../../navigation';
+import { QuickLinksStackNavProps } from '@zonofi/zono-app';
 import {
   EntityType,
   dispatch,
