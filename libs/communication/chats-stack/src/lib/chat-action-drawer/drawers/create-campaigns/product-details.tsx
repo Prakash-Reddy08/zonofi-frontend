@@ -513,7 +513,7 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
         ],
         tax: product?.taxCategory?.name ?? '-',
         moq: product?.minOrderQty,
-        price: getFormattedAmount(product.price ?? 0),
+        price: getFormattedAmount((product.price ?? 0)/100),
         margin: product?.margin ? (
           <div>
             <div style={{ color: '#24118A' }}>
