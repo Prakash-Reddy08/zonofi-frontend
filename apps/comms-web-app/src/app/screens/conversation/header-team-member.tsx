@@ -213,7 +213,7 @@ const HeaderAssignTeamMember: React.FC = () => {
                   >
                     <span style={{ marginTop: 4, marginRight: 4 }}>
                       <Avatar
-                        size={36}
+                        size={25}
                         cfa={true}
                         title={eachAssigned?.employeeName}
                       />
@@ -301,7 +301,7 @@ const HeaderAssignTeamMember: React.FC = () => {
                     >
                       <span style={{ marginTop: 4 }}>
                         <Avatar
-                          size={36}
+                          size={25}
                           cfa={true}
                           title={item?.employeeName}
                         />
