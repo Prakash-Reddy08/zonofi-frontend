@@ -543,7 +543,7 @@ main.create-campaign-container {
       display: flex;
       font-size: 14px;
       width: 117px;
-      max-width: 117px;
+      min-width: 117px;
       height: 40px;
       align-items: center;
       justify-content: center;
