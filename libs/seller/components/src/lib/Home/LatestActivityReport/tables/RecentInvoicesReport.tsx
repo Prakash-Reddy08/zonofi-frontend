@@ -134,11 +134,11 @@ export const RecentInvoicesReport: React.FC<RecentInvoicesReport> = ({
 
   const columnConfig: Record<any, ColumnConfig> = {
     invoiceId: {
-      name: 'Invoice ID',
+      name: 'Invoice Number',
       isComponent: true,
     },
     date: {
-      name: 'Date',
+      name: 'Invoice Date',
     },
 
     value: {
@@ -172,12 +172,12 @@ export const RecentInvoicesReport: React.FC<RecentInvoicesReport> = ({
             type="button"
             className="recent-id"
           >
-            {item?.invoiceId}
+            {item?.docNumber}
           </button>
         ),
         date: item?.invoiceDate,
         qty: item?.qty || 0,
-        value: getFormattedAmount(Number(item?.invoiceValue)/100),
+        value: getFormattedAmount(Number(item?.invoiceValue) / 100),
         customer: item?.customerName,
         status: getStatus(item?.invoiceStatus, theme),
       };
@@ -199,6 +199,16 @@ export const RecentInvoicesReport: React.FC<RecentInvoicesReport> = ({
         endDate: moment(selectedDate?.dateTime?.endDate)
           .format('YYYY-MM-DD')
           .toString(),
+        orderBy: [
+          {
+            column: 'invoiceDate',
+            order: 'DESC',
+          },
+          {
+            column: 'invoiceNumber',
+            order: 'ASC',
+          },
+        ],
       });
     } else {
       fetchRecentInvoice({
@@ -211,6 +221,16 @@ export const RecentInvoicesReport: React.FC<RecentInvoicesReport> = ({
         endDate: moment(selectedDate?.dateTime?.endDate)
           .format('YYYY-MM-DD')
           .toString(),
+        orderBy: [
+          {
+            column: 'invoiceDate',
+            order: 'DESC',
+          },
+          {
+            column: 'invoiceNumber',
+            order: 'ASC',
+          },
+        ],
       });
     }
   }, [selectedDate]);

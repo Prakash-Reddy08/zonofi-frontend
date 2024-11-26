@@ -87,7 +87,11 @@ export const RecentOrdersReport: React.FC<recentOrdersReport> = ({
       return {
         orderId: (
           <button
-            onClick={() => navigate('/admin/orders')}
+            onClick={() =>
+              navigate(
+                `/admin/orders/${item?.orderid}?customerId=${item?.customerid}`
+              )
+            }
             type="button"
             className="recent-id"
           >
