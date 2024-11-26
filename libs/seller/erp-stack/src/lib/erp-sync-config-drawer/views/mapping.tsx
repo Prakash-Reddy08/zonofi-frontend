@@ -219,7 +219,7 @@ export const Mapping: React.FC<MappingProps> = ({ onMappingComplete }) => {
     getErpColumnMappingRequest({
       params: {
         // @ts-ignore
-        master: codeToMaster[selectedMaster?.split(' ')?.[1]],
+        master: codeToMaster[selectedMaster?.split(' ')?.[0]],
         workspaceId,
         ...(latestErpId ? { erpSyncBatchId: latestErpId } : {}),
       },
