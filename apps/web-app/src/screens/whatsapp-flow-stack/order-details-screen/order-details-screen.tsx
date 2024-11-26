@@ -45,8 +45,6 @@ export const OrderDetailsScreen: React.FC = () => {
   const inviteDetails = useAppSelector(getCustomerInvite);
   const { seller, inviteId } = inviteDetails;
 
-  const [productsList, setProductsList] = useState<ProductsList[]>([]);
-
   const [data, setData] = useState<any>();
 
   const [fetchOrder, fetchOrderResponse] = useGetOrderDetailsMutation();
@@ -56,7 +54,7 @@ export const OrderDetailsScreen: React.FC = () => {
   const [fetchPoFileAfterEdit, fetchPoFileAfterEditResponse] =
     useGetTrackPODetailsMutation();
   const [notifyToBuyer, notifyToBuyerResponse] = useNotifyToBuyerMutation();
-  const [fetchProducts, productResponse] = useGetProductsMutation();
+
   const [getPoDetailsWithIdAPI, getPoDetailsWithIdAPIResponse] =
     useLazyPoFileDetailsByIdQuery();
   const [
@@ -68,8 +66,6 @@ export const OrderDetailsScreen: React.FC = () => {
   const [getConfigAPI, getConfigAPIResponse] = useLazyGetConfigDetailsQuery();
   const [checkout, checkoutResponse] = useCheckoutOrdersMutation();
   const [editOrder, editOrderResponse] = useEditOrderMutation();
-
-  const [searchKey, setSearchKey] = useState('');
   const [selectedOrderLineId, setSelectedOrderLineId] = useState('');
 
   const [moqError, setMoqError] = useState({
@@ -78,14 +74,6 @@ export const OrderDetailsScreen: React.FC = () => {
   });
 
   const isPoFile = isNaN(Number(orderId));
-
-  const getProducts = () => {
-    fetchProducts({
-      workspaceId: seller?.workspaceId,
-      params: { customerId: inviteId, pageSize: 40, pageNo: 1 },
-      body: { searchKey: searchKey },
-    });
-  };
 
   const onValueChange = (productVariantId, value) => {
     const selectedLine = data?.lines.find(
@@ -256,16 +244,6 @@ export const OrderDetailsScreen: React.FC = () => {
     return false;
   }, [getConfigAPIResponse]);
 
-  const addMoreProducts = useMemo(() => {
-    if (
-      fromScreen &&
-      (fromScreen === 'campaign' || fromScreen === 'price-list')
-    ) {
-      return false;
-    }
-    return true;
-  }, [fromScreen]);
-
   const getOrder = async () => {
     if (isPoFile) {
       if (fromScreen) {
@@ -368,26 +346,17 @@ export const OrderDetailsScreen: React.FC = () => {
 
   useEffect(() => {
     getOrder();
-    if (addMoreProducts) {
-      getProducts();
-    }
   }, [orderId]);
 
   useEffect(() => {
     if (addToCartAPIResponse?.isSuccess) {
       getOrderAfterEdit();
-      if (addMoreProducts) {
-        getProducts();
-      }
     }
   }, [addToCartAPIResponse]);
 
   useEffect(() => {
     if (editOrderResponse?.isSuccess) {
       getOrderAfterEdit();
-      if (addMoreProducts) {
-        getProducts();
-      }
     } else if (editOrderResponse?.isError) {
       if (
         (editOrderResponse?.error as any)?.data?.message?.message ===
@@ -481,31 +450,6 @@ export const OrderDetailsScreen: React.FC = () => {
     }
   }, [notifyToBuyerResponse, checkoutResponse]);
 
-  const onSearchHandler = (value: string) => {
-    setSearchKey(value);
-    // if (value === '') setProductsList([]);
-    // else {
-    fetchProducts({
-      workspaceId: seller?.workspaceId,
-      params: { pageNo: 1, pageSize: 40, customerId: inviteId },
-      body: { searchKey: value },
-    });
-    // }
-  };
-
-  useEffect(() => {
-    if (productResponse?.isSuccess) {
-      const data = productResponse?.data?.products?.map(
-        (x) => x.productVariants?.[0]
-      );
-      setProductsList(data);
-    }
-  }, [productResponse]);
-
-  useEffect(() => {
-    onSearchHandler(searchKey);
-  }, [searchKey]);
-
   useEffect(() => {
     if (
       getPoDetailsWithIdAPIResponse?.isSuccess &&
@@ -568,56 +512,49 @@ export const OrderDetailsScreen: React.FC = () => {
     });
   }, []);
 
+  // useEffect(() => {
+  //   if (editOrderResponse?.isLoading) {
+  //     const pvid =
+  //       editOrderResponse?.originalArgs?.body?.lines?.[0]?.productVariantId;
+  //     if (pvid) {
+  //       setProductsList((prevState) => {
+  //         return prevState?.map((i) => {
+  //           if (i?.productVariantId === pvid) {
+  //             return {
+  //               ...i,
+  //               updatingQty: true,
+  //             };
+  //           }
+  //           return i;
+  //         });
+  //       });
+  //     }
+  //   } else {
+  //     setProductsList((prevState) => {
+  //       return prevState?.map((i) => {
+  //         return {
+  //           ...i,
+  //           updatingQty: false,
+  //         };
+  //       });
+  //     });
+  //   }
+  // }, [editOrderResponse]);
+
   useEffect(() => {
-    if (editOrderResponse?.isLoading) {
-      const pvid =
-        editOrderResponse?.originalArgs?.body?.lines?.[0]?.productVariantId;
-      if (pvid) {
-        setProductsList((prevState) => {
-          return prevState?.map((i) => {
-            if (i?.productVariantId === pvid) {
-              return {
-                ...i,
-                updatingQty: true,
-              };
-            }
-            return i;
-          });
-        });
-      }
-    } else {
-      setProductsList((prevState) => {
-        return prevState?.map((i) => {
-          return {
-            ...i,
-            updatingQty: false,
-          };
-        });
-      });
-    }
-  }, [editOrderResponse]);
-
-  const memoizedProductsList = useMemo(() => {
-    return productsList.map((product) => ({
-      ...product,
-      updatingQty: false,
-    }));
-  }, [productsList]);
-
-  const memoizedProductsData = useMemo(
-    () => ({
-      products: memoizedProductsList,
-      searchKey,
-      setSearchKey,
-    }),
-    [memoizedProductsList, searchKey, setSearchKey]
-  );
-
-  React.useEffect(() => {
     return () => {
       console.log('unmounting order details screen');
     };
   }, []);
+
+  const showOrderEditScreen = useMemo(() => {
+    return (
+      (data?.status === OrderStatusEnum.ADDING_ITEMS ||
+        data?.status === OrderStatusEnum.ORDER_CREATED ||
+        data?.status?.toLowerCase()?.includes('submitted')) &&
+      data?.userType !== 'C'
+    );
+  }, [data]);
 
   if (
     fetchOrderResponse?.isLoading ||
@@ -650,11 +587,9 @@ export const OrderDetailsScreen: React.FC = () => {
     return <OrderDetailsEmptyCart />;
   }
 
-  return data?.status === OrderStatusEnum.ADDING_ITEMS ||
-    data?.status === OrderStatusEnum.ORDER_CREATED ? (
+  return showOrderEditScreen ? (
     <>
       <OrderEditScreenLayout
-        productsData={memoizedProductsData}
         onIncrement={onIncrement}
         onDecrement={onDecrement}
         onValueChange={onValueChange}
@@ -665,7 +600,9 @@ export const OrderDetailsScreen: React.FC = () => {
         handleReplaceProductFromSearch={handleReplaceProductFromSearch}
         setSelectedOrderLineId={setSelectedOrderLineId}
         onChangeQuantity={onChangeQuantity}
-        isEditing={editOrderResponse?.isLoading}
+        isEditing={
+          editOrderResponse?.isLoading || addToCartAPIResponse?.isLoading
+        }
         showProductImage={showImage}
       />
       {/* <ToastComponent onDismiss={onDismiss} /> */}

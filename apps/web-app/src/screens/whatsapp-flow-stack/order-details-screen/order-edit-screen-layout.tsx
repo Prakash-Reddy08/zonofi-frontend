@@ -1,12 +1,5 @@
 import { Global } from '@emotion/react';
-import {
-  Box,
-  Button,
-  SwipeableDrawer,
-  Typography,
-  styled,
-} from '@mui/material';
-import { grey } from '@mui/material/colors';
+import { Box, Button } from '@mui/material';
 import { getFormattedAmount } from '@zonofi/common';
 import { ThemeContext, Tooltip } from '@zonofi/shared';
 import { SVGS } from '@zonofi/zono-money-design-system';
@@ -16,18 +9,8 @@ import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { AddMoreProductsDrawer } from './add-more-drawer';
 
-interface ProductsList extends ProductVariant {
-  updatingQty?: boolean;
-}
-
-type ProductsData = {
-  searchKey: string;
-  products: ProductsList[];
-  setSearchKey: (val: string) => void;
-};
 type Props = {
   orderData: OrderData;
-  productsData: ProductsData;
   onIncrement: (id: any) => void;
   onDecrement: (id: any) => void;
   onConfirm: () => void;
@@ -42,25 +25,9 @@ type Props = {
 };
 
 // Drawer Find Product start
-const drawerBleeding = 56;
-
-const StyledBox = styled('div')(({ theme }) => ({
-  backgroundColor: theme.palette.mode === 'light' ? '#fff' : grey[800],
-}));
-
-const Puller = styled('div')(({ theme }) => ({
-  width: 30,
-  height: 6,
-  backgroundColor: theme.palette.mode === 'light' ? grey[300] : grey[900],
-  borderRadius: 3,
-  position: 'absolute',
-  top: 8,
-  left: 'calc(50% - 15px)',
-}));
 
 const OrderEditScreenLayout: React.FC<Props> = ({
   orderData,
-  productsData,
   handleAddProductFromSearch,
   handleReplaceProductFromSearch,
   onChangeQuantity,
@@ -95,16 +62,6 @@ const OrderEditScreenLayout: React.FC<Props> = ({
   // This is used only for the example
   // const container = window !== undefined ? () => window().document.body : undefined;
   // Drawer Find Product end
-
-  // find product addtocart button
-  const [quantity, setQuantity] = useState(0);
-
-  const handleIncrease = () => {
-    setQuantity((prevQuantity) => prevQuantity + 1);
-  };
-  const handleDecrease = () => {
-    setQuantity((prevQuantity) => (prevQuantity > 1 ? prevQuantity - 1 : 0));
-  };
 
   const showAddMore = useMemo(() => {
     if (
@@ -144,15 +101,6 @@ const OrderEditScreenLayout: React.FC<Props> = ({
     });
     setQuantityMap({ ...quantityMapData });
   }, [orderData]);
-
-  const memoizedProductsData = useMemo(
-    () => ({
-      searchKey: productsData.searchKey,
-      products: productsData.products,
-      setSearchKey: productsData.setSearchKey,
-    }),
-    [productsData.searchKey, productsData.products]
-  );
 
   return (
     <div
@@ -194,21 +142,36 @@ const OrderEditScreenLayout: React.FC<Props> = ({
           >
             Requirement Summary
           </span>
-          <p
-            style={{
-              background: '#EAEAEA',
-              borderRadius: '5px',
-              boxShadow: 'none',
-              border: 'none',
-              padding: '3px 7px',
-              margin: 0,
-              color: '#555555',
-              fontSize: '12px',
-              ...theme.fontConfig.condensedSemiBold,
-            }}
-          >
-            Draft
-          </p>
+          {orderData?.status?.includes('Submitted') ? (
+            <span
+              style={{
+                background: '#D6EAED',
+                color: '#0067FF',
+                borderRadius: '5px',
+                padding: '3px 7px',
+                fontSize: '12px',
+                ...theme.fontConfig.condensedSemiBold,
+              }}
+            >
+              {orderData?.status || '-'}
+            </span>
+          ) : (
+            <p
+              style={{
+                background: '#EAEAEA',
+                borderRadius: '5px',
+                boxShadow: 'none',
+                border: 'none',
+                padding: '3px 7px',
+                margin: 0,
+                color: '#555555',
+                fontSize: '12px',
+                ...theme.fontConfig.condensedSemiBold,
+              }}
+            >
+              Draft
+            </p>
+          )}
         </div>
         <img src={SVGS.ZotokLogoGreen} />
       </div>
@@ -624,7 +587,6 @@ const OrderEditScreenLayout: React.FC<Props> = ({
             open={open}
             toggleDrawer={toggleDrawer}
             isSearchDrawer={isSearchDrawer}
-            productsData={memoizedProductsData}
             orderData={orderData}
             handleAddProductFromSearch={handleAddProductFromSearch}
             handleReplaceProductFromSearch={handleReplaceProductFromSearch}

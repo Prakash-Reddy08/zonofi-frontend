@@ -271,7 +271,8 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
 
       if (isOpenDrawer?.type === 'edit') {
         setIsOpenDeatilsDrawer(true);
-      }
+        getProducts();
+      } 
     }
   }, [createProductResponse?.isSuccess]);
 

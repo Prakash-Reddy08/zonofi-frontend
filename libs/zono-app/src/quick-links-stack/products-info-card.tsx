@@ -72,16 +72,20 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
 }) => {
   const CategoryList = useAppSelector(getCategoriesList);
   const allSelectedItems = useAppSelector(getAllSelectedItems);
-  const [imgUrl, setImgUrl] = React.useState<ImageSourcePropType>({
-    uri: item?.assets?.[0]?.redirectUrl,
-  });
+  const [imgUrl, setImgUrl] = React.useState<ImageSourcePropType>(
+    item?.assets?.[0]?.redirectUrl
+      ? {
+          uri: item?.assets?.[0]?.redirectUrl,
+        }
+      : (PNGS.DefaultProductImg as ImageSourcePropType)
+  );
   const isSelected = allSelectedItems.some(
     (selectedItem) => selectedItem.id === item.id?.toString()
   );
 
   const onImgError = () => {
     // set Default product img
-    setImgUrl(PNGS.RuppeeIcon as ImageSourcePropType);
+    setImgUrl(PNGS.DefaultProductImg as ImageSourcePropType);
   };
 
   const isAddToCart = useMemo(

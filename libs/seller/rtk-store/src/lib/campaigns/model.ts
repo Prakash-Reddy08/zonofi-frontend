@@ -286,6 +286,7 @@ export interface CampaignDetails {
   type: string;
   productView: string;
   source: string;
+  imagePreview: string;
   productVariants: Product[]
   campaignFunnel: CampaignFunnelDetails;
   returnOnInvestments: ReturnOnInvestmentsDetails;

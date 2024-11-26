@@ -337,7 +337,7 @@ export const useCatalogueScreen = () => {
       }
       getProductsList();
     }
-  }, [isCatalogue, pageNo, selectedCategories, searchKey]);
+  }, [isCatalogue, pageNo, selectedCategories]);
 
   useEffect(() => {
     if (addToCartAPIResponse?.isSuccess) {
@@ -671,6 +671,8 @@ export const useCatalogueScreen = () => {
     if (searchKey?.length !== 0) {
       setSelectedCategories([]);
       setPageNo(1);
+    } else {
+      getProductsList();
     }
   }, [searchKey]);
 

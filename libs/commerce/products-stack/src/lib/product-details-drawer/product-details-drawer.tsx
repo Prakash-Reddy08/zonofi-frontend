@@ -185,7 +185,7 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
   useEffect(() => {
     selectedId && getData(selectedId);
     selectedSku && getData(selectedSku);
-  }, [selectedId, selectedSku, selectedPrincipal]);
+  }, [selectedId, selectedSku, selectedPrincipal, open]);
   useEffect(() => {
     if (
       submitResponse?.data?.products &&
