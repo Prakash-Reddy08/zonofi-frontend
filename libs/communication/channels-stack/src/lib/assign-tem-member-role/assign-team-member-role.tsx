@@ -60,16 +60,18 @@ const AssignTeamMember: React.FC<AssignTeamMemberProps> = ({
                   padding: '6px 12px',
                   border: '2px solid transparent',
                   justifyContent: 'start',
-                  width: 100,
+                  width: 102,
+                  height: 24,
                   alignItems: 'center',
                   ...(assigned
                     ? {
                         // Conditional styles if assign is true
                         ...theme.fontConfig.semiBold,
                         cursor: 'pointer',
-                        backgroundColor: '#EBF6FD',
+                        color: 'rgb(50, 200, 100)',
+                        backgroundColor: 'rgb(235, 253, 240)',
                         borderRadius: 6,
-                        border: '2px solid #A7D9F5',
+                        border: '2px solid rgb(167, 245, 195)',
                       }
                     : {}),
                 }}
@@ -77,11 +79,23 @@ const AssignTeamMember: React.FC<AssignTeamMemberProps> = ({
                 onClick={() => setAssigned(true)}
               >
                 <img
-                  src={SHARED_SVGS.CheckSvg}
+                  src={SHARED_SVGS.CheckBoxGreenSVG}
                   className="customer-drawer-cfa-division-section-check-box"
                   alt=""
                 />
-                <span style={{ marginRight: 4, marginLeft: -1 }}>Assigned</span>
+                <span
+                  style={{
+                    marginRight: 4,
+                    marginLeft: -1,
+                    color: '#2ABB7F',
+                    textAlign: 'center',
+                    fontWeight: 600,
+                    fontSize: 12,
+                    fontFamily: 'Segoe-UI',
+                  }}
+                >
+                  Assigned
+                </span>
                 {assigned && (
                   <img
                     src={SHARED_SVGS?.BlueArrowDown}
@@ -98,8 +112,8 @@ const AssignTeamMember: React.FC<AssignTeamMemberProps> = ({
                 display: 'flex',
                 flexDirection: 'column',
                 gap: 4,
-                width: '107px',
-                height: 30,
+                width: '130px',
+                height: '52px',
                 backgroundColor: '#f8f9fa', // Light background for card effect
                 borderRadius: 8, // Rounded corners
                 boxShadow: '0 4px 8px rgba(0, 0, 0, 0.1)', // Subtle shadow for depth
@@ -159,7 +173,8 @@ const AssignTeamMember: React.FC<AssignTeamMemberProps> = ({
                   padding: '6px 12px',
                   border: '2px solid transparent',
                   justifyContent: 'start',
-                  width: 100,
+                  width: 102,
+                  height: 24,
                   alignItems: 'center',
                   ...(assigned
                     ? {
@@ -198,8 +213,8 @@ const AssignTeamMember: React.FC<AssignTeamMemberProps> = ({
                 display: 'flex',
                 flexDirection: 'column',
                 gap: 4,
-                width: '107px',
-                height: 30,
+                width: '130px',
+                height: 52,
                 backgroundColor: '#f8f9fa', // Light background for card effect
                 borderRadius: 8, // Rounded corners
                 boxShadow: '0 4px 8px rgba(0, 0, 0, 0.1)', // Subtle shadow for depth
@@ -220,15 +235,16 @@ const AssignTeamMember: React.FC<AssignTeamMemberProps> = ({
                   paddingLeft: 46,
                   padding: '0px 4px',
                 }}
-                onClick={() =>
+                onClick={() => {
                   assignMemberToChannel(
                     eachItemRes?.inviteId,
                     eachItemRes?.employeeName
-                  )
-                }
+                  );
+                  setAssigned(false);
+                }}
               >
                 <img
-                  src={SHARED_SVGS.RightBlack}
+                  src={SHARED_SVGS.CheckBoxBlack}
                   className="customer-drawer-cfa-division-section-check-box"
                   alt=""
                 />
