@@ -18,6 +18,9 @@ import {
   getAppliedFilters,
   ListInputItemOptions,
   StringInputItemOptions,
+  MultiToastType,
+  updateActionToastData,
+  actionToastContent,
 } from '@zonofi/seller-rtk-store';
 import { useCallback, useEffect, useState } from 'react';
 import { debounce, remove } from 'lodash';
@@ -175,6 +178,18 @@ export const useProductsList = (props: ProductsListProps) => {
 
   useEffect(() => {
     if (removeProductFromCampaignResponse?.isSuccess) {
+      const actionToastContentData = actionToastContent({
+        actionPerformed: 'deleted',
+        entity: 'products',
+      });
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: actionToastContentData.title,
+          description: actionToastContentData.description,
+          type: MultiToastType.SUCCESS,
+        })
+      );
       getProductList();
     }
   }, [removeProductFromCampaignResponse]);
