@@ -1,7 +1,6 @@
 import {
   dispatch,
   getFiltersActive,
-  getSelectedPrincipalAccount,
   updateFiltersActive,
   updateTopHeaderHeight,
   useAppSelector,

@@ -1,12 +1,12 @@
 import React, { useEffect, useRef } from 'react';
 import { ColorValue, ScrollView, TouchableOpacity, View } from 'react-native';
 import { SVGS } from '../assets';
-import { colors, globalStyles } from '../styles';
-import { getFormattedName } from '../helpers';
 import { ACTUAL_WIDTH } from '../constants';
+import { getFormattedName } from '../helpers';
 import { titleTruncate } from '@zonofi/common';
-import { AnimatedSearchBar, Divider, Text } from '../common';
+import { colors, globalStyles } from '../styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { AnimatedSearchBar, Divider, Text, Toast } from '../common';
 
 interface HeaderWithStepsProps {
   onCrossPress?: (() => void) | false;
@@ -267,6 +267,7 @@ export const HeaderWithSteps: React.FC<HeaderWithStepsProps> = ({
           );
         })}
       </ScrollView>
+      <Toast />
       <Divider
         style={[{ backgroundColor: colors['lightTheme'].grey50Opacity }]}
       />

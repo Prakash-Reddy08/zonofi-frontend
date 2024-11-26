@@ -26,7 +26,6 @@ export const transformNewProductVariants = (
       productVariantPrice:
         Number(variant.productVariantPrices[0]?.price) / 100 || 0,
       price: Number(variant?.price) / 100 || 0,
-      priceWithTax: variant.priceWithTax || 0,
       expiryBeforeAfter:
         variant.productVariantAttribute?.bestBeforeOrAfter || '',
       expiryPeriod: variant.productVariantAttribute?.bestAfter || '',
