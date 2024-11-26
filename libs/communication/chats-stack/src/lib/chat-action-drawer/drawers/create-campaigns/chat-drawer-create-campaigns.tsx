@@ -1341,6 +1341,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
                     currentChannel?.type !== 'T'
                   ) {
                     setSendNow(true);
+                    fetchCreateCampaign(true, 'update');
                     sendCampaigns();
                   } else if (
                     !currentChannel?.isLockedCustomer &&
