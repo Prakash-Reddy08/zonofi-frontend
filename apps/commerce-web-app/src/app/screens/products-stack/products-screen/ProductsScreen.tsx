@@ -231,6 +231,8 @@ export const ProductsScreen: React.FC = () => {
     }
   }, [showImage]);
 
+  
+
   const isLoading = useMemo(() => {
     return (
       productsResponse?.isUninitialized ||
@@ -244,6 +246,16 @@ export const ProductsScreen: React.FC = () => {
     getConfigAPIResponse,
     getConfigAPIResponse,
   ]);
+
+  console.log(
+    'isLoading: ',
+    isLoading,
+    productsResponse?.isLoading,
+    productSearchResponse?.isLoading,
+    // productDetailsAPIResponse?.isLoading,
+    getConfigAPIResponse?.isFetching,
+    getConfigAPIResponse?.isLoading
+  );
 
   const onSelectPage = (pageSize: number) => {
     dispatch(updatePaginationKey(pageSize));
@@ -1228,12 +1240,15 @@ export const ProductsScreen: React.FC = () => {
   };
 
   useEffect(() => {
+    console.log('config API is being called');
     getConfigAPI({
       workspaceId: workspaceId,
       module: ConfigModule.CATALOGUE,
       rollback: false,
     });
   }, []);
+
+
 
   return (
     <>

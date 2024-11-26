@@ -26,9 +26,11 @@ export const configSlice = createSlice({
       configApi.endpoints.getConfigDetails.matchFulfilled,
       (state, action) => {
         if (action.meta.arg.originalArgs?.module === 'Catalogue') {
+          const catalogueView =
+            action?.payload?.config?.catalogueView ?? CatalogueView.ListView;
           const updatedAction = {
             ...action,
-            payload: action.payload.config.catalogueView!,
+            payload: catalogueView,
           };
           configSlice.caseReducers.updateCatalogConfig(state, updatedAction);
         }
