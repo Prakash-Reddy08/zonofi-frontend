@@ -314,3 +314,12 @@ export interface CampaignFunnelDataState {
   customerCount: number;
   funnelMetrics: FunnelMetrics[];
 }
+
+export interface AddProductGroupModalRef {
+  onOpenAddProductModal: () => void;
+  onOpenCategoryModal: () => void;
+  onOpenCfaSelectionModal: () => void;
+  onOpenDivisionSelectModal: () => void;
+  onOpenImageActionModal: () => void;
+  onOpenCropImageModal: () => void;
+}
