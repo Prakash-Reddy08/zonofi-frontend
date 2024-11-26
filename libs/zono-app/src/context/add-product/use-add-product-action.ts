@@ -13,9 +13,9 @@ import {
 import React from 'react';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import { v4 as uuidv4 } from 'uuid';
-import { Encoding, ZONOAPPROUTES } from '../constants';
-import { UploadFileToBotApi } from '../helpers';
-import { ProductAssetSubTypeEnum } from '../types';
+import { Encoding, ZONOAPPROUTES } from '../../constants';
+import { UploadFileToBotApi } from '../../helpers';
+import { ProductAssetSubTypeEnum } from '../../types';
 import {
   AddProduct,
   AddProductCategory,
@@ -270,7 +270,6 @@ export const useAddProductAction = () => {
           responseStatus: 'Success!',
         })
       );
-      resetFormData();
       setTimeout(() => {
         setIsLoading(false);
         resetFormData();

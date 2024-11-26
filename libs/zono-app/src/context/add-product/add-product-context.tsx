@@ -1,5 +1,5 @@
 import React, { Dispatch, ReactNode, SetStateAction } from 'react';
-import { UploadFile } from '../types';
+import { UploadFile } from '../../types';
 import { useNavigation } from '@react-navigation/native';
 import {
   dispatch,
