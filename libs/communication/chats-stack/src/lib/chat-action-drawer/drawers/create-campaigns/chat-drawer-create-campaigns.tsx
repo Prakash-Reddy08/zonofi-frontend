@@ -235,7 +235,6 @@ export const ChatDrawerForCreateCampaign: React.FC<
     };
   }, [actionDrawer]);
 
-  console.log('selectedCampaignId', selectedCampaignId);
 
   useEffect(() => {
     if (campaignByIdResponse?.data?.data && campaignByIdResponse?.isSuccess) {
@@ -277,6 +276,20 @@ export const ChatDrawerForCreateCampaign: React.FC<
         });
     }
   }, [campaignByIdResponse]);
+
+
+  useEffect(() => {
+    if (publishCampaignAPIResponse?.isSuccess ) {
+      setActiveScreen(ActiveCampaignView.Campaign_List_View);
+      setToastMsg({
+        toast: true,
+        toastType: ToastType.SUCCESS,
+        msg: `${campaignName} Sent Successfully to ${currentChannel?.customerName}`,
+        title: ToastType.SUCCESS,
+      });
+    }
+    // 
+  },[publishCampaignAPIResponse])
 
   useEffect(() => {
     if (imgRef.current && cropperRef.current && fileUploaded) {
@@ -372,10 +385,11 @@ export const ChatDrawerForCreateCampaign: React.FC<
 
     if (sendNow) {
       formData.append('customerIds[]', currentChannel?.customerId || '');
-    }
 
-    //@ts-ignore
+    }
+     //@ts-ignore
     formData.append('sendNow', sendNow);
+
     if (type === 'update') {
       formData.append('id', selectedCampaignId || '');
     }
@@ -501,10 +515,10 @@ export const ChatDrawerForCreateCampaign: React.FC<
     if (currentChannel?.channelType === 'T') {
       sendChannelCampaign(sendChannelCampaignPayload);
     } else {
-      // sendCampaign({
-      //   body: formData,
-      //   sellerWorkspaceId: selectedPrincipal?.sellerId || workspaceId,
-      // });
+      sendCampaign({
+        body: formData,
+        sellerWorkspaceId: selectedPrincipal?.sellerId || workspaceId,
+      });
       publishCampaignAPI({
         workspaceId,
         sellerWorkspaceId: selectedPrincipal?.sellerId || workspaceId,
@@ -515,7 +529,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
       });
     }
 
-    setActiveScreen(ActiveCampaignView.Campaign_List_View);
+
   };
 
   useEffect(() => {
@@ -530,7 +544,10 @@ export const ChatDrawerForCreateCampaign: React.FC<
           : 'Campaign Created Successfully',
         title: ToastType.SUCCESS,
       });
-      setActiveScreen(ActiveCampaignView.Campaign_List_View);
+      if (selectedCampaignId === undefined) {
+        setActiveScreen(ActiveCampaignView.Campaign_List_View);
+      }
+ 
 
       if (selectedCampaignId) {
         fetchCampaignById({
@@ -539,34 +556,34 @@ export const ChatDrawerForCreateCampaign: React.FC<
           campaignId: selectedCampaignId,
           includeProducts: true,
         })
-          ?.unwrap()
-          ?.then((res1) => {
-            fetchCampaignProductsByIdAPI({
-              workspaceId,
-              params: {
-                campaignId: selectedCampaignId,
-                includeProducts: true,
-                sellerWorkspaceId: workspaceId,
-                customerId: currentChannel?.customerId,
-              },
-            })
-              ?.unwrap()
-              ?.then((res) => {
-                fetchSendCampaign({
-                  id: selectedCampaignId,
-                  source: res1?.data?.source,
-                  name: campaignName,
-                  description: campaignDescription,
-                  productVariants: res?.data?.productVariants?.map((i) => {
-                    return {
-                      name: i?.productVariants?.[0]?.name,
-                      minOrderQty: i?.productVariants?.[0]?.minOrderQty,
-                      price: i?.productVariants?.[0]?.price,
-                    };
-                  }),
-                });
-              });
-          });
+          // ?.unwrap()
+          // ?.then((res1) => {
+          //   fetchCampaignProductsByIdAPI({
+          //     workspaceId,
+          //     params: {
+          //       campaignId: selectedCampaignId,
+          //       includeProducts: true,
+          //       sellerWorkspaceId: workspaceId,
+          //       customerId: currentChannel?.customerId,
+          //     },
+          //   })
+          //     // ?.unwrap()
+          //     // ?.then((res) => {
+          //     //   fetchSendCampaign({
+          //     //     id: selectedCampaignId,
+          //     //     source: res1?.data?.source,
+          //     //     name: campaignName,
+          //     //     description: campaignDescription,
+          //     //     productVariants: res?.data?.productVariants?.map((i) => {
+          //     //       return {
+          //     //         name: i?.productVariants?.[0]?.name,
+          //     //         minOrderQty: i?.productVariants?.[0]?.minOrderQty,
+          //     //         price: i?.productVariants?.[0]?.price,
+          //     //       };
+          //     //     }),
+          //     //   });
+          //     // });
+          // });
       }
     } else if (createCampaignResponse?.isError) {
       setToastMsg({
@@ -578,7 +595,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
           'Somthing Went Wrong',
         title: ToastType.ERROR,
       });
-      setActiveScreen(ActiveCampaignView.CREATE_CAMPAIGN_VIEW);
+      // setActiveScreen(ActiveCampaignView.CREATE_CAMPAIGN_VIEW);
     }
     if (toastMsg) {
       setTimeout(() => {
