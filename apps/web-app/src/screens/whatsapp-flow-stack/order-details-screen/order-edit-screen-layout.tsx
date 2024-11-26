@@ -9,18 +9,8 @@ import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { AddMoreProductsDrawer } from './add-more-drawer';
 
-interface ProductsList extends ProductVariant {
-  updatingQty?: boolean;
-}
-
-type ProductsData = {
-  searchKey: string;
-  products: ProductsList[];
-  setSearchKey: (val: string) => void;
-};
 type Props = {
   orderData: OrderData;
-  productsData: ProductsData;
   onIncrement: (id: any) => void;
   onDecrement: (id: any) => void;
   onConfirm: () => void;
@@ -38,7 +28,6 @@ type Props = {
 
 const OrderEditScreenLayout: React.FC<Props> = ({
   orderData,
-  productsData,
   handleAddProductFromSearch,
   handleReplaceProductFromSearch,
   onChangeQuantity,
@@ -75,10 +64,7 @@ const OrderEditScreenLayout: React.FC<Props> = ({
   // Drawer Find Product end
 
   const showAddMore = useMemo(() => {
-    if (
-      fromScreen &&
-      (fromScreen === 'campaign' || fromScreen === 'price-list')
-    ) {
+    if (fromScreen && fromScreen === 'price-list') {
       return false;
     }
     return true;
@@ -112,15 +98,6 @@ const OrderEditScreenLayout: React.FC<Props> = ({
     });
     setQuantityMap({ ...quantityMapData });
   }, [orderData]);
-
-  const memoizedProductsData = useMemo(
-    () => ({
-      searchKey: productsData.searchKey,
-      products: productsData.products,
-      setSearchKey: productsData.setSearchKey,
-    }),
-    [productsData.searchKey, productsData.products]
-  );
 
   return (
     <div
@@ -607,7 +584,6 @@ const OrderEditScreenLayout: React.FC<Props> = ({
             open={open}
             toggleDrawer={toggleDrawer}
             isSearchDrawer={isSearchDrawer}
-            productsData={memoizedProductsData}
             orderData={orderData}
             handleAddProductFromSearch={handleAddProductFromSearch}
             handleReplaceProductFromSearch={handleReplaceProductFromSearch}

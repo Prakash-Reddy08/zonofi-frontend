@@ -33,10 +33,10 @@ export const AppNavigator = () => {
           <Route path=":inviteId" element={<InviteLoadingScreen />} />
         </Route>
         <Route path={WEBROUTES.OPPS} element={<Opps />} />
+        <Route path={WEBROUTES.FACEBOOK} element={<FacebookScreen />}>
+          <Route path=":id" element={<FacebookScreen />} />
+        </Route>
         <Route element={<RequireGuestAuth />}>
-          <Route path={WEBROUTES.FACEBOOK} element={<FacebookScreen />}>
-            <Route path=":id" element={<FacebookScreen />} />
-          </Route>
           <Route
             path={WEBROUTES.ORDER_SUCCESSFULL}
             element={<OrderSuccessfull />}

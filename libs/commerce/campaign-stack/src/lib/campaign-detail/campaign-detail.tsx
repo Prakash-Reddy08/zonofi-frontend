@@ -5,7 +5,15 @@ import { CampaignInformation } from './views/campaign-details-info';
 
 import { useCampaignDetail } from './hooks/useCampaignDetail';
 import { CreateCampaignDrawer } from '../create-campaigns-drawer/CreateCampaignsDrawer';
-import { CampaignActionType, PublishStatus } from '@zonofi/seller-rtk-store';
+import {
+  CampaignActionType,
+  PublishStatus,
+  useAppSelector,
+  getActionToastData,
+  dispatch,
+  updateActionToastDataVisibility,
+  MultiToastType,
+} from '@zonofi/seller-rtk-store';
 import { CampaignAnalytics } from './section/campaign-analytics';
 import { CampaignCustomers } from './section/campaign-customers';
 import { CampaignProducts } from './section/campaign-products';
@@ -20,6 +28,7 @@ import {
   WarningModal,
 } from '@zonofi/shared';
 import { DualButton, GetString } from '@zonofi/zo-components';
+import { MultiToast } from '@zonofi/seller-design-system';
 
 export const CampaignDetail = () => {
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -40,7 +49,9 @@ export const CampaignDetail = () => {
     setSelectedTab,
     tabs,
     recentAddedCustomerIds,
+    recentAddedProductIds,
     setRecentAddedCustomerIds,
+    setRecentAddedProductIds,
     onClickPublish,
     successModal,
     setSuccessModal,
@@ -57,19 +68,13 @@ export const CampaignDetail = () => {
   });
 
   React.useEffect(() => {
-    if (
-      customersData?.isSuccess ||
-      productsdata?.isSuccess
-    ) {
+    if (customersData?.isSuccess || productsdata?.isSuccess) {
       setRemovalSuccess(true);
       setTimeout(() => {
         setRemovalSuccess(false);
       }, 3000);
     }
-  }, [
-    customersData?.isSuccess,
-    productsdata?.isSuccess
-  ]);
+  }, [customersData?.isSuccess, productsdata?.isSuccess]);
 
   const handleRefresh = () => {
     setIsRefreshing(true);
@@ -85,6 +90,8 @@ export const CampaignDetail = () => {
     }, 1500);
   };
 
+  const actionToastData = useAppSelector(getActionToastData);
+
   return (
     <div className="campaign-detail">
       <CampaignDetailHeader
@@ -99,6 +106,14 @@ export const CampaignDetail = () => {
           message={`${recentAddedCustomerIds?.length} new customers have been added to your campaign. Ready to publish the campaign to them?`}
           onClickAction={() => {
             onClickPublish(true, recentAddedCustomerIds);
+          }}
+        />
+      )}
+      {recentAddedProductIds?.length > 0 && (
+        <CampaignLatestInfoToast
+          message={`${recentAddedProductIds?.length} new products have been added to your campaign. Ready to publish the campaign to them?`}
+          onClickAction={() => {
+            onClickPublish(true, recentAddedProductIds);
           }}
         />
       )}
@@ -182,7 +197,7 @@ export const CampaignDetail = () => {
                   fontSize="14px"
                   fontStyle="regular"
                   style={{
-                    cursor: 'ponter'
+                    cursor: 'ponter',
                   }}
                 />
               </div>
@@ -302,6 +317,7 @@ export const CampaignDetail = () => {
         }}
         actionType={actionType}
         setRecentAddedCustomerIds={setRecentAddedCustomerIds}
+        setRecentAddedProductIds={setRecentAddedProductIds}
       />
       <WarningModal
         open={warningModal?.open}
@@ -320,6 +336,20 @@ export const CampaignDetail = () => {
           onPress: () => setWarningModal({ ...warningModal, open: false }),
         }}
       />
+      {actionToastData.visibility && (
+        <MultiToast
+          toastsInfoList={[
+            {
+              open: actionToastData.visibility,
+              onClose: () => dispatch(updateActionToastDataVisibility(false)),
+              toastType: MultiToastType.SUCCESS,
+              title: actionToastData.title,
+              description: actionToastData.description,
+              showButton: false,
+            },
+          ]}
+        />
+      )}
 
       <SuccessModal
         open={successModal}

@@ -43,7 +43,7 @@ export const ReportHeaderDateDropdown: React.FC = () => {
         (item) =>
           item?.dateTime?.startDate === startDate &&
           item?.dateTime?.endDate === endDate
-      )?.[0] || ReportsDateDefaultOptionsArray?.[5]
+      )?.[0] || ReportsDateDefaultOptionsArray?.[2]
     );
   };
 

@@ -60,13 +60,13 @@ export const baseQueryWithReAuth: BaseQueryFn<
 > = async (args, api, extraOptions) => {
   let result = await baseQuery(args, api, extraOptions);
 
-  if (result.error && result.error.status === 401) {
-    isGuestAuthenticated(store.getState())
-      ? await handleZonoMoneyGuestRegenerateToken(api, extraOptions)
-      : await handleAppsRegenerateToken(api, extraOptions, args);
+  // if (result.error && result.error.status === 401) {
+  //   isGuestAuthenticated(store.getState())
+  //     ? await handleZonoMoneyGuestRegenerateToken(api, extraOptions)
+  //     : await handleAppsRegenerateToken(api, extraOptions, args);
 
-    result = await baseQuery(args, api, extraOptions);
-  }
+  //   result = await baseQuery(args, api, extraOptions);
+  // }
 
   return result;
 };

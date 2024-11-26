@@ -13,6 +13,7 @@ import {
   Chip,
   Paper,
   Checkbox,
+  Box,
 } from '@mui/material';
 import {
   useLazyGetDivisionsQuery,
@@ -231,6 +232,17 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
     return () => clearTimeout(timer);
   }, [cfaSearchTerm, selectedPrincipal?.sellerId]);
 
+  const handleChipDelete = (cfaCode: string, event: React.MouseEvent) => {
+    event.preventDefault();
+    event.stopPropagation();
+    const updatedCfas =
+      formData.cfas?.filter((item) => item.cfaCode !== cfaCode) || [];
+    setFormData({
+      ...formData,
+      cfas: updatedCfas,
+    });
+  };
+
   return (
     <div className="other-details-container">
       <div className="product-form-header fixed">
@@ -442,39 +454,28 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                       });
                   }}
                   IconComponent={CustomDropdownIcon}
-                  renderValue={(selected) => {
-                    console.log(selected, 'selected cfa values');
-
-                    return (
-                      <div
-                        style={{
-                          display: 'flex',
-                          flexWrap: 'wrap',
-                          gap: '5px',
-                        }}
-                      >
-                        {formData.cfas?.map((cfa) => (
-                          <Chip
-                            key={cfa.id}
-                            label={cfa.supplierName}
-                            size="small"
-                            onDelete={(e) => {
-                              e.stopPropagation();
-                              setFormData({
-                                ...formData,
-                                cfas:
-                                  formData.cfas?.filter(
-                                    (item) => item.cfaCode !== cfa.cfaCode
-                                  ) || [],
-                              });
-                            }}
-                            onClick={(e) => e.stopPropagation()}
-                            style={{ margin: '2px' }}
-                          />
-                        ))}
-                      </div>
-                    );
-                  }}
+                  renderValue={(selected) => (
+                    <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: '5px' }}>
+                      {formData.cfas?.map((cfa) => (
+                        <Chip
+                          key={cfa.id}
+                          label={cfa.supplierName}
+                          size="small"
+                          onMouseDown={(e) => e.stopPropagation()}
+                          deleteIcon={
+                            <X
+                              size={16}
+                              onMouseDown={(e) =>
+                                handleChipDelete(cfa.cfaCode, e)
+                              }
+                            />
+                          }
+                          onDelete={() => {}} // Empty handler to show delete icon
+                          style={{ margin: '2px' }}
+                        />
+                      ))}
+                    </Box>
+                  )}
                   sx={{
                     ...commonSelectStyles,
                     height: 'auto',
