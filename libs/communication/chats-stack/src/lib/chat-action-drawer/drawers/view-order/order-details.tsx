@@ -386,7 +386,7 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
   const showCancelOrderBtn = useMemo(() => {
     if (loggedInUser === 'distributor') {
       if (
-        // response?.data?.userType !== 'C' &&
+        data?.userType !== 'C' &&
         data?.status?.toLowerCase()?.includes('submitted')
       ) {
         return true;
@@ -399,7 +399,7 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
     }
 
     return false;
-  }, [loggedInUser, data?.status]);
+  }, [loggedInUser, data?.status, data?.userType]);
 
   const showApproveOrderBtn = useMemo(() => {
     if (
