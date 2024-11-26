@@ -27,6 +27,7 @@ interface CreateCampaignDrawerProps {
   onClose: () => void;
   actionType: CampaignActionType;
   setRecentAddedCustomerIds?: (ids: string[]) => void;
+  setRecentAddedProductIds?: (ids: string[]) => void;
 }
 export interface CampaignDataProps {
   campaignName: string;
@@ -50,6 +51,7 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
   onClose,
   actionType,
   setRecentAddedCustomerIds,
+  setRecentAddedProductIds,
 }) => {
   const {
     currentStep,
@@ -84,6 +86,7 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
     actionType,
     open,
     setRecentAddedCustomerIds,
+    setRecentAddedProductIds,
   });
 
   return (

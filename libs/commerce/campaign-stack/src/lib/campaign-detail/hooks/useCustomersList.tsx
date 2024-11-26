@@ -17,6 +17,9 @@ import {
   getAppliedFilters,
   getSelectedFilterIds,
   CampaignMessageEnum,
+  MultiToastType,
+  updateActionToastData,
+  actionToastContent,
 } from '@zonofi/seller-rtk-store';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { debounce, isError } from 'lodash';
@@ -181,7 +184,20 @@ export const useCustomersList = (props: CustomersListProps) => {
 
   useEffect(() => {
     if (removeCustomerFromCampaignResponse?.isSuccess) {
-      getCustomerList();
+       const actionToastContentData = actionToastContent({
+         actionPerformed: 'deleted',
+         entity: 'customers',
+       });
+       dispatch(
+         updateActionToastData({
+           visibility: true,
+           title: actionToastContentData.title,
+           description: actionToastContentData.description,
+           type: MultiToastType.SUCCESS,
+         })
+       );
+       getCustomerList();
+
     }
   }, [removeCustomerFromCampaignResponse]);
 

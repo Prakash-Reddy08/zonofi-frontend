@@ -7,6 +7,12 @@ import {
   useLazyGetCampaignDetailsQuery,
   useLazyGetCampaignCustomersQuery,
   useGetCampaignProductsMutation,
+  showToast,
+  dispatch,
+  ErrorVariants,
+  actionToastContent,
+  updateActionToastData,
+  MultiToastType,
 } from '@zonofi/seller-rtk-store';
 import React, { useEffect, useState } from 'react';
 import { CampaignDataProps } from '../CreateCampaignsDrawer';
@@ -21,6 +27,7 @@ interface CreareCampaignProps {
   onClose: () => void;
   open: boolean;
   setRecentAddedCustomerIds?: (ids: string[]) => void;
+  setRecentAddedProductIds?: (ids: string[]) => void;
 }
 
 export interface fileData {
@@ -46,7 +53,13 @@ const campaignInitialState: CampaignDataProps = {
 };
 
 export const useCreateCampaign = (props: CreareCampaignProps) => {
-  const { onClose, actionType, open, setRecentAddedCustomerIds } = props;
+  const {
+    onClose,
+    actionType,
+    open,
+    setRecentAddedCustomerIds,
+    setRecentAddedProductIds,
+  } = props;
   const workspace = useAppSelector(getWorkspace);
   const [currentStep, setCurrentStep] = useState<string>();
   const [createCampaign, createCampaignResponse] = useCreateCampaignMutation();
@@ -120,7 +133,6 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
     setUploadedFileDetails(undefined);
     setFileUploaded(false);
   };
-
 
   const ALLOWED_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
@@ -283,7 +295,55 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
         setRecentAddedCustomerIds &&
           setRecentAddedCustomerIds(campaignData?.customersIds ?? []);
       }
-      setSuccessModal(true);
+      if (actionType === CampaignActionType.PRODUCT_EDIT) {
+        setRecentAddedProductIds &&
+          setRecentAddedProductIds(campaignData?.productsIds ?? []);
+     }
+      if (actionType === CampaignActionType.CREATE_CAMPAIGN) {
+        setSuccessModal(true);
+      }
+      if (actionType === CampaignActionType.CAMPAIGN_EDIT) {
+        const actionToastContentData = actionToastContent({
+          actionPerformed: 'edited',
+          entity: 'campaign',
+        });
+        dispatch(
+          updateActionToastData({
+            visibility: true,
+            title: actionToastContentData.title,
+            description: actionToastContentData.description,
+            type: MultiToastType.SUCCESS,
+          })
+        );
+      }
+      if (actionType === CampaignActionType.CUSTOMER_EDIT) {
+        const actionToastContentData = actionToastContent({
+          actionPerformed: 'updated',
+          entity: 'customers',
+        });
+        dispatch(
+          updateActionToastData({
+            visibility: true,
+            title: actionToastContentData.title,
+            description: actionToastContentData.description,
+            type: MultiToastType.SUCCESS,
+          })
+        );
+      }
+      if (actionType === CampaignActionType.PRODUCT_EDIT) {
+        const actionToastContentData = actionToastContent({
+          actionPerformed: 'updated',
+          entity: 'products',
+        });
+        dispatch(
+          updateActionToastData({
+            visibility: true,
+            title: actionToastContentData.title,
+            description: actionToastContentData.description,
+            type: MultiToastType.SUCCESS,
+          })
+        );
+      }
     }
   }, [createCampaignResponse]);
 
