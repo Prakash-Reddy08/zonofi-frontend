@@ -250,8 +250,12 @@ export const Mapping: React.FC<MappingProps> = ({ onMappingComplete }) => {
       }
       setError(false);
 
-      const columnMappingOptions = Object.values(columnMapping);
-      const combinedOptions = [...columnMappingOptions, ...fileColumnNames];
+      const columnMappingOptions =
+        columnMapping && Object.values(columnMapping);
+      const combinedOptions = [
+        ...columnMappingOptions,
+        ...[fileColumnNames ? fileColumnNames : []],
+      ];
 
       setOptions(
         combinedOptions.map((option, index) => ({
