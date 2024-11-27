@@ -230,7 +230,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
   const showCancelOrderBtn = useMemo(() => {
     if (loggedInUserType === 'distributor') {
       if (
-        // response?.data?.userType !== 'C' &&
+        response?.data?.userType !== 'C' &&
         response?.data?.orderState?.toLowerCase()?.includes('submitted')
       ) {
         return true;

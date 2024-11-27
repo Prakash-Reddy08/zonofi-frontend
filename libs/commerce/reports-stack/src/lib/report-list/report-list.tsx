@@ -341,7 +341,7 @@ export const ReportList: React.FC<ReportListProps> = ({
         [
           ReportType.CUSTOMER_PERFORMANCE_REPORT,
           ReportType.PRODUCT_PERFORMANCE_REPORT,
-          // ReportType.SALES_TEAM_CHECKINS_REPORT,
+          ReportType.SALES_TEAM_CHECKINS_REPORT,
           ReportType.SALES_LEADERBOARD_REPORT,
         ].includes(reportType) ? (
           <TexWithTruncate
@@ -381,30 +381,25 @@ export const ReportList: React.FC<ReportListProps> = ({
                 navigate(
                   `${
                     PRINCIPAL_COMMERCE_APP_ROUTES?.ORDER_REPORTS
-                  }?salesTeamMemberIds=${item?.salesTeamMemberId || item?.id}`
+                  }?salesmenIds=${item?.salesTeamMemberId || item?.id}`
                 );
                 dispatch(
                   updateAppliedFiltersByScreenAndValue({
                     screen: SiftScreenEnum?.ORDER_DETAILS_REPORT,
                     value: {
-                      salesTeamMemberIds: [item?.salesTeamMemberId || item?.id],
+                      salesmenIds: [item?.salesTeamMemberId || item?.id],
                     },
                   })
                 );
-              } else if (
-                reportType === ReportType.SALES_TEAM_CHECKINS_REPORT &&
-                (item?.salesTeamMemberId || item?.id)
-              ) {
+              } else if (reportType === ReportType.SALES_TEAM_CHECKINS_REPORT) {
                 navigate(
-                  `${
-                    PRINCIPAL_COMMERCE_APP_ROUTES?.ORDER_REPORTS
-                  }?salesTeamMemberIds=${item?.salesTeamMemberId || item?.id}`
+                  `${PRINCIPAL_COMMERCE_APP_ROUTES?.ORDER_REPORTS}?checkinIds=${item?.id}`
                 );
                 dispatch(
                   updateAppliedFiltersByScreenAndValue({
                     screen: SiftScreenEnum?.ORDER_DETAILS_REPORT,
                     value: {
-                      salesTeamMemberIds: [item?.salesTeamMemberId || item?.id],
+                      checkinIds: [item?.id],
                     },
                   })
                 );

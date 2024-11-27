@@ -8,6 +8,12 @@ export const chatActionViewCampaignsConfig: Record<
     name: 'Campaign Name',
     field: 'component',
   },
+  type: {
+    name: 'Type',
+  },
+  view: {
+     name: 'View'
+  },
   createdDate: {
     name: 'Created Date',
     alignment: 'flex-start',

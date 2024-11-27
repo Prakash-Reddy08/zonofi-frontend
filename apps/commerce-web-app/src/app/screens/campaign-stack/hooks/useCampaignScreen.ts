@@ -213,12 +213,6 @@ export const useCampaingScreen = () => {
       ListInputItemOptions.campaignCustomers
     )[0];
     const status = appliedSiftFilters?.campaignStatus;
-    const startDate = selectedDateFilters?.[0]
-      ? dateSelectionRange?.startDate
-      : moment().subtract(30, 'days').toDate();
-    const endDate = selectedDateFilters?.[0]
-      ? dateSelectionRange?.endDate
-      : moment().toDate();
 
     getCampaignList({
       sellerWorkspaceId: workspaceId,
@@ -229,12 +223,15 @@ export const useCampaingScreen = () => {
       params: {
         pageNo: pageNo,
         pageSize: pageSize,
-        ...(!isEmpty(selectedDateFilters)
-          ? {
-              startDate: moment(startDate).format().toString(),
-              endDate: moment(endDate).endOf('day').format().toString(),
-            }
-          : {}),
+
+        startDate: `${moment(
+          dateSelectionRange?.startDate,
+          'DD/MM/YYYY'
+        ).format('YYYY-MM-DD')} 00:00:00`,
+        endDate: `${moment(dateSelectionRange?.endDate, 'DD/MM/YYYY').format(
+          'YYYY-MM-DD'
+        )} 23:59:59`,
+
         ...(customerId ? { customerId } : {}),
       },
     });

@@ -780,6 +780,7 @@ export type SellerActionStackParamList = {
     id?: number;
     isForCurrentCustomer?: boolean;
   };
+  CampaignDetailsScreen: { id: string };
 };
 
 /**
