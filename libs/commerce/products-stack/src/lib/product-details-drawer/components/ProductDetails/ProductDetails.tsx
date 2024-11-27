@@ -14,7 +14,7 @@ import './ProductDetails.scss';
 
 interface ProductDetailsProps {
   onClose?: () => void;
-  selectedId?: number;
+  selectedId?: string;
   onOpenEditDrawer?: () => void;
   open?: boolean;
 }

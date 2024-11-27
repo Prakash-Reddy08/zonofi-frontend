@@ -4,6 +4,8 @@ import {
   CampaignDetailsResponse,
   CampaignDetailsV2Request,
   CampaignDetailsV2Response,
+  CampaignProductsRequest,
+  CampaignProductsResponse,
   CampaignsRequest,
 } from './campaign-model';
 
@@ -42,6 +44,19 @@ export const campaignApi = zonoApi.injectEndpoints({
         };
       },
     }),
+    getCampaignProducts: builder.mutation<
+      CampaignProductsResponse,
+      CampaignProductsRequest
+    >({
+      query({ workspaceId, sellerWorkspaceId, ...body }) {
+        return {
+          url: `/hub/commerce-v2/campaigns/products/${workspaceId}`,
+          method: 'POST',
+          params: { sellerWorkspaceId },
+          body: body,
+        };
+      },
+    }),
   }),
 });
 
@@ -49,4 +64,5 @@ export const {
   useLazyGetCampaignsQuery,
   useLazyGetCampaignDetailsQuery,
   useLazyGetCampaignDetailsV2Query,
+  useGetCampaignProductsMutation,
 } = campaignApi;

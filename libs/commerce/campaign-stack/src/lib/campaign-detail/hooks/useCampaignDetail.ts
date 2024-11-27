@@ -40,6 +40,9 @@ export const useCampaignDetail = ({
   const [recentAddedCustomerIds, setRecentAddedCustomerIds] = useState<
     string[]
   >([]);
+  const [recentAddedProductIds, setRecentAddedProductIds] = useState<string[]>(
+    []
+  );
   const [createCampaign, createCampaignResponse] = useCreateCampaignMutation();
   const [successModal, setSuccessModal] = useState(false);
   const [warningModal, setWarningModal] = useState({
@@ -81,8 +84,9 @@ export const useCampaignDetail = ({
   };
 
   useEffect(() => {
-    if (createCampaignResponse?.isSuccess || removalSuccess) {
+    if (createCampaignResponse?.isSuccess) {
       setRecentAddedCustomerIds([]);
+      setRecentAddedProductIds([]);
       setSuccessModal(true);
       getCampaignDetails();
     }
@@ -170,6 +174,8 @@ export const useCampaignDetail = ({
     tabs,
     recentAddedCustomerIds,
     setRecentAddedCustomerIds,
+    recentAddedProductIds,
+    setRecentAddedProductIds,
     onClickPublish,
     successModal,
     setSuccessModal,
