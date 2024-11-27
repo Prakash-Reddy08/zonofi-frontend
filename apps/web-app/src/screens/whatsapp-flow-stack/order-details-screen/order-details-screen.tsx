@@ -37,6 +37,7 @@ export const OrderDetailsScreen: React.FC = () => {
   const [searchParams] = useSearchParams();
 
   const fromScreen = searchParams?.get('from');
+  const campaignType = searchParams?.get('campaignType');
   const { orderId } = params;
   const inviteDetails = useAppSelector(getCustomerInvite);
   const { seller, inviteId } = inviteDetails;
@@ -250,6 +251,7 @@ export const OrderDetailsScreen: React.FC = () => {
             customerId: inviteId,
             includePromotionData: true,
             sellerWorkspaceId: seller?.workspaceId,
+            camapaignType: campaignType,
           },
         });
       } else {
@@ -292,6 +294,7 @@ export const OrderDetailsScreen: React.FC = () => {
             customerId: inviteId,
             includePromotionData: true,
             sellerWorkspaceId: seller?.workspaceId,
+            camapaignType: campaignType,
           },
         });
       } else {

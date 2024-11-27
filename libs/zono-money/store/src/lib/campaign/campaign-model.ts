@@ -21,7 +21,7 @@ export interface CampaignDetailsV2Request {
     campaignId: string;
     customerId?: string;
     sellerWorkspaceId: string;
-    includeProducts: boolean;
+    includeProducts?: boolean;
   };
 }
 
@@ -283,6 +283,7 @@ export interface CampaignProductsRequest {
   categoryCodes?: string[];
   pageNo?: number;
   pageSize?: number;
+  camapaignType?: string;
 }
 
 export interface CampaignProductsResponse {
