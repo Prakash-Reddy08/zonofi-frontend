@@ -86,6 +86,7 @@
       "@zonofi/communication-zoey-stack": [
         "libs/communication/zoey-stack/src/index.ts"
       ],
+      "@zonofi/functional-core": ["libs/functional-core/src/index.ts"],
       "@zonofi/seller-auth-stack": ["libs/seller/auth-stack/src/index.ts"],
       "@zonofi/seller-components": ["libs/seller/components/src/index.ts"],
       "@zonofi/seller-design-system": [
