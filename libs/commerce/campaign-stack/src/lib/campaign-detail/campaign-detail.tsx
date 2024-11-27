@@ -105,7 +105,7 @@ export const CampaignDetail = () => {
         <CampaignLatestInfoToast
           message={`${recentAddedCustomerIds?.length} new customers have been added to your campaign. Ready to publish the campaign to them?`}
           onClickAction={() => {
-            onClickPublish(true, recentAddedCustomerIds);
+            onClickPublish(false, recentAddedCustomerIds);
           }}
         />
       )}
@@ -113,7 +113,7 @@ export const CampaignDetail = () => {
         <CampaignLatestInfoToast
           message={`${recentAddedProductIds?.length} new products have been added to your campaign. Ready to publish the campaign to them?`}
           onClickAction={() => {
-            onClickPublish(true, recentAddedProductIds);
+            onClickPublish(true);
           }}
         />
       )}
@@ -282,7 +282,7 @@ export const CampaignDetail = () => {
                   ? {
                       text: 'Publish',
                       onClick: () => {
-                        onClickPublish(true, customersData?.selectedIds);
+                        onClickPublish(false, customersData?.selectedIds);
                       },
                       disabled: false,
                       backgroundColor: '#32A7E8',
