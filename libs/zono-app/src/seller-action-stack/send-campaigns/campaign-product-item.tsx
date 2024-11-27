@@ -104,6 +104,14 @@ export const CampaignProductItem: React.FC<CampaignProductItemProps> = ({
                   discount={Number(promo?.discount) || 0}
                 />
               ))}
+              {item?.promotions && item?.promotions?.length > 2 && (
+                <Text
+                  style={[
+                    globalStyles.ttHovesDemiBold12,
+                    { color: colors['lightTheme'].secondaryBlack },
+                  ]}
+                >{`+${Number(item?.promotions?.length) - 2}`}</Text>
+              )}
             </View>
           </View>
 
