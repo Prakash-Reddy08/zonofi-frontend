@@ -26,7 +26,7 @@ interface ProductEditFormProps {
 }
 interface InputItem {
   type: string;
-  key: keyof IAddProduct;
+  keyVal: keyof IAddProduct;
   label: string;
   multiline?: boolean;
   numberOfLines?: number;
@@ -59,13 +59,13 @@ export const ProductEditForm: React.FC<ProductEditFormProps> = ({
     () => [
       {
         type: 'text',
-        key: 'title',
+        keyVal: 'title',
         label: ' Product Title* ',
         validationRules: [valueRequired],
       },
       {
         type: 'text',
-        key: 'description',
+        keyVal: 'description',
         label: ' Description ',
         multiline: true,
         numberOfLines: 2,
@@ -74,7 +74,7 @@ export const ProductEditForm: React.FC<ProductEditFormProps> = ({
       },
       {
         type: 'text',
-        key: 'price',
+        keyVal: 'price',
         label: ' Selling Price* ',
         prefix: '₹',
         keyboardType: InputKeyboardType.NUMBER,
@@ -82,7 +82,7 @@ export const ProductEditForm: React.FC<ProductEditFormProps> = ({
       },
       {
         type: 'text',
-        key: 'sku',
+        keyVal: 'sku',
         label: ' SKU Code* ',
         maxLength: 12,
         validationRules: [valueRequired],
@@ -91,7 +91,7 @@ export const ProductEditForm: React.FC<ProductEditFormProps> = ({
       },
       {
         type: 'text',
-        key: 'category',
+        keyVal: 'category',
         label: ' Category* ',
         validationRules: [valueRequired],
       },
@@ -112,9 +112,10 @@ export const ProductEditForm: React.FC<ProductEditFormProps> = ({
         ]}
       >
         {inputs.map((inputProps) => {
-          if (inputProps.key === 'category') {
+          if (inputProps.keyVal === 'category') {
             return (
               <SelectInput
+                key={inputProps.keyVal}
                 onPress={onCategoryInputPress}
                 isEmpty={!product.category.length}
                 placeholderText=" Category* "
@@ -140,11 +141,14 @@ export const ProductEditForm: React.FC<ProductEditFormProps> = ({
 
           return (
             <AnimatedTextInput
+              key={inputProps.keyVal}
               value={
-                product?.[inputProps.key as keyof Omit<IAddProduct, 'category'>]
+                product?.[
+                  inputProps.keyVal as keyof Omit<IAddProduct, 'category'>
+                ]
               }
               onChangeText={(text) => {
-                onUpdateProductInfo(inputProps.key, text);
+                onUpdateProductInfo(inputProps.keyVal, text);
               }}
               labelText={globalStyles.ttHovesMedium14.fontFamily}
               bordercolor={colors['lightTheme'].textSecondary}

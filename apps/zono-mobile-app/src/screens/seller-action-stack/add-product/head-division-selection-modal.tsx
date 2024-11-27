@@ -73,9 +73,13 @@ export const HeadDivisionSelectionModal = React.forwardRef<
 
   const onSubmit = () => {
     console.log('selectedId => ', selectedDivisionId, selectedIds);
-    Promise.resolve(() => setSelectedDivisionId(selectedIds?.[0])).finally(() =>
-      onClose()
-    );
+    Promise.resolve()
+      .then(() => {
+        setSelectedDivisionId(selectedIds?.[0]);
+      })
+      .finally(() => {
+        onClose();
+      });
   };
 
   const renderTitle = (title: string) => {
@@ -149,6 +153,10 @@ export const HeadDivisionSelectionModal = React.forwardRef<
     }
   }, [searchKey, divisionList]);
 
+  React.useEffect(() => {
+    setSelectedIds([selectedDivisionId]);
+  }, [selectedDivisionId]);
+  
   return (
     <BottomSheetModalWrapper
       ref={ref}

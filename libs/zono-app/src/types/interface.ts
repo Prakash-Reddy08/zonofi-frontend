@@ -280,6 +280,7 @@ export interface UploadFile {
   path: string;
   size?: number;
   name?: string;
+  isNew?: boolean;
   file?: Blob;
 }
 

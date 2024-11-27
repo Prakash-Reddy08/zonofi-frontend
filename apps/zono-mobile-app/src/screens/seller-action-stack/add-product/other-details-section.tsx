@@ -45,7 +45,7 @@ export const OtherDetailsSection: React.FC<Props> = ({
       [
         {
           type: 'text',
-          key: 'division',
+          keyVal: 'division',
           label: 'Head Division (Division)',
           keyboardType: InputKeyboardType.NUMBER,
         },
@@ -53,13 +53,13 @@ export const OtherDetailsSection: React.FC<Props> = ({
       [
         {
           type: 'text',
-          key: 'minOrderQty',
+          keyVal: 'minOrderQty',
           label: 'Min Order Qty',
           keyboardType: InputKeyboardType.NUMBER,
         },
         {
           type: 'text',
-          key: 'maxOrderQty',
+          keyVal: 'maxOrderQty',
           label: 'Max Order Qty',
           keyboardType: InputKeyboardType.NUMBER,
         },
@@ -67,13 +67,13 @@ export const OtherDetailsSection: React.FC<Props> = ({
       [
         {
           type: 'text',
-          key: 'packSize',
+          keyVal: 'packSize',
           label: 'Pack Size',
           keyboardType: InputKeyboardType.NUMBER,
         },
         {
           type: 'text',
-          key: 'qtyMultiplier',
+          keyVal: 'qtyMultiplier',
           label: 'Qty Multiplier',
           keyboardType: InputKeyboardType.NUMBER,
         },
@@ -138,9 +138,10 @@ export const OtherDetailsSection: React.FC<Props> = ({
         {inputs.map((itemRow) => (
           <View style={[globalStyles.flexRow, globalStyles.gap16]}>
             {itemRow.map((inputProps) => {
-              if (inputProps.key === 'division') {
+              if (inputProps.keyVal === 'division') {
                 return (
                   <SelectInput
+                    key={inputProps.keyVal}
                     onPress={onSelectDivisionBtnPress}
                     placeholderText=" Head Division (Division) "
                     borderColor={colors['lightTheme'].textSecondary}
@@ -161,7 +162,7 @@ export const OtherDetailsSection: React.FC<Props> = ({
                         style={[
                           globalStyles.ttHovesMedium16,
                           {
-                            color: !params?.isForCurrentCustomer
+                            color: params?.isForCurrentCustomer
                               ? colors['lightTheme'].grey
                               : colors['lightTheme'].primaryTextBlack,
                           },
@@ -183,14 +184,15 @@ export const OtherDetailsSection: React.FC<Props> = ({
               }
               return (
                 <AnimatedTextInput
+                  key={inputProps.keyVal}
                   {...inputProps}
                   value={
                     product?.[
-                      inputProps.key as keyof Omit<IAddProduct, 'category'>
+                      inputProps.keyVal as keyof Omit<IAddProduct, 'category'>
                     ]
                   }
                   onChangeText={(text) => {
-                    onUpdateProductInfo(inputProps.key, text);
+                    onUpdateProductInfo(inputProps.keyVal, text);
                   }}
                   labelText={globalStyles.ttHovesMedium14.fontFamily}
                   bordercolor={colors['lightTheme'].textSecondary}
@@ -230,6 +232,7 @@ export const OtherDetailsSection: React.FC<Props> = ({
                 moq={item?.moq}
                 onDelete={onDeleteCfa}
                 onUpdateMOQ={onUpdateMOQ}
+                isDefault={!!item.isDefault}
                 containerStyle={[globalStyles.p16, globalStyles.borderRd12]}
                 item={item}
               />

@@ -1,5 +1,5 @@
 import { CameraRoll } from '@react-native-camera-roll/camera-roll';
-import { DocumentMimeTypes } from '@zonofi/seller-rtk-store';
+import { DocumentMimeTypes, useAppSelector } from '@zonofi/seller-rtk-store';
 import {
   AddProductGroupModalRef,
   AddProductScreenEnum,
@@ -8,13 +8,14 @@ import {
   globalStyles,
   ListShimmerLoader,
   Strings,
+  Text,
   TopHeader,
   UploadFile,
   useAddProductContext,
   useUpdateAddProductInfo,
 } from '@zonofi/zono-app';
 import React from 'react';
-import { BackHandler, ScrollView, View } from 'react-native';
+import { BackHandler, ScrollView, TouchableOpacity, View } from 'react-native';
 import { v4 as uuidv4 } from 'uuid';
 import { SellerActionStackNavProps } from '@zonofi/zono-app';
 import { AddProductGroupModal } from './add-product-group-modal';
@@ -26,6 +27,7 @@ import { ProductEditForm } from './product-edit-form';
 import { ProductPreviewSection } from './product-preview-section';
 import { PhotoProps } from './type';
 import { StatusBar } from 'react-native';
+import { ProductInfoTabBar } from './product-info-tab-bar';
 
 export const AddProductScreen: React.FC<
   SellerActionStackNavProps<'AddProductScreen'>
@@ -54,7 +56,6 @@ export const AddProductScreen: React.FC<
     () => !!route.params?.id,
     [route.params?.id]
   );
-
   const headerText = React.useMemo(() => {
     if (isProductDetails) {
       return isProductDetailLoading ||
@@ -80,7 +81,7 @@ export const AddProductScreen: React.FC<
     addProductGroupModalRef?.current?.onOpenCfaSelectionModal();
   }, []);
   const onSelectDivisionBtnPress = React.useCallback(() => {
-    addProductGroupModalRef?.current?.onOpenCfaSelectionModal();
+    addProductGroupModalRef?.current?.onOpenDivisionSelectModal();
   }, []);
   const onOpenImageActionModal = React.useCallback(() => {
     addProductGroupModalRef?.current?.onOpenImageActionModal();
@@ -182,6 +183,29 @@ export const AddProductScreen: React.FC<
     return () => backHandler.remove();
   }, [onPopScreen]);
 
+  const getProductDetailActions = () => {
+    return (
+      <View style={[globalStyles.flexRowAlFlexEnd]}>
+        <TouchableOpacity
+          onPress={() => {
+            onPushScreen(AddProductScreenEnum.PRODUCT_INFO);
+          }}
+        >
+          <Text
+            style={[
+              globalStyles.ttHovesMedium16,
+              {
+                color: colors['lightTheme'].brandiesBlue,
+              },
+            ]}
+          >
+            {Strings.EDIT}
+          </Text>
+        </TouchableOpacity>
+      </View>
+    );
+  };
+
   return (
     <View
       style={[
@@ -201,7 +225,17 @@ export const AddProductScreen: React.FC<
         onGoBack={isBackButtonEnable && onGoBack}
         truncateText={false}
         containerStyles={[globalStyles.borderSolidBottomWidth1]}
+        extraAction={
+          isProductDetails &&
+          currentScreen === AddProductScreenEnum.PREVIEW_SCREEN &&
+          getProductDetailActions()
+        }
       />
+      {(isProductDetails || !isProductDetailLoading) &&
+        currentScreen !== AddProductScreenEnum.OTHER_DETAILS &&
+        currentScreen !== AddProductScreenEnum.PREVIEW_SCREEN && (
+          <ProductInfoTabBar />
+        )}
       {(!isProductDetails || !isProductDetailLoading) && (
         <View style={[globalStyles.flex1, globalStyles.flexColJcSpaceBetn]}>
           <ScrollView

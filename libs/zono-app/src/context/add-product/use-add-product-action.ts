@@ -1,9 +1,10 @@
-import { useNavigation, useRoute } from '@react-navigation/native';
+import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
 import { UploadToS3 } from '@zonofi/common';
 import {
   dispatch,
   ErrorVariants,
   getCurrentChannel,
+  getSelectedPrincipalAccount,
   getWorkspaceId,
   showToast,
   useAppSelector,
@@ -17,7 +18,6 @@ import { Encoding, Strings, ZONOAPPROUTES } from '../../constants';
 import { UploadFileToBotApi } from '../../helpers';
 import { ProductAssetSubTypeEnum } from '../../types';
 import {
-  IAddProduct,
   AddProductCategory,
   AddProductScreenEnum,
   useAddProductContext,
@@ -27,6 +27,8 @@ import {
   getMimeType,
   getValidateProductPayload,
 } from './helper';
+import { SellerActionStackParamList } from '../../navigation';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
 const defaultProductVariant = {
   name: '',
@@ -100,9 +102,17 @@ const defaultProductBody = {
 };
 
 export const useAddProductAction = () => {
-  const navigation = useNavigation();
-  const { params } = useRoute();
+  const navigation =
+    useNavigation<
+      NativeStackNavigationProp<SellerActionStackParamList, 'AddProductScreen'>
+    >();
+  const { params } =
+    useRoute<RouteProp<SellerActionStackParamList, 'AddProductScreen'>>();
+  const isProductDetail = React.useMemo(() => Boolean(params?.id), [params]);
+
   const workspaceId = useAppSelector(getWorkspaceId);
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+
   const channel = useAppSelector(getCurrentChannel);
   const { id: channelId, customerId, sellerWorkspaceId } = channel || {};
   const {
@@ -114,7 +124,14 @@ export const useAddProductAction = () => {
     setIsLoading,
     resetFormData,
     selectedCfaWithMOQ,
+    selectedDivisionId,
+    divisionList,
+    setIsRefetchProductDetail,
   } = useAddProductContext();
+  const imagesToUpload = images.filter((img) => img.isNew);
+  const selectedDivision = divisionList.find(
+    (item) => item.id === selectedDivisionId
+  );
   //api
   const [uploadDocument] = useUploadWorkspaceDocumentsMutation();
   const [createProduct, createProductResponse] =
@@ -173,9 +190,12 @@ export const useAddProductAction = () => {
     conversation: { id: uuidv4() },
     channelId: channelId,
     // channelId: '2620b203-b473-4ef2-8021-79da276f2d8c',
-    inviteId: customerId,
+    inviteId: customerId || selectedPrincipal?.inviteId,
     // inviteId: '69e93da3-8d58-40b8-a740-f864c0d8764e',
-    workspaceId: sellerWorkspaceId,
+    workspaceId:
+      sellerWorkspaceId ||
+      selectedPrincipal?.principalWorkspaceId ||
+      workspaceId,
     // workspaceId: '6f3c81f1-13a3-4e0f-bfde-a2b71f2636bf',
     text: 'productImage',
     isParse: true,
@@ -202,7 +222,7 @@ export const useAddProductAction = () => {
   const uploadFilesToS3 = async () => {
     let errorOccured = false;
 
-    const uploadPromises = images.map(async (item, index) => {
+    const uploadPromises = imagesToUpload.map(async (item, index) => {
       const presignedUrlRes = await uploadDocument({
         workspaceId: sellerWorkspaceId || workspaceId,
         documentType: 'products',
@@ -278,15 +298,23 @@ export const useAddProductAction = () => {
       );
       setTimeout(() => {
         setIsLoading(false);
-        resetFormData();
-        navigation.navigate(ZONOAPPROUTES.PRICE_LIST_SCREEN);
+        if (isProductDetail) {
+          setIsRefetchProductDetail(true);
+        } else {
+          resetFormData();
+          navigation.navigate(ZONOAPPROUTES.PRICE_LIST_SCREEN);
+        }
       }, 2000);
     }
     if (createProductResponse.isError) {
       setTimeout(() => {
-        setIsLoading(false);
-        resetFormData();
-        navigation.navigate(ZONOAPPROUTES.PRICE_LIST_SCREEN);
+        if (isProductDetail) {
+          setIsLoading(false);
+        } else {
+          setIsLoading(false);
+          resetFormData();
+          navigation.navigate(ZONOAPPROUTES.PRICE_LIST_SCREEN);
+        }
       }, 2000);
       dispatch(
         showToast({
@@ -297,7 +325,7 @@ export const useAddProductAction = () => {
         })
       );
     }
-  }, [createProductResponse]);
+  }, [isProductDetail, createProductResponse]);
 
   const uploadScreenButtonPress = () => {
     if (!images.length) {
@@ -306,10 +334,11 @@ export const useAddProductAction = () => {
       ]);
       return;
     }
-    if (params?.id) {
+    if (isProductDetail) {
       // Todo
       // update product api with update image,
       // navigate to product details screen (aka preview screen)
+      addProductCreateHandle();
     } else {
       parseImage();
     }
@@ -321,10 +350,11 @@ export const useAddProductAction = () => {
     if (validationErrors.length) {
       showErrorToast(validationErrors);
     } else {
-      if (params?.id) {
+      if (isProductDetail) {
         // Todo
         // update product api with updated
         // navigation to products details screen (aka preview screen)
+        addProductCreateHandle();
       } else {
         onPushScreen(AddProductScreenEnum.PREVIEW_SCREEN);
       }
@@ -374,39 +404,50 @@ export const useAddProductAction = () => {
     defaultProductBody.categories = categoryPayload;
     defaultProductBody.divisionCFACodes = selectedCfaWithMOQ.map((item) => ({
       cfaCode: item?.cfaCode,
-      divisionCode: item?.divisionCode,
+      divisionCode: selectedDivision?.code || selectedDivision?.division?.code,
       minOrderQty: Number(item?.moq || 1),
       isActive: true,
     }));
-
-    uploadFilesToS3()
-      .then(() => {
-        console.log('s3 response');
-        createProduct({
-          workspaceId: sellerWorkspaceId || workspaceId || '',
-          // workspaceId: '6f3c81f1-13a3-4e0f-bfde-a2b71f2636bf',
-          body: {
-            ...defaultProductBody,
-            productVariants: [defaultProductVariant],
-          },
+    if (imagesToUpload.length) {
+      uploadFilesToS3()
+        .then(() => {
+          console.log('s3 response');
+          createProduct({
+            workspaceId: sellerWorkspaceId || workspaceId || '',
+            // workspaceId: '6f3c81f1-13a3-4e0f-bfde-a2b71f2636bf',
+            body: {
+              ...defaultProductBody,
+              productVariants: [defaultProductVariant],
+            },
+          });
+        })
+        .catch((e) => {
+          console.log('uploadFilesToS3 error  => ', e);
         });
-      })
-      .catch((e) => {
-        console.log('uploadFilesToS3 error  => ', e);
+    } else {
+      createProduct({
+        workspaceId: sellerWorkspaceId || workspaceId || '',
+        // workspaceId: '6f3c81f1-13a3-4e0f-bfde-a2b71f2636bf',
+        body: {
+          ...defaultProductBody,
+          productVariants: [defaultProductVariant],
+        },
       });
+    }
     return;
   };
 
   const previewScreenButtonPress = () => {
-    if (params?.id) {
+    if (isProductDetail) {
       // add to cart handler
+      addProductCreateHandle();
     } else {
       addProductCreateHandle();
     }
   };
 
   const otherDetailsScreenButtonPress = () => {
-    if (params?.id) {
+    if (isProductDetail) {
       onPushScreen(AddProductScreenEnum.PRODUCT_INFO);
     } else {
       onPushScreen(AddProductScreenEnum.PREVIEW_SCREEN);
@@ -434,19 +475,19 @@ export const useAddProductAction = () => {
   const getFooterButtonTitle = () => {
     switch (currentScreen) {
       case AddProductScreenEnum.UPLOAD_MEDIA:
-        if (params?.id) {
-          return 'Update Images';
+        if (isProductDetail) {
+          return 'Update Product';
         }
         return Strings.NEXT;
       case AddProductScreenEnum.PRODUCT_INFO:
-        if (params?.id) {
+        if (isProductDetail) {
           return 'Update Product';
         }
         return Strings.PREVIEW;
       case AddProductScreenEnum.OTHER_DETAILS:
         return Strings.PREVIEW;
       case AddProductScreenEnum.PREVIEW_SCREEN:
-        if (params?.id) {
+        if (isProductDetail) {
           return 'Handle Case Product Detail';
         }
         return Strings.ADD_PRODUCTS.slice(0, -1);

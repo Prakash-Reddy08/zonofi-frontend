@@ -142,7 +142,9 @@ export const PriceListSearchScreen: React.FC<
                 containerStyle={[globalStyles.alCentJcCenter]}
                 isShowButton={true}
                 onButtonPress={() => {
-                  navigation.navigate(ZONOAPPROUTES.ADD_PRODUCT_SCREEN);
+                  navigation.navigate(ZONOAPPROUTES.ADD_PRODUCT_SCREEN, {
+                    isForCurrentCustomer: true,
+                  });
                 }}
               />
             )}

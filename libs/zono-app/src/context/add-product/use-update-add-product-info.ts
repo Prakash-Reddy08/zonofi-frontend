@@ -95,7 +95,8 @@ export const useUpdateAddProductInfo = () => {
       if (params.isForCurrentCustomer) {
         fetchCustomerDetails({
           workspaceId: workspaceId,
-          inviteId: customerId || selectedPrincipal.inviteId || '',
+          inviteId: customerId || selectedPrincipal?.inviteId || '',
+          // inviteId: '69e93da3-8d58-40b8-a740-f864c0d8764e',
           includeInactive: true,
           includeCFA: true,
           isNoCache: true,
@@ -154,7 +155,9 @@ export const useUpdateAddProductInfo = () => {
         setProduct({
           title: product.name || product.shortName || '',
           description: product.shortDescription || '',
-          price: formatToIndianCurrency(product?.price?.toString() || ''),
+          price: formatToIndianCurrency(
+            (product?.price / 100).toString() || ''
+          ),
           category: modifiedCategoryPayload(rootCategoryPayload),
           sku: product.sku,
           packSize: product.packSize?.toString() || '',
@@ -195,7 +198,7 @@ export const useUpdateAddProductInfo = () => {
         divisionCode: firstcustomerCfa.divisions?.[0]?.code,
         divionsCount: firstcustomerCfa.divisions?.length,
         moq: '1',
-        default: true,
+        isDefault: true,
       };
 
       if (firstcustomerCfa) {
