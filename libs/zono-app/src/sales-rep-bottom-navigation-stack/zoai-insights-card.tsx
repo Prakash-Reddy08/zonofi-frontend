@@ -162,19 +162,23 @@ const ZoAiInsightsSkeletonCard = () => {
       ]}
     >
       {shimmerRows.map((_, index) => (
-        <View style={[globalStyles.flexRowJcSpaceBetn, globalStyles.mV10]}>
+        <View
+          key={index}
+          style={[globalStyles.flexRowJcSpaceBetn, globalStyles.mV10]}
+        >
           <ShimmerView
+            key={index}
             style={[
               globalStyles.height20,
               globalStyles.borderRd10,
-              { width: '45%' },
+              globalStyles.width45per,
             ]}
           />
           <ShimmerView
             style={[
               globalStyles.height20,
               globalStyles.borderRd10,
-              { width: '45%' },
+              globalStyles.width45per,
             ]}
           />
         </View>

@@ -188,6 +188,8 @@ export type ChatActionCreateOrderKey =
 
 export type ChatActionViewCampaignColumnKey =
   | 'campaignName'
+  | 'type'
+  | 'view'
   | 'createdDate'
   | 'products'
   | 'action';

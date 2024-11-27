@@ -1349,6 +1349,9 @@ export const globalStyles = StyleSheet.create({
   width49: {
     width: '49%',
   },
+  width45per: {
+    width: '45%',
+  },
   width100: {
     width: '100%',
   },

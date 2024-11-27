@@ -46,7 +46,7 @@ export const ProductDetailsDrawer = ({
       >
         <ProductDetails
           onOpenEditDrawer={onOpenEditDrawer}
-          selectedId={selectedSku}
+          selectedId={selectedId?.toString()}
           onClose={closeDrawer}
           open={open}
         />

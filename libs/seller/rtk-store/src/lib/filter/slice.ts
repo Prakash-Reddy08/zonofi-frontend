@@ -73,6 +73,10 @@ const initialState: FiltersState = {
       startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
       endDate: new Date(moment().format('YYYY-MM-DD')),
     },
+    [EpochScreenType.SEND_CAMPAIGN]: {
+      startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
+      endDate: new Date(moment().format('YYYY-MM-DD')),
+    },
     [EpochScreenType.SALES_TEAM_ACTIVITY]: {
       startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
       endDate: new Date(moment().format('YYYY-MM-DD')),

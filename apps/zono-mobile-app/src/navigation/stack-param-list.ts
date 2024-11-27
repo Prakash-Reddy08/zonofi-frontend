@@ -782,6 +782,7 @@ export type SellerActionStackParamList = {
     type: string;
   };
   AddProductScreen: undefined;
+  CampaignDetailsScreen: { id: string };
 };
 
 /**

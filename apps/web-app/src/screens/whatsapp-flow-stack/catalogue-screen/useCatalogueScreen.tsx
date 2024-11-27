@@ -301,6 +301,7 @@ export const useCatalogueScreen = () => {
   const getCampaignProducts = () => {
     getCampaignProductsAPI({
       campaignId,
+      customerId,
       sellerWorkspaceId: workspaceId,
       workspaceId: workspaceId,
       searchKey,
