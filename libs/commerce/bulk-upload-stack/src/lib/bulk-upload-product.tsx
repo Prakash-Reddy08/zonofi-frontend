@@ -367,10 +367,6 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
       workspaceId: selectedPrincipal?.sellerId,
     });
     listHeadDivisionAPI(selectedPrincipal.sellerId);
-    cfaSearchAPI({
-      workspaceId: selectedPrincipal.sellerId,
-      searchKey: '',
-    });
   }, []);
 
   useEffect(() => {
@@ -455,6 +451,8 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
       if (item?.productImages && isString(item?.productImages)) {
         productImages = item?.productImages?.split(',');
         productImages = productImages?.map((i: string) => i?.trim());
+      } else {
+        productImages = [];
       }
 
       const divisions = isObject(reformedItem?.divisionCode)
@@ -516,33 +514,21 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
 
       cfaArray?.forEach((cfa: any) => {
         console.log('myval: ', cfa);
-        cfaSearchAPIResponse?.currentData?.cfas?.find((i) => {
-          if (
-            i?.fulfillmentLocationCode?.toLowerCase() ===
-            cfa?.replace(/\s+/g, ' ').trim()?.toLowerCase()
-          ) {
-            cfas?.push(i);
-          }
-        });
+        cfaSearchAPI({
+          workspaceId: selectedPrincipal.sellerId,
+          searchKey: cfa,
+        })
+          ?.unwrap()
+          ?.then((res) => {
+            console.log('response: ', res);
+            let temp = res?.cfas?.find((i) => {
+              return i?.fulfillmentLocationCode === cfa;
+            });
+            if (temp) {
+              cfas?.push(temp);
+            }
+          });
       });
-
-      // const cfas = isArray(reformedItem?.cfa)
-      //   ? cfaSearchAPIResponse?.currentData?.cfas?.filter((cfa) => {
-      //       return reformedItem?.cfa
-      //         ?.map(
-      //           (i: any) =>
-      //             i?.cfaCode?.toLowerCase() ||
-      //             i?.fulfillmentLocationCode?.toLowerCase()
-      //         )
-      //         ?.includes(cfa?.fulfillmentLocationCode?.toLowerCase());
-      //     })
-      //   : cfaSearchAPIResponse?.currentData?.cfas?.filter((cfa) => {
-      //       return reformedItem?.cfa
-      //         ?.toLowerCase()
-      //         ?.replaceAll('"', '')
-      //         ?.split(',')
-      //         ?.includes(cfa?.fulfillmentLocationCode?.toLowerCase());
-      //     });
 
       const mfdDate = reformedItem?.manufacturingDate?.includes('-')
         ? dayjs(
@@ -636,6 +622,7 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
 
   const getRowCellDataMap = (data: ProductUpload[]) => {
     return data?.map((item) => {
+      console.log('item?.cfa: ', item?.cfa);
       return {
         productImages:
           item?.productImages?.length !== 0 ? (
