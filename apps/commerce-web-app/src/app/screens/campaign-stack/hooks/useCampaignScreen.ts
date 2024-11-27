@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
-import { useReactTableCell } from '@zonofi/seller-utilities';
+import {
+  useGetIsUserPermitted,
+  useReactTableCell,
+} from '@zonofi/seller-utilities';
 import { campaignConfig } from '../config/campaign';
 import { KebabMenuCampaignProps } from '@zonofi/zo-components';
 import { CFA_COMMERCE_APP_ROUTES, SHARED_SVGS } from '@zonofi/shared';
@@ -94,6 +97,10 @@ export const useCampaingScreen = () => {
     }
   };
 
+  const isUserPermittedToPublishCampaign = useGetIsUserPermitted([
+    'campaign_publish',
+  ]);
+
   useEffect(() => {
     if (publishCampaignResponse?.isSuccess) {
       navigate(`${CFA_COMMERCE_APP_ROUTES.CAMPAIGN_DETAILS}?id=${campaignId}`);
@@ -113,38 +120,18 @@ export const useCampaingScreen = () => {
 
   const kebabMenuOptions: KebabMenuCampaignProps = {
     options: [
-      // {
-      //   text: 'Edit',
-      //   onClick: (campaignId) => {
-      //     navigate(
-      //       `${CFA_COMMERCE_APP_ROUTES.CAMPAIGN_DETAILS}?id=${campaignId}`
-      //     );
-      //   },
-      //   icon: SHARED_SVGS.EditPencilIcon,
-      // },
-      {
-        text: 'Resend ',
-        onClick: (campaignId) => {
-          setCampaignId(campaignId);
-          onClickPublish(campaignId);
-        },
-        icon: SHARED_SVGS.CheckIcon,
-      },
-      // {
-      //   text: 'Copy Embedded Code',
-      //   onClick: () => {},
-      //   icon: SHARED_SVGS.Copy,
-      // },
-      // {
-      //   text: 'Clone',
-      //   onClick: () => {},
-      //   icon: SHARED_SVGS.CloneIcon,
-      // },
-      // {
-      //   text: 'Delete',
-      //   onClick: () => {},
-      //   icon: SHARED_SVGS.DeleteIcon,
-      // },
+      ...(isUserPermittedToPublishCampaign
+        ? [
+            {
+              text: 'Resend ',
+              onClick: (campaignId) => {
+                setCampaignId(campaignId);
+                onClickPublish(campaignId);
+              },
+              icon: SHARED_SVGS.CheckIcon,
+            },
+          ]
+        : []),
       {
         text: 'Share',
         onClick: (campaignId: string) => {
@@ -154,39 +141,19 @@ export const useCampaingScreen = () => {
       },
     ],
     optionsForNotPublished: [
-      // {
-      //   text: 'Edit',
-      //   onClick: (campaignId) => {
-      //     navigate(
-      //       `${CFA_COMMERCE_APP_ROUTES.CAMPAIGN_DETAILS}?id=${campaignId}`
-      //     );
-      //   },
-      //   icon: SHARED_SVGS.EditPencilIcon,
-      // },
-      {
-        text: 'Publish ',
-        onClick: (campaignId) => {
-          setCampaignId(campaignId);
-          onClickPublish(campaignId);
-        },
+      ...(isUserPermittedToPublishCampaign
+        ? [
+            {
+              text: 'Publish ',
+              onClick: (campaignId) => {
+                setCampaignId(campaignId);
+                onClickPublish(campaignId);
+              },
 
-        icon: SHARED_SVGS.CheckIcon,
-      },
-      // {
-      //   text: 'Copy Embedded Code',
-      //   onClick: () => {},
-      //   icon: SHARED_SVGS.Copy,
-      // },
-      // {
-      //   text: 'Clone',
-      //   onClick: () => {},
-      //   icon: SHARED_SVGS.CloneIcon,
-      // },
-      // {
-      //   text: 'Delete',
-      //   onClick: () => {},
-      //   icon: SHARED_SVGS.DeleteIcon,
-      // },
+              icon: SHARED_SVGS.CheckIcon,
+            },
+          ]
+        : []),
       {
         text: 'Share',
         onClick: (campaignId: string) => {
@@ -291,6 +258,10 @@ export const useCampaingScreen = () => {
     dispatch(clearAppliedFilter);
   }, []);
 
+  const isUserPermittedToCreateCampaign = useGetIsUserPermitted([
+    'campaign_write',
+  ]);
+
   return {
     columns,
     openDrawer,
@@ -306,5 +277,6 @@ export const useCampaingScreen = () => {
     setPageSize,
     setOpenDrawer,
     getColor,
+    isUserPermittedToCreateCampaign,
   };
 };

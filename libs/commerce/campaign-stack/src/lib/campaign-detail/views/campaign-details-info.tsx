@@ -9,6 +9,7 @@ import { GetString } from '@zonofi/zo-components';
 import { Skeleton } from '@mui/material';
 import moment from 'moment';
 import React from 'react';
+import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 
 interface CampaignInformationProps {
   campaginDetails: {
@@ -24,6 +25,9 @@ export const CampaignInformation: React.FC<CampaignInformationProps> = ({
   onCampaignEdit,
   isRefreshing,
 }) => {
+  const isUserPermittedToEditCampaign = useGetIsUserPermitted([
+    'campaign_write',
+  ]);
   return (
     <div className="campaign-detail-info">
       <div className="campaign-detail-info-desc">
@@ -177,7 +181,7 @@ export const CampaignInformation: React.FC<CampaignInformationProps> = ({
           />
         )}
       </div>
-      {!isRefreshing && (
+      {!isRefreshing && isUserPermittedToEditCampaign && (
         <div
           className="campaign-detail-info-edit"
           onClick={() => onCampaignEdit()}
