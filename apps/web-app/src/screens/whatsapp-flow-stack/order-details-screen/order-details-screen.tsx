@@ -31,10 +31,6 @@ import { LoadingSpinner } from '@zonofi/zono-money-design-system';
 import { OrderDetailsEmptyCart } from './order-details-empty-cart';
 import './order-details-screen.scss';
 
-interface ProductsList extends ProductVariant {
-  updatingQty?: boolean;
-}
-
 export const OrderDetailsScreen: React.FC = () => {
   const navigate = useNavigate();
   const params = useParams();
