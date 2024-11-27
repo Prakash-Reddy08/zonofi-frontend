@@ -19,6 +19,8 @@ interface ChatDetailsHeader {
   setActiveScreen?: React.Dispatch<React.SetStateAction<ActiveCampaignView>>;
   clearData?: () => void;
   onGoBack?: () => void;
+  title?: string;
+  subTitle?: string;
 }
 
 export const ChatDetailsHeader: React.FC<ChatDetailsHeader> = ({
@@ -26,6 +28,8 @@ export const ChatDetailsHeader: React.FC<ChatDetailsHeader> = ({
   setActiveScreen,
   clearData,
   onGoBack,
+  title,
+  subTitle,
 }) => {
   const { theme } = useContext(ThemeContext);
   const currentChannel = useAppSelector(getCurrentChannel);
@@ -36,34 +40,56 @@ export const ChatDetailsHeader: React.FC<ChatDetailsHeader> = ({
         className="header-content"
         style={{ ...globalStyles.displayFlex, ...globalStyles.flexRowAlCenter }}
       >
-        <div style={{ ...globalStyles.mR10, cursor: 'pointer' }} onClick={onGoBack}>
+        <div
+          style={{ ...globalStyles.mR10, cursor: 'pointer' }}
+          onClick={onGoBack}
+        >
           <img src={SHARED_SVGS.ArrowLeft} alt="" />
         </div>
         <div
           style={{ ...globalStyles.displayFlex, ...globalStyles.flexColumn }}
         >
-          <div className="title" style={theme.fontConfig.regular}>
-            Send Campaign to
-          </div>
-          {currentChannel?.channelName && (
-            <div className="customer">
-              <Avatar
-                size="mini"
-                title={currentChannel?.channelName}
-                id={currentChannel?.id}
-                variant={'user'}
-              />
-              <span
-                style={{
-                  ...theme.fontConfig.semiBold,
-                  color: theme.text.primary,
-                  marginLeft: -4,
-                }}
-                className="comms-font-size-regular"
-              >
-                {currentChannel?.channelName}
-              </span>
+          {title ? (
+            <div
+              style={{
+                ...theme.fontConfig.semiBold,
+                color: theme.text.primary,
+              }}
+              className="comms-font-size-regular"
+            >
+              {title}
             </div>
+          ) : (
+            <div className="title" style={theme.fontConfig.regular}>
+              Send Campaign to
+            </div>
+          )}
+
+          {subTitle ? (
+            <div className="title" style={theme.fontConfig.regular}>
+              {subTitle}
+            </div>
+          ) : (
+            currentChannel?.channelName && (
+              <div className="customer">
+                <Avatar
+                  size="mini"
+                  title={currentChannel?.channelName}
+                  id={currentChannel?.id}
+                  variant={'user'}
+                />
+                <span
+                  style={{
+                    ...theme.fontConfig.semiBold,
+                    color: theme.text.primary,
+                    marginLeft: -4,
+                  }}
+                  className="comms-font-size-regular"
+                >
+                  {currentChannel?.channelName}
+                </span>
+              </div>
+            )
           )}
         </div>
       </div>
