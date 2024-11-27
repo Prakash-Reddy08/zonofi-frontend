@@ -34,6 +34,9 @@ export const CampaignLatestInfoToast: React.FC<
           width: '71px',
           fontColor: '#1D1D22',
           height: '24px',
+          styles: {
+            marginLeft: 8
+          }
         }}
       />
     </div>
