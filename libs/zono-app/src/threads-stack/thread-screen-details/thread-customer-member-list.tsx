@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import {
   AddChannelMemberRequest,
   ChannelCustomer,
+  ChannelDetails,
   ChannelTeamMember,
   ErrorVariants,
   IssueRole,
@@ -92,7 +93,7 @@ export const ThreadCustomerMemberList: React.FC = () => {
   useEffect(() => {
     if (addChannelMembersResponse.isSuccess) {
       ref.current?.addmemberModalModalClose();
-      dispatch(updateAllSelectedMemberItem());
+      dispatch(updateAllSelectedMemberItem(''));
     }
   }, [addChannelMembersResponse]);
 
@@ -197,7 +198,7 @@ export const ThreadCustomerMemberList: React.FC = () => {
     try {
       const data = await fetchAddTeamMember({
         key: '',
-        channel: channelId,
+        channel: String(channelId),
         invite: inviteId ?? '',
       }).unwrap();
       if (!isEmpty(data)) {
@@ -242,7 +243,7 @@ export const ThreadCustomerMemberList: React.FC = () => {
 
   const OnAddMemberFromListPress = () => {
     const payload = {
-      channelId: channelId,
+      channelId: String(channelId),
       workspaceId: workSpaceId,
       userId: userId,
       customerIds: [],
@@ -290,7 +291,7 @@ export const ThreadCustomerMemberList: React.FC = () => {
 
   const ChangeMemberRole = (type: string) => {
     const payload = {
-      channelId: channelId,
+      channelId: String(channelId),
       workspaceId: workSpaceId,
       userId: userId,
       inviteId: inviteId,
@@ -308,7 +309,7 @@ export const ThreadCustomerMemberList: React.FC = () => {
         ...payload,
         members: [
           {
-            id: memberSelected?.inviteId,
+            id: String(memberSelected?.inviteId),
             role: role,
           },
         ],
@@ -317,7 +318,10 @@ export const ThreadCustomerMemberList: React.FC = () => {
       updatedPayload = {
         ...payload,
         members: [
-          { id: memberSelected?.inviteId, role: RemoveThreadAction.MEMBER },
+          {
+            id: String(memberSelected?.inviteId),
+            role: RemoveThreadAction.MEMBER,
+          },
         ],
       };
     }
@@ -329,13 +333,13 @@ export const ThreadCustomerMemberList: React.FC = () => {
     try {
       const { channels } = await getCommonThreadsApi({
         customerInviteId: hasValue(customerSelected)
-          ? null
+          ? undefined
           : customerSelected?.inviteId,
         sellerWorkspaceId: sellerWorkSpaceId || workSpaceId,
         userInviteId: String(inviteId),
         teamMemberInviteId: hasValue(memberSelected)
           ? memberSelected?.inviteId
-          : null,
+          : undefined,
       }).unwrap();
       ref.current?.customerMemberModalClose();
       ref.current?.addmemberModalModalClose();
@@ -359,7 +363,7 @@ export const ThreadCustomerMemberList: React.FC = () => {
 
   const HandleIssueThreadRole = (type: IssueRole, id: string) => {
     const payload = {
-      channelId: channelId,
+      channelId: String(channelId),
       workspaceId: workSpaceId,
       userId: userId,
       customerIds: [],
@@ -383,7 +387,7 @@ export const ThreadCustomerMemberList: React.FC = () => {
 
   const customerMemberActions = createBottomThreadOptions({
     loggedInUserType,
-    type: channelType,
+    type: String(channelType),
     channelRole: String(channelRole),
     memberSelected,
     customerSelected,
@@ -399,12 +403,14 @@ export const ThreadCustomerMemberList: React.FC = () => {
     //remove particular channel member
     if (hasValue(customerSelected) || hasValue(memberSelected)) {
       const payload = {
-        channelId: channelId,
+        channelId: String(channelId),
         workspaceId: workSpaceId,
         userId: userId,
-        memberIds: hasValue(memberSelected) ? [memberSelected?.inviteId] : [],
+        memberIds: hasValue(memberSelected)
+          ? [String(memberSelected?.inviteId)]
+          : [],
         customerIds: hasValue(customerSelected)
-          ? [customerSelected?.inviteId]
+          ? [String(customerSelected?.inviteId)]
           : [],
         inviteId: inviteId,
         employeeName: hasValue(customerSelected)
@@ -433,9 +439,9 @@ export const ThreadCustomerMemberList: React.FC = () => {
       } else {
         const payload = {
           workspaceId: workSpaceId,
-          channelId: channelId,
+          channelId: String(channelId),
           sellerWorkspaceId: sellerWorkSpaceId || sId || workSpaceId,
-          inviteId: inviteId,
+          inviteId: String(inviteId),
         };
         leaveChannel(payload);
       }
@@ -457,7 +463,7 @@ export const ThreadCustomerMemberList: React.FC = () => {
 
       <ThreadDetailsModalGroup
         ref={ref}
-        channel={channel}
+        channel={channel as ChannelDetails}
         //add member
         dataloading={loadingState.addMember}
         membersList={addMembersList}

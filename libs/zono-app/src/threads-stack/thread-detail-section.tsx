@@ -1,16 +1,16 @@
+import { useMemo } from 'react';
 import { StyleSheet, View, TouchableOpacity } from 'react-native';
-import { ThreadDetailItem, ThreadDetailItemProps } from './thread-detail-item';
+import { Text } from '../common';
+import { Strings } from '../constants';
+import Icon from 'react-native-easy-icon';
 import { Divider } from 'react-native-paper';
 import { colors, globalStyles } from '../styles';
-import { Strings } from '../constants';
-import { useMemo } from 'react';
-import { Text } from '../common';
-import Icon from 'react-native-easy-icon';
+import { ThreadDetailItem, ThreadDetailItemProps } from './thread-detail-item';
 
 export interface ThreadSectionProps {
   title?: string;
   items: ThreadDetailItemProps[];
-  showAll?: boolean | 'always';
+  showAll?: boolean | string;
   onShowAllToggle?: () => void;
   showRemainingText?: string;
 }
@@ -59,7 +59,11 @@ export const ThreadDetailSection = (props: ThreadSectionProps) => {
           <Divider style={[globalStyles.divider, globalStyles.mV16]} />
           <TouchableOpacity
             onPress={onShowAllToggle}
-            style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.pL20,globalStyles.pR12]}
+            style={[
+              globalStyles.flexRowAlCenterJcSpaceBetn,
+              globalStyles.pL20,
+              globalStyles.pR12,
+            ]}
             activeOpacity={0.7}
           >
             <View style={[globalStyles.flexRowAlCenter]}>
