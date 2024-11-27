@@ -1,7 +1,4 @@
-// eslint-disable-next-line @nx/enforce-module-boundaries
-
-import { InputErrorType, ValidationResult } from '../types';
-import { ValidationRule } from './function-type';
+import { ValidationResult, ValidationRule } from '@zonofi/common';
 
 export const onlyDigits: ValidationRule = (
   value: string,

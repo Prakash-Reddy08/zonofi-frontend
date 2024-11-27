@@ -1,10 +1,6 @@
+import { ValidationResult, ValidationRule } from '@zonofi/common';
 import _ from 'lodash';
 import { MaskService, TextInputMaskOptionProp } from 'react-native-masked-text';
-import {
-  Strings,
-  ValidationResult,
-  ValidationRule,
-} from '@zonofi/zono-money-helpers';
 
 export const useInput = () => {
   const checkValue = (

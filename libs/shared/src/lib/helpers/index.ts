@@ -1,7 +1,6 @@
 export * from './responsive-dimensions-viewport';
 export * from './file-share-service';
 export { default as Strings } from './constants/strings';
-export * from './function-types';
 export * from './are-nil';
 export * from './image-title';
 export * from './validation-rules';

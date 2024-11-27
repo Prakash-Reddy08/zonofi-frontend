@@ -13,13 +13,13 @@ import {
   Tag,
   Text,
   useAddProductContext,
-  ValidationRule,
   valueRequired,
   SellerActionStackParamList,
 } from '@zonofi/zono-app';
 import React from 'react';
 import { TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
+import { ValidationRule } from '@zonofi/common';
 
 interface ProductEditFormProps {
   onCategoryInputPress: () => void;

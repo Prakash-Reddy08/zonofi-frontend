@@ -7,3 +7,8 @@ export interface FileUploadOutput {
   data: any;
   type?: string;
 }
+
+export interface ValidationResult {
+  error?: string;
+  success: boolean;
+}
