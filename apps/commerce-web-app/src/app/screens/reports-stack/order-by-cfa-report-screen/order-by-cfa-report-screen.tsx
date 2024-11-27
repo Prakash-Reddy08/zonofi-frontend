@@ -228,7 +228,7 @@ export const OrderByCFAReportScreen: React.FC<
             setSelectedId('');
             setIsProductDetailsDrawerOpen(false);
           }}
-          selectedSku={selectedId}
+          selectedId={Number(selectedId)}
           includeSku={false}
         />
       </ReportsTableLayout>

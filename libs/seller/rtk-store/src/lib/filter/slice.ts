@@ -82,7 +82,7 @@ const initialState: FiltersState = {
       endDate: new Date(moment().format('YYYY-MM-DD')),
     },
     [EpochScreenType.REPORT]: {
-      startDate: new Date(moment().subtract(30, 'days').format()),
+      startDate: new Date(moment().startOf('week').toDate()),
       endDate: new Date(moment().format('YYYY-MM-DD')),
     },
     [EpochScreenType.ORDERLIST]: {
