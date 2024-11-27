@@ -276,7 +276,7 @@ export const ERPDataSyncSetup: React.FC<ERPDataSyncSetupProps> = ({
                           Upload file
                         </span>
                         <span style={theme.fontConfig.regular}>
-                          xls or xlxs
+                          csv, xls or xlxs
                         </span>
                       </div>
                       {selectedType === 'upload' && (
