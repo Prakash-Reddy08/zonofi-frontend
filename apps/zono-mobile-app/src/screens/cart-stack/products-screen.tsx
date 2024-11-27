@@ -1,5 +1,5 @@
 import React, { useCallback } from 'react';
-import { QuickLinksStackNavProps } from '../../navigation';
+import { QuickLinksStackNavProps } from '@zonofi/zono-app';
 import { Animated as RNAnimated } from 'react-native';
 import {
   ProductsView,

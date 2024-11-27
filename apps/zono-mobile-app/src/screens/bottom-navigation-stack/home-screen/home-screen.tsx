@@ -1,5 +1,5 @@
 import { useGetLoggedInUserType } from '@zonofi/seller-rtk-store';
-import { BottomNavigationStackNavProps } from '../../../navigation';
+import { BottomNavigationStackNavProps } from '@zonofi/zono-app';
 import React from 'react';
 import { RefreshControl, ScrollView, StatusBar, View } from 'react-native';
 import {

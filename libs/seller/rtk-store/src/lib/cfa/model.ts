@@ -66,6 +66,7 @@ export interface CfaRequest {
   isActive?: boolean;
   stateId?: string[];
   pinCodes?: string[];
+  isNoCache?: boolean;
 }
 
 export interface CfaResponse {

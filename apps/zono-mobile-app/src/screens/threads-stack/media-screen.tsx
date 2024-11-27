@@ -1,5 +1,5 @@
 import { ScrollView, View } from 'react-native';
-import { ThreadsStackNavProps } from '../../navigation';
+import { ThreadsStackNavProps } from '@zonofi/zono-app';
 import {
   DownloadItem,
   EmptyStateView,

@@ -1,5 +1,5 @@
 import { SafeAreaView, View } from 'react-native';
-import { QuickLinksStackNavProps } from '../../navigation';
+import { QuickLinksStackNavProps } from '@zonofi/zono-app';
 import {
   ACTUAL_HEIGHT,
   ACTUAL_WIDTH,

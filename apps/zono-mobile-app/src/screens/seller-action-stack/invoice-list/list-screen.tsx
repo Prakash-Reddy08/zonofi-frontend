@@ -22,7 +22,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { Divider } from 'react-native-paper';
 import { isEmpty } from 'lodash';
-import { SellerActionStackNavProps } from '../../../navigation';
+import { SellerActionStackNavProps } from '@zonofi/zono-app';
 
 export const ListScreen: FC<SellerActionStackNavProps<'ListScreen'>> = ({
   navigation,

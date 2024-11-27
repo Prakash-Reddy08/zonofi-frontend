@@ -1,5 +1,5 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { AccountStackParamList } from './stack-param-list';
+import { AccountStackParamList } from '@zonofi/zono-app';
 import React from 'react';
 import {
   AboutScreen,

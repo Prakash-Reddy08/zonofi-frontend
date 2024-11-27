@@ -15,7 +15,7 @@ import {
   getCurrentChannel,
   store,
 } from '@zonofi/seller-rtk-store';
-import { SellerActionStackNavProps } from '../../../navigation';
+import { SellerActionStackNavProps } from '@zonofi/zono-app';
 
 export const SendCampaignListScreen: React.FC<
   SellerActionStackNavProps<'SendCampaignListScreen'>

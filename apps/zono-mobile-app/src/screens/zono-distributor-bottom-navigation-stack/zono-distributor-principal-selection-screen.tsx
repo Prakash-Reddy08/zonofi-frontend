@@ -28,7 +28,7 @@ import {
 } from '@zonofi/zono-app';
 import React, { useCallback, useEffect } from 'react';
 import { BackHandler, ScrollView } from 'react-native';
-import { BottomNavigationStackNavProps } from '../../navigation';
+import { BottomNavigationStackNavProps } from '@zonofi/zono-app';
 import { DrawerActions } from '@react-navigation/native';
 
 export const PrincipalSelectionScreen: React.FC<

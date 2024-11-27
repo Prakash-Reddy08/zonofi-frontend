@@ -264,7 +264,7 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
 
   return (
     <TouchableOpacity
-      onPress={() => onProductItemPress?.(item)}
+      onPress={() => onProductItemPress?.(item?.id)}
       activeOpacity={0.7}
       style={[
         globalStyles.flex1,

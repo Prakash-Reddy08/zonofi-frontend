@@ -1,5 +1,5 @@
 import { View } from 'react-native';
-import { AuthStackNavProps } from '../../navigation';
+import { AuthStackNavProps } from '@zonofi/zono-app';
 import {
   AnimatedTextInput,
   AnimatedTextInputRef,

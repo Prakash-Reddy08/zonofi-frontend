@@ -280,6 +280,7 @@ export interface UploadFile {
   path: string;
   size?: number;
   name?: string;
+  isNew?: boolean;
   file?: Blob;
 }
 
@@ -313,4 +314,13 @@ export interface FunnelMetrics {
 export interface CampaignFunnelDataState {
   customerCount: number;
   funnelMetrics: FunnelMetrics[];
+}
+
+export interface AddProductGroupModalRef {
+  onOpenAddProductModal: () => void;
+  onOpenCategoryModal: () => void;
+  onOpenCfaSelectionModal: () => void;
+  onOpenDivisionSelectModal: () => void;
+  onOpenImageActionModal: () => void;
+  onOpenCropImageModal: () => void;
 }
