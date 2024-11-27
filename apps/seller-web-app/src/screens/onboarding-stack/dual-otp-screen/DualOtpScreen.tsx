@@ -50,7 +50,7 @@ export const DualOtpScreen: React.FC = () => {
   }, []);
 
   return (
-    <PatternedBackdrop showFooter={true}>
+    <PatternedBackdrop>
       <div className={animationClass}>
         <DualOtpForm
           navigateFunction={navigateWithAnimation}

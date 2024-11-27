@@ -1,16 +1,13 @@
-import { LoginForm, OnboardingForm } from '@zonofi/seller-auth-stack';
+import { LoginForm } from '@zonofi/seller-auth-stack';
 import { PatternedBackdrop } from '@zonofi/seller-design-system';
 import React, { useEffect, useState } from 'react';
 import {
   dispatch,
   getEmailOtp,
   getIsAuthenticated,
-  getIsInvite,
   getOtp,
-  getToken,
   logOut,
   useAppSelector,
-  useLogoutMutation,
 } from '@zonofi/seller-rtk-store';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { ALL_ROUTES } from '@zonofi/shared';
@@ -79,7 +76,7 @@ export const LoginScreen: React.FC = () => {
   }
 
   return (
-    <PatternedBackdrop showFooter={true}>
+    <PatternedBackdrop>
       <div className={animationClass}>
         <LoginForm navigateToOtpScreen={navigateToOtpScreen} />
       </div>

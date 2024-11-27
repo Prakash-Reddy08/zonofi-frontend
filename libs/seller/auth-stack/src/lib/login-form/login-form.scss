@@ -1,0 +1,90 @@
+.login-form {
+  padding: 4vh 4vw;
+  background-color: var(--background-secondary);
+  margin: auto;
+  border-radius: 22px;
+  box-shadow: rgba(0, 0, 0, 0.05) 0px 0px 20px 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+
+  .container {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+
+    .center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+
+      .svg {
+        height: auto;
+        width: 8vw;
+      }
+
+      .regular16 {
+        font-size: 16px;
+        line-height: 21px;
+        color: var(--text-primary);
+        padding: 8px 0;
+        text-align: center;
+      }
+
+      .bold20 {
+        font-size: 20px;
+        line-height: 26px;
+        color: var(--text-primary);
+      }
+
+      .regular12 {
+        font-size: 12px;
+        line-height: 16px;
+        color: var(--text-tertiary);
+      }
+
+      .error {
+        font-size: 14px;
+        color: var(--text-error);
+        text-align: center;
+        line-height: 16px;
+        padding: 1vh 0;
+      }
+    }
+
+    .error-container {
+      width: 20%;
+    }
+  }
+
+  .button-container {
+    align-self: stretch;
+    padding: 12px;
+    border-radius: 10px;
+
+    &.button-active {
+      background-color: var(--text-secondary);
+    }
+
+    &.button-disabled {
+      background-color: var(--border-primary);
+    }
+
+    .button-text {
+      font-size: 16px;
+      text-align: center;
+      text-transform: capitalize;
+
+      &.text-disabled {
+        color: var(--text-tertiary);
+      }
+
+      &.text-active {
+        color: var(--background-secondary);
+      }
+    }
+  }
+}

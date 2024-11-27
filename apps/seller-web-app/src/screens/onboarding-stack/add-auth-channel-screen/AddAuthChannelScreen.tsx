@@ -4,7 +4,7 @@ import React from 'react';
 
 export const AddAuthChannelScreen: React.FC = () => {
   return (
-    <PatternedBackdrop showFooter={true}>
+    <PatternedBackdrop>
       <AddAuthChannelForm />
     </PatternedBackdrop>
   );

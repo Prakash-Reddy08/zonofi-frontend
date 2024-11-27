@@ -47,7 +47,6 @@ import {
   SUPPORT_USER_ROUTES,
 } from '@zonofi/shared';
 import BaseLayout from './base-layout/base-layout-new';
-import { OrdersCart } from '@zonofi/commerce-cart-stack';
 // import { useGlobalKeyboardEvents } from '@zonofi/seller-utilities';
 import _ from 'lodash';
 import { useUpdateNavigateMethodsInStore } from './update-navigate-methods-in-store';
@@ -55,7 +54,6 @@ import { HEADER_TRUE_PATHS } from './header-true-paths';
 import onboardingRoutes from './routes-split/onboardingRoutes';
 import settingsRoutes from './routes-split/settingsRoutes';
 import miscSellerAppRoutes from './routes-split/miscSellerAppRoutes';
-import { PushNotificationPopUp } from '@zonofi/seller-design-system';
 import { usePubNub } from 'pubnub-react';
 import { usePubnubListener } from '@zonofi/chats-common';
 import { useGetUnreadMessageCount } from '@zonofi/chats-common';
@@ -236,201 +234,192 @@ const AppNavigator: React.FC = () => {
     );
   }
 
-  return (
-    <>
-      {!isAuthenticated ? (
-        <Routes>
-          {onboardingRoutes.map((route) => (
-            <Route
-              key={route.value}
-              path={route.value}
-              element={permissions(route.permissions, route.element)}
-            />
-          ))}
-        </Routes>
-      ) : shouldCommerceAppBeRendered ? (
-        <BaseLayout
-          header={shouldHeaderBeRendered && !shouldSettingsHeaderBeRendered}
-          settingsHeader={shouldSettingsHeaderBeRendered}
-          configSettingsHeader={false}
-          component={<CommerceWebApp />}
+  return !isAuthenticated ? (
+    <Routes>
+      {onboardingRoutes.map((route) => (
+        <Route
+          key={route.value}
+          path={route.value}
+          element={permissions(route.permissions, route.element)}
         />
-      ) : shouldCommunicationAppBeRendered ? (
-        <BaseLayout header={false} component={<CommsWebApp />} />
-      ) : shouldSupportAppBeRendered ? (
-        <BaseLayout header={true} component={<SupportWebApp />} />
-      ) : shouldSuperAdminAppBeRendered ? (
-        <BaseLayout header={true} component={<SuperAdminWebApp />} />
-      ) : (
-        <Routes>
+      ))}
+    </Routes>
+  ) : shouldCommerceAppBeRendered ? (
+    <BaseLayout
+      header={shouldHeaderBeRendered && !shouldSettingsHeaderBeRendered}
+      settingsHeader={shouldSettingsHeaderBeRendered}
+      configSettingsHeader={false}
+      component={<CommerceWebApp />}
+    />
+  ) : shouldCommunicationAppBeRendered ? (
+    <BaseLayout header={false} component={<CommsWebApp />} />
+  ) : shouldSupportAppBeRendered ? (
+    <BaseLayout header={true} component={<SupportWebApp />} />
+  ) : shouldSuperAdminAppBeRendered ? (
+    <BaseLayout header={true} component={<SuperAdminWebApp />} />
+  ) : (
+    <Routes>
+      <Route
+        key={ALL_ROUTES.SALES_TEAM_ACTIVITY_MEMBER_DETAILS.path}
+        path={ALL_ROUTES.SALES_TEAM_ACTIVITY_MEMBER_DETAILS.path}
+        element={
+          <BaseLayout
+            component={permissions(
+              ['product_read'],
+              SalesMemberDetailsFromReportScreen
+            )}
+          />
+        }
+      />
+      {settingsRoutes.map((route) => (
+        <Route
+          key={route.value}
+          path={route.value}
+          element={
+            <BaseLayout
+              header={true}
+              component={permissions(
+                route.permissions,
+                route.element
+                // route.isSellerPath
+              )}
+            />
+          }
+        />
+      ))}
+      {miscSellerAppRoutes.map((route) => (
+        <Route
+          key={route.value}
+          path={route.value}
+          element={
+            <BaseLayout
+              component={permissions(
+                route.permissions,
+                route.element
+                // route.isSellerPath
+              )}
+              header={false}
+            />
+          }
+        />
+      ))}
+      {loggedInUserType !== 'distributor' && (
+        <>
           <Route
-            key={ALL_ROUTES.SALES_TEAM_ACTIVITY_MEMBER_DETAILS.path}
-            path={ALL_ROUTES.SALES_TEAM_ACTIVITY_MEMBER_DETAILS.path}
+            key={ALL_ROUTES.CONFIGURATIONS.path}
+            path={ALL_ROUTES.CONFIGURATIONS.path}
             element={
               <BaseLayout
                 component={permissions(
-                  ['product_read'],
-                  SalesMemberDetailsFromReportScreen
+                  [...ALL_ROUTES.CONFIGURATIONS.permissions],
+                  AppsSubscriptionLayout
                 )}
               />
             }
           />
-          {settingsRoutes.map((route) => (
-            <Route
-              key={route.value}
-              path={route.value}
-              element={
-                <BaseLayout
-                  header={true}
-                  component={permissions(
-                    route.permissions,
-                    route.element
-                    // route.isSellerPath
-                  )}
-                />
-              }
-            />
-          ))}
-          {miscSellerAppRoutes.map((route) => (
-            <Route
-              key={route.value}
-              path={route.value}
-              element={
-                <BaseLayout
-                  component={permissions(
-                    route.permissions,
-                    route.element
-                    // route.isSellerPath
-                  )}
-                  header={false}
-                />
-              }
-            />
-          ))}
-          {loggedInUserType !== 'distributor' && (
-            <>
-              <Route
-                key={ALL_ROUTES.CONFIGURATIONS.path}
-                path={ALL_ROUTES.CONFIGURATIONS.path}
-                element={
-                  <BaseLayout
-                    component={permissions(
-                      [...ALL_ROUTES.CONFIGURATIONS.permissions],
-                      AppsSubscriptionLayout
-                    )}
-                  />
-                }
+          <Route
+            key={ALL_ROUTES.HIERARCHY_CREATE.path}
+            path={ALL_ROUTES.HIERARCHY_CREATE.path}
+            element={
+              <BaseLayout
+                component={permissions(
+                  [...ALL_ROUTES.HIERARCHY_CREATE.permissions],
+                  CreateHierarchyLayout
+                )}
               />
-              <Route
-                key={ALL_ROUTES.HIERARCHY_CREATE.path}
-                path={ALL_ROUTES.HIERARCHY_CREATE.path}
-                element={
-                  <BaseLayout
-                    component={permissions(
-                      [...ALL_ROUTES.HIERARCHY_CREATE.permissions],
-                      CreateHierarchyLayout
-                    )}
-                  />
-                }
+            }
+          />
+          <Route
+            key={ALL_ROUTES.HIERARCHY_LIST.path}
+            path={ALL_ROUTES.HIERARCHY_LIST.path}
+            element={
+              <BaseLayout
+                component={permissions(
+                  [...ALL_ROUTES.HIERARCHY_LIST.permissions],
+                  HierarchyListLayout
+                )}
               />
-              <Route
-                key={ALL_ROUTES.HIERARCHY_LIST.path}
-                path={ALL_ROUTES.HIERARCHY_LIST.path}
-                element={
-                  <BaseLayout
-                    component={permissions(
-                      [...ALL_ROUTES.HIERARCHY_LIST.permissions],
-                      HierarchyListLayout
-                    )}
-                  />
-                }
-              />
+            }
+          />
 
-              <Route
-                key={ALL_ROUTES.HIERARCHY_GROUP.path}
-                path={ALL_ROUTES.HIERARCHY_GROUP.path}
-                element={
-                  <BaseLayout
-                    component={permissions(
-                      [...ALL_ROUTES.HIERARCHY_GROUP.permissions],
-                      HierarchyGroupLayout
-                    )}
-                  />
-                }
+          <Route
+            key={ALL_ROUTES.HIERARCHY_GROUP.path}
+            path={ALL_ROUTES.HIERARCHY_GROUP.path}
+            element={
+              <BaseLayout
+                component={permissions(
+                  [...ALL_ROUTES.HIERARCHY_GROUP.permissions],
+                  HierarchyGroupLayout
+                )}
               />
+            }
+          />
 
-              <Route
-                key={ALL_ROUTES.HIERARCHY_GROUP_CREATE.path}
-                path={ALL_ROUTES.HIERARCHY_GROUP_CREATE.path}
-                element={
-                  <BaseLayout
-                    component={permissions(
-                      [...ALL_ROUTES.HIERARCHY_GROUP_CREATE.permissions],
-                      CreateGroupsLayout
-                    )}
-                  />
-                }
+          <Route
+            key={ALL_ROUTES.HIERARCHY_GROUP_CREATE.path}
+            path={ALL_ROUTES.HIERARCHY_GROUP_CREATE.path}
+            element={
+              <BaseLayout
+                component={permissions(
+                  [...ALL_ROUTES.HIERARCHY_GROUP_CREATE.permissions],
+                  CreateGroupsLayout
+                )}
               />
+            }
+          />
 
-              <Route
-                key={ALL_ROUTES.HIERARCHY_SEGMENTATION.path}
-                path={ALL_ROUTES.HIERARCHY_SEGMENTATION.path}
-                element={
-                  <BaseLayout
-                    component={permissions(
-                      [...ALL_ROUTES.HIERARCHY_SEGMENTATION.permissions],
-                      HierarchySegmentationLayout
-                    )}
-                  />
-                }
+          <Route
+            key={ALL_ROUTES.HIERARCHY_SEGMENTATION.path}
+            path={ALL_ROUTES.HIERARCHY_SEGMENTATION.path}
+            element={
+              <BaseLayout
+                component={permissions(
+                  [...ALL_ROUTES.HIERARCHY_SEGMENTATION.permissions],
+                  HierarchySegmentationLayout
+                )}
               />
-              <Route
-                key={ALL_ROUTES.BULK_IMPORT_DETAILS.path}
-                path={ALL_ROUTES.BULK_IMPORT_DETAILS.path}
-                element={
-                  <BaseLayout
-                    component={permissions(
-                      [...ALL_ROUTES.BULK_IMPORT_DETAILS.permissions],
-                      UploadedBulkFileView
-                    )}
-                  />
-                }
+            }
+          />
+          <Route
+            key={ALL_ROUTES.BULK_IMPORT_DETAILS.path}
+            path={ALL_ROUTES.BULK_IMPORT_DETAILS.path}
+            element={
+              <BaseLayout
+                component={permissions(
+                  [...ALL_ROUTES.BULK_IMPORT_DETAILS.permissions],
+                  UploadedBulkFileView
+                )}
               />
-              <Route
-                key={ALL_ROUTES.ERP_UPLOAD_BATCH_DETAILS.path}
-                path={ALL_ROUTES.ERP_UPLOAD_BATCH_DETAILS.path}
-                element={
-                  <BaseLayout
-                    component={permissions(
-                      [...ALL_ROUTES.ERP_UPLOAD_BATCH_DETAILS.permissions],
-                      ERPDataSyncPreview
-                    )}
-                  />
-                }
+            }
+          />
+          <Route
+            key={ALL_ROUTES.ERP_UPLOAD_BATCH_DETAILS.path}
+            path={ALL_ROUTES.ERP_UPLOAD_BATCH_DETAILS.path}
+            element={
+              <BaseLayout
+                component={permissions(
+                  [...ALL_ROUTES.ERP_UPLOAD_BATCH_DETAILS.permissions],
+                  ERPDataSyncPreview
+                )}
               />
-              <Route
-                key={ALL_ROUTES.ERP_UPLOAD_BATCH_COLUMN_MAPPING.path}
-                path={ALL_ROUTES.ERP_UPLOAD_BATCH_COLUMN_MAPPING.path}
-                element={
-                  <BaseLayout
-                    component={permissions(
-                      [
-                        ...ALL_ROUTES.ERP_UPLOAD_BATCH_COLUMN_MAPPING
-                          .permissions,
-                      ],
-                      ERPColumnMapping
-                    )}
-                  />
-                }
+            }
+          />
+          <Route
+            key={ALL_ROUTES.ERP_UPLOAD_BATCH_COLUMN_MAPPING.path}
+            path={ALL_ROUTES.ERP_UPLOAD_BATCH_COLUMN_MAPPING.path}
+            element={
+              <BaseLayout
+                component={permissions(
+                  [...ALL_ROUTES.ERP_UPLOAD_BATCH_COLUMN_MAPPING.permissions],
+                  ERPColumnMapping
+                )}
               />
-            </>
-          )}
-          <Route path="*" element={<PageNotFoundLayout />} />
-        </Routes>
+            }
+          />
+        </>
       )}
-      <OrdersCart />
-      <PushNotificationPopUp />
-    </>
+      <Route path="*" element={<PageNotFoundLayout />} />
+    </Routes>
   );
 };
 

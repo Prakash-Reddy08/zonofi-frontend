@@ -53,7 +53,7 @@ export const OtpScreen: React.FC = () => {
   // }, []);
 
   return (
-    <PatternedBackdrop showFooter={true}>
+    <PatternedBackdrop>
       <div className={animationClass}>
         <OtpForm
           navigateFunction={navigateWithAnimation}

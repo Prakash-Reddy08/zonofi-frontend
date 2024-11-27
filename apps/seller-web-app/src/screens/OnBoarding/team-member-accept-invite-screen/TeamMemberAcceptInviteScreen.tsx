@@ -6,8 +6,10 @@ import { useLocation } from 'react-router-dom';
 export const TeamMemberAcceptInviteScreen: React.FC = () => {
   const location = useLocation();
   return (
-    <PatternedBackdrop showFooter={true}>
-      <TeamMemberInviteAcceptCard inviteDetails={location.state?.inviteDetails} />
+    <PatternedBackdrop>
+      <TeamMemberInviteAcceptCard
+        inviteDetails={location.state?.inviteDetails}
+      />
     </PatternedBackdrop>
   );
 };

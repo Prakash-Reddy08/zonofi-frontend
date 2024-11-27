@@ -1,32 +1,20 @@
-import { Z_SVGS } from '@zonofi/seller-design-system';
 import { useSendOTPMutation } from '@zonofi/seller-rtk-store';
 import {
-  Button,
-  InputField,
   Strings,
   checkWebConnectivity,
-  colors,
   emailValidate,
-  fontConfig,
   mobileNumberValidate,
   valueRequired,
   SHARED_SVGS,
-  Environment,
-  ThemeContext,
 } from '@zonofi/shared';
 import _ from 'lodash';
-import React, { useContext, useEffect, useMemo, useState } from 'react';
-import { View, Text, StyleSheet } from 'react-native';
-import {
-  heightPercentageToDP as hp,
-  widthPercentageToDP as wp,
-} from 'react-native-responsive-screen';
+import React, { useEffect, useMemo, useState } from 'react';
 import OtpLockMessage from '../otp-lock-message/otp-lock-message';
 import { useLocation } from 'react-router-dom';
-import { getConfigValue } from '@zonofi/common';
 import { LoginFormInputField } from './login-form-input-field';
+import { Button } from '@mui/material';
+import './login-form.scss';
 
-/* eslint-disable-next-line */
 export interface LoginFormProps {
   navigateToOtpScreen: (
     value: string,
@@ -37,12 +25,11 @@ export interface LoginFormProps {
   ) => void;
 }
 
-const MASK_PATTERN = '9999999999';
 const mobileNumberRegex = /^[0-9]{10}$/;
+
 export const LoginForm: React.FC<LoginFormProps> = ({
   navigateToOtpScreen,
 }) => {
-  const { theme } = useContext(ThemeContext);
   const [isOnline, setIsOnline] = useState(navigator.onLine);
   const [isValid, setIsValid] = useState(false);
   const [value, setValue] = useState('');
@@ -50,7 +37,6 @@ export const LoginForm: React.FC<LoginFormProps> = ({
   const [error, setError] = useState('');
   const [post, response] = useSendOTPMutation();
   const [locked, setLocked] = useState(false);
-  const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
   // const [disableBtn, setDisableBtn] = useState(false);
   const [timeLeft, setTimeLeft] = useState({ time: 0, uom: 'minutes' });
   const location = useLocation();
@@ -216,28 +202,20 @@ export const LoginForm: React.FC<LoginFormProps> = ({
   }, [response, locked, value, isValid]);
 
   return (
-    <View style={styles.outerContainer}>
-      <View style={styles.container}>
-        <View style={styles.center}>
-          {/* <img src={Z_SVGS.PharmarackVertical} style={styles.svg} /> */}
-          <img
-            src={
-              isPharmConnect ? SHARED_SVGS.brandLogo : SHARED_SVGS.ZotokCircle
-            }
-            // @ts-ignore
-            style={{ ...styles.svg, width: isPharmConnect ? '15vw' : '8vw' }}
-            alt="logo"
-          />
-          <Text style={styles.regular16}>
-            {isPharmConnect
-              ? Strings.WELCOME_MESSAGE_3
-              : Strings.WELCOME_MESSAGE_ZONO_DIGITAL}
-          </Text>
-        </View>
-        <View style={styles.center}>
-          <Text style={styles.bold20}>{Strings.LETS_GET_STARTED}</Text>
-        </View>
-        <View style={styles.center}>
+    <div className="login-form">
+      <div className="container">
+        <div className="center">
+          <img src={SHARED_SVGS.ZotokCircle} className="svg" alt="logo" />
+          <div className="regular16 primary-font-regular">
+            {Strings.WELCOME_MESSAGE_ZONO_DIGITAL}
+          </div>
+        </div>
+        <div className="center">
+          <div className="bold20 primary-font-bold">
+            {Strings.LETS_GET_STARTED}
+          </div>
+        </div>
+        <div className="center">
           <LoginFormInputField
             label={Strings.MOBILE_OR_EMAIL}
             initialValue={value}
@@ -245,22 +223,23 @@ export const LoginForm: React.FC<LoginFormProps> = ({
               valueRequired,
               isMobile ? mobileNumberValidate : emailValidate,
             ]}
-            prefix={!_.isEmpty(value) && isMobile ? Strings.MOBILE_PREFIX : ''}
+            prefix={!value?.length && isMobile ? Strings.MOBILE_PREFIX : ''}
             onValidate={(isValid, text) => {
-              setIsMobile(!_.isNaN(Number(text[0])));
+              setIsMobile(!isNaN(Number(text[0])));
               setValue(text);
               setLocked(false);
               setError('');
               setIsValid(isValid);
-              // setDisableBtn(false);
             }}
             maxLength={isMobile ? 10 : undefined}
             onSubmitEditing={isBtnDisabled ? () => {} : onSubmit}
           />
-          <Text style={styles.regular12}>{Strings.FOUR_DIGIT_CODE_SENT}</Text>
-        </View>
-        {!_.isEmpty(error) && (
-          <View style={[styles.center, { width: wp(20) }]}>
+          <div className="regular12 primary-font-regular">
+            {Strings.FOUR_DIGIT_CODE_SENT}
+          </div>
+        </div>
+        {!error?.length && (
+          <div className="center error-container">
             {locked ? (
               <OtpLockMessage
                 error={error}
@@ -270,88 +249,27 @@ export const LoginForm: React.FC<LoginFormProps> = ({
                 setLocked={setLocked}
               />
             ) : (
-              <Text style={styles.error}>{error}</Text>
+              <div className="error primary-font-bold">{error}</div>
             )}
-          </View>
+          </div>
         )}
-      </View>
+      </div>
       <Button
-        disabled={isBtnDisabled}
-        variant={isBtnDisabled ? 'plain' : 'gradient'}
-        gradientColors={Object.values(theme.gradientButton)}
-        plainColor={colors.chineseWhite.primary}
-        text={response.isLoading ? 'Sending OTP...' : Strings.GENERATE_OTP}
-        outerStyle={styles.buttonContainer}
-        textStyle={[
-          styles.buttonText,
-          {
-            color: isBtnDisabled ? colors.gray.primary : colors.white.color,
-          },
-        ]}
-        onPress={onSubmit}
-      />
-    </View>
+        className={`button-container ${
+          isBtnDisabled ? 'button-disabled' : 'button-active'
+        }`}
+        onClick={onSubmit}
+      >
+        <span
+          className={`button-text primary-font-bold ${
+            isBtnDisabled ? 'text-disabled' : 'text-active'
+          }`}
+        >
+          {response.isLoading ? 'Sending OTP...' : Strings.GENERATE_OTP}
+        </span>
+      </Button>
+    </div>
   );
 };
-
-const styles = StyleSheet.create({
-  outerContainer: {
-    paddingVertical: hp(4),
-    paddingHorizontal: wp(4),
-    backgroundColor: colors.white.color,
-    alignSelf: 'center',
-    borderRadius: 22,
-    // @ts-ignore
-    boxShadow: 'rgba(0, 0, 0, 0.05) 0px 0px 20px 20px',
-  },
-  svg: {
-    // maxWidth: 180,
-    height: 'auto',
-    // @ts-ignore
-    width: '15vw',
-  },
-  container: { flex: 1, justifyContent: 'space-between', alignItems: 'center' },
-  center: { alignItems: 'center', paddingVertical: hp(1.5) },
-  rowCenter: { flexDirection: 'row', alignItems: 'center' },
-  digitBackgroundStyle: {
-    backgroundColor: 'transparent',
-    width: 'auto',
-    height: 16,
-  },
-  regular16: {
-    fontSize: 16,
-    lineHeight: 21,
-    ...fontConfig.default.segoeRegular,
-    color: colors.eerieBlack.teritiary,
-    paddingVertical: hp(1),
-    textAlign: 'center',
-  },
-  bold20: {
-    fontSize: 20,
-    lineHeight: 26,
-    ...fontConfig.default.segoeBold,
-    color: colors.eerieBlack.teritiary,
-  },
-  regular12: {
-    fontSize: 12,
-    lineHeight: 16,
-    ...fontConfig.default.segoeRegular,
-    color: colors.manatee.color,
-  },
-  error: {
-    fontSize: 14,
-    color: colors.venetianRed.color,
-    ...fontConfig.default.segoeBold,
-    textAlign: 'center',
-    lineHeight: 16,
-    paddingVertical: hp(1),
-  },
-  buttonText: {
-    ...fontConfig.default.segoeBold,
-    fontSize: 16,
-    textAlign: 'center',
-  },
-  buttonContainer: { paddingTop: hp(2) },
-});
 
 export default LoginForm;

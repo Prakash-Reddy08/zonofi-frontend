@@ -10,7 +10,7 @@ export const GstValidationScreen: React.FC = () => {
   const navigateToFirmDetails = () => navigate('/firmDetails');
 
   return (
-    <PatternedBackdrop showFooter={true}>
+    <PatternedBackdrop>
       <GstValidationForm
         goBack={navigateToGetStarted}
         navigate={navigateToFirmDetails}

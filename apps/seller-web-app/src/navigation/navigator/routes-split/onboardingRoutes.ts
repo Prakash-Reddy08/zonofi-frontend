@@ -5,7 +5,6 @@ import {
   FirmDetailsScreen,
   GetStartedScreen,
   GstValidationScreen,
-  InviteLoadingScreen,
   LoginScreen,
   OtpScreen,
   TeamMemberAcceptInviteScreen,
@@ -20,7 +19,6 @@ const onboardingRoutes = [
   {
     value: '/onboarding',
     element: OnboardingScreen,
-    // element: InviteLoadingScreen,
     permissions: [],
   },
   {

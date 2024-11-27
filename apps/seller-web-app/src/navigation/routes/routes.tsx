@@ -18,6 +18,8 @@ import PubNub from 'pubnub';
 import { PubNubProvider } from 'pubnub-react';
 import { getConfigValue } from '@zonofi/common';
 import Navigator from '../navigator/app-navigator';
+import { OrdersCart } from '@zonofi/commerce-cart-stack';
+import { PushNotificationPopUp } from '@zonofi/seller-design-system';
 
 function Routes() {
   const workspaceData = useAppSelector(getWorkspace);
@@ -79,9 +81,9 @@ function Routes() {
 
   return (
     <PubNubProvider client={pubnub}>
-      {/* <Suspense fallback={<div>Loading...</div>}> */}
       <Navigator />
-      {/* </Suspense> */}
+      <OrdersCart />
+      <PushNotificationPopUp />
     </PubNubProvider>
   );
 }

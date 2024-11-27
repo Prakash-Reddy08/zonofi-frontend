@@ -23,7 +23,7 @@ export const PageNotFound = () => {
   const navigate = useNavigate();
 
   return (
-    <PatternedBackdrop showFooter={true}>
+    <PatternedBackdrop>
       <View style={styles.outerContainer}>
         <View style={styles.container}>
           <Image

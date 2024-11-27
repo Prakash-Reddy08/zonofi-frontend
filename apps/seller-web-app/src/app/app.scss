@@ -1,3 +1,22 @@
+// Defining colors here
+:root {
+  --background-primary: #ecf0f5;
+  --background-secondary: #ffffff;
+
+  --text-primary: #1d1d22;
+  --text-secondary: #32a7e8;
+  --text-tertiary: #9295a5;
+  --text-error: #e85b49;
+
+  --border-primary: #dfe0e0;
+}
+
+.app {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
 .primary-font-regular {
   font-family: 'Segoe-UI';
 }
