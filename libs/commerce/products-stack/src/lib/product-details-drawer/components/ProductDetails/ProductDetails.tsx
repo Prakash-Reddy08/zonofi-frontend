@@ -14,14 +14,16 @@ import './ProductDetails.scss';
 
 interface ProductDetailsProps {
   onClose?: () => void;
-  selectedId?: number;
+  selectedId?: string;
   onOpenEditDrawer?: () => void;
+  open?: boolean;
 }
 
 const ProductDetails: React.FC<ProductDetailsProps> = ({
   onClose,
   selectedId,
   onOpenEditDrawer,
+  open,
 }) => {
   const [activeTab, setActiveTab] = useState<'details' | 'images' | 'cfas'>(
     'details'
@@ -50,7 +52,7 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
     if (selectedId) {
       fetchProductDetails();
     }
-  }, [selectedId, workspaceId, customerId, getProducts]);
+  }, [selectedId, workspaceId, customerId, getProducts, open]);
 
   const productDetails = data?.products?.[0]?.productVariants?.[0] ?? null;
 
@@ -93,7 +95,7 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
   };
 
   console.log(transformedProduct, 'transformedProduct', productDetails);
-  
+
   return (
     <div className="product-details">
       <header>

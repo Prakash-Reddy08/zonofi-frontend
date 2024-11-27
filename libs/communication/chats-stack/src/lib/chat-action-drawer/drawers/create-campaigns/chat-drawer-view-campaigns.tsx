@@ -32,7 +32,7 @@ interface ChatDrawerForViewCampaignProps {
   onCloseActionDrawer: () => void;
   setActiveScreen: React.Dispatch<React.SetStateAction<ActiveCampaignView>>;
   fetchCampaignDetails: (id: string) => void;
-  clearData: () => void;
+  clearData: (text: string) => void;
 }
 
 export const ChatDrawerForViewCampaign: React.FC<
@@ -50,7 +50,7 @@ export const ChatDrawerForViewCampaign: React.FC<
   const [pageNo, setPageNo] = useState(1);
 
   const [fetchCampaignsAPI, fetchCampaignsAPIResponse] =
-  useGetAllCampaignsMutation();
+    useGetAllCampaignsMutation();
 
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -100,7 +100,7 @@ export const ChatDrawerForViewCampaign: React.FC<
         margin: '18px 20px',
       }}
       onClick={() => {
-        clearData();
+        clearData('');
         fetchCampaignDetails(item?.id);
       }}
     >
@@ -174,7 +174,7 @@ export const ChatDrawerForViewCampaign: React.FC<
             ...globalStyles.mR10,
           }}
           onClick={() => {
-            clearData();
+            clearData('');
             fetchCampaignDetails(item?.id);
           }}
         >
@@ -201,7 +201,9 @@ export const ChatDrawerForViewCampaign: React.FC<
       <ChatDetailsHeader
         onClose={onCloseActionDrawer}
         setActiveScreen={setActiveScreen}
-        clearData={clearData}
+        clearData={() => {
+          clearData('create');
+        }}
       />
       <div className="campaigns-list-container">
         <CustomHeader

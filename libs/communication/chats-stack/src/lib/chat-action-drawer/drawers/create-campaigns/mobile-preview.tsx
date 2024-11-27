@@ -101,6 +101,7 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
           alignItems: 'normal',
           flexDirection: 'column-reverse',
         }}
+        mobileLayoutStyles={{height: '97.8%'}}
       >
         {selectedProductView === 'LIST' ? (
           <div className="campaign-mobile-preview-msg-template">
