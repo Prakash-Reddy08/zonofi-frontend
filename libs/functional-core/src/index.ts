@@ -1,1 +1,1 @@
-export * from './lib/functional-core';
+export * from './lib';
