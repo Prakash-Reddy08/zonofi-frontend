@@ -1,4 +1,10 @@
-import React, { useContext, useState, useRef, useEffect, useCallback } from 'react';
+import React, {
+  useContext,
+  useState,
+  useRef,
+  useEffect,
+  useCallback,
+} from 'react';
 import {
   ThemeContext,
   SHARED_SVGS,
@@ -25,7 +31,7 @@ import {
   SiftScreenEnum,
   getAppliedFiltersByScreen,
   getSearchKey,
-  getSearchActiveScreen
+  getSearchActiveScreen,
 } from '@zonofi/seller-rtk-store';
 import { debounce } from 'lodash';
 import { useReactTableCell } from '@zonofi/seller-utilities';
@@ -109,7 +115,7 @@ export const ChatDrawerForViewCampaign: React.FC<
         status: status,
       },
     });
-  }
+  };
 
   const debounceSearch = useCallback(
     debounce((searchKey) => {
@@ -135,7 +141,7 @@ export const ChatDrawerForViewCampaign: React.FC<
     }
 
     if (searchKey?.length === 0) {
-      fetchCampaignList()
+      fetchCampaignList();
     }
 
     return () => {
@@ -144,7 +150,7 @@ export const ChatDrawerForViewCampaign: React.FC<
   }, [searchKey]);
 
   useEffect(() => {
-    fetchCampaignList()
+    fetchCampaignList();
   }, [
     pageNo,
     pageSize,
@@ -174,19 +180,13 @@ export const ChatDrawerForViewCampaign: React.FC<
         fetchCampaignDetails(item?.id);
       }}
     >
-      {_.isEmpty(item?.assets) || _.isUndefined(item?.assets) ? (
-        <div className="campaign-preview-empty-container">
-          <img src={SHARED_SVGS.PhotoIcon} style={{ width: 22 }} alt="" />
-          <div
-            style={{
-              ...theme.fontConfig.regular,
-              ...globalStyles.font10,
-              color: '#676769',
-            }}
-          >
-            No Image
-          </div>
-        </div>
+      {_.isEmpty(item?.assets) ||
+      (_.isUndefined(item?.assets) && item?.imagePreview === 'LIST') ? (
+        <img
+          src={SHARED_SVGS.CampaignDefaultImg}
+          alt=""
+          className="campaign-preview-container"
+        />
       ) : (
         <img
           src={item?.assets?.[0].source}
@@ -278,44 +278,44 @@ export const ChatDrawerForViewCampaign: React.FC<
         }}
       />
       <div className="campaigns-list-container">
-        <div style={{paddingLeft: 4}}>
-        <CustomHeader
-          left={[]}
-          right={['search', 'calendar', 'filter', 'pagination']}
-          pagination={{
-            startRecord: fetchCampaignsAPIResponse?.data?.startRecord || 0,
-            endRecord: fetchCampaignsAPIResponse?.data?.endRecord || 0,
-            totalRecords: fetchCampaignsAPIResponse?.data?.totalCount || 0,
-            setPageNo: setPageNo,
-            pageNo: pageNo,
-            lastPage: Math.ceil(
-              (fetchCampaignsAPIResponse?.data?.totalCount || 0) / pageSize
-            ),
-            setPageSize: setPageSize,
-            pageSize: pageSize,
-          }}
-          calendar={{
-            dateSelectionRange: dateSelectionRange,
-            setDateSelectionRange: (val) => {
-              dispatch(
-                updateEpochTimeWithScreen({
-                  startDate: val?.startDate,
-                  endDate: val?.endDate,
-                  screen: EpochScreenType.SEND_CAMPAIGN,
-                })
-              );
-            },
-            open: openCalender,
-            setOpen: setOpenCalender,
-          }}
-          SiftScreenType={SiftScreenEnum.CAMPAIGN_LIST_SCREEN}
-          search={{
-            placeholderText: 'Search by Campaign Name',
-            searchActiveScreen: 'sendCampaignScreen',
-          }}
-        />
+        <div style={{ paddingLeft: 4 }}>
+          <CustomHeader
+            left={[]}
+            right={['search', 'calendar', 'filter', 'pagination']}
+            pagination={{
+              startRecord: fetchCampaignsAPIResponse?.data?.startRecord || 0,
+              endRecord: fetchCampaignsAPIResponse?.data?.endRecord || 0,
+              totalRecords: fetchCampaignsAPIResponse?.data?.totalCount || 0,
+              setPageNo: setPageNo,
+              pageNo: pageNo,
+              lastPage: Math.ceil(
+                (fetchCampaignsAPIResponse?.data?.totalCount || 0) / pageSize
+              ),
+              setPageSize: setPageSize,
+              pageSize: pageSize,
+            }}
+            calendar={{
+              dateSelectionRange: dateSelectionRange,
+              setDateSelectionRange: (val) => {
+                dispatch(
+                  updateEpochTimeWithScreen({
+                    startDate: val?.startDate,
+                    endDate: val?.endDate,
+                    screen: EpochScreenType.SEND_CAMPAIGN,
+                  })
+                );
+              },
+              open: openCalender,
+              setOpen: setOpenCalender,
+            }}
+            SiftScreenType={SiftScreenEnum.CAMPAIGN_LIST_SCREEN}
+            search={{
+              placeholderText: 'Search by Campaign Name',
+              searchActiveScreen: 'sendCampaignScreen',
+            }}
+          />
         </div>
-    
+
         <AppliedSiftFilterView
           epochScreenType={EpochScreenType.SEND_CAMPAIGN}
         />
@@ -327,6 +327,7 @@ export const ChatDrawerForViewCampaign: React.FC<
             data={getRowCellDataMap(data ?? [])}
             headerPaddingLeft={45}
             rowPaddingLeft={45}
+            wrapperClassName={'fixActionColumn'}
           />
         )}
       </div>

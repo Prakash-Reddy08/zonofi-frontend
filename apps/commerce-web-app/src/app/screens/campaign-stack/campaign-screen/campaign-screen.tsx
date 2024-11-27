@@ -62,7 +62,11 @@ export const CampaignScreen: React.FC<{}> = () => {
         >
           <img
             alt="img"
-            src={item?.assets[0]?.source ?? SHARED_SVGS.SampleProductIcon}
+            src={
+              item?.assets[0]?.source && item?.imagePreview === 'LIST'
+                ? item?.assets[0]?.source
+                : SHARED_SVGS.CampaignDefaultImg
+            }
             width={'78px'}
             height={'52px'}
           />
