@@ -778,6 +778,7 @@ export type SellerActionStackParamList = {
   };
   AddProductScreen: {
     id?: number;
+    isForCurrentCustomer?: boolean;
   };
 };
 

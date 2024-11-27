@@ -1,3 +1,4 @@
+import { RouteProp, useRoute } from '@react-navigation/native';
 import { getBackgroundColor } from '@zonofi/chats-common';
 import {
   IAddProduct,
@@ -14,6 +15,7 @@ import {
   useAddProductContext,
   ValidationRule,
   valueRequired,
+  SellerActionStackParamList,
 } from '@zonofi/zono-app';
 import React from 'react';
 import { TouchableOpacity, View } from 'react-native';
@@ -40,7 +42,8 @@ export const ProductEditForm: React.FC<ProductEditFormProps> = ({
   onCategoryInputPress,
 }) => {
   const { product, setProduct, onPushScreen } = useAddProductContext();
-
+  const { params } =
+    useRoute<RouteProp<SellerActionStackParamList, 'AddProductScreen'>>();
   const onUpdateProductInfo = (key: keyof IAddProduct, value: string) => {
     let updatedVal = value;
     if (key === 'price') {
@@ -83,6 +86,7 @@ export const ProductEditForm: React.FC<ProductEditFormProps> = ({
         label: ' SKU Code* ',
         maxLength: 12,
         validationRules: [valueRequired],
+        editable: !params?.id,
         requireCount: true,
       },
       {
@@ -92,7 +96,7 @@ export const ProductEditForm: React.FC<ProductEditFormProps> = ({
         validationRules: [valueRequired],
       },
     ],
-    []
+    [params?.id]
   );
 
   return (
@@ -136,7 +140,6 @@ export const ProductEditForm: React.FC<ProductEditFormProps> = ({
 
           return (
             <AnimatedTextInput
-              {...inputProps}
               value={
                 product?.[inputProps.key as keyof Omit<IAddProduct, 'category'>]
               }
@@ -149,6 +152,7 @@ export const ProductEditForm: React.FC<ProductEditFormProps> = ({
               textFontStyle={globalStyles.ttHovesMedium16}
               errorTextStyle={globalStyles.textAlignLeft}
               checkFocus={false}
+              {...inputProps}
             />
           );
         })}

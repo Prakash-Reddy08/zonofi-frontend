@@ -29,12 +29,13 @@ interface IAddProduct {
 interface CFAWithMOQ {
   name: string;
   cfaId: string;
-  divisionId: string;
-  divisionName: string;
-  divisionCode: string;
   cfaCode: string;
-  divionsCount: number;
   moq: string;
+  isDefault?: boolean;
+  // divisionId: string;
+  // divisionName: string;
+  // divisionCode: string;
+  // divionsCount: number;
 }
 
 enum AddProductScreenEnum {
@@ -71,8 +72,10 @@ interface FormContextType {
   /* product detail */
   productDetail?: ProductVariants;
   isProductDetailLoading: boolean;
+  isRefetchProductDetail: boolean;
   setProductDetail: Dispatch<SetStateAction<ProductVariants>>;
   setIsProductDetailLoading: Dispatch<SetStateAction<boolean>>;
+  setIsRefetchProductDetail: Dispatch<SetStateAction<boolean>>;
 }
 
 const initialFormData = {
@@ -115,8 +118,10 @@ const initialFormData = {
 
   /* product detail */
   isProductDetailLoading: true,
+  isRefetchProductDetail: false,
   setProductDetail: () => {},
   setIsProductDetailLoading: () => {},
+  setIsRefetchProductDetail: () => {},
 };
 
 const AddProductContext = React.createContext<FormContextType>(initialFormData);
@@ -150,7 +155,8 @@ const AddProductProvider = ({ children }: AddProductProviderProps) => {
   const [navigationStack, setNavigationStack] = React.useState<
     AddProductScreenEnum[]
   >([]);
-
+  const [isRefetchProductDetail, setIsRefetchProductDetail] =
+    React.useState<boolean>(false);
   // hook
   const navigation = useNavigation();
 
@@ -213,7 +219,9 @@ const AddProductProvider = ({ children }: AddProductProviderProps) => {
 
         /* product details */
         isProductDetailLoading,
+        isRefetchProductDetail,
         setIsProductDetailLoading,
+        setIsRefetchProductDetail,
         productDetail,
         setProductDetail,
       }}

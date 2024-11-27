@@ -7,11 +7,13 @@ import {
   SelectInput,
   Text,
   useAddProductContext,
+  SellerActionStackParamList,
 } from '@zonofi/zono-app';
 import React from 'react';
 import { TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { AssignCfaItem } from './assigned-cfa-item';
+import { RouteProp, useRoute } from '@react-navigation/native';
 
 interface Props {
   onAssignCfaBtnPress: () => void;
@@ -34,8 +36,12 @@ export const OtherDetailsSection: React.FC<Props> = ({
     () => divisionList.find((division) => division.id === selectedDivisionId),
     [divisionList, selectedDivisionId]
   );
-  const inputs = React.useMemo(() => {
-    const items = [
+  console.log('selected Division => ', selectedDivision);
+  const { params } =
+    useRoute<RouteProp<SellerActionStackParamList, 'AddProductScreen'>>();
+
+  const inputs = React.useMemo(
+    () => [
       [
         {
           type: 'text',
@@ -86,9 +92,9 @@ export const OtherDetailsSection: React.FC<Props> = ({
       //       keyboardType: InputKeyboardType.NUMBER,
       //     },
       //   ],
-    ];
-    return items;
-  }, []);
+    ],
+    []
+  );
 
   const onUpdateProductInfo = (key: string, value: string) => {
     setProduct((prev) => ({
@@ -141,7 +147,7 @@ export const OtherDetailsSection: React.FC<Props> = ({
                     labeltextColor={colors['lightTheme'].textSecondary}
                     labelTextStyle={globalStyles.ttHovesMedium14.fontFamily}
                     isEmpty={!selectedDivision}
-                    isDisabled={true}
+                    isDisabled={!!params?.isForCurrentCustomer}
                     containerStyle={globalStyles.flex1}
                   >
                     <View
@@ -155,7 +161,9 @@ export const OtherDetailsSection: React.FC<Props> = ({
                         style={[
                           globalStyles.ttHovesMedium16,
                           {
-                            color: colors['lightTheme'].primaryTextBlack,
+                            color: !params?.isForCurrentCustomer
+                              ? colors['lightTheme'].grey
+                              : colors['lightTheme'].primaryTextBlack,
                           },
                         ]}
                       >

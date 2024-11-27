@@ -30,7 +30,7 @@ export const divisionApi = Api.injectEndpoints({
       }
     >({
       query(arg) {
-        const { workspaceId, ...params } = arg;
+        const { workspaceId, isNoCache, ...params } = arg;
         const queryParams = getQueryParams({
           ...params,
           sellerWorkspaceId: workspaceId,
@@ -38,7 +38,7 @@ export const divisionApi = Api.injectEndpoints({
         return {
           url: `hub/orgs/api/division?workspaceId=${workspaceId}&${queryParams}`,
           method: 'GET',
-          ...(arg.isNoCache
+          ...(isNoCache
             ? {
                 headers: {
                   'Cache-control': 'no-cache',
