@@ -18,6 +18,10 @@ export const chatActionViewCampaignsConfig: Record<
     name: 'Created Date',
     alignment: 'flex-start',
   },
+  status: {
+    name: 'status',
+    isComponent: true,
+  },
   products: { name: 'Products', alignment: 'flex-end' },
   action: {
     name: '',

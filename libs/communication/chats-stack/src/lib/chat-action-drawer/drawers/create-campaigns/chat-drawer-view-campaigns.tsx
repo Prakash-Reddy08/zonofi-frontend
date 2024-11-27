@@ -32,6 +32,7 @@ import {
   getAppliedFiltersByScreen,
   getSearchKey,
   getSearchActiveScreen,
+  useLazyGetCampaignFiltersQuery
 } from '@zonofi/seller-rtk-store';
 import { debounce } from 'lodash';
 import { useReactTableCell } from '@zonofi/seller-utilities';
@@ -45,6 +46,7 @@ import {
   AppliedSiftFilterView,
   CustomHeader,
 } from '@zonofi/seller-design-system';
+import { GetStatus } from '@zonofi/zo-components';
 
 interface ChatDrawerForViewCampaignProps {
   onCloseActionDrawer: () => void;
@@ -69,8 +71,8 @@ export const ChatDrawerForViewCampaign: React.FC<
 
   const [fetchCampaignsAPI, fetchCampaignsAPIResponse] =
     useGetAllCampaignsMutation();
+  const [getCampaignFilters] = useLazyGetCampaignFiltersQuery();
   const [openCalender, setOpenCalender] = useState(false);
-
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const workspaceId = useAppSelector(getWorkspaceId);
   const activeSearchScreen = useAppSelector(getSearchActiveScreen);
@@ -83,7 +85,7 @@ export const ChatDrawerForViewCampaign: React.FC<
     getEpochRangeWithScreen(EpochScreenType.SEND_CAMPAIGN)
   );
   const appliedSiftFilters = useAppSelector(
-    getAppliedFiltersByScreen(SiftScreenEnum.CAMPAIGN_LIST_SCREEN)
+    getAppliedFiltersByScreen(SiftScreenEnum.SEND_CAMPAIGN_SCREEN)
   );
 
   const columns = useReactTableCell(
@@ -94,6 +96,17 @@ export const ChatDrawerForViewCampaign: React.FC<
     '',
     () => {}
   );
+
+  const getColor = (status: string) => {
+    if (status === 'Not Published') {
+      return {
+        bgColor: '#fdf3ec',
+        fontColor: '#F08943',
+      };
+    }
+
+    return { bgColor: '#4F9E521A', fontColor: '#4F9E52' };
+  };
 
   const fetchCampaignList = () => {
     const status = appliedSiftFilters?.campaignStatus;
@@ -148,6 +161,15 @@ export const ChatDrawerForViewCampaign: React.FC<
       debounceSearch.cancel();
     };
   }, [searchKey]);
+
+  useEffect(() => {
+    getCampaignFilters({
+      workspaceId: workspaceId,
+      sellerWorkspaceId: workspaceId,
+      pageNo: 1,
+      pageSize: 40,
+    });
+  },[])
 
   useEffect(() => {
     fetchCampaignList();
@@ -237,6 +259,13 @@ export const ChatDrawerForViewCampaign: React.FC<
         </span>
       ),
       products: item?.productVariantsCount,
+      status: (
+        <GetStatus
+          text={item?.status}
+          bgColor={getColor(item?.status).bgColor}
+          fontColor={getColor(item?.status).fontColor}
+        />
+      ),
       action: (
         <div
           style={{
@@ -308,7 +337,8 @@ export const ChatDrawerForViewCampaign: React.FC<
               open: openCalender,
               setOpen: setOpenCalender,
             }}
-            SiftScreenType={SiftScreenEnum.CAMPAIGN_LIST_SCREEN}
+            filter={{}}
+            SiftScreenType={SiftScreenEnum.SEND_CAMPAIGN_SCREEN}
             search={{
               placeholderText: 'Search by Campaign Name',
               searchActiveScreen: 'sendCampaignScreen',

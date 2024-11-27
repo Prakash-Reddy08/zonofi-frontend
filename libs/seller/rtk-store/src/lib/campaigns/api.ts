@@ -239,6 +239,14 @@ export const campaginsApi = Api.injectEndpoints({
               },
             })
           );
+          dispatch(
+            updateSiftByScreen({
+              screen: SiftScreenEnum.SEND_CAMPAIGN_SCREEN,
+              filters: {
+                campaignStatus: statusList,
+              },
+            })
+          );
         });
       },
     }),
