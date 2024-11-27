@@ -430,7 +430,7 @@ export const OrderDetailsScreen: React.FC = () => {
   const showCancelOrderBtn = useMemo(() => {
     if (loggedInUserType === 'distributor') {
       if (
-        // response?.data?.userType !== 'C' &&
+        response?.data?.userType !== 'C' &&
         response?.data?.status?.toLowerCase()?.includes('submitted')
       ) {
         return true;
@@ -834,7 +834,7 @@ export const OrderDetailsScreen: React.FC = () => {
     .filter((key) => columnConfig[key].isAdditional)
     .map((filteredKey) => ({ ...columnConfig[filteredKey], key: filteredKey }));
 
-  const onDownloadOrder = (type: string,downloadtype:string) => {
+  const onDownloadOrder = (type: string, downloadtype: string) => {
     console.log(response?.data, 'return the responsedatass');
     downloadOrder({
       workspaceId: workspaceId,
@@ -843,7 +843,7 @@ export const OrderDetailsScreen: React.FC = () => {
       customerId:
         selectedCustomer?.id || selectedPrincipal?.inviteId || customerId,
       type: type,
-      downloadtype:downloadtype
+      downloadtype: downloadtype,
     });
 
     // downloadOrderDetails({
