@@ -72,6 +72,7 @@ export const RecentOrdersReport: React.FC<recentOrdersReport> = ({
     },
     customer: {
       name: 'Customer',
+      isComponent: true,
     },
     status: {
       name: 'Status',
@@ -101,7 +102,32 @@ export const RecentOrdersReport: React.FC<recentOrdersReport> = ({
         orderDate: item?.orderdate,
         qty: item?.numproducts,
         value: getFormattedAmount(Number(item?.totalvalue) / 100),
-        customer: item?.customername,
+        customer: (
+          <div style={{ display: 'flex', flexDirection: 'column' }}>
+            <span
+              style={{
+                fontFamily: 'Segoe-UI',
+                whiteSpace: 'nowrap',
+                display: 'flex',
+                alignItems: 'center',
+                color: 'rgb(52, 167, 232)',
+              }}
+            >
+              {item?.customerFirmName}
+            </span>
+            <span
+              style={{
+                color: 'rgb(117, 129, 149)',
+                fontFamily: 'Segoe-UI',
+                fontWeight: '500',
+                fontSize: 12,
+                margin: 1,
+              }}
+            >
+              {item?.customername}
+            </span>
+          </div>
+        ),
         status: (
           <OrderStatusTags orderStatus={getStatus(item.status)} inList={true} />
         ),

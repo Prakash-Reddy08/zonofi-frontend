@@ -192,6 +192,7 @@ export type ChatActionViewCampaignColumnKey =
   | 'view'
   | 'createdDate'
   | 'products'
+  | 'status'
   | 'action';
 
 export type CustomerReturnDetailsColumnKey =

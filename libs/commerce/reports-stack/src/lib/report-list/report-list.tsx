@@ -226,7 +226,7 @@ export const ReportList: React.FC<ReportListProps> = ({
           item?.salesPersonsName ?? '-'
         ),
       customers:
-        reportType === ReportType.SALES_LEADERBOARD_REPORT ? (
+        reportType === ReportType.SALES_LEADERBOARD_REPORT && false ? (
           <TexWithTruncate
             textWithHyperLink={!item?.isFooter && true}
             onClickAction={() => {

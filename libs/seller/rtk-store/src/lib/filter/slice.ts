@@ -82,7 +82,7 @@ const initialState: FiltersState = {
       endDate: new Date(moment().format('YYYY-MM-DD')),
     },
     [EpochScreenType.REPORT]: {
-      startDate: new Date(moment().subtract(30, 'days').format()),
+      startDate: new Date(moment().startOf('week').toDate()),
       endDate: new Date(moment().format('YYYY-MM-DD')),
     },
     [EpochScreenType.ORDERLIST]: {
@@ -105,6 +105,7 @@ const initialState: FiltersState = {
     [SiftScreenEnum.ORDER_DETAILS_REPORT]: undefined,
     [SiftScreenEnum.SALES_LEADERBOARD_REPORT]: undefined,
     [SiftScreenEnum.CAMPAIGN_LIST_SCREEN]: undefined,
+    [SiftScreenEnum.SEND_CAMPAIGN_SCREEN]: undefined,
   },
   threadsFilters: {
     transactionStatus: {

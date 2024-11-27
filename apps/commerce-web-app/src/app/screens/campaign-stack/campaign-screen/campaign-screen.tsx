@@ -47,6 +47,7 @@ export const CampaignScreen: React.FC<{}> = () => {
     setPageSize,
     setOpenDrawer,
     getAllCampaignList,
+    isUserPermittedToCreateCampaign,
   } = useCampaingScreen();
 
   const getColumnData = () => {
@@ -62,7 +63,11 @@ export const CampaignScreen: React.FC<{}> = () => {
         >
           <img
             alt="img"
-            src={item?.assets[0]?.source ?? SHARED_SVGS.SampleProductIcon}
+            src={
+              item?.assets[0]?.source && item?.imagePreview === 'LIST'
+                ? item?.assets[0]?.source
+                : SHARED_SVGS.CampaignDefaultImg
+            }
             width={'78px'}
             height={'52px'}
           />
@@ -220,7 +225,9 @@ export const CampaignScreen: React.FC<{}> = () => {
           // Please Use Sift Filter
           filter={{}}
           SiftScreenType={SiftScreenEnum.CAMPAIGN_LIST_SCREEN}
-          extraJSXElements={[<CreateCampaign />]}
+          extraJSXElements={
+            isUserPermittedToCreateCampaign ? [<CreateCampaign />] : []
+          }
         />
         {/* <AppliedSmartFilterView /> */}
         <AppliedSiftFilterView

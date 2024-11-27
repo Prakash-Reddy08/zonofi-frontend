@@ -80,7 +80,7 @@ export const ThreadDetailsModalGroup = forwardRef(
     const modalNum = useAppSelector(getModalNumber);
 
     const onBackdropPress = React.useCallback(() => {
-      resetSelectedData();
+      resetSelectedData?.();
       customerMemberRef.current?.close();
       addmemberModalRef.current?.close();
     }, []);
@@ -172,7 +172,7 @@ export const ThreadDetailsModalGroup = forwardRef(
           isloading={removeLoading}
           leftButtonText={Strings.CANCEL}
           onLeftButtonPress={() => {
-            resetSelectedData();
+            resetSelectedData?.();
             customerMemberRef.current?.close();
           }}
           rightButtonText={
@@ -232,7 +232,7 @@ export const ThreadDetailsModalGroup = forwardRef(
           rightText={Strings.ADD}
           onLeftPress={() => {
             setSearchText('');
-            dispatch(updateAllSelectedMemberItem());
+            dispatch(updateAllSelectedMemberItem(''));
             addmemberModalRef.current?.close();
           }}
           loading={rightLoader}
