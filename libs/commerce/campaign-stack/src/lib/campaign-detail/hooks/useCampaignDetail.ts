@@ -43,7 +43,6 @@ export const useCampaignDetail = ({
   const [recentAddedProductIds, setRecentAddedProductIds] = useState<string[]>(
     []
   );
-  const [createCampaign, createCampaignResponse] = useCreateCampaignMutation();
   const [successModal, setSuccessModal] = useState(false);
   const [warningModal, setWarningModal] = useState({
     open: false,
@@ -84,19 +83,13 @@ export const useCampaignDetail = ({
   };
 
   useEffect(() => {
-    if (createCampaignResponse?.isSuccess) {
+    if (publishCampaignResponse?.isSuccess) {
       setRecentAddedCustomerIds([]);
       setRecentAddedProductIds([]);
       setSuccessModal(true);
       getCampaignDetails();
     }
-  }, [createCampaignResponse, openCampaignDrawer, removalSuccess]);
-
-  useEffect(() => {
-    if (publishCampaignResponse?.isSuccess) {
-      setSuccessModal(true);
-    }
-  }, [publishCampaignResponse]);
+  }, [publishCampaignResponse, openCampaignDrawer, removalSuccess]);
 
   useEffect(() => {
     getCampaignDetails();
@@ -111,46 +104,16 @@ export const useCampaignDetail = ({
 
   const campaignId = params?.get('id') || '';
 
-  const onClickPublish = async (
-    publishedNow: boolean,
-    customerIds?: string[]
-  ) => {
-    if (customerIds && !_.isEmpty(customerIds)) {
-      const formData = new FormData();
-      const campaignData = getCampaignDetailsResponse?.data?.data;
-      //@ts-ignore
-      formData.append('sendNow', publishedNow);
-      formData.append('name', campaignData?.campaignName ?? '');
-      formData.append('description', campaignData?.description ?? '');
-
-      if (campaignData?.type) {
-        formData.append('type', campaignData?.type ?? '');
-      }
-      if (campaignData?.productView) {
-        formData.append('imagePreview', campaignData?.productView ?? '');
-      }
-
-      customerIds?.forEach((id) => {
-        formData.append('customerIds[]', id);
-      });
-
-      formData.append('id', campaignId);
-
-      await createCampaign({
-        workspaceId: workspace.id,
-        sellerWorkspaceId: workspace.id,
-        body: formData,
-      });
-    } else {
-      publishCampaign({
-        workspaceId,
-        sellerWorkspaceId: workspaceId,
-        body: {
-          campaignId,
-          sendAll: true,
-        },
-      });
-    }
+  const onClickPublish = async (sendAll: boolean, customerIds?: string[]) => {
+    publishCampaign({
+      workspaceId,
+      sellerWorkspaceId: workspaceId,
+      body: {
+        campaignId,
+        ...(customerIds ? customerIds : {}),
+        ...(sendAll ? { sendAll: true } : {}),
+      },
+    });
   };
 
   const campaignDetails = {
