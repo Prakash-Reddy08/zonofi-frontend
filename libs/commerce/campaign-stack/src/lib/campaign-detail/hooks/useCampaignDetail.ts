@@ -89,7 +89,7 @@ export const useCampaignDetail = ({
       setSuccessModal(true);
       getCampaignDetails();
     }
-  }, [publishCampaignResponse, openCampaignDrawer, removalSuccess]);
+  }, [publishCampaignResponse, removalSuccess]);
 
   useEffect(() => {
     getCampaignDetails();
