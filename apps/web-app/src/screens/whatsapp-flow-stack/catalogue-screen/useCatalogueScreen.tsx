@@ -210,9 +210,14 @@ export const useCatalogueScreen = () => {
     let from = 'catalog';
     if (campaignId) from = 'campaign';
     if (pricelistId) from = 'price-list';
-    navigate(
-      `${WEBROUTES.ORDER}/${orderSummary?.poFileId?.toString()}?from=${from}`
-    );
+    let route = `${
+      WEBROUTES.ORDER
+    }/${orderSummary?.poFileId?.toString()}?from=${from}`;
+
+    if (campaignId) {
+      route += `&campaignType=${getCampaignDetailsResponse?.data?.data?.type}`;
+    }
+    navigate(route);
   };
 
   const btnDisabled = useMemo(() => {
@@ -299,13 +304,19 @@ export const useCatalogueScreen = () => {
   };
 
   const getCampaignProducts = () => {
-    getCampaignProductsAPI({
-      campaignId,
-      customerId,
-      sellerWorkspaceId: workspaceId,
-      workspaceId: workspaceId,
-      searchKey,
-    });
+    if (
+      getCampaignDetailsResponse?.isSuccess &&
+      getCampaignDetailsResponse?.data?.data?.type
+    ) {
+      getCampaignProductsAPI({
+        campaignId,
+        customerId,
+        sellerWorkspaceId: workspaceId,
+        workspaceId: workspaceId,
+        searchKey,
+        camapaignType: getCampaignDetailsResponse?.data?.data?.type,
+      });
+    }
   };
 
   useEffect(() => {
@@ -336,7 +347,6 @@ export const useCatalogueScreen = () => {
           customerId,
           sellerWorkspaceId: workspaceId,
           campaignId,
-          includeProducts: true,
         },
       });
     }
@@ -406,47 +416,48 @@ export const useCatalogueScreen = () => {
     }
   }, [editOrderResponse]);
 
-  // useEffect(() => {
-  //   if (getCampaignDetailsResponse?.isSuccess) {
-  //     getCartAPI({
-  //       workspaceId,
-  //       body: {
-  //         customerId,
-  //         includeActiveOrders: true,
-  //         includeSummary: false,
-  //       },
-  //     });
-  //     setListData(
-  //       getCampaignDetailsResponse?.data?.data?.productVariants?.map((item) => {
-  //         let pv = item?.productVariants?.[0];
-  //         return {
-  //           name: pv?.name,
-  //           productVariantId: pv?.id,
-  //           sku: pv?.sku,
-  //           minOrderQty: pv?.minOrderQty,
-  //           pts: pv?.price,
-  //           isAddedToCart: false,
-  //           addedQty: null,
-  //           lineInOrder: undefined,
-  //           promotions: pv?.promotions ?? [],
-  //           discountedPrice: 0,
-  //           productImage: pv?.assets?.[0]?.redirectUrl || '',
-  //         };
-  //       })
-  //     );
-  //   } else if (getCampaignDetailsResponse?.isError) {
-  //     console.log('error: ', getCampaignDetailsResponse?.error);
-  //     if (getCampaignDetailsResponse?.error) {
-  //       setError({
-  //         show: true,
-  //         code: (getCampaignDetailsResponse?.error as any)?.status ?? 500,
-  //         message:
-  //           (getCampaignDetailsResponse?.error as any)?.data?.message
-  //             ?.message ?? 'Something went wrong!',
-  //       });
-  //     }
-  //   }
-  // }, [getCampaignDetailsResponse]);
+  useEffect(() => {
+    if (getCampaignDetailsResponse?.isSuccess) {
+      getCampaignProducts();
+      // getCartAPI({
+      //   workspaceId,
+      //   body: {
+      //     customerId,
+      //     includeActiveOrders: true,
+      //     includeSummary: false,
+      //   },
+      // });
+      // setListData(
+      //   getCampaignDetailsResponse?.data?.data?.productVariants?.map((item) => {
+      //     let pv = item?.productVariants?.[0];
+      //     return {
+      //       name: pv?.name,
+      //       productVariantId: pv?.id,
+      //       sku: pv?.sku,
+      //       minOrderQty: pv?.minOrderQty,
+      //       pts: pv?.price,
+      //       isAddedToCart: false,
+      //       addedQty: null,
+      //       lineInOrder: undefined,
+      //       promotions: pv?.promotions ?? [],
+      //       discountedPrice: 0,
+      //       productImage: pv?.assets?.[0]?.redirectUrl || '',
+      //     };
+      //   })
+      // );
+    } else if (getCampaignDetailsResponse?.isError) {
+      console.log('error: ', getCampaignDetailsResponse?.error);
+      if (getCampaignDetailsResponse?.error) {
+        setError({
+          show: true,
+          code: (getCampaignDetailsResponse?.error as any)?.status ?? 500,
+          message:
+            (getCampaignDetailsResponse?.error as any)?.data?.message
+              ?.message ?? 'Something went wrong!',
+        });
+      }
+    }
+  }, [getCampaignDetailsResponse]);
 
   useEffect(() => {
     if (getCampaignProductsAPIResponse?.isSuccess) {

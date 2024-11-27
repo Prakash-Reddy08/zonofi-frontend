@@ -1,4 +1,4 @@
-import React, { useContext } from 'react';
+import React, { useContext, useMemo } from 'react';
 import { CustomSvg, ThemeContext } from '@zonofi/shared';
 import { LoadingSpinner, SVGS } from '@zonofi/zono-money-design-system';
 import { useAppSelector } from '@zonofi/zono-money-helpers';
@@ -10,13 +10,24 @@ import {
 import { useCatalogueScreen } from './useCatalogueScreen';
 import './catalogue-screen.scss';
 import { isUndefined } from 'lodash';
+import { useLocation } from 'react-router';
 
 export const CatalogueScreen: React.FC = () => {
   const { theme } = useContext(ThemeContext);
+  const location = useLocation();
 
-  const isCatalogue = location?.pathname?.includes('catalogue');
-  const isPriceList = location?.pathname?.includes('pricelist');
-  const isCampaign = location?.pathname?.includes('campaign');
+  const isCatalogue = useMemo(
+    () => location?.pathname?.includes('catalogue'),
+    []
+  );
+  const isPriceList = useMemo(
+    () => location?.pathname?.includes('pricelist'),
+    []
+  );
+  const isCampaign = useMemo(
+    () => location?.pathname?.includes('campaign'),
+    []
+  );
 
   const inviteData = useAppSelector(getCustomerInvite);
 
