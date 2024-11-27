@@ -147,6 +147,7 @@ export const RecentInvoicesReport: React.FC<RecentInvoicesReport> = ({
     },
     customer: {
       name: 'Customer',
+      isComponent:true
     },
     status: {
       name: 'Status',
@@ -178,7 +179,32 @@ export const RecentInvoicesReport: React.FC<RecentInvoicesReport> = ({
         date: item?.invoiceDate,
         qty: item?.qty || 0,
         value: getFormattedAmount(Number(item?.invoiceValue) / 100),
-        customer: item?.customerName,
+        customer: (
+          <div style={{ display: 'flex', flexDirection: 'column' }}>
+            <p
+              style={{
+                fontFamily: 'Segoe-UI',
+                whiteSpace: 'nowrap',
+                display: 'flex',
+                alignItems: 'center',
+                color: 'rgb(52, 167, 232)',
+              }}
+            >
+              {item?.customerFirmName}
+            </p>
+            <p
+              style={{
+                color: 'rgb(117, 129, 149)',
+                fontFamily: 'Segoe-UI',
+                fontWeight: '500',
+                fontSize: 12,
+                margin: 1,
+              }}
+            >
+              {item?.customername}
+            </p>
+          </div>
+        ),
         status: getStatus(item?.invoiceStatus, theme),
       };
     });
