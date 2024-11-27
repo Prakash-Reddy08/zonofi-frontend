@@ -105,6 +105,7 @@ const initialState: FiltersState = {
     [SiftScreenEnum.ORDER_DETAILS_REPORT]: undefined,
     [SiftScreenEnum.SALES_LEADERBOARD_REPORT]: undefined,
     [SiftScreenEnum.CAMPAIGN_LIST_SCREEN]: undefined,
+    [SiftScreenEnum.SEND_CAMPAIGN_SCREEN]: undefined,
   },
   threadsFilters: {
     transactionStatus: {
