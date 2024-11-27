@@ -1,4 +1,3 @@
-export * from './types/function-types';
 export * from './types/interfaces';
 export * from './types/enum';
 export * from './assits/validation-rules';
