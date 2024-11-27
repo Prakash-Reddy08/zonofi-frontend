@@ -496,7 +496,7 @@ export const useCollectPaymentDetails = (
   };
 
   // Function to show error toast
-  const showErrorToast = (errors: any[]) => {
+  const validationToast = (errors: any[]) => {
     setCreatPaymentLoader(false);
     const message = errors.join('\n');
     errorToastMessage(message);
@@ -569,7 +569,7 @@ export const useCollectPaymentDetails = (
       // Validate required fields
       const validationErrors = validatePaymentPayload(payload);
       if (validationErrors.length) {
-        showErrorToast(validationErrors);
+        validationToast(validationErrors);
         return;
       }
 
