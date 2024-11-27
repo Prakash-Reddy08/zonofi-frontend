@@ -363,33 +363,42 @@ const OrderEditScreenLayout: React.FC<Props> = ({
                           )}
                         </div>
                       )}
-                      {lineItem?.promotionIds?.length !== 0 && (
-                        <div style={{ display: 'flex' }}>
-                          <div
-                            style={{
-                              background: '#d3f7c7',
-                              padding: '2px 6px',
-                              margin: '0 0 2px',
-                              display: 'flex',
-                              justifyContent: 'center',
-                              alignItems: 'center',
-                              gap: '5px',
-                              borderRadius: '3px',
-                            }}
-                          >
-                            {/* <img height={10} src={SVGS.DiscountIconFindProduct} /> */}
-                            <span
+                      {lineItem?.promotionIds &&
+                        lineItem?.promotionIds?.length !== 0 && (
+                          <div style={{ display: 'flex' }}>
+                            <div
                               style={{
-                                fontSize: '10px',
-                                color: '#6bbe4d',
-                                textTransform: 'none',
-                                ...theme.fontConfig.condensedSemiBold,
+                                background: '#d3f7c7',
+                                padding: '2px 6px',
+                                margin: '0 0 2px',
+                                display: 'flex',
+                                justifyContent: 'center',
+                                alignItems: 'center',
+                                gap: '5px',
+                                borderRadius: '3px',
                               }}
                             >
-                              Offer Applied
-                            </span>
+                              {/* <img height={10} src={SVGS.DiscountIconFindProduct} /> */}
+                              <span
+                                style={{
+                                  fontSize: '10px',
+                                  color: '#6bbe4d',
+                                  textTransform: 'none',
+                                  ...theme.fontConfig.condensedSemiBold,
+                                }}
+                              >
+                                Offer Applied
+                              </span>
+                            </div>
                           </div>
-                        </div>
+                        )}
+                      {lineItem?.skuCode === '-' && (
+                        <span
+                          style={theme.fontConfig.regular}
+                          className="catalog_moq_error"
+                        >
+                          Product not found
+                        </span>
                       )}
                     </div>
                   </div>
@@ -732,7 +741,7 @@ const OrderEditScreenLayout: React.FC<Props> = ({
           >
             {orderData?.importSource === 'manual'
               ? 'Submit Order'
-              : 'Send Requirement'}
+              : 'Get Estimate'}
           </Button>
         </div>
       </div>

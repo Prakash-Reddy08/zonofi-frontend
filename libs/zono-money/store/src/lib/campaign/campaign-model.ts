@@ -276,6 +276,7 @@ export interface CampaignDetailsV2Cfa {
 export interface CampaignProductsRequest {
   campaignId: string;
   sellerWorkspaceId: string;
+  customerId?: string;
   workspaceId: string;
   searchKey?: string;
   divisionIds?: string[];
