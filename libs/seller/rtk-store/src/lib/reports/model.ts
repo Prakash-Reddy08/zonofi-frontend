@@ -445,6 +445,7 @@ export interface CustomerCfaReportRequest {
   };
   searchKey?: string;
   dispatchFilters?: boolean;
+  salesmenIds?: string[];
   orderBy?: {
     column?: string;
     order?: string;
