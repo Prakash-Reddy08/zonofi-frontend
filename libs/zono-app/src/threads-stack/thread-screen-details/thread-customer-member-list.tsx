@@ -1,35 +1,35 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import {
-  AddChannelMemberRequest,
+  dispatch,
+  IssueRole,
+  showToast,
+  ErrorVariants,
+  useAppSelector,
   ChannelCustomer,
   ChannelDetails,
-  ChannelTeamMember,
-  ErrorVariants,
-  IssueRole,
-  RemoveThreadAction,
   allCommonTheads,
-  dispatch,
-  getAllSelectedMemberItems,
-  showToast,
-  updateAllSelectedMemberItem,
+  ChannelTeamMember,
   updateModalNumber,
-  useAppSelector,
+  RemoveThreadAction,
+  AddChannelMemberRequest,
+  getAllSelectedMemberItems,
+  updateAllSelectedMemberItem,
 } from '@zonofi/seller-rtk-store';
-import Clipboard from '@react-native-clipboard/clipboard';
-import { createCustomerMemberList } from '../get-member-customer';
-import { generateCustomerMemeberDetails } from '../get-all-customer-member-details';
-import { ThreadDetailSection } from '../thread-detail-section';
-import { Strings, ZONOAPPROUTES } from '../../constants';
-import { camelCase, isEmpty, startCase } from 'lodash';
-import { getConfigValue } from '@zonofi/common';
-import { useChannelDetails } from '../useChannelDetails';
-import { useThreadApiCalls } from '../useThreadApiCalls';
-import { AdminType, ThreadDetailsModalRef } from '../../types';
-import { ThreadDetailsModalGroup } from '../thread-details-modal-group';
 import { Avatar } from '../../common';
 import { hasValue } from '../../helpers';
-import { createBottomThreadOptions } from '../get-bottom-thread-actions';
+import { getConfigValue } from '@zonofi/common';
+import { camelCase, isEmpty, startCase } from 'lodash';
+import { Strings, ZONOAPPROUTES } from '../../constants';
+import { useChannelDetails } from '../useChannelDetails';
+import { useThreadApiCalls } from '../useThreadApiCalls';
 import { useNavigation } from '@react-navigation/native';
+import Clipboard from '@react-native-clipboard/clipboard';
+import { ThreadDetailSection } from '../thread-detail-section';
+import { AdminType, ThreadDetailsModalRef } from '../../types';
+import { createCustomerMemberList } from '../get-member-customer';
+import { ThreadDetailsModalGroup } from '../thread-details-modal-group';
+import { createBottomThreadOptions } from '../get-bottom-thread-actions';
+import { generateCustomerMemeberDetails } from '../get-all-customer-member-details';
 
 export const ThreadCustomerMemberList: React.FC = () => {
   const {
@@ -178,7 +178,8 @@ export const ThreadCustomerMemberList: React.FC = () => {
         'employeeName',
         'role',
         handlePress,
-        'teamMember'
+        'teamMember',
+        'issueRole'
       )
     : [];
 
@@ -189,7 +190,8 @@ export const ThreadCustomerMemberList: React.FC = () => {
         'employeeName',
         'companyName',
         handlePress,
-        'teamMember'
+        'teamMember',
+        'issueRole'
       )
     : [];
 
