@@ -55,6 +55,7 @@ export const CampaignProductModal = forwardRef(
     const [lastPageNo, setLastPageNo] = useState<number | null>(null);
     const [productsList, setProductsList] = useState<ProductVariants[]>([]);
     const [addLoader, setAddLoader] = useState(false);
+    const [totalCount, setTotalCount] = useState('00');
 
     const onRefresh = useCallback(() => {
       setRefreshing(true);
@@ -81,6 +82,7 @@ export const CampaignProductModal = forwardRef(
           }
         });
         setLastPageNo(Number(currentPageNo));
+        setTotalCount(String(productsResponse.data?.total));
       }
     }, [productsResponse, config]);
 
@@ -120,13 +122,7 @@ export const CampaignProductModal = forwardRef(
         selectedIds?.length > 9
           ? selectedIds?.length
           : `0${selectedIds?.length}`;
-
-      const formattedTotalCount = productsResponse?.data?.total
-        ? productsResponse?.data?.total > 9
-          ? productsResponse?.data?.total
-          : `0${productsResponse?.data?.total}`
-        : '00';
-      return `${formattedSelectedCount}/${formattedTotalCount}`;
+      return formattedSelectedCount;
     }, [selectedIds]);
 
     const RenderContent = () => {
@@ -147,7 +143,9 @@ export const CampaignProductModal = forwardRef(
               { color: colors['lightTheme'].secondaryBlack },
             ]}
           >
-            {`${selectedProductsCount} ${Strings.PRODUCT_SELECTED}`}
+            {`${selectedProductsCount}/${
+              Number(totalCount) > 9 ? totalCount : `0${totalCount}`
+            } ${Strings.PRODUCT_SELECTED}`}
           </Text>
 
           <FlatList
