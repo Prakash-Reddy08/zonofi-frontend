@@ -221,6 +221,7 @@ export const DashboardAppliedFilters: React.FC<
                 className="dashboard-filters-list-item"
                 onClick={() => {
                   setSelectedFilter(item);
+                  setSegmentInput('')
                   fetchDashboardFiltersApi(
                     DashboardAppliedFiltersEnum.PRODUCT === item
                       ? DashboardFilterEnum.SKU

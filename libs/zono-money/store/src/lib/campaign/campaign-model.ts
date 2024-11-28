@@ -283,7 +283,7 @@ export interface CampaignProductsRequest {
   categoryCodes?: string[];
   pageNo?: number;
   pageSize?: number;
-  camapaignType?: string;
+  campaignType?: string;
 }
 
 export interface CampaignProductsResponse {
