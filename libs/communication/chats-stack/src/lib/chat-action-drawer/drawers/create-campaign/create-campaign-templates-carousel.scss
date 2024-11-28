@@ -1,0 +1,75 @@
+.carousel-container {
+  display: flex;
+  gap: 2rem;
+  &-template {
+    width: 398px;
+    height: 551px;
+    box-shadow: 0px 0px 12px 0px #00000040;
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    &-header {
+      background-color: #ffffff;
+      flex: 0.1;
+      overflow: hidden;
+      border-top-left-radius: 8px;
+      border-top-right-radius: 8px;
+      display: flex;
+      padding: 0 12px;
+      height: 40px;
+      justify-content: space-between;
+      align-items: center;
+      &-name {
+        font-size: 14px;
+      }
+      &-sidename {
+        font-size: 10px;
+        color: #8c8c8c;
+      }
+    }
+    &-body {
+      flex: 0.9;
+      background-color: #ece3d2;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      &-card {
+        background-color: #ffffff;
+        width: 326px;
+        height: 449px;
+        border-radius: 12px;
+        box-sizing: border-box;
+        padding: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        &-name {
+          font-size: 12px;
+          line-height: 16px;
+          color: #32a7e8;
+        }
+        &-image {
+          width: 302px;
+          height: 133px;
+          background-color: #ebf6fd;
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          border-radius: 4px;
+          font-size: 12px;
+          color: #8c8c8c;
+        }
+        &-message {
+          &-title {
+            font-size: 14px;
+          }
+        }
+      }
+    }
+  }
+  &-leftarrow,
+  &-rightarrow {
+    margin-top: auto;
+    margin-bottom: auto;
+  }
+}

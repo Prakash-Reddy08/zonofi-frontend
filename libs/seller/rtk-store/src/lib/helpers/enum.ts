@@ -82,7 +82,7 @@ export enum OrderStatusEnum {
   MAPPING_FAILED = 'MAPPING_FAILED',
   DRAFT = 'DRAFT',
   DELIVERED = 'Delivered',
-  DELIVERED_ = 'DELIVERED'
+  DELIVERED_ = 'DELIVERED',
 }
 
 export enum InvoiceStatusEnum {
@@ -95,14 +95,14 @@ export enum InvoiceStatusEnum {
   UNPAID = 'UD',
 }
 
-export const InvoiceStatusNames =  {
-  [InvoiceStatusEnum.PAYMENT_PENDING] : 'Payment Pending',
+export const InvoiceStatusNames = {
+  [InvoiceStatusEnum.PAYMENT_PENDING]: 'Payment Pending',
   [InvoiceStatusEnum.CANCELLED]: 'Cancelled',
-  [InvoiceStatusEnum.PAID] :'Paid',
-  [InvoiceStatusEnum.PARTIALLY_PAID] : 'Partially Paid',
-  [InvoiceStatusEnum.OVER_DUE] : 'Over Due',
-  [InvoiceStatusEnum.UNPAID] : 'Unpaid'
-}
+  [InvoiceStatusEnum.PAID]: 'Paid',
+  [InvoiceStatusEnum.PARTIALLY_PAID]: 'Partially Paid',
+  [InvoiceStatusEnum.OVER_DUE]: 'Over Due',
+  [InvoiceStatusEnum.UNPAID]: 'Unpaid',
+};
 
 export const BeforeConfirmedOrderStatuses = [
   OrderStatusEnum.CREATED,
@@ -185,4 +185,9 @@ export enum ActiveCampaignView {
   PRODUCT_SELECT_VIEW = 'Product Select View',
   Campaign_List_View = 'Campaign_List_View',
   Campaign_Edit_View = 'Campaign_Edit_View',
+}
+
+export enum CreateCampaignView {
+  FROM_SCRATCH = 'From Scratch',
+  FROM_TEMPLATE = 'From Template',
 }

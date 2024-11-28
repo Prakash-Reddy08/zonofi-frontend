@@ -21,6 +21,7 @@ export type ChatActions =
   | 'template'
   | 'ledger'
   | 'campaign'
+  | 'createCampaign'
   | 'priceList'
   | 'dispatch'
   | 'collectPayment';
@@ -162,6 +163,13 @@ export const useGetChatActions = (
       title: 'Send Campaign',
       icon: 'Campaign',
       onPress: () => actionPress(ChatActionType.SEND_CAMPAIGNS),
+      color: colors.azureishWhite,
+      disabled: isMember,
+    },
+    createCampaign: {
+      title: 'Create Campaign',
+      icon: 'Campaign',
+      onPress: () => actionPress(ChatActionType.CREATE_CAMPAIGN),
       color: colors.azureishWhite,
       disabled: isMember,
     },

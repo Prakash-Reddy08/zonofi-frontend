@@ -34,6 +34,7 @@ import { ChatActionType, MessagePayload, MessageType } from '@zonofi/common';
 import { usePublishMessage } from '@zonofi/chats-common';
 import CreateDispatchNote from './drawers/create-dispatch-note/create-dispatch-note';
 import { DispatchNoteDetailDrawer } from '@zonofi/commerce-dispatch-stack';
+import { ChatDrawerCreateCampaign } from './drawers/create-campaign';
 
 export const ChatActionDrawer: React.FC = () => {
   const pubnub = usePubNub();
@@ -142,6 +143,8 @@ export const ChatActionDrawer: React.FC = () => {
       return <ChatActionsLedgersDrawer publishMessage={onPublishMessage} />;
     case ChatActionType.SEND_CAMPAIGNS:
       return <ChatDrawerForCreateCampaign />;
+    case ChatActionType.CREATE_CAMPAIGN:
+      return <ChatDrawerCreateCampaign />;
     // case ChatActionType.VIEW_ORDER:
     //   return <ChatActionViewOrderDrawer />;
     // case ChatActionType.VIEW_INVOICE:
