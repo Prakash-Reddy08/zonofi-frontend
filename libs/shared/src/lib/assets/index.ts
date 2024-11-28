@@ -210,7 +210,6 @@ import MinusIcon from './svgs/minus-icon.svg';
 import IconPlus from './svgs/plus-icon.svg';
 import ReturnIcon from './svgs/return.svg';
 import ZotokIcon from './svgs/brand-logos/zotok.svg';
-import WhatsAppBackground from './svgs/whatsapp-background.svg';
 import DownloadIcon from './svgs/icon-download.svg';
 import DocumentIcon from './svgs/document-icon.svg';
 import TrendingDown from './svgs/trending-down.svg';
@@ -537,7 +536,6 @@ export const SHARED_SVGS = {
   CloseCross,
   ReturnIcon,
   ZotokIcon,
-  WhatsAppBackground,
   New: New,
   offer: offer,
   Special: Special,
