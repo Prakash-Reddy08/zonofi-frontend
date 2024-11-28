@@ -55,7 +55,7 @@ export const usePaymentRequest = (allItems?: Invoice[], screen?: string) => {
   // State
   const [QRcodeData, setQRcodeData] = useState([]);
   const [invoiceErrorMessage, setInvoiceErrorMessage] = React.useState('');
-  const [invoiceState, setInvoiceState] = useState<string>('');
+  const [invoiceState, setInvoiceState] = useState<string | undefined>('');
   const [noteState, setNoteState] = useState<string>('');
   const [loader, setLoader] = useState(false);
   const [qrSelectedItem, setQrSelectedItem] = useState(null);
@@ -165,7 +165,7 @@ export const usePaymentRequest = (allItems?: Invoice[], screen?: string) => {
   const validationRules = [valueRequired];
 
   const onChangeText = (text: React.SetStateAction<string>) => {
-    setInvoiceState(text);
+    setInvoiceState(String(text));
     text && setInvoiceErrorMessage('');
   };
 

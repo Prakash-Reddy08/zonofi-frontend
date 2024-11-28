@@ -139,7 +139,9 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({
   }, [dateRange, allAssignedCustomersIds]);
 
   React.useEffect(() => {
-    fetchData();
+    if (isRefetch) {
+      fetchData();
+    }
   }, [isRefetch]);
 
   const getTreeChart = () => {

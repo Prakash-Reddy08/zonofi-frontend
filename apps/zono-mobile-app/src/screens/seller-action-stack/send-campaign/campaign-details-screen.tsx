@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useState, useCallback } from 'react';
 import { ScrollView, View } from 'react-native';
 import {
-  ACTUAL_WIDTH,
   Strings,
   TopHeader,
   colors,
@@ -11,12 +10,14 @@ import {
   UploadFile,
   CampaignInfoCard,
   SVGS,
+  ACTUAL_WIDTH,
   CampaignFunnelCard,
   CampaignReturnOnInvest,
   ZONOAPPROUTES,
   CampaignMenuModal,
   CampaignFunnelDataState,
   useCreateCampaign,
+  useGetIsUserPermitted,
 } from '@zonofi/zono-app';
 import {
   ErrorVariants,
@@ -63,6 +64,8 @@ export const CampaignDetailsScreen: React.FC<
 
   const [fetchCampaignById, campaignByIdResponse] =
     useLazyGetCampaignDetailsQuery();
+  const campaignPublish = useGetIsUserPermitted(['campaign_publish']);
+  const campaignWrite = useGetIsUserPermitted(['campaign_write']);
 
   const {
     channel,
@@ -198,7 +201,7 @@ export const CampaignDetailsScreen: React.FC<
             : moment(campaignData?.createdDate).format('MMMM D, YYYY h:mm A')
         }
         subHeaderTextWidth={ACTUAL_WIDTH * 0.8}
-        onMenuOptionClick={onMenuOptionClick}
+        onMenuOptionClick={campaignWrite && onMenuOptionClick}
       />
 
       <ScrollView
@@ -249,22 +252,24 @@ export const CampaignDetailsScreen: React.FC<
         <CampaignReturnOnInvest ROIData={ROIData} isLoading={isLoading} />
       </ScrollView>
 
-      <View
-        style={[
-          globalStyles.posAbsolute,
-          globalStyles.posBottom12,
-          globalStyles.posLeft16,
-          globalStyles.posRight16,
-        ]}
-      >
-        <GradientButton
-          onPress={isLockedCustomer ? showLockedCustomerMsg : onSendCampaign}
-          text={Strings.PUBLISH_CAMPAIGN}
-          gradientColor={Object.values(colors.lightTheme.secondaryGradient)}
-          disabled={false}
-          isLoading={allSendCampaignApiLoading}
-        />
-      </View>
+      {campaignPublish && (
+        <View
+          style={[
+            globalStyles.posAbsolute,
+            globalStyles.posBottom12,
+            globalStyles.posLeft16,
+            globalStyles.posRight16,
+          ]}
+        >
+          <GradientButton
+            onPress={isLockedCustomer ? showLockedCustomerMsg : onSendCampaign}
+            text={Strings.PUBLISH_CAMPAIGN}
+            gradientColor={Object.values(colors.lightTheme.secondaryGradient)}
+            disabled={false}
+            isLoading={allSendCampaignApiLoading}
+          />
+        </View>
+      )}
 
       <CampaignMenuModal
         menuOptionsOpen={menuOptionsOpen}
