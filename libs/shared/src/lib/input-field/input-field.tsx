@@ -14,10 +14,9 @@ import { InputKeyboardType } from '../types';
 import _ from 'lodash';
 import { useInput } from '../hooks';
 import { TextInputMaskOptionProp } from 'react-native-masked-text';
-import { textInputValidate } from '../helpers';
 import { colors } from '../colors/colors';
 import { fontConfig } from '../fonts/fonts';
-import { ValidationRule } from '@zonofi/common';
+import { textInputValidate, ValidationRule } from '@zonofi/common';
 
 /* eslint-disable-next-line */
 export interface InputFieldProps {

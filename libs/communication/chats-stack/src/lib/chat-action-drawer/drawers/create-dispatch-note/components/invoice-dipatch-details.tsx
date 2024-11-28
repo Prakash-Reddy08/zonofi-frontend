@@ -1,15 +1,11 @@
-import React, { useContext, useEffect } from 'react';
+import React, { useContext } from 'react';
 import getString from './getString';
 import { ZoDatePicker, ZoSwitch } from '@zonofi/zo-components';
-import {
-  InputText,
-  onlyDigits,
-  SHARED_SVGS,
-  ThemeContext,
-} from '@zonofi/shared';
+import { InputText, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import { DispatchNoteState } from '../create-dispatch-note';
 
 import dayjs from 'dayjs';
+import { onlyDigits } from '@zonofi/common';
 
 interface DispatchDetailsProps {
   dispatchNoteData: DispatchNoteState;

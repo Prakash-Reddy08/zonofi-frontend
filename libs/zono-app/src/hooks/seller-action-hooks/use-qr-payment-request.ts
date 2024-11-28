@@ -28,8 +28,9 @@ import { isEmpty, isUndefined } from 'lodash';
 import { Strings, ZONOAPPROUTES } from '../../constants';
 import { useNavigation } from '@react-navigation/native';
 import { usePublishMessage } from '@zonofi/chats-common';
-import { cleanCurrencyString, valueRequired } from '../../helpers';
+import { cleanCurrencyString } from '../../helpers';
 import moment from 'moment';
+import { valueRequired } from '@zonofi/common';
 
 interface SentPaymentRequestPayload {
   amount: number;

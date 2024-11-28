@@ -1,8 +1,8 @@
 import React from 'react';
 import { InputAdornment, TextField } from '@mui/material';
-import { textInputValidate, useInput } from '@zonofi/shared';
+import { useInput } from '@zonofi/shared';
 import { isNaN, isUndefined } from 'lodash';
-import { ValidationRule } from '@zonofi/common';
+import { textInputValidate, ValidationRule } from '@zonofi/common';
 
 interface LoginFormInputFieldProps {
   label: string;

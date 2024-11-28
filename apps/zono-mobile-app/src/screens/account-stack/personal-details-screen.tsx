@@ -19,15 +19,14 @@ import {
   Strings,
   Text,
   TopHeader,
-  alphaNumericValidate,
   colors,
   globalStyles,
-  valueRequired,
 } from '@zonofi/zono-app';
 import { isEmpty } from 'lodash';
 import React, { useEffect } from 'react';
 import { SafeAreaView, View } from 'react-native';
 import { AccountStackNavProps } from '@zonofi/zono-app';
+import { alphaNumericValidate, valueRequired } from '@zonofi/common';
 
 export const PersonalDetailsScreen: React.FC<
   AccountStackNavProps<'PersonalDetailsScreen'>

@@ -11,16 +11,14 @@ import {
   ZONOAPPROUTES,
   colors,
   globalStyles,
-  mobileNumberValidate,
-  valueRequired,
 } from '@zonofi/zono-app';
 import React from 'react';
-import _ from 'lodash';
 import {
   getUser,
   useAppSelector,
   useUserSendOtpMutation,
 } from '@zonofi/seller-rtk-store';
+import { mobileNumberValidate, valueRequired } from '@zonofi/common';
 
 const MASK_NUM = '9999999999';
 const MAX_LEN = 10;
