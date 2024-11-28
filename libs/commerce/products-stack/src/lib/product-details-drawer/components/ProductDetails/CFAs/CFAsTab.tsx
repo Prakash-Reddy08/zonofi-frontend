@@ -19,6 +19,7 @@ import {
 import { ThemeContext, AvatarNameStatus } from '@zonofi/shared';
 import { SVGS } from '@zonofi/commerce-design-system';
 import Icon from 'react-native-easy-icon';
+import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
 
 interface CFA {
   cfaCode: string;
@@ -67,6 +68,8 @@ const CFAsTab: React.FC<{
     data?.cfaSummary || []
   );
   const [isEditing, setIsEditing] = useState(false);
+  const [selectedCfaToEdit, setSelectedCfaToEdit] = useState(null);
+  const [activeMenu, setActiveMenu] = useState(null); 
   const [updateProduct] = usePostProductDetailsMutation();
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -230,14 +233,19 @@ const CFAsTab: React.FC<{
     setSelectedCFAs(selectedCFAs.filter((cfa) => cfa.cfaCode !== cfaCode));
   };
 
+  const handleEdit= (cfaCode: string) => {
+    setSelectedCFAs(selectedCFAs.filter((cfa) => cfa.cfaCode !== cfaCode));
+  };
+
+  const handleMenuClick = (cfaCode) => {
+    setActiveMenu(activeMenu === cfaCode ? null : cfaCode); 
+  };
+
   return (
     <div className="cfas-tab">
       <div className="cfas-header">
         {selectedCFAs.length > 0 && (
-          <>
-            <h3>CFAs</h3>
             <p>Below are CFAs assigned to this product.</p>
-          </>
         )}
       </div>
 
@@ -320,80 +328,126 @@ const CFAsTab: React.FC<{
         />
       )}
 
-      <div className="cfa-list">
-        {selectedCFAs.length > 0 ? (
-          selectedCFAs.map((cfa) => (
-            <div key={cfa.cfaCode} className="cfa-item">
-              <AvatarNameStatus
-                companyName={cfa.supplierName}
-                profilePic=""
-                textOverflowLimit={40}
-                status=""
-                isHyperLink={false}
-                onClick={() => {}}
-                rootStyle={{
-                  margin: '10px 0',
-                  display: 'flex',
-                }}
-              />
-              {isEditing ? (
-                <div
-                  className="cfa-actions"
-                  style={{
-                    display: 'flex',
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                  }}
-                >
-                  <TextField
-                    label="MOQ"
-                    size="small"
-                    value={cfa.minOrderQty || 0}
-                    onChange={(e) =>
-                      handleMoqUpdate(Number(e.target.value), cfa.cfaCode)
-                    }
-                    type="number"
-                    sx={{ marginRight: '8px', maxWidth: 120 }}
-                  />
-                  <Icon
-                    name="delete"
-                    type="antdesign"
-                    size={14}
-                    color="#FF4D4F"
-                    onPress={() => handleDeleteCfa(cfa.cfaCode)}
-                  />
-                </div>
-              ) : (
-                <div className="moq">
-                  <div className="value">{cfa.minOrderQty}</div>
-                  <div className="label">MOQ</div>
-                </div>
-              )}
-            </div>
-          ))
-        ) : (
-          <div
-            className="empty-state"
-            style={{
-              textAlign: 'center',
-              padding: '32px 16px',
-              color: '#6B7280',
-            }}
-          >
-            No CFAs have been assigned to this product yet.
-            {!isEditing && (
-              <div>Please select divisions before adding CFAs</div>
-            )}
-          </div>
-        )}
-      </div>
+<div className="cfa-container">
+<div className="cfa-header">
+  <div className="header-item header-left">CFA</div>
+  <div className="header-right">
+    <div className="header-item">MOQ</div>
+    <div className="header-item">Stock</div>
+  </div>
+</div>
 
-      {selectedCFAs.length > 0 && (
-        <button className="edit-button" onClick={handleButtonClick}>
-          <span className="edit-icon">✎</span>
-          {isEditing ? 'Save' : 'Add/ Update CFAs'}
+<div className="cfa-list">
+  {selectedCFAs.length > 0 ? (
+    selectedCFAs.map((cfa) => (
+      <div key={cfa.cfaCode} className="cfa-item">
+        <AvatarNameStatus
+          companyName={cfa.supplierName}
+          profilePic=""
+          textOverflowLimit={40}
+          status=""
+          isHyperLink={false}
+          onClick={() => {}}
+          rootStyle={{
+            margin: '10px 0',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+          }}
+        />
+
+<div className="cfa-actions">
+  {/* Three-dot menu */}
+  <div className="menu">
+    <button
+      className="menu-button"
+      onClick={() => handleMenuClick(cfa.cfaCode)}
+    >
+      ⋮ 
+    </button>
+    {/* Dropdown menu for Edit and Remove */}
+    {activeMenu === cfa.cfaCode && (
+      <div className="menu-dropdown">
+        <button
+        className="edit-button"
+          onClick={() => {
+            setIsEditing((prevState) => !prevState); 
+            handleEdit(cfa.cfaCode);  
+          }}
+          
+        >
+          <COMMS_SVGS.EditIcon/> Edit
+          {isEditing}
         </button>
-      )}
+        <div className="dropdown-divider"></div>
+        <button
+          className="remove-button"
+          onClick={() => handleDeleteCfa(cfa.cfaCode)}
+        >
+          <COMMS_SVGS.DeleteIcon/>Remove
+        </button>
+      </div>
+    )}
+  </div>
+</div>
+
+
+
+
+          {/* {isEditing && selectedCfaToEdit === cfa.cfaCode ? (
+            <input
+              type="number"
+              value={cfa.minOrderQty || 0}
+              onChange={(e) =>
+                handleMoqUpdate(Number(e.target.value), cfa.cfaCode)
+              }
+              className="moq-input"
+            />
+          ) : (
+            <div className="moq">
+              <div className="value" style={{ fontSize: '16px', fontWeight: 'bold' }}>
+                {cfa.minOrderQty || '0'}
+              </div>
+              <div
+                className="label"
+                style={{
+                  fontSize: '12px',
+                  color: '#6B7280',
+                  textTransform: 'uppercase',
+                  marginTop: '4px',
+                }}
+              >
+                MOQ
+              </div>
+            </div>
+          )} */}
+        </div>
+      
+    ))
+  ) : (
+    <div className="empty-state">
+      <p style={{ color: '#6B7280'}}>
+        No CFAs have been assigned to this product yet.
+      </p>
+      {!isEditing && <div style={{ marginTop: '8px' }}>Please select divisions before adding CFAs</div>}
+    </div>
+  )}
+</div>
+
+
+
+{selectedCFAs.length > 0 && (
+  <div className="add-cfa-container">
+  <button className="add-cfa-button" >
+  {/* onClick={handleButtonClick} */}
+    <span className="add-icon">+</span>
+    <span>Add CFA to Product</span>
+  </button>
+  </div>
+)}
+
+
+    </div>
     </div>
   );
 };
