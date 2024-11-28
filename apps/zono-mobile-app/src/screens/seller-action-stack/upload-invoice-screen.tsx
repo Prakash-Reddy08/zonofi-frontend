@@ -1,3 +1,5 @@
+import React from 'react';
+import { ScrollView, TouchableOpacity, View } from 'react-native';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { UploadToS3 } from '@zonofi/common';
 import {
@@ -14,7 +16,6 @@ import {
   showToast,
   useAppSelector,
   useCreateInvoiceMutation,
-  useLazyGetInvoiceParsedDataQuery,
   useListOrdersMutation,
   useUploadWorkspaceDocumentsMutation,
 } from '@zonofi/seller-rtk-store';
@@ -38,8 +39,6 @@ import {
   parseDate,
 } from '@zonofi/zono-app';
 import { isEmpty, isUndefined } from 'lodash';
-import React from 'react';
-import { ScrollView, TouchableOpacity, View } from 'react-native';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import Icon from 'react-native-easy-icon';
 import { Image as CropRectImage } from 'react-native-image-crop-picker';
@@ -72,17 +71,18 @@ export const UploadInvoiceScreen: React.FC<
   const [isFileParsing, setIsFileParsing] = React.useState<boolean>(false);
   const [invoiceDetails, setInvoiceDetails] =
     React.useState<UploadInvoiceInputs>(initialInvoiceDetails);
-  const [fetchInvoiceParsedData, invoiceParsedDataResponse] =
-    useLazyGetInvoiceParsedDataQuery();
   const [createInvoice, createInvoiceResponse] = useCreateInvoiceMutation();
   const [createInvoice2, createInvoiceResponse2] = useCreateInvoiceMutation();
   const currentChannel = useAppSelector(getCurrentChannel);
+  const { id: channelId, channelName, isLockedCustomer } = currentChannel || {};
+
   const [uploadDocument] = useUploadWorkspaceDocumentsMutation();
   const [fetchOrders, fetchOrdersResponse] = useListOrdersMutation();
   const [orderlistOptions, setOrderlistOptions] = React.useState<
     OrderNumbers[]
   >([]);
-  const onUpdateInvoiceDetails = React.useCallback((key, value) => {
+
+  const onUpdateInvoiceDetails = React.useCallback((key: any, value: any) => {
     setInvoiceDetails((prev) => ({ ...prev, [key]: value }));
   }, []);
 
@@ -109,9 +109,9 @@ export const UploadInvoiceScreen: React.FC<
         Encoding.BASE_64
       );
       onUpdateUploadedFiles({
-        type: response?.[0]?.type,
-        path: response?.[0]?.uri,
-        size: response?.[0]?.size,
+        type: String(response?.[0]?.type),
+        path: String(response?.[0]?.uri),
+        size: Number(response?.[0]?.size),
         name: response?.[0]?.name || uuidv4(),
         file: fileData,
       });
@@ -198,14 +198,14 @@ export const UploadInvoiceScreen: React.FC<
             OrderStatusEnum.WAITING_FOR_CONFIRMATION,
             OrderStatusEnum.APPROVED_BY_CFA,
           ],
-          customerIds: [customerId],
+          customerIds: [String(customerId)],
         },
       },
     });
   };
 
   const onUpdateUploadedFiles = (newFile: UploadFile) => {
-    const fileSize = getFileSize(newFile?.size);
+    const fileSize = getFileSize(Number(newFile?.size));
     if (fileSize?.size > 5 && fileSize?.unit === 'mb') {
       dispatch(
         showToast({
@@ -331,8 +331,8 @@ export const UploadInvoiceScreen: React.FC<
       invoiceNumber: response?.invoiceNumber ?? prev.invoiceNumber,
       invoiceAmount: response?.invoiceAmount ?? prev.invoiceAmount,
       invoiceDate:
-        parseDate(response?.invoiceDate)?.toDate() ?? prev?.invoiceDate,
-      dueDate: parseDate(response?.dueDate)?.toDate() ?? prev?.dueDate,
+        parseDate(String(response?.invoiceDate))?.toDate() ?? prev?.invoiceDate,
+      dueDate: parseDate(String(response?.dueDate))?.toDate() ?? prev?.dueDate,
       note: !isUndefined(response?.note) ? response?.note : '',
     }));
   };
@@ -365,7 +365,7 @@ export const UploadInvoiceScreen: React.FC<
         type: 'upload',
         intent: 'invoice',
         conversation: { id: uuidv4() },
-        channelId: currentChannel?.id,
+        channelId: channelId,
         inviteId: customerId,
         workspaceId: workspaceId,
         text: 'Upload Invoice',
@@ -373,8 +373,8 @@ export const UploadInvoiceScreen: React.FC<
 
       const currentFile = uploadedFiles.at(-1);
       const file = {
-        fileSource: currentFile?.path,
-        contentType: currentFile?.type,
+        fileSource: String(currentFile?.path),
+        contentType: String(currentFile?.type),
       };
 
       UploadFileToBotApi(
@@ -389,7 +389,7 @@ export const UploadInvoiceScreen: React.FC<
 
   React.useEffect(() => {
     if (createInvoiceResponse?.isSuccess && uploadedFiles?.length > 0) {
-      uploadFilesToS3(createInvoiceResponse?.data?.invoicesId);
+      uploadFilesToS3(String(createInvoiceResponse?.data?.invoicesId));
     }
     if (createInvoiceResponse?.isError) {
       setUploadButtonLoading(false);
@@ -481,6 +481,17 @@ export const UploadInvoiceScreen: React.FC<
     }
   }, [route.params?.file]);
 
+  const showLockedCustomerMsg = () => {
+    dispatch(
+      showToast({
+        canDisplay: true,
+        message: `${channelName ?? 'customer'} is Locked`,
+        responseStatus: 'Warning',
+        type: ErrorVariants.WARNING,
+      })
+    );
+  };
+
   const InvoiceDocument = () => (
     <View
       style={[
@@ -554,13 +565,7 @@ export const UploadInvoiceScreen: React.FC<
         ),
       },
     ],
-    [
-      invoiceDetails,
-      uploadedFiles,
-      invoiceParsedDataResponse,
-      orderlistOptions,
-      isFileParsing,
-    ]
+    [invoiceDetails, uploadedFiles, orderlistOptions, isFileParsing]
   );
 
   const onGoBack = () => {
@@ -607,7 +612,9 @@ export const UploadInvoiceScreen: React.FC<
       <UploadInvoiceButton
         isDisable={isDisableSubmit}
         isLoading={isUploadButtonLoading}
-        onPress={onUploadInvoicePress}
+        onPress={
+          isLockedCustomer ? showLockedCustomerMsg : onUploadInvoicePress
+        }
       />
       <UploadMediaModal
         ref={uploadInvoiceModalRef}
