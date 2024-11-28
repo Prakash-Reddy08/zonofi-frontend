@@ -9,8 +9,6 @@ import {
   ThemeContext,
   colors,
   fontConfig,
-  mobileNumberValidate,
-  valueRequired,
 } from '@zonofi/shared';
 import {
   heightPercentageToDP as hp,
@@ -18,7 +16,11 @@ import {
 } from 'react-native-responsive-screen';
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import { useAddMfaChannelMutation } from '@zonofi/seller-rtk-store';
-import { getConfigValue } from '@zonofi/common';
+import {
+  getConfigValue,
+  mobileNumberValidate,
+  valueRequired,
+} from '@zonofi/common';
 
 const MASK_PATTERN = '9999999999';
 

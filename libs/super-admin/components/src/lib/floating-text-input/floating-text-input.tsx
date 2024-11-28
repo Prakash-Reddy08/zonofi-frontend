@@ -13,16 +13,11 @@ import {
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { Picker } from '@react-native-picker/picker';
 import Icon from 'react-native-easy-icon';
-import {
-  ThemeContext,
-  colors,
-  fontConfig,
-  textInputValidate,
-} from '@zonofi/shared';
+import { ThemeContext, colors, fontConfig } from '@zonofi/shared';
 import _ from 'lodash';
 import Clipboard from '@react-native-clipboard/clipboard';
 import { Z_SVGS } from '@zonofi/seller-design-system';
-import { isWeb } from '@zonofi/common';
+import { textInputValidate, isWeb } from '@zonofi/common';
 
 const isWebPlatform = isWeb();
 

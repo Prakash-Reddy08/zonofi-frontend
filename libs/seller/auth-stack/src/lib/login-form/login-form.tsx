@@ -1,15 +1,10 @@
-import { Z_SVGS } from '@zonofi/seller-design-system';
 import { useSendOTPMutation } from '@zonofi/seller-rtk-store';
 import {
   Button,
-  InputField,
   Strings,
   checkWebConnectivity,
   colors,
-  emailValidate,
   fontConfig,
-  mobileNumberValidate,
-  valueRequired,
   SHARED_SVGS,
   Environment,
   ThemeContext,
@@ -23,7 +18,12 @@ import {
 } from 'react-native-responsive-screen';
 import OtpLockMessage from '../otp-lock-message/otp-lock-message';
 import { useLocation } from 'react-router-dom';
-import { getConfigValue } from '@zonofi/common';
+import {
+  emailValidate,
+  getConfigValue,
+  mobileNumberValidate,
+  valueRequired,
+} from '@zonofi/common';
 import { LoginFormInputField } from './login-form-input-field';
 
 /* eslint-disable-next-line */
