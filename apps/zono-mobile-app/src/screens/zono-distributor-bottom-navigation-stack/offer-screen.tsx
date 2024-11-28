@@ -10,7 +10,7 @@ import {
   ZONOAPPROUTES,
   Text,
 } from '@zonofi/zono-app';
-import { ZonoDistributorBottomNavigationStackNavProps } from '../../navigation';
+import { ZonoDistributorBottomNavigationStackNavProps } from '@zonofi/zono-app';
 import { DrawerActions } from '@react-navigation/native';
 import { StatusBar, StyleSheet, View, useWindowDimensions } from 'react-native';
 import {

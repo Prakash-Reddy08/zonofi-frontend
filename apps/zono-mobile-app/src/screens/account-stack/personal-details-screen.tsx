@@ -27,7 +27,7 @@ import {
 import { isEmpty } from 'lodash';
 import React, { useEffect } from 'react';
 import { SafeAreaView, View } from 'react-native';
-import { AccountStackNavProps } from '../../navigation';
+import { AccountStackNavProps } from '@zonofi/zono-app';
 
 export const PersonalDetailsScreen: React.FC<
   AccountStackNavProps<'PersonalDetailsScreen'>

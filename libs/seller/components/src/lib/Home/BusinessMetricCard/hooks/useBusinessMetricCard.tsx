@@ -45,8 +45,8 @@ export const useBusinessMetricCard = ({
       type === BusinessMetricsEnum.TOTAL_REVENUE ||
       BusinessMetricsEnum.TOTAL_PAYMENTS_RECEIVED ||
       BusinessMetricsEnum.TOTAL_OUTSTANDING
-        ? Number(item?.currValue) / 100
-        : item?.currValue;
+        ? Number(item?.prevValue) / 100
+        : item?.prevValue;
 
     return {
       name,

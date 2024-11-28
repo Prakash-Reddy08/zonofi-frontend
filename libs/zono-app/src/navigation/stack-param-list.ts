@@ -5,7 +5,7 @@ import {
   RecentSearchTypes,
   ValidateGstInResponse,
 } from '@zonofi/seller-rtk-store';
-import { DateRangeInString, RouteDataType } from '@zonofi/zono-app';
+import { DateRangeInString, RouteDataType } from '../types';
 
 /**
  * @description
@@ -781,7 +781,10 @@ export type SellerActionStackParamList = {
     amount: string;
     type: string;
   };
-  AddProductScreen: undefined;
+  AddProductScreen: {
+    id?: number;
+    isForCurrentCustomer?: boolean;
+  };
   CampaignDetailsScreen: { id: string };
 };
 

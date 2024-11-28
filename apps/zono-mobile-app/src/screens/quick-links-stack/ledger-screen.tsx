@@ -24,7 +24,7 @@ import moment from 'moment';
 import React, { useCallback, useState } from 'react';
 import { SafeAreaView, ScrollView, View } from 'react-native';
 import { DatePickerModal } from 'react-native-paper-dates';
-import { QuickLinksStackNavProps } from '../../navigation';
+import { QuickLinksStackNavProps } from '@zonofi/zono-app';
 import { useFocusEffect } from '@react-navigation/native';
 
 export const LedgerScreen: React.FC<

@@ -18,11 +18,12 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { colors, globalStyles } from '../styles';
-import { ValidationRule, useInput } from '../helpers';
+import { useInput } from '../helpers';
 import { AnimatedTextInputRef, InputKeyboardType } from '../types';
 import { TextInputMaskOptionProp } from 'react-native-masked-text';
 import { isUndefined } from 'lodash';
 import { Text } from './text';
+import { ValidationRule } from '@zonofi/common';
 
 interface AnimatedTextInputProps {
   label: string;

@@ -2,15 +2,14 @@ import { CreateDivision } from '@zonofi/seller-rtk-store';
 import {
   colors,
   FloatingLabelInput,
-  fontConfig,
   ThemeContext,
-  ValidationRule,
   valueRequired,
 } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useContext } from 'react';
 import { View, Text, ScrollView } from 'react-native';
 import DetailsItem from '../details-item/details-item';
+import { ValidationRule } from '@zonofi/common';
 
 /* eslint-disable-next-line */
 export interface DivisionDetailsProps {

@@ -30,7 +30,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { camelCase, startCase } from 'lodash';
-import { SellerActionStackNavProps } from '../../../navigation';
+import { SellerActionStackNavProps } from '@zonofi/zono-app';
 
 interface CampaignDataState {
   campaignName: string;

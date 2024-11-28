@@ -25,7 +25,7 @@ import {
   ZONOAPPROUTES,
 } from '@zonofi/zono-app';
 import { startCase } from 'lodash';
-import { SellerActionStackNavProps } from '../../../navigation';
+import { SellerActionStackNavProps } from '@zonofi/zono-app';
 
 export const PriceListSearchScreen: React.FC<
   SellerActionStackNavProps<'PriceListSearchScreen'>
@@ -142,7 +142,9 @@ export const PriceListSearchScreen: React.FC<
                 containerStyle={[globalStyles.alCentJcCenter]}
                 isShowButton={true}
                 onButtonPress={() => {
-                  navigation.navigate(ZONOAPPROUTES.ADD_PRODUCT_SCREEN);
+                  navigation.navigate(ZONOAPPROUTES.ADD_PRODUCT_SCREEN, {
+                    isForCurrentCustomer: true,
+                  });
                 }}
               />
             )}

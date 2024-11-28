@@ -1,5 +1,5 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { CatalogueView } from './model';
+import { CatalogueView, ConfigModule } from './model';
 import { configApi } from './api';
 import { RootState } from '../root';
 
@@ -25,7 +25,7 @@ export const configSlice = createSlice({
     builder.addMatcher(
       configApi.endpoints.getConfigDetails.matchFulfilled,
       (state, action) => {
-        if (action.meta.arg.originalArgs?.module === 'Catalogue') {
+        if (action.meta.arg.originalArgs?.module === ConfigModule.CATALOGUE) {
           const catalogueView =
             action?.payload?.config?.catalogueView ?? CatalogueView.ListView;
           const updatedAction = {

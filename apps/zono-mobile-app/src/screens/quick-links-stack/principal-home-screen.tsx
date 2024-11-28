@@ -1,5 +1,4 @@
 import React from 'react';
-import { QuickLinksStackNavProps } from '../../navigation';
 import {
   StatusBar,
   View,
@@ -28,6 +27,7 @@ import {
   MissedCheckinButton,
   Text,
   useCheckLocation,
+  QuickLinksStackNavProps,
 } from '@zonofi/zono-app';
 import {
   EntityType,
@@ -51,6 +51,7 @@ import {
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { useFocusEffect } from '@react-navigation/native';
 import { getConfigValue } from '@zonofi/common';
+
 const IMAGE_DIMENTION = ACTUAL_WIDTH * 0.84;
 
 export const PrincipalHomeScreen: React.FC<

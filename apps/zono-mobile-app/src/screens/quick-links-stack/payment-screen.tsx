@@ -1,5 +1,5 @@
 import { ScrollView, View } from 'react-native';
-import { QuickLinksStackNavProps } from '../../navigation';
+import { QuickLinksStackNavProps } from '@zonofi/zono-app';
 import React from 'react';
 import {
   AppliedFilters,

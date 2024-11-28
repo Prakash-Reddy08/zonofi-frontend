@@ -1,5 +1,5 @@
 import React from 'react';
-import { ThreadsStackNavProps } from '../../navigation';
+import { ThreadsStackNavProps } from '@zonofi/zono-app';
 import { View } from 'react-native';
 import {
   Strings,

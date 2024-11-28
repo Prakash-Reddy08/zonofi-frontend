@@ -20,7 +20,7 @@ import {
   updateExpiryDate,
 } from '@zonofi/seller-rtk-store';
 import Icon from 'react-native-easy-icon';
-import { SellerActionStackNavProps } from '../../../navigation';
+import { SellerActionStackNavProps } from '@zonofi/zono-app';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import moment from 'moment';
 

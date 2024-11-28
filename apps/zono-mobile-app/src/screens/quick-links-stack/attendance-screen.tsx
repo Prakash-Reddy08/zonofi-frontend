@@ -22,7 +22,7 @@ import React from 'react';
 import { RefreshControl, View } from 'react-native';
 import { Divider } from 'react-native-paper';
 import { DatePickerModal } from 'react-native-paper-dates';
-import { QuickLinksStackNavProps } from '../../navigation';
+import { QuickLinksStackNavProps } from '@zonofi/zono-app';
 
 export const AttendanceScreen: React.FC<
   QuickLinksStackNavProps<'AttendanceScreen'>

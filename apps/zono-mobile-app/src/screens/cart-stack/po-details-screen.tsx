@@ -33,7 +33,7 @@ import { ScrollView, TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { ActivityIndicator } from 'react-native-paper';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { CartStackNavProps } from '../../navigation';
+import { CartStackNavProps } from '@zonofi/zono-app';
 import { getFormattedAmount } from '@zonofi/common';
 
 export const PoDetailsScreen: React.FC<

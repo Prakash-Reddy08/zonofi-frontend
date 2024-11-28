@@ -49,7 +49,7 @@ import { Divider } from 'react-native-paper';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import { isEmpty } from 'lodash';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import { BottomNavigationSalesRepStackNavProps } from '../../navigation';
+import { BottomNavigationSalesRepStackNavProps } from '@zonofi/zono-app';
 
 const ShimmerView = createShimmerPlaceholder(LinearGradient);
 

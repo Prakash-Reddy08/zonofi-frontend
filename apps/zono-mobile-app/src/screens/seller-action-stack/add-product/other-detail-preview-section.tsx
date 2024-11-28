@@ -1,5 +1,5 @@
 import {
-  AddProduct,
+  IAddProduct,
   colors,
   globalStyles,
   Strings,
@@ -105,7 +105,7 @@ export const OtherDetailPreviewSection: React.FC<Props> = () => {
                   {item.key === 'division'
                     ? selectedCfaWithMOQ?.[0]?.divisionName || '-'
                     : product?.[
-                        item.key as keyof Omit<AddProduct, 'category'>
+                        item.key as keyof Omit<IAddProduct, 'category'>
                       ] || '-'}
                 </Text>
               </View>

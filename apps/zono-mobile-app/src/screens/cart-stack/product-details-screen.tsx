@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { QuickLinksStackNavProps } from '../../navigation';
+import { QuickLinksStackNavProps } from '@zonofi/zono-app';
 import { View, Animated as RNAnimated } from 'react-native';
 import {
   colors,
@@ -37,7 +37,6 @@ export const ProductDetailsScreen: React.FC<
   const isDistributorFlow = useAppSelector(getIsDistributorFlow);
   const headerTransparentOnScroll = new RNAnimated.Value(0);
   const loggedInUserType = useGetLoggedInUserType();
-
   useEffect(() => {
     fetch({
       body: {
@@ -65,6 +64,7 @@ export const ProductDetailsScreen: React.FC<
     ...product,
     isLocked: cfaId ? !product?.isActiveForOrderCfaIds.includes(cfaId) : false,
   };
+
   const isShowAddToCart =
     isDistributor || (isDistributorFlow && !product?.isLocked);
 

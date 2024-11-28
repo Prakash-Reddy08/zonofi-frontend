@@ -1,12 +1,15 @@
 // External Imports
 import React, { useEffect } from 'react';
-import moment from 'moment-timezone';
 import { Linking } from 'react-native';
 import PubNub from 'pubnub';
+import {
+  BottomSheetModal,
+  BottomSheetModalProvider,
+} from '@gorhom/bottom-sheet';
+import moment from 'moment-timezone';
+import { PubNubProvider } from 'pubnub-react';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { BottomSheetModal, BottomSheetModalProvider } from '@gorhom/bottom-sheet';
-import { PubNubProvider } from 'pubnub-react';
 
 // App-Specific Imports
 import { AuthStack } from './auth-stack';
@@ -23,6 +26,7 @@ import { BuyerToSellerStack } from './buyer-to-seller-stack';
 // Components and Utilities
 import {
   ConnectivityComponent,
+  RootStackParamList,
   SharedIntentModal,
   Text,
   ZONOAPPROUTES,
@@ -48,9 +52,6 @@ import {
 import NewRelic from 'newrelic-react-native-agent';
 import { getConfigValue } from '@zonofi/common';
 import { isNull } from 'lodash';
-
-// Stack Param Lists
-import { RootStackParamList } from './stack-param-list';
 
 const RootStack = createNativeStackNavigator<RootStackParamList>();
 
@@ -190,4 +191,4 @@ export const RootNavigator = () => {
   );
 };
 
-export * from './stack-param-list';
+export * from '@zonofi/zono-app';

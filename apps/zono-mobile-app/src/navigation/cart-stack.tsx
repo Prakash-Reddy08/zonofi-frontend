@@ -1,5 +1,5 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { CartStackParamList } from './stack-param-list';
+import { CartStackParamList } from '@zonofi/zono-app';
 import React from 'react';
 import { Header, Strings, ZONOAPPROUTES } from '@zonofi/zono-app';
 import { CartScreen, PoDetailsScreen } from '../screens';

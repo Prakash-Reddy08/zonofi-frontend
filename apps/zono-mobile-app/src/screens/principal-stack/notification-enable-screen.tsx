@@ -1,5 +1,5 @@
 import React from 'react';
-import { PrincipalStackNavProps } from '../../navigation';
+import { PrincipalStackNavProps } from '@zonofi/zono-app';
 import { View, TouchableOpacity, Alert, Linking } from 'react-native';
 import {
   ACTUAL_HEIGHT,

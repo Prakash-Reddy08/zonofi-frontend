@@ -7,7 +7,7 @@ import {
   globalStyles,
 } from '@zonofi/zono-app';
 import { Linking, SafeAreaView, TouchableOpacity, View } from 'react-native';
-import { AccountStackNavProps } from '../../navigation';
+import { AccountStackNavProps } from '@zonofi/zono-app';
 
 export const AboutScreen: React.FC<
   AccountStackNavProps<'AboutScreen'>

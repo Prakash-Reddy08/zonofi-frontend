@@ -93,7 +93,7 @@ export const CompanyHome: React.FC = () => {
         )}
         contentInsetAdjustmentBehavior="automatic"
       >
-        <div className="company-home-build-your-own-metrics">
+        {/* <div className="company-home-build-your-own-metrics">
           <div
             style={{
               display: 'flex',
@@ -129,7 +129,7 @@ export const CompanyHome: React.FC = () => {
               COMING SOON
             </span>
           </div>
-        </div>
+        </div> */}
         {/* <RevenueMetrics /> */}
         <div className="company-home-report-header">
           <NewSwitchTabs

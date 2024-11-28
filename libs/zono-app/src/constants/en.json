@@ -1110,5 +1110,9 @@
   "TARGETED_CUSTOMERS": "Targeted Customers",
   "RETURN_ON_INVEST": "Return on Investments (ROI)",
   "CAMPAIGN_BUDGET": "Campaign Budget",
-  "TOTAL_RETURN": "Total Returns"
+  "TOTAL_RETURN": "Total Returns",
+  "PREVIEW_PRODUCT_DETAILS":"Preview Product Details",
+  "UPDATE_PRODUCT":"Update Product",
+  "PRODUCT_INFO": "Product Info",
+  "PRODUCT_MEDIA": "Product Media"
 }
