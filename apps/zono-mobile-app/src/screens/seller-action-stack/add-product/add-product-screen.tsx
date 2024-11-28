@@ -1,5 +1,5 @@
 import { CameraRoll } from '@react-native-camera-roll/camera-roll';
-import { DocumentMimeTypes, useAppSelector } from '@zonofi/seller-rtk-store';
+import { DocumentMimeTypes } from '@zonofi/seller-rtk-store';
 import {
   AddProductGroupModalRef,
   AddProductScreenEnum,
@@ -12,6 +12,7 @@ import {
   TopHeader,
   UploadFile,
   useAddProductContext,
+  useGetIsUserPermitted,
   useUpdateAddProductInfo,
 } from '@zonofi/zono-app';
 import React from 'react';
@@ -47,7 +48,7 @@ export const AddProductScreen: React.FC<
   const addProductGroupModalRef = React.useRef<AddProductGroupModalRef>(null);
   const { currentScreen, onPushScreen, onPopScreen, isProductDetailLoading } =
     useAddProductContext();
-
+  const isProductEditable = useGetIsUserPermitted(['product_write']);
   //1. add product case: fetch selected customer divisions and assign default division and cfa,
   //2. update product case: fetch product details along with case 1,
   useUpdateAddProductInfo();
@@ -226,6 +227,7 @@ export const AddProductScreen: React.FC<
         truncateText={false}
         containerStyles={[globalStyles.borderSolidBottomWidth1]}
         extraAction={
+          isProductEditable &&
           isProductDetails &&
           currentScreen === AddProductScreenEnum.PREVIEW_SCREEN &&
           getProductDetailActions()

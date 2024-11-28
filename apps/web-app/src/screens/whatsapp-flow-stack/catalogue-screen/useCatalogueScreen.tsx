@@ -314,7 +314,7 @@ export const useCatalogueScreen = () => {
         sellerWorkspaceId: workspaceId,
         workspaceId: workspaceId,
         searchKey,
-        camapaignType: getCampaignDetailsResponse?.data?.data?.type,
+        campaignType: getCampaignDetailsResponse?.data?.data?.type,
       });
     }
   };

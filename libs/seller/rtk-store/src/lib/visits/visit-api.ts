@@ -1,40 +1,18 @@
 import moment from 'moment';
 import { Api } from '../api';
 import {
-  VisitResponse,
-  VisitRequestParams,
   RecordCheckInResponse,
   RecordCheckInRequest,
-  VisitCustomerRes,
-  VisitCustomerReq,
+  VisitsRes,
   CustomerLocationUpdateReq,
   CustomerLocationUpdateRes,
+  VisitsRequest,
 } from './visit-model';
 import { updateTodayVisitedCustomerIds } from './visit-slice';
 
 export const visitApi = Api.injectEndpoints({
   endpoints: (builder) => ({
-    getVisits: builder.query<VisitCustomerRes, VisitCustomerReq>({
-      query: (args) => {
-        const newArgs = { ...args, random: Math.random() };
-        return {
-          url: `hub/reports/api/v1/salesmen-detail-report/${args.sellerWorkspaceId}`,
-          method: 'GET',
-          params: newArgs,
-        };
-      },
-    }),
-    recordVisit: builder.mutation<RecordCheckInResponse, RecordCheckInRequest>({
-      query: (args) => {
-        return {
-          url: `hub/orgs/api/visit/${args.params.sellerWorkspaceId}`,
-          method: 'POST',
-          params: args.params,
-          body: args.body,
-        };
-      },
-    }),
-    customerVisit: builder.query<VisitCustomerRes, VisitCustomerReq>({
+    getVisits: builder.query<VisitsRes, VisitsRequest>({
       query: (args) => {
         const newArgs = { ...args, random: Math.random() };
         return {
@@ -75,6 +53,16 @@ export const visitApi = Api.injectEndpoints({
           .catch((error) => console.log('visit error', error));
       },
     }),
+    recordVisit: builder.mutation<RecordCheckInResponse, RecordCheckInRequest>({
+      query: (args) => {
+        return {
+          url: `hub/orgs/api/visit/${args.params.sellerWorkspaceId}`,
+          method: 'POST',
+          params: args.params,
+          body: args.body,
+        };
+      },
+    }),
     customerLocationUpdate: builder.mutation<
       CustomerLocationUpdateRes,
       CustomerLocationUpdateReq
@@ -96,6 +84,5 @@ export const {
   useLazyGetVisitsQuery,
   useGetVisitsQuery,
   useRecordVisitMutation,
-  useLazyCustomerVisitQuery,
   useCustomerLocationUpdateMutation,
 } = visitApi;

@@ -94,6 +94,7 @@ export const EmptyView: React.FC<EmptyViewProps> = ({
               ...theme.fontConfig.bold,
               color: theme.filter.highlight,
               fontSize: 12,
+              marginTop: 6
             }}
             onPress={action.function}
           >

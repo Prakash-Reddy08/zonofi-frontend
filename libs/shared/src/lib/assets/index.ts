@@ -291,8 +291,10 @@ import NeutralGrey from './svgs/Neutral-grey.svg';
 import Image from './svgs/image.svg';
 import Loader from './svgs/loader.svg';
 import CampaignDefaultImg from './svgs/campaign-default.svg';
+import Campaign from './pngs/campaign.png';
 export const SHARED_PNGS = {
   DefaultSize: DefaultSize,
+  CampaignIcon: Campaign
 };
 
 export const SHARED_SVGS = {

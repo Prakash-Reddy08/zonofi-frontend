@@ -103,6 +103,7 @@ export const CreateNewCampaignScreen: React.FC<
             <CreateCampaignType
               campaignTypeData={campaignTypeData}
               onCampaignTypePress={onCampaignTypePress}
+              showLoader={editCampaignLoader}
             />
 
             {/* PRODUCTS IN CAMPAIGN */}

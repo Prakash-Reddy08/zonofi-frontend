@@ -8,7 +8,7 @@ import {
   useAppSelector,
   useCustomerLocationUpdateMutation,
   useLazyClockInHistoryQuery,
-  useLazyCustomerVisitQuery,
+  useLazyGetVisitsQuery,
   VisitResponse,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
@@ -66,7 +66,7 @@ export const useActivityTab = (): UseActivityTabState => {
   );
   const workSpace = useAppSelector(getWorkspace);
   const [getUserColckIn, userColckInRes] = useLazyClockInHistoryQuery();
-  const [getUserActivityReq, useActivityRes] = useLazyCustomerVisitQuery();
+  const [getUserActivityReq, useActivityRes] = useLazyGetVisitsQuery();
   const [updateLatLng] = useCustomerLocationUpdateMutation();
   const setDateSelectionRange = (val: { startDate: Date; endDate: Date }) => {
     dispatch(

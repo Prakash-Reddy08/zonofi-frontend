@@ -37,12 +37,12 @@ export const ThreadsScreen: React.FC<
       screen: ZONOAPPROUTES.THREAD_SEARCH_SCREEN,
     });
   };
-  const onNavigateClosedThreads = () => {
+  const onNavigateClosedThreads = React.useCallback(() => {
     // @ts-ignore
     navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
       screen: ZONOAPPROUTES.CLOSED_THREAD_SCREEN,
     });
-  };
+  }, []);
 
   return (
     <>
