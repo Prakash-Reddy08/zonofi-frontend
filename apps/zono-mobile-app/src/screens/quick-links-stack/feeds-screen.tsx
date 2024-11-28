@@ -1,4 +1,8 @@
+import React from 'react';
+import { ActivityIndicator, View } from 'react-native';
 import {
+  ACTUAL_HEIGHT,
+  ACTUAL_WIDTH,
   FeedsListItem,
   Strings,
   Text,
@@ -7,27 +11,34 @@ import {
   globalStyles,
   useEventsPagination,
 } from '@zonofi/zono-app';
-import { QuickLinksStackNavProps } from '../../navigation';
+import { QuickLinksStackNavProps } from '@zonofi/zono-app';
 import {
   EntityType,
   dispatch,
   Event,
   updateFeedsScreenLastVisitedTime,
 } from '@zonofi/seller-rtk-store';
-import React from 'react';
 import moment from 'moment';
-import { ActivityIndicator, View } from 'react-native';
 import { FlashList } from '@shopify/flash-list/src';
+import LinearGradient from 'react-native-linear-gradient';
+import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 
 export const FeedsScreen: React.FC<QuickLinksStackNavProps<'FeedsScreen'>> = ({
   navigation,
 }) => {
+  const ShimmerView = createShimmerPlaceholder(LinearGradient);
+
   const entityTypes = React.useMemo(
     () => [EntityType.Order, EntityType.Claim],
     []
   );
-  const { notifications, onFetchNewData, markAllAsRead, markEventAsRead } =
-    useEventsPagination(entityTypes);
+  const {
+    notifications,
+    onFetchNewData,
+    markAllAsRead,
+    markEventAsRead,
+    loading,
+  } = useEventsPagination(entityTypes);
   const sectionListData: (string | Event)[] = React.useMemo(() => {
     const feedObj: Record<string, Event[]> = {};
     notifications.forEach((item) => {
@@ -74,54 +85,75 @@ export const FeedsScreen: React.FC<QuickLinksStackNavProps<'FeedsScreen'>> = ({
           navigation.canGoBack() && navigation.goBack();
         }}
       />
-      <FlashList
-        estimatedItemSize={400}
-        data={sectionListData}
-        contentContainerStyle={{
-          paddingTop: 10,
-          paddingBottom: 20,
-        }}
-        renderItem={({ item }) => {
-          if (typeof item === 'string') {
-            return (
-              <Text
-                style={[
-                  globalStyles.ttHovesDemiBold10,
-                  globalStyles.pH16,
-                  globalStyles.letterSpaceOneAndtwoTenth,
-                  {
-                    color: colors['lightTheme'].secondaryBlack,
-                  },
-                ]}
-              >
-                {moment(item, 'D MMMM YYYY').isSame(moment(), 'day')
-                  ? `TODAY - ${moment(item, 'D MMMM YYYY')
-                      .format('Do MMM')
-                      .toUpperCase()}`
-                  : moment(item, 'D MMMM YYYY').format('Do MMM').toUpperCase()}
-              </Text>
-            );
-          }
 
-          return (
-            <FeedsListItem
-              item={item}
-              key={item.id}
-              navigation={navigation}
-              onClose={onClose}
-              markEventAsRead={markEventAsRead}
+      {loading ? (
+        Array(8)
+          .fill(0)
+          .map((_, index) => (
+            <ShimmerView
+              key={index}
+              height={ACTUAL_HEIGHT * 0.1}
+              width={ACTUAL_WIDTH * 0.92}
+              visible={false}
+              shimmerStyle={[
+                globalStyles.borderRd8,
+                globalStyles.mT14,
+                globalStyles.mH16,
+              ]}
             />
-          );
-        }}
-        ItemSeparatorComponent={() => <View style={[globalStyles.mT12]} />}
-        keyExtractor={(_, index) => `${index}`}
-        onEndReached={onFetchNewData}
-        onEndReachedThreshold={0.6}
-        extraData={notifications}
-        stickyHeaderIndices={dateIndices}
-        ListEmptyComponent={<ActivityIndicator size={'large'} />}
-        showsVerticalScrollIndicator={false}
-      />
+          ))
+      ) : (
+        <FlashList
+          estimatedItemSize={400}
+          data={sectionListData}
+          contentContainerStyle={{
+            paddingTop: 10,
+            paddingBottom: 20,
+          }}
+          renderItem={({ item }) => {
+            if (typeof item === 'string') {
+              return (
+                <Text
+                  style={[
+                    globalStyles.ttHovesDemiBold10,
+                    globalStyles.pH16,
+                    globalStyles.letterSpaceOneAndtwoTenth,
+                    {
+                      color: colors['lightTheme'].secondaryBlack,
+                    },
+                  ]}
+                >
+                  {moment(item, 'D MMMM YYYY').isSame(moment(), 'day')
+                    ? `TODAY - ${moment(item, 'D MMMM YYYY')
+                        .format('Do MMM')
+                        .toUpperCase()}`
+                    : moment(item, 'D MMMM YYYY')
+                        .format('Do MMM')
+                        .toUpperCase()}
+                </Text>
+              );
+            }
+
+            return (
+              <FeedsListItem
+                item={item}
+                key={item.id}
+                navigation={navigation}
+                onClose={onClose}
+                markEventAsRead={markEventAsRead}
+              />
+            );
+          }}
+          ItemSeparatorComponent={() => <View style={[globalStyles.mT12]} />}
+          keyExtractor={(_, index) => `${index}`}
+          onEndReached={onFetchNewData}
+          onEndReachedThreshold={0.6}
+          extraData={notifications}
+          stickyHeaderIndices={dateIndices}
+          ListEmptyComponent={<ActivityIndicator size={'large'} />}
+          showsVerticalScrollIndicator={false}
+        />
+      )}
     </View>
   );
 };

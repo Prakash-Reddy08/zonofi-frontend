@@ -30,6 +30,7 @@ interface ProductAddDrawerV2Props {
   productDetailsDivisionSummary: ProductDivisionSummary | undefined;
   selectedId: number;
   setIsOpenDeatilsDrawer: (val: boolean) => void;
+  editOpenedFromList: boolean;
 }
 
 // Add interface for complete form data
@@ -42,6 +43,7 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
   productDetailsResponseIsLoading,
   selectedId,
   setIsOpenDeatilsDrawer,
+  editOpenedFromList,
 }) => {
   // RTK Queries
   const [createProduct, createProductResponse] =
@@ -272,7 +274,7 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
       if (isOpenDrawer?.type === 'edit') {
         setIsOpenDeatilsDrawer(true);
         getProducts();
-      } 
+      }
     }
   }, [createProductResponse?.isSuccess]);
 
@@ -414,7 +416,9 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
         isLoading={createProductResponse.isLoading}
         onCancel={() => {
           onCloseAddProductDrawer(false);
-          isOpenDrawer?.type === 'edit' && setIsOpenDeatilsDrawer(true);
+          isOpenDrawer?.type === 'edit' &&
+            !editOpenedFromList &&
+            setIsOpenDeatilsDrawer(true);
         }}
         existingProduct={productDetailsResponse?.[0]}
         isLoadingProduct={productDetailsResponseIsLoading}

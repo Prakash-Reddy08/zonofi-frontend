@@ -24,7 +24,7 @@ import {
   getWorkspaceId,
   updateCheckinCustomer,
   useCartSummaryMutation,
-  useLazyCustomerVisitQuery,
+  useLazyGetVisitsQuery,
   getUserData,
 } from '@zonofi/seller-rtk-store';
 import {
@@ -37,7 +37,7 @@ import {
 } from '@zonofi/zono-app';
 import moment from 'moment';
 import { ChatActionType, MessageEnvelope } from '@zonofi/common';
-import { ThreadsStackNavProps } from '../../navigation';
+import { ThreadsStackNavProps } from '@zonofi/zono-app';
 
 export const ConversationScreen: React.FC<
   ThreadsStackNavProps<'ConversationScreen' | 'IssueThreadScreen'>
@@ -55,7 +55,7 @@ export const ConversationScreen: React.FC<
   // Apis
   const [searchPriceListAPI] = usePriceListSearchMutation();
   const [fetchCartSummary] = useCartSummaryMutation();
-  const [fetchVisits] = useLazyCustomerVisitQuery();
+  const [fetchVisits] = useLazyGetVisitsQuery();
 
   // Selectors
   const channel = getCurrentChannel(store.getState());

@@ -19,7 +19,7 @@ import React from 'react';
 import { StatusBar, View } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { ProgressBar } from 'react-native-paper';
-import { RootStackNavProps } from '../navigation';
+import { RootStackNavProps } from '@zonofi/zono-app';
 import { checkNotifications, RESULTS } from 'react-native-permissions';
 import { useFocusEffect } from '@react-navigation/native';
 

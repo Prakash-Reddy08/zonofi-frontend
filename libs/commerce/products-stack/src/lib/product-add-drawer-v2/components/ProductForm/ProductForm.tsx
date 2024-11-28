@@ -365,9 +365,10 @@ export const ProductForm: React.FC<ProductFormProps> = ({
     <OtherDetails
       formData={formData}
       setFormData={setFormData}
-      onClose={() => setIsOtherDetailsOpen(false)}
+      onClose={() => onCancel()}
       isEdit={isEdit}
       listDivisionAPIResponse={listDivisionAPIResponse}
+      onBack={() => setIsOtherDetailsOpen(false)}
     />
   );
 };

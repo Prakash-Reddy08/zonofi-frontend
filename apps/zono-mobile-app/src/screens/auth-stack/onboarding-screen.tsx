@@ -1,5 +1,5 @@
 import React from 'react';
-import { AuthStackNavProps } from '../../navigation';
+import { AuthStackNavProps } from '@zonofi/zono-app';
 import { StatusBar, View } from 'react-native';
 import {
   AsyncStorageKeys,

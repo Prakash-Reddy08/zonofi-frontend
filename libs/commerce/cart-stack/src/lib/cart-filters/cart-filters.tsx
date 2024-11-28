@@ -1,11 +1,10 @@
-import { colors, textInputValidate, ThemeContext } from '@zonofi/shared';
+import { colors, ThemeContext } from '@zonofi/shared';
 import _ from 'lodash';
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useContext, useState } from 'react';
 import {
   FlatList,
   TouchableOpacity,
   View,
-  StyleSheet,
   Text,
   TextInput,
 } from 'react-native';
@@ -14,6 +13,8 @@ import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import { getSearchKey, useAppSelector } from '@zonofi/seller-rtk-store';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import './cart-filters.css';
+import EStyleSheet from 'react-native-extended-stylesheet';
+import { textInputValidate } from '@zonofi/common';
 
 /* eslint-disable-next-line */
 export interface CartFiltersProps {
@@ -143,8 +144,6 @@ export const CartFilters: React.FC<CartFiltersProps> = ({
     </View>
   );
 };
-
-import EStyleSheet from 'react-native-extended-stylesheet';
 
 const styles = EStyleSheet.create({
   container: {

@@ -10,7 +10,7 @@ import {
   Text,
   ZONOAPPROUTES,
 } from '@zonofi/zono-app';
-import { SellerActionStackNavProps } from '../../../navigation';
+import { SellerActionStackNavProps } from '@zonofi/zono-app';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { getCurrentChannel, store } from '@zonofi/seller-rtk-store';
 

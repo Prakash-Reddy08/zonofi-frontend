@@ -1,7 +1,7 @@
 import { RouteProp } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { FilterInputs, RecentSearchTypes } from '@zonofi/seller-rtk-store';
-import { DateRangeInString, RouteDataType } from '@zonofi/zono-app';
+import { DateRangeInString, RouteDataType } from '../types';
 
 /**
  * @description
@@ -766,7 +766,7 @@ export type SellerActionStackParamList = {
   PriceListScreen: undefined;
   PriceListSearchScreen: undefined;
   SendLedgerScreen: undefined;
-  SendCampaignScreen: undefined;
+  SendCampaignListScreen: undefined;
   CreateNewCampaignScreen: { id?: string };
   CollectPaymentScreen: {
     fileSource: string;
@@ -776,7 +776,10 @@ export type SellerActionStackParamList = {
     amount: string;
     type: string;
   };
-  AddProductScreen: undefined;
+  AddProductScreen: {
+    id?: number;
+    isForCurrentCustomer?: boolean;
+  };
   CampaignDetailsScreen: { id: string };
 };
 

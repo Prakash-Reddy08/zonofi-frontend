@@ -1,6 +1,7 @@
+import { RouteProp, useRoute } from '@react-navigation/native';
 import { getBackgroundColor } from '@zonofi/chats-common';
 import {
-  AddProduct,
+  IAddProduct,
   AddProductScreenEnum,
   AnimatedTextInput,
   colors,
@@ -12,19 +13,19 @@ import {
   Tag,
   Text,
   useAddProductContext,
-  ValidationRule,
-  valueRequired,
+  SellerActionStackParamList,
 } from '@zonofi/zono-app';
 import React from 'react';
 import { TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
+import { ValidationRule, valueRequired } from '@zonofi/common';
 
 interface ProductEditFormProps {
   onCategoryInputPress: () => void;
 }
 interface InputItem {
   type: string;
-  key: keyof AddProduct;
+  keyVal: keyof IAddProduct;
   label: string;
   multiline?: boolean;
   numberOfLines?: number;
@@ -40,8 +41,9 @@ export const ProductEditForm: React.FC<ProductEditFormProps> = ({
   onCategoryInputPress,
 }) => {
   const { product, setProduct, onPushScreen } = useAddProductContext();
-
-  const onUpdateProductInfo = (key: keyof AddProduct, value: string) => {
+  const { params } =
+    useRoute<RouteProp<SellerActionStackParamList, 'AddProductScreen'>>();
+  const onUpdateProductInfo = (key: keyof IAddProduct, value: string) => {
     let updatedVal = value;
     if (key === 'price') {
       updatedVal = key === 'price' ? formatToIndianCurrency(value) : value;
@@ -56,13 +58,13 @@ export const ProductEditForm: React.FC<ProductEditFormProps> = ({
     () => [
       {
         type: 'text',
-        key: 'title',
+        keyVal: 'title',
         label: ' Product Title* ',
         validationRules: [valueRequired],
       },
       {
         type: 'text',
-        key: 'description',
+        keyVal: 'description',
         label: ' Description ',
         multiline: true,
         numberOfLines: 2,
@@ -71,7 +73,7 @@ export const ProductEditForm: React.FC<ProductEditFormProps> = ({
       },
       {
         type: 'text',
-        key: 'price',
+        keyVal: 'price',
         label: ' Selling Price* ',
         prefix: '₹',
         keyboardType: InputKeyboardType.NUMBER,
@@ -79,20 +81,21 @@ export const ProductEditForm: React.FC<ProductEditFormProps> = ({
       },
       {
         type: 'text',
-        key: 'sku',
+        keyVal: 'sku',
         label: ' SKU Code* ',
         maxLength: 12,
         validationRules: [valueRequired],
+        editable: !params?.id,
         requireCount: true,
       },
       {
         type: 'text',
-        key: 'category',
+        keyVal: 'category',
         label: ' Category* ',
         validationRules: [valueRequired],
       },
     ],
-    []
+    [params?.id]
   );
 
   return (
@@ -108,9 +111,10 @@ export const ProductEditForm: React.FC<ProductEditFormProps> = ({
         ]}
       >
         {inputs.map((inputProps) => {
-          if (inputProps.key === 'category') {
+          if (inputProps.keyVal === 'category') {
             return (
               <SelectInput
+                key={inputProps.keyVal}
                 onPress={onCategoryInputPress}
                 isEmpty={!product.category.length}
                 placeholderText=" Category* "
@@ -136,12 +140,14 @@ export const ProductEditForm: React.FC<ProductEditFormProps> = ({
 
           return (
             <AnimatedTextInput
-              {...inputProps}
+              key={inputProps.keyVal}
               value={
-                product?.[inputProps.key as keyof Omit<AddProduct, 'category'>]
+                product?.[
+                  inputProps.keyVal as keyof Omit<IAddProduct, 'category'>
+                ]
               }
               onChangeText={(text) => {
-                onUpdateProductInfo(inputProps.key, text);
+                onUpdateProductInfo(inputProps.keyVal, text);
               }}
               labelText={globalStyles.ttHovesMedium14.fontFamily}
               bordercolor={colors['lightTheme'].textSecondary}
@@ -149,6 +155,7 @@ export const ProductEditForm: React.FC<ProductEditFormProps> = ({
               textFontStyle={globalStyles.ttHovesMedium16}
               errorTextStyle={globalStyles.textAlignLeft}
               checkFocus={false}
+              {...inputProps}
             />
           );
         })}

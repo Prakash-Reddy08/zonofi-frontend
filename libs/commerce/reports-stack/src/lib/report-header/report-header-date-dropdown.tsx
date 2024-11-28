@@ -43,7 +43,13 @@ export const ReportHeaderDateDropdown: React.FC = () => {
         (item) =>
           item?.dateTime?.startDate === startDate &&
           item?.dateTime?.endDate === endDate
-      )?.[0] || ReportsDateDefaultOptionsArray?.[2]
+      )?.[0] || {
+        label: DateFilter.CUSTOM_DATE,
+        dateTime: {
+          startDate: startDate,
+          endDate: endDate,
+        },
+      }
     );
   };
 
@@ -81,34 +87,63 @@ export const ReportHeaderDateDropdown: React.FC = () => {
       onOpen={() => setPopup(true)}
       onClose={() => setPopup(false)}
       icon={
-        <div
-          className="report-drop-down"
-          style={{ width: 226 }}
-          onClick={() => setOpenDateSelectedDropdown(!openDateSelectedDropdown)}
-        >
-          <span
-            style={{
-              ...theme.fontConfig.bold,
-              fontSize: '14px',
-              color: 'rgb(128, 130, 133)',
+        selectedDate?.label === DateFilter.CUSTOM_DATE ? (
+          <div
+            className="report-drop-down"
+            style={{ width: 226 }}
+            onClick={() => {
+              setSelectedDate({
+                label: DateFilter.This_Week,
+                dateTime: {
+                  startDate: new Date(moment().startOf('week').toDate()),
+                  endDate: new Date(moment().format('YYYY-MM-DD')),
+                },
+              });
             }}
           >
-            {`${moment(startDate).format('DD-MM-YY')} to ${moment(
-              endDate
-            ).format('DD-MM-YY')}`}
-          </span>
-          <img
-            alt=""
-            width="12px"
-            height="6px"
-            style={{ position: 'absolute', right: '12px' }}
-            src={
-              openDateSelectedDropdown
-                ? SHARED_SVGS.UpIcon
-                : SHARED_SVGS.DownIcon
-            }
-          />
-        </div>
+            <span
+              className="company-home-selected-date-label"
+              style={theme.fontConfig.bold}
+            >
+              {`${moment(startDate).format('DD-MM-YY')} to ${moment(
+                endDate
+              ).format('DD-MM-YY')}`}
+            </span>
+            <img
+              alt=""
+              width="12px"
+              height="6px"
+              style={{ position: 'absolute', right: '12px' }}
+              src={
+                openDateSelectedDropdown
+                  ? SHARED_SVGS.UpIcon
+                  : SHARED_SVGS.DownIcon
+              }
+            />
+          </div>
+        ) : (
+          <div className="report-drop-down">
+            <span
+              className="company-home-selected-date-label"
+              style={theme.fontConfig.bold}
+            >
+              {`${moment(startDate).format('DD-MM-YY')} to ${moment(
+                endDate
+              ).format('DD-MM-YY')}`}
+            </span>
+            <img
+              alt=""
+              width="12px"
+              height="6px"
+              style={{ position: 'absolute', right: '12px' }}
+              src={
+                openDateSelectedDropdown
+                  ? SHARED_SVGS.UpIcon
+                  : SHARED_SVGS.DownIcon
+              }
+            />
+          </div>
+        )
       }
       iconStyles={{}}
       event="click"

@@ -1,14 +1,10 @@
 import React, { useContext, useEffect, useState } from 'react';
 import getString from '../getString';
 import { ZoSwitch } from '@zonofi/zo-components';
-import {
-  InputText,
-  pincodeValidateWhileTyping,
-  SHARED_SVGS,
-  ThemeContext,
-} from '@zonofi/shared';
+import { InputText, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import { ZoInputTextArea } from '@zonofi/zo-components';
 import { DispatchNoteState } from '../../create-dispatch-note';
+import { pincodeValidate } from '@zonofi/common';
 
 interface DestinationProps {
   dispatchNoteData: DispatchNoteState;
@@ -48,7 +44,7 @@ const Destination = (props: DestinationProps) => {
   };
 
   useEffect(() => {
-    const { success, error } = pincodeValidateWhileTyping(pincode);
+    const { success, error } = pincodeValidate(pincode);
     setPincodeData({ status: success, msg: error || '' });
     if (success) {
       onChange('pincode', pincode);

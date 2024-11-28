@@ -34,7 +34,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { isEmpty, isNull, isUndefined } from 'lodash';
 import moment from 'moment';
-import { CustomerStackNavProps } from '../../../navigation';
+import { CustomerStackNavProps } from '@zonofi/zono-app';
 
 export const CustomerCFAsPreviewScreen: React.FC<
   CustomerStackNavProps<'CustomerCFAsPreviewScreen'>

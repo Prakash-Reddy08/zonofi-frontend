@@ -2,15 +2,20 @@ import { useSendOTPMutation } from '@zonofi/seller-rtk-store';
 import {
   Strings,
   checkWebConnectivity,
-  emailValidate,
-  mobileNumberValidate,
-  valueRequired,
+  Button,
+  Strings,
+  checkWebConnectivity,
   SHARED_SVGS,
 } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useEffect, useMemo, useState } from 'react';
 import OtpLockMessage from '../otp-lock-message/otp-lock-message';
 import { useLocation } from 'react-router-dom';
+import {
+  emailValidate,
+  mobileNumberValidate,
+  valueRequired,
+} from '@zonofi/common';
 import { LoginFormInputField } from './login-form-input-field';
 import { Button } from '@mui/material';
 import './login-form.scss';

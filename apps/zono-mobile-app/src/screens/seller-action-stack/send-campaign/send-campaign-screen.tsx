@@ -9,19 +9,21 @@ import {
   colors,
   globalStyles,
   Text,
+  useGetIsUserPermitted,
 } from '@zonofi/zono-app';
 import {
   CampaignItem,
   getCurrentChannel,
   store,
 } from '@zonofi/seller-rtk-store';
-import { SellerActionStackNavProps } from '../../../navigation';
+import { SellerActionStackNavProps } from '@zonofi/zono-app';
 
 export const SendCampaignListScreen: React.FC<
   SellerActionStackNavProps<'SendCampaignListScreen'>
 > = ({ navigation }) => {
   const channel = getCurrentChannel(store.getState());
   const { channelName } = channel || {};
+  const campaignWrite = useGetIsUserPermitted(['campaign_write']);
 
   const handleGoBack = () => {
     navigation.canGoBack() && navigation.goBack();
@@ -53,26 +55,28 @@ export const SendCampaignListScreen: React.FC<
         subHeaderTextWidth={ACTUAL_WIDTH * 0.8}
         truncateText={false}
         extraAction={
-          <TouchableOpacity
-            activeOpacity={0.7}
-            onPress={onCreateNewCampaign}
-            style={[
-              globalStyles.pH12,
-              globalStyles.pV8,
-              globalStyles.borderRd24,
-              globalStyles.borderWidth1,
-              { borderColor: colors['lightTheme'].black },
-            ]}
-          >
-            <Text
+          campaignWrite && (
+            <TouchableOpacity
+              activeOpacity={0.7}
+              onPress={onCreateNewCampaign}
               style={[
-                globalStyles.ttHovesDemiBold14,
-                { color: colors['lightTheme'].black },
+                globalStyles.pH12,
+                globalStyles.pV8,
+                globalStyles.borderRd24,
+                globalStyles.borderWidth1,
+                { borderColor: colors['lightTheme'].black },
               ]}
             >
-              {Strings.CREATE_NEW}
-            </Text>
-          </TouchableOpacity>
+              <Text
+                style={[
+                  globalStyles.ttHovesDemiBold14,
+                  { color: colors['lightTheme'].black },
+                ]}
+              >
+                {Strings.CREATE_NEW}
+              </Text>
+            </TouchableOpacity>
+          )
         }
       />
       <SendCampaignList

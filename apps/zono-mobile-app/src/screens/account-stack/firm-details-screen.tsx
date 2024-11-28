@@ -10,7 +10,7 @@ import {
   globalStyles,
 } from '@zonofi/zono-app';
 import { SafeAreaView, ScrollView } from 'react-native';
-import { AccountStackNavProps } from '../../navigation';
+import { AccountStackNavProps } from '@zonofi/zono-app';
 import {
   PhysicalAddress,
   dispatch,

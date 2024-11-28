@@ -2,7 +2,6 @@ import {
   CheckListItem,
   colors,
   fontConfig,
-  textInputValidate,
   widthPercentageToDPBoundsViewPort as wvp,
 } from '@zonofi/shared';
 import React, { useState } from 'react';
@@ -20,7 +19,7 @@ import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
-/* eslint-disable-next-line */
+import { textInputValidate } from '@zonofi/common';
 export interface DropDownInputProps {
   label: string;
   labelStyle?: StyleProp<TextStyle>;

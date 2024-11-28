@@ -1,5 +1,5 @@
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { BottomNavigationStackParamList } from './stack-param-list';
+import { BottomNavigationStackParamList } from '@zonofi/zono-app';
 import {
   DayBookScreen,
   HomeScreen,

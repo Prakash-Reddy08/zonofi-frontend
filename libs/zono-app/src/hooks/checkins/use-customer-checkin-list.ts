@@ -2,7 +2,7 @@ import {
   getWorkspaceId,
   useAppSelector,
   useGetLoggedInUserType,
-  useLazyCustomerVisitQuery,
+  useLazyGetVisitsQuery,
   VisitResponse,
 } from '@zonofi/seller-rtk-store';
 import React from 'react';
@@ -22,7 +22,7 @@ export const useCustomerCheckinList = ({
 }: Params) => {
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
   const isSeller = useGetLoggedInUserType() === 'principal';
-  const [fetch, response] = useLazyCustomerVisitQuery();
+  const [fetch, response] = useLazyGetVisitsQuery();
   const [data, setData] = React.useState<VisitResponse[]>([]);
   const getData = () => {
     fetch({

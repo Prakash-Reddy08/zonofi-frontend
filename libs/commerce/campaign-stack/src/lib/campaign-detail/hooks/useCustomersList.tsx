@@ -1,4 +1,7 @@
-import { useReactTableCell } from '@zonofi/seller-utilities';
+import {
+  useGetIsUserPermitted,
+  useReactTableCell,
+} from '@zonofi/seller-utilities';
 import { customersList } from '../configs/customers';
 import {
   getPaginationKey,
@@ -20,6 +23,8 @@ import {
   MultiToastType,
   updateActionToastData,
   actionToastContent,
+  ColumnKey,
+  ColumnConfig,
 } from '@zonofi/seller-rtk-store';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { debounce, isError } from 'lodash';
@@ -184,20 +189,19 @@ export const useCustomersList = (props: CustomersListProps) => {
 
   useEffect(() => {
     if (removeCustomerFromCampaignResponse?.isSuccess) {
-       const actionToastContentData = actionToastContent({
-         actionPerformed: 'deleted',
-         entity: 'customers',
-       });
-       dispatch(
-         updateActionToastData({
-           visibility: true,
-           title: actionToastContentData.title,
-           description: actionToastContentData.description,
-           type: MultiToastType.SUCCESS,
-         })
-       );
-       getCustomerList();
-
+      const actionToastContentData = actionToastContent({
+        actionPerformed: 'deleted',
+        entity: 'customers',
+      });
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: actionToastContentData.title,
+          description: actionToastContentData.description,
+          type: MultiToastType.SUCCESS,
+        })
+      );
+      getCustomerList();
     }
   }, [removeCustomerFromCampaignResponse]);
 
@@ -419,7 +423,7 @@ export const useCustomersList = (props: CustomersListProps) => {
       impressions: item?.metric?.MESSAGE_SEEN ? renderTickIcon() : '-',
       engaged: item?.metric?.engaged ? renderTickIcon() : '-',
       ordered: item?.metric?.ordered ? renderTickIcon() : '-',
-      roi: item?.totalReturn ? getFormattedAmount(item?.totalReturn) : '-',
+      roi:  '-',
       actions: (
         <div
           style={{ cursor: 'pointer' }}
@@ -447,8 +451,20 @@ export const useCustomersList = (props: CustomersListProps) => {
     }));
   };
 
+  const isUserPermittedToEditCampaign = useGetIsUserPermitted([
+    'campaign_write',
+  ]);
+
+  const getFilteredCustomersList = () => {
+    const filteredList = { ...customersList };
+    if (!isUserPermittedToEditCampaign) {
+      delete filteredList.actions;
+    }
+    return filteredList;
+  };
+
   const columns = useReactTableCell(
-    customersList,
+    getFilteredCustomersList() as Record<ColumnKey, ColumnConfig>,
     () => {},
     '',
     () => {},

@@ -6,7 +6,6 @@ import {
   SHARED_SVGS,
   Theme,
   ThemeContext,
-  amountValidate,
   CustomSvg,
 } from '@zonofi/shared';
 import _ from 'lodash';
@@ -19,7 +18,7 @@ import {
   ColumnConfig,
   BeforeConfirmedOrderStatuses,
 } from '@zonofi/seller-rtk-store';
-import { getFormattedAmount } from '@zonofi/common';
+import { amountValidate, getFormattedAmount } from '@zonofi/common';
 import {
   Button,
   ClickAwayListener,

@@ -1,5 +1,5 @@
 import React from 'react';
-import { BottomNavigationStackNavProps } from '../../navigation';
+import { BottomNavigationStackNavProps } from '@zonofi/zono-app';
 import { View, Animated as RNAnimated, ActivityIndicator } from 'react-native';
 import {
   AppliedFilters,

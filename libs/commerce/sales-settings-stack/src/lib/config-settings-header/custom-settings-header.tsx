@@ -4,7 +4,8 @@ import { useTheme } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import Options from './options';
 import Icon from 'react-native-easy-icon';
-import { ThemeContext, textInputValidate } from '@zonofi/shared';
+import { ThemeContext } from '@zonofi/shared';
+import { textInputValidate } from '@zonofi/common';
 export interface ConfigSettingsHeaderProps {
   title: string;
   setSearchText: (val: string) => void;

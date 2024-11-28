@@ -15,7 +15,7 @@ import {
   CollectPaymentModal,
 } from '@zonofi/zono-app';
 import { isNull } from 'lodash';
-import { SellerActionStackNavProps } from '../../../navigation';
+import { SellerActionStackNavProps } from '@zonofi/zono-app';
 import Icon from 'react-native-easy-icon';
 
 export const CollectPaymentScreen: FC<

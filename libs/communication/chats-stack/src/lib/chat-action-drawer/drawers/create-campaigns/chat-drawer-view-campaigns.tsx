@@ -1,4 +1,10 @@
-import React, { useContext, useState, useRef, useEffect } from 'react';
+import React, {
+  useContext,
+  useState,
+  useRef,
+  useEffect,
+  useCallback,
+} from 'react';
 import {
   ThemeContext,
   SHARED_SVGS,
@@ -18,7 +24,17 @@ import {
   ActiveCampaignView,
   getPaginationKey,
   useGetAllCampaignsMutation,
+  dispatch,
+  updateEpochTimeWithScreen,
+  getEpochRangeWithScreen,
+  EpochScreenType,
+  SiftScreenEnum,
+  getAppliedFiltersByScreen,
+  getSearchKey,
+  getSearchActiveScreen,
+  useLazyGetCampaignFiltersQuery
 } from '@zonofi/seller-rtk-store';
+import { debounce } from 'lodash';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { ChatDetailsHeader } from './chat-details-header';
 import _ from 'lodash';
@@ -26,7 +42,11 @@ import './create-campaigns.scss';
 import moment from 'moment';
 import Icon from 'react-native-easy-icon';
 import { titleTruncate } from '@zonofi/common';
-import { CustomHeader } from '@zonofi/seller-design-system';
+import {
+  AppliedSiftFilterView,
+  CustomHeader,
+} from '@zonofi/seller-design-system';
+import { GetStatus } from '@zonofi/zo-components';
 
 interface ChatDrawerForViewCampaignProps {
   onCloseActionDrawer: () => void;
@@ -51,12 +71,21 @@ export const ChatDrawerForViewCampaign: React.FC<
 
   const [fetchCampaignsAPI, fetchCampaignsAPIResponse] =
     useGetAllCampaignsMutation();
-
+  const [getCampaignFilters] = useLazyGetCampaignFiltersQuery();
+  const [openCalender, setOpenCalender] = useState(false);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const workspaceId = useAppSelector(getWorkspaceId);
+  const activeSearchScreen = useAppSelector(getSearchActiveScreen);
 
   const columnConfig = useAppSelector(
     getConfigByTableKey('chatActionViewCampaigns')
+  );
+  const searchKey = useAppSelector(getSearchKey);
+  const dateSelectionRange = useAppSelector(
+    getEpochRangeWithScreen(EpochScreenType.SEND_CAMPAIGN)
+  );
+  const appliedSiftFilters = useAppSelector(
+    getAppliedFiltersByScreen(SiftScreenEnum.SEND_CAMPAIGN_SCREEN)
   );
 
   const columns = useReactTableCell(
@@ -68,19 +97,88 @@ export const ChatDrawerForViewCampaign: React.FC<
     () => {}
   );
 
-  useEffect(() => {
+  const getColor = (status: string) => {
+    if (status === 'Not Published') {
+      return {
+        bgColor: '#fdf3ec',
+        fontColor: '#F08943',
+      };
+    }
+
+    return { bgColor: '#4F9E521A', fontColor: '#4F9E52' };
+  };
+
+  const fetchCampaignList = () => {
+    const status = appliedSiftFilters?.campaignStatus;
     fetchCampaignsAPI({
       workspaceId,
       sellerWorkspaceId: selectedPrincipal?.sellerId || workspaceId,
       params: {
         pageNo: pageNo,
         pageSize: pageSize,
+        startDate: `${moment(
+          dateSelectionRange?.startDate,
+          'DD/MM/YYYY'
+        ).format('YYYY-MM-DD')} 00:00:00`,
+        endDate: `${moment(dateSelectionRange?.endDate, 'DD/MM/YYYY').format(
+          'YYYY-MM-DD'
+        )} 23:59:59`,
       },
       body: {
-        status: [],
+        status: status,
       },
     });
-  }, []);
+  };
+
+  const debounceSearch = useCallback(
+    debounce((searchKey) => {
+      if (activeSearchScreen === 'sendCampaignScreen') {
+        fetchCampaignsAPI({
+          workspaceId: workspaceId,
+          sellerWorkspaceId: workspaceId,
+          body: {
+            status: [],
+          },
+          params: {
+            searchKeyword: searchKey,
+          },
+        });
+      }
+    }, 1000),
+    [searchKey]
+  );
+
+  useEffect(() => {
+    if (searchKey !== '') {
+      debounceSearch(searchKey);
+    }
+
+    if (searchKey?.length === 0) {
+      fetchCampaignList();
+    }
+
+    return () => {
+      debounceSearch.cancel();
+    };
+  }, [searchKey]);
+
+  useEffect(() => {
+    getCampaignFilters({
+      workspaceId: workspaceId,
+      sellerWorkspaceId: workspaceId,
+      pageNo: 1,
+      pageSize: 40,
+    });
+  },[])
+
+  useEffect(() => {
+    fetchCampaignList();
+  }, [
+    pageNo,
+    pageSize,
+    JSON.stringify(appliedSiftFilters),
+    JSON.stringify(dateSelectionRange),
+  ]);
 
   React.useEffect(() => {
     if (
@@ -104,19 +202,13 @@ export const ChatDrawerForViewCampaign: React.FC<
         fetchCampaignDetails(item?.id);
       }}
     >
-      {_.isEmpty(item?.assets) || _.isUndefined(item?.assets) ? (
-        <div className="campaign-preview-empty-container">
-          <img src={SHARED_SVGS.PhotoIcon} style={{ width: 22 }} alt="" />
-          <div
-            style={{
-              ...theme.fontConfig.regular,
-              ...globalStyles.font10,
-              color: '#676769',
-            }}
-          >
-            No Image
-          </div>
-        </div>
+      {_.isEmpty(item?.assets) ||
+      (_.isUndefined(item?.assets) && item?.imagePreview === 'LIST') ? (
+        <img
+          src={SHARED_SVGS.CampaignDefaultImg}
+          alt=""
+          className="campaign-preview-container"
+        />
       ) : (
         <img
           src={item?.assets?.[0].source}
@@ -156,6 +248,8 @@ export const ChatDrawerForViewCampaign: React.FC<
   const getRowCellDataMap = (campaigns: CampaignItem[]) => {
     return campaigns.map((item: CampaignItem) => ({
       campaignName: renderCampaignTitle(item),
+      type: item?.type === 'ORDER' ? 'order' : 'Enquiry',
+      view: item?.imagePreview === 'LIST' ? 'One Frame' : 'Carousel',
       createdDate: (
         <span className="comms-font-size-regular">
           {' '}
@@ -165,6 +259,13 @@ export const ChatDrawerForViewCampaign: React.FC<
         </span>
       ),
       products: item?.productVariantsCount,
+      status: (
+        <GetStatus
+          text={item?.status}
+          bgColor={getColor(item?.status).bgColor}
+          fontColor={getColor(item?.status).fontColor}
+        />
+      ),
       action: (
         <div
           style={{
@@ -206,21 +307,47 @@ export const ChatDrawerForViewCampaign: React.FC<
         }}
       />
       <div className="campaigns-list-container">
-        <CustomHeader
-          left={[]}
-          right={['pagination']}
-          pagination={{
-            startRecord: fetchCampaignsAPIResponse?.data?.startRecord || 0,
-            endRecord: fetchCampaignsAPIResponse?.data?.endRecord || 0,
-            totalRecords: fetchCampaignsAPIResponse?.data?.totalCount || 0,
-            setPageNo: setPageNo,
-            pageNo: pageNo,
-            lastPage: Math.ceil(
-              (fetchCampaignsAPIResponse?.data?.totalCount || 0) / pageSize
-            ),
-            setPageSize: setPageSize,
-            pageSize: pageSize,
-          }}
+        <div style={{ paddingLeft: 4 }}>
+          <CustomHeader
+            left={[]}
+            right={['search', 'calendar', 'filter', 'pagination']}
+            pagination={{
+              startRecord: fetchCampaignsAPIResponse?.data?.startRecord || 0,
+              endRecord: fetchCampaignsAPIResponse?.data?.endRecord || 0,
+              totalRecords: fetchCampaignsAPIResponse?.data?.totalCount || 0,
+              setPageNo: setPageNo,
+              pageNo: pageNo,
+              lastPage: Math.ceil(
+                (fetchCampaignsAPIResponse?.data?.totalCount || 0) / pageSize
+              ),
+              setPageSize: setPageSize,
+              pageSize: pageSize,
+            }}
+            calendar={{
+              dateSelectionRange: dateSelectionRange,
+              setDateSelectionRange: (val) => {
+                dispatch(
+                  updateEpochTimeWithScreen({
+                    startDate: val?.startDate,
+                    endDate: val?.endDate,
+                    screen: EpochScreenType.SEND_CAMPAIGN,
+                  })
+                );
+              },
+              open: openCalender,
+              setOpen: setOpenCalender,
+            }}
+            filter={{}}
+            SiftScreenType={SiftScreenEnum.SEND_CAMPAIGN_SCREEN}
+            search={{
+              placeholderText: 'Search by Campaign Name',
+              searchActiveScreen: 'sendCampaignScreen',
+            }}
+          />
+        </div>
+
+        <AppliedSiftFilterView
+          epochScreenType={EpochScreenType.SEND_CAMPAIGN}
         />
         {fetchCampaignsAPIResponse?.isLoading ? (
           <TableSkeleton columnCount={5} />
@@ -230,6 +357,7 @@ export const ChatDrawerForViewCampaign: React.FC<
             data={getRowCellDataMap(data ?? [])}
             headerPaddingLeft={45}
             rowPaddingLeft={45}
+            wrapperClassName={'fixActionColumn'}
           />
         )}
       </div>
