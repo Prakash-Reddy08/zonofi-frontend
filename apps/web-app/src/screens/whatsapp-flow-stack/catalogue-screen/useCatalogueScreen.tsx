@@ -260,16 +260,23 @@ export const useCatalogueScreen = () => {
   }, [campaignId, getCampaignDetailsResponse]);
 
   const showPrice = useMemo(() => {
-    if (listData?.length !== 0) {
-      if (isNull(listData?.[0]?.pts) || listData?.[0]?.pts === 0) {
-        return false;
+    if (
+      listData?.length !== 0 &&
+      getConfigAPIResponse?.isSuccess &&
+      getConfigAPIResponse?.data
+    ) {
+      if (
+        getConfigAPIResponse?.data?.config?.displayCataloguePrices &&
+        getConfigAPIResponse?.data?.config?.displayCataloguePrices !== 'false'
+      ) {
+        return true;
       }
     }
     if (isPriceList) {
       return true;
     }
-    return true;
-  }, [listData, isPriceList]);
+    return false;
+  }, [listData, isPriceList, getConfigAPIResponse]);
 
   const showImage = useMemo(() => {
     if (getConfigAPIResponse?.isSuccess && getConfigAPIResponse?.data) {
