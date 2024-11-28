@@ -251,7 +251,7 @@ export const OrderDetailsScreen: React.FC = () => {
             customerId: inviteId,
             includePromotionData: true,
             sellerWorkspaceId: seller?.workspaceId,
-            camapaignType: campaignType,
+            campaignType: campaignType,
           },
         });
       } else {
@@ -294,7 +294,7 @@ export const OrderDetailsScreen: React.FC = () => {
             customerId: inviteId,
             includePromotionData: true,
             sellerWorkspaceId: seller?.workspaceId,
-            camapaignType: campaignType,
+            campaignType: campaignType,
           },
         });
       } else {
