@@ -15,7 +15,7 @@ const mapComponentsToParams = (template: Template): MappedTemplate => {
   const { components = [], params = [] } = template;
   return components.map(({ type, text, format }) => {
     const { parameters = [] } =
-      params.find((x) => x.type === type.toLowerCase()) || {};
+      params.find((x) => x.type.toLowerCase() === type.toLowerCase()) || {};
     return { type, text, format, parameters };
   });
 };
