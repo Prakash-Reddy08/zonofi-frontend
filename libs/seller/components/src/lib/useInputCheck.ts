@@ -1,7 +1,6 @@
 import _ from 'lodash';
 import { MaskService, TextInputMaskOptionProp } from 'react-native-masked-text';
-import { ValidationResult } from './validation-rules';
-import { ValidationRule } from '@zonofi/common';
+import { ValidationResult, ValidationRule } from '@zonofi/common';
 
 export const useInput = () => {
   const checkValue = (

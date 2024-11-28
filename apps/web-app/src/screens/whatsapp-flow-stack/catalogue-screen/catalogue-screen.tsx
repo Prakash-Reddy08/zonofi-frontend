@@ -91,6 +91,7 @@ export const CatalogueScreen: React.FC = () => {
               className="catalogue_search_input"
               value={searchKey}
               placeholder="Search with Product name or SKU"
+              autoFocus
               onChange={(e) => {
                 setSearchKey(e?.target?.value);
               }}
