@@ -45,8 +45,8 @@ export const NewProductCard: React.FC<Props> = ({ product }) => {
         })
       );
       // @ts-ignore
-      navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
-        screen: ZONOAPPROUTES.PRODUCT_DETAILS_SCREEN,
+      navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
+        screen: ZONOAPPROUTES.ADD_PRODUCT_SCREEN,
         params: { id: productVariant.id },
       });
     }

@@ -52,15 +52,15 @@ export const CreateOrderModal = React.forwardRef(
     };
 
     const dispatchError = () => {
-      setloading(false),
-        dispatch(
-          showToast({
-            type: ErrorVariants.DANGER,
-            message: Strings.SOMETHING_WENT_WRONG,
-            canDisplay: true,
-            responseStatus: 'error',
-          })
-        );
+      setloading(false);
+      dispatch(
+        showToast({
+          type: ErrorVariants.DANGER,
+          message: Strings.SOMETHING_WENT_WRONG,
+          canDisplay: true,
+          responseStatus: 'error',
+        })
+      );
       return;
     };
 
@@ -215,10 +215,12 @@ export const CreateOrderModal = React.forwardRef(
       <ThreadActionModal
         ref={ref}
         onBackdropPress={() => {
-          setloading(false), onClose?.();
+          setloading(false);
+          onClose?.();
         }}
         onLeftTextPress={() => {
-          setloading(false), onClose?.();
+          setloading(false);
+          onClose?.();
         }}
         tittleText={Strings.CREATE_ORDER}
         threadActionData={createOrderActions}
