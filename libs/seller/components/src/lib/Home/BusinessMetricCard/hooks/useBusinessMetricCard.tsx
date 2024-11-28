@@ -36,15 +36,11 @@ export const useBusinessMetricCard = ({
             'DD-MM-YYYY'
           ).format('DD-MM')}`;
     const updateCurValue =
-      type === BusinessMetricsEnum.TOTAL_REVENUE ||
-      BusinessMetricsEnum.TOTAL_PAYMENTS_RECEIVED ||
-      BusinessMetricsEnum.TOTAL_OUTSTANDING
+      type === BusinessMetricsEnum.TOTAL_REVENUE
         ? Number(item?.currValue) / 100
         : Number(item?.currValue);
     const updatePrevValue =
-      type === BusinessMetricsEnum.TOTAL_REVENUE ||
-      BusinessMetricsEnum.TOTAL_PAYMENTS_RECEIVED ||
-      BusinessMetricsEnum.TOTAL_OUTSTANDING
+      type === BusinessMetricsEnum.TOTAL_REVENUE
         ? Number(item?.prevValue) / 100
         : item?.prevValue;
 

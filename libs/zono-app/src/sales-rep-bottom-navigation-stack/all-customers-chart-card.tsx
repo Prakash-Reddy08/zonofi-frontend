@@ -1,3 +1,13 @@
+import React from 'react';
+import { StyleSheet, View } from 'react-native';
+import {
+  DateRangeInString,
+  InviteUserType,
+  InvoiceChartData,
+  OrderChartData,
+  PaymentsChartData,
+} from '../types';
+import { Text } from '../common';
 import {
   getUserData,
   useAppSelector,
@@ -10,8 +20,6 @@ import {
   useReceivedOrdersReportMutation,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
-import React from 'react';
-import { StyleSheet, View } from 'react-native';
 import {
   NavigationState,
   SceneMap,
@@ -20,16 +28,8 @@ import {
 } from 'react-native-tab-view';
 import { ACTUAL_HEIGHT, Strings } from '../constants';
 import { colors, globalStyles } from '../styles';
-import { InvoicesBarChart, OrdersBarChart, PaymentBarChart } from './charts';
 import { SalesChartHeader } from './sales-chart-header';
-import {
-  DateRangeInString,
-  InviteUserType,
-  InvoiceChartData,
-  OrderChartData,
-  PaymentsChartData,
-} from '../types';
-import { Text } from '../common';
+import { InvoicesBarChart, OrdersBarChart, PaymentBarChart } from './charts';
 
 interface Props {
   dateRange: DateRangeInString;
@@ -94,14 +94,14 @@ export const AllCustomersChartCard: React.FC<Props> = ({
       return {
         isLoading: salesPaymentsReportRes.isLoading,
         isError: salesPaymentsReportRes.isError,
-        paymentsMade: salesPaymentsReportRes.data?.paymentsMade,
+        paymentsMade: Number(salesPaymentsReportRes.data?.paymentsMade),
         data: salesPaymentsReportRes.data?.data,
       };
     } else {
       return {
         isLoading: dailyPaymentsRes.isLoading,
         isError: dailyPaymentsRes.isError,
-        paymentsMade: dailyPaymentsRes.data?.paymentCount,
+        paymentsMade: Number(dailyPaymentsRes.data?.paymentCount),
         data: dailyPaymentsRes.data?.data?.map((item) => ({
           payments_date_range: item.payment_date_range,
           paymentsMade: item.paymentCount,
@@ -115,14 +115,14 @@ export const AllCustomersChartCard: React.FC<Props> = ({
       return {
         isLoading: salesInvoicesReportRes.isLoading,
         isError: salesInvoicesReportRes.isError,
-        invoicesRaised: salesInvoicesReportRes.data?.invoicesRaised,
+        invoicesRaised: Number(salesInvoicesReportRes.data?.invoicesRaised),
         data: salesInvoicesReportRes.data?.data,
       };
     } else {
       return {
         isLoading: dailyInvoicesRes.isLoading,
         isError: dailyInvoicesRes.isError,
-        invoicesRaised: dailyInvoicesRes.data?.invoiceCount,
+        invoicesRaised: Number(dailyInvoicesRes.data?.invoiceCount),
         data: dailyInvoicesRes.data?.data?.map((item) => ({
           invoice_date_range: item.invoice_date_range,
           invoicesRaised: item.invoiceCount,
@@ -154,8 +154,8 @@ export const AllCustomersChartCard: React.FC<Props> = ({
     const payload = {
       startDate: moment(dateRange.startDate).format('YYYY-MM-DD').toString(),
       endDate: moment(dateRange.endDate).format('YYYY-MM-DD').toString(),
-      teamMemberId,
-      sellerWorkspaceId,
+      teamMemberId: String(teamMemberId),
+      sellerWorkspaceId: String(sellerWorkspaceId),
     };
     if (loggedInUser === InviteUserType.SALES_LOWER) {
       fetchSalesOrderReport(payload);
@@ -173,7 +173,9 @@ export const AllCustomersChartCard: React.FC<Props> = ({
   }, [dateRange]);
 
   React.useEffect(() => {
-    getData();
+    if (isRefetch) {
+      getData();
+    }
   }, [isRefetch]);
 
   return (
