@@ -419,7 +419,7 @@ export const useCustomersList = (props: CustomersListProps) => {
       impressions: item?.metric?.MESSAGE_SEEN ? renderTickIcon() : '-',
       engaged: item?.metric?.engaged ? renderTickIcon() : '-',
       ordered: item?.metric?.ordered ? renderTickIcon() : '-',
-      roi: item?.totalReturn ? getFormattedAmount(item?.totalReturn) : '-',
+      roi:  '-',
       actions: (
         <div
           style={{ cursor: 'pointer' }}

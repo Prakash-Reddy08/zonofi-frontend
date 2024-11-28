@@ -126,7 +126,7 @@ export const CampaignScreen: React.FC<{}> = () => {
       impressions: item?.metric?.impressions || '-',
       engaged: item?.metric?.engaged || '-',
       ordered: item?.metric?.ordered || '-',
-      roi: item?.metric?.roi || '-',
+      roi: '-',
       status: (
         <GetStatus
           text={item?.status}
