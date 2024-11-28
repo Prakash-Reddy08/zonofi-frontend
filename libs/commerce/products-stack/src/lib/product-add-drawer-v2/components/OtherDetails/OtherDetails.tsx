@@ -59,6 +59,7 @@ interface OtherDetailsProps {
   onClose: () => void;
   isEdit: boolean;
   listDivisionAPIResponse: any;
+  onBack: () => void;
 }
 
 interface DivisionOption {
@@ -81,6 +82,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
   onClose,
   isEdit,
   listDivisionAPIResponse,
+  onBack,
 }) => {
   // RTK Queries
 
@@ -247,7 +249,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
     <div className="other-details-container">
       <div className="product-form-header fixed">
         <div className="header-left">
-          <button className="back-button" onClick={onClose}>
+          <button className="back-button" onClick={onBack}>
             <ChevronLeft size={18} />
           </button>
           <div className="header-content">
