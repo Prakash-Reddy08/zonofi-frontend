@@ -393,13 +393,13 @@ export const ReportList: React.FC<ReportListProps> = ({
                 );
               } else if (reportType === ReportType.SALES_TEAM_CHECKINS_REPORT) {
                 navigate(
-                  `${PRINCIPAL_COMMERCE_APP_ROUTES?.ORDER_REPORTS}?checkinIds=${item?.id}`
+                  `${PRINCIPAL_COMMERCE_APP_ROUTES?.ORDER_REPORTS}?checkinIds=${item?.checkinIds}`
                 );
                 dispatch(
                   updateAppliedFiltersByScreenAndValue({
                     screen: SiftScreenEnum?.ORDER_DETAILS_REPORT,
                     value: {
-                      checkinIds: [item?.id],
+                      checkinIds: [item?.checkinIds],
                     },
                   })
                 );
