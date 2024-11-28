@@ -48,7 +48,7 @@ export const ProductsScreen: React.FC<
         navigation={navigation}
         route={route}
         headerTransparentOnScroll={forceRender}
-        shimmerHeight={ACTUAL_HEIGHT * 0.2}
+        shimmerHeight={ACTUAL_HEIGHT * 0.15}
       />
     );
   };
