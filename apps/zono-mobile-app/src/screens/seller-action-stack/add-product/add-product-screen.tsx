@@ -211,7 +211,6 @@ export const AddProductScreen: React.FC<
     <View
       style={[
         globalStyles.flex1,
-        globalStyles.mB12,
         { backgroundColor: colors['lightTheme'].cloudedPearl },
       ]}
     >
@@ -233,7 +232,8 @@ export const AddProductScreen: React.FC<
           getProductDetailActions()
         }
       />
-      {(isProductDetails && !isProductDetailLoading) &&
+      {isProductDetails &&
+        !isProductDetailLoading &&
         currentScreen !== AddProductScreenEnum.OTHER_DETAILS &&
         currentScreen !== AddProductScreenEnum.PREVIEW_SCREEN && (
           <ProductInfoTabBar />

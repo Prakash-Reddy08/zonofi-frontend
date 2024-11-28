@@ -140,6 +140,7 @@ export const CreateOrderModal = React.forwardRef(
             customerCode: channel?.customerInfo?.customerCode,
           })
         );
+        dispatch(updateIsDistributorFlow(true));
         onModalClose();
         setTimeout(() => {
           //@ts-ignore

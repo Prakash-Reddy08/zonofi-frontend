@@ -1,5 +1,9 @@
 import { RouteProp, useRoute } from '@react-navigation/native';
-import { getIsDistributorFlow, useAppSelector } from '@zonofi/seller-rtk-store';
+import {
+  getIsDistributorFlow,
+  useAppSelector,
+  useGetLoggedInUserType,
+} from '@zonofi/seller-rtk-store';
 import {
   AddProductScreenEnum,
   AddToCart,
@@ -11,6 +15,7 @@ import {
   useAddProductAction,
   useAddProductContext,
 } from '@zonofi/zono-app';
+import { StyleSheet } from 'react-native';
 import { View } from 'react-native';
 
 interface FooterProps {
@@ -34,13 +39,13 @@ export const Footer: React.FC<FooterProps> = ({ onUpdateCurrentScreen }) => {
     (currentScreen === AddProductScreenEnum.UPLOAD_MEDIA && !images.length);
   const { onButtonPress, getFooterButtonTitle } = useAddProductAction();
   const isDistributorFlow = useAppSelector(getIsDistributorFlow);
-
+  const isDistributor = useGetLoggedInUserType() === 'distributor';
   const isShowCart =
     params?.id &&
     currentScreen === AddProductScreenEnum.PREVIEW_SCREEN &&
     productDetail &&
     !isProductDetailLoading &&
-    isDistributorFlow &&
+    (isDistributor || isDistributorFlow) &&
     !productDetail?.isLocked;
 
   return (
@@ -49,6 +54,7 @@ export const Footer: React.FC<FooterProps> = ({ onUpdateCurrentScreen }) => {
         globalStyles.gap16,
         globalStyles.alignItemsCenter,
         globalStyles.pH16,
+        isShowCart && styles.showCart,
       ]}
     >
       {/* {currentScreen === AddProductScreenEnum.UPLOAD_MEDIA && !images.length && (
@@ -90,3 +96,11 @@ export const Footer: React.FC<FooterProps> = ({ onUpdateCurrentScreen }) => {
     </View>
   );
 };
+
+const styles = StyleSheet.create({
+  showCart: {
+    backgroundColor: colors['lightTheme'].white,
+    borderRadius: 12,
+    paddingVertical: 12,
+  },
+});
