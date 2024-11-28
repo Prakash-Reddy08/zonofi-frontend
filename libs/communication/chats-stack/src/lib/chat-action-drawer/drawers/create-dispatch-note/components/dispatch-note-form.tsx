@@ -45,6 +45,24 @@ const DispatchNoteForm = (props: DispatchNoteFormProps) => {
   const [createDispatchNote, createDispatchNoteRes] =
     useCreateDispatchNoteMutation();
 
+    const getDispatchNoteEnum = () => {
+      switch (dispatchNoteData?.selectedDocType) {
+        case 'CourierReceipt':
+          return DispatchNoteEnum.COURIER_RECEIPT;
+        case 'LorryReceipt':
+          return DispatchNoteEnum.LORRY_RECEIPT;
+        case 'Invoice':
+          return DispatchNoteEnum.INVOICE;
+        case 'DeliveryChallan':
+          return DispatchNoteEnum.DELIVERY_CHALLAN;
+        case 'eWayBill':
+          return DispatchNoteEnum.E_WAY_BILL;
+      }
+  
+      return '';
+    };
+  
+
   const onCreateDispatchNoteClick = () => {
     createDispatchNote({
       inviteId: currentChannel.customerId || '',
@@ -56,6 +74,7 @@ const DispatchNoteForm = (props: DispatchNoteFormProps) => {
       transporterName: dispatchNoteData.transporterName,
       vehicleNumber: dispatchNoteData.vehicleNumber,
       driverName: dispatchNoteData.driverName,
+      type:  getDispatchNoteEnum(),  
       driverPhone:
         dispatchNoteData.driverPhoneNumber.length === 10
           ? dispatchNoteData.driverPhoneNumber
@@ -69,22 +88,6 @@ const DispatchNoteForm = (props: DispatchNoteFormProps) => {
     });
   };
 
-  const getDispatchNoteEnum = () => {
-    switch (dispatchNoteData?.selectedDocType) {
-      case 'CourierReceipt':
-        return DispatchNoteEnum.COURIER_RECEIPT;
-      case 'LorryReceipt':
-        return DispatchNoteEnum.LORRY_RECEIPT;
-      case 'Invoice':
-        return DispatchNoteEnum.INVOICE;
-      case 'DeliveryChallan':
-        return DispatchNoteEnum.DELIVERY_CHALLAN;
-      case 'eWayBill':
-        return DispatchNoteEnum.E_WAY_BILL;
-    }
-
-    return '';
-  };
 
   useEffect(() => {
     if (createDispatchNoteRes.isSuccess) {

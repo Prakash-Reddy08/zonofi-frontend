@@ -15,10 +15,9 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import { ThemeContext } from '../contexts/ThemeContext';
 import { colors } from '../colors/colors';
 import { fontConfig } from '../fonts/fonts';
-import { textInputValidate } from '../helpers';
 import _ from 'lodash';
 import Icon from 'react-native-easy-icon';
-import { hash, titleTruncate } from '@zonofi/common';
+import { textInputValidate, hash, titleTruncate } from '@zonofi/common';
 
 interface dropdownOption {
   value: any;

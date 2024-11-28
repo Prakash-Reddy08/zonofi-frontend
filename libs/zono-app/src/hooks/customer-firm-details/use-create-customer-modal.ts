@@ -23,12 +23,12 @@ import {
   Location,
 } from '@zonofi/seller-rtk-store';
 import { Strings } from '../../constants';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import {
   mobileNumberValidate,
-  nameLenValidation,
   valueRequired,
-} from '../../helpers';
-import { BottomSheetModal } from '@gorhom/bottom-sheet';
+  nameLenValidation,
+} from '@zonofi/common';
 
 interface UseCreateCustomerModalParams {
   ref: Ref<BottomSheetModal>;
@@ -450,6 +450,6 @@ export const useCreateCustomerModal = ({
     onSaveTeamMember,
     assignTeamMemberResponse,
     createCustomerAPIResponse,
-    hasDefaultDivision
+    hasDefaultDivision,
   };
 };

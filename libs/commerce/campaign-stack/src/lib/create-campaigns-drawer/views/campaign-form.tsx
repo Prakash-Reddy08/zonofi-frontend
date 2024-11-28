@@ -46,16 +46,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
 
   const renderUploadButton = () => {
     return fileUploaded && !openUploadModal ? (
-      <div
-        className="image-modal-uploaded-container"
-        style={{
-          backgroundImage: _.isEmpty(error)
-            ? `url(${fileData?.uri ? fileData?.uri : campaignData.imageUri})`
-            : undefined,
-          backgroundSize: 'cover',
-          backgroundRepeat: 'repeat',
-        }}
-      >
+      <div className="image-modal-uploaded-container">
         {!_.isEmpty(error) ? (
           <>
             <div
@@ -119,13 +110,20 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
             </div>
           </>
         ) : (
-          <div className="close-icon">
+          <>
             <img
-              src={SHARED_SVGS.CrossIcon}
-              onClick={cancelUpload}
-              style={{ cursor: 'pointer', height: 12, width: 12 }}
+              src={fileData?.uri ? fileData?.uri : campaignData.imageUri}
+              alt=""
+              style={{ width: '100%', height: '100%', borderRadius: 12 }}
             />
-          </div>
+            <div className="close-icon">
+              <img
+                src={SHARED_SVGS.CrossIcon}
+                onClick={cancelUpload}
+                style={{ cursor: 'pointer', height: 12, width: 12 }}
+              />
+            </div>
+          </>
         )}
       </div>
     ) : (

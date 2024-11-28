@@ -15,9 +15,14 @@ import { ACTUAL_WIDTH, Strings, ZONOAPPROUTES } from '../constants';
 import { colors, globalStyles } from '../styles';
 import { SVGS } from '../assets';
 import { AnimatedTextInput, GradientButton, Text } from '../common';
-import { emailOrMobileValidate, emailOrMobileValueRequired } from '../helpers';
 import { OtpLockMessage } from './otp-lock';
 import { PoweredBy } from './powered-by';
+import {
+  ValidationRule,
+  valueRequired,
+  emailOrMobileValidate,
+  ERROR_MESSAGES,
+} from '@zonofi/common';
 
 const MASK_NUM = '9999999999';
 const MAX_LEN = 10;
@@ -212,6 +217,9 @@ export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
   const handleKeyboardDidShow = () => {
     scrollViewRef.current?.scrollToEnd(true);
   };
+
+  const emailOrMobileValueRequired: ValidationRule = (value: string) =>
+    valueRequired(value, ERROR_MESSAGES.EMAIL_OR_MOBILE);
 
   return (
     <KeyboardAwareScrollView

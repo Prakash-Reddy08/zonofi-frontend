@@ -1,16 +1,12 @@
 import React, { useContext, useState } from 'react';
 import getString from '../getString';
 import { ZoDatePicker } from '@zonofi/zo-components';
-import {
-  InputText,
-  onlyDigits,
-  SHARED_SVGS,
-  ThemeContext,
-} from '@zonofi/shared';
+import { InputText, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import { DispatchNoteState } from '../../create-dispatch-note';
 import dayjs from 'dayjs';
 import FileUpload from '../file-upload';
 import { Skeleton } from '@mui/material';
+import { onlyDigits } from '@zonofi/common';
 
 interface DispatchDetailsProps {
   dispatchNoteData: DispatchNoteState;
@@ -35,7 +31,7 @@ const DispatchDetails: React.FC<DispatchDetailsProps> = (props) => {
   const [isFocused, setIsFocused] = useState(false);
 
   const onDateChange = (val: any) => {
-    const date = dayjs(val).format('YYYY-MM-DD')
+    const date = dayjs(val).format('YYYY-MM-DD');
     onChange('dispatchDate', date);
   };
 

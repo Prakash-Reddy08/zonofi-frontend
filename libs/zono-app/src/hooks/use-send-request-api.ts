@@ -37,13 +37,14 @@ export const useSendAction = ({
   const [trackEventAPI] = useTrackEventMutation();
   const userDetails = useAppSelector(getUserData);
   const channel = useAppSelector(getCurrentChannel);
+  const { id: channelId, channelType } = channel || {};
 
   const handleSentPress = useCallback(async () => {
     dispatch(updateLoaderState(true));
     const messageId = uuid.v4() as string;
 
     const message: MessagePayload = {
-      cId: channel?.id,
+      cId: channelId,
       sId: userDetails?.id,
       //@ts-ignore
       type: messageType,
@@ -57,13 +58,13 @@ export const useSendAction = ({
         email: userDetails?.email,
         id: userDetails?.id,
       },
-      chnType: channel?.channelType,
+      chnType: channelType,
       _v: 2,
       data: messageData,
     };
 
     try {
-      await publishMessage(channel?.id, message);
+      await publishMessage(String(channelId), message);
       if (trackeventType) {
         trackEventAPI({ eventType: trackeventType });
       }

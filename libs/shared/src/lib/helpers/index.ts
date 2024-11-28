@@ -3,7 +3,6 @@ export * from './file-share-service';
 export { default as Strings } from './constants/strings';
 export * from './are-nil';
 export * from './image-title';
-export * from './validation-rules';
 export * from './document-downloader';
 export * from './shift-function';
 export * from './constants/routes';
