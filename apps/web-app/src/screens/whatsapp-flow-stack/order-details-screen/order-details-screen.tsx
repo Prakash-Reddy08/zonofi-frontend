@@ -548,11 +548,13 @@ export const OrderDetailsScreen: React.FC = () => {
   }, []);
 
   const showOrderEditScreen = useMemo(() => {
+    if (data?.status === OrderStatusEnum.ADDING_ITEMS) {
+      return true;
+    }
     return (
-      (data?.status === OrderStatusEnum.ADDING_ITEMS ||
-        data?.status === OrderStatusEnum.ORDER_CREATED ||
+      (data?.status === OrderStatusEnum.ORDER_CREATED ||
         data?.status?.toLowerCase()?.includes('submitted')) &&
-      data?.userType !== 'C'
+      !['C', 'Customer'].includes(data?.userType)
     );
   }, [data]);
 
