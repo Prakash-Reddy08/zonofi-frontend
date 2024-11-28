@@ -741,6 +741,7 @@ export const useCatalogueScreen = () => {
       setSelectedCategories([]);
       setPageNo(1);
     } else {
+      setListData([]);
       if (isCatalogue) {
         getProductsList();
       } else if (isCampaign) {
