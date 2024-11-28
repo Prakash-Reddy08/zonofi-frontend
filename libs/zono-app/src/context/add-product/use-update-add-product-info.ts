@@ -191,17 +191,17 @@ export const useUpdateAddProductInfo = () => {
       const firstcustomerCfa = customerDetailsRes.data?.cfa?.[0];
       const defaultSelectedCustomerCfa = {
         name: firstcustomerCfa?.name,
-        cfaId: firstcustomerCfa.id,
-        divisionId: firstcustomerCfa.divisions?.[0]?.id,
-        cfaCode: firstcustomerCfa.cfaCode,
-        divisionName: firstcustomerCfa.divisions?.[0]?.name,
-        divisionCode: firstcustomerCfa.divisions?.[0]?.code,
-        divionsCount: firstcustomerCfa.divisions?.length,
+        cfaId: firstcustomerCfa?.id,
+        divisionId: firstcustomerCfa?.divisions?.[0]?.id,
+        cfaCode: firstcustomerCfa?.cfaCode,
+        divisionName: firstcustomerCfa?.divisions?.[0]?.name,
+        divisionCode: firstcustomerCfa?.divisions?.[0]?.code,
+        divionsCount: firstcustomerCfa?.divisions?.length,
         moq: '1',
         isDefault: true,
       };
 
-      if (firstcustomerCfa) {
+      if (defaultSelectedCustomerCfa.divisionId) {
         setSelectedDivisionId(defaultSelectedCustomerCfa.divisionId);
         setSelectedCfaWithMOQ([defaultSelectedCustomerCfa]);
       }

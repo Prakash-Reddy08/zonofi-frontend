@@ -16,12 +16,12 @@ export const ProductInfoTabBar: React.FC<Props> = () => {
     {
       text: Strings.PRODUCT_INFO,
       isSelected: currentScreen === AddProductScreenEnum.PRODUCT_INFO,
-      onPress: () => onPushScreen(AddProductScreenEnum.PRODUCT_INFO),
+      onPress: () => onPushScreen(AddProductScreenEnum.PRODUCT_INFO, false),
     },
     {
       text: Strings.PRODUCT_MEDIA,
       isSelected: currentScreen === AddProductScreenEnum.UPLOAD_MEDIA,
-      onPress: () => onPushScreen(AddProductScreenEnum.UPLOAD_MEDIA),
+      onPress: () => onPushScreen(AddProductScreenEnum.UPLOAD_MEDIA, false),
     },
   ];
   return (

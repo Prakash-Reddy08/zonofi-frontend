@@ -249,37 +249,42 @@ export const AddProductScreen: React.FC<
               currentScreen !== AddProductScreenEnum.OTHER_DETAILS && (
                 <Header screen={currentScreen} />
               )}
-              {/* {currentScreen === AddProductScreenEnum.UPLOAD_MEDIA && (
+            <ImageUploadSection
+              onUploadImage={onUploadImage}
+              onEditImage={onEditImage}
+              onOpenCropPress={onCropImageModalOpen}
+            />
+            {/* {currentScreen === AddProductScreenEnum.UPLOAD_MEDIA && (
             <BannerUploadSection onPress={onPressUploadBanner} />
           )} */}
-              {currentScreen === AddProductScreenEnum.PRODUCT_INFO && (
-                <ProductEditForm onCategoryInputPress={onCategoryInputPress} />
-              )}
-              {currentScreen === AddProductScreenEnum.PREVIEW_SCREEN && (
-                <ProductPreviewSection />
-              )}
-              {currentScreen === AddProductScreenEnum.OTHER_DETAILS && (
-                <OtherDetailsSection
-                  onAssignCfaBtnPress={onAssignCfaBtnPress}
-                  onSelectDivisionBtnPress={onSelectDivisionBtnPress}
-                />
-              )}
-            </ScrollView>
-            <Footer onUpdateCurrentScreen={onUpdateCurrentScreen} />
-          </View>
-        )}
-        {isProductDetails && isProductDetailLoading && <ListShimmerLoader />}
-        {/*add product modals group */}
-        <AddProductGroupModal
-          ref={addProductGroupModalRef}
-          cropImgs={cropImgs}
-          galleryImgs={galleryImgs}
-          onSubmitCropImage={onSubmitCropImage}
-          currentCropImgPosition={selectedImgId}
-          actionImgId={selectedImgId!}
-          resetActionImgId={resetSelectedImageId}
-          onMediaUpload={onCropImageModalOpen}
-        />
-      </View>
+            {currentScreen === AddProductScreenEnum.PRODUCT_INFO && (
+              <ProductEditForm onCategoryInputPress={onCategoryInputPress} />
+            )}
+            {currentScreen === AddProductScreenEnum.PREVIEW_SCREEN && (
+              <ProductPreviewSection />
+            )}
+            {currentScreen === AddProductScreenEnum.OTHER_DETAILS && (
+              <OtherDetailsSection
+                onAssignCfaBtnPress={onAssignCfaBtnPress}
+                onSelectDivisionBtnPress={onSelectDivisionBtnPress}
+              />
+            )}
+          </ScrollView>
+          <Footer onUpdateCurrentScreen={onUpdateCurrentScreen} />
+        </View>
+      )}
+      {isProductDetails && isProductDetailLoading && <ListShimmerLoader />}
+      {/*add product modals group */}
+      <AddProductGroupModal
+        ref={addProductGroupModalRef}
+        cropImgs={cropImgs}
+        galleryImgs={galleryImgs}
+        onSubmitCropImage={onSubmitCropImage}
+        currentCropImgPosition={selectedImgId}
+        actionImgId={selectedImgId!}
+        resetActionImgId={resetSelectedImageId}
+        onMediaUpload={onCropImageModalOpen}
+      />
+    </View>
   );
 };

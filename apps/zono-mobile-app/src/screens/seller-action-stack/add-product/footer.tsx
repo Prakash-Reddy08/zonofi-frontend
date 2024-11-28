@@ -76,7 +76,7 @@ export const Footer: React.FC<FooterProps> = ({ onUpdateCurrentScreen }) => {
         </TouchableOpacity>
       )} */}
       {!(
-        params.id && currentScreen === AddProductScreenEnum.PREVIEW_SCREEN
+        params?.id && currentScreen === AddProductScreenEnum.PREVIEW_SCREEN
       ) && (
         <GradientButton
           onPress={onButtonPress}
