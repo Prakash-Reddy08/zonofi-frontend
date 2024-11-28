@@ -1,12 +1,5 @@
 import { useSendOTPMutation } from '@zonofi/seller-rtk-store';
-import {
-  Strings,
-  checkWebConnectivity,
-  Button,
-  Strings,
-  checkWebConnectivity,
-  SHARED_SVGS,
-} from '@zonofi/shared';
+import { Strings, checkWebConnectivity, SHARED_SVGS } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useEffect, useMemo, useState } from 'react';
 import OtpLockMessage from '../otp-lock-message/otp-lock-message';
