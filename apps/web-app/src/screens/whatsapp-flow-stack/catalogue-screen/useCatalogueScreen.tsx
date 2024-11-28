@@ -260,6 +260,16 @@ export const useCatalogueScreen = () => {
   }, [campaignId, getCampaignDetailsResponse]);
 
   const showPrice = useMemo(() => {
+    if (isCampaign) {
+      if (getCampaignDetailsResponse?.data?.data?.type !== 'ORDER') {
+        return false;
+      } else {
+        return true;
+      }
+    }
+    if (isPriceList) {
+      return true;
+    }
     if (
       listData?.length !== 0 &&
       getConfigAPIResponse?.isSuccess &&
@@ -271,9 +281,6 @@ export const useCatalogueScreen = () => {
       ) {
         return true;
       }
-    }
-    if (isPriceList) {
-      return true;
     }
     return false;
   }, [listData, isPriceList, getConfigAPIResponse]);
