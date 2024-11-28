@@ -135,7 +135,7 @@ export const useUpdateAddProductInfo = () => {
         const assets =
           product.assets?.map((asset) => ({
             type: `image/${asset.filename.split('.')?.[1] ?? 'jpeg'}`,
-            name: asset.filename.split('.')[0],
+            name: asset?.filename,
             path: asset.redirectUrl,
           })) || [];
 

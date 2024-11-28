@@ -221,14 +221,16 @@ export const useAddProductAction = () => {
 
   const uploadFilesToS3 = async () => {
     let errorOccured = false;
-
     const uploadPromises = imagesToUpload.map(async (item, index) => {
       const presignedUrlRes = await uploadDocument({
         workspaceId: sellerWorkspaceId || workspaceId,
         documentType: 'products',
         mimeType: getMimeType(item.path, item.type),
         // path: 'filename.jpg'
-        entityId: item?.path?.split('/')?.at(-1)?.split('.')?.[0],
+        entityId: (item?.name || item?.path)
+          ?.split('/')
+          ?.at(-1)
+          ?.split('.')?.[0],
       })
         .unwrap()
         .catch((e) => {
@@ -385,7 +387,7 @@ export const useAddProductAction = () => {
 
     // Todo
     defaultProductVariant.assets = images.map((img, index) => ({
-      fileName: getFilePathWithExt(img.path, img.type),
+      fileName: img?.name || getFilePathWithExt(img.path, img.type),
       mimeType: getMimeType(img.path, img.type),
 
       sequence: index + 1,
