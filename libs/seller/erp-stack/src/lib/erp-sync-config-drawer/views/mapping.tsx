@@ -203,7 +203,8 @@ export const Mapping: React.FC<MappingProps> = ({ onMappingComplete }) => {
 
     updateColumnMappingAPI({
       params: {
-        master: selectedMaster?.toUpperCase()?.replace(' ', '_'),
+        // @ts-ignore
+        master: codeToMaster[selectedMaster?.split(' ')?.[0]],
         workspaceId,
       },
       body: {

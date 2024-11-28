@@ -1,10 +1,5 @@
+import { ValidationResult, ValidationRule } from '@zonofi/common';
 import { InputKeyboardType } from './enum';
-import { ValidationRule } from './function-types';
-
-export interface ValidationResult {
-  error?: string;
-  success: boolean;
-}
 
 export interface InputValueResult {
   isValid: boolean;

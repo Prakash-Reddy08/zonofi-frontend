@@ -11,11 +11,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { StyleProp, TextStyle } from 'react-native';
 import { RangeChange } from 'react-native-paper-dates/lib/typescript/Date/Calendar';
-
-export interface ValidationResult {
-  error?: string;
-  success: boolean;
-}
+import { ValidationResult } from '@zonofi/common';
 
 export interface InputValueResult {
   isValid: boolean;

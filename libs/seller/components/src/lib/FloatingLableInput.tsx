@@ -9,10 +9,7 @@ import {
 } from 'react-native';
 import { TextInput } from 'react-native-paper';
 import { TextInputLabelProp } from 'react-native-paper/lib/typescript/components/TextInput/types';
-// import { InputKeyboardType } from '../types/enum';
-import { ValidationRule } from './function-types';
 import { useInput } from './useInputCheck';
-// import { fontConfig } from '../fonts/fonts';
 
 import { TextInputMaskOptionProp } from 'react-native-masked-text';
 import _ from 'lodash';
@@ -22,6 +19,7 @@ import {
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
 import { InputKeyboardType } from '@zonofi/shared';
+import { ValidationRule } from '@zonofi/common';
 
 /* eslint-disable-next-line */
 export interface FloatingLabelInputProps {

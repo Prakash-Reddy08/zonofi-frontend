@@ -1,10 +1,6 @@
-// eslint-disable-next-line @nx/enforce-module-boundaries
-import {
-  ValidationResult,
-  ValidationRule,
-  InputErrorType,
-} from '@zonofi/zono-money-helpers';
 import { getSelectedCustomerInfo, store } from '@zonofi/zono-money-store';
+import { InputErrorType } from '../types/enum';
+import { ValidationResult, ValidationRule } from '@zonofi/common';
 
 export const onlyDigits: ValidationRule = (
   value: string,
