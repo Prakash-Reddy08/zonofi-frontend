@@ -36,7 +36,7 @@ export const Footer: React.FC<FooterProps> = ({ onUpdateCurrentScreen }) => {
   const isDistributorFlow = useAppSelector(getIsDistributorFlow);
 
   const isShowCart =
-    params.id &&
+    params?.id &&
     currentScreen === AddProductScreenEnum.PREVIEW_SCREEN &&
     productDetail &&
     !isProductDetailLoading &&

@@ -233,7 +233,7 @@ export const AddProductScreen: React.FC<
           getProductDetailActions()
         }
       />
-      {(isProductDetails || !isProductDetailLoading) &&
+      {(isProductDetails && !isProductDetailLoading) &&
         currentScreen !== AddProductScreenEnum.OTHER_DETAILS &&
         currentScreen !== AddProductScreenEnum.PREVIEW_SCREEN && (
           <ProductInfoTabBar />

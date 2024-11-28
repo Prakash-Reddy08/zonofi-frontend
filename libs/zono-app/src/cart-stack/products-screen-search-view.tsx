@@ -1,9 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { SearchView } from '../common';
 import {
+  CatalogueView,
   ProductVariants,
   RecentSearchTypes,
   dispatch,
+  getCatalogConfig,
   getSearchKey,
   updateAllSelectedItem,
   useAppSelector,
@@ -25,6 +27,7 @@ export const ProductsScreenSearchView: React.FC<
   ProductsScreenSearchViewProps
 > = ({ navigation, route, closeSearch, fromCart = false, screen = '' }) => {
   const searchKey = useAppSelector(getSearchKey);
+  const catalogueConfg = useAppSelector(getCatalogConfig);
   const [productsList, setProductsList] = useState<ProductVariants[]>([]);
   const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
   const [lastPageNo, setLastPageNo] = useState<number | null>(null);
@@ -101,6 +104,7 @@ export const ProductsScreenSearchView: React.FC<
               ? (item: ProductVariants) => dispatch(updateAllSelectedItem(item))
               : () => {}
           }
+          isShowImg={catalogueConfg === CatalogueView.ListWithImagesView}
           screen={screen}
         />
       )}
