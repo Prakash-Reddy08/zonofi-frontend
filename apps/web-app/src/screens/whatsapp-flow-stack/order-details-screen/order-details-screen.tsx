@@ -241,6 +241,18 @@ export const OrderDetailsScreen: React.FC = () => {
     return false;
   }, [getConfigAPIResponse]);
 
+  const showPrice = useMemo(() => {
+    if (getConfigAPIResponse?.isSuccess && getConfigAPIResponse?.data) {
+      if (
+        getConfigAPIResponse?.data?.config?.displayCataloguePrices &&
+        getConfigAPIResponse?.data?.config?.displayCataloguePrices !== 'false'
+      ) {
+        return true;
+      }
+    }
+    return false;
+  }, [getConfigAPIResponse]);
+
   const getOrder = async () => {
     if (isPoFile) {
       if (fromScreen) {
@@ -605,6 +617,7 @@ export const OrderDetailsScreen: React.FC = () => {
           editOrderResponse?.isLoading || addToCartAPIResponse?.isLoading
         }
         showProductImage={showImage}
+        showPrice={showPrice}
       />
       {/* <ToastComponent onDismiss={onDismiss} /> */}
     </>
