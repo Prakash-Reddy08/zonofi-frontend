@@ -92,12 +92,12 @@ export const useApplyThreadsFilter = ({ selectedThread }: Params) => {
   React.useEffect(() => {
     if (response.isSuccess) {
       if (response.originalArgs?.body?.channelType === 'C') {
-        setCustomerFilterIds(response.data?.map((item) => item.id) || []);
+        setCustomerFilterIds(response.data?.map?.((item) => item.id) || []);
       }
       if (
         response.originalArgs?.body?.channelType === ChannelTypeEnum.ISSUETHREAD
       ) {
-        setIssueFilterIds(response.data?.map((item) => item.id) || []);
+        setIssueFilterIds(response.data?.map?.((item) => item.id) || []);
       }
     }
   }, [response]);
