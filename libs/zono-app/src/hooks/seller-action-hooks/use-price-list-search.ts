@@ -23,6 +23,7 @@ import { useNavigation } from '@react-navigation/native';
 import { useGetProductsList } from '../get-products-list';
 import { usePagination } from '../../helpers';
 import { ZONOAPPROUTES } from '../../constants';
+import { useGetIsUserPermitted } from '../get-is-user-permitted';
 
 export const usePriceListSearch = () => {
   const navigation = useNavigation();
@@ -33,6 +34,7 @@ export const usePriceListSearch = () => {
   const categoryList = useAppSelector(getCategoriesList);
   const savedProductIds = useAppSelector(getSavedProductIds);
   const workspaceId = useAppSelector(getWorkspaceId);
+  const isProductEditable = useGetIsUserPermitted(['product_write']);
 
   const { paginate, config, pageNo, nextPage, resetPageNo } = usePagination();
   const cfaIds =
@@ -201,5 +203,6 @@ export const usePriceListSearch = () => {
     onButtonPress,
     addProductsToPriceListAPIResponse,
     onBackPress: onBack,
+    isProductEditable,
   };
 };

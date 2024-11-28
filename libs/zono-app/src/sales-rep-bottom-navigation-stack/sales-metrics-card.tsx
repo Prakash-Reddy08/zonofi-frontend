@@ -2,8 +2,6 @@ import {
   getUserData,
   useAppSelector,
   useGetLoggedInUserType,
-  useGetOrdersPlacedBySalesManMutation,
-  useLazyGetAmountCollectedBySalesManQuery,
   useLazyGetVisitsQuery,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
@@ -19,7 +17,12 @@ import { padStart } from 'lodash';
 import { DateRangeInString, InviteUserType } from '../types';
 import { Text } from '../common';
 import { SalesClockInCard } from './sales-clockin-card';
+import { padStartZero } from '../helpers';
+import LinearGradient from 'react-native-linear-gradient';
+import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
+const ShimmerView = createShimmerPlaceholder(LinearGradient);
 
+const LOADER_SIZE = 60;
 interface Props {
   dateRange: DateRangeInString;
   isRefetch: boolean;
@@ -34,38 +37,21 @@ export const SalesMetricsCard: React.FC<Props> = ({
   const navigation = useNavigation();
   const { inviteId: customerId = '', workspaceId = '' } =
     useAppSelector(getUserData);
-  const [fetchAmountCollected, amountCollectedRes] =
-    useLazyGetAmountCollectedBySalesManQuery();
-  const [fetchOrdersPlaced, ordersPlacedRes] =
-    useGetOrdersPlacedBySalesManMutation();
   const [fetchVisits, visitsResponse] = useLazyGetVisitsQuery();
   const isSales = useGetLoggedInUserType() === InviteUserType.SALES_LOWER;
 
-  const addZeroIfNeeded = (number: number) => {
-    if (number >= 1 && number <= 9) {
-      return '0' + number;
-    } else {
-      return number;
-    }
-  };
+  const isLoading = React.useMemo(
+    () =>
+      visitsResponse.isUninitialized ||
+      visitsResponse.isFetching ||
+      visitsResponse.isLoading,
+    [visitsResponse]
+  );
 
   const getData = () => {
-    fetchAmountCollected({
-      customerId: customerId,
-      startDate: moment(dateRange.startDate).format().toString(),
-      endDate: moment(dateRange.endDate).format().toString(),
-    });
-
-    fetchOrdersPlaced({
-      teamMemberIds: [customerId],
-      sellerWorkspaceId: workspaceId,
+    fetchVisits({
       startDate: moment(dateRange.startDate).format('YYYY-MM-DD').toString(),
       endDate: moment(dateRange.endDate).format('YYYY-MM-DD').toString(),
-    });
-
-    fetchVisits({
-      startDate: moment(dateRange?.startDate?.toString()).format().toString(),
-      endDate: moment(dateRange?.endDate?.toString()).format().toString(),
       teamMemberId: customerId,
       sellerWorkspaceId: workspaceId,
       isSeller: !isSales,
@@ -87,14 +73,18 @@ export const SalesMetricsCard: React.FC<Props> = ({
   const salesMatrics = [
     {
       label: Strings.TOTAL_CHECKINS,
-      value: visitsResponse.data?.length ?? 0,
+      value: padStartZero(visitsResponse.data?.visits.length || 0),
       textColor: colors['lightTheme'].orange,
       icon: <SVGS.LightGreySend />,
     },
     {
       label: Strings.ORDERS_PLACED,
-      value: addZeroIfNeeded(
-        Number(ordersPlacedRes.data?.[0]?.ordersPlaced || '0')
+      value: padStartZero(
+        visitsResponse.data?.visits.reduce(
+          (totaOrdersCnt, visit) =>
+            totaOrdersCnt + (visit.activities?.orders?.length || 0),
+          0
+        ) || 0
       ),
       textColor: colors['lightTheme'].textFour,
       icon: <SVGS.OrdersPlaced />,
@@ -102,7 +92,20 @@ export const SalesMetricsCard: React.FC<Props> = ({
     {
       label: Strings.AMOUNT_COLLECTED,
       value: getCalculatedAmount(
-        String(amountCollectedRes.data?.AmountCollected ?? 0)
+        visitsResponse?.data?.visits
+          ?.reduce((totalCollectAmt, visit) => {
+            let currTotalAmt = 0;
+            if (visit?.activities?.payments?.length) {
+              currTotalAmt =
+                visit?.activities?.payments?.reduce(
+                  (totalCurPaymntAmt, curPaymnt) =>
+                    totalCurPaymntAmt + (curPaymnt?.amountPaid || 0),
+                  0
+                ) || 0;
+            }
+            return currTotalAmt + totalCollectAmt;
+          }, 0)
+          ?.toString() || '0'
       ),
       textColor: colors['lightTheme'].limeGreen,
       icon: <SVGS.AmountCollected />,
@@ -150,18 +153,28 @@ export const SalesMetricsCard: React.FC<Props> = ({
         {salesMatrics.map((data, index) => (
           <Pressable
             key={index}
-            style={globalStyles.gap4}
+            style={[globalStyles.gap4]}
             disabled={false}
             onPress={() => onPressItem(index)}
           >
-            <Text
-              style={[
-                globalStyles.ttHovesDemiBold24,
-                { color: data.textColor },
-              ]}
-            >
-              {padStart(data.value, 2, '0')}
-            </Text>
+            {isLoading ? (
+              <ShimmerView
+                height={LOADER_SIZE / 2}
+                width={LOADER_SIZE}
+                visible={false}
+                shimmerStyle={[globalStyles.mL12, globalStyles.borderRd12]}
+              />
+            ) : (
+              <Text
+                style={[
+                  globalStyles.ttHovesDemiBold24,
+                  globalStyles.textAlignLeft,
+                  { color: data.textColor },
+                ]}
+              >
+                {padStart(data.value, 2, '0')}
+              </Text>
+            )}
             <View
               style={[
                 globalStyles.flexRow,

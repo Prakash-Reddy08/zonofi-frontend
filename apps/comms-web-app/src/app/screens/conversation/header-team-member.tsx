@@ -116,6 +116,10 @@ const HeaderAssignTeamMember: React.FC = () => {
     }
   }, [toast]);
 
+  const filterSearchOption = teamMemberSearch.length
+    ? filterTeamMember
+    : fiterWatcher;
+
   return (
     <div>
       <div>
@@ -176,91 +180,99 @@ const HeaderAssignTeamMember: React.FC = () => {
             )
           }
         />
-        <p
-          style={{
-            fontFamily: 'Segoe-UI',
-            fontWeight: 400,
-            color: '#595959',
-            fontSize: 12,
-          }}
-        >
-          Assigned
-        </p>
+        {!teamMemberSearch.length && (
+          <p
+            style={{
+              fontFamily: 'Segoe-UI',
+              fontWeight: 400,
+              color: '#595959',
+              fontSize: 12,
+            }}
+          >
+            Assigned
+          </p>
+        )}
         <div style={{ height: 359, overflow: 'scroll' }}>
-          {filterAssigned?.length > 0 ? (
+          {!teamMemberSearch.length && (
             <div>
-              {filterAssigned?.map((eachAssigned, index) => (
-                <div
-                  key={index}
-                  style={{
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    marginBottom: 9,
-                    alignContent: 'center',
-                    fontFamily: 'Segoe-UI',
-                    paddingRight: 4,
-                  }}
-                >
-                  <div
-                    style={{
-                      display: 'flex',
-                      gap: 5,
-                      justifyContent: 'center',
-                      alignContent: 'center',
-                      alignItems: 'center',
-                      color: '#000000',
-                    }}
-                  >
-                    <span style={{ marginTop: 4, marginRight: 4 }}>
-                      <Avatar
-                        size={25}
-                        cfa={true}
-                        title={eachAssigned?.employeeName}
-                      />
-                    </span>
-
-                    <div>
-                      <span
-                        style={{
-                          fontSize: '14px',
-                          fontWeight: 500,
-                          color: '#000000',
-                          fontFamily: 'Segoe-UI',
-                        }}
-                      >
-                        {eachAssigned?.employeeName}
-                      </span>
+              {filterAssigned?.length > 0 ? (
+                <div>
+                  {filterAssigned?.map((eachAssigned, index) => (
+                    <div
+                      key={index}
+                      style={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        marginBottom: 9,
+                        alignContent: 'center',
+                        fontFamily: 'Segoe-UI',
+                        paddingRight: 4,
+                      }}
+                    >
                       <div
                         style={{
-                          fontSize: '12px',
-                          fontWeight: 400,
+                          display: 'flex',
+                          gap: 5,
+                          justifyContent: 'center',
+                          alignContent: 'center',
+                          alignItems: 'center',
                           color: '#000000',
-                          fontFamily: 'Segoe-UI',
                         }}
                       >
-                        {getStringRole(eachAssigned?.role)}
+                        <span style={{ marginTop: 4, marginRight: 4 }}>
+                          <Avatar
+                            size={25}
+                            cfa={true}
+                            title={eachAssigned?.employeeName}
+                          />
+                        </span>
+
+                        <div>
+                          <span
+                            style={{
+                              fontSize: '14px',
+                              fontWeight: 500,
+                              color: '#000000',
+                              fontFamily: 'Segoe-UI',
+                            }}
+                          >
+                            {eachAssigned?.employeeName}
+                          </span>
+                          <div
+                            style={{
+                              fontSize: '12px',
+                              fontWeight: 400,
+                              color: '#000000',
+                              fontFamily: 'Segoe-UI',
+                            }}
+                          >
+                            {getStringRole(eachAssigned?.role)}
+                          </div>
+                        </div>
                       </div>
+                      <AssignTeamMember
+                        updateChannelMemberRoleRes={
+                          updateChannelMemberRoleResponse
+                        }
+                        eachItemRes={eachAssigned}
+                        unassignMemberToChannel={unassignMemberToChannel}
+                        assignMemberToChannel={assignMemberToChannel}
+                      />
                     </div>
-                  </div>
-                  <AssignTeamMember
-                    updateChannelMemberRoleRes={updateChannelMemberRoleResponse}
-                    eachItemRes={eachAssigned}
-                    unassignMemberToChannel={unassignMemberToChannel}
-                    assignMemberToChannel={assignMemberToChannel}
-                  />
+                  ))}
                 </div>
-              ))}
-            </div>
-          ) : (
-            <div
-              style={{
-                fontSize: '14px',
-                fontWeight: 400,
-                textAlign: 'center',
-                fontFamily: 'Segoe-UI',
-              }}
-            >
-              No Data Found
+              ) : (
+                <div
+                  style={{
+                    fontSize: '14px',
+                    fontWeight: 400,
+                    textAlign: 'center',
+                    fontFamily: 'Segoe-UI',
+                  }}
+                >
+                  No Data Found
+                </div>
+              )}
             </div>
           )}
           <p
@@ -274,9 +286,9 @@ const HeaderAssignTeamMember: React.FC = () => {
             All Members
           </p>
 
-          {fiterWatcher?.length > 0 ? (
+          {filterSearchOption?.length > 0 ? (
             <div>
-              {fiterWatcher?.map((item, index) => {
+              {filterSearchOption?.map((item, index) => {
                 return (
                   <div
                     key={index}
@@ -286,7 +298,7 @@ const HeaderAssignTeamMember: React.FC = () => {
                       marginBottom: 9,
                       alignContent: 'center',
                       fontFamily: 'Segoe-UI',
-                      paddingRight: 10,
+                      paddingRight: 4,
                     }}
                   >
                     <div
