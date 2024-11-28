@@ -274,7 +274,6 @@ export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
             }
           }}
           validationRules={[emailOrMobileValueRequired, emailOrMobileValidate]}
-          mask={inputIsMobileNumber ? { mask: MASK_NUM } : undefined}
           maxLength={inputIsMobileNumber ? MAX_LEN : undefined}
           prefix={inputIsMobileNumber ? Strings.MOBILE_NUM_PREFIX : ''}
           containerStyle={[globalStyles.width100]}
