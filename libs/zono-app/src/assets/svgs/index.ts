@@ -26,8 +26,6 @@ import Verified from './verified.svg';
 import CheckMark from './checkmark.svg';
 import Warning from './warning.svg';
 import EmptyCart from './empty_cart.svg';
-import Cancelled from './notifications/cancelled.svg';
-import Confirmed from './notifications/confirmed.svg';
 import PartiallyShipped from './notifications/partially-shipped.svg';
 import Shipped from './notifications/shipped.svg';
 import Invoice from './notifications/invoice.svg';
@@ -291,6 +289,8 @@ import CircleAddingItems from './feeds/circle-add-items.svg';
 import CircleBilled from './feeds/circle-billed.svg';
 import FeedManualOrder from './feeds/feed-manual-order.svg';
 import FeedWhatsappOrder from './feeds/feed-whatsapp-order.svg';
+import Cancelled from './feeds/feed-cancelled-order.svg';
+import Confirmed from './feeds/feed-confirmed-order.svg';
 import LocationBlueXS from './location-blue-xs.svg';
 import GalleryBlack from './gallery_black.svg';
 import LinkBlack from './link_black.svg';
@@ -383,9 +383,9 @@ export const SVGS = {
   WaitingForCNF: CircleAddingItems,
   FeedManualOrder: FeedManualOrder,
   FeedWhatsappOrder: FeedWhatsappOrder,
-
   Cancelled: Cancelled,
   Confirmed: Confirmed,
+
   PartiallyShipped: PartiallyShipped,
   Shipped: Shipped,
   InReview: InReview,
