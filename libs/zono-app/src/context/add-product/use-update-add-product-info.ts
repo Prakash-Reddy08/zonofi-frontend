@@ -21,6 +21,19 @@ import { modifiedCategoryPayload } from './helper';
 import { SellerActionStackParamList } from '../../navigation';
 import { cloneDeep } from 'lodash';
 
+/**
+ * Custom hook to handle adding or updating product information.
+ *
+ * **Add Product Case:**
+ * - Fetch selected customer details (like cfa and division).
+ * - Assign default division and CFA.
+ * - Fetch the list of CFAs and divisions.
+ *
+ * **Update Product Case:**
+ * - Fetch product details.
+ * - Fetch the list of CFAs and divisions.
+ *
+ */
 export const useUpdateAddProductInfo = () => {
   const {
     setDivisionList,

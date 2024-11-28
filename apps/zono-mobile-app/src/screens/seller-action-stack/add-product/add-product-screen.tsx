@@ -49,14 +49,22 @@ export const AddProductScreen: React.FC<
   const { currentScreen, onPushScreen, onPopScreen, isProductDetailLoading } =
     useAddProductContext();
   const isProductEditable = useGetIsUserPermitted(['product_write']);
-  //1. add product case: fetch selected customer divisions and assign default division and cfa,
-  //2. update product case: fetch product details along with case 1,
+  
+  // hook to update info related to product and customer
   useUpdateAddProductInfo();
 
   const isProductDetails = React.useMemo(
     () => !!route.params?.id,
     [route.params?.id]
   );
+
+  const isBackButtonEnable = React.useMemo(
+    () =>
+      currentScreen === AddProductScreenEnum.PREVIEW_SCREEN ||
+      AddProductScreenEnum.OTHER_DETAILS,
+    [currentScreen]
+  );
+
   const headerText = React.useMemo(() => {
     if (isProductDetails) {
       return isProductDetailLoading ||
@@ -165,9 +173,6 @@ export const AddProductScreen: React.FC<
     });
   };
 
-  const isBackButtonEnable =
-    currentScreen === AddProductScreenEnum.PREVIEW_SCREEN ||
-    AddProductScreenEnum.OTHER_DETAILS;
   const onGoBack = () => {
     onPopScreen();
   };
