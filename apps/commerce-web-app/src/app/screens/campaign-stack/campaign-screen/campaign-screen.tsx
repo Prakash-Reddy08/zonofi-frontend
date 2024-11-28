@@ -12,6 +12,8 @@ import {
   TableSkeleton,
   ThemeContext,
   TexWithTruncate,
+  SHARED_PNGS,
+  globalStyles,
 } from '@zonofi/shared';
 import { useCampaingScreen } from '../hooks/useCampaignScreen';
 import { CreateCampaignDrawer } from '@zonofi/commerce-campaign-stack';
@@ -236,7 +238,24 @@ export const CampaignScreen: React.FC<{}> = () => {
               <TableSkeleton columnCount={5} />
             </div>
           ) : campaignListResponse?.data?.data?.length === 0 ? (
-            <EmptyView header={'Campaign not found'} />
+            <EmptyView
+              header={'No campaign yet!'}
+              subHeader={'No problem — let’s start one!'}
+              headerStyle={{marginTop: -24}}
+              action={{
+                text: 'Create Campaign',
+                function: () => {
+                  setOpenDrawer(true)
+                }
+              }}
+              icon={
+                <img
+                  src={SHARED_PNGS.CampaignIcon}
+                  alt=""
+                  style={{ height: 173, width: 174, marginLeft: 20 }}
+                />
+              }
+            />
           ) : (
             <AllInclusiveTable
               columns={columns}
