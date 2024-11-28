@@ -63,6 +63,7 @@ const AssignTeamMember: React.FC<AssignTeamMemberProps> = ({
                   width: 102,
                   height: 24,
                   alignItems: 'center',
+                  gap: 4,
                   ...(assigned
                     ? {
                         // Conditional styles if assign is true
@@ -176,6 +177,7 @@ const AssignTeamMember: React.FC<AssignTeamMemberProps> = ({
                   width: 102,
                   height: 24,
                   alignItems: 'center',
+                  gap: 4,
                   ...(assigned
                     ? {
                         // Conditional styles if assign is true

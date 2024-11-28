@@ -5,7 +5,6 @@ import {
   DrawerTab,
   LoadingSpinner,
   SHARED_SVGS,
-  emailValidate,
   fontConfig,
   getTagItem,
 } from '@zonofi/shared';
@@ -37,6 +36,7 @@ import {
   DrawerInput,
 } from '@zonofi/seller-rtk-store';
 import { View } from 'react-native';
+import { emailValidate } from '@zonofi/common';
 
 enum ErrorTypes {
   REQUIRED = 'required',

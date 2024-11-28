@@ -736,7 +736,7 @@ export interface POFileDetailsByIdRequest {
     includePromotionData: boolean;
     sellerWorkspaceId: string;
     customerId: string;
-    camapaignType?: string;
+    campaignType?: string;
   };
 }
 
