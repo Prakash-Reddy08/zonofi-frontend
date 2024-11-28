@@ -283,7 +283,13 @@ export const useCatalogueScreen = () => {
       }
     }
     return false;
-  }, [listData, isPriceList, getConfigAPIResponse]);
+  }, [
+    isCampaign,
+    isPriceList,
+    listData,
+    getConfigAPIResponse,
+    getCampaignDetailsResponse,
+  ]);
 
   const showImage = useMemo(() => {
     if (getConfigAPIResponse?.isSuccess && getConfigAPIResponse?.data) {

@@ -21,6 +21,7 @@ type Props = {
   onChangeQuantity: (id: any, qty: any) => void;
   isEditing: boolean;
   showProductImage: boolean;
+  showPrice: boolean;
   onValueChange: (id: any, qty: any) => void;
 };
 
@@ -39,6 +40,7 @@ const OrderEditScreenLayout: React.FC<Props> = ({
   setSelectedOrderLineId,
   isEditing,
   showProductImage,
+  showPrice,
 }) => {
   const { theme } = useContext(ThemeContext);
   const [params] = useSearchParams();
@@ -172,7 +174,7 @@ const OrderEditScreenLayout: React.FC<Props> = ({
         </div>
         <img src={SVGS.ZotokLogoGreen} />
       </div>
-      {!orderData?.showPrice && (
+      {!showPrice && (
         <div
           style={{
             display: 'flex',
@@ -314,7 +316,7 @@ const OrderEditScreenLayout: React.FC<Props> = ({
                       >
                         {lineItem?.title || '-'}
                       </h4>
-                      {orderData?.showPrice && (
+                      {showPrice && (
                         <div
                           style={{
                             display: 'flex',
