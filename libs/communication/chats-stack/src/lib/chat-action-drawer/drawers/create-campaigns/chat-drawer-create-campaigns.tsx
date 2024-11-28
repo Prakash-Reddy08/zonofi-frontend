@@ -912,7 +912,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
                 (x) => x?.productVariants?.[0]?.id
               ) ?? []
             );
-            setSelectedProductIds(selectedIds)
+            setSelectedProductIds(selectedIds);
             setActiveScreen(ActiveCampaignView.CREATE_CAMPAIGN_VIEW);
           }}
         />
@@ -1595,14 +1595,6 @@ export const ChatDrawerForCreateCampaign: React.FC<
     return fileUploaded && !openUploadModal ? (
       <div
         className="uploaded-container"
-        style={{
-          backgroundImage: _.isEmpty(error)
-            ? `url(${fileData?.uri})`
-            : undefined,
-          backgroundSize: 'cover',
-          backgroundRepeat: 'repeat',
-          minHeight: 198,
-        }}
       >
         {!_.isEmpty(error) ? (
           <>
@@ -1667,17 +1659,24 @@ export const ChatDrawerForCreateCampaign: React.FC<
             </div>
           </>
         ) : (
-          !fileData?.uri?.startsWith('https') ||
-          (selectedCampaignId && campaignEdit && (
-            <div className="close-icon">
-              <COMMS_SVGS.CloseCross
-                height={12}
-                color={colors.gray.primary}
-                onClick={cancelUpload}
-                style={{ cursor: 'pointer' }}
-              />
-            </div>
-          ))
+          <>
+            <img
+              src={fileData?.uri}
+              alt=""
+              style={{ width: '100%', height: '100%', borderRadius: 12 }}
+            />
+            {!fileData?.uri?.startsWith('https') ||
+              (selectedCampaignId && campaignEdit && (
+                <div className="close-icon">
+                  <COMMS_SVGS.CloseCross
+                    height={12}
+                    color={colors.gray.primary}
+                    onClick={cancelUpload}
+                    style={{ cursor: 'pointer' }}
+                  />
+                </div>
+              ))}
+          </>
         )}
       </div>
     ) : // cancelUpload();
