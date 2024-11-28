@@ -1,8 +1,7 @@
 import React from 'react';
 import { InputAdornment, TextField } from '@mui/material';
-import { useInput } from '@zonofi/shared';
 import { isNaN, isUndefined } from 'lodash';
-import { textInputValidate, ValidationRule } from '@zonofi/common';
+import { textInputValidate, ValidationRule, useInput } from '@zonofi/common';
 
 interface LoginFormInputFieldProps {
   label: string;
@@ -61,12 +60,8 @@ export const LoginFormInputField: React.FC<LoginFormInputFieldProps> = ({
 
         checkValue(
           text_,
-          undefined,
-          undefined,
           () => {},
-          undefined,
           [...validationRules, textInputValidate],
-          [],
           () => {},
           validate
         );
