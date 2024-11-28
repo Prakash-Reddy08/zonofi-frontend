@@ -46,6 +46,7 @@ export const PriceListSearchScreen: React.FC<
     onButtonPress,
     addProductsToPriceListAPIResponse,
     onBackPress,
+    isProductEditable,
   } = usePriceListSearch();
 
   return (
@@ -131,21 +132,23 @@ export const PriceListSearchScreen: React.FC<
                     color: colors['lightTheme'].black,
                   },
                 ]}
-                subHeaderText={Strings.ADD_X_PRODUCT_TO_CATAALOG.replace(
-                  'X',
-                  searchKey
-                )}
+                subHeaderText={
+                  isProductEditable
+                    ? Strings.ADD_X_PRODUCT_TO_CATAALOG.replace('X', searchKey)
+                    : undefined
+                }
                 subHeaderStyle={{
                   maxWidth: ACTUAL_WIDTH * 0.5,
                   color: colors['lightTheme'].darkGrey,
                 }}
                 containerStyle={[globalStyles.alCentJcCenter]}
-                isShowButton={true}
+                isShowButton={isProductEditable}
                 onButtonPress={() => {
                   navigation.navigate(ZONOAPPROUTES.ADD_PRODUCT_SCREEN, {
                     isForCurrentCustomer: true,
                   });
                 }}
+                buttonText={Strings.ADD_PRODUCTS.slice(0, -1)}
               />
             )}
             refreshControl={

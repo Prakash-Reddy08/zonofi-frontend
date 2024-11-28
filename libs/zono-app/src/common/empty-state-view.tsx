@@ -8,7 +8,6 @@ import {
 import { colors, globalStyles } from '../styles';
 import React from 'react';
 import { Text } from './text';
-import { Strings } from '../constants';
 
 interface EmptyStateProps {
   headerText: string;
@@ -17,6 +16,7 @@ interface EmptyStateProps {
   subHeaderText?: string;
   backGroundColor?: string;
   isShowButton?: boolean;
+  buttonText?: string;
   onButtonPress?: () => void;
   subHeaderStyle?: StyleProp<TextStyle>;
   headerStyle?: StyleProp<TextStyle>;
@@ -30,6 +30,7 @@ export const EmptyStateView: React.FC<EmptyStateProps> = ({
   subHeaderText,
   backGroundColor,
   isShowButton = false,
+  buttonText,
   onButtonPress,
   headerStyle,
   subHeaderStyle,
@@ -97,7 +98,7 @@ export const EmptyStateView: React.FC<EmptyStateProps> = ({
               },
             ]}
           >
-            {Strings.ADD_PRODUCTS.slice(0, -1)}
+            {buttonText || ''}
           </Text>
         </TouchableOpacity>
       )}
