@@ -110,7 +110,7 @@ export const useCampaignDetail = ({
       sellerWorkspaceId: workspaceId,
       body: {
         campaignId,
-        ...(customerIds ? customerIds : {}),
+        ...(customerIds ? { customerIds } : {}),
         ...(sendAll ? { sendAll: true } : {}),
       },
     });
