@@ -18,6 +18,7 @@ import { CampaignItemView } from './campaign-item-view';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../../constants';
 import { useFocusEffect } from '@react-navigation/native';
 import { CampaignListEmptyComponent } from './campaign-list-empty-component';
+import { useGetIsUserPermitted } from '../../hooks';
 
 interface SendCampaignListProps {
   onCreateCampaign: () => void;
@@ -34,6 +35,7 @@ export const SendCampaignList: React.FC<SendCampaignListProps> = (props) => {
   const [fetchCampaigns, campaignsResponse] = useGetAllCampaignsMutation();
 
   const [campaignData, setCampaignData] = useState<CampaignItem[]>([]);
+  const campaignWrite = useGetIsUserPermitted(['campaign_write']);
 
   useEffect(() => {
     resetPageNo();
@@ -117,7 +119,7 @@ export const SendCampaignList: React.FC<SendCampaignListProps> = (props) => {
         ]}
         showsVerticalScrollIndicator={false}
         ListEmptyComponent={() => (
-          <CampaignListEmptyComponent onCreateCampaign={onCreateCampaign} />
+          <CampaignListEmptyComponent onCreateCampaign={onCreateCampaign} campaignWrite={campaignWrite}/>
         )}
         onEndReachedThreshold={0.5}
         onEndReached={handleEndReached}
