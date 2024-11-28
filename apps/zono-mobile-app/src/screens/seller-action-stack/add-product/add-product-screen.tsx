@@ -172,18 +172,6 @@ export const AddProductScreen: React.FC<
     onPopScreen();
   };
 
-  // side effects
-  React.useEffect(() => {
-    const backHandler = BackHandler.addEventListener(
-      'hardwareBackPress',
-      () => {
-        onPopScreen();
-        return true;
-      }
-    );
-    return () => backHandler.remove();
-  }, [onPopScreen]);
-
   const getProductDetailActions = () => {
     return (
       <View style={[globalStyles.flexRowAlFlexEnd]}>
@@ -206,6 +194,18 @@ export const AddProductScreen: React.FC<
       </View>
     );
   };
+
+  // side effects
+  React.useEffect(() => {
+    const backHandler = BackHandler.addEventListener(
+      'hardwareBackPress',
+      () => {
+        onPopScreen();
+        return true;
+      }
+    );
+    return () => backHandler.remove();
+  }, [onPopScreen]);
 
   return (
     <View
