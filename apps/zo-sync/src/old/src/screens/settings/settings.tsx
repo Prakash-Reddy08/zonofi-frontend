@@ -6,12 +6,15 @@ const Settings = () => {
     const [port, setPort] = useState<string>("9000");
     const [syncFrequency, setSyncFrequency] = useState<string>("Every 15 Minutes");
     const [syncType, setSyncType] = useState<string>("Automatic Sync");
-    const [isSaved, setIsSaved] = useState<boolean>(false);
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        setIsSaved(true);
-        // alert('Your changes updated...');
+        alert(`
+      IP Address: ${ipAddress}
+      Port: ${port}
+      Sync Frequency: ${syncFrequency}
+      Sync Type: ${syncType}
+    `);
     };
 
     return (
@@ -69,31 +72,19 @@ const Settings = () => {
                         </label>
                     </div>
                 </div>
-                <div className="form-group arrow">
+                <div className="form-group">
                     <label htmlFor="syncFrequency">Sync Frequency:</label>
                     <select
                         id="syncFrequency"
                         value={syncFrequency}
                         onChange={(e) => setSyncFrequency(e.target.value)}
-                        disabled={syncType === "Manual Sync"}
                     >
                         <option value="Every 15 Minutes">Every 30 Minutes</option>
                         <option value="Every 30 Minutes">Every 60 Minutes</option>
                     </select>
                 </div>
-                <div className="savebutton">
-                    <button
-                        type="submit"
-                        className={`save-btn ${isSaved ? "disabled" : ""}`}
-                        disabled={isSaved}
-                    >Save Changes
-                    </button>
-                    {isSaved && (
-                        <button type="button" className="change-saved-btn">
-                            Changes Saved
-                        </button>
-                    )}
-                </div>
+
+                <button type="submit" className="save-btn"><span className="icon"><img src="settings/save_icon.svg" /></span>Save Changes</button>
             </form>
         </div>
     );
