@@ -27,7 +27,7 @@ export const Customers = () => {
     <div className="masters">
       <div className="masters_top_sec">
         <div className="tally_logo">
-          <img src="companies/Tally_logo.svg" alt="Tally Logo" />
+          <img src={ZO_SVGS.TallyLogo} alt="Tally Logo" />
         </div>
         <div className="tallyconnect_online">
           <ul>
@@ -40,7 +40,7 @@ export const Customers = () => {
             <li>
               <a href="/">
                 <span className="onlineicon">
-                  <img src="companies/Vector.svg" alt="Online Icon" />
+                  <img src={ZO_SVGS.Vector} alt="Online Icon" />
                 </span>
                 Online
               </a>
