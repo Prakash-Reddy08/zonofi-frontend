@@ -81,25 +81,19 @@ const Settings = () => {
                         <option value="Every 30 Minutes">Every 60 Minutes</option>
                     </select>
                 </div>
-                <button
-                    type="submit"
-                    className={`save-btn ${isSaved ? "disabled" : ""}`}
-                    disabled={isSaved} // Disable Save Changes button when form is saved
-                >
-                    <span className="icon">
-                        <img src="settings/save_icon.svg" alt="Save Icon" />
-                    </span>
-                    Save Changes
-                </button>
-                {isSaved && (
-                    <button type="button" className="saved-btn">
-                        <span className="icon">
-                            <img src="settings/saved_icon.svg" alt="Saved Icon" />
-                        </span>
-                        Changes Saved
+                <div className="savebutton">
+                    <button
+                        type="submit"
+                        className={`save-btn ${isSaved ? "disabled" : ""}`}
+                        disabled={isSaved}
+                    >Save Changes
                     </button>
-                )}
-                {/* <button type="submit" className="save-btn"><span className="icon"><img src="settings/save_icon.svg" /></span>Save Changes</button> */}
+                    {isSaved && (
+                        <button type="button" className="change-saved-btn">
+                            Changes Saved
+                        </button>
+                    )}
+                </div>
             </form>
         </div>
     );
