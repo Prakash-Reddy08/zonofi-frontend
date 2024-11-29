@@ -49,14 +49,26 @@ export const AddProductScreen: React.FC<
   const { currentScreen, onPushScreen, onPopScreen, isProductDetailLoading } =
     useAddProductContext();
   const isProductEditable = useGetIsUserPermitted(['product_write']);
-  //1. add product case: fetch selected customer divisions and assign default division and cfa,
-  //2. update product case: fetch product details along with case 1,
+
+  // hook to update info related to product and customer
   useUpdateAddProductInfo();
 
   const isProductDetails = React.useMemo(
     () => !!route.params?.id,
     [route.params?.id]
   );
+  const isShowLoader = React.useMemo(
+    () => !!route?.params?.id && isProductDetailLoading,
+    [route?.params?.id, isProductDetailLoading]
+  );
+
+  const isBackButtonEnable = React.useMemo(
+    () =>
+      currentScreen === AddProductScreenEnum.PREVIEW_SCREEN ||
+      AddProductScreenEnum.OTHER_DETAILS,
+    [currentScreen]
+  );
+
   const headerText = React.useMemo(() => {
     if (isProductDetails) {
       return isProductDetailLoading ||
@@ -165,24 +177,9 @@ export const AddProductScreen: React.FC<
     });
   };
 
-  const isBackButtonEnable =
-    currentScreen === AddProductScreenEnum.PREVIEW_SCREEN ||
-    AddProductScreenEnum.OTHER_DETAILS;
   const onGoBack = () => {
     onPopScreen();
   };
-
-  // side effects
-  React.useEffect(() => {
-    const backHandler = BackHandler.addEventListener(
-      'hardwareBackPress',
-      () => {
-        onPopScreen();
-        return true;
-      }
-    );
-    return () => backHandler.remove();
-  }, [onPopScreen]);
 
   const getProductDetailActions = () => {
     return (
@@ -207,86 +204,99 @@ export const AddProductScreen: React.FC<
     );
   };
 
+  // side effects
+  React.useEffect(() => {
+    const backHandler = BackHandler.addEventListener(
+      'hardwareBackPress',
+      () => {
+        onPopScreen();
+        return true;
+      }
+    );
+    return () => backHandler.remove();
+  }, [onPopScreen]);
+
   return (
-    <>
-      <StatusBar backgroundColor={colors['lightTheme'].white} />
-      <View
-        style={[
-          globalStyles.flex1,
-          globalStyles.mB12,
-          { backgroundColor: colors['lightTheme'].cloudedPearl },
-        ]}
-      >
-        <TopHeader
-          headerText={headerText}
-          onCrossPress={!isBackButtonEnable && onGoBack}
-          onGoBack={isBackButtonEnable && onGoBack}
-          truncateText={false}
-          containerStyles={[globalStyles.borderSolidBottomWidth1]}
-          extraAction={
-            isProductEditable &&
+    <View
+      style={[
+        globalStyles.flex1,
+        { backgroundColor: colors['lightTheme'].cloudedPearl },
+      ]}
+    >
+      <TopHeader
+        headerText={headerText}
+        onCrossPress={!isBackButtonEnable && onGoBack}
+        onGoBack={isBackButtonEnable && onGoBack}
+        truncateText={false}
+        containerStyles={[
+          !(
             isProductDetails &&
-            currentScreen === AddProductScreenEnum.PREVIEW_SCREEN &&
-            getProductDetailActions()
-          }
-        />
-        {isProductDetails &&
-          !isProductDetailLoading &&
-          currentScreen !== AddProductScreenEnum.OTHER_DETAILS &&
-          currentScreen !== AddProductScreenEnum.PREVIEW_SCREEN && (
-            <ProductInfoTabBar />
-          )}
-        {(!isProductDetails || !isProductDetailLoading) && (
-          <View style={[globalStyles.flex1, globalStyles.flexColJcSpaceBetn]}>
-            <ScrollView
-              contentContainerStyle={[globalStyles.gap24]}
-              keyboardShouldPersistTaps={'handled'}
-              keyboardDismissMode="interactive"
-              showsVerticalScrollIndicator={false}
-            >
-              {currentScreen !== AddProductScreenEnum.PREVIEW_SCREEN &&
-                currentScreen !== AddProductScreenEnum.OTHER_DETAILS && (
-                  <Header screen={currentScreen} />
-                )}
-              {currentScreen === AddProductScreenEnum.UPLOAD_MEDIA && (
-                <ImageUploadSection
-                  onUploadImage={onUploadImage}
-                  onEditImage={onEditImage}
-                  onOpenCropPress={onCropImageModalOpen}
-                />
+            (currentScreen === AddProductScreenEnum.PRODUCT_INFO ||
+              currentScreen === AddProductScreenEnum.UPLOAD_MEDIA)
+          ) && globalStyles.borderSolidBottomWidth1,
+        ]}
+        extraAction={
+          isProductEditable &&
+          isProductDetails &&
+          currentScreen === AddProductScreenEnum.PREVIEW_SCREEN &&
+          getProductDetailActions()
+        }
+      />
+      {isProductDetails &&
+        !isProductDetailLoading &&
+        currentScreen !== AddProductScreenEnum.OTHER_DETAILS &&
+        currentScreen !== AddProductScreenEnum.PREVIEW_SCREEN && (
+          <ProductInfoTabBar />
+        )}
+      {isShowLoader ? (
+        <ProductPreviewSection isShowLoader={true} />
+      ) : (
+        <View style={[globalStyles.flex1, globalStyles.flexColJcSpaceBetn]}>
+          <ScrollView
+            contentContainerStyle={[globalStyles.gap24]}
+            keyboardShouldPersistTaps={'handled'}
+          >
+            {currentScreen !== AddProductScreenEnum.PREVIEW_SCREEN &&
+              currentScreen !== AddProductScreenEnum.OTHER_DETAILS && (
+                <Header screen={currentScreen} />
               )}
-              {/* {currentScreen === AddProductScreenEnum.UPLOAD_MEDIA && (
+            {currentScreen === AddProductScreenEnum.UPLOAD_MEDIA && (
+              <ImageUploadSection
+                onUploadImage={onUploadImage}
+                onEditImage={onEditImage}
+                onOpenCropPress={onCropImageModalOpen}
+              />
+            )}
+            {/* {currentScreen === AddProductScreenEnum.UPLOAD_MEDIA && (
             <BannerUploadSection onPress={onPressUploadBanner} />
           )} */}
-              {currentScreen === AddProductScreenEnum.PRODUCT_INFO && (
-                <ProductEditForm onCategoryInputPress={onCategoryInputPress} />
-              )}
-              {currentScreen === AddProductScreenEnum.PREVIEW_SCREEN && (
-                <ProductPreviewSection />
-              )}
-              {currentScreen === AddProductScreenEnum.OTHER_DETAILS && (
-                <OtherDetailsSection
-                  onAssignCfaBtnPress={onAssignCfaBtnPress}
-                  onSelectDivisionBtnPress={onSelectDivisionBtnPress}
-                />
-              )}
-            </ScrollView>
-            <Footer onUpdateCurrentScreen={onUpdateCurrentScreen} />
-          </View>
-        )}
-        {isProductDetails && isProductDetailLoading && <ListShimmerLoader />}
-        {/*add product modals group */}
-        <AddProductGroupModal
-          ref={addProductGroupModalRef}
-          cropImgs={cropImgs}
-          galleryImgs={galleryImgs}
-          onSubmitCropImage={onSubmitCropImage}
-          currentCropImgPosition={selectedImgId}
-          actionImgId={selectedImgId!}
-          resetActionImgId={resetSelectedImageId}
-          onMediaUpload={onCropImageModalOpen}
-        />
-      </View>
-    </>
+            {currentScreen === AddProductScreenEnum.PRODUCT_INFO && (
+              <ProductEditForm onCategoryInputPress={onCategoryInputPress} />
+            )}
+            {currentScreen === AddProductScreenEnum.PREVIEW_SCREEN && (
+              <ProductPreviewSection />
+            )}
+            {currentScreen === AddProductScreenEnum.OTHER_DETAILS && (
+              <OtherDetailsSection
+                onAssignCfaBtnPress={onAssignCfaBtnPress}
+                onSelectDivisionBtnPress={onSelectDivisionBtnPress}
+              />
+            )}
+          </ScrollView>
+          <Footer onUpdateCurrentScreen={onUpdateCurrentScreen} />
+        </View>
+      )}
+      {/*add product modals group */}
+      <AddProductGroupModal
+        ref={addProductGroupModalRef}
+        cropImgs={cropImgs}
+        galleryImgs={galleryImgs}
+        onSubmitCropImage={onSubmitCropImage}
+        currentCropImgPosition={selectedImgId}
+        actionImgId={selectedImgId!}
+        resetActionImgId={resetSelectedImageId}
+        onMediaUpload={onCropImageModalOpen}
+      />
+    </View>
   );
 };

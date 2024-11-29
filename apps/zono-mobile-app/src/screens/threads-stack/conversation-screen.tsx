@@ -26,6 +26,7 @@ import {
   useCartSummaryMutation,
   useLazyGetVisitsQuery,
   getUserData,
+  updateIsDistributorFlow,
 } from '@zonofi/seller-rtk-store';
 import {
   CartCountButton,
@@ -80,6 +81,7 @@ export const ConversationScreen: React.FC<
   );
 
   const onGoBack = () => {
+    dispatch(updateIsDistributorFlow(false));
     if (isDistributor || isCustomerThread) {
       dispatch(
         updateSelectedPrincipal({

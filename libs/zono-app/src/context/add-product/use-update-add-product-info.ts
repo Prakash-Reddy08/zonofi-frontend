@@ -21,6 +21,19 @@ import { modifiedCategoryPayload } from './helper';
 import { SellerActionStackParamList } from '../../navigation';
 import { cloneDeep } from 'lodash';
 
+/**
+ * Custom hook to handle adding or updating product information.
+ *
+ * **Add Product Case:**
+ * - Fetch selected customer details (like cfa and division).
+ * - Assign default division and CFA.
+ * - Fetch the list of CFAs and divisions.
+ *
+ * **Update Product Case:**
+ * - Fetch product details.
+ * - Fetch the list of CFAs and divisions.
+ *
+ */
 export const useUpdateAddProductInfo = () => {
   const {
     setDivisionList,
@@ -135,7 +148,7 @@ export const useUpdateAddProductInfo = () => {
         const assets =
           product.assets?.map((asset) => ({
             type: `image/${asset.filename.split('.')?.[1] ?? 'jpeg'}`,
-            name: asset.filename.split('.')[0],
+            name: asset?.filename,
             path: asset.redirectUrl,
           })) || [];
 
@@ -191,17 +204,17 @@ export const useUpdateAddProductInfo = () => {
       const firstcustomerCfa = customerDetailsRes.data?.cfa?.[0];
       const defaultSelectedCustomerCfa = {
         name: firstcustomerCfa?.name,
-        cfaId: firstcustomerCfa.id,
-        divisionId: firstcustomerCfa.divisions?.[0]?.id,
-        cfaCode: firstcustomerCfa.cfaCode,
-        divisionName: firstcustomerCfa.divisions?.[0]?.name,
-        divisionCode: firstcustomerCfa.divisions?.[0]?.code,
-        divionsCount: firstcustomerCfa.divisions?.length,
+        cfaId: firstcustomerCfa?.id,
+        divisionId: firstcustomerCfa?.divisions?.[0]?.id,
+        cfaCode: firstcustomerCfa?.cfaCode,
+        divisionName: firstcustomerCfa?.divisions?.[0]?.name,
+        divisionCode: firstcustomerCfa?.divisions?.[0]?.code,
+        divionsCount: firstcustomerCfa?.divisions?.length,
         moq: '1',
         isDefault: true,
       };
 
-      if (firstcustomerCfa) {
+      if (defaultSelectedCustomerCfa.divisionId) {
         setSelectedDivisionId(defaultSelectedCustomerCfa.divisionId);
         setSelectedCfaWithMOQ([defaultSelectedCustomerCfa]);
       }

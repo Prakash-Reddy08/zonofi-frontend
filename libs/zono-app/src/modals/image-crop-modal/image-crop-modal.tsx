@@ -137,6 +137,7 @@ export const ImageCropModal = React.forwardRef<BottomSheetModal, Props>(
       <BottomSheetModalWrapper
         ref={ref}
         snapPoints={snapPoints}
+        enableContentPanningGesture={false}
         enablePanDownToClose={false}
         bottomInset={bottomInset}
       >

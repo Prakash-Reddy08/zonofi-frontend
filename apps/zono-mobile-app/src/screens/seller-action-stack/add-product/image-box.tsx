@@ -48,6 +48,13 @@ export const ImageBox: React.FC<ImageBox> = ({ photo, onPress }) => {
                 name={'checkcircle'}
                 type="antdesign"
                 color={colors['lightTheme'].brandiesBlue}
+                style={[
+                  globalStyles.alignSelfFlexStart,
+                  globalStyles.borderRd100,
+                  {
+                    backgroundColor: colors['lightTheme'].white,
+                  },
+                ]}
                 size={18}
               />
             ) : (

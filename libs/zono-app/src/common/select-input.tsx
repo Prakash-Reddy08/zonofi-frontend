@@ -108,6 +108,7 @@ export const SelectInput: React.FC<SelectInputProps> = ({
             borderColor: borderColor || colors['lightTheme'].textSecondary,
           },
         ]}
+        keyboardShouldPersistTaps={'always'}
       >
         <View
           style={[
