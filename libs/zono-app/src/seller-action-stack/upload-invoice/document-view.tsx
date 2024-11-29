@@ -1,4 +1,10 @@
-import { Image, ImageResizeMode, TouchableOpacity, View } from 'react-native';
+import {
+  Image,
+  ImageResizeMode,
+  TouchableOpacity,
+  View,
+  ViewStyle,
+} from 'react-native';
 import { UploadFile } from '../../types';
 import { colors, globalStyles } from '../../styles';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
@@ -16,6 +22,7 @@ export const DocumentView: React.FC<{
   showViewText?: boolean;
   resizeMode?: ImageResizeMode;
   needCross?: boolean;
+  notImageMediaStyle?: ViewStyle;
 }> = ({
   item,
   onCrossPress,
@@ -24,6 +31,7 @@ export const DocumentView: React.FC<{
   needViewComponent = true,
   showViewText = true,
   resizeMode = 'stretch',
+  notImageMediaStyle,
   needCross = true,
 }) => {
   return (
@@ -89,6 +97,7 @@ export const DocumentView: React.FC<{
             globalStyles.flexColAlCenterJcCenter,
             globalStyles.pH26,
             globalStyles.pV42,
+            notImageMediaStyle,
           ]}
         >
           {getDocTypeIcon(getFileExtension(item?.type))}

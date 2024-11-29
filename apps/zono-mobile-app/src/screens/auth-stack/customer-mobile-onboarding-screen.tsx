@@ -16,7 +16,7 @@ import React from 'react';
 import {
   getUser,
   useAppSelector,
-  useUserSendOtpMutation,
+  useSendOTPMutation,
 } from '@zonofi/seller-rtk-store';
 import { mobileNumberValidate, valueRequired } from '@zonofi/common';
 
@@ -30,17 +30,17 @@ export const CustomerMobileOnboardingScreen: React.FC<
     disabled: false,
   });
   const [isValid, setIsValid] = React.useState(false);
-  const userId = useAppSelector(getUser).id;
-  const [post, response] = useUserSendOtpMutation();
+  const userId = useAppSelector(getUser)?.id;
+  const [post, response] = useSendOTPMutation();
 
   const inputRef = React.useRef<AnimatedTextInputRef>();
 
   const onSubmit = () => {
-    const mobileNumber = inputRef.current.getTextValue();
+    const mobileNumber = inputRef.current?.getTextValue();
     post({
       authChannel: 'mobile',
       mobile: `091${mobileNumber}`,
-      userId: userId,
+      inviteId: userId,
     });
   };
 
@@ -51,9 +51,9 @@ export const CustomerMobileOnboardingScreen: React.FC<
           disabled: false,
           errorString: '',
         });
-        const mobileNumber = inputRef.current.getTextValue();
+        const mobileNumber = inputRef.current?.getTextValue();
         navigation.navigate(ZONOAPPROUTES.OTP_SCREEN, {
-          inputValue: mobileNumber,
+          inputValue: String(mobileNumber),
           isMobile: true,
           mfaStatus: false,
         });

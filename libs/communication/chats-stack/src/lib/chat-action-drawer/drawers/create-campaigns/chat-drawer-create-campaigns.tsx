@@ -119,6 +119,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
     useState<string>('LIST');
   const [selectedCampaignId, setSelectedCampaignId] = useState<string>();
   const [sendNow, setSendNow] = useState<boolean>(false);
+  const [base64Uri, setBase64Uri] = useState<string>('');
 
   const [toastMsg, setToastMsg] = useState<TostMsg>({
     toast: false,
@@ -256,6 +257,11 @@ export const ChatDrawerForCreateCampaign: React.FC<
     campaignByIdResponse?.data?.data?.imagePreview &&
       setSelectedProductView(campaignByIdResponse?.data?.data?.imagePreview);
   };
+
+  const isSaveDisabled =
+    _.isEmpty(campaignName) ||
+    _.isEmpty(campaignDescription) ||
+    (selectedProductView === 'LIST' && _.isEmpty(fileData?.uri));
 
   useEffect(() => {
     if (campaignByIdResponse?.data?.data && campaignByIdResponse?.isSuccess) {
@@ -647,11 +653,12 @@ export const ChatDrawerForCreateCampaign: React.FC<
       .then((result: any) => {
         const file = result?.output[0].file;
 
-        setFileData({
-          uri: result?.output[0].uri as string,
-          type: result?.output[0].file.type,
-          data: result?.output[0].data,
-        });
+        // setFileData({
+        //   uri: result?.output[0].uri as string,
+        //   type: result?.output[0].file.type,
+        //   data: result?.output[0].data,
+        // });
+        setBase64Uri(result?.output[0].uri as string);
 
         setUploadedFileDetails(file);
       })
@@ -688,7 +695,6 @@ export const ChatDrawerForCreateCampaign: React.FC<
       },
     },
   };
-
   const isUserPermittedToEditCampaign = useGetIsUserPermitted([
     'campaign_write',
   ]);
@@ -764,7 +770,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
               <>
                 <TransformComponent>
                   <img
-                    src={fileData?.uri}
+                    src={base64Uri}
                     alt="Draggable Zoomable"
                     onMouseMove={handleMouseMove}
                     onMouseUp={handleMouseUp}
@@ -1436,106 +1442,116 @@ export const ChatDrawerForCreateCampaign: React.FC<
         )}
 
         {fileData?.uri?.startsWith('https') || selectedCampaignId ? (
-          <div style={{ display: 'flex', alignItems: 'center' }}>
-            {activeScreen !== ActiveCampaignView.PRODUCT_SELECT_VIEW &&
-              (campaignEdit ? (
-                <>
-                  <div
-                    className="edit-campaign-button"
-                    style={theme.fontConfig.semiBold}
-                    onClick={() => {
-                      resetValues();
-                      setCampaignEdit(false);
-                    }}
-                  >
-                    Cancel
-                  </div>
+          <>
+            <div style={{ display: 'flex', alignItems: 'center' }}>
+              {activeScreen !== ActiveCampaignView.PRODUCT_SELECT_VIEW &&
+                (campaignEdit ? (
+                  <>
+                    <div
+                      className="edit-campaign-button"
+                      style={theme.fontConfig.semiBold}
+                      onClick={() => {
+                        resetValues();
+                        setCampaignEdit(false);
+                      }}
+                    >
+                      Cancel
+                    </div>
+                    <div
+                      className="save-campaign-button"
+                      style={{
+                        ...theme.fontConfig.semiBold,
+                        cursor: isSaveDisabled ? 'default' : 'pointer',
+                        backgroundColor: isSaveDisabled ? '#999' : '#32A7E8',
+                      }}
+                      onClick={() => {
+                        if (!isSaveDisabled) {
+                          setSendNow(false);
+                          fetchCreateCampaign(false, 'update', 'details');
+                          setCampaignEdit(false);
+                        }
+                      }}
+                    >
+                      Save
+                    </div>
+                  </>
+                ) : (
+                  isUserPermittedToEditCampaign && (
+                    <div
+                      className="edit-campaign-button"
+                      style={theme.fontConfig.semiBold}
+                      onClick={() => setCampaignEdit(true)}
+                    >
+                      Edit Template
+                    </div>
+                  )
+                ))}
+
+              {!campaignEdit &&
+                (activeScreen === ActiveCampaignView.PRODUCT_SELECT_VIEW ? (
+                  <>
+                    <div
+                      className="edit-campaign-button"
+                      style={theme.fontConfig.semiBold}
+                      onClick={() => {
+                        setSelectedProductIds(
+                          campaignByIdResponse?.data?.data?.productVariants?.map(
+                            (x) => x?.productVariants?.[0]?.id
+                          ) ?? []
+                        );
+                        setActiveScreen(
+                          ActiveCampaignView.CREATE_CAMPAIGN_VIEW
+                        );
+                      }}
+                    >
+                      Cancel
+                    </div>
+                    <div
+                      className="save-campaign-button"
+                      style={theme.fontConfig.semiBold}
+                      onClick={() => {
+                        setSendNow(false);
+                        fetchCreateCampaign(false, 'update', 'product');
+                      }}
+                    >
+                      Save
+                    </div>
+                  </>
+                ) : (
+                  isUserPermittedToEditCampaign && (
+                    <div
+                      className="edit-campaign-button"
+                      style={theme.fontConfig.semiBold}
+                      onClick={() =>
+                        setActiveScreen(ActiveCampaignView.PRODUCT_SELECT_VIEW)
+                      }
+                    >
+                      Edit Products
+                    </div>
+                  )
+                ))}
+
+              {activeScreen !== ActiveCampaignView.PRODUCT_SELECT_VIEW &&
+                !campaignEdit &&
+                isUserPermittedToPublishCampaign && (
                   <div
                     className="save-campaign-button"
-                    style={theme.fontConfig.semiBold}
                     onClick={() => {
-                      setSendNow(false);
-                      fetchCreateCampaign(false, 'update', 'details');
-                      setCampaignEdit(false);
+                      setSendNow(true);
+                      sendCampaigns();
+                    }}
+                    style={{
+                      ...theme.fontConfig.semiBold,
+                      backgroundColor: isContinueEnable ? '#32A7E8' : '#999',
+                      cursor: isContinueEnable ? 'pointer' : 'default',
+                      ...globalStyles.mR10,
                     }}
                   >
-                    Save
+                    Send
                   </div>
-                </>
-              ) : (
-                isUserPermittedToEditCampaign && (
-                  <div
-                    className="edit-campaign-button"
-                    style={theme.fontConfig.semiBold}
-                    onClick={() => setCampaignEdit(true)}
-                  >
-                    Edit Template
-                  </div>
-                )
-              ))}
-
-            {!campaignEdit &&
-              (activeScreen === ActiveCampaignView.PRODUCT_SELECT_VIEW ? (
-                <>
-                  <div
-                    className="edit-campaign-button"
-                    style={theme.fontConfig.semiBold}
-                    onClick={() => {
-                      setSelectedProductIds(
-                        campaignByIdResponse?.data?.data?.productVariants?.map(
-                          (x) => x?.productVariants?.[0]?.id
-                        ) ?? []
-                      );
-                      setActiveScreen(ActiveCampaignView.CREATE_CAMPAIGN_VIEW);
-                    }}
-                  >
-                    Cancel
-                  </div>
-                  <div
-                    className="save-campaign-button"
-                    style={theme.fontConfig.semiBold}
-                    onClick={() => {
-                      setSendNow(false);
-                      fetchCreateCampaign(false, 'update', 'product');
-                    }}
-                  >
-                    Save
-                  </div>
-                </>
-              ) : (
-                isUserPermittedToEditCampaign && (
-                  <div
-                    className="edit-campaign-button"
-                    style={theme.fontConfig.semiBold}
-                    onClick={() =>
-                      setActiveScreen(ActiveCampaignView.PRODUCT_SELECT_VIEW)
-                    }
-                  >
-                    Edit Products
-                  </div>
-                )
-              ))}
-
-            {activeScreen !== ActiveCampaignView.PRODUCT_SELECT_VIEW &&
-              !campaignEdit &&
-              isUserPermittedToPublishCampaign && (
-                <div
-                  className="save-campaign-button"
-                  onClick={() => {
-                    setSendNow(true);
-                    sendCampaigns();
-                  }}
-                  style={{
-                    ...theme.fontConfig.semiBold,
-                    backgroundColor: isContinueEnable ? '#32A7E8' : '#999',
-                    cursor: isContinueEnable ? 'pointer' : 'default',
-                    ...globalStyles.mR10,
-                  }}
-                >
-                  Send
-                </div>
-              )}
-          </div>
+                )}
+            </div>
+          </>
         ) : (
           <div
             className="save-campaign-button"
@@ -1603,9 +1619,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
   };
   const renderUploadButton = () => {
     return fileUploaded && !openUploadModal ? (
-      <div
-        className="uploaded-container"
-      >
+      <div className="uploaded-container">
         {!_.isEmpty(error) ? (
           <>
             <div

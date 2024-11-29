@@ -88,7 +88,7 @@ export const useNotificationServices = () => {
   const foregroundEventListener = () => {
     return notifee.onForegroundEvent(({ type, detail }) => {
       if (type === EventType.PRESS) {
-        handleNotificationPress(detail.notification.data);
+        handleNotificationPress(detail.notification?.data);
       }
     });
   };

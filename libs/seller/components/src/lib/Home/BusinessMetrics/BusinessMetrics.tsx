@@ -66,18 +66,6 @@ export const BusinessMetrics: React.FC<BusinessMetricsProps> = ({
           Business Summary
         </div>
         <div className="metrics-filters">
-          <div className="week-selection-filter">
-            <div className="week-selection-check" />
-            <div
-              className="week-selection-text"
-              style={theme.fontConfig.regular}
-            >
-              {selectedDate.label === DateFilter.TODAY ||
-              selectedDate.label === DateFilter.YESTERDAY
-                ? 'Today'
-                : `This ${getSelection()}`}
-            </div>
-          </div>
           {compare && (
             <div className="week-selection-filter">
               <div className="week-selection-uncheck" />
@@ -85,13 +73,27 @@ export const BusinessMetrics: React.FC<BusinessMetricsProps> = ({
                 className="week-selection-text"
                 style={theme.fontConfig.regular}
               >
-                {selectedDate.label === DateFilter.TODAY ||
+                Previous Value
+                {/* {selectedDate.label === DateFilter.TODAY ||
                 selectedDate.label === DateFilter.YESTERDAY
                   ? 'Yesterday'
-                  : `Last ${getSelection()}`}
+                  : `Last ${getSelection()}`} */}
               </div>
             </div>
           )}
+          <div className="week-selection-filter">
+            <div className="week-selection-check" />
+            <div
+              className="week-selection-text"
+              style={theme.fontConfig.regular}
+            >
+              Current Value
+              {/* {selectedDate.label === DateFilter.TODAY ||
+              selectedDate.label === DateFilter.YESTERDAY
+                ? 'Today'
+                : `This ${getSelection()}`} */}
+            </div>
+          </div>
 
           <div
             className={

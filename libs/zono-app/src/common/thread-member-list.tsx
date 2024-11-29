@@ -44,7 +44,7 @@ export const ThreadMemberList: React.FC<ThreadMemberProps> = React.memo(
   }) => {
     const RenderItem: React.FC<RenderItemProps> = ({ item }) => {
       const { id, name, isFirst, isLast, disabled, role } = item;
-      const selected = selectedIds.includes(id);
+      const selected = selectedIds?.includes(id);
       return (
         <>
           <TouchableOpacity

@@ -2,12 +2,10 @@ import React, { useEffect, useState } from 'react';
 import {
   View,
   TextInput,
-  TouchableOpacity,
   NativeSyntheticEvent,
   TextInputContentSizeChangeEventData,
 } from 'react-native';
-import { Text } from '../../common';
-import { SVGS } from '../../assets';
+import { Text, UploadFileView } from '../../common';
 import { MediaFile } from '../../types';
 import { isEmpty, isNull } from 'lodash';
 import { Divider } from 'react-native-paper';
@@ -171,35 +169,11 @@ export const CreateCampaignDetails: React.FC<CreateCampaignDetailsProps> = ({
               shimmerStyle={[globalStyles.mR6, globalStyles.borderRd12]}
             />
           ) : (
-            <TouchableOpacity
-              activeOpacity={0.7}
-              onPress={onUploadImage}
-              style={[
-                globalStyles.pH12,
-                globalStyles.pV60,
-                globalStyles.borderRd12,
-                globalStyles.borderWidth1plus,
-                globalStyles.alCentJcCenter,
-                {
-                  borderStyle: 'dashed',
-                  borderColor: colors['lightTheme'].lightAzure,
-                  backgroundColor: colors['lightTheme'].cerulean,
-                },
-              ]}
-            >
-              <SVGS.UploadImage />
-              <Text
-                style={[
-                  globalStyles.ttHovesMedium14,
-                  globalStyles.mT10,
-                  { color: colors['lightTheme'].blueRibbon },
-                ]}
-              >
-                {Strings.UPLOAD_IMAGE}
-              </Text>
-            </TouchableOpacity>
+            <UploadFileView
+              onUploadFilePress={onUploadImage}
+              title={Strings.UPLOAD_IMAGE}
+            />
           )}
-
           <View style={[globalStyles.mT24]}>
             <Text
               style={[
@@ -208,7 +182,7 @@ export const CreateCampaignDetails: React.FC<CreateCampaignDetailsProps> = ({
                 { color: colors['lightTheme'].secondaryBlack },
               ]}
             >
-              {userName ?? ''}
+              {userName || '-'}
             </Text>
 
             {inputFields.map((input) =>

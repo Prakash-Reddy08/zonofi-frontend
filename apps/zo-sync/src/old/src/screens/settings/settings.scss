@@ -88,7 +88,7 @@
       }
     }
     .form-group.arrow::after {
-      content: "";
+      content: '';
       position: absolute;
       top: 50%;
       right: 10px;
@@ -105,7 +105,7 @@
 
       label {
         background: #fff;
-        padding: 8px 12px;
+        padding: 6px 12px;
         display: flex;
         align-items: center;
         margin: 0;
@@ -131,56 +131,84 @@
         position: relative;
         display: flex;
         align-items: center;
-        gap: 10px;
+        gap: 4px;
         cursor: pointer;
 
-        input[type="radio"] {
+        input[type='radio'] {
           position: absolute;
           opacity: 0;
           cursor: pointer;
         }
         .radio-icon {
-          width: 20px;
-          height: 20px;
-          background: url(../../../public/settings/RadioandCheckbox.svg);
+          width: 24px;
+          height: 24px;
+          background: url(../../../src/assets/images/RadioandCheckbox1.svg)
+            no-repeat 0px 2px;
           display: inline-block;
           transition: 0.3s;
         }
       }
       .select {
         .radio-icon {
-          background: url(../../../public/settings/tick_done_check.svg);
+          background: url(../../../src/assets/images/tick_done_check1.svg)
+            no-repeat 0px 2px;
         }
       }
     }
-
-    .save-btn {
-      width: 100%;
-      padding: 12px 16px;
-      font-size: 14px;
-      background-color: #32a7e8;
-      color: #fff;
-      border: none;
-      border-radius: 4px;
-      cursor: pointer;
-      max-width: 160px;
-      height: 44px;
-      margin: 60px 0 0;
-      line-height: 20px;
-      font-weight: 600;
+    .savebutton {
       display: flex;
-      gap: 8px;
-      box-sizing: border-box;
+      align-items: center;
+      gap: 16px;
+      margin: 60px 0 0;
+      padding: 0;
 
-      &:hover {
-        background-color: #32a7e8;
+      .save-btn {
+        width: auto;
+        padding: 12px 16px 12px 46px;
+        font-size: 14px;
+        background: #32a7e8 url(../../../src/assets/images/save_icon.svg)
+          no-repeat 16px 50%;
+        color: #fff;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        height: 44px;
+        margin: 0px 0 0;
+        line-height: 20px;
+        font-weight: 600;
+        display: flex;
+        gap: 8px;
+        box-sizing: border-box;
+
+        &:hover {
+          background-color: #32a7e8;
+        }
       }
       .save-btn:disabled {
-        background-color: #f0f0f0;
-        color: #a8a8a8;
+        background: #d9d9d9 url(../../../src/assets/images/change_save_icon.svg)
+          no-repeat 16px 50%;
+        color: #454545;
+        font-size: 14px;
+        font-weight: 600;
         cursor: not-allowed;
-        border: 1px solid #dcdcdc;
+        border: none;
         opacity: 0.8;
+      }
+      .change-saved-btn {
+        font-size: 16px;
+        line-height: 22px;
+        font-weight: 500;
+        color: #2abb7f;
+        background: none;
+        border: 0;
+        cursor: default;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        padding: 0 0 0 28px;
+        margin: 0;
+        background: url(../../../src/assets/images/tick_done_check.svg)
+          no-repeat 0 0;
       }
     }
   }

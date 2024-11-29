@@ -17,6 +17,7 @@ import {
   usePublishCampaignMutation,
   getSelectedPrincipalAccount,
   useLazyGetCampaignDetailsV2Query,
+  updatedBuyerSelectedIds,
 } from '@zonofi/seller-rtk-store';
 import { isEmpty, lowerCase } from 'lodash';
 import { MediaFile } from '../../types';
@@ -143,6 +144,7 @@ export const useCreateCampaign = ({ campaignId }: useCreateCampaignProps) => {
   // Clean up selected data on unmount
   useEffect(() => {
     return () => {
+      dispatch(updatedBuyerSelectedIds(null));
       dispatch(removeSelectedIds());
       dispatch(updateCampaignsProductData([]));
     };
