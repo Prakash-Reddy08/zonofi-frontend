@@ -21,7 +21,7 @@ import {
   CustomerProductList,
   Strings,
   usePriceListSearch,
-  CustomButton,
+  NextActionButton,
   ZONOAPPROUTES,
 } from '@zonofi/zono-app';
 import { startCase } from 'lodash';
@@ -160,14 +160,14 @@ export const PriceListSearchScreen: React.FC<
         </>
       )}
       {savedProductIds.length > 0 && (
-        <CustomButton
-          countText={`${
+        <NextActionButton
+          leftText={`${
             savedProductIds.length > 9
               ? savedProductIds.length
               : `0${savedProductIds.length}`
           } ${startCase(Strings.SELELCTED)}`}
-          titleText={Strings.ADD_TO_PRICE}
-          onButtonPress={onButtonPress}
+          rightActionText={Strings.ADD_TO_PRICE}
+          onNextActionPress={onButtonPress}
           showLoader={addProductsToPriceListAPIResponse.isLoading}
         />
       )}

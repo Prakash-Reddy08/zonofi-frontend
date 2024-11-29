@@ -16,7 +16,7 @@ interface DashboardAppliedFiltersFiltersProps {
   appliedFiltersData: DashboardAppliedFilter[];
   fetchDashboardFiltersApi: (dashboardFilterEnum: DashboardFilterEnum) => void;
   dashboardFiltersData: AppliedFilterItem[];
-  updateDashboardFiltersApi: (data: DashboardAppliedFilter) => void;
+  updateDashboardFiltersApi: any;
   filtersEdit: boolean;
   setAppliedFiltersData?: any;
 }
@@ -50,10 +50,8 @@ export const DashboardAppliedFilters: React.FC<
     selectedSegmentList,
     getFilterHeaderText,
   } = useDashboardAppliedFilters({ appliedFiltersData, dashboardFiltersData });
- 
 
   const updateFilterList = useMemo(() => {
-   
     if (appliedFiltersData?.length === 0) {
       // No filters applied, show state, category, product
       return [
@@ -144,8 +142,11 @@ export const DashboardAppliedFilters: React.FC<
                     );
 
                     updateDashboardFiltersApi({
-                      name: segmentAnalysis,
-                      options: newOptions,
+                      data: {
+                        name: segmentAnalysis,
+                        options: newOptions,
+                      },
+                      clearFilter: false,
                     });
                   }}
                 >
@@ -181,9 +182,13 @@ export const DashboardAppliedFilters: React.FC<
                   className="content-container-list-item"
                   onClick={() => {
                     const updateOptions = options ? [...options, x] : [x];
+                    console.log(updateOptions, 'returns the NewOptions');
                     updateDashboardFiltersApi({
-                      name: segmentAnalysis,
-                      options: updateOptions,
+                      data: {
+                        name: segmentAnalysis,
+                        options: updateOptions,
+                      },
+                      clearFilter: false,
                     });
                   }}
                 >
@@ -221,7 +226,7 @@ export const DashboardAppliedFilters: React.FC<
                 className="dashboard-filters-list-item"
                 onClick={() => {
                   setSelectedFilter(item);
-                  setSegmentInput('')
+                  setSegmentInput('');
                   fetchDashboardFiltersApi(
                     DashboardAppliedFiltersEnum.PRODUCT === item
                       ? DashboardFilterEnum.SKU
@@ -278,8 +283,11 @@ export const DashboardAppliedFilters: React.FC<
                     );
 
                     updateDashboardFiltersApi({
-                      name: item?.name,
-                      options: newOptions,
+                      data: {
+                        name: item?.name,
+                        options: newOptions,
+                      },
+                      clearFilter: false,
                     });
                   }}
                 >
@@ -321,6 +329,7 @@ export const DashboardAppliedFilters: React.FC<
                   }}
                   onClick={() => {
                     setAppliedFiltersData([]);
+                    updateDashboardFiltersApi({ clearFilter: true });
                   }}
                 >
                   clear Filter

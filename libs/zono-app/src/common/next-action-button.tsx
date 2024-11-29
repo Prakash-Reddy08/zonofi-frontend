@@ -1,30 +1,34 @@
 import { ActivityIndicator, TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
-import { colors, globalStyles } from '../../styles';
-import { Text } from '../../common';
+import { colors, globalStyles } from '../styles';
+import { Text } from './text';
 
-interface CustomButtonProps {
-  countText: string;
-  titleText: string;
-  onButtonPress: () => void;
+interface NextActionButtonProps {
+  leftText?: string;
+  rightActionText: string;
+  onNextActionPress: () => void;
   showLoader?: boolean;
 }
 
-export const CustomButton: React.FC<CustomButtonProps> = (props) => {
-  const { countText, titleText, onButtonPress, showLoader } = props;
+export const NextActionButton: React.FC<NextActionButtonProps> = (props) => {
+  const {
+    leftText = '',
+    rightActionText,
+    onNextActionPress,
+    showLoader = false,
+  } = props;
   return (
     <TouchableOpacity
       activeOpacity={0.7}
       style={[
         globalStyles.mH16,
-        globalStyles.pL12,
-        globalStyles.pR16,
+        globalStyles.pH12,
         globalStyles.borderRd12,
         globalStyles.flexRowAlCenterJcSpaceBetn,
-        showLoader ? globalStyles.pV18 : globalStyles.pV16,
+        globalStyles.pV16,
         { backgroundColor: colors['lightTheme'].black },
       ]}
-      onPress={onButtonPress}
+      onPress={onNextActionPress}
     >
       <Text
         style={[
@@ -32,7 +36,7 @@ export const CustomButton: React.FC<CustomButtonProps> = (props) => {
           { color: colors['lightTheme'].white },
         ]}
       >
-        {countText}
+        {leftText}
       </Text>
       {showLoader ? (
         <ActivityIndicator size={'small'} color={colors['lightTheme'].white} />
@@ -41,17 +45,17 @@ export const CustomButton: React.FC<CustomButtonProps> = (props) => {
           <Text
             style={[
               globalStyles.ttHovesDemiBold16,
-              globalStyles.mR6,
               { color: colors['lightTheme'].white },
             ]}
           >
-            {titleText}
+            {rightActionText}
           </Text>
           <Icon
-            type={'feather'}
+            type={'evilicon'}
             name={'chevron-right'}
-            size={24}
+            size={32}
             color={colors['lightTheme'].white}
+            style={{ marginTop: -4 }}
           />
         </View>
       )}

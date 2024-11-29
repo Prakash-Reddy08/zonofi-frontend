@@ -106,7 +106,7 @@ export const useGetProductsList = (props: GetProductsRequest) => {
 
     fetch({
       params: {
-        customerId: customerId,
+        ...(isByCustomer ? { customerId } : {}),
         pageNo: pageNo,
         pageSize: pageSize,
         sellerWorkspaceId: sellerWorkspaceId,

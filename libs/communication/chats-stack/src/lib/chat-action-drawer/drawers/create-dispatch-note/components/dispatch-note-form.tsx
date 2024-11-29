@@ -40,7 +40,7 @@ const DispatchNoteForm = (props: DispatchNoteFormProps) => {
       dispatchNoteData?.awbLrDocketNumber?.trim() === '' ||
         dispatchNoteData.dispatchDate === ''
     );
-  }, [dispatchNoteData.awbLrDocketNumber, dispatchNoteData.dispatchDate]);
+  }, [dispatchNoteData?.awbLrDocketNumber, dispatchNoteData?.dispatchDate]);
 
   const [createDispatchNote, createDispatchNoteRes] =
     useCreateDispatchNoteMutation();
@@ -138,7 +138,7 @@ const DispatchNoteForm = (props: DispatchNoteFormProps) => {
               toastType: ToastType.ERROR,
               msg: 'Something went wrong. Please try again.',
               title: 'Error',
-            });
+            }); 
             console.log(error);
           });
       } else {

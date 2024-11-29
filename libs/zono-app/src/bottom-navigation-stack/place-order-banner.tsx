@@ -138,7 +138,9 @@ export const PlaceOrderBanner: React.FC<PlaceOrderBannerProps> = ({
         colors.lightTheme.grey25Opacity,
       ]}
     >
-      {fetchProductsResponse?.data?.products.length > 0 &&
+      {fetchProductsResponse?.data?.products &&
+        fetchProductsResponse?.data?.products?.length > 0 &&
+        ordersResponse?.data?.order &&
         ordersResponse?.data?.order?.length < 1 && (
           <TouchableOpacity
             style={[globalStyles.mT16, globalStyles.mH10]}

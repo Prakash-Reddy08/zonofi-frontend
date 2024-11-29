@@ -51,6 +51,10 @@ export const globalStyles = StyleSheet.create({
     flexDirection: 'column',
     justifyContent: 'space-around',
   },
+  flexColumnJcSpaceBtwn: {
+    flexDirection: 'column',
+    justifyContent: 'space-between',
+  },
   flexColumnAlCenter: {
     flexDirection: 'column',
     alignItems: 'center',
@@ -435,6 +439,7 @@ export const globalStyles = StyleSheet.create({
     marginVertical: 30,
   },
   mTMinus10: { marginTop: -10 },
+  mTMinus16: { marginTop: -16 },
   mTMinus30: { marginTop: -30 },
   mTMinus20: { marginTop: -20 },
   mT12: { marginTop: 12 },
@@ -674,6 +679,9 @@ export const globalStyles = StyleSheet.create({
   pH20: {
     paddingHorizontal: 20,
   },
+  pH22: {
+    paddingHorizontal: 22,
+  },
   pH24: {
     paddingHorizontal: 24,
   },
@@ -721,6 +729,9 @@ export const globalStyles = StyleSheet.create({
   },
   pV30: {
     paddingVertical: 30,
+  },
+  pV31: {
+    paddingVertical: 31,
   },
   pV35: {
     paddingVertical: 35,
@@ -805,6 +816,9 @@ export const globalStyles = StyleSheet.create({
   },
   pB20: {
     paddingBottom: 20,
+  },
+  pB24: {
+    paddingBottom: 24,
   },
   pB26: {
     paddingBottom: 26,
@@ -1263,8 +1277,14 @@ export const globalStyles = StyleSheet.create({
   posAbsolute: {
     position: 'absolute',
   },
+  posTopMinus2: {
+    top: -2,
+  },
   posTop0: {
     top: 0,
+  },
+  posTop1: {
+    top: 1,
   },
   posTop8: {
     top: 8,
@@ -1314,6 +1334,9 @@ export const globalStyles = StyleSheet.create({
   posRight0: {
     right: 0,
   },
+  posRight4: {
+    right: 4,
+  },
   posRight8: {
     right: 8,
   },
@@ -1356,6 +1379,15 @@ export const globalStyles = StyleSheet.create({
   width2: {
     width: 2,
   },
+  width72: {
+    width: 72,
+  },
+  width92: {
+    width: 92,
+  },
+  width110: {
+    width: 110,
+  },
   WH21: {
     width: 21,
     height: 21,
@@ -1376,6 +1408,10 @@ export const globalStyles = StyleSheet.create({
     width: 32,
     height: 32,
   },
+  WH34: {
+    width: 34,
+    height: 34,
+  },
   WH36: {
     width: 36,
     height: 36,
@@ -1389,6 +1425,9 @@ export const globalStyles = StyleSheet.create({
   height1: {
     height: 1,
   },
+  height2: {
+    height: 2,
+  },
   height35: {
     height: 35,
   },
@@ -1398,8 +1437,17 @@ export const globalStyles = StyleSheet.create({
   height50: {
     height: 50,
   },
+  height47: {
+    height: 47,
+  },
   height32: {
     height: 32,
+  },
+  height94: {
+    height: 94,
+  },
+  height110: {
+    height: 110,
   },
   height140: {
     height: 140,
@@ -1594,6 +1642,7 @@ export const globalStyles = StyleSheet.create({
     backgroundColor: colors['lightTheme'].silverSand,
     width: ACTUAL_WIDTH * 0.28,
   },
+  hitSlopStyle: { left: 10, right: 10, top: 10, bottom: 10 },
   campaignImage: { width: 80, height: 78, borderRadius: 6 },
   bSheetHandleStyle: {
     marginBottom: 12,

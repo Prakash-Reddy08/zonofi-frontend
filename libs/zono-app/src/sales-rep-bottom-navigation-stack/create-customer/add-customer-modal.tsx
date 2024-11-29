@@ -101,7 +101,7 @@ export const AddCustomerModal = forwardRef(
                 });
                 setCfaDivisionData([]);
                 setModalType(MODAL_TYPES.ADD_CUSTOMER);
-                dispatch(updateSelectedCfaDivisionDetails());
+                dispatch(updateSelectedCfaDivisionDetails([]));
                 dispatch(updateAllSelectedItem({}));
                 dispatch(clearShowDivisionIds());
                 onLeftPress?.();
