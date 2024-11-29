@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import "./companies.scss";
 import { ZO_SVGS } from "../../assets/svg";
+import { ZO_SYNC_PNGS } from "../../assets/png";
 
 export const Companies = () => {
     const [selectedCompanies, setSelectedCompanies] = useState<string[]>([]);
@@ -41,7 +42,7 @@ export const Companies = () => {
     return (
         <div className="companies">
             {/* Top Section */}
-            <div className="companies_top_sec">
+            <div className="companies_top_sec tally_header">
                 <div className="tally_logo">
                     <img src={ZO_SVGS.TallyLogo} alt="Tally Logo" />
                 </div>
@@ -53,6 +54,23 @@ export const Companies = () => {
                             </a>
                             <span className="pipeline">|</span>
                         </li>
+                        <li>
+                            <a href="/">
+                                <span className="onlineicon">
+                                    <img src={ZO_SVGS.Vector} alt="Online Icon" />
+                                </span>
+                                Online
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            <div className="companies_top_sec custom_header">
+                <div className="custom_logo">
+                    <img width={46} src={ZO_SYNC_PNGS.FolderLogo} alt="Custom Logo" /> <span>Custom Setup</span>
+                </div>
+                <div className="tallyconnect_online">
+                    <ul>
                         <li>
                             <a href="/">
                                 <span className="onlineicon">
