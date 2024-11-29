@@ -68,7 +68,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ setCurrScreen }) => {
               </a>
             </li>
             <li className="vouchers">
-              <a href="#">Vouchers</a>
+              <a>Vouchers</a>
             </li>
           </ul>
         </div>
