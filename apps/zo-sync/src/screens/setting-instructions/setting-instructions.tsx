@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import "./setting-instructions.scss";
 
-const SettingInstructions = () => {
+export const SettingInstructions = () => {
   const [ipAddress, setIpAddress] = useState<string>("http://localhost");
   const [port, setPort] = useState<string>("9000");
   const [syncFrequency, setSyncFrequency] = useState<string>("Every 15 Minutes");
@@ -77,5 +77,3 @@ const SettingInstructions = () => {
     </div>
   );
 };
-
-export default SettingInstructions;
