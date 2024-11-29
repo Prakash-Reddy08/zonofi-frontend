@@ -48,7 +48,7 @@ export const CustomerProductList: React.FC<CustomerProductListProps> = ({
         globalStyles.flexRowAlCenter,
         { backgroundColor: colors['lightTheme'].white },
       ]}
-      onPress={() => onItemPress(item)}
+      onPress={() => onItemPress?.(item)}
       disabled={isDisabled}
     >
       {requireCheckBox && (

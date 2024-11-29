@@ -298,6 +298,13 @@ import MediaCamera from './media_camera.svg';
 import MediaFile from './media_file.svg';
 import MediaVideo from './media_video.svg';
 import UploadImage from './upload-image.svg';
+import UnselectedCheck from './unselected_check.svg';
+import SelectedCheck from './selected_check.svg';
+import PackageDelivery from './package-delivery.svg';
+import SquareSelected from './square-selected.svg';
+import SquareUnselected from './square-unselected.svg';
+import VerifiedGreen from './verified_green.svg';
+import SelectedNeon from './selected-neon.svg';
 import UploadImagePlus from './add_image.svg';
 import DeleteM from './delete-m.svg';
 import ReplaceM from './replace-m.svg';
@@ -309,6 +316,13 @@ import SmallTick from './small-tick.svg';
 import ZoapsCoin from './zops-coin.svg';
 
 export const SVGS = {
+  SelectedNeon: SelectedNeon,
+  VerifiedGreen: VerifiedGreen,
+  SquareSelected: SquareSelected,
+  SquareUnselected: SquareUnselected,
+  PackageDelivery: PackageDelivery,
+  SelectedCheck: SelectedCheck,
+  UnselectedCheck: UnselectedCheck,
   ZoapsCoin: ZoapsCoin,
   SmallTick: SmallTick,
   Engaged: Engaged,

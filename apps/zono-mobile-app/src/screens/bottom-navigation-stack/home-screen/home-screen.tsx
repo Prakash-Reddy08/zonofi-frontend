@@ -1,3 +1,11 @@
+import React from 'react';
+import {
+  View,
+  StatusBar,
+  ScrollView,
+  RefreshControl,
+  TouchableOpacity,
+} from 'react-native';
 import {
   ConfigModule,
   getWorkspaceId,
@@ -5,27 +13,27 @@ import {
   useGetLoggedInUserType,
   useLazyGetConfigDetailsQuery,
 } from '@zonofi/seller-rtk-store';
-import { BottomNavigationStackNavProps } from '@zonofi/zono-app';
-import React from 'react';
-import { RefreshControl, ScrollView, StatusBar, View } from 'react-native';
 import {
+  Text,
   colors,
-  DateRangeInDate,
-  DateRangeInString,
-  globalStyles,
-  HomeModalGroup,
-  HomeModalGroupRef,
+  Strings,
   TopHeader,
-  useBackPressExitApp,
-  useGetHeaderText,
+  globalStyles,
   ZONOAPPROUTES,
+  HomeModalGroup,
+  DateRangeInDate,
+  useGetHeaderText,
+  HomeModalGroupRef,
+  DateRangeInString,
+  useBackPressExitApp,
 } from '@zonofi/zono-app';
-import { DrawerActions } from '@react-navigation/native';
-import { DistributorHome } from './distributor-home';
-import { registerTranslation, en } from 'react-native-paper-dates';
-import { SellerHome } from './seller-home';
-import { SalesHome } from './sales-home';
 import moment from 'moment';
+import { SalesHome } from './sales-home';
+import { SellerHome } from './seller-home';
+import { DistributorHome } from './distributor-home';
+import { DrawerActions } from '@react-navigation/native';
+import { registerTranslation, en } from 'react-native-paper-dates';
+import { BottomNavigationStackNavProps } from '../../../navigation';
 
 const INITIAL_DATERANGE: DateRangeInDate = {
   startDate: moment().subtract(7, 'days').toDate(),
@@ -70,7 +78,7 @@ export const HomeScreen: React.FC<
   }, []);
 
   const openClockInModal = () => ref.current?.showClockinModal();
-  
+
   React.useEffect(() => {
     fetchConfigDetails({
       workspaceId,
@@ -79,13 +87,18 @@ export const HomeScreen: React.FC<
     });
   }, []);
 
+  const onBeSellerPress = () => {
+    //@ts-ignore
+    navigation.navigate(ZONOAPPROUTES.BUYER_TO_SELLER_STACK, {
+      screen: ZONOAPPROUTES.BEGIN_CAMPAIGN__SCREEN,
+    });
+  };
+
   return (
     <View
       style={[
         globalStyles.flex1,
-        {
-          backgroundColor: colors['lightTheme'].homeScreen.backgroundColor,
-        },
+        { backgroundColor: colors['lightTheme'].homeScreen.backgroundColor },
       ]}
     >
       <StatusBar backgroundColor={colors['lightTheme'].homeScreen.header} />
@@ -95,6 +108,30 @@ export const HomeScreen: React.FC<
         onOpenMenuDrawer={onOpenMenuDrawer}
         onNavigateToFeeds={onNavigateToFeeds}
         onCalendarClick={!isBuyer && onOpenDatePicker}
+        // extraAction={
+        //   isBuyer && (
+        //     <TouchableOpacity
+        //       activeOpacity={0.7}
+        //       style={[
+        //         globalStyles.pH12,
+        //         globalStyles.pV8,
+        //         globalStyles.borderWidth1,
+        //         globalStyles.borderRd50,
+        //         { borderColor: colors['lightTheme'].black },
+        //       ]}
+        //       onPress={() => onBeSellerPress?.()}
+        //     >
+        //       <Text
+        //         style={[
+        //           globalStyles.ttHovesDemiBold14,
+        //           { color: colors['lightTheme'].black },
+        //         ]}
+        //       >
+        //         {Strings.BE_SELLER}
+        //       </Text>
+        //     </TouchableOpacity>
+        //   )
+        // }
       />
       <ScrollView
         showsVerticalScrollIndicator={false}

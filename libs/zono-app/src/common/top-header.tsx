@@ -1,7 +1,6 @@
 import {
   dispatch,
   getFiltersActive,
-  getSelectedPrincipalAccount,
   updateFiltersActive,
   updateTopHeaderHeight,
   useAppSelector,
@@ -103,7 +102,6 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
   truncateText = true,
   extraAction = false,
 }) => {
-  const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
   const showAppliedFilter = useAppSelector(getFiltersActive);
   const insets = useSafeAreaInsets();
   const onLayoutChange = (e: LayoutChangeEvent) => {
