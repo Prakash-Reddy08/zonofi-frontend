@@ -196,6 +196,7 @@
   "GROSS_INVD_VAL": "Gross Invoiced Value",
   "TAX": "Tax",
   "MOQ": "MOQ :",
+  "MOQ_3": "MOQ:",
   "VALID": "Valid:",
   "NET_ORD_VAL": "Net Order Value",
   "NET_INVD_VAL": "Net Invoiced Value",
@@ -782,6 +783,8 @@
   "CALL": "Call",
   "LEAVE_THREAD_WARNING": "You can’t leave the thread, since you are the thread admin.",
   "REPLACE_WITH": "Replace with",
+  "REPLACE": "Replace",
+  "MAKE_AS_MAIN_IMG": "Make as Main image",
   "DISCOUNT_INFO_LABEL_VALUE": "Please enter the discount value below.",
   "DISCOUNT_INFO_LABEL_PERCENT": "Please enter and apply the discount percentage below.",
   "ESTIMATE": "ESTIMATE",
@@ -1111,8 +1114,11 @@
   "RETURN_ON_INVEST": "Return on Investments (ROI)",
   "CAMPAIGN_BUDGET": "Campaign Budget",
   "TOTAL_RETURN": "Total Returns",
-  "PREVIEW_PRODUCT_DETAILS":"Preview Product Details",
-  "UPDATE_PRODUCT":"Update Product",
+  "PREVIEW_PRODUCT_DETAILS": "Preview Product Details",
+  "UPDATE_PRODUCT": "Update Product",
   "PRODUCT_INFO": "Product Info",
-  "PRODUCT_MEDIA": "Product Media"
+  "PRODUCT_MEDIA": "Product Media",
+  "PRODUCT_X_SUCCESS": "Product X successfully!",
+  "PRODUCT_X_FAIL": "Product failed to X!",
+  "IMAGE_X_SUCCESS": "Image X successfully"
 }

@@ -45,7 +45,7 @@
     "android:fc:prod": "nx run-android field-collection-native-app --variant=productiondebug",
     "android:fc:prod-release": "nx run-android field-collection-native-app --variant=productionrelease",
     "android:fc:prod-debug": "nx run-android field-collection-native-app --variant=productiondebug",
-    "postinstall": "patch-package && electron-builder install-app-deps && electron-builder install-app-deps",
+    "postinstall": "patch-package",
     "build-seller-web-app:qa": "npx env-cmd -f .env.seller.qa nx build seller-web-app",
     "build-commerce-web-app:qa": "npx env-cmd -f .env.seller.qa nx build commerce-web-app",
     "build-communication-web-app:qa": "npx env-cmd -f .env.seller.qa nx build communication-web-app",
@@ -130,6 +130,7 @@
     "publish-comms-web-app-pharma:prod": "nx run comms-web-app:compress-before-publish && node scripts/copy-files-to-s3.js prod comms pharmConnect",
     "analyze-web-app": "nx build web-app --configuration=production --stats-json && webpack-bundle-analyzer dist/apps/web-app/stats.json",
     "_comment13": "==========================================> ELECTRON COMMANDS ",
+    "start-zo-sync-ui:qa": "npx env-cmd -f config/web/.env.seller.zono-digital.qa nx serve zo-sync --configuration=developmnent",
     "start-zo-sync:qa": "npx env-cmd -f config/web/.env.seller.zono-digital.qa nx run-many --target=serve --projects=zo-sync,zo-sync-electron"
   },
   "private": true,

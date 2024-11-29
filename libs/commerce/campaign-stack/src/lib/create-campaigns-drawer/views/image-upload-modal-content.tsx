@@ -26,6 +26,7 @@ interface ImageUploadModalContentProps {
   setUploadedFileDetails: React.Dispatch<
     React.SetStateAction<File | undefined>
   >;
+  base64Uri: string
 }
 
 export const ImageUploadModalContent: React.FC<
@@ -38,6 +39,7 @@ export const ImageUploadModalContent: React.FC<
   cancelUpload,
   setOpenUploadModal,
   setUploadedFileDetails,
+  base64Uri
 }) => {
   const { theme } = useContext(ThemeContext);
   const cropperRef = useRef<HTMLDivElement>(null);
@@ -53,6 +55,7 @@ export const ImageUploadModalContent: React.FC<
   const translateXRef = useRef(0);
   const cropperWidth = 369;
   const cropperHeight = (9 / 16) * cropperWidth;
+
 
   React.useEffect(() => {
     if (imgRef.current && cropperRef.current && fileUploaded) {
@@ -132,7 +135,6 @@ export const ImageUploadModalContent: React.FC<
     getDocumentAsync({})
       .then((result: any) => {
         const file = result?.output[0].file;
-
         setFileData({
           uri: result?.output[0].uri as string,
           type: result?.output[0].file.type,
@@ -212,7 +214,7 @@ export const ImageUploadModalContent: React.FC<
             <>
               <TransformComponent>
                 <img
-                  src={fileData?.uri}
+                  src={base64Uri}
                   alt="Draggable Zoomable"
                   onMouseMove={handleMouseMove}
                   onMouseUp={handleMouseUp}

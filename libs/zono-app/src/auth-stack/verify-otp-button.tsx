@@ -56,7 +56,6 @@ export const VerifyOtpButton: React.FC<VerifyOtpButtonProps> = ({
   const [verifyOtp, verifyUserResponse] = useVerifyOTPMutation();
   const [fetchAllAssignedCustomer] = useLazyGetAllAssignedCustomersQuery();
   const [getUserPermissions] = useLazyGetUserPermissionsQuery();
-  const [fetchConfigDetails] = useLazyGetConfigDetailsQuery();
   const [fetchWorkspaces, workspaces] = useLazyGetWorkspaceQuery();
   const [fetchTeamInvite] = useLazyGetTeamInviteQuery();
   const [fetchPrincipalInvite] = useLazyGetPrincipalInviteQuery();
@@ -210,11 +209,6 @@ export const VerifyOtpButton: React.FC<VerifyOtpButtonProps> = ({
       if (!_.isEmpty(workspaces.data)) {
         const workspace = workspaces.data[0];
         const isSalesGuy = user.inviteUserType === InviteUserType.SALES;
-        fetchConfigDetails({
-          workspaceId: workspace.id,
-          module: ConfigModule.CATALOGUE,
-          rollback: false,
-        });
         if (isSalesGuy) {
           fetchAllAssignedCustomer({
             teamMemberId: user.inviteId,

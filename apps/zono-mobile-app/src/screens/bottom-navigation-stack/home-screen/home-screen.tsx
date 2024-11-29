@@ -7,6 +7,13 @@ import {
   TouchableOpacity,
 } from 'react-native';
 import {
+  ConfigModule,
+  getWorkspaceId,
+  useAppSelector,
+  useGetLoggedInUserType,
+  useLazyGetConfigDetailsQuery,
+} from '@zonofi/seller-rtk-store';
+import {
   Text,
   colors,
   Strings,
@@ -25,7 +32,6 @@ import { SalesHome } from './sales-home';
 import { SellerHome } from './seller-home';
 import { DistributorHome } from './distributor-home';
 import { DrawerActions } from '@react-navigation/native';
-import { useGetLoggedInUserType } from '@zonofi/seller-rtk-store';
 import { registerTranslation, en } from 'react-native-paper-dates';
 import { BottomNavigationStackNavProps } from '../../../navigation';
 
@@ -41,6 +47,8 @@ export const HomeScreen: React.FC<
   const { bottomInsets = 0 } = route?.params || {};
   const ref = React.useRef<HomeModalGroupRef>(null);
   const loggedInUserType = useGetLoggedInUserType();
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const [fetchConfigDetails] = useLazyGetConfigDetailsQuery();
   const isBuyer = loggedInUserType === 'distributor';
   const { headerText, subHeaderText } = useGetHeaderText();
   const [refreshing, setRefreshing] = React.useState(false);
@@ -71,14 +79,18 @@ export const HomeScreen: React.FC<
 
   const openClockInModal = () => ref.current?.showClockinModal();
 
+  React.useEffect(() => {
+    fetchConfigDetails({
+      workspaceId,
+      module: ConfigModule.CATALOGUE,
+      rollback: false,
+    });
+  }, []);
+
   const onBeSellerPress = () => {
     //@ts-ignore
     navigation.navigate(ZONOAPPROUTES.BUYER_TO_SELLER_STACK, {
-      screen: ZONOAPPROUTES.CREATE_CAMPAIGN__SCREEN,
-      params: {
-        isNewCampaign: true,
-      },
-      // screen: ZONOAPPROUTES.BEGIN_CAMPAIGN__SCREEN,
+      screen: ZONOAPPROUTES.BEGIN_CAMPAIGN__SCREEN,
     });
   };
 
@@ -86,9 +98,7 @@ export const HomeScreen: React.FC<
     <View
       style={[
         globalStyles.flex1,
-        {
-          backgroundColor: colors['lightTheme'].homeScreen.backgroundColor,
-        },
+        { backgroundColor: colors['lightTheme'].homeScreen.backgroundColor },
       ]}
     >
       <StatusBar backgroundColor={colors['lightTheme'].homeScreen.header} />
@@ -98,32 +108,30 @@ export const HomeScreen: React.FC<
         onOpenMenuDrawer={onOpenMenuDrawer}
         onNavigateToFeeds={onNavigateToFeeds}
         onCalendarClick={!isBuyer && onOpenDatePicker}
-        extraAction={
-          isBuyer ? (
-            <TouchableOpacity
-              activeOpacity={0.7}
-              style={[
-                globalStyles.pH12,
-                globalStyles.pV8,
-                globalStyles.borderWidth1,
-                globalStyles.borderRd50,
-                { borderColor: colors['lightTheme'].black },
-              ]}
-              onPress={() => onBeSellerPress?.()}
-            >
-              <Text
-                style={[
-                  globalStyles.ttHovesDemiBold14,
-                  { color: colors['lightTheme'].black },
-                ]}
-              >
-                {Strings.BE_SELLER}
-              </Text>
-            </TouchableOpacity>
-          ) : (
-            <></>
-          )
-        }
+        // extraAction={
+        //   isBuyer && (
+        //     <TouchableOpacity
+        //       activeOpacity={0.7}
+        //       style={[
+        //         globalStyles.pH12,
+        //         globalStyles.pV8,
+        //         globalStyles.borderWidth1,
+        //         globalStyles.borderRd50,
+        //         { borderColor: colors['lightTheme'].black },
+        //       ]}
+        //       onPress={() => onBeSellerPress?.()}
+        //     >
+        //       <Text
+        //         style={[
+        //           globalStyles.ttHovesDemiBold14,
+        //           { color: colors['lightTheme'].black },
+        //         ]}
+        //       >
+        //         {Strings.BE_SELLER}
+        //       </Text>
+        //     </TouchableOpacity>
+        //   )
+        // }
       />
       <ScrollView
         showsVerticalScrollIndicator={false}

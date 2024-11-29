@@ -469,6 +469,7 @@ export const globalStyles = StyleSheet.create({
   mL12: { marginLeft: 12 },
   mL14: { marginLeft: 14 },
   mL16: { marginLeft: 16 },
+  mL32: { marginLeft: 32 },
   mL2: { marginLeft: 2 },
   mL40: {
     marginLeft: 40,
@@ -995,6 +996,10 @@ export const globalStyles = StyleSheet.create({
   borderRd40: {
     borderRadius: 40,
   },
+  borderRdLeft6: {
+    borderTopLeftRadius: 6,
+    borderBottomLeftRadius: 6,
+  },
   borderRdLeft8: {
     borderTopLeftRadius: 8,
     borderBottomLeftRadius: 8,
@@ -1002,6 +1007,10 @@ export const globalStyles = StyleSheet.create({
   borderRdRight8: {
     borderTopRightRadius: 8,
     borderBottomRightRadius: 8,
+  },
+  borderRdRight6: {
+    borderTopRightRadius: 6,
+    borderBottomRightRadius: 6,
   },
   borderRdTop12: {
     borderTopLeftRadius: 12,

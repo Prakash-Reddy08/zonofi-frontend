@@ -1,5 +1,6 @@
-import { getBackgroundColor } from '@zonofi/chats-common';
 import {
+  ACTUAL_HEIGHT,
+  ACTUAL_WIDTH,
   CFAWithMOQ,
   colors,
   globalStyles,
@@ -10,11 +11,14 @@ import {
 } from '@zonofi/zono-app';
 import React from 'react';
 import { View } from 'react-native';
+import LinearGradient from 'react-native-linear-gradient';
 import { Divider } from 'react-native-paper';
-
-interface Props {}
-
-export const CfaPreviewSection: React.FC<Props> = () => {
+import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
+const ShimmerView = createShimmerPlaceholder(LinearGradient);
+interface Props {
+  isShowLoader: boolean;
+}
+export const CfaPreviewSection: React.FC<Props> = ({ isShowLoader }) => {
   const { selectedCfaWithMOQ } = useAddProductContext();
 
   return (
@@ -41,22 +45,34 @@ export const CfaPreviewSection: React.FC<Props> = () => {
           },
         ]}
       >
-        {selectedCfaWithMOQ.map((item, index) => (
-          <React.Fragment key={index}>
-            <CfaWithMOQCard key={index} item={item} />
-            {index + 1 !== selectedCfaWithMOQ.length && (
-              <Divider key={index} style={globalStyles.divider} />
-            )}
-          </React.Fragment>
-        ))}
+        {isShowLoader
+          ? Array(3)
+              .fill(0)
+              .map((_, index) => (
+                <React.Fragment key={index}>
+                  <CfaWithMOQCard key={index} isShowLoader={true} />
+                  {index + 1 !== 3 && (
+                    <Divider key={index} style={globalStyles.divider} />
+                  )}
+                </React.Fragment>
+              ))
+          : selectedCfaWithMOQ.map((item, index) => (
+              <React.Fragment key={index}>
+                <CfaWithMOQCard key={index} item={item} />
+                {index + 1 !== selectedCfaWithMOQ.length && (
+                  <Divider key={index} style={globalStyles.divider} />
+                )}
+              </React.Fragment>
+            ))}
       </View>
     </View>
   );
 };
 
 const CfaWithMOQCard: React.FC<{
-  item: CFAWithMOQ;
-}> = ({ item }) => {
+  item?: CFAWithMOQ;
+  isShowLoader?: boolean;
+}> = ({ item, isShowLoader = false }) => {
   return (
     <View
       style={[
@@ -69,41 +85,55 @@ const CfaWithMOQCard: React.FC<{
     >
       <View style={[globalStyles.flexRowAlCenter]}>
         <SVGS.CFASLocation />
-        <Text
-          style={[
-            globalStyles.pH16,
-            globalStyles.ttHovesMedium16,
-            {
-              color: colors['lightTheme'].primaryTextBlack,
-            },
-          ]}
+        <ShimmerView
+          shimmerStyle={[globalStyles.mL16]}
+          height={ACTUAL_HEIGHT * 0.02}
+          width={ACTUAL_WIDTH * 0.4}
+          visible={!isShowLoader}
         >
-          {item?.name}
-        </Text>
+          <Text
+            style={[
+              globalStyles.pH16,
+              globalStyles.ttHovesMedium16,
+              {
+                color: colors['lightTheme'].primaryTextBlack,
+              },
+            ]}
+          >
+            {item?.name}
+          </Text>
+        </ShimmerView>
       </View>
-      <View
-        style={[
-          globalStyles.pH32,
-          globalStyles.flexWrap,
-          globalStyles.flexRow,
-          globalStyles.gap4,
-        ]}
+      <ShimmerView
+        shimmerStyle={[globalStyles.mL32]}
+        height={ACTUAL_HEIGHT * 0.02}
+        width={ACTUAL_WIDTH * 0.2}
+        visible={!isShowLoader}
       >
-        <Text
+        <View
           style={[
-            globalStyles.borderRd6,
-            globalStyles.pH8,
-            globalStyles.pV6,
-            globalStyles.ttHovesDemiBold10,
-            {
-              backgroundColor: colors['lightTheme'].cloudedPearl,
-              color: colors['lightTheme'].primaryTextBlack,
-            },
+            globalStyles.pH32,
+            globalStyles.flexWrap,
+            globalStyles.flexRow,
+            globalStyles.gap4,
           ]}
         >
-          {`MOQ: ${item?.moq}`}
-        </Text>
-      </View>
+          <Text
+            style={[
+              globalStyles.borderRd6,
+              globalStyles.pH8,
+              globalStyles.pV6,
+              globalStyles.ttHovesDemiBold10,
+              {
+                backgroundColor: colors['lightTheme'].cloudedPearl,
+                color: colors['lightTheme'].primaryTextBlack,
+              },
+            ]}
+          >
+            {`MOQ: ${item?.moq}`}
+          </Text>
+        </View>
+      </ShimmerView>
     </View>
   );
 };

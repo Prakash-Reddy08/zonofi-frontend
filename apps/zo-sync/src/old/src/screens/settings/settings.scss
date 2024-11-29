@@ -1,0 +1,187 @@
+.settings {
+  padding: 24px 0;
+  margin: 0;
+  .setting_top_sec {
+    padding: 0px 24px 24px;
+    margin: 0 0 40px;
+    border-bottom: 1px solid #d9d9d9;
+
+    h2 {
+      margin: 0;
+      padding: 0;
+      font-size: 20px;
+      color: #000;
+      font-weight: 600;
+      line-height: 28px;
+    }
+    p {
+      padding: 0;
+      margin: 0;
+      color: #8c8c8c;
+      font-size: 16px;
+      font-weight: 400;
+      line-height: 22px;
+    }
+  }
+  form {
+    width: 100%;
+    max-width: 498px;
+    padding: 0 24px;
+
+    .form-group {
+      margin: 0 0 16px;
+      padding: 0;
+      display: flex;
+      align-items: center;
+
+      label {
+        font-size: 16px;
+        color: #000;
+        font-weight: 400;
+        line-height: 22px;
+        padding: 0;
+        margin: 0;
+        min-width: 138px;
+      }
+
+      input {
+        width: 100%;
+        padding: 10px 12px;
+        font-size: 16px;
+        border: 1px solid #d9d9d9;
+        border-radius: 6px;
+        box-sizing: border-box;
+        color: #8c8c8c;
+        line-height: 22px;
+        background: #fff;
+      }
+      input:focus {
+        outline: none;
+      }
+    }
+    .form-group.arrow {
+      position: relative;
+      select {
+        width: 100%;
+        appearance: none;
+        -webkit-appearance: none;
+        -moz-appearance: none;
+        border: 1px solid #d9d9d9;
+        border-radius: 6px;
+        margin: 0;
+        padding: 10px 12px;
+        box-sizing: border-box;
+        color: #8c8c8c;
+        font-size: 16px;
+        line-height: 22px;
+        background-image: none;
+        background: #fff;
+        position: relative;
+        cursor: pointer;
+      }
+      select:disabled {
+        background-color: #f0f0f0;
+        color: #a8a8a8;
+        cursor: not-allowed;
+        border: 1px solid #dcdcdc;
+        opacity: 0.8;
+      }
+    }
+    .form-group.arrow::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      right: 10px;
+      transform: translateY(-50%);
+      pointer-events: none;
+      background-image: url(../../assets/images/arrow_down.svg);
+      width: 20px;
+      height: 20px;
+    }
+
+    .radio-group {
+      display: flex;
+      gap: 16px;
+
+      label {
+        background: #fff;
+        padding: 8px 12px;
+        display: flex;
+        align-items: center;
+        margin: 0;
+        border-radius: 4px;
+        font-size: 14px;
+        gap: 12px;
+        color: #454545;
+        font-weight: 600;
+        line-height: 20px;
+        border: 1px solid #d9d9d9;
+      }
+      .select {
+        background: #2abb7f;
+        border: 1px solid #2abb7f;
+        color: #fff;
+      }
+      input {
+        margin: 0;
+        padding: 0;
+        width: auto;
+      }
+      .custom-radio {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        cursor: pointer;
+
+        input[type="radio"] {
+          position: absolute;
+          opacity: 0;
+          cursor: pointer;
+        }
+        .radio-icon {
+          width: 20px;
+          height: 20px;
+          background: url(../../../public/settings/RadioandCheckbox.svg);
+          display: inline-block;
+          transition: 0.3s;
+        }
+      }
+      .select {
+        .radio-icon {
+          background: url(../../../public/settings/tick_done_check.svg);
+        }
+      }
+    }
+
+    .save-btn {
+      width: 100%;
+      padding: 12px 16px;
+      font-size: 14px;
+      background-color: #32a7e8;
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      max-width: 160px;
+      height: 44px;
+      margin: 60px 0 0;
+      line-height: 20px;
+      font-weight: 600;
+      display: flex;
+      gap: 8px;
+      box-sizing: border-box;
+
+      &:hover {
+        background-color: #32a7e8;
+      }
+      .save-btn:disabled {
+        background-color: #f0f0f0;
+        color: #a8a8a8;
+        cursor: not-allowed;
+        border: 1px solid #dcdcdc;
+        opacity: 0.8;
+      }
+    }
+  }
+}

@@ -66,7 +66,7 @@ interface FormContextType {
   setCfaWithMOQ: Dispatch<SetStateAction<CFAWithMOQ[]>>;
   setSelectedCfaWithMOQ: Dispatch<SetStateAction<CFAWithMOQ[]>>;
   resetFormData: () => void;
-  onPushScreen: (screen: AddProductScreenEnum) => void;
+  onPushScreen: (screen: AddProductScreenEnum, isUpdateStack?: boolean) => void;
   onPopScreen: () => void;
 
   /* product detail */
@@ -114,7 +114,7 @@ const initialFormData = {
   setIsLoading: () => {},
   resetFormData: () => {},
   onPopScreen: () => {},
-  onPushScreen: (screen: AddProductScreenEnum) => {},
+  onPushScreen: (screen: AddProductScreenEnum, isUpdateStack?: boolean) => {},
 
   /* product detail */
   isProductDetailLoading: true,
@@ -162,9 +162,11 @@ const AddProductProvider = ({ children }: AddProductProviderProps) => {
 
   // handler
   const onPushScreen = React.useCallback(
-    (screen: AddProductScreenEnum) => {
+    (screen: AddProductScreenEnum, isUpdateStack: boolean = true) => {
       if (currentScreen !== screen) {
-        setNavigationStack((prev) => [...prev, currentScreen]);
+        if (isUpdateStack) {
+          setNavigationStack((prev) => [...prev, currentScreen]);
+        }
         setCurrentScreen(screen);
       }
     },
