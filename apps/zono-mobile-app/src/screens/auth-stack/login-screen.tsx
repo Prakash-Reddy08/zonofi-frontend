@@ -30,11 +30,7 @@ export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = ({
         backgroundColor={colors['lightTheme'].header}
         barStyle="dark-content"
       />
-      <LoginScreenView
-        navigation={navigation}
-        route={route}
-        errorRef={errorRef}
-      />
+      <LoginScreenView errorRef={errorRef} />
     </LinearGradient>
   );
 };

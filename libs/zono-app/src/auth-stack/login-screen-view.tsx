@@ -23,8 +23,10 @@ import {
   emailOrMobileValidate,
   ERROR_MESSAGES,
 } from '@zonofi/common';
+import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
+import { AuthStackParamList } from '../navigation';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
-const MASK_NUM = '9999999999';
 const MAX_LEN = 10;
 
 const errorInitialState = {
@@ -34,10 +36,6 @@ const errorInitialState = {
 };
 
 interface LoginScreenViewProps {
-  navigation: any;
-  route?: any;
-  inviteNumberVerificationRequired?: boolean;
-  mfaActivationRequired?: boolean;
   onOtpSuccessCustomNavigation?: (
     isMobile: boolean,
     mfaStatus: boolean
@@ -46,13 +44,14 @@ interface LoginScreenViewProps {
 }
 
 export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
-  navigation,
-  route,
-  inviteNumberVerificationRequired = false,
-  mfaActivationRequired = false,
   onOtpSuccessCustomNavigation,
   errorRef,
 }) => {
+  const navigation =
+    useNavigation<
+      NativeStackNavigationProp<AuthStackParamList, 'LoginScreen'>
+    >();
+  const route = useRoute<RouteProp<AuthStackParamList, 'LoginScreen'>>();
   const [inputIsMobileNumber, setInputIsMobileNumber] = React.useState(false);
   const [error, setError] = React.useState<AuthErrorState>(errorInitialState);
   const [isValid, setIsValid] = React.useState(false);
@@ -78,7 +77,7 @@ export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
     notAvailableChannel?: 'email' | 'mobile'
   ) => {
     if (otpResponse?.sendOtp) {
-      const inputValue = inputRef.current.getTextValue();
+      const inputValue = inputRef?.current?.getTextValue();
       const isMobile = inputIsMobileNumber;
       const mfaStatus = response?.data?.mfaStatus;
 
@@ -119,14 +118,14 @@ export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
           onSendOtpSuccess(email);
         }
       } else {
-        const sendOtpMobile = channel.isPhoneAvailable && mobile?.sendOtp;
-        const sendOtpEmail = channel.isEmailAvailable && email?.sendOtp;
+        const sendOtpMobile = channel?.isPhoneAvailable && mobile?.sendOtp;
+        const sendOtpEmail = channel?.isEmailAvailable && email?.sendOtp;
 
         if (sendOtpMobile && sendOtpEmail) {
           onSendOtpSuccess(inputIsMobileNumber ? mobile : email);
-        } else if (!channel.isEmailAvailable) {
+        } else if (!channel?.isEmailAvailable) {
           onSendOtpSuccess(mobile, 'email');
-        } else if (!channel.isPhoneAvailable) {
+        } else if (!channel?.isPhoneAvailable) {
           onSendOtpSuccess(email, 'mobile');
         } else {
           const res = inputIsMobileNumber ? mobile : email;
@@ -230,7 +229,11 @@ export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
       keyboardShouldPersistTaps={'handled'}
     >
       <View style={[globalStyles.alignSelfFlexStart, globalStyles.mT80]}>
-        <SVGS.LogoWithName height={70} width={110} />
+        <SVGS.LogoWithName
+          // @ts-ignore
+          height={70}
+          width={110}
+        />
       </View>
       <View style={[globalStyles.alignSelfFlexStart, globalStyles.mB80]}>
         <Text
