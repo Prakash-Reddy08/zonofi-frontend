@@ -121,7 +121,7 @@ export const RecentPaymentsReport: React.FC<RecentPaymentsReport> = ({
                 margin: 1,
               }}
             >
-              {item?.customername}
+              {item?.customerName}
             </span>
           </div>
         ),
