@@ -140,7 +140,7 @@ export const DashboardAppliedFilters: React.FC<
                     const newOptions = options?.filter(
                       (y) => y?.id !== option?.id
                     );
-                    console.log(newOptions, 'returns the NewOptions');
+
                     updateDashboardFiltersApi({
                       data: {
                         name: segmentAnalysis,

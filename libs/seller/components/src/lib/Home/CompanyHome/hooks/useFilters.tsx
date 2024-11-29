@@ -90,7 +90,6 @@ export const useFilters = ({ filterType }: filtersHookProps) => {
     data,
     clearFilter,
   }: dashBoardFilterProps) => {
-    console.log(data,"return the data ")
     const isIncluded = appliedFiltersData?.some((x) => x?.name === data?.name);
     let allData: DashboardAppliedFilter[] = [];
     if (isIncluded) {
