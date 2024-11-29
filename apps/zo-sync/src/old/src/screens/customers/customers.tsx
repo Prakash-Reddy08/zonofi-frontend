@@ -51,7 +51,7 @@ export const Customers = () => {
             <div className="customer_list_sec">
                 <div className="heading">
                     <div className="left">
-
+                        {/* <h2>Customers</h2> */}
                         <p>{customers.length} customers found</p>
                     </div>
                     <div className="right">

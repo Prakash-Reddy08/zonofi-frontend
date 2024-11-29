@@ -92,7 +92,9 @@
     "redux-thunk": "*",
     "redux": "*",
     "freerasp-react-native": "*",
+    "react-native-contacts": "*",
     "prop-types": "*",
+    "react-native-color-matrix-image-filters": "*",
     "@react-native-camera-roll/camera-roll": "*"
   }
 }

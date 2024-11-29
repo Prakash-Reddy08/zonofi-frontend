@@ -248,9 +248,7 @@ export const AnimatedTextInput = forwardRef(
             <Text
               style={[
                 globalStyles.ttHovesRegular14,
-                {
-                  color: colors['lightTheme'].textPrimaryGrey,
-                },
+                { color: colors['lightTheme'].textPrimaryGrey },
               ]}
             >{`${text.length}/${maxLength}`}</Text>
           )}

@@ -1,0 +1,276 @@
+import React, { useEffect, useRef } from 'react';
+import { ColorValue, ScrollView, TouchableOpacity, View } from 'react-native';
+import { SVGS } from '../assets';
+import { ACTUAL_WIDTH } from '../constants';
+import { getFormattedName } from '../helpers';
+import { titleTruncate } from '@zonofi/common';
+import { colors, globalStyles } from '../styles';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { AnimatedSearchBar, Divider, Text, Toast } from '../common';
+
+interface HeaderWithStepsProps {
+  onCrossPress?: (() => void) | false;
+  headerText: string;
+  truncateText?: boolean;
+  subHeaderText?: string;
+  subHeaderTextWidth?: number;
+  currentStep: number;
+  stepsBackgroundColor?: ColorValue;
+  isUpcomingBackgroundColor?: ColorValue;
+  searchPlaceHolder?: string;
+  showSearchBar?: boolean;
+  autoFocus?: boolean;
+
+  onGoBack?: (() => void) | false;
+  onSearchClick?: (() => void) | false;
+  onRemoveSearch?: (() => void) | false;
+  onPlusIconPress?: (() => void) | false;
+}
+
+const steps = [
+  { id: 1, label: 'Seller Account' },
+  { id: 2, label: 'Add Customers' },
+  { id: 3, label: 'Campaign' },
+  { id: 4, label: 'Add Products' },
+  { id: 5, label: 'Review' },
+];
+
+export const HeaderWithSteps: React.FC<HeaderWithStepsProps> = ({
+  headerText = '',
+  currentStep = 1,
+  truncateText = true,
+  subHeaderText = '',
+  subHeaderTextWidth,
+  stepsBackgroundColor = colors['lightTheme'].white,
+  isUpcomingBackgroundColor = colors['lightTheme'].white,
+  searchPlaceHolder = '',
+  showSearchBar = false,
+  autoFocus = false,
+
+  onGoBack,
+  onCrossPress,
+  onRemoveSearch,
+  onSearchClick,
+  onPlusIconPress,
+}) => {
+  const insets = useSafeAreaInsets();
+  const scrollViewRef = useRef<ScrollView>(null);
+
+  useEffect(() => {
+    if (currentStep >= 4) {
+      scrollViewRef.current?.scrollToEnd({ animated: true });
+    }
+  }, [currentStep]);
+
+  return (
+    <View
+      style={{
+        paddingTop: insets.top,
+        backgroundColor: colors['lightTheme'].white,
+      }}
+    >
+      <View
+        style={[
+          globalStyles.flexRowAlCenterJcSpaceBetn,
+          globalStyles.pH12,
+          !!subHeaderText ? globalStyles.pV18 : globalStyles.pV22,
+        ]}
+      >
+        <View style={[globalStyles.flexRowAlCenter, globalStyles.gap12]}>
+          {onGoBack && (
+            <TouchableOpacity
+              activeOpacity={0.7}
+              onPress={() => {
+                onGoBack?.();
+              }}
+              hitSlop={globalStyles.hitSlopStyle}
+            >
+              <SVGS.BackIcon />
+            </TouchableOpacity>
+          )}
+          {onCrossPress && (
+            <TouchableOpacity
+              activeOpacity={0.7}
+              onPress={() => {
+                onCrossPress?.();
+              }}
+              hitSlop={globalStyles.hitSlopStyle}
+            >
+              <SVGS.CrossBlack />
+            </TouchableOpacity>
+          )}
+        </View>
+        <View
+          style={[
+            globalStyles.flex1,
+            globalStyles.mL14,
+            { alignItems: 'flex-start' },
+          ]}
+        >
+          <Text
+            style={[
+              globalStyles.ttHovesDemiBold16,
+              { color: colors['lightTheme'].textPrimary },
+            ]}
+          >
+            {truncateText
+              ? titleTruncate(getFormattedName(String(headerText)), 18)
+              : headerText}
+          </Text>
+          {!!subHeaderText && (
+            <Text
+              style={[
+                globalStyles.ttHovesMedium12,
+                {
+                  color: colors['lightTheme'].textSecondary,
+                  maxWidth: subHeaderTextWidth || ACTUAL_WIDTH * 0.5,
+                },
+              ]}
+            >
+              {subHeaderText}
+            </Text>
+          )}
+        </View>
+
+        <View style={[globalStyles.flexRowAlCenter, globalStyles.gap16]}>
+          {onSearchClick && (
+            <TouchableOpacity
+              activeOpacity={0.7}
+              onPress={() => onSearchClick?.()}
+            >
+              <SVGS.SearchIconBold />
+            </TouchableOpacity>
+          )}
+          {onRemoveSearch && (
+            <TouchableOpacity
+              activeOpacity={0.7}
+              onPress={() => {
+                onRemoveSearch?.();
+              }}
+              hitSlop={globalStyles.hitSlopStyle}
+            >
+              <SVGS.CrossBlack />
+            </TouchableOpacity>
+          )}
+          {onPlusIconPress && (
+            <TouchableOpacity
+              activeOpacity={0.7}
+              onPress={() => onPlusIconPress?.()}
+            >
+              <SVGS.PlusIconBlack />
+            </TouchableOpacity>
+          )}
+        </View>
+      </View>
+      {showSearchBar && (
+        <View style={[globalStyles.mTMinus16]}>
+          <AnimatedSearchBar
+            placeholder={searchPlaceHolder}
+            hideCancel
+            showSearchIcon
+            iconColor={colors['lightTheme'].secondaryBlack}
+            placeholderTextColor={colors['lightTheme'].textSecondary}
+            placeHolderStyle={[
+              globalStyles.ttHovesRegular16,
+              globalStyles.pH10,
+              globalStyles.height40,
+              globalStyles.pV0,
+            ]}
+            ICON_SIZE={16}
+            autoFocus={autoFocus}
+          />
+        </View>
+      )}
+
+      <Divider
+        style={[{ backgroundColor: colors['lightTheme'].grey50Opacity }]}
+      />
+      <ScrollView
+        ref={scrollViewRef}
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={[
+          globalStyles.pV8,
+          globalStyles.pH16,
+          { backgroundColor: stepsBackgroundColor },
+        ]}
+      >
+        {steps.map((item) => {
+          const isCurrent = item.id === currentStep;
+          const isPassed = item.id < currentStep;
+          const isUpcoming = item.id > currentStep;
+
+          return (
+            <View key={item.id}>
+              <View>
+                <View
+                  style={[
+                    globalStyles.alCentJcCenter,
+                    globalStyles.borderWidth1,
+                    globalStyles.borderRd100,
+                    globalStyles.WH20,
+                    isCurrent && {
+                      backgroundColor: colors['lightTheme'].black,
+                      borderColor: colors['lightTheme'].black,
+                    },
+                    isUpcoming && {
+                      backgroundColor: isUpcomingBackgroundColor,
+                      borderStyle: 'dashed',
+                      borderColor: colors['lightTheme'].ashGray,
+                    },
+                    isPassed && {
+                      backgroundColor: colors['lightTheme'].limeGreen,
+                      borderColor: colors['lightTheme'].limeGreen,
+                    },
+                  ]}
+                >
+                  <Text
+                    style={[
+                      globalStyles.ttHovesMedium10,
+                      { color: colors['lightTheme'].black },
+                      isCurrent && { color: colors['lightTheme'].white },
+                      isPassed && { color: colors['lightTheme'].white },
+                    ]}
+                  >
+                    {item.id}
+                  </Text>
+                </View>
+                {item.id < steps.length && (
+                  <View
+                    style={[
+                      globalStyles.borderRd8,
+                      globalStyles.mL24,
+                      globalStyles.mTMinus10,
+                      globalStyles.mR4,
+                      globalStyles.width72,
+                      globalStyles.height2,
+                      { backgroundColor: colors['lightTheme'].ashGray },
+                      isPassed && {
+                        backgroundColor: colors['lightTheme'].limeGreen,
+                      },
+                    ]}
+                  />
+                )}
+              </View>
+              <Text
+                style={[
+                  globalStyles.ttHovesMedium10,
+                  item.id < 5 && globalStyles.mT10,
+                  { color: colors['lightTheme'].dimGray },
+                  isPassed && { color: colors['lightTheme'].limeGreen },
+                  isCurrent && { color: colors['lightTheme'].black },
+                ]}
+              >
+                {item.label}
+              </Text>
+            </View>
+          );
+        })}
+      </ScrollView>
+      <Toast />
+      <Divider
+        style={[{ backgroundColor: colors['lightTheme'].grey50Opacity }]}
+      />
+    </View>
+  );
+};

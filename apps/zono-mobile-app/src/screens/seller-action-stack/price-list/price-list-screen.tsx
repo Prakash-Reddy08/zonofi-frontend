@@ -9,10 +9,10 @@ import {
   globalStyles,
   Text,
   CustomerProductList,
-  CustomButton,
   usePriceList,
   PriceListConfigModal,
   MODAL_TYPES,
+  NextActionButton,
 } from '@zonofi/zono-app';
 import {
   PriceListMobileState,
@@ -166,8 +166,8 @@ export const PriceListScreen: React.FC<
         />
       </KeyboardAwareScrollView>
 
-      <CustomButton
-        countText={`${
+      <NextActionButton
+        leftText={`${
           newPricesListData.length > 9
             ? newPricesListData.length
             : `0${newPricesListData.length}`
@@ -176,8 +176,8 @@ export const PriceListScreen: React.FC<
             ? priceListData.length
             : `0${priceListData.length}`
         } ${Strings.MODIFIED}`}
-        titleText={Strings.NEXT}
-        onButtonPress={
+        rightActionText={Strings.NEXT}
+        onNextActionPress={
           channel?.isLockedCustomer ? showLockedCustomerMsg : onNextPress
         }
         showLoader={false}

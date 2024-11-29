@@ -3,6 +3,7 @@ import ZotokLogo from './zotok-logo.json';
 import SuccessTickCircle from './success_tick_circle.json';
 import ErrorCircle from './error_circle.json';
 import LoadingCircle from './loading.json';
+import CampaignStatus from './campaign-status.json';
 
 export const LOTTIE = {
   SuccessTick: SuccessTick,
@@ -10,4 +11,5 @@ export const LOTTIE = {
   SuccessTickCircle,
   ErrorCircle,
   LoadingCircle,
+  CampaignStatus,
 };
