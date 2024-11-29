@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import axios from "axios"; // Import axios
 import "./settings.scss";
 
-const Settings = () => {
+export const Settings = () => {
     const [syncFrequency, setSyncFrequency] = useState<string>("Every 15 Minutes");
     const [syncType, setSyncType] = useState<string>("Automatic Sync");
     const isSaved = false;
@@ -121,5 +121,3 @@ const Settings = () => {
         </div>
     );
 };
-
-export default Settings;

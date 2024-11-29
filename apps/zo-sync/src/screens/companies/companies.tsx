@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import "./companies.scss";
 
-const Companies = () => {
+export const Companies = () => {
     const [selectedCompanies, setSelectedCompanies] = useState<string[]>([]);
     const [isSelectAll, setIsSelectAll] = useState(false);
 
@@ -122,5 +122,3 @@ const Companies = () => {
         </div>
     );
 };
-
-export default Companies;

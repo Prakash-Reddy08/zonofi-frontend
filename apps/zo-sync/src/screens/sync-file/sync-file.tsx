@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import "./syncfile.scss";
+import "./sync-file.scss";
 
 export const Syncfiles = () => {
   const [selectedOption, setSelectedOption] = useState<string>("tallySyncSetup");
