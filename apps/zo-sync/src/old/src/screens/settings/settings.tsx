@@ -1,17 +1,59 @@
 import React, { useState } from "react";
+import axios from "axios"; // Import axios
 import "./settings.scss";
 
 const Settings = () => {
-    const [ipAddress, setIpAddress] = useState<string>("http://localhost");
-    const [port, setPort] = useState<string>("9000");
     const [syncFrequency, setSyncFrequency] = useState<string>("Every 15 Minutes");
     const [syncType, setSyncType] = useState<string>("Automatic Sync");
-    const [isSaved, setIsSaved] = useState<boolean>(false);
 
-    const handleSubmit = (e: React.FormEvent) => {
+    const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        setIsSaved(true);
-        // alert('Your changes updated...');
+
+        // Define your payload
+        const voucherPayload = `
+            <ENVELOPE>
+                <HEADER>
+                    <VERSION>1</VERSION>
+                    <TALLYREQUEST>EXPORT</TALLYREQUEST>
+                    <TYPE>COLLECTION</TYPE>
+                    <ID>CUSTOMVOUCHERDATA</ID>
+                </HEADER>
+                <BODY>
+                    <DESC>
+                        <TDL>
+                            <TDLMESSAGE>
+                                <COLLECTION ISMODIFY="No" ISFIXED="No" ISINITIALIZE="No" ISOPTION="No" ISINTERNAL="No" NAME="CUSTOMVOUCHERDATA">
+                                    <TYPE>VOUCHER</TYPE>
+                                    <FETCH>VOUCHERNUMBER,DATE,ISCANCELLED,PARTYNAME,PARTYLEDGERNAME,PARTYGSTIN,CONSIGNEEGSTIN,LEDGERENTRIES.LIST,ALLLEDGERENTRIES,AMOUNT,VCHSTATUSDATE,EFFECTIVEDATE,ALTERID,MASTERID,VOUCHERKEY,VOUCHERRETAINKEY,GUID,BASICSHIPDOCUMENTNO,BASICFINALDESTINATION,BASICSHIPVESSELNO,EICHECKPOST,BILLOFLADINGNO,BILLOFLADINGDATE,BILLOFLADINGDATE,BASICSHIPPEDBY,IRN,IRNACKDATE,GSTREGISTRATION,VOUCHERTYPENAME,CMPGSTREGISTRATIONTYPE,CMPGSTSTATE,NUMBERINGSTYLE,VCHSTATUSTAXUNIT,GSTNATUREOFRETURN</FETCH>
+                                    <FILTER>Masterfilter</FILTER>
+                                </COLLECTION>
+                                <SYSTEM TYPE="Formulae" NAME="Masterfilter">$ALTERID > 1346</SYSTEM>
+                            </TDLMESSAGE>
+                        </TDL>
+                    </DESC>
+                </BODY>
+            </ENVELOPE>
+        `;
+
+        // API URL is hardcoded to localhost:9000
+        const apiUrl = "http://localhost:9000";
+
+        try {
+            // Make the API call
+            const response = await axios.post(apiUrl, voucherPayload, {
+                headers: {
+                    "Content-Type": "application/xml", // Set the correct content type
+                },
+            });
+
+            // Handle the response
+            console.log("API response:", response.data);
+
+            // You can set state based on the response or perform further actions
+        } catch (error) {
+            console.error("Error making API call:", error);
+            // Handle error here (e.g., show a notification)
+        }
     };
 
     return (
@@ -21,27 +63,6 @@ const Settings = () => {
                 <p>Setup host & port, sync frequency, which kind of vouchers to sync</p>
             </div>
             <form onSubmit={handleSubmit}>
-                <div className="form-group">
-                    <label htmlFor="ipAddress">IP Address:</label>
-                    <input
-                        type="text"
-                        id="ipAddress"
-                        placeholder="Ex: http://localhost"
-                        value={ipAddress}
-                        onChange={(e) => setIpAddress(e.target.value)}
-                    />
-                </div>
-
-                <div className="form-group">
-                    <label htmlFor="port">Port:</label>
-                    <input
-                        type="text"
-                        id="port"
-                        placeholder="9000"
-                        value={port}
-                        onChange={(e) => setPort(e.target.value)}
-                    />
-                </div>
                 <div className="form-group">
                     <label>Sync Type:</label>
                     <div className="radio-group">
@@ -69,37 +90,19 @@ const Settings = () => {
                         </label>
                     </div>
                 </div>
-                <div className="form-group arrow">
+                <div className="form-group">
                     <label htmlFor="syncFrequency">Sync Frequency:</label>
                     <select
                         id="syncFrequency"
                         value={syncFrequency}
                         onChange={(e) => setSyncFrequency(e.target.value)}
-                        disabled={syncType === "Manual Sync"}
                     >
                         <option value="Every 15 Minutes">Every 30 Minutes</option>
                         <option value="Every 30 Minutes">Every 60 Minutes</option>
                     </select>
                 </div>
-                <button
-                    type="submit"
-                    className={`save-btn ${isSaved ? "disabled" : ""}`}
-                    disabled={isSaved} // Disable Save Changes button when form is saved
-                >
-                    <span className="icon">
-                        <img src="settings/save_icon.svg" alt="Save Icon" />
-                    </span>
-                    Save Changes
-                </button>
-                {isSaved && (
-                    <button type="button" className="saved-btn">
-                        <span className="icon">
-                            <img src="settings/saved_icon.svg" alt="Saved Icon" />
-                        </span>
-                        Changes Saved
-                    </button>
-                )}
-                {/* <button type="submit" className="save-btn"><span className="icon"><img src="settings/save_icon.svg" /></span>Save Changes</button> */}
+
+                <button type="submit" className="save-btn"><span className="icon"><img src="settings/save_icon.svg" /></span>Save Changes</button>
             </form>
         </div>
     );

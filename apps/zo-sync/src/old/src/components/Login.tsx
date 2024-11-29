@@ -1,7 +1,9 @@
 import React, { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import "./Login.scss";
 
 const Login: React.FC = () => {
+  const navigate = useNavigate();
   const [inputValue, setInputValue] = useState<string>("");
   const [error, setError] = useState<string>("");
   const [otpStep, setOtpStep] = useState<boolean>(false);
@@ -26,8 +28,6 @@ const Login: React.FC = () => {
       setError("Please enter a valid email or 10-digit mobile number.");
       return;
     }
-
-    alert("OTP generated successfully!");
     setOtpStep(true);
   };
 
@@ -41,8 +41,7 @@ const Login: React.FC = () => {
       setOtpError("Please enter a valid 4-digit OTP.");
       return;
     }
-
-    alert("OTP verified successfully! Logging in...");
+    navigate("/syncfile");
   };
 
   return (
