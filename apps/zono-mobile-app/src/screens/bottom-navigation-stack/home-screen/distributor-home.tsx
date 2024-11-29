@@ -109,7 +109,7 @@ export const DistributorHome: React.FC = () => {
 
   return (
     <React.Fragment>
-      <CreateCampaignCard onCreateCampaignPress={onCreateCampaignPress} />
+      {/* <CreateCampaignCard onCreateCampaignPress={onCreateCampaignPress} /> */}
       <CampaignCarouselWidget
         isLoading={campaignsRes.isError || campaignsRes.isFetching}
         isShowCampaign={isShowCampaign}
@@ -123,9 +123,7 @@ export const DistributorHome: React.FC = () => {
             globalStyles.lineHeight18,
             globalStyles.letterSpaceOneAndtwoTenth,
             // globalStyles.mB14,
-            {
-              color: colors['lightTheme'].primaryTextBlack,
-            },
+            { color: colors['lightTheme'].primaryTextBlack },
           ]}
         >
           {Strings.NEW_PRODUCTS_LAUNCH}
