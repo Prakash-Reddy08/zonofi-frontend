@@ -221,7 +221,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({
               valueRequired,
               isMobile ? mobileNumberValidate : emailValidate,
             ]}
-            prefix={!value?.length && isMobile ? Strings.MOBILE_PREFIX : ''}
+            prefix={value?.length && isMobile ? Strings.MOBILE_PREFIX : ''}
             onValidate={(isValid, text) => {
               setIsMobile(!isNaN(Number(text[0])));
               setValue(text);
