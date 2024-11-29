@@ -7,16 +7,19 @@ interface CheckboxProps {
   isSelected: boolean;
   id: string;
   onPress: (id: string) => void;
+  isDisable: boolean;
 }
 
 export const Checkbox: React.FC<CheckboxProps> = ({
   isSelected,
   id,
+  isDisable = false,
   onPress,
 }) => {
   return (
     <TouchableOpacity
       style={[globalStyles.flexRow, globalStyles.gap16]}
+      disabled={isDisable}
       onPress={() => onPress(id)}
     >
       <View>
@@ -24,7 +27,11 @@ export const Checkbox: React.FC<CheckboxProps> = ({
           <Icon
             name={'checkcircle'}
             type="antdesign"
-            color={colors['lightTheme'].brandiesBlue}
+            color={
+              isDisable
+                ? colors['lightTheme'].grey
+                : colors['lightTheme'].brandiesBlue
+            }
             size={20}
           />
         ) : (

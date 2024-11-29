@@ -1,0 +1,198 @@
+.loginpage_sec {
+  padding: 0;
+  margin: 0;
+  display: flex;
+  align-items: center;
+}
+.loginpage_sec .login_left {
+  width: 60%;
+  padding: 70px 31px;
+  margin: 0;
+  background-color: #164b68;
+  z-index: 1;
+  position: relative;
+}
+.loginpage_sec .login_left::before {
+  content: "";
+  position: absolute;
+  background: linear-gradient(to bottom, #164b68, #132c45);
+  z-index: -1;
+  border-radius: 5px;
+}
+.banner_sec {
+  padding: 24px;
+  background: #fff;
+  border-radius: 24px;
+  max-width: 637px;
+  margin: 0 auto;
+}
+.banner_sec img {
+  width: 100%;
+  height: auto;
+  padding: 0 0 32px;
+  margin: 0;
+}
+.loginpage_sec .login_left .banner_sec h3 {
+  font-size: 24px;
+  color: #000;
+  line-height: 32px;
+  padding: 0 0 8px;
+  margin: 0;
+  font-weight: 600;
+}
+.loginpage_sec .login_left .banner_sec p {
+  font-size: 16px;
+  color: #454545;
+  line-height: 22px;
+  padding: 0;
+  margin: 0;
+  font-weight: 400;
+}
+.loginpage_sec .login_right {
+  width: 40%;
+  padding: 0;
+  margin: 0;
+}
+.login_control {
+  width: 100%;
+  margin: 0 auto;
+  padding: 40px;
+  text-align: left;
+  max-width: 442px;
+  box-sizing: border-box;
+}
+.login_control .logo {
+  padding: 0 0 80px;
+  margin: 0;
+}
+.login_control h2 {
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 32px;
+  padding: 0 0 8px;
+  margin: 0;
+}
+.login_control .content {
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 22px;
+  padding: 0 0 40px;
+  margin: 0;
+  color: #454545;
+}
+.inputContainer {
+  display: flex;
+  flex-direction: column;
+  padding: 0 0 0px;
+  margin: 0;
+}
+.inputContainer input {
+  height: 42px;
+  border: 1px solid #d9d9d9;
+  border-radius: 6px;
+  padding: 10px 12px;
+  box-sizing: border-box;
+  font-size: 16px;
+  color: #8c8c8c;
+  outline: none;
+  transition: border-color 0.3s ease;
+}
+.inputContainer input:focus {
+  border-color: #32a7e8;
+}
+.inputContainer p {
+  font-size: 12px;
+  padding: 2px 0;
+  margin: 0;
+  color: #ce4545;
+}
+.login_control .inputbtntext {
+  color: #8c8c8c;
+  font-size: 12px;
+  margin: 4px 0 0;
+  padding: 0;
+}
+.login_control .inputbtntext i {
+  width: 12px;
+  height: 12px;
+  display: inline-block;
+  font-style: normal;
+  border: 1px solid #999;
+  padding: 0px;
+  border-radius: 20px;
+  line-height: 12px;
+  text-align: center;
+  font-size: 12px;
+  margin: 0 4px 0 0;
+}
+.login_control label {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 400;
+  padding: 0 0 2px;
+  margin: 0;
+}
+.login_control button {
+  width: 100%;
+  background-color: #32a7e8;
+  color: #fff;
+  height: 44px;
+  border: 0;
+  border-radius: 4px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 44px;
+  margin: 40px 0 0;
+  padding: 0;
+  cursor: pointer;
+}
+.policy_sec {
+  text-align: center;
+  margin-top: 80px;
+}
+.policy_sec p {
+  font-size: 12px;
+  color: #000;
+  line-height: 16px;
+  padding: 0;
+  margin: 0;
+  padding: 0;
+  margin: 0;
+}
+.policy_sec p a {
+  color: #000;
+}
+.policy_sec .poweredby {
+  padding: 5px 0 0 0;
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+  align-items: center;
+}
+.otpContainer {
+  display: flex;
+  flex-direction: column;
+  padding: 20px 0 0px;
+  margin: 0;
+}
+.otpContainer input {
+  height: 42px;
+  border: 1px solid #d9d9d9;
+  border-radius: 6px;
+  padding: 10px 12px;
+  box-sizing: border-box;
+  font-size: 16px;
+  color: #8c8c8c;
+  outline: none;
+  transition: border-color 0.3s ease;
+  margin: 0 0 0px;
+}
+.otpContainer input:focus {
+  border-color: #32a7e8;
+}
+.otpContainer p {
+  font-size: 12px;
+  padding: 2px 0;
+  margin: 0;
+  color: #ce4545;
+}

@@ -8,7 +8,7 @@ import {
   colors,
   globalStyles,
 } from '@zonofi/zono-app';
-import { SellerActionStackNavProps } from '../../../navigation';
+import { SellerActionStackNavProps } from '@zonofi/zono-app';
 import { getCurrentChannel, store } from '@zonofi/seller-rtk-store';
 
 export const PaymentFromInvoicesScreen: React.FC<

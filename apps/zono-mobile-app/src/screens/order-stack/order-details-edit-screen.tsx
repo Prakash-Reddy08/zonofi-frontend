@@ -54,7 +54,7 @@ import { isNull, isUndefined } from 'lodash';
 import moment from 'moment';
 import React, { useMemo } from 'react';
 import { ActivityIndicator, BackHandler, View } from 'react-native';
-import { OrderStackNavProps } from '../../navigation';
+import { OrderStackNavProps } from '@zonofi/zono-app';
 
 export const OrderDetailsEditScreen: React.FC<
   OrderStackNavProps<'OrderDetailsScreen'>

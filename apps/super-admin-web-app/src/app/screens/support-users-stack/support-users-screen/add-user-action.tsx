@@ -7,13 +7,15 @@ import {
   Theme,
   ThemeContext,
   colors,
-  emailValidate,
-  mobileNumberValidate,
-  valueRequired,
 } from '@zonofi/shared';
 import React, { useContext } from 'react';
 import { ClipBoardLine } from '@zonofi/super-admin-components';
-import { getConfigValue } from '@zonofi/common';
+import {
+  emailValidate,
+  getConfigValue,
+  mobileNumberValidate,
+  valueRequired,
+} from '@zonofi/common';
 
 interface CreateUser {
   fullName: string;

@@ -29,7 +29,7 @@ import {
   BottomSheetModalProvider,
 } from '@gorhom/bottom-sheet';
 import { SplashScreen } from '../app/SplashScreen';
-import { RootStackParamList } from './stack-param-list';
+import { RootStackParamList } from '@zonofi/zono-app';
 import { NotificationEnableScreen } from '../screens';
 import { SideDrawerStack } from './side-drawer-stack';
 import { ThreadsStack } from './threads-stack';
@@ -177,4 +177,4 @@ export const RootNavigator = () => {
   );
 };
 
-export * from './stack-param-list';
+export * from '@zonofi/zono-app';

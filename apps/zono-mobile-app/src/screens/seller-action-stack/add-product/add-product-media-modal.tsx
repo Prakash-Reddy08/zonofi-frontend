@@ -76,6 +76,7 @@ export const AddProductMediaModal = React.forwardRef<BottomSheetModal, Props>(
         const newImages = media.map((img) => ({
           type: img?.mime,
           path: img?.path,
+          isNew: true,
         }));
         onMediaUpload(newImages, true, null);
       } else {
@@ -84,6 +85,7 @@ export const AddProductMediaModal = React.forwardRef<BottomSheetModal, Props>(
             {
               type: media?.mime,
               path: media?.path,
+              isNew: true,
             },
           ],
           true,
@@ -128,6 +130,7 @@ export const AddProductMediaModal = React.forwardRef<BottomSheetModal, Props>(
             .map((item) => ({
               type: item?.type,
               path: item?.path,
+              isNew: true,
             }));
           onMediaUpload(selectedPhotos, true, null);
         })

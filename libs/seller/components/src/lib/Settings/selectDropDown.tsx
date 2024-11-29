@@ -14,15 +14,11 @@ import Popup from 'reactjs-popup';
 import { useTheme } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { CircleIcon, CheckCircleIcon } from '../Icons';
-import {
-  ThemeContext,
-  colors,
-  fontConfig,
-  textInputValidate,
-} from '@zonofi/shared';
+import { ThemeContext, colors, fontConfig } from '@zonofi/shared';
 import _ from 'lodash';
 import Icon from 'react-native-easy-icon';
 import { getTag } from '../MyAccount/selectDropDown';
+import { textInputValidate } from '@zonofi/common';
 
 const LABEL_FONT_SIZE = 12;
 const TEXT_FONT_SIZE = 15;
@@ -114,16 +110,15 @@ const SelectDropDown: React.FC<selectDropDownProps> = ({
 
   const _returnAnimatedTitleStyles = () => {
     selectedValue?.length > 0 && handleFocus();
-      return {
-        top: position.interpolate({
-          inputRange: [0, 1],
-          outputRange: [34, 10],
-        }),
-        fontSize: isFieldActive ? 12 : 14,
-        color: theme.text.primary,
-        backgroundColor: theme.enableEdit ? '#1c1d27' : theme.primary,
-      };
-
+    return {
+      top: position.interpolate({
+        inputRange: [0, 1],
+        outputRange: [34, 10],
+      }),
+      fontSize: isFieldActive ? 12 : 14,
+      color: theme.text.primary,
+      backgroundColor: theme.enableEdit ? '#1c1d27' : theme.primary,
+    };
   };
 
   const onDelete = (val: string) => {
@@ -342,7 +337,7 @@ const styles = EStyleSheet.create({
     left: 3,
     fontSize: `${LABEL_FONT_SIZE}rem`,
     marginLeft: '11rem',
-    marginTop:  -53,
+    marginTop: -53,
     paddingHorizontal: 3,
   },
   dropDown: {

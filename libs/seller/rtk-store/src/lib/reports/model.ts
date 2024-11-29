@@ -390,6 +390,7 @@ export interface RecentOrdersReportResponse {
   totalvalue: string;
   sellerworkspaceid: string;
   status: OrderStatusEnum;
+  customerFirmName:string;
 }
 
 export interface RecentInvoicesReportResponse {

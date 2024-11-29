@@ -13,6 +13,7 @@ import {
 import { COMMS_SVGS } from '../../../assets';
 import { Avatar } from '@zonofi/chats-web';
 import './chat-details-header.scss';
+import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 
 interface ChatDetailsHeader {
   onClose: () => void;
@@ -33,6 +34,9 @@ export const ChatDetailsHeader: React.FC<ChatDetailsHeader> = ({
 }) => {
   const { theme } = useContext(ThemeContext);
   const currentChannel = useAppSelector(getCurrentChannel);
+  const isUserPermittedToEditCampaign = useGetIsUserPermitted([
+    'campaign_write',
+  ]);
 
   return (
     <section className="header-section">
@@ -94,24 +98,29 @@ export const ChatDetailsHeader: React.FC<ChatDetailsHeader> = ({
         </div>
       </div>
       <div className="campaign-header-right">
-        <div
-          className="create-campaign-button"
-          onClick={() => {
-            clearData && clearData();
-            setActiveScreen &&
-              setActiveScreen(ActiveCampaignView.CREATE_CAMPAIGN_VIEW);
-          }}
-        >
+        {isUserPermittedToEditCampaign && (
           <div
-            style={theme.fontConfig.semiBold}
-            className="edit-campaign-button"
+            className="create-campaign-button"
+            onClick={() => {
+              clearData && clearData();
+              setActiveScreen &&
+                setActiveScreen(ActiveCampaignView.CREATE_CAMPAIGN_VIEW);
+            }}
           >
-            +
+            <div
+              style={theme.fontConfig.semiBold}
+              className="edit-campaign-button"
+            >
+              +
+            </div>
+            <div
+              style={theme.fontConfig.semiBold}
+              className="edit-campaign-text"
+            >
+              Create Campaign
+            </div>
           </div>
-          <div style={theme.fontConfig.semiBold} className="edit-campaign-text">
-            Create Campaign
-          </div>
-        </div>
+        )}
         <div className="header-close">
           <COMMS_SVGS.CloseCross
             height={22}

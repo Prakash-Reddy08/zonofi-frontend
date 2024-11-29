@@ -31,16 +31,13 @@ import { LoadingSpinner } from '@zonofi/zono-money-design-system';
 import { OrderDetailsEmptyCart } from './order-details-empty-cart';
 import './order-details-screen.scss';
 
-interface ProductsList extends ProductVariant {
-  updatingQty?: boolean;
-}
-
 export const OrderDetailsScreen: React.FC = () => {
   const navigate = useNavigate();
   const params = useParams();
   const [searchParams] = useSearchParams();
 
   const fromScreen = searchParams?.get('from');
+  const campaignType = searchParams?.get('campaignType');
   const { orderId } = params;
   const inviteDetails = useAppSelector(getCustomerInvite);
   const { seller, inviteId } = inviteDetails;
@@ -244,6 +241,18 @@ export const OrderDetailsScreen: React.FC = () => {
     return false;
   }, [getConfigAPIResponse]);
 
+  const showPrice = useMemo(() => {
+    if (getConfigAPIResponse?.isSuccess && getConfigAPIResponse?.data) {
+      if (
+        getConfigAPIResponse?.data?.config?.displayCataloguePrices &&
+        getConfigAPIResponse?.data?.config?.displayCataloguePrices !== 'false'
+      ) {
+        return true;
+      }
+    }
+    return false;
+  }, [getConfigAPIResponse]);
+
   const getOrder = async () => {
     if (isPoFile) {
       if (fromScreen) {
@@ -254,6 +263,7 @@ export const OrderDetailsScreen: React.FC = () => {
             customerId: inviteId,
             includePromotionData: true,
             sellerWorkspaceId: seller?.workspaceId,
+            campaignType: campaignType,
           },
         });
       } else {
@@ -296,6 +306,7 @@ export const OrderDetailsScreen: React.FC = () => {
             customerId: inviteId,
             includePromotionData: true,
             sellerWorkspaceId: seller?.workspaceId,
+            campaignType: campaignType,
           },
         });
       } else {
@@ -548,11 +559,13 @@ export const OrderDetailsScreen: React.FC = () => {
   }, []);
 
   const showOrderEditScreen = useMemo(() => {
+    if (data?.status === OrderStatusEnum.ADDING_ITEMS) {
+      return true;
+    }
     return (
-      (data?.status === OrderStatusEnum.ADDING_ITEMS ||
-        data?.status === OrderStatusEnum.ORDER_CREATED ||
+      (data?.status === OrderStatusEnum.ORDER_CREATED ||
         data?.status?.toLowerCase()?.includes('submitted')) &&
-      data?.userType !== 'C'
+      !['C', 'Customer'].includes(data?.userType)
     );
   }, [data]);
 
@@ -604,6 +617,7 @@ export const OrderDetailsScreen: React.FC = () => {
           editOrderResponse?.isLoading || addToCartAPIResponse?.isLoading
         }
         showProductImage={showImage}
+        showPrice={showPrice}
       />
       {/* <ToastComponent onDismiss={onDismiss} /> */}
     </>

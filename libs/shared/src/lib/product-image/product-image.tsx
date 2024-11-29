@@ -13,6 +13,10 @@ export const ProductImage: React.FC<ProductImageProps> = ({ productImage }) => {
 
   useLayoutEffect(() => {
     setIsLoading(true);
+    if (productImage === '') {
+      setIsLoading(false);
+      return;
+    }
     if (productImage) {
       getModifiedImageUrl(productImage)
         .then(setImageSrc)

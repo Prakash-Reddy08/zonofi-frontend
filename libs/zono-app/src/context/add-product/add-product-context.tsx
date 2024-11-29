@@ -4,6 +4,7 @@ import { useNavigation } from '@react-navigation/native';
 import {
   dispatch,
   Division,
+  ProductVariants,
   updateSelectedCfaWithDivisions,
 } from '@zonofi/seller-rtk-store';
 
@@ -11,7 +12,7 @@ interface AddProductCategory {
   categoryHeirarchy: string;
   id: string;
 }
-interface AddProduct {
+interface IAddProduct {
   title: string;
   description: string;
   price: string;
@@ -28,12 +29,13 @@ interface AddProduct {
 interface CFAWithMOQ {
   name: string;
   cfaId: string;
-  divisionId: string;
-  divisionName: string;
-  divisionCode: string;
   cfaCode: string;
-  divionsCount: number;
   moq: string;
+  isDefault?: boolean;
+  // divisionId: string;
+  // divisionName: string;
+  // divisionCode: string;
+  // divionsCount: number;
 }
 
 enum AddProductScreenEnum {
@@ -43,7 +45,7 @@ enum AddProductScreenEnum {
   OTHER_DETAILS = 'Other details (optional)',
 }
 interface FormContextType {
-  product: AddProduct;
+  product: IAddProduct;
   images: UploadFile[];
   banners: string[];
   currentScreen: AddProductScreenEnum;
@@ -55,7 +57,7 @@ interface FormContextType {
   navigationStack: AddProductScreenEnum[];
   setImages: Dispatch<SetStateAction<UploadFile[]>>;
   setBanners: Dispatch<SetStateAction<string[]>>;
-  setProduct: Dispatch<SetStateAction<AddProduct>>;
+  setProduct: Dispatch<SetStateAction<IAddProduct>>;
   setCurrentScreen: Dispatch<SetStateAction<AddProductScreenEnum>>;
   setIsLoading: Dispatch<SetStateAction<boolean>>;
   setNavigationStack: Dispatch<SetStateAction<AddProductScreenEnum[]>>;
@@ -64,8 +66,16 @@ interface FormContextType {
   setCfaWithMOQ: Dispatch<SetStateAction<CFAWithMOQ[]>>;
   setSelectedCfaWithMOQ: Dispatch<SetStateAction<CFAWithMOQ[]>>;
   resetFormData: () => void;
-  onPushScreen: (screen: AddProductScreenEnum) => void;
+  onPushScreen: (screen: AddProductScreenEnum, isUpdateStack?: boolean) => void;
   onPopScreen: () => void;
+
+  /* product detail */
+  productDetail?: ProductVariants;
+  isProductDetailLoading: boolean;
+  isRefetchProductDetail: boolean;
+  setProductDetail: Dispatch<SetStateAction<ProductVariants>>;
+  setIsProductDetailLoading: Dispatch<SetStateAction<boolean>>;
+  setIsRefetchProductDetail: Dispatch<SetStateAction<boolean>>;
 }
 
 const initialFormData = {
@@ -104,7 +114,14 @@ const initialFormData = {
   setIsLoading: () => {},
   resetFormData: () => {},
   onPopScreen: () => {},
-  onPushScreen: (screen: AddProductScreenEnum) => {},
+  onPushScreen: (screen: AddProductScreenEnum, isUpdateStack?: boolean) => {},
+
+  /* product detail */
+  isProductDetailLoading: true,
+  isRefetchProductDetail: false,
+  setProductDetail: () => {},
+  setIsProductDetailLoading: () => {},
+  setIsRefetchProductDetail: () => {},
 };
 
 const AddProductContext = React.createContext<FormContextType>(initialFormData);
@@ -116,7 +133,12 @@ interface AddProductProviderProps {
 const AddProductProvider = ({ children }: AddProductProviderProps) => {
   // state
   const [product, setProduct] = React.useState(
-    initialFormData.product as AddProduct
+    initialFormData.product as IAddProduct
+  );
+  const [isProductDetailLoading, setIsProductDetailLoading] =
+    React.useState<boolean>(true);
+  const [productDetail, setProductDetail] = React.useState<ProductVariants>(
+    {} as ProductVariants
   );
   const [images, setImages] = React.useState<UploadFile[]>([]);
   const [banners, setBanners] = React.useState<string[]>([]);
@@ -133,15 +155,18 @@ const AddProductProvider = ({ children }: AddProductProviderProps) => {
   const [navigationStack, setNavigationStack] = React.useState<
     AddProductScreenEnum[]
   >([]);
-
+  const [isRefetchProductDetail, setIsRefetchProductDetail] =
+    React.useState<boolean>(false);
   // hook
   const navigation = useNavigation();
 
   // handler
   const onPushScreen = React.useCallback(
-    (screen: AddProductScreenEnum) => {
+    (screen: AddProductScreenEnum, isUpdateStack: boolean = true) => {
       if (currentScreen !== screen) {
-        setNavigationStack((prev) => [...prev, currentScreen]);
+        if (isUpdateStack) {
+          setNavigationStack((prev) => [...prev, currentScreen]);
+        }
         setCurrentScreen(screen);
       }
     },
@@ -159,7 +184,7 @@ const AddProductProvider = ({ children }: AddProductProviderProps) => {
   }, [navigationStack, navigation]);
 
   const resetFormData = React.useCallback(() => {
-    setProduct(initialFormData.product as AddProduct);
+    setProduct(initialFormData.product as IAddProduct);
     setImages([]);
     setBanners([]);
     dispatch(updateSelectedCfaWithDivisions({ type: 'empty' }));
@@ -193,6 +218,14 @@ const AddProductProvider = ({ children }: AddProductProviderProps) => {
         resetFormData,
         onPushScreen,
         onPopScreen,
+
+        /* product details */
+        isProductDetailLoading,
+        isRefetchProductDetail,
+        setIsProductDetailLoading,
+        setIsRefetchProductDetail,
+        productDetail,
+        setProductDetail,
       }}
     >
       {children}
@@ -219,7 +252,7 @@ const withAddProductProvider = <P extends object>(
 
 export {
   AddProductCategory,
-  AddProduct,
+  IAddProduct,
   AddProductScreenEnum,
   CFAWithMOQ,
   useAddProductContext,

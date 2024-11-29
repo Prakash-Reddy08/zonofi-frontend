@@ -1,5 +1,5 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { OrderStackParamList } from './stack-param-list';
+import { OrderStackParamList } from '@zonofi/zono-app';
 import React from 'react';
 import { OrderDetailsEditScreen, OrderTagAssignScreen } from '../screens';
 import {

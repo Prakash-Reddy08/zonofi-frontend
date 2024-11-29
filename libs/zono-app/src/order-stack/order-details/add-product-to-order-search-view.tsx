@@ -1,7 +1,9 @@
 import {
+  CatalogueView,
   ComOrderDataLine,
   ProductVariants,
   RecentSearchTypes,
+  getCatalogConfig,
   getSearchKey,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
@@ -64,7 +66,8 @@ export const AddProductToOrderSearchView: React.FC<
   cfaId,
 }) => {
   const searchKey = useAppSelector(getSearchKey);
-
+  const catalogueConfg = useAppSelector(getCatalogConfig);
+  
   const { productsResponse } = useGetProductsList({
     pageNo: 1,
     orderCfaId: [cfaId],
@@ -94,6 +97,7 @@ export const AddProductToOrderSearchView: React.FC<
         onAddNewProduct={onAddNewProduct}
         onRemapProduct={onRemapProduct}
         cfaId={cfaId}
+        isShowImg={catalogueConfg === CatalogueView.ListWithImagesView}
       />
     );
   };

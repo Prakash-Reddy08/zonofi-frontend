@@ -24,8 +24,9 @@ import {
   getWorkspaceId,
   updateCheckinCustomer,
   useCartSummaryMutation,
-  useLazyCustomerVisitQuery,
+  useLazyGetVisitsQuery,
   getUserData,
+  updateIsDistributorFlow,
 } from '@zonofi/seller-rtk-store';
 import {
   CartCountButton,
@@ -37,7 +38,7 @@ import {
 } from '@zonofi/zono-app';
 import moment from 'moment';
 import { ChatActionType, MessageEnvelope } from '@zonofi/common';
-import { ThreadsStackNavProps } from '../../navigation';
+import { ThreadsStackNavProps } from '@zonofi/zono-app';
 
 export const ConversationScreen: React.FC<
   ThreadsStackNavProps<'ConversationScreen' | 'IssueThreadScreen'>
@@ -55,7 +56,7 @@ export const ConversationScreen: React.FC<
   // Apis
   const [searchPriceListAPI] = usePriceListSearchMutation();
   const [fetchCartSummary] = useCartSummaryMutation();
-  const [fetchVisits] = useLazyCustomerVisitQuery();
+  const [fetchVisits] = useLazyGetVisitsQuery();
 
   // Selectors
   const channel = getCurrentChannel(store.getState());
@@ -80,6 +81,7 @@ export const ConversationScreen: React.FC<
   );
 
   const onGoBack = () => {
+    dispatch(updateIsDistributorFlow(false));
     if (isDistributor || isCustomerThread) {
       dispatch(
         updateSelectedPrincipal({

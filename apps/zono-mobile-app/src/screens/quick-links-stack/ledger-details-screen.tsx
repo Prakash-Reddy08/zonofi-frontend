@@ -18,7 +18,7 @@ import {
   useSafeAreaFrame,
   useSafeAreaInsets,
 } from 'react-native-safe-area-context';
-import { QuickLinksStackNavProps } from '../../navigation';
+import { QuickLinksStackNavProps } from '@zonofi/zono-app';
 
 export const LedgerDetailsScreen: React.FC<
   QuickLinksStackNavProps<'LedgerDetailsScreen'>

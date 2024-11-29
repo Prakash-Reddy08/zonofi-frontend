@@ -1,5 +1,5 @@
 import React, { useCallback, useMemo } from 'react';
-import { ReturnStackNavProps } from '../../navigation';
+import { ReturnStackNavProps } from '@zonofi/zono-app';
 import { ScrollView, View, TouchableOpacity } from 'react-native';
 import {
   AppliedFilters,

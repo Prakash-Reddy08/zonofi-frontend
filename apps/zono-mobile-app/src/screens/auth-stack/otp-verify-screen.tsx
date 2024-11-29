@@ -1,4 +1,4 @@
-import { AuthStackNavProps } from '../../navigation';
+import { AuthStackNavProps } from '@zonofi/zono-app';
 import { OtpScreenView, colors } from '@zonofi/zono-app';
 import React from 'react';
 import LinearGradient from 'react-native-linear-gradient';

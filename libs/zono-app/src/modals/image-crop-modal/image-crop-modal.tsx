@@ -54,7 +54,7 @@ export const ImageCropModal = React.forwardRef<BottomSheetModal, Props>(
         console.log(image);
         setLocalImages((prev) => {
           const temp = [...prev];
-          temp[index] = { ...temp[index], path: image.path };
+          temp[index] = { ...temp[index], path: image.path, isNew: true };
           return temp;
         });
       });
@@ -137,6 +137,7 @@ export const ImageCropModal = React.forwardRef<BottomSheetModal, Props>(
       <BottomSheetModalWrapper
         ref={ref}
         snapPoints={snapPoints}
+        enableContentPanningGesture={false}
         enablePanDownToClose={false}
         bottomInset={bottomInset}
       >

@@ -7,8 +7,8 @@ import {
 } from 'react-native-responsive-screen';
 import { colors } from '../colors/colors';
 import { fontConfig } from '../fonts/fonts';
-import { onlyDigits } from '../helpers';
 import { ThemeContext } from '../contexts/ThemeContext';
+import { onlyDigits } from '@zonofi/common';
 
 /* eslint-disable-next-line */
 export interface IncrementDecrementInputProps {

@@ -210,9 +210,14 @@ export const useCatalogueScreen = () => {
     let from = 'catalog';
     if (campaignId) from = 'campaign';
     if (pricelistId) from = 'price-list';
-    navigate(
-      `${WEBROUTES.ORDER}/${orderSummary?.poFileId?.toString()}?from=${from}`
-    );
+    let route = `${
+      WEBROUTES.ORDER
+    }/${orderSummary?.poFileId?.toString()}?from=${from}`;
+
+    if (campaignId) {
+      route += `&campaignType=${getCampaignDetailsResponse?.data?.data?.type}`;
+    }
+    navigate(route);
   };
 
   const btnDisabled = useMemo(() => {
@@ -255,16 +260,36 @@ export const useCatalogueScreen = () => {
   }, [campaignId, getCampaignDetailsResponse]);
 
   const showPrice = useMemo(() => {
-    if (listData?.length !== 0) {
-      if (isNull(listData?.[0]?.pts) || listData?.[0]?.pts === 0) {
+    if (isCampaign) {
+      if (getCampaignDetailsResponse?.data?.data?.type !== 'ORDER') {
         return false;
+      } else {
+        return true;
       }
     }
     if (isPriceList) {
       return true;
     }
-    return true;
-  }, [listData, isPriceList]);
+    if (
+      listData?.length !== 0 &&
+      getConfigAPIResponse?.isSuccess &&
+      getConfigAPIResponse?.data
+    ) {
+      if (
+        getConfigAPIResponse?.data?.config?.displayCataloguePrices &&
+        getConfigAPIResponse?.data?.config?.displayCataloguePrices !== 'false'
+      ) {
+        return true;
+      }
+    }
+    return false;
+  }, [
+    isCampaign,
+    isPriceList,
+    listData,
+    getConfigAPIResponse,
+    getCampaignDetailsResponse,
+  ]);
 
   const showImage = useMemo(() => {
     if (getConfigAPIResponse?.isSuccess && getConfigAPIResponse?.data) {
@@ -299,12 +324,19 @@ export const useCatalogueScreen = () => {
   };
 
   const getCampaignProducts = () => {
-    getCampaignProductsAPI({
-      campaignId,
-      sellerWorkspaceId: workspaceId,
-      workspaceId: workspaceId,
-      searchKey,
-    });
+    if (
+      getCampaignDetailsResponse?.isSuccess &&
+      getCampaignDetailsResponse?.data?.data?.type
+    ) {
+      getCampaignProductsAPI({
+        campaignId,
+        customerId,
+        sellerWorkspaceId: workspaceId,
+        workspaceId: workspaceId,
+        searchKey,
+        campaignType: getCampaignDetailsResponse?.data?.data?.type,
+      });
+    }
   };
 
   useEffect(() => {
@@ -335,7 +367,6 @@ export const useCatalogueScreen = () => {
           customerId,
           sellerWorkspaceId: workspaceId,
           campaignId,
-          includeProducts: true,
         },
       });
     }
@@ -405,47 +436,48 @@ export const useCatalogueScreen = () => {
     }
   }, [editOrderResponse]);
 
-  // useEffect(() => {
-  //   if (getCampaignDetailsResponse?.isSuccess) {
-  //     getCartAPI({
-  //       workspaceId,
-  //       body: {
-  //         customerId,
-  //         includeActiveOrders: true,
-  //         includeSummary: false,
-  //       },
-  //     });
-  //     setListData(
-  //       getCampaignDetailsResponse?.data?.data?.productVariants?.map((item) => {
-  //         let pv = item?.productVariants?.[0];
-  //         return {
-  //           name: pv?.name,
-  //           productVariantId: pv?.id,
-  //           sku: pv?.sku,
-  //           minOrderQty: pv?.minOrderQty,
-  //           pts: pv?.price,
-  //           isAddedToCart: false,
-  //           addedQty: null,
-  //           lineInOrder: undefined,
-  //           promotions: pv?.promotions ?? [],
-  //           discountedPrice: 0,
-  //           productImage: pv?.assets?.[0]?.redirectUrl || '',
-  //         };
-  //       })
-  //     );
-  //   } else if (getCampaignDetailsResponse?.isError) {
-  //     console.log('error: ', getCampaignDetailsResponse?.error);
-  //     if (getCampaignDetailsResponse?.error) {
-  //       setError({
-  //         show: true,
-  //         code: (getCampaignDetailsResponse?.error as any)?.status ?? 500,
-  //         message:
-  //           (getCampaignDetailsResponse?.error as any)?.data?.message
-  //             ?.message ?? 'Something went wrong!',
-  //       });
-  //     }
-  //   }
-  // }, [getCampaignDetailsResponse]);
+  useEffect(() => {
+    if (getCampaignDetailsResponse?.isSuccess) {
+      getCampaignProducts();
+      // getCartAPI({
+      //   workspaceId,
+      //   body: {
+      //     customerId,
+      //     includeActiveOrders: true,
+      //     includeSummary: false,
+      //   },
+      // });
+      // setListData(
+      //   getCampaignDetailsResponse?.data?.data?.productVariants?.map((item) => {
+      //     let pv = item?.productVariants?.[0];
+      //     return {
+      //       name: pv?.name,
+      //       productVariantId: pv?.id,
+      //       sku: pv?.sku,
+      //       minOrderQty: pv?.minOrderQty,
+      //       pts: pv?.price,
+      //       isAddedToCart: false,
+      //       addedQty: null,
+      //       lineInOrder: undefined,
+      //       promotions: pv?.promotions ?? [],
+      //       discountedPrice: 0,
+      //       productImage: pv?.assets?.[0]?.redirectUrl || '',
+      //     };
+      //   })
+      // );
+    } else if (getCampaignDetailsResponse?.isError) {
+      console.log('error: ', getCampaignDetailsResponse?.error);
+      if (getCampaignDetailsResponse?.error) {
+        setError({
+          show: true,
+          code: (getCampaignDetailsResponse?.error as any)?.status ?? 500,
+          message:
+            (getCampaignDetailsResponse?.error as any)?.data?.message
+              ?.message ?? 'Something went wrong!',
+        });
+      }
+    }
+  }, [getCampaignDetailsResponse]);
 
   useEffect(() => {
     if (getCampaignProductsAPIResponse?.isSuccess) {
@@ -729,6 +761,7 @@ export const useCatalogueScreen = () => {
       setSelectedCategories([]);
       setPageNo(1);
     } else {
+      setListData([]);
       if (isCatalogue) {
         getProductsList();
       } else if (isCampaign) {

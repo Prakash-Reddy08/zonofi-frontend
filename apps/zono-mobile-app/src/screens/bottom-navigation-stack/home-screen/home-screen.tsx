@@ -1,5 +1,11 @@
-import { useGetLoggedInUserType } from '@zonofi/seller-rtk-store';
-import { BottomNavigationStackNavProps } from '../../../navigation';
+import {
+  ConfigModule,
+  getWorkspaceId,
+  useAppSelector,
+  useGetLoggedInUserType,
+  useLazyGetConfigDetailsQuery,
+} from '@zonofi/seller-rtk-store';
+import { BottomNavigationStackNavProps } from '@zonofi/zono-app';
 import React from 'react';
 import { RefreshControl, ScrollView, StatusBar, View } from 'react-native';
 import {
@@ -33,6 +39,8 @@ export const HomeScreen: React.FC<
   const { bottomInsets = 0 } = route?.params || {};
   const ref = React.useRef<HomeModalGroupRef>(null);
   const loggedInUserType = useGetLoggedInUserType();
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const [fetchConfigDetails] = useLazyGetConfigDetailsQuery();
   const isBuyer = loggedInUserType === 'distributor';
   const { headerText, subHeaderText } = useGetHeaderText();
   const [refreshing, setRefreshing] = React.useState(false);
@@ -62,6 +70,14 @@ export const HomeScreen: React.FC<
   }, []);
 
   const openClockInModal = () => ref.current?.showClockinModal();
+  
+  React.useEffect(() => {
+    fetchConfigDetails({
+      workspaceId,
+      module: ConfigModule.CATALOGUE,
+      rollback: false,
+    });
+  }, []);
 
   return (
     <View

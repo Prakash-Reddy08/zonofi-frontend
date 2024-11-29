@@ -18,7 +18,6 @@ import {
   colors,
   getFileSize,
   globalStyles,
-  valueRequired,
   Text,
   InviteUserType,
 } from '@zonofi/zono-app';
@@ -42,9 +41,9 @@ import {
   useQrCodeWorkspaceDocumentsMutation,
 } from '@zonofi/seller-rtk-store';
 import { isEmpty } from 'lodash';
-import { UploadToS3 } from '@zonofi/common';
+import { UploadToS3, valueRequired } from '@zonofi/common';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
-import { SellerActionStackNavProps } from '../../../navigation';
+import { SellerActionStackNavProps } from '@zonofi/zono-app';
 
 const { QRCodeScanner } = NativeModules;
 

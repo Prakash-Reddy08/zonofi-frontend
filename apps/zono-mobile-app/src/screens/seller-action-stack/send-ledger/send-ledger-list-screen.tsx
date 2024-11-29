@@ -23,7 +23,7 @@ import {
   showToast,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { SellerActionStackNavProps } from '../../../navigation';
+import { SellerActionStackNavProps } from '@zonofi/zono-app';
 import { DatePickerModal } from 'react-native-paper-dates';
 import { usePublishMessage } from '@zonofi/chats-common';
 import uuid from 'react-native-uuid';

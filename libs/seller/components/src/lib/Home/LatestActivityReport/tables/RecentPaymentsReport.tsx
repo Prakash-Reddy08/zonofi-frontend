@@ -69,6 +69,7 @@ export const RecentPaymentsReport: React.FC<RecentPaymentsReport> = ({
     },
     customer: {
       name: 'Customer',
+      isComponent: true,
     },
     status: {
       name: 'Status',
@@ -98,7 +99,32 @@ export const RecentPaymentsReport: React.FC<RecentPaymentsReport> = ({
         ),
         date: item?.paymentDate,
         value: getFormattedAmount(Number(item?.transactionValue) / 100),
-        customer: item?.customerName,
+        customer: (
+          <div style={{ display: 'flex', flexDirection: 'column' }}>
+            <span
+              style={{
+                fontFamily: 'Segoe-UI',
+                whiteSpace: 'nowrap',
+                display: 'flex',
+                alignItems: 'center',
+                color: 'rgb(52, 167, 232)',
+              }}
+            >
+              {item?.customerFirmName}
+            </span>
+            <span
+              style={{
+                color: 'rgb(117, 129, 149)',
+                fontFamily: 'Segoe-UI',
+                fontWeight: '500',
+                fontSize: 12,
+                margin: 1,
+              }}
+            >
+              {item?.customerName}
+            </span>
+          </div>
+        ),
         status: (
           <div
             style={{

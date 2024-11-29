@@ -7,17 +7,19 @@ import {
   DropDownOptions,
   FloatingLabelInput,
   fontConfig,
-  gstinValidate,
-  nameValidate,
-  panNumberValidate,
-  pincodeValidate,
   SelectDropDown,
-  ValidationRule,
 } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useState } from 'react';
 import { View, Text, ScrollView } from 'react-native';
 import DetailsItem from '../details-item/details-item';
+import {
+  pincodeValidate,
+  gstinValidate,
+  nameValidate,
+  panNumberValidate,
+  ValidationRule,
+} from '@zonofi/common';
 
 /* eslint-disable-next-line */
 export interface CfaDetailsProps {

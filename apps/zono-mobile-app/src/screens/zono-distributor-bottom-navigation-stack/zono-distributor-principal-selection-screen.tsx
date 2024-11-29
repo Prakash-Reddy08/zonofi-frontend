@@ -1,4 +1,5 @@
 import {
+  ConfigModule,
   Principal,
   PrincipalInvite,
   dispatch,
@@ -9,6 +10,7 @@ import {
   updateSelectedPrincipal,
   useAcceptPrincipalInviteMutation,
   useAppSelector,
+  useLazyGetConfigDetailsQuery,
   useLazyGetPrincipalInviteQuery,
   useLazyGetWorkspaceQuery,
 } from '@zonofi/seller-rtk-store';
@@ -28,7 +30,7 @@ import {
 } from '@zonofi/zono-app';
 import React, { useCallback, useEffect } from 'react';
 import { BackHandler, ScrollView } from 'react-native';
-import { BottomNavigationStackNavProps } from '../../navigation';
+import { BottomNavigationStackNavProps } from '@zonofi/zono-app';
 import { DrawerActions } from '@react-navigation/native';
 
 export const PrincipalSelectionScreen: React.FC<
@@ -65,6 +67,7 @@ export const PrincipalSelectionScreen: React.FC<
   const [fetchPrincipalInvite, fetchPrincipalInviteResponse] =
     useLazyGetPrincipalInviteQuery();
   const [fetchWorkspaces] = useLazyGetWorkspaceQuery();
+  const [fetchConfigDetails] = useLazyGetConfigDetailsQuery();
   const [data, setData] = React.useState([]);
   const [companyName, setCompanyName] = React.useState<string>('');
 
@@ -83,6 +86,11 @@ export const PrincipalSelectionScreen: React.FC<
             customerCode: principal?.customerCode,
           })
         );
+        fetchConfigDetails({
+          workspaceId: principal?.principalWorkspaceId,
+          module: ConfigModule.CATALOGUE,
+          rollback: false,
+        });
       }
       navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
         screen: ZONOAPPROUTES.PRINCIPAL_HOME_SCREEN,

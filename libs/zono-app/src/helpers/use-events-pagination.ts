@@ -37,7 +37,7 @@ export const useEventsPagination = (entityTypes: EntityType[]) => {
         !_.isUndefined(entityTypes)
           ? eventValues?.filter(
               (x) =>
-                entityTypes.includes(x.entity) &&
+                entityTypes.includes(x?.entity) &&
                 orderStatusTypes.includes(x?.addInfo?.status)
             )
           : eventValues
@@ -97,5 +97,11 @@ export const useEventsPagination = (entityTypes: EntityType[]) => {
     }
   };
 
-  return { notifications, onFetchNewData, markAllAsRead, markEventAsRead };
+  return {
+    notifications,
+    onFetchNewData,
+    markAllAsRead,
+    markEventAsRead,
+    loading: response.isLoading,
+  };
 };

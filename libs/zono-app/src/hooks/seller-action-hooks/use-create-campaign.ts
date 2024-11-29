@@ -1,29 +1,24 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-  CampaignDetailsV2Data,
+  store,
+  dispatch,
+  getToken,
+  showToast,
   CampaignType,
   ErrorVariants,
-  SendCampaignInterface,
-  dispatch,
-  getCurrentChannel,
-  getSelectedIds,
-  getSelectedPrincipalAccount,
-  getToken,
-  getWorkspace,
   getWorkspaceId,
-  removeSelectedIds,
-  showToast,
-  store,
-  updateCampaignsProductData,
-  updateSelectedIds,
+  getSelectedIds,
   useAppSelector,
-  useGetLoggedInUserType,
-  useLazyGetCampaignDetailsV2Query,
-  useSendCampaignsMutation,
+  getCurrentChannel,
+  removeSelectedIds,
+  updateSelectedIds,
   useUpdateCampaignMutation,
+  updateCampaignsProductData,
+  usePublishCampaignMutation,
+  getSelectedPrincipalAccount,
+  useLazyGetCampaignDetailsV2Query,
 } from '@zonofi/seller-rtk-store';
-import { isEmpty } from 'lodash';
-import uuid from 'react-native-uuid';
+import { isEmpty, lowerCase } from 'lodash';
 import { MediaFile } from '../../types';
 import { getConfigValue } from '@zonofi/common';
 import { Strings, ZONOAPPROUTES } from '../../constants';
@@ -50,18 +45,18 @@ export const useCreateCampaign = ({ campaignId }: useCreateCampaignProps) => {
   const accessToken = getToken(store.getState());
   const channel = useAppSelector(getCurrentChannel);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
-  const workspace = useAppSelector(getWorkspace);
   const workspaceId = useAppSelector(getWorkspaceId);
   const selectedIds = useAppSelector(getSelectedIds);
-  const loggedInUserType = useGetLoggedInUserType();
-
-  const { customerId, id: channelId, channelName } = channel || {};
+  const sendNow = true;
+  const imagePreview = 'LIST';
+  const { customerId, channelName } = channel || {};
 
   // API Hooks
   const [getCampaignDetails, getCampaignDetailsResponse] =
     useLazyGetCampaignDetailsV2Query();
   const [updateCampaign, updateCampaignResponse] = useUpdateCampaignMutation();
-  const [sendCampaign, sendCampaignApiResponse] = useSendCampaignsMutation();
+  const [publishCampaignAPI, publishCampaignAPIResponse] =
+    usePublishCampaignMutation();
 
   // Local state management
   const [sendCampaignLoader, setSendCampaignLoader] = useState(false);
@@ -117,16 +112,23 @@ export const useCreateCampaign = ({ campaignId }: useCreateCampaignProps) => {
     })
       .unwrap()
       .then((data) => {
-        const { campaignName, description, productVariants, source } =
+        const { campaignName, description, productVariants, source, type } =
           data?.data || {};
 
         setInputs({
           title: campaignName || '',
           description: description || '',
         });
+
         setMediafile(
           source ? { path: String(source), type: 'image/jpg' } : null
         );
+
+        const updatedCampaignTypeData = campaignTypeData.map((item) => ({
+          ...item,
+          selected: item.value === lowerCase(type),
+        }));
+        setCampaignTypeData(updatedCampaignTypeData);
 
         const selectedItems = transformProductVariants(productVariants || []);
         dispatch(
@@ -145,63 +147,6 @@ export const useCreateCampaign = ({ campaignId }: useCreateCampaignProps) => {
       dispatch(updateCampaignsProductData([]));
     };
   }, []);
-
-  const handleGoBack = useCallback(() => {
-    if (navigation.canGoBack()) navigation.goBack();
-  }, [navigation]);
-
-  // Campaign Type Selection
-  const onCampaignTypePress = useCallback((id: number) => {
-    setCampaignTypeData((prev) =>
-      prev.map((item) => ({ ...item, selected: item.id === id }))
-    );
-  }, []);
-
-  const onRemoveFile = useCallback(() => {
-    setMediafile(null);
-  }, []);
-
-  const onUploadImagePress = async () => {
-    try {
-      const media = await ImagePicker.openPicker(imagePickerConfig as Options);
-      setMediafile({ path: media.path, type: media.mime });
-    } catch {
-      showErrorToast();
-    }
-  };
-
-  const prepareSendCampaignData = useCallback(
-    (campaignData: CampaignDetailsV2Data) => {
-      const selectedCampaignType = campaignTypeData.find(
-        (item) => item.selected
-      )?.value;
-
-      const products = campaignData?.productVariants?.map((product) => {
-        const variant = product.productVariants[0];
-        return {
-          translations: [{ name: variant.name }],
-          productVariantPrices: [{ price: variant.price }],
-          productVariantAttribute: {
-            minOrderQty: variant.minOrderQty,
-          },
-        };
-      })[0];
-
-      return {
-        id: campaignData?.id,
-        name: campaignData?.campaignName,
-        description: String(campaignData?.description),
-        type: String(selectedCampaignType),
-        sellerName:
-          loggedInUserType === 'distributor'
-            ? String(selectedPrincipal?.spaceName)
-            : String(workspace?.spaceName),
-        assetUrl: String(campaignData?.source),
-        products: products,
-      };
-    },
-    [campaignTypeData, loggedInUserType]
-  );
 
   const onCreateNewCampaign = async () => {
     setSendCampaignLoader(true);
@@ -231,6 +176,8 @@ export const useCreateCampaign = ({ campaignId }: useCreateCampaignProps) => {
           { name: 'name', data: String(inputs.title) },
           { name: 'description', data: String(inputs.description) },
           { name: 'type', data: String(selectedCampaignType) },
+          { name: 'sendNow', data: String(sendNow) },
+          { name: 'imagePreview', data: String(imagePreview) },
           ...selectedIds.map((id) => ({
             name: 'productVariants[]',
             data: String(id),
@@ -247,23 +194,8 @@ export const useCreateCampaign = ({ campaignId }: useCreateCampaignProps) => {
         .then((response) => response.json())
         .then((result) => {
           if (!isEmpty(result)) {
-            const { id } = result;
-            getCampaignDetails({
-              workspaceId,
-              params: {
-                customerId,
-                sellerWorkspaceId: workspaceId,
-                campaignId: id,
-                includeProducts: true,
-              },
-            })
-              ?.unwrap()
-              ?.then((response) => {
-                const campaignData = response?.data;
-                const preparedCampaignData =
-                  prepareSendCampaignData(campaignData);
-                sendCampaignApi(preparedCampaignData);
-              });
+            // @ts-ignore
+            navigation.navigate(ZONOAPPROUTES.CONVERSATION_SCREEN);
           }
         })
         .catch((error) => {
@@ -274,42 +206,6 @@ export const useCreateCampaign = ({ campaignId }: useCreateCampaignProps) => {
       showErrorToast();
       setSendCampaignLoader(false);
     }
-  };
-
-  const sendCampaignApi = (campaignData: SendCampaignInterface) => {
-    const formData = new FormData();
-    const conversation = { id: uuid.v4() };
-
-    const activity = {
-      prefilledVariables: {
-        campaign: {
-          id: campaignData.id,
-          name: campaignData.name,
-          description: campaignData.description,
-          type: campaignData.type,
-          sellerName: campaignData.sellerName,
-          assetUrl: campaignData.assetUrl,
-          products: campaignData.products,
-        },
-      },
-      intent: 'campaign',
-      type: 'campaign Request',
-      text: 'campaign Request',
-      workspaceId: workspaceId,
-
-      conversation,
-      inviteId: customerId ?? '',
-      channelId: channelId ?? '',
-    };
-
-    formData.append('activity', JSON.stringify(activity));
-    sendCampaign({
-      body: formData,
-      sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
-    }).finally(() => {
-      // @ts-ignore
-      navigation.navigate(ZONOAPPROUTES.CONVERSATION_SCREEN);
-    });
   };
 
   const onUpdateCampaign = () => {
@@ -347,10 +243,49 @@ export const useCreateCampaign = ({ campaignId }: useCreateCampaignProps) => {
   };
 
   const onSendCampaign = () => {
-    if (!isEmpty(getCampaignDetailsResponse.data?.data)) {
-      const { data: campaignData } = getCampaignDetailsResponse.data;
-      const preparedCampaignData = prepareSendCampaignData(campaignData);
-      sendCampaignApi(preparedCampaignData);
+    setSendCampaignLoader(true);
+    publishCampaignAPI({
+      workspaceId,
+      sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
+      body: {
+        campaignId: campaignId,
+        customerIds: [customerId ?? ''],
+      },
+    });
+  };
+
+  useEffect(() => {
+    if (publishCampaignAPIResponse.isSuccess) {
+      setSendCampaignLoader(false);
+      // @ts-ignore
+      navigation.navigate(ZONOAPPROUTES.CONVERSATION_SCREEN);
+    } else if (publishCampaignAPIResponse.isError) {
+      setSendCampaignLoader(false);
+      showErrorToast();
+    }
+  }, [publishCampaignAPIResponse]);
+
+  const handleGoBack = useCallback(() => {
+    if (navigation.canGoBack()) navigation.goBack();
+  }, [navigation]);
+
+  // Campaign Type Selection
+  const onCampaignTypePress = (id: number) => {
+    setCampaignTypeData((prev) =>
+      prev.map((item) => ({ ...item, selected: item.id === id }))
+    );
+  };
+
+  const onRemoveFile = useCallback(() => {
+    setMediafile(null);
+  }, []);
+
+  const onUploadImagePress = async () => {
+    try {
+      const media = await ImagePicker.openPicker(imagePickerConfig as Options);
+      setMediafile({ path: media.path, type: media.mime });
+    } catch {
+      showErrorToast();
     }
   };
 
@@ -368,10 +303,14 @@ export const useCreateCampaign = ({ campaignId }: useCreateCampaignProps) => {
   const allSendCampaignApiLoading = useMemo(() => {
     return (
       sendCampaignLoader ||
-      sendCampaignApiResponse.isLoading ||
+      publishCampaignAPIResponse.isLoading ||
       getCampaignDetailsResponse.isLoading
     );
-  }, [sendCampaignLoader, sendCampaignApiResponse.isLoading]);
+  }, [
+    sendCampaignLoader,
+    publishCampaignAPIResponse.isLoading,
+    getCampaignDetailsResponse.isLoading,
+  ]);
 
   return {
     channel,
