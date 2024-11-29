@@ -294,7 +294,10 @@ export const useAddProductAction = () => {
         showToast({
           canDisplay: true,
           type: ErrorVariants.SUCCESS,
-          message: 'Product created Successfully',
+          message: Strings.PRODUCT_X_SUCCESS.replace(
+            'X',
+            isProductDetail ? 'updated' : 'created'
+          ),
           responseStatus: 'Success!',
         })
       );
@@ -322,7 +325,10 @@ export const useAddProductAction = () => {
         showToast({
           canDisplay: true,
           type: ErrorVariants.DANGER,
-          message: 'Product failed to create',
+          message: Strings.PRODUCT_X_FAIL.replace(
+            'X',
+            isProductDetail ? 'update' : 'create'
+          ),
           responseStatus: 'Error!',
         })
       );
@@ -332,14 +338,13 @@ export const useAddProductAction = () => {
   const uploadScreenButtonPress = () => {
     if (!images.length) {
       showErrorToast([
-        'Atleast one product image is required to create product',
+        `Atleast one product image is required to ${
+          isProductDetail ? 'update' : 'create'
+        } the product`,
       ]);
       return;
     }
     if (isProductDetail) {
-      // Todo
-      // update product api with update image,
-      // navigate to product details screen (aka preview screen)
       addProductCreateHandle();
     } else {
       parseImage();
@@ -353,9 +358,6 @@ export const useAddProductAction = () => {
       showErrorToast(validationErrors);
     } else {
       if (isProductDetail) {
-        // Todo
-        // update product api with updated
-        // navigation to products details screen (aka preview screen)
         addProductCreateHandle();
       } else {
         onPushScreen(AddProductScreenEnum.PREVIEW_SCREEN);
@@ -440,12 +442,7 @@ export const useAddProductAction = () => {
   };
 
   const previewScreenButtonPress = () => {
-    if (isProductDetail) {
-      // add to cart handler
-      addProductCreateHandle();
-    } else {
-      addProductCreateHandle();
-    }
+    addProductCreateHandle();
   };
 
   const otherDetailsScreenButtonPress = () => {

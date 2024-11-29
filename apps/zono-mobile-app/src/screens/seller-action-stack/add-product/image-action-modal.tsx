@@ -22,6 +22,7 @@ import { StyleSheet } from 'react-native';
 import { Divider } from 'react-native-paper';
 import { View } from 'react-native';
 import { useGetMediaActions } from '@zonofi/chats-native';
+import { dispatch, ErrorVariants, showToast } from '@zonofi/seller-rtk-store';
 
 interface Props {
   // image index in the array
@@ -55,6 +56,14 @@ export const ImageActionModal = React.forwardRef<BottomSheetModal, Props>(
         };
         setImages(tempImages);
         resetImageId();
+        dispatch(
+          showToast({
+            canDisplay: true,
+            type: ErrorVariants.SUCCESS,
+            message: Strings.IMAGE_X_SUCCESS.replace('X', 'replaced'),
+            responseStatus: 'success',
+          })
+        );
       }
     };
 
@@ -80,22 +89,30 @@ export const ImageActionModal = React.forwardRef<BottomSheetModal, Props>(
         const filterImage = images.filter((_, index) => index !== imageId);
         setImages([...filterImage]);
         resetImageId();
+        dispatch(
+          showToast({
+            canDisplay: true,
+            type: ErrorVariants.DANGER,
+            message: Strings.IMAGE_X_SUCCESS.replace('X', 'deleted'),
+            responseStatus: 'success',
+          })
+        );
       }
     };
 
     const actions = [
       {
-        name: 'Replace',
+        name: Strings.REPLACE_WITH,
         icon: <SVGS.ReplaceM />,
         onPress: onGalleryOpen,
       },
       {
-        name: 'Make as Main image',
+        name: Strings.MAKE_AS_MAIN_IMG,
         icon: <SVGS.Right />,
         onPress: onUpdateImageAsMain,
       },
       {
-        name: 'Delete',
+        name: Strings.DELETE,
         icon: <SVGS.DeleteM />,
         onPress: onDeleteImage,
         color: colors['lightTheme'].red70Opacity,

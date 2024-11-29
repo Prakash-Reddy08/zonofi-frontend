@@ -57,6 +57,10 @@ export const AddProductScreen: React.FC<
     () => !!route.params?.id,
     [route.params?.id]
   );
+  const isShowLoader = React.useMemo(
+    () => !!route?.params?.id && isProductDetailLoading,
+    [route?.params?.id, isProductDetailLoading]
+  );
 
   const isBackButtonEnable = React.useMemo(
     () =>
@@ -219,17 +223,18 @@ export const AddProductScreen: React.FC<
         { backgroundColor: colors['lightTheme'].cloudedPearl },
       ]}
     >
-      <StatusBar
-        translucent
-        backgroundColor={colors['lightTheme'].white}
-        barStyle={'dark-content'}
-      />
       <TopHeader
         headerText={headerText}
         onCrossPress={!isBackButtonEnable && onGoBack}
         onGoBack={isBackButtonEnable && onGoBack}
         truncateText={false}
-        containerStyles={[globalStyles.borderSolidBottomWidth1]}
+        containerStyles={[
+          !(
+            isProductDetails &&
+            (currentScreen === AddProductScreenEnum.PRODUCT_INFO ||
+              currentScreen === AddProductScreenEnum.UPLOAD_MEDIA)
+          ) && globalStyles.borderSolidBottomWidth1,
+        ]}
         extraAction={
           isProductEditable &&
           isProductDetails &&
@@ -243,7 +248,9 @@ export const AddProductScreen: React.FC<
         currentScreen !== AddProductScreenEnum.PREVIEW_SCREEN && (
           <ProductInfoTabBar />
         )}
-      {(!isProductDetails || !isProductDetailLoading) && (
+      {isShowLoader ? (
+        <ProductPreviewSection isShowLoader={true} />
+      ) : (
         <View style={[globalStyles.flex1, globalStyles.flexColJcSpaceBetn]}>
           <ScrollView
             contentContainerStyle={[globalStyles.gap24]}
@@ -279,7 +286,6 @@ export const AddProductScreen: React.FC<
           <Footer onUpdateCurrentScreen={onUpdateCurrentScreen} />
         </View>
       )}
-      {isProductDetails && isProductDetailLoading && <ListShimmerLoader />}
       {/*add product modals group */}
       <AddProductGroupModal
         ref={addProductGroupModalRef}
