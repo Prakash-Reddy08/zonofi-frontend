@@ -12,9 +12,14 @@ import {
   DashboardAppliedFiltersEnum,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
+import { boolean } from 'zod';
 
 interface filtersHookProps {
   filterType: DashboardFilterTypeEnum;
+}
+interface dashBoardFilterProps {
+  data?: DashboardAppliedFilter;
+  clearFilter?: boolean;
 }
 
 export const useFilters = ({ filterType }: filtersHookProps) => {
@@ -52,6 +57,9 @@ export const useFilters = ({ filterType }: filtersHookProps) => {
       type: filterType,
     });
   };
+  useEffect(() => {
+    fetchAppliedFiltersApi();
+  }, []);
   const fetchDashboardFiltersApi = (
     dashboardFilterEnum: DashboardFilterEnum
   ) => {
@@ -78,7 +86,11 @@ export const useFilters = ({ filterType }: filtersHookProps) => {
     });
   };
 
-  const updateDashboardFiltersApi = (data: DashboardAppliedFilter) => {
+  const updateDashboardFiltersApi = ({
+    data,
+    clearFilter,
+  }: dashBoardFilterProps) => {
+    console.log(data, 'return the dataa');
     const isIncluded = appliedFiltersData?.some((x) => x?.name === data?.name);
     let allData: DashboardAppliedFilter[] = [];
     if (isIncluded) {
@@ -100,11 +112,18 @@ export const useFilters = ({ filterType }: filtersHookProps) => {
       filters = { ...filters, [item?.name]: item?.options };
     });
 
-    const payload = {
+    let payload = {
       sellerWorkspaceId: workspaceId,
       type: filterType,
       filters: filters,
     };
+    if (clearFilter) {
+      payload = {
+        sellerWorkspaceId: workspaceId,
+        type: filterType,
+        filters: {},
+      };
+    }
     updateDashboardFilters(payload);
   };
 
