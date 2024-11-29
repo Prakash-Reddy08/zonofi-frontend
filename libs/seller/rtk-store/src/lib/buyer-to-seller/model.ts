@@ -59,10 +59,10 @@ export interface BulkCustomer {
   phone2?: string;
   somekey?: string;
   senderWorkspaceId: string;
-  customerDetails: CustomerDetails;
+  customerDetails: BulkCustomerDetailsData;
 }
 
-export interface CustomerDetails {
+export interface BulkCustomerDetailsData {
   name: string;
   companyName: string;
   telephone: string;
