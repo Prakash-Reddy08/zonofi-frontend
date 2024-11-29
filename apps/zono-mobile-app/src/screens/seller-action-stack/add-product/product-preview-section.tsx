@@ -10,8 +10,14 @@ import { Image, StyleSheet, Text, View } from 'react-native';
 import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
 import { OtherDetailPreviewSection } from './other-detail-preview-section';
 import { CfaPreviewSection } from './cfa-preview-section';
+import { Skeleton } from 'moti/skeleton';
 
-export const ProductPreviewSection = () => {
+interface ProductPreviewSectionInterface {
+  loading?: boolean;
+}
+export const ProductPreviewSection: React.FC<
+  ProductPreviewSectionInterface
+> = ({ loading }) => {
   const ref = React.useRef<ICarouselInstance>(null);
   const { images, product } = useAddProductContext();
   const [currentImageIndex, setCurrentImageIndex] = React.useState(0);
@@ -20,6 +26,7 @@ export const ProductPreviewSection = () => {
     width: 174,
     height: 174,
   } as const;
+
   return (
     <View style={[globalStyles.gap24, globalStyles.mB24]}>
       <View
@@ -48,7 +55,6 @@ export const ProductPreviewSection = () => {
               autoPlay={false}
               data={images}
               pagingEnabled={true}
-              //   onScrollBegin={onScrollBegin}
               onSnapToItem={(index) => setCurrentImageIndex(index)}
               renderItem={({ item, index }) => {
                 return (
@@ -91,44 +97,58 @@ export const ProductPreviewSection = () => {
               globalStyles.flexRow,
             ]}
           >
-            {product.category.map((item) => {
-              const categoryName =
-                item?.categoryHeirarchy?.split('-')?.at(-1) || '';
-              const bg = getBackgroundColor(categoryName);
-              return (
-                <Tag
-                  text={categoryName}
-                  textColor="#00000099"
-                  backgroundColor={bg}
-                />
-              );
-            })}
+            {loading
+              ? Array.from({ length: 3 }).map((_, index) => (
+                  <Skeleton
+                    key={index}
+                    show={loading}
+                    width={80}
+                    height={30}
+                    colorMode="light"
+                  />
+                ))
+              : product.category.map((item) => {
+                  const categoryName =
+                    item?.categoryHeirarchy?.split('-')?.at(-1) || '';
+                  const bg = getBackgroundColor(categoryName);
+                  return (
+                    <Tag
+                      text={categoryName}
+                      textColor="#00000099"
+                      backgroundColor={bg}
+                    />
+                  );
+                })}
           </View>
         )}
         <View>
+          <Skeleton show={loading} width={80} height={30} colorMode="light">
+            <Text
+              style={[
+                globalStyles.ttHovesDemiBold20,
+                {
+                  color: colors['lightTheme'].primaryTextBlack,
+                  letterSpacing: -0.2,
+                },
+              ]}
+            >
+              {product.title}
+            </Text>
+          </Skeleton>
+        </View>
+        <Skeleton show={loading} width={100} height={30} colorMode="light">
           <Text
             style={[
-              globalStyles.ttHovesDemiBold20,
+              globalStyles.ttHovesDemiBold18,
               {
                 color: colors['lightTheme'].primaryTextBlack,
-                letterSpacing: -0.2,
+                letterSpacing: -0.18,
               },
             ]}
           >
-            {product.title}
+            {`Price: ₹${product.price}`}
           </Text>
-        </View>
-        <Text
-          style={[
-            globalStyles.ttHovesDemiBold18,
-            {
-              color: colors['lightTheme'].primaryTextBlack,
-              letterSpacing: -0.18,
-            },
-          ]}
-        >
-          {`Price: ₹${product.price}`}
-        </Text>
+        </Skeleton>
         <View style={globalStyles.gap12}>
           <Text
             style={[

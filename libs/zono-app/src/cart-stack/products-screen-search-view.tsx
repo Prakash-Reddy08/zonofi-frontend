@@ -45,10 +45,10 @@ export const ProductsScreenSearchView: React.FC<
       const currentPageNo = productsResponse?.originalArgs?.params?.pageNo;
       setProductsList((prevData) => {
         if (currentPageNo === 1) {
-          return productsResponse.data?.products;
+          return productsResponse.data?.products || [];
         } else {
           if (currentPageNo !== lastPageNo) {
-            return [...prevData, ...productsResponse.data?.products];
+            return [...prevData, ...(productsResponse.data?.products || [])];
           } else {
             return prevData;
           }
@@ -85,7 +85,7 @@ export const ProductsScreenSearchView: React.FC<
           onProductCardPress={
             screen !== 'product'
               ? (id) => {
-                  closeSearch();
+                  closeSearch?.();
                   if (!fromCart)
                     navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
                       screen: ZONOAPPROUTES.PRODUCT_DETAILS_SCREEN,

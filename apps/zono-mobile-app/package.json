@@ -93,6 +93,7 @@
     "redux": "*",
     "freerasp-react-native": "*",
     "prop-types": "*",
-    "@react-native-camera-roll/camera-roll": "*"
+    "@react-native-camera-roll/camera-roll": "*",
+    "moti": "*"
   }
 }

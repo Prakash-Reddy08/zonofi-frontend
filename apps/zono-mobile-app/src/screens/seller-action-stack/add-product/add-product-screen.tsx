@@ -256,13 +256,15 @@ export const AddProductScreen: React.FC<
                 />
               )}
               {/* {currentScreen === AddProductScreenEnum.UPLOAD_MEDIA && (
-            <BannerUploadSection onPress={onPressUploadBanner} />
-          )} */}
+                  <BannerUploadSection onPress={onPressUploadBanner} />
+              )} */}
               {currentScreen === AddProductScreenEnum.PRODUCT_INFO && (
                 <ProductEditForm onCategoryInputPress={onCategoryInputPress} />
               )}
               {currentScreen === AddProductScreenEnum.PREVIEW_SCREEN && (
-                <ProductPreviewSection />
+                <ProductPreviewSection
+                  loading={isProductDetails && isProductDetailLoading}
+                />
               )}
               {currentScreen === AddProductScreenEnum.OTHER_DETAILS && (
                 <OtherDetailsSection
@@ -274,7 +276,7 @@ export const AddProductScreen: React.FC<
             <Footer onUpdateCurrentScreen={onUpdateCurrentScreen} />
           </View>
         )}
-        {isProductDetails && isProductDetailLoading && <ListShimmerLoader />}
+        {/* {isProductDetails && isProductDetailLoading && <ListShimmerLoader />} */}
         {/*add product modals group */}
         <AddProductGroupModal
           ref={addProductGroupModalRef}
