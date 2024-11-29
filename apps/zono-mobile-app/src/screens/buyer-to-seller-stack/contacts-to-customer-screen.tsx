@@ -1,34 +1,34 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Alert, View } from 'react-native';
 import {
-  Strings,
   colors,
+  Strings,
   globalStyles,
   ZONOAPPROUTES,
-  AccessContactsComponent,
-  ContactToCustomerListComponent,
   HeaderWithSteps,
+  AccessContactsComponent,
+  BuyerToSellerStackNavProps,
+  ContactToCustomerListComponent,
 } from '@zonofi/zono-app';
 import {
   RESULTS,
-  PERMISSIONS,
   request,
+  PERMISSIONS,
   openSettings,
 } from 'react-native-permissions';
 import {
-  ErrorVariants,
   dispatch,
   showToast,
-  AllContactsData,
-  updatedBuyerSelectedIds,
-  OrganizedContactsData,
-  useAppSelector,
   getSearchKey,
   getWorkspace,
+  ErrorVariants,
+  useAppSelector,
+  AllContactsData,
+  OrganizedContactsData,
+  updatedBuyerSelectedIds,
 } from '@zonofi/seller-rtk-store';
 import { isEmpty, upperCase } from 'lodash';
 import Contacts from 'react-native-contacts';
-import { BuyerToSellerStackNavProps } from '../../navigation';
 
 export const ContactsToCustomerScreen: React.FC<
   BuyerToSellerStackNavProps<'ContactsToCustomerScreen'>

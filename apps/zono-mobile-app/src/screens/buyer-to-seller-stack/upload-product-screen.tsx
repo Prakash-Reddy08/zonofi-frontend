@@ -1,34 +1,34 @@
 import { useEffect, useRef, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import {
-  Divider,
-  Strings,
-  TopHeader,
-  colors,
-  globalStyles,
   Text,
-  UploadFileView,
+  colors,
+  Strings,
+  Divider,
+  Encoding,
+  MediaFile,
+  TopHeader,
+  globalStyles,
   AddItemsView,
   ACTUAL_WIDTH,
+  ZONOAPPROUTES,
   GradientButton,
-  MediaFile,
-  Encoding,
+  UploadFileView,
   ProductListItem,
   SelectedCSVViewComponent,
-  ZONOAPPROUTES,
+  BuyerToSellerStackNavProps,
 } from '@zonofi/zono-app';
 import {
-  ErrorVariants,
-  ProductVariantStateData,
   dispatch,
-  getWorkspace,
   showToast,
+  getWorkspace,
+  ErrorVariants,
   useAppSelector,
   useBulkUploadMutation,
+  ProductVariantStateData,
 } from '@zonofi/seller-rtk-store';
-import DocumentPicker from 'react-native-document-picker';
-import { BuyerToSellerStackNavProps } from '../../navigation';
 import { isEmpty, isNull } from 'lodash';
+import DocumentPicker from 'react-native-document-picker';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 
@@ -57,7 +57,7 @@ export const UploadProductScreen: React.FC<
   >([]);
   const [postBulkProducts, bulkProductsResponse] = useBulkUploadMutation();
   const workspaceDetails = useAppSelector(getWorkspace);
-  console.log('workspaceDetails=-=-=-=-=-=-=-=<>>>', workspaceDetails?.code);
+
   const handleGoBack = () => {
     if (navigation.canGoBack()) {
       navigation.goBack();

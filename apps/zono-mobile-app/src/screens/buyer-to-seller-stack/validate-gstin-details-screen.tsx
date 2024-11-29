@@ -1,31 +1,31 @@
 import { useEffect, useMemo } from 'react';
 import { ScrollView, View } from 'react-native';
 import {
+  Text,
+  SVGS,
+  colors,
+  Strings,
+  globalStyles,
+  ZONOAPPROUTES,
   GradientButton,
   HeaderWithSteps,
-  SVGS,
-  Strings,
-  Text,
-  ZONOAPPROUTES,
-  colors,
-  globalStyles,
+  BuyerToSellerStackNavProps,
 } from '@zonofi/zono-app';
 import {
-  ErrorVariants,
-  UserAddress,
   dispatch,
-  getRefreshToken,
   getToken,
-  getUserData,
-  getWorkspaceId,
   showToast,
+  UserAddress,
+  getUserData,
+  ErrorVariants,
+  getWorkspaceId,
   useAppSelector,
-  useBuyerToSellerApiMutation,
+  getRefreshToken,
   useLazyGetWorkspaceQuery,
   useRegenerateTokenMutation,
+  useBuyerToSellerApiMutation,
 } from '@zonofi/seller-rtk-store';
 import { isEmpty, upperCase } from 'lodash';
-import { BuyerToSellerStackNavProps } from '../../navigation';
 
 export const ValidateGSTINDetailsScreen: React.FC<
   BuyerToSellerStackNavProps<'ValidateGSTINDetailsScreen'>

@@ -1,15 +1,16 @@
 import { useRef, useState } from 'react';
 import { View } from 'react-native';
 import {
-  CreateCampaignDetails,
+  colors,
+  Strings,
+  MediaFile,
+  globalStyles,
   ErrorVariants,
+  ZONOAPPROUTES,
   GradientButton,
   HeaderWithSteps,
-  MediaFile,
-  Strings,
-  ZONOAPPROUTES,
-  colors,
-  globalStyles,
+  CreateCampaignDetails,
+  BuyerToSellerStackNavProps,
 } from '@zonofi/zono-app';
 import {
   dispatch,
@@ -17,7 +18,6 @@ import {
   showToast,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { BuyerToSellerStackNavProps } from '../../navigation';
 import ImagePicker, { Options } from 'react-native-image-crop-picker';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 

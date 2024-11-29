@@ -4,14 +4,14 @@ import {
   Strings,
   colors,
   globalStyles,
-  SelectProductListComponent,
   ZONOAPPROUTES,
   HeaderWithSteps,
   NextActionButton,
+  SelectProductListComponent,
+  BuyerToSellerStackNavProps,
 } from '@zonofi/zono-app';
-import { BuyerToSellerStackNavProps } from '../../navigation';
-import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import { getBuyerSelectedIds, useAppSelector } from '@zonofi/seller-rtk-store';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 
 export const SelectProductScreen: React.FC<
   BuyerToSellerStackNavProps<'SelectProductScreen'>

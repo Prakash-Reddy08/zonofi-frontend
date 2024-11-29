@@ -1,28 +1,28 @@
-import { Keyboard, Image, View } from 'react-native';
 import { useEffect, useRef, useState } from 'react';
+import { Keyboard, Image, View } from 'react-native';
 import {
-  PNGS,
-  Strings,
-  colors,
-  globalStyles,
   Text,
-  AnimatedTextInput,
-  AnimatedTextInputRef,
-  InputKeyboardType,
   SVGS,
-  GradientButton,
+  PNGS,
+  colors,
+  Strings,
+  globalStyles,
   ZONOAPPROUTES,
+  GradientButton,
   HeaderWithSteps,
+  AnimatedTextInput,
+  InputKeyboardType,
+  AnimatedTextInputRef,
+  BuyerToSellerStackNavProps,
 } from '@zonofi/zono-app';
 import {
-  getSelectedPrincipalAccount,
-  getWorkspaceId,
   getWorkspaces,
   useAppSelector,
+  getWorkspaceId,
   useLazyValidateGstInQuery,
+  getSelectedPrincipalAccount,
 } from '@zonofi/seller-rtk-store';
 import { isEmpty } from 'lodash';
-import { BuyerToSellerStackNavProps } from '../../navigation';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 
 const IMAGE_SIZE = 198;

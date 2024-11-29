@@ -1,15 +1,15 @@
 import { ScrollView, StatusBar, View } from 'react-native';
-import { BuyerToSellerStackNavProps } from '../../navigation';
 import {
+  Text,
   SVGS,
   colors,
-  globalStyles,
-  Text,
-  CustomerItemView,
   Strings,
+  globalStyles,
+  CustomerItemView,
+  BuyerToSellerStackNavProps,
 } from '@zonofi/zono-app';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AllContactsData } from '@zonofi/seller-rtk-store';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export const CampaignStatusScreen: React.FC<
   BuyerToSellerStackNavProps<'CampaignStatusScreen'>
@@ -25,6 +25,7 @@ export const CampaignStatusScreen: React.FC<
         telephone: '0917698123456',
         companyName: '',
         status: 'send',
+        customerCode: '',
       },
     },
     {
@@ -35,6 +36,7 @@ export const CampaignStatusScreen: React.FC<
         telephone: '0919123456789',
         companyName: '',
         status: 'failed',
+        customerCode: '',
       },
     },
     {
@@ -45,6 +47,7 @@ export const CampaignStatusScreen: React.FC<
         telephone: '0919345678901',
         companyName: '',
         status: 'send',
+        customerCode: '',
       },
     },
     {
@@ -55,6 +58,7 @@ export const CampaignStatusScreen: React.FC<
         telephone: '0919008123456',
         companyName: '',
         status: 'failed',
+        customerCode: '',
       },
     },
     {
@@ -65,6 +69,7 @@ export const CampaignStatusScreen: React.FC<
         telephone: '0918889345678',
         companyName: '',
         status: 'sending',
+        customerCode: '',
       },
     },
     {
@@ -75,6 +80,7 @@ export const CampaignStatusScreen: React.FC<
         telephone: '0917695432109',
         companyName: '',
         status: 'failed',
+        customerCode: '',
       },
     },
     {
@@ -85,6 +91,7 @@ export const CampaignStatusScreen: React.FC<
         telephone: '0916798901234',
         companyName: '',
         status: 'send',
+        customerCode: '',
       },
     },
     {
@@ -95,6 +102,7 @@ export const CampaignStatusScreen: React.FC<
         telephone: '0919554332211',
         companyName: '',
         status: 'send',
+        customerCode: '',
       },
     },
     {
@@ -105,6 +113,7 @@ export const CampaignStatusScreen: React.FC<
         telephone: '0919988776655',
         companyName: '',
         status: 'failed',
+        customerCode: '',
       },
     },
     {
@@ -115,6 +124,7 @@ export const CampaignStatusScreen: React.FC<
         telephone: '0919293847560',
         companyName: '',
         status: 'sending',
+        customerCode: '',
       },
     },
   ];
