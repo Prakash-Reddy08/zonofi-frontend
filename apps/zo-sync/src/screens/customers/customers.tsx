@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import "./customers.scss";
+import { ZO_SVGS } from "../../assets/svg";
 
 interface Customer {
   customerid: string;
@@ -59,6 +60,9 @@ export const Customers = () => {
               id="syncFrequency"
               value={syncFrequency}
               onChange={(e) => setSyncFrequency(e.target.value)}
+              style={{
+                backgroundImage: ZO_SVGS.ArrowDown
+              }}
             >
               <option value="Todays Sync">Todays Sync</option>
               <option value="Yesterday Sync">Yesterday Sync</option>
