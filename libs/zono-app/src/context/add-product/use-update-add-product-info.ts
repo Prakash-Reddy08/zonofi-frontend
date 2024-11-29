@@ -20,7 +20,7 @@ import { formatToIndianCurrency } from '../../helpers';
 import { modifiedCategoryPayload } from './helper';
 import { SellerActionStackParamList } from '../../navigation';
 import { cloneDeep } from 'lodash';
-
+import { v4 as uuidv4 } from 'uuid';
 /**
  * Custom hook to handle adding or updating product information.
  *
@@ -105,7 +105,7 @@ export const useUpdateAddProductInfo = () => {
         isNoCache: true,
       });
 
-      if (params.isForCurrentCustomer) {
+      if (params?.isForCurrentCustomer) {
         fetchCustomerDetails({
           workspaceId: workspaceId,
           inviteId: customerId || selectedPrincipal?.inviteId || '',
@@ -149,7 +149,8 @@ export const useUpdateAddProductInfo = () => {
           product.assets?.map((asset) => ({
             type: `image/${asset.filename.split('.')?.[1] ?? 'jpeg'}`,
             name: asset?.filename,
-            path: asset.redirectUrl,
+            path: asset?.redirectUrl,
+            id: uuidv4(),
           })) || [];
 
         const division = productsRes?.data?.divisionSummary?.[0];
@@ -179,6 +180,7 @@ export const useUpdateAddProductInfo = () => {
           qtyMultiplier: product.qtyMultiplier?.toString() || '',
           expiryDate: product.expiryDate?.toString() || '',
           currentStock: '',
+          id: product?.id?.toString(),
         });
         setImages(assets);
         setSelectedCfaWithMOQ(selectedCfa);

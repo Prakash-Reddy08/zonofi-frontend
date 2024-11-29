@@ -24,6 +24,7 @@ interface SegmentAnalysisCardProps {
   ) => void;
   chartIndex: number;
   selectedDate?: any;
+  metric: any;
 }
 
 export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
@@ -34,6 +35,7 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
   isError,
   chartIndex,
   selectedDate,
+  metric,
 }) => {
   const { theme } = useContext(ThemeContext);
   const {
@@ -55,7 +57,7 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
 
   React.useEffect(() => {
     setDrillDown(false);
-  }, [selectedDate]);
+  }, [selectedDate, metric]);
 
   const CustomTooltip = (props) => {
     const { active, payload } = props;
@@ -190,6 +192,8 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
           cx="50%"
           cy="50%"
           minAngle={10}
+          startAngle={90}
+          endAngle={-270}
           innerRadius={50}
           outerRadius={90}
           fill="#151515"
@@ -237,6 +241,8 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
             cy="50%"
             minAngle={10}
             innerRadius={28}
+            startAngle={90} 
+            endAngle={-270}
             outerRadius={45}
             fill="#151515"
             label={(props) => null}

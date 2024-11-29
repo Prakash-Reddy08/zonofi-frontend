@@ -11,7 +11,7 @@ interface FooterProps {
   images?: UploadFile[];
   currentImgIndex?: number;
   onUpdateCurrentImgIndex?: (index: number) => void;
-  onRemoveImage: (index: number) => void;
+  onRemoveImage: (id: string) => void;
 }
 
 export const Footer: React.FC<FooterProps> = ({
@@ -36,20 +36,22 @@ export const Footer: React.FC<FooterProps> = ({
         horizontal
         style={[globalStyles.alignSelfCenter]}
         contentContainerStyle={[
-            globalStyles.pT16,
+          globalStyles.pT16,
           globalStyles.gap6,
           globalStyles.alignItemsCenter,
         ]}
       >
-        {images?.map((item, index) => (
-          <ImageBox
-            item={item}
-            index={index}
-            currentImageIndex={currentImgIndex!}
-            onUpdateCurrentImgIndex={onUpdateCurrentImgIndex}
-            onLongPress={onRemoveImage}
-          />
-        ))}
+        {images
+          ?.filter((item) => !item.isArchive)
+          ?.map((item, index) => (
+            <ImageBox
+              item={item}
+              index={index}
+              currentImageIndex={currentImgIndex!}
+              onUpdateCurrentImgIndex={onUpdateCurrentImgIndex}
+              onLongPress={onRemoveImage}
+            />
+          ))}
       </ScrollView>
       <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
         <Text
