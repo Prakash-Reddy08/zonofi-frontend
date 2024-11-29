@@ -60,8 +60,39 @@
           color: #8c8c8c;
         }
         &-message {
+          display: flex;
+          flex-direction: column;
+          justify-content: space-between;
+          align-items: flex-start;
+          width: 256px;
+          height: 172px;
           &-title {
             font-size: 14px;
+          }
+          hr {
+            width: 100%;
+            border: none;
+            height: 1px;
+            background: repeating-linear-gradient(
+              90deg,
+              #000,
+              #000 9px,
+              transparent 6px,
+              transparent 12px
+            );
+          }
+          &-campaign-name {
+            font-size: 14px;
+            color: #8c8c8c;
+          }
+          &-cta {
+            font-size: 14px;
+          }
+        }
+        &-cta-btns {
+          button {
+            width: 100%;
+            background-color: #e6f0ff;
           }
         }
       }
