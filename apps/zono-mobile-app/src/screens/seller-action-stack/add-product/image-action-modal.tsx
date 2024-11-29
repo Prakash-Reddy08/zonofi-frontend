@@ -26,7 +26,7 @@ import { dispatch, ErrorVariants, showToast } from '@zonofi/seller-rtk-store';
 
 interface Props {
   // image index in the array
-  imageId: number;
+  imageId: string;
   resetImageId: () => void;
 }
 
@@ -41,18 +41,22 @@ export const ImageActionModal = React.forwardRef<BottomSheetModal, Props>(
       handleContentLayout,
     } = useBottomSheetDynamicSnapPoints(snapPoints);
     const { images, setImages } = useAddProductContext();
-    const selectedImageUrl = images?.[imageId]?.path;
+    const selectedImgIndex = images.findIndex((img) => img?.id === imageId);
+    const selectedImageUrl = images?.[selectedImgIndex]?.path;
     const onClose = () => {
       ref?.current?.dismiss();
     };
 
     const onUploadPic = async (media: CropRectImage) => {
       onClose();
-      if (isFinite(imageId)) {
+      if (imageId) {
         const tempImages = [...images];
-        tempImages[imageId] = {
+        const imageIndex = images?.findIndex((img) => img?.id === imageId);
+        tempImages[imageIndex] = {
           type: media?.mime,
           path: media?.path,
+          isNew: tempImages[imageIndex]?.isNew,
+          name: tempImages[imageIndex]?.name,
         };
         setImages(tempImages);
         resetImageId();
@@ -75,9 +79,9 @@ export const ImageActionModal = React.forwardRef<BottomSheetModal, Props>(
 
     const onUpdateImageAsMain = () => {
       onClose();
-      if (isFinite(imageId)) {
-        const currentImage = images[imageId];
-        const filterImages = images.filter((_, index) => index !== imageId);
+      if (imageId) {
+        const currentImage = images.find((img) => img?.id === imageId)!;
+        const filterImages = images.filter((img) => img?.id !== imageId);
         setImages([currentImage, ...filterImages]);
         resetImageId();
       }
@@ -85,9 +89,18 @@ export const ImageActionModal = React.forwardRef<BottomSheetModal, Props>(
 
     const onDeleteImage = () => {
       onClose();
-      if (isFinite(imageId)) {
-        const filterImage = images.filter((_, index) => index !== imageId);
-        setImages([...filterImage]);
+      if (imageId) {
+        const tempImgs = [...images];
+        const imageIndex = tempImgs.findIndex((img) => img?.id === imageId);
+        if (tempImgs?.[imageIndex]?.isNew) {
+          setImages(tempImgs.filter((img) => img?.id !== imageId));
+        } else {
+          tempImgs[imageIndex] = {
+            ...(tempImgs?.[imageIndex] || {}),
+            isArchive: true,
+          };
+          setImages(tempImgs);
+        }
         resetImageId();
         dispatch(
           showToast({
