@@ -233,7 +233,7 @@ export const DashboardAppliedFilters: React.FC<
                   className="dashboard-filters-list-item-text"
                   style={theme.fontConfig.regular}
                 >
-                  {item}
+                  {item.charAt(0).toUpperCase() + item.slice(1)}
                 </div>
               </div>
             ))}

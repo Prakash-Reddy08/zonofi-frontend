@@ -47,7 +47,7 @@ interface ProductsInfoCardProps {
   isRemap?: boolean;
   isHideAddToCartOrOrder?: boolean;
   screen?: string;
-  onProductItemPress?: (item: ProductVariants) => void;
+  onProductItemPress?: (item: number) => void;
   requiredThirdSection?: React.ReactNode;
   cfaId?: string;
   isShowImg?: boolean;
@@ -121,7 +121,6 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
             <View
               style={[
                 globalStyles.flexRowAlCenter,
-                globalStyles.mB3,
                 globalStyles.gap4,
                 globalStyles.flexWrap,
               ]}
@@ -129,7 +128,7 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
               {item?.collections?.includes(Strings.NEW.toLowerCase()) && (
                 <NewTag />
               )}
-              {item?.promotions?.map((item) => (
+              {item?.promotions?.slice(0, 2)?.map((item) => (
                 <PromotionTag
                   promotionType={item?.promotionType}
                   baseQty={item?.minQtyASC}
@@ -137,6 +136,14 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
                   discount={Number(item?.discount)}
                 />
               ))}
+              {item?.promotions && item?.promotions?.length > 2 && (
+                <Text
+                  style={[
+                    globalStyles.ttHovesDemiBold12,
+                    { color: colors['lightTheme'].secondaryBlack },
+                  ]}
+                >{`+${Number(item?.promotions?.length) - 2}`}</Text>
+              )}
             </View>
             <View style={[globalStyles.flexRowAlCenter]}>
               <Text
@@ -264,7 +271,10 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
 
   return (
     <TouchableOpacity
-      onPress={() => onProductItemPress?.(item?.id)}
+      onPress={() => {
+        if (screen) onProductItemPress?.(item?.id);
+        else onProductCardPress?.(item?.id);
+      }}
       activeOpacity={0.7}
       style={[
         globalStyles.flex1,
