@@ -1,5 +1,5 @@
 import React, { useContext } from 'react';
-
+import { ChatSVGS } from '@zonofi/chats-common';
 import './chat-mobile-layout.scss';
 import { ThemeContext } from '@zonofi/shared';
 import { COMMS_PNGS, COMMS_SVGS } from '../assets';
@@ -13,7 +13,7 @@ interface ChatMobileLayoutProps {
 export const ChatMobileLayout: React.FC<ChatMobileLayoutProps> = ({
   children,
   chatMobileStyle,
-  mobileLayoutStyles
+  mobileLayoutStyles,
 }) => {
   const { theme } = useContext(ThemeContext);
   return (
@@ -38,7 +38,15 @@ export const ChatMobileLayout: React.FC<ChatMobileLayoutProps> = ({
         </div>
       </div>
 
-      <div className="chat-mobile-layout-body" style={chatMobileStyle}>
+      <div
+        className="chat-mobile-layout-body"
+        style={{
+          ...chatMobileStyle,
+          backgroundImage: `url(${ChatSVGS.ChatBackground})`,
+          backgroundRepeat: 'repeat',
+          backgroundColor: '#FCF9F3',
+        }}
+      >
         {children}
       </div>
 
