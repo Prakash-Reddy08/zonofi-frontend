@@ -695,7 +695,6 @@ export const ChatDrawerForCreateCampaign: React.FC<
       },
     },
   };
-
   const isUserPermittedToEditCampaign = useGetIsUserPermitted([
     'campaign_write',
   ]);
@@ -1477,78 +1476,82 @@ export const ChatDrawerForCreateCampaign: React.FC<
                     </div>
                   </>
                 ) : (
-                  <div
-                    className="edit-campaign-button"
-                    style={theme.fontConfig.semiBold}
-                    onClick={() => setCampaignEdit(true)}
-                  >
-                    Edit Template
-                  </div>
-                )
-              ))}
+                  isUserPermittedToEditCampaign && (
+                    <div
+                      className="edit-campaign-button"
+                      style={theme.fontConfig.semiBold}
+                      onClick={() => setCampaignEdit(true)}
+                    >
+                      Edit Template
+                    </div>
+                  )
+                ))}
 
-            {!campaignEdit &&
-              (activeScreen === ActiveCampaignView.PRODUCT_SELECT_VIEW ? (
-                <>
-                  <div
-                    className="edit-campaign-button"
-                    style={theme.fontConfig.semiBold}
-                    onClick={() => {
-                      setSelectedProductIds(
-                        campaignByIdResponse?.data?.data?.productVariants?.map(
-                          (x) => x?.productVariants?.[0]?.id
-                        ) ?? []
-                      );
-                      setActiveScreen(ActiveCampaignView.CREATE_CAMPAIGN_VIEW);
-                    }}
-                  >
-                    Cancel
-                  </div>
+              {!campaignEdit &&
+                (activeScreen === ActiveCampaignView.PRODUCT_SELECT_VIEW ? (
+                  <>
+                    <div
+                      className="edit-campaign-button"
+                      style={theme.fontConfig.semiBold}
+                      onClick={() => {
+                        setSelectedProductIds(
+                          campaignByIdResponse?.data?.data?.productVariants?.map(
+                            (x) => x?.productVariants?.[0]?.id
+                          ) ?? []
+                        );
+                        setActiveScreen(
+                          ActiveCampaignView.CREATE_CAMPAIGN_VIEW
+                        );
+                      }}
+                    >
+                      Cancel
+                    </div>
+                    <div
+                      className="save-campaign-button"
+                      style={theme.fontConfig.semiBold}
+                      onClick={() => {
+                        setSendNow(false);
+                        fetchCreateCampaign(false, 'update', 'product');
+                      }}
+                    >
+                      Save
+                    </div>
+                  </>
+                ) : (
+                  isUserPermittedToEditCampaign && (
+                    <div
+                      className="edit-campaign-button"
+                      style={theme.fontConfig.semiBold}
+                      onClick={() =>
+                        setActiveScreen(ActiveCampaignView.PRODUCT_SELECT_VIEW)
+                      }
+                    >
+                      Edit Products
+                    </div>
+                  )
+                ))}
+
+              {activeScreen !== ActiveCampaignView.PRODUCT_SELECT_VIEW &&
+                !campaignEdit &&
+                isUserPermittedToPublishCampaign && (
                   <div
                     className="save-campaign-button"
-                    style={theme.fontConfig.semiBold}
                     onClick={() => {
-                      setSendNow(false);
-                      fetchCreateCampaign(false, 'update', 'product');
+                      setSendNow(true);
+                      sendCampaigns();
+                    }}
+                    style={{
+                      ...theme.fontConfig.semiBold,
+                      backgroundColor: isContinueEnable ? '#32A7E8' : '#999',
+                      cursor: isContinueEnable ? 'pointer' : 'default',
+                      ...globalStyles.mR10,
                     }}
                   >
-                    Save
+                    Send
                   </div>
-                </>
-              ) : (
-                isUserPermittedToEditCampaign && (
-                  <div
-                    className="edit-campaign-button"
-                    style={theme.fontConfig.semiBold}
-                    onClick={() =>
-                      setActiveScreen(ActiveCampaignView.PRODUCT_SELECT_VIEW)
-                    }
-                  >
-                    Edit Products
-                  </div>
-                )
-              ))}
-
-            {activeScreen !== ActiveCampaignView.PRODUCT_SELECT_VIEW &&
-              !campaignEdit &&
-              isUserPermittedToPublishCampaign && (
-                <div
-                  className="save-campaign-button"
-                  onClick={() => {
-                    setSendNow(true);
-                    sendCampaigns();
-                  }}
-                  style={{
-                    ...theme.fontConfig.semiBold,
-                    backgroundColor: isContinueEnable ? '#32A7E8' : '#999',
-                    cursor: isContinueEnable ? 'pointer' : 'default',
-                    ...globalStyles.mR10,
-                  }}
-                >
-                  Send
-                </div>
-              )}
-          </div>
+                )}
+            </div>
+          </>
         ) : (
           <div
             className="save-campaign-button"
