@@ -182,16 +182,17 @@ export const CompanyHome: React.FC = () => {
                     />
                   </div>
                 ) : (
-                  <div className="report-drop-down report-drop-down-select-date">
-                    <div className="company-home-report-header-right-container ">
-                      <img src={Z_SVGS.Calender} alt="" />
-                      <span
-                        className="company-home-selected-date-label"
-                        style={theme.fontConfig.regular}
-                      >
-                        {selectedDate?.label}
-                      </span>
-                    </div>
+                  <div className="report-drop-down">
+                    <span
+                      className="company-home-selected-date-label"
+                      style={theme.fontConfig.bold}
+                    >
+                      {`${moment(selectedDate?.dateTime.startDate).format(
+                        'DD-MM-YY'
+                      )} to ${moment(selectedDate?.dateTime.endDate).format(
+                        'DD-MM-YY'
+                      )}`}
+                    </span>
                     <img
                       alt=""
                       width="12px"
@@ -226,7 +227,6 @@ export const CompanyHome: React.FC = () => {
                     setDateSelectionRange={setDateSelectionRange}
                   />
                 ) : (
-
                   <DateList
                     setSelectedDate={setSelectedDate}
                     setOpenDateList={setOpenDateList}
