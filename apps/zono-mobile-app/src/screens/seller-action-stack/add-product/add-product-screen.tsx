@@ -49,7 +49,7 @@ export const AddProductScreen: React.FC<
   const { currentScreen, onPushScreen, onPopScreen, isProductDetailLoading } =
     useAddProductContext();
   const isProductEditable = useGetIsUserPermitted(['product_write']);
-  
+
   // hook to update info related to product and customer
   useUpdateAddProductInfo();
 
@@ -248,17 +248,18 @@ export const AddProductScreen: React.FC<
           <ScrollView
             contentContainerStyle={[globalStyles.gap24]}
             keyboardShouldPersistTaps={'handled'}
-            keyboardDismissMode="interactive"
           >
             {currentScreen !== AddProductScreenEnum.PREVIEW_SCREEN &&
               currentScreen !== AddProductScreenEnum.OTHER_DETAILS && (
                 <Header screen={currentScreen} />
               )}
-            <ImageUploadSection
-              onUploadImage={onUploadImage}
-              onEditImage={onEditImage}
-              onOpenCropPress={onCropImageModalOpen}
-            />
+            {currentScreen === AddProductScreenEnum.UPLOAD_MEDIA && (
+              <ImageUploadSection
+                onUploadImage={onUploadImage}
+                onEditImage={onEditImage}
+                onOpenCropPress={onCropImageModalOpen}
+              />
+            )}
             {/* {currentScreen === AddProductScreenEnum.UPLOAD_MEDIA && (
             <BannerUploadSection onPress={onPressUploadBanner} />
           )} */}

@@ -227,6 +227,7 @@ export const CategorySelectionModal = React.forwardRef<BottomSheetModal, Props>(
           <ScrollView
             showsHorizontalScrollIndicator={false}
             horizontal
+            keyboardShouldPersistTaps="handled"
             style={[
               globalStyles.flex1,
               globalStyles.borderRd12,
@@ -310,6 +311,7 @@ export const CategorySelectionModal = React.forwardRef<BottomSheetModal, Props>(
             width: ACTUAL_WIDTH * 0.28,
           },
         ]}
+        keyboardBlurBehavior="none"
       >
         <View
           style={[
