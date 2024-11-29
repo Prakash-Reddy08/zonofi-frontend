@@ -118,6 +118,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
     useState<string>('LIST');
   const [selectedCampaignId, setSelectedCampaignId] = useState<string>();
   const [sendNow, setSendNow] = useState<boolean>(false);
+  const [base64Uri, setBase64Uri] = useState<string>('');
 
   const [toastMsg, setToastMsg] = useState<TostMsg>({
     toast: false,
@@ -255,6 +256,11 @@ export const ChatDrawerForCreateCampaign: React.FC<
     campaignByIdResponse?.data?.data?.imagePreview &&
       setSelectedProductView(campaignByIdResponse?.data?.data?.imagePreview);
   };
+
+  const isSaveDisabled =
+    _.isEmpty(campaignName) ||
+    _.isEmpty(campaignDescription) ||
+    (selectedProductView === 'LIST' && _.isEmpty(fileData?.uri));
 
   useEffect(() => {
     if (campaignByIdResponse?.data?.data && campaignByIdResponse?.isSuccess) {
@@ -646,11 +652,12 @@ export const ChatDrawerForCreateCampaign: React.FC<
       .then((result: any) => {
         const file = result?.output[0].file;
 
-        setFileData({
-          uri: result?.output[0].uri as string,
-          type: result?.output[0].file.type,
-          data: result?.output[0].data,
-        });
+        // setFileData({
+        //   uri: result?.output[0].uri as string,
+        //   type: result?.output[0].file.type,
+        //   data: result?.output[0].data,
+        // });
+        setBase64Uri(result?.output[0].uri as string);
 
         setUploadedFileDetails(file);
       })
@@ -755,7 +762,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
               <>
                 <TransformComponent>
                   <img
-                    src={fileData?.uri}
+                    src={base64Uri}
                     alt="Draggable Zoomable"
                     onMouseMove={handleMouseMove}
                     onMouseUp={handleMouseUp}
@@ -1444,11 +1451,17 @@ export const ChatDrawerForCreateCampaign: React.FC<
                     </div>
                     <div
                       className="save-campaign-button"
-                      style={theme.fontConfig.semiBold}
+                      style={{
+                        ...theme.fontConfig.semiBold,
+                        cursor: isSaveDisabled ? 'default' : 'pointer',
+                        backgroundColor: isSaveDisabled ? '#999' : '#32A7E8',
+                      }}
                       onClick={() => {
-                        setSendNow(false);
-                        fetchCreateCampaign(false, 'update', 'details');
-                        setCampaignEdit(false);
+                        if (!isSaveDisabled) {
+                          setSendNow(false);
+                          fetchCreateCampaign(false, 'update', 'details');
+                          setCampaignEdit(false);
+                        }
                       }}
                     >
                       Save
@@ -1593,9 +1606,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
   };
   const renderUploadButton = () => {
     return fileUploaded && !openUploadModal ? (
-      <div
-        className="uploaded-container"
-      >
+      <div className="uploaded-container">
         {!_.isEmpty(error) ? (
           <>
             <div

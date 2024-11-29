@@ -81,6 +81,7 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
     error,
     fileSize,
     cancelUpload,
+    base64Uri
   } = useCreateCampaign({
     onClose,
     actionType,
@@ -161,6 +162,7 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
             cancelUpload={cancelUpload}
             setOpenUploadModal={setOpenUploadModal}
             setUploadedFileDetails={setUploadedFileDetails}
+            base64Uri={base64Uri}
           />
         }
         customModalStyle={{
