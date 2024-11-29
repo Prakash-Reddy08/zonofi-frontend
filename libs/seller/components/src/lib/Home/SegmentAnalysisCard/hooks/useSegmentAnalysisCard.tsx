@@ -53,7 +53,7 @@ export const useSegmentAnalysisCard = ({
       case SegmentDimension.STATE:
         return drilldown ? 'District Dimensions' : 'Location Dimensions';
       case SegmentDimension.CUSTOMER:
-        return drilldown ? 'Category Dimensions' : 'Customer Dimentions';
+        return drilldown ? 'Category Dimensions' : 'Customer Dimensions';
       default:
         return '';
     }

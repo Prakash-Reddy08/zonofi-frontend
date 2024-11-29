@@ -24,7 +24,7 @@ import {
   getWorkspaceId,
   updateCheckinCustomer,
   useCartSummaryMutation,
-  useLazyCustomerVisitQuery,
+  useLazyGetVisitsQuery,
   getUserData,
 } from '@zonofi/seller-rtk-store';
 import {
@@ -55,7 +55,7 @@ export const ConversationScreen: React.FC<
   // Apis
   const [searchPriceListAPI] = usePriceListSearchMutation();
   const [fetchCartSummary] = useCartSummaryMutation();
-  const [fetchVisits] = useLazyCustomerVisitQuery();
+  const [fetchVisits] = useLazyGetVisitsQuery();
 
   // Selectors
   const channel = getCurrentChannel(store.getState());

@@ -12,12 +12,10 @@ import { TextInput } from 'react-native-paper';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import { InputKeyboardType } from '../types';
 import _ from 'lodash';
-import { useInput } from '../hooks';
 import { TextInputMaskOptionProp } from 'react-native-masked-text';
-import { textInputValidate } from '../helpers';
 import { colors } from '../colors/colors';
 import { fontConfig } from '../fonts/fonts';
-import { ValidationRule } from '@zonofi/common';
+import { textInputValidate, ValidationRule, useInput } from '@zonofi/common';
 
 /* eslint-disable-next-line */
 export interface InputFieldProps {
@@ -149,12 +147,8 @@ export const InputField: React.FC<InputFieldProps> = ({
           }
           checkValue(
             text_,
-            mask,
-            maskType,
             setText,
-            undefined,
             [...validationRules, textInputValidate],
-            [],
             setErrors,
             validate
           );

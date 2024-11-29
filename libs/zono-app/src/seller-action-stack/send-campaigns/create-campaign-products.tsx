@@ -1,12 +1,11 @@
 import React from 'react';
-import { View, TouchableOpacity, FlatList } from 'react-native';
-import Icon from 'react-native-easy-icon';
-import { colors, globalStyles } from '../../styles';
-import { ACTUAL_WIDTH, Strings } from '../../constants';
-import { AddItemsView, Divider, Text } from '../../common';
-import { getCampaignsProduct, useAppSelector } from '@zonofi/seller-rtk-store';
-import { CampaignProductItem } from './campaign-product-item';
+import { View, FlatList } from 'react-native';
 import { isEmpty } from 'lodash';
+import { Strings } from '../../constants';
+import { AddItemsView, Divider, Text } from '../../common';
+import { colors, globalStyles } from '../../styles';
+import { CampaignProductItem } from './campaign-product-item';
+import { getCampaignsProduct, useAppSelector } from '@zonofi/seller-rtk-store';
 
 interface CreateCompaignProductsProps {
   onAddProducts: () => void;
@@ -15,7 +14,7 @@ interface CreateCompaignProductsProps {
 
 export const CreateCompaignProducts: React.FC<CreateCompaignProductsProps> = ({
   onAddProducts = () => {},
-  showBottomSpace=true,
+  showBottomSpace = true,
 }) => {
   const campaignProducts = useAppSelector(getCampaignsProduct);
 

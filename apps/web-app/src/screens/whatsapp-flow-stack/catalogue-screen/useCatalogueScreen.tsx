@@ -260,16 +260,36 @@ export const useCatalogueScreen = () => {
   }, [campaignId, getCampaignDetailsResponse]);
 
   const showPrice = useMemo(() => {
-    if (listData?.length !== 0) {
-      if (isNull(listData?.[0]?.pts) || listData?.[0]?.pts === 0) {
+    if (isCampaign) {
+      if (getCampaignDetailsResponse?.data?.data?.type !== 'ORDER') {
         return false;
+      } else {
+        return true;
       }
     }
     if (isPriceList) {
       return true;
     }
-    return true;
-  }, [listData, isPriceList]);
+    if (
+      listData?.length !== 0 &&
+      getConfigAPIResponse?.isSuccess &&
+      getConfigAPIResponse?.data
+    ) {
+      if (
+        getConfigAPIResponse?.data?.config?.displayCataloguePrices &&
+        getConfigAPIResponse?.data?.config?.displayCataloguePrices !== 'false'
+      ) {
+        return true;
+      }
+    }
+    return false;
+  }, [
+    isCampaign,
+    isPriceList,
+    listData,
+    getConfigAPIResponse,
+    getCampaignDetailsResponse,
+  ]);
 
   const showImage = useMemo(() => {
     if (getConfigAPIResponse?.isSuccess && getConfigAPIResponse?.data) {
@@ -314,7 +334,7 @@ export const useCatalogueScreen = () => {
         sellerWorkspaceId: workspaceId,
         workspaceId: workspaceId,
         searchKey,
-        camapaignType: getCampaignDetailsResponse?.data?.data?.type,
+        campaignType: getCampaignDetailsResponse?.data?.data?.type,
       });
     }
   };
@@ -741,6 +761,7 @@ export const useCatalogueScreen = () => {
       setSelectedCategories([]);
       setPageNo(1);
     } else {
+      setListData([]);
       if (isCatalogue) {
         getProductsList();
       } else if (isCampaign) {

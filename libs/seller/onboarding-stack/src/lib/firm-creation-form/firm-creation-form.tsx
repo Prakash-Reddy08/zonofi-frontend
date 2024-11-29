@@ -1,3 +1,4 @@
+import { valueRequired } from '@zonofi/common';
 import {
   WorkspacePostRequest,
   getCustomerInvite,
@@ -10,7 +11,6 @@ import {
   InputField,
   Strings,
   ThemeContext,
-  valueRequired,
 } from '@zonofi/shared';
 import _ from 'lodash';
 import moment from 'moment';
@@ -238,8 +238,13 @@ export const FirmCreationForm: React.FC<FirmCreationFormProps> = ({
 };
 
 const styles = StyleSheet.create({
-  mainSection: { margin: 'auto', maxWidth: 800, },
-  rowCenter: { flexDirection: 'row', alignItems: 'center', marginTop: 10, marginBottom: 10, },
+  mainSection: { margin: 'auto', maxWidth: 800 },
+  rowCenter: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 10,
+    marginBottom: 10,
+  },
   boldText: {
     ...fontConfig.default.segoeBold,
     fontSize: 20,
@@ -249,7 +254,9 @@ const styles = StyleSheet.create({
   boldText16: {
     ...fontConfig.default.segoeBold,
     fontSize: 16,
-    lineHeight: 21, marginTop: 10, marginBottom: 10,
+    lineHeight: 21,
+    marginTop: 10,
+    marginBottom: 10,
     color: colors.eerieBlack.teritiary,
   },
   editButton: {
@@ -276,7 +283,9 @@ const styles = StyleSheet.create({
   buttonText: {
     ...fontConfig.default.segoeBold,
     fontSize: 16,
-    textAlign: 'center', paddingLeft: 40, paddingRight: 40,
+    textAlign: 'center',
+    paddingLeft: 40,
+    paddingRight: 40,
     color: colors.white.color,
   },
   editbuttonText: {

@@ -210,7 +210,6 @@ import MinusIcon from './svgs/minus-icon.svg';
 import IconPlus from './svgs/plus-icon.svg';
 import ReturnIcon from './svgs/return.svg';
 import ZotokIcon from './svgs/brand-logos/zotok.svg';
-import WhatsAppBackground from './svgs/whatsapp-background.svg';
 import DownloadIcon from './svgs/icon-download.svg';
 import DocumentIcon from './svgs/document-icon.svg';
 import TrendingDown from './svgs/trending-down.svg';
@@ -291,8 +290,10 @@ import NeutralGrey from './svgs/Neutral-grey.svg';
 import Image from './svgs/image.svg';
 import Loader from './svgs/loader.svg';
 import CampaignDefaultImg from './svgs/campaign-default.svg';
+import Campaign from './pngs/campaign.png';
 export const SHARED_PNGS = {
   DefaultSize: DefaultSize,
+  CampaignIcon: Campaign
 };
 
 export const SHARED_SVGS = {
@@ -535,7 +536,6 @@ export const SHARED_SVGS = {
   CloseCross,
   ReturnIcon,
   ZotokIcon,
-  WhatsAppBackground,
   New: New,
   offer: offer,
   Special: Special,

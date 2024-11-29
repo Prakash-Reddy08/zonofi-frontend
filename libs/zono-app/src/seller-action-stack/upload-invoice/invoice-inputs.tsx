@@ -1,5 +1,5 @@
 import React from 'react';
-import { formatToIndianCurrency, valueRequired } from '../../helpers';
+import { formatToIndianCurrency } from '../../helpers';
 import { OrderNumbers, UploadInvoiceInputs } from './interface';
 import { InputKeyboardType } from '../../types';
 import { View } from 'react-native';
@@ -11,6 +11,7 @@ import { AnimatedTextInput, Text } from '../../common';
 import { DatePickerInput } from 'react-native-paper-dates';
 import { Picker } from '@react-native-picker/picker';
 import Icon from 'react-native-easy-icon';
+import { valueRequired } from '@zonofi/common';
 
 const ShimmerView = createShimmerPlaceholder(LinearGradient);
 

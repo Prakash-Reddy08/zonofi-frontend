@@ -163,6 +163,8 @@ export const QuickLinksGroup: React.FC<QuickLinksGroupProps> = ({
       textStyle: [globalStyles.ttHovesMedium14, { marginTop: -6 }],
     },
   ];
+
+  
   return (
     <View style={[globalStyles.mT12, containerStyle]}>
       <Text
@@ -194,7 +196,7 @@ export const QuickLinksGroup: React.FC<QuickLinksGroupProps> = ({
             return i;
           })
           .map((val) => {
-            const SVG = SVGS[val.iconName];
+            const SVG = SVGS[val?.iconName];
             return (
               <View>
                 <IconTextBox

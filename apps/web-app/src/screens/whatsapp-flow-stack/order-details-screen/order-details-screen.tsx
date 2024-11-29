@@ -241,6 +241,18 @@ export const OrderDetailsScreen: React.FC = () => {
     return false;
   }, [getConfigAPIResponse]);
 
+  const showPrice = useMemo(() => {
+    if (getConfigAPIResponse?.isSuccess && getConfigAPIResponse?.data) {
+      if (
+        getConfigAPIResponse?.data?.config?.displayCataloguePrices &&
+        getConfigAPIResponse?.data?.config?.displayCataloguePrices !== 'false'
+      ) {
+        return true;
+      }
+    }
+    return false;
+  }, [getConfigAPIResponse]);
+
   const getOrder = async () => {
     if (isPoFile) {
       if (fromScreen) {
@@ -251,7 +263,7 @@ export const OrderDetailsScreen: React.FC = () => {
             customerId: inviteId,
             includePromotionData: true,
             sellerWorkspaceId: seller?.workspaceId,
-            camapaignType: campaignType,
+            campaignType: campaignType,
           },
         });
       } else {
@@ -294,7 +306,7 @@ export const OrderDetailsScreen: React.FC = () => {
             customerId: inviteId,
             includePromotionData: true,
             sellerWorkspaceId: seller?.workspaceId,
-            camapaignType: campaignType,
+            campaignType: campaignType,
           },
         });
       } else {
@@ -547,11 +559,13 @@ export const OrderDetailsScreen: React.FC = () => {
   }, []);
 
   const showOrderEditScreen = useMemo(() => {
+    if (data?.status === OrderStatusEnum.ADDING_ITEMS) {
+      return true;
+    }
     return (
-      (data?.status === OrderStatusEnum.ADDING_ITEMS ||
-        data?.status === OrderStatusEnum.ORDER_CREATED ||
+      (data?.status === OrderStatusEnum.ORDER_CREATED ||
         data?.status?.toLowerCase()?.includes('submitted')) &&
-      data?.userType !== 'C'
+      !['C', 'Customer'].includes(data?.userType)
     );
   }, [data]);
 
@@ -603,6 +617,7 @@ export const OrderDetailsScreen: React.FC = () => {
           editOrderResponse?.isLoading || addToCartAPIResponse?.isLoading
         }
         showProductImage={showImage}
+        showPrice={showPrice}
       />
       {/* <ToastComponent onDismiss={onDismiss} /> */}
     </>

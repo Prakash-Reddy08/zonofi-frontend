@@ -8,6 +8,7 @@
       "application": {
         "style": "none",
         "linter": "eslint",
+        "bundler": "webpack",
         "babel": true
       },
       "component": {

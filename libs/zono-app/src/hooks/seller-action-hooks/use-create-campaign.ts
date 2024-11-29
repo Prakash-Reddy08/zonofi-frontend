@@ -18,7 +18,7 @@ import {
   getSelectedPrincipalAccount,
   useLazyGetCampaignDetailsV2Query,
 } from '@zonofi/seller-rtk-store';
-import { isEmpty } from 'lodash';
+import { isEmpty, lowerCase } from 'lodash';
 import { MediaFile } from '../../types';
 import { getConfigValue } from '@zonofi/common';
 import { Strings, ZONOAPPROUTES } from '../../constants';
@@ -112,16 +112,23 @@ export const useCreateCampaign = ({ campaignId }: useCreateCampaignProps) => {
     })
       .unwrap()
       .then((data) => {
-        const { campaignName, description, productVariants, source } =
+        const { campaignName, description, productVariants, source, type } =
           data?.data || {};
 
         setInputs({
           title: campaignName || '',
           description: description || '',
         });
+
         setMediafile(
           source ? { path: String(source), type: 'image/jpg' } : null
         );
+
+        const updatedCampaignTypeData = campaignTypeData.map((item) => ({
+          ...item,
+          selected: item.value === lowerCase(type),
+        }));
+        setCampaignTypeData(updatedCampaignTypeData);
 
         const selectedItems = transformProductVariants(productVariants || []);
         dispatch(
@@ -263,11 +270,11 @@ export const useCreateCampaign = ({ campaignId }: useCreateCampaignProps) => {
   }, [navigation]);
 
   // Campaign Type Selection
-  const onCampaignTypePress = useCallback((id: number) => {
+  const onCampaignTypePress = (id: number) => {
     setCampaignTypeData((prev) =>
       prev.map((item) => ({ ...item, selected: item.id === id }))
     );
-  }, []);
+  };
 
   const onRemoveFile = useCallback(() => {
     setMediafile(null);

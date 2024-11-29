@@ -19,12 +19,15 @@ import {
   checkIfAnyCustomerFilterApplied,
   checkIfAnyIssueFilterApplied,
 } from './helper';
+import { isEqual } from 'lodash';
+
 interface Params {
   selectedThread: ChannelTypeEnum | 'C';
 }
 export const useApplyThreadsFilter = ({ selectedThread }: Params) => {
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
   const appliedFilters = useAppSelector(getAppliedFilters);
+  const appliedFilterRef = React.useRef(appliedFilters);
   const unreadFilter =
     appliedFilters?.booleanInputItem?.[BooleanInputItemOptions.UnreadMessages];
   const [post, response] = useApplyThreadsFilterMutation();
@@ -72,15 +75,19 @@ export const useApplyThreadsFilter = ({ selectedThread }: Params) => {
   };
 
   React.useEffect(() => {
-    if (selectedThread === 'C') {
-      const payload = buildCustomerThreadPayload(appliedFilters);
-      handlePost(payload);
+    if (!isEqual(appliedFilterRef.current, appliedFilters)) {
+      appliedFilterRef.current = appliedFilters;
+
+      if (selectedThread === 'C') {
+        const payload = buildCustomerThreadPayload(appliedFilters);
+        handlePost(payload);
+      }
+      if (selectedThread === ChannelTypeEnum.ISSUETHREAD) {
+        const payload = buildIssueThreadPayload(appliedFilters);
+        handlePost(payload);
+      }
     }
-    if (selectedThread === ChannelTypeEnum.ISSUETHREAD) {
-      const payload = buildIssueThreadPayload(appliedFilters);
-      handlePost(payload);
-    }
-  }, [appliedFilters]);
+  }, [appliedFilters, selectedThread]);
 
   React.useEffect(() => {
     if (response.isSuccess) {

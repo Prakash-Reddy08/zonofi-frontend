@@ -251,11 +251,9 @@ export const Mapping: React.FC<MappingProps> = ({ onMappingComplete }) => {
       }
       setError(false);
 
-      const columnMappingOptions =
-        columnMapping && Object.values(columnMapping);
       const combinedOptions = [
-        ...columnMappingOptions,
-        ...[fileColumnNames ? fileColumnNames : []],
+        ...(columnMapping ? Object.values(columnMapping) : []),
+        ...(fileColumnNames ? fileColumnNames : []),
       ];
 
       setOptions(
@@ -269,18 +267,34 @@ export const Mapping: React.FC<MappingProps> = ({ onMappingComplete }) => {
       const requiredColumnsSet = new Set(
         mandatoryColumns?.mandatoryColumns || []
       );
-      const newListData = masterColumnNames.map((column, index) => ({
-        id: index,
-        masterColumn: column,
-        masterColumnLabel: startCase(camelCase(column)),
-        selectedFileColumn: {
-          label: columnMapping[column] || '',
-          value: columnMapping[column] || '',
-        },
-        type: '',
-        required: requiredColumnsSet.has(column),
-        error: false,
-      }));
+      const newListData = masterColumnNames?.map((column, index) => {
+        if (columnMapping) {
+          return {
+            id: index,
+            masterColumn: column,
+            masterColumnLabel: startCase(camelCase(column)),
+            selectedFileColumn: {
+              label: columnMapping[column] || '',
+              value: columnMapping[column] || '',
+            },
+            type: '',
+            required: requiredColumnsSet.has(column),
+            error: false,
+          };
+        }
+        return {
+          id: index,
+          masterColumn: column,
+          masterColumnLabel: startCase(camelCase(column)),
+          selectedFileColumn: {
+            label: '',
+            value: '',
+          },
+          type: '',
+          required: requiredColumnsSet.has(column),
+          error: false,
+        };
+      });
 
       setListData(newListData);
     }
@@ -291,8 +305,6 @@ export const Mapping: React.FC<MappingProps> = ({ onMappingComplete }) => {
       onMappingComplete();
     }
   }, [updateColumnMappingAPIResponse]);
-
-  console.log('listData: ', listData);
 
   return (
     <div className="erp-config-mapping">
