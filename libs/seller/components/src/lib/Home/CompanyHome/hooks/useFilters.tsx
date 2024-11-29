@@ -86,11 +86,11 @@ export const useFilters = ({ filterType }: filtersHookProps) => {
     });
   };
 
-  const updateDashboardFiltersApi = ({
+  const updateDashboardFiltersApi = async ({
     data,
     clearFilter,
   }: dashBoardFilterProps) => {
-    console.log(data, 'return the dataa');
+    console.log(data,"return the data ")
     const isIncluded = appliedFiltersData?.some((x) => x?.name === data?.name);
     let allData: DashboardAppliedFilter[] = [];
     if (isIncluded) {
@@ -124,7 +124,7 @@ export const useFilters = ({ filterType }: filtersHookProps) => {
         filters: {},
       };
     }
-    updateDashboardFilters(payload);
+    await updateDashboardFilters(payload);
   };
 
   useEffect(() => {

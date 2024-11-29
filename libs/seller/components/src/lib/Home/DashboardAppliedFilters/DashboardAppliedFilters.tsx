@@ -140,7 +140,7 @@ export const DashboardAppliedFilters: React.FC<
                     const newOptions = options?.filter(
                       (y) => y?.id !== option?.id
                     );
-
+                    console.log(newOptions, 'returns the NewOptions');
                     updateDashboardFiltersApi({
                       data: {
                         name: segmentAnalysis,
@@ -182,6 +182,7 @@ export const DashboardAppliedFilters: React.FC<
                   className="content-container-list-item"
                   onClick={() => {
                     const updateOptions = options ? [...options, x] : [x];
+                    console.log(updateOptions, 'returns the NewOptions');
                     updateDashboardFiltersApi({
                       data: {
                         name: segmentAnalysis,
@@ -282,8 +283,11 @@ export const DashboardAppliedFilters: React.FC<
                     );
 
                     updateDashboardFiltersApi({
-                      name: item?.name,
-                      options: newOptions,
+                      data: {
+                        name: item?.name,
+                        options: newOptions,
+                      },
+                      clearFilter: false,
                     });
                   }}
                 >
