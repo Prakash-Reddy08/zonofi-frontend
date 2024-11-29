@@ -4,7 +4,6 @@ import "./companies.scss";
 const Companies = () => {
     const [selectedCompanies, setSelectedCompanies] = useState<string[]>([]);
     const [isSelectAll, setIsSelectAll] = useState(false);
-    const [errorMessage, setErrorMessage] = useState<string>("");
 
     const companiesList = [
         {
@@ -27,7 +26,6 @@ const Companies = () => {
         setSelectedCompanies((prev) =>
             prev.includes(id) ? prev.filter((companyId) => companyId !== id) : [...prev, id]
         );
-        setErrorMessage("");
     };
 
     const handleSelectAll = () => {
@@ -37,21 +35,11 @@ const Companies = () => {
             setSelectedCompanies(companiesList.map((company) => company.id));
         }
         setIsSelectAll(!isSelectAll);
-        setErrorMessage("");
-    };
-
-    const handleSyncNow = () => {
-        if (selectedCompanies.length === 0) {
-            setErrorMessage("Please select the companies to sync the data");
-        } else {
-            setErrorMessage("");
-            alert("Tally accounts are syncing...");
-        }
     };
 
     return (
         <div className="companies">
-
+            {/* Top Section */}
             <div className="companies_top_sec">
                 <div className="tally_logo">
                     <img src="companies/Tally_logo.svg" alt="Tally Logo" />
@@ -76,7 +64,7 @@ const Companies = () => {
                 </div>
             </div>
 
-
+            {/* Header Section */}
             <div className="companies-head">
                 <div className="head_left">
                     <h2>{selectedCompanies.length} Companies Selected</h2>
@@ -96,15 +84,12 @@ const Companies = () => {
                                 Select All
                             </label>
                         </li>
-                        <li className="syncnow">
-                            <button onClick={handleSyncNow}>Sync Now</button>
-
-                        </li>
+                        <li className="syncnow"><a href="/"><span className="syncimg"><img src="companies/synchronize.svg" alt="Online Icon" /></span>Sync Now</a></li>
                     </ul>
                 </div>
             </div>
-            {errorMessage && <p className="error-message">{errorMessage}</p>}
 
+            {/* Companies List */}
             <div className="companies_list">
                 <ul>
                     {companiesList.map((company) => (
