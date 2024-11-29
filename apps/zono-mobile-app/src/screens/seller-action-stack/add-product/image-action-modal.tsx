@@ -23,7 +23,7 @@ import { Divider } from 'react-native-paper';
 import { View } from 'react-native';
 import { useGetMediaActions } from '@zonofi/chats-native';
 import { dispatch, ErrorVariants, showToast } from '@zonofi/seller-rtk-store';
-
+import { v4 as uuidv4 } from 'uuid';
 interface Props {
   // image index in the array
   imageId: string;
@@ -52,13 +52,21 @@ export const ImageActionModal = React.forwardRef<BottomSheetModal, Props>(
       if (imageId) {
         const tempImages = [...images];
         const imageIndex = images?.findIndex((img) => img?.id === imageId);
-        tempImages[imageIndex] = {
-          type: media?.mime,
-          path: media?.path,
-          isNew: tempImages[imageIndex]?.isNew,
-          name: tempImages[imageIndex]?.name,
-        };
-        setImages(tempImages);
+        if (tempImages?.[imageIndex]) {
+          if (tempImages[imageIndex]?.isNew) {
+            tempImages[imageIndex].path = media?.path;
+            tempImages[imageIndex].type = media?.mime;
+          } else {
+            tempImages[imageIndex].isArchive = true;
+            tempImages.splice(imageIndex, 0, {
+              id: uuidv4(),
+              path: media?.path,
+              isNew: true,
+              type: media?.mime,
+            });
+          }
+          setImages(tempImages);
+        }
         resetImageId();
         dispatch(
           showToast({
