@@ -192,6 +192,8 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
           cx="50%"
           cy="50%"
           minAngle={10}
+          startAngle={90}
+          endAngle={-270}
           innerRadius={50}
           outerRadius={90}
           fill="#151515"
@@ -239,6 +241,8 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
             cy="50%"
             minAngle={10}
             innerRadius={28}
+            startAngle={90} 
+            endAngle={-270}
             outerRadius={45}
             fill="#151515"
             label={(props) => null}
