@@ -39,7 +39,6 @@ const MessageTemplateView = forwardRef(
       repliedForMessage,
       tag,
       actionButton,
-      isTextMessage,
       connectedThread,
       failedToSend,
     } = useGetMessageData(envelope);
