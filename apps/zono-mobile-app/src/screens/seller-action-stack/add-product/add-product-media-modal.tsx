@@ -30,7 +30,7 @@ interface Props {
   onMediaUpload: (
     imgs: UploadFile[],
     isAppend: boolean,
-    currentIndex: number | null
+    currentImgId: string | null
   ) => void;
   galleryImgs: PhotoProps[];
 }
@@ -74,6 +74,7 @@ export const AddProductMediaModal = React.forwardRef<BottomSheetModal, Props>(
     const onUploadPic = async (media: CropRectImage[] | CropRectImage) => {
       if (Array.isArray(media)) {
         const newImages = media.map((img) => ({
+          id: uuidv4(),
           type: img?.mime,
           path: img?.path,
           isNew: true,
@@ -85,6 +86,7 @@ export const AddProductMediaModal = React.forwardRef<BottomSheetModal, Props>(
             {
               type: media?.mime,
               path: media?.path,
+              id: uuidv4(),
               isNew: true,
             },
           ],
@@ -131,6 +133,7 @@ export const AddProductMediaModal = React.forwardRef<BottomSheetModal, Props>(
               type: item?.type,
               path: item?.path,
               isNew: true,
+              id: uuidv4(),
             }));
           onMediaUpload(selectedPhotos, true, null);
         })

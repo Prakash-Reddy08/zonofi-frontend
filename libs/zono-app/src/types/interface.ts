@@ -272,11 +272,13 @@ export interface PaymentsChartData {
   }[];
 }
 export interface UploadFile {
+  id?: string;
   type: string;
   path: string;
   size?: number;
   name?: string;
   isNew?: boolean;
+  isArchive?: boolean;
   file?: Blob;
 }
 

@@ -34,7 +34,7 @@ export const AddProductScreen: React.FC<
   SellerActionStackNavProps<'AddProductScreen'>
 > = ({ navigation, route }) => {
   const { setImages } = useAddProductContext();
-  const [selectedImgId, setSelectedImgId] = React.useState<number | null>(null);
+  const [selectedImgId, setSelectedImgId] = React.useState<string | null>(null);
   const [cropImgs, setCropImgs] = React.useState<UploadFile[]>([]);
   const [galleryImgs, setGallerImgs] = React.useState<PhotoProps[]>([
     {
@@ -100,8 +100,8 @@ export const AddProductScreen: React.FC<
     addProductGroupModalRef?.current?.onOpenImageActionModal();
   }, []);
 
-  const onEditImage = React.useCallback((imageIndex: number) => {
-    setSelectedImgId(imageIndex);
+  const onEditImage = React.useCallback((imgId: string) => {
+    setSelectedImgId(imgId);
     onOpenImageActionModal();
   }, []);
 
@@ -117,12 +117,8 @@ export const AddProductScreen: React.FC<
   );
 
   const onCropImageModalOpen = React.useCallback(
-    (
-      imgs: UploadFile[],
-      isAppend: boolean,
-      currentImageIndex: number | null
-    ) => {
-      setSelectedImgId(currentImageIndex);
+    (imgs: UploadFile[], isAppend: boolean, curImgId: string | null) => {
+      setSelectedImgId(curImgId);
       setIsCropImgsAppend(isAppend);
       setCropImgs(imgs);
 
@@ -292,7 +288,7 @@ export const AddProductScreen: React.FC<
         cropImgs={cropImgs}
         galleryImgs={galleryImgs}
         onSubmitCropImage={onSubmitCropImage}
-        currentCropImgPosition={selectedImgId}
+        currentCropImgId={selectedImgId}
         actionImgId={selectedImgId!}
         resetActionImgId={resetSelectedImageId}
         onMediaUpload={onCropImageModalOpen}

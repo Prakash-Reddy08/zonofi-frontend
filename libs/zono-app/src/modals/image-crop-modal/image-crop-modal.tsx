@@ -18,16 +18,21 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 interface Props {
   media: UploadFile[];
-  currentMediaPosition?: number | null;
+  currentMediaId?: string | null;
   onSubmit: (media: UploadFile[]) => void;
 }
 
 export const ImageCropModal = React.forwardRef<BottomSheetModal, Props>(
   (props, ref) => {
-    const { media, currentMediaPosition, onSubmit } = props;
+    const { media, currentMediaId, onSubmit } = props;
     const carouselRef = React.useRef<ICarouselInstance>(null);
     const snapPoints = React.useMemo(() => ['100%'], []);
     const [localImages, setLocalImages] = React.useState<UploadFile[]>([]);
+    const undeletedImgs = React.useMemo(
+      () => localImages.filter((img) => !img?.isArchive) || [],
+      [localImages]
+    );
+
     const { top: topInset, bottom: bottomInset } = useSafeAreaInsets();
     const [currentImageIndex, setCurrentImageIndex] = React.useState<number>(0);
     const onClose = () => {
@@ -45,7 +50,7 @@ export const ImageCropModal = React.forwardRef<BottomSheetModal, Props>(
       setLocalImages(imgs);
     };
 
-    const onCropPress = (index: number, path: string) => {
+    const onCropPress = (imgId: string | undefined, path: string) => {
       ImageCropPicker.openCropper({
         mediaType: 'photo',
         path,
@@ -54,19 +59,30 @@ export const ImageCropModal = React.forwardRef<BottomSheetModal, Props>(
         console.log(image);
         setLocalImages((prev) => {
           const temp = [...prev];
-          temp[index] = { ...temp[index], path: image.path, isNew: true };
+          const index = prev.findIndex((img) => img?.id === imgId);
+          if (temp?.[index]) temp[index] = { ...temp[index], path: image.path };
           return temp;
         });
       });
     };
 
-    const onRemoveImage = (index: number) => {
-      if (localImages.length === 1) return;
+    const onRemoveImage = (id: string) => {
+      if (localImages.length <= 1) return;
       Vibration.vibrate(200);
-      if (currentImageIndex! >= localImages.length)
+      const curImgIndex = localImages.findIndex((img) => img?.id === id)!;
+      if (localImages[curImgIndex]?.isNew) {
+        const temp = localImages.filter((_, i) => i !== curImgIndex);
+        onUpdateImages(temp);
+      } else {
+        const temp = [...localImages];
+        temp[curImgIndex].isArchive = true;
+        onUpdateImages(temp);
+      }
+      if (
+        currentImageIndex >=
+        localImages.filter((img) => !img?.isArchive)?.length
+      )
         onUpdateCurrentImgIndex?.(0);
-      const temp = localImages.filter((_, i) => i !== index);
-      onUpdateImages(temp);
     };
 
     const onSubmitPress = () => {
@@ -117,8 +133,8 @@ export const ImageCropModal = React.forwardRef<BottomSheetModal, Props>(
         ),
         onPress: () => {
           onCropPress(
-            currentImageIndex,
-            localImages?.[currentImageIndex]?.path
+            undeletedImgs?.[currentImageIndex]?.id,
+            undeletedImgs?.[currentImageIndex]?.path
           );
         },
       },
@@ -129,9 +145,15 @@ export const ImageCropModal = React.forwardRef<BottomSheetModal, Props>(
     }, [media]);
 
     React.useEffect(() => {
-      if (isNumber(currentMediaPosition))
-        setTimeout(() => onUpdateCurrentImgIndex(currentMediaPosition), 20);
-    }, [currentMediaPosition]);
+      if (currentMediaId) {
+        const imgIndex = media
+          .filter((item) => !item?.isArchive)
+          .findIndex((item) => item?.id === currentMediaId);
+        if (isNumber(imgIndex)) {
+          setTimeout(() => onUpdateCurrentImgIndex(imgIndex), 20);
+        }
+      }
+    }, [currentMediaId]);
 
     return (
       <BottomSheetModalWrapper
@@ -162,7 +184,7 @@ export const ImageCropModal = React.forwardRef<BottomSheetModal, Props>(
               loop={localImages.length > 1}
               style={[globalStyles.width100]}
               autoPlay={false}
-              data={localImages}
+              data={localImages.filter((img) => !img?.isArchive)}
               pagingEnabled={true}
               onSnapToItem={(index: number) => setCurrentImageIndex(index)}
               renderItem={({ item, index }) => {
