@@ -58,6 +58,7 @@ import { usePubNub } from 'pubnub-react';
 import { usePubnubListener } from '@zonofi/chats-common';
 import { useGetUnreadMessageCount } from '@zonofi/chats-common';
 import { useApplySiftFromReduxStore } from '../../helpers/apply-sift-from-redux-store';
+import nonDistrubutorRoutes from './routes-split/nonDistributorRoutes';
 
 const AppNavigator: React.FC = () => {
   const pubnub = usePubNub();
@@ -293,131 +294,25 @@ const AppNavigator: React.FC = () => {
           path={route.value}
           element={
             <BaseLayout
-              component={permissions(
-                route.permissions,
-                route.element
-                // route.isSellerPath
-              )}
+              component={permissions(route.permissions, route.element)}
               header={false}
             />
           }
         />
       ))}
-      {loggedInUserType !== 'distributor' && (
-        <>
+      {loggedInUserType !== 'distributor' &&
+        nonDistrubutorRoutes.map((route) => (
           <Route
-            key={ALL_ROUTES.CONFIGURATIONS.path}
-            path={ALL_ROUTES.CONFIGURATIONS.path}
+            key={route.value}
+            path={route.value}
             element={
               <BaseLayout
-                component={permissions(
-                  [...ALL_ROUTES.CONFIGURATIONS.permissions],
-                  AppsSubscriptionLayout
-                )}
+                component={permissions(route.permissions, route.element)}
+                header={false}
               />
             }
           />
-          <Route
-            key={ALL_ROUTES.HIERARCHY_CREATE.path}
-            path={ALL_ROUTES.HIERARCHY_CREATE.path}
-            element={
-              <BaseLayout
-                component={permissions(
-                  [...ALL_ROUTES.HIERARCHY_CREATE.permissions],
-                  CreateHierarchyLayout
-                )}
-              />
-            }
-          />
-          <Route
-            key={ALL_ROUTES.HIERARCHY_LIST.path}
-            path={ALL_ROUTES.HIERARCHY_LIST.path}
-            element={
-              <BaseLayout
-                component={permissions(
-                  [...ALL_ROUTES.HIERARCHY_LIST.permissions],
-                  HierarchyListLayout
-                )}
-              />
-            }
-          />
-
-          <Route
-            key={ALL_ROUTES.HIERARCHY_GROUP.path}
-            path={ALL_ROUTES.HIERARCHY_GROUP.path}
-            element={
-              <BaseLayout
-                component={permissions(
-                  [...ALL_ROUTES.HIERARCHY_GROUP.permissions],
-                  HierarchyGroupLayout
-                )}
-              />
-            }
-          />
-
-          <Route
-            key={ALL_ROUTES.HIERARCHY_GROUP_CREATE.path}
-            path={ALL_ROUTES.HIERARCHY_GROUP_CREATE.path}
-            element={
-              <BaseLayout
-                component={permissions(
-                  [...ALL_ROUTES.HIERARCHY_GROUP_CREATE.permissions],
-                  CreateGroupsLayout
-                )}
-              />
-            }
-          />
-
-          <Route
-            key={ALL_ROUTES.HIERARCHY_SEGMENTATION.path}
-            path={ALL_ROUTES.HIERARCHY_SEGMENTATION.path}
-            element={
-              <BaseLayout
-                component={permissions(
-                  [...ALL_ROUTES.HIERARCHY_SEGMENTATION.permissions],
-                  HierarchySegmentationLayout
-                )}
-              />
-            }
-          />
-          <Route
-            key={ALL_ROUTES.BULK_IMPORT_DETAILS.path}
-            path={ALL_ROUTES.BULK_IMPORT_DETAILS.path}
-            element={
-              <BaseLayout
-                component={permissions(
-                  [...ALL_ROUTES.BULK_IMPORT_DETAILS.permissions],
-                  UploadedBulkFileView
-                )}
-              />
-            }
-          />
-          <Route
-            key={ALL_ROUTES.ERP_UPLOAD_BATCH_DETAILS.path}
-            path={ALL_ROUTES.ERP_UPLOAD_BATCH_DETAILS.path}
-            element={
-              <BaseLayout
-                component={permissions(
-                  [...ALL_ROUTES.ERP_UPLOAD_BATCH_DETAILS.permissions],
-                  ERPDataSyncPreview
-                )}
-              />
-            }
-          />
-          <Route
-            key={ALL_ROUTES.ERP_UPLOAD_BATCH_COLUMN_MAPPING.path}
-            path={ALL_ROUTES.ERP_UPLOAD_BATCH_COLUMN_MAPPING.path}
-            element={
-              <BaseLayout
-                component={permissions(
-                  [...ALL_ROUTES.ERP_UPLOAD_BATCH_COLUMN_MAPPING.permissions],
-                  ERPColumnMapping
-                )}
-              />
-            }
-          />
-        </>
-      )}
+        ))}
       <Route path="*" element={<PageNotFoundLayout />} />
     </Routes>
   );
