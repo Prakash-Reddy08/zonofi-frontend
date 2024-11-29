@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import "./companies.scss";
+import { ZO_SVGS } from "../../assets/svg";
 
 export const Companies = () => {
     const [selectedCompanies, setSelectedCompanies] = useState<string[]>([]);
@@ -42,7 +43,7 @@ export const Companies = () => {
             {/* Top Section */}
             <div className="companies_top_sec">
                 <div className="tally_logo">
-                    <img src="companies/Tally_logo.svg" alt="Tally Logo" />
+                    <img src={ZO_SVGS.TallyLogo} alt="Tally Logo" />
                 </div>
                 <div className="tallyconnect_online">
                     <ul>
@@ -55,7 +56,7 @@ export const Companies = () => {
                         <li>
                             <a href="/">
                                 <span className="onlineicon">
-                                    <img src="companies/Vector.svg" alt="Online Icon" />
+                                    <img src={ZO_SVGS.Vector} alt="Online Icon" />
                                 </span>
                                 Online
                             </a>
@@ -84,7 +85,9 @@ export const Companies = () => {
                                 Select All
                             </label>
                         </li>
-                        <li className="syncnow"><a href="/"><span className="syncimg"><img src="companies/synchronize.svg" alt="Online Icon" /></span>Sync Now</a></li>
+                        <li className="syncnow">
+                            <button>Sync Now</button>
+                        </li>
                     </ul>
                 </div>
             </div>

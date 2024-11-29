@@ -1,6 +1,7 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import './sidebar.scss';
+import { ZO_SVGS } from "../../assets/svg";
 
 interface SidebarProps {
   setCurrScreen: React.Dispatch<React.SetStateAction<string>>;
@@ -16,12 +17,9 @@ export const Sidebar: React.FC<SidebarProps> = ({ setCurrScreen }) => {
           <ul>
             <li>
               <span className="icon">
-                <img
-                  src="sidebar/custom_setup_backarrow.svg"
-                  alt="Back to Syncfile"
+                <img src={ZO_SVGS.BackArrow} alt="Back to Syncfile"
                   onClick={() => navigate('/syncfile')}
-                  style={{ cursor: 'pointer' }}
-                />
+                  style={{ cursor: 'pointer' }} />
               </span>
               Tally Sync Setup
             </li>
@@ -36,34 +34,26 @@ export const Sidebar: React.FC<SidebarProps> = ({ setCurrScreen }) => {
         <div className="sidebar_mid_sec">
           <ul>
             <li className="companies">
-              <a href="#" onClick={() => setCurrScreen('companies')}>
-                <span className="icon">
-                  <img src="sidebar/myCompany_icon.svg" />
-                </span>
+              <a onClick={() => setCurrScreen('companies')}>
+
                 My Companies
               </a>
             </li>
             <li className="sync">
-              <a href="#" onClick={() => setCurrScreen('syncHistory')}>
-                <span className="icon">
-                  <img src="sidebar/myCompany_icon.svg" />
-                </span>
+              <a onClick={() => setCurrScreen('syncHistory')}>
+
                 Sync History
               </a>
             </li>
             <li className="products">
-              <a href="#" onClick={() => setCurrScreen('products')}>
-                <span className="icon">
-                  <img src="sidebar/masters_icon.svg" />
-                </span>
+              <a onClick={() => setCurrScreen('products')}>
+
                 Products
               </a>
             </li>
             <li className="customers">
-              <a href="#" onClick={() => setCurrScreen('customers')}>
-                <span className="icon">
-                  <img src="sidebar/masters_icon.svg" />
-                </span>
+              <a onClick={() => setCurrScreen('customers')}>
+
                 Customers
               </a>
             </li>
@@ -75,18 +65,14 @@ export const Sidebar: React.FC<SidebarProps> = ({ setCurrScreen }) => {
         <div className="sidebar_last_sec">
           <ul>
             <li className="settings">
-              <a href="#" onClick={() => setCurrScreen('settings')}>
-                <span className="icon">
-                  <img src="sidebar/Settings_icon.svg" />
-                </span>
+              <a onClick={() => setCurrScreen('settings')}>
+
                 Settings
               </a>
             </li>
             <li className="logout">
               <a href="/">
-                <span className="icon">
-                  <img src="sidebar/logout_icon.svg" />
-                </span>
+
                 Logout
               </a>
             </li>

@@ -1,6 +1,8 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "./login.scss";
+import { ZO_SYNC_PNGS } from "../../assets/png";
+import { ZO_SYNC_JPGS } from "../../assets/jpg";
 
 export const Login: React.FC = () => {
   const navigate = useNavigate();
@@ -48,7 +50,7 @@ export const Login: React.FC = () => {
     <div className="loginpage_sec">
       <div className="login_left">
         <div className="banner_sec">
-          <img src="login/login_banner.jpg" alt="Banner" />
+          <img src={ZO_SYNC_JPGS.LoginBanner} alt="Banner" />
           <h3>Distributor Order Sets</h3>
           <p>
             ZöTok can do wonders to help your distributors to collect orders
@@ -62,7 +64,8 @@ export const Login: React.FC = () => {
         <div className="login_control">
           <div className="logo">
             <a href="/">
-              <img src="login/ZoTok_Logo.png" alt="Zotok Logo" />
+              <img src={ZO_SYNC_PNGS.ZotokLogo} alt="Zotok Logo" />
+
             </a>
           </div>
           <h2>Welcome to ZöTok!</h2>
@@ -117,7 +120,8 @@ export const Login: React.FC = () => {
             <p className="poweredby">
               <span>Powered by</span>
               <a href="/">
-                <img src="login/footerLogo.png" alt="Footer Logo" />
+                <img width={80} src={ZO_SYNC_PNGS.ZotokLogo} alt="Zotok Logo" />
+                {/* <img src={ZO_SYNC_PNGS.FooterImg} /> */}
               </a>
             </p>
           </div>

@@ -4,16 +4,12 @@ import "./settings.scss";
 export const Settings = () => {
   const [syncFrequency, setSyncFrequency] = useState<string>("Every 15 Minutes");
   const [syncType, setSyncType] = useState<string>("Automatic Sync");
-  const isSaved = false;
+  const [isSaved, setIsSaved] = useState(false);
+
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    alert(`
-      IP Address: ${ipAddress}
-      Port: ${port}
-      Sync Frequency: ${syncFrequency}
-      Sync Type: ${syncType}
-    `);
+    setIsSaved(true);
   };
 
   return (
@@ -29,8 +25,8 @@ export const Settings = () => {
             type="text"
             id="ipAddress"
             placeholder="Ex: http://localhost"
-            value={ipAddress}
-            onChange={(e) => setIpAddress(e.target.value)}
+          // value={ipAddress}
+          // onChange={(e) => setIpAddress(e.target.value)}
           />
         </div>
 
@@ -40,8 +36,8 @@ export const Settings = () => {
             type="text"
             id="port"
             placeholder="9000"
-            value={port}
-            onChange={(e) => setPort(e.target.value)}
+          // value={port}
+          // onChange={(e) => setPort(e.target.value)}
           />
         </div>
         <div className="form-group">
@@ -71,23 +67,26 @@ export const Settings = () => {
             </label>
           </div>
         </div>
-        <div className="form-group">
+        <div className="form-group arrow">
           <label htmlFor="syncFrequency">Sync Frequency:</label>
           <select
             id="syncFrequency"
             value={syncFrequency}
             onChange={(e) => setSyncFrequency(e.target.value)}
+            disabled={syncType === "Manual Sync"}
           >
-            <option value="Every 15 Minutes">Every 30 Minutes</option>
-            <option value="Every 30 Minutes">Every 60 Minutes</option>
+            <option value="Every 15 Minutes">Every 15 Minutes</option>
+            <option value="Every 30 Minutes">Every 30 Minutes</option>
+            <option value="Every 60 Minutes">Every 60 Minutes</option>
           </select>
         </div>
         <div className="savebutton">
           <button
             type="submit"
             className={`save-btn ${isSaved ? "disabled" : ""}`}
-            disabled={isSaved}
-          >Save Changes
+            disabled={isSaved} // Disable Save Changes button when form is saved
+          >
+            Save Changes
           </button>
           {isSaved && (
             <button type="button" className="change-saved-btn">
@@ -96,7 +95,7 @@ export const Settings = () => {
           )}
         </div>
 
-        <button type="submit" className="save-btn"><span className="icon"><img src="settings/save_icon.svg" /></span>Save Changes</button>
+
       </form>
     </div>
   );

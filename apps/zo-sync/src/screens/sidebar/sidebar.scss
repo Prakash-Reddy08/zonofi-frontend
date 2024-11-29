@@ -21,7 +21,7 @@
         display: flex;
         align-items: center;
         gap: 12px;
-        a {
+        span {
           display: flex;
         }
       }
@@ -95,6 +95,7 @@
           margin: 0;
           display: flex;
           align-items: center;
+          cursor: pointer;
         }
         a:hover {
           background: #164b68;
@@ -153,6 +154,7 @@
           margin: 0;
           display: flex;
           align-items: center;
+          cursor: pointer;
         }
         a:hover {
           background: #164b68;
@@ -163,11 +165,13 @@
         background-image: url(../../assets/svg/Settings_icon.svg);
         background-repeat: no-repeat;
         background-position: 16px;
+        cursor: pointer;
       }
       li.logout a {
         background-image: url(../../assets/svg/logout_icon.svg);
         background-repeat: no-repeat;
         background-position: 16px;
+        cursor: pointer;
       }
       li:hover {
         opacity: 100%;
