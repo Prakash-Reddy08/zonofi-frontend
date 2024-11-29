@@ -73,6 +73,7 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
   const [successModal, setSuccessModal] = useState(false);
   const [uploadedFileDetails, setUploadedFileDetails] = useState<File>();
   const [error, setError] = useState('');
+  const [base64Uri, setBase64Uri] =  useState<string>('')
   const [fileSize, setFileSize] = useState({ size: 0, unit: 'bytes' });
   const [fileData, setFileData] = useState<fileData>({
     uri: '',
@@ -132,6 +133,11 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
   const cancelUpload = () => {
     setUploadedFileDetails(undefined);
     setFileUploaded(false);
+    setFileData({
+      uri: '',
+      type: '',
+      data: '',
+    })
   };
 
   const ALLOWED_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
@@ -351,6 +357,7 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
     getDocumentAsync({})
       .then((result: any) => {
         const file = result?.output[0].file;
+        setBase64Uri(result?.output[0].uri as string)
 
         setFileData({
           uri: result?.output[0].uri as string,
@@ -395,5 +402,6 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
     setFileSize,
     openFileSelector,
     cancelUpload,
+    base64Uri
   };
 };

@@ -51,11 +51,16 @@ export const useFooter = (props: FooterProps) => {
     }
   };
 
+  const isSaveDisabled =
+  _.isEmpty(campaignData?.campaignName) ||
+  _.isEmpty(campaignData?.campaignDescription) ||
+  (_.isEmpty(fileData?.uri) && campaignData.productView === 'LIST')
   return {
     openAddProductDrawer,
     openAddCustomerDrawer,
     setOpenCustomerDrawer,
     setOpenAddProductDrawer,
     getPrimaryButtonStatus,
+    isSaveDisabled
   };
 };
