@@ -135,7 +135,7 @@ export const useCatalogueScreen = () => {
     addToCartAPI({
       sellerWorkspaceId: workspaceId,
       customerId,
-      source: 'manual',
+      source: isCampaign ? 'whatsapp' : 'manual',
       ...(campaignId ? { campaignId: campaignId } : {}),
       lines: [
         {
@@ -224,6 +224,7 @@ export const useCatalogueScreen = () => {
     return (
       addToCartAPIResponse?.isLoading ||
       getCartAPIResponse?.isLoading ||
+      getCartAPIResponse?.isFetching ||
       editOrderResponse?.isLoading
     );
   }, [addToCartAPIResponse, getCartAPIResponse, editOrderResponse]);
@@ -393,6 +394,7 @@ export const useCatalogueScreen = () => {
           customerId,
           includeActiveOrders: true,
           includeSummary: false,
+          ...(isCampaign ? { importSource: 'whatsapp' } : {}),
         },
       });
     }
@@ -406,6 +408,7 @@ export const useCatalogueScreen = () => {
           customerId,
           includeActiveOrders: true,
           includeSummary: false,
+          ...(isCampaign ? { importSource: 'whatsapp' } : {}),
         },
       });
     } else if (editOrderResponse?.isError) {
@@ -487,6 +490,7 @@ export const useCatalogueScreen = () => {
           customerId,
           includeActiveOrders: true,
           includeSummary: false,
+          ...(isCampaign ? { importSource: 'whatsapp' } : {}),
         },
       });
       setListData(
@@ -526,6 +530,9 @@ export const useCatalogueScreen = () => {
       const manualOrder = getCartAPIResponse?.data?.files?.filter(
         (i) => i?.importSource === 'manual'
       )?.[0];
+      const whatsappOrder = getCartAPIResponse?.data?.files?.filter(
+        (i) => i?.importSource === 'whatsapp'
+      )?.[0];
       if (manualOrder && manualOrder?.lines?.length !== 0) {
         setOrderSummary({
           poFileId: manualOrder?.id,
@@ -545,6 +552,43 @@ export const useCatalogueScreen = () => {
               )?.length !== 0;
             if (isAddedToCart) {
               let selectedOrder = manualOrder?.lines?.filter(
+                (line) =>
+                  item?.productVariantId === line?.product?.productVariantId
+              )?.[0];
+              addedQty = selectedOrder?.quantity;
+              lineInOrder = {
+                quantity: selectedOrder?.quantity,
+                orderId: selectedOrder?.orderId,
+                productVariantId: selectedOrder?.product?.productVariantId,
+              };
+            }
+            return {
+              ...item,
+              isAddedToCart: isAddedToCart,
+              addedQty: addedQty,
+              lineInOrder: lineInOrder,
+            };
+          });
+        });
+      } else if (isCampaign && whatsappOrder) {
+        setOrderSummary({
+          poFileId: whatsappOrder?.id,
+          orderId: whatsappOrder?.lines?.[0]?.orderId,
+          skuCount: whatsappOrder?.skuCount,
+          totalQuantity: whatsappOrder?.totalItemsCount,
+        });
+        setListData((prevState) => {
+          return prevState?.map((item) => {
+            let isAddedToCart = false;
+            let addedQty = 0;
+            let lineInOrder: LineInOrder = null;
+            isAddedToCart =
+              whatsappOrder?.lines?.filter(
+                (line) =>
+                  item?.productVariantId === line?.product?.productVariantId
+              )?.length !== 0;
+            if (isAddedToCart) {
+              let selectedOrder = whatsappOrder?.lines?.filter(
                 (line) =>
                   item?.productVariantId === line?.product?.productVariantId
               )?.[0];
@@ -620,6 +664,7 @@ export const useCatalogueScreen = () => {
           customerId,
           includeActiveOrders: true,
           includeSummary: false,
+          ...(isCampaign ? { importSource: 'whatsapp' } : {}),
         },
       });
       if (searchKey?.length !== 0) {
@@ -666,6 +711,7 @@ export const useCatalogueScreen = () => {
           customerId,
           includeActiveOrders: true,
           includeSummary: false,
+          ...(isCampaign ? { importSource: 'whatsapp' } : {}),
         },
       });
       setListData(
