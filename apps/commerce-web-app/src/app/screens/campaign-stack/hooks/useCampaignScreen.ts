@@ -180,12 +180,16 @@ export const useCampaingScreen = () => {
       ListInputItemOptions.campaignCustomers
     )[0];
     const status = appliedSiftFilters?.campaignStatus;
+    const imagePreview = appliedSiftFilters?.imagePreview;
+    const type = appliedSiftFilters?.type;
 
     getCampaignList({
       sellerWorkspaceId: workspaceId,
       workspaceId: workspaceId,
       body: {
-        status: status,
+        ...(status ? { status } : {}),
+        ...(imagePreview ? { imagePreview } : {}),
+        ...(type ? { type } : {}),
       },
       params: {
         pageNo: pageNo,

@@ -128,7 +128,9 @@ export interface CampaignListRequest {
   workspaceId: string;
   sellerWorkspaceId: string;
   body: {
-    status: string[];
+    status?: string[];
+    imagePreview?: string[];
+    type?: string[];
   };
   params?: {
     pageNo?: number;
@@ -287,7 +289,7 @@ export interface CampaignDetails {
   productView: string;
   source: string;
   imagePreview: string;
-  productVariants: Product[]
+  productVariants: Product[];
   campaignFunnel: CampaignFunnelDetails;
   returnOnInvestments: ReturnOnInvestmentsDetails;
 }
@@ -326,7 +328,7 @@ export interface CampaignDetailsRequest {
   campaignId: string;
   workspaceId: string;
   sellerWorkspaceId: string;
-  includeProducts?: boolean
+  includeProducts?: boolean;
 }
 
 export interface CampaignCustomer {
@@ -588,10 +590,8 @@ export interface SendCampaignInterface {
 
 export interface CampaignFiltersResponse {
   status: PublishStatus[];
-  customers: {
-    customerId: number;
-    customerName: string;
-  }[];
+  imagePreview: string[];
+  type: string[];
 }
 export interface CampaignFiltersRequest {
   workspaceId: string;
