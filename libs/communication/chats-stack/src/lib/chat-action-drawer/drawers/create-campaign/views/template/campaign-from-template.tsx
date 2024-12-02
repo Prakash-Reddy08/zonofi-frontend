@@ -1,24 +1,17 @@
 import React, { useContext } from 'react';
-import { CreateCampaignView } from '@zonofi/seller-rtk-store';
-import './chat-drawer-create-campaign-from-template.scss';
+import {
+  CreateCampaignTemplateCard,
+  CreateCampaignView,
+} from '@zonofi/seller-rtk-store';
+import './campaign-from-template.scss';
 import { ThemeContext } from '@zonofi/shared';
-import { CreateCampaignTemplatesCarousel } from './create-campaign-templates-carousel';
+import { CreateCampaignTemplatesCarousel } from './carousel/campaign-templates-carousel';
 import Icon from 'react-native-easy-icon';
+
 interface ChatDrawerCreateCampaignFromTemplateProps {
   setCreateCampaignFrom: React.Dispatch<
     React.SetStateAction<CreateCampaignView>
   >;
-}
-
-export interface CreateCampaignTemplateCard {
-  name: string;
-  title: string;
-  campaignName: string;
-  description: string;
-  callToAction: string;
-  image?: string | null;
-  onKnowMore: () => void;
-  onMayBeLater: () => void;
 }
 
 const templates: CreateCampaignTemplateCard[] = [

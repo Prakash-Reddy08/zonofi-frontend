@@ -1,5 +1,5 @@
 import React, { ReactNode } from 'react';
-import './create-campaign-templates-carousel.scss';
+import './campaign-templates-carousel.scss';
 interface CardProps {
   children: ReactNode;
   className?: string;

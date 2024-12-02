@@ -12,7 +12,7 @@ import './chat-drawer-create-campaign.scss';
 import { ThemeContext } from '@zonofi/shared';
 import { useContext } from 'react';
 import { useChatDrawerCreateCampaign } from './hooks/useChatDrawerCreateCampaign';
-import { ChatDrawerCreateCampaignFromTemplate } from './chat-drawer-create-campaign-from-template';
+import { ChatDrawerCreateCampaignFromTemplate } from './views';
 
 export const ChatDrawerCreateCampaign: React.FC = () => {
   const { theme } = useContext(ThemeContext);

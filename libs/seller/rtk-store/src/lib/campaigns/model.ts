@@ -287,7 +287,7 @@ export interface CampaignDetails {
   productView: string;
   source: string;
   imagePreview: string;
-  productVariants: Product[]
+  productVariants: Product[];
   campaignFunnel: CampaignFunnelDetails;
   returnOnInvestments: ReturnOnInvestmentsDetails;
 }
@@ -326,7 +326,7 @@ export interface CampaignDetailsRequest {
   campaignId: string;
   workspaceId: string;
   sellerWorkspaceId: string;
-  includeProducts?: boolean
+  includeProducts?: boolean;
 }
 
 export interface CampaignCustomer {
@@ -609,4 +609,15 @@ export interface PublishCampaignRequest {
     sendAll?: boolean;
     customerIds?: string[];
   };
+}
+
+export interface CreateCampaignTemplateCard {
+  name: string;
+  title: string;
+  campaignName: string;
+  description: string;
+  callToAction: string;
+  image?: string | null;
+  onKnowMore: () => void;
+  onMayBeLater: () => void;
 }

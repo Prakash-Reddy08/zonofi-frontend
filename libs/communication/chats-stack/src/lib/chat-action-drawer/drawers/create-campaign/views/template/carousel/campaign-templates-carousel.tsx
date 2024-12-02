@@ -1,9 +1,9 @@
 import React, { useContext, useMemo, useState } from 'react';
-import './create-campaign-templates-carousel.scss';
-import { CreateCampaignTemplateCard } from './chat-drawer-create-campaign-from-template';
+import './campaign-templates-carousel.scss';
 import { ThemeContext } from '@zonofi/shared';
-import CreateCampaignTemplatesCarouselCard from './create-campaign-templates-carousel-card';
+import CreateCampaignTemplatesCarouselCard from './carousel-card';
 import Icon from 'react-native-easy-icon';
+import { CreateCampaignTemplateCard } from '@zonofi/seller-rtk-store';
 
 export const CreateCampaignTemplatesCarousel: React.FC<{
   templates: CreateCampaignTemplateCard[];

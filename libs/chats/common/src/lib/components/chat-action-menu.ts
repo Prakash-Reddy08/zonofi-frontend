@@ -166,13 +166,13 @@ export const useGetChatActions = (
       color: colors.azureishWhite,
       disabled: isMember,
     },
-    createCampaign: {
-      title: 'Create Campaign',
-      icon: 'Campaign',
-      onPress: () => actionPress(ChatActionType.CREATE_CAMPAIGN),
-      color: colors.azureishWhite,
-      disabled: isMember,
-    },
+    // createCampaign: {
+    //   title: 'Create Campaign',
+    //   icon: 'Campaign',
+    //   onPress: () => actionPress(ChatActionType.CREATE_CAMPAIGN),
+    //   color: colors.azureishWhite,
+    //   disabled: isMember,
+    // },
     collectPayment: {
       title: 'Collect Payment',
       icon: 'CollectPayment',
