@@ -26,10 +26,11 @@ import _ from 'lodash';
 interface ProductListHookProps {
   campaignData: CampaignDataProps;
   onChange: (key: string, val: any) => void;
+  assignedProductIds?: string[];
 }
 
 export const useProductsList = (props: ProductListHookProps) => {
-  const { campaignData, onChange } = props;
+  const { campaignData, onChange, assignedProductIds } = props;
   const [skuCode, setSkuCode] = useState('');
 
   const [compositionKey, setCompositionKey] = useState('');
@@ -45,6 +46,7 @@ export const useProductsList = (props: ProductListHookProps) => {
   const activeSearchScreen = useAppSelector(getSearchActiveScreen);
   const workspace = useAppSelector(getWorkspace);
   const [selectedCategoryId, setSelectedCategoryId] = useState<number>();
+
   const checkboxData = {
     checkboxIcon: (() => {
       if (!productsIds?.length) {
@@ -53,7 +55,12 @@ export const useProductsList = (props: ProductListHookProps) => {
 
       const currentPageIds =
         productsResponse.data?.products?.flatMap((item) =>
-          item.productVariants.map((variant) => variant.id.toString())
+          item.productVariants
+            .filter(
+              (variant) =>
+                !assignedProductIds?.includes(variant?.id?.toString())
+            )
+            ?.map((x) => x.id.toString())
         ) || [];
 
       const currentPageSelectedCount = currentPageIds.filter((id) =>
@@ -71,12 +78,17 @@ export const useProductsList = (props: ProductListHookProps) => {
     handleCheckboxClick: () => {
       const currentPageIds =
         productsResponse.data?.products?.flatMap((item) =>
-          item.productVariants.map((variant) => variant.id.toString())
+          item?.productVariants
+            ?.filter(
+              (variant) =>
+                !assignedProductIds?.includes(variant?.id?.toString())
+            )
+            ?.map((x) => x?.id.toString())
         ) || [];
 
       if (currentPageIds.every((id) => productsIds?.includes(id))) {
         // Deselect only the products from current page
-        const newSelectedIds = productsIds.filter(
+        const newSelectedIds = productsIds?.filter(
           (id) => !currentPageIds.includes(id)
         );
         onChange('productsIds', newSelectedIds);
@@ -283,7 +295,7 @@ export const useProductsList = (props: ProductListHookProps) => {
     }
 
     if (searchKey?.length === 0) {
-        getProduct();
+      getProduct();
     }
 
     return () => {
@@ -298,7 +310,7 @@ export const useProductsList = (props: ProductListHookProps) => {
     productsResponse,
     setPageNo,
     setPageSize,
-    selectedCategoryId, 
-    setSelectedCategoryId
+    selectedCategoryId,
+    setSelectedCategoryId,
   };
 };

@@ -14,6 +14,7 @@ import {
   TexWithTruncate,
   SHARED_PNGS,
   globalStyles,
+  SuccessModal,
 } from '@zonofi/shared';
 import { useCampaingScreen } from '../hooks/useCampaignScreen';
 import { CreateCampaignDrawer } from '@zonofi/commerce-campaign-stack';
@@ -50,6 +51,9 @@ export const CampaignScreen: React.FC<{}> = () => {
     setOpenDrawer,
     getAllCampaignList,
     isUserPermittedToCreateCampaign,
+    successModal,
+    setSuccessModal,
+    campaignId
   } = useCampaingScreen();
 
   const getColumnData = () => {
@@ -244,12 +248,12 @@ export const CampaignScreen: React.FC<{}> = () => {
             <EmptyView
               header={'No campaign yet!'}
               subHeader={'No problem — let’s start one!'}
-              headerStyle={{marginTop: -24}}
+              headerStyle={{ marginTop: -24 }}
               action={{
                 text: 'Create Campaign',
                 function: () => {
-                  setOpenDrawer(true)
-                }
+                  setOpenDrawer(true);
+                },
               }}
               icon={
                 <img
@@ -280,6 +284,50 @@ export const CampaignScreen: React.FC<{}> = () => {
           getAllCampaignList();
         }}
         actionType={CampaignActionType.CREATE_CAMPAIGN}
+      />
+      <SuccessModal
+        open={successModal}
+        onClose={() => {
+          setSuccessModal(false);
+        }}
+        heading={'Campaign Published'}
+        content={
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+            }}
+          >
+            <GetString
+              text={'You have successfully published campaign'}
+              fontColor="#595959"
+              fontSize="16px"
+              fontStyle="regular"
+            />
+          </div>
+        }
+        primaryButton={{
+          text: 'View Campaign',
+          onPress: () => {
+            if (campaignId) {
+              navigate(
+                `${CFA_COMMERCE_APP_ROUTES.CAMPAIGN_DETAILS}?id=${campaignId}`
+              );
+            }
+          },
+        }}
+        cancelButton={{
+          text: 'Close',
+          onPress: () => {
+            setSuccessModal(false);
+          },
+        }}
+        headingStyle={{ fontSize: 14, color: '#000000', fontWeight: 600 }}
+        contentStyle={{ fontSize: 16, fontWeight: 400, color: '#595959' }}
+        imageContent={
+          <img src={SHARED_SVGS?.CampaginSuccessSvg} alt="campaginSuccess" />
+        }
       />
     </>
   );

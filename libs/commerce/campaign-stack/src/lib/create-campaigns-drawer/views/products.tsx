@@ -45,7 +45,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
     setPageSize,
     selectedCategoryId,
     setSelectedCategoryId,
-  } = useProductsList({ campaignData, onChange });
+  } = useProductsList({ campaignData, onChange, assignedProductIds });
 
   const renderItems = (
     itemsList: CategoryFilterItem[],
@@ -164,7 +164,6 @@ export const ProductsList: React.FC<ProductsListProps> = ({
     );
   };
 
-
   const getProductData = () => {
     if (productsResponse.isSuccess) {
       return productsResponse.data.products.map((item) => ({
@@ -230,9 +229,14 @@ export const ProductsList: React.FC<ProductsListProps> = ({
           ),
         },
         productTitle: [
-          item?.productVariants?.[0]?.name
-            ?  <TexWithTruncate  title={item?.productVariants?.[0]?.name} truncateValue={20} /> 
-            : '-',
+          item?.productVariants?.[0]?.name ? (
+            <TexWithTruncate
+              title={item?.productVariants?.[0]?.name}
+              truncateValue={20}
+            />
+          ) : (
+            '-'
+          ),
           item?.productVariants?.[0]?.promotions &&
           !isEmpty(item?.productVariants?.[0]?.promotions) ? (
             <div style={{}}>
@@ -258,9 +262,8 @@ export const ProductsList: React.FC<ProductsListProps> = ({
             </div>
           ) : null,
         ],
-        categories:
-          (
-            <div
+        categories: (
+          <div
             style={{
               maxWidth: 200,
               flexDirection: 'row',
@@ -276,7 +279,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
               2
             )}
           </div>
-          ),
+        ),
         price: getFormattedAmount(Number(item.productVariants[0]?.PTR) / 100),
       }));
     }
