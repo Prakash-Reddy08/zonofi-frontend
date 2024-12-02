@@ -28,6 +28,7 @@ interface CreareCampaignProps {
   open: boolean;
   setRecentAddedCustomerIds?: (ids: string[]) => void;
   setRecentAddedProductIds?: (ids: string[]) => void;
+  setIsDetailsUpdated?: React.Dispatch<React.SetStateAction<boolean>>
 }
 
 export interface fileData {
@@ -59,6 +60,7 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
     open,
     setRecentAddedCustomerIds,
     setRecentAddedProductIds,
+    setIsDetailsUpdated
   } = props;
   const workspace = useAppSelector(getWorkspace);
   const [currentStep, setCurrentStep] = useState<string>();
@@ -307,6 +309,9 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
      }
       if (actionType === CampaignActionType.CREATE_CAMPAIGN) {
         setSuccessModal(true);
+      }
+      if (actionType === CampaignActionType.CAMPAIGN_EDIT) {
+        setIsDetailsUpdated && setIsDetailsUpdated(true)
       }
       if (actionType === CampaignActionType.CAMPAIGN_EDIT) {
         const actionToastContentData = actionToastContent({

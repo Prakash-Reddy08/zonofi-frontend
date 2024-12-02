@@ -36,6 +36,7 @@ export const useCampaignDetail = ({
   const [actionType, setActionType] = useState<CampaignActionType>(
     CampaignActionType.CREATE_CAMPAIGN
   );
+  const [isDetailsUpdated, setIsDetailsUpdated] = useState(false);
   const [selectedTab, setSelectedTab] = useState('Customers');
   const [recentAddedCustomerIds, setRecentAddedCustomerIds] = useState<
     string[]
@@ -44,6 +45,7 @@ export const useCampaignDetail = ({
     []
   );
   const [successModal, setSuccessModal] = useState(false);
+  const [selectedVarient, setSelectedVarient] = useState('');
   const [warningModal, setWarningModal] = useState({
     open: false,
     heading: '',
@@ -84,8 +86,13 @@ export const useCampaignDetail = ({
 
   useEffect(() => {
     if (publishCampaignResponse?.isSuccess) {
-      setRecentAddedCustomerIds([]);
-      setRecentAddedProductIds([]);
+      if (selectedVarient === 'customer') {
+        setRecentAddedCustomerIds([]);
+      } else if (selectedVarient === 'product') {
+        setRecentAddedProductIds([]);
+      } else if (selectedVarient === 'details') {
+        setIsDetailsUpdated(false);
+      }
       setSuccessModal(true);
       getCampaignDetails();
     }
@@ -104,16 +111,21 @@ export const useCampaignDetail = ({
 
   const campaignId = params?.get('id') || '';
 
-  const onClickPublish = async (sendAll: boolean, customerIds?: string[]) => {
+  const onClickPublish = async (
+    sendAll: boolean,
+    customerIds?: string[],
+    varient?: string
+  ) => {
     publishCampaign({
       workspaceId,
       sellerWorkspaceId: workspaceId,
       body: {
         campaignId,
-        ...(customerIds ? { customerIds } : {}),
+        ...(customerIds && !_.isEmpty(customerIds) ? { customerIds } : {}),
         ...(sendAll ? { sendAll: true } : {}),
       },
     });
+    varient && setSelectedVarient(varient);
   };
 
   const campaignDetails = {
@@ -146,5 +158,7 @@ export const useCampaignDetail = ({
     setWarningModal,
     campaignId,
     getCampaignDetails,
+    setIsDetailsUpdated,
+    isDetailsUpdated,
   };
 };
