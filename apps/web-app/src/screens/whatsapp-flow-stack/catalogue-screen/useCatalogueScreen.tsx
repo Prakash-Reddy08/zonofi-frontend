@@ -80,6 +80,7 @@ export const useCatalogueScreen = () => {
       if (
         reachedBottom &&
         !listProductsAPIResponse?.isLoading &&
+        !getCampaignProductsAPIResponse?.isLoading &&
         !getCartAPIResponse?.isLoading &&
         !isPageLoading
       ) {
@@ -336,6 +337,8 @@ export const useCatalogueScreen = () => {
         workspaceId: workspaceId,
         searchKey,
         campaignType: getCampaignDetailsResponse?.data?.data?.type,
+        pageNo,
+        pageSize: 20,
       });
     }
   };
@@ -493,8 +496,8 @@ export const useCatalogueScreen = () => {
           ...(isCampaign ? { importSource: 'whatsapp' } : {}),
         },
       });
-      setListData(
-        getCampaignProductsAPIResponse?.data?.data?.products?.map((item) => {
+      const newData = getCampaignProductsAPIResponse?.data?.data?.products?.map(
+        (item) => {
           let pv = item?.productVariants?.[0];
           return {
             name: pv?.name,
@@ -509,8 +512,11 @@ export const useCatalogueScreen = () => {
             discountedPrice: 0,
             productImage: pv?.assets?.[0]?.redirectUrl || '',
           };
-        })
+        }
       );
+      setListData((prevState) => {
+        return [...prevState, ...newData];
+      });
     } else if (getCampaignDetailsResponse?.isError) {
       console.log('error: ', getCampaignDetailsResponse?.error);
       if (getCampaignDetailsResponse?.error) {
@@ -824,6 +830,19 @@ export const useCatalogueScreen = () => {
       getCampaignProducts();
     }
   }, [selectedCategories]);
+
+  useEffect(() => {
+    if (isCampaign) {
+      if (
+        getCampaignProductsAPIResponse?.isSuccess &&
+        getCampaignProductsAPIResponse?.data?.data?.endRecord >=
+          getCampaignProductsAPIResponse?.data?.data?.total
+      ) {
+        return;
+      }
+      getCampaignProducts();
+    }
+  }, [pageNo]);
 
   return {
     pageNo,
