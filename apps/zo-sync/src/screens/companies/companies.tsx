@@ -1,7 +1,9 @@
 import React, { useState } from "react";
 import "./companies.scss";
+import { ZO_SVGS } from "../../assets/svg";
+import { ZO_SYNC_PNGS } from "../../assets/png";
 
-const Companies = () => {
+export const Companies = () => {
     const [selectedCompanies, setSelectedCompanies] = useState<string[]>([]);
     const [isSelectAll, setIsSelectAll] = useState(false);
 
@@ -40,9 +42,9 @@ const Companies = () => {
     return (
         <div className="companies">
             {/* Top Section */}
-            <div className="companies_top_sec">
+            <div className="companies_top_sec tally_header">
                 <div className="tally_logo">
-                    <img src="companies/Tally_logo.svg" alt="Tally Logo" />
+                    <img src={ZO_SVGS.TallyLogo} alt="Tally Logo" />
                 </div>
                 <div className="tallyconnect_online">
                     <ul>
@@ -55,7 +57,24 @@ const Companies = () => {
                         <li>
                             <a href="/">
                                 <span className="onlineicon">
-                                    <img src="companies/Vector.svg" alt="Online Icon" />
+                                    <img src={ZO_SVGS.Vector} alt="Online Icon" />
+                                </span>
+                                Online
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            <div className="companies_top_sec custom_header">
+                <div className="custom_logo">
+                    <img width={46} src={ZO_SYNC_PNGS.FolderLogo} alt="Custom Logo" /> <span>Custom Setup</span>
+                </div>
+                <div className="tallyconnect_online">
+                    <ul>
+                        <li>
+                            <a href="/">
+                                <span className="onlineicon">
+                                    <img src={ZO_SVGS.Vector} alt="Online Icon" />
                                 </span>
                                 Online
                             </a>
@@ -84,7 +103,9 @@ const Companies = () => {
                                 Select All
                             </label>
                         </li>
-                        <li className="syncnow"><a href="/"><span className="syncimg"><img src="companies/synchronize.svg" alt="Online Icon" /></span>Sync Now</a></li>
+                        <li className="syncnow">
+                            <button>Sync Now</button>
+                        </li>
                     </ul>
                 </div>
             </div>
@@ -122,5 +143,3 @@ const Companies = () => {
         </div>
     );
 };
-
-export default Companies;

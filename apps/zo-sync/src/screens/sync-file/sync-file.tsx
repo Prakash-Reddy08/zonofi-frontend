@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import "./syncfile.scss";
+import "./sync-file.scss";
+import { ZO_SYNC_PNGS } from "../../assets/png";
 
 export const Syncfiles = () => {
   const [selectedOption, setSelectedOption] = useState<string>("tallySyncSetup");
@@ -32,7 +33,7 @@ export const Syncfiles = () => {
           >
             {selectedOption === "customSetup" && <input type="checkbox" checked readOnly />}
             <p>
-              <img src="images/folder_img.png" alt="Folder" />
+              <img src={ZO_SYNC_PNGS.FolderLogo} alt="Folder" />
             </p>
             <h3>Custom Setup</h3>
             <p>Sync files from a local folder path of your choice.</p>
@@ -44,7 +45,7 @@ export const Syncfiles = () => {
           >
             {selectedOption === "tallySyncSetup" && <input type="checkbox" checked readOnly />}
             <p>
-              <img src="images/tally_img.png" alt="Tally" />
+              <img src={ZO_SYNC_PNGS.TallyLogo} alt="Tally" />
             </p>
             <h3>Tally Sync Setup</h3>
             <p>Connect to Tally software using IP and port settings.</p>

@@ -6,3 +6,5 @@ export * from './settings/settings';
 export * from './setting-instructions/setting-instructions';
 export * from './sidebar/sidebar';
 export * from './sync-history/sync-history';
+export * from './login/login';
+export * from './sync-file/sync-file';

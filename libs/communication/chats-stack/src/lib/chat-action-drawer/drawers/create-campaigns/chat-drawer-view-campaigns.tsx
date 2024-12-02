@@ -110,6 +110,8 @@ export const ChatDrawerForViewCampaign: React.FC<
 
   const fetchCampaignList = () => {
     const status = appliedSiftFilters?.campaignStatus;
+    const imagePreview = appliedSiftFilters?.imagePreview;
+    const type = appliedSiftFilters?.type;
     fetchCampaignsAPI({
       workspaceId,
       sellerWorkspaceId: selectedPrincipal?.sellerId || workspaceId,
@@ -125,7 +127,9 @@ export const ChatDrawerForViewCampaign: React.FC<
         )} 23:59:59`,
       },
       body: {
-        status: status,
+        ...(status ? { status } : {}),
+        ...(imagePreview ? { imagePreview } : {}),
+        ...(type ? { type } : {}),
       },
     });
   };
