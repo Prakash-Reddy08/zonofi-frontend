@@ -1,54 +1,64 @@
-import React, { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import "./login.scss";
-import { ZO_SYNC_PNGS } from "../../assets/png";
-import { ZO_SYNC_JPGS } from "../../assets/jpg";
-import { useSendOTPMutation, useVerifyOTPMutation } from "@zonofi/sync-store";
+import React, { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import './login.scss';
+import { ZO_SYNC_PNGS } from '../../assets/png';
+import { ZO_SYNC_JPGS } from '../../assets/jpg';
+import { useSendOTPMutation, useVerifyOTPMutation } from '@zonofi/sync-store';
 import _ from 'lodash';
 
 export const Login: React.FC = () => {
   const navigate = useNavigate();
-  const [inputValue, setInputValue] = useState<string>("");
-  const [error, setError] = useState<string>("");
+  const [inputValue, setInputValue] = useState<string>('');
+  const [error, setError] = useState<string>('');
   const [otpStep, setOtpStep] = useState<boolean>(false);
   const [value, setValue] = useState('');
   const [isMobile, setIsMobile] = useState(!_.isNaN(Number(value[0])));
-  const [otp, setOtp] = useState<string>("");
-  const [otpError, setOtpError] = useState<string>("");
+  const [otp, setOtp] = useState<string>('');
+  const [otpError, setOtpError] = useState<string>('');
   const [post, response] = useSendOTPMutation();
   const [verifyOtp, verifyOtpResponse] = useVerifyOTPMutation();
 
-  const [channel, setChannel] = useState<string>("");
+  const [channel, setChannel] = useState<string>('');
   const onSubmit = () => {
     isMobile
       ? post({ authChannel: 'mobile', mobile: `091${value}` })
       : post({ authChannel: 'email', email: value });
   };
 
-
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>): void => {
     setInputValue(e.target.value);
-    setError("");
+    setError('');
   };
-
 
   const handleOtpChange = (e: React.ChangeEvent<HTMLInputElement>): void => {
     setOtp(e.target.value);
-    setOtpError("");
+    setOtpError('');
   };
 
   const handleVerifyAndLogin = async () => {
     if (!otp || otp.length !== 4 || isNaN(Number(otp))) {
-      setOtpError("Please enter a valid 4-digit OTP.");
+      setOtpError('Please enter a valid 4-digit OTP.');
       return;
     }
 
-    const mfaStatus = false; 
+    const mfaStatus = false;
     const payload = {
-      mfaStatus: mfaStatus,
       otp: otp,
-      authChannel: channel,
     };
+
+    if (isMobile) {
+      verifyOtp({
+        ...payload,
+        authChannel: 'mobile',
+        mobile: `091${inputValue}`,
+      });
+    } else {
+      verifyOtp({
+        ...payload,
+        authChannel: 'email',
+        email: inputValue,
+      });
+    }
 
     // try {
     //   if (channel === "mobile") {
@@ -74,7 +84,19 @@ export const Login: React.FC = () => {
   useEffect(() => {
     setIsMobile(!_.isNaN(Number(inputValue[0])));
     setValue(inputValue);
-  }, [inputValue])
+  }, [inputValue]);
+
+  useEffect(() => {
+    if (response?.isSuccess) {
+      setOtpStep(true);
+    }
+  }, [response]);
+
+  useEffect(() => {
+    if (verifyOtpResponse?.isSuccess && verifyOtpResponse?.data?.isOtpValid) {
+      navigate('/syncfile');
+    }
+  }, [response]);
 
   return (
     <div className="loginpage_sec">
@@ -105,7 +127,7 @@ export const Login: React.FC = () => {
           <div className="inputContainer">
             <label>
               Mobile Number / Email Id
-              <span style={{ color: "#ff0000" }}>*</span>
+              <span style={{ color: '#ff0000' }}>*</span>
             </label>
             <input
               type="text"
@@ -123,14 +145,14 @@ export const Login: React.FC = () => {
 
           {!otpStep && (
             <button onClick={onSubmit} disabled={response.isLoading}>
-              {response.isLoading ? "Sending..." : "Generate OTP"}
+              {response.isLoading ? 'Sending...' : 'Generate OTP'}
             </button>
           )}
 
           {otpStep && (
             <div className="otpContainer">
               <label>
-                Enter OTP<span style={{ color: "#ff0000" }}>*</span>
+                Enter OTP<span style={{ color: '#ff0000' }}>*</span>
               </label>
               <input
                 type="text"
@@ -139,15 +161,20 @@ export const Login: React.FC = () => {
                 onChange={handleOtpChange}
               />
               {otpError && <p className="error">{otpError}</p>}
-              <button onClick={handleVerifyAndLogin} disabled={verifyOtpResponse.isLoading}>
-                {verifyOtpResponse.isLoading ? "Verifying..." : "Verify and Login"}
+              <button
+                onClick={handleVerifyAndLogin}
+                disabled={verifyOtpResponse.isLoading}
+              >
+                {verifyOtpResponse.isLoading
+                  ? 'Verifying...'
+                  : 'Verify and Login'}
               </button>
             </div>
           )}
 
           <div className="policy_sec">
             <p>
-              <a href="#">Privacy Policy</a> and{" "}
+              <a href="#">Privacy Policy</a> and{' '}
               <a href="#">Terms & Conditions</a>
             </p>
             <p className="poweredby">
@@ -162,4 +189,3 @@ export const Login: React.FC = () => {
     </div>
   );
 };
-	

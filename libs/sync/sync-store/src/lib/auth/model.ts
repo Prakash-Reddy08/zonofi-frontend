@@ -16,7 +16,7 @@ export interface VerifyOTPRequest {
   authChannel?: 'email' | 'mobile';
   email?: string;
   otp: string;
-  mfaStatus: boolean;
+  mfaStatus?: boolean;
   fcmEnabled?: boolean;
 }
 
@@ -133,7 +133,7 @@ export interface User {
   timeLeft?: number;
   isEmailVerified?: boolean;
   isPrincipal?: boolean;
-  workspaceId?: string;
+  workspaceId: string;
   workspaceRoles?: string[];
   inviteUserType?: string;
   customerCFADivisions?: ICfaDivision[];
