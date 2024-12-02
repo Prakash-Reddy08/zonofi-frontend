@@ -27,12 +27,12 @@ export const useGetAllChannelsMetaData = (workspaceIds: string[]) => {
 
   // Memoized filter creation
   const filter = useMemo(() => {
-    const filterWorkspaceId = workspaceIds
-      .map((wId) => `custom.sid == "${wId}"`)
-      .join(' || ');
+    // const filterWorkspaceId = workspaceIds
+    //   .map((wId) => `custom.sid == "${wId}"`)
+    //   .join(' || ');
     const filterType = `channel.custom.type LIKE "*thread" && channel.custom.title != ""`;
-    return `(${filterWorkspaceId}) && (${filterType}) || channel.custom.title == "zo.ai"`;
-  }, [workspaceIds]);
+    return `(${filterType}) || channel.custom.title == "zo.ai"`;
+  }, []);
 
   // Process channel data
   const processChannelData = useCallback(
@@ -79,6 +79,7 @@ export const useGetAllChannelsMetaData = (workspaceIds: string[]) => {
             customFields: true,
             channelFields: true,
             customChannelFields: true,
+            totalCount: true,
           },
           limit: BATCH_SIZE,
           page: { next: nextPageTokenRef.current },

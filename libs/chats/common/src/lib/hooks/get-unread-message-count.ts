@@ -100,7 +100,7 @@ export const useGetUnreadMessageCount = (workspaceId: string) => {
   }, [uuid]);
 
   const fetchAllMemberShips = useCallback(async () => {
-    if (!pubnub || processingRef.current) return;
+    if (!pubnub || !uuid || processingRef.current) return;
 
     abortControllerRef.current?.abort();
     abortControllerRef.current = new AbortController();
