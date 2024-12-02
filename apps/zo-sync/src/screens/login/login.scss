@@ -13,7 +13,7 @@
   position: relative;
 }
 .loginpage_sec .login_left::before {
-  content: "";
+  content: '';
   position: absolute;
   background: linear-gradient(to bottom, #164b68, #132c45);
   z-index: -1;
@@ -64,6 +64,11 @@
 .login_control .logo {
   padding: 0 0 80px;
   margin: 0;
+}
+.login_control .label {
+  margin: 0px;
+  margin-bottom: 4px;
+  color: '#000000';
 }
 .login_control h2 {
   font-size: 24px;

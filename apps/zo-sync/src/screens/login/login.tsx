@@ -109,7 +109,10 @@ export const Login: React.FC = () => {
     if (response?.isSuccess) {
       setOtpStep(true);
       // eslint-disable-next-line no-unsafe-optional-chaining
-      const sendVerifyOtp = (response?.data?.mobile?.otp)?.toString();
+      const sendMobileVerifyOtp = response?.data?.mobile?.otp?.toString();
+      const sendVerifyOtp = sendMobileVerifyOtp
+        ? sendMobileVerifyOtp
+        : response?.data?.email?.otp?.toString();
       setOtp(sendVerifyOtp);
     }
   }, [response]);
@@ -145,7 +148,7 @@ export const Login: React.FC = () => {
           <div className="content">
             Transforming Conversations into Commerce! Let's get started!
           </div>
-          <p style={{ margin: 0, marginBottom: 2, fontFamily: '' }}>
+          <p className="label">
             Mobile Number / Email Id <span style={{ color: '#ff0000' }}>*</span>
           </p>
           <TextField
@@ -158,17 +161,18 @@ export const Login: React.FC = () => {
                 fontSize: 16,
                 height: '42px',
                 boxSizing: 'border-box',
-                padding: '10px 4px',
+                padding: '10px 8px',
               },
             }}
             InputProps={{
               startAdornment: isMobile ? (
-                <InputAdornment position="start">91</InputAdornment>
+                <InputAdornment position="start">+91</InputAdornment>
               ) : null,
             }}
             onChange={handleChange}
             sx={{
-              width: '370px',
+              width: '360px',
+              height: '42px',
               backgroundColor: 'white',
               border: '1px solid #d9d9d9',
               borderRadius: '6px',
@@ -182,8 +186,6 @@ export const Login: React.FC = () => {
                 },
               },
               '& input': {
-                height: '42px',
-                padding: '10px 12px',
                 fontSize: '16px',
                 color: '#8c8c8c',
                 boxSizing: 'border-box',
@@ -191,6 +193,9 @@ export const Login: React.FC = () => {
             }}
           />
           {error && <p className="error">{error}</p>}
+          <div className="inputbtntext">
+            <i>i</i>A 4-digit code will be sent
+          </div>
 
           {!otpStep && (
             <button
