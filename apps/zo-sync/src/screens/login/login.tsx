@@ -109,7 +109,7 @@ export const Login: React.FC = () => {
     if (response?.isSuccess) {
       setOtpStep(true);
       // eslint-disable-next-line no-unsafe-optional-chaining
-      const sendVerifyOtp = (response?.data?.mobile?.otp).toString();
+      const sendVerifyOtp = (response?.data?.mobile?.otp)?.toString();
       setOtp(sendVerifyOtp);
     }
   }, [response]);
@@ -221,7 +221,7 @@ export const Login: React.FC = () => {
 
               <button
                 onClick={handleVerifyAndLogin}
-                className={otp.length > 3 ? 'validButton' : 'InValidButton'}
+                className={otp?.length > 3 ? 'validButton' : 'InValidButton'}
               >
                 {verifyOtpResponse.isLoading
                   ? 'Verifying...'
