@@ -3,6 +3,7 @@ import { CreateCampaignView } from '@zonofi/seller-rtk-store';
 import './chat-drawer-create-campaign-from-template.scss';
 import { ThemeContext } from '@zonofi/shared';
 import { CreateCampaignTemplatesCarousel } from './create-campaign-templates-carousel';
+import Icon from 'react-native-easy-icon';
 interface ChatDrawerCreateCampaignFromTemplateProps {
   setCreateCampaignFrom: React.Dispatch<
     React.SetStateAction<CreateCampaignView>
@@ -50,10 +51,7 @@ export const ChatDrawerCreateCampaignFromTemplate: React.FC<
   return (
     <div className="campaign-template">
       <div className="campaign-template-header">
-        <div
-          className="campaign-template-header-title"
-          style={{ ...theme.fontConfig.semiBold }}
-        >
+        <div className="campaign-template-header-title primary-font-semibold">
           Custom Template
         </div>
         <div
@@ -66,7 +64,22 @@ export const ChatDrawerCreateCampaignFromTemplate: React.FC<
       <div className="campaign-template-carousel">
         <CreateCampaignTemplatesCarousel templates={templates} />
       </div>
-      <div className="campaign-template-footer">footer</div>
+      <div className="campaign-template-footer">
+        <div className="campaign-template-footer-right-btns primary-font-semibold">
+          <button className="campaign-template-footer-right-btns-from-scratch">
+            Create From Scratch
+          </button>
+          <button className="campaign-template-footer-right-btns-select">
+            Select{' '}
+            <Icon
+              type="feather"
+              name="arrow-right"
+              color={'#ffffff'}
+              size={20}
+            />
+          </button>
+        </div>
+      </div>
     </div>
   );
 };

@@ -26,6 +26,34 @@
     justify-content: center;
   }
   &-footer {
-    flex: 0.1;
+    border: 1px solid #d9d9d9;
+    background-color: #ffffff;
+    padding: 12px 16px;
+    box-sizing: border-box;
+    display: flex;
+    justify-content: end;
+    &-right-btns {
+      display: flex;
+      gap: 12px;
+      &-from-scratch {
+        background-color: #ffffff;
+        border: 1px solid #32a7e8;
+        color: #32a7e8;
+        border-radius: 4px;
+        padding: 12px 16px;
+      }
+      &-select {
+        width: 158px;
+        height: 44px;
+        color: #ffffff;
+        background-color: #32a7e8;
+        padding: 12px 16px 12px 16px;
+        gap: 0px;
+        border-radius: 4px;
+        display: flex;
+        flex-direction: row;
+        justify-content: space-between;
+      }
+    }
   }
 }
