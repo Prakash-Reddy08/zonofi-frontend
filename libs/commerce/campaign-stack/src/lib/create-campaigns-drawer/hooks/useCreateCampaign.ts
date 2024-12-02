@@ -28,6 +28,7 @@ interface CreareCampaignProps {
   open: boolean;
   setRecentAddedCustomerIds?: (ids: string[]) => void;
   setRecentAddedProductIds?: (ids: string[]) => void;
+  setIsDetailsUpdated?: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
 export interface fileData {
@@ -59,6 +60,7 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
     open,
     setRecentAddedCustomerIds,
     setRecentAddedProductIds,
+    setIsDetailsUpdated,
   } = props;
   const workspace = useAppSelector(getWorkspace);
   const [currentStep, setCurrentStep] = useState<string>();
@@ -73,7 +75,7 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
   const [successModal, setSuccessModal] = useState(false);
   const [uploadedFileDetails, setUploadedFileDetails] = useState<File>();
   const [error, setError] = useState('');
-  const [base64Uri, setBase64Uri] =  useState<string>('')
+  const [base64Uri, setBase64Uri] = useState<string>('');
   const [fileSize, setFileSize] = useState({ size: 0, unit: 'bytes' });
   const [fileData, setFileData] = useState<fileData>({
     uri: '',
@@ -137,7 +139,7 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
       uri: '',
       type: '',
       data: '',
-    })
+    });
   };
 
   const ALLOWED_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
@@ -300,13 +302,22 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
       if (actionType === CampaignActionType.CUSTOMER_EDIT) {
         setRecentAddedCustomerIds &&
           setRecentAddedCustomerIds(campaignData?.customersIds ?? []);
+        setRecentAddedProductIds && setRecentAddedProductIds([]);
+        setIsDetailsUpdated && setIsDetailsUpdated(false);
       }
       if (actionType === CampaignActionType.PRODUCT_EDIT) {
         setRecentAddedProductIds &&
           setRecentAddedProductIds(campaignData?.productsIds ?? []);
-     }
+        setRecentAddedCustomerIds && setRecentAddedCustomerIds([]);
+        setIsDetailsUpdated && setIsDetailsUpdated(false);
+      }
       if (actionType === CampaignActionType.CREATE_CAMPAIGN) {
         setSuccessModal(true);
+      }
+      if (actionType === CampaignActionType.CAMPAIGN_EDIT) {
+        setRecentAddedCustomerIds && setRecentAddedCustomerIds([]);
+        setRecentAddedProductIds && setRecentAddedProductIds([]);
+        setIsDetailsUpdated && setIsDetailsUpdated(true);
       }
       if (actionType === CampaignActionType.CAMPAIGN_EDIT) {
         const actionToastContentData = actionToastContent({
@@ -357,7 +368,7 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
     getDocumentAsync({})
       .then((result: any) => {
         const file = result?.output[0].file;
-        setBase64Uri(result?.output[0].uri as string)
+        setBase64Uri(result?.output[0].uri as string);
 
         setFileData({
           uri: result?.output[0].uri as string,
@@ -402,6 +413,6 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
     setFileSize,
     openFileSelector,
     cancelUpload,
-    base64Uri
+    base64Uri,
   };
 };
