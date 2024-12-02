@@ -65,6 +65,30 @@ export const erpApi = Api.injectEndpoints({
         };
       },
     }),
+    updateErpSyncSettings: builder.query<
+      any,
+      {
+        params: {
+          sellerWorkspaceId: string;
+          erpSystemCode: string;
+        };
+        body: {
+          host: string;
+          port: number;
+          syncType: string;
+          frequency: string;
+          filesPath: string;
+        };
+      }
+    >({
+      query(args) {
+        return {
+          url: 'mdm-integration/erp-sync/settings',
+          method: 'POST',
+          params: args?.params,
+        };
+      },
+    }),
   }),
 });
 
@@ -72,4 +96,6 @@ export const {
   useLazyGetUploadBatchDetailsQuery,
   useErpFileUploadMutation,
   useListErpUploadsMutation,
+  useLazyGetErpSyncSettingsQuery,
+  useUpdateErpSyncSettingsQuery,
 } = erpApi;
