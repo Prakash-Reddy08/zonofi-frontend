@@ -94,6 +94,31 @@ export const HomeScreen: React.FC<
     });
   };
 
+  const DistributorAction = () => {
+    return (
+      <TouchableOpacity
+        activeOpacity={0.7}
+        style={[
+          globalStyles.pH12,
+          globalStyles.pV8,
+          globalStyles.borderWidth1,
+          globalStyles.borderRd50,
+          { borderColor: colors['lightTheme'].black },
+        ]}
+        onPress={() => onBeSellerPress?.()}
+      >
+        <Text
+          style={[
+            globalStyles.ttHovesDemiBold14,
+            { color: colors['lightTheme'].black },
+          ]}
+        >
+          {Strings.BE_SELLER}
+        </Text>
+      </TouchableOpacity>
+    );
+  };
+
   return (
     <View
       style={[
@@ -108,30 +133,7 @@ export const HomeScreen: React.FC<
         onOpenMenuDrawer={onOpenMenuDrawer}
         onNavigateToFeeds={onNavigateToFeeds}
         onCalendarClick={!isBuyer && onOpenDatePicker}
-        // extraAction={
-        //   isBuyer && (
-        //     <TouchableOpacity
-        //       activeOpacity={0.7}
-        //       style={[
-        //         globalStyles.pH12,
-        //         globalStyles.pV8,
-        //         globalStyles.borderWidth1,
-        //         globalStyles.borderRd50,
-        //         { borderColor: colors['lightTheme'].black },
-        //       ]}
-        //       onPress={() => onBeSellerPress?.()}
-        //     >
-        //       <Text
-        //         style={[
-        //           globalStyles.ttHovesDemiBold14,
-        //           { color: colors['lightTheme'].black },
-        //         ]}
-        //       >
-        //         {Strings.BE_SELLER}
-        //       </Text>
-        //     </TouchableOpacity>
-        //   )
-        // }
+        extraAction={isBuyer && <DistributorAction />}
       />
       <ScrollView
         showsVerticalScrollIndicator={false}
