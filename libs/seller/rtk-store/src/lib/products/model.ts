@@ -783,6 +783,7 @@ export interface PriceProductListItem {
   cfas?: Cfa[];
   sku?: string;
   oldPts?: number;
+  assets?: Asset[];
 }
 
 export type PriceListMobileState = {
