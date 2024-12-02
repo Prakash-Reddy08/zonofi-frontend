@@ -104,7 +104,9 @@ export const Synchistory: React.FC = () => {
           </div>
         </div>
         {isPageLoading ? (
-          <div className="loading-spinner">Loading...</div>
+          <div className="page-loading-container">
+            <div className="loading-spinner" />
+          </div>
         ) : (
           <div className="history_list">
             <table cellPadding={0} cellSpacing={0}>

@@ -1,6 +1,10 @@
 .masters {
   padding: 0;
   margin: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+
   .masters_top_sec {
     padding: 8px 24px;
     margin: 0;
@@ -64,6 +68,9 @@
     padding: 0;
     border: 1px solid #d9d9d9;
     border-radius: 6px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
 
     .heading {
       display: flex;
