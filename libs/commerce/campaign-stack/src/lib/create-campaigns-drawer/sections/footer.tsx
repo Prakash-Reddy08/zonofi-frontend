@@ -37,7 +37,7 @@ export const CampaignFooter: React.FC<CampaignFooterProps> = ({
     setOpenAddProductDrawer,
     getPrimaryButtonStatus,
     isSaveDisabled,
-  } = useFooter({ currentStep, campaignData, fileData, error });
+  } = useFooter({ currentStep, campaignData, fileData, error, actionType });
 
   const getLeftContent = () => {
     switch (currentStep) {

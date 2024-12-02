@@ -15,6 +15,7 @@ import {
   updateCategoriesChipList,
   updateProductId,
   useAppSelector,
+  useGetLoggedInUserType,
   usePriceListSearchMutation,
 } from '@zonofi/seller-rtk-store';
 import { isEmpty } from 'lodash';
@@ -34,7 +35,9 @@ export const usePriceListSearch = () => {
   const categoryList = useAppSelector(getCategoriesList);
   const savedProductIds = useAppSelector(getSavedProductIds);
   const workspaceId = useAppSelector(getWorkspaceId);
-  const isProductEditable = useGetIsUserPermitted(['product_write']);
+  const loggedInUser = useGetLoggedInUserType();
+  const isProductEditable =
+    useGetIsUserPermitted(['product_write']) && loggedInUser !== 'distributor';
 
   const { paginate, config, pageNo, nextPage, resetPageNo } = usePagination();
   const cfaIds =

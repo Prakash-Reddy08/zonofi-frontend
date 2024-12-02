@@ -1,12 +1,14 @@
 import { CameraRoll } from '@react-native-camera-roll/camera-roll';
-import { DocumentMimeTypes } from '@zonofi/seller-rtk-store';
+import {
+  DocumentMimeTypes,
+  useGetLoggedInUserType,
+} from '@zonofi/seller-rtk-store';
 import {
   AddProductGroupModalRef,
   AddProductScreenEnum,
   checkPhotoPermission,
   colors,
   globalStyles,
-  ListShimmerLoader,
   Strings,
   Text,
   TopHeader,
@@ -33,7 +35,6 @@ import { ProductInfoTabBar } from './product-info-tab-bar';
 export const AddProductScreen: React.FC<
   SellerActionStackNavProps<'AddProductScreen'>
 > = ({ navigation, route }) => {
-  const { setImages } = useAddProductContext();
   const [selectedImgId, setSelectedImgId] = React.useState<string | null>(null);
   const [cropImgs, setCropImgs] = React.useState<UploadFile[]>([]);
   const [galleryImgs, setGallerImgs] = React.useState<PhotoProps[]>([
@@ -46,9 +47,16 @@ export const AddProductScreen: React.FC<
   ]);
   const [isCropImgsAppend, setIsCropImgsAppend] = React.useState<boolean>(true);
   const addProductGroupModalRef = React.useRef<AddProductGroupModalRef>(null);
-  const { currentScreen, onPushScreen, onPopScreen, isProductDetailLoading } =
-    useAddProductContext();
-  const isProductEditable = useGetIsUserPermitted(['product_write']);
+  const {
+    currentScreen,
+    onPushScreen,
+    onPopScreen,
+    setImages,
+    isProductDetailLoading,
+  } = useAddProductContext();
+  const loggedInUser = useGetLoggedInUserType();
+  const isProductEditable =
+    useGetIsUserPermitted(['product_write']) && loggedInUser !== 'distributor';
 
   // hook to update info related to product and customer
   useUpdateAddProductInfo();
