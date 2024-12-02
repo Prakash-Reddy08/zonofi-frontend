@@ -1,7 +1,10 @@
 import { useState } from 'react';
 import { CampaignDataProps } from '../CreateCampaignsDrawer';
 import { isEmpty, isUndefined } from 'lodash';
-import { isOpenDrawerProps } from '@zonofi/seller-rtk-store';
+import {
+  CampaignActionType,
+  isOpenDrawerProps,
+} from '@zonofi/seller-rtk-store';
 import { fileData } from './useCreateCampaign';
 import _ from 'lodash';
 
@@ -10,10 +13,11 @@ interface FooterProps {
   currentStep: string;
   fileData: fileData;
   error: string;
+  actionType: CampaignActionType;
 }
 
 export const useFooter = (props: FooterProps) => {
-  const { campaignData, currentStep, fileData, error } = props;
+  const { campaignData, currentStep, fileData, error, actionType } = props;
   const {
     campaignName,
     campaignDescription,
@@ -52,15 +56,19 @@ export const useFooter = (props: FooterProps) => {
   };
 
   const isSaveDisabled =
-  _.isEmpty(campaignData?.campaignName) ||
-  _.isEmpty(campaignData?.campaignDescription) ||
-  (_.isEmpty(fileData?.uri) && campaignData.productView === 'LIST')
+    actionType === CampaignActionType.CAMPAIGN_EDIT
+      ? _.isEmpty(campaignData?.campaignName) ||
+        _.isEmpty(campaignData?.campaignDescription) ||
+        ((_.isEmpty(fileData?.uri) && _.isEmpty(campaignData.imageUri)) &&
+          campaignData.productView === 'LIST')
+      : false;
+
   return {
     openAddProductDrawer,
     openAddCustomerDrawer,
     setOpenCustomerDrawer,
     setOpenAddProductDrawer,
     getPrimaryButtonStatus,
-    isSaveDisabled
+    isSaveDisabled,
   };
 };
