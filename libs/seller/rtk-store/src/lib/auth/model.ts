@@ -118,9 +118,11 @@ export interface ResendOTPRequest {
   inviteId?: string;
 }
 
+export type AuthChannel = 'email' | 'mobile';
+
 export interface VerifyOTPRequest {
   mobile?: string;
-  authChannel?: 'email' | 'mobile';
+  authChannel?: AuthChannel;
   email?: string;
   otp: string;
   mfaStatus: boolean;
@@ -193,59 +195,30 @@ export interface ResendOTPResponse {
 
 export interface SendOTPResponse {
   mfaStatus: boolean;
-  channel: OTPResponseChannel;
-  mobile: OTPResponseMobile;
-  email: OTPResponseEmail;
+  channel?: OTPResponseChannel;
+  mobile: OTPResponse;
+  email: OTPResponse;
+  authChannel: string;
+  temptoken: string;
+}
 
+export interface OTPResponse {
   resendOtpCount?: number;
-  lastResendAttempt?: string;
+  lastResendAttempt?: Date;
+  message?: string;
+  attemptsLeft?: number;
+  timeLeft?: number;
+  resendAttemptsLeft?: number;
   uom?: string;
   sendOtp?: boolean;
+  otp?: number;
+  status: string;
   communicationUp?: boolean;
-  message?: string;
-  timeLeft?: number;
-  status?: string;
-  attemptsLeft?: number;
-  resendAttemptsLeft?: number;
-  loginAttemptsLeftMessage?: string;
-  otp: number;
-  temptoken: string;
 }
 
 export interface OTPResponseChannel {
   isEmailAvailable: boolean;
   isPhoneAvailable: boolean;
-}
-
-export interface OTPResponseMobile {
-  resendOtpCount: number;
-  lastResendAttempt: string;
-  message: string;
-  attemptsLeft: number;
-  timeLeft: number;
-  resendAttemptsLeft: number;
-  uom: string;
-  sendOtp: boolean;
-  otp: number;
-  status: string;
-  communicationUp: boolean;
-}
-
-export interface OTPResponseEmail {
-  resendOtpCount: number;
-  lastResendAttempt: string;
-  message: string;
-  attemptsLeft: number;
-  timeLeft: number;
-  resendAttemptsLeft: number;
-  uom: string;
-  email?: string;
-  userId?: string;
-  sendOtp: boolean;
-  otp: number;
-  status: string;
-  communicationUp: boolean;
-  tempToken?: string;
 }
 
 export interface UserTokens {
@@ -417,8 +390,6 @@ export interface PrincipalUser {
   mobile: string;
   gst: string;
 }
-
-
 
 export interface WorkspaceAutRequest {
   workspaceId: string;

@@ -19,4 +19,5 @@ export const ERROR_MESSAGES = {
   IFSC: 'Please enter a valid IFSC with 11 characters',
   CHEQUE: 'Please enter a valid cheque number',
   VEHICLE: 'Please enter a valid vehicle number',
+  CONNECTION_ERROR_OTP_FAILED: 'Check your connection, and try generating OTP.',
 };

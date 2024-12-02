@@ -1,5 +1,3 @@
-//@ts-nocheck
-import _ from 'lodash';
 import { Api } from '../api/root-api';
 import { dispatch } from '../root';
 import {
@@ -39,10 +37,10 @@ import { updateLogInTracked } from '../channel';
 export const userApi = Api.injectEndpoints({
   endpoints: (build) => ({
     sendOTP: build.mutation<SendOTPResponse, SendOTPRequest>({
-      query: (SendOTPRequest) => {
+      query: (args) => {
         return {
           url: 'sendotp',
-          body: SendOTPRequest,
+          body: args,
           method: 'POST',
         };
       },
@@ -68,25 +66,6 @@ export const userApi = Api.injectEndpoints({
           method: 'GET',
         };
       },
-      // async onQueryStarted(request, { dispatch, queryFulfilled }) {
-      //   queryFulfilled
-      //     .then((response) => {
-      //       console.log('this is verify otp response', response);
-      //       if (response?.data?.role === 'support') {
-      //         dispatch(
-      //           userApi.endpoints.getMappedWorkspacesForSupportUser.initiate({
-      //             supportUserId: response?.data?.id,
-      //           })
-      //         );
-      //       }
-
-      //       !_.isEmpty(response?.data?.workspaceRoles) &&
-      //         dispatch(updateUserRoles(response?.data?.workspaceRoles));
-      //     })
-      //     .catch((x) => {
-      //       console.error(x);
-      //     });
-      // },
     }),
     verifyOTP: build.mutation<User, VerifyOTPRequest>({
       query: (VerifyOTPRequest) => {
@@ -176,8 +155,7 @@ export const userApi = Api.injectEndpoints({
           dispatch(storeSupportUserTokens(request.workspaceId));
           dispatch(updateToken(response.data.token));
           dispatch(updateRefreshToken(response.data.refreshToken));
-          dispatch(updateInviteUserType(response.data.inviteUserType));
-          // dispatch(updateLoggedInOnBehalf(true));
+          dispatch(updateInviteUserType(response.data.inviteUserType || ''));
         });
       },
     }),

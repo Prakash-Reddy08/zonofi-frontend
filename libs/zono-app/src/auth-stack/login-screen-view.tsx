@@ -1,7 +1,7 @@
 import { TouchableOpacity, View } from 'react-native';
 import React, { Ref } from 'react';
 import _ from 'lodash';
-import { useSendOTPMutation } from '@zonofi/seller-rtk-store';
+import { OTPResponse, useSendOTPMutation } from '@zonofi/seller-rtk-store';
 import LinearGradient from 'react-native-linear-gradient';
 import { NetInfoState, useNetInfo } from '@react-native-community/netinfo';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
@@ -26,6 +26,7 @@ import {
 import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
 import { AuthStackParamList } from '../navigation';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { useLogin } from '@zonofi/functional-core';
 
 const MAX_LEN = 10;
 
@@ -52,13 +53,16 @@ export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
       NativeStackNavigationProp<AuthStackParamList, 'LoginScreen'>
     >();
   const route = useRoute<RouteProp<AuthStackParamList, 'LoginScreen'>>();
+  const internetState: NetInfoState = useNetInfo();
+  const { onSubmit: onSubmitClick } = useLogin({
+    isInternetConnected: internetState.isConnected || false,
+  });
   const [inputIsMobileNumber, setInputIsMobileNumber] = React.useState(false);
   const [error, setError] = React.useState<AuthErrorState>(errorInitialState);
   const [isValid, setIsValid] = React.useState(false);
   const [post, response] = useSendOTPMutation();
   const inputRef = React.useRef<AnimatedTextInputRef>();
   const [inputText, setInputText] = React.useState('');
-  const internetState: NetInfoState = useNetInfo();
 
   const scrollViewRef = React.useRef<KeyboardAwareScrollView>(null);
   const setLockMessage = (time: number, uom: string, message: string) => {
@@ -171,17 +175,24 @@ export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
   }, [route.params?.errorState]);
 
   const onSubmit = () => {
-    if (inputRef.current.getTextValue()) {
-      inputIsMobileNumber
-        ? post({
-            authChannel: 'mobile',
-            mobile: `091${inputRef.current.getTextValue().toString()}`,
-          })
-        : post({
-            authChannel: 'email',
-            email: inputRef.current.getTextValue(),
-          });
-    }
+    const value = inputRef?.current?.getTextValue();
+    onSubmitClick({
+      authChannel: inputIsMobileNumber ? 'mobile' : 'email',
+      mobile: `091${value}`,
+      email: value,
+    });
+
+    // if (inputRef?.current?.getTextValue()) {
+    //   inputIsMobileNumber
+    //     ? post({
+    //         authChannel: 'mobile',
+    //         mobile: `091${inputRef?.current?.getTextValue().toString()}`,
+    //       })
+    //     : post({
+    //         authChannel: 'email',
+    //         email: inputRef?.current?.getTextValue(),
+    //       });
+    // }
   };
 
   React.useEffect(() => {

@@ -8,6 +8,7 @@ import {
   UserPermissionsResponse,
   MappedWorskpaceForSupportResponse,
   ResendOTPResponse,
+  VerifyOTPRequest,
 } from './model';
 import { RootState } from '../root';
 import { CreateUserResponse } from '../onboarding';
@@ -156,17 +157,10 @@ export const userSlice = createSlice({
       state.fcmToken = action.payload;
     },
     onSendOTPSuccess(state, action: PayloadAction<SendOTPResponse>) {
-      if (action?.payload?.mobile || action?.payload?.email) {
-        state.otp = action?.payload?.mobile?.otp?.toString();
-        state.emailOtp = action?.payload?.email?.otp?.toString();
-        if (action.payload.temptoken) {
-          state.token = action.payload.temptoken;
-        }
-      } else {
-        state.otp = action?.payload?.otp?.toString();
-        if (action.payload.temptoken) {
-          state.token = action.payload.temptoken;
-        }
+      state.otp = action?.payload?.mobile?.otp?.toString() || '';
+      state.emailOtp = action?.payload?.email?.otp?.toString() || '';
+      if (action.payload.temptoken) {
+        state.token = action.payload.temptoken;
       }
     },
     onResendOTPSuccess(state, action: PayloadAction<ResendOTPResponse>) {
@@ -174,8 +168,8 @@ export const userSlice = createSlice({
       state.resendOtp = action?.payload?.otp?.toString();
     },
     onUserSendOTPSuccess(state, action: PayloadAction<SendOTPResponse>) {
-      state.otp = action?.payload?.mobile?.otp?.toString();
-      state.emailOtp = action?.payload?.email?.otp?.toString();
+      state.otp = action?.payload?.mobile?.otp?.toString() || '';
+      state.emailOtp = action?.payload?.email?.otp?.toString() || '';
     },
     authenticate(state) {
       state.isAuthenticated = true;
@@ -208,14 +202,14 @@ export const userSlice = createSlice({
     updatePushNotificationToken(state, action: PayloadAction<string>) {
       state.pushNotificationToken = action.payload;
     },
-    updateInviteUserType(state, action: any) {
+    updateInviteUserType(state, action: PayloadAction<string>) {
       state.userData = {
         ...state.userData,
         inviteUserType: action.payload,
       };
     },
 
-    updateOtpValue(state, action: any) {
+    updateOtpValue(state, action: PayloadAction<VerifyOTPRequest>) {
       state.otpPayloadValue = action.payload;
     },
 

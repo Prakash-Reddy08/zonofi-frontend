@@ -12,6 +12,7 @@ import {
 import { LoginFormInputField } from './login-form-input-field';
 import { Button } from '@mui/material';
 import './login-form.scss';
+import { useLogin } from '@zonofi/functional-core';
 
 export interface LoginFormProps {
   navigateToOtpScreen: (
@@ -29,6 +30,9 @@ export const LoginForm: React.FC<LoginFormProps> = ({
   navigateToOtpScreen,
 }) => {
   const [isOnline, setIsOnline] = useState(navigator.onLine);
+  const { onSubmit: onSubmitClick } = useLogin({
+    isInternetConnected: isOnline,
+  });
   const [isValid, setIsValid] = useState(false);
   const [value, setValue] = useState('');
   const [isMobile, setIsMobile] = useState(!_.isNaN(Number(value[0])));
@@ -39,9 +43,14 @@ export const LoginForm: React.FC<LoginFormProps> = ({
   const [timeLeft, setTimeLeft] = useState({ time: 0, uom: 'minutes' });
   const location = useLocation();
   const onSubmit = () => {
-    isMobile
-      ? post({ authChannel: 'mobile', mobile: `091${value}` })
-      : post({ authChannel: 'email', email: value });
+    onSubmitClick({
+      authChannel: isMobile ? 'mobile' : 'email',
+      mobile: `091${value}`,
+      email: value,
+    });
+    // isMobile
+    //   ? post({ authChannel: 'mobile', mobile: `091${value}` })
+    //   : post({ authChannel: 'email', email: value });
     // setDisableBtn(true);
   };
 
@@ -164,20 +173,20 @@ export const LoginForm: React.FC<LoginFormProps> = ({
             });
           }
         }
-        // Old sendotp API
-        else {
-          if (response?.data?.sendOtp) {
-            setError('');
-            navigateToOtpScreen(value, isMobile);
-          } else if (response?.data?.message) {
-            setError(response?.data?.message);
-            setLocked(true);
-            setTimeLeft({
-              time: response?.data?.timeLeft || 0,
-              uom: response?.data?.uom || '',
-            });
-          }
-        }
+        // // Old sendotp API
+        // else {
+        //   if (response?.data?.sendOtp) {
+        //     setError('');
+        //     navigateToOtpScreen(value, isMobile);
+        //   } else if (response?.data?.message) {
+        //     setError(response?.data?.message);
+        //     setLocked(true);
+        //     setTimeLeft({
+        //       time: response?.data?.timeLeft || 0,
+        //       uom: response?.data?.uom || '',
+        //     });
+        //   }
+        // }
       }
     } else if (response.isError && response.error) {
       // @ts-ignore
