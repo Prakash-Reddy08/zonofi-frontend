@@ -10,6 +10,7 @@ import { colors, globalStyles } from '../../styles';
 import { ProductImageCard, Text } from '../../common';
 import { Strings } from '../../constants';
 import { InputKeyboardType } from '../../types';
+import { formatToIndianCurrency } from '../../helpers';
 
 interface CustomerProductListProps {
   item: PriceProductListItem;
@@ -108,7 +109,9 @@ export const CustomerProductList: React.FC<CustomerProductListProps> = ({
                   opacity: isSelected ? 1 : 0.6,
                 },
               ]}
-            >{`${Strings.RUPEE_SIGN}${item?.pts}`}</Text>
+            >{`${Strings.RUPEE_SIGN}${formatToIndianCurrency(
+              item?.pts
+            )}`}</Text>
           </View>
         ) : (
           <View style={[globalStyles.flexRowAlCenter, globalStyles.mT8]}>
@@ -151,7 +154,7 @@ export const CustomerProductList: React.FC<CustomerProductListProps> = ({
                     onChangeText(item, text);
                   }
                 }}
-                value={String(item?.pts)}
+                value={formatToIndianCurrency(String(item?.pts))}
                 placeholder="000"
                 keyboardType={InputKeyboardType.PHONE}
               />

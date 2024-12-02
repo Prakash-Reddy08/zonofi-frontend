@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, FlatList } from 'react-native';
 import {
   dispatch,
@@ -18,6 +18,7 @@ import { useGetProductsList } from '../../hooks';
 import { colors, globalStyles } from '../../styles';
 import { EmptyStateView, Text } from '../../common';
 import LinearGradient from 'react-native-linear-gradient';
+import { useFocusEffect } from '@react-navigation/native';
 import { ProductListItem } from './product-list-item-component';
 import { transformProducts } from './transform-product-response';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
@@ -46,44 +47,51 @@ export const SelectProductListComponent: React.FC = () => {
   const { principal } = workspace ?? [];
 
   // Reset pagination and selected IDs on mount/unmount
-  useEffect(() => {
-    resetPageNo();
-    return () => {
-      dispatch(updatedBuyerSelectedIds(null));
-    };
-  }, []);
+  useFocusEffect(
+    useCallback(() => {
+      resetPageNo();
+      return () => {
+        dispatch(updatedBuyerSelectedIds(null));
+      };
+    }, [])
+  );
 
   // Fetch products when page number changes
-  useEffect(() => {
-    if (!hasFetchedEmptyProducts) {
-      getProducts();
-    }
-  }, [pageNo, hasFetchedEmptyProducts]);
+  useFocusEffect(
+    useCallback(() => {
+      if (!hasFetchedEmptyProducts) {
+        getProducts();
+      }
+    }, [pageNo, hasFetchedEmptyProducts])
+  );
 
   // Fetch order products history if initial API returns empty data
-  useEffect(() => {
-    if (
-      productsResponse.isSuccess &&
-      isEmpty(productsResponse.data?.products)
-    ) {
-      setHasFetchedEmptyProducts(true);
-      getProductsByBuyerApi({
-        sellerWorkspaceId: principal[0]?.principalWorkspaceId,
-        customerId: principal[0]?.inviteId,
-        pageNo: pageNo,
-        pageSize: 20,
-      });
-    } else if (productsResponse.isError) {
-      dispatch(
-        showToast({
-          canDisplay: true,
-          message: 'Unable to fetch Products',
-          responseStatus: 'Error',
-          type: ErrorVariants.DANGER,
-        })
-      );
-    }
-  }, [productsResponse, pageNo]);
+  useFocusEffect(
+    useCallback(() => {
+      if (
+        productsResponse.isSuccess &&
+        pageNo === 1 &&
+        isEmpty(productsResponse.data?.products)
+      ) {
+        setHasFetchedEmptyProducts(true);
+        getProductsByBuyerApi({
+          sellerWorkspaceId: principal[0]?.principalWorkspaceId,
+          customerId: principal[0]?.inviteId,
+          pageNo: pageNo,
+          pageSize: 20,
+        });
+      } else if (productsResponse.isError) {
+        dispatch(
+          showToast({
+            canDisplay: true,
+            message: Strings.UNABLE_TO_FETCH,
+            responseStatus: 'Error',
+            type: ErrorVariants.DANGER,
+          })
+        );
+      }
+    }, [productsResponse, pageNo])
+  );
 
   // Helper to update product variants
   const updateProductVariants = (
@@ -232,7 +240,6 @@ export const SelectProductListComponent: React.FC = () => {
                 index={index}
                 onProductSelectedPress={onProductSelectedPress}
                 needSelection
-                needGrayscale
                 isSelected={isSelected}
                 onPriceChange={handlePriceChange}
               />

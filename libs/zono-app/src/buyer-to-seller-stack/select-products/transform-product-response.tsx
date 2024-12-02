@@ -35,6 +35,7 @@ export const transformProducts = (products: ProductVariants[]) => {
       hsnCode: product.hsnCode || '',
       headDivisionCode: product.division?.[0]?.headDivision?.code || '',
       divisionCode: product.division?.[0]?.divisionCode || '',
+      assets: product.assets || [],
     })) || []
   );
 };

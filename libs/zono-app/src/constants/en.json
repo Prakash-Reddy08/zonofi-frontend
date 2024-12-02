@@ -1120,5 +1120,6 @@
   "PRODUCT_MEDIA": "Product Media",
   "PRODUCT_X_SUCCESS": "Product X successfully!",
   "PRODUCT_X_FAIL": "Product failed to X!",
-  "IMAGE_X_SUCCESS": "Image X successfully"
+  "IMAGE_X_SUCCESS": "Image X successfully",
+  "UNABLE_TO_FETCH": "Unable to fetch Products"
 }

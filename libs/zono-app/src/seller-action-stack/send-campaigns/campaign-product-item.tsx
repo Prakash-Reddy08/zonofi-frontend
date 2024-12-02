@@ -7,6 +7,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { PromotionTag } from '../../cart-stack';
 import { colors, globalStyles } from '../../styles';
+import { formatToIndianCurrency } from '../../helpers';
 import { ACTUAL_WIDTH, Strings } from '../../constants';
 import { NewTag, ProductImageCard, Text } from '../../common';
 
@@ -39,14 +40,18 @@ export const CampaignProductItem: React.FC<CampaignProductItemProps> = ({
   const ProductDetailsData = [
     {
       label: Strings.PTS,
-      value: ` ${Strings.RUPEE_SIGN}${(Number(item?.price) / 100).toFixed(
-        Number.isInteger(Number(item?.price) / 100) ? 0 : 2
+      value: ` ${Strings.RUPEE_SIGN}${formatToIndianCurrency(
+        (Number(item?.price) / 100).toFixed(
+          Number.isInteger(Number(item?.price) / 100) ? 0 : 2
+        )
       )}`,
     },
     {
       label: Strings.PTR,
-      value: ` ${Strings.RUPEE_SIGN}${(Number(item?.PTR) / 100).toFixed(
-        Number.isInteger(Number(item?.PTR) / 100) ? 0 : 2
+      value: ` ${Strings.RUPEE_SIGN}${formatToIndianCurrency(
+        (Number(item?.PTR) / 100).toFixed(
+          Number.isInteger(Number(item?.PTR) / 100) ? 0 : 2
+        )
       )}`,
     },
     {
