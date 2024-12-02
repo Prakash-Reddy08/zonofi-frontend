@@ -1,50 +1,80 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "./login.scss";
 import { ZO_SYNC_PNGS } from "../../assets/png";
 import { ZO_SYNC_JPGS } from "../../assets/jpg";
+import { useSendOTPMutation, useVerifyOTPMutation } from "@zonofi/sync-store";
+import _ from 'lodash';
 
 export const Login: React.FC = () => {
   const navigate = useNavigate();
   const [inputValue, setInputValue] = useState<string>("");
   const [error, setError] = useState<string>("");
   const [otpStep, setOtpStep] = useState<boolean>(false);
+  const [value, setValue] = useState('');
+  const [isMobile, setIsMobile] = useState(!_.isNaN(Number(value[0])));
   const [otp, setOtp] = useState<string>("");
   const [otpError, setOtpError] = useState<string>("");
+  const [post, response] = useSendOTPMutation();
+  const [verifyOtp, verifyOtpResponse] = useVerifyOTPMutation();
+
+  const [channel, setChannel] = useState<string>("");
+  const onSubmit = () => {
+    isMobile
+      ? post({ authChannel: 'mobile', mobile: `091${value}` })
+      : post({ authChannel: 'email', email: value });
+  };
+
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>): void => {
     setInputValue(e.target.value);
     setError("");
   };
 
-  const handleGenerateOtp = (): void => {
-    if (!inputValue) {
-      setError("Please enter a mobile number or email ID.");
-      return;
-    }
-
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    const phoneRegex = /^\d{10}$/;
-
-    if (!emailRegex.test(inputValue) && !phoneRegex.test(inputValue)) {
-      setError("Please enter a valid email or 10-digit mobile number.");
-      return;
-    }
-    setOtpStep(true);
-  };
 
   const handleOtpChange = (e: React.ChangeEvent<HTMLInputElement>): void => {
     setOtp(e.target.value);
     setOtpError("");
   };
 
-  const handleVerifyAndLogin = (): void => {
+  const handleVerifyAndLogin = async () => {
     if (!otp || otp.length !== 4 || isNaN(Number(otp))) {
       setOtpError("Please enter a valid 4-digit OTP.");
       return;
     }
-    navigate("/syncfile");
+
+    const mfaStatus = false; 
+    const payload = {
+      mfaStatus: mfaStatus,
+      otp: otp,
+      authChannel: channel,
+    };
+
+    // try {
+    //   if (channel === "mobile") {
+    //     await verifyOtp({
+    //       ...payload,
+    //       mobile: inputValue,
+    //     }).unwrap();
+    //   } else {
+    //     await verifyOtp({
+    //       ...payload,
+    //       email: inputValue,
+    //     }).unwrap();
+    //   }
+    //   // If OTP is successfully verified, you can navigate to another page or update state here
+    //   // navigate("/syncfile"); // Example
+    // } catch (err: any) {
+    //   setOtpError(
+    //     err?.data?.message || "Failed to verify OTP. Please try again."
+    //   );
+    // }
   };
+
+  useEffect(() => {
+    setIsMobile(!_.isNaN(Number(inputValue[0])));
+    setValue(inputValue);
+  }, [inputValue])
 
   return (
     <div className="loginpage_sec">
@@ -53,8 +83,8 @@ export const Login: React.FC = () => {
           <img src={ZO_SYNC_JPGS.LoginBanner} alt="Banner" />
           <h3>Distributor Order Sets</h3>
           <p>
-            ZöTok can do wonders to help your distributors to collect orders
-            from retailers through Whatsapp. Retailers can stay on Whatsapp for
+            ZöTok can do wonders to help your distributors collect orders from
+            retailers through Whatsapp. Retailers can stay on Whatsapp for
             ordering, invoices, payments, etc., while distributors use the ZöTok
             app.
           </p>
@@ -65,7 +95,6 @@ export const Login: React.FC = () => {
           <div className="logo">
             <a href="/">
               <img src={ZO_SYNC_PNGS.ZotokLogo} alt="Zotok Logo" />
-
             </a>
           </div>
           <h2>Welcome to ZöTok!</h2>
@@ -83,7 +112,7 @@ export const Login: React.FC = () => {
               placeholder="Enter mobile / Email Id"
               value={inputValue}
               onChange={handleInputChange}
-              disabled={otpStep}
+              disabled={otpStep || response.isLoading}
             />
             {error && <p className="error">{error}</p>}
 
@@ -93,7 +122,9 @@ export const Login: React.FC = () => {
           </div>
 
           {!otpStep && (
-            <button onClick={handleGenerateOtp}>Generate OTP</button>
+            <button onClick={onSubmit} disabled={response.isLoading}>
+              {response.isLoading ? "Sending..." : "Generate OTP"}
+            </button>
           )}
 
           {otpStep && (
@@ -108,7 +139,9 @@ export const Login: React.FC = () => {
                 onChange={handleOtpChange}
               />
               {otpError && <p className="error">{otpError}</p>}
-              <button onClick={handleVerifyAndLogin}>Verify and Login</button>
+              <button onClick={handleVerifyAndLogin} disabled={verifyOtpResponse.isLoading}>
+                {verifyOtpResponse.isLoading ? "Verifying..." : "Verify and Login"}
+              </button>
             </div>
           )}
 
@@ -121,7 +154,6 @@ export const Login: React.FC = () => {
               <span>Powered by</span>
               <a href="/">
                 <img width={80} src={ZO_SYNC_PNGS.ZotokLogo} alt="Zotok Logo" />
-                {/* <img src={ZO_SYNC_PNGS.FooterImg} /> */}
               </a>
             </p>
           </div>
@@ -130,3 +162,4 @@ export const Login: React.FC = () => {
     </div>
   );
 };
+	
