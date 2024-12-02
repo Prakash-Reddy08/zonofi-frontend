@@ -25,7 +25,7 @@ import {
   OrderEditActionType,
   ProductCardType,
 } from '../types';
-import { startCase, camelCase } from 'lodash';
+import { startCase, camelCase, cloneDeep } from 'lodash';
 import { AddToOrder } from '../order-stack';
 import { PNGS, SVGS } from '../assets';
 import { Divider } from 'react-native-paper';
@@ -72,10 +72,16 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
 }) => {
   const CategoryList = useAppSelector(getCategoriesList);
   const allSelectedItems = useAppSelector(getAllSelectedItems);
+  const sortedAssets = React.useMemo(
+    () =>
+      cloneDeep(item?.assets)?.sort((a, b) => a?.sequenceNo - b?.sequenceNo),
+    [item?.assets]
+  );
+
   const [imgUrl, setImgUrl] = React.useState<ImageSourcePropType>(
-    item?.assets?.[0]?.redirectUrl
+    sortedAssets?.[0]?.redirectUrl
       ? {
-          uri: item?.assets?.[0]?.redirectUrl,
+          uri: sortedAssets?.[0]?.redirectUrl,
         }
       : (PNGS.DefaultProductImg as ImageSourcePropType)
   );
