@@ -1,5 +1,5 @@
 import { View } from 'react-native';
-import { ZonoDistributorBottomNavigationStackNavProps } from '@zonofi/zono-app';
+import { BottomNavigationStackNavProps } from '@zonofi/zono-app';
 import {
   InviteUserType,
   Strings,
@@ -18,7 +18,7 @@ import React from 'react';
 import { useGetLoggedInUserType } from '@zonofi/seller-rtk-store';
 
 export const ThreadsScreen: React.FC<
-  ZonoDistributorBottomNavigationStackNavProps<'ThreadsScreen'>
+  BottomNavigationStackNavProps<'ThreadsScreen'>
 > = ({ navigation, route }) => {
   const ref = React.useRef<ThreadScreenModalRef>(null);
   const { subHeaderText } = useGetHeaderText();

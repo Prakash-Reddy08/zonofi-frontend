@@ -9,8 +9,8 @@ import {
   FeedsModal,
   ZONOAPPROUTES,
   Text,
+  BottomNavigationStackNavProps,
 } from '@zonofi/zono-app';
-import { ZonoDistributorBottomNavigationStackNavProps } from '@zonofi/zono-app';
 import { DrawerActions } from '@react-navigation/native';
 import { StatusBar, StyleSheet, View, useWindowDimensions } from 'react-native';
 import {
@@ -23,7 +23,7 @@ import React from 'react';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 
 export const OffersScreen: React.FC<
-  ZonoDistributorBottomNavigationStackNavProps<'OffersScreen'>
+  BottomNavigationStackNavProps<'OffersScreen'>
 > = ({ navigation, route }) => {
   const [index, setIndex] = React.useState(0);
   const layout = useWindowDimensions();
