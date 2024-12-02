@@ -25,7 +25,6 @@ export type RootStackParamList = {
   OrderStack: undefined;
   ReturnsStack: undefined;
   AccountStack: undefined;
-  SalesRepPrincipalDetailsScreen: { address: string };
   SideDrawerStack: undefined;
   ThreadsStack: undefined;
   CustomerStack: undefined;
