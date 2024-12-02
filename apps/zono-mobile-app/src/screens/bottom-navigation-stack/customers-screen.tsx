@@ -29,6 +29,7 @@ import {
   ACTUAL_WIDTH,
   AddCustomerModal,
   AppliedFilters,
+  BottomNavigationStackNavProps,
   CustomerCard,
   CustomerSearchModal,
   EmptyStateView,
@@ -49,12 +50,11 @@ import { Divider } from 'react-native-paper';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import { isEmpty } from 'lodash';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import { BottomNavigationSalesRepStackNavProps } from '@zonofi/zono-app';
 
 const ShimmerView = createShimmerPlaceholder(LinearGradient);
 
 export const CustomersScreen: React.FC<
-  BottomNavigationSalesRepStackNavProps<'CustomersScreen'>
+  BottomNavigationStackNavProps<'CustomersScreen'>
 > = ({ navigation, route }) => {
   // State
   const [refreshing, setRefreshing] = useState(false);

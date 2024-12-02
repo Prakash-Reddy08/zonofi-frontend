@@ -16,7 +16,7 @@ export * from './auth-stack';
 export * from './principal-stack';
 export * from './account-stack';
 export * from './side-drawer-stack';
-export * from './sales-rep-bottom-navigation-stack';
+export * from './sales-stack';
 export * from './chat-stack';
 export * from './threads-stack';
 export * from './home';
