@@ -32,7 +32,7 @@ import {
   getAppliedFiltersByScreen,
   getSearchKey,
   getSearchActiveScreen,
-  useLazyGetCampaignFiltersQuery
+  useLazyGetCampaignFiltersQuery,
 } from '@zonofi/seller-rtk-store';
 import { debounce } from 'lodash';
 import { useReactTableCell } from '@zonofi/seller-utilities';
@@ -118,13 +118,12 @@ export const ChatDrawerForViewCampaign: React.FC<
       params: {
         pageNo: pageNo,
         pageSize: pageSize,
-        startDate: `${moment(
-          dateSelectionRange?.startDate,
-          'DD/MM/YYYY'
-        ).format('YYYY-MM-DD')} 00:00:00`,
-        endDate: `${moment(dateSelectionRange?.endDate, 'DD/MM/YYYY').format(
+        startDate: `${moment(dateSelectionRange?.startDate).format(
           'YYYY-MM-DD'
-        )} 23:59:59`,
+        )}`,
+        endDate: `${moment(dateSelectionRange?.endDate).format(
+          'YYYY-MM-DD'
+        )}`,
       },
       body: {
         ...(status ? { status } : {}),
@@ -173,7 +172,7 @@ export const ChatDrawerForViewCampaign: React.FC<
       pageNo: 1,
       pageSize: 40,
     });
-  },[])
+  }, []);
 
   useEffect(() => {
     fetchCampaignList();

@@ -60,7 +60,7 @@ export const useCampaingScreen = () => {
   const [getCampaignList, campaignListResponse] = useGetAllCampaignsMutation();
   const [getCampaignFilters] = useLazyGetCampaignFiltersQuery();
   const activeSearchScreen = useAppSelector(getSearchActiveScreen);
-  const [successModal, setSuccessModal] = useState(false)
+  const [successModal, setSuccessModal] = useState(false);
   const columns = useReactTableCell(
     campaignConfig,
     () => {},
@@ -104,7 +104,7 @@ export const useCampaingScreen = () => {
 
   useEffect(() => {
     if (publishCampaignResponse?.isSuccess) {
-      setSuccessModal(true)
+      setSuccessModal(true);
     }
   }, [publishCampaignResponse]);
 
@@ -151,7 +151,7 @@ export const useCampaingScreen = () => {
                 onClickPublish(campaignId);
               },
 
-              icon: SHARED_SVGS.CheckIcon,
+              icon: SHARED_SVGS.RightBlack,
             },
           ]
         : []),
@@ -196,13 +196,12 @@ export const useCampaingScreen = () => {
         pageNo: pageNo,
         pageSize: pageSize,
 
-        startDate: `${moment(
-          dateSelectionRange?.startDate,
-          'DD/MM/YYYY'
-        ).format('YYYY-MM-DD')} 00:00:00`,
-        endDate: `${moment(dateSelectionRange?.endDate, 'DD/MM/YYYY').format(
+        startDate: `${moment(dateSelectionRange?.startDate).format(
           'YYYY-MM-DD'
-        )} 23:59:59`,
+        )}`,
+        endDate: `${moment(dateSelectionRange?.endDate).format(
+          'YYYY-MM-DD'
+        )}`,
 
         ...(customerId ? { customerId } : {}),
       },
@@ -283,8 +282,8 @@ export const useCampaingScreen = () => {
     setOpenDrawer,
     getColor,
     isUserPermittedToCreateCampaign,
-    successModal, 
+    successModal,
     setSuccessModal,
-    campaignId
+    campaignId,
   };
 };
