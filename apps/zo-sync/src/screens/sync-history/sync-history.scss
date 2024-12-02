@@ -4,6 +4,7 @@
   flex: 1;
   display: flex;
   flex-direction: column;
+  overflow: hidden;
 
   .masters_top_sec {
     padding: 8px 24px;
@@ -71,6 +72,7 @@
     flex: 1;
     display: flex;
     flex-direction: column;
+    overflow: hidden;
 
     .heading {
       display: flex;
@@ -136,6 +138,8 @@
     .history_list {
       margin: 0;
       padding: 0;
+      overflow: hidden;
+
       table {
         width: 100%;
         text-align: left;

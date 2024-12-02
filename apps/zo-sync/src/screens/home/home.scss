@@ -1,5 +1,6 @@
 .home_mainSection {
   width: 100%;
+  height: 100vh;
   display: flex;
   padding: 0;
   margin: 0;
@@ -12,5 +13,6 @@
     display: flex;
     flex-direction: column;
     flex: 1;
+    overflow: hidden;
   }
 }
