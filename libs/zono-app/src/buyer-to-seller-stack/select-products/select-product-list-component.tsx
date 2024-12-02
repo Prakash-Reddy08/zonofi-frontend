@@ -84,7 +84,7 @@ export const SelectProductListComponent: React.FC = () => {
         dispatch(
           showToast({
             canDisplay: true,
-            message: 'Unable to fetch Products',
+            message: Strings.UNABLE_TO_FETCH,
             responseStatus: 'Error',
             type: ErrorVariants.DANGER,
           })
