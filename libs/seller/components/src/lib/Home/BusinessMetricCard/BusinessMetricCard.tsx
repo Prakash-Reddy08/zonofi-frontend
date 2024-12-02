@@ -210,6 +210,7 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
             tick={<CustomTick />}
             interval={0}
           />
+          
           <Tooltip />
           {compare && (
             <Bar
@@ -235,7 +236,7 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
             stroke="#249F6C"
             strokeDasharray="3 3"
             label={{
-              value: `${
+              value: `AVG ${
                 metricsData?.data?.avgTotal
                   ? metricsData?.type === BusinessMetricsEnum.TOTAL_REVENUE ||
                     metricsData?.type === BusinessMetricsEnum.TOTAL_OUTSTANDING
