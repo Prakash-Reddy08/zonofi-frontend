@@ -1,4 +1,4 @@
-import React, { useContext, useState } from 'react';
+import React, { useContext, useMemo, useState } from 'react';
 import './create-campaign-templates-carousel.scss';
 import { CreateCampaignTemplateCard } from './chat-drawer-create-campaign-from-template';
 import { ThemeContext } from '@zonofi/shared';
@@ -26,13 +26,23 @@ export const CreateCampaignTemplatesCarousel: React.FC<{
     setCurrentIndex(index);
   };
   const selectedTemplate = templates[currentIndex];
+  const { isFirstTemplate, isLastTemplate } = useMemo(() => {
+    const isFirstTemplate = currentIndex === 0;
+    const isLastTemplate = currentIndex === templates.length - 1;
+    return { isFirstTemplate, isLastTemplate };
+  }, [currentIndex, templates.length]);
   return (
     <div className="carousel-container">
-      <button className="carousel-container-leftarrow" onClick={handlePrev}>
+      <button
+        className={`carousel-container-leftarrow ${
+          isFirstTemplate ? 'disable' : ''
+        }`}
+        onClick={handlePrev}
+      >
         <Icon
           type="entypo"
           name="chevron-thin-left"
-          color={'#32A7E8'}
+          color={isFirstTemplate ? '#A7D9F5' : '#32A7E8'}
           size={18}
         />
       </button>
@@ -114,11 +124,16 @@ export const CreateCampaignTemplatesCarousel: React.FC<{
           </div>
         </div>
       </div>
-      <button className="carousel-container-rightarrow" onClick={handleNext}>
+      <button
+        className={`carousel-container-rightarrow ${
+          isLastTemplate ? 'disable' : ''
+        }`}
+        onClick={handleNext}
+      >
         <Icon
           type="entypo"
           name="chevron-thin-right"
-          color={'#32A7E8'}
+          color={isLastTemplate ? '#A7D9F5' : '#32A7E8'}
           size={18}
         />
       </button>

@@ -148,5 +148,10 @@
     height: 40px;
     border: 1.5px solid #57b7ec;
     border-radius: 2px;
+    cursor: pointer;
+    &.disable {
+      border-color: #a7d9f5;
+      cursor: not-allowed;
+    }
   }
 }
