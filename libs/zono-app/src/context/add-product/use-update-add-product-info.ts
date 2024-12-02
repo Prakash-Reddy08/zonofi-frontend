@@ -146,12 +146,14 @@ export const useUpdateAddProductInfo = () => {
         };
 
         const assets =
-          product.assets?.map((asset) => ({
-            type: `image/${asset.filename.split('.')?.[1] ?? 'jpeg'}`,
-            name: asset?.filename,
-            path: asset?.redirectUrl,
-            id: uuidv4(),
-          })) || [];
+          cloneDeep(product?.assets)
+            ?.sort((img1, img2) => img1?.sequenceNo - img2?.sequenceNo)
+            .map((asset) => ({
+              type: `image/${asset.filename.split('.')?.[1] ?? 'jpeg'}`,
+              name: asset?.filename,
+              path: asset?.redirectUrl,
+              id: uuidv4(),
+            })) || [];
 
         const division = productsRes?.data?.divisionSummary?.[0];
         const selectedCfa =
