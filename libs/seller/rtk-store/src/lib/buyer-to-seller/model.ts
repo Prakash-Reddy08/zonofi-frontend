@@ -250,7 +250,7 @@ export interface ProductVariantStateData {
   assets?: Asset[];
 }
 
-export interface Asset {
+interface Asset {
   filename: string;
   redirectUrl: string;
   sequenceNo: number;
