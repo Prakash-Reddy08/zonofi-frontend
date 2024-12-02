@@ -94,7 +94,7 @@ export const Customers = () => {
               </tbody>
             ) : (
               <tr>
-                <td className="nocustomer_found" colSpan={5}><span className="icon"><img src="companies/NoCustomers_icon.svg" alt="Online Icon" /></span>No customers found</td>
+                <td className="nocustomer_found" colSpan={5}><span className="icon"><img src={ZO_SVGS.NoCustomersIcon} alt="Online Icon" /></span>No customers found</td>
               </tr>
             )}
           </table>

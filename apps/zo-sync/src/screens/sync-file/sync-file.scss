@@ -63,15 +63,15 @@
           margin: 0;
           font-weight: 600;
           text-align: center;
-          font-family: "Segoe-UI-Semibold";
+          font-family: 'Segoe-UI-Semibold';
         }
-        input[type="checkbox"] {
+        input[type='checkbox'] {
           display: none;
         }
 
         /* Custom checkbox style */
-        input[type="checkbox"] + p:before {
-          content: "";
+        input[type='checkbox'] + p:before {
+          content: '';
           display: block;
           width: 20px;
           height: 20px;
@@ -81,7 +81,7 @@
           top: 16px;
         }
 
-        input[type="checkbox"]:checked + p:before {
+        input[type='checkbox']:checked + p:before {
           background-repeat: no-repeat;
           background-position: center;
           background-image: url(../../assets/svg/tick_done_check.svg);
@@ -110,7 +110,7 @@
       color: #fff;
       border-radius: 4px;
       cursor: pointer;
-      font-family: Segoe-Ui-Semibold;
+      font-family: 'Segoe-Ui-Semibold';
     }
   }
 }

@@ -84,7 +84,7 @@ export const Settings = () => {
           <button
             type="submit"
             className={`save-btn ${isSaved ? "disabled" : ""}`}
-            disabled={isSaved} // Disable Save Changes button when form is saved
+            disabled={isSaved}
           >
             Save Changes
           </button>
