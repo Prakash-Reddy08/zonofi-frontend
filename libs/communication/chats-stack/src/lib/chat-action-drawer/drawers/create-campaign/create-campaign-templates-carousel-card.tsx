@@ -13,7 +13,9 @@ const CreateCampaignTemplatesCarouselCard: React.FC<CardProps> = ({
 }) => {
   return (
     <div
-      className={`carousel-container-template-body-card ${className || ''}`}
+      className={`carousel-container-wrapper-template-body-card ${
+        className || ''
+      }`}
       style={style}
     >
       {children}
