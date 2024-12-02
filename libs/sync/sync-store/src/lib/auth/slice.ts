@@ -13,6 +13,7 @@ export interface UserAuthState {
   resendOtp: string;
   userPermissions: string[];
   otpPayloadValue: any;
+  selectedErpType: string;
 }
 
 export const initialUserAuthState: UserAuthState = {
@@ -35,6 +36,7 @@ export const initialUserAuthState: UserAuthState = {
   resendOtp: '',
   userPermissions: [],
   otpPayloadValue: {}, // for accept invite cfa case
+  selectedErpType: '',
 };
 
 export const userSlice = createSlice({
@@ -94,6 +96,10 @@ export const userSlice = createSlice({
         item?.permissions?.map((permission) => permission.slug)
       );
     },
+
+    updateSelectedErpType(state, action: PayloadAction<{ option: string }>) {
+      state.selectedErpType = action.payload.option;
+    },
   },
   extraReducers: (builder) => {
     builder.addMatcher(
@@ -121,6 +127,7 @@ export const {
   updateOtpValue,
   updateUserPermissions,
   updateOtp,
+  updateSelectedErpType,
 } = userSlice.actions;
 
 export const getUserAuthState = (rootState: RootState): UserAuthState =>
@@ -146,4 +153,8 @@ export const getIsAuthenticated = createSelector(
 export const getWorkspaceId = createSelector(
   getUserAuthState,
   (state) => state.userData.workspaceId
+);
+export const getSelectedErpType = createSelector(
+  getUserAuthState,
+  (state) => state.selectedErpType
 );

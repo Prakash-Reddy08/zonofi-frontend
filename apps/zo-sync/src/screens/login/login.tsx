@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import './login.scss';
 import { ZO_SYNC_PNGS } from '../../assets/png';
 import { ZO_SYNC_JPGS } from '../../assets/jpg';
-import { useSendOTPMutation, useVerifyOTPMutation } from '@zonofi/sync-store';
+import { useResendOTPMutation, useSendOTPMutation, useVerifyOTPMutation } from '@zonofi/sync-store';
 import _ from 'lodash';
 
 export const Login: React.FC = () => {
@@ -17,6 +17,7 @@ export const Login: React.FC = () => {
   const [otpError, setOtpError] = useState<string>('');
   const [post, response] = useSendOTPMutation();
   const [verifyOtp, verifyOtpResponse] = useVerifyOTPMutation();
+  const [resendotp, resendOtpResponse] = useResendOTPMutation();
 
   const [channel, setChannel] = useState<string>('');
   const onSubmit = () => {
@@ -33,6 +34,20 @@ export const Login: React.FC = () => {
   const handleOtpChange = (e: React.ChangeEvent<HTMLInputElement>): void => {
     setOtp(e.target.value);
     setOtpError('');
+  };
+
+  const ResendOtp = () => {
+    if (isMobile) {
+      resendotp({
+        mobile: `091${inputValue}`,
+        authChannel: 'mobile',
+      });
+    } else {
+      resendotp({
+        email: inputValue,
+        authChannel: 'email',
+      });
+    }
   };
 
   const handleVerifyAndLogin = async () => {
@@ -59,26 +74,6 @@ export const Login: React.FC = () => {
         email: inputValue,
       });
     }
-
-    // try {
-    //   if (channel === "mobile") {
-    //     await verifyOtp({
-    //       ...payload,
-    //       mobile: inputValue,
-    //     }).unwrap();
-    //   } else {
-    //     await verifyOtp({
-    //       ...payload,
-    //       email: inputValue,
-    //     }).unwrap();
-    //   }
-    //   // If OTP is successfully verified, you can navigate to another page or update state here
-    //   // navigate("/syncfile"); // Example
-    // } catch (err: any) {
-    //   setOtpError(
-    //     err?.data?.message || "Failed to verify OTP. Please try again."
-    //   );
-    // }
   };
 
   useEffect(() => {
@@ -161,6 +156,11 @@ export const Login: React.FC = () => {
                 onChange={handleOtpChange}
               />
               {otpError && <p className="error">{otpError}</p>}
+
+              {/* <button className='resendotp' onClick={ResendOtp} disabled={response.isLoading}>
+                {response.isLoading ? 'Resending...' : 'Resend OTP'}
+              </button> */}
+
               <button
                 onClick={handleVerifyAndLogin}
                 disabled={verifyOtpResponse.isLoading}
