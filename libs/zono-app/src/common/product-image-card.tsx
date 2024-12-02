@@ -7,7 +7,7 @@ import { Grayscale } from 'react-native-color-matrix-image-filters';
 interface ProductImageCardProps {
   isSelected: boolean;
   iconRequire: boolean;
-  source: string | null;
+  source: string | null | undefined;
   backgroundColor?: string;
 }
 
