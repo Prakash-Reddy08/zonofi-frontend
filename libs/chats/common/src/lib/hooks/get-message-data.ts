@@ -225,5 +225,6 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     isTextMessage,
     msgType: type,
     text,
+    timetoken: String(timetoken),
   };
 };

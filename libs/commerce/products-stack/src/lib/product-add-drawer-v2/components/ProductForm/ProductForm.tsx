@@ -369,6 +369,9 @@ export const ProductForm: React.FC<ProductFormProps> = ({
       isEdit={isEdit}
       listDivisionAPIResponse={listDivisionAPIResponse}
       onBack={() => setIsOtherDetailsOpen(false)}
+      onContinue={() => {
+        setIsOtherDetailsOpen(false);
+      }}
     />
   );
 };

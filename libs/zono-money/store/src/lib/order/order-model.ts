@@ -701,6 +701,7 @@ export interface PoListOrderRequest {
     | string[];
   startDate?: string;
   endDate?: string;
+  importSource?: 'manual' | 'upload' | 'whatsapp';
 }
 
 export interface PoListOrderResponse {

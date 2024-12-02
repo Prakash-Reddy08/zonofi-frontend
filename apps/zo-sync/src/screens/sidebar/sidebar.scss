@@ -1,0 +1,195 @@
+.sidebar_section {
+  width: 100%;
+  max-width: 386px;
+  background: linear-gradient(to bottom, #164b68, #132c45);
+  padding: 0px 0 24px;
+  box-sizing: border-box;
+  height: 96vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  .sidebat_top_sec {
+    padding: 8px 16px;
+    margin: 0 0 40px;
+    border-bottom: 1px solid #1d5f84;
+    ul {
+      padding: 0;
+      margin: 0;
+      li {
+        color: #fff;
+        list-style: none;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        span {
+          display: flex;
+        }
+      }
+    }
+  }
+  .sidebar_userDetails {
+    padding: 0 0 16px;
+    margin: 0 auto;
+    text-align: center;
+    .icon {
+      background: #e5efff;
+      width: 120px;
+      height: 120px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      border-radius: 50%;
+      margin: 0 auto;
+      font-size: 28px;
+      line-height: 36px;
+      color: #000;
+      margin-bottom: 12px;
+    }
+    .name {
+      padding: 0 0 8px;
+      margin: 0;
+      font-size: 20px;
+      color: #fff;
+      line-height: 28px;
+      font-weight: 600;
+    }
+    .email {
+      font-size: 16px;
+      color: #fff;
+      font-weight: 400;
+      padding: 0 0 8px;
+      margin: 0;
+      opacity: 80%;
+    }
+    .mobile {
+      font-size: 16px;
+      color: #fff;
+      font-weight: 400;
+      padding: 0 0 8px;
+      margin: 0;
+      opacity: 80%;
+    }
+  }
+  .sidebar_mid_sec {
+    border: 0;
+    border-bottom: 1px solid transparent;
+    border-image: linear-gradient(to right, #1d5f84, #132c45) 1;
+    border-top: 1px solid transparent;
+    padding: 16px;
+    margin: 0;
+    ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+
+      li {
+        font-size: 16px;
+        color: #fff;
+        line-height: 22px;
+        padding: 0px;
+        opacity: 70%;
+        a {
+          color: #fff;
+          text-decoration: none;
+          padding: 8px 16px 8px 46px;
+          margin: 0;
+          display: flex;
+          align-items: center;
+          cursor: pointer;
+        }
+        a:hover {
+          background: #164b68;
+          border-radius: 6px;
+        }
+      }
+      li.companies a {
+        background-image: url(../../assets/svg/company_sidebar.svg);
+        background-repeat: no-repeat;
+        background-position: 16px;
+      }
+      li.sync a {
+        background-image: url(../../assets/svg/synchronize.svg);
+        background-repeat: no-repeat;
+        background-position: 16px;
+      }
+      li.products a {
+        background-image: url(../../assets/svg/Product_sidebar.svg);
+        background-repeat: no-repeat;
+        background-position: 16px;
+      }
+      li.customers a {
+        background-image: url(../../assets/svg/Customers_sidebar.svg);
+        background-repeat: no-repeat;
+        background-position: 16px;
+      }
+      li.vouchers a {
+        background-image: url(../../assets/svg/invoice_sidebar.svg);
+        background-repeat: no-repeat;
+        background-position: 16px;
+      }
+      li:hover {
+        opacity: 100%;
+      }
+    }
+  }
+  .sidebar_last_sec {
+    padding: 16px;
+    margin: 0;
+    ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      color: #fff;
+
+      li {
+        font-size: 16px;
+        color: #fff;
+        line-height: 22px;
+        padding: 0px;
+        opacity: 70%;
+        a {
+          color: #fff;
+          text-decoration: none;
+          padding: 8px 16px 8px 46px;
+          margin: 0;
+          display: flex;
+          align-items: center;
+          cursor: pointer;
+        }
+        a:hover {
+          background: #164b68;
+          border-radius: 6px;
+        }
+      }
+      li.settings a {
+        background-image: url(../../assets/svg/Settings_icon.svg);
+        background-repeat: no-repeat;
+        background-position: 16px;
+        cursor: pointer;
+      }
+      li.logout a {
+        background-image: url(../../assets/svg/logout_icon.svg);
+        background-repeat: no-repeat;
+        background-position: 16px;
+        cursor: pointer;
+      }
+      li:hover {
+        opacity: 100%;
+      }
+    }
+  }
+  .sidebar_bottomsection {
+    padding: 16px 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: #fff;
+    opacity: 60%;
+    p {
+      font-size: 16px;
+      color: #fff;
+      padding: 0;
+      margin: 0;
+    }
+  }
+}

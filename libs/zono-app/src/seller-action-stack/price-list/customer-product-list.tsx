@@ -7,7 +7,7 @@ import {
 import Icon from 'react-native-easy-icon';
 import { isUndefined } from 'lodash';
 import { colors, globalStyles } from '../../styles';
-import { Text } from '../../common';
+import { ProductImageCard, Text } from '../../common';
 import { Strings } from '../../constants';
 import { InputKeyboardType } from '../../types';
 
@@ -51,26 +51,21 @@ export const CustomerProductList: React.FC<CustomerProductListProps> = ({
       onPress={() => onItemPress?.(item)}
       disabled={isDisabled}
     >
-      {requireCheckBox && (
-        <Icon
-          type={'material'}
-          name={isSelected ? 'check-box' : 'check-box-outline-blank'}
-          size={18}
-          color={
-            isSelected
-              ? colors['lightTheme'].black
-              : colors['lightTheme'].textSecondaryGRey
-          }
-          style={[globalStyles.mR12]}
-        />
-      )}
+      <ProductImageCard
+        isSelected={isSelected}
+        iconRequire={requireCheckBox}
+        source={item?.assets?.[0]?.redirectUrl}
+      />
 
-      <View style={[globalStyles.flex1]}>
+      <View style={[globalStyles.flex1, globalStyles.mL15]}>
         <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
           <Text
             style={[
               globalStyles.ttHovesMedium16,
-              { color: colors['lightTheme'].secondaryBlack },
+              {
+                color: colors['lightTheme'].secondaryBlack,
+                opacity: isSelected ? 1 : 0.7,
+              },
             ]}
           >
             {item?.name}
@@ -93,19 +88,33 @@ export const CustomerProductList: React.FC<CustomerProductListProps> = ({
         </View>
 
         {!priceEditable ? (
-          <Text
-            style={[
-              globalStyles.ttHovesMedium12,
-              { color: colors['lightTheme'].textSecondary },
-            ]}
-          >
-            {`${Strings.PRICE}: ${Strings.RUPEE_SIGN}${item?.pts}`}
-          </Text>
+          <View style={[globalStyles.flexRowAlCenter]}>
+            <Text
+              style={[
+                globalStyles.ttHovesMedium14,
+                {
+                  color: colors['lightTheme'].textSecondary,
+                  opacity: isSelected ? 1 : 0.7,
+                },
+              ]}
+            >
+              {`${Strings.PRICE}: `}
+            </Text>
+            <Text
+              style={[
+                globalStyles.ttHovesDemiBold16,
+                {
+                  color: colors['lightTheme'].secondaryBlack,
+                  opacity: isSelected ? 1 : 0.6,
+                },
+              ]}
+            >{`${Strings.RUPEE_SIGN}${item?.pts}`}</Text>
+          </View>
         ) : (
           <View style={[globalStyles.flexRowAlCenter, globalStyles.mT8]}>
             <Text
               style={[
-                globalStyles.ttHovesMedium12,
+                globalStyles.ttHovesMedium14,
                 { color: colors['lightTheme'].textSecondary },
               ]}
             >

@@ -182,6 +182,7 @@ export const DashboardAppliedFilters: React.FC<
                   className="content-container-list-item"
                   onClick={() => {
                     const updateOptions = options ? [...options, x] : [x];
+                    console.log(updateOptions, 'returns the NewOptions');
                     updateDashboardFiltersApi({
                       data: {
                         name: segmentAnalysis,
@@ -282,8 +283,11 @@ export const DashboardAppliedFilters: React.FC<
                     );
 
                     updateDashboardFiltersApi({
-                      name: item?.name,
-                      options: newOptions,
+                      data: {
+                        name: item?.name,
+                        options: newOptions,
+                      },
+                      clearFilter: false,
                     });
                   }}
                 >
@@ -323,9 +327,9 @@ export const DashboardAppliedFilters: React.FC<
                     fontSize: '12px',
                     fontFamily: 'Segoe-UI-SemiBold',
                   }}
-                  onClick={() => {
+                  onClick={async () => {
+                    await  updateDashboardFiltersApi({ clearFilter: true });
                     setAppliedFiltersData([]);
-                    updateDashboardFiltersApi({ clearFilter: true });
                   }}
                 >
                   clear Filter

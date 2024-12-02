@@ -1,0 +1,326 @@
+.companies {
+  padding: 0;
+  margin: 0;
+  .companies_top_sec {
+    padding: 8px 24px;
+    margin: 0;
+    border-bottom: 1px solid #d9d9d9;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    .tallyconnect_online {
+      padding: 0;
+      margin: 0;
+      ul {
+        padding: 0;
+        margin: 0;
+        display: flex;
+        gap: 16px;
+        li {
+          list-style: none;
+          line-height: 20px;
+          display: flex;
+          align-items: center;
+
+          a {
+            font-size: 14px;
+            font-weight: 600;
+            color: #000;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            .connecticon {
+              width: 12px;
+              height: 12px;
+              display: inline-block;
+              background: #2abb7f;
+              font-size: 0;
+              border-radius: 20px;
+            }
+            .onlineicon {
+              background: #2abb7f;
+              padding: 4px;
+              border-radius: 4px;
+              width: 28px;
+              height: 28px;
+              display: flex;
+              justify-content: center;
+              align-items: center;
+              box-sizing: border-box;
+            }
+          }
+          .pipeline {
+            color: #8c8c8c;
+            padding: 0 0 0 16px;
+            height: 20px;
+          }
+        }
+      }
+    }
+  }
+  .companies_top_sec.custom_header {
+    .custom_logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      span {
+        font-weight: 600;
+        font-size: 16px;
+        color: #000;
+      }
+    }
+  }
+  .companies-head {
+    padding: 24px;
+    border-bottom: 1px solid #d9d9d9;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    h2 {
+      font-size: 20px;
+      font-weight: 600;
+      line-height: 28px;
+      padding: 0;
+      margin: 0;
+    }
+    p {
+      padding: 0;
+      margin: 0;
+      font-size: 16px;
+      line-height: 22px;
+      color: #8c8c8c;
+      font-weight: 400;
+    }
+    .head_right {
+      padding: 0;
+      margin: 0;
+      ul {
+        padding: 0;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        list-style: none;
+        .selectall {
+          padding: 0;
+          margin: 0;
+          display: flex;
+          gap: 8px;
+          #selectAll {
+            padding: 0;
+            margin: 0;
+          }
+          label {
+            font-size: 16px;
+            color: #000;
+            line-height: 22px;
+            font-weight: 600;
+          }
+          .custom-checkbox {
+            display: none;
+          }
+
+          .custom-checkbox + label {
+            position: relative;
+            padding-left: 30px;
+            cursor: pointer;
+            font-size: 16px;
+          }
+
+          .custom-checkbox + label::before {
+            content: '';
+            background-image: url(../../assets/svg/RadioandCheckbox.svg);
+            background-size: cover;
+            background-repeat: no-repeat;
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 24px;
+            height: 24px;
+            display: inline-block;
+          }
+
+          .custom-checkbox:checked + label::before {
+            background-image: url(../../assets/svg/RadioandCheckbox_select.svg);
+          }
+
+          .custom-checkbox + label:hover::before {
+            opacity: 0.8;
+          }
+        }
+
+        .syncnow button {
+          border-radius: 4px;
+          background: #32a7e8;
+          height: 32px;
+          border: 0;
+          padding: 0 16px 0 42px;
+          color: #fff;
+          font-size: 12px;
+          line-height: 32px;
+          font-weight: 600;
+          cursor: pointer;
+          background-image: url(../../assets/svg/synchronize_btn.svg);
+          background-repeat: no-repeat;
+          background-position: 16px 54%;
+        }
+      }
+    }
+  }
+  .companies_list {
+    padding: 16px 24px;
+    margin: 0;
+    ul {
+      padding: 0;
+      margin: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      li {
+        padding: 20px;
+        border: 1px solid #d9d9d9;
+        display: flex;
+        border-radius: 8px;
+        margin: 0;
+        justify-content: space-between;
+        align-items: center;
+
+        &.connected {
+          .status_sec {
+            background: #ccefe0;
+            padding: 2px 12px;
+            line-height: 30px;
+            border-radius: 50px;
+            font-size: 14px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+          }
+          .statusicon {
+            width: 8px;
+            height: 8px;
+            display: inline-block;
+            background: #2abb7f;
+            font-size: 0;
+            border-radius: 50px;
+          }
+          .name {
+            background: #f9d5fe;
+          }
+        }
+
+        &.disconnected {
+          .status_sec {
+            background: #f7cfc5;
+            padding: 2px 12px;
+            line-height: 30px;
+            border-radius: 50px;
+            font-size: 14px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+          }
+          .statusicon {
+            width: 8px;
+            height: 8px;
+            display: inline-block;
+            background: #dd360c;
+            font-size: 0;
+            border-radius: 50px;
+          }
+          .name {
+            background: #beebfc;
+          }
+        }
+        .item_left_sec {
+          display: flex;
+          flex-direction: row;
+          align-items: center;
+          gap: 16px;
+          .name {
+            padding: 0;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            margin: 0;
+            width: 86px;
+            height: 84px;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            .custom-checkbox {
+              display: none;
+            }
+
+            .custom-label {
+              position: relative;
+              padding-left: 0px;
+              cursor: pointer;
+              display: flex;
+              align-items: center;
+              font-size: 28px;
+              font-weight: 600;
+              line-height: 80px;
+              width: 86px;
+              text-align: center;
+              flex-direction: column;
+            }
+
+            .custom-label::before {
+              content: '';
+              position: absolute;
+              left: 6%;
+              top: 18%;
+              transform: translateY(-50%);
+              width: 24px;
+              height: 24px;
+              background-image: url(../../assets/svg/RadioandCheckbox.svg);
+              background-size: cover;
+              background-repeat: no-repeat;
+            }
+
+            .custom-checkbox:checked + .custom-label::before {
+              background-image: url(../../assets/svg/RadioandCheckbox_select.svg);
+            }
+          }
+          h2 {
+            font-size: 20px;
+            font-weight: 600;
+            line-height: 28px;
+            padding: 0;
+            margin: 0;
+          }
+          p {
+            font-size: 16px;
+            color: #8c8c8c;
+            line-height: 22px;
+            padding: 0;
+            margin: 0;
+            font-weight: 400;
+          }
+          .title {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+          }
+        }
+      }
+    }
+  }
+  .error-message {
+    background: #fcebe7;
+    padding: 12px 24px 12px 48px;
+    margin: 0;
+    color: #7e1f07;
+    font-size: 16px;
+    line-height: 22px;
+    font-weight: 400;
+    background-image: url(../../assets/svg/Info_error.svg);
+    background-repeat: no-repeat;
+    background-position: 24px 54%;
+  }
+}

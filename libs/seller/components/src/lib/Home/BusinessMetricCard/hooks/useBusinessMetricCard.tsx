@@ -46,6 +46,7 @@ export const useBusinessMetricCard = ({
 
     return {
       name,
+      updateCurValue,
       currValue: updateCurValue,
       prevValue: updatePrevValue,
     };
