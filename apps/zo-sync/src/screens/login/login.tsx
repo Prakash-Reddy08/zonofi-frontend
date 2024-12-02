@@ -96,7 +96,7 @@ export const Login: React.FC = () => {
     if (verifyOtpResponse?.isSuccess && verifyOtpResponse?.data?.isOtpValid) {
       navigate('/syncfile');
     }
-  }, [response]);
+  }, [verifyOtpResponse]);
 
   return (
     <div className="loginpage_sec">
