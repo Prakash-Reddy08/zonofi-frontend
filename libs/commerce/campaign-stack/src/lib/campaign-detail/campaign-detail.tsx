@@ -197,7 +197,7 @@ export const CampaignDetail = () => {
                   fontSize="14px"
                   fontStyle="regular"
                   style={{
-                    cursor: 'ponter',
+                    cursor: 'pointer',
                   }}
                 />
               </div>
@@ -283,6 +283,7 @@ export const CampaignDetail = () => {
                       text: 'Publish',
                       onClick: () => {
                         onClickPublish(false, customersData?.selectedIds);
+                        customersData?.setSelectedIds([]);
                       },
                       disabled: false,
                       backgroundColor: '#32A7E8',

@@ -31,10 +31,10 @@ export const useBusinessMetricCard = ({
       selectedDate.label === DateFilter.This_Week ||
       selectedDate.label === DateFilter.Last_Week
         ? weekdayName
-        : `Dt: ${moment(prevDate, 'DD-MM-YYYY').format('DD-MM-YY')}, ${moment(
+        : `${moment(prevDate, 'DD-MM-YYYY').format('DD-MM')} ${moment(
             currentDate,
             'DD-MM-YYYY'
-          ).format('DD-MM-YY')}`;
+          ).format('DD-MM')}`;
     const updateCurValue =
       type === BusinessMetricsEnum.TOTAL_REVENUE
         ? Number(item?.currValue) / 100
