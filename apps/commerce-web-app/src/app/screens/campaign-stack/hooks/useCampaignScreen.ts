@@ -60,6 +60,7 @@ export const useCampaingScreen = () => {
   const [getCampaignList, campaignListResponse] = useGetAllCampaignsMutation();
   const [getCampaignFilters] = useLazyGetCampaignFiltersQuery();
   const activeSearchScreen = useAppSelector(getSearchActiveScreen);
+  const [successModal, setSuccessModal] = useState(false)
   const columns = useReactTableCell(
     campaignConfig,
     () => {},
@@ -103,7 +104,7 @@ export const useCampaingScreen = () => {
 
   useEffect(() => {
     if (publishCampaignResponse?.isSuccess) {
-      navigate(`${CFA_COMMERCE_APP_ROUTES.CAMPAIGN_DETAILS}?id=${campaignId}`);
+      setSuccessModal(true)
     }
   }, [publishCampaignResponse]);
 
@@ -128,7 +129,7 @@ export const useCampaingScreen = () => {
                 setCampaignId(campaignId);
                 onClickPublish(campaignId);
               },
-              icon: SHARED_SVGS.CheckIcon,
+              icon: SHARED_SVGS.ResendIcon,
             },
           ]
         : []),
@@ -282,5 +283,8 @@ export const useCampaingScreen = () => {
     setOpenDrawer,
     getColor,
     isUserPermittedToCreateCampaign,
+    successModal, 
+    setSuccessModal,
+    campaignId
   };
 };

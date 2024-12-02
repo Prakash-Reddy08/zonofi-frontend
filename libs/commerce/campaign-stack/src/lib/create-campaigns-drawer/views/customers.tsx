@@ -39,7 +39,7 @@ export const CustomersList: React.FC<CustomersListProps> = ({
     getStatus,
     setPageNo,
     setPageSize,
-  } = useCustomersList({ campaignData, onChange });
+  } = useCustomersList({ campaignData, onChange, assignedCustomerIds });
 
   React.useEffect(() => {
     dispatch(clearAppliedFilter());

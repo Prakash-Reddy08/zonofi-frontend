@@ -70,8 +70,16 @@ export const usePriceListSearch = () => {
   useEffect(() => {
     if (productsResponse.isSuccess && productsResponse.data?.products) {
       const newProducts = productsResponse.data?.products?.map((product) => {
-        const { name, productVariantId, PTR, price, cfas, sku, productId } =
-          product;
+        const {
+          name,
+          productVariantId,
+          PTR,
+          price,
+          cfas,
+          sku,
+          productId,
+          assets,
+        } = product;
         return {
           productId,
           name,
@@ -80,6 +88,7 @@ export const usePriceListSearch = () => {
           pts: Number((price ?? 0) / 100),
           cfas: cfas || [],
           sku,
+          assets,
         };
       });
 
@@ -158,35 +167,22 @@ export const usePriceListSearch = () => {
   useEffect(() => {
     const backHandler = BackHandler.addEventListener(
       'hardwareBackPress',
-      onBackPress
+      onBack
     );
     return () => backHandler.remove();
   }, []);
 
-  const onBackPress = () => {
-    dispatch(clearProductId());
-    if (isEmpty(priceListSearchData.products)) {
-      //@ts-ignore
-      navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
-        screen: ZONOAPPROUTES.CONVERSATION_SCREEN,
-      });
-      return true;
-    } else {
-      navigation.canGoBack() && navigation.goBack();
-      return true;
-    }
-  };
-
   // Handle back navigation
   const onBack = () => {
-    dispatch(clearProductId());
     if (isEmpty(priceListSearchData.products)) {
       //@ts-ignore
       navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
         screen: ZONOAPPROUTES.CONVERSATION_SCREEN,
       });
+      return true;
     } else {
       navigation.canGoBack() && navigation.goBack();
+      return true;
     }
   };
 
