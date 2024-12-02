@@ -27,7 +27,8 @@ export const initialUserAuthState: UserAuthState = {
     token: '',
     isVerified: false,
     refreshToken: '',
-    integrationToken: ''
+    integrationToken: '',
+    workspaceId: '',
   },
   isAuthenticated: false,
   otp: '',
@@ -140,4 +141,9 @@ export const getOtp = createSelector(getUserAuthState, (state) => state.otp);
 export const getIsAuthenticated = createSelector(
   getUserAuthState,
   (state) => state.isAuthenticated
+);
+
+export const getWorkspaceId = createSelector(
+  getUserAuthState,
+  (state) => state.userData.workspaceId
 );

@@ -7,11 +7,28 @@ import { Settings } from '../settings/settings';
 import { Products } from '../products/products';
 import { Customers } from '../customers/customers';
 import { Synchistory } from '../sync-history/sync-history';
+import {
+  getWorkspaceId,
+  useAppSelector,
+  useListErpUploadsMutation,
+} from '@zonofi/sync-store';
 
 export const Home = () => {
   const [currScreen, setCurrScreen] = useState<string>('settings');
   const [isCustomSetup, setIsCustomSetup] = useState<boolean>(false);
   const location = useLocation();
+
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const [listHistory, listHistoryResponse] = useListErpUploadsMutation();
+  useEffect(() => {
+    listHistory({
+      workspaceId: workspaceId,
+      params: {
+        pageNo: 1,
+        pageSize: 20,
+      },
+    });
+  }, []);
 
   useEffect(() => {
     const params = new URLSearchParams(location.search);
@@ -37,6 +54,8 @@ export const Home = () => {
         return <Settings />;
     }
   };
+
+  console.log('workspaceId: ', workspaceId);
 
   return (
     <div className="home_mainSection">
