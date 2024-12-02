@@ -28,6 +28,7 @@ interface CreateCampaignDrawerProps {
   actionType: CampaignActionType;
   setRecentAddedCustomerIds?: (ids: string[]) => void;
   setRecentAddedProductIds?: (ids: string[]) => void;
+  setIsDetailsUpdated?: React.Dispatch<React.SetStateAction<boolean>>
 }
 export interface CampaignDataProps {
   campaignName: string;
@@ -52,6 +53,7 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
   actionType,
   setRecentAddedCustomerIds,
   setRecentAddedProductIds,
+  setIsDetailsUpdated
 }) => {
   const {
     currentStep,
@@ -88,6 +90,7 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
     open,
     setRecentAddedCustomerIds,
     setRecentAddedProductIds,
+    setIsDetailsUpdated
   });
 
   return (

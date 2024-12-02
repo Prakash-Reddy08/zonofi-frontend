@@ -1,6 +1,7 @@
-import React, { useState } from "react";
-import "./sync-history.scss";
-import { ZO_SVGS } from "../../assets/svg";
+import React, { useState } from 'react';
+import './sync-history.scss';
+import { ZO_SVGS } from '../../assets/svg';
+import { useSyncHistory } from './hooks/useSyncHistory';
 
 interface History {
   date: string;
@@ -11,49 +12,51 @@ interface History {
   status: string;
 }
 
+export const Synchistory: React.FC = () => {
+  const [syncFrequency, setSyncFrequency] = useState<string>('Todays Sync');
 
-export const Synchistory = () => {
-  const [syncFrequency, setSyncFrequency] = useState<string>("Todays Sync");
+  const { isPageLoading, listErpHistoryAPIResponse } = useSyncHistory();
+
   const historys: History[] = [
     {
-      date: "10/10/2024 10:32 AM",
-      company: "Tally_account_connection 1",
-      products: "10/10",
-      customers: "10/10",
-      vouchers: "10/10",
-      status: "Processing...",
+      date: '10/10/2024 10:32 AM',
+      company: 'Tally_account_connection 1',
+      products: '10/10',
+      customers: '10/10',
+      vouchers: '10/10',
+      status: 'Processing...',
     },
     {
-      date: "10/10/2024 10:32 AM",
-      company: "Tally_account_connection 2",
-      products: "10/10",
-      customers: "10/10",
-      vouchers: "10/10",
-      status: "Processed",
+      date: '10/10/2024 10:32 AM',
+      company: 'Tally_account_connection 2',
+      products: '10/10',
+      customers: '10/10',
+      vouchers: '10/10',
+      status: 'Processed',
     },
     {
-      date: "10/10/2024 10:32 AM",
-      company: "Tally_account_connection 3",
-      products: "10/10",
-      customers: "10/10",
-      vouchers: "10/10",
-      status: "Processed",
+      date: '10/10/2024 10:32 AM',
+      company: 'Tally_account_connection 3',
+      products: '10/10',
+      customers: '10/10',
+      vouchers: '10/10',
+      status: 'Processed',
     },
     {
-      date: "10/10/2024 10:32 AM",
-      company: "Tally_account_connection 4",
-      products: "10/10",
-      customers: "10/10",
-      vouchers: "10/10",
-      status: "Processed",
+      date: '10/10/2024 10:32 AM',
+      company: 'Tally_account_connection 4',
+      products: '10/10',
+      customers: '10/10',
+      vouchers: '10/10',
+      status: 'Processed',
     },
     {
-      date: "10/10/2024 10:32 AM",
-      company: "Tally_account_connection 5",
-      products: "10/10",
-      customers: "10/10",
-      vouchers: "10/10",
-      status: "Processed",
+      date: '10/10/2024 10:32 AM',
+      company: 'Tally_account_connection 5',
+      products: '10/10',
+      customers: '10/10',
+      vouchers: '10/10',
+      status: 'Processed',
     },
   ];
 
@@ -100,41 +103,42 @@ export const Synchistory = () => {
             </select>
           </div>
         </div>
-        <div className="history_list">
-
-          <table cellPadding={0} cellSpacing={0}>
-            <thead>
-              <tr>
-                <th style={{ paddingLeft: '20px' }}>Date</th>
-                <th>Company</th>
-                <th>Products</th>
-                <th>Customers</th>
-                <th>Vouchers</th>
-                <th>Status</th>
-              </tr>
-            </thead>
-
-            <tbody>
-              {historys.map((history, index) => (
-                <tr key={history.date}>
-                  <td style={{ paddingLeft: '20px' }}>{history.date}</td>
-                  <td style={{ fontWeight: 600 }}>{history.company}</td>
-                  <td className="products">{history.products}</td>
-                  <td className="customers">{history.customers}</td>
-                  <td className="vouchers">{history.vouchers}</td>
-                  <td>
-                    <div className={`status ${history.status.toLowerCase()}`}>{history.status}</div>
-                  </td>
+        {isPageLoading ? (
+          <div className="loading-spinner">Loading...</div>
+        ) : (
+          <div className="history_list">
+            <table cellPadding={0} cellSpacing={0}>
+              <thead>
+                <tr>
+                  <th style={{ paddingLeft: '20px' }}>Date</th>
+                  <th>Company</th>
+                  <th>Products</th>
+                  <th>Customers</th>
+                  <th>Vouchers</th>
+                  <th>Status</th>
                 </tr>
-              ))}
-            </tbody>
+              </thead>
 
-          </table>
-
-        </div>
+              <tbody>
+                {historys.map((history, index) => (
+                  <tr key={history.date}>
+                    <td style={{ paddingLeft: '20px' }}>{history.date}</td>
+                    <td style={{ fontWeight: 600 }}>{history.company}</td>
+                    <td className="products">{history.products}</td>
+                    <td className="customers">{history.customers}</td>
+                    <td className="vouchers">{history.vouchers}</td>
+                    <td>
+                      <div className={`status ${history.status.toLowerCase()}`}>
+                        {history.status}
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
-
-
     </div>
   );
 };
