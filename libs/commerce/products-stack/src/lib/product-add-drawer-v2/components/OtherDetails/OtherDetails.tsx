@@ -1023,7 +1023,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
           style={{ width: '40%', display: 'flex', justifyContent: 'center' }}
           type="submit"
           className="submit-button"
-          onClick={isEdit ? onContinue : onClose}
+          onClick={onContinue}
         >
           <Check size={18} />
           {isEdit ? 'Continue' : 'Add Product'}
