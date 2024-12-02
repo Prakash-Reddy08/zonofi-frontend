@@ -1,7 +1,11 @@
 import React, { useContext, useEffect, useState } from 'react';
 import { Button } from '@mui/material';
 import { LoadingSpinner, SVGS } from '@zonofi/zono-money-design-system';
-import { CatalogListData, LineInOrder } from '@zonofi/zono-money-store';
+import {
+  CatalogListData,
+  LineInOrder,
+  SchemeTypes,
+} from '@zonofi/zono-money-store';
 import './catalogue.scss';
 import { ThemeContext } from '@zonofi/shared';
 
@@ -144,6 +148,15 @@ export const ProductCatalogueWithoutPrice: React.FC<
           <span style={theme.fontConfig.regular} className="catalog_moq_error">
             Qty cannot be less than MOQ
           </span>
+        )}
+        {item?.promotions && item?.promotions?.length !== 0 && (
+          <div>
+            <span className="product_item_offer_text">
+              {item?.promotions?.[0]?.promotionType === SchemeTypes.BUYXGETY
+                ? `Buy ${item?.promotions?.[0]?.minQtyASC} Qty, get ${item?.promotions?.[0]?.freeQtyASC} free`
+                : `Buy ${item?.promotions?.[0]?.minQtyASC} Qty, get ${item?.promotions?.[0]?.discount} % off`}
+            </span>
+          </div>
         )}
       </div>
     );
