@@ -117,7 +117,7 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
 
   return (
     <TouchableOpacity
-      onPress={() => onSelectPrincipal(item)}
+      onPress={() => onSelectPrincipal?.(item)}
       style={[
         globalStyles.borderRd16,
         globalStyles.pH12,
@@ -319,7 +319,7 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
               { backgroundColor: colors['lightTheme'].black },
               globalStyles.flexColAlCenterJcCenter,
             ]}
-            onPress={() => onSelectPrincipal(item)}
+            onPress={() => onSelectPrincipal?.(item)}
           >
             <Text
               style={[
