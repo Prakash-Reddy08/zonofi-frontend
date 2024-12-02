@@ -19,6 +19,7 @@
         "styles": [],
         "scripts": [],
         "isolatedConfig": true,
+        "progress": true,
         "webpackConfig": "apps/zo-sync/webpack.config.js"
       },
       "configurations": {
