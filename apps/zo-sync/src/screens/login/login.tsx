@@ -3,8 +3,13 @@ import { useNavigate } from 'react-router-dom';
 import './login.scss';
 import { ZO_SYNC_PNGS } from '../../assets/png';
 import { ZO_SYNC_JPGS } from '../../assets/jpg';
-import { useResendOTPMutation, useSendOTPMutation, useVerifyOTPMutation } from '@zonofi/sync-store';
+import {
+  useResendOTPMutation,
+  useSendOTPMutation,
+  useVerifyOTPMutation,
+} from '@zonofi/sync-store';
 import _ from 'lodash';
+import { InputAdornment, TextField } from '@mui/material';
 
 export const Login: React.FC = () => {
   const navigate = useNavigate();
@@ -13,6 +18,7 @@ export const Login: React.FC = () => {
   const [otpStep, setOtpStep] = useState<boolean>(false);
   const [value, setValue] = useState('');
   const [isMobile, setIsMobile] = useState(!_.isNaN(Number(value[0])));
+  const [isButtonDisabled, setIsButtonDisabled] = useState(true);
   const [otp, setOtp] = useState<string>('');
   const [otpError, setOtpError] = useState<string>('');
   const [post, response] = useSendOTPMutation();
@@ -75,6 +81,24 @@ export const Login: React.FC = () => {
       });
     }
   };
+  const mobileNumberRegex = /^[0-9]{10}$/;
+  const handleChange = (e: any) => {
+    const text = e.target.value;
+    const isNumber = /^\d+$/.test(text);
+    const isEmail = text.includes('@gmail.com');
+
+    if (isNumber) {
+      setIsMobile(true);
+    } else {
+      setIsMobile(false);
+    }
+
+    setInputValue(text);
+    setIsButtonDisabled(
+      !isEmail && (!isNumber || text.length < 10 || !mobileNumberRegex)
+    );
+    setError('');
+  };
 
   useEffect(() => {
     setIsMobile(!_.isNaN(Number(inputValue[0])));
@@ -84,6 +108,9 @@ export const Login: React.FC = () => {
   useEffect(() => {
     if (response?.isSuccess) {
       setOtpStep(true);
+      // eslint-disable-next-line no-unsafe-optional-chaining
+      const sendVerifyOtp = (response?.data?.mobile?.otp).toString();
+      setOtp(sendVerifyOtp);
     }
   }, [response]);
 
@@ -118,28 +145,59 @@ export const Login: React.FC = () => {
           <div className="content">
             Transforming Conversations into Commerce! Let's get started!
           </div>
-
-          <div className="inputContainer">
-            <label>
-              Mobile Number / Email Id
-              <span style={{ color: '#ff0000' }}>*</span>
-            </label>
-            <input
-              type="text"
-              placeholder="Enter mobile / Email Id"
-              value={inputValue}
-              onChange={handleInputChange}
-              disabled={otpStep || response.isLoading}
-            />
-            {error && <p className="error">{error}</p>}
-
-            <div className="inputbtntext">
-              <i>i</i>A 4-digit code will be sent
-            </div>
-          </div>
+          <p style={{ margin: 0, marginBottom: 2, fontFamily: '' }}>
+            Mobile Number / Email Id <span style={{ color: '#ff0000' }}>*</span>
+          </p>
+          <TextField
+            placeholder=" Enter Number / Email Id"
+            value={inputValue}
+            prefix={'91'}
+            inputProps={{
+              maxLength: isMobile ? 10 : undefined,
+              style: {
+                fontSize: 16,
+                height: '42px',
+                boxSizing: 'border-box',
+                padding: '10px 4px',
+              },
+            }}
+            InputProps={{
+              startAdornment: isMobile ? (
+                <InputAdornment position="start">91</InputAdornment>
+              ) : null,
+            }}
+            onChange={handleChange}
+            sx={{
+              width: '370px',
+              backgroundColor: 'white',
+              border: '1px solid #d9d9d9',
+              borderRadius: '6px',
+              transition: 'border-color 0.3s ease',
+              '& .MuiOutlinedInput-root': {
+                '&:hover fieldset': {
+                  borderColor: '#d9d9d9',
+                },
+                '&.Mui-focused fieldset': {
+                  borderColor: '#32a7e8',
+                },
+              },
+              '& input': {
+                height: '42px',
+                padding: '10px 12px',
+                fontSize: '16px',
+                color: '#8c8c8c',
+                boxSizing: 'border-box',
+              },
+            }}
+          />
+          {error && <p className="error">{error}</p>}
 
           {!otpStep && (
-            <button onClick={onSubmit} disabled={response.isLoading}>
+            <button
+              onClick={onSubmit}
+              disabled={isButtonDisabled}
+              className={isButtonDisabled ? 'InValidButton' : 'validButton'}
+            >
               {response.isLoading ? 'Sending...' : 'Generate OTP'}
             </button>
           )}
@@ -163,7 +221,7 @@ export const Login: React.FC = () => {
 
               <button
                 onClick={handleVerifyAndLogin}
-                disabled={verifyOtpResponse.isLoading}
+                className={otp.length > 3 ? 'validButton' : 'InValidButton'}
               >
                 {verifyOtpResponse.isLoading
                   ? 'Verifying...'

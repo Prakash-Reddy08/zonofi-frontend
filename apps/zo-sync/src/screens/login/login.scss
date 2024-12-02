@@ -132,7 +132,7 @@
   padding: 0 0 2px;
   margin: 0;
 }
-.login_control button {
+.login_control .validButton {
   width: 100%;
   background-color: #32a7e8;
   color: #fff;
@@ -145,6 +145,19 @@
   margin: 40px 0 0;
   padding: 0;
   cursor: pointer;
+}
+.login_control .InValidButton {
+  width: 100%;
+  background-color: rgb(223, 224, 224);
+  color: rgb(128, 130, 133);
+  height: 44px;
+  border: 0;
+  border-radius: 4px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 44px;
+  margin: 40px 0 0;
+  padding: 0;
 }
 .policy_sec {
   text-align: center;
