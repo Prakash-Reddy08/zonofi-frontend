@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { Sidebar } from '../sidebar/sidebar';
 import { Companies } from '../companies/companies';
 import './home.scss';
@@ -13,10 +13,12 @@ import {
   useListErpUploadsMutation,
 } from '@zonofi/sync-store';
 
+import { Vouchers } from "../vouchers/vouchers"
 export const Home = () => {
   const [currScreen, setCurrScreen] = useState<string>('settings');
   const [isCustomSetup, setIsCustomSetup] = useState<boolean>(false);
   const location = useLocation();
+  const navigate = useNavigate();
 
   const workspaceId = useAppSelector(getWorkspaceId);
   const [listHistory, listHistoryResponse] = useListErpUploadsMutation();
@@ -32,11 +34,16 @@ export const Home = () => {
 
   useEffect(() => {
     const params = new URLSearchParams(location.search);
-    const screen = params.get('screen');
+    const screen = params.get('screen') || 'settings';
 
-    // Check for either tallySyncSetup or customSetup
+    setCurrScreen(screen);
     setIsCustomSetup(screen === 'customSetup' || screen === 'tallySyncSetup');
   }, [location]);
+
+  const handleScreenChange = (screen: string) => {
+    setCurrScreen(screen);
+    navigate(`/home?screen=${screen}`);
+  };
 
   const renderScreen = () => {
     switch (currScreen) {
@@ -48,8 +55,8 @@ export const Home = () => {
         return <Products />;
       case 'customers':
         return <Customers />;
-      case 'settings':
-        return <Settings />;
+      case 'vouchers':
+        return <Vouchers />;
       default:
         return <Settings />;
     }
@@ -60,7 +67,7 @@ export const Home = () => {
   return (
     <div className="home_mainSection">
       <div className="home_sidebar">
-        <Sidebar setCurrScreen={setCurrScreen} />
+        <Sidebar setCurrScreen={handleScreenChange} />
       </div>
       <div className="home_renderscreen">{renderScreen()}</div>
     </div>
