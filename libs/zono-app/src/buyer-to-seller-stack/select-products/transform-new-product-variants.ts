@@ -42,6 +42,7 @@ export const transformNewProductVariants = (
       hsnCode: variant.productVariantAttribute?.hsnCode || '',
       headDivisionCode: '',
       divisionCode: '',
+      assets: variant.assets || [],
     })) || []
   );
 };

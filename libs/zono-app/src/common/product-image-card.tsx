@@ -50,6 +50,7 @@ export const ProductImageCard: React.FC<ProductImageCardProps> = ({
             globalStyles.height110,
             globalStyles.borderRd8,
           ]}
+          resizeMode="cover"
         />
       ) : (
         <Grayscale>
@@ -60,6 +61,7 @@ export const ProductImageCard: React.FC<ProductImageCardProps> = ({
               globalStyles.height110,
               globalStyles.borderRd8,
             ]}
+            resizeMode='cover'
           />
         </Grayscale>
       )}

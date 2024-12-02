@@ -115,7 +115,7 @@ export interface ProductVariantData {
   productVariantAttribute: ProductVariantAttributeData;
   productVariantPrices: ProductVariantPriceData[];
   price: number;
-  priceWithTax: number;
+  assets?: Asset[];
 }
 
 export interface ProductData {
@@ -247,4 +247,12 @@ export interface ProductVariantStateData {
   hsnCode: string;
   headDivisionCode?: string;
   divisionCode?: string;
+  assets?: Asset[];
+}
+
+export interface Asset {
+  filename: string;
+  redirectUrl: string;
+  sequenceNo: number;
+  subType: string;
 }
