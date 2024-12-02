@@ -60,7 +60,7 @@ export const SelectProductScreen: React.FC<
         keyboardShouldPersistTaps={'handled'}
         enableOnAndroid={true}
         showsVerticalScrollIndicator={false}
-        extraScrollHeight={150}
+        extraScrollHeight={180}
         enableAutomaticScroll={true}
       >
         <SelectProductListComponent />

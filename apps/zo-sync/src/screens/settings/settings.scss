@@ -55,8 +55,12 @@
         line-height: 22px;
         background: #fff;
       }
+      input#port {
+        color: #000;
+      }
       input:focus {
         outline: none;
+        border: 1px solid #32a7e8;
       }
     }
     .form-group.arrow {
@@ -71,7 +75,7 @@
         margin: 0;
         padding: 10px 12px;
         box-sizing: border-box;
-        color: #8c8c8c;
+        color: #000;
         font-size: 16px;
         line-height: 22px;
         background-image: none;

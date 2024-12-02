@@ -1,11 +1,10 @@
-import { TextInput, TouchableOpacity, View, Image } from 'react-native';
-import { ProductVariantStateData } from '@zonofi/seller-rtk-store';
-import { colors, globalStyles } from '../../styles';
-import { PNGS, SVGS } from '../../assets';
-import { Text } from '../../common';
-import { ACTUAL_WIDTH, Strings } from '../../constants';
+import { TextInput, TouchableOpacity, View } from 'react-native';
 import { InputKeyboardType } from '../../types';
-import { Grayscale } from 'react-native-color-matrix-image-filters';
+import { colors, globalStyles } from '../../styles';
+import { ProductImageCard, Text } from '../../common';
+import { formatToIndianCurrency } from '../../helpers';
+import { ACTUAL_WIDTH, Strings } from '../../constants';
+import { ProductVariantStateData } from '@zonofi/seller-rtk-store';
 
 interface ProductListItemProps {
   item: ProductVariantStateData;
@@ -13,7 +12,6 @@ interface ProductListItemProps {
   onProductSelectedPress?: (id: number) => void;
   onPriceChange?: (productVariantId: number, newPrice: number) => void;
   needSelection?: boolean;
-  needGrayscale?: boolean;
   isSelected: boolean;
 }
 
@@ -23,7 +21,6 @@ export const ProductListItem: React.FC<ProductListItemProps> = ({
   onProductSelectedPress,
   onPriceChange,
   needSelection = false,
-  needGrayscale = false,
   isSelected,
 }) => {
   const handlePriceChange = (newPrice: string) => {
@@ -45,91 +42,11 @@ export const ProductListItem: React.FC<ProductListItemProps> = ({
           { backgroundColor: colors['lightTheme'].white },
         ]}
       >
-        {/* <View
-          style={[globalStyles.pH22,
-            globalStyles.pV31,
-            globalStyles.borderRd12, {
-            backgroundColor: '#F5F5F5',
-          }]}
-        >
-          {needSelection && (
-            <View
-              style={[
-                globalStyles.posAbsolute,
-                globalStyles.flexRowAlCenterJcSpaceBetn,
-                globalStyles.width92,
-              ]}
-            >
-              {isSelected ? (
-                <View style={[globalStyles.posTopMinus2]}>
-                  <SVGS.SquareSelected />
-                </View>
-              ) : (
-                <View style={[globalStyles.posTopMinus2]}>
-                  <SVGS.SquareUnselected />
-                </View>
-              )}
-              <SVGS.UploadBlack width={24} height={23} style={globalStyles.posRight4} />
-            </View>
-          )}
-
-          <SVGS.PackageDelivery />
-        </View> */}
-        <View
-          style={[
-            globalStyles.alCentJcCenter,
-            globalStyles.borderRd12,
-            globalStyles.width92,
-            globalStyles.height110,
-            { backgroundColor: colors['lightTheme'].white },
-          ]}
-        >
-          {needGrayscale ? (
-            isSelected ? (
-              <Image
-                //@ts-ignore
-                source={PNGS.Masala}
-                style={[globalStyles.width92, globalStyles.height94]}
-              />
-            ) : (
-              <Grayscale>
-                <Image
-                  //@ts-ignore
-                  source={PNGS.Masala}
-                  style={[globalStyles.width92, globalStyles.height94]}
-                />
-              </Grayscale>
-            )
-          ) : (
-            <Image
-              //@ts-ignore
-              source={PNGS.Masala}
-              style={[globalStyles.width92, globalStyles.height94]}
-            />
-          )}
-
-          {needSelection && (
-            <View
-              style={[
-                globalStyles.posAbsolute,
-                globalStyles.posLeft0,
-                globalStyles.posTop0,
-              ]}
-            >
-              {isSelected ? (
-                <SVGS.SquareSelected
-                  //@ts-ignore
-                  style={[globalStyles.posTop1]}
-                />
-              ) : (
-                <SVGS.SquareUnselected
-                  //@ts-ignore
-                  style={[globalStyles.posTop1]}
-                />
-              )}
-            </View>
-          )}
-        </View>
+        <ProductImageCard
+          isSelected={isSelected}
+          iconRequire={needSelection}
+          source={item?.assets?.[0]?.redirectUrl}
+        />
         <View style={[globalStyles.mL12, globalStyles.flexColumnJcSpaceBtwn]}>
           <View>
             <Text
@@ -138,6 +55,7 @@ export const ProductListItem: React.FC<ProductListItemProps> = ({
                 {
                   color: colors['lightTheme'].secondaryBlack,
                   maxWidth: ACTUAL_WIDTH * 0.6,
+                  opacity: isSelected ? 1 : 0.6,
                 },
               ]}
               numberOfLines={2}
@@ -157,7 +75,10 @@ export const ProductListItem: React.FC<ProductListItemProps> = ({
                   key={index}
                   style={[
                     globalStyles.ttHovesMedium12,
-                    { color: colors['lightTheme'].textSecondary },
+                    {
+                      color: colors['lightTheme'].textSecondary,
+                      opacity: isSelected ? 1 : 0.7,
+                    },
                   ]}
                 >
                   {text}
@@ -170,7 +91,10 @@ export const ProductListItem: React.FC<ProductListItemProps> = ({
             <Text
               style={[
                 globalStyles.ttHovesMedium12,
-                { color: colors['lightTheme'].textSecondary },
+                {
+                  color: colors['lightTheme'].textSecondary,
+                  opacity: isSelected ? 1 : 0.6,
+                },
               ]}
             >
               {Strings.PRICE}
@@ -183,9 +107,8 @@ export const ProductListItem: React.FC<ProductListItemProps> = ({
                   globalStyles.mL8,
                   globalStyles.posAbsolute,
                   {
-                    color: isSelected
-                      ? colors['lightTheme'].black
-                      : colors['lightTheme'].textFive,
+                    color: colors['lightTheme'].black,
+                    opacity: isSelected ? 1 : 0.6,
                   },
                 ]}
               >
@@ -204,13 +127,14 @@ export const ProductListItem: React.FC<ProductListItemProps> = ({
                   globalStyles.width110,
                   {
                     borderColor: colors['lightTheme'].textSecondary,
-                    color: isSelected
-                      ? colors['lightTheme'].black
-                      : colors['lightTheme'].textFive,
+                    color: colors['lightTheme'].black,
+                    opacity: isSelected ? 1 : 0.6,
                   },
                 ]}
                 onChangeText={handlePriceChange}
-                value={String(item?.productVariantPrice)}
+                value={formatToIndianCurrency(
+                  String(item?.productVariantPrice)
+                )}
                 placeholder="000"
                 keyboardType={InputKeyboardType.NUMBER}
               />

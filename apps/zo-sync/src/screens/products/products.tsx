@@ -31,6 +31,12 @@ export const Products = () => {
             company: "Tally_account_connection 3",
             status: "Failed",
         },
+        {
+            sku: "715132528758",
+            name: "Chatpata Chat Masala Powder - 200 Gms",
+            company: "Tally_account_connection 4",
+            status: "Processed",
+        },
     ];
 
     return (
@@ -93,7 +99,11 @@ export const Products = () => {
                                 {products.map((product, index) => (
                                     <tr key={product.sku}>
                                         <td style={{ paddingLeft: '20px' }}>{index + 1}</td>
-                                        <td>{product.company}</td>
+                                        <td>{product.company}
+                                            {product.status === "Failed" && (
+                                                <span className="error-message failed">Could not process this record</span>
+                                            )}
+                                        </td>
                                         <td style={{ fontWeight: 600 }}>{product.name}</td>
                                         <td>{product.sku}</td>
                                         <td>
@@ -104,7 +114,7 @@ export const Products = () => {
                             </tbody>
                         ) : (
                             <tr>
-                                <td className="noproduct_found" colSpan={5}><span className="icon"><img src="companies/NoProduct_icon.svg" alt="Online Icon" /></span>No products found</td>
+                                <td className="noproduct_found" colSpan={5}><span className="icon"><img src={ZO_SVGS.NoProductIcon} alt="Online Icon" /></span>No products found</td>
                             </tr>
                         )}
                     </table>

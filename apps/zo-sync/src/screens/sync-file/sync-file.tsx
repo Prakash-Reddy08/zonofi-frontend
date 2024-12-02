@@ -1,21 +1,35 @@
-import React, { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
-import "./sync-file.scss";
-import { ZO_SYNC_PNGS } from "../../assets/png";
+import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import './sync-file.scss';
+import { ZO_SYNC_PNGS } from '../../assets/png';
+import {
+  dispatch,
+  getSelectedErpType,
+  updateSelectedErpType,
+  useAppSelector,
+} from '@zonofi/sync-store';
 
 export const Syncfiles = () => {
-  const [selectedOption, setSelectedOption] = useState<string>("tallySyncSetup");
+  const selectedOption = useAppSelector(getSelectedErpType);
   const navigate = useNavigate();
 
+  const setSelectedOption = (newVal: string) => {
+    dispatch(
+      updateSelectedErpType({
+        option: newVal,
+      })
+    );
+  };
+
   useEffect(() => {
-    const storedOption = localStorage.getItem("selectedOption");
+    const storedOption = localStorage.getItem('selectedOption');
     if (storedOption) {
       setSelectedOption(storedOption);
     }
   }, []);
 
   const handleNavigate = () => {
-    localStorage.setItem("selectedOption", selectedOption);
+    localStorage.setItem('selectedOption', selectedOption);
     navigate(`/home?screen=${selectedOption}`);
   };
 
@@ -23,15 +37,22 @@ export const Syncfiles = () => {
     <div className="syncfiles">
       <div className="sync_heading_sec">
         <h2>How do you want to Sync files?</h2>
-        <p>Choose your preferred method to set up file synchronization for seamless operations.</p>
+        <p>
+          Choose your preferred method to set up file synchronization for
+          seamless operations.
+        </p>
       </div>
       <div className="sync_body_sec">
         <div className="sync_lst">
           <div
-            className={`section ${selectedOption === "customSetup" ? "selected" : ""}`}
-            onClick={() => setSelectedOption("customSetup")}
+            className={`section ${
+              selectedOption === 'CUSTOM' ? 'selected' : ''
+            }`}
+            onClick={() => setSelectedOption('CUSTOM')}
           >
-            {selectedOption === "customSetup" && <input type="checkbox" checked readOnly />}
+            {selectedOption === 'CUSTOM' && (
+              <input type="checkbox" checked readOnly />
+            )}
             <p>
               <img src={ZO_SYNC_PNGS.FolderLogo} alt="Folder" />
             </p>
@@ -40,10 +61,14 @@ export const Syncfiles = () => {
           </div>
 
           <div
-            className={`section ${selectedOption === "tallySyncSetup" ? "selected" : ""}`}
-            onClick={() => setSelectedOption("tallySyncSetup")}
+            className={`section ${
+              selectedOption === 'TALLY' ? 'selected' : ''
+            }`}
+            onClick={() => setSelectedOption('TALLY')}
           >
-            {selectedOption === "tallySyncSetup" && <input type="checkbox" checked readOnly />}
+            {selectedOption === 'TALLY' && (
+              <input type="checkbox" checked readOnly />
+            )}
             <p>
               <img src={ZO_SYNC_PNGS.TallyLogo} alt="Tally" />
             </p>

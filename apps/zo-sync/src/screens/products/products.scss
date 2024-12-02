@@ -114,7 +114,7 @@
         }
       }
       .right::after {
-        content: "";
+        content: '';
         position: absolute;
         top: 50%;
         right: 10px;
@@ -194,12 +194,14 @@
           }
           .error-message {
             padding: 0 0 0 24px;
-            margin: 0;
+            margin: 2px 0 0;
             color: #dd360c;
             font-size: 14px;
             line-height: 20px;
-            background: url(../../assets/svg/error_product_failed.svg)
-              no-repeat 0 0;
+            display: flex;
+            background: url(../../assets/svg/error_product_failed.svg) no-repeat
+              0 0;
+            // background: var(--ErrorProductFailed) no-repeat;
           }
         }
         td.noproduct_found {

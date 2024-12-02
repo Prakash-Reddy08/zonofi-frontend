@@ -41,6 +41,7 @@ import {
   getActivePOOrderLines,
   openCartModal,
   getCartSummary,
+  updateSearchKey,
 } from '@zonofi/seller-rtk-store';
 import { ChatActionType } from '@zonofi/common';
 import { useReactTableCell } from '@zonofi/seller-utilities';
@@ -844,6 +845,7 @@ export const ChatDrawerCreateOrderProductListTab: React.FC<
                 cursor: cartSummary?.totalSKUCount > 0 ? 'pointer' : 'default',
               }}
               onClick={() => {
+                dispatch(updateSearchKey(''));
                 dispatch(
                   updateChatActionDrawer({
                     open: false,
