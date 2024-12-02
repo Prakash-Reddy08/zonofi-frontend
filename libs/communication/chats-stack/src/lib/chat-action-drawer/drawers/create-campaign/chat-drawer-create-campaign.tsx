@@ -30,7 +30,7 @@ export const ChatDrawerCreateCampaign: React.FC = () => {
     >
       <div className="create-campaign">
         <div className="create-campaign-header">
-          <span style={{ ...theme.fontConfig.semiBold }}>Create Campaign</span>
+          <span className="primary-font-semibold">Create Campaign</span>
           <COMMS_SVGS.CloseCross
             height={16}
             width={16}

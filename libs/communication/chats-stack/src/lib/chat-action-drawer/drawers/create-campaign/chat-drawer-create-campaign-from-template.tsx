@@ -54,10 +54,7 @@ export const ChatDrawerCreateCampaignFromTemplate: React.FC<
         <div className="campaign-template-header-title primary-font-semibold">
           Custom Template
         </div>
-        <div
-          className="campaign-template-header-subtitle"
-          style={{ ...theme.fontConfig.light }}
-        >
+        <div className="campaign-template-header-subtitle primary-font-regular">
           Choose from existing templates
         </div>
       </div>

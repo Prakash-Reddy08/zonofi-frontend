@@ -49,31 +49,19 @@ export const CreateCampaignTemplatesCarousel: React.FC<{
       <div className="carousel-container-wrapper">
         <div className="carousel-container-wrapper-template">
           <div className="carousel-container-wrapper-template-header">
-            <span
-              className="carousel-container-wrapper-template-header-name"
-              style={{ ...theme.fontConfig.semiBold }}
-            >
+            <span className="carousel-container-wrapper-template-header-name primary-font-semibold">
               {selectedTemplate.name}
             </span>
-            <span
-              className="carousel-container-wrapper-template-header-sidename"
-              style={{ ...theme.fontConfig.light }}
-            >
+            <span className="carousel-container-wrapper-template-header-sidename primary-font-regular">
               Zotok Powered By Zono
             </span>
           </div>
           <div className="carousel-container-wrapper-template-body">
             <CreateCampaignTemplatesCarouselCard>
-              <div
-                className="carousel-container-wrapper-template-body-card-name"
-                style={{ ...theme.fontConfig.semiBold }}
-              >
+              <div className="carousel-container-wrapper-template-body-card-name primary-font-semibold">
                 You
               </div>
-              <div
-                className="carousel-container-wrapper-template-body-card-image"
-                style={{ ...theme.fontConfig.light }}
-              >
+              <div className="carousel-container-wrapper-template-body-card-image primary-font-regular">
                 Image appears here
               </div>
               <div className="carousel-container-wrapper-template-body-card-message">
@@ -81,16 +69,10 @@ export const CreateCampaignTemplatesCarousel: React.FC<{
                   {selectedTemplate.title}
                 </div>
                 <hr />
-                <div
-                  style={{ ...theme.fontConfig.light }}
-                  className="carousel-container-wrapper-template-body-card-message-campaign-name"
-                >
+                <div className="carousel-container-wrapper-template-body-card-message-campaign-name primary-font-regular">
                   {selectedTemplate.campaignName}
                 </div>
-                <div
-                  style={{ ...theme.fontConfig.light }}
-                  className="carousel-container-wrapper-template-body-card-message-description"
-                >
+                <div className="carousel-container-wrapper-template-body-card-message-description primary-font-regular">
                   {selectedTemplate.description}
                 </div>
                 <div className="carousel-container-wrapper-template-body-card-message-cta primary-font-semibold">
