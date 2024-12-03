@@ -39,6 +39,7 @@ import {
 import moment from 'moment';
 import { ChatActionType, MessageEnvelope } from '@zonofi/common';
 import { ThreadsStackNavProps } from '@zonofi/zono-app';
+import { PerformanceMeasureView } from '@shopify/react-native-performance';
 
 export const ConversationScreen: React.FC<
   ThreadsStackNavProps<'ConversationScreen' | 'IssueThreadScreen'>
@@ -262,29 +263,34 @@ export const ConversationScreen: React.FC<
 
   return (
     <>
-      <Conversation
-        onGoBack={() => navigation.canGoBack() && navigation.goBack()}
-        onOpenDetails={() => {
-          dispatch(closeChatActionDrawer());
-          navigation.navigate(ZONOAPPROUTES.THREAD_DETAILS);
-        }}
-        onCheckin={isSales && onCheckin}
-        navigateToIssueThread={(threadId) =>
-          // @ts-ignore
-          navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
-            screen: ZONOAPPROUTES.ISSUE_THREAD_SCREEN,
-            params: {
-              id: threadId,
-            },
-          })
-        }
-        issueThreadId={route.params?.id}
-        headerRightSection={[
-          ...(isCustomerThread
-            ? [<CartCountButton onCartPress={onCartPress} />]
-            : []),
-        ]}
-      />
+      <PerformanceMeasureView
+        interactive={true}
+        screenName="ConversationScreen"
+      >
+        <Conversation
+          onGoBack={() => navigation.canGoBack() && navigation.goBack()}
+          onOpenDetails={() => {
+            dispatch(closeChatActionDrawer());
+            navigation.navigate(ZONOAPPROUTES.THREAD_DETAILS);
+          }}
+          onCheckin={isSales && onCheckin}
+          navigateToIssueThread={(threadId) =>
+            // @ts-ignore
+            navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
+              screen: ZONOAPPROUTES.ISSUE_THREAD_SCREEN,
+              params: {
+                id: threadId,
+              },
+            })
+          }
+          issueThreadId={route.params?.id}
+          headerRightSection={[
+            ...(isCustomerThread
+              ? [<CartCountButton onCartPress={onCartPress} />]
+              : []),
+          ]}
+        />
+      </PerformanceMeasureView>
       <ConversationModalGroup
         ref={ref}
         action={action}
