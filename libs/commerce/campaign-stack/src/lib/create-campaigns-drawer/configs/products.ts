@@ -10,10 +10,6 @@ export const productList: Record<any, ColumnConfig> = {
     name: 'Product Title',
     field: 'multiLine',
   },
-  categories: {
-    name: 'Categories',
-    field: 'component',
-  },
   price: {
     name: 'Price',
   },

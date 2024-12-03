@@ -198,10 +198,10 @@ export const useCampaingScreen = () => {
 
         startDate: `${moment(dateSelectionRange?.startDate).format(
           'YYYY-MM-DD'
-        )}`,
+        )} 00:00:00`,
         endDate: `${moment(dateSelectionRange?.endDate).format(
           'YYYY-MM-DD'
-        )}`,
+        )} 23:59:59`,
 
         ...(customerId ? { customerId } : {}),
       },
