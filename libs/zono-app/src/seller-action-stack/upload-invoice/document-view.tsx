@@ -23,6 +23,7 @@ export const DocumentView: React.FC<{
   resizeMode?: ImageResizeMode;
   needCross?: boolean;
   notImageMediaStyle?: ViewStyle;
+  needBorder?: boolean;
 }> = ({
   item,
   onCrossPress,
@@ -33,14 +34,17 @@ export const DocumentView: React.FC<{
   resizeMode = 'stretch',
   notImageMediaStyle,
   needCross = true,
+  needBorder = true,
 }) => {
   return (
     <View
       style={[
-        globalStyles.borderWidth1,
+        needBorder && globalStyles.borderWidth1,
         globalStyles.borderRd12,
         {
-          borderColor: colors['lightTheme'].textSecondaryGRey,
+          borderColor: needBorder
+            ? colors['lightTheme'].textSecondaryGRey
+            : undefined,
         },
       ]}
     >

@@ -67,6 +67,7 @@ export const HeaderWithSteps: React.FC<HeaderWithStepsProps> = ({
       style={{
         paddingTop: insets.top,
         backgroundColor: colors['lightTheme'].white,
+        elevation: 5,
       }}
     >
       <View
