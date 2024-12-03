@@ -121,7 +121,6 @@ export const TabBar: React.FC<TabBarProps> = ({ bottomTabBarProps }) => {
               if (!isFocused && !event.defaultPrevented) {
                 startNavigationTTITimer({
                   source: route.name,
-                  uiEvent: event,
                 });
                 navigation.navigate(route.name);
               }
