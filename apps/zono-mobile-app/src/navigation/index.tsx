@@ -10,6 +10,10 @@ import moment from 'moment-timezone';
 import { PubNubProvider } from 'pubnub-react';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import {
+  RenderPassReport,
+  PerformanceProfiler,
+} from '@shopify/react-native-performance';
 
 // App-Specific Imports
 import { AuthStack } from './auth-stack';
@@ -125,6 +129,10 @@ export const RootNavigator = () => {
     shareFileRef.current?.present();
   };
 
+  const onReportPrepared = React.useCallback((report: RenderPassReport) => {
+    console.log('app performance report => ', report);
+  }, []);
+  
   useEffect(() => {
     if (workspace?.timeZone) {
       moment.tz.setDefault(workspace.timeZone);
@@ -163,31 +171,33 @@ export const RootNavigator = () => {
   }, []);
 
   return (
-    <NavigationContainer
-      ref={navigationRef}
-      fallback={<Text>Loading ...</Text>}
-      linking={linking}
-      onReady={onMessagingInitialNotification}
-      onStateChange={NewRelic.onStateChange}
-    >
-      <PubNubProvider client={pubnub}>
-        <BottomSheetModalProvider>
-          <RootStack.Navigator>
-            <RootStack.Group
-              screenOptions={{ presentation: 'modal', headerShown: false }}
-            >
-              <RootStack.Screen
-                name={ZONOAPPROUTES.SPLASH_SCREEN}
-                component={SplashScreen}
-              />
-            </RootStack.Group>
-            {isAuthenticated ? AppNavigator() : AuthNavigator()}
-          </RootStack.Navigator>
-          <ConnectivityComponent />
-          <SharedIntentModal ref={shareFileRef} />
-        </BottomSheetModalProvider>
-      </PubNubProvider>
-    </NavigationContainer>
+    <PerformanceProfiler onReportPrepared={onReportPrepared}>
+      <NavigationContainer
+        ref={navigationRef}
+        fallback={<Text>Loading ...</Text>}
+        linking={linking}
+        onReady={onMessagingInitialNotification}
+        onStateChange={NewRelic.onStateChange}
+      >
+        <PubNubProvider client={pubnub}>
+          <BottomSheetModalProvider>
+            <RootStack.Navigator>
+              <RootStack.Group
+                screenOptions={{ presentation: 'modal', headerShown: false }}
+              >
+                <RootStack.Screen
+                  name={ZONOAPPROUTES.SPLASH_SCREEN}
+                  component={SplashScreen}
+                />
+              </RootStack.Group>
+              {isAuthenticated ? AppNavigator() : AuthNavigator()}
+            </RootStack.Navigator>
+            <ConnectivityComponent />
+            <SharedIntentModal ref={shareFileRef} />
+          </BottomSheetModalProvider>
+        </PubNubProvider>
+      </NavigationContainer>
+    </PerformanceProfiler>
   );
 };
 

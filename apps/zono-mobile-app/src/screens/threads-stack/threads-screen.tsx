@@ -16,6 +16,7 @@ import {
 import { DrawerActions } from '@react-navigation/native';
 import React from 'react';
 import { useGetLoggedInUserType } from '@zonofi/seller-rtk-store';
+import { PerformanceMeasureView } from '@shopify/react-native-performance';
 
 export const ThreadsScreen: React.FC<
   BottomNavigationStackNavProps<'ThreadsScreen'>
@@ -46,36 +47,40 @@ export const ThreadsScreen: React.FC<
 
   return (
     <>
-      <View
-        style={[
-          globalStyles.flex1,
-          { backgroundColor: colors['lightTheme'].homeScreen.backgroundColor },
-          {
-            marginBottom: route?.params?.bottomInsets,
-          },
-        ]}
-      >
-        <TopHeader
-          onOpenMenuDrawer={() => {
-            navigation?.dispatch(DrawerActions?.toggleDrawer());
-          }}
-          headerText={Strings.THREADS}
-          subHeaderText={subHeaderText}
-          onNavigateToFeeds={() => {
-            //@ts-ignore
-            navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
-              screen: ZONOAPPROUTES.FEEDS_SCREEN,
-            });
-          }}
-          onSearchClick={handleSearchModalPress}
-          onFilterClick={!isDistributor && showFilter}
-        />
-        <ThreadsView
-          onNavigateClosedThreads={onNavigateClosedThreads}
-          selectedTab={selectedTab}
-          setSelectedTab={setSelectedTab}
-        />
-      </View>
+      <PerformanceMeasureView interactive={true} screenName="ThreadsScreen">
+        <View
+          style={[
+            globalStyles.flex1,
+            {
+              backgroundColor: colors['lightTheme'].homeScreen.backgroundColor,
+            },
+            {
+              marginBottom: route?.params?.bottomInsets,
+            },
+          ]}
+        >
+          <TopHeader
+            onOpenMenuDrawer={() => {
+              navigation?.dispatch(DrawerActions?.toggleDrawer());
+            }}
+            headerText={Strings.THREADS}
+            subHeaderText={subHeaderText}
+            onNavigateToFeeds={() => {
+              //@ts-ignore
+              navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+                screen: ZONOAPPROUTES.FEEDS_SCREEN,
+              });
+            }}
+            onSearchClick={handleSearchModalPress}
+            onFilterClick={!isDistributor && showFilter}
+          />
+          <ThreadsView
+            onNavigateClosedThreads={onNavigateClosedThreads}
+            selectedTab={selectedTab}
+            setSelectedTab={setSelectedTab}
+          />
+        </View>
+      </PerformanceMeasureView>
       <ThreadsModalGroup
         ref={ref}
         isSales={!isDistributor}

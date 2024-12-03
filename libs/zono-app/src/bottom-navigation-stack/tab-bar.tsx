@@ -14,6 +14,7 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { Shadow } from 'react-native-shadow-2';
+import { useStartProfiler } from '@shopify/react-native-performance';
 
 interface TabBarProps {
   bottomTabBarProps: BottomTabBarProps;
@@ -27,6 +28,7 @@ export const TabBar: React.FC<TabBarProps> = ({ bottomTabBarProps }) => {
   const getPrincipalModalOpen = useAppSelector(getIsPrincipalModalState);
 
   const [isPrincipalModalOpen, setIsPrincipalModalOpen] = React.useState(false);
+  const startNavigationTTITimer = useStartProfiler();
 
   const toggleBottomSheetModal = () => {
     if (bottomSheetIndex === -1) {
@@ -117,6 +119,10 @@ export const TabBar: React.FC<TabBarProps> = ({ bottomTabBarProps }) => {
               });
 
               if (!isFocused && !event.defaultPrevented) {
+                startNavigationTTITimer({
+                  source: route.name,
+                  uiEvent: event,
+                });
                 navigation.navigate(route.name);
               }
 
