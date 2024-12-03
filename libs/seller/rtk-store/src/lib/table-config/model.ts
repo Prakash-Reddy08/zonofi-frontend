@@ -173,7 +173,6 @@ export type ChatActionViewPaymentColumnKey =
   | 'totalPending';
 
 export type ChatActionViewProductsColumnKey =
-  | 'skuCode'
   | 'productTitle'
   | 'moq'
   | 'margin'
