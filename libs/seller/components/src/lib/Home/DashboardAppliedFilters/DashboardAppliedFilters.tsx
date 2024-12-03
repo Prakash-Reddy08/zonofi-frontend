@@ -335,7 +335,7 @@ export const DashboardAppliedFilters: React.FC<
                     setAppliedFiltersData([]);
                   }}
                 >
-                  clear Filter
+                  Clear Filter
                 </button>
               )}
             </div>
