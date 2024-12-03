@@ -26,8 +26,6 @@ import Verified from './verified.svg';
 import CheckMark from './checkmark.svg';
 import Warning from './warning.svg';
 import EmptyCart from './empty_cart.svg';
-import Cancelled from './notifications/cancelled.svg';
-import Confirmed from './notifications/confirmed.svg';
 import PartiallyShipped from './notifications/partially-shipped.svg';
 import Shipped from './notifications/shipped.svg';
 import Invoice from './notifications/invoice.svg';
@@ -291,6 +289,8 @@ import CircleAddingItems from './feeds/circle-add-items.svg';
 import CircleBilled from './feeds/circle-billed.svg';
 import FeedManualOrder from './feeds/feed-manual-order.svg';
 import FeedWhatsappOrder from './feeds/feed-whatsapp-order.svg';
+import Cancelled from './feeds/feed-cancelled-order.svg';
+import Confirmed from './feeds/feed-confirmed-order.svg';
 import LocationBlueXS from './location-blue-xs.svg';
 import GalleryBlack from './gallery_black.svg';
 import LinkBlack from './link_black.svg';
@@ -298,12 +298,36 @@ import MediaCamera from './media_camera.svg';
 import MediaFile from './media_file.svg';
 import MediaVideo from './media_video.svg';
 import UploadImage from './upload-image.svg';
+import UnselectedCheck from './unselected_check.svg';
+import SelectedCheck from './selected_check.svg';
+import PackageDelivery from './package-delivery.svg';
+import SquareSelected from './square-selected.svg';
+import SquareUnselected from './square-unselected.svg';
+import VerifiedGreen from './verified_green.svg';
+import SelectedNeon from './selected-neon.svg';
 import UploadImagePlus from './add_image.svg';
 import DeleteM from './delete-m.svg';
 import ReplaceM from './replace-m.svg';
 import Right from './right.svg';
+import Ordered from './ordered.svg';
+import Engaged from './engaged.svg';
+import Impression from './impression.svg';
+import SmallTick from './small-tick.svg';
+import ZoapsCoin from './zops-coin.svg';
 
 export const SVGS = {
+  SelectedNeon: SelectedNeon,
+  VerifiedGreen: VerifiedGreen,
+  SquareSelected: SquareSelected,
+  SquareUnselected: SquareUnselected,
+  PackageDelivery: PackageDelivery,
+  SelectedCheck: SelectedCheck,
+  UnselectedCheck: UnselectedCheck,
+  ZoapsCoin: ZoapsCoin,
+  SmallTick: SmallTick,
+  Engaged: Engaged,
+  Ordered: Ordered,
+  Impression: Impression,
   UploadImage: UploadImage,
   MoneyBag: MoneyBag,
   IconCash: IconCash,
@@ -373,9 +397,9 @@ export const SVGS = {
   WaitingForCNF: CircleAddingItems,
   FeedManualOrder: FeedManualOrder,
   FeedWhatsappOrder: FeedWhatsappOrder,
-
   Cancelled: Cancelled,
   Confirmed: Confirmed,
+
   PartiallyShipped: PartiallyShipped,
   Shipped: Shipped,
   InReview: InReview,

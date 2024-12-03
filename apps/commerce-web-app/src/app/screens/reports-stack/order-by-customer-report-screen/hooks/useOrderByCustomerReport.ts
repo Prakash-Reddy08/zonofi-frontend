@@ -10,6 +10,8 @@ import {
   getAppliedFilters,
   getEpochRangeWithScreen,
   EpochScreenType,
+  SiftScreenEnum,
+  getAppliedFiltersByScreen,
 } from '@zonofi/seller-rtk-store';
 import { ThemeContext } from '@zonofi/shared';
 import {
@@ -38,6 +40,10 @@ export const useOrderByCustomerReport = () => {
     useCustomerCfaReportMutation();
   const [reportEnterhReq, reportEnterResponse] = useCustomerCfaReportMutation();
 
+  const appliedSiftFilters = useAppSelector(
+    getAppliedFiltersByScreen(SiftScreenEnum.SUPPLY_TRACKER)
+  );
+
   const fetchReport = (type?: string) => {
     const payload = {
       startDate: moment(startDate).format('YYYY-MM-DD').toString(),
@@ -46,6 +52,9 @@ export const useOrderByCustomerReport = () => {
       pageSize: pageSize,
       pageNo: pageNo,
       isSeller: false,
+      salesmenIds: appliedSiftFilters?.salesmenIds,
+      checkinIds: appliedSiftFilters?.checkinIds,
+
       ...(type === 'search' || type === 'enter'
         ? { searchKey: searchText }
         : {}),

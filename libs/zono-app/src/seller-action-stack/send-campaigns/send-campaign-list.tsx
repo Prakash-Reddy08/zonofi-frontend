@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, FlatList, View } from 'react-native';
 import {
   CampaignItem,
@@ -12,24 +12,21 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { isEmpty } from 'lodash';
 import { usePagination } from '../../helpers';
+import { ListShimmerLoader } from '../../common';
 import { colors, globalStyles } from '../../styles';
 import { CampaignItemView } from './campaign-item-view';
-import { GradientButton, ListShimmerLoader } from '../../common';
-import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../../constants';
+import { useFocusEffect } from '@react-navigation/native';
 import { CampaignListEmptyComponent } from './campaign-list-empty-component';
+import { useGetIsUserPermitted } from '../../hooks';
 
 interface SendCampaignListProps {
   onCreateCampaign: () => void;
   onCampaignItemPress: (item: CampaignItem) => void;
-  onCreateNewCampaign: () => void;
 }
 
 export const SendCampaignList: React.FC<SendCampaignListProps> = (props) => {
-  const {
-    onCreateCampaign = () => {},
-    onCampaignItemPress = () => {},
-    onCreateNewCampaign = () => {},
-  } = props;
+  const { onCreateCampaign = () => {}, onCampaignItemPress = () => {} } = props;
 
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -38,6 +35,7 @@ export const SendCampaignList: React.FC<SendCampaignListProps> = (props) => {
   const [fetchCampaigns, campaignsResponse] = useGetAllCampaignsMutation();
 
   const [campaignData, setCampaignData] = useState<CampaignItem[]>([]);
+  const campaignWrite = useGetIsUserPermitted(['campaign_write']);
 
   useEffect(() => {
     resetPageNo();
@@ -47,21 +45,24 @@ export const SendCampaignList: React.FC<SendCampaignListProps> = (props) => {
     };
   }, []);
 
-  useEffect(() => {
-    fetchCampaigns({
-      workspaceId,
-      sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
-      params: {
-        pageNo: pageNo,
-        pageSize: 20,
-        sort: 'createdDate',
-        order: 'DESC',
-      },
-      body: {
-        status: [],
-      },
-    });
-  }, [pageNo]);
+  useFocusEffect(
+    useCallback(() => {
+      fetchCampaigns({
+        workspaceId,
+        sellerWorkspaceId:
+          selectedPrincipal?.principalWorkspaceId || workspaceId,
+        params: {
+          pageNo: pageNo,
+          pageSize: 20,
+          sort: 'createdDate',
+          order: 'DESC',
+        },
+        body: {
+          status: [],
+        },
+      });
+    }, [workspaceId, pageNo])
+  );
 
   useEffect(() => {
     paginate(campaignsResponse, campaignsResponse.data?.data, () => {});
@@ -113,12 +114,12 @@ export const SendCampaignList: React.FC<SendCampaignListProps> = (props) => {
         keyExtractor={(_, index) => `${index}`}
         contentContainerStyle={[
           globalStyles.pT16,
-          globalStyles.pB100,
+          globalStyles.pB50,
           campaignData.length === 0 && { flexGrow: 1 },
         ]}
         showsVerticalScrollIndicator={false}
         ListEmptyComponent={() => (
-          <CampaignListEmptyComponent onCreateCampaign={onCreateCampaign} />
+          <CampaignListEmptyComponent onCreateCampaign={onCreateCampaign} campaignWrite={campaignWrite}/>
         )}
         onEndReachedThreshold={0.5}
         onEndReached={handleEndReached}
@@ -131,27 +132,6 @@ export const SendCampaignList: React.FC<SendCampaignListProps> = (props) => {
           ) : null
         }
       />
-
-      {campaignData && campaignData?.length > 0 && (
-        <View
-          style={[
-            globalStyles.posAbsolute,
-            globalStyles.posBottom0,
-            globalStyles.posLeft16,
-            globalStyles.posRight16,
-          ]}
-        >
-          <GradientButton
-            onPress={onCreateNewCampaign}
-            text={Strings.NEW_CAMPAIGN}
-            gradientColor={Object.values(
-              colors['lightTheme'].secondaryGradient
-            )}
-            disabled={false}
-            isLoading={false}
-          />
-        </View>
-      )}
     </>
   );
 };

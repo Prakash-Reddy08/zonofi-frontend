@@ -106,7 +106,7 @@ export const useGetProductsList = (props: GetProductsRequest) => {
 
     fetch({
       params: {
-        customerId: customerId,
+        ...(isByCustomer ? { customerId } : {}),
         pageNo: pageNo,
         pageSize: pageSize,
         sellerWorkspaceId: sellerWorkspaceId,
@@ -139,7 +139,11 @@ export const useGetProductsList = (props: GetProductsRequest) => {
   const getProductsSearch = () => {
     fetch({
       workspaceId: sellerWorkspaceId || workspaceId,
-      body: { searchKey, ...(isByCustomer ? { customerId } : {}) },
+      body: {
+        searchKey,
+        ...(isByCustomer ? { customerId } : {}),
+        cfaIds: orderCfaId ? orderCfaId : [],
+      },
       params: {
         ...(isSearchPaginated
           ? { pageNo: pageNo, pageSize: pageSize }

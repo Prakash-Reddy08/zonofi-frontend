@@ -1,12 +1,7 @@
 import { InputKeyboardType } from './enum';
-import { ValidationRule } from '../helpers/function-types';
 import { StyleProp, TextStyle } from 'react-native';
 import { DateFilter } from '../helpers';
-
-export interface ValidationResult {
-  error?: string;
-  success: boolean;
-}
+import { ValidationResult, ValidationRule } from '@zonofi/common';
 
 export interface InputValueResult {
   isValid: boolean;
@@ -62,7 +57,6 @@ export interface DropDownOptions {
   slug?: any;
   textStyle?: StyleProp<TextStyle>;
 }
-
 
 export enum ToastType {
   WARNING = 'WARNING',

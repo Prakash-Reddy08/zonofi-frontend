@@ -13,6 +13,7 @@ import {
   Chip,
   Paper,
   Checkbox,
+  Box,
 } from '@mui/material';
 import {
   useLazyGetDivisionsQuery,
@@ -58,6 +59,8 @@ interface OtherDetailsProps {
   onClose: () => void;
   isEdit: boolean;
   listDivisionAPIResponse: any;
+  onBack: () => void;
+  onContinue: () => void;
 }
 
 interface DivisionOption {
@@ -80,6 +83,8 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
   onClose,
   isEdit,
   listDivisionAPIResponse,
+  onBack,
+  onContinue,
 }) => {
   // RTK Queries
 
@@ -231,11 +236,22 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
     return () => clearTimeout(timer);
   }, [cfaSearchTerm, selectedPrincipal?.sellerId]);
 
+  const handleChipDelete = (cfaCode: string, event: React.MouseEvent) => {
+    event.preventDefault();
+    event.stopPropagation();
+    const updatedCfas =
+      formData.cfas?.filter((item) => item.cfaCode !== cfaCode) || [];
+    setFormData({
+      ...formData,
+      cfas: updatedCfas,
+    });
+  };
+
   return (
     <div className="other-details-container">
       <div className="product-form-header fixed">
         <div className="header-left">
-          <button className="back-button" onClick={onClose}>
+          <button className="back-button" onClick={onBack}>
             <ChevronLeft size={18} />
           </button>
           <div className="header-content">
@@ -442,39 +458,28 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                       });
                   }}
                   IconComponent={CustomDropdownIcon}
-                  renderValue={(selected) => {
-                    console.log(selected, 'selected cfa values');
-
-                    return (
-                      <div
-                        style={{
-                          display: 'flex',
-                          flexWrap: 'wrap',
-                          gap: '5px',
-                        }}
-                      >
-                        {formData.cfas?.map((cfa) => (
-                          <Chip
-                            key={cfa.id}
-                            label={cfa.supplierName}
-                            size="small"
-                            onDelete={(e) => {
-                              e.stopPropagation();
-                              setFormData({
-                                ...formData,
-                                cfas:
-                                  formData.cfas?.filter(
-                                    (item) => item.cfaCode !== cfa.cfaCode
-                                  ) || [],
-                              });
-                            }}
-                            onClick={(e) => e.stopPropagation()}
-                            style={{ margin: '2px' }}
-                          />
-                        ))}
-                      </div>
-                    );
-                  }}
+                  renderValue={(selected) => (
+                    <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: '5px' }}>
+                      {formData.cfas?.map((cfa) => (
+                        <Chip
+                          key={cfa.id}
+                          label={cfa.supplierName}
+                          size="small"
+                          onMouseDown={(e) => e.stopPropagation()}
+                          deleteIcon={
+                            <X
+                              size={16}
+                              onMouseDown={(e) =>
+                                handleChipDelete(cfa.cfaCode, e)
+                              }
+                            />
+                          }
+                          onDelete={() => {}} // Empty handler to show delete icon
+                          style={{ margin: '2px' }}
+                        />
+                      ))}
+                    </Box>
+                  )}
                   sx={{
                     ...commonSelectStyles,
                     height: 'auto',
@@ -1018,7 +1023,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
           style={{ width: '40%', display: 'flex', justifyContent: 'center' }}
           type="submit"
           className="submit-button"
-          onClick={onClose}
+          onClick={onContinue}
         >
           <Check size={18} />
           {isEdit ? 'Continue' : 'Add Product'}

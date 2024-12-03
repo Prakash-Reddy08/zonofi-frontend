@@ -130,7 +130,7 @@ export const SalesLeaderboardReportScreen: React.FC<
         <AppliedSmartFilterView
           extraJSXElements={{
             left: [
-                           // <div
+              // <div
               //   className="schedule-report-button"
               //   onClick={() => {
               //     setDrawerOpen(true);

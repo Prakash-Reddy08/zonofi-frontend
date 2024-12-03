@@ -1,5 +1,5 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { AuthStackParamList } from './stack-param-list';
+import { AuthStackParamList } from '@zonofi/zono-app';
 import React from 'react';
 import {
   AddAuthChannelScreen,

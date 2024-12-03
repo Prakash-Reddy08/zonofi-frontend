@@ -1,4 +1,9 @@
-import { AllInclusiveTable, ChartSkeleton, ThemeContext } from '@zonofi/shared';
+import {
+  AllInclusiveTable,
+  ChartSkeleton,
+  SelectedReportDate,
+  ThemeContext,
+} from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
 
 import React, { useContext, useEffect } from 'react';
@@ -19,9 +24,17 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { getFormattedAmount } from '@zonofi/common';
+import moment from 'moment';
 
-export const RecentInvoicesReport: React.FC = () => {
+interface RecentInvoicesReport {
+  selectedDate: SelectedReportDate;
+}
+
+export const RecentInvoicesReport: React.FC<RecentInvoicesReport> = ({
+  selectedDate,
+}) => {
   const navigate = useNavigate();
+
   const { theme } = useContext(ThemeContext);
   const loggedInUserType = useGetLoggedInUserType();
 
@@ -121,11 +134,11 @@ export const RecentInvoicesReport: React.FC = () => {
 
   const columnConfig: Record<any, ColumnConfig> = {
     invoiceId: {
-      name: 'Invoice ID',
+      name: 'Invoice Number',
       isComponent: true,
     },
     date: {
-      name: 'Date',
+      name: 'Invoice Date',
     },
 
     value: {
@@ -134,6 +147,7 @@ export const RecentInvoicesReport: React.FC = () => {
     },
     customer: {
       name: 'Customer',
+      isComponent:true
     },
     status: {
       name: 'Status',
@@ -153,20 +167,45 @@ export const RecentInvoicesReport: React.FC = () => {
           <button
             onClick={() =>
               navigate(
-                `/admin/invoices/details?id=${item?.invoiceid}&inviteId=${item.inviteid}`
+                `/admin/invoices/details?id=${item?.invoiceId}&inviteId=${item.customerId}`
               )
             }
             type="button"
             className="recent-id"
           >
-            {item?.docnumber}
+            {item?.docNumber}
           </button>
         ),
-        date: item?.invoicedate,
+        date: item?.invoiceDate,
         qty: item?.qty || 0,
-        value: getFormattedAmount(Number(item?.totalvalue)),
-        customer: item?.customername,
-        status: getStatus(item?.status, theme),
+        value: getFormattedAmount(Number(item?.invoiceValue) / 100),
+        customer: (
+          <div style={{ display: 'flex', flexDirection: 'column' }}>
+            <span
+              style={{
+                fontFamily: 'Segoe-UI',
+                whiteSpace: 'nowrap',
+                display: 'flex',
+                alignItems: 'center',
+                color: 'rgb(52, 167, 232)',
+              }}
+            >
+              {item?.customerFirmName}
+            </span>
+            <span
+              style={{
+                color: 'rgb(117, 129, 149)',
+                fontFamily: 'Segoe-UI',
+                fontWeight: '500',
+                fontSize: 12,
+                margin: 1,
+              }}
+            >
+              {item?.customerName}
+            </span>
+          </div>
+        ),
+        status: getStatus(item?.invoiceStatus, theme),
       };
     });
   };
@@ -180,15 +219,47 @@ export const RecentInvoicesReport: React.FC = () => {
         cfaId: cfaId,
         pageNo: 1,
         pageSize: 10,
+        startDate: moment(selectedDate?.dateTime?.startDate)
+          .format('YYYY-MM-DD')
+          .toString(),
+        endDate: moment(selectedDate?.dateTime?.endDate)
+          .format('YYYY-MM-DD')
+          .toString(),
+        orderBy: [
+          {
+            column: 'invoiceDate',
+            order: 'DESC',
+          },
+          {
+            column: 'invoiceNumber',
+            order: 'ASC',
+          },
+        ],
       });
     } else {
       fetchRecentInvoice({
         sellerWorkspaceId: workspaceId,
         pageNo: 1,
         pageSize: 10,
+        startDate: moment(selectedDate?.dateTime?.startDate)
+          .format('YYYY-MM-DD')
+          .toString(),
+        endDate: moment(selectedDate?.dateTime?.endDate)
+          .format('YYYY-MM-DD')
+          .toString(),
+        orderBy: [
+          {
+            column: 'invoiceDate',
+            order: 'DESC',
+          },
+          {
+            column: 'invoiceNumber',
+            order: 'ASC',
+          },
+        ],
       });
     }
-  }, []);
+  }, [selectedDate]);
 
   return (
     <HomeCard

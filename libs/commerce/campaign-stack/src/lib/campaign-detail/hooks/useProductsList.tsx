@@ -1,4 +1,7 @@
-import { useReactTableCell } from '@zonofi/seller-utilities';
+import {
+  useGetIsUserPermitted,
+  useReactTableCell,
+} from '@zonofi/seller-utilities';
 import { productsList } from '../configs/products';
 import {
   getPaginationKey,
@@ -18,6 +21,11 @@ import {
   getAppliedFilters,
   ListInputItemOptions,
   StringInputItemOptions,
+  MultiToastType,
+  updateActionToastData,
+  actionToastContent,
+  ColumnKey,
+  ColumnConfig,
 } from '@zonofi/seller-rtk-store';
 import { useCallback, useEffect, useState } from 'react';
 import { debounce, remove } from 'lodash';
@@ -175,6 +183,18 @@ export const useProductsList = (props: ProductsListProps) => {
 
   useEffect(() => {
     if (removeProductFromCampaignResponse?.isSuccess) {
+      const actionToastContentData = actionToastContent({
+        actionPerformed: 'deleted',
+        entity: 'products',
+      });
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: actionToastContentData.title,
+          description: actionToastContentData.description,
+          type: MultiToastType.SUCCESS,
+        })
+      );
       getProductList();
     }
   }, [removeProductFromCampaignResponse]);
@@ -567,8 +587,20 @@ export const useProductsList = (props: ProductsListProps) => {
     });
   };
 
+  const isUserPermittedToEditCampaign = useGetIsUserPermitted([
+    'campaign_write',
+  ]);
+
+  const getFilteredProductsList = () => {
+    const filteredList = { ...productsList };
+    if (!isUserPermittedToEditCampaign) {
+      delete filteredList.actions;
+    }
+    return filteredList;
+  };
+
   const columns = useReactTableCell(
-    productsList,
+    getFilteredProductsList() as Record<ColumnKey, ColumnConfig>,
     () => {},
     '',
     () => {},

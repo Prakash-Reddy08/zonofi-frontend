@@ -1,12 +1,5 @@
 import { Global } from '@emotion/react';
-import {
-  Box,
-  Button,
-  SwipeableDrawer,
-  Typography,
-  styled,
-} from '@mui/material';
-import { grey } from '@mui/material/colors';
+import { Box, Button } from '@mui/material';
 import { getFormattedAmount } from '@zonofi/common';
 import { ThemeContext, Tooltip } from '@zonofi/shared';
 import { SVGS } from '@zonofi/zono-money-design-system';
@@ -14,15 +7,10 @@ import { OrderData } from '@zonofi/zono-money-helpers';
 import { ProductVariant } from '@zonofi/zono-money-store';
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { AddMoreProductsDrawer } from './add-more-drawer';
 
-type ProductsData = {
-  searchKey: string;
-  products: ProductVariant[];
-  setSearchKey: (val: string) => void;
-};
 type Props = {
   orderData: OrderData;
-  productsData: ProductsData;
   onIncrement: (id: any) => void;
   onDecrement: (id: any) => void;
   onConfirm: () => void;
@@ -33,28 +21,14 @@ type Props = {
   onChangeQuantity: (id: any, qty: any) => void;
   isEditing: boolean;
   showProductImage: boolean;
+  showPrice: boolean;
+  onValueChange: (id: any, qty: any) => void;
 };
 
 // Drawer Find Product start
-const drawerBleeding = 56;
-
-const StyledBox = styled('div')(({ theme }) => ({
-  backgroundColor: theme.palette.mode === 'light' ? '#fff' : grey[800],
-}));
-
-const Puller = styled('div')(({ theme }) => ({
-  width: 30,
-  height: 6,
-  backgroundColor: theme.palette.mode === 'light' ? grey[300] : grey[900],
-  borderRadius: 3,
-  position: 'absolute',
-  top: 8,
-  left: 'calc(50% - 15px)',
-}));
 
 const OrderEditScreenLayout: React.FC<Props> = ({
   orderData,
-  productsData,
   handleAddProductFromSearch,
   handleReplaceProductFromSearch,
   onChangeQuantity,
@@ -62,9 +36,11 @@ const OrderEditScreenLayout: React.FC<Props> = ({
   onDecrement,
   onIncrement,
   onDelete,
+  onValueChange,
   setSelectedOrderLineId,
   isEditing,
   showProductImage,
+  showPrice,
 }) => {
   const { theme } = useContext(ThemeContext);
   const [params] = useSearchParams();
@@ -89,25 +65,18 @@ const OrderEditScreenLayout: React.FC<Props> = ({
   // const container = window !== undefined ? () => window().document.body : undefined;
   // Drawer Find Product end
 
-  // find product addtocart button
-  const [quantity, setQuantity] = useState(0);
-
-  const handleIncrease = () => {
-    setQuantity((prevQuantity) => prevQuantity + 1);
-  };
-  const handleDecrease = () => {
-    setQuantity((prevQuantity) => (prevQuantity > 1 ? prevQuantity - 1 : 0));
-  };
-
   const showAddMore = useMemo(() => {
-    if (
-      fromScreen &&
-      (fromScreen === 'campaign' || fromScreen === 'price-list')
-    ) {
+    if (fromScreen && fromScreen === 'price-list') {
       return false;
     }
     return true;
   }, [fromScreen]);
+
+  React.useEffect(() => {
+    return () => {
+      console.log('unmounting order edit screen layout');
+    };
+  }, []);
 
   const getModifiedImageUrl = (url: string) => {
     try {
@@ -172,25 +141,40 @@ const OrderEditScreenLayout: React.FC<Props> = ({
           >
             Requirement Summary
           </span>
-          <p
-            style={{
-              background: '#EAEAEA',
-              borderRadius: '5px',
-              boxShadow: 'none',
-              border: 'none',
-              padding: '3px 7px',
-              margin: 0,
-              color: '#555555',
-              fontSize: '12px',
-              ...theme.fontConfig.condensedSemiBold,
-            }}
-          >
-            Draft
-          </p>
+          {orderData?.status?.includes('Submitted') ? (
+            <span
+              style={{
+                background: '#D6EAED',
+                color: '#0067FF',
+                borderRadius: '5px',
+                padding: '3px 7px',
+                fontSize: '12px',
+                ...theme.fontConfig.condensedSemiBold,
+              }}
+            >
+              {orderData?.status || '-'}
+            </span>
+          ) : (
+            <p
+              style={{
+                background: '#EAEAEA',
+                borderRadius: '5px',
+                boxShadow: 'none',
+                border: 'none',
+                padding: '3px 7px',
+                margin: 0,
+                color: '#555555',
+                fontSize: '12px',
+                ...theme.fontConfig.condensedSemiBold,
+              }}
+            >
+              Draft
+            </p>
+          )}
         </div>
         <img src={SVGS.ZotokLogoGreen} />
       </div>
-      {!orderData?.showPrice && (
+      {!showPrice && (
         <div
           style={{
             display: 'flex',
@@ -332,7 +316,7 @@ const OrderEditScreenLayout: React.FC<Props> = ({
                       >
                         {lineItem?.title || '-'}
                       </h4>
-                      {orderData?.showPrice && (
+                      {showPrice && (
                         <div
                           style={{
                             display: 'flex',
@@ -381,33 +365,42 @@ const OrderEditScreenLayout: React.FC<Props> = ({
                           )}
                         </div>
                       )}
-                      {lineItem?.promotionIds?.length !== 0 && (
-                        <div style={{ display: 'flex' }}>
-                          <div
-                            style={{
-                              background: '#d3f7c7',
-                              padding: '2px 6px',
-                              margin: '0 0 2px',
-                              display: 'flex',
-                              justifyContent: 'center',
-                              alignItems: 'center',
-                              gap: '5px',
-                              borderRadius: '3px',
-                            }}
-                          >
-                            {/* <img height={10} src={SVGS.DiscountIconFindProduct} /> */}
-                            <span
+                      {lineItem?.promotionIds &&
+                        lineItem?.promotionIds?.length !== 0 && (
+                          <div style={{ display: 'flex' }}>
+                            <div
                               style={{
-                                fontSize: '10px',
-                                color: '#6bbe4d',
-                                textTransform: 'none',
-                                ...theme.fontConfig.condensedSemiBold,
+                                background: '#d3f7c7',
+                                padding: '2px 6px',
+                                margin: '0 0 2px',
+                                display: 'flex',
+                                justifyContent: 'center',
+                                alignItems: 'center',
+                                gap: '5px',
+                                borderRadius: '3px',
                               }}
                             >
-                              Offer Applied
-                            </span>
+                              {/* <img height={10} src={SVGS.DiscountIconFindProduct} /> */}
+                              <span
+                                style={{
+                                  fontSize: '10px',
+                                  color: '#6bbe4d',
+                                  textTransform: 'none',
+                                  ...theme.fontConfig.condensedSemiBold,
+                                }}
+                              >
+                                Offer Applied
+                              </span>
+                            </div>
                           </div>
-                        </div>
+                        )}
+                      {lineItem?.skuCode === '-' && (
+                        <span
+                          style={theme.fontConfig.regular}
+                          className="catalog_moq_error"
+                        >
+                          Product not found
+                        </span>
                       )}
                     </div>
                   </div>
@@ -598,405 +591,18 @@ const OrderEditScreenLayout: React.FC<Props> = ({
             />
           )}
 
-          <SwipeableDrawer
-            anchor="bottom"
+          <AddMoreProductsDrawer
             open={open}
-            onClose={toggleDrawer(false)}
-            onOpen={toggleDrawer(true)}
-            swipeAreaWidth={drawerBleeding}
-            disableSwipeToOpen={true}
-            ModalProps={{
-              keepMounted: false,
-            }}
-          >
-            <StyledBox
-              sx={{
-                position: 'absolute',
-                top: '-100px',
-                borderTopLeftRadius: 24,
-                borderTopRightRadius: 24,
-                visibility: 'visible',
-                right: 0,
-                left: 0,
-                ...theme.fontConfig.regular,
-              }}
-            >
-              <Puller />
-              <Typography
-                component="div"
-                sx={{
-                  padding: '20px 14px 10px',
-                  color: 'text.secondary',
-                  ...theme.fontConfig.regular,
-                }}
-              >
-                <div
-                  style={{
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                  }}
-                >
-                  <h3
-                    style={{
-                      fontSize: '18px',
-                      color: '#091E42',
-                      ...theme.fontConfig.condensedSemiBold,
-                      padding: 0,
-                      margin: 0,
-                    }}
-                  >
-                    {isSearchDrawer ? 'Find Product' : 'Replace Product'}
-                  </h3>
-                  <Button
-                    disableRipple
-                    disableFocusRipple
-                    disableElevation
-                    sx={{
-                      all: 'unset',
-                      cursor: 'pointer',
-                      textAlign: 'center',
-                      background: 'none',
-                      boxShadow: 'none',
-                      border: 0,
-                      padding: 0,
-                      margin: 0,
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      fontFamily: `${theme.fontConfig.condensedSemiBold} !important`,
-                      fontSize: '16px',
-                      color: '#32A7E8',
-                      width: 'auto',
-                      minWidth: 'auto',
-                      textTransform: 'capitalize',
-                    }}
-                    onClick={toggleDrawer(false)}
-                  >
-                    Close
-                  </Button>
-                </div>
-                <div
-                  id="find_search_section"
-                  style={{
-                    background: '#fff',
-                    borderRadius: '8px',
-                    padding: 0,
-                    margin: '10px 0px 5px',
-                  }}
-                >
-                  <div
-                    style={{
-                      height: '37px',
-                      display: 'flex',
-                      justifyContent: 'start',
-                      alignItems: 'center',
-                      gap: '5px',
-                      padding: '0 10px',
-                      border: '1px solid #DCDFE4',
-                      borderRadius: '8px',
-                    }}
-                  >
-                    <p
-                      style={{
-                        padding: 0,
-                        margin: 0,
-                        display: 'flex',
-                        alignItems: 'center',
-                      }}
-                    >
-                      <img height={20} width={20} src={SVGS.SearchIconOrder} />
-                    </p>
-                    <input
-                      style={{
-                        border: 0,
-                        fontSize: '16px',
-                        fontFamily: `${theme.fontConfig.regular} !important`,
-                      }}
-                      type="text"
-                      placeholder="Search product to add"
-                      value={productsData?.searchKey}
-                      onChange={(e) =>
-                        productsData?.setSearchKey(e.target.value)
-                      }
-                    />
-                  </div>
-                </div>
-              </Typography>
-            </StyledBox>
-            <StyledBox
-              sx={{
-                px: '14px',
-                pb: '20px',
-                height: '100%',
-                overflow: 'auto',
-                ...theme.fontConfig.regular,
-                background: '#F1F2F4',
-                mt: '0px',
-              }}
-            >
-              <div id="findproduct_itemlist" style={{ margin: '22px 0 0' }}>
-                {productsData?.products?.map((product) => {
-                  const isProductAlreadyAdded = orderData?.lines?.find(
-                    (item) =>
-                      item?.productVariantId === product?.productVariantId
-                  );
-                  return (
-                    <div
-                      key={product?.name}
-                      style={{
-                        background: '#fff',
-                        borderRadius: '12px',
-                        border: '1px solid #DCDFE4',
-                        padding: '14px 16px',
-                        margin: '0 0 8px',
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        alignItems: 'center',
-                        gap: '6px',
-                      }}
-                    >
-                      <div>
-                        {/* <div
-                          style={{
-                            background: '#E8D6FE',
-                            padding: '2px',
-                            margin: '0 0 2px',
-                            width: '112px',
-                            display: 'flex',
-                            justifyContent: 'center',
-                            alignItems: 'center',
-                            gap: '5px',
-                            borderRadius: '2px',
-                          }}
-                        >
-                          <img height={10} src={SVGS.DiscountIconFindProduct} />
-                          <span
-                            style={{
-                              fontSize: '10px',
-                              color: '#8C3CFF',
-                              ...theme.fontConfig.condensedSemiBold,
-                            }}
-                          >
-                            BUY 60 QTY, 5% OFF
-                          </span>
-                        </div> */}
-                        <h4
-                          style={{
-                            padding: '0 0 5px',
-                            margin: 0,
-                            fontSize: '14px',
-                            lineHeight: '16px',
-                            color: '#091E42',
-                            ...theme.fontConfig.condensedSemiBold,
-                          }}
-                        >
-                          {product?.name}
-                        </h4>
-                        <div
-                          style={{
-                            fontSize: '14px',
-                            color: '#091E42',
-                            display: 'flex',
-                            justifyContent: 'start',
-                            alignItems: 'center',
-                            gap: 4,
-                            ...theme.fontConfig.condensedSemiBold,
-                          }}
-                        >
-                          <span
-                            style={{
-                              fontSize: 12,
-                              color: '#8590a2',
-                            }}
-                          >
-                            Pack Size
-                          </span>
-                          <span>{product?.packSize}</span>
-                        </div>
-                        {orderData?.showPrice && (
-                          <div
-                            className=""
-                            style={theme.fontConfig.condensedSemiBold}
-                          >
-                            <span
-                              style={{
-                                fontSize: 12,
-                                color: '#8590a2',
-                              }}
-                            >
-                              {`Price: `}
-                            </span>
-                            <span style={{ fontSize: 14, color: '#091E42' }}>
-                              {getFormattedAmount(product?.price / 100)}
-                            </span>
-                          </div>
-                        )}
-                        {(product?.promotions?.length !== 0 ||
-                          product?.collections?.length !== 0) && (
-                          <div style={{ display: 'flex' }}>
-                            <div
-                              style={{
-                                background: '#d3f7c7',
-                                padding: '2px 6px',
-                                margin: '0 0 2px',
-                                display: 'flex',
-                                justifyContent: 'center',
-                                alignItems: 'center',
-                                gap: '5px',
-                                borderRadius: '3px',
-                              }}
-                            >
-                              {/* <img height={10} src={SVGS.DiscountIconFindProduct} /> */}
-                              <span
-                                style={{
-                                  fontSize: '10px',
-                                  color: '#6bbe4d',
-                                  textTransform: 'none',
-                                  ...theme.fontConfig.condensedSemiBold,
-                                }}
-                              >
-                                Offer
-                              </span>
-                            </div>
-                          </div>
-                        )}
-                      </div>
-                      <div
-                        style={{
-                          border: '1px solid #000',
-                          borderRadius: '16px',
-                          width: '70px',
-                          height: '28px',
-                          borderColor: isProductAlreadyAdded
-                            ? '#6bbe4d'
-                            : '#000',
-                          ...theme.fontConfig.condensedSemiBold,
-                        }}
-                      >
-                        {quantity === 0 ? (
-                          <Button
-                            disableRipple
-                            disableFocusRipple
-                            disableElevation
-                            sx={{
-                              all: 'unset',
-                              cursor: 'pointer',
-                              textAlign: 'center',
-                              background: 'none',
-                              border: '0px',
-                              boxShadow: 'none',
-                              width: '70px',
-                              height: '28px',
-                              lineHeight: '28px',
-                              color: isProductAlreadyAdded ? '#6bbe4d' : '#000',
-                              fontSize: '14px',
-                              fontFamily: `${theme.fontConfig.condensedSemiBold} !important`,
-                              padding: '0px',
-                              margin: '0px',
-                            }}
-                            onClick={() => {
-                              if (!isProductAlreadyAdded) {
-                                isSearchDrawer &&
-                                  handleAddProductFromSearch(
-                                    product?.productVariantId,
-                                    product?.minOrderQty
-                                  );
-                                !isSearchDrawer &&
-                                  handleReplaceProductFromSearch(
-                                    product?.productVariantId
-                                  );
-                                // setOpen(false);
-                              }
-                            }}
-                          >
-                            {isProductAlreadyAdded
-                              ? 'ADDED'
-                              : isSearchDrawer
-                              ? 'ADD'
-                              : 'Replace'}
-                          </Button>
-                        ) : (
-                          <div
-                            style={{
-                              display: 'flex',
-                              justifyContent: 'center',
-                              alignItems: 'center',
-                              width: '70px',
-                              fontSize: '14px',
-                              height: '28px',
-                            }}
-                          >
-                            <Button
-                              disableRipple
-                              disableFocusRipple
-                              disableElevation
-                              sx={{
-                                all: 'unset',
-                                cursor: 'pointer',
-                                textAlign: 'center',
-                                width: '18px',
-                                height: '28px',
-                                background: 'none',
-                                boxShadow: 'none',
-                                border: 0,
-                                padding: 0,
-                                margin: 0,
-                                display: 'flex',
-                                justifyContent: 'center',
-                                alignItems: 'center',
-                              }}
-                              onClick={handleDecrease}
-                            >
-                              <img
-                                height={12}
-                                width={12}
-                                src={SVGS.MinusIcon}
-                              />
-                            </Button>
-                            <span
-                              style={{
-                                margin: '0px',
-                                width: '24px',
-                                padding: 0,
-                                fontSize: '14px',
-                                textAlign: 'center',
-                              }}
-                            >
-                              {quantity}
-                            </span>
-                            <Button
-                              disableRipple
-                              disableFocusRipple
-                              disableElevation
-                              sx={{
-                                all: 'unset',
-                                cursor: 'pointer',
-                                textAlign: 'center',
-                                width: '18px',
-                                height: '28px',
-                                background: 'none',
-                                boxShadow: 'none',
-                                border: 0,
-                                padding: 0,
-                                margin: 0,
-                                display: 'flex',
-                                justifyContent: 'center',
-                                alignItems: 'center',
-                              }}
-                              onClick={handleIncrease}
-                            >
-                              <img height={12} width={10} src={SVGS.PlusIcon} />
-                            </Button>
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </StyledBox>
-          </SwipeableDrawer>
+            toggleDrawer={toggleDrawer}
+            isSearchDrawer={isSearchDrawer}
+            orderData={orderData}
+            handleAddProductFromSearch={handleAddProductFromSearch}
+            handleReplaceProductFromSearch={handleReplaceProductFromSearch}
+            onIncrement={onIncrement}
+            onDecrement={onDecrement}
+            isEditing={isEditing}
+            onValueChange={onValueChange}
+          />
         </div>
 
         <div
@@ -1137,7 +743,7 @@ const OrderEditScreenLayout: React.FC<Props> = ({
           >
             {orderData?.importSource === 'manual'
               ? 'Submit Order'
-              : 'Send Requirement'}
+              : 'Get Estimate'}
           </Button>
         </div>
       </div>

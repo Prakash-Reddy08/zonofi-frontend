@@ -1,5 +1,6 @@
 /* eslint-disable-next-line */
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
+import { textInputValidate } from '@zonofi/common';
 import { SchemeCfa, SchemeCfaData } from '@zonofi/seller-rtk-store';
 import {
   UseTableConfigSelector,
@@ -10,7 +11,6 @@ import {
   colors,
   LoadingSpinner,
   SHARED_SVGS,
-  textInputValidate,
   ThemeContext,
 } from '@zonofi/shared';
 import _ from 'lodash';

@@ -1,18 +1,29 @@
 import {
-  AddProduct,
+  IAddProduct,
   colors,
   globalStyles,
   Strings,
   Text,
   useAddProductContext,
+  ACTUAL_HEIGHT,
+  ACTUAL_WIDTH,
 } from '@zonofi/zono-app';
 import React from 'react';
 import { View } from 'react-native';
+import LinearGradient from 'react-native-linear-gradient';
+import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
+const ShimmerView = createShimmerPlaceholder(LinearGradient);
+interface Props {
+  isShowLoader: boolean;
+}
 
-interface Props {}
-
-export const OtherDetailPreviewSection: React.FC<Props> = () => {
-  const { product, selectedCfaWithMOQ } = useAddProductContext();
+export const OtherDetailPreviewSection: React.FC<Props> = ({
+  isShowLoader,
+}) => {
+  const { product, selectedDivisionId, divisionList } = useAddProductContext();
+  const selectedDivision = divisionList.find(
+    (div) => div?.id === selectedDivisionId
+  );
   const otherDetailsItem = React.useMemo(
     () => [
       [
@@ -94,20 +105,28 @@ export const OtherDetailPreviewSection: React.FC<Props> = () => {
                 >
                   {item.name}
                 </Text>
-                <Text
-                  style={[
-                    globalStyles.ttHovesMedium14,
-                    {
-                      color: colors['lightTheme'].primaryTextBlack,
-                    },
-                  ]}
+                <ShimmerView
+                  visible={!isShowLoader}
+                  height={ACTUAL_HEIGHT * 0.02}
+                  width={ACTUAL_WIDTH * 0.3}
                 >
-                  {item.key === 'division'
-                    ? selectedCfaWithMOQ?.[0]?.divisionName || '-'
-                    : product?.[
-                        item.key as keyof Omit<AddProduct, 'category'>
-                      ] || '-'}
-                </Text>
+                  <Text
+                    style={[
+                      globalStyles.ttHovesMedium14,
+                      {
+                        color: colors['lightTheme'].primaryTextBlack,
+                      },
+                    ]}
+                  >
+                    {item.key === 'division'
+                      ? selectedDivision?.name ||
+                        selectedDivision?.division?.name ||
+                        '-'
+                      : product?.[
+                          item.key as keyof Omit<IAddProduct, 'category'>
+                        ] || '-'}
+                  </Text>
+                </ShimmerView>
               </View>
             ))}
           </View>

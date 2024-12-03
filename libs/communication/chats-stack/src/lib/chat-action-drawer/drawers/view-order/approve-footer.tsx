@@ -50,6 +50,8 @@ interface ApproveFooterProps {
   onOrderAccept?: (id: string) => void;
   onCancel: () => void;
   editOrderInParentDrawer: (data: UpdateOrderRequest) => void;
+  showApproveOrderBtn: boolean;
+  showCancelOrderBtn: boolean;
 }
 
 export const ApproveFooter: React.FC<ApproveFooterProps> = ({
@@ -69,6 +71,8 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
   editOrderInParentDrawer,
   poFileId,
   onCancel,
+  showApproveOrderBtn,
+  showCancelOrderBtn,
 }) => {
   const { theme } = React.useContext(ThemeContext);
 
@@ -353,32 +357,34 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
         <COMMS_SVGS.CloseCross />
         Reject
       </button> */}
-        <button
-          style={{
-            backgroundColor: getIsCancelDisabled() ? '#999' : '#FCEBE7',
-            color: getIsCancelDisabled() ? '#FFFFFF' : '#de3c12',
-            borderRadius: 44,
-            padding: 8,
-            fontSize: 13.4,
-            display: 'flex',
-            alignItems: 'center',
-            height: 34,
-          }}
-          onClick={() => {
-            onCancel();
-          }}
-        >
-          <CustomSvg
-            svg={SHARED_SVGS.RejectCross}
-            colors={{
-              fill: getIsCancelDisabled() ? '#FFFFFF' : '#de3c12',
+        {showCancelOrderBtn && (
+          <button
+            style={{
+              backgroundColor: getIsCancelDisabled() ? '#999' : '#FCEBE7',
+              color: getIsCancelDisabled() ? '#FFFFFF' : '#de3c12',
+              borderRadius: 44,
+              padding: 8,
+              fontSize: 13.4,
+              display: 'flex',
+              alignItems: 'center',
+              height: 34,
             }}
-            height={16}
-            width={16}
-          />
-          {` Cancel Order`}
-        </button>
-        {isUserAllowedToAcceptOrder && (
+            onClick={() => {
+              onCancel();
+            }}
+          >
+            <CustomSvg
+              svg={SHARED_SVGS.RejectCross}
+              colors={{
+                fill: getIsCancelDisabled() ? '#FFFFFF' : '#de3c12',
+              }}
+              height={16}
+              width={16}
+            />
+            {` Cancel Order`}
+          </button>
+        )}
+        {showApproveOrderBtn && isUserAllowedToAcceptOrder && (
           <button
             style={{
               backgroundColor: 'rgb(52, 167, 232)',

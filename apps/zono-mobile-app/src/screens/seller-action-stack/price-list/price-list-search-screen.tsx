@@ -21,11 +21,11 @@ import {
   CustomerProductList,
   Strings,
   usePriceListSearch,
-  CustomButton,
+  NextActionButton,
   ZONOAPPROUTES,
 } from '@zonofi/zono-app';
 import { startCase } from 'lodash';
-import { SellerActionStackNavProps } from '../../../navigation';
+import { SellerActionStackNavProps } from '@zonofi/zono-app';
 
 export const PriceListSearchScreen: React.FC<
   SellerActionStackNavProps<'PriceListSearchScreen'>
@@ -46,6 +46,7 @@ export const PriceListSearchScreen: React.FC<
     onButtonPress,
     addProductsToPriceListAPIResponse,
     onBackPress,
+    isProductEditable,
   } = usePriceListSearch();
 
   return (
@@ -131,19 +132,23 @@ export const PriceListSearchScreen: React.FC<
                     color: colors['lightTheme'].black,
                   },
                 ]}
-                subHeaderText={Strings.ADD_X_PRODUCT_TO_CATAALOG.replace(
-                  'X',
-                  searchKey
-                )}
+                subHeaderText={
+                  isProductEditable
+                    ? Strings.ADD_X_PRODUCT_TO_CATAALOG.replace('X', searchKey)
+                    : undefined
+                }
                 subHeaderStyle={{
                   maxWidth: ACTUAL_WIDTH * 0.5,
                   color: colors['lightTheme'].darkGrey,
                 }}
                 containerStyle={[globalStyles.alCentJcCenter]}
-                isShowButton={true}
+                isShowButton={isProductEditable}
                 onButtonPress={() => {
-                  navigation.navigate(ZONOAPPROUTES.ADD_PRODUCT_SCREEN);
+                  navigation.navigate(ZONOAPPROUTES.ADD_PRODUCT_SCREEN, {
+                    isForCurrentCustomer: true,
+                  });
                 }}
+                buttonText={Strings.ADD_PRODUCTS.slice(0, -1)}
               />
             )}
             refreshControl={
@@ -155,14 +160,14 @@ export const PriceListSearchScreen: React.FC<
         </>
       )}
       {savedProductIds.length > 0 && (
-        <CustomButton
-          countText={`${
+        <NextActionButton
+          leftText={`${
             savedProductIds.length > 9
               ? savedProductIds.length
               : `0${savedProductIds.length}`
           } ${startCase(Strings.SELELCTED)}`}
-          titleText={Strings.ADD_TO_PRICE}
-          onButtonPress={onButtonPress}
+          rightActionText={Strings.ADD_TO_PRICE}
+          onNextActionPress={onButtonPress}
           showLoader={addProductsToPriceListAPIResponse.isLoading}
         />
       )}

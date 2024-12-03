@@ -8,7 +8,6 @@ import {
   UploadFileToBotApi,
   ZONOAPPROUTES,
 } from '@zonofi/zono-app';
-import { BottomSheetModalMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
 import {
   dispatch,
   getCurrentChannel,
@@ -52,15 +51,15 @@ export const CreateOrderModal = React.forwardRef(
     };
 
     const dispatchError = () => {
-      setloading(false),
-        dispatch(
-          showToast({
-            type: ErrorVariants.DANGER,
-            message: Strings.SOMETHING_WENT_WRONG,
-            canDisplay: true,
-            responseStatus: 'error',
-          })
-        );
+      setloading(false);
+      dispatch(
+        showToast({
+          type: ErrorVariants.DANGER,
+          message: Strings.SOMETHING_WENT_WRONG,
+          canDisplay: true,
+          responseStatus: 'error',
+        })
+      );
       return;
     };
 
@@ -72,8 +71,8 @@ export const CreateOrderModal = React.forwardRef(
           type: ['text/comma-separated-values', 'text/csv'],
         });
         const file = {
-          fileSource: response.uri,
-          contentType: response.type,
+          fileSource: response?.uri,
+          contentType: String(response?.type),
         };
         const activity = {
           type: 'create',
@@ -96,7 +95,7 @@ export const CreateOrderModal = React.forwardRef(
     ) => {
       try {
         await UploadFileToBotApi(
-          channel?.sellerWorkspaceId || channel?.workspaceId,
+          String(channel?.sellerWorkspaceId) || String(channel?.workspaceId),
           file,
           activity,
           uploadSuccess,
@@ -130,16 +129,17 @@ export const CreateOrderModal = React.forwardRef(
       try {
         dispatch(
           updateSelectedPrincipal({
-            customerName: channel?.customerName,
-            id: channel.id,
-            inviteId: channel.customerId,
-            principalWorkspaceId: channel.sellerWorkspaceId || workspacedId,
+            customerName: String(channel?.customerName),
+            id: String(channel?.id),
+            inviteId: channel?.customerId,
+            principalWorkspaceId: channel?.sellerWorkspaceId || workspacedId,
             spaceName: channel?.companyName,
-            workspaceId: channel.workspaceId,
+            workspaceId: String(channel?.workspaceId),
             profilePic: channel?.customerInfo?.profilePic,
             customerCode: channel?.customerInfo?.customerCode,
           })
         );
+        dispatch(updateIsDistributorFlow(true));
         onModalClose();
         setTimeout(() => {
           //@ts-ignore
@@ -215,10 +215,12 @@ export const CreateOrderModal = React.forwardRef(
       <ThreadActionModal
         ref={ref}
         onBackdropPress={() => {
-          setloading(false), onClose?.();
+          setloading(false);
+          onClose?.();
         }}
         onLeftTextPress={() => {
-          setloading(false), onClose?.();
+          setloading(false);
+          onClose?.();
         }}
         tittleText={Strings.CREATE_ORDER}
         threadActionData={createOrderActions}

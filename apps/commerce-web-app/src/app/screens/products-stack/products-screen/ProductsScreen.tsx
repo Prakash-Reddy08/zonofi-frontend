@@ -101,6 +101,7 @@ export const ProductsScreen: React.FC = () => {
   const [getConfigAPI, getConfigAPIResponse] = useLazyGetConfigDetailsQuery();
   const [fetchProducts, productsResponse] = useGetProductsListMutation();
   const [productSearch, productSearchResponse] = useGetProductsListMutation();
+  const [editOpenedFromList, setEditOpenedFromList] = React.useState(false);
   const [downloadCatalogListAPI, downloadCatalogListAPIResponse] =
     useInitiateProductListDownloadMutation();
 
@@ -244,6 +245,16 @@ export const ProductsScreen: React.FC = () => {
     getConfigAPIResponse,
     getConfigAPIResponse,
   ]);
+
+  console.log(
+    'isLoading: ',
+    isLoading,
+    productsResponse?.isLoading,
+    productSearchResponse?.isLoading,
+    // productDetailsAPIResponse?.isLoading,
+    getConfigAPIResponse?.isFetching,
+    getConfigAPIResponse?.isLoading
+  );
 
   const onSelectPage = (pageSize: number) => {
     dispatch(updatePaginationKey(pageSize));
@@ -987,6 +998,7 @@ export const ProductsScreen: React.FC = () => {
       type: 'edit',
     });
     setSelectedId(selectedProductId);
+    setEditOpenedFromList(true);
     productDetailsAPI({
       workspaceId: selectedPrincipal.sellerId || workspaceId,
       body: {
@@ -1228,6 +1240,7 @@ export const ProductsScreen: React.FC = () => {
   };
 
   useEffect(() => {
+    console.log('config API is being called');
     getConfigAPI({
       workspaceId: workspaceId,
       module: ConfigModule.CATALOGUE,
@@ -1464,6 +1477,7 @@ export const ProductsScreen: React.FC = () => {
         showAddToCart={selectedTab !== 1}
         fetchProducts={getProducts}
         onOpenEditDrawer={() => {
+          setEditOpenedFromList(false);
           setIsOpenDeatilsDrawer(false);
           setIsOpenDrawer({ open: true, type: 'edit' });
         }}
@@ -1479,6 +1493,7 @@ export const ProductsScreen: React.FC = () => {
         }
         selectedId={selectedId}
         productDetailsResponseIsLoading={productDetailsAPIResponse?.isLoading}
+        editOpenedFromList={editOpenedFromList}
       />
       <DownloadProductsDrawer
         isOpen={isOpenDownloads}

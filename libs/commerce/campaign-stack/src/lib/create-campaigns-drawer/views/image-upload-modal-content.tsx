@@ -8,6 +8,7 @@ import {
 import { GetString } from '@zonofi/zo-components';
 import { TransformWrapper, TransformComponent } from 'react-zoom-pan-pinch';
 import React, { useContext, useRef, useState } from 'react';
+import './image-upload-modal-content.scss';
 
 interface fileData {
   uri: string;
@@ -22,7 +23,10 @@ interface ImageUploadModalContentProps {
   fileData: fileData;
   cancelUpload: () => void;
   setOpenUploadModal: (value: React.SetStateAction<boolean>) => void;
-  setUploadedFileDetails: React.Dispatch<React.SetStateAction<File | undefined>>
+  setUploadedFileDetails: React.Dispatch<
+    React.SetStateAction<File | undefined>
+  >;
+  base64Uri: string
 }
 
 export const ImageUploadModalContent: React.FC<
@@ -34,7 +38,8 @@ export const ImageUploadModalContent: React.FC<
   fileData,
   cancelUpload,
   setOpenUploadModal,
-  setUploadedFileDetails
+  setUploadedFileDetails,
+  base64Uri
 }) => {
   const { theme } = useContext(ThemeContext);
   const cropperRef = useRef<HTMLDivElement>(null);
@@ -50,6 +55,7 @@ export const ImageUploadModalContent: React.FC<
   const translateXRef = useRef(0);
   const cropperWidth = 369;
   const cropperHeight = (9 / 16) * cropperWidth;
+
 
   React.useEffect(() => {
     if (imgRef.current && cropperRef.current && fileUploaded) {
@@ -129,7 +135,6 @@ export const ImageUploadModalContent: React.FC<
     getDocumentAsync({})
       .then((result: any) => {
         const file = result?.output[0].file;
-
         setFileData({
           uri: result?.output[0].uri as string,
           type: result?.output[0].file.type,
@@ -144,7 +149,7 @@ export const ImageUploadModalContent: React.FC<
   };
 
   return (
-    <div className="uploaded-container">
+    <div>
       <div
         style={{
           ...globalStyles.displayFlex,
@@ -152,17 +157,18 @@ export const ImageUploadModalContent: React.FC<
           width: '100%',
         }}
       >
-        <GetString
-          text="Drag the image to adjust"
-          fontColor="rgb(71, 85, 105)"
-          fontStyle="semibold"
-          fontSize="16px"
-          style={{
-            alignSelf: 'center',
-            zIndex: 10,
-            cursor: 'default',
-          }}
-        />
+          <div
+            style={{
+              ...theme.fontConfig.semiBold,
+              color: 'rgb(71, 85, 105)',
+              ...globalStyles.font18,
+              alignSelf: 'center',
+              zIndex: 10,
+              cursor: 'default',
+            }}
+          >
+            Drag the image to adjust
+          </div>
         <div
           style={{
             ...globalStyles.displayFlex,
@@ -208,7 +214,7 @@ export const ImageUploadModalContent: React.FC<
             <>
               <TransformComponent>
                 <img
-                  src={fileData?.uri}
+                  src={base64Uri}
                   alt="Draggable Zoomable"
                   onMouseMove={handleMouseMove}
                   onMouseUp={handleMouseUp}
@@ -265,6 +271,8 @@ export const ImageUploadModalContent: React.FC<
             ...globalStyles.pB12,
             ...globalStyles.borderRd6,
             ...globalStyles.mR10,
+            ...globalStyles.displayFlex,
+            ...globalStyles.flexRowJcCenter,
             cursor: 'pointer',
           }}
           onClick={() => {
@@ -285,6 +293,8 @@ export const ImageUploadModalContent: React.FC<
             ...globalStyles.pT12,
             ...globalStyles.pB12,
             ...globalStyles.borderRd6,
+            ...globalStyles.displayFlex,
+            ...globalStyles.flexRowJcCenter,
             cursor: 'pointer',
             background: `linear-gradient(90deg, ${Object.values(
               theme.gradientButton
@@ -295,7 +305,12 @@ export const ImageUploadModalContent: React.FC<
             setOpenUploadModal(false);
           }}
         >
-          <GetString text="Save" fontStyle="bold" fontSize="16px" />
+          <GetString
+            text="Save"
+            fontStyle="bold"
+            fontSize="16px"
+            fontColor="#fff"
+          />
         </div>
       </div>
     </div>

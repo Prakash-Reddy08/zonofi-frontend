@@ -1,5 +1,5 @@
 import { View } from 'react-native';
-import { AuthStackNavProps } from '../../navigation';
+import { AuthStackNavProps } from '@zonofi/zono-app';
 import {
   AnimatedTextInput,
   AnimatedTextInputRef,
@@ -11,16 +11,14 @@ import {
   ZONOAPPROUTES,
   colors,
   globalStyles,
-  mobileNumberValidate,
-  valueRequired,
 } from '@zonofi/zono-app';
 import React from 'react';
-import _ from 'lodash';
 import {
   getUser,
   useAppSelector,
-  useUserSendOtpMutation,
+  useSendOTPMutation,
 } from '@zonofi/seller-rtk-store';
+import { mobileNumberValidate, valueRequired } from '@zonofi/common';
 
 const MASK_NUM = '9999999999';
 const MAX_LEN = 10;
@@ -32,17 +30,17 @@ export const CustomerMobileOnboardingScreen: React.FC<
     disabled: false,
   });
   const [isValid, setIsValid] = React.useState(false);
-  const userId = useAppSelector(getUser).id;
-  const [post, response] = useUserSendOtpMutation();
+  const userId = useAppSelector(getUser)?.id;
+  const [post, response] = useSendOTPMutation();
 
   const inputRef = React.useRef<AnimatedTextInputRef>();
 
   const onSubmit = () => {
-    const mobileNumber = inputRef.current.getTextValue();
+    const mobileNumber = inputRef.current?.getTextValue();
     post({
       authChannel: 'mobile',
       mobile: `091${mobileNumber}`,
-      userId: userId,
+      inviteId: userId,
     });
   };
 
@@ -53,9 +51,9 @@ export const CustomerMobileOnboardingScreen: React.FC<
           disabled: false,
           errorString: '',
         });
-        const mobileNumber = inputRef.current.getTextValue();
+        const mobileNumber = inputRef.current?.getTextValue();
         navigation.navigate(ZONOAPPROUTES.OTP_SCREEN, {
-          inputValue: mobileNumber,
+          inputValue: String(mobileNumber),
           isMobile: true,
           mfaStatus: false,
         });

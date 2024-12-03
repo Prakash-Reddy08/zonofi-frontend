@@ -4,13 +4,24 @@ import { ProductsList } from '../views/products';
 import { CustomersList } from '../views/customers';
 import { CampaignDataProps } from '../CreateCampaignsDrawer';
 import { CampaignMobilePreview } from '../views/mobile-preview';
+import { fileData } from '../hooks/useCreateCampaign';
 
 interface CampaignProps {
   currentStep: string;
   campaignData: CampaignDataProps;
   onChange: (key: string, val: any) => void;
   fileUploaded: boolean;
-  setFileUploaded: React.Dispatch<React.SetStateAction<boolean>>;
+  setFileData: React.Dispatch<React.SetStateAction<fileData>>;
+  fileData: fileData;
+  openUploadModal: boolean;
+  uploadedFileDetails?: File;
+  fileSize: {
+    size: number;
+    unit: string;
+  };
+  error: string;
+  openFileSelector: () => void;
+  cancelUpload: () => void;
 }
 
 export const Campaign: React.FC<CampaignProps> = ({
@@ -18,22 +29,38 @@ export const Campaign: React.FC<CampaignProps> = ({
   campaignData,
   onChange,
   fileUploaded,
-  setFileUploaded,
+  fileData,
+  uploadedFileDetails,
+  openUploadModal,
+  fileSize,
+  error,
+  openFileSelector,
+  cancelUpload,
 }) => {
   return (
     <div className="create-campaign-drawer-campaign-page">
       {currentStep === 'Details' && (
-        <div
-          style={{ display: 'flex', padding: 16, height: '100%' }}
-        >
-            <CampaignForm
-              campaignData={campaignData}
-              onChange={onChange}
-              fileUploaded={fileUploaded}
-              setFileUploaded={setFileUploaded}
-            />
+        <div style={{ display: 'flex',  height: '100%' }}>
+          <CampaignForm
+            campaignData={campaignData}
+            onChange={onChange}
+            fileUploaded={fileUploaded}
+            fileData={fileData}
+            openUploadModal={openUploadModal}
+            uploadedFileDetails={uploadedFileDetails}
+            fileSize={fileSize}
+            error={error}
+            cancelUpload={cancelUpload}
+            openFileSelector={openFileSelector}
+          />
 
-          <CampaignMobilePreview campaignData={campaignData} />
+          <CampaignMobilePreview
+            campaignData={campaignData}
+            fileData={fileData}
+            error={error}
+            fileUploaded={fileUploaded}
+            openUploadModal={openUploadModal}
+          />
         </div>
       )}
       {currentStep === 'Products' && (

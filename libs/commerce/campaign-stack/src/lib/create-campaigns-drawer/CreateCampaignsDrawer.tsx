@@ -27,6 +27,8 @@ interface CreateCampaignDrawerProps {
   onClose: () => void;
   actionType: CampaignActionType;
   setRecentAddedCustomerIds?: (ids: string[]) => void;
+  setRecentAddedProductIds?: (ids: string[]) => void;
+  setIsDetailsUpdated?: React.Dispatch<React.SetStateAction<boolean>>
 }
 export interface CampaignDataProps {
   campaignName: string;
@@ -50,6 +52,8 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
   onClose,
   actionType,
   setRecentAddedCustomerIds,
+  setRecentAddedProductIds,
+  setIsDetailsUpdated
 }) => {
   const {
     currentStep,
@@ -71,26 +75,28 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
     setFileData,
     uploadedFileDetails,
     setUploadedFileDetails,
+    openFileSelector,
     setCampaignData,
     campaignInitialState,
     updatedCampaignId,
     navigate,
+    error,
+    fileSize,
+    cancelUpload,
+    base64Uri,
   } = useCreateCampaign({
     onClose,
     actionType,
     open,
     setRecentAddedCustomerIds,
+    setRecentAddedProductIds,
+    setIsDetailsUpdated
   });
-
-  const cancelUpload = () => {
-    setUploadedFileDetails(undefined);
-    setFileUploaded(false);
-  };
 
   return (
     <>
       <DrawerWrapperNew
-        width="800px"
+        width="auto"
         open={open}
         onClose={() => setWarningModal(true)}
         variant="default"
@@ -113,16 +119,25 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
             status={campaignData.status}
           />
           <Campaign
-            currentStep={currentStep}
+            currentStep={currentStep ?? ''}
             campaignData={campaignData}
             onChange={onChange}
             fileUploaded={fileUploaded}
-            setFileUploaded={setFileUploaded}
+            fileData={fileData}
+            setFileData={setFileData}
+            openUploadModal={openUploadModal}
+            openFileSelector={openFileSelector}
+            uploadedFileDetails={uploadedFileDetails}
+            cancelUpload={cancelUpload}
+            fileSize={fileSize}
+            error={error}
           />
           <CampaignFooter
             campaignData={campaignData}
             actionType={actionType}
             currentStep={currentStep}
+            error={error}
+            fileData={fileData}
             onClick={() => {
               dispatch(updateSearchKey(''));
               dispatch(updateSearchActive(false));
@@ -140,7 +155,10 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
       </DrawerWrapperNew>
       <Modal
         open={openUploadModal}
-        onClickClose={() => setOpenUploadModal(false)}
+        onClickClose={() => {
+          cancelUpload();
+          setOpenUploadModal(false);
+        }}
         modalContent={
           <ImageUploadModalContent
             setFileUploaded={setFileUploaded}
@@ -150,6 +168,7 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
             cancelUpload={cancelUpload}
             setOpenUploadModal={setOpenUploadModal}
             setUploadedFileDetails={setUploadedFileDetails}
+            base64Uri={base64Uri}
           />
         }
         customModalStyle={{

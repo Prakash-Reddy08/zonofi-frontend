@@ -22,10 +22,11 @@ import { StyleSheet } from 'react-native';
 import { Divider } from 'react-native-paper';
 import { View } from 'react-native';
 import { useGetMediaActions } from '@zonofi/chats-native';
-
+import { dispatch, ErrorVariants, showToast } from '@zonofi/seller-rtk-store';
+import { v4 as uuidv4 } from 'uuid';
 interface Props {
   // image index in the array
-  imageId: number;
+  imageId: string;
   resetImageId: () => void;
 }
 
@@ -40,21 +41,41 @@ export const ImageActionModal = React.forwardRef<BottomSheetModal, Props>(
       handleContentLayout,
     } = useBottomSheetDynamicSnapPoints(snapPoints);
     const { images, setImages } = useAddProductContext();
-    const selectedImageUrl = images?.[imageId]?.path;
+    const selectedImgIndex = images.findIndex((img) => img?.id === imageId);
+    const selectedImageUrl = images?.[selectedImgIndex]?.path;
     const onClose = () => {
       ref?.current?.dismiss();
     };
 
     const onUploadPic = async (media: CropRectImage) => {
       onClose();
-      if (isFinite(imageId)) {
+      if (imageId) {
         const tempImages = [...images];
-        tempImages[imageId] = {
-          type: media?.mime,
-          path: media?.path,
-        };
-        setImages(tempImages);
+        const imageIndex = images?.findIndex((img) => img?.id === imageId);
+        if (tempImages?.[imageIndex]) {
+          if (tempImages[imageIndex]?.isNew) {
+            tempImages[imageIndex].path = media?.path;
+            tempImages[imageIndex].type = media?.mime;
+          } else {
+            tempImages[imageIndex].isArchive = true;
+            tempImages.splice(imageIndex, 0, {
+              id: uuidv4(),
+              path: media?.path,
+              isNew: true,
+              type: media?.mime,
+            });
+          }
+          setImages(tempImages);
+        }
         resetImageId();
+        dispatch(
+          showToast({
+            canDisplay: true,
+            type: ErrorVariants.SUCCESS,
+            message: Strings.IMAGE_X_SUCCESS.replace('X', 'replaced'),
+            responseStatus: 'success',
+          })
+        );
       }
     };
 
@@ -66,9 +87,9 @@ export const ImageActionModal = React.forwardRef<BottomSheetModal, Props>(
 
     const onUpdateImageAsMain = () => {
       onClose();
-      if (isFinite(imageId)) {
-        const currentImage = images[imageId];
-        const filterImages = images.filter((_, index) => index !== imageId);
+      if (imageId) {
+        const currentImage = images.find((img) => img?.id === imageId)!;
+        const filterImages = images.filter((img) => img?.id !== imageId);
         setImages([currentImage, ...filterImages]);
         resetImageId();
       }
@@ -76,26 +97,43 @@ export const ImageActionModal = React.forwardRef<BottomSheetModal, Props>(
 
     const onDeleteImage = () => {
       onClose();
-      if (isFinite(imageId)) {
-        const filterImage = images.filter((_, index) => index !== imageId);
-        setImages([...filterImage]);
+      if (imageId) {
+        const tempImgs = [...images];
+        const imageIndex = tempImgs.findIndex((img) => img?.id === imageId);
+        if (tempImgs?.[imageIndex]?.isNew) {
+          setImages(tempImgs.filter((img) => img?.id !== imageId));
+        } else {
+          tempImgs[imageIndex] = {
+            ...(tempImgs?.[imageIndex] || {}),
+            isArchive: true,
+          };
+          setImages(tempImgs);
+        }
         resetImageId();
+        dispatch(
+          showToast({
+            canDisplay: true,
+            type: ErrorVariants.DANGER,
+            message: Strings.IMAGE_X_SUCCESS.replace('X', 'deleted'),
+            responseStatus: 'success',
+          })
+        );
       }
     };
 
     const actions = [
       {
-        name: 'Replace',
+        name: Strings.REPLACE_WITH,
         icon: <SVGS.ReplaceM />,
         onPress: onGalleryOpen,
       },
       {
-        name: 'Make as Main image',
+        name: Strings.MAKE_AS_MAIN_IMG,
         icon: <SVGS.Right />,
         onPress: onUpdateImageAsMain,
       },
       {
-        name: 'Delete',
+        name: Strings.DELETE,
         icon: <SVGS.DeleteM />,
         onPress: onDeleteImage,
         color: colors['lightTheme'].red70Opacity,

@@ -366,6 +366,8 @@ interface TeamMember {
 export interface RecentOrdersReportRequest {
   sellerWorkspaceId: string;
   cfaId?: string;
+  startDate?: string;
+  endDate?: string;
 }
 
 export interface RecentInvoicesReportRequest {
@@ -388,6 +390,7 @@ export interface RecentOrdersReportResponse {
   totalvalue: string;
   sellerworkspaceid: string;
   status: OrderStatusEnum;
+  customerFirmName:string;
 }
 
 export interface RecentInvoicesReportResponse {

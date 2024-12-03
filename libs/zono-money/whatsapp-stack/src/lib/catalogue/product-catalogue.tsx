@@ -133,7 +133,7 @@ export const ProductCatalogue: React.FC<ProductCatalogueProps> = ({
                     className={`${btnDisabled && ' qtn_btn_disabled '} qtn_btn`}
                   >
                     <img
-                      src={SVGS.MinusIconWhite}
+                      src={SVGS.MinusPrimaryCyan}
                       onClick={() => onDecrement(item?.lineInOrder)}
                     />
                     {item?.updatingQty ? (
@@ -172,7 +172,7 @@ export const ProductCatalogue: React.FC<ProductCatalogueProps> = ({
                       />
                     )}
                     <img
-                      src={SVGS.PlusIconWhite}
+                      src={SVGS.PlusPrimaryCyan}
                       onClick={() => onIncrement(item?.lineInOrder)}
                     />
                   </Button>

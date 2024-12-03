@@ -44,19 +44,13 @@ import {
   clearAppliedFiltersByScreen,
 } from '@zonofi/seller-rtk-store';
 import { Picker } from '@react-native-picker/picker';
-import {
-  CustomSvg,
-  Environment,
-  ThemeContext,
-  colors,
-  textInputValidate,
-} from '@zonofi/shared';
+import { CustomSvg, Environment, ThemeContext, colors } from '@zonofi/shared';
 import { SmartFilterAccordion } from '../smart-filter-accordian/smart-filter-accordian';
 import { Button } from '../button/button';
 import { SmartFilterSearchBar } from '../smart-filter-search-bar/smart-filter-search-bar';
 import { SmartFilterCheckListItem } from '../smart-filter-check-list-item/smart-filter-check-list-item';
 import { Z_SVGS } from '../assets';
-import { getConfigValue } from '@zonofi/common';
+import { getConfigValue, textInputValidate } from '@zonofi/common';
 import { useNavigate } from 'react-router-dom';
 
 interface SmartFilterProps {

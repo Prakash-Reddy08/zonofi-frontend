@@ -10,6 +10,8 @@ import {
   useCreateCampaignMutation,
   getWorkspaceId,
   usePublishCampaignMutation,
+  clearAppliedFilter,
+  updateCalendarInputItem,
 } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS } from '@zonofi/shared';
 import _ from 'lodash';
@@ -34,12 +36,16 @@ export const useCampaignDetail = ({
   const [actionType, setActionType] = useState<CampaignActionType>(
     CampaignActionType.CREATE_CAMPAIGN
   );
+  const [isDetailsUpdated, setIsDetailsUpdated] = useState(false);
   const [selectedTab, setSelectedTab] = useState('Customers');
   const [recentAddedCustomerIds, setRecentAddedCustomerIds] = useState<
     string[]
   >([]);
-  const [createCampaign, createCampaignResponse] = useCreateCampaignMutation();
+  const [recentAddedProductIds, setRecentAddedProductIds] = useState<string[]>(
+    []
+  );
   const [successModal, setSuccessModal] = useState(false);
+  const [selectedVarient, setSelectedVarient] = useState('');
   const [warningModal, setWarningModal] = useState({
     open: false,
     heading: '',
@@ -79,65 +85,47 @@ export const useCampaignDetail = ({
   };
 
   useEffect(() => {
-    if (createCampaignResponse?.isSuccess || removalSuccess) {
-      setRecentAddedCustomerIds([]);
+    if (publishCampaignResponse?.isSuccess) {
+      if (selectedVarient === 'customer') {
+        setRecentAddedCustomerIds([]);
+      } else if (selectedVarient === 'product') {
+        setRecentAddedProductIds([]);
+      } else if (selectedVarient === 'details') {
+        setIsDetailsUpdated(false);
+      }
       setSuccessModal(true);
       getCampaignDetails();
     }
-  }, [createCampaignResponse, openCampaignDrawer, removalSuccess]);
-
-  useEffect(() => {
-    if (publishCampaignResponse?.isSuccess) {
-      setSuccessModal(true);
-    }
-  }, [publishCampaignResponse]);
+  }, [publishCampaignResponse, removalSuccess]);
 
   useEffect(() => {
     getCampaignDetails();
+    dispatch(clearAppliedFilter());
+    dispatch(
+      updateCalendarInputItem({
+        value: '',
+        key: '',
+      })
+    );
   }, []);
 
   const campaignId = params?.get('id') || '';
 
   const onClickPublish = async (
-    publishedNow: boolean,
-    customerIds?: string[]
+    sendAll: boolean,
+    customerIds?: string[],
+    varient?: string
   ) => {
-    if (customerIds && !_.isEmpty(customerIds)) {
-      const formData = new FormData();
-      const campaignData = getCampaignDetailsResponse?.data?.data;
-      //@ts-ignore
-      formData.append('sendNow', publishedNow);
-      formData.append('name', campaignData?.campaignName ?? '');
-      formData.append('description', campaignData?.description ?? '');
-
-      if (campaignData?.type) {
-        formData.append('type', campaignData?.type ?? '');
-      }
-      if (campaignData?.productView) {
-        formData.append('imagePreview', campaignData?.productView ?? '');
-      }
-
-      customerIds?.forEach((id) => {
-        formData.append('customerIds[]', id);
-      });
-
-      formData.append('id', campaignId);
-
-      await createCampaign({
-        workspaceId: workspace.id,
-        sellerWorkspaceId: workspace.id,
-        body: formData,
-      });
-    } else {
-      publishCampaign({
-        workspaceId,
-        sellerWorkspaceId: workspaceId,
-        body: {
-          campaignId,
-          sendAll: true,
-        },
-      });
-    }
+    publishCampaign({
+      workspaceId,
+      sellerWorkspaceId: workspaceId,
+      body: {
+        campaignId,
+        ...(customerIds && !_.isEmpty(customerIds) ? { customerIds } : {}),
+        ...(sendAll ? { sendAll: true } : {}),
+      },
+    });
+    varient && setSelectedVarient(varient);
   };
 
   const campaignDetails = {
@@ -161,6 +149,8 @@ export const useCampaignDetail = ({
     tabs,
     recentAddedCustomerIds,
     setRecentAddedCustomerIds,
+    recentAddedProductIds,
+    setRecentAddedProductIds,
     onClickPublish,
     successModal,
     setSuccessModal,
@@ -168,5 +158,7 @@ export const useCampaignDetail = ({
     setWarningModal,
     campaignId,
     getCampaignDetails,
+    setIsDetailsUpdated,
+    isDetailsUpdated,
   };
 };

@@ -23,7 +23,7 @@ import {
   ProductVariants,
 } from '@zonofi/seller-rtk-store';
 import { isEmpty } from 'lodash';
-import { ProductTitleWithImageCommon } from '@zonofi/commerce-common';
+import { ProductTitleWithImageCommon, ProductTitleWithImage } from '@zonofi/commerce-common';
 import { GetString } from '@zonofi/zo-components';
 import Icon from 'react-native-easy-icon';
 
@@ -45,124 +45,8 @@ export const ProductsList: React.FC<ProductsListProps> = ({
     setPageSize,
     selectedCategoryId,
     setSelectedCategoryId,
-  } = useProductsList({ campaignData, onChange });
+  } = useProductsList({ campaignData, onChange, assignedProductIds });
 
-  const renderItems = (
-    itemsList: CategoryFilterItem[],
-    item: ProductVariants,
-    key: string,
-    truncate: number,
-    maxLimit: number
-  ) => {
-    let limit = maxLimit;
-    if (item?.id === selectedCategoryId) {
-      limit = itemsList?.length;
-    }
-    return (
-      <div>
-        {itemsList?.length > 0 ? (
-          <div
-            style={{
-              flexDirection: 'row',
-              alignItems: 'flex-start',
-            }}
-          >
-            {itemsList && (
-              <div
-                style={{
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  width: 200,
-                }}
-              >
-                <div
-                  style={{
-                    alignItems: 'center',
-                    flexDirection: 'row',
-                    width: 'auto',
-                  }}
-                >
-                  <div
-                    style={{
-                      flexDirection: 'row',
-                      height: 'auto',
-                      flexWrap: 'wrap',
-                      width: 'auto',
-                      maxWidth: 200,
-                    }}
-                  >
-                    {itemsList
-                      ?.slice(0, limit)
-                      .map(
-                        (item: any) =>
-                          item &&
-                          getTagItem(
-                            item[key],
-                            truncate,
-                            false,
-                            false,
-                            () => null
-                          )
-                      )}
-                  </div>
-                  {itemsList?.length > maxLimit && (
-                    <div
-                      onClick={() => {
-                        setSelectedCategoryId(
-                          selectedCategoryId === item?.id ? 0 : item?.id
-                        );
-                      }}
-                      style={{
-                        minWidth: 25,
-                        justifyContent: 'center',
-                        alignItems: 'center',
-                      }}
-                    >
-                      {selectedCategoryId === item?.id ? (
-                        <Icon
-                          type={'antdesign'}
-                          name={'caretup'}
-                          size={14}
-                          color={'#A7C7EC'}
-                          style={{ marginLeft: -15, zIndex: 58597 }}
-                        />
-                      ) : (
-                        <div
-                          style={{
-                            borderColor: 'transparent',
-                            borderStyle: 'solid',
-                            borderWidth: 1,
-                            borderRadius: 4,
-                            backgroundColor: '#4481B41A',
-                            width: 'max-content',
-                          }}
-                        >
-                          <GetString
-                            text={`+ ${itemsList?.length - maxLimit}`}
-                            fontStyle="regular"
-                            fontSize="13px"
-                            fontColor="#8C8C8C"
-                          />
-                        </div>
-                      )}
-                    </div>
-                  )}
-                </div>
-              </div>
-            )}
-          </div>
-        ) : (
-          <GetString
-            text={'-'}
-            fontStyle="regular"
-            fontSize="16px"
-            fontColor="#8C8C8C"
-          />
-        )}
-      </div>
-    );
-  };
 
 
   const getProductData = () => {
@@ -170,15 +54,19 @@ export const ProductsList: React.FC<ProductsListProps> = ({
       return productsResponse.data.products.map((item) => ({
         sku: {
           title: (
-            <ProductTitleWithImageCommon
-              product={{
-                name: item.productVariants[0].name,
-                sku: item.parentSku,
-                categories: [],
-                redirectUrl: item.productVariants[0]?.assets[0]?.redirectUrl,
-              }}
-              onClick={() => {}}
-            />
+            <ProductTitleWithImage
+            product={item.productVariants[0]}
+            onClick={() => {}}
+          />
+            // <ProductTitleWithImageCommon
+            //   product={{
+            //     name: item.productVariants[0].name,
+            //     sku: item.parentSku,
+            //     categories: [],
+            //     redirectUrl: item.productVariants[0]?.assets[0]?.redirectUrl,
+            //   }}
+            //   onClick={() => {}}
+            // />
           ),
           // <GetString text={item.parentSku} fontColor="#32A7E8" />,
           image: (
@@ -230,9 +118,14 @@ export const ProductsList: React.FC<ProductsListProps> = ({
           ),
         },
         productTitle: [
-          item?.productVariants?.[0]?.name
-            ?  <TexWithTruncate  title={item?.productVariants?.[0]?.name} truncateValue={20} /> 
-            : '-',
+          item?.productVariants?.[0]?.name ? (
+            <TexWithTruncate
+              title={item?.productVariants?.[0]?.name}
+              truncateValue={25}
+            />
+          ) : (
+            '-'
+          ),
           item?.productVariants?.[0]?.promotions &&
           !isEmpty(item?.productVariants?.[0]?.promotions) ? (
             <div style={{}}>
@@ -258,25 +151,6 @@ export const ProductsList: React.FC<ProductsListProps> = ({
             </div>
           ) : null,
         ],
-        categories:
-          (
-            <div
-            style={{
-              maxWidth: 200,
-              flexDirection: 'row',
-              justifyContent: 'flex-start',
-              alignItems: 'center',
-            }}
-          >
-            {renderItems(
-              item?.productVariants?.[0]?.categories ?? [],
-              item.productVariants?.[0],
-              'categoryName',
-              20,
-              2
-            )}
-          </div>
-          ),
         price: getFormattedAmount(Number(item.productVariants[0]?.PTR) / 100),
       }));
     }

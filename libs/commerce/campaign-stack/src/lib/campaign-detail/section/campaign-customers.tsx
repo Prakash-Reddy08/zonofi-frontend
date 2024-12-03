@@ -17,6 +17,7 @@ import {
   CustomListInputItems,
   CustomFilterTypes,
 } from '@zonofi/seller-design-system';
+import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 
 interface CampaignCustomersProps {
   setSelectedTab: React.Dispatch<React.SetStateAction<string>>;
@@ -114,11 +115,23 @@ export const CampaignCustomers: React.FC<CampaignCustomersProps> = ({
     );
   };
 
+  const isUserPermittedToEditCampaign = useGetIsUserPermitted([
+    'campaign_write',
+  ]);
   return (
     <div className="customer-products-list">
       <CustomHeader
         left={['heading']}
-        right={['search', 'other', 'add', 'break', 'pagination']}
+        right={[
+          'search',
+          'other',
+          //@ts-ignore
+          ...(isUserPermittedToEditCampaign ? ['add'] : []),
+          //@ts-ignore
+          'break',
+          //@ts-ignore
+          'pagination',
+        ]}
         customHeading={customHeading()}
         customHeight={60}
         pagination={{
@@ -161,7 +174,7 @@ export const CampaignCustomers: React.FC<CampaignCustomersProps> = ({
       />
       <AppliedSmartFilterView />
       {isLoading || isRefreshing ? (
-        <div style={{width: '100%', display: 'flex' }}>
+        <div style={{ width: '100%', display: 'flex' }}>
           <TableSkeleton columnCount={7} />
         </div>
       ) : customerIds?.length === 0 || isError ? (

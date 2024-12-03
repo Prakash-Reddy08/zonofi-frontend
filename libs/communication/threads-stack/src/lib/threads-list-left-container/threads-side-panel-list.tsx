@@ -15,7 +15,7 @@ import {
   getClosedIssueThreads,
 } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
-import { useGetAllChannelsMetaData } from '@zonofi/chats-common';
+import { sortThreads, useGetAllChannelsMetaData } from '@zonofi/chats-common';
 import { isEmpty, isUndefined } from 'lodash';
 import { useVirtualizer } from '@tanstack/react-virtual';
 
@@ -35,43 +35,37 @@ export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
   )?.principalWorkspaceId;
 
   useGetAllChannelsMetaData([sellerWorkspaceId || workspaceId || '']);
-  const customerThreads = Object.values(getCustomerThreads(store.getState()));
-  const issueThreads = Object.values(getIssueThreads(store.getState()));
-  const groupThreads = Object.values(getGroupThreads(store.getState()));
-  const closedIssues = Object.values(getClosedIssueThreads(store.getState()));
+  const customerThreads = Object.values(useAppSelector(getCustomerThreads));
+  const issueThreads = Object.values(useAppSelector(getIssueThreads));
+  const groupThreads = Object.values(useAppSelector(getGroupThreads));
+  const closedIssues = Object.values(useAppSelector(getClosedIssueThreads));
   const threadTabNavigationValue = useAppSelector(getThreadTabNavigationValue);
 
-  const threadDataMap: Partial<Record<ChannelTypeEnum, ChannelDetails[]>> =
-    useMemo(
-      () => ({
-        [ChannelTypeEnum.CUSTOMERTHREAD]: customerThreads,
-        [ChannelTypeEnum.GROUPTHREAD]: groupThreads,
-        [ChannelTypeEnum.ISSUETHREAD]: issueThreads,
-      }),
-      [customerThreads, groupThreads, issueThreads]
-    );
+  const threadsData: ChannelDetails[] = useMemo(() => {
+    const dataMap: Partial<Record<ChannelTypeEnum, ChannelDetails[]>> = {
+      [ChannelTypeEnum.CUSTOMERTHREAD]: customerThreads,
+      [ChannelTypeEnum.GROUPTHREAD]: groupThreads,
+      [ChannelTypeEnum.ISSUETHREAD]: issueThreads,
+    };
+    return sortThreads(dataMap?.[threadTabNavigationValue] || []);
+  }, [customerThreads, groupThreads, issueThreads, threadTabNavigationValue]);
 
   const dataToDisplay = useMemo(() => {
-    let threadData = threadDataMap?.[threadTabNavigationValue] || [];
     if (isArchivedShow) {
-      threadData = closedIssues;
+      return sortThreads(closedIssues);
     }
     if (appliedFilters?.filteredChannels?.length !== 0) {
-      threadData = threadData?.filter((i) =>
+      const filteredThreads = threadsData?.filter((i) =>
         appliedFilters?.filteredChannels?.includes(i?.id)
       );
+      return sortThreads(filteredThreads);
     }
-    return threadData.sort(
-      (a, b) =>
-        Number(b.latestMessageTimeToken || '0') -
-        Number(a.latestMessageTimeToken || '0')
-    );
+    return sortThreads(threadsData);
   }, [
     isArchivedShow,
-    threadDataMap,
-    threadTabNavigationValue,
-    closedIssues,
     appliedFilters?.filteredChannels,
+    threadsData,
+    closedIssues,
   ]);
 
   const rowVirtualizer = useVirtualizer({

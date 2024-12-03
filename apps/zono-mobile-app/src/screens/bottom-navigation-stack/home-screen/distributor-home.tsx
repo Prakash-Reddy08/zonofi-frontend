@@ -3,12 +3,14 @@ import {
   AsyncStorageKeys,
   CampaignCarouselWidget,
   colors,
+  CreateCampaignCard,
   globalStyles,
   NewProductsWidget,
   storeDataInAsyncStorage,
   Strings,
   Text,
   UpgradeToProCard,
+  ZONOAPPROUTES,
 } from '@zonofi/zono-app';
 import {
   dispatch,
@@ -21,6 +23,7 @@ import {
   updateCampaigns,
   CumulativeCampaignDetails,
 } from '@zonofi/seller-rtk-store';
+import { useNavigation } from '@react-navigation/native';
 
 export const DistributorHome: React.FC = () => {
   const workspace = getWorkspace(store.getState());
@@ -30,6 +33,7 @@ export const DistributorHome: React.FC = () => {
   const [fetchCampaigns, campaignsRes] = useLazyGetCumulativeCampaignsQuery();
   const [fetchAllProducts, allProductsRes] = useGetAllProductsMutation();
   const campaigns = useAppSelector(getCampaigns);
+  const navigation = useNavigation();
 
   const isShowCampaign = React.useMemo(
     () =>
@@ -96,8 +100,16 @@ export const DistributorHome: React.FC = () => {
     });
   }, []);
 
+  const onCreateCampaignPress = () => {
+    //@ts-ignore
+    navigation.navigate(ZONOAPPROUTES.BUYER_TO_SELLER_STACK, {
+      screen: ZONOAPPROUTES.BEGIN_CAMPAIGN__SCREEN,
+    });
+  };
+
   return (
     <React.Fragment>
+      {/* <CreateCampaignCard onCreateCampaignPress={onCreateCampaignPress} /> */}
       <CampaignCarouselWidget
         isLoading={campaignsRes.isError || campaignsRes.isFetching}
         isShowCampaign={isShowCampaign}
@@ -110,10 +122,8 @@ export const DistributorHome: React.FC = () => {
             globalStyles.ttHovesBold10,
             globalStyles.lineHeight18,
             globalStyles.letterSpaceOneAndtwoTenth,
-            globalStyles.mB14,
-            {
-              color: colors['lightTheme'].primaryTextBlack,
-            },
+            // globalStyles.mB14,
+            { color: colors['lightTheme'].primaryTextBlack },
           ]}
         >
           {Strings.NEW_PRODUCTS_LAUNCH}

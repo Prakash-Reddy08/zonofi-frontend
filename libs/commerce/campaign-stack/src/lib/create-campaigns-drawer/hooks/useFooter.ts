@@ -1,21 +1,30 @@
 import { useState } from 'react';
 import { CampaignDataProps } from '../CreateCampaignsDrawer';
 import { isEmpty, isUndefined } from 'lodash';
-import { isOpenDrawerProps } from '@zonofi/seller-rtk-store';
+import {
+  CampaignActionType,
+  isOpenDrawerProps,
+} from '@zonofi/seller-rtk-store';
+import { fileData } from './useCreateCampaign';
+import _ from 'lodash';
 
 interface FooterProps {
   campaignData: CampaignDataProps;
   currentStep: string;
+  fileData: fileData;
+  error: string;
+  actionType: CampaignActionType;
 }
 
 export const useFooter = (props: FooterProps) => {
-  const { campaignData, currentStep } = props;
+  const { campaignData, currentStep, fileData, error, actionType } = props;
   const {
     campaignName,
     campaignDescription,
     fileError,
     customersIds,
     productsIds,
+    productView,
     uploadFile,
   } = campaignData;
   const [openAddProductDrawer, setOpenAddProductDrawer] =
@@ -33,10 +42,11 @@ export const useFooter = (props: FooterProps) => {
     switch (currentStep) {
       case 'Details':
         return (
-          !fileError &&
-          !isUndefined(uploadFile) &&
-          (campaignName &&
-          campaignDescription)
+          _.isEmpty(error) &&
+          ((!_.isEmpty(fileData?.uri) && productView === 'LIST') ||
+            productView === 'GALLERY') &&
+          campaignName &&
+          campaignDescription
         );
       case 'Products':
         return !isEmpty(productsIds);
@@ -45,11 +55,20 @@ export const useFooter = (props: FooterProps) => {
     }
   };
 
+  const isSaveDisabled =
+    actionType === CampaignActionType.CAMPAIGN_EDIT
+      ? _.isEmpty(campaignData?.campaignName) ||
+        _.isEmpty(campaignData?.campaignDescription) ||
+        ((_.isEmpty(fileData?.uri) && _.isEmpty(campaignData.imageUri)) &&
+          campaignData.productView === 'LIST')
+      : false;
+
   return {
     openAddProductDrawer,
     openAddCustomerDrawer,
     setOpenCustomerDrawer,
     setOpenAddProductDrawer,
     getPrimaryButtonStatus,
+    isSaveDisabled,
   };
 };

@@ -16,7 +16,7 @@ import {
 import React from 'react';
 import Animated, { SlideInRight, SlideOutLeft } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ThreadsStackNavProps } from '../../navigation';
+import { ThreadsStackNavProps } from '@zonofi/zono-app';
 
 export const ThreadSearchScreen: React.FC<
   ThreadsStackNavProps<'ThreadSearchScreen'>

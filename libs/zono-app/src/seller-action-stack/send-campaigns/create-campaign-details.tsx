@@ -2,20 +2,18 @@ import React, { useEffect, useState } from 'react';
 import {
   View,
   TextInput,
-  TouchableOpacity,
   NativeSyntheticEvent,
   TextInputContentSizeChangeEventData,
 } from 'react-native';
-import { colors, globalStyles } from '../../styles';
-import { Divider } from 'react-native-paper';
-import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
-import { Text } from '../../common';
-import { SVGS } from '../../assets';
+import { Text, UploadFileView } from '../../common';
 import { MediaFile } from '../../types';
-import { isEmpty, isUndefined } from 'lodash';
+import { isEmpty, isNull } from 'lodash';
+import { Divider } from 'react-native-paper';
 import { DocumentView } from '../upload-invoice';
-import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
+import { colors, globalStyles } from '../../styles';
 import LinearGradient from 'react-native-linear-gradient';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
+import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 
 interface CreateCampaignDetailsProps {
   userName: string;
@@ -151,7 +149,7 @@ export const CreateCampaignDetails: React.FC<CreateCampaignDetailsProps> = ({
         ]}
       >
         <View style={[globalStyles.p16]}>
-          {!isUndefined(mediafile) && !isEmpty(mediafile) ? (
+          {!isNull(mediafile) && !isEmpty(mediafile) ? (
             <View>
               <DocumentView
                 item={mediafile}
@@ -171,35 +169,11 @@ export const CreateCampaignDetails: React.FC<CreateCampaignDetailsProps> = ({
               shimmerStyle={[globalStyles.mR6, globalStyles.borderRd12]}
             />
           ) : (
-            <TouchableOpacity
-              activeOpacity={0.7}
-              onPress={onUploadImage}
-              style={[
-                globalStyles.pH12,
-                globalStyles.pV60,
-                globalStyles.borderRd12,
-                globalStyles.borderWidth1plus,
-                globalStyles.alCentJcCenter,
-                {
-                  borderStyle: 'dashed',
-                  borderColor: colors['lightTheme'].lightAzure,
-                  backgroundColor: colors['lightTheme'].cerulean,
-                },
-              ]}
-            >
-              <SVGS.UploadImage />
-              <Text
-                style={[
-                  globalStyles.ttHovesMedium14,
-                  globalStyles.mT10,
-                  { color: colors['lightTheme'].blueRibbon },
-                ]}
-              >
-                {Strings.UPLOAD_IMAGE}
-              </Text>
-            </TouchableOpacity>
+            <UploadFileView
+              onUploadFilePress={onUploadImage}
+              title={Strings.UPLOAD_IMAGE}
+            />
           )}
-
           <View style={[globalStyles.mT24]}>
             <Text
               style={[
@@ -208,18 +182,22 @@ export const CreateCampaignDetails: React.FC<CreateCampaignDetailsProps> = ({
                 { color: colors['lightTheme'].secondaryBlack },
               ]}
             >
-              {userName ?? ''}
+              {userName || '-'}
             </Text>
 
             {inputFields.map((input) =>
               showLoader ? (
                 <ShimmerView
-                  height={ACTUAL_HEIGHT * 0.03}
+                  height={
+                    input.key === 'description'
+                      ? ACTUAL_HEIGHT * 0.06
+                      : ACTUAL_HEIGHT * 0.025
+                  }
                   width={ACTUAL_WIDTH * 0.84}
                   visible={false}
                   shimmerStyle={[
                     globalStyles.mR6,
-                    globalStyles.borderRd12,
+                    globalStyles.borderRd6,
                     globalStyles.mT10,
                   ]}
                 />

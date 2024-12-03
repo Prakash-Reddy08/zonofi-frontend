@@ -5,6 +5,7 @@ import moment from 'moment-timezone';
 import {
   TrackEventType,
   dispatch,
+  getIsAuthenticated,
   getIsSessionStarted,
   getLogInTracked,
   getUserData,
@@ -24,7 +25,6 @@ function Routes() {
   const userId = useAppSelector(getUserData)?.id;
 
   const navigatorRef = React.useRef();
-  // const Navigator = React.lazy(() => import('../navigator/app-navigator'));
 
   useReduxDevToolsExtension(navigatorRef);
 
@@ -38,7 +38,7 @@ function Routes() {
     }
   }, [workspaceData?.id]);
 
-  const [trackEventAPI, trackEventAPIResponse] = useTrackEventMutation();
+  const [trackEventAPI] = useTrackEventMutation();
 
   useEffect(() => {
     const handleBeforeUnload = async (event) => {
@@ -62,19 +62,22 @@ function Routes() {
 
   const loginTracked = useAppSelector(getLogInTracked);
   const isSessionStarted = useAppSelector(getIsSessionStarted);
+  const isAuthenticated = useAppSelector(getIsAuthenticated);
 
   React.useEffect(() => {
-    if (!loginTracked && !isSessionStarted) {
+    if (isAuthenticated && !loginTracked && !isSessionStarted) {
       trackEventAPI({ eventType: TrackEventType.SESSION_START });
       dispatch(updateIsSessionStarted(true));
     }
-  }, []);
+  }, [isAuthenticated, isSessionStarted, loginTracked]);
 
   const pubnub = new PubNub({
     publishKey: getConfigValue('PUBNUB_PUBLISH_KEY'),
     subscribeKey: getConfigValue('PUBNUB_SUBSCRIBE_KEY'),
     secretKey: getConfigValue('PUBNUB_SECRET_KEY'),
     userId: userId || PubNub.generateUUID(),
+    autoNetworkDetection: true, // enable for non-browser environment automatic reconnection
+    restore: true, // enable catchup on missed messages
   });
 
   return (

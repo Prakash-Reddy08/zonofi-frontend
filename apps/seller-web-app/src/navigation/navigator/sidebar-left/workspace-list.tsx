@@ -34,10 +34,12 @@ import { Z_SVGS } from '@zonofi/seller-design-system';
 import './side-bar.scss';
 import { Popover } from '@mui/material';
 import { tooltipClasses } from '@mui/material/Tooltip';
+import { usePubNub } from 'pubnub-react';
 
 export const WorkspaceList: React.FC<{ onOpenFeed: () => void }> = ({
   onOpenFeed,
 }) => {
+  const pubnub = usePubNub();
   const navigate = useNavigate();
   const { theme } = useContext(ThemeContext);
   const user = useAppSelector(getUserData);
@@ -123,15 +125,14 @@ export const WorkspaceList: React.FC<{ onOpenFeed: () => void }> = ({
   const onLogoutClick = () => {
     if (!isLoggedInOnBehalf) {
       logout();
-
       dispatch(logOut());
-
       navigate('/login');
     } else {
       dispatch(clearWorkspaceData());
       dispatch(switchUserDataToSupperUserData());
       navigate(SUPPORT_USER_ROUTES.CUSTOMERS_LIST);
     }
+    pubnub.unsubscribeAll();
   };
 
   const onProfileClick = () => {

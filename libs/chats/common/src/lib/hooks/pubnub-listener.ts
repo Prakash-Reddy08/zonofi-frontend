@@ -24,7 +24,7 @@ import {
 import { cloneDeep, isString, set as setDeep } from 'lodash';
 import { BaseObjectsEvent, MessageActionEvent } from 'pubnub';
 import { usePubNub } from 'pubnub-react';
-import { useCallback, useEffect, useRef, useMemo } from 'react';
+import { useCallback, useEffect, useMemo } from 'react';
 import {
   formatChannelMetaData,
   getPresignedUrl,
@@ -33,9 +33,6 @@ import {
 import { useSetMessageStatus } from './set-message-status';
 import { ChannelMetaData } from '../types';
 
-const BATCH_SIZE = 5;
-const DEBOUNCE_DELAY = 300;
-
 export const usePubnubListener = () => {
   const pubnub = usePubNub();
   const allChannels = getAllChannelsAndThreads(store.getState());
@@ -43,9 +40,6 @@ export const usePubnubListener = () => {
   const loggedInUserType = useGetLoggedInUserType();
   const currentChannel = useAppSelector(getCurrentChannelId);
   const { setMessageDelivered } = useSetMessageStatus();
-
-  const batchQueueRef = useRef<MessageEnvelope[]>([]);
-  const debounceTimerRef = useRef<NodeJS.Timeout>();
 
   // Memoized channel type determination
   const getChannelType = useCallback(
@@ -86,23 +80,17 @@ export const usePubnubListener = () => {
   );
 
   // Batch process messages
-  const processBatchQueue = useCallback(async () => {
-    if (batchQueueRef.current.length === 0) return;
-
-    const messages = [...batchQueueRef.current];
-    batchQueueRef.current = [];
-
-    try {
-      await Promise.all(
-        messages.map(async (envelope) => {
-          dispatch(upsertMessage(envelope));
-          setMessageDelivered(envelope);
-        })
-      );
-    } catch (error) {
-      console.error('Error processing message batch:', error);
-    }
-  }, [setMessageDelivered]);
+  const processMessage = useCallback(
+    (envelope: MessageEnvelope) => {
+      try {
+        dispatch(upsertMessage(envelope));
+        setMessageDelivered(envelope);
+      } catch (error) {
+        console.error('Error processing message batch:', error);
+      }
+    },
+    [setMessageDelivered]
+  );
 
   // Handle PubNub messages
   const handleMessage = useCallback(
@@ -167,18 +155,7 @@ export const usePubnubListener = () => {
         message.text = isString(message.text) ? message.text : '';
         envelope.message = message;
 
-        // Add to batch queue
-        batchQueueRef.current.push(envelope as MessageEnvelope);
-
-        if (batchQueueRef.current.length >= BATCH_SIZE) {
-          await processBatchQueue();
-        } else if (debounceTimerRef.current) {
-          clearTimeout(debounceTimerRef.current);
-          debounceTimerRef.current = setTimeout(
-            processBatchQueue,
-            DEBOUNCE_DELAY
-          );
-        }
+        processMessage(envelope as MessageEnvelope);
 
         // Update unread count and channel details
         if (channel !== currentChannel) {
@@ -216,8 +193,8 @@ export const usePubnubListener = () => {
       allChannels,
       currentChannel,
       getChannelType,
-      processBatchQueue,
       processMediaFiles,
+      processMessage,
       pubnub,
       unReadMessagesCount,
     ]
@@ -336,10 +313,6 @@ export const usePubnubListener = () => {
       }
     }
     return () => {
-      if (debounceTimerRef.current) {
-        clearTimeout(debounceTimerRef.current);
-      }
-
       if (pubnub?.removeListener) {
         pubnub.removeListener(listener);
       }

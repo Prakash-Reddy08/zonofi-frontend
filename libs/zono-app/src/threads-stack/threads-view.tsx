@@ -2,6 +2,8 @@ import {
   ChannelDetails,
   ChannelTypeEnum,
   useGetLoggedInUserType,
+  getTotalUnreadCountByType,
+  useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { upperCase } from 'lodash';
 import React, { useMemo } from 'react';
@@ -18,6 +20,7 @@ import { MessageCounter } from './show-message-counter';
 import { ThreadItem } from './thread-item';
 import { ThreadsList } from './threads-list';
 import { ThreadsListLoader } from './threads-list-loader';
+import { sortThreads } from '@zonofi/chats-common';
 
 const MAX_THREAD_TAB_WIDTH = 150;
 
@@ -41,6 +44,11 @@ export const ThreadsView: React.FC<ThreadsViewProps> = ({
   const pagerViewRef = React.useRef<PagerView>(null);
   const tabViewRef = React.useRef<ScrollView>(null);
 
+  const {
+    customerThreadUnreadCount,
+    issueThreadUnreadCount,
+    groupThreadUnreadCount,
+  } = useAppSelector(getTotalUnreadCountByType);
   const loggedInUser = useGetLoggedInUserType();
   const isDistributor = loggedInUser === InviteUserType.DISTRIBUTOR;
   const {
@@ -68,11 +76,7 @@ export const ThreadsView: React.FC<ThreadsViewProps> = ({
       ? [
           {
             title: `${customerThreads.length} ${Strings.PRINCIPALS}`,
-            data: customerThreads.sort(
-              (a, b) =>
-                Number(b.latestMessageTimeToken || '0') -
-                Number(a.latestMessageTimeToken || '0')
-            ),
+            data: sortThreads(customerThreads),
           },
         ]
       : [];
@@ -81,11 +85,7 @@ export const ThreadsView: React.FC<ThreadsViewProps> = ({
       ? [
           {
             title: `${threads.length} ${Strings.THREADS}`,
-            data: threads.sort(
-              (a, b) =>
-                Number(b.latestMessageTimeToken || '0') -
-                Number(a.latestMessageTimeToken || '0')
-            ),
+            data: sortThreads(threads),
           },
         ]
       : [];
@@ -97,17 +97,17 @@ export const ThreadsView: React.FC<ThreadsViewProps> = ({
     () => ({
       [ChannelTypeEnum.CUSTOMERTHREAD]: {
         headerText: Strings.CUSTOMERS,
-        unreadCount: customerThreads?.filter((x) => x.unreadCount > 0).length,
+        unreadCount: customerThreadUnreadCount,
         data: customerThreads,
       },
       [ChannelTypeEnum.ISSUETHREAD]: {
         headerText: Strings.ISSUES,
-        unreadCount: issueThreads?.filter((x) => x.unreadCount > 0).length,
+        unreadCount: issueThreadUnreadCount,
         data: issueThreads,
       },
       [ChannelTypeEnum.GROUPTHREAD]: {
         headerText: Strings.GROUPS,
-        unreadCount: groupThreads?.filter((x) => x.unreadCount > 0).length,
+        unreadCount: groupThreadUnreadCount,
         data: groupThreads,
       },
       [ChannelTypeEnum.PRINCIPAL]: {
@@ -116,7 +116,14 @@ export const ThreadsView: React.FC<ThreadsViewProps> = ({
         data: [],
       },
     }),
-    [customerThreads, groupThreads, issueThreads]
+    [
+      customerThreadUnreadCount,
+      customerThreads,
+      groupThreadUnreadCount,
+      groupThreads,
+      issueThreadUnreadCount,
+      issueThreads,
+    ]
   );
 
   const tabBarData = useMemo(

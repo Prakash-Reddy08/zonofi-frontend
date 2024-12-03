@@ -5,7 +5,6 @@ import {
   KeyboardItemMetaData,
   scrollToItem,
   Tag,
-  textInputValidate,
   KeyboardAction,
 } from '@zonofi/shared';
 import _, { debounce } from 'lodash';
@@ -37,6 +36,7 @@ import {
 import EmptyView from '../empty-view/empty-view';
 import { Z_SVGS } from '../assets';
 import EStyleSheet from 'react-native-extended-stylesheet';
+import { textInputValidate } from '@zonofi/common';
 
 /* eslint-disable-next-line */
 export interface CustomSearchBarProps {

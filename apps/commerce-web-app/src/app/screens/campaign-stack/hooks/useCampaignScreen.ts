@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
-import { useReactTableCell } from '@zonofi/seller-utilities';
+import {
+  useGetIsUserPermitted,
+  useReactTableCell,
+} from '@zonofi/seller-utilities';
 import { campaignConfig } from '../config/campaign';
 import { KebabMenuCampaignProps } from '@zonofi/zo-components';
 import { CFA_COMMERCE_APP_ROUTES, SHARED_SVGS } from '@zonofi/shared';
@@ -21,6 +24,10 @@ import {
   useLazyGetCampaignFiltersQuery,
   useCreateCampaignMutation,
   usePublishCampaignMutation,
+  getEpochRangeWithScreen,
+  EpochScreenType,
+  updateEpochTimeWithScreen,
+  updateCalendarInputItem,
 } from '@zonofi/seller-rtk-store';
 import { debounce, isEmpty } from 'lodash';
 import moment from 'moment';
@@ -40,6 +47,10 @@ export const useCampaingScreen = () => {
         []
       )
     : [];
+  const dateSelectionRange = useAppSelector(
+    getEpochRangeWithScreen(EpochScreenType.CAMPAIGN_LIST)
+  );
+
   const [publishCampaign, publishCampaignResponse] =
     usePublishCampaignMutation();
   const [openCalender, setOpenCalender] = useState(false);
@@ -49,6 +60,7 @@ export const useCampaingScreen = () => {
   const [getCampaignList, campaignListResponse] = useGetAllCampaignsMutation();
   const [getCampaignFilters] = useLazyGetCampaignFiltersQuery();
   const activeSearchScreen = useAppSelector(getSearchActiveScreen);
+  const [successModal, setSuccessModal] = useState(false);
   const columns = useReactTableCell(
     campaignConfig,
     () => {},
@@ -57,10 +69,10 @@ export const useCampaingScreen = () => {
     ''
   );
   const [campaignId, setCampaignId] = useState<string>();
-  const [dateSelectionRange, setDateSelectionRange] = useState({
-    startDate: new Date(moment().subtract(30, 'days').format()),
-    endDate: new Date(moment().endOf('day').format()),
-  });
+  // const [dateSelectionRange, setDateSelectionRange] = useState({
+  //   startDate: new Date(moment().subtract(30, 'days').format()),
+  //   endDate: new Date(moment().endOf('day').format()),
+  // });
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
   const navigate = useNavigate();
   const shareUrll = (campaignId: string) => {
@@ -86,9 +98,13 @@ export const useCampaingScreen = () => {
     }
   };
 
+  const isUserPermittedToPublishCampaign = useGetIsUserPermitted([
+    'campaign_publish',
+  ]);
+
   useEffect(() => {
     if (publishCampaignResponse?.isSuccess) {
-      navigate(`${CFA_COMMERCE_APP_ROUTES.CAMPAIGN_DETAILS}?id=${campaignId}`);
+      setSuccessModal(true);
     }
   }, [publishCampaignResponse]);
 
@@ -105,38 +121,18 @@ export const useCampaingScreen = () => {
 
   const kebabMenuOptions: KebabMenuCampaignProps = {
     options: [
-      // {
-      //   text: 'Edit',
-      //   onClick: (campaignId) => {
-      //     navigate(
-      //       `${CFA_COMMERCE_APP_ROUTES.CAMPAIGN_DETAILS}?id=${campaignId}`
-      //     );
-      //   },
-      //   icon: SHARED_SVGS.EditPencilIcon,
-      // },
-      {
-        text: 'Resend ',
-        onClick: (campaignId) => {
-          setCampaignId(campaignId);
-          onClickPublish(campaignId);
-        },
-        icon: SHARED_SVGS.CheckIcon,
-      },
-      // {
-      //   text: 'Copy Embedded Code',
-      //   onClick: () => {},
-      //   icon: SHARED_SVGS.Copy,
-      // },
-      // {
-      //   text: 'Clone',
-      //   onClick: () => {},
-      //   icon: SHARED_SVGS.CloneIcon,
-      // },
-      // {
-      //   text: 'Delete',
-      //   onClick: () => {},
-      //   icon: SHARED_SVGS.DeleteIcon,
-      // },
+      ...(isUserPermittedToPublishCampaign
+        ? [
+            {
+              text: 'Resend ',
+              onClick: (campaignId) => {
+                setCampaignId(campaignId);
+                onClickPublish(campaignId);
+              },
+              icon: SHARED_SVGS.ResendIcon,
+            },
+          ]
+        : []),
       {
         text: 'Share',
         onClick: (campaignId: string) => {
@@ -146,39 +142,19 @@ export const useCampaingScreen = () => {
       },
     ],
     optionsForNotPublished: [
-      // {
-      //   text: 'Edit',
-      //   onClick: (campaignId) => {
-      //     navigate(
-      //       `${CFA_COMMERCE_APP_ROUTES.CAMPAIGN_DETAILS}?id=${campaignId}`
-      //     );
-      //   },
-      //   icon: SHARED_SVGS.EditPencilIcon,
-      // },
-      {
-        text: 'Publish ',
-        onClick: (campaignId) => {
-          setCampaignId(campaignId);
-          onClickPublish(campaignId);
-        },
+      ...(isUserPermittedToPublishCampaign
+        ? [
+            {
+              text: 'Publish ',
+              onClick: (campaignId) => {
+                setCampaignId(campaignId);
+                onClickPublish(campaignId);
+              },
 
-        icon: SHARED_SVGS.CheckIcon,
-      },
-      // {
-      //   text: 'Copy Embedded Code',
-      //   onClick: () => {},
-      //   icon: SHARED_SVGS.Copy,
-      // },
-      // {
-      //   text: 'Clone',
-      //   onClick: () => {},
-      //   icon: SHARED_SVGS.CloneIcon,
-      // },
-      // {
-      //   text: 'Delete',
-      //   onClick: () => {},
-      //   icon: SHARED_SVGS.DeleteIcon,
-      // },
+              icon: SHARED_SVGS.RightBlack,
+            },
+          ]
+        : []),
       {
         text: 'Share',
         onClick: (campaignId: string) => {
@@ -205,28 +181,28 @@ export const useCampaingScreen = () => {
       ListInputItemOptions.campaignCustomers
     )[0];
     const status = appliedSiftFilters?.campaignStatus;
-    const startDate = selectedDateFilters?.[0]
-      ? dateSelectionRange?.startDate
-      : moment().subtract(30, 'days').toDate();
-    const endDate = selectedDateFilters?.[0]
-      ? dateSelectionRange?.endDate
-      : moment().toDate();
+    const imagePreview = appliedSiftFilters?.imagePreview;
+    const type = appliedSiftFilters?.type;
 
     getCampaignList({
       sellerWorkspaceId: workspaceId,
       workspaceId: workspaceId,
       body: {
-        status: status,
+        ...(status ? { status } : {}),
+        ...(imagePreview ? { imagePreview } : {}),
+        ...(type ? { type } : {}),
       },
       params: {
         pageNo: pageNo,
         pageSize: pageSize,
-        ...(!isEmpty(selectedDateFilters)
-          ? {
-              startDate: moment(startDate).format().toString(),
-              endDate: moment(endDate).endOf('day').format().toString(),
-            }
-          : {}),
+
+        startDate: `${moment(dateSelectionRange?.startDate).format(
+          'YYYY-MM-DD'
+        )} 00:00:00`,
+        endDate: `${moment(dateSelectionRange?.endDate).format(
+          'YYYY-MM-DD'
+        )} 23:59:59`,
+
         ...(customerId ? { customerId } : {}),
       },
     });
@@ -261,7 +237,12 @@ export const useCampaingScreen = () => {
 
   useEffect(() => {
     getAllCampaignList();
-  }, [pageNo, pageSize, JSON.stringify(appliedSiftFilters)]);
+  }, [
+    pageNo,
+    pageSize,
+    JSON.stringify(appliedSiftFilters),
+    JSON.stringify(dateSelectionRange),
+  ]);
 
   useEffect(() => {
     if (searchKey !== '') {
@@ -281,6 +262,10 @@ export const useCampaingScreen = () => {
     dispatch(clearAppliedFilter);
   }, []);
 
+  const isUserPermittedToCreateCampaign = useGetIsUserPermitted([
+    'campaign_write',
+  ]);
+
   return {
     columns,
     openDrawer,
@@ -290,12 +275,15 @@ export const useCampaingScreen = () => {
     pageNo,
     openCalender,
     dateSelectionRange,
-    setDateSelectionRange,
     setOpenCalender,
     getAllCampaignList,
     setPageNo,
     setPageSize,
     setOpenDrawer,
     getColor,
+    isUserPermittedToCreateCampaign,
+    successModal,
+    setSuccessModal,
+    campaignId,
   };
 };

@@ -1,25 +1,32 @@
-import { useGetLoggedInUserType } from '@zonofi/seller-rtk-store';
-import { BottomNavigationStackNavProps } from '../../../navigation';
 import React from 'react';
-import { RefreshControl, ScrollView, StatusBar, View } from 'react-native';
+import { View, StatusBar, ScrollView, RefreshControl } from 'react-native';
+import {
+  ConfigModule,
+  getWorkspaceId,
+  useAppSelector,
+  useGetLoggedInUserType,
+  useLazyGetConfigDetailsQuery,
+} from '@zonofi/seller-rtk-store';
 import {
   colors,
-  DateRangeInDate,
-  DateRangeInString,
-  globalStyles,
-  HomeModalGroup,
-  HomeModalGroupRef,
   TopHeader,
-  useBackPressExitApp,
-  useGetHeaderText,
+  globalStyles,
   ZONOAPPROUTES,
+  HomeModalGroup,
+  DateRangeInDate,
+  useGetHeaderText,
+  HomeModalGroupRef,
+  DateRangeInString,
+  useBackPressExitApp,
+  DistributorAction,
 } from '@zonofi/zono-app';
-import { DrawerActions } from '@react-navigation/native';
-import { DistributorHome } from './distributor-home';
-import { registerTranslation, en } from 'react-native-paper-dates';
-import { SellerHome } from './seller-home';
-import { SalesHome } from './sales-home';
 import moment from 'moment';
+import { SalesHome } from './sales-home';
+import { SellerHome } from './seller-home';
+import { DistributorHome } from './distributor-home';
+import { DrawerActions } from '@react-navigation/native';
+import { registerTranslation, en } from 'react-native-paper-dates';
+import { BottomNavigationStackNavProps } from '../../../navigation';
 
 const INITIAL_DATERANGE: DateRangeInDate = {
   startDate: moment().subtract(7, 'days').toDate(),
@@ -33,6 +40,8 @@ export const HomeScreen: React.FC<
   const { bottomInsets = 0 } = route?.params || {};
   const ref = React.useRef<HomeModalGroupRef>(null);
   const loggedInUserType = useGetLoggedInUserType();
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const [fetchConfigDetails] = useLazyGetConfigDetailsQuery();
   const isBuyer = loggedInUserType === 'distributor';
   const { headerText, subHeaderText } = useGetHeaderText();
   const [refreshing, setRefreshing] = React.useState(false);
@@ -63,13 +72,26 @@ export const HomeScreen: React.FC<
 
   const openClockInModal = () => ref.current?.showClockinModal();
 
+  React.useEffect(() => {
+    fetchConfigDetails({
+      workspaceId,
+      module: ConfigModule.CATALOGUE,
+      rollback: false,
+    });
+  }, []);
+
+  const onBeSellerPress = () => {
+    //@ts-ignore
+    navigation.navigate(ZONOAPPROUTES.BUYER_TO_SELLER_STACK, {
+      screen: ZONOAPPROUTES.BEGIN_CAMPAIGN__SCREEN,
+    });
+  };
+
   return (
     <View
       style={[
         globalStyles.flex1,
-        {
-          backgroundColor: colors['lightTheme'].homeScreen.backgroundColor,
-        },
+        { backgroundColor: colors['lightTheme'].homeScreen.backgroundColor },
       ]}
     >
       <StatusBar backgroundColor={colors['lightTheme'].homeScreen.header} />
@@ -79,6 +101,7 @@ export const HomeScreen: React.FC<
         onOpenMenuDrawer={onOpenMenuDrawer}
         onNavigateToFeeds={onNavigateToFeeds}
         onCalendarClick={!isBuyer && onOpenDatePicker}
+        extraAction={isBuyer && <DistributorAction onPress={onBeSellerPress} />}
       />
       <ScrollView
         showsVerticalScrollIndicator={false}

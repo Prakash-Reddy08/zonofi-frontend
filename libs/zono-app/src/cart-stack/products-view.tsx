@@ -9,11 +9,13 @@ import { ProductsInfoCard } from '../quick-links-stack';
 import { Strings, ZONOAPPROUTES } from '../constants';
 import { SVGS } from '../assets';
 import {
+  CatalogueView,
   CategoryChildren,
   ProductVariants,
   clearAppliedFilter,
   dispatch,
   getActivePoOrderFiles,
+  getCatalogConfig,
   getCategoriesList,
   getSelectedPrincipalAccount,
   store,
@@ -77,6 +79,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
   const [productsList, setProductsList] = useState<ProductVariants[]>([]);
   const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
+  const catalogueConfg = useAppSelector(getCatalogConfig);
 
   const [lastPageNo, setLastPageNo] = useState<number | null>(null);
 
@@ -85,7 +88,6 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
   );
 
   const CategoryList = useAppSelector(getCategoriesList);
-
   const totalManualSkuCounts = cartData?.[0]?.skuCount;
 
   const totalManualOrderValue = cartData?.reduce(
@@ -162,10 +164,10 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
       const currentPageNo = productsResponse?.originalArgs?.params?.pageNo;
       setProductsList((prevData) => {
         if (currentPageNo === 1) {
-          return productsResponse.data?.products;
+          return productsResponse.data?.products || [];
         } else {
           if (currentPageNo !== lastPageNo) {
-            return [...prevData, ...productsResponse.data?.products];
+            return [...prevData, ...(productsResponse.data?.products || [])];
           } else {
             return prevData;
           }
@@ -197,15 +199,15 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
   }, []);
 
   const onProductCardPress = (id: number) => {
-    navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
-      screen: ZONOAPPROUTES.PRODUCT_DETAILS_SCREEN,
+    navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
+      screen: ZONOAPPROUTES.ADD_PRODUCT_SCREEN,
       params: { id: id },
     });
   };
 
   const renderItem = useMemo(
     () =>
-      ({ item, index }) =>
+      ({ item, index }: { item: ProductVariants; index: number }) =>
         (
           <ProductsInfoCard
             onProductCardPress={(id) => onProductCardPress(id)}
@@ -213,12 +215,13 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
             item={item}
             index={index}
             screen={screen}
-            onProductItemPress={(item: ProductVariants) =>
+            isShowImg={catalogueConfg === CatalogueView.ListWithImagesView}
+            onProductItemPress={(item: number) =>
               dispatch(updateAllSelectedItem(item))
             }
           />
         ),
-    [screen, route]
+    [screen, catalogueConfg, route]
   );
 
   useFocusEffect(

@@ -1,8 +1,5 @@
 import React from 'react';
 import {
-  QuickLinksStackNavProps,
-} from '../../navigation';
-import {
   StatusBar,
   View,
   ScrollView,
@@ -30,6 +27,7 @@ import {
   MissedCheckinButton,
   Text,
   useCheckLocation,
+  QuickLinksStackNavProps,
 } from '@zonofi/zono-app';
 import {
   EntityType,
@@ -53,6 +51,7 @@ import {
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { useFocusEffect } from '@react-navigation/native';
 import { getConfigValue } from '@zonofi/common';
+
 const IMAGE_DIMENTION = ACTUAL_WIDTH * 0.84;
 
 export const PrincipalHomeScreen: React.FC<
@@ -110,15 +109,15 @@ export const PrincipalHomeScreen: React.FC<
 
   const navigateToProducts = () => {
     dispatch(updatefromSellerAction(false));
+    //@ts-ignore
     navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
-      //@ts-ignore
       screen: ZONOAPPROUTES.PRODUCTS_SCREEN,
     });
   };
   const navigateToSchemes = () => {
     dispatch(updatefromSellerAction(false));
+    //@ts-ignore
     navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
-      //@ts-ignore
       screen: ZONOAPPROUTES.PRODUCTS_SCREEN,
       params: {
         id: 1,
@@ -127,8 +126,8 @@ export const PrincipalHomeScreen: React.FC<
   };
 
   const navigateToOrders = () => {
+    //@ts-ignore
     navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
-      //@ts-ignore
       screen: ZONOAPPROUTES.ORDERS_SCREEN,
     });
   };
@@ -137,8 +136,8 @@ export const PrincipalHomeScreen: React.FC<
     navigation.navigate(ZONOAPPROUTES.RETURNS_SCREEN);
   };
   const navigateToInvoice = () => {
+    //@ts-ignore
     navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
-      //@ts-ignore
       screen: ZONOAPPROUTES.INVOICE_SCREEN,
     });
   };
@@ -302,10 +301,7 @@ export const PrincipalHomeScreen: React.FC<
               ))}
             </ScrollView>
           )}
-          <QuickLinksGroup
-            navigation={navigation}
-            containerStyle={[globalStyles.mT8]}
-          />
+          <QuickLinksGroup containerStyle={[globalStyles.mT8]} />
           <View
             style={[
               globalStyles.flexRow,

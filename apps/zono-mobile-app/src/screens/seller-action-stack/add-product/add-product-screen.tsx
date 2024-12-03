@@ -1,42 +1,41 @@
-import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import { CameraRoll } from '@react-native-camera-roll/camera-roll';
 import {
+  DocumentMimeTypes,
+  useGetLoggedInUserType,
+} from '@zonofi/seller-rtk-store';
+import {
+  AddProductGroupModalRef,
   AddProductScreenEnum,
   checkPhotoPermission,
   colors,
   globalStyles,
-  ImageCropModal,
   Strings,
+  Text,
   TopHeader,
   UploadFile,
   useAddProductContext,
-  useCustomerDivisionFetch,
-  ZONOAPPROUTES,
+  useGetIsUserPermitted,
+  useUpdateAddProductInfo,
 } from '@zonofi/zono-app';
 import React from 'react';
-import { ScrollView, View } from 'react-native';
-import { SellerActionStackNavProps } from '../../../navigation';
-import { BannerUploadSection } from './banner-upload-section';
+import { BackHandler, ScrollView, TouchableOpacity, View } from 'react-native';
+import { v4 as uuidv4 } from 'uuid';
+import { SellerActionStackNavProps } from '@zonofi/zono-app';
+import { AddProductGroupModal } from './add-product-group-modal';
 import { Footer } from './footer';
 import { Header } from './header';
 import { ImageUploadSection } from './image-upload-section';
-import { ProductEditForm } from './product-edit-form';
-import { AddProductMediaModal } from './add-product-media-modal';
-import { ProductPreviewSection } from './product-preview-section';
-import { CategorySelectionModal } from './category-selection-modal';
 import { OtherDetailsSection } from './other-details-section';
-import { BackHandler } from 'react-native';
-import { ImageActionModal } from './image-action-modal';
-import { HeadDivisionSelectionModal } from './head-division-selection-modal';
-import { CfaSelectionModal } from './cfa-selection-modal';
+import { ProductEditForm } from './product-edit-form';
+import { ProductPreviewSection } from './product-preview-section';
 import { PhotoProps } from './type';
-import { CameraRoll } from '@react-native-camera-roll/camera-roll';
-import { v4 as uuidv4 } from 'uuid';
+import { StatusBar } from 'react-native';
+import { ProductInfoTabBar } from './product-info-tab-bar';
 
 export const AddProductScreen: React.FC<
   SellerActionStackNavProps<'AddProductScreen'>
-> = ({ navigation }) => {
-  const { setImages } = useAddProductContext();
-  const [selectedImgId, setSelectedImgId] = React.useState<number | null>(null);
+> = ({ navigation, route }) => {
+  const [selectedImgId, setSelectedImgId] = React.useState<string | null>(null);
   const [cropImgs, setCropImgs] = React.useState<UploadFile[]>([]);
   const [galleryImgs, setGallerImgs] = React.useState<PhotoProps[]>([
     {
@@ -47,35 +46,74 @@ export const AddProductScreen: React.FC<
     },
   ]);
   const [isCropImgsAppend, setIsCropImgsAppend] = React.useState<boolean>(true);
-  const addProductModalRef = React.useRef<BottomSheetModal>(null);
-  const categorySelectionModalRef = React.useRef<BottomSheetModal>(null);
-  const cfaSelectionModal = React.useRef<BottomSheetModal>(null);
-  const divisionSelectModalRef = React.useRef<BottomSheetModal>(null);
-  const imageActionModalRef = React.useRef<BottomSheetModal>(null);
-  const imageCropModalRef = React.useRef<BottomSheetModal>(null);
-  const { currentScreen, onPushScreen, onPopScreen } = useAddProductContext();
-  // fetch selected customer divisions and assign default division and cfa
-  useCustomerDivisionFetch();
-  const onOpenCategoryModal = React.useCallback(() => {
-    categorySelectionModalRef.current?.present();
-  }, []);
+  const addProductGroupModalRef = React.useRef<AddProductGroupModalRef>(null);
+  const {
+    currentScreen,
+    onPushScreen,
+    onPopScreen,
+    setImages,
+    isProductDetailLoading,
+  } = useAddProductContext();
+  const loggedInUser = useGetLoggedInUserType();
+  const isProductEditable =
+    useGetIsUserPermitted(['product_write']) && loggedInUser !== 'distributor';
 
-  const onOpenCfaAssignModal = React.useCallback(() => {
-    cfaSelectionModal.current?.present();
+  // hook to update info related to product and customer
+  useUpdateAddProductInfo();
+
+  const isProductDetails = React.useMemo(
+    () => !!route.params?.id,
+    [route.params?.id]
+  );
+  const isShowLoader = React.useMemo(
+    () => !!route?.params?.id && isProductDetailLoading,
+    [route?.params?.id, isProductDetailLoading]
+  );
+
+  const isBackButtonEnable = React.useMemo(
+    () =>
+      currentScreen === AddProductScreenEnum.PREVIEW_SCREEN ||
+      AddProductScreenEnum.OTHER_DETAILS,
+    [currentScreen]
+  );
+
+  const headerText = React.useMemo(() => {
+    if (isProductDetails) {
+      return isProductDetailLoading ||
+        currentScreen === AddProductScreenEnum.PREVIEW_SCREEN
+        ? Strings.PRODUCT_DETAILS
+        : currentScreen === AddProductScreenEnum.OTHER_DETAILS
+        ? Strings.OTHER_DETAILS_OPTIONAL
+        : Strings.UPDATE_PRODUCT;
+    } else {
+      return currentScreen === AddProductScreenEnum.PREVIEW_SCREEN
+        ? Strings.PREVIEW_PRODUCT_DETAILS
+        : currentScreen === AddProductScreenEnum.OTHER_DETAILS
+        ? Strings.OTHER_DETAILS_OPTIONAL
+        : Strings.ADD_PRODUCT;
+    }
+  }, [currentScreen, isProductDetails, isProductDetailLoading]);
+
+  // add product modal open handler
+  const onCategoryInputPress = React.useCallback(() => {
+    addProductGroupModalRef?.current?.onOpenCategoryModal();
   }, []);
-  const onOpenDivisionSelectModal = React.useCallback(() => {
-    divisionSelectModalRef.current?.present();
+  const onAssignCfaBtnPress = React.useCallback(() => {
+    addProductGroupModalRef?.current?.onOpenCfaSelectionModal();
+  }, []);
+  const onSelectDivisionBtnPress = React.useCallback(() => {
+    addProductGroupModalRef?.current?.onOpenDivisionSelectModal();
   }, []);
   const onOpenImageActionModal = React.useCallback(() => {
-    imageActionModalRef.current?.present();
+    addProductGroupModalRef?.current?.onOpenImageActionModal();
   }, []);
 
-  const onEditImage = React.useCallback((imageIndex: number) => {
-    setSelectedImgId(imageIndex);
+  const onEditImage = React.useCallback((imgId: string) => {
+    setSelectedImgId(imgId);
     onOpenImageActionModal();
   }, []);
 
-  const onCropImageSubmit = React.useCallback(
+  const onSubmitCropImage = React.useCallback(
     (imgs: UploadFile[]) => {
       if (isCropImgsAppend) {
         setImages((prev) => [...prev, ...imgs]);
@@ -87,16 +125,12 @@ export const AddProductScreen: React.FC<
   );
 
   const onCropImageModalOpen = React.useCallback(
-    (
-      imgs: UploadFile[],
-      isAppend: boolean,
-      currentImageIndex: number | null
-    ) => {
-      setSelectedImgId(currentImageIndex);
+    (imgs: UploadFile[], isAppend: boolean, curImgId: string | null) => {
+      setSelectedImgId(curImgId);
       setIsCropImgsAppend(isAppend);
       setCropImgs(imgs);
 
-      imageCropModalRef.current?.present();
+      addProductGroupModalRef?.current?.onOpenCropImageModal();
     },
     []
   );
@@ -129,33 +163,49 @@ export const AddProductScreen: React.FC<
         ...photos.edges.map((node) => ({
           id: uuidv4(),
           path: node.node.image.filepath || node.node.image.uri,
-          type: node.node.image.extension || '',
+          type: node.node.type || DocumentMimeTypes.JPEG,
         })),
       ];
-      console.log('galleryPhotos => ', tempPhotos);
       setGallerImgs(tempPhotos);
     } catch (error) {
       console.log('photo library error => ', error);
     }
   };
 
-  const onOpenAddProductModal = () => {
+  const onUploadImage = () => {
     checkPhotoPermission({
       onSuccess: async () => {
         await fetchGalleryPhotos();
-        addProductModalRef.current?.present();
+        addProductGroupModalRef.current?.onOpenAddProductModal();
       },
     });
   };
-  const isBackButtonEnable =
-    currentScreen === AddProductScreenEnum.PREVIEW_SCREEN ||
-    AddProductScreenEnum.OTHER_DETAILS;
+
   const onGoBack = () => {
     onPopScreen();
   };
 
-  const onCrossPress = () => {
-    onPopScreen();
+  const getProductDetailActions = () => {
+    return (
+      <View style={[globalStyles.flexRowAlFlexEnd]}>
+        <TouchableOpacity
+          onPress={() => {
+            onPushScreen(AddProductScreenEnum.PRODUCT_INFO);
+          }}
+        >
+          <Text
+            style={[
+              globalStyles.ttHovesMedium16,
+              {
+                color: colors['lightTheme'].brandiesBlue,
+              },
+            ]}
+          >
+            {Strings.EDIT}
+          </Text>
+        </TouchableOpacity>
+      </View>
+    );
   };
 
   // side effects
@@ -174,78 +224,82 @@ export const AddProductScreen: React.FC<
     <View
       style={[
         globalStyles.flex1,
-        globalStyles.mB12,
         { backgroundColor: colors['lightTheme'].cloudedPearl },
       ]}
     >
       <TopHeader
-        headerText={
-          currentScreen === AddProductScreenEnum.PREVIEW_SCREEN
-            ? 'Preview Product Details'
-            : currentScreen === AddProductScreenEnum.OTHER_DETAILS
-            ? Strings.OTHER_DETAILS_OPTIONAL
-            : 'Add Product'
-        }
-        onCrossPress={!isBackButtonEnable && onCrossPress}
+        headerText={headerText}
+        onCrossPress={!isBackButtonEnable && onGoBack}
         onGoBack={isBackButtonEnable && onGoBack}
         truncateText={false}
-        containerStyles={[globalStyles.borderSolidBottomWidth1]}
+        containerStyles={[
+          !(
+            isProductDetails &&
+            (currentScreen === AddProductScreenEnum.PRODUCT_INFO ||
+              currentScreen === AddProductScreenEnum.UPLOAD_MEDIA)
+          ) && globalStyles.borderSolidBottomWidth1,
+        ]}
+        extraAction={
+          isProductEditable &&
+          isProductDetails &&
+          currentScreen === AddProductScreenEnum.PREVIEW_SCREEN &&
+          getProductDetailActions()
+        }
       />
-      <View style={[globalStyles.flex1, globalStyles.flexColJcSpaceBetn]}>
-        <ScrollView
-          contentContainerStyle={[globalStyles.gap24]}
-          keyboardShouldPersistTaps={'handled'}
-          keyboardDismissMode="interactive"
-        >
-          {currentScreen !== AddProductScreenEnum.PREVIEW_SCREEN &&
-            currentScreen !== AddProductScreenEnum.OTHER_DETAILS && (
-              <Header screen={currentScreen} />
+      {isProductDetails &&
+        !isProductDetailLoading &&
+        currentScreen !== AddProductScreenEnum.OTHER_DETAILS &&
+        currentScreen !== AddProductScreenEnum.PREVIEW_SCREEN && (
+          <ProductInfoTabBar />
+        )}
+      {isShowLoader ? (
+        <ProductPreviewSection isShowLoader={true} />
+      ) : (
+        <View style={[globalStyles.flex1, globalStyles.flexColJcSpaceBetn]}>
+          <ScrollView
+            contentContainerStyle={[globalStyles.gap24]}
+            keyboardShouldPersistTaps={'handled'}
+          >
+            {currentScreen !== AddProductScreenEnum.PREVIEW_SCREEN &&
+              currentScreen !== AddProductScreenEnum.OTHER_DETAILS && (
+                <Header screen={currentScreen} />
+              )}
+            {currentScreen === AddProductScreenEnum.UPLOAD_MEDIA && (
+              <ImageUploadSection
+                onUploadImage={onUploadImage}
+                onEditImage={onEditImage}
+                onOpenCropPress={onCropImageModalOpen}
+              />
             )}
-          {currentScreen === AddProductScreenEnum.UPLOAD_MEDIA && (
-            <ImageUploadSection
-              onUploadImage={onOpenAddProductModal}
-              onEditImage={onEditImage}
-              onOpenCropPress={onCropImageModalOpen}
-            />
-          )}
-          {/* {currentScreen === AddProductScreenEnum.UPLOAD_MEDIA && (
+            {/* {currentScreen === AddProductScreenEnum.UPLOAD_MEDIA && (
             <BannerUploadSection onPress={onPressUploadBanner} />
           )} */}
-          {currentScreen === AddProductScreenEnum.PRODUCT_INFO && (
-            <ProductEditForm onCategoryInputPress={onOpenCategoryModal} />
-          )}
-          {currentScreen === AddProductScreenEnum.PREVIEW_SCREEN && (
-            <ProductPreviewSection />
-          )}
-          {currentScreen === AddProductScreenEnum.OTHER_DETAILS && (
-            <OtherDetailsSection
-              onAssignCfaBtnPress={onOpenCfaAssignModal}
-              onSelectDivisionBtnPress={onOpenDivisionSelectModal}
-            />
-          )}
-        </ScrollView>
-        <Footer onUpdateCurrentScreen={onUpdateCurrentScreen} />
-      </View>
-
-      {/* modals */}
-      <AddProductMediaModal
-        ref={addProductModalRef}
+            {currentScreen === AddProductScreenEnum.PRODUCT_INFO && (
+              <ProductEditForm onCategoryInputPress={onCategoryInputPress} />
+            )}
+            {currentScreen === AddProductScreenEnum.PREVIEW_SCREEN && (
+              <ProductPreviewSection />
+            )}
+            {currentScreen === AddProductScreenEnum.OTHER_DETAILS && (
+              <OtherDetailsSection
+                onAssignCfaBtnPress={onAssignCfaBtnPress}
+                onSelectDivisionBtnPress={onSelectDivisionBtnPress}
+              />
+            )}
+          </ScrollView>
+          <Footer onUpdateCurrentScreen={onUpdateCurrentScreen} />
+        </View>
+      )}
+      {/*add product modals group */}
+      <AddProductGroupModal
+        ref={addProductGroupModalRef}
+        cropImgs={cropImgs}
         galleryImgs={galleryImgs}
+        onSubmitCropImage={onSubmitCropImage}
+        currentCropImgId={selectedImgId}
+        actionImgId={selectedImgId!}
+        resetActionImgId={resetSelectedImageId}
         onMediaUpload={onCropImageModalOpen}
-      />
-      <CategorySelectionModal ref={categorySelectionModalRef} />
-      <CfaSelectionModal ref={cfaSelectionModal} />
-      <ImageActionModal
-        ref={imageActionModalRef}
-        imageId={selectedImgId!}
-        resetImageId={resetSelectedImageId}
-      />
-      <HeadDivisionSelectionModal ref={divisionSelectModalRef} />
-      <ImageCropModal
-        ref={imageCropModalRef}
-        media={cropImgs}
-        onSubmit={onCropImageSubmit}
-        currentMediaPosition={selectedImgId}
       />
     </View>
   );
