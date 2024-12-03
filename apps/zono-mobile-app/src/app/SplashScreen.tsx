@@ -111,13 +111,6 @@ export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
     setMaybeLaterPressed(myabePressed === 'true');
   };
 
-  const getMaybeLater = async () => {
-    const myabePressed = await getDataFromAsyncStorage(
-      AsyncStorageKeys.MAYBELATERPRESSED
-    );
-    setMaybeLaterPressed(myabePressed === 'true');
-  };
-
   return (
     <LinearGradient
       colors={Object.values(
