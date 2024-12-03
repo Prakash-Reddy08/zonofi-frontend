@@ -26,7 +26,6 @@ export const InviteLoadingScreen: React.FC = () => {
   const invoiceId = searchParams.get('invoiceId');
   const campaignId = searchParams.get('campaignId');
   const pricelistId = searchParams.get('pricelistId');
-  const sellerWorkspaceId = searchParams.get('sellerWorkspaceId');
   const target = searchParams.get('target');
   const docNumbers = [
     ...searchParams.getAll('docNumbers'),
@@ -54,7 +53,7 @@ export const InviteLoadingScreen: React.FC = () => {
     if (inviteId) {
       console.log('before fetching inviteId', inviteId);
       const baseUrl = getConfigValue('API_ENDPOINT');
-      const url = `${baseUrl}hub/orgs/api/customer/${inviteId}?includeInviteDetails=true&&sellerWorkspaceId=${sellerWorkspaceId}`;
+      const url = `${baseUrl}invite/${inviteId}`;
       // fetchInviteDetails(inviteId);
       // Define the URL
 
