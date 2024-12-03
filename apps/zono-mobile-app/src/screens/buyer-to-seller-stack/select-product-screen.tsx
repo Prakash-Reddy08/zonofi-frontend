@@ -1,4 +1,3 @@
-import { useRef } from 'react';
 import { View } from 'react-native';
 import {
   colors,
@@ -11,12 +10,10 @@ import {
   BuyerToSellerStackNavProps,
 } from '@zonofi/zono-app';
 import { useAppSelector, getBuyerSelectedIds } from '@zonofi/seller-rtk-store';
-import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 
 export const SelectProductScreen: React.FC<
   BuyerToSellerStackNavProps<'SelectProductScreen'>
 > = ({ navigation }) => {
-  const scrollViewRef = useRef<KeyboardAwareScrollView>(null);
   const allSelectedProductIds = useAppSelector(getBuyerSelectedIds);
 
   const handleGoBack = () => {
@@ -55,16 +52,7 @@ export const SelectProductScreen: React.FC<
         searchPlaceHolder={Strings.SEARCH_PRODUCTS}
         showSearchBar
       />
-      <KeyboardAwareScrollView
-        ref={scrollViewRef}
-        keyboardShouldPersistTaps={'handled'}
-        enableOnAndroid={true}
-        showsVerticalScrollIndicator={false}
-        extraScrollHeight={180}
-        enableAutomaticScroll={true}
-      >
-        <SelectProductListComponent />
-      </KeyboardAwareScrollView>
+      <SelectProductListComponent />
       {allSelectedProductIds?.length > 0 && (
         <View
           style={[

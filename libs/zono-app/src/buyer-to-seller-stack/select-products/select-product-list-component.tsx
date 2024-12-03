@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, FlatList } from 'react-native';
 import {
   dispatch,
@@ -153,11 +153,13 @@ export const SelectProductListComponent: React.FC = () => {
   }, [productsResponse]);
 
   const handleEndReached = () => {
-    const hasMoreVariants = !isEmpty(
-      getProductsByBuyerApiResponse?.data?.productVariants
+    const hasMoreData = !isEmpty(
+      productsResponse?.data?.products ||
+        getProductsByBuyerApiResponse?.data?.productVariants
     );
-    const hasMoreProducts = !isEmpty(productsResponse?.data?.products);
-    if (hasMoreVariants || hasMoreProducts) nextPage();
+    if (hasMoreData && !config.paginatedLoading) {
+      nextPage();
+    }
   };
 
   const onProductSelectedPress = (id: number) => {
@@ -165,17 +167,13 @@ export const SelectProductListComponent: React.FC = () => {
   };
 
   const handlePriceChange = (productVariantId: number, newPrice: number) => {
-    setProductVariantsData((prevData) => {
-      return prevData.map((variant) => {
-        if (variant.productVariantId === productVariantId) {
-          return {
-            ...variant,
-            productVariantPrice: newPrice,
-          };
-        }
-        return variant;
-      });
-    });
+    setProductVariantsData((prevData) =>
+      prevData.map((variant) =>
+        variant.productVariantId === productVariantId
+          ? { ...variant, productVariantPrice: newPrice }
+          : variant
+      )
+    );
   };
 
   const selectedProductsLength =
@@ -250,7 +248,7 @@ export const SelectProductListComponent: React.FC = () => {
           )}
           showsVerticalScrollIndicator={false}
           ListFooterComponent={
-            config.paginatedLoading ? (
+            !isEmpty(productVariantsData) && config.paginatedLoading ? (
               <ActivityIndicator
                 size={'large'}
                 color={colors['lightTheme'].secondaryBlack}

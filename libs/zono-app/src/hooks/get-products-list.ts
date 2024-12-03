@@ -183,7 +183,6 @@ export const useGetProductsList = (props: GetProductsRequest) => {
   }, [searchKey]);
 
   useEffect(() => {
-    // if (searchKey && searchKey?.length > 2) {
     if (searchKey) {
       getProductsSearch();
     } else {
