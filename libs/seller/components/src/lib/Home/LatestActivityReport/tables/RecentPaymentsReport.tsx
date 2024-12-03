@@ -2,6 +2,7 @@ import {
   AllInclusiveTable,
   ChartSkeleton,
   PaymentStatusTag,
+  SelectedReportDate,
   ThemeContext,
 } from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
@@ -11,7 +12,7 @@ import {
   RecentPaymentsReportResponse,
   getUserData,
   useGetLoggedInUserType,
-  useLazyRecentPaymentReportQuery,
+  useGetPaymentReportApiMutation,
 } from '@zonofi/seller-rtk-store';
 import '../LatestActivityReport.scss';
 import {
@@ -21,8 +22,15 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { PaymentStatusCode, getFormattedAmount } from '@zonofi/common';
+import moment from 'moment';
 
-export const RecentPaymentsReport: React.FC = () => {
+interface RecentPaymentsReport {
+  selectedDate: SelectedReportDate;
+}
+
+export const RecentPaymentsReport: React.FC<RecentPaymentsReport> = ({
+  selectedDate,
+}) => {
   const navigate = useNavigate();
   const { theme } = useContext(ThemeContext);
   const loggedInUserType = useGetLoggedInUserType();
@@ -31,7 +39,7 @@ export const RecentPaymentsReport: React.FC = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
 
   const [fetchPaymentsOrders, fetchRecentPaytmentsResponse] =
-    useLazyRecentPaymentReportQuery();
+    useGetPaymentReportApiMutation();
 
   const getStatusName = (status: string) => {
     switch (status) {
@@ -41,6 +49,8 @@ export const RecentPaymentsReport: React.FC = () => {
         return 'SETTLED';
       case PaymentStatusCode.CONFIRMED:
         return 'CONFIRMED';
+      case PaymentStatusCode.SENT:
+        return 'SENT';
       default:
         return '';
     }
@@ -52,13 +62,14 @@ export const RecentPaymentsReport: React.FC = () => {
       isComponent: true,
     },
     date: {
-      name: 'Date',
+      name: 'Payment Date',
     },
     value: {
       name: 'Value',
     },
     customer: {
       name: 'Customer',
+      isComponent: true,
     },
     status: {
       name: 'Status',
@@ -66,7 +77,7 @@ export const RecentPaymentsReport: React.FC = () => {
     },
   };
 
-  const getRowCellDataMap = (data: RecentPaymentsReportResponse[]) => {
+  const getRowCellDataMap = (data: any[]) => {
     return data?.map((item) => {
       const isSubmitted = item?.status === 'Submitted' ? '#B1C4ED' : '#B1D7A4';
 
@@ -74,32 +85,66 @@ export const RecentPaymentsReport: React.FC = () => {
         paymentId: (
           <button
             onClick={() =>
-              navigate(`/admin/payments/details/${item?.paymentid}`, {
+              navigate(`/admin/payments/details/${item?.paymentId}`, {
                 state: {
-                  paymentId: item?.paymentid,
+                  paymentId: item?.paymentId,
                 },
               })
             }
             type="button"
             className="recent-id"
           >
-            {item?.paymentcode}
+            {item?.paymentCode}
           </button>
         ),
-        date: item?.paymentdate,
-        value: getFormattedAmount(Number(item?.totalvalue)),
-        customer: item?.customername,
+        date: item?.paymentDate,
+        value: getFormattedAmount(Number(item?.transactionValue) / 100),
+        customer: (
+          <div style={{ display: 'flex', flexDirection: 'column' }}>
+            <span
+              style={{
+                fontFamily: 'Segoe-UI',
+                whiteSpace: 'nowrap',
+                display: 'flex',
+                alignItems: 'center',
+                color: 'rgb(52, 167, 232)',
+              }}
+            >
+              {item?.customerFirmName}
+            </span>
+            <span
+              style={{
+                color: 'rgb(117, 129, 149)',
+                fontFamily: 'Segoe-UI',
+                fontWeight: '500',
+                fontSize: 12,
+                margin: 1,
+              }}
+            >
+              {item?.customerName}
+            </span>
+          </div>
+        ),
         status: (
-          <span
+          <div
             style={{
-              background: isSubmitted,
-              padding: '8px',
-              color: 'black',
-              borderRadius: '4px',
+              backgroundColor: 'rgba(100, 230, 186, 0.1)',
+              borderColor: 'rgba(0, 0, 0, 0)',
+              paddingRight: '4px',
+              paddingLeft: '4px',
             }}
           >
-            {getStatusName(item?.status)}
-          </span>
+            <span
+              style={{
+                color: 'rgb(0, 193, 127)',
+                fontSize: '12px',
+                fontFamily: 'Segoe-UI-Bold',
+                fontWeight: 900,
+              }}
+            >
+              {getStatusName(item?.status)}
+            </span>
+          </div>
         ),
       };
     });
@@ -111,13 +156,49 @@ export const RecentPaymentsReport: React.FC = () => {
       fetchPaymentsOrders({
         sellerWorkspaceId: workspaceId,
         cfaId: cfaId,
+        pageNo: 1,
+        pageSize: 10,
+        startDate: moment(selectedDate?.dateTime?.startDate)
+          .format('YYYY-MM-DD')
+          .toString(),
+        endDate: moment(selectedDate?.dateTime?.endDate)
+          .format('YYYY-MM-DD')
+          .toString(),
+        orderBy: [
+          {
+            column: 'paymentDate',
+            order: 'DESC',
+          },
+          {
+            column: 'referenceNumber',
+            order: 'ASC',
+          },
+        ],
       });
     } else {
       fetchPaymentsOrders({
         sellerWorkspaceId: workspaceId,
+        pageNo: 1,
+        pageSize: 10,
+        startDate: moment(selectedDate?.dateTime?.startDate)
+          .format('YYYY-MM-DD')
+          .toString(),
+        endDate: moment(selectedDate?.dateTime?.endDate)
+          .format('YYYY-MM-DD')
+          .toString(),
+        orderBy: [
+          {
+            column: 'paymentDate',
+            order: 'DESC',
+          },
+          {
+            column: 'referenceNumber',
+            order: 'ASC',
+          },
+        ],
       });
     }
-  }, []);
+  }, [selectedDate]);
 
   return (
     <HomeCard
@@ -132,7 +213,7 @@ export const RecentPaymentsReport: React.FC = () => {
           <ChartSkeleton />
         </div>
       ) : fetchRecentPaytmentsResponse?.isError ||
-        fetchRecentPaytmentsResponse?.data?.length === 0 ? (
+        fetchRecentPaytmentsResponse?.data?.data?.length === 0 ? (
         <span
           className="recent-latest-no-data-table"
           style={{ ...theme.fontConfig.regular }}
@@ -142,7 +223,9 @@ export const RecentPaymentsReport: React.FC = () => {
       ) : (
         <AllInclusiveTable
           columns={columns}
-          data={getRowCellDataMap(fetchRecentPaytmentsResponse?.data ?? [])}
+          data={getRowCellDataMap(
+            fetchRecentPaytmentsResponse?.data?.data ?? []
+          )}
         />
       )}
     </HomeCard>

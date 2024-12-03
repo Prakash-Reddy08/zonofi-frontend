@@ -3,7 +3,7 @@ import { useCallback, useState } from 'react';
 import { BackHandler, Platform, ToastAndroid } from 'react-native';
 import { Strings } from '../constants';
 
-export const usePackPressExitApp = () => {
+export const useBackPressExitApp = () => {
   const [backPressCount, setBackPressCount] = useState(0);
 
   useFocusEffect(

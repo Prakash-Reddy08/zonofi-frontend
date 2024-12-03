@@ -68,6 +68,21 @@ import {
   PaymentsReportDownloadRequest,
   SalesTeamCheckinReportDownloadRequest,
   SupplyTrackerReportDownloadRequest,
+  BusinessSummaryReportResponse,
+  BusinessSummaryReportRequest,
+  UserKpis,
+  KpiListRequest,
+  ModifyKpisResponse,
+  ModifyKpisRequest,
+  KpiDetailsResponse,
+  KpiDetailsRequest,
+  SegmentAnalysisRequest,
+  SegmentAnalysisResponse,
+  DashboardFilterResponse,
+  DashboardFilterRequest,
+  UpdateDashboardFilterRequest,
+  AppliedDashboardFiltersResponse,
+  AppliedDashboardFiltersRequest,
 } from './model';
 import {
   mapDataToInputItems,
@@ -968,6 +983,104 @@ export const reportsApi = Api.injectEndpoints({
         };
       },
     }),
+
+    businessSummaryReport: builder.mutation<
+      BusinessSummaryReportResponse,
+      BusinessSummaryReportRequest
+    >({
+      query(arg) {
+        return {
+          url: '/hub/reports/api/v2/dashboard/business-summary',
+          method: 'POST',
+          body: arg,
+        };
+      },
+    }),
+
+    getKpiList: builder.query<UserKpis[], KpiListRequest>({
+      query(arg) {
+        return {
+          url: `/hub/reports/api/v2/dashboard/kpi/users`,
+          method: 'GET',
+          params: arg,
+        };
+      },
+    }),
+
+    modifyKpis: builder.mutation<ModifyKpisResponse, ModifyKpisRequest>({
+      query(arg) {
+        const { body, ...otherParams } = arg;
+        return {
+          url: `/hub/reports/api/v2/dashboard/kpi/users`,
+          method: 'POST',
+          params: otherParams,
+          body,
+        };
+      },
+    }),
+
+    getKpiDetails: builder.mutation<KpiDetailsResponse, KpiDetailsRequest>({
+      query(arg) {
+        const { body, ...otherParams } = arg;
+        return {
+          url: `/hub/reports/api/v2/dashboard/kpi/details`,
+          method: 'POST',
+          params: otherParams,
+          body,
+        };
+      },
+    }),
+    getSegmentAnalysis: builder.mutation<
+      SegmentAnalysisResponse[],
+      SegmentAnalysisRequest
+    >({
+      query(arg) {
+        return {
+          url: `/hub/reports/api/v2/dashboard/segment-analysis/details`,
+          method: 'POST',
+          params: {sellerWorkspaceId: arg.sellerWorkspaceId},
+          body: arg,
+        };
+      },
+    }),
+
+    getDashboardFilters: builder.mutation<
+      DashboardFilterResponse,
+      DashboardFilterRequest
+    >({
+      query(arg) {
+        return {
+          url: `/hub/reports/api/v2/dashboard/filter`,
+          method: 'POST',
+          body: arg,
+        };
+      },
+    }),
+
+    updateDashboardFilters: builder.mutation<
+      string,
+      UpdateDashboardFilterRequest
+    >({
+      query(arg) {
+        return {
+          url: `/hub/reports/api/v2/dashboard/reports/filters`,
+          method: 'POST',
+          body: arg,
+        };
+      },
+    }),
+    appliedDashboardFilters: builder.query<
+      AppliedDashboardFiltersResponse,
+      AppliedDashboardFiltersRequest
+    >({
+      query(arg) {
+        return {
+          url: `/hub/reports/api/v2/dashboard/filters`,
+          method: 'GET',
+          params: arg,
+        };
+      },
+    }),
   }),
 });
 
@@ -1012,4 +1125,12 @@ export const {
   useInvoicesReportDownloadMutation,
   useSalesTeamCheckinDownloadMutation,
   useSupplyTrackerReportDownloadMutation,
+  useBusinessSummaryReportMutation,
+  useLazyGetKpiListQuery,
+  useModifyKpisMutation,
+  useGetKpiDetailsMutation,
+  useGetSegmentAnalysisMutation,
+  useUpdateDashboardFiltersMutation,
+  useGetDashboardFiltersMutation,
+  useLazyAppliedDashboardFiltersQuery,
 } = reportsApi;

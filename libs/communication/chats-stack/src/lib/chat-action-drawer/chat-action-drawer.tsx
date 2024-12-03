@@ -17,7 +17,6 @@ import uuid from 'react-native-uuid';
 import {
   ChatActionCreateInvoiceDrawer,
   ChatActionInvoicesDrawer,
-  ChatActionPricesDrawer,
   ChatActionProductDetails,
   ChatActionReviewInvoiceDrawer,
   ChatActionSchemesDrawer,
@@ -34,7 +33,7 @@ import './chat-action-drawer.scss';
 import { ChatActionType, MessagePayload, MessageType } from '@zonofi/common';
 import { usePublishMessage } from '@zonofi/chats-common';
 import CreateDispatchNote from './drawers/create-dispatch-note/create-dispatch-note';
-import { DispatchNoteDetailDrawer } from '@zonofi/shared';
+import { DispatchNoteDetailDrawer } from '@zonofi/commerce-dispatch-stack';
 
 export const ChatActionDrawer: React.FC = () => {
   const pubnub = usePubNub();

@@ -184,6 +184,30 @@ export interface Theme {
     listItemColor10: string;
     listItemColor11: string;
   };
+  pieChartColorVarients?: {
+    colorVarient1: string;
+    colorVarient2: string;
+    colorVarient3: string;
+    colorVarient4: string;
+    colorVarient5: string;
+    colorVarient6: string;
+    colorVarient7: string;
+    colorVarient8: string;
+    colorVarient9: string;
+    colorVarient10: string;
+  }
+  pieChartDrillDownColorVarients?: {
+    colorVarient1: string;
+    colorVarient2: string;
+    colorVarient3: string;
+    colorVarient4: string;
+    colorVarient5: string;
+    colorVarient6: string;
+    colorVarient7: string;
+    colorVarient8: string;
+    colorVarient9: string;
+    colorVarient10: string;
+  }
   addToCart: {
     input: string;
     backGround: string;

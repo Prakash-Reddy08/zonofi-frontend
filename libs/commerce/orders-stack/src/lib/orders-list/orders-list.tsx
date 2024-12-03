@@ -112,7 +112,7 @@ export const OrdersList: React.FC<OrdersListProps> = ({
       <OrderDownloadButton
         invoices={invoices}
         fromTable={true}
-        onSubmit={(type: string) => {
+        onSubmit={(type: string, downloadtype: string) => {
           downloadOrder({
             workspaceId: selectedPrincipal?.sellerId,
             orderId,
@@ -120,6 +120,7 @@ export const OrdersList: React.FC<OrdersListProps> = ({
             customerId:
               customerId || selectedCustomer?.id || selectedPrincipal?.inviteId,
             type: type,
+            downloadtype: downloadtype,
           });
         }}
         id={0}
@@ -135,7 +136,7 @@ export const OrdersList: React.FC<OrdersListProps> = ({
     return orders.map((item) => {
       return {
         orderNo: {
-          title: item?.orderMetaData?.refOrderNumber || '<Not Available>',
+          title: item?.orderMetaData?.refOrderNumber || '<N/A>',
           image: checkbox ? (
             <TouchableOpacity
               onPress={() => {

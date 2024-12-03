@@ -1,5 +1,5 @@
 import React from 'react';
-import { CartStackNavProps } from '../../navigation';
+import { CartStackNavProps } from '@zonofi/zono-app';
 import {
   CartsScreenHeader,
   ManualOrderView,
@@ -128,6 +128,10 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
     { key: 'second', title: Strings.UPLOAD_ORDER },
     { key: 'third', title: Strings.WHATSAPP_ORDER },
   ];
+
+  React.useEffect(() => {
+    getCartList();
+  }, []);
 
   return (
     <React.Fragment>

@@ -15,7 +15,7 @@ export enum ConfigModule {
   MFA = 'Mfa',
   CREDIT_LIMIT = 'Credit Limit',
   WBA = 'WBA',
-  PRICING = 'Pricing'
+  PRICING = 'Pricing',
 }
 
 export interface ConfigSummaryRequest {
@@ -47,7 +47,7 @@ export interface ConfigDetailsRequest {
 export enum CreditLimitStrategy {
   DIVISON_CREDIT_LIMIT = 'Division credit limit',
   OVER_ALL_CREDIT_LIMIT = 'Over all credit limit',
-  NONE = 'None'
+  NONE = 'None',
 }
 
 export enum OrderSplitBy {
@@ -68,6 +68,7 @@ export interface Config {
   displayCreditLimitStrategy?: CreditLimitStrategy;
   displayCreditLimitOnApproval?: boolean;
   orderSplitBy?: OrderSplitBy;
+  catalogueView?: CatalogueView;
 }
 
 export interface ConfigDetailsResponse {
@@ -125,4 +126,10 @@ export interface WorkspaceConfigList {
   moduleName: string;
   activeSettings: string;
   lastUpdated: string;
+}
+
+export enum CatalogueView {
+  ListWithImagesView = 'ListWithImagesView',
+  ThumbnailView = 'ThumbnailView',
+  ListView = 'ListView',
 }

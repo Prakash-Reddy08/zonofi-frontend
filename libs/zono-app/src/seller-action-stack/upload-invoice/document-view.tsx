@@ -1,4 +1,10 @@
-import { Image, ImageResizeMode, TouchableOpacity, View } from 'react-native';
+import {
+  Image,
+  ImageResizeMode,
+  TouchableOpacity,
+  View,
+  ViewStyle,
+} from 'react-native';
 import { UploadFile } from '../../types';
 import { colors, globalStyles } from '../../styles';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
@@ -9,12 +15,15 @@ import { getDocTypeIcon, getFileExtension } from '@zonofi/chats-native';
 
 export const DocumentView: React.FC<{
   item: UploadFile;
-  onCrossPress: (item: any) => void;
+  onCrossPress?: (item: any) => void;
   imageWidth?: number;
   imageHeight?: number;
   needViewComponent?: boolean;
   showViewText?: boolean;
   resizeMode?: ImageResizeMode;
+  needCross?: boolean;
+  notImageMediaStyle?: ViewStyle;
+  needBorder?: boolean;
 }> = ({
   item,
   onCrossPress,
@@ -23,49 +32,57 @@ export const DocumentView: React.FC<{
   needViewComponent = true,
   showViewText = true,
   resizeMode = 'stretch',
+  notImageMediaStyle,
+  needCross = true,
+  needBorder = true,
 }) => {
   return (
     <View
       style={[
-        globalStyles.borderWidth1,
+        needBorder && globalStyles.borderWidth1,
         globalStyles.borderRd12,
         {
-          borderColor: colors['lightTheme'].textSecondaryGRey,
+          borderColor: needBorder
+            ? colors['lightTheme'].textSecondaryGRey
+            : undefined,
         },
       ]}
     >
-      <TouchableOpacity
-        style={[
-          globalStyles.posAbsolute,
-          globalStyles.posTop8,
-          globalStyles.posRight8,
-          {
-            zIndex: 999,
-          },
-        ]}
-        onPress={onCrossPress}
-      >
-        <View
+      {needCross && (
+        <TouchableOpacity
           style={[
-            globalStyles.p4,
-            globalStyles.alCentJcCenter,
-            globalStyles.borderRd50,
+            globalStyles.posAbsolute,
+            globalStyles.posTop8,
+            globalStyles.posRight8,
             {
-              backgroundColor: colors['lightTheme'].babyBlue,
+              zIndex: 999,
             },
           ]}
+          onPress={onCrossPress}
         >
-          <Icon
-            type={'antdesign'}
-            name={'close'}
-            size={15}
-            color={colors['lightTheme'].black}
-          />
-        </View>
-      </TouchableOpacity>
+          <View
+            style={[
+              globalStyles.p4,
+              globalStyles.alCentJcCenter,
+              globalStyles.borderRd50,
+              {
+                backgroundColor: colors['lightTheme'].babyBlue,
+              },
+            ]}
+          >
+            <Icon
+              type={'antdesign'}
+              name={'close'}
+              size={15}
+              color={colors['lightTheme'].black}
+            />
+          </View>
+        </TouchableOpacity>
+      )}
+
       {item?.type?.includes('image') && (
         <Image
-          source={{ uri: item.path }}
+          source={{ uri: item?.path }}
           style={[
             globalStyles.borderRdTop12,
             !needViewComponent && globalStyles.borderRdBottom12,
@@ -84,9 +101,10 @@ export const DocumentView: React.FC<{
             globalStyles.flexColAlCenterJcCenter,
             globalStyles.pH26,
             globalStyles.pV42,
+            notImageMediaStyle,
           ]}
         >
-          {getDocTypeIcon(getFileExtension(item.type))}
+          {getDocTypeIcon(getFileExtension(item?.type))}
         </View>
       )}
       {needViewComponent && (
@@ -106,7 +124,9 @@ export const DocumentView: React.FC<{
               { color: colors['lightTheme'].black },
             ]}
           >
-            {`${titleTruncate(item.name, 20)}.${getFileExtension(item.type)}`}
+            {`${titleTruncate(String(item?.name), 20)}.${getFileExtension(
+              item?.type
+            )}`}
           </Text>
           {showViewText && (
             <Text

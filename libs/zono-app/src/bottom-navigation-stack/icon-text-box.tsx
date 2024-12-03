@@ -3,14 +3,12 @@ import { colors, globalStyles } from '../styles';
 import React from 'react';
 import { Strings } from '../constants';
 import _ from 'lodash';
-import { Copilot } from '../types';
 import { Text } from '../common';
 
 interface IconTextBoxProps {
   Icon: React.ReactNode;
   text: string;
   onPress?: () => void;
-  copilot?: Copilot;
   comingSoon?: boolean;
   alignment?: 'row' | 'col';
   textStyle?: StyleProp<TextStyle>;
@@ -20,14 +18,12 @@ export const IconTextBox: React.FC<IconTextBoxProps> = ({
   Icon,
   text,
   onPress,
-  copilot,
   comingSoon = false,
   alignment = 'row',
   textStyle = [globalStyles.ttHovesDemiBold16, globalStyles.mT4],
 }) => {
   return (
     <TouchableOpacity
-      {...copilot}
       disabled={_.isUndefined(onPress) || comingSoon}
       onPress={onPress}
       style={[

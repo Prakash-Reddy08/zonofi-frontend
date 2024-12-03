@@ -1,7 +1,7 @@
 import { SVGS } from '../assets';
 import { OrderTypeSourceEnum } from '../types';
 
-export const getOrderSvg = (type) => {
+export const getOrderSvg = (type: string) => {
   switch (type) {
     case OrderTypeSourceEnum.WHATSAPP_ORDER:
       return <SVGS.WhatsappOrder />;

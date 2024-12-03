@@ -1,18 +1,19 @@
 import { SVGS } from '@zonofi/commerce-design-system';
-import { ThemeContext, colors, textInputValidate } from '@zonofi/shared';
+import { ThemeContext, colors } from '@zonofi/shared';
 import React, { useContext, useRef, useState } from 'react';
 import { Modal } from 'react-bootstrap';
 import {
   TouchableOpacity,
   Image,
   View,
-  StyleSheet,
   Text,
   TextInput,
   Dimensions,
 } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
+import EStyleSheet from 'react-native-extended-stylesheet';
+import { textInputValidate } from '@zonofi/common';
 
 /* eslint-disable-next-line */
 export interface ReturnCommentPopUpProps {
@@ -160,8 +161,6 @@ export const ReturnCommentPopUp: React.FC<ReturnCommentPopUpProps> = ({
     </>
   );
 };
-
-import EStyleSheet from 'react-native-extended-stylesheet';
 
 const styles = EStyleSheet.create({
   container: {

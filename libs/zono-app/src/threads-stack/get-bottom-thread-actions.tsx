@@ -137,7 +137,7 @@ export const createBottomThreadOptions = ({
       isIssueRoleAssigned ? <SVGS.RemoveThread /> : <SVGS.MakeAsAdmin />,
       isIssueRoleAssigned ? Strings.REMOVE_FROM_ISSUE : Strings.ASSIGN_TO_ISSUE,
       () => {
-        handleIssueThreadRole(
+        handleIssueThreadRole?.(
           memberSelected?.issueRole,
           memberSelected?.inviteId
         );

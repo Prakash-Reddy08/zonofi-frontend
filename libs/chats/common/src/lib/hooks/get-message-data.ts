@@ -2,7 +2,7 @@ import {
   dispatch,
   getAllChannelsAndThreads,
   getChannelMessages,
-  getIssueThreads,
+  getAllIssueThreads,
   store,
   updateChatActionDrawer,
   updateSelectedMessage,
@@ -58,7 +58,7 @@ const getThreadInfo = (
     }[]
   >
 ): ThreadInfo => {
-  const allIssues = getIssueThreads(store.getState());
+  const allIssues = getAllIssueThreads(store.getState());
   const threadDetails = Object.entries(threadsActions || {})?.[0];
   const threadId = threadDetails?.[0];
   if (threadId) {
@@ -96,7 +96,7 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     data,
   } = message || {};
 
-  const { customerId } = useGetCurrentChannelData();
+  const { customerId, channelId } = useGetCurrentChannelData();
   const channelMessagesSelector = getChannelMessages(channel);
   const messages = channelMessagesSelector(store.getState());
   const repliedForMessage = messages?.find(
@@ -106,7 +106,7 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
   const { setMessageSeen } = useSetMessageStatus();
 
   useEffect(() => {
-    setMessageSeen(envelope);
+    setMessageSeen(envelope, channelId);
   }, []);
 
   const {
@@ -225,5 +225,6 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     isTextMessage,
     msgType: type,
     text,
+    timetoken: String(timetoken),
   };
 };

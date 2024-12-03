@@ -1,5 +1,5 @@
-import React, { useContext } from 'react';
-import { ThemeContext } from '@zonofi/shared';
+import React, { useContext, useMemo } from 'react';
+import { CustomSvg, ThemeContext } from '@zonofi/shared';
 import { LoadingSpinner, SVGS } from '@zonofi/zono-money-design-system';
 import { useAppSelector } from '@zonofi/zono-money-helpers';
 import { getCustomerInvite } from '@zonofi/zono-money-store';
@@ -9,12 +9,25 @@ import {
 } from '@zonofi/zono-money-whatsapp-stack';
 import { useCatalogueScreen } from './useCatalogueScreen';
 import './catalogue-screen.scss';
+import { isUndefined } from 'lodash';
+import { useLocation } from 'react-router';
 
 export const CatalogueScreen: React.FC = () => {
   const { theme } = useContext(ThemeContext);
+  const location = useLocation();
 
-  const isCatalogue = location?.pathname?.includes('catalogue');
-  const isPriceList = location?.pathname?.includes('pricelist');
+  const isCatalogue = useMemo(
+    () => location?.pathname?.includes('catalogue'),
+    []
+  );
+  const isPriceList = useMemo(
+    () => location?.pathname?.includes('pricelist'),
+    []
+  );
+  const isCampaign = useMemo(
+    () => location?.pathname?.includes('campaign'),
+    []
+  );
 
   const inviteData = useAppSelector(getCustomerInvite);
 
@@ -36,6 +49,7 @@ export const CatalogueScreen: React.FC = () => {
     onDecrement,
     onIncrement,
     onDelete,
+    onChangeQuantity,
     addToCartAPIResponse,
     editOrderResponse,
     getCampaignDetailsResponse,
@@ -45,6 +59,13 @@ export const CatalogueScreen: React.FC = () => {
     pricelistDetailsAPIResponse,
     buttonText,
     showPrice,
+    showImage,
+    showToastError,
+    setShowToastError,
+    searchKey,
+    setSearchKey,
+    showSearchBar,
+    setShowSearchBar,
   } = useCatalogueScreen();
 
   return (
@@ -53,39 +74,83 @@ export const CatalogueScreen: React.FC = () => {
       style={{ background: '#F1F2F4', ...theme.fontConfig.regular }}
     >
       {/* header section start  */}
-      <div className="catalogue_header_section">
-        <div className="left_sec">
-          <div>
-            <div
-              className="leftname"
-              style={{ ...theme.fontConfig.condensedSemiBold }}
-            >
-              {getName(inviteData?.buyer?.name)}
+      {showSearchBar && (isCatalogue || isCampaign) ? (
+        <div className="catalogue_search_container">
+          <div className="catalogue_search_bar">
+            <img
+              height={20}
+              width={20}
+              src={SVGS.LeftArrowBlack}
+              onClick={() => {
+                setSearchKey('');
+                setShowSearchBar(false);
+              }}
+            />
+            {/* <img height={20} width={20} src={SVGS.SearchIconOrder} /> */}
+            <input
+              className="catalogue_search_input"
+              value={searchKey}
+              placeholder="Search with Product name or SKU"
+              autoFocus
+              onChange={(e) => {
+                setSearchKey(e?.target?.value);
+              }}
+            />
+            {searchKey?.length !== 0 && (
+              <img
+                src={SVGS.XCircle}
+                onClick={() => {
+                  setSearchKey('');
+                }}
+              />
+            )}
+          </div>
+        </div>
+      ) : (
+        <div className="catalogue_header_section">
+          <div className="left_sec">
+            <div>
+              <div
+                className="leftname"
+                style={{ ...theme.fontConfig.condensedSemiBold }}
+              >
+                {getName(inviteData?.buyer?.name)}
+              </div>
+            </div>
+            <div className="head_name">
+              <h3 style={{ ...theme.fontConfig.condensedSemiBold }}>
+                {inviteData?.buyer?.name}
+              </h3>
+              <span className="catalogue">
+                {isCatalogue
+                  ? 'Catalogue'
+                  : isPriceList
+                  ? 'Price List'
+                  : getCampaignDetailsResponse?.data?.data?.type === 'ORDER'
+                  ? 'Book order for'
+                  : 'Get Quote for'}
+                <span style={{ ...theme.fontConfig.condensedSemiBold }}>
+                  {` ${
+                    getCampaignDetailsResponse?.data?.data?.campaignName || ''
+                  } `}
+                </span>
+                {campaignId && 'products'}
+              </span>
             </div>
           </div>
-          <div className="head_name">
-            <h3 style={{ ...theme.fontConfig.condensedSemiBold }}>
-              {inviteData?.buyer?.name}
-            </h3>
-            <span className="catalogue">
-              {isCatalogue
-                ? 'Catalogue'
-                : isPriceList
-                ? 'Price List'
-                : getCampaignDetailsResponse?.data?.data?.type === 'ORDER'
-                ? 'Book order for'
-                : 'Get Quote for'}
-              <span style={{ ...theme.fontConfig.condensedSemiBold }}>
-                {` ${getCampaignDetailsResponse?.data?.data?.name || ''} `}
-              </span>
-              {campaignId && 'products'}
-            </span>
+          <div className="right_sec">
+            {isCatalogue || isCampaign ? (
+              <img
+                src={SVGS.SearchBlack}
+                className="search_img"
+                onClick={() => setShowSearchBar(true)}
+              />
+            ) : (
+              <img src={SVGS.ZotokLogoGreen} />
+            )}
           </div>
         </div>
-        <div className="right_sec">
-          <img src={SVGS.ZotokLogoGreen} />
-        </div>
-      </div>
+      )}
       {/* header section end  */}
       {/* main section start  */}
       {categories && (
@@ -123,12 +188,10 @@ export const CatalogueScreen: React.FC = () => {
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
+              textAlign: 'center',
             }}
           >
-            {' '}
-            Oops!
-            <br />
-            No Products Linked to You in This Campaign
+            No Products Found
           </span>
         </div>
       )}
@@ -145,7 +208,9 @@ export const CatalogueScreen: React.FC = () => {
             onIncrement={onIncrement}
             onAddToCart={onAddToCart}
             onDelete={onDelete}
+            onChangeQuantity={onChangeQuantity}
             buttonText={buttonText}
+            showImage={showImage}
           />
         ) : (
           <ProductCatalogueWithoutPrice
@@ -155,7 +220,9 @@ export const CatalogueScreen: React.FC = () => {
             onIncrement={onIncrement}
             onAddToCart={onAddToCart}
             onDelete={onDelete}
+            onChangeQuantity={onChangeQuantity}
             buttonText={buttonText}
+            showImage={showImage}
           />
         )}
         <div ref={lastItemRef} />
@@ -168,10 +235,24 @@ export const CatalogueScreen: React.FC = () => {
       )}
       {/* main section end  */}
       {/* footer section start */}
+      {showToastError?.show && (
+        <div className="catalogue_toast_error">
+          <span>{showToastError?.message}</span>
+          <img
+            src={SVGS.XCircle}
+            onClick={() =>
+              setShowToastError({
+                show: false,
+                message: '',
+              })
+            }
+          />
+        </div>
+      )}
       {!getCartAPIResponse?.isLoading &&
         getCartAPIResponse?.isSuccess &&
         !isCatalogueLoading &&
-        orderSummary?.skuCount &&
+        !isUndefined(orderSummary?.skuCount) &&
         orderSummary?.skuCount !== 0 && (
           <div className="catalogue_footer_sec">
             <div className="catalogue_footer_sec_list">

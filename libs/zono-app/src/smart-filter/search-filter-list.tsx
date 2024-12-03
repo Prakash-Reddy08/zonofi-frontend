@@ -56,7 +56,7 @@ const SearchFilterListView: React.FC<SearchFilterListProps> = ({
     <>
       <Text
         style={[
-          globalStyles.ttHovesDemiBold10,
+          globalStyles.ttHovesDemiBold12,
           globalStyles.mV16,
           globalStyles.letterSpaceOneAndtwoTenth,
           { color: colors['lightTheme'].textPrimary },

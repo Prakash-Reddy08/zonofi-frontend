@@ -1,0 +1,129 @@
+// Tab styles
+.tabs-container {
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  width: 100%;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  
+}
+
+.tabs-header {
+  border-bottom: 1px solid #e5e7eb;
+  display: flex;
+  gap: 2rem;
+  padding: 1rem;
+
+  button {
+    background: none;
+    border: none;
+    color: #6b7280;
+    cursor: pointer;
+    font-size: 1rem;
+    padding: 0.5rem 0;
+    position: relative;
+
+    &.active {
+      color: #3b82f6;
+      font-weight: 500;
+
+      &::after {
+        content: '';
+        position: absolute;
+        bottom: -1rem;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: #3b82f6;
+      }
+    }
+  }
+}
+
+.tab-content {
+  padding: 1.5rem;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+// Details tab specific styles
+.product-info {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+
+  img {
+    width: 80px;
+    height: 80px;
+    object-fit: cover;
+    border-radius: 4px;
+  }
+}
+
+.tags {
+  display: flex;
+  gap: 0.5rem;
+  margin: 0.5rem 0;
+
+  span {
+    padding: 0.25rem 0.75rem;
+    border-radius: 999px;
+    font-size: 0.875rem;
+
+    &.masala {
+      background: #e0f2fe;
+      color: #0369a1;
+    }
+
+    &.chaat {
+      background: #fef3c7;
+      color: #92400e;
+    }
+  }
+}
+
+// CFAs tab specific styles
+.cfa-list {
+  .cfa-item {
+    display: grid;
+    grid-template-columns: auto 1fr repeat(2, auto);
+    align-items: center;
+    gap: 1rem;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid #e5e7eb;
+
+    &:last-child {
+      border-bottom: none;
+    }
+
+    .avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 500;
+
+      &.blue { background: #3b82f6; }
+      &.green { background: #10b981; }
+      &.orange { background: #f59e0b; }
+    }
+  }
+}
+
+// Images tab specific styles
+.product-images {
+  display: grid;
+  gap: 1rem;
+
+  img {
+    width: 100%;
+    border-radius: 8px;
+    border: 1px solid #e5e7eb;
+  }
+}

@@ -4,8 +4,12 @@ import { globalStyles, colors } from '../styles';
 import { Strings } from '../constants';
 import { AnimatedTextInput, GradientButton, Text } from '../common';
 import { AnimatedTextInputRef, AuthState, InputKeyboardType } from '../types';
-import { emailValidate, mobileNumberValidate, valueRequired } from '../helpers';
 import { useUserSendOtpMutation } from '@zonofi/seller-rtk-store';
+import {
+  mobileNumberValidate,
+  valueRequired,
+  emailValidate,
+} from '@zonofi/common';
 
 const MASK_NUM = '9999999999';
 const MAX_LEN = 10;

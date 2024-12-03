@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import { Strings, ZONOAPPROUTES } from '../constants';
 import {
   AppName,
+  ConfigModule,
   DevicePlatform,
   User,
   authenticate,
@@ -15,6 +16,7 @@ import {
   useAcceptTeamInviteMutation,
   useAppSelector,
   useLazyGetAllAssignedCustomersQuery,
+  useLazyGetConfigDetailsQuery,
   useLazyGetPrincipalInviteQuery,
   useLazyGetTeamInviteQuery,
   useLazyGetUserPermissionsQuery,
@@ -207,7 +209,6 @@ export const VerifyOtpButton: React.FC<VerifyOtpButtonProps> = ({
       if (!_.isEmpty(workspaces.data)) {
         const workspace = workspaces.data[0];
         const isSalesGuy = user.inviteUserType === InviteUserType.SALES;
-
         if (isSalesGuy) {
           fetchAllAssignedCustomer({
             teamMemberId: user.inviteId,

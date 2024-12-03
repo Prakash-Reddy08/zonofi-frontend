@@ -5,9 +5,7 @@ import {
   fontConfig,
   getFormattedDate,
   heightPercentageToDPBoundsViewPort as hvp,
-  panNumberValidate,
   Strings,
-  valueRequired,
   widthPercentageToDPBoundsViewPort as wvp,
 } from '@zonofi/shared';
 import React, { useEffect, useState } from 'react';
@@ -33,6 +31,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { useDispatch } from 'react-redux';
+import { panNumberValidate, valueRequired } from '@zonofi/common';
 
 /* eslint-disable-next-line */
 export interface BusinessDetailsProps {

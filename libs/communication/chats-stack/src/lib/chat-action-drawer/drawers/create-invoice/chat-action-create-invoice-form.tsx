@@ -50,7 +50,6 @@ interface OrderNumbers {
 }
 
 const fileOptionEnumDetails = (item: string) => {
-  
   switch (item) {
     case 'eWay Bill':
       return 'e_way_bill';
@@ -274,8 +273,6 @@ export const ChatActionCreateInvoiceForm: React.FC<{
     return fetchOrdersResponse?.isLoading;
   }, [fetchOrdersResponse]);
 
- 
-
   useEffect(() => {
     if (fetchOrdersResponse?.isSuccess) {
       // const orders = fetchOrdersResponse?.data?.order?.filter(
@@ -293,8 +290,6 @@ export const ChatActionCreateInvoiceForm: React.FC<{
       );
     }
   }, [fetchOrdersResponse]);
-
- 
 
   return (
     <div
@@ -340,7 +335,7 @@ export const ChatActionCreateInvoiceForm: React.FC<{
             Document & Files
           </span>
           {GetString({
-            text: 'Upload your dispatch here. Accepted file formats PNG, JPEG & PDF. Maximum file size: 5MB.',
+            text: 'Upload your document here. Accepted file formats PNG, JPEG & PDF. Maximum file size: 5MB.',
             fontSize: '12px',
           })}
           {errorInput === 'uploadInvoice' && (

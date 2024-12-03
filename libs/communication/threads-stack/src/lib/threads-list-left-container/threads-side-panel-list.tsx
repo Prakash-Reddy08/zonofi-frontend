@@ -1,190 +1,79 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useMemo } from 'react';
 import { ThreadsTab } from './threads-tab';
 import {
-  dispatch,
   getSelectedPrincipalAccount,
   getThreadTabNavigationValue,
-  getUnreadMesssageCount,
   getWorkspaceId,
-  upsertChannel,
   useAppSelector,
-  Enquiry,
-  getCurrentChannelId,
-  OrderAction,
   ChannelDetails,
-  IssueStatus,
   ChannelTypeEnum,
   getCustomerThreads,
   getIssueThreads,
   getGroupThreads,
   getAppliedThreadsFilter,
+  store,
+  getClosedIssueThreads,
 } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
-import {
-  useGetChannelDetails,
-  useGetAllChannelsMetaData,
-} from '@zonofi/chats-common';
+import { sortThreads, useGetAllChannelsMetaData } from '@zonofi/chats-common';
 import { isEmpty, isUndefined } from 'lodash';
-import { List } from '@mui/material';
+import { useVirtualizer } from '@tanstack/react-virtual';
 
 interface ThreadsSidePanelListProps {
-  selectedIds: string[];
-  orderTags: OrderAction[];
   isArchivedShow?: boolean;
 }
 
 export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
-  selectedIds,
-  orderTags,
   isArchivedShow = false,
 }) => {
-  const workspaceId = useAppSelector(getWorkspaceId);
+  const { theme } = React.useContext(ThemeContext);
+  const listRef = React.useRef<HTMLDivElement>(null);
+  const workspaceId = getWorkspaceId(store.getState());
   const appliedFilters = useAppSelector(getAppliedThreadsFilter);
   const sellerWorkspaceId = useAppSelector(
     getSelectedPrincipalAccount
   )?.principalWorkspaceId;
-  const [filteredThreadData, setFilteredThreadData] = useState<
-    ChannelDetails[]
-  >([]);
 
-  const { theme } = React.useContext(ThemeContext);
-  const { channelMetadata } = useGetAllChannelsMetaData(
-    sellerWorkspaceId || workspaceId
-  );
-  const unReadMessagesCount = useAppSelector(getUnreadMesssageCount);
-  useEffect(() => {
-    for (const chId in unReadMessagesCount) {
-      const channel = {
-        ...channelMetadata[chId],
-        unreadCount: unReadMessagesCount[chId].count,
-      };
-      channelMetadata[chId] = channel;
-    }
-    dispatch(upsertChannel(channelMetadata));
-  }, [channelMetadata, unReadMessagesCount]);
-
+  useGetAllChannelsMetaData([sellerWorkspaceId || workspaceId || '']);
   const customerThreads = Object.values(useAppSelector(getCustomerThreads));
-  const allIssueThreads = Object.values(useAppSelector(getIssueThreads));
-  const issueThreads = allIssueThreads.filter(
-    (thread) =>
-      thread.issueStatus !== IssueStatus.CLOSED || (thread.unreadCount || 0) > 0
-  );
+  const issueThreads = Object.values(useAppSelector(getIssueThreads));
   const groupThreads = Object.values(useAppSelector(getGroupThreads));
+  const closedIssues = Object.values(useAppSelector(getClosedIssueThreads));
   const threadTabNavigationValue = useAppSelector(getThreadTabNavigationValue);
-  const currentChannelId = useAppSelector(getCurrentChannelId);
 
-  const { getChannelDetails } = useGetChannelDetails({});
-
-  const isUUID = (str: string) => {
-    const uuidPattern =
-      /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-    return uuidPattern.test(str);
-  };
-
-  const threadDataMap: Partial<Record<ChannelTypeEnum, ChannelDetails[]>> =
-    useMemo(
-      () => ({
-        [ChannelTypeEnum.CUSTOMERTHREAD]: customerThreads,
-        [ChannelTypeEnum.GROUPTHREAD]: groupThreads,
-        [ChannelTypeEnum.ISSUETHREAD]: issueThreads,
-      }),
-      [customerThreads, groupThreads, issueThreads]
-    );
-
-  const threadData: ChannelDetails[] = useMemo(
-    () =>
-      (threadDataMap?.[threadTabNavigationValue] || [])
-        ?.map((thread) => ({
-          ...thread,
-          unreadCount: unReadMessagesCount?.[thread.id]?.count || 0,
-          hasPriceListEnquiry: thread.hasPriceListEnquiry,
-          action: thread.action,
-        }))
-        .sort(
-          (a, b) =>
-            Number(b.latestMessageTimeToken || '0') -
-            Number(a.latestMessageTimeToken || '0')
-        ),
-    [threadDataMap, threadTabNavigationValue, unReadMessagesCount]
-  );
-
-  const getFilteredTagsData = (data: ChannelDetails[]) => {
-    const filteredTagsData = data?.filter((x) =>
-      x?.action
-        ? selectedIds?.includes(x?.action)
-        : selectedIds?.includes(Enquiry.priceEnquiry) && x?.hasPriceListEnquiry
-    );
-    return filteredTagsData;
-  };
-
-  const getDataFilteredByCustomer = (data: ChannelDetails[]) => {
-    return data.filter(
-      (obj) => obj?.customerId && selectedIds.includes(obj?.customerId)
-    );
-  };
-
-  const getDataFilteredByTransactionType = (
-    data: ChannelDetails[],
-    selectedFilterIds: string[]
-  ) => {
-    return data.filter(
-      (obj) =>
-        obj?.transactionType && selectedFilterIds.includes(obj?.transactionType)
-    );
-  };
-
-  const fetchChannelDetails = () => {
-    getChannelDetails(currentChannelId);
-  };
+  const threadsData: ChannelDetails[] = useMemo(() => {
+    const dataMap: Partial<Record<ChannelTypeEnum, ChannelDetails[]>> = {
+      [ChannelTypeEnum.CUSTOMERTHREAD]: customerThreads,
+      [ChannelTypeEnum.GROUPTHREAD]: groupThreads,
+      [ChannelTypeEnum.ISSUETHREAD]: issueThreads,
+    };
+    return sortThreads(dataMap?.[threadTabNavigationValue] || []);
+  }, [customerThreads, groupThreads, issueThreads, threadTabNavigationValue]);
 
   const dataToDisplay = useMemo(() => {
-    if (selectedIds?.filter((i) => i !== 'all')?.length > 0) {
-      return filteredThreadData;
-    }
     if (isArchivedShow) {
-      return allIssueThreads?.filter(
-        (x) => x.issueStatus === IssueStatus.CLOSED
-      );
+      return sortThreads(closedIssues);
     }
     if (appliedFilters?.filteredChannels?.length !== 0) {
-      return threadData?.filter((i) =>
+      const filteredThreads = threadsData?.filter((i) =>
         appliedFilters?.filteredChannels?.includes(i?.id)
       );
+      return sortThreads(filteredThreads);
     }
-    return threadData;
+    return sortThreads(threadsData);
   }, [
-    selectedIds,
     isArchivedShow,
-    threadData,
-    filteredThreadData,
-    allIssueThreads,
     appliedFilters?.filteredChannels,
+    threadsData,
+    closedIssues,
   ]);
 
-  useEffect(() => {
-    let filterResults = threadData;
-    if (selectedIds?.some((x) => isUUID(x))) {
-      filterResults = getDataFilteredByCustomer(filterResults);
-    }
-    if (selectedIds?.some((x) => (orderTags as string[])?.includes(x))) {
-      filterResults = getFilteredTagsData(filterResults);
-    }
-    const onlyTransactionTypeSelectedIds = selectedIds?.filter(
-      (x) => !(orderTags as string[])?.includes(x) && !isUUID(x)
-    );
-
-    if (onlyTransactionTypeSelectedIds?.length !== 0) {
-      filterResults = getDataFilteredByTransactionType(
-        filterResults,
-        onlyTransactionTypeSelectedIds
-      );
-    }
-    setFilteredThreadData(filterResults);
-  }, [selectedIds, JSON.stringify(dataToDisplay), isArchivedShow]);
-
-  useEffect(() => {
-    fetchChannelDetails();
-  }, [currentChannelId]);
+  const rowVirtualizer = useVirtualizer({
+    count: dataToDisplay.length,
+    getScrollElement: () => listRef.current,
+    estimateSize: useCallback(() => 75, []), // Estimated height of each row
+    overscan: 5, // Number of items to render outside of the visible area
+  });
 
   return isEmpty(dataToDisplay) || isUndefined(dataToDisplay) ? (
     <div className="threads-side-panel-list-empty-screen">
@@ -201,16 +90,26 @@ export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
       </span>
     </div>
   ) : (
-    <List className="threads-side-panel-list">
-      {dataToDisplay
-        .sort(
-          (a, b) =>
-            Number(b.latestMessageTimeToken || '0') -
-            Number(a.latestMessageTimeToken || '0')
-        )
-        .map((tab, index) => (
-          <ThreadsTab key={tab.id} tab={tab} />
+    <div ref={listRef} className="threads-side-panel-list">
+      <div
+        className="threads-list-container"
+        style={{
+          height: `${rowVirtualizer.getTotalSize()}px`,
+        }}
+      >
+        {rowVirtualizer.getVirtualItems().map((virtualItem) => (
+          <div
+            key={dataToDisplay[virtualItem.index].id}
+            className="threads-list-item"
+            style={{
+              height: `${virtualItem.size}px`,
+              transform: `translateY(${virtualItem.start}px)`,
+            }}
+          >
+            <ThreadsTab tab={dataToDisplay[virtualItem.index]} />
+          </div>
         ))}
-    </List>
+      </div>
+    </div>
   );
 };

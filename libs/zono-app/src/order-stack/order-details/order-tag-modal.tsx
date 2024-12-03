@@ -13,7 +13,7 @@ import {
   useGetLoggedInUserType,
   useLazyTagListQuery,
 } from '@zonofi/seller-rtk-store';
-import React, { Ref } from 'react';
+import React from 'react';
 import { ScrollView, TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { Divider } from 'react-native-paper';
@@ -29,12 +29,12 @@ interface Props {
   getOrder: () => void;
 }
 
-export const OrderTagModal = React.forwardRef(
-  (props: Props, ref: Ref<BottomSheetModal>) => {
+export const OrderTagModal = React.forwardRef<BottomSheetModal, Props>(
+  (props, ref) => {
     const { tags: orderTags = [], orderIds, getOrder } = props;
     const snapPoints = React.useMemo(() => ['80%'], []);
     const onClose = () => {
-      ref?.current?.close();
+      ref?.current?.dismiss();
       getOrder();
     };
 

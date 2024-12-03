@@ -3,12 +3,6 @@ export enum ButtonVariants {
   GRADIENT = 'gradient',
 }
 
-export enum InputErrorType {
-  ONLY_DIGITS_ALLOWED = 'ONLY_DIGITS_ALLOWED',
-  NO_SPECIAL_CHARACTERS = 'NO_SPECIAL_CHARACTERS',
-  VALID_MOBILE_NUMBER = 'VALID_MOBILE_NUMBER',
-  VALUE_REQUIRED = 'VALUE_REQUIRED',
-}
 export enum InputKeyboardType {
   TEXT = 'default',
   NUMBER = 'numeric',
@@ -330,5 +324,5 @@ export enum PricingStrategy {
   PINCODE_PRICE = 'pinCode-price',
   PINCODE_CFA = 'pinCode-cfa-price',
   PINCODE_CFA_CUSTOMER = 'pinCode-cfa-customer-price',
-  PINCODE_CUSTOMER = 'pinCode-customer-price'
+  PINCODE_CUSTOMER = 'pinCode-customer-price',
 }

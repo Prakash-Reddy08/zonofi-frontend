@@ -7,8 +7,6 @@ import {
   ThemeContext,
   colors,
   fontConfig,
-  gstinValidate,
-  valueRequired,
 } from '@zonofi/shared';
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
@@ -17,7 +15,7 @@ import {
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
 import Icon from 'react-native-easy-icon';
-import { getConfigValue } from '@zonofi/common';
+import { getConfigValue, gstinValidate, valueRequired } from '@zonofi/common';
 
 /* eslint-disable-next-line */
 export interface GstValidationFormProps {

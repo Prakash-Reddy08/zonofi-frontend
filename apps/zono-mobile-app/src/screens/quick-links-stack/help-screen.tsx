@@ -8,7 +8,7 @@ import {
   globalStyles,
 } from '@zonofi/zono-app';
 import { Linking, SafeAreaView, TouchableOpacity, View } from 'react-native';
-import { QuickLinksStackNavProps } from '../../navigation';
+import { QuickLinksStackNavProps } from '@zonofi/zono-app';
 
 interface HelpCard {
   onPress: () => void;

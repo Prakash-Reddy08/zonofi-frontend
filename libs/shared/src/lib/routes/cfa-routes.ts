@@ -34,6 +34,8 @@ export const CFA_COMMERCE_APP_ROUTES = {
   CUSTOMERS_LIST: '/admin/customers',
   DIVISIONS_LIST: '/admin/divisions',
   PRICE_LIST: '/admin/priceList',
+  CAMPAIGN_LIST: '/admin/campaigns',
+  CAMPAIGN_DETAILS: '/admin/campaign/details',
   PRICE_LIST_UPLOAD: '/admin/priceList/upload',
   EDIT_PRICE_LIST: '/admin/priceList/edit',
   CFA_LIST: '/admin/cfa',

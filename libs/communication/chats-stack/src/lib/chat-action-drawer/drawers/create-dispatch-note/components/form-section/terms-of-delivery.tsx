@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import getString from '../getString';
-import { SwitchComponent } from '@zonofi/ui-components';
-import { InputTextArea } from '@zonofi/ui-components';
+import { ZoSwitch } from '@zonofi/zo-components';
+import { ZoInputTextArea } from '@zonofi/zo-components';
 import { DispatchNoteState } from '../../create-dispatch-note';
 
 interface TermsOfDeliveryProps {
@@ -26,7 +26,7 @@ const TermsOfDelivery = (props: TermsOfDeliveryProps) => {
   return (
     <div className="dispatch-note-from">
       <div className="dispatch-note-switch-title">
-        <SwitchComponent
+        <ZoSwitch
           checked={showTermsOfDelivery}
           onClick={() => {
             setTermsOfDelivery(!showTermsOfDelivery);
@@ -48,7 +48,7 @@ const TermsOfDelivery = (props: TermsOfDeliveryProps) => {
             text: 'Enter terms of delivery for the customer',
             fontSize: '12px',
           })}
-          <InputTextArea
+          <ZoInputTextArea
             value={dispatchNoteData.deliveryTerms}
             onChange={(e) => {
               onChange('deliveryTerms', e.target.value);

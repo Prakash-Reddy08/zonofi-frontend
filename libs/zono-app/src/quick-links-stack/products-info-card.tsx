@@ -1,8 +1,14 @@
-import { StyleSheet, TouchableOpacity, View } from 'react-native';
+import {
+  Image,
+  ImageSourcePropType,
+  StyleSheet,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import { ThreeVerticalSectionsCard } from '../bottom-navigation-stack';
 import { colors, globalStyles } from '../styles';
 import Icon from 'react-native-easy-icon';
-import { Strings } from '../constants';
+import { ACTUAL_WIDTH, Strings } from '../constants';
 import {
   ComOrderDataLine,
   ProductVariants,
@@ -19,9 +25,9 @@ import {
   OrderEditActionType,
   ProductCardType,
 } from '../types';
-import { startCase, camelCase } from 'lodash';
+import { startCase, camelCase, cloneDeep } from 'lodash';
 import { AddToOrder } from '../order-stack';
-import { SVGS } from '../assets';
+import { PNGS, SVGS } from '../assets';
 import { Divider } from 'react-native-paper';
 
 interface ProductsInfoCardProps {
@@ -41,9 +47,10 @@ interface ProductsInfoCardProps {
   isRemap?: boolean;
   isHideAddToCartOrOrder?: boolean;
   screen?: string;
-  onProductItemPress?: (item: ProductVariants) => void;
+  onProductItemPress?: (item: number) => void;
   requiredThirdSection?: React.ReactNode;
   cfaId?: string;
+  isShowImg?: boolean;
 }
 const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
   item,
@@ -61,12 +68,31 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
   onProductItemPress,
   requiredThirdSection,
   cfaId: currentCfaId,
+  isShowImg = true,
 }) => {
   const CategoryList = useAppSelector(getCategoriesList);
   const allSelectedItems = useAppSelector(getAllSelectedItems);
+  const sortedAssets = React.useMemo(
+    () =>
+      cloneDeep(item?.assets)?.sort((a, b) => a?.sequenceNo - b?.sequenceNo),
+    [item?.assets]
+  );
+
+  const [imgUrl, setImgUrl] = React.useState<ImageSourcePropType>(
+    sortedAssets?.[0]?.redirectUrl
+      ? {
+          uri: sortedAssets?.[0]?.redirectUrl,
+        }
+      : (PNGS.DefaultProductImg as ImageSourcePropType)
+  );
   const isSelected = allSelectedItems.some(
     (selectedItem) => selectedItem.id === item.id?.toString()
   );
+
+  const onImgError = () => {
+    // set Default product img
+    setImgUrl(PNGS.DefaultProductImg as ImageSourcePropType);
+  };
 
   const isAddToCart = useMemo(
     () =>
@@ -88,26 +114,27 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
     return (
       <ThreeVerticalSectionsCard
         border={true}
-        onPress={() => onProductCardPress(item?.id)}
+        onPress={() => onProductCardPress?.(item?.id)}
         containerStyles={[
           globalStyles.pV12,
           globalStyles.mV6,
           index === 0 && CategoryList?.length === 0 && globalStyles.mT14,
+          globalStyles.flex1,
         ]}
         disabled={screen === 'product' || screen === 'preview'}
         firstSection={
-          <View style={[globalStyles.flexColumn]}>
+          <View style={[globalStyles.flexColumn, globalStyles.flexWrap]}>
             <View
               style={[
                 globalStyles.flexRowAlCenter,
-                globalStyles.mB3,
                 globalStyles.gap4,
+                globalStyles.flexWrap,
               ]}
             >
               {item?.collections?.includes(Strings.NEW.toLowerCase()) && (
                 <NewTag />
               )}
-              {item?.promotions?.map((item) => (
+              {item?.promotions?.slice(0, 2)?.map((item) => (
                 <PromotionTag
                   promotionType={item?.promotionType}
                   baseQty={item?.minQtyASC}
@@ -115,6 +142,14 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
                   discount={Number(item?.discount)}
                 />
               ))}
+              {item?.promotions && item?.promotions?.length > 2 && (
+                <Text
+                  style={[
+                    globalStyles.ttHovesDemiBold12,
+                    { color: colors['lightTheme'].secondaryBlack },
+                  ]}
+                >{`+${Number(item?.promotions?.length) - 2}`}</Text>
+              )}
             </View>
             <View style={[globalStyles.flexRowAlCenter]}>
               <Text
@@ -136,63 +171,66 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
           </View>
         }
         secondSection={
-          <View
-            style={[
-              globalStyles.flexRowAlCenterJcFlexStart,
-              globalStyles.mT5,
-              globalStyles.flexWrap,
-            ]}
-          >
-            <View style={[globalStyles.flexRowAlBaselineJcStart]}>
-              <Text
-                style={[
-                  globalStyles.ttHovesMedium12,
-                  {
-                    color: colors['lightTheme'].textSecondary,
-                  },
-                ]}
-              >
-                {`${Strings.TAX}: `}
-              </Text>
-              <Text
-                style={[
-                  globalStyles.ttHovesMedium12,
-                  { color: colors['lightTheme'].primaryTextBlack },
-                ]}
-              >
-                {`${item.taxCategory?.name?.split('-')?.[1] || 0}%`}
-              </Text>
-            </View>
-            <Icon
-              name="dot-single"
-              type="entypo"
-              color="black"
-              style={[globalStyles.mH2]}
-            />
-            <View style={[globalStyles.flexRowAlBaselineJcStart]}>
-              <Text
-                style={[
-                  globalStyles.ttHovesMedium12,
-                  {
-                    color: colors['lightTheme'].textSecondary,
-                  },
-                ]}
-              >
-                {Strings.PACK_SIZE}
-              </Text>
-              <View style={[globalStyles.flexRowAlCenterJcCenter]}>
-                <View>
-                  <Text
-                    style={[
-                      globalStyles.ttHovesMedium12,
-                      { color: colors['lightTheme'].primaryTextBlack },
-                    ]}
-                  >
-                    {item?.packSize || 0}
-                  </Text>
+          <View style={[globalStyles.gap4]}>
+            <View
+              style={[
+                globalStyles.flexRowAlCenterJcFlexStart,
+                globalStyles.mT5,
+                globalStyles.flexWrap,
+              ]}
+            >
+              <View style={[globalStyles.flexRowAlBaselineJcStart]}>
+                <Text
+                  style={[
+                    globalStyles.ttHovesMedium12,
+                    {
+                      color: colors['lightTheme'].textSecondary,
+                    },
+                  ]}
+                >
+                  {`${Strings.TAX}: `}
+                </Text>
+                <Text
+                  style={[
+                    globalStyles.ttHovesMedium12,
+                    { color: colors['lightTheme'].primaryTextBlack },
+                  ]}
+                >
+                  {`${item.taxCategory?.name?.split('-')?.[1] || 0}%`}
+                </Text>
+              </View>
+              <Icon
+                name="dot-single"
+                type="entypo"
+                color="black"
+                style={[globalStyles.mH2]}
+              />
+              <View style={[globalStyles.flexRowAlBaselineJcStart]}>
+                <Text
+                  style={[
+                    globalStyles.ttHovesMedium12,
+                    {
+                      color: colors['lightTheme'].textSecondary,
+                    },
+                  ]}
+                >
+                  {Strings.PACK_SIZE}
+                </Text>
+                <View style={[globalStyles.flexRowAlCenterJcCenter]}>
+                  <View>
+                    <Text
+                      style={[
+                        globalStyles.ttHovesMedium12,
+                        { color: colors['lightTheme'].primaryTextBlack },
+                      ]}
+                    >
+                      {item?.packSize || 0}
+                    </Text>
+                  </View>
                 </View>
               </View>
             </View>
+            {isShowImg && <ProductPrice price={item?.price || 0} />}
           </View>
         }
         thirdSection={
@@ -200,7 +238,9 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
             requiredThirdSection
           ) : (
             <>
-              <Divider style={[globalStyles.divider, globalStyles.mT10]} />
+              {!isShowImg && (
+                <Divider style={[globalStyles.divider, globalStyles.mT10]} />
+              )}
               <View
                 style={[
                   globalStyles.flexRowAlCenterJcSpaceBetn,
@@ -209,27 +249,7 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
                   globalStyles.gap8,
                 ]}
               >
-                <View style={[globalStyles.flexRowAlBaselineJcStart]}>
-                  <Text
-                    style={[
-                      globalStyles.ttHovesMedium12,
-                      {
-                        color: colors['lightTheme'].textSecondary,
-                      },
-                    ]}
-                  >
-                    {Strings.PRICE}
-                  </Text>
-                  <Text
-                    style={[
-                      globalStyles.ttHovesDemiBold16,
-                      globalStyles.mL4,
-                      { color: colors['lightTheme'].textPrimary },
-                    ]}
-                  >
-                    {getFormattedAmount((item.price ?? 0) / 100)}
-                  </Text>
-                </View>
+                {!isShowImg && <ProductPrice price={item?.price || 0} />}
                 {isAddToCart && (
                   <AddToCart
                     selectedOrder={item}
@@ -255,11 +275,15 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
     );
   };
 
-  return screen === 'product' ? (
+  return (
     <TouchableOpacity
-      onPress={() => onProductItemPress(item)}
+      onPress={() => {
+        if (screen) onProductItemPress?.(item?.id);
+        else onProductCardPress?.(item?.id);
+      }}
       activeOpacity={0.7}
       style={[
+        globalStyles.flex1,
         globalStyles.borderRd8,
         globalStyles.mV4,
         globalStyles.flexRow,
@@ -272,28 +296,73 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
         },
       ]}
     >
-      <Icon
-        type={'material-community'}
-        name={isSelected ? 'checkbox-marked' : 'checkbox-blank-outline'}
-        color={
-          isSelected
-            ? colors['lightTheme'].brandiesBlue
-            : colors['lightTheme'].textSecondaryGRey
-        }
-        size={16}
-        style={[globalStyles.mT32, globalStyles.pL8]}
-      />
+      <View style={[globalStyles.flexRow, globalStyles.pL8]}>
+        {screen === 'product' && (
+          <Icon
+            type={'material-community'}
+            name={isSelected ? 'checkbox-marked' : 'checkbox-blank-outline'}
+            color={
+              isSelected
+                ? colors['lightTheme'].brandiesBlue
+                : colors['lightTheme'].textSecondaryGRey
+            }
+            size={16}
+            style={[isShowImg ? globalStyles.mT12 : globalStyles.mT32]}
+          />
+        )}
+        {isShowImg && (
+          <Image
+            style={[
+              styles.img,
+              globalStyles.borderRd4,
+              globalStyles.alignSelfCenter,
+            ]}
+            source={imgUrl}
+            onError={onImgError}
+          />
+        )}
+      </View>
       <ProductsInfoCardData />
     </TouchableOpacity>
-  ) : (
-    <ProductsInfoCardData />
   );
 };
+
+interface ProductPriceProps {
+  price: number;
+}
+const ProductPrice: React.FC<ProductPriceProps> = ({ price }) => (
+  <View style={[globalStyles.flexRowAlBaselineJcStart]}>
+    <Text
+      style={[
+        globalStyles.ttHovesMedium12,
+        {
+          color: colors['lightTheme'].textSecondary,
+        },
+      ]}
+    >
+      {Strings.PRICE}
+    </Text>
+    <Text
+      style={[
+        globalStyles.ttHovesDemiBold16,
+        globalStyles.mL4,
+        { color: colors['lightTheme'].textPrimary },
+      ]}
+    >
+      {getFormattedAmount(price / 100)}
+    </Text>
+  </View>
+);
 
 export const ProductsInfoCard = React.memo(ProductsInfoCardView);
 
 const styles = StyleSheet.create({
   percentText: {
     fontSize: 8,
+  },
+  img: {
+    width: ACTUAL_WIDTH * 0.25,
+    height: '80%',
+    resizeMode: 'contain',
   },
 });

@@ -1,5 +1,5 @@
 import { OrderStatusEnum } from '../helpers';
-import { Cfa } from '../products';
+import { Asset, Cfa } from '../products';
 
 export enum OrderLogsTypes {
   UPDATE = 'update',
@@ -89,6 +89,7 @@ export enum OrderedUserType {
   CUSTOMER = 'C',
   CFA = 'CFA',
   SALES = 'Sales',
+  CUSTOMER_2 = 'Customer',
 }
 
 export interface Facet3 {
@@ -149,6 +150,7 @@ export interface Order {
 
 export interface OrderLine {
   id: number;
+  assets?: Asset[];
   sku: string;
   skuName: string;
   description: string;
@@ -257,6 +259,7 @@ export interface ProductVariant {
   packSize: number;
   PTR: number;
   cfas: Cfa[];
+  assets: Asset[];
 }
 
 export interface ProductDetails {
@@ -280,6 +283,15 @@ export interface CustomerDetails {
   emailAddress: string;
   id: number;
   customerChannels: CustomerChannel[];
+  user?: {
+    createdAt: string;
+    updatedAt: string;
+    deletedAt: null;
+    identifier: string;
+    verified: boolean;
+    lastLogin: null;
+    id: number;
+  };
 }
 
 export interface CustomerChannel {
@@ -402,6 +414,7 @@ export interface ProductVariant {
   currencyCode: string;
   languageCode: string;
   name: string;
+  assetUrl: string;
 }
 
 export interface ProductVariantPrice {
@@ -598,6 +611,7 @@ export interface LineData {
   discountType?: 'direct' | 'percent';
   lineDiscount?: LineDiscount;
   cfaId?: string;
+  assets?: Asset[];
 }
 
 export interface invoiceLineSummary {
@@ -874,10 +888,13 @@ export interface getProductsDetailsResponse {
 }
 
 export interface ProductVariantAttribute {
+  expiryDate?: string;
+  MRP?: number;
+  PTR?: number;
   id: string;
   createdDate: string;
   updatedDate: string;
-  productVariantId: string;
+  productVariantId: number;
   ean: string;
   erpId: string;
   vairantCode: string;
@@ -1303,6 +1320,7 @@ export interface POLines {
   moqError?: boolean;
   updatedQty?: number;
   lineDiscount?: LineDiscount;
+  assets?: Asset[];
 }
 
 export interface ManualProductMappingRequest {
@@ -1961,20 +1979,20 @@ export interface OrderLogsResponse {
 
 export interface Audit {
   date: string;
-  orderId:string;
-  orderLineId:string;
+  orderId: string;
+  orderLineId: string;
   time: string;
   changes: any;
   timestamp: string;
   action: OrderLogsTypes;
   productName: string;
-  oldProductName:string;
-  productVariantName:string;
-  quantity:string;
+  oldProductName: string;
+  productVariantName: string;
+  quantity: string;
   sku: string;
-  unitPrice:string;
-  userName:string
-  createdDate:string
+  unitPrice: string;
+  userName: string;
+  createdDate: string;
 }
 
 interface UpdatePoFileLine {
@@ -2008,7 +2026,8 @@ export interface UpdatePOStatusRequest {
 
 export interface NotifyToBuyerRequest {
   sellerWorkspaceId: string;
-  poFileId: string;
+  poFileId?: string;
+  orderId?: string;
 }
 
 export interface OrderFilterRequest {
@@ -2088,6 +2107,7 @@ export interface ComOrderData {
   notifyToBuyer: boolean;
   cfaId?: string;
   tags?: { id: number; name: string }[];
+  userType?: OrderedUserType;
 }
 export interface ComOrderDataLine {
   sequence: string | number;
@@ -2131,4 +2151,64 @@ export interface TagListRes {
   isStatic: boolean;
   isArchived: boolean;
   id: number;
+}
+export interface CancelOrderResponse {
+  createdAt: string;
+  updatedAt: string;
+  code: string;
+  state: string;
+  active: boolean;
+  createdBy: string;
+  lastModifiedBy: null;
+  poFileId: string;
+  orderPlacedAt: string;
+  couponCodes: string[];
+  currencyCode: string;
+  orderMetaDataId: string;
+  fullFillmentLocationId: string;
+  divisionId: null;
+  headDivisionId: null;
+  subTotal: number;
+  subTotalWithTax: number;
+  taxAmount: number;
+  discount: number;
+  shipping: number;
+  shippingWithTax: number;
+  isArchived: boolean;
+  userType: string;
+  importSource: string;
+  total: number;
+  totalWithTax: number;
+  totalQuantity: number;
+  estimatedDeliveryDate: string;
+  totalLineItems: number;
+  id: number;
+  customerId: number;
+  taxZoneId: null;
+  channelId: number;
+  channel: {
+    token: string;
+    createdAt: string;
+    updatedAt: string;
+    code: string;
+    defaultLanguageCode: string;
+    currencyCode: string;
+    pricesIncludeTax: boolean;
+    applyTax: boolean;
+    id: number;
+    customFields: {
+      workspaceName: string;
+    };
+  };
+  lines: LineData[];
+  orderMetaData: OrderMetaData;
+  customer: CustomerDetails;
+  discounts: string[];
+  taxSummary: string[];
+}
+export interface CancelOrderRequest {
+  customerId: string;
+  orderId: number;
+  workspaceId: string;
+  sellerWorkspaceId: string;
 }

@@ -286,6 +286,7 @@ export const DivisionAddDrawer: React.FC<DivisionAddDrawerProps> = ({
       name: activeHeadDivision?.name,
       code: activeHeadDivision?.code,
       companyCode: companyCode,
+      workspaceId: selectedPrincipal?.sellerId,
     };
 
     if (activeHeadDivision?.id !== '') {

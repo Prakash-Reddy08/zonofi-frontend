@@ -1,19 +1,19 @@
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import {
-    RecentSearchTypes,
-    dispatch,
-    updateSearchKey,
+  RecentSearchTypes,
+  dispatch,
+  updateSearchKey,
 } from '@zonofi/seller-rtk-store';
 import React, { Ref, forwardRef } from 'react';
 import { View } from 'react-native';
 import { AnimatedSearchBar, BottomSheetModalWrapper } from '../common';
 import { Strings } from '../constants';
 import { colors, globalStyles } from '../styles';
-import { DateRange } from '../types';
+import { DateRangeInString } from '../types';
 import { PaymentSearchView } from './payment-search-view';
 
 interface PaymentSearchModalProps {
-  dateRange: DateRange;
+  dateRange: DateRangeInString;
 }
 
 export const PaymentSearchModal = forwardRef(

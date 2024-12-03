@@ -57,6 +57,9 @@ export const NewSwitchTabs: React.FC<NewSwitchTabsProps> = ({
           style={{
             ...tabButtonStyle,
             marginRight: viewportWidth > 600 ? tabButtonStyle?.marginRight : 0,
+            display: 'flex',
+            justifyContent: 'center',
+            alignContent: 'center',
           }}
           onClick={() => {
             setSelectedTab(index);
@@ -68,6 +71,7 @@ export const NewSwitchTabs: React.FC<NewSwitchTabsProps> = ({
               colors={{
                 fill: selectedTab === index ? '#2C9AD9' : theme.text.primary,
               }}
+              width={24}
             />
           )}
           <div
@@ -76,6 +80,7 @@ export const NewSwitchTabs: React.FC<NewSwitchTabsProps> = ({
               color: selectedTab === index ? '#2C9AD9' : theme.text.primary,
               fontFamily: theme.fontConfig.semiBold.fontFamily,
               marginLeft: 4,
+              marginTop:-2,
               ...tabTextStyle,
             }}
             className="comms-font-size-medium"

@@ -1,5 +1,5 @@
 import { getDocumentAsync } from './file-picker';
-import { ResizeImages } from '@zonofi/common';
+import { ResizeImages } from './resize-images';
 
 export const imagePicker = async () => {
   console.log('in pick image', 1);

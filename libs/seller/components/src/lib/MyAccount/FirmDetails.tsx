@@ -1,4 +1,4 @@
-import React, { useContext } from 'react';
+import React, { useContext, useState } from 'react';
 import {
   getUserData,
   useAppSelector,
@@ -12,6 +12,7 @@ import { FirmDetailsConstants, allowedDocumentTypes } from './constants';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { UploadOption } from '@zonofi/seller-design-system';
 import { AddressErrorMsg, FirmDetails_ } from './FirmAddress';
+import { ZoInputText } from '@zonofi/zo-components';
 interface FirmDetailsProps {
   firmDetails: FirmDetails_;
   setFirmDetails: React.Dispatch<React.SetStateAction<FirmDetails_>>;
@@ -34,6 +35,7 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const user = useAppSelector(getUserData);
+  const [isFocused, setIsFocused] = useState(false);
 
   const placeHolderColor = user?.workspaceRoles?.includes('adm')
     ? theme.input.placeHolder
@@ -47,10 +49,10 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
     <View>
       <Text
         style={{
-          fontSize: 16,
+          fontSize: 20,
           color: theme.enableEdit ? '#9295A5' : theme.text.primary,
           fontFamily: theme.fontConfig.semiBold.fontFamily,
-          marginBottom: 28,
+          marginBottom: 24,
         }}
       >
         {FirmDetailsConstants.FIRM_DETAILS}
@@ -61,51 +63,139 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
             flexDirection: 'row',
             width: '100%',
             flexWrap: 'wrap',
-            marginBottom: 12,
+            marginBottom: 20,
+            gap: 16,
           }}
         >
-          <View style={{ flexDirection: 'column' }}>
-            <FloatingTextInput
+          <View style={{ flexDirection: 'column', width: '50%', maxWidth: 400 }}>
+            {/* <FloatingTextInput
               containerStyle={[
                 styles.inputContainerStyle,
                 {
                   borderColor: theme.input.border,
-                  marginBottom: addressErrorMsg.gstNumber.isShow ? 0 : 25,
+                  marginBottom: addressErrorMsg.firmName.isShow ? 0 : 25,
+                  marginTop: screenWidth <= 1431 ? 3 : undefined,
                 },
               ]}
               placeholderTextstyle={[
                 styles.placeholderTextstyle,
-                { color: isGstinDisabled ? '#BFC0C2' : placeHolderColor },
+                { color: placeHolderColor },
               ]}
               textInputStyles={[
                 styles.textInputStyle,
                 fontConfig.default.segoeRegular,
-                { color: isGstinDisabled ? '#BFC0C2' : theme.text.primary },
+                { color: textColor },
               ]}
-              title="GST Number*"
-              value={firmDetails?.gstin}
-              disabled={isGstinDisabled}
+              title="Firm Name*"
+              disabled={isDisabled}
+              value={firmDetails?.firmName}
               onChangeText={(v) => {
                 setAddressErrorMsg({
                   ...addressErrorMsg,
-                  gstNumber: { isShow: false, msg: '' },
+                  firmName: { isShow: false, msg: '' },
                 });
-                setFirmDetails({ ...firmDetails, gstin: v });
+                setFirmDetails({ ...firmDetails, firmName: v });
                 setIsSaveActive(true);
               }}
             />
             <ErrorMessage
-              message={addressErrorMsg?.gstNumber.msg}
-              isShow={addressErrorMsg?.gstNumber.isShow}
+              message={addressErrorMsg?.firmName.msg}
+              isShow={addressErrorMsg?.firmName.isShow}
+            /> */}
+            <ZoInputText
+              name="firmName"
+              title="Company Name"
+              value={firmDetails?.firmName}
+              disabled={isDisabled}
+              required={true}
+              onFocus={() => setIsFocused(true)} // Highlight on focus
+              onBlur={() => setIsFocused(false)} // Remove highlight on blur
+              inputFieldProps={{
+                onChange: (e) => {
+                  const newValue = e.target.value;
+
+                  const namePattern = /^[a-zA-Z\s]+$/; // Allows only letters and spaces
+
+                  const isValidName = namePattern.test(newValue);
+
+                  if (!isValidName) {
+                    setAddressErrorMsg({
+                      ...addressErrorMsg,
+                      firmName: { isShow: true, msg: 'Firm name can only contain letters and spaces' },
+                    });
+                  } else {
+                    setAddressErrorMsg({
+                      ...addressErrorMsg,
+                      firmName: { isShow: false, msg: '' },
+                    });
+                  }
+
+                  // Update firm name
+                  setFirmDetails({
+                    ...firmDetails,
+                    firmName: newValue,
+                  });
+                  setIsSaveActive(true);
+                },
+              }}
             />
+            {/* Display error message if exists */}
+            {addressErrorMsg?.firmName.isShow && (
+              <ErrorMessage
+                message={addressErrorMsg?.firmName.msg}
+                isShow={addressErrorMsg?.firmName.isShow}
+              />
+            )}
           </View>
 
+          <View style={{ flexDirection: 'column', width: '50%', maxWidth: 400 }}>
+            {/* <FloatingTextInput
+            containerStyle={[
+              styles.inputContainerStyle,
+              { borderColor: theme.input.border },
+            ]}
+            placeholderTextstyle={[
+              styles.placeholderTextstyle,
+              { color: placeHolderColor },
+            ]}
+            textInputStyles={[
+              styles.textInputStyle,
+              fontConfig.default.segoeRegular,
+              { color: textColor },
+            ]}
+            title="Short Name"
+            disabled={isDisabled}
+            value={firmDetails?.spaceName}
+            onChangeText={(v) => {
+              setFirmDetails({ ...firmDetails, spaceName: v });
+              setIsSaveActive(true);
+            }}
+          /> */}
+            <ZoInputText
+              name="spaceName"
+              title="Company Short Name"
+              value={firmDetails?.spaceName}
+              disabled={isDisabled}
+              onFocus={() => setIsFocused(true)} // Highlight on focus
+              onBlur={() => setIsFocused(false)} // Remove highlight on blur
+              inputFieldProps={{
+                onChange: (e) => {
+                  const newValue = e.target.value;
+                  setFirmDetails({
+                    ...firmDetails,
+                    spaceName: newValue,
+                  });
+                  setIsSaveActive(true);
+                },
+              }}
+            />
+          </View>
           <View
             style={{
-              flexDirection: 'column',
+              flexDirection: 'column', width: '50%', maxWidth: 400
             }}
           >
-            <FloatingTextInput
+            {/* <FloatingTextInput
               containerStyle={[
                 styles.inputContainerStyle,
                 {
@@ -141,73 +231,65 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
                 setFirmDetails({ ...firmDetails, firmEmail: v });
                 setIsSaveActive(true);
               }}
-            />
-            <ErrorMessage
+            /> 
+           <ErrorMessage
               message={addressErrorMsg?.firmEmail.msg}
               isShow={addressErrorMsg?.firmEmail.isShow}
-            />
-          </View>
-          <View style={{ flexDirection: 'column' }}>
-            <FloatingTextInput
-              containerStyle={[
-                styles.inputContainerStyle,
-                {
-                  borderColor: theme.input.border,
-                  marginBottom: addressErrorMsg.firmName.isShow ? 0 : 25,
-                  marginTop: screenWidth <= 1431 ? 3 : undefined,
-                },
-              ]}
-              placeholderTextstyle={[
-                styles.placeholderTextstyle,
-                { color: placeHolderColor },
-              ]}
-              textInputStyles={[
-                styles.textInputStyle,
-                fontConfig.default.segoeRegular,
-                { color: textColor },
-              ]}
-              title="Firm Name*"
+            />*/}
+            <ZoInputText
+              name="firmEmail"
+              title="Company Email Id"
+              value={firmDetails?.firmEmail}
               disabled={isDisabled}
-              value={firmDetails?.firmName}
-              onChangeText={(v) => {
-                setAddressErrorMsg({
-                  ...addressErrorMsg,
-                  firmName: { isShow: false, msg: '' },
-                });
-                setFirmDetails({ ...firmDetails, firmName: v });
-                setIsSaveActive(true);
+              required={true}
+              onFocus={() => setIsFocused(true)} // Highlight on focus
+              onBlur={() => setIsFocused(false)} // Remove highlight on blur
+              inputFieldProps={{
+                onChange: (e) => {
+                  const newValue = e.target.value;
+
+                  // Email validation regex pattern
+                  const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+                  // Validate the email format
+                  const isValidEmail = emailPattern.test(newValue);
+
+                  // Set error if email is invalid
+                  if (!isValidEmail) {
+                    setAddressErrorMsg({
+                      ...addressErrorMsg,
+                      firmEmail: { isShow: true, msg: 'Please enter a valid email address' },
+                    });
+                  } else {
+                    setAddressErrorMsg({
+                      ...addressErrorMsg,
+                      firmEmail: { isShow: false, msg: '' },
+                    });
+                  }
+
+                  // Update email value
+                  setFirmDetails({
+                    ...firmDetails,
+                    firmEmail: newValue,
+                  });
+                  setIsSaveActive(true);
+                },
               }}
             />
-            <ErrorMessage
-              message={addressErrorMsg?.firmName.msg}
-              isShow={addressErrorMsg?.firmName.isShow}
-            />
+            {/* Display error message if exists */}
+            {addressErrorMsg?.firmEmail.isShow && (
+              <ErrorMessage
+                message={addressErrorMsg?.firmEmail.msg}
+                isShow={addressErrorMsg?.firmEmail.isShow}
+              />
+            )}
           </View>
+
+
         </View>
-        <View style={{ flexDirection: 'row', width: '100%', flexWrap: 'wrap' }}>
-          <FloatingTextInput
-            containerStyle={[
-              styles.inputContainerStyle,
-              { borderColor: theme.input.border },
-            ]}
-            placeholderTextstyle={[
-              styles.placeholderTextstyle,
-              { color: placeHolderColor },
-            ]}
-            textInputStyles={[
-              styles.textInputStyle,
-              fontConfig.default.segoeRegular,
-              { color: textColor },
-            ]}
-            title="Short Name"
-            disabled={isDisabled}
-            value={firmDetails?.spaceName}
-            onChangeText={(v) => {
-              setFirmDetails({ ...firmDetails, spaceName: v });
-              setIsSaveActive(true);
-            }}
-          />
-          <FloatingTextInput
+        <View style={{ flexDirection: 'row', width: '100%', flexWrap: 'wrap', marginBottom: 12, gap: 16, }}>
+
+          {/* <FloatingTextInput
             containerStyle={[
               styles.inputContainerStyle,
               {
@@ -231,20 +313,111 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
               setFirmDetails({ ...firmDetails, companyRefCode: v });
               setIsSaveActive(true);
             }}
-          />
-          {user.workspaceRoles?.includes('adm') && (
-            <UploadOption
-              label={'GST Document'}
-              docSubType={DocumentSubType.GST}
-              containerStyles={{
-                marginTop: screenWidth <= 1431 ? 1 : undefined,
+          /> */}
+          <View style={{ flexDirection: 'column', width: '50%', maxWidth: 400 }}>
+            <ZoInputText
+              name="companyRefCode"
+              title="Company Reference Code"
+              value={firmDetails?.companyRefCode}
+              disabled={isDisabled}
+              onFocus={() => setIsFocused(true)} // Highlight on focus
+              onBlur={() => setIsFocused(false)} // Remove highlight on blur
+              inputFieldProps={{
+                onChange: (e) => {
+                  const newValue = e.target.value;
+                  setFirmDetails({
+                    ...firmDetails,
+                    companyRefCode: newValue,
+                  });
+                  setIsSaveActive(true);
+                },
               }}
-              fileSizeLimit={2}
-              customDownload
-              documentMimeTypes={allowedDocumentTypes}
-              edit={user.workspaceRoles?.includes('adm') ? true : false}
             />
-          )}
+          </View>
+          <View style={{ flexDirection: 'column', width: '50%', maxWidth: 400 }}>
+            {/* <FloatingTextInput
+              containerStyle={[
+                styles.inputContainerStyle,
+                {
+                  borderColor: theme.input.border,
+                  marginBottom: addressErrorMsg.gstNumber.isShow ? 0 : 25,
+                },
+              ]}
+              placeholderTextstyle={[
+                styles.placeholderTextstyle,
+                { color: isGstinDisabled ? '#BFC0C2' : placeHolderColor },
+              ]}
+              textInputStyles={[
+                styles.textInputStyle,
+                fontConfig.default.segoeRegular,
+                { color: isGstinDisabled ? '#BFC0C2' : theme.text.primary },
+              ]}
+              title="GST Number*"
+              value={firmDetails?.gstin}
+              disabled={isGstinDisabled}
+              onChangeText={(v) => {
+                setAddressErrorMsg({
+                  ...addressErrorMsg,
+                  gstNumber: { isShow: false, msg: '' },
+                });
+                setFirmDetails({ ...firmDetails, gstin: v });
+                setIsSaveActive(true);
+              }}
+            /> */}
+            <ZoInputText
+              name="GSTNumber"
+              title="GST Number"
+              value={firmDetails?.gstin}
+              disabled={isGstinDisabled}
+              required={true}
+              onFocus={() => setIsFocused(true)} // Highlight on focus
+              onBlur={() => setIsFocused(false)} // Remove highlight on blur
+              inputFieldProps={{
+                onChange: (e) => {
+                  // Update GST number without special characters, ensuring only alphanumeric input
+                  const newValue = e.target.value.replace(/[^a-zA-Z0-9]/g, '');
+
+                  setAddressErrorMsg({
+                    ...addressErrorMsg,
+                    gstNumber: { isShow: false, msg: '' },
+                  });
+                  setFirmDetails({
+                    ...firmDetails,
+                    gstin: newValue,
+                  });
+                  setIsSaveActive(true);
+                },
+              }}
+            />
+            <ErrorMessage
+              message={addressErrorMsg?.gstNumber.msg}
+              isShow={addressErrorMsg?.gstNumber.isShow}
+            />
+          </View>
+          <View style={{ flexDirection: 'column', width: '50%', maxWidth: 400 }}>
+            {user.workspaceRoles?.includes('adm') && (
+              <>
+                <Text style={{ marginBottom: 2, fontSize: 14, fontFamily: 'Segoe-UI', }}>
+                  GST Document
+                </Text>
+                <UploadOption
+                  label={'GST Document'}
+                  docSubType={DocumentSubType.GST}
+                  containerStyles={{
+                    // marginTop: screenWidth <= 1431 ? 1 : undefined,
+                    marginTop: 0,
+                    height: 'auto',
+                    paddingTop: 3,
+                    paddingBottom: 3,
+                  }}
+                  fileSizeLimit={2}
+                  customDownload
+                  documentMimeTypes={allowedDocumentTypes}
+                  edit={user.workspaceRoles?.includes('adm') ? true : false}
+                />
+              </>
+            )}
+          </View>
         </View>
       </View>
     </View>

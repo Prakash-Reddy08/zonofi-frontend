@@ -1,15 +1,14 @@
 import { Button } from '@mui/material';
 import { getFormattedAmount } from '@zonofi/common';
 import { ThemeContext } from '@zonofi/shared';
-import { SVGS } from '@zonofi/zono-money-design-system';
+import { LoadingSpinner, SVGS } from '@zonofi/zono-money-design-system';
 import {
   CatalogListData,
-  CategoryFilterItem,
   LineInOrder,
   SchemeTypes,
 } from '@zonofi/zono-money-store';
 import { isNaN } from 'lodash';
-import React, { useContext } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 
 interface ProductCatalogueProps {
   listData: CatalogListData[];
@@ -18,7 +17,9 @@ interface ProductCatalogueProps {
   onIncrement: (item: LineInOrder) => any;
   onAddToCart: (item: CatalogListData) => any;
   onDelete: (item: LineInOrder) => any;
+  onChangeQuantity: (item: LineInOrder, newQty: number) => any;
   buttonText: string;
+  showImage: boolean;
 }
 
 export const ProductCatalogue: React.FC<ProductCatalogueProps> = ({
@@ -28,9 +29,22 @@ export const ProductCatalogue: React.FC<ProductCatalogueProps> = ({
   onDecrement,
   onIncrement,
   onDelete,
+  onChangeQuantity,
   buttonText,
+  showImage,
 }) => {
   const { theme } = useContext(ThemeContext);
+  const [quantityMap, setQuantityMap] = useState<Record<number, any>>({});
+
+  useEffect(() => {
+    let quantityMapData: Record<number, any> = {};
+    listData?.forEach((item) => {
+      if (item?.productVariantId) {
+        quantityMapData[item?.productVariantId] = item?.addedQty;
+      }
+    });
+    setQuantityMap({ ...quantityMapData });
+  }, [listData]);
 
   return listData?.map((item, index) => {
     const disc = Number(item?.promotions?.[0]?.discount);
@@ -50,9 +64,23 @@ export const ProductCatalogue: React.FC<ProductCatalogueProps> = ({
         key={index}
         style={theme.fontConfig.semiBold}
       >
-        <span className="product_item_sku">SKU: {item?.sku}</span>
-        <span className="product_item_name">{item?.name}</span>
-        {/* <div className="product_item_info_section">
+        {showImage && (
+          <img
+            src={item?.productImage ? item?.productImage : SVGS.DefaultProduct}
+            className="product_catalogue_item_default_img"
+            alt=""
+            onError={(e) => {
+              e.currentTarget.onerror = null;
+              e.currentTarget.src = SVGS.DefaultProduct;
+            }}
+          />
+        )}
+        <div className="product_item_details">
+          <div className="product_item_name_section">
+            <span className="product_item_sku">SKU: {item?.sku}</span>
+            <span className="product_item_name">{item?.name}</span>
+          </div>
+          {/* <div className="product_item_info_section">
           <div>
             <span className="product_item_info">PTR: </span>
             <span className="product_item_ptr">
@@ -70,79 +98,119 @@ export const ProductCatalogue: React.FC<ProductCatalogueProps> = ({
             <span className="product_item_moq">{item?.minOrderQty ?? 0}</span>
           </div>
         </div> */}
-        {/* <div className="product_item_divider" /> */}
-        <div className="product_item_add_section">
-          <div className="product_item_pts_section">
-            <span className="product_item_info">Price: </span>
+          {/* <div className="product_item_divider" /> */}
+          <div className="product_item_add_section">
+            <div className="product_item_pts_section">
+              <span className="product_item_info">Price: </span>
 
-            {showStrikeThroughPrice ? (
-              <div className="product_item_pts_striked_container">
-                <span className="product_item_pts_striked">
+              {showStrikeThroughPrice ? (
+                <div className="product_item_pts_striked_container">
+                  <span className="product_item_pts_striked">
+                    {getFormattedAmount((item?.pts ?? 0) / 100) ?? 0}
+                  </span>
+                  <span className="product_item_pts">
+                    {getFormattedAmount(item?.discountedPrice ?? 0) ?? 0}
+                  </span>
+                </div>
+              ) : (
+                <span className="product_item_pts">
                   {getFormattedAmount((item?.pts ?? 0) / 100) ?? 0}
                 </span>
-                <span className="product_item_pts">
-                  {getFormattedAmount(item?.discountedPrice ?? 0) ?? 0}
-                </span>
-              </div>
-            ) : (
-              <span className="product_item_pts">
-                {getFormattedAmount((item?.pts ?? 0) / 100) ?? 0}
-              </span>
-            )}
-          </div>
-          <div className="product_add_to_cart">
-            {item?.isAddedToCart ? (
-              <div className="product_add_to_cart_qty_btn">
-                <img
-                  src={SVGS.DeleteIcon}
-                  onClick={() => onDelete(item?.lineInOrder)}
-                />
+              )}
+            </div>
+            <div className="product_add_to_cart">
+              {item?.isAddedToCart ? (
+                <div className="product_add_to_cart_qty_btn">
+                  <img
+                    src={SVGS.DeleteIcon}
+                    onClick={() => onDelete(item?.lineInOrder)}
+                  />
+                  <Button
+                    disableRipple
+                    disableFocusRipple
+                    disableElevation
+                    sx={{ all: 'unset' }}
+                    className={`${btnDisabled && ' qtn_btn_disabled '} qtn_btn`}
+                  >
+                    <img
+                      src={SVGS.MinusPrimaryCyan}
+                      onClick={() => onDecrement(item?.lineInOrder)}
+                    />
+                    {item?.updatingQty ? (
+                      <LoadingSpinner size={15} />
+                    ) : (
+                      <input
+                        className="product_add_to_cart_qty_input"
+                        type="text"
+                        inputMode="numeric"
+                        pattern="[0-9]*[.,]?[0-9]+"
+                        key={item?.productVariantId}
+                        onKeyDown={(e) => {
+                          e.key === 'Enter' &&
+                            onChangeQuantity(
+                              item?.lineInOrder,
+                              quantityMap[item?.productVariantId]
+                            );
+                        }}
+                        onBlur={() => {
+                          onChangeQuantity(
+                            item?.lineInOrder,
+                            quantityMap[item?.productVariantId]
+                          );
+                        }}
+                        onChange={(e) => {
+                          if (!isNaN(Number(e.target.value))) {
+                            let initialQuantiyMap = quantityMap;
+                            if (item?.productVariantId) {
+                              initialQuantiyMap[item?.productVariantId] =
+                                Number(e.target.value);
+                            }
+                            setQuantityMap({ ...initialQuantiyMap });
+                          }
+                        }}
+                        value={quantityMap[item?.productVariantId]}
+                      />
+                    )}
+                    <img
+                      src={SVGS.PlusPrimaryCyan}
+                      onClick={() => onIncrement(item?.lineInOrder)}
+                    />
+                  </Button>
+                </div>
+              ) : (
                 <Button
                   disableRipple
                   disableFocusRipple
                   disableElevation
                   sx={{ all: 'unset' }}
-                  className={`${btnDisabled && ' qtn_btn_disabled '} qtn_btn`}
+                  className={`${
+                    btnDisabled && ' addToCart_disabled '
+                  } addToCart`}
+                  onClick={() => onAddToCart(item)}
                 >
-                  <img
-                    src={SVGS.MinusIconWhite}
-                    onClick={() => onDecrement(item?.lineInOrder)}
-                  />
-                  {item?.addedQty}
-                  <img
-                    src={SVGS.PlusIconWhite}
-                    onClick={() => onIncrement(item?.lineInOrder)}
-                  />
+                  {buttonText}
                 </Button>
-              </div>
-            ) : (
-              <Button
-                disableRipple
-                disableFocusRipple
-                disableElevation
-                sx={{ all: 'unset' }}
-                className={`${btnDisabled && ' addToCart_disabled '} addToCart`}
-                onClick={() => onAddToCart(item)}
-              >
-                {buttonText}
-              </Button>
-            )}
+              )}
+            </div>
           </div>
-        </div>
-        {item?.moqError && (
-          <span style={theme.fontConfig.regular} className="catalog_moq_error">
-            Qty cannot be less than MOQ
-          </span>
-        )}
-        {item?.promotions && item?.promotions?.length !== 0 && (
-          <div>
-            <span className="product_item_offer_text">
-              {item?.promotions?.[0]?.promotionType === SchemeTypes.BUYXGETY
-                ? `Buy ${item?.promotions?.[0]?.minQtyASC} Qty, get ${item?.promotions?.[0]?.freeQtyASC} free`
-                : `Buy ${item?.promotions?.[0]?.minQtyASC} Qty, get ${item?.promotions?.[0]?.discount} % off`}
+          {item?.moqError && (
+            <span
+              style={theme.fontConfig.regular}
+              className="catalog_moq_error"
+            >
+              Qty cannot be less than MOQ
             </span>
-          </div>
-        )}
+          )}
+          {item?.promotions && item?.promotions?.length !== 0 && (
+            <div>
+              <span className="product_item_offer_text">
+                {item?.promotions?.[0]?.promotionType === SchemeTypes.BUYXGETY
+                  ? `Buy ${item?.promotions?.[0]?.minQtyASC} Qty, get ${item?.promotions?.[0]?.freeQtyASC} free`
+                  : `Buy ${item?.promotions?.[0]?.minQtyASC} Qty, get ${item?.promotions?.[0]?.discount} % off`}
+              </span>
+            </div>
+          )}
+        </div>
       </div>
     );
   });

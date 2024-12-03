@@ -1,0 +1,35 @@
+.date-list-option {
+    width: 250px;
+    z-index: 100;
+    padding: 12px 0px;
+    background-color: #FFFFFF;
+    border: 1px solid #DFE0E0;
+    box-shadow: 0px 3px 12px #00000029;
+    display: flex;
+    flex-direction: column;
+    border-radius: 6px;
+    min-height: 42px;
+    &-list {
+      overflow: auto;
+      display: flex;
+      overflow: auto;
+      flex-direction: column;
+    }
+  
+    &-item {
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      &-text {
+        font-size: 14px;
+        color: #414854;
+      }
+  
+      &:hover {
+        background-color: #E8F4FA;
+      }
+    }
+  }
+  

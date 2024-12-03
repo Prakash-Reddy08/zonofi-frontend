@@ -9,20 +9,14 @@ import Icon from 'react-native-easy-icon';
 import { SVGS } from '../assets';
 import { useEventsPagination } from '../helpers';
 import { colors, globalStyles } from '../styles';
-import { Copilot } from '../types';
 
 interface NofiticationBell {
   onPress: () => void;
-  copilot?: Copilot;
 }
 
-export const NofiticationBell: React.FC<NofiticationBell> = ({
-  onPress,
-  copilot,
-}) => {
+export const NofiticationBell: React.FC<NofiticationBell> = ({ onPress }) => {
   return (
     <TouchableOpacity
-      {...copilot}
       onPress={onPress}
       style={[
         globalStyles.p8,

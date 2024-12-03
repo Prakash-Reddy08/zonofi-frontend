@@ -5,13 +5,13 @@
   border-radius: 12px;
   margin: 0 0 8px;
   display: flex;
-  flex-direction: column;
-  gap: 6px;
+  gap: 10px;
 
   .product_catalog_without_price_item_list {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    flex: 1;
   }
 
   .left {
@@ -111,6 +111,15 @@
     font-size: 14px;
     font-weight: 400;
   }
+
+  .product_add_to_cart_qty_input {
+    min-width: 10px;
+    max-width: 35px;
+    text-align: center;
+    border: 0;
+    background-color: inherit;
+    color: #fff;
+  }
 }
 
 .product_categories {
@@ -143,13 +152,30 @@
   border-radius: 12px;
   margin: 0 0 8px;
   display: flex;
-  flex-direction: column;
-  gap: 2px;
+  gap: 10px;
+
+  .product_item_details {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    flex: 1;
+    gap: 10px;
+  }
+
+  .product_item_name_section {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
 
   .product_item_sku {
     font-size: 12px;
     color: #8590a2;
     text-transform: uppercase;
+  }
+
+  .product_item_name {
+    font-size: 13px;
   }
 
   .product_item_info_section {
@@ -176,7 +202,7 @@
   }
 
   .product_item_pts {
-    font-size: 16px;
+    font-size: 15px;
   }
 
   .product_item_pts_section {
@@ -217,7 +243,7 @@
       border: 1px solid #000;
       height: 32px;
       width: 96px;
-      border-radius: 20px;
+      border-radius: 6px;
       text-align: center;
       font-size: 14px;
       font-weight: 600;
@@ -228,12 +254,12 @@
       opacity: 0.5;
     }
     .qtn_btn {
-      border: 1px solid #000;
-      background-color: #000;
-      color: #fff;
+      border: 1px solid #32a7b8;
+      background-color: #ebf6fd;
+      color: black;
       height: 32px;
       width: 96px;
-      border-radius: 20px;
+      border-radius: 6px;
       display: flex;
       text-align: center;
       line-height: 22px;
@@ -250,6 +276,14 @@
       align-items: center;
       gap: 4px;
     }
+    .product_add_to_cart_qty_input {
+      min-width: 10px;
+      max-width: 35px;
+      text-align: center;
+      border: 0;
+      background-color: inherit;
+      color: black;
+    }
   }
 }
 
@@ -261,4 +295,9 @@
 .catalog_moq_error {
   font-size: 12px;
   color: red;
+}
+
+.product_catalogue_item_default_img {
+  width: 60px;
+  height: 60px;
 }

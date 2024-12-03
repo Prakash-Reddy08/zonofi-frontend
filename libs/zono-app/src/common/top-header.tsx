@@ -1,7 +1,6 @@
 import {
   dispatch,
   getFiltersActive,
-  getSelectedPrincipalAccount,
   updateFiltersActive,
   updateTopHeaderHeight,
   useAppSelector,
@@ -103,7 +102,6 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
   truncateText = true,
   extraAction = false,
 }) => {
-  const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
   const showAppliedFilter = useAppSelector(getFiltersActive);
   const insets = useSafeAreaInsets();
   const onLayoutChange = (e: LayoutChangeEvent) => {
@@ -158,6 +156,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
             <TouchableOpacity
               activeOpacity={0.7}
               onPress={() => onOpenMenuDrawer?.()}
+              hitSlop={{ left: 10, right: 10, top: 10, bottom: 10 }}
             >
               <SVGS.MenuDrawerIcon />
             </TouchableOpacity>
@@ -169,6 +168,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
                 dispatch(updateFiltersActive(false));
                 onGoBack?.();
               }}
+              hitSlop={{ left: 10, right: 10, top: 10, bottom: 10 }}
             >
               <SVGS.BackIcon />
             </TouchableOpacity>
@@ -180,6 +180,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
                 dispatch(updateFiltersActive(false));
                 onCrossPress?.();
               }}
+              hitSlop={{ left: 10, right: 10, top: 10, bottom: 10 }}
             >
               <SVGS.CrossBlack />
             </TouchableOpacity>
@@ -198,7 +199,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
               ]}
             >
               {truncateText
-                ? titleTruncate(getFormattedName(headerText), 18)
+                ? titleTruncate(getFormattedName(String(headerText)), 18)
                 : headerText}
             </Text>
             {getSubHeaderText()}

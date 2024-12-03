@@ -23,7 +23,6 @@ import {
 } from '@zonofi/chats-common';
 
 interface CreateIssueModalProps {
-  ref: React.ForwardedRef<BottomSheetModalMethods>;
   envelope: MessageEnvelope;
   closeModal: () => void;
   navigation: any;
@@ -75,7 +74,7 @@ export const CreateIssueModal = forwardRef(
 
     useEffect(() => {
       if (fetchTeamMembersResponse.isSuccess) {
-        setTeamMembers(fetchTeamMembersResponse.data ?? []);
+        setTeamMembers(fetchTeamMembersResponse?.data ?? []);
       }
     }, [fetchTeamMembersResponse]);
 

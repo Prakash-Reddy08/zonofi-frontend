@@ -33,10 +33,10 @@ import {
   ZONOAPPROUTES,
 } from '../constants';
 import { useFocusEffect, useRoute } from '@react-navigation/native';
-import { DateRange } from '../types';
+import { DateRangeInString } from '../types';
 interface OrdersViewProps {
   navigate: (orderId: string, customerId?: string) => void;
-  dateRange: DateRange;
+  dateRange: DateRangeInString;
   paddingTop?: number;
   setDatesChanged?: (val: boolean) => void;
   datesChanged?: boolean;

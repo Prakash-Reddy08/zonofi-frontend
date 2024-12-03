@@ -9,6 +9,7 @@ import {
   NewSwitchTabs,
   globalStyles,
   SHARED_SVGS,
+  Tooltip,
 } from '@zonofi/shared';
 import { useContext } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Image } from 'react-native';
@@ -33,7 +34,6 @@ import { Z_SVGS } from '../assets';
 import { CalendarComponent } from '../date-range-calender-view/date-range-calender-view';
 import AddMembersButton from './add-members-button';
 import './custom-header.css';
-import { Tooltip } from '@mui/material';
 import { ColumnFilter } from '../column-filter/column-filter';
 import { Hoverable } from 'react-native-web-hover';
 
@@ -42,6 +42,7 @@ export type HeaderFeatures =
   | 'tabs'
   | 'newTabs'
   | 'search'
+  | 'searchNew'
   | 'filter'
   | 'columns'
   | 'calendar'
@@ -54,6 +55,7 @@ export type HeaderFeatures =
   | 'msg'
   | 'customComponent'
   | 'allDivisions'
+  | 'add'
   | 'text'
   | 'download'
   | 'scheduler';
@@ -71,6 +73,7 @@ export interface ListItemsDropDown {
 export interface CustomHeaderProps {
   left: HeaderFeatures[];
   right: HeaderFeatures[];
+  customHeading?: React.JSX.Element;
   heading?: { text: string; fontSize?: number };
   subHeading?: { text: string; fontSize?: number; textColor?: string };
   subHeaderRight?: boolean;
@@ -124,6 +127,8 @@ export interface CustomHeaderProps {
     custom?: React.ReactNode;
     searchKeyboardHandler?: boolean;
     searchActiveScreen?: string;
+    width?: number;
+    borderColor?: string;
   };
   middleText?: string;
   share?: JSX.Element;
@@ -143,6 +148,7 @@ export interface CustomHeaderProps {
   };
   onScheduleOpen?: () => void;
   SiftScreenType?: SiftScreenEnum;
+  onAddAction?: () => void;
 }
 
 export const CustomHeader: React.FC<CustomHeaderProps> = ({
@@ -174,6 +180,8 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
   customHeight,
   onScheduleOpen,
   SiftScreenType,
+  customHeading,
+  onAddAction,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -281,6 +289,19 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
           )}
         </View>
       ) : null,
+    },
+    {
+      id: 'add',
+      content: (
+        <img
+          src={SHARED_SVGS.PlusOutline}
+          style={{ cursor: 'pointer' }}
+          alt=""
+          onClick={() => {
+            onAddAction && onAddAction();
+          }}
+        />
+      ),
     },
     {
       id: 'allDivisions',
@@ -598,25 +619,51 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
         },
       }}
     >
-      <View style={styles.left}>
+      <View
+        style={{
+          ...styles.left,
+          ...(search?.width &&
+          isSearchActive &&
+          activeSearchScreen === search.searchActiveScreen
+            ? { justifyContent: 'space-between', alignItems: 'center' }
+            : {}),
+        }}
+      >
         {search &&
         !search.custom &&
         (activeSearchScreen === search.searchActiveScreen ||
           activeSearchScreen === '') &&
         isSearchActive ? (
-          <CustomSearchBar
-            data={search.searchData}
-            handleKeyEnter={search.handleKeyEnter}
-            renderSearchCard={search.renderSearchCard}
-            showSearchCard={search.showSearchCard}
-            viewColor={iconViewColor}
-            placeholderText={search?.placeholderText}
-            key={heading?.text ?? ''}
-            onCancelSearch={search.onCancelSearch}
-            isLoading={search?.isLoading}
-            multipleKeys={search?.multipleKeys}
-            searchKeyboardHandler={search?.searchKeyboardHandler}
-          />
+          <>
+            {search?.width &&
+              left?.map((x, i) => {
+                return customHeading ? (
+                  customHeading
+                ) : (
+                  <React.Fragment key={i}>
+                    {features.find((item) => item.id === x)?.content}
+                  </React.Fragment>
+                );
+              })}
+            <CustomSearchBar
+              data={search.searchData}
+              handleKeyEnter={search.handleKeyEnter}
+              renderSearchCard={search.renderSearchCard}
+              showSearchCard={search.showSearchCard}
+              viewColor={iconViewColor}
+              placeholderText={search?.placeholderText}
+              key={heading?.text ?? ''}
+              onCancelSearch={search.onCancelSearch}
+              isLoading={search?.isLoading}
+              multipleKeys={search?.multipleKeys}
+              searchKeyboardHandler={search?.searchKeyboardHandler}
+              iconSize={iconSize}
+              containerWidth={search?.width}
+              borderColor={search?.borderColor}
+            />
+          </>
+        ) : customHeading ? (
+          customHeading
         ) : (
           left?.map((x, i) => {
             return (

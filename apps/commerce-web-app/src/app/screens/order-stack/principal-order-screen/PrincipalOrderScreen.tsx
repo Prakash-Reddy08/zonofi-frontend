@@ -176,7 +176,6 @@ export const PrincipalOrderScreen: React.FC = () => {
 
   const fetchCfaOrdersList = (type?: string) => {
     console.log("getAppliedFilters",appliedFilters)
-    console.log()
     const commonOptions: ListOrderRequest = {
       params: { 
         customerWorkspaceId: selectedPrincipal.customerId,
@@ -195,7 +194,7 @@ export const PrincipalOrderScreen: React.FC = () => {
         includeStatus: true,
         includeCFA: true,
         includeDivision: true,
-        searchKeyword: searchTerm,
+        searchKeyword: type === 'enter' || type === 'search' ? searchTerm : '',
         startDate: !_.isEmpty(selectedDateFilters)
           ? moment(dateSelectionRange?.startDate).format().toString()
           : startDate,
@@ -246,7 +245,7 @@ export const PrincipalOrderScreen: React.FC = () => {
         includeStatus: true,
         includeCFA: true,
         includeDivision: true,
-        searchKeyword: searchTerm,
+        searchKeyword: type === 'enter' || type === 'search' ? searchTerm : '',
         startDate: !_.isEmpty(selectedDateFilters)
           ? moment(dateSelectionRange?.startDate).format().toString()
           : startDate,
@@ -295,7 +294,7 @@ export const PrincipalOrderScreen: React.FC = () => {
         includeStatus: true,
         includeCFA: true,
         includeDivision: true,
-        searchKeyword: searchTerm,
+        searchKeyword: type === 'enter' || type === 'search' ? searchTerm : '',
         startDate: !_.isEmpty(selectedDateFilters)
           ? moment(dateSelectionRange?.startDate).format().toString()
           : startDate,
@@ -648,16 +647,23 @@ export const PrincipalOrderScreen: React.FC = () => {
               handleKeyEnter: () =>
                 searchTerm?.length > 5
                   ? selectedTab === 0
-                    ? fetchCfaOrdersList()
+                    ? fetchCfaOrdersList('enter')
                     : selectedTab === 1
-                    ? getWFCOrders()
+                    ? getWFCOrders('enter')
                     : getDraftOrders('enter')
                   : () => {},
               isLoading: responseSearch?.isLoading,
               onCancelSearch: () => {
                 dispatch(updateSearchKey(''));
-                selectedTab === 0 ? fetchCfaOrdersList() : getWFCOrders();
+                if (selectedTab === 0) {
+                  fetchCfaOrdersList(); 
+                } else if (selectedTab === 1) {
+                  getWFCOrders();
+                } else if (selectedTab === 2) {
+                  getDraftOrders();
+                }
               },
+              
               placeholderText:
                 'Search by Order Number, PO Number and Company Order Number',
             }}

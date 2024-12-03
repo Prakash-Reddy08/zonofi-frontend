@@ -1,16 +1,23 @@
 import React from 'react';
-import { View, TouchableOpacity } from 'react-native';
-import { globalStyles, colors, Text } from '@zonofi/zono-app';
-import { Strings } from '@zonofi/zono-app';
-import Icon from 'react-native-easy-icon';
+import { View, FlatList } from 'react-native';
+import { isEmpty } from 'lodash';
+import { Strings } from '../../constants';
+import { AddItemsView, Divider, Text } from '../../common';
+import { colors, globalStyles } from '../../styles';
+import { CampaignProductItem } from './campaign-product-item';
+import { getCampaignsProduct, useAppSelector } from '@zonofi/seller-rtk-store';
 
 interface CreateCompaignProductsProps {
   onAddProducts: () => void;
+  showBottomSpace?: boolean;
 }
 
 export const CreateCompaignProducts: React.FC<CreateCompaignProductsProps> = ({
   onAddProducts = () => {},
+  showBottomSpace = true,
 }) => {
+  const campaignProducts = useAppSelector(getCampaignsProduct);
+
   return (
     <View>
       <Text
@@ -25,46 +32,56 @@ export const CreateCompaignProducts: React.FC<CreateCompaignProductsProps> = ({
         {Strings.PRODUCTS_CAMPAIGN}
       </Text>
 
-      <TouchableOpacity
-        onPress={onAddProducts}
-        activeOpacity={0.7}
-        style={[
-          globalStyles.borderRd12,
-          globalStyles.p16,
-          globalStyles.flexRowAlCenter,
-          {
-            backgroundColor: colors['lightTheme'].white,
-          },
-        ]}
-      >
-        <View
-          style={[
-            globalStyles.p12,
-            globalStyles.borderRd100,
-            {
-              backgroundColor: colors['lightTheme'].cerulean,
-            },
-          ]}
-        >
-          <Icon
-            type={'feather'}
-            name={'plus'}
-            size={18}
-            color={colors['lightTheme'].brandiesBlue}
+      <AddItemsView
+        onAddItemsViewPress={onAddProducts}
+        containerStyle={{
+          ...(isEmpty(campaignProducts)
+            ? globalStyles.borderRd12
+            : globalStyles.borderRdTop12),
+        }}
+        title={Strings.ADD_PRODUCTS}
+        titleStyle={{ color: colors['lightTheme'].brandiesBlue }}
+        iconViewStyle={{
+          ...globalStyles.p10,
+          backgroundColor: colors['lightTheme'].cerulean,
+        }}
+        titleViewStyle={{ ...globalStyles.mL12 }}
+      />
+
+      {!isEmpty(campaignProducts) && (
+        <View>
+          <Divider
+            style={{
+              backgroundColor: colors['lightTheme'].cloudedPearl,
+              height: 1.5,
+            }}
+          />
+          <FlatList
+            data={campaignProducts}
+            keyExtractor={(item) => item?.id?.toString()}
+            renderItem={({ item, index }) => (
+              <CampaignProductItem
+                item={item}
+                isDisable={true}
+                iconRequire={false}
+                topSpace={false}
+                requireBorder={false}
+                isLast={index === campaignProducts.length - 1}
+                showBottomSpace={showBottomSpace}
+              />
+            )}
+            showsVerticalScrollIndicator={false}
+            ItemSeparatorComponent={() => (
+              <Divider
+                style={{
+                  backgroundColor: colors['lightTheme'].cloudedPearl,
+                  height: 1.5,
+                }}
+              />
+            )}
           />
         </View>
-        <Text
-          style={[
-            globalStyles.ttHovesMedium16,
-            globalStyles.mL12,
-            {
-              color: colors['lightTheme'].brandiesBlue,
-            },
-          ]}
-        >
-          {Strings.ADD_PRODUCTS}
-        </Text>
-      </TouchableOpacity>
+      )}
     </View>
   );
 };

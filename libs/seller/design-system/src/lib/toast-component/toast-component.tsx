@@ -119,22 +119,21 @@ const styles = StyleSheet.create({
   headerText: {
     fontSize: 12,
     lineHeight: 20,
-    letterSpacing: 1.2,
     color: colors.zonoWhite.opacity70,
-    ...fontConfig.default.bold,
+    ...fontConfig.default.segoeBold,
   },
   bodyText: {
     fontSize: 14,
     lineHeight: 20,
     color: colors.zonoWhite.color,
-    ...fontConfig.default.regular,
+    ...fontConfig.default.segoeRegular,
   },
   dimissText: {
     fontSize: 12,
     lineHeight: 20,
     letterSpacing: 1.2,
     color: colors.zonoWhite.color,
-    ...fontConfig.default.bold,
+    ...fontConfig.default.segoeBold,
   },
   wrapper: {
     flex: 1,

@@ -7,6 +7,7 @@ import Popup from 'reactjs-popup';
 import { View, Text, TouchableOpacity } from 'react-native';
 import _ from 'lodash';
 import { titleTruncate } from '@zonofi/common';
+import { SHARED_SVGS } from '../assets';
 export interface AvatarNameStatusProps {
   companyName: JSX.Element | string;
   name?: string;
@@ -148,6 +149,8 @@ export const AvatarNameStatus: React.FC<AvatarNameStatusProps> = ({
                 style={{
                   fontFamily: theme.fontConfig.regular.fontFamily,
                   whiteSpace: 'nowrap',
+                  display: 'flex',
+                  alignItems: 'center',
                   textDecoration: isHyperLink === false ? 'none' : 'underline',
                   cursor: isHyperLink === false ? 'default' : 'pointer',
                   color:
@@ -159,6 +162,13 @@ export const AvatarNameStatus: React.FC<AvatarNameStatusProps> = ({
                 id="generic-table-cell-text"
               >
                 {companyName}
+                {status === 'M' && (
+                  <img
+                    src={SHARED_SVGS.MiscTagForCustomer}
+                    style={{ marginLeft: 8 }}
+                    alt="misc"
+                  />
+                )}
               </span>
             ) : (
               <Popup

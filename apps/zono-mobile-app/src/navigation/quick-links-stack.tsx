@@ -1,5 +1,5 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { QuickLinksStackParamList } from './stack-param-list';
+import { QuickLinksStackParamList } from '@zonofi/zono-app';
 import React from 'react';
 import {
   FAQScreen,
@@ -19,6 +19,7 @@ import {
   AttendanceScreen,
   CustomerCheckinListScreen,
   PaymentDetailsScreen,
+  PrincipalHomeScreen,
 } from '../screens';
 import { Header, Strings, TopHeader, ZONOAPPROUTES } from '@zonofi/zono-app';
 
@@ -141,8 +142,13 @@ export const QuickLinksStack: React.FC<QuickLinkStackProps> = () => {
         options={{ headerShown: false }}
       />
       <Stack.Screen
-        name={ZONOAPPROUTES.PAYMNET_DETAILS_SCREEN}
+        name={ZONOAPPROUTES.PAYMENT_DETAILS_SCREEN}
         component={PaymentDetailsScreen}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name={ZONOAPPROUTES.PRINCIPAL_HOME_SCREEN}
+        component={PrincipalHomeScreen}
         options={{ headerShown: false }}
       />
     </Stack.Navigator>

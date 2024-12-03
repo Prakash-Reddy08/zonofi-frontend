@@ -21,10 +21,11 @@ import {
   CustomerProductList,
   Strings,
   usePriceListSearch,
-  CustomButton,
+  NextActionButton,
+  ZONOAPPROUTES,
 } from '@zonofi/zono-app';
 import { startCase } from 'lodash';
-import { SellerActionStackNavProps } from '../../../navigation';
+import { SellerActionStackNavProps } from '@zonofi/zono-app';
 
 export const PriceListSearchScreen: React.FC<
   SellerActionStackNavProps<'PriceListSearchScreen'>
@@ -45,6 +46,7 @@ export const PriceListSearchScreen: React.FC<
     onButtonPress,
     addProductsToPriceListAPIResponse,
     onBackPress,
+    isProductEditable,
   } = usePriceListSearch();
 
   return (
@@ -58,7 +60,7 @@ export const PriceListSearchScreen: React.FC<
       <TopHeader
         headerText={Strings.PRODUCT_CATALOGUE}
         onGoBack={onBackPress}
-        subHeaderText={`Send Prices List/… /${channel.channelName}`}
+        subHeaderText={`Send Prices List/… /${channel?.channelName}`}
         subHeaderTextWidth={ACTUAL_WIDTH * 0.7}
         truncateText={false}
         onFilterClick={handlePresentModalPress}
@@ -108,6 +110,7 @@ export const PriceListSearchScreen: React.FC<
               />
             )}
             showsVerticalScrollIndicator={false}
+            keyboardShouldPersistTaps={'handled'}
             ListFooterComponent={
               config.paginatedLoading && searchKey === '' ? (
                 <ActivityIndicator
@@ -117,11 +120,35 @@ export const PriceListSearchScreen: React.FC<
                 />
               ) : null
             }
-            contentContainerStyle={[globalStyles.pB50]}
+            contentContainerStyle={[{ flexGrow: 1 }, globalStyles.pB50]}
             ListEmptyComponent={() => (
               <EmptyStateView
                 icon={<SVGS.NoProduct />}
-                headerText={Strings.NO_PRODUCT}
+                isIcon={false}
+                headerText={Strings.NO_PRODUCT_FOUND}
+                headerStyle={[
+                  globalStyles.ttHovesMedium16,
+                  {
+                    color: colors['lightTheme'].black,
+                  },
+                ]}
+                subHeaderText={
+                  isProductEditable
+                    ? Strings.ADD_X_PRODUCT_TO_CATAALOG.replace('X', searchKey)
+                    : undefined
+                }
+                subHeaderStyle={{
+                  maxWidth: ACTUAL_WIDTH * 0.5,
+                  color: colors['lightTheme'].darkGrey,
+                }}
+                containerStyle={[globalStyles.alCentJcCenter]}
+                isShowButton={isProductEditable}
+                onButtonPress={() => {
+                  navigation.navigate(ZONOAPPROUTES.ADD_PRODUCT_SCREEN, {
+                    isForCurrentCustomer: true,
+                  });
+                }}
+                buttonText={Strings.ADD_PRODUCTS.slice(0, -1)}
               />
             )}
             refreshControl={
@@ -133,14 +160,14 @@ export const PriceListSearchScreen: React.FC<
         </>
       )}
       {savedProductIds.length > 0 && (
-        <CustomButton
-          countText={`${
+        <NextActionButton
+          leftText={`${
             savedProductIds.length > 9
               ? savedProductIds.length
               : `0${savedProductIds.length}`
           } ${startCase(Strings.SELELCTED)}`}
-          titleText={Strings.ADD_TO_PRICE}
-          onButtonPress={onButtonPress}
+          rightActionText={Strings.ADD_TO_PRICE}
+          onNextActionPress={onButtonPress}
           showLoader={addProductsToPriceListAPIResponse.isLoading}
         />
       )}

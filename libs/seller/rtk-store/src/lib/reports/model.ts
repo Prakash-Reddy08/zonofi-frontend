@@ -1,6 +1,61 @@
 import { SiftScreenEnum } from '../filter';
 import { InvoiceStatusEnum, OrderStatusEnum } from '../helpers';
 
+export enum BusinessMetricsEnum {
+  TOTAL_REVENUE = 'totalRevenue',
+  NO_OF_ORDERS_CONFIRMED = 'noOfOrdersConfirmed',
+  NO_OF_INVOICES_SENT = 'noOfInvoicesSent',
+  TOTAL_OUTSTANDING = 'totalOutstanding',
+  TOTAL_PAYMENTS_RECEIVED = 'totalPaymentsReceived',
+}
+
+export enum SegmentAnalysisEnum {
+  CATEGORY = 'category',
+  PRODUCT = 'product',
+  STATE = 'state',
+  DISTRICT = 'district',
+  PINCODE = 'pincode',
+  CUSTOMER = 'customer',
+}
+
+export enum SegmentDimension {
+  CATEGORY = 'Category',
+  STATE = 'State',
+  CUSTOMER = 'Customer',
+}
+
+export enum Metric {
+  VALUE = 'value',
+  VOLUME = 'volume',
+}
+
+export enum DashboardFilterEnum {
+  CATEGORY = 'category',
+  SKU = 'sku',
+  STATE = 'state',
+  DISTRICT = 'district',
+  PINCODE = 'pincode',
+}
+
+export enum DashboardFilterTypeEnum {
+  BUSINESS_SUMMARY = 'BS',
+  ZOAI_COCKPIT = 'ZC',
+  SEGMENET_ANALYSIS = 'SA',
+}
+
+export enum DashboardAppliedFiltersEnum {
+  STATE = 'state',
+  DISTRICT = 'district',
+  PINCODE = 'pincode',
+  CATEGORY = 'category',
+  PRODUCT = 'product',
+}
+
+export interface DashboardAppliedFilter {
+  name: DashboardAppliedFiltersEnum;
+  options: { id: string; name: string }[];
+}
+
 export interface ReportsLoginResponse {
   status: boolean;
   message: string;
@@ -311,6 +366,8 @@ interface TeamMember {
 export interface RecentOrdersReportRequest {
   sellerWorkspaceId: string;
   cfaId?: string;
+  startDate?: string;
+  endDate?: string;
 }
 
 export interface RecentInvoicesReportRequest {
@@ -333,6 +390,7 @@ export interface RecentOrdersReportResponse {
   totalvalue: string;
   sellerworkspaceid: string;
   status: OrderStatusEnum;
+  customerFirmName:string;
 }
 
 export interface RecentInvoicesReportResponse {
@@ -708,6 +766,7 @@ export interface InvoiceReport {
 }
 
 export interface InvoiceReportResponse {
+  length: number;
   data: InvoiceReport[];
   totalInvoicesIssued: number;
   totalInvoiceValue: number;
@@ -725,8 +784,8 @@ export interface InvoiceReportResponse {
   updatedAt: string;
 }
 export interface InvoiceReportRequest {
-  startDate: string;
-  endDate: string;
+  startDate?: string;
+  endDate?: string;
   pageNo: number;
   pageSize: number;
   sellerWorkspaceId: string;
@@ -954,13 +1013,13 @@ export interface SalesTeamCheckinReportDownloadRequest {
 }
 
 export interface PaymentsReportRequest {
-  startDate: string;
-  endDate: string;
-  pageNo: number;
-  pageSize: number;
+  startDate?: string;
+  endDate?: string;
+  pageNo?: number;
+  pageSize?: number;
   sellerWorkspaceId: string;
   searchKey?: string;
-  orderBy: {
+  orderBy?: {
     column: string;
     order: string;
   }[];
@@ -969,6 +1028,7 @@ export interface PaymentsReportRequest {
     status?: string[];
     orderNumber?: string[];
   };
+  cfaId?: string;
 }
 
 export interface PaymentsReport {
@@ -987,6 +1047,7 @@ export interface PaymentsReport {
   orderNumber: string;
 }
 export interface PaymentsReportResponse {
+  length: number;
   data: PaymentsReport[];
   totalPayments: string;
   totalTransactionsValue: string;
@@ -1076,4 +1137,159 @@ export interface SupplyTrackerReportDownloadRequest {
 export interface SupplyTrackerReportDownloadOrderBy {
   column: string;
   order: string;
+}
+
+export interface BusinessSummaryReportResponse {
+  data: {
+    currDateRange: string;
+    currValue: number;
+    prevDateRange: string;
+    prevValue: number;
+  }[];
+  currTotal: number;
+  prevTotal: number;
+  percentageIncrease: number;
+  updatedAt: string;
+  avgTotal: number;
+}
+
+export interface BusinessSummaryReportRequest {
+  startDate: string;
+  endDate: string;
+  sellerWorkspaceId: string;
+  compare: boolean;
+  report: string;
+  filters?: {
+    category?: string[];
+    product?: string[];
+    state?: string[];
+    district?: string[];
+    pincode?: string[];
+  };
+}
+
+export interface UserKpis {
+  kpi_id: string;
+  kpi_name?: string;
+  position?: number;
+  pinned: boolean;
+}
+export interface KpiListRequest {
+  sellerWorkspaceId: string;
+}
+
+export interface ModifyKpisResponse {}
+export interface ModifyKpisRequest {
+  sellerWorkspaceId: string;
+  body: {
+    kpis: {
+      kpi_id: string;
+      position: number;
+    }[];
+  };
+}
+
+export interface KpiDetailsResponse {
+  kpi_id: string;
+  kpi_name: string;
+  kpi_description: string;
+  kpi_value: number;
+  comparison_percent: number | null;
+  color_code: string;
+  isAbs: boolean;
+}
+export interface KpiDetailsRequest {
+  sellerWorkspaceId: string;
+  body: {
+    kpi_id: string;
+    startDate: string;
+    endDate: string;
+    isCompare: boolean;
+    filters?: {
+      category?: string[];
+      product?: string[];
+      state?: string[];
+      district?: string[];
+      pincode?: string[];
+    };
+  };
+}
+
+export interface SegmentAnalysisRequest {
+  sellerWorkspaceId: string;
+  startDate: string;
+  endDate: string;
+  type: string;
+  drilldownBy?: {
+    type: string;
+    id: string;
+  };
+  metric: string;
+  compare: boolean;
+  filters?: {
+    category?: string[];
+    product?: string[];
+    state?: string[];
+    district?: string[];
+    pincode?: string[];
+  };
+}
+
+export interface SegmentAnalysisResponse {
+  name: string;
+  id: string;
+  currPercent: string;
+  percentInc: string;
+}
+
+export interface AppliedFilterItem {
+  id: string;
+  name: string;
+}
+
+export interface AppliedDashboardFilters {
+  state?: AppliedFilterItem[];
+  pincode?: AppliedFilterItem[];
+  product?: AppliedFilterItem[];
+  category?: AppliedFilterItem[];
+  district?: AppliedFilterItem[];
+}
+
+export interface DashboardFilterResponse {
+  data: AppliedFilterItem[];
+  totalRecords: number;
+  startRecord: null;
+  endRecord: null;
+}
+
+export interface DashboardFilterRequest {
+  sellerWorkspaceId: string;
+  type: DashboardFilterEnum;
+  filters?: {
+    district?: string[];
+    state?: string[];
+  };
+}
+
+export interface UpdateDashboardFilterRequest {
+  sellerWorkspaceId: string;
+  type: DashboardFilterTypeEnum;
+  filters: AppliedDashboardFilters;
+}
+
+export interface AppliedDashboardFiltersResponse {
+  data: {
+    id: string;
+    createdDate: string;
+    updatedDate: string;
+    sellerWorkspaceId: string;
+    userId: string;
+    type: DashboardFilterTypeEnum;
+    filters?: AppliedDashboardFilters;
+  };
+}
+
+export interface AppliedDashboardFiltersRequest {
+  sellerWorkspaceId: string;
+  type: DashboardFilterTypeEnum;
 }

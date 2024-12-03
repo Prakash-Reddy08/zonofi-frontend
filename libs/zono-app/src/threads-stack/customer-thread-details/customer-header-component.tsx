@@ -93,7 +93,8 @@ export const CustomerHeaderComponent: React.FC = () => {
       >
         <View
           style={[
-            globalStyles.p16,
+            globalStyles.pH16,
+            globalStyles.pT16,
             globalStyles.borderRd20,
             { backgroundColor: colors['lightTheme'].white, elevation: 3 },
           ]}

@@ -1,5 +1,5 @@
 import { View } from 'react-native';
-import { ZonoDistributorBottomNavigationStackNavProps } from '../../navigation';
+import { BottomNavigationStackNavProps } from '@zonofi/zono-app';
 import {
   InviteUserType,
   Strings,
@@ -14,20 +14,11 @@ import {
   useGetHeaderText,
 } from '@zonofi/zono-app';
 import { DrawerActions } from '@react-navigation/native';
-import React, { useEffect } from 'react';
-import {
-  addListInputItems,
-  dispatch,
-  getCustomerThreads,
-  getIssueThreads,
-  ListInputItemOptions,
-  useAppSelector,
-  useGetLoggedInUserType,
-} from '@zonofi/seller-rtk-store';
-import { camelCase, isUndefined, uniq } from 'lodash';
+import React from 'react';
+import { useGetLoggedInUserType } from '@zonofi/seller-rtk-store';
 
 export const ThreadsScreen: React.FC<
-  ZonoDistributorBottomNavigationStackNavProps<'ThreadsScreen'>
+  BottomNavigationStackNavProps<'ThreadsScreen'>
 > = ({ navigation, route }) => {
   const ref = React.useRef<ThreadScreenModalRef>(null);
   const { subHeaderText } = useGetHeaderText();
@@ -36,8 +27,6 @@ export const ThreadsScreen: React.FC<
   const [selectedTab, setSelectedTab] = React.useState<ThreadsTab>(
     ThreadsTab.CUSTOMER
   );
-  const customerThreads = Object.values(useAppSelector(getCustomerThreads));
-  const issueThreads = Object.values(useAppSelector(getIssueThreads));
 
   const showFilter = React.useCallback(() => {
     ref.current?.onShowFilterModal();
@@ -48,44 +37,11 @@ export const ThreadsScreen: React.FC<
       screen: ZONOAPPROUTES.THREAD_SEARCH_SCREEN,
     });
   };
-  const onNavigateClosedThreads = () => {
+  const onNavigateClosedThreads = React.useCallback(() => {
     // @ts-ignore
     navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
       screen: ZONOAPPROUTES.CLOSED_THREAD_SCREEN,
     });
-  };
-
-  useEffect(() => {
-    const avaiableActions = uniq(
-      customerThreads.filter((x) => !isUndefined(x.action)).map((x) => x.action)
-    );
-    dispatch(
-      addListInputItems({
-        key: ListInputItemOptions.threadActionsTags,
-        inputItems: avaiableActions.map((x) => ({
-          id: camelCase(x),
-          value: x as string,
-          selected: false,
-          eitherOr: true,
-        })),
-      })
-    );
-    const avaiableTransactions = uniq(
-      issueThreads
-        .filter((x) => !isUndefined(x.transactionType))
-        .map((x) => x.transactionType)
-    );
-    dispatch(
-      addListInputItems({
-        key: ListInputItemOptions.issueTransactionType,
-        inputItems: avaiableTransactions.map((x) => ({
-          id: camelCase(x),
-          value: x as string,
-          selected: false,
-          eitherOr: true,
-        })),
-      })
-    );
   }, []);
 
   return (

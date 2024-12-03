@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { QuickLinksStackNavProps } from '../../navigation';
+import { QuickLinksStackNavProps } from '@zonofi/zono-app';
 import { SafeAreaView, ScrollView, View } from 'react-native';
 import {
   colors,

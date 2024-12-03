@@ -9,10 +9,13 @@ import { ProductsInfoCard } from '../quick-links-stack';
 import { Strings, ZONOAPPROUTES } from '../constants';
 import { SVGS } from '../assets';
 import {
+  CatalogueView,
+  CategoryChildren,
   ProductVariants,
   clearAppliedFilter,
   dispatch,
   getActivePoOrderFiles,
+  getCatalogConfig,
   getCategoriesList,
   getSelectedPrincipalAccount,
   store,
@@ -76,6 +79,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
   const [productsList, setProductsList] = useState<ProductVariants[]>([]);
   const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
+  const catalogueConfg = useAppSelector(getCatalogConfig);
 
   const [lastPageNo, setLastPageNo] = useState<number | null>(null);
 
@@ -84,7 +88,6 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
   );
 
   const CategoryList = useAppSelector(getCategoriesList);
-
   const totalManualSkuCounts = cartData?.[0]?.skuCount;
 
   const totalManualOrderValue = cartData?.reduce(
@@ -115,30 +118,22 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
 
   useEffect(() => {
     if (CategoryList?.length === 0) {
-      const tree =
-        !isUndefined(productsResponse?.data?.categoryTree) &&
-        productsResponse?.data?.categoryTree?.length > 0
-          ? productsResponse?.data?.categoryTree
-          : [];
+      const rootCategoryChildren =
+        productsResponse?.data?.categoryTree?.find(
+          (category) => category.categoryCode === '__root_category__'
+        )?.children || [];
 
-      let allCategories = [
-        {
-          id: '',
-          name: 'All',
-          categoryCode: '',
-          children: [],
-        },
-      ];
-
-      tree?.map((i) => {
-        if (i?.children?.length > 0) {
-          i?.children?.map((i) => allCategories.push(i));
-        }
-      });
-
-      if (allCategories?.length === 1) {
-        allCategories = [];
-      }
+      const allCategories: CategoryChildren[] = rootCategoryChildren.length
+        ? [
+            {
+              id: '',
+              name: 'All',
+              categoryCode: '',
+              children: [],
+            },
+            ...rootCategoryChildren,
+          ]
+        : [];
 
       dispatch(updateCategoriesChipList(allCategories));
     }
@@ -150,7 +145,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
       !_.isEmpty(selectedPrincipal?.inviteId)
     ) {
       fetchCart({
-        workspaceId: selectedPrincipal?.principalWorkspaceId,
+        workspaceId: String(selectedPrincipal?.principalWorkspaceId),
         body: {
           customerId: selectedPrincipal?.inviteId,
           includeActiveOrders: true,
@@ -169,17 +164,17 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
       const currentPageNo = productsResponse?.originalArgs?.params?.pageNo;
       setProductsList((prevData) => {
         if (currentPageNo === 1) {
-          return productsResponse.data?.products;
+          return productsResponse.data?.products || [];
         } else {
           if (currentPageNo !== lastPageNo) {
-            return [...prevData, ...productsResponse.data?.products];
+            return [...prevData, ...(productsResponse.data?.products || [])];
           } else {
             return prevData;
           }
         }
       });
-      setLastPageNo(currentPageNo);
-      onTotalProductUpdate(productsResponse?.data?.total);
+      setLastPageNo(Number(currentPageNo));
+      onTotalProductUpdate(Number(productsResponse?.data?.total));
     }
   }, [productsResponse, config]);
 
@@ -199,16 +194,20 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
     paginate(productsResponse, productsResponse?.data?.products, () => {});
   }, [productsResponse]);
 
+  useEffect(() => {
+    getCartList();
+  }, []);
+
   const onProductCardPress = (id: number) => {
-    navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
-      screen: ZONOAPPROUTES.PRODUCT_DETAILS_SCREEN,
+    navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
+      screen: ZONOAPPROUTES.ADD_PRODUCT_SCREEN,
       params: { id: id },
     });
   };
 
   const renderItem = useMemo(
     () =>
-      ({ item, index }) =>
+      ({ item, index }: { item: ProductVariants; index: number }) =>
         (
           <ProductsInfoCard
             onProductCardPress={(id) => onProductCardPress(id)}
@@ -216,12 +215,13 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
             item={item}
             index={index}
             screen={screen}
-            onProductItemPress={(item: ProductVariants) =>
+            isShowImg={catalogueConfg === CatalogueView.ListWithImagesView}
+            onProductItemPress={(item: number) =>
               dispatch(updateAllSelectedItem(item))
             }
           />
         ),
-    [screen, route]
+    [screen, catalogueConfg, route]
   );
 
   useFocusEffect(
@@ -275,7 +275,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
         onEndReached={handleEndReached}
         onEndReachedThreshold={0.0001}
         ListFooterComponent={
-          config.paginatedLoading && <ActivityIndicator size={'large'} />
+          config.paginatedLoading ? <ActivityIndicator size={'large'} /> : <></>
         }
         ListEmptyComponent={() => (
           <EmptyStateView

@@ -17,7 +17,10 @@ import {
   ColumnKey,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
-import { useReactTableCell, useGetIsUserPermitted } from '@zonofi/seller-utilities';
+import {
+  useReactTableCell,
+  useGetIsUserPermitted,
+} from '@zonofi/seller-utilities';
 import { isArray } from 'lodash';
 import _ from 'lodash';
 import { TexWithTruncate } from '@zonofi/shared';
@@ -141,7 +144,9 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
   const loggedInUserType = useGetLoggedInUserType();
 
   const [openReplaceDropdown, setOpenReplaceDropdown] = useState(false);
-  const isUserPermittedToWrite = useGetIsUserPermitted(['sales_order_price_edit'])
+  const isUserPermittedToWrite = useGetIsUserPermitted([
+    'sales_order_price_edit',
+  ]);
   const [activeRow, setActiveRow] = useState<number>(0);
   const [activeInputType, setActiveInputType] = useState<'price' | 'quantity'>(
     'price'
@@ -402,13 +407,14 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
         pts:
           item?.productVariantId === null ? (
             <span>-</span>
-          ) : isUserPermittedToWrite ? (
+          ) : isEditable && isUserPermittedToWrite ? (
             <div
               style={{
                 display: 'flex',
                 flexDirection: 'column',
                 justifyContent: 'center',
                 alignItems: 'center',
+                marginTop: 20,
               }}
             >
               <InputField

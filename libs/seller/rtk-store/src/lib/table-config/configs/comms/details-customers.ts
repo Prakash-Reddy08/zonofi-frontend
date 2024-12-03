@@ -5,7 +5,7 @@ export const commsDetailsCustomerConfig: Record<
   ColumnConfig
 > = {
   customerName: { name: 'Customer Name', field: 'avatarNameStatus' },
-  customerCode: { name: 'Customer ID' },
+  customerCode: { name: 'Customer Code' },
   city: { name: 'City' },
   state: { name: 'State' },
   action: { name: '' },

@@ -16,10 +16,10 @@ import {
   SearchView,
 } from '../common';
 import moment from 'moment';
-import { DateRange } from '../types';
+import { DateRangeInString } from '../types';
 
 interface LedgerSearchViewProps {
-  dateRange: DateRange;
+  dateRange: DateRangeInString;
 }
 
 export const LedgerSearchView: React.FC<LedgerSearchViewProps> = ({

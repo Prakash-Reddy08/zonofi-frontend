@@ -1,5 +1,5 @@
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import { getCalculatedAmount } from '@zonofi/common';
+import { amountValidate, getCalculatedAmount } from '@zonofi/common';
 import { camelCase, isEmpty, startCase } from 'lodash';
 import React, { Ref, useCallback, useMemo } from 'react';
 import {
@@ -18,7 +18,7 @@ import { colors, globalStyles } from '../../styles';
 import { DiscountType, OrderDiscountLevel } from '../../types';
 import { ComOrderData, ComOrderDataLine } from '@zonofi/seller-rtk-store';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { amountValidate } from '../../helpers';
+
 interface AddOrderDiscountModalProps {
   // itemLevel || orderLevel
   orderDiscountType: OrderDiscountLevel;

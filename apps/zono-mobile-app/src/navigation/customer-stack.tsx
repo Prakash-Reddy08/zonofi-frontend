@@ -6,7 +6,7 @@ import {
   CustomerSelectionScreen,
   SellerCustomerDetailScreen,
 } from '../screens';
-import { CustomerStackParamList } from './stack-param-list';
+import { CustomerStackParamList } from '@zonofi/zono-app';
 
 const Stack = createNativeStackNavigator<CustomerStackParamList>();
 type CustomertackProps = {};

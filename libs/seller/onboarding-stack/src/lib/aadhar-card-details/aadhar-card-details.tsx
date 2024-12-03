@@ -1,3 +1,4 @@
+import { aadharNumberValidate, valueRequired } from '@zonofi/common';
 import { Button } from '@zonofi/seller-design-system';
 import {
   getKycData,
@@ -9,14 +10,11 @@ import {
   KYCStatus,
 } from '@zonofi/seller-rtk-store';
 import {
-  aadharNumberValidate,
   colors,
   FloatingLabelInput,
   fontConfig,
-  heightPercentageToDPBoundsViewPort as hvp,
   InputKeyboardType,
   Strings,
-  valueRequired,
 } from '@zonofi/shared';
 import React, { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';

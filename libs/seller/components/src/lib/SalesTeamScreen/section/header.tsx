@@ -1,9 +1,8 @@
-import { ALL_ROUTES, ThemeContext } from '@zonofi/shared';
+import { ALL_ROUTES, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import React, { useContext } from 'react';
-import { SVGS } from '@zonofi/seller-components';
 import { useNavigate } from 'react-router-dom';
 import { useSaleManagementTabs } from '../hooks/useSalesManagementTabs';
-import { GetStatus } from '@zonofi/ui-components';
+import { GetStatus } from '@zonofi/zo-components';
 
 export const Header = () => {
   const { theme } = useContext(ThemeContext);
@@ -13,7 +12,7 @@ export const Header = () => {
     <div className="sales-detail-screen-header">
       <img
         alt="back-btn"
-        src={SVGS.BackArrowLT}
+        src={SHARED_SVGS.BackArrowLT}
         height={'20px'}
         width={'12px'}
         style={{ cursor: 'pointer' }}

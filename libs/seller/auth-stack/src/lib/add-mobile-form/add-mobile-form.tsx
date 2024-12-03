@@ -1,4 +1,8 @@
-import { getConfigValue } from '@zonofi/common';
+import {
+  getConfigValue,
+  mobileNumberValidate,
+  valueRequired,
+} from '@zonofi/common';
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import {
   dispatch,
@@ -15,8 +19,6 @@ import {
   ThemeContext,
   colors,
   fontConfig,
-  mobileNumberValidate,
-  valueRequired,
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useState } from 'react';
 import { View, Text, StyleSheet } from 'react-native';

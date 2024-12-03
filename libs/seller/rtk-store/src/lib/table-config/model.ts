@@ -188,8 +188,11 @@ export type ChatActionCreateOrderKey =
 
 export type ChatActionViewCampaignColumnKey =
   | 'campaignName'
+  | 'type'
+  | 'view'
   | 'createdDate'
   | 'products'
+  | 'status'
   | 'action';
 
 export type CustomerReturnDetailsColumnKey =
@@ -513,6 +516,7 @@ export type BulkImportsColumnKey =
   | 'notProcessedRecords';
 
 export type BulkProductColumnKey =
+  | 'productImages'
   | 'productName'
   | 'description'
   | 'skuCode'
@@ -1011,6 +1015,7 @@ export type CfaAddProductToOrderConfig =
   | 'addToOrder';
 
 export type PrincipalProductColumnKey =
+  | 'productWithImage'
   | 'skuCode'
   | 'status'
   | 'categories'
@@ -1328,6 +1333,7 @@ export interface ColumnConfig {
   sortField?: string;
   isAdditional?: boolean;
   isActionable?: boolean;
+  icon?: any;
   alignment?:
     | 'flex-start'
     | 'flex-end'

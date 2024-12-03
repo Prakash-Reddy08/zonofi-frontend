@@ -12,11 +12,11 @@ import { Divider } from 'react-native-paper';
 interface AcceptOrderProps {
   netOrderValue: string;
   onAcceptOrder: () => void;
+  onSubmitOrder: () => void;
   onOpenDiscountModal: (
     line: ComOrderDataLine | undefined,
     discountType: OrderDiscountLevel
   ) => void;
-  disabled?: boolean;
   isSubmitOrder?: boolean;
   onShowOrderSummary: () => void;
 }
@@ -24,8 +24,8 @@ interface AcceptOrderProps {
 export const AcceptOrder: React.FC<AcceptOrderProps> = ({
   netOrderValue,
   onAcceptOrder,
+  onSubmitOrder,
   onOpenDiscountModal,
-  disabled = false,
   isSubmitOrder,
   onShowOrderSummary,
 }) => {
@@ -56,9 +56,7 @@ export const AcceptOrder: React.FC<AcceptOrderProps> = ({
           globalStyles.pV8,
         ]}
       >
-        <TouchableOpacity
-          onPress={onShowOrderSummary}
-        >
+        <TouchableOpacity onPress={onShowOrderSummary}>
           <Text
             style={[
               globalStyles.ttHovesMedium10,
@@ -131,31 +129,28 @@ export const AcceptOrder: React.FC<AcceptOrderProps> = ({
               {Strings.NET_ORD_VAL}
             </Text>
           </View>
-          {!disabled && (
-            <TouchableOpacity
-              style={[globalStyles.flexRowAlCenterJcCenter]}
-              onPress={onAcceptOrder}
-              disabled={disabled}
+          <TouchableOpacity
+            style={[globalStyles.flexRowAlCenterJcCenter]}
+            onPress={isSubmitOrder ? onSubmitOrder : onAcceptOrder}
+          >
+            <Text
+              style={[
+                { color: colors['lightTheme'].white },
+                globalStyles.ttHovesDemiBold16,
+              ]}
             >
-              <Text
-                style={[
-                  { color: colors['lightTheme'].white },
-                  globalStyles.ttHovesDemiBold16,
-                ]}
-              >
-                {isSubmitOrder ? Strings.SUBMIT_ORDER : Strings.ACCEPT_ORDER}
-              </Text>
-              <Icon
-                type="antdesign"
-                name="right"
-                size={18}
-                style={{
-                  color: colors['lightTheme'].white,
-                  marginLeft: globalStyles.mL8.marginLeft,
-                }}
-              />
-            </TouchableOpacity>
-          )}
+              {isSubmitOrder ? Strings.SUBMIT_ORDER : Strings.ACCEPT_ORDER}
+            </Text>
+            <Icon
+              type="antdesign"
+              name="right"
+              size={18}
+              style={{
+                color: colors['lightTheme'].white,
+                marginLeft: globalStyles.mL8.marginLeft,
+              }}
+            />
+          </TouchableOpacity>
         </View>
       </LinearGradient>
     </LinearGradient>

@@ -3,12 +3,8 @@ import { Text, View, TextInput, TouchableOpacity } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
 import Icon from 'react-native-easy-icon';
-import {
-  ThemeContext,
-  fontConfig,
-  colors,
-  textInputValidate,
-} from '@zonofi/shared';
+import { ThemeContext, fontConfig, colors } from '@zonofi/shared';
+import { textInputValidate } from '@zonofi/common';
 
 const HierarchyTextInput = (props) => {
   const { text, onEnter, setText, data, level, isModify, onModifyText } = props;

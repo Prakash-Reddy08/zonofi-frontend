@@ -6,6 +6,7 @@ import {
   ErrorVariants,
   OrderImportSourceEnum,
   OrderStatusEnum,
+  OrderedUserType,
   ProductVariants,
   UpdatedLine,
   closeChatActionDrawer,
@@ -18,6 +19,7 @@ import {
   updateReOrderProductList,
   updateReorderCustomerId,
   useAppSelector,
+  useCheckoutOrdersMutation,
   useGetLoggedInUserType,
   useGetOrderDetailsMutation,
   useGetTrackPODetailsMutation,
@@ -49,11 +51,11 @@ import {
   globalStyles,
   useGetIsUserPermitted,
 } from '@zonofi/zono-app';
+import { isNull, isUndefined } from 'lodash';
+import moment from 'moment';
 import React, { useMemo } from 'react';
 import { ActivityIndicator, BackHandler, View } from 'react-native';
-import { OrderStackNavProps } from '../../navigation';
-import { camelCase, isUndefined, startCase } from 'lodash';
-import moment from 'moment';
+import { OrderStackNavProps } from '@zonofi/zono-app';
 
 export const OrderDetailsEditScreen: React.FC<
   OrderStackNavProps<'OrderDetailsScreen'>
@@ -77,7 +79,7 @@ export const OrderDetailsEditScreen: React.FC<
   const [replaceOrderLine2] = useUpdateQtyOrRemapOrderMutation();
   const [approveOrder, approveOrderResponse] = useUpdateOrderMutation();
   const [approvePo, approvePoResponse] = useUpdatePOStatusMutation();
-
+  const [checkout, checkoutResponse] = useCheckoutOrdersMutation();
   // ref
   const orderDetailsEditModalGroupRef =
     React.useRef<OrderDetailsEditModalGroupRefObject>(null);
@@ -158,8 +160,11 @@ export const OrderDetailsEditScreen: React.FC<
 
   const allowEdit = React.useMemo(() => {
     if (isDistributor) {
-      return ([OrderStatusEnum.ADDING_ITEMS] as string[]).includes(
-        data?.status
+      return (
+        ([OrderStatusEnum.ADDING_ITEMS] as string[]).includes(data?.status) ||
+        (([OrderStatusEnum.SUBMITTED_2] as string[]).includes(data?.status) &&
+          (data?.userType === OrderedUserType.CUSTOMER ||
+            data?.userType === OrderedUserType.CUSTOMER_2))
       );
     }
     if (
@@ -173,20 +178,26 @@ export const OrderDetailsEditScreen: React.FC<
     return false;
   }, [isDistributor, data?.status, isUserAllowedToEditOrder]);
 
-  const isRenderFooter = React.useMemo(
-    () =>
-      !isDistributor &&
-      (data?.status === OrderStatusEnum.SUBMITTED_2
-        ? isUserAllowedToEditOrder
-        : data?.status === OrderStatusEnum.ADDING_ITEMS),
-    [data?.status, isDistributor]
-  );
-
   const isSubmitOrder = React.useMemo(
     () =>
       !isUserAllowedToAcceptOrder &&
+      isUserAllowedToEditOrder &&
       data?.status === OrderStatusEnum.ADDING_ITEMS,
+    [data?.status, isUserAllowedToEditOrder, isUserAllowedToAcceptOrder]
+  );
+
+  const isAcceptOrder = React.useMemo(
+    () =>
+      isUserAllowedToAcceptOrder &&
+      [OrderStatusEnum.ADDING_ITEMS, OrderStatusEnum.SUBMITTED_2].includes(
+        data?.status as OrderStatusEnum
+      ),
     [data?.status, isUserAllowedToAcceptOrder]
+  );
+
+  const isRenderFooter = React.useMemo(
+    () => !isDistributor && (isSubmitOrder || isAcceptOrder),
+    [isDistributor, isSubmitOrder, isAcceptOrder]
   );
 
   const isLoading = React.useMemo(() => {
@@ -196,25 +207,6 @@ export const OrderDetailsEditScreen: React.FC<
     return poFileResponse.isLoading || poFileResponse.isUninitialized;
   }, [orderResponse, poFileResponse]);
 
-  const moreOptionActionItems = [
-    {
-      text: Strings.ORDER_STATUS,
-      onPress: () => {
-        setMoreOptionsOpen(false);
-        handlePresentModalPress();
-      },
-      icon: <SVGS.OrderStatus />,
-    },
-    {
-      text: Strings.DOWNLOAD,
-      onPress: () => {
-        setMoreOptionsOpen(false);
-        showInvoiceDownloadModal();
-      },
-      icon: <SVGS.DownloadArrow />,
-    },
-  ];
-
   const currentOrderId = useMemo(() => {
     if (!isPOFile) return orderId;
     else {
@@ -223,6 +215,32 @@ export const OrderDetailsEditScreen: React.FC<
       return mappedLines?.[0]?.orderId?.toString() || '';
     }
   }, [isPOFile, orderDetailsSummary, orderId]);
+
+  const moreOptionActionItems = React.useMemo(
+    () => [
+      {
+        text: Strings.ORDER_STATUS,
+        onPress: () => {
+          setMoreOptionsOpen(false);
+          handlePresentModalPress();
+        },
+        icon: <SVGS.OrderStatus />,
+      },
+      ...(currentOrderId
+        ? [
+            {
+              text: Strings.DOWNLOAD,
+              onPress: () => {
+                setMoreOptionsOpen(false);
+                showInvoiceDownloadModal();
+              },
+              icon: <SVGS.DownloadArrow />,
+            },
+          ]
+        : []),
+    ],
+    [currentOrderId]
+  );
 
   // modal handler
   const onOpenAddProductModal = () => {
@@ -483,8 +501,10 @@ export const OrderDetailsEditScreen: React.FC<
         //success
 
         // update lines
-        const filteredEditLines = editLines.filter(
-          (line) => line?.poFileLineId !== item?.poFileLineId
+        const filteredEditLines = editLines.filter((line) =>
+          isUndefined(item?.productVariantId) || isNull(item?.productVariantId)
+            ? line?.poFileLineId !== item?.poFileLineId
+            : line?.productVariantId !== item?.productVariantId
         );
         setEditLines(filteredEditLines);
 
@@ -512,16 +532,22 @@ export const OrderDetailsEditScreen: React.FC<
       }
     });
   };
+
+  const onSubmitOrder = () => {
+    checkout({
+      sellerWorkspaceId,
+      customerId,
+      poFileIds: [data?.poFileId],
+    });
+  };
+
   const onAcceptOrder = () => {
     if (isPOFile) {
       approvePo({
         sellerWorkspaceId,
         customerId: customerId,
         poFileId: orderId,
-        status:
-          data?.status === OrderStatusEnum.ADDING_ITEMS
-            ? OrderStatusEnum.SUBMITTED_BY_CUSTOMER
-            : OrderStatusEnum.APPROVED,
+        status: OrderStatusEnum.APPROVED,
       });
     } else {
       approveOrder({
@@ -529,10 +555,7 @@ export const OrderDetailsEditScreen: React.FC<
         body: [
           {
             orderId: Number(orderId),
-            status:
-              data?.status === OrderStatusEnum.ADDING_ITEMS
-                ? OrderStatusEnum.SUBMITTED_BY_CUSTOMER
-                : OrderStatusEnum.APPROVED,
+            status: OrderStatusEnum.APPROVED,
           },
         ],
       });
@@ -697,11 +720,17 @@ export const OrderDetailsEditScreen: React.FC<
   }, [replaceOrderLineResponse]);
 
   React.useEffect(() => {
-    if (approveOrderResponse.isSuccess || approvePoResponse.isSuccess) {
+    if (
+      approveOrderResponse.isSuccess ||
+      approvePoResponse.isSuccess ||
+      checkoutResponse.isSuccess
+    ) {
       dispatch(
         showToast({
           type: ErrorVariants.SUCCESS,
-          message: 'Order Approved Successsfully',
+          message: `Order ${
+            isSubmitOrder ? 'Submitted' : 'Approved'
+          } Successsfully`,
           canDisplay: true,
           responseStatus: '',
         })
@@ -716,17 +745,23 @@ export const OrderDetailsEditScreen: React.FC<
             : navigation.goBack(),
         200
       );
-    } else if (approveOrderResponse.isError || approvePoResponse.isError) {
+    } else if (
+      approveOrderResponse.isError ||
+      approvePoResponse.isError ||
+      checkoutResponse.isError
+    ) {
       dispatch(
         showToast({
           type: ErrorVariants.DANGER,
-          message: `Order Failed to approved please try again`,
+          message: `Order Failed to ${
+            isSubmitOrder ? 'Submitted' : 'Approved'
+          } please try again`,
           canDisplay: true,
           responseStatus: '',
         })
       );
     }
-  }, [approvePoResponse, approveOrderResponse]);
+  }, [checkoutResponse, approvePoResponse, approveOrderResponse]);
 
   const renderHeader = () => (
     <View>
@@ -773,7 +808,7 @@ export const OrderDetailsEditScreen: React.FC<
         onOpenDiscountModal={onOpenDiscountModal}
         isSubmitOrder={isSubmitOrder}
         onAcceptOrder={onAcceptOrder}
-        disabled={false}
+        onSubmitOrder={onSubmitOrder}
         onShowOrderSummary={showOrderSummaryModal}
       />
     );
@@ -817,7 +852,7 @@ export const OrderDetailsEditScreen: React.FC<
           !isDaybook &&
           handleReorderClick
         }
-        onMenuOptionClick={!isRenderFooter && onMenuOptionClick}
+        onMenuOptionClick={onMenuOptionClick}
         //  onSearchClick={showSearchModal}
       />
       <FlashList

@@ -5,7 +5,12 @@ const { exec } = require('child_process');
 const execAsync = promisify(exec);
 const appName = process.argv[2];
 async function compressAndRenameFiles() {
-  const compressCommand = `gzip  ./dist/apps/${appName}-web-app/*.js`;
+  let compressCommand;
+  if (appName === 'web-app') {
+    compressCommand = `gzip  ./dist/apps/web-app/*.js`;
+  } else {
+    compressCommand = `gzip  ./dist/apps/${appName}-web-app/*.js`;
+  }
 
   try {
     // Execute compression command

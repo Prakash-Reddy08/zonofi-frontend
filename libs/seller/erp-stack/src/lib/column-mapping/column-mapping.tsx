@@ -1,0 +1,153 @@
+import React, { useContext } from 'react';
+import { CustomHeader, Z_SVGS } from '@zonofi/seller-design-system';
+import { AllInclusiveTable, ThemeContext } from '@zonofi/shared';
+import { ColumnMappingDropDown, TextPair } from '@zonofi/seller-components';
+import { ERPGridView } from './grid-view';
+import { ListData } from '@zonofi/seller-rtk-store';
+import { LinearProgress } from '@mui/material';
+import './column-mapping.scss';
+
+interface ColumnMappingProps {
+  onSubmit: () => any;
+  listData: ListData[];
+  onSelectValue: (selectedIndex: number, selectedValue: any) => any;
+  columns: any;
+  activeMaster: string;
+  options: { label: string; value: string }[];
+  headerColumnData: string[];
+  columnData: string[];
+  rowData: string[][];
+  updatingMap: boolean;
+  mappedValue: number;
+  totalValue: number;
+  percentage: number;
+}
+
+export const ColumnMapping: React.FC<ColumnMappingProps> = ({
+  onSubmit,
+  listData,
+  onSelectValue,
+  columns,
+  activeMaster,
+  options,
+  headerColumnData,
+  columnData,
+  rowData,
+  updatingMap,
+  mappedValue = 0,
+  totalValue = 0,
+  percentage = 0,
+}) => {
+  const { theme } = useContext(ThemeContext);
+
+  const getData = () => {
+    return listData?.map((item, index) => {
+      const firstText = item?.masterColumnLabel + (item?.required ? '*' : '');
+      return {
+        sNo: index + 1,
+        masterColumns: (
+          <div className="mapping-master-column">
+            <TextPair firstText={firstText} secondText={item?.type} />
+            <img src={Z_SVGS.RightArrow} />
+          </div>
+        ),
+        fileColumns: (
+          <ColumnMappingDropDown
+            options={options}
+            value={item?.selectedFileColumn}
+            onChange={(e, selectedValue) => {
+              onSelectValue(index, selectedValue);
+            }}
+            itemIndex={index}
+            error={item?.error}
+          />
+        ),
+      };
+    });
+  };
+
+  return (
+    <div className="column-mapping">
+      <div className="column-mapping-map">
+        <div className="column-mapping-custom-header">
+          <CustomHeader
+            customHeight={50}
+            left={['heading']}
+            right={[]}
+            heading={{
+              text: `${activeMaster} Column Mapping`,
+            }}
+            subHeading={{
+              text: 'Map Zotok master data columns with uploaded file columns',
+            }}
+          />
+        </div>
+        <div className="column-mapping-body">
+          <AllInclusiveTable
+            columns={columns}
+            data={getData() || []}
+            overrideCellWidth={true}
+          />
+        </div>
+        <div className="column-mapping-footer">
+          <div className="column-mapping-footer-progress">
+            <span className="column-mapping-progress-text primary-font-regular">{`${mappedValue}/${totalValue} Mapped`}</span>
+            <span className="column-mapping-progress-text">•</span>
+            <LinearProgress
+              variant="determinate"
+              value={percentage}
+              sx={{
+                height: '12px',
+                borderRadius: '30px',
+                width: '100%',
+                [`&.MuiLinearProgress-colorPrimary`]: {
+                  backgroundColor: '#F1F2F4',
+                },
+                [`& .MuiLinearProgress-bar1Determinate`]: {
+                  borderRadius: 5,
+                  backgroundColor: '#32A7E8',
+                },
+              }}
+            />
+            <span className="column-mapping-progress-percentage primary-font-semibold">
+              {percentage}%
+            </span>
+          </div>
+          <div
+            className="column-mapping-footer-btns"
+            style={theme.fontConfig.semiBold}
+          >
+            <div
+              className={`erp-footer-btn-primary `}
+              onClick={updatingMap ? () => {} : onSubmit}
+            >
+              {updatingMap ? 'Please wait' : 'Map & Continue'}
+            </div>
+          </div>
+        </div>
+      </div>
+      <div className="column-mapping-preview">
+        <div className="column-mapping-custom-header">
+          <CustomHeader
+            customHeight={50}
+            left={['heading']}
+            right={[]}
+            heading={{
+              text: 'Preview',
+            }}
+            subHeading={{
+              text: 'Preview of the column mapping and its data',
+            }}
+          />
+        </div>
+        <div className="column-mapping-grid">
+          <ERPGridView
+            headerColumnData={headerColumnData}
+            columnData={columnData}
+            rowData={rowData}
+          />
+        </div>
+      </div>
+    </div>
+  );
+};

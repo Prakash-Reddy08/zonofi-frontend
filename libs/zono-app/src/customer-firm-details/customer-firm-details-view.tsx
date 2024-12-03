@@ -7,19 +7,19 @@ import {
   updateShowLoaderState,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import {
-  dateValidation,
-  emailValidate,
-  FirmSection,
-  InputKeyboardType,
-  mobileNumberValidate,
-  nameLenValidation,
-  Strings,
-  SVGS,
-  valueRequired,
-} from '@zonofi/zono-app';
 import moment from 'moment';
 import { isEmpty } from 'lodash';
+import { FirmSection } from '../common';
+import { Strings } from '../constants';
+import { SVGS } from '../assets';
+import {
+  mobileNumberValidate,
+  valueRequired,
+  emailValidate,
+  dateValidation,
+  nameLenValidation,
+} from '@zonofi/common';
+import { InputKeyboardType } from '../types';
 
 interface FirmDetails {
   companyName: string | null;

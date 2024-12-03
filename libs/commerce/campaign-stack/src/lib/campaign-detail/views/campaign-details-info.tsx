@@ -1,0 +1,206 @@
+import { CampaignDetails } from '@zonofi/seller-rtk-store';
+import {
+  CustomSvg,
+  SHARED_SVGS,
+  globalStyles,
+  TexWithTruncate,
+} from '@zonofi/shared';
+import { GetString } from '@zonofi/zo-components';
+import { Skeleton } from '@mui/material';
+import moment from 'moment';
+import React from 'react';
+import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
+
+interface CampaignInformationProps {
+  campaginDetails: {
+    isLoading: boolean;
+    data?: CampaignDetails;
+  };
+  onCampaignEdit: () => void;
+  isRefreshing: boolean;
+}
+
+export const CampaignInformation: React.FC<CampaignInformationProps> = ({
+  campaginDetails,
+  onCampaignEdit,
+  isRefreshing,
+}) => {
+  const isUserPermittedToEditCampaign = useGetIsUserPermitted([
+    'campaign_write',
+  ]);
+  return (
+    <div className="campaign-detail-info">
+      <div className="campaign-detail-info-desc">
+        <GetString
+          text="Campaign Name"
+          fontStyle="semibold"
+          fontSize="12px"
+          fontColor="#8C8C8C"
+        />
+        {isRefreshing ? (
+          <Skeleton width={150} />
+        ) : (
+          <TexWithTruncate
+            title={campaginDetails?.data?.campaignName ?? '-'}
+            truncateValue={20}
+          />
+        )}
+      </div>
+      <div className="campaign-detail-info-desc">
+        <GetString
+          text="Type"
+          fontStyle="semibold"
+          fontSize="12px"
+          fontColor="#8C8C8C"
+        />
+        {isRefreshing ? (
+          <Skeleton width={150} />
+        ) : (
+          <GetString
+            text={
+              campaginDetails?.data?.type
+                ? campaginDetails?.data?.type
+                    .toLowerCase()
+                    .replace(/(^\w|\s\w)/g, (match) => match.toUpperCase())
+                : '-'
+            }
+          />
+        )}
+      </div>
+      <div className="campaign-detail-info-desc">
+        <GetString
+          text="View"
+          fontStyle="semibold"
+          fontSize="12px"
+          fontColor="#8C8C8C"
+        />
+        {isRefreshing ? (
+          <Skeleton width={150} />
+        ) : (
+          <GetString
+            text={
+              campaginDetails?.data?.productView
+                ? campaginDetails?.data?.productView === 'LIST'
+                  ? 'One Frame'
+                  : 'Carousel'
+                : '-'
+            }
+          />
+        )}
+      </div>
+      <div className="campaign-detail-info-desc">
+        <GetString
+          text="Customers"
+          fontStyle="semibold"
+          fontSize="12px"
+          fontColor="#8C8C8C"
+        />
+        {isRefreshing ? (
+          <Skeleton width={50} />
+        ) : (
+          <GetString
+            text={campaginDetails?.data?.customerCount?.toString() ?? '-'}
+          />
+        )}
+      </div>
+      <div className="campaign-detail-info-desc">
+        <GetString
+          text="Products"
+          fontStyle="semibold"
+          fontSize="12px"
+          fontColor="#8C8C8C"
+        />
+        {isRefreshing ? (
+          <Skeleton width={50} />
+        ) : (
+          <GetString
+            text={campaginDetails?.data?.productCount?.toString() ?? '-'}
+          />
+        )}
+      </div>
+      <div className="campaign-detail-info-desc">
+        <GetString
+          text="Created Date"
+          fontStyle="semibold"
+          fontSize="12px"
+          fontColor="#8C8C8C"
+        />
+        {isRefreshing ? (
+          <Skeleton width={100} />
+        ) : (
+          <GetString
+            text={
+              campaginDetails?.data?.createdDate
+                ? moment(campaginDetails?.data?.createdDate).format(
+                    'Do MMM, YYYY'
+                  )
+                : '-'
+            }
+          />
+        )}
+      </div>
+      <div className="campaign-detail-info-desc">
+        <GetString
+          text="Published Date"
+          fontStyle="semibold"
+          fontSize="12px"
+          fontColor="#8C8C8C"
+        />
+        {isRefreshing ? (
+          <Skeleton width={100} />
+        ) : (
+          <GetString
+            text={
+              campaginDetails?.data?.publishedDate
+                ? moment(campaginDetails?.data?.publishedDate).format(
+                    'Do MMM, YYYY'
+                  )
+                : '-'
+            }
+          />
+        )}
+      </div>
+      <div className="campaign-detail-info-desc">
+        <GetString
+          text="Updated Date"
+          fontStyle="semibold"
+          fontSize="12px"
+          fontColor="#8C8C8C"
+        />
+        {isRefreshing ? (
+          <Skeleton width={150} />
+        ) : (
+          <GetString
+            text={
+              campaginDetails?.data?.updatedDate
+                ? moment(campaginDetails?.data?.updatedDate).format(
+                    'Do MMM, YYYY'
+                  )
+                : '-'
+            }
+          />
+        )}
+      </div>
+      {!isRefreshing && isUserPermittedToEditCampaign && (
+        <div
+          className="campaign-detail-info-edit"
+          onClick={() => onCampaignEdit()}
+        >
+          <CustomSvg
+            svg={SHARED_SVGS.EditIconComponent}
+            colors={{
+              fill: '#32A7E8',
+            }}
+          />
+          <GetString
+            text="Edit"
+            fontStyle="semibold"
+            fontSize="14px"
+            fontColor="#32A7E8"
+            style={globalStyles.mL2}
+          />
+        </div>
+      )}
+    </div>
+  );
+};

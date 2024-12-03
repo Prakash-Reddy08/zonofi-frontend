@@ -17,6 +17,14 @@ import {
 import { Environment } from '@zonofi/shared';
 import { NotificationPermissionPopUp } from '@zonofi/seller-components';
 import { getConfigValue } from '@zonofi/common';
+import Helmet from 'react-helmet';
+
+declare global {
+  interface Window {
+    FB2: any;
+    fbAsyncInit2: () => void;
+  }
+}
 
 // const LazyLoadedDistributorHome = lazy(() =>
 //   import('@zonofi/seller-components').then(({ DistributorHome }) => ({

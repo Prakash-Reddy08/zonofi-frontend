@@ -59,6 +59,7 @@ import {
   useUpdateQtyOrRemapOrderMutation,
   getUserData,
   store,
+  useCancelOrderMutation,
 } from '@zonofi/seller-rtk-store';
 import { downloadOrder } from 'libs/commerce/orders-stack/src/lib/orders-list/download-order';
 import { useNavigate, useLocation, useSearchParams } from 'react-router-dom';
@@ -161,6 +162,8 @@ export const OrderDetailsScreen: React.FC = () => {
   const loggedInUserType = useGetLoggedInUserType();
   const [getCustomerDivisionCreditLimit, customerDivisionCreditLimitRes] =
     useGetCustomerDivisionCreditLimitMutation();
+
+  const [cancelOrder, cancelOrderResponse] = useCancelOrderMutation();
 
   const [downloadPoFileDetails, downloadPoFileResponse] =
     useLazyDownloadPOFileDetailsQuery();
@@ -353,6 +356,12 @@ export const OrderDetailsScreen: React.FC = () => {
     });
   }, []);
 
+  useEffect(() => {
+    if (cancelOrderResponse?.isSuccess && cancelOrderResponse?.data) {
+      fetch(getPayload());
+    }
+  }, [cancelOrderResponse]);
+
   const [sortDirection, setSortDirection] = useState('DESC');
 
   const [sortBy, setSortBy] = useState(
@@ -417,6 +426,24 @@ export const OrderDetailsScreen: React.FC = () => {
     BeforeConfirmedOrderStatuses.includes(
       orderDetailsSummary?.status as OrderStatusEnum
     );
+
+  const showCancelOrderBtn = useMemo(() => {
+    if (loggedInUserType === 'distributor') {
+      if (
+        response?.data?.userType !== 'C' &&
+        response?.data?.status?.toLowerCase()?.includes('submitted')
+      ) {
+        return true;
+      }
+    } else if (
+      response?.data?.status?.toLowerCase()?.includes('submitted') ||
+      response?.data?.status?.toLowerCase()?.includes('approved')
+    ) {
+      return true;
+    }
+
+    return false;
+  }, [loggedInUserType, response]);
 
   const isEditable =
     loggedInUserType !== 'distributor' &&
@@ -714,6 +741,19 @@ export const OrderDetailsScreen: React.FC = () => {
     });
   };
 
+  const onCancelOrder = () => {
+    cancelOrder({
+      workspaceId: workspaceId,
+      sellerWorkspaceId:
+        loggedInUserType === 'distributor'
+          ? principalWorkspaceDetails?.sellerId
+          : workspaceId,
+      orderId: orderId,
+      customerId:
+        selectedCustomer?.id || selectedPrincipal?.inviteId || customerId,
+    });
+  };
+
   useEffect(() => {
     if (submitResponse.isSuccess) {
       dispatch(
@@ -794,7 +834,7 @@ export const OrderDetailsScreen: React.FC = () => {
     .filter((key) => columnConfig[key].isAdditional)
     .map((filteredKey) => ({ ...columnConfig[filteredKey], key: filteredKey }));
 
-  const onDownloadOrder = (type: string) => {
+  const onDownloadOrder = (type: string, downloadtype: string) => {
     console.log(response?.data, 'return the responsedatass');
     downloadOrder({
       workspaceId: workspaceId,
@@ -803,6 +843,7 @@ export const OrderDetailsScreen: React.FC = () => {
       customerId:
         selectedCustomer?.id || selectedPrincipal?.inviteId || customerId,
       type: type,
+      downloadtype: downloadtype,
     });
 
     // downloadOrderDetails({
@@ -1100,6 +1141,22 @@ export const OrderDetailsScreen: React.FC = () => {
           setShowWarningModal(false);
         },
       });
+    } else if (activeModalType === 'cancelOrder') {
+      return renderWarningModal({
+        type: 'warning',
+        title: 'Warning',
+        description: 'Are you sure, you want to Cancel Order?',
+        singleBtn: false,
+        btnLeftText: 'No',
+        btnLeftOnClick: () => {
+          setShowWarningModal(false);
+        },
+        btnRightText: 'Yes',
+        btnRightOnClick: () => {
+          onCancelOrder();
+          setShowWarningModal(false);
+        },
+      });
     }
     return <></>;
   };
@@ -1306,6 +1363,10 @@ export const OrderDetailsScreen: React.FC = () => {
         status={getStatus(orderDetailsSummary?.status)}
         tagRequired={true}
         onSubmit={onSubmitOrder}
+        onCancel={() => {
+          setActiveModalType('cancelOrder');
+          setShowWarningModal(true);
+        }}
         onDownload={onDownloadOrder}
         invoices={
           orderDetailsSummary?.invoiceSummary?.invoices?.map((x) => ({
@@ -1345,6 +1406,7 @@ export const OrderDetailsScreen: React.FC = () => {
         }
         isDivisionCredit={showCreditLimit}
         showAcknowledgeBtn={showAcknowledgeBtn}
+        showCancelOrderBtn={showCancelOrderBtn}
       />
       <MultiToast
         toastsInfoList={[
