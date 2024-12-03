@@ -2,7 +2,7 @@ import React from 'react';
 import { useRolesAndAccess } from '../hooks/useRolesAndAccessTab';
 import { CustomHeader } from '@zonofi/seller-design-system';
 import { SalesManData } from '../hooks/useSalesManagementTabs';
-import { GetString } from '@zonofi/ui-components';
+import { GetString } from '@zonofi/zo-components';
 import { SHARED_SVGS } from '@zonofi/shared';
 interface RolesAndAccessProps {
   salesManData?: SalesManData;

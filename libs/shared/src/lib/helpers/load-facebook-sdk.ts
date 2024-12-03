@@ -21,7 +21,7 @@ export const loadFacebookSDK = () => {
     window.fbAsyncInit = function () {
       // @ts-ignore
       FB.init({
-        appId: '3246686405552397',
+        appId: '344418548727963',
         xfbml: true,
         version: 'v19.0',
       });

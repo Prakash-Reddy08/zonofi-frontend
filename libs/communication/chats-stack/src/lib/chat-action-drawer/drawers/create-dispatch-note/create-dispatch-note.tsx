@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { DrawerWrapperNew } from '@zonofi/ui-components';
+import { DrawerWrapperNew } from '@zonofi/zo-components';
 import {
   closeChatActionDrawer,
   dispatch,

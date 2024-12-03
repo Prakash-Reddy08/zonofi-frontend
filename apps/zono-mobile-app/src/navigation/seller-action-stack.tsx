@@ -1,28 +1,30 @@
-import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import React from 'react';
 import {
+  AddProductScreen,
+  CampaignDetailsScreen,
+  CollectPaymentScreen,
+  CreateNewCampaignScreen,
   ListScreen,
-  PreviewScreen,
   ListSearchScreen,
+  OrderProcessScreen,
   PaymentAddQRScreen,
+  PaymentConfirmationScreen,
   PaymentFromInvoicesScreen,
   PaymentRequestScreen,
-  UploadInvoiceScreen,
-  OrderProcessScreen,
-  SendLedgerScreen,
-  SendCampaignScreen,
-  CreateNewCampaignScreen,
+  PreviewScreen,
   PriceListScreen,
   PriceListSearchScreen,
-  CollectPaymentScreen,
-  PaymentConfirmationScreen,
+  SendCampaignListScreen,
+  SendLedgerScreen,
+  UploadInvoiceScreen,
 } from '../screens';
-import { ZONOAPPROUTES } from '@zonofi/zono-app';
-import { SellerActionStackParamList } from './stack-param-list';
+import { withAddProductProvider, ZONOAPPROUTES } from '@zonofi/zono-app';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { SellerActionStackParamList } from '@zonofi/zono-app';
 
-const Stack = createNativeStackNavigator();
-
-export const SellerActionStack: React.FC<SellerActionStackParamList> = () => {
+const Stack = createNativeStackNavigator<SellerActionStackParamList>();
+type SellerActionStackProps = {};
+export const SellerActionStack: React.FC<SellerActionStackProps> = () => {
   return (
     <Stack.Navigator>
       <Stack.Screen
@@ -70,6 +72,32 @@ export const SellerActionStack: React.FC<SellerActionStackParamList> = () => {
         component={SendLedgerScreen}
         options={{ headerShown: false }}
       />
+
+      <Stack.Screen
+        name={ZONOAPPROUTES.SEND_CAMPAIGN_LIST_SCREEN}
+        component={SendCampaignListScreen}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name={ZONOAPPROUTES.CREATE_NEW_CAMPAIGN__SCREEN}
+        component={CreateNewCampaignScreen}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name={ZONOAPPROUTES.CAMPAIGN_DETAILS_SCREEN}
+        component={CampaignDetailsScreen}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name={ZONOAPPROUTES.COLLECT_PAYMENT_SCREEN}
+        component={CollectPaymentScreen}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name={ZONOAPPROUTES.PAYMENT_CONFIRMATION_SCREEN}
+        component={PaymentConfirmationScreen}
+        options={{ headerShown: false }}
+      />
       <Stack.Screen
         name={ZONOAPPROUTES.PRICE_LIST_SCREEN}
         component={PriceListScreen}
@@ -81,23 +109,8 @@ export const SellerActionStack: React.FC<SellerActionStackParamList> = () => {
         options={{ headerShown: false }}
       />
       <Stack.Screen
-        name={ZONOAPPROUTES.SEND_CAMPAIGN_LIST_SCREEN}
-        component={SendCampaignScreen}
-        options={{ headerShown: false }}
-      />
-      <Stack.Screen
-        name={ZONOAPPROUTES.CREATE_NEW_CAMPAIGN__SCREEN}
-        component={CreateNewCampaignScreen}
-        options={{ headerShown: false }}
-      />
-      <Stack.Screen
-        name={ZONOAPPROUTES.COLLECT_PAYMENT_SCREEN}
-        component={CollectPaymentScreen}
-        options={{ headerShown: false }}
-      />
-      <Stack.Screen
-        name={ZONOAPPROUTES.PAYMENT_CONFIRMATION_SCREEN}
-        component={PaymentConfirmationScreen}
+        name={ZONOAPPROUTES.ADD_PRODUCT_SCREEN}
+        component={withAddProductProvider(AddProductScreen)}
         options={{ headerShown: false }}
       />
     </Stack.Navigator>

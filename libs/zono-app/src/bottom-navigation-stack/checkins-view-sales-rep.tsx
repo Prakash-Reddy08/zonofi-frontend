@@ -2,11 +2,8 @@ import { FlashList } from '@shopify/flash-list/src';
 import {
   VisitResponse,
   getUserData,
-  getWorkspaceId,
   useAppSelector,
   useGetLoggedInUserType,
-  useGetOrdersPlacedBySalesManForCustomerMutation,
-  useLazyGetVisitsQuery,
 } from '@zonofi/seller-rtk-store';
 import _, { camelCase, startCase } from 'lodash';
 import moment from 'moment';
@@ -24,7 +21,7 @@ import { Avatar, EmptyStateView, ListShimmerLoader, Text } from '../common';
 import { ACTUAL_WIDTH, Strings } from '../constants';
 import { colors, globalStyles } from '../styles';
 import { HeaderWithSub } from './header-with-sub';
-import { DateRange, InviteUserType } from '../types';
+import { DateRangeInString, InviteUserType } from '../types';
 import { useCustomerCheckinList } from '../hooks';
 import { getCalculatedAmount } from '@zonofi/common';
 
@@ -32,7 +29,7 @@ interface CheckInsViewProps {
   navigate: (id: string) => void;
   paddingTop?: number;
   headerTransparentOnScroll?: RNAnimated.Value;
-  dateRange?: DateRange;
+  dateRange?: DateRangeInString;
 }
 
 const AnimatedFlashList = RNAnimated.createAnimatedComponent(FlashList);

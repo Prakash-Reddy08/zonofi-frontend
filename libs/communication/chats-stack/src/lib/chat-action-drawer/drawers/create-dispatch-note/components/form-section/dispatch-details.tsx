@@ -1,16 +1,12 @@
-import React, { useContext } from 'react';
+import React, { useContext, useState } from 'react';
 import getString from '../getString';
-import { DatePickers } from '@zonofi/ui-components';
-import {
-  InputText,
-  onlyDigits,
-  SHARED_SVGS,
-  ThemeContext,
-} from '@zonofi/shared';
+import { ZoDatePicker } from '@zonofi/zo-components';
+import { InputText, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import { DispatchNoteState } from '../../create-dispatch-note';
 import dayjs from 'dayjs';
 import FileUpload from '../file-upload';
 import { Skeleton } from '@mui/material';
+import { onlyDigits } from '@zonofi/common';
 
 interface DispatchDetailsProps {
   dispatchNoteData: DispatchNoteState;
@@ -29,12 +25,13 @@ const getImageIcon = (src: string, marginLeft?: string, size?: string) => {
   );
 };
 
-const DispatchDetails = (props: DispatchDetailsProps) => {
+const DispatchDetails: React.FC<DispatchDetailsProps> = (props) => {
   const { dispatchNoteData, onChange } = props;
   const { theme } = useContext(ThemeContext);
+  const [isFocused, setIsFocused] = useState(false);
+
   const onDateChange = (val: any) => {
     const date = dayjs(val).format('YYYY-MM-DD');
-
     onChange('dispatchDate', date);
   };
 
@@ -52,6 +49,7 @@ const DispatchDetails = (props: DispatchDetailsProps) => {
         marginTop: '16px',
         marginBottom: '0px',
       })}
+
       {dispatchNoteData.isFileUploading ? (
         <Skeleton animation="wave" height={'44px'} />
       ) : (
@@ -62,7 +60,8 @@ const DispatchDetails = (props: DispatchDetailsProps) => {
           })}
           <InputText
             name={'awb'}
-            onBlur={() => {}}
+            onFocus={() => setIsFocused(true)} // Highlight on focus
+            onBlur={() => setIsFocused(false)} // Remove highlight on blur
             value={dispatchNoteData.awbLrDocketNumber}
             placeholder="AWB / LR / Docket Number"
             inputFieldProps={{
@@ -71,6 +70,8 @@ const DispatchDetails = (props: DispatchDetailsProps) => {
                 fontSize: '14px',
                 color: '#091E42',
                 padding: '6px 12px',
+                border: `2px solid ${isFocused ? '#3498db' : '#ccc'}`, // Change border color based on focus
+                outline: 'none', // Prevent default outline
               },
               onChange: (e) => {
                 onChange('awbLrDocketNumber', e.target.value);
@@ -88,7 +89,7 @@ const DispatchDetails = (props: DispatchDetailsProps) => {
       ) : (
         <>
           {getString({ text: 'Select the dispatch date*', fontSize: '12px' })}
-          <DatePickers
+          <ZoDatePicker
             label={''}
             disablePast
             onChange={(val) => {

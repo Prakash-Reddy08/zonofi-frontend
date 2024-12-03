@@ -6,6 +6,7 @@ import {
   ErrorVariants,
   OrderImportSourceEnum,
   OrderStatusEnum,
+  OrderedUserType,
   ProductVariants,
   UpdatedLine,
   closeChatActionDrawer,
@@ -54,7 +55,7 @@ import { isNull, isUndefined } from 'lodash';
 import moment from 'moment';
 import React, { useMemo } from 'react';
 import { ActivityIndicator, BackHandler, View } from 'react-native';
-import { OrderStackNavProps } from '../../navigation';
+import { OrderStackNavProps } from '@zonofi/zono-app';
 
 export const OrderDetailsEditScreen: React.FC<
   OrderStackNavProps<'OrderDetailsScreen'>
@@ -159,8 +160,11 @@ export const OrderDetailsEditScreen: React.FC<
 
   const allowEdit = React.useMemo(() => {
     if (isDistributor) {
-      return ([OrderStatusEnum.ADDING_ITEMS] as string[]).includes(
-        data?.status
+      return (
+        ([OrderStatusEnum.ADDING_ITEMS] as string[]).includes(data?.status) ||
+        (([OrderStatusEnum.SUBMITTED_2] as string[]).includes(data?.status) &&
+          (data?.userType === OrderedUserType.CUSTOMER ||
+            data?.userType === OrderedUserType.CUSTOMER_2))
       );
     }
     if (

@@ -10,6 +10,7 @@ type SnackbarProps = PropsWithChildren<{
   delay: number;
   trigger: boolean;
   dismiss: () => void;
+  position: 'left' | 'right';
 }>;
 
 export const Snackbar: React.FC<SnackbarProps> = ({
@@ -19,13 +20,21 @@ export const Snackbar: React.FC<SnackbarProps> = ({
   delay,
   trigger,
   dismiss,
+  position = 'right',
 }) => {
   setTimeout(() => {
     dismiss();
   }, delay + 2000);
 
   return (
-    <View style={[styles.toastPostionContainer, { marginHorizontal: 20 }]}>
+    <View
+      style={[
+        position === 'right'
+          ? styles.toastPostionContainer
+          : styles.toastPostionLeftContainer,
+        { marginHorizontal: 20 },
+      ]}
+    >
       <AppearAnimatedComponent delay={delay} trigger={trigger}>
         <LinearGradient
           style={[
@@ -63,5 +72,10 @@ const styles = StyleSheet.create({
     position: 'absolute',
     bottom: 20,
     right: 0,
+  },
+  toastPostionLeftContainer: {
+    position: 'absolute',
+    bottom: 20,
+    left: 0,
   },
 });

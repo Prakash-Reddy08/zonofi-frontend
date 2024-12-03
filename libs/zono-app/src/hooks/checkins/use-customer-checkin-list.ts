@@ -2,14 +2,14 @@ import {
   getWorkspaceId,
   useAppSelector,
   useGetLoggedInUserType,
-  useLazyCustomerVisitQuery,
+  useLazyGetVisitsQuery,
   VisitResponse,
 } from '@zonofi/seller-rtk-store';
 import React from 'react';
-import { DateRange } from '../../types';
+import { DateRangeInString } from '../../types';
 import moment from 'moment';
 interface Params {
-  dateRange: DateRange;
+  dateRange: DateRangeInString;
   isRefetch: boolean;
   customerId?: string;
   teamMemberId?: string;
@@ -22,7 +22,7 @@ export const useCustomerCheckinList = ({
 }: Params) => {
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
   const isSeller = useGetLoggedInUserType() === 'principal';
-  const [fetch, response] = useLazyCustomerVisitQuery();
+  const [fetch, response] = useLazyGetVisitsQuery();
   const [data, setData] = React.useState<VisitResponse[]>([]);
   const getData = () => {
     fetch({

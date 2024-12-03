@@ -3,8 +3,8 @@ export interface CfaUpdateRequest {
   fulfillmentLocationCode: string;
   supplierName: string;
   fulfillmentAddress: string;
-  GSTNumber: string;
-  businessPan: string;
+  GSTNumber?: string;
+  businessPan?: string;
   postalCode: string;
   stateCode?: string;
   stateId?: string;
@@ -66,6 +66,7 @@ export interface CfaRequest {
   isActive?: boolean;
   stateId?: string[];
   pinCodes?: string[];
+  isNoCache?: boolean;
 }
 
 export interface CfaResponse {
@@ -82,13 +83,15 @@ export interface Location {
   name?: string;
   id: string;
   supplierName: string;
-  fulfillmentLocationCode?: string;
+  fulfillmentLocationCode: string;
   physicalAddress?: any;
-  fulfillmentAddress?: string;
+  fulfillmentAddress: string;
   GSTNumber?: string;
   PAN?: string;
   state?: string;
-  postalCode?: string;
+  stateName?: string;
+  stateCode?: string;
+  postalCode: string;
   isDefault?: boolean;
   numberOfCustomers?: number;
   numberOfDivisions?: number;
@@ -98,7 +101,6 @@ export interface Location {
   city?: string;
   cityName?: string;
   minOrderQty?: number;
-  cfaCode?: string;
 }
 export interface DivisionDaum {
   id: string;

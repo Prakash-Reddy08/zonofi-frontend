@@ -2,9 +2,8 @@ import {
   EntityType,
   Event,
   getEvents,
-  getHomePageLastRefreshedDateTime,
-  getSelectedPrincipalAccount,
   getWorkspaceId,
+  getfeedsScreenLastVisitedTime,
   useAppSelector,
   useLazyGetEventsQuery,
 } from '@zonofi/seller-rtk-store';
@@ -14,14 +13,10 @@ import React from 'react';
 import { OrderStatus } from '../types';
 
 export const useEventsPagination = (entityTypes: EntityType[]) => {
-  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const userWorkSpaceId = useAppSelector(getWorkspaceId);
-  const workspaceId = selectedPrincipal?.workspaceId;
   const orderStatusTypes = Object.values(OrderStatus);
   const events = useAppSelector(getEvents);
-  const lastRefreshedDateTime = useAppSelector(
-    getHomePageLastRefreshedDateTime
-  );
+  const lastVisitedDateTime = useAppSelector(getfeedsScreenLastVisitedTime);
 
   const [notifications, setNotifications] = React.useState<Event[]>([]);
   const [pageNo, setPageNo] = React.useState(1);
@@ -42,14 +37,14 @@ export const useEventsPagination = (entityTypes: EntityType[]) => {
         !_.isUndefined(entityTypes)
           ? eventValues?.filter(
               (x) =>
-                entityTypes.includes(x.entity) &&
+                entityTypes.includes(x?.entity) &&
                 orderStatusTypes.includes(x?.addInfo?.status)
             )
           : eventValues
       );
       setNotifications(appliedNotifications);
     }
-  }, [events, lastRefreshedDateTime]);
+  }, [events, lastVisitedDateTime]);
 
   const getEventsFromServer = async () => {
     await fetchEvents({
@@ -67,11 +62,11 @@ export const useEventsPagination = (entityTypes: EntityType[]) => {
     }
   }, [response]);
 
-  const applyReadNotification = (data: any) => {
+  const applyReadNotification = (data: Event[]) => {
     return data?.map((item) => {
       return {
         ...item,
-        isRead: moment(lastRefreshedDateTime).diff(item?.date) > 0,
+        isRead: moment(lastVisitedDateTime).diff(item?.date) > 0,
       };
     });
   };
@@ -95,12 +90,18 @@ export const useEventsPagination = (entityTypes: EntityType[]) => {
     });
     setNotifications(temp);
   };
-  
+
   const onFetchNewData = () => {
     if (!stopFetching) {
       setPageNo(pageNo + 1);
     }
   };
 
-  return { notifications, onFetchNewData, markAllAsRead, markEventAsRead };
+  return {
+    notifications,
+    onFetchNewData,
+    markAllAsRead,
+    markEventAsRead,
+    loading: response.isLoading,
+  };
 };

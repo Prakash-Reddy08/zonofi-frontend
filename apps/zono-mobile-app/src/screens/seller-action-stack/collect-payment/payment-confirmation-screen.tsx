@@ -10,7 +10,7 @@ import {
   Text,
   ZONOAPPROUTES,
 } from '@zonofi/zono-app';
-import { SellerActionStackNavProps } from '../../../navigation';
+import { SellerActionStackNavProps } from '@zonofi/zono-app';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { getCurrentChannel, store } from '@zonofi/seller-rtk-store';
 
@@ -31,7 +31,7 @@ export const PaymentConfirmationScreen: FC<
 
   const onHomeButton = () => {
     //@ts-ignore
-    navigation.navigate(ZONOAPPROUTES.SALES_REP_HOME_SCREEN);
+    navigation.navigate(ZONOAPPROUTES.HOME_SCREEN);
   };
 
   return (

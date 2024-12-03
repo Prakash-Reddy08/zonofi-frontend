@@ -396,7 +396,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                   : renderAddFirmName(item?.id)
               }
               profilePic={item.profilePic}
-              status={''}
+              status={item.status}
               showStatus={false}
               name={item?.name}
               onClick={() => {
@@ -874,13 +874,13 @@ export const CustomersData: React.FC<CustomerListProps> = ({
   }, [customerStatusRes]);
 
   useEffect(() => {
-    if (inviteResponse?.data?.success) {
+    if (inviteResponse?.isSuccess && inviteResponse?.data?.success) {
       setInviteSuccessModal(true);
       setTimeout(() => {
         buildData();
       }, 2500);
     }
-  }, [inviteResponse?.data]);
+  }, [inviteResponse]);
 
   return (
     <>
@@ -889,7 +889,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
         data={getRowCellDataMap(customersList ?? []) ?? []}
         wrapperClassName="fixActionColumn"
       />
-      {inviteSuccessModal && renderModal()}
+      {renderModal()}
       {editGroupModal && renderAddTeamModal()}
       <RNModal
         open={openShareLinkModal}

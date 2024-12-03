@@ -9,10 +9,10 @@ import {
   globalStyles,
   Text,
   CustomerProductList,
-  CustomButton,
   usePriceList,
   PriceListConfigModal,
   MODAL_TYPES,
+  NextActionButton,
 } from '@zonofi/zono-app';
 import {
   PriceListMobileState,
@@ -20,7 +20,7 @@ import {
   updateExpiryDate,
 } from '@zonofi/seller-rtk-store';
 import Icon from 'react-native-easy-icon';
-import { SellerActionStackNavProps } from '../../../navigation';
+import { SellerActionStackNavProps } from '@zonofi/zono-app';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import moment from 'moment';
 
@@ -49,6 +49,7 @@ export const PriceListScreen: React.FC<
     onSendPriceList,
     priceListModalRef,
     onNextPress,
+    showLockedCustomerMsg,
   } = usePriceList({ priceListStates, setPriceListStates });
 
   const updatePriceListState = useCallback(
@@ -93,7 +94,7 @@ export const PriceListScreen: React.FC<
       <TopHeader
         headerText={Strings.SEND_PRICE_LIST_TO}
         onCrossPress={onBackPress}
-        subHeaderText={`${Strings.THREADS} / ${channel.channelName}`}
+        subHeaderText={`${Strings.THREADS} / ${channel?.channelName}`}
         subHeaderTextWidth={ACTUAL_WIDTH * 0.7}
         truncateText={false}
         onSearchClick={onSearchClick}
@@ -133,7 +134,7 @@ export const PriceListScreen: React.FC<
         >
           {Strings.CURRENT_PRICES}
           <Text style={[globalStyles.ttHovesMedium12]}>
-            {` ${channel.channelName}. `}
+            {` ${channel?.channelName}. `}
           </Text>{' '}
           {Strings.PLEASE_CHECK_BOX}
         </Text>
@@ -165,8 +166,8 @@ export const PriceListScreen: React.FC<
         />
       </KeyboardAwareScrollView>
 
-      <CustomButton
-        countText={`${
+      <NextActionButton
+        leftText={`${
           newPricesListData.length > 9
             ? newPricesListData.length
             : `0${newPricesListData.length}`
@@ -175,8 +176,10 @@ export const PriceListScreen: React.FC<
             ? priceListData.length
             : `0${priceListData.length}`
         } ${Strings.MODIFIED}`}
-        titleText={Strings.NEXT}
-        onButtonPress={onNextPress}
+        rightActionText={Strings.NEXT}
+        onNextActionPress={
+          channel?.isLockedCustomer ? showLockedCustomerMsg : onNextPress
+        }
         showLoader={false}
       />
 

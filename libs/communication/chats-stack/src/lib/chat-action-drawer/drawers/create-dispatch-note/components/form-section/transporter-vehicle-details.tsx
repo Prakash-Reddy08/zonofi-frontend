@@ -1,13 +1,8 @@
 import React, { useContext, useEffect, useState } from 'react';
-import {
-  InputText,
-  mobileNumberValidateWhileTyping,
-  vechileValidateWhileTyping,
-  SHARED_SVGS,
-  ThemeContext,
-} from '@zonofi/shared';
-import { SwitchComponent } from '@zonofi/ui-components';
+import { InputText, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
+import { ZoSwitch } from '@zonofi/zo-components';
 import { DispatchNoteState } from '../../create-dispatch-note';
+import { mobileNumberValidate, vechileValidate } from '@zonofi/common';
 
 interface TransporterVehicleDetailsProps {
   dispatchNoteData: DispatchNoteState;
@@ -79,7 +74,7 @@ const TransporterVehicleDetails = (props: TransporterVehicleDetailsProps) => {
   };
 
   React.useEffect(() => {
-    const { success, error } = vechileValidateWhileTyping(
+    const { success, error } = vechileValidate(
       vechileNumber || dispatchNoteData.vehicleNumber
     );
     setTranspostVehicle({ status: success, msg: error || '' });
@@ -95,7 +90,7 @@ const TransporterVehicleDetails = (props: TransporterVehicleDetailsProps) => {
   }, [vechileNumber]);
 
   const onChangePhoneNumber = (value: string) => {
-    const { success } = mobileNumberValidateWhileTyping(
+    const { success } = mobileNumberValidate(
       value || dispatchNoteData.driverPhoneNumber
     );
     if (success) {
@@ -123,7 +118,7 @@ const TransporterVehicleDetails = (props: TransporterVehicleDetailsProps) => {
   return (
     <div className="dispatch-note-from">
       <div className="dispatch-note-switch-title">
-        <SwitchComponent
+        <ZoSwitch
           checked={showTransporterVehicleDetails}
           onClick={() => {
             setTransporterVehicleDetails(!showTransporterVehicleDetails);

@@ -11,13 +11,6 @@ import { connect } from 'react-redux';
 import LinearGradient from 'react-native-linear-gradient';
 import { getWorkspaceId, useAppSelector } from '@zonofi/seller-rtk-store';
 
-// removed seller store
-
-// import {
-//   hierarchyOperations,
-//   userOperations,
-//   workspacesOperations,
-// } from '@zonofi/seller-store';
 import { useTheme, Button } from 'react-native-paper';
 import Icon from 'react-native-easy-icon';
 import Header from '../header';
@@ -27,9 +20,9 @@ import {
   LinearGradientCard,
   fontConfig,
   ALL_ROUTES_VARIABLES,
-  textInputValidate,
 } from '@zonofi/shared';
 import { useNavigate, useSearchParams } from 'react-router-dom';
+import { textInputValidate } from '@zonofi/common';
 
 const CreateGroups = (props) => {
   // const [post, response] = useCreateGroupHierarchyMutation();

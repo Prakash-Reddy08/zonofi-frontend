@@ -15,6 +15,7 @@ export const usePagination = () => {
       isSuccess: boolean;
       isUninitialized: boolean;
       isError: boolean;
+      isFetching?: boolean;
     }
   >(
     response: T,
@@ -25,6 +26,12 @@ export const usePagination = () => {
       if (response.isUninitialized) {
         setConfig({ ...config, loading: true });
       } else if (response.isLoading) {
+        if (page === 1) {
+          setConfig({ ...config, loading: true });
+        } else {
+          setConfig({ ...config, paginatedLoading: true });
+        }
+      } else if (response.isFetching) {
         if (page === 1) {
           setConfig({ ...config, loading: true });
         } else {

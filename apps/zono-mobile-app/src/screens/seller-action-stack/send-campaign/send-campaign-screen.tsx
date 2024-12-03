@@ -1,60 +1,43 @@
-import { useEffect, useState } from 'react';
-import { View } from 'react-native';
+import React from 'react';
+import { TouchableOpacity, View } from 'react-native';
 import {
-  ACTUAL_HEIGHT,
   ACTUAL_WIDTH,
-  GradientButton,
-  ListShimmerLoader,
   SendCampaignList,
   Strings,
   TopHeader,
   ZONOAPPROUTES,
   colors,
   globalStyles,
+  Text,
+  useGetIsUserPermitted,
 } from '@zonofi/zono-app';
 import {
   CampaignItem,
   getCurrentChannel,
-  getSelectedPrincipalAccount,
-  getWorkspaceId,
   store,
-  useAppSelector,
-  useLazyGetAllCampaignsQuery,
 } from '@zonofi/seller-rtk-store';
-import { SellerActionStackNavProps } from '../../../navigation';
+import { SellerActionStackNavProps } from '@zonofi/zono-app';
 
-export const SendCampaignScreen: React.FC<
-  SellerActionStackNavProps<'SendCampaignScreen'>
+export const SendCampaignListScreen: React.FC<
+  SellerActionStackNavProps<'SendCampaignListScreen'>
 > = ({ navigation }) => {
   const channel = getCurrentChannel(store.getState());
-  const selectedPrincipal2 = useAppSelector(getSelectedPrincipalAccount);
-  const workspaceId = useAppSelector(getWorkspaceId);
   const { channelName } = channel || {};
-
-  const [fetchCampaigns, campaignsResponse] = useLazyGetAllCampaignsQuery();
-
-  const [campaignData, setCampaignData] = useState<CampaignItem[]>();
-
-  useEffect(() => {
-    fetchCampaigns({
-      workspaceId,
-      sellerWorkspaceId:
-        selectedPrincipal2?.principalWorkspaceId || workspaceId,
-    });
-  }, []);
-
-  useEffect(() => {
-    if (!campaignsResponse.isLoading && campaignsResponse.data?.data) {
-      setCampaignData(campaignsResponse.data?.data);
-    }
-  }, [campaignsResponse]);
+  const campaignWrite = useGetIsUserPermitted(['campaign_write']);
 
   const handleGoBack = () => {
     navigation.canGoBack() && navigation.goBack();
   };
 
   const onCreateNewCampaign = () => {
+    //@ts-ignore
     navigation.navigate(ZONOAPPROUTES.CREATE_NEW_CAMPAIGN__SCREEN);
+  };
+
+  const onCampaignItemPress = (item: CampaignItem) => {
+    navigation.navigate(ZONOAPPROUTES.CAMPAIGN_DETAILS_SCREEN, {
+      id: item?.id,
+    });
   };
 
   return (
@@ -66,45 +49,40 @@ export const SendCampaignScreen: React.FC<
       ]}
     >
       <TopHeader
-        headerText={Strings.SEND_CAMPAIGN}
+        headerText={Strings.CAMPAIGNS}
         onGoBack={handleGoBack}
         subHeaderText={`${Strings.THREADS} / ${channelName}`}
         subHeaderTextWidth={ACTUAL_WIDTH * 0.8}
         truncateText={false}
+        extraAction={
+          campaignWrite && (
+            <TouchableOpacity
+              activeOpacity={0.7}
+              onPress={onCreateNewCampaign}
+              style={[
+                globalStyles.pH12,
+                globalStyles.pV8,
+                globalStyles.borderRd24,
+                globalStyles.borderWidth1,
+                { borderColor: colors['lightTheme'].black },
+              ]}
+            >
+              <Text
+                style={[
+                  globalStyles.ttHovesDemiBold14,
+                  { color: colors['lightTheme'].black },
+                ]}
+              >
+                {Strings.CREATE_NEW}
+              </Text>
+            </TouchableOpacity>
+          )
+        }
       />
-      {campaignsResponse.isLoading ? (
-        <ListShimmerLoader
-          paddingTop={10}
-          height={ACTUAL_HEIGHT * 0.12}
-          width={ACTUAL_WIDTH * 0.9}
-        />
-      ) : (
-        <SendCampaignList
-          data={campaignData ?? []}
-          onCreateCampaign={onCreateNewCampaign}
-        />
-      )}
-
-      {campaignData && campaignData?.length > 0 && (
-        <View
-          style={[
-            globalStyles.posAbsolute,
-            globalStyles.posBottom10,
-            globalStyles.posLeft16,
-            globalStyles.posRight16,
-          ]}
-        >
-          <GradientButton
-            onPress={onCreateNewCampaign}
-            text={Strings.NEW_CAMPAIGN}
-            gradientColor={Object.values(
-              colors['lightTheme'].secondaryGradient
-            )}
-            disabled={false}
-            isLoading={false}
-          />
-        </View>
-      )}
+      <SendCampaignList
+        onCreateCampaign={onCreateNewCampaign}
+        onCampaignItemPress={onCampaignItemPress}
+      />
     </View>
   );
 };

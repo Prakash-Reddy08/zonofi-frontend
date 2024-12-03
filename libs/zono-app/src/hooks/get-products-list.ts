@@ -106,7 +106,7 @@ export const useGetProductsList = (props: GetProductsRequest) => {
 
     fetch({
       params: {
-        customerId: customerId,
+        ...(isByCustomer ? { customerId } : {}),
         pageNo: pageNo,
         pageSize: pageSize,
         sellerWorkspaceId: sellerWorkspaceId,
@@ -139,7 +139,11 @@ export const useGetProductsList = (props: GetProductsRequest) => {
   const getProductsSearch = () => {
     fetch({
       workspaceId: sellerWorkspaceId || workspaceId,
-      body: { searchKey },
+      body: {
+        searchKey,
+        ...(isByCustomer ? { customerId } : {}),
+        cfaIds: orderCfaId ? orderCfaId : [],
+      },
       params: {
         ...(isSearchPaginated
           ? { pageNo: pageNo, pageSize: pageSize }
@@ -157,9 +161,10 @@ export const useGetProductsList = (props: GetProductsRequest) => {
       .map?.((pv) => {
         const { isActiveForOrderCfaIds, cfas = [] } = pv;
         const cfaId =
-          orderCfaId?.[0] ||
-          (loggedInUserType === 'cfa' ? cfas?.[0]?.cfaId : '') ||
-          undefined;
+          orderCfaId?.[0] || loggedInUserType === 'cfa'
+            ? cfas?.[0]?.cfaId
+            : undefined;
+            
         const isLocked = cfaId
           ? !isActiveForOrderCfaIds?.includes?.(cfaId)
           : false;
@@ -179,7 +184,6 @@ export const useGetProductsList = (props: GetProductsRequest) => {
   }, [searchKey]);
 
   useEffect(() => {
-    // if (searchKey && searchKey?.length > 2) {
     if (searchKey) {
       getProductsSearch();
     } else {

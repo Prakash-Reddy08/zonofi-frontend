@@ -1,5 +1,5 @@
 import React, { useCallback, useState } from 'react';
-import { BottomNavigationStackNavProps } from '../../navigation';
+import { BottomNavigationStackNavProps } from '@zonofi/zono-app';
 import {
   AppliedFilters,
   InitialSortValues,

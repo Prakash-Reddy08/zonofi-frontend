@@ -58,7 +58,7 @@ export const ViewScheduler: React.FC<ViewSchedulerProps> = ({
   setSelectedSchedule,
   setSuccessModal,
   toastData,
-  reportHeadingLabel
+  reportHeadingLabel,
 }) => {
   const { theme } = useContext(ThemeContext);
   const [fetchSchedulers, schedulersReponse] = useLazyGetSchedulersQuery();

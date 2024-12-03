@@ -1,9 +1,4 @@
-import {
-  ThemeContext,
-  colors,
-  fontConfig,
-  textInputValidate,
-} from '@zonofi/shared';
+import { ThemeContext, colors, fontConfig } from '@zonofi/shared';
 import React, { useContext, useRef, useState } from 'react';
 import {
   TouchableOpacity,
@@ -18,6 +13,7 @@ import Icon from 'react-native-easy-icon';
 import Popup from 'reactjs-popup';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import _ from 'lodash';
+import { textInputValidate } from '@zonofi/common';
 
 /* eslint-disable-next-line */
 export interface SwitchTabsProps {

@@ -9,7 +9,8 @@ import {
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { BlurView } from '../../BlurView';
-import { ThemeContext, fontConfig, textInputValidate } from '@zonofi/shared';
+import { ThemeContext, fontConfig } from '@zonofi/shared';
+import { textInputValidate } from '@zonofi/common';
 
 interface RenameHierarchyModalProps {
   openDialog: boolean;

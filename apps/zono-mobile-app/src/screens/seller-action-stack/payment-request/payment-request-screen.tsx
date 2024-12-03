@@ -11,7 +11,7 @@ import {
   globalStyles,
 } from '@zonofi/zono-app';
 import { getCurrentChannel, store } from '@zonofi/seller-rtk-store';
-import { SellerActionStackNavProps } from '../../../navigation';
+import { SellerActionStackNavProps } from '@zonofi/zono-app';
 
 // Constants for styling
 const SLIDER_MARGIN = 25;
@@ -19,7 +19,7 @@ const SLIDER_HEIGHT = 36;
 const SAFE_MARGINS = SLIDER_MARGIN * 2;
 
 export const PaymentRequestScreen: React.FC<
-  SellerActionStackNavProps<'UploadInvoiceScreen'>
+  SellerActionStackNavProps<'PaymentRequestScreen'>
 > = ({ navigation, route }) => {
   const headerTransparentOnScroll = new RNAnimated.Value(0);
   const channel = getCurrentChannel(store.getState());

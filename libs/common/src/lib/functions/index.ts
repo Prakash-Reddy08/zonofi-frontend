@@ -1,6 +1,5 @@
 export * from './currency-formatter';
 export * from './format-amount';
-export * from './resize-images';
 export * from './s3-upload';
 export * from './check-is-valid-file';
 export * from './platform-check';
@@ -11,3 +10,4 @@ export * from './datetime-from-token';
 export * from './copy-text';
 export * from './get-name-initials';
 export * from './element-in-view-port';
+export * from './validation-rules';

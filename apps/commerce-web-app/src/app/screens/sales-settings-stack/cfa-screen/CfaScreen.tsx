@@ -391,7 +391,7 @@ export const CfaScreen: React.FC = () => {
       open: true,
       type: 'edit',
     });
-    cfaDetailsAPI(selectedCFAId);
+    cfaDetailsAPI({cfaId:selectedCFAId, workspaceId: workspaceId});
   };
 
   const isUserPermittedToCreateCFAs = useGetIsUserPermitted(['cfa_write']);

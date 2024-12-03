@@ -34,7 +34,7 @@
   &-activity-tab {
     flex: 1;
     display: flex;
-    overflow: scroll;
+    overflow: hidden;
   }
 
   &-map-view {
@@ -106,6 +106,17 @@
   flex-direction: column;
   gap: 6px;
   overflow: scroll;
+
+  &-list-sub-header {
+    padding: 0px !important;
+    padding-top: 10px !important;
+    line-height: unset !important;
+    font-size: unset !important;
+    font-family: unset !important;
+    font-weight: unset !important;
+    background-color: unset !important;
+    background-image: linear-gradient(180deg, rgba(241, 242, 244, 1), rgba(241, 242, 244, 0.6)) !important;
+  }
 }
 
 .clockin-clockout {
@@ -209,7 +220,7 @@
   }
 
   &-date {
-    padding: 0px 0px 10px 16px;
+    padding: 0px 0px 10px 8px;
     display: flex;
     align-items: center;
   }

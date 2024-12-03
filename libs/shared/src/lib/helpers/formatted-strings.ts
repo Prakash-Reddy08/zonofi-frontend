@@ -88,39 +88,39 @@ export const getFormattedString = (value: string | undefined) => {
 };
 
 const dateFormats = [
-  "DD/MM/YYYY",
-  "D/MM/YYYY",
-  "MM/DD/YY",
-  "DD/MMM/YY",
-  "D/MMM/YY",
-  "DD/MMM/YYYY",
-  "D/MMM/YYYY",
-  "DD MMM, YYYY",
-  "D MMM, YYYY",
-  "DD MMM YYYY",
-  "D MMM YYYY",
-  "DD MMM YY",
-  "D MMM YY",
-  "DD MMM, YY",
-  "D MMM, YY",
-  "YYYY MMM DD",
-  "YYYY MMM D",
-  "YYYY-MM-DD",
-  "YYYY-MM-D",
-  "YYYY-MMM-DD",
-  "YYYY-MMM-D",
-  "DD-MM-YY",
-  "D-MM-YY",
-  "DD-MM-YYYY",
-  "D-MM-YYYY",
-  "DD-MMM-YY",
-  "D-MMM-YY",
-  "DD-MMM-YYYY",
-  "D-MMM-YYYY",
-  "DD.MM.YYYY",
-  "D.MM.YYYY",
-  "MMM YYYY",
-  "YYYY MMM",
+  'DD/MM/YYYY',
+  'D/MM/YYYY',
+  'MM/DD/YY',
+  'DD/MMM/YY',
+  'D/MMM/YY',
+  'DD/MMM/YYYY',
+  'D/MMM/YYYY',
+  'DD MMM, YYYY',
+  'D MMM, YYYY',
+  'DD MMM YYYY',
+  'D MMM YYYY',
+  'DD MMM YY',
+  'D MMM YY',
+  'DD MMM, YY',
+  'D MMM, YY',
+  'YYYY MMM DD',
+  'YYYY MMM D',
+  'YYYY-MM-DD',
+  'YYYY-MM-D',
+  'YYYY-MMM-DD',
+  'YYYY-MMM-D',
+  'DD-MM-YY',
+  'D-MM-YY',
+  'DD-MM-YYYY',
+  'D-MM-YYYY',
+  'DD-MMM-YY',
+  'D-MMM-YY',
+  'DD-MMM-YYYY',
+  'D-MMM-YYYY',
+  'DD.MM.YYYY',
+  'D.MM.YYYY',
+  'MMM YYYY',
+  'YYYY MMM',
   'YYYY-MM-DDTHH:mm:ss.SSSZ',
   'YYYY-MM-DDTHH:mm:ssZ',
   'DD/MM/YYYY:HH:mm:ssZ',
@@ -139,3 +139,19 @@ export const parseDate = (dateString: string) => {
   return moment(dateString);
 };
 
+export const formatPhoneNumber = (phoneNumber: string) => {
+  phoneNumber = phoneNumber.toString();
+  phoneNumber = phoneNumber.replace(/^0+/, '');
+
+  const countryCode = phoneNumber.slice(0, 2);
+  const restOfNumber = phoneNumber.slice(2);
+
+  return `+${countryCode} ${restOfNumber}`;
+};
+
+export const formatDate = (inputDate: string | Date) => {
+  const date = new Date(inputDate);
+  return `${date.getDate().toString().padStart(2, '0')}/${(date.getMonth() + 1)
+    .toString()
+    .padStart(2, '0')}/${date.getFullYear()}`;
+};

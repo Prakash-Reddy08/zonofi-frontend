@@ -1,8 +1,13 @@
 import React, { useContext } from 'react';
 import './list.scss';
-import { Avatar, Strings, ThemeContext, colors } from '@zonofi/shared';
+import {
+  Avatar,
+  SHARED_SVGS,
+  Strings,
+  ThemeContext,
+  colors,
+} from '@zonofi/shared';
 import { Chip, Skeleton } from '@mui/material';
-import { SVGS } from '@zonofi/seller-components';
 
 interface CriteriaProps {
   cfaNames?: string[];
@@ -24,7 +29,7 @@ export const Criteria = (props: CriteriaProps) => {
   const LoactioIcon = (
     <img
       alt="location"
-      src={SVGS.Location}
+      src={SHARED_SVGS.LocationIcon}
       sizes="16px"
       width={'16px'}
       height={'16px'}

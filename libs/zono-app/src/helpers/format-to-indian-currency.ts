@@ -6,9 +6,9 @@ export const formatToIndianCurrency = (num: number | string) => {
   }
 
   // Remove existing commas and non-numeric characters
-  numStr = numStr.replace(/,/g, '').replace(/[^0-9.]/g, '');
+  numStr = numStr?.replace(/,/g, '').replace(/[^0-9.]/g, '');
 
-  const [integerPart, decimalPart] = numStr.split('.');
+  const [integerPart, decimalPart] = numStr?.split('.');
 
   let lastThree = integerPart.slice(-3);
   let otherNumbers = integerPart.slice(0, -3);

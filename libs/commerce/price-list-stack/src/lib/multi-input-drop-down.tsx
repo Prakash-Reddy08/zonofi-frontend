@@ -6,37 +6,21 @@ import Icon from 'react-native-easy-icon';
 import { Chip } from '@mui/material';
 import { Avatar, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 
-interface option {
+interface Option {
   name: string;
   id: string;
 }
-interface MultiInputDropDwonProps {
-  /**
-   * Provide options which is shwon in the drop donw list.
-   */
-  options: option[];
-  /**
-   * Provide the tite of the drop down list.
-   */
-  title?: string;
 
-  /**
-   * Value for dorp down
-   */
-  value: any;
-  /**
-   * Callback function to be called on selcet of item from drop down list.
-   */
-  onSelectValue: (val: any) => void;
-  /**
-   * Placeholder text for the drop down
-   */
+interface MultiInputDropDownProps {
+  title: string;
   placeholder: string;
-  /**
-   * Provide this value for the required drop down (default: false)
-   */
   required?: boolean;
-  setAvatar?: React.JSX.Element;
+  value: Option[];
+  onSelectValue: (value: Option[]) => void;
+  options: Option[];
+  setAvatar?: React.ReactNode;
+  searchable?: boolean;
+  onSearch?: (searchTerm: string) => void;
 }
 
 const uncheckedIcon = (
@@ -62,7 +46,7 @@ const closeIcon = (
   />
 );
 
-export default function MultiInputDropDwon(props: MultiInputDropDwonProps) {
+export const MultiInputDropDwon = (props: MultiInputDropDownProps) => {
   const {
     title,
     options,
@@ -71,6 +55,8 @@ export default function MultiInputDropDwon(props: MultiInputDropDwonProps) {
     value,
     onSelectValue,
     setAvatar,
+    searchable,
+    onSearch,
   } = props;
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -104,11 +90,11 @@ export default function MultiInputDropDwon(props: MultiInputDropDwonProps) {
           '& fieldset': {
             border: 'none',
           },
-          '& MuiAutocomplete-inputRoot' : {
-            fontFamily:"Segoe-UI",
-            fontSize:"12px",
-            fontWeight:'500',
-          }
+          '& MuiAutocomplete-inputRoot': {
+            fontFamily: 'Segoe-UI',
+            fontSize: '12px',
+            fontWeight: '500',
+          },
         }}
         ListboxProps={{
           sx: {
@@ -191,6 +177,26 @@ export default function MultiInputDropDwon(props: MultiInputDropDwonProps) {
                 border: `1px solid ${borderColor}`,
                 overflow: 'auto',
                 borderRadius: '6px',
+                '& .MuiAutocomplete-endAdornment': {
+                  position: 'relative',
+                  top: 0,
+                },
+                '& .MuiInputBase-root': {
+                  flexWrap: 'wrap',
+                  gap: '8px',
+                  padding: '8px',
+                },
+                '& .MuiAutocomplete-tag': {
+                  margin: 0,
+                },
+                '& .MuiInputBase-input': {
+                  width: '100% !important',
+                  minHeight: '24px',
+                  borderBottom: '1px solid #E0E0E0',
+                  marginBottom: '8px',
+                  paddingBottom: '8px !important',
+                  padding: '0 !important',
+                },
               },
             }}
             inputProps={{
@@ -203,7 +209,7 @@ export default function MultiInputDropDwon(props: MultiInputDropDwonProps) {
                   fontFamily: 'Segoe-UI',
                 },
               },
-              style: { padding: 0, fontFamily:"Segoe-UI" },
+              style: { padding: 0, fontFamily: 'Segoe-UI' },
             }}
           />
         )}
@@ -213,7 +219,7 @@ export default function MultiInputDropDwon(props: MultiInputDropDwonProps) {
               size="small"
               avatar={
                 setAvatar ? (
-                  setAvatar
+                  (setAvatar as React.ReactElement)
                 ) : (
                   <Avatar cfa={true} title={option.name} size={16} />
                 )
@@ -239,4 +245,4 @@ export default function MultiInputDropDwon(props: MultiInputDropDwonProps) {
       />
     </div>
   );
-}
+};

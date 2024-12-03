@@ -30,7 +30,6 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
   allItems,
   screen,
 }) => {
-  
   const {
     QRcodeData,
     invoiceState,
@@ -80,7 +79,7 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
           >
             <AnimatedTextInput
               ref={invoiceAmountRef}
-              value={formatToIndianCurrency(invoiceState)}
+              value={formatToIndianCurrency(String(invoiceState))}
               label={` ${Strings.INVOICE_PAYMENT_AMOUNT} `}
               onChangeText={onChangeText}
               prefix={Strings.RUPEE_SIGN}

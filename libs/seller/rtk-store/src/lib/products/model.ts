@@ -15,7 +15,7 @@ export interface Products {
   products: Product[];
   facets: Facets[];
   categoryCodes: CategoryFilterItem[];
-  categoryTree: CategoryTreeItem[];
+  categoryTree: CategoryTreeItem;
   totalActive?: number;
   totalInactive?: number;
   totalUnderPromotions?: number;
@@ -85,6 +85,7 @@ export interface ProductFormDetails {
 
 export interface ProductUpload {
   id: number;
+  productImages: string[];
   productName: string;
   description: string;
   skuCode: string;
@@ -135,6 +136,7 @@ interface CfaSummary {
   cfaCode: string;
   cfaId: string;
   supplierName: string;
+  minOrderQty: number;
 }
 
 export interface ProductDivisionSummary {
@@ -169,6 +171,9 @@ export interface Product {
   parentSku: string;
   enabled: boolean;
   id: number;
+  totalOrders?: number;
+  totalQuantity?: number;
+  totalOrderValue?: number;
   productVariants: ProductVariants[];
   productAsset?: any;
   source?: string;
@@ -179,47 +184,48 @@ export interface Product {
 
 export interface ProductVariants {
   isSelected?: boolean;
-  facets: any[];
-  taxCategory: ProductsTaxCategory;
+  facets?: any[];
+  taxCategory?: ProductsTaxCategory;
   enabled?: boolean;
   price: number;
   sku: string;
-  sortOrder: number;
-  stockOnHand: number;
-  stockAllocated: number;
-  outOfStockThreshold: number;
-  useGlobalOutOfStockThreshold: boolean;
-  trackInventory: string;
+  sortOrder?: number;
+  stockOnHand?: number;
+  stockAllocated?: number;
+  outOfStockThreshold?: number;
+  useGlobalOutOfStockThreshold?: boolean;
+  trackInventory?: string;
   id: number;
-  taxCategoryId: number;
-  productId: number;
+  taxCategoryId?: number;
+  productId?: number;
   name: string;
-  shortName: string;
-  shortDescription: string | null;
-  productVariantId: number;
-  ean: string;
-  erpId: any;
-  erpPriceUOM: string;
-  erpUOM: string;
-  saleUOM: string;
-  hsnCode: null | string;
-  baseUom: null | string;
-  warrentyInformation: string;
-  condition: string;
-  packSize: number;
+  shortName?: string;
+  shortDescription?: string | null;
+  productVariantId?: number;
+  ean?: string;
+  erpId?: any;
+  erpPriceUOM?: string;
+  erpUOM?: string;
+  saleUOM?: string;
+  hsnCode?: null | string;
+  baseUom?: null | string;
+  warrentyInformation?: string;
+  condition?: string;
+  assets: Asset[];
+  packSize?: number;
   minOrderQty: number;
-  maxOrderQty: number;
-  qtyMultiplier: number;
-  grossWeight: number;
-  netWeight: number;
-  volume: number;
+  maxOrderQty?: number;
+  qtyMultiplier?: number;
+  grossWeight?: number;
+  netWeight?: number;
+  volume?: number;
   ZINS?: boolean;
   division?: Divisions[];
   categories?: CategoryFilterItem[];
-  MRP: number;
+  MRP?: number;
   PTR?: number;
   cfas?: Cfa[];
-  cfa: Cfa[];
+  cfa?: Cfa[];
   collections?: string[];
   isSpecial?: string;
   stock?: number;
@@ -227,20 +233,21 @@ export interface ProductVariants {
   promotions?: Promotion[];
   packingInfo?: any;
   upcCode?: null | string;
-  productInCart: number;
-  productInOrder: boolean;
-  margin: string;
+  productInCart?: number;
+  productInOrder?: boolean;
+  margin?: string;
   minRemShelfLife?: number;
-  isActiveForOrderCfaIds: string[];
-  categoryName: string;
-  categoryCode: string;
-  manufacturingDate: string;
-  expiryDate: string;
-  bestBeforeOrAfter: string;
-  bestAfter: string;
-  listPrice: any;
-  quantity: string;
+  isActiveForOrderCfaIds?: string[];
+  categoryName?: string;
+  categoryCode?: string;
+  manufacturingDate?: string;
+  expiryDate?: string;
+  bestBeforeOrAfter?: string;
+  bestAfter?: string;
+  listPrice?: any;
+  quantity?: string;
   isLocked?: boolean;
+  redirectUrl?: string;
 }
 
 export interface Promotion {
@@ -275,7 +282,7 @@ export interface ProductsRequestBody {
   includeDivisions?: boolean;
   includeCfas?: boolean;
   includeCollections?: boolean;
-  includeModifiedProducts?:boolean;
+  includeModifiedProducts?: boolean;
   includeCategoryCodesList?: boolean;
   includeCategoryTreeList?: boolean;
   categoryCodes?: string[];
@@ -337,27 +344,27 @@ export interface CreateProductRequest {
 export interface ProductVariantList {
   name: string;
   sku: string;
-  sortOrder: number;
-  shortName: string;
-  shortDescription: string;
-  listPrice: number;
+  sortOrder?: number;
+  shortName?: string;
+  shortDescription?: string;
+  listPrice?: number;
   taxCategoryId?: number;
   taxCategoryCode?: string;
-  hsnCode: string;
-  baseUom: string;
-  packSize: number;
-  minOrderQty: number;
-  maxOrderQty: number;
-  qtyMultiplier: number;
-  grossWeight: number;
-  netWeight: number;
-  volume: number;
-  warrentyInformation: string;
-  condition: string;
-  facets: FacetListObj[];
+  hsnCode?: string;
+  baseUom?: string;
+  packSize?: number;
+  minOrderQty?: number;
+  maxOrderQty?: number;
+  qtyMultiplier?: number;
+  grossWeight?: number;
+  netWeight?: number;
+  volume?: number;
+
+  warrentyInformation?: string;
+  condition?: string;
+  facets?: FacetListObj[];
   MRP?: number;
   upcCode?: null | string;
-
   taxCategory?: ProductsTaxCategory;
   enabled?: boolean;
   price: number;
@@ -370,22 +377,29 @@ export interface ProductVariantList {
   promotions?: Promotion[];
   packingInfo?: any;
   minRemShelfLife?: number;
-
   id?: number;
   productId?: number;
   productVariantId?: number;
-
-  manufacturingDate: string;
-  expiryDate: string;
-  bestBeforeOrAfter: string;
-  bestAfter: string;
-
-  ean: string;
-  erpId: string;
-  erpUOM: string;
-  erpPriceUOM: string;
-
+  manufacturingDate?: string;
+  expiryDate?: string;
+  bestBeforeOrAfter?: string;
+  bestAfter?: string;
+  ean?: string;
+  erpId?: string;
+  erpUOM?: string;
+  erpPriceUOM?: string;
   quantity: number;
+  assets?:
+    | {
+        fileName: string;
+        mimeType: string;
+        sequence: number;
+        type: string;
+        subType: string;
+        isArchived: number;
+        isNewAsset: number;
+      }[]
+    | any;
 }
 
 interface FacetListObj {
@@ -691,10 +705,7 @@ export interface CollectionData {
   parentId: number;
 }
 
-interface CategoryTreeItem {
-  children: CategoryChildren[];
-  id: string;
-}
+type CategoryTreeItem = CategoryChildren[];
 
 export interface CategoryChildren {
   id: string;
@@ -772,6 +783,7 @@ export interface PriceProductListItem {
   cfas?: Cfa[];
   sku?: string;
   oldPts?: number;
+  assets?: Asset[];
 }
 
 export type PriceListMobileState = {
@@ -781,3 +793,10 @@ export type PriceListMobileState = {
   date: Date | undefined;
   open: boolean;
 };
+
+export interface Asset {
+  filename: string;
+  redirectUrl: string;
+  sequenceNo: number;
+  subType: string;
+}

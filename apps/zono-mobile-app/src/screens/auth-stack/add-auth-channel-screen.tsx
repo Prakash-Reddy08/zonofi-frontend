@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { AuthStackNavProps } from '../../navigation';
+import { AuthStackNavProps } from '@zonofi/zono-app';
 import LinearGradient from 'react-native-linear-gradient';
 import {
   AddChannelView,

@@ -17,7 +17,6 @@ import uuid from 'react-native-uuid';
 import {
   ChatActionCreateInvoiceDrawer,
   ChatActionInvoicesDrawer,
-  ChatActionPricesDrawer,
   ChatActionProductDetails,
   ChatActionReviewInvoiceDrawer,
   ChatActionSchemesDrawer,
@@ -34,17 +33,9 @@ import './chat-action-drawer.scss';
 import { ChatActionType, MessagePayload, MessageType } from '@zonofi/common';
 import { usePublishMessage } from '@zonofi/chats-common';
 import CreateDispatchNote from './drawers/create-dispatch-note/create-dispatch-note';
-import { DispatchNoteDetailDrawer } from '@zonofi/shared';
+import { DispatchNoteDetailDrawer } from '@zonofi/commerce-dispatch-stack';
 
-interface ChatActionDrawerProps {
-  getCartSummary?: () => void;
-  cartCount: number
-}
-
-export const ChatActionDrawer: React.FC<ChatActionDrawerProps> = ({
-  getCartSummary,
-  cartCount
-}) => {
+export const ChatActionDrawer: React.FC = () => {
   const pubnub = usePubNub();
   const { publishMessage, publishBotMessage } = usePublishMessage();
   const channel = useAppSelector(getCurrentChannel);
@@ -68,7 +59,7 @@ export const ChatActionDrawer: React.FC<ChatActionDrawerProps> = ({
     onSuccess?: () => void
   ) => {
     console.log('atleast i am here', type, data, text, isBot, onSuccess);
-    
+
     try {
       const messageId = uuid.v4() as string;
 
@@ -146,13 +137,7 @@ export const ChatActionDrawer: React.FC<ChatActionDrawerProps> = ({
     case ChatActionType.CREATE_INVOICE_ACTION:
       return <ChatActionCreateInvoiceDrawer />;
     case ChatActionType.SEND_ORDERS:
-      return (
-        <ChatDrawerForCreateOrder
-          publishMessage={onPublishMessage}
-          getCartSummary={getCartSummary}
-          cartCount={cartCount}
-        />
-      );
+      return <ChatDrawerForCreateOrder publishMessage={onPublishMessage} />;
     case ChatActionType.SEND_LEDGER:
       return <ChatActionsLedgersDrawer publishMessage={onPublishMessage} />;
     case ChatActionType.SEND_CAMPAIGNS:

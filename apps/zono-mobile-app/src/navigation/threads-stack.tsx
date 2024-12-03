@@ -1,7 +1,7 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { ZONOAPPROUTES } from '@zonofi/zono-app';
 import React from 'react';
-import { ThreadsStackParamList } from './stack-param-list';
+import { ThreadsStackParamList } from '@zonofi/zono-app';
 import {
   MediaScreen,
   MmemberViewInfoScreen,

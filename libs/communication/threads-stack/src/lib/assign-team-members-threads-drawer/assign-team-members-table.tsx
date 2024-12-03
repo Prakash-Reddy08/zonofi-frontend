@@ -1,5 +1,10 @@
 import React, { useContext, useState } from 'react';
-import { AllInclusiveTable, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
+import {
+  AllInclusiveTable,
+  SHARED_SVGS,
+  ThemeContext,
+  Tooltip,
+} from '@zonofi/shared';
 import {
   AssignedCustomer,
   ColumnConfig,
@@ -24,7 +29,6 @@ import {
   Select,
   Tab,
   Tabs,
-  Tooltip,
   TooltipProps,
 } from '@mui/material';
 import { triggerToast } from '@zonofi/seller-design-system';
@@ -260,15 +264,11 @@ export const AssignTeamMembersTable: React.FC<{
       const currentCustomerAlreadyAssignedTeamMembers =
         customerAssignedTeamMembersMap[item?.id] || [];
 
-      const LightTooltip = styled(({ className, ...props }: TooltipProps) => (
-        <Tooltip {...props} classes={{ popper: className }} />
-      ))(({ theme }) => ({
+      const LightTooltip = styled(Tooltip)<TooltipProps>(() => ({
         [`& .${tooltipClasses.tooltip}`]: {
           backgroundColor: 'white',
           color: 'black',
-          boxShadow: '0px 3px 12px #0000001F',
-
-          // boxShadow: theme.shadows[1],
+          boxShadow: '0px 3px 12px rgba(0, 0, 0, 0.12)',
         },
       }));
 
@@ -640,44 +640,40 @@ export const AssignTeamMembersTable: React.FC<{
                     }
                     label="Select team members"
                     renderValue={(selected) => (
-                      <>
-                        <Box
-                          sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}
-                        >
-                          {selected[0] && (
-                            <Chip
-                              label={
-                                //@ts-ignore
-                                teamMembers.find(
-                                  (item) => item?.id === selected[0]
-                                )?.name
-                              }
-                            />
-                          )}
-                          {selected[1] && (
-                            <Chip
-                              label={
-                                //@ts-ignore
-                                teamMembers.find(
-                                  (item) => item?.id === selected[1]
-                                )?.name
-                              }
-                            />
-                          )}
-                          {selected[2] && (
-                            <span
-                              className="comms-font-size-regular"
-                              style={{
-                                display: 'flex',
-                                alignItems: 'center',
-                                ...theme.fontConfig.regular,
-                              }}
-                            >
-                              +{selected.length - 2}
-                            </span>
-                          )}
-                        </Box>
-                      </>
+                      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
+                        {selected[0] && (
+                          <Chip
+                            label={
+                              //@ts-ignore
+                              teamMembers.find(
+                                (item) => item?.id === selected[0]
+                              )?.name
+                            }
+                          />
+                        )}
+                        {selected[1] && (
+                          <Chip
+                            label={
+                              //@ts-ignore
+                              teamMembers.find(
+                                (item) => item?.id === selected[1]
+                              )?.name
+                            }
+                          />
+                        )}
+                        {selected[2] && (
+                          <span
+                            className="comms-font-size-regular"
+                            style={{
+                              display: 'flex',
+                              alignItems: 'center',
+                              ...theme.fontConfig.regular,
+                            }}
+                          >
+                            +{selected.length - 2}
+                          </span>
+                        )}
+                      </Box>
                     )}
                     onChange={(e) => {
                       const {
@@ -695,11 +691,13 @@ export const AssignTeamMembersTable: React.FC<{
                         <img
                           style={{ marginRight: 12 }}
                           src={COMMS_SVGS.CheckboxCheckedSVG}
+                          alt=""
                         />
                       ) : (
                         <img
                           style={{ marginRight: 12 }}
                           src={COMMS_SVGS.CheckboxUncheckedSVG}
+                          alt=""
                         />
                       )}
                       <div style={{ display: 'flex', alignItems: 'center' }}>
@@ -963,68 +961,5 @@ export const AssignTeamMembersTable: React.FC<{
         Select a team member to view <br /> assign customer{' '}
       </div>
     </span>
-  );
-};
-
-const Input = ({
-  theme,
-  updateName,
-}: {
-  theme: any;
-  updateName: (val: string) => any;
-}) => {
-  const [val, setVal] = useState('');
-  const [showInput, setShowInput] = useState(false);
-  return (
-    <div
-      style={{
-        display: 'flex',
-        gap: 10,
-      }}
-    >
-      {showInput ? (
-        <>
-          <input
-            style={{
-              border: '1px solid #d0cfcf',
-              borderRadius: 6,
-              width: '100%',
-              background: 'inherit',
-              padding: 4,
-              paddingTop: 2,
-              paddingBottom: 2,
-            }}
-            className="comms-font-size-small"
-            onChange={(e) => {
-              setVal(e?.target.value);
-            }}
-            value={val}
-          />
-          <COMMS_SVGS.DoneTick
-            width={18}
-            onClick={() => updateName(val)}
-            style={{ cursor: 'pointer' }}
-          />
-          <COMMS_SVGS.CloseCross
-            width={15}
-            onClick={() => setShowInput(false)}
-            style={{ cursor: 'pointer' }}
-          />
-        </>
-      ) : (
-        <span
-          className="comms-font-size-regular "
-          style={{
-            ...theme.fontConfig.regular,
-            color: '#34a7e8',
-            cursor: 'pointer',
-            textDecorationLine: 'underline',
-          }}
-          onClick={() => setShowInput(true)}
-        >
-          Add Name
-        </span>
-      )}
-    </div>
   );
 };

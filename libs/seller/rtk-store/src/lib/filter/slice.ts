@@ -65,12 +65,24 @@ const initialState: FiltersState = {
     sortField: { field: '', direction: SortDirection.ASCENDING },
   },
   epoch: {
+    [EpochScreenType.CAMPAIGN_DETAIL]: {
+      startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
+      endDate: new Date(moment().format('YYYY-MM-DD')),
+    },
+    [EpochScreenType.CAMPAIGN_LIST]: {
+      startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
+      endDate: new Date(moment().format('YYYY-MM-DD')),
+    },
+    [EpochScreenType.SEND_CAMPAIGN]: {
+      startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
+      endDate: new Date(moment().format('YYYY-MM-DD')),
+    },
     [EpochScreenType.SALES_TEAM_ACTIVITY]: {
       startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
       endDate: new Date(moment().format('YYYY-MM-DD')),
     },
     [EpochScreenType.REPORT]: {
-      startDate: new Date(moment().subtract(30, 'days').format()),
+      startDate: new Date(moment().startOf('week').toDate()),
       endDate: new Date(moment().format('YYYY-MM-DD')),
     },
     [EpochScreenType.ORDERLIST]: {
@@ -91,6 +103,9 @@ const initialState: FiltersState = {
     [SiftScreenEnum.PAYMENTS_REPORT]: undefined,
     [SiftScreenEnum.SUPPLY_TRACKER]: undefined,
     [SiftScreenEnum.ORDER_DETAILS_REPORT]: undefined,
+    [SiftScreenEnum.SALES_LEADERBOARD_REPORT]: undefined,
+    [SiftScreenEnum.CAMPAIGN_LIST_SCREEN]: undefined,
+    [SiftScreenEnum.SEND_CAMPAIGN_SCREEN]: undefined,
   },
   threadsFilters: {
     transactionStatus: {

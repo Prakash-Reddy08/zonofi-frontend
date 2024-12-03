@@ -50,7 +50,7 @@ export const CustomerActionsInfoScroll: React.FC = () => {
       body: {
         workspaceId:
           selectedPrincipalAccount?.principalWorkspaceId || sId || workSpaceId,
-        customerId: customerId,
+        customerId: String(customerId),
         pageNo: 1,
         pageSize: 1,
         skip: 1,
@@ -79,7 +79,7 @@ export const CustomerActionsInfoScroll: React.FC = () => {
       body: {
         workspaceId:
           selectedPrincipalAccount?.principalWorkspaceId || sId || workSpaceId,
-        customerId: customerId,
+        customerId: String(customerId),
         pageNo: 1,
         pageSize: 20,
         skip: 1,

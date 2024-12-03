@@ -18,12 +18,7 @@ import Icon from 'react-native-easy-icon';
 import { Text } from 'react-native';
 import _, { min } from 'lodash';
 import { Modal } from 'react-bootstrap';
-import {
-  DropDownOptions,
-  LoadingSpinner,
-  ThemeContext,
-  textInputValidate,
-} from '@zonofi/shared';
+import { DropDownOptions, LoadingSpinner, ThemeContext } from '@zonofi/shared';
 import {
   CategoryEnum,
   BatchSearchRequest,
@@ -39,7 +34,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { isWeb } from '@zonofi/common';
+import { isWeb, textInputValidate } from '@zonofi/common';
 
 export interface BatchFlatList {
   id: string;

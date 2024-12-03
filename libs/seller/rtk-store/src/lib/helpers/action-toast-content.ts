@@ -8,11 +8,13 @@ export type toastDataType = {
     | 'deleted'
     | 'copied'
     | 'submitted'
+    | 'updated'
     | 'approved'
     | 'sent'
     | 'uploaded'
     | 'notified'
-    | 'parsed';
+    | 'parsed'
+    | 'customers';
   entity:
     | 'folder'
     | 'channel'
@@ -23,7 +25,10 @@ export type toastDataType = {
     | `input`
     | 'buyer'
     | 'ledger'
-    | 'price list';
+    | 'price list'
+    | 'campaign'
+    | 'customers'
+    | 'products';
   status?: MultiToastType;
 };
 

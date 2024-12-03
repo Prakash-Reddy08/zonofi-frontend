@@ -8,6 +8,7 @@ import { colors } from '../colors/colors';
 export interface CustomPopUpProps {
   icon: JSX.Element;
   iconStyles?: object;
+  topContainerStyles?: object;
   event: EventType | EventType[];
   content?: JSX.Element;
   height?: number;
@@ -65,9 +66,10 @@ export const CustomPopUp: React.FC<CustomPopUpProps> = ({
   disabled,
   arrowStyles,
   containerStyles,
+  topContainerStyles,
 }) => {
   return (
-    <View>
+    <View style={topContainerStyles}>
       <Popup
         ref={popupRef}
         trigger={<View style={iconStyles}>{icon}</View>}

@@ -5,10 +5,12 @@ import { RefreshControl, View } from 'react-native';
 import { Divider } from 'react-native-paper';
 import { colors, globalStyles } from '../styles';
 import { ThreadItem } from './thread-item';
-import { EmptyStateView, ListShimmerLoader, Text } from '../common';
+import { EmptyStateView, Text } from '../common';
 import { SVGS } from '../assets';
-import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../constants';
+import { Strings } from '../constants';
 import { ClosedThreadActionHeader } from './closed-thread-action-header';
+import { ThreadsListLoader } from './threads-list-loader';
+import { sortThreads } from '@zonofi/chats-common';
 
 interface ThreadsListProps {
   threads: ChannelDetails[];
@@ -47,19 +49,11 @@ export const ThreadsList: React.FC<ThreadsListProps> = ({
     );
   }
 
-  const threadsData = threads.sort(
-    (a, b) =>
-      Number(b.latestMessageTimeToken || '0') -
-      Number(a.latestMessageTimeToken || '0')
-  );
+  const threadsData = sortThreads(threads);
 
-  return isLoading ? (
-    <ListShimmerLoader
-      paddingTop={10}
-      height={ACTUAL_HEIGHT * 0.1}
-      width={ACTUAL_WIDTH * 0.9}
-    />
-  ) : (
+  if (isLoading) return <ThreadsListLoader />;
+
+  return (
     <FlashList
       data={threadsData}
       estimatedItemSize={180}
@@ -67,9 +61,7 @@ export const ThreadsList: React.FC<ThreadsListProps> = ({
         backgroundColor: colors['lightTheme'].white,
       }}
       showsVerticalScrollIndicator={false}
-      renderItem={({ item }) => (
-        <ThreadItem key={item.id} data={item} isLoading={isLoading} />
-      )}
+      renderItem={({ item }) => <ThreadItem key={item.id} data={item} />}
       keyExtractor={({ id }) => id}
       ItemSeparatorComponent={() => <Divider style={[globalStyles.divider]} />}
       refreshControl={
@@ -89,7 +81,6 @@ export const ThreadsList: React.FC<ThreadsListProps> = ({
           />
         ) : null
       }
-      extraData={isLoading}
     />
   );
 };

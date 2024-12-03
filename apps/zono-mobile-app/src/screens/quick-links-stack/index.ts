@@ -10,3 +10,4 @@ export * from './payment-screen';
 export * from './attendance-screen';
 export * from './customer-checkin-list-screen';
 export * from './payment-details-screen';
+export * from './principal-home-screen';

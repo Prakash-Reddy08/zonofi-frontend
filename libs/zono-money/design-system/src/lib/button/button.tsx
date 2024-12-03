@@ -1,5 +1,5 @@
-import React from 'react';
-import { Button as PaperButton, TouchableRipple } from 'react-native-paper';
+import React, { useContext } from 'react';
+import { Button as PaperButton } from 'react-native-paper';
 import {
   Text,
   StyleProp,
@@ -8,7 +8,6 @@ import {
   TouchableOpacity,
 } from 'react-native';
 import { colors } from '../colors/colors';
-import { fontConfig } from '../fonts/fonts';
 import LinearGradient from 'react-native-linear-gradient';
 import _ from 'lodash';
 import {
@@ -16,6 +15,7 @@ import {
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
 import { isNative, isWeb } from '@zonofi/zono-money-helpers';
+import { ThemeContext } from '@zonofi/shared';
 
 export enum ButtonVariants {
   outlined_action = 'outlined_action',
@@ -44,6 +44,7 @@ export const Button: React.FC<ButtonProps> = ({
   fontSize,
   disabled,
 }) => {
+  const { theme } = useContext(ThemeContext);
   switch (variant) {
     case ButtonVariants.outlined_action:
       return (
@@ -68,7 +69,7 @@ export const Button: React.FC<ButtonProps> = ({
                 fontSize: !_.isUndefined(fontSize) ? fontSize : 18,
                 color: 'white',
               },
-              fontConfig.default.mulishBold,
+              theme.fontConfig.semiBold,
               textStyle,
             ]}
           >
@@ -103,7 +104,7 @@ export const Button: React.FC<ButtonProps> = ({
                 fontSize: !_.isUndefined(fontSize) ? fontSize : 18,
                 color: colors.zonoWhite.color,
               },
-              fontConfig.default.mulishBold,
+              theme.fontConfig.semiBold,
               textStyle,
             ]}
           >
@@ -150,7 +151,7 @@ export const Button: React.FC<ButtonProps> = ({
                   color: colors.zonoWhite.color,
                 },
                 isWeb() ? { lineHeight: hp('7') } : { lineHeight: hp('5') },
-                fontConfig.default.mulishBold,
+                theme.fontConfig.semiBold,
                 textStyle,
               ]}
             >

@@ -15,14 +15,12 @@ import { useCallback, useMemo, useState } from 'react';
 import uuid from 'react-native-uuid';
 import moment from 'moment';
 import {
-  ResizeImages,
   UploadToS3,
   Media,
   MessagePayload,
   MessageType,
   FileUploadOutput,
   timeDiffIs24Hrs,
-  isWeb,
 } from '@zonofi/common';
 import { getPresignedUrl } from '../functions';
 import { usePublishMessage } from '../hooks';
@@ -132,10 +130,6 @@ export const useMessageInputCore = ({ channelId }: MessageInputCoreProps) => {
           await Promise.all(
             file?.map(async (f) => {
               const { file } = f;
-              if (isWeb() && file.type.startsWith('image')) {
-                const resizedPics: any = await ResizeImages([f]);
-                f.uri = resizedPics[0].path;
-              }
               const fileId = uuid.v4() as string;
               const fileInfo = {
                 _id: fileId,

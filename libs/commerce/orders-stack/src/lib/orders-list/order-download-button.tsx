@@ -13,7 +13,7 @@ import { isEmpty } from 'lodash';
 export interface orderDownloadButton {
   id: number;
   fromTable?: boolean;
-  onSubmit?: (type: string) => void;
+  onSubmit?: (type: string,downloadtype:string) => void;
   invoices?: { id: string; invoiceNumber: string }[];
   summaryText?: string;
 }
@@ -100,7 +100,7 @@ export const OrderDownloadButton: React.FC<orderDownloadButton> = ({
           </Text>
           <TouchableOpacity
             onPress={() => {
-              onSubmit && onSubmit('bill');
+              onSubmit && onSubmit('bill',"PDF");
               // popupRef?.current?.close();
             }}
             style={{
@@ -130,7 +130,7 @@ export const OrderDownloadButton: React.FC<orderDownloadButton> = ({
           </TouchableOpacity>
           <TouchableOpacity
             onPress={() => {
-              onSubmit && onSubmit('receipt');
+              onSubmit && onSubmit('receipt',"PDF");
               // popupRef?.current?.close();
             }}
             style={{
@@ -155,6 +155,36 @@ export const OrderDownloadButton: React.FC<orderDownloadButton> = ({
               }}
             >
               Order Details
+            </Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            onPress={() => {
+              onSubmit && onSubmit('bill',"CSV");
+              // popupRef?.current?.close();
+            }}
+            style={{
+              flexDirection: 'row',
+              marginVertical: 10,
+              marginTop: 13,
+              alignItems: 'center',
+            }}
+          >
+            <Image
+              source={{ uri: SVGS.DownloadBlue }}
+              style={{
+                width: 16,
+                height: 16,
+                marginRight: 6,
+              }}
+            />
+            <Text
+              style={{
+                color: theme.text.primary,
+                fontSize: 16,
+                fontFamily: theme.fontConfig.semiBold.fontFamily,
+              }}
+            >
+              Order CSV
             </Text>
           </TouchableOpacity>
           {!isEmpty(invoices) && (

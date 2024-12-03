@@ -17,7 +17,9 @@ import {
 import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
 import './threads-tab-navigator.scss';
 
-const ThreadsTabNavigator: React.FC = () => {
+const ThreadsTabNavigator: React.FC<{ onTabPress: () => void }> = ({
+  onTabPress,
+}) => {
   const { theme } = useContext(ThemeContext);
   const threadTabNavigationValue = useAppSelector(getThreadTabNavigationValue);
   const selectedTabValue = useAppSelector(getThreadTabNavigationValue);
@@ -70,15 +72,22 @@ const ThreadsTabNavigator: React.FC = () => {
       />
     );
   };
+
+  const onTabChange = (
+    _: React.SyntheticEvent<Element, Event>,
+    newVal: ChannelTypeEnum
+  ) => {
+    dispatch(updateThreadTabNavigationValue(newVal));
+    dispatch(closeChatActionDrawer());
+    dispatch(updateCurrentChannel(''));
+    dispatch(updateSelectedMessage({ action: null, envelope: undefined }));
+    onTabPress();
+  };
+
   return (
     <Tabs
       value={threadTabNavigationValue}
-      onChange={(e, newVal: ChannelTypeEnum) => {
-        dispatch(updateThreadTabNavigationValue(newVal));
-        dispatch(closeChatActionDrawer());
-        dispatch(updateCurrentChannel(''));
-        dispatch(updateSelectedMessage({ action: null, envelope: undefined }));
-      }}
+      onChange={onTabChange}
       sx={{
         '& .MuiTabs-flexContainer': {
           justifyContent: 'space-between',

@@ -1,4 +1,4 @@
-import { DrawerWrapperNew } from '@zonofi/ui-components';
+import { DrawerWrapperNew } from '@zonofi/zo-components';
 import React, { useContext, useState,useMemo } from 'react';
 import {
   PriceListItemForPayload,

@@ -1,34 +1,35 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import {
-  AddChannelMemberRequest,
-  ChannelCustomer,
-  ChannelTeamMember,
-  ErrorVariants,
-  IssueRole,
-  RemoveThreadAction,
-  allCommonTheads,
   dispatch,
-  getAllSelectedMemberItems,
+  IssueRole,
   showToast,
-  updateAllSelectedMemberItem,
-  updateModalNumber,
+  ErrorVariants,
   useAppSelector,
+  ChannelCustomer,
+  ChannelDetails,
+  allCommonTheads,
+  ChannelTeamMember,
+  updateModalNumber,
+  RemoveThreadAction,
+  AddChannelMemberRequest,
+  getAllSelectedMemberItems,
+  updateAllSelectedMemberItem,
 } from '@zonofi/seller-rtk-store';
-import Clipboard from '@react-native-clipboard/clipboard';
-import { createCustomerMemberList } from '../get-member-customer';
-import { generateCustomerMemeberDetails } from '../get-all-customer-member-details';
-import { ThreadDetailSection } from '../thread-detail-section';
-import { Strings, ZONOAPPROUTES } from '../../constants';
-import { camelCase, isEmpty, startCase } from 'lodash';
-import { getConfigValue } from '@zonofi/common';
-import { useChannelDetails } from '../useChannelDetails';
-import { useThreadApiCalls } from '../useThreadApiCalls';
-import { AdminType, ThreadDetailsModalRef } from '../../types';
-import { ThreadDetailsModalGroup } from '../thread-details-modal-group';
 import { Avatar } from '../../common';
 import { hasValue } from '../../helpers';
-import { createBottomThreadOptions } from '../get-bottom-thread-actions';
+import { getConfigValue } from '@zonofi/common';
+import { camelCase, isEmpty, startCase } from 'lodash';
+import { Strings, ZONOAPPROUTES } from '../../constants';
+import { useChannelDetails } from '../useChannelDetails';
+import { useThreadApiCalls } from '../useThreadApiCalls';
 import { useNavigation } from '@react-navigation/native';
+import Clipboard from '@react-native-clipboard/clipboard';
+import { ThreadDetailSection } from '../thread-detail-section';
+import { AdminType, ThreadDetailsModalRef } from '../../types';
+import { createCustomerMemberList } from '../get-member-customer';
+import { ThreadDetailsModalGroup } from '../thread-details-modal-group';
+import { createBottomThreadOptions } from '../get-bottom-thread-actions';
+import { generateCustomerMemeberDetails } from '../get-all-customer-member-details';
 
 export const ThreadCustomerMemberList: React.FC = () => {
   const {
@@ -92,7 +93,7 @@ export const ThreadCustomerMemberList: React.FC = () => {
   useEffect(() => {
     if (addChannelMembersResponse.isSuccess) {
       ref.current?.addmemberModalModalClose();
-      dispatch(updateAllSelectedMemberItem());
+      dispatch(updateAllSelectedMemberItem(''));
     }
   }, [addChannelMembersResponse]);
 
@@ -100,7 +101,7 @@ export const ThreadCustomerMemberList: React.FC = () => {
     if (leaveChannelResponse.isSuccess) {
       ref.current?.customerMemberModalClose();
       //@ts-ignore
-      navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK_SALES_REP, {
+      navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK, {
         screen: ZONOAPPROUTES.THREAD_SCREEN,
       });
     }
@@ -177,7 +178,8 @@ export const ThreadCustomerMemberList: React.FC = () => {
         'employeeName',
         'role',
         handlePress,
-        'teamMember'
+        'teamMember',
+        'issueRole'
       )
     : [];
 
@@ -188,7 +190,8 @@ export const ThreadCustomerMemberList: React.FC = () => {
         'employeeName',
         'companyName',
         handlePress,
-        'teamMember'
+        'teamMember',
+        'issueRole'
       )
     : [];
 
@@ -197,7 +200,7 @@ export const ThreadCustomerMemberList: React.FC = () => {
     try {
       const data = await fetchAddTeamMember({
         key: '',
-        channel: channelId,
+        channel: String(channelId),
         invite: inviteId ?? '',
       }).unwrap();
       if (!isEmpty(data)) {
@@ -242,7 +245,7 @@ export const ThreadCustomerMemberList: React.FC = () => {
 
   const OnAddMemberFromListPress = () => {
     const payload = {
-      channelId: channelId,
+      channelId: String(channelId),
       workspaceId: workSpaceId,
       userId: userId,
       customerIds: [],
@@ -290,7 +293,7 @@ export const ThreadCustomerMemberList: React.FC = () => {
 
   const ChangeMemberRole = (type: string) => {
     const payload = {
-      channelId: channelId,
+      channelId: String(channelId),
       workspaceId: workSpaceId,
       userId: userId,
       inviteId: inviteId,
@@ -308,7 +311,7 @@ export const ThreadCustomerMemberList: React.FC = () => {
         ...payload,
         members: [
           {
-            id: memberSelected?.inviteId,
+            id: String(memberSelected?.inviteId),
             role: role,
           },
         ],
@@ -317,7 +320,10 @@ export const ThreadCustomerMemberList: React.FC = () => {
       updatedPayload = {
         ...payload,
         members: [
-          { id: memberSelected?.inviteId, role: RemoveThreadAction.MEMBER },
+          {
+            id: String(memberSelected?.inviteId),
+            role: RemoveThreadAction.MEMBER,
+          },
         ],
       };
     }
@@ -329,13 +335,13 @@ export const ThreadCustomerMemberList: React.FC = () => {
     try {
       const { channels } = await getCommonThreadsApi({
         customerInviteId: hasValue(customerSelected)
-          ? null
+          ? undefined
           : customerSelected?.inviteId,
         sellerWorkspaceId: sellerWorkSpaceId || workSpaceId,
         userInviteId: String(inviteId),
         teamMemberInviteId: hasValue(memberSelected)
           ? memberSelected?.inviteId
-          : null,
+          : undefined,
       }).unwrap();
       ref.current?.customerMemberModalClose();
       ref.current?.addmemberModalModalClose();
@@ -359,7 +365,7 @@ export const ThreadCustomerMemberList: React.FC = () => {
 
   const HandleIssueThreadRole = (type: IssueRole, id: string) => {
     const payload = {
-      channelId: channelId,
+      channelId: String(channelId),
       workspaceId: workSpaceId,
       userId: userId,
       customerIds: [],
@@ -383,7 +389,7 @@ export const ThreadCustomerMemberList: React.FC = () => {
 
   const customerMemberActions = createBottomThreadOptions({
     loggedInUserType,
-    type: channelType,
+    type: String(channelType),
     channelRole: String(channelRole),
     memberSelected,
     customerSelected,
@@ -399,12 +405,14 @@ export const ThreadCustomerMemberList: React.FC = () => {
     //remove particular channel member
     if (hasValue(customerSelected) || hasValue(memberSelected)) {
       const payload = {
-        channelId: channelId,
+        channelId: String(channelId),
         workspaceId: workSpaceId,
         userId: userId,
-        memberIds: hasValue(memberSelected) ? [memberSelected?.inviteId] : [],
+        memberIds: hasValue(memberSelected)
+          ? [String(memberSelected?.inviteId)]
+          : [],
         customerIds: hasValue(customerSelected)
-          ? [customerSelected?.inviteId]
+          ? [String(customerSelected?.inviteId)]
           : [],
         inviteId: inviteId,
         employeeName: hasValue(customerSelected)
@@ -433,9 +441,9 @@ export const ThreadCustomerMemberList: React.FC = () => {
       } else {
         const payload = {
           workspaceId: workSpaceId,
-          channelId: channelId,
+          channelId: String(channelId),
           sellerWorkspaceId: sellerWorkSpaceId || sId || workSpaceId,
-          inviteId: inviteId,
+          inviteId: String(inviteId),
         };
         leaveChannel(payload);
       }
@@ -457,7 +465,7 @@ export const ThreadCustomerMemberList: React.FC = () => {
 
       <ThreadDetailsModalGroup
         ref={ref}
-        channel={channel}
+        channel={channel as ChannelDetails}
         //add member
         dataloading={loadingState.addMember}
         membersList={addMembersList}

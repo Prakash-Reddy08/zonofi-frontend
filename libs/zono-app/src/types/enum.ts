@@ -56,13 +56,6 @@ export enum InputKeyboardType {
   PHONE = 'phone-pad',
 }
 
-export enum InputErrorType {
-  ONLY_DIGITS_ALLOWED = 'ONLY_DIGITS_ALLOWED',
-  NO_SPECIAL_CHARACTERS = 'NO_SPECIAL_CHARACTERS',
-  VALID_MOBILE_NUMBER = 'VALID_MOBILE_NUMBER',
-  VALUE_REQUIRED = 'VALUE_REQUIRED',
-}
-
 export enum ImportSourceEnum {
   UPLOAD = 'upload',
   EMAIL = 'e-mail',
@@ -113,6 +106,8 @@ export enum OrderStatus {
   SUBMITTED_BY_CUSTOMER = 'SubmittedByCustomer',
   SUBMITTED = 'Submitted',
   DRAFT = 'Draft',
+  DISPATCHED = 'Dispatched',
+  DELIVERED = 'Delivered',
 }
 
 export enum ClaimStatus {
@@ -315,4 +310,10 @@ export enum ThreadsTab {
   ISSUE = 1,
   GROUP = 2,
   CHANNEL = 3,
+}
+
+export enum ProductAssetSubTypeEnum {
+  FEATURED = 'featured',
+  GALLERY = 'gallery',
+  PROMOTION = 'promotion',
 }

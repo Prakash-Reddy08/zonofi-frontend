@@ -88,6 +88,7 @@ export const CustomerFirmCFAsDivisionView: React.FC<
   const renderCFADivisonListItem = useCallback(
     ({ item, index }) => (
       <CFADivisonListItem
+        key={index}
         item={item}
         index={index}
         handleEditPress={handleEditPress}

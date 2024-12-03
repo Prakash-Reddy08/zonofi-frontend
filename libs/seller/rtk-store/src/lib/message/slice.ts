@@ -145,7 +145,7 @@ export const msgSlice = createSlice({
         (x) => x.type === 'channel' && x.count > 0
       ).length;
       const threadUnread = Object.values(unreadMessageCount).filter(
-        (x) => x.type === 'thread' && x.count > 0
+        (x) => x.type.includes('thread') && x.count > 0
       ).length;
 
       state.unreadMessageCount = unreadMessageCount;
@@ -244,4 +244,25 @@ export const getSelectedMessage = createSelector(
 export const getShowLoader = createSelector(
   getMsgSliceState,
   (state) => state.showLoader
+);
+
+export const getTotalUnreadCountByType = createSelector(
+  getMsgSliceState,
+  (state) => {
+    const unreadCounts = Object.values(state.unreadMessageCount);
+    const customerThreadUnreadCount = unreadCounts.filter(
+      (x) => x.type === 'customerthread' && x.count > 0
+    ).length;
+    const issueThreadUnreadCount = unreadCounts.filter(
+      (x) => x.type === 'issuethread' && x.count > 0
+    ).length;
+    const groupThreadUnreadCount = unreadCounts.filter(
+      (x) => x.type === 'groupthread' && x.count > 0
+    ).length;
+    return {
+      customerThreadUnreadCount,
+      issueThreadUnreadCount,
+      groupThreadUnreadCount,
+    };
+  }
 );

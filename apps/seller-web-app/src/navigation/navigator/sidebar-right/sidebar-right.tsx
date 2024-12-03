@@ -82,7 +82,6 @@ export const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
     const settings = getFilteredSideBarKey(obj?.settings);
     const filteredObj = { ...obj, settings };
 
-
     const sideBarList = filteredObj[selectedSidebarKey];
     const handleSideBarEntityClick = (prop) => {
       if (!prop.disable) {
@@ -299,9 +298,9 @@ export const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
             key={key}
             style={{ marginHorizontal: 0, marginTop: 0 }}
             onPress={() => handleSideBarEntityClick(prop)}
-            children={renderSideBarButton(prop, isPrincipalsSelected)}
-            // permissions={prop.permissions}
-          />
+          >
+            {renderSideBarButton(prop, isPrincipalsSelected)}
+          </ProtectedTouchableOpacity>
         </>
       );
     });

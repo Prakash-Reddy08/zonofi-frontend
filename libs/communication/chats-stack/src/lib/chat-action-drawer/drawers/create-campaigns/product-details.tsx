@@ -513,7 +513,7 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
         ],
         tax: product?.taxCategory?.name ?? '-',
         moq: product?.minOrderQty,
-        price: getFormattedAmount(product.price ?? 0),
+        price: getFormattedAmount(product.price ? product.price / 100 : 0),
         margin: product?.margin ? (
           <div>
             <div style={{ color: '#24118A' }}>
@@ -562,13 +562,12 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
       <AppliedSmartFilterView />
       <div className="products-list">
         {productsResponse?.isLoading ? (
-          <div style={{ flex: 1 }}>
+          <div style={{ display: 'flex', flex: 1 }}>
             <TableSkeleton columnCount={5} />
           </div>
         ) : _.isEmpty(productsResponse?.data?.products) ||
           _.isUndefined(productsResponse?.data?.products) ? (
           <EmptyView
-            minHeight={'69vh'}
             image={SHARED_SVGS.NoProducts}
             header={'No products available.'}
             subHeader={

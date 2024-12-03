@@ -17,6 +17,12 @@ module.exports = composePlugins(
 
     console.log('using dev webpack - supper-admin');
 
+    config.watchOptions = {
+      aggregateTimeout: 300,
+      poll: 1000,
+      ignored: /node_modules/,
+    };
+
     const babelPlugins = [
       [
         'module-resolver',
@@ -79,7 +85,6 @@ module.exports = composePlugins(
             !/\/react-native-animatable\//.test(content) &&
             !/\/react-native-vector-icons\//.test(content) &&
             !/\/react-native-shimmer-placeholder\//.test(content) &&
-            !/\/react-native-parallax-header\//.test(content) &&
             !/\/react-native-floating-action\//.test(content) &&
             !/\/react-native-parsed-text\//.test(content) &&
             !/\/react-native-floating-action\//.test(content) &&

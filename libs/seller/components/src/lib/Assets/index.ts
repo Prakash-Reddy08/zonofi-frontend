@@ -191,11 +191,17 @@ import Star1 from './svgs/1_star.svg';
 import Star2 from './svgs/2_star.svg';
 import Star3 from './svgs/3_star.svg';
 import Location from './svgs/location-icon.svg';
+import InputInfo from './svgs/Info.svg';
+import InputPlaceHolder from './svgs/input_placeholder.svg';
 
 import ZoAiReportIcon1 from './svgs/zoai-report-icon-1.svg';
 import ZoAiReportIcon2 from './svgs/zoai-report-icon-2.svg';
 import ZoAiReportIcon3 from './svgs/zoai-report-icon-3.svg';
 import ZoAiReportIcon4 from './svgs/zoai-report-icon-4.svg';
+
+import { ReactComponent as ERPConfigTabIcon1 } from './svgs/erp-config-tab.svg';
+import { ReactComponent as ERPConfigTabIcon2 } from './svgs/erp-column-mapping-tab.svg';
+import { ReactComponent as ERPConfigTabIcon3 } from './svgs/erp-download-tab.svg';
 
 export const PNGS = {
   BroadCast: BroadCast,
@@ -395,5 +401,10 @@ export const SVGS = {
   ZoAiReportIcon4,
   CheckinTabIcon,
   SupplyTrackerTabIcon,
-  SalesTeamActivityTabIcon
+  SalesTeamActivityTabIcon,
+  InputInfo,
+  InputPlaceHolder,
+  ERPConfigTabIcon1,
+  ERPConfigTabIcon2,
+  ERPConfigTabIcon3,
 };

@@ -103,6 +103,9 @@ export const CustomerPerformanceReportScreen: React.FC = () => {
         lastUpdateAt={lastUpdatedAt}
         reportType={ReportType.CUSTOMER_PERFORMANCE_REPORT}
         reportHeadingLabel={'Customer Analysis Report'}
+        pageNo={pageNo}
+        pageSize={pageSize}
+        sortDirection={sortDirection}
       />
       <div
         style={{ ...globalStyles.displayFlex, ...globalStyles.flexRowAlCenter }}
@@ -192,8 +195,8 @@ export const CustomerPerformanceReportScreen: React.FC = () => {
               startRecord={pagination?.startRecord}
               reportType={ReportType.CUSTOMER_PERFORMANCE_REPORT}
               setSelectedId={(id: string) => {
-                setSelectedId(id)
-                setIsCustomerDetailsDrawerOpen(true)
+                setSelectedId(id);
+                setIsCustomerDetailsDrawerOpen(true);
               }}
             />
           )}

@@ -59,11 +59,12 @@ import {
   useUpdateQtyOrRemapOrderMutation,
   getUserData,
   store,
+  useCancelOrderMutation,
 } from '@zonofi/seller-rtk-store';
 import { downloadOrder } from 'libs/commerce/orders-stack/src/lib/orders-list/download-order';
 import { useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
-import _ from 'lodash';
+import _, { isEmpty, isString } from 'lodash';
 import LinearGradient from 'react-native-linear-gradient';
 import {
   OrderDetailsHeader,
@@ -151,6 +152,7 @@ export const OrderDetailsScreen: React.FC = () => {
   const searchScreenName = 'orderDetailsScreen';
   const searchTerm = useAppSelector(getSearchKey);
   const activeSearchScreen = useAppSelector(getSearchActiveScreen);
+  const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
   const principalWorkspaceDetails = useAppSelector(
     getPrincipalWorkspaceDetails
   );
@@ -160,6 +162,8 @@ export const OrderDetailsScreen: React.FC = () => {
   const loggedInUserType = useGetLoggedInUserType();
   const [getCustomerDivisionCreditLimit, customerDivisionCreditLimitRes] =
     useGetCustomerDivisionCreditLimitMutation();
+
+  const [cancelOrder, cancelOrderResponse] = useCancelOrderMutation();
 
   const [downloadPoFileDetails, downloadPoFileResponse] =
     useLazyDownloadPOFileDetailsQuery();
@@ -352,6 +356,12 @@ export const OrderDetailsScreen: React.FC = () => {
     });
   }, []);
 
+  useEffect(() => {
+    if (cancelOrderResponse?.isSuccess && cancelOrderResponse?.data) {
+      fetch(getPayload());
+    }
+  }, [cancelOrderResponse]);
+
   const [sortDirection, setSortDirection] = useState('DESC');
 
   const [sortBy, setSortBy] = useState(
@@ -416,6 +426,24 @@ export const OrderDetailsScreen: React.FC = () => {
     BeforeConfirmedOrderStatuses.includes(
       orderDetailsSummary?.status as OrderStatusEnum
     );
+
+  const showCancelOrderBtn = useMemo(() => {
+    if (loggedInUserType === 'distributor') {
+      if (
+        response?.data?.userType !== 'C' &&
+        response?.data?.status?.toLowerCase()?.includes('submitted')
+      ) {
+        return true;
+      }
+    } else if (
+      response?.data?.status?.toLowerCase()?.includes('submitted') ||
+      response?.data?.status?.toLowerCase()?.includes('approved')
+    ) {
+      return true;
+    }
+
+    return false;
+  }, [loggedInUserType, response]);
 
   const isEditable =
     loggedInUserType !== 'distributor' &&
@@ -674,17 +702,11 @@ export const OrderDetailsScreen: React.FC = () => {
       dispatch(updateSearchActive(false));
       dispatch(updateSearchKey(''));
     }
-  }, [
-    workspaceId,
-    orderId,
-    Object.keys(appliedFilters)?.length && appliedFilters,
-    sortBy,
-    sortDirection,
-  ]);
+  }, [workspaceId, orderId, sortBy, sortDirection]);
 
   useEffect(() => {
     setSortBy('');
-  }, [Object.keys(appliedFilters)?.length && appliedFilters]);
+  }, [Object.keys(appliedFilters)?.length]);
 
   useEffect(() => {
     dispatch(
@@ -716,6 +738,19 @@ export const OrderDetailsScreen: React.FC = () => {
           status: OrderStatusEnum.APPROVED,
         },
       ],
+    });
+  };
+
+  const onCancelOrder = () => {
+    cancelOrder({
+      workspaceId: workspaceId,
+      sellerWorkspaceId:
+        loggedInUserType === 'distributor'
+          ? principalWorkspaceDetails?.sellerId
+          : workspaceId,
+      orderId: orderId,
+      customerId:
+        selectedCustomer?.id || selectedPrincipal?.inviteId || customerId,
     });
   };
 
@@ -765,7 +800,7 @@ export const OrderDetailsScreen: React.FC = () => {
       setFilteredData([]);
       setFilterEmpty(true);
     }
-  }, [response, Object.keys(appliedFilters)?.length && appliedFilters]);
+  }, [response, Object.keys(appliedFilters)?.length]);
 
   // clear the applied filters on unmount
   useEffect(() => {
@@ -799,7 +834,7 @@ export const OrderDetailsScreen: React.FC = () => {
     .filter((key) => columnConfig[key].isAdditional)
     .map((filteredKey) => ({ ...columnConfig[filteredKey], key: filteredKey }));
 
-  const onDownloadOrder = (type: string) => {
+  const onDownloadOrder = (type: string, downloadtype: string) => {
     console.log(response?.data, 'return the responsedatass');
     downloadOrder({
       workspaceId: workspaceId,
@@ -808,6 +843,7 @@ export const OrderDetailsScreen: React.FC = () => {
       customerId:
         selectedCustomer?.id || selectedPrincipal?.inviteId || customerId,
       type: type,
+      downloadtype: downloadtype,
     });
 
     // downloadOrderDetails({
@@ -1105,6 +1141,22 @@ export const OrderDetailsScreen: React.FC = () => {
           setShowWarningModal(false);
         },
       });
+    } else if (activeModalType === 'cancelOrder') {
+      return renderWarningModal({
+        type: 'warning',
+        title: 'Warning',
+        description: 'Are you sure, you want to Cancel Order?',
+        singleBtn: false,
+        btnLeftText: 'No',
+        btnLeftOnClick: () => {
+          setShowWarningModal(false);
+        },
+        btnRightText: 'Yes',
+        btnRightOnClick: () => {
+          onCancelOrder();
+          setShowWarningModal(false);
+        },
+      });
     }
     return <></>;
   };
@@ -1242,7 +1294,7 @@ export const OrderDetailsScreen: React.FC = () => {
       }
 
       dispatch(updateSearchActive(false));
-      dispatch(updateSearchKey(''));
+      // dispatch(updateSearchKey(''));
       setShowWarningModal(false);
       setEditingLineId(undefined);
       setReplacingLine(undefined);
@@ -1286,10 +1338,19 @@ export const OrderDetailsScreen: React.FC = () => {
     ) {
       const errorMsg = editOrderResponse?.data?.errors?.[0]?.msg;
       console.log('errorMsg: ', errorMsg);
+      if (isString(errorMsg) && !isEmpty(errorMsg)) {
+        dispatch(
+          showToast({
+            message: errorMsg,
+            type: ErrorVariants.DANGER,
+            canDisplay: true,
+            responseStatus: 'Error',
+            position: 'left',
+          })
+        );
+      }
     }
   }, [editOrderResponse]);
-
-  const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
 
   return (
     <LinearGradient
@@ -1302,6 +1363,10 @@ export const OrderDetailsScreen: React.FC = () => {
         status={getStatus(orderDetailsSummary?.status)}
         tagRequired={true}
         onSubmit={onSubmitOrder}
+        onCancel={() => {
+          setActiveModalType('cancelOrder');
+          setShowWarningModal(true);
+        }}
         onDownload={onDownloadOrder}
         invoices={
           orderDetailsSummary?.invoiceSummary?.invoices?.map((x) => ({
@@ -1341,6 +1406,7 @@ export const OrderDetailsScreen: React.FC = () => {
         }
         isDivisionCredit={showCreditLimit}
         showAcknowledgeBtn={showAcknowledgeBtn}
+        showCancelOrderBtn={showCancelOrderBtn}
       />
       <MultiToast
         toastsInfoList={[

@@ -1,5 +1,5 @@
 import React from 'react';
-import { DrawerWrapperNew } from '@zonofi/ui-components';
+import { DrawerWrapperNew } from '@zonofi/zo-components';
 import SendPriceListHeader from './components/send-price-list-header';
 import SendPriceListTable from './components/send-price-list-table';
 import SendPriceListFooter from './components/send-price-list-footer';

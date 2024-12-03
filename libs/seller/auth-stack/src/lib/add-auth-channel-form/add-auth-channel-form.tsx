@@ -7,10 +7,7 @@ import {
   Strings,
   ThemeContext,
   colors,
-  emailValidate,
   fontConfig,
-  mobileNumberValidate,
-  valueRequired,
 } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useContext, useEffect, useMemo, useState } from 'react';
@@ -47,6 +44,11 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { TourEnabledLogins } from '../default-tour-enabled-logins';
 import moment from 'moment';
+import {
+  emailValidate,
+  mobileNumberValidate,
+  valueRequired,
+} from '@zonofi/common';
 
 const TIMEOUT = 30;
 const CELL_COUNT = 4;

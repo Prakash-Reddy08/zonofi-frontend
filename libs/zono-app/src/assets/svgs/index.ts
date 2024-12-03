@@ -26,14 +26,8 @@ import Verified from './verified.svg';
 import CheckMark from './checkmark.svg';
 import Warning from './warning.svg';
 import EmptyCart from './empty_cart.svg';
-import AddingItems from './notifications/adding-items.svg';
-import Billed from './notifications/billed.svg';
-import Cancelled from './notifications/cancelled.svg';
-import Confirmed from './notifications/confirmed.svg';
-import Created from './notifications/created.svg';
 import PartiallyShipped from './notifications/partially-shipped.svg';
 import Shipped from './notifications/shipped.svg';
-import WaitingForCNF from './notifications/waiting-for-cnf.svg';
 import Invoice from './notifications/invoice.svg';
 import InReview from './notifications/in-review.svg';
 import Search from './search.svg';
@@ -291,9 +285,50 @@ import GreenTickXS from './green_tick_sx.svg';
 import ExternalLinkXS from './external_link_xs.svg';
 import DangerXS from './danger_xs.svg';
 import PaymentActivity from './payment_activity.svg';
+import CircleAddingItems from './feeds/circle-add-items.svg';
+import CircleBilled from './feeds/circle-billed.svg';
+import FeedManualOrder from './feeds/feed-manual-order.svg';
+import FeedWhatsappOrder from './feeds/feed-whatsapp-order.svg';
+import Cancelled from './feeds/feed-cancelled-order.svg';
+import Confirmed from './feeds/feed-confirmed-order.svg';
 import LocationBlueXS from './location-blue-xs.svg';
+import GalleryBlack from './gallery_black.svg';
+import LinkBlack from './link_black.svg';
+import MediaCamera from './media_camera.svg';
+import MediaFile from './media_file.svg';
+import MediaVideo from './media_video.svg';
+import UploadImage from './upload-image.svg';
+import UnselectedCheck from './unselected_check.svg';
+import SelectedCheck from './selected_check.svg';
+import PackageDelivery from './package-delivery.svg';
+import SquareSelected from './square-selected.svg';
+import SquareUnselected from './square-unselected.svg';
+import VerifiedGreen from './verified_green.svg';
+import SelectedNeon from './selected-neon.svg';
+import UploadImagePlus from './add_image.svg';
+import DeleteM from './delete-m.svg';
+import ReplaceM from './replace-m.svg';
+import Right from './right.svg';
+import Ordered from './ordered.svg';
+import Engaged from './engaged.svg';
+import Impression from './impression.svg';
+import SmallTick from './small-tick.svg';
+import ZoapsCoin from './zops-coin.svg';
 
 export const SVGS = {
+  SelectedNeon: SelectedNeon,
+  VerifiedGreen: VerifiedGreen,
+  SquareSelected: SquareSelected,
+  SquareUnselected: SquareUnselected,
+  PackageDelivery: PackageDelivery,
+  SelectedCheck: SelectedCheck,
+  UnselectedCheck: UnselectedCheck,
+  ZoapsCoin: ZoapsCoin,
+  SmallTick: SmallTick,
+  Engaged: Engaged,
+  Ordered: Ordered,
+  Impression: Impression,
+  UploadImage: UploadImage,
   MoneyBag: MoneyBag,
   IconCash: IconCash,
   IconProduct: IconProduct,
@@ -353,17 +388,20 @@ export const SVGS = {
   PharmarackVertical: PharmarackVertical,
   Verified: Verified,
   CheckMark: CheckMark,
-  AddingItems: AddingItems,
-  Billed: Billed,
+  AddingItems: CircleAddingItems,
+  Billed: CircleBilled,
+  Created: CircleAddingItems,
+  SubmittedByCustomer: CircleAddingItems,
+  SubmittedBySales: CircleAddingItems,
+  Approved: CircleAddingItems,
+  WaitingForCNF: CircleAddingItems,
+  FeedManualOrder: FeedManualOrder,
+  FeedWhatsappOrder: FeedWhatsappOrder,
   Cancelled: Cancelled,
   Confirmed: Confirmed,
-  Created: Created,
-  SubmittedByCustomer: Created,
-  Approved: Created,
-  SubmittedBySales: Created,
+
   PartiallyShipped: PartiallyShipped,
   Shipped: Shipped,
-  WaitingForCNF: WaitingForCNF,
   InReview: InReview,
   Invoice: Invoice,
   Search: Search,
@@ -503,6 +541,7 @@ export const SVGS = {
   Airplane,
   Copy: Copy,
   Delete: Delete,
+  DeleteM: DeleteM,
   EditGrey: EditGrey,
   Forward: Forward,
   Pin: Pin,
@@ -529,6 +568,7 @@ export const SVGS = {
   PhoneBlue: PhoneBlue,
   ThreadBlue: ThreadBlue,
   Replace: Replace,
+  ReplaceM: ReplaceM,
   PromotionPurple: PromotionPurple,
   PhoneBlack: PhoneBlack,
   ZoAiTransparent: ZoAiTransparent,
@@ -592,4 +632,11 @@ export const SVGS = {
   ExternalLinkXS,
   DangerXS,
   LocationBlueXS,
+  GalleryBlack,
+  LinkBlack,
+  MediaCamera,
+  MediaFile,
+  MediaVideo,
+  Right,
+  UploadImagePlus,
 };

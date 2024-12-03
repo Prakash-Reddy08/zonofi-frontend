@@ -6,6 +6,7 @@ export interface CustomSVGProps {
   height?: string | number;
   width?: string | number;
   className?: string;
+  onClick?: any;
 }
 
 export const CustomSvg: React.FC<CustomSVGProps> = ({
@@ -14,6 +15,7 @@ export const CustomSvg: React.FC<CustomSVGProps> = ({
   height,
   width,
   className,
+  onClick,
 }) => {
   const svgRef = useRef<SVGSVGElement>(null);
 
@@ -46,6 +48,12 @@ export const CustomSvg: React.FC<CustomSVGProps> = ({
     return null;
   }
   return (
-    <ZONOSVG ref={svgRef} width={width} height={height} className={className} />
+    <ZONOSVG
+      ref={svgRef}
+      width={width}
+      height={height}
+      className={className}
+      onClick={onClick}
+    />
   );
 };
