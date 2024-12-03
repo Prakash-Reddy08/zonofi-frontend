@@ -1,8 +1,17 @@
 import { getConfigValue } from '@zonofi/common';
 import { ThemeContext } from '@zonofi/shared';
 import { LoadingSpinner } from '@zonofi/zono-money-design-system';
-import { WEBROUTES, dispatch } from '@zonofi/zono-money-helpers';
-import { OnGuestUserAuthenticated, onSuccess } from '@zonofi/zono-money-store';
+import {
+  WEBROUTES,
+  dispatch,
+  useAppSelector,
+} from '@zonofi/zono-money-helpers';
+import {
+  OnGuestUserAuthenticated,
+  onRefreshToken,
+  onSuccess,
+  useLazyGetCustomerInviteDetailsNewQuery,
+} from '@zonofi/zono-money-store';
 import axios, { AxiosError } from 'axios';
 import React, { useContext, useEffect, useState } from 'react';
 import {
@@ -13,6 +22,8 @@ import {
 } from 'react-router-dom';
 
 export const InviteLoadingScreen: React.FC = () => {
+  const [getCustomerInviteDetails, customerInviteDetailsResponse] =
+    useLazyGetCustomerInviteDetailsNewQuery();
   const { theme } = useContext(ThemeContext);
   const navigate = useNavigate();
   const params = useParams();
@@ -47,65 +58,53 @@ export const InviteLoadingScreen: React.FC = () => {
   }, [token]);
 
   useEffect(() => {
+    if (customerInviteDetailsResponse?.data) {
+      // Log the response data
+
+      // Store the response data in a variable or wherever you need
+      // For example, you can assign it to a variable
+      const responseData = customerInviteDetailsResponse.data;
+      dispatch(onSuccess(responseData));
+      if (invoiceId) navigate(`${WEBROUTES.INVOICE_SCREEN}/${invoiceId}`);
+      else if (orderId) navigate(`${WEBROUTES.ORDER}/${orderId}`);
+      else if (docNumbers.length > 0)
+        navigate(
+          `${WEBROUTES.REVIEW_INVOICES}?${docNumbers
+            .map((docNumber) => `docNumbers=${docNumber}`)
+            .join('&')}`
+        );
+      else if (campaignId) navigate(`${WEBROUTES.CAMPAIGN}/${campaignId}`);
+      else if (pricelistId) navigate(`${WEBROUTES.PRICELIST}/${pricelistId}`);
+      else if (target) {
+        if (target === 'catalog') {
+          navigate(`${WEBROUTES.CATALOGUE}`);
+        } else {
+          navigate(WEBROUTES.ERROR_SCREEN);
+        }
+      } else navigate(WEBROUTES.ERROR_SCREEN);
+    }
+  }, [customerInviteDetailsResponse]);
+
+  useEffect(() => {
     console.log('2nd consle log');
     if (redirectUrl) {
       getRedirectUrl();
     }
     if (inviteId) {
       console.log('before fetching inviteId', inviteId);
-      const baseUrl = getConfigValue('API_ENDPOINT');
-      const url = `${baseUrl}hub/orgs/api/customer/${inviteId}?includeInviteDetails=true&&sellerWorkspaceId=${sellerWorkspaceId}`;
-      // fetchInviteDetails(inviteId);
+      dispatch(onRefreshToken({ token, refreshToken: '' }));
+
       // Define the URL
 
       // Make a GET request using Axios
-      axios
-        .get(url, {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        })
-        .then((response) => {
-          // Log the response data
-          console.log('Response:', response.data);
-          // Store the response data in a variable or wherever you need
-          // For example, you can assign it to a variable
-          const responseData = response.data;
-          dispatch(onSuccess(responseData));
-          if (invoiceId) navigate(`${WEBROUTES.INVOICE_SCREEN}/${invoiceId}`);
-          else if (orderId) navigate(`${WEBROUTES.ORDER}/${orderId}`);
-          else if (docNumbers.length > 0)
-            navigate(
-              `${WEBROUTES.REVIEW_INVOICES}?${docNumbers
-                .map((docNumber) => `docNumbers=${docNumber}`)
-                .join('&')}`
-            );
-          else if (campaignId) navigate(`${WEBROUTES.CAMPAIGN}/${campaignId}`);
-          else if (pricelistId)
-            navigate(`${WEBROUTES.PRICELIST}/${pricelistId}`);
-          else if (target) {
-            if (target === 'catalog') {
-              navigate(`${WEBROUTES.CATALOGUE}`);
-            } else {
-              navigate(WEBROUTES.ERROR_SCREEN);
-            }
-          } else navigate(WEBROUTES.ERROR_SCREEN);
-
-          // Now you can work with the responseData object
-          // For example, you can access its properties like responseData.propertyName
-        })
-        .catch((error: AxiosError) => {
-          // Log any errors that occurred during the Axios request
-          console.error('Axios Error:', error);
-          setError({
-            show: true,
-            code: error?.response?.status,
-            details: error?.message,
-          });
-        });
-      console.log('after fetching inviteId', inviteId);
     }
   }, [inviteId]);
+    const tokenInStore = useAppSelector((state) => state.userAuth.token);
+
+    React.useEffect(() => {
+      console.log('tokenInStore', tokenInStore);
+      getCustomerInviteDetails({ id: inviteId, sellerWorkspaceId });
+    }, [tokenInStore]);
 
   const getRedirectUrl = () => {
     const allParams = decodeURIComponent(location.search);

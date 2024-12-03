@@ -10,6 +10,19 @@ export const customerInviteApi = zonoApi.injectEndpoints({
       }),
       providesTags: ['CustomerInvite'],
     }),
+    getCustomerInviteDetailsNew: builder.query<
+      CustomerInviteResponse,
+      { id: string; sellerWorkspaceId: string }
+    >({
+      query: ({ id, sellerWorkspaceId }) => ({
+        url: `hub/orgs/api/customer/${id}`,
+        method: 'GET',
+        params: {
+          includeInviteDetails: true,
+          sellerWorkspaceId,
+        },
+      }),
+    }),
   }),
   overrideExisting: true,
 });
@@ -17,4 +30,5 @@ export const customerInviteApi = zonoApi.injectEndpoints({
 export const {
   useGetCustomerInviteDetailsQuery,
   useLazyGetCustomerInviteDetailsQuery,
+  useLazyGetCustomerInviteDetailsNewQuery,
 } = customerInviteApi;
