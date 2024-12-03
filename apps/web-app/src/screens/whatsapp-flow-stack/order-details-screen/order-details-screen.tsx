@@ -175,6 +175,7 @@ export const OrderDetailsScreen: React.FC = () => {
       addToCartAPI({
         sellerWorkspaceId: seller?.workspaceId,
         customerId: inviteId,
+        poFileId: orderId,
         lines: [
           {
             productVariantId: productVariantId,
