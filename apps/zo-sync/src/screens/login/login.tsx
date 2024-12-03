@@ -106,7 +106,9 @@ export const Login: React.FC = () => {
   }, [inputValue]);
 
   useEffect(() => {
-    if (response?.isSuccess) {
+    const otp = response?.isSuccess && (response?.data?.mobile?.otp || response?.data?.email?.otp);
+    if (otp) {
+      setOtp(otp.toString());
       setOtpStep(true);
       // eslint-disable-next-line no-unsafe-optional-chaining
       const sendMobileVerifyOtp = response?.data?.mobile?.otp?.toString();
@@ -219,10 +221,6 @@ export const Login: React.FC = () => {
                 onChange={handleOtpChange}
               />
               {otpError && <p className="error">{otpError}</p>}
-
-              {/* <button className='resendotp' onClick={ResendOtp} disabled={response.isLoading}>
-                {response.isLoading ? 'Resending...' : 'Resend OTP'}
-              </button> */}
 
               <button
                 onClick={handleVerifyAndLogin}
