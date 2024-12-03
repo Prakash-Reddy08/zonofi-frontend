@@ -1,5 +1,5 @@
 import { PayloadAction, createSelector, createSlice } from '@reduxjs/toolkit';
-import { isNull } from 'lodash';
+import { isEmpty, isNull } from 'lodash';
 import { RootState } from '../root';
 
 export const BUYER_TO_SELLER_FEATURE_KEY = 'buyerToSellerData';
@@ -7,11 +7,23 @@ export const BUYER_TO_SELLER_FEATURE_KEY = 'buyerToSellerData';
 export interface BuyerToSellerDataState {
   buyerSelectedIds: (string | number)[];
   hasFetchedEmptyProducts: boolean;
+  createCampaignData: {
+    title: string;
+    description: string;
+    path: string;
+    type: string;
+  };
 }
 
 export const initialBuyerToSellerState: BuyerToSellerDataState = {
   buyerSelectedIds: [],
   hasFetchedEmptyProducts: false,
+  createCampaignData: {
+    title: '',
+    description: '',
+    path: '',
+    type: '',
+  },
 };
 
 export const buyerToSellerSlice = createSlice({
@@ -38,13 +50,27 @@ export const buyerToSellerSlice = createSlice({
     updateHasFetchedEmptyProducts(state, action: PayloadAction<boolean>) {
       state.hasFetchedEmptyProducts = action.payload;
     },
+    updateCreateCampaignData(
+      state,
+      action: PayloadAction<{
+        title: string;
+        description: string;
+        path: string;
+        type: string;
+      }>
+    ) {
+      state.createCampaignData = action.payload;
+    },
   },
 });
 
 export const buyerToSellerReducer = buyerToSellerSlice.reducer;
 
-export const { updatedBuyerSelectedIds, updateHasFetchedEmptyProducts } =
-  buyerToSellerSlice.actions;
+export const {
+  updatedBuyerSelectedIds,
+  updateHasFetchedEmptyProducts,
+  updateCreateCampaignData,
+} = buyerToSellerSlice.actions;
 
 export const getBuyerToSellerSliceState = (
   rootState: RootState
@@ -58,4 +84,9 @@ export const getBuyerSelectedIds = createSelector(
 export const getHasFetchedEmptyProducts = createSelector(
   getBuyerToSellerSliceState,
   (state) => state.hasFetchedEmptyProducts
+);
+
+export const getCreateCampaignData = createSelector(
+  getBuyerToSellerSliceState,
+  (state) => state.createCampaignData
 );

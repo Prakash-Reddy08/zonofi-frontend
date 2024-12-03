@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { FlatList, View } from 'react-native';
+import { Keyboard, View } from 'react-native';
 import {
   dispatch,
   useAppSelector,
@@ -8,15 +8,14 @@ import {
   ProductVariantStateData,
 } from '@zonofi/seller-rtk-store';
 import {
-  SVGS,
   colors,
   Strings,
   globalStyles,
-  EmptyStateView,
   GradientButton,
   HeaderWithSteps,
   ProductListItem,
   BuyerToSellerStackNavProps,
+  ZONOAPPROUTES,
 } from '@zonofi/zono-app';
 import { isEmpty } from 'lodash';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
@@ -32,6 +31,27 @@ export const ReviewProductScreen: React.FC<
   const [productVariantsData, setProductVariantsData] = useState<
     ProductVariantStateData[]
   >([]);
+  const [keyboardVisible, setKeyboardVisible] = useState(false);
+
+  useEffect(() => {
+    const keyboardDidShowListener = Keyboard.addListener(
+      'keyboardDidShow',
+      () => {
+        setKeyboardVisible(true);
+      }
+    );
+    const keyboardDidHideListener = Keyboard.addListener(
+      'keyboardDidHide',
+      () => {
+        setKeyboardVisible(false);
+      }
+    );
+
+    return () => {
+      keyboardDidShowListener.remove();
+      keyboardDidHideListener.remove();
+    };
+  }, []);
 
   useEffect(() => {
     if (!isEmpty(data)) {
@@ -59,7 +79,15 @@ export const ReviewProductScreen: React.FC<
     );
   };
 
-  const onReviewProductPress = () => {};
+  const onReviewProductPress = () => {
+    //@ts-ignore
+    navigation.navigate(ZONOAPPROUTES.BUYER_TO_SELLER_STACK, {
+      screen: ZONOAPPROUTES.CREATE_CAMPAIGN__SCREEN,
+      params: {
+        isNewCampaign: false,
+      },
+    });
+  };
 
   return (
     <View
@@ -79,12 +107,11 @@ export const ReviewProductScreen: React.FC<
         keyboardShouldPersistTaps={'handled'}
         enableOnAndroid={true}
         showsVerticalScrollIndicator={false}
-        extraScrollHeight={180}
+        extraScrollHeight={keyboardVisible ? 210 : 0}
         enableAutomaticScroll={true}
       >
-        <FlatList
-          data={productVariantsData}
-          renderItem={({ item, index }) => {
+        <View style={[globalStyles.mT16, globalStyles.pB80]}>
+          {productVariantsData.map((item, index) => {
             const isSelected = allSelectedProductIds?.includes(
               Number(item?.productVariantId)
             );
@@ -98,17 +125,8 @@ export const ReviewProductScreen: React.FC<
                 onPriceChange={handlePriceChange}
               />
             );
-          }}
-          keyExtractor={(item) => item.id?.toString()}
-          contentContainerStyle={[globalStyles.pB80, globalStyles.mT14]}
-          ListEmptyComponent={() => (
-            <EmptyStateView
-              icon={<SVGS.NoProduct />}
-              headerText={Strings.NO_PRODUCT}
-            />
-          )}
-          showsVerticalScrollIndicator={false}
-        />
+          })}
+        </View>
       </KeyboardAwareScrollView>
       {allSelectedProductIds?.length > 0 && (
         <View
@@ -121,7 +139,7 @@ export const ReviewProductScreen: React.FC<
         >
           <GradientButton
             onPress={onReviewProductPress}
-            text={'Review Campiagn'}
+            text={Strings.REVIEW_CAMPAIGN}
             gradientColor={Object.values(colors.lightTheme.secondaryGradient)}
             disabled={false}
             isLoading={false}
