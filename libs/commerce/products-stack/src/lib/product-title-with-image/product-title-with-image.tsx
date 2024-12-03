@@ -1,6 +1,6 @@
 import React from 'react';
 import './product-title-with-image.scss';
-import { ProductImage, getTagItem } from '@zonofi/shared';
+import { ProductImage, TexWithTruncate, getTagItem } from '@zonofi/shared';
 import { ProductVariants, SchemeTypes } from '@zonofi/seller-rtk-store';
 import { OfferTooltip } from '@zonofi/seller-design-system';
 
@@ -20,7 +20,12 @@ export const ProductTitleWithImage: React.FC<ProductTitleWithImageProps> = ({
       <div className="product-title-with-image-info">
         <div className="product-title-with-image-title">
           <span className="product-title-with-image-sku  primary-font-regular">
-            SKU: {product?.sku}
+            <TexWithTruncate
+              title={`SKU: ${product?.sku}`}
+              truncateValue={28}
+              color="#595959"
+              fontSize={11}
+            />
           </span>
           {product?.promotions?.length !== 0 ? (
             <>
