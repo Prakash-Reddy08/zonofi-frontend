@@ -161,9 +161,10 @@ export const useGetProductsList = (props: GetProductsRequest) => {
       .map?.((pv) => {
         const { isActiveForOrderCfaIds, cfas = [] } = pv;
         const cfaId =
-          orderCfaId?.[0] ||
-          (loggedInUserType === 'cfa' ? cfas?.[0]?.cfaId : '') ||
-          undefined;
+          orderCfaId?.[0] || loggedInUserType === 'cfa'
+            ? cfas?.[0]?.cfaId
+            : undefined;
+            
         const isLocked = cfaId
           ? !isActiveForOrderCfaIds?.includes?.(cfaId)
           : false;
