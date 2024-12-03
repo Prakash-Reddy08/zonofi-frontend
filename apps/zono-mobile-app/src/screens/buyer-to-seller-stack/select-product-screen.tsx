@@ -9,12 +9,23 @@ import {
   SelectProductListComponent,
   BuyerToSellerStackNavProps,
 } from '@zonofi/zono-app';
-import { useAppSelector, getBuyerSelectedIds } from '@zonofi/seller-rtk-store';
+import {
+  useAppSelector,
+  getBuyerSelectedIds,
+  getHasFetchedEmptyProducts,
+  ProductVariantStateData,
+} from '@zonofi/seller-rtk-store';
+import { useState } from 'react';
 
 export const SelectProductScreen: React.FC<
   BuyerToSellerStackNavProps<'SelectProductScreen'>
 > = ({ navigation }) => {
   const allSelectedProductIds = useAppSelector(getBuyerSelectedIds);
+  const hasFetchedEmptyProducts = useAppSelector(getHasFetchedEmptyProducts);
+
+  const [productVariantsData, setProductVariantsData] = useState<
+    ProductVariantStateData[]
+  >([]);
 
   const handleGoBack = () => {
     if (navigation.canGoBack()) {
@@ -29,7 +40,22 @@ export const SelectProductScreen: React.FC<
     });
   };
 
-  const onAddAndReviewProductPress = () => {};
+  const onAddAndReviewProductPress = () => {
+    const records = productVariantsData.filter((product) =>
+      allSelectedProductIds.includes(Number(product.productVariantId))
+    );
+
+    if (hasFetchedEmptyProducts) {
+    } else {
+      //@ts-ignore
+      navigation.navigate(ZONOAPPROUTES.BUYER_TO_SELLER_STACK, {
+        screen: ZONOAPPROUTES.REVIEW_PRODUCT_SCREEN,
+        params: {
+          data: records,
+        },
+      });
+    }
+  };
 
   const selectedProductsLength =
     allSelectedProductIds?.length < 9
@@ -52,7 +78,10 @@ export const SelectProductScreen: React.FC<
         searchPlaceHolder={Strings.SEARCH_PRODUCTS}
         showSearchBar
       />
-      <SelectProductListComponent />
+      <SelectProductListComponent
+        productVariantsData={productVariantsData}
+        setProductVariantsData={setProductVariantsData}
+      />
       {allSelectedProductIds?.length > 0 && (
         <View
           style={[

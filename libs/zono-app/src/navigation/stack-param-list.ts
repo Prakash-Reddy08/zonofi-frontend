@@ -2,6 +2,7 @@ import { RouteProp } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import {
   FilterInputs,
+  ProductVariantStateData,
   RecentSearchTypes,
   ValidateGstInResponse,
 } from '@zonofi/seller-rtk-store';
@@ -166,7 +167,6 @@ export type BottomNavigationStackNavProps<
   navigation: NativeStackNavigationProp<BottomNavigationStackParamList, T>;
   route: RouteProp<BottomNavigationStackParamList, T>;
 };
-
 
 /**
  * TypeScript type definition for PrincipalSideBarStackParamList.
@@ -687,6 +687,9 @@ export type BuyerToSellerStackParamList = {
   SelectProductScreen: undefined;
   UploadProductScreen: undefined;
   CampaignStatusScreen: undefined;
+  ReviewProductScreen: {
+    data: ProductVariantStateData[];
+  };
 };
 
 /**

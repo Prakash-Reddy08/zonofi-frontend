@@ -9,6 +9,8 @@ import {
   getBuyerSelectedIds,
   updatedBuyerSelectedIds,
   ProductVariantStateData,
+  getHasFetchedEmptyProducts,
+  updateHasFetchedEmptyProducts,
   useLazyGetProductsByBuyerQuery,
 } from '@zonofi/seller-rtk-store';
 import { SVGS } from '../../assets';
@@ -24,14 +26,19 @@ import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import { transformNewProductVariants } from './transform-new-product-variants';
 
-export const SelectProductListComponent: React.FC = () => {
+interface SelectProductListComponentProps {
+  productVariantsData: ProductVariantStateData[];
+  setProductVariantsData: React.Dispatch<
+    React.SetStateAction<ProductVariantStateData[]>
+  >;
+}
+
+export const SelectProductListComponent: React.FC<
+  SelectProductListComponentProps
+> = ({ productVariantsData, setProductVariantsData }) => {
   const ShimmerView = createShimmerPlaceholder(LinearGradient);
 
   const [lastPageNo, setLastPageNo] = useState<number | undefined>(undefined);
-  const [hasFetchedEmptyProducts, setHasFetchedEmptyProducts] = useState(false);
-  const [productVariantsData, setProductVariantsData] = useState<
-    ProductVariantStateData[]
-  >([]);
 
   const [getProductsByBuyerApi, getProductsByBuyerApiResponse] =
     useLazyGetProductsByBuyerQuery();
@@ -43,6 +50,7 @@ export const SelectProductListComponent: React.FC = () => {
 
   const allSelectedProductIds = useAppSelector(getBuyerSelectedIds);
   const workspace = useAppSelector(getWorkspace) ?? {};
+  const hasFetchedEmptyProducts = useAppSelector(getHasFetchedEmptyProducts);
   const { principal } = workspace ?? [];
 
   // Reset pagination and selected IDs on mount/unmount
@@ -50,6 +58,7 @@ export const SelectProductListComponent: React.FC = () => {
     resetPageNo();
     return () => {
       dispatch(updatedBuyerSelectedIds(null));
+      dispatch(updateHasFetchedEmptyProducts(false));
     };
   }, []);
 
@@ -67,7 +76,7 @@ export const SelectProductListComponent: React.FC = () => {
       isEmpty(productsResponse.data?.products) &&
       pageNo === 1
     ) {
-      setHasFetchedEmptyProducts(true);
+      dispatch(updateHasFetchedEmptyProducts(true));
       getProductsByBuyerApi({
         sellerWorkspaceId: principal[0]?.principalWorkspaceId,
         customerId: principal[0]?.inviteId,
