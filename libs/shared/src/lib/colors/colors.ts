@@ -142,7 +142,7 @@ export const colors = {
   titaniumYellow: { color: '#ebf10d' },
   seaGreenCrayola: { color: '#0df1c1' },
   vividOrchid: { color: '#d20df1' },
-  vividSkyBlue: {color: '#32A7E8'},
+  vividSkyBlue: { color: '#32A7E8' },
   blue: { color: '#0d5cf1' },
   byzontine: { color: '#a72ea4' },
   uclaBlue: { color: '#5b6997' },
@@ -395,33 +395,44 @@ export const colors = {
     color: '#E8F4FA',
   },
   avatarColor1: {
-    color: '#C8FAF9'
+    color: '#C8FAF9',
   },
   avatarColor2: {
-    color: '#E8D6FE'
+    color: '#E8D6FE',
   },
   avatarColor3: {
-    color: '#FEE2BE'
+    color: '#FEE2BE',
   },
   avatarColor4: {
-    color: '#E5F9B3'
+    color: '#E5F9B3',
   },
   avatarColor5: {
-    color: '#CDFAE4'
+    color: '#CDFAE4',
   },
   avatarColor6: {
-    color: '#F9D5FE'
+    color: '#F9D5FE',
   },
   avatarColor7: {
-    color: '#BEEBFC'
+    color: '#BEEBFC',
   },
   avatarColor8: {
-    color: '#FFDAEE'
+    color: '#FFDAEE',
   },
   avatarColor9: {
-    color: '#FDF7BC'
+    color: '#FDF7BC',
   },
   avatarColor10: {
-    color: '#DDDEFF'
+    color: '#DDDEFF',
   },
+  tagColors: [
+    { background: '#DBD1F5', color: '#24118A' },
+    { background: '#EFFBDA', color: '#7AA049' },
+    { background: '#F6DDD4', color: '#A38E4E' },
+    { background: '#DEF0FC', color: '#862E29' },
+    { background: '#FDF6D6', color: '#5E9A75' },
+    { background: '#F9E9D4', color: '#8D532F' },
+    { background: '#F1D5D6', color: '#862E29' },
+    { background: '#F1EFE6', color: '#A38E4E' },
+    { background: '#DFFBEF', color: '#5E9A75' },
+  ],
 };

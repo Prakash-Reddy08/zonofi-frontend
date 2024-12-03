@@ -68,16 +68,13 @@ export const MoreOptionBottomSheetModal = forwardRef(
         name: Strings.VIEW_OFFERS_PROMOTIONS,
         icon: <SVGS.OfferLight />,
         onPress: () => {
-          onBackDropClick();
-          navigation.navigate(
-            ZONOAPPROUTES.ZONO_DISTRIBUTOR_BOTTOM_NAVIGATION_STACK,
-            {
-              screen: ZONOAPPROUTES.OFFERS_SCREEN,
-              params: {
-                isPending: true,
-              },
-            }
-          );
+          onBackDropClick?.();
+          navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK, {
+            screen: ZONOAPPROUTES.OFFERS_SCREEN,
+            params: {
+              isPending: true,
+            },
+          });
         },
       },
       {
@@ -85,13 +82,10 @@ export const MoreOptionBottomSheetModal = forwardRef(
         name: Strings.PLACE_ORDER,
         icon: <SVGS.PlaceOrderLight />,
         onPress: () => {
-          onBackDropClick();
-          navigation.navigate(
-            ZONOAPPROUTES.ZONO_DISTRIBUTOR_BOTTOM_NAVIGATION_STACK,
-            {
-              screen: ZONOAPPROUTES.ZONO_DISTRIBUTOR_PRINCIPAL_SELECTION_SCREEN,
-            }
-          );
+          onBackDropClick?.();
+          navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK, {
+            screen: ZONOAPPROUTES.PRINCIPAL_SELECTION_SCREEN,
+          });
         },
       },
     ];

@@ -25,6 +25,12 @@ module.exports = composePlugins(
       'victory-native': 'victory',
     };
 
+    config.watchOptions = {
+      aggregateTimeout: 300,
+      poll: 1000,
+      ignored: /node_modules/,
+    };
+
     config.plugins.push(
       new webpack.DefinePlugin({
         __DEV__: process.env.NODE_ENV !== 'production',
@@ -61,7 +67,6 @@ module.exports = composePlugins(
             !/\/react-native-keyboard-aware-scroll-view\//.test(content) &&
             !/\/react-native-animatable\//.test(content) &&
             !/\/react-native-vector-icons\//.test(content) &&
-            !/\/react-native-parallax-header\//.test(content) &&
             !/\/react-native-floating-action\//.test(content) &&
             !/\/react-native-parsed-text\//.test(content) &&
             !/\/react-native-blob-util\//.test(content) &&

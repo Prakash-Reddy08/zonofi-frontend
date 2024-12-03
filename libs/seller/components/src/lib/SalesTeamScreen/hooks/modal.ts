@@ -25,7 +25,6 @@ export interface UseActivityTabState {
     name: string;
     latLng: { lat: number; lng: number };
   };
-  scrollViewDate: string[];
   setUpdatedLatLng: React.Dispatch<
     React.SetStateAction<{
       id: string;
@@ -43,7 +42,6 @@ export interface UseActivityTabState {
   decrementDate: () => void;
   updateLoaction: (visitId: string) => void;
   setDateSelectionRange: (val: { startDate: Date; endDate: Date }) => void;
-  setScrollViewDate: React.Dispatch<React.SetStateAction<string[]>>;
 }
 interface GeoAddressOption {
   id: string;

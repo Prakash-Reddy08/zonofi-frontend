@@ -206,8 +206,7 @@ export const CreateFolderModal = (props: ICreateFolderModalProps) => {
             width: '100%',
           }}
         >
-          {' '}
-          Pick a folder icon colour of your choice{' '}
+          Pick a folder icon colour of your choice
         </div>
         <div
           style={{
@@ -220,8 +219,7 @@ export const CreateFolderModal = (props: ICreateFolderModalProps) => {
           {colors?.map((clor, index) => {
             return (
               <>
-                {clor === folderColor ||
-                index === subfolderColorVariationIndex ? (
+                {clor === folderColor || index === subfolderColorVariationIndex ? (
                   <View style={{ position: 'relative' }}>
                     <Icon
                       type="octicon"
@@ -246,15 +244,13 @@ export const CreateFolderModal = (props: ICreateFolderModalProps) => {
                   }}
                   style={{
                     width: 32,
-                    height: 29,
+                    height: 32,
                     marginRight: 12,
                     backgroundColor: clor,
                     borderRadius: '50%',
                     cursor: 'pointer',
-
                     display: 'inline-block',
-                    ...(clor === folderColor ||
-                    index === subfolderColorVariationIndex
+                    ...(clor === folderColor || index === subfolderColorVariationIndex
                       ? selectedColorBorderStyle
                       : {}),
                   }}
@@ -264,7 +260,7 @@ export const CreateFolderModal = (props: ICreateFolderModalProps) => {
           })}
         </div>
       </div>
-    );
+    );    
   };
 
   const createButton = () => {

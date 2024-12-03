@@ -327,6 +327,8 @@ const Customers: React.FC = () => {
         return 'P';
       } else if (x.value === 'Accepted') {
         return 'A';
+      } else if (x.value === 'New Entry') {
+        return 'M';
       }
       return '';
     });

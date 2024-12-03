@@ -16,7 +16,7 @@ import {
 } from '@zonofi/zono-app';
 import Icon from 'react-native-easy-icon';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import { CustomerStackNavProps } from '../../../navigation';
+import { CustomerStackNavProps } from '@zonofi/zono-app';
 
 const SLIDER_MARGIN = 25;
 const SLIDER_HEIGHT = 36;

@@ -9,11 +9,11 @@ import {
   updateSearchKey,
 } from '@zonofi/seller-rtk-store';
 import { Strings } from '../constants';
-import { DateRange } from '../types';
+import { DateRangeInString } from '../types';
 import { InvoiceSearchView } from './invoice-search-view';
 
 interface InvoiceSearchModalProps {
-  dateRange: DateRange;
+  dateRange: DateRangeInString;
 }
 
 export const InvoiceSearchModal = forwardRef(

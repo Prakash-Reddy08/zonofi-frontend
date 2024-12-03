@@ -1,0 +1,155 @@
+import React from 'react';
+import { View, StatusBar, ScrollView, RefreshControl } from 'react-native';
+import {
+  ConfigModule,
+  getWorkspaceId,
+  useAppSelector,
+  useGetLoggedInUserType,
+  useLazyGetConfigDetailsQuery,
+} from '@zonofi/seller-rtk-store';
+import {
+  colors,
+  TopHeader,
+  globalStyles,
+  ZONOAPPROUTES,
+  HomeModalGroup,
+  DateRangeInDate,
+  useGetHeaderText,
+  HomeModalGroupRef,
+  DateRangeInString,
+  useBackPressExitApp,
+  DistributorAction,
+} from '@zonofi/zono-app';
+import moment from 'moment';
+import { SalesHome } from './sales-home';
+import { SellerHome } from './seller-home';
+import { DistributorHome } from './distributor-home';
+import { DrawerActions } from '@react-navigation/native';
+import { registerTranslation, en } from 'react-native-paper-dates';
+import { BottomNavigationStackNavProps } from '../../../navigation';
+
+const INITIAL_DATERANGE: DateRangeInDate = {
+  startDate: moment().subtract(7, 'days').toDate(),
+  endDate: moment().endOf('day').toDate(),
+};
+
+export const HomeScreen: React.FC<
+  BottomNavigationStackNavProps<'HomeScreen'>
+> = ({ navigation, route }) => {
+  registerTranslation('en', en);
+  const { bottomInsets = 0 } = route?.params || {};
+  const ref = React.useRef<HomeModalGroupRef>(null);
+  const loggedInUserType = useGetLoggedInUserType();
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const [fetchConfigDetails] = useLazyGetConfigDetailsQuery();
+  const isBuyer = loggedInUserType === 'distributor';
+  const { headerText, subHeaderText } = useGetHeaderText();
+  const [refreshing, setRefreshing] = React.useState(false);
+  const [dateRange, setDateRange] =
+    React.useState<DateRangeInDate>(INITIAL_DATERANGE);
+  useBackPressExitApp();
+  const onOpenMenuDrawer = () => {
+    navigation?.dispatch(DrawerActions?.toggleDrawer());
+  };
+
+  const onNavigateToFeeds = () => {
+    // @ts-ignore
+    navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+      screen: ZONOAPPROUTES.FEEDS_SCREEN,
+    });
+  };
+
+  const onRefresh = React.useCallback(() => {
+    setRefreshing(true);
+    setTimeout(() => {
+      setRefreshing(false);
+    }, 2000);
+  }, []);
+
+  const onOpenDatePicker = React.useCallback(() => {
+    ref.current?.showDatePickerModal(true);
+  }, []);
+
+  const openClockInModal = () => ref.current?.showClockinModal();
+
+  React.useEffect(() => {
+    fetchConfigDetails({
+      workspaceId,
+      module: ConfigModule.CATALOGUE,
+      rollback: false,
+    });
+  }, []);
+
+  const onBeSellerPress = () => {
+    //@ts-ignore
+    navigation.navigate(ZONOAPPROUTES.BUYER_TO_SELLER_STACK, {
+      screen: ZONOAPPROUTES.BEGIN_CAMPAIGN__SCREEN,
+    });
+  };
+
+  return (
+    <View
+      style={[
+        globalStyles.flex1,
+        { backgroundColor: colors['lightTheme'].homeScreen.backgroundColor },
+      ]}
+    >
+      <StatusBar backgroundColor={colors['lightTheme'].homeScreen.header} />
+      <TopHeader
+        headerText={headerText}
+        subHeaderText={subHeaderText}
+        onOpenMenuDrawer={onOpenMenuDrawer}
+        onNavigateToFeeds={onNavigateToFeeds}
+        onCalendarClick={!isBuyer && onOpenDatePicker}
+        // extraAction={isBuyer && <DistributorAction onPress={onBeSellerPress} />}
+      />
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        style={[
+          globalStyles.flex1,
+          globalStyles.pV16,
+          globalStyles.gap16,
+          { backgroundColor: colors['lightTheme'].homeScreen.backgroundColor },
+        ]}
+        contentContainerStyle={[globalStyles.gap16]}
+        keyboardDismissMode="on-drag"
+        keyboardShouldPersistTaps="handled"
+        contentInsetAdjustmentBehavior="always"
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+        }
+      >
+        <HomeScreenContents
+          dateRange={{
+            startDate: moment(dateRange.startDate).toString(),
+            endDate: moment(dateRange.endDate).toString(),
+          }}
+          isRefetch={refreshing}
+          openClockInModal={openClockInModal}
+        />
+        <View
+          style={{ marginBottom: bottomInsets === 0 ? 80 : bottomInsets }}
+        />
+        <HomeModalGroup
+          ref={ref}
+          dateRange={dateRange}
+          setDateRange={setDateRange}
+        />
+      </ScrollView>
+    </View>
+  );
+};
+
+interface HomeScreenContentsProps {
+  dateRange: DateRangeInString;
+  isRefetch: boolean;
+  openClockInModal: () => void;
+}
+
+const HomeScreenContents: React.FC<HomeScreenContentsProps> = (props) => {
+  const loggedInUserType = useGetLoggedInUserType();
+
+  if (loggedInUserType === 'distributor') return <DistributorHome />;
+  if (loggedInUserType === 'sales') return <SalesHome {...props} />;
+  return <SellerHome {...props} />;
+};

@@ -1,4 +1,4 @@
-import { LoadingSpinner, ThemeContext } from '@zonofi/shared';
+import { LoadingSpinner, ThemeContext, WarningModal } from '@zonofi/shared';
 import React, {
   KeyboardEvent,
   useEffect,
@@ -20,6 +20,7 @@ import {
   useGetCfaProductsListMutation,
   useGetProductsListMutation,
   useGetLoggedInUserType,
+  useCancelOrderMutation,
 } from '@zonofi/seller-rtk-store';
 import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 import { OrderRawData } from './order-raw-data';
@@ -56,7 +57,12 @@ interface OrderDetailsProps {
   setSelectedPoLineId: (val: string) => void;
   isZoAIScreen?: boolean;
   onOrderAccept?: (id: string) => void;
+  getOrder: () => Promise<void>;
   editOrderInParentDrawer: (data: UpdateOrderRequest) => void;
+}
+interface warningModal {
+  warningMsg: any;
+  action: () => void;
 }
 
 export const OrderDetails: React.FC<OrderDetailsProps> = ({
@@ -86,6 +92,7 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
   isZoAIScreen,
   onOrderAccept,
   editOrderInParentDrawer,
+  getOrder,
 }) => {
   const { theme } = React.useContext(ThemeContext);
   const loggedInUser = useGetLoggedInUserType();
@@ -101,6 +108,13 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
   const [activeInputType, setActiveInputType] = useState<'price' | 'quantity'>(
     'price'
   );
+  const [cancelOrder, cancelOrderResponse] = useCancelOrderMutation();
+  const [openWarningModal, setOpenWarningModal] = useState(false);
+  const [warningModal, setWarningModal] = useState<warningModal>({
+    warningMsg: '',
+    action: () => {},
+  });
+
   const [deletedRowInput, setDeletedRowInput] = useState(-1);
 
   const columnConfigOrder = useAppSelector(
@@ -142,6 +156,61 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
       }
     }
   };
+
+  const onCancelOrder = () => {
+    let orderIdToCancel = Number(orderId);
+    if (isPO) {
+      let tempId = data?.lines?.find((x) => x.orderId)?.orderId;
+      if (tempId) {
+        orderIdToCancel = tempId;
+      }
+    }
+    cancelOrder({
+      workspaceId: workspaceId,
+      sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
+      orderId: orderIdToCancel,
+      customerId: customerId,
+    });
+  };
+
+  useEffect(() => {
+    if (cancelOrderResponse?.isSuccess && cancelOrderResponse?.data) {
+      getOrder();
+    }
+  }, [cancelOrderResponse]);
+
+  const onCancel = () => {
+    setOpenWarningModal(true);
+    setWarningModal({
+      warningMsg: 'Are you sure, you want to Cancel Order?',
+      action: () => {
+        onCancelOrder();
+      },
+    });
+  };
+
+  // const getActiveModal = () => {
+  //   if (activeModalType === 'cancelOrder') {
+  //     return renderWarningModal({
+  //       type: 'warning',
+  //       title: 'Warning',
+  //       description: 'Are you sure, you want to Cancel Order?',
+  //       singleBtn: false,
+  //       btnLeftText: 'No',
+  //       btnLeftOnClick: () => {
+  //         setShowWarningModal(false);
+  //       },
+  //       btnRightText: 'Yes',
+  //       btnRightOnClick: () => {
+  //         onCancelOrder();
+  //         setShowWarningModal(false);
+  //       },
+  //     });
+  //   } else {
+  //     return <></>;
+  //   }
+
+  // };
 
   const handleKeyPress = (
     itemIndex: number,
@@ -314,7 +383,25 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
     'sales_order_write',
   ]);
 
-  const shouldApproveBeRendered = useMemo(() => {
+  const showCancelOrderBtn = useMemo(() => {
+    if (loggedInUser === 'distributor') {
+      if (
+        data?.userType !== 'C' &&
+        data?.status?.toLowerCase()?.includes('submitted')
+      ) {
+        return true;
+      }
+    } else if (
+      data?.status?.toLowerCase()?.includes('submitted') ||
+      data?.status?.toLowerCase()?.includes('approved')
+    ) {
+      return true;
+    }
+
+    return false;
+  }, [loggedInUser, data?.status, data?.userType]);
+
+  const showApproveOrderBtn = useMemo(() => {
     if (
       !['distributor', 'sales'].includes(loggedInUser) &&
       ['Submitted', 'AddingItems'].includes(data?.status)
@@ -325,8 +412,8 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
   }, [loggedInUser, data?.status, isCFAPermittedToCreateOrder, editLineId]);
 
   const showNotify = useMemo(() => {
-    return shouldApproveBeRendered && ['AddingItems'].includes(data?.status);
-  }, [shouldApproveBeRendered, data?.status]);
+    return showApproveOrderBtn && ['AddingItems'].includes(data?.status);
+  }, [showApproveOrderBtn, data?.status]);
 
   useEffect(() => {
     if (deletedRowInput !== -1) {
@@ -469,15 +556,34 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
         </div>
         {tabData[selectedTab]}
       </section>
-      {shouldApproveBeRendered && (
+      <WarningModal
+        open={openWarningModal}
+        onClose={() => setOpenWarningModal(false)}
+        heading={'Warning'}
+        content={warningModal.warningMsg}
+        cancelButton={{
+          text: 'No',
+          onPress: () => setOpenWarningModal(false),
+        }}
+        primaryButton={{
+          text: 'Yes',
+          onPress: () => {
+            warningModal?.action();
+            setOpenWarningModal(false);
+          },
+        }}
+      />
+      {(showCancelOrderBtn || showApproveOrderBtn) && (
         <ApproveFooter
           orderSummaryDetails={{
             netOrderValue: data?.totalWithTax,
             schemeSavings: data?.discount,
+            status: data?.status,
           }}
           skuCount={Number(data?.skuCount || 0)}
           customerId={customerId}
           orderId={orderId}
+          poFileId={data?.poFileId}
           onClose={onCloseActionDrawer}
           notifyToBuyerFlag={notifyToBuyerFlag}
           highlightBtn={highlightBtn}
@@ -485,9 +591,12 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
           showNotify={showNotify}
           onSave={onSave}
           lineData={data}
+          onCancel={onCancel}
           isZoAIScreen={isZoAIScreen}
           onOrderAccept={onOrderAccept}
           editOrderInParentDrawer={editOrderInParentDrawer}
+          showCancelOrderBtn={showCancelOrderBtn}
+          showApproveOrderBtn={showApproveOrderBtn}
         />
       )}
     </>

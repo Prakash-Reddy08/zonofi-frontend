@@ -118,21 +118,26 @@ export const ReportList: React.FC<ReportListProps> = ({
         typeof item?.companyName === 'string' ||
         typeof item?.customername === 'string' ||
         typeof item?.customerName === 'string' ? (
-          <TexWithTruncate
-            title={
-              item?.customerfirmname ||
-              item?.companyName ||
-              item?.customername ||
-              item?.customerName
-            }
-            color={colors.vividSkyBlue.color}
-            textWithHyperLink={!item?.isFooter && true}
-            onClickAction={() => {
-              setSelectedId &&
-                setSelectedId(item?.customerId || item?.inviteid);
-            }}
-            truncateValue={20}
-          />
+          <div>
+            <TexWithTruncate
+              title={
+                item?.customerfirmname ||
+                item?.companyName ||
+                item?.customername ||
+                item?.customerName
+              }
+              color={colors.vividSkyBlue.color}
+              textWithHyperLink={!item?.isFooter && true}
+              onClickAction={() => {
+                setSelectedId &&
+                  setSelectedId(item?.customerId || item?.inviteid);
+              }}
+              truncateValue={20}
+            />
+            <p style={{ margin: 0, fontFamily: 'Segoe-UI' }}>
+              {item?.customerName || item?.customername}
+            </p>
+          </div>
         ) : (
           item?.customerfirmname ||
           item?.companyName ||
@@ -215,7 +220,7 @@ export const ReportList: React.FC<ReportListProps> = ({
             onClickAction={() => {
               index - 1 !== reportsData.length &&
                 navigate(
-                  `${PRINCIPAL_COMMERCE_APP_ROUTES.SALES_TEAM_ACTIVITY_MEMBER_DETAILS}?id=${item.salesTeamMemberId}&name=${item.salesPersonsName}`
+                  `${ALL_ROUTES.SALES_TEAM_ACTIVITY_MEMBER_DETAILS.path}?id=${item.salesTeamMemberId}&name=${item.salesPersonsName}`
                 );
 
               // fetchTeamMember && fetchTeamMember(item?.salesTeamMemberId ?? '');
@@ -226,28 +231,29 @@ export const ReportList: React.FC<ReportListProps> = ({
           item?.salesPersonsName ?? '-'
         ),
       customers:
-        reportType === ReportType.SALES_LEADERBOARD_REPORT
-          ? // <TexWithTruncate
-            //   textWithHyperLink={!item?.isFooter && true}
-            //   onClickAction={() => {
-            //     index - 1 !== reportsData.length &&
-            //       navigate(
-            //         `${PRINCIPAL_COMMERCE_APP_ROUTES?.CUSTOMER_PERFORMACE_REPORTS}?salesTeamMemberId=${item?.salesTeamMemberId}`
-            //       );
-            //     dispatch(
-            //       updateAppliedFiltersByScreenAndValue({
-            //         screen: SiftScreenEnum?.CUSTOMER_PERFORMANCE_REPORTS,
-            //         value: { salesTeamMemberId: [item?.salesTeamMemberId] },
-            //       })
-            //     );
-            //   }}
-            //   title={item?.customers ?? '0'}
-            //   truncateValue={20}
-            // />
-            item?.customers
-          : item?.totalInvoices ?? '-',
-      checkIns:
         reportType === ReportType.SALES_LEADERBOARD_REPORT && false ? (
+          <TexWithTruncate
+            textWithHyperLink={!item?.isFooter && true}
+            onClickAction={() => {
+              index - 1 !== reportsData.length &&
+                navigate(
+                  `${PRINCIPAL_COMMERCE_APP_ROUTES?.CUSTOMER_PERFORMACE_REPORTS}?salesTeamMemberId=${item?.salesTeamMemberId}`
+                );
+              dispatch(
+                updateAppliedFiltersByScreenAndValue({
+                  screen: SiftScreenEnum?.CUSTOMER_PERFORMANCE_REPORTS,
+                  value: { salesTeamMemberId: [item?.salesTeamMemberId] },
+                })
+              );
+            }}
+            title={item?.customers ?? '0'}
+            truncateValue={20}
+          />
+        ) : (
+          item?.customers ?? '-'
+        ),
+      checkIns:
+        reportType === ReportType.SALES_LEADERBOARD_REPORT ? (
           <TexWithTruncate
             textWithHyperLink={!item?.isFooter && true}
             onClickAction={() => {
@@ -340,6 +346,8 @@ export const ReportList: React.FC<ReportListProps> = ({
         [
           ReportType.CUSTOMER_PERFORMANCE_REPORT,
           ReportType.PRODUCT_PERFORMANCE_REPORT,
+          ReportType.SALES_TEAM_CHECKINS_REPORT,
+          ReportType.SALES_LEADERBOARD_REPORT,
         ].includes(reportType) ? (
           <TexWithTruncate
             textWithHyperLink={!item?.isFooter && true}
@@ -378,13 +386,25 @@ export const ReportList: React.FC<ReportListProps> = ({
                 navigate(
                   `${
                     PRINCIPAL_COMMERCE_APP_ROUTES?.ORDER_REPORTS
-                  }?salesTeamMemberIds=${item?.salesTeamMemberId || item?.id}`
+                  }?salesmenIds=${item?.salesTeamMemberId || item?.id}`
                 );
                 dispatch(
                   updateAppliedFiltersByScreenAndValue({
                     screen: SiftScreenEnum?.ORDER_DETAILS_REPORT,
                     value: {
-                      salesTeamMemberIds: [item?.salesTeamMemberId || item?.id],
+                      salesmenIds: [item?.salesTeamMemberId || item?.id],
+                    },
+                  })
+                );
+              } else if (reportType === ReportType.SALES_TEAM_CHECKINS_REPORT) {
+                navigate(
+                  `${PRINCIPAL_COMMERCE_APP_ROUTES?.ORDER_REPORTS}?checkinIds=${item?.checkinIds}`
+                );
+                dispatch(
+                  updateAppliedFiltersByScreenAndValue({
+                    screen: SiftScreenEnum?.ORDER_DETAILS_REPORT,
+                    value: {
+                      checkinIds: [item?.checkinIds],
                     },
                   })
                 );
@@ -403,12 +423,12 @@ export const ReportList: React.FC<ReportListProps> = ({
             onClickAction={() => {
               index - 1 !== reportsData.length &&
                 navigate(
-                  `${PRINCIPAL_COMMERCE_APP_ROUTES?.INVOICE_REPORTS}?customerId=${item?.customerId}`
+                  `${PRINCIPAL_COMMERCE_APP_ROUTES?.INVOICE_REPORTS}?customer=${item?.customerId}`
                 );
               dispatch(
                 updateAppliedFiltersByScreenAndValue({
                   screen: SiftScreenEnum?.INVOICE_REPORTS,
-                  value: { customerId: [item?.customerId] },
+                  value: { customer: [item?.customerId] },
                 })
               );
             }}
@@ -430,13 +450,13 @@ export const ReportList: React.FC<ReportListProps> = ({
             onClickAction={() => {
               index - 1 !== reportsData.length &&
                 navigate(
-                  `${PRINCIPAL_COMMERCE_APP_ROUTES?.INVOICE_REPORTS}?customerId=${item?.customerId}&invoiceStatus=P&invoiceStatus=PP`
+                  `${PRINCIPAL_COMMERCE_APP_ROUTES?.INVOICE_REPORTS}?customer=${item?.customerId}&invoiceStatus=P&invoiceStatus=PP`
                 );
               dispatch(
                 updateAppliedFiltersByScreenAndValue({
                   screen: SiftScreenEnum?.INVOICE_REPORTS,
                   value: {
-                    customerId: [item?.customerId],
+                    customer: [item?.customerId],
                     invoiceStatus: ['P', 'PP'],
                   },
                 })

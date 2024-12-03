@@ -8,7 +8,7 @@ import {
   CheckinSearchModal,
   colors,
   CustomerCheckinCard,
-  DateRange,
+  DateRangeInString,
   EmptyStateView,
   globalStyles,
   Strings,
@@ -20,7 +20,7 @@ import moment from 'moment';
 import React from 'react';
 import { RefreshControl, Text, TouchableOpacity, View } from 'react-native';
 import { DatePickerModal } from 'react-native-paper-dates';
-import { QuickLinksStackNavProps } from '../../navigation';
+import { QuickLinksStackNavProps } from '@zonofi/zono-app';
 import Icon from 'react-native-easy-icon';
 
 export const CustomerCheckinListScreen: React.FC<
@@ -28,7 +28,7 @@ export const CustomerCheckinListScreen: React.FC<
 > = ({ navigation }) => {
   // state variable
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
-  const [dateRange, setDateRange] = React.useState<DateRange>({
+  const [dateRange, setDateRange] = React.useState<DateRangeInString>({
     startDate: moment().subtract(7, 'days').toString(),
     endDate: moment().endOf('day').toString(),
   });

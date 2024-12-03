@@ -1,0 +1,164 @@
+import {
+  dispatch,
+  EpochScreenType,
+  getWorkspace,
+  updateEpochTimeWithScreen,
+  useAppSelector,
+  getEpochRangeWithScreen,
+  useLazyGetCampaignDetailsQuery,
+  CampaignActionType,
+  useCreateCampaignMutation,
+  getWorkspaceId,
+  usePublishCampaignMutation,
+  clearAppliedFilter,
+  updateCalendarInputItem,
+} from '@zonofi/seller-rtk-store';
+import { SHARED_SVGS } from '@zonofi/shared';
+import _ from 'lodash';
+import React, { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+
+export const useCampaignDetail = ({
+  removalSuccess,
+}: {
+  removalSuccess: boolean;
+}) => {
+  const workspace = useAppSelector(getWorkspace);
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const [params] = useSearchParams();
+  const [popup, setPopup] = useState(false);
+  const { startDate, endDate } = useAppSelector(
+    getEpochRangeWithScreen(EpochScreenType.CAMPAIGN_DETAIL)
+  );
+  const [getCampaign, getCampaignDetailsResponse] =
+    useLazyGetCampaignDetailsQuery();
+  const [openCampaignDrawer, setOpenCampaignDrawer] = useState<boolean>(false);
+  const [actionType, setActionType] = useState<CampaignActionType>(
+    CampaignActionType.CREATE_CAMPAIGN
+  );
+  const [isDetailsUpdated, setIsDetailsUpdated] = useState(false);
+  const [selectedTab, setSelectedTab] = useState('Customers');
+  const [recentAddedCustomerIds, setRecentAddedCustomerIds] = useState<
+    string[]
+  >([]);
+  const [recentAddedProductIds, setRecentAddedProductIds] = useState<string[]>(
+    []
+  );
+  const [successModal, setSuccessModal] = useState(false);
+  const [selectedVarient, setSelectedVarient] = useState('');
+  const [warningModal, setWarningModal] = useState({
+    open: false,
+    heading: '',
+    description: '',
+    onClick: () => {},
+  });
+  const [publishCampaign, publishCampaignResponse] =
+    usePublishCampaignMutation();
+
+  const tabs = [
+    {
+      tabName: 'Customers',
+      tabIcon: SHARED_SVGS.CustomersIcon,
+    },
+    {
+      tabName: 'Products',
+      tabIcon: SHARED_SVGS.ProductIcon,
+    },
+  ];
+
+  const setDateSelectionRange = (val: { startDate: Date; endDate: Date }) => {
+    dispatch(
+      updateEpochTimeWithScreen({
+        startDate: val?.startDate,
+        endDate: val?.endDate,
+        screen: EpochScreenType.CAMPAIGN_DETAIL,
+      })
+    );
+  };
+
+  const getCampaignDetails = () => {
+    getCampaign({
+      workspaceId,
+      campaignId: params?.get('id') || '',
+      sellerWorkspaceId: workspace.id,
+    });
+  };
+
+  useEffect(() => {
+    if (publishCampaignResponse?.isSuccess) {
+      if (selectedVarient === 'customer') {
+        setRecentAddedCustomerIds([]);
+      } else if (selectedVarient === 'product') {
+        setRecentAddedProductIds([]);
+      } else if (selectedVarient === 'details') {
+        setIsDetailsUpdated(false);
+      }
+      setSuccessModal(true);
+      getCampaignDetails();
+    }
+  }, [publishCampaignResponse, removalSuccess]);
+
+  useEffect(() => {
+    getCampaignDetails();
+    dispatch(clearAppliedFilter());
+    dispatch(
+      updateCalendarInputItem({
+        value: '',
+        key: '',
+      })
+    );
+  }, []);
+
+  const campaignId = params?.get('id') || '';
+
+  const onClickPublish = async (
+    sendAll: boolean,
+    customerIds?: string[],
+    varient?: string
+  ) => {
+    publishCampaign({
+      workspaceId,
+      sellerWorkspaceId: workspaceId,
+      body: {
+        campaignId,
+        ...(customerIds && !_.isEmpty(customerIds) ? { customerIds } : {}),
+        ...(sendAll ? { sendAll: true } : {}),
+      },
+    });
+    varient && setSelectedVarient(varient);
+  };
+
+  const campaignDetails = {
+    isLoading: getCampaignDetailsResponse?.isLoading,
+    data: getCampaignDetailsResponse?.data?.data,
+  };
+
+  return {
+    popup,
+    startDate,
+    endDate,
+    campaginDetails: campaignDetails,
+    setPopup,
+    setDateSelectionRange,
+    openCampaignDrawer,
+    setOpenCampaignDrawer,
+    actionType,
+    setActionType,
+    selectedTab,
+    setSelectedTab,
+    tabs,
+    recentAddedCustomerIds,
+    setRecentAddedCustomerIds,
+    recentAddedProductIds,
+    setRecentAddedProductIds,
+    onClickPublish,
+    successModal,
+    setSuccessModal,
+    warningModal,
+    setWarningModal,
+    campaignId,
+    getCampaignDetails,
+    setIsDetailsUpdated,
+    isDetailsUpdated,
+  };
+};

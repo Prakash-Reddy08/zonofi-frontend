@@ -40,6 +40,7 @@ import Popup from 'reactjs-popup';
 import { Hoverable } from 'react-native-web-hover';
 import Icon from 'react-native-easy-icon';
 import { getFormattedAmount, titleTruncate } from '@zonofi/common';
+import { ProductTitleWithImage } from '../product-title-with-image/product-title-with-image';
 
 export interface ProductsListProps {
   data: ProductVariants[];
@@ -467,6 +468,67 @@ export const ProductsList: React.FC<ProductsListProps> = ({
       }
       return {
         id: product.id,
+        productWithImage: categoryEdit ? (
+          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+            <TouchableOpacity
+              onPress={() => {
+                if (
+                  categoryActionType === 'remove' &&
+                  product?.categories?.length === 0
+                ) {
+                  return;
+                }
+
+                if (selectedIds?.includes(product?.productVariantId)) {
+                  setSelectedIds(
+                    selectedIds.filter((x) => x !== product?.productVariantId)
+                  );
+                  setSelectedRows(
+                    selectedRows.filter(
+                      (x) => x?.id !== product?.productVariantId
+                    )
+                  );
+                } else {
+                  setSelectedIds([...selectedIds, product?.productVariantId]);
+                  setSelectedRows([...selectedRows, product]);
+                }
+              }}
+              disabled={
+                categoryActionType === 'remove' &&
+                product?.categories?.length === 0
+              }
+              style={{
+                paddingRight: 20,
+                paddingLeft: 5,
+              }}
+            >
+              <Image
+                source={{
+                  uri:
+                    categoryActionType === 'remove' &&
+                    product?.categories?.length === 0
+                      ? SVGS.CheckBoxGrey
+                      : selectedIds?.includes(product?.productVariantId)
+                      ? SVGS.Checked
+                      : SVGS.DefaultCheck,
+                }}
+                style={{
+                  height: 15,
+                  width: 15,
+                }}
+              />
+            </TouchableOpacity>
+            <ProductTitleWithImage
+              product={product}
+              onClick={() => onOpenDrawer(Number(product?.id))}
+            />
+          </View>
+        ) : (
+          <ProductTitleWithImage
+            product={product}
+            onClick={() => onOpenDrawer(Number(product?.id))}
+          />
+        ),
         skuCode: categoryEdit
           ? {
               title: product.sku,
@@ -794,7 +856,31 @@ export const ProductsList: React.FC<ProductsListProps> = ({
             )}
           </View>
         ),
-        ptr: getFormattedAmount((product.PTR ?? 0) / 100),
+        ptr: (
+          // getFormattedAmount((product.PTR ?? 0) / 100),
+          <View style={styles.ptsWrapper}>
+            {!_.isNaN(disc) && discType !== 'buy_x_get_y_free' ? (
+              <>
+                <Text>
+                  {getFormattedAmount(Number(discountedPrice?.toFixed(2)) ?? 0)}
+                </Text>
+                <Text
+                  style={[
+                    styles.strikedText,
+                    {
+                      // color: 'rgba(128,128,128,0.7)'
+                      color: theme.details.subheader,
+                    },
+                  ]}
+                >
+                  {getFormattedAmount((product.price ?? 0) / 100)}
+                </Text>
+              </>
+            ) : (
+              <Text>{getFormattedAmount((product.price ?? 0) / 100)}</Text>
+            )}
+          </View>
+        ),
         currentStock: product.stock ?? '-',
         cfaInventory: '-',
         margin: product?.margin ? (

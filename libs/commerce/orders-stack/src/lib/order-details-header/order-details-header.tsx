@@ -33,7 +33,6 @@ import {
   OrderStatusEnum,
   updateSearchKey,
   useGetLoggedInUserType,
-
 } from '@zonofi/seller-rtk-store';
 import { Hoverable } from 'react-native-web-hover';
 import { ConfirmOrderButton } from '../confirm-order-button/confirm-order-button';
@@ -54,7 +53,8 @@ export interface OrderDetailsHeaderProps {
   goBack: () => void;
   status?: string;
   onSubmit?: () => void;
-  onDownload?: (type: string) => void;
+  onCancel?: () => void;
+  onDownload?: (type: string,downloadtype:string) => void;
   onPoFileDownload?: () => void;
   isDownloading?: boolean;
   invoices?: { id: string; invoiceNumber: string }[];
@@ -72,6 +72,7 @@ export interface OrderDetailsHeaderProps {
   multiMappingAvailable?: boolean;
   showOrderLogs?: boolean;
   showAcknowledgeBtn?: boolean;
+  showCancelOrderBtn?: boolean;
   showNotifyBtn?: boolean;
   enableNotifyButton?: boolean;
   onConfirmOrder?: (coNo: string) => any;
@@ -97,6 +98,7 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
   goBack,
   status,
   onSubmit,
+  onCancel,
   isDownloading = false,
   onDownload,
   onPoFileDownload,
@@ -115,6 +117,7 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
   multiMappingAvailable,
   showOrderLogs = true,
   showAcknowledgeBtn = false,
+  showCancelOrderBtn = false,
   showNotifyBtn,
   onConfirmOrder = () => {},
   unconfirmedLines,
@@ -568,6 +571,25 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
                 onClick={() => openAuditLogs && openAuditLogs(true)}
               />
             )}
+            {showCancelOrderBtn && (
+              <TouchableOpacity
+                style={[...styles.cancelButton]}
+                onPress={() => {
+                  onCancel && onCancel();
+                }}
+              >
+                <Text
+                  style={{
+                    ...theme.fontConfig.semiBold,
+                    fontSize: 16,
+                    color: '#fff',
+                  }}
+                >
+                  {'Cancel Order'}
+                </Text>
+              </TouchableOpacity>
+            )}
+
             {showAcknowledgeBtn && (
               <TouchableOpacity
                 style={{
@@ -612,6 +634,7 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
                 />
               </TouchableOpacity>
             )}
+
             {(loggedInUserType === 'cfa' ||
               loggedInUserType === 'principal' ||
               loggedInUserType === 'sales') &&
@@ -667,7 +690,7 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
             <TouchableOpacity disabled={isDownloading}>
               <OrderDownloadButton
                 invoices={invoices}
-                onSubmit={(type: string) => onDownload && onDownload(type)}
+                onSubmit={(type: string,downloadtype:string) => onDownload && onDownload(type,downloadtype)}
                 id={0}
               />
             </TouchableOpacity>
@@ -791,6 +814,15 @@ const styles = EStyleSheet.create({
   },
   warningModalButtonOuterStyle: {
     width: '48%',
+  },
+  cancelButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#de3c12',
+    borderRadius: 4,
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+    marginRight: 8,
   },
 });
 export default OrderDetailsHeader;

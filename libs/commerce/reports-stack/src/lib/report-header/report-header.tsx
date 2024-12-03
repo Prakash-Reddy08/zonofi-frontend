@@ -15,6 +15,7 @@ interface ReportHeaderProps {
   reportHeadingLabel: string;
   sortDirection?: string;
   sortBy?: string;
+  pageNo?: number;
   pageSize?: number;
   isSalesMemberDetails?: boolean;
 }
@@ -25,6 +26,7 @@ export const ReportHeader: React.FC<ReportHeaderProps> = ({
   reportHeadingLabel,
   sortDirection,
   sortBy,
+  pageNo,
   pageSize,
   isSalesMemberDetails,
 }) => {
@@ -37,6 +39,7 @@ export const ReportHeader: React.FC<ReportHeaderProps> = ({
     reportType,
     sortDirection,
     sortBy,
+    pageNo,
     pageSize,
   });
 

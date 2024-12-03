@@ -12,7 +12,7 @@ import { TabBar } from './tab-bar';
 import PagerView from 'react-native-pager-view';
 import React from 'react';
 import { usePagerScrollHandler } from '../helpers';
-import { DateRange, Route } from '../types';
+import { DateRangeInString, Route } from '../types';
 import { SceneView } from './scene-view';
 import { DrawerActions, useNavigation } from '@react-navigation/native';
 import {
@@ -59,7 +59,7 @@ interface TabViewProps {
     showBack?: boolean;
     textStyle?: StyleProp<TextStyle>;
     showHeader?: boolean;
-    dateRange?: DateRange;
+    dateRange?: DateRangeInString;
   };
   showTabHeader?: boolean;
   showBelowTabHeader?: boolean;

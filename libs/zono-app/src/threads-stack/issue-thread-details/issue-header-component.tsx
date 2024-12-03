@@ -9,8 +9,12 @@ import { IssueThreadInfo } from '../issue-thread-info';
 export const IssueHeaderComponent: React.FC = () => {
   const channel = useAppSelector(getCurrentChannel);
 
-  const { companyName, channelName, issueStatus, transactionType, profilePic } =
-    channel || {};
+  const {
+    companyName,
+    channelName = '',
+    issueStatus,
+    transactionType,
+  } = channel || {};
 
   return (
     <IssueThreadInfo
@@ -18,7 +22,6 @@ export const IssueHeaderComponent: React.FC = () => {
       channelName={channelName}
       issueStatus={(issueStatus as IssueStatusEnum) || IssueStatusEnum.OPEN}
       transactionType={transactionType as IssueTransactionType}
-      profilePic={profilePic || ''}
     />
   );
 };

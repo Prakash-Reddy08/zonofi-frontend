@@ -1,0 +1,289 @@
+import { useCallback, useEffect, useState } from 'react';
+import {
+  useGetIsUserPermitted,
+  useReactTableCell,
+} from '@zonofi/seller-utilities';
+import { campaignConfig } from '../config/campaign';
+import { KebabMenuCampaignProps } from '@zonofi/zo-components';
+import { CFA_COMMERCE_APP_ROUTES, SHARED_SVGS } from '@zonofi/shared';
+import { useNavigate } from 'react-router-dom';
+import {
+  ListInputItemOptions,
+  SiftScreenEnum,
+  clearAppliedFilter,
+  dispatch,
+  getAppliedFilters,
+  getAppliedFiltersByScreen,
+  getPaginationKey,
+  getSearchActiveScreen,
+  getSearchKey,
+  getSelectedFilterIds,
+  getWorkspaceId,
+  useAppSelector,
+  useGetAllCampaignsMutation,
+  useLazyGetCampaignFiltersQuery,
+  useCreateCampaignMutation,
+  usePublishCampaignMutation,
+  getEpochRangeWithScreen,
+  EpochScreenType,
+  updateEpochTimeWithScreen,
+  updateCalendarInputItem,
+} from '@zonofi/seller-rtk-store';
+import { debounce, isEmpty } from 'lodash';
+import moment from 'moment';
+
+export const useCampaingScreen = () => {
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const pagination = useAppSelector(getPaginationKey);
+  const searchKey = useAppSelector(getSearchKey);
+  const appliedFilters = useAppSelector(getAppliedFilters);
+  const appliedSiftFilters = useAppSelector(
+    getAppliedFiltersByScreen(SiftScreenEnum.CAMPAIGN_LIST_SCREEN)
+  );
+  const { calendarInputItem } = appliedFilters;
+  const selectedDateFilters = calendarInputItem
+    ? Object.values(calendarInputItem).reduce(
+        (acc, curr) => acc.concat(curr),
+        []
+      )
+    : [];
+  const dateSelectionRange = useAppSelector(
+    getEpochRangeWithScreen(EpochScreenType.CAMPAIGN_LIST)
+  );
+
+  const [publishCampaign, publishCampaignResponse] =
+    usePublishCampaignMutation();
+  const [openCalender, setOpenCalender] = useState(false);
+  const [openDrawer, setOpenDrawer] = useState(false);
+  const [pageSize, setPageSize] = useState(pagination);
+  const [pageNo, setPageNo] = useState(1);
+  const [getCampaignList, campaignListResponse] = useGetAllCampaignsMutation();
+  const [getCampaignFilters] = useLazyGetCampaignFiltersQuery();
+  const activeSearchScreen = useAppSelector(getSearchActiveScreen);
+  const [successModal, setSuccessModal] = useState(false);
+  const columns = useReactTableCell(
+    campaignConfig,
+    () => {},
+    '',
+    () => {},
+    ''
+  );
+  const [campaignId, setCampaignId] = useState<string>();
+  // const [dateSelectionRange, setDateSelectionRange] = useState({
+  //   startDate: new Date(moment().subtract(30, 'days').format()),
+  //   endDate: new Date(moment().endOf('day').format()),
+  // });
+  const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
+  const navigate = useNavigate();
+  const shareUrll = (campaignId: string) => {
+    const shareUrl = encodeURIComponent(
+      `https://stage.app.zono.money/campaign/lp/${campaignId}?auto-redirect=wa`
+    );
+    if (navigator.share) {
+      navigator
+        .share({
+          url: `https://stage.app.zono.money/campaign/lp/${campaignId}?auto-redirect=wa`,
+          title: 'Sharing Cool things',
+          text: 'Check out my really cool website.',
+        })
+        .then(() => console.log('Shared successfully!'))
+        .catch((error) => console.error('Sharing failed:', error));
+    } else {
+      const facebookShareUrl = `https://www.facebook.com/sharer/sharer.php?u=${shareUrl}`;
+      window.open(
+        facebookShareUrl,
+        '_blank',
+        'width=600,height=400,noopener=yes,noreferrer=yes'
+      );
+    }
+  };
+
+  const isUserPermittedToPublishCampaign = useGetIsUserPermitted([
+    'campaign_publish',
+  ]);
+
+  useEffect(() => {
+    if (publishCampaignResponse?.isSuccess) {
+      setSuccessModal(true);
+    }
+  }, [publishCampaignResponse]);
+
+  const onClickPublish = (campaignId: string) => {
+    publishCampaign({
+      workspaceId,
+      sellerWorkspaceId: workspaceId,
+      body: {
+        campaignId,
+        sendAll: true,
+      },
+    });
+  };
+
+  const kebabMenuOptions: KebabMenuCampaignProps = {
+    options: [
+      ...(isUserPermittedToPublishCampaign
+        ? [
+            {
+              text: 'Resend ',
+              onClick: (campaignId) => {
+                setCampaignId(campaignId);
+                onClickPublish(campaignId);
+              },
+              icon: SHARED_SVGS.ResendIcon,
+            },
+          ]
+        : []),
+      {
+        text: 'Share',
+        onClick: (campaignId: string) => {
+          shareUrll(campaignId);
+        },
+        icon: SHARED_SVGS.ShareIcon,
+      },
+    ],
+    optionsForNotPublished: [
+      ...(isUserPermittedToPublishCampaign
+        ? [
+            {
+              text: 'Publish ',
+              onClick: (campaignId) => {
+                setCampaignId(campaignId);
+                onClickPublish(campaignId);
+              },
+
+              icon: SHARED_SVGS.RightBlack,
+            },
+          ]
+        : []),
+      {
+        text: 'Share',
+        onClick: (campaignId: string) => {
+          shareUrll(campaignId);
+        },
+        icon: SHARED_SVGS.ShareIcon,
+      },
+    ],
+  };
+
+  const getColor = (status: string) => {
+    if (status === 'Not Published') {
+      return {
+        bgColor: '#fdf3ec',
+        fontColor: '#F08943',
+      };
+    }
+
+    return { bgColor: '#4F9E521A', fontColor: '#4F9E52' };
+  };
+
+  const getAllCampaignList = () => {
+    const customerId = getSelectedIds(
+      ListInputItemOptions.campaignCustomers
+    )[0];
+    const status = appliedSiftFilters?.campaignStatus;
+    const imagePreview = appliedSiftFilters?.imagePreview;
+    const type = appliedSiftFilters?.type;
+
+    getCampaignList({
+      sellerWorkspaceId: workspaceId,
+      workspaceId: workspaceId,
+      body: {
+        ...(status ? { status } : {}),
+        ...(imagePreview ? { imagePreview } : {}),
+        ...(type ? { type } : {}),
+      },
+      params: {
+        pageNo: pageNo,
+        pageSize: pageSize,
+
+        startDate: `${moment(dateSelectionRange?.startDate).format(
+          'YYYY-MM-DD'
+        )} 00:00:00`,
+        endDate: `${moment(dateSelectionRange?.endDate).format(
+          'YYYY-MM-DD'
+        )} 23:59:59`,
+
+        ...(customerId ? { customerId } : {}),
+      },
+    });
+  };
+
+  const debounceSearch = useCallback(
+    debounce((searchKey) => {
+      if (activeSearchScreen === 'campaignScreen') {
+        getCampaignList({
+          workspaceId: workspaceId,
+          sellerWorkspaceId: workspaceId,
+          body: {
+            status: [],
+          },
+          params: {
+            searchKeyword: searchKey,
+          },
+        });
+      }
+    }, 1000),
+    [searchKey]
+  );
+
+  useEffect(() => {
+    getCampaignFilters({
+      workspaceId: workspaceId,
+      sellerWorkspaceId: workspaceId,
+      pageNo: 1,
+      pageSize: 40,
+    });
+  }, []);
+
+  useEffect(() => {
+    getAllCampaignList();
+  }, [
+    pageNo,
+    pageSize,
+    JSON.stringify(appliedSiftFilters),
+    JSON.stringify(dateSelectionRange),
+  ]);
+
+  useEffect(() => {
+    if (searchKey !== '') {
+      debounceSearch(searchKey);
+    }
+
+    if (searchKey?.length === 0) {
+      getAllCampaignList();
+    }
+
+    return () => {
+      debounceSearch.cancel();
+    };
+  }, [searchKey]);
+
+  useEffect(() => {
+    dispatch(clearAppliedFilter);
+  }, []);
+
+  const isUserPermittedToCreateCampaign = useGetIsUserPermitted([
+    'campaign_write',
+  ]);
+
+  return {
+    columns,
+    openDrawer,
+    kebabMenuOptions,
+    campaignListResponse,
+    pageSize,
+    pageNo,
+    openCalender,
+    dateSelectionRange,
+    setOpenCalender,
+    getAllCampaignList,
+    setPageNo,
+    setPageSize,
+    setOpenDrawer,
+    getColor,
+    isUserPermittedToCreateCampaign,
+    successModal,
+    setSuccessModal,
+    campaignId,
+  };
+};

@@ -88,6 +88,7 @@ export const extractDataFromOrder = (
       lineTax,
       linePrice,
       adjustedPrice,
+      productImage: productVariant?.assetUrl,
     };
   });
 
@@ -161,11 +162,13 @@ export const extractDataFromPO = (data: PoOrderDetailsResponse): OrderData => {
       lineTax,
       linePrice,
       adjustedPrice,
+      uploadedProductName,
     } = line || {};
     return {
       sequence: line?.sequence,
       skuCode: productVariant?.sku || '-',
-      title: productVariant?.translations?.[0]?.name || '',
+      title:
+        productVariant?.translations?.[0]?.name || uploadedProductName || '',
       moq: MOQ || productVariant?.MOQ || 1,
       price: Number(unitPrice),
       newPrice: Number(discountedUnitPrice),
@@ -192,6 +195,7 @@ export const extractDataFromPO = (data: PoOrderDetailsResponse): OrderData => {
       lineTax,
       linePrice,
       adjustedPrice,
+      productImage: productVariant?.assetUrl,
     };
   });
 
@@ -248,7 +252,10 @@ export const extractDataFromPOForManual = (
       discountedLinePriceWithTax,
       taxCategory,
       linePrice,
+      promotionId,
+      assetUrl,
     } = line || {};
+
     return {
       sequence: '',
       skuCode: product?.sku || '-',
@@ -269,7 +276,7 @@ export const extractDataFromPOForManual = (
       uploadedQty: 0,
       discountedPrice: Number(discountedUnitPrice),
       discountedTotal: Number(discountedLinePriceWithTax),
-      promotionIds: [],
+      promotionIds: promotionId !== 0 ? [promotionId] : [],
       packSize: product?.packSize,
       uploadedQuantity: 0,
       taxCategory,
@@ -278,6 +285,7 @@ export const extractDataFromPOForManual = (
       lineTax: 0,
       linePrice,
       adjustedPrice: 0,
+      productImage: assetUrl,
     };
   });
 

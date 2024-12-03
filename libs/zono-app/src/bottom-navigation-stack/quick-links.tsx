@@ -6,9 +6,8 @@ import {
   View,
   ViewStyle,
 } from 'react-native';
-import { CopilotStep } from 'react-native-copilot';
 import { SVGS } from '../assets';
-import { Strings, TourGuideConfig, ZONOAPPROUTES } from '../constants';
+import { Strings, ZONOAPPROUTES } from '../constants';
 import { colors, globalStyles } from '../styles';
 import { IconTextBox } from './icon-text-box';
 import {
@@ -18,18 +17,18 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { Text } from '../common';
+import { useNavigation } from '@react-navigation/native';
 
 interface QuickLinksGroupProps {
-  navigation: any;
   containerStyle?: StyleProp<ViewStyle>;
   isDistributorFlow?: boolean;
 }
 export const QuickLinksGroup: React.FC<QuickLinksGroupProps> = ({
-  navigation,
   containerStyle,
   isDistributorFlow = true,
 }) => {
   const isCustomerFlow = useAppSelector(getIsDistributorFlow);
+  const navigation = useNavigation();
 
   const quickLinks: {
     name: string;
@@ -44,10 +43,12 @@ export const QuickLinksGroup: React.FC<QuickLinksGroupProps> = ({
       onPress: () => {
         dispatch(updatefromSellerAction(false));
         if (isDistributorFlow) {
+          //@ts-ignore
           navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
             screen: ZONOAPPROUTES.PRODUCTS_SCREEN,
           });
         } else {
+          //@ts-ignore
           navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
             screen: ZONOAPPROUTES.PRODUCTS_SCREEN,
             params: {
@@ -65,10 +66,12 @@ export const QuickLinksGroup: React.FC<QuickLinksGroupProps> = ({
       onPress: () => {
         dispatch(updatefromSellerAction(false));
         if (isDistributorFlow) {
+          //@ts-ignore
           navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
             screen: ZONOAPPROUTES.PRODUCTS_SCREEN,
           });
         } else {
+          //@ts-ignore
           navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
             screen: ZONOAPPROUTES.PRODUCTS_SCREEN,
             params: {
@@ -86,11 +89,13 @@ export const QuickLinksGroup: React.FC<QuickLinksGroupProps> = ({
       iconName: 'OrdersIcon',
       onPress: () => {
         if (isDistributorFlow) {
+          //@ts-ignore
           navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
             screen: ZONOAPPROUTES.ORDERS_SCREEN,
           });
         } else {
-          navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK_SALES_REP, {
+          //@ts-ignore
+          navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK, {
             screen: ZONOAPPROUTES.DAYBOOK_SCREEN,
             params: {
               id: 0,
@@ -106,10 +111,12 @@ export const QuickLinksGroup: React.FC<QuickLinksGroupProps> = ({
       iconName: 'LedgerIcon',
       onPress: () => {
         if (isDistributorFlow) {
+          //@ts-ignore
           navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
             screen: ZONOAPPROUTES.LEDGER_SCREEN,
           });
         } else {
+          //@ts-ignore
           navigation.navigate(ZONOAPPROUTES.CUSTOMER_STACK, {
             screen: ZONOAPPROUTES.CUSTOMERS_SELECTION_SCREEN,
             params: {
@@ -125,6 +132,7 @@ export const QuickLinksGroup: React.FC<QuickLinksGroupProps> = ({
       name: Strings.INVOICES,
       iconName: 'InvoiceIcon',
       onPress: () => {
+        //@ts-ignore
         navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
           screen: ZONOAPPROUTES.INVOICE_SCREEN,
         });
@@ -137,11 +145,13 @@ export const QuickLinksGroup: React.FC<QuickLinksGroupProps> = ({
       iconName: 'PaymentIcon',
       onPress: () => {
         if (isDistributorFlow) {
+          //@ts-ignore
           navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
             screen: ZONOAPPROUTES.PAYMENT_SCREEN,
           });
         } else {
-          navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK_SALES_REP, {
+          //@ts-ignore
+          navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK, {
             screen: ZONOAPPROUTES.DAYBOOK_SCREEN,
             params: {
               id: 2,
@@ -153,6 +163,8 @@ export const QuickLinksGroup: React.FC<QuickLinksGroupProps> = ({
       textStyle: [globalStyles.ttHovesMedium14, { marginTop: -6 }],
     },
   ];
+
+  
   return (
     <View style={[globalStyles.mT12, containerStyle]}>
       <Text
@@ -184,31 +196,12 @@ export const QuickLinksGroup: React.FC<QuickLinksGroupProps> = ({
             return i;
           })
           .map((val) => {
-            const isCatalaog = val.name === Strings.CATALOG;
-            const isComingSoon = val.name === Strings.CHANNELS;
-            const SVG = SVGS[val.iconName];
-            return isCatalaog ? (
-              <CopilotStep
-                text={TourGuideConfig.four.text}
-                order={TourGuideConfig.four.order}
-                name={TourGuideConfig.four.name}
-              >
-                <View>
-                  <IconTextBox
-                    Icon={<SVG width={68} height={64} />}
-                    text={val.name}
-                    onPress={val.onPress}
-                    alignment={val.alignment}
-                    textStyle={val.textStyle}
-                  />
-                </View>
-              </CopilotStep>
-            ) : (
+            const SVG = SVGS[val?.iconName];
+            return (
               <View>
                 <IconTextBox
                   Icon={<SVG width={68} height={64} />}
                   text={val.name}
-                  comingSoon={isComingSoon}
                   onPress={val.onPress}
                   alignment={val.alignment}
                   textStyle={val.textStyle}

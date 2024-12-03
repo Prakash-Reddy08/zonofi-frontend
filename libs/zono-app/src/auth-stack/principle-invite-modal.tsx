@@ -25,7 +25,7 @@ interface PrincipleInviteModalProps {
   value: string;
   onConnectNow: () => void;
   isLoading: boolean;
-  data: PrincipalInvite;
+  data: PrincipalInvite | null;
 }
 
 export const PrincipleInviteModal = forwardRef(
@@ -40,7 +40,7 @@ export const PrincipleInviteModal = forwardRef(
       data,
     } = props;
 
-    const snapPoints = React.useMemo(() => ['78%'], []);
+    const snapPoints = React.useMemo(() => ['72%'], []);
     const aftersnapPoints = React.useMemo(() => ['100%'], []);
     const scrollViewRef = React.useRef<KeyboardAwareScrollView>(null);
     const [keyboardSelected, setKeyboardSelected] = React.useState(false);

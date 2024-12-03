@@ -21,3 +21,8 @@ export interface SortField {
   field: string;
   direction: SortDirection;
 }
+
+export interface ICategory {
+  category: string;
+  subCategory?: ICategory;
+}

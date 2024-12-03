@@ -25,6 +25,7 @@ interface GetProductsRequest {
   productVariantId?: number;
   customerId?: string;
   screen?: string;
+  isSearchPaginated?: boolean;
 }
 
 export const useGetProductsList = (props: GetProductsRequest) => {
@@ -36,6 +37,7 @@ export const useGetProductsList = (props: GetProductsRequest) => {
     resetPageNo,
     productVariantId,
     screen = '',
+    isSearchPaginated = false,
   } = props;
 
   const [fetchProducts, productsResponse] = useGetProductsListMutation();
@@ -104,7 +106,7 @@ export const useGetProductsList = (props: GetProductsRequest) => {
 
     fetch({
       params: {
-        customerId: customerId,
+        ...(isByCustomer ? { customerId } : {}),
         pageNo: pageNo,
         pageSize: pageSize,
         sellerWorkspaceId: sellerWorkspaceId,
@@ -137,9 +139,18 @@ export const useGetProductsList = (props: GetProductsRequest) => {
   const getProductsSearch = () => {
     fetch({
       workspaceId: sellerWorkspaceId || workspaceId,
-      body: { searchKey },
+      body: {
+        searchKey,
+        ...(isByCustomer ? { customerId } : {}),
+        cfaIds: orderCfaId ? orderCfaId : [],
+      },
       params: {
-        pageNo: 1,
+        ...(isSearchPaginated
+          ? { pageNo: pageNo, pageSize: pageSize }
+          : {
+              pageNo: 1,
+              pageSize: 200,
+            }),
       },
     });
   };
@@ -150,9 +161,10 @@ export const useGetProductsList = (props: GetProductsRequest) => {
       .map?.((pv) => {
         const { isActiveForOrderCfaIds, cfas = [] } = pv;
         const cfaId =
-          orderCfaId?.[0] ||
-          (loggedInUserType === 'cfa' ? cfas?.[0]?.cfaId : '') ||
-          undefined;
+          orderCfaId?.[0] || loggedInUserType === 'cfa'
+            ? cfas?.[0]?.cfaId
+            : undefined;
+            
         const isLocked = cfaId
           ? !isActiveForOrderCfaIds?.includes?.(cfaId)
           : false;
@@ -168,7 +180,11 @@ export const useGetProductsList = (props: GetProductsRequest) => {
   }, [appliedFilters, selectedCategory]);
 
   useEffect(() => {
-    if (searchKey && searchKey?.length > 2) {
+    if (searchKey && isSearchPaginated) resetPageNo && resetPageNo();
+  }, [searchKey]);
+
+  useEffect(() => {
+    if (searchKey) {
       getProductsSearch();
     } else {
       getProducts();

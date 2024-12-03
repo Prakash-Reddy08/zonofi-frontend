@@ -26,14 +26,25 @@ export const divisionApi = Api.injectEndpoints({
         sortDirection?: string;
         sortBy?: string;
         headDivisionCode?: string;
+        isNoCache?: boolean;
       }
     >({
       query(arg) {
-        const { workspaceId, ...params } = arg;
-        const queryParams = getQueryParams(params);
+        const { workspaceId, isNoCache, ...params } = arg;
+        const queryParams = getQueryParams({
+          ...params,
+          sellerWorkspaceId: workspaceId,
+        });
         return {
-          url: `division?workspaceId=${workspaceId}&${queryParams}`,
+          url: `hub/orgs/api/division?workspaceId=${workspaceId}&${queryParams}`,
           method: 'GET',
+          ...(isNoCache
+            ? {
+                headers: {
+                  'Cache-control': 'no-cache',
+                },
+              }
+            : {}),
         };
       },
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
@@ -62,9 +73,12 @@ export const divisionApi = Api.injectEndpoints({
     >({
       query(arg) {
         const { workspaceId, ...params } = arg;
-        const queryParams = getQueryParams(params);
+        const queryParams = getQueryParams({
+          ...params,
+          sellerWorkspaceId: workspaceId,
+        });
         return {
-          url: `division?workspaceId=${workspaceId}&${queryParams}`,
+          url: `hub/orgs/api/division?workspaceId=${workspaceId}&${queryParams}`,
           method: 'GET',
         };
       },
@@ -120,8 +134,9 @@ export const divisionApi = Api.injectEndpoints({
     >({
       query(arg) {
         return {
-          url: `division/` + arg?.workspaceId,
+          url: `hub/orgs/api/division`,
           body: arg?.body,
+          params: { sellerWorkspaceId: arg?.workspaceId },
           method: 'POST',
         };
       },
@@ -145,7 +160,7 @@ export const divisionApi = Api.injectEndpoints({
     >({
       query(arg) {
         return {
-          url: `division/team-member/add/${arg.workspaceId}`,
+          url: `hub/orgs/api/division/team-member/add?sellerWorkspaceId=${arg.workspaceId}`,
           body: arg,
           method: 'POST',
         };
@@ -155,8 +170,9 @@ export const divisionApi = Api.injectEndpoints({
     getHeadDivisions: builder.query<HeadDivision[], string>({
       query(arg) {
         return {
-          url: `headDivision/${arg}`,
+          url: `hub/orgs/api/headDivision/${arg}`,
           method: 'GET',
+          params: { sellerWorkspaceId: arg },
         };
       },
     }),
@@ -169,8 +185,9 @@ export const divisionApi = Api.injectEndpoints({
     >({
       query(args) {
         return {
-          url: `headDivision/${args?.workspaceId}`,
+          url: `hub/orgs/api/headDivision/${args?.workspaceId}`,
           method: 'POST',
+          params: { sellerWorkspaceId: args?.workspaceId },
           body: args?.body,
         };
       },

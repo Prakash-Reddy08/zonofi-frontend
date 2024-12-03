@@ -1,15 +1,17 @@
 import {
-  colors,
-  chequeNumberValidate,
+  nameValidate,
+  valueRequired,
+  emailValidate,
   dateValidation,
+  chequeNumberValidate,
+} from '@zonofi/common';
+import {
+  colors,
   InputKeyboardType,
   Inputs,
   RecordPaymentInputFormKeys,
   Strings,
-  valueRequired,
   UserCreationInfoFormKeys,
-  nameValidate,
-  emailValidate,
 } from '@zonofi/shared';
 
 export const InputFormValuesCheque: Inputs[] = [

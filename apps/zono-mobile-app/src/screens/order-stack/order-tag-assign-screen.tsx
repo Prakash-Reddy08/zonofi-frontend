@@ -1,10 +1,7 @@
 import {
-  DateRange,
+  DateRangeInString,
   GradientButton,
-  NavigationService,
   OrderAssignTagModal,
-  OrderTagChip,
-  OrdersView,
   SVGS,
   Strings,
   TaggedOrderView,
@@ -14,7 +11,7 @@ import {
   useOrderTag,
 } from '@zonofi/zono-app';
 import React from 'react';
-import { OrderStackNavProps } from '../../navigation';
+import { OrderStackNavProps } from '@zonofi/zono-app';
 import { SafeAreaView, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { TouchableOpacity } from 'react-native';
@@ -27,10 +24,6 @@ import {
   updateIsAssignTags,
 } from '@zonofi/seller-rtk-store';
 import { useFocusEffect } from '@react-navigation/native';
-
-interface Props {
-  dataRange: DateRange;
-}
 
 export const OrderTagAssignScreen: React.FC<
   OrderStackNavProps<'OrderTagAssignScreen'>

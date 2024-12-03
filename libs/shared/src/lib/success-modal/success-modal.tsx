@@ -13,11 +13,16 @@ interface SuccessModalProps {
   headingStyle?: React.CSSProperties;
   content?: string | JSX.Element;
   contentStyle?: React.CSSProperties;
-  primaryButton: {
+  primaryButton?: {
     text: string;
     onPress?: () => void;
   };
+  cancelButton?: {
+    text: string;
+    onPress: () => void;
+  };
   primaryButtonColors?: string[];
+  imageContent?: React.JSX.Element;
 }
 
 export const SuccessModal: React.FC<SuccessModalProps> = ({
@@ -29,6 +34,8 @@ export const SuccessModal: React.FC<SuccessModalProps> = ({
   contentStyle,
   primaryButton,
   primaryButtonColors,
+  cancelButton,
+  imageContent,
 }) => {
   const { theme } = React.useContext(ThemeContext);
   const primaryButtonColours =
@@ -50,15 +57,19 @@ export const SuccessModal: React.FC<SuccessModalProps> = ({
             ...globalStyles.flexColAlCenterJcCenter,
           }}
         >
-          <img
-            src={SHARED_SVGS.AcceptTick}
-            style={{
-              height: 100,
-              width: 100,
-              marginBottom: 50,
-            }}
-            alt=""
-          />
+          {imageContent ? (
+            imageContent
+          ) : (
+            <img
+              src={SHARED_SVGS.AcceptTick}
+              style={{
+                height: 100,
+                width: 100,
+                marginBottom: 50,
+              }}
+              alt=""
+            />
+          )}
           <div
             style={{
               ...theme.fontConfig.bold,
@@ -89,32 +100,57 @@ export const SuccessModal: React.FC<SuccessModalProps> = ({
               ...globalStyles.displayFlex,
               ...globalStyles.flexRowAlCenterJcSpaceBetn,
               ...globalStyles.flex1,
-              ...globalStyles.width100,
               ...globalStyles.mT60,
               cursor: 'pointer',
             }}
           >
-            <div
-              style={{
-                width: '100%',
-                ...globalStyles.pT12,
-                ...globalStyles.pB12,
-                ...globalStyles.borderRd6,
-                cursor: 'pointer',
-                background: gradientColor,
-              }}
-              onClick={primaryButton.onPress}
-            >
+            {cancelButton && (
               <div
                 style={{
-                  ...theme.fontConfig.bold,
-                  fontSize: 16,
-                  color: theme.primary,
+                  width: 140,
+                  border: `1px solid ${theme.secondary}`,
+                  ...globalStyles.pT12,
+                  ...globalStyles.pB12,
+                  ...globalStyles.borderRd6,
+                  ...(primaryButton ? {marginRight: 20} : {})
+                  
                 }}
+                onClick={cancelButton.onPress}
               >
-                {primaryButton.text}
+                <div
+                  style={{
+                    ...theme.fontConfig.bold,
+                    fontSize: 16,
+                    color: theme.secondary,
+                  }}
+                >
+                  {cancelButton.text}
+                </div>
               </div>
-            </div>
+            )}
+            {primaryButton && (
+              <div
+                style={{
+                  width: cancelButton ? 140 : '100%',
+                  ...globalStyles.pT12,
+                  ...globalStyles.pB12,
+                  ...globalStyles.borderRd6,
+                  cursor: 'pointer',
+                  background: gradientColor,
+                }}
+                onClick={primaryButton?.onPress}
+              >
+                <div
+                  style={{
+                    ...theme.fontConfig.bold,
+                    fontSize: 16,
+                    color: theme.primary,
+                  }}
+                >
+                  {primaryButton?.text}
+                </div>
+              </div>
+            )}
           </div>
         </div>
       }

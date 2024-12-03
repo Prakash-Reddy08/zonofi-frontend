@@ -1,6 +1,4 @@
 import {
-  ClaimAddInfo,
-  EntityType,
   Event,
   OrderAddInfo,
   dispatch,
@@ -9,16 +7,16 @@ import {
   updateSelectedPrincipal,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
-import moment from 'moment';
 import React from 'react';
-import { StyleSheet, TouchableOpacity, View } from 'react-native';
+import { TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
-import { Strings, ZONOAPPROUTES } from '../constants';
-import { getTypedArg } from '../helpers';
+import { ACTUAL_WIDTH, ZONOAPPROUTES } from '../constants';
 import { colors, globalStyles } from '../styles';
 import { FeedsItemIcon } from './feeds-item-icon';
-import { FeedsItemTitle } from './feeds-item-title';
+import { FeedsItemContent } from './feeds-item-content';
 import { Text } from '../common';
+import { FeedsItemTitle } from './feeds-item-titile';
+import { getTimeDifference } from '../helpers';
 
 interface FeedsListItem {
   item: Event;
@@ -33,19 +31,7 @@ export const FeedsListItem: React.FC<FeedsListItem> = ({
   markEventAsRead,
 }) => {
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
-  const getSubTitle = (entity: string) => {
-    let sub = '';
-    if (entity === EntityType.Claim) {
-      const addInfo = getTypedArg<ClaimAddInfo>(item.addInfo);
-      sub = addInfo.returnOrderNumber;
-    } else if (entity === EntityType.Order) {
-      const addInfo = getTypedArg<OrderAddInfo>(item.addInfo);
-      sub = addInfo.refOrderNumber;
-    }
-    return sub;
-  };
-
-  const refOrderNo = getSubTitle(item.entity);
+ 
   const onPress = () => {
     markEventAsRead(item.id);
     if (item.entity === 'order') {
@@ -67,69 +53,64 @@ export const FeedsListItem: React.FC<FeedsListItem> = ({
       onClose();
     }
   };
+
   return (
     <TouchableOpacity
       onPress={onPress}
       style={[
         globalStyles.flexRowAlFlexStartJcStart,
-        globalStyles.p8,
+        globalStyles.p12,
         globalStyles.mH10,
         globalStyles.borderRd10,
-        {
-          backgroundColor: colors['lightTheme'].white,
-        },
+        { backgroundColor: colors['lightTheme'].white },
       ]}
+      activeOpacity={0.7}
     >
-      <View
-        style={[globalStyles.p4, globalStyles.borderRd8, globalStyles.mR16]}
-      >
+      <View style={[globalStyles.borderRd8, globalStyles.mR8]}>
         <FeedsItemIcon addInfo={item.addInfo} />
-        {!item.isRead && (
-          <Icon
-            name="dot-single"
-            type="entypo"
-            color="red"
-            size={25}
-            style={styles.dot}
-          />
-        )}
       </View>
-      <View style={[globalStyles.flex1, globalStyles.gap4]}>
-        <Text
-          style={[
-            globalStyles.ttHovesDemiBold16,
-            globalStyles.flexWrap,
-            globalStyles.flexShrink1,
-            {
-              color: colors['lightTheme'].primaryTextBlack,
-            },
-          ]}
-        >
-          <FeedsItemTitle addInfo={item.addInfo} entityType={item.entity} />
-        </Text>
-        <Text
-          style={[
-            globalStyles.ttHovesDemiBold14,
-            { color: colors['lightTheme'].textPrimaryGrey },
-          ]}
-        >
-          {`${_.startCase(_.camelCase(item.userName))} ${
-            refOrderNo ? '| ' + refOrderNo : ''
-          }`}
-        </Text>
-        <Text
-          style={[
-            globalStyles.ttHovesRegular10,
-            { color: colors['lightTheme'].textPrimaryGrey },
-          ]}
-        >
-          {moment(item.date).format(Strings.TIME_FORMAT)}
-        </Text>
+      <View style={[globalStyles.flex1]}>
+        <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
+          <Text
+            style={[
+              globalStyles.ttHovesMedium14,
+              globalStyles.mB2,
+              { color: colors['lightTheme'].secondaryBlack },
+            ]}
+          >
+            <FeedsItemTitle
+              //@ts-ignore
+              status={item?.addInfo?.status}
+              user_Name={item?.userName}
+            />
+          </Text>
+
+          <Text
+            style={[
+              globalStyles.ttHovesRegular12,
+              { color: colors['lightTheme'].textSecondary },
+            ]}
+          >
+            {getTimeDifference(item?.addInfo?.orderDate)}
+          </Text>
+        </View>
+
+        <View style={[globalStyles.flexRowJcSpaceBetn]}>
+          <FeedsItemContent
+            user_Name={item?.userName}
+            addInfo={item?.addInfo}
+          />
+          {!item.isRead && (
+            <Icon
+              name="dot-single"
+              type="entypo"
+              color={colors['lightTheme'].red70Opacity}
+              size={26}
+              style={{ marginTop: -3, marginRight: -8 }}
+            />
+          )}
+        </View>
       </View>
     </TouchableOpacity>
   );
 };
-
-const styles = StyleSheet.create({
-  dot: { position: 'absolute', right: -6, top: -6 },
-});

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import {
+  ChannelDetails,
   ErrorVariants,
   ParsedPaymentDetails,
   PaymentEditableData,
@@ -16,6 +17,12 @@ import {
   useAppSelector,
   useCreatePaymentTransactionMutation,
 } from '@zonofi/seller-rtk-store';
+import {
+  UploadFileToBotApi,
+  convertToUTC,
+  formatTo12Hour,
+  formatToIndianCurrency,
+} from '../../helpers';
 import { getPresignedUrl, usePublishMessage } from '@zonofi/chats-common';
 import { v4 as uuidv4 } from 'uuid';
 import moment from 'moment';
@@ -24,7 +31,6 @@ import { isEmpty, isNull, isUndefined } from 'lodash';
 import { Media, MessagePayload, MessageType, UploadToS3 } from '@zonofi/common';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import { Encoding, Strings, ZONOAPPROUTES } from '../../constants';
-import { UploadFileToBotApi, formatToIndianCurrency } from '../../helpers';
 import { InputKeyboardType } from '../../types';
 
 const paymentModeList = [
@@ -65,13 +71,14 @@ const defaultParsedPaymentDetails: ParsedPaymentDetails = {
   currencyCode: 'N.A.',
   paymentMode: 'N.A.',
   paymentRefCode: 'N.A.',
+  paymentTime: 'N.A.',
 };
 
 export const useCollectPaymentDetails = (
   fileSource: string | null,
   contentType: string | null
 ) => {
-  const channel = getCurrentChannel(store.getState());
+  const channel = getCurrentChannel(store.getState()) as ChannelDetails;
   const {
     id: channelId,
     customerId,
@@ -117,15 +124,31 @@ export const useCollectPaymentDetails = (
     editPaymentDataModalRef.current?.close();
   };
 
-  const onBackPress = () => {
+  const errorToastMessage = (message: string) => {
     dispatch(
-      updateExtraData({
-        originalMode: '',
-        paymentType: '',
+      showToast({
+        type: ErrorVariants.DANGER,
+        message: message,
+        canDisplay: true,
+        responseStatus: 'error',
       })
     );
+  };
+
+  const onBackPress = () => {
     navigation.canGoBack() && navigation.goBack();
   };
+
+  useEffect(() => {
+    return () => {
+      dispatch(
+        updateExtraData({
+          originalMode: '',
+          paymentType: '',
+        })
+      );
+    };
+  }, []);
 
   useEffect(() => {
     parseImage();
@@ -145,14 +168,10 @@ export const useCollectPaymentDetails = (
       });
     }
     if (createPaymentTransactionResponse.isError) {
-      dispatch(
-        showToast({
-          type: ErrorVariants.DANGER,
-          //@ts-ignore
-          message: createPaymentTransactionResponse.data?.message,
-          canDisplay: true,
-          responseStatus: 'error',
-        })
+      errorToastMessage(
+        //@ts-ignore
+        createPaymentTransactionResponse.data?.message ||
+          Strings.SOMETHING_WENT_WRONG
       );
       return;
     }
@@ -166,8 +185,8 @@ export const useCollectPaymentDetails = (
         type: mediafile.contentType,
       });
       const file = {
-        fileSource: mediafile.fileSource,
-        contentType: mediafile.contentType,
+        fileSource: String(mediafile.fileSource),
+        contentType: String(mediafile.contentType),
       };
       const activity = {
         type: 'upload',
@@ -177,6 +196,7 @@ export const useCollectPaymentDetails = (
         inviteId: customerId,
         workspaceId: workspaceId,
         sellerInviteId: inviteId,
+        text: 'Payment',
         isParse: true,
       };
 
@@ -214,14 +234,7 @@ export const useCollectPaymentDetails = (
     setIsLoading(false);
     setIsParsedSuccess(false);
     setParsedPaymentDetails(defaultParsedPaymentDetails);
-    dispatch(
-      showToast({
-        type: ErrorVariants.DANGER,
-        message: 'Not Able To Parse, Please Provide Better Media',
-        canDisplay: true,
-        responseStatus: '',
-      })
-    );
+    errorToastMessage(Strings.NOT_ABLE_PARSE);
   };
 
   useEffect(() => {
@@ -244,6 +257,12 @@ export const useCollectPaymentDetails = (
       value: getValueOrEmptyDate(parsedPaymentDetails?.paymentDate),
     },
     {
+      label: Strings.PAYMENT_TIME,
+      value: getValueOrNA(
+        formatTo12Hour(String(parsedPaymentDetails?.paymentTime))
+      ),
+    },
+    {
       label: Strings.AMOUNT_PAID,
       value: getValueOrNA(String(parsedPaymentDetails?.amountPaid)),
       keyboardType: InputKeyboardType.PHONE,
@@ -263,6 +282,11 @@ export const useCollectPaymentDetails = (
 
   const getModeSpecificDetails = (paymentMode: string) => {
     const commonModesFields = {
+      upiId: {
+        label: Strings.UPI_ID,
+        value: getValueOrNA(String(parsedPaymentDetails?.upiId)),
+        keyboardType: InputKeyboardType.TEXT,
+      },
       bankReference: {
         label: Strings.BANK_REFERNCE,
         value: getValueOrNA(String(parsedPaymentDetails?.bankReference)),
@@ -320,11 +344,7 @@ export const useCollectPaymentDetails = (
 
     const modeSpecificDetails: { [key: string]: any[] } = {
       UPI: [
-        {
-          label: Strings.UPI_ID,
-          value: getValueOrNA(String(parsedPaymentDetails?.upiId)),
-          keyboardType: InputKeyboardType.TEXT,
-        },
+        commonModesFields.upiId,
         commonModesFields.bankReference,
         commonModesFields.narration,
       ],
@@ -385,7 +405,7 @@ export const useCollectPaymentDetails = (
     const payload = {
       sellerWorkspaceId: sellerWorkspaceId || workspaceId,
       buyerWorkspaceId: customerInfo?.invitedWorkspaceId,
-      inviteId: customerId,
+      inviteId: String(customerId),
       createdBy: userId,
       paymentDate: '',
       amountPaid: 0,
@@ -400,6 +420,9 @@ export const useCollectPaymentDetails = (
       paymentType: paymentType === 'ONLINE' ? 'ONLN' : 'OFLN',
       instrumentNumber: '',
     };
+
+    let paymentDate = '';
+    let paymentTime = '';
 
     parsedData.forEach((item) => {
       const value = item.value === 'N.A.' ? '' : item.value;
@@ -431,7 +454,10 @@ export const useCollectPaymentDetails = (
           payload.bankAccountNumber = value;
           break;
         case Strings.PAYMENT_DATE:
-          payload.paymentDate = moment(value).utc().toISOString();
+          paymentDate = value;
+          break;
+        case Strings.PAYMENT_TIME:
+          paymentTime = value;
           break;
         case Strings.INSTRUMENT_NUMBER:
           if (value) {
@@ -443,6 +469,14 @@ export const useCollectPaymentDetails = (
       }
     });
 
+    if (paymentDate) {
+      if (!paymentTime || paymentTime === 'N.A.') {
+        const currentTime = new Date().toISOString().split('T')[1];
+        payload.paymentDate = `${paymentDate.split('T')[0]}T${currentTime}`;
+      } else {
+        payload.paymentDate = convertToUTC(paymentDate, paymentTime);
+      }
+    }
     return payload;
   };
 
@@ -462,16 +496,10 @@ export const useCollectPaymentDetails = (
   };
 
   // Function to show error toast
-  const showErrorToast = (errors: any[]) => {
+  const validationToast = (errors: any[]) => {
     setCreatPaymentLoader(false);
-    dispatch(
-      showToast({
-        type: ErrorVariants.DANGER,
-        message: errors.join('\n'),
-        canDisplay: true,
-        responseStatus: 'error',
-      })
-    );
+    const message = errors.join('\n');
+    errorToastMessage(message);
   };
 
   // Function to handle file upload
@@ -483,7 +511,7 @@ export const useCollectPaymentDetails = (
     const fileInfo = {
       _id: fileId,
       name: fileName,
-      cntType: fileType,
+      cntType: String(fileType),
     };
 
     const presignedUrl = await getPresignedUrl(
@@ -514,7 +542,7 @@ export const useCollectPaymentDetails = (
       text: '',
       type: MessageType.MEDIA,
       sId: user.id,
-      cId: channel.id,
+      cId: channel?.id,
       cAt: moment().valueOf(),
       user: {
         firstName: user?.firstName,
@@ -524,7 +552,7 @@ export const useCollectPaymentDetails = (
         id: user?.id,
       },
       media: [fileInfo],
-      chnType: channel.channelType,
+      chnType: channel?.channelType,
       _v: 2,
     } as MessagePayload;
 
@@ -541,7 +569,7 @@ export const useCollectPaymentDetails = (
       // Validate required fields
       const validationErrors = validatePaymentPayload(payload);
       if (validationErrors.length) {
-        showErrorToast(validationErrors);
+        validationToast(validationErrors);
         return;
       }
 

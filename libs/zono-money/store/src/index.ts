@@ -16,3 +16,4 @@ export * from './lib/order';
 export * from './lib/product';
 export * from './lib/campaign';
 export * from './lib/price-list';
+export * from './lib/config';

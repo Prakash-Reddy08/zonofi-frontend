@@ -81,12 +81,12 @@ export const WEBROUTES = {
   ORDER: '/order',
   MANUAL_ORDER: '/manual-order',
   REVIEW_INVOICES: '/review-invoices',
-  ORDER_SUCCESSFULL:'/order-successful',
-  OPPS:'/Opps',
+  ORDER_SUCCESSFULL: '/order-successful',
+  OPPS: '/opps',
   CAMPAIGN: '/campaign',
-  CAMPAIGN_CART: '/campaign/:id',
   CATALOGUE: '/catalogue',
   PRICELIST: '/pricelist',
+  FACEBOOK: '/campaign/lp',
 };
 
 export const SELLER_NATIVE_APP_ROUTES = {

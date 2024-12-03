@@ -1,84 +1,151 @@
-import { useState } from 'react';
+import { useRef } from 'react';
 import { View } from 'react-native';
 import {
-  ACTUAL_WIDTH,
+  colors,
   Strings,
   TopHeader,
-  colors,
   globalStyles,
-  GradientButton,
+  ACTUAL_WIDTH,
+  useCreateCampaign,
+  CreateCampaignType,
+  CampaignButtonGroup,
+  CampaignProductModal,
   CreateCampaignDetails,
   CreateCompaignProducts,
 } from '@zonofi/zono-app';
 import {
-  getCurrentChannel,
+  dispatch,
   getUserData,
-  store,
   useAppSelector,
+  removeSelectedIds,
+  getCampaignsProduct,
+  updateCampaignsProductData,
 } from '@zonofi/seller-rtk-store';
-import { SellerActionStackNavProps } from '../../../navigation';
+import { isEmpty } from 'lodash';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import { SellerActionStackNavProps } from '@zonofi/zono-app';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 
 export const CreateNewCampaignScreen: React.FC<
   SellerActionStackNavProps<'CreateNewCampaignScreen'>
-> = ({ navigation }) => {
-  const channel = getCurrentChannel(store.getState());
-  const useDetails = useAppSelector(getUserData);
-  const { channelName } = channel || {};
-  const { firstName } = useDetails || {};
+> = ({ navigation, route }) => {
+  const campaignId = route?.params?.id ?? '';
+  const addProductModalRef = useRef<BottomSheetModal>(null);
+  const scrollViewRef = useRef<KeyboardAwareScrollView>(null);
+  const campaignProducts = useAppSelector(getCampaignsProduct);
+  const userDetails = useAppSelector(getUserData);
 
-  const [inputs, setInputs] = useState({
-    title: '',
-    description: '',
+  const {
+    channel,
+    handleGoBack,
+    inputs,
+    setInputs,
+    onUploadImagePress,
+    mediafile,
+    onRemoveFile,
+    editCampaignLoader,
+    campaignTypeData,
+    onCampaignTypePress,
+    onCreateNewCampaign,
+    onUpdateCampaign,
+    onSendCampaign,
+    allSendCampaignApiLoading,
+    updateCampaignResponse,
+    showLockedCustomerMsg,
+  } = useCreateCampaign({
+    campaignId,
   });
 
-  const handleGoBack = () => {
-    navigation.canGoBack() && navigation.goBack();
-  };
+  const { channelName, isLockedCustomer } = channel || {};
+  const { firstName } = userDetails || {};
 
   return (
-    <View
-      style={[
-        globalStyles.flex1,
-        globalStyles.mB12,
-        { backgroundColor: colors['lightTheme'].cloudedPearl },
-      ]}
-    >
-      <TopHeader
-        headerText={Strings.CREATE_CAMPAIGN}
-        onGoBack={handleGoBack}
-        subHeaderText={`${Strings.THREADS} / ${channelName}`}
-        subHeaderTextWidth={ACTUAL_WIDTH * 0.8}
-        truncateText={false}
-      />
-      <View style={[globalStyles.p16]}>
-        {/* CAMPAIGN_DETAILS */}
-        <CreateCampaignDetails
-          userName={firstName}
-          inputs={inputs}
-          setInputs={setInputs}
-          onUploadImage={() => {}}
-        />
-
-        {/* PRODUCTS IN CAMPAIGN */}
-        <CreateCompaignProducts onAddProducts={() => {}} />
-      </View>
-
+    <>
       <View
         style={[
-          globalStyles.posAbsolute,
-          globalStyles.posBottom10,
-          globalStyles.posLeft16,
-          globalStyles.posRight16,
+          globalStyles.flex1,
+          globalStyles.pB80,
+          { backgroundColor: colors['lightTheme'].cloudedPearl },
         ]}
       >
-        <GradientButton
-          onPress={() => {}}
-          text={Strings.CREATE_CAMPAIGN}
-          gradientColor={Object.values(colors['lightTheme'].secondaryGradient)}
-          disabled={true}
-          isLoading={false}
+        <TopHeader
+          headerText={
+            isEmpty(campaignId) ? Strings.CREATE_CAMPAIGN : Strings.END_CAMPAIGN
+          }
+          onGoBack={handleGoBack}
+          subHeaderText={`${Strings.THREADS} / ${channelName}`}
+          subHeaderTextWidth={ACTUAL_WIDTH * 0.8}
+          truncateText={false}
         />
+        <KeyboardAwareScrollView
+          ref={scrollViewRef}
+          keyboardShouldPersistTaps={'handled'}
+          enableOnAndroid={true}
+          showsVerticalScrollIndicator={false}
+          extraScrollHeight={150}
+          enableAutomaticScroll={true}
+        >
+          <View style={[globalStyles.p16]}>
+            {/* CAMPAIGN_DETAILS */}
+            <CreateCampaignDetails
+              userName={firstName}
+              inputs={inputs}
+              setInputs={setInputs}
+              onUploadImage={onUploadImagePress}
+              mediafile={mediafile}
+              onRemoveFile={onRemoveFile}
+              showLoader={editCampaignLoader}
+              needCross={true}
+              isNewCampaign={isEmpty(campaignId)}
+            />
+
+            {/* CAMPAIGN TYPE */}
+            <CreateCampaignType
+              campaignTypeData={campaignTypeData}
+              onCampaignTypePress={onCampaignTypePress}
+              showLoader={editCampaignLoader}
+            />
+
+            {/* PRODUCTS IN CAMPAIGN */}
+            <CreateCompaignProducts
+              onAddProducts={() => addProductModalRef.current?.present()}
+              showBottomSpace={false}
+            />
+          </View>
+        </KeyboardAwareScrollView>
       </View>
-    </View>
+      <CampaignButtonGroup
+        isNewCampaign={isEmpty(campaignId)}
+        onCreateNewCampaign={
+          isLockedCustomer ? showLockedCustomerMsg : onCreateNewCampaign
+        }
+        onUpdateCampaign={
+          isLockedCustomer ? showLockedCustomerMsg : onUpdateCampaign
+        }
+        onSendCampaign={
+          isLockedCustomer ? showLockedCustomerMsg : onSendCampaign
+        }
+        disabled={
+          mediafile === null ||
+          (mediafile && isEmpty(mediafile.path)) ||
+          isEmpty(campaignProducts) ||
+          !inputs.title.trim() ||
+          !inputs.description.trim()
+        }
+        sendCampaignLoader={allSendCampaignApiLoading}
+        updateCampaignLoader={updateCampaignResponse.isLoading}
+      />
+
+      <CampaignProductModal
+        ref={addProductModalRef}
+        onClose={() => {
+          if (isEmpty(campaignProducts)) {
+            dispatch(updateCampaignsProductData([]));
+            dispatch(removeSelectedIds());
+          }
+          addProductModalRef.current?.close();
+        }}
+      />
+    </>
   );
 };

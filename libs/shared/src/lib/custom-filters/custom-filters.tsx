@@ -1,13 +1,4 @@
 import React, { useContext, useRef, useState, useEffect } from 'react';
-import {
-  TouchableOpacity,
-  View,
-  StyleSheet,
-  Text,
-  ScrollView,
-  Image,
-  TextInput,
-} from 'react-native';
 import Popup from 'reactjs-popup';
 import { CustomSvg } from '../custom-svg/custom-svg';
 import { SHARED_SVGS } from '../assets';
@@ -16,15 +7,13 @@ import _ from 'lodash';
 import { colors } from '../colors/colors';
 import { Button } from '../button/button';
 import NewSwitchTabs from '../new-switch-tabs/new-switch-tabs';
-import { Avatar } from '../avatar/avatar';
-import Icon from 'react-native-easy-icon';
-import { Hoverable } from 'react-native-web-hover';
+import './custom-filters.scss';
 
 export interface FilterOption {
   id: string;
   text: string;
   avatarName?: string;
-  avatarUrl?: string;
+  imgUrl?: string;
   subText?: string;
 }
 interface SearchInput {
@@ -47,14 +36,24 @@ interface Tabs {
   tabButtonStyle: any;
   setSelectedTab: React.Dispatch<React.SetStateAction<number>>;
 }
+interface SearchInputOptions {
+  headerText: string;
+  placeholderText: string;
+  setTextInput: (text: string) => void;
+  textInput: string;
+}
 
 interface CustomFiltersProps {
   multiSelection: boolean;
   options: FilterOption[];
+  secondaryOptions?: FilterOption[];
+  searchInputOptions?: SearchInputOptions[];
+  secondaryHeader?: string;
   setSelectedIds: React.Dispatch<React.SetStateAction<string[]>>;
   selectedIds: string[];
   searchInput?: SearchInput;
   textWithImage?: boolean;
+  filterType?: 'search' | 'option';
   tabs: Tabs;
 }
 
@@ -66,25 +65,23 @@ export const CustomFilters: React.FC<CustomFiltersProps> = ({
   searchInput,
   textWithImage,
   tabs,
+  secondaryOptions,
+  secondaryHeader,
+  filterType,
+  searchInputOptions,
 }) => {
   const [searchText, setSearchText] = useState('');
   const [highlight, setHighlight] = useState(false);
   const [open, setOpen] = useState(false);
   const [filteredData, setFilteredData] = useState<FilterOption[]>([]);
 
-  const [ids, setIds] = useState<string[]>(['all']);
+  const [ids, setIds] = useState<string[]>(['']);
 
   const theme = useContext(ThemeContext).theme;
   const ref = useRef() as any;
-  const scrollViewRef = useRef() as any;
+  const scrolldivRef = useRef() as any;
 
   const baseColor = theme.table.linearGradient.primary;
-
-  const inputRef = useRef<TextInput>(null);
-  useEffect(() => {
-    // Focus on the input field when the component mounts
-    inputRef?.current?.focus();
-  }, []);
 
   useEffect(() => {
     if (_.isEmpty(selectedIds)) {
@@ -107,22 +104,14 @@ export const CustomFilters: React.FC<CustomFiltersProps> = ({
     }
   }, [searchText, tabs]);
 
-  const handleKeyDown = (e: any) => {
-    if (e.code === 'Enter') {
-      console.log(e, 'event');
-      setSearchText(e?.target?.value);
-    }
-  };
+  // const handleKeyDown = (e: any) => {
+  //   if (e.code === 'Enter') {
+  //     console.log(e, 'event');
+  //     setSearchText(e?.target?.value);
+  //   }
+  // };
 
-  const all = {
-    id: 'all',
-    text: 'All',
-  };
-
-  const optionsData = [
-    all,
-    ...(filteredData?.length > 0 ? filteredData : options),
-  ];
+  const optionsData = filteredData?.length > 0 ? filteredData : options;
 
   const renderListItem = (option: FilterOption) => {
     const isOptionIncludes = ids?.some((x) => x === option?.id);
@@ -138,112 +127,104 @@ export const CustomFilters: React.FC<CustomFiltersProps> = ({
         setIds([option?.id]);
       }
     };
-    
+
     return (
-      <Hoverable>
-        {({ hovered }) => (
+      <div className="custom-filters-list-item" onClick={updateFilter}>
+        {isOptionIncludes ? (
+          <img
+            src={SHARED_SVGS.CheckBoxZonoBlue}
+            style={{
+              paddingRight: 4,
+              marginLeft: 4,
+              height: 18,
+              width: 18,
+            }}
+          />
+        ) : (
+          <img
+            src={SHARED_SVGS.CheckBoxDefault}
+            style={{
+              paddingRight: 4,
+              marginLeft: 4,
+              height: 18,
+              width: 18,
+            }}
+          />
+        )}
+        {textWithImage ? (
           <div
             style={{
-              ...styles.listItem,
-              backgroundColor: hovered ? '#e8f4fb' : 'transparent',
-              borderColor: hovered ? '#78c4ef' : 'transparent',
+              display: 'flex',
+              flexDirection: 'row',
+              alignItems: 'center',
             }}
-            onClick={updateFilter}
           >
-            {isOptionIncludes ? (
-              <Icon
-                type={!multiSelection ? 'fontisto' : 'material'}
-                name={!multiSelection ? 'radio-btn-active' : 'check-circle'}
-                color={theme.status.success}
-                size={!multiSelection ? 16.5 : 20}
-                style={{
-                  paddingRight: !multiSelection ? 4 : 2.4,
-                  marginLeft: !multiSelection ? 0 : -2,
-                }}
+            <div
+              style={{
+                marginLeft: 4,
+                marginRight: 4,
+                display: 'flex',
+                alignItems: 'center',
+              }}
+            >
+              <img
+                src={option.imgUrl}
+                alt=""
+                style={{ height: 20, width: 20 }}
               />
-            ) : (
-              <Icon
-                type={!multiSelection ? 'fontisto' : 'entypo'}
-                name={!multiSelection ? 'radio-btn-passive' : 'circle'}
-                color={'#8590A2'}
-                size={!multiSelection ? 16.5 : 16.5}
-                style={{ paddingRight: 4 }}
-              />
-            )}
-            {textWithImage && option.id !== 'all' ? (
-              <div style={styles.flexRow}>
-                <View style={{ marginHorizontal: 4, marginRight: 10 }}>
-                  <Avatar
-                    title={option.avatarName?.toLocaleUpperCase() ?? ''}
-                    cfa={true}
-                    profileUrl={option.avatarUrl ?? ''}
-                    size={20}
-                  />
-                </View>
-                <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                  <Text
-                    style={{
-                      fontSize: 14,
-                      fontFamily: theme.fontConfig.regular.fontFamily,
-                      color: hovered ? '#33A7E8' : theme.text.primary,
-                      marginRight: 4,
-                    }}
-                  >
-                    {option?.text ?? '-'}
-                  </Text>
-                  <Text
-                    style={{
-                      color: '#8590A2',
-                      fontSize: 12,
-                      fontFamily: theme.fontConfig.regular.fontFamily,
-                    }}
-                  >
-                    {option?.subText ?? ''}
-                  </Text>
-                </View>
-              </div>
-            ) : (
-              <Text
-                style={{
-                  fontSize: 14,
-                  fontFamily: theme.fontConfig.regular.fontFamily,
-                  color: hovered ? '#33A7E8' : theme.text.primary,
-                  marginLeft: 8,
-                }}
-              >
-                {option?.text ?? '-'}
-              </Text>
-            )}
+            </div>
+            <div
+              style={{
+                ...theme.fontConfig.regular,
+                fontSize: 14,
+                color: '#242b35',
+                marginRight: 4,
+              }}
+            >
+              {option?.text ?? '-'}
+            </div>
+          </div>
+        ) : (
+          <div
+            style={{
+              ...theme.fontConfig.regular,
+              fontSize: 14,
+              marginLeft: 8,
+            }}
+          >
+            {option?.text ?? '-'}
           </div>
         )}
-      </Hoverable>
+      </div>
     );
   };
 
   return (
-    <TouchableOpacity activeOpacity={1}>
+    <div className="custom-filters-root">
       <Popup
         ref={ref}
         trigger={
-          <View
-            style={[
-              styles.filterButton,
-              highlight
+          <div
+            style={{
+              borderRadius: 6,
+              marginTop: 4,
+              borderWidth: 1,
+              ...(highlight
                 ? theme.filterButton.selected
                 : baseColor
                 ? { backgroundColor: baseColor, borderColor: baseColor }
-                : theme.filterButton.unselected,
-            ]}
+                : theme.filterButton.unselected),
+            }}
           >
             <CustomSvg
               svg={SHARED_SVGS.FilterNew}
-              height={30}
-              width={30}
+              height={25}
+              width={25}
               colors={{
                 fill: highlight ? theme.filter.highlight : theme.filter.text,
               }}
             />
-          </View>
+          </div>
         }
         on={['click']}
         position={['bottom left', 'bottom right']}
@@ -265,60 +246,17 @@ export const CustomFilters: React.FC<CustomFiltersProps> = ({
           boxShadow: '0px 2px 4px #00000014',
         }}
       >
-        <View
-          style={[
-            styles.container,
-            {
-              backgroundColor: theme.enableEdit
-                ? 'rgb(52, 53, 62)'
-                : theme.primary,
-              borderColor: theme.enableEdit ? 'transparent' : '#C9CCD680',
-            },
-          ]}
-        >
-          <View
-            style={{
-              flexDirection: 'row',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              paddingHorizontal: 3,
-              marginHorizontal: 15,
-            }}
-          >
-            <Text
-              style={[
-                styles.semiBoldText,
-                {
-                  fontSize: 14,
-                  color: theme.text.primary,
-                  fontFamily: theme.fontConfig.bold.fontFamily,
-                },
-              ]}
+        <div className="custom-filters-popup-container">
+          
+          <div className='custom-filters-top-container'>
+          <div className="custom-filters-popup-header-container">
+            <div
+              style={theme.fontConfig.bold}
+              className="custom-filters-popup-header-text"
             >
               FILTERS
-            </Text>
-            <TouchableOpacity
-              disabled={ids?.length === 0}
-              onPress={() => {
-                setIds([]);
-                setSelectedIds([]);
-                // ref?.current?.close();
-              }}
-            >
-              <Text
-                style={{
-                  fontSize: 14,
-                  fontFamily: theme.fontConfig.bold.fontFamily,
-                  color:
-                    ids?.length > 0
-                      ? theme.filter.tick
-                      : theme.addToCart.backGround,
-                }}
-              >
-                Clear Filter
-              </Text>
-            </TouchableOpacity>
-          </View>
+            </div>
+          </div>
           <NewSwitchTabs
             tabs={tabs?.tabItems}
             selectedTab={tabs?.selectedTab}
@@ -326,44 +264,117 @@ export const CustomFilters: React.FC<CustomFiltersProps> = ({
             tabButtonStyle={tabs?.tabButtonStyle}
             tabButtonContainerStyles={{ paddingTop: 12 }}
           />
-          <View style={styles.hrLine} />
-          {searchInput?.isSearchIncludes && (
-            <View style={[styles.searchContainer]}>
-              <View style={[styles.inputBox]}>
-                <Image
-                  source={{ uri: SHARED_SVGS.searchIcon }}
-                  style={{ width: 26, height: 26 }}
-                />
-                <TextInput
-                  style={{
-                    width: '90%',
-                    color: theme.text.primary,
-                    ...theme.fontConfig.semiBold,
-                  }}
-                  value={searchText}
-                  onKeyPress={handleKeyDown}
-                  onChangeText={setSearchText}
-                  ref={inputRef}
-                  placeholder={searchInput.placeholderText}
-                  placeholderTextColor={'#BFC0C2'}
-                />
-              </View>
-            </View>
-          )}
+          <div className="hr-line" />
+          {filterType === 'option' ? (
+            <>
+              <div
+                ref={scrolldivRef}
+                style={{
+                  display: 'flex',
+                  flexDirection: 'column',
+                  overflow: 'hidden',
+                  paddingTop: 10,
+                }}
+              >
+                {optionsData?.map((option) => renderListItem(option))}
+              </div>
 
-          <ScrollView
-            ref={scrollViewRef}
-            showsVerticalScrollIndicator={true}
-            style={styles.lstItemContainer}
-          >
-            {optionsData?.map((option) => renderListItem(option))}
-          </ScrollView>
-          <View
+              {secondaryOptions && (
+                <>
+                  <div className="hr-line" />
+                  <div
+                    style={{
+                      ...theme.fontConfig.regular,
+                      fontSize: 14,
+                      color: '#242b35',
+                      lineHeight: 16,
+                    }}
+                  >
+                    {secondaryHeader ?? ''}
+                  </div>
+                  {secondaryOptions?.map((option) => renderListItem(option))}
+                </>
+              )}
+            </>
+          ) : (
+            searchInputOptions?.map((item) => (
+              <div style={{ display: 'flex', flexDirection: 'column' }}>
+                <div
+                  style={{
+                    marginLeft: 15,
+                    marginRight: 15,
+                    marginTop: 7,
+                    display: 'flex',
+                  }}
+                >
+                  <div
+                    style={{
+                      border: '1px solid #D9D9D9',
+                      width: '100%',
+                      borderRadius: 6,
+                      borderWidth: 1,
+                      padding: 5,
+                      flexDirection: 'row',
+                      display: 'flex',
+                      height: 30,
+                    }}
+                  >
+                    <img
+                      src={SHARED_SVGS.searchIcon}
+                      style={{ width: 26, height: 26 }}
+                    />
+                    <input
+                      style={{
+                        width: '90%',
+                        border: 'none',
+                        color: theme.text.primary,
+                        ...theme.fontConfig.semiBold,
+                      }}
+                      value={item.textInput}
+                      onChange={(e) => {
+                        item?.setTextInput(e.target.value);
+                      }}
+                      placeholder={item.placeholderText}
+                      // placeholderTextColor={'#BFC0C2'}
+                    />
+                  </div>
+                </div>
+              </div>
+            ))
+          )}
+          </div>
+
+      
+        <div style={{display: 'flex', flexDirection: 'column'}}>
+        <div className="hr-line" />
+          <div
             style={{
-              marginHorizontal: 15,
-              justifyContent: 'center',
+              marginLeft: 15,
+              marginRight: 15,
+              display: 'flex',
+              alignItems: 'center',
+              height: 48,
+              justifyContent: 'space-between',
             }}
           >
+            <div
+              onClick={() => {
+                setIds([]);
+                setSelectedIds([]);
+                // ref?.current?.close();
+              }}
+            >
+              <div
+                style={{
+                  fontSize: 14,
+                  ...theme.fontConfig.semiBold,
+                  color:
+                    ids?.length > 0 ? '#DD360C' : theme.addToCart.backGround,
+                }}
+              >
+                Clear Filter
+              </div>
+            </div>
             <Button
               variant="gradient"
               gradientColors={
@@ -371,120 +382,33 @@ export const CustomFilters: React.FC<CustomFiltersProps> = ({
                   ? Object.values(theme.gradientButton)
                   : ['#999', '#999']
               }
-              text={'Apply Filter'}
+              text={'Apply'}
               disabled={ids?.length === 0}
-              style={styles.button}
-              textStyle={[
-                styles.buttonText,
-                {
-                  fontFamily: theme.fontConfig.semiBold.fontFamily,
-                },
-              ]}
+              style={{
+                height: 32,
+                width: 132,
+                borderRadius: 4,
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+              textStyle={{
+                color: '#fff',
+                fontSize: 14,
+                fontFamily: theme.fontConfig.semiBold.fontFamily,
+              }}
               onPress={() => {
                 ids?.includes('all') ? setSelectedIds([]) : setSelectedIds(ids);
                 setSearchText('');
                 ref?.current?.close();
               }}
             />
-          </View>
-        </View>
+          </div>
+        </div>
+
+         
+        </div>
       </Popup>
-    </TouchableOpacity>
+    </div>
   );
 };
-
-const styles = StyleSheet.create({
-  filterButton: {
-    borderRadius: 6,
-    borderWidth: 1,
-  },
-  container: {
-    borderRadius: 6,
-    borderWidth: 1,
-    minWidth: 336,
-    borderStyle: 'solid',
-    shadowColor: '#0000000A',
-    shadowOffset: { width: 0, height: 0 },
-    shadowRadius: 20,
-    paddingVertical: 15,
-    minHeight: 300,
-    maxHeight: 550,
-  },
-  flexRow: {
-    display: 'flex',
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  semiBoldText: {
-    fontSize: 12,
-    fontWeight: '600',
-    letterSpacing: 1,
-  },
-  inputBox: {
-    border: 'none',
-    width: '100%',
-    borderRadius: 4,
-    borderWidth: 0.5,
-    padding: 5,
-    flexDirection: 'row',
-  },
-  dropDownStyle: {
-    backgroundColor: '#373941',
-    borderRadius: 4,
-    padding: 10,
-    marginBottom: 10,
-    color: colors.white.color,
-  },
-  listStyle: {
-    maxHeight: 125,
-    flexWrap: 'wrap',
-  },
-  button: {
-    height: 35,
-    borderRadius: 4,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  buttonText: {
-    color: '#fff',
-    fontSize: 14,
-  },
-  searchContainer: {
-    borderWidth: 1,
-    borderColor: '#D5DAE3',
-    flexDirection: 'row',
-    borderRadius: 6,
-    // width: '100%',
-    maxHeight: 36,
-    paddingHorizontal: 5,
-    marginHorizontal: 15,
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginTop: 7,
-  },
-  listItem: {
-    minHeight: 24,
-    display: 'flex',
-    flexDirection: 'row',
-    justifyContent: 'flex-start',
-    alignItems: 'center',
-    paddingLeft: 15,
-    paddingRight: 15,
-    paddingTop: 8,
-    paddingBottom: 8,
-    cursor: 'pointer',
-  },
-  lstItemContainer: {
-    display: 'flex',
-    flexDirection: 'column',
-    height: 248,
-    overflow: 'hidden',
-    paddingTop: 10,
-  },
-  hrLine: {
-    width: '100%',
-    height: 1,
-    backgroundColor: '#DFE0E0',
-  },
-});

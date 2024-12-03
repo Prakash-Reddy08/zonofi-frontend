@@ -85,6 +85,11 @@ export const OrderLogs: React.FC<OrdersLogsProps> = ({
     >{`By ${updatedBy ?? '-'} ・ ${time}`}</Text>
   );
 
+  const formatPrice = (value: number | null) =>
+    value != null
+      ? (value / 100).toString().replace(/\.0$/, '')
+      : '-';
+  
   const getModifiedLogs = (data: Audit) => {
     return (
       <View style={[Styles.flexRow, { marginVertical: 8 }]}>
@@ -101,15 +106,7 @@ export const OrderLogs: React.FC<OrdersLogsProps> = ({
             ) : (
               <>
                 {' '}
-                {`Order Price modified from ${
-                  data?.changes?.unitPrice?.oldValue != null
-                    ? Math.trunc(data.changes.unitPrice.oldValue / 100)
-                    : '-'
-                } to ${
-                  data?.changes?.unitPrice?.newValue != null
-                    ? Math.trunc(data.changes.unitPrice.newValue / 100)
-                    : '-'
-                } `}
+                {`Order Price modified from ${formatPrice(data?.changes?.unitPrice?.oldValue)} to ${formatPrice(data?.changes?.unitPrice?.newValue)} `}
               </>
             )}
 

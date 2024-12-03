@@ -520,46 +520,38 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
   ) => (
     <ProtectedTouchableOpacity
       permissions={['claim_write']}
-      children={
-        <TouchableOpacity
-          style={{
-            backgroundColor: disabled
-              ? theme.disabledButton.background
-              : backgroundColor,
-            ...styles.button,
-          }}
-          disabled={disabled || isLoading}
-          onPress={onPress}
-        >
-          {isLoading ? (
-            <LoadingSpinner size={'small'} color={colors.white.color} />
-          ) : (
-            <>
-              <Text
-                style={{
-                  ...theme.fontConfig.bold,
-                  fontSize: 16,
-                  color: disabled
-                    ? theme.disabledButton.text
-                    : colors.white.color,
-                }}
-              >
-                {text}
-              </Text>
-              <Icon
-                type="material"
-                name="check-circle"
-                color={
-                  disabled ? theme.disabledButton.text : colors.white.color
-                }
-                size={16}
-                style={{ marginLeft: 8 }}
-              />
-            </>
-          )}
-        </TouchableOpacity>
-      }
-    />
+      style={{
+        backgroundColor: disabled
+          ? theme.disabledButton.background
+          : backgroundColor,
+        ...styles.button,
+      }}
+      disabled={disabled || isLoading}
+      onPress={onPress}
+    >
+      {isLoading ? (
+        <LoadingSpinner size={'small'} color={colors.white.color} />
+      ) : (
+        <>
+          <Text
+            style={{
+              ...theme.fontConfig.bold,
+              fontSize: 16,
+              color: disabled ? theme.disabledButton.text : colors.white.color,
+            }}
+          >
+            {text}
+          </Text>
+          <Icon
+            type="material"
+            name="check-circle"
+            color={disabled ? theme.disabledButton.text : colors.white.color}
+            size={16}
+            style={{ marginLeft: 8 }}
+          />
+        </>
+      )}
+    </ProtectedTouchableOpacity>
   );
 
   const rightButtons = (returnLines: any) => {

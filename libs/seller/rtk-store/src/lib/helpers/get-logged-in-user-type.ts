@@ -22,6 +22,6 @@ export const useGetLoggedInUserType = (): LoggedInUserType => {
     return 'sales';
   }
   if (_.isEmpty(workspaceData)) return 'principal';
-  if (workspaceData.isSeller && workspaceData.isBuyer) return 'distributor';
+  // if (workspaceData.isSeller && workspaceData.isBuyer) return 'distributor';
   return workspaceData.isSeller ? 'principal' : 'distributor';
 };

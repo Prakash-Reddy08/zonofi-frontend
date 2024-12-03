@@ -1,6 +1,8 @@
 import { useState, useEffect, useContext } from 'react';
 import { ThemeContext } from '@zonofi/shared';
 import {
+  Asset,
+  CategoryFilterItem,
   Cfa,
   MultiToastType,
   actionToastContent,
@@ -27,6 +29,8 @@ export interface PriceListItemForPayload {
   cfas: Cfa[];
   sku: string;
   isModified: boolean;
+  categories?: CategoryFilterItem[];
+  assets?: Asset[];
 }
 
 // Define the return type for the custom hook
@@ -119,6 +123,8 @@ export const useChatActionSendPriceList =
             cfas: item.productVariants[0]?.cfas,
             newPrice: item.productVariants[0]?.price / 100,
             isModified: false,
+            assets: item.productVariants[0]?.assets,
+            // categories: item.productVariants[0]?.categories,
           })
         );
         setAddedPriceListItems(data);

@@ -5,6 +5,7 @@ import {
   AssignTeamMemberDropDown,
   OptInModal,
 } from '@zonofi/communication-chats-stack';
+import HeaderAssignTeamMember from './header-team-member';
 import { isUndefined } from 'lodash';
 import {
   useAppSelector,
@@ -53,6 +54,8 @@ import {
   TostMsg,
   WarningModal,
   colors,
+  ResizeImages,
+  Tooltip,
 } from '@zonofi/shared';
 import { usePubNub } from 'pubnub-react';
 import { AddThreadMembers } from '@zonofi/comms-channels-stack';
@@ -64,7 +67,6 @@ import {
   MessageActionType,
   PaymentMessage,
 } from '@zonofi/common';
-import { Tooltip } from '@mui/material';
 import { Toast } from '@zonofi/seller-design-system';
 import './coonverstion-view.scss';
 
@@ -119,10 +121,9 @@ export const ConversationView: React.FC<ConversationProps> = ({
   );
   const loggedInUser = useGetLoggedInUserType();
 
-  const { issueThreads: selectedCustomerIssueThread } =
-    useGetIssueThreadsByCustomer({
-      customerId: customerId ?? '',
-    });
+  const { unreadCount: unreadIssuesCount } = useGetIssueThreadsByCustomer({
+    customerId: customerId ?? '',
+  });
 
   const onCloseModal = () => {
     dispatch(
@@ -248,7 +249,16 @@ export const ConversationView: React.FC<ConversationProps> = ({
     if (result) {
       const success = result.type === 'success';
       if (success && result?.output) {
-        const files = result?.output;
+        const files = await Promise.all(
+          result?.output.map(async (f) => {
+            const { file } = f;
+            if (file.type.startsWith('image')) {
+              const resizedPics: any = await ResizeImages([f]);
+              f.uri = resizedPics[0].path;
+            }
+            return f;
+          })
+        );
         onSuccess(files);
       }
     }
@@ -341,12 +351,7 @@ export const ConversationView: React.FC<ConversationProps> = ({
     });
   };
 
-  const unreadIssuesCount = useMemo(() => {
-    return selectedCustomerIssueThread?.reduce((acc, item) => {
-      acc += item?.unreadCount ?? 0;
-      return acc;
-    }, 0);
-  }, [selectedCustomerIssueThread]);
+  const [assignTeamPop, setAssignTeamPop] = useState(false);
 
   const isActiveActivities =
     actionDrawer.subType === SelectedTabEnum.ACTIVITIES;
@@ -361,31 +366,159 @@ export const ConversationView: React.FC<ConversationProps> = ({
         isBackShow={isBackShow}
         headerRightSection={
           type === ChannelTypeEnum.ISSUETHREAD ? (
-            issueStatus !== IssueStatus.CLOSED ? (
-              <div className="conversation-pn-header-right-action-button">
-                <span
-                  className="button-text"
-                  onClick={onUpdateThread}
-                  style={theme.fontConfig.regular}
-                >
-                  {updateThreadResponse?.isLoading
-                    ? 'Please wait...'
-                    : 'Mark as Resolved'}
+            <div style={{ display: 'flex' }}>
+              {issueStatus !== IssueStatus.CLOSED ? (
+                <div className="conversation-pn-header-right-action-button">
+                  <span
+                    className="button-text"
+                    onClick={onUpdateThread}
+                    style={theme.fontConfig.regular}
+                  >
+                    {updateThreadResponse?.isLoading
+                      ? 'Please wait...'
+                      : 'Mark as Resolved'}
+                  </span>
+                </div>
+              ) : (
+                <div className="conversation-pn-header-right-action-button2">
+                  <span
+                    className="button-text"
+                    onClick={onUpdateThread}
+                    style={theme.fontConfig.regular}
+                  >
+                    {updateThreadResponse?.isLoading
+                      ? 'Please wait...'
+                      : 'Reopen Issue'}
+                  </span>
+                </div>
+              )}
+
+              <button
+                type="button"
+                style={{
+                  width: '189px',
+                  height: '32px',
+                  padding: '6px 12px',
+                  color: '#EBF6FD',
+                  borderRadius: 4,
+                  marginLeft: 8,
+                  background: assignTeamPop ? '#EBF6FD' : 'none',
+                  border: '1px solid #32A7E8',
+                  display: 'flex',
+                  justifyContent: 'center',
+                  alignContent: 'center',
+                  gap: 4,
+                }}
+                onClick={() => {
+                  setAssignTeamPop(!assignTeamPop);
+                }}
+              >
+                <span style={{ color: '#32A7E8', fontSize: 14 }}>
+                  Assign Team Member
                 </span>
-              </div>
-            ) : (
-              <div className="conversation-pn-header-right-action-button2">
-                <span
-                  className="button-text"
-                  onClick={onUpdateThread}
-                  style={theme.fontConfig.regular}
+                <img
+                  src={SHARED_SVGS?.BlueArrowDown}
+                  alt=""
+                  width={20}
+                  height={20}
+                  style={{ paddingLeft: '2.5px' }}
+                />
+              </button>
+
+              {assignTeamPop && (
+                <div
+                  style={{
+                    width: '361px',
+                    height: '483px',
+                    padding: 16,
+                    gap: 12,
+                    boxShadow: '0px 4px 8px rgba(0, 0, 0, 0.1)',
+                    background: '#FFFFFF',
+                    position: 'fixed',
+                    top: '70px',
+
+                    right: '20px',
+                    borderRadius: '8px',
+
+                    zIndex: 1000,
+                  }}
                 >
-                  {updateThreadResponse?.isLoading
-                    ? 'Please wait...'
-                    : 'Reopen Issue'}
-                </span>
-              </div>
-            )
+                  <div>
+                    <div
+                      style={{
+                        fontFamily: 'Segoe-UI',
+                        fontWeight: 600,
+                        fontSize: '12px',
+                        lineHeight: '12px',
+                        color: '#000000',
+                      }}
+                    >
+                      Assign team member to issue
+                    </div>
+                    <p
+                      style={{
+                        fontFamily: 'Segoe-UI',
+                        fontWeight: 400,
+                        fontSize: 12,
+                        marginTop: 10,
+                      }}
+                    >
+                      Assigned team member will have access to respond and solve
+                      the issue
+                    </p>
+                    <HeaderAssignTeamMember />
+                  </div>
+                </div>
+              )}
+
+              {/* <CustomPopUp
+                popupRef={popupRef}
+                open={assignTeamPop}
+                onOpen={() => setAssignTeamPop(true)}
+                onClose={() => setAssignTeamPop(false)}
+                icon={
+                  <button
+                    type="button"
+                    style={{
+                      width: '189px',
+                      height: '32px',
+                      padding: '6px 12px',
+                      color: '#32A7E8',
+                      background: '#EBF6FD',
+                      borderRadius: 4,
+                      marginLeft: 8,
+                      border: '1px solid',
+                      display: 'flex',
+                      justifyContent: 'center',
+                      alignContent: 'center',
+                      gap: 4,
+                    }}
+                    onClick={() => {}}
+                  >
+                    <span>Assign Team Member</span>
+                    <img src={SHARED_SVGS?.BlueArrowDown} alt="" />
+                  </button>
+                }
+                content={
+                  <div
+                    style={{
+                      width: '361px',
+                      height: '380px',
+                      padding: 16,
+                      gap: 12,
+                      boxShadow: '0px 4px 8px rgba(0, 0, 0, 0.1)',
+                      background: '#FFFFFF',
+                    }}
+                  >
+                    <div>
+                      <span>Assign team member</span>
+                      <HeaderAssignTeamMember />
+                    </div>
+                  </div>
+                }
+                event={'hover'}
+              /> */}
+            </div>
           ) : type === ChannelTypeEnum.CUSTOMERTHREAD ? (
             <div
               style={{
@@ -491,6 +624,7 @@ export const ConversationView: React.FC<ConversationProps> = ({
                     <img
                       src={ChatSVGS.Share}
                       className="conversation-header-share-icon"
+                      alt=""
                     />
                   </div>
                 </Tooltip>
@@ -501,7 +635,7 @@ export const ConversationView: React.FC<ConversationProps> = ({
         handleUploadMedia={handleUploadMedia}
         onCustomerLocked={onCustomerLocked}
       />
-      <ChatActionDrawer getCartSummary={getCartSummary} cartCount={cartCount} />
+      <ChatActionDrawer />
       <ForwardMessage
         openModal={action === 'forward'}
         onClose={onCloseModal}

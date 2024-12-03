@@ -48,6 +48,7 @@ import {
   DiscountType,
   getWorkspaceId,
   getSelectedPrincipalAccount,
+  useCancelOrderMutation,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate, useLocation } from 'react-router-dom';
 import LinearGradient from 'react-native-linear-gradient';
@@ -58,7 +59,7 @@ import {
   PoOrderDetailsSummary,
 } from '@zonofi/commerce-orders-stack';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
-import _, { isArray, isEmpty } from 'lodash';
+import _, { isArray, isEmpty, isString } from 'lodash';
 import {
   AppliedSmartFilterView,
   CustomHeader,
@@ -98,6 +99,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
   );
   const [downloadPoFileDetails, downloadPoFileResponse] =
     useLazyDownloadPOFileDetailsQuery();
+  const [cancelOrder, cancelOrderResponse] = useCancelOrderMutation();
 
   const [errorMessage, setErrorMessage] = useState('');
   const [toast, setToast] = useState(false);
@@ -225,6 +227,24 @@ export const PoOrderDetailsScreen: React.FC = () => {
     isCFAPermittedToCreateOrder,
   ]);
 
+  const showCancelOrderBtn = useMemo(() => {
+    if (loggedInUserType === 'distributor') {
+      if (
+        response?.data?.userType !== 'C' &&
+        response?.data?.orderState?.toLowerCase()?.includes('submitted')
+      ) {
+        return true;
+      }
+    } else if (
+      response?.data?.orderState?.toLowerCase()?.includes('submitted') ||
+      response?.data?.orderState?.toLowerCase()?.includes('approved')
+    ) {
+      return true;
+    }
+
+    return false;
+  }, [loggedInUserType, response]);
+
   const showNotifyBtn = useMemo(() => {
     if (
       !['distributor'].includes(loggedInUserType) &&
@@ -260,6 +280,21 @@ export const PoOrderDetailsScreen: React.FC = () => {
   }
 
   const unfilteredColumnConfig = useAppSelector(getConfigByTableKey(columnKey));
+
+  const onCancelOrder = () => {
+    cancelOrder({
+      workspaceId: workspaceId,
+      sellerWorkspaceId:
+        loggedInUserType === 'distributor'
+          ? principalWorkspaceDetails?.sellerId
+          : workspaceId,
+      orderId: orderId,
+      customerId:
+        location.state?.customerId ||
+        response?.data?.customerId ||
+        selectedPrincipal?.inviteId,
+    });
+  };
 
   const columnConfig = useMemo(() => {
     if (
@@ -478,6 +513,22 @@ export const PoOrderDetailsScreen: React.FC = () => {
         btnRightText: 'Cancel',
         btnRightOnClick: () => {
           setDeletingLine(undefined);
+          setShowWarningModal(false);
+        },
+      });
+    } else if (activeModalType === 'cancelOrder') {
+      return renderWarningModal({
+        type: 'warning',
+        title: 'Warning',
+        description: 'Are you sure, you want to Cancel Order?',
+        singleBtn: false,
+        btnLeftText: 'No',
+        btnLeftOnClick: () => {
+          setShowWarningModal(false);
+        },
+        btnRightText: 'Yes',
+        btnRightOnClick: () => {
+          onCancelOrder();
           setShowWarningModal(false);
         },
       });
@@ -760,7 +811,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
             poFileLineId: deletingLine?.poFileLineId,
           },
         ],
-        orderId: deletingLine?.orderId?.toString(),
+        orderId: orderId?.toString(),
         poFileId: response?.data?.pofileId,
       },
     });
@@ -987,7 +1038,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
       }
 
       dispatch(updateSearchActive(false));
-      dispatch(updateSearchKey(''));
+      // dispatch(updateSearchKey(''));
       setShowWarningModal(false);
       setEditingLineId(undefined);
       setReplacingLine(undefined);
@@ -1019,6 +1070,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
             type: ErrorVariants.DANGER,
             canDisplay: true,
             responseStatus: 'Error',
+            position: 'left',
           })
         );
       } else if (
@@ -1033,6 +1085,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
             type: ErrorVariants.DANGER,
             canDisplay: true,
             responseStatus: 'Error',
+            position: 'left',
           })
         );
       } else {
@@ -1042,6 +1095,25 @@ export const PoOrderDetailsScreen: React.FC = () => {
             type: ErrorVariants.DANGER,
             canDisplay: true,
             responseStatus: 'Error',
+            position: 'left',
+          })
+        );
+      }
+    }
+    if (
+      editOrderResponse?.isSuccess &&
+      editOrderResponse?.data?.errors?.length !== 0
+    ) {
+      const errorMsg = editOrderResponse?.data?.errors?.[0]?.msg;
+      console.log('errorMsg: ', errorMsg);
+      if (isString(errorMsg) && !isEmpty(errorMsg)) {
+        dispatch(
+          showToast({
+            message: errorMsg,
+            type: ErrorVariants.DANGER,
+            canDisplay: true,
+            responseStatus: 'Error',
+            position: 'left',
           })
         );
       }
@@ -1246,6 +1318,12 @@ export const PoOrderDetailsScreen: React.FC = () => {
     };
   }, [response]);
 
+  useEffect(() => {
+    if (cancelOrderResponse?.isSuccess && cancelOrderResponse?.data) {
+      fetch(getPayload());
+    }
+  }, [cancelOrderResponse]);
+
   return (
     <LinearGradient
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
@@ -1254,6 +1332,10 @@ export const PoOrderDetailsScreen: React.FC = () => {
       <OrderDetailsHeader
         value={response?.data?.refOrderNumber ?? '-'}
         isDownloading={isDownLoading}
+        onCancel={() => {
+          setActiveModalType('cancelOrder');
+          setShowWarningModal(true);
+        }}
         goBack={goBack}
         invoices={response?.data?.invoiceSummary?.invoices?.map(
           (curInvoice) => ({
@@ -1291,6 +1373,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
         onConfirmOrder={onConfirmOrder}
         isConfirming={updateCoNumberResponse?.isLoading}
         unconfirmedLines={unconfirmedLines}
+        showCancelOrderBtn={showCancelOrderBtn}
       />
       <PoOrderDetailsSummary
         summary={summaryData}

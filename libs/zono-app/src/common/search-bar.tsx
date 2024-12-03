@@ -27,6 +27,7 @@ interface SearchBarProps {
   iconColor?: ColorValue;
   ICON_SIZE?: number;
   autoFocus?: boolean;
+  addHorizontalPadding?: boolean;
 }
 
 export const SearchBar: React.FC<SearchBarProps> = ({
@@ -46,6 +47,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({
   iconColor,
   ICON_SIZE = 18,
   autoFocus = true,
+  addHorizontalPadding = true,
 }) => {
   const textInputRef = React.useRef<TextInput>(null);
   React.useEffect(() => {
@@ -75,7 +77,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({
       style={[
         globalStyles.flex1,
         globalStyles.flexRowAlCenterJcSpaceBetn,
-        globalStyles.pH12,
+        addHorizontalPadding && globalStyles.pH12,
         globalStyles.gap16,
       ]}
     >

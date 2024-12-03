@@ -86,7 +86,10 @@ export const ALL_ROUTES: any = {
   SUPPORT_HOME_PAGE: { path: '/support/home', permissions: [] },
   SUPPORT_CUSTOMERS_LIST: { path: '/support/customers', permissions: [] },
   SUPPORT_REPORTS_LIST: { path: '/support/reports', permissions: [] },
-
+  SALES_TEAM_ACTIVITY_MEMBER_DETAILS: {
+    path: '/admin/sales-team-activity/member-details',
+    permissions: [],
+  },
   LOGIN: { path: '/login' }, // Onboarding Route
   OTP: { path: '/otp' }, // Onboarding Route
   // REPORTS_PAGE: {
@@ -179,6 +182,10 @@ export const ALL_ROUTES: any = {
   },
   ERP_UPLOAD_BATCH_DETAILS: {
     path: '/admin/erp-upload/details',
+    permissions: ['settings_read'],
+  },
+  ERP_UPLOAD_BATCH_COLUMN_MAPPING: {
+    path: '/admin/erp-upload/column-map',
     permissions: ['settings_read'],
   },
   FIRM_DETAILS: {
@@ -541,6 +548,9 @@ export const PERMISSIONS_LIST = {
   },
   PRICE_LIST: {
     permission: [],
+  },
+  CAMPAIGNS: {
+    permissions: [],
   },
   // PRINCIPAL SETTINGS CASES
 };

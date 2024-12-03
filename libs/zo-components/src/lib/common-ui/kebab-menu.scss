@@ -1,0 +1,20 @@
+.kebab-menu {
+  &-option-list {
+    position: absolute;
+    right: 0;
+    border-radius: 6px;
+    width: 200px;
+    box-shadow: 0px 0px 12px 0px #00000040;
+    background-color: white;
+    box-shadow: 0px 0px 12px 0px #00000040;
+  }
+
+  &-option {
+    padding: 12px;
+    width: 100%;
+    cursor: pointer;
+    &:hover {
+      background-color: #e8f4fb;
+    }
+  }
+}

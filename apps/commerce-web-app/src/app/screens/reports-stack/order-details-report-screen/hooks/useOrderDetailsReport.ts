@@ -48,7 +48,8 @@ export const useOrderDetailsReport = () => {
     const customer = appliedSiftFilters?.customer;
     const cfa = appliedSiftFilters?.cfa;
     const tags = appliedSiftFilters?.tags;
-    const salesmen = appliedSiftFilters?.salesmen;
+    const salesmen = appliedSiftFilters?.salesmenIds;
+    const checkinIds = appliedSiftFilters?.checkinIds;
     const productVariantIds = appliedSiftFilters?.productVariantIds;
 
     const payload = {
@@ -65,6 +66,7 @@ export const useOrderDetailsReport = () => {
       productVariantIds: productVariantIds,
       cfaIds: cfa,
       tags: tags,
+      checkinIds: checkinIds,
       orderBy: [
         {
           column: sortBy,

@@ -1,7 +1,7 @@
 import React, { useContext, useState } from 'react';
 import { TextInput, ColorValue } from 'react-native';
 import { ThemeContext } from '../contexts/ThemeContext';
-import { textInputValidate } from '../helpers';
+import { textInputValidate } from '@zonofi/common';
 
 interface TextInputProps {
   defaultValue?: string;

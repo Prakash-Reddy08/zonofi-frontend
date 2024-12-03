@@ -29,6 +29,7 @@ interface SearchViewProps<T> {
   isSearchListHeaderPresent?: boolean;
   isDividerVisible?: boolean;
   extraData?: any;
+  onEndReached?: () => void;
 }
 export const SearchView = <T,>({
   recentSearchType,
@@ -40,6 +41,7 @@ export const SearchView = <T,>({
   isSearchListHeaderPresent,
   isDividerVisible,
   extraData,
+  onEndReached,
 }: PropsWithChildren<SearchViewProps<T>>): JSX.Element => {
   const searchedKey = useAppSelector(getSearchKey);
   const recentSearches = useAppSelector(getRecentSearches);
@@ -179,6 +181,7 @@ export const SearchView = <T,>({
             ListEmptyComponent={<SearchEmptyView />}
             contentContainerStyle={{ paddingHorizontal: 16 }}
             extraData={extraData}
+            onEndReached={onEndReached}
           />
         )}
       </View>

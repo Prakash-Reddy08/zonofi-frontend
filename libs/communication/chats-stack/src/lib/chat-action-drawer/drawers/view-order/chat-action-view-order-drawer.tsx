@@ -576,6 +576,7 @@ export const ChatActionViewOrderDrawer: React.FC<{
             setSearchActive={setSearchActive}
             searchKey={searchKey}
             setSearchKey={setSearchKey}
+            getOrder={getOrder}
             orderId={orderId}
             onCloseActionDrawer={onCloseActionDrawer}
             notifyToBuyerFlag={
@@ -641,6 +642,7 @@ const extractDataFromOrder = (
     total,
     notifyToBuyer,
     fullFillmentLocationId,
+    userType,
   } = data || {};
   const orderlines: OrderDataLine[] = lines?.map((line) => {
     const {
@@ -659,6 +661,7 @@ const extractDataFromOrder = (
       uploadedProductName,
       uploadedQty,
       lineDiscount,
+      assets,
     } = line || {};
     return {
       sequence: line?.sequence,
@@ -685,6 +688,7 @@ const extractDataFromOrder = (
       uploadedProductName,
       uploadedQuantity: uploadedQty,
       lineDiscount,
+      assets,
     };
   });
 
@@ -707,6 +711,7 @@ const extractDataFromOrder = (
     total: Number(total),
     notifyToBuyer,
     cfaId: fullFillmentLocationId,
+    userType,
   };
 };
 
@@ -728,6 +733,7 @@ const extractDataFromPO = (data: PoOrderDetailsResponse): OrderData => {
     orderedBy,
     total,
     notifyToBuyer,
+    userType,
   } = data || {};
   const polines: OrderDataLine[] = lines?.map((line) => {
     const {
@@ -748,6 +754,7 @@ const extractDataFromPO = (data: PoOrderDetailsResponse): OrderData => {
       promotionNames,
       lineDiscount,
       cfaId,
+      assets,
     } = line || {};
     return {
       sequence: line?.sequence,
@@ -775,6 +782,7 @@ const extractDataFromPO = (data: PoOrderDetailsResponse): OrderData => {
       uploadedQuantity: uploadedQty,
       lineDiscount,
       cfaId,
+      assets,
     };
   });
 
@@ -799,6 +807,7 @@ const extractDataFromPO = (data: PoOrderDetailsResponse): OrderData => {
     total: Number(total),
     notifyToBuyer: notifyToBuyer,
     cfaId: lines[0]?.cfaId,
+    userType,
   };
 };
 

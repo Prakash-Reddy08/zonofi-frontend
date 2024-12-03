@@ -102,7 +102,7 @@ export const CfaDetailsDrawer: React.FC<CfaDetailsDrawerProps> = ({
   useEffect(() => {
     if (!_.isEmpty(locationId)) {
       if (selectedTab === 0) {
-        fetch(locationId);
+        fetch({cfaId:locationId, workspaceId: workspaceId});
       } else if (selectedTab === 1) {
         fetchCfaAndDivisionCustomers({
           workspaceId: workspaceId,

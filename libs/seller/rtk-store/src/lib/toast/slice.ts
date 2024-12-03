@@ -9,6 +9,7 @@ export const initialToastState: Toast = {
   message: '',
   responseStatus: '',
   type: ErrorVariants.SUCCESS,
+  position: 'right',
 };
 
 export const toastSlice = createSlice({

@@ -12,6 +12,7 @@ interface TexWithTruncateProps {
   fontSize?: number;
   color?: string;
   textWithHyperLink?: boolean;
+  textWithHover?: boolean;
   onClickAction?: () => void
 }
 
@@ -19,6 +20,7 @@ export const TexWithTruncate: React.FC<TexWithTruncateProps> = ({
   title,
   truncateValue = 17,
   fontFamily,
+  textWithHover,
   fontSize = 16,
   color,
   textWithHyperLink = false,
@@ -40,7 +42,7 @@ export const TexWithTruncate: React.FC<TexWithTruncateProps> = ({
             margin: 0,
             marginBottom: 3,  
             whiteSpace: 'nowrap',
-            cursor: textWithHyperLink ? 'pointer' : 'default',
+            cursor: textWithHyperLink || textWithHover ? 'pointer' : 'default',
             textDecoration:  textWithHyperLink ? 'underline' : 'none',
           }}
           onClick={() => {

@@ -139,9 +139,7 @@ export const ColumnFilter: React.FC<ColumnFilterProps> = ({
                 }
                 left={() => (
                   <Checkbox
-                    color={theme.secondary}
-                    disabled={item.isDefault}
-                    uncheckedColor={theme.columnFilter.checkBoxUnchecked}
+                    color={item.isDefault}
                     status={item.isVisible ? 'checked' : 'unchecked'}
                     onPress={() => {
                       handleCheckBoxStatus(itemId);

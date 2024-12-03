@@ -1,4 +1,9 @@
-import { AllInclusiveTable, ChartSkeleton, ThemeContext } from '@zonofi/shared';
+import {
+  AllInclusiveTable,
+  ChartSkeleton,
+  SelectedReportDate,
+  ThemeContext,
+} from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
 
 import React, { useContext, useEffect } from 'react';
@@ -18,8 +23,14 @@ import {
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { OrderStatusTags, getOrderStatusText } from '@zonofi/commerce-common';
 import { getFormattedAmount } from '@zonofi/common';
+import moment from 'moment';
+interface recentOrdersReport {
+  selectedDate: SelectedReportDate;
+}
 
-export const RecentOrdersReport: React.FC = () => {
+export const RecentOrdersReport: React.FC<recentOrdersReport> = ({
+  selectedDate,
+}) => {
   const navigate = useNavigate();
   const { theme } = useContext(ThemeContext);
   const loggedInUserType = useGetLoggedInUserType();
@@ -61,6 +72,7 @@ export const RecentOrdersReport: React.FC = () => {
     },
     customer: {
       name: 'Customer',
+      isComponent: true,
     },
     status: {
       name: 'Status',
@@ -76,7 +88,11 @@ export const RecentOrdersReport: React.FC = () => {
       return {
         orderId: (
           <button
-            onClick={() => navigate('/admin/orders')}
+            onClick={() =>
+              navigate(
+                `/admin/orders/${item?.orderid}?customerId=${item?.customerid}`
+              )
+            }
             type="button"
             className="recent-id"
           >
@@ -86,7 +102,32 @@ export const RecentOrdersReport: React.FC = () => {
         orderDate: item?.orderdate,
         qty: item?.numproducts,
         value: getFormattedAmount(Number(item?.totalvalue) / 100),
-        customer: item?.customername,
+        customer: (
+          <div style={{ display: 'flex', flexDirection: 'column' }}>
+            <span
+              style={{
+                fontFamily: 'Segoe-UI',
+                whiteSpace: 'nowrap',
+                display: 'flex',
+                alignItems: 'center',
+                color: 'rgb(52, 167, 232)',
+              }}
+            >
+              {item?.customerFirmName}
+            </span>
+            <span
+              style={{
+                color: 'rgb(117, 129, 149)',
+                fontFamily: 'Segoe-UI',
+                fontWeight: '500',
+                fontSize: 12,
+                margin: 1,
+              }}
+            >
+              {item?.customername}
+            </span>
+          </div>
+        ),
         status: (
           <OrderStatusTags orderStatus={getStatus(item.status)} inList={true} />
         ),
@@ -100,13 +141,25 @@ export const RecentOrdersReport: React.FC = () => {
       fetchRecentOrders({
         sellerWorkspaceId: workspaceId,
         cfaId: cfaId,
+        startDate: moment(selectedDate?.dateTime?.startDate)
+          .format('YYYY-MM-DD')
+          .toString(),
+        endDate: moment(selectedDate?.dateTime?.endDate)
+          .format('YYYY-MM-DD')
+          .toString(),
       });
     } else {
       fetchRecentOrders({
         sellerWorkspaceId: workspaceId,
+        startDate: moment(selectedDate?.dateTime?.startDate)
+          .format('YYYY-MM-DD')
+          .toString(),
+        endDate: moment(selectedDate?.dateTime?.endDate)
+          .format('YYYY-MM-DD')
+          .toString(),
       });
     }
-  }, []);
+  }, [selectedDate]);
 
   return (
     <HomeCard

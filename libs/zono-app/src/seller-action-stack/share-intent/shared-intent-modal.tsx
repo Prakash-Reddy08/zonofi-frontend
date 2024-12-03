@@ -1,35 +1,19 @@
 import { BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
 import { useNavigation } from '@react-navigation/native';
 import {
-  ChannelTypeEnum,
   ErrorVariants,
   RecentSearchTypes,
   dispatch,
   getCustomerThreads,
   getSearchKey,
-  getSelectedPrincipalAccount,
   getSharedIntent,
   getUserData,
-  getWorkspaceId,
   showToast,
   updateSearchKey,
   updateSharedIntent,
   useAppSelector,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
-import {
-  BottomSheetModalWrapper,
-  SearchEmptyView,
-  SharedIntentActionType,
-  SharedIntentView,
-  Strings,
-  ThreadMemberItem,
-  ThreadMemberList,
-  Toast,
-  ZONOAPPROUTES,
-  colors,
-  globalStyles,
-} from '@zonofi/zono-app';
 import React, { Ref, forwardRef, useMemo } from 'react';
 import ImagePicker from 'react-native-image-crop-picker';
 import PagerView from 'react-native-pager-view';
@@ -39,11 +23,23 @@ import {
   getPresignedUrl,
   useGetChannelDetails,
   usePublishMessage,
+  sortThreads,
 } from '@zonofi/chats-common';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import { MessagePayload, MessageType, UploadToS3 } from '@zonofi/common';
 import { v4 as uuidv4 } from 'uuid';
 import moment from 'moment';
+import {
+  BottomSheetModalWrapper,
+  SearchEmptyView,
+  ThreadMemberItem,
+  ThreadMemberList,
+  Toast,
+} from '../../common';
+import { Strings, ZONOAPPROUTES } from '../../constants';
+import { SharedIntentActionType } from '../../types';
+import { SharedIntentView } from './shared-intent-view';
+import { colors, globalStyles } from '../../styles';
 
 interface SharedIntentModalProps {}
 
@@ -53,7 +49,6 @@ export const SharedIntentModal = forwardRef(
     const statusBarHeight = insets.top;
     const user = useAppSelector(getUserData);
     const sharedIntent = useAppSelector(getSharedIntent);
-    const workspaceId = useAppSelector(getWorkspaceId);
     const [selectedTab, setSelectedTab] = React.useState(0);
     const { publishMessage } = usePublishMessage();
     const isDistributor = useGetLoggedInUserType() === 'distributor';
@@ -61,7 +56,6 @@ export const SharedIntentModal = forwardRef(
       SharedIntentActionType.SEND_IMAGE
     );
 
-    const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
     const navigation = useNavigation();
 
     const getSharedFileType = React.useCallback(async () => {
@@ -107,12 +101,7 @@ export const SharedIntentModal = forwardRef(
       });
 
     const customerThread = React.useMemo(
-      () =>
-        customerThreads.sort(
-          (a, b) =>
-            Number(b.latestMessageTimeToken || '0') -
-            Number(a.latestMessageTimeToken || '0')
-        ),
+      () => sortThreads(customerThreads),
       [customerThreads]
     );
 
@@ -208,7 +197,7 @@ export const SharedIntentModal = forwardRef(
           text: '',
           type: MessageType.MEDIA,
           sId: user.id,
-          cId: channel.id,
+          cId: channel?.id,
           cAt: moment().valueOf(),
           user: {
             firstName: user?.firstName,
@@ -218,11 +207,11 @@ export const SharedIntentModal = forwardRef(
             id: user?.id,
           },
           media: [fileInfo],
-          chnType: channel.channelType,
+          chnType: channel?.channelType,
           _v: 2,
         } as MessagePayload;
 
-        publishMessage(channel.id, message)
+        publishMessage(channel?.id || '', message)
           .then(() => {
             onClose();
             // @ts-ignore
@@ -378,9 +367,7 @@ export const SharedIntentModal = forwardRef(
         const selectedThread = customerThread?.find(
           (thread) => thread.id === selectedIds?.[0]
         );
-        const sellerWorkspaceId =
-          selectedPrincipal?.principalWorkspaceId || workspaceId;
-        getChannelDetails(selectedThread?.id);
+        getChannelDetails(selectedThread?.id || '');
       }
     };
 
@@ -421,8 +408,8 @@ export const SharedIntentModal = forwardRef(
             />
             <ThreadSelectionView
               key={2}
-              title={actionDetails.title}
-              subTitle={actionDetails.subtitle}
+              title={actionDetails?.title || ''}
+              subTitle={actionDetails?.subtitle || ''}
               leftText={Strings.BACK}
               rightText={Strings.NEXT}
               isEnableRightPress={Boolean(selectedIds.length)}

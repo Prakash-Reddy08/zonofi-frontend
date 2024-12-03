@@ -2,7 +2,7 @@ import React from 'react';
 import { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { BackHandler, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
-import { TourGuideConfig, ZONOAPPROUTES } from '../constants';
+import { ZONOAPPROUTES } from '../constants';
 import BottomSheet from '@gorhom/bottom-sheet';
 import { MoreOptionsTabBarItem } from './more-options-tab-bar-item';
 import { TabBarItem } from './tab-bar-item';
@@ -13,8 +13,6 @@ import {
   updateBottomTabBarHeight,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { CartTabBarItem } from './cart-tab-bar-item';
-import { CopilotStep } from 'react-native-copilot';
 import { Shadow } from 'react-native-shadow-2';
 
 interface TabBarProps {
@@ -33,10 +31,10 @@ export const TabBar: React.FC<TabBarProps> = ({ bottomTabBarProps }) => {
   const toggleBottomSheetModal = () => {
     if (bottomSheetIndex === -1) {
       setBackdrop(true);
-      bottomSheetModalRef.current.expand();
+      bottomSheetModalRef.current?.expand();
     } else {
       setBackdrop(false);
-      bottomSheetModalRef.current.close();
+      bottomSheetModalRef.current?.close();
     }
   };
 
@@ -138,37 +136,6 @@ export const TabBar: React.FC<TabBarProps> = ({ bottomTabBarProps }) => {
                 label={label}
                 isFocused={bottomSheetIndex !== -1}
               />
-            ) : route.name === ZONOAPPROUTES.CART_SCREEN ? (
-              <CopilotStep
-                key={index}
-                name={TourGuideConfig.five.name}
-                order={TourGuideConfig.five.order}
-                text={TourGuideConfig.five.text}
-              >
-                <CartTabBarItem
-                  isFocused={isFocused && bottomSheetIndex === -1}
-                  label={label}
-                  options={options}
-                  onPress={onTabItemPress}
-                  onLongPress={onTabItemLongPress}
-                />
-              </CopilotStep>
-            ) : ZONOAPPROUTES.ORDERS_SCREEN === route.name ? (
-              <CopilotStep
-                key={index}
-                name={TourGuideConfig.six.name}
-                order={TourGuideConfig.six.order}
-                text={TourGuideConfig.six.text}
-              >
-                <TabBarItem
-                  isFocused={isFocused && bottomSheetIndex === -1}
-                  label={label}
-                  options={options}
-                  routeName={route.name}
-                  onLongPress={onTabItemLongPress}
-                  onPress={onTabItemPress}
-                />
-              </CopilotStep>
             ) : (
               <TabBarItem
                 key={index}

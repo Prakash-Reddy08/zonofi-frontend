@@ -34,7 +34,7 @@ const ToastVariantConfig = {
   },
 };
 
-interface ToastProps {
+export interface ToastProps {
   position?: {
     top?: number;
   };

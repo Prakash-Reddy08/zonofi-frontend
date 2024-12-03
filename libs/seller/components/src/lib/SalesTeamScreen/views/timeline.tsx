@@ -6,10 +6,10 @@ import TimelineConnector from '@mui/lab/TimelineConnector';
 import TimelineContent from '@mui/lab/TimelineContent';
 import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import VisitedCard from '../components/visitedCard';
-import { styled } from '@mui/material';
 import { VisitResponse } from '@zonofi/seller-rtk-store';
 import { isEmpty } from 'lodash';
 import { UseActivityTabState, UseGoogleMapState } from '../hooks/modal';
+import { styled } from '@mui/material/styles';
 
 interface TimeLineProps {
   clockinTime: string;

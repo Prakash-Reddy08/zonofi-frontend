@@ -10,10 +10,10 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { Strings } from '../constants';
 import { LedgerSearchView } from './ledger-search-view';
-import { DateRange } from '../types';
+import { DateRangeInString } from '../types';
 
 interface LedgerSearchModalProps {
-  dateRange: DateRange;
+  dateRange: DateRangeInString;
 }
 
 export const LedgerSearchModal = forwardRef(

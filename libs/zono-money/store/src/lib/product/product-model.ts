@@ -135,6 +135,12 @@ export interface ProductVariant {
   margin: string;
   isActiveForOrderCfaIds: string[];
   salesOrg: null;
+  assets: {
+    filename: string;
+    redirectUrl: string;
+    sequenceNo: number;
+    subType: string;
+  }[];
 }
 
 export interface ProductPromotion {
@@ -178,6 +184,10 @@ export interface CatalogListData {
   margin?: number;
   offer?: boolean;
   moqError?: boolean;
+  promotions?: ProductPromotion[];
+  discountedPrice?: number;
+  productImage?: string;
+  updatingQty?: boolean;
 }
 
 export interface CatalogueOrderSummary {
@@ -185,4 +195,9 @@ export interface CatalogueOrderSummary {
   orderId: number;
   skuCount: number;
   totalQuantity: number;
+}
+
+export enum SchemeTypes {
+  BUYXGETY = 'buy_x_get_y_free',
+  PRODUCTDISCOUNT = 'products_percentage_discount',
 }

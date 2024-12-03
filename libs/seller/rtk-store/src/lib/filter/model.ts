@@ -1,7 +1,9 @@
 export enum ListInputItemOptions {
+  campaignStatus = 'Campaign Status',
   dispatchStatus = 'Dispatch Status',
   tags = 'Tags',
   customers = 'Customers',
+  campaignCustomers = ' Customers',
   status = 'status',
   priceListStatus = 'Status  ',
   routes = 'Routes',
@@ -72,6 +74,7 @@ export enum ListInputItemOptions {
   threadDivision = 'Division',
   dueDate = 'Due Date',
   dispatchDate = 'Dispatch Date',
+  messageStatus = ' Status',
 }
 
 export enum StringInputItemOptions {
@@ -180,6 +183,9 @@ export enum EpochScreenType {
   ORDERLIST = 'ORDER LIST',
   INVOICELIST = 'INVOICE LIST',
   SALES_TEAM_ACTIVITY = 'SALES TEAM ACTIVITY',
+  CAMPAIGN_DETAIL = 'CAMPAIGN DETAIL',
+  CAMPAIGN_LIST = 'CAMPAIGN_LIST',
+  SEND_CAMPAIGN = 'SEND_CAMPAIGN'
 }
 
 export interface Epoch {
@@ -198,6 +204,9 @@ export enum SiftScreenEnum {
   SALES_TEAM_CHECKINS_REPORT = 'SALES_TEAM_CHECKINS_REPORT',
   PAYMENTS_REPORT = 'PAYMENTS_REPORT',
   SUPPLY_TRACKER = 'SUPPLY_TRACKER',
+  SALES_LEADERBOARD_REPORT = 'SALES_LEADERBOARD_REPORT',
+  CAMPAIGN_LIST_SCREEN = 'CAMPAIGN_LIST_SCREEN',
+  SEND_CAMPAIGN_SCREEN = 'SEND_CAMPAIGN_SCREEN'
 }
 
 type SiftScreenValueType = {

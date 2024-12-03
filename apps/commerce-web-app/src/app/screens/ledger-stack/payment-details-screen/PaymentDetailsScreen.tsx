@@ -1,7 +1,7 @@
 import {
   checkRouteType,
   LinearGradientCard,
-  LoadingSpinner,
+  SHARED_SVGS,
   Strings,
   TableSkeleton,
   ThemeContext,
@@ -25,9 +25,7 @@ import {
 } from '@zonofi/commerce-payments-stack';
 
 import LinearGradient from 'react-native-linear-gradient';
-import { View } from 'react-native';
 import { EmptyView } from '@zonofi/commerce-design-system';
-import { SVGS } from '@zonofi/seller-components';
 
 export const PaymentDetailsScreen: React.FC = () => {
   const { theme } = useContext(ThemeContext);
@@ -133,7 +131,7 @@ export const PaymentDetailsScreen: React.FC = () => {
           <TableSkeleton columnCount={5} />
         ) : filteredTransactionData?.length === 0 ? (
           <EmptyView
-            image={SVGS.InvoiceDoc}
+            image={SHARED_SVGS.InvoiceDoc}
             header={'No invoices available.'}
             subHeader={''}
             minHeight="0"

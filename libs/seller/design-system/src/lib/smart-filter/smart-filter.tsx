@@ -44,19 +44,13 @@ import {
   clearAppliedFiltersByScreen,
 } from '@zonofi/seller-rtk-store';
 import { Picker } from '@react-native-picker/picker';
-import {
-  CustomSvg,
-  Environment,
-  ThemeContext,
-  colors,
-  textInputValidate,
-} from '@zonofi/shared';
+import { CustomSvg, Environment, ThemeContext, colors } from '@zonofi/shared';
 import { SmartFilterAccordion } from '../smart-filter-accordian/smart-filter-accordian';
 import { Button } from '../button/button';
 import { SmartFilterSearchBar } from '../smart-filter-search-bar/smart-filter-search-bar';
 import { SmartFilterCheckListItem } from '../smart-filter-check-list-item/smart-filter-check-list-item';
 import { Z_SVGS } from '../assets';
-import { getConfigValue } from '@zonofi/common';
+import { getConfigValue, textInputValidate } from '@zonofi/common';
 import { useNavigate } from 'react-router-dom';
 
 interface SmartFilterProps {
@@ -401,6 +395,12 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                   {
                     id: 'Accepted',
                     value: 'Accepted',
+                    selected: false,
+                    eitherOr: true,
+                  },
+                  {
+                    id: 'New Entry',
+                    value: 'New Entry',
                     selected: false,
                     eitherOr: true,
                   },
@@ -1033,6 +1033,12 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
   };
 
   const ref = useRef() as any;
+  function isButtonDisabled(appliedFilters: any) {
+    return !(
+      appliedFilters?.listInputItem &&
+      Object.keys(appliedFilters.listInputItem).length > 0
+    );
+  }
 
   return (
     <TouchableOpacity activeOpacity={1}>
@@ -1115,7 +1121,7 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
               FILTERS
             </Text>
             <TouchableOpacity
-              disabled={Object.keys(appliedFilters)?.length === 0}
+              disabled={isButtonDisabled(appliedFilters)}
               onPress={() => {
                 dispatch(clearAppliedFilter());
                 if (SiftScreenType) {
@@ -1136,10 +1142,9 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                 style={{
                   fontSize: 14,
                   fontFamily: theme.fontConfig.bold.fontFamily,
-                  color:
-                    Object.keys(appliedFilters)?.length > 0
-                      ? theme.filter.tick
-                      : theme.addToCart.backGround,
+                  color: appliedFilters?.listInputItem
+                    ? theme.filter.tick
+                    : '#D3D3D3',
                 }}
               >
                 Clear Filter

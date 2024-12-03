@@ -10,8 +10,6 @@ import {
 import { TextInput } from 'react-native-paper';
 import { TextInputLabelProp } from 'react-native-paper/lib/typescript/components/TextInput/types';
 import { InputKeyboardType } from '../types/enum';
-import { useInput } from '../hooks/';
-import { ValidationRule } from '../helpers';
 import { fontConfig } from '../fonts/fonts';
 import { TextInputMaskOptionProp } from 'react-native-masked-text';
 import _ from 'lodash';
@@ -21,7 +19,7 @@ import {
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
 import { ThemeContext } from '../contexts/ThemeContext';
-import { isNative } from '@zonofi/common';
+import { isNative, ValidationRule, useInput } from '@zonofi/common';
 
 /* eslint-disable-next-line */
 export interface FloatingLabelInputProps {
@@ -202,12 +200,8 @@ export const FloatingLabelInput: React.FC<FloatingLabelInputProps> = ({
                 !_.isUndefined(autoCapitalize) && autoCapitalize
                   ? text.toLocaleUpperCase()
                   : text,
-                mask,
-                maskType,
                 setValue,
-                onUnmaskedText,
                 validationRules,
-                errorStrings,
                 setErrors,
                 validate
               );

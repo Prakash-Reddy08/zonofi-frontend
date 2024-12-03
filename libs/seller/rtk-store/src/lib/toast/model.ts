@@ -3,6 +3,7 @@ export interface Toast {
   type: ErrorVariants;
   canDisplay: boolean;
   responseStatus: string;
+  position?: 'left' | 'right';
 }
 export enum ErrorVariants {
   DANGER = 'DANGER',

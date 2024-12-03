@@ -54,7 +54,7 @@ export const SmartFilterCheckListItem: React.FC<CheckListItemProps> = ({
         <Icon
           type={eitherOr ? 'fontisto' : 'material'}
           name={eitherOr ? 'radio-btn-passive' : 'circle'}
-          color={'#4481B480'}
+          color={'#4481B480'} 
           size={eitherOr ? 16.5 : 20}
           style={{ paddingRight: 8 }}
         />

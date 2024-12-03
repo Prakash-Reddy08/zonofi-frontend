@@ -41,7 +41,7 @@ export const ThreadDetailItem = (props: ThreadDetailItemProps) => {
     isEnabled,
     onSwitchChange,
     count,
-  } = props;
+  } = props;  
   return (
     <TouchableOpacity
       activeOpacity={0.7}

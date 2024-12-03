@@ -23,7 +23,7 @@ export const PaymentActivityItem: React.FC<PaymentActivities> = ({
   const onNavigateToPaymentDetails = () => {
     // @ts-ignore
     navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
-      screen: ZONOAPPROUTES.PAYMNET_DETAILS_SCREEN,
+      screen: ZONOAPPROUTES.PAYMENT_DETAILS_SCREEN,
       params: {
         id,
       },

@@ -6,7 +6,7 @@ import {
   AttendanceClockInCard,
   AttendanceHistoryCard,
   colors,
-  DateRange,
+  DateRangeInString,
   EmptyStateView,
   globalStyles,
   ListShimmerLoader,
@@ -22,12 +22,12 @@ import React from 'react';
 import { RefreshControl, View } from 'react-native';
 import { Divider } from 'react-native-paper';
 import { DatePickerModal } from 'react-native-paper-dates';
-import { QuickLinksStackNavProps } from '../../navigation';
+import { QuickLinksStackNavProps } from '@zonofi/zono-app';
 
 export const AttendanceScreen: React.FC<
   QuickLinksStackNavProps<'AttendanceScreen'>
 > = ({ navigation }) => {
-  const [dateRange, setDateRange] = React.useState<DateRange>({
+  const [dateRange, setDateRange] = React.useState<DateRangeInString>({
     startDate: moment().subtract(7, 'days').toString(),
     endDate: moment().endOf('day').add(1, 'days').toString(),
   });

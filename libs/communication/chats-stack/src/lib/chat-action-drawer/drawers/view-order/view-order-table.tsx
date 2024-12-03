@@ -6,7 +6,6 @@ import {
   SHARED_SVGS,
   Theme,
   ThemeContext,
-  amountValidate,
   CustomSvg,
 } from '@zonofi/shared';
 import _ from 'lodash';
@@ -19,7 +18,7 @@ import {
   ColumnConfig,
   BeforeConfirmedOrderStatuses,
 } from '@zonofi/seller-rtk-store';
-import { getFormattedAmount } from '@zonofi/common';
+import { amountValidate, getFormattedAmount } from '@zonofi/common';
 import {
   Button,
   ClickAwayListener,
@@ -73,6 +72,8 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
   status,
 }) => {
   const { theme } = React.useContext(ThemeContext);
+  const activeIndex =
+    status?.toUpperCase() === 'APPROVED' ? -1 : activeRowInput;
 
   const [sortBy, setSortBy] = useState('');
   const [sortDirection, setSortDirection] = useState('ASC');
@@ -175,6 +176,7 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
               textOverflowLimit={24}
               uploadedProductName={item?.uploadedProductName}
               productVariantId={item?.productVariantId}
+              assets={item?.assets}
               discountDetails={
                 //@ts-ignore
                 BeforeConfirmedOrderStatuses.includes(status) &&
@@ -533,7 +535,7 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
       columns={columns}
       data={getRowCellDataMap(data || [])}
       customStyles={{ borderTop: 'none' }}
-      currentActiveIndex={activeRowInput}
+      currentActiveIndex={activeIndex}
       overrideCellWidth={true}
     />
   );

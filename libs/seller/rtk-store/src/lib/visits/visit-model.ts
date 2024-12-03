@@ -25,15 +25,6 @@ export interface VisitResponse {
   teamMemberDetails?: TeamMemberDetails;
   customerDetails?: CustomerDetails;
 }
-
-export interface VisitRequestParams {
-  userId?: string;
-  startDate: string;
-  endDate: string;
-  teamMemberId?: string;
-  sellerWorkspaceId?: string;
-  isSeller?: boolean;
-}
 export interface RecordCheckInResponse {
   customerId: string;
   lat: string;
@@ -57,11 +48,11 @@ export interface RecordCheckInRequest {
     sellerWorkspaceId: string;
   };
 }
-export interface VisitCustomerRes {
+export interface VisitsRes {
   visits: VisitResponse[];
 }
 
-export interface VisitCustomerReq {
+export interface VisitsRequest {
   customerId?: string;
   teamMemberId?: string;
   sellerWorkspaceId: string;
