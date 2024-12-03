@@ -34,7 +34,6 @@ export const AddItemsView: React.FC<AddItemsViewProps> = ({
       activeOpacity={0.7}
       onPress={onAddItemsViewPress}
       style={[
-        globalStyles.borderRd12,
         globalStyles.p16,
         globalStyles.flexRowAlCenter,
         { backgroundColor: colors['lightTheme'].white },

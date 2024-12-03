@@ -1,11 +1,11 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { BuyerToSellerStackParamList } from './stack-param-list';
-import { ZONOAPPROUTES } from '@zonofi/zono-app';
+import { BuyerToSellerStackParamList, ZONOAPPROUTES } from '@zonofi/zono-app';
 import {
   BeginCampaignScreen,
   CampaignStatusScreen,
   ContactsToCustomerScreen,
   CreateCampaignScreen,
+  ReviewProductScreen,
   SelectProductScreen,
   UploadProductScreen,
   ValidateGSTINDetailsScreen,
@@ -39,6 +39,10 @@ export const BuyerToSellerStack: React.FC<BuyerToSellerStackParamList> = () => {
       <Stack.Screen
         name={ZONOAPPROUTES.UPLOAD_PRODUCT_SCREEN}
         component={UploadProductScreen}
+      />
+      <Stack.Screen
+        name={ZONOAPPROUTES.REVIEW_PRODUCT_SCREEN}
+        component={ReviewProductScreen}
       />
       <Stack.Screen
         name={ZONOAPPROUTES.CAMPAIGN_STATUS_SCREEN}
