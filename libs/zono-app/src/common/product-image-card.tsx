@@ -2,7 +2,6 @@ import React from 'react';
 import { View, Image } from 'react-native';
 import { globalStyles } from '../styles';
 import { SVGS } from '../assets';
-import { Grayscale } from 'react-native-color-matrix-image-filters';
 
 interface ProductImageCardProps {
   isSelected: boolean;
@@ -21,12 +20,7 @@ export const ProductImageCard: React.FC<ProductImageCardProps> = ({
     <View>
       {iconRequire && (
         <View
-          style={[
-            globalStyles.posAbsolute,
-            globalStyles.posLeft0,
-            globalStyles.posTop0,
-            { zIndex: 99 },
-          ]}
+          style={[globalStyles.posAbsolute, { top: 6, left: 6, zIndex: 99 }]}
         >
           {isSelected ? <SVGS.SquareSelected /> : <SVGS.SquareUnselected />}
         </View>
@@ -42,7 +36,7 @@ export const ProductImageCard: React.FC<ProductImageCardProps> = ({
         >
           <SVGS.PackageDelivery />
         </View>
-      ) : isSelected ? (
+      ) : (
         <Image
           source={{ uri: source }}
           style={[
@@ -52,18 +46,6 @@ export const ProductImageCard: React.FC<ProductImageCardProps> = ({
           ]}
           resizeMode="cover"
         />
-      ) : (
-        <Grayscale>
-          <Image
-            source={{ uri: source }}
-            style={[
-              globalStyles.width92,
-              globalStyles.height110,
-              globalStyles.borderRd8,
-            ]}
-            resizeMode='cover'
-          />
-        </Grayscale>
       )}
     </View>
   );

@@ -6,10 +6,12 @@ export const BUYER_TO_SELLER_FEATURE_KEY = 'buyerToSellerData';
 
 export interface BuyerToSellerDataState {
   buyerSelectedIds: (string | number)[];
+  hasFetchedEmptyProducts: boolean;
 }
 
 export const initialBuyerToSellerState: BuyerToSellerDataState = {
   buyerSelectedIds: [],
+  hasFetchedEmptyProducts: false,
 };
 
 export const buyerToSellerSlice = createSlice({
@@ -33,12 +35,16 @@ export const buyerToSellerSlice = createSlice({
         state.buyerSelectedIds = [];
       }
     },
+    updateHasFetchedEmptyProducts(state, action: PayloadAction<boolean>) {
+      state.hasFetchedEmptyProducts = action.payload;
+    },
   },
 });
 
 export const buyerToSellerReducer = buyerToSellerSlice.reducer;
 
-export const { updatedBuyerSelectedIds } = buyerToSellerSlice.actions;
+export const { updatedBuyerSelectedIds, updateHasFetchedEmptyProducts } =
+  buyerToSellerSlice.actions;
 
 export const getBuyerToSellerSliceState = (
   rootState: RootState
@@ -47,4 +53,9 @@ export const getBuyerToSellerSliceState = (
 export const getBuyerSelectedIds = createSelector(
   getBuyerToSellerSliceState,
   (state) => state.buyerSelectedIds
+);
+
+export const getHasFetchedEmptyProducts = createSelector(
+  getBuyerToSellerSliceState,
+  (state) => state.hasFetchedEmptyProducts
 );
