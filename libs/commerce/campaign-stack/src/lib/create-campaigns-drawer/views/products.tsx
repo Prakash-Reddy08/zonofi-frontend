@@ -46,7 +46,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
   const getProductData = () => {
     if (productsResponse.isSuccess) {
       return productsResponse.data.products.map((item) => ({
-        sku: {
+        productTitle: {
           title: (
             <ProductTitleWithImage
               product={item.productVariants[0]}
