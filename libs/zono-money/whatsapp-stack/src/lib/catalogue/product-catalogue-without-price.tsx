@@ -50,113 +50,117 @@ export const ProductCatalogueWithoutPrice: React.FC<
   return listData?.map((item) => {
     return (
       <div className="catalog_item_list" key={item?.sku}>
-        {showImage && (
-          <img
-            src={item?.productImage ? item?.productImage : SVGS.DefaultProduct}
-            className="product_catalogue_item_default_img"
-            alt=""
-            onError={(e) => {
-              e.currentTarget.onerror = null;
-              e.currentTarget.src = SVGS.DefaultProduct;
-            }}
-          />
-        )}
-        <div className="product_catalog_without_price_item_list">
-          <div className="left">
-            <p className="sku">SKU: {item?.sku}</p>
-            <h4 className="title">{item?.name}</h4>
-          </div>
-          <div className="right">
-            {item?.isAddedToCart ? (
-              <div className="right_btn">
-                <img
-                  src={SVGS.DeleteIcon}
-                  onClick={() => onDelete(item?.lineInOrder)}
-                />
-                <Button
-                  disableRipple
-                  disableFocusRipple
-                  disableElevation
-                  sx={{ all: 'unset' }}
-                  className={`${btnDisabled && ' qtn_btn_disabled '} qtn_btn`}
-                >
+        <div className="product_catalog_without_price_item_list_section_1">
+          {showImage && (
+            <img
+              src={
+                item?.productImage ? item?.productImage : SVGS.DefaultProduct
+              }
+              className="product_catalogue_item_default_img"
+              alt=""
+              onError={(e) => {
+                e.currentTarget.onerror = null;
+                e.currentTarget.src = SVGS.DefaultProduct;
+              }}
+            />
+          )}
+          <div className="product_catalog_without_price_item_list">
+            <div className="left">
+              <p className="sku">SKU: {item?.sku}</p>
+              <h4 className="title">{item?.name}</h4>
+              {item?.promotions && item?.promotions?.length !== 0 && (
+                <div>
+                  <span className="product_item_offer_text">
+                    {item?.promotions?.[0]?.promotionType ===
+                    SchemeTypes.BUYXGETY
+                      ? `Buy ${item?.promotions?.[0]?.minQtyASC} Qty, get ${item?.promotions?.[0]?.freeQtyASC} free`
+                      : `Buy ${item?.promotions?.[0]?.minQtyASC} Qty, get ${item?.promotions?.[0]?.discount} % off`}
+                  </span>
+                </div>
+              )}
+            </div>
+            <div className="right">
+              {item?.isAddedToCart ? (
+                <div className="right_btn">
                   <img
-                    src={SVGS.MinusPrimaryCyan}
-                    onClick={() => onDecrement(item?.lineInOrder)}
+                    src={SVGS.DeleteIcon}
+                    onClick={() => onDelete(item?.lineInOrder)}
                   />
-                  {item?.updatingQty ? (
-                    <LoadingSpinner size={15} />
-                  ) : (
-                    <input
-                      className="product_add_to_cart_qty_input"
-                      type="text"
-                      inputMode="numeric"
-                      pattern="[0-9]*[.,]?[0-9]+"
-                      key={item?.productVariantId}
-                      onKeyDown={(e) => {
-                        e.key === 'Enter' &&
+                  <Button
+                    disableRipple
+                    disableFocusRipple
+                    disableElevation
+                    sx={{ all: 'unset' }}
+                    className={`${btnDisabled && ' qtn_btn_disabled '} qtn_btn`}
+                  >
+                    <img
+                      src={SVGS.MinusPrimaryCyan}
+                      onClick={() => onDecrement(item?.lineInOrder)}
+                    />
+                    {item?.updatingQty ? (
+                      <LoadingSpinner size={15} />
+                    ) : (
+                      <input
+                        className="product_add_to_cart_qty_input"
+                        type="text"
+                        inputMode="numeric"
+                        pattern="[0-9]*[.,]?[0-9]+"
+                        key={item?.productVariantId}
+                        onKeyDown={(e) => {
+                          e.key === 'Enter' &&
+                            onChangeQuantity(
+                              item?.lineInOrder,
+                              quantityMap[item?.productVariantId]
+                            );
+                        }}
+                        onBlur={() => {
                           onChangeQuantity(
                             item?.lineInOrder,
                             quantityMap[item?.productVariantId]
                           );
-                      }}
-                      onBlur={() => {
-                        onChangeQuantity(
-                          item?.lineInOrder,
-                          quantityMap[item?.productVariantId]
-                        );
-                      }}
-                      onChange={(e) => {
-                        if (!isNaN(Number(e.target.value))) {
-                          let initialQuantiyMap = quantityMap;
-                          if (item?.productVariantId) {
-                            initialQuantiyMap[item?.productVariantId] = Number(
-                              e.target.value
-                            );
+                        }}
+                        onChange={(e) => {
+                          if (!isNaN(Number(e.target.value))) {
+                            let initialQuantiyMap = quantityMap;
+                            if (item?.productVariantId) {
+                              initialQuantiyMap[item?.productVariantId] =
+                                Number(e.target.value);
+                            }
+                            setQuantityMap({ ...initialQuantiyMap });
                           }
-                          setQuantityMap({ ...initialQuantiyMap });
-                        }
-                      }}
-                      value={quantityMap[item?.productVariantId]}
+                        }}
+                        value={quantityMap[item?.productVariantId]}
+                      />
+                    )}
+                    <img
+                      src={SVGS.PlusPrimaryCyan}
+                      onClick={() => onIncrement(item?.lineInOrder)}
                     />
-                  )}
-                  <img
-                    src={SVGS.PlusPrimaryCyan}
-                    onClick={() => onIncrement(item?.lineInOrder)}
-                  />
-                </Button>
-              </div>
-            ) : (
-              <div className="right_btn">
-                <Button
-                  disableRipple
-                  disableFocusRipple
-                  disableElevation
-                  sx={{ all: 'unset' }}
-                  className={`${
-                    btnDisabled && ' addToCart_disabled '
-                  } addToCart`}
-                  onClick={() => onAddToCart(item)}
-                >
-                  {buttonText}
-                </Button>
-              </div>
-            )}
+                  </Button>
+                </div>
+              ) : (
+                <div className="right_btn">
+                  <Button
+                    disableRipple
+                    disableFocusRipple
+                    disableElevation
+                    sx={{ all: 'unset' }}
+                    className={`${
+                      btnDisabled && ' addToCart_disabled '
+                    } addToCart`}
+                    onClick={() => onAddToCart(item)}
+                  >
+                    {buttonText}
+                  </Button>
+                </div>
+              )}
+            </div>
           </div>
         </div>
         {item?.moqError && (
           <span style={theme.fontConfig.regular} className="catalog_moq_error">
             Qty cannot be less than MOQ
           </span>
-        )}
-        {item?.promotions && item?.promotions?.length !== 0 && (
-          <div>
-            <span className="product_item_offer_text">
-              {item?.promotions?.[0]?.promotionType === SchemeTypes.BUYXGETY
-                ? `Buy ${item?.promotions?.[0]?.minQtyASC} Qty, get ${item?.promotions?.[0]?.freeQtyASC} free`
-                : `Buy ${item?.promotions?.[0]?.minQtyASC} Qty, get ${item?.promotions?.[0]?.discount} % off`}
-            </span>
-          </div>
         )}
       </div>
     );
