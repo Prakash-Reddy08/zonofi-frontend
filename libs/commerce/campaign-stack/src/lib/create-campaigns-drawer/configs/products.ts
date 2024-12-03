@@ -6,13 +6,13 @@ export const productList: Record<any, ColumnConfig> = {
     isCheckboxField: true,
     field: 'checkboxText',
   },
-  productTitle: {
-    name: 'Product Title',
-    field: 'multiLine',
+  status: {
+   name: 'status',
+   isComponent: true
   },
-  categories: {
-    name: 'Categories',
-    field: 'component',
+  scheme: {
+    name: 'Scheme',
+    isComponent: true
   },
   price: {
     name: 'Price',
