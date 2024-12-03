@@ -14,12 +14,18 @@ import {
   getChannelUnreadMesssageCount,
 } from '@zonofi/seller-rtk-store';
 import React, { useCallback, useState } from 'react';
-import { ActivityIndicator, Pressable, View } from 'react-native';
+import {
+  ActivityIndicator,
+  GestureResponderEvent,
+  Pressable,
+  View,
+} from 'react-native';
 import { Avatar, Text } from '../common';
 import { IssueThreadAvatar } from './issue-thread-avatar';
 import { colors, globalStyles } from '../styles';
 import { ACTUAL_WIDTH, Strings, ZONOAPPROUTES } from '../constants';
 import { MessageCounter } from './show-message-counter';
+import { useStartProfiler } from '@shopify/react-native-performance';
 
 interface ThreadItemProps {
   data: ChannelDetails;
@@ -27,7 +33,7 @@ interface ThreadItemProps {
 
 const ThreadItemView: React.FC<ThreadItemProps> = ({ data }) => {
   const navigation = useNavigation();
-
+  const startNavigationTTITimer = useStartProfiler();
   const [isloading, setIsloading] = useState(false);
   const isDistributor = useGetLoggedInUserType() === 'distributor';
 
@@ -78,6 +84,9 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({ data }) => {
       navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
         screen: ZONOAPPROUTES.CONVERSATION_SCREEN,
       });
+      startNavigationTTITimer({
+        source: 'ConversationScreen',
+      });
     }
     setIsloading(false);
   };
@@ -87,10 +96,17 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({ data }) => {
     onError: () => handleChannelResponse(),
   });
 
-  const onPress = useCallback(() => {
-    setIsloading(true);
-    getChannelDetails(channelId);
-  }, [channelId, getChannelDetails]);
+  const onPress = useCallback(
+    (event: GestureResponderEvent) => {
+      setIsloading(true);
+      getChannelDetails(channelId);
+      startNavigationTTITimer({
+        source: 'ConversationScreen',
+        uiEvent: event,
+      });
+    },
+    [channelId, getChannelDetails]
+  );
 
   return (
     <Pressable
