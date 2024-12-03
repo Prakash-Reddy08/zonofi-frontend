@@ -1,14 +1,18 @@
 import { ColumnConfig } from '@zonofi/seller-rtk-store';
 
 export const productList: Record<any, ColumnConfig> = {
-  sku: {
-    name: 'SKU Code',
+  productTitle: {
+    name: 'Product Title',
     isCheckboxField: true,
     field: 'checkboxText',
   },
-  productTitle: {
-    name: 'Product Title',
-    field: 'multiLine',
+  status: {
+   name: 'status',
+   isComponent: true
+  },
+  scheme: {
+    name: 'Scheme',
+    isComponent: true
   },
   price: {
     name: 'Price',

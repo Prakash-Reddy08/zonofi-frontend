@@ -5,10 +5,10 @@ import {
 } from '@zonofi/seller-design-system';
 import {
   AllInclusiveTable,
-  getTagItem,
+  colors,
   SHARED_SVGS,
   TableSkeleton,
-  TexWithTruncate,
+  Tag,
 } from '@zonofi/shared';
 import React from 'react';
 import { useProductsList } from '../hooks/useProductsList';
@@ -18,14 +18,10 @@ import { CampaignDataProps } from '../CreateCampaignsDrawer';
 import {
   StringInputItemOptions,
   ListInputItemOptions,
-  SchemeTypes,
-  CategoryFilterItem,
-  ProductVariants,
 } from '@zonofi/seller-rtk-store';
-import { isEmpty } from 'lodash';
-import { ProductTitleWithImageCommon, ProductTitleWithImage } from '@zonofi/commerce-common';
-import { GetString } from '@zonofi/zo-components';
-import Icon from 'react-native-easy-icon';
+import {
+  ProductTitleWithImage,
+} from '@zonofi/commerce-common';
 
 interface ProductsListProps {
   campaignData: CampaignDataProps;
@@ -47,28 +43,16 @@ export const ProductsList: React.FC<ProductsListProps> = ({
     setSelectedCategoryId,
   } = useProductsList({ campaignData, onChange, assignedProductIds });
 
-
-
   const getProductData = () => {
     if (productsResponse.isSuccess) {
       return productsResponse.data.products.map((item) => ({
-        sku: {
+        productTitle: {
           title: (
             <ProductTitleWithImage
-            product={item.productVariants[0]}
-            onClick={() => {}}
-          />
-            // <ProductTitleWithImageCommon
-            //   product={{
-            //     name: item.productVariants[0].name,
-            //     sku: item.parentSku,
-            //     categories: [],
-            //     redirectUrl: item.productVariants[0]?.assets[0]?.redirectUrl,
-            //   }}
-            //   onClick={() => {}}
-            // />
+              product={item.productVariants[0]}
+              onClick={() => {}}
+            />
           ),
-          // <GetString text={item.parentSku} fontColor="#32A7E8" />,
           image: (
             <img
               src={
@@ -117,40 +101,24 @@ export const ProductsList: React.FC<ProductsListProps> = ({
             />
           ),
         },
-        productTitle: [
-          item?.productVariants?.[0]?.name ? (
-            <TexWithTruncate
-              title={item?.productVariants?.[0]?.name}
-              truncateValue={25}
-            />
-          ) : (
-            '-'
-          ),
-          item?.productVariants?.[0]?.promotions &&
-          !isEmpty(item?.productVariants?.[0]?.promotions) ? (
-            <div style={{}}>
-              {item?.productVariants?.[0]?.promotions
-                .slice(0, 2)
-                .map((item) => {
-                  return (
-                    <OfferTooltip
-                      variant={
-                        item?.promotionType === SchemeTypes.BUYXGETY
-                          ? 'Free Product'
-                          : 'Discount'
-                      }
-                      text={
-                        item?.promotionType === SchemeTypes.BUYXGETY
-                          ? `Buy ${item?.minQtyASC} Qty, get ${item?.freeQtyASC} free`
-                          : `Buy ${item?.minQtyASC} Qty, get ${item?.discount} % off`
-                      }
-                      promotionId={item?.id}
-                    />
-                  );
-                })}
-            </div>
-          ) : null,
-        ],
+        status: (
+          <Tag
+            style={{
+              backgroundColor: item?.productVariants?.[0]?.enabled
+                ? colors.middleGreen.opacity10
+                : colors.persianRed.opacity10,
+              text: item?.productVariants?.[0]?.enabled
+                ? colors.munsellGreen.primary
+                : colors.venetianRed.color,
+              borderColor: colors.transparent.color,
+              borderRadius: 4,
+            }}
+            label={item.productVariants[0]?.enabled ? 'ACTIVE' : 'INACTIVE'}
+            borderless={true}
+            letterSpacing={true}
+          />
+        ),
+        scheme: item?.productVariants?.[0]?.promotions?.[0]?.promotion ?? '-',
         price: getFormattedAmount(Number(item.productVariants[0]?.PTR) / 100),
       }));
     }
