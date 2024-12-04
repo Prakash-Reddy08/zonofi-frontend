@@ -382,7 +382,7 @@ export const LineDiscountDetails: React.FC<DiscountDetailsProps> = ({
   isEdit,
   onRemoveDiscount,
 }) => {
-  const isPercentDiscount = data.lineDiscount.discountType === 'percent';
+  const isPercentDiscount = data?.lineDiscount.discountType === 'percent';
   return (
     <View style={[globalStyles.flexRow]}>
       <Text
@@ -392,7 +392,7 @@ export const LineDiscountDetails: React.FC<DiscountDetailsProps> = ({
         ]}
       >
         <Text>{`${!isPercentDiscount ? '₹' : ''} ${
-          Number(data.lineDiscount.discount) / (!isPercentDiscount ? 100 : 1)
+          Number(data?.lineDiscount.discount) / (!isPercentDiscount ? 100 : 1)
         }${isPercentDiscount ? '%' : ''} Offer applied!`}</Text>
         {isPercentDiscount && (
           <Text>
@@ -403,7 +403,7 @@ export const LineDiscountDetails: React.FC<DiscountDetailsProps> = ({
               {getCalculatedAmount(
                 String(
                   ((data.price * data.newQty) / 100) *
-                    Number(data.lineDiscount.discount)
+                    Number(data?.lineDiscount.discount)
                 )
               )}
             </Text>

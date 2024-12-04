@@ -59,6 +59,13 @@ export const getOrderStyle = (status: string) => {
         backgroundColor: '#CDFAE4',
         text: '#2ABB7F',
       };
+    case OrderStatusEnum.DELIVERED:
+    case OrderStatusEnum.DISPATCHED:
+    case OrderStatusEnum.CANCELLED:
+      return {
+        backgroundColor: 'rgba(240, 137, 67, 0.1)',
+        text: 'rgb(240, 137, 67)',
+      };
     case OrderStatusEnum.ORDER_CREATED:
     case OrderStatusEnum.WAITING_FOR_CONFIRMATION:
     case OrderStatusEnum.TICKET_CREATED:

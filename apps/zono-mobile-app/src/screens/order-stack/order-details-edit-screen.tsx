@@ -122,9 +122,9 @@ export const OrderDetailsEditScreen: React.FC<
 
   const data: ComOrderData = React.useMemo(() => {
     if (!isPOFile) {
-      return extractDataFromOrder(orderResponse.data);
+      return extractDataFromOrder(orderResponse?.data);
     }
-    return extractDataFromPO(poFileResponse.data);
+    return extractDataFromPO(poFileResponse?.data);
   }, [isPOFile, orderResponse, poFileResponse]);
 
   const [editLines, setEditLines] = React.useState<ComOrderDataLine[]>(
