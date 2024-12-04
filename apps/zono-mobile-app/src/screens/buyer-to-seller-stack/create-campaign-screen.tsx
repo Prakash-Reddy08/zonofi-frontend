@@ -115,11 +115,14 @@ export const CreateCampaignScreen: React.FC<
 
   const onCreateAndSendCampaign = () => {};
 
+  const haveRequiredData =
+    !isEmpty(inputs.title) && !isEmpty(inputs.description) && mediafile;
+
   return (
     <View
       style={[
         globalStyles.flex1,
-        globalStyles.pB80,
+        haveRequiredData && globalStyles.pB70,
         { backgroundColor: colors['lightTheme'].background },
       ]}
     >
@@ -150,44 +153,45 @@ export const CreateCampaignScreen: React.FC<
             canEdit={isNewCampaign}
           />
 
-          {campaignExtraDetails.map((item, index) => {
-            return (
-              <View key={index}>
-                <Text
-                  style={[
-                    globalStyles.ttHovesDemiBold10,
-                    globalStyles.letterSpaceOneAndtwoTenth,
-                    globalStyles.mT24,
-                    globalStyles.mB12,
-                    { color: colors['lightTheme'].black },
-                  ]}
-                >
-                  {item.title}
-                </Text>
-
-                <View
-                  style={[
-                    globalStyles.pV20,
-                    globalStyles.pH16,
-                    globalStyles.borderRd12,
-                    { backgroundColor: colors['lightTheme'].white },
-                  ]}
-                >
+          {!isNewCampaign &&
+            campaignExtraDetails.map((item, index) => {
+              return (
+                <View key={index}>
                   <Text
                     style={[
-                      globalStyles.ttHovesMedium16,
+                      globalStyles.ttHovesDemiBold10,
+                      globalStyles.letterSpaceOneAndtwoTenth,
+                      globalStyles.mT24,
+                      globalStyles.mB12,
                       { color: colors['lightTheme'].black },
                     ]}
                   >
-                    {item.value}
+                    {item.title}
                   </Text>
+
+                  <View
+                    style={[
+                      globalStyles.pV20,
+                      globalStyles.pH16,
+                      globalStyles.borderRd12,
+                      { backgroundColor: colors['lightTheme'].white },
+                    ]}
+                  >
+                    <Text
+                      style={[
+                        globalStyles.ttHovesMedium16,
+                        { color: colors['lightTheme'].black },
+                      ]}
+                    >
+                      {item.value}
+                    </Text>
+                  </View>
                 </View>
-              </View>
-            );
-          })}
+              );
+            })}
         </View>
       </KeyboardAwareScrollView>
-      {!isEmpty(inputs.title) && !isEmpty(inputs.description) && mediafile && (
+      {haveRequiredData && (
         <View
           style={[
             globalStyles.posAbsolute,
