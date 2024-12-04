@@ -110,12 +110,6 @@ export const Login: React.FC = () => {
     if (otp) {
       setOtp(otp.toString());
       setOtpStep(true);
-      // eslint-disable-next-line no-unsafe-optional-chaining
-      const sendMobileVerifyOtp = response?.data?.mobile?.otp?.toString();
-      const sendVerifyOtp = sendMobileVerifyOtp
-        ? sendMobileVerifyOtp
-        : response?.data?.email?.otp?.toString();
-      setOtp(sendVerifyOtp);
     }
   }, [response]);
 
