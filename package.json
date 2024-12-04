@@ -130,9 +130,10 @@
     "publish-comms-web-app-pharma:prod": "nx run comms-web-app:compress-before-publish && node scripts/copy-files-to-s3.js prod comms pharmConnect",
     "analyze-web-app": "nx build web-app --configuration=production --stats-json && webpack-bundle-analyzer dist/apps/web-app/stats.json",
     "_comment13": "==========================================> ELECTRON COMMANDS ",
+    "start-zo-sync:qa": "npx env-cmd -f config/web/.env.seller.zono-digital.qa nx run-many --target=serve --projects=zo-sync,zo-sync-electron",
     "start-zo-sync-ui:qa": "npx env-cmd -f config/web/.env.seller.zono-digital.qa nx serve zo-sync --configuration=developmnent",
     "build-zo-sync-ui:qa": "npx env-cmd -f config/web/.env.seller.zono-digital.qa nx build zo-sync --configuration=developmnent",
-    "start-zo-sync:qa": "npx env-cmd -f config/web/.env.seller.zono-digital.qa nx run-many --target=serve --projects=zo-sync,zo-sync-electron",
+    "start-zo-sync-electron:qa": "npx env-cmd -f config/web/.env.seller.zono-digital.qa nx serve zo-sync-electron --configuration=developmnent",
     "build-zo-sync-electron:qa": "npx env-cmd -f config/web/.env.seller.zono-digital.qa nx build zo-sync-electron --configuration=developmnent"
   },
   "private": true,

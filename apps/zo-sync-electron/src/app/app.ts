@@ -1,8 +1,9 @@
-import { BrowserWindow, shell, screen } from 'electron';
+import { BrowserWindow, shell, screen, ipcMain } from 'electron';
 import { rendererAppName, rendererAppPort } from './constants';
 import { environment } from '../environments/environment';
 import { join } from 'path';
 import { format } from 'url';
+import axios from 'axios';
 
 export default class App {
   // Keep a global reference of the window object, if you don't, the window will
@@ -46,6 +47,7 @@ export default class App {
     // Some APIs can only be used after this event occurs.
     if (rendererAppName) {
       App.initMainWindow();
+      App.mainWindow.webContents.openDevTools();
       App.loadMainWindow();
     }
   }
@@ -72,6 +74,7 @@ export default class App {
         contextIsolation: true,
         backgroundThrottling: false,
         preload: join(__dirname, 'main.preload.js'),
+        nodeIntegration: true, // Allow React to access Node.js APIs
       },
     });
     App.mainWindow.setMenu(null);
@@ -100,11 +103,12 @@ export default class App {
   private static loadMainWindow() {
     // load the index.html of the app.
     if (!App.application.isPackaged) {
+      // if (false) {
       App.mainWindow.loadURL(`http://localhost:${rendererAppPort}`);
     } else {
       App.mainWindow.loadURL(
         format({
-          pathname: join(__dirname, '../apps/', rendererAppName, 'index.html'),
+          pathname: join(__dirname, '..', rendererAppName, 'index.html'),
           protocol: 'file:',
           slashes: true,
         })
@@ -124,5 +128,71 @@ export default class App {
     App.application.on('window-all-closed', App.onWindowAllClosed); // Quit when all windows are closed.
     App.application.on('ready', App.onReady); // App is ready to load data
     App.application.on('activate', App.onActivate); // App is activated
+
+    ipcMain.handle('getVouchers', async (event, { hostname, xmlReqData }) => {
+      if (!xmlReqData) {
+        return;
+      }
+      try {
+        const response = await axios.post(hostname, xmlReqData, {
+          headers: {
+            'Content-Type': 'application/xml',
+          },
+        });
+
+        if (response?.data) {
+          return response?.data;
+        }
+
+        return null;
+      } catch (error) {
+        console.error('Error fetching vouchers data from Tally:', error);
+        return error;
+      }
+    });
+
+    ipcMain.handle('getCustomers', async (event, { hostname, xmlReqData }) => {
+      if (!xmlReqData) {
+        return;
+      }
+      try {
+        const response = await axios.post(hostname, xmlReqData, {
+          headers: {
+            'Content-Type': 'application/xml',
+          },
+        });
+
+        if (response?.data) {
+          return response?.data;
+        }
+
+        return null;
+      } catch (error) {
+        console.error('Error fetching vouchers data from Tally:', error);
+        return error;
+      }
+    });
+
+    ipcMain.handle('getStockItems', async (event, { hostname, xmlReqData }) => {
+      if (!xmlReqData) {
+        return;
+      }
+      try {
+        const response = await axios.post(hostname, xmlReqData, {
+          headers: {
+            'Content-Type': 'application/xml',
+          },
+        });
+
+        if (response?.data) {
+          return response?.data;
+        }
+
+        return null;
+      } catch (error) {
+        console.error('Error fetching vouchers data from Tally:', error);
+        return error;
+      }
+    });
   }
 }

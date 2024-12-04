@@ -10,6 +10,7 @@ import {
 } from '@zonofi/sync-store';
 import _ from 'lodash';
 import { InputAdornment, TextField } from '@mui/material';
+import { tallyVoucherRequestPayload } from '@zonofi/sync-components';
 
 export const Login: React.FC = () => {
   const navigate = useNavigate();
@@ -106,7 +107,9 @@ export const Login: React.FC = () => {
   }, [inputValue]);
 
   useEffect(() => {
-    const otp = response?.isSuccess && (response?.data?.mobile?.otp || response?.data?.email?.otp);
+    const otp =
+      response?.isSuccess &&
+      (response?.data?.mobile?.otp || response?.data?.email?.otp);
     if (otp) {
       setOtp(otp.toString());
       setOtpStep(true);
@@ -124,6 +127,21 @@ export const Login: React.FC = () => {
       navigate('/syncfile');
     }
   }, [verifyOtpResponse]);
+
+  const fetchData = () => {
+    // @ts-ignore
+    window.electron
+      .getVouchers({
+        hostname: 'http://13.203.71.124:9000',
+        xmlReqData: tallyVoucherRequestPayload,
+      })
+      .then((response) => {
+        console.log('response: ', response); // Handle the response from the Node.js server
+      })
+      .catch((error) => {
+        console.error('error: ', error);
+      });
+  };
 
   return (
     <div className="loginpage_sec">
@@ -146,6 +164,7 @@ export const Login: React.FC = () => {
               <img src={ZO_SYNC_PNGS.ZotokLogo} alt="Zotok Logo" />
             </a>
           </div>
+          <button onClick={fetchData}>Click me</button>
           <h2>Welcome to ZöTok!</h2>
           <div className="content">
             Transforming Conversations into Commerce! Let's get started!
