@@ -17,9 +17,12 @@ import {
   dispatch,
   showToast,
   getUserData,
+  getWorkspaceId,
   useAppSelector,
   getCreateCampaignData,
+  getProductsForCampaign,
   updateCreateCampaignData,
+  useLazyGetCustomerListQuery,
 } from '@zonofi/seller-rtk-store';
 import { isEmpty, upperCase } from 'lodash';
 import ImagePicker, { Options } from 'react-native-image-crop-picker';
@@ -38,9 +41,14 @@ export const CreateCampaignScreen: React.FC<
   const { isNewCampaign } = route?.params;
   const scrollViewRef = useRef<KeyboardAwareScrollView>(null);
 
+  const workspaceId = useAppSelector(getWorkspaceId) || '';
+  const productForCampaign = useAppSelector(getProductsForCampaign) || [];
   const useDetails = useAppSelector(getUserData);
   const getCampaignData = useAppSelector(getCreateCampaignData) || {};
   const { firstName } = useDetails || {};
+
+  const [fetchCustomers, fetchCustomersResponse] =
+    useLazyGetCustomerListQuery();
 
   const [mediafile, setMediafile] = useState<MediaFile | null>(null);
   const [inputs, setInputs] = useState({
@@ -53,6 +61,9 @@ export const CreateCampaignScreen: React.FC<
       (value) => value.trim() === ''
     );
     if (!isCampaignDataEmpty) {
+      fetchCustomers({
+        workspaceId: workspaceId,
+      });
       const { title, description, path, type } = getCampaignData;
       setInputs({ title, description });
       setMediafile({ path, type });
@@ -69,12 +80,18 @@ export const CreateCampaignScreen: React.FC<
     {
       key: 0,
       title: upperCase(Strings.CUSTOMERS),
-      value: 'customers selected',
+      value: Strings.X_CUSTOMERS_SELECTED.replace(
+        'X',
+        String(fetchCustomersResponse?.data?.totalCount ?? 0)
+      ),
     },
     {
       key: 1,
       title: upperCase(Strings.PRODUCTS),
-      value: 'products selected',
+      value: Strings.X_PRODUCTS_SELECTED.replace(
+        'X',
+        String(productForCampaign?.length ?? 0)
+      ),
     },
   ];
 
