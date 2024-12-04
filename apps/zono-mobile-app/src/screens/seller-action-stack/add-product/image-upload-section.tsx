@@ -8,6 +8,7 @@ import {
   UploadFile,
   useAddProductContext,
 } from '@zonofi/zono-app';
+import { cloneDeep } from 'lodash';
 import { Image, StyleSheet, TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 
@@ -15,11 +16,11 @@ const PRODUCT_IMG_SIZE = ACTUAL_WIDTH / 4;
 
 interface ImageUploadSectionProps {
   onUploadImage: () => void;
-  onEditImage: (index: number) => void;
+  onEditImage: (imgId: string) => void;
   onOpenCropPress: (
     imgs: UploadFile[],
     isAppend: boolean,
-    index: number | null
+    imgId: string | null
   ) => void;
 }
 
@@ -59,55 +60,64 @@ export const ImageUploadSection: React.FC<ImageUploadSectionProps> = ({
         >
           <SVGS.UploadImagePlus />
         </TouchableOpacity>
-        {images.map((img, index) => (
-          <TouchableOpacity
-            onPress={() => onOpenCropPress([...images], false, index)}
-            style={[
-              styles.uploadImage,
-              globalStyles.alCentJcCenter,
-              globalStyles.borderRd12,
-            ]}
-            activeOpacity={0.4}
-          >
-            <Image source={{ uri: img?.path }} style={styles.imageDimension} />
+        {images
+          .filter((img) => !img?.isArchive)
+          .map((img, index) => (
             <TouchableOpacity
-              onPress={() => onEditImage(index)}
-              activeOpacity={0.4}
+              onPress={() => {
+                if (img.id) onOpenCropPress(cloneDeep(images), false, img?.id);
+              }}
               style={[
-                globalStyles.posAbsolute,
-                globalStyles.borderRd20,
-                globalStyles.p4,
-                {
-                  backgroundColor: colors['lightTheme'].black16,
-                  right: 2,
-                  bottom: 6,
-                },
+                styles.uploadImage,
+                globalStyles.alCentJcCenter,
+                globalStyles.borderRd12,
               ]}
+              activeOpacity={0.4}
             >
-              <Icon
-                name={'dots-three-vertical'}
-                type={'entypo'}
-                size={14}
-                color={colors['lightTheme'].white}
+              <Image
+                source={{ uri: img?.path }}
+                style={styles.imageDimension}
               />
-            </TouchableOpacity>
-            {index === 0 && (
-              <Text
+              <TouchableOpacity
+                onPress={() => {
+                  if (img?.id) onEditImage(img?.id);
+                }}
+                activeOpacity={0.4}
                 style={[
                   globalStyles.posAbsolute,
-                  globalStyles.borderRd4,
-                  globalStyles.ttHovesMedium8,
-                  globalStyles.alCentJcCenter,
-                  globalStyles.pV2,
-                  globalStyles.pH4,
-                  styles.mainTag,
+                  globalStyles.borderRd20,
+                  globalStyles.p4,
+                  {
+                    backgroundColor: colors['lightTheme'].black16,
+                    right: 2,
+                    bottom: 6,
+                  },
                 ]}
               >
-                {Strings.MAIN}
-              </Text>
-            )}
-          </TouchableOpacity>
-        ))}
+                <Icon
+                  name={'dots-three-vertical'}
+                  type={'entypo'}
+                  size={14}
+                  color={colors['lightTheme'].white}
+                />
+              </TouchableOpacity>
+              {index === 0 && (
+                <Text
+                  style={[
+                    globalStyles.posAbsolute,
+                    globalStyles.borderRd4,
+                    globalStyles.ttHovesMedium8,
+                    globalStyles.alCentJcCenter,
+                    globalStyles.pV2,
+                    globalStyles.pH4,
+                    styles.mainTag,
+                  ]}
+                >
+                  {Strings.MAIN}
+                </Text>
+              )}
+            </TouchableOpacity>
+          ))}
       </View>
     </View>
   );

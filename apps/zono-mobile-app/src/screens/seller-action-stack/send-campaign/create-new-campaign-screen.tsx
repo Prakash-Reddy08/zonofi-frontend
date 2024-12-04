@@ -70,7 +70,7 @@ export const CreateNewCampaignScreen: React.FC<
       >
         <TopHeader
           headerText={
-            isEmpty(campaignId) ? Strings.CREATE_CAMPAIGN : 'Edit Campaign'
+            isEmpty(campaignId) ? Strings.CREATE_CAMPAIGN : Strings.END_CAMPAIGN
           }
           onGoBack={handleGoBack}
           subHeaderText={`${Strings.THREADS} / ${channelName}`}
@@ -95,7 +95,7 @@ export const CreateNewCampaignScreen: React.FC<
               mediafile={mediafile}
               onRemoveFile={onRemoveFile}
               showLoader={editCampaignLoader}
-              needCross={isEmpty(campaignId)}
+              needCross={true}
               isNewCampaign={isEmpty(campaignId)}
             />
 

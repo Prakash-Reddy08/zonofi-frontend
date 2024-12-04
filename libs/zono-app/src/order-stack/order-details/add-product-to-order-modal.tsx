@@ -92,6 +92,7 @@ export const AddProductToOrderModal = forwardRef(
           customerId={customerId}
           cfaId={cfaId}
         />
+        <Toast />
       </BottomSheetModalWrapper>
     );
   }

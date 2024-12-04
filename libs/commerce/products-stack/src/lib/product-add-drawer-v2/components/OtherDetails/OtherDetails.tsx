@@ -60,6 +60,7 @@ interface OtherDetailsProps {
   isEdit: boolean;
   listDivisionAPIResponse: any;
   onBack: () => void;
+  onContinue: () => void;
 }
 
 interface DivisionOption {
@@ -83,6 +84,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
   isEdit,
   listDivisionAPIResponse,
   onBack,
+  onContinue,
 }) => {
   // RTK Queries
 
@@ -1021,7 +1023,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
           style={{ width: '40%', display: 'flex', justifyContent: 'center' }}
           type="submit"
           className="submit-button"
-          onClick={onClose}
+          onClick={onContinue}
         >
           <Check size={18} />
           {isEdit ? 'Continue' : 'Add Product'}

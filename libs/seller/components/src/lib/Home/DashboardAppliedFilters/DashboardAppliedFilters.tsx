@@ -4,6 +4,9 @@ import { useDashboardAppliedFilters } from './hooks/useDashboardAppliedFilters';
 
 import './DashboardAppliedFilters.scss';
 import { CustomPopUp, ThemeContext } from '@zonofi/shared';
+import { Z_SVGS } from '@zonofi/seller-design-system';
+import { SHARED_SVGS } from '@zonofi/shared';
+
 import {
   DashboardAppliedFilter,
   DashboardFilterEnum,
@@ -135,7 +138,7 @@ export const DashboardAppliedFilters: React.FC<
                 </div>
                 <div
                   className="top-container-item-cross"
-                  style={theme.fontConfig.regular}
+                  style={{...theme.fontConfig.regular}}
                   onClick={() => {
                     const newOptions = options?.filter(
                       (y) => y?.id !== option?.id
@@ -150,7 +153,7 @@ export const DashboardAppliedFilters: React.FC<
                     });
                   }}
                 >
-                  ⛌
+                   <img src={SHARED_SVGS?.Default} alt="close Icon" width={22} height={22} style={{marginTop:5}}/>
                 </div>
               </div>
             ))}
@@ -182,6 +185,7 @@ export const DashboardAppliedFilters: React.FC<
                   className="content-container-list-item"
                   onClick={() => {
                     const updateOptions = options ? [...options, x] : [x];
+                    console.log(updateOptions, 'returns the NewOptions');
                     updateDashboardFiltersApi({
                       data: {
                         name: segmentAnalysis,
@@ -275,19 +279,22 @@ export const DashboardAppliedFilters: React.FC<
                 </div>
                 <div
                   className="filter-close-item"
-                  style={theme.fontConfig.regular}
+                  style={{...theme.fontConfig.regular,marginLeft:0}}
                   onClick={() => {
                     const newOptions = item?.options?.filter(
                       (y) => y?.id !== x?.id
                     );
 
                     updateDashboardFiltersApi({
-                      name: item?.name,
-                      options: newOptions,
+                      data: {
+                        name: item?.name,
+                        options: newOptions,
+                      },
+                      clearFilter: false,
                     });
                   }}
                 >
-                  ⛌
+                  <img src={SHARED_SVGS?.Default} alt="close Icon" width={20} height={20} style={{marginTop:5}}/>
                 </div>
               </div>
             </>
@@ -323,12 +330,12 @@ export const DashboardAppliedFilters: React.FC<
                     fontSize: '12px',
                     fontFamily: 'Segoe-UI-SemiBold',
                   }}
-                  onClick={() => {
+                  onClick={async () => {
+                    await updateDashboardFiltersApi({ clearFilter: true });
                     setAppliedFiltersData([]);
-                    updateDashboardFiltersApi({ clearFilter: true });
                   }}
                 >
-                  clear Filter
+                  Clear Filter
                 </button>
               )}
             </div>

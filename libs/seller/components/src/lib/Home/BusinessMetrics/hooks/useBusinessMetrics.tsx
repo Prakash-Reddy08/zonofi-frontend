@@ -102,7 +102,7 @@ export const useBusinessMetrics = ({
       fetchTotalPaymentsReceived,
       BusinessMetricsEnum.TOTAL_PAYMENTS_RECEIVED
     );
-  }, [selectedDate, appliedFiltersData,compare]);
+  }, [selectedDate, appliedFiltersData, compare]);
 
   const businesMetricsData = [
     {
@@ -151,6 +151,6 @@ export const useBusinessMetrics = ({
     filtersOpen,
     filtersEdit,
     setFiltersEdit,
-    setAppliedFiltersData
+    setAppliedFiltersData,
   };
 };

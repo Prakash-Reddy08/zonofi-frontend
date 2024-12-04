@@ -15,10 +15,11 @@
         "baseHref": "/",
         "main": "apps/zo-sync/src/main.tsx",
         "tsConfig": "apps/zo-sync/tsconfig.app.json",
-        "assets": ["apps/zo-sync/src/favicon.ico", "apps/zo-sync/src/assets"],
+        "assets": ["apps/zo-sync/src/assets"],
         "styles": [],
         "scripts": [],
         "isolatedConfig": true,
+        "progress": true,
         "webpackConfig": "apps/zo-sync/webpack.config.js"
       },
       "configurations": {

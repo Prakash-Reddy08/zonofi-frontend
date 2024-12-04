@@ -24,6 +24,7 @@ interface IAddProduct {
   qtyMultiplier: string;
   expiryDate: string;
   currentStock: string;
+  id: string;
 }
 
 interface CFAWithMOQ {
@@ -91,6 +92,7 @@ const initialFormData = {
     qtyMultiplier: '',
     expiryDate: '',
     currentStock: '',
+    id: '',
   },
   images: [],
   banners: [],

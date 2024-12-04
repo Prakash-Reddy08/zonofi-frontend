@@ -76,9 +76,9 @@ export const BeginCampaignScreen: React.FC<
   };
 
   const onValidateGSTPress = () => {
-    if (!isEmpty(state.gstNumber) && state.gstNumber.length === 15) {
+    if (!isEmpty(state.gstNumber) && state.gstNumber.trim().length === 15) {
       validateGstInApi({
-        gstNumber: state.gstNumber,
+        gstNumber: state.gstNumber.trim(),
         sellerWorkspaceId,
       });
     } else {
@@ -136,7 +136,7 @@ export const BeginCampaignScreen: React.FC<
         keyboardShouldPersistTaps={'handled'}
         enableOnAndroid={true}
         showsVerticalScrollIndicator={false}
-        extraScrollHeight={keyboardVisible ? 120 : 0}
+        extraScrollHeight={keyboardVisible ? 200 : 0}
         enableAutomaticScroll={true}
       >
         <View style={[globalStyles.alCentJcCenter, globalStyles.mT32]}>

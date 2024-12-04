@@ -175,6 +175,7 @@ export const OrderDetailsScreen: React.FC = () => {
       addToCartAPI({
         sellerWorkspaceId: seller?.workspaceId,
         customerId: inviteId,
+        poFileId: orderId,
         lines: [
           {
             productVariantId: productVariantId,
@@ -255,7 +256,8 @@ export const OrderDetailsScreen: React.FC = () => {
 
   const getOrder = async () => {
     if (isPoFile) {
-      if (fromScreen) {
+      if (fromScreen && fromScreen !== 'campaign') {
+        // API used for manual orders
         getPoDetailsWithIdAPI({
           poFileId: orderId,
           workspaceId: seller?.workspaceId,
@@ -263,7 +265,8 @@ export const OrderDetailsScreen: React.FC = () => {
             customerId: inviteId,
             includePromotionData: true,
             sellerWorkspaceId: seller?.workspaceId,
-            campaignType: campaignType,
+            // This is useless as we are always creating WApp order for Campaign
+            // campaignType: campaignType,
           },
         });
       } else {
@@ -298,7 +301,8 @@ export const OrderDetailsScreen: React.FC = () => {
 
   const getOrderAfterEdit = async () => {
     if (isPoFile) {
-      if (fromScreen) {
+      if (fromScreen && fromScreen !== 'campaign') {
+        // API used for manual orders
         getPoDetailsWithIdAPIAfterEdit({
           poFileId: orderId,
           workspaceId: seller?.workspaceId,
@@ -306,7 +310,8 @@ export const OrderDetailsScreen: React.FC = () => {
             customerId: inviteId,
             includePromotionData: true,
             sellerWorkspaceId: seller?.workspaceId,
-            campaignType: campaignType,
+            // This is useless as we are always creating WApp order for Campaign
+            // campaignType: campaignType,
           },
         });
       } else {
