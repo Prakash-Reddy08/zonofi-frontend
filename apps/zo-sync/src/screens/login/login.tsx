@@ -142,7 +142,6 @@ export const Login: React.FC = () => {
               <img src={ZO_SYNC_PNGS.ZotokLogo} alt="Zotok Logo" />
             </a>
           </div>
-          <button onClick={fetchData}>Click me</button>
           <h2>Welcome to ZöTok!</h2>
           <div className="content">
             Transforming Conversations into Commerce! Let's get started!

@@ -16,8 +16,7 @@ export const useSyncHistory = () => {
   const isPageLoading = useMemo(() => {
     return listErpHistoryAPIResponse?.isLoading;
   }, [listErpHistoryAPIResponse]);
-  const selectedOption = useAppSelector(getSelectedErpType);
-  const ErpSystemCode = selectedOption;
+  const ErpSystemCode = useAppSelector(getSelectedErpType);
 
   const getStatusTag = (status: ListErpUploadsStatus) => {
     switch (status) {
