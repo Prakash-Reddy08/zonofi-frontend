@@ -7,9 +7,9 @@
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:456126078185:android:94d2b430c858cb4904e478",
+        "mobilesdk_app_id": "1:456126078185:android:63109208a81a7c7804e478",
         "android_client_info": {
-          "package_name": "com.zotok"
+          "package_name": "com.zotok.qa"
         }
       },
       "oauth_client": [],
