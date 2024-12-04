@@ -9,6 +9,7 @@ import {
   updateSellerCustomerDetails,
   useCartSummaryMutation,
   useGetLoggedInUserType,
+  useLazyGetVisitsQuery,
   useLazySearchCustomerQuery,
 } from '@zonofi/seller-rtk-store';
 import { camelCase, isEmpty, startCase } from 'lodash';
@@ -46,11 +47,12 @@ export const CustomerCard: React.FC<Props> = ({
   navigationScreen,
   isLast = false,
 }) => {
-  const { workspaceId } = getUserData(store.getState());
+  const { workspaceId, inviteId = '' } = getUserData(store.getState());
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
   const navigation = useNavigation();
   const [getCustomerDetails] = useLazySearchCustomerQuery();
   const [fetchCartSummary] = useCartSummaryMutation();
+  const [fetchVisits] = useLazyGetVisitsQuery();
 
   const loggedInUserType = useGetLoggedInUserType();
   const isSales = loggedInUserType === InviteUserType.SALES_LOWER;
@@ -101,6 +103,15 @@ export const CustomerCard: React.FC<Props> = ({
       customerId: data?.id || '',
     });
 
+    if (isSales) {
+      fetchVisits({
+        sellerWorkspaceId: workspaceId || '',
+        isSeller: false,
+        startDate: moment().format('YYYY-MM-DD').toString(),
+        endDate: moment().format('YYYY-MM-DD').toString(),
+        teamMemberId: inviteId,
+      });
+    }
     if (navigationScreen) {
       // @ts-ignore
       navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
