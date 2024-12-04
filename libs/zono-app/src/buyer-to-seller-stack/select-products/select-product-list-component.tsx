@@ -9,6 +9,7 @@ import {
   getBuyerSelectedIds,
   updatedBuyerSelectedIds,
   ProductVariantStateData,
+  updateProductForCampiagn,
   getHasFetchedEmptyProducts,
   updateHasFetchedEmptyProducts,
   useLazyGetProductsByBuyerQuery,
@@ -59,6 +60,7 @@ export const SelectProductListComponent: React.FC<
     return () => {
       dispatch(updatedBuyerSelectedIds(null));
       dispatch(updateHasFetchedEmptyProducts(false));
+      dispatch(updateProductForCampiagn([]));
     };
   }, []);
 
