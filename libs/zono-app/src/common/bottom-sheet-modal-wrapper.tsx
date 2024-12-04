@@ -2,14 +2,12 @@ import { BottomSheetModal, BottomSheetModalProps } from '@gorhom/bottom-sheet';
 import React, { Ref, forwardRef } from 'react';
 import { BlurBackground } from './blur-background';
 import { BackHandler } from 'react-native';
-import { Toast, ToastProps } from './toast';
 
 interface BottomSheetModalWrapperProps extends BottomSheetModalProps {
   children: React.ReactNode;
   hasBlur?: boolean;
   onBackdropPress?: () => void;
   onBackAction?: () => void;
-  toastProps?: ToastProps;
 }
 
 export const BottomSheetModalWrapper = forwardRef(
@@ -19,7 +17,6 @@ export const BottomSheetModalWrapper = forwardRef(
       hasBlur = true,
       onBackdropPress,
       onBackAction,
-      toastProps,
       ...bottomSheetModalProps
     } = props;
 
@@ -66,7 +63,6 @@ export const BottomSheetModalWrapper = forwardRef(
         }}
       >
         {children}
-        <Toast {...toastProps} />
       </BottomSheetModal>
     );
   }

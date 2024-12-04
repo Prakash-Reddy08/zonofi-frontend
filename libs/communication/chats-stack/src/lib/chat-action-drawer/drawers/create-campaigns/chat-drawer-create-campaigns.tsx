@@ -284,7 +284,9 @@ export const ChatDrawerForCreateCampaign: React.FC<
             campaignId: selectedCampaignId,
             includeProducts: true,
             sellerWorkspaceId: workspaceId,
-            customerId: currentChannel?.customerId,
+            ...(currentChannel?.customerId
+              ? { customerId: currentChannel?.customerId }
+              : {}),
           },
         });
     }
@@ -393,13 +395,22 @@ export const ChatDrawerForCreateCampaign: React.FC<
     if (varient === 'details' || type === 'create') {
       formData.append('type', selectedCampaignType);
       formData.append('imagePreview', selectedProductView);
+      //@ts-ignore
+      formData.append('sendNow', sendNow);
     }
 
     if (sendNow) {
-      formData.append('customerIds[]', currentChannel?.customerId || '');
+      const channelCustomers = currentChannel?.customers?.map(
+        (x) => x?.inviteId
+      );
+      if (currentChannel?.channelType === 'T') {
+        channelCustomers?.map((customerId) => {
+          formData.append('customerIds[]', customerId);
+        });
+      } else {
+        formData.append('customerIds[]', currentChannel?.customerId || '');
+      }
     }
-    //@ts-ignore
-    formData.append('sendNow', sendNow);
 
     if (type === 'update') {
       formData.append('id', selectedCampaignId || '');
@@ -526,22 +537,20 @@ export const ChatDrawerForCreateCampaign: React.FC<
       channelId: currentChannel?.id ?? '',
     };
     formData.append('activity', JSON.stringify(activity));
-    if (currentChannel?.channelType === 'T') {
-      sendChannelCampaign(sendChannelCampaignPayload);
-    } else {
-      // sendCampaign({
-      //   body: formData,
-      //   sellerWorkspaceId: selectedPrincipal?.sellerId || workspaceId,
-      // });
-      publishCampaignAPI({
-        workspaceId,
-        sellerWorkspaceId: selectedPrincipal?.sellerId || workspaceId,
-        body: {
-          campaignId: campaignItem?.id,
-          customerIds: [currentChannel?.customerId ?? ''],
-        },
-      });
-    }
+
+    const channelCustomers = currentChannel?.customers?.map((x) => x?.inviteId);
+
+    publishCampaignAPI({
+      workspaceId,
+      sellerWorkspaceId: selectedPrincipal?.sellerId || workspaceId,
+      body: {
+        campaignId: campaignItem?.id,
+        customerIds:
+          currentChannel?.channelType === 'T'
+            ? channelCustomers
+            : [currentChannel?.customerId ?? ''],
+      },
+    });
   };
 
   useEffect(() => {
@@ -1538,6 +1547,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
                     className="save-campaign-button"
                     onClick={() => {
                       setSendNow(true);
+                      fetchCreateCampaign(true, 'update', '');
                       sendCampaigns();
                     }}
                     style={{

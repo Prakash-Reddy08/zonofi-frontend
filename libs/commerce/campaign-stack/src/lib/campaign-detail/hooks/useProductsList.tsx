@@ -377,7 +377,7 @@ export const useProductsList = (props: ProductsListProps) => {
       const additionalOffers = allOffers.slice(2);
 
       return {
-        skuCode: {
+        productTitle: {
           title: <ProductTitleWithImage product={product} onClick={() => {}} />,
           image: (
             <div
@@ -407,10 +407,7 @@ export const useProductsList = (props: ProductsListProps) => {
                 alt=""
               />
             </div>
-          ),
-          isHyperLink: false,
-          navigate: () => {},
-          textOverflowLimit: 20,
+          )
         },
 
         categories: (
