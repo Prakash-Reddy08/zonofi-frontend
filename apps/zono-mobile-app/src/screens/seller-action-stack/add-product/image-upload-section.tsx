@@ -8,6 +8,7 @@ import {
   UploadFile,
   useAddProductContext,
 } from '@zonofi/zono-app';
+import { cloneDeep } from 'lodash';
 import { Image, StyleSheet, TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 
@@ -64,7 +65,7 @@ export const ImageUploadSection: React.FC<ImageUploadSectionProps> = ({
           .map((img, index) => (
             <TouchableOpacity
               onPress={() => {
-                if (img.id) onOpenCropPress([...images], false, img?.id);
+                if (img.id) onOpenCropPress(cloneDeep(images), false, img?.id);
               }}
               style={[
                 styles.uploadImage,
