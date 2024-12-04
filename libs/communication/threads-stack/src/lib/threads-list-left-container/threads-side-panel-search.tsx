@@ -50,19 +50,31 @@ export const ThreadsSidePanelSearch: React.FunctionComponent = () => {
       setSearchText('');
     };
   }, []);
+  
+  // calling the search query api
+  React.useEffect(() => {
+    const delayDebounceFn = setTimeout(() => {
+        searchThreads({
+          searchKey: searchText,
+          sellerWorkspaceId: sellerWorkSpaceId || workSpaceId,
+        });
+      }, 300);
+  
+    return () => clearTimeout(delayDebounceFn); 
+  }, [searchText, searchThreads, sellerWorkSpaceId, workSpaceId]);
 
   const onCreateThread = (inviteId: string) => {
     createThread({ sellerWorkspaceId: workSpaceId, inviteIds: [inviteId] });
   };
 
   // calling the search query api
-  React.useEffect(() => {
-    searchText.length >= 2 &&
-      searchThreads({
-        searchKey: searchText,
-        sellerWorkspaceId: sellerWorkSpaceId || workSpaceId,
-      });
-  }, [searchThreads, sellerWorkSpaceId, searchText, workSpaceId]);
+  // React.useEffect(() => {
+  //   searchText.length >= 2 &&
+  //     searchThreads({
+  //       searchKey: searchText,
+  //       sellerWorkspaceId: sellerWorkSpaceId || workSpaceId,
+  //     });
+  // }, [searchThreads, sellerWorkSpaceId, searchText, workSpaceId]);
 
   // For Add Member UI in the search list
   const AddMemberObj: ThreadSearchItemProps = {
