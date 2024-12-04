@@ -5,6 +5,7 @@ import {
   ChannelsSidePanelSearch,
   CreateChannelModal,
   CreateFolderModal,
+  CreateRoutesChannel,
 } from '@zonofi/comms-channels-stack';
 import { ThemeContext, globalStyles } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
@@ -28,6 +29,8 @@ export const ChannelsListLeftContainer = (
   const [createModalOpen, setCreateModalOpen] = React.useState(false);
   const [createChannelModalOpen, setCreateChannelModalOpen] =
     React.useState(false);
+  const [createRoutesChannelDrawerOpen, setCreateRoutesChannelDrawerOpen] =
+    React.useState(true);
   const isUserPermittedToCreateChannel = useGetIsUserPermitted([
     'channel_write',
   ]);
@@ -103,6 +106,11 @@ export const ChannelsListLeftContainer = (
         name: 'Channel',
         icon: <COMMS_SVGS.Channel />,
         onClick: () => setCreateChannelModalOpen(true),
+      },
+      {
+        name: 'New Channel',
+        icon: <COMMS_SVGS.Channel />,
+        onClick: () => setCreateRoutesChannelDrawerOpen(true),
       },
     ];
 
@@ -225,6 +233,12 @@ export const ChannelsListLeftContainer = (
           setCreateModalOpen={setCreateChannelModalOpen}
           addChannelMembersModalOpen={props.addChannelMembersModalOpen}
           selectedFolderIdForCreateChannel={selectedFolderIdForCreateChannel}
+        />
+      )}
+      {createRoutesChannelDrawerOpen && (
+        <CreateRoutesChannel
+          createDrawerOpen={createRoutesChannelDrawerOpen}
+          setCreateDrawerOpen={setCreateRoutesChannelDrawerOpen}
         />
       )}
     </div>

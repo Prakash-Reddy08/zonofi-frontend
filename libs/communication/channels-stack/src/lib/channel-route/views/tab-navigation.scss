@@ -1,0 +1,17 @@
+.tab-navigation {
+  display: flex;
+  flex-direction: column;
+  flex-basis: auto;
+  height: 100%;
+  &-tabs {
+    flex: 0.9;
+    background-color: #ecf0f4;
+    padding: 8px 16px;
+    &-tab {
+      padding-top: 12px;
+    }
+  }
+  &-footer {
+    flex: 0.1;
+  }
+}
