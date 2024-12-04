@@ -10,7 +10,6 @@ import {
 } from '@zonofi/sync-store';
 import _ from 'lodash';
 import { InputAdornment, TextField } from '@mui/material';
-import { tallyVoucherRequestPayload } from '@zonofi/sync-components';
 
 export const Login: React.FC = () => {
   const navigate = useNavigate();
@@ -121,22 +120,7 @@ export const Login: React.FC = () => {
       navigate('/syncfile');
     }
   }, [verifyOtpResponse]);
-
-  const fetchData = () => {
-    // @ts-ignore
-    window.electron
-      .getVouchers({
-        hostname: 'http://13.203.71.124:9000',
-        xmlReqData: tallyVoucherRequestPayload,
-      })
-      .then((response) => {
-        console.log('response: ', response); // Handle the response from the Node.js server
-      })
-      .catch((error) => {
-        console.error('error: ', error);
-      });
-  };
-
+  
   return (
     <div className="loginpage_sec">
       <div className="login_left">

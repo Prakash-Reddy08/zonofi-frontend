@@ -17,7 +17,7 @@ export const useSyncHistory = () => {
     return listErpHistoryAPIResponse?.isLoading;
   }, [listErpHistoryAPIResponse]);
   const selectedOption = useAppSelector(getSelectedErpType);
-  const erpSystemCode = selectedOption;
+  const ErpSystemCode = selectedOption;
 
   const getStatusTag = (status: ListErpUploadsStatus) => {
     switch (status) {
@@ -179,7 +179,7 @@ export const useSyncHistory = () => {
       params: {
         pageNo: 1,
         pageSize: 40,
-        ...(erpSystemCode && { erpSystemCode }),
+        ...(ErpSystemCode && { ErpSystemCode }),
       },
     });
   }, []);
