@@ -4,11 +4,13 @@ import { RootState } from '../root';
 export const VISIT_FEATURE_KEY = 'visitData';
 
 export interface VisitState {
-  todayVisitedCustomersIds: string[];
+  todayVisitedCustomersIds: {
+    [key: string]: boolean;
+  };
 }
 
 export const initialVisitState: VisitState = {
-  todayVisitedCustomersIds: [],
+  todayVisitedCustomersIds: {},
 };
 
 export const visitSlice = createSlice({
@@ -16,12 +18,8 @@ export const visitSlice = createSlice({
   initialState: initialVisitState,
   reducers: {
     updateTodayVisitedCustomerIds(state, action) {
-      let newList = [...state.todayVisitedCustomersIds];
-      if (action.payload?.append) {
-        newList = [...newList, ...action.payload.payload];
-      } else {
-        newList = action.payload.payload;
-      }
+      const newList = { ...state.todayVisitedCustomersIds };
+      action.payload?.payload?.forEach((id: string) => (newList[id] = true));
       state.todayVisitedCustomersIds = newList;
     },
   },

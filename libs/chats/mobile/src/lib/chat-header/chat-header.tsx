@@ -64,9 +64,8 @@ export const ChatHeader: React.FC<ChatHeaderMobileProps> = ({
   const title = isIssueThread ? issueThreadData?.channelName : channelName;
 
   const visitedCustomers = useAppSelector(getTodayVisitCustomerIds);
-  const isAreadyCheckedIn = !!visitedCustomers.find(
-    (visitedCustomerId) => visitedCustomerId === customerId
-  );
+  const isAreadyCheckedIn = !!visitedCustomers[customerId || ''];
+  
   return (
     <>
       <View

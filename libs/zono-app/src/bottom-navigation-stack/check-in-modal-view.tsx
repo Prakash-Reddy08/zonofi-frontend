@@ -88,7 +88,6 @@ export const CheckInModalView: React.FC<CheckInModalViewProps> = ({
       pagerViewRef?.current?.setPage(1);
       dispatch(
         updateTodayVisitedCustomerIds({
-          append: true,
           payload: [checkinCustomer?.id],
         })
       );
@@ -99,7 +98,6 @@ export const CheckInModalView: React.FC<CheckInModalViewProps> = ({
       ) {
         dispatch(
           updateTodayVisitedCustomerIds({
-            append: true,
             payload: [checkinCustomer?.id],
           })
         );
