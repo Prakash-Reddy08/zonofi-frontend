@@ -159,7 +159,7 @@ export const ImageCropModal = React.forwardRef<BottomSheetModal, Props>(
     ];
 
     React.useEffect(() => {
-      setLocalImages(media);
+      onUpdateImages(media);
     }, [media]);
 
     React.useEffect(() => {

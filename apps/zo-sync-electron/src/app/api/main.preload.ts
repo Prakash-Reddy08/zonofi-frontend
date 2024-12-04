@@ -3,4 +3,8 @@ import { contextBridge, ipcRenderer } from 'electron';
 contextBridge.exposeInMainWorld('electron', {
   getAppVersion: () => ipcRenderer.invoke('get-app-version'),
   platform: process.platform,
+  getStockItems: async (payload) =>
+    ipcRenderer.invoke('getStockItems', payload),
+  getCustomers: async (payload) => ipcRenderer.invoke('getCustomers', payload),
+  getVouchers: async (payload) => ipcRenderer.invoke('getVouchers', payload),
 });
