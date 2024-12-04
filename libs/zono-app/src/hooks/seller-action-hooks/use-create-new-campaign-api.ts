@@ -13,7 +13,7 @@ export interface NewCreateCampaignProps {
   mediafile: { path: string; type: string } | null;
   inputs: { title: string; description: string };
   campaignType: string;
-  selectedIds: string[];
+  selectedIds: number[];
   customerIds: string[];
   sendNow: boolean;
   imagePreview: string;
@@ -36,7 +36,7 @@ export const useNewCreateCampaignApi = () => {
         sendNow,
         imagePreview,
       }: NewCreateCampaignProps,
-      onSuccess: () => void,
+      onSuccess: (response: any) => void,
       onError: (error: any) => void
     ) => {
       setIsLoading(true);
@@ -72,6 +72,7 @@ export const useNewCreateCampaignApi = () => {
           })),
         ];
 
+        console.log('formData=-=-=--=-=-<><>>>', formData);
         const response = await ReactNativeBlobUtil.fetch(
           'POST',
           apiUrl,
@@ -85,7 +86,7 @@ export const useNewCreateCampaignApi = () => {
 
         const result = await response.json();
         if (result) {
-          onSuccess();
+          onSuccess(result);
         }
       } catch (error) {
         onError(error);
