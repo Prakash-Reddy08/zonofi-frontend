@@ -1,6 +1,7 @@
 import { ZoInputText, ZoInputTextArea } from '@zonofi/zo-components';
 import React, { useState } from 'react';
 import {
+  CreatableFolderSelect,
   IFolderOption,
 } from './creatable-folder-select';
 
@@ -73,6 +74,15 @@ export const Form = () => {
         title="Description"
         value={channelDetails.name}
         onChange={() => {}}
+      />
+      <CreatableFolderSelect
+        options={options}
+        selectedOption={selectedOption}
+        onOptionSelected={handleOptionSelected}
+        onCreateOption={() => {}}
+        placeholder="Select a folder"
+        className="custom-folder-dropdown"
+        label="Assign To Folder"
       />
     </div>
   );
