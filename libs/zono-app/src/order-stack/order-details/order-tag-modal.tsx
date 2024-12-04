@@ -14,7 +14,12 @@ import {
   useLazyTagListQuery,
 } from '@zonofi/seller-rtk-store';
 import React from 'react';
-import { ScrollView, TouchableOpacity, View } from 'react-native';
+import {
+  ActivityIndicator,
+  ScrollView,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { Divider } from 'react-native-paper';
 import { SVGS } from '../../assets';
