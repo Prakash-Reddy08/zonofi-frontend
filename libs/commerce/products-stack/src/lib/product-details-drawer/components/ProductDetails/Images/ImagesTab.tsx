@@ -21,7 +21,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { UploadToS3, FileUploadOutput } from '@zonofi/common';
 import { getDocumentAsync } from '@zonofi/shared';
-import { Button, Menu, MenuItem } from '@mui/material';
+import { Button, Menu, MenuItem, Dialog, DialogContent } from '@mui/material';
 
 interface ProductImagesProps {
   images: any[];
@@ -402,6 +402,16 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
       </div>
     );
   };
+  const [previewImage, setPreviewImage] = useState<string | null>(null);
+
+  const handlePreviewImage = (imageUrl: string) => {
+    setPreviewImage(imageUrl);
+  };
+
+  const handleClosePreview = () => {
+    setPreviewImage(null);
+  };
+
   const renderImages = () => {
     const images = data?.products?.[0]?.productVariants?.[0]?.assets;
     return (
@@ -473,7 +483,10 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
                     }}
                     onClick={(e) => e.stopPropagation()}
                   >
-                    <button className="menu-item">
+                    <button
+                      className="menu-item"
+                      onClick={() => handlePreviewImage(item.redirectUrl)}
+                    >
                       <Eye size={16} />
                       View Image
                     </button>
@@ -551,6 +564,44 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
   return (
     <div className="product-images">
       {showEmptyState ? emptyStateRender() : renderImages()}
+
+      <Dialog
+        open={!!previewImage}
+        onClose={handleClosePreview}
+        maxWidth="lg"
+        fullWidth
+        disablePortal={false}
+        container={document.body}
+        style={{ position: 'fixed', zIndex: 9999 }}
+      >
+        <DialogContent style={{ padding: 0 }}>
+          <div style={{ position: 'relative', width: '100%', height: '80vh' }}>
+            {previewImage && (
+              <img
+                src={previewImage}
+                alt="Preview"
+                style={{
+                  width: '100%',
+                  height: '100%',
+                  objectFit: 'contain',
+                }}
+              />
+            )}
+            <Button
+              onClick={handleClosePreview}
+              style={{
+                position: 'absolute',
+                top: 8,
+                right: 8,
+                backgroundColor: 'rgba(0,0,0,0.5)',
+                color: 'white',
+              }}
+            >
+              Close
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
