@@ -45,7 +45,7 @@ export const useCreateCampaign = ({ campaignId }: useCreateCampaignProps) => {
   const channel = useAppSelector(getCurrentChannel);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const workspaceId = useAppSelector(getWorkspaceId);
-  const selectedIds = useAppSelector(getSelectedIds);
+  const productIds = useAppSelector(getSelectedIds);
   const sendNow = true;
   const imagePreview = 'LIST';
   const { customerId, channelName } = channel || {};
@@ -159,7 +159,7 @@ export const useCreateCampaign = ({ campaignId }: useCreateCampaignProps) => {
         mediafile: mediafile,
         inputs: inputs,
         campaignType: String(selectedCampaignType),
-        selectedIds: selectedIds,
+        productIds: productIds,
         customerIds: [String(customerId)],
         sendNow: sendNow,
         imagePreview: imagePreview,
@@ -189,7 +189,7 @@ export const useCreateCampaign = ({ campaignId }: useCreateCampaignProps) => {
         name: inputs.title,
         description: inputs.description,
         type: selectedCampaignType,
-        productVariants: selectedIds,
+        productVariants: productIds,
       },
     })
       .unwrap()

@@ -13,7 +13,7 @@ export interface NewCreateCampaignProps {
   mediafile: { path: string; type: string } | null;
   inputs: { title: string; description: string };
   campaignType: string;
-  selectedIds: number[];
+  productIds: number[];
   customerIds: string[];
   sendNow: boolean;
   imagePreview: string;
@@ -31,7 +31,7 @@ export const useNewCreateCampaignApi = () => {
         mediafile,
         inputs,
         campaignType,
-        selectedIds,
+        productIds,
         customerIds,
         sendNow,
         imagePreview,
@@ -62,7 +62,7 @@ export const useNewCreateCampaignApi = () => {
             type: cntType,
             data: ReactNativeBlobUtil.wrap(String(filePath)),
           },
-          ...selectedIds.map((id) => ({
+          ...productIds.map((id) => ({
             name: 'productVariants[]',
             data: String(id),
           })),

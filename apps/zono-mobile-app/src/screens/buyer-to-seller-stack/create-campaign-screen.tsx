@@ -12,6 +12,7 @@ import {
   HeaderWithSteps,
   CreateCampaignDetails,
   BuyerToSellerStackNavProps,
+  useNewCreateCampaignApi,
 } from '@zonofi/zono-app';
 import {
   dispatch,
@@ -46,9 +47,12 @@ export const CreateCampaignScreen: React.FC<
   const useDetails = useAppSelector(getUserData);
   const getCampaignData = useAppSelector(getCreateCampaignData) || {};
   const { firstName } = useDetails || {};
+  const sendNow = true;
+  const imagePreview = 'LIST';
 
   const [fetchCustomers, fetchCustomersResponse] =
     useLazyGetCustomerListQuery();
+  const { createCampaign, isLoading } = useNewCreateCampaignApi();
 
   const [mediafile, setMediafile] = useState<MediaFile | null>(null);
   const [inputs, setInputs] = useState({
@@ -130,7 +134,33 @@ export const CreateCampaignScreen: React.FC<
     });
   };
 
-  const onCreateAndSendCampaign = () => {};
+  const onCreateAndSendCampaign = () => {
+    console.log('productForCampaign-=-=-=--=-=<>>>>', productForCampaign);
+    console.log(
+      'fetchCustomersResponse?.data-=-=-=--=-=<>>>>',
+      fetchCustomersResponse?.data?.customers
+    );
+    // createCampaign(
+    //   {
+    //     mediafile: mediafile,
+    //     inputs: inputs,
+    //     campaignType: 'order',
+    //     productIds: ,
+    //     customerIds: ,
+    //     sendNow: sendNow,
+    //     imagePreview: imagePreview,
+    //   },
+    //   (response) => {
+    //     if (!isEmpty(response)) {
+    //       // @ts-ignore
+    //       // navigation.navigate(ZONOAPPROUTES.CONVERSATION_SCREEN);
+    //     }
+    //   },s
+    //   (error) => {
+    //     // showErrorToast();
+    //   }
+    // );
+  };
 
   const haveRequiredData =
     !isEmpty(inputs.title) && !isEmpty(inputs.description) && mediafile;
@@ -228,7 +258,7 @@ export const CreateCampaignScreen: React.FC<
             }
             gradientColor={Object.values(colors.lightTheme.secondaryGradient)}
             disabled={false}
-            isLoading={false}
+            isLoading={isNewCampaign ? false : isLoading}
           />
         </View>
       )}

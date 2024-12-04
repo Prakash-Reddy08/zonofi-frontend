@@ -26,6 +26,7 @@ import { transformProducts } from './transform-product-response';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import { transformNewProductVariants } from './transform-new-product-variants';
+import { useFocusEffect } from '@react-navigation/native';
 
 interface SelectProductListComponentProps {
   productVariantsData: ProductVariantStateData[];
@@ -55,47 +56,54 @@ export const SelectProductListComponent: React.FC<
   const { principal } = workspace ?? [];
 
   // Reset pagination and selected IDs on mount/unmount
-  useEffect(() => {
-    resetPageNo();
-    return () => {
-      dispatch(updatedBuyerSelectedIds(null));
-      dispatch(updateHasFetchedEmptyProducts(false));
-      dispatch(updateProductForCampiagn([]));
-    };
-  }, []);
+  useFocusEffect(
+    React.useCallback(() => {
+      resetPageNo();
+
+      return () => {
+        dispatch(updatedBuyerSelectedIds(null));
+        dispatch(updateHasFetchedEmptyProducts(false));
+        dispatch(updateProductForCampiagn([]));
+      };
+    }, [])
+  );
 
   // Fetch products when page number changes
-  useEffect(() => {
-    if (!hasFetchedEmptyProducts) {
-      getProducts();
-    }
-  }, [pageNo]);
+  useFocusEffect(
+    React.useCallback(() => {
+      if (!hasFetchedEmptyProducts) {
+        getProducts();
+      }
+    }, [pageNo])
+  );
 
   // Fetch order products history if initial API returns empty data
-  useEffect(() => {
-    if (
-      productsResponse.isSuccess &&
-      isEmpty(productsResponse.data?.products) &&
-      pageNo === 1
-    ) {
-      dispatch(updateHasFetchedEmptyProducts(true));
-      getProductsByBuyerApi({
-        sellerWorkspaceId: principal[0]?.principalWorkspaceId,
-        customerId: principal[0]?.inviteId,
-        pageNo: pageNo,
-        pageSize: 20,
-      });
-    } else if (productsResponse.isError) {
-      dispatch(
-        showToast({
-          canDisplay: true,
-          message: Strings.UNABLE_TO_FETCH,
-          responseStatus: 'Error',
-          type: ErrorVariants.DANGER,
-        })
-      );
-    }
-  }, [pageNo, productsResponse]);
+  useFocusEffect(
+    React.useCallback(() => {
+      if (
+        productsResponse.isSuccess &&
+        isEmpty(productsResponse.data?.products) &&
+        pageNo === 1
+      ) {
+        dispatch(updateHasFetchedEmptyProducts(true));
+        getProductsByBuyerApi({
+          sellerWorkspaceId: principal[0]?.principalWorkspaceId,
+          customerId: principal[0]?.inviteId,
+          pageNo: pageNo,
+          pageSize: 20,
+        });
+      } else if (productsResponse.isError) {
+        dispatch(
+          showToast({
+            canDisplay: true,
+            message: Strings.UNABLE_TO_FETCH,
+            responseStatus: 'Error',
+            type: ErrorVariants.DANGER,
+          })
+        );
+      }
+    }, [pageNo, productsResponse])
+  );
 
   // Helper to update product variants
   const updateProductVariants = (
