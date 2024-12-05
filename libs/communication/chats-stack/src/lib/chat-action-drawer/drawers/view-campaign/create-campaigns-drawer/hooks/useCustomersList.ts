@@ -126,12 +126,12 @@ export const useCustomersList = (props: CustomersListHookProps) => {
     });
 
     const customerCode =
-      appliedFilters?.stringInputItem &&
-      appliedFilters?.stringInputItem[StringInputItemOptions.customerCode] ?? '';
+      appliedFilters?.stringInputItem ?
+      appliedFilters?.stringInputItem[StringInputItemOptions.customerCode] : '';
 
     const mobileNumber =
-      appliedFilters?.stringInputItem &&
-      appliedFilters?.stringInputItem[StringInputItemOptions.mobileNumber] ?? '';
+      appliedFilters?.stringInputItem ?
+      appliedFilters?.stringInputItem[StringInputItemOptions.mobileNumber] : '';
 
     if (statusArray?.length > 0) {
       const regexPattern = new RegExp('true');
