@@ -408,7 +408,7 @@
     "compression-webpack-plugin": "^10.0.0",
     "cypress": "^13.0.0",
     "detox": "20.13.5",
-    "electron": "^33.2.1",
+    "electron": "32.2.6",
     "eslint": "8.46.0",
     "eslint-config-prettier": "9.1.0",
     "eslint-plugin-cypress": "2.15.2",
