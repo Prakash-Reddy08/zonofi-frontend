@@ -131,10 +131,10 @@
     "analyze-web-app": "nx build web-app --configuration=production --stats-json && webpack-bundle-analyzer dist/apps/web-app/stats.json",
     "_comment13": "==========================================> ELECTRON COMMANDS ",
     "start-zo-sync:qa": "npx env-cmd -f config/web/.env.seller.zono-digital.qa nx run-many --target=serve --projects=zo-sync,zo-sync-electron",
-    "start-zo-sync-ui:qa": "npx env-cmd -f config/web/.env.seller.zono-digital.qa nx serve zo-sync --configuration=developmnent",
-    "build-zo-sync-ui:qa": "npx env-cmd -f config/web/.env.seller.zono-digital.qa nx build zo-sync --configuration=developmnent",
-    "start-zo-sync-electron:qa": "npx env-cmd -f config/web/.env.seller.zono-digital.qa nx serve zo-sync-electron --configuration=developmnent",
-    "build-zo-sync-electron:qa": "npx env-cmd -f config/web/.env.seller.zono-digital.qa nx build zo-sync-electron --configuration=developmnent"
+    "start-zo-sync-ui:qa": "npx env-cmd -f config/web/.env.seller.zono-digital.qa nx serve zo-sync --configuration=development",
+    "build-zo-sync-ui:qa": "npx env-cmd -f config/web/.env.seller.zono-digital.qa nx build zo-sync --configuration=development",
+    "start-zo-sync-electron:qa": "npx env-cmd -f config/web/.env.seller.zono-digital.qa nx serve zo-sync-electron --configuration=development",
+    "build-zo-sync-electron:qa": "npx env-cmd -f config/web/.env.seller.zono-digital.qa nx build zo-sync-electron --configuration=development"
   },
   "private": true,
   "dependencies": {
@@ -415,6 +415,7 @@
     "eslint-plugin-react": "7.32.2",
     "eslint-plugin-react-hooks": "4.6.0",
     "eslint-plugin-storybook": "^0.6.13",
+    "html-webpack-plugin": "^5.6.3",
     "javascript-obfuscator": "^4.1.0",
     "jest": "29.4.3",
     "jest-circus": "^29.4.1",
