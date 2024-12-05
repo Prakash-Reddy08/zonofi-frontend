@@ -2,9 +2,11 @@ import React from 'react';
 import { View, StatusBar, ScrollView, RefreshControl } from 'react-native';
 import {
   ConfigModule,
+  getUserData,
   getWorkspaceId,
   useAppSelector,
   useGetLoggedInUserType,
+  useLazyClockInHistoryQuery,
   useLazyGetConfigDetailsQuery,
 } from '@zonofi/seller-rtk-store';
 import {
@@ -41,8 +43,11 @@ export const HomeScreen: React.FC<
   const ref = React.useRef<HomeModalGroupRef>(null);
   const loggedInUserType = useGetLoggedInUserType();
   const workspaceId = useAppSelector(getWorkspaceId);
+  const userData = useAppSelector(getUserData);
   const [fetchConfigDetails] = useLazyGetConfigDetailsQuery();
+  const [fetchHistory] = useLazyClockInHistoryQuery();
   const isBuyer = loggedInUserType === 'distributor';
+  const isSales = loggedInUserType === 'sales';
   const { headerText, subHeaderText } = useGetHeaderText();
   const [refreshing, setRefreshing] = React.useState(false);
   const [dateRange, setDateRange] =
@@ -79,6 +84,17 @@ export const HomeScreen: React.FC<
       rollback: false,
     });
   }, []);
+
+  React.useEffect(() => {
+    if (isSales) {
+      fetchHistory({
+        sellerWorkspaceId: workspaceId,
+        teamMemberId: userData?.inviteId || '',
+        startDate: moment(dateRange.startDate).format('YYYY-MM-DD'),
+        endDate: moment(dateRange.endDate).format('YYYY-MM-DD'),
+      });
+    }
+  }, [isSales]);
 
   const onBeSellerPress = () => {
     //@ts-ignore

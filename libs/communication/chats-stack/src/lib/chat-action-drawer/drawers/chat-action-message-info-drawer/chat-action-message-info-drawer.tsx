@@ -14,6 +14,7 @@ export const ChatActionMessageInfoDrawer: React.FC = () => {
   const actionDrawer = useAppSelector(getChatActionDrawer);
   const { selectedMsgState, setSelectedMsgState, onCloseActionDrawer, onBack } =
     useChatActionMessageInfoDrawer();
+  console.log('actionDrawer', actionDrawer);
 
   return (
     <div className="chat-action-message-info-drawer">
@@ -44,9 +45,35 @@ export const ChatActionMessageInfoDrawer: React.FC = () => {
         />
         <span
           className="comms-font-size-regular"
-          style={theme.fontConfig.semiBold}
+          style={{
+            ...theme.fontConfig.semiBold,
+            display: 'flex',
+            flexDirection: 'row',
+          }}
         >
-          Message Info
+          Message Info{' '}
+          {actionDrawer?.msgEnvolope?.message?._id && (
+            <div
+              style={{
+                marginLeft: 4,
+                display: 'flex',
+                alignItems: 'flex-end',
+                flexDirection: 'row',
+                flexWrap: 'wrap',
+              }}
+              className="comms-font-size-small"
+            >
+              <div className="comms-font-size-small" style={{ marginRight: 4 }}>
+                |
+              </div>{' '}
+              <div
+                className="comms-font-size-small"
+                style={{ wordBreak: 'break-all' }}
+              >
+                id : {actionDrawer?.msgEnvolope?.message?._id}
+              </div>
+            </div>
+          )}
           {/* {selectedMsgState?.id !== ''
             ? selectedMsgState?.title
             : 'Message Info'} */}
@@ -79,6 +106,7 @@ export const ChatActionMessageInfoDrawer: React.FC = () => {
           <MessageInsightDetails onBack={onBack} />
         ) : (
           <MessageInsight
+            selectedMsgId={actionDrawer?.msgEnvolope?.message?._id}
             onSelectMsgState={(val) =>
               setSelectedMsgState({
                 id: val?.id,
