@@ -48,7 +48,7 @@ import { Text, TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { useNavigate } from 'react-router-dom';
 import { ProductAddDrawer } from '@zonofi/commerce-products-stack';
-import { isArray, isObject, isString, isUndefined } from 'lodash';
+import { isArray, isEmpty, isObject, isString, isUndefined } from 'lodash';
 import dayjs from 'dayjs';
 
 interface BulkUploadProductProps {
@@ -110,36 +110,42 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
     parseData(convertedData)?.then((res) => {
       const records: CreateProductRequest[] = res?.map((item: any) => {
         let divisionCFACodes: any[] = [];
-
-        if (!isArray(item?.cfa)) {
-          if (item?.cfa?.length) {
-            item?.cfa?.split(',')?.forEach((cfaCode: any) => {
+        if (!isEmpty(item?.cfa)) {
+          if (!isArray(item?.cfa)) {
+            if (item?.cfa?.length) {
+              item?.cfa?.split(',')?.forEach((cfaCode: any) => {
+                divisionCFACodes?.push({
+                  cfaCode: cfaCode,
+                  divisionCode: item?.divisionCode?.[0]?.divisionCode,
+                  isActive: item?.divisionCode?.[0]?.isActive,
+                });
+              });
+            } else {
               divisionCFACodes?.push({
-                cfaCode: cfaCode,
                 divisionCode: item?.divisionCode?.[0]?.divisionCode,
                 isActive: item?.divisionCode?.[0]?.isActive,
               });
-            });
-          } else {
-            divisionCFACodes?.push({
-              divisionCode: item?.divisionCode?.[0]?.divisionCode,
-              isActive: item?.divisionCode?.[0]?.isActive,
+            }
+          } else if (isArray(item?.cfa)) {
+            divisionCFACodes = item?.cfa?.map((i: any, index: number) => {
+              let cfaMoq = null;
+              if (isArray(item?.minOrderQuantity)) {
+                cfaMoq = item?.minOrderQuantity?.[index] || 1;
+              } else {
+                cfaMoq = item?.minOrderQuantity;
+              }
+              return {
+                cfaCode: i?.fulfillmentLocationCode,
+                divisionCode: item?.divisionCode?.[0]?.divisionCode,
+                isActive: item?.divisionCode?.[0]?.isActive,
+                ...(cfaMoq ? { minOrderQty: cfaMoq } : {}),
+              };
             });
           }
         } else {
-          divisionCFACodes = item?.cfa?.map((i: any, index: number) => {
-            let cfaMoq = null;
-            if (isArray(item?.minOrderQuantity)) {
-              cfaMoq = item?.minOrderQuantity?.[index] || 1;
-            } else {
-              cfaMoq = item?.minOrderQuantity;
-            }
-            return {
-              cfaCode: i?.fulfillmentLocationCode,
-              divisionCode: item?.divisionCode?.[0]?.divisionCode,
-              isActive: item?.divisionCode?.[0]?.isActive,
-              ...(cfaMoq ? { minOrderQty: cfaMoq } : {}),
-            };
+          divisionCFACodes?.push({
+            divisionCode: item?.divisionCode?.[0]?.divisionCode,
+            isActive: item?.divisionCode?.[0]?.isActive,
           });
         }
 
@@ -276,7 +282,6 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
   );
 
   useEffect(() => {
-    console.log('fileData: ', fileData);
     setConvertedData(fileData);
     setTotalRecords(fileData?.length);
   }, [fileData]);
@@ -513,14 +518,12 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
       const cfaArray = reformedItem?.cfa?.split(',');
 
       cfaArray?.forEach((cfa: any) => {
-        console.log('myval: ', cfa);
         cfaSearchAPI({
           workspaceId: selectedPrincipal.sellerId,
           searchKey: cfa,
         })
           ?.unwrap()
           ?.then((res) => {
-            console.log('response: ', res);
             let temp = res?.cfas?.find((i) => {
               return i?.fulfillmentLocationCode === cfa;
             });
@@ -622,7 +625,6 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
 
   const getRowCellDataMap = (data: ProductUpload[]) => {
     return data?.map((item) => {
-      console.log('item?.cfa: ', item?.cfa);
       return {
         productImages:
           item?.productImages?.length !== 0 ? (
