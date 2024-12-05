@@ -126,7 +126,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
     return [];
   };
   return (
-    <div className="campaign-products-list">
+    <div className="view-campaign-products-list">
       <CustomHeader
         left={['heading']}
         right={['search', 'filter', 'break', 'pagination']}

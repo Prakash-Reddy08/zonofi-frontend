@@ -1,5 +1,6 @@
 .view-campaign-container {
   width: 42vw;
+  display: flex;
 }
 
 .view-campaign-detail {
@@ -187,7 +188,7 @@
     }
   }
   
-  .customer-products-list {
+  .view-customer-products-list {
     flex: 1;
     display: flex;
     background-color: white;
@@ -195,6 +196,10 @@
     flex-direction: column;
     border: 1px solid #c9ccd680;
     margin: 16px;
+    margin-left: 8px;
+    margin-right: 8px;
+    margin-bottom: 8px;
+    height: 75%;
   }
   
   .campaign-latest-info-toast {

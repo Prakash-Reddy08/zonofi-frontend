@@ -1,7 +1,12 @@
 import React from 'react';
-import { ScreenStepper, SHARED_SVGS } from '@zonofi/shared';
+import { globalStyles, ScreenStepper, SHARED_SVGS } from '@zonofi/shared';
 import { GetStatus, GetString } from '@zonofi/zo-components';
-import { CampaignActionType, PublishStatus } from '@zonofi/seller-rtk-store';
+import {
+  CampaignActionType,
+  CampaignDetails,
+  PublishStatus,
+} from '@zonofi/seller-rtk-store';
+import { CampaignDataProps } from '../CreateCampaignsDrawer';
 
 interface CampaignHeaderProps {
   steps: string[];
@@ -9,7 +14,7 @@ interface CampaignHeaderProps {
   onClick: () => void;
   onClose: () => void;
   actionType: CampaignActionType;
-  status?: PublishStatus;
+  campaginDetails?: CampaignDetails;
 }
 export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
   steps,
@@ -17,7 +22,7 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
   onClick,
   onClose,
   actionType,
-  status,
+  campaginDetails,
 }) => {
   const getColor = (status: PublishStatus) => {
     if (status === PublishStatus.NOT_PUBLISHED) {
@@ -29,23 +34,12 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
 
     return { bgColor: '#4F9E521A', fontColor: '#4F9E52' };
   };
+
   return (
-    <div className="create-campaign-drawer-header">
+    <div className="view-create-campaign-drawer-header">
       {actionType === CampaignActionType.CREATE_CAMPAIGN ? (
         <>
-          <div className="create-campaign-drawer-header-back-icon-header">
-            {currentStep !== 'Details' && (
-              <img
-                alt="right"
-                src={SHARED_SVGS.BackArrowLT}
-                style={{
-                  cursor: 'pointer',
-                }}
-                width={'14px'}
-                height={'14px'}
-                onClick={() => onClick()}
-              />
-            )}
+          <div className="view-create-campaign-drawer-header-back-icon-header">
             <GetString
               text="Create Campaign"
               fontSize="16px"
@@ -55,32 +49,66 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
           <ScreenStepper steps={steps} activeStep={currentStep} />
         </>
       ) : (
-        <div style={{ display: 'flex', alignItems: 'center' }}>
-          <GetString
-            text={
-              CampaignActionType.CAMPAIGN_EDIT
-                ? 'Edit Campaign'
-                : CampaignActionType.CUSTOMER_EDIT
-                ? 'Edit Customer'
-                : 'Edit Product'
-            }
-            fontSize="16px"
-            fontStyle="semibold"
-            style={{ marginRight: 4 }}
-          />
-          {status && (
-            <GetStatus
-              text={status}
-              bgColor={getColor(status).bgColor}
-              fontColor={getColor(status).fontColor}
-              customStyles={{ marginTop: 4 }}
+        <div
+          style={{
+            ...globalStyles.displayFlex,
+            ...globalStyles.flexRowAlCenter,
+          }}
+        >
+          <div
+            style={{ ...globalStyles.mR10, cursor: 'pointer' }}
+            onClick={() => {
+              onClose();
+            }}
+          >
+            <img src={SHARED_SVGS.ArrowLeft} alt="" />
+          </div>
+          <div
+            style={{
+              ...globalStyles.displayFlex,
+              ...globalStyles.flexColumn,
+            }}
+          >
+            <div
+              style={{
+                ...globalStyles.displayFlex,
+                ...globalStyles.flexRowAlCenter,
+              }}
+            >
+              <GetString
+                text={campaginDetails?.campaignName ?? '<not-available>'}
+                fontSize="14px"
+                fontStyle="semibold"
+                fontColor="#595959"
+                style={globalStyles.mR4}
+              />
+              {campaginDetails?.status && (
+                <GetStatus
+                  text={campaginDetails?.status}
+                  bgColor={getColor(campaginDetails?.status).bgColor}
+                  fontColor={getColor(campaginDetails?.status).fontColor}
+                />
+              )}
+            </div>
+
+            <GetString
+              text={
+                actionType === CampaignActionType.CAMPAIGN_EDIT
+                  ? 'Edit Campaign'
+                  : actionType === CampaignActionType.CUSTOMER_EDIT
+                  ? 'Edit Customer'
+                  : 'Edit Product'
+              }
+              fontSize="14px"
+              fontColor="#595959"
+              fontStyle="regular"
             />
-          )}
+          </div>
         </div>
       )}
 
-      <div className="create-campaign-drawer-header-coin-close-btn">
-        {/* <div className="create-campaign-drawer-header-coin">
+      <div className="view-create-campaign-drawer-header-coin-close-btn">
+        {/* <div className="view-create-campaign-drawer-header-coin">
           <img alt="zo-coin" src={SHARED_SVGS.ZoCoinIcon} />
           <GetString text="2000" fontStyle='semibold'/>
         </div> */}

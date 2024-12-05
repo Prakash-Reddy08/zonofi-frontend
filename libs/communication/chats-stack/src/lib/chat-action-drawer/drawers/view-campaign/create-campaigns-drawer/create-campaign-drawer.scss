@@ -1,15 +1,17 @@
-.create-campaign-drawer {
+.view-create-campaign-container {
+  width: 42vw;
+  display: flex;
+}
+
+.view-create-campaign-drawer {
   flex: 1;
   background-color: #ecf0f4;
   display: flex;
   flex-direction: column;
-  overflow: hidden;
-  min-width: 62.6vw;
   &-campaign-page {
     display: flex;
     flex: 1;
-    padding: 16px;
-    padding-right: 0px;
+    padding: 12px;
     overflow: scroll;
   }
 
@@ -29,6 +31,7 @@
       display: flex;
       align-items: center;
       gap: 24px;
+      margin-right: 12px;
     }
 
     &-coin {
@@ -45,7 +48,8 @@
   &-footer {
     display: flex;
     justify-content: space-between;
-    padding: 16px;
+    padding: 8px;
+    padding-right: 24px;
     background-color: white;
   }
 }
@@ -103,7 +107,7 @@
   border: 1px dashed #7ec8f1;
 }
 
-.campaign-products-list {
+.view-campaign-products-list {
   display: flex;
   flex-direction: column;
   flex: 1;
@@ -176,7 +180,7 @@
     width: 100%;
   }
   &-bottom-button {
-    color: #2ABB7F;
+    color: #2abb7f;
     height: 28px;
     display: flex;
     align-items: center;
@@ -190,7 +194,7 @@
   box-shadow: 0px 1px 0px 0px rgba(0, 0, 0, 0.16);
   padding: 12px;
   margin-bottom: 4px;
-  background-color: #FFF;
+  background-color: #fff;
 }
 .campaign-mobile-preview-carousel-container {
   display: flex;

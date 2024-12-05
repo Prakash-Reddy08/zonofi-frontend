@@ -40,14 +40,15 @@ interface CustomersListProps {
       onClick: () => void;
     }>
   >;
+  campaignId: string;
 }
 
 export const useCustomersList = (props: CustomersListProps) => {
-  const { setWarningModal } = props;
+  const { setWarningModal, campaignId } = props;
   const workspace = useAppSelector(getWorkspace);
   const pagination = useAppSelector(getPaginationKey);
   const searchKey = useAppSelector(getSearchKey);
-  const [pageSize, setPageSize] = useState(pagination);
+  const [pageSize, setPageSize] = useState(50);
   const [pageNo, setPageNo] = useState(1);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [fetchCampaignCustomer, campaignCustomersResponse] =
@@ -56,7 +57,6 @@ export const useCustomersList = (props: CustomersListProps) => {
     useRemoveCustomerFromCampaignMutation();
   const [params] = useSearchParams();
   const activeSearchScreen = useAppSelector(getSearchActiveScreen);
-  const campaignId = params?.get('id') || '';
   const [filterTab, setFilterTab] = useState(0);
   const appliedFilters = useAppSelector(getAppliedFilters);
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);

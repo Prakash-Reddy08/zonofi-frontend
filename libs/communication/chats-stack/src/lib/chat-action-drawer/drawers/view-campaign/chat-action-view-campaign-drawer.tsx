@@ -68,14 +68,16 @@ export const ChatActionViewCampaignDrawer: React.FC<{
     isDetailsUpdated,
   } = useCampaignDetail({
     removalSuccess,
-    campaignId: campaignId || ''
+    campaignId: campaignId || '',
   });
 
-  const { customersData } = useCustomersList({ setWarningModal });
+  const { customersData } = useCustomersList({
+    setWarningModal,
+    campaignId: campaignId || '',
+  });
   const { productsdata } = useProductsList({
     setWarningModal,
   });
-
 
   React.useEffect(() => {
     if (customersData?.isSuccess || productsdata?.isSuccess) {
@@ -121,7 +123,10 @@ export const ChatActionViewCampaignDrawer: React.FC<{
 
   const mainComponent = (
     <main className="view-campaign-container">
-      <div className="view-campaign-detail">
+      <div
+        className="view-campaign-detail"
+        style={{ margin: openCampaignDrawer ? 0 : 8 }}
+      >
         <CampaignDetailHeader
           campaginDetails={campaginDetails}
           onPublish={() => {
@@ -155,9 +160,7 @@ export const ChatActionViewCampaignDrawer: React.FC<{
         )}
 
         <div className="view-campaign-detail-content">
-          <CampaignAnalytics
-            campaginDetails={campaginDetails}
-          />
+          <CampaignAnalytics campaginDetails={campaginDetails} />
           {selectedTab === 'Customers' && (
             <CampaignCustomers
               selectedTab={selectedTab}
@@ -191,6 +194,7 @@ export const ChatActionViewCampaignDrawer: React.FC<{
           (selectedTab === 'Products' &&
             productsdata?.selectedIds?.length > 0)) && (
           <CustomFooter
+            position={'static'}
             left={
               <div style={{ display: 'flex', alignItems: 'center' }}>
                 <GetString
@@ -330,20 +334,6 @@ export const ChatActionViewCampaignDrawer: React.FC<{
             }
           />
         )}
-
-        <CreateCampaignDrawer
-          open={openCampaignDrawer}
-          onClose={() => {
-            productsdata?.getProductList();
-            customersData?.getCustomerList();
-            setOpenCampaignDrawer(false);
-            getCampaignDetails();
-          }}
-          actionType={actionType}
-          setRecentAddedCustomerIds={setRecentAddedCustomerIds}
-          setRecentAddedProductIds={setRecentAddedProductIds}
-          setIsDetailsUpdated={setIsDetailsUpdated}
-        />
         <WarningModal
           open={warningModal?.open}
           onClose={() => setWarningModal({ ...warningModal, open: false })}
@@ -407,6 +397,20 @@ export const ChatActionViewCampaignDrawer: React.FC<{
           }
         />
       </div>
+      <CreateCampaignDrawer
+        open={openCampaignDrawer}
+        onClose={() => {
+          productsdata?.getProductList();
+          customersData?.getCustomerList();
+          setOpenCampaignDrawer(false);
+          getCampaignDetails();
+        }}
+        campaginDetails={campaginDetails?.data}
+        actionType={actionType}
+        setRecentAddedCustomerIds={setRecentAddedCustomerIds}
+        setRecentAddedProductIds={setRecentAddedProductIds}
+        setIsDetailsUpdated={setIsDetailsUpdated}
+      />
     </main>
   );
 

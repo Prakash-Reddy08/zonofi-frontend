@@ -123,7 +123,7 @@ export const CustomersList: React.FC<CustomersListProps> = ({
     return [];
   };
   return (
-    <div className="campaign-products-list">
+    <div className="view-campaign-products-list">
       <CustomHeader
         left={['heading']}
         right={['search', 'filter', 'break', 'pagination']}

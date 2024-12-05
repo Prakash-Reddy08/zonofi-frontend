@@ -62,7 +62,7 @@ export const useProductsList = (props: ProductsListProps) => {
   const workspace = useAppSelector(getWorkspace);
   const pagination = useAppSelector(getPaginationKey);
   const searchKey = useAppSelector(getSearchKey);
-  const [pageSize, setPageSize] = useState(pagination);
+  const [pageSize, setPageSize] = useState(50);
   const [pageNo, setPageNo] = useState(1);
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
   const [fetchCampaignProduct, campaignProductsResponse] =

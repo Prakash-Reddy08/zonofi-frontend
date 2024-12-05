@@ -19,8 +19,10 @@ import {
   dispatch,
   updateSearchKey,
   updateSearchActive,
+  CampaignDetails,
 } from '@zonofi/seller-rtk-store';
 import { ImageUploadModalContent } from './views';
+import { DrawerWrapper } from '../../../drawer-wrapper';
 
 interface CreateCampaignDrawerProps {
   open: boolean;
@@ -29,6 +31,9 @@ interface CreateCampaignDrawerProps {
   setRecentAddedCustomerIds?: (ids: string[]) => void;
   setRecentAddedProductIds?: (ids: string[]) => void;
   setIsDetailsUpdated?: React.Dispatch<React.SetStateAction<boolean>>;
+  isWindowComponent?: boolean;
+  campaginDetails?: CampaignDetails;
+  
 }
 export interface CampaignDataProps {
   campaignName: string;
@@ -54,6 +59,8 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
   setRecentAddedCustomerIds,
   setRecentAddedProductIds,
   setIsDetailsUpdated,
+  campaginDetails,
+  isWindowComponent = true,
 }) => {
   const {
     currentStep,
@@ -93,66 +100,72 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
     setIsDetailsUpdated,
   });
 
-  return (
-    <>
-      <DrawerWrapperNew
-        width="auto"
-        open={open}
-        onClose={() => setWarningModal(true)}
-        variant="default"
-      >
-        <div className="create-campaign-drawer">
-          <CampaignHeader
-            onClose={() => {
-              dispatch(updateSearchKey(''));
-              dispatch(updateSearchActive(false));
-              setWarningModal(true);
-            }}
-            currentStep={currentStep}
-            steps={steps}
-            actionType={actionType}
-            onClick={() => {
-              dispatch(updateSearchKey(''));
-              dispatch(updateSearchActive(false));
-              setCurrentStep(steps[steps.indexOf(currentStep) - 1]);
-            }}
-            status={campaignData.status}
-          />
-          <Campaign
-            currentStep={currentStep ?? ''}
-            campaignData={campaignData}
-            onChange={onChange}
-            fileUploaded={fileUploaded}
-            fileData={fileData}
-            setFileData={setFileData}
-            openUploadModal={openUploadModal}
-            openFileSelector={openFileSelector}
-            uploadedFileDetails={uploadedFileDetails}
-            cancelUpload={cancelUpload}
-            fileSize={fileSize}
-            error={error}
-          />
-          <CampaignFooter
-            campaignData={campaignData}
-            actionType={actionType}
-            currentStep={currentStep}
-            error={error}
-            fileData={fileData}
-            onClick={() => {
-              dispatch(updateSearchKey(''));
-              dispatch(updateSearchActive(false));
-              setCurrentStep(steps[steps.indexOf(currentStep) + 1]);
-            }}
-            onClickPublish={async (publishedNow: boolean) => {
-              await onClickPublish(publishedNow);
-              onCloseActionDrawer();
-              dispatch(updateSearchActive(false));
-              dispatch(updateSearchKey(''));
-            }}
-            onChange={onChange}
-          />
-        </div>
-      </DrawerWrapperNew>
+  const drawerComponent = (mainComponent: any) => {
+    return (
+      <DrawerWrapper open={open} onClose={() => setWarningModal(true)}>
+        {mainComponent}
+      </DrawerWrapper>
+    );
+  };
+
+  const windowComponent = (mainComponent: any) => {
+    return mainComponent;
+  };
+
+  const mainComponent = open ? (
+    <main className="view-create-campaign-container">
+      <div className="view-create-campaign-drawer">
+        <CampaignHeader
+          onClose={() => {
+            dispatch(updateSearchKey(''));
+            dispatch(updateSearchActive(false));
+            setWarningModal(true);
+          }}
+          currentStep={currentStep}
+          steps={steps}
+          actionType={actionType}
+          onClick={() => {
+            dispatch(updateSearchKey(''));
+            dispatch(updateSearchActive(false));
+            setCurrentStep(steps[steps.indexOf(currentStep) - 1]);
+          }}
+          campaginDetails={campaginDetails}
+        />
+        <Campaign
+          currentStep={currentStep ?? ''}
+
+          campaignData={campaignData}
+          onChange={onChange}
+          fileUploaded={fileUploaded}
+          fileData={fileData}
+          setFileData={setFileData}
+          openUploadModal={openUploadModal}
+          openFileSelector={openFileSelector}
+          uploadedFileDetails={uploadedFileDetails}
+          cancelUpload={cancelUpload}
+          fileSize={fileSize}
+          error={error}
+        />
+        <CampaignFooter
+          campaignData={campaignData}
+          actionType={actionType}
+          currentStep={currentStep}
+          error={error}
+          fileData={fileData}
+          onClick={() => {
+            dispatch(updateSearchKey(''));
+            dispatch(updateSearchActive(false));
+            setCurrentStep(steps[steps.indexOf(currentStep) + 1]);
+          }}
+          onClickPublish={async (publishedNow: boolean) => {
+            await onClickPublish(publishedNow);
+            onCloseActionDrawer();
+            dispatch(updateSearchActive(false));
+            dispatch(updateSearchKey(''));
+          }}
+          onChange={onChange}
+        />
+      </div>
       <Modal
         open={openUploadModal}
         onClickClose={() => {
@@ -280,6 +293,10 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
           <img src={SHARED_SVGS?.CampaginSuccessSvg} alt="campaginSuccess" />
         }
       />
-    </>
-  );
+    </main>
+  ) : null;
+  if (isWindowComponent) {
+    return windowComponent(mainComponent);
+  }
+  return drawerComponent(mainComponent);
 };

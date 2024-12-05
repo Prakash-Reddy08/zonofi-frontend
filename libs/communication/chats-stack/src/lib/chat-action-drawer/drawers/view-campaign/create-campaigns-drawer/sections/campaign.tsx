@@ -38,8 +38,8 @@ export const Campaign: React.FC<CampaignProps> = ({
   cancelUpload,
 }) => {
   return (
-    <div className="create-campaign-drawer-campaign-page">
-      {currentStep === 'Details' && (
+    <div className="view-create-campaign-drawer-campaign-page">
+      {/* {currentStep === 'Details' && (
         <div style={{ display: 'flex',  height: '100%' }}>
           <CampaignForm
             campaignData={campaignData}
@@ -62,7 +62,7 @@ export const Campaign: React.FC<CampaignProps> = ({
             openUploadModal={openUploadModal}
           />
         </div>
-      )}
+      )} */}
       {currentStep === 'Products' && (
         <ProductsList campaignData={campaignData} onChange={onChange} />
       )}
