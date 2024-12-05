@@ -109,7 +109,7 @@ export const useCampaignDetail = ({
         key: '',
       })
     );
-  }, []);
+  }, [campaignId]);
 
 
   const onClickPublish = async (

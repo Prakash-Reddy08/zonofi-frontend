@@ -165,7 +165,7 @@ export const useCustomersList = (props: CustomersListProps) => {
 
   useEffect(() => {
     getCustomerList();
-  }, [pageNo, pageSize, appliedFilters]);
+  }, [pageNo, pageSize, appliedFilters, campaignId]);
 
   useEffect(() => {
     if (customerCode && customerCode?.length > 1) {

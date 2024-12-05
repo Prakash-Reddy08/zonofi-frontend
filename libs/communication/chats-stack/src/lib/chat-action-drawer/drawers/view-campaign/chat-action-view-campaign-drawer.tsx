@@ -77,6 +77,7 @@ export const ChatActionViewCampaignDrawer: React.FC<{
   });
   const { productsdata } = useProductsList({
     setWarningModal,
+    campaignId: campaignId || '',
   });
 
   React.useEffect(() => {

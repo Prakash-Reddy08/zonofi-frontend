@@ -55,10 +55,11 @@ interface ProductsListProps {
       onClick: () => void;
     }>
   >;
+  campaignId: string;
 }
 
 export const useProductsList = (props: ProductsListProps) => {
-  const { setWarningModal } = props;
+  const { setWarningModal, campaignId } = props;
   const workspace = useAppSelector(getWorkspace);
   const pagination = useAppSelector(getPaginationKey);
   const searchKey = useAppSelector(getSearchKey);
@@ -78,7 +79,6 @@ export const useProductsList = (props: ProductsListProps) => {
   const appliedFilters = useAppSelector(getAppliedFilters);
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
 
-  const campaignId = params?.get('id') || '';
 
   const skuCode =
     appliedFilters?.stringInputItem &&
@@ -109,7 +109,7 @@ export const useProductsList = (props: ProductsListProps) => {
 
   useEffect(() => {
     getProductList();
-  }, [pageNo, pageSize, appliedFilters]);
+  }, [pageNo, pageSize, appliedFilters, campaignId]);
 
   useEffect(() => {
     fetchProdctFilters({
@@ -117,7 +117,7 @@ export const useProductsList = (props: ProductsListProps) => {
       workspaceId: workspace.id,
       sellerWorkspaceId: workspace.id,
     });
-  }, []);
+  }, [campaignId]);
 
   useEffect(() => {
     if (skuCode && skuCode?.length > 1) {
