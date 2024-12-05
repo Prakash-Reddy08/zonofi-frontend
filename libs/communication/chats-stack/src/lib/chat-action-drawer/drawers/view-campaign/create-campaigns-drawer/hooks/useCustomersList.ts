@@ -13,6 +13,8 @@ import {
   useAppSelector,
   useGetLoggedInUserType,
   useLazyGetCustomerListQuery,
+  clearAppliedFilter,
+  dispatch,
 } from '@zonofi/seller-rtk-store';
 import React, { useCallback, useEffect, useState } from 'react';
 import { CampaignDataProps } from '../CreateCampaignsDrawer';
@@ -40,6 +42,11 @@ export const useCustomersList = (props: CustomersListHookProps) => {
   const [pageNo, setPageNo] = useState(1);
   const appliedFilters = useAppSelector(getAppliedFilters);
   const activeSearchScreen = useAppSelector(getSearchActiveScreen);
+
+
+  React.useEffect(() => {
+    dispatch(clearAppliedFilter());
+  }, []);
 
   const checkboxData = {
     checkboxIcon: (() => {
@@ -101,34 +108,36 @@ export const useCustomersList = (props: CustomersListHookProps) => {
     },
   };
 
-  const statusCode: InputItem[] =
-    appliedFilters?.listInputItem &&
-    appliedFilters?.listInputItem[ListInputItemOptions.customerStatus]?.filter(
-      (x) => x.selected
-    );
-  let isActive;
-  let statusArray: boolean[] = [];
-  statusCode?.forEach((x) => {
-    if (x.value === 'Unlocked') {
-      statusArray = [...statusArray, true];
-    } else if (x.value === 'Locked') {
-      statusArray = [...statusArray, false];
-    }
-  });
-
-  if (statusArray?.length > 0) {
-    const regexPattern = new RegExp('true');
-    isActive = regexPattern.test(statusArray.join('')) ? 1 : 0;
-  }
-
-  const customerCode =
-    appliedFilters?.stringInputItem &&
-    appliedFilters?.stringInputItem[StringInputItemOptions.customerCode];
-
-  const mobileNumber =
-    appliedFilters?.stringInputItem &&
-    appliedFilters?.stringInputItem[StringInputItemOptions.mobileNumber];
   const buildData = async () => {
+    const statusCode: InputItem[] =
+      (appliedFilters?.listInputItem &&
+        appliedFilters?.listInputItem[
+          ListInputItemOptions.customerStatus
+        ]?.filter((x) => x.selected)) ??
+      [];
+    let isActive;
+    let statusArray: boolean[] = [];
+    statusCode?.forEach((x) => {
+      if (x.value === 'Unlocked') {
+        statusArray = [...statusArray, true];
+      } else if (x.value === 'Locked') {
+        statusArray = [...statusArray, false];
+      }
+    });
+
+    const customerCode =
+      appliedFilters?.stringInputItem &&
+      appliedFilters?.stringInputItem[StringInputItemOptions.customerCode] ?? '';
+
+    const mobileNumber =
+      appliedFilters?.stringInputItem &&
+      appliedFilters?.stringInputItem[StringInputItemOptions.mobileNumber] ?? '';
+
+    if (statusArray?.length > 0) {
+      const regexPattern = new RegExp('true');
+      isActive = regexPattern.test(statusArray.join('')) ? 1 : 0;
+    }
+
     let payloadObj: any = {
       workspaceId: workspace?.id,
       includeCustomerGroupAssignments: 1,
@@ -139,20 +148,20 @@ export const useCustomersList = (props: CustomersListHookProps) => {
     };
 
     const selectedCustomers: InputItem[] =
-      appliedFilters?.listInputItem &&
+      appliedFilters?.listInputItem ?
       appliedFilters?.listInputItem[ListInputItemOptions.customers]?.filter(
         (x) => x.selected
-      );
+      ) : [];
     const selectedRoutes: InputItem[] =
-      appliedFilters?.listInputItem &&
+      appliedFilters?.listInputItem ?
       appliedFilters?.listInputItem[ListInputItemOptions.groups]?.filter(
         (x) => x.selected
-      );
+      ) : [];
     const selectedDivisions: InputItem[] =
-      appliedFilters?.listInputItem &&
+      appliedFilters?.listInputItem ?
       appliedFilters?.listInputItem[ListInputItemOptions.divisions]?.filter(
         (x) => x.selected
-      );
+      ) : [];
 
     if (customerCode?.length > 0) {
       payloadObj = { ...payloadObj, customerCode: customerCode };
@@ -212,13 +221,6 @@ export const useCustomersList = (props: CustomersListHookProps) => {
     if (onboardingStatus) {
       payloadObj = { ...payloadObj, onboardingStatus };
     }
-    // if (sortBy) {
-    //   payloadObj = {
-    //     ...payloadObj,
-    //     sortBy: sortBy?.sortBy,
-    //     sortDirection: sortBy?.sortDirection,
-    //   };
-    // }
     if (cfaView) {
       payloadObj = {
         ...payloadObj,

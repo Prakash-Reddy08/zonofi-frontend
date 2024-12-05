@@ -39,30 +39,6 @@ export const Campaign: React.FC<CampaignProps> = ({
 }) => {
   return (
     <div className="view-create-campaign-drawer-campaign-page">
-      {/* {currentStep === 'Details' && (
-        <div style={{ display: 'flex',  height: '100%' }}>
-          <CampaignForm
-            campaignData={campaignData}
-            onChange={onChange}
-            fileUploaded={fileUploaded}
-            fileData={fileData}
-            openUploadModal={openUploadModal}
-            uploadedFileDetails={uploadedFileDetails}
-            fileSize={fileSize}
-            error={error}
-            cancelUpload={cancelUpload}
-            openFileSelector={openFileSelector}
-          />
-
-          <CampaignMobilePreview
-            campaignData={campaignData}
-            fileData={fileData}
-            error={error}
-            fileUploaded={fileUploaded}
-            openUploadModal={openUploadModal}
-          />
-        </div>
-      )} */}
       {currentStep === 'Products' && (
         <ProductsList campaignData={campaignData} onChange={onChange} />
       )}

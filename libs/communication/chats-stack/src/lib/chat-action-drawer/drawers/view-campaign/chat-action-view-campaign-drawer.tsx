@@ -2,7 +2,7 @@ import React, { useContext, useEffect, useState } from 'react';
 import { DrawerWrapper } from '../../drawer-wrapper';
 import { CampaignDetailHeader } from './section/header';
 
-import { useCampaignDetail } from './hooks/useCampaignDetail';
+import { useChatActionViewCampaignDrawer } from './hooks/useChatActionViewCampaignDrawer';
 import { CreateCampaignDrawer } from './create-campaigns-drawer/CreateCampaignsDrawer';
 import {
   CampaignActionType,
@@ -36,16 +36,10 @@ export const ChatActionViewCampaignDrawer: React.FC<{
   isWindowComponent?: boolean;
   onCloseCampaignDetailsWindow?: () => void;
 }> = ({ isWindowComponent, onCloseCampaignDetailsWindow }) => {
-  const [isRefreshing, setIsRefreshing] = useState(false);
-  const [removalSuccess, setRemovalSuccess] = useState(false);
+
   const actionDrawer = useAppSelector(getChatActionDrawer);
-  const { open, entityId: campaignId, customerId } = actionDrawer;
+  const { open, entityId: campaignId } = actionDrawer;
   const {
-    startDate,
-    endDate,
-    popup,
-    setPopup,
-    setDateSelectionRange,
     campaginDetails,
     openCampaignDrawer,
     setOpenCampaignDrawer,
@@ -66,38 +60,32 @@ export const ChatActionViewCampaignDrawer: React.FC<{
     getCampaignDetails,
     setIsDetailsUpdated,
     isDetailsUpdated,
-  } = useCampaignDetail({
-    removalSuccess,
+    isRefreshing, 
+    setIsRefreshing,
+    setRemovalSuccess
+  } = useChatActionViewCampaignDrawer({
     campaignId: campaignId || '',
   });
 
   const { customersData } = useCustomersList({
     setWarningModal,
+    setRemovalSuccess,
     campaignId: campaignId || '',
   });
   const { productsdata } = useProductsList({
     setWarningModal,
+    setRemovalSuccess,
     campaignId: campaignId || '',
   });
 
-  React.useEffect(() => {
-    if (customersData?.isSuccess || productsdata?.isSuccess) {
-      setRemovalSuccess(true);
-      setTimeout(() => {
-        setRemovalSuccess(false);
-      }, 3000);
-    }
-  }, [customersData?.isSuccess, productsdata?.isSuccess]);
 
   const handleRefresh = () => {
     setIsRefreshing(true);
 
-    // Call all refresh functions
     customersData?.getCustomerList();
     productsdata?.getProductList();
     getCampaignDetails();
 
-    // Reset loading state after 1.5 seconds
     setTimeout(() => {
       setIsRefreshing(false);
     }, 1500);
@@ -105,14 +93,13 @@ export const ChatActionViewCampaignDrawer: React.FC<{
 
   const actionToastData = useAppSelector(getActionToastData);
 
-  const onCloseActionDrawer = () => {
-    dispatch(closeChatActionDrawer());
-    onCloseCampaignDetailsWindow && onCloseCampaignDetailsWindow();
-  };
 
   const drawerComponent = (mainComponent: any) => {
     return (
-      <DrawerWrapper open={open} onClose={onCloseActionDrawer}>
+      <DrawerWrapper open={open} onClose={() => {
+        dispatch(closeChatActionDrawer());
+        onCloseCampaignDetailsWindow && onCloseCampaignDetailsWindow();
+      }}>
         {mainComponent}
       </DrawerWrapper>
     );

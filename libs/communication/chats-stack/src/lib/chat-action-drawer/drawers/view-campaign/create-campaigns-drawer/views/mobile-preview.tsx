@@ -25,14 +25,6 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
 }) => {
   const workspace = useAppSelector(getWorkspace);
   const { theme } = useContext(ThemeContext);
-  const dummyBtnCss: React.CSSProperties = {
-    width: '100%',
-    padding: '8px 0px',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: '#E6F0FF',
-  };
 
   const renderCarouselItem = () => (
     <div

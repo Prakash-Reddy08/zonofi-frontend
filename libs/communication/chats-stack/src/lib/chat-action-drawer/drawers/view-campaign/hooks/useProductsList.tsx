@@ -55,11 +55,12 @@ interface ProductsListProps {
       onClick: () => void;
     }>
   >;
+  setRemovalSuccess: React.Dispatch<React.SetStateAction<boolean>>
   campaignId: string;
 }
 
 export const useProductsList = (props: ProductsListProps) => {
-  const { setWarningModal, campaignId } = props;
+  const { setWarningModal, setRemovalSuccess, campaignId } = props;
   const workspace = useAppSelector(getWorkspace);
   const pagination = useAppSelector(getPaginationKey);
   const searchKey = useAppSelector(getSearchKey);
@@ -197,35 +198,14 @@ export const useProductsList = (props: ProductsListProps) => {
         })
       );
       getProductList();
+      setRemovalSuccess(true);
+      setTimeout(() => {
+          setRemovalSuccess(false);
+      }, 3000);
+
     }
   }, [removeProductFromCampaignResponse]);
 
-  const getTag = (text: string, image: string, index: number) => {
-    return (
-      <Tag
-        key={index}
-        variant="small"
-        style={{
-          text: '#8C8C8C',
-          borderColor: colors.gray.color,
-          backgroundColor: '#fff',
-          borderRadius: 4,
-        }}
-        label={text}
-        iconLeft={
-          <img
-            src={image}
-            style={{
-              alignSelf: 'center',
-              height: 10,
-              width: 10,
-              padding: 3,
-            }}
-          />
-        }
-      />
-    );
-  };
 
   const renderItems = (
     itemsList: CategoryFilterItem[],
@@ -511,7 +491,6 @@ export const useProductsList = (props: ProductsListProps) => {
     removeProduct,
     listInputItems,
     textInputsItems,
-    isSuccess: removeProductFromCampaignResponse?.isSuccess,
   };
   return {
     productsdata,

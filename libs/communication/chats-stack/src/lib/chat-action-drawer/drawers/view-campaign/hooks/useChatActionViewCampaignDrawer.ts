@@ -18,17 +18,17 @@ import _ from 'lodash';
 import React, { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 
-export const useCampaignDetail = ({
-  removalSuccess,
+export const useChatActionViewCampaignDrawer = ({
   campaignId
 }: {
-  removalSuccess: boolean;
   campaignId: string
 }) => {
   const workspace = useAppSelector(getWorkspace);
   const workspaceId = useAppSelector(getWorkspaceId);
   const [params] = useSearchParams();
   const [popup, setPopup] = useState(false);
+  const [isRefreshing, setIsRefreshing] = useState(false);
+  const [removalSuccess, setRemovalSuccess] = useState(false);
   const { startDate, endDate } = useAppSelector(
     getEpochRangeWithScreen(EpochScreenType.CAMPAIGN_DETAIL)
   );
@@ -67,6 +67,7 @@ export const useCampaignDetail = ({
       tabIcon: SHARED_SVGS.ProductIcon,
     },
   ];
+  
 
   const setDateSelectionRange = (val: { startDate: Date; endDate: Date }) => {
     dispatch(
@@ -161,5 +162,9 @@ export const useCampaignDetail = ({
     getCampaignDetails,
     setIsDetailsUpdated,
     isDetailsUpdated,
+    isRefreshing, 
+    setIsRefreshing,
+    removalSuccess, 
+    setRemovalSuccess
   };
 };
