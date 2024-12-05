@@ -1,24 +1,24 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import "./companies.scss";
 import { ZO_SVGS } from "../../assets/svg";
 import { ZO_SYNC_PNGS } from "../../assets/png";
-import { getSelectedErpType, getUserData, useAppSelector, useErpFileUploadMutation } from "@zonofi/sync-store";
+import { getSelectedErpType, getUserData, getWorkspaces, useAppSelector, useErpFileUploadMutation } from "@zonofi/sync-store";
 import {
     tallyVoucherRequestPayload,
     tallyStockitemRequestPayload,
     tallyCustomerRequestPayload,
+    tallyCompaniesRequestPayload,
   } from '@zonofi/sync-components';
 
 export const Companies = () => {
     const [ErpFileUpload, ErpFileUploadRes] = useErpFileUploadMutation();
     const [selectedCompanies, setSelectedCompanies] = useState<string[]>([]);
     const [isSelectAll, setIsSelectAll] = useState(false);
-    const selectedOption = useAppSelector(getSelectedErpType);
     const userData = useAppSelector(getUserData);
     const SellerworkspaceId = userData.workspaceId;
-    const erpSystemCode = selectedOption;
-    console.log("resp", erpSystemCode);
-
+    const erpSystemCode = useAppSelector(getSelectedErpType);
+    const workspace = useAppSelector(getWorkspaces);
+    const companyCode = workspace[0]?.code;
 
     const companiesList = [
         {
@@ -51,6 +51,20 @@ export const Companies = () => {
         }
         setIsSelectAll(!isSelectAll);
     };
+
+    useEffect(() => {
+        // @ts-ignore
+        window.electron.getCompanies({
+          hostname: 'http://3.110.150.21:9000',
+          xmlReqData: tallyCompaniesRequestPayload,
+        }).then(response => {
+          console.log('Companies:', response);
+        }).catch(error => {
+          console.error('Error fetching companies:', error);
+        });
+      }, []);
+      
+      
 
     const SyncData = async () => {
         try {
@@ -97,8 +111,8 @@ export const Companies = () => {
           ErpFileUpload({
             params: {
                 syncType: 'Manual',
-                erpSystemCode: 'TALLY',
-                companyCode: 'VSRINC',
+                erpSystemCode,
+                companyCode,
             },
             workspaceId: SellerworkspaceId,
             body: formData
