@@ -100,10 +100,6 @@ export const HomeScreen: React.FC<
     //@ts-ignore
     navigation.navigate(ZONOAPPROUTES.BUYER_TO_SELLER_STACK, {
       screen: ZONOAPPROUTES.BEGIN_CAMPAIGN__SCREEN,
-      // screen: ZONOAPPROUTES.CREATE_CAMPAIGN__SCREEN,
-      // params: {
-      //   isNewCampaign: true,
-      // },
     });
   };
 
@@ -121,9 +117,7 @@ export const HomeScreen: React.FC<
         onOpenMenuDrawer={onOpenMenuDrawer}
         onNavigateToFeeds={onNavigateToFeeds}
         onCalendarClick={!isBuyer && onOpenDatePicker}
-        extraAction={
-          isBuyer && <DistributorAction onPress={onBeSellerPress} />
-        }
+        extraAction={isBuyer && <DistributorAction onPress={onBeSellerPress} />}
       />
       <ScrollView
         showsVerticalScrollIndicator={false}

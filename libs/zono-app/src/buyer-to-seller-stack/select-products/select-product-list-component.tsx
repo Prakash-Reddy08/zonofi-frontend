@@ -65,7 +65,7 @@ export const SelectProductListComponent: React.FC<
 
   // Fetch products when page number changes
   useEffect(() => {
-    if (isEmpty(productsResponse?.data?.products) && pageNo > 1) {
+    if (isEmpty(productsResponse?.data?.products) && pageNo !== 1) {
       return;
     } else {
       getProducts();
