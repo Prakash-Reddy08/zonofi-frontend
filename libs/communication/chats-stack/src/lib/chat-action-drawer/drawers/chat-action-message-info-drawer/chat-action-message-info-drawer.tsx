@@ -46,37 +46,32 @@ export const ChatActionMessageInfoDrawer: React.FC = () => {
         <span
           className="comms-font-size-regular"
           style={{
-            ...theme.fontConfig.semiBold,
             display: 'flex',
-            flexDirection: 'row',
+            flexDirection: 'column',
+            alignItems: 'flex-start',
           }}
         >
-          Message Info{' '}
+          <div
+            className="comms-font-size-regular"
+            style={theme.fontConfig.semiBold}
+          >
+            Message Info
+          </div>
           {actionDrawer?.msgEnvolope?.message?._id && (
             <div
               style={{
-                marginLeft: 4,
                 display: 'flex',
                 alignItems: 'flex-end',
                 flexDirection: 'row',
                 flexWrap: 'wrap',
+                color: colors.gray.primary,
+                ...theme.fontConfig.regular,
               }}
               className="comms-font-size-small"
             >
-              <div className="comms-font-size-small" style={{ marginRight: 4 }}>
-                |
-              </div>{' '}
-              <div
-                className="comms-font-size-small"
-                style={{ wordBreak: 'break-all' }}
-              >
-                id : {actionDrawer?.msgEnvolope?.message?._id}
-              </div>
+              ID : {actionDrawer?.msgEnvolope?.message?._id}
             </div>
           )}
-          {/* {selectedMsgState?.id !== ''
-            ? selectedMsgState?.title
-            : 'Message Info'} */}
         </span>
       </div>
       <div
