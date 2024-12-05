@@ -1,9 +1,3 @@
 {
-  "$schema": "../../../../../node_modules/nx-electron/src/validation/maker.schema.json",
-
-  "appId": "com.zotok.zosync",
-  "appImage": {
-    "description": "Extract data and integrate with Zotok CRM"
-  },
-  "files": ["**/*"]
+  "$schema": "../../../../../node_modules/nx-electron/src/validation/maker.schema.json"
 }
