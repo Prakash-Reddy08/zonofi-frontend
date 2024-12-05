@@ -99,10 +99,9 @@ export const SelectProductListComponent: React.FC<
   // Fetch order products history if initial API returns empty data
   useEffect(() => {
     if (
-      productsResponse.isSuccess &&
-      (!isUndefined(principal) ||
-        isEmpty(productsResponse.data?.products) ||
-        hasFetchedEmptyProducts)
+      !isUndefined(principal) ||
+      isEmpty(productsResponse.data?.products) ||
+      hasFetchedEmptyProducts
     ) {
       dispatch(updateHasFetchedEmptyProducts(true));
       getProductsByBuyerApi({
@@ -111,7 +110,11 @@ export const SelectProductListComponent: React.FC<
         pageNo: pageNo,
         pageSize: 20,
       });
-    } else if (productsResponse.isError) {
+    }
+  }, [pageNo, principal]);
+
+  useEffect(() => {
+    if (productsResponse.isError) {
       dispatch(
         showToast({
           canDisplay: true,
@@ -121,7 +124,7 @@ export const SelectProductListComponent: React.FC<
         })
       );
     }
-  }, [pageNo, productsResponse, principal]);
+  }, [productsResponse]);
 
   useEffect(() => {
     if (
