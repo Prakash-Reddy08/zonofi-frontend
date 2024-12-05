@@ -686,7 +686,9 @@ export type BuyerToSellerStackParamList = {
   ContactsToCustomerScreen: undefined;
   SelectProductScreen: undefined;
   UploadProductScreen: undefined;
-  CampaignStatusScreen: undefined;
+  CampaignStatusScreen: {
+    id: string;
+  };
   ReviewProductScreen: {
     data: ProductVariantStateData[];
   };

@@ -1,5 +1,9 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { BuyerToSellerStackParamList, ZONOAPPROUTES } from '@zonofi/zono-app';
+import {
+  BuyerToSellerStackNavProps,
+  BuyerToSellerStackParamList,
+  ZONOAPPROUTES,
+} from '@zonofi/zono-app';
 import {
   BeginCampaignScreen,
   CampaignStatusScreen,
@@ -11,9 +15,9 @@ import {
   ValidateGSTINDetailsScreen,
 } from '../screens';
 
-const Stack = createNativeStackNavigator();
+const Stack = createNativeStackNavigator<BuyerToSellerStackParamList>();
 
-export const BuyerToSellerStack: React.FC<BuyerToSellerStackParamList> = () => {
+export const BuyerToSellerStack: React.FC = () => {
   return (
     <Stack.Navigator screenOptions={{ headerShown: false }}>
       <Stack.Screen

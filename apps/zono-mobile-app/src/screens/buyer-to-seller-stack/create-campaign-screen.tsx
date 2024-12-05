@@ -162,9 +162,10 @@ export const CreateCampaignScreen: React.FC<
       },
       (response) => {
         if (!isEmpty(response)) {
-          console.log('response=-=-=-=--=-=<>>>', response);
-          // @ts-ignore
-          // navigation.navigate(ZONOAPPROUTES.CONVERSATION_SCREEN);
+          //@ts-ignore
+          navigation.navigate(ZONOAPPROUTES.CAMPAIGN_STATUS_SCREEN, {
+            id: response?.id,
+          });
         }
       },
       (error) => {
