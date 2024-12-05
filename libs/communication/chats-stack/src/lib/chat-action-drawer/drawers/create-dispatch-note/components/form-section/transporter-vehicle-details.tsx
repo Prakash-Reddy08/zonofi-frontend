@@ -90,12 +90,7 @@ const TransporterVehicleDetails = (props: TransporterVehicleDetailsProps) => {
   }, [vechileNumber]);
 
   const onChangePhoneNumber = (value: string) => {
-    const { success } = mobileNumberValidate(
-      value || dispatchNoteData.driverPhoneNumber
-    );
-    if (success) {
-      onChange('driverPhoneNumber', value);
-    }
+    onChange('driverPhoneNumber', value);
   };
 
   useEffect(() => {
