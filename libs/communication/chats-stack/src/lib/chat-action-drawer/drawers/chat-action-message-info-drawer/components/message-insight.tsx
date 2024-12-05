@@ -97,7 +97,7 @@ export const MessageInsight: React.FC<MessageInsightProps> = ({
           {channel?.teamMembers?.length} MEMBERS
         </span>
       </div> */}
-      <div>Message ID : {selectedMsgId}</div>
+
       {failedToSend && (
         <div className="chat-action-message-info-insight-failure-container">
           <img src={ChatSVGS.WarningRed} />
