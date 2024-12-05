@@ -9,7 +9,6 @@ import {
   getBuyerSelectedIds,
   updatedBuyerSelectedIds,
   ProductVariantStateData,
-  updateProductForCampiagn,
   getHasFetchedEmptyProducts,
   updateHasFetchedEmptyProducts,
   useLazyGetProductsByBuyerQuery,
@@ -21,12 +20,12 @@ import { useGetProductsList } from '../../hooks';
 import { colors, globalStyles } from '../../styles';
 import { EmptyStateView, Text } from '../../common';
 import LinearGradient from 'react-native-linear-gradient';
+import { useFocusEffect } from '@react-navigation/native';
 import { ProductListItem } from './product-list-item-component';
 import { transformProducts } from './transform-product-response';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import { transformNewProductVariants } from './transform-new-product-variants';
-import { useFocusEffect } from '@react-navigation/native';
 
 interface SelectProductListComponentProps {
   productVariantsData: ProductVariantStateData[];
@@ -56,35 +55,52 @@ export const SelectProductListComponent: React.FC<
   const { principal } = workspace ?? [];
 
   // Reset pagination and selected IDs on mount/unmount
-  useFocusEffect(
-    React.useCallback(() => {
-      resetPageNo();
-
-      return () => {
-        dispatch(updatedBuyerSelectedIds(null));
-        dispatch(updateHasFetchedEmptyProducts(false));
-        dispatch(updateProductForCampiagn([]));
-      };
-    }, [])
-  );
+  useEffect(() => {
+    resetPageNo();
+    return () => {
+      dispatch(updatedBuyerSelectedIds(null));
+      dispatch(updateHasFetchedEmptyProducts(false));
+    };
+  }, []);
 
   // Fetch products when page number changes
   useFocusEffect(
     React.useCallback(() => {
-      if (!hasFetchedEmptyProducts) {
-        getProducts();
+      if (pageNo !== 1 && isEmpty(productsResponse?.data?.products)) {
+        return;
       }
+      getProducts();
     }, [pageNo])
   );
+
+  useEffect(() => {
+    if (
+      !config.loading &&
+      !config.paginatedLoading &&
+      productsResponse?.data?.products
+    ) {
+      const newVariants = transformProducts(
+        productsResponse?.data?.products || []
+      );
+
+      setProductVariantsData((prevData) => {
+        if (pageNo === 1) {
+          return newVariants;
+        } else {
+          return [...prevData, ...newVariants];
+        }
+      });
+    }
+  }, [productsResponse, config]);
+
+  useEffect(() => {
+    paginate(productsResponse, productsResponse?.data?.products, () => {});
+  }, [productsResponse]);
 
   // Fetch order products history if initial API returns empty data
   useFocusEffect(
     React.useCallback(() => {
-      if (
-        productsResponse.isSuccess &&
-        isEmpty(productsResponse.data?.products) &&
-        pageNo === 1
-      ) {
+      if (isEmpty(productsResponse.data?.products) || hasFetchedEmptyProducts) {
         dispatch(updateHasFetchedEmptyProducts(true));
         getProductsByBuyerApi({
           sellerWorkspaceId: principal[0]?.principalWorkspaceId,
@@ -105,27 +121,6 @@ export const SelectProductListComponent: React.FC<
     }, [pageNo, productsResponse])
   );
 
-  // Helper to update product variants
-  const updateProductVariants = (
-    transformFunction: (data: any) => ProductVariantStateData[],
-    responseData: any,
-    currentPageNo: number,
-    enforceUniquePage: boolean = true
-  ) => {
-    setProductVariantsData((prevData) => {
-      const newVariants = transformFunction(responseData || []);
-
-      if (currentPageNo === 1) {
-        return newVariants;
-      } else if (!enforceUniquePage || currentPageNo !== lastPageNo) {
-        return [...prevData, ...newVariants];
-      } else {
-        return prevData;
-      }
-    });
-    setLastPageNo(currentPageNo);
-  };
-
   useEffect(() => {
     if (
       !config.loading &&
@@ -135,29 +130,23 @@ export const SelectProductListComponent: React.FC<
     ) {
       const currentPageNo =
         getProductsByBuyerApiResponse?.originalArgs?.pageNo || 0;
-      updateProductVariants(
-        transformNewProductVariants,
-        getProductsByBuyerApiResponse?.data?.productVariants,
-        currentPageNo,
-        true
+
+      const newVariants = transformNewProductVariants(
+        getProductsByBuyerApiResponse?.data?.productVariants || []
       );
+
+      setProductVariantsData((prevData) => {
+        if (currentPageNo === 1) {
+          return newVariants;
+        } else if (currentPageNo !== lastPageNo) {
+          return [...prevData, ...newVariants];
+        } else {
+          return prevData;
+        }
+      });
+      setLastPageNo(currentPageNo);
     }
   }, [getProductsByBuyerApiResponse, config]);
-
-  useEffect(() => {
-    if (
-      !config.loading &&
-      !config.paginatedLoading &&
-      productsResponse?.data?.products
-    ) {
-      updateProductVariants(
-        transformProducts,
-        productsResponse?.data?.products,
-        pageNo,
-        false
-      );
-    }
-  }, [productsResponse, config]);
 
   useEffect(() => {
     paginate(
@@ -167,16 +156,11 @@ export const SelectProductListComponent: React.FC<
     );
   }, [getProductsByBuyerApiResponse]);
 
-  useEffect(() => {
-    paginate(productsResponse, productsResponse?.data?.products, () => {});
-  }, [productsResponse]);
-
   const handleEndReached = () => {
-    const hasMoreData = !isEmpty(
-      productsResponse?.data?.products ||
-        getProductsByBuyerApiResponse?.data?.productVariants
-    );
-    if (hasMoreData && !config.paginatedLoading) {
+    const hasMoreData =
+      !isEmpty(productsResponse?.data?.products) ||
+      !isEmpty(getProductsByBuyerApiResponse?.data?.productVariants);
+    if (hasMoreData) {
       nextPage();
     }
   };
@@ -223,7 +207,7 @@ export const SelectProductListComponent: React.FC<
         } ${upperCase(Strings.PRODUCT_SELECTED)}`}
       </Text>
 
-      {pageNo == 1 && config.loading ? (
+      {pageNo === 1 && config.loading ? (
         Array.from({ length: 6 }).map((_, index) => (
           <ShimmerView
             key={index}
