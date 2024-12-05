@@ -11,8 +11,8 @@ import {
   GradientButton,
   HeaderWithSteps,
   CreateCampaignDetails,
-  BuyerToSellerStackNavProps,
   useNewCreateCampaignApi,
+  BuyerToSellerStackNavProps,
 } from '@zonofi/zono-app';
 import {
   dispatch,
@@ -86,7 +86,11 @@ export const CreateCampaignScreen: React.FC<
       title: upperCase(Strings.CUSTOMERS),
       value: Strings.X_CUSTOMERS_SELECTED.replace(
         'X',
-        String(fetchCustomersResponse?.data?.totalCount ?? 0)
+        String(
+          (fetchCustomersResponse?.data?.totalCount ?? 0) > 9
+            ? fetchCustomersResponse?.data?.totalCount
+            : `0${fetchCustomersResponse?.data?.totalCount ?? 0}`
+        )
       ),
     },
     {
@@ -94,7 +98,11 @@ export const CreateCampaignScreen: React.FC<
       title: upperCase(Strings.PRODUCTS),
       value: Strings.X_PRODUCTS_SELECTED.replace(
         'X',
-        String(productForCampaign?.length ?? 0)
+        String(
+          productForCampaign?.length > 9
+            ? productForCampaign?.length
+            : `0${productForCampaign?.length ?? 0}`
+        )
       ),
     },
   ];
@@ -135,31 +143,41 @@ export const CreateCampaignScreen: React.FC<
   };
 
   const onCreateAndSendCampaign = () => {
-    console.log('productForCampaign-=-=-=--=-=<>>>>', productForCampaign);
-    console.log(
-      'fetchCustomersResponse?.data-=-=-=--=-=<>>>>',
-      fetchCustomersResponse?.data?.customers
+    const productIds = productForCampaign?.map(
+      (product) => product.productVariantId
     );
-    // createCampaign(
-    //   {
-    //     mediafile: mediafile,
-    //     inputs: inputs,
-    //     campaignType: 'order',
-    //     productIds: ,
-    //     customerIds: ,
-    //     sendNow: sendNow,
-    //     imagePreview: imagePreview,
-    //   },
-    //   (response) => {
-    //     if (!isEmpty(response)) {
-    //       // @ts-ignore
-    //       // navigation.navigate(ZONOAPPROUTES.CONVERSATION_SCREEN);
-    //     }
-    //   },s
-    //   (error) => {
-    //     // showErrorToast();
-    //   }
-    // );
+    const customerIds = fetchCustomersResponse?.data?.customers?.map(
+      (customer) => customer.id
+    );
+
+    createCampaign(
+      {
+        mediafile: mediafile,
+        inputs: inputs,
+        campaignType: 'order',
+        productIds: productIds as number[],
+        customerIds: customerIds as string[],
+        sendNow: sendNow,
+        imagePreview: imagePreview,
+      },
+      (response) => {
+        if (!isEmpty(response)) {
+          console.log('response=-=-=-=--=-=<>>>', response);
+          // @ts-ignore
+          // navigation.navigate(ZONOAPPROUTES.CONVERSATION_SCREEN);
+        }
+      },
+      (error) => {
+        dispatch(
+          showToast({
+            type: ErrorVariants.DANGER,
+            message: Strings.SOMETHING_WENT_WRONG,
+            canDisplay: true,
+            responseStatus: 'error',
+          })
+        );
+      }
+    );
   };
 
   const haveRequiredData =
