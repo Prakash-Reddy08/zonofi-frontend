@@ -14,13 +14,12 @@ import {
   useLazyGetProductsByBuyerQuery,
 } from '@zonofi/seller-rtk-store';
 import { SVGS } from '../../assets';
-import { isEmpty, upperCase } from 'lodash';
+import { isEmpty, isUndefined, upperCase } from 'lodash';
 import { usePagination } from '../../helpers';
 import { useGetProductsList } from '../../hooks';
 import { colors, globalStyles } from '../../styles';
 import { EmptyStateView, Text } from '../../common';
 import LinearGradient from 'react-native-linear-gradient';
-import { useFocusEffect } from '@react-navigation/native';
 import { ProductListItem } from './product-list-item-component';
 import { transformProducts } from './transform-product-response';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
@@ -44,6 +43,7 @@ export const SelectProductListComponent: React.FC<
   const [getProductsByBuyerApi, getProductsByBuyerApiResponse] =
     useLazyGetProductsByBuyerQuery();
   const { paginate, config, pageNo, nextPage, resetPageNo } = usePagination();
+
   const { getProducts, productsResponse } = useGetProductsList({
     pageNo: pageNo,
     resetPageNo: resetPageNo,
@@ -64,14 +64,13 @@ export const SelectProductListComponent: React.FC<
   }, []);
 
   // Fetch products when page number changes
-  useFocusEffect(
-    React.useCallback(() => {
-      if (pageNo !== 1 && isEmpty(productsResponse?.data?.products)) {
-        return;
-      }
+  useEffect(() => {
+    if (isEmpty(productsResponse?.data?.products) && pageNo > 1) {
+      return;
+    } else {
       getProducts();
-    }, [pageNo])
-  );
+    }
+  }, [pageNo]);
 
   useEffect(() => {
     if (
@@ -98,28 +97,31 @@ export const SelectProductListComponent: React.FC<
   }, [productsResponse]);
 
   // Fetch order products history if initial API returns empty data
-  useFocusEffect(
-    React.useCallback(() => {
-      if (isEmpty(productsResponse.data?.products) || hasFetchedEmptyProducts) {
-        dispatch(updateHasFetchedEmptyProducts(true));
-        getProductsByBuyerApi({
-          sellerWorkspaceId: principal[0]?.principalWorkspaceId,
-          customerId: principal[0]?.inviteId,
-          pageNo: pageNo,
-          pageSize: 20,
-        });
-      } else if (productsResponse.isError) {
-        dispatch(
-          showToast({
-            canDisplay: true,
-            message: Strings.UNABLE_TO_FETCH,
-            responseStatus: 'Error',
-            type: ErrorVariants.DANGER,
-          })
-        );
-      }
-    }, [pageNo, productsResponse])
-  );
+  useEffect(() => {
+    if (
+      productsResponse.isSuccess &&
+      (!isUndefined(principal) ||
+        isEmpty(productsResponse.data?.products) ||
+        hasFetchedEmptyProducts)
+    ) {
+      dispatch(updateHasFetchedEmptyProducts(true));
+      getProductsByBuyerApi({
+        sellerWorkspaceId: principal?.[0]?.principalWorkspaceId,
+        customerId: principal?.[0]?.inviteId,
+        pageNo: pageNo,
+        pageSize: 20,
+      });
+    } else if (productsResponse.isError) {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: Strings.UNABLE_TO_FETCH,
+          responseStatus: 'Error',
+          type: ErrorVariants.DANGER,
+        })
+      );
+    }
+  }, [pageNo, productsResponse, principal]);
 
   useEffect(() => {
     if (
