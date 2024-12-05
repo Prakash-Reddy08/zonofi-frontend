@@ -2,10 +2,23 @@ import React, { useState } from "react";
 import "./companies.scss";
 import { ZO_SVGS } from "../../assets/svg";
 import { ZO_SYNC_PNGS } from "../../assets/png";
+import { getSelectedErpType, getUserData, useAppSelector, useErpFileUploadMutation } from "@zonofi/sync-store";
+import {
+    tallyVoucherRequestPayload,
+    tallyStockitemRequestPayload,
+    tallyCustomerRequestPayload,
+  } from '@zonofi/sync-components';
 
 export const Companies = () => {
+    const [ErpFileUpload, ErpFileUploadRes] = useErpFileUploadMutation();
     const [selectedCompanies, setSelectedCompanies] = useState<string[]>([]);
     const [isSelectAll, setIsSelectAll] = useState(false);
+    const selectedOption = useAppSelector(getSelectedErpType);
+    const userData = useAppSelector(getUserData);
+    const SellerworkspaceId = userData.workspaceId;
+    const erpSystemCode = selectedOption;
+    console.log("resp", erpSystemCode);
+
 
     const companiesList = [
         {
@@ -39,6 +52,64 @@ export const Companies = () => {
         setIsSelectAll(!isSelectAll);
     };
 
+    const SyncData = async () => {
+        try {
+          const responses = await Promise.all([
+             // @ts-ignore
+            window.electron.getVouchers({
+              hostname: 'http://13.203.71.124:9000',
+              xmlReqData: tallyVoucherRequestPayload,
+            }),
+              // @ts-ignore
+            window.electron.getCustomers({
+              hostname: 'http://13.203.71.124:9000',
+              xmlReqData: tallyCustomerRequestPayload,
+            }),
+             // @ts-ignore
+            window.electron.getStockItems({
+              hostname: 'http://13.203.71.124:9000',
+              xmlReqData: tallyStockitemRequestPayload,
+            }),
+          ]);
+      
+          let combinedXmlData = `<ENVELOPE><BODY>`;
+      
+          responses.forEach((response, index) => {
+            if (response) {
+              combinedXmlData += `<DATA_${index + 1}>${response}</DATA_${index + 1}>`;
+            } else {
+              combinedXmlData += `<DATA_${index + 1}>No data available</DATA_${index + 1}>`;
+            }
+          });
+      
+          combinedXmlData += `</BODY></ENVELOPE>`;
+      
+          console.log('Combined XML: ', combinedXmlData);
+        //   const timestamp = new Date().toISOString().replace(/[:.-]/g, "_");
+          const blob = new Blob([combinedXmlData], { type: 'application/xml' });
+          // const link = document.createElement('a');
+          // link.href = URL.createObjectURL(blob);
+          // link.download = `combined_data_${timestamp}.xml`;
+          // link.click();
+      
+          const formData = new FormData();
+          formData.append('files', blob);
+          ErpFileUpload({
+            params: {
+                syncType: 'Manual',
+                erpSystemCode: 'TALLY',
+                companyCode: 'VSRINC',
+            },
+            workspaceId: SellerworkspaceId,
+            body: formData
+        });
+
+        } catch (error) {
+          console.error('Error in API calls or combining XML data: ', error);
+          return null;
+        }
+      };      
+      
     return (
         <div className="companies">
             {/* Top Section */}
@@ -104,7 +175,7 @@ export const Companies = () => {
                             </label>
                         </li>
                         <li className="syncnow">
-                            <button>Sync Now</button>
+                        <button onClick={SyncData}>Sync Now</button>
                         </li>
                     </ul>
                 </div>
