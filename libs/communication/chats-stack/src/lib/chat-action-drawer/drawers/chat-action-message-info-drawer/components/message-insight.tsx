@@ -11,10 +11,12 @@ import { isString } from 'lodash';
 
 interface MessageInsightProps {
   onSelectMsgState: (selectedMsgState: { id: string; title: string }) => any;
+  selectedMsgId: string;
 }
 
 export const MessageInsight: React.FC<MessageInsightProps> = ({
   onSelectMsgState,
+  selectedMsgId,
 }) => {
   const { theme } = useContext(ThemeContext);
   const actionDrawer = useAppSelector(getChatActionDrawer);
@@ -83,6 +85,8 @@ export const MessageInsight: React.FC<MessageInsightProps> = ({
     return failedToSend;
   }, [failedToSend]);
 
+  console.log('selectedMsgId', selectedMsgId);
+
   return (
     <div className="chat-action-message-info-insight">
       {/* <div>
@@ -93,6 +97,7 @@ export const MessageInsight: React.FC<MessageInsightProps> = ({
           {channel?.teamMembers?.length} MEMBERS
         </span>
       </div> */}
+
       {failedToSend && (
         <div className="chat-action-message-info-insight-failure-container">
           <img src={ChatSVGS.WarningRed} />
