@@ -204,7 +204,7 @@ export const ZoAICockpit: React.FC<ZoAICockpitProps> = ({
             </div>
           ))
         )}
-        {!isKpiLoading && (
+        {!isKpiLoading && kpiDetailsList.length < 8 && (
           <div className="kpi-summary-card align-center">
             <div
               className="add-kpi-button"

@@ -5,10 +5,10 @@ import {
 } from '@zonofi/seller-design-system';
 import {
   AllInclusiveTable,
-  getTagItem,
+  colors,
   SHARED_SVGS,
   TableSkeleton,
-  TexWithTruncate,
+  Tag,
 } from '@zonofi/shared';
 import React from 'react';
 import { useProductsList } from '../hooks/useProductsList';
@@ -18,14 +18,10 @@ import { CampaignDataProps } from '../CreateCampaignsDrawer';
 import {
   StringInputItemOptions,
   ListInputItemOptions,
-  SchemeTypes,
-  CategoryFilterItem,
-  ProductVariants,
 } from '@zonofi/seller-rtk-store';
-import { isEmpty } from 'lodash';
-import { ProductTitleWithImageCommon } from '@zonofi/commerce-common';
-import { GetString } from '@zonofi/zo-components';
-import Icon from 'react-native-easy-icon';
+import {
+  ProductTitleWithImage,
+} from '@zonofi/commerce-common';
 
 interface ProductsListProps {
   campaignData: CampaignDataProps;
@@ -45,142 +41,18 @@ export const ProductsList: React.FC<ProductsListProps> = ({
     setPageSize,
     selectedCategoryId,
     setSelectedCategoryId,
-  } = useProductsList({ campaignData, onChange });
-
-  const renderItems = (
-    itemsList: CategoryFilterItem[],
-    item: ProductVariants,
-    key: string,
-    truncate: number,
-    maxLimit: number
-  ) => {
-    let limit = maxLimit;
-    if (item?.id === selectedCategoryId) {
-      limit = itemsList?.length;
-    }
-    return (
-      <div>
-        {itemsList?.length > 0 ? (
-          <div
-            style={{
-              flexDirection: 'row',
-              alignItems: 'flex-start',
-            }}
-          >
-            {itemsList && (
-              <div
-                style={{
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  width: 200,
-                }}
-              >
-                <div
-                  style={{
-                    alignItems: 'center',
-                    flexDirection: 'row',
-                    width: 'auto',
-                  }}
-                >
-                  <div
-                    style={{
-                      flexDirection: 'row',
-                      height: 'auto',
-                      flexWrap: 'wrap',
-                      width: 'auto',
-                      maxWidth: 200,
-                    }}
-                  >
-                    {itemsList
-                      ?.slice(0, limit)
-                      .map(
-                        (item: any) =>
-                          item &&
-                          getTagItem(
-                            item[key],
-                            truncate,
-                            false,
-                            false,
-                            () => null
-                          )
-                      )}
-                  </div>
-                  {itemsList?.length > maxLimit && (
-                    <div
-                      onClick={() => {
-                        setSelectedCategoryId(
-                          selectedCategoryId === item?.id ? 0 : item?.id
-                        );
-                      }}
-                      style={{
-                        minWidth: 25,
-                        justifyContent: 'center',
-                        alignItems: 'center',
-                      }}
-                    >
-                      {selectedCategoryId === item?.id ? (
-                        <Icon
-                          type={'antdesign'}
-                          name={'caretup'}
-                          size={14}
-                          color={'#A7C7EC'}
-                          style={{ marginLeft: -15, zIndex: 58597 }}
-                        />
-                      ) : (
-                        <div
-                          style={{
-                            borderColor: 'transparent',
-                            borderStyle: 'solid',
-                            borderWidth: 1,
-                            borderRadius: 4,
-                            backgroundColor: '#4481B41A',
-                            width: 'max-content',
-                          }}
-                        >
-                          <GetString
-                            text={`+ ${itemsList?.length - maxLimit}`}
-                            fontStyle="regular"
-                            fontSize="13px"
-                            fontColor="#8C8C8C"
-                          />
-                        </div>
-                      )}
-                    </div>
-                  )}
-                </div>
-              </div>
-            )}
-          </div>
-        ) : (
-          <GetString
-            text={'-'}
-            fontStyle="regular"
-            fontSize="16px"
-            fontColor="#8C8C8C"
-          />
-        )}
-      </div>
-    );
-  };
-
+  } = useProductsList({ campaignData, onChange, assignedProductIds });
 
   const getProductData = () => {
     if (productsResponse.isSuccess) {
       return productsResponse.data.products.map((item) => ({
-        sku: {
+        productTitle: {
           title: (
-            <ProductTitleWithImageCommon
-              product={{
-                name: item.productVariants[0].name,
-                sku: item.parentSku,
-                categories: [],
-                redirectUrl: item.productVariants[0]?.assets[0]?.redirectUrl,
-              }}
+            <ProductTitleWithImage
+              product={item.productVariants[0]}
               onClick={() => {}}
             />
           ),
-          // <GetString text={item.parentSku} fontColor="#32A7E8" />,
           image: (
             <img
               src={
@@ -229,54 +101,24 @@ export const ProductsList: React.FC<ProductsListProps> = ({
             />
           ),
         },
-        productTitle: [
-          item?.productVariants?.[0]?.name
-            ?  <TexWithTruncate  title={item?.productVariants?.[0]?.name} truncateValue={20} /> 
-            : '-',
-          item?.productVariants?.[0]?.promotions &&
-          !isEmpty(item?.productVariants?.[0]?.promotions) ? (
-            <div style={{}}>
-              {item?.productVariants?.[0]?.promotions
-                .slice(0, 2)
-                .map((item) => {
-                  return (
-                    <OfferTooltip
-                      variant={
-                        item?.promotionType === SchemeTypes.BUYXGETY
-                          ? 'Free Product'
-                          : 'Discount'
-                      }
-                      text={
-                        item?.promotionType === SchemeTypes.BUYXGETY
-                          ? `Buy ${item?.minQtyASC} Qty, get ${item?.freeQtyASC} free`
-                          : `Buy ${item?.minQtyASC} Qty, get ${item?.discount} % off`
-                      }
-                      promotionId={item?.id}
-                    />
-                  );
-                })}
-            </div>
-          ) : null,
-        ],
-        categories:
-          (
-            <div
+        status: (
+          <Tag
             style={{
-              maxWidth: 200,
-              flexDirection: 'row',
-              justifyContent: 'flex-start',
-              alignItems: 'center',
+              backgroundColor: item?.productVariants?.[0]?.enabled
+                ? colors.middleGreen.opacity10
+                : colors.persianRed.opacity10,
+              text: item?.productVariants?.[0]?.enabled
+                ? colors.munsellGreen.primary
+                : colors.venetianRed.color,
+              borderColor: colors.transparent.color,
+              borderRadius: 4,
             }}
-          >
-            {renderItems(
-              item?.productVariants?.[0]?.categories ?? [],
-              item.productVariants?.[0],
-              'categoryName',
-              20,
-              2
-            )}
-          </div>
-          ),
+            label={item.productVariants[0]?.enabled ? 'ACTIVE' : 'INACTIVE'}
+            borderless={true}
+            letterSpacing={true}
+          />
+        ),
+        scheme: item?.productVariants?.[0]?.promotions?.[0]?.promotion ?? '-',
         price: getFormattedAmount(Number(item.productVariants[0]?.PTR) / 100),
       }));
     }

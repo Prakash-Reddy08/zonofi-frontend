@@ -1,0 +1,248 @@
+import React, { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import './login.scss';
+import { ZO_SYNC_PNGS } from '../../assets/png';
+import { ZO_SYNC_JPGS } from '../../assets/jpg';
+import {
+  useResendOTPMutation,
+  useSendOTPMutation,
+  useVerifyOTPMutation,
+} from '@zonofi/sync-store';
+import _ from 'lodash';
+import { InputAdornment, TextField } from '@mui/material';
+
+export const Login: React.FC = () => {
+  const navigate = useNavigate();
+  const [inputValue, setInputValue] = useState<string>('');
+  const [error, setError] = useState<string>('');
+  const [otpStep, setOtpStep] = useState<boolean>(false);
+  const [value, setValue] = useState('');
+  const [isMobile, setIsMobile] = useState(!_.isNaN(Number(value[0])));
+  const [isButtonDisabled, setIsButtonDisabled] = useState(true);
+  const [otp, setOtp] = useState<string>('');
+  const [otpError, setOtpError] = useState<string>('');
+  const [post, response] = useSendOTPMutation();
+  const [verifyOtp, verifyOtpResponse] = useVerifyOTPMutation();
+  const [resendotp, resendOtpResponse] = useResendOTPMutation();
+
+  const [channel, setChannel] = useState<string>('');
+  const onSubmit = () => {
+    isMobile
+      ? post({ authChannel: 'mobile', mobile: `091${value}` })
+      : post({ authChannel: 'email', email: value });
+  };
+
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>): void => {
+    setInputValue(e.target.value);
+    setError('');
+  };
+
+  const handleOtpChange = (e: React.ChangeEvent<HTMLInputElement>): void => {
+    setOtp(e.target.value);
+    setOtpError('');
+  };
+
+  const ResendOtp = () => {
+    if (isMobile) {
+      resendotp({
+        mobile: `091${inputValue}`,
+        authChannel: 'mobile',
+      });
+    } else {
+      resendotp({
+        email: inputValue,
+        authChannel: 'email',
+      });
+    }
+  };
+
+  const handleVerifyAndLogin = async () => {
+    if (!otp || otp.length !== 4 || isNaN(Number(otp))) {
+      setOtpError('Please enter a valid 4-digit OTP.');
+      return;
+    }
+
+    const mfaStatus = false;
+    const payload = {
+      otp: otp,
+    };
+
+    if (isMobile) {
+      verifyOtp({
+        ...payload,
+        authChannel: 'mobile',
+        mobile: `091${inputValue}`,
+      });
+    } else {
+      verifyOtp({
+        ...payload,
+        authChannel: 'email',
+        email: inputValue,
+      });
+    }
+  };
+  const mobileNumberRegex = /^[0-9]{10}$/;
+  const handleChange = (e: any) => {
+    const text = e.target.value;
+    const isNumber = /^\d+$/.test(text);
+    const isEmail = text.includes('@gmail.com');
+
+    if (isNumber) {
+      setIsMobile(true);
+    } else {
+      setIsMobile(false);
+    }
+
+    setInputValue(text);
+    setIsButtonDisabled(
+      !isEmail && (!isNumber || text.length < 10 || !mobileNumberRegex)
+    );
+    setError('');
+  };
+
+  useEffect(() => {
+    setIsMobile(!_.isNaN(Number(inputValue[0])));
+    setValue(inputValue);
+  }, [inputValue]);
+
+  useEffect(() => {
+    const otp =
+      response?.isSuccess &&
+      (response?.data?.mobile?.otp || response?.data?.email?.otp);
+    if (otp) {
+      setOtp(otp.toString());
+      setOtpStep(true);
+    }
+  }, [response]);
+
+  useEffect(() => {
+    if (verifyOtpResponse?.isSuccess && verifyOtpResponse?.data?.isOtpValid) {
+      navigate('/syncfile');
+    }
+  }, [verifyOtpResponse]);
+  
+  return (
+    <div className="loginpage_sec">
+      <div className="login_left">
+        <div className="banner_sec">
+          <img src={ZO_SYNC_JPGS.LoginBanner} alt="Banner" />
+          <h3>Distributor Order Sets</h3>
+          <p>
+            ZöTok can do wonders to help your distributors collect orders from
+            retailers through Whatsapp. Retailers can stay on Whatsapp for
+            ordering, invoices, payments, etc., while distributors use the ZöTok
+            app.
+          </p>
+        </div>
+      </div>
+      <div className="login_right">
+        <div className="login_control">
+          <div className="logo">
+            <a href="/">
+              <img src={ZO_SYNC_PNGS.ZotokLogo} alt="Zotok Logo" />
+            </a>
+          </div>
+          <h2>Welcome to ZöTok!</h2>
+          <div className="content">
+            Transforming Conversations into Commerce! Let's get started!
+          </div>
+          <p className="label">
+            Mobile Number / Email Id <span style={{ color: '#ff0000' }}>*</span>
+          </p>
+          <TextField
+            placeholder=" Enter Number / Email Id"
+            value={inputValue}
+            prefix={'91'}
+            inputProps={{
+              maxLength: isMobile ? 10 : undefined,
+              style: {
+                fontSize: 16,
+                height: '42px',
+                boxSizing: 'border-box',
+                padding: '10px 8px',
+              },
+            }}
+            InputProps={{
+              startAdornment: isMobile ? (
+                <InputAdornment position="start">+91</InputAdornment>
+              ) : null,
+            }}
+            onChange={handleChange}
+            sx={{
+              width: '360px',
+              height: '42px',
+              backgroundColor: 'white',
+              border: '1px solid #d9d9d9',
+              borderRadius: '6px',
+              transition: 'border-color 0.3s ease',
+              '& .MuiOutlinedInput-root': {
+                '&:hover fieldset': {
+                  borderColor: '#d9d9d9',
+                },
+                '&.Mui-focused fieldset': {
+                  borderColor: '#32a7e8',
+                },
+              },
+              '& input': {
+                fontSize: '16px',
+                color: '#8c8c8c',
+                boxSizing: 'border-box',
+              },
+            }}
+          />
+          {error && <p className="error">{error}</p>}
+          <div className="inputbtntext">
+            <i>i</i>A 4-digit code will be sent
+          </div>
+
+          {!otpStep && (
+            <button
+              onClick={onSubmit}
+              disabled={isButtonDisabled}
+              className={isButtonDisabled ? 'InValidButton' : 'validButton'}
+            >
+              {response.isLoading ? 'Sending...' : 'Generate OTP'}
+            </button>
+          )}
+
+          {otpStep && (
+            <div className="otpContainer">
+              <label>
+                Enter OTP<span style={{ color: '#ff0000' }}>*</span>
+              </label>
+              <input
+                type="text"
+                placeholder="Enter 4-digit OTP"
+                value={otp}
+                onChange={handleOtpChange}
+              />
+              {otpError && <p className="error">{otpError}</p>}
+
+              <button
+                onClick={handleVerifyAndLogin}
+                className={otp?.length > 3 ? 'validButton' : 'InValidButton'}
+              >
+                {verifyOtpResponse.isLoading
+                  ? 'Verifying...'
+                  : 'Verify and Login'}
+              </button>
+            </div>
+          )}
+
+          <div className="policy_sec">
+            <p>
+              <a href="#">Privacy Policy</a> and{' '}
+              <a href="#">Terms & Conditions</a>
+            </p>
+            <p className="poweredby">
+              <span>Powered by</span>
+              <a href="/">
+                <img width={80} src={ZO_SYNC_PNGS.ZotokLogo} alt="Zotok Logo" />
+              </a>
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};

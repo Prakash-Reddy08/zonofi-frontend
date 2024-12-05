@@ -60,6 +60,7 @@ export const useCampaingScreen = () => {
   const [getCampaignList, campaignListResponse] = useGetAllCampaignsMutation();
   const [getCampaignFilters] = useLazyGetCampaignFiltersQuery();
   const activeSearchScreen = useAppSelector(getSearchActiveScreen);
+  const [successModal, setSuccessModal] = useState(false);
   const columns = useReactTableCell(
     campaignConfig,
     () => {},
@@ -103,7 +104,7 @@ export const useCampaingScreen = () => {
 
   useEffect(() => {
     if (publishCampaignResponse?.isSuccess) {
-      navigate(`${CFA_COMMERCE_APP_ROUTES.CAMPAIGN_DETAILS}?id=${campaignId}`);
+      setSuccessModal(true);
     }
   }, [publishCampaignResponse]);
 
@@ -128,7 +129,7 @@ export const useCampaingScreen = () => {
                 setCampaignId(campaignId);
                 onClickPublish(campaignId);
               },
-              icon: SHARED_SVGS.CheckIcon,
+              icon: SHARED_SVGS.ResendIcon,
             },
           ]
         : []),
@@ -150,7 +151,7 @@ export const useCampaingScreen = () => {
                 onClickPublish(campaignId);
               },
 
-              icon: SHARED_SVGS.CheckIcon,
+              icon: SHARED_SVGS.RightBlack,
             },
           ]
         : []),
@@ -180,22 +181,25 @@ export const useCampaingScreen = () => {
       ListInputItemOptions.campaignCustomers
     )[0];
     const status = appliedSiftFilters?.campaignStatus;
+    const imagePreview = appliedSiftFilters?.imagePreview;
+    const type = appliedSiftFilters?.type;
 
     getCampaignList({
       sellerWorkspaceId: workspaceId,
       workspaceId: workspaceId,
       body: {
-        status: status,
+        ...(status ? { status } : {}),
+        ...(imagePreview ? { imagePreview } : {}),
+        ...(type ? { type } : {}),
       },
       params: {
         pageNo: pageNo,
         pageSize: pageSize,
 
-        startDate: `${moment(
-          dateSelectionRange?.startDate,
-          'DD/MM/YYYY'
-        ).format('YYYY-MM-DD')} 00:00:00`,
-        endDate: `${moment(dateSelectionRange?.endDate, 'DD/MM/YYYY').format(
+        startDate: `${moment(dateSelectionRange?.startDate).format(
+          'YYYY-MM-DD'
+        )} 00:00:00`,
+        endDate: `${moment(dateSelectionRange?.endDate).format(
           'YYYY-MM-DD'
         )} 23:59:59`,
 
@@ -278,5 +282,8 @@ export const useCampaingScreen = () => {
     setOpenDrawer,
     getColor,
     isUserPermittedToCreateCampaign,
+    successModal,
+    setSuccessModal,
+    campaignId,
   };
 };

@@ -10,7 +10,7 @@ interface ImageBoxProps {
   item: UploadFile;
   index: number;
   currentImageIndex: number;
-  onLongPress: (index: number) => void;
+  onLongPress: (id: string) => void;
   onUpdateCurrentImgIndex?: (index: number) => void;
 }
 
@@ -25,7 +25,7 @@ export const ImageBox: React.FC<ImageBoxProps> = ({
     <TouchableOpacity
       key={index}
       onPress={() => onUpdateCurrentImgIndex?.(index)}
-      onLongPress={() => onLongPress(index)}
+      onLongPress={() => onLongPress(item?.id || '')}
       style={[
         globalStyles.borderRd4,
         currentImageIndex === index && {

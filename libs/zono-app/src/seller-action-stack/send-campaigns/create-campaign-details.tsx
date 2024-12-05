@@ -27,6 +27,7 @@ interface CreateCampaignDetailsProps {
   showLoader?: boolean;
   needCross?: boolean;
   isNewCampaign?: boolean;
+  canEdit?: boolean;
 }
 
 export const CreateCampaignDetails: React.FC<CreateCampaignDetailsProps> = ({
@@ -39,6 +40,7 @@ export const CreateCampaignDetails: React.FC<CreateCampaignDetailsProps> = ({
   showLoader = false,
   needCross,
   isNewCampaign,
+  canEdit = true,
 }) => {
   const ShimmerView = createShimmerPlaceholder(LinearGradient);
 
@@ -82,6 +84,7 @@ export const CreateCampaignDetails: React.FC<CreateCampaignDetailsProps> = ({
       },
       multiline: false,
       autofocus: true,
+      canEdit,
     },
     {
       placeholder: Strings.ENTER_CAMPAIGN_DESC,
@@ -95,6 +98,7 @@ export const CreateCampaignDetails: React.FC<CreateCampaignDetailsProps> = ({
       },
       multiline: true,
       autofocus: false,
+      canEdit,
     },
   ];
 
@@ -132,144 +136,151 @@ export const CreateCampaignDetails: React.FC<CreateCampaignDetailsProps> = ({
         {Strings.CAMPAIGN_DETAILS}
       </Text>
 
-      <Text
-        style={[
-          globalStyles.ttHovesRegular12,
-          globalStyles.mB10,
-          { color: colors['lightTheme'].darkGrey },
-        ]}
-      >
-        {Strings.ACCEPTED_FILE}
-      </Text>
-
-      <View
-        style={[
-          globalStyles.borderRdTop12,
-          { backgroundColor: colors['lightTheme'].white },
-        ]}
-      >
-        <View style={[globalStyles.p16]}>
-          {!isNull(mediafile) && !isEmpty(mediafile) ? (
-            <View>
-              <DocumentView
-                item={mediafile}
-                onCrossPress={onRemoveFile}
-                needViewComponent={false}
-                imageWidth={ACTUAL_WIDTH * 0.84}
-                imageHeight={ACTUAL_HEIGHT * 0.192}
-                resizeMode="cover"
-                needCross={needCross}
+      {canEdit && (
+        <Text
+          style={[
+            globalStyles.ttHovesRegular12,
+            globalStyles.mB10,
+            { color: colors['lightTheme'].darkGrey },
+          ]}
+        >
+          {Strings.ACCEPTED_FILE}
+        </Text>
+      )}
+      <View style={[globalStyles.borderRd12, { elevation: 5 }]}>
+        <View
+          style={[
+            globalStyles.borderRdTop12,
+            { backgroundColor: colors['lightTheme'].white },
+          ]}
+        >
+          <View style={[globalStyles.p16]}>
+            {!isNull(mediafile) && !isEmpty(mediafile) ? (
+              <View>
+                <DocumentView
+                  item={mediafile}
+                  onCrossPress={onRemoveFile}
+                  needViewComponent={false}
+                  imageWidth={ACTUAL_WIDTH * 0.84}
+                  imageHeight={ACTUAL_HEIGHT * 0.194}
+                  resizeMode="cover"
+                  needCross={needCross}
+                  needBorder={false}
+                />
+              </View>
+            ) : showLoader ? (
+              <ShimmerView
+                height={ACTUAL_HEIGHT * 0.194}
+                width={ACTUAL_WIDTH * 0.84}
+                visible={false}
+                shimmerStyle={[globalStyles.mR6, globalStyles.borderRd12]}
               />
-            </View>
-          ) : showLoader ? (
-            <ShimmerView
-              height={ACTUAL_HEIGHT * 0.192}
-              width={ACTUAL_WIDTH * 0.84}
-              visible={false}
-              shimmerStyle={[globalStyles.mR6, globalStyles.borderRd12]}
-            />
-          ) : (
-            <UploadFileView
-              onUploadFilePress={onUploadImage}
-              title={Strings.UPLOAD_IMAGE}
-            />
-          )}
-          <View style={[globalStyles.mT24]}>
-            <Text
-              style={[
-                globalStyles.ttHovesMedium16,
-                globalStyles.mB4,
-                { color: colors['lightTheme'].secondaryBlack },
-              ]}
-            >
-              {userName || '-'}
-            </Text>
-
-            {inputFields.map((input) =>
-              showLoader ? (
-                <ShimmerView
-                  height={
-                    input.key === 'description'
-                      ? ACTUAL_HEIGHT * 0.06
-                      : ACTUAL_HEIGHT * 0.025
-                  }
-                  width={ACTUAL_WIDTH * 0.84}
-                  visible={false}
-                  shimmerStyle={[
-                    globalStyles.mR6,
-                    globalStyles.borderRd6,
-                    globalStyles.mT10,
-                  ]}
-                />
-              ) : (
-                <TextInput
-                  key={input.key}
-                  style={[
-                    input.textStyle,
-                    input.key === 'description' && {
-                      height: descriptionHeight,
-                    },
-                  ]}
-                  placeholder={input.placeholder}
-                  value={input.value}
-                  onChangeText={handleTextChange(input.key)}
-                  onKeyPress={handleKeyPress}
-                  blurOnSubmit={true}
-                  returnKeyType="done"
-                  placeholderTextColor={colors['lightTheme'].textSecondaryGRey}
-                  multiline={input.multiline}
-                  autoFocus={input.autofocus}
-                  onContentSizeChange={
-                    input.key === 'description'
-                      ? handleContentSizeChange
-                      : undefined
-                  }
-                />
-              )
+            ) : (
+              <UploadFileView
+                onUploadFilePress={onUploadImage}
+                title={Strings.UPLOAD_IMAGE}
+              />
             )}
-            <Text
-              style={[
-                !isNewCampaign
-                  ? globalStyles.ttHovesMedium16
-                  : globalStyles.ttHovesRegular16,
-                globalStyles.mT8,
-                globalStyles.mB10,
-                {
-                  color: !isNewCampaign
-                    ? colors['lightTheme'].secondaryBlack
-                    : colors['lightTheme'].textSecondaryGRey,
-                },
-              ]}
-            >
-              {Strings.HURRY_EXCLUSIVE_QUOTE}
-            </Text>
-          </View>
-        </View>
-        <Divider style={[globalStyles.divider]} />
-      </View>
+            <View style={[globalStyles.mT24]}>
+              <Text
+                style={[
+                  globalStyles.ttHovesMedium16,
+                  globalStyles.mB4,
+                  { color: colors['lightTheme'].secondaryBlack },
+                ]}
+              >
+                {userName || '-'}
+              </Text>
 
-      {options.map((option, index) => (
-        <React.Fragment key={option.id}>
-          <View
-            style={[
-              option?.bottom,
-              globalStyles.pV18,
-              globalStyles.alCentJcCenter,
-              { backgroundColor: colors['lightTheme'].white },
-            ]}
-          >
-            <Text
+              {inputFields.map((input) =>
+                showLoader ? (
+                  <ShimmerView
+                    height={
+                      input.key === 'description'
+                        ? ACTUAL_HEIGHT * 0.06
+                        : ACTUAL_HEIGHT * 0.025
+                    }
+                    width={ACTUAL_WIDTH * 0.84}
+                    visible={false}
+                    shimmerStyle={[
+                      globalStyles.mR6,
+                      globalStyles.borderRd6,
+                      globalStyles.mT10,
+                    ]}
+                  />
+                ) : (
+                  <TextInput
+                    key={input.key}
+                    style={[
+                      input.textStyle,
+                      input.key === 'description' && {
+                        height: descriptionHeight,
+                      },
+                    ]}
+                    placeholder={input.placeholder}
+                    value={input.value}
+                    onChangeText={handleTextChange(input.key)}
+                    onKeyPress={handleKeyPress}
+                    blurOnSubmit={true}
+                    returnKeyType="done"
+                    placeholderTextColor={
+                      colors['lightTheme'].textSecondaryGRey
+                    }
+                    multiline={input.multiline}
+                    autoFocus={input.autofocus}
+                    onContentSizeChange={
+                      input.key === 'description'
+                        ? handleContentSizeChange
+                        : undefined
+                    }
+                    editable={input.canEdit}
+                  />
+                )
+              )}
+              <Text
+                style={[
+                  !isNewCampaign
+                    ? globalStyles.ttHovesMedium16
+                    : globalStyles.ttHovesRegular16,
+                  globalStyles.mT8,
+                  globalStyles.mB10,
+                  {
+                    color: !isNewCampaign
+                      ? colors['lightTheme'].secondaryBlack
+                      : colors['lightTheme'].textSecondaryGRey,
+                  },
+                ]}
+              >
+                {Strings.HURRY_EXCLUSIVE_QUOTE}
+              </Text>
+            </View>
+          </View>
+          <Divider style={[globalStyles.divider]} />
+        </View>
+
+        {options.map((option, index) => (
+          <React.Fragment key={option.id}>
+            <View
               style={[
-                globalStyles.ttHovesMedium16,
-                { color: colors['lightTheme'].brandiesBlue },
+                option?.bottom,
+                globalStyles.pV18,
+                globalStyles.alCentJcCenter,
+                { backgroundColor: colors['lightTheme'].white },
               ]}
             >
-              {option.text}
-            </Text>
-          </View>
-          {index === 0 && <Divider style={[globalStyles.divider]} />}
-        </React.Fragment>
-      ))}
+              <Text
+                style={[
+                  globalStyles.ttHovesMedium16,
+                  { color: colors['lightTheme'].brandiesBlue },
+                ]}
+              >
+                {option.text}
+              </Text>
+            </View>
+            {index === 0 && <Divider style={[globalStyles.divider]} />}
+          </React.Fragment>
+        ))}
+      </View>
     </View>
   );
 };

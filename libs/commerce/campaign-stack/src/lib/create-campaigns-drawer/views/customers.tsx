@@ -39,7 +39,7 @@ export const CustomersList: React.FC<CustomersListProps> = ({
     getStatus,
     setPageNo,
     setPageSize,
-  } = useCustomersList({ campaignData, onChange });
+  } = useCustomersList({ campaignData, onChange, assignedCustomerIds });
 
   React.useEffect(() => {
     dispatch(clearAppliedFilter());
@@ -116,11 +116,10 @@ export const CustomersList: React.FC<CustomersListProps> = ({
             fontColor={getStatus(item.isActive).fontColor}
           />
         ),
-        city: item.cityName || '-',
-        pincode: item.postalCode || '-',
+        city: item?.cityName || '-',
+        pincode: item?.postalCode || '-',
       }));
     }
-
     return [];
   };
   return (

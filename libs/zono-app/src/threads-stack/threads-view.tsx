@@ -72,7 +72,7 @@ export const ThreadsView: React.FC<ThreadsViewProps> = ({
   );
 
   const distThreadsList = useMemo(() => {
-    const customerData = customerThreads.length
+    const customerData = customerThreads?.length
       ? [
           {
             title: `${customerThreads.length} ${Strings.PRINCIPALS}`,
@@ -81,7 +81,7 @@ export const ThreadsView: React.FC<ThreadsViewProps> = ({
         ]
       : [];
 
-    const threadData = threads.length
+    const threadData = threads?.length
       ? [
           {
             title: `${threads.length} ${Strings.THREADS}`,

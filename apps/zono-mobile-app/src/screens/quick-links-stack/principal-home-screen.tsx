@@ -72,14 +72,9 @@ export const PrincipalHomeScreen: React.FC<
   });
 
   const checkinCustomer = useAppSelector(getCheckinCustomer);
-  const visitedCustomersList = useAppSelector(getTodayVisitCustomerIds);
-  const foundCurrentCustomerInVisitedList = React.useMemo(
-    () =>
-      visitedCustomersList.find(
-        (visitedId) => visitedId === checkinCustomer?.id
-      ),
-    [visitedCustomersList, checkinCustomer]
-  );
+  const visitedCustomersListObj = useAppSelector(getTodayVisitCustomerIds);
+  const foundCurrentCustomerInVisitedList =
+    visitedCustomersListObj[checkinCustomer?.id || ''];
 
   const allCampaigns = getCampaigns(store.getState());
 

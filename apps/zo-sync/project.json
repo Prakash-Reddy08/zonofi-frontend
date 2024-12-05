@@ -7,18 +7,15 @@
     "build": {
       "executor": "@nx/webpack:webpack",
       "outputs": ["{options.outputPath}"],
-      "defaultConfiguration": "production",
+      "defaultConfiguration": "development",
       "options": {
         "compiler": "babel",
         "outputPath": "dist/apps/zo-sync",
         "index": "apps/zo-sync/src/index.html",
-        "baseHref": "/",
         "main": "apps/zo-sync/src/main.tsx",
         "tsConfig": "apps/zo-sync/tsconfig.app.json",
-        "assets": ["apps/zo-sync/src/favicon.ico", "apps/zo-sync/src/assets"],
-        "styles": [],
-        "scripts": [],
-        "isolatedConfig": true,
+        "assets": ["apps/zo-sync/src/assets"],
+        "progress": true,
         "webpackConfig": "apps/zo-sync/webpack.config.js"
       },
       "configurations": {

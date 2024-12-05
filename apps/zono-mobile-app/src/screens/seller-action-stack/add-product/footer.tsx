@@ -54,6 +54,7 @@ export const Footer: React.FC<FooterProps> = ({ onUpdateCurrentScreen }) => {
         globalStyles.gap16,
         globalStyles.alignItemsCenter,
         globalStyles.pH16,
+        globalStyles.pV16,
         isShowCart && styles.showCart,
       ]}
     >

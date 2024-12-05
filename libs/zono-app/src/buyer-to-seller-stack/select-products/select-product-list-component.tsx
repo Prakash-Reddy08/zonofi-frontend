@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, FlatList } from 'react-native';
 import {
   dispatch,
@@ -9,6 +9,8 @@ import {
   getBuyerSelectedIds,
   updatedBuyerSelectedIds,
   ProductVariantStateData,
+  getHasFetchedEmptyProducts,
+  updateHasFetchedEmptyProducts,
   useLazyGetProductsByBuyerQuery,
 } from '@zonofi/seller-rtk-store';
 import { SVGS } from '../../assets';
@@ -24,14 +26,19 @@ import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import { transformNewProductVariants } from './transform-new-product-variants';
 
-export const SelectProductListComponent: React.FC = () => {
+interface SelectProductListComponentProps {
+  productVariantsData: ProductVariantStateData[];
+  setProductVariantsData: React.Dispatch<
+    React.SetStateAction<ProductVariantStateData[]>
+  >;
+}
+
+export const SelectProductListComponent: React.FC<
+  SelectProductListComponentProps
+> = ({ productVariantsData, setProductVariantsData }) => {
   const ShimmerView = createShimmerPlaceholder(LinearGradient);
 
   const [lastPageNo, setLastPageNo] = useState<number | undefined>(undefined);
-  const [hasFetchedEmptyProducts, setHasFetchedEmptyProducts] = useState(false);
-  const [productVariantsData, setProductVariantsData] = useState<
-    ProductVariantStateData[]
-  >([]);
 
   const [getProductsByBuyerApi, getProductsByBuyerApiResponse] =
     useLazyGetProductsByBuyerQuery();
@@ -43,6 +50,7 @@ export const SelectProductListComponent: React.FC = () => {
 
   const allSelectedProductIds = useAppSelector(getBuyerSelectedIds);
   const workspace = useAppSelector(getWorkspace) ?? {};
+  const hasFetchedEmptyProducts = useAppSelector(getHasFetchedEmptyProducts);
   const { principal } = workspace ?? [];
 
   // Reset pagination and selected IDs on mount/unmount
@@ -50,6 +58,7 @@ export const SelectProductListComponent: React.FC = () => {
     resetPageNo();
     return () => {
       dispatch(updatedBuyerSelectedIds(null));
+      dispatch(updateHasFetchedEmptyProducts(false));
     };
   }, []);
 
@@ -58,15 +67,16 @@ export const SelectProductListComponent: React.FC = () => {
     if (!hasFetchedEmptyProducts) {
       getProducts();
     }
-  }, [pageNo, hasFetchedEmptyProducts]);
+  }, [pageNo]);
 
   // Fetch order products history if initial API returns empty data
   useEffect(() => {
     if (
       productsResponse.isSuccess &&
-      isEmpty(productsResponse.data?.products)
+      isEmpty(productsResponse.data?.products) &&
+      pageNo === 1
     ) {
-      setHasFetchedEmptyProducts(true);
+      dispatch(updateHasFetchedEmptyProducts(true));
       getProductsByBuyerApi({
         sellerWorkspaceId: principal[0]?.principalWorkspaceId,
         customerId: principal[0]?.inviteId,
@@ -77,23 +87,23 @@ export const SelectProductListComponent: React.FC = () => {
       dispatch(
         showToast({
           canDisplay: true,
-          message: 'Unable to fetch Products',
+          message: Strings.UNABLE_TO_FETCH,
           responseStatus: 'Error',
           type: ErrorVariants.DANGER,
         })
       );
     }
-  }, [productsResponse, pageNo]);
+  }, [pageNo, productsResponse]);
 
   // Helper to update product variants
   const updateProductVariants = (
-    transformFn: (data: any) => ProductVariantStateData[],
+    transformFunction: (data: any) => ProductVariantStateData[],
     responseData: any,
     currentPageNo: number,
     enforceUniquePage: boolean = true
   ) => {
     setProductVariantsData((prevData) => {
-      const newVariants = transformFn(responseData || []);
+      const newVariants = transformFunction(responseData || []);
 
       if (currentPageNo === 1) {
         return newVariants;
@@ -152,11 +162,13 @@ export const SelectProductListComponent: React.FC = () => {
   }, [productsResponse]);
 
   const handleEndReached = () => {
-    const hasMoreVariants = !isEmpty(
-      getProductsByBuyerApiResponse?.data?.productVariants
+    const hasMoreData = !isEmpty(
+      productsResponse?.data?.products ||
+        getProductsByBuyerApiResponse?.data?.productVariants
     );
-    const hasMoreProducts = !isEmpty(productsResponse?.data?.products);
-    if (hasMoreVariants || hasMoreProducts) nextPage();
+    if (hasMoreData && !config.paginatedLoading) {
+      nextPage();
+    }
   };
 
   const onProductSelectedPress = (id: number) => {
@@ -164,17 +176,13 @@ export const SelectProductListComponent: React.FC = () => {
   };
 
   const handlePriceChange = (productVariantId: number, newPrice: number) => {
-    setProductVariantsData((prevData) => {
-      return prevData.map((variant) => {
-        if (variant.productVariantId === productVariantId) {
-          return {
-            ...variant,
-            productVariantPrice: newPrice,
-          };
-        }
-        return variant;
-      });
-    });
+    setProductVariantsData((prevData) =>
+      prevData.map((variant) =>
+        variant.productVariantId === productVariantId
+          ? { ...variant, productVariantPrice: newPrice }
+          : variant
+      )
+    );
   };
 
   const selectedProductsLength =
@@ -232,7 +240,6 @@ export const SelectProductListComponent: React.FC = () => {
                 index={index}
                 onProductSelectedPress={onProductSelectedPress}
                 needSelection
-                needGrayscale
                 isSelected={isSelected}
                 onPriceChange={handlePriceChange}
               />
@@ -250,7 +257,7 @@ export const SelectProductListComponent: React.FC = () => {
           )}
           showsVerticalScrollIndicator={false}
           ListFooterComponent={
-            config.paginatedLoading ? (
+            !isEmpty(productVariantsData) && config.paginatedLoading ? (
               <ActivityIndicator
                 size={'large'}
                 color={colors['lightTheme'].secondaryBlack}

@@ -1,22 +1,16 @@
 import React from 'react';
-import {
-  View,
-  StatusBar,
-  ScrollView,
-  RefreshControl,
-  TouchableOpacity,
-} from 'react-native';
+import { View, StatusBar, ScrollView, RefreshControl } from 'react-native';
 import {
   ConfigModule,
+  getUserData,
   getWorkspaceId,
   useAppSelector,
   useGetLoggedInUserType,
+  useLazyClockInHistoryQuery,
   useLazyGetConfigDetailsQuery,
 } from '@zonofi/seller-rtk-store';
 import {
-  Text,
   colors,
-  Strings,
   TopHeader,
   globalStyles,
   ZONOAPPROUTES,
@@ -26,6 +20,7 @@ import {
   HomeModalGroupRef,
   DateRangeInString,
   useBackPressExitApp,
+  DistributorAction,
 } from '@zonofi/zono-app';
 import moment from 'moment';
 import { SalesHome } from './sales-home';
@@ -48,8 +43,11 @@ export const HomeScreen: React.FC<
   const ref = React.useRef<HomeModalGroupRef>(null);
   const loggedInUserType = useGetLoggedInUserType();
   const workspaceId = useAppSelector(getWorkspaceId);
+  const userData = useAppSelector(getUserData);
   const [fetchConfigDetails] = useLazyGetConfigDetailsQuery();
+  const [fetchHistory] = useLazyClockInHistoryQuery();
   const isBuyer = loggedInUserType === 'distributor';
+  const isSales = loggedInUserType === 'sales';
   const { headerText, subHeaderText } = useGetHeaderText();
   const [refreshing, setRefreshing] = React.useState(false);
   const [dateRange, setDateRange] =
@@ -87,6 +85,17 @@ export const HomeScreen: React.FC<
     });
   }, []);
 
+  React.useEffect(() => {
+    if (isSales) {
+      fetchHistory({
+        sellerWorkspaceId: workspaceId,
+        teamMemberId: userData?.inviteId || '',
+        startDate: moment(dateRange.startDate).format('YYYY-MM-DD'),
+        endDate: moment(dateRange.endDate).format('YYYY-MM-DD'),
+      });
+    }
+  }, [isSales]);
+
   const onBeSellerPress = () => {
     //@ts-ignore
     navigation.navigate(ZONOAPPROUTES.BUYER_TO_SELLER_STACK, {
@@ -108,30 +117,7 @@ export const HomeScreen: React.FC<
         onOpenMenuDrawer={onOpenMenuDrawer}
         onNavigateToFeeds={onNavigateToFeeds}
         onCalendarClick={!isBuyer && onOpenDatePicker}
-        // extraAction={
-        //   isBuyer && (
-        //     <TouchableOpacity
-        //       activeOpacity={0.7}
-        //       style={[
-        //         globalStyles.pH12,
-        //         globalStyles.pV8,
-        //         globalStyles.borderWidth1,
-        //         globalStyles.borderRd50,
-        //         { borderColor: colors['lightTheme'].black },
-        //       ]}
-        //       onPress={() => onBeSellerPress?.()}
-        //     >
-        //       <Text
-        //         style={[
-        //           globalStyles.ttHovesDemiBold14,
-        //           { color: colors['lightTheme'].black },
-        //         ]}
-        //       >
-        //         {Strings.BE_SELLER}
-        //       </Text>
-        //     </TouchableOpacity>
-        //   )
-        // }
+        // extraAction={isBuyer && <DistributorAction onPress={onBeSellerPress} />}
       />
       <ScrollView
         showsVerticalScrollIndicator={false}

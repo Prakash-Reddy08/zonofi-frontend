@@ -118,21 +118,26 @@ export const ReportList: React.FC<ReportListProps> = ({
         typeof item?.companyName === 'string' ||
         typeof item?.customername === 'string' ||
         typeof item?.customerName === 'string' ? (
-          <TexWithTruncate
-            title={
-              item?.customerfirmname ||
-              item?.companyName ||
-              item?.customername ||
-              item?.customerName
-            }
-            color={colors.vividSkyBlue.color}
-            textWithHyperLink={!item?.isFooter && true}
-            onClickAction={() => {
-              setSelectedId &&
-                setSelectedId(item?.customerId || item?.inviteid);
-            }}
-            truncateValue={20}
-          />
+          <div>
+            <TexWithTruncate
+              title={
+                item?.customerfirmname ||
+                item?.companyName ||
+                item?.customername ||
+                item?.customerName
+              }
+              color={colors.vividSkyBlue.color}
+              textWithHyperLink={!item?.isFooter && true}
+              onClickAction={() => {
+                setSelectedId &&
+                  setSelectedId(item?.customerId || item?.inviteid);
+              }}
+              truncateValue={20}
+            />
+            <p style={{ margin: 0, fontFamily: 'Segoe-UI' }}>
+              {item?.customerName || item?.customername}
+            </p>
+          </div>
         ) : (
           item?.customerfirmname ||
           item?.companyName ||

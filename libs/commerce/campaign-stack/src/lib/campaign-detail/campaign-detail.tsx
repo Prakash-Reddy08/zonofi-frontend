@@ -59,6 +59,8 @@ export const CampaignDetail = () => {
     setWarningModal,
     campaignId,
     getCampaignDetails,
+    setIsDetailsUpdated,
+    isDetailsUpdated,
   } = useCampaignDetail({
     removalSuccess,
   });
@@ -105,7 +107,7 @@ export const CampaignDetail = () => {
         <CampaignLatestInfoToast
           message={`${recentAddedCustomerIds?.length} new customers have been added to your campaign. Ready to publish the campaign to them?`}
           onClickAction={() => {
-            onClickPublish(false, recentAddedCustomerIds);
+            onClickPublish(false, recentAddedCustomerIds, 'customer');
           }}
         />
       )}
@@ -113,7 +115,15 @@ export const CampaignDetail = () => {
         <CampaignLatestInfoToast
           message={`${recentAddedProductIds?.length} new products have been added to your campaign. Ready to publish the campaign to them?`}
           onClickAction={() => {
-            onClickPublish(true);
+            onClickPublish(true, [], 'product');
+          }}
+        />
+      )}
+      {isDetailsUpdated && (
+        <CampaignLatestInfoToast
+          message={`You've updated the campaign details! Ready to publish the changes to everyone?`}
+          onClickAction={() => {
+            onClickPublish(true, [], 'details');
           }}
         />
       )}
@@ -197,7 +207,7 @@ export const CampaignDetail = () => {
                   fontSize="14px"
                   fontStyle="regular"
                   style={{
-                    cursor: 'ponter',
+                    cursor: 'pointer',
                   }}
                 />
               </div>
@@ -283,6 +293,7 @@ export const CampaignDetail = () => {
                       text: 'Publish',
                       onClick: () => {
                         onClickPublish(false, customersData?.selectedIds);
+                        customersData?.setSelectedIds([]);
                       },
                       disabled: false,
                       backgroundColor: '#32A7E8',
@@ -318,6 +329,7 @@ export const CampaignDetail = () => {
         actionType={actionType}
         setRecentAddedCustomerIds={setRecentAddedCustomerIds}
         setRecentAddedProductIds={setRecentAddedProductIds}
+        setIsDetailsUpdated={setIsDetailsUpdated}
       />
       <WarningModal
         open={warningModal?.open}

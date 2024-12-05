@@ -16,13 +16,13 @@ interface AddProductGroupModalProps {
   onMediaUpload: (
     imgs: UploadFile[],
     isAppend: boolean,
-    currentIndex: number | null
+    currentIndex: string | null
   ) => void;
   galleryImgs: PhotoProps[];
-  actionImgId: number;
+  actionImgId: string;
   resetActionImgId: () => void;
   cropImgs: UploadFile[];
-  currentCropImgPosition?: number | null;
+  currentCropImgId?: string | null;
   onSubmitCropImage: (media: UploadFile[]) => void;
 }
 
@@ -36,7 +36,7 @@ export const AddProductGroupModal = React.forwardRef<
     galleryImgs,
     actionImgId,
     resetActionImgId,
-    currentCropImgPosition,
+    currentCropImgId,
     onSubmitCropImage,
   } = props;
 
@@ -86,7 +86,7 @@ export const AddProductGroupModal = React.forwardRef<
         key={'img-crop-modal'}
         ref={imageCropModalRef}
         media={cropImgs}
-        currentMediaPosition={currentCropImgPosition}
+        currentMediaId={currentCropImgId}
         onSubmit={onSubmitCropImage}
       />
     </React.Fragment>

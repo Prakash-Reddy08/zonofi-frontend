@@ -367,6 +367,11 @@ export const useAddProductAction = () => {
 
   const addProductCreateHandle = () => {
     setIsLoading(true);
+
+    if (isProductDetail) {
+      defaultProductVariant.id = Number(product?.id);
+    }
+
     defaultProductVariant.sku = product.sku;
     defaultProductVariant.price =
       Number(product.price?.replace(/,/g, '') || 0) * 100;
@@ -391,15 +396,14 @@ export const useAddProductAction = () => {
     defaultProductVariant.assets = images.map((img, index) => ({
       fileName: img?.name || getFilePathWithExt(img.path, img.type),
       mimeType: getMimeType(img.path, img.type),
-
       sequence: index + 1,
       type: 'IMAGE',
       subType:
         index === 0
           ? ProductAssetSubTypeEnum.FEATURED
           : ProductAssetSubTypeEnum.GALLERY,
-      isArchive: 0,
-      isNewAsset: 1,
+      isArchive: img?.isArchive ? 1 : 0,
+      isNewAsset: img?.isNew ? 1 : 0,
     }));
 
     defaultProductBody.parentSku = product.sku;

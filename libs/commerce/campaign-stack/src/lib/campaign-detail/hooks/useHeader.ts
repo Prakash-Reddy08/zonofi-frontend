@@ -60,8 +60,8 @@ export const useHeader = (props: HeaderProps) => {
               text: isPublished ? 'Resend' : 'Publish',
               onClick: onPublish,
               icon: isPublished
-                ? SHARED_SVGS.RightBlue
-                : SHARED_SVGS.ResendIcon,
+                ? SHARED_SVGS.ResendIcon
+                : SHARED_SVGS.RightBlack,
             },
           ]
         : []),

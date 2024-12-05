@@ -5,8 +5,9 @@ export * from './otp-screen-view';
 export * from './add-channel-view';
 export * from './powered-by';
 export * from './onboarding-slide';
-export * from './principle-invite-modal'
-export * from './team-invite-welcome'
-export * from './principle-invite-card'
-export * from './channel-member-invite-modal'
-export * from './custom-edit-button'
+export * from './principle-invite-modal';
+export * from './team-invite-welcome';
+export * from './principle-invite-card';
+export * from './channel-member-invite-modal';
+export * from './custom-edit-button';
+export * from './distributor-action';

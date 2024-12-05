@@ -28,6 +28,7 @@ interface CreateCampaignDrawerProps {
   actionType: CampaignActionType;
   setRecentAddedCustomerIds?: (ids: string[]) => void;
   setRecentAddedProductIds?: (ids: string[]) => void;
+  setIsDetailsUpdated?: React.Dispatch<React.SetStateAction<boolean>>
 }
 export interface CampaignDataProps {
   campaignName: string;
@@ -52,6 +53,7 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
   actionType,
   setRecentAddedCustomerIds,
   setRecentAddedProductIds,
+  setIsDetailsUpdated
 }) => {
   const {
     currentStep,
@@ -81,13 +83,14 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
     error,
     fileSize,
     cancelUpload,
-    base64Uri
+    base64Uri,
   } = useCreateCampaign({
     onClose,
     actionType,
     open,
     setRecentAddedCustomerIds,
     setRecentAddedProductIds,
+    setIsDetailsUpdated
   });
 
   return (
@@ -152,7 +155,10 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
       </DrawerWrapperNew>
       <Modal
         open={openUploadModal}
-        onClickClose={() => setOpenUploadModal(false)}
+        onClickClose={() => {
+          cancelUpload();
+          setOpenUploadModal(false);
+        }}
         modalContent={
           <ImageUploadModalContent
             setFileUploaded={setFileUploaded}

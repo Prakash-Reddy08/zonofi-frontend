@@ -89,6 +89,7 @@ export enum OrderedUserType {
   CUSTOMER = 'C',
   CFA = 'CFA',
   SALES = 'Sales',
+  CUSTOMER_2 = 'Customer',
 }
 
 export interface Facet3 {
@@ -282,7 +283,7 @@ export interface CustomerDetails {
   emailAddress: string;
   id: number;
   customerChannels: CustomerChannel[];
-  user?:  {
+  user?: {
     createdAt: string;
     updatedAt: string;
     deletedAt: null;
@@ -290,7 +291,7 @@ export interface CustomerDetails {
     verified: boolean;
     lastLogin: null;
     id: number;
-}
+  };
 }
 
 export interface CustomerChannel {
@@ -2106,6 +2107,7 @@ export interface ComOrderData {
   notifyToBuyer: boolean;
   cfaId?: string;
   tags?: { id: number; name: string }[];
+  userType?: OrderedUserType;
 }
 export interface ComOrderDataLine {
   sequence: string | number;
@@ -2197,7 +2199,7 @@ export interface CancelOrderResponse {
     customFields: {
       workspaceName: string;
     };
-  }
+  };
   lines: LineData[];
   orderMetaData: OrderMetaData;
   customer: CustomerDetails;

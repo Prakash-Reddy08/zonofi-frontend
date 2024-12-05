@@ -1,4 +1,5 @@
 import {
+  DashboardAppliedFilter,
   SegmentAnalysisEnum,
   SegmentAnalysisResponse,
   SegmentDimension,
@@ -10,6 +11,7 @@ import './SegmentAnalysisCard.scss';
 import { ChartSkeleton, ThemeContext } from '@zonofi/shared';
 
 interface SegmentAnalysisCardProps {
+  appliedFiltersData: DashboardAppliedFilter[];
   segmentDimention: SegmentDimension;
   data: SegmentAnalysisResponse[];
   isLoading: boolean;
@@ -24,9 +26,11 @@ interface SegmentAnalysisCardProps {
   ) => void;
   chartIndex: number;
   selectedDate?: any;
+  metric: any;
 }
 
 export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
+  appliedFiltersData,
   segmentDimention,
   fetchSegmentAnalysis,
   data,
@@ -34,6 +38,7 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
   isError,
   chartIndex,
   selectedDate,
+  metric,
 }) => {
   const { theme } = useContext(ThemeContext);
   const {
@@ -55,7 +60,7 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
 
   React.useEffect(() => {
     setDrillDown(false);
-  }, [selectedDate]);
+  }, [selectedDate, metric, appliedFiltersData]);
 
   const CustomTooltip = (props) => {
     const { active, payload } = props;
@@ -190,6 +195,8 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
           cx="50%"
           cy="50%"
           minAngle={10}
+          startAngle={90}
+          endAngle={-270}
           innerRadius={50}
           outerRadius={90}
           fill="#151515"
@@ -237,6 +244,8 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
             cy="50%"
             minAngle={10}
             innerRadius={28}
+            startAngle={90}
+            endAngle={-270}
             outerRadius={45}
             fill="#151515"
             label={(props) => null}

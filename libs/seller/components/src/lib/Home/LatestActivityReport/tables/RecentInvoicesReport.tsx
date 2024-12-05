@@ -181,7 +181,7 @@ export const RecentInvoicesReport: React.FC<RecentInvoicesReport> = ({
         value: getFormattedAmount(Number(item?.invoiceValue) / 100),
         customer: (
           <div style={{ display: 'flex', flexDirection: 'column' }}>
-            <p
+            <span
               style={{
                 fontFamily: 'Segoe-UI',
                 whiteSpace: 'nowrap',
@@ -191,8 +191,8 @@ export const RecentInvoicesReport: React.FC<RecentInvoicesReport> = ({
               }}
             >
               {item?.customerFirmName}
-            </p>
-            <p
+            </span>
+            <span
               style={{
                 color: 'rgb(117, 129, 149)',
                 fontFamily: 'Segoe-UI',
@@ -202,7 +202,7 @@ export const RecentInvoicesReport: React.FC<RecentInvoicesReport> = ({
               }}
             >
               {item?.customerName}
-            </p>
+            </span>
           </div>
         ),
         status: getStatus(item?.invoiceStatus, theme),
