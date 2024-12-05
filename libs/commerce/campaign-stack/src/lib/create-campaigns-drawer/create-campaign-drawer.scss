@@ -45,7 +45,8 @@
   &-footer {
     display: flex;
     justify-content: space-between;
-    padding: 16px;
+    padding: 8px;
+    padding-right: 24px;
     background-color: white;
   }
 }
@@ -176,7 +177,7 @@
     width: 100%;
   }
   &-bottom-button {
-    color: #2ABB7F;
+    color: #2abb7f;
     height: 28px;
     display: flex;
     align-items: center;
@@ -190,7 +191,7 @@
   box-shadow: 0px 1px 0px 0px rgba(0, 0, 0, 0.16);
   padding: 12px;
   margin-bottom: 4px;
-  background-color: #FFF;
+  background-color: #fff;
 }
 .campaign-mobile-preview-carousel-container {
   display: flex;
