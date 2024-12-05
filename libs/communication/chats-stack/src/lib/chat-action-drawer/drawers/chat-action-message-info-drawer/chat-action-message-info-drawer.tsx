@@ -14,6 +14,7 @@ export const ChatActionMessageInfoDrawer: React.FC = () => {
   const actionDrawer = useAppSelector(getChatActionDrawer);
   const { selectedMsgState, setSelectedMsgState, onCloseActionDrawer, onBack } =
     useChatActionMessageInfoDrawer();
+  console.log('actionDrawer', actionDrawer);
 
   return (
     <div className="chat-action-message-info-drawer">
@@ -79,6 +80,7 @@ export const ChatActionMessageInfoDrawer: React.FC = () => {
           <MessageInsightDetails onBack={onBack} />
         ) : (
           <MessageInsight
+            selectedMsgId={actionDrawer?.msgEnvolope?.message?._id}
             onSelectMsgState={(val) =>
               setSelectedMsgState({
                 id: val?.id,
