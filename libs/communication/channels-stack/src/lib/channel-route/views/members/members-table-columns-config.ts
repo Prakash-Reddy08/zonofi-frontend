@@ -1,14 +1,32 @@
 import { ColumnConfig } from '@zonofi/seller-rtk-store';
 
-export const columnConfig: Record<any, ColumnConfig> = {
+export const customersConfig: Record<any, ColumnConfig> = {
   customerName: {
     name: 'Customer Name',
     isCheckboxField: true,
-    alignment: 'flex-start',
     field: 'avatarNameStatus',
   },
   location: {
     name: 'Location',
+  },
+  action: {
+    name: 'Actions',
+    field: 'addAction',
+  },
+};
+
+export const membersConfig: Record<any, ColumnConfig> = {
+  name: {
+    name: 'Name',
+    isCheckboxField: true,
+    field: 'avatarNameStatus',
+  },
+  status: {
+    name: 'Status',
+  },
+  role: {
+    name: 'Role in Channel',
+    field: 'component',
   },
   action: {
     name: 'Actions',

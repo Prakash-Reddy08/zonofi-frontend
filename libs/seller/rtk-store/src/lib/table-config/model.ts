@@ -194,10 +194,6 @@ export type ChatActionViewCampaignColumnKey =
   | 'products'
   | 'status'
   | 'action';
-export type RouteActionAddMembersToChannelKey =
-  | 'customerName'
-  | 'location'
-  | 'action';
 
 export type CustomerReturnDetailsColumnKey =
   | 'batchNumber'
@@ -1241,8 +1237,7 @@ export type TableKey =
   | 'productPerformanceReport'
   | 'invoiceReport'
   | 'salesTeamCheckInReport'
-  | 'paymentReport'
-  | 'routeActionAddMembersToChannel';
+  | 'paymentReport';
 
 export type BankAccountColumnKey =
   | 'bankName'
