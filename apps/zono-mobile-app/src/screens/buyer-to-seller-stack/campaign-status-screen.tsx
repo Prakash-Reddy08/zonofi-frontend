@@ -6,6 +6,8 @@ import {
   colors,
   Strings,
   globalStyles,
+  ZONOAPPROUTES,
+  GradientButton,
   CustomerItemView,
   BuyerToSellerStackNavProps,
 } from '@zonofi/zono-app';
@@ -52,29 +54,39 @@ export const CampaignStatusScreen: React.FC<
       const { customers } = campaignCustomersResponse.data?.data;
       const campaignCustomerData = customers.map((customer, index) => {
         let status = '';
-        if (customer.metric?.MESSAGE_SENT) {
+        if (customer?.metric?.MESSAGE_SENT) {
           status = 'send';
-        } else if (!customer.metric?.MESSAGE_SENT) {
+        } else if (!customer?.metric?.MESSAGE_SENT) {
           status = 'failed';
         } else {
           status = 'sending';
         }
 
         return {
-          id: customer.inviteId,
-          phone: customer.phoneNumber || '',
+          id: customer?.inviteId,
+          phone: customer?.phoneNumber || '',
           customerDetails: {
-            name: customer.firstName || '',
-            telephone: customer.phoneNumber || '',
-            companyName: customer.firmName || '',
+            name: customer?.firstName || '',
+            telephone: customer?.phoneNumber || '',
+            companyName: customer?.firmName || '',
             status: status,
-            customerCode: customer.customerCode || '',
+            customerCode: customer?.customerCode || '',
           },
         };
       });
       setCampaignStatusData(campaignCustomerData);
     }
   }, [campaignCustomersResponse]);
+
+  const onFullCampaignPress = () => {
+    //@ts-ignore
+    navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
+      screen: ZONOAPPROUTES.CAMPAIGN_DETAILS_SCREEN,
+      params: {
+        id: campaignId,
+      },
+    });
+  };
 
   return (
     <>
@@ -90,7 +102,7 @@ export const CampaignStatusScreen: React.FC<
       >
         <ScrollView
           showsVerticalScrollIndicator={false}
-          contentContainerStyle={[globalStyles.pB50]}
+          contentContainerStyle={[globalStyles.pB100]}
         >
           <View style={[globalStyles.alCentJcCenter, globalStyles.mT36]}>
             <SVGS.VerifiedGreen />
@@ -131,6 +143,23 @@ export const CampaignStatusScreen: React.FC<
             );
           })}
         </ScrollView>
+        <View
+          style={[
+            globalStyles.posAbsolute,
+            globalStyles.posBottom12,
+            globalStyles.posLeft60,
+            globalStyles.posRight60,
+          ]}
+        >
+          <GradientButton
+            onPress={onFullCampaignPress}
+            text={Strings.VIEW_CAMPIAGN_STATUS}
+            gradientColor={Object.values(colors.lightTheme.secondaryGradient)}
+            disabled={false}
+            isLoading={false}
+          />
+        </View>
+        ;
       </View>
     </>
   );
