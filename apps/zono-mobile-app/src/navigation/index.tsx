@@ -26,6 +26,7 @@ import { BuyerToSellerStack } from './buyer-to-seller-stack';
 // Components and Utilities
 import {
   ConnectivityComponent,
+  FallbackScreen,
   RootStackParamList,
   SharedIntentModal,
   Text,
@@ -34,6 +35,7 @@ import {
   navigationRef,
   useNotificationServices,
   useShareIntent,
+  ErrorBoundary,
 } from '@zonofi/zono-app';
 import { SplashScreen } from '../app/SplashScreen';
 import { NotificationEnableScreen } from '../screens';
@@ -163,31 +165,33 @@ export const RootNavigator = () => {
   }, []);
 
   return (
-    <NavigationContainer
-      ref={navigationRef}
-      fallback={<Text>Loading ...</Text>}
-      linking={linking}
-      onReady={onMessagingInitialNotification}
-      onStateChange={NewRelic.onStateChange}
-    >
-      <PubNubProvider client={pubnub}>
-        <BottomSheetModalProvider>
-          <RootStack.Navigator>
-            <RootStack.Group
-              screenOptions={{ presentation: 'modal', headerShown: false }}
-            >
-              <RootStack.Screen
-                name={ZONOAPPROUTES.SPLASH_SCREEN}
-                component={SplashScreen}
-              />
-            </RootStack.Group>
-            {isAuthenticated ? AppNavigator() : AuthNavigator()}
-          </RootStack.Navigator>
-          <ConnectivityComponent />
-          <SharedIntentModal ref={shareFileRef} />
-        </BottomSheetModalProvider>
-      </PubNubProvider>
-    </NavigationContainer>
+    <ErrorBoundary fallback={<FallbackScreen />}>
+      <NavigationContainer
+        ref={navigationRef}
+        fallback={<Text>Loading ...</Text>}
+        linking={linking}
+        onReady={onMessagingInitialNotification}
+        onStateChange={NewRelic.onStateChange}
+      >
+        <PubNubProvider client={pubnub}>
+          <BottomSheetModalProvider>
+            <RootStack.Navigator>
+              <RootStack.Group
+                screenOptions={{ presentation: 'modal', headerShown: false }}
+              >
+                <RootStack.Screen
+                  name={ZONOAPPROUTES.SPLASH_SCREEN}
+                  component={SplashScreen}
+                />
+              </RootStack.Group>
+              {isAuthenticated ? AppNavigator() : AuthNavigator()}
+            </RootStack.Navigator>
+            <ConnectivityComponent />
+            <SharedIntentModal ref={shareFileRef} />
+          </BottomSheetModalProvider>
+        </PubNubProvider>
+      </NavigationContainer>
+    </ErrorBoundary>
   );
 };
 

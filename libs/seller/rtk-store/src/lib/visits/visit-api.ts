@@ -44,7 +44,6 @@ export const visitApi = Api.injectEndpoints({
                 );
               dispatch(
                 updateTodayVisitedCustomerIds({
-                  append: false,
                   payload: visitedCustomerIds,
                 })
               );
