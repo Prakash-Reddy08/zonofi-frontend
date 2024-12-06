@@ -303,7 +303,7 @@ export interface ErpFileUploadRequest {
   workspaceId: string;
   params: {
     syncType: string;
-    erpSystemCode: 'CUSTOM' | 'TALLY';
+    erpSystemCode: string;
     companyCode: string;
   };
   body: FormData;
@@ -800,4 +800,29 @@ export interface ListData {
   type: string;
   required: boolean;
   error: boolean;
+}
+
+export interface BulkImportDataRequestUpload{
+  params : {
+  entity: string,
+  ErpSystemCode : string,
+  sellerWorkspaceId : string,
+  }
+  body?: {
+    in?: {
+      customerFirmName?: string[];
+      mapping_status?: string[];
+      upload_status?: string[];
+      transactionType?: string[];
+    };
+    date?: {
+      transactionDate?: TransactionDate;
+      dueDate?: TransactionDate;
+    };
+  };
+}
+
+
+export interface BulkImportDataResponseUpload{
+  
 }
