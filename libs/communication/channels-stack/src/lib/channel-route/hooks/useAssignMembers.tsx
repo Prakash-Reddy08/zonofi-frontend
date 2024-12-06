@@ -3,7 +3,7 @@ import {
   customersConfig,
   membersConfig,
 } from '../views/members/members-table-columns-config';
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { TouchableOpacity } from 'react-native-gesture-handler';
 import { CustomSvg } from '@zonofi/shared';
 import { SVGS } from '@zonofi/commerce-design-system';
@@ -12,6 +12,11 @@ import {
   MemberRolesDropdown,
 } from '../views/members/components/member-roles-dropdown';
 import { MemberActionButton } from '../views/members/components/member-action-button';
+import {
+  getWorkspaceId,
+  useAppSelector,
+  useLazyGetCustomerListQuery,
+} from '@zonofi/seller-rtk-store';
 
 interface CustomerData {
   id: number;
@@ -160,12 +165,19 @@ const members: MemberData[] = [
   },
 ];
 export const useAssignMembers = () => {
+  const workspaceId = useAppSelector(getWorkspaceId);
   const [selectedTab, setSelectedTab] = React.useState(0);
   const tabs = ['Customers', 'Your Team Members'];
   const [selectedCustomerIds, setSelectedCustomerIds] = useState<number[]>([]);
   const [selectedMemberIds, setSelectedMemberIds] = useState<number[]>([]);
 
-  const columnConfig = selectedTab === 0 ? customersConfig : membersConfig;
+  const [getCustomersListAPI, getCustomersListAPIResponse] =
+    useLazyGetCustomerListQuery();
+
+  const columnConfig = useMemo(() => {
+    return selectedTab === 0 ? customersConfig : membersConfig;
+  }, [selectedTab, customersConfig, membersConfig]);
+
   const dataForCheckbox = selectedTab === 0 ? customers : members;
   const checkboxVariable =
     selectedTab === 0 ? selectedCustomerIds : selectedMemberIds;
@@ -329,6 +341,23 @@ export const useAssignMembers = () => {
     selectedTab === 0
       ? getCustomerRowCellDataMap(customers)
       : getMemberRowCellDataMap(members);
+
+  useEffect(() => {
+    getCustomersListAPI({
+      workspaceId: workspaceId,
+      pageNo: 1,
+      pageSize: 20,
+    });
+  }, []);
+
+  useEffect(() => {
+    if (getCustomersListAPIResponse?.isSuccess) {
+      console.log('getCustomersListAPIResponse: ', getCustomersListAPIResponse);
+    }
+    if (getCustomersListAPIResponse?.isError) {
+    }
+  }, [getCustomersListAPIResponse]);
+
   return {
     setSelectedTab,
     selectedTab,
