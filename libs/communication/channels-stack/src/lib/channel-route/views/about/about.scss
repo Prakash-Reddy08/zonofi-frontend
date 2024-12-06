@@ -6,10 +6,15 @@
   display: flex;
   flex-direction: column;
   row-gap: 16px;
+  min-height: 404px;
   &-icon-selector {
     width: 104px;
     height: 104px;
     background-color: #f0f0f0;
     border-radius: 52px;
+  }
+  .details-container {
+    display: flex;
+    gap: 32px;
   }
 }
