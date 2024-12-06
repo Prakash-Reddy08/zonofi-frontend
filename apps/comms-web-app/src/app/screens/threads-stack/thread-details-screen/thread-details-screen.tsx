@@ -111,132 +111,146 @@ export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
     }
   }, [channel?.id]);
 
-  const backShow = () => {
-    switch (selectedTab) {
-      case SelectedTabEnum.MEDIA_LINKS_DOCS:
-      case SelectedTabEnum.ORDERS:
-      case SelectedTabEnum.INVOICES:
-      case SelectedTabEnum.PAYMENTS:
-        return true;
-      default:
-        return false;
-    }
-  };
-
-  const renderThreadHeader = () => (
-    <ThreadHeader
-      onClose={onClose}
-      headerText={'Thread Details'}
-      showTabs={!backShow()}
-      tabsData={{
-        tabs,
-        setSelectedTab: setTab,
-        selectedTab: tab,
-      }}
-      goBack={() => {
-        if (selectedTab === SelectedTabEnum.DETAILS) {
-          onClose(true);
-        } else {
-          if (
-            _.isEmpty(channel?.customers) ||
-            !channel?.customers?.some(
-              (item) => item?.inviteId === channel?.customerId
-            )
-          ) {
-            setSelectedTeamMember({
-              inviteId: channel?.customerId,
-              employeeName: channel?.channelName,
-              isActive: channel?.isActive,
-              role: 'ADMIN',
-            });
-          } else {
-            setSelctedCustomer(
-              channel?.customers?.find(
-                (item) => item?.inviteId === channel?.customerId
-              )
-            );
-          }
-        }
-      }}
-      isBackShow={backShow() || isBackShow}
-    />
-  );
-
-  const returnDetailsItems = () => {
-    switch (selectedTab) {
-      case SelectedTabEnum.MEDIA_LINKS_DOCS:
-        return (
-          <ThreadMediaLinkDoc
-            goBack={() => setSelectedTab(SelectedTabEnum.DETAILS)}
-          />
-        );
-      case SelectedTabEnum.ORDERS:
-        return (
-          <ThreadOrders
-            goBack={() => setSelectedTab(SelectedTabEnum.DETAILS)}
-          />
-        );
-      case SelectedTabEnum.INVOICES:
-        return (
-          <ThreadInvoices
-            goBack={() => setSelectedTab(SelectedTabEnum.DETAILS)}
-          />
-        );
-      case SelectedTabEnum.PAYMENTS:
-        return (
-          <ThreadPayments
-            goBack={() => setSelectedTab(SelectedTabEnum.DETAILS)}
-          />
-        );
-      case SelectedTabEnum.ACTIVITIES:
-        return <ThreadActivities />;
-      default:
-        return (
-          <>
-            {renderThreadHeader()}
-            <div
-              style={{
-                ...globalStyles.flexColumn,
-                overflowY: 'scroll',
-                overflowX: 'hidden',
-              }}
-            >
-              <ThreadListItem
-                userType={
-                  !_.isUndefined(selectedCustomer) ? 'customer' : 'teamMember'
-                }
-                teamMember={selectedTeamMember}
-                setSelectedTeamMember={setSelectedTeamMember}
-                setSelectedCustomer={setSelctedCustomer}
-                customer={selectedCustomer}
-                setSelectedTab={setSelectedTab}
-                setToastMsg={setToastMsg}
-                isActive={!channel?.isLockedCustomer}
-              />
-              <Toast
-                open={toastMsg.toast}
-                setToast={() =>
-                  setToastMsg({ ...toastMsg, title: '', msg: '', toast: false })
-                }
-                title={toastMsg.title}
-                description={toastMsg.msg}
-                toastType={toastMsg.toastType}
-              />
-            </div>
-          </>
-        );
-    }
-  };
-
   return (
     <div className="threads-details-root">
       {tab === 0 ? (
         <>
-          {renderThreadHeader()}
+          <ThreadHeader
+            onClose={onClose}
+            headerText={'Thread Details'}
+            showTabs={
+              ![
+                SelectedTabEnum.MEDIA_LINKS_DOCS,
+                SelectedTabEnum.ORDERS,
+                SelectedTabEnum.INVOICES,
+                SelectedTabEnum.PAYMENTS,
+              ].includes(selectedTab)
+            }
+            tabsData={{
+              tabs,
+              setSelectedTab: setTab,
+              selectedTab: tab,
+            }}
+            goBack={() => {
+              if (selectedTab === SelectedTabEnum.DETAILS) {
+                onClose(true);
+              } else {
+                if (
+                  _.isEmpty(channel?.customers) ||
+                  !channel?.customers?.some(
+                    (item) => item?.inviteId === channel?.customerId
+                  )
+                ) {
+                  setSelectedTeamMember({
+                    inviteId: channel?.customerId,
+                    employeeName: channel?.channelName,
+                    isActive: channel?.isActive,
+                    role: 'ADMIN',
+                  });
+                } else {
+                  setSelctedCustomer(
+                    channel?.customers?.find(
+                      (item) => item?.inviteId === channel?.customerId
+                    )
+                  );
+                }
+              }
+            }}
+            isBackShow={
+              [
+                SelectedTabEnum.MEDIA_LINKS_DOCS,
+                SelectedTabEnum.ORDERS,
+                SelectedTabEnum.INVOICES,
+                SelectedTabEnum.PAYMENTS,
+              ].includes(selectedTab) || isBackShow
+            }
+          />
           <ThreadSummary />
         </>
       ) : (
-        returnDetailsItems()
+        (() => {
+          switch (selectedTab) {
+            case SelectedTabEnum.MEDIA_LINKS_DOCS:
+              return (
+                <ThreadMediaLinkDoc
+                  goBack={() => setSelectedTab(SelectedTabEnum.DETAILS)}
+                />
+              );
+            case SelectedTabEnum.ORDERS:
+              return (
+                <ThreadOrders
+                  goBack={() => setSelectedTab(SelectedTabEnum.DETAILS)}
+                />
+              );
+            case SelectedTabEnum.INVOICES:
+              return (
+                <ThreadInvoices
+                  goBack={() => setSelectedTab(SelectedTabEnum.DETAILS)}
+                />
+              );
+            case SelectedTabEnum.PAYMENTS:
+              return (
+                <ThreadPayments
+                  goBack={() => setSelectedTab(SelectedTabEnum.DETAILS)}
+                />
+              );
+            case SelectedTabEnum.ACTIVITIES:
+              return <ThreadActivities />;
+            default:
+              return (
+                <>
+                  <ThreadHeader
+                    onClose={onClose}
+                    headerText={'Thread Details'}
+                    showTabs
+                    tabsData={{
+                      tabs,
+                      setSelectedTab: setTab,
+                      selectedTab: tab,
+                    }}
+                    goBack={() => onClose(true)}
+                    isBackShow={isBackShow}
+                  />
+                  <div
+                    style={{
+                      ...globalStyles.flexColumn,
+                      overflowY: 'scroll',
+                      overflowX: 'hidden',
+                    }}
+                  >
+                    <ThreadListItem
+                      userType={
+                        !_.isUndefined(selectedCustomer)
+                          ? 'customer'
+                          : 'teamMember'
+                      }
+                      teamMember={selectedTeamMember}
+                      setSelectedTeamMember={setSelectedTeamMember}
+                      setSelectedCustomer={setSelctedCustomer}
+                      customer={selectedCustomer}
+                      setSelectedTab={setSelectedTab}
+                      setToastMsg={setToastMsg}
+                      isActive={!channel?.isLockedCustomer}
+                    />
+                    <Toast
+                      open={toastMsg.toast}
+                      setToast={() =>
+                        setToastMsg({
+                          ...toastMsg,
+                          title: '',
+                          msg: '',
+                          toast: false,
+                        })
+                      }
+                      title={toastMsg.title}
+                      description={toastMsg.msg}
+                      toastType={toastMsg.toastType}
+                    />
+                  </div>
+                </>
+              );
+          }
+        })()
       )}
     </div>
   );
