@@ -393,6 +393,8 @@ export const useReactTableCell = (
             textOverflowLimit={value?.textOverflowLimit}
             isHyperLink={value?.isHyperLink}
             swapIcon={value?.swapIcon}
+            showCheckbox={value?.showCheckbox}
+            checkbox={value?.checkbox}
           />
         );
       case 'avatarName':

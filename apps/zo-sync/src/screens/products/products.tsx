@@ -1,128 +1,188 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import "./products.scss";
 import { ZO_SVGS } from "../../assets/svg";
+import {
+  getSelectedErpType,
+  getUserData,
+  getWorkspaceId,
+  useAppSelector,
+  useLazyGetUploadBatchUploadQuery,
+  useListErpUploadsMutation,
+} from "@zonofi/sync-store";
 
 interface Product {
-    sku: string;
-    name: string;
-    company: string;
-    status: string;
+  sku: string;
+  name: string;
+  company: string;
+  status: string;
 }
 
-
 export const Products = () => {
-    const [syncFrequency, setSyncFrequency] = useState<string>("Todays Sync");
-    const products: Product[] = [
-        {
-            sku: "715132528756",
-            name: "Chatpata Chat Masala Powder - 50 Gms",
-            company: "Tally_account_connection 1",
-            status: "Processed",
+  const [syncFrequency, setSyncFrequency] = useState<string>("Todays Sync");
+  const [listErpHistoryAPI, listErpHistoryAPIResponse] = useListErpUploadsMutation();
+  const [getUploadBatchDetails, ResUploadBatchDetails] = useLazyGetUploadBatchUploadQuery();
+  const [dropdownOptions, setDropdownOptions] = useState([]);
+  const [selectedId, setSelectedId] = useState<string>('');
+  const [products, setProducts] = useState<Product[]>([]);
+
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const ErpSystemCode = useAppSelector(getSelectedErpType);
+  const workspace = useAppSelector(getUserData);
+  const sellerWorkspaceId = workspace.workspaceId;
+
+  useEffect(() => {
+    OnDropdownclick();
+  }, []);
+
+  const OnDropdownclick = () => {
+    listErpHistoryAPI({
+      workspaceId,
+      params: {
+        pageNo: 1,
+        pageSize: 40,
+        ...(ErpSystemCode && { ErpSystemCode }),
+      },
+    })
+      .unwrap()
+      .then((response: any) => {
+        if (response?.records?.length > 0) {
+          const options = response.records.map((record: any) => ({
+            id: record.id,
+            createdAt: new Date(record.createdAt).toLocaleString(),
+          }));
+          setDropdownOptions(options);
+        } else {
+          setDropdownOptions([]);
+        }
+      })
+      .catch((error) => {
+        console.error('Error fetching dropdown options:', error);
+        setDropdownOptions([]);
+      });
+  };
+
+  const handleDropdownChange = async (
+    e: React.ChangeEvent<HTMLSelectElement>
+  ) => {
+    const selectedId = e.target.value;
+    setSelectedId(selectedId);
+
+    try {
+      const response: any = await getUploadBatchDetails({
+        params: {
+          ...(ErpSystemCode && { ErpSystemCode }),
+          entity: 'PRODUCT_MASTER',
+          erpSyncBatchId: selectedId,
+          sellerWorkspaceId,
         },
-        {
-            sku: "715132528757",
-            name: "Chunky Chat Masala - 100 Gms",
-            company: "Tally_account_connection 2",
-            status: "Processing...",
-        },
-        {
-            sku: "715132528758",
-            name: "Masala Powder Sprinkler - 100 Gms - Can",
-            company: "Tally_account_connection 3",
-            status: "Failed",
-        },
-        {
-            sku: "715132528758",
-            name: "Chatpata Chat Masala Powder - 200 Gms",
-            company: "Tally_account_connection 4",
-            status: "Processed",
-        },
-    ];
+      });
 
-    return (
-        <div className="masters">
-            <div className="masters_top_sec">
-                <div className="tally_logo">
-                    <img src={ZO_SVGS.TallyLogo} alt="Tally Logo" />
-                </div>
-                <div className="tallyconnect_online">
-                    <ul>
-                        <li>
-                            <a href="/">
-                                <span className="connecticon">connect icon</span>Tally Connected
-                            </a>
-                            <span className="pipeline">|</span>
-                        </li>
-                        <li>
-                            <a href="/">
-                                <span className="onlineicon">
-                                    <img src={ZO_SVGS.Vector} alt="Online Icon" />
-                                </span>
-                                Online
-                            </a>
-                        </li>
-                    </ul>
-                </div>
-            </div>
+      console.log('Response from getUploadBatchDetails:', response);
 
-            <div className="product_list_sec">
-                <div className="heading">
-                    <div className="left">
-                        {/* <h2>Products</h2> */}
-                        <p>{products.length} products found</p>
-                    </div>
-                    <div className="right">
-                        <select
-                            id="syncFrequency"
-                            value={syncFrequency}
-                            onChange={(e) => setSyncFrequency(e.target.value)}
-                        >
-                            <option value="Todays Sync">Todays Sync</option>
-                            <option value="Yesterday Sync">Yesterday Sync</option>
-                        </select>
-                    </div>
-                </div>
-                <div className="product_list">
+      const productData = response?.data;
+      if (productData && productData.length > 0) {
+        setProducts(productData);
+      } else {
+        setProducts([]);
+      }
+    } catch (error) {
+      console.error('Error in getUploadBatchDetails API call:', error);
+      setProducts([]);
+    }
+  };
 
-                    <table>
-                        <thead>
-                            <tr>
-                                <th style={{ paddingLeft: '20px' }}>S.No</th>
-                                <th>Company</th>
-                                <th>Product Name</th>
-                                <th>SKU</th>
-                                <th>Status</th>
-                            </tr>
-                        </thead>
-                        {products.length > 0 ? (
-                            <tbody>
-                                {products.map((product, index) => (
-                                    <tr key={product.sku}>
-                                        <td style={{ paddingLeft: '20px' }}>{index + 1}</td>
-                                        <td>{product.company}
-                                            {product.status === "Failed" && (
-                                                <span className="error-message failed">Could not process this record</span>
-                                            )}
-                                        </td>
-                                        <td style={{ fontWeight: 600 }}>{product.name}</td>
-                                        <td>{product.sku}</td>
-                                        <td>
-                                            <div className={`status ${product.status.toLowerCase()}`}>{product.status}</div>
-                                        </td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        ) : (
-                            <tr>
-                                <td className="noproduct_found" colSpan={5}><span className="icon"><img src={ZO_SVGS.NoProductIcon} alt="Online Icon" /></span>No products found</td>
-                            </tr>
-                        )}
-                    </table>
-
-                </div>
-            </div>
-
-
+  return (
+    <div className="masters">
+      <div className="masters_top_sec">
+        <div className="tally_logo">
+          <img src={ZO_SVGS.TallyLogo} alt="Tally Logo" />
         </div>
-    );
+        <div className="tallyconnect_online">
+          <ul>
+            <li>
+              <a href="/">
+                <span className="connecticon">connect icon</span>Tally Connected
+              </a>
+              <span className="pipeline">|</span>
+            </li>
+            <li>
+              <a href="/">
+                <span className="onlineicon">
+                  <img src={ZO_SVGS.Vector} alt="Online Icon" />
+                </span>
+                Online
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div className="product_list_sec">
+        <div className="heading">
+          <div className="left">
+            <p>{products.length} products found</p>
+          </div>
+          <div className="right">
+            <select
+              id="syncFrequency"
+              value={selectedId}
+              onClick={OnDropdownclick}
+              onChange={handleDropdownChange}
+              style={{
+                backgroundImage: ZO_SVGS.ArrowDown,
+              }}
+            >
+              {dropdownOptions.length > 0 ? (
+                dropdownOptions.map((option, index) => (
+                  <option key={index} value={option.id}>
+                    {`ID: ${option.id} | Created At: ${new Date(option.createdAt).toLocaleString()}`}
+                  </option>
+                ))
+              ) : (
+                <option value="Loading">Loading...</option>
+              )}
+            </select>
+          </div>
+        </div>
+        <div className="product_list">
+          <table>
+            <thead>
+              <tr>
+                <th style={{ paddingLeft: '20px' }}>S.No</th>
+                <th>Company</th>
+                <th>Product Name</th>
+                <th>SKU</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            {products.length > 0 ? (
+              <tbody>
+                {products.map((product, index) => (
+                  <tr key={product.sku}>
+                    <td style={{ paddingLeft: '20px' }}>{index + 1}</td>
+                    <td>{product.company}
+                      {product.status === "Failed" && (
+                        <span className="error-message failed">Could not process this record</span>
+                      )}
+                    </td>
+                    <td style={{ fontWeight: 600 }}>{product.name}</td>
+                    <td>{product.sku}</td>
+                    <td>
+                      <div className={`status ${product.status.toLowerCase()}`}>{product.status}</div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            ) : (
+              <tr>
+                <td className="noproduct_found" colSpan={5}>
+                  <span className="icon"><img src={ZO_SVGS.NoProductIcon} alt="Online Icon" /></span>No products found
+                </td>
+              </tr>
+            )}
+          </table>
+        </div>
+      </div>
+    </div>
+  );
 };

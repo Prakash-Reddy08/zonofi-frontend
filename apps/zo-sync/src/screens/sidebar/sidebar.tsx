@@ -2,7 +2,7 @@ import React from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import './sidebar.scss';
 import { ZO_SVGS } from '../../assets/svg';
-import { getUserData, useAppSelector } from '@zonofi/sync-store';
+import { getSelectedErpType, getUserData, useAppSelector } from '@zonofi/sync-store';
 
 // interface SidebarProps {
 //   setCurrScreen: React.Dispatch<React.SetStateAction<string>>;
@@ -15,6 +15,8 @@ export const Sidebar: React.FC<SidebarProps> = ({ setCurrScreen }) => {
   const navigate = useNavigate();
   const userData = useAppSelector(getUserData);
   const location = useLocation();
+  const erpSystemCode = useAppSelector(getSelectedErpType);
+
 
   const handleNavigation = (screen: string, route: string) => {
     setCurrScreen(screen);
@@ -45,7 +47,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ setCurrScreen }) => {
           </ul>
         </div>
         <div className="sidebar_userDetails">
-          <div className="icon">{ }</div>
+          <div className="icon">{}</div>
           <h3 className="name">{userData.firstName || userData.lastName}</h3>
           <p className="email">{userData.email}</p>
           <p className="mobile">{userData.mobile.replace(/^0/, '+')}</p>
@@ -71,28 +73,71 @@ export const Sidebar: React.FC<SidebarProps> = ({ setCurrScreen }) => {
               <a>Vouchers</a>
             </li> */}
 
-            <li className={`companies ${isActive('/home?screen=companies') ? 'active' : ''}`}>
-              <a onClick={() => handleNavigation('companies', '/home?screen=companies')}>
-                My Companies
-              </a>
-            </li>
-            <li className={`sync ${isActive('/home?screen=syncHistory') ? 'active' : ''}`}>
-              <a onClick={() => handleNavigation('syncHistory', '/home?screen=syncHistory')}>
+            {erpSystemCode === 'TALLY' && (
+              <li
+                className={`companies ${
+                  isActive('/home?screen=companies') ? 'active' : ''
+                }`}
+              >
+                <a
+                  onClick={() =>
+                    handleNavigation('companies', '/home?screen=companies')
+                  }
+                >
+                  My Companies
+                </a>
+              </li>
+            )}
+
+            <li
+              className={`sync ${
+                isActive('/home?screen=syncHistory') ? 'active' : ''
+              }`}
+            >
+              <a
+                onClick={() =>
+                  handleNavigation('syncHistory', '/home?screen=syncHistory')
+                }
+              >
                 Sync History
               </a>
             </li>
-            <li className={`products ${isActive('/home?screen=products') ? 'active' : ''}`}>
-              <a onClick={() => handleNavigation('products', '/home?screen=products')}>
+            <li
+              className={`products ${
+                isActive('/home?screen=products') ? 'active' : ''
+              }`}
+            >
+              <a
+                onClick={() =>
+                  handleNavigation('products', '/home?screen=products')
+                }
+              >
                 Products
               </a>
             </li>
-            <li className={`customers ${isActive('/home?screen=customers') ? 'active' : ''}`}>
-              <a onClick={() => handleNavigation('customers', '/home?screen=customers')}>
+            <li
+              className={`customers ${
+                isActive('/home?screen=customers') ? 'active' : ''
+              }`}
+            >
+              <a
+                onClick={() =>
+                  handleNavigation('customers', '/home?screen=customers')
+                }
+              >
                 Customers
               </a>
             </li>
-            <li className={`vouchers ${isActive('/home?screen=vouchers') ? 'active' : ''}`}>
-              <a onClick={() => handleNavigation('vouchers', '/home?screen=vouchers')}>
+            <li
+              className={`vouchers ${
+                isActive('/home?screen=vouchers') ? 'active' : ''
+              }`}
+            >
+              <a
+                onClick={() =>
+                  handleNavigation('vouchers', '/home?screen=vouchers')
+                }
+              >
                 Vouchers
               </a>
             </li>
@@ -106,8 +151,16 @@ export const Sidebar: React.FC<SidebarProps> = ({ setCurrScreen }) => {
                 Settings
               </a>
             </li> */}
-            <li className={`settings ${isActive('/home?screen=settings') ? 'active' : ''}`}>
-              <a onClick={() => handleNavigation('settings', '/home?screen=settings')}>
+            <li
+              className={`settings ${
+                isActive('/home?screen=settings') ? 'active' : ''
+              }`}
+            >
+              <a
+                onClick={() =>
+                  handleNavigation('settings', '/home?screen=settings')
+                }
+              >
                 Settings
               </a>
             </li>

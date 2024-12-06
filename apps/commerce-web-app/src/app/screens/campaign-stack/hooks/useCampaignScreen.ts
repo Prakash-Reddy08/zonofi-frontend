@@ -189,7 +189,9 @@ export const useCampaingScreen = () => {
       workspaceId: workspaceId,
       body: {
         ...(status ? { status } : {}),
-        ...(imagePreview ? { imagePreview } : {}),
+        ...(imagePreview
+          ? { imagePreview }
+          : { imagePreview: ['LIST', 'GALLERY'] }),
         ...(type ? { type } : {}),
       },
       params: {
