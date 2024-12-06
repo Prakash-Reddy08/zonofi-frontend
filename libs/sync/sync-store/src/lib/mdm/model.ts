@@ -807,6 +807,7 @@ export interface BulkImportDataRequestUpload{
   entity: string,
   ErpSystemCode : string,
   sellerWorkspaceId : string,
+  erpSyncBatchId: string,
   }
   body?: {
     in?: {
@@ -823,6 +824,37 @@ export interface BulkImportDataRequestUpload{
 }
 
 
-export interface BulkImportDataResponseUpload{
-  
+export interface BulkImportDataResponseUpload {
+  records: BulkImportDataRecord[];
+  mappingStatusAndCounts?: {
+    EXISTING: number;
+    MAPPING_FOUND: number;
+    MAPPED_PARTIALLY: number;
+    MAPPING_NOT_FOUND: number;
+    null: number;
+  };
+  id: string;
+  createdAt: string;
+  updatedAt: string;
+  totalRecords: number;
+  processedRecords: number;
+  notProcessedRecords: number;
+  failedRecords: number;
+  successfulRecords: number;
+  status: BulkImportStatus;
+  entity: string;
+  companyCode: string;
+  workspaceId: string;
+  reprocessCount: number;
+  fileName: string;
+  parentUploadBatches: any;
+  erpSyncBatchId: string;
+  startRecord: number;
+  endRecord: number;
+
+  mapping_status?: BulkRecordMappingStatus[];
+  upload_status?: string[];
+  customerFirmName?: string[];
+  transactionType?: string[];
+  dateFilter?: string[];
 }
