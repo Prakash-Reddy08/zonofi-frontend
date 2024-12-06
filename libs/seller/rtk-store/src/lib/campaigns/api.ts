@@ -133,7 +133,7 @@ export const campaginsApi = Api.injectEndpoints({
         return {
           url: `/hub/commerce-v2/campaigns/customers/${workspaceId}`,
           method: 'GET',
-          params: params,
+          params: { ...params, random: Math.random() },
         };
       },
     }),
