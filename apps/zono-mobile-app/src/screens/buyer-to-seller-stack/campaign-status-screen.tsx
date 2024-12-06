@@ -32,29 +32,10 @@ export const CampaignStatusScreen: React.FC<
   const [campaignStatusData, setCampaignStatusData] = useState<
     AllContactsData[]
   >([]);
-  const [needApiCall, setNeedApiCall] = useState<boolean>(false);
-
-  useEffect(() => {
-    if (needApiCall) {
-      setTimeout(() => {
-        getCustomerList();
-      }, 3000);
-    }
-  }, [needApiCall]);
 
   useEffect(() => {
     getCustomerList();
   }, []);
-
-  const getCustomerList = () => {
-    fetchCampaignCustomer({
-      id: campaignId,
-      workspaceId: workspaceId,
-      pageNo: 1,
-      pageSize: 2000,
-      sellerWorkspaceId: workspaceId,
-    });
-  };
 
   useEffect(() => {
     if (
@@ -63,16 +44,17 @@ export const CampaignStatusScreen: React.FC<
     ) {
       const { customers } = campaignCustomersResponse.data?.data;
       const hasMetricsData = customers.some((customer) => customer?.metric);
-      setNeedApiCall(!hasMetricsData);
 
-      const campaignCustomerData = customers.map((customer, index) => {
+      if (!hasMetricsData) {
+        setTimeout(() => {
+          getCustomerList();
+        }, 3000);
+      }
+
+      const campaignCustomerData = customers.map((customer) => {
         let status = '';
         if (customer?.metric) {
-          if (customer?.metric?.MESSAGE_SENT) {
-            status = 'send';
-          } else {
-            status = 'failed';
-          }
+          status = customer?.metric?.MESSAGE_SENT ? 'send' : 'failed';
         } else {
           status = 'sending';
         }
@@ -84,14 +66,25 @@ export const CampaignStatusScreen: React.FC<
             name: customer?.firstName || '',
             telephone: customer?.phoneNumber || '',
             companyName: customer?.firmName || '',
-            status: status,
+            status,
             customerCode: customer?.customerCode || '',
           },
         };
       });
+
       setCampaignStatusData(campaignCustomerData);
     }
   }, [campaignCustomersResponse]);
+
+  const getCustomerList = () => {
+    fetchCampaignCustomer({
+      id: campaignId,
+      workspaceId: workspaceId,
+      pageNo: 1,
+      pageSize: 2000,
+      sellerWorkspaceId: workspaceId,
+    });
+  };
 
   const onFullCampaignPress = () => {
     //@ts-ignore
@@ -144,20 +137,18 @@ export const CampaignStatusScreen: React.FC<
               {Strings.CAMPAIGN_STATUS}
             </Text>
           </View>
-          {campaignStatusData?.map((item, index) => {
-            return (
-              <View key={index}>
-                <CustomerItemView
-                  item={item}
-                  index={index}
-                  isDisabled={true}
-                  datalength={campaignStatusData?.length}
-                  showStatus
-                  containerStyle={{ elevation: 3 }}
-                />
-              </View>
-            );
-          })}
+          {campaignStatusData?.map((item, index) => (
+            <View key={index}>
+              <CustomerItemView
+                item={item}
+                index={index}
+                isDisabled={true}
+                datalength={campaignStatusData?.length}
+                showStatus
+                containerStyle={{ elevation: 3 }}
+              />
+            </View>
+          ))}
         </ScrollView>
         <View
           style={[
