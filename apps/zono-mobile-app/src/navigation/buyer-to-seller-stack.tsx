@@ -1,6 +1,5 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import {
-  BuyerToSellerStackNavProps,
   BuyerToSellerStackParamList,
   ZONOAPPROUTES,
 } from '@zonofi/zono-app';
