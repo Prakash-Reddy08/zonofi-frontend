@@ -450,7 +450,7 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
     const promises = cfaArray?.map(async (cfa: string) => {
       const res = await cfaSearchAPI({
         workspaceId: selectedPrincipal.sellerId,
-        searchKey: cfa?.replace(/['"]+/g, ''),
+        searchKey: cfa,
       })?.unwrap();
       return res?.cfas?.find((i) => i?.fulfillmentLocationCode === cfa) || null;
     });
@@ -540,7 +540,10 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
               i?.label?.split(' ')?.[0]?.trim()?.toLowerCase()
           )[0];
 
-      const cfaArray = reformedItem?.cfa?.split(',');
+      const cfaArray = reformedItem?.cfa
+        ?.split(',')
+        ?.map((i: string) => i?.replace(/['"]+/g, ''));
+
       const cfas: any[] = await fetchAllCfas(cfaArray);
 
       const mfdDate = reformedItem?.manufacturingDate?.includes('-')
