@@ -7,14 +7,18 @@ import { BrowserRouter as Router } from 'react-router-dom';
 import { ThemeContextProvider, loadFacebookSDK } from '@zonofi/shared';
 import { persistor, store } from '@zonofi/seller-rtk-store';
 import { bugsnagService } from '@zonofi/seller-utilities';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
+import EStyleSheet from 'react-native-extended-stylesheet';
 import { initializeApp } from '@firebase/app';
 import { firebaseConfig } from '../firebase.config';
 import { getMessaging } from '@firebase/messaging';
-import { isWeb } from '@zonofi/common';
 import './animations/animations.css';
 import './fonts.css';
 import './app.scss';
+
+const rem = 1;
+EStyleSheet.build({
+  $rem: rem,
+});
 
 window.onerror = (msg, url, lineNo, columnNo, error) => {
   console.log(error);
