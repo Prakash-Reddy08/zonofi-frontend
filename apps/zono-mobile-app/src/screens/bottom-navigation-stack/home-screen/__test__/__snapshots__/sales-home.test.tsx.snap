@@ -1,0 +1,21 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`SalesHome Component matches the snapshot 1`] = `
+[
+  <div>
+    SalesMetricsCard
+  </div>,
+  <div>
+    SalesLeaderBoard
+  </div>,
+  <div>
+    AllCustomersChartCard
+  </div>,
+  <div>
+    CustomersByOrderValueCard
+  </div>,
+  <div>
+    CustomersByOrderValueCard
+  </div>,
+]
+`;
