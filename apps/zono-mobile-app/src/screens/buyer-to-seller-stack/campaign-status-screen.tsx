@@ -24,27 +24,37 @@ export const CampaignStatusScreen: React.FC<
 > = ({ navigation, route }) => {
   const { id: campaignId } = route?.params ?? {};
   const workspaceId = useAppSelector(getWorkspaceId);
+  const insets = useSafeAreaInsets();
+
   const [fetchCampaignCustomer, campaignCustomersResponse] =
     useLazyGetCampaignCustomersQuery();
 
   const [campaignStatusData, setCampaignStatusData] = useState<
     AllContactsData[]
   >([]);
+  const [needApiCall, setNeedApiCall] = useState<boolean>(false);
 
   useEffect(() => {
-    const getCustomerList = () => {
-      fetchCampaignCustomer({
-        id: campaignId,
-        workspaceId: workspaceId,
-        pageNo: 1,
-        pageSize: 2000,
-        sellerWorkspaceId: workspaceId,
-      });
-    };
+    if (needApiCall) {
+      setTimeout(() => {
+        getCustomerList();
+      }, 3000);
+    }
+  }, [needApiCall]);
+
+  useEffect(() => {
     getCustomerList();
   }, []);
 
-  const insets = useSafeAreaInsets();
+  const getCustomerList = () => {
+    fetchCampaignCustomer({
+      id: campaignId,
+      workspaceId: workspaceId,
+      pageNo: 1,
+      pageSize: 2000,
+      sellerWorkspaceId: workspaceId,
+    });
+  };
 
   useEffect(() => {
     if (
@@ -52,12 +62,17 @@ export const CampaignStatusScreen: React.FC<
       campaignCustomersResponse.data?.data
     ) {
       const { customers } = campaignCustomersResponse.data?.data;
+      const hasMetricsData = customers.some((customer) => customer?.metric);
+      setNeedApiCall(!hasMetricsData);
+
       const campaignCustomerData = customers.map((customer, index) => {
         let status = '';
-        if (customer?.metric?.MESSAGE_SENT) {
-          status = 'send';
-        } else if (!customer?.metric?.MESSAGE_SENT) {
-          status = 'failed';
+        if (customer?.metric) {
+          if (customer?.metric?.MESSAGE_SENT) {
+            status = 'send';
+          } else {
+            status = 'failed';
+          }
         } else {
           status = 'sending';
         }
@@ -138,6 +153,7 @@ export const CampaignStatusScreen: React.FC<
                   isDisabled={true}
                   datalength={campaignStatusData?.length}
                   showStatus
+                  containerStyle={{ elevation: 3 }}
                 />
               </View>
             );
@@ -159,7 +175,6 @@ export const CampaignStatusScreen: React.FC<
             isLoading={false}
           />
         </View>
-        ;
       </View>
     </>
   );

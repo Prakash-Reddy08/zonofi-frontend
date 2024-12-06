@@ -5,12 +5,12 @@ import {
   NativeSyntheticEvent,
   TextInputContentSizeChangeEventData,
 } from 'react-native';
-import { Text, UploadFileView } from '../../common';
 import { MediaFile } from '../../types';
 import { isEmpty, isNull } from 'lodash';
 import { Divider } from 'react-native-paper';
 import { DocumentView } from '../upload-invoice';
 import { colors, globalStyles } from '../../styles';
+import { Text, UploadFileView } from '../../common';
 import LinearGradient from 'react-native-linear-gradient';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
@@ -51,7 +51,7 @@ export const CreateCampaignDetails: React.FC<CreateCampaignDetailsProps> = ({
     }
     setInputs((prev) => ({
       ...prev,
-      [key]: text,
+      [key]: text.replace(/\r?\n/g, ''),
     }));
   };
 
