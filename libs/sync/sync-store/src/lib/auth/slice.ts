@@ -150,10 +150,10 @@ export const getIsAuthenticated = createSelector(
   (state) => state.isAuthenticated
 );
 
-export const getWorkspaceId = createSelector(
-  getUserAuthState,
-  (state) => state.userData.workspaceId
-);
+// export const getWorkspaceId = createSelector(
+//   getUserAuthState,
+//   (state) => state.userData.workspaceId
+// );
 export const getSelectedErpType = createSelector(
   getUserAuthState,
   (state) => state.selectedErpType
