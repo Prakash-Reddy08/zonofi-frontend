@@ -131,10 +131,13 @@
     "analyze-web-app": "nx build web-app --configuration=production --stats-json && webpack-bundle-analyzer dist/apps/web-app/stats.json",
     "_comment13": "==========================================> ELECTRON COMMANDS ",
     "start-zo-sync:qa": "npx env-cmd -f config/web/.env.seller.zono-digital.qa nx run-many --target=serve --projects=zo-sync,zo-sync-electron",
+    "build-zo-sync:qa": "npx build-zo-sync-ui:qa && npx build-zo-sync-electron:qa",
     "start-zo-sync-ui:qa": "npx env-cmd -f config/web/.env.seller.zono-digital.qa nx serve zo-sync --configuration=development",
     "build-zo-sync-ui:qa": "npx env-cmd -f config/web/.env.seller.zono-digital.qa nx build zo-sync --configuration=development",
     "start-zo-sync-electron:qa": "npx env-cmd -f config/web/.env.seller.zono-digital.qa nx serve zo-sync-electron --configuration=development",
-    "build-zo-sync-electron:qa": "npx env-cmd -f config/web/.env.seller.zono-digital.qa nx build zo-sync-electron --configuration=development"
+    "build-zo-sync-electron:qa": "npx env-cmd -f config/web/.env.seller.zono-digital.qa nx build zo-sync-electron --configuration=development",
+    "make-zo-sync-executable": "npx nx make zo-sync-electron",
+    "make-zo-sync-executable:win": "npx nx make zo-sync-electron --platform=windows --arch=x64"
   },
   "private": true,
   "dependencies": {
@@ -406,7 +409,7 @@
     "compression-webpack-plugin": "^10.0.0",
     "cypress": "^13.0.0",
     "detox": "20.13.5",
-    "electron": "^33.2.1",
+    "electron": "32.2.6",
     "eslint": "8.46.0",
     "eslint-config-prettier": "9.1.0",
     "eslint-plugin-cypress": "2.15.2",

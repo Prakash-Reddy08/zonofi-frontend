@@ -256,7 +256,6 @@ export const UserProfile: React.FC<UserProfileProps> = ({
                     +{userData?.mobile.slice(1, userData?.mobile.length - 10)}
                   </span>
                 }
-                editable={false}
                 disabled={true}
                 inputFieldProps={{
                   onChange: () => { }, // No-op function since input is disabled
@@ -334,7 +333,6 @@ export const UserProfile: React.FC<UserProfileProps> = ({
               placeholder="Email Id"
               required={true}
               disabled={isEmailDisabled}
-              editable={!isEmailDisabled}
               inputFieldProps={{
                 onChange: (e) => {
                   const newValue = e.target.value;
