@@ -450,7 +450,7 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
     const promises = cfaArray?.map(async (cfa: string) => {
       const res = await cfaSearchAPI({
         workspaceId: selectedPrincipal.sellerId,
-        searchKey: cfa,
+        searchKey: cfa?.replace(/['"]+/g, ''),
       })?.unwrap();
       return res?.cfas?.find((i) => i?.fulfillmentLocationCode === cfa) || null;
     });
