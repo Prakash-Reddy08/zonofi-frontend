@@ -3,7 +3,7 @@ import {
   customersConfig,
   membersConfig,
 } from '../views/members/members-table-columns-config';
-import React from 'react';
+import React, { useCallback } from 'react';
 import { TouchableOpacity } from 'react-native-gesture-handler';
 import { CustomSvg } from '@zonofi/shared';
 import { SVGS } from '@zonofi/commerce-design-system';
@@ -11,6 +11,7 @@ import {
   DropdownOption,
   MemberRolesDropdown,
 } from '../views/members/components/member-roles-dropdown';
+import { MemberActionButton } from '../views/members/components/member-action-button';
 
 interface CustomerData {
   id: number;
@@ -18,6 +19,7 @@ interface CustomerData {
   contact: string;
   representative: string;
   location: string;
+  isAdded: boolean;
 }
 
 interface MemberData {
@@ -25,7 +27,8 @@ interface MemberData {
   name: string;
   contact: string;
   job: string;
-  role: string;
+  role?: string;
+  isAdded: boolean;
   status: string;
 }
 const memberRoles: DropdownOption[] = [
@@ -58,6 +61,7 @@ export const useAssignMembers = () => {
       contact: '7880439843',
       representative: 'Chamnalal Nadela',
       location: 'Malkagiri, Hyderabad, TG - 567380',
+      isAdded: false,
     },
     {
       id: 2,
@@ -65,6 +69,7 @@ export const useAssignMembers = () => {
       contact: '8020297256',
       representative: 'Vinod Yadav',
       location: 'Dadra and Nagar Haveli, Dadra and Nagar Haveli',
+      isAdded: false,
     },
     {
       id: 3,
@@ -72,6 +77,7 @@ export const useAssignMembers = () => {
       contact: '8298509456',
       representative: 'Jaivardhan Shah',
       location: 'Tinsukia, Assam',
+      isAdded: true,
     },
     {
       id: 4,
@@ -79,6 +85,7 @@ export const useAssignMembers = () => {
       contact: '8819239689',
       representative: 'Oppilan Chan',
       location: 'Champhai, Mizoram',
+      isAdded: true,
     },
     {
       id: 5,
@@ -86,6 +93,7 @@ export const useAssignMembers = () => {
       contact: '6701434320',
       representative: 'Kiaan Buddhavarapu',
       location: 'Navsari, Gujarat',
+      isAdded: true,
     },
     {
       id: 6,
@@ -93,6 +101,7 @@ export const useAssignMembers = () => {
       contact: '8606961789',
       representative: 'Divij Lakkavajjula',
       location: 'Puducherry, Puducherry',
+      isAdded: false,
     },
     {
       id: 7,
@@ -100,6 +109,7 @@ export const useAssignMembers = () => {
       contact: '7887823065',
       representative: 'Nikhil Sethi',
       location: 'Andrott, Lakshadweep',
+      isAdded: true,
     },
   ];
 
@@ -111,6 +121,7 @@ export const useAssignMembers = () => {
       job: 'Finance',
       role: 'member',
       status: 'Active',
+      isAdded: false,
     },
     {
       id: 2,
@@ -119,6 +130,7 @@ export const useAssignMembers = () => {
       job: 'Finance',
       role: 'member',
       status: 'Active',
+      isAdded: false,
     },
     {
       id: 3,
@@ -127,6 +139,7 @@ export const useAssignMembers = () => {
       job: 'Finance',
       role: 'member',
       status: 'Active',
+      isAdded: false,
     },
     {
       id: 4,
@@ -135,6 +148,7 @@ export const useAssignMembers = () => {
       job: 'Finance',
       role: 'salesrep',
       status: 'Active',
+      isAdded: true,
     },
     {
       id: 5,
@@ -143,14 +157,15 @@ export const useAssignMembers = () => {
       job: 'Finance',
       role: 'member',
       status: 'Active',
+      isAdded: true,
     },
     {
       id: 6,
       name: 'Username',
       contact: '8606961789',
       job: 'Finance',
-      role: 'member',
       status: 'Active',
+      isAdded: false,
     },
     {
       id: 7,
@@ -159,10 +174,11 @@ export const useAssignMembers = () => {
       job: 'Finance',
       role: 'member',
       status: 'Active',
+      isAdded: false,
     },
   ];
 
-  const getCustomerRowCellDataMap = (data: CustomerData[]) => {
+  const getCustomerRowCellDataMap = useCallback((data: CustomerData[]) => {
     return data.map((customer) => {
       return {
         customerName: {
@@ -190,14 +206,13 @@ export const useAssignMembers = () => {
           ),
         },
         location: customer.location,
-        action: {
-          onPress: () => {},
-          text: 'Add',
-        },
+        action: (
+          <MemberActionButton isAdded={customer.isAdded} onToggle={() => {}} />
+        ),
       };
     });
-  };
-  const getMemberRowCellDataMap = (data: MemberData[]) => {
+  }, []);
+  const getMemberRowCellDataMap = useCallback((data: MemberData[]) => {
     return data.map((member) => {
       return {
         name: {
@@ -229,16 +244,19 @@ export const useAssignMembers = () => {
           <MemberRolesDropdown
             options={memberRoles}
             onChange={() => {}}
-            selectedOption={{ label: member.role, value: member.role }}
+            selectedOption={
+              member.role
+                ? { label: member?.role, value: member.role }
+                : undefined
+            }
           />
         ),
-        action: {
-          onPress: () => {},
-          text: 'Add',
-        },
+        action: (
+          <MemberActionButton isAdded={member.isAdded} onToggle={() => {}} />
+        ),
       };
     });
-  };
+  }, []);
   const columnsData =
     selectedTab === 0
       ? getCustomerRowCellDataMap(customers)

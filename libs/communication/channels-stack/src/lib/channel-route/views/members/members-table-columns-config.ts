@@ -11,7 +11,7 @@ export const customersConfig: Record<any, ColumnConfig> = {
   },
   action: {
     name: 'Actions',
-    field: 'addAction',
+    field: 'component',
   },
 };
 
@@ -30,6 +30,6 @@ export const membersConfig: Record<any, ColumnConfig> = {
   },
   action: {
     name: 'Actions',
-    field: 'addAction',
+    field: 'component',
   },
 };

@@ -11,7 +11,7 @@
     color: #32a7e8;
     font-size: 14px;
     gap: 10.5px;
-    .disable {
+    &.disable {
       color: #8c8c8c;
     }
     .dropdown-arrow {

@@ -37,7 +37,7 @@ export const MemberRolesDropdown: React.FC<MemberRolesDropdownProps> = ({
     <div ref={dropdownRef} className={`dropdown ${isOpen ? 'open' : ''}`}>
       <div
         className={`dropdown-header ${
-          !selectedOption ? 'disable' : ''
+          !selectedOption?.label ? 'disable' : ''
         } primary-font-semibold`}
         onClick={toggleDropdown}
       >
@@ -46,7 +46,7 @@ export const MemberRolesDropdown: React.FC<MemberRolesDropdownProps> = ({
           <Icon
             type="feather"
             name="chevron-down"
-            color={!selectedOption ? '#8C8C8C' : '#32A7E8'}
+            color={!selectedOption?.label ? '#8C8C8C' : '#32A7E8'}
             size={20}
           />
         </i>
