@@ -1,0 +1,119 @@
+.folder-dropdown {
+  position: relative;
+  display: inline-block;
+  width: 100%;
+  .dropdown-label {
+    padding-bottom: 4px;
+    line-height: 16px;
+    font-size: 14px;
+    font-weight: 400;
+    color: #000;
+  }
+  .dropdown-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 12px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    background-color: #fff;
+    height: 36px;
+    cursor: pointer;
+    .dropdown-input {
+      border: none;
+      width: 100%;
+      height: 100%;
+      background-color: transparent;
+      font-size: 14px;
+    }
+    .selected-option {
+      flex-grow: 1;
+      text-overflow: ellipsis;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+
+    .caret {
+      transition: transform 0.3s;
+
+      &.open {
+        transform: rotate(180deg);
+      }
+    }
+  }
+
+  .dropdown-menu {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    z-index: 1;
+    width: 100%;
+    padding: 0.5rem 0;
+    margin: 0.125rem 0 0;
+    font-size: 1rem;
+    color: #212529;
+    text-align: left;
+    list-style: none;
+    background-color: #fff;
+    background-clip: padding-box;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+
+    .folder-option {
+      .folder-toggle {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 8px 1.5rem;
+        font-size: 14px;
+        cursor: pointer;
+
+        &.expanded {
+          background-color: #f8f9fa;
+        }
+
+        .folder-label {
+          flex-grow: 1;
+          text-overflow: ellipsis;
+          overflow: hidden;
+          white-space: nowrap;
+        }
+
+        .caret {
+          transition: transform 0.3s;
+          &.open {
+            transform: rotate(90deg);
+          }
+        }
+      }
+
+      .child-folders {
+        .folder-option {
+          padding: 8px 0;
+          padding-left: calc(1.5rem + 12px + 20px);
+          font-size: 14px;
+          cursor: pointer;
+          &:hover {
+            background-color: #ebf6fd;
+          }
+        }
+      }
+    }
+
+    .create-option {
+      padding: 8px 1.5rem;
+      color: #32a7e8;
+      display: flex;
+      align-items: center;
+      .icon {
+        margin-right: 14px;
+      }
+    }
+  }
+
+  &.open .dropdown-menu {
+    display: block;
+  }
+}

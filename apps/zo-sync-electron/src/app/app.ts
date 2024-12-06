@@ -47,7 +47,9 @@ export default class App {
     // Some APIs can only be used after this event occurs.
     if (rendererAppName) {
       App.initMainWindow();
-      App.mainWindow.webContents.openDevTools();
+      if (!App.application.isPackaged) {
+        App.mainWindow.webContents.openDevTools();
+      }
       App.loadMainWindow();
     }
   }
@@ -174,6 +176,28 @@ export default class App {
     });
 
     ipcMain.handle('getStockItems', async (event, { hostname, xmlReqData }) => {
+      if (!xmlReqData) {
+        return;
+      }
+      try {
+        const response = await axios.post(hostname, xmlReqData, {
+          headers: {
+            'Content-Type': 'application/xml',
+          },
+        });
+
+        if (response?.data) {
+          return response?.data;
+        }
+
+        return null;
+      } catch (error) {
+        console.error('Error fetching vouchers data from Tally:', error);
+        return error;
+      }
+    });
+
+    ipcMain.handle('getCompanies', async (event, { hostname, xmlReqData }) => {
       if (!xmlReqData) {
         return;
       }

@@ -173,7 +173,6 @@ export type ChatActionViewPaymentColumnKey =
   | 'totalPending';
 
 export type ChatActionViewProductsColumnKey =
-  | 'skuCode'
   | 'productTitle'
   | 'moq'
   | 'margin'
@@ -193,6 +192,10 @@ export type ChatActionViewCampaignColumnKey =
   | 'createdDate'
   | 'products'
   | 'status'
+  | 'action';
+export type RouteActionAddMembersToChannelKey =
+  | 'customerName'
+  | 'location'
   | 'action';
 
 export type CustomerReturnDetailsColumnKey =
@@ -1237,7 +1240,8 @@ export type TableKey =
   | 'productPerformanceReport'
   | 'invoiceReport'
   | 'salesTeamCheckInReport'
-  | 'paymentReport';
+  | 'paymentReport'
+  | 'routeActionAddMembersToChannel';
 
 export type BankAccountColumnKey =
   | 'bankName'
