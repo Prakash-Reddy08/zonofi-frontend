@@ -41,9 +41,9 @@ export const SettingInstructions = () => {
           <h5>Step 1:</h5>
           <p>
             Go to the web app:{" "}
-            <a href="https://app-prod.zono.digital">
+            <a href="https://app-prod.zono.digital" target="_blank">
               https://app-prod.zono.digital/
-            </a>{" "}
+            </a>{""}
             and configure column mapping settings.
             <br />
             Location: Setting / Import / ERP Data Sync / New Data Sync
