@@ -106,7 +106,7 @@ export const CustomerItemView: React.FC<CustomerItemView> = ({
           globalStyles.pB10,
           index === 0 && globalStyles.borderRdTop12,
           index === datalength - 1 && globalStyles.borderRdBottom12,
-          { backgroundColor: colors['lightTheme'].white },
+          { backgroundColor: colors['lightTheme'].white, elevation: 3 },
         ]}
         onPress={() => onCustomerPress?.(item?.id)}
       >

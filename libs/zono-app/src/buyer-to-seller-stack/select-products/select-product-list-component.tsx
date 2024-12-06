@@ -31,11 +31,12 @@ interface SelectProductListComponentProps {
   setProductVariantsData: React.Dispatch<
     React.SetStateAction<ProductVariantStateData[]>
   >;
+  isFirstTime?: boolean;
 }
 
 export const SelectProductListComponent: React.FC<
   SelectProductListComponentProps
-> = ({ productVariantsData, setProductVariantsData }) => {
+> = ({ productVariantsData, setProductVariantsData, isFirstTime }) => {
   const ShimmerView = createShimmerPlaceholder(LinearGradient);
 
   const [lastPageNo, setLastPageNo] = useState<number | undefined>(undefined);

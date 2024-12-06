@@ -84,7 +84,7 @@ export const ReviewProductScreen: React.FC<
     dispatch(updateProductForCampiagn(productVariantsData));
     //@ts-ignore
     navigation.navigate(ZONOAPPROUTES.BUYER_TO_SELLER_STACK, {
-      screen: ZONOAPPROUTES.CREATE_CAMPAIGN__SCREEN,
+      screen: ZONOAPPROUTES.CREATE_CAMPAIGN_SCREEN,
       params: {
         isNewCampaign: false,
       },
