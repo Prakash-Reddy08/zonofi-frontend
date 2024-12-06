@@ -2,7 +2,7 @@ import React from 'react';
 import { CustomHeader } from '@zonofi/seller-design-system';
 import { AllInclusiveTable } from '@zonofi/shared';
 import './members.scss';
-import { useAssignMembers } from '../../hooks/useAssignMemebers';
+import { useAssignMembers } from '../../hooks/useAssignMembers';
 
 export const Members = () => {
   const { selectedTab, tabs, setSelectedTab, columns, columnsData } =
