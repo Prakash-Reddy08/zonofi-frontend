@@ -4,7 +4,7 @@ import {
   CreatableFolderSelect,
   IFolderOption,
 } from './creatable-folder-select';
-
+import './form.scss';
 const options: IFolderOption[] = [
   {
     label: 'Telangana',
@@ -47,7 +47,14 @@ export const Form = () => {
   }: {
     name: string;
     value: string;
-  }) => {};
+  }) => {
+    setChannelDetails((prev) => {
+      return {
+        ...prev,
+        [name]: value,
+      };
+    });
+  };
 
   const [selectedOption, setSelectedOption] = useState<
     IFolderOption | undefined
@@ -57,33 +64,44 @@ export const Form = () => {
     setSelectedOption(option);
   };
   return (
-    <div>
-      <ZoInputText
-        name="channelname"
-        title="Channel Name"
-        value={channelDetails.name}
-        onBlur={() => {}}
-      />
-      <ZoInputText
-        name="folder"
-        title="Add to new or existing folder"
-        value={channelDetails.name}
-        onBlur={() => {}}
-      />
-      <ZoInputTextArea
-        title="Description"
-        value={channelDetails.name}
-        onChange={() => {}}
-      />
-      <CreatableFolderSelect
-        options={options}
-        selectedOption={selectedOption}
-        onOptionSelected={handleOptionSelected}
-        onCreateOption={() => {}}
-        placeholder="Select a folder"
-        className="custom-folder-dropdown"
-        label="Assign To Folder"
-      />
+    <div className="form-main">
+      <div className="form-inputs">
+        <ZoInputText
+          name="name"
+          title="Channel Name"
+          value={channelDetails.name}
+          inputFieldProps={{
+            onChange: (e) => {
+              handleFormDataChange({
+                name: e.target.name,
+                value: e.target.value,
+              });
+            },
+          }}
+          onBlur={() => {}}
+        />
+        <CreatableFolderSelect
+          options={options}
+          selectedOption={selectedOption}
+          onOptionSelected={handleOptionSelected}
+          onCreateOption={() => {}}
+          placeholder="Select a folder"
+          className="custom-folder-dropdown"
+          label="Assign To Folder"
+        />
+      </div>
+      <div className="form-textarea">
+        <ZoInputTextArea
+          title="Description"
+          value={channelDetails.description}
+          onChange={(e) => {
+            handleFormDataChange({
+              name: 'description',
+              value: e.target.value,
+            });
+          }}
+        />
+      </div>
     </div>
   );
 };
