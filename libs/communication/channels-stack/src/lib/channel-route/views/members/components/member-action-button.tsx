@@ -14,7 +14,10 @@ export const MemberActionButton: React.FC<MemberActionButtonProps> = ({
   return (
     <div className="action-wrapper">
       <button
-        onClick={() => onToggle(!isAdded)}
+        onClick={() => {
+          if (disable) return;
+          onToggle(!isAdded);
+        }}
         disabled={disable}
         className={`action-btn primary-font-semibold ${
           disable ? 'disabled' : ''
@@ -22,9 +25,13 @@ export const MemberActionButton: React.FC<MemberActionButtonProps> = ({
       >
         <span>
           {!isAdded ? (
-            <Icon type="antdesign" name="plus" color="#32A7E8" />
+            <Icon
+              type="antdesign"
+              name="plus"
+              color={disable ? '#BFBFBF' : '#32A7E8'}
+            />
           ) : (
-            <Icon type="antdesign" name="minuscircleo" color="#DD360C" />
+            <Icon type="antdesign" name="minuscircleo" color={'#DD360C'} />
           )}
         </span>
         <span>{isAdded ? 'Remove' : 'Add'}</span>
