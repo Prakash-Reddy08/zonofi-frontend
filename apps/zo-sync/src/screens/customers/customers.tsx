@@ -1,6 +1,14 @@
-import React, { useState } from "react";
-import "./customers.scss";
-import { ZO_SVGS } from "../../assets/svg";
+import React, { useEffect, useState } from 'react';
+import './customers.scss';
+import { ZO_SVGS } from '../../assets/svg';
+import {
+  getSelectedErpType,
+  getUserData,
+  getWorkspaceId,
+  useAppSelector,
+  useLazyGetUploadBatchUploadQuery,
+  useListErpUploadsMutation,
+} from '@zonofi/sync-store';
 
 interface Customer {
   customerid: string;
@@ -9,19 +17,85 @@ interface Customer {
 }
 
 export const Customers = () => {
-  const [syncFrequency, setSyncFrequency] = useState<string>("Todays Sync");
-  const customers: Customer[] = [
-    {
-      customerid: "38384983",
-      customername: "Aditya Pvt Ltd",
-      status: "Processed",
-    },
-    {
-      customerid: "58392942",
-      customername: "Hindustan Pvt Ltd",
-      status: "Processing...",
-    },
-  ];
+  const [syncFrequency, setSyncFrequency] = useState<string>('Todays Sync');
+  const workspace = useAppSelector(getUserData);
+  const sellerWorkspaceId = workspace.workspaceId;
+  const [selectedId, setSelectedId] = useState<string>('');
+  const [customerRecords, setCustomerRecords] = useState<any[]>([]);
+  const [getUploadBatchDetails, ResUploadBatchDetails] =
+    useLazyGetUploadBatchUploadQuery();
+  const [listErpHistoryAPI, listErpHistoryAPIResponse] =
+    useListErpUploadsMutation();
+  const [dropdownOptions, setDropdownOptions] = useState([]);
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const ErpSystemCode = useAppSelector(getSelectedErpType);
+
+  // const customers: Customer[] = [
+  //   {
+  //     customerid: '38384983',
+  //     customername: 'Aditya Pvt Ltd',
+  //     status: 'Processed',
+  //   },
+  //   {
+  //     customerid: '58392942',
+  //     customername: 'Hindustan Pvt Ltd',
+  //     status: 'Processing...',
+  //   },
+  // ];
+
+  const OnDropdownclick = () => {
+    listErpHistoryAPI({
+      workspaceId,
+      params: {
+        pageNo: 1,
+        pageSize: 40,
+        ...(ErpSystemCode && { ErpSystemCode }),
+      },
+    })
+      .unwrap()
+      .then((response: any) => {
+        if (response?.records?.length > 0) {
+          const options = response.records.map((record: any) => ({
+            id: record.id,
+            createdAt: new Date(record.createdAt).toLocaleString(),
+          }));
+          setDropdownOptions(options);
+        } else {
+          setDropdownOptions([]);
+        }
+      })
+      .catch((error) => {
+        console.error('Error fetching dropdown options:', error);
+        setDropdownOptions([]);
+      });
+  };
+
+  const handleDropdownChange = async (
+    e: React.ChangeEvent<HTMLSelectElement>
+  ) => {
+    const selectedId = e.target.value;
+    setSelectedId(selectedId);
+
+    try {
+      const response: any = await getUploadBatchDetails({
+        params: {
+          ...(ErpSystemCode && { ErpSystemCode }),
+          entity: 'CUSTOMER_MASTER',
+          erpSyncBatchId: selectedId,
+          sellerWorkspaceId,
+        },
+      });
+
+      setCustomerRecords(response.records || []);
+    } catch (error) {
+      console.error('Error fetching batch details:', error);
+      setCustomerRecords([]);
+    }
+  };
+
+  useEffect(() => {
+    OnDropdownclick();
+  }, [ErpSystemCode]);
 
   return (
     <div className="masters">
@@ -52,20 +126,29 @@ export const Customers = () => {
       <div className="customer_list_sec">
         <div className="heading">
           <div className="left">
-            {/* <h2>Customers</h2> */}
-            <p>{customers.length} customers found</p>
+            <p>{customerRecords.length} customers found</p>
           </div>
           <div className="right">
             <select
               id="syncFrequency"
-              value={syncFrequency}
-              onChange={(e) => setSyncFrequency(e.target.value)}
+              value={selectedId}
+              onClick={OnDropdownclick}
+              onChange={handleDropdownChange}
               style={{
-                backgroundImage: ZO_SVGS.ArrowDown
+                backgroundImage: ZO_SVGS.ArrowDown,
               }}
             >
-              <option value="Todays Sync">Todays Sync</option>
-              <option value="Yesterday Sync">Yesterday Sync</option>
+              {dropdownOptions.length > 0 ? (
+                dropdownOptions.map((option, index) => (
+                  <option key={index} value={option.id}>
+                    {`ID: ${option.id} | Created At: ${new Date(
+                      option.createdAt
+                    ).toLocaleString()}`}
+                  </option>
+                ))
+              ) : (
+                <option value="Loading">Loading...</option>
+              )}
             </select>
           </div>
         </div>
@@ -79,22 +162,31 @@ export const Customers = () => {
                 <th>Status</th>
               </tr>
             </thead>
-            {customers.length > 0 ? (
+            {customerRecords.length > 0 ? (
               <tbody>
-                {customers.map((customer, index) => (
+                {customerRecords.map((customer: any, index: number) => (
                   <tr key={customer.customerid}>
                     <td style={{ paddingLeft: '20px' }}>{index + 1}</td>
                     <td>{customer.customerid}</td>
                     <td style={{ fontWeight: 600 }}>{customer.customername}</td>
                     <td>
-                      <div className={`status ${customer.status.toLowerCase()}`}>{customer.status}</div>
+                      <div
+                        className={`status ${customer.status.toLowerCase()}`}
+                      >
+                        {customer.status}
+                      </div>
                     </td>
                   </tr>
                 ))}
               </tbody>
             ) : (
               <tr>
-                <td className="nocustomer_found" colSpan={5}><span className="icon"><img src={ZO_SVGS.NoCustomersIcon} alt="Online Icon" /></span>No customers found</td>
+                <td className="nocustomer_found" colSpan={4}>
+                  <span className="icon">
+                    <img src={ZO_SVGS.NoCustomersIcon} alt="No Customers" />
+                  </span>
+                  No customers found
+                </td>
               </tr>
             )}
           </table>
