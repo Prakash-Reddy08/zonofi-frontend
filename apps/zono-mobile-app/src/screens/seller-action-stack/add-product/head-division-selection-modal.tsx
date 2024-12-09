@@ -130,7 +130,7 @@ export const HeadDivisionSelectionModal = React.forwardRef<
                   },
                 ]}
               >
-                {subItem.name}
+                {subItem.name || 'N / A'}
               </Text>
             </View>
           ))}
