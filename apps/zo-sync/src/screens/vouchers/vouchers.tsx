@@ -11,7 +11,7 @@ interface Voucher {
   status: string;
 }
 
-export const Vouchers = () => {
+export const Vouchers: React.FC = () => {
   const [syncFrequency, setSyncFrequency] = useState<string>('Todays Sync');
   const ErpSystemCode = useAppSelector(getSelectedErpType);
 
@@ -59,10 +59,10 @@ export const Vouchers = () => {
                 <span className="pipeline">|</span>
               </li>
               <li>
-                  <span className="onlineicon">
-                    <img src={ZO_SVGS.Vector} alt="Online Icon" />
-                  </span>
-                  Online
+                <span className="onlineicon">
+                  <img src={ZO_SVGS.Vector} alt="Online Icon" />
+                </span>
+                Online
               </li>
             </ul>
           </div>
@@ -76,10 +76,10 @@ export const Vouchers = () => {
           <div className="tallyconnect_online">
             <ul>
               <li>
-                  <span className="onlineicon">
-                    <img src={ZO_SVGS.Vector} alt="Online Icon" />
-                  </span>
-                  Online
+                <span className="onlineicon">
+                  <img src={ZO_SVGS.Vector} alt="Online Icon" />
+                </span>
+                Online
               </li>
             </ul>
           </div>
