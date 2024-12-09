@@ -33,7 +33,6 @@ import {
 } from '@zonofi/seller-rtk-store';
 import BottomSheet, { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { useNavigation } from '@react-navigation/native';
-import { isEmpty } from 'lodash';
 import messaging from '@react-native-firebase/messaging';
 
 export const PrincipleInviteScreen: React.FC = () => {

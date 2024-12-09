@@ -15,7 +15,7 @@ main.empty-container {
 
     &.header-section {
       margin-block: 4px;
-      padding-left: 38px;
+      padding-left: 18px;
       padding-right: 24px;
       padding-top: 20px;
       padding-bottom: 15px;
@@ -98,7 +98,7 @@ main.campaigns-container {
     justify-content: space-between;
 
     &.header-section {
-      padding-left: 38px;
+      padding-left: 18px;
       padding-right: 24px;
       padding-top: 10px;
       .header-content {
@@ -207,7 +207,6 @@ main.create-campaign-container {
         .customer {
           display: flex;
           align-items: center;
-          margin-left: 4px;
           font-size: 12px;
         }
       }
@@ -225,8 +224,6 @@ main.create-campaign-container {
     }
   }
   .create-campaign-container {
-    background-color: #ffffff;
-    border: 1px solid #dfe0e0;
     border-radius: 8px;
     flex: 1;
     display: flex;
@@ -236,6 +233,7 @@ main.create-campaign-container {
     overflow: hidden;
 
     .header-section {
+      min-height: 48px;
       height: 48px;
       display: flex;
       flex-direction: row;
@@ -341,21 +339,26 @@ main.create-campaign-container {
     }
 
     .content-section {
-      padding: 32px;
+      padding: 16px;
+      padding-top: 0px;
       flex: 1;
-      overflow: auto;
-
+      height: 100%;
       .content-container {
         display: flex;
         justify-content: space-between;
-
+        // overflow: scroll;
+        height: 100%;
         .content-left-container {
-          display: flex;
-          flex-direction: column;
-          width: 45%;
-
+          width: 48%;
+          overflow: scroll;
+          padding: 16px;
+          padding-right: 20px;
+          border-radius: 12px;
+          background-color: #ffffff;
+          border: 1px solid #dfe0e0;
+          // height: 74vh;
           .uploaded-container {
-            height: 198px;
+            height: 220px;
             border: 1px solid #dfe0e0;
             border-radius: 4px;
             align-items: center;
@@ -376,13 +379,13 @@ main.create-campaign-container {
               border: 1px solid #dfe0e0;
               margin-bottom: auto;
               align-self: flex-end;
-              margin-top: 8px;
+              margin-top: -212px;
               margin-right: 8px;
             }
           }
           .upload-container {
             border: 1px dashed #cfd3d8;
-            background: #4481b41a 0% 0% no-repeat padding-box;
+            background: #EBF6FD 0% 0% no-repeat padding-box;
             border-radius: 8px;
             padding: 5%;
             text-align: center;
@@ -402,9 +405,9 @@ main.create-campaign-container {
         }
         .content-right-container {
           display: flex;
-          flex-direction: column;
+          justify-content: center;
           width: 45%;
-
+          padding-top: 3px;
           .preview-container {
             border-radius: 16px;
             box-shadow: 0px 3px 6px #00000029;
@@ -521,6 +524,36 @@ main.create-campaign-container {
       font-size: 14px;
       margin-left: 20px;
     }
+    .edit-campaign-button {
+      border-radius: 4px;
+      border: 1px solid  #32A7E8;
+      width: 117px;
+      height: 40px;
+      font-size: 14px;
+      color: #32A7E8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      margin-right: 16px;
+    }
+    
+    .save-campaign-button {
+      color: #fff;
+      display: flex;
+      font-size: 14px;
+      width: 117px;
+      min-width: 117px;
+      height: 40px;
+      align-items: center;
+      justify-content: center;
+      border-radius: 4px;
+      background:  #32A7E8;
+      cursor: pointer;
+      margin-right: 16px;
+    }
+
+
     .continue-button {
       height: 35px;
       width: auto;

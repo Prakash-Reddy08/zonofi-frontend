@@ -1,5 +1,5 @@
 import React from 'react';
-import { View } from 'react-native';
+import { TouchableOpacity, View } from 'react-native';
 import {
   ACTUAL_WIDTH,
   SendCampaignList,
@@ -8,19 +8,22 @@ import {
   ZONOAPPROUTES,
   colors,
   globalStyles,
+  Text,
+  useGetIsUserPermitted,
 } from '@zonofi/zono-app';
 import {
   CampaignItem,
   getCurrentChannel,
   store,
 } from '@zonofi/seller-rtk-store';
-import { SellerActionStackNavProps } from '../../../navigation';
+import { SellerActionStackNavProps } from '@zonofi/zono-app';
 
-export const SendCampaignScreen: React.FC<
-  SellerActionStackNavProps<'SendCampaignScreen'>
+export const SendCampaignListScreen: React.FC<
+  SellerActionStackNavProps<'SendCampaignListScreen'>
 > = ({ navigation }) => {
   const channel = getCurrentChannel(store.getState());
   const { channelName } = channel || {};
+  const campaignWrite = useGetIsUserPermitted(['campaign_write']);
 
   const handleGoBack = () => {
     navigation.canGoBack() && navigation.goBack();
@@ -32,7 +35,7 @@ export const SendCampaignScreen: React.FC<
   };
 
   const onCampaignItemPress = (item: CampaignItem) => {
-    navigation.navigate(ZONOAPPROUTES.CREATE_NEW_CAMPAIGN__SCREEN, {
+    navigation.navigate(ZONOAPPROUTES.CAMPAIGN_DETAILS_SCREEN, {
       id: item?.id,
     });
   };
@@ -46,16 +49,39 @@ export const SendCampaignScreen: React.FC<
       ]}
     >
       <TopHeader
-        headerText={Strings.SEND_CAMPAIGN}
+        headerText={Strings.CAMPAIGNS}
         onGoBack={handleGoBack}
         subHeaderText={`${Strings.THREADS} / ${channelName}`}
         subHeaderTextWidth={ACTUAL_WIDTH * 0.8}
         truncateText={false}
+        extraAction={
+          campaignWrite && (
+            <TouchableOpacity
+              activeOpacity={0.7}
+              onPress={onCreateNewCampaign}
+              style={[
+                globalStyles.pH12,
+                globalStyles.pV8,
+                globalStyles.borderRd24,
+                globalStyles.borderWidth1,
+                { borderColor: colors['lightTheme'].black },
+              ]}
+            >
+              <Text
+                style={[
+                  globalStyles.ttHovesDemiBold14,
+                  { color: colors['lightTheme'].black },
+                ]}
+              >
+                {Strings.CREATE_NEW}
+              </Text>
+            </TouchableOpacity>
+          )
+        }
       />
       <SendCampaignList
         onCreateCampaign={onCreateNewCampaign}
         onCampaignItemPress={onCampaignItemPress}
-        onCreateNewCampaign={onCreateNewCampaign}
       />
     </View>
   );

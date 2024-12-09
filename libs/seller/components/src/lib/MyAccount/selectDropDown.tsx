@@ -13,15 +13,10 @@ import {
 import Popup from 'reactjs-popup';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { CircleIcon, CheckCircleIcon } from '../Icons';
-import {
-  ThemeContext,
-  colors,
-  fontConfig,
-  textInputValidate,
-} from '@zonofi/shared';
+import { ThemeContext, colors, fontConfig } from '@zonofi/shared';
 import _ from 'lodash';
 import Icon from 'react-native-easy-icon';
-import { hash, titleTruncate } from '@zonofi/common';
+import { hash, titleTruncate, textInputValidate } from '@zonofi/common';
 
 interface selectDropDownProps {
   value?: string;

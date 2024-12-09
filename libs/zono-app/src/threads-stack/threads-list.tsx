@@ -10,6 +10,7 @@ import { SVGS } from '../assets';
 import { Strings } from '../constants';
 import { ClosedThreadActionHeader } from './closed-thread-action-header';
 import { ThreadsListLoader } from './threads-list-loader';
+import { sortThreads } from '@zonofi/chats-common';
 
 interface ThreadsListProps {
   threads: ChannelDetails[];
@@ -48,11 +49,7 @@ export const ThreadsList: React.FC<ThreadsListProps> = ({
     );
   }
 
-  const threadsData = threads.sort(
-    (a, b) =>
-      Number(b.latestMessageTimeToken || '0') -
-      Number(a.latestMessageTimeToken || '0')
-  );
+  const threadsData = sortThreads(threads);
 
   if (isLoading) return <ThreadsListLoader />;
 

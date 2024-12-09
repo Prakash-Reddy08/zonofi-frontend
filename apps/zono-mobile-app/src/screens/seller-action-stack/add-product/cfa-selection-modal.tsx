@@ -38,11 +38,11 @@ export const CfaSelectionModal = React.forwardRef<
   const onCheckboxPress = React.useCallback(
     (item: CFAWithMOQ) => {
       setSelectedCfaWithMOQ((prev) => {
-        const isSelected = prev?.find(
+        const selectedCfa = prev?.find(
           (prevItem) => prevItem?.cfaId === item.cfaId
         );
-        if (isSelected) {
-          if (prev.length > 1)
+        if (selectedCfa) {
+          if (!item?.isDefault)
             return prev?.filter((prevItem) => prevItem?.cfaId !== item.cfaId);
           else return prev;
         } else {
@@ -73,7 +73,7 @@ export const CfaSelectionModal = React.forwardRef<
   React.useEffect(() => {
     if (searchKey) {
       const searchDataTemp = cfaWithMOQ.filter((cfa) =>
-        cfa.name.toLowerCase().includes(searchKey.toLowerCase())
+        cfa?.name?.toLowerCase().includes(searchKey?.toLowerCase())
       );
       setSearchData(searchDataTemp);
     } else {
@@ -136,8 +136,8 @@ export const CfaSelectionModal = React.forwardRef<
                   totalCfaCount={selectedCfaWithMOQ.length}
                   containerLength={searchData.length}
                   isSelected={!!foundItem}
+                  isDefault={!!foundItem?.isDefault}
                   isEditFlow={false}
-                  divisionCount={item.divionsCount}
                   // containerStyle={globalStyles.pV12}
                   containerStyle={[
                     {

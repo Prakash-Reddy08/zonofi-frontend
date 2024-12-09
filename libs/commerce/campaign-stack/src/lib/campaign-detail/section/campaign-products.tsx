@@ -16,6 +16,7 @@ import {
   TableSkeleton,
   globalStyles,
 } from '@zonofi/shared';
+import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 
 interface CampaignProductsProps {
   setSelectedTab: React.Dispatch<React.SetStateAction<string>>;
@@ -71,6 +72,9 @@ export const CampaignProducts: React.FC<CampaignProductsProps> = ({
     setPageSize(pageSize);
     setPageNo(1);
   };
+  const isUserPermittedToEditCampaign = useGetIsUserPermitted([
+    'campaign_write',
+  ]);
 
   const customHeading = () => {
     return (
@@ -113,7 +117,16 @@ export const CampaignProducts: React.FC<CampaignProductsProps> = ({
     <div className="customer-products-list">
       <CustomHeader
         left={['heading']}
-        right={['search', 'other', 'add', 'break', 'pagination']}
+        right={[
+          'search',
+          'other',
+          //@ts-ignore
+          ...(isUserPermittedToEditCampaign ? ['add'] : []),
+          //@ts-ignore
+          'break',
+          //@ts-ignore
+          'pagination',
+        ]}
         customHeading={customHeading()}
         customHeight={60}
         pagination={{
@@ -149,7 +162,7 @@ export const CampaignProducts: React.FC<CampaignProductsProps> = ({
       />
       <AppliedSmartFilterView />
       {isLoading || isRefreshing ? (
-       <div style={{width: '100%', display: 'flex'}}>
+        <div style={{ width: '100%', display: 'flex' }}>
           <TableSkeleton columnCount={7} />
         </div>
       ) : productIds?.length === 0 || isError ? (

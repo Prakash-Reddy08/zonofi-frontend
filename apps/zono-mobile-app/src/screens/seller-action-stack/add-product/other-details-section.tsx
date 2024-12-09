@@ -1,5 +1,5 @@
 import {
-  AddProduct,
+  IAddProduct,
   AnimatedTextInput,
   colors,
   globalStyles,
@@ -7,11 +7,13 @@ import {
   SelectInput,
   Text,
   useAddProductContext,
+  SellerActionStackParamList,
 } from '@zonofi/zono-app';
 import React from 'react';
 import { TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { AssignCfaItem } from './assigned-cfa-item';
+import { RouteProp, useRoute } from '@react-navigation/native';
 
 interface Props {
   onAssignCfaBtnPress: () => void;
@@ -34,12 +36,16 @@ export const OtherDetailsSection: React.FC<Props> = ({
     () => divisionList.find((division) => division.id === selectedDivisionId),
     [divisionList, selectedDivisionId]
   );
-  const inputs = React.useMemo(() => {
-    const items = [
+  console.log('selected Division => ', selectedDivision);
+  const { params } =
+    useRoute<RouteProp<SellerActionStackParamList, 'AddProductScreen'>>();
+
+  const inputs = React.useMemo(
+    () => [
       [
         {
           type: 'text',
-          key: 'division',
+          keyVal: 'division',
           label: 'Head Division (Division)',
           keyboardType: InputKeyboardType.NUMBER,
         },
@@ -47,13 +53,13 @@ export const OtherDetailsSection: React.FC<Props> = ({
       [
         {
           type: 'text',
-          key: 'minOrderQty',
+          keyVal: 'minOrderQty',
           label: 'Min Order Qty',
           keyboardType: InputKeyboardType.NUMBER,
         },
         {
           type: 'text',
-          key: 'maxOrderQty',
+          keyVal: 'maxOrderQty',
           label: 'Max Order Qty',
           keyboardType: InputKeyboardType.NUMBER,
         },
@@ -61,13 +67,13 @@ export const OtherDetailsSection: React.FC<Props> = ({
       [
         {
           type: 'text',
-          key: 'packSize',
+          keyVal: 'packSize',
           label: 'Pack Size',
           keyboardType: InputKeyboardType.NUMBER,
         },
         {
           type: 'text',
-          key: 'qtyMultiplier',
+          keyVal: 'qtyMultiplier',
           label: 'Qty Multiplier',
           keyboardType: InputKeyboardType.NUMBER,
         },
@@ -86,9 +92,9 @@ export const OtherDetailsSection: React.FC<Props> = ({
       //       keyboardType: InputKeyboardType.NUMBER,
       //     },
       //   ],
-    ];
-    return items;
-  }, []);
+    ],
+    []
+  );
 
   const onUpdateProductInfo = (key: string, value: string) => {
     setProduct((prev) => ({
@@ -132,16 +138,17 @@ export const OtherDetailsSection: React.FC<Props> = ({
         {inputs.map((itemRow) => (
           <View style={[globalStyles.flexRow, globalStyles.gap16]}>
             {itemRow.map((inputProps) => {
-              if (inputProps.key === 'division') {
+              if (inputProps.keyVal === 'division') {
                 return (
                   <SelectInput
+                    key={inputProps.keyVal}
                     onPress={onSelectDivisionBtnPress}
                     placeholderText=" Head Division (Division) "
                     borderColor={colors['lightTheme'].textSecondary}
                     labeltextColor={colors['lightTheme'].textSecondary}
                     labelTextStyle={globalStyles.ttHovesMedium14.fontFamily}
                     isEmpty={!selectedDivision}
-                    isDisabled={true}
+                    isDisabled={!!params?.isForCurrentCustomer}
                     containerStyle={globalStyles.flex1}
                   >
                     <View
@@ -155,32 +162,37 @@ export const OtherDetailsSection: React.FC<Props> = ({
                         style={[
                           globalStyles.ttHovesMedium16,
                           {
-                            color: colors['lightTheme'].primaryTextBlack,
+                            color: params?.isForCurrentCustomer
+                              ? colors['lightTheme'].grey
+                              : colors['lightTheme'].primaryTextBlack,
                           },
                         ]}
                       >
                         {selectedDivision?.name || 'you'}
                       </Text>
-                      <Icon
-                        type={'antdesign'}
-                        name={'down'}
-                        size={18}
-                        color={colors['lightTheme'].grey}
-                      />
+                      {!selectedDivision && (
+                        <Icon
+                          type={'antdesign'}
+                          name={'down'}
+                          size={18}
+                          color={colors['lightTheme'].grey}
+                        />
+                      )}
                     </View>
                   </SelectInput>
                 );
               }
               return (
                 <AnimatedTextInput
+                  key={inputProps.keyVal}
                   {...inputProps}
                   value={
                     product?.[
-                      inputProps.key as keyof Omit<AddProduct, 'category'>
+                      inputProps.keyVal as keyof Omit<IAddProduct, 'category'>
                     ]
                   }
                   onChangeText={(text) => {
-                    onUpdateProductInfo(inputProps.key, text);
+                    onUpdateProductInfo(inputProps.keyVal, text);
                   }}
                   labelText={globalStyles.ttHovesMedium14.fontFamily}
                   bordercolor={colors['lightTheme'].textSecondary}
@@ -220,6 +232,7 @@ export const OtherDetailsSection: React.FC<Props> = ({
                 moq={item?.moq}
                 onDelete={onDeleteCfa}
                 onUpdateMOQ={onUpdateMOQ}
+                isDefault={!!item.isDefault}
                 containerStyle={[globalStyles.p16, globalStyles.borderRd12]}
                 item={item}
               />

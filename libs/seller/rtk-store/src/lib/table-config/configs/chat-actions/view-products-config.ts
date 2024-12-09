@@ -4,12 +4,11 @@ export const chatActionViewProductsConfig: Record<
   ChatActionViewProductsColumnKey,
   ColumnConfig
 > = {
-  skuCode: {
-    name: 'SKU Code',
+  productTitle: {
+    name: 'Product Title',
     isCheckboxField: true,
-    field: 'checkboxNavigate',
+    field: 'checkboxText',
   },
-  productTitle: { name: 'Product Title', field: 'multiLine' },
   moq: {
     name: 'MOQ',
     alignment: 'flex-end'

@@ -9,7 +9,7 @@ import {
   ChannelTypeEnum,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
-import { ThreadsStackNavProps } from '../../navigation';
+import { ThreadsStackNavProps } from '@zonofi/zono-app';
 
 export const ThreadDetails: React.FC<
   ThreadsStackNavProps<'ThreadDetails'>

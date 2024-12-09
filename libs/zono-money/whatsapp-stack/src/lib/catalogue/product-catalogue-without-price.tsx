@@ -1,7 +1,11 @@
-import React, { useContext } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { Button } from '@mui/material';
-import { SVGS } from '@zonofi/zono-money-design-system';
-import { CatalogListData, LineInOrder } from '@zonofi/zono-money-store';
+import { LoadingSpinner, SVGS } from '@zonofi/zono-money-design-system';
+import {
+  CatalogListData,
+  LineInOrder,
+  SchemeTypes,
+} from '@zonofi/zono-money-store';
 import './catalogue.scss';
 import { ThemeContext } from '@zonofi/shared';
 
@@ -12,6 +16,7 @@ interface ProductCatalogueWithoutPriceProps {
   onIncrement: (item: LineInOrder) => any;
   onAddToCart: (item: CatalogListData) => any;
   onDelete: (item: LineInOrder) => any;
+  onChangeQuantity: (item: LineInOrder, newQty: number) => any;
   buttonText: string;
   showImage: boolean;
 }
@@ -25,11 +30,22 @@ export const ProductCatalogueWithoutPrice: React.FC<
   onDecrement,
   onIncrement,
   onDelete,
+  onChangeQuantity,
   buttonText,
   showImage,
 }) => {
   const { theme } = useContext(ThemeContext);
-  console.log('listData: ', listData);
+  const [quantityMap, setQuantityMap] = useState<Record<number, any>>({});
+
+  useEffect(() => {
+    let quantityMapData: Record<number, any> = {};
+    listData?.forEach((item) => {
+      if (item?.productVariantId) {
+        quantityMapData[item?.productVariantId] = item?.addedQty;
+      }
+    });
+    setQuantityMap({ ...quantityMapData });
+  }, [listData]);
 
   return listData?.map((item) => {
     return (
@@ -65,12 +81,47 @@ export const ProductCatalogueWithoutPrice: React.FC<
                   className={`${btnDisabled && ' qtn_btn_disabled '} qtn_btn`}
                 >
                   <img
-                    src={SVGS.MinusIconWhite}
+                    src={SVGS.MinusPrimaryCyan}
                     onClick={() => onDecrement(item?.lineInOrder)}
                   />
-                  {item?.addedQty}
+                  {item?.updatingQty ? (
+                    <LoadingSpinner size={15} />
+                  ) : (
+                    <input
+                      className="product_add_to_cart_qty_input"
+                      type="text"
+                      inputMode="numeric"
+                      pattern="[0-9]*[.,]?[0-9]+"
+                      key={item?.productVariantId}
+                      onKeyDown={(e) => {
+                        e.key === 'Enter' &&
+                          onChangeQuantity(
+                            item?.lineInOrder,
+                            quantityMap[item?.productVariantId]
+                          );
+                      }}
+                      onBlur={() => {
+                        onChangeQuantity(
+                          item?.lineInOrder,
+                          quantityMap[item?.productVariantId]
+                        );
+                      }}
+                      onChange={(e) => {
+                        if (!isNaN(Number(e.target.value))) {
+                          let initialQuantiyMap = quantityMap;
+                          if (item?.productVariantId) {
+                            initialQuantiyMap[item?.productVariantId] = Number(
+                              e.target.value
+                            );
+                          }
+                          setQuantityMap({ ...initialQuantiyMap });
+                        }
+                      }}
+                      value={quantityMap[item?.productVariantId]}
+                    />
+                  )}
                   <img
-                    src={SVGS.PlusIconWhite}
+                    src={SVGS.PlusPrimaryCyan}
                     onClick={() => onIncrement(item?.lineInOrder)}
                   />
                 </Button>
@@ -97,6 +148,15 @@ export const ProductCatalogueWithoutPrice: React.FC<
           <span style={theme.fontConfig.regular} className="catalog_moq_error">
             Qty cannot be less than MOQ
           </span>
+        )}
+        {item?.promotions && item?.promotions?.length !== 0 && (
+          <div>
+            <span className="product_item_offer_text">
+              {item?.promotions?.[0]?.promotionType === SchemeTypes.BUYXGETY
+                ? `Buy ${item?.promotions?.[0]?.minQtyASC} Qty, get ${item?.promotions?.[0]?.freeQtyASC} free`
+                : `Buy ${item?.promotions?.[0]?.minQtyASC} Qty, get ${item?.promotions?.[0]?.discount} % off`}
+            </span>
+          </div>
         )}
       </div>
     );

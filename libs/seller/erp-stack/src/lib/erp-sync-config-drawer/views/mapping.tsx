@@ -10,6 +10,7 @@ import { ColumnMappingDropDown, TextPair } from '@zonofi/seller-components';
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import {
   ListData,
+  codeToMaster,
   getWorkspace,
   getWorkspaceId,
   useAppSelector,
@@ -202,7 +203,8 @@ export const Mapping: React.FC<MappingProps> = ({ onMappingComplete }) => {
 
     updateColumnMappingAPI({
       params: {
-        master: selectedMaster?.toUpperCase()?.replace(' ', '_'),
+        // @ts-ignore
+        master: codeToMaster[selectedMaster?.split(' ')?.[0]],
         workspaceId,
       },
       body: {
@@ -217,12 +219,14 @@ export const Mapping: React.FC<MappingProps> = ({ onMappingComplete }) => {
     const latestErpId = params.get('id');
     getErpColumnMappingRequest({
       params: {
-        master: selectedMaster?.toUpperCase()?.replace(' ', '_'),
+        // @ts-ignore
+        master: codeToMaster[selectedMaster?.split(' ')?.[0]],
         workspaceId,
         ...(latestErpId ? { erpSyncBatchId: latestErpId } : {}),
       },
     });
   }, [selectedMaster]);
+
   useEffect(() => {
     if (!getErpColumnMappingResponse) return;
 
@@ -247,8 +251,10 @@ export const Mapping: React.FC<MappingProps> = ({ onMappingComplete }) => {
       }
       setError(false);
 
-      const columnMappingOptions = Object.values(columnMapping);
-      const combinedOptions = [...columnMappingOptions, ...fileColumnNames];
+      const combinedOptions = [
+        ...(columnMapping ? Object.values(columnMapping) : []),
+        ...(fileColumnNames ? fileColumnNames : []),
+      ];
 
       setOptions(
         combinedOptions.map((option, index) => ({
@@ -261,18 +267,34 @@ export const Mapping: React.FC<MappingProps> = ({ onMappingComplete }) => {
       const requiredColumnsSet = new Set(
         mandatoryColumns?.mandatoryColumns || []
       );
-      const newListData = masterColumnNames.map((column, index) => ({
-        id: index,
-        masterColumn: column,
-        masterColumnLabel: startCase(camelCase(column)),
-        selectedFileColumn: {
-          label: columnMapping[column] || '',
-          value: columnMapping[column] || '',
-        },
-        type: '',
-        required: requiredColumnsSet.has(column),
-        error: false,
-      }));
+      const newListData = masterColumnNames?.map((column, index) => {
+        if (columnMapping) {
+          return {
+            id: index,
+            masterColumn: column,
+            masterColumnLabel: startCase(camelCase(column)),
+            selectedFileColumn: {
+              label: columnMapping[column] || '',
+              value: columnMapping[column] || '',
+            },
+            type: '',
+            required: requiredColumnsSet.has(column),
+            error: false,
+          };
+        }
+        return {
+          id: index,
+          masterColumn: column,
+          masterColumnLabel: startCase(camelCase(column)),
+          selectedFileColumn: {
+            label: '',
+            value: '',
+          },
+          type: '',
+          required: requiredColumnsSet.has(column),
+          error: false,
+        };
+      });
 
       setListData(newListData);
     }
@@ -283,8 +305,6 @@ export const Mapping: React.FC<MappingProps> = ({ onMappingComplete }) => {
       onMappingComplete();
     }
   }, [updateColumnMappingAPIResponse]);
-
-  console.log('listData: ', listData);
 
   return (
     <div className="erp-config-mapping">

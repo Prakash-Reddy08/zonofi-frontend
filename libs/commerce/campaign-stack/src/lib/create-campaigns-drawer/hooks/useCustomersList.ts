@@ -21,10 +21,11 @@ import { debounce } from 'lodash';
 interface CustomersListHookProps {
   campaignData: CampaignDataProps;
   onChange: (key: string, val: any) => void;
+  assignedCustomerIds?: string[];
 }
 
 export const useCustomersList = (props: CustomersListHookProps) => {
-  const { campaignData, onChange } = props;
+  const { campaignData, onChange, assignedCustomerIds } = props;
   const { customersIds } = campaignData;
   const [FetchCustomerList, customersListResponse] =
     useLazyGetCustomerListQuery();
@@ -39,6 +40,7 @@ export const useCustomersList = (props: CustomersListHookProps) => {
   const [pageNo, setPageNo] = useState(1);
   const appliedFilters = useAppSelector(getAppliedFilters);
   const activeSearchScreen = useAppSelector(getSearchActiveScreen);
+
   const checkboxData = {
     checkboxIcon: (() => {
       if (!customersIds?.length) {
@@ -46,7 +48,12 @@ export const useCustomersList = (props: CustomersListHookProps) => {
       }
 
       const currentPageIds =
-        customersListResponse?.data?.customers?.map((item) => item.id) || [];
+        customersListResponse?.data?.customers
+          ?.filter(
+            (x) => !assignedCustomerIds?.includes(x?.id) && !(x?.isActive === 0)
+          )
+          ?.map((item) => item.id) || [];
+
       const currentPageSelectedCount = currentPageIds.filter((id) =>
         customersIds.includes(id)
       ).length;
@@ -60,32 +67,35 @@ export const useCustomersList = (props: CustomersListHookProps) => {
       return SHARED_SVGS.Neutral;
     })(),
     handleCheckboxClick: () => {
-      if (
-        customersListResponse?.data?.customers?.every((customer) =>
-          customersIds.includes(customer.id)
-        )
-      ) {
+      const currentPageIds =
+        customersListResponse?.data?.customers
+          ?.filter(
+            (x) => !assignedCustomerIds?.includes(x?.id) && !(x?.isActive === 0)
+          )
+          ?.map((item) => item.id) || [];
+
+      if (currentPageIds?.every((id) => customersIds?.includes(id))) {
         // Deselect only the customers from current page
-        const currentPageIds = customersListResponse.data.customers.map(
-          (item) => item.id
-        );
-        const newSelectedIds = customersIds.filter(
-          (id) => !currentPageIds.includes(id)
+        const currentPageIds = customersListResponse?.data?.customers
+          ?.filter(
+            (x) => !assignedCustomerIds?.includes(x?.id) && !(x?.isActive === 0)
+          )
+          ?.map((item) => item.id);
+        const newSelectedIds = customersIds?.filter(
+          (id) => !currentPageIds?.includes(id)
         );
         onChange('customersIds', newSelectedIds);
       } else {
         // Add current page customers to existing selection
-        const currentPageIds = customersListResponse.data.customers.map(
-          (item) => item.id
-        );
+        const currentPageIds =
+          customersListResponse?.data?.customers
+            ?.filter(
+              (x) =>
+                !assignedCustomerIds?.includes(x?.id) && !(x?.isActive === 0)
+            )
+            ?.map((item) => item.id) ?? [];
         const newSelectedIds = [...(customersIds ?? []), ...currentPageIds];
-        console.log(
-          'newSelectedIds',
-          newSelectedIds,
-          currentPageIds,
-          customersListResponse?.data?.customers,
-          customersIds
-        );
+
         onChange('customersIds', newSelectedIds);
       }
     },
@@ -274,9 +284,7 @@ export const useCustomersList = (props: CustomersListHookProps) => {
     }
 
     if (searchKey?.length === 0) {
-      if (activeSearchScreen === 'campaignAddCustomers') {
-        getCustomerList();
-      }
+      getCustomerList();
     }
 
     return () => {

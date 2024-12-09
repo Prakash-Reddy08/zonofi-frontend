@@ -1,7 +1,10 @@
 import { getBackgroundColor } from '@zonofi/chats-common';
 import {
+  ACTUAL_HEIGHT,
+  ACTUAL_WIDTH,
   colors,
   globalStyles,
+  ListShimmerLoader,
   Tag,
   useAddProductContext,
 } from '@zonofi/zono-app';
@@ -10,10 +13,18 @@ import { Image, StyleSheet, Text, View } from 'react-native';
 import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
 import { OtherDetailPreviewSection } from './other-detail-preview-section';
 import { CfaPreviewSection } from './cfa-preview-section';
-
-export const ProductPreviewSection = () => {
+import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
+import LinearGradient from 'react-native-linear-gradient';
+const ShimmerView = createShimmerPlaceholder(LinearGradient);
+interface Props {
+  isShowLoader?: boolean;
+}
+export const ProductPreviewSection: React.FC<Props> = ({
+  isShowLoader = false,
+}) => {
   const ref = React.useRef<ICarouselInstance>(null);
   const { images, product } = useAddProductContext();
+
   const [currentImageIndex, setCurrentImageIndex] = React.useState(0);
 
   const baseOptions = {
@@ -24,7 +35,7 @@ export const ProductPreviewSection = () => {
     <View style={[globalStyles.gap24, globalStyles.mB24]}>
       <View
         style={[
-          globalStyles.gap24,
+          globalStyles.gap20,
           globalStyles.pH16,
           globalStyles.pB16,
           {
@@ -32,103 +43,152 @@ export const ProductPreviewSection = () => {
           },
         ]}
       >
-        <View style={globalStyles.alCentJcCenter}>
-          <View
-            style={[
-              globalStyles.mV14,
-              globalStyles.alCentJcCenter,
-              baseOptions,
-            ]}
+        <View style={[globalStyles.alCentJcCenter, globalStyles.mT16]}>
+          <ShimmerView
+            height={baseOptions.height}
+            width={baseOptions.width}
+            visible={!isShowLoader}
           >
-            <Carousel
-              {...baseOptions}
-              ref={ref}
-              loop={images.length > 1}
-              style={[globalStyles.width100]}
-              autoPlay={false}
-              data={images}
-              pagingEnabled={true}
-              //   onScrollBegin={onScrollBegin}
-              onSnapToItem={(index) => setCurrentImageIndex(index)}
-              renderItem={({ item, index }) => {
-                return (
-                  <Image
-                    key={index}
-                    source={{ uri: item.path }}
-                    style={{
-                      height: '100%',
-                      width: '100%',
-                    }}
-                  />
-                );
-              }}
-            />
+            {!!images.length && (
+              <View
+                style={[
+                  globalStyles.mV14,
+                  globalStyles.gap16,
+                  globalStyles.alCentJcCenter,
+                  baseOptions,
+                ]}
+              >
+                <Carousel
+                  {...baseOptions}
+                  ref={ref}
+                  loop={images.length > 1}
+                  style={[globalStyles.width100]}
+                  autoPlay={false}
+                  data={images}
+                  pagingEnabled={true}
+                  //   onScrollBegin={onScrollBegin}
+                  onSnapToItem={(index) => setCurrentImageIndex(index)}
+                  renderItem={({ item, index }) => {
+                    return (
+                      <Image
+                        key={index}
+                        source={{ uri: item.path }}
+                        style={{
+                          height: '100%',
+                          width: '100%',
+                        }}
+                      />
+                    );
+                  }}
+                />
 
-            <View style={[defaultStyles.pagination]}>
-              {Array(images.length > 5 ? 5 : images.length)
-                .fill(0)
-                .map((_, index: React.Key) => {
-                  const isActive = index === currentImageIndex % 5;
+                <View style={[defaultStyles.pagination]}>
+                  {Array(images.length > 5 ? 5 : images.length)
+                    .fill(0)
+                    .map((_, index: React.Key) => {
+                      const isActive = index === currentImageIndex % 5;
+                      return (
+                        <View
+                          key={index}
+                          style={[
+                            defaultStyles.dot,
+                            isActive && defaultStyles.activeDot,
+                            { opacity: isActive ? 1 : 0.8 },
+                          ]}
+                        />
+                      );
+                    })}
+                </View>
+              </View>
+            )}
+          </ShimmerView>
+        </View>
+        <View style={globalStyles.gap2}>
+          {isShowLoader ? (
+            <ListShimmerLoader
+              containerStyle={[
+                globalStyles.gap12,
+                globalStyles.flexWrap,
+                globalStyles.flexRow,
+              ]}
+              listItemCount={3}
+              height={ACTUAL_HEIGHT * 0.02}
+              width={ACTUAL_WIDTH * 0.09}
+              shimmerStyle={[globalStyles.borderRd12]}
+            />
+          ) : (
+            !!product.category?.length && (
+              <View
+                style={[
+                  globalStyles.gap12,
+                  globalStyles.flexWrap,
+                  globalStyles.flexRow,
+                ]}
+              >
+                {product.category.map((item) => {
+                  const categoryName =
+                    item?.categoryHeirarchy?.split('-')?.at(-1) || '';
+                  const bg = getBackgroundColor(categoryName);
                   return (
-                    <View
-                      key={index}
-                      style={[
-                        defaultStyles.dot,
-                        isActive && defaultStyles.activeDot,
-                        { opacity: isActive ? 1 : 0.8 },
-                      ]}
+                    <Tag
+                      text={categoryName}
+                      textColor="#00000099"
+                      backgroundColor={bg}
                     />
                   );
                 })}
-            </View>
-          </View>
-        </View>
-        {!!product.category?.length && (
-          <View
-            style={[
-              globalStyles.gap12,
-              globalStyles.flexWrap,
-              globalStyles.flexRow,
-            ]}
+              </View>
+            )
+          )}
+          <ShimmerView
+            visible={!isShowLoader}
+            height={ACTUAL_HEIGHT * 0.02}
+            width={ACTUAL_WIDTH * 0.4}
           >
-            {product.category.map((item) => {
-              const categoryName =
-                item?.categoryHeirarchy?.split('-')?.at(-1) || '';
-              const bg = getBackgroundColor(categoryName);
-              return (
-                <Tag
-                  text={categoryName}
-                  textColor="#00000099"
-                  backgroundColor={bg}
-                />
-              );
-            })}
-          </View>
-        )}
-        <View>
+            <Text
+              style={[
+                globalStyles.ttHovesDemiBold20,
+                {
+                  color: colors['lightTheme'].primaryTextBlack,
+                  letterSpacing: -0.2,
+                },
+              ]}
+            >
+              {product.title}
+            </Text>
+          </ShimmerView>
+        </View>
+        <View style={[globalStyles.flexRow, globalStyles.gap2]}>
           <Text
             style={[
-              globalStyles.ttHovesDemiBold20,
+              globalStyles.ttHovesDemiBold18,
               {
                 color: colors['lightTheme'].primaryTextBlack,
-                letterSpacing: -0.2,
+                letterSpacing: -0.18,
               },
             ]}
           >
-            {product.title}
+            {`Price: `}
           </Text>
+          <ShimmerView
+            visible={!isShowLoader}
+            height={ACTUAL_HEIGHT * 0.02}
+            width={ACTUAL_WIDTH * 0.27}
+            shimmerStyle={[globalStyles.alignSelfCenter]}
+          >
+            <Text
+              style={[
+                globalStyles.ttHovesDemiBold18,
+                {
+                  color: colors['lightTheme'].primaryTextBlack,
+                  letterSpacing: -0.18,
+                },
+              ]}
+            >
+              {`₹${product.price}`}
+            </Text>
+          </ShimmerView>
         </View>
-        <Text
-          style={[
-            globalStyles.ttHovesDemiBold18,
-            {
-              color: colors['lightTheme'].primaryTextBlack,
-              letterSpacing: -0.18,
-            },
-          ]}
-        >
-          {`Price: ₹${product.price}`}
-        </Text>
         <View style={globalStyles.gap12}>
           <Text
             style={[
@@ -141,30 +201,35 @@ export const ProductPreviewSection = () => {
           >
             DESCRIPTION
           </Text>
-          <Text
-            style={[
-              globalStyles.ttHovesRegular14,
-              {
-                color: colors['lightTheme'].primaryTextBlack,
-                letterSpacing: -0.14,
-              },
-            ]}
+          <ShimmerView
+            visible={!isShowLoader}
+            height={ACTUAL_HEIGHT * 0.02}
+            width={ACTUAL_WIDTH * 0.4}
+            shimmerStyle={[]}
           >
-            {product.description}
-          </Text>
+            <Text
+              style={[
+                globalStyles.ttHovesRegular14,
+                {
+                  color: colors['lightTheme'].primaryTextBlack,
+                  letterSpacing: -0.14,
+                },
+              ]}
+            >
+              {product.description}
+            </Text>
+          </ShimmerView>
         </View>
       </View>
       {/* other details */}
-      <OtherDetailPreviewSection />
-      <CfaPreviewSection />
+      <OtherDetailPreviewSection isShowLoader={isShowLoader} />
+      <CfaPreviewSection isShowLoader={isShowLoader} />
     </View>
   );
 };
 
 const defaultStyles = StyleSheet.create({
   pagination: {
-    position: 'absolute',
-    top: 190,
     flexDirection: 'row',
     justifyContent: 'center',
     width: '100%',

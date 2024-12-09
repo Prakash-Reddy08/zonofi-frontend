@@ -1,0 +1,192 @@
+import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
+import { userApi } from './api';
+import { SendOTPResponse, User, UserPermissionsResponse } from './model';
+import { RootState } from '../root';
+
+export const USERAUTH_FEATURE_KEY = 'userAuth';
+
+export interface UserAuthState {
+  userData: User;
+  isAuthenticated: boolean;
+  token?: string;
+  otp: string;
+  resendOtp: string;
+  userPermissions: string[];
+  otpPayloadValue: any;
+  selectedErpType: string;
+  preference: {
+    ipAddress: string | undefined;
+    port: string | undefined;
+    folderPath: string | undefined;
+    syncType: string | undefined;
+    frequency: number | undefined;
+    scheduler: {
+      type: string | undefined;
+      frequenncy: string | undefined;
+    };
+  };
+}
+
+export const initialUserAuthState: UserAuthState = {
+  userData: {
+    mobile: '',
+    firstName: '',
+    email: '',
+    lastName: '',
+    id: '',
+    role: '',
+    userType: '',
+    token: '',
+    isVerified: false,
+    refreshToken: '',
+    integrationToken: '',
+    workspaceId: '',
+  },
+  isAuthenticated: false,
+  otp: '',
+  resendOtp: '',
+  userPermissions: [],
+  otpPayloadValue: {}, // for accept invite cfa case
+  selectedErpType: '',
+  preference: {
+    ipAddress: undefined,
+    port: undefined,
+    folderPath: undefined,
+    syncType: 'Manual Sync',
+    frequency: 1,
+    scheduler: {
+      type: undefined,
+      frequenncy: undefined,
+    },
+  },
+};
+
+export const userSlice = createSlice({
+  name: USERAUTH_FEATURE_KEY,
+  initialState: initialUserAuthState,
+  reducers: {
+    updateToken(state, action: PayloadAction<string>) {
+      state.token = action.payload;
+    },
+    onAuthSuccess(state, action: PayloadAction<User>) {
+      state.userData = {
+        ...action.payload,
+        inviteUserType:
+          action.payload.inviteUserType ||
+          action.payload?.inviteDetails?.userType, // made a workaround for bug in returnsScreen, need to find rootcause
+      };
+      if (action.payload.temptoken) {
+        state.token = action.payload.temptoken;
+      } else {
+        state.token = action.payload.token;
+      }
+    },
+    logOut(state) {
+      state.isAuthenticated = initialUserAuthState.isAuthenticated;
+      state.otp = initialUserAuthState.otp;
+      state.token = initialUserAuthState.token;
+      state.userData = initialUserAuthState.userData;
+    },
+    onSendOTPSuccess(state, action: PayloadAction<SendOTPResponse>) {
+      if (action?.payload?.mobile || action?.payload?.email) {
+        state.otp = action?.payload?.mobile?.otp?.toString();
+        if (action.payload.temptoken) {
+          state.token = action.payload.temptoken;
+        }
+      } else {
+        state.otp = action?.payload?.otp?.toString();
+        if (action.payload.temptoken) {
+          state.token = action.payload.temptoken;
+        }
+      }
+    },
+    addToken(state, action: PayloadAction<string>) {
+      state.token = action?.payload;
+    },
+    updateOtp(state, action: PayloadAction<string>) {
+      state.otp = action.payload;
+    },
+    updateOtpValue(state, action: any) {
+      state.otpPayloadValue = action.payload;
+    },
+
+    updateUserPermissions(
+      state,
+      action: PayloadAction<UserPermissionsResponse[]>
+    ) {
+      state.userPermissions = action?.payload?.flatMap((item) =>
+        item?.permissions?.map((permission) => permission.slug)
+      );
+    },
+
+    updateSelectedErpType(state, action: PayloadAction<{ option: string }>) {
+      state.selectedErpType = action.payload.option;
+    },
+    updatePreferences(state, action: PayloadAction<any>) {
+      state.preference = action.payload;
+    },
+  },
+  extraReducers: (builder) => {
+    builder.addMatcher(
+      userApi.endpoints.sendOTP.matchFulfilled,
+      (state, action) => {
+        userSlice.caseReducers.onSendOTPSuccess(state, action);
+      }
+    );
+    builder.addMatcher(
+      userApi.endpoints.verifyOTP.matchFulfilled,
+      (state, action) => {
+        userSlice.caseReducers.onAuthSuccess(state, action);
+      }
+    );
+  },
+});
+
+export const userAuthReducer = userSlice.reducer;
+
+export const {
+  onAuthSuccess,
+  logOut,
+  updateToken,
+  addToken,
+  updateOtpValue,
+  updateUserPermissions,
+  updateOtp,
+  updateSelectedErpType,
+  updatePreferences,
+} = userSlice.actions;
+
+export const getUserAuthState = (rootState: RootState): UserAuthState =>
+  rootState[USERAUTH_FEATURE_KEY];
+
+export const getToken = createSelector(
+  getUserAuthState,
+  (state) => state?.token
+);
+
+export const getUserData = createSelector(
+  getUserAuthState,
+  (state) => state.userData
+);
+
+export const getOtp = createSelector(getUserAuthState, (state) => state.otp);
+
+export const getIsAuthenticated = createSelector(
+  getUserAuthState,
+  (state) => state.isAuthenticated
+);
+
+// export const getWorkspaceId = createSelector(
+//   getUserAuthState,
+//   (state) => state.userData.workspaceId
+// );
+
+export const getSelectedErpType = createSelector(
+  getUserAuthState,
+  (state) => state.selectedErpType
+);
+
+export const getSettingsPreference = createSelector(
+  getUserAuthState,
+  (state) => state.preference
+);

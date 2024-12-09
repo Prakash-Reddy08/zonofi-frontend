@@ -6,6 +6,8 @@ import { useFooter } from '../hooks/useFooter';
 import { ProductAddDrawer } from '@zonofi/commerce-products-stack';
 import { CustomerAddDrawer } from '@zonofi/commerce-customers-stack';
 import { CampaignActionType, EditLineData } from '@zonofi/seller-rtk-store';
+import { fileData } from '../hooks/useCreateCampaign';
+import _ from 'lodash';
 
 interface CampaignFooterProps {
   campaignData: CampaignDataProps;
@@ -14,6 +16,8 @@ interface CampaignFooterProps {
   onClickPublish: (publishedNow: boolean) => Promise<void>;
   onChange: (key: string, val: any) => void;
   actionType: CampaignActionType;
+  fileData: fileData;
+  error: string;
 }
 
 export const CampaignFooter: React.FC<CampaignFooterProps> = ({
@@ -23,6 +27,8 @@ export const CampaignFooter: React.FC<CampaignFooterProps> = ({
   onClickPublish,
   onChange,
   actionType,
+  fileData,
+  error,
 }) => {
   const {
     openAddProductDrawer,
@@ -30,7 +36,9 @@ export const CampaignFooter: React.FC<CampaignFooterProps> = ({
     setOpenCustomerDrawer,
     setOpenAddProductDrawer,
     getPrimaryButtonStatus,
-  } = useFooter({ currentStep, campaignData });
+    isSaveDisabled,
+  } = useFooter({ currentStep, campaignData, fileData, error, actionType });
+
   const getLeftContent = () => {
     switch (currentStep) {
       case 'Details':
@@ -121,8 +129,8 @@ export const CampaignFooter: React.FC<CampaignFooterProps> = ({
                 onChange('publishNow', false);
                 onClickPublish(false);
               },
-              disabled: false,
-              backgroundColor: '#32A7E8',
+              disabled: isSaveDisabled,
+              backgroundColor: isSaveDisabled ? '#999' : '#32A7E8',
               width: '62px',
               height: '44px',
             }}

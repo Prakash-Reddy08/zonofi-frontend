@@ -9,6 +9,7 @@ import {
   getSelectedPrincipalAccount,
   getUserData,
   getWorkspaceId,
+  updateChatActionDrawer,
   useAppSelector,
   useTrackEventMutation,
 } from '@zonofi/seller-rtk-store';
@@ -17,7 +18,6 @@ import uuid from 'react-native-uuid';
 import {
   ChatActionCreateInvoiceDrawer,
   ChatActionInvoicesDrawer,
-  ChatActionPricesDrawer,
   ChatActionProductDetails,
   ChatActionReviewInvoiceDrawer,
   ChatActionSchemesDrawer,
@@ -29,12 +29,13 @@ import {
   ChatDrawerForCreateCampaign,
   ChatActionSendPriceListDrawer,
   ChatActionMessageInfoDrawer,
+  ChatActionViewCampaignDrawer
 } from './drawers';
 import './chat-action-drawer.scss';
 import { ChatActionType, MessagePayload, MessageType } from '@zonofi/common';
 import { usePublishMessage } from '@zonofi/chats-common';
 import CreateDispatchNote from './drawers/create-dispatch-note/create-dispatch-note';
-import { DispatchNoteDetailDrawer } from '@zonofi/shared';
+import { DispatchNoteDetailDrawer } from '@zonofi/commerce-dispatch-stack';
 
 export const ChatActionDrawer: React.FC = () => {
   const pubnub = usePubNub();
@@ -51,6 +52,15 @@ export const ChatActionDrawer: React.FC = () => {
   const actionDrawer = useAppSelector(getChatActionDrawer);
   const [trackEventAPI] = useTrackEventMutation();
   const { type, suggestions, timetoken } = actionDrawer;
+
+  React.useEffect(() => {
+    dispatch(
+      updateChatActionDrawer({
+        open: false,
+        type: ChatActionType.DETAILS,
+      })
+    );
+  }, [channelId]);
 
   const onPublishMessage = async (
     type: MessageType,
@@ -143,8 +153,10 @@ export const ChatActionDrawer: React.FC = () => {
       return <ChatActionsLedgersDrawer publishMessage={onPublishMessage} />;
     case ChatActionType.SEND_CAMPAIGNS:
       return <ChatDrawerForCreateCampaign />;
+    case ChatActionType.VIEW_CAMPAIGN:
+      return <ChatActionViewCampaignDrawer isWindowComponent={true} />;
     // case ChatActionType.VIEW_ORDER:
-    //   return <ChatActionViewOrderDrawer />;
+    //   return <x />;
     // case ChatActionType.VIEW_INVOICE:
     //   return <ChatActionViewInvoiceDrawer />;
     case ChatActionType.PRODUCT_DETAILS:

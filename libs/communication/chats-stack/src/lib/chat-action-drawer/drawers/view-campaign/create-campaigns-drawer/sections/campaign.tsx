@@ -1,0 +1,50 @@
+import React from 'react';
+import { CampaignForm } from '../views/campaign-form';
+import { ProductsList } from '../views/products';
+import { CustomersList } from '../views/customers';
+import { CampaignDataProps } from '../CreateCampaignsDrawer';
+import { CampaignMobilePreview } from '../views/mobile-preview';
+import { fileData } from '../hooks/useCreateCampaign';
+
+interface CampaignProps {
+  currentStep: string;
+  campaignData: CampaignDataProps;
+  onChange: (key: string, val: any) => void;
+  fileUploaded: boolean;
+  setFileData: React.Dispatch<React.SetStateAction<fileData>>;
+  fileData: fileData;
+  openUploadModal: boolean;
+  uploadedFileDetails?: File;
+  fileSize: {
+    size: number;
+    unit: string;
+  };
+  error: string;
+  openFileSelector: () => void;
+  cancelUpload: () => void;
+}
+
+export const Campaign: React.FC<CampaignProps> = ({
+  currentStep,
+  campaignData,
+  onChange,
+  fileUploaded,
+  fileData,
+  uploadedFileDetails,
+  openUploadModal,
+  fileSize,
+  error,
+  openFileSelector,
+  cancelUpload,
+}) => {
+  return (
+    <div className="view-create-campaign-drawer-campaign-page">
+      {currentStep === 'Products' && (
+        <ProductsList campaignData={campaignData} onChange={onChange} />
+      )}
+      {currentStep === 'Customers' && (
+        <CustomersList campaignData={campaignData} onChange={onChange} />
+      )}
+    </div>
+  );
+};

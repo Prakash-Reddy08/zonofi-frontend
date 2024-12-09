@@ -32,6 +32,7 @@ interface Params {
   onUploadDoc: (response: DocumentPickerResponse[]) => void;
   onClose: () => void;
   galleryOptions?: Options;
+  cameraOptions?: Options;
 }
 
 export const useGetMediaActions = ({
@@ -39,13 +40,14 @@ export const useGetMediaActions = ({
   onUploadDoc,
   onClose,
   galleryOptions,
+  cameraOptions,
 }: Params) => {
   const onCameraOpen = () => {
     try {
-      ImagePicker.openCamera(defaultPickerProps as Options).then(
-        onUploadPic,
-        onClose
-      );
+      ImagePicker.openCamera({
+        ...defaultPickerProps,
+        ...cameraOptions,
+      } as Options).then(onUploadPic, onClose);
     } catch (error) {
       onClose();
     }

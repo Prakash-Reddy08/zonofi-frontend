@@ -1,5 +1,5 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { ReturnStackParamList } from './stack-param-list';
+import { ReturnStackParamList } from '@zonofi/zono-app';
 import React from 'react';
 import { ReturnDetailsScreen } from '../screens';
 import { Header, Strings, ZONOAPPROUTES } from '@zonofi/zono-app';

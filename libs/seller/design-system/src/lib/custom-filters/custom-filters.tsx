@@ -170,7 +170,7 @@ export const CustomFilters: React.FC<CustomFiltersProps> = ({
 
   useEffect(() => {
     setInitializer();
-  }, []);
+  }, [listInputItems]);
 
   const renderListItem = (
     option: CustomFilterOption,
@@ -180,7 +180,7 @@ export const CustomFilters: React.FC<CustomFiltersProps> = ({
     const isOptionIncludes = selectedListInputItems
       ?.find((x) => x?.key === key)
       ?.value?.find((y) => y?.id === option?.id)?.selected;
-
+    
     const updateFilter = () => {
       const newSelectedListInputItems = selectedListInputItems?.map((x) => {
         if (x?.key === key) {

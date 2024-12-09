@@ -85,6 +85,7 @@ export interface ProductFormDetails {
 
 export interface ProductUpload {
   id: number;
+  productImages: string[];
   productName: string;
   description: string;
   skuCode: string;
@@ -388,6 +389,17 @@ export interface ProductVariantList {
   erpUOM?: string;
   erpPriceUOM?: string;
   quantity: number;
+  assets?:
+    | {
+        fileName: string;
+        mimeType: string;
+        sequence: number;
+        type: string;
+        subType: string;
+        isArchived: number;
+        isNewAsset: number;
+      }[]
+    | any;
 }
 
 interface FacetListObj {
@@ -771,6 +783,7 @@ export interface PriceProductListItem {
   cfas?: Cfa[];
   sku?: string;
   oldPts?: number;
+  assets?: Asset[];
 }
 
 export type PriceListMobileState = {

@@ -13,7 +13,7 @@ import {
   dispatch,
   updateSearchKey,
 } from '@zonofi/seller-rtk-store';
-import { SellerActionStackNavProps } from '../../../navigation';
+import { SellerActionStackNavProps } from '@zonofi/zono-app';
 
 export const ListSearchScreen: React.FC<
   SellerActionStackNavProps<'ListSearchScreen'>

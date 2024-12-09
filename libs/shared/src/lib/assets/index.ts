@@ -85,6 +85,7 @@ import FormGreyIcon from './svgs/form-icon-grey.svg';
 import MobileGreyIcon from './svgs/mobile-icon-grey.svg';
 import WhatsAppIcon from './svgs/whatsapp-icon.svg';
 import CheckBoxZonoBlue from './svgs/checkboxZonoBlue.svg';
+import CheckBoxBlack from './svgs/checkboxBlack.svg';
 import PoweredByZonoLogo from './svgs/powered-by-zono.svg';
 import PoweredByZonoNavLogo from './svgs/powered-by-zono-nav.svg';
 import LedgerListIcon from './svgs/side-drawer-ledger-list-icon.svg';
@@ -209,7 +210,6 @@ import MinusIcon from './svgs/minus-icon.svg';
 import IconPlus from './svgs/plus-icon.svg';
 import ReturnIcon from './svgs/return.svg';
 import ZotokIcon from './svgs/brand-logos/zotok.svg';
-import WhatsAppBackground from './svgs/whatsapp-background.svg';
 import DownloadIcon from './svgs/icon-download.svg';
 import DocumentIcon from './svgs/document-icon.svg';
 import TrendingDown from './svgs/trending-down.svg';
@@ -286,9 +286,14 @@ import DownArrow from './svgs/down-arrow.svg';
 import ArrowUpNew from './svgs/arrow-up-new.svg';
 import RefreshIconCampaign from './svgs/refresh-icon-campaign.svg';
 import MiscTagForCustomer from './svgs/miscTagForCustomer.svg';
-
+import NeutralGrey from './svgs/Neutral-grey.svg';
+import Image from './svgs/image.svg';
+import Loader from './svgs/loader.svg';
+import CampaignDefaultImg from './svgs/campaign-default.svg';
+import Campaign from './pngs/campaign.png';
 export const SHARED_PNGS = {
   DefaultSize: DefaultSize,
+  CampaignIcon: Campaign
 };
 
 export const SHARED_SVGS = {
@@ -395,6 +400,7 @@ export const SHARED_SVGS = {
   CheckBoxGreenSVG,
   CheckBoxDefault,
   CheckBoxBlueSVG,
+  CheckBoxBlack,
   CheckSvg,
   EyeSvg,
   blackEyeSvg,
@@ -530,7 +536,6 @@ export const SHARED_SVGS = {
   CloseCross,
   ReturnIcon,
   ZotokIcon,
-  WhatsAppBackground,
   New: New,
   offer: offer,
   Special: Special,
@@ -573,4 +578,8 @@ export const SHARED_SVGS = {
   ArrowUpNew,
   RefreshIconCampaign,
   MiscTagForCustomer,
+  NeutralGrey,
+  Image,
+  Loader,
+  CampaignDefaultImg
 };

@@ -9,15 +9,13 @@ import {
   useAppSelector,
   useLazyGetAllStatesQuery,
 } from '@zonofi/seller-rtk-store';
-import {
-  FirmSection,
-  formatAddress,
-  InputKeyboardType,
-  pinCodeValidation,
-  Strings,
-  SVGS,
-} from '@zonofi/zono-app';
 import { camelCase, startCase } from 'lodash';
+import { formatAddress } from '../helpers';
+import { Strings } from '../constants';
+import { InputKeyboardType } from '../types';
+import { pincodeValidate } from '@zonofi/common';
+import { SVGS } from '../assets';
+import { FirmSection } from '../common';
 
 interface PhysicalAddress {
   address: string | null;
@@ -89,7 +87,7 @@ export const CustomerFirmAddressView: React.FC<
       address: formatAddress(getSellerCustomer?.physicalAddress) || 'N.A.',
       postcode: getSellerCustomer?.postalCode || 'N.A.',
       city: getSellerCustomer?.cityName || 'N.A.',
-      state: getSellerCustomer?.stateDetails.name || 'N.A.',
+      state: getSellerCustomer?.stateDetails?.name || 'N.A.',
       country: 'India',
       stateCode: getSellerCustomer?.stateDetails?.stateCode,
     };
@@ -144,7 +142,7 @@ export const CustomerFirmAddressView: React.FC<
       field: Strings.POST_CODE,
       maxLength: 6,
       keyboardType: InputKeyboardType.PHONE,
-      validationRules: [pinCodeValidation],
+      validationRules: [pincodeValidate],
     },
     {
       label: Strings.CITY,
@@ -190,7 +188,7 @@ export const CustomerFirmAddressView: React.FC<
       field: 'shippingPostcode',
       maxLength: 6,
       keyboardType: InputKeyboardType.PHONE,
-      validationRules: [pinCodeValidation],
+      validationRules: [pincodeValidate],
     },
     {
       label: Strings.CITY,

@@ -162,11 +162,13 @@ export const extractDataFromPO = (data: PoOrderDetailsResponse): OrderData => {
       lineTax,
       linePrice,
       adjustedPrice,
+      uploadedProductName,
     } = line || {};
     return {
       sequence: line?.sequence,
       skuCode: productVariant?.sku || '-',
-      title: productVariant?.translations?.[0]?.name || '',
+      title:
+        productVariant?.translations?.[0]?.name || uploadedProductName || '',
       moq: MOQ || productVariant?.MOQ || 1,
       price: Number(unitPrice),
       newPrice: Number(discountedUnitPrice),

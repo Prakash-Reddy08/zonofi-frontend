@@ -15,8 +15,8 @@ export enum CampaignActionType {
 export enum CampaignMessageStatus {
   IMPRESSIONS = 'IMPRESSIONS',
   SUCCESS = 'SUCCESS',
-  ORDERED = 'ORDERED',
-  ENGAGED = 'ENGAGED',
+  ORDERED = 'ordered',
+  ENGAGED = 'engaged',
   SETUP_ERROR = 'SETUP_ERROR',
   RATE_LIMIT_HIT = 'RATE_LIMIT_HIT',
   SYSTEM_ERROR = 'SYSTEM_ERROR',
@@ -92,14 +92,19 @@ export interface CampaignItem {
   updatedDate: string;
   code: string;
   name: string;
-  customers: customer[];
+  customers?: customer[];
   description: string;
-  channelId: number;
-  productVariants: getProductsDetailsResponse[];
-  productVariantAttribute: ProductVariantAttribute;
+  imagePreview: string;
+  channelId?: number;
+  productVariants?: getProductsDetailsResponse[];
+  productVariantAttribute?: ProductVariantAttribute;
   assets: campaginAsset[];
   metric: metric;
   status: PublishStatus;
+  customersCount: number;
+  productVariantsCount: number;
+  publishedDate: string;
+  type: string;
 }
 
 interface customer {
@@ -123,8 +128,10 @@ export interface CampaignListRequest {
   workspaceId: string;
   sellerWorkspaceId: string;
   body: {
-    status: string[];
-  },
+    status?: string[];
+    imagePreview?: string[];
+    type?: string[];
+  };
   params?: {
     pageNo?: number;
     pageSize?: number;
@@ -211,7 +218,11 @@ interface User {
 interface Product_ {
   name: string;
   price: number;
-  qty: number;
+  qty?: number;
+  sku?: string;
+  assetUrl?: string;
+  description?: string;
+  minOrderQty?: number;
 }
 
 interface Data {
@@ -272,25 +283,32 @@ export interface CampaignDetails {
   productCount: number;
   createdDate: string;
   publishedDate: string;
+  updatedDate: string;
   description: string;
   type: string;
   productView: string;
   source: string;
-  campaignFunnel: {
-    deliveredCount: FunnelCount;
-    sentCount: FunnelCount;
-    engagedCount: FunnelCount;
-    orderedCount: FunnelCount;
-    seenCount: FunnelCount;
-    MESSAGE_DELIVERED: FunnelCount;
-    MESSAGE_SENT: FunnelCount;
-    MESSAGE_SEEN: FunnelCount;
-    MESSAGE_ENGAGED: FunnelCount;
-  };
-  returnOnInvestments: {
-    campaignBudget: number;
-    totalReturn: number;
-  };
+  imagePreview: string;
+  productVariants: Product[];
+  campaignFunnel: CampaignFunnelDetails;
+  returnOnInvestments: ReturnOnInvestmentsDetails;
+}
+
+export interface CampaignFunnelDetails {
+  deliveredCount: FunnelCount;
+  sentCount: FunnelCount;
+  engagedCount: FunnelCount;
+  orderedCount: FunnelCount;
+  seenCount: FunnelCount;
+  MESSAGE_DELIVERED: FunnelCount;
+  MESSAGE_SENT: FunnelCount;
+  MESSAGE_SEEN: FunnelCount;
+  MESSAGE_ENGAGED: FunnelCount;
+}
+
+export interface ReturnOnInvestmentsDetails {
+  campaignBudget: number;
+  totalReturn: number;
 }
 
 interface MetricDataItem {
@@ -310,6 +328,7 @@ export interface CampaignDetailsRequest {
   campaignId: string;
   workspaceId: string;
   sellerWorkspaceId: string;
+  includeProducts?: boolean;
 }
 
 export interface CampaignCustomer {
@@ -331,7 +350,7 @@ export interface CampaignCustomersData {
   filter: {
     type: string;
     options: {
-      name: string;
+      name: CampaignMessageEnum;
       count: number;
     }[];
   }[];
@@ -571,14 +590,23 @@ export interface SendCampaignInterface {
 
 export interface CampaignFiltersResponse {
   status: PublishStatus[];
-  customers: {
-    customerId: number;
-    customerName: string;
-  }[];
+  imagePreview: string[];
+  type: string[];
 }
 export interface CampaignFiltersRequest {
   workspaceId: string;
   sellerWorkspaceId: string;
   pageNo: number;
   pageSize: number;
+}
+
+export interface PublishCampaignResponse {}
+export interface PublishCampaignRequest {
+  workspaceId: string;
+  sellerWorkspaceId: string;
+  body: {
+    campaignId: string;
+    sendAll?: boolean;
+    customerIds?: string[];
+  };
 }

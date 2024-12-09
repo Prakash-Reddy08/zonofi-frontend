@@ -173,7 +173,6 @@ export type ChatActionViewPaymentColumnKey =
   | 'totalPending';
 
 export type ChatActionViewProductsColumnKey =
-  | 'skuCode'
   | 'productTitle'
   | 'moq'
   | 'margin'
@@ -188,8 +187,11 @@ export type ChatActionCreateOrderKey =
 
 export type ChatActionViewCampaignColumnKey =
   | 'campaignName'
+  | 'type'
+  | 'view'
   | 'createdDate'
   | 'products'
+  | 'status'
   | 'action';
 
 export type CustomerReturnDetailsColumnKey =
@@ -513,6 +515,7 @@ export type BulkImportsColumnKey =
   | 'notProcessedRecords';
 
 export type BulkProductColumnKey =
+  | 'productImages'
   | 'productName'
   | 'description'
   | 'skuCode'

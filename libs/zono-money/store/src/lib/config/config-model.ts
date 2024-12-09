@@ -42,6 +42,7 @@ export interface Config {
   displayCreditLimitOnApproval?: boolean;
   orderSplitBy?: OrderSplitBy;
   catalogueView?: CatalogueView;
+  displayCataloguePrices?: string;
 }
 
 export interface ConfigDetailsRequest {

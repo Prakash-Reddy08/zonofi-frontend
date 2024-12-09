@@ -7,24 +7,40 @@ import { colors, globalStyles } from '../styles';
 const ShimmerView = createShimmerPlaceholder(LinearGradient);
 
 export const ThreadsListLoader: React.FC = () => {
-  return Array.from({ length: 10 }).map((_) => <ThreadItemLoader />);
+  return (
+    <View
+      style={[
+        globalStyles.flex1,
+        { backgroundColor: colors['lightTheme'].white },
+      ]}
+    >
+      {Array.from({ length: 10 }).map((_, index) => (
+        <ThreadItemLoader key={index} index={index} />
+      ))}
+    </View>
+  );
 };
 
-const ThreadItemLoader: React.FC = () => {
+const ThreadItemLoader: React.FC<{ index: number }> = ({ index }) => {
   return (
-    <View style={[styles.container, globalStyles.pH16]}>
-      <View
-        style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.gap12]}
-      >
-        <AvatarLoader />
-        <View style={[globalStyles.gap4]}>
-          <TextLoader />
-          <TextLoader />
-        </View>
-        <View style={[globalStyles.gap10, globalStyles.alignItemsCenter]}>
-          <CountLoader />
-          <DateLoader />
-        </View>
+    <View
+      style={[
+        styles.container,
+        globalStyles.flexRowAlCenterJcSpaceBetn,
+        globalStyles.borderBWith1,
+        {
+          borderBottomColor: colors['lightTheme'].chineseWhite,
+        },
+      ]}
+    >
+      <AvatarLoader />
+      <View style={[globalStyles.gap4]}>
+        <TextLoader />
+        <TextLoader />
+      </View>
+      <View style={[globalStyles.gap10, globalStyles.alignItemsCenter]}>
+        <CountLoader />
+        <DateLoader />
       </View>
     </View>
   );
@@ -67,10 +83,8 @@ const CountLoader: React.FC = () => (
 
 const styles = StyleSheet.create({
   container: {
-    ...globalStyles.flex1,
     ...globalStyles.pV16,
     ...globalStyles.pH16,
-    ...globalStyles.borderRd12,
     backgroundColor: colors['lightTheme'].white,
   },
 });

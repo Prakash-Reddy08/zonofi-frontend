@@ -27,6 +27,7 @@ interface InputTextAreaProps {
    * onChange function to be called on onchange of input
    */
   onChange: (e: React.ChangeEvent<HTMLTextAreaElement>) => void;
+  containerStyles?: React.CSSProperties;
 }
 
 const Textarea = styled(BaseTextareaAutosize)(
@@ -61,7 +62,7 @@ const Textarea = styled(BaseTextareaAutosize)(
 );
 
 export const ZoInputTextArea = (props: InputTextAreaProps) => {
-  const { onChange, inputTextAreaStyle, placeholder, maxRows, value, title } =
+  const { onChange, inputTextAreaStyle, placeholder, maxRows, value, title, containerStyles } =
     props;
   const { theme } = useContext(ThemeContext);
 
@@ -77,6 +78,7 @@ export const ZoInputTextArea = (props: InputTextAreaProps) => {
         display: 'flex',
         flexDirection: 'column',
         gap: '6px',
+        ...(containerStyles ? containerStyles : {})
       }}
     >
       {title && (

@@ -9,10 +9,8 @@ import {
   CustomPopUp,
   Tag,
   TableSkeleton,
-  TostMsg,
   CustomSvg,
   globalStyles,
-  ProductTitleWithImageCommon,
 } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import {
@@ -43,11 +41,11 @@ import {
   getActivePOOrderLines,
   openCartModal,
   getCartSummary,
+  updateSearchKey,
 } from '@zonofi/seller-rtk-store';
-import { ChatActionType, MessageType } from '@zonofi/common';
-
+import { ChatActionType } from '@zonofi/common';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import { getFormattedAmount, titleTruncate } from '@zonofi/common';
+import { getFormattedAmount } from '@zonofi/common';
 import _ from 'lodash';
 import {
   AppliedSmartFilterView,
@@ -55,6 +53,7 @@ import {
   EmptyView,
   OfferTooltip,
 } from '@zonofi/seller-design-system';
+import { ProductTitleWithImageCommon } from '@zonofi/commerce-common';
 
 interface ChatDrawerForCreateOrderProps {
   setSelectedIds: React.Dispatch<React.SetStateAction<number[]>>;
@@ -846,6 +845,7 @@ export const ChatDrawerCreateOrderProductListTab: React.FC<
                 cursor: cartSummary?.totalSKUCount > 0 ? 'pointer' : 'default',
               }}
               onClick={() => {
+                dispatch(updateSearchKey(''));
                 dispatch(
                   updateChatActionDrawer({
                     open: false,

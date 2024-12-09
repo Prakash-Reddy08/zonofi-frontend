@@ -30,6 +30,7 @@ import {
   ChannelDetailsDrawer,
 } from '@zonofi/comms-channels-stack';
 import _ from 'lodash';
+import { SelectedTabEnum } from '@zonofi/shared';
 
 export const ThreadsListScreen: React.FC = () => {
   const [detailsDrawerState, setDetailsDrawerState] = React.useState(false);
@@ -56,6 +57,7 @@ export const ThreadsListScreen: React.FC = () => {
       })
     );
   };
+
 
   const actionToastData = useAppSelector(getActionToastData);
 
@@ -159,6 +161,18 @@ const ThreadsRight: React.FC<{
       setDetailsDrawer(false);
     }
   }, [channelType]);
+
+  useEffect(() => {
+    dispatch(
+      updateChatActionDrawer({
+        open: true,
+        type: ChatActionType.DETAILS,
+        subType: SelectedTabEnum.ACTIVITIES,
+        entityId: currentChannel?.customerId,
+        tab: 0,
+      })
+    );
+  },[currentChannel])
 
   return (
     <React.Fragment>

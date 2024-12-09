@@ -45,7 +45,6 @@ export const ZoAICockpit: React.FC<ZoAICockpitProps> = ({
     setAppliedFiltersData,
   } = useZoAiCockpit({ selectedDate, compare });
 
- 
   return (
     <div className="zo-ai-cockpit-root">
       <div className="zo-ai-cockpit-header">
@@ -145,7 +144,8 @@ export const ZoAICockpit: React.FC<ZoAICockpitProps> = ({
               </div>
 
               <div className="kpi-summary-card-content">
-                {item && item?.kpi_name?.includes('Value') ? (
+                {(item && item?.kpi_name?.includes('Order Value')) ||
+                item?.kpi_name?.includes(' Sales per Salesperson') ? (
                   <SummaryCurrencyValue
                     value={item?.kpi_value}
                     popupLabel={item?.kpi_name}
@@ -204,7 +204,7 @@ export const ZoAICockpit: React.FC<ZoAICockpitProps> = ({
             </div>
           ))
         )}
-        {!isKpiLoading && (
+        {!isKpiLoading && kpiDetailsList.length < 8 && (
           <div className="kpi-summary-card align-center">
             <div
               className="add-kpi-button"

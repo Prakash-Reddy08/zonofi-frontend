@@ -18,6 +18,7 @@ interface TabBarItemProps {
 
 const RouteIcons: Record<string, string> = {
   [ZONOAPPROUTES.HOME_SCREEN]: SVGS.ZotokCircleDarkGrey,
+  [ZONOAPPROUTES.CUSTOMERS_SCREEN]: SVGS.Customers,
   [ZONOAPPROUTES.THREAD_SCREEN]: SVGS.Threads,
   [ZONOAPPROUTES.PRINCIPAL_SELECTION_SCREEN]: SVGS.Buy,
   [ZONOAPPROUTES.DAYBOOK_SCREEN]: SVGS.Daybook,
@@ -33,14 +34,15 @@ export const TabBarItem: React.FC<TabBarItemProps> = ({
   onPress,
 }) => {
   const loggedInUserType = useGetLoggedInUserType();
-  const isDistributor = loggedInUserType === InviteUserType.DISTRIBUTOR;
 
   const RoutesToRender: Record<string, boolean> = {
     [ZONOAPPROUTES.HOME_SCREEN]: true,
+    [ZONOAPPROUTES.CUSTOMERS_SCREEN]: loggedInUserType === 'sales',
     [ZONOAPPROUTES.THREAD_SCREEN]: true,
-    [ZONOAPPROUTES.PRINCIPAL_SELECTION_SCREEN]: isDistributor,
-    [ZONOAPPROUTES.DAYBOOK_SCREEN]: !isDistributor,
-    [ZONOAPPROUTES.OFFERS_SCREEN]: true,
+    [ZONOAPPROUTES.PRINCIPAL_SELECTION_SCREEN]:
+      loggedInUserType === 'distributor',
+    [ZONOAPPROUTES.DAYBOOK_SCREEN]: loggedInUserType !== 'distributor',
+    [ZONOAPPROUTES.OFFERS_SCREEN]: loggedInUserType !== 'sales',
   };
   if (!RoutesToRender[routeName]) return null;
   const SVG = RouteIcons[routeName] as any;

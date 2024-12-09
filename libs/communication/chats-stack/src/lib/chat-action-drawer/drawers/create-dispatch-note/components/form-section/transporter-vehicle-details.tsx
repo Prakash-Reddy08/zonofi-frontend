@@ -1,13 +1,8 @@
 import React, { useContext, useEffect, useState } from 'react';
-import {
-  InputText,
-  mobileNumberValidateWhileTyping,
-  vechileValidateWhileTyping,
-  SHARED_SVGS,
-  ThemeContext,
-} from '@zonofi/shared';
+import { InputText, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import { ZoSwitch } from '@zonofi/zo-components';
 import { DispatchNoteState } from '../../create-dispatch-note';
+import { mobileNumberValidate, vechileValidate } from '@zonofi/common';
 
 interface TransporterVehicleDetailsProps {
   dispatchNoteData: DispatchNoteState;
@@ -79,7 +74,7 @@ const TransporterVehicleDetails = (props: TransporterVehicleDetailsProps) => {
   };
 
   React.useEffect(() => {
-    const { success, error } = vechileValidateWhileTyping(
+    const { success, error } = vechileValidate(
       vechileNumber || dispatchNoteData.vehicleNumber
     );
     setTranspostVehicle({ status: success, msg: error || '' });
@@ -95,12 +90,7 @@ const TransporterVehicleDetails = (props: TransporterVehicleDetailsProps) => {
   }, [vechileNumber]);
 
   const onChangePhoneNumber = (value: string) => {
-    const { success } = mobileNumberValidateWhileTyping(
-      value || dispatchNoteData.driverPhoneNumber
-    );
-    if (success) {
-      onChange('driverPhoneNumber', value);
-    }
+    onChange('driverPhoneNumber', value);
   };
 
   useEffect(() => {

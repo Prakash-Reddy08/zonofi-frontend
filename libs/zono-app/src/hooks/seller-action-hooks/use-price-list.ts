@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { BackHandler } from 'react-native';
 import {
   PriceListMobileState,
   PriceProductListItem,
@@ -17,6 +16,7 @@ import {
   store,
   updateExpiryDate,
   updateNewPriceData,
+  updateProductId,
   updateShowLoader,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
@@ -70,8 +70,18 @@ export const usePriceList = (props: usePriceListProps) => {
     const priceListSearchDataCall = () => {
       if (priceListSearchData?.products?.length > 0) {
         const newProducts = priceListSearchData.products.map((product: any) => {
-          const { name, productVariantId, PTR, price, cfas, sku, productId } =
-            product?.productVariants?.[0] || {};
+          const {
+            name,
+            productVariantId,
+            PTR,
+            price,
+            cfas,
+            sku,
+            productId,
+            assets,
+          } = product?.productVariants?.[0] || {};
+          dispatch(updateProductId(productVariantId));
+
           return {
             productId,
             name,
@@ -81,6 +91,7 @@ export const usePriceList = (props: usePriceListProps) => {
             cfas: cfas || [],
             sku,
             oldPts: Number((price ?? 0) / 100),
+            assets,
           };
         });
         setPriceListData(newProducts);
@@ -94,23 +105,11 @@ export const usePriceList = (props: usePriceListProps) => {
   }, [priceListSearchData]);
 
   useEffect(() => {
-    const backHandler = BackHandler.addEventListener(
-      'hardwareBackPress',
-      onBackPress
-    );
-    return () => backHandler.remove();
+    return () => {
+      dispatch(removeNewPriceData());
+      dispatch(clearProductId());
+    };
   }, []);
-
-  // Callbacks
-  const onBackPress = () => {
-    dispatch(removeNewPriceData());
-    dispatch(clearProductId());
-    if (navigation.canGoBack()) {
-      navigation.goBack();
-      return true;
-    }
-    return false;
-  };
 
   const handleNewPriceChange = useCallback(
     (product: PriceProductListItem, newPtr: string) => {
@@ -221,8 +220,6 @@ export const usePriceList = (props: usePriceListProps) => {
   };
 
   const onBack = () => {
-    dispatch(removeNewPriceData());
-    dispatch(clearProductId());
     navigation.canGoBack() && navigation.goBack();
   };
 

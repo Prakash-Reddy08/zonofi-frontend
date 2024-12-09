@@ -14,14 +14,17 @@ import {
   useSendAction,
 } from '@zonofi/zono-app';
 import {
+  ErrorVariants,
   TrackEventType,
+  dispatch,
   getAllSelectedItems,
   getLoaderState,
+  showToast,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { Divider } from 'react-native-paper';
 import { isEmpty } from 'lodash';
-import { SellerActionStackNavProps } from '../../../navigation';
+import { SellerActionStackNavProps } from '@zonofi/zono-app';
 import { MessageType } from '@zonofi/common';
 
 interface RemoveButtonProps {
@@ -127,6 +130,7 @@ export const PreviewScreen: FC<SellerActionStackNavProps<'PreviewScreen'>> = ({
   route,
 }) => {
   const { data, channel, type, isHideAddToCartOrOrder } = route.params;
+  const { channelName, isLockedCustomer } = channel || {};
   const [selectedItems, setSelectedItems] = useState<any[]>(data || []);
   const loader = useAppSelector(getLoaderState);
   const allSelectedItems = useAppSelector(getAllSelectedItems);
@@ -159,6 +163,17 @@ export const PreviewScreen: FC<SellerActionStackNavProps<'PreviewScreen'>> = ({
     );
   };
 
+  const showLockedCustomerMsg = () => {
+    dispatch(
+      showToast({
+        canDisplay: true,
+        message: `${channelName ?? 'customer'} is Locked`,
+        responseStatus: 'Warning',
+        type: ErrorVariants.WARNING,
+      })
+    );
+  };
+
   const renderItem = ({ item }: { item: any }) => (
     <ItemComponent
       key={item.id}
@@ -182,10 +197,7 @@ export const PreviewScreen: FC<SellerActionStackNavProps<'PreviewScreen'>> = ({
       <TopHeader
         headerText={Strings.PREVIEW}
         onGoBack={navigation.canGoBack() && navigation.goBack}
-        subHeaderText={formatSubHeaderText(
-          type as string,
-          channel?.channelName || ''
-        )}
+        subHeaderText={formatSubHeaderText(type as string, channelName || '')}
         subHeaderTextWidth={ACTUAL_WIDTH * 0.8}
         truncateText={false}
       />
@@ -227,7 +239,7 @@ export const PreviewScreen: FC<SellerActionStackNavProps<'PreviewScreen'>> = ({
         ]}
       >
         <GradientButton
-          onPress={handleSentPress}
+          onPress={isLockedCustomer ? showLockedCustomerMsg : handleSentPress}
           text={`${Strings.SEND} ${selectedItems.length} ${
             itemTypeConfigs[type as string]?.singularLabel
           }${selectedItems.length > 1 ? 's' : ''}`}

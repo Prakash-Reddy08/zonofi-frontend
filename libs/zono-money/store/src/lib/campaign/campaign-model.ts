@@ -1,4 +1,4 @@
-import { ProductPromotion } from '../product';
+import { Product, ProductPromotion } from '../product';
 
 export interface CampaignsRequest {
   workspaceId: string;
@@ -21,7 +21,7 @@ export interface CampaignDetailsV2Request {
     campaignId: string;
     customerId?: string;
     sellerWorkspaceId: string;
-    includeProducts: boolean;
+    includeProducts?: boolean;
   };
 }
 
@@ -271,4 +271,55 @@ export interface CampaignDetailsV2Cfa {
   supplierName: string;
   isDefault: boolean;
   minOrderQty: number;
+}
+
+export interface CampaignProductsRequest {
+  campaignId: string;
+  sellerWorkspaceId: string;
+  customerId?: string;
+  workspaceId: string;
+  searchKey?: string;
+  divisionIds?: string[];
+  categoryCodes?: string[];
+  pageNo?: number;
+  pageSize?: number;
+  campaignType?: string;
+}
+
+export interface CampaignProductsResponse {
+  statusCode: number;
+  message: string;
+  data: CampaignProduct;
+}
+
+export interface CampaignProduct {
+  total: number;
+  startRecord: number;
+  endRecord: number;
+  products: Product[];
+  categoryCodes: {
+    categoryName: string;
+    categoryCode: string;
+    categoryId: string;
+  }[];
+  divisionSummary: {
+    divisionCode: string;
+    divisionId: string;
+    name: string;
+    headDivisionId: string;
+    headDivision: {
+      id: string;
+      code: string;
+      name: string;
+    };
+    isDefault: boolean;
+  }[];
+  cfaSummary: {
+    cfaCode: string;
+    cfaId: string;
+    supplierName: string;
+    isDefault: boolean;
+  }[];
+  status: string;
+  statusCode: number;
 }

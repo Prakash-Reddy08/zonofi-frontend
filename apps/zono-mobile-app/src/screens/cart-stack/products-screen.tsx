@@ -1,5 +1,5 @@
 import React, { useCallback } from 'react';
-import { QuickLinksStackNavProps } from '../../navigation';
+import { QuickLinksStackNavProps } from '@zonofi/zono-app';
 import { Animated as RNAnimated } from 'react-native';
 import {
   ProductsView,
@@ -48,7 +48,7 @@ export const ProductsScreen: React.FC<
         navigation={navigation}
         route={route}
         headerTransparentOnScroll={forceRender}
-        shimmerHeight={ACTUAL_HEIGHT * 0.2}
+        shimmerHeight={ACTUAL_HEIGHT * 0.15}
       />
     );
   };

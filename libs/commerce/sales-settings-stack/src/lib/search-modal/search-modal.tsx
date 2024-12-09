@@ -1,4 +1,5 @@
 import { SVGS } from '@zonofi/commerce-design-system';
+import { textInputValidate } from '@zonofi/common';
 import {
   getPrincipalWorkspaceDetails,
   useLazyGetCustomerSearchRecordsQuery,
@@ -6,18 +7,11 @@ import {
   useAppSelector,
   useLazyGetChannelMembersSentInviteQuery,
 } from '@zonofi/seller-rtk-store';
-import {
-  Button,
-  CheckListItem,
-  colors,
-  fontConfig,
-  textInputValidate,
-} from '@zonofi/shared';
+import { Button, CheckListItem, colors, fontConfig } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useState, useEffect } from 'react';
 import {
   Modal,
-  StyleSheet,
   TouchableOpacity,
   View,
   Image,

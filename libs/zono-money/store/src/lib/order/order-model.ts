@@ -701,6 +701,7 @@ export interface PoListOrderRequest {
     | string[];
   startDate?: string;
   endDate?: string;
+  importSource?: 'manual' | 'upload' | 'whatsapp';
 }
 
 export interface PoListOrderResponse {
@@ -736,6 +737,7 @@ export interface POFileDetailsByIdRequest {
     includePromotionData: boolean;
     sellerWorkspaceId: string;
     customerId: string;
+    campaignType?: string;
   };
 }
 

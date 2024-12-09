@@ -1,0 +1,240 @@
+import React, { useEffect, useState } from 'react';
+import './companies.scss';
+import { ZO_SVGS } from '../../assets/svg';
+import {
+  getSelectedErpType,
+  getSettingsPreference,
+  getUserData,
+  getWorkspaces,
+  useAppSelector,
+  useErpFileUploadMutation,
+} from '@zonofi/sync-store';
+import {
+  tallyVoucherRequestPayload,
+  tallyStockitemRequestPayload,
+  tallyCustomerRequestPayload,
+  tallyCompaniesRequestPayload,
+} from '@zonofi/sync-components';
+
+export const Companies: React.FC = () => {
+  const [ErpFileUpload] = useErpFileUploadMutation();
+  const [selectedCompanies, setSelectedCompanies] = useState<string[]>([]);
+  const [isSelectAll, setIsSelectAll] = useState(false);
+  const [companiesList, setCompaniesList] = useState<any[]>([]);
+  const [companyName, setCompanyName] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+  const userData = useAppSelector(getUserData);
+  const SellerworkspaceId = userData.workspaceId;
+  const erpSystemCode = useAppSelector(getSelectedErpType);
+  const workspace = useAppSelector(getWorkspaces);
+  const config = useAppSelector(getSettingsPreference);
+  const companyCode = workspace[0]?.code;
+
+  useEffect(() => {
+    if (config?.ipAddress && config?.port) {
+      setLoading(true);
+      // @ts-ignore
+      window.electron
+        .getCompanies({
+          hostname: `http://${config?.ipAddress}:${config?.port}`,
+          xmlReqData: tallyCompaniesRequestPayload,
+        })
+        .then((response) => {
+          // console.log('Raw API Response:', response);
+
+          const parser = new DOMParser();
+          const xmlDoc = parser.parseFromString(response, 'application/xml');
+
+          const company = xmlDoc.querySelector('COMPANY > NAME');
+          if (company) {
+            const companyNameFromXml = company.textContent;
+            setCompanyName(companyNameFromXml);
+            // console.log('Company Name:', companyNameFromXml);
+
+            const fetchedCompanies = [
+              { id: '1', name: companyNameFromXml, status: 'Connected' },
+            ];
+
+            // console.log('Fetched Companies:', fetchedCompanies);
+
+            setCompaniesList(fetchedCompanies);
+          }
+          setLoading(false);
+        })
+        .catch((error) => {
+          console.error('Error fetching companies:', error);
+          setLoading(false);
+        });
+      setLoading(false);
+    }
+  }, []);
+
+  const handleSelectAll = () => {
+    if (isSelectAll) {
+      setSelectedCompanies([]);
+    } else {
+      setSelectedCompanies(companiesList.map((company) => company.id));
+    }
+    setIsSelectAll(!isSelectAll);
+  };
+
+  const SyncData = async () => {
+    if (config?.ipAddress && config?.port) {
+      try {
+        const responses = await Promise.all([
+          // @ts-ignore
+          window.electron.getVouchers({
+            hostname: `http://${config?.ipAddress}:${config?.port}`,
+            xmlReqData: tallyVoucherRequestPayload,
+          }),
+          // @ts-ignore
+          window.electron.getCustomers({
+            hostname: `http://${config?.ipAddress}:${config?.port}`,
+            xmlReqData: tallyCustomerRequestPayload,
+          }),
+          // @ts-ignore
+          window.electron.getStockItems({
+            hostname: `http://${config?.ipAddress}:${config?.port}`,
+            xmlReqData: tallyStockitemRequestPayload,
+          }),
+        ]);
+
+        let combinedXmlData = `<ENVELOPE><BODY>`;
+
+        responses.forEach((response, index) => {
+          if (response) {
+            combinedXmlData += `<DATA_${index + 1}>${response}</DATA_${
+              index + 1
+            }>`;
+          } else {
+            combinedXmlData += `<DATA_${index + 1}>No data available</DATA_${
+              index + 1
+            }>`;
+          }
+        });
+
+        combinedXmlData += `</BODY></ENVELOPE>`;
+        const blob = new Blob([combinedXmlData], { type: 'application/xml' });
+        const formData = new FormData();
+        formData.append('files', blob);
+        ErpFileUpload({
+          params: {
+            syncType: 'Manual',
+            erpSystemCode,
+            companyCode,
+          },
+          workspaceId: SellerworkspaceId,
+          body: formData,
+        });
+      } catch (error) {
+        console.error('Error in API calls or combining XML data: ', error);
+        return null;
+      }
+    }
+  };
+
+  return (
+    <div className="companies">
+      {loading && (
+        <div className="sync-overlay">
+          <div className="sync-spinner"></div>
+          <p className="sync-message">Tally accounts are syncing...</p>
+        </div>
+      )}
+
+      {/* Content */}
+      <div className="masters_top_sec">
+        <div className="tally_logo">
+          <img src={ZO_SVGS.TallyLogo} alt="Tally Logo" />
+        </div>
+        <div className="tallyconnect_online">
+          <ul>
+            <li>
+              <a href="/">
+                <span className="connecticon">connect icon</span>Tally Connected
+              </a>
+              <span className="pipeline">|</span>
+            </li>
+            <li>
+              <a href="/">
+                <span className="onlineicon">
+                  <img src={ZO_SVGS.Vector} alt="Online Icon" />
+                </span>
+                Online
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      {/* Header Section */}
+      <div className="companies-head">
+        <div className="head_left">
+          <h2>{selectedCompanies.length} Companies Selected</h2>
+          <p>
+            The following accounts are fetched from Tally. You can sync them to
+            keep updated.
+          </p>
+        </div>
+        <div className="head_right">
+          <ul>
+            <li className="selectall">
+              <input
+                type="checkbox"
+                id="selectAll"
+                className="custom-checkbox"
+                checked={isSelectAll}
+                onChange={handleSelectAll}
+              />
+              <label htmlFor="selectAll" style={{ cursor: 'pointer' }}>
+                Select All
+              </label>
+            </li>
+            <li className="syncnow">
+              <button onClick={SyncData}>Sync Now</button>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      {/* Companies List */}
+      <div className="companies_list">
+        <ul>
+          {companiesList.length > 0 ? (
+            companiesList.map((company) => (
+              <li
+                key={company.id}
+                className={`company-item ${
+                  company.status === 'Connected' ? 'connected' : 'disconnected'
+                }`}
+              >
+                <div className="item_left_sec">
+                  <div className="name">
+                    <input
+                      type="checkbox"
+                      id={company.id}
+                      className="custom-checkbox"
+                      checked={selectedCompanies.includes(company.id)}
+                    />
+                    <label htmlFor={company.id} className="custom-label">
+                      <span>{company.id}</span>
+                    </label>
+                  </div>
+                  <div className="title">
+                    <h2>{companyName || 'No Company Name Available'}</h2>
+                  </div>
+                </div>
+                <div className="status_sec">
+                  <span className="statusicon">.</span>
+                  {company.status}
+                </div>
+              </li>
+            ))
+          ) : (
+            <li>No companies found</li>
+          )}
+        </ul>
+      </div>
+    </div>
+  );
+};

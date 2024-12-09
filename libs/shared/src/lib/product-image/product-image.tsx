@@ -1,7 +1,7 @@
 import React from 'react';
 import './product-image.scss';
 import { SHARED_SVGS } from '../assets';
-import { useState, useEffect } from 'react';
+import { useState, useLayoutEffect } from 'react';
 
 interface ProductImageProps {
   productImage: string;
@@ -11,8 +11,12 @@ export const ProductImage: React.FC<ProductImageProps> = ({ productImage }) => {
   const [imageSrc, setImageSrc] = useState(SHARED_SVGS.DefaultProduct);
   const [isLoading, setIsLoading] = useState(true);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     setIsLoading(true);
+    if (productImage === '') {
+      setIsLoading(false);
+      return;
+    }
     if (productImage) {
       getModifiedImageUrl(productImage)
         .then(setImageSrc)

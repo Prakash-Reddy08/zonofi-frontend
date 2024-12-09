@@ -1,0 +1,63 @@
+import ArrowDown from './arrow_down.svg';
+import BackArrow from './custom_setup_backarrow.svg';
+import ChangeSaveIcon from './change_save_icon.svg';
+import CompanySidebar from './company_sidebar.svg';
+import CustomersSidebar from './Customers_sidebar.svg';
+import CustomSetupBackarrow from './custom_setup_backarrow.svg';
+import ErrorProductFailed from './error_product_failed.svg';
+import Error from './Error.svg';
+import ExternalLink from './External_Link.svg';
+import InfoError from './Info_error.svg';
+import InvoiceSidebar from './invoice_sidebar.svg';
+import LogoutIcon from './logout_icon.svg';
+import MastersIcon from './masters_icon.svg';
+import MyCompanyIcon from './myCompany_icon.svg';
+import NoCustomersIcon from './NoCustomers_icon.svg';
+import NoProductIcon from './NoProduct_icon.svg';
+import ProductSidebar from './Product_sidebar.svg';
+import RadioandCheckbox from './RadioandCheckbox.svg';
+import RadioandCheckbox1 from './RadioandCheckbox1.svg';
+import RadioandCheckboxSelect from './RadioandCheckbox_select.svg';
+import SaveIcon from './save_icon.svg';
+import SettingsIcon from './Settings_icon.svg';
+import Synchronize from './synchronize.svg';
+import SynchronizeBtn from './synchronize_btn.svg';
+import SynchronizeLoader from './synchronize_loader.svg';
+import TallyLogo from './Tally_logo.svg';
+import TickDoneCheck from './tick_done_check.svg';
+import TickDoneCheck1 from './tick_done_check1.svg';
+import Vector from './Vector.svg';
+import ZotokLogo from './Zotok_logo.svg';
+
+export const ZO_SVGS = {
+  ArrowDown: ArrowDown,
+  BackArrow: BackArrow,
+  ChangeSaveIcon: ChangeSaveIcon,
+  CompanySidebar: CompanySidebar,
+  CustomersSidebar: CustomersSidebar,
+  CustomSetupBackarrow: CustomSetupBackarrow,
+  ErrorProductFailed: ErrorProductFailed,
+  Error: Error,
+  ExternalLink: ExternalLink,
+  InfoError: InfoError,
+  InvoiceSidebar: InvoiceSidebar,
+  LogoutIcon: LogoutIcon,
+  MastersIcon: MastersIcon,
+  MyCompanyIcon: MyCompanyIcon,
+  NoCustomersIcon: NoCustomersIcon,
+  NoProductIcon: NoProductIcon,
+  ProductSidebar: ProductSidebar,
+  RadioandCheckbox: RadioandCheckbox,
+  RadioandCheckbox1: RadioandCheckbox1,
+  RadioandCheckboxSelect: RadioandCheckboxSelect,
+  SaveIcon: SaveIcon,
+  SettingsIcon: SettingsIcon,
+  Synchronize: Synchronize,
+  SynchronizeBtn: SynchronizeBtn,
+  SynchronizeLoader: SynchronizeLoader,
+  TallyLogo: TallyLogo,
+  TickDoneCheck: TickDoneCheck,
+  TickDoneCheck1: TickDoneCheck1,
+  Vector: Vector,
+  ZotokLogo: ZotokLogo,
+};

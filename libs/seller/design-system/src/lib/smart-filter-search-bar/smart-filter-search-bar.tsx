@@ -7,7 +7,8 @@ import {
   ViewStyle,
 } from 'react-native';
 import Icon from 'react-native-easy-icon';
-import { ThemeContext, colors, textInputValidate } from '@zonofi/shared';
+import { ThemeContext, colors } from '@zonofi/shared';
+import { textInputValidate } from '@zonofi/common';
 
 interface SearchBarProps {
   placeholder: string;

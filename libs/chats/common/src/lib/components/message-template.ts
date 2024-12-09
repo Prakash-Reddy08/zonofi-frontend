@@ -15,7 +15,7 @@ const mapComponentsToParams = (template: Template): MappedTemplate => {
   const { components = [], params = [] } = template;
   return components.map(({ type, text, format }) => {
     const { parameters = [] } =
-      params.find((x) => x.type === type.toLowerCase()) || {};
+      params.find((x) => x.type.toLowerCase() === type.toLowerCase()) || {};
     return { type, text, format, parameters };
   });
 };
@@ -31,40 +31,40 @@ export const useRenderComponent = (
     const currentTemplate = templateValues?.[1];
     const data = mapComponentsToParams(currentTemplate);
 
-    const ui: ReactNode[] = data.map(
-      ({ type, text = '', parameters }, index) => {
-        const textParameters = parameters
-          .map(({ text }) => text)
-          .filter((x) => !isUndefined(x));
-        const imageParameters: FileParams[] = parameters
-          .map(({ image }) => image)
-          .filter((x) => !isUndefined(x));
-        const documentParameters: FileParams[] = parameters
-          .map(({ document }) => document)
-          .filter((x) => !isUndefined(x));
+    const ui: ReactNode[] = data.map(({ type, text = '', parameters }) => {
+      const textParameters = parameters
+        .map(({ text }) => text)
+        .filter((x) => !isUndefined(x));
+      const imageParameters: FileParams[] = parameters
+        .map(({ image }) => image)
+        .filter((x) => !isUndefined(x))
+        .filter(({ link }) => !isUndefined(link));
+      const documentParameters: FileParams[] = parameters
+        .map(({ document }) => document)
+        .filter((x) => !isUndefined(x))
+        .filter(({ link }) => !isUndefined(link));
 
-        let templateType: TemplateComponentsType = 'body';
+      let templateType: TemplateComponentsType = 'body';
 
-        switch (type) {
-          case 'HEADER':
-            if (imageParameters.length > 0) templateType = 'image';
-            else if (documentParameters.length > 0) templateType = 'document';
-            else templateType = 'header';
-            break;
-          case 'BODY':
-            templateType = 'body';
-            break;
-          default:
-            break;
-        }
-
-        const result = replacePlaceholders(text, textParameters);
-        return templateUI[templateType](templateName, result, [
-          ...imageParameters,
-          ...documentParameters,
-        ]);
+      switch (type) {
+        case 'HEADER':
+          if (imageParameters.length > 0) templateType = 'image';
+          else if (documentParameters.length > 0) templateType = 'document';
+          else if (textParameters.length > 0) templateType = 'header';
+          break;
+        case 'BODY':
+          templateType = 'body';
+          break;
+        default:
+          break;
       }
-    );
+
+      const result = replacePlaceholders(text, textParameters);
+      return templateUI[templateType](templateName, result, [
+        ...imageParameters,
+        ...documentParameters,
+      ]);
+    });
     return ui;
   }, [template, templateUI]);
 

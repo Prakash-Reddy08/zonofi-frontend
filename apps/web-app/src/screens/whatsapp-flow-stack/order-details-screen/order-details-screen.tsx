@@ -6,6 +6,7 @@ import {
   ProductVariant,
   getCustomerInvite,
   useAddItemToActiveOrderMutation,
+  useCheckoutOrdersMutation,
   useEditOrderMutation,
   useGetOrderDetailsMutation,
   useGetProductsMutation,
@@ -28,6 +29,7 @@ import OrderDetailsScreenLayout from './order-details-screen-layout';
 import OrderEditScreenLayout from './order-edit-screen-layout';
 import { LoadingSpinner } from '@zonofi/zono-money-design-system';
 import { OrderDetailsEmptyCart } from './order-details-empty-cart';
+import './order-details-screen.scss';
 
 export const OrderDetailsScreen: React.FC = () => {
   const navigate = useNavigate();
@@ -35,11 +37,10 @@ export const OrderDetailsScreen: React.FC = () => {
   const [searchParams] = useSearchParams();
 
   const fromScreen = searchParams?.get('from');
+  const campaignType = searchParams?.get('campaignType');
   const { orderId } = params;
   const inviteDetails = useAppSelector(getCustomerInvite);
   const { seller, inviteId } = inviteDetails;
-
-  const [productsList, setProductsList] = useState<ProductVariant[]>([]);
 
   const [data, setData] = useState<any>();
 
@@ -50,7 +51,7 @@ export const OrderDetailsScreen: React.FC = () => {
   const [fetchPoFileAfterEdit, fetchPoFileAfterEditResponse] =
     useGetTrackPODetailsMutation();
   const [notifyToBuyer, notifyToBuyerResponse] = useNotifyToBuyerMutation();
-  const [fetchProducts, productResponse] = useGetProductsMutation();
+
   const [getPoDetailsWithIdAPI, getPoDetailsWithIdAPIResponse] =
     useLazyPoFileDetailsByIdQuery();
   const [
@@ -60,8 +61,8 @@ export const OrderDetailsScreen: React.FC = () => {
   const [addToCartAPI, addToCartAPIResponse] =
     useAddItemToActiveOrderMutation();
   const [getConfigAPI, getConfigAPIResponse] = useLazyGetConfigDetailsQuery();
-
-  const [searchKey, setSearchKey] = useState('');
+  const [checkout, checkoutResponse] = useCheckoutOrdersMutation();
+  const [editOrder, editOrderResponse] = useEditOrderMutation();
   const [selectedOrderLineId, setSelectedOrderLineId] = useState('');
 
   const [moqError, setMoqError] = useState({
@@ -71,15 +72,27 @@ export const OrderDetailsScreen: React.FC = () => {
 
   const isPoFile = isNaN(Number(orderId));
 
-  const getProducts = () => {
-    fetchProducts({
+  const onValueChange = (productVariantId, value) => {
+    const selectedLine = data?.lines.find(
+      (item) => item?.productVariantId === productVariantId
+    );
+
+    editOrder({
       workspaceId: seller?.workspaceId,
-      params: { customerId: inviteId, pageSize: 40, pageNo: 1 },
-      body: { searchKey: searchKey },
+      body: {
+        customerId: inviteId,
+        lines: [
+          {
+            quantity: value,
+            productVariantId: productVariantId,
+            operator: 'add',
+          },
+        ],
+        orderId: selectedLine?.orderId?.toString(),
+      },
     });
   };
 
-  const [editOrder, editOrderResponse] = useEditOrderMutation();
   const onIncrement = (productVariantId) => {
     const selectedLine = data?.lines.find(
       (item) => item?.productVariantId === productVariantId
@@ -162,6 +175,7 @@ export const OrderDetailsScreen: React.FC = () => {
       addToCartAPI({
         sellerWorkspaceId: seller?.workspaceId,
         customerId: inviteId,
+        poFileId: orderId,
         lines: [
           {
             productVariantId: productVariantId,
@@ -228,19 +242,22 @@ export const OrderDetailsScreen: React.FC = () => {
     return false;
   }, [getConfigAPIResponse]);
 
-  const addMoreProducts = useMemo(() => {
-    if (
-      fromScreen &&
-      (fromScreen === 'campaign' || fromScreen === 'price-list')
-    ) {
-      return false;
+  const showPrice = useMemo(() => {
+    if (getConfigAPIResponse?.isSuccess && getConfigAPIResponse?.data) {
+      if (
+        getConfigAPIResponse?.data?.config?.displayCataloguePrices &&
+        getConfigAPIResponse?.data?.config?.displayCataloguePrices !== 'false'
+      ) {
+        return true;
+      }
     }
-    return true;
-  }, [fromScreen]);
+    return false;
+  }, [getConfigAPIResponse]);
 
   const getOrder = async () => {
     if (isPoFile) {
-      if (fromScreen) {
+      if (fromScreen && fromScreen !== 'campaign') {
+        // API used for manual orders
         getPoDetailsWithIdAPI({
           poFileId: orderId,
           workspaceId: seller?.workspaceId,
@@ -248,6 +265,8 @@ export const OrderDetailsScreen: React.FC = () => {
             customerId: inviteId,
             includePromotionData: true,
             sellerWorkspaceId: seller?.workspaceId,
+            // This is useless as we are always creating WApp order for Campaign
+            // campaignType: campaignType,
           },
         });
       } else {
@@ -282,7 +301,8 @@ export const OrderDetailsScreen: React.FC = () => {
 
   const getOrderAfterEdit = async () => {
     if (isPoFile) {
-      if (fromScreen) {
+      if (fromScreen && fromScreen !== 'campaign') {
+        // API used for manual orders
         getPoDetailsWithIdAPIAfterEdit({
           poFileId: orderId,
           workspaceId: seller?.workspaceId,
@@ -290,6 +310,8 @@ export const OrderDetailsScreen: React.FC = () => {
             customerId: inviteId,
             includePromotionData: true,
             sellerWorkspaceId: seller?.workspaceId,
+            // This is useless as we are always creating WApp order for Campaign
+            // campaignType: campaignType,
           },
         });
       } else {
@@ -323,36 +345,34 @@ export const OrderDetailsScreen: React.FC = () => {
   };
 
   const onConfirm = () => {
-    if (data?.poFileId)
+    if (data?.poFileId && data?.importSource === 'manual') {
+      checkout({
+        sellerWorkspaceId: seller?.workspaceId,
+        customerId: inviteId,
+        poFileIds: [data?.poFileId],
+      });
+    } else {
       notifyToBuyer({
         sellerWorkspaceId: seller?.workspaceId,
         poFileId: data?.poFileId,
         customerId: inviteId,
       });
+    }
   };
 
   useEffect(() => {
     getOrder();
-    if (addMoreProducts) {
-      getProducts();
-    }
   }, [orderId]);
 
   useEffect(() => {
     if (addToCartAPIResponse?.isSuccess) {
       getOrderAfterEdit();
-      if (addMoreProducts) {
-        getProducts();
-      }
     }
   }, [addToCartAPIResponse]);
 
   useEffect(() => {
     if (editOrderResponse?.isSuccess) {
       getOrderAfterEdit();
-      if (addMoreProducts) {
-        getProducts();
-      }
     } else if (editOrderResponse?.isError) {
       if (
         (editOrderResponse?.error as any)?.data?.message?.message ===
@@ -434,34 +454,17 @@ export const OrderDetailsScreen: React.FC = () => {
   useEffect(() => {
     if (notifyToBuyerResponse?.isSuccess) {
       let skuCount = data?.lines?.length;
-      navigate(`${WEBROUTES.ORDER_SUCCESSFULL}?skuCount=${skuCount}`);
-    }
-  }, [notifyToBuyerResponse]);
-
-  const onSearchHandler = (value: string) => {
-    setSearchKey(value);
-    // if (value === '') setProductsList([]);
-    // else {
-    fetchProducts({
-      workspaceId: seller?.workspaceId,
-      params: { pageNo: 1, pageSize: 40, customerId: inviteId },
-      body: { searchKey: value },
-    });
-    // }
-  };
-
-  useEffect(() => {
-    if (productResponse?.isSuccess) {
-      const data = productResponse?.data?.products?.map(
-        (x) => x.productVariants?.[0]
+      navigate(
+        `${WEBROUTES.ORDER_SUCCESSFULL}?skuCount=${skuCount}&successType=requirement`
       );
-      setProductsList(data);
     }
-  }, [productResponse]);
-
-  useEffect(() => {
-    onSearchHandler(searchKey);
-  }, [searchKey]);
+    if (checkoutResponse?.isSuccess) {
+      let skuCount = data?.lines?.length;
+      navigate(
+        `${WEBROUTES.ORDER_SUCCESSFULL}?skuCount=${skuCount}&successType=order`
+      );
+    }
+  }, [notifyToBuyerResponse, checkoutResponse]);
 
   useEffect(() => {
     if (
@@ -525,6 +528,52 @@ export const OrderDetailsScreen: React.FC = () => {
     });
   }, []);
 
+  // useEffect(() => {
+  //   if (editOrderResponse?.isLoading) {
+  //     const pvid =
+  //       editOrderResponse?.originalArgs?.body?.lines?.[0]?.productVariantId;
+  //     if (pvid) {
+  //       setProductsList((prevState) => {
+  //         return prevState?.map((i) => {
+  //           if (i?.productVariantId === pvid) {
+  //             return {
+  //               ...i,
+  //               updatingQty: true,
+  //             };
+  //           }
+  //           return i;
+  //         });
+  //       });
+  //     }
+  //   } else {
+  //     setProductsList((prevState) => {
+  //       return prevState?.map((i) => {
+  //         return {
+  //           ...i,
+  //           updatingQty: false,
+  //         };
+  //       });
+  //     });
+  //   }
+  // }, [editOrderResponse]);
+
+  useEffect(() => {
+    return () => {
+      console.log('unmounting order details screen');
+    };
+  }, []);
+
+  const showOrderEditScreen = useMemo(() => {
+    if (data?.status === OrderStatusEnum.ADDING_ITEMS) {
+      return true;
+    }
+    return (
+      (data?.status === OrderStatusEnum.ORDER_CREATED ||
+        data?.status?.toLowerCase()?.includes('submitted')) &&
+      !['C', 'Customer'].includes(data?.userType)
+    );
+  }, [data]);
+
   if (
     fetchOrderResponse?.isLoading ||
     fetchPoFileResponse?.isLoading ||
@@ -556,17 +605,12 @@ export const OrderDetailsScreen: React.FC = () => {
     return <OrderDetailsEmptyCart />;
   }
 
-  return data?.status === OrderStatusEnum.ADDING_ITEMS ||
-    data?.status === OrderStatusEnum.ORDER_CREATED ? (
+  return showOrderEditScreen ? (
     <>
       <OrderEditScreenLayout
-        productsData={{
-          products: productsList,
-          searchKey: searchKey,
-          setSearchKey: setSearchKey,
-        }}
         onIncrement={onIncrement}
         onDecrement={onDecrement}
+        onValueChange={onValueChange}
         orderData={data}
         onConfirm={onConfirm}
         onDelete={onDelete}
@@ -574,8 +618,11 @@ export const OrderDetailsScreen: React.FC = () => {
         handleReplaceProductFromSearch={handleReplaceProductFromSearch}
         setSelectedOrderLineId={setSelectedOrderLineId}
         onChangeQuantity={onChangeQuantity}
-        isEditing={editOrderResponse?.isLoading}
+        isEditing={
+          editOrderResponse?.isLoading || addToCartAPIResponse?.isLoading
+        }
         showProductImage={showImage}
+        showPrice={showPrice}
       />
       {/* <ToastComponent onDismiss={onDismiss} /> */}
     </>

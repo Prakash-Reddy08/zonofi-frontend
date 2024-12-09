@@ -9,15 +9,16 @@ import {
   Theme,
   ThemeContext,
   colors,
-  emailValidate,
-  mobileNumberValidate,
-  validateGSTNumber,
-  valueRequired,
 } from '@zonofi/shared';
 import React, { useContext, useRef } from 'react';
 import { ClipBoardLine } from '@zonofi/super-admin-components';
 import Popup from 'reactjs-popup';
-import { getConfigValue } from '@zonofi/common';
+import {
+  emailValidate,
+  getConfigValue,
+  mobileNumberValidate,
+  valueRequired,
+} from '@zonofi/common';
 
 interface CreateUser {
   fullName: string;
