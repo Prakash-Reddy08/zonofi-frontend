@@ -198,7 +198,7 @@ export const useUpdateAddProductInfo = () => {
 
   React.useEffect(() => {
     if (
-      // check product details flow not preset
+      // check product details flow not present
       !params?.id &&
       // check add product for current cutomer (price list) flow
       params?.isForCurrentCustomer &&
