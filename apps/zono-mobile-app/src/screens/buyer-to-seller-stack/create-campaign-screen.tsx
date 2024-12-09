@@ -140,7 +140,7 @@ export const CreateCampaignScreen: React.FC<
     navigation.navigate(ZONOAPPROUTES.BUYER_TO_SELLER_STACK, {
       screen: ZONOAPPROUTES.SELECT_PRODUCT_SCREEN,
       params: {
-        isFirstTime: true,
+        doReload: true,
       },
     });
   };

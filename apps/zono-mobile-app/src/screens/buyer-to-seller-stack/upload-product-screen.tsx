@@ -122,7 +122,7 @@ export const UploadProductScreen: React.FC<
   useEffect(() => {
     if (bulkProductsResponse.isSuccess && bulkProductsResponse.data) {
       navigation.navigate(ZONOAPPROUTES.SELECT_PRODUCT_SCREEN, {
-        isFirstTime: false,
+        doReload: true,
       });
     }
     if (bulkProductsResponse.isError) {

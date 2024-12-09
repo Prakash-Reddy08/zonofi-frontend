@@ -101,7 +101,7 @@ export const useBulkProductData = () => {
               packSize: product.packSize,
             },
           ],
-          divisionCFACodes: divisionCFACodes,
+          divisionCFACodes: [],
         };
       });
     },
