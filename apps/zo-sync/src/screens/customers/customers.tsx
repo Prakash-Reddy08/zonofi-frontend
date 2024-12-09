@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import './customers.scss';
 import { ZO_SVGS } from '../../assets/svg';
+import { ZO_SYNC_PNGS } from '../../assets/png';
 import {
   getSelectedErpType,
   getUserData,
@@ -99,6 +100,7 @@ export const Customers = () => {
 
   return (
     <div className="masters">
+      {ErpSystemCode === 'TALLY' ? (
       <div className="masters_top_sec">
         <div className="tally_logo">
           <img src={ZO_SVGS.TallyLogo} alt="Tally Logo" />
@@ -122,6 +124,26 @@ export const Customers = () => {
           </ul>
         </div>
       </div>
+      ) :(
+        <div className="masters_top_sec">
+        <div className="custom_logo">
+          <img src={ZO_SYNC_PNGS.FolderLogo} alt="Custom Logo" />
+          <span>Custom Setup</span>
+        </div>
+        <div className="tallyconnect_online">
+          <ul>
+            <li>
+              <a href="/">
+                <span className="onlineicon">
+                  <img src={ZO_SVGS.Vector} alt="Online Icon" />
+                </span>
+                Online
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+      )}
 
       <div className="customer_list_sec">
         <div className="heading">
