@@ -20,7 +20,7 @@ export const CreateRoutesChannel: React.FC<ICreateRoutesChannelProps> = ({
     <DrawerWrapper
       open={createDrawerOpen}
       onClose={onCloseActionDrawer}
-      width={'62%'}
+      width={'70%'}
     >
       <div className="create-route-channel-drawer">
         <div className="create-route-channel-drawer-header">

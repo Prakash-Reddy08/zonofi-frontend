@@ -30,7 +30,7 @@ export const ChannelsListLeftContainer = (
   const [createChannelModalOpen, setCreateChannelModalOpen] =
     React.useState(false);
   const [createRoutesChannelDrawerOpen, setCreateRoutesChannelDrawerOpen] =
-    React.useState(false);
+    React.useState(true);
   const isUserPermittedToCreateChannel = useGetIsUserPermitted([
     'channel_write',
   ]);
