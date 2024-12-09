@@ -173,13 +173,6 @@ export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
                 goBack={goBack}  
                 isBackShow={isBackShow}
               />
-              {/* <div
-                style={{
-                  ...globalStyles.flexColumn,
-                  overflowY: 'scroll',
-                  overflowX: 'hidden',
-                }}
-              > */}
                <div className="scrollable-container">
                 <ThreadListItem
                   userType={
