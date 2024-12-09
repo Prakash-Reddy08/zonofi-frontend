@@ -88,16 +88,16 @@ export const CheckInModalView: React.FC<CheckInModalViewProps> = ({
       pagerViewRef?.current?.setPage(1);
       dispatch(
         updateTodayVisitedCustomerIds({
-          append: true,
           payload: [checkinCustomer?.id],
         })
       );
     } else if (response?.isError) {
-      // @ts-ignore
-      if (response.error?.data?.subCode === Strings.DUPLICATE_CHECKIN) {
+      if (
+        // @ts-ignore
+        response.error?.data?.message?.message === Strings.DUPLICATE_CHECKIN
+      ) {
         dispatch(
           updateTodayVisitedCustomerIds({
-            append: true,
             payload: [checkinCustomer?.id],
           })
         );
@@ -529,7 +529,7 @@ const ErrorCheckInView: React.FC<ErrorCheckInViewProps> = ({
   const duplicateCheckinMessage = 'Duplicate Check-in!';
   return (
     <View style={[globalStyles.flexColAlCenterJcCenter, globalStyles.flex1]}>
-      {error?.data?.subCode !== Strings.DUPLICATE_CHECKIN && (
+      {error?.data?.message?.message !== Strings.DUPLICATE_CHECKIN && (
         <Text style={[{ fontSize: 60 }, globalStyles.mB8, globalStyles.mT30]}>
           😔
         </Text>
@@ -545,7 +545,7 @@ const ErrorCheckInView: React.FC<ErrorCheckInViewProps> = ({
           },
         ]}
       >
-        {error?.data.subCode === Strings.DUPLICATE_CHECKIN
+        {error?.data?.message?.message === Strings.DUPLICATE_CHECKIN
           ? duplicateCheckinMessage
           : defaultErrorMessage}
       </Text>

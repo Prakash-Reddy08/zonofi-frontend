@@ -684,9 +684,13 @@ export type BuyerToSellerStackParamList = {
     data: ValidateGstInResponse;
   };
   ContactsToCustomerScreen: undefined;
-  SelectProductScreen: undefined;
+  SelectProductScreen: {
+    doReload: boolean;
+  };
   UploadProductScreen: undefined;
-  CampaignStatusScreen: undefined;
+  CampaignStatusScreen: {
+    id: string;
+  };
   ReviewProductScreen: {
     data: ProductVariantStateData[];
   };

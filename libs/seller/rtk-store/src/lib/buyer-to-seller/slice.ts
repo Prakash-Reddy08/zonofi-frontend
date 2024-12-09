@@ -1,6 +1,7 @@
 import { PayloadAction, createSelector, createSlice } from '@reduxjs/toolkit';
 import { isEmpty, isNull } from 'lodash';
 import { RootState } from '../root';
+import { ProductVariantStateData } from './model';
 
 export const BUYER_TO_SELLER_FEATURE_KEY = 'buyerToSellerData';
 
@@ -13,6 +14,7 @@ export interface BuyerToSellerDataState {
     path: string;
     type: string;
   };
+  productForCampaign: ProductVariantStateData[];
 }
 
 export const initialBuyerToSellerState: BuyerToSellerDataState = {
@@ -24,6 +26,7 @@ export const initialBuyerToSellerState: BuyerToSellerDataState = {
     path: '',
     type: '',
   },
+  productForCampaign: [],
 };
 
 export const buyerToSellerSlice = createSlice({
@@ -59,7 +62,26 @@ export const buyerToSellerSlice = createSlice({
         type: string;
       }>
     ) {
-      state.createCampaignData = action.payload;
+      if (!isNull(action.payload)) {
+        state.createCampaignData = action.payload;
+      } else {
+        state.createCampaignData = {
+          title: '',
+          description: '',
+          path: '',
+          type: '',
+        };
+      }
+    },
+    updateProductForCampiagn(
+      state,
+      action: PayloadAction<ProductVariantStateData[]>
+    ) {
+      if (!isEmpty(action.payload)) {
+        state.productForCampaign = action.payload;
+      } else {
+        state.productForCampaign = [];
+      }
     },
   },
 });
@@ -70,6 +92,7 @@ export const {
   updatedBuyerSelectedIds,
   updateHasFetchedEmptyProducts,
   updateCreateCampaignData,
+  updateProductForCampiagn,
 } = buyerToSellerSlice.actions;
 
 export const getBuyerToSellerSliceState = (
@@ -89,4 +112,9 @@ export const getHasFetchedEmptyProducts = createSelector(
 export const getCreateCampaignData = createSelector(
   getBuyerToSellerSliceState,
   (state) => state.createCampaignData
+);
+
+export const getProductsForCampaign = createSelector(
+  getBuyerToSellerSliceState,
+  (state) => state.productForCampaign
 );

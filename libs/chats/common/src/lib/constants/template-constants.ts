@@ -129,7 +129,7 @@ export const TemplateTypeButtonsMap: Record<
   invoice_list: [],
   payment_received: ['confirm_payment', 'reject_payment'],
   unknown: [],
-  campaign: [],
+  campaign: ['view_campaign'],
   media: [],
   dispatch: ['view_dispatch'],
 };
