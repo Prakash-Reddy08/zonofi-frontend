@@ -1,10 +1,12 @@
 import React, { useState, useEffect } from "react";
 import "./products.scss";
 import { ZO_SVGS } from "../../assets/svg";
+import { ZO_SYNC_PNGS } from "../../assets/png"
 import {
   getSelectedErpType,
   getUserData,
   getWorkspaceId,
+  ListProductUploadStatus,
   useAppSelector,
   useLazyGetUploadBatchUploadQuery,
   useListErpUploadsMutation,
@@ -55,15 +57,12 @@ export const Products = () => {
           setDropdownOptions([]);
         }
       })
-      .catch((error) => {
-        console.error('Error fetching dropdown options:', error);
+      .catch(() => {
         setDropdownOptions([]);
       });
   };
 
-  const handleDropdownChange = async (
-    e: React.ChangeEvent<HTMLSelectElement>
-  ) => {
+  const handleDropdownChange = async (e: React.ChangeEvent<HTMLSelectElement>) => {
     const selectedId = e.target.value;
     setSelectedId(selectedId);
 
@@ -77,46 +76,74 @@ export const Products = () => {
         },
       });
 
-      console.log('Response from getUploadBatchDetails:', response);
-
-      const productData = response?.data;
-      if (productData && productData.length > 0) {
-        setProducts(productData);
+      if (response?.data?.records) {
+        const mappedProducts: Product[] = response.data.records.map((item: any) => ({
+          sku: item?.mapping_suggested?.[0]?.sku || 'N/A',
+          name: item?.name || 'N/A',
+          company: item?.CompanyName || item?.companyCode,
+          status: item?.mapping_status || 'N/A',
+        }));
+        setProducts(mappedProducts);
       } else {
         setProducts([]);
       }
-    } catch (error) {
-      console.error('Error in getUploadBatchDetails API call:', error);
+    } catch {
       setProducts([]);
     }
   };
 
   return (
     <div className="masters">
-      <div className="masters_top_sec">
-        <div className="tally_logo">
-          <img src={ZO_SVGS.TallyLogo} alt="Tally Logo" />
+      {erpSystemCode === 'TALLY' ? (
+        <div className="masters_top_sec">
+          <div className="tally_logo">
+            <img src={ZO_SVGS.TallyLogo} alt="Tally Logo" />
+          </div>
+          <div className="tallyconnect_online">
+            <ul>
+              <li>
+                <a href="/">
+                  <span className="connecticon">connect icon</span>Tally Connected
+                </a>
+                <span className="pipeline">|</span>
+              </li>
+              <li>
+                <a href="/">
+                  <span className="onlineicon">
+                    <img src={ZO_SVGS.Vector} alt="Online Icon" />
+                  </span>
+                  Online
+                </a>
+              </li>
+            </ul>
+          </div>
         </div>
-        <div className="tallyconnect_online">
-          <ul>
-            <li>
-              <a href="/">
-                <span className="connecticon">connect icon</span>Tally Connected
-              </a>
-              <span className="pipeline">|</span>
-            </li>
-            <li>
-              <a href="/">
-                <span className="onlineicon">
-                  <img src={ZO_SVGS.Vector} alt="Online Icon" />
-                </span>
-                Online
-              </a>
-            </li>
-          </ul>
+      ) : (
+        <div className="masters_top_sec">
+          <div className="custom_logo">
+            <img src={ZO_SYNC_PNGS.FolderLogo} alt="Custom Logo" />
+            <span>Custom Setup</span>
+          </div>
+          <div className="tallyconnect_online">
+            <ul>
+              <li>
+                <a href="/">
+                  <span className="connecticon">connect icon</span>Tally Connected
+                </a>
+                <span className="pipeline">|</span>
+              </li>
+              <li>
+                <a href="/">
+                  <span className="onlineicon">
+                    <img src={ZO_SVGS.Vector} alt="Online Icon" />
+                  </span>
+                  Online
+                </a>
+              </li>
+            </ul>
+          </div>
         </div>
-      </div>
-
+      )}
       <div className="product_list_sec">
         <div className="heading">
           <div className="left">
@@ -160,7 +187,8 @@ export const Products = () => {
                 {products.map((product, index) => (
                   <tr key={product.sku}>
                     <td style={{ paddingLeft: '20px' }}>{index + 1}</td>
-                    <td>{product.company}
+                    <td>
+                      {product.company}
                       {product.status === "Failed" && (
                         <span className="error-message failed">Could not process this record</span>
                       )}
@@ -176,7 +204,10 @@ export const Products = () => {
             ) : (
               <tr>
                 <td className="noproduct_found" colSpan={5}>
-                  <span className="icon"><img src={ZO_SVGS.NoProductIcon} alt="Online Icon" /></span>No products found
+                  <span className="icon">
+                    <img src={ZO_SVGS.NoProductIcon} alt="Online Icon" />
+                  </span>
+                  No products found
                 </td>
               </tr>
             )}
