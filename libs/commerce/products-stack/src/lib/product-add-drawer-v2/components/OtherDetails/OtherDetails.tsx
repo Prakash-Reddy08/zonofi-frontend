@@ -25,6 +25,8 @@ import {
 import './OtherDetails.scss';
 import { CompleteProductFormData } from '../../types';
 import { AvatarNameStatus, taxOptions, uomOptions } from '@zonofi/shared';
+import { ZoInputText } from '@zonofi/zo-components';
+import { ZoSelect } from '@zonofi/zo-components';
 
 // Create a custom dropdown icon component
 const CustomDropdownIcon = () => (
@@ -96,6 +98,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
   >([]);
   const [cfaSearchTerm, setCfaSearchTerm] = useState('');
   const [cfaOptions, setCfaOptions] = useState<Option[]>([]);
+  const [isFocused, setIsFocused] = useState(false);
 
   // Selectors
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
@@ -256,24 +259,31 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
           </button>
           <div className="header-content">
             <h2>Other details</h2>
-            <div className="breadcrumb">Add new product / Product list</div>
+            <div className="breadcrumb"><button className="back-button-addNewProduct" onClick={onClose}>Add new product</button> / Product list</div>
           </div>
         </div>
-        <button className="close-button" onClick={onClose}>
+        <button className="close-button" onClick={onClose} style={{
+          backgroundColor: '#d9d9d9',
+          borderRadius: '50%',
+          padding: '4px',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}>
           <X size={18} />
         </button>
       </div>
 
       <div className="form-content scrollable">
         <section className="organize-product" style={{ marginTop: '16px' }}>
-          <h3>Organize product</h3>
+          <h3 style={{ marginBottom: 16, }}>Organize product</h3>
           {/* <p className="section-description">
             Below are CFAs assigned to this product.
           </p> */}
 
           <div className="form-row">
             <div className="form-field">
-              <label>HSN</label>
+              {/* <label>HSN</label>
               <div
                 className="input-wrapper"
                 style={{
@@ -299,11 +309,27 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                 <span className="character-count">
                   {formData.hsn?.length || 0}/8
                 </span>
-              </div>
+              </div> */}
+
+              <ZoInputText
+                title="HSN"
+                placeholder="Ex: 27285607"
+                onFocus={() => setIsFocused(true)}
+                onBlur={() => setIsFocused(false)}
+                inputFieldProps={{
+                  name: 'hsn',
+                  value: formData.hsn,
+                  onChange: (e) => handleInputChange('hsn', e.target.value),
+                  maxLength: 8,
+                }}
+                required={false}
+                endAdornment={<span className="character-count">
+                  {formData.hsn?.length || 0}/8
+                </span>} name={''} />
             </div>
 
             <div className="form-field">
-              <label>UPC</label>
+              {/* <label>UPC</label>
               <div
                 className="input-wrapper"
                 style={{
@@ -322,7 +348,22 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                 <span className="character-count">
                   {formData.upc?.length || 0}/8
                 </span>
-              </div>
+              </div> */}
+              <ZoInputText
+                title="UPC"
+                placeholder="Ex: 04637333"
+                onFocus={() => setIsFocused(true)}
+                onBlur={() => setIsFocused(false)}
+                inputFieldProps={{
+                  name: 'upc',
+                  value: formData.upc,
+                  onChange: (e) => handleInputChange('upc', e.target.value),
+                  maxLength: 8,
+                }}
+                required={false}
+                endAdornment={<span className="character-count">
+                  {formData.upc?.length || 0}/8
+                </span>} name={''} />
             </div>
           </div>
 
@@ -612,7 +653,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
 
           <div className="form-row">
             <div className="form-field">
-              <label>MRP</label>
+              {/* <label>MRP</label>
               <div className="input-wrapper" style={{ position: 'relative' }}>
                 <span className="input-prefix">₹</span>
                 <input
@@ -623,13 +664,27 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                   onChange={(e) => handleInputChange('mrp', e.target.value)}
                   style={{ width: '100%', boxSizing: 'border-box' }}
                 />
-              </div>
+              </div> */}
+              <ZoInputText
+                title="MRP"
+                placeholder="200"
+                onFocus={() => setIsFocused(true)}
+                onBlur={() => setIsFocused(false)}
+                inputFieldProps={{
+                  name: 'mrp',
+                  value: formData.mrp || '',
+                  onChange: (e) => handleInputChange('mrp', e.target.value),
+                  type: 'number',
+                }}
+                required={false}
+                startAdornment={<span>₹</span>} name={''} />
+
             </div>
 
             <div className="form-field">
-              <label>Tax Category</label>
+              {/* <label>Tax Category</label> */}
               <FormControl fullWidth>
-                <Select
+                {/* <Select
                   value={formData.taxCategory || ''}
                   onChange={(e) =>
                     handleInputChange('taxCategory', e.target.value)
@@ -671,8 +726,28 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                       {option.label}
                     </MenuItem>
                   ))}
-                </Select>
+                </Select> */}
+                <ZoSelect
+                  title="Tax Category"
+                  value={formData.taxCategory || 'Select Tax Category'}
+                  options={taxOptions.map((option) => ({
+                    value: option.value,
+                    label: option.label,
+                  }))}
+                  placeholder="Select Tax Category"
+                  onSelectValue={(value) => handleInputChange('taxCategory', value)}
+                  required={false} // Set `true` if the field is required
+                  endAdornment={<CustomDropdownIcon />} // Optional: if you want a custom dropdown icon
+                // customInputStyle={{
+                //   color: formData.taxCategory ? '#000' : 'rgba(0, 0, 0, 0.38)', // Black for selected value, gray for placeholder
+                //   fontSize: '14px',
+                //   paddingTop: '10px',
+                //   paddingBottom: '10px',
+                //   fontFamily: 'Segoe UI',
+                // }}
+                />
               </FormControl>
+
             </div>
           </div>
         </section>
@@ -686,9 +761,9 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
 
           <div className="form-row ">
             <div className="form-field">
-              <label>Base UoM</label>
+              {/* <label>Base UoM</label> */}
               <FormControl fullWidth>
-                <Select
+                {/* <Select
                   value={formData.baseUom || ''}
                   onChange={(e) => handleInputChange('baseUom', e.target.value)}
                   IconComponent={CustomDropdownIcon}
@@ -728,7 +803,28 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                       {option.label} ({option.value})
                     </MenuItem>
                   ))}
-                </Select>
+                </Select> */}
+                <ZoSelect
+                  title="Base UoM"
+                  value={formData.baseUom || 'Select UoM'}
+                  options={uomOptions.map((option) => ({
+                    value: option.value,
+                    label: `${option.label} (${option.value})`,
+                  }))}
+                  placeholder="Select UoM"
+                  onSelectValue={(value) => handleInputChange('baseUom', value)}
+                  endAdornment={<CustomDropdownIcon />} // Custom dropdown icon
+                  // customInputStyle={{
+                  //   color: formData.baseUom ? '#000' : 'rgba(0, 0, 0, 0.38)', // Black for selected value, gray for placeholder
+                  //   fontSize: '14px',
+                  //   fontFamily: 'Segoe UI',
+                  //   padding: '8px 16px',
+                  // }}
+                  singleSelect={true} // Ensure it's a single-select dropdown
+                  required={false} // Optional: Set to true if it's required
+                  disabled={false} // Optional: Disable the select if needed
+                />
+
               </FormControl>
               <Tooltip
                 title="Select the unit of measure for your product"
@@ -745,16 +841,28 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
             </div>
 
             <div className="form-field">
-              <label>Pack Size</label>
-              <div className="input-wrapper">
-                <input
+              {/* <label>Pack Size</label> */}
+              <div className="input-wrapper zoinputIcon">
+                {/* <input
                   type="number"
                   placeholder="10"
                   value={formData.packSize || ''}
                   onChange={(e) =>
                     handleInputChange('packSize', e.target.value)
                   }
-                />
+                /> */}
+                <ZoInputText
+                  title="Pack Size"
+                  placeholder="10"
+                  onFocus={() => setIsFocused(true)}
+                  onBlur={() => setIsFocused(false)}
+                  inputFieldProps={{
+                    name: 'packSize',
+                    value: formData.packSize || '',
+                    onChange: (e) => handleInputChange('packSize', e.target.value),
+                    type: 'number',
+                  }}
+                  required={false} name={''} />
                 <Tooltip
                   title="Enter the Pack size, e.g., 6 bottles, 12 pcs, 500g pack, etc."
                   arrow
@@ -768,14 +876,27 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
           </div>
           <div className="form-row">
             <div className="form-field">
-              <label>Box Quantity</label>
-              <div className="input-wrapper">
-                <input
+              {/* <label>Box Quantity</label> */}
+              <div className="input-wrapper zoinputIcon">
+                {/* <input
                   type="number"
                   placeholder="1"
                   value={formData.boxQty || ''}
                   onChange={(e) => handleInputChange('boxQty', e.target.value)}
-                />
+                /> */}
+                <ZoInputText
+                  title="Box Quantity"
+                  placeholder="1"
+                  onFocus={() => setIsFocused(true)}
+                  onBlur={() => setIsFocused(false)}
+                  inputFieldProps={{
+                    name: 'boxQty',
+                    value: formData.boxQty || '',
+                    onChange: (e) => handleInputChange('boxQty', e.target.value),
+                    type: 'number',
+                  }}
+                  required={false} // Optional, can be changed if needed
+                  name={''} />
                 <Tooltip
                   title="Enter the Box Quantity, e.g., 10, 24, 50, etc."
                   arrow
@@ -797,16 +918,30 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
 
           <div className="form-row">
             <div className="form-field">
-              <label>Sort Order</label>
-              <div className="input-wrapper">
-                <input
+              {/* <label>Sort Order</label> */}
+              <div className="input-wrapper zoinputIcon">
+                {/* <input
                   type="number"
                   placeholder="Ex: 1"
                   value={formData.sortOrder || ''}
                   onChange={(e) =>
                     handleInputChange('sortOrder', e.target.value)
                   }
-                />
+                /> */}
+                <ZoInputText
+                  title="Sort Order"
+                  placeholder="Ex: 1"
+                  onFocus={() => setIsFocused(true)}
+                  onBlur={() => setIsFocused(false)}
+                  inputFieldProps={{
+                    name: 'sortOrder',
+                    value: formData.sortOrder || '',
+                    onChange: (e) => handleInputChange('sortOrder', e.target.value),
+                    type: 'number',
+                  }}
+                  required={false} // Optional, can be changed if needed
+                  name={''} />
+
                 <Tooltip
                   title="Specify the display order, e.g., 1 for top, 2 for second, etc."
                   arrow
@@ -819,16 +954,30 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
             </div>
 
             <div className="form-field">
-              <label>Remaining Shelf Life</label>
-              <div className="input-wrapper">
-                <input
+              {/* <label>Remaining Shelf Life</label> */}
+              <div className="input-wrapper zoinputIcon">
+                {/* <input
                   type="number"
                   placeholder="Enter remaining shelf life"
                   value={formData.shelfLife || ''}
                   onChange={(e) =>
                     handleInputChange('shelfLife', e.target.value)
                   }
-                />
+                /> */}
+                <ZoInputText
+                  title="Remaining Shelf Life"
+                  placeholder="Enter remaining shelf life"
+                  onFocus={() => setIsFocused(true)}
+                  onBlur={() => setIsFocused(false)}
+                  inputFieldProps={{
+                    name: 'shelfLife',
+                    value: formData.shelfLife || '',
+                    onChange: (e) => handleInputChange('shelfLife', e.target.value),
+                    type: 'number',
+                  }}
+                  required={false} // Optional, based on your requirements
+                  name={''} />
+
                 {/* <button type="button" className="info-button">
                   i
                 </button> */}
@@ -838,16 +987,31 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
 
           <div className="form-row">
             <div className="form-field">
-              <label>Max Order Qty</label>
-              <div className="input-wrapper">
-                <input
+              {/* <label>Max Order Qty</label> */}
+              <div className="input-wrapper zoinputIcon">
+                {/* <input
                   type="number"
                   placeholder="Enter Max Order Qty"
                   value={formData.maxOrderQty || ''}
                   onChange={(e) =>
                     handleInputChange('maxOrderQty', e.target.value)
                   }
+                /> */}
+                <ZoInputText
+                  title="Max Order Qty"
+                  placeholder="Enter Max Order Qty"
+                  onFocus={() => setIsFocused(true)}
+                  onBlur={() => setIsFocused(false)}
+                  inputFieldProps={{
+                    name: 'maxOrderQty',
+                    value: formData.maxOrderQty || '',
+                    onChange: (e) => handleInputChange('maxOrderQty', e.target.value),
+                    type: 'number',
+                  }}
+                  required={false} // Optional, adjust based on requirements
+                  name={''}
                 />
+
                 <Tooltip
                   title="Enter the maximum quantity that can be ordered, e.g., 100 units."
                   arrow
@@ -860,16 +1024,30 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
             </div>
 
             <div className="form-field">
-              <label>Qty Multiplier</label>
-              <div className="input-wrapper">
-                <input
+              {/* <label>Qty Multiplier</label> */}
+              <div className="input-wrapper zoinputIcon">
+                {/* <input
                   type="number"
                   placeholder="Ex: 10"
                   value={formData.qtyMultiplier || ''}
                   onChange={(e) =>
                     handleInputChange('qtyMultiplier', e.target.value)
                   }
-                />
+                /> */}
+                <ZoInputText
+                  title="Qty Multiplier"
+                  placeholder="Ex: 10"
+                  onFocus={() => setIsFocused(true)}
+                  onBlur={() => setIsFocused(false)}
+                  inputFieldProps={{
+                    name: 'qtyMultiplier',
+                    value: formData.qtyMultiplier || '',
+                    onChange: (e) => handleInputChange('qtyMultiplier', e.target.value),
+                    type: 'number',
+                  }}
+                  required={false} // Optional, adjust based on requirements
+                  name={''} />
+
                 {/* <button type="button" className="info-button">
                   i
                 </button> */}
@@ -879,16 +1057,33 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
 
           <div className="form-row">
             <div className="form-field">
-              <label>Product Expiry</label>
-              <div className="input-wrapper">
-                <input
+              {/* <label>Product Expiry</label> */}
+              <div className="input-wrapper zoinputIcon">
+                {/* <input
                   type="date"
                   value={formData.expiryDate || ''}
                   onChange={(e) =>
                     handleInputChange('expiryDate', e.target.value)
                   }
                   min={new Date().toISOString().split('T')[0]}
-                />
+                /> */}
+                <ZoInputText
+                  title="Product Expiry"
+                  placeholder="Select a date"
+                  onFocus={() => setIsFocused(true)}
+                  onBlur={() => setIsFocused(false)}
+                  inputFieldProps={{
+                    name: 'expiryDate',
+                    value: formData.expiryDate || '',
+                    onChange: (e) => handleInputChange('expiryDate', e.target.value),
+                    type: 'date',
+                    min: new Date().toISOString().split('T')[0], // Restricts past dates
+
+                  }}
+                  required={false} // Optional, adjust based on requirements
+                  name={''}
+                  textFeildStyleProps={{ paddingRight: 28, }} />
+
                 <Tooltip title="Select the product expiry date" arrow>
                   <button type="button" className="info-button">
                     i
@@ -898,16 +1093,31 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
             </div>
 
             <div className="form-field">
-              <label>Conditions</label>
-              <div className="input-wrapper">
-                <input
+              {/* <label>Conditions</label> */}
+              <div className="input-wrapper zoinputIcon">
+                {/* <input
                   type="text"
                   placeholder="Enter few conditions"
                   value={formData.conditions || ''}
                   onChange={(e) =>
                     handleInputChange('conditions', e.target.value)
                   }
+                /> */}
+                <ZoInputText
+                  title="Conditions"
+                  placeholder="Enter few conditions"
+                  onFocus={() => setIsFocused(true)}
+                  onBlur={() => setIsFocused(false)}
+                  inputFieldProps={{
+                    name: 'conditions',
+                    value: formData.conditions || '',
+                    onChange: (e) => handleInputChange('conditions', e.target.value),
+                    type: 'text',
+                  }}
+                  required={false} // Adjust based on requirements
+                  name={''}
                 />
+
                 {/* <button type="button" className="info-button">
                   i
                 </button> */}
@@ -924,16 +1134,31 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
 
           <div className="form-row">
             <div className="form-field">
-              <label>Gross Weight</label>
-              <div className="input-wrapper">
-                <input
+              {/* <label>Gross Weight</label> */}
+              <div className="input-wrapper zoinputIcon">
+                {/* <input
                   type="text"
                   placeholder="Ex: 1.2 kg"
                   value={formData.grossWeight || ''}
                   onChange={(e) =>
                     handleInputChange('grossWeight', e.target.value)
                   }
+                /> */}
+                <ZoInputText
+                  title="Gross Weight"
+                  placeholder="Ex: 1.2 kg"
+                  onFocus={() => setIsFocused(true)}
+                  onBlur={() => setIsFocused(false)}
+                  inputFieldProps={{
+                    name: 'grossWeight',
+                    value: formData.grossWeight || '',
+                    onChange: (e) => handleInputChange('grossWeight', e.target.value),
+                    type: 'text',
+                  }}
+                  required={false} // Optional, set to true if the field is mandatory
+                  name={''}
                 />
+
                 <Tooltip
                   title="Enter the total weight including packaging, e.g., 1.2 kg."
                   arrow
@@ -946,16 +1171,31 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
             </div>
 
             <div className="form-field">
-              <label>Net Weight</label>
-              <div className="input-wrapper">
-                <input
+              {/* <label>Net Weight</label> */}
+              <div className="input-wrapper zoinputIcon">
+                {/* <input
                   type="text"
                   placeholder="Ex: 1.0 kg"
                   value={formData.netWeight || ''}
                   onChange={(e) =>
                     handleInputChange('netWeight', e.target.value)
                   }
+                /> */}
+                <ZoInputText
+                  title="Net Weight"
+                  placeholder="Ex: 1.0 kg"
+                  onFocus={() => setIsFocused(true)}
+                  onBlur={() => setIsFocused(false)}
+                  inputFieldProps={{
+                    name: 'netWeight',
+                    value: formData.netWeight || '',
+                    onChange: (e) => handleInputChange('netWeight', e.target.value),
+                    type: 'text',
+                  }}
+                  required={false} // Optional, set to true if the field is mandatory
+                  name={''}
                 />
+
                 <Tooltip
                   title="Enter the net weight of the product, e.g., 1.0 kg."
                   arrow
@@ -969,14 +1209,29 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
           </div>
           <div className="form-row" style={{ width: 'calc(50% - 1rem' }}>
             <div className="form-field">
-              <label>Volume</label>
-              <div className="input-wrapper">
-                <input
+              {/* <label>Volume</label> */}
+              <div className="input-wrapper zoinputIcon">
+                {/* <input
                   type="text"
                   placeholder="Ex: 500 ml"
                   value={formData.volume || ''}
                   onChange={(e) => handleInputChange('volume', e.target.value)}
+                /> */}
+                <ZoInputText
+                  title="Volume"
+                  placeholder="Ex: 500 ml"
+                  onFocus={() => setIsFocused(true)}
+                  onBlur={() => setIsFocused(false)}
+                  inputFieldProps={{
+                    name: 'volume',
+                    value: formData.volume || '',
+                    onChange: (e) => handleInputChange('volume', e.target.value),
+                    type: 'text',
+                  }}
+                  required={false} // Optional, set to true if the field is mandatory
+                  name={''}
                 />
+
                 <Tooltip
                   title="Enter the product volume, e.g., 500 ml, 1 cubic meter, etc."
                   arrow

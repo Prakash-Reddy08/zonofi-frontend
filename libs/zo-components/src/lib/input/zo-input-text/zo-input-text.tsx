@@ -188,6 +188,7 @@ export const ZoInputText: React.FC<InputTextProps> = ({
     }
   }, [focusInput]);
 
+
   useEffect(() => {
     setVal(value);
   }, [value]);
