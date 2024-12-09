@@ -64,7 +64,7 @@ export const CreateNewCampaignScreen: React.FC<
       <View
         style={[
           globalStyles.flex1,
-          globalStyles.pB80,
+          globalStyles.pB70,
           { backgroundColor: colors['lightTheme'].cloudedPearl },
         ]}
       >

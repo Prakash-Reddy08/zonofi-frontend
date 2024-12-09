@@ -9,10 +9,12 @@ export const About = () => {
   return (
     <div className="tab-about">
       <div className="tab-about-header primary-font-semibold">
-        Please provide some basic details about the channel.
+        Channel Details
       </div>
-      <IconSelector onChange={handleIconChange} />
-      <Form />
+      <div className="details-container">
+        <IconSelector onChange={handleIconChange} />
+        <Form />
+      </div>
     </div>
   );
 };

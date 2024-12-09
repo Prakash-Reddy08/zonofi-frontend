@@ -11,15 +11,19 @@ import {
   GradientButton,
   HeaderWithSteps,
   CreateCampaignDetails,
+  useNewCreateCampaignApi,
   BuyerToSellerStackNavProps,
 } from '@zonofi/zono-app';
 import {
   dispatch,
   showToast,
   getUserData,
+  getWorkspaceId,
   useAppSelector,
   getCreateCampaignData,
+  getProductsForCampaign,
   updateCreateCampaignData,
+  useLazyGetCustomerListQuery,
 } from '@zonofi/seller-rtk-store';
 import { isEmpty, upperCase } from 'lodash';
 import ImagePicker, { Options } from 'react-native-image-crop-picker';
@@ -38,9 +42,17 @@ export const CreateCampaignScreen: React.FC<
   const { isNewCampaign } = route?.params;
   const scrollViewRef = useRef<KeyboardAwareScrollView>(null);
 
+  const workspaceId = useAppSelector(getWorkspaceId) || '';
+  const productForCampaign = useAppSelector(getProductsForCampaign) || [];
   const useDetails = useAppSelector(getUserData);
   const getCampaignData = useAppSelector(getCreateCampaignData) || {};
   const { firstName } = useDetails || {};
+  const sendNow = true;
+  const imagePreview = 'LIST';
+
+  const [fetchCustomers, fetchCustomersResponse] =
+    useLazyGetCustomerListQuery();
+  const { createCampaign, isLoading } = useNewCreateCampaignApi();
 
   const [mediafile, setMediafile] = useState<MediaFile | null>(null);
   const [inputs, setInputs] = useState({
@@ -53,6 +65,9 @@ export const CreateCampaignScreen: React.FC<
       (value) => value.trim() === ''
     );
     if (!isCampaignDataEmpty) {
+      fetchCustomers({
+        workspaceId: workspaceId,
+      });
       const { title, description, path, type } = getCampaignData;
       setInputs({ title, description });
       setMediafile({ path, type });
@@ -69,12 +84,26 @@ export const CreateCampaignScreen: React.FC<
     {
       key: 0,
       title: upperCase(Strings.CUSTOMERS),
-      value: 'customers selected',
+      value: Strings.X_CUSTOMERS_SELECTED.replace(
+        'X',
+        String(
+          (fetchCustomersResponse?.data?.totalCount ?? 0) > 9
+            ? fetchCustomersResponse?.data?.totalCount
+            : `0${fetchCustomersResponse?.data?.totalCount ?? 0}`
+        )
+      ),
     },
     {
       key: 1,
       title: upperCase(Strings.PRODUCTS),
-      value: 'products selected',
+      value: Strings.X_PRODUCTS_SELECTED.replace(
+        'X',
+        String(
+          productForCampaign?.length > 9
+            ? productForCampaign?.length
+            : `0${productForCampaign?.length ?? 0}`
+        )
+      ),
     },
   ];
 
@@ -110,16 +139,59 @@ export const CreateCampaignScreen: React.FC<
     //@ts-ignore
     navigation.navigate(ZONOAPPROUTES.BUYER_TO_SELLER_STACK, {
       screen: ZONOAPPROUTES.SELECT_PRODUCT_SCREEN,
+      params: {
+        isFirstTime: true,
+      },
     });
   };
 
-  const onCreateAndSendCampaign = () => {};
+  const onCreateAndSendCampaign = () => {
+    const productIds = productForCampaign?.map(
+      (product) => product.productVariantId
+    );
+    const customerIds = fetchCustomersResponse?.data?.customers?.map(
+      (customer) => customer.id
+    );
+
+    createCampaign(
+      {
+        mediafile: mediafile,
+        inputs: inputs,
+        campaignType: 'order',
+        productIds: productIds as number[],
+        customerIds: customerIds as string[],
+        sendNow: sendNow,
+        imagePreview: imagePreview,
+      },
+      (response) => {
+        if (!isEmpty(response)) {
+          //@ts-ignore
+          navigation.navigate(ZONOAPPROUTES.CAMPAIGN_STATUS_SCREEN, {
+            id: response?.id,
+          });
+        }
+      },
+      (error) => {
+        dispatch(
+          showToast({
+            type: ErrorVariants.DANGER,
+            message: Strings.SOMETHING_WENT_WRONG,
+            canDisplay: true,
+            responseStatus: 'error',
+          })
+        );
+      }
+    );
+  };
+
+  const haveRequiredData =
+    !isEmpty(inputs.title) && !isEmpty(inputs.description) && mediafile;
 
   return (
     <View
       style={[
         globalStyles.flex1,
-        globalStyles.pB80,
+        haveRequiredData && globalStyles.pB70,
         { backgroundColor: colors['lightTheme'].background },
       ]}
     >
@@ -150,44 +222,45 @@ export const CreateCampaignScreen: React.FC<
             canEdit={isNewCampaign}
           />
 
-          {campaignExtraDetails.map((item, index) => {
-            return (
-              <View key={index}>
-                <Text
-                  style={[
-                    globalStyles.ttHovesDemiBold10,
-                    globalStyles.letterSpaceOneAndtwoTenth,
-                    globalStyles.mT24,
-                    globalStyles.mB12,
-                    { color: colors['lightTheme'].black },
-                  ]}
-                >
-                  {item.title}
-                </Text>
-
-                <View
-                  style={[
-                    globalStyles.pV20,
-                    globalStyles.pH16,
-                    globalStyles.borderRd12,
-                    { backgroundColor: colors['lightTheme'].white },
-                  ]}
-                >
+          {!isNewCampaign &&
+            campaignExtraDetails.map((item, index) => {
+              return (
+                <View key={index}>
                   <Text
                     style={[
-                      globalStyles.ttHovesMedium16,
+                      globalStyles.ttHovesDemiBold10,
+                      globalStyles.letterSpaceOneAndtwoTenth,
+                      globalStyles.mT24,
+                      globalStyles.mB12,
                       { color: colors['lightTheme'].black },
                     ]}
                   >
-                    {item.value}
+                    {item.title}
                   </Text>
+
+                  <View
+                    style={[
+                      globalStyles.pV20,
+                      globalStyles.pH16,
+                      globalStyles.borderRd12,
+                      { backgroundColor: colors['lightTheme'].white },
+                    ]}
+                  >
+                    <Text
+                      style={[
+                        globalStyles.ttHovesMedium16,
+                        { color: colors['lightTheme'].black },
+                      ]}
+                    >
+                      {item.value}
+                    </Text>
+                  </View>
                 </View>
-              </View>
-            );
-          })}
+              );
+            })}
         </View>
       </KeyboardAwareScrollView>
-      {!isEmpty(inputs.title) && !isEmpty(inputs.description) && mediafile && (
+      {haveRequiredData && (
         <View
           style={[
             globalStyles.posAbsolute,
@@ -207,7 +280,7 @@ export const CreateCampaignScreen: React.FC<
             }
             gradientColor={Object.values(colors.lightTheme.secondaryGradient)}
             disabled={false}
-            isLoading={false}
+            isLoading={isNewCampaign ? false : isLoading}
           />
         </View>
       )}

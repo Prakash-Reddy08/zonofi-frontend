@@ -115,8 +115,6 @@ import {
 } from './configs';
 import { ColumnConfig, ColumnKey, TableKey } from './model';
 import { zoeyDraftListConfig } from './configs/zoey-ai/draft-list-config';
-import { routeActionAddMembersToChannel } from './configs/chat-actions/add-memeber-config';
-
 export const TABLE_CONFIG_FEATURE_KEY = 'tableConfig';
 
 interface TableConfig {
@@ -248,7 +246,6 @@ export const initialTableConfigState: TableConfig = {
     invoiceReport: InvoiceReportConfig,
     salesTeamCheckInReport: salesTeamCheckInReportConfig,
     paymentReport: paymentReportConfig,
-    routeActionAddMembersToChannel: routeActionAddMembersToChannel,
   },
 };
 
