@@ -91,7 +91,7 @@ export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
           inviteId: channel?.customerId,
           employeeName: channel?.channelName,
           isActive: channel?.isActive,
-          role: 'ADMIN',
+          role: channel?.channelRole?? 'Admin',
         });
       }
     } else {
@@ -99,7 +99,7 @@ export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
         inviteId: channel?.customerId,
         employeeName: channel?.channelName,
         isActive: channel?.isActive,
-        role: 'ADMIN',
+        role: channel?.channelRole?? 'Admin',
       });
     }
   }, [channel?.id]);
