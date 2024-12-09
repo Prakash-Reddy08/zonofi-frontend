@@ -9,12 +9,12 @@ import { InputKeyboardType, OrderEditActionType } from '../../types';
 
 interface Props {
   data: ComOrderDataLine;
-  onSave: (
+  onSave?: (
     updatedLine: ComOrderDataLine,
     isPriceUpdated?: boolean,
     type?: OrderEditActionType
   ) => void;
-  onDelete: (item: ComOrderDataLine) => void;
+  onDelete?: (item: ComOrderDataLine) => void;
   onAddNewProduct?: (product: ProductVariants) => void;
   onRemapProduct?: (product: ProductVariants) => void;
   onHandleFocus?: (isFocus: boolean) => void;
@@ -44,19 +44,19 @@ export const AddToOrder = React.forwardRef(
 
     const updateQuantity = () => {
       if (quantity) {
-        onSave(
+        onSave?.(
           { ...data, newQty: quantity },
           false,
           OrderEditActionType.QUANTITY
         );
       } else {
         // delete
-        onDelete(data);
+        onDelete?.(data);
       }
     };
 
     const onIncrease = () => {
-      onSave(
+      onSave?.(
         { ...data, newQty: data.quantity + productMOQ },
         false,
         OrderEditActionType.QUANTITY
@@ -65,7 +65,7 @@ export const AddToOrder = React.forwardRef(
 
     const onDecrease = () => {
       if (data.quantity - productMOQ >= productMOQ) {
-        onSave(
+        onSave?.(
           { ...data, newQty: data.quantity - productMOQ },
           false,
           OrderEditActionType.QUANTITY

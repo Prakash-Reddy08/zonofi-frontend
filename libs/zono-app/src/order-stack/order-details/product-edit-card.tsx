@@ -46,8 +46,8 @@ export const ProductEditCard: React.FC<Props> = ({
   const [price, setPrice] = React.useState(data.price.toString());
   const [isEdit, setIsEdit] = React.useState(false);
   const [isAddToOrderFocus, setIsAddOrderFocus] = React.useState(false);
-  const priceTextInputRef = React.useRef(null);
-  const addToOrderRef = React.useRef(null);
+  const priceTextInputRef = React.useRef<TextInput>(null);
+  const addToOrderRef = React.useRef<TextInput>(null);
   const isDistributor = useGetLoggedInUserType() === 'distributor';
   const isUserPermittedToEditPrice = useGetIsUserPermitted([
     'sales_order_price_edit',
@@ -67,7 +67,7 @@ export const ProductEditCard: React.FC<Props> = ({
     setIsAddOrderFocus(isFocus);
   };
   const onUpdatePrice = () => {
-    onSave(
+    onSave?.(
       {
         ...data,
         newPrice: Number(price),
@@ -164,7 +164,7 @@ export const ProductEditCard: React.FC<Props> = ({
                   <TouchableOpacity
                     style={globalStyles.mT4}
                     onPress={() => {
-                      onRemap(data);
+                      onRemap?.(data);
                     }}
                   >
                     <SVGS.Replace />
@@ -186,11 +186,10 @@ export const ProductEditCard: React.FC<Props> = ({
                   data={data}
                   isEdit={isPriceOrDiscountEdit}
                   onRemoveDiscount={() => {
-                    onSave(
+                    onSave?.(
                       {
                         ...data,
                         discount: 0,
-                        // @ts-ignore
                         discountType: data?.lineDiscount?.discountType,
                       },
                       false,
@@ -203,7 +202,7 @@ export const ProductEditCard: React.FC<Props> = ({
             {isEditable && (
               <TouchableOpacity
                 onPress={() => {
-                  onDelete(data);
+                  onDelete?.(data);
                 }}
               >
                 <Icon
@@ -349,7 +348,7 @@ export const ProductEditCard: React.FC<Props> = ({
           Boolean(data.productVariantId) &&
           isPriceOrDiscountEdit && (
             <View style={[globalStyles.alignSelfFlexEnd, globalStyles.mT12]}>
-              <TouchableOpacity onPress={() => onOpenDiscountModal(data)}>
+              <TouchableOpacity onPress={() => onOpenDiscountModal?.(data)}>
                 <Text
                   style={[
                     globalStyles.ttHovesMedium14,
@@ -382,7 +381,7 @@ export const LineDiscountDetails: React.FC<DiscountDetailsProps> = ({
   isEdit,
   onRemoveDiscount,
 }) => {
-  const isPercentDiscount = data?.lineDiscount.discountType === 'percent';
+  const isPercentDiscount = data?.lineDiscount?.discountType === 'percent';
   return (
     <View style={[globalStyles.flexRow]}>
       <Text
@@ -392,7 +391,7 @@ export const LineDiscountDetails: React.FC<DiscountDetailsProps> = ({
         ]}
       >
         <Text>{`${!isPercentDiscount ? '₹' : ''} ${
-          Number(data?.lineDiscount.discount) / (!isPercentDiscount ? 100 : 1)
+          Number(data?.lineDiscount?.discount) / (!isPercentDiscount ? 100 : 1)
         }${isPercentDiscount ? '%' : ''} Offer applied!`}</Text>
         {isPercentDiscount && (
           <Text>
@@ -403,7 +402,7 @@ export const LineDiscountDetails: React.FC<DiscountDetailsProps> = ({
               {getCalculatedAmount(
                 String(
                   ((data.price * data.newQty) / 100) *
-                    Number(data?.lineDiscount.discount)
+                    Number(data?.lineDiscount?.discount)
                 )
               )}
             </Text>
