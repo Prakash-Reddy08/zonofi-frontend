@@ -19,7 +19,7 @@ export const ChipsFilterView: React.FC<ChipsFilterView> = ({
   return (
     <View
       style={[
-        { height: 'auto', backgroundColor: colors['lightTheme'].background },
+        { backgroundColor: colors['lightTheme'].background },
         globalStyles.pH12,
         globalStyles.pV10,
         globalStyles.pT12,
