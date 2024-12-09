@@ -1,8 +1,8 @@
 import React from 'react';
 import { View, StatusBar, ScrollView, RefreshControl } from 'react-native';
 import {
-  ConfigModule,
   getUserData,
+  ConfigModule,
   getWorkspaceId,
   useAppSelector,
   useGetLoggedInUserType,
@@ -19,8 +19,8 @@ import {
   useGetHeaderText,
   HomeModalGroupRef,
   DateRangeInString,
-  useBackPressExitApp,
   DistributorAction,
+  useBackPressExitApp,
 } from '@zonofi/zono-app';
 import moment from 'moment';
 import { SalesHome } from './sales-home';

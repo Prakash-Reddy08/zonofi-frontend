@@ -394,6 +394,7 @@ export const ChatActionViewCampaignDrawer: React.FC<{
           getCampaignDetails();
         }}
         campaginDetails={campaginDetails?.data}
+        campaignId={campaignId}
         actionType={actionType}
         setRecentAddedCustomerIds={setRecentAddedCustomerIds}
         setRecentAddedProductIds={setRecentAddedProductIds}

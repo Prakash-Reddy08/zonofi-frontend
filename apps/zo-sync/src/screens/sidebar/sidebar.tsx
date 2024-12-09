@@ -42,7 +42,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ setCurrScreen }) => {
                   style={{ cursor: 'pointer' }}
                 />
               </span>
-              Tally Sync Setup
+              {erpSystemCode === 'TALLY' ? 'Tally Sync Setup' : 'Custom Setup'}
             </li>
           </ul>
         </div>
