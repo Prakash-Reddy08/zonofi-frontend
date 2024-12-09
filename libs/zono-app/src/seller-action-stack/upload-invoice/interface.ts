@@ -1,7 +1,7 @@
 export interface UploadInvoiceInputs {
   orderNumbers: OrderNumbers;
   invoiceNumber: string;
-  invoiceAmount: string;
+  invoiceAmount: string | undefined;
   invoiceDate: Date;
   dueDate: Date;
   note: string;

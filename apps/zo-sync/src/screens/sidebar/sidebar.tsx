@@ -1,0 +1,179 @@
+import React from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import './sidebar.scss';
+import { ZO_SVGS } from '../../assets/svg';
+import { getSelectedErpType, getUserData, useAppSelector } from '@zonofi/sync-store';
+
+// interface SidebarProps {
+//   setCurrScreen: React.Dispatch<React.SetStateAction<string>>;
+// }
+interface SidebarProps {
+  setCurrScreen: (screen: string) => void;
+}
+
+export const Sidebar: React.FC<SidebarProps> = ({ setCurrScreen }) => {
+  const navigate = useNavigate();
+  const userData = useAppSelector(getUserData);
+  const location = useLocation();
+  const erpSystemCode = useAppSelector(getSelectedErpType);
+
+
+  const handleNavigation = (screen: string, route: string) => {
+    setCurrScreen(screen);
+    navigate(route);
+  };
+
+  // const isActive = (route: string) => location.pathname.includes(route);
+  const isActive = (route: string) => {
+    const searchParams = new URLSearchParams(location.search);
+    return searchParams.get('screen') === route.split('=').pop();
+  };
+  return (
+    <div className="sidebar_section">
+      <div className="sidebar_topsection">
+        <div className="sidebat_top_sec">
+          <ul>
+            <li>
+              <span className="icon">
+                <img
+                  src={ZO_SVGS.BackArrow}
+                  alt="Back to Syncfile"
+                  onClick={() => navigate('/syncfile')}
+                  style={{ cursor: 'pointer' }}
+                />
+              </span>
+              {erpSystemCode === 'TALLY' ? 'Tally Sync Setup' : 'Custom Setup'}
+            </li>
+          </ul>
+        </div>
+        <div className="sidebar_userDetails">
+          <div className="icon">{}</div>
+          <h3 className="name">{userData.firstName || userData.lastName}</h3>
+          <p className="email">{userData.email}</p>
+          <p className="mobile">{userData.mobile.replace(/^0/, '+')}</p>
+        </div>
+        <div className="sidebar_mid_sec">
+          <ul>
+            {/* <li className="companies">
+              <a onClick={() => setCurrScreen('companies')}>
+
+                My Companies
+              </a>
+            </li>
+            <li className="sync">
+              <a onClick={() => setCurrScreen('syncHistory')}>Sync History</a>
+            </li>
+            <li className="products">
+              <a onClick={() => setCurrScreen('products')}>Products</a>
+            </li>
+            <li className="customers">
+              <a onClick={() => setCurrScreen('customers')}>Customers</a>
+            </li>
+            <li className="vouchers">
+              <a>Vouchers</a>
+            </li> */}
+
+            {erpSystemCode === 'TALLY' && (
+              <li
+                className={`companies ${
+                  isActive('/home?screen=companies') ? 'active' : ''
+                }`}
+              >
+                <a
+                  onClick={() =>
+                    handleNavigation('companies', '/home?screen=companies')
+                  }
+                >
+                  My Companies
+                </a>
+              </li>
+            )}
+
+            <li
+              className={`sync ${
+                isActive('/home?screen=syncHistory') ? 'active' : ''
+              }`}
+            >
+              <a
+                onClick={() =>
+                  handleNavigation('syncHistory', '/home?screen=syncHistory')
+                }
+              >
+                Sync History
+              </a>
+            </li>
+            <li
+              className={`products ${
+                isActive('/home?screen=products') ? 'active' : ''
+              }`}
+            >
+              <a
+                onClick={() =>
+                  handleNavigation('products', '/home?screen=products')
+                }
+              >
+                Products
+              </a>
+            </li>
+            <li
+              className={`customers ${
+                isActive('/home?screen=customers') ? 'active' : ''
+              }`}
+            >
+              <a
+                onClick={() =>
+                  handleNavigation('customers', '/home?screen=customers')
+                }
+              >
+                Customers
+              </a>
+            </li>
+            <li
+              className={`vouchers ${
+                isActive('/home?screen=vouchers') ? 'active' : ''
+              }`}
+            >
+              <a
+                onClick={() =>
+                  handleNavigation('vouchers', '/home?screen=vouchers')
+                }
+              >
+                Vouchers
+              </a>
+            </li>
+          </ul>
+        </div>
+        <div className="sidebar_last_sec">
+          <ul>
+            {/* <li className="settings">
+              <a onClick={() => setCurrScreen('settings')}>
+
+                Settings
+              </a>
+            </li> */}
+            <li
+              className={`settings ${
+                isActive('/home?screen=settings') ? 'active' : ''
+              }`}
+            >
+              <a
+                onClick={() =>
+                  handleNavigation('settings', '/home?screen=settings')
+                }
+              >
+                Settings
+              </a>
+            </li>
+            <li className="logout">
+              <a href="/">Logout</a>
+            </li>
+          </ul>
+        </div>
+      </div>
+      <div className="sidebar_bottomsection">
+        <p>© 2024 Zono Tradetech</p>
+        <p>v1.2</p>
+      </div>
+    </div>
+  );
+};

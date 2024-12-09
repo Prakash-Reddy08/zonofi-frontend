@@ -66,4 +66,8 @@ export * from './download-view';
 export * from './animated-picker';
 export * from './animated-date-picker';
 export * from './animated-time-picker';
+export * from './next-action-button';
+export * from './upload-file-view';
+export * from './add-items-view';
 export * from './select-input';
+export * from './product-image-card';

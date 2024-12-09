@@ -23,9 +23,9 @@ import {
   updateCurrentChannel,
   useCreateCustomerThreadMutation,
 } from '@zonofi/seller-rtk-store';
-import { mobileNumberValidate, valueRequired } from '../helpers';
 import { ActivityIndicator } from 'react-native';
 import { useGetChannelDetails } from '@zonofi/chats-common';
+import { mobileNumberValidate, valueRequired } from '@zonofi/common';
 
 interface Props {
   navigation: any;

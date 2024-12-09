@@ -408,7 +408,6 @@ export const ConversationView: React.FC<ConversationProps> = ({
                   justifyContent: 'center',
                   alignContent: 'center',
                   gap: 4,
-                  boxShadow: assignTeamPop ? '0px 4px 6px #A7D9F5' : 'none',
                 }}
                 onClick={() => {
                   setAssignTeamPop(!assignTeamPop);
@@ -430,7 +429,7 @@ export const ConversationView: React.FC<ConversationProps> = ({
                 <div
                   style={{
                     width: '361px',
-                    height: '380px',
+                    height: '483px',
                     padding: 16,
                     gap: 12,
                     boxShadow: '0px 4px 8px rgba(0, 0, 0, 0.1)',
@@ -445,7 +444,7 @@ export const ConversationView: React.FC<ConversationProps> = ({
                   }}
                 >
                   <div>
-                    <span
+                    <div
                       style={{
                         fontFamily: 'Segoe-UI',
                         fontWeight: 600,
@@ -454,8 +453,19 @@ export const ConversationView: React.FC<ConversationProps> = ({
                         color: '#000000',
                       }}
                     >
-                      Assign team member
-                    </span>
+                      Assign team member to issue
+                    </div>
+                    <p
+                      style={{
+                        fontFamily: 'Segoe-UI',
+                        fontWeight: 400,
+                        fontSize: 12,
+                        marginTop: 10,
+                      }}
+                    >
+                      Assigned team member will have access to respond and solve
+                      the issue
+                    </p>
                     <HeaderAssignTeamMember />
                   </div>
                 </div>

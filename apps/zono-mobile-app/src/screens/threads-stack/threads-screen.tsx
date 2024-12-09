@@ -1,5 +1,5 @@
 import { View } from 'react-native';
-import { ZonoDistributorBottomNavigationStackNavProps } from '../../navigation';
+import { BottomNavigationStackNavProps } from '@zonofi/zono-app';
 import {
   InviteUserType,
   Strings,
@@ -18,7 +18,7 @@ import React from 'react';
 import { useGetLoggedInUserType } from '@zonofi/seller-rtk-store';
 
 export const ThreadsScreen: React.FC<
-  ZonoDistributorBottomNavigationStackNavProps<'ThreadsScreen'>
+  BottomNavigationStackNavProps<'ThreadsScreen'>
 > = ({ navigation, route }) => {
   const ref = React.useRef<ThreadScreenModalRef>(null);
   const { subHeaderText } = useGetHeaderText();
@@ -37,12 +37,12 @@ export const ThreadsScreen: React.FC<
       screen: ZONOAPPROUTES.THREAD_SEARCH_SCREEN,
     });
   };
-  const onNavigateClosedThreads = () => {
+  const onNavigateClosedThreads = React.useCallback(() => {
     // @ts-ignore
     navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
       screen: ZONOAPPROUTES.CLOSED_THREAD_SCREEN,
     });
-  };
+  }, []);
 
   return (
     <>

@@ -1,9 +1,12 @@
-import React, { useContext, useState } from 'react';
+import React, { useContext, useMemo, useState } from 'react';
 
 import { useDashboardAppliedFilters } from './hooks/useDashboardAppliedFilters';
 
 import './DashboardAppliedFilters.scss';
 import { CustomPopUp, ThemeContext } from '@zonofi/shared';
+import { Z_SVGS } from '@zonofi/seller-design-system';
+import { SHARED_SVGS } from '@zonofi/shared';
+
 import {
   DashboardAppliedFilter,
   DashboardFilterEnum,
@@ -16,7 +19,7 @@ interface DashboardAppliedFiltersFiltersProps {
   appliedFiltersData: DashboardAppliedFilter[];
   fetchDashboardFiltersApi: (dashboardFilterEnum: DashboardFilterEnum) => void;
   dashboardFiltersData: AppliedFilterItem[];
-  updateDashboardFiltersApi: (data: DashboardAppliedFilter) => void;
+  updateDashboardFiltersApi: any;
   filtersEdit: boolean;
   setAppliedFiltersData?: any;
 }
@@ -51,6 +54,62 @@ export const DashboardAppliedFilters: React.FC<
     getFilterHeaderText,
   } = useDashboardAppliedFilters({ appliedFiltersData, dashboardFiltersData });
 
+  const updateFilterList = useMemo(() => {
+    if (appliedFiltersData?.length === 0) {
+      // No filters applied, show state, category, product
+      return [
+        DashboardAppliedFiltersEnum.STATE,
+        DashboardAppliedFiltersEnum.CATEGORY,
+        DashboardAppliedFiltersEnum.PRODUCT,
+      ];
+    } else if (
+      appliedFiltersData.some(
+        (filter) =>
+          filter?.name === DashboardAppliedFiltersEnum.STATE &&
+          filter?.options.length > 0
+      ) &&
+      !appliedFiltersData.some(
+        (filter) =>
+          filter?.name === DashboardAppliedFiltersEnum.DISTRICT &&
+          filter?.options.length > 0
+      )
+    ) {
+      // If 'state' is applied but not 'district'
+      return [
+        DashboardAppliedFiltersEnum.STATE,
+        DashboardAppliedFiltersEnum.DISTRICT,
+        DashboardAppliedFiltersEnum.CATEGORY,
+        DashboardAppliedFiltersEnum.PRODUCT,
+      ];
+    } else if (
+      appliedFiltersData.some(
+        (filter) =>
+          filter?.name === DashboardAppliedFiltersEnum.STATE &&
+          filter?.options.length > 0
+      ) &&
+      appliedFiltersData.some(
+        (filter) =>
+          filter?.name === DashboardAppliedFiltersEnum.DISTRICT &&
+          filter?.options.length > 0
+      )
+    ) {
+      // If both 'state' and 'district' are applied
+      return [
+        DashboardAppliedFiltersEnum.STATE,
+        DashboardAppliedFiltersEnum.DISTRICT,
+        DashboardAppliedFiltersEnum.PINCODE,
+        DashboardAppliedFiltersEnum.CATEGORY,
+        DashboardAppliedFiltersEnum.PRODUCT,
+      ];
+    }
+    // Default case if none of the conditions match
+    return [
+      DashboardAppliedFiltersEnum.STATE,
+      DashboardAppliedFiltersEnum.CATEGORY,
+      DashboardAppliedFiltersEnum.PRODUCT,
+    ];
+  }, [appliedFiltersData]);
+
   React.useEffect(() => {
     if (filtersEdit) {
       inputRef.current?.focus();
@@ -79,20 +138,22 @@ export const DashboardAppliedFilters: React.FC<
                 </div>
                 <div
                   className="top-container-item-cross"
-                  style={theme.fontConfig.regular}
+                  style={{...theme.fontConfig.regular}}
                   onClick={() => {
                     const newOptions = options?.filter(
                       (y) => y?.id !== option?.id
                     );
 
                     updateDashboardFiltersApi({
-                      name: segmentAnalysis,
-                      options: newOptions,
+                      data: {
+                        name: segmentAnalysis,
+                        options: newOptions,
+                      },
+                      clearFilter: false,
                     });
-                    console.log('onClickEvent at DashBoared');
                   }}
                 >
-                  ⛌
+                   <img src={SHARED_SVGS?.Default} alt="close Icon" width={22} height={22} style={{marginTop:5}}/>
                 </div>
               </div>
             ))}
@@ -102,7 +163,6 @@ export const DashboardAppliedFilters: React.FC<
             ref={inputRef}
             value={segmentInput}
             onChange={(e) => {
-              console.log('click input');
               setSegmentInput(e.target.value);
             }}
             style={theme.fontConfig.regular}
@@ -124,11 +184,14 @@ export const DashboardAppliedFilters: React.FC<
                 <div
                   className="content-container-list-item"
                   onClick={() => {
-                    console.log('return newOptionsm,', options, x);
                     const updateOptions = options ? [...options, x] : [x];
+                    console.log(updateOptions, 'returns the NewOptions');
                     updateDashboardFiltersApi({
-                      name: segmentAnalysis,
-                      options: updateOptions,
+                      data: {
+                        name: segmentAnalysis,
+                        options: updateOptions,
+                      },
+                      clearFilter: false,
                     });
                   }}
                 >
@@ -161,11 +224,12 @@ export const DashboardAppliedFilters: React.FC<
             Filter by
           </div>
           <div className="dashboard-filters-list-container">
-            {filterList?.map((item) => (
+            {updateFilterList?.map((item) => (
               <div
                 className="dashboard-filters-list-item"
                 onClick={() => {
                   setSelectedFilter(item);
+                  setSegmentInput('');
                   fetchDashboardFiltersApi(
                     DashboardAppliedFiltersEnum.PRODUCT === item
                       ? DashboardFilterEnum.SKU
@@ -177,7 +241,7 @@ export const DashboardAppliedFilters: React.FC<
                   className="dashboard-filters-list-item-text"
                   style={theme.fontConfig.regular}
                 >
-                  {item}
+                  {item.charAt(0).toUpperCase() + item.slice(1)}
                 </div>
               </div>
             ))}
@@ -215,19 +279,22 @@ export const DashboardAppliedFilters: React.FC<
                 </div>
                 <div
                   className="filter-close-item"
-                  style={theme.fontConfig.regular}
+                  style={{...theme.fontConfig.regular,marginLeft:0}}
                   onClick={() => {
                     const newOptions = item?.options?.filter(
                       (y) => y?.id !== x?.id
                     );
 
                     updateDashboardFiltersApi({
-                      name: item?.name,
-                      options: newOptions,
+                      data: {
+                        name: item?.name,
+                        options: newOptions,
+                      },
+                      clearFilter: false,
                     });
                   }}
                 >
-                  ⛌
+                  <img src={SHARED_SVGS?.Default} alt="close Icon" width={20} height={20} style={{marginTop:5}}/>
                 </div>
               </div>
             </>
@@ -263,11 +330,12 @@ export const DashboardAppliedFilters: React.FC<
                     fontSize: '12px',
                     fontFamily: 'Segoe-UI-SemiBold',
                   }}
-                  onClick={() => {
+                  onClick={async () => {
+                    await updateDashboardFiltersApi({ clearFilter: true });
                     setAppliedFiltersData([]);
                   }}
                 >
-                  clear Filter
+                  Clear Filter
                 </button>
               )}
             </div>

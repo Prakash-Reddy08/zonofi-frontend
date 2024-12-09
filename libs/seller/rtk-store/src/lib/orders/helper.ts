@@ -3,6 +3,7 @@ import {
   ComOrderData,
   ComOrderDataLine,
   CreateOrderResponse,
+  OrderedUserType,
   POLines,
   PoOrderDetailsResponse,
 } from './model';
@@ -34,6 +35,7 @@ const extractDataFromOrder = (
     distributorFirmName,
     fullFillmentLocationId,
     tags,
+    userType,
   } = data || {};
   const orderlines: ComOrderDataLine[] = lines?.map((line) => {
     const {
@@ -107,6 +109,7 @@ const extractDataFromOrder = (
     notifyToBuyer: Boolean(notifyToBuyer),
     cfaId: fullFillmentLocationId,
     tags: tags,
+    userType,
   };
 };
 
@@ -131,6 +134,7 @@ const extractDataFromPO = (data: PoOrderDetailsResponse): ComOrderData => {
     customerName,
     customerFirmName,
     tags,
+    userType,
   } = data || {};
   const polines: ComOrderDataLine[] = lines?.map((line) => {
     const {
@@ -208,6 +212,7 @@ const extractDataFromPO = (data: PoOrderDetailsResponse): ComOrderData => {
     notifyToBuyer: Boolean(notifyToBuyer),
     cfaId: lines?.find(({ cfaId }) => !isUndefined(cfaId))?.cfaId,
     tags,
+    userType: userType as OrderedUserType,
   };
 };
 

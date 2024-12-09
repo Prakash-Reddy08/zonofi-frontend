@@ -30,6 +30,8 @@ import {
   CampaignDetailsV2Request,
   CampaignFiltersResponse,
   CampaignFiltersRequest,
+  PublishCampaignResponse,
+  PublishCampaignRequest,
 } from './model';
 
 export const campaginsApi = Api.injectEndpoints({
@@ -131,7 +133,7 @@ export const campaginsApi = Api.injectEndpoints({
         return {
           url: `/hub/commerce-v2/campaigns/customers/${workspaceId}`,
           method: 'GET',
-          params: params,
+          params: { ...params, random: Math.random() },
         };
       },
     }),
@@ -156,7 +158,7 @@ export const campaginsApi = Api.injectEndpoints({
       query: (args) => {
         return {
           url: `hub/commerce-v2/campaigns/details/customer/${args?.workspaceId}`,
-          params: args?.params,
+          params: { ...args?.params, random: Math.random() },
           method: 'GET',
         };
       },
@@ -183,8 +185,22 @@ export const campaginsApi = Api.injectEndpoints({
         return {
           url: `/hub/commerce-v2/campaigns/customers`,
           method: 'DELETE',
-          params: { params, random: Math.random() },
+          params: { ...params, random: Math.random() },
           body: { customerIds },
+        };
+      },
+    }),
+
+    publishCampaign: builder.mutation<
+      PublishCampaignResponse,
+      PublishCampaignRequest
+    >({
+      query({ workspaceId, sellerWorkspaceId, body }) {
+        return {
+          url: `/hub/commerce-v2/campaigns/publish/${workspaceId}`,
+          method: 'POST',
+          params: { sellerWorkspaceId },
+          body: body,
         };
       },
     }),
@@ -208,8 +224,38 @@ export const campaginsApi = Api.injectEndpoints({
             eitherOr: true,
             selected: false,
           }));
+          const imagePreviewArray = response?.data?.imagePreview?.map(
+            (imagePreview) => ({
+              id: imagePreview,
+              name: imagePreview === 'LIST' ? 'One Frame' : 'Carousel',
+              eitherOr: true,
+              selected: false,
+            })
+          );
+
+          const typeArray = response?.data?.type?.map((type) => ({
+            id: type,
+            name: type,
+            eitherOr: true,
+            selected: false,
+          }));
+
           const statusList = mapDataToInputItems(
             statusArray,
+            'id',
+            'name',
+            'false'
+          ).filter((x: any) => x.value);
+
+          const imagePreviewList = mapDataToInputItems(
+            imagePreviewArray,
+            'id',
+            'name',
+            'false'
+          ).filter((x: any) => x.value);
+
+          const typeList = mapDataToInputItems(
+            typeArray,
             'id',
             'name',
             'false'
@@ -220,6 +266,18 @@ export const campaginsApi = Api.injectEndpoints({
               screen: SiftScreenEnum.CAMPAIGN_LIST_SCREEN,
               filters: {
                 campaignStatus: statusList,
+                imagePreview: imagePreviewList,
+                type: typeList,
+              },
+            })
+          );
+          dispatch(
+            updateSiftByScreen({
+              screen: SiftScreenEnum.SEND_CAMPAIGN_SCREEN,
+              filters: {
+                campaignStatus: statusList,
+                imagePreview: imagePreviewList,
+                type: typeList,
               },
             })
           );
@@ -243,4 +301,5 @@ export const {
   useRemoveProductFromCampaignMutation,
   useGetCampaignProductsMutation,
   useLazyGetCampaignFiltersQuery,
+  usePublishCampaignMutation,
 } = campaginsApi;

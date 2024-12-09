@@ -1,0 +1,67 @@
+@font-face {
+  font-family: Segoe-UI-Regular;
+  src: url(../assets/fonts/Segoe-UI.ttf);
+}
+@font-face {
+  font-family: Segoe-UI-Bold;
+  src: url(../assets/fonts/Segoe-UI-Bold.ttf);
+}
+@font-face {
+  font-family: Segoe-UI-Semibold;
+  src: url(../assets/fonts/Segoe-UI-SemiBold.ttf);
+}
+
+.font-regular {
+  font-family: Segoe-UI-Regular;
+}
+
+.font-bold {
+  font-family: Segoe-UI-Bold;
+}
+
+.font-semibold {
+  font-family: Segoe-UI-Semibold;
+}
+
+body {
+  padding: 0;
+  margin: 0;
+  font-family: 'Segoe-UI-Regular';
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+#root {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.loading-spinner {
+  border: 4px solid #f3f3f3;
+  border-radius: 50%;
+  border-top: 4px solid #164b68;
+  width: 40px;
+  height: 40px;
+  -webkit-animation: spin 2s linear infinite;
+  /* Safari */
+  animation: spin 2s linear infinite;
+}
+@keyframes spin {
+  0% {
+    transform: rotate(0deg);
+  }
+
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+.page-loading-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+}

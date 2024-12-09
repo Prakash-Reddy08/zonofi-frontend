@@ -5,24 +5,23 @@ import {
 } from '@zonofi/seller-design-system';
 import {
   AllInclusiveTable,
-  CustomPopUp,
-  getTagItem,
-  ProductTitleWithImageCommon,
+  colors,
   SHARED_SVGS,
   TableSkeleton,
+  Tag,
 } from '@zonofi/shared';
 import React from 'react';
 import { useProductsList } from '../hooks/useProductsList';
 import { getFormattedAmount } from '@zonofi/common';
-import { GetString } from '@zonofi/zo-components';
 import { EmptyView } from '@zonofi/commerce-design-system';
 import { CampaignDataProps } from '../CreateCampaignsDrawer';
 import {
   StringInputItemOptions,
   ListInputItemOptions,
-  SchemeTypes,
 } from '@zonofi/seller-rtk-store';
-import { isEmpty, isString } from 'lodash';
+import {
+  ProductTitleWithImage,
+} from '@zonofi/commerce-common';
 
 interface ProductsListProps {
   campaignData: CampaignDataProps;
@@ -40,24 +39,20 @@ export const ProductsList: React.FC<ProductsListProps> = ({
     productsResponse,
     setPageNo,
     setPageSize,
-  } = useProductsList({ campaignData, onChange });
+    selectedCategoryId,
+    setSelectedCategoryId,
+  } = useProductsList({ campaignData, onChange, assignedProductIds });
 
   const getProductData = () => {
     if (productsResponse.isSuccess) {
       return productsResponse.data.products.map((item) => ({
-        sku: {
+        productTitle: {
           title: (
-            <ProductTitleWithImageCommon
-              product={{
-                name: item.productVariants[0].name,
-                sku: item.parentSku,
-                categories: item.productVariants[0].categories || [],
-                redirectUrl: item.productVariants[0]?.assets[0]?.redirectUrl,
-              }}
+            <ProductTitleWithImage
+              product={item.productVariants[0]}
               onClick={() => {}}
             />
           ),
-          // <GetString text={item.parentSku} fontColor="#32A7E8" />,
           image: (
             <img
               src={
@@ -106,55 +101,24 @@ export const ProductsList: React.FC<ProductsListProps> = ({
             />
           ),
         },
-        productTitle: [
-          item?.productVariants?.[0]?.name
-            ? item?.productVariants?.[0]?.name
-            : '-',
-          item?.productVariants?.[0]?.promotions &&
-          !isEmpty(item?.productVariants?.[0]?.promotions) ? (
-            <div style={{}}>
-              {item?.productVariants?.[0]?.promotions
-                .slice(0, 2)
-                .map((item) => {
-                  return (
-                    <OfferTooltip
-                      variant={
-                        item?.promotionType === SchemeTypes.BUYXGETY
-                          ? 'Free Product'
-                          : 'Discount'
-                      }
-                      text={
-                        item?.promotionType === SchemeTypes.BUYXGETY
-                          ? `Buy ${item?.minQtyASC} Qty, get ${item?.freeQtyASC} free`
-                          : `Buy ${item?.minQtyASC} Qty, get ${item?.discount} % off`
-                      }
-                      promotionId={item?.id}
-                    />
-                  );
-                })}
-            </div>
-          ) : null,
-        ],
-        categories:
-          item.productVariants[0]?.categories?.length === 0 ? (
-            '-'
-          ) : (
-            <div className="campaign-products-list-categories">
-              {item.productVariants[0].categories
-                ?.slice(0, item.productVariants[0].categories.length)
-                .map(
-                  (item: any) =>
-                    item &&
-                    getTagItem(
-                      item['categoryName'],
-                      20,
-                      false,
-                      false,
-                      () => null
-                    )
-                )}
-            </div>
-          ),
+        status: (
+          <Tag
+            style={{
+              backgroundColor: item?.productVariants?.[0]?.enabled
+                ? colors.middleGreen.opacity10
+                : colors.persianRed.opacity10,
+              text: item?.productVariants?.[0]?.enabled
+                ? colors.munsellGreen.primary
+                : colors.venetianRed.color,
+              borderColor: colors.transparent.color,
+              borderRadius: 4,
+            }}
+            label={item.productVariants[0]?.enabled ? 'ACTIVE' : 'INACTIVE'}
+            borderless={true}
+            letterSpacing={true}
+          />
+        ),
+        scheme: item?.productVariants?.[0]?.promotions?.[0]?.promotion ?? '-',
         price: getFormattedAmount(Number(item.productVariants[0]?.PTR) / 100),
       }));
     }

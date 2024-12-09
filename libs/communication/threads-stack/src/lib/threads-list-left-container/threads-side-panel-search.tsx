@@ -26,8 +26,6 @@ import {
   ThreadSearchView,
 } from '../thread-search-view';
 import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
-import { color } from '@mui/system';
-import { black } from 'react-native-paper/lib/typescript/styles/colors';
 
 export const ThreadsSidePanelSearch: React.FunctionComponent = () => {
   const { theme } = React.useContext(ThemeContext);
@@ -51,18 +49,30 @@ export const ThreadsSidePanelSearch: React.FunctionComponent = () => {
     };
   }, []);
 
+  // calling the search query api
+  React.useEffect(() => {
+    const delayDebounceFn = setTimeout(() => {
+      searchThreads({
+        searchKey: searchText,
+        sellerWorkspaceId: sellerWorkSpaceId || workSpaceId,
+      });
+    }, 300);
+
+    return () => clearTimeout(delayDebounceFn);
+  }, [searchText, searchThreads, sellerWorkSpaceId, workSpaceId]);
+
   const onCreateThread = (inviteId: string) => {
     createThread({ sellerWorkspaceId: workSpaceId, inviteIds: [inviteId] });
   };
 
   // calling the search query api
-  React.useEffect(() => {
-    searchText.length >= 2 &&
-      searchThreads({
-        searchKey: searchText,
-        sellerWorkspaceId: sellerWorkSpaceId || workSpaceId,
-      });
-  }, [searchThreads, sellerWorkSpaceId, searchText, workSpaceId]);
+  // React.useEffect(() => {
+  //   searchText.length >= 2 &&
+  //     searchThreads({
+  //       searchKey: searchText,
+  //       sellerWorkspaceId: sellerWorkSpaceId || workSpaceId,
+  //     });
+  // }, [searchThreads, sellerWorkSpaceId, searchText, workSpaceId]);
 
   // For Add Member UI in the search list
   const AddMemberObj: ThreadSearchItemProps = {
@@ -251,7 +261,7 @@ export const ThreadsSidePanelSearch: React.FunctionComponent = () => {
           display: 'flex',
           justifyContent: 'center',
           flex: 1,
-          margin: '10px 12px 10px 16px', 
+          margin: '10px 12px 10px 16px',
           width: 'auto',
           border: '1px solid #5281B0',
           borderRadius: 6,
@@ -262,7 +272,7 @@ export const ThreadsSidePanelSearch: React.FunctionComponent = () => {
         onChange={(e) => {
           setSearchText(e.target.value);
         }}
-        sx={{ ...theme.fontConfig.semiBold, color: '#rgb(36, 43, 53)'}}
+        sx={{ ...theme.fontConfig.semiBold, color: '#rgb(36, 43, 53)' }}
         placeholder="Search"
         startAdornment={
           <InputAdornment
@@ -287,7 +297,7 @@ export const ThreadsSidePanelSearch: React.FunctionComponent = () => {
         }
         onFocus={() => setShowSearchBar(true)}
         onBlur={() => setShowSearchBar(false)}
-        inputProps={{ style: { height: '32px', padding: 0} }}
+        inputProps={{ style: { height: '32px', padding: 0 } }}
       />
       {searchText && <ThreadSearchView searchViewObj={AllThreadDetails} />}
 

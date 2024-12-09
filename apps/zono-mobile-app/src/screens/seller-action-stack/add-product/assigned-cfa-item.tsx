@@ -26,6 +26,7 @@ interface Props {
   index: number;
   containerLength: number;
   item: CFAWithMOQ;
+  isDefault?: boolean;
 }
 export const AssignCfaItem: React.FC<Props> = ({
   id,
@@ -42,6 +43,7 @@ export const AssignCfaItem: React.FC<Props> = ({
   containerStyle,
   containerLength,
   index,
+  isDefault = false,
 }) => {
   const [isEdit, setIsEdit] = React.useState<boolean>(false);
   const onEditPress = () => {
@@ -54,22 +56,24 @@ export const AssignCfaItem: React.FC<Props> = ({
       isDisable: false,
       onPress: onEditPress,
     },
-    ...(totalCfaCount > 1
+    ...(!isDefault
       ? [
           {
             icon: <SVGS.RemoveThread color={colors['lightTheme'].grey} />,
-            isDisable: totalCfaCount <= 1,
+            isDisable: !!isDefault,
             onPress: () => onDelete?.(id),
           },
         ]
       : []),
   ];
+
   const selectActions = [
     {
       icon: (
         <Checkbox
           isSelected={isSelected}
           id={id}
+          isDisable={!!isDefault}
           onPress={() => onCheckboxPress?.(item)}
         />
       ),
@@ -77,6 +81,7 @@ export const AssignCfaItem: React.FC<Props> = ({
       onPress: () => {},
     },
   ];
+
   return (
     <View
       style={[

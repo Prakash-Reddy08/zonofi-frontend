@@ -6,11 +6,12 @@ import { GradientButton, Text } from '../../common';
 
 interface CampaignListEmptyComponentProps {
   onCreateCampaign: () => void;
+  campaignWrite?: boolean;
 }
 
 export const CampaignListEmptyComponent: React.FC<
   CampaignListEmptyComponentProps
-> = ({ onCreateCampaign = () => {} }) => {
+> = ({ onCreateCampaign = () => {}, campaignWrite = true }) => {
   return (
     <View style={[globalStyles.flex1, globalStyles.alCentJcCenter]}>
       <Text
@@ -36,21 +37,25 @@ export const CampaignListEmptyComponent: React.FC<
         {Strings.NO_CAMPAIGN_SUB}
       </Text>
 
-      <View>
-        <GradientButton
-          onPress={onCreateCampaign}
-          text={Strings.CREATE_CAMPAIGN}
-          gradientColor={Object.values(colors['lightTheme'].secondaryGradient)}
-          disabled={false}
-          isLoading={false}
-          containerStyle={[
-            globalStyles.pH28,
-            globalStyles.alignItemsCenter,
-            globalStyles.borderRd10,
-            globalStyles.pV14,
-          ]}
-        />
-      </View>
+      {campaignWrite && (
+        <View>
+          <GradientButton
+            onPress={onCreateCampaign}
+            text={Strings.CREATE_CAMPAIGN}
+            gradientColor={Object.values(
+              colors['lightTheme'].secondaryGradient
+            )}
+            disabled={false}
+            isLoading={false}
+            containerStyle={[
+              globalStyles.pH28,
+              globalStyles.alignItemsCenter,
+              globalStyles.borderRd10,
+              globalStyles.pV14,
+            ]}
+          />
+        </View>
+      )}
     </View>
   );
 };

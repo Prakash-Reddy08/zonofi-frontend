@@ -11,7 +11,7 @@ import {
 import LottieView from 'lottie-react-native';
 import React from 'react';
 import { View } from 'react-native';
-import { SellerActionStackNavProps } from '../../navigation';
+import { SellerActionStackNavProps } from '@zonofi/zono-app';
 import { PublishToBotRes } from '@zonofi/seller-rtk-store';
 
 interface OrderProcessState {

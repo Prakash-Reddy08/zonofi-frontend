@@ -28,6 +28,8 @@ export const CampaignDetailHeader: React.FC<CampaignDetailsHeaderProps> = ({
         ? campaginDetails?.data?.status === PublishStatus?.PUBLISHED
         : false,
     });
+
+    
   return (
     <div className="campaign-detail-header">
       <div

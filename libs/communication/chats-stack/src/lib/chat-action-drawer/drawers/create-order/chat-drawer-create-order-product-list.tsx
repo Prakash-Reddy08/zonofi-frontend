@@ -9,10 +9,8 @@ import {
   CustomPopUp,
   Tag,
   TableSkeleton,
-  TostMsg,
   CustomSvg,
   globalStyles,
-  ProductTitleWithImageCommon,
 } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import {
@@ -43,11 +41,11 @@ import {
   getActivePOOrderLines,
   openCartModal,
   getCartSummary,
+  updateSearchKey,
 } from '@zonofi/seller-rtk-store';
-import { ChatActionType, MessageType } from '@zonofi/common';
-
+import { ChatActionType } from '@zonofi/common';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import { getFormattedAmount, titleTruncate } from '@zonofi/common';
+import { getFormattedAmount } from '@zonofi/common';
 import _ from 'lodash';
 import {
   AppliedSmartFilterView,
@@ -55,6 +53,7 @@ import {
   EmptyView,
   OfferTooltip,
 } from '@zonofi/seller-design-system';
+import { ProductTitleWithImageCommon } from '@zonofi/commerce-common';
 
 interface ChatDrawerForCreateOrderProps {
   setSelectedIds: React.Dispatch<React.SetStateAction<number[]>>;
@@ -77,7 +76,8 @@ export const ChatDrawerCreateOrderProductListTab: React.FC<
   const searchKey = useAppSelector(getSearchKey);
   const [pageNo, setPageNo] = useState(1);
   const [pageSize, setPageSize] = useState(pagination ?? 20);
-  const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
+  const getSelectedIds = (key: ListInputItemOptions) =>
+    getSelectedFilterIds(appliedFilters, key);
   const containerRef = useRef<any>(null);
   const listItemRefs = useRef<any[]>([]);
   const [postCart, cartResponse] = useUpdateActiveOrderItemMutation();
@@ -846,6 +846,7 @@ export const ChatDrawerCreateOrderProductListTab: React.FC<
                 cursor: cartSummary?.totalSKUCount > 0 ? 'pointer' : 'default',
               }}
               onClick={() => {
+                dispatch(updateSearchKey(''));
                 dispatch(
                   updateChatActionDrawer({
                     open: false,

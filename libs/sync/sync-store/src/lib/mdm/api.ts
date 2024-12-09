@@ -1,0 +1,116 @@
+import { Api } from '../api';
+import {
+  BulkImportDataRequest,
+  ErpFileUploadRequest,
+  ErpFileUploadResponse,
+  ListErpUploadsRequest,
+  ListErpUploadsResponse,
+  BulkImportDataRequestUpload,
+  BulkImportDataResponse,
+  BulkImportDataResponseUpload
+} from './model';
+
+export const erpApi = Api.injectEndpoints({
+  endpoints: (builder) => ({
+    getUploadBatchDetails: builder.query<
+      BulkImportDataResponse,
+      BulkImportDataRequest
+    >({
+      query(arg) {
+        return {
+          url: `mdm-integration/uploadbatch/details/${arg?.uploadBatchId}`,
+          method: 'POST',
+          params: arg?.params,
+          body: arg?.body,
+        };
+      },
+    }),
+    getUploadBatchUpload: builder.query<
+    BulkImportDataResponseUpload,
+    BulkImportDataRequestUpload
+  >({
+    query(arg) {
+      return {
+        url: `mdm-integration/uploadbatch/details`,
+        method: 'GET',
+        params: arg?.params,
+      };
+    },
+  }),
+    erpFileUpload: builder.mutation<
+      ErpFileUploadResponse,
+      ErpFileUploadRequest
+    >({
+      query(args) {
+        return {
+          url: `mdm-integration/erp-sync/file-upload/${args?.workspaceId}`,
+          method: 'POST',
+          params: args?.params,
+          body: args?.body,
+        };
+      },
+    }),
+    listErpUploads: builder.mutation<
+      ListErpUploadsResponse,
+      ListErpUploadsRequest
+    >({
+      query(args) {
+        return {
+          url: `mdm-integration/erp-sync/history/${args?.workspaceId}`,
+          method: 'POST',
+          params: args?.params,
+        };
+      },
+    }),
+    getErpSyncSettings: builder.query<
+      any,
+      {
+        params: {
+          sellerWorkspaceId: string;
+          erpSystemCode: string;
+        };
+      }
+    >({
+      query(args) {
+        return {
+          url: 'mdm-integration/erp-sync/settings',
+          method: 'GET',
+          params: args?.params,
+        };
+      },
+    }),
+    updateErpSyncSettings: builder.query<
+      any,
+      {
+        params: {
+          sellerWorkspaceId: string;
+          erpSystemCode: string;
+        };
+        body: {
+          host: string;
+          port: number;
+          syncType: string;
+          frequency: string;
+          filesPath: string;
+        };
+      }
+    >({
+      query(args) {
+        return {
+          url: 'mdm-integration/erp-sync/settings',
+          method: 'POST',
+          params: args?.params,
+        };
+      },
+    }),
+  }),
+});
+
+export const {
+  useLazyGetUploadBatchDetailsQuery,
+  useErpFileUploadMutation,
+  useListErpUploadsMutation,
+  useLazyGetErpSyncSettingsQuery,
+  useUpdateErpSyncSettingsQuery,
+  useLazyGetUploadBatchUploadQuery
+} = erpApi;

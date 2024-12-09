@@ -11,6 +11,10 @@ import {
   SHARED_SVGS,
   TableSkeleton,
   ThemeContext,
+  TexWithTruncate,
+  SHARED_PNGS,
+  globalStyles,
+  SuccessModal,
 } from '@zonofi/shared';
 import { useCampaingScreen } from '../hooks/useCampaignScreen';
 import { CreateCampaignDrawer } from '@zonofi/commerce-campaign-stack';
@@ -24,6 +28,9 @@ import {
   CampaignActionType,
   PublishStatus,
   SiftScreenEnum,
+  updateEpochTimeWithScreen,
+  dispatch,
+  EpochScreenType,
 } from '@zonofi/seller-rtk-store';
 export const CampaignScreen: React.FC<{}> = () => {
   const { theme } = useContext(ThemeContext);
@@ -37,13 +44,16 @@ export const CampaignScreen: React.FC<{}> = () => {
     pageSize,
     openCalender,
     dateSelectionRange,
-    setDateSelectionRange,
     setOpenCalender,
     getColor,
     setPageNo,
     setPageSize,
     setOpenDrawer,
     getAllCampaignList,
+    isUserPermittedToCreateCampaign,
+    successModal,
+    setSuccessModal,
+    campaignId
   } = useCampaingScreen();
 
   const getColumnData = () => {
@@ -59,16 +69,22 @@ export const CampaignScreen: React.FC<{}> = () => {
         >
           <img
             alt="img"
-            src={item?.assets[0]?.source ?? SHARED_SVGS.SampleProductIcon}
+            src={
+              item?.assets[0]?.source && item?.imagePreview === 'LIST'
+                ? item?.assets[0]?.source
+                : SHARED_SVGS.CampaignDefaultImg
+            }
             width={'78px'}
             height={'52px'}
           />
           <div className="campaign-screen-product-desc">
-            <GetString
-              text={item.name}
-              fontStyle="semibold"
-              fontColor=" #32A7E8"
-              style={{ whiteSpace: 'nowrap', cursor: 'pointer' }}
+            <TexWithTruncate
+              title={item.name}
+              truncateValue={28}
+              color={'#32A7E8'}
+              textWithHover={true}
+              fontSize={14}
+              fontFamily={theme.fontConfig.semiBold.fontFamily}
             />
 
             <CustomEllipsis
@@ -89,8 +105,8 @@ export const CampaignScreen: React.FC<{}> = () => {
                   : `Updated on ${moment(item?.updatedDate).format(
                       'DD MMM YYYY'
                     )}` +
-                    `  | ${item?.customers?.length || 0} Customers  |  ${
-                      item?.productVariants?.length || 0
+                    `  | ${item?.customersCount || 0} Customers  |  ${
+                      item?.productVariantsCount || 0
                     } Products`
               }
               fontSize="12px"
@@ -100,12 +116,22 @@ export const CampaignScreen: React.FC<{}> = () => {
           </div>
         </div>
       ),
-      target: item?.customers?.length || '-',
+      type: item?.type
+        ? item?.type
+            ?.toLowerCase()
+            .replace(/(^\w|\s\w)/g, (match) => match.toUpperCase())
+        : '-',
+      view: item?.imagePreview
+        ? item?.imagePreview === 'LIST'
+          ? 'One Frame'
+          : 'Carousel'
+        : '-',
+      target: item?.customersCount || '-',
       sent: item?.metric.sent || '-',
       impressions: item?.metric?.impressions || '-',
       engaged: item?.metric?.engaged || '-',
       ordered: item?.metric?.ordered || '-',
-      roi: item?.metric?.roi || '-',
+      roi: '-',
       status: (
         <GetStatus
           text={item?.status}
@@ -115,31 +141,19 @@ export const CampaignScreen: React.FC<{}> = () => {
       ),
       actions: (
         <div className="campaign-screen-resend-btn">
-          <img
-            alt=""
-            src={
-              item?.status === PublishStatus.PUBLISHED
-                ? SHARED_SVGS.ResendIcon
-                : SHARED_SVGS.RightBlue
-            }
-            width={'20px'}
-            height={'20px'}
-          />
           <KebabMenu
             options={
               item?.status === PublishStatus.PUBLISHED
                 ? kebabMenuOptions.options.map((option) => ({
                     ...option,
-                    onClick: () => option.onClick(item.id, item?.name, item?.description),
+                    onClick: () => option.onClick(item.id),
                   }))
                 : kebabMenuOptions.optionsForNotPublished.map((option) => ({
                     ...option,
-                    onClick: () => option.onClick(item.id, item?.name, item?.description),
+                    onClick: () => option.onClick(item.id),
                   }))
             }
             CamId={item?.id}
-            CamDescription={item?.description}
-            CamName={item?.name}
           />{' '}
         </div>
       ),
@@ -202,24 +216,53 @@ export const CampaignScreen: React.FC<{}> = () => {
           }}
           calendar={{
             dateSelectionRange: dateSelectionRange,
-            setDateSelectionRange: setDateSelectionRange,
+            setDateSelectionRange: (val) => {
+              dispatch(
+                updateEpochTimeWithScreen({
+                  startDate: val?.startDate,
+                  endDate: val?.endDate,
+                  screen: EpochScreenType.CAMPAIGN_LIST,
+                })
+              );
+            },
             open: openCalender,
             setOpen: setOpenCalender,
           }}
           // Please Use Sift Filter
           filter={{}}
           SiftScreenType={SiftScreenEnum.CAMPAIGN_LIST_SCREEN}
-          extraJSXElements={[<CreateCampaign />]}
+          extraJSXElements={
+            isUserPermittedToCreateCampaign ? [<CreateCampaign />] : []
+          }
         />
         {/* <AppliedSmartFilterView /> */}
-        <AppliedSiftFilterView />
+        <AppliedSiftFilterView
+          epochScreenType={EpochScreenType.CAMPAIGN_LIST}
+        />
         <div className="campaign-screen-table-wrapper">
           {campaignListResponse.isLoading ? (
             <div style={{ flex: 1, display: 'flex' }}>
               <TableSkeleton columnCount={5} />
             </div>
           ) : campaignListResponse?.data?.data?.length === 0 ? (
-            <EmptyView header={'Campaign not found'} />
+            <EmptyView
+              header={'No campaign yet!'}
+              subHeader={'No problem — let’s start one!'}
+              headerStyle={{ marginTop: -24 }}
+              action={{
+                text: 'Create Campaign',
+                function: () => {
+                  setOpenDrawer(true);
+                },
+              }}
+              icon={
+                <img
+                  src={SHARED_PNGS.CampaignIcon}
+                  alt=""
+                  style={{ height: 173, width: 174, marginLeft: 20 }}
+                />
+              }
+            />
           ) : (
             <AllInclusiveTable
               columns={columns}
@@ -241,6 +284,50 @@ export const CampaignScreen: React.FC<{}> = () => {
           getAllCampaignList();
         }}
         actionType={CampaignActionType.CREATE_CAMPAIGN}
+      />
+      <SuccessModal
+        open={successModal}
+        onClose={() => {
+          setSuccessModal(false);
+        }}
+        heading={'Campaign Published'}
+        content={
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+            }}
+          >
+            <GetString
+              text={'You have successfully published campaign'}
+              fontColor="#595959"
+              fontSize="16px"
+              fontStyle="regular"
+            />
+          </div>
+        }
+        primaryButton={{
+          text: 'View Campaign',
+          onPress: () => {
+            if (campaignId) {
+              navigate(
+                `${CFA_COMMERCE_APP_ROUTES.CAMPAIGN_DETAILS}?id=${campaignId}`
+              );
+            }
+          },
+        }}
+        cancelButton={{
+          text: 'Close',
+          onPress: () => {
+            setSuccessModal(false);
+          },
+        }}
+        headingStyle={{ fontSize: 14, color: '#000000', fontWeight: 600 }}
+        contentStyle={{ fontSize: 16, fontWeight: 400, color: '#595959' }}
+        imageContent={
+          <img src={SHARED_SVGS?.CampaginSuccessSvg} alt="campaginSuccess" />
+        }
       />
     </>
   );

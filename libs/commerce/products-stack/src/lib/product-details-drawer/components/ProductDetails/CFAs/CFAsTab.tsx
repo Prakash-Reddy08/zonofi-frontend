@@ -303,14 +303,14 @@ const CFAsTab: React.FC<{
                   <span className="cfa-added-status">
                     <img src={SVGS.Approval} style={{ marginRight: 6 }} />
                     Added
-                    <Icon
+                    {/* <Icon
                       name="delete"
                       type="antdesign"
                       size={14}
                       style={{ marginLeft: 6 }}
                       color="#FF4D4F"
                       onPress={() => handleDeleteCfa(option.value)}
-                    />
+                    /> */}
                   </span>
                 ) : (
                   <span
@@ -362,13 +362,13 @@ const CFAsTab: React.FC<{
                     type="number"
                     sx={{ marginRight: '8px', maxWidth: 120 }}
                   />
-                  <Icon
+                  {/* <Icon
                     name="delete"
                     type="antdesign"
                     size={14}
                     color="#FF4D4F"
                     onPress={() => handleDeleteCfa(cfa.cfaCode)}
-                  />
+                  /> */}
                 </div>
               ) : (
                 <div className="moq">

@@ -1,5 +1,5 @@
 import React from 'react';
-import { AuthStackNavProps } from '../../navigation';
+import { AuthStackNavProps } from '@zonofi/zono-app';
 import { StatusBar, View } from 'react-native';
 import {
   AsyncStorageKeys,
@@ -43,7 +43,6 @@ export const OnboardingScreen: React.FC<
 > = ({ navigation }) => {
   const onPress = async () => {
     await storeDataInAsyncStorage('true', AsyncStorageKeys.HIDEINTROSCREENS);
-    // @ts-ignore
     navigation.navigate(ZONOAPPROUTES.LOGIN_SCREEN);
   };
   return (

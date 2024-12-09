@@ -54,7 +54,7 @@ export const useZoAiCockpit = ({
       fetchKpiList({
         sellerWorkspaceId: workspaceId,
       });
-    }, 5000);
+    }, 1000);
   };
 
   useEffect(() => {

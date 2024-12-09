@@ -1,9 +1,4 @@
-import {
-  ThemeContext,
-  colors,
-  fontConfig,
-  textInputValidate,
-} from '@zonofi/shared';
+import { ThemeContext, colors, fontConfig } from '@zonofi/shared';
 import React, { useContext, useRef, useState } from 'react';
 import {
   TouchableOpacity,
@@ -11,6 +6,8 @@ import {
   Text,
   ScrollView,
   TextInput,
+  StyleProp,
+  ViewStyle,
 } from 'react-native';
 import { useNavigate } from 'react-router-dom';
 import { ListItemsDropDown } from '../custom-header/custom-header';
@@ -18,6 +15,7 @@ import Icon from 'react-native-easy-icon';
 import Popup from 'reactjs-popup';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import _ from 'lodash';
+import { textInputValidate } from '@zonofi/common';
 
 /* eslint-disable-next-line */
 export interface SwitchTabsProps {
@@ -26,6 +24,7 @@ export interface SwitchTabsProps {
   tabs: string[];
   dropDownTabs: string[];
   listItemsData?: ListItemsDropDown;
+  tabStyles?: Record<any, any>;
 }
 
 export const SwitchTabs: React.FC<SwitchTabsProps> = ({
@@ -34,6 +33,7 @@ export const SwitchTabs: React.FC<SwitchTabsProps> = ({
   tabs,
   dropDownTabs,
   listItemsData,
+  tabStyles,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -60,6 +60,7 @@ export const SwitchTabs: React.FC<SwitchTabsProps> = ({
 
   const data =
     filteredListData?.length > 0 ? filteredListData : listItemsData?.listItems;
+  console.log(tabStyles);
   return (
     <>
       {tabs.map((tab, index) => {
@@ -241,6 +242,7 @@ export const SwitchTabs: React.FC<SwitchTabsProps> = ({
               alignItems: 'center',
               paddingHorizontal: 8,
               flexDirection: 'row',
+              ...tabStyles,
             }}
             key={index}
           >

@@ -1,15 +1,15 @@
 import React from 'react';
 import { TouchableOpacity, View } from 'react-native';
-import { colors, globalStyles } from '../../styles';
-import { ACTUAL_WIDTH, Strings } from '../../constants';
-import { NewTag, Text } from '../../common';
-import { PromotionTag } from '../../cart-stack';
 import {
   ProductVariants,
   getSelectedIds,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import Icon from 'react-native-easy-icon';
+import { PromotionTag } from '../../cart-stack';
+import { colors, globalStyles } from '../../styles';
+import { formatToIndianCurrency } from '../../helpers';
+import { ACTUAL_WIDTH, Strings } from '../../constants';
+import { NewTag, ProductImageCard, Text } from '../../common';
 
 type CampaignProductItemProps = {
   item: ProductVariants;
@@ -37,6 +37,29 @@ export const CampaignProductItem: React.FC<CampaignProductItemProps> = ({
     (selectedItem) => selectedItem === item.productVariantId
   );
 
+  const ProductDetailsData = [
+    {
+      label: Strings.PTS,
+      value: ` ${Strings.RUPEE_SIGN}${formatToIndianCurrency(
+        (Number(item?.price) / 100).toFixed(
+          Number.isInteger(Number(item?.price) / 100) ? 0 : 2
+        )
+      )}`,
+    },
+    {
+      label: Strings.PTR,
+      value: ` ${Strings.RUPEE_SIGN}${formatToIndianCurrency(
+        (Number(item?.PTR) / 100).toFixed(
+          Number.isInteger(Number(item?.PTR) / 100) ? 0 : 2
+        )
+      )}`,
+    },
+    {
+      label: Strings.MOQ_2,
+      value: item?.minOrderQty,
+    },
+  ];
+
   return (
     <TouchableOpacity
       activeOpacity={0.8}
@@ -53,89 +76,81 @@ export const CampaignProductItem: React.FC<CampaignProductItemProps> = ({
           { backgroundColor: colors['lightTheme'].white },
         ]}
       >
-        {iconRequire && (
-          <Icon
-            type="material-community"
-            name={isSelected ? 'checkbox-marked' : 'checkbox-blank-outline'}
-            color={
-              isSelected
-                ? colors['lightTheme'].brandiesBlue
-                : colors['lightTheme'].textSecondaryGRey
-            }
-            size={16}
-            style={globalStyles.mR12}
-          />
-        )}
+        <ProductImageCard
+          isSelected={isSelected}
+          iconRequire={iconRequire}
+          source={item?.assets[0]?.redirectUrl}
+        />
 
-        <View>
+        <View style={[globalStyles.mL15]}>
           <View style={{ alignItems: 'flex-start' }}>
             {item?.collections?.includes(Strings.NEW.toLowerCase()) && (
               <NewTag />
             )}
-            {item?.promotions?.map((promo, index) => (
-              <PromotionTag
-                key={index}
-                promotionType={promo?.promotionType}
-                baseQty={promo?.minQtyASC}
-                freeQty={promo?.freeQtyASC}
-                discount={Number(promo?.discount)}
-              />
-            ))}
+            <View style={[globalStyles.flexRowAlCenter, globalStyles.gap10]}>
+              {item?.promotions?.slice(0, 2)?.map((promo, index) => (
+                <PromotionTag
+                  key={index}
+                  promotionType={promo?.promotionType}
+                  baseQty={promo?.minQtyASC || 0}
+                  freeQty={promo?.freeQtyASC || 0}
+                  discount={Number(promo?.discount) || 0}
+                />
+              ))}
+              {item?.promotions && item?.promotions?.length > 2 && (
+                <Text
+                  style={[
+                    globalStyles.ttHovesDemiBold12,
+                    { color: colors['lightTheme'].secondaryBlack },
+                  ]}
+                >{`+${Number(item?.promotions?.length) - 2}`}</Text>
+              )}
+            </View>
           </View>
+
           <Text
             style={[
               globalStyles.ttHovesMedium16,
               {
                 color: colors['lightTheme'].secondaryBlack,
-                width: ACTUAL_WIDTH * 0.75,
+                width: ACTUAL_WIDTH * 0.6,
+                opacity: isSelected ? 1 : 0.6,
               },
             ]}
+            numberOfLines={2}
           >
             {item?.name}
           </Text>
-          <View
-            style={[
-              globalStyles.flexRowAlCenterJcSpaceBetn,
-              { width: ACTUAL_WIDTH * 0.75 },
-            ]}
-          >
-            <Text
-              style={[
-                globalStyles.ttHovesMedium12,
-                { color: colors['lightTheme'].textSecondary },
-              ]}
-            >
-              {`${Strings.PTS}: `}
-              <Text style={{ color: colors['lightTheme'].secondaryBlack }}>
-                {`${Strings.RUPEE_SIGN}${Number(item?.price) / 100}`}
-              </Text>
-            </Text>
 
-            <Text>{Strings.DOT_SEPERATOR_M}</Text>
-            <Text
-              style={[
-                globalStyles.ttHovesMedium12,
-                { color: colors['lightTheme'].textSecondary },
-              ]}
-            >
-              {`${Strings.PTR}: `}
-              <Text style={{ color: colors['lightTheme'].secondaryBlack }}>
-                {`${Strings.RUPEE_SIGN}${Number(item?.PTR) / 100}`}
-              </Text>
-            </Text>
-
-            <Text>{Strings.DOT_SEPERATOR_M}</Text>
-            <Text
-              style={[
-                globalStyles.ttHovesMedium12,
-                { color: colors['lightTheme'].textSecondary },
-              ]}
-            >
-              {`${Strings.MOQ_2}: `}
-              <Text style={{ color: colors['lightTheme'].secondaryBlack }}>
-                {item?.minOrderQty}
-              </Text>
-            </Text>
+          <View>
+            {ProductDetailsData.map((detail, index) => (
+              <View key={index} style={[globalStyles.flexRowAlCenter]}>
+                <Text
+                  style={[
+                    globalStyles.ttHovesMedium12,
+                    {
+                      color: colors['lightTheme'].textSecondary,
+                      opacity: isSelected ? 1 : 0.7,
+                    },
+                  ]}
+                >
+                  {`${detail.label} : `}
+                </Text>
+                <Text
+                  style={[
+                    detail.label === Strings.MOQ_2
+                      ? globalStyles.ttHovesMedium12
+                      : globalStyles.ttHovesMedium16,
+                    {
+                      color: colors['lightTheme'].secondaryBlack,
+                      opacity: isSelected ? 1 : 0.6,
+                    },
+                  ]}
+                >
+                  {detail.value}
+                </Text>
+              </View>
+            ))}
           </View>
         </View>
       </View>

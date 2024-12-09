@@ -18,11 +18,11 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { colors, globalStyles } from '../styles';
-import { ValidationRule, useInput } from '../helpers';
 import { AnimatedTextInputRef, InputKeyboardType } from '../types';
 import { TextInputMaskOptionProp } from 'react-native-masked-text';
 import { isUndefined } from 'lodash';
 import { Text } from './text';
+import { ValidationRule, useInput } from '@zonofi/common';
 
 interface AnimatedTextInputProps {
   label: string;
@@ -120,7 +120,7 @@ export const AnimatedTextInput = forwardRef(
         setText(value);
         onFocus();
         checkTheValue(value);
-        onChangeText(value);
+        onChangeText?.(value);
       }
     }, [value]);
 
@@ -151,7 +151,8 @@ export const AnimatedTextInput = forwardRef(
 
     const animatedStyle = {
       animatedText: useAnimatedStyle(() => {
-        let topVal = heights.containerHeight / 2 - heights.labelHeight / 2 + 12;
+        const topVal =
+          heights.containerHeight / 2 - heights.labelHeight / 2 + 12;
         return {
           top: interpolate(animatedShared.value, [0, 1], [topVal, -6]),
           fontSize: interpolate(animatedShared.value, [0, 1], [16, 10]),
@@ -172,17 +173,7 @@ export const AnimatedTextInput = forwardRef(
     };
 
     const checkTheValue = (text: string) => {
-      checkValue(
-        text,
-        mask,
-        maskType,
-        setText,
-        undefined,
-        validationRules,
-        [],
-        setErrors,
-        validate
-      );
+      checkValue(text, setText, validationRules, setErrors, validate);
     };
 
     return (
@@ -257,9 +248,7 @@ export const AnimatedTextInput = forwardRef(
             <Text
               style={[
                 globalStyles.ttHovesRegular14,
-                {
-                  color: colors['lightTheme'].textPrimaryGrey,
-                },
+                { color: colors['lightTheme'].textPrimaryGrey },
               ]}
             >{`${text.length}/${maxLength}`}</Text>
           )}

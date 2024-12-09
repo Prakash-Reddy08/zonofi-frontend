@@ -99,8 +99,6 @@ export * from './lib/new-switch-tabs/new-switch-tabs';
 export * from './lib/status-tag/status-tag';
 export * from './lib/screen-stepper/screen-stepper';
 export * from './lib/custom-scroll-footer/custom-scroll-footer';
-export * from './lib/dispatch-note-detail-drawer/dispatch-note-detail-drawer';
 export * from './lib/drill-down-text/drill-down-text';
 export * from './lib/summary-currency-value/summary-currency-value';
 export * from './lib/product-image/product-image';
-export * from './lib/product-title-with-image-common/product-title-with-image-common';

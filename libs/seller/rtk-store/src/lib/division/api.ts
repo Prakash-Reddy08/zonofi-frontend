@@ -27,18 +27,20 @@ export const divisionApi = Api.injectEndpoints({
         sortBy?: string;
         headDivisionCode?: string;
         isNoCache?: boolean;
+        includeHeadDivision?:boolean;
       }
     >({
       query(arg) {
-        const { workspaceId, ...params } = arg;
+        const { workspaceId, isNoCache, ...params } = arg;
         const queryParams = getQueryParams({
           ...params,
           sellerWorkspaceId: workspaceId,
+          includeHeadDivision:true,
         });
         return {
           url: `hub/orgs/api/division?workspaceId=${workspaceId}&${queryParams}`,
           method: 'GET',
-          ...(arg.isNoCache
+          ...(isNoCache
             ? {
                 headers: {
                   'Cache-control': 'no-cache',
@@ -69,6 +71,7 @@ export const divisionApi = Api.injectEndpoints({
         sortDirection?: string;
         sortBy?: string;
         eitherOr?: boolean;
+        includeHeadDivision?:boolean;
       }
     >({
       query(arg) {
@@ -76,6 +79,7 @@ export const divisionApi = Api.injectEndpoints({
         const queryParams = getQueryParams({
           ...params,
           sellerWorkspaceId: workspaceId,
+          includeHeadDivision:true
         });
         return {
           url: `hub/orgs/api/division?workspaceId=${workspaceId}&${queryParams}`,

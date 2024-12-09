@@ -2,6 +2,7 @@ import { SHARED_SVGS } from '@zonofi/shared';
 import { useState } from 'react';
 import { PublishStatus } from '@zonofi/seller-rtk-store';
 import { useSearchParams } from 'react-router-dom';
+import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 
 interface HeaderProps {
   onPublish: () => void;
@@ -47,13 +48,23 @@ export const useHeader = (props: HeaderProps) => {
     }
   };
 
+  const isUserPermittedToPublishCampaign = useGetIsUserPermitted([
+    'campaign_publish',
+  ]);
+
   const actionButtonOptions = {
     options: [
-      {
-        text: isPublished ? 'Resend' : 'Publish',
-        onClick: onPublish,
-        icon: isPublished ? SHARED_SVGS.RightBlue : SHARED_SVGS.ResendIcon,
-      },
+      ...(isUserPermittedToPublishCampaign
+        ? [
+            {
+              text: isPublished ? 'Resend' : 'Publish',
+              onClick: onPublish,
+              icon: isPublished
+                ? SHARED_SVGS.ResendIcon
+                : SHARED_SVGS.RightBlack,
+            },
+          ]
+        : []),
       // {
       //   text: 'Edit',
       //   onClick: () => {},

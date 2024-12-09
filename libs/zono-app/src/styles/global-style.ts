@@ -51,6 +51,10 @@ export const globalStyles = StyleSheet.create({
     flexDirection: 'column',
     justifyContent: 'space-around',
   },
+  flexColumnJcSpaceBtwn: {
+    flexDirection: 'column',
+    justifyContent: 'space-between',
+  },
   flexColumnAlCenter: {
     flexDirection: 'column',
     alignItems: 'center',
@@ -435,6 +439,7 @@ export const globalStyles = StyleSheet.create({
     marginVertical: 30,
   },
   mTMinus10: { marginTop: -10 },
+  mTMinus16: { marginTop: -16 },
   mTMinus30: { marginTop: -30 },
   mTMinus20: { marginTop: -20 },
   mT12: { marginTop: 12 },
@@ -464,6 +469,7 @@ export const globalStyles = StyleSheet.create({
   mL12: { marginLeft: 12 },
   mL14: { marginLeft: 14 },
   mL16: { marginLeft: 16 },
+  mL32: { marginLeft: 32 },
   mL2: { marginLeft: 2 },
   mL40: {
     marginLeft: 40,
@@ -673,6 +679,9 @@ export const globalStyles = StyleSheet.create({
   pH20: {
     paddingHorizontal: 20,
   },
+  pH22: {
+    paddingHorizontal: 22,
+  },
   pH24: {
     paddingHorizontal: 24,
   },
@@ -721,8 +730,14 @@ export const globalStyles = StyleSheet.create({
   pV30: {
     paddingVertical: 30,
   },
+  pV31: {
+    paddingVertical: 31,
+  },
   pV35: {
     paddingVertical: 35,
+  },
+  pV44: {
+    paddingVertical: 44,
   },
   pV60: {
     paddingVertical: 60,
@@ -801,6 +816,9 @@ export const globalStyles = StyleSheet.create({
   },
   pB20: {
     paddingBottom: 20,
+  },
+  pB24: {
+    paddingBottom: 24,
   },
   pB26: {
     paddingBottom: 26,
@@ -978,6 +996,10 @@ export const globalStyles = StyleSheet.create({
   borderRd40: {
     borderRadius: 40,
   },
+  borderRdLeft6: {
+    borderTopLeftRadius: 6,
+    borderBottomLeftRadius: 6,
+  },
   borderRdLeft8: {
     borderTopLeftRadius: 8,
     borderBottomLeftRadius: 8,
@@ -985,6 +1007,10 @@ export const globalStyles = StyleSheet.create({
   borderRdRight8: {
     borderTopRightRadius: 8,
     borderBottomRightRadius: 8,
+  },
+  borderRdRight6: {
+    borderTopRightRadius: 6,
+    borderBottomRightRadius: 6,
   },
   borderRdTop12: {
     borderTopLeftRadius: 12,
@@ -1251,8 +1277,14 @@ export const globalStyles = StyleSheet.create({
   posAbsolute: {
     position: 'absolute',
   },
+  posTopMinus2: {
+    top: -2,
+  },
   posTop0: {
     top: 0,
+  },
+  posTop1: {
+    top: 1,
   },
   posTop8: {
     top: 8,
@@ -1278,6 +1310,9 @@ export const globalStyles = StyleSheet.create({
   posLeft16: {
     left: 16,
   },
+  posLeft60: {
+    left: 60,
+  },
   posLeft200: {
     left: 200,
   },
@@ -1302,6 +1337,9 @@ export const globalStyles = StyleSheet.create({
   posRight0: {
     right: 0,
   },
+  posRight4: {
+    right: 4,
+  },
   posRight8: {
     right: 8,
   },
@@ -1314,6 +1352,9 @@ export const globalStyles = StyleSheet.create({
   posRight20: {
     right: 20,
   },
+  posRight60: {
+    right: 60,
+  },
   posRightMin20: {
     right: -20,
   },
@@ -1322,6 +1363,9 @@ export const globalStyles = StyleSheet.create({
   },
   width49: {
     width: '49%',
+  },
+  width45per: {
+    width: '45%',
   },
   width100: {
     width: '100%',
@@ -1340,6 +1384,15 @@ export const globalStyles = StyleSheet.create({
   },
   width2: {
     width: 2,
+  },
+  width72: {
+    width: 72,
+  },
+  width92: {
+    width: 92,
+  },
+  width110: {
+    width: 110,
   },
   WH21: {
     width: 21,
@@ -1361,6 +1414,10 @@ export const globalStyles = StyleSheet.create({
     width: 32,
     height: 32,
   },
+  WH34: {
+    width: 34,
+    height: 34,
+  },
   WH36: {
     width: 36,
     height: 36,
@@ -1374,6 +1431,9 @@ export const globalStyles = StyleSheet.create({
   height1: {
     height: 1,
   },
+  height2: {
+    height: 2,
+  },
   height35: {
     height: 35,
   },
@@ -1383,8 +1443,17 @@ export const globalStyles = StyleSheet.create({
   height50: {
     height: 50,
   },
+  height47: {
+    height: 47,
+  },
   height32: {
     height: 32,
+  },
+  height94: {
+    height: 94,
+  },
+  height110: {
+    height: 110,
   },
   height140: {
     height: 140,
@@ -1579,7 +1648,8 @@ export const globalStyles = StyleSheet.create({
     backgroundColor: colors['lightTheme'].silverSand,
     width: ACTUAL_WIDTH * 0.28,
   },
-  campaignImage: { width: 70, height: 70, borderRadius: 6 },
+  hitSlopStyle: { left: 10, right: 10, top: 10, bottom: 10 },
+  campaignImage: { width: 80, height: 78, borderRadius: 6 },
   bSheetHandleStyle: {
     marginBottom: 12,
     backgroundColor: colors['lightTheme'].silverSand,

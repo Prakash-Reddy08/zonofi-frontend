@@ -36,7 +36,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import { Divider } from 'react-native-paper';
 import { DatePickerModal } from 'react-native-paper-dates';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
-import { QuickLinksStackNavProps } from '../../navigation';
+import { QuickLinksStackNavProps } from '@zonofi/zono-app';
 import Icon from 'react-native-easy-icon';
 const ShimmerView = createShimmerPlaceholder(LinearGradient);
 

@@ -109,6 +109,7 @@ export const useERPDataSyncSetup = (goToList) => {
     const allowedExtensions = [
       'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
       'application/vnd.ms-excel',
+      'text/csv',
     ];
     if (selectedErp === 'other') {
       fileTypesAllowed = {

@@ -1,27 +1,28 @@
+import React from 'react';
+import { View, ActivityIndicator } from 'react-native';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { FlashList } from '@shopify/flash-list/src';
 import {
   dispatch,
   Division,
-  updateSearchKey
+  getSearchKey,
+  updateSearchKey,
+  useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import {
   ACTUAL_WIDTH,
   AnimatedSearchBar,
+  BottomSheetModalHeader,
   BottomSheetModalWrapper,
   colors,
   EmptyStateView,
   globalStyles,
   Strings,
   Text,
-  useAddProductContext
+  useAddProductContext,
 } from '@zonofi/zono-app';
 import { groupBy } from 'lodash';
-import React from 'react';
-import { View } from 'react-native';
-import { ActivityIndicator } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { BottomSheetModalHeader } from './bottomsheet-modal-header';
 import { Checkbox } from './check-box';
 
 interface Props {}
@@ -30,22 +31,31 @@ export const HeadDivisionSelectionModal = React.forwardRef<
   BottomSheetModal,
   Props
 >((props, ref) => {
-  // state data
   const snapPoints = React.useMemo(() => ['90%'], []);
   //  hooks
-  const { divisionList } = useAddProductContext();
-  const [selectedIds, setSelectedIds] = React.useState<string[]>([]);
+  const { divisionList, selectedDivisionId, setSelectedDivisionId } =
+    useAddProductContext();
+  // state data
+  const [searchDivList, setSearchDivList] =
+    React.useState<Division[]>(divisionList);
+  const searchKey = useAppSelector(getSearchKey);
+  const [selectedIds, setSelectedIds] = React.useState<string[]>([
+    selectedDivisionId,
+  ]);
+
+  const { top: topInset, bottom: bottomInset } = useSafeAreaInsets();
 
   const divisionGroupedData = React.useMemo(
     () =>
       Object.values(
-        groupBy(divisionList, (div: Division) => div.headDivision?.id)
+        groupBy(searchDivList, (div: Division) => div.headDivision?.id)
       ),
-    [divisionList]
+    [searchDivList]
   );
-  const { top: topInset, bottom: bottomInset } = useSafeAreaInsets();
+  const isLoading = false;
   // handler
   const onClose = () => {
+    setSelectedIds([selectedDivisionId]);
     ref?.current?.dismiss();
   };
   const onCheckBoxPress = React.useCallback(
@@ -60,7 +70,17 @@ export const HeadDivisionSelectionModal = React.forwardRef<
     [selectedIds]
   );
 
-  const isLoading = false;
+  const onSubmit = () => {
+    console.log('selectedId => ', selectedDivisionId, selectedIds);
+    Promise.resolve()
+      .then(() => {
+        setSelectedDivisionId(selectedIds?.[0]);
+      })
+      .finally(() => {
+        onClose();
+      });
+  };
+
   const renderTitle = (title: string) => {
     return (
       <Text
@@ -79,7 +99,6 @@ export const HeadDivisionSelectionModal = React.forwardRef<
   };
 
   const renderListItem = ({ item }: { item: Division[] }) => {
-    console.log('data ', item);
     return (
       <View>
         {renderTitle(item?.[0]?.headDivision?.name || '-')}
@@ -111,7 +130,7 @@ export const HeadDivisionSelectionModal = React.forwardRef<
                   },
                 ]}
               >
-                {subItem.name}
+                {subItem.name || 'N / A'}
               </Text>
             </View>
           ))}
@@ -121,10 +140,21 @@ export const HeadDivisionSelectionModal = React.forwardRef<
   };
 
   React.useEffect(() => {
-    if (!selectedIds.length && divisionList.length) {
-      setSelectedIds([divisionList[0]?.id]);
+    if (searchKey) {
+      const searchData = divisionList.filter((item) => {
+        const searchName = item?.name || item.division?.name;
+        return searchName?.toLowerCase().includes(searchKey?.toLowerCase());
+      });
+
+      setSearchDivList(searchData);
+    } else {
+      setSearchDivList(divisionList);
     }
-  }, [divisionList]);
+  }, [searchKey, divisionList]);
+
+  React.useEffect(() => {
+    setSelectedIds([selectedDivisionId]);
+  }, [selectedDivisionId]);
 
   return (
     <BottomSheetModalWrapper
@@ -159,7 +189,7 @@ export const HeadDivisionSelectionModal = React.forwardRef<
             headerStyle={{ minWidth: ACTUAL_WIDTH * 0.4 }}
             rightBtnText={Strings.DONE}
             isRightBtn={true}
-            onPressRightBtn={() => {}}
+            onPressRightBtn={onSubmit}
             containerStyle={[
               {
                 borderBottomWidth: 0,
@@ -183,7 +213,6 @@ export const HeadDivisionSelectionModal = React.forwardRef<
           estimatedItemSize={20}
           extraData={selectedIds}
           contentContainerStyle={{
-            flexGrow: 1,
             paddingHorizontal: 16,
             paddingBottom: 16,
           }}

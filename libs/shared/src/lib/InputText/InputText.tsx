@@ -136,6 +136,7 @@ export interface InputTextProps {
    * Color for input border
    */
   borderColor?: string;
+  containerStyles?: CSSProperties;
 }
 
 export const InputText: React.FC<InputTextProps> = ({
@@ -165,6 +166,7 @@ export const InputText: React.FC<InputTextProps> = ({
   borderColor,
   inputLabelProps,
   title,
+  containerStyles,
 }) => {
   if (!ref) {
     ref = useRef<HTMLInputElement>(null);
@@ -209,6 +211,7 @@ export const InputText: React.FC<InputTextProps> = ({
         display: 'flex',
         flexDirection: 'column',
         gap: '6px',
+        ...(containerStyles ? containerStyles : {}),
       }}
     >
       {title && (

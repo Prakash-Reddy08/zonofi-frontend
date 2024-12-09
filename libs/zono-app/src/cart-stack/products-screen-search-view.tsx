@@ -1,9 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { SearchView } from '../common';
 import {
+  CatalogueView,
   ProductVariants,
   RecentSearchTypes,
   dispatch,
+  getCatalogConfig,
   getSearchKey,
   updateAllSelectedItem,
   useAppSelector,
@@ -25,6 +27,7 @@ export const ProductsScreenSearchView: React.FC<
   ProductsScreenSearchViewProps
 > = ({ navigation, route, closeSearch, fromCart = false, screen = '' }) => {
   const searchKey = useAppSelector(getSearchKey);
+  const catalogueConfg = useAppSelector(getCatalogConfig);
   const [productsList, setProductsList] = useState<ProductVariants[]>([]);
   const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
   const [lastPageNo, setLastPageNo] = useState<number | null>(null);
@@ -45,10 +48,10 @@ export const ProductsScreenSearchView: React.FC<
       const currentPageNo = productsResponse?.originalArgs?.params?.pageNo;
       setProductsList((prevData) => {
         if (currentPageNo === 1) {
-          return productsResponse.data?.products;
+          return productsResponse.data?.products || [];
         } else {
           if (currentPageNo !== lastPageNo) {
-            return [...prevData, ...productsResponse.data?.products];
+            return [...prevData, ...(productsResponse.data?.products || [])];
           } else {
             return prevData;
           }
@@ -87,8 +90,8 @@ export const ProductsScreenSearchView: React.FC<
               ? (id) => {
                   closeSearch();
                   if (!fromCart)
-                    navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
-                      screen: ZONOAPPROUTES.PRODUCT_DETAILS_SCREEN,
+                    navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
+                      screen: ZONOAPPROUTES.ADD_PRODUCT_SCREEN,
                       params: { id: id },
                     });
                 }
@@ -101,6 +104,7 @@ export const ProductsScreenSearchView: React.FC<
               ? (item: ProductVariants) => dispatch(updateAllSelectedItem(item))
               : () => {}
           }
+          isShowImg={catalogueConfg === CatalogueView.ListWithImagesView}
           screen={screen}
         />
       )}

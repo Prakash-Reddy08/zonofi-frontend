@@ -15,11 +15,18 @@ import { ACTUAL_WIDTH, Strings, ZONOAPPROUTES } from '../constants';
 import { colors, globalStyles } from '../styles';
 import { SVGS } from '../assets';
 import { AnimatedTextInput, GradientButton, Text } from '../common';
-import { emailOrMobileValidate, emailOrMobileValueRequired } from '../helpers';
 import { OtpLockMessage } from './otp-lock';
 import { PoweredBy } from './powered-by';
+import {
+  ValidationRule,
+  valueRequired,
+  emailOrMobileValidate,
+  ERROR_MESSAGES,
+} from '@zonofi/common';
+import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
+import { AuthStackParamList } from '../navigation';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
-const MASK_NUM = '9999999999';
 const MAX_LEN = 10;
 
 const errorInitialState = {
@@ -29,25 +36,15 @@ const errorInitialState = {
 };
 
 interface LoginScreenViewProps {
-  navigation: any;
-  route?: any;
-  inviteNumberVerificationRequired?: boolean;
-  mfaActivationRequired?: boolean;
-  onOtpSuccessCustomNavigation?: (
-    isMobile: boolean,
-    mfaStatus: boolean
-  ) => void;
   errorRef?: Ref<AuthErrorStateRefObject>;
 }
 
 export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
-  navigation,
-  route,
-  inviteNumberVerificationRequired = false,
-  mfaActivationRequired = false,
-  onOtpSuccessCustomNavigation,
   errorRef,
 }) => {
+  const navigation =
+    useNavigation<NativeStackNavigationProp<AuthStackParamList>>();
+  const route = useRoute<RouteProp<AuthStackParamList, 'LoginScreen'>>();
   const [inputIsMobileNumber, setInputIsMobileNumber] = React.useState(false);
   const [error, setError] = React.useState<AuthErrorState>(errorInitialState);
   const [isValid, setIsValid] = React.useState(false);
@@ -73,20 +70,16 @@ export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
     notAvailableChannel?: 'email' | 'mobile'
   ) => {
     if (otpResponse?.sendOtp) {
-      const inputValue = inputRef.current.getTextValue();
+      const inputValue = inputRef?.current?.getTextValue();
       const isMobile = inputIsMobileNumber;
       const mfaStatus = response?.data?.mfaStatus;
 
-      if (_.isUndefined(onOtpSuccessCustomNavigation)) {
-        navigation.navigate(ZONOAPPROUTES.OTP_SCREEN, {
-          inputValue: inputIsMobileNumber ? `091${inputValue}` : inputValue,
-          isMobile,
-          mfaStatus,
-          notAvailableChannel,
-        });
-      } else {
-        onOtpSuccessCustomNavigation(isMobile, mfaStatus);
-      }
+      navigation.navigate(ZONOAPPROUTES.OTP_SCREEN, {
+        inputValue: inputIsMobileNumber ? `091${inputValue}` : inputValue,
+        isMobile,
+        mfaStatus,
+        notAvailableChannel,
+      });
     } else if (otpResponse?.message) {
       const { attemptsLeft, timeLeft, uom, message } = otpResponse;
 
@@ -167,15 +160,15 @@ export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
   }, [route.params?.errorState]);
 
   const onSubmit = () => {
-    if (inputRef.current.getTextValue()) {
+    if (inputRef?.current?.getTextValue()) {
       inputIsMobileNumber
         ? post({
             authChannel: 'mobile',
-            mobile: `091${inputRef.current.getTextValue().toString()}`,
+            mobile: `091${inputRef?.current?.getTextValue().toString()}`,
           })
         : post({
             authChannel: 'email',
-            email: inputRef.current.getTextValue(),
+            email: inputRef?.current?.getTextValue(),
           });
     }
   };
@@ -213,6 +206,9 @@ export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
     scrollViewRef.current?.scrollToEnd(true);
   };
 
+  const emailOrMobileValueRequired: ValidationRule = (value: string) =>
+    valueRequired(value, ERROR_MESSAGES.EMAIL_OR_MOBILE);
+
   return (
     <KeyboardAwareScrollView
       ref={scrollViewRef}
@@ -249,11 +245,6 @@ export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
         </Text>
         <AnimatedTextInput
           ref={inputRef}
-          value={
-            route?.params?.mobileNumber
-              ? route?.params?.mobileNumber.replace('091', '')
-              : ''
-          }
           label={Strings.MOBILE_NUM_EMAILID}
           onChangeText={(text) => {
             if (inputIsMobileNumber !== _.isFinite(Number(text[0]))) {
@@ -266,7 +257,6 @@ export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
             }
           }}
           validationRules={[emailOrMobileValueRequired, emailOrMobileValidate]}
-          mask={inputIsMobileNumber ? { mask: MASK_NUM } : undefined}
           maxLength={inputIsMobileNumber ? MAX_LEN : undefined}
           prefix={inputIsMobileNumber ? Strings.MOBILE_NUM_PREFIX : ''}
           containerStyle={[globalStyles.width100]}

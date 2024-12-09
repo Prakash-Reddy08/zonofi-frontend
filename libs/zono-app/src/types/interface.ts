@@ -11,11 +11,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { StyleProp, TextStyle } from 'react-native';
 import { RangeChange } from 'react-native-paper-dates/lib/typescript/Date/Calendar';
-
-export interface ValidationResult {
-  error?: string;
-  success: boolean;
-}
+import { ValidationResult } from '@zonofi/common';
 
 export interface InputValueResult {
   isValid: boolean;
@@ -276,10 +272,13 @@ export interface PaymentsChartData {
   }[];
 }
 export interface UploadFile {
+  id?: string;
   type: string;
   path: string;
   size?: number;
   name?: string;
+  isNew?: boolean;
+  isArchive?: boolean;
   file?: Blob;
 }
 
@@ -293,6 +292,7 @@ export type PaymentMode = 'Cash' | 'Cheque' | 'UPI';
 export interface MediaFile {
   path: string;
   type: string;
+  name?: string;
 }
 
 export interface IDivisionCFA {
@@ -301,4 +301,25 @@ export interface IDivisionCFA {
   isActive?: boolean;
   packSize?: number;
   minOrderQty?: number;
+}
+
+export interface FunnelMetrics {
+  name: string;
+  number: number;
+  icon: JSX.Element;
+  islast?: boolean;
+}
+
+export interface CampaignFunnelDataState {
+  customerCount: number;
+  funnelMetrics: FunnelMetrics[];
+}
+
+export interface AddProductGroupModalRef {
+  onOpenAddProductModal: () => void;
+  onOpenCategoryModal: () => void;
+  onOpenCfaSelectionModal: () => void;
+  onOpenDivisionSelectModal: () => void;
+  onOpenImageActionModal: () => void;
+  onOpenCropImageModal: () => void;
 }

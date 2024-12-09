@@ -1,4 +1,7 @@
-import { useReactTableCell } from '@zonofi/seller-utilities';
+import {
+  useGetIsUserPermitted,
+  useReactTableCell,
+} from '@zonofi/seller-utilities';
 import { productsList } from '../configs/products';
 import {
   getPaginationKey,
@@ -18,6 +21,11 @@ import {
   getAppliedFilters,
   ListInputItemOptions,
   StringInputItemOptions,
+  MultiToastType,
+  updateActionToastData,
+  actionToastContent,
+  ColumnKey,
+  ColumnConfig,
 } from '@zonofi/seller-rtk-store';
 import { useCallback, useEffect, useState } from 'react';
 import { debounce, remove } from 'lodash';
@@ -37,6 +45,7 @@ import _ from 'lodash';
 import { OfferTooltip } from '@zonofi/seller-design-system';
 import { SVGS } from '@zonofi/commerce-design-system';
 import Icon from 'react-native-easy-icon';
+import { ProductTitleWithImage } from '@zonofi/commerce-common';
 interface ProductsListProps {
   setWarningModal: React.Dispatch<
     React.SetStateAction<{
@@ -175,6 +184,18 @@ export const useProductsList = (props: ProductsListProps) => {
 
   useEffect(() => {
     if (removeProductFromCampaignResponse?.isSuccess) {
+      const actionToastContentData = actionToastContent({
+        actionPerformed: 'deleted',
+        entity: 'products',
+      });
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: actionToastContentData.title,
+          description: actionToastContentData.description,
+          type: MultiToastType.SUCCESS,
+        })
+      );
       getProductList();
     }
   }, [removeProductFromCampaignResponse]);
@@ -356,8 +377,8 @@ export const useProductsList = (props: ProductsListProps) => {
       const additionalOffers = allOffers.slice(2);
 
       return {
-        skuCode: {
-          title: product?.sku ?? '<Not-Available>',
+        productTitle: {
+          title: <ProductTitleWithImage product={product} onClick={() => {}} />,
           image: (
             <div
               onClick={() => {
@@ -386,135 +407,9 @@ export const useProductsList = (props: ProductsListProps) => {
                 alt=""
               />
             </div>
-          ),
-          isHyperLink: false,
-          navigate: () => {},
-          textOverflowLimit: 20,
+          )
         },
 
-        productTitle: [
-          product?.name && !_.isEmpty(product?.name) ? (
-            product?.name?.length < 30 ? (
-              <GetString
-                text={product?.name}
-                fontStyle="regular"
-                fontSize="14px"
-                fontColor="#8C8C8C"
-              />
-            ) : (
-              <div style={{ flexDirection: 'row', alignItems: 'center' }}>
-                <CustomPopUp
-                  icon={
-                    <GetString
-                      text={titleTruncate(product.name ?? '-', 20)}
-                      fontStyle="regular"
-                      fontSize="14px"
-                      fontColor="#8C8C8C"
-                    />
-                  }
-                  arrow={true}
-                  color={'#9399B0'}
-                  event={'hover'}
-                  content={
-                    <GetString
-                      text={titleTruncate(product.name ?? '-', 20)}
-                      fontStyle="regular"
-                      fontSize="14px"
-                      fontColor="#fff"
-                    />
-                  }
-                  padding={'10px'}
-                  border={{
-                    borderRadius: 3,
-                  }}
-                />
-              </div>
-            )
-          ) : (
-            '-'
-          ),
-          !_.isEmpty(allOffers) ? (
-            <div
-              style={{
-                flexDirection: 'row',
-                display: 'flex',
-                marginLeft: -4,
-              }}
-            >
-              {allOffers.slice(0, 2).map((item, index) => {
-                if (_.isString(item)) {
-                  return item === 'isSpecial'
-                    ? getTag('Special Product', SVGS.Special, index)
-                    : item?.toLowerCase() === 'new'
-                    ? getTag(
-                        item,
-                        item?.toLowerCase() === 'new' ? SVGS.New : SVGS.Folder,
-                        index
-                      )
-                    : null;
-                } else
-                  return (
-                    <OfferTooltip
-                      variant={
-                        item?.promotionType === SchemeTypes.BUYXGETY
-                          ? 'Free Product'
-                          : 'Discount'
-                      }
-                      text={
-                        item?.promotionType === SchemeTypes.BUYXGETY
-                          ? `Buy ${item?.minQtyASC} Qty, get ${item?.freeQtyASC} free`
-                          : `Buy ${item?.minQtyASC} Qty, get ${item?.discount} % off`
-                      }
-                      promotionId={item?.id}
-                    />
-                  );
-              })}
-              {!_.isEmpty(additionalOffers) ? (
-                <CustomPopUp
-                  icon={
-                    <GetString
-                      text={`+ ${additionalOffers.length}`}
-                      fontStyle="regular"
-                      fontSize="14px"
-                      fontColor="#8C8C8C"
-                      style={{ cursor: 'pointer' }}
-                    />
-                  }
-                  event="hover"
-                  content={
-                    <div
-                      style={{
-                        flexDirection: 'row',
-                        display: 'flex',
-                      }}
-                    >
-                      {additionalOffers.map((item, index) => {
-                        if (_.isString(item)) {
-                          return getTag(
-                            item,
-                            item === 'New' ? SVGS.New : SVGS.Folder,
-                            index
-                          );
-                        } else {
-                          return (
-                            <OfferTooltip
-                              variant={
-                                item?.promotionType === SchemeTypes.BUYXGETY
-                                  ? 'Free Product'
-                                  : 'Discount'
-                              }
-                              promotionId={item?.id}
-                            />
-                          );
-                        }
-                      })}
-                    </div>
-                  }
-                />
-              ) : null}
-            </div>
-          ) : null,
-        ],
         categories: (
           <div
             style={{
@@ -567,8 +462,20 @@ export const useProductsList = (props: ProductsListProps) => {
     });
   };
 
+  const isUserPermittedToEditCampaign = useGetIsUserPermitted([
+    'campaign_write',
+  ]);
+
+  const getFilteredProductsList = () => {
+    const filteredList = { ...productsList };
+    if (!isUserPermittedToEditCampaign) {
+      delete filteredList.actions;
+    }
+    return filteredList;
+  };
+
   const columns = useReactTableCell(
-    productsList,
+    getFilteredProductsList() as Record<ColumnKey, ColumnConfig>,
     () => {},
     '',
     () => {},
