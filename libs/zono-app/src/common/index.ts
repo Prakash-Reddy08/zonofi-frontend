@@ -71,3 +71,5 @@ export * from './upload-file-view';
 export * from './add-items-view';
 export * from './select-input';
 export * from './product-image-card';
+export * from './icon-text-chip';
+export * from './chips-filter-view';

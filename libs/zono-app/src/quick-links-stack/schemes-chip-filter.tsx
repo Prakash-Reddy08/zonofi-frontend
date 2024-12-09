@@ -1,71 +1,51 @@
-import { ScrollView, View } from 'react-native';
-
-import React from 'react';
-import { colors, globalStyles } from '../styles';
-import { IconTextChip } from './icon-text-chip';
-import { SVGS } from '../assets';
 import {
   dispatch,
   getSelectedFilterChip,
   updateSelectedFilterChip,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
+import React from 'react';
+import { SVGS } from '../assets';
+import { ChipsFilterView } from '../common';
 
-export const SchemeChipsComponent = () => {
-  const chips = [
-    {
-      chipText: 'All',
-      icon: null,
-      svg: null,
-    },
-    {
-      chipText: 'Active',
-      icon: null,
-      svg: <SVGS.Active />,
-    },
-    {
-      chipText: 'Coming Soon',
-      icon: null,
-      svg: <SVGS.ExpiringSoon />,
-    },
-    {
-      chipText: 'Expired',
-      icon: null,
-      svg: <SVGS.Expired />,
-    },
-  ];
+const schemeChips = [
+  {
+    id: 'All',
+    title: 'All',
+  },
+  {
+    id: 'Active',
+    title: 'Active',
+    icon: <SVGS.Active />,
+  },
+  {
+    id: 'Coming Soon',
+    title: 'Coming Soon',
+    icon: <SVGS.ExpiringSoon />,
+  },
+  {
+    id: 'Expired',
+    title: 'Expired',
+    icon: <SVGS.Expired />,
+  },
+];
 
+export const SchemeChipsComponent: React.FC = () => {
   const selectedChip = useAppSelector(getSelectedFilterChip);
-
-  const handleChipPress = (chipText) => {
+  const [selectedChipIds, setSelectedChipIds] = React.useState([selectedChip]);
+  const handleChipPress = (chipText: string) => {
     dispatch(updateSelectedFilterChip(chipText));
   };
 
+  React.useEffect(() => {
+    setSelectedChipIds([selectedChip]);
+  }, [selectedChip]);
+
   return (
-    <View
-      style={[
-        { height: 'auto', backgroundColor: colors['lightTheme'].background },
-        globalStyles.pH12,
-        globalStyles.pV10,
-        globalStyles.pT12,
-      ]}
-    >
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={[globalStyles.flexRow]}
-      >
-        {chips.map((i) => (
-          <IconTextChip
-            chipText={i.chipText}
-            icon={i.icon}
-            Svg={i.svg}
-            chipStyles={[globalStyles.mH4]}
-            isSelected={i.chipText === selectedChip}
-            onChipPress={() => handleChipPress(i.chipText)}
-          />
-        ))}
-      </ScrollView>
-    </View>
+    <ChipsFilterView
+      selectedIds={selectedChipIds}
+      chipsList={schemeChips}
+      onPress={(item) => handleChipPress(item.id)}
+    />
   );
 };
