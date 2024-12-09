@@ -193,13 +193,13 @@ export const useAssignMembers = ({ selectedTab }: UseAssignMembersProps) => {
             ),
           },
           location,
-          //   action: (
-          //     <MemberActionButton
-          //       isAdded={false}
-          //       disable={isChecked}
-          //       onToggle={() => {}}
-          //     />
-          //   ),
+          action: (
+            <MemberActionButton
+              isAdded={false}
+              disable={isChecked}
+              onToggle={() => {}}
+            />
+          ),
         };
       });
     },
@@ -260,13 +260,13 @@ export const useAssignMembers = ({ selectedTab }: UseAssignMembersProps) => {
               }}
             />
           ),
-          //   action: (
-          //     <MemberActionButton
-          //       isAdded={false}
-          //       onToggle={() => {}}
-          //       disable={isChecked}
-          //     />
-          //   ),
+          action: (
+            <MemberActionButton
+              isAdded={false}
+              onToggle={() => {}}
+              disable={isChecked}
+            />
+          ),
         };
       });
     },
