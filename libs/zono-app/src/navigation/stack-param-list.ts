@@ -6,44 +6,52 @@ import {
   RecentSearchTypes,
   ValidateGstInResponse,
 } from '@zonofi/seller-rtk-store';
-import { DateRangeInString, RouteDataType } from '../types';
+import { AuthErrorState, DateRangeInString, RouteDataType } from '../types';
 
 /**
- * @description
- * RootStackParamList
- * This is the params that these screens recieve when navigating.
+ * Defines the navigation structure for the app's root stack.
+ * Each key represents a screen or stack within the app, and the value specifies the parameters that screen or stack expects.
+ * Use `undefined` for screens or stacks that do not expect parameters.
  *
- * @property SplashScreen - Represents the Splash screen with no navigation parameters.
- * @docsCategory StackParamList
+ * @export
+ * @typedef RootStackParamList
+ * @property SplashScreen - Screen displayed during app initialization.
+ * @property AuthStack - Stack for authentication-related screens.
+ * @property NotificationEnableScreen - Screen to enable or configure notifications.
+ * @property SideDrawerStack - Stack for the side drawer navigation.
+ * @property QuickLinksStack - Stack for quick navigation links.
+ * @property CustomerStack - Stack for customer-related screens.
+ * @property CartStack - Stack for managing the shopping cart.
+ * @property OrderStack - Stack for viewing and managing orders.
+ * @property AccountStack - Stack for account settings and profile screens.
+ * @property ThreadsStack - Stack for message threads or discussions.
+ * @property SellerActionStack - Stack for seller-specific actions and features.
+ * @property BuyerToSellerStack - Stack for interactions between buyers and sellers.
  */
 export type RootStackParamList = {
   SplashScreen: undefined;
   AuthStack: undefined;
-  PrincipalStack: undefined;
-  BottomNavigationStack: undefined;
+  NotificationEnableScreen: undefined;
+  SideDrawerStack: undefined;
   QuickLinksStack: undefined;
+  CustomerStack: undefined;
   CartStack: undefined;
   OrderStack: undefined;
-  ReturnsStack: undefined;
   AccountStack: undefined;
-  SideDrawerStack: undefined;
   ThreadsStack: undefined;
-  CustomerStack: undefined;
   SellerActionStack: undefined;
-  NotificationEnableScreen: undefined;
   BuyerToSellerStack: undefined;
 };
 
 /**
- * @description
- * AuthStackNavProps
- * This is to type the navigation props of a react native screen.
+ * Type defining navigation and route props for a specific screen in the root stack.
+ * The generic `T` must be a key of `RootStackParamList`, allowing precise typing of navigation and route props.
  *
- * @typeParam T - A generic type parameter that should be a keyof AuthStackParamList. It determines the screen for which navigation and route props are defined.
- *
- * @property navigation - Represents the navigation prop provided by the React Navigation library for the specified screen.
- * @property route - Represents the route prop provided by the React Navigation library for the specified screen.
- *   - The type of the route prop corresponds to the navigation parameters defined in AuthStackParamList for the given screen.
+ * @export
+ * @typedef RootStackNavProps
+ * @template T - The specific screen or stack in the root stack.
+ * @property navigation - Navigation object for the screen or stack.
+ * @property route - Route object containing parameters for the screen or stack.
  */
 export type RootStackNavProps<T extends keyof RootStackParamList> = {
   navigation: NativeStackNavigationProp<RootStackParamList, T>;
@@ -51,49 +59,45 @@ export type RootStackNavProps<T extends keyof RootStackParamList> = {
 };
 
 /**
- * @description
- * AuthStackParamList
- * This is the params that these screens recieve when navigating.
+ * Defines the navigation structure for the authentication stack.
+ * Each key represents a screen within the authentication stack and specifies the parameters expected by that screen.
+ * Use `undefined` for screens that do not require parameters, and optional types for screens with optional parameters.
  *
- * @property LoginScreen - Represents the Login screen with no navigation parameters.
- * @property OtpScreen - Represents the OTP (One-Time Password) screen with a single navigation parameter.
- *   - `mobileNumber`: A string representing the mobile number to be used for OTP verification.
- *
- * @docsCategory StackParamList
+ * @export
+ * @typedef {AuthStackParamList}
+ * @property OnboardingScreen - Screen for onboarding new users.
+ * @property LoginScreen - Login screen parameters.
+ * - `errorState` (optional): An object containing details about an authentication error.
+ * @property OtpScreen - OTP screen parameters.
+ * - `inputValue` (optional): The user's input value, such as an OTP code.
+ * - `isMobile`: Indicates whether the channel is mobile.
+ * - `mfaStatus` (optional): The multi-factor authentication status.
+ * - `notAvailableChannel` (optional): Specifies an unavailable channel ('email' or 'mobile').
+ * @property PrincipleInviteScreen - Screen for managing principal invites.
  */
 export type AuthStackParamList = {
   OnboardingScreen: undefined;
-  LoginScreen: {
-    errorState?: {
-      errorMessage: string;
-    };
-    verifyingInviteMobileNumber?: boolean;
+  LoginScreen?: {
+    errorState?: AuthErrorState;
   };
   OtpScreen: {
-    inputValue: string;
+    inputValue?: string;
     isMobile: boolean;
-    mfaStatus: boolean;
-    verifyingInviteMobileNumber?: boolean;
-    notAvailableChannel?: 'mobile' | 'email';
-  };
-  CustomerMobileOnboardingScreen: { email: string };
-  AddAuthChannelScreen: {
-    channel: 'mobile' | 'email';
-    existingContact: string;
+    mfaStatus?: boolean;
+    notAvailableChannel?: 'email' | 'mobile';
   };
   PrincipleInviteScreen: undefined;
 };
 
 /**
- * @description
- * AuthStackNavProps
- * This is to type the navigation props of a react native screen.
+ * Type defining navigation and route props for a specific screen in the authentication stack.
+ * The generic `T` must be a key of `AuthStackParamList`, enabling precise typing for navigation and route props.
  *
- * @typeParam T - A generic type parameter that should be a keyof AuthStackParamList. It determines the screen for which navigation and route props are defined.
- *
- * @property navigation - Represents the navigation prop provided by the React Navigation library for the specified screen.
- * @property route - Represents the route prop provided by the React Navigation library for the specified screen.
- *   - The type of the route prop corresponds to the navigation parameters defined in AuthStackParamList for the given screen.
+ * @export
+ * @typedef {AuthStackNavProps}
+ * @template T - The specific screen in the authentication stack.
+ * @property navigation - Navigation object for the screen.
+ * @property route - Route object containing parameters for the screen.
  */
 export type AuthStackNavProps<T extends keyof AuthStackParamList> = {
   navigation: NativeStackNavigationProp<AuthStackParamList, T>;
@@ -391,10 +395,23 @@ export type OrderStackNavProps<T extends keyof OrderStackParamList> = {
   route: RouteProp<OrderStackParamList, T>;
 };
 
+/**
+ * Description placeholder
+ *
+ * @export
+ * @typedef {ReturnStackParamList}
+ */
 export type ReturnStackParamList = {
   ReturnDetailsScreen: { id: number };
 };
 
+/**
+ * Description placeholder
+ *
+ * @export
+ * @typedef {ReturnStackNavProps}
+ * @template {keyof ReturnStackParamList} T
+ */
 export type ReturnStackNavProps<T extends keyof ReturnStackParamList> = {
   navigation: NativeStackNavigationProp<ReturnStackParamList, T>;
   route: RouteProp<ReturnStackParamList, T>;
