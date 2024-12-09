@@ -29,6 +29,7 @@ interface CreareCampaignProps {
   setRecentAddedCustomerIds?: (ids: string[]) => void;
   setRecentAddedProductIds?: (ids: string[]) => void;
   setIsDetailsUpdated?: React.Dispatch<React.SetStateAction<boolean>>;
+  campaignId?: string;
 }
 
 export interface fileData {
@@ -61,6 +62,7 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
     setRecentAddedCustomerIds,
     setRecentAddedProductIds,
     setIsDetailsUpdated,
+    campaignId,
   } = props;
   const workspace = useAppSelector(getWorkspace);
   const [currentStep, setCurrentStep] = useState<string>();
@@ -100,7 +102,7 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
 
   const getProductList = () => {
     fetchCampaignProduct({
-      campaignId: params?.get('id') || '',
+      campaignId,
       workspaceId: workspace.id,
       sellerWorkspaceId: workspace.id,
     });
@@ -124,7 +126,6 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
   };
 
   const getCampaignDetails = () => {
-    const campaignId = params?.get('id') || '';
     getCampaign({
       workspaceId: workspace.id,
       campaignId,
@@ -278,8 +279,8 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
       });
     }
 
-    if (!(actionType === CampaignActionType.CREATE_CAMPAIGN)) {
-      formData.append('id', params?.get('id') || '');
+    if (!(actionType === CampaignActionType.CREATE_CAMPAIGN) && campaignId) {
+      formData.append('id', campaignId);
     }
 
     if (fileData?.uri && !_.isEmpty(fileData?.uri)) {
