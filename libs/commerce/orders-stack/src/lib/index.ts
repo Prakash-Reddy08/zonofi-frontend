@@ -19,3 +19,4 @@ export * from './product-mapping-list/product-mapping-list';
 export * from './replace-product/replace-product';
 export * from './upload-order-header/upload-order-header';
 export * from './search-and-add-products-header/search-and-add-products';
+export * from './order-tag/order-tag';
