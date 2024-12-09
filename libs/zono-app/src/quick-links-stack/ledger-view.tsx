@@ -1,40 +1,43 @@
+import { FlashList } from '@shopify/flash-list/src';
+import {
+  PartyAccountBook,
+  dispatch,
+  getAppliedFilters,
+  getSelectedPrincipalAccount,
+  getSelectedTransactionType,
+  store,
+  updateSelectedTransactionType,
+  useAppSelector,
+  useGetCustomerLedgerMutation,
+  useLazyGetIndividualPaymentsQuery,
+} from '@zonofi/seller-rtk-store';
+import _ from 'lodash';
+import moment from 'moment';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
-  RefreshControl,
-  ScrollView,
-  TouchableOpacity,
-  View,
+  RefreshControl
 } from 'react-native';
-import { colors, globalStyles } from '../styles';
-import { LedgerInfoCard } from './ledger-info-card';
+import { SVGS } from '../assets';
 import {
   BottomSheetModalWrapper,
   ChipsFilterView,
   EmptyStateView,
   LedgerPaymentDetails,
-  ListShimmerLoader,
-  Text,
+  ListShimmerLoader
 } from '../common';
-import { SVGS } from '../assets';
-import {
-  PartyAccountBook,
-  getAppliedFilters,
-  getSelectedPrincipalAccount,
-  store,
-  useAppSelector,
-  useGetCustomerLedgerMutation,
-  useLazyGetIndividualPaymentsQuery,
-  dispatch,
-  updateSelectedTransactionType,
-  getSelectedTransactionType,
-} from '@zonofi/seller-rtk-store';
-import { usePagination } from '../helpers';
-import moment from 'moment';
-import _ from 'lodash';
-import { FlashList } from '@shopify/flash-list/src';
-import { ChipItem, DateRangeInString } from '../types';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../constants';
+import { usePagination } from '../helpers';
+import { ChipItem, DateRangeInString } from '../types';
+import { LedgerInfoCard } from './ledger-info-card';
+
+const invoiceTypes = [
+  { id: 'All', title: 'All', value: '' },
+  { id: 'Purchase Invoice', title: 'Purchase Invoice', value: 'INV' },
+  { id: 'Debit Note', title: 'Debit Note', value: 'DN' },
+  { id: 'Credit Note', title: 'Credit Note', value: 'CN' },
+  { id: 'Payment Transaction', title: 'Payment Transaction', value: 'PYMNT' },
+];
 
 interface LedgerViewProps {
   dateRange: DateRangeInString;
@@ -89,14 +92,6 @@ export const LedgerView: React.FC<LedgerViewProps> = ({
       updateSelectedTransactionType({ key: item.title, value: item.value })
     );
   };
-
-  const invoiceTypes = [
-    { id: 'All', title: 'All', value: '' },
-    { id: 'Purchase Invoice', title: 'Purchase Invoice', value: 'INV' },
-    { id: 'Debit Note', title: 'Debit Note', value: 'DN' },
-    { id: 'Credit Note', title: 'Credit Note', value: 'CN' },
-    { id: 'Payment Transaction', title: 'Payment Transaction', value: 'PYMNT' },
-  ];
 
   const snapPoints = React.useMemo(() => ['50%', '90%'], []);
 
