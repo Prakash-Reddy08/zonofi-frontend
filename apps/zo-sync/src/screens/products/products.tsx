@@ -18,7 +18,7 @@ interface Product {
   status: string;
 }
 
-export const Products = () => {
+export const Products: React.FC = () => {
   const [syncFrequency, setSyncFrequency] = useState<string>('Todays Sync');
   const [listErpHistoryAPI, listErpHistoryAPIResponse] =
     useListErpUploadsMutation();
@@ -97,48 +97,49 @@ export const Products = () => {
   return (
     <div className="masters">
       {ErpSystemCode === 'TALLY' ? (
-         <div className="masters_top_sec">
-         <div className="tally_logo">
-           <img src={ZO_SVGS.TallyLogo} alt="Tally Logo" />
-         </div>
-         <div className="tallyconnect_online">
-           <ul>
-             <li>
-               <a href="/">
-                 <span className="connecticon">connect icon</span>Tally Connected
-               </a>
-               <span className="pipeline">|</span>
-             </li>
-             <li>
-               <a href="/">
-                 <span className="onlineicon">
-                   <img src={ZO_SVGS.Vector} alt="Online Icon" />
-                 </span>
-                 Online
-               </a>
-             </li>
-           </ul>
-         </div>
-       </div>
+        <div className="masters_top_sec">
+          <div className="tally_logo">
+            <img src={ZO_SVGS.TallyLogo} alt="Tally Logo" />
+          </div>
+          <div className="tallyconnect_online">
+            <ul>
+              <li>
+                <a href="/">
+                  <span className="connecticon">connect icon</span>Tally
+                  Connected
+                </a>
+                <span className="pipeline">|</span>
+              </li>
+              <li>
+                <a href="/">
+                  <span className="onlineicon">
+                    <img src={ZO_SVGS.Vector} alt="Online Icon" />
+                  </span>
+                  Online
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
       ) : (
         <div className="masters_top_sec">
-        <div className="custom_logo">
-          <img src={ZO_SYNC_PNGS.FolderLogo} alt="Custom Logo" />
-          <span>Custom Setup</span>
+          <div className="custom_logo">
+            <img src={ZO_SYNC_PNGS.FolderLogo} alt="Custom Logo" />
+            <span>Custom Setup</span>
+          </div>
+          <div className="tallyconnect_online">
+            <ul>
+              <li>
+                <a href="/">
+                  <span className="onlineicon">
+                    <img src={ZO_SVGS.Vector} alt="Online Icon" />
+                  </span>
+                  Online
+                </a>
+              </li>
+            </ul>
+          </div>
         </div>
-        <div className="tallyconnect_online">
-          <ul>
-            <li>
-              <a href="/">
-                <span className="onlineicon">
-                  <img src={ZO_SVGS.Vector} alt="Online Icon" />
-                </span>
-                Online
-              </a>
-            </li>
-          </ul>
-        </div>
-      </div>
       )}
 
       <div className="product_list_sec">
@@ -159,7 +160,9 @@ export const Products = () => {
               {dropdownOptions.length > 0 ? (
                 dropdownOptions.map((option, index) => (
                   <option key={index} value={option.id}>
-                    {`ID: ${option.id} | Created At: ${new Date(option.createdAt).toLocaleString()}`}
+                    {`ID: ${option.id} | Created At: ${new Date(
+                      option.createdAt
+                    ).toLocaleString()}`}
                   </option>
                 ))
               ) : (

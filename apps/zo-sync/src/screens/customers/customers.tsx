@@ -17,7 +17,7 @@ interface Customer {
   status: string;
 }
 
-export const Customers = () => {
+export const Customers: React.FC = () => {
   const [syncFrequency, setSyncFrequency] = useState<string>('Todays Sync');
   const workspace = useAppSelector(getUserData);
   const sellerWorkspaceId = workspace.workspaceId;

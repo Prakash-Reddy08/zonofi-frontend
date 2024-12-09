@@ -14,6 +14,17 @@ export interface UserAuthState {
   userPermissions: string[];
   otpPayloadValue: any;
   selectedErpType: string;
+  preference: {
+    ipAddress: string | undefined;
+    port: string | undefined;
+    folderPath: string | undefined;
+    syncType: string | undefined;
+    frequency: number | undefined;
+    scheduler: {
+      type: string | undefined;
+      frequenncy: string | undefined;
+    };
+  };
 }
 
 export const initialUserAuthState: UserAuthState = {
@@ -37,6 +48,17 @@ export const initialUserAuthState: UserAuthState = {
   userPermissions: [],
   otpPayloadValue: {}, // for accept invite cfa case
   selectedErpType: '',
+  preference: {
+    ipAddress: undefined,
+    port: undefined,
+    folderPath: undefined,
+    syncType: 'Manual Sync',
+    frequency: 1,
+    scheduler: {
+      type: undefined,
+      frequenncy: undefined,
+    },
+  },
 };
 
 export const userSlice = createSlice({
@@ -100,6 +122,9 @@ export const userSlice = createSlice({
     updateSelectedErpType(state, action: PayloadAction<{ option: string }>) {
       state.selectedErpType = action.payload.option;
     },
+    updatePreferences(state, action: PayloadAction<any>) {
+      state.preference = action.payload;
+    },
   },
   extraReducers: (builder) => {
     builder.addMatcher(
@@ -128,6 +153,7 @@ export const {
   updateUserPermissions,
   updateOtp,
   updateSelectedErpType,
+  updatePreferences,
 } = userSlice.actions;
 
 export const getUserAuthState = (rootState: RootState): UserAuthState =>
@@ -154,7 +180,13 @@ export const getIsAuthenticated = createSelector(
 //   getUserAuthState,
 //   (state) => state.userData.workspaceId
 // );
+
 export const getSelectedErpType = createSelector(
   getUserAuthState,
   (state) => state.selectedErpType
+);
+
+export const getSettingsPreference = createSelector(
+  getUserAuthState,
+  (state) => state.preference
 );

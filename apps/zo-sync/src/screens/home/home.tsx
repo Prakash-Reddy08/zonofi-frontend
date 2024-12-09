@@ -17,7 +17,7 @@ import {
 import { Vouchers } from "../vouchers/vouchers";
 import { SettingInstructions } from '../setting-instructions/setting-instructions';
 
-export const Home = () => {
+export const Home: React.FC = () => {
   const [currScreen, setCurrScreen] = useState<string>('settings');
   const erpSystemCode = useAppSelector(getSelectedErpType); // Get the ERP system code
   const location = useLocation();
