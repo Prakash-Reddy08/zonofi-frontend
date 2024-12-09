@@ -1,0 +1,24 @@
+.categories {
+  display: flex;
+  overflow-x: auto;
+  gap: 10px;
+  padding: 8px 10px;
+}
+
+.categories::-webkit-scrollbar {
+  display: none;
+  height: 0px;
+}
+
+.categories-item {
+  padding: 5px 14px;
+  border-radius: 20px;
+  border: 1px solid #d9d9d9;
+  background-color: #fff;
+  font-size: 13px;
+
+  &-selected {
+    background-color: #ceeaf9;
+    border-color: #32a7e8;
+  }
+}

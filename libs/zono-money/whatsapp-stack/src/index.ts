@@ -6,3 +6,6 @@ export * from './lib/invoice-lines-list/invoice-lines-list';
 export * from './lib/invoice-list/invoice-list';
 export * from './lib/review-invoice-summary/review-invoice-summary';
 export * from './lib/catalogue';
+export * from './lib/catalog-header/catalog-header';
+export * from './lib/categories/categories';
+export * from './lib/catalog-list/catalog-list';
