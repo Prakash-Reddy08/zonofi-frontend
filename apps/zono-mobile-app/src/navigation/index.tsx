@@ -22,6 +22,7 @@ import { ThreadsStack } from './threads-stack';
 import { CustomerStack } from './customer-stack';
 import { SellerActionStack } from './seller-action-stack';
 import { BuyerToSellerStack } from './buyer-to-seller-stack';
+import { NotificationEnableScreen, SplashScreen } from '../screens';
 
 // Components and Utilities
 import {
@@ -35,8 +36,6 @@ import {
   useNotificationServices,
   useShareIntent,
 } from '@zonofi/zono-app';
-import { SplashScreen } from '../app/SplashScreen';
-import { NotificationEnableScreen } from '../screens';
 
 // Redux and State Management
 import {
@@ -69,12 +68,12 @@ export const AppNavigator = () => {
   return (
     <RootStack.Group screenOptions={{ headerShown: false }}>
       <RootStack.Screen
-        name={ZONOAPPROUTES.SIDE_DRAWER_STACK}
-        component={SideDrawerStack}
-      />
-      <RootStack.Screen
         name={ZONOAPPROUTES.NOTIFICATION_ENABLE_SCREEN}
         component={NotificationEnableScreen}
+      />
+      <RootStack.Screen
+        name={ZONOAPPROUTES.SIDE_DRAWER_STACK}
+        component={SideDrawerStack}
       />
       <RootStack.Screen
         name={ZONOAPPROUTES.QUICK_LINKS_STACK}
@@ -89,10 +88,6 @@ export const AppNavigator = () => {
         name={ZONOAPPROUTES.ORDER_STACK}
         component={OrderStack}
       />
-      {/* <RootStack.Screen
-        name={ZONOAPPROUTES.RETURNS_STACK}
-        component={ReturnStack}
-      /> */}
       <RootStack.Screen
         name={ZONOAPPROUTES.ACCOUNT_STACK}
         component={AccountStack}
@@ -173,14 +168,11 @@ export const RootNavigator = () => {
       <PubNubProvider client={pubnub}>
         <BottomSheetModalProvider>
           <RootStack.Navigator>
-            <RootStack.Group
-              screenOptions={{ presentation: 'modal', headerShown: false }}
-            >
-              <RootStack.Screen
-                name={ZONOAPPROUTES.SPLASH_SCREEN}
-                component={SplashScreen}
-              />
-            </RootStack.Group>
+            <RootStack.Screen
+              name={ZONOAPPROUTES.SPLASH_SCREEN}
+              component={SplashScreen}
+              options={{ headerShown: false }}
+            />
             {isAuthenticated ? AppNavigator() : AuthNavigator()}
           </RootStack.Navigator>
           <ConnectivityComponent />
