@@ -41,10 +41,10 @@ const getValidateProductPayload = (
   if (!payload.sku && !excludeValidation?.includes('sku')) {
     errors.push(`Sku code is required`);
   }
-  if (!payload.price && !excludeValidation?.includes('title')) {
+  if (!payload.price && !excludeValidation?.includes('price')) {
     errors.push(`Selling price is required`);
   }
-  if (!payload.category.length && !excludeValidation?.includes('title')) {
+  if (!payload.category.length && !excludeValidation?.includes('category')) {
     errors.push(`Category  is required`);
   }
   return errors;
