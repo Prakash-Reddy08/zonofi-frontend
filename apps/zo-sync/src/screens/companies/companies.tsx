@@ -143,7 +143,7 @@ export const Companies: React.FC = () => {
       )}
 
       {/* Content */}
-      <div className="masters_top_sec">
+      <div className="companies_top_sec">
         <div className="tally_logo">
           <img src={ZO_SVGS.TallyLogo} alt="Tally Logo" />
         </div>

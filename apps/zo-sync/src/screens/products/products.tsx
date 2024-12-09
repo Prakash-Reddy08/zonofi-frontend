@@ -1,7 +1,6 @@
-import React, { useState, useEffect } from 'react';
-import './products.scss';
-import { ZO_SVGS } from '../../assets/svg';
-import { ZO_SYNC_PNGS } from '../../assets/png';
+import React, { useState, useEffect } from "react";
+import "./products.scss";
+import { ZO_SVGS } from "../../assets/svg";
 import {
   getSelectedErpType,
   getUserData,
@@ -9,7 +8,7 @@ import {
   useAppSelector,
   useLazyGetUploadBatchUploadQuery,
   useListErpUploadsMutation,
-} from '@zonofi/sync-store';
+} from "@zonofi/sync-store";
 
 interface Product {
   sku: string;
@@ -18,18 +17,16 @@ interface Product {
   status: string;
 }
 
-export const Products: React.FC = () => {
-  const [syncFrequency, setSyncFrequency] = useState<string>('Todays Sync');
-  const [listErpHistoryAPI, listErpHistoryAPIResponse] =
-    useListErpUploadsMutation();
-  const [getUploadBatchDetails, ResUploadBatchDetails] =
-    useLazyGetUploadBatchUploadQuery();
+export const Products = () => {
+  const [syncFrequency, setSyncFrequency] = useState<string>("Todays Sync");
+  const [listErpHistoryAPI, listErpHistoryAPIResponse] = useListErpUploadsMutation();
+  const [getUploadBatchDetails, ResUploadBatchDetails] = useLazyGetUploadBatchUploadQuery();
   const [dropdownOptions, setDropdownOptions] = useState([]);
   const [selectedId, setSelectedId] = useState<string>('');
   const [products, setProducts] = useState<Product[]>([]);
 
   const workspaceId = useAppSelector(getWorkspaceId);
-  const ErpSystemCode = useAppSelector(getSelectedErpType);
+  const erpSystemCode = useAppSelector(getSelectedErpType);
   const workspace = useAppSelector(getUserData);
   const sellerWorkspaceId = workspace.workspaceId;
 
@@ -43,7 +40,7 @@ export const Products: React.FC = () => {
       params: {
         pageNo: 1,
         pageSize: 40,
-        ...(ErpSystemCode && { ErpSystemCode }),
+        ...(erpSystemCode && { erpSystemCode }),
       },
     })
       .unwrap()
@@ -73,7 +70,7 @@ export const Products: React.FC = () => {
     try {
       const response: any = await getUploadBatchDetails({
         params: {
-          ...(ErpSystemCode && { ErpSystemCode }),
+          ...(erpSystemCode && { erpSystemCode }),
           entity: 'PRODUCT_MASTER',
           erpSyncBatchId: selectedId,
           sellerWorkspaceId,
@@ -96,51 +93,29 @@ export const Products: React.FC = () => {
 
   return (
     <div className="masters">
-      {ErpSystemCode === 'TALLY' ? (
-        <div className="masters_top_sec">
-          <div className="tally_logo">
-            <img src={ZO_SVGS.TallyLogo} alt="Tally Logo" />
-          </div>
-          <div className="tallyconnect_online">
-            <ul>
-              <li>
-                <a href="/">
-                  <span className="connecticon">connect icon</span>Tally
-                  Connected
-                </a>
-                <span className="pipeline">|</span>
-              </li>
-              <li>
-                <a href="/">
-                  <span className="onlineicon">
-                    <img src={ZO_SVGS.Vector} alt="Online Icon" />
-                  </span>
-                  Online
-                </a>
-              </li>
-            </ul>
-          </div>
+      <div className="masters_top_sec">
+        <div className="tally_logo">
+          <img src={ZO_SVGS.TallyLogo} alt="Tally Logo" />
         </div>
-      ) : (
-        <div className="masters_top_sec">
-          <div className="custom_logo">
-            <img src={ZO_SYNC_PNGS.FolderLogo} alt="Custom Logo" />
-            <span>Custom Setup</span>
-          </div>
-          <div className="tallyconnect_online">
-            <ul>
-              <li>
-                <a href="/">
-                  <span className="onlineicon">
-                    <img src={ZO_SVGS.Vector} alt="Online Icon" />
-                  </span>
-                  Online
-                </a>
-              </li>
-            </ul>
-          </div>
+        <div className="tallyconnect_online">
+          <ul>
+            <li>
+              <a href="/">
+                <span className="connecticon">connect icon</span>Tally Connected
+              </a>
+              <span className="pipeline">|</span>
+            </li>
+            <li>
+              <a href="/">
+                <span className="onlineicon">
+                  <img src={ZO_SVGS.Vector} alt="Online Icon" />
+                </span>
+                Online
+              </a>
+            </li>
+          </ul>
         </div>
-      )}
+      </div>
 
       <div className="product_list_sec">
         <div className="heading">
@@ -160,9 +135,7 @@ export const Products: React.FC = () => {
               {dropdownOptions.length > 0 ? (
                 dropdownOptions.map((option, index) => (
                   <option key={index} value={option.id}>
-                    {`ID: ${option.id} | Created At: ${new Date(
-                      option.createdAt
-                    ).toLocaleString()}`}
+                    {`ID: ${option.id} | Created At: ${new Date(option.createdAt).toLocaleString()}`}
                   </option>
                 ))
               ) : (
@@ -187,20 +160,15 @@ export const Products: React.FC = () => {
                 {products.map((product, index) => (
                   <tr key={product.sku}>
                     <td style={{ paddingLeft: '20px' }}>{index + 1}</td>
-                    <td>
-                      {product.company}
-                      {product.status === 'Failed' && (
-                        <span className="error-message failed">
-                          Could not process this record
-                        </span>
+                    <td>{product.company}
+                      {product.status === "Failed" && (
+                        <span className="error-message failed">Could not process this record</span>
                       )}
                     </td>
                     <td style={{ fontWeight: 600 }}>{product.name}</td>
                     <td>{product.sku}</td>
                     <td>
-                      <div className={`status ${product.status.toLowerCase()}`}>
-                        {product.status}
-                      </div>
+                      <div className={`status ${product.status.toLowerCase()}`}>{product.status}</div>
                     </td>
                   </tr>
                 ))}
@@ -208,10 +176,7 @@ export const Products: React.FC = () => {
             ) : (
               <tr>
                 <td className="noproduct_found" colSpan={5}>
-                  <span className="icon">
-                    <img src={ZO_SVGS.NoProductIcon} alt="Online Icon" />
-                  </span>
-                  No products found
+                  <span className="icon"><img src={ZO_SVGS.NoProductIcon} alt="Online Icon" /></span>No products found
                 </td>
               </tr>
             )}
