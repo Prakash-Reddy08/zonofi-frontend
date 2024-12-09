@@ -2,21 +2,15 @@ import React, { useEffect } from 'react';
 import { Strings, ZONOAPPROUTES } from '../constants';
 import {
   AppName,
-  ConfigModule,
   DevicePlatform,
   User,
   authenticate,
   dispatch,
-  getCustomerInvite,
-  getEmailOtp,
-  getOtp,
   getUserData,
-  store,
   updateUser,
   useAcceptTeamInviteMutation,
   useAppSelector,
   useLazyGetAllAssignedCustomersQuery,
-  useLazyGetConfigDetailsQuery,
   useLazyGetPrincipalInviteQuery,
   useLazyGetTeamInviteQuery,
   useLazyGetUserPermissionsQuery,
@@ -30,27 +24,27 @@ import _ from 'lodash';
 import { GradientButton } from '../common';
 import { colors } from '../styles';
 import messaging from '@react-native-firebase/messaging';
+import { useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { AuthStackParamList } from '../navigation';
 
 interface VerifyOtpButtonProps {
   mfaStatus: boolean;
   error: AuthErrorState;
   setError: (val: AuthErrorState) => void;
-  navigation: any;
   authState: AuthState;
   setAuthState: (val: AuthState) => void;
-  onVerifyOtpSuccessCustomNavigation?: () => void;
-  forPrincipalInvite: boolean;
 }
 
 export const VerifyOtpButton: React.FC<VerifyOtpButtonProps> = ({
   mfaStatus,
   error,
   setError,
-  navigation,
   authState,
   setAuthState,
-  onVerifyOtpSuccessCustomNavigation,
 }) => {
+  const navigation =
+    useNavigation<NativeStackNavigationProp<AuthStackParamList>>();
   const { channel, inputValue, firstVerified, otp } = authState;
 
   const [verifyOtp, verifyUserResponse] = useVerifyOTPMutation();
@@ -64,9 +58,7 @@ export const VerifyOtpButton: React.FC<VerifyOtpButtonProps> = ({
   const [updateFCMToken] = useUpdateFCMTokenMutation();
   const [regenerateToken] = useRegenerateTokenMutation();
 
-  const customerInvite = useAppSelector(getCustomerInvite);
   const user = useAppSelector(getUserData);
-  const customerInviteIsMobile = customerInvite?.isMobile ?? true;
 
   const clearOtp = () => {
     setAuthState({ ...authState, otp: '' });
@@ -148,42 +140,9 @@ export const VerifyOtpButton: React.FC<VerifyOtpButtonProps> = ({
               errorMessage: Strings.NO_PERMISSION,
             },
           });
-        }
-        if (channel === 'email' && !customerInviteIsMobile) {
-          navigation.navigate(ZONOAPPROUTES.CUSTOMER_MOBILE_ONBOARDING_SCREEN, {
-            email: inputValue,
-          });
-        } else if (firstVerified || !mfaStatus) {
-          if (!['support', 'admin'].includes(verifyUserResponse?.data?.role)) {
-            getUserPermissions();
-          }
-          fetchWorkspaces();
-        } else if (authState.channelNotAvailable !== 'none') {
-          navigation.navigate(ZONOAPPROUTES.ADD_AUTH_CHANNEL_SCREEN, {
-            channel: authState.channelNotAvailable,
-            existingContact:
-              authState.channel === 'email'
-                ? verifyUserResponse?.data?.email
-                : verifyUserResponse?.data?.mobile,
-          });
         } else {
-          if (authState.channel === 'email') {
-            setAuthState({
-              firstVerified: true,
-              channel: 'mobile',
-              inputValue: verifyUserResponse?.data?.mobile,
-              otp: getOtp(store.getState()),
-              channelNotAvailable: authState.channelNotAvailable,
-            });
-          } else {
-            setAuthState({
-              firstVerified: true,
-              channel: 'email',
-              inputValue: verifyUserResponse?.data?.email,
-              otp: getEmailOtp(store.getState()),
-              channelNotAvailable: authState.channelNotAvailable,
-            });
-          }
+          getUserPermissions();
+          fetchWorkspaces();
         }
       }
     } else if (verifyUserResponse.isError && verifyUserResponse.error) {
@@ -216,16 +175,11 @@ export const VerifyOtpButton: React.FC<VerifyOtpButtonProps> = ({
             dispatchFilter: true,
           });
         }
-
-        if (!_.isUndefined(onVerifyOtpSuccessCustomNavigation)) {
-          onVerifyOtpSuccessCustomNavigation();
-        } else {
-          fetchPrincipalInvite();
-          dispatch(authenticate());
-        }
+        fetchPrincipalInvite();
+        dispatch(authenticate());
       } else {
         fetchTeamInvite().then(({ data: response }) => {
-          if (!_.isEmpty(response)) {
+          if (response && !_.isEmpty(response)) {
             const invite = response[0];
             acceptTeamInvite(invite?.id);
             dispatch(
