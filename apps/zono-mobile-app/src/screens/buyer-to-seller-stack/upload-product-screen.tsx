@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ScrollView, View } from 'react-native';
+import { ScrollView, TouchableOpacity, View } from 'react-native';
 import {
   Text,
   colors,
@@ -151,6 +151,16 @@ export const UploadProductScreen: React.FC<
     });
   };
 
+  const onAddItemsViewPress = () => {
+    // @ts-ignore
+    navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
+      screen: ZONOAPPROUTES.ADD_PRODUCT_SCREEN,
+      params: {
+        isCampaignFlow: true,
+      },
+    });
+  };
+
   return (
     <View
       style={[
@@ -205,7 +215,7 @@ export const UploadProductScreen: React.FC<
             </Text>
 
             <AddItemsView
-              onAddItemsViewPress={() => {}}
+              onAddItemsViewPress={onAddItemsViewPress}
               containerStyle={{ ...globalStyles.flexRowAlCenterJcSpaceBetn }}
               title={Strings.ADD_PRODUCTS}
               subHeading={Strings.FILL_OUT_INFO}
