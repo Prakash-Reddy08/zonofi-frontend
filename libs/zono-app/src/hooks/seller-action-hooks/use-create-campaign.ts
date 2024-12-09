@@ -226,7 +226,9 @@ export const useCreateCampaign = ({ campaignId }: useCreateCampaignProps) => {
     if (publishCampaignAPIResponse.isSuccess) {
       setSendCampaignLoader(false);
       // @ts-ignore
-      navigation.navigate(ZONOAPPROUTES.CONVERSATION_SCREEN);
+      navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
+        screen: ZONOAPPROUTES.CONVERSATION_SCREEN,
+      });
     } else if (publishCampaignAPIResponse.isError) {
       setSendCampaignLoader(false);
       showErrorToast();

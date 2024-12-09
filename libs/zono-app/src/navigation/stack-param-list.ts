@@ -703,7 +703,7 @@ export type BuyerToSellerStackParamList = {
   };
   ContactsToCustomerScreen: undefined;
   SelectProductScreen: {
-    doReload: boolean;
+    doReload?: boolean;
   };
   UploadProductScreen: undefined;
   CampaignStatusScreen: {
