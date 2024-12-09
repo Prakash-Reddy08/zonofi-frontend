@@ -33,7 +33,7 @@ interface CreateCampaignDrawerProps {
   setIsDetailsUpdated?: React.Dispatch<React.SetStateAction<boolean>>;
   isWindowComponent?: boolean;
   campaginDetails?: CampaignDetails;
-  
+  campaignId?: string;
 }
 export interface CampaignDataProps {
   campaignName: string;
@@ -60,7 +60,9 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
   setRecentAddedProductIds,
   setIsDetailsUpdated,
   campaginDetails,
+  campaignId,
   isWindowComponent = true,
+
 }) => {
   const {
     currentStep,
@@ -98,6 +100,7 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
     setRecentAddedCustomerIds,
     setRecentAddedProductIds,
     setIsDetailsUpdated,
+    campaignId
   });
 
   const drawerComponent = (mainComponent: any) => {

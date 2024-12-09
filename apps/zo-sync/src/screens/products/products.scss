@@ -217,4 +217,15 @@
       }
     }
   }
+  .custom_logo {
+    width: auto;
+    height: auto;
+    display: flex;
+    align-items: center;
+    font-weight: 600;
+    img {
+      width: 50px;
+      height: auto;
+    }
+}
 }

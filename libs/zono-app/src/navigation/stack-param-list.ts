@@ -645,6 +645,7 @@ export type SellerActionStackParamList = {
   AddProductScreen: {
     id?: number;
     isForCurrentCustomer?: boolean;
+    isCampaignFlow?: boolean;
   };
   CampaignDetailsScreen: { id: string };
 };

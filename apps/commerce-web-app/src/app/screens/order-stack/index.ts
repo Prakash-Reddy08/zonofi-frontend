@@ -6,3 +6,4 @@ export * from './upload-order-products-mapping-screen/UploadOrderProductsMapping
 export * from './po-order-details-screen/PoOrderDetailsScreen';
 export * from './search-and-add-products-screen/SearchAndAddProductsScreen';
 export * from './principal-order-screen/PrincipalOrderScreen';
+export * from './cfa-upload-order-select-customer-screen/CfaUploadOrderSelectCustomerScreen';

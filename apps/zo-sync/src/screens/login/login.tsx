@@ -27,7 +27,6 @@ export const Login: React.FC = () => {
   const [resendotp, resendOtpResponse] = useResendOTPMutation();
   const [fetchWorkspaces, workspacesResponse] = useLazyGetWorkspaceQuery();
 
-
   const onSubmit = () => {
     isMobile
       ? post({ authChannel: 'mobile', mobile: `091${value}` })
@@ -89,9 +88,7 @@ export const Login: React.FC = () => {
       fetchWorkspaces();
     }
   }, [verifyOtpResponse]);
-  
 
-  
   const mobileNumberRegex = /^[0-9]{10}$/;
   const handleChange = (e: any) => {
     const text = e.target.value;
@@ -131,7 +128,7 @@ export const Login: React.FC = () => {
       navigate('/syncfile');
     }
   }, [verifyOtpResponse]);
-  
+
   return (
     <div className="loginpage_sec">
       <div className="login_left">

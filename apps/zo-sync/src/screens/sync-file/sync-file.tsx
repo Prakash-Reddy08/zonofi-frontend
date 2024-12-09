@@ -9,7 +9,7 @@ import {
   useAppSelector,
 } from '@zonofi/sync-store';
 
-export const Syncfiles = () => {
+export const Syncfiles: React.FC = () => {
   const selectedOption = useAppSelector(getSelectedErpType);
   const navigate = useNavigate();
 

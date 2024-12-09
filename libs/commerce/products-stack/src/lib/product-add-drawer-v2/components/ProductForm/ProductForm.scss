@@ -1,12 +1,9 @@
-
-
 $primary-color: #0284c7;
 $error-color: #ef4444;
 $border-color: #e5e7eb;
 $text-color: black;
 $background-color: none;
-$font-family: "Segoe-UI";
-
+$font-family: 'Segoe-UI';
 
 .product-form-overlay {
   position: fixed;
@@ -66,29 +63,25 @@ $font-family: "Segoe-UI";
 }
 
 .product-form {
- 
   font-family: $font-family;
   height: 100%;
-  padding-bottom: 0px ;
-display: flex;
-flex-direction: column;
-justify-content: flex-start;
-    .section-description {
-      color: #8c8c8c;
-      font-size: 0.875rem;
-      margin: 0 0 1.5rem 0;
-    }
+  padding-bottom: 0px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+
   .form-section {
     h3 {
       font-size: 1rem;
       font-weight: 600;
       color: $text-color;
-      margin: 0 0 0.25rem 0;
+      margin: 0 0 0 0;
+      line-height: 22px;
     }
 
     .section-description {
       color: #8c8c8c;
-      font-size: 0.875rem;
+      font-size: 0.75rem;
       margin: 0 0 1.5rem 0;
     }
   }
@@ -111,7 +104,7 @@ justify-content: flex-start;
 
     .input-wrapper {
       position: relative;
-      
+
       &.has-prefix {
         input {
           padding-left: 1.5rem;
@@ -129,7 +122,8 @@ justify-content: flex-start;
       }
     }
 
-    input, textarea {
+    input,
+    textarea {
       width: 100%;
       padding: 0.625rem;
       border: 1px solid $border-color;
@@ -304,9 +298,9 @@ justify-content: flex-start;
   padding: 1.5rem 1.5rem 0;
   border-top: 1px solid $border-color;
   font-family: $font-family;
-  background: linear-gradient(180deg, #FFF 0%, #FFF 100%);
-box-shadow: 0px 0px 12px 0px rgba(0, 0, 0, 0.25);
-padding-bottom: 12px;
+  background: linear-gradient(180deg, #fff 0%, #fff 100%);
+  box-shadow: 0px 0px 12px 0px rgba(0, 0, 0, 0.25);
+  padding-bottom: 12px;
 
   button {
     padding: 0.625rem 1.25rem;
@@ -321,9 +315,9 @@ padding-bottom: 12px;
 
     &.cancel-button {
       background: none;
-      border: 1px solid #DD360C;
+      border: 1px solid #dd360c;
       margin-left: 24px;
-      color: #DD360C;
+      color: #dd360c;
 
       &:hover {
         background-color: $background-color;
@@ -369,14 +363,14 @@ padding-bottom: 12px;
     h4 {
       font-size: 0.875rem;
       font-weight: 500;
-      color: #32A7E8;
+      color: #32a7e8;
       margin: 0;
     }
 
     p {
       font-size: 0.75rem;
-      color: #6b7280;
-      margin: 0.25rem 0 0 0;
+      color: #8c8c8c;
+      margin: 0;
     }
   }
 
