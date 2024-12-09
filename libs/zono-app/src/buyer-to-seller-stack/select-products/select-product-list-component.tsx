@@ -31,12 +31,12 @@ interface SelectProductListComponentProps {
   setProductVariantsData: React.Dispatch<
     React.SetStateAction<ProductVariantStateData[]>
   >;
-  isFirstTime?: boolean;
+  doReload?: boolean;
 }
 
 export const SelectProductListComponent: React.FC<
   SelectProductListComponentProps
-> = ({ productVariantsData, setProductVariantsData, isFirstTime }) => {
+> = ({ productVariantsData, setProductVariantsData, doReload }) => {
   const ShimmerView = createShimmerPlaceholder(LinearGradient);
 
   const [lastPageNo, setLastPageNo] = useState<number | undefined>(undefined);
@@ -62,7 +62,7 @@ export const SelectProductListComponent: React.FC<
       dispatch(updatedBuyerSelectedIds(null));
       dispatch(updateHasFetchedEmptyProducts(false));
     };
-  }, []);
+  }, [doReload]);
 
   // Fetch products when page number changes
   useEffect(() => {
@@ -71,7 +71,7 @@ export const SelectProductListComponent: React.FC<
     } else {
       getProducts();
     }
-  }, [pageNo]);
+  }, [pageNo, doReload]);
 
   useEffect(() => {
     if (
@@ -112,7 +112,7 @@ export const SelectProductListComponent: React.FC<
         pageSize: 20,
       });
     }
-  }, [pageNo, principal]);
+  }, [pageNo, principal, doReload]);
 
   useEffect(() => {
     if (productsResponse.isError) {

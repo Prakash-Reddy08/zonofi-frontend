@@ -685,7 +685,7 @@ export type BuyerToSellerStackParamList = {
   };
   ContactsToCustomerScreen: undefined;
   SelectProductScreen: {
-    isFirstTime: boolean;
+    doReload: boolean;
   };
   UploadProductScreen: undefined;
   CampaignStatusScreen: {
