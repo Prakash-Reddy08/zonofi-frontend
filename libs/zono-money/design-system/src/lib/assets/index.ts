@@ -88,6 +88,7 @@ import MinusPrimaryCyan from './svgs/minus_primary_cyan.svg';
 import Camera from './svgs/camera.svg';
 import Cart from './svgs/cart.svg';
 import Search from './svgs/search.svg';
+import CameraBlue from './svgs/camera_cyan.svg';
 
 export const SVGS = {
   ZonoFiSmallLogo: ZonoFiSmallLogo,
@@ -174,6 +175,7 @@ export const SVGS = {
   Camera,
   Cart,
   Search,
+  CameraBlue,
 };
 
 export const PNGS = {

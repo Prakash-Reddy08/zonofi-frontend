@@ -2,153 +2,38 @@ import React from 'react';
 import './catalog-list.scss';
 import { getFormattedAmount } from '@zonofi/common';
 import { SVGS } from '@zonofi/zono-money-design-system';
+import { useCatalogList } from './useCatalogList';
+import { SchemeTypes } from '@zonofi/zono-money-store';
 
 export const CatalogList: React.FC = () => {
-  const products = [
-    {
-      name: 'Sufalam - Chat Masala',
-      image:
-        'https://images-qa.zono.digital/?workspaceId=6f3c81f1-13a3-4e0f-bfde-a2b71f2636bf&filename=dhaniya+powder.jpg&documentType=products&width=1024&height=1024',
-      price: 400,
-      promotion: [],
-      tags: [],
-      qtyInCart: 20,
-    },
-    {
-      name: 'Sufalam - Chat Masala',
-      image:
-        'https://images-qa.zono.digital/?workspaceId=6f3c81f1-13a3-4e0f-bfde-a2b71f2636bf&filename=dhaniya+powder.jpg&documentType=products&width=1024&height=1024',
-      price: 400,
-      promotion: [],
-      tags: [],
-      qtyInCart: 20,
-    },
-    {
-      name: 'Sufalam - Chat Masala',
-      image:
-        'https://images-qa.zono.digital/?workspaceId=6f3c81f1-13a3-4e0f-bfde-a2b71f2636bf&filename=dhaniya+powder.jpg&documentType=products&width=1024&height=1024',
-      price: 400,
-      promotion: [],
-      tags: [],
-      qtyInCart: 20,
-    },
-    {
-      name: 'Sufalam - Chat Masala',
-      image:
-        'https://images-qa.zono.digital/?workspaceId=6f3c81f1-13a3-4e0f-bfde-a2b71f2636bf&filename=dhaniya+powder.jpg&documentType=products&width=1024&height=1024',
-      price: 400,
-      promotion: [],
-      tags: [],
-      qtyInCart: 20,
-    },
-    {
-      name: 'Sufalam - Chat Masala',
-      image:
-        'https://images-qa.zono.digital/?workspaceId=6f3c81f1-13a3-4e0f-bfde-a2b71f2636bf&filename=dhaniya+powder.jpg&documentType=products&width=1024&height=1024',
-      price: 400,
-      promotion: [],
-      tags: [],
-      qtyInCart: 20,
-    },
-    {
-      name: 'Sufalam - Chat Masala',
-      image:
-        'https://images-qa.zono.digital/?workspaceId=6f3c81f1-13a3-4e0f-bfde-a2b71f2636bf&filename=dhaniya+powder.jpg&documentType=products&width=1024&height=1024',
-      price: 400,
-      promotion: [],
-      tags: [],
-      qtyInCart: 20,
-    },
-    {
-      name: 'Sufalam - Chat Masala',
-      image:
-        'https://images-qa.zono.digital/?workspaceId=6f3c81f1-13a3-4e0f-bfde-a2b71f2636bf&filename=dhaniya+powder.jpg&documentType=products&width=1024&height=1024',
-      price: 400,
-      promotion: [],
-      tags: [],
-      qtyInCart: 20,
-    },
-    {
-      name: 'Sufalam - Chat Masala',
-      image:
-        'https://images-qa.zono.digital/?workspaceId=6f3c81f1-13a3-4e0f-bfde-a2b71f2636bf&filename=dhaniya+powder.jpg&documentType=products&width=1024&height=1024',
-      price: 400,
-      promotion: [],
-      tags: [],
-      qtyInCart: 20,
-    },
-    {
-      name: 'Sufalam - Chat Masala',
-      image:
-        'https://images-qa.zono.digital/?workspaceId=6f3c81f1-13a3-4e0f-bfde-a2b71f2636bf&filename=dhaniya+powder.jpg&documentType=products&width=1024&height=1024',
-      price: 400,
-      promotion: [],
-      tags: [],
-      qtyInCart: 20,
-    },
-    {
-      name: 'Sufalam - Chat Masala',
-      image:
-        'https://images-qa.zono.digital/?workspaceId=6f3c81f1-13a3-4e0f-bfde-a2b71f2636bf&filename=dhaniya+powder.jpg&documentType=products&width=1024&height=1024',
-      price: 400,
-      promotion: [],
-      tags: [],
-      qtyInCart: 20,
-    },
-    {
-      name: 'Sufalam - Chat Masala',
-      image:
-        'https://images-qa.zono.digital/?workspaceId=6f3c81f1-13a3-4e0f-bfde-a2b71f2636bf&filename=dhaniya+powder.jpg&documentType=products&width=1024&height=1024',
-      price: 400,
-      promotion: [],
-      tags: [],
-      qtyInCart: 20,
-    },
-    {
-      name: 'Sufalam - Chat Masala',
-      image:
-        'https://images-qa.zono.digital/?workspaceId=6f3c81f1-13a3-4e0f-bfde-a2b71f2636bf&filename=dhaniya+powder.jpg&documentType=products&width=1024&height=1024',
-      price: 400,
-      promotion: [],
-      tags: [],
-      qtyInCart: 20,
-    },
-    {
-      name: 'Sufalam - Chat Masala',
-      image:
-        'https://images-qa.zono.digital/?workspaceId=6f3c81f1-13a3-4e0f-bfde-a2b71f2636bf&filename=dhaniya+powder.jpg&documentType=products&width=1024&height=1024',
-      price: 400,
-      promotion: [],
-      tags: [],
-      qtyInCart: 20,
-    },
-    {
-      name: 'Sufalam - Chat Masala',
-      image:
-        'https://images-qa.zono.digital/?workspaceId=6f3c81f1-13a3-4e0f-bfde-a2b71f2636bf&filename=dhaniya+powder.jpg&documentType=products&width=1024&height=1024',
-      price: 400,
-      promotion: [],
-      tags: [],
-      qtyInCart: 20,
-    },
-  ];
+  const { products } = useCatalogList();
   return (
     <div className="catalog-list">
-      {products?.map((i, index) => {
+      {products?.map((item, index) => {
         return (
           <div className="catalog-list-item" key={index}>
             <div className="catalog-list-item-info-container">
-              <img src={i?.image} className="catalog-list-item-img" />
+              <img src={item?.image} className="catalog-list-item-img" />
               <div className="catalog-list-item-info">
-                <span className=" font-primary-semibold">{i?.name}</span>
+                <span className=" font-primary-semibold">{item?.name}</span>
                 <span>
-                  {i?.tags?.map((j) => {
+                  {item?.tags?.map((j) => {
                     return <span>{j}</span>;
                   })}
                 </span>
                 <span className=" font-primary-semibold">
-                  {getFormattedAmount(i?.price)}
+                  {getFormattedAmount(item?.price)}
                 </span>
+                {item?.promotions && item?.promotions?.length !== 0 && (
+                  <div>
+                    <span className="product_item_offer_text">
+                      {item?.promotions?.[0]?.promotionType ===
+                      SchemeTypes.BUYXGETY
+                        ? `Buy ${item?.promotions?.[0]?.minQtyASC} Qty, get ${item?.promotions?.[0]?.freeQtyASC} free`
+                        : `Buy ${item?.promotions?.[0]?.minQtyASC} Qty, get ${item?.promotions?.[0]?.discount} % off`}
+                    </span>
+                  </div>
+                )}
               </div>
             </div>
             {index === 1 ? (

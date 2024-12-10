@@ -1,28 +1,31 @@
 import React from 'react';
+import { useCategories } from './useCategories';
 import './categories.scss';
 
 export const Categories: React.FC = () => {
-  const temp = [
-    'All',
-    'Masala',
-    'Pharmacy',
-    'Electronics',
-    'Accessories',
-    'Masala',
-    'Pharmacy',
-    'Electronics',
-    'Accessories',
-  ];
+  const {
+    categories,
+    selectedCategories,
+    setCategories,
+    setSelectedCategories,
+    onClickCategory,
+  } = useCategories();
+
   return (
     <div className="categories">
-      {temp?.map((i, index) => {
+      {categories?.map((item, index) => {
+        const isSelected = selectedCategories?.find(
+          (i) => item?.categoryId === i?.categoryId
+        );
         return (
           <div
             className={`categories-item ${
-              index === 1 ? 'categories-item-selected' : ''
+              isSelected ? 'categories-item-selected' : ''
             }`}
+            key={index}
+            onClick={() => onClickCategory(item)}
           >
-            <span className=" font-primary">{i}</span>
+            <span className=" font-primary">{item?.categoryName}</span>
           </div>
         );
       })}
