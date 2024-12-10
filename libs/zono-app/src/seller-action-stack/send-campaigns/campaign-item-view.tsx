@@ -1,68 +1,61 @@
 import React from 'react';
 import { View, Image, TouchableOpacity } from 'react-native';
-import { CampaignItem } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { isEmpty } from 'lodash';
 import { SVGS } from '../../assets';
-import { Divider, Text } from '../../common';
 import Icon from 'react-native-easy-icon';
+import { Divider, Text } from '../../common';
 import { colors, globalStyles } from '../../styles';
 import { ACTUAL_WIDTH, Strings } from '../../constants';
+import { CampaignItem } from '@zonofi/seller-rtk-store';
 
 interface CampaignItemProps {
   item: CampaignItem;
   index: number;
   onCampaignItemPress: (item: CampaignItem) => void;
   showMetrics?: boolean;
+  showCustomers?: boolean;
 }
 
 export const CampaignItemView: React.FC<CampaignItemProps> = ({
   item,
   onCampaignItemPress = () => {},
   showMetrics = false,
+  showCustomers = true,
 }) => {
-  const metricsData = showMetrics && [
-    {
-      title: Strings.SENT,
-      value:
-        item?.metric?.sent > 9
-          ? item?.metric?.sent
-          : `0${item?.metric?.sent ?? 0}`,
-    },
-    {
-      title: Strings.IMPRESSION,
-      value:
-        item?.metric?.impressions > 9
-          ? item?.metric?.impressions
-          : `0${item?.metric?.impressions ?? 0}`,
-    },
-    {
-      title: Strings.ENGAGED,
-      value:
-        item?.metric?.engaged > 9
-          ? item?.metric?.engaged
-          : `0${item?.metric?.engaged ?? 0}`,
-    },
-    {
-      title: 'Ordered',
-      value:
-        item?.metric?.ordered > 9
-          ? item?.metric?.ordered
-          : `0${item?.metric?.ordered ?? 0}`,
-    },
-  ];
+  const getMetricValue = (value: number) =>
+    value > 9 ? value : `0${value ?? 0}`;
+
+  const metricsData = showMetrics
+    ? [
+        { title: Strings.SENT, value: getMetricValue(item?.metric?.sent) },
+        {
+          title: Strings.IMPRESSION,
+          value: getMetricValue(item?.metric?.impressions),
+        },
+        {
+          title: Strings.ENGAGED,
+          value: getMetricValue(item?.metric?.engaged),
+        },
+        {
+          title: Strings.ORDERED,
+          value: getMetricValue(item?.metric?.ordered),
+        },
+      ]
+    : [];
 
   return (
     <TouchableOpacity
       activeOpacity={0.7}
       onPress={() => onCampaignItemPress(item)}
       style={[
+        globalStyles.flex1,
         globalStyles.mH16,
         globalStyles.mB8,
         globalStyles.pH12,
         globalStyles.pV16,
         globalStyles.borderRd12,
-        { backgroundColor: colors['lightTheme'].white, flex: 1 },
+        { backgroundColor: colors['lightTheme'].white },
       ]}
     >
       <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
@@ -88,7 +81,7 @@ export const CampaignItemView: React.FC<CampaignItemProps> = ({
           <View
             style={[globalStyles.flexColAlCenterJcSpaceBetn, globalStyles.pH12]}
           >
-            <View style={[{ maxWidth: ACTUAL_WIDTH * 0.625 }]}>
+            <View style={[{ maxWidth: ACTUAL_WIDTH * 0.55 }]}>
               <Text
                 style={[
                   globalStyles.ttHovesMedium16,
@@ -109,10 +102,14 @@ export const CampaignItemView: React.FC<CampaignItemProps> = ({
               >
                 {`${moment(item?.createdDate).format('MMMM DD, YYYY')} ${
                   Strings.DOT_SEPERATOR_M
-                } ${Strings.CUSTOMERS}: ${
-                  item?.customersCount < 9
-                    ? `0${item?.customersCount}`
-                    : item?.customersCount
+                } ${
+                  showCustomers
+                    ? `${Strings.CUSTOMERS}: ${getMetricValue(
+                        item?.customersCount
+                      )}`
+                    : `${Strings.TARGETS}: ${getMetricValue(
+                        item?.metric?.target
+                      )}`
                 }`}
               </Text>
             </View>

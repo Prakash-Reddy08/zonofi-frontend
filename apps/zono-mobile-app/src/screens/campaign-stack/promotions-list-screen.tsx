@@ -53,6 +53,7 @@ export const PromotionsListScreen: React.FC<
         <SendCampaignList
           onCampaignItemPress={onCampaignItemPress}
           showMetrics
+          showCustomers={false}
         />
       </View>
     </>

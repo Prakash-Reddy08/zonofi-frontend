@@ -87,6 +87,7 @@ export const CampaignDetailsScreen: React.FC<
     allSendCampaignApiLoading,
   } = useCreateCampaign({
     campaignId: String(campaignId),
+    isEdit: false,
   });
 
   const { isLockedCustomer } = channel || {};

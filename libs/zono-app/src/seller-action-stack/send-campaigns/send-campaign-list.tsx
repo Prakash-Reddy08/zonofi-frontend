@@ -17,7 +17,7 @@ import { colors, globalStyles } from '../../styles';
 import { useGetIsUserPermitted } from '../../hooks';
 import { CampaignItemView } from './campaign-item-view';
 import { useFocusEffect } from '@react-navigation/native';
-import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../../constants';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
 import { EmptyStateView, ListShimmerLoader } from '../../common';
 import { CampaignListEmptyComponent } from './campaign-list-empty-component';
 
@@ -26,6 +26,7 @@ interface SendCampaignListProps {
   onCampaignItemPress: (item: CampaignItem) => void;
   showMetrics?: boolean;
   showCreateCampaign?: boolean;
+  showCustomers?: boolean;
 }
 
 export const SendCampaignList: React.FC<SendCampaignListProps> = (props) => {
@@ -34,6 +35,7 @@ export const SendCampaignList: React.FC<SendCampaignListProps> = (props) => {
     onCampaignItemPress = () => {},
     showMetrics = false,
     showCreateCampaign = false,
+    showCustomers = true,
   } = props;
 
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
@@ -118,6 +120,7 @@ export const SendCampaignList: React.FC<SendCampaignListProps> = (props) => {
             index={index}
             onCampaignItemPress={onCampaignItemPress}
             showMetrics={showMetrics}
+            showCustomers={showCustomers}
           />
         )}
         keyExtractor={(_, index) => `${index}`}
@@ -139,7 +142,7 @@ export const SendCampaignList: React.FC<SendCampaignListProps> = (props) => {
             return (
               <EmptyStateView
                 icon={<SVGS.NoProduct />}
-                headerText={"Sorry! We coundn't find any campaigns"}
+                headerText={Strings.NO_CAMPAIGN_LIST}
               />
             );
           }
