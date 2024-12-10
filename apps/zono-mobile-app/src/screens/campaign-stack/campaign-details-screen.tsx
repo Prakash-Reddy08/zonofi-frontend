@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ScrollView, TouchableOpacity, View } from 'react-native';
+import { View } from 'react-native';
 import {
-  Text,
   SVGS,
   colors,
   Strings,
@@ -10,15 +9,13 @@ import {
   globalStyles,
   ACTUAL_WIDTH,
   ZONOAPPROUTES,
-  GradientButton,
-  CampaignInfoCard,
   CampaignMenuModal,
-  useCreateCampaign,
-  CampaignFunnelCard,
+  CampaignDetailsView,
   CampaignStackNavProps,
   useGetIsUserPermitted,
-  CampaignReturnOnInvest,
   CampaignFunnelDataState,
+  CampaignDetailsDataState,
+  SelectionTabs,
 } from '@zonofi/zono-app';
 import {
   dispatch,
@@ -33,15 +30,6 @@ import {
 import moment from 'moment';
 import { camelCase, startCase } from 'lodash';
 
-interface CampaignDataState {
-  campaignName: string;
-  description: string;
-  publishedDate: string;
-  createdDate: string;
-  customerCount: number;
-  productCount: number;
-}
-
 export const CampaignDetailsScreen: React.FC<
   CampaignStackNavProps<'CampaignDetailsScreen'>
 > = ({ navigation, route }) => {
@@ -53,7 +41,7 @@ export const CampaignDetailsScreen: React.FC<
 
   // State Management
   const [campaignDetails, setCampaignDetails] = useState({
-    data: null as CampaignDataState | null,
+    data: null as CampaignDetailsDataState | null,
     funnelData: null as CampaignFunnelDataState | null,
     ROIData: {
       campaignBudget: 0,
@@ -64,12 +52,12 @@ export const CampaignDetailsScreen: React.FC<
   });
 
   const [menuOptionsOpen, setMenuOptionsOpen] = useState(false);
-  const [headerOptions, setHeaderOptions] = useState([
+  const [headerSelectionTab, setHeaderOptions] = useState([
     { id: 0, title: 'Details', isSelected: true },
     { id: 1, title: 'Customers', isSelected: false },
     { id: 2, title: 'Products', isSelected: false },
   ]);
-  const [selectedHeaderOption, setSelectedHeaderOption] = useState('');
+  const [selectedHeaderOption, setSelectedHeaderOption] = useState('Details');
 
   // API Query Hook
   const [fetchCampaignById, campaignByIdResponse] =
@@ -85,18 +73,6 @@ export const CampaignDetailsScreen: React.FC<
       campaignWrite: useGetIsUserPermitted(['campaign_write']),
     };
   }, [isUserPermitted]);
-
-  const {
-    channel,
-    onSendCampaign,
-    showLockedCustomerMsg,
-    allSendCampaignApiLoading,
-  } = useCreateCampaign({
-    campaignId: String(campaignId),
-    isEdit: false,
-  });
-
-  const { isLockedCustomer } = channel || {};
 
   // Fetch Campaign Details
   useEffect(() => {
@@ -179,10 +155,6 @@ export const CampaignDetailsScreen: React.FC<
     }
   }, [campaignByIdResponse, dispatch]);
 
-  const handleGoBack = () => navigation.canGoBack() && navigation.goBack();
-
-  const handleMenuToggle = () => setMenuOptionsOpen((prev) => !prev);
-
   const menuOptionsData = useMemo(
     () => [
       {
@@ -201,15 +173,18 @@ export const CampaignDetailsScreen: React.FC<
     [campaignId, navigation]
   );
 
-  const onHeaderOptionPress = (item: { id: number; title: string }) => {
+  const onHeaderSelectionTabPress = (item: { id: number; title: string }) => {
     setSelectedHeaderOption(item.title);
-    const updatedOptions = headerOptions.map((option) =>
+    const updatedOptions = headerSelectionTab.map((option) =>
       option.id === item.id
         ? { ...option, isSelected: true }
         : { ...option, isSelected: false }
     );
     setHeaderOptions(updatedOptions);
   };
+
+  const handleGoBack = () => navigation.canGoBack() && navigation.goBack();
+  const handleMenuToggle = () => setMenuOptionsOpen((prev) => !prev);
 
   return (
     <View
@@ -232,138 +207,17 @@ export const CampaignDetailsScreen: React.FC<
         onMenuOptionClick={campaignWrite && handleMenuToggle}
       />
 
-      <View
-        style={[
-          globalStyles.pH16,
-          globalStyles.pB12,
-          { backgroundColor: colors['lightTheme'].white },
-        ]}
-      >
-        <View
-          style={[
-            globalStyles.flexRowAlCenterJcSpaceBetn,
-            globalStyles.borderRd6,
-            { backgroundColor: colors['lightTheme'].snowColor },
-          ]}
-        >
-          {headerOptions.map((item, index) => {
-            return (
-              <TouchableOpacity
-                key={item.id}
-                activeOpacity={0.7}
-                onPress={() => onHeaderOptionPress(item)}
-                style={[
-                  globalStyles.pH30,
-                  globalStyles.pV8,
-                  item.isSelected && globalStyles.m3,
-                  item.isSelected && globalStyles.borderRd6,
-                  {
-                    backgroundColor: item.isSelected
-                      ? colors['lightTheme'].black
-                      : undefined,
-                  },
-                ]}
-                disabled={item.isSelected}
-              >
-                <Text
-                  style={[
-                    globalStyles.ttHovesMedium14,
-                    {
-                      color: item.isSelected
-                        ? colors['lightTheme'].white
-                        : colors['lightTheme'].ironGray,
-                    },
-                  ]}
-                >
-                  {item.title}
-                </Text>
-              </TouchableOpacity>
-            );
-          })}
-        </View>
-      </View>
+      <SelectionTabs
+        selectionTabs={headerSelectionTab}
+        onSelectedTabPress={onHeaderSelectionTabPress}
+      />
 
       {selectedHeaderOption === 'Details' ? (
-        <>
-          <ScrollView
-            contentContainerStyle={[
-              { flexGrow: 1 },
-              globalStyles.pH16,
-              globalStyles.pB100,
-            ]}
-            showsVerticalScrollIndicator={false}
-          >
-            <Text
-              style={[
-                globalStyles.ttHovesDemiBold10,
-                globalStyles.letterSpaceOneAndtwoTenth,
-                globalStyles.mT16,
-                globalStyles.mB12,
-                { color: colors['lightTheme'].secondaryBlack },
-              ]}
-            >
-              {Strings.PUBLISHED_CAMPAIGN}
-            </Text>
-            <CampaignInfoCard
-              isLoading={campaignDetails.isLoading}
-              mediafile={campaignDetails.mediafile}
-              campaignData={campaignDetails.data}
-            />
-
-            <Text
-              style={[
-                globalStyles.ttHovesDemiBold10,
-                globalStyles.letterSpaceOneAndtwoTenth,
-                globalStyles.mT24,
-                globalStyles.mB12,
-                { color: colors['lightTheme'].secondaryBlack },
-              ]}
-            >
-              {Strings.METRICS}
-            </Text>
-            <CampaignFunnelCard
-              campaignFunnelData={
-                campaignDetails.funnelData || {
-                  customerCount: 0,
-                  funnelMetrics: [],
-                }
-              }
-              maxNumber={Math.max(
-                ...(campaignDetails.funnelData?.funnelMetrics.map(
-                  (item) => item.number
-                ) || [0])
-              )}
-              isLoading={campaignDetails.isLoading}
-            />
-            <CampaignReturnOnInvest
-              ROIData={campaignDetails.ROIData}
-              isLoading={campaignDetails.isLoading}
-            />
-          </ScrollView>
-
-          {campaignPublish && (
-            <View
-              style={[
-                globalStyles.posAbsolute,
-                globalStyles.posBottom12,
-                globalStyles.posLeft16,
-                globalStyles.posRight16,
-              ]}
-            >
-              <GradientButton
-                onPress={
-                  isLockedCustomer ? showLockedCustomerMsg : onSendCampaign
-                }
-                text={Strings.PUBLISH_CAMPAIGN}
-                gradientColor={Object.values(
-                  colors.lightTheme.secondaryGradient
-                )}
-                disabled={false}
-                isLoading={allSendCampaignApiLoading}
-              />
-            </View>
-          )}
-        </>
+        <CampaignDetailsView
+          campaignId={campaignId}
+          campaignPublish={campaignPublish}
+          campaignDetails={campaignDetails}
+        />
       ) : (
         <></>
       )}

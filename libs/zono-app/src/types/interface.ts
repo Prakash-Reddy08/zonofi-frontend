@@ -329,3 +329,12 @@ export interface ChipItem {
   value: string;
   icon?: JSX.Element;
 }
+
+export interface CampaignDetailsDataState {
+  campaignName: string;
+  description: string;
+  publishedDate: string;
+  createdDate: string;
+  customerCount: number;
+  productCount: number;
+}
