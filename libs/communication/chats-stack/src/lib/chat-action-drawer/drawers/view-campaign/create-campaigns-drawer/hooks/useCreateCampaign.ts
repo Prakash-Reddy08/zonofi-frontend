@@ -92,7 +92,7 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
 
   const getCustomerList = () => {
     fetchCampaignCustomer({
-      id: params?.get('id') || '',
+      id: campaignId,
       workspaceId: workspace.id,
       pageNo: 1,
       pageSize: 2000,
@@ -102,7 +102,7 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
 
   const getProductList = () => {
     fetchCampaignProduct({
-      campaignId,
+      campaignId: campaignId ?? '',
       workspaceId: workspace.id,
       sellerWorkspaceId: workspace.id,
     });
@@ -128,7 +128,7 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
   const getCampaignDetails = () => {
     getCampaign({
       workspaceId: workspace.id,
-      campaignId,
+      campaignId: campaignId ?? '',
       sellerWorkspaceId: workspace.id,
     });
   };
@@ -201,6 +201,7 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
         setFileUploaded(true);
       }
       setCampaignData({
+        ...campaignData,
         campaignName: data_?.campaignName ?? '',
         campaignDescription: data_?.description ?? '',
         campaignType: data_.type,
@@ -216,6 +217,7 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
   }, [getCampaignDetailsResponse]);
 
   useEffect(() => {
+    console.log(campaignCustomersResponse?.data, 'check47')
     if (
       campaignCustomersResponse?.data?.data?.customers &&
       campaignCustomersResponse?.isSuccess
@@ -226,6 +228,7 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
         );
       setCampaignData({ ...campaignData, assignedCustomerIds });
     }
+
   }, [campaignCustomersResponse]);
 
   const base64ToFile = (dataURI: string, fileName: string) => {

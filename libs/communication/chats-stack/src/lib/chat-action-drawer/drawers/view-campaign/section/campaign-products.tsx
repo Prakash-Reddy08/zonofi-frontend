@@ -139,7 +139,7 @@ export const CampaignProducts: React.FC<CampaignProductsProps> = ({
         search={{
           handleKeyEnter: handleKeyEnter,
           onCancelSearch: onCancelSearch,
-          width: 278,
+          width: 'auto',
           borderColor: '#32A7E8',
           placeholderText: 'Search by Sku, product name',
           searchActiveScreen: 'campaignProducts',
