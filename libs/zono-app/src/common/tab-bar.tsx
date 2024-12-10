@@ -17,7 +17,7 @@ import { Text } from '../common';
 import { colors, globalStyles } from '../styles';
 import { ACTUAL_WIDTH } from '../constants';
 
-const MAX_DAYBOOK_TAB_WIDTH = 150;
+const MAX_TAB_WIDTH = 150;
 
 interface TabBarProps {
   texts: string[];
@@ -66,7 +66,7 @@ export const TabBar = forwardRef(
       const screenWidth = ACTUAL_WIDTH;
 
       // Get tab width dynamically (you may adjust this value depending on the tab width)
-      const tabWidth = MAX_DAYBOOK_TAB_WIDTH;
+      const tabWidth = MAX_TAB_WIDTH;
       // Calculate if the current tab is overflowing on the right or left side
       const currentOffsetX = tabIndex * tabWidth;
 
