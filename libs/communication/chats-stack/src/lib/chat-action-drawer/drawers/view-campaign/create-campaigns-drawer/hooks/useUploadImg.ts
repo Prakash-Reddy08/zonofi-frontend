@@ -17,8 +17,8 @@ export const useUploadImage = (props: UploadImageProps) => {
   const openFileSelector = () => {
     getDocumentAsync({})
       .then((result) => {
-        setUploadedFile(result?.output[0]?.file);
-        onChange('uri', result?.output[0]?.uri?.toString());
+        setUploadedFile(result?.output?.[0]?.file);
+        onChange('uri', result?.output?.[0]?.uri?.toString());
         setFileUploaded(true);
       })
       .catch((err) => {

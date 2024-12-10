@@ -57,7 +57,7 @@ export interface CustomSearchBarProps {
   borderless?: boolean;
   searchKeyboardHandler?: boolean;
   iconSize?: number;
-  containerWidth?: number;
+  containerWidth?: any;
   borderColor?: string;
 }
 

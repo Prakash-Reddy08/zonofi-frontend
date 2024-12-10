@@ -323,3 +323,9 @@ export interface AddProductGroupModalRef {
   onOpenImageActionModal: () => void;
   onOpenCropImageModal: () => void;
 }
+
+export interface ChipItem {
+  id: string;
+  value: string;
+  icon?: JSX.Element;
+}

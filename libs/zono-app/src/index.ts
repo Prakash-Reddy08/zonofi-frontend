@@ -13,7 +13,6 @@ export * from './helpers';
 export * from './types';
 export * from './return-stack';
 export * from './auth-stack';
-export * from './principal-stack';
 export * from './account-stack';
 export * from './side-drawer-stack';
 export * from './sales-stack';
