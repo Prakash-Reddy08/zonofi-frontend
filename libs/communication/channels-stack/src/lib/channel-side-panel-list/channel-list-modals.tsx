@@ -8,7 +8,7 @@ import {
   getAllChannels,
   getSelectedPrincipalAccount,
   getUserData,
-  getWorkspace,
+  getWorkspaceId,
   updateCurrentChannel,
   useAppSelector,
   useDeleteFolderV2Mutation,
@@ -55,7 +55,7 @@ export const ChannelListModals: React.FC<ChannelListModalsProps> = ({
   setWarningModalOpen,
 }) => {
   const inviteId = useAppSelector(getUserData).inviteId || '';
-  const workspaceId = useAppSelector(getWorkspace).id;
+  const workspaceId = useAppSelector(getWorkspaceId);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const [deleteFolder, deleteFolderResponse] = useDeleteFolderV2Mutation();
   const channelListData = useAppSelector(getAllChannels);

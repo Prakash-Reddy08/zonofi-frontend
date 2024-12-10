@@ -9,7 +9,7 @@ import {
   useUpdateTeamMemberInviteMutation,
   useUpdateTeamEmailMutation,
   useUpdateTeamMobileMutation,
-  getUserData,
+  getUserId,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import { ToastType } from '@zonofi/seller-design-system';
@@ -101,7 +101,7 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
   });
   const [isEmailEdit, setIsEmailEdit] = useState(false);
   const [isMobileEdit, setIsMobileEdit] = useState(false);
-  const userId = useAppSelector(getUserData)?.id;
+  const userId = useAppSelector(getUserId);
 
   const userTypeOptions = ['CFA', 'Sales', 'Member'];
   const loggedInUserType = useGetLoggedInUserType();

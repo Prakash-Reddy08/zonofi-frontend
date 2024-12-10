@@ -106,8 +106,8 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
 }) => {
   const channel = useAppSelector(getCurrentChannel);
   const { theme } = React.useContext(ThemeContext);
-  const uuid = useAppSelector(getUserData)?.id;
   const userData = useAppSelector(getUserData);
+  const uuid = userData?.id;
 
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -118,7 +118,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
     warningMsg: '',
     action: () => {},
   });
-  
+
   const loggedInUser = useGetLoggedInUserType();
   const [changeChannelMemberRole, channelMmeberRoleResponse] =
     useChangeChannelMemberRoleMutation();
@@ -755,7 +755,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
             </div>
           </div>
         </div>
-        
+
         {customer?.inviteId !== member?.id && (
           <Popup
             open={popup?.id === member?.id?.toString() && popup.open}
@@ -1163,7 +1163,6 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
           ))}
         </div>
       )}
-
 
       {customer?.inviteId !== channel?.customerId &&
       teamMember?.inviteId !== channel?.customerId

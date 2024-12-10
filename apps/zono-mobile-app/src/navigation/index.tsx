@@ -41,7 +41,7 @@ import {
 import {
   dispatch,
   getIsAuthenticated,
-  getUserData,
+  getUserId,
   getWorkspace,
   updateChannelMemberInvite,
   useAppSelector,
@@ -113,7 +113,7 @@ export const RootNavigator = () => {
     prefixes: [getConfigValue('APP_ENDPOINT')],
   };
   const isAuthenticated = useAppSelector(getIsAuthenticated);
-  const userId = useAppSelector(getUserData)?.id;
+  const userId = useAppSelector(getUserId);
   const workspace = useAppSelector(getWorkspace);
   const shareFileRef = React.useRef<BottomSheetModal>(null);
   const showShareFileModal = () => {

@@ -27,7 +27,6 @@ import {
   ColumnKey,
   TeamMember,
   getRolesList,
-  getUserData,
   getWorkspaceId,
   useAppSelector,
   useCreateSupportUserMutation,
@@ -204,16 +203,10 @@ export const SupportUserAssignedCustomers: React.FC<TeamInvitesListProps> = ({
   const [warningMessage, setWarningMessage] = useState('');
   const [toast, setToast] = useState(false);
   const [toastMessage, setToastMessage] = useState<ToastObj>();
-  const inviteId = useAppSelector(getUserData)?.inviteId;
-  const [showTimeZone, setShowTimeZone] = useState(false);
-  const [showRole, setShowRole] = useState(false);
-  const [timeZone, setTimeZone] = useState('');
-  const [showCfa, setShowCfa] = useState(false);
   const [selectedCfaId, setSelectedCfaId] = useState('');
 
   const workspaceRolesData = useAppSelector(getRolesList).roles;
-  const [fetchsupportList, userSupportListResponse] =
-    useLazyGetUserSupportListQuery();
+  const [fetchsupportList] = useLazyGetUserSupportListQuery();
 
   const [cfa, setCfa] = useState<DropDownOptions>({ mainText: '', id: '' });
   const [role, setRole] = useState<DropDownOptions>({ mainText: '', id: '' });

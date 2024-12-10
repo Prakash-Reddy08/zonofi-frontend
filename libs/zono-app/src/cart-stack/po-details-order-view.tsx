@@ -16,28 +16,26 @@ import {
   useGetLoggedInUserType,
   useGetTrackPODetailsMutation,
 } from '@zonofi/seller-rtk-store';
-import {
-  ACTUAL_WIDTH,
-  CartPoDetailsCheckoutButton,
-  CartScreenModalGroup,
-  CartScreenModalGroupRefObject,
-  HeaderWithSub,
-  InviteUserType,
-  PoFileTemplateStatus,
-  PoProductsList,
-  SVGS,
-  Strings,
-  Tag,
-  Toast,
-  colors,
-  globalStyles,
-} from '@zonofi/zono-app';
 import _, { startCase } from 'lodash';
 import Icon from 'react-native-easy-icon';
 import { getFormattedAmount } from '@zonofi/common';
 import { useNavigation } from '@react-navigation/native';
 import moment from 'moment';
-import { Text } from '../common';
+import { Tag, Text, Toast } from '../common';
+import { ACTUAL_WIDTH, Strings } from '../constants';
+import { colors, globalStyles } from '../styles';
+import {
+  CartScreenModalGroup,
+  HeaderWithSub,
+} from '../bottom-navigation-stack';
+import { SVGS } from '../assets';
+import {
+  CartScreenModalGroupRefObject,
+  InviteUserType,
+  PoFileTemplateStatus,
+} from '../types';
+import { CartPoDetailsCheckoutButton } from './cart-po-details-checkout-button';
+import { PoProductsList } from './po-products-list';
 
 export const PoDetails: React.FC<{
   poId: string;
@@ -56,7 +54,7 @@ export const PoDetails: React.FC<{
     cartScreenModalGroupRef?.current?.onDeletePoFile(id);
   };
 
-  let foundPoDetail: PoFile;
+  let foundPoDetail: PoFile | undefined = undefined;
   if (poFileId) {
     foundPoDetail = allPoFiles.find((val) => val.id === poFileId);
   }
@@ -129,9 +127,9 @@ export const PoDetails: React.FC<{
                 ]}
               >
                 <PoProductsList
-                  data={poFile?.lines}
+                  data={poFile?.lines || []}
                   poFileId={foundPoDetail?.id}
-                  freshDeskTicketId={foundPoDetail?.freshdeskTicketId}
+                  freshDeskTicketId={foundPoDetail?.freshdeskTicketId || ''}
                   onDeletePress={onDeletePress}
                   importSource={foundPoDetail?.importSource}
                   onInfoModalOpenPress={onInfoModalOpenPress}

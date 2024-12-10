@@ -1,14 +1,6 @@
 import React, { Ref, useState } from 'react';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import {
-  ErrorVariants,
-  SVGS,
-  Strings,
-  ThreadActionModal,
-  UploadFileToBotApi,
-  ZONOAPPROUTES,
-} from '@zonofi/zono-app';
-import {
   dispatch,
   getCurrentChannel,
   getUserData,
@@ -23,6 +15,11 @@ import { useNavigation } from '@react-navigation/native';
 import DocumentPicker from 'react-native-document-picker';
 import { v4 as uuidv4 } from 'uuid';
 import ImagePicker, { Options } from 'react-native-image-crop-picker';
+import { ErrorVariants } from '../../types';
+import { Strings, ZONOAPPROUTES } from '../../constants';
+import { UploadFileToBotApi } from '../../helpers';
+import { SVGS } from '../../assets';
+import { ThreadActionModal } from '../../threads-stack';
 
 interface CreateOrderModalProps {
   onClose: () => void;

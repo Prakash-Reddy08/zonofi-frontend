@@ -9,6 +9,7 @@ export * from './order-logs/order-logs';
 export * from './order-search-card/order-search-card';
 export * from './orders-details-search-card/orders-details-search-card';
 export * from './orders-list/orders-list';
+export * from './orders-list/download-order';
 export * from './po-details-search-card/po-details-search-card';
 export * from './po-order-details-list/po-order-details-list';
 export * from './po-order-details-summary/po-order-details-summary';
