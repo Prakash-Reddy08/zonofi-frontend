@@ -29,6 +29,7 @@ export const Companies: React.FC = () => {
   const workspace = useAppSelector(getWorkspaces);
   const config = useAppSelector(getSettingsPreference);
   const companyCode = workspace[0]?.code;
+  const [Syncing, setIsSyncing] = useState(false); 
 
   useEffect(() => {
     if (config?.ipAddress && config?.port) {
@@ -79,7 +80,8 @@ export const Companies: React.FC = () => {
   };
 
   const SyncData = async () => {
-    if (config?.ipAddress && config?.port) {
+    setIsSyncing(true);
+     if (config?.ipAddress && config?.port) {
       try {
         const responses = await Promise.all([
           // @ts-ignore
@@ -128,9 +130,10 @@ export const Companies: React.FC = () => {
         });
       } catch (error) {
         console.error('Error in API calls or combining XML data: ', error);
-        return null;
+      } finally {
+        setIsSyncing(false);
       }
-    }
+     }
   };
 
   return (
@@ -191,8 +194,10 @@ export const Companies: React.FC = () => {
               </label>
             </li>
             <li className="syncnow">
-              <button onClick={SyncData}>Sync Now</button>
-            </li>
+            <button onClick={SyncData} disabled={Syncing}>
+                {Syncing ? 'Syncing...' : 'Sync Now'}
+              </button>
+              </li>
           </ul>
         </div>
       </div>

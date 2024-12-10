@@ -29,7 +29,7 @@ export const Customers: React.FC = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const erpSystemCode = useAppSelector(getSelectedErpType);
 
-  const onDropdownClick = () => {
+  const listCustomerCall = () => {
     listErpHistoryAPI({
       workspaceId,
       params: {
@@ -40,16 +40,21 @@ export const Customers: React.FC = () => {
     })
       .unwrap()
       .then((response: any) => {
-        const options = response?.records?.map((record: any) => ({
-          id: record.id,
-          createdAt: record.createdAt,
-        })) || [];
+        const options =
+          response?.records?.map((record: any) => ({
+            id: record.id,
+            createdAt: record.createdAt,
+          })) || [];
         setDropdownOptions(options);
       })
       .catch((error) => {
         console.error('Error fetching dropdown options:', error);
         setDropdownOptions([]);
       });
+  };
+
+  const onDropdownClick = () => {
+    listCustomerCall();
   };
 
   const handleDropdownChange = async (
@@ -67,11 +72,12 @@ export const Customers: React.FC = () => {
           sellerWorkspaceId,
         },
       });
-      const customers: Customer[] = response?.data?.records?.map((item: any) => ({
-        customerId: item?.id|| 'N/A',
-        name: item?.customerDetails_name || 'N/A',
-        status: item?.mapping_status || 'Unknown',
-      })) || [];
+      const customers: Customer[] =
+        response?.data?.records?.map((item: any) => ({
+          customerId: item?.id || 'N/A',
+          name: item?.customerDetails_name || 'N/A',
+          status: item?.mapping_status || 'Unknown',
+        })) || [];
       setCustomerRecords(customers);
     } catch (error) {
       console.error('Error fetching batch details:', error);
@@ -80,8 +86,8 @@ export const Customers: React.FC = () => {
   };
 
   useEffect(() => {
-    onDropdownClick();
-  }, [erpSystemCode]);
+    listCustomerCall();
+  }, []);
 
   return (
     <div className="masters">

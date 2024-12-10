@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import "./products.scss";
 import { ZO_SVGS } from "../../assets/svg";
-import { ZO_SYNC_PNGS } from "../../assets/png"
+import { ZO_SYNC_PNGS } from "../../assets/png";
 import {
   getSelectedErpType,
   getUserData,
@@ -23,6 +23,7 @@ export const Products = () => {
   const [syncFrequency, setSyncFrequency] = useState<string>("Todays Sync");
   const [listErpHistoryAPI, listErpHistoryAPIResponse] = useListErpUploadsMutation();
   const [getUploadBatchDetails, ResUploadBatchDetails] = useLazyGetUploadBatchUploadQuery();
+  const [loading, setLoading] = useState<boolean>(false);
   const [dropdownOptions, setDropdownOptions] = useState([]);
   const [selectedId, setSelectedId] = useState<string>('');
   const [products, setProducts] = useState<Product[]>([]);
@@ -32,11 +33,7 @@ export const Products = () => {
   const workspace = useAppSelector(getUserData);
   const sellerWorkspaceId = workspace.workspaceId;
 
-  useEffect(() => {
-    OnDropdownclick();
-  }, []);
-
-  const OnDropdownclick = () => {
+  const ListProductCall = () => {
     listErpHistoryAPI({
       workspaceId,
       params: {
@@ -62,9 +59,14 @@ export const Products = () => {
       });
   };
 
+  const OnDropdownclick = () => {
+    ListProductCall();
+  };
+
   const handleDropdownChange = async (e: React.ChangeEvent<HTMLSelectElement>) => {
     const selectedId = e.target.value;
     setSelectedId(selectedId);
+    setLoading(true);
 
     try {
       const response: any = await getUploadBatchDetails({
@@ -76,7 +78,7 @@ export const Products = () => {
         },
       });
 
-      if (response?.data?.records) {
+      if (response?.data?.records?.length) {
         const mappedProducts: Product[] = response.data.records.map((item: any) => ({
           sku: item?.mapping_suggested?.[0]?.sku || 'N/A',
           name: item?.name || 'N/A',
@@ -89,8 +91,14 @@ export const Products = () => {
       }
     } catch {
       setProducts([]);
+    } finally {
+      setLoading(false);
     }
   };
+
+  useEffect(() => {
+    ListProductCall();
+  }, []);
 
   return (
     <div className="masters">
@@ -147,7 +155,13 @@ export const Products = () => {
       <div className="product_list_sec">
         <div className="heading">
           <div className="left">
-            <p>{products.length} products found</p>
+            {loading ? (
+              <p>No products found</p>
+            ) : products.length > 0 ? (
+              <p>{products.length} products found</p>
+            ) : (
+              <p>No products found</p>
+            )}
           </div>
           <div className="right">
             <select
@@ -172,46 +186,52 @@ export const Products = () => {
           </div>
         </div>
         <div className="product_list">
-          <table>
-            <thead>
-              <tr>
-                <th style={{ paddingLeft: '20px' }}>S.No</th>
-                <th>Company</th>
-                <th>Product Name</th>
-                <th>SKU</th>
-                <th>Status</th>
-              </tr>
-            </thead>
-            {products.length > 0 ? (
-              <tbody>
-                {products.map((product, index) => (
-                  <tr key={product.sku}>
-                    <td style={{ paddingLeft: '20px' }}>{index + 1}</td>
-                    <td>
-                      {product.company}
-                      {product.status === "Failed" && (
+          {loading ? (
+            <p style={{textAlign : "center", color:"#2abb7f", fontWeight:"bold", fontSize:"20px"}}>Getting products...</p>
+          ) : (
+            <table>
+              <thead>
+                <tr>
+                  <th style={{ paddingLeft: '20px' }}>S.No</th>
+                  <th>Company</th>
+                  <th>Product Name</th>
+                  <th>SKU</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              {products.length > 0 ? (
+                <tbody>
+                  {products.map((product, index) => (
+                    <tr key={product.sku}>
+                      <td style={{ paddingLeft: '20px' }}>{index + 1}</td>
+                      <td>
+                        {product.company}
+                        {/* {product.status === "Failed" && (
                         <span className="error-message failed">Could not process this record</span>
-                      )}
-                    </td>
-                    <td style={{ fontWeight: 600 }}>{product.name}</td>
-                    <td>{product.sku}</td>
-                    <td>
-                      <div className={`status ${product.status.toLowerCase()}`}>{product.status}</div>
+                      )} */}
+                      </td>
+                      <td style={{ fontWeight: 600 }}>{product.name}</td>
+                      <td>{product.sku}</td>
+                      <td>
+                        <div className={`status ${product.status.toLowerCase()}`}>{product.status}</div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              ) : (
+                <tbody>
+                  <tr>
+                    <td className="noproduct_found" colSpan={5}>
+                      <span className="icon">
+                        <img src={ZO_SVGS.NoProductIcon} alt="No Products" />
+                      </span>
+                      No products found
                     </td>
                   </tr>
-                ))}
-              </tbody>
-            ) : (
-              <tr>
-                <td className="noproduct_found" colSpan={5}>
-                  <span className="icon">
-                    <img src={ZO_SVGS.NoProductIcon} alt="Online Icon" />
-                  </span>
-                  No products found
-                </td>
-              </tr>
-            )}
-          </table>
+                </tbody>
+              )}
+            </table>
+          )}
         </div>
       </div>
     </div>
