@@ -164,9 +164,6 @@ export const CreateChannelModal = (props: ICreateChannelModalProps) => {
     props?.selectedFolderIdForCreateChannel || ''
   );
 
-  console.log('channelPathMetaData: ', channelPathMetaData);
-  console.log('props: ', props);
-
   const renderPath = () => {
     return (
       <span

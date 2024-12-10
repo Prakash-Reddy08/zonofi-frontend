@@ -29,11 +29,19 @@ const memberRoles: DropdownOption[] = [
 
 interface UseAssignMembersProps {
   selectedTab: number;
+  selectedCustomerIds: string[];
+  setSelectedCustomerIds: React.Dispatch<React.SetStateAction<string[]>>;
+  selectedMemberIds: string[];
+  setSelectedMemberIds: React.Dispatch<React.SetStateAction<string[]>>;
 }
-export const useAssignMembers = ({ selectedTab }: UseAssignMembersProps) => {
+export const useAssignMembers = ({
+  selectedTab,
+  selectedCustomerIds,
+  setSelectedCustomerIds,
+  selectedMemberIds,
+  setSelectedMemberIds,
+}: UseAssignMembersProps) => {
   const workspaceId = useAppSelector(getWorkspaceId);
-  const [selectedCustomerIds, setSelectedCustomerIds] = useState<string[]>([]);
-  const [selectedMemberIds, setSelectedMemberIds] = useState<string[]>([]);
   const [isCustomPagination, setIsCustomPagination] = React.useState(false);
   const [pageNo, setPageNo] = useState(1);
   const [filteredCustomersList, setFilteredCustomersList] = React.useState<

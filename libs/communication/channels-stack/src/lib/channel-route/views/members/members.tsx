@@ -4,11 +4,26 @@ import { AllInclusiveTable, TableSkeleton } from '@zonofi/shared';
 import './members.scss';
 import { useAssignMembers } from '../../hooks/useAssignMembers';
 
-export const Members = () => {
+interface MembersProps {
+  selectedCustomerIds: string[];
+  setSelectedCustomerIds: React.Dispatch<React.SetStateAction<string[]>>;
+  selectedMemberIds: string[];
+  setSelectedMemberIds: React.Dispatch<React.SetStateAction<string[]>>;
+}
+export const Members: React.FC<MembersProps> = ({
+  selectedCustomerIds,
+  setSelectedCustomerIds,
+  selectedMemberIds,
+  setSelectedMemberIds,
+}) => {
   const [selectedTab, setSelectedTab] = React.useState(0);
   const tabs = ['Customers', 'Your Team Members'];
   const { columns, columnsData, pagination, isLoading } = useAssignMembers({
     selectedTab,
+    selectedCustomerIds,
+    setSelectedCustomerIds,
+    selectedMemberIds,
+    setSelectedMemberIds,
   });
 
   return (
