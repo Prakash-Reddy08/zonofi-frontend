@@ -6,19 +6,21 @@ import {
   getWorkspace,
   ErrorVariants,
   useAppSelector,
+  getNeedToReloadApi,
   getBuyerSelectedIds,
   updatedBuyerSelectedIds,
   ProductVariantStateData,
   getHasFetchedEmptyProducts,
   updateHasFetchedEmptyProducts,
   useLazyGetProductsByBuyerQuery,
+  updateNeedToReloadApi,
 } from '@zonofi/seller-rtk-store';
 import { SVGS } from '../../assets';
-import { isEmpty, isUndefined, upperCase } from 'lodash';
 import { usePagination } from '../../helpers';
 import { useGetProductsList } from '../../hooks';
 import { colors, globalStyles } from '../../styles';
 import { EmptyStateView, Text } from '../../common';
+import { isEmpty, isUndefined, upperCase } from 'lodash';
 import LinearGradient from 'react-native-linear-gradient';
 import { ProductListItem } from './product-list-item-component';
 import { transformProducts } from './transform-product-response';
@@ -31,12 +33,11 @@ interface SelectProductListComponentProps {
   setProductVariantsData: React.Dispatch<
     React.SetStateAction<ProductVariantStateData[]>
   >;
-  doReload?: boolean;
 }
 
 export const SelectProductListComponent: React.FC<
   SelectProductListComponentProps
-> = ({ productVariantsData, setProductVariantsData, doReload }) => {
+> = ({ productVariantsData, setProductVariantsData }) => {
   const ShimmerView = createShimmerPlaceholder(LinearGradient);
 
   const [lastPageNo, setLastPageNo] = useState<number | undefined>(undefined);
@@ -50,6 +51,7 @@ export const SelectProductListComponent: React.FC<
     resetPageNo: resetPageNo,
   });
 
+  const needToReload = useAppSelector(getNeedToReloadApi);
   const allSelectedProductIds = useAppSelector(getBuyerSelectedIds);
   const workspace = useAppSelector(getWorkspace) ?? {};
   const hasFetchedEmptyProducts = useAppSelector(getHasFetchedEmptyProducts);
@@ -61,8 +63,9 @@ export const SelectProductListComponent: React.FC<
     return () => {
       dispatch(updatedBuyerSelectedIds(null));
       dispatch(updateHasFetchedEmptyProducts(false));
+      dispatch(updateNeedToReloadApi(false));
     };
-  }, [doReload]);
+  }, [needToReload]);
 
   // Fetch products when page number changes
   useEffect(() => {
@@ -71,7 +74,7 @@ export const SelectProductListComponent: React.FC<
     } else {
       getProducts();
     }
-  }, [pageNo, doReload]);
+  }, [pageNo, needToReload]);
 
   useEffect(() => {
     if (
@@ -112,7 +115,7 @@ export const SelectProductListComponent: React.FC<
         pageSize: 20,
       });
     }
-  }, [pageNo, principal, doReload]);
+  }, [pageNo, principal, needToReload]);
 
   useEffect(() => {
     if (productsResponse.isError) {
