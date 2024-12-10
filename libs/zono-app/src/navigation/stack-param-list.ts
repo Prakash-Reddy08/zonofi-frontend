@@ -26,7 +26,8 @@ import { AuthErrorState, DateRangeInString, RouteDataType } from '../types';
  * @property AccountStack - Stack for account settings and profile screens.
  * @property ThreadsStack - Stack for message threads or discussions.
  * @property SellerActionStack - Stack for seller-specific actions and features.
- * @property BuyerToSellerStack - Stack for interactions between buyers and sellers.
+ * @property BuyerToSellerStack - Stack for interactions between buyers and sellers.\
+ * @property CampaignStack - Stack for campaign-related features and screens.
  */
 export type RootStackParamList = {
   SplashScreen: undefined;
@@ -41,6 +42,7 @@ export type RootStackParamList = {
   ThreadsStack: undefined;
   SellerActionStack: undefined;
   BuyerToSellerStack: undefined;
+  CampaignStack: undefined;
 };
 
 /**
@@ -142,6 +144,9 @@ export type BottomNavigationStackParamList = {
     bottomInsets: number;
   };
   OffersScreen: {
+    bottomInsets: number;
+  };
+  PromotionsListScreen: {
     bottomInsets: number;
   };
 };
@@ -728,4 +733,28 @@ export type BuyerToSellerStackNavProps<
 > = {
   navigation: NativeStackNavigationProp<BuyerToSellerStackParamList, T>;
   route: RouteProp<BuyerToSellerStackParamList, T>;
+};
+
+/**
+ * @description TypeScript type definition for CampaignStackParamList.
+ *
+ * Represents the navigation parameter types for the Campaign Stack in a React Native app.
+ * It defines the available screens with no navigation parameters.
+ *
+ */
+export type CampaignStackParamList = {};
+/**
+ * @description
+ * CampaignStackNavProps
+ * This is to type the navigation props of a react native screen.
+ *
+ * @typeParam T - A generic type parameter that should be a keyof CampaignStackParamList. It determines the screen for which navigation and route props are defined.
+ *
+ * @property navigation - Represents the navigation prop provided by the React Navigation library for the specified screen.
+ * @property route - Represents the route prop provided by the React Navigation library for the specified screen.
+ *   - The type of the route prop corresponds to the navigation parameters defined in CampaignStackParamList for the given screen.
+ */
+export type CampaignStackNavProps<T extends keyof CampaignStackParamList> = {
+  navigation: NativeStackNavigationProp<CampaignStackParamList, T>;
+  route: RouteProp<CampaignStackParamList, T>;
 };
