@@ -8,6 +8,7 @@ import {
   globalStyles,
   PrincipalInviteCard,
   Text,
+  AuthStackNavProps,
 } from '@zonofi/zono-app';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
@@ -35,7 +36,9 @@ import BottomSheet, { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { useNavigation } from '@react-navigation/native';
 import messaging from '@react-native-firebase/messaging';
 
-export const PrincipleInviteScreen: React.FC = () => {
+export const PrincipleInviteScreen: React.FC<
+  AuthStackNavProps<'PrincipleInviteScreen'>
+> = () => {
   const insets = useSafeAreaInsets();
   const [customerDetails, setCustomerDetails] =
     useState<PrincipalInvite | null>(null);
@@ -56,8 +59,8 @@ export const PrincipleInviteScreen: React.FC = () => {
 
   const navigation = useNavigation();
   const user = useAppSelector(getUserData);
-  const token = useAppSelector(getToken);
-  const refreshToken = useAppSelector(getRefreshToken);
+  const token = useAppSelector(getToken) || '';
+  const refreshToken = useAppSelector(getRefreshToken) || '';
   const principalInvites = useAppSelector(getPrincipalInvite);
 
   const [createWorkspace, createWorkspaceResponse] =
