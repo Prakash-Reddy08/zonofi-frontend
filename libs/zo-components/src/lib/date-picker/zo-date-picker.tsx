@@ -4,11 +4,13 @@ import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import dayjs from 'dayjs';
+import './zo-date-picker.scss';
 
 interface DatePickerProps {
   /**
    * Provide the label of date picker.
    */
+  title?: string;
   label: string;
   /**
    * Date picker is reqired of not (by default isRequired: false).
@@ -66,6 +68,7 @@ interface DatePickerProps {
 export const ZoDatePicker = (props: DatePickerProps) => {
   const {
     label,
+    title,
     isRequired = false,
     onChange,
     placeholder,
@@ -83,6 +86,8 @@ export const ZoDatePicker = (props: DatePickerProps) => {
 
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+  const [isFocused, setIsFocused] = useState(false);
+
   const inputFeildStyleContainer = {
     ...theme.fontConfig.regular,
     fontSize: '14px',
@@ -93,69 +98,84 @@ export const ZoDatePicker = (props: DatePickerProps) => {
   };
   return (
     <LocalizationProvider dateAdapter={AdapterDayjs}>
-      <DatePicker
-        label={label}
-        format="DD-MM-YYYY"
-        disabled={disabled}
-        disablePast={disablePast}
-        minDate={minDate}
-        open={!disabled && open}
-        onClose={() => setOpen(false)}
-        sx={{
-          '& .MuiOutlinedInput-root': {
-            '& fieldset': {
-              borderColor: '#626F86', // Default border color
-              borderWidth: '1px',
-              borderRadius: '6px',
-            },
-            '&.Mui-focused fieldset': {
-              borderColor: '#33A7E8', // Border color when focused
-              borderWidth: '1px',
-              borderRadius: '6px',
-            },
-          },
-        }}
-        onChange={(value) => onChange(value)}
-        value={value ? dayjs(value) : null}
-        slotProps={{
-          textField: {
-            onClick: () => {
-              setOpen(true);
-            },
-            placeholder: placeholder,
-            disabled: disabled,
-            required: isRequired,
-            InputLabelProps: {
-              style: {
-                ...theme.fontConfig.regular,
-                color: `${value || open ? '#091E42' : '#BFC0C2'}`,
+      <div className="zoDatePicker">
+        {title && (
+          <span
+            className="datepicker_title"
+            style={{
+              color: isFocused ? '#33A7E8' : '#091E42', // Blue on focus, gray otherwise
+            }}
+          >
+            {title}
+          </span>
+        )}
+        <DatePicker
+          label={label}
+          format="DD-MM-YYYY"
+          disabled={disabled}
+          disablePast={disablePast}
+          minDate={minDate}
+          open={!disabled && open}
+          onClose={() => setOpen(false)}
+          sx={{
+            '& .MuiOutlinedInput-root': {
+              '& fieldset': {
+                borderColor: '#D9D9D9',
+                borderWidth: '1px',
+                borderRadius: '6px',
+              },
+              '&.Mui-focused fieldset': {
+                borderColor: '#33A7E8',
+                borderWidth: '1px',
+                borderRadius: '6px',
               },
             },
-            inputProps: {
-              sx: {
-                '&::placeholder': {
-                  color: `${open ? '#091E42' : '#BFC0C2'}`,
-                  opacity: 1,
-                  fontSize: '14px',
-                  fontFamily: 'Segoe-UI',
-                  display: 'block !important',
+          }}
+          onChange={(value) => onChange(value)}
+          value={value ? dayjs(value) : null}
+          slotProps={{
+            textField: {
+              onClick: () => {
+                setOpen(true);
+              },
+              onFocus: () => setIsFocused(true), // Set focus state
+              onBlur: () => setIsFocused(false), // Reset focus state
+              placeholder: placeholder,
+              disabled: disabled,
+              required: isRequired,
+              InputLabelProps: {
+                style: {
+                  ...theme.fontConfig.regular,
+                  color: `${value || open ? '#091E42' : '#BFC0C2'}`,
                 },
               },
-              style: inputFeildStyleContainer,
-            },
-            InputProps: {
-              startAdornment: startAdornment && startAdornment,
-              endAdornment: endAdornment && endAdornment,
-              placeholder: placeholder,
-              error: error,
-              sx: {
-                height: '32px',
-                ...dateFeildStyleProps,
+              inputProps: {
+                sx: {
+                  '&::placeholder': {
+                    // color: `${open ? '#091E42' : '#BFC0C2'}`,
+                    color: `${isFocused ? '#091E42' : '#BFC0C2'}`,
+                    opacity: 1,
+                    fontSize: '16px',
+                    fontFamily: 'Segoe-UI',
+                    display: 'block !important',
+                  },
+                },
+                style: inputFeildStyleContainer,
+              },
+              InputProps: {
+                startAdornment: startAdornment && startAdornment,
+                endAdornment: endAdornment && endAdornment,
+                placeholder: placeholder,
+                error: error,
+                sx: {
+                  height: '42px',
+                  ...dateFeildStyleProps,
+                },
               },
             },
-          },
-        }}
-      />
+          }}
+        />
+      </div>
     </LocalizationProvider>
   );
 };
