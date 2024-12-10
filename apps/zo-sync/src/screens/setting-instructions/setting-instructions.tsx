@@ -1,11 +1,15 @@
-import React, { useState } from "react";
-import "./setting-instructions.scss";
+import React, { useState } from 'react';
+import './setting-instructions.scss';
+import { useNavigate } from 'react-router-dom';
+
 
 export const SettingInstructions: React.FC = () => {
-  const [ipAddress, setIpAddress] = useState<string>("http://localhost");
-  const [port, setPort] = useState<string>("9000");
-  const [syncFrequency, setSyncFrequency] = useState<string>("Every 15 Minutes");
-  const [syncType, setSyncType] = useState<string>("Automatic Sync");
+  const navigate = useNavigate();
+  const [ipAddress, setIpAddress] = useState<string>('http://localhost');
+  const [port, setPort] = useState<string>('9000');
+  const [syncFrequency, setSyncFrequency] =
+    useState<string>('Every 15 Minutes');
+  const [syncType, setSyncType] = useState<string>('Automatic Sync');
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -18,7 +22,11 @@ export const SettingInstructions: React.FC = () => {
   };
 
   const handleNavigation = () => {
-    window.open("https://app-prod.zono.digital", "_blank");
+    window.open('https://app-prod.zono.digital', '_blank');
+  };
+
+  const handleConfiguration = () => {
+    navigate('/Settings');
   };
 
   return (
@@ -40,10 +48,11 @@ export const SettingInstructions: React.FC = () => {
           <h3>Step-by-Step Instructions:</h3>
           <h5>Step 1:</h5>
           <p>
-            Go to the web app:{" "}
+            Go to the web app:{' '}
             <a href="https://app-prod.zono.digital" target="_blank">
               https://app-prod.zono.digital/
-            </a>{""}
+            </a>
+            {''}
             and configure column mapping settings.
             <br />
             Location: Setting / Import / ERP Data Sync / New Data Sync
@@ -68,7 +77,11 @@ export const SettingInstructions: React.FC = () => {
             >
               Go to Web App
             </button>
-            <button type="button" className="checkConfiguration">
+            <button
+              type="button"
+              className="checkConfiguration"
+              onClick={handleConfiguration}
+            >
               Check Configuration
             </button>
           </div>

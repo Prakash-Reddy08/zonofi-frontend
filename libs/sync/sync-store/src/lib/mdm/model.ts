@@ -355,6 +355,13 @@ export enum ListErpUploadsStatus {
   FAILED = 'FAILED',
 }
 
+export enum ListProductUploadStatus {
+  EXISTING = 'EXISTING',
+  PARTIALLYMAPPED = 'PARTIALLYMAPPED',
+  SIMILARDATAFOUND = 'SIMILARDATAFOUND',
+  NEWPRODUCT = 'NEWPRODUCT',
+}
+
 export interface ErpUploadBatchDetailsResponse {
   pageSize: number;
   pageNo: number;
@@ -805,7 +812,7 @@ export interface ListData {
 export interface BulkImportDataRequestUpload{
   params : {
   entity: string,
-  ErpSystemCode : string,
+  erpSystemCode : string,
   sellerWorkspaceId : string,
   erpSyncBatchId: string,
   }
