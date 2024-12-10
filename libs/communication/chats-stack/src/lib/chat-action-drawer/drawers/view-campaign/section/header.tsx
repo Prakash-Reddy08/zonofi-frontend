@@ -170,7 +170,7 @@ export const CampaignDetailHeader: React.FC<CampaignDetailsHeaderProps> = ({
                 type={'antdesign'}
                 name={'close'}
                 size={24}
-                style={globalStyles.mL6}
+                style={{...globalStyles.mL8, marginRight: -10}}
               />
             </div>
           </div>

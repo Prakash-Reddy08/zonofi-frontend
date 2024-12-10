@@ -49,13 +49,13 @@ export const CustomersList: React.FC<CustomersListProps> = ({
                 style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}
               >
                 <GetString
-                  text={item.companyName || 'NA'}
+                  text={item?.companyName || 'NA'}
                   fontColor="#32A7E8"
                   style={{ cursor: 'pointer' }}
                 />
                 <GetString
-                  text={`${item.name} | ${
-                    item.phone ? item.phone.slice(3) : ''
+                  text={`${item?.name} | ${
+                    item?.phone ? item?.phone.slice(3) : ''
                   }`}
                   fontColor="#595959"
                   fontSize="12px"
