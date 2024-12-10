@@ -326,7 +326,6 @@ export interface AddProductGroupModalRef {
 
 export interface ChipItem {
   id: string;
-  title: string;
+  value: string;
   icon?: JSX.Element;
-  [key: string]: any;
 }

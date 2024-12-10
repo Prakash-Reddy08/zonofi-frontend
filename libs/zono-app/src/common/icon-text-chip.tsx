@@ -20,7 +20,7 @@ export const IconTextChip: React.FC<IconTextChipProps> = (props) => {
       style={[
         globalStyles.flexRowAlCenterJcSpaceBetn,
         globalStyles.p8,
-        item.title === 'All' ? globalStyles.pH18 : globalStyles.pH12,
+        item.value === 'All' ? globalStyles.pH18 : globalStyles.pH12,
         {
           borderColor: colors['lightTheme'].textPrimaryGrey,
           backgroundColor: isSelected
@@ -34,7 +34,7 @@ export const IconTextChip: React.FC<IconTextChipProps> = (props) => {
       onPress={() => onPress(item)}
     >
       {item?.icon && item.icon}
-      <View style={[item.title !== 'All' && globalStyles.mL4]}>
+      <View style={[item.value !== 'All' && globalStyles.mL4]}>
         <Text
           style={[
             globalStyles.ttHovesDemiBold14,
@@ -45,7 +45,7 @@ export const IconTextChip: React.FC<IconTextChipProps> = (props) => {
             },
           ]}
         >
-          {item.title}
+          {item.value}
         </Text>
       </View>
     </TouchableOpacity>

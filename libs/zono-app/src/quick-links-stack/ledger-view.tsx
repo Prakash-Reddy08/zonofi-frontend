@@ -14,17 +14,14 @@ import {
 import _ from 'lodash';
 import moment from 'moment';
 import React, { useEffect, useMemo, useState } from 'react';
-import {
-  ActivityIndicator,
-  RefreshControl
-} from 'react-native';
+import { ActivityIndicator, RefreshControl } from 'react-native';
 import { SVGS } from '../assets';
 import {
   BottomSheetModalWrapper,
   ChipsFilterView,
   EmptyStateView,
   LedgerPaymentDetails,
-  ListShimmerLoader
+  ListShimmerLoader,
 } from '../common';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../constants';
 import { usePagination } from '../helpers';
@@ -32,11 +29,11 @@ import { ChipItem, DateRangeInString } from '../types';
 import { LedgerInfoCard } from './ledger-info-card';
 
 const invoiceTypes = [
-  { id: 'All', title: 'All', value: '' },
-  { id: 'Purchase Invoice', title: 'Purchase Invoice', value: 'INV' },
-  { id: 'Debit Note', title: 'Debit Note', value: 'DN' },
-  { id: 'Credit Note', title: 'Credit Note', value: 'CN' },
-  { id: 'Payment Transaction', title: 'Payment Transaction', value: 'PYMNT' },
+  { id: '', value: 'All' },
+  { id: 'INV', value: 'Purchase Invoice' },
+  { id: 'DN', value: 'Debit Note' },
+  { id: 'CN', value: 'Credit Note' },
+  { id: 'PYMNT', value: 'Payment Transaction' },
 ];
 
 interface LedgerViewProps {
@@ -82,15 +79,13 @@ export const LedgerView: React.FC<LedgerViewProps> = ({
   const transactionType = useAppSelector(getSelectedTransactionType);
   const [selectedTransactionIds, setSelectedTransactionIds] = React.useState<
     string[]
-  >([transactionType.key]);
+  >([transactionType.id]);
 
   const [ledgerList, setLedgerList] = useState<PartyAccountBook[]>([]);
   const listLength = useMemo(() => ledgerList.length - 1, [ledgerList]);
   const onChipItemPress = (item: ChipItem) => {
     resetPageNo();
-    dispatch(
-      updateSelectedTransactionType({ key: item.title, value: item.value })
-    );
+    dispatch(updateSelectedTransactionType({ id: item.id, value: item.value }));
   };
 
   const snapPoints = React.useMemo(() => ['50%', '90%'], []);
@@ -104,9 +99,9 @@ export const LedgerView: React.FC<LedgerViewProps> = ({
       startDate: moment(dateRange?.startDate).format('YYYY-MM-DD'),
       endDate: moment(dateRange?.endDate).format('YYYY-MM-DD'),
       filter:
-        transactionType.value !== ''
+        transactionType.id !== ''
           ? JSON.stringify({
-              transactionType: [transactionType.value],
+              transactionType: [transactionType.id],
             })
           : '',
       pageNo: pageNo,
@@ -222,7 +217,7 @@ export const LedgerView: React.FC<LedgerViewProps> = ({
   }, [fetchLedgerResponse]);
 
   useEffect(() => {
-    setSelectedTransactionIds([transactionType.key]);
+    setSelectedTransactionIds([transactionType.id]);
   }, [transactionType]);
   const handleEndReached = () => {
     if (!_.isEmpty(fetchLedgerResponse?.data?.partyAccountBook)) {

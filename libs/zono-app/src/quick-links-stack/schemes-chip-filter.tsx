@@ -11,21 +11,21 @@ import { ChipsFilterView } from '../common';
 const schemeChips = [
   {
     id: 'All',
-    title: 'All',
+    value: 'All',
   },
   {
     id: 'Active',
-    title: 'Active',
+    value: 'Active',
     icon: <SVGS.Active />,
   },
   {
     id: 'Coming Soon',
-    title: 'Coming Soon',
+    value: 'Coming Soon',
     icon: <SVGS.ExpiringSoon />,
   },
   {
     id: 'Expired',
-    title: 'Expired',
+    value: 'Expired',
     icon: <SVGS.Expired />,
   },
 ];

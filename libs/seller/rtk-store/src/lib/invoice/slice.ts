@@ -47,7 +47,7 @@ export const initialState: InitialState = {
   filterText: '',
   customerSearch: false,
   companyCodeMap: {},
-  selectedInvoiceStatus: { id: 'All', value: '' },
+  selectedInvoiceStatus: { id: '', value: 'All' },
 };
 
 export const invoiceSlice = createSlice({
