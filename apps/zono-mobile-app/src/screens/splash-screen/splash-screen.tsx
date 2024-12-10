@@ -17,7 +17,6 @@ import {
 import LottieView from 'lottie-react-native';
 import React from 'react';
 import { StatusBar, View } from 'react-native';
-import LinearGradient from 'react-native-linear-gradient';
 import { ProgressBar } from 'react-native-paper';
 import { RootStackNavProps } from '@zonofi/zono-app';
 import { checkNotifications, RESULTS } from 'react-native-permissions';
@@ -50,13 +49,12 @@ export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
       navigateToHomeScreen();
     } else {
       checkNotifications()
-        .then(({ status, settings }) => {
+        .then(({ status }) => {
           switch (status) {
             case RESULTS.GRANTED:
               navigateToHomeScreen();
               break;
             default:
-              //@ts-ignore
               navigation.navigate(ZONOAPPROUTES.NOTIFICATION_ENABLE_SCREEN);
               break;
           }
@@ -112,13 +110,12 @@ export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
   };
 
   return (
-    <LinearGradient
-      colors={Object.values(
-        colors['lightTheme'].splashScreen.backgroundGradient
-      )}
-      start={{ x: 0, y: 0 }}
-      end={{ x: 0, y: 0.7 }}
-      style={[globalStyles.flex1, globalStyles.alignItemsCenter]}
+    <View
+      style={[
+        globalStyles.flex1,
+        globalStyles.alignItemsCenter,
+        { backgroundColor: colors['lightTheme'].white },
+      ]}
     >
       <StatusBar translucent backgroundColor={'transparent'} />
       <View
@@ -132,7 +129,6 @@ export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
         ]}
       ></View>
       <View style={[globalStyles.flex50Percent]} />
-
       <View style={[globalStyles.flex1]}>
         <LottieView
           source={LOTTIE.Logo}
@@ -166,6 +162,6 @@ export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
           globalStyles.alignSelfCenter,
         ]}
       />
-    </LinearGradient>
+    </View>
   );
 };

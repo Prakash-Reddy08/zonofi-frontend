@@ -138,6 +138,7 @@ import { ReactComponent as WarningIconComponent } from './svgs/warning-icon.svg'
 import Warning from './svgs/warning-icon.svg';
 import AddCircle from './svgs/add-circle.svg';
 import UncheckedBox from './svgs/unchecked_checkbox.svg';
+import CheckedBox from './svgs/Checked_Checkbox.svg';
 import CalendarIcon from './svgs/calendarIcon.svg';
 import TrashIcon from './svgs/trash_can.svg';
 import EditIcon from './svgs/edit-icon.svg';
@@ -293,7 +294,7 @@ import CampaignDefaultImg from './svgs/campaign-default.svg';
 import Campaign from './pngs/campaign.png';
 export const SHARED_PNGS = {
   DefaultSize: DefaultSize,
-  CampaignIcon: Campaign
+  CampaignIcon: Campaign,
 };
 
 export const SHARED_SVGS = {
@@ -357,6 +358,7 @@ export const SHARED_SVGS = {
   TrashIcon: TrashIcon,
   CalendarIcon: CalendarIcon,
   UncheckedBox: UncheckedBox,
+  CheckedBox: CheckedBox,
   AddCircle: AddCircle,
   Warning: Warning,
   CustomColumns,
@@ -581,5 +583,5 @@ export const SHARED_SVGS = {
   NeutralGrey,
   Image,
   Loader,
-  CampaignDefaultImg
+  CampaignDefaultImg,
 };
