@@ -18,12 +18,14 @@
 
   &-info-container {
     display: flex;
-    gap: 10px;
+    gap: 14px;
   }
 
   &-info {
     display: flex;
     flex-direction: column;
+    gap: 6px;
+    line-height: 1;
   }
 
   &-add-to-cart {
@@ -51,5 +53,20 @@
     align-items: center;
     display: flex;
     justify-content: space-around;
+  }
+
+  &-promotion {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+
+    img {
+      width: 12px;
+    }
+
+    &-text {
+      color: #2abb7f;
+      font-size: 9px;
+    }
   }
 }

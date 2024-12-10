@@ -16,17 +16,20 @@ export const CatalogList: React.FC = () => {
               <img src={item?.image} className="catalog-list-item-img" />
               <div className="catalog-list-item-info">
                 <span className=" font-primary-semibold">{item?.name}</span>
-                <span>
-                  {item?.tags?.map((j) => {
-                    return <span>{j}</span>;
-                  })}
-                </span>
+                {item?.tags?.length !== 0 && (
+                  <span>
+                    {item?.tags?.map((j) => {
+                      return <span>{j}</span>;
+                    })}
+                  </span>
+                )}
                 <span className=" font-primary-semibold">
                   {getFormattedAmount(item?.price)}
                 </span>
                 {item?.promotions && item?.promotions?.length !== 0 && (
-                  <div>
-                    <span className="product_item_offer_text">
+                  <div className="catalog-list-item-promotion">
+                    <img src={SVGS.DiscountIcon} />
+                    <span className="catalog-list-item-promotion-text font-primary-semibold">
                       {item?.promotions?.[0]?.promotionType ===
                       SchemeTypes.BUYXGETY
                         ? `Buy ${item?.promotions?.[0]?.minQtyASC} Qty, get ${item?.promotions?.[0]?.freeQtyASC} free`
