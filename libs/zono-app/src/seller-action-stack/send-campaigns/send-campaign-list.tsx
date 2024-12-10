@@ -1,32 +1,40 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, FlatList, View } from 'react-native';
+import { ActivityIndicator, FlatList } from 'react-native';
 import {
-  CampaignItem,
   dispatch,
-  getSelectedPrincipalAccount,
+  CampaignItem,
+  useAppSelector,
   getWorkspaceId,
   removeSelectedIds,
-  updateCampaignsProductData,
-  useAppSelector,
   useGetAllCampaignsMutation,
+  updateCampaignsProductData,
+  getSelectedPrincipalAccount,
 } from '@zonofi/seller-rtk-store';
 import { isEmpty } from 'lodash';
+import { SVGS } from '../../assets';
 import { usePagination } from '../../helpers';
-import { ListShimmerLoader } from '../../common';
 import { colors, globalStyles } from '../../styles';
-import { CampaignItemView } from './campaign-item-view';
-import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../../constants';
-import { useFocusEffect } from '@react-navigation/native';
-import { CampaignListEmptyComponent } from './campaign-list-empty-component';
 import { useGetIsUserPermitted } from '../../hooks';
+import { CampaignItemView } from './campaign-item-view';
+import { useFocusEffect } from '@react-navigation/native';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../../constants';
+import { EmptyStateView, ListShimmerLoader } from '../../common';
+import { CampaignListEmptyComponent } from './campaign-list-empty-component';
 
 interface SendCampaignListProps {
-  onCreateCampaign: () => void;
+  onCreateCampaign?: () => void;
   onCampaignItemPress: (item: CampaignItem) => void;
+  showMetrics?: boolean;
+  showCreateCampaign?: boolean;
 }
 
 export const SendCampaignList: React.FC<SendCampaignListProps> = (props) => {
-  const { onCreateCampaign = () => {}, onCampaignItemPress = () => {} } = props;
+  const {
+    onCreateCampaign = () => {},
+    onCampaignItemPress = () => {},
+    showMetrics = false,
+    showCreateCampaign = false,
+  } = props;
 
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -109,6 +117,7 @@ export const SendCampaignList: React.FC<SendCampaignListProps> = (props) => {
             item={item}
             index={index}
             onCampaignItemPress={onCampaignItemPress}
+            showMetrics={showMetrics}
           />
         )}
         keyExtractor={(_, index) => `${index}`}
@@ -118,9 +127,23 @@ export const SendCampaignList: React.FC<SendCampaignListProps> = (props) => {
           campaignData.length === 0 && { flexGrow: 1 },
         ]}
         showsVerticalScrollIndicator={false}
-        ListEmptyComponent={() => (
-          <CampaignListEmptyComponent onCreateCampaign={onCreateCampaign} campaignWrite={campaignWrite}/>
-        )}
+        ListEmptyComponent={() => {
+          if (showCreateCampaign) {
+            return (
+              <CampaignListEmptyComponent
+                onCreateCampaign={onCreateCampaign}
+                campaignWrite={campaignWrite}
+              />
+            );
+          } else {
+            return (
+              <EmptyStateView
+                icon={<SVGS.NoProduct />}
+                headerText={"Sorry! We coundn't find any campaigns"}
+              />
+            );
+          }
+        }}
         onEndReachedThreshold={0.5}
         onEndReached={handleEndReached}
         ListFooterComponent={

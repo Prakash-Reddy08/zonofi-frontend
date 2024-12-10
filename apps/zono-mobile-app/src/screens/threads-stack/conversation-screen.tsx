@@ -195,7 +195,7 @@ export const ConversationScreen: React.FC<
           break;
         case ChatActionType.VIEW_CAMPAIGN:
           //@ts-ignore
-          navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
+          navigation.navigate(ZONOAPPROUTES.CAMPAIGN_STACK, {
             screen: ZONOAPPROUTES.CAMPAIGN_DETAILS_SCREEN,
             params: { id: entityId },
           });

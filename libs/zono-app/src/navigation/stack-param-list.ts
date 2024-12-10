@@ -669,7 +669,6 @@ export type SellerActionStackParamList = {
     isForCurrentCustomer?: boolean;
     isCampaignFlow?: boolean;
   };
-  CampaignDetailsScreen: { id: string };
 };
 
 /**
@@ -742,7 +741,9 @@ export type BuyerToSellerStackNavProps<
  * It defines the available screens with no navigation parameters.
  *
  */
-export type CampaignStackParamList = {};
+export type CampaignStackParamList = {
+  CampaignDetailsScreen: { id: string; isUserPermitted?: boolean };
+};
 /**
  * @description
  * CampaignStackNavProps

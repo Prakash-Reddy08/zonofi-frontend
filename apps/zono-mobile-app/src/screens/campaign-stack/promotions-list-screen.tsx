@@ -1,19 +1,33 @@
 import React from 'react';
+import { View } from 'react-native';
 import {
-  BottomNavigationStackNavProps,
+  colors,
   Strings,
   TopHeader,
-  colors,
   globalStyles,
+  ZONOAPPROUTES,
+  SendCampaignList,
   useGetHeaderText,
+  BottomNavigationStackNavProps,
 } from '@zonofi/zono-app';
-import { View } from 'react-native';
 import { DrawerActions } from '@react-navigation/native';
+import { CampaignItem } from '@zonofi/seller-rtk-store';
 
 export const PromotionsListScreen: React.FC<
   BottomNavigationStackNavProps<'PromotionsListScreen'>
 > = ({ navigation, route }) => {
   const { subHeaderText } = useGetHeaderText();
+
+  const onCampaignItemPress = (item: CampaignItem) => {
+    //@ts-ignore
+    navigation.navigate(ZONOAPPROUTES.CAMPAIGN_STACK, {
+      screen: ZONOAPPROUTES.CAMPAIGN_DETAILS_SCREEN,
+      params: {
+        id: item?.id,
+        isUserPermitted: false,
+      },
+    });
+  };
 
   return (
     <>
@@ -35,6 +49,10 @@ export const PromotionsListScreen: React.FC<
           onSearchClick={() => {}}
           onFilterClick={() => {}}
           onCalendarClick={() => {}}
+        />
+        <SendCampaignList
+          onCampaignItemPress={onCampaignItemPress}
+          showMetrics
         />
       </View>
     </>

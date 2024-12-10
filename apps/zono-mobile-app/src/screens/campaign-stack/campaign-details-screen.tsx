@@ -1,37 +1,38 @@
 import React, { useEffect, useMemo, useState, useCallback } from 'react';
 import { ScrollView, View } from 'react-native';
 import {
+  Text,
+  SVGS,
+  colors,
   Strings,
   TopHeader,
-  colors,
-  globalStyles,
-  Text,
-  GradientButton,
   UploadFile,
-  CampaignInfoCard,
-  SVGS,
+  globalStyles,
   ACTUAL_WIDTH,
-  CampaignFunnelCard,
-  CampaignReturnOnInvest,
   ZONOAPPROUTES,
+  GradientButton,
+  CampaignInfoCard,
   CampaignMenuModal,
-  CampaignFunnelDataState,
   useCreateCampaign,
+  CampaignFunnelCard,
   useGetIsUserPermitted,
+  CampaignReturnOnInvest,
+  CampaignFunnelDataState,
+  CampaignStackNavProps,
 } from '@zonofi/zono-app';
 import {
-  ErrorVariants,
-  ReturnOnInvestmentsDetails,
   dispatch,
-  getSelectedPrincipalAccount,
-  getWorkspaceId,
   showToast,
+  ErrorVariants,
   useAppSelector,
+  getWorkspaceId,
+  ReturnOnInvestmentsDetails,
+  getSelectedPrincipalAccount,
   useLazyGetCampaignDetailsQuery,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { camelCase, startCase } from 'lodash';
-import { SellerActionStackNavProps } from '@zonofi/zono-app';
 
 interface CampaignDataState {
   campaignName: string;
@@ -43,9 +44,9 @@ interface CampaignDataState {
 }
 
 export const CampaignDetailsScreen: React.FC<
-  SellerActionStackNavProps<'CampaignDetailsScreen'>
+  CampaignStackNavProps<'CampaignDetailsScreen'>
 > = ({ navigation, route }) => {
-  const { id: campaignId } = route?.params ?? {};
+  const { id: campaignId, isUserPermitted = true } = route?.params ?? {};
   const workspaceId = useAppSelector(getWorkspaceId);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
 
@@ -64,8 +65,10 @@ export const CampaignDetailsScreen: React.FC<
 
   const [fetchCampaignById, campaignByIdResponse] =
     useLazyGetCampaignDetailsQuery();
-  const campaignPublish = useGetIsUserPermitted(['campaign_publish']);
-  const campaignWrite = useGetIsUserPermitted(['campaign_write']);
+  const campaignPublish =
+    isUserPermitted && useGetIsUserPermitted(['campaign_publish']);
+  const campaignWrite =
+    isUserPermitted && useGetIsUserPermitted(['campaign_write']);
 
   const {
     channel,
@@ -176,8 +179,12 @@ export const CampaignDetailsScreen: React.FC<
         icon: <SVGS.EditBlack />,
         onPress: () => {
           setMenuOptionsOpen(false);
-          navigation.navigate(ZONOAPPROUTES.CREATE_NEW_CAMPAIGN__SCREEN, {
-            id: campaignId,
+          //@ts-ignore
+          navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
+            screen: ZONOAPPROUTES.CREATE_NEW_CAMPAIGN__SCREEN,
+            params: {
+              id: campaignId,
+            },
           });
         },
       },
