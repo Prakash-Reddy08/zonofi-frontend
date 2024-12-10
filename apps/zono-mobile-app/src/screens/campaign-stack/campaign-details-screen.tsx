@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ScrollView, View } from 'react-native';
+import { ScrollView, TouchableOpacity, View } from 'react-native';
 import {
   Text,
   SVGS,
@@ -64,6 +64,12 @@ export const CampaignDetailsScreen: React.FC<
   });
 
   const [menuOptionsOpen, setMenuOptionsOpen] = useState(false);
+  const [headerOptions, setHeaderOptions] = useState([
+    { id: 0, title: 'Details', isSelected: true },
+    { id: 1, title: 'Customers', isSelected: false },
+    { id: 2, title: 'Products', isSelected: false },
+  ]);
+  const [selectedHeaderOption, setSelectedHeaderOption] = useState('');
 
   // API Query Hook
   const [fetchCampaignById, campaignByIdResponse] =
@@ -195,6 +201,16 @@ export const CampaignDetailsScreen: React.FC<
     [campaignId, navigation]
   );
 
+  const onHeaderOptionPress = (item: { id: number; title: string }) => {
+    setSelectedHeaderOption(item.title);
+    const updatedOptions = headerOptions.map((option) =>
+      option.id === item.id
+        ? { ...option, isSelected: true }
+        : { ...option, isSelected: false }
+    );
+    setHeaderOptions(updatedOptions);
+  };
+
   return (
     <View
       style={[
@@ -207,7 +223,7 @@ export const CampaignDetailsScreen: React.FC<
         onGoBack={handleGoBack}
         subHeaderText={
           campaignDetails.isLoading
-            ? '...'
+            ? '....'
             : moment(campaignDetails.data?.createdDate).format(
                 'MMMM D, YYYY h:mm A'
               )
@@ -216,79 +232,140 @@ export const CampaignDetailsScreen: React.FC<
         onMenuOptionClick={campaignWrite && handleMenuToggle}
       />
 
-      <ScrollView
-        contentContainerStyle={[
-          { flexGrow: 1 },
+      <View
+        style={[
           globalStyles.pH16,
-          globalStyles.pB100,
+          globalStyles.pB12,
+          { backgroundColor: colors['lightTheme'].white },
         ]}
-        showsVerticalScrollIndicator={false}
       >
-        <Text
-          style={[
-            globalStyles.ttHovesDemiBold10,
-            globalStyles.letterSpaceOneAndtwoTenth,
-            globalStyles.mT16,
-            globalStyles.mB12,
-            { color: colors['lightTheme'].secondaryBlack },
-          ]}
-        >
-          {Strings.PUBLISHED_CAMPAIGN}
-        </Text>
-        <CampaignInfoCard
-          isLoading={campaignDetails.isLoading}
-          mediafile={campaignDetails.mediafile}
-          campaignData={campaignDetails.data}
-        />
-
-        <Text
-          style={[
-            globalStyles.ttHovesDemiBold10,
-            globalStyles.letterSpaceOneAndtwoTenth,
-            globalStyles.mT24,
-            globalStyles.mB12,
-            { color: colors['lightTheme'].secondaryBlack },
-          ]}
-        >
-          {Strings.METRICS}
-        </Text>
-        <CampaignFunnelCard
-          campaignFunnelData={
-            campaignDetails.funnelData || {
-              customerCount: 0,
-              funnelMetrics: [],
-            }
-          }
-          maxNumber={Math.max(
-            ...(campaignDetails.funnelData?.funnelMetrics.map(
-              (item) => item.number
-            ) || [0])
-          )}
-          isLoading={campaignDetails.isLoading}
-        />
-        <CampaignReturnOnInvest
-          ROIData={campaignDetails.ROIData}
-          isLoading={campaignDetails.isLoading}
-        />
-      </ScrollView>
-
-      {campaignPublish && (
         <View
           style={[
-            globalStyles.posAbsolute,
-            globalStyles.posBottom12,
-            globalStyles.posLeft16,
-            globalStyles.posRight16,
+            globalStyles.flexRowAlCenterJcSpaceBetn,
+            globalStyles.borderRd6,
+            { backgroundColor: colors['lightTheme'].snowColor },
           ]}
         >
-          <GradientButton
-            onPress={isLockedCustomer ? showLockedCustomerMsg : onSendCampaign}
-            text={Strings.PUBLISH_CAMPAIGN}
-            gradientColor={Object.values(colors.lightTheme.secondaryGradient)}
-            disabled={false}
-            isLoading={allSendCampaignApiLoading}
-          />
+          {headerOptions.map((item, index) => {
+            return (
+              <TouchableOpacity
+                key={item.id}
+                activeOpacity={0.7}
+                onPress={() => onHeaderOptionPress(item)}
+                style={[
+                  globalStyles.pH30,
+                  globalStyles.pV8,
+                  item.isSelected && globalStyles.m3,
+                  item.isSelected && globalStyles.borderRd6,
+                  {
+                    backgroundColor: item.isSelected
+                      ? colors['lightTheme'].black
+                      : undefined,
+                  },
+                ]}
+                disabled={item.isSelected}
+              >
+                <Text
+                  style={[
+                    globalStyles.ttHovesMedium14,
+                    {
+                      color: item.isSelected
+                        ? colors['lightTheme'].white
+                        : colors['lightTheme'].ironGray,
+                    },
+                  ]}
+                >
+                  {item.title}
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
         </View>
+      </View>
+
+      {selectedHeaderOption === 'Details' ? (
+        <>
+          <ScrollView
+            contentContainerStyle={[
+              { flexGrow: 1 },
+              globalStyles.pH16,
+              globalStyles.pB100,
+            ]}
+            showsVerticalScrollIndicator={false}
+          >
+            <Text
+              style={[
+                globalStyles.ttHovesDemiBold10,
+                globalStyles.letterSpaceOneAndtwoTenth,
+                globalStyles.mT16,
+                globalStyles.mB12,
+                { color: colors['lightTheme'].secondaryBlack },
+              ]}
+            >
+              {Strings.PUBLISHED_CAMPAIGN}
+            </Text>
+            <CampaignInfoCard
+              isLoading={campaignDetails.isLoading}
+              mediafile={campaignDetails.mediafile}
+              campaignData={campaignDetails.data}
+            />
+
+            <Text
+              style={[
+                globalStyles.ttHovesDemiBold10,
+                globalStyles.letterSpaceOneAndtwoTenth,
+                globalStyles.mT24,
+                globalStyles.mB12,
+                { color: colors['lightTheme'].secondaryBlack },
+              ]}
+            >
+              {Strings.METRICS}
+            </Text>
+            <CampaignFunnelCard
+              campaignFunnelData={
+                campaignDetails.funnelData || {
+                  customerCount: 0,
+                  funnelMetrics: [],
+                }
+              }
+              maxNumber={Math.max(
+                ...(campaignDetails.funnelData?.funnelMetrics.map(
+                  (item) => item.number
+                ) || [0])
+              )}
+              isLoading={campaignDetails.isLoading}
+            />
+            <CampaignReturnOnInvest
+              ROIData={campaignDetails.ROIData}
+              isLoading={campaignDetails.isLoading}
+            />
+          </ScrollView>
+
+          {campaignPublish && (
+            <View
+              style={[
+                globalStyles.posAbsolute,
+                globalStyles.posBottom12,
+                globalStyles.posLeft16,
+                globalStyles.posRight16,
+              ]}
+            >
+              <GradientButton
+                onPress={
+                  isLockedCustomer ? showLockedCustomerMsg : onSendCampaign
+                }
+                text={Strings.PUBLISH_CAMPAIGN}
+                gradientColor={Object.values(
+                  colors.lightTheme.secondaryGradient
+                )}
+                disabled={false}
+                isLoading={allSendCampaignApiLoading}
+              />
+            </View>
+          )}
+        </>
+      ) : (
+        <></>
       )}
 
       <CampaignMenuModal
