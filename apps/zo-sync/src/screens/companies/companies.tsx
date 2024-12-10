@@ -22,14 +22,14 @@ export const Companies: React.FC = () => {
   const [isSelectAll, setIsSelectAll] = useState(false);
   const [companiesList, setCompaniesList] = useState<any[]>([]);
   const [companyName, setCompanyName] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   const userData = useAppSelector(getUserData);
   const SellerworkspaceId = userData.workspaceId;
   const erpSystemCode = useAppSelector(getSelectedErpType);
   const workspace = useAppSelector(getWorkspaces);
   const config = useAppSelector(getSettingsPreference);
   const companyCode = workspace[0]?.code;
-  const [Syncing, setIsSyncing] = useState(false); 
+  const [Syncing, setIsSyncing] = useState(false);
 
   useEffect(() => {
     if (config?.ipAddress && config?.port) {
@@ -41,7 +41,7 @@ export const Companies: React.FC = () => {
           xmlReqData: tallyCompaniesRequestPayload,
         })
         .then((response) => {
-          // console.log('Raw API Response:', response);
+          console.log('Raw API Response:', response);
 
           const parser = new DOMParser();
           const xmlDoc = parser.parseFromString(response, 'application/xml');
@@ -81,7 +81,7 @@ export const Companies: React.FC = () => {
 
   const SyncData = async () => {
     setIsSyncing(true);
-     if (config?.ipAddress && config?.port) {
+    if (config?.ipAddress && config?.port) {
       try {
         const responses = await Promise.all([
           // @ts-ignore
@@ -133,7 +133,7 @@ export const Companies: React.FC = () => {
       } finally {
         setIsSyncing(false);
       }
-     }
+    }
   };
 
   return (
@@ -194,10 +194,10 @@ export const Companies: React.FC = () => {
               </label>
             </li>
             <li className="syncnow">
-            <button onClick={SyncData} disabled={Syncing}>
+              <button onClick={SyncData} disabled={Syncing}>
                 {Syncing ? 'Syncing...' : 'Sync Now'}
               </button>
-              </li>
+            </li>
           </ul>
         </div>
       </div>
