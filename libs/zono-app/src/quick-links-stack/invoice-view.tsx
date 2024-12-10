@@ -29,32 +29,27 @@ import { ZONOAPPROUTES } from '../constants';
 import { useNavigation } from '@react-navigation/native';
 
 const invoiceStatusTypes = [
-  { id: 'All', title: 'All', value: '' },
-  { id: 'Paid', title: 'Paid', value: 'PD' },
+  { id: '', value: 'All' },
+  { id: 'PD', value: 'Paid' },
   {
-    id: 'Pending',
-    title: 'Pending',
-    value: 'P',
+    id: 'P',
+    value: 'Pending',
   },
   {
-    id: 'Partially paid',
-    title: 'Partially paid',
-    value: 'PP',
+    id: 'PP',
+    value: 'Partially paid',
   },
   {
-    id: 'Cancelled',
-    title: 'Cancelled',
-    value: 'C',
+    id: 'C',
+    value: 'Cancelled',
   },
   {
-    id: 'Over Due',
-    title: 'Over Due',
-    value: 'OD',
+    id: 'OD',
+    value: 'Over Due',
   },
   {
-    id: 'Un Paid',
-    title: 'Un Paid',
-    value: 'UD',
+    id: 'UD',
+    value: 'Un Paid',
   },
 ];
 
