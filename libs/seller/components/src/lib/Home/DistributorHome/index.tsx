@@ -4,7 +4,6 @@ import {
   dispatch,
   getLinkedWorkspaces,
   getSelectedPrincipalAccount,
-  getUserData,
   getWorkspaceId,
   updateSelectedPrincipal,
   useAppSelector,
@@ -47,7 +46,6 @@ export const DistributorHome: React.FC = () => {
   const linkedWorkspaces = useAppSelector(getLinkedWorkspaces);
   const workspaceId = useAppSelector(getWorkspaceId);
   const selectedLinkedWorkSpace = useAppSelector(getSelectedPrincipalAccount);
-  const isCfa = useAppSelector(getUserData).inviteUserType === 'CFA';
   const [orderTimeRange, setOrderTimeRange] = useState(defaultDateRange);
   const [returnTimeRange, setReturnTimeRange] = useState(defaultDateRange);
   const [pendingInvites, setPendingInvites] = useState<PrincipalInvite[]>([]);

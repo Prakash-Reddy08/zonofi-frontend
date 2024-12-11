@@ -276,7 +276,7 @@ export const userApi = Api.injectEndpoints({
         };
       },
     }),
-    trackEvent: build.mutation<any, TrackEventRequest>({
+    trackEvent: build.mutation<void, TrackEventRequest>({
       query(arg) {
         if (arg.eventType === TrackEventType.LOG_IN) {
           dispatch(updateLogInTracked(true));

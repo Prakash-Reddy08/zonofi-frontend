@@ -9,7 +9,7 @@ import { PoFileTemplateStatus } from '../types';
 interface PoProductsListProps {
   data: POLines[];
   poFileId: string;
-  freshDeskTicketId?: number;
+  freshDeskTicketId?: number | string;
   onDeletePress: (val: POLines[]) => void;
   importSource: string;
   onInfoModalOpenPress?: (val: any) => void;

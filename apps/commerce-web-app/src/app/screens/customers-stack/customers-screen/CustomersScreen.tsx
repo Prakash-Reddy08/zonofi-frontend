@@ -6,13 +6,7 @@ import {
   CustomerAddDrawer,
   DownloadCustomersDrawer,
 } from '@zonofi/commerce-customers-stack';
-import {
-  Pressable,
-  StyleSheet,
-  View,
-  Text,
-  TouchableOpacity,
-} from 'react-native';
+import { Pressable, StyleSheet, View, Text } from 'react-native';
 import {
   AppliedSmartFilterView,
   CustomHeader,
@@ -55,11 +49,11 @@ import {
   ErrorVariants,
   getSelectedFilterIds,
   getToken,
-  getUserData,
   DownloadCustomerListRequest,
   DownloadGeneratedCustomerListResponse,
   ColumnConfig,
   CustomerActions,
+  getUserId,
 } from '@zonofi/seller-rtk-store';
 import {
   AddActionModal,
@@ -72,7 +66,6 @@ import {
   TableSkeleton,
   ThemeContext,
   colors,
-  globalStyles,
 } from '@zonofi/shared';
 import LinearGradient from 'react-native-linear-gradient';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -128,13 +121,12 @@ const Customers: React.FC = () => {
   const [getCustomerDetails, getCustomerDetailsResponse] =
     useLazySearchCustomerQuery();
   const workspaceId = useAppSelector(getWorkspaceId);
-  const [search, setSearch] = useState(false);
   const searchText = useAppSelector(getSearchKey);
   const [pageSize, setPageSize] = useState(20);
   const pricipalWorkspaceDetails = useAppSelector(getPrincipalWorkspaceDetails);
-  const cfaView =
-    useGetLoggedInUserType() === 'cfa' || useGetLoggedInUserType() === 'sales';
   const loggedInUser = useGetLoggedInUserType();
+  const cfaView = ['cfa', 'sales'].includes(loggedInUser);
+
   const [openSelectionModal, setOpenSelectionModal] = useState(false);
   const navigateFunctions = useAppSelector(getNavigateFunctions);
 
@@ -163,7 +155,7 @@ const Customers: React.FC = () => {
   const isZonoDigital = getConfigValue('ENV') === Environment.ZONO_DIGITAL;
 
   const accessToken = useAppSelector(getToken);
-  const userId = useAppSelector(getUserData).id;
+  const userId = useAppSelector(getUserId);
   const isCfaOrdersToManualOrderFlow =
     parentPath && parentPath === '/admin/orders';
 
@@ -339,7 +331,6 @@ const Customers: React.FC = () => {
   const customerCode =
     appliedFilters?.stringInputItem &&
     appliedFilters?.stringInputItem[StringInputItemOptions.customerCode];
-  
 
   const mobileNumber =
     appliedFilters?.stringInputItem &&
@@ -375,7 +366,6 @@ const Customers: React.FC = () => {
     if (customerCode?.length > 0) {
       payloadObj = { ...payloadObj, customerCode: customerCode };
     }
-
 
     if (selectedRoutes?.length > 0) {
       payloadObj = {

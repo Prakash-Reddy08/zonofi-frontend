@@ -30,7 +30,6 @@ import {
   getIsLoggedInOnBehalf,
   getLinkedWorkspaces,
   getSelectedPrincipalAccount,
-  getUserData,
   getUserPermissions,
   getWorkspaceId,
   updateInviteChannelData,
@@ -38,6 +37,7 @@ import {
   useAppSelector,
   useGetLoggedInUserType,
   LoggedInUserType,
+  getUserId,
 } from '@zonofi/seller-rtk-store';
 import {
   CFA_COMMERCE_APP_ROUTES,
@@ -72,7 +72,7 @@ const AppNavigator: React.FC = () => {
   const isAuthenticated = useAppSelector(getIsAuthenticated);
   const userPermissions = useAppSelector(getUserPermissions);
   // const globalKeydownHandler = useGlobalKeyboardEvents(navigate);
-  const userId = useAppSelector(getUserData)?.id;
+  const userId = useAppSelector(getUserId);
   const isLoggedInOnBehalf = useAppSelector(getIsLoggedInOnBehalf);
   useUpdateNavigateMethodsInStore();
 
