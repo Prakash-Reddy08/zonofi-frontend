@@ -42,7 +42,7 @@ export const Members: React.FC<MembersProps> = ({
               pagination={selectedTab === 0 ? pagination : undefined}
               filter={{}}
               search={{
-                placeholderText: 'Search by Campaign Name',
+                placeholderText: 'Search by Name',
                 searchActiveScreen: 'sendCampaignScreen',
               }}
               tabs={{

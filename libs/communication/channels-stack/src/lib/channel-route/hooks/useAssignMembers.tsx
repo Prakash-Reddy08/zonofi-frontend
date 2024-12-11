@@ -11,6 +11,7 @@ import {
 import {
   AddChannelMemberRequest,
   CustomerData,
+  getSearchKey,
   getSelectedPrincipalAccount,
   getUserData,
   getWorkspaceId,
@@ -20,7 +21,7 @@ import {
   useAppSelector,
   useChangeChannelMemberRoleMutation,
   useLazyGetChannelMembersSentInviteQuery,
-  useLazyGetCustomerListQuery,
+  useLazyGetCustomerListSearchQuery,
   useRemoveChannelMemberMutation,
 } from '@zonofi/seller-rtk-store';
 import { SVGS } from '@zonofi/commerce-design-system';
@@ -60,19 +61,22 @@ export const useAssignMembers = ({
   const [filteredCustomersList, setFilteredCustomersList] = React.useState<
     CustomerData[]
   >([]);
+  const [filteredTeamMembers, setFilteredTeamMembers] = useState<TeamMember[]>(
+    []
+  );
   const [teamMemberIdToRole, setTeamMemberIdToRole] = useState<
     Record<string, TeamMember['role']>
   >({});
   const [pageSize, setPageSize] = React.useState(20);
 
   const [getCustomersListAPI, getCustomersListAPIResponse] =
-    useLazyGetCustomerListQuery();
+    useLazyGetCustomerListSearchQuery();
   const [getTeamMembersAPI, getTeamMembersAPIResponse] =
     useLazyGetChannelMembersSentInviteQuery();
   const [addChannelMember] = useAddChannelMemberMutation();
   const [removeChannelMember] = useRemoveChannelMemberMutation();
   const [changeChannelMemberRole] = useChangeChannelMemberRoleMutation();
-
+  const searchTerm = useAppSelector(getSearchKey);
   const columnConfig = useMemo(() => {
     return selectedTab === 0 ? customersConfig : membersConfig;
   }, [selectedTab]);
@@ -81,10 +85,10 @@ export const useAssignMembers = ({
     () =>
       selectedTab === 0
         ? getCustomersListAPIResponse.data?.customers || []
-        : getTeamMembersAPIResponse.data || [],
+        : filteredTeamMembers || [],
     [
       getCustomersListAPIResponse.data?.customers,
-      getTeamMembersAPIResponse.data,
+      filteredTeamMembers,
       selectedTab,
     ]
   );
@@ -421,15 +425,67 @@ export const useAssignMembers = ({
     ]
   );
 
+  const fetchCustomerList = useCallback(
+    (searchTerm: string) => {
+      if (searchTerm.length > 1) {
+        getCustomersListAPI({
+          workspaceId,
+          searchKey: searchTerm,
+        });
+      }
+    },
+    [getCustomersListAPI, workspaceId]
+  );
   const columnsData =
     selectedTab === 0
       ? getCustomerRowCellDataMap(
           getCustomersListAPIResponse.data?.customers || []
         )
-      : getMemberRowCellDataMap(getTeamMembersAPIResponse.data || []);
+      : getMemberRowCellDataMap(filteredTeamMembers || []);
 
   useEffect(() => {
+    if (!searchTerm && selectedTab === 1)
+      setFilteredTeamMembers(getTeamMembersAPIResponse.data || []);
+    if (!searchTerm) return;
+    const timeout = setTimeout(() => {
+      if (searchTerm) {
+        if (selectedTab === 0) {
+          fetchCustomerList(searchTerm);
+        } else {
+          setFilteredTeamMembers((prev) => {
+            return prev.filter((x) =>
+              x.name
+                .toLowerCase()
+                .includes(searchTerm.toLowerCase().replace(' ', ''))
+            );
+          });
+        }
+      } else {
+        if (selectedTab === 0) {
+          getCustomersListAPI({
+            workspaceId,
+            pageNo,
+            pageSize,
+          });
+        }
+      }
+    }, 200);
+    return () => {
+      timeout && clearTimeout(timeout);
+    };
+  }, [
+    fetchCustomerList,
+    getCustomersListAPI,
+    getTeamMembersAPIResponse,
+    pageNo,
+    pageSize,
+    searchTerm,
+    selectedTab,
+    workspaceId,
+  ]);
+  useEffect(() => {
     if (getTeamMembersAPIResponse.data) {
+      setFilteredTeamMembers(getTeamMembersAPIResponse.data);
       setTeamMemberIdToRole(
         getTeamMembersAPIResponse.data?.reduce((acc, curr) => {
           acc[curr.id] = curr.role;
@@ -445,7 +501,7 @@ export const useAssignMembers = ({
         pageNo,
         pageSize,
       });
-    } else {
+    } else if (selectedTab === 1) {
       getTeamMembersAPI({
         workspaceId: workspaceId,
         includeInactive: false,
