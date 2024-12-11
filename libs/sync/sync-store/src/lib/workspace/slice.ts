@@ -9,6 +9,7 @@ const WORKSPACE_FEATURE_KEY = 'workspace';
 export interface workspaceState {
   workspace: Workspace;
   workspaces: Workspace[];
+  myCompany: string;
 }
 
 export const initialWorkspaceState: workspaceState = {
@@ -73,7 +74,8 @@ export const initialWorkspaceState: workspaceState = {
     client: [],
     role: Role.Admin
   },
-  workspaces: []
+  workspaces: [],
+  myCompany: '',
 };
 
 export const workspaceSlice = createSlice({
@@ -86,6 +88,9 @@ export const workspaceSlice = createSlice({
         state.workspaces = action.payload;
          }
     },
+    updateMyCompany(state, action : PayloadAction<string>){
+      state.myCompany = action.payload;
+    }
   },
   extraReducers: (builder) => {
     builder.addMatcher(
@@ -101,6 +106,7 @@ export const workspaceReducer = workspaceSlice.reducer;
 
 export const {
   addWorkspace,
+  updateMyCompany,
 } = workspaceSlice.actions;
 
 const getWorkspaceState = (rootState: RootState): workspaceState =>
@@ -127,3 +133,7 @@ export const getWorkspaceTimezone = createSelector(
   (state) => state.workspace?.timeZone
 );
 
+export const getMyCompanyName =  createSelector(
+  getWorkspaceState,
+  (state) => state.myCompany
+);

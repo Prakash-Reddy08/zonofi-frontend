@@ -3,10 +3,10 @@ import "./products.scss";
 import { ZO_SVGS } from "../../assets/svg";
 import { ZO_SYNC_PNGS } from "../../assets/png";
 import {
+  getMyCompanyName,
   getSelectedErpType,
   getUserData,
   getWorkspaceId,
-  ListProductUploadStatus,
   useAppSelector,
   useLazyGetUploadBatchUploadQuery,
   useListErpUploadsMutation,
@@ -26,12 +26,15 @@ export const Products = () => {
   const [loading, setLoading] = useState<boolean>(false);
   const [dropdownOptions, setDropdownOptions] = useState([]);
   const [selectedId, setSelectedId] = useState<string>('');
-  const [products, setProducts] = useState<Product[]>([]);
-
   const workspaceId = useAppSelector(getWorkspaceId);
   const erpSystemCode = useAppSelector(getSelectedErpType);
   const workspace = useAppSelector(getUserData);
   const sellerWorkspaceId = workspace.workspaceId;
+  const company = useAppSelector(getMyCompanyName);
+  const [products, setProducts] = useState<Product[]>(() => {
+    const savedProducts = sessionStorage.getItem('products');
+    return savedProducts ? JSON.parse(savedProducts) : [];
+  });
 
   const ListProductCall = () => {
     listErpHistoryAPI({
@@ -86,11 +89,14 @@ export const Products = () => {
           status: item?.mapping_status || 'N/A',
         }));
         setProducts(mappedProducts);
+        sessionStorage.setItem('products', JSON.stringify(mappedProducts));
       } else {
         setProducts([]);
+        sessionStorage.setItem('products', JSON.stringify([]));
       }
     } catch {
       setProducts([]);
+      sessionStorage.setItem('products', JSON.stringify([]));
     } finally {
       setLoading(false);
     }
@@ -136,12 +142,6 @@ export const Products = () => {
             <ul>
               <li>
                 <a href="/">
-                  <span className="connecticon">connect icon</span>Tally Connected
-                </a>
-                <span className="pipeline">|</span>
-              </li>
-              <li>
-                <a href="/">
                   <span className="onlineicon">
                     <img src={ZO_SVGS.Vector} alt="Online Icon" />
                   </span>
@@ -152,16 +152,11 @@ export const Products = () => {
           </div>
         </div>
       )}
+      
       <div className="product_list_sec">
         <div className="heading">
           <div className="left">
-            {loading ? (
-              <p>No products found</p>
-            ) : products.length > 0 ? (
               <p>{products.length} products found</p>
-            ) : (
-              <p>No products found</p>
-            )}
           </div>
           <div className="right">
             <select
@@ -185,55 +180,67 @@ export const Products = () => {
             </select>
           </div>
         </div>
+  
         <div className="product_list">
-          {loading ? (
-            <p style={{textAlign : "center", color:"#2abb7f", fontWeight:"bold", fontSize:"20px"}}>Getting products...</p>
-          ) : (
-            <table>
-              <thead>
+          <table>
+            <thead>
+              <tr>
+                <th style={{ paddingLeft: '20px' }}>S.No</th>
+                <th>Company</th>
+                <th>Product Name</th>
+                <th>SKU</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+  
+            {/* Loader Row */}
+            {loading && (
+              <tbody>
                 <tr>
-                  <th style={{ paddingLeft: '20px' }}>S.No</th>
-                  <th>Company</th>
-                  <th>Product Name</th>
-                  <th>SKU</th>
-                  <th>Status</th>
+                  <td colSpan={5}>
+                    <div className="page-loading-container">
+                      <div className="loading-spinner"></div>
+                    </div>
+                  </td>
                 </tr>
-              </thead>
-              {products.length > 0 ? (
-                <tbody>
-                  {products.map((product, index) => (
-                    <tr key={product.sku}>
-                      <td style={{ paddingLeft: '20px' }}>{index + 1}</td>
-                      <td>
-                        {product.company}
-                        {/* {product.status === "Failed" && (
-                        <span className="error-message failed">Could not process this record</span>
-                      )} */}
-                      </td>
-                      <td style={{ fontWeight: 600 }}>{product.name}</td>
-                      <td>{product.sku}</td>
-                      <td>
-                        <div className={`status ${product.status.toLowerCase()}`}>{product.status}</div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              ) : (
-                <tbody>
-                  <tr>
-                    <td className="noproduct_found" colSpan={5}>
-                      <span className="icon">
-                        <img src={ZO_SVGS.NoProductIcon} alt="No Products" />
-                      </span>
-                      No products found
+              </tbody>
+            )}
+  
+            {/* Products Data */}
+            {!loading && products.length > 0 && (
+              <tbody>
+                {products.map((product, index) => (
+                  <tr key={product.sku}>
+                    <td style={{ paddingLeft: '20px' }}>{index + 1}</td>
+                    <td>{company}</td>
+                    <td style={{ fontWeight: 600 }}>{product.name}</td>
+                    <td>{product.sku}</td>
+                    <td>
+                      <div className={`status ${product.status.toLowerCase()}`}>
+                        {product.status}
+                      </div>
                     </td>
                   </tr>
-                </tbody>
-              )}
-            </table>
-          )}
+                ))}
+              </tbody>
+            )}
+  
+            {/* No Products Found */}
+            {!loading && products.length === 0 && (
+              <tbody>
+                <tr>
+                  <td className="noproduct_found" colSpan={5}>
+                    <span className="icon">
+                      <img src={ZO_SVGS.NoProductIcon} alt="No Products" />
+                    </span>
+                    No products found
+                  </td>
+                </tr>
+              </tbody>
+            )}
+          </table>
         </div>
       </div>
     </div>
-  );
+  );  
 };

@@ -22,14 +22,20 @@ export const Customers: React.FC = () => {
   const workspace = useAppSelector(getUserData);
   const sellerWorkspaceId = workspace.workspaceId;
   const [selectedId, setSelectedId] = useState<string>('');
-  const [customerRecords, setCustomerRecords] = useState<Customer[]>([]);
   const [getUploadBatchDetails] = useLazyGetUploadBatchUploadQuery();
   const [listErpHistoryAPI] = useListErpUploadsMutation();
   const [dropdownOptions, setDropdownOptions] = useState([]);
   const workspaceId = useAppSelector(getWorkspaceId);
   const erpSystemCode = useAppSelector(getSelectedErpType);
+  const [customerRecords, setCustomerRecords] = useState<Customer[]>(() => {
+    const savedProducts = sessionStorage.getItem('customers');
+    return savedProducts ? JSON.parse(savedProducts) : [];
+  });
+  
+  const [loading, setLoading] = useState<boolean>(false);
 
   const listCustomerCall = () => {
+    setLoading(true);
     listErpHistoryAPI({
       workspaceId,
       params: {
@@ -50,6 +56,9 @@ export const Customers: React.FC = () => {
       .catch((error) => {
         console.error('Error fetching dropdown options:', error);
         setDropdownOptions([]);
+      })
+      .finally(() => {
+        setLoading(false);
       });
   };
 
@@ -63,6 +72,7 @@ export const Customers: React.FC = () => {
     const selectedId = e.target.value;
     setSelectedId(selectedId);
 
+    setLoading(true);
     try {
       const response: any = await getUploadBatchDetails({
         params: {
@@ -79,9 +89,13 @@ export const Customers: React.FC = () => {
           status: item?.mapping_status || 'Unknown',
         })) || [];
       setCustomerRecords(customers);
+      sessionStorage.setItem('customers', JSON.stringify(customers));
     } catch (error) {
       console.error('Error fetching batch details:', error);
       setCustomerRecords([]);
+      sessionStorage.setItem('customers', JSON.stringify([]));
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -151,7 +165,9 @@ export const Customers: React.FC = () => {
                 backgroundImage: ZO_SVGS.ArrowDown,
               }}
             >
-              {dropdownOptions.length > 0 ? (
+              {loading ? (
+                <option value="Loading">Loading...</option>
+              ) : dropdownOptions.length > 0 ? (
                 dropdownOptions.map((option, index) => (
                   <option key={index} value={option.id}>
                     {`ID: ${option.id} | Created At: ${new Date(
@@ -160,7 +176,7 @@ export const Customers: React.FC = () => {
                   </option>
                 ))
               ) : (
-                <option value="Loading">Loading...</option>
+                <option value="No options">No options available</option>
               )}
             </select>
           </div>
@@ -175,7 +191,17 @@ export const Customers: React.FC = () => {
                 <th>Status</th>
               </tr>
             </thead>
-            {customerRecords.length > 0 ? (
+            {loading ? (
+              <tbody>
+                <tr>
+                  <td colSpan={4}>
+                    <div className="page-loading-container">
+                      <div className="loading-spinner"></div>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            ) : customerRecords.length > 0 ? (
               <tbody>
                 {customerRecords.map((customer, index) => (
                   <tr key={customer.customerId}>
@@ -193,14 +219,16 @@ export const Customers: React.FC = () => {
                 ))}
               </tbody>
             ) : (
-              <tr>
-                <td className="nocustomer_found" colSpan={4}>
-                  <span className="icon">
-                    <img src={ZO_SVGS.NoCustomersIcon} alt="No Customers" />
-                  </span>
-                  No customers found
-                </td>
-              </tr>
+              <tbody>
+                <tr>
+                  <td className="nocustomer_found" colSpan={4}>
+                    <span className="icon">
+                      <img src={ZO_SVGS.NoCustomersIcon} alt="No Customers" />
+                    </span>
+                    No customers found
+                  </td>
+                </tr>
+              </tbody>
             )}
           </table>
         </div>
