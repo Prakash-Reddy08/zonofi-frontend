@@ -51,7 +51,7 @@ interface FormContextType {
   banners: string[];
   currentScreen: AddProductScreenEnum;
   divisionList: Division[];
-  selectedDivisionId: string;
+  selectedDivision: Division;
   cfaWithMOQ: CFAWithMOQ[];
   selectedCfaWithMOQ: CFAWithMOQ[];
   isLoading: boolean;
@@ -63,7 +63,7 @@ interface FormContextType {
   setIsLoading: Dispatch<SetStateAction<boolean>>;
   setNavigationStack: Dispatch<SetStateAction<AddProductScreenEnum[]>>;
   setDivisionList: Dispatch<SetStateAction<Division[]>>;
-  setSelectedDivisionId: Dispatch<SetStateAction<string>>;
+  setSelectedDivision: Dispatch<SetStateAction<Division>>;
   setCfaWithMOQ: Dispatch<SetStateAction<CFAWithMOQ[]>>;
   setSelectedCfaWithMOQ: Dispatch<SetStateAction<CFAWithMOQ[]>>;
   resetFormData: () => void;
@@ -100,7 +100,11 @@ const initialFormData = {
   cfaWithMOQ: [],
   selectedCfaWithMOQ: [],
   customerDivisionList: [],
-  selectedDivisionId: '',
+  selectedDivision: {
+    id: '',
+    name: '',
+    code: '',
+  },
   currentScreen: AddProductScreenEnum.UPLOAD_MEDIA,
   navigationStack: [],
   isLoading: false,
@@ -108,7 +112,7 @@ const initialFormData = {
   setBanners: () => {},
   setProduct: () => {},
   setDivisionList: () => {},
-  setSelectedDivisionId: () => {},
+  setSelectedDivision: () => {},
   setCfaWithMOQ: () => {},
   setSelectedCfaWithMOQ: () => {},
   setCurrentScreen: () => {},
@@ -149,8 +153,12 @@ const AddProductProvider = ({ children }: AddProductProviderProps) => {
   const [selectedCfaWithMOQ, setSelectedCfaWithMOQ] = React.useState<
     CFAWithMOQ[]
   >([]);
-  const [selectedDivisionId, setSelectedDivisionId] =
-    React.useState<string>('');
+  const [selectedDivision, setSelectedDivision] =
+    React.useState<Division>({
+      id: '',
+      name: '',
+      code: '',
+    });
   const [isLoading, setIsLoading] = React.useState<boolean>(false);
   const [currentScreen, setCurrentScreen] =
     React.useState<AddProductScreenEnum>(AddProductScreenEnum.UPLOAD_MEDIA);
@@ -201,7 +209,7 @@ const AddProductProvider = ({ children }: AddProductProviderProps) => {
         images,
         banners,
         divisionList,
-        selectedDivisionId,
+        selectedDivision,
         cfaWithMOQ,
         selectedCfaWithMOQ,
         currentScreen,
@@ -213,7 +221,7 @@ const AddProductProvider = ({ children }: AddProductProviderProps) => {
         setDivisionList,
         setCfaWithMOQ,
         setCurrentScreen,
-        setSelectedDivisionId,
+        setSelectedDivision,
         setSelectedCfaWithMOQ,
         setNavigationStack,
         setIsLoading,

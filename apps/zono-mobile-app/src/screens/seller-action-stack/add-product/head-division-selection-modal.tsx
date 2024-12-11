@@ -33,15 +33,14 @@ export const HeadDivisionSelectionModal = React.forwardRef<
 >((props, ref) => {
   const snapPoints = React.useMemo(() => ['90%'], []);
   //  hooks
-  const { divisionList, selectedDivisionId, setSelectedDivisionId } =
+  const { divisionList, selectedDivision, setSelectedDivision } =
     useAddProductContext();
   // state data
   const [searchDivList, setSearchDivList] =
     React.useState<Division[]>(divisionList);
   const searchKey = useAppSelector(getSearchKey);
-  const [selectedIds, setSelectedIds] = React.useState<string[]>([
-    selectedDivisionId,
-  ]);
+  const [tempSelectedDiv, setTempSelectedDiv] =
+    React.useState<Division>(selectedDivision);
 
   const { top: topInset, bottom: bottomInset } = useSafeAreaInsets();
 
@@ -55,26 +54,20 @@ export const HeadDivisionSelectionModal = React.forwardRef<
   const isLoading = false;
   // handler
   const onClose = () => {
-    setSelectedIds([selectedDivisionId]);
+    setTempSelectedDiv(selectedDivision);
     ref?.current?.dismiss();
   };
   const onCheckBoxPress = React.useCallback(
-    (id: string) => {
-      if (selectedIds.includes(id)) {
-        // const tempFilterIds = selectedIds.filter((sId) => sId !== id);
-        // setSelectedIds(tempFilterIds);
-      } else {
-        setSelectedIds([id]);
-      }
+    (item: Division) => {
+      if (tempSelectedDiv.id! === item.id) setTempSelectedDiv(item);
     },
-    [selectedIds]
+    [tempSelectedDiv.id]
   );
 
   const onSubmit = () => {
-    console.log('selectedId => ', selectedDivisionId, selectedIds);
     Promise.resolve()
       .then(() => {
-        setSelectedDivisionId(selectedIds?.[0]);
+        setSelectedDivision(tempSelectedDiv);
       })
       .finally(() => {
         onClose();
@@ -119,8 +112,8 @@ export const HeadDivisionSelectionModal = React.forwardRef<
             >
               <Checkbox
                 id={subItem.id}
-                onPress={onCheckBoxPress}
-                isSelected={selectedIds.includes(subItem.id)}
+                onPress={() => onCheckBoxPress(subItem)}
+                isSelected={tempSelectedDiv.id === subItem.id}
               />
               <Text
                 style={[
@@ -153,8 +146,8 @@ export const HeadDivisionSelectionModal = React.forwardRef<
   }, [searchKey, divisionList]);
 
   React.useEffect(() => {
-    setSelectedIds([selectedDivisionId]);
-  }, [selectedDivisionId]);
+    setTempSelectedDiv(selectedDivision);
+  }, [selectedDivision]);
 
   return (
     <BottomSheetModalWrapper
@@ -211,7 +204,7 @@ export const HeadDivisionSelectionModal = React.forwardRef<
           data={divisionGroupedData}
           renderItem={renderListItem}
           estimatedItemSize={20}
-          extraData={selectedIds}
+          extraData={selectedDivision}
           contentContainerStyle={{
             paddingHorizontal: 16,
             paddingBottom: 16,

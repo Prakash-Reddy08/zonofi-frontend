@@ -37,7 +37,7 @@ import { v4 as uuidv4 } from 'uuid';
 export const useUpdateAddProductInfo = () => {
   const {
     setDivisionList,
-    setSelectedDivisionId,
+    setSelectedDivision,
     setCfaWithMOQ,
     setSelectedCfaWithMOQ,
     setProduct,
@@ -186,7 +186,11 @@ export const useUpdateAddProductInfo = () => {
         });
         setImages(assets);
         setSelectedCfaWithMOQ(selectedCfa);
-        setSelectedDivisionId(division?.divisionId);
+        setSelectedDivision({
+          id: division?.divisionId,
+          name: division?.name,
+          code: division?.divisionCode,
+        });
         setProductDetail(product);
         setIsProductDetailLoading(false);
       }
@@ -209,17 +213,17 @@ export const useUpdateAddProductInfo = () => {
       const defaultSelectedCustomerCfa = {
         name: firstcustomerCfa?.name,
         cfaId: firstcustomerCfa?.id,
-        divisionId: firstcustomerCfa?.divisions?.[0]?.id,
         cfaCode: firstcustomerCfa?.cfaCode,
-        divisionName: firstcustomerCfa?.divisions?.[0]?.name,
-        divisionCode: firstcustomerCfa?.divisions?.[0]?.code,
-        divionsCount: firstcustomerCfa?.divisions?.length,
         moq: '1',
         isDefault: true,
       };
 
-      if (defaultSelectedCustomerCfa.divisionId) {
-        setSelectedDivisionId(defaultSelectedCustomerCfa.divisionId);
+      if (firstcustomerCfa?.divisions?.length) {
+        setSelectedDivision({
+          id: firstcustomerCfa?.divisions?.[0]?.id,
+          name: firstcustomerCfa?.divisions?.[0]?.name,
+          code: firstcustomerCfa?.divisions?.[0]?.code,
+        });
         setSelectedCfaWithMOQ([defaultSelectedCustomerCfa]);
       }
     }
