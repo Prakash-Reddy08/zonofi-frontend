@@ -7,7 +7,6 @@ import {
   useGetLoggedInUserType,
   useGetProductsListMutation,
   useLazyGetAllLocationsQuery,
-  useLazyGetDivisionsQuery,
   useLazySearchCustomerQuery,
 } from '@zonofi/seller-rtk-store';
 import {
@@ -36,7 +35,6 @@ import { v4 as uuidv4 } from 'uuid';
  */
 export const useUpdateAddProductInfo = () => {
   const {
-    setDivisionList,
     setSelectedDivision,
     setCfaWithMOQ,
     setSelectedCfaWithMOQ,
@@ -60,7 +58,6 @@ export const useUpdateAddProductInfo = () => {
   );
 
   const { customerId } = channel || {};
-  const [divisionsAPI, divisionApiRes] = useLazyGetDivisionsQuery();
   const [fetchProduct, productsRes] = useGetProductsListMutation();
   const [cfaApi, cfaApiRes] = useLazyGetAllLocationsQuery();
   const [fetchCustomerDetails, customerDetailsRes] =
@@ -95,11 +92,6 @@ export const useUpdateAddProductInfo = () => {
       getProductDetailData();
     }
     if (isCreateOrUpdateFlow) {
-      divisionsAPI({
-        workspaceId,
-        isNoCache: true,
-      });
-
       cfaApi({
         workspaceId,
         isNoCache: true,
@@ -206,8 +198,7 @@ export const useUpdateAddProductInfo = () => {
       !params?.id &&
       // check add product for current cutomer (price list) flow
       params?.isForCurrentCustomer &&
-      customerDetailsRes.isSuccess &&
-      divisionApiRes.isSuccess
+      customerDetailsRes.isSuccess
     ) {
       const firstcustomerCfa = customerDetailsRes.data?.cfa?.[0];
       const defaultSelectedCustomerCfa = {
@@ -227,14 +218,7 @@ export const useUpdateAddProductInfo = () => {
         setSelectedCfaWithMOQ([defaultSelectedCustomerCfa]);
       }
     }
-  }, [params, customerDetailsRes, divisionApiRes]);
-
-  React.useEffect(() => {
-    if (isCreateOrUpdateFlow && divisionApiRes.data?.divisions?.length) {
-      const divisionData = cloneDeep(divisionApiRes.data?.divisions);
-      setDivisionList(divisionData);
-    }
-  }, [isCreateOrUpdateFlow, divisionApiRes]);
+  }, [params, customerDetailsRes]);
 
   React.useEffect(() => {
     if (isCreateOrUpdateFlow && cfaApiRes.data?.cfas?.length) {

@@ -50,7 +50,6 @@ interface FormContextType {
   images: UploadFile[];
   banners: string[];
   currentScreen: AddProductScreenEnum;
-  divisionList: Division[];
   selectedDivision: Division;
   cfaWithMOQ: CFAWithMOQ[];
   selectedCfaWithMOQ: CFAWithMOQ[];
@@ -62,7 +61,6 @@ interface FormContextType {
   setCurrentScreen: Dispatch<SetStateAction<AddProductScreenEnum>>;
   setIsLoading: Dispatch<SetStateAction<boolean>>;
   setNavigationStack: Dispatch<SetStateAction<AddProductScreenEnum[]>>;
-  setDivisionList: Dispatch<SetStateAction<Division[]>>;
   setSelectedDivision: Dispatch<SetStateAction<Division>>;
   setCfaWithMOQ: Dispatch<SetStateAction<CFAWithMOQ[]>>;
   setSelectedCfaWithMOQ: Dispatch<SetStateAction<CFAWithMOQ[]>>;
@@ -111,7 +109,6 @@ const initialFormData = {
   setImages: () => {}, // Placeholder functions
   setBanners: () => {},
   setProduct: () => {},
-  setDivisionList: () => {},
   setSelectedDivision: () => {},
   setCfaWithMOQ: () => {},
   setSelectedCfaWithMOQ: () => {},
@@ -148,17 +145,15 @@ const AddProductProvider = ({ children }: AddProductProviderProps) => {
   );
   const [images, setImages] = React.useState<UploadFile[]>([]);
   const [banners, setBanners] = React.useState<string[]>([]);
-  const [divisionList, setDivisionList] = React.useState<Division[]>([]);
   const [cfaWithMOQ, setCfaWithMOQ] = React.useState<CFAWithMOQ[]>([]);
   const [selectedCfaWithMOQ, setSelectedCfaWithMOQ] = React.useState<
     CFAWithMOQ[]
   >([]);
-  const [selectedDivision, setSelectedDivision] =
-    React.useState<Division>({
-      id: '',
-      name: '',
-      code: '',
-    });
+  const [selectedDivision, setSelectedDivision] = React.useState<Division>({
+    id: '',
+    name: '',
+    code: '',
+  });
   const [isLoading, setIsLoading] = React.useState<boolean>(false);
   const [currentScreen, setCurrentScreen] =
     React.useState<AddProductScreenEnum>(AddProductScreenEnum.UPLOAD_MEDIA);
@@ -208,7 +203,6 @@ const AddProductProvider = ({ children }: AddProductProviderProps) => {
         product,
         images,
         banners,
-        divisionList,
         selectedDivision,
         cfaWithMOQ,
         selectedCfaWithMOQ,
@@ -218,7 +212,6 @@ const AddProductProvider = ({ children }: AddProductProviderProps) => {
         setProduct,
         setImages,
         setBanners,
-        setDivisionList,
         setCfaWithMOQ,
         setCurrentScreen,
         setSelectedDivision,
