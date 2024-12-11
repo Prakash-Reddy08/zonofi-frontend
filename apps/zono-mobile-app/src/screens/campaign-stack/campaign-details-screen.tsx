@@ -35,6 +35,7 @@ import { camelCase, startCase } from 'lodash';
 export const CampaignDetailsScreen: React.FC<
   CampaignStackNavProps<'CampaignDetailsScreen'>
 > = ({ navigation, route }) => {
+  // Destructuring route params
   const { id: campaignId, isUserPermitted = true } = route?.params ?? {};
 
   // Redux Selectors
@@ -60,9 +61,13 @@ export const CampaignDetailsScreen: React.FC<
 
   const [menuOptionsOpen, setMenuOptionsOpen] = useState(false);
   const [headerSelectionTab, setHeaderOptions] = useState([
-    { id: 0, title: isAdmin ? 'Analytics' : 'Details', isSelected: true },
-    { id: 1, title: 'Customers', isSelected: false },
-    { id: 2, title: 'Products', isSelected: false },
+    {
+      id: 0,
+      title: isAdmin ? Strings.ANALYTICS : Strings.DETAILS,
+      isSelected: true,
+    },
+    { id: 1, title: Strings.CUSTOMERS, isSelected: false },
+    { id: 2, title: Strings.PRODUCTS, isSelected: false },
   ]);
   const [selectedHeaderOptionId, setSelectedHeaderOptionId] = useState(0);
 
@@ -112,6 +117,7 @@ export const CampaignDetailsScreen: React.FC<
         endDate,
         type,
       } = campaignByIdResponse.data.data;
+
       setCampaignDetails({
         data: {
           campaignName,
@@ -175,6 +181,7 @@ export const CampaignDetailsScreen: React.FC<
     }
   }, [campaignByIdResponse, dispatch]);
 
+  // Menu Options Data (memoized)
   const menuOptionsData = useMemo(
     () => [
       {
@@ -193,6 +200,7 @@ export const CampaignDetailsScreen: React.FC<
     [campaignId, navigation]
   );
 
+  // Header Selection Tab Handler
   const onHeaderSelectionTabPress = (item: { id: number }) => {
     setSelectedHeaderOptionId(item.id);
     const updatedOptions = headerSelectionTab.map((option) =>
@@ -203,6 +211,7 @@ export const CampaignDetailsScreen: React.FC<
     setHeaderOptions(updatedOptions);
   };
 
+  // Navigation Handlers
   const handleGoBack = () => navigation.canGoBack() && navigation.goBack();
   const handleMenuToggle = () => setMenuOptionsOpen((prev) => !prev);
 
