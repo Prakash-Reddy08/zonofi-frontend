@@ -22,7 +22,7 @@ export const useChannelCreation = ({
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
 
   const [getFoldersAPI, getFoldersAPIResponse] = useLazyGetFoldersQuery();
-  const [createFolderAPI] = useCreateFolderMutation();
+  const [createFolderAPI, createFolderAPIResponse] = useCreateFolderMutation();
   const [folderOptions, setFolderOptions] = useState<IFolderOption[]>([]);
   const handleFormDataChange = ({
     name,
@@ -93,8 +93,8 @@ export const useChannelCreation = ({
 
     return result;
   }, []);
-  const handleCreateFolder = async (name: string) => {
-    const data = await createFolderAPI({
+  const handleCreateFolder = (name: string) => {
+    createFolderAPI({
       workspaceId: workspaceId,
       inviteId,
       body: {
@@ -106,22 +106,6 @@ export const useChannelCreation = ({
             : selectedPrincipal?.workspaceId,
       },
     });
-
-    if ('data' in data) {
-      const folderOption = {
-        label: data.data?.name || '',
-        value: data.data?.id || '',
-      };
-      setFolderOptions((prev) => {
-        return [...prev, { ...folderOption, children: [] }];
-      });
-      setChannelDetails((prev) => {
-        return {
-          ...prev,
-          folder: folderOption,
-        };
-      });
-    }
   };
   useEffect(() => {
     if (workspaceId) {
@@ -140,6 +124,17 @@ export const useChannelCreation = ({
       setFolderOptions(prepareFolderOptions(folders));
     }
   }, [getFoldersAPIResponse, organizeFolders, prepareFolderOptions]);
+
+  useEffect(() => {
+    if (createFolderAPIResponse.isSuccess) {
+      getFoldersAPI({
+        sellerWorkspaceId: workspaceId,
+        principalWorkspaceId: workspaceId,
+        workspaceId,
+        inviteId,
+      });
+    }
+  }, [createFolderAPIResponse, getFoldersAPI, inviteId, workspaceId]);
 
   return {
     handleFolderChange,
