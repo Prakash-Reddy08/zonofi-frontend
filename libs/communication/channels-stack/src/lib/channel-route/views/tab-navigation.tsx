@@ -13,7 +13,12 @@ export type IChannelDetails = {
   description: string;
   emojiId: string;
 };
-export const TabNavigation = () => {
+interface TabNavigationProps {
+  onCloseActionDrawer: () => void;
+}
+export const TabNavigation: React.FC<TabNavigationProps> = ({
+  onCloseActionDrawer,
+}) => {
   const {
     channelDetails,
     setChannelDetails,
@@ -25,7 +30,7 @@ export const TabNavigation = () => {
     setSelectedCustomerIds,
     selectedMemberIds,
     setSelectedMemberIds,
-  } = useTabNavigation();
+  } = useTabNavigation({ onCloseActionDrawer });
 
   return (
     <>
@@ -36,8 +41,9 @@ export const TabNavigation = () => {
               channelDetails={channelDetails}
               setChannelDetails={setChannelDetails}
             />
-          ) : tab === 1 ? (
+          ) : tab === 1 && channelDetails.id ? (
             <Members
+              channelId={channelDetails.id}
               selectedCustomerIds={selectedCustomerIds}
               setSelectedCustomerIds={setSelectedCustomerIds}
               selectedMemberIds={selectedMemberIds}

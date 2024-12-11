@@ -9,7 +9,11 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { IChannelDetails } from '../views/tab-navigation';
 
-export const useTabNavigation = () => {
+export const useTabNavigation = ({
+  onCloseActionDrawer,
+}: {
+  onCloseActionDrawer: () => void;
+}) => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const { inviteId, id: userId } = useAppSelector(getUserData);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
@@ -48,6 +52,7 @@ export const useTabNavigation = () => {
         inviteId: inviteId || '',
         channelName: channelDetails.name,
         emojiId: channelDetails.emojiId,
+        folderId: channelDetails.folder.value,
         sellerWorkspaceId:
           sellerWorkspaceId === '' ? workspaceId : sellerWorkspaceId,
       });
@@ -69,7 +74,6 @@ export const useTabNavigation = () => {
     }
   };
   useEffect(() => {
-    // changes here
     if (createChannelResponse.isSuccess) {
       setChannelDetails((prev) => ({
         ...prev,
@@ -78,6 +82,12 @@ export const useTabNavigation = () => {
       setTab(1);
     }
   }, [createChannelResponse]);
+
+  useEffect(() => {
+    if (addMembersResponse.isSuccess) {
+      onCloseActionDrawer();
+    }
+  }, [addMembersResponse]);
   return {
     channelDetails,
     setChannelDetails,

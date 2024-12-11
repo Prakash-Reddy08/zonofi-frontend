@@ -37,7 +37,7 @@ export const CreateRoutesChannel: React.FC<ICreateRoutesChannelProps> = ({
             style={{ cursor: 'pointer' }}
           />
         </div>
-        <TabNavigation />
+        <TabNavigation onCloseActionDrawer={onCloseActionDrawer} />
       </div>
     </DrawerWrapper>
   );

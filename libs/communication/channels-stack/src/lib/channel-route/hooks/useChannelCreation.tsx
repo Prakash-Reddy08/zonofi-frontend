@@ -108,7 +108,10 @@ export const useChannelCreation = ({
     });
 
     if ('data' in data) {
-      const folderOption = { label: data.data.name, value: data.data.id };
+      const folderOption = {
+        label: data.data?.name || '',
+        value: data.data?.id || '',
+      };
       setFolderOptions((prev) => {
         return [...prev, { ...folderOption, children: [] }];
       });

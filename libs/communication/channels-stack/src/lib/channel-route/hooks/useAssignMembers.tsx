@@ -9,12 +9,19 @@ import {
   MemberRolesDropdown,
 } from '../views/members/components/member-roles-dropdown';
 import {
+  AddChannelMemberRequest,
   CustomerData,
+  getSelectedPrincipalAccount,
+  getUserData,
   getWorkspaceId,
+  RemoveChannelMemberRequest,
   TeamMember,
+  useAddChannelMemberMutation,
   useAppSelector,
+  useChangeChannelMemberRoleMutation,
   useLazyGetChannelMembersSentInviteQuery,
   useLazyGetCustomerListQuery,
+  useRemoveChannelMemberMutation,
 } from '@zonofi/seller-rtk-store';
 import { SVGS } from '@zonofi/commerce-design-system';
 import { CustomHeaderProps } from '@zonofi/seller-design-system';
@@ -28,6 +35,7 @@ const memberRoles: DropdownOption[] = [
 ];
 
 interface UseAssignMembersProps {
+  channelId: string;
   selectedTab: number;
   selectedCustomerIds: string[];
   setSelectedCustomerIds: React.Dispatch<React.SetStateAction<string[]>>;
@@ -35,6 +43,7 @@ interface UseAssignMembersProps {
   setSelectedMemberIds: React.Dispatch<React.SetStateAction<string[]>>;
 }
 export const useAssignMembers = ({
+  channelId,
   selectedTab,
   selectedCustomerIds,
   setSelectedCustomerIds,
@@ -42,17 +51,28 @@ export const useAssignMembers = ({
   setSelectedMemberIds,
 }: UseAssignMembersProps) => {
   const workspaceId = useAppSelector(getWorkspaceId);
+  const user = useAppSelector(getUserData);
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+  const [addedMemberIds, setAddedMemberIds] = useState<string[]>([]);
+
   const [isCustomPagination, setIsCustomPagination] = React.useState(false);
   const [pageNo, setPageNo] = useState(1);
   const [filteredCustomersList, setFilteredCustomersList] = React.useState<
     CustomerData[]
   >([]);
+  const [teamMemberIdToRole, setTeamMemberIdToRole] = useState<
+    Record<string, TeamMember['role']>
+  >({});
   const [pageSize, setPageSize] = React.useState(20);
 
   const [getCustomersListAPI, getCustomersListAPIResponse] =
     useLazyGetCustomerListQuery();
   const [getTeamMembersAPI, getTeamMembersAPIResponse] =
     useLazyGetChannelMembersSentInviteQuery();
+  const [addChannelMember] = useAddChannelMemberMutation();
+  const [removeChannelMember] = useRemoveChannelMemberMutation();
+  const [changeChannelMemberRole] = useChangeChannelMemberRoleMutation();
+
   const columnConfig = useMemo(() => {
     return selectedTab === 0 ? customersConfig : membersConfig;
   }, [selectedTab]);
@@ -74,7 +94,7 @@ export const useAssignMembers = ({
   );
   const checkboxSetter = useMemo(
     () => (selectedTab === 0 ? setSelectedCustomerIds : setSelectedMemberIds),
-    [selectedTab]
+    [selectedTab, setSelectedCustomerIds, setSelectedMemberIds]
   );
   const checkboxData = useMemo(() => {
     return {
@@ -84,19 +104,26 @@ export const useAssignMembers = ({
         ? SVGS.Checked
         : SVGS.Neutral,
       handleCheckboxClick: () => {
-        // if (
-        //   checkboxVariable.length ===
-        //   dataForCheckbox.filter((d) => !d.isAdded).length
-        // ) {
-        //   checkboxSetter([]);
-        // } else {
-        //   checkboxSetter(
-        //     dataForCheckbox.filter((d) => typeof !d.isAdded).map((d) => d.id)
-        //   );
-        // }
+        if (
+          checkboxVariable.length ===
+          dataForCheckbox.filter((d) => !addedMemberIds.includes(d.id)).length
+        ) {
+          checkboxSetter([]);
+        } else {
+          checkboxSetter(
+            dataForCheckbox
+              .filter((d) => !addedMemberIds.includes(d.id))
+              .map((d) => d.id)
+          );
+        }
       },
     };
-  }, [checkboxVariable.length, dataForCheckbox]);
+  }, [
+    addedMemberIds,
+    checkboxSetter,
+    checkboxVariable.length,
+    dataForCheckbox,
+  ]);
 
   const isLoading = useMemo(
     () =>
@@ -152,7 +179,68 @@ export const useAssignMembers = ({
     () => {},
     checkboxData
   );
-
+  const handleToggleAddMember = useCallback(
+    (id: string, add: boolean, type: 'customer' | 'member') => {
+      if (add) {
+        const payload: AddChannelMemberRequest = {
+          channelId: channelId || '',
+          workspaceId: workspaceId,
+          userId: user.id,
+          customerIds: [],
+          showToast: true,
+          members: [],
+          inviteId: user.inviteId,
+          sellerWorkspaceId:
+            selectedPrincipal?.principalWorkspaceId || workspaceId,
+        };
+        if (type === 'customer') {
+          addChannelMember({
+            ...payload,
+            customerIds: [id],
+          });
+        } else {
+          addChannelMember({
+            ...payload,
+            members: [{ id, role: 'member' }],
+          });
+        }
+        setAddedMemberIds((prev) => [...prev, id]);
+      } else {
+        const removePayload: RemoveChannelMemberRequest = {
+          channelId: channelId || '',
+          workspaceId: workspaceId,
+          userId: user.id,
+          customerIds: [],
+          memberIds: [],
+          showToast: true,
+          inviteId: user.inviteId,
+          sellerWorkspaceId:
+            selectedPrincipal?.principalWorkspaceId || workspaceId,
+        };
+        if (type === 'customer') {
+          removeChannelMember({
+            ...removePayload,
+            customerIds: [id],
+          });
+        } else {
+          removeChannelMember({
+            ...removePayload,
+            memberIds: [id],
+          });
+        }
+        setAddedMemberIds((prev) => prev.filter((i) => i !== id));
+      }
+    },
+    [
+      addChannelMember,
+      removeChannelMember,
+      selectedPrincipal?.principalWorkspaceId,
+      user.id,
+      user.inviteId,
+      workspaceId,
+      channelId,
+    ]
+  );
   const getCustomerRowCellDataMap = useCallback(
     (data: CustomerData[]) => {
       return data?.map((customer) => {
@@ -160,6 +248,7 @@ export const useAssignMembers = ({
         const location = Object.values(
           JSON.parse(customer.shippingAddress || '{}') || []
         ).join(' ');
+        const isAlreadyAdded = addedMemberIds.includes(customer.id);
         return {
           customerName: {
             companyName: customer.companyName,
@@ -172,7 +261,7 @@ export const useAssignMembers = ({
             checkbox: (
               <TouchableOpacity
                 onPress={() => {
-                  //   if (customer.isAdded) return;
+                  if (isAlreadyAdded) return;
                   if (isChecked) {
                     setSelectedCustomerIds((prev) =>
                       prev.filter((id) => id !== customer.id)
@@ -181,7 +270,7 @@ export const useAssignMembers = ({
                     setSelectedCustomerIds((prev) => [...prev, customer.id]);
                   }
                 }}
-                disabled={false}
+                disabled={isAlreadyAdded}
                 style={{
                   paddingRight: 20,
                   paddingLeft: 5,
@@ -203,20 +292,58 @@ export const useAssignMembers = ({
           location,
           action: (
             <MemberActionButton
-              isAdded={false}
+              isAdded={isAlreadyAdded}
               disable={isChecked}
-              onToggle={() => {}}
+              onToggle={(add) =>
+                handleToggleAddMember(customer.id, add, 'customer')
+              }
             />
           ),
         };
       });
     },
-    [selectedCustomerIds, setSelectedCustomerIds]
+    [
+      addedMemberIds,
+      handleToggleAddMember,
+      selectedCustomerIds,
+      setSelectedCustomerIds,
+    ]
+  );
+  const handleChangeMemberRole = useCallback(
+    (roleSlug: TeamMember['role'], memberId: string) => {
+      const addPayload: AddChannelMemberRequest = {
+        channelId,
+        workspaceId: workspaceId,
+        userId: user.id,
+        customerIds: [],
+        members: [],
+        showToast: false,
+        inviteId: user.inviteId,
+        sellerWorkspaceId:
+          selectedPrincipal?.principalWorkspaceId || workspaceId,
+      };
+
+      changeChannelMemberRole({
+        ...addPayload,
+        members: [{ id: memberId, role: roleSlug as string }],
+      });
+      setTeamMemberIdToRole((prev) => ({ ...prev, [memberId]: roleSlug }));
+    },
+    [
+      changeChannelMemberRole,
+      channelId,
+      selectedPrincipal?.principalWorkspaceId,
+      user.id,
+      user.inviteId,
+      workspaceId,
+    ]
   );
   const getMemberRowCellDataMap = useCallback(
     (data: TeamMember[]) => {
       return data.map((member) => {
         const isChecked = selectedMemberIds.includes(member.id);
+        const isAlreadyAdded = addedMemberIds.includes(member.id);
+        const role = teamMemberIdToRole[member.id];
         return {
           name: {
             companyName: member.name,
@@ -229,7 +356,7 @@ export const useAssignMembers = ({
             checkbox: (
               <TouchableOpacity
                 onPress={() => {
-                  //   if (member.isAdded) return;
+                  if (isAlreadyAdded || role !== null) return;
                   if (isChecked) {
                     setSelectedMemberIds((prev) =>
                       prev.filter((id) => id !== member.id)
@@ -238,7 +365,7 @@ export const useAssignMembers = ({
                     setSelectedMemberIds((prev) => [...prev, member.id]);
                   }
                 }}
-                disabled={false}
+                disabled={isAlreadyAdded || role !== null}
                 style={{
                   paddingRight: 20,
                   paddingLeft: 5,
@@ -261,24 +388,37 @@ export const useAssignMembers = ({
           role: (
             <MemberRolesDropdown
               options={memberRoles}
-              onChange={() => {}}
+              onChange={(option) => {
+                handleChangeMemberRole(option.value, member.id);
+              }}
               selectedOption={{
-                label: member?.role || null,
-                value: member.role || null,
+                label: role || null,
+                value: role || null,
               }}
             />
           ),
           action: (
             <MemberActionButton
-              isAdded={false}
-              onToggle={() => {}}
+              isAdded={
+                isAlreadyAdded || teamMemberIdToRole[member.id] !== undefined
+              }
+              onToggle={(add) => {
+                handleToggleAddMember(member.id, add, 'member');
+              }}
               disable={isChecked}
             />
           ),
         };
       });
     },
-    [selectedMemberIds, setSelectedMemberIds]
+    [
+      addedMemberIds,
+      handleChangeMemberRole,
+      handleToggleAddMember,
+      selectedMemberIds,
+      setSelectedMemberIds,
+      teamMemberIdToRole,
+    ]
   );
 
   const columnsData =
@@ -287,6 +427,17 @@ export const useAssignMembers = ({
           getCustomersListAPIResponse.data?.customers || []
         )
       : getMemberRowCellDataMap(getTeamMembersAPIResponse.data || []);
+
+  useEffect(() => {
+    if (getTeamMembersAPIResponse.data) {
+      setTeamMemberIdToRole(
+        getTeamMembersAPIResponse.data?.reduce((acc, curr) => {
+          acc[curr.id] = curr.role;
+          return acc;
+        }, {} as Record<string, TeamMember['role']>)
+      );
+    }
+  }, [getTeamMembersAPIResponse]);
   useEffect(() => {
     if (selectedTab === 0) {
       getCustomersListAPI({

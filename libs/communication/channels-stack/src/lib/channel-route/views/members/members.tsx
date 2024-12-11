@@ -5,12 +5,14 @@ import './members.scss';
 import { useAssignMembers } from '../../hooks/useAssignMembers';
 
 interface MembersProps {
+  channelId: string;
   selectedCustomerIds: string[];
   setSelectedCustomerIds: React.Dispatch<React.SetStateAction<string[]>>;
   selectedMemberIds: string[];
   setSelectedMemberIds: React.Dispatch<React.SetStateAction<string[]>>;
 }
 export const Members: React.FC<MembersProps> = ({
+  channelId,
   selectedCustomerIds,
   setSelectedCustomerIds,
   selectedMemberIds,
@@ -19,6 +21,7 @@ export const Members: React.FC<MembersProps> = ({
   const [selectedTab, setSelectedTab] = React.useState(0);
   const tabs = ['Customers', 'Your Team Members'];
   const { columns, columnsData, pagination, isLoading } = useAssignMembers({
+    channelId,
     selectedTab,
     selectedCustomerIds,
     setSelectedCustomerIds,
