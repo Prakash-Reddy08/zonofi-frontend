@@ -227,7 +227,7 @@ export const ProductsScreen: React.FC = () => {
       const { productWithImage, ...rest } = tempColumnConfig;
       return rest;
     }
-  }, [showImage]);
+  }, [showImage, tempColumnConfig]);
 
   const isLoading = useMemo(() => {
     return (
