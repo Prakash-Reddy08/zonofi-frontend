@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import { SVGS } from '../../../assets';
 import { Text } from '../../../common';
 import { colors, globalStyles } from '../../../styles';
-import { formatToIndianCurrency } from '../../../helpers';
+import { formatToIndianCurrency, getMetricValue } from '../../../helpers';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../../constants';
 import LinearGradient from 'react-native-linear-gradient';
 import { ReturnOnInvestmentsDetails } from '@zonofi/seller-rtk-store';
@@ -23,13 +23,13 @@ export const CampaignReturnOnInvest: React.FC<CampaignReturnOnInvestProps> = ({
   const ReturnOrInvestData = [
     {
       icon: <SVGS.ZoapsCoin />,
-      value: ROIData?.campaignBudget ?? 0,
+      value: getMetricValue(ROIData?.campaignBudget),
       label: Strings.CAMPAIGN_BUDGET,
     },
     {
-      value: `${Strings.RUPEE_SIGN}${
-        formatToIndianCurrency(ROIData?.totalReturn) ?? 0
-      }`,
+      value: `${Strings.RUPEE_SIGN}${formatToIndianCurrency(
+        getMetricValue(ROIData?.totalReturn)
+      )}`,
       label: Strings.TOTAL_RETURN,
     },
   ];
@@ -41,7 +41,7 @@ export const CampaignReturnOnInvest: React.FC<CampaignReturnOnInvestProps> = ({
         globalStyles.pH16,
         globalStyles.borderRd12,
         globalStyles.mT12,
-        { backgroundColor: colors['lightTheme'].white },
+        { backgroundColor: colors['lightTheme'].white, elevation: 2 },
       ]}
     >
       <Text

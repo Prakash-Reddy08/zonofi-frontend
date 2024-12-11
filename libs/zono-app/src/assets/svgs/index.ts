@@ -314,8 +314,10 @@ import Engaged from './engaged.svg';
 import Impression from './impression.svg';
 import SmallTick from './small-tick.svg';
 import ZoapsCoin from './zops-coin.svg';
+import Promotion from './promotion.svg';
 
 export const SVGS = {
+  Promotion: Promotion,
   SelectedNeon: SelectedNeon,
   VerifiedGreen: VerifiedGreen,
   SquareSelected: SquareSelected,

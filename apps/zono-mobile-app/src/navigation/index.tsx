@@ -51,6 +51,7 @@ import {
 import NewRelic from 'newrelic-react-native-agent';
 import { getConfigValue } from '@zonofi/common';
 import { isNull } from 'lodash';
+import { CampaignStack } from './campaign-stack';
 
 const RootStack = createNativeStackNavigator<RootStackParamList>();
 
@@ -103,6 +104,10 @@ export const AppNavigator = () => {
       <RootStack.Screen
         name={ZONOAPPROUTES.BUYER_TO_SELLER_STACK}
         component={BuyerToSellerStack}
+      />
+      <RootStack.Screen
+        name={ZONOAPPROUTES.CAMPAIGN_STACK}
+        component={CampaignStack}
       />
     </RootStack.Group>
   );

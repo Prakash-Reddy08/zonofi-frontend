@@ -1,8 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-  store,
   dispatch,
-  getToken,
   showToast,
   CampaignType,
   ErrorVariants,
@@ -12,12 +10,12 @@ import {
   getCurrentChannel,
   removeSelectedIds,
   updateSelectedIds,
+  updatedBuyerSelectedIds,
   useUpdateCampaignMutation,
   updateCampaignsProductData,
   usePublishCampaignMutation,
   getSelectedPrincipalAccount,
   useLazyGetCampaignDetailsV2Query,
-  updatedBuyerSelectedIds,
 } from '@zonofi/seller-rtk-store';
 import { isEmpty, lowerCase } from 'lodash';
 import { MediaFile } from '../../types';
@@ -36,9 +34,13 @@ const imagePickerConfig = {
 
 interface useCreateCampaignProps {
   campaignId: string;
+  isEdit?: boolean;
 }
 
-export const useCreateCampaign = ({ campaignId }: useCreateCampaignProps) => {
+export const useCreateCampaign = ({
+  campaignId,
+  isEdit = false,
+}: useCreateCampaignProps) => {
   const navigation = useNavigation();
 
   // Redux Selectors
@@ -99,7 +101,7 @@ export const useCreateCampaign = ({ campaignId }: useCreateCampaignProps) => {
 
   // Fetch Campaign Details
   useEffect(() => {
-    if (!campaignId) return;
+    if (!isEdit || !campaignId) return;
     setEditCampaignLoader(true);
     getCampaignDetails({
       workspaceId,
@@ -138,7 +140,7 @@ export const useCreateCampaign = ({ campaignId }: useCreateCampaignProps) => {
       })
       .catch(() => showErrorToast())
       .finally(() => setEditCampaignLoader(false));
-  }, [campaignId]);
+  }, [campaignId, isEdit]);
 
   // Clean up selected data on unmount
   useEffect(() => {
@@ -285,21 +287,21 @@ export const useCreateCampaign = ({ campaignId }: useCreateCampaignProps) => {
   ]);
 
   return {
-    channel,
-    handleGoBack,
     inputs,
+    channel,
     setInputs,
-    onUploadImagePress,
     mediafile,
+    handleGoBack,
     onRemoveFile,
-    editCampaignLoader,
+    onSendCampaign,
     campaignTypeData,
+    onUpdateCampaign,
+    onUploadImagePress,
+    editCampaignLoader,
     onCampaignTypePress,
     onCreateNewCampaign,
-    onUpdateCampaign,
-    onSendCampaign,
-    allSendCampaignApiLoading,
-    updateCampaignResponse,
     showLockedCustomerMsg,
+    updateCampaignResponse,
+    allSendCampaignApiLoading,
   };
 };
