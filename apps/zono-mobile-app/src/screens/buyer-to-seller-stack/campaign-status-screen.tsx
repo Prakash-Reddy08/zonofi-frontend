@@ -10,6 +10,7 @@ import {
   GradientButton,
   CustomerItemView,
   BuyerToSellerStackNavProps,
+  mapStatusValue,
 } from '@zonofi/zono-app';
 import {
   getWorkspaceId,
@@ -52,22 +53,24 @@ export const CampaignStatusScreen: React.FC<
       }
 
       const campaignCustomerData = customers.map((customer) => {
-        let status = '';
-        if (customer?.metric) {
-          status = customer?.metric?.MESSAGE_SENT ? 'send' : 'failed';
-        } else {
-          status = 'sending';
-        }
+        const {
+          inviteId,
+          customerCode,
+          firmName,
+          firstName,
+          phoneNumber,
+          metric,
+        } = customer;
 
         return {
-          id: customer?.inviteId,
-          phone: customer?.phoneNumber || '',
+          id: inviteId,
+          phone: phoneNumber || '',
           customerDetails: {
-            name: customer?.firstName || '',
-            telephone: customer?.phoneNumber || '',
-            companyName: customer?.firmName || '',
-            status,
-            customerCode: customer?.customerCode || '',
+            name: firstName || '',
+            telephone: phoneNumber || '',
+            companyName: firmName || '',
+            status: mapStatusValue(metric),
+            customerCode: customerCode || '',
           },
         };
       });

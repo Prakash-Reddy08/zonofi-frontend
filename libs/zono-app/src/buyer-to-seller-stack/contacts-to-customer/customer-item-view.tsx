@@ -9,6 +9,8 @@ import { Avatar, Divider, Text } from '../../common';
 import { LOTTIE, SVGS } from '../../assets';
 import { Strings } from '../../constants';
 import LottieView from 'lottie-react-native';
+import LinearGradient from 'react-native-linear-gradient';
+import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 
 interface CustomerItemView {
   item: AllContactsData;
@@ -21,7 +23,14 @@ interface CustomerItemView {
   containerStyle?: ViewStyle;
 }
 
-type StatusType = 'send' | 'failed' | 'sending';
+type StatusType =
+  | 'Sent'
+  | 'Failed'
+  | 'Sending'
+  | 'Impression'
+  | 'Engaged'
+  | 'Ordered';
+
 export const CustomerItemView: React.FC<CustomerItemView> = ({
   item,
   index,
@@ -32,6 +41,8 @@ export const CustomerItemView: React.FC<CustomerItemView> = ({
   showStatus = false,
   containerStyle,
 }) => {
+  const ShimmerView = createShimmerPlaceholder(LinearGradient);
+
   const allSelectedCustomerIds = useAppSelector(getBuyerSelectedIds) ?? [];
   const isSelected = allSelectedCustomerIds?.includes(item?.id);
   const { customerDetails } = item || {};
@@ -45,12 +56,12 @@ export const CustomerItemView: React.FC<CustomerItemView> = ({
       viewStyle?: object;
     }
   > = {
-    send: {
+    Sent: {
       text: Strings.SENT,
       textStyle: { color: colors['lightTheme'].dimGray },
       icon: <SVGS.SelectedNeon />,
     },
-    failed: {
+    Failed: {
       text: Strings.FAILED,
       textStyle: { color: colors['lightTheme'].dimGray, ...globalStyles.mR8 },
       icon: (
@@ -62,7 +73,22 @@ export const CustomerItemView: React.FC<CustomerItemView> = ({
       ),
       viewStyle: { ...globalStyles.mR4 },
     },
-    sending: {
+    Impression: {
+      text: Strings.IMPRESSION,
+      textStyle: { color: colors['lightTheme'].dimGray, ...globalStyles.mR8 },
+      icon: <SVGS.SelectedNeon />,
+    },
+    Engaged: {
+      text: Strings.ENGAGED,
+      textStyle: { color: colors['lightTheme'].dimGray, ...globalStyles.mR8 },
+      icon: <SVGS.SelectedNeon />,
+    },
+    Ordered: {
+      text: Strings.ORDERED,
+      textStyle: { color: colors['lightTheme'].dimGray, ...globalStyles.mR8 },
+      icon: <SVGS.SelectedNeon />,
+    },
+    Sending: {
       text: Strings.SENDING,
       textStyle: { color: colors['lightTheme'].dimGray },
       icon: (
@@ -79,7 +105,7 @@ export const CustomerItemView: React.FC<CustomerItemView> = ({
   const messageSentStatus = (status: string) => {
     const statusComponent =
       messageStatusComponents[status as StatusType] ||
-      messageStatusComponents.sending;
+      messageStatusComponents.Sending;
 
     return (
       <View style={[globalStyles.flexRowAlCenter, statusComponent.viewStyle]}>
