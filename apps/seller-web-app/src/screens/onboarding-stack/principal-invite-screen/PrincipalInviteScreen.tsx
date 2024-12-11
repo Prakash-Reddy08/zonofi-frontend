@@ -54,11 +54,13 @@ export const PrincipalInviteScreen: React.FC = () => {
       companyName: customerDetails?.customerDetails?.companyName,
       spaceName: customerDetails?.customerDetails?.companyName,
       companyEmail: customerDetails?.customerDetails?.email ?? '',
-      gstin: customerDetails?.customerDetails?.gstin,
       isoCountryCode: 'IN',
       defaultCurrencyCode: 'INR',
       timeZone: 'Asia/Kolkata',
       address: completeAddress,
+      ...(customerDetails?.customerDetails?.gstin
+        ? { gstin: customerDetails?.customerDetails?.gstin }
+        : {}),
     })
       .unwrap()
       .then((res) => {
