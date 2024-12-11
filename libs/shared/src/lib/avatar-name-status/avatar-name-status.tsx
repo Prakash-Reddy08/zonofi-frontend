@@ -21,6 +21,8 @@ export interface AvatarNameStatusProps {
   rootStyle?: React.CSSProperties;
   customStatus?: string;
   showStatus?: boolean;
+  showCheckbox?: boolean;
+  checkbox?: JSX.Element;
 }
 
 export const AvatarNameStatus: React.FC<AvatarNameStatusProps> = ({
@@ -36,6 +38,8 @@ export const AvatarNameStatus: React.FC<AvatarNameStatusProps> = ({
   rootStyle,
   customStatus,
   showStatus = true,
+  showCheckbox = false,
+  checkbox,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -127,6 +131,7 @@ export const AvatarNameStatus: React.FC<AvatarNameStatusProps> = ({
             }
       }
     >
+      {showCheckbox && checkbox}
       {companyName && _.isString(companyName) ? (
         <>
           <span style={{ textDecoration: 'none', marginRight: 12 }}>

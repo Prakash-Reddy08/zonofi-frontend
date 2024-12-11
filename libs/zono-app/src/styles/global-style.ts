@@ -392,6 +392,7 @@ export const globalStyles = StyleSheet.create({
     marginRight: 30,
   },
   m2: { margin: 2 },
+  m3: { margin: 3 },
   m4: { margin: 4 },
   mV12: {
     marginVertical: 12,
@@ -1310,6 +1311,9 @@ export const globalStyles = StyleSheet.create({
   posLeft16: {
     left: 16,
   },
+  posLeft60: {
+    left: 60,
+  },
   posLeft200: {
     left: 200,
   },
@@ -1348,6 +1352,9 @@ export const globalStyles = StyleSheet.create({
   },
   posRight20: {
     right: 20,
+  },
+  posRight60: {
+    right: 60,
   },
   posRightMin20: {
     right: -20,

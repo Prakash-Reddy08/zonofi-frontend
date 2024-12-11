@@ -9,11 +9,9 @@ import { useNavigate } from 'react-router-dom';
 import React, { useContext, useEffect } from 'react';
 import { HomeCard } from '../../HomeCard/HomeCard';
 import {
-  RecentInvoicesReportResponse,
   getUserData,
   useGetLoggedInUserType,
   useInvoiceReportMutation,
-  useLazyRecentInvoiceReportQuery,
 } from '@zonofi/seller-rtk-store';
 import '../LatestActivityReport.scss';
 
@@ -147,7 +145,7 @@ export const RecentInvoicesReport: React.FC<RecentInvoicesReport> = ({
     },
     customer: {
       name: 'Customer',
-      isComponent:true
+      isComponent: true,
     },
     status: {
       name: 'Status',

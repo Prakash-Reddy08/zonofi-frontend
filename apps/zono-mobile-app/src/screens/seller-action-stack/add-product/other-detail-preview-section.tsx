@@ -121,7 +121,7 @@ export const OtherDetailPreviewSection: React.FC<Props> = ({
                     {item.key === 'division'
                       ? selectedDivision?.name ||
                         selectedDivision?.division?.name ||
-                        '-'
+                        'N/A'
                       : product?.[
                           item.key as keyof Omit<IAddProduct, 'category'>
                         ] || '-'}

@@ -292,6 +292,10 @@ export interface CampaignDetails {
   productVariants: Product[];
   campaignFunnel: CampaignFunnelDetails;
   returnOnInvestments: ReturnOnInvestmentsDetails;
+  adId: string;
+  postId: string;
+  startDate: string;
+  endDate: string;
 }
 
 export interface CampaignFunnelDetails {

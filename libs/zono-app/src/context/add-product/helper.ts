@@ -29,19 +29,22 @@ const getFilePathWithExt = (filePath: string, mimeType: string) => {
 /*
    Function to validate the product required fields payload
    */
-const getValidateProductPayload = (payload: IAddProduct) => {
+const getValidateProductPayload = (
+  payload: IAddProduct,
+  excludeValidation?: (keyof IAddProduct)[]
+) => {
   console.log('product validation => ', payload);
   const errors = [];
-  if (!payload.title) {
+  if (!payload.title && !excludeValidation?.includes('title')) {
     errors.push(`Product title is required`);
   }
-  if (!payload.sku) {
+  if (!payload.sku && !excludeValidation?.includes('sku')) {
     errors.push(`Sku code is required`);
   }
-  if (!payload.price) {
+  if (!payload.price && !excludeValidation?.includes('price')) {
     errors.push(`Selling price is required`);
   }
-  if (!payload.category.length) {
+  if (!payload.category.length && !excludeValidation?.includes('category')) {
     errors.push(`Category  is required`);
   }
   return errors;

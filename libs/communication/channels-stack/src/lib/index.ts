@@ -8,3 +8,5 @@ export * from './move-folder-modal/move-folder-modal';
 export * from './channel-invite-accept-modal/channel-invite-accept-modal';
 export * from './avatar/avatar';
 export * from './sync-wapp-groups/sync-wapp-groups';
+export * from './channel-route/create-routes-channel';
+export * from './assign-tem-member-role/assign-team-member-role';

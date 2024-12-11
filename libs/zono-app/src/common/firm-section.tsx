@@ -184,7 +184,7 @@ export const FirmSection: React.FC<FirmSectionProps> = ({
                       }}
                       onValidate={(isValid) => {
                         if (isValid === errors?.[option.field]) {
-                          onValidateError(isValid, option.field);
+                          onValidateError?.(isValid, option.field);
                         }
                       }}
                       maxLength={option.maxLength || undefined}

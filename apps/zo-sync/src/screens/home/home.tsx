@@ -8,44 +8,54 @@ import { Products } from '../products/products';
 import { Customers } from '../customers/customers';
 import { Synchistory } from '../sync-history/sync-history';
 import {
+  getSelectedErpType,
   getWorkspaceId,
   useAppSelector,
   useListErpUploadsMutation,
 } from '@zonofi/sync-store';
 
-import { Vouchers } from "../vouchers/vouchers"
-export const Home = () => {
+import { Vouchers } from "../vouchers/vouchers";
+import { SettingInstructions } from '../setting-instructions/setting-instructions';
+
+export const Home: React.FC = () => {
   const [currScreen, setCurrScreen] = useState<string>('settings');
-  const [isCustomSetup, setIsCustomSetup] = useState<boolean>(false);
+  const erpSystemCode = useAppSelector(getSelectedErpType); // Get the ERP system code
   const location = useLocation();
   const navigate = useNavigate();
 
   const workspaceId = useAppSelector(getWorkspaceId);
-  const [listHistory, listHistoryResponse] = useListErpUploadsMutation();
-  useEffect(() => {
-    listHistory({
-      workspaceId: workspaceId,
-      params: {
-        pageNo: 1,
-        pageSize: 20,
-      },
-    });
-  }, []);
 
   useEffect(() => {
     const params = new URLSearchParams(location.search);
-    const screen = params.get('screen') || 'settings';
-
-    setCurrScreen(screen);
-    setIsCustomSetup(screen === 'customSetup' || screen === 'tallySyncSetup');
+    const erpSystemCode = params.get('screen') || 'settings';
+    setCurrScreen(erpSystemCode);
   }, [location]);
 
-  const handleScreenChange = (screen: string) => {
-    setCurrScreen(screen);
-    navigate(`/home?screen=${screen}`);
+  const handleScreenChange = (erpSystemCode: string) => {
+    setCurrScreen(erpSystemCode);
+    navigate(`/home?screen=${erpSystemCode}`);
   };
 
   const renderScreen = () => {
+    if (erpSystemCode === 'CUSTOM') {
+      // Add these screens for 'CUSTOM' ERP system as well
+      switch (currScreen) {
+        case 'companies':
+          return <Companies />;
+        case 'syncHistory':
+          return <Synchistory />;
+        case 'products':
+          return <Products />;
+        case 'customers':
+          return <Customers />;
+        case 'vouchers':
+          return <Vouchers />;
+        default:
+          return <SettingInstructions />;
+      }
+    }
+
+    // If ERP system is not 'CUSTOM', return default screens
     switch (currScreen) {
       case 'companies':
         return <Companies />;
@@ -61,8 +71,6 @@ export const Home = () => {
         return <Settings />;
     }
   };
-
-  console.log('workspaceId: ', workspaceId);
 
   return (
     <div className="home_mainSection">

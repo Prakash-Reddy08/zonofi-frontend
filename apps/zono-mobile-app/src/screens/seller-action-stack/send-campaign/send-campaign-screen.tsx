@@ -35,8 +35,12 @@ export const SendCampaignListScreen: React.FC<
   };
 
   const onCampaignItemPress = (item: CampaignItem) => {
-    navigation.navigate(ZONOAPPROUTES.CAMPAIGN_DETAILS_SCREEN, {
-      id: item?.id,
+    //@ts-ignore
+    navigation.navigate(ZONOAPPROUTES.CAMPAIGN_STACK, {
+      screen: ZONOAPPROUTES.CAMPAIGN_DETAILS_SCREEN,
+      params: {
+        id: item?.id,
+      },
     });
   };
 
@@ -82,6 +86,7 @@ export const SendCampaignListScreen: React.FC<
       <SendCampaignList
         onCreateCampaign={onCreateNewCampaign}
         onCampaignItemPress={onCampaignItemPress}
+        showCreateCampaign
       />
     </View>
   );

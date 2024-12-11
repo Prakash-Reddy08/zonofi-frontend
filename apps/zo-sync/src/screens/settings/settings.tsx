@@ -1,16 +1,56 @@
-import React, { useState } from "react";
-import "./settings.scss";
+import React, { useEffect, useState } from 'react';
+import {
+  dispatch,
+  getSettingsPreference,
+  updatePreferences,
+  useAppSelector,
+} from '@zonofi/sync-store';
+import './settings.scss';
+import { useLocation } from 'react-router-dom';
 
-export const Settings = () => {
-  const [syncFrequency, setSyncFrequency] = useState<string>("Every 15 Minutes");
-  const [syncType, setSyncType] = useState<string>("Automatic Sync");
-  const [isSaved, setIsSaved] = useState(false);
-
+export const Settings: React.FC = () => {
+  const location = useLocation();
+  const getSettingsConfig = useAppSelector(getSettingsPreference);
+  const [config, setConfig] = useState({
+    ipAddress: '',
+    port: '',
+    syncType: 'Manual Sync',
+    frequency: 1,
+  });
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    setIsSaved(true);
+    dispatch(
+      updatePreferences({
+        ipAddress: config?.ipAddress,
+        port: config?.port,
+        folderPath: undefined,
+        syncType: config?.syncType,
+        frequency: config?.frequency,
+        scheduler: {
+          type: undefined,
+          frequenncy: undefined,
+        },
+      })
+    );
   };
+
+  const onChangeVal = (name, value) => {
+    const temp = { ...config };
+    temp[name] = value;
+    setConfig({ ...temp });
+  };
+
+  useEffect(() => {
+    setConfig({
+      ipAddress: getSettingsConfig?.ipAddress,
+      port: getSettingsConfig?.port,
+      syncType: getSettingsConfig?.syncType,
+      frequency: getSettingsConfig?.frequency,
+    });
+  }, [location?.pathname]);
+
+  console.log();
 
   return (
     <div className="settings">
@@ -24,9 +64,9 @@ export const Settings = () => {
           <input
             type="text"
             id="ipAddress"
-            placeholder="Ex: http://localhost"
-          // value={ipAddress}
-          // onChange={(e) => setIpAddress(e.target.value)}
+            placeholder="Ex: localhost"
+            value={config?.ipAddress}
+            onChange={(e) => onChangeVal('ipAddress', e.target.value)}
           />
         </div>
 
@@ -36,66 +76,71 @@ export const Settings = () => {
             type="text"
             id="port"
             placeholder="9000"
-          // value={port}
-          // onChange={(e) => setPort(e.target.value)}
+            value={config?.port}
+            onChange={(e) => onChangeVal('port', e.target.value)}
           />
         </div>
+
         <div className="form-group">
           <label>Sync Type:</label>
           <div className="radio-group">
-            <label className={`custom-radio ${syncType === "Automatic Sync" ? "select" : ""}`}>
+            <label
+              className={`custom-radio ${
+                config?.syncType === 'Automatic Sync' ? 'select' : ''
+              }`}
+            >
               <input
                 type="radio"
                 name="syncType"
                 value="Automatic Sync"
-                checked={syncType === "Automatic Sync"}
-                onChange={(e) => setSyncType(e.target.value)}
+                checked={config?.syncType === 'Automatic Sync'}
+                onChange={(e) => onChangeVal('syncType', e.target.value)}
               />
               <span className="radio-icon"></span>
               Automatic Sync
             </label>
-            <label className={`custom-radio ${syncType === "Manual Sync" ? "select" : ""}`}>
+            <label
+              className={`custom-radio ${
+                config?.syncType === 'Manual Sync' ? 'select' : ''
+              }`}
+            >
               <input
                 type="radio"
                 name="syncType"
                 value="Manual Sync"
-                checked={syncType === "Manual Sync"}
-                onChange={(e) => setSyncType(e.target.value)}
+                checked={config?.syncType === 'Manual Sync'}
+                onChange={(e) => onChangeVal('syncType', e.target.value)}
               />
               <span className="radio-icon"></span>
               Manual Sync
             </label>
           </div>
         </div>
+
         <div className="form-group arrow">
           <label htmlFor="syncFrequency">Sync Frequency:</label>
           <select
             id="syncFrequency"
-            value={syncFrequency}
-            onChange={(e) => setSyncFrequency(e.target.value)}
-            disabled={syncType === "Manual Sync"}
+            value={config?.frequency}
+            onChange={(e) => onChangeVal('frequency', e.target.value)}
+            disabled={config?.syncType === 'Manual Sync'}
           >
-            <option value="Every 15 Minutes">Every 15 Minutes</option>
-            <option value="Every 30 Minutes">Every 30 Minutes</option>
-            <option value="Every 60 Minutes">Every 60 Minutes</option>
+            <option value="1">Every 15 Minutes</option>
+            <option value="2">Every 30 Minutes</option>
+            <option value="3">Every 60 Minutes</option>
           </select>
         </div>
+
         <div className="savebutton">
-          <button
-            type="submit"
-            className={`save-btn ${isSaved ? "disabled" : ""}`}
-            disabled={isSaved}
-          >
+          <button type="submit" className={`save-btn`}>
             Save Changes
           </button>
-          {isSaved && (
+          {/* {isSaved && (
             <button type="button" className="change-saved-btn">
               Changes Saved
             </button>
-          )}
+          )} */}
         </div>
-
-
       </form>
     </div>
   );

@@ -3,7 +3,7 @@ import {
   getBuyerSelectedIds,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { TouchableOpacity, View } from 'react-native';
+import { TouchableOpacity, View, ViewStyle } from 'react-native';
 import { colors, globalStyles } from '../../styles';
 import { Avatar, Divider, Text } from '../../common';
 import { LOTTIE, SVGS } from '../../assets';
@@ -18,6 +18,7 @@ interface CustomerItemView {
   isDisabled?: boolean;
   showSelection?: boolean;
   showStatus?: boolean;
+  containerStyle?: ViewStyle;
 }
 
 type StatusType = 'send' | 'failed' | 'sending';
@@ -29,6 +30,7 @@ export const CustomerItemView: React.FC<CustomerItemView> = ({
   isDisabled = false,
   showSelection = false,
   showStatus = false,
+  containerStyle,
 }) => {
   const allSelectedCustomerIds = useAppSelector(getBuyerSelectedIds) ?? [];
   const isSelected = allSelectedCustomerIds?.includes(item?.id);
@@ -107,6 +109,7 @@ export const CustomerItemView: React.FC<CustomerItemView> = ({
           index === 0 && globalStyles.borderRdTop12,
           index === datalength - 1 && globalStyles.borderRdBottom12,
           { backgroundColor: colors['lightTheme'].white },
+          containerStyle,
         ]}
         onPress={() => onCustomerPress?.(item?.id)}
       >

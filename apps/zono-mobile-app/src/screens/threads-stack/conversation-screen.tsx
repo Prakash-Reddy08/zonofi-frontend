@@ -193,6 +193,12 @@ export const ConversationScreen: React.FC<
         case ChatActionType.COLLECT_PAYMENT:
           ref?.current?.onCollectPayment();
           break;
+        case ChatActionType.VIEW_CAMPAIGN:
+          //@ts-ignore
+          navigation.navigate(ZONOAPPROUTES.CAMPAIGN_STACK, {
+            screen: ZONOAPPROUTES.CAMPAIGN_DETAILS_SCREEN,
+            params: { id: entityId },
+          });
         default:
           break;
       }

@@ -296,19 +296,6 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
                 </Text>
               </TouchableOpacity>
             )}
-            {onCalendarClick && (
-              <TouchableOpacity
-                activeOpacity={0.7}
-                onPress={() => onCalendarClick?.()}
-              >
-                <Icon
-                  name="calendar"
-                  type="antdesign"
-                  size={22}
-                  color={colors['lightTheme'].black}
-                />
-              </TouchableOpacity>
-            )}
             {onFilterClick && (
               <TouchableOpacity
                 activeOpacity={0.7}
@@ -327,6 +314,19 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
                   />
                 )}
                 <SVGS.FilterIconBold />
+              </TouchableOpacity>
+            )}
+            {onCalendarClick && (
+              <TouchableOpacity
+                activeOpacity={0.7}
+                onPress={() => onCalendarClick?.()}
+              >
+                <Icon
+                  name="calendar"
+                  type="antdesign"
+                  size={22}
+                  color={colors['lightTheme'].black}
+                />
               </TouchableOpacity>
             )}
             {onReorderClick && (

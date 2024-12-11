@@ -1,3 +1,5 @@
+import React from 'react';
+import { View, ActivityIndicator } from 'react-native';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { FlashList } from '@shopify/flash-list/src';
 import {
@@ -20,9 +22,6 @@ import {
   useAddProductContext,
 } from '@zonofi/zono-app';
 import { groupBy } from 'lodash';
-import React from 'react';
-import { View } from 'react-native';
-import { ActivityIndicator } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Checkbox } from './check-box';
 
@@ -131,7 +130,7 @@ export const HeadDivisionSelectionModal = React.forwardRef<
                   },
                 ]}
               >
-                {subItem.name}
+                {subItem.name || 'N / A'}
               </Text>
             </View>
           ))}
@@ -156,7 +155,7 @@ export const HeadDivisionSelectionModal = React.forwardRef<
   React.useEffect(() => {
     setSelectedIds([selectedDivisionId]);
   }, [selectedDivisionId]);
-  
+
   return (
     <BottomSheetModalWrapper
       ref={ref}

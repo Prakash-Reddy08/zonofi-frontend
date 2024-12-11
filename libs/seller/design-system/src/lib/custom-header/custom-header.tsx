@@ -12,7 +12,14 @@ import {
   Tooltip,
 } from '@zonofi/shared';
 import { useContext } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Image } from 'react-native';
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  Image,
+  ViewStyle,
+} from 'react-native';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import CustomSearchBar from '../custom-search-bar/custom-search-bar';
 import {
@@ -36,6 +43,7 @@ import AddMembersButton from './add-members-button';
 import './custom-header.css';
 import { ColumnFilter } from '../column-filter/column-filter';
 import { Hoverable } from 'react-native-web-hover';
+import { StyleProp } from 'react-native';
 
 export type HeaderFeatures =
   | 'heading'
@@ -85,6 +93,7 @@ export interface CustomHeaderProps {
     dropDownTabs?: string[];
     tabHeight?: number;
     selectedDropDown?: string;
+    tabStyles?: Record<any, any>;
   };
   filter?: {
     listInputItemOptions?: ListInputItemOptions[];
@@ -127,7 +136,7 @@ export interface CustomHeaderProps {
     custom?: React.ReactNode;
     searchKeyboardHandler?: boolean;
     searchActiveScreen?: string;
-    width?: number;
+    width?: any;
     borderColor?: string;
   };
   middleText?: string;
@@ -320,6 +329,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
       content: tabs ? (
         <SwitchTabs
           tabs={tabs.tabContent}
+          tabStyles={tabs.tabStyles}
           selectedTab={tabs.selectedTab}
           setSelectedTab={tabs.setSelectedTab}
           dropDownTabs={tabs.dropDownTabs ?? []}

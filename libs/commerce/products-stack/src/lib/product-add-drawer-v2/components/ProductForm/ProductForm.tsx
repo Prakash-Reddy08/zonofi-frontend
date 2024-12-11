@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { X, Plus, ChevronRight, Check } from 'lucide-react';
+import { X, Plus, ChevronRight, ChevronDown, Check } from 'lucide-react';
 import { CategorySelector } from './CategorySelector';
 import { TextInput } from './TextInput';
-import { ZoInputText } from '@zonofi/zo-components';
+import { MultiSelect, ZoInputText } from '@zonofi/zo-components';
 import { TextArea } from './TextArea';
 import {
   getPrincipalWorkspaceDetails,
@@ -90,13 +90,21 @@ export const ProductForm: React.FC<ProductFormProps> = ({
     });
   };
 
-  const handleCategoryChange = (categories: string[]) => {
+  // const handleCategoryChange = (categories: string[]) => {
+  //   setFormData({
+  //     ...formData,
+  //     categories,
+  //   });
+  // };
+  const handleCategoryChange = (selectedCategories: any) => {
     setFormData({
       ...formData,
-      categories,
+      categories: selectedCategories,
     });
   };
-
+  const CustomDropdownIcon = () => (
+    <ChevronDown size={22} style={{ color: '#333', marginRight: '2px' }} />
+  );
   const showCFAError = formData.division && formData.cfas?.length === 0;
 
   if (isLoadingProduct) {
@@ -153,7 +161,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
               backgroundColor: 'white',
             }}
           >
-            <h3 style={{ marginBottom: '0.25rem', fontWeight: 600 }}>
+            <h3>
               Basic details
             </h3>
             <p className="section-description">
@@ -258,7 +266,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                 }}
                 required={true} // Marks the field as required
                 endAdornment={
-                  <span style={{ fontSize: '14px', color: '#888' }}>
+                  <span style={{ fontSize: '12px', color: '#8C8C8C' }}>
                     {formData.sku?.length || 0}/12
                   </span>
                 }
@@ -267,13 +275,32 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                 name="sku"
               />
             </div>
-
-            <CategorySelector
+            <div style={{ marginBottom: 20 }}>
+              {/* <CategorySelector
               selectedCategories={formData.categories}
               onChange={handleCategoryChange}
               availableCategories={categories}
               isLoading={listCategoriesAPIResponse.isLoading}
-            />
+            /> */}
+              <MultiSelect
+                title="Choose a Category"
+                options={categories.map((category) => ({
+                  name: category.name,
+                  id: category.id,
+                }))}
+                value={formData.categories}
+                onSelectValue={(selectedCategories) =>
+                  handleCategoryChange(selectedCategories)
+                }
+                limitTag={4}
+                required={false}
+                placeholder="Select categories"
+                customInputStyle={{
+                  height: '40px', // Adjust height as needed
+                  width: '100%',  // Ensure it spans full width
+                }}
+              />
+            </div>
           </div>
         </div>
         <div
@@ -355,8 +382,8 @@ export const ProductForm: React.FC<ProductFormProps> = ({
             {isLoading
               ? 'Adding...'
               : isEdit
-              ? 'Update Product'
-              : 'Add Product'}
+                ? 'Update Product'
+                : 'Add Product'}
           </button>
         </div>
       </form>
