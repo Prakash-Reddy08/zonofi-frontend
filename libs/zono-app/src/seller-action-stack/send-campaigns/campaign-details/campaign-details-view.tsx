@@ -6,12 +6,16 @@ import { GradientButton, Text } from '../../../common';
 import { CampaignInfoCard } from './campiagn-info-card';
 import { CampaignFunnelCard } from './campaign-funnel-card';
 import {
+  CTWADetailData,
   CampaignDetailsDataState,
   CampaignFunnelDataState,
   UploadFile,
 } from '../../../types';
 import { ReturnOnInvestmentsDetails } from '@zonofi/seller-rtk-store';
 import { CampaignReturnOnInvest } from './campaign-return-investment-card';
+import { CampaignMoreDataCard } from './campaign-more-data-card';
+import { getMetricValue } from '../../../helpers';
+import moment from 'moment';
 
 interface CampaignDetailsViewProps {
   campaignId: string;
@@ -22,13 +26,16 @@ interface CampaignDetailsViewProps {
     funnelData: CampaignFunnelDataState | null;
     ROIData: ReturnOnInvestmentsDetails;
     mediafile: UploadFile | null;
+    ctwaData: CTWADetailData | null;
   };
+  isAdmin: boolean;
 }
 
 export const CampaignDetailsView: React.FC<CampaignDetailsViewProps> = ({
   campaignId,
   campaignPublish,
   campaignDetails,
+  isAdmin,
 }) => {
   const {
     channel,
@@ -39,8 +46,47 @@ export const CampaignDetailsView: React.FC<CampaignDetailsViewProps> = ({
     campaignId: String(campaignId),
     isEdit: false,
   });
-
   const { isLockedCustomer } = channel || {};
+  const {
+    customersCount,
+    productsCount,
+    campaignAdID,
+    postId,
+    startDate,
+    endDate,
+  } = campaignDetails.ctwaData || {};
+  const CTWAData = [
+    {
+      id: 0,
+      title: 'Target Customers',
+      value: getMetricValue(Number(customersCount)),
+    },
+    {
+      id: 1,
+      title: 'Products',
+      value: getMetricValue(Number(productsCount)),
+    },
+    {
+      id: 2,
+      title: 'Campaign Ad ID',
+      value: campaignAdID ?? 'N.A.',
+    },
+    {
+      id: 3,
+      title: 'Post ID',
+      value: postId ?? 'N.A.',
+    },
+    {
+      id: 4,
+      title: 'Schedule',
+      value:
+        startDate && endDate
+          ? `${moment(startDate).format('DD MMM YYYY')} to ${moment(
+              endDate
+            ).format('DD MMM YYYY')}`
+          : 'Not Scheduled',
+    },
+  ];
 
   return (
     <>
@@ -52,6 +98,29 @@ export const CampaignDetailsView: React.FC<CampaignDetailsViewProps> = ({
         ]}
         showsVerticalScrollIndicator={false}
       >
+        {isAdmin && (
+          <>
+            <CampaignFunnelCard
+              campaignFunnelData={
+                campaignDetails.funnelData || {
+                  customerCount: 0,
+                  funnelMetrics: [],
+                }
+              }
+              maxNumber={Math.max(
+                ...(campaignDetails.funnelData?.funnelMetrics.map(
+                  (item) => item.number
+                ) || [0])
+              )}
+              isLoading={campaignDetails.isLoading}
+            />
+            <CampaignReturnOnInvest
+              ROIData={campaignDetails.ROIData}
+              isLoading={campaignDetails.isLoading}
+            />
+          </>
+        )}
+
         <Text
           style={[
             globalStyles.ttHovesDemiBold10,
@@ -61,42 +130,13 @@ export const CampaignDetailsView: React.FC<CampaignDetailsViewProps> = ({
             { color: colors['lightTheme'].secondaryBlack },
           ]}
         >
-          {Strings.PUBLISHED_CAMPAIGN}
+          {Strings.PUBLISHED_CAMPAIGN_DETAILS}
         </Text>
+        {isAdmin && <CampaignMoreDataCard campaignMoreData={CTWAData} />}
         <CampaignInfoCard
           isLoading={campaignDetails.isLoading}
           mediafile={campaignDetails.mediafile}
           campaignData={campaignDetails.data}
-        />
-
-        <Text
-          style={[
-            globalStyles.ttHovesDemiBold10,
-            globalStyles.letterSpaceOneAndtwoTenth,
-            globalStyles.mT24,
-            globalStyles.mB12,
-            { color: colors['lightTheme'].secondaryBlack },
-          ]}
-        >
-          {Strings.METRICS}
-        </Text>
-        <CampaignFunnelCard
-          campaignFunnelData={
-            campaignDetails.funnelData || {
-              customerCount: 0,
-              funnelMetrics: [],
-            }
-          }
-          maxNumber={Math.max(
-            ...(campaignDetails.funnelData?.funnelMetrics.map(
-              (item) => item.number
-            ) || [0])
-          )}
-          isLoading={campaignDetails.isLoading}
-        />
-        <CampaignReturnOnInvest
-          ROIData={campaignDetails.ROIData}
-          isLoading={campaignDetails.isLoading}
         />
       </ScrollView>
 

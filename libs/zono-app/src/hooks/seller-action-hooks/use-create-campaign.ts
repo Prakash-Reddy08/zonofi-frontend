@@ -287,21 +287,21 @@ export const useCreateCampaign = ({
   ]);
 
   return {
-    channel,
-    handleGoBack,
     inputs,
+    channel,
     setInputs,
-    onUploadImagePress,
     mediafile,
+    handleGoBack,
     onRemoveFile,
-    editCampaignLoader,
+    onSendCampaign,
     campaignTypeData,
+    onUpdateCampaign,
+    onUploadImagePress,
+    editCampaignLoader,
     onCampaignTypePress,
     onCreateNewCampaign,
-    onUpdateCampaign,
-    onSendCampaign,
-    allSendCampaignApiLoading,
-    updateCampaignResponse,
     showLockedCustomerMsg,
+    updateCampaignResponse,
+    allSendCampaignApiLoading,
   };
 };

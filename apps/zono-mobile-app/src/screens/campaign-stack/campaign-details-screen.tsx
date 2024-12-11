@@ -9,13 +9,14 @@ import {
   globalStyles,
   ACTUAL_WIDTH,
   ZONOAPPROUTES,
+  SelectionTabs,
   CampaignMenuModal,
   CampaignDetailsView,
   CampaignStackNavProps,
   useGetIsUserPermitted,
   CampaignFunnelDataState,
   CampaignDetailsDataState,
-  SelectionTabs,
+  CTWADetailData,
 } from '@zonofi/zono-app';
 import {
   dispatch,
@@ -26,6 +27,7 @@ import {
   ReturnOnInvestmentsDetails,
   getSelectedPrincipalAccount,
   useLazyGetCampaignDetailsQuery,
+  getUserData,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { camelCase, startCase } from 'lodash';
@@ -38,6 +40,7 @@ export const CampaignDetailsScreen: React.FC<
   // Redux Selectors
   const workspaceId = useAppSelector(getWorkspaceId);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+  const userData = useAppSelector(getUserData);
 
   // State Management
   const [campaignDetails, setCampaignDetails] = useState({
@@ -49,15 +52,19 @@ export const CampaignDetailsScreen: React.FC<
     } as ReturnOnInvestmentsDetails,
     mediafile: null as UploadFile | null,
     isLoading: true,
+    ctwaData: null as CTWADetailData | null,
   });
 
+  const { workspaceRoles } = userData || {};
+  const isAdmin = workspaceRoles?.[0] === 'adm';
+  // const isAdmin = false;
   const [menuOptionsOpen, setMenuOptionsOpen] = useState(false);
   const [headerSelectionTab, setHeaderOptions] = useState([
-    { id: 0, title: 'Details', isSelected: true },
+    { id: 0, title: isAdmin ? 'Analytics' : 'Details', isSelected: true },
     { id: 1, title: 'Customers', isSelected: false },
     { id: 2, title: 'Products', isSelected: false },
   ]);
-  const [selectedHeaderOption, setSelectedHeaderOption] = useState('Details');
+  const [selectedHeaderOptionId, setSelectedHeaderOptionId] = useState(0);
 
   // API Query Hook
   const [fetchCampaignById, campaignByIdResponse] =
@@ -99,8 +106,11 @@ export const CampaignDetailsScreen: React.FC<
         productCount,
         campaignFunnel,
         returnOnInvestments,
+        adId,
+        postId,
+        startDate,
+        endDate,
       } = campaignByIdResponse.data.data;
-
       setCampaignDetails({
         data: {
           campaignName,
@@ -141,6 +151,14 @@ export const CampaignDetailsScreen: React.FC<
         ROIData: returnOnInvestments,
         mediafile: source ? { path: String(source), type: 'image/jpg' } : null,
         isLoading: false,
+        ctwaData: {
+          customersCount: customerCount,
+          productsCount: productCount,
+          campaignAdID: adId,
+          postId: postId,
+          startDate: startDate,
+          endDate: endDate,
+        },
       });
     } else if (campaignByIdResponse.isError) {
       dispatch(
@@ -173,8 +191,8 @@ export const CampaignDetailsScreen: React.FC<
     [campaignId, navigation]
   );
 
-  const onHeaderSelectionTabPress = (item: { id: number; title: string }) => {
-    setSelectedHeaderOption(item.title);
+  const onHeaderSelectionTabPress = (item: { id: number }) => {
+    setSelectedHeaderOptionId(item.id);
     const updatedOptions = headerSelectionTab.map((option) =>
       option.id === item.id
         ? { ...option, isSelected: true }
@@ -212,11 +230,12 @@ export const CampaignDetailsScreen: React.FC<
         onSelectedTabPress={onHeaderSelectionTabPress}
       />
 
-      {selectedHeaderOption === 'Details' ? (
+      {selectedHeaderOptionId === 0 ? (
         <CampaignDetailsView
           campaignId={campaignId}
           campaignPublish={campaignPublish}
           campaignDetails={campaignDetails}
+          isAdmin={isAdmin}
         />
       ) : (
         <></>

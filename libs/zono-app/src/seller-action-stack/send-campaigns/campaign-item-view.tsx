@@ -8,6 +8,7 @@ import { Divider, Text } from '../../common';
 import { colors, globalStyles } from '../../styles';
 import { ACTUAL_WIDTH, Strings } from '../../constants';
 import { CampaignItem } from '@zonofi/seller-rtk-store';
+import { getMetricValue } from '../../helpers';
 
 interface CampaignItemProps {
   item: CampaignItem;
@@ -23,9 +24,6 @@ export const CampaignItemView: React.FC<CampaignItemProps> = ({
   showMetrics = false,
   showCustomers = true,
 }) => {
-  const getMetricValue = (value: number) =>
-    value > 9 ? value : `0${value ?? 0}`;
-
   const metricsData = showMetrics
     ? [
         { title: Strings.SENT, value: getMetricValue(item?.metric?.sent) },

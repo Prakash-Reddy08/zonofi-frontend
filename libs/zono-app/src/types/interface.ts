@@ -338,3 +338,12 @@ export interface CampaignDetailsDataState {
   customerCount: number;
   productCount: number;
 }
+
+export interface CTWADetailData {
+  campaignAdID: string | null;
+  postId: string | null;
+  startDate: string;
+  endDate: string;
+  customersCount?: number;
+  productsCount?: number;
+}
