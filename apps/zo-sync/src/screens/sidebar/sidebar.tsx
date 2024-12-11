@@ -4,9 +4,6 @@ import './sidebar.scss';
 import { ZO_SVGS } from '../../assets/svg';
 import { getSelectedErpType, getUserData, useAppSelector } from '@zonofi/sync-store';
 
-// interface SidebarProps {
-//   setCurrScreen: React.Dispatch<React.SetStateAction<string>>;
-// }
 interface SidebarProps {
   setCurrScreen: (screen: string) => void;
 }
@@ -23,11 +20,22 @@ export const Sidebar: React.FC<SidebarProps> = ({ setCurrScreen }) => {
     navigate(route);
   };
 
-  // const isActive = (route: string) => location.pathname.includes(route);
   const isActive = (route: string) => {
     const searchParams = new URLSearchParams(location.search);
     return searchParams.get('screen') === route.split('=').pop();
   };
+
+  const getInitials = (firstName: string, lastName: string) => {
+    if (firstName) {
+      return firstName.slice(0, 2).toUpperCase();
+    }
+    else 
+    {
+      return lastName.slice(0, 2).toUpperCase();
+    }
+  };
+
+  
   return (
     <div className="sidebar_section">
       <div className="sidebar_topsection">
@@ -47,7 +55,13 @@ export const Sidebar: React.FC<SidebarProps> = ({ setCurrScreen }) => {
           </ul>
         </div>
         <div className="sidebar_userDetails">
-          <div className="icon">{}</div>
+          <div className="icon">
+            <div className="avatar">
+              {userData?.firstName || userData?.lastName
+                ? getInitials(userData?.firstName, userData?.lastName)
+                : 'U'}
+            </div>
+          </div>
           <h3 className="name">{userData.firstName || userData.lastName}</h3>
           <p className="email">{userData.email}</p>
           <p className="mobile">{userData.mobile.replace(/^0/, '+')}</p>

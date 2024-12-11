@@ -146,7 +146,7 @@ export const CampaignCustomers: React.FC<CampaignCustomersProps> = ({
           searchActiveScreen: 'campaignCustomers',
           handleKeyEnter: handleKeyEnter,
           onCancelSearch: onCancelSearch,
-          width: 278,
+          width: 'auto',
           borderColor: '#32A7E8',
           placeholderText: 'Search by firm, contact name',
         }}
