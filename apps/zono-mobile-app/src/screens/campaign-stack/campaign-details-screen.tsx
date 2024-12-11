@@ -10,13 +10,14 @@ import {
   ACTUAL_WIDTH,
   ZONOAPPROUTES,
   SelectionTabs,
+  CTWADetailData,
   CampaignMenuModal,
   CampaignDetailsView,
   CampaignStackNavProps,
   useGetIsUserPermitted,
   CampaignFunnelDataState,
   CampaignDetailsDataState,
-  CTWADetailData,
+  CampaignCustomerView,
 } from '@zonofi/zono-app';
 import {
   dispatch,
@@ -88,7 +89,7 @@ export const CampaignDetailsScreen: React.FC<
 
   // Fetch Campaign Details
   useEffect(() => {
-    if (campaignId) {
+    if (campaignId && selectedHeaderOptionId === 0) {
       fetchCampaignById({
         workspaceId,
         sellerWorkspaceId:
@@ -96,7 +97,7 @@ export const CampaignDetailsScreen: React.FC<
         campaignId,
       });
     }
-  }, [campaignId]);
+  }, [campaignId, selectedHeaderOptionId]);
 
   // Handle API Response
   useEffect(() => {
@@ -247,6 +248,11 @@ export const CampaignDetailsScreen: React.FC<
           campaignPublish={campaignPublish}
           campaignDetails={campaignDetails}
           isAdmin={isAdmin}
+        />
+      ) : selectedHeaderOptionId === 1 ? (
+        <CampaignCustomerView
+          campaignId={campaignId}
+          selectedHeaderOptionId={selectedHeaderOptionId}
         />
       ) : (
         <></>
