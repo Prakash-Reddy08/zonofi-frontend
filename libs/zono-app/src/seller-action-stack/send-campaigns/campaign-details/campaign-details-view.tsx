@@ -165,7 +165,12 @@ export const CampaignDetailsView: React.FC<CampaignDetailsViewProps> = ({
         >
           {Strings.PUBLISHED_CAMPAIGN_DETAILS}
         </Text>
-        {isAdmin && <CampaignMoreDataCard campaignMoreData={CTWAData} />}
+        {isAdmin && (
+          <CampaignMoreDataCard
+            campaignMoreData={CTWAData}
+            isLoading={campaignDetails.isLoading}
+          />
+        )}
         <CampaignInfoCard
           isLoading={campaignDetails.isLoading}
           mediafile={campaignDetails.mediafile}
@@ -187,6 +192,7 @@ export const CampaignDetailsView: React.FC<CampaignDetailsViewProps> = ({
             <CampaignMoreDataCard
               campaignMoreData={CTWAData}
               rowContainerStyle={globalStyles.mB8}
+              isLoading={campaignDetails.isLoading}
             />
 
             <Text
@@ -234,6 +240,7 @@ export const CampaignDetailsView: React.FC<CampaignDetailsViewProps> = ({
             </Text>
             <CampaignMoreDataCard
               campaignMoreData={schedulePeriod}
+              isLoading={campaignDetails.isLoading}
               isRowFormat={false}
             />
           </>

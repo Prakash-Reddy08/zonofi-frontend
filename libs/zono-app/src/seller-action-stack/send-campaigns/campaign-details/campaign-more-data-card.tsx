@@ -1,7 +1,10 @@
 import React from 'react';
 import { View, ViewStyle } from 'react-native';
-import { colors, globalStyles } from '../../../styles';
 import { Text } from '../../../common';
+import { colors, globalStyles } from '../../../styles';
+import LinearGradient from 'react-native-linear-gradient';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../../../constants';
+import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 
 interface CampaignMoreDataInterface {
   id: number;
@@ -13,13 +16,17 @@ interface CampaignMoreDataCardInterface {
   campaignMoreData: CampaignMoreDataInterface[];
   rowContainerStyle?: ViewStyle;
   isRowFormat?: boolean;
+  isLoading: boolean;
 }
 
 export const CampaignMoreDataCard: React.FC<CampaignMoreDataCardInterface> = ({
   campaignMoreData,
   rowContainerStyle,
   isRowFormat = true,
+  isLoading,
 }) => {
+  const ShimmerView = createShimmerPlaceholder(LinearGradient);
+
   const renderRow = (data: CampaignMoreDataInterface[]) => (
     <View
       style={[
@@ -38,14 +45,21 @@ export const CampaignMoreDataCard: React.FC<CampaignMoreDataCardInterface> = ({
           >
             {title}
           </Text>
-          <Text
-            style={[
-              globalStyles.ttHovesMedium16,
-              { color: colors['lightTheme'].secondaryTextBlack },
-            ]}
+          <ShimmerView
+            visible={!isLoading}
+            height={ACTUAL_HEIGHT * 0.022}
+            width={ACTUAL_WIDTH * 0.3}
+            style={[globalStyles.borderRd4, globalStyles.mT2]}
           >
-            {value}
-          </Text>
+            <Text
+              style={[
+                globalStyles.ttHovesMedium16,
+                { color: colors['lightTheme'].secondaryTextBlack },
+              ]}
+            >
+              {value}
+            </Text>
+          </ShimmerView>
         </View>
       ))}
     </View>
@@ -63,14 +77,21 @@ export const CampaignMoreDataCard: React.FC<CampaignMoreDataCardInterface> = ({
           >
             {title}
           </Text>
-          <Text
-            style={[
-              globalStyles.ttHovesMedium16,
-              { color: colors['lightTheme'].secondaryTextBlack },
-            ]}
+          <ShimmerView
+            visible={!isLoading}
+            height={ACTUAL_HEIGHT * 0.022}
+            width={ACTUAL_WIDTH * 0.45}
+            style={[globalStyles.borderRd4, globalStyles.mT2]}
           >
-            {value}
-          </Text>
+            <Text
+              style={[
+                globalStyles.ttHovesMedium16,
+                { color: colors['lightTheme'].secondaryTextBlack },
+              ]}
+            >
+              {value}
+            </Text>
+          </ShimmerView>
         </View>
       ))}
     </View>
