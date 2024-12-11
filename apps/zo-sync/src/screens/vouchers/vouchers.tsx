@@ -59,10 +59,12 @@ export const Vouchers: React.FC = () => {
                 <span className="pipeline">|</span>
               </li>
               <li>
-                <span className="onlineicon">
-                  <img src={ZO_SVGS.Vector} alt="Online Icon" />
-                </span>
-                Online
+                <a>
+                  <span className="onlineicon">
+                    <img src={ZO_SVGS.Vector} alt="Online Icon" />
+                  </span>
+                  Online
+                </a>
               </li>
             </ul>
           </div>
@@ -76,10 +78,12 @@ export const Vouchers: React.FC = () => {
           <div className="tallyconnect_online">
             <ul>
               <li>
-                <span className="onlineicon">
-                  <img src={ZO_SVGS.Vector} alt="Online Icon" />
-                </span>
-                Online
+                <a>
+                  <span className="onlineicon">
+                    <img src={ZO_SVGS.Vector} alt="Online Icon" />
+                  </span>
+                  Online
+                  </a>
               </li>
             </ul>
           </div>

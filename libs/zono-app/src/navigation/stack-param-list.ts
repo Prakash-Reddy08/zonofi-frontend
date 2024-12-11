@@ -702,9 +702,7 @@ export type BuyerToSellerStackParamList = {
     data: ValidateGstInResponse;
   };
   ContactsToCustomerScreen: undefined;
-  SelectProductScreen: {
-    doReload?: boolean;
-  };
+  SelectProductScreen: undefined;
   UploadProductScreen: undefined;
   CampaignStatusScreen: {
     id: string;

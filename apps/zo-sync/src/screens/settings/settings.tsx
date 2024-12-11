@@ -80,6 +80,7 @@ export const Settings: React.FC = () => {
             onChange={(e) => onChangeVal('port', e.target.value)}
           />
         </div>
+
         <div className="form-group">
           <label>Sync Type:</label>
           <div className="radio-group">
@@ -115,6 +116,7 @@ export const Settings: React.FC = () => {
             </label>
           </div>
         </div>
+
         <div className="form-group arrow">
           <label htmlFor="syncFrequency">Sync Frequency:</label>
           <select
@@ -128,6 +130,7 @@ export const Settings: React.FC = () => {
             <option value="3">Every 60 Minutes</option>
           </select>
         </div>
+
         <div className="savebutton">
           <button type="submit" className={`save-btn`}>
             Save Changes

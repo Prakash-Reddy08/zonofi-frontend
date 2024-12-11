@@ -29,6 +29,7 @@ import {
   useAppSelector,
   useBulkUploadMutation,
   ProductVariantStateData,
+  updateNeedToReloadApi,
 } from '@zonofi/seller-rtk-store';
 import { isEmpty, isNull } from 'lodash';
 import ReactNativeBlobUtil from 'react-native-blob-util';
@@ -121,8 +122,10 @@ export const UploadProductScreen: React.FC<
 
   useEffect(() => {
     if (bulkProductsResponse.isSuccess && bulkProductsResponse.data) {
-      navigation.navigate(ZONOAPPROUTES.SELECT_PRODUCT_SCREEN, {
-        doReload: true,
+      dispatch(updateNeedToReloadApi(true));
+      //@ts-ignore
+      navigation.navigate(ZONOAPPROUTES.BUYER_TO_SELLER_STACK, {
+        screen: ZONOAPPROUTES.SELECT_PRODUCT_SCREEN,
       });
     }
     if (bulkProductsResponse.isError) {
