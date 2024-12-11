@@ -2,7 +2,13 @@ import React from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import './sidebar.scss';
 import { ZO_SVGS } from '../../assets/svg';
-import { getSelectedErpType, getUserData, useAppSelector } from '@zonofi/sync-store';
+import {
+  dispatch,
+  getSelectedErpType,
+  getUserData,
+  logOut,
+  useAppSelector,
+} from '@zonofi/sync-store';
 
 interface SidebarProps {
   setCurrScreen: (screen: string) => void;
@@ -13,7 +19,6 @@ export const Sidebar: React.FC<SidebarProps> = ({ setCurrScreen }) => {
   const userData = useAppSelector(getUserData);
   const location = useLocation();
   const erpSystemCode = useAppSelector(getSelectedErpType);
-
 
   const handleNavigation = (screen: string, route: string) => {
     setCurrScreen(screen);
@@ -28,14 +33,15 @@ export const Sidebar: React.FC<SidebarProps> = ({ setCurrScreen }) => {
   const getInitials = (firstName: string, lastName: string) => {
     if (firstName) {
       return firstName.slice(0, 2).toUpperCase();
-    }
-    else 
-    {
+    } else {
       return lastName.slice(0, 2).toUpperCase();
     }
   };
 
-  
+  const onLogout = () => {
+    dispatch(logOut());
+  };
+
   return (
     <div className="sidebar_section">
       <div className="sidebar_topsection">
@@ -179,7 +185,9 @@ export const Sidebar: React.FC<SidebarProps> = ({ setCurrScreen }) => {
               </a>
             </li>
             <li className="logout">
-              <a href="/">Logout</a>
+              <a href="/" onClick={onLogout}>
+                Logout
+              </a>
             </li>
           </ul>
         </div>

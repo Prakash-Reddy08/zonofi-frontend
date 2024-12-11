@@ -47,9 +47,9 @@ export default class App {
     // Some APIs can only be used after this event occurs.
     if (rendererAppName) {
       App.initMainWindow();
-      // if (!App.application.isPackaged) {
+      if (!App.application.isPackaged) {
         App.mainWindow.webContents.openDevTools();
-      // }
+      }
       App.loadMainWindow();
     }
   }
