@@ -263,8 +263,8 @@ export const useAssignMembers = ({
             isHyperLink: false,
             onClick: () => {},
             checkbox: (
-              <TouchableOpacity
-                onPress={() => {
+              <div
+                onClick={() => {
                   if (isAlreadyAdded) return;
                   if (isChecked) {
                     setSelectedCustomerIds((prev) =>
@@ -274,7 +274,6 @@ export const useAssignMembers = ({
                     setSelectedCustomerIds((prev) => [...prev, customer.id]);
                   }
                 }}
-                disabled={isAlreadyAdded}
                 style={{
                   paddingRight: 20,
                   paddingLeft: 5,
@@ -290,7 +289,7 @@ export const useAssignMembers = ({
                   height={15}
                   width={15}
                 />
-              </TouchableOpacity>
+              </div>
             ),
           },
           location,
@@ -358,9 +357,9 @@ export const useAssignMembers = ({
             isHyperLink: false,
             onClick: () => {},
             checkbox: (
-              <TouchableOpacity
-                onPress={() => {
-                  if (isAlreadyAdded || role !== null) return;
+              <div
+                onClick={() => {
+                  if (isAlreadyAdded || role) return;
                   if (isChecked) {
                     setSelectedMemberIds((prev) =>
                       prev.filter((id) => id !== member.id)
@@ -369,7 +368,6 @@ export const useAssignMembers = ({
                     setSelectedMemberIds((prev) => [...prev, member.id]);
                   }
                 }}
-                disabled={isAlreadyAdded || role !== null}
                 style={{
                   paddingRight: 20,
                   paddingLeft: 5,
@@ -385,7 +383,7 @@ export const useAssignMembers = ({
                   height={15}
                   width={15}
                 />
-              </TouchableOpacity>
+              </div>
             ),
           },
           status: member.isActive ? 'Active' : 'Inactive',
