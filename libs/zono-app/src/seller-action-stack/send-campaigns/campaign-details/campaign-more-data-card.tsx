@@ -1,5 +1,5 @@
 import React from 'react';
-import { View } from 'react-native';
+import { View, ViewStyle } from 'react-native';
 import { colors, globalStyles } from '../../../styles';
 import { Text } from '../../../common';
 
@@ -11,13 +11,21 @@ interface CampaignMoreDataInterface {
 
 interface CampaignMoreDataCardInterface {
   campaignMoreData: CampaignMoreDataInterface[];
+  rowContainerStyle?: ViewStyle;
 }
 
 export const CampaignMoreDataCard: React.FC<CampaignMoreDataCardInterface> = ({
   campaignMoreData,
+  rowContainerStyle,
 }) => {
   const renderRow = (data: CampaignMoreDataInterface[]) => (
-    <View style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.mB16]}>
+    <View
+      style={[
+        globalStyles.flexRowAlCenterJcSpaceBetn,
+        globalStyles.mB16,
+        rowContainerStyle,
+      ]}
+    >
       {data.map(({ title, value }) => (
         <View style={[globalStyles.flex1]}>
           <Text
