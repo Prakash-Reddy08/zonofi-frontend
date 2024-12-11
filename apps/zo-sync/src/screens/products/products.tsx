@@ -7,6 +7,7 @@ import {
   getSelectedErpType,
   getUserData,
   getWorkspaceId,
+  ListProductUploadStatus,
   useAppSelector,
   useLazyGetUploadBatchUploadQuery,
   useListErpUploadsMutation,
@@ -16,11 +17,10 @@ interface Product {
   sku: string;
   name: string;
   company: string;
-  status: string;
+  status: ListProductUploadStatus;
 }
 
 export const Products = () => {
-  const [syncFrequency, setSyncFrequency] = useState<string>("Todays Sync");
   const [listErpHistoryAPI, listErpHistoryAPIResponse] = useListErpUploadsMutation();
   const [getUploadBatchDetails, ResUploadBatchDetails] = useLazyGetUploadBatchUploadQuery();
   const [loading, setLoading] = useState<boolean>(false);
@@ -35,6 +35,69 @@ export const Products = () => {
     const savedProducts = sessionStorage.getItem('products');
     return savedProducts ? JSON.parse(savedProducts) : [];
   });
+
+  const getStatusTag = (status: ListProductUploadStatus) => {
+    switch (status) {
+      case ListProductUploadStatus.MAPPING_FOUND:
+        return (
+          <span
+          style={{
+            padding: '4px 7px',
+            backgroundColor: '#4F9E521A',
+            borderRadius: 4,
+            color: '#4F9E52',
+            fontSize: 10,
+          }}
+          >
+            MAPPING_FOUND
+          </span>
+        );
+      case ListProductUploadStatus.MAPPING_NOT_FOUND:
+        return (
+          <span
+          style={{
+            padding: '4px 7px',
+            backgroundColor: '#5100C61A',
+            borderRadius: 4,
+            color: '#5100C6',
+            fontSize: 10,
+          }}
+          >
+            MAPPING_NOT_FOUND
+          </span>
+        );
+        case ListProductUploadStatus.EXISTING:
+        return (
+          <span
+          style={{
+            padding: '4px 7px',
+            backgroundColor: '#5100C61A',
+            borderRadius: 4,
+            color: '#5100C6',
+            fontSize: 10,
+          }}
+          >
+            EXISTING
+          </span>
+        );
+        case ListProductUploadStatus.MAPPED_PARTIALLY:
+        return (
+          <span
+          style={{
+            padding: '4px 7px',
+            backgroundColor: '#5100C61A',
+            borderRadius: 4,
+            color: '#5100C6',
+            fontSize: 10,
+          }}
+          >
+            MAPPED_PARTIALLY
+          </span>
+        );
+      default:
+        return <>-</>;
+    }
+  };
 
   const ListProductCall = () => {
     listErpHistoryAPI({
@@ -85,7 +148,7 @@ export const Products = () => {
         const mappedProducts: Product[] = response.data.records.map((item: any) => ({
           sku: item?.mapping_suggested?.[0]?.sku || 'N/A',
           name: item?.name || 'N/A',
-          company: item?.CompanyName || item?.companyCode,
+          // company: item?.CompanyName || item?.companyCode,
           status: item?.mapping_status || 'N/A',
         }));
         setProducts(mappedProducts);
@@ -215,11 +278,7 @@ export const Products = () => {
                     <td>{company}</td>
                     <td style={{ fontWeight: 600 }}>{product.name}</td>
                     <td>{product.sku}</td>
-                    <td>
-                      <div className={`status ${product.status.toLowerCase()}`}>
-                        {product.status}
-                      </div>
-                    </td>
+                    <td>{getStatusTag(product.status)}</td>
                   </tr>
                 ))}
               </tbody>
