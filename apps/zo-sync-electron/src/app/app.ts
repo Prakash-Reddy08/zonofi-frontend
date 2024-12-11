@@ -1,4 +1,4 @@
-import { BrowserWindow, shell, screen, ipcMain, Menu } from 'electron';
+import { BrowserWindow, shell, screen, ipcMain, Menu, dialog } from 'electron';
 import { rendererAppName, rendererAppPort } from './constants';
 import { environment } from '../environments/environment';
 import { join } from 'path';
@@ -263,6 +263,19 @@ export default class App {
         console.error('Error fetching vouchers data from Tally:', error);
         return error;
       }
+    });
+
+    // Handler for folder selection
+    ipcMain.handle('selectFolder', async () => {
+      const result = await dialog.showOpenDialog({
+        properties: ['openDirectory'],
+      });
+
+      if (result.canceled) {
+        return { success: false, folderPath: null };
+      }
+
+      return { success: true, folderPath: result.filePaths[0] };
     });
   }
 }

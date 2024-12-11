@@ -25,7 +25,7 @@
   }
   form {
     width: 100%;
-    max-width: 498px;
+    max-width: 650px;
     padding: 0 24px;
 
     .form-group {
@@ -214,5 +214,28 @@
           0;
       }
     }
+
+    .select-folder-btn {
+      margin-left: 10px;
+      background-color: #efefef;
+      color: #000;
+      border: none;
+      padding: 14px;
+      border-radius: 6px;
+      cursor: pointer;
+
+      span {
+        font-weight: 500;
+        white-space: nowrap;
+      }
+    }
+  }
+
+  .sync-now-btn {
+    border: none;
+    margin-left: 18px;
+    padding: 10px;
+    border-radius: 4px;
+    cursor: pointer;
   }
 }

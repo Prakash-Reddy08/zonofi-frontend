@@ -4,7 +4,8 @@ declare global {
       getStockItems: ({ hostname, xmlReqData }) => Promise<any>;
       getCustomers: ({ hostname, xmlReqData }) => Promise<any>;
       getVouchers: ({ hostname, xmlReqData }) => Promise<any>;
-      getCompanies: ({ hostname, xmlReqData}) => Promise<any>;
+      getCompanies: ({ hostname, xmlReqData }) => Promise<any>;
+      selectFolder: () => Promise<any>;
     };
   }
 }

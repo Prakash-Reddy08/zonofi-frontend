@@ -13,23 +13,44 @@ export const Settings: React.FC = () => {
   const location = useLocation();
   const getSettingsConfig = useAppSelector(getSettingsPreference);
   const selectedErpType = useAppSelector(getSelectedErpType);
+  const [status, setStatus] = useState('');
 
   const [config, setConfig] = useState({
     ipAddress: '',
     port: '',
     syncType: 'Manual Sync',
     frequency: 1,
+    folderPath: '',
   });
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+  // const handleSubmit = (e: React.FormEvent) => {
+  //   e.preventDefault();
+  //   dispatch(
+  //     updatePreferences({
+  //       ipAddress: config?.ipAddress,
+  //       port: config?.port,
+  //       folderPath: config?.folderPath,
+  //       syncType: config?.syncType,
+  //       frequency: config?.frequency,
+  //       scheduler: {
+  //         type: undefined,
+  //         frequenncy: undefined,
+  //       },
+  //     })
+  //   );
+  // };
+
+  const onChangeVal = (name, value) => {
+    const temp = { ...config };
+    temp[name] = value;
+    setConfig({ ...temp });
     dispatch(
       updatePreferences({
-        ipAddress: config?.ipAddress,
-        port: config?.port,
-        folderPath: undefined,
-        syncType: config?.syncType,
-        frequency: config?.frequency,
+        ipAddress: temp?.ipAddress,
+        port: temp?.port,
+        folderPath: temp?.folderPath,
+        syncType: temp?.syncType,
+        frequency: temp?.frequency,
         scheduler: {
           type: undefined,
           frequenncy: undefined,
@@ -38,11 +59,27 @@ export const Settings: React.FC = () => {
     );
   };
 
-  const onChangeVal = (name, value) => {
-    const temp = { ...config };
-    temp[name] = value;
-    setConfig({ ...temp });
+  const handleSelectFolder = async () => {
+    //@ts-ignore
+    window.electron
+      .selectFolder()
+      .then((response) => {
+        console.log('Raw API Response:', response);
+        if (response?.success) {
+          onChangeVal('folderPath', response?.folderPath);
+          setStatus('');
+        } else {
+          setStatus('Folder selection was canceled.');
+        }
+      })
+      .catch((error) => {
+        console.error('Error fetching companies:', error);
+      });
   };
+  
+  const syncNow = () => {
+    
+  }
 
   useEffect(() => {
     setConfig({
@@ -50,6 +87,7 @@ export const Settings: React.FC = () => {
       port: getSettingsConfig?.port,
       syncType: getSettingsConfig?.syncType,
       frequency: getSettingsConfig?.frequency,
+      folderPath: getSettingsConfig?.folderPath,
     });
   }, [location?.pathname]);
 
@@ -59,7 +97,7 @@ export const Settings: React.FC = () => {
         <h2>Settings</h2>
         <p>Setup host & port, sync frequency, which kind of vouchers to sync</p>
       </div>
-      <form onSubmit={handleSubmit}>
+      <form>
         {selectedErpType === 'TALLY' ? (
           <>
             <div className="form-group">
@@ -84,7 +122,26 @@ export const Settings: React.FC = () => {
               />
             </div>
           </>
-        ) : null}
+        ) : (
+          <div>
+            <div className="form-group">
+              <label htmlFor="port">Folder Path:</label>
+              <input
+                type="text"
+                id="path"
+                placeholder="Ex: D:/Documents/UserName/Desktop/Tally"
+                value={config?.folderPath}
+                onChange={(e) => onChangeVal('folderPath', e.target.value)}
+              />
+              <button
+                onClick={handleSelectFolder}
+                className="select-folder-btn"
+              >
+                <span>Select Folder</span>
+              </button>
+            </div>
+          </div>
+        )}
 
         <div className="form-group">
           <label>Sync Type:</label>
@@ -120,6 +177,10 @@ export const Settings: React.FC = () => {
               Manual Sync
             </label>
           </div>
+          {selectedErpType === 'CUSTOM' &&
+            config?.syncType === 'Manual Sync' && (
+              <button className="sync-now-btn" onClick={syncNow}>Sync Now</button>
+            )}
         </div>
 
         <div className="form-group arrow">
@@ -137,9 +198,9 @@ export const Settings: React.FC = () => {
         </div>
 
         <div className="savebutton">
-          <button type="submit" className={`save-btn`}>
+          {/* <button type="submit" className={`save-btn`}>
             Save Changes
-          </button>
+          </button> */}
           {/* {isSaved && (
             <button type="button" className="change-saved-btn">
               Changes Saved
