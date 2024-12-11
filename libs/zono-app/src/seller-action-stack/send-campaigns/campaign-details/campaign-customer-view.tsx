@@ -130,6 +130,7 @@ export const CampaignCustomerView: React.FC<CampaignCustomerViewInterface> = ({
           datalength={campaignCustomerData?.length}
           showStatus
           containerStyle={{ elevation: 3 }}
+          isLoading={pageNo === 1 && config.loading}
         />
       )}
       showsVerticalScrollIndicator={false}
