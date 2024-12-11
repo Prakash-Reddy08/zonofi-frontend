@@ -19,7 +19,7 @@ import {
   getToken,
   store,
   updatePOFileLineByEvent,
-  getUserData,
+  getUserId,
   getSelectedPrincipalAccount,
   updatePrincipalWorkspaceDetails,
   getLinkedWorkspaces,
@@ -69,7 +69,7 @@ export const OrdersCart: React.FC = () => {
 
   const miniCartState = useAppSelector(getCartModalState);
   const extendedCartState = useAppSelector(getExtendedCartState);
-  const userId = useAppSelector(getUserData)?.id;
+  const userId = useAppSelector(getUserId);
 
   const [productDetailsModalOpen, setProductDetailsModalOpen] = useState(false);
   const [activeProductDetailsId, setActiveProductDetailsId] = useState(0);
@@ -110,8 +110,8 @@ export const OrdersCart: React.FC = () => {
   };
 
   const customerId = location.pathname?.includes('thread')
-  ? selectedChannel?.customerId
-  : getCustomerId();
+    ? selectedChannel?.customerId
+    : getCustomerId();
 
   const createFetchBody = (customerId: string) => ({
     customerId,

@@ -32,7 +32,6 @@ import {
   getWorkspace,
   getSelectedPrincipal,
   useGetLoggedInUserType,
-  useUpdateCampaignMutation,
   useSendChannelCampaignMutation,
   getUserData,
   store,

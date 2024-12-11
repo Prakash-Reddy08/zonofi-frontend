@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import {
   getCurrentChannel,
-  getUserData,
+  getUserId,
   useAppSelector,
   ChannelTypeEnum,
   store,
@@ -21,7 +21,7 @@ export const useGetCurrentChannelData = () => {
   const channel = useAppSelector(getCurrentChannel);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
 
-  const uuid = getUserData(store.getState()).id;
+  const uuid = getUserId(store.getState());
   const workspaceId = getWorkspaceId(store.getState());
   const {
     id: channelId = '',
