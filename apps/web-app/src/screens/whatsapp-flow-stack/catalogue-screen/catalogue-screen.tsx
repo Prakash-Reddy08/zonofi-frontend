@@ -65,6 +65,7 @@ export const CatalogueScreen: React.FC = () => {
     searchKey,
     setSearchKey,
     showSearchBar,
+    activedependency,
     setShowSearchBar,
   } = useCatalogueScreen();
 
@@ -94,6 +95,8 @@ export const CatalogueScreen: React.FC = () => {
               autoFocus
               onChange={(e) => {
                 setSearchKey(e?.target?.value);
+                activedependency.current=0
+             
               }}
             />
             {searchKey?.length !== 0 && (

@@ -26,6 +26,7 @@ export const useCatalogueScreen = () => {
   const location = useLocation();
   const params = useParams();
   const lastItemRef = useRef<null | HTMLDivElement>(null);
+  const activedependency = useRef(null);
 
   const isCatalogue = location?.pathname?.includes('catalogue');
   const isPriceList = location?.pathname?.includes('pricelist');
@@ -86,6 +87,7 @@ export const useCatalogueScreen = () => {
       ) {
         console.log('reached');
         setPageNo(pageNo + 1);
+        activedependency.current = pageNo + 1;
         setIsPageLoading(true);
       }
     }
@@ -205,6 +207,7 @@ export const useCatalogueScreen = () => {
       }
       return temp;
     });
+
     if (searchKey.length > 0) {
       setSearchKey('');
     }
@@ -504,9 +507,14 @@ export const useCatalogueScreen = () => {
           };
         }
       );
-      setListData((prevState) => {
-        return [...prevState, ...newData];
-      });
+
+      if (activedependency.current > 0) {
+        setListData((prevState) => {
+          return [...prevState, ...newData];
+        });
+      } else {
+        setListData(newData);
+      }
     } else if (getCampaignDetailsResponse?.isError) {
       console.log('error: ', getCampaignDetailsResponse?.error);
       if (getCampaignDetailsResponse?.error) {
@@ -663,7 +671,7 @@ export const useCatalogueScreen = () => {
           ...(isCampaign ? { importSource: 'whatsapp' } : {}),
         },
       });
-      if (searchKey?.length !== 0) {
+      if (searchKey?.length !== 0 && activedependency.current === 0) {
         setListData((prevState) => {
           return [...productsToAdd];
         });
@@ -679,9 +687,9 @@ export const useCatalogueScreen = () => {
         setListData((prevState) => {
           return [...prevState, ...productsToAdd];
         });
-      } else {
+      } else if (activedependency.current > 0) {
         setListData((prevState) => {
-          return [...productsToAdd];
+          return [...prevState, ...productsToAdd];
         });
       }
     } else if (listProductsAPIResponse?.isError) {
@@ -807,19 +815,15 @@ export const useCatalogueScreen = () => {
       }
     };
 
-    if (searchKey.length === 0 && selectedCategories.length === 0) {
-      fetchProducts();
-      return;
-    }
-
-    if (searchKey?.length !== 0) {
+    if (searchKey?.length !== 0 && activedependency.current === 0) {
+      console.log('searchKeyResponse');
       if (selectedCategories.length !== 0) {
         setSelectedCategories([]);
         setPageNo(1);
         fetchProducts();
         return;
       }
-
+      setListData([]);
       setPageNo(1);
       fetchProducts();
       return;
@@ -889,6 +893,7 @@ export const useCatalogueScreen = () => {
     searchKey,
     setSearchKey,
     showSearchBar,
+    activedependency,
     setShowSearchBar,
   };
 };
