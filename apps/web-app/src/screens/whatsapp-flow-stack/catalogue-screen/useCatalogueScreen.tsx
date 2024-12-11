@@ -205,6 +205,9 @@ export const useCatalogueScreen = () => {
       }
       return temp;
     });
+    if (searchKey.length > 0) {
+      setSearchKey('');
+    }
   };
 
   const onSuccess = () => {
@@ -375,19 +378,6 @@ export const useCatalogueScreen = () => {
       });
     }
   }, [campaignId]);
-
-  useEffect(() => {
-    if (isCatalogue) {
-      if (
-        listProductsAPIResponse?.isSuccess &&
-        listProductsAPIResponse?.data?.endRecord >=
-          listProductsAPIResponse?.data?.total
-      ) {
-        return;
-      }
-      getProductsList();
-    }
-  }, [isCatalogue, pageNo, selectedCategories]);
 
   useEffect(() => {
     if (addToCartAPIResponse?.isSuccess) {
@@ -809,27 +799,48 @@ export const useCatalogueScreen = () => {
   }, [editOrderResponse]);
 
   useEffect(() => {
-    if (searchKey?.length !== 0) {
-      setSelectedCategories([]);
-      setPageNo(1);
-    } else {
-      setListData([]);
+    const fetchProducts = () => {
       if (isCatalogue) {
         getProductsList();
       } else if (isCampaign) {
         getCampaignProducts();
       }
-    }
-  }, [searchKey]);
+    };
 
-  useEffect(() => {
-    setPageNo(1);
-    if (isCatalogue) {
-      getProductsList();
-    } else if (isCampaign) {
-      getCampaignProducts();
+    if (searchKey.length === 0 && selectedCategories.length === 0) {
+      fetchProducts();
+      return;
     }
-  }, [selectedCategories]);
+
+    if (searchKey?.length !== 0) {
+      if (selectedCategories.length !== 0) {
+        setSelectedCategories([]);
+        setPageNo(1);
+        fetchProducts();
+        return;
+      }
+
+      setPageNo(1);
+      fetchProducts();
+      return;
+    }
+
+    if (selectedCategories.length !== 0) {
+      setPageNo(1);
+      fetchProducts();
+      return;
+    }
+    if (isCatalogue) {
+      if (
+        listProductsAPIResponse?.isSuccess &&
+        listProductsAPIResponse?.data?.endRecord >=
+          listProductsAPIResponse?.data?.total
+      ) {
+        return;
+      }
+    }
+    fetchProducts();
+  }, [searchKey, selectedCategories, pageNo, isCatalogue, isCampaign]);
 
   useEffect(() => {
     if (isCampaign) {
