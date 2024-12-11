@@ -30,32 +30,30 @@ export const PromotionsListScreen: React.FC<
   };
 
   return (
-    <>
-      <View
-        style={[
-          globalStyles.flex1,
-          {
-            backgroundColor: colors['lightTheme'].homeScreen.backgroundColor,
-            marginBottom: route?.params?.bottomInsets,
-          },
-        ]}
-      >
-        <TopHeader
-          onOpenMenuDrawer={() => {
-            navigation?.dispatch(DrawerActions?.toggleDrawer());
-          }}
-          headerText={Strings.PROMOTIONS}
-          subHeaderText={subHeaderText}
-          onSearchClick={() => {}}
-          onFilterClick={() => {}}
-          onCalendarClick={() => {}}
-        />
-        <SendCampaignList
-          onCampaignItemPress={onCampaignItemPress}
-          showMetrics
-          showCustomers={false}
-        />
-      </View>
-    </>
+    <View
+      style={[
+        globalStyles.flex1,
+        {
+          backgroundColor: colors['lightTheme'].homeScreen.backgroundColor,
+          marginBottom: route?.params?.bottomInsets,
+        },
+      ]}
+    >
+      <TopHeader
+        onOpenMenuDrawer={() => {
+          navigation?.dispatch(DrawerActions?.toggleDrawer());
+        }}
+        headerText={Strings.PROMOTIONS}
+        subHeaderText={subHeaderText}
+        onSearchClick={() => {}}
+        onFilterClick={() => {}}
+        onCalendarClick={() => {}}
+      />
+      <SendCampaignList
+        onCampaignItemPress={onCampaignItemPress}
+        showMetrics
+        showCustomers={false}
+      />
+    </View>
   );
 };

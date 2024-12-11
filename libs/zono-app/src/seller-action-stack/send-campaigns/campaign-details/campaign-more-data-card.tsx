@@ -12,11 +12,13 @@ interface CampaignMoreDataInterface {
 interface CampaignMoreDataCardInterface {
   campaignMoreData: CampaignMoreDataInterface[];
   rowContainerStyle?: ViewStyle;
+  isRowFormat?: boolean;
 }
 
 export const CampaignMoreDataCard: React.FC<CampaignMoreDataCardInterface> = ({
   campaignMoreData,
   rowContainerStyle,
+  isRowFormat = true,
 }) => {
   const renderRow = (data: CampaignMoreDataInterface[]) => (
     <View
@@ -26,8 +28,33 @@ export const CampaignMoreDataCard: React.FC<CampaignMoreDataCardInterface> = ({
         rowContainerStyle,
       ]}
     >
-      {data.map(({ title, value }) => (
-        <View style={[globalStyles.flex1]}>
+      {data.map(({ id, title, value }) => (
+        <View key={id} style={[globalStyles.flex1]}>
+          <Text
+            style={[
+              globalStyles.ttHovesMedium12,
+              { color: colors['lightTheme'].textSecondary },
+            ]}
+          >
+            {title}
+          </Text>
+          <Text
+            style={[
+              globalStyles.ttHovesMedium16,
+              { color: colors['lightTheme'].secondaryTextBlack },
+            ]}
+          >
+            {value}
+          </Text>
+        </View>
+      ))}
+    </View>
+  );
+
+  const renderList = (data: CampaignMoreDataInterface[]) => (
+    <View>
+      {data.map(({ title, value, id }) => (
+        <View key={id} style={[globalStyles.mB16]}>
           <Text
             style={[
               globalStyles.ttHovesMedium12,
@@ -59,31 +86,13 @@ export const CampaignMoreDataCard: React.FC<CampaignMoreDataCardInterface> = ({
         { backgroundColor: colors['lightTheme'].white, elevation: 2 },
       ]}
     >
-      {/* Render Rows Items */}
-      {renderRow(campaignMoreData?.slice(0, 2))}
-      {renderRow(campaignMoreData?.slice(2, 4))}
-
-      {/* Render Remaining Items */}
-      {campaignMoreData?.slice(4).map((item) => (
-        <View key={item.id} style={[globalStyles.mB16]}>
-          <Text
-            style={[
-              globalStyles.ttHovesMedium12,
-              { color: colors['lightTheme'].textSecondary },
-            ]}
-          >
-            {item?.title}
-          </Text>
-          <Text
-            style={[
-              globalStyles.ttHovesMedium16,
-              { color: colors['lightTheme'].secondaryTextBlack },
-            ]}
-          >
-            {item?.value}
-          </Text>
-        </View>
-      ))}
+      {isRowFormat
+        ? [
+            renderRow(campaignMoreData.slice(0, 2)),
+            renderRow(campaignMoreData.slice(2, 4)),
+            renderList(campaignMoreData.slice(4)),
+          ]
+        : renderList(campaignMoreData)}
     </View>
   );
 };

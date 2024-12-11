@@ -21,13 +21,13 @@ import {
 import {
   dispatch,
   showToast,
+  getUserData,
   ErrorVariants,
   useAppSelector,
   getWorkspaceId,
   ReturnOnInvestmentsDetails,
   getSelectedPrincipalAccount,
   useLazyGetCampaignDetailsQuery,
-  getUserData,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { camelCase, startCase } from 'lodash';
@@ -57,7 +57,7 @@ export const CampaignDetailsScreen: React.FC<
 
   const { workspaceRoles } = userData || {};
   const isAdmin = workspaceRoles?.[0] === 'adm';
-  // const isAdmin = false;
+
   const [menuOptionsOpen, setMenuOptionsOpen] = useState(false);
   const [headerSelectionTab, setHeaderOptions] = useState([
     { id: 0, title: isAdmin ? 'Analytics' : 'Details', isSelected: true },
@@ -110,6 +110,7 @@ export const CampaignDetailsScreen: React.FC<
         postId,
         startDate,
         endDate,
+        type,
       } = campaignByIdResponse.data.data;
       setCampaignDetails({
         data: {
@@ -119,6 +120,7 @@ export const CampaignDetailsScreen: React.FC<
           createdDate,
           customerCount,
           productCount,
+          type,
         },
         funnelData: campaignFunnel
           ? {
@@ -155,9 +157,9 @@ export const CampaignDetailsScreen: React.FC<
           customersCount: customerCount,
           productsCount: productCount,
           campaignAdID: adId,
-          postId: postId,
-          startDate: startDate,
-          endDate: endDate,
+          postId,
+          startDate,
+          endDate,
         },
       });
     } else if (campaignByIdResponse.isError) {

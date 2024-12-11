@@ -337,6 +337,7 @@ export interface CampaignDetailsDataState {
   createdDate: string;
   customerCount: number;
   productCount: number;
+  type: string;
 }
 
 export interface CTWADetailData {
