@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import {
   dispatch,
+  getSelectedErpType,
   getSettingsPreference,
   updatePreferences,
   useAppSelector,
@@ -11,6 +12,8 @@ import { useLocation } from 'react-router-dom';
 export const Settings: React.FC = () => {
   const location = useLocation();
   const getSettingsConfig = useAppSelector(getSettingsPreference);
+  const selectedErpType = useAppSelector(getSelectedErpType);
+
   const [config, setConfig] = useState({
     ipAddress: '',
     port: '',
@@ -50,8 +53,6 @@ export const Settings: React.FC = () => {
     });
   }, [location?.pathname]);
 
-  console.log();
-
   return (
     <div className="settings">
       <div className="setting_top_sec">
@@ -59,27 +60,31 @@ export const Settings: React.FC = () => {
         <p>Setup host & port, sync frequency, which kind of vouchers to sync</p>
       </div>
       <form onSubmit={handleSubmit}>
-        <div className="form-group">
-          <label htmlFor="ipAddress">IP Address:</label>
-          <input
-            type="text"
-            id="ipAddress"
-            placeholder="Ex: localhost"
-            value={config?.ipAddress}
-            onChange={(e) => onChangeVal('ipAddress', e.target.value)}
-          />
-        </div>
+        {selectedErpType === 'TALLY' ? (
+          <>
+            <div className="form-group">
+              <label htmlFor="ipAddress">IP Address:</label>
+              <input
+                type="text"
+                id="ipAddress"
+                placeholder="Ex: localhost"
+                value={config?.ipAddress}
+                onChange={(e) => onChangeVal('ipAddress', e.target.value)}
+              />
+            </div>
 
-        <div className="form-group">
-          <label htmlFor="port">Port:</label>
-          <input
-            type="text"
-            id="port"
-            placeholder="9000"
-            value={config?.port}
-            onChange={(e) => onChangeVal('port', e.target.value)}
-          />
-        </div>
+            <div className="form-group">
+              <label htmlFor="port">Port:</label>
+              <input
+                type="text"
+                id="port"
+                placeholder="9000"
+                value={config?.port}
+                onChange={(e) => onChangeVal('port', e.target.value)}
+              />
+            </div>
+          </>
+        ) : null}
 
         <div className="form-group">
           <label>Sync Type:</label>

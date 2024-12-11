@@ -8,12 +8,15 @@ import {
   useSendOTPMutation,
   useVerifyOTPMutation,
   useLazyGetWorkspaceQuery,
+  useAppSelector,
+  getIsAuthenticated,
 } from '@zonofi/sync-store';
 import _ from 'lodash';
 import { InputAdornment, TextField } from '@mui/material';
 
 export const Login: React.FC = () => {
   const navigate = useNavigate();
+  const isAuthenticated = useAppSelector(getIsAuthenticated);
   const [inputValue, setInputValue] = useState<string>('');
   const [error, setError] = useState<string>('');
   const [otpStep, setOtpStep] = useState<boolean>(false);
@@ -128,6 +131,12 @@ export const Login: React.FC = () => {
       navigate('/syncfile');
     }
   }, [verifyOtpResponse]);
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      navigate('/syncfile');
+    }
+  }, [isAuthenticated]);
 
   return (
     <div className="loginpage_sec">
