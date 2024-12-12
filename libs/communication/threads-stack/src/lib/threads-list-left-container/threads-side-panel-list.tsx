@@ -127,7 +127,7 @@ export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
       >
         {rowVirtualizer.getVirtualItems().map((virtualItem) => (
           <div
-            key={dataToDisplay[virtualItem.index].id}
+            key={dataToDisplay[virtualItem.index]?.id}
             className="threads-list-item"
             style={{
               height: `${virtualItem.size}px`,
