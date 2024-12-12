@@ -126,8 +126,13 @@
         background-repeat: no-repeat;
         background-position: 16px;
       }
-      li.vouchers a {
+      li.invoices a {
         background-image: url(../../assets/svg/invoice_sidebar.svg);
+        background-repeat: no-repeat;
+        background-position: 16px;
+      }
+      li.ledgers a {
+        background-image: url(../../assets/svg/Ledger.svg);
         background-repeat: no-repeat;
         background-position: 16px;
       }

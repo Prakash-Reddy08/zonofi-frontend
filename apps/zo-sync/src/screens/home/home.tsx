@@ -7,6 +7,8 @@ import { Settings } from '../settings/settings';
 import { Products } from '../products/products';
 import { Customers } from '../customers/customers';
 import { Synchistory } from '../sync-history/sync-history';
+import { Invoices } from '../invoices/invoices';
+import { Ledger } from '../ledgers/ledger';
 import {
   getSelectedErpType,
   getWorkspaceId,
@@ -65,6 +67,10 @@ export const Home: React.FC = () => {
         return <Customers />;
       case 'vouchers':
         return <Vouchers />;
+      case 'invoices':
+        return <Invoices/>;
+      case 'ledgers':
+        return <Ledger/>;  
       default:
         return <Settings />;
     }

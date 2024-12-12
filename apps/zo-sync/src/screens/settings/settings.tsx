@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import {
   dispatch,
   getSettingsPreference,
-  updateMyCompany,
   updatePreferences,
   useAppSelector,
 } from '@zonofi/sync-store';
@@ -59,34 +58,6 @@ export const Settings: React.FC = () => {
       frequency: getSettingsConfig?.frequency,
     });
   }, [location?.pathname]);
-
-  useEffect(() => {
-    if (config?.ipAddress || config?.port) {
-      const hostname = config?.ipAddress 
-      ? `http://${config.ipAddress}:${config.port}` 
-      : `http://localhost:${config?.port}`;
-      // @ts-ignore
-      window.electron
-        .getCompanies({
-          hostname: hostname,
-          xmlReqData: tallyCompaniesRequestPayload,
-        })
-        .then((response) => {
-          const parser = new DOMParser();
-          const xmlDoc = parser.parseFromString(response, 'application/xml');
-            const company = xmlDoc.querySelector('COMPANY > NAME');
-          if (company) {
-            const companyNameFromXml = company.textContent;
-            // console.log('response',companyNameFromXml);
-            dispatch(updateMyCompany(companyNameFromXml));
-          }
-        })
-        .catch((error) => {
-          console.error('Error fetching companies:', error);
-        });
-    }
-  }, [config]);
-  
 
   return (
     <div className="settings">
