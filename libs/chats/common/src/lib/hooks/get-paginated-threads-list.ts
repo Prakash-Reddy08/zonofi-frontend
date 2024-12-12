@@ -1,0 +1,156 @@
+import {
+  ChannelDetails,
+  dispatch,
+  getUserId,
+  store,
+  updateUnreadMessageCount,
+  upsertChannel,
+  useGetLoggedInUserType,
+} from '@zonofi/seller-rtk-store';
+import { useCallback, useMemo, useRef } from 'react';
+import { ChannelCustomType, ChannelMetaData } from '../types';
+import { formatChannelMetaData } from '../functions';
+import { usePubNub } from 'pubnub-react';
+import Pubnub from 'pubnub';
+
+const BATCH_SIZE = 100;
+type ChannelDataEntry = Record<string, Partial<ChannelDetails>>;
+interface ChannelLastTimeMetadata {
+  type: string;
+  lastTimetoken: string;
+}
+interface ChannelUnreadCountEntry {
+  channels: string[];
+  timetokens: string[];
+  metadata: Record<string, ChannelLastTimeMetadata>;
+}
+interface UnreadMessageCount {
+  type: string;
+  count: number;
+}
+type UnreadMessageCountEntry = Record<string, UnreadMessageCount>;
+
+export const useGetPaginatedThreadsList = (
+  // workspaceIds: string[],
+  type: ChannelCustomType
+) => {
+  const pubnub = usePubNub();
+  const uuid = getUserId(store.getState());
+  const loggedInUserType = useGetLoggedInUserType();
+  const isDistributor = loggedInUserType === 'distributor';
+  const nextPageTokenRef = useRef<string | undefined>(undefined);
+  const hasNextPageRef = useRef<boolean>(true);
+  const channelDataRef = useRef<ChannelDataEntry>({});
+  const unreadCountInputDataRef = useRef<ChannelUnreadCountEntry>({
+    channels: [],
+    timetokens: [],
+    metadata: {},
+  });
+
+  const filter = useMemo(() => {
+    const constantFilter = `channel.custom.title != "" || channel.custom.title == "zo.ai"`;
+    const exceptInbound = `channel.id != "${uuid}_inbound_v1"`;
+    // const filterWorkspaceId = workspaceIds
+    //   .map((wId) => `custom.sid == "${wId}"`)
+    //   .join(' || ');
+    const filterType = `channel.custom.type == "${type}"`;
+    return `(${filterType}) && ${constantFilter} && (${exceptInbound})`;
+  }, [type, uuid]);
+
+  const processChannelData = useCallback(
+    (channel: any, sellerId: string, lastTimetoken: string) => {
+      if (!channel?.id || !channel?.['custom']) return;
+
+      const channelCustom = {
+        ...channel?.['custom'],
+        id: channel.id,
+        sellerWorkspaceId: sellerId,
+        latestMessageTimeToken:
+          channel?.['custom']?.latestMessageTimeToken ||
+          new Date(channel?.updated).getTime().toString() + '0000',
+      } as ChannelMetaData;
+
+      const channelId = channel.id;
+      const channelMetadata = formatChannelMetaData(
+        channelCustom,
+        isDistributor
+      );
+      channelDataRef.current[channelId] = channelMetadata;
+      if (!unreadCountInputDataRef.current.channels.includes(channelId)) {
+        const { type, title } = channelCustom;
+        const metadata: ChannelLastTimeMetadata = {
+          type: title === 'zo.ai' ? 'zo.ai' : type,
+          lastTimetoken,
+        };
+        unreadCountInputDataRef.current.channels.push(channelId);
+        unreadCountInputDataRef.current.timetokens.push(lastTimetoken);
+        unreadCountInputDataRef.current.metadata[channelId] = metadata;
+      }
+    },
+    [isDistributor]
+  );
+
+  const fetchUnreadMessageCount = useCallback(async () => {
+    if (!pubnub) return;
+    const { channels, timetokens, metadata } = unreadCountInputDataRef.current;
+
+    const response = await pubnub.messageCounts({
+      channels,
+      channelTimetokens: timetokens,
+    });
+    const unreadMessages: UnreadMessageCountEntry = {};
+    Object.entries(response.channels).forEach(([ch, cnt]) => {
+      unreadMessages[ch] = {
+        type: metadata[ch]?.type || '',
+        count: cnt,
+      };
+    });
+
+    dispatch(updateUnreadMessageCount(unreadMessages));
+  }, [pubnub]);
+
+  const fetchChannelMetadata = useCallback(async () => {
+    if (!pubnub) return;
+
+    const response: Pubnub.ManageMembershipsResponse<
+      Pubnub.ObjectCustom,
+      Pubnub.ObjectCustom
+    > = await pubnub.objects.getMemberships({
+      uuid,
+      include: {
+        customFields: true,
+        channelFields: true,
+        customChannelFields: true,
+        totalCount: true,
+      },
+      limit: BATCH_SIZE,
+      page: { next: nextPageTokenRef.current },
+      sort: { 'channel.updated': 'desc' },
+      filter,
+    });
+
+    if (response.status !== 200 || !response?.data?.length) {
+      hasNextPageRef.current = false;
+      return;
+    }
+
+    response.data.forEach((item) => {
+      const sellerId = item?.custom?.['sid'] as string;
+      const lastTimeToken =
+        (item?.custom?.['last_message_time_token'] as string) || '0';
+      processChannelData(item.channel, sellerId, lastTimeToken);
+    });
+
+    if (Object.keys(channelDataRef.current).length !== 0) {
+      dispatch(upsertChannel(channelDataRef.current));
+      channelDataRef.current = {};
+    }
+    await fetchUnreadMessageCount();
+
+    if (response.next !== nextPageTokenRef.current) {
+      nextPageTokenRef.current = response.next;
+    }
+  }, [fetchUnreadMessageCount, filter, processChannelData, pubnub, uuid]);
+
+  return { fetchChannelMetadata, hasNextPage: hasNextPageRef.current };
+};

@@ -15,13 +15,22 @@ import {
   getClosedIssueThreads,
 } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
-import { sortThreads, useGetAllChannelsMetaData } from '@zonofi/chats-common';
+import {
+  ChannelCustomType,
+  sortThreads,
+  useGetPaginatedThreadsList,
+} from '@zonofi/chats-common';
 import { isEmpty, isUndefined } from 'lodash';
 import { useVirtualizer } from '@tanstack/react-virtual';
 
 interface ThreadsSidePanelListProps {
   isArchivedShow?: boolean;
 }
+const ThreadTabTypeMap: Partial<Record<ChannelTypeEnum, ChannelCustomType>> = {
+  [ChannelTypeEnum.CUSTOMERTHREAD]: 'customerthread',
+  [ChannelTypeEnum.ISSUETHREAD]: 'issuethread',
+  [ChannelTypeEnum.GROUPTHREAD]: 'groupthread',
+};
 
 export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
   isArchivedShow = false,
@@ -34,12 +43,20 @@ export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
     getSelectedPrincipalAccount
   )?.principalWorkspaceId;
 
-  useGetAllChannelsMetaData([sellerWorkspaceId || workspaceId || '']);
+  const workspaceIds = useMemo(
+    () => (sellerWorkspaceId ? [sellerWorkspaceId] : [workspaceId]),
+    [sellerWorkspaceId, workspaceId]
+  );
+
   const customerThreads = Object.values(useAppSelector(getCustomerThreads));
   const issueThreads = Object.values(useAppSelector(getIssueThreads));
   const groupThreads = Object.values(useAppSelector(getGroupThreads));
   const closedIssues = Object.values(useAppSelector(getClosedIssueThreads));
   const threadTabNavigationValue = useAppSelector(getThreadTabNavigationValue);
+
+  const { fetchChannelMetadata, hasNextPage } = useGetPaginatedThreadsList(
+    ThreadTabTypeMap[threadTabNavigationValue] as ChannelCustomType
+  );
 
   const threadsData: ChannelDetails[] = useMemo(() => {
     const dataMap: Partial<Record<ChannelTypeEnum, ChannelDetails[]>> = {
@@ -69,11 +86,22 @@ export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
   ]);
 
   const rowVirtualizer = useVirtualizer({
-    count: dataToDisplay.length,
+    count: dataToDisplay.length + (hasNextPage ? 1 : 0),
     getScrollElement: () => listRef.current,
-    estimateSize: useCallback(() => 75, []), // Estimated height of each row
-    overscan: 5, // Number of items to render outside of the visible area
+    estimateSize: useCallback(() => 75, []),
+    overscan: 5,
   });
+
+  React.useEffect(() => {
+    const lastItem = rowVirtualizer.getVirtualItems().at(-1);
+    const isCloseToBottom = lastItem
+      ? lastItem.index >= dataToDisplay.length - 5
+      : true;
+
+    if (isCloseToBottom && hasNextPage) {
+      fetchChannelMetadata();
+    }
+  }, [dataToDisplay.length, hasNextPage, rowVirtualizer.getVirtualItems()]);
 
   return isEmpty(dataToDisplay) || isUndefined(dataToDisplay) ? (
     <div className="threads-side-panel-list-empty-screen">
