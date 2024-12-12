@@ -3,9 +3,11 @@ import './customers.scss';
 import { ZO_SVGS } from '../../assets/svg';
 import { ZO_SYNC_PNGS } from '../../assets/png';
 import {
+  getMyCompanyName,
   getSelectedErpType,
   getUserData,
   getWorkspaceId,
+  ListProductUploadStatus,
   useAppSelector,
   useLazyGetUploadBatchUploadQuery,
   useListErpUploadsMutation,
@@ -14,7 +16,7 @@ import {
 interface Customer {
   customerId: string;
   name: string;
-  status: string;
+  status: ListProductUploadStatus;
 }
 
 export const Customers: React.FC = () => {
@@ -22,14 +24,85 @@ export const Customers: React.FC = () => {
   const workspace = useAppSelector(getUserData);
   const sellerWorkspaceId = workspace.workspaceId;
   const [selectedId, setSelectedId] = useState<string>('');
-  const [customerRecords, setCustomerRecords] = useState<Customer[]>([]);
   const [getUploadBatchDetails] = useLazyGetUploadBatchUploadQuery();
   const [listErpHistoryAPI] = useListErpUploadsMutation();
   const [dropdownOptions, setDropdownOptions] = useState([]);
   const workspaceId = useAppSelector(getWorkspaceId);
   const erpSystemCode = useAppSelector(getSelectedErpType);
+  const company = useAppSelector(getMyCompanyName);
+  const [customerRecords, setCustomerRecords] = useState<Customer[]>(() => {
+    const savedProducts = sessionStorage.getItem('customers');
+    return savedProducts ? JSON.parse(savedProducts) : [];
+  });
+  
+  const [loading, setLoading] = useState<boolean>(false);
+
+  const getStatusTag = (status: ListProductUploadStatus) => {
+    switch (status) {
+      case ListProductUploadStatus.MAPPING_FOUND:
+        return (
+          <span
+          style={{
+            padding: '4px 7px',
+            backgroundColor: '#4F9E521A',
+            borderRadius: 4,
+            color: '#4F9E52',
+            fontSize: 10,
+          }}
+          >
+            MAPPING_FOUND
+          </span>
+        );
+      case ListProductUploadStatus.MAPPING_NOT_FOUND:
+        return (
+          <span
+          style={{
+            padding: '4px 7px',
+            backgroundColor: '#5100C61A',
+            borderRadius: 4,
+            color: '#5100C6',
+            fontSize: 10,
+          }}
+          >
+            MAPPING_NOT_FOUND
+          </span>
+        );
+        case ListProductUploadStatus.EXISTING:
+        return (
+          <span
+          style={{
+            padding: '4px 7px',
+            backgroundColor: '#5100C61A',
+            borderRadius: 4,
+            color: '#5100C6',
+            fontSize: 10,
+          }}
+          >
+            EXISTING
+          </span>
+        );
+        case ListProductUploadStatus.MAPPED_PARTIALLY:
+        return (
+          <span
+          style={{
+            padding: '4px 7px',
+            backgroundColor: '#5100C61A',
+            borderRadius: 4,
+            color: '#5100C6',
+            fontSize: 10,
+          }}
+          >
+            MAPPED_PARTIALLY
+          </span>
+        );
+      default:
+        return <>-</>;
+    }
+  };
+
 
   const listCustomerCall = () => {
+    setLoading(true);
     listErpHistoryAPI({
       workspaceId,
       params: {
@@ -50,6 +123,9 @@ export const Customers: React.FC = () => {
       .catch((error) => {
         console.error('Error fetching dropdown options:', error);
         setDropdownOptions([]);
+      })
+      .finally(() => {
+        setLoading(false);
       });
   };
 
@@ -63,6 +139,7 @@ export const Customers: React.FC = () => {
     const selectedId = e.target.value;
     setSelectedId(selectedId);
 
+    setLoading(true);
     try {
       const response: any = await getUploadBatchDetails({
         params: {
@@ -79,9 +156,13 @@ export const Customers: React.FC = () => {
           status: item?.mapping_status || 'Unknown',
         })) || [];
       setCustomerRecords(customers);
+      sessionStorage.setItem('customers', JSON.stringify(customers));
     } catch (error) {
       console.error('Error fetching batch details:', error);
       setCustomerRecords([]);
+      sessionStorage.setItem('customers', JSON.stringify([]));
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -151,7 +232,9 @@ export const Customers: React.FC = () => {
                 backgroundImage: ZO_SVGS.ArrowDown,
               }}
             >
-              {dropdownOptions.length > 0 ? (
+              {loading ? (
+                <option value="Loading">Loading...</option>
+              ) : dropdownOptions.length > 0 ? (
                 dropdownOptions.map((option, index) => (
                   <option key={index} value={option.id}>
                     {`ID: ${option.id} | Created At: ${new Date(
@@ -160,7 +243,7 @@ export const Customers: React.FC = () => {
                   </option>
                 ))
               ) : (
-                <option value="Loading">Loading...</option>
+                <option value="No options">No options available</option>
               )}
             </select>
           </div>
@@ -170,37 +253,46 @@ export const Customers: React.FC = () => {
             <thead>
               <tr>
                 <th style={{ paddingLeft: '20px' }}>S.No</th>
+                <th>Company</th>
                 <th>Customer ID</th>
                 <th>Customer Name</th>
                 <th>Status</th>
               </tr>
             </thead>
-            {customerRecords.length > 0 ? (
+            {loading ? (
+              <tbody>
+                <tr>
+                  <td colSpan={4}>
+                    <div className="page-loading-container">
+                      <div className="loading-spinner"></div>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            ) : customerRecords.length > 0 ? (
               <tbody>
                 {customerRecords.map((customer, index) => (
                   <tr key={customer.customerId}>
                     <td style={{ paddingLeft: '20px' }}>{index + 1}</td>
                     <td>{customer.customerId}</td>
+                    <td>{company}</td>
                     <td style={{ fontWeight: 600 }}>{customer.name}</td>
-                    <td>
-                      <div
-                        className={`status ${customer.status.toLowerCase()}`}
-                      >
-                        {customer.status}
-                      </div>
+                    <td>{getStatusTag(customer.status)}
                     </td>
                   </tr>
                 ))}
               </tbody>
             ) : (
-              <tr>
-                <td className="nocustomer_found" colSpan={4}>
-                  <span className="icon">
-                    <img src={ZO_SVGS.NoCustomersIcon} alt="No Customers" />
-                  </span>
-                  No customers found
-                </td>
-              </tr>
+              <tbody>
+                <tr>
+                  <td className="nocustomer_found" colSpan={4}>
+                    <span className="icon">
+                      <img src={ZO_SVGS.NoCustomersIcon} alt="No Customers" />
+                    </span>
+                    No customers found
+                  </td>
+                </tr>
+              </tbody>
             )}
           </table>
         </div>

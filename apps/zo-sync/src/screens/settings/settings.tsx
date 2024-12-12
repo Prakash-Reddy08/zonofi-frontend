@@ -2,11 +2,14 @@ import React, { useEffect, useState } from 'react';
 import {
   dispatch,
   getSettingsPreference,
+  updateMyCompany,
   updatePreferences,
   useAppSelector,
 } from '@zonofi/sync-store';
 import './settings.scss';
 import { useLocation } from 'react-router-dom';
+import { toast, ToastContainer } from 'react-toastify';
+import { tallyCompaniesRequestPayload } from '@zonofi/sync-components';
 
 export const Settings: React.FC = () => {
   const location = useLocation();
@@ -17,6 +20,8 @@ export const Settings: React.FC = () => {
     syncType: 'Manual Sync',
     frequency: 1,
   });
+  const [isSaved, setIsSaved] = useState(false);
+  const [isChanged, setChanged] = useState(false);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -32,13 +37,18 @@ export const Settings: React.FC = () => {
           frequenncy: undefined,
         },
       })
-    );
+    );  
+    setIsSaved(true);
+    setChanged(false);
+    toast.success('Changes saved successfully!');
   };
 
   const onChangeVal = (name, value) => {
     const temp = { ...config };
     temp[name] = value;
     setConfig({ ...temp });
+    setChanged(true);
+    setIsSaved(false);
   };
 
   useEffect(() => {
@@ -50,10 +60,37 @@ export const Settings: React.FC = () => {
     });
   }, [location?.pathname]);
 
-  console.log();
+  useEffect(() => {
+    if (config?.ipAddress || config?.port) {
+      const hostname = config?.ipAddress 
+      ? `http://${config.ipAddress}:${config.port}` 
+      : `http://localhost:${config?.port}`;
+      // @ts-ignore
+      window.electron
+        .getCompanies({
+          hostname: hostname,
+          xmlReqData: tallyCompaniesRequestPayload,
+        })
+        .then((response) => {
+          const parser = new DOMParser();
+          const xmlDoc = parser.parseFromString(response, 'application/xml');
+            const company = xmlDoc.querySelector('COMPANY > NAME');
+          if (company) {
+            const companyNameFromXml = company.textContent;
+            // console.log('response',companyNameFromXml);
+            dispatch(updateMyCompany(companyNameFromXml));
+          }
+        })
+        .catch((error) => {
+          console.error('Error fetching companies:', error);
+        });
+    }
+  }, [config]);
+  
 
   return (
     <div className="settings">
+      <ToastContainer />
       <div className="setting_top_sec">
         <h2>Settings</h2>
         <p>Setup host & port, sync frequency, which kind of vouchers to sync</p>
@@ -132,14 +169,9 @@ export const Settings: React.FC = () => {
         </div>
 
         <div className="savebutton">
-          <button type="submit" className={`save-btn`}>
+          <button type="submit" className="save-btn" disabled={!isChanged}>
             Save Changes
           </button>
-          {/* {isSaved && (
-            <button type="button" className="change-saved-btn">
-              Changes Saved
-            </button>
-          )} */}
         </div>
       </form>
     </div>

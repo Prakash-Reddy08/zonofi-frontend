@@ -38,7 +38,6 @@ export const Home: React.FC = () => {
 
   const renderScreen = () => {
     if (erpSystemCode === 'CUSTOM') {
-      // Add these screens for 'CUSTOM' ERP system as well
       switch (currScreen) {
         case 'companies':
           return <Companies />;
@@ -55,7 +54,6 @@ export const Home: React.FC = () => {
       }
     }
 
-    // If ERP system is not 'CUSTOM', return default screens
     switch (currScreen) {
       case 'companies':
         return <Companies />;

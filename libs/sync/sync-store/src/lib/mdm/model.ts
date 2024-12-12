@@ -357,9 +357,9 @@ export enum ListErpUploadsStatus {
 
 export enum ListProductUploadStatus {
   EXISTING = 'EXISTING',
-  PARTIALLYMAPPED = 'PARTIALLYMAPPED',
-  SIMILARDATAFOUND = 'SIMILARDATAFOUND',
-  NEWPRODUCT = 'NEWPRODUCT',
+  MAPPED_PARTIALLY = 'MAPPED_PARTIALLY',
+  MAPPING_FOUND = 'MAPPING_FOUND',
+  MAPPING_NOT_FOUND = 'MAPPING_NOT_FOUND'
 }
 
 export interface ErpUploadBatchDetailsResponse {

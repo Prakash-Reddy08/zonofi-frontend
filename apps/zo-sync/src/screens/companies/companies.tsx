@@ -32,12 +32,15 @@ export const Companies: React.FC = () => {
   const [Syncing, setIsSyncing] = useState(false);
 
   useEffect(() => {
-    if (config?.ipAddress && config?.port) {
+    if (config?.ipAddress || config?.port) {
       setLoading(true);
+      const hostname = config?.ipAddress 
+      ? `http://${config.ipAddress}:${config.port}` 
+      : `http://localhost:${config?.port}`;
       // @ts-ignore
       window.electron
         .getCompanies({
-          hostname: `http://${config?.ipAddress}:${config?.port}`,
+          hostname: hostname,
           xmlReqData: tallyCompaniesRequestPayload,
         })
         .then((response) => {
@@ -81,22 +84,25 @@ export const Companies: React.FC = () => {
 
   const SyncData = async () => {
     setIsSyncing(true);
-    if (config?.ipAddress && config?.port) {
+     if (config?.ipAddress || config?.port) {
+      const hostname = config?.ipAddress 
+      ? `http://${config.ipAddress}:${config.port}` 
+      : `http://localhost:${config?.port}`;
       try {
         const responses = await Promise.all([
           // @ts-ignore
           window.electron.getVouchers({
-            hostname: `http://${config?.ipAddress}:${config?.port}`,
+            hostname: hostname,
             xmlReqData: tallyVoucherRequestPayload,
           }),
           // @ts-ignore
           window.electron.getCustomers({
-            hostname: `http://${config?.ipAddress}:${config?.port}`,
+            hostname: hostname,
             xmlReqData: tallyCustomerRequestPayload,
           }),
           // @ts-ignore
           window.electron.getStockItems({
-            hostname: `http://${config?.ipAddress}:${config?.port}`,
+            hostname: hostname,
             xmlReqData: tallyStockitemRequestPayload,
           }),
         ]);
@@ -118,7 +124,7 @@ export const Companies: React.FC = () => {
         combinedXmlData += `</BODY></ENVELOPE>`;
         const blob = new Blob([combinedXmlData], { type: 'application/xml' });
         const formData = new FormData();
-        formData.append('files', blob);
+        formData.append('files', blob, 'tally.xml');
         ErpFileUpload({
           params: {
             syncType: 'Manual',
