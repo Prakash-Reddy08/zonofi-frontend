@@ -3,8 +3,6 @@ import {
   clearAppliedFilter,
   closeChatActionDrawer,
   dispatch,
-  getHasUnreadMessageData,
-  getKycStatus,
   getSelectedPrincipalAccount,
   getWorkspace,
   updateCurrentChannel,
@@ -13,15 +11,7 @@ import {
   useAppSelector,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
-import { useGetConnectedPOD } from '@zonofi/seller-utilities';
-import {
-  ALL_ROUTES,
-  colors,
-  CustomPopUp,
-  CustomSvg,
-  Environment,
-  ThemeContext,
-} from '@zonofi/shared';
+import { ALL_ROUTES, CustomSvg, ThemeContext } from '@zonofi/shared';
 import React, { useContext } from 'react';
 import { StyleSheet, View, Text } from 'react-native';
 import { ScrollView } from 'react-native-gesture-handler';
@@ -36,7 +26,6 @@ import {
   PoweredBy,
   ProtectedTouchableOpacity,
 } from '@zonofi/seller-design-system';
-import { getConfigValue } from '@zonofi/common';
 
 interface SideBarRightProps {
   tourRefs: DtTourSidebarRightRefs;
@@ -44,8 +33,6 @@ interface SideBarRightProps {
 
 export const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
   const { theme } = useContext(ThemeContext);
-  const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
-  const isZonoDigital = getConfigValue('ENV') === Environment.ZONO_DIGITAL;
   const loggedInUser = useGetLoggedInUserType();
   const navigate = useNavigate();
   const location = useLocation();
@@ -53,36 +40,11 @@ export const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
     getSelectedPrincipalAccount
   ).spaceName;
   const selectedSidebarKey = useGetSelectedSidebarKey();
-  const workspace = useAppSelector(getWorkspace);
-  const hasUnreadMessages = useAppSelector(getHasUnreadMessageData);
-
-  const kycStatus = useAppSelector(getKycStatus);
-  const connectedPOD = useGetConnectedPOD();
-  const isApproved = kycStatus === 'APPROVED';
-
-  const getFilteredSideBarKey = (settings: SidebarRightItem[]) => {
-    return settings?.filter((item) => {
-      if (item?.displayText === 'GST Portal') {
-        return workspace?.isSeller && item;
-      } else if (item?.displayText === 'Payments') {
-        return isApproved && item;
-      } else if (item?.displayText === 'Import History') {
-        return connectedPOD.pod !== 'pharmConnect' && item;
-      } else if (item?.displayText === 'Import') {
-        return isZonoDigital && item;
-      } else {
-        return item;
-      }
-    });
-  };
 
   const renderAppSideBar = () => {
     const obj = sidebarRightMap(loggedInUser);
 
-    const settings = getFilteredSideBarKey(obj?.settings);
-    const filteredObj = { ...obj, settings };
-
-    const sideBarList = filteredObj[selectedSidebarKey];
+    const sideBarList = obj[selectedSidebarKey];
     const handleSideBarEntityClick = (prop) => {
       if (!prop.disable) {
         navigate(prop.path);

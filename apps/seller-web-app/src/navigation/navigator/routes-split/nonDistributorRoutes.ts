@@ -1,0 +1,62 @@
+import { ALL_ROUTES } from '@zonofi/shared';
+import {
+  AppsSubscriptionLayout,
+  CreateHierarchyLayout,
+  HierarchyListLayout,
+  HierarchyGroupLayout,
+  CreateGroupsLayout,
+  HierarchySegmentationLayout,
+  UploadedBulkFileView,
+  ERPDataSyncPreview,
+  ERPColumnMapping,
+} from '../../../screens';
+
+const nonDistrubutorRoutes = [
+  {
+    value: ALL_ROUTES.CONFIGURATIONS.path,
+    element: AppsSubscriptionLayout,
+    permissions: ALL_ROUTES.CONFIGURATIONS.permissions,
+  },
+  {
+    value: ALL_ROUTES.HIERARCHY_CREATE.path,
+    element: CreateHierarchyLayout,
+    permissions: ALL_ROUTES.HIERARCHY_CREATE.permissions,
+  },
+  {
+    value: ALL_ROUTES.HIERARCHY_LIST.path,
+    element: HierarchyListLayout,
+    permissions: ALL_ROUTES.HIERARCHY_LIST.permissions,
+  },
+  {
+    value: ALL_ROUTES.HIERARCHY_GROUP.path,
+    element: HierarchyGroupLayout,
+    permissions: ALL_ROUTES.HIERARCHY_GROUP.permissions,
+  },
+  {
+    value: ALL_ROUTES.HIERARCHY_GROUP_CREATE.path,
+    element: CreateGroupsLayout,
+    permissions: ALL_ROUTES.HIERARCHY_GROUP_CREATE.permissions,
+  },
+  {
+    value: ALL_ROUTES.HIERARCHY_SEGMENTATION.path,
+    element: HierarchySegmentationLayout,
+    permissions: ALL_ROUTES.HIERARCHY_SEGMENTATION.permissions,
+  },
+  {
+    value: ALL_ROUTES.BULK_IMPORT_DETAILS.path,
+    element: UploadedBulkFileView,
+    permissions: ALL_ROUTES.BULK_IMPORT_DETAILS.permissions,
+  },
+  {
+    value: ALL_ROUTES.ERP_UPLOAD_BATCH_DETAILS.path,
+    element: ERPDataSyncPreview,
+    permissions: ALL_ROUTES.ERP_UPLOAD_BATCH_DETAILS.permissions,
+  },
+  {
+    value: ALL_ROUTES.ERP_UPLOAD_BATCH_COLUMN_MAPPING.path,
+    element: ERPColumnMapping,
+    permissions: ALL_ROUTES.ERP_UPLOAD_BATCH_COLUMN_MAPPING.permissions,
+  },
+];
+
+export default nonDistrubutorRoutes;
