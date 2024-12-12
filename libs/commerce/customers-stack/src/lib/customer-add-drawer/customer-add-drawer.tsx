@@ -133,15 +133,6 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
 
   const workspaceId = useAppSelector(getWorkspaceId);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
-  const cleanObject = (obj: any): any =>
-    Object.fromEntries(
-      Object.entries(obj)
-        .filter(([, value]) => value !== undefined && value !== null && value !== '') // Remove empty values
-        .map(([key, value]) => [
-          key,
-          typeof value === 'object' && !Array.isArray(value) ? cleanObject(value) : value, // Recursively clean nested objects
-        ])
-    );
 
   // const linkCustomComponent = () => {
   //   return (
@@ -463,9 +454,28 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
       });
     }
 
+    function cleanObject(obj: any): any {
+      if (!_.isPlainObject(obj)) return obj;
+
+      return Object.entries(obj).reduce((acc, [key, value]) => {
+        if (_.isPlainObject(value)) {
+          const cleanedValue = cleanObject(value);
+          if (!_.isEmpty(cleanedValue)) {
+            acc[key] = cleanedValue;
+          }
+        } else if (!_.isNil(value) && value !== '') {
+          acc[key] = value;
+        }
+        return acc;
+      }, {} as Record<string, any>);
+    }
+
     let newCustomer: CreateCustomerRequest = {
+      senderWorkspaceId:workspaceId,
       phone: '091' + customerDetails?.mobile,
-      phone2: '091' + customerDetails?.mobile2,
+      phone2: customerDetails?.mobile2
+        ? '091' + customerDetails?.mobile2
+        : undefined,
       customerDetails: {
         name: customerDetails?.name,
         companyName: customerDetails?.firmName,
@@ -473,40 +483,48 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
         email: customerDetails?.email,
         CSTNumber: customerDetails?.cst,
         gstin: customerDetails?.gst,
-        ...(!_.isEmpty(customerDetails?.dlNumber)
+        ...(customerDetails?.dlNumber
           ? { dlNumber: customerDetails?.dlNumber }
           : {}),
-        ...(!_.isEmpty(customerDetails?.dlExpiry) &&
-        !_.isNull(customerDetails?.dlExpiry) &&
-        !_.isUndefined(customerDetails?.dlExpiry)
+        ...(customerDetails?.dlExpiry
           ? {
-              dlExpiry: dayjs(customerDetails?.dlExpiry, 'DD/MM/YYYY').format(
+              dlExpiry: dayjs(customerDetails.dlExpiry, 'DD/MM/YYYY').format(
                 'YYYY-MM-DD'
               ),
             }
           : {}),
         customerCode: customerDetails?.code,
-        physicalAddress: {
-          address1: customerDetails?.address1,
-          address2: customerDetails?.address2,
-        },
-        shippingAddress: {
-          shippingAddress1: customerDetails?.shippingAddress1,
-          shippingAddress2: customerDetails?.shippingAddress2,
-          city: customerDetails?.shippingCity,
-          state: customerDetails?.shippingState?.label,
-          countryCode: customerDetails?.shippingCountry,
-          pincode: customerDetails?.shippingPin,
-        },
+        ...(customerDetails?.address1 && {
+          physicalAddress: {
+            address1: customerDetails.address1 || '',
+            address2: customerDetails.address2 || '',
+          },
+        }),
+        ...((customerDetails?.shippingAddress1 ||
+          customerDetails?.shippingPin) && {
+          shippingAddress: {
+            shippingAddress1: customerDetails?.shippingAddress1 || '',
+            shippingAddress2: customerDetails?.shippingAddress2 || '',
+            city: customerDetails?.shippingCity || '',
+            state: customerDetails?.shippingState?.label || '',
+            countryCode: customerDetails?.shippingCountry || '',
+            pincode: customerDetails?.shippingPin || '',
+          },
+        }),
         postalCode: customerDetails?.pin,
         stateCode: customerDetails?.state?.value,
         countryCode: 'IN',
         cityName: customerDetails?.city,
-        grossCreditLimit: Number(customerDetails?.creditLimit),
-        creditLimitPeriod: Number(customerDetails?.creditLimitPeriod),
+        grossCreditLimit: customerDetails?.creditLimit
+          ? Number(customerDetails.creditLimit)
+          : undefined,
+        creditLimitPeriod: customerDetails?.creditLimitPeriod
+          ? Number(customerDetails.creditLimitPeriod)
+          : undefined,
       },
-      cfa: cfa,
+       ...(cfa && cfa.length > 0 && { cfa: cfa }),
     };
+
     if (customerDetails?.id !== '') {
       newCustomer = {
         ...newCustomer,
@@ -517,6 +535,7 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
         },
       };
     }
+    newCustomer = cleanObject(newCustomer);
 
     // createCustomerAPI({
     //   workspaceId: workspaceId,
@@ -707,8 +726,7 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
               responseStatus: 'Success',
             })
           );
-        }
-        else {
+        } else {
           dispatch(
             showToast({
               message: 'Customer created successfully!',
