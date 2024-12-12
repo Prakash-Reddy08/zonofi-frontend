@@ -18,6 +18,7 @@ import {
   CampaignFunnelDataState,
   CampaignDetailsDataState,
   CampaignCustomerView,
+  CampaignProductsView,
 } from '@zonofi/zono-app';
 import {
   dispatch,
@@ -216,10 +217,6 @@ export const CampaignDetailsScreen: React.FC<
   const handleGoBack = () => navigation.canGoBack() && navigation.goBack();
   const handleMenuToggle = () => setMenuOptionsOpen((prev) => !prev);
 
-  console.log(
-    'isEmpty(campaignDetails?.data?.publishedDate)-==-=--=-=<>>>',
-    isEmpty(campaignDetails?.data?.publishedDate)
-  );
   return (
     <View
       style={[
@@ -260,7 +257,10 @@ export const CampaignDetailsScreen: React.FC<
           isPublished={!isEmpty(campaignDetails?.data?.publishedDate)}
         />
       ) : (
-        <></>
+        <CampaignProductsView
+          campaignId={campaignId}
+          selectedHeaderOptionId={selectedHeaderOptionId}
+        />
       )}
 
       <CampaignMenuModal

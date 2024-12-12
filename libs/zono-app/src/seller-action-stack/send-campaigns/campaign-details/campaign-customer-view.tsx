@@ -1,21 +1,21 @@
 import { useEffect, useState } from 'react';
-import { View, ActivityIndicator, FlatList } from 'react-native';
+import { ActivityIndicator, FlatList } from 'react-native';
 import {
   getSearchKey,
-  getWorkspaceId,
   useAppSelector,
   AllContactsData,
   getSelectedPrincipalAccount,
   useLazyGetCampaignCustomersQuery,
+  getWorkspaceId,
 } from '@zonofi/seller-rtk-store';
 import { usePagination } from '../../../helpers';
 import { mapStatusValue } from './map-metric-status';
 import { CustomerItemView } from '../../../buyer-to-seller-stack';
 import { colors, globalStyles } from '../../../styles';
 import { isEmpty } from 'lodash';
-import { ACTUAL_HEIGHT, Strings } from '../../../constants';
-import { Text } from '../../../common';
+import { Strings } from '../../../constants';
 import { CampaignCustomerLoader } from './campiagn-customer-loader';
+import { CampaignEmptyView } from './campaign-empty-view';
 
 interface CampaignCustomerViewInterface {
   campaignId: string;
@@ -121,32 +121,6 @@ export const CampaignCustomerView: React.FC<CampaignCustomerViewInterface> = ({
     }
   };
 
-  const ListEmptyComponent = () => (
-    <View
-      style={[
-        globalStyles.mH16,
-        globalStyles.borderRd12,
-        globalStyles.alCentJcCenter,
-        {
-          backgroundColor: colors['lightTheme'].white,
-          height: ACTUAL_HEIGHT * 0.75,
-          elevation: 2,
-        },
-      ]}
-    >
-      <View style={[globalStyles.p16]}>
-        <Text
-          style={[
-            globalStyles.ttHovesMedium14,
-            { color: colors['lightTheme'].black },
-          ]}
-        >
-          {Strings.NO_CUSTOMERS_ADDED}
-        </Text>
-      </View>
-    </View>
-  );
-
   if (pageNo == 1 && config.loading) {
     return <CampaignCustomerLoader />;
   }
@@ -178,7 +152,9 @@ export const CampaignCustomerView: React.FC<CampaignCustomerViewInterface> = ({
           />
         ) : null
       }
-      ListEmptyComponent={() => <ListEmptyComponent />}
+      ListEmptyComponent={() => (
+        <CampaignEmptyView title={Strings.NO_CUSTOMERS_ADDED} />
+      )}
     />
   );
 };
