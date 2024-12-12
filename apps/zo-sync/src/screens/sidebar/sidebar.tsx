@@ -40,6 +40,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ setCurrScreen }) => {
 
   const onLogout = () => {
     dispatch(logOut());
+    navigate('/');
   };
 
   return (
@@ -186,9 +187,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ setCurrScreen }) => {
               </a>
             </li>
             <li className="logout">
-              <a href="/" onClick={onLogout}>
-                Logout
-              </a>
+              <a onClick={onLogout}>Logout</a>
             </li>
           </ul>
         </div>

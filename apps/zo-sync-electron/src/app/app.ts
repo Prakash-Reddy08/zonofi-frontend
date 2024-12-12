@@ -4,6 +4,16 @@ import { environment } from '../environments/environment';
 import { join } from 'path';
 import { format } from 'url';
 import axios from 'axios';
+import {
+  createReadStream,
+  existsSync,
+  mkdirSync,
+  readFile,
+  readFileSync,
+  readdirSync,
+  renameSync,
+} from 'fs';
+import * as path from 'path';
 
 export default class App {
   // Keep a global reference of the window object, if you don't, the window will
@@ -152,7 +162,7 @@ export default class App {
     // load the index.html of the app.
     if (!App.application.isPackaged) {
       // if (false) {
-      App.mainWindow.loadURL(`http://localhost:${rendererAppPort}`);
+      App.mainWindow.loadURL(`http://localhost:${rendererAppPort}/home`);
     } else {
       App.mainWindow.loadURL(
         format({
@@ -276,6 +286,143 @@ export default class App {
       }
 
       return { success: true, folderPath: result.filePaths[0] };
+    });
+
+    async function convertToBlob(filePath) {
+      return new Promise((resolve, reject) => {
+        readFile(filePath, (err, data) => {
+          if (err) {
+            return reject(err);
+          }
+
+          // Create a blob-like object from the file content
+          const blob = new Blob([data], { type: 'text/csv' });
+          resolve(blob);
+        });
+      });
+    }
+
+    // Convert Blob to Base64
+    async function blobToBase64(blob) {
+      const arrayBuffer = await blob.arrayBuffer();
+      return Buffer.from(arrayBuffer).toString('base64');
+    }
+
+    // Handler for processing files
+    ipcMain.handle('getLocalFiles', async (event, { folderPath }) => {
+      console.log('folderPath: ', folderPath);
+      try {
+        const files = readdirSync(folderPath).filter((file) =>
+          file.endsWith('.csv')
+        );
+        console.log('files: ', files);
+        if (files.length === 0) {
+          return {
+            success: false,
+            message: 'No CSV files found in the selected folder.',
+            files: null,
+          };
+        }
+
+        // Process files and create blobs
+        const temp = await Promise.all(
+          files.map(async (file) => {
+            const uploadedFile = path.join(folderPath, file);
+
+            console.log('file: ', file);
+            console.log('uploadedFile: ', uploadedFile);
+
+            try {
+              const blob = await convertToBlob(uploadedFile);
+              const base64Content = await blobToBase64(blob); // Convert Blob to Base64
+              console.log('Blob: ', blob);
+              console.log('base64Content: ', base64Content);
+              return {
+                fileName: file,
+                base64Content,
+                fileType: 'text/csv',
+              };
+              // return blob; // Return blob to be added to temp
+            } catch (error) {
+              console.error('Error creating blob:', error);
+              return null; // Handle or ignore individual file errors
+            }
+          })
+        );
+
+        // // Upload and process files
+        // for (const file of files) {
+        //   const filePath = path.join(folderPath, file);
+        //   const fileContent = createReadStream(filePath, 'utf-8');
+
+        //   // Upload file content to API
+        //   // await axios.post(apiUrl, { fileName: file, content: fileContent });
+        //   console.log('file: ', file);
+        //   console.log('fileContent: ', fileContent);
+
+        //   // Move file to backup folder
+        //   const backupFolder = path.join(folderPath, 'backup');
+        //   if (!existsSync(backupFolder)) {
+        //     mkdirSync(backupFolder);
+        //   }
+        //   const newPath = path.join(backupFolder, file);
+        //   renameSync(filePath, newPath);
+        // }
+
+        console.log('temp: ', temp);
+
+        return {
+          success: true,
+          message: 'Files processed and uploaded successfully.',
+          files: temp,
+        };
+      } catch (error) {
+        console.error('Error processing files:', error);
+        return {
+          success: false,
+          message: `An error occurred: ${error.message}`,
+          files: null,
+        };
+      }
+    });
+
+    ipcMain.handle('moveLocalFiles', async (event, { folderPath }) => {
+      try {
+        const files = readdirSync(folderPath).filter((file) =>
+          file.endsWith('.csv')
+        );
+        console.log('files: ', files);
+        if (files.length === 0) {
+          return {
+            success: false,
+            message: 'No CSV files found in the selected folder.',
+          };
+        }
+
+        // Upload and process files
+        for (const file of files) {
+          const filePath = path.join(folderPath, file);
+
+          // Move file to backup folder
+          const backupFolder = path.join(folderPath, 'backup');
+          if (!existsSync(backupFolder)) {
+            mkdirSync(backupFolder);
+          }
+          const newPath = path.join(backupFolder, file);
+          renameSync(filePath, newPath);
+        }
+
+        return {
+          success: true,
+          message: 'Files processed and moved successfully.',
+        };
+      } catch (error) {
+        console.error('Error processing files:', error);
+        return {
+          success: false,
+          message: `An error occurred: ${error.message}`,
+        };
+      }
     });
   }
 }

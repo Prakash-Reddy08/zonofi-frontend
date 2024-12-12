@@ -60,13 +60,12 @@ export const Login: React.FC = () => {
     }
   };
 
-  const handleVerifyAndLogin = async () => {
+  const handleVerifyAndLogin = () => {
     if (!otp || otp.length !== 4 || isNaN(Number(otp))) {
       setOtpError('Please enter a valid 4-digit OTP.');
       return;
     }
 
-    const mfaStatus = false;
     const payload = {
       otp: otp,
     };
@@ -137,6 +136,29 @@ export const Login: React.FC = () => {
       navigate('/syncfile');
     }
   }, [isAuthenticated]);
+
+  useEffect(() => {
+    const submitOnEnter = (event: any) => {
+      if (event.key === 'Enter') {
+        if (!otpStep) {
+          onSubmit();
+        } else {
+          handleVerifyAndLogin();
+        }
+      }
+    };
+    document.addEventListener('keydown', submitOnEnter);
+    return () => {
+      document.removeEventListener('keydown', submitOnEnter);
+    };
+  }, [
+    otpStep,
+    workspacesResponse,
+    verifyOtpResponse,
+    value,
+    isMobile,
+    inputValue,
+  ]);
 
   return (
     <div className="loginpage_sec">

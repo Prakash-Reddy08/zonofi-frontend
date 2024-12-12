@@ -46,6 +46,10 @@ export const Home: React.FC = () => {
           return <Vouchers />;
         case 'settings':
           return <SettingInstructions />;
+        case 'invoices':
+          return <Invoices />;
+        case 'ledgers':
+          return <Ledger />;
         default:
           return <SettingInstructions />;
       }

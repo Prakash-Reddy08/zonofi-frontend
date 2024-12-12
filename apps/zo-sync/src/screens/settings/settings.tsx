@@ -3,8 +3,11 @@ import {
   dispatch,
   getSelectedErpType,
   getSettingsPreference,
+  getWorkspace,
+  getWorkspaceId,
   updatePreferences,
   useAppSelector,
+  useErpFileUploadMutation,
 } from '@zonofi/sync-store';
 import './settings.scss';
 import { useLocation } from 'react-router-dom';
@@ -14,6 +17,12 @@ export const Settings: React.FC = () => {
   const location = useLocation();
   const getSettingsConfig = useAppSelector(getSettingsPreference);
   const selectedErpType = useAppSelector(getSelectedErpType);
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const companyCode = useAppSelector(getWorkspace)?.code;
+  const [status, setStatus] = useState('');
+  const [isSyncing, setIsSyncing] = useState(false);
+  const [erpFileUploadAPI, erpFileUploadAPIResponse] =
+    useErpFileUploadMutation();
 
   const [config, setConfig] = useState({
     ipAddress: '',
@@ -69,7 +78,87 @@ export const Settings: React.FC = () => {
       });
   };
 
-  const syncNow = () => {};
+  function base64ToBlob(base64, mimeType = 'application/octet-stream') {
+    const binaryString = atob(base64); // Decode Base64 string
+    const byteArray = new Uint8Array(binaryString.length);
+
+    for (let i = 0; i < binaryString.length; i++) {
+      byteArray[i] = binaryString.charCodeAt(i);
+    }
+
+    return new Blob([byteArray], { type: mimeType });
+  }
+
+  const syncNow = () => {
+    setIsSyncing(true);
+    // @ts-ignore
+    window.electron
+      .getLocalFiles({
+        folderPath: config?.folderPath,
+      })
+      .then(
+        (response: {
+          success: boolean;
+          message: string;
+          files: {
+            base64Content: string;
+            fileName: string;
+            fileType: string;
+          }[];
+        }) => {
+          console.log('Raw API Response:', response);
+          setStatus(response?.message);
+
+          if (response?.files?.length !== 0) {
+            const formData = new FormData();
+
+            response?.files?.forEach((file) => {
+              const blobFile = base64ToBlob(
+                file?.base64Content,
+                file?.fileType
+              );
+              console.log('blobFile: ', blobFile);
+              formData.append('files', blobFile, `${file?.fileName}`);
+            });
+
+            console.log('formData: ', formData?.getAll('files'));
+
+            erpFileUploadAPI({
+              params: {
+                syncType: 'Manual',
+                erpSystemCode: selectedErpType,
+                companyCode,
+              },
+              workspaceId,
+              body: formData,
+            });
+          } else {
+            setIsSyncing(false);
+          }
+        }
+      )
+      .catch((error) => {
+        console.error('Error fetching companies:', error);
+        setIsSyncing(false);
+      });
+  };
+
+  useEffect(() => {
+    if (erpFileUploadAPIResponse?.isSuccess) {
+      console.log('erpFileUploadAPIResponse: ', erpFileUploadAPIResponse?.data);
+      //@ts-ignore
+      window.electron
+        .moveLocalFiles({
+          folderPath: config?.folderPath,
+        })
+        .then((response: { success: boolean; message: string }) => {
+          setIsSyncing(false);
+        })
+        .catch((err) => {
+          setIsSyncing(false);
+        });
+    }
+  }, [erpFileUploadAPIResponse]);
 
   useEffect(() => {
     setConfig({
@@ -127,6 +216,7 @@ export const Settings: React.FC = () => {
               <button
                 onClick={handleSelectFolder}
                 className="select-folder-btn"
+                disabled={erpFileUploadAPIResponse?.isLoading || isSyncing}
               >
                 <span>Select Folder</span>
               </button>
@@ -169,8 +259,12 @@ export const Settings: React.FC = () => {
             </label>
           </div>
           {selectedErpType === 'CUSTOM' && config?.syncType === 'Manual Sync' && (
-            <button className="sync-now-btn" onClick={syncNow}>
-              Sync Now
+            <button className="sync-now-btn" onClick={syncNow} type="button">
+              {erpFileUploadAPIResponse?.isLoading || isSyncing ? (
+                <div className="sync-now-btn-loading-spinner" />
+              ) : (
+                <span>Sync Now</span>
+              )}
             </button>
           )}
         </div>
