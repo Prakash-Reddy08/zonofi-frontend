@@ -2,10 +2,7 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, FlatList } from 'react-native';
 import {
   AllContactsData,
-  ListInputItemOptions,
-  getAppliedFilters,
   getSearchKey,
-  getSelectedFilterIds,
   getSelectedPrincipalAccount,
   getWorkspaceId,
   useAppSelector,
@@ -28,19 +25,17 @@ export const CampaignCustomerView: React.FC<CampaignCustomerViewInterface> = ({
   const [campaignCustomerData, setCampaignCustomerData] = useState<
     AllContactsData[]
   >([]);
+  const [lastPageNo, setLastPageNo] = useState<number | undefined>(undefined);
 
   const workspaceId = useAppSelector(getWorkspaceId);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const searchKey = useAppSelector(getSearchKey);
-  const appliedFilters = useAppSelector(getAppliedFilters);
 
   const [fetchCampaignCustomer, campaignCustomersResponse] =
     useLazyGetCampaignCustomersQuery();
 
   const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
 
-  const getSelectedIds = (key: string) =>
-    getSelectedFilterIds(appliedFilters, key);
 
   useEffect(() => {
     resetPageNo();
@@ -48,9 +43,7 @@ export const CampaignCustomerView: React.FC<CampaignCustomerViewInterface> = ({
 
   useEffect(() => {
     if (campaignId && selectedHeaderOptionId === 1) {
-      const stats = getSelectedIds(ListInputItemOptions.messageStatus)?.join(
-        ','
-      );
+      const stats = '';
       fetchCampaignCustomer({
         id: campaignId,
         ...(searchKey ? { searchKey } : {}),
@@ -66,54 +59,62 @@ export const CampaignCustomerView: React.FC<CampaignCustomerViewInterface> = ({
 
   useEffect(() => {
     if (
-      campaignCustomersResponse.isSuccess &&
+      !config.loading &&
+      !config.paginatedLoading &&
+      !campaignCustomersResponse.isFetching &&
       campaignCustomersResponse.data?.data?.customers
     ) {
+      const currentPageNo = campaignCustomersResponse?.originalArgs?.pageNo;
+      const customerData = campaignCustomersResponse.data?.data?.customers.map(
+        (customer) => {
+          const {
+            inviteId,
+            customerCode,
+            firmName,
+            firstName,
+            phoneNumber,
+            metric,
+          } = customer;
+
+          return {
+            id: inviteId,
+            phone: phoneNumber || '',
+            customerDetails: {
+              name: firstName || '',
+              telephone: phoneNumber || '',
+              companyName: firmName || '',
+              status: mapStatusValue(metric),
+              customerCode: customerCode || '',
+            },
+          };
+        }
+      );
       setCampaignCustomerData((prevData) => {
-        const customerData =
-          campaignCustomersResponse.data?.data?.customers.map((customer) => {
-            const {
-              inviteId,
-              customerCode,
-              firmName,
-              firstName,
-              phoneNumber,
-              metric,
-            } = customer;
-
-            return {
-              id: inviteId,
-              phone: phoneNumber || '',
-              customerDetails: {
-                name: firstName || '',
-                telephone: phoneNumber || '',
-                companyName: firmName || '',
-                status: mapStatusValue(metric),
-                customerCode: customerCode || '',
-              },
-            };
-          });
-
-        if (pageNo === 1) {
+        if (currentPageNo === 1) {
           return customerData ?? [];
         } else {
-          return [...prevData, ...(customerData ?? [])];
+          if (currentPageNo !== lastPageNo) {
+            return [...prevData, ...(customerData ?? [])];
+          } else {
+            return prevData;
+          }
         }
       });
+      setLastPageNo(currentPageNo);
     }
-  }, [campaignCustomersResponse]);
+  }, [campaignCustomersResponse, config]);
 
   useEffect(() => {
     paginate(
       campaignCustomersResponse,
-      campaignCustomersResponse.data?.data,
+      campaignCustomersResponse.data?.data?.customers,
       () => {}
     );
   }, [campaignCustomersResponse]);
 
   const ListEmptyComponent = () => <></>;
   const handleEndReached = () => {
-    if (!isEmpty(campaignCustomersResponse.data?.data)) {
+    if (!isEmpty(campaignCustomersResponse.data?.data?.customers)) {
       nextPage();
     }
   };
@@ -130,7 +131,6 @@ export const CampaignCustomerView: React.FC<CampaignCustomerViewInterface> = ({
           datalength={campaignCustomerData?.length}
           showStatus
           containerStyle={{ elevation: 3 }}
-          isLoading={pageNo === 1 && config.loading}
         />
       )}
       showsVerticalScrollIndicator={false}
