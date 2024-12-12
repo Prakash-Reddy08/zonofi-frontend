@@ -1,21 +1,23 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, FlatList } from 'react-native';
+import { ActivityIndicator, FlatList, View } from 'react-native';
 import {
   getSearchKey,
+  getWorkspaceId,
   useAppSelector,
   AllContactsData,
   getSelectedPrincipalAccount,
   useLazyGetCampaignCustomersQuery,
-  getWorkspaceId,
 } from '@zonofi/seller-rtk-store';
-import { usePagination } from '../../../helpers';
-import { mapStatusValue } from './map-metric-status';
-import { CustomerItemView } from '../../../buyer-to-seller-stack';
-import { colors, globalStyles } from '../../../styles';
 import { isEmpty } from 'lodash';
 import { Strings } from '../../../constants';
-import { CampaignCustomerLoader } from './campiagn-customer-loader';
+import { usePagination } from '../../../helpers';
+import { mapStatusValue } from './map-metric-status';
+import { colors, globalStyles } from '../../../styles';
 import { CampaignEmptyView } from './campaign-empty-view';
+import { CustomerItemView } from '../../../buyer-to-seller-stack';
+import { CampaignCustomerLoader } from './campiagn-customer-loader';
+import { ChipsFilterView } from 'libs/zono-app/src/common';
+import { CampaignStatusMap, ChipItem } from 'libs/zono-app/src/types';
 
 interface CampaignCustomerViewInterface {
   campaignId: string;
@@ -31,6 +33,12 @@ export const CampaignCustomerView: React.FC<CampaignCustomerViewInterface> = ({
     AllContactsData[]
   >([]);
   const [lastPageNo, setLastPageNo] = useState<number | undefined>(undefined);
+  const [customerStatsFilter, setCustomerStatsFilter] = useState<ChipItem[]>(
+    []
+  );
+  const [selectedStatsIds, setSelectedStatusIds] = useState([
+    { id: '', value: 'All' },
+  ]);
   const workspaceId = useAppSelector(getWorkspaceId);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const searchKey = useAppSelector(getSearchKey);
@@ -78,7 +86,6 @@ export const CampaignCustomerView: React.FC<CampaignCustomerViewInterface> = ({
             phoneNumber,
             metric,
           } = customer;
-
           return {
             id: inviteId,
             phone: phoneNumber || '',
@@ -103,6 +110,35 @@ export const CampaignCustomerView: React.FC<CampaignCustomerViewInterface> = ({
           }
         }
       });
+
+      const customerChipItems =
+        campaignCustomersResponse.data?.data?.customers?.reduce(
+          (acc, customer) => {
+            if (customer.metric && typeof customer.metric === 'object') {
+              Object.keys(customer.metric).forEach((key) => {
+                const mappedStatus =
+                  CampaignStatusMap[key as keyof typeof CampaignStatusMap];
+                if (mappedStatus) {
+                  acc.push({
+                    id: key,
+                    value: mappedStatus,
+                  });
+                } else {
+                  acc.push({
+                    id: key,
+                    value: 'Failed',
+                  });
+                }
+              });
+            }
+            return acc;
+          },
+          [] as ChipItem[]
+        );
+      const updatedChipItems = [{ id: '', value: 'All' }, ...customerChipItems];
+
+      setCustomerStatsFilter(updatedChipItems);
+      setCustomerStatsFilter(customerChipItems);
       setLastPageNo(currentPageNo);
     }
   }, [campaignCustomersResponse, config]);
@@ -126,35 +162,42 @@ export const CampaignCustomerView: React.FC<CampaignCustomerViewInterface> = ({
   }
 
   return (
-    <FlatList
-      data={campaignCustomerData}
-      keyExtractor={(item, index) => index.toString()}
-      renderItem={({ item, index }) => (
-        <CustomerItemView
-          key={index}
-          item={item}
-          index={index}
-          isDisabled={true}
-          datalength={campaignCustomerData?.length}
-          showStatus
-          containerStyle={{ elevation: 3 }}
-        />
-      )}
-      showsVerticalScrollIndicator={false}
-      contentContainerStyle={[globalStyles.mT16, globalStyles.pB50]}
-      onEndReachedThreshold={0.5}
-      onEndReached={handleEndReached}
-      ListFooterComponent={
-        config.paginatedLoading ? (
-          <ActivityIndicator
-            size={'large'}
-            color={colors['lightTheme'].black}
+    <View>
+      <ChipsFilterView
+        selectedIds={selectedStatsIds}
+        onPress={(item) => {}}
+        chipsList={customerStatsFilter}
+      />
+      <FlatList
+        data={campaignCustomerData}
+        keyExtractor={(item, index) => index.toString()}
+        renderItem={({ item, index }) => (
+          <CustomerItemView
+            key={index}
+            item={item}
+            index={index}
+            isDisabled={true}
+            datalength={campaignCustomerData?.length}
+            showStatus
+            containerStyle={{ elevation: 3 }}
           />
-        ) : null
-      }
-      ListEmptyComponent={() => (
-        <CampaignEmptyView title={Strings.NO_CUSTOMERS_ADDED} />
-      )}
-    />
+        )}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={[globalStyles.mT16, globalStyles.pB50]}
+        onEndReachedThreshold={0.5}
+        onEndReached={handleEndReached}
+        ListFooterComponent={
+          config.paginatedLoading ? (
+            <ActivityIndicator
+              size={'large'}
+              color={colors['lightTheme'].black}
+            />
+          ) : null
+        }
+        ListEmptyComponent={() => (
+          <CampaignEmptyView title={Strings.NO_CUSTOMERS_ADDED} />
+        )}
+      />
+    </View>
   );
 };
