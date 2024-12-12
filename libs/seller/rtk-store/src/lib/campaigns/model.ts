@@ -4,12 +4,15 @@ import { Product, Promotion } from '../products';
 export enum PublishStatus {
   PUBLISHED = 'Published',
   NOT_PUBLISHED = 'Not Published',
+  EXPIRED = 'Expired'
 }
 export enum CampaignActionType {
+  'TEMPLATE_VIEW' = 'Template View',
   'CREATE_CAMPAIGN' = 'Create Campaign',
   'CAMPAIGN_EDIT' = 'Campaign Edit',
   'CUSTOMER_EDIT' = 'Customer Edit',
   'PRODUCT_EDIT' = 'Product Edit',
+  'PREVIEW' = 'Preview',
 }
 
 export enum CampaignMessageStatus {
@@ -90,6 +93,8 @@ export interface CampaignItem {
   id: string;
   createdDate: string;
   updatedDate: string;
+  startDate: string;
+  endDate: string; 
   code: string;
   name: string;
   customers?: customer[];
@@ -292,6 +297,10 @@ export interface CampaignDetails {
   productVariants: Product[];
   campaignFunnel: CampaignFunnelDetails;
   returnOnInvestments: ReturnOnInvestmentsDetails;
+  adId: string;
+  postId: string;
+  startDate: string;
+  endDate: string;
 }
 
 export interface CampaignFunnelDetails {

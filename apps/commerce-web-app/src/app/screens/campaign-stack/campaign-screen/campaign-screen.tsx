@@ -33,6 +33,7 @@ import {
   dispatch,
   EpochScreenType,
 } from '@zonofi/seller-rtk-store';
+import _ from 'lodash';
 export const CampaignScreen: React.FC<{}> = () => {
   const { theme } = useContext(ThemeContext);
   const navigate = useNavigate();
@@ -107,11 +108,15 @@ export const CampaignScreen: React.FC<{}> = () => {
                 }}
               />
               <GetString
-                text={`${moment(item?.createdDate).format(
-                  'DD MMM, hh:mm A'
-                )} to ${moment(item?.updatedDate)?.format(
-                  'DD MMM YYYY hh:mm A'
-                )} `}
+                text={`${
+                  item?.startDate && !_.isEmpty(item?.startDate)
+                    ? moment(item?.startDate).format('DD MMM, hh:mm A')
+                    : '-'
+                } to ${
+                  item?.endDate && !_.isEmpty(item?.endDate)
+                    ? moment(item?.endDate)?.format('DD MMM YYYY hh:mm A')
+                    : '-'
+                } `}
                 fontSize="12px"
                 fontColor="#8C8C8C"
                 style={{ whiteSpace: 'nowrap' }}
