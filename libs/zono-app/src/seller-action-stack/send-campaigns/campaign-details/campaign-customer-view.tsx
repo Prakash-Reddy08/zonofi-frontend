@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, FlatList } from 'react-native';
+import { View, ActivityIndicator, FlatList } from 'react-native';
 import {
-  AllContactsData,
   getSearchKey,
-  getSelectedPrincipalAccount,
   getWorkspaceId,
   useAppSelector,
+  AllContactsData,
+  getSelectedPrincipalAccount,
   useLazyGetCampaignCustomersQuery,
 } from '@zonofi/seller-rtk-store';
 import { usePagination } from '../../../helpers';
@@ -13,20 +13,24 @@ import { mapStatusValue } from './map-metric-status';
 import { CustomerItemView } from '../../../buyer-to-seller-stack';
 import { colors, globalStyles } from '../../../styles';
 import { isEmpty } from 'lodash';
+import { ACTUAL_HEIGHT, Strings } from '../../../constants';
+import { Text } from '../../../common';
+import { CampaignCustomerLoader } from './campiagn-customer-loader';
 
 interface CampaignCustomerViewInterface {
   campaignId: string;
   selectedHeaderOptionId: number;
+  isPublished?: boolean;
 }
 export const CampaignCustomerView: React.FC<CampaignCustomerViewInterface> = ({
   campaignId,
   selectedHeaderOptionId,
+  isPublished,
 }) => {
   const [campaignCustomerData, setCampaignCustomerData] = useState<
     AllContactsData[]
   >([]);
   const [lastPageNo, setLastPageNo] = useState<number | undefined>(undefined);
-
   const workspaceId = useAppSelector(getWorkspaceId);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const searchKey = useAppSelector(getSearchKey);
@@ -35,7 +39,6 @@ export const CampaignCustomerView: React.FC<CampaignCustomerViewInterface> = ({
     useLazyGetCampaignCustomersQuery();
 
   const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
-
 
   useEffect(() => {
     resetPageNo();
@@ -83,7 +86,7 @@ export const CampaignCustomerView: React.FC<CampaignCustomerViewInterface> = ({
               name: firstName || '',
               telephone: phoneNumber || '',
               companyName: firmName || '',
-              status: mapStatusValue(metric),
+              status: isPublished ? mapStatusValue(metric) : '',
               customerCode: customerCode || '',
             },
           };
@@ -112,12 +115,41 @@ export const CampaignCustomerView: React.FC<CampaignCustomerViewInterface> = ({
     );
   }, [campaignCustomersResponse]);
 
-  const ListEmptyComponent = () => <></>;
   const handleEndReached = () => {
     if (!isEmpty(campaignCustomersResponse.data?.data?.customers)) {
       nextPage();
     }
   };
+
+  const ListEmptyComponent = () => (
+    <View
+      style={[
+        globalStyles.mH16,
+        globalStyles.borderRd12,
+        globalStyles.alCentJcCenter,
+        {
+          backgroundColor: colors['lightTheme'].white,
+          height: ACTUAL_HEIGHT * 0.75,
+          elevation: 2,
+        },
+      ]}
+    >
+      <View style={[globalStyles.p16]}>
+        <Text
+          style={[
+            globalStyles.ttHovesMedium14,
+            { color: colors['lightTheme'].black },
+          ]}
+        >
+          {Strings.NO_CUSTOMERS_ADDED}
+        </Text>
+      </View>
+    </View>
+  );
+
+  if (pageNo == 1 && config.loading) {
+    return <CampaignCustomerLoader />;
+  }
 
   return (
     <FlatList
@@ -125,6 +157,7 @@ export const CampaignCustomerView: React.FC<CampaignCustomerViewInterface> = ({
       keyExtractor={(item, index) => index.toString()}
       renderItem={({ item, index }) => (
         <CustomerItemView
+          key={index}
           item={item}
           index={index}
           isDisabled={true}

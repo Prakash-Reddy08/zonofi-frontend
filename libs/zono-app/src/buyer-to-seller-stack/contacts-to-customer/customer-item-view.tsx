@@ -8,9 +8,7 @@ import { LOTTIE, SVGS } from '../../assets';
 import LottieView from 'lottie-react-native';
 import { colors, globalStyles } from '../../styles';
 import { Avatar, Divider, Text } from '../../common';
-import LinearGradient from 'react-native-linear-gradient';
-import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
-import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
+import { Strings } from '../../constants';
 
 interface CustomerItemView {
   item: AllContactsData;
@@ -21,7 +19,6 @@ interface CustomerItemView {
   showSelection?: boolean;
   showStatus?: boolean;
   containerStyle?: ViewStyle;
-  isLoading?: boolean;
 }
 
 type StatusType =
@@ -41,10 +38,7 @@ export const CustomerItemView: React.FC<CustomerItemView> = ({
   showSelection = false,
   showStatus = false,
   containerStyle,
-  isLoading = false,
 }) => {
-  const ShimmerView = createShimmerPlaceholder(LinearGradient);
-
   const allSelectedCustomerIds = useAppSelector(getBuyerSelectedIds) ?? [];
   const isSelected = allSelectedCustomerIds?.includes(item?.id);
   const { customerDetails } = item || {};
@@ -105,22 +99,20 @@ export const CustomerItemView: React.FC<CustomerItemView> = ({
   };
 
   const messageSentStatus = (status: string) => {
-    const statusComponent =
-      messageStatusComponents[status as StatusType] ||
-      messageStatusComponents.Sending;
+    const statusComponent = messageStatusComponents?.[status as StatusType];
 
     return (
-      <View style={[globalStyles.flexRowAlCenter, statusComponent.viewStyle]}>
+      <View style={[globalStyles.flexRowAlCenter, statusComponent?.viewStyle]}>
         <Text
           style={[
             globalStyles.ttHovesRegular12,
             globalStyles.mR4,
-            statusComponent.textStyle,
+            statusComponent?.textStyle,
           ]}
         >
-          {statusComponent.text}
+          {statusComponent?.text}
         </Text>
-        {statusComponent.icon}
+        {statusComponent?.icon}
       </View>
     );
   };

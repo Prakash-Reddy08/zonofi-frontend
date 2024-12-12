@@ -31,7 +31,7 @@ import {
   useLazyGetCampaignDetailsQuery,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
-import { camelCase, startCase } from 'lodash';
+import { camelCase, isEmpty, startCase } from 'lodash';
 
 export const CampaignDetailsScreen: React.FC<
   CampaignStackNavProps<'CampaignDetailsScreen'>
@@ -216,6 +216,10 @@ export const CampaignDetailsScreen: React.FC<
   const handleGoBack = () => navigation.canGoBack() && navigation.goBack();
   const handleMenuToggle = () => setMenuOptionsOpen((prev) => !prev);
 
+  console.log(
+    'isEmpty(campaignDetails?.data?.publishedDate)-==-=--=-=<>>>',
+    isEmpty(campaignDetails?.data?.publishedDate)
+  );
   return (
     <View
       style={[
@@ -253,6 +257,7 @@ export const CampaignDetailsScreen: React.FC<
         <CampaignCustomerView
           campaignId={campaignId}
           selectedHeaderOptionId={selectedHeaderOptionId}
+          isPublished={!isEmpty(campaignDetails?.data?.publishedDate)}
         />
       ) : (
         <></>
