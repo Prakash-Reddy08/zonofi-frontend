@@ -58,7 +58,9 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
         <div style={{ display: 'flex', alignItems: 'center' }}>
           <GetString
             text={
-              CampaignActionType.CAMPAIGN_EDIT
+              actionType === CampaignActionType.TEMPLATE_VIEW
+                ? 'Create Campaign'
+                : CampaignActionType.CAMPAIGN_EDIT
                 ? 'Edit Campaign'
                 : CampaignActionType.CUSTOMER_EDIT
                 ? 'Edit Customer'
@@ -68,7 +70,7 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
             fontStyle="semibold"
             style={{ marginRight: 4 }}
           />
-          {status && (
+          {status && !(actionType === CampaignActionType.TEMPLATE_VIEW) && (
             <GetStatus
               text={status}
               bgColor={getColor(status).bgColor}
@@ -80,10 +82,13 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
       )}
 
       <div className="create-campaign-drawer-header-coin-close-btn">
-        {/* <div className="create-campaign-drawer-header-coin">
-          <img alt="zo-coin" src={SHARED_SVGS.ZoCoinIcon} />
-          <GetString text="2000" fontStyle='semibold'/>
-        </div> */}
+        {!(actionType === CampaignActionType.TEMPLATE_VIEW) && (
+          <div className="create-campaign-drawer-header-coin">
+            <img alt="zo-coin" src={SHARED_SVGS.ZoCoinIcon} />
+            <GetString text="2000" fontStyle="semibold" />
+          </div>
+        )}
+
         <SHARED_SVGS.CloseCross
           onClick={() => onClose()}
           style={{ width: '16px', height: '16px', cursor: 'pointer' }}

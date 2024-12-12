@@ -21,7 +21,7 @@ import _ from 'lodash';
 import { Strings, getDocumentAsync, getFileSize } from '@zonofi/shared';
 import { checkIsValidFile } from '@zonofi/common';
 
-const steps = ['Details', 'Products', 'Customers'];
+const steps = ['Details', 'Products', 'Customers', 'Preview'];
 interface CreareCampaignProps {
   actionType: CampaignActionType;
   onClose: () => void;
