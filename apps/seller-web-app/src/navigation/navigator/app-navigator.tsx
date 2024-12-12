@@ -81,9 +81,6 @@ const AppNavigator: React.FC = () => {
   }, [userId]);
 
   usePubnubListener();
-  useGetUnreadMessageCount(
-    selectedPrincipalAccount?.principalWorkspaceId || workspaceId || ''
-  );
 
   useApplySiftFromReduxStore(location, navigate);
 
