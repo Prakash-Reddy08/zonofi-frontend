@@ -16,14 +16,15 @@ import { colors, globalStyles } from '../../../styles';
 import { CampaignEmptyView } from './campaign-empty-view';
 import { CustomerItemView } from '../../../buyer-to-seller-stack';
 import { CampaignCustomerLoader } from './campiagn-customer-loader';
-import { ChipsFilterView } from 'libs/zono-app/src/common';
-import { CampaignStatusMap, ChipItem } from 'libs/zono-app/src/types';
+import { ChipsFilterView } from '../../../common';
+import { CampaignStatusMap, ChipItem } from '../../../types';
 
 interface CampaignCustomerViewInterface {
   campaignId: string;
   selectedHeaderOptionId: number;
   isPublished?: boolean;
 }
+
 export const CampaignCustomerView: React.FC<CampaignCustomerViewInterface> = ({
   campaignId,
   selectedHeaderOptionId,
@@ -36,9 +37,7 @@ export const CampaignCustomerView: React.FC<CampaignCustomerViewInterface> = ({
   const [customerStatsFilter, setCustomerStatsFilter] = useState<ChipItem[]>(
     []
   );
-  const [selectedStatsIds, setSelectedStatusIds] = useState([
-    { id: '', value: 'All' },
-  ]);
+  const [selectedStatsIds, setSelectedStatusIds] = useState<string[]>(['']);
   const workspaceId = useAppSelector(getWorkspaceId);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const searchKey = useAppSelector(getSearchKey);
@@ -50,11 +49,11 @@ export const CampaignCustomerView: React.FC<CampaignCustomerViewInterface> = ({
 
   useEffect(() => {
     resetPageNo();
-  }, []);
+  }, [selectedStatsIds]);
 
   useEffect(() => {
     if (campaignId && selectedHeaderOptionId === 1) {
-      const stats = '';
+      const stats = selectedStatsIds[0];
       fetchCampaignCustomer({
         id: campaignId,
         ...(searchKey ? { searchKey } : {}),
@@ -66,7 +65,7 @@ export const CampaignCustomerView: React.FC<CampaignCustomerViewInterface> = ({
           selectedPrincipal?.principalWorkspaceId || workspaceId,
       });
     }
-  }, [campaignId, selectedHeaderOptionId]);
+  }, [pageNo, campaignId, selectedHeaderOptionId, selectedStatsIds]);
 
   useEffect(() => {
     if (
@@ -76,29 +75,29 @@ export const CampaignCustomerView: React.FC<CampaignCustomerViewInterface> = ({
       campaignCustomersResponse.data?.data?.customers
     ) {
       const currentPageNo = campaignCustomersResponse?.originalArgs?.pageNo;
-      const customerData = campaignCustomersResponse.data?.data?.customers.map(
-        (customer) => {
-          const {
-            inviteId,
-            customerCode,
-            firmName,
-            firstName,
-            phoneNumber,
-            metric,
-          } = customer;
-          return {
-            id: inviteId,
-            phone: phoneNumber || '',
-            customerDetails: {
-              name: firstName || '',
-              telephone: phoneNumber || '',
-              companyName: firmName || '',
-              status: isPublished ? mapStatusValue(metric) : '',
-              customerCode: customerCode || '',
-            },
-          };
-        }
-      );
+      const filterData = campaignCustomersResponse.data?.data?.filter;
+      const customers = campaignCustomersResponse.data?.data?.customers;
+      const customerData = customers.map((customer) => {
+        const {
+          inviteId,
+          customerCode,
+          firmName,
+          firstName,
+          phoneNumber,
+          metric,
+        } = customer;
+        return {
+          id: inviteId,
+          phone: phoneNumber || '',
+          customerDetails: {
+            name: firstName || '',
+            telephone: phoneNumber || '',
+            companyName: firmName || '',
+            status: isPublished ? mapStatusValue(metric) : '',
+            customerCode: customerCode || '',
+          },
+        };
+      });
       setCampaignCustomerData((prevData) => {
         if (currentPageNo === 1) {
           return customerData ?? [];
@@ -111,34 +110,27 @@ export const CampaignCustomerView: React.FC<CampaignCustomerViewInterface> = ({
         }
       });
 
-      const customerChipItems =
-        campaignCustomersResponse.data?.data?.customers?.reduce(
-          (acc, customer) => {
-            if (customer.metric && typeof customer.metric === 'object') {
-              Object.keys(customer.metric).forEach((key) => {
-                const mappedStatus =
-                  CampaignStatusMap[key as keyof typeof CampaignStatusMap];
-                if (mappedStatus) {
-                  acc.push({
-                    id: key,
-                    value: mappedStatus,
-                  });
-                } else {
-                  acc.push({
-                    id: key,
-                    value: 'Failed',
-                  });
-                }
-              });
-            }
-            return acc;
-          },
-          [] as ChipItem[]
-        );
-      const updatedChipItems = [{ id: '', value: 'All' }, ...customerChipItems];
+      const customerChipItems: ChipItem[] = filterData.reduce(
+        (acc, filterItem) => {
+          if (filterItem.type === 'status') {
+            filterItem.options.forEach((option) => {
+              const mappedStatus =
+                CampaignStatusMap[
+                  option.name as keyof typeof CampaignStatusMap
+                ];
 
-      setCustomerStatsFilter(updatedChipItems);
-      setCustomerStatsFilter(customerChipItems);
+              acc.push({
+                id: option.name,
+                value: mappedStatus || 'Failed',
+              });
+            });
+          }
+          return acc;
+        },
+        [] as ChipItem[]
+      );
+
+      setCustomerStatsFilter([{ id: '', value: 'All' }, ...customerChipItems]);
       setLastPageNo(currentPageNo);
     }
   }, [campaignCustomersResponse, config]);
@@ -157,6 +149,10 @@ export const CampaignCustomerView: React.FC<CampaignCustomerViewInterface> = ({
     }
   };
 
+  const handleChipPress = (item: ChipItem) => {
+    setSelectedStatusIds([item.id]);
+  };
+
   if (pageNo == 1 && config.loading) {
     return <CampaignCustomerLoader />;
   }
@@ -165,7 +161,7 @@ export const CampaignCustomerView: React.FC<CampaignCustomerViewInterface> = ({
     <View>
       <ChipsFilterView
         selectedIds={selectedStatsIds}
-        onPress={(item) => {}}
+        onPress={handleChipPress}
         chipsList={customerStatsFilter}
       />
       <FlatList

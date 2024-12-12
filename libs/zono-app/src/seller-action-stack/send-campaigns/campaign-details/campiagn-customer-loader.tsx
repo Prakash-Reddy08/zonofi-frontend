@@ -46,7 +46,7 @@ export const CampaignCustomerLoader: React.FC = () => {
                 style={[
                   globalStyles.mL16,
                   globalStyles.justifyContentCenter,
-                  globalStyles.mT14,
+                  globalStyles.mT12,
                 ]}
               >
                 {renderShimmer(0.012, 0.35, [globalStyles.borderRd8])}

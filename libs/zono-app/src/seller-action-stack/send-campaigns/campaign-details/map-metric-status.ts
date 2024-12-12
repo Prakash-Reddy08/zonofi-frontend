@@ -1,19 +1,13 @@
-export const mapStatusValue = (metric?: Record<string, any>) => {
+import { CampaignStatusMap } from '../../../types';
+
+export const mapStatusValue = (metric?: Record<string, any>): string => {
   if (!metric) {
     return 'Sending';
   }
-  const statusMap: Record<string, string> = {
-    IMPRESSIONS: 'Impression',
-    ORDERED: 'Ordered',
-    ENGAGED: 'Engaged',
-    MESSAGE_SENT: 'Sent',
-    MESSAGE_DELIVERED: 'Sent',
-    MESSAGE_SEEN: 'Impression',
-  };
 
   for (const key in metric) {
-    if (statusMap[key as keyof typeof statusMap]) {
-      return statusMap[key as keyof typeof statusMap];
+    if (CampaignStatusMap[key as keyof typeof CampaignStatusMap]) {
+      return CampaignStatusMap[key as keyof typeof CampaignStatusMap];
     }
   }
 

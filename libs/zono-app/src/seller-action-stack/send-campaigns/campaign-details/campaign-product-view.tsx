@@ -117,20 +117,29 @@ export const CampaignProductsView: React.FC<CampaignProductsViewProps> = ({
   return (
     <View>
       <View style={[globalStyles.mT16, globalStyles.mL16]}>
-        <Text
-          style={[
-            globalStyles.ttHovesDemiBold14,
-            { color: colors['lightTheme'].black },
+        <ShimmerView
+          height={ACTUAL_HEIGHT * 0.02}
+          width={ACTUAL_WIDTH * 0.25}
+          visible={!config.loading}
+          shimmerStyle={[
+            globalStyles.borderRd8,
           ]}
         >
-          {`${getMetricValue(
-            Number(campaignProductsResponse?.data?.data?.total ?? 0)
-          )} ${
-            Number(campaignProductsResponse?.data?.data?.total) > 9
-              ? Strings.PRODUCTS
-              : Strings.PRODUCT
-          }`}
-        </Text>
+          <Text
+            style={[
+              globalStyles.ttHovesDemiBold14,
+              { color: colors['lightTheme'].black },
+            ]}
+          >
+            {`${getMetricValue(
+              Number(campaignProductsResponse?.data?.data?.total ?? 0)
+            )} ${
+              Number(campaignProductsResponse?.data?.data?.total) > 9
+                ? Strings.PRODUCTS
+                : Strings.PRODUCT
+            }`}
+          </Text>
+        </ShimmerView>
       </View>
       <FlatList
         data={productVariantsData}
