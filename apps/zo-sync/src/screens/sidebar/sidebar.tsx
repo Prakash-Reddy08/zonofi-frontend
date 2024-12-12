@@ -74,25 +74,6 @@ export const Sidebar: React.FC<SidebarProps> = ({ setCurrScreen }) => {
         </div>
         <div className="sidebar_mid_sec">
           <ul>
-            {/* <li className="companies">
-              <a onClick={() => setCurrScreen('companies')}>
-
-                My Companies
-              </a>
-            </li>
-            <li className="sync">
-              <a onClick={() => setCurrScreen('syncHistory')}>Sync History</a>
-            </li>
-            <li className="products">
-              <a onClick={() => setCurrScreen('products')}>Products</a>
-            </li>
-            <li className="customers">
-              <a onClick={() => setCurrScreen('customers')}>Customers</a>
-            </li>
-            <li className="vouchers">
-              <a>Vouchers</a>
-            </li> */}
-
             {erpSystemCode === 'TALLY' && (
               <li
                 className={`companies ${
@@ -149,6 +130,32 @@ export const Sidebar: React.FC<SidebarProps> = ({ setCurrScreen }) => {
               </a>
             </li>
             <li
+              className={`ledgers ${
+                isActive('/home?screen=ledgers') ? 'active' : ''
+              }`}
+            >
+              <a
+                onClick={() =>
+                  handleNavigation('ledgers', '/home?screen=ledgers')
+                }
+              >
+                Ledgers
+              </a>
+            </li>
+            <li
+              className={`invoices ${
+                isActive('/home?screen=invoices') ? 'active' : ''
+              }`}
+            >
+              <a
+                onClick={() =>
+                  handleNavigation('invoices', '/home?screen=invoices')
+                }
+              >
+                Invoices
+              </a>
+            </li>
+            {/* <li
               className={`vouchers ${
                 isActive('/home?screen=vouchers') ? 'active' : ''
               }`}
@@ -160,17 +167,11 @@ export const Sidebar: React.FC<SidebarProps> = ({ setCurrScreen }) => {
               >
                 Vouchers
               </a>
-            </li>
+            </li> */}
           </ul>
         </div>
         <div className="sidebar_last_sec">
           <ul>
-            {/* <li className="settings">
-              <a onClick={() => setCurrScreen('settings')}>
-
-                Settings
-              </a>
-            </li> */}
             <li
               className={`settings ${
                 isActive('/home?screen=settings') ? 'active' : ''

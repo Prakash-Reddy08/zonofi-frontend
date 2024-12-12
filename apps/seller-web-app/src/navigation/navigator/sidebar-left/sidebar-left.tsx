@@ -64,7 +64,7 @@ export const SideBarLeft: React.FC<SideBarLeftProps> = ({ tourRefs }) => {
   const [isOpen, setIsOpen] = useState(false);
 
   const renderAppSideBar = () => {
-    const sideBarList = sideBarLeft(loggedInUser, tourRefs, isPharmConnect);
+    const sideBarList = sideBarLeft(loggedInUser);
 
     const handleSideBarEntityClick = (prop) => {
       if (!prop.disable && prop?.dynamicPath) {

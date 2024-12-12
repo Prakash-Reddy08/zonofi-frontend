@@ -8,12 +8,12 @@ import {
 } from '@zonofi/sync-store';
 import './settings.scss';
 import { useLocation } from 'react-router-dom';
+import { toast, ToastContainer } from 'react-toastify';
 
 export const Settings: React.FC = () => {
   const location = useLocation();
   const getSettingsConfig = useAppSelector(getSettingsPreference);
   const selectedErpType = useAppSelector(getSelectedErpType);
-  const [status, setStatus] = useState('');
 
   const [config, setConfig] = useState({
     ipAddress: '',
@@ -22,41 +22,34 @@ export const Settings: React.FC = () => {
     frequency: 1,
     folderPath: '',
   });
+  const [isSaved, setIsSaved] = useState(false);
+  const [isChanged, setChanged] = useState(false);
 
-  // const handleSubmit = (e: React.FormEvent) => {
-  //   e.preventDefault();
-  //   dispatch(
-  //     updatePreferences({
-  //       ipAddress: config?.ipAddress,
-  //       port: config?.port,
-  //       folderPath: config?.folderPath,
-  //       syncType: config?.syncType,
-  //       frequency: config?.frequency,
-  //       scheduler: {
-  //         type: undefined,
-  //         frequenncy: undefined,
-  //       },
-  //     })
-  //   );
-  // };
-
-  const onChangeVal = (name, value) => {
-    const temp = { ...config };
-    temp[name] = value;
-    setConfig({ ...temp });
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
     dispatch(
       updatePreferences({
-        ipAddress: temp?.ipAddress,
-        port: temp?.port,
-        folderPath: temp?.folderPath,
-        syncType: temp?.syncType,
-        frequency: temp?.frequency,
+        ipAddress: config?.ipAddress,
+        port: config?.port,
+        folderPath: config?.folderPath,
+        syncType: config?.syncType,
+        frequency: config?.frequency,
         scheduler: {
           type: undefined,
           frequenncy: undefined,
         },
       })
     );
+    setIsSaved(true);
+    setChanged(false);
+    toast.success('Changes saved successfully!');
+  };
+
+  const onChangeVal = (name, value) => {
+    const temp = { ...config };
+    temp[name] = value;
+    setConfig({ ...temp });
+    setChanged(true);
   };
 
   const handleSelectFolder = async () => {
@@ -67,19 +60,16 @@ export const Settings: React.FC = () => {
         console.log('Raw API Response:', response);
         if (response?.success) {
           onChangeVal('folderPath', response?.folderPath);
-          setStatus('');
         } else {
-          setStatus('Folder selection was canceled.');
+          console.log('Folder selection was canceled.');
         }
       })
       .catch((error) => {
         console.error('Error fetching companies:', error);
       });
   };
-  
-  const syncNow = () => {
-    
-  }
+
+  const syncNow = () => {};
 
   useEffect(() => {
     setConfig({
@@ -93,11 +83,12 @@ export const Settings: React.FC = () => {
 
   return (
     <div className="settings">
+      <ToastContainer />
       <div className="setting_top_sec">
         <h2>Settings</h2>
         <p>Setup host & port, sync frequency, which kind of vouchers to sync</p>
       </div>
-      <form>
+      <form onSubmit={handleSubmit}>
         {selectedErpType === 'TALLY' ? (
           <>
             <div className="form-group">
@@ -177,10 +168,11 @@ export const Settings: React.FC = () => {
               Manual Sync
             </label>
           </div>
-          {selectedErpType === 'CUSTOM' &&
-            config?.syncType === 'Manual Sync' && (
-              <button className="sync-now-btn" onClick={syncNow}>Sync Now</button>
-            )}
+          {selectedErpType === 'CUSTOM' && config?.syncType === 'Manual Sync' && (
+            <button className="sync-now-btn" onClick={syncNow}>
+              Sync Now
+            </button>
+          )}
         </div>
 
         <div className="form-group arrow">
@@ -206,6 +198,9 @@ export const Settings: React.FC = () => {
               Changes Saved
             </button>
           )} */}
+          <button type="submit" className="save-btn" disabled={!isChanged}>
+            Save Changes
+          </button>
         </div>
       </form>
     </div>

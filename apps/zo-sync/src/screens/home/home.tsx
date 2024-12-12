@@ -6,7 +6,10 @@ import { Settings } from '../settings/settings';
 import { Products } from '../products/products';
 import { Customers } from '../customers/customers';
 import { Synchistory } from '../sync-history/sync-history';
+import { Invoices } from '../invoices/invoices';
+import { Ledger } from '../ledgers/ledger';
 import { getSelectedErpType, useAppSelector } from '@zonofi/sync-store';
+
 import { Vouchers } from '../vouchers/vouchers';
 import { SettingInstructions } from '../setting-instructions/setting-instructions';
 import './home.scss';
@@ -30,7 +33,6 @@ export const Home: React.FC = () => {
 
   const renderScreen = () => {
     if (erpSystemCode === 'CUSTOM') {
-      // Add these screens for 'CUSTOM' ERP system as well
       switch (currScreen) {
         case 'companies':
           return <Companies />;
@@ -49,7 +51,6 @@ export const Home: React.FC = () => {
       }
     }
 
-    // If ERP system is not 'CUSTOM', return default screens
     switch (currScreen) {
       case 'companies':
         return <Companies />;
@@ -63,6 +64,10 @@ export const Home: React.FC = () => {
         return <Vouchers />;
       case 'settings':
         return <Settings />;
+      case 'invoices':
+        return <Invoices />;
+      case 'ledgers':
+        return <Ledger />;
       default:
         return <Settings />;
     }

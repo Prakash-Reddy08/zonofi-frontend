@@ -4,6 +4,7 @@ import { Provider as ReduxProvider } from 'react-redux';
 import { Home, Syncfiles, Login } from '../screens';
 import './app.scss';
 import { store } from '@zonofi/sync-store';
+import 'react-toastify/dist/ReactToastify.css';
 
 const App: React.FC = () => {
   return (
