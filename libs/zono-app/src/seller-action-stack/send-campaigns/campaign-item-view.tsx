@@ -5,10 +5,10 @@ import { isEmpty } from 'lodash';
 import { SVGS } from '../../assets';
 import Icon from 'react-native-easy-icon';
 import { Divider, Text } from '../../common';
+import { getMetricValue } from '../../helpers';
 import { colors, globalStyles } from '../../styles';
 import { ACTUAL_WIDTH, Strings } from '../../constants';
 import { CampaignItem } from '@zonofi/seller-rtk-store';
-import { getMetricValue } from '../../helpers';
 
 interface CampaignItemProps {
   item: CampaignItem;
@@ -106,7 +106,7 @@ export const CampaignItemView: React.FC<CampaignItemProps> = ({
                         item?.customersCount
                       )}`
                     : `${Strings.TARGETS}: ${getMetricValue(
-                        item?.metric?.target
+                        item?.customersCount
                       )}`
                 }`}
               </Text>

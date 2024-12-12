@@ -4,12 +4,12 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { TouchableOpacity, View, ViewStyle } from 'react-native';
+import { LOTTIE, SVGS } from '../../assets';
+import LottieView from 'lottie-react-native';
 import { colors, globalStyles } from '../../styles';
 import { Avatar, Divider, Text } from '../../common';
-import { LOTTIE, SVGS } from '../../assets';
-import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
-import LottieView from 'lottie-react-native';
 import LinearGradient from 'react-native-linear-gradient';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 
 interface CustomerItemView {
@@ -142,47 +142,24 @@ export const CustomerItemView: React.FC<CustomerItemView> = ({
         onPress={() => onCustomerPress?.(item?.id)}
       >
         <View style={[globalStyles.flexRowAlCenter]}>
-          {isLoading ? (
-            <ShimmerView
-              height={ACTUAL_HEIGHT * 0.05}
-              width={ACTUAL_WIDTH * 0.11}
-              style={[globalStyles.borderRd100, globalStyles.mH16]}
-            />
-          ) : (
-            <Avatar profileUrl="" title={customerDetails?.name} size={38} />
-          )}
-
+          <Avatar profileUrl="" title={customerDetails?.name} size={38} />
           <View>
-            <ShimmerView
-              visible={!isLoading}
-              height={ACTUAL_HEIGHT * 0.016}
-              width={ACTUAL_WIDTH * 0.3}
-              style={[globalStyles.borderRd8]}
+            <Text
+              style={[
+                globalStyles.ttHovesMedium14,
+                { color: colors['lightTheme'].black },
+              ]}
             >
-              <Text
-                style={[
-                  globalStyles.ttHovesMedium14,
-                  { color: colors['lightTheme'].black },
-                ]}
-              >
-                {customerDetails?.name}
-              </Text>
-            </ShimmerView>
-            <ShimmerView
-              visible={!isLoading}
-              height={ACTUAL_HEIGHT * 0.016}
-              width={ACTUAL_WIDTH * 0.3}
-              style={[globalStyles.borderRd8]}
+              {customerDetails?.name}
+            </Text>
+            <Text
+              style={[
+                globalStyles.ttHovesRegular12,
+                { color: colors['lightTheme'].dimGray },
+              ]}
             >
-              <Text
-                style={[
-                  globalStyles.ttHovesRegular12,
-                  { color: colors['lightTheme'].dimGray },
-                ]}
-              >
-                {customerDetails?.telephone?.slice(3)}
-              </Text>
-            </ShimmerView>
+              {customerDetails?.telephone?.slice(3)}
+            </Text>
           </View>
         </View>
         {showSelection && (
@@ -190,16 +167,11 @@ export const CustomerItemView: React.FC<CustomerItemView> = ({
             {isSelected ? <SVGS.SelectedCheck /> : <SVGS.UnselectedCheck />}
           </View>
         )}
-        {showStatus &&
-          (isLoading ? (
-            <View style={[globalStyles.mR10]}>
-              {messageSentStatus('Sending')}
-            </View>
-          ) : (
-            <View style={[globalStyles.mR10]}>
-              {messageSentStatus(String(item?.customerDetails?.status))}
-            </View>
-          ))}
+        {showStatus && (
+          <View style={[globalStyles.mR10]}>
+            {messageSentStatus(String(item?.customerDetails?.status))}
+          </View>
+        )}
       </TouchableOpacity>
       {index !== datalength - 1 && (
         <Divider
