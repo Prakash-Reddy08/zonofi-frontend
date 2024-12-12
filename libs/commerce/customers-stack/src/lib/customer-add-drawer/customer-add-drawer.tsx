@@ -18,6 +18,7 @@ import {
   useCreateCustomerMutation,
   useLazyGetAllStatesQuery,
   useLazyGetDivisionsQuery,
+  useAddCustomersMutation,
 } from '@zonofi/seller-rtk-store';
 import { useDrawer } from '@zonofi/seller-utilities';
 import dayjs from 'dayjs';
@@ -126,10 +127,21 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
   const [getStatesAPI, getStatesAPIResponse] = useLazyGetAllStatesQuery();
   const [createCustomerAPI, createCustomerAPIResponse] =
     useCreateCustomerMutation();
+  const [createCustomersAPI, createCustomersAPIResponse] =
+    useAddCustomersMutation();
   const [divisionsAPI, divisionsAPIResponse] = useLazyGetDivisionsQuery();
 
   const workspaceId = useAppSelector(getWorkspaceId);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const cleanObject = (obj: any): any =>
+    Object.fromEntries(
+      Object.entries(obj)
+        .filter(([, value]) => value !== undefined && value !== null && value !== '') // Remove empty values
+        .map(([key, value]) => [
+          key,
+          typeof value === 'object' && !Array.isArray(value) ? cleanObject(value) : value, // Recursively clean nested objects
+        ])
+    );
 
   // const linkCustomComponent = () => {
   //   return (
@@ -452,7 +464,6 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
     }
 
     let newCustomer: CreateCustomerRequest = {
-      senderWorkspaceId: workspaceId,
       phone: '091' + customerDetails?.mobile,
       phone2: '091' + customerDetails?.mobile2,
       customerDetails: {
@@ -474,7 +485,7 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
               ),
             }
           : {}),
-        distributorCode: customerDetails?.code,
+        customerCode: customerDetails?.code,
         physicalAddress: {
           address1: customerDetails?.address1,
           address2: customerDetails?.address2,
@@ -506,10 +517,17 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
         },
       };
     }
-    createCustomerAPI({
-      workspaceId: workspaceId,
-      body: newCustomer,
-    });
+
+    // createCustomerAPI({
+    //   workspaceId: workspaceId,
+    //   body: newCustomer,
+    // });
+
+    const payload = {
+      sellerWorkspaceId: workspaceId,
+      customers: [newCustomer],
+    };
+    createCustomersAPI(payload);
   };
 
   const onBulkEditSave = () => {
@@ -674,8 +692,12 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
   }, [getStatesAPIResponse]);
 
   useEffect(() => {
-    if (createCustomerAPIResponse?.isSuccess) {
-      if (createCustomerAPIResponse?.data?.status === 'created') {
+    if (createCustomersAPIResponse?.isSuccess) {
+      console.log(createCustomersAPIResponse, 'return the customerApi');
+      if (
+        createCustomersAPIResponse?.data?.message ===
+        'All operations successful'
+      ) {
         if (customerDetails?.id) {
           dispatch(
             showToast({
@@ -685,7 +707,8 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
               responseStatus: 'Success',
             })
           );
-        } else {
+        }
+        else {
           dispatch(
             showToast({
               message: 'Customer created successfully!',
@@ -698,13 +721,13 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
         onCloseAddCustomerDrawer(true);
         setFormEdited(false);
       }
-    } else if (createCustomerAPIResponse?.isError) {
+    } else if (createCustomersAPIResponse?.isError) {
       setErrorModal({
         show: true,
-        message: (createCustomerAPIResponse?.error as any)?.data?.message,
+        message: (createCustomersAPIResponse?.error as any)?.data?.message,
       });
     }
-  }, [createCustomerAPIResponse]);
+  }, [createCustomersAPIResponse]);
 
   useEffect(() => {
     if (divisionsAPIResponse?.isSuccess) {
