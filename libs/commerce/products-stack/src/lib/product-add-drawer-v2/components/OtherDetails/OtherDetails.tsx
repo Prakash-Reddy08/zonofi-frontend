@@ -27,6 +27,7 @@ import { CompleteProductFormData } from '../../types';
 import { AvatarNameStatus, taxOptions, uomOptions } from '@zonofi/shared';
 import { ZoInputText } from '@zonofi/zo-components';
 import { ZoSelect } from '@zonofi/zo-components';
+import { ZoTooltip } from '@zonofi/zo-components';
 
 // Create a custom dropdown icon component
 const CustomDropdownIcon = () => (
@@ -515,7 +516,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                               }
                             />
                           }
-                          onDelete={() => {}} // Empty handler to show delete icon
+                          onDelete={() => { }} // Empty handler to show delete icon
                           style={{ margin: '2px' }}
                         />
                       ))}
@@ -863,14 +864,19 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                     type: 'number',
                   }}
                   required={false} name={''} />
-                <Tooltip
+                {/* <Tooltip
                   title="Enter the Pack size, e.g., 6 bottles, 12 pcs, 500g pack, etc."
                   arrow
                 >
                   <button type="button" className="info-button">
                     i
                   </button>
-                </Tooltip>
+                </Tooltip> */}
+                <ZoTooltip
+                  title="Enter the Pack size, e.g., 6 bottles, 12 pcs, 500g pack, etc."
+                  arrowDirection="bottom"
+                  buttonText="i"
+                  theme='dark' />
               </div>
             </div>
           </div>
@@ -897,14 +903,19 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                   }}
                   required={false} // Optional, can be changed if needed
                   name={''} />
-                <Tooltip
+                {/* <Tooltip
                   title="Enter the Box Quantity, e.g., 10, 24, 50, etc."
                   arrow
                 >
                   <button type="button" className="info-button">
                     i
                   </button>
-                </Tooltip>
+                </Tooltip> */}
+                <ZoTooltip
+                  title="Enter the Box Quantity, e.g., 10, 24, 50, etc."
+                  arrowDirection="bottom"
+                  buttonText="i"
+                  theme='dark' />
               </div>
             </div>
           </div>
@@ -942,14 +953,20 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                   required={false} // Optional, can be changed if needed
                   name={''} />
 
-                <Tooltip
+                {/* <Tooltip
                   title="Specify the display order, e.g., 1 for top, 2 for second, etc."
                   arrow
                 >
                   <button type="button" className="info-button">
                     i
                   </button>
-                </Tooltip>
+                </Tooltip> */}
+                <ZoTooltip
+                  title="Specify the display order, e.g., 1 for top, 2 for second, etc."
+                  arrowDirection="bottom"
+                  buttonText="i"
+                  theme='dark'
+                />
               </div>
             </div>
 
@@ -1012,14 +1029,19 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                   name={''}
                 />
 
-                <Tooltip
+                {/* <Tooltip
                   title="Enter the maximum quantity that can be ordered, e.g., 100 units."
                   arrow
                 >
                   <button type="button" className="info-button">
                     i
                   </button>
-                </Tooltip>
+                </Tooltip> */}
+                <ZoTooltip
+                  title="Enter the maximum quantity that can be ordered, e.g., 100 units."
+                  arrowDirection="bottom"
+                  buttonText="i"
+                  theme='dark' />
               </div>
             </div>
 
@@ -1084,11 +1106,11 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                   name={''}
                   textFeildStyleProps={{ paddingRight: 28, }} />
 
-                <Tooltip title="Select the product expiry date" arrow>
+                {/* <Tooltip title="Select the product expiry date" arrow>
                   <button type="button" className="info-button">
                     i
                   </button>
-                </Tooltip>
+                </Tooltip> */}
               </div>
             </div>
 
@@ -1159,14 +1181,20 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                   name={''}
                 />
 
-                <Tooltip
+                {/* <Tooltip
                   title="Enter the total weight including packaging, e.g., 1.2 kg."
                   arrow
                 >
                   <button type="button" className="info-button">
                     i
                   </button>
-                </Tooltip>
+                </Tooltip> */}
+                <ZoTooltip
+                  title="Enter the total weight including packaging, e.g., 1.2 kg."
+                  arrowDirection="bottom"
+                  buttonText="i"
+                  theme='dark' />
+
               </div>
             </div>
 
@@ -1196,14 +1224,19 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                   name={''}
                 />
 
-                <Tooltip
+                {/* <Tooltip
                   title="Enter the net weight of the product, e.g., 1.0 kg."
                   arrow
                 >
                   <button type="button" className="info-button">
                     i
                   </button>
-                </Tooltip>
+                </Tooltip> */}
+                <ZoTooltip
+                  title="Enter the net weight of the product, e.g., 1.0 kg."
+                  arrowDirection="bottom"
+                  buttonText="i"
+                  theme='dark' />
               </div>
             </div>
           </div>
@@ -1232,14 +1265,19 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                   name={''}
                 />
 
-                <Tooltip
+                {/* <Tooltip
                   title="Enter the product volume, e.g., 500 ml, 1 cubic meter, etc."
                   arrow
                 >
                   <button type="button" className="info-button">
                     i
                   </button>
-                </Tooltip>
+                </Tooltip> */}
+                <ZoTooltip
+                  title="Enter the product volume, e.g., 500 ml, 1 cubic meter, etc."
+                  arrowDirection="bottom"
+                  buttonText="i"
+                  theme='dark' />
               </div>
             </div>
           </div>
