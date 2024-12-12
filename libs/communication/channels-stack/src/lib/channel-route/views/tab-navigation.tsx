@@ -1,30 +1,71 @@
 import React from 'react';
 import './tab-navigation.scss';
-import { NewSwitchTabs } from '@zonofi/shared';
 import { About } from './about/about';
 import { Members } from './members/members';
-export const TabNavigation = () => {
-  const [tab, setTab] = React.useState(0);
+import { Footer } from './footer';
+import { useTabNavigation } from '../hooks/useTabNavigation';
+import { IFolderOption } from './about/components/creatable-folder-select';
 
-  const tabs = [{ tabName: 'About' }, { tabName: 'Members' }];
+export type IChannelDetails = {
+  id: string;
+  name: string;
+  folder: IFolderOption;
+  description: string;
+  emojiId: string;
+};
+interface TabNavigationProps {
+  onCloseActionDrawer: () => void;
+}
+export const TabNavigation: React.FC<TabNavigationProps> = ({
+  onCloseActionDrawer,
+}) => {
+  const {
+    channelDetails,
+    setChannelDetails,
+    footerLabel,
+    showIcon,
+    handleFooterBtnClick,
+    tab,
+    selectedCustomerIds,
+    setSelectedCustomerIds,
+    selectedMemberIds,
+    setSelectedMemberIds,
+  } = useTabNavigation({ onCloseActionDrawer });
+
   return (
-    <div className="tab-navigation">
-      <div className="tab-navigation-tabs">
-        <NewSwitchTabs
-          tabs={tabs}
-          selectedTab={tab}
-          setSelectedTab={setTab}
-          tabButtonStyle={{
-            minWidth: 130,
-            height: 48,
-          }}
-        />
-        <div className="divider" />
-        <div className="tab-navigation-tabs-tab">
-          {tab === 0 ? <About /> : <Members />}
+    <>
+      <div className="tab-navigation">
+        <div className="tab-navigation-tabs">
+          {tab === 0 ? (
+            <About
+              channelDetails={channelDetails}
+              setChannelDetails={setChannelDetails}
+            />
+          ) : tab === 1 && channelDetails.id ? (
+            <Members
+              channelId={channelDetails.id}
+              selectedCustomerIds={selectedCustomerIds}
+              setSelectedCustomerIds={setSelectedCustomerIds}
+              selectedMemberIds={selectedMemberIds}
+              setSelectedMemberIds={setSelectedMemberIds}
+            />
+          ) : null}
         </div>
       </div>
-      <div className="tab-navigation-footer">footer</div>
-    </div>
+      {(tab === 0 ||
+        selectedCustomerIds.length > 0 ||
+        selectedMemberIds.length > 0) && (
+        <div className={`tab-navigation-footer ${tab === 0 && 'text-end'}`}>
+          <Footer
+            label={footerLabel}
+            onClick={handleFooterBtnClick}
+            showIcon={showIcon}
+            showText={tab === 1}
+            selectedMemberIds={selectedMemberIds}
+            selectedCustomerIds={selectedCustomerIds}
+          />
+        </div>
+      )}
+    </>
   );
 };

@@ -2,10 +2,11 @@ import React, { useState } from 'react';
 import './member-roles-dropdown.scss';
 import { useOuterClick } from '@zonofi/communication-chats-stack';
 import Icon from 'react-native-easy-icon';
+import { TeamMember } from '@zonofi/seller-rtk-store';
 
 export interface DropdownOption {
-  label: string;
-  value: string;
+  label: TeamMember['role'];
+  value: TeamMember['role'];
 }
 export interface MemberRolesDropdownProps {
   options: DropdownOption[];
@@ -41,7 +42,7 @@ export const MemberRolesDropdown: React.FC<MemberRolesDropdownProps> = ({
         } primary-font-semibold`}
         onClick={toggleDropdown}
       >
-        {selectedOption?.label || 'N/A'}
+        {selectedOption?.label?.toLocaleLowerCase() || 'N/A'}
         <i className={`dropdown-arrow ${isOpen ? 'open' : ''}`}>
           <Icon
             type="feather"
@@ -61,7 +62,7 @@ export const MemberRolesDropdown: React.FC<MemberRolesDropdownProps> = ({
               }`}
               onClick={() => handleOptionClick(option)}
             >
-              {option.label}
+              {option.label?.toLocaleLowerCase()}
             </div>
           ))}
         </div>
