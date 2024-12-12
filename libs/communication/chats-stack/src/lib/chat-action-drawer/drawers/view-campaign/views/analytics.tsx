@@ -142,7 +142,7 @@ export const Analytics: React.FC<AnalyticsProps> = ({ data }) => {
           <div className="view-campaign-analytics-roi-content">
             <div className="view-campaign-analytics-roi-content-box">
               <GetString
-                text="Campaing Budget"
+                text="Campaign Budget"
                 fontColor="#8C8C8C"
                 fontSize="12px"
                 fontStyle="semibold"

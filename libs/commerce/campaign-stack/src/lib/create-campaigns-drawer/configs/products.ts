@@ -7,7 +7,7 @@ export const productList: Record<any, ColumnConfig> = {
     field: 'checkboxText',
   },
   status: {
-   name: 'status',
+   name: 'Status',
    isComponent: true
   },
   scheme: {
