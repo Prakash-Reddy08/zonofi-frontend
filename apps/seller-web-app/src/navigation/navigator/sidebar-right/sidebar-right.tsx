@@ -103,7 +103,6 @@ export const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
       isPrincipalsSelected
     ) => {
       let isHighlighted = false;
-      let unreadMarker = false;
       const currentPath = location.pathname;
 
       const { icon, path, pathMethod, displayText } = sidebarData;
@@ -139,143 +138,46 @@ export const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
       if (path && currentPath.includes(path)) {
         isHighlighted = true;
       }
-      if (displayText === 'Channels') {
-        unreadMarker = hasUnreadMessages.channel;
-      }
-      if (displayText === 'Threads') {
-        unreadMarker = hasUnreadMessages.thread;
-      }
 
       return (
         <Hoverable>
           {({ hovered }) => (
-            <>
-              {unreadMarker && (
-                <View
-                  style={{
-                    height: 10,
-                    width: 10,
-                    borderRadius: 10,
-                    backgroundColor: 'red',
-                    position: 'absolute',
-                    zIndex: 1,
-                    top: 10,
-                    right: 20,
-                  }}
-                />
-              )}
-              {displayText === 'Customers' && isPharmConnect ? (
-                <CustomPopUp
-                  icon={
-                    <View
-                      style={[
-                        {
-                          backgroundColor: hovered
-                            ? '#ffffff33'
-                            : 'transparent',
-                          justifyContent: 'center',
-                          alignItems: 'center',
-                          paddingVertical: 10,
-                          borderRadius: 4,
-                          flex: 1,
-                        },
-                      ]}
-                    >
-                      <CustomSvg
-                        colors={
-                          isHighlighted
-                            ? { fill: theme.sideBar.right.hoverIconColor }
-                            : { fill: theme.sideBar.right.iconColor }
-                        }
-                        width={24}
-                        height={24}
-                        svg={icon}
-                      />
-                      <Text
-                        style={{
-                          color: isHighlighted
-                            ? theme.sideBar.right.hoverIconColor
-                            : theme.sideBar.right.iconColor,
-                          textAlign: 'center',
-                          fontSize: 12,
-                          ...theme.fontConfig.semiBold,
-                        }}
-                        nativeID="seller-sidebar-text"
-                      >
-                        {displayText}
-                      </Text>
-                    </View>
-                  }
-                  arrow={true}
-                  color={'transparent'}
-                  event={'hover'}
-                  content={
-                    <span
-                      style={{
-                        marginTop: -17,
-                        color: colors.white.color,
-                        ...theme.fontConfig.regular,
-                        fontSize: 13,
-                      }}
-                    >
-                      Distributors
-                    </span>
-                  }
-                  border={{
-                    borderRadius: 3,
-                  }}
-                />
-              ) : (
-                <View
-                  style={[
-                    {
-                      backgroundColor: hovered ? '#ffffff33' : 'transparent',
-                      justifyContent: 'center',
-                      alignItems: 'center',
-                      paddingVertical: 10,
-                      borderRadius: 4,
-                      flex: 1,
-                    },
-                  ]}
-                >
-                  <CustomSvg
-                    colors={
-                      isHighlighted
-                        ? { fill: theme.sideBar.right.hoverIconColor }
-                        : { fill: theme.sideBar.right.iconColor }
-                    }
-                    width={24}
-                    height={24}
-                    svg={icon}
-                  />
-                  <Text
-                    style={{
-                      color: isHighlighted
-                        ? theme.sideBar.right.hoverIconColor
-                        : theme.sideBar.right.iconColor,
-                      textAlign: 'center',
-                      fontSize: 12,
-                      ...theme.fontConfig.semiBold,
-                    }}
-                    nativeID="seller-sidebar-text"
-                  >
-                    {displayText}
-                  </Text>
-                </View>
-              )}
-
-              {/* {isHighlighted && (
-                <View
-                  style={{
-                    width: 5,
-                    backgroundColor: colors.royalOrange.color,
-                    height: '100%',
-                    position: 'absolute',
-                    right: 0,
-                  }}
-                />
-              )} */}
-            </>
+            <View
+              style={[
+                {
+                  backgroundColor: hovered ? '#ffffff33' : 'transparent',
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                  paddingVertical: 10,
+                  borderRadius: 4,
+                  flex: 1,
+                },
+              ]}
+            >
+              <CustomSvg
+                colors={
+                  isHighlighted
+                    ? { fill: theme.sideBar.right.hoverIconColor }
+                    : { fill: theme.sideBar.right.iconColor }
+                }
+                width={24}
+                height={24}
+                svg={icon}
+              />
+              <Text
+                style={{
+                  color: isHighlighted
+                    ? theme.sideBar.right.hoverIconColor
+                    : theme.sideBar.right.iconColor,
+                  textAlign: 'center',
+                  fontSize: 12,
+                  ...theme.fontConfig.semiBold,
+                }}
+                nativeID="seller-sidebar-text"
+              >
+                {displayText}
+              </Text>
+            </View>
           )}
         </Hoverable>
       );

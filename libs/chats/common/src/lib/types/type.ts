@@ -27,3 +27,8 @@ export type TemplateButtonKeys =
   | 'reject_payment'
   | 'review_invoice'
   | 'view_dispatch';
+
+export type ChannelCustomType =
+  | 'customerthread'
+  | 'groupthread'
+  | 'issuethread';
