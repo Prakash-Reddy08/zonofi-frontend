@@ -298,7 +298,7 @@ export const Companies: React.FC = () => {
                 {Syncing ? 'Syncing...' : 'Sync Now'}
               </button>
             </li>
-            <span className="pipeline">|</span>
+            <span className="Refreshpipeline">|</span>
             <li className="syncnow">
               <button onClick={fetchCompaniesData}>
                 {Syncing ? 'Refreshing...' : 'Refresh'}
