@@ -32,7 +32,7 @@ export const CampaignDetailHeader: React.FC<CampaignDetailsHeaderProps> = ({
   campaginDetails,
   onPublish,
   onRefresh,
-  showClose = false
+  showClose = false,
 }) => {
   const navigate = useNavigate();
   const { actionButtonOptions, openAction, getColor, setOpenAction } =
@@ -170,7 +170,7 @@ export const CampaignDetailHeader: React.FC<CampaignDetailsHeaderProps> = ({
                 type={'antdesign'}
                 name={'close'}
                 size={24}
-                style={{...globalStyles.mL8, marginRight: -10}}
+                style={{ ...globalStyles.mL8, marginRight: -10 }}
               />
             </div>
           </div>

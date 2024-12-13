@@ -1,20 +1,35 @@
-import React, { Suspense } from 'react';
-import { LoadingSpinner } from '@zonofi/shared';
+import React, { Suspense, useContext } from 'react';
+import { View } from 'react-native';
+import { LoadingSpinner, ThemeContext } from '@zonofi/shared';
+import LinearGradient from 'react-native-linear-gradient';
 import RemoteApp from 'commerce-web-app/Module';
 
 const CommerceWebApp: React.FC = () => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
+
+  // const CommerceWebApp = React.lazy(
+  //   async () => await import('commerce-web-app/Module')
+  // );
+
   return (
-    <div style={{ flex: 1 }}>
+    <LinearGradient
+      colors={Object.values(theme.linearGradient)}
+      style={{ flex: 1 }}
+    >
       <Suspense
         fallback={
-          <div style={{ height: '100vh' }}>
+          <View
+            // @ts-ignore
+            style={{ height: '100vh' }}
+          >
             <LoadingSpinner size={'large'} />
-          </div>
+          </View>
         }
       >
         <RemoteApp />
       </Suspense>
-    </div>
+    </LinearGradient>
   );
 };
 
