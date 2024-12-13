@@ -417,6 +417,7 @@ export interface CustomerData {
   stateName?: string;
   isLoading?: boolean;
   teamCustomers?: AssignedTeamMember[];
+  shippingAddress: string;
 }
 
 export interface AssignedTeamMember {

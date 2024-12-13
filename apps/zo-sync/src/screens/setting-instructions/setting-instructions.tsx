@@ -1,33 +1,24 @@
-import React, { useState } from 'react';
-import './setting-instructions.scss';
+import React from 'react';
 import { useNavigate } from 'react-router-dom';
-
+import './setting-instructions.scss';
+import { getSettingsPreference, useAppSelector } from '@zonofi/sync-store';
+import { Settings } from '../settings/settings';
 
 export const SettingInstructions: React.FC = () => {
   const navigate = useNavigate();
-  const [ipAddress, setIpAddress] = useState<string>('http://localhost');
-  const [port, setPort] = useState<string>('9000');
-  const [syncFrequency, setSyncFrequency] =
-    useState<string>('Every 15 Minutes');
-  const [syncType, setSyncType] = useState<string>('Automatic Sync');
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    alert(`
-      IP Address: ${ipAddress}
-      Port: ${port}
-      Sync Frequency: ${syncFrequency}
-      Sync Type: ${syncType}
-    `);
-  };
+  const columnMappingCompleted = useAppSelector(getSettingsPreference);
 
   const handleNavigation = () => {
     window.open('https://app-prod.zono.digital', '_blank');
   };
 
   const handleConfiguration = () => {
-    navigate('/Settings');
+    navigate('/home?screen=settings');
   };
+
+  if (true) {
+    return <Settings />;
+  }
 
   return (
     <div className="settings">

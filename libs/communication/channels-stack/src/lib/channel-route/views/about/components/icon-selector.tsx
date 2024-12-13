@@ -1,20 +1,19 @@
 import React, { useState } from 'react';
 import './icon-selector.scss';
 import { Z_SVGS } from '@zonofi/seller-design-system';
-import Picker, { Theme } from 'emoji-picker-react';
+import Picker, { Emoji, Theme } from 'emoji-picker-react';
 import { useOuterClick } from '@zonofi/communication-chats-stack';
 
 interface EditableComponentProps {
-  initialValue?: string;
-  onChange: (value: string) => void;
+  emojiId?: string;
+  onChange: (id: string) => void;
 }
 
 export const IconSelector: React.FC<EditableComponentProps> = ({
-  initialValue,
+  emojiId,
   onChange,
 }) => {
   const [isEditing, setIsEditing] = useState(false);
-  const [value, setValue] = useState<string | undefined>(initialValue ?? '#');
 
   const pickerRef = useOuterClick((event) => {
     if ((event.target as Element).closest('.icon-selector-edit')) return;
@@ -28,7 +27,7 @@ export const IconSelector: React.FC<EditableComponentProps> = ({
     <div className="icon-selector-main">
       <div className="icon-selector">
         <span className="icon-selector-selected-icon primary-font-bold">
-          {value}
+          {emojiId ? <Emoji unified={emojiId} /> : '#'}
         </span>
         <div className="icon-selector-edit" onClick={handleEditClick}>
           <Z_SVGS.PencilIcon width={12} height={12} />
@@ -47,9 +46,8 @@ export const IconSelector: React.FC<EditableComponentProps> = ({
             background: '#fff',
             zIndex: 100,
           }}
-          onEmojiClick={({ emoji }) => {
-            setValue(emoji);
-            onChange(emoji);
+          onEmojiClick={({ unified }) => {
+            onChange(unified);
           }}
           open={isEditing}
           theme={Theme.LIGHT}
