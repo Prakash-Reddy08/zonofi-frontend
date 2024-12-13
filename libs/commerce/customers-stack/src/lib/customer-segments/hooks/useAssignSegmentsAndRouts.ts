@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Folder } from '../Dropdown/components/segment-group';
+import { Folder } from '../Drawer/components/segment-group';
 
 const FolderArray: Folder[] = [
   {

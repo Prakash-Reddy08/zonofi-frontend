@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Channel } from '../Dropdown/components/segment-group';
+import { Channel } from '../Drawer/components/segment-group';
 
 const FolderArray: Channel[] = [
   { id: 13, name: 'dsfs' },

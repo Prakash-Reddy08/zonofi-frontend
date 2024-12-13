@@ -79,9 +79,6 @@ import { getConfigValue } from '@zonofi/common';
 import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 import _ from 'lodash';
 import { fetchEventSource } from '@microsoft/fetch-event-source';
-import AssignSegmentsBtn from '../../segments/Dropdown/assign-segments-btn';
-import { RemoveSegmentsBtn } from '../../segments/Dropdown/remove-segments-btn';
-
 interface SortBy {
   sortBy: string;
   sortDirection: string;
@@ -1328,12 +1325,7 @@ const Customers: React.FC = () => {
               loggedInUser !== 'distributor' &&
               !isLedgerFlow &&
               isUserPermittedToCreateCustomers
-                ? [
-                    <>
-                      <CreateCustomerDropdown /> <AssignSegmentsBtn />{' '}
-                      <RemoveSegmentsBtn />
-                    </>,
-                  ]
+                ? [<CreateCustomerDropdown />]
                 : isZonoDigital && loggedInUser !== 'distributor'
                 ? [
                     // <Hoverable>
