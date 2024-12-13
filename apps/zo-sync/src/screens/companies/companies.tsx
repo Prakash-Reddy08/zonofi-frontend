@@ -17,7 +17,7 @@ import {
 } from '@zonofi/sync-components';
 
 export const Companies: React.FC = () => {
-  const [ErpFileUpload] = useErpFileUploadMutation();
+  const [erpFileUploadAPI] = useErpFileUploadMutation();
   const [selectedCompanies, setSelectedCompanies] = useState<string[]>([]);
   const [isSelectAll, setIsSelectAll] = useState(false);
   const [companiesList, setCompaniesList] = useState<any[]>([]);
@@ -133,7 +133,7 @@ export const Companies: React.FC = () => {
         const blob = new Blob([combinedXmlData], { type: 'application/xml' });
         const formData = new FormData();
         formData.append('files', blob, 'tally.xml');
-        ErpFileUpload({
+        erpFileUploadAPI({
           params: {
             syncType: 'Manual',
             erpSystemCode,
