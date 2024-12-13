@@ -46,6 +46,8 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import { getConfigValue } from '@zonofi/common';
 import { Hoverable } from 'react-native-web-hover';
 import _ from 'lodash';
+import { Chips, ChipsListItem } from './components/chips';
+import { SegmentActionsFooter } from './components/segment-actions-footer';
 
 interface SortBy {
   sortBy: string;
@@ -84,6 +86,10 @@ interface CustomerListProps {
   onClickEdit?: (id: number) => any;
   assignActionHandler?: (assignedTeamMember: AssignedTeamMember) => void;
   setBulkInvite?: React.Dispatch<React.SetStateAction<boolean>>;
+  setAssignSegments?: React.Dispatch<React.SetStateAction<boolean>>;
+  setRemoveSegments?: React.Dispatch<React.SetStateAction<boolean>>;
+  assignSegments?: boolean;
+  removeSegments?: boolean;
 }
 
 export const CustomersData: React.FC<CustomerListProps> = ({
@@ -105,6 +111,10 @@ export const CustomersData: React.FC<CustomerListProps> = ({
   assignActionHandler,
   bulkInvite,
   setBulkInvite,
+  setAssignSegments,
+  setRemoveSegments,
+  assignSegments,
+  removeSegments,
 }) => {
   const [inviteViaEmail, inviteResponse] = useInviteViaEmailMutation();
   const [bulkinviteViaEmail, bulkinviteViaEmailResponse] =
@@ -379,11 +389,24 @@ export const CustomersData: React.FC<CustomerListProps> = ({
   const isPharmconnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
 
   const getRowCellDataMap = (customersList: CustomerData[]) => {
-
     return customersList.map((item: CustomerData) => {
       const notInvited = item?.status === 'N';
-     
-
+      const segmentsChips: ChipsListItem[] =
+        item.customer_segment?.map((segment) => {
+          return {
+            backgroundColor: '#F5F5F5',
+            color: '#000',
+            text: segment.channelName,
+          };
+        }) || [];
+      const routeChips: ChipsListItem[] =
+        item.routes?.map((segment) => {
+          return {
+            backgroundColor: '#F5F5F5',
+            color: '#000',
+            text: segment.channelName,
+          };
+        }) || [];
       return {
         customerSelection: {
           title: (
@@ -442,9 +465,37 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                 ]}
               />
             </TouchableOpacity>
-          ) : (
-            <div />
-          ),
+          ) : assignSegments || removeSegments ? (
+            <div
+              onClick={() => {
+                if (selectedRows?.includes(item)) {
+                  setSelectedRows(
+                    selectedRows?.filter((x) => x?.id !== item?.id)
+                  );
+                } else {
+                  setSelectedRows((prev) => [...prev, item]);
+                }
+              }}
+              style={{
+                paddingRight: 20,
+                paddingLeft: 5,
+              }}
+            >
+              <Image
+                source={{
+                  uri: selectedRows?.includes(item)
+                    ? SVGS.Checked
+                    : SVGS.DefaultCheck,
+                }}
+                style={[
+                  {
+                    height: 15,
+                    width: 15,
+                  },
+                ]}
+              />
+            </div>
+          ) : null,
         },
         customerName: {
           companyName: item?.companyName ? item.companyName : item.name,
@@ -461,6 +512,8 @@ export const CustomersData: React.FC<CustomerListProps> = ({
           isActive: item.isActive,
         },
         customerCode: item?.distributorCode,
+        segments: <Chips tags={segmentsChips} />,
+        routes: <Chips tags={routeChips} />,
         mobileNumber: item?.phone,
         numberOfDivisions: item?.divisionCount,
         dlNumber: item.dlNumber,
@@ -897,92 +950,112 @@ export const CustomersData: React.FC<CustomerListProps> = ({
         modalContent={shareLinkContent()}
       />
       {selectedRows?.length ? (
-        <CustomFooter
-          left={
-            <Text
-              style={{
-                color: theme.text.primary,
-                fontFamily: theme.fontConfig.bold.fontFamily,
-              }}
-            >{`${selectedRows.length} Customers Selected`}</Text>
-          }
-          right={
-            <View
-              style={{
-                flexDirection: 'row',
-              }}
-            >
-              <Button
-                variant={
-                  !bulkinviteViaEmailResponse?.isLoading ? 'gradient' : 'plain'
-                }
-                plainColor={colors.chineseWhite.primary}
-                gradientColors={Object.values(theme.gradientButton)}
-                text={
-                  bulkinviteViaEmailResponse?.isLoading
-                    ? 'Please wait...'
-                    : 'Invite with Email'
-                }
-                onPress={() => inviteAll('EMAIL')}
-                textStyle={[
-                  styles.buttonText,
-                  {
-                    fontFamily: theme.fontConfig.semiBold.fontFamily,
-                  },
-                ]}
-                style={[
-                  styles.button,
-                  {
-                    marginRight: 10,
-                  },
-                ]}
-                icon={
-                  <Icon
-                    type={'font-awesome'}
-                    name={'arrow-circle-right'}
-                    color={'white'}
-                    size={16}
-                    style={{ marginLeft: 8, marginTop: 3 }}
-                  />
-                }
-                isLoading={false}
-                disabled={bulkinviteViaEmailResponse?.isLoading}
-              />
-              <Button
-                variant={
-                  !bulkinviteViaSMSResponse?.isLoading ? 'gradient' : 'plain'
-                }
-                plainColor={colors.chineseWhite.primary}
-                gradientColors={Object.values(theme.gradientButton)}
-                text={
-                  bulkinviteViaSMSResponse?.isLoading
-                    ? 'Please wait...'
-                    : 'Invite with SMS'
-                }
-                onPress={() => {
-                  setBulkInvite && setBulkInvite(false);
-                  inviteAll('SMS');
+        bulkInvite ? (
+          <CustomFooter
+            left={
+              <Text
+                style={{
+                  color: theme.text.primary,
+                  fontFamily: theme.fontConfig.bold.fontFamily,
                 }}
-                textStyle={[
-                  styles.buttonText,
-                  { fontFamily: theme.fontConfig.semiBold.fontFamily },
-                ]}
-                style={styles.button}
-                icon={
-                  <Icon
-                    type={'font-awesome'}
-                    name={'arrow-circle-right'}
-                    color={'white'}
-                    size={16}
-                    style={{ marginLeft: 8, marginTop: 3 }}
-                  />
-                }
-                isLoading={bulkinviteViaSMSResponse?.isLoading}
-                disabled={bulkinviteViaSMSResponse?.isLoading}
-              />
-            </View>
-          }
-        />
+              >{`${selectedRows.length} Customers Selected`}</Text>
+            }
+            right={
+              <View
+                style={{
+                  flexDirection: 'row',
+                }}
+              >
+                <Button
+                  variant={
+                    !bulkinviteViaEmailResponse?.isLoading
+                      ? 'gradient'
+                      : 'plain'
+                  }
+                  plainColor={colors.chineseWhite.primary}
+                  gradientColors={Object.values(theme.gradientButton)}
+                  text={
+                    bulkinviteViaEmailResponse?.isLoading
+                      ? 'Please wait...'
+                      : 'Invite with Email'
+                  }
+                  onPress={() => inviteAll('EMAIL')}
+                  textStyle={[
+                    styles.buttonText,
+                    {
+                      fontFamily: theme.fontConfig.semiBold.fontFamily,
+                    },
+                  ]}
+                  style={[
+                    styles.button,
+                    {
+                      marginRight: 10,
+                    },
+                  ]}
+                  icon={
+                    <Icon
+                      type={'font-awesome'}
+                      name={'arrow-circle-right'}
+                      color={'white'}
+                      size={16}
+                      style={{ marginLeft: 8, marginTop: 3 }}
+                    />
+                  }
+                  isLoading={false}
+                  disabled={bulkinviteViaEmailResponse?.isLoading}
+                />
+                <Button
+                  variant={
+                    !bulkinviteViaSMSResponse?.isLoading ? 'gradient' : 'plain'
+                  }
+                  plainColor={colors.chineseWhite.primary}
+                  gradientColors={Object.values(theme.gradientButton)}
+                  text={
+                    bulkinviteViaSMSResponse?.isLoading
+                      ? 'Please wait...'
+                      : 'Invite with SMS'
+                  }
+                  onPress={() => {
+                    setBulkInvite && setBulkInvite(false);
+                    inviteAll('SMS');
+                  }}
+                  textStyle={[
+                    styles.buttonText,
+                    { fontFamily: theme.fontConfig.semiBold.fontFamily },
+                  ]}
+                  style={styles.button}
+                  icon={
+                    <Icon
+                      type={'font-awesome'}
+                      name={'arrow-circle-right'}
+                      color={'white'}
+                      size={16}
+                      style={{ marginLeft: 8, marginTop: 3 }}
+                    />
+                  }
+                  isLoading={bulkinviteViaSMSResponse?.isLoading}
+                  disabled={bulkinviteViaSMSResponse?.isLoading}
+                />
+              </View>
+            }
+          />
+        ) : assignSegments || removeSegments ? (
+          <SegmentActionsFooter
+            onClearSelection={() => {
+              setSelectedRows([]);
+            }}
+            onClose={() => {
+              setSelectedRows([]);
+              if (assignSegments) {
+                setAssignSegments?.(false);
+              } else if (removeSegments) {
+                setRemoveSegments?.(false);
+              }
+            }}
+            primaryBtnAction={() => {}}
+            selectedCount={selectedRows.length}
+          />
+        ) : null
       ) : null}
     </>
   );

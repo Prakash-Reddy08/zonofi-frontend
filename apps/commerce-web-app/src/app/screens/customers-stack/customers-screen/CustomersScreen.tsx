@@ -145,6 +145,8 @@ const Customers: React.FC = () => {
   const [updatedColumnConfig, setUpdatedColumnConfig] =
     useState<Record<any, ColumnConfig>>();
   const [bulkInvite, setBulkInvite] = useState(false);
+  const [assignSegments, setAssignSegments] = useState(false);
+  const [removeSegments, setRemoveSegments] = useState(false);
   const [sortDirection, setSortDirection] = useState('ASC');
   const [selectedAction, setSelectedAction] = useState('');
 
@@ -543,12 +545,12 @@ const Customers: React.FC = () => {
         ...selectedConfig,
         customerSelection: {
           ...selectedConfig?.customerSelection,
-          isCheckboxField: bulkInvite ? true : false,
+          isCheckboxField: bulkInvite || assignSegments || removeSegments,
         },
       };
       setUpdatedColumnConfig(updatedConfig);
     }
-  }, [bulkInvite]);
+  }, [bulkInvite, assignSegments, removeSegments]);
 
   const goToUploadOrder = () => {
     setPopup(false);
@@ -765,7 +767,8 @@ const Customers: React.FC = () => {
                             ? false
                             : true
                         );
-
+                        setAssignSegments(false);
+                        setRemoveSegments(false);
                         setPopup(false);
                       }}
                       style={{
@@ -870,12 +873,13 @@ const Customers: React.FC = () => {
                             ? ''
                             : CustomerActions.AssignSegments
                         );
-                        setBulkInvite(
+                        setAssignSegments(
                           selectedAction === CustomerActions.AssignSegments
                             ? false
                             : true
                         );
-
+                        setBulkInvite(false);
+                        setRemoveSegments(false);
                         setPopup(false);
                       }}
                       style={{
@@ -915,21 +919,22 @@ const Customers: React.FC = () => {
                     <Pressable
                       onPress={() => {
                         setSelectedAction(
-                          selectedAction === CustomerActions.AssignSegments
+                          selectedAction === CustomerActions.RemoveSegments
                             ? ''
-                            : CustomerActions.AssignSegments
+                            : CustomerActions.RemoveSegments
                         );
-                        setBulkInvite(
-                          selectedAction === CustomerActions.AssignSegments
+                        setRemoveSegments(
+                          selectedAction === CustomerActions.RemoveSegments
                             ? false
                             : true
                         );
-
+                        setBulkInvite(false);
+                        setAssignSegments(false);
                         setPopup(false);
                       }}
                       style={{
                         backgroundColor:
-                          selectedAction === CustomerActions.AssignSegments ||
+                          selectedAction === CustomerActions.RemoveSegments ||
                           hovered
                             ? '#e8f4fb'
                             : 'transparent',
@@ -1429,6 +1434,10 @@ const Customers: React.FC = () => {
               navigate={navigate}
               bulkInvite={bulkInvite}
               setBulkInvite={setBulkInvite}
+              setAssignSegments={setAssignSegments}
+              setRemoveSegments={setRemoveSegments}
+              assignSegments={assignSegments}
+              removeSegments={removeSegments}
               isCfaOrdersToManualOrderFlow={isCfaOrdersToManualOrderFlow}
               isLedgerFlow={isLedgerFlow}
               isCfaReturnsToManualOrUploadReturnFlow={

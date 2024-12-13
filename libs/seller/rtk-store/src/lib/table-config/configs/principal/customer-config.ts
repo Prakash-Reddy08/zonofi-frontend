@@ -18,10 +18,12 @@ export const customerConfig: Record<CustomersColumnKey, ColumnConfig> = {
   segments: {
     name: 'Segments',
     field: 'component',
+    isComponent: true,
   },
   routes: {
     name: 'Routes',
     field: 'component',
+    isComponent: true,
   },
   mobileNumber: {
     name: 'Mobile Number',
