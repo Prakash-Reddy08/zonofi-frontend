@@ -46,6 +46,18 @@
     cursor: pointer;
   }
 
+  &-date-desc {
+    display: flex;
+    align-items: center;
+  }
+  &-vr-line {
+    background-color: #d9d9d9;
+    width: 1px;
+    height: 12px;
+    margin-left: 4px;
+    margin-right: 3px;
+  }
+
   &-table-wrapper {
     flex: 1;
     display: flex;
