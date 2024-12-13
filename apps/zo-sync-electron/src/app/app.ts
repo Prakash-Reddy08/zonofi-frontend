@@ -4,7 +4,15 @@ import { environment } from '../environments/environment';
 import { join } from 'path';
 import { format } from 'url';
 import axios from 'axios';
-import { existsSync, mkdirSync, readFile, readdirSync, renameSync } from 'fs';
+import {
+  existsSync,
+  mkdirSync,
+  readFile,
+  readFileSync,
+  readdirSync,
+  renameSync,
+  writeFileSync,
+} from 'fs';
 import * as path from 'path';
 
 export default class App {
@@ -416,6 +424,32 @@ export default class App {
           message: `An error occurred: ${error.message}`,
         };
       }
+    });
+
+    const userDataPath = app.getPath('userData');
+    const preferencesFile = path.join(userDataPath, 'preferences.json');
+
+    // Load preferences
+    function loadPreferences() {
+      try {
+        return JSON.parse(readFileSync(preferencesFile, 'utf8'));
+      } catch (error) {
+        return {}; // Return default preferences if file does not exist
+      }
+    }
+
+    // Save preferences
+    function savePreferences(preferences) {
+      console.log('userDataPath: ', userDataPath);
+      console.log('preferencesFile: ', preferencesFile);
+      writeFileSync(preferencesFile, JSON.stringify(preferences, null, 2));
+    }
+
+    // Listen for IPC events
+    ipcMain.handle('getPreferences', () => loadPreferences());
+    ipcMain.handle('setPreferences', (event, preferences) => {
+      savePreferences(preferences);
+      return true;
     });
   }
 }
