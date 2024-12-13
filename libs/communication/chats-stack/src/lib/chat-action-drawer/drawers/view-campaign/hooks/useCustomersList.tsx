@@ -93,7 +93,7 @@ export const useCustomersList = (props: CustomersListProps) => {
         ?.map((x) => {
           return {
             id: x?.name,
-            text: normalizeString(x?.name),
+            text: normalizeString(x?.name ?? ''),
             imgUrl: SHARED_SVGS.ErrorIcon,
           };
         })
@@ -322,7 +322,7 @@ export const useCustomersList = (props: CustomersListProps) => {
             {item?.metric && (
               <TexWithTruncate
                 title={Object.keys(item?.metric)
-                  ?.map((key) => normalizeString(key))
+                  ?.map((key) => normalizeString(key ?? ''))
                   ?.join(',')}
                 truncateValue={36}
                 color="#DD360C"
