@@ -339,7 +339,7 @@ export const useCustomersList = (props: CustomersListProps) => {
             setWarningModal({
               open: true,
               heading: `Delete Customer`,
-              description: `${item?.firmName} customer will be removed from the campaign`,
+              description: `${item?.firmName} will be removed from the campaign`,
               onClick: () => {
                 removeCustomer([item?.inviteId]);
               },
