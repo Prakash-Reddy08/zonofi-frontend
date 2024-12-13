@@ -146,7 +146,7 @@ export const useProductsList = (props: ProductsListProps) => {
       multiSelection: true,
       textWithImage: false,
       options: divisions,
-      label: 'DIVISIONS',
+      label: 'Divisions',
     },
     {
       key: ListInputItemOptions.categories,
@@ -155,7 +155,7 @@ export const useProductsList = (props: ProductsListProps) => {
       multiSelection: true,
       textWithImage: false,
       options: categories,
-      label: 'CATEGORIES',
+      label: 'Categories',
     },
   ];
 
