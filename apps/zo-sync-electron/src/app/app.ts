@@ -4,15 +4,7 @@ import { environment } from '../environments/environment';
 import { join } from 'path';
 import { format } from 'url';
 import axios from 'axios';
-import {
-  createReadStream,
-  existsSync,
-  mkdirSync,
-  readFile,
-  readFileSync,
-  readdirSync,
-  renameSync,
-} from 'fs';
+import { existsSync, mkdirSync, readFile, readdirSync, renameSync } from 'fs';
 import * as path from 'path';
 
 export default class App {
@@ -83,6 +75,7 @@ export default class App {
       height: height,
       show: false,
       resizable: true, // Allow resizing
+      icon: '../assets/favicon.png',
       title: 'Zo Sync', // Window title
       webPreferences: {
         contextIsolation: true,
