@@ -54,7 +54,7 @@
       "defaultConfiguration": "development",
       "options": {
         "buildTarget": "support-web-app:build",
-        "port": 4204
+        "port": 4600
       },
       "configurations": {
         "development": {
@@ -84,7 +84,7 @@
       "executor": "@nx/web:file-server",
       "options": {
         "buildTarget": "support-web-app:build",
-        "port": 4204
+        "port": 4600
       },
       "configurations": {
         "development": {

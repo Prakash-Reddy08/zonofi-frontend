@@ -60,13 +60,20 @@ export const Button: React.FC<ButtonProps> = ({
             style={style ? style : styles.container}
           >
             {isLoading ? (
-              <TailSpin
-                height={25}
-                width={25}
-                color={colors.white.color}
-                strokeWidth={2.6}
-                // ariaLabel="loading"
-              />
+              <div style={{display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
+                <TailSpin
+                  height={15}
+                  width={15}
+                  color={colors.white.color}
+                  strokeWidth={2.6}
+                  wrapperStyle={
+                    {
+                      
+                    }
+                  }
+                  // ariaLabel="loading"
+                />
+              </div>              
             ) : icon ? (
               <View style={styles.alignmentStyle}>
                 {isLeftIcon && icon}

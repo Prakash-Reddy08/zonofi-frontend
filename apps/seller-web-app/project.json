@@ -52,7 +52,7 @@
       "executor": "@nx/react:module-federation-dev-server",
       "options": {
         "buildTarget": "seller-web-app:build",
-        "port": 4200
+        "port": 8000
       },
       "configurations": {
         "production": {
@@ -82,7 +82,7 @@
       "executor": "@nx/web:file-server",
       "options": {
         "buildTarget": "seller-web-app:build",
-        "port": 4200
+        "port": 8000
       },
       "configurations": {
         "development": {

@@ -50,7 +50,7 @@
       "executor": "@nx/react:module-federation-dev-server",
       "options": {
         "buildTarget": "commerce-web-app:build",
-        "port": 4201
+        "port": 4300
       },
       "configurations": {
         "production": {
@@ -79,7 +79,7 @@
       "executor": "@nx/web:file-server",
       "options": {
         "buildTarget": "commerce-web-app:build",
-        "port": 4201
+        "port": 4300
       },
       "configurations": {
         "development": {

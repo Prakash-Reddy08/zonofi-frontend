@@ -53,7 +53,7 @@
       "executor": "@nx/react:module-federation-dev-server",
       "options": {
         "buildTarget": "comms-web-app:build",
-        "port": 4202
+        "port": 4700
       },
       "configurations": {
         "development": {
@@ -83,7 +83,7 @@
       "executor": "@nx/web:file-server",
       "options": {
         "buildTarget": "comms-web-app:build",
-        "port": 4202
+        "port": 4700
       },
       "configurations": {
         "development": {
