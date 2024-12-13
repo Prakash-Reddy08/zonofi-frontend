@@ -79,6 +79,8 @@ import { getConfigValue } from '@zonofi/common';
 import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 import _ from 'lodash';
 import { fetchEventSource } from '@microsoft/fetch-event-source';
+import AssignSegmentsBtn from '../../segments/Dropdown/assign-segments-btn';
+import { RemoveSegmentsBtn } from '../../segments/Dropdown/remove-segments-btn';
 
 interface SortBy {
   sortBy: string;
@@ -859,6 +861,105 @@ const Customers: React.FC = () => {
                     </Pressable>
                   )}
                 </Hoverable>
+                <Hoverable>
+                  {({ hovered }) => (
+                    <Pressable
+                      onPress={() => {
+                        setSelectedAction(
+                          selectedAction === CustomerActions.AssignSegments
+                            ? ''
+                            : CustomerActions.AssignSegments
+                        );
+                        setBulkInvite(
+                          selectedAction === CustomerActions.AssignSegments
+                            ? false
+                            : true
+                        );
+
+                        setPopup(false);
+                      }}
+                      style={{
+                        backgroundColor:
+                          selectedAction === CustomerActions.AssignSegments ||
+                          hovered
+                            ? '#e8f4fb'
+                            : 'transparent',
+                      }}
+                    >
+                      <View style={[styles.listItem]}>
+                        <View>
+                          <SVGS.Pencil />
+                        </View>
+                        <Text
+                          style={[
+                            styles.listText,
+                            {
+                              color:
+                                selectedAction ===
+                                  CustomerActions.AssignSegments || hovered
+                                  ? '#33A7E8'
+                                  : theme.text.primary,
+                              fontFamily: theme.fontConfig.regular.fontFamily,
+                              paddingLeft: 5.9,
+                            },
+                          ]}
+                        >
+                          Assign Segments
+                        </Text>
+                      </View>
+                    </Pressable>
+                  )}
+                </Hoverable>
+                <Hoverable>
+                  {({ hovered }) => (
+                    <Pressable
+                      onPress={() => {
+                        setSelectedAction(
+                          selectedAction === CustomerActions.AssignSegments
+                            ? ''
+                            : CustomerActions.AssignSegments
+                        );
+                        setBulkInvite(
+                          selectedAction === CustomerActions.AssignSegments
+                            ? false
+                            : true
+                        );
+
+                        setPopup(false);
+                      }}
+                      style={{
+                        backgroundColor:
+                          selectedAction === CustomerActions.AssignSegments ||
+                          hovered
+                            ? '#e8f4fb'
+                            : 'transparent',
+                      }}
+                    >
+                      <View style={[styles.listItem]}>
+                        <View>
+                          <Icon
+                            name="minuscircleo"
+                            type="antdesign"
+                            size={20}
+                            color="#DD360C"
+                          />
+                        </View>
+                        <Text
+                          style={[
+                            styles.listText,
+                            {
+                              color: '#DD360C',
+                              fontFamily: theme.fontConfig.regular.fontFamily,
+                              paddingLeft: 5.9,
+                            },
+                          ]}
+                        >
+                          Remove Segments
+                        </Text>
+                      </View>
+                    </Pressable>
+                  )}
+                </Hoverable>
               </View>
             }
           />
@@ -1222,7 +1323,12 @@ const Customers: React.FC = () => {
               loggedInUser !== 'distributor' &&
               !isLedgerFlow &&
               isUserPermittedToCreateCustomers
-                ? [<CreateCustomerDropdown />]
+                ? [
+                    <>
+                      <CreateCustomerDropdown /> <AssignSegmentsBtn />{' '}
+                      <RemoveSegmentsBtn />
+                    </>,
+                  ]
                 : isZonoDigital && loggedInUser !== 'distributor'
                 ? [
                     // <Hoverable>
@@ -1407,6 +1513,7 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     cursor: 'pointer',
     alignItems: 'center',
+    gap: 4,
     flexDirection: 'row',
   },
   listText: {

@@ -485,6 +485,8 @@ export type CustomersColumnKey =
   | 'customerName'
   | 'status'
   | 'customerCode'
+  | 'segments'
+  | 'routes'
   | 'mobileNumber'
   | 'numberOfDivisions'
   // | 'dlNumber'

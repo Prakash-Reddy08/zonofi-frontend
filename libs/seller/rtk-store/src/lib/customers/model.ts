@@ -353,6 +353,8 @@ export enum CustomerActions {
   BulkUpload = 'Bulk Upload',
   BulkInvite = 'Bulk Invite',
   DownloadCustomers = 'Download Customers',
+  AssignSegments = 'Assign Segments',
+  RemoveSegments = 'Remove Segments',
 }
 
 export interface CustomerData {
