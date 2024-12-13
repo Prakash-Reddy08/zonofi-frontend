@@ -81,7 +81,7 @@ export const useCustomersList = (props: CustomersListProps) => {
 
   const normalizeString = (str: string) => {
     return str
-      .toLowerCase()
+      ?.toLowerCase()
       .split('_')
       .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
       .join(' ');
@@ -206,7 +206,6 @@ export const useCustomersList = (props: CustomersListProps) => {
       }, 3000);
     }
   }, [removeCustomerFromCampaignResponse]);
-
 
   const removeCustomer = (customerIds: string[]) => {
     removeCustomerFromCampaign({
