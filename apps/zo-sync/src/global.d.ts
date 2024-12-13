@@ -8,6 +8,7 @@ declare global {
       selectFolder: () => Promise<any>;
       getLocalFiles: ({ folderPath }) => Promise<any>;
       moveLocalFiles: ({ folderPath }) => Promise<any>;
+      getActiveCompanies: ({ hostname, xmlReqData}) => Promise<any>;
     };
   }
 }

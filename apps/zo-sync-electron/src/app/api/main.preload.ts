@@ -9,8 +9,7 @@ contextBridge.exposeInMainWorld('electron', {
   getVouchers: async (payload) => ipcRenderer.invoke('getVouchers', payload),
   getCompanies: async (payload) => ipcRenderer.invoke('getCompanies', payload),
   selectFolder: async () => ipcRenderer.invoke('selectFolder'),
-  getLocalFiles: async (payload) =>
-    ipcRenderer.invoke('getLocalFiles', payload),
-  moveLocalFiles: async (payload) =>
-    ipcRenderer.invoke('moveLocalFiles', payload),
+  getLocalFiles: async (payload) => ipcRenderer.invoke('getLocalFiles', payload),
+  moveLocalFiles: async (payload) => ipcRenderer.invoke('moveLocalFiles', payload),
+  getActiveCompanies: async (payload) => ipcRenderer.invoke('getActiveCompanies', payload),
 });
