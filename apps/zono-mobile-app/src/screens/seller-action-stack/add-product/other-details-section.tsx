@@ -168,7 +168,7 @@ export const OtherDetailsSection: React.FC<Props> = ({
                           },
                         ]}
                       >
-                        {selectedDivision?.name || 'you'}
+                        {selectedDivision?.name || 'N/A'}
                       </Text>
                       {!selectedDivision && (
                         <Icon

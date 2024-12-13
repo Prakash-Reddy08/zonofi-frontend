@@ -1,28 +1,21 @@
-import React, { Suspense } from 'react';
-import { Provider as PaperProvider } from 'react-native-paper';
-import { Dimensions } from 'react-native';
-import EStyleSheet from 'react-native-extended-stylesheet';
+import React, { Suspense, useEffect } from 'react';
 import { Routes } from '../navigation';
 import { Provider as ReduxProvider } from 'react-redux';
 import { PersistGate } from 'redux-persist/integration/react';
-import { SafeAreaView } from 'react-native';
 import { ToastComponent } from '@zonofi/seller-design-system';
 import { BrowserRouter as Router } from 'react-router-dom';
 import { ThemeContextProvider, loadFacebookSDK } from '@zonofi/shared';
 import { persistor, store } from '@zonofi/seller-rtk-store';
 import { bugsnagService } from '@zonofi/seller-utilities';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
-import './animations/animations.css';
+import EStyleSheet from 'react-native-extended-stylesheet';
 import { initializeApp } from '@firebase/app';
 import { firebaseConfig } from '../firebase.config';
 import { getMessaging } from '@firebase/messaging';
-import './styles.css';
+import './animations/animations.css';
 import './fonts.css';
-import { isWeb } from '@zonofi/common';
 import './app.scss';
 
-const entireScreenWidth = Dimensions.get('window').width;
-const rem = !isWeb() ? entireScreenWidth / 411 : 1;
+const rem = 1;
 EStyleSheet.build({
   $rem: rem,
 });
@@ -34,38 +27,31 @@ window.onerror = (msg, url, lineNo, columnNo, error) => {
   });
 };
 
+// Firebase setup for web
 globalThis.sellerFirebaseApp = initializeApp(firebaseConfig);
 globalThis.sellerFirebaseMessaging = getMessaging(globalThis.sellerFirebaseApp);
 
-export default () => {
-  React.useEffect(() => {
+const App: React.FC = () => {
+  useEffect(() => {
     loadFacebookSDK();
   }, []);
 
   return (
-    <Suspense fallback={null}>
-      <SafeAreaProvider>
-        <SafeAreaView
-          // @ts-ignore
-          style={{
-            height: isWeb() ? '100vh' : '100%',
-          }}
-        >
-          {/* <style type="text/css">{fonts}</style> */}
-          <ReduxProvider store={store}>
-            <PersistGate loading={null} persistor={persistor}>
-              <ThemeContextProvider>
-                <PaperProvider>
-                  <Router>
-                    <Routes />
-                  </Router>
-                </PaperProvider>
-              </ThemeContextProvider>
-              <ToastComponent />
-            </PersistGate>
-          </ReduxProvider>
-        </SafeAreaView>
-      </SafeAreaProvider>
+    <Suspense fallback={<div>Loading...</div>}>
+      <div className="app">
+        <ReduxProvider store={store}>
+          <PersistGate loading={null} persistor={persistor}>
+            <ThemeContextProvider>
+              <Router>
+                <Routes />
+              </Router>
+            </ThemeContextProvider>
+            <ToastComponent />
+          </PersistGate>
+        </ReduxProvider>
+      </div>
     </Suspense>
   );
 };
+
+export default App;

@@ -2,15 +2,16 @@
   padding: 0;
   margin: 0;
   display: flex;
-  align-items: center;
+  min-height: 100vh;
 }
 .loginpage_sec .login_left {
   width: 60%;
-  padding: 70px 31px;
   margin: 0;
   background-color: #164b68;
   z-index: 1;
   position: relative;
+  display: flex;
+  align-items: center;
 }
 .loginpage_sec .login_left::before {
   content: '';
@@ -50,16 +51,13 @@
 }
 .loginpage_sec .login_right {
   width: 40%;
-  padding: 0;
-  margin: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
 }
 .login_control {
-  width: 100%;
-  margin: 0 auto;
-  padding: 40px;
-  text-align: left;
+  flex: 1;
   max-width: 442px;
-  box-sizing: border-box;
 }
 .login_control .logo {
   padding: 0 0 80px;

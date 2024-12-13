@@ -39,9 +39,9 @@ export const LedgerSummary: React.FC<LedgerSummaryProps> = ({ dateRange }) => {
       startDate: moment(dateRange.startDate).format('YYYY-MM-DD'),
       endDate: moment(dateRange.endDate).format('YYYY-MM-DD'),
       filter:
-        transactionType.value !== ''
+        transactionType.id !== ''
           ? JSON.stringify({
-              transactionType: [transactionType.value],
+              transactionType: [transactionType.id],
             })
           : '',
       includeOpeningBalance: true,

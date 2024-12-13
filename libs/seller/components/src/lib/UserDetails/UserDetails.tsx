@@ -3,28 +3,26 @@ import UserDetailsForm from './UserDetailsForm';
 import { AnalyticsService } from '@zonofi/seller-utilities';
 import {
   getTeamInvites,
-  getUserData,
+  getUserId,
   useAppSelector,
   useCreateUserMutation,
   useLazyGetTeamInviteQuery,
 } from '@zonofi/seller-rtk-store';
 
 const UserDetails = () => {
-  const userData = useAppSelector(getUserData);
+  const userId = useAppSelector(getUserId);
   const teamInvite = useAppSelector(getTeamInvites)[0];
   const [getTeamInvite] = useLazyGetTeamInviteQuery();
   const [onUpdateUserToServer, userResponse] = useCreateUserMutation();
-  let invitedUserName = teamInvite?.name ?? '';
-  let invitedUserEmail = teamInvite?.email ?? '';
+  const invitedUserName = teamInvite?.name ?? '';
+  const invitedUserEmail = teamInvite?.email ?? '';
 
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
-    // let workspaceId = userOperations.getUser();
     getTeamInvite();
-    // getTeamInvite({ userId: userData.id, workspaceId });
   }, []);
 
   useEffect(() => {
@@ -44,7 +42,7 @@ const UserDetails = () => {
     setIsLoading(true);
     let userObj: any = {
       firstName: name,
-      id: userData.id,
+      id: userId,
     };
     if (email) {
       userObj = {

@@ -1,4 +1,5 @@
 import {
+  getSelectedErpType,
   ListErpUploadsStatus,
   getWorkspaceId,
   useAppSelector,
@@ -15,6 +16,8 @@ export const useSyncHistory = () => {
   const isPageLoading = useMemo(() => {
     return listErpHistoryAPIResponse?.isLoading;
   }, [listErpHistoryAPIResponse]);
+  
+  const erpSystemCode = useAppSelector(getSelectedErpType);
 
   const getStatusTag = (status: ListErpUploadsStatus) => {
     switch (status) {
@@ -176,9 +179,10 @@ export const useSyncHistory = () => {
       params: {
         pageNo: 1,
         pageSize: 40,
+        ...(erpSystemCode && { erpSystemCode }),
       },
     });
-  }, []);
+  }, [workspaceId]);
 
   useEffect(() => {
     if (listErpHistoryAPIResponse?.isSuccess) {

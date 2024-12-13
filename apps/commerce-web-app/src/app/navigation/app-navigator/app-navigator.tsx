@@ -18,7 +18,6 @@ import {
   InvoiceDetailsScreen,
   UploadOrderProductsMappingScreen,
   CustomersScreen,
-  CfaOrderScreen,
   SearchAndAddProductsScreen,
   CfaUploadOrderSelectCustomerScreen,
   ReturnsScreen,
@@ -85,8 +84,6 @@ export const AppNavigator = () => {
 
     return <Children />;
   };
-
-  const loggedInUserType = useGetLoggedInUserType();
 
   return (
     <>
@@ -339,9 +336,7 @@ export const AppNavigator = () => {
           path,
           element: permissionWrapper(
             CUSTOMER_COMMERCE_APP_ROUTES.ORDERS_LIST.permissions,
-            loggedInUserType === 'cfa' || loggedInUserType === 'sales'
-              ? CfaOrderScreen
-              : PrincipalOrderScreen
+            PrincipalOrderScreen
           ),
         }))
       )}
@@ -589,19 +584,13 @@ export const AppNavigator = () => {
       {useRoutes(
         [CFA_COMMERCE_APP_ROUTES.CAMPAIGN_LIST].map((path) => ({
           path,
-          element: permissionWrapper(
-            [],
-            CampaignScreen
-          ),
+          element: permissionWrapper([], CampaignScreen),
         }))
       )}
       {useRoutes(
         [CFA_COMMERCE_APP_ROUTES.CAMPAIGN_DETAILS].map((path) => ({
           path,
-          element: permissionWrapper(
-            [],
-            CampaignDetailScreen
-          ),
+          element: permissionWrapper([], CampaignDetailScreen),
         }))
       )}
     </>

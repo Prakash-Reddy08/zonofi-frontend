@@ -9,6 +9,7 @@ import {
   getSelectedPrincipalAccount,
   getUserData,
   getWorkspaceId,
+  updateChatActionDrawer,
   useAppSelector,
   useTrackEventMutation,
 } from '@zonofi/seller-rtk-store';
@@ -51,6 +52,15 @@ export const ChatActionDrawer: React.FC = () => {
   const actionDrawer = useAppSelector(getChatActionDrawer);
   const [trackEventAPI] = useTrackEventMutation();
   const { type, suggestions, timetoken } = actionDrawer;
+
+  React.useEffect(() => {
+    dispatch(
+      updateChatActionDrawer({
+        open: false,
+        type: ChatActionType.DETAILS,
+      })
+    );
+  }, [channelId]);
 
   const onPublishMessage = async (
     type: MessageType,

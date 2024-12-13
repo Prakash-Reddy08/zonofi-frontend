@@ -1,25 +1,24 @@
-import React, { useState } from "react";
-import "./setting-instructions.scss";
+import React from 'react';
+import { useNavigate } from 'react-router-dom';
+import './setting-instructions.scss';
+import { getSettingsPreference, useAppSelector } from '@zonofi/sync-store';
+import { Settings } from '../settings/settings';
 
-export const SettingInstructions = () => {
-  const [ipAddress, setIpAddress] = useState<string>("http://localhost");
-  const [port, setPort] = useState<string>("9000");
-  const [syncFrequency, setSyncFrequency] = useState<string>("Every 15 Minutes");
-  const [syncType, setSyncType] = useState<string>("Automatic Sync");
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    alert(`
-      IP Address: ${ipAddress}
-      Port: ${port}
-      Sync Frequency: ${syncFrequency}
-      Sync Type: ${syncType}
-    `);
-  };
+export const SettingInstructions: React.FC = () => {
+  const navigate = useNavigate();
+  const columnMappingCompleted = useAppSelector(getSettingsPreference);
 
   const handleNavigation = () => {
-    window.open("https://app-prod.zono.digital", "_blank");
+    window.open('https://app-prod.zono.digital', '_blank');
   };
+
+  const handleConfiguration = () => {
+    navigate('/home?screen=settings');
+  };
+
+  if (true) {
+    return <Settings />;
+  }
 
   return (
     <div className="settings">
@@ -40,10 +39,11 @@ export const SettingInstructions = () => {
           <h3>Step-by-Step Instructions:</h3>
           <h5>Step 1:</h5>
           <p>
-            Go to the web app:{" "}
-            <a href="https://app-prod.zono.digital">
+            Go to the web app:{' '}
+            <a href="https://app-prod.zono.digital" target="_blank">
               https://app-prod.zono.digital/
-            </a>{" "}
+            </a>
+            {''}
             and configure column mapping settings.
             <br />
             Location: Setting / Import / ERP Data Sync / New Data Sync
@@ -68,7 +68,11 @@ export const SettingInstructions = () => {
             >
               Go to Web App
             </button>
-            <button type="button" className="checkConfiguration">
+            <button
+              type="button"
+              className="checkConfiguration"
+              onClick={handleConfiguration}
+            >
               Check Configuration
             </button>
           </div>

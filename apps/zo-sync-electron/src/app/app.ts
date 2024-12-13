@@ -1,8 +1,19 @@
-import { BrowserWindow, shell, screen } from 'electron';
+import { BrowserWindow, shell, screen, ipcMain, Menu, dialog } from 'electron';
 import { rendererAppName, rendererAppPort } from './constants';
 import { environment } from '../environments/environment';
 import { join } from 'path';
 import { format } from 'url';
+import axios from 'axios';
+import {
+  createReadStream,
+  existsSync,
+  mkdirSync,
+  readFile,
+  readFileSync,
+  readdirSync,
+  renameSync,
+} from 'fs';
+import * as path from 'path';
 
 export default class App {
   // Keep a global reference of the window object, if you don't, the window will
@@ -46,6 +57,9 @@ export default class App {
     // Some APIs can only be used after this event occurs.
     if (rendererAppName) {
       App.initMainWindow();
+      if (!App.application.isPackaged) {
+        App.mainWindow.webContents.openDevTools();
+      }
       App.loadMainWindow();
     }
   }
@@ -60,21 +74,68 @@ export default class App {
 
   private static initMainWindow() {
     const workAreaSize = screen.getPrimaryDisplay().workAreaSize;
-    const width = Math.min(1280, workAreaSize.width || 1280);
-    const height = Math.min(720, workAreaSize.height || 720);
+    const width = Math.min(1920, workAreaSize.width || 1920);
+    const height = Math.min(1080, workAreaSize.height || 1080);
 
     // Create the browser window.
     App.mainWindow = new BrowserWindow({
       width: width,
       height: height,
       show: false,
+      resizable: true, // Allow resizing
+      title: 'Zo Sync', // Window title
       webPreferences: {
         contextIsolation: true,
         backgroundThrottling: false,
         preload: join(__dirname, 'main.preload.js'),
+        nodeIntegration: true, // Allow React to access Node.js APIs
       },
     });
-    App.mainWindow.setMenu(null);
+    // Create a custom menu
+    const menuTemplate: Electron.MenuItemConstructorOptions[] = [
+      {
+        label: 'File',
+        submenu: [
+          {
+            label: 'Exit',
+            role: 'quit', // Built-in role to quit the app
+          },
+        ],
+      },
+      {
+        label: 'View',
+        submenu: [
+          {
+            label: 'Toggle DevTools',
+            accelerator: 'CmdOrCtrl+I', // Keyboard shortcut
+            click: () => {
+              App.mainWindow.webContents.toggleDevTools(); // Toggles the DevTools window
+            },
+          },
+          { role: 'reload' }, // Adds a reload option
+        ],
+      },
+      {
+        label: 'Help',
+        submenu: [
+          {
+            label: 'Learn More',
+            click: async () => {
+              const { shell } = require('electron'); // Use shell to open external links
+              await shell.openExternal('https://zotok.ai');
+            },
+          },
+        ],
+      },
+    ];
+
+    // Build the menu from the template
+    const menu = Menu.buildFromTemplate(menuTemplate);
+
+    // Set the menu for the application
+    // Menu.setApplicationMenu(menu);
+    App.mainWindow.setMenu(menu);
+
     App.mainWindow.center();
 
     // if main window is ready to show, close the splash window and show the main window
@@ -100,7 +161,8 @@ export default class App {
   private static loadMainWindow() {
     // load the index.html of the app.
     if (!App.application.isPackaged) {
-      App.mainWindow.loadURL(`http://localhost:${rendererAppPort}`);
+      // if (false) {
+      App.mainWindow.loadURL(`http://localhost:${rendererAppPort}/home`);
     } else {
       App.mainWindow.loadURL(
         format({
@@ -124,5 +186,243 @@ export default class App {
     App.application.on('window-all-closed', App.onWindowAllClosed); // Quit when all windows are closed.
     App.application.on('ready', App.onReady); // App is ready to load data
     App.application.on('activate', App.onActivate); // App is activated
+
+    ipcMain.handle('getVouchers', async (event, { hostname, xmlReqData }) => {
+      if (!xmlReqData) {
+        return;
+      }
+      try {
+        const response = await axios.post(hostname, xmlReqData, {
+          headers: {
+            'Content-Type': 'application/xml',
+          },
+        });
+
+        if (response?.data) {
+          return response?.data;
+        }
+
+        return null;
+      } catch (error) {
+        console.error('Error fetching vouchers data from Tally:', error);
+        return error;
+      }
+    });
+
+    ipcMain.handle('getCustomers', async (event, { hostname, xmlReqData }) => {
+      if (!xmlReqData) {
+        return;
+      }
+      try {
+        const response = await axios.post(hostname, xmlReqData, {
+          headers: {
+            'Content-Type': 'application/xml',
+          },
+        });
+
+        if (response?.data) {
+          return response?.data;
+        }
+
+        return null;
+      } catch (error) {
+        console.error('Error fetching vouchers data from Tally:', error);
+        return error;
+      }
+    });
+
+    ipcMain.handle('getStockItems', async (event, { hostname, xmlReqData }) => {
+      if (!xmlReqData) {
+        return;
+      }
+      try {
+        const response = await axios.post(hostname, xmlReqData, {
+          headers: {
+            'Content-Type': 'application/xml',
+          },
+        });
+
+        if (response?.data) {
+          return response?.data;
+        }
+
+        return null;
+      } catch (error) {
+        console.error('Error fetching vouchers data from Tally:', error);
+        return error;
+      }
+    });
+
+    ipcMain.handle('getCompanies', async (event, { hostname, xmlReqData }) => {
+      if (!xmlReqData) {
+        return;
+      }
+      try {
+        const response = await axios.post(hostname, xmlReqData, {
+          headers: {
+            'Content-Type': 'application/xml',
+          },
+        });
+
+        if (response?.data) {
+          return response?.data;
+        }
+
+        return null;
+      } catch (error) {
+        console.error('Error fetching vouchers data from Tally:', error);
+        return error;
+      }
+    });
+
+    // Handler for folder selection
+    ipcMain.handle('selectFolder', async () => {
+      const result = await dialog.showOpenDialog({
+        properties: ['openDirectory'],
+      });
+
+      if (result.canceled) {
+        return { success: false, folderPath: null };
+      }
+
+      return { success: true, folderPath: result.filePaths[0] };
+    });
+
+    async function convertToBlob(filePath) {
+      return new Promise((resolve, reject) => {
+        readFile(filePath, (err, data) => {
+          if (err) {
+            return reject(err);
+          }
+
+          // Create a blob-like object from the file content
+          const blob = new Blob([data], { type: 'text/csv' });
+          resolve(blob);
+        });
+      });
+    }
+
+    // Convert Blob to Base64
+    async function blobToBase64(blob) {
+      const arrayBuffer = await blob.arrayBuffer();
+      return Buffer.from(arrayBuffer).toString('base64');
+    }
+
+    // Handler for processing files
+    ipcMain.handle('getLocalFiles', async (event, { folderPath }) => {
+      console.log('folderPath: ', folderPath);
+      try {
+        const files = readdirSync(folderPath).filter((file) =>
+          file.endsWith('.csv')
+        );
+        console.log('files: ', files);
+        if (files.length === 0) {
+          return {
+            success: false,
+            message: 'No CSV files found in the selected folder.',
+            files: null,
+          };
+        }
+
+        // Process files and create blobs
+        const temp = await Promise.all(
+          files.map(async (file) => {
+            const uploadedFile = path.join(folderPath, file);
+
+            console.log('file: ', file);
+            console.log('uploadedFile: ', uploadedFile);
+
+            try {
+              const blob = await convertToBlob(uploadedFile);
+              const base64Content = await blobToBase64(blob); // Convert Blob to Base64
+              console.log('Blob: ', blob);
+              console.log('base64Content: ', base64Content);
+              return {
+                fileName: file,
+                base64Content,
+                fileType: 'text/csv',
+              };
+              // return blob; // Return blob to be added to temp
+            } catch (error) {
+              console.error('Error creating blob:', error);
+              return null; // Handle or ignore individual file errors
+            }
+          })
+        );
+
+        // // Upload and process files
+        // for (const file of files) {
+        //   const filePath = path.join(folderPath, file);
+        //   const fileContent = createReadStream(filePath, 'utf-8');
+
+        //   // Upload file content to API
+        //   // await axios.post(apiUrl, { fileName: file, content: fileContent });
+        //   console.log('file: ', file);
+        //   console.log('fileContent: ', fileContent);
+
+        //   // Move file to backup folder
+        //   const backupFolder = path.join(folderPath, 'backup');
+        //   if (!existsSync(backupFolder)) {
+        //     mkdirSync(backupFolder);
+        //   }
+        //   const newPath = path.join(backupFolder, file);
+        //   renameSync(filePath, newPath);
+        // }
+
+        console.log('temp: ', temp);
+
+        return {
+          success: true,
+          message: 'Files processed and uploaded successfully.',
+          files: temp,
+        };
+      } catch (error) {
+        console.error('Error processing files:', error);
+        return {
+          success: false,
+          message: `An error occurred: ${error.message}`,
+          files: null,
+        };
+      }
+    });
+
+    ipcMain.handle('moveLocalFiles', async (event, { folderPath }) => {
+      try {
+        const files = readdirSync(folderPath).filter((file) =>
+          file.endsWith('.csv')
+        );
+        console.log('files: ', files);
+        if (files.length === 0) {
+          return {
+            success: false,
+            message: 'No CSV files found in the selected folder.',
+          };
+        }
+
+        // Upload and process files
+        for (const file of files) {
+          const filePath = path.join(folderPath, file);
+
+          // Move file to backup folder
+          const backupFolder = path.join(folderPath, 'backup');
+          if (!existsSync(backupFolder)) {
+            mkdirSync(backupFolder);
+          }
+          const newPath = path.join(backupFolder, file);
+          renameSync(filePath, newPath);
+        }
+
+        return {
+          success: true,
+          message: 'Files processed and moved successfully.',
+        };
+      } catch (error) {
+        console.error('Error processing files:', error);
+        return {
+          success: false,
+          message: `An error occurred: ${error.message}`,
+        };
+      }
+    });
   }
 }

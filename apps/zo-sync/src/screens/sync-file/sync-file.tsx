@@ -9,7 +9,7 @@ import {
   useAppSelector,
 } from '@zonofi/sync-store';
 
-export const Syncfiles = () => {
+export const Syncfiles: React.FC = () => {
   const selectedOption = useAppSelector(getSelectedErpType);
   const navigate = useNavigate();
 
@@ -30,7 +30,8 @@ export const Syncfiles = () => {
 
   const handleNavigate = () => {
     localStorage.setItem('selectedOption', selectedOption);
-    navigate(`/home?screen=${selectedOption}`);
+    navigate(`/home?screen=settings`);
+    // navigate(`/home?screen=${selectedOption}`);
   };
 
   return (

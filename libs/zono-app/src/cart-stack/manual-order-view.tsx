@@ -12,7 +12,7 @@ import {
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import { Strings } from '../constants';
-import _, { isEmpty } from 'lodash';
+import _ from 'lodash';
 import { ImportSourceEnum, InviteUserType } from '../types';
 import { EmptyStateView } from '../common';
 import { SVGS } from '../assets';

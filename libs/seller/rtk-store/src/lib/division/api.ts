@@ -27,6 +27,7 @@ export const divisionApi = Api.injectEndpoints({
         sortBy?: string;
         headDivisionCode?: string;
         isNoCache?: boolean;
+        includeHeadDivision?:boolean;
       }
     >({
       query(arg) {
@@ -34,6 +35,7 @@ export const divisionApi = Api.injectEndpoints({
         const queryParams = getQueryParams({
           ...params,
           sellerWorkspaceId: workspaceId,
+          includeHeadDivision:true,
         });
         return {
           url: `hub/orgs/api/division?workspaceId=${workspaceId}&${queryParams}`,
@@ -69,6 +71,7 @@ export const divisionApi = Api.injectEndpoints({
         sortDirection?: string;
         sortBy?: string;
         eitherOr?: boolean;
+        includeHeadDivision?:boolean;
       }
     >({
       query(arg) {
@@ -76,6 +79,7 @@ export const divisionApi = Api.injectEndpoints({
         const queryParams = getQueryParams({
           ...params,
           sellerWorkspaceId: workspaceId,
+          includeHeadDivision:true
         });
         return {
           url: `hub/orgs/api/division?workspaceId=${workspaceId}&${queryParams}`,

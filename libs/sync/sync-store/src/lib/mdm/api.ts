@@ -1,11 +1,13 @@
 import { Api } from '../api';
 import {
   BulkImportDataRequest,
-  BulkImportDataResponse,
   ErpFileUploadRequest,
   ErpFileUploadResponse,
   ListErpUploadsRequest,
   ListErpUploadsResponse,
+  BulkImportDataRequestUpload,
+  BulkImportDataResponse,
+  BulkImportDataResponseUpload
 } from './model';
 
 export const erpApi = Api.injectEndpoints({
@@ -23,6 +25,18 @@ export const erpApi = Api.injectEndpoints({
         };
       },
     }),
+    getUploadBatchUpload: builder.query<
+    BulkImportDataResponseUpload,
+    BulkImportDataRequestUpload
+  >({
+    query(arg) {
+      return {
+        url: `mdm-integration/uploadbatch/details`,
+        method: 'GET',
+        params: arg?.params,
+      };
+    },
+  }),
     erpFileUpload: builder.mutation<
       ErpFileUploadResponse,
       ErpFileUploadRequest
@@ -98,4 +112,5 @@ export const {
   useListErpUploadsMutation,
   useLazyGetErpSyncSettingsQuery,
   useUpdateErpSyncSettingsQuery,
+  useLazyGetUploadBatchUploadQuery
 } = erpApi;

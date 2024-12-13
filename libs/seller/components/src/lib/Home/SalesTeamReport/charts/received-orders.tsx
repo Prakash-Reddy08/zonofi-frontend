@@ -28,11 +28,11 @@ export const ReceivedOrdersChart: React.FC<{
   const loggedInUserType = useGetLoggedInUserType();
   const cfaId = useAppSelector(getUserData).cfaIDs?.[0];
   const workspaceId = useAppSelector(getWorkspaceId);
-  const navigate=useNavigate()
+  const navigate = useNavigate();
   const [fetchReceivedOrders, fetchReceivedOrdersResponse] =
     useReceivedOrdersReportMutation();
 
-  const [isAllDatesOfCurrentYear, setIsAllDatesOfCurrentYear] = useState(true);
+  const [isAllDatesOfCurrentYear] = useState(true);
 
   const chartLegendData = [
     {

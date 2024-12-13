@@ -9,7 +9,7 @@ import {
   getAllChannels,
   getAllFolders,
   getUserData,
-  getWorkspace,
+  getWorkspaceId,
   useAppSelector,
   useMoveChannelMutation,
   getSelectedPrincipalAccount,
@@ -42,7 +42,7 @@ export const MoveChannelModal = (props: IMoveChannelModalProps) => {
 
   const [moveChannel, moveChannelResponse] = useMoveChannelMutation();
   const inviteId = useAppSelector(getUserData).inviteId;
-  const workspaceId = useAppSelector(getWorkspace).id;
+  const workspaceId = useAppSelector(getWorkspaceId);
 
   const validationError = !channelName && createClicked;
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);

@@ -65,7 +65,7 @@ export const ContactToCustomerListComponent: React.FC<
       dispatch(updatedBuyerSelectedIds(null));
       //@ts-ignore
       navigation.navigate(ZONOAPPROUTES.BUYER_TO_SELLER_STACK, {
-        screen: ZONOAPPROUTES.CREATE_CAMPAIGN__SCREEN,
+        screen: ZONOAPPROUTES.CREATE_CAMPAIGN_SCREEN,
         params: {
           isNewCampaign: true,
         },

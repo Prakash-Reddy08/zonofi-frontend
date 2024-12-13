@@ -122,6 +122,8 @@ export const useGetChatActions = (
       onPress: () => actionPress(ChatActionType.SEND_PRICE_LIST),
       color: colors.lavender,
       disabled: isMember,
+      hideInMobile: false,
+      hideInWeb: false,
     },
     invoice: {
       title: 'Send Invoices',

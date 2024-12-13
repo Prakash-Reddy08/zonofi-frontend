@@ -1,7 +1,6 @@
 import {
   AllInclusiveTable,
   ChartSkeleton,
-  PaymentStatusTag,
   SelectedReportDate,
   ThemeContext,
 } from '@zonofi/shared';
@@ -9,7 +8,6 @@ import { useNavigate } from 'react-router-dom';
 import React, { useContext, useEffect } from 'react';
 import { HomeCard } from '../../HomeCard/HomeCard';
 import {
-  RecentPaymentsReportResponse,
   getUserData,
   useGetLoggedInUserType,
   useGetPaymentReportApiMutation,

@@ -7,12 +7,16 @@ import {
   useResendOTPMutation,
   useSendOTPMutation,
   useVerifyOTPMutation,
+  useLazyGetWorkspaceQuery,
+  useAppSelector,
+  getIsAuthenticated,
 } from '@zonofi/sync-store';
 import _ from 'lodash';
 import { InputAdornment, TextField } from '@mui/material';
 
 export const Login: React.FC = () => {
   const navigate = useNavigate();
+  const isAuthenticated = useAppSelector(getIsAuthenticated);
   const [inputValue, setInputValue] = useState<string>('');
   const [error, setError] = useState<string>('');
   const [otpStep, setOtpStep] = useState<boolean>(false);
@@ -24,8 +28,8 @@ export const Login: React.FC = () => {
   const [post, response] = useSendOTPMutation();
   const [verifyOtp, verifyOtpResponse] = useVerifyOTPMutation();
   const [resendotp, resendOtpResponse] = useResendOTPMutation();
+  const [fetchWorkspaces, workspacesResponse] = useLazyGetWorkspaceQuery();
 
-  const [channel, setChannel] = useState<string>('');
   const onSubmit = () => {
     isMobile
       ? post({ authChannel: 'mobile', mobile: `091${value}` })
@@ -56,13 +60,12 @@ export const Login: React.FC = () => {
     }
   };
 
-  const handleVerifyAndLogin = async () => {
+  const handleVerifyAndLogin = () => {
     if (!otp || otp.length !== 4 || isNaN(Number(otp))) {
       setOtpError('Please enter a valid 4-digit OTP.');
       return;
     }
 
-    const mfaStatus = false;
     const payload = {
       otp: otp,
     };
@@ -81,6 +84,13 @@ export const Login: React.FC = () => {
       });
     }
   };
+
+  useEffect(() => {
+    if (verifyOtpResponse?.isSuccess && verifyOtpResponse?.data?.token) {
+      fetchWorkspaces();
+    }
+  }, [verifyOtpResponse]);
+
   const mobileNumberRegex = /^[0-9]{10}$/;
   const handleChange = (e: any) => {
     const text = e.target.value;
@@ -106,16 +116,12 @@ export const Login: React.FC = () => {
   }, [inputValue]);
 
   useEffect(() => {
-    const otp = response?.isSuccess && (response?.data?.mobile?.otp || response?.data?.email?.otp);
+    const otp =
+      response?.isSuccess &&
+      (response?.data?.mobile?.otp || response?.data?.email?.otp);
     if (otp) {
       setOtp(otp.toString());
       setOtpStep(true);
-      // eslint-disable-next-line no-unsafe-optional-chaining
-      const sendMobileVerifyOtp = response?.data?.mobile?.otp?.toString();
-      const sendVerifyOtp = sendMobileVerifyOtp
-        ? sendMobileVerifyOtp
-        : response?.data?.email?.otp?.toString();
-      setOtp(sendVerifyOtp);
     }
   }, [response]);
 
@@ -124,6 +130,35 @@ export const Login: React.FC = () => {
       navigate('/syncfile');
     }
   }, [verifyOtpResponse]);
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      navigate('/syncfile');
+    }
+  }, [isAuthenticated]);
+
+  useEffect(() => {
+    const submitOnEnter = (event: any) => {
+      if (event.key === 'Enter') {
+        if (!otpStep) {
+          onSubmit();
+        } else {
+          handleVerifyAndLogin();
+        }
+      }
+    };
+    document.addEventListener('keydown', submitOnEnter);
+    return () => {
+      document.removeEventListener('keydown', submitOnEnter);
+    };
+  }, [
+    otpStep,
+    workspacesResponse,
+    verifyOtpResponse,
+    value,
+    isMobile,
+    inputValue,
+  ]);
 
   return (
     <div className="loginpage_sec">
@@ -232,7 +267,6 @@ export const Login: React.FC = () => {
               </button>
             </div>
           )}
-
           <div className="policy_sec">
             <p>
               <a href="#">Privacy Policy</a> and{' '}

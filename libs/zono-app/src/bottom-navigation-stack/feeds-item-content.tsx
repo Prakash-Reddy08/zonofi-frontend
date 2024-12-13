@@ -45,23 +45,25 @@ export const FeedsItemContent: React.FC<FeedsItemContentProps> = ({
     principal: {
       [OrderStatus.SUBMITTED_BY_CUSTOMER]: `A new order of ₹${formatToIndianCurrency(
         orderValue
-      )} has been submitted by ${userName} with ${'SELLERNAME'}.\nOrder Number: #${refOrderNumber}#\n${formatOrderDate(
+      )} has been submitted by ${userName}.\nOrder Number: #${refOrderNumber}#\n${formatOrderDate(
         orderDate
       )}`,
       [OrderStatus.ADDING_ITEMS]: `A new item added from ${userName} at ${formatOrderDate(
         orderDate
       )}`,
-      [OrderStatus.BILLED]: `Invoice has been raised for Order #${refOrderNumber}#. Invoice ${'INVOICENUMBER'} for ₹${formatToIndianCurrency(
-        orderValue
-      )} was generated at ${formatOrderDate(orderDate)}`,
-      [OrderStatus.APPROVED]: `Order #${refOrderNumber}# of ₹${formatToIndianCurrency(
-        orderValue
-      )}, placed by ${'PLACEDBY'}, has been approved by ${'APPROVEDBY'} at ${formatOrderDate(
+      [OrderStatus.BILLED]: `Invoice has been raised for Order #${refOrderNumber}# was generated at ${formatOrderDate(
         orderDate
       )}`,
-      [OrderStatus.DELIVERED]: `Order  #${refOrderNumber}# with an invoice of ₹${formatToIndianCurrency(
-        totalWithTax
-      )} has been dispatched by ${'DISPATCHEDBY'} ${formatOrderDate(
+      [OrderStatus.APPROVED]: `Order #${refOrderNumber}# of ₹${formatToIndianCurrency(
+        orderValue
+      )}, has been approved at ${formatOrderDate(orderDate)}`,
+      [OrderStatus.DELIVERED]: `Order  #${refOrderNumber}# with an invoice has been delivered at ${formatOrderDate(
+        orderDate
+      )}`,
+      [OrderStatus.DISPATCHED]: `Order #${refOrderNumber}# with an invoice has been dispatched at ${formatOrderDate(
+        orderDate
+      )}`,
+      [OrderStatus.CANCELLED]: `Order #${refOrderNumber}# has been cancelled at ${formatOrderDate(
         orderDate
       )}`,
       ...(loggedUserType === InviteUserType.CFA_LOWER && {
@@ -74,51 +76,50 @@ export const FeedsItemContent: React.FC<FeedsItemContentProps> = ({
     distributor: {
       [OrderStatus.SUBMITTED_BY_CUSTOMER]: `Your order of ₹${formatToIndianCurrency(
         orderValue
-      )} with ${'SELLERNAME'} has been placed.\nOrder Number: #${refOrderNumber}#\n${formatOrderDate(
+      )} has been placed.\nOrder Number: #${refOrderNumber}#\n${formatOrderDate(
         orderDate
       )}`,
       [OrderStatus.ADDING_ITEMS]: `A item has been added at ${formatOrderDate(
         orderDate
       )}`,
-      [OrderStatus.BILLED]: `A new invoice ${'INVOICENUMBER'} for Order #${refOrderNumber}# has been generated at ${formatOrderDate(
+      [OrderStatus.BILLED]: `A new invoice for Order #${refOrderNumber}# has been generated at ${formatOrderDate(
         orderDate
-      )}. Amount: ${formatToIndianCurrency(orderValue)}.`,
+      )}.`,
       [OrderStatus.APPROVED]: `Order #${refOrderNumber}# of ₹${formatToIndianCurrency(
         orderValue
-      )} has been approved by ${'APPROVEDBY'} at ${formatOrderDate(orderDate)}`,
-      [OrderStatus.DISPATCHED]: `Your order #${refOrderNumber}# with an invoice of ₹${formatToIndianCurrency(
-        orderValue
-      )} has been dispatched by ${'DISPATCHEDBY'} at ${formatOrderDate(
+      )} has been approved at ${formatOrderDate(orderDate)}`,
+      [OrderStatus.DISPATCHED]: `Your order #${refOrderNumber}# with an invoice has been dispatched at ${formatOrderDate(
         orderDate
       )}`,
-      [OrderStatus.DELIVERED]: `Your order #${refOrderNumber}# with an invoice of ₹${formatToIndianCurrency(
-        totalWithTax
-      )} has been delivered by ${'DISPATCHEDBY'} at ${formatOrderDate(
+      [OrderStatus.DELIVERED]: `Your order #${refOrderNumber}# with an invoice has been delivered at ${formatOrderDate(
+        orderDate
+      )}`,
+      [OrderStatus.CANCELLED]: `Your order #${refOrderNumber}# has been cancelled at ${formatOrderDate(
         orderDate
       )}`,
     },
     sales: {
       [OrderStatus.SUBMITTED_BY_CUSTOMER]: `A new order of ₹${formatToIndianCurrency(
         orderValue
-      )} has been submitted by ${userName} with ${'SELLERNAME'}.\nOrder Number: #${refOrderNumber}#\n${formatOrderDate(
+      )} has been submitted by ${userName}.\nOrder Number: #${refOrderNumber}#\n${formatOrderDate(
         orderDate
       )}`,
       [OrderStatus.ADDING_ITEMS]: `A new item added from ${userName} at ${formatOrderDate(
         orderDate
       )}`,
-      [OrderStatus.BILLED]: `An invoice of ₹${formatToIndianCurrency(
-        orderValue
-      )} has been raised for Order #${refOrderNumber}#. Invoice ${'INVOICENUMBER'} was generated for ${userName} ${formatOrderDate(
+      [OrderStatus.BILLED]: `An invoice has been raised for Order #${refOrderNumber}#. Invoice was generated for ${userName} ${formatOrderDate(
         orderDate
       )}`,
       [OrderStatus.APPROVED]: `Order #${refOrderNumber}# of ₹${formatToIndianCurrency(
         orderValue
-      )}, placed by ${'PLACEDBY'}, has been approved by ${'APPROVEDBY'} at ${formatOrderDate(
+      )}, placed, has been approved at ${formatOrderDate(orderDate)}`,
+      [OrderStatus.DELIVERED]: `Order #${refOrderNumber}# with an invoice has been delivered ${formatOrderDate(
         orderDate
       )}`,
-      [OrderStatus.DELIVERED]: `Order #${refOrderNumber}# with an invoice of ₹${formatToIndianCurrency(
-        totalWithTax
-      )} has been dispatched by ${'DISPATCHEDBY'} ${formatOrderDate(
+      [OrderStatus.DISPATCHED]: `Order #${refOrderNumber}# with an invoice has been dispatched at ${formatOrderDate(
+        orderDate
+      )}`,
+      [OrderStatus.CANCELLED]: `Order #${refOrderNumber}# has been cancelled at ${formatOrderDate(
         orderDate
       )}`,
     },

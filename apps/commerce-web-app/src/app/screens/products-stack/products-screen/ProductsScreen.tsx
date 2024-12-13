@@ -38,7 +38,6 @@ import {
   usePostProductDetailsMutation,
   getWorkspaceId,
   useGetLoggedInUserType,
-  getFilters,
   updateSearchKeyList,
   updateSearchKey,
   updateSearchActiveScreen,
@@ -49,12 +48,11 @@ import {
   getToken,
   GeneratedProductListEventResponse,
   useLazyDownloadGeneratedProductListQuery,
-  getUserData,
   getConfigByTableKey,
   ConfigModule,
   useLazyGetConfigDetailsQuery,
   CatalogueView,
-  ColumnKey,
+  getUserId,
 } from '@zonofi/seller-rtk-store';
 import { CustomFooter, EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import { View, Text, Pressable } from 'react-native';
@@ -70,7 +68,6 @@ import {
   ProductsList,
   ProductDetailsDrawer,
   ProductSearchCard,
-  ProductAddDrawer,
   ProductCategoryMap,
   DownloadProductsDrawer,
   ProductAddDrawerV2,
@@ -126,7 +123,7 @@ export const ProductsScreen: React.FC = () => {
   const navigateFunctions = useAppSelector(getNavigateFunctions);
   const [popup, setPopup] = useState(false);
   const accessToken = useAppSelector(getToken);
-  const userId = useAppSelector(getUserData).id;
+  const userId = useAppSelector(getUserId);
 
   const [activeResponse, setActiveResponse] = useState<Products>();
   const [pageNo, setPageNo] = useState(1);
@@ -230,7 +227,7 @@ export const ProductsScreen: React.FC = () => {
       const { productWithImage, ...rest } = tempColumnConfig;
       return rest;
     }
-  }, [showImage]);
+  }, [showImage, tempColumnConfig]);
 
   const isLoading = useMemo(() => {
     return (
