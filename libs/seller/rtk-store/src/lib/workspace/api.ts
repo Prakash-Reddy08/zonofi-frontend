@@ -12,7 +12,6 @@ import {
   CreatePrincipalWorkspaceResponse,
 } from './model';
 import { addWorkspace } from './slice';
-import { updateUserProfile } from '../auth/slice';
 
 export const workspaceApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -27,40 +26,50 @@ export const workspaceApi = Api.injectEndpoints({
       async onQueryStarted(id, { dispatch, queryFulfilled }) {
         try {
           const { data } = await queryFulfilled;
-          const getProfilePic = async (principal: Principal) => {
+          const getProfilePic = async (workspaceId: string) => {
             try {
-              const res = await dispatch(
+              const response = await dispatch(
                 workspaceApi.endpoints.getDocuments.initiate({
-                  workspaceId: principal?.principalWorkspaceId,
+                  workspaceId,
                   sequenceNo: '1',
                   subType: 'passport_photo',
-                  entityId: principal?.principalWorkspaceId,
+                  entityId: workspaceId,
                   documentType: 'customer',
                 })
               );
-              const updatedPrincipal: Principal = {
-                ...principal,
-                profilePic: res.data?.[0]?.url || '',
-              };
-              return updatedPrincipal;
+              const profileUrl = response.data?.[0]?.url;
+              return profileUrl;
             } catch (error) {
-              console.log(error);
-              return principal;
+              console.log('get profile pic error: ', error);
+              return undefined;
             }
           };
 
+          const updatePrincipal = async (principal: Principal) => {
+            let updatedPrincipal = principal;
+            const principalWorkspaceId = principal?.principalWorkspaceId;
+            const profilePic = await getProfilePic(principalWorkspaceId);
+            if (profilePic) updatedPrincipal = { ...principal, profilePic };
+            return updatedPrincipal;
+          };
+
           const updateWorkspace = async (workspace: Workspace) => {
-            if (workspace?.principal?.length) {
+            let updatedWorkspace = workspace;
+            const workspaceId = workspace?.id;
+            const profilePic = await getProfilePic(workspaceId);
+            if (profilePic)
+              updatedWorkspace = { ...updatedWorkspace, profilePic };
+            if (workspace.principal?.length) {
+              const principals = workspace.principal;
               const updatedPrincipals = await Promise.all(
-                workspace.principal.map(getProfilePic)
+                principals.map(updatePrincipal)
               );
-              return {
-                ...workspace,
-                isInZonoMoney: true,
-                isPaymentInvoicesAvailable: true,
+              updatedWorkspace = {
+                ...updatedWorkspace,
                 principal: updatedPrincipals,
               };
-            } else return workspace;
+            }
+            return updatedWorkspace;
           };
 
           const updatedWorkspaces = await Promise.all(
@@ -110,19 +119,19 @@ export const workspaceApi = Api.injectEndpoints({
         };
       },
     }),
-    qrCodeWorkspaceDocuments:builder.mutation<
-    { presignedUrl: string },
-    UploadWorkspaceDocumentRequest
-  >({
-    query(arg) {
-      const { workspaceId, ...body } = arg;
-      return {
-        url: `workspaces/documents/v3/${workspaceId}`,
-        method: 'POST',
-        body: body,
-      };
-    },
-  }),
+    qrCodeWorkspaceDocuments: builder.mutation<
+      { presignedUrl: string },
+      UploadWorkspaceDocumentRequest
+    >({
+      query(arg) {
+        const { workspaceId, ...body } = arg;
+        return {
+          url: `workspaces/documents/v3/${workspaceId}`,
+          method: 'POST',
+          body: body,
+        };
+      },
+    }),
     getDocuments: builder.query<DocumentResponse[], DocumentRequest>({
       query(arg) {
         const { workspaceId, ...params } = arg;
@@ -139,7 +148,7 @@ export const workspaceApi = Api.injectEndpoints({
           url: `signUrl/list`,
           method: 'GET',
           params: arg,
-        };  
+        };
       },
     }),
     deleteDocument: builder.query<DocumentResponse[], DocumentRequest>({
@@ -151,15 +160,6 @@ export const workspaceApi = Api.injectEndpoints({
           params: params,
         };
       },
-      // async onQueryStarted(request, { dispatch, queryFulfilled }) {
-      //   queryFulfilled
-      //     .then(() => {
-      //       dispatch(updateUserProfile(''));
-      //     })
-      //     .catch((x) => {
-      //       console.error(x);
-      //     });
-      // },
     }),
     createPrincipalWorkspace: builder.mutation<
       CreatePrincipalWorkspaceResponse,
