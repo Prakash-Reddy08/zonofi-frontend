@@ -182,6 +182,37 @@ export const Customers: React.FC = () => {
     }
   };
 
+  useEffect(() => {
+    const fetchCustomerDetails = () => {
+      setLoading(true);
+
+      const params: any = {
+        entity: 'CUSTOMER_MASTER',
+        erpSystemCode,
+        sellerWorkspaceId,
+      };
+
+      getUploadBatchDetails({ params })
+        .then((response: any) => {
+          const customers: Customer[] =
+            response?.data?.records?.map((item: any) => ({
+              customerId: item?.id || 'N/A',
+              name: item?.customerDetails_name || 'N/A',
+              status: item?.upload_status || 'Unknown',
+            })) || [];
+          setCustomerRecords(customers);
+        })
+        .catch((error) => {
+          console.error('Error fetching batch details:', error);
+          setCustomerRecords([]);
+        })
+        .finally(() => {
+          setLoading(false);
+        });
+    };
+
+    fetchCustomerDetails();
+  }, [selectedId, erpSystemCode, sellerWorkspaceId]);
 
   const listCustomerCall = () => {
     setLoading(true);
@@ -238,11 +269,9 @@ export const Customers: React.FC = () => {
           status: item?.upload_status || 'Unknown',
         })) || [];
       setCustomerRecords(customers);
-      sessionStorage.setItem('customers', JSON.stringify(customers));
     } catch (error) {
       console.error('Error fetching batch details:', error);
       setCustomerRecords([]);
-      sessionStorage.setItem('customers', JSON.stringify([]));
     } finally {
       setLoading(false);
     }
@@ -340,61 +369,40 @@ export const Customers: React.FC = () => {
                 <th>Status</th>
               </tr>
             </thead>
-
-            {erpSystemCode === 'TALLY' ? (
-              <>
-                {loading && (
-                  <tbody>
-                    <tr>
-                      <td colSpan={5}>
-                        <div className="page-loading-container">
-                          <div className="loading-spinner"></div>
-                        </div>
-                      </td>
-                    </tr>
-                  </tbody>
-                )}
-
-                {!loading && customerRecords.length > 0 && (
-                  <tbody>
-                    {customerRecords.map((customer, index) => (
-                      <tr key={customer.customerId}>
-                        <td style={{ paddingLeft: '20px' }}>{index + 1}</td>
-                        <td>{customer.customerId}</td>
-                        <td style={{ fontWeight: 600 }}>{customer.name}</td>
-                        <td>{getStatusTag(customer.status)}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                )}
-
-                {!loading && customerRecords.length === 0 && (
-                  <tbody>
-                    <tr>
-                      <td className="nocustomer_found" colSpan={5}>
-                        <span className="icon">
-                          <img
-                            src={ZO_SVGS.NoCustomersIcon}
-                            alt="No Customers"
-                          />
-                        </span>
-                        No customers found
-                      </td>
-                    </tr>
-                  </tbody>
-                )}
-              </>
-            ) : (
+            {loading && (
               <tbody>
-              <tr>
-                <td className="noproduct_found" colSpan={5}>
-                  <span className="icon">
-                    <img src={ZO_SVGS.NoProductIcon} alt="No Products" />
-                  </span>
-                  No products found
-                </td>
-              </tr>
-            </tbody>
+                <tr>
+                  <td colSpan={5}>
+                    <div className="page-loading-container">
+                      <div className="loading-spinner"></div>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            )}
+            {!loading && customerRecords.length > 0 && (
+              <tbody>
+                {customerRecords.map((customer, index) => (
+                  <tr key={customer.customerId}>
+                    <td style={{ paddingLeft: '20px' }}>{index + 1}</td>
+                    <td>{customer.customerId}</td>
+                    <td style={{ fontWeight: 600 }}>{customer.name}</td>
+                    <td>{getStatusTag(customer.status)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            )}
+            {!loading && customerRecords.length === 0 && (
+              <tbody>
+                <tr>
+                  <td className="nocustomer_found" colSpan={5}>
+                    <span className="icon">
+                      <img src={ZO_SVGS.NoCustomersIcon} alt="No Customers" />
+                    </span>
+                    No customers found
+                  </td>
+                </tr>
+              </tbody>
             )}
           </table>
         </div>

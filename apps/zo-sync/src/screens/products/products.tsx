@@ -183,6 +183,43 @@ export const Products = () => {
     }
   };
 
+  useEffect(() => {
+    const fetchBatchDetails = () => {
+      setLoading(true);
+
+      getUploadBatchDetails({
+        params: {
+          ...(erpSystemCode && { erpSystemCode }),
+          entity: 'PRODUCT_MASTER',
+          erpSyncBatchId: selectedId,
+          sellerWorkspaceId,
+        },
+      })
+        .then((response: any) => {
+          if (response?.data?.records?.length) {
+            const mappedProducts: Product[] = response.data.records.map(
+              (item: any) => ({
+                sku: item?.mapping_suggested?.[0]?.sku || 'N/A',
+                name: item?.name || 'N/A',
+                status: item?.upload_status || 'N/A',
+              })
+            );
+            setProducts(mappedProducts);
+          } else {
+            setProducts([]);
+          }
+        })
+        .catch(() => {
+          setProducts([]);
+        })
+        .finally(() => {
+          setLoading(false);
+        });
+    };
+
+    fetchBatchDetails();
+  }, [selectedId, erpSystemCode, sellerWorkspaceId]);
+
   const ListProductCall = () => {
     listErpHistoryAPI({
       workspaceId,
@@ -239,14 +276,11 @@ export const Products = () => {
           })
         );
         setProducts(mappedProducts);
-        sessionStorage.setItem('products', JSON.stringify(mappedProducts));
       } else {
         setProducts([]);
-        sessionStorage.setItem('products', JSON.stringify([]));
       }
     } catch {
       setProducts([]);
-      sessionStorage.setItem('products', JSON.stringify([]));
     } finally {
       setLoading(false);
     }
@@ -345,54 +379,39 @@ export const Products = () => {
               </tr>
             </thead>
 
-            {erpSystemCode === 'TALLY' ? (
-              <>
-                {loading && (
-                  <tbody>
-                    <tr>
-                      <td colSpan={5}>
-                        <div className="page-loading-container">
-                          <div className="loading-spinner"></div>
-                        </div>
-                      </td>
-                    </tr>
-                  </tbody>
-                )}
-
-                {!loading && products.length > 0 && (
-                  <tbody>
-                    {products.map((product, index) => (
-                      <tr key={product.sku}>
-                        <td style={{ paddingLeft: '20px' }}>{index + 1}</td>
-                        <td style={{ fontWeight: 600 }}>{product.name}</td>
-                        <td>{product.sku}</td>
-                        <td>{getStatusTag(product.status)}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                )}
-
-                {!loading && products.length === 0 && (
-                  <tbody>
-                    <tr>
-                      <td className="noproduct_found" colSpan={5}>
-                        <span className="icon">
-                          <img src={ZO_SVGS.NoProductIcon} alt="No Products" />
-                        </span>
-                        No products found
-                      </td>
-                    </tr>
-                  </tbody>
-                )}
-              </>
-            ) : (
+            {loading && (
               <tbody>
                 <tr>
-                  <td className="nocustomer_found" colSpan={4}>
+                  <td colSpan={5}>
+                    <div className="page-loading-container">
+                      <div className="loading-spinner"></div>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            )}
+
+            {!loading && products.length > 0 && (
+              <tbody>
+                {products.map((product, index) => (
+                  <tr key={product.sku}>
+                    <td style={{ paddingLeft: '20px' }}>{index + 1}</td>
+                    <td style={{ fontWeight: 600 }}>{product.name}</td>
+                    <td>{product.sku}</td>
+                    <td>{getStatusTag(product.status)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            )}
+
+            {!loading && products.length === 0 && (
+              <tbody>
+                <tr>
+                  <td className="noproduct_found" colSpan={5}>
                     <span className="icon">
-                      <img src={ZO_SVGS.NoCustomersIcon} alt="No Customers" />
+                      <img src={ZO_SVGS.NoProductIcon} alt="No Products" />
                     </span>
-                    No customers found
+                    No products found
                   </td>
                 </tr>
               </tbody>
