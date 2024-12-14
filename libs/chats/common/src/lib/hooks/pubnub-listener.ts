@@ -25,11 +25,7 @@ import { cloneDeep, isString, set as setDeep } from 'lodash';
 import { BaseObjectsEvent, MessageActionEvent } from 'pubnub';
 import { usePubNub } from 'pubnub-react';
 import { useCallback, useEffect, useMemo } from 'react';
-import {
-  formatChannelMetaData,
-  getPresignedUrl,
-  updateLastVisitTimetoken,
-} from '../functions';
+import { formatChannelMetaData, getPresignedUrl } from '../functions';
 import { useSetMessageStatus } from './set-message-status';
 import { ChannelMetaData } from '../types';
 
@@ -166,8 +162,6 @@ export const usePubnubListener = () => {
               },
             })
           );
-        } else {
-          updateLastVisitTimetoken(pubnub, currentChannel);
         }
 
         const chnlDetails = allChannels?.[channel];
