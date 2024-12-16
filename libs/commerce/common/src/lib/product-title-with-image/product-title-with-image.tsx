@@ -7,11 +7,13 @@ import { OfferTooltip } from '@zonofi/seller-design-system';
 interface ProductTitleWithImageProps {
   product: ProductVariants;
   onClick: () => any;
+  noAction?:boolean
 }
 
 export const ProductTitleWithImage: React.FC<ProductTitleWithImageProps> = ({
   product,
   onClick,
+  noAction
 }) => {
   const additionalOffers = product?.promotions?.slice(2);
   return (
@@ -55,7 +57,9 @@ export const ProductTitleWithImage: React.FC<ProductTitleWithImageProps> = ({
             </>
           ) : null}
         </div>
-        <span className="product-title-with-image-name  primary-font-bold">
+        <span className={`primary-font-bold ${
+            noAction ? 'product-title-text' : 'product-title-with-image-name'
+          }`}>
           {product?.name}
         </span>
         <span className="product-title-with-image-categories  primary-font-regular">

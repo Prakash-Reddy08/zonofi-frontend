@@ -2,20 +2,17 @@ import React, { useState, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Sidebar } from '../sidebar/sidebar';
 import { Companies } from '../companies/companies';
-import './home.scss';
 import { Settings } from '../settings/settings';
 import { Products } from '../products/products';
 import { Customers } from '../customers/customers';
 import { Synchistory } from '../sync-history/sync-history';
-import {
-  getSelectedErpType,
-  getWorkspaceId,
-  useAppSelector,
-  useListErpUploadsMutation,
-} from '@zonofi/sync-store';
+import { Invoices } from '../invoices/invoices';
+import { Ledger } from '../ledgers/ledger';
+import { getSelectedErpType, useAppSelector } from '@zonofi/sync-store';
 
-import { Vouchers } from "../vouchers/vouchers";
+import { Vouchers } from '../vouchers/vouchers';
 import { SettingInstructions } from '../setting-instructions/setting-instructions';
+import './home.scss';
 
 export const Home: React.FC = () => {
   const [currScreen, setCurrScreen] = useState<string>('settings');
@@ -23,22 +20,19 @@ export const Home: React.FC = () => {
   const location = useLocation();
   const navigate = useNavigate();
 
-  const workspaceId = useAppSelector(getWorkspaceId);
-
   useEffect(() => {
     const params = new URLSearchParams(location.search);
     const erpSystemCode = params.get('screen') || 'settings';
     setCurrScreen(erpSystemCode);
   }, [location]);
 
-  const handleScreenChange = (erpSystemCode: string) => {
-    setCurrScreen(erpSystemCode);
-    navigate(`/home?screen=${erpSystemCode}`);
+  const handleScreenChange = (screen: string) => {
+    setCurrScreen(screen);
+    navigate(`/home?screen=${screen}`);
   };
 
   const renderScreen = () => {
     if (erpSystemCode === 'CUSTOM') {
-      // Add these screens for 'CUSTOM' ERP system as well
       switch (currScreen) {
         case 'companies':
           return <Companies />;
@@ -50,12 +44,17 @@ export const Home: React.FC = () => {
           return <Customers />;
         case 'vouchers':
           return <Vouchers />;
+        case 'settings':
+          return <SettingInstructions />;
+        case 'invoices':
+          return <Invoices />;
+        case 'ledgers':
+          return <Ledger />;
         default:
           return <SettingInstructions />;
       }
     }
 
-    // If ERP system is not 'CUSTOM', return default screens
     switch (currScreen) {
       case 'companies':
         return <Companies />;
@@ -67,6 +66,12 @@ export const Home: React.FC = () => {
         return <Customers />;
       case 'vouchers':
         return <Vouchers />;
+      case 'settings':
+        return <Settings />;
+      case 'invoices':
+        return <Invoices />;
+      case 'ledgers':
+        return <Ledger />;
       default:
         return <Settings />;
     }

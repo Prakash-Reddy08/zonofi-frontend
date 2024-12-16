@@ -30,7 +30,8 @@ export const Syncfiles: React.FC = () => {
 
   const handleNavigate = () => {
     localStorage.setItem('selectedOption', selectedOption);
-    navigate(`/home?screen=${selectedOption}`);
+    navigate(`/home?screen=settings`);
+    // navigate(`/home?screen=${selectedOption}`);
   };
 
   return (

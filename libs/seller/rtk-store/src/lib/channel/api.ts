@@ -367,6 +367,9 @@ export const communicationApi = Api.injectEndpoints({
             '&'
           )}`,
           method: 'GET',
+          params: {
+            sellerWorkspaceId: principalWorkspaceId,
+          },
         };
       },
     }),

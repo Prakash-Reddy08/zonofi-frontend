@@ -85,8 +85,6 @@ export const AppNavigator = () => {
     return <Children />;
   };
 
-  const loggedInUserType = useGetLoggedInUserType();
-
   return (
     <>
       <Routes>

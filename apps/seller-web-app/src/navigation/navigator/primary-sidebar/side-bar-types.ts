@@ -1,6 +1,6 @@
-export type CustomerLeftSidebarKeys =
+export type CustomerLeftSidebarKeys = 'home' | 'principals' | 'settings';
+export type PrincipalLeftSidebarKeys =
   | 'home'
-  | 'principals'
   | 'sales'
   | 'reports'
   | 'settings';

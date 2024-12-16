@@ -127,7 +127,7 @@ export const AllInclusiveTable: React.FC<AllInclusiveTableProps> = ({
     initialState: {
       expanded: true,
     },
-    getSubRows: (row: RowData) => row.subRows,
+    getSubRows: (row: RowData) => row.subRows || [],
     getCoreRowModel: getCoreRowModel(),
     getExpandedRowModel: getExpandedRowModel(),
     autoResetExpanded: false,

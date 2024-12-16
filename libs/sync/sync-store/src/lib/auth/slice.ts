@@ -20,6 +20,7 @@ export interface UserAuthState {
     folderPath: string | undefined;
     syncType: string | undefined;
     frequency: number | undefined;
+    mappingCompleted: boolean;
     scheduler: {
       type: string | undefined;
       frequenncy: string | undefined;
@@ -54,6 +55,7 @@ export const initialUserAuthState: UserAuthState = {
     folderPath: undefined,
     syncType: 'Manual Sync',
     frequency: 1,
+    mappingCompleted: false,
     scheduler: {
       type: undefined,
       frequenncy: undefined,

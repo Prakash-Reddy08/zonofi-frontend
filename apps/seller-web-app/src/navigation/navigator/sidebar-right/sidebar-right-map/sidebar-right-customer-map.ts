@@ -2,9 +2,7 @@ import { SVGS } from '@zonofi/seller-components';
 import {
   ALL_ROUTES,
   CUSTOMER_COMMERCE_APP_ROUTES,
-  getZonoMoneyRoute,
   PERMISSIONS_LIST,
-  PRINCIPAL_COMMERCE_APP_ROUTES,
   SHARED_SVGS,
 } from '@zonofi/shared';
 import { CustomerLeftSidebarKeys } from '../../primary-sidebar/side-bar-types';
@@ -84,42 +82,6 @@ const mapValueForPrinipalsAndHome: SidebarRightItem[] = [
 export const sidebarRightCustomerMap: SidebarRightMap = {
   principals: mapValueForPrinipalsAndHome,
   home: mapValueForPrinipalsAndHome,
-  sales: [
-    {
-      displayText: 'Payments',
-      permissions: [],
-      icon: SVGS.PaymentsNavIcon,
-      path: getZonoMoneyRoute(
-        ALL_ROUTES.DAYBOOK_BASE_ROUTE.path,
-        ALL_ROUTES.DAYBOOK_DETAILS.path
-      ),
-    },
-    // {
-    //   displayText: 'Reports',
-    //   permissions: [],
-    //   icon: SVGS.ReportsIcon,
-    // },
-  ],
-  reports: [
-    {
-      displayText: 'Dashboard',
-      permissions: [],
-      icon: SVGS.Dashboard,
-      path: PRINCIPAL_COMMERCE_APP_ROUTES.REPORTS_LIST,
-    },
-    // {
-    //   displayText: 'OTIF',
-    //   permissions: [],
-    //   icon: SVGS.OtipIcon,
-    //   path: '',
-    // },
-    // {
-    //   displayText: 'Stock & Sales',
-    //   permissions: [],
-    //   icon: SVGS.StocksIcon,
-    //   path: '',
-    // },
-  ],
   settings: [
     {
       displayText: 'Account',
@@ -134,18 +96,6 @@ export const sidebarRightCustomerMap: SidebarRightMap = {
       path: ALL_ROUTES.TEAM_INVITES_LIST.path,
     },
     {
-      displayText: 'GST Portal',
-      permissions: [],
-      icon: SHARED_SVGS.sidebarGstPortalIcon,
-      path: ALL_ROUTES.CREDENTIALS.path,
-    },
-    {
-      displayText: 'Payments',
-      permissions: [],
-      icon: SHARED_SVGS.sidebarPaymentsIcon,
-      path: ALL_ROUTES.PAYMENTS.path,
-    },
-    {
       displayText: 'Notification',
       permissions: [],
       icon: SHARED_SVGS.sidebarNotificationIcon,
@@ -156,12 +106,6 @@ export const sidebarRightCustomerMap: SidebarRightMap = {
       permissions: [],
       icon: SHARED_SVGS.ConfigIconSVG,
       path: ALL_ROUTES.WORKSPACE_SETTINGS.path,
-    },
-    {
-      displayText: 'Import History',
-      permissions: [],
-      icon: SHARED_SVGS.sidebarImportIcon,
-      path: ALL_ROUTES.IMPORTS.path,
     },
   ],
 };
