@@ -215,7 +215,7 @@ const TransporterVehicleDetails = (props: TransporterVehicleDetailsProps) => {
               value: dispatchNoteData.driverPhoneNumber,
               maxLength: 10,
               onChange: (e) => {
-                onChangePhoneNumber(e.target.value);
+                onChange('driverPhoneNumber', e?.target?.value);
               },
             }}
             textFeildStyleProps={{
