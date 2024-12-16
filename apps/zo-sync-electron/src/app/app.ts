@@ -5,13 +5,13 @@ import { join } from 'path';
 import { format } from 'url';
 import axios from 'axios';
 import {
-  createReadStream,
   existsSync,
   mkdirSync,
   readFile,
   readFileSync,
   readdirSync,
   renameSync,
+  writeFileSync,
 } from 'fs';
 import * as path from 'path';
 
@@ -83,6 +83,7 @@ export default class App {
       height: height,
       show: false,
       resizable: true, // Allow resizing
+      icon: '../assets/favicon.png',
       title: 'Zo Sync', // Window title
       webPreferences: {
         contextIsolation: true,
@@ -264,6 +265,32 @@ export default class App {
           },
         });
 
+        console.log('response: ', response);
+
+        if (response?.data) {
+          return response?.data;
+        }
+
+        return null;
+      } catch (error) {
+        console.error('Error fetching vouchers data from Tally:', error);
+        return error;
+      }
+    });
+
+    ipcMain.handle('getActiveCompanies', async (event, { hostname, xmlReqData }) => {
+      if (!xmlReqData) {
+        return;
+      }
+      try {
+        const response = await axios.post(hostname, xmlReqData, {
+          headers: {
+            'Content-Type': 'application/xml',
+          },
+        });
+
+        console.log('response: ', response);
+
         if (response?.data) {
           return response?.data;
         }
@@ -423,6 +450,32 @@ export default class App {
           message: `An error occurred: ${error.message}`,
         };
       }
+    });
+
+    const userDataPath = app.getPath('userData');
+    const preferencesFile = path.join(userDataPath, 'preferences.json');
+
+    // Load preferences
+    function loadPreferences() {
+      try {
+        return JSON.parse(readFileSync(preferencesFile, 'utf8'));
+      } catch (error) {
+        return {}; // Return default preferences if file does not exist
+      }
+    }
+
+    // Save preferences
+    function savePreferences(preferences) {
+      console.log('userDataPath: ', userDataPath);
+      console.log('preferencesFile: ', preferencesFile);
+      writeFileSync(preferencesFile, JSON.stringify(preferences, null, 2));
+    }
+
+    // Listen for IPC events
+    ipcMain.handle('getPreferences', () => loadPreferences());
+    ipcMain.handle('setPreferences', (event, preferences) => {
+      savePreferences(preferences);
+      return true;
     });
   }
 }

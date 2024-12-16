@@ -357,13 +357,6 @@ export enum ListErpUploadsStatus {
   TRANSFORMED = 'TRANSFORMED'
 }
 
-export enum ListProductUploadStatus {
-  EXISTING = 'EXISTING',
-  MAPPED_PARTIALLY = 'MAPPED_PARTIALLY',
-  MAPPING_FOUND = 'MAPPING_FOUND',
-  MAPPING_NOT_FOUND = 'MAPPING_NOT_FOUND'
-}
-
 export interface ErpUploadBatchDetailsResponse {
   pageSize: number;
   pageNo: number;
