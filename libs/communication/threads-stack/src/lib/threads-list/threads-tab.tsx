@@ -13,7 +13,6 @@ import {
   ThreadTagListItem,
   getChannelUnreadMesssageCount,
 } from '@zonofi/seller-rtk-store';
-import './styles.scss';
 import { displayDateTime } from '@zonofi/common';
 import { Avatar, IssueAvatarMap } from '@zonofi/chats-web';
 import { useGetChannelDetails, ChatSVGS } from '@zonofi/chats-common';

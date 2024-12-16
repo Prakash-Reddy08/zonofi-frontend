@@ -1,7 +1,6 @@
 import { FormControl, Input, InputAdornment } from '@mui/material';
 import { Strings, ThemeContext, colors } from '@zonofi/shared';
 import * as React from 'react';
-import './styles.scss';
 import {
   ChannelTypeEnum,
   RecentThreadSearcList,
