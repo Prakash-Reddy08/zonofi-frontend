@@ -6,6 +6,7 @@ import {
 import {
   AnimatedSearchBar,
   CampaignStackNavProps,
+  PromotionsSearchView,
   colors,
   globalStyles,
 } from '@zonofi/zono-app';
@@ -19,6 +20,7 @@ export const PromotionsSearchScreen: React.FC<
   const onCancel = () => {
     navigation.canGoBack() && navigation.goBack();
   };
+
   return (
     <Animated.View
       entering={SlideInRight.duration(300)}
@@ -43,6 +45,7 @@ export const PromotionsSearchScreen: React.FC<
         placeholder={'Search By Campaign Name'}
         searchBarBackGroundColor={colors['lightTheme'].white}
       />
+      <PromotionsSearchView />
     </Animated.View>
   );
 };

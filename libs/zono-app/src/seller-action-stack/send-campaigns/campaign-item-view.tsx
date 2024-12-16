@@ -16,6 +16,7 @@ interface CampaignItemProps {
   onCampaignItemPress: (item: CampaignItem) => void;
   showMetrics?: boolean;
   showCustomers?: boolean;
+  needHorizontalSpace?: boolean;
 }
 
 export const CampaignItemView: React.FC<CampaignItemProps> = ({
@@ -23,6 +24,7 @@ export const CampaignItemView: React.FC<CampaignItemProps> = ({
   onCampaignItemPress = () => {},
   showMetrics = false,
   showCustomers = true,
+  needHorizontalSpace = true,
 }) => {
   const metricsData = showMetrics
     ? [
@@ -48,7 +50,7 @@ export const CampaignItemView: React.FC<CampaignItemProps> = ({
       onPress={() => onCampaignItemPress(item)}
       style={[
         globalStyles.flex1,
-        globalStyles.mH16,
+        needHorizontalSpace && globalStyles.mH16,
         globalStyles.mB8,
         globalStyles.pH12,
         globalStyles.pV16,

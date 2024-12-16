@@ -38,7 +38,7 @@ export const InvoiceSearchView: React.FC<InvoiceSearchViewProps> = ({
   const navigation = useNavigation();
 
   React.useEffect(() => {
-    if (searchKey?.length > 2) {
+    if (searchKey && searchKey?.length > 2) {
       fetchInvoice({
         workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
         searchKey: searchKey,
