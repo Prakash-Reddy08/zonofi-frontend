@@ -40,6 +40,7 @@ export const SendCampaignListScreen: React.FC<
       screen: ZONOAPPROUTES.CAMPAIGN_DETAILS_SCREEN,
       params: {
         id: item?.id,
+        isUserPermitted: true,
       },
     });
   };

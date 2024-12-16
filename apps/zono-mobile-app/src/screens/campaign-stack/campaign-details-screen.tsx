@@ -13,12 +13,12 @@ import {
   CTWADetailData,
   CampaignMenuModal,
   CampaignDetailsView,
+  CampaignCustomerView,
+  CampaignProductsView,
   CampaignStackNavProps,
   useGetIsUserPermitted,
   CampaignFunnelDataState,
   CampaignDetailsDataState,
-  CampaignCustomerView,
-  CampaignProductsView,
 } from '@zonofi/zono-app';
 import {
   dispatch,
@@ -41,9 +41,12 @@ export const CampaignDetailsScreen: React.FC<
   const { id: campaignId, isUserPermitted = true } = route?.params ?? {};
 
   // Redux Selectors
-  const workspaceId = useAppSelector(getWorkspaceId);
+  const workspaceId = useAppSelector(getWorkspaceId) ?? '';
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const userData = useAppSelector(getUserData);
+
+  const campaignPublishPermitted = useGetIsUserPermitted(['campaign_publish']);
+  const campaignWritePermitted = useGetIsUserPermitted(['campaign_write']);
 
   // State Management
   const [campaignDetails, setCampaignDetails] = useState({
@@ -79,14 +82,15 @@ export const CampaignDetailsScreen: React.FC<
 
   // Permission Check (memoized)
   const { campaignPublish, campaignWrite } = useMemo(() => {
-    if (!isUserPermitted)
+    if (!isUserPermitted) {
       return { campaignPublish: false, campaignWrite: false };
+    }
 
     return {
-      campaignPublish: useGetIsUserPermitted(['campaign_publish']),
-      campaignWrite: useGetIsUserPermitted(['campaign_write']),
+      campaignPublish: campaignPublishPermitted,
+      campaignWrite: campaignWritePermitted,
     };
-  }, [isUserPermitted]);
+  }, [isUserPermitted, campaignPublishPermitted, campaignWritePermitted]);
 
   // Fetch Campaign Details
   useEffect(() => {
@@ -109,8 +113,8 @@ export const CampaignDetailsScreen: React.FC<
         source,
         publishedDate,
         createdDate,
-        customerCount,
-        productCount,
+        customerCount = 0,
+        productCount = 0,
         campaignFunnel,
         returnOnInvestments,
         adId,
@@ -118,7 +122,7 @@ export const CampaignDetailsScreen: React.FC<
         startDate,
         endDate,
         type,
-      } = campaignByIdResponse.data.data;
+      } = campaignByIdResponse.data?.data || {};
 
       setCampaignDetails({
         data: {
@@ -228,7 +232,7 @@ export const CampaignDetailsScreen: React.FC<
         headerText={startCase(camelCase(Strings.CAMPAIGN_DETAILS))}
         onGoBack={handleGoBack}
         subHeaderText={
-          campaignDetails.isLoading
+          campaignDetails?.isLoading
             ? '....'
             : moment(campaignDetails.data?.createdDate).format(
                 'MMMM D, YYYY h:mm A'

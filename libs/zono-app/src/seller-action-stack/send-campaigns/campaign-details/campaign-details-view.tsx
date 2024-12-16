@@ -245,26 +245,27 @@ export const CampaignDetailsView: React.FC<CampaignDetailsViewProps> = ({
             />
           </>
         )}
+        {campaignPublish && (
+          <View
+            style={[
+              globalStyles.posAbsolute,
+              globalStyles.posBottom12,
+              globalStyles.posLeft16,
+              globalStyles.posRight16,
+            ]}
+          >
+            <GradientButton
+              onPress={
+                isLockedCustomer ? showLockedCustomerMsg : onSendCampaign
+              }
+              text={Strings.PUBLISH_CAMPAIGN}
+              gradientColor={Object.values(colors.lightTheme.secondaryGradient)}
+              disabled={false}
+              isLoading={allSendCampaignApiLoading}
+            />
+          </View>
+        )}
       </ScrollView>
-
-      {campaignPublish && (
-        <View
-          style={[
-            globalStyles.posAbsolute,
-            globalStyles.posBottom12,
-            globalStyles.posLeft16,
-            globalStyles.posRight16,
-          ]}
-        >
-          <GradientButton
-            onPress={isLockedCustomer ? showLockedCustomerMsg : onSendCampaign}
-            text={Strings.PUBLISH_CAMPAIGN}
-            gradientColor={Object.values(colors.lightTheme.secondaryGradient)}
-            disabled={false}
-            isLoading={allSendCampaignApiLoading}
-          />
-        </View>
-      )}
     </>
   );
 };
