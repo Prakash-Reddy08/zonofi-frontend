@@ -98,9 +98,10 @@ const TransporterVehicleDetails = (props: TransporterVehicleDetailsProps) => {
       dispatchNoteData;
     if (transporterName || vehicleNumber || driverName || driverPhoneNumber) {
       setTransporterVehicleDetails(true);
-    } else {
-      setTransporterVehicleDetails(false);
-    }
+    } 
+    // else {
+    //   setTransporterVehicleDetails(false);
+    // }
   }, [dispatchNoteData]);
 
   const resetData = () => {
