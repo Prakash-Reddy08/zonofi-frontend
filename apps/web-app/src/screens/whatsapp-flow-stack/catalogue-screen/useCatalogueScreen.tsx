@@ -232,12 +232,9 @@ export const useCatalogueScreen = () => {
 
   const isCatalogueLoading = useMemo(() => {
     return (
-      getCampaignDetailsResponse?.isFetching ||
       getCampaignDetailsResponse?.isLoading ||
       pricelistDetailsAPIResponse?.isLoading ||
-      pricelistDetailsAPIResponse?.isFetching ||
       (listProductsAPIResponse?.isLoading && pageNo === 1) ||
-      getConfigAPIResponse?.isFetching ||
       getConfigAPIResponse?.isLoading ||
       getCampaignProductsAPIResponse?.isLoading
     );
@@ -849,6 +846,9 @@ export const useCatalogueScreen = () => {
     isPriceList,
     campaignId,
     pricelistId,
+    getCampaignProductsAPIResponse,
+    listProductsAPIResponse,
+    pricelistDetailsAPIResponse,
   ]);
 
   return {
