@@ -21,6 +21,7 @@ import {
   updateSearchActive,
 } from '@zonofi/seller-rtk-store';
 import { ImageUploadModalContent } from './views';
+import { Templates } from './views/templates';
 
 interface CreateCampaignDrawerProps {
   open: boolean;
@@ -28,7 +29,7 @@ interface CreateCampaignDrawerProps {
   actionType: CampaignActionType;
   setRecentAddedCustomerIds?: (ids: string[]) => void;
   setRecentAddedProductIds?: (ids: string[]) => void;
-  setIsDetailsUpdated?: React.Dispatch<React.SetStateAction<boolean>>
+  setIsDetailsUpdated?: React.Dispatch<React.SetStateAction<boolean>>;
 }
 export interface CampaignDataProps {
   campaignName: string;
@@ -53,7 +54,7 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
   actionType,
   setRecentAddedCustomerIds,
   setRecentAddedProductIds,
-  setIsDetailsUpdated
+  setIsDetailsUpdated,
 }) => {
   const {
     currentStep,
@@ -90,7 +91,7 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
     open,
     setRecentAddedCustomerIds,
     setRecentAddedProductIds,
-    setIsDetailsUpdated
+    setIsDetailsUpdated,
   });
 
   return (
@@ -118,39 +119,45 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
             }}
             status={campaignData.status}
           />
-          <Campaign
-            currentStep={currentStep ?? ''}
-            campaignData={campaignData}
-            onChange={onChange}
-            fileUploaded={fileUploaded}
-            fileData={fileData}
-            setFileData={setFileData}
-            openUploadModal={openUploadModal}
-            openFileSelector={openFileSelector}
-            uploadedFileDetails={uploadedFileDetails}
-            cancelUpload={cancelUpload}
-            fileSize={fileSize}
-            error={error}
-          />
-          <CampaignFooter
-            campaignData={campaignData}
-            actionType={actionType}
-            currentStep={currentStep}
-            error={error}
-            fileData={fileData}
-            onClick={() => {
-              dispatch(updateSearchKey(''));
-              dispatch(updateSearchActive(false));
-              setCurrentStep(steps[steps.indexOf(currentStep) + 1]);
-            }}
-            onClickPublish={async (publishedNow: boolean) => {
-              await onClickPublish(publishedNow);
-              onCloseActionDrawer();
-              dispatch(updateSearchActive(false));
-              dispatch(updateSearchKey(''));
-            }}
-            onChange={onChange}
-          />
+          {actionType === CampaignActionType.TEMPLATE_VIEW ? (
+            <Templates />
+          ) : (
+            <>
+              <Campaign
+                currentStep={currentStep ?? ''}
+                campaignData={campaignData}
+                onChange={onChange}
+                fileUploaded={fileUploaded}
+                fileData={fileData}
+                setFileData={setFileData}
+                openUploadModal={openUploadModal}
+                openFileSelector={openFileSelector}
+                uploadedFileDetails={uploadedFileDetails}
+                cancelUpload={cancelUpload}
+                fileSize={fileSize}
+                error={error}
+              />
+              <CampaignFooter
+                campaignData={campaignData}
+                actionType={actionType}
+                currentStep={currentStep}
+                error={error}
+                fileData={fileData}
+                onClick={() => {
+                  dispatch(updateSearchKey(''));
+                  dispatch(updateSearchActive(false));
+                  setCurrentStep(steps[steps.indexOf(currentStep) + 1]);
+                }}
+                onClickPublish={async (publishedNow: boolean) => {
+                  await onClickPublish(publishedNow);
+                  onCloseActionDrawer();
+                  dispatch(updateSearchActive(false));
+                  dispatch(updateSearchKey(''));
+                }}
+                onChange={onChange}
+              />
+            </>
+          )}
         </div>
       </DrawerWrapperNew>
       <Modal

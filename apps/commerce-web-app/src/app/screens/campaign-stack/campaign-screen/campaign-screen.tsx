@@ -322,7 +322,7 @@ export const CampaignScreen: React.FC<{}> = () => {
           setOpenDrawer(false);
           getAllCampaignList();
         }}
-        actionType={CampaignActionType.CREATE_CAMPAIGN}
+        actionType={CampaignActionType.TEMPLATE_VIEW}
       />
       <SuccessModal
         open={successModal}

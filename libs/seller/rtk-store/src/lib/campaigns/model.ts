@@ -15,6 +15,12 @@ export enum CampaignActionType {
   'PREVIEW' = 'Preview',
 }
 
+export enum SelectedTemplate {
+  'ALL' = 'All',
+  'ONE_FRAME' = 'One Frame',
+  'CAROUSEL' = 'Carousel'
+}
+
 export enum CampaignMessageStatus {
   IMPRESSIONS = 'IMPRESSIONS',
   SUCCESS = 'SUCCESS',
