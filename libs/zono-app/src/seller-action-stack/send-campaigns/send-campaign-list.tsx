@@ -20,6 +20,8 @@ import { useFocusEffect } from '@react-navigation/native';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
 import { EmptyStateView, ListShimmerLoader } from '../../common';
 import { CampaignListEmptyComponent } from './campaign-list-empty-component';
+import { DateRangeInString } from '../../types';
+import moment from 'moment';
 
 interface SendCampaignListProps {
   onCreateCampaign?: () => void;
@@ -27,6 +29,10 @@ interface SendCampaignListProps {
   showMetrics?: boolean;
   showCreateCampaign?: boolean;
   showCustomers?: boolean;
+  dateRange?: DateRangeInString;
+  setDatesChanged?: (val: boolean) => void;
+  datesChanged?: boolean;
+  customerId?: string;
 }
 
 export const SendCampaignList: React.FC<SendCampaignListProps> = (props) => {
@@ -36,6 +42,10 @@ export const SendCampaignList: React.FC<SendCampaignListProps> = (props) => {
     showMetrics = false,
     showCreateCampaign = false,
     showCustomers = true,
+    dateRange,
+    datesChanged,
+    setDatesChanged,
+    customerId = '',
   } = props;
 
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount) ?? {};
@@ -53,7 +63,7 @@ export const SendCampaignList: React.FC<SendCampaignListProps> = (props) => {
       dispatch(updateCampaignsProductData([]));
       dispatch(removeSelectedIds());
     };
-  }, []);
+  }, [datesChanged]);
 
   useFocusEffect(
     useCallback(() => {
@@ -66,12 +76,30 @@ export const SendCampaignList: React.FC<SendCampaignListProps> = (props) => {
           pageSize: 20,
           sort: 'createdDate',
           order: 'DESC',
+          ...(datesChanged
+            ? {
+                startDate: `${moment(dateRange?.startDate).format(
+                  'YYYY-MM-DD'
+                )} 00:00:00`,
+                endDate: `${moment(dateRange?.endDate).format(
+                  'YYYY-MM-DD'
+                )} 23:59:59`,
+              }
+            : {}),
+          ...(customerId ? { customerId } : {}),
         },
         body: {
           status: [],
         },
       });
-    }, [workspaceId, pageNo])
+      setDatesChanged?.(false);
+    }, [
+      workspaceId,
+      pageNo,
+      dateRange?.startDate,
+      dateRange?.endDate,
+      datesChanged,
+    ])
   );
 
   useEffect(() => {
