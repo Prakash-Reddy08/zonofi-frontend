@@ -4,11 +4,11 @@ import {
   getBuyerSelectedIds,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
+import { Strings } from '../../constants';
 import { LOTTIE, SVGS } from '../../assets';
 import LottieView from 'lottie-react-native';
 import { colors, globalStyles } from '../../styles';
 import { Avatar, Divider, Text } from '../../common';
-import { Strings } from '../../constants';
 import { CampaignaCustomerStatus } from '../../types';
 
 interface CustomerItemView {
@@ -60,7 +60,7 @@ export const CustomerItemView: React.FC<CustomerItemView> = ({
           height={18}
         />
       ),
-      viewStyle: { ...globalStyles.mR4 },
+      viewStyle: { ...globalStyles.mR2 },
     },
     Impression: {
       text: Strings.IMPRESSION,
@@ -85,7 +85,7 @@ export const CustomerItemView: React.FC<CustomerItemView> = ({
           source={LOTTIE.CampaignStatus}
           autoPlay
           loop
-          style={[globalStyles.WH34]}
+          style={[globalStyles.WH26]}
         />
       ),
     },
@@ -112,7 +112,7 @@ export const CustomerItemView: React.FC<CustomerItemView> = ({
   };
 
   return (
-    <View style={[globalStyles.mH16]}>
+    <View>
       <TouchableOpacity
         disabled={isDisabled}
         activeOpacity={0.7}
@@ -120,7 +120,7 @@ export const CustomerItemView: React.FC<CustomerItemView> = ({
           globalStyles.flexRowAlCenterJcSpaceBetn,
           globalStyles.pT16,
           globalStyles.pB10,
-          index === 0 && globalStyles.borderRdTop12,
+          globalStyles.pH6,
           index === datalength - 1 && globalStyles.borderRdBottom12,
           { backgroundColor: colors['lightTheme'].white },
           containerStyle,

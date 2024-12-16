@@ -24,9 +24,7 @@ export const CampaignCustomerLoader: React.FC = () => {
   return (
     <View
       style={[
-        globalStyles.mH16,
-        globalStyles.mT16,
-        globalStyles.borderRd12,
+        globalStyles.borderRdBottom12,
         { backgroundColor: colors['lightTheme'].white },
       ]}
     >

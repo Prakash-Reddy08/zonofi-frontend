@@ -1,6 +1,7 @@
+import React from 'react';
+import { ColorValue, Platform, ViewStyle } from 'react-native';
 import Animated, { SlideInRight, SlideOutLeft } from 'react-native-reanimated';
 import { colors, globalStyles } from '../styles';
-import { ColorValue, Platform } from 'react-native';
 import { SearchBar } from './search-bar';
 import _ from 'lodash';
 import {
@@ -11,7 +12,6 @@ import {
   updateSearchKey,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import React from 'react';
 import { useSearchDebounce } from '../helpers';
 
 interface AnimatedSearchBarProps {
@@ -32,6 +32,8 @@ interface AnimatedSearchBarProps {
   ICON_SIZE?: number;
   autoFocus?: boolean;
   addHorizontalPadding?: boolean;
+  searchParentViewStyle?: ViewStyle;
+  hideVerticalSpace?: boolean;
 }
 
 export const AnimatedSearchBar: React.FC<AnimatedSearchBarProps> = ({
@@ -52,6 +54,8 @@ export const AnimatedSearchBar: React.FC<AnimatedSearchBarProps> = ({
   ICON_SIZE,
   autoFocus,
   addHorizontalPadding = true,
+  searchParentViewStyle,
+  hideVerticalSpace = false,
 }) => {
   const { search, updateSearchQuery } = useSearchDebounce(1000);
 
@@ -59,7 +63,7 @@ export const AnimatedSearchBar: React.FC<AnimatedSearchBarProps> = ({
     if (search) {
       dispatch(
         updateRecentSearches({
-          typed: recentSearchType,
+          typed: recentSearchType as RecentSearchTypes,
           searchTerm: search,
         })
       );
@@ -69,7 +73,10 @@ export const AnimatedSearchBar: React.FC<AnimatedSearchBarProps> = ({
 
   return (
     <Animated.View
-      style={[globalStyles.flexRowAlCenter, globalStyles.mV12]}
+      style={[
+        globalStyles.flexRowAlCenter,
+        !hideVerticalSpace && globalStyles.mV12,
+      ]}
       entering={SlideInRight.duration(300)}
       exiting={SlideOutLeft.duration(300)}
     >
@@ -98,6 +105,7 @@ export const AnimatedSearchBar: React.FC<AnimatedSearchBarProps> = ({
                 },
               ]
         }
+        searchParentViewStyle={searchParentViewStyle}
         placeHolderStyle={
           placeHolderStyle || [
             globalStyles.ttHovesMedium14,

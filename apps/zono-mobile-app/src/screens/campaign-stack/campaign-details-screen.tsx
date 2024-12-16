@@ -255,6 +255,7 @@ export const CampaignDetailsScreen: React.FC<
           campaignId={campaignId}
           selectedHeaderOptionId={selectedHeaderOptionId}
           isPublished={!isEmpty(campaignDetails?.data?.publishedDate)}
+          totalCustomer={campaignDetails?.data?.customerCount}
         />
       ) : (
         <CampaignProductsView
