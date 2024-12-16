@@ -1,10 +1,10 @@
 import React from 'react';
 import { TouchableOpacity, View } from 'react-native';
-import { AnimatedSearchBar, Text } from '../../../common';
-import { getMetricValue } from '../../../helpers';
-import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../../constants';
-import { colors, globalStyles } from '../../../styles';
-import { SVGS } from 'libs/zono-app/src/assets';
+import { AnimatedSearchBar, Text } from '../../common';
+import { getMetricValue } from '../../helpers';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
+import { colors, globalStyles } from '../../styles';
+import { SVGS } from '../../assets';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import LinearGradient from 'react-native-linear-gradient';
 

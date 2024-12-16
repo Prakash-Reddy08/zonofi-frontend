@@ -4,17 +4,17 @@ import {
   CampaignDetailsDataState,
   CampaignFunnelDataState,
   UploadFile,
-} from '../../../types';
+} from '../../types';
 import moment from 'moment';
 import { upperCase } from 'lodash';
-import { getMetricValue } from '../../../helpers';
-import { useCreateCampaign } from '../../../hooks';
-import { colors, globalStyles } from '../../../styles';
+import { getMetricValue } from '../../helpers';
+import { useCreateCampaign } from '../../hooks';
+import { colors, globalStyles } from '../../styles';
 import { CampaignInfoCard } from './campiagn-info-card';
-import { ACTUAL_WIDTH, Strings } from '../../../constants';
+import { ACTUAL_WIDTH, Strings } from '../../constants';
 import { CampaignFunnelCard } from './campaign-funnel-card';
 import { CampaignMoreDataCard } from './campaign-more-data-card';
-import { AddItemsView, GradientButton, Text } from '../../../common';
+import { AddItemsView, GradientButton, Text } from '../../common';
 import { ReturnOnInvestmentsDetails } from '@zonofi/seller-rtk-store';
 import { CampaignReturnOnInvest } from './campaign-return-investment-card';
 

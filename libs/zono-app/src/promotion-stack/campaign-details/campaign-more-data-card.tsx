@@ -1,9 +1,9 @@
 import React from 'react';
 import { View, ViewStyle } from 'react-native';
-import { Text } from '../../../common';
-import { colors, globalStyles } from '../../../styles';
+import { Text } from '../../common';
+import { colors, globalStyles } from '../../styles';
 import LinearGradient from 'react-native-linear-gradient';
-import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../../../constants';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../../constants';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 
 interface CampaignMoreDataInterface {

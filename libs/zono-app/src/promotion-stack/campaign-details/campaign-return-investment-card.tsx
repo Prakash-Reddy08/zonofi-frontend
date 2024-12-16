@@ -1,12 +1,12 @@
 import React from 'react';
 import { View } from 'react-native';
-import { SVGS } from '../../../assets';
-import { Text } from '../../../common';
-import { colors, globalStyles } from '../../../styles';
+import { SVGS } from '../../assets';
+import { Text } from '../../common';
+import { colors, globalStyles } from '../../styles';
 import LinearGradient from 'react-native-linear-gradient';
 import { ReturnOnInvestmentsDetails } from '@zonofi/seller-rtk-store';
-import { formatToIndianCurrency, getMetricValue } from '../../../helpers';
-import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../../constants';
+import { formatToIndianCurrency, getMetricValue } from '../../helpers';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 
 interface CampaignReturnOnInvestProps {

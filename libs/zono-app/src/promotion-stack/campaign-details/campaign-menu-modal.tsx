@@ -1,8 +1,8 @@
 import React from 'react';
 import { Modal, Pressable, TouchableOpacity, View } from 'react-native';
-import { Text } from '../../../common';
-import { colors, globalStyles } from '../../../styles';
-import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../../../constants';
+import { Text } from '../../common';
+import { colors, globalStyles } from '../../styles';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../../constants';
 
 interface MenuOption {
   text: string;

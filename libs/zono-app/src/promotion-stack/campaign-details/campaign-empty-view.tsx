@@ -1,7 +1,7 @@
 import { View, ViewStyle } from 'react-native';
-import { Text } from '../../../common';
-import { ACTUAL_HEIGHT } from '../../../constants';
-import { colors, globalStyles } from '../../../styles';
+import { Text } from '../../common';
+import { ACTUAL_HEIGHT } from '../../constants';
+import { colors, globalStyles } from '../../styles';
 
 interface CampaignEmptyViewProps {
   title: string;

@@ -5,15 +5,15 @@ import {
   useAppSelector,
   useGetCampaignProductsMutation,
 } from '@zonofi/seller-rtk-store';
-import { getMetricValue, usePagination } from '../../../helpers';
+import { getMetricValue, usePagination } from '../../helpers';
 import { useEffect, useState } from 'react';
 import { isEmpty } from 'lodash';
 import { transformCampaignProducts } from './transform-campaign-products';
 import { ActivityIndicator, FlatList, View } from 'react-native';
-import { ProductListItem } from '../../../buyer-to-seller-stack';
-import { colors, globalStyles } from '../../../styles';
-import { Text } from '../../../common';
-import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../../constants';
+import { ProductListItem } from '../../buyer-to-seller-stack';
+import { colors, globalStyles } from '../../styles';
+import { Text } from '../../common';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import LinearGradient from 'react-native-linear-gradient';
 import { CampaignEmptyView } from './campaign-empty-view';

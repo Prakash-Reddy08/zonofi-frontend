@@ -1,4 +1,4 @@
-import { CampaignStatusMap } from '../../../types';
+import { CampaignStatusMap } from '../../types';
 
 export const mapStatusValue = (metric?: Record<string, any>): string => {
   if (!metric) {
