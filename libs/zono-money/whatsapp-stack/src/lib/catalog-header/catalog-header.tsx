@@ -1,11 +1,31 @@
 import React from 'react';
-import './catalog-header.scss';
-import { useCatalogHeader } from './useCatalogHeader';
 import { SVGS } from '@zonofi/zono-money-design-system';
+import './catalog-header.scss';
+import { useAppSelector } from '@zonofi/zono-money-helpers';
+import { getCustomerInvite } from '@zonofi/zono-money-store';
 
-export const CatalogHeader: React.FC = () => {
-  const { showSearch, setShowSearch, searchKey, setSearchKey, getName } =
-    useCatalogHeader();
+interface CatalogHeaderProps {
+  showSearch: boolean;
+  setShowSearch: (val: boolean) => any;
+  searchKey: string;
+  setSearchKey: (val: string) => any;
+  getName: (name: string) => any;
+  isCatalogue: boolean;
+  isPriceList: boolean;
+  getCampaignDetailsResponse: any;
+}
+
+export const CatalogHeader: React.FC<CatalogHeaderProps> = ({
+  showSearch,
+  setShowSearch,
+  searchKey,
+  setSearchKey,
+  getName,
+  isCatalogue,
+  isPriceList,
+  getCampaignDetailsResponse,
+}) => {
+  const inviteData = useAppSelector(getCustomerInvite);
 
   if (showSearch) {
     return (
@@ -50,14 +70,20 @@ export const CatalogHeader: React.FC = () => {
     <div className="catalog-header font-primary">
       <div className="catalog-header-seller">
         <div className="catalog-header-seller-logo font-primary-semibold">
-          {getName('Wagmare Foods')}
+          {getName(inviteData?.buyer?.name)}
         </div>
         <div className="catalog-header-seller-info">
           <span className="catalog-header-seller-info-name font-primary-semibold">
-            Wagmare Foods
+            {inviteData?.buyer?.name}
           </span>
           <span className="catalog-header-seller-info-subtitle font-primary">
-            Campaign: Book Order
+            {isCatalogue
+              ? 'Catalogue'
+              : isPriceList
+              ? 'Price List'
+              : getCampaignDetailsResponse?.data?.data?.type === 'ORDER'
+              ? 'Campaign: Book Order'
+              : 'Campaign: Get Quote'}
           </span>
         </div>
       </div>

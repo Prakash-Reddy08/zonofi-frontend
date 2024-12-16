@@ -1,30 +1,67 @@
-import React from 'react';
+import React, { MutableRefObject } from 'react';
 import './catalog-list.scss';
 import { getFormattedAmount } from '@zonofi/common';
-import { SVGS } from '@zonofi/zono-money-design-system';
-import { useCatalogList } from './useCatalogList';
-import { SchemeTypes } from '@zonofi/zono-money-store';
+import { LoadingSpinner, SVGS } from '@zonofi/zono-money-design-system';
+import { CatalogListData, SchemeTypes } from '@zonofi/zono-money-store';
 
-export const CatalogList: React.FC = () => {
-  const { products } = useCatalogList();
+interface CatalogListProps {
+  products: CatalogListData[];
+  onScroll: () => any;
+  lastItemRef: MutableRefObject<HTMLDivElement>;
+  listProductsAPIResponse: any;
+  pageNo: number;
+}
+
+export const CatalogList: React.FC<CatalogListProps> = ({
+  products,
+  onScroll,
+  lastItemRef,
+  listProductsAPIResponse,
+  pageNo,
+}) => {
   return (
-    <div className="catalog-list">
+    <div className="catalog-list" onTouchMove={onScroll}>
       {products?.map((item, index) => {
+        const disc = Number(item?.promotions?.[0]?.discount);
+        const discType = item?.promotions?.[0]?.promotionType;
+
+        let showStrikeThroughPrice = false;
+
+        showStrikeThroughPrice =
+          !isNaN(disc) &&
+          discType !== 'buy_x_get_y_free' &&
+          item?.isAddedToCart &&
+          item?.addedQty >= item?.minOrderQty;
+
         return (
           <div className="catalog-list-item" key={index}>
             <div className="catalog-list-item-info-container">
-              <img src={item?.image} className="catalog-list-item-img" />
+              <img
+                src={
+                  item?.productImage ? item?.productImage : SVGS.DefaultProduct
+                }
+                className="catalog-list-item-img"
+              />
               <div className="catalog-list-item-info">
                 <span className=" font-primary-semibold">{item?.name}</span>
-                {item?.tags?.length !== 0 && (
+                {/* {item?.tags?.length !== 0 && (
                   <span>
-                    {item?.tags?.map((j) => {
+                    {item?.tags?.map((j: any) => {
                       return <span>{j}</span>;
                     })}
                   </span>
-                )}
+                )} */}
                 <span className=" font-primary-semibold">
-                  {getFormattedAmount(item?.price)}
+                  {showStrikeThroughPrice ? (
+                    <div className="catalog-list-item-info-price-container">
+                      <span className="catalog-list-item-info-price-container-striked">
+                        {getFormattedAmount((item?.pts ?? 0) / 100) ?? 0}
+                      </span>
+                      {getFormattedAmount(item?.discountedPrice ?? 0) ?? 0}
+                    </div>
+                  ) : (
+                    getFormattedAmount((item?.pts ?? 0) / 100) ?? 0
+                  )}
                 </span>
                 {item?.promotions && item?.promotions?.length !== 0 && (
                   <div className="catalog-list-item-promotion">
@@ -53,6 +90,13 @@ export const CatalogList: React.FC = () => {
           </div>
         );
       })}
+      <div ref={lastItemRef} />
+      {listProductsAPIResponse?.isLoading && pageNo !== 1 && (
+        <div className="catalog-list-loading font-primary">
+          <LoadingSpinner size={'small'} />
+          Loading...
+        </div>
+      )}
     </div>
   );
 };

@@ -4,12 +4,20 @@
   flex-direction: column;
   background-color: #fff;
   overflow: auto;
+
+  &-loading {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 15px;
+  }
 }
 
 .catalog-list-item {
   display: flex;
   padding: 20px;
   justify-content: space-between;
+  gap: 10px;
 
   &-img {
     width: 60px;
@@ -34,7 +42,8 @@
     font-size: 14px;
     box-shadow: 0px 2px 0px #333;
     height: 35px;
-    width: 90px;
+    min-width: 90px;
+    max-width: 90px;
     text-align: center;
     align-items: center;
     display: flex;

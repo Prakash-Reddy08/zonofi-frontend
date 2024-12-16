@@ -1,16 +1,22 @@
 import React from 'react';
-import { useCategories } from './useCategories';
 import './categories.scss';
+import { CategoryFilterItem } from '@zonofi/zono-money-store';
 
-export const Categories: React.FC = () => {
-  const {
-    categories,
-    selectedCategories,
-    setCategories,
-    setSelectedCategories,
-    onClickCategory,
-  } = useCategories();
+interface CategoriesProps {
+  categories: CategoryFilterItem[];
+  selectedCategories: CategoryFilterItem[];
+  setCategories: (val: CategoryFilterItem[]) => any;
+  setSelectedCategories: (val: CategoryFilterItem[]) => any;
+  onClickCategory: (val: CategoryFilterItem) => any;
+}
 
+export const Categories: React.FC<CategoriesProps> = ({
+  categories,
+  selectedCategories,
+  setCategories,
+  setSelectedCategories,
+  onClickCategory,
+}) => {
   return (
     <div className="categories">
       {categories?.map((item, index) => {

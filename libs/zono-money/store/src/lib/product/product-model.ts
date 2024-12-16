@@ -201,3 +201,29 @@ export enum SchemeTypes {
   BUYXGETY = 'buy_x_get_y_free',
   PRODUCTDISCOUNT = 'products_percentage_discount',
 }
+
+export interface CatalogProducts {
+  name: string;
+  image: string;
+  price: number;
+  promotions: CatalogProductsPromotion[];
+  tags: any[];
+  qtyInCart: number;
+}
+
+export interface CatalogProductsPromotion {
+  id: number;
+  name: string;
+  promotionType: string;
+  promotionCode: string;
+  enabled: boolean;
+  startsAt: any;
+  endsAt: any;
+  productVariantId: number;
+  discount: string;
+  discountType: any;
+  minQtyASC: number;
+  freeQtyASC: number;
+  promotionSubType: number;
+  promotion: string;
+}
