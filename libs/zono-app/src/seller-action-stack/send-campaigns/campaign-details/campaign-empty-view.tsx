@@ -1,18 +1,20 @@
-import { View } from 'react-native';
+import { View, ViewStyle } from 'react-native';
 import { Text } from '../../../common';
 import { ACTUAL_HEIGHT } from '../../../constants';
 import { colors, globalStyles } from '../../../styles';
 
 interface CampaignEmptyViewProps {
   title: string;
+  containerStyle?: ViewStyle;
 }
 export const CampaignEmptyView: React.FC<CampaignEmptyViewProps> = ({
   title,
+  containerStyle = {},
 }) => {
   return (
     <View
       style={[
-        globalStyles.mH16,
+        containerStyle,
         globalStyles.borderRd12,
         globalStyles.alCentJcCenter,
         {

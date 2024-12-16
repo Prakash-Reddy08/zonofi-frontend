@@ -1,13 +1,19 @@
 import React from 'react';
-import { View } from 'react-native';
+import { View, ViewStyle } from 'react-native';
 import { colors, globalStyles } from '../../../styles';
 import LinearGradient from 'react-native-linear-gradient';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../../../constants';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 
-export const CampaignCustomerLoader: React.FC = () => {
+interface CampaignCustomerLoaderInterface {
+  containerStyle: ViewStyle;
+}
+
+export const CampaignCustomerLoader: React.FC<
+  CampaignCustomerLoaderInterface
+> = ({ containerStyle = {} }) => {
   const ShimmerView = createShimmerPlaceholder(LinearGradient);
-  
+
   const renderShimmer = (
     height: number,
     width: number,
@@ -24,6 +30,7 @@ export const CampaignCustomerLoader: React.FC = () => {
   return (
     <View
       style={[
+        containerStyle,
         globalStyles.borderRdBottom12,
         { backgroundColor: colors['lightTheme'].white },
       ]}

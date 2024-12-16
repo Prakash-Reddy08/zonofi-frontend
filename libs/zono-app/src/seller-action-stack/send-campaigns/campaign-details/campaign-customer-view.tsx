@@ -1,10 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import {
-  ActivityIndicator,
-  FlatList,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { ActivityIndicator, FlatList, View } from 'react-native';
 import {
   getSearchKey,
   getWorkspaceId,
@@ -15,15 +10,15 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { isEmpty } from 'lodash';
 import { Strings } from '../../../constants';
-import { getMetricValue, usePagination } from '../../../helpers';
-import { AnimatedSearchBar, ChipsFilterView, Text } from '../../../common';
+import { usePagination } from '../../../helpers';
+import { ChipsFilterView } from '../../../common';
 import { mapStatusValue } from './map-metric-status';
 import { colors, globalStyles } from '../../../styles';
 import { CampaignEmptyView } from './campaign-empty-view';
 import { CampaignStatusMap, ChipItem } from '../../../types';
 import { CustomerItemView } from '../../../buyer-to-seller-stack';
 import { CampaignCustomerLoader } from './campiagn-customer-loader';
-import { SVGS } from 'libs/zono-app/src/assets';
+import { SearchOrStatsCard } from './search-or-stats-card';
 
 interface CampaignCustomerViewInterface {
   campaignId: string;
@@ -59,7 +54,7 @@ export const CampaignCustomerView: React.FC<CampaignCustomerViewInterface> = ({
 
   useEffect(() => {
     resetPageNo();
-  }, [searchKey]);
+  }, [searchKey, selectedStatsIds]);
 
   useEffect(() => {
     if (campaignId && selectedHeaderOptionId === 1) {
@@ -75,7 +70,7 @@ export const CampaignCustomerView: React.FC<CampaignCustomerViewInterface> = ({
           selectedPrincipal?.principalWorkspaceId || workspaceId,
       });
     }
-  }, [pageNo, searchKey, campaignId, selectedHeaderOptionId, selectedStatsIds]);
+  }, [campaignId, selectedStatsIds, pageNo, searchKey]);
 
   useEffect(() => {
     if (
@@ -161,11 +156,10 @@ export const CampaignCustomerView: React.FC<CampaignCustomerViewInterface> = ({
 
   const handleChipPress = (item: ChipItem) => {
     setSelectedStatusIds([item.id]);
-    resetPageNo();
     setShowSearch(false);
   };
 
-  const chiptItem = useMemo(() => {
+  const chiptItemValue = useMemo(() => {
     return customerStatsFilter?.filter(
       (chipItem) => selectedStatsIds[0] === chipItem?.id
     )[0]?.value;
@@ -173,8 +167,6 @@ export const CampaignCustomerView: React.FC<CampaignCustomerViewInterface> = ({
 
   const onSearchPress = () => setShowSearch(!showSearch);
 
-  const isloading = true;
-  // pageNo == 1 && config.loading
   return (
     <View>
       <ChipsFilterView
@@ -183,63 +175,25 @@ export const CampaignCustomerView: React.FC<CampaignCustomerViewInterface> = ({
         chipsList={customerStatsFilter}
       />
       <View style={[globalStyles.mH16, { elevation: 3 }]}>
-        {campaignCustomerData?.length > 0 &&
-          (showSearch ? (
-            <AnimatedSearchBar
-              placeholder={'Search Customer'}
-              showSearchIcon
-              iconColor={colors['lightTheme'].secondaryBlack}
-              placeholderTextColor={colors['lightTheme'].textSecondary}
-              placeHolderStyle={[
-                globalStyles.ttHovesRegular16,
-                globalStyles.height47,
-                globalStyles.pV0,
-              ]}
-              ICON_SIZE={16}
-              autoFocus={false}
-              onPress={onSearchPress}
-              searchParentViewStyle={{
-                backgroundColor: colors['lightTheme'].white,
-                paddingVertical: 10,
-                borderTopLeftRadius: 12,
-                borderTopRightRadius: 12,
-                gap: 0,
-              }}
-              hideVerticalSpace={true}
-            />
-          ) : (
-            <View
-              style={[
-                globalStyles.pH16,
-                globalStyles.pT20,
-                globalStyles.pB10,
-                globalStyles.borderRdTop12,
-                globalStyles.flexRowAlFlexEndJcSpaceBetn,
-                { backgroundColor: colors['lightTheme'].white },
-              ]}
-            >
-              <Text
-                style={[
-                  globalStyles.ttHovesDemiBold14,
-                  { color: colors['lightTheme'].black },
-                ]}
-              >
-                {selectedStatsIds[0] === ''
-                  ? `${getMetricValue(campaignCustomerData?.length)} ${
-                      Strings.CUSTOMERS
-                    }`
-                  : `${getMetricValue(
-                      campaignCustomerData?.length
-                    )}/${getMetricValue(Number(totalCustomer))} ${chiptItem}`}
-              </Text>
-
-              <TouchableOpacity activeOpacity={0.7} onPress={onSearchPress}>
-                <SVGS.SearchIconBold />
-              </TouchableOpacity>
-            </View>
-          ))}
-        {isloading ? (
-          <CampaignCustomerLoader />
+        {campaignCustomerData?.length > 0 && (
+          <SearchOrStatsCard
+            showSearch={showSearch}
+            onSearchPress={onSearchPress}
+            campaignCustomerDataLength={campaignCustomerData?.length}
+            selectedStatsIds={selectedStatsIds}
+            totalCustomer={totalCustomer}
+            chiptItemValue={chiptItemValue}
+            isloading={campaignCustomersResponse?.isLoading || config.loading}
+          />
+        )}
+        {pageNo == 1 && config.loading ? (
+          <CampaignCustomerLoader
+            containerStyle={
+              campaignCustomerData?.length === 0
+                ? globalStyles.borderRdTop12
+                : {}
+            }
+          />
         ) : (
           <FlatList
             data={campaignCustomerData}

@@ -181,7 +181,7 @@ export const CampaignDetailsScreen: React.FC<
       );
       setCampaignDetails((prev) => ({ ...prev, isLoading: false }));
     }
-  }, [campaignByIdResponse, dispatch]);
+  }, [campaignByIdResponse]);
 
   // Menu Options Data (memoized)
   const menuOptionsData = useMemo(

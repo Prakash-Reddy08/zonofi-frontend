@@ -1141,5 +1141,6 @@
   "SCHEDULE_PERIOD": "SCHEDULE PERIOD",
   "CTWA": "CTWA",
   "ANALYTICS": "Analytics",
-  "NO_CUSTOMERS_ADDED": "No Customers Added"
+  "NO_CUSTOMERS_ADDED": "No Customers Added",
+  "SEARCH_CUSTOMER": "Search Customer"
 }

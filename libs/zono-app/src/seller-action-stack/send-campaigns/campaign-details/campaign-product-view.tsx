@@ -121,9 +121,7 @@ export const CampaignProductsView: React.FC<CampaignProductsViewProps> = ({
           height={ACTUAL_HEIGHT * 0.02}
           width={ACTUAL_WIDTH * 0.25}
           visible={!config.loading}
-          shimmerStyle={[
-            globalStyles.borderRd8,
-          ]}
+          shimmerStyle={[globalStyles.borderRd8]}
         >
           <Text
             style={[
@@ -159,7 +157,10 @@ export const CampaignProductsView: React.FC<CampaignProductsViewProps> = ({
         onEndReachedThreshold={0.5}
         contentContainerStyle={[globalStyles.pB100, globalStyles.mT12]}
         ListEmptyComponent={() => (
-          <CampaignEmptyView title={Strings.NO_PRODUCT} />
+          <CampaignEmptyView
+            title={Strings.NO_PRODUCT}
+            containerStyle={globalStyles.mH16}
+          />
         )}
         showsVerticalScrollIndicator={false}
         ListFooterComponent={
