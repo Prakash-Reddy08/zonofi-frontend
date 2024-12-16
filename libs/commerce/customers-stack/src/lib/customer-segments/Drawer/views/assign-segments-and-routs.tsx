@@ -1,9 +1,8 @@
 import React, { useState } from 'react';
 import { useAssignSegmentsAndRouts } from '../../hooks/useAssignSegmentsAndRouts';
 import SegmentsAndRouts from '../components/segments-and-routs';
-import { AddSegment } from '../components/add-segment';
 import { SegmentGroup } from '../components/segment-group';
-import { SearchSegment } from '../components/search-segments';
+import { SearchOrAddSegment } from '../components/search-or-add-segment';
 
 export const AssignSegmentsAndRouts = () => {
   const [selectedRouteSegments, setSelectedRouteSegments] = useState<string[]>(
@@ -21,6 +20,7 @@ export const AssignSegmentsAndRouts = () => {
     setSelectedTab,
     tabs,
     onSearch,
+    searchText,
   } = useAssignSegmentsAndRouts({
     selectedRouteSegments,
     setSelectedRouteSegments,
@@ -29,7 +29,6 @@ export const AssignSegmentsAndRouts = () => {
   });
   return (
     <SegmentsAndRouts
-      clearAll={clearAllSelected}
       tabs={tabs}
       selectedSegments={
         selectedRouteSegments.length + selectedCustomerSegments.length
@@ -37,8 +36,13 @@ export const AssignSegmentsAndRouts = () => {
       selectedTab={selectedTab}
       setSelectedTab={setSelectedTab}
     >
-      <SearchSegment onChange={onSearch} placeHolder="Hello" value="123" />
-      <AddSegment />
+      <SearchOrAddSegment
+        onSearch={onSearch}
+        onAddRoute={() => {}}
+        isAdding={false}
+        searchText={searchText}
+        selectedTab={selectedTab}
+      />
       <SegmentGroup folders={selectedTab === 0 ? routs : customerSegments} />
     </SegmentsAndRouts>
   );

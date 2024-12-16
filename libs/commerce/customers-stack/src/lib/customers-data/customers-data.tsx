@@ -48,6 +48,7 @@ import { Hoverable } from 'react-native-web-hover';
 import _ from 'lodash';
 import { Chips, ChipsListItem } from './components/chips';
 import { SegmentActionsFooter } from './components/segment-actions-footer';
+import { SegmentDrawer } from '../customer-segments/Drawer/segments-drawer';
 
 interface SortBy {
   sortBy: string;
@@ -128,6 +129,9 @@ export const CustomersData: React.FC<CustomerListProps> = ({
   const [editGroupModal, setEditGroupModal] = useState(false);
   const [openShareLinkModal, setOpenShareLinkModal] = useState(false);
   const [selectedRows, setSelectedRows] = useState<CustomerData[]>([]);
+  const [segmentDrawerType, setSegmentDrawerType] = useState<
+    null | 'remove' | 'assign'
+  >(null);
   const [fetchCustomerStatus, customerStatusRes] =
     useInActiveCustomerMutation();
 
@@ -1039,24 +1043,41 @@ export const CustomersData: React.FC<CustomerListProps> = ({
               </View>
             }
           />
-        ) : assignSegments || removeSegments ? (
-          <SegmentActionsFooter
-            onClearSelection={() => {
-              setSelectedRows([]);
-            }}
-            onClose={() => {
-              setSelectedRows([]);
-              if (assignSegments) {
-                setAssignSegments?.(false);
-              } else if (removeSegments) {
-                setRemoveSegments?.(false);
-              }
-            }}
-            primaryBtnAction={() => {}}
-            selectedCount={selectedRows.length}
-          />
         ) : null
       ) : null}
+      {assignSegments || removeSegments ? (
+        <SegmentActionsFooter
+          onClearSelection={() => {
+            setSelectedRows([]);
+          }}
+          onClose={() => {
+            setSelectedRows([]);
+            if (assignSegments) {
+              setAssignSegments?.(false);
+            } else if (removeSegments) {
+              setRemoveSegments?.(false);
+            }
+          }}
+          primaryBtnAction={() => {
+            if (assignSegments) {
+              setSegmentDrawerType('assign');
+            } else {
+              setSegmentDrawerType('remove');
+            }
+          }}
+          selectedCountText={`${selectedRows.length} Customers Selected`}
+          primaryBtnIcon="arrowright"
+          primaryBtnText="Select Segments"
+          selectedSegments={selectedRows.length}
+        />
+      ) : null}
+      {segmentDrawerType !== null && (
+        <SegmentDrawer
+          isOpen={segmentDrawerType !== null}
+          onClose={() => setSegmentDrawerType(null)}
+          type={segmentDrawerType}
+        />
+      )}
     </>
   );
 };

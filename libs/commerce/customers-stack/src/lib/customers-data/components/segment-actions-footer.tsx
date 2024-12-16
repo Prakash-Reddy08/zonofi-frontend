@@ -1,42 +1,66 @@
 import React from 'react';
 import './segment-actions-footer.scss';
 import Icon from 'react-native-easy-icon';
+import { IconType } from 'react-native-easy-icon/src/Icon';
 
 interface SegmentActionsFooterProps {
-  selectedCount: number;
+  selectedCountText: string;
   onClearSelection: () => void;
-  onClose: () => void;
+  onClose?: () => void;
   primaryBtnAction: () => void;
+  primaryBtnText: string;
+  primaryBtnIcon: string;
   hideCloseButton?: boolean;
+  primaryBtnIconType?: IconType;
+  iconSize?: number;
+  selectedSegments: number;
+  isLoading?: boolean;
 }
 
 export const SegmentActionsFooter: React.FC<SegmentActionsFooterProps> = ({
-  selectedCount,
+  selectedCountText,
   onClearSelection,
   onClose,
   primaryBtnAction,
+  primaryBtnText,
+  primaryBtnIcon,
   hideCloseButton = false,
+  primaryBtnIconType = 'antdesign',
+  iconSize = 20,
+  selectedSegments,
+  isLoading = false,
 }) => {
   return (
     <div className="customer-selection-bar font-primary-regular">
       <div className="left">
-        <span className="customer-info">
-          {selectedCount} Customers Selected
-        </span>
-        <button className="clear-selection" onClick={onClearSelection}>
-          Clear Selection
-        </button>
+        <span className="customer-info">{selectedCountText}</span>
+        {selectedSegments !== 0 && (
+          <button className="clear-selection" onClick={onClearSelection}>
+            Clear Selection
+          </button>
+        )}
       </div>
       <div className="right">
         {!hideCloseButton && (
-          <button className="close-btn btn" onClick={onClose}>
+          <button className="close-btn btn" onClick={() => onClose?.()}>
             Close{' '}
             <Icon name="close" type="antdesign" size={20} color="#dd360c" />
           </button>
         )}
-        <button className="select-segments-btn btn" onClick={primaryBtnAction}>
-          Select Segments{' '}
-          <Icon name="arrowright" type="antdesign" size={20} color="#ffffff" />
+        <button
+          className={`select-segments-btn btn ${
+            selectedSegments === 0 && 'btn-disable'
+          }`}
+          onClick={primaryBtnAction}
+          disabled={selectedSegments === 0}
+        >
+          {primaryBtnText}
+          <Icon
+            name={primaryBtnIcon}
+            type={primaryBtnIconType}
+            size={iconSize}
+            color={selectedSegments === 0 ? '#454545' : '#ffffff'}
+          />
         </button>
       </div>
     </div>

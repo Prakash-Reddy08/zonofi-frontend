@@ -43,9 +43,9 @@ export const NewSwitchTabs: React.FC<NewSwitchTabsProps> = ({
     <div
       className="switch-tab-button-container"
       style={{
+        ...tabButtonContainerStyles,
         paddingRight: viewportWidth > 600 ? 15 : 0,
         paddingLeft: viewportWidth > 600 ? 15 : 0,
-        ...tabButtonContainerStyles,
       }}
     >
       {tabs.map((tab, index) => (

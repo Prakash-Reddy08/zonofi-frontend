@@ -46,9 +46,12 @@ export const useAssignSegmentsAndRouts = ({
   const [routs, setRouts] = useState<Folder[]>(FolderArray);
   const [customerSegments, setCustomerSegments] =
     useState<Folder[]>(FolderArray);
+  const [searchText, setSearchText] = useState('');
 
   const clearAllSelected = () => {};
-  const onSearch = (value: string) => {};
+  const onSearch = (value: string) => {
+    setSearchText(value);
+  };
   return {
     clearAllSelected,
     routs,
@@ -57,5 +60,6 @@ export const useAssignSegmentsAndRouts = ({
     setSelectedTab,
     tabs,
     onSearch,
+    searchText,
   };
 };

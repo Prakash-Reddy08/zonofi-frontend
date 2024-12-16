@@ -4,12 +4,12 @@ import './search-segments.scss';
 interface SearchSegmentProps {
   value: string;
   onChange: (value: string) => void;
-  placeHolder?: string;
+  placeHolder: string;
 }
 export const SearchSegment: React.FC<SearchSegmentProps> = ({
   value,
   onChange,
-  placeHolder = 'Search customer segment',
+  placeHolder,
 }) => {
   return (
     <div className="search-input-container">
@@ -17,7 +17,7 @@ export const SearchSegment: React.FC<SearchSegmentProps> = ({
       <input
         type="text"
         className="search-input"
-        placeholder="Search customer segment"
+        placeholder={placeHolder}
         value={value}
         onChange={(e) => onChange(e.target.value)}
       />

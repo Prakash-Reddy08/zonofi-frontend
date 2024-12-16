@@ -24,9 +24,11 @@ export const useRemoveSegmentsAndRouts = ({
   const [routeChannels, setRouteChannels] = useState<Channel[]>(FolderArray);
   const [customerSegmentChannels, setCustomerSegmentChannels] =
     useState<Channel[]>(FolderArray);
-
+  const [searchText, setSearchText] = useState('');
   const clearAllSelected = () => {};
-  const onSearch = (value: string) => {};
+  const onSearch = (value: string) => {
+    setSearchText(value);
+  };
   return {
     clearAllSelected,
     routeChannels,
@@ -35,5 +37,6 @@ export const useRemoveSegmentsAndRouts = ({
     setSelectedTab,
     tabs,
     onSearch,
+    searchText,
   };
 };

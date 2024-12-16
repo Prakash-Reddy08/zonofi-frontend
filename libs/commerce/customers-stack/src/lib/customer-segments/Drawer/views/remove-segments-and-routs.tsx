@@ -20,6 +20,7 @@ export const RemoveSegmentsAndRouts = () => {
     onSearch,
     routeChannels,
     customerSegmentChannels,
+    searchText,
   } = useRemoveSegmentsAndRouts({
     selectedRouteChannels,
     setSelectedRouteChannels,
@@ -28,7 +29,6 @@ export const RemoveSegmentsAndRouts = () => {
   });
   return (
     <SegmentsAndRouts
-      clearAll={clearAllSelected}
       tabs={tabs}
       selectedSegments={
         selectedCustomerSegmentChannels.length + selectedRouteChannels.length
@@ -36,7 +36,11 @@ export const RemoveSegmentsAndRouts = () => {
       selectedTab={selectedTab}
       setSelectedTab={setSelectedTab}
     >
-      <SearchSegment onChange={onSearch} placeHolder="Hello" value="123" />
+      <SearchSegment
+        onChange={onSearch}
+        placeHolder="Search Channel"
+        value={searchText}
+      />
       {(selectedTab === 0 ? routeChannels : customerSegmentChannels).map(
         (item) => {
           return (

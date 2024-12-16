@@ -32,7 +32,7 @@ export const SegmentGroup: React.FC<SegmentGroupProps> = ({ folders }) => {
           setIsExpanded={setIsExpanded}
           text={item.name}
         />
-        {item.subFolders.length > 0 && isExpanded && (
+        {item.subFolders && item.subFolders.length > 0 && isExpanded && (
           <div className="child-segment">
             <SegmentGroup folders={item.subFolders} />
           </div>

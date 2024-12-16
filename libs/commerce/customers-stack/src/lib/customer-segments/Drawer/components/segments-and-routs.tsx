@@ -1,14 +1,12 @@
-import React, { Children, ReactChildren, useState } from 'react';
+import React from 'react';
 import './segments-and-routs.scss';
 import { NewSwitchTabs } from '@zonofi/shared';
-import { SearchSegment } from './search-segments';
+import { SegmentActionsFooter } from '../../../customers-data/components/segment-actions-footer';
 
 interface SegmentsAndRoutsProps {
   setSelectedTab: React.Dispatch<React.SetStateAction<number>>;
   selectedTab: number;
   tabs: { tabName: string }[];
-  dropdownStyles?: React.CSSProperties;
-  clearAll: () => void;
   children: React.ReactNode;
   selectedSegments: number;
 }
@@ -17,14 +15,12 @@ const SegmentsAndRouts: React.FC<SegmentsAndRoutsProps> = ({
   tabs,
   selectedTab,
   setSelectedTab,
-  dropdownStyles,
   children,
-  clearAll,
   selectedSegments,
 }) => {
   return (
-    <div className="dropdown" style={dropdownStyles}>
-      <div className="dropdown-header">
+    <div className="drawer">
+      <div className="drawer-header">
         <NewSwitchTabs
           tabs={tabs}
           setSelectedTab={setSelectedTab}
@@ -32,14 +28,23 @@ const SegmentsAndRouts: React.FC<SegmentsAndRoutsProps> = ({
           tabButtonStyle={{
             height: 44,
           }}
-          tabButtonContainerStyles={{ paddingLeft: 0 }}
         />
-        <button className="clear-all" onClick={clearAll}>
-          Clear All ({selectedSegments})
-        </button>
       </div>
       <div className="divider" />
-      <div className="dropdown-body">{children}</div>
+      <div className="drawer-body">{children}</div>
+      <div className="drawer-footer">
+        <SegmentActionsFooter
+          onClearSelection={() => {}}
+          primaryBtnAction={() => {}}
+          selectedCountText={`${0} Customers Selected`}
+          primaryBtnIcon="save"
+          primaryBtnText="Save"
+          primaryBtnIconType="fontisto"
+          iconSize={15}
+          hideCloseButton={true}
+          selectedSegments={selectedSegments}
+        />
+      </div>
     </div>
   );
 };
