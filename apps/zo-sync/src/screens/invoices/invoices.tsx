@@ -7,7 +7,6 @@ import {
   getUserData,
   getWorkspaceId,
   ListErpUploadsStatus,
-  ListProductUploadStatus,
   useAppSelector,
   useLazyGetUploadBatchUploadQuery,
   useListErpUploadsMutation,
@@ -186,6 +185,40 @@ export const Invoices: React.FC = () => {
     }
   };
 
+  useEffect(() => {  
+    const fetchInvoiceDetails = () => {
+      setLoading(true);
+  
+      const params: any = {
+        entity: 'INVOICE_INBOUND',
+        erpSystemCode,
+        sellerWorkspaceId,
+      };
+  
+      getUploadBatchDetails({ params })
+        .then((response: any) => {
+          const invoices: Invoice[] =
+            response?.data?.records?.map((item: any) => ({
+              invoiceNumber: item?.docNumber || 'N/A',
+              invoiceDate: moment(item?.createdAt).format('DD/MM/YYYY, hh:mm a') || 'N/A',
+              customerName: item?.customerName || 'N/A',
+              invoiceAmount: item?.invoiceAmount || 'N/A',
+              status: item?.upload_status || 'Unknown',
+            })) || [];
+          setInvoiceRecords(invoices);
+        })
+        .catch((error) => {
+          console.error('Error fetching batch details:', error);
+          setInvoiceRecords([]);
+        })
+        .finally(() => {
+          setLoading(false);
+        });
+    };
+  
+    fetchInvoiceDetails();
+  }, [selectedId, erpSystemCode, sellerWorkspaceId]); 
+
   const listInvoiceCall = () => {
     setLoading(true);
     listErpHistoryAPI({
@@ -243,11 +276,9 @@ export const Invoices: React.FC = () => {
           status: item?.upload_status || 'Unknown',
         })) || [];
       setInvoiceRecords(invoices);
-      sessionStorage.setItem('invoices', JSON.stringify(invoices));
     } catch (error) {
       console.error('Error fetching batch details:', error);
       setInvoiceRecords([]);
-      sessionStorage.setItem('invoices', JSON.stringify([]));
     } finally {
       setLoading(false);
     }
