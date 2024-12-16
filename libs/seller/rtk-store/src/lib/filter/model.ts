@@ -176,6 +176,7 @@ export enum RecentSearchTypes {
   TAGS = 'tags',
   PAYMENT = 'payment',
   MEMBERS = 'members',
+  CAMPAIGNS = 'campaigns',
 }
 
 export enum EpochScreenType {
@@ -185,7 +186,7 @@ export enum EpochScreenType {
   SALES_TEAM_ACTIVITY = 'SALES TEAM ACTIVITY',
   CAMPAIGN_DETAIL = 'CAMPAIGN DETAIL',
   CAMPAIGN_LIST = 'CAMPAIGN_LIST',
-  SEND_CAMPAIGN = 'SEND_CAMPAIGN'
+  SEND_CAMPAIGN = 'SEND_CAMPAIGN',
 }
 
 export interface Epoch {
@@ -206,7 +207,7 @@ export enum SiftScreenEnum {
   SUPPLY_TRACKER = 'SUPPLY_TRACKER',
   SALES_LEADERBOARD_REPORT = 'SALES_LEADERBOARD_REPORT',
   CAMPAIGN_LIST_SCREEN = 'CAMPAIGN_LIST_SCREEN',
-  SEND_CAMPAIGN_SCREEN = 'SEND_CAMPAIGN_SCREEN'
+  SEND_CAMPAIGN_SCREEN = 'SEND_CAMPAIGN_SCREEN',
 }
 
 type SiftScreenValueType = {

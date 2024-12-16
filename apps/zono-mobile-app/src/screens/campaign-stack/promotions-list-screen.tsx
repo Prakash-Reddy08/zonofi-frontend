@@ -45,7 +45,12 @@ export const PromotionsListScreen: React.FC<
         }}
         headerText={Strings.PROMOTIONS}
         subHeaderText={subHeaderText}
-        onSearchClick={() => {}}
+        onSearchClick={() =>
+          //@ts-ignore
+          navigation.navigate(ZONOAPPROUTES.CAMPAIGN_STACK, {
+            screen: ZONOAPPROUTES.PROMOTION_SEARCH_SCREEN,
+          })
+        }
         onFilterClick={() => {}}
         onCalendarClick={() => {}}
       />

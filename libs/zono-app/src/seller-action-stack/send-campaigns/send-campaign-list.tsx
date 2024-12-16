@@ -38,8 +38,8 @@ export const SendCampaignList: React.FC<SendCampaignListProps> = (props) => {
     showCustomers = true,
   } = props;
 
-  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
-  const workspaceId = useAppSelector(getWorkspaceId);
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount) ?? {};
+  const workspaceId = useAppSelector(getWorkspaceId) ?? '';
 
   const { paginate, config, pageNo, nextPage, resetPageNo } = usePagination();
   const [fetchCampaigns, campaignsResponse] = useGetAllCampaignsMutation();
