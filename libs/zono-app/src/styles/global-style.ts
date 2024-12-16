@@ -955,6 +955,9 @@ export const globalStyles = StyleSheet.create({
   borderRd4: {
     borderRadius: 4,
   },
+  borderRd5: {
+    borderRadius: 5,
+  },
   borderRd6: {
     borderRadius: 6,
   },

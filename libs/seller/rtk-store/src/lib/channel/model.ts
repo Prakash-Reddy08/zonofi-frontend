@@ -310,12 +310,15 @@ export interface GetWhatsappTemplateRequest {
   name: string;
 }
 
-interface Component {
+export interface TemplateComponent {
   type: string;
   text: string;
   example?: {
     body_text: string[][];
   };
+  url?: string;
+  cards?: { components: TemplateComponent[] }[];
+  buttons?: TemplateComponent[];
 }
 
 export interface GetWhatsappTemplateResponse {
@@ -327,7 +330,7 @@ export interface GetWhatsappTemplateResponse {
 
 export interface WhatsappTemplateData {
   name: string;
-  components: Component[];
+  components: TemplateComponent[];
   language: string;
   status: string;
   category: string;
