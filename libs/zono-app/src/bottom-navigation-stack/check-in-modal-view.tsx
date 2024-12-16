@@ -58,8 +58,6 @@ export const CheckInModalView: React.FC<CheckInModalViewProps> = ({
   close,
   type = CheckinModalType.HOME_SCREEN,
 }) => {
-  const navigation = useNavigation();
-
   const [post, response] = useRecordVisitMutation();
 
   const pagerViewRef = React.useRef<PagerView>();

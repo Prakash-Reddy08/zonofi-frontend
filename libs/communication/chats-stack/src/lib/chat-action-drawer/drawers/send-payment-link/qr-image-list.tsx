@@ -58,7 +58,6 @@ export const QrImageList: React.FC<QrImageListProps> = ({
   const [deleteFile, deleteResponse] = useLazyDeleteDocumentQuery();
   const user = getUserData(store.getState());
   console.log(user, 'return the user');
-  const cfaId = user?.cfaIDs?.[0];
 
   const userName = user?.firstName;
   const workspaceId = useAppSelector(getWorkspaceId);

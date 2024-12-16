@@ -19,7 +19,6 @@ import {
   UploadProfileModal,
   Encoding,
   ACTUAL_WIDTH,
-  AppName,
   Header,
   Text,
 } from '@zonofi/zono-app';
@@ -27,7 +26,7 @@ import React from 'react';
 import {
   dispatch,
   getSelectedPrincipal,
-  getUserData,
+  getUserId,
   getWorkspaceId,
   logOut,
   useAppSelector,
@@ -69,7 +68,7 @@ export const AccountScreen: React.FC<AccountStackNavProps<'AccountScreen'>> = ({
   const [logout] = useLogoutMutation();
   const [profilePicUrl, setProfilePicUrl] = React.useState('');
   const workspaceId = useAppSelector(getWorkspaceId);
-  const userData = useAppSelector(getUserData);
+  const userId = useAppSelector(getUserId);
   const [getUserProfile, userProfileResponse] = useLazyGetDocumentsQuery();
   const [fetchPresignedUrl] = useUploadWorkspaceDocumentsMutation();
   const uploadProfileModalRef = React.useRef<BottomSheetModal>(null);
@@ -84,7 +83,7 @@ export const AccountScreen: React.FC<AccountStackNavProps<'AccountScreen'>> = ({
     return getUserProfile({
       sequenceNo: Strings.ONE,
       subType: Strings.PASSPORT_PHOTO,
-      entityId: userData.id,
+      entityId: userId,
       workspaceId,
       documentType: Strings.CUSTOMAR,
     });
@@ -102,7 +101,7 @@ export const AccountScreen: React.FC<AccountStackNavProps<'AccountScreen'>> = ({
     try {
       const response = await fetchPresignedUrl({
         documentType: Strings.CUSTOMAR,
-        entityId: userData.id,
+        entityId: userId,
         mimeType: media?.mime,
         subType: Strings.PASSPORT_PHOTO,
         sequenceNo: Strings.ONE,

@@ -16,6 +16,7 @@ const common = {
   },
   ashGray: '#BFBFBF',
   dimGray: '#8C8C8C',
+  ironGray: '#454545',
   secondaryBlack: '#091E42',
   primaryTextBlack: '#091E42',
   secondaryTextBlack: '#172B4D',

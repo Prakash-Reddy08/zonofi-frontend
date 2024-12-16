@@ -223,7 +223,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
         <div className="campaign-form-card">
           {campaignData.productView === 'LIST' && (
             <>
-              <GetString text="Campaign Image" fontStyle="semibold" />
+              <GetString text="Campaign Image*" fontStyle="semibold" />
               <GetString
                 text="Accepted file formats: PNG and JPEG. Maximum file size: 5MB. Minimum image dimensions: 1280px * 720px"
                 fontSize="12px"

@@ -41,7 +41,7 @@ import {
 import {
   dispatch,
   getIsAuthenticated,
-  getUserData,
+  getUserId,
   getWorkspace,
   updateChannelMemberInvite,
   useAppSelector,
@@ -51,6 +51,7 @@ import {
 import NewRelic from 'newrelic-react-native-agent';
 import { getConfigValue } from '@zonofi/common';
 import { isNull } from 'lodash';
+import { CampaignStack } from './campaign-stack';
 
 const RootStack = createNativeStackNavigator<RootStackParamList>();
 
@@ -104,6 +105,10 @@ export const AppNavigator = () => {
         name={ZONOAPPROUTES.BUYER_TO_SELLER_STACK}
         component={BuyerToSellerStack}
       />
+      <RootStack.Screen
+        name={ZONOAPPROUTES.CAMPAIGN_STACK}
+        component={CampaignStack}
+      />
     </RootStack.Group>
   );
 };
@@ -113,7 +118,7 @@ export const RootNavigator = () => {
     prefixes: [getConfigValue('APP_ENDPOINT')],
   };
   const isAuthenticated = useAppSelector(getIsAuthenticated);
-  const userId = useAppSelector(getUserData)?.id;
+  const userId = useAppSelector(getUserId);
   const workspace = useAppSelector(getWorkspace);
   const shareFileRef = React.useRef<BottomSheetModal>(null);
   const showShareFileModal = () => {

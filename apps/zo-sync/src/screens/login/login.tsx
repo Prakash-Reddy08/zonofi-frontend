@@ -8,12 +8,15 @@ import {
   useSendOTPMutation,
   useVerifyOTPMutation,
   useLazyGetWorkspaceQuery,
+  useAppSelector,
+  getIsAuthenticated,
 } from '@zonofi/sync-store';
 import _ from 'lodash';
 import { InputAdornment, TextField } from '@mui/material';
 
 export const Login: React.FC = () => {
   const navigate = useNavigate();
+  const isAuthenticated = useAppSelector(getIsAuthenticated);
   const [inputValue, setInputValue] = useState<string>('');
   const [error, setError] = useState<string>('');
   const [otpStep, setOtpStep] = useState<boolean>(false);
@@ -26,6 +29,7 @@ export const Login: React.FC = () => {
   const [verifyOtp, verifyOtpResponse] = useVerifyOTPMutation();
   const [resendotp, resendOtpResponse] = useResendOTPMutation();
   const [fetchWorkspaces, workspacesResponse] = useLazyGetWorkspaceQuery();
+  const [userPref, setUserPref] = useState({});
 
   const onSubmit = () => {
     isMobile
@@ -57,13 +61,12 @@ export const Login: React.FC = () => {
     }
   };
 
-  const handleVerifyAndLogin = async () => {
+  const handleVerifyAndLogin = () => {
     if (!otp || otp.length !== 4 || isNaN(Number(otp))) {
       setOtpError('Please enter a valid 4-digit OTP.');
       return;
     }
 
-    const mfaStatus = false;
     const payload = {
       otp: otp,
     };
@@ -86,6 +89,13 @@ export const Login: React.FC = () => {
   useEffect(() => {
     if (verifyOtpResponse?.isSuccess && verifyOtpResponse?.data?.token) {
       fetchWorkspaces();
+      // @ts-ignore
+      window.electron
+        .setPreferences({
+          ...userPref,
+          userData: { ...verifyOtpResponse?.data },
+        })
+        .then((res) => console.log(res));
     }
   }, [verifyOtpResponse]);
 
@@ -128,6 +138,46 @@ export const Login: React.FC = () => {
       navigate('/syncfile');
     }
   }, [verifyOtpResponse]);
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      navigate('/syncfile');
+    }
+  }, [isAuthenticated]);
+
+  useEffect(() => {
+    const submitOnEnter = (event: any) => {
+      if (event.key === 'Enter') {
+        if (!otpStep) {
+          onSubmit();
+        } else {
+          handleVerifyAndLogin();
+        }
+      }
+    };
+    document.addEventListener('keydown', submitOnEnter);
+    return () => {
+      document.removeEventListener('keydown', submitOnEnter);
+    };
+  }, [
+    otpStep,
+    workspacesResponse,
+    verifyOtpResponse,
+    value,
+    isMobile,
+    inputValue,
+  ]);
+
+  useEffect(() => {
+    // @ts-ignore
+    const pref = window.electron.getPreferences()?.then((res) => {
+      console.log(res);
+      return res;
+    });
+
+    console.log('pref: ', pref);
+    setUserPref(pref);
+  }, []);
 
   return (
     <div className="loginpage_sec">

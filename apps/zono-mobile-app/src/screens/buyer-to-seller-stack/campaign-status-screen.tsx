@@ -88,7 +88,7 @@ export const CampaignStatusScreen: React.FC<
 
   const onFullCampaignPress = () => {
     //@ts-ignore
-    navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
+    navigation.navigate(ZONOAPPROUTES.CAMPAIGN_STACK, {
       screen: ZONOAPPROUTES.CAMPAIGN_DETAILS_SCREEN,
       params: {
         id: campaignId,

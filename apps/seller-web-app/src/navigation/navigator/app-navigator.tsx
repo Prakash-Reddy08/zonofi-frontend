@@ -13,16 +13,7 @@ import {
   SuperAdminWebApp,
   CommerceWebApp,
   CommsWebApp,
-  AppsSubscriptionLayout,
-  CreateHierarchyLayout,
-  HierarchyListLayout,
-  HierarchyGroupLayout,
-  CreateGroupsLayout,
-  HierarchySegmentationLayout,
-  UploadedBulkFileView,
-  ERPDataSyncPreview,
   SalesMemberDetailsFromReportScreen,
-  ERPColumnMapping,
 } from '../../screens';
 import {
   dispatch,
@@ -30,14 +21,13 @@ import {
   getIsLoggedInOnBehalf,
   getLinkedWorkspaces,
   getSelectedPrincipalAccount,
-  getUserData,
   getUserPermissions,
-  getWorkspaceId,
   updateInviteChannelData,
   updateSelectedPrincipal,
   useAppSelector,
   useGetLoggedInUserType,
   LoggedInUserType,
+  getUserId,
 } from '@zonofi/seller-rtk-store';
 import {
   CFA_COMMERCE_APP_ROUTES,
@@ -48,7 +38,6 @@ import {
 } from '@zonofi/shared';
 import BaseLayout from './base-layout/base-layout-new';
 import { OrdersCart } from '@zonofi/commerce-cart-stack';
-// import { useGlobalKeyboardEvents } from '@zonofi/seller-utilities';
 import _ from 'lodash';
 import { useUpdateNavigateMethodsInStore } from './update-navigate-methods-in-store';
 import { HEADER_TRUE_PATHS } from './header-true-paths';
@@ -57,9 +46,12 @@ import settingsRoutes from './routes-split/settingsRoutes';
 import miscSellerAppRoutes from './routes-split/miscSellerAppRoutes';
 import { PushNotificationPopUp } from '@zonofi/seller-design-system';
 import { usePubNub } from 'pubnub-react';
-import { usePubnubListener } from '@zonofi/chats-common';
-import { useGetUnreadMessageCount } from '@zonofi/chats-common';
+import {
+  useHandleLastVisitTime,
+  usePubnubListener,
+} from '@zonofi/chats-common';
 import { useApplySiftFromReduxStore } from '../../helpers/apply-sift-from-redux-store';
+import nonDistrubutorRoutes from './routes-split/nonDistributorRoutes';
 
 const AppNavigator: React.FC = () => {
   const pubnub = usePubNub();
@@ -67,12 +59,10 @@ const AppNavigator: React.FC = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const linkedWorkSpaces = useAppSelector(getLinkedWorkspaces);
-  const workspaceId = useAppSelector(getWorkspaceId);
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
   const isAuthenticated = useAppSelector(getIsAuthenticated);
   const userPermissions = useAppSelector(getUserPermissions);
-  // const globalKeydownHandler = useGlobalKeyboardEvents(navigate);
-  const userId = useAppSelector(getUserData)?.id;
+  const userId = useAppSelector(getUserId);
   const isLoggedInOnBehalf = useAppSelector(getIsLoggedInOnBehalf);
   useUpdateNavigateMethodsInStore();
 
@@ -81,9 +71,7 @@ const AppNavigator: React.FC = () => {
   }, [userId]);
 
   usePubnubListener();
-  useGetUnreadMessageCount(
-    selectedPrincipalAccount?.principalWorkspaceId || workspaceId || ''
-  );
+  useHandleLastVisitTime();
 
   useApplySiftFromReduxStore(location, navigate);
 
@@ -164,17 +152,6 @@ const AppNavigator: React.FC = () => {
   if (isLoggedInOnBehalf) {
     navigate(ALL_ROUTES.HOME_PAGE.path);
   }
-
-  // useEffect(() => {
-  //   document.addEventListener('keydown', globalKeydownHandler);
-  //   return () => {
-  //     document.removeEventListener('keydown', globalKeydownHandler);
-  //   };
-  // }, []);
-
-  // useEffect(() => {
-  //   dispatch(updateUnreadMessageCount(unreadMessages));
-  // }, [unreadMessages]);
 
   useEffect(() => {
     if (pubnub && userId) {
@@ -282,11 +259,7 @@ const AppNavigator: React.FC = () => {
               element={
                 <BaseLayout
                   header={true}
-                  component={permissions(
-                    route.permissions,
-                    route.element
-                    // route.isSellerPath
-                  )}
+                  component={permissions(route.permissions, route.element)}
                 />
               }
             />
@@ -297,134 +270,25 @@ const AppNavigator: React.FC = () => {
               path={route.value}
               element={
                 <BaseLayout
-                  component={permissions(
-                    route.permissions,
-                    route.element
-                    // route.isSellerPath
-                  )}
+                  component={permissions(route.permissions, route.element)}
                   header={false}
                 />
               }
             />
           ))}
-          {loggedInUserType !== 'distributor' && (
-            <>
+          {loggedInUserType !== 'distributor' &&
+            nonDistrubutorRoutes.map((route) => (
               <Route
-                key={ALL_ROUTES.CONFIGURATIONS.path}
-                path={ALL_ROUTES.CONFIGURATIONS.path}
+                key={route.value}
+                path={route.value}
                 element={
                   <BaseLayout
-                    component={permissions(
-                      [...ALL_ROUTES.CONFIGURATIONS.permissions],
-                      AppsSubscriptionLayout
-                    )}
+                    component={permissions(route.permissions, route.element)}
+                    header={false}
                   />
                 }
               />
-              <Route
-                key={ALL_ROUTES.HIERARCHY_CREATE.path}
-                path={ALL_ROUTES.HIERARCHY_CREATE.path}
-                element={
-                  <BaseLayout
-                    component={permissions(
-                      [...ALL_ROUTES.HIERARCHY_CREATE.permissions],
-                      CreateHierarchyLayout
-                    )}
-                  />
-                }
-              />
-              <Route
-                key={ALL_ROUTES.HIERARCHY_LIST.path}
-                path={ALL_ROUTES.HIERARCHY_LIST.path}
-                element={
-                  <BaseLayout
-                    component={permissions(
-                      [...ALL_ROUTES.HIERARCHY_LIST.permissions],
-                      HierarchyListLayout
-                    )}
-                  />
-                }
-              />
-
-              <Route
-                key={ALL_ROUTES.HIERARCHY_GROUP.path}
-                path={ALL_ROUTES.HIERARCHY_GROUP.path}
-                element={
-                  <BaseLayout
-                    component={permissions(
-                      [...ALL_ROUTES.HIERARCHY_GROUP.permissions],
-                      HierarchyGroupLayout
-                    )}
-                  />
-                }
-              />
-
-              <Route
-                key={ALL_ROUTES.HIERARCHY_GROUP_CREATE.path}
-                path={ALL_ROUTES.HIERARCHY_GROUP_CREATE.path}
-                element={
-                  <BaseLayout
-                    component={permissions(
-                      [...ALL_ROUTES.HIERARCHY_GROUP_CREATE.permissions],
-                      CreateGroupsLayout
-                    )}
-                  />
-                }
-              />
-
-              <Route
-                key={ALL_ROUTES.HIERARCHY_SEGMENTATION.path}
-                path={ALL_ROUTES.HIERARCHY_SEGMENTATION.path}
-                element={
-                  <BaseLayout
-                    component={permissions(
-                      [...ALL_ROUTES.HIERARCHY_SEGMENTATION.permissions],
-                      HierarchySegmentationLayout
-                    )}
-                  />
-                }
-              />
-              <Route
-                key={ALL_ROUTES.BULK_IMPORT_DETAILS.path}
-                path={ALL_ROUTES.BULK_IMPORT_DETAILS.path}
-                element={
-                  <BaseLayout
-                    component={permissions(
-                      [...ALL_ROUTES.BULK_IMPORT_DETAILS.permissions],
-                      UploadedBulkFileView
-                    )}
-                  />
-                }
-              />
-              <Route
-                key={ALL_ROUTES.ERP_UPLOAD_BATCH_DETAILS.path}
-                path={ALL_ROUTES.ERP_UPLOAD_BATCH_DETAILS.path}
-                element={
-                  <BaseLayout
-                    component={permissions(
-                      [...ALL_ROUTES.ERP_UPLOAD_BATCH_DETAILS.permissions],
-                      ERPDataSyncPreview
-                    )}
-                  />
-                }
-              />
-              <Route
-                key={ALL_ROUTES.ERP_UPLOAD_BATCH_COLUMN_MAPPING.path}
-                path={ALL_ROUTES.ERP_UPLOAD_BATCH_COLUMN_MAPPING.path}
-                element={
-                  <BaseLayout
-                    component={permissions(
-                      [
-                        ...ALL_ROUTES.ERP_UPLOAD_BATCH_COLUMN_MAPPING
-                          .permissions,
-                      ],
-                      ERPColumnMapping
-                    )}
-                  />
-                }
-              />
-            </>
-          )}
+            ))}
           <Route path="*" element={<PageNotFoundLayout />} />
         </Routes>
       )}
@@ -436,11 +300,7 @@ const AppNavigator: React.FC = () => {
 
 function determineShouldCommerceAppBeRendered(loggedInUserType, location) {
   const allRoutes =
-    loggedInUserType === 'cfa' || loggedInUserType === 'sales'
-      ? Object.values(CFA_COMMERCE_APP_ROUTES).map((item) => ({
-          path: item,
-        }))
-      : loggedInUserType === 'principal'
+    loggedInUserType !== 'distributor'
       ? Object.values({
           ...PRINCIPAL_COMMERCE_APP_ROUTES,
           ...CFA_COMMERCE_APP_ROUTES,

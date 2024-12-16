@@ -54,6 +54,7 @@ export const CreateNewCampaignScreen: React.FC<
     showLockedCustomerMsg,
   } = useCreateCampaign({
     campaignId,
+    isEdit: true,
   });
 
   const { channelName, isLockedCustomer } = channel || {};
