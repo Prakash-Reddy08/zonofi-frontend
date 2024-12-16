@@ -12,7 +12,7 @@ import { ActivityIndicator } from 'react-native-paper';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import _ from 'lodash';
 import { getConfigValue } from '@zonofi/common';
-import { getUserData, useAppSelector } from '@zonofi/seller-rtk-store';
+import { getToken, useAppSelector } from '@zonofi/seller-rtk-store';
 import { SCREEN_WIDTH } from '@gorhom/bottom-sheet';
 import { Text } from './text';
 interface DownloadItemProps {
@@ -86,7 +86,7 @@ export const DownloadItem: React.FC<DownloadItemProps> = ({
   const [isFileExists, setIsFileExists] = useState<boolean | null>(null);
   const [isDownloading, setIsDownloading] = React.useState(false);
   const filename = `${fileName?.replace(/\//g, '_')}.${format}`;
-  const accessToken = useAppSelector(getUserData)?.token;
+  const accessToken = useAppSelector(getToken);
   const setLoading = (state: boolean) => {
     setIsDownloading(state);
   };

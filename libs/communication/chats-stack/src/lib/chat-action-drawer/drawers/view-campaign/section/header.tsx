@@ -8,8 +8,15 @@ import { GetStatus, GetString } from '@zonofi/zo-components';
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useHeader } from '../hooks/useHeader';
-import { CampaignDetails, PublishStatus } from '@zonofi/seller-rtk-store';
+import {
+  CampaignDetails,
+  PublishStatus,
+  dispatch,
+  updateChatActionDrawer,
+} from '@zonofi/seller-rtk-store';
 import moment from 'moment';
+import Icon from 'react-native-easy-icon';
+import { ChatActionType } from '@zonofi/common';
 
 interface CampaignDetailsHeaderProps {
   campaginDetails: {
@@ -18,12 +25,14 @@ interface CampaignDetailsHeaderProps {
   };
   onPublish: () => void;
   onRefresh: () => void;
+  showClose?: boolean;
 }
 
 export const CampaignDetailHeader: React.FC<CampaignDetailsHeaderProps> = ({
   campaginDetails,
   onPublish,
   onRefresh,
+  showClose = false,
 }) => {
   const navigate = useNavigate();
   const { actionButtonOptions, openAction, getColor, setOpenAction } =
@@ -36,10 +45,7 @@ export const CampaignDetailHeader: React.FC<CampaignDetailsHeaderProps> = ({
 
   return (
     <div className="view-campaign-detail-header">
-      <div
-        className="view-campaign-detail-header-back-btn"
-        onClick={() => navigate(CFA_COMMERCE_APP_ROUTES.CAMPAIGN_LIST)}
-      >
+      <div className="view-campaign-detail-header-back-btn">
         <div
           style={{
             ...globalStyles.displayFlex,
@@ -75,7 +81,9 @@ export const CampaignDetailHeader: React.FC<CampaignDetailsHeaderProps> = ({
                     'DD MMM YYYY'
                   )
                 : ''
-            } | ${campaginDetails?.data?.customerCount ?? 0} Customer`}
+            } | ${campaginDetails?.data?.customerCount ?? 0} Customers | ${
+              campaginDetails?.data?.productCount ?? 0
+            } Products`}
             fontSize="10px"
             fontStyle="semibold"
             fontColor="#8C8C8C"
@@ -139,6 +147,32 @@ export const CampaignDetailHeader: React.FC<CampaignDetailsHeaderProps> = ({
                 className="view-campaign-analytics-card-header-action-btn-option"
               />
             ))}
+          </div>
+        )}
+        {showClose && (
+          <div className="pn-header__right">
+            <div
+              onClick={() => {
+                dispatch(
+                  updateChatActionDrawer({
+                    open: false,
+                    type: ChatActionType.NONE,
+                    suggestions: [],
+                    tab: 0,
+                    customerId: '',
+                    timetoken: '',
+                  })
+                );
+              }}
+              style={{ cursor: 'pointer' }}
+            >
+              <Icon
+                type={'antdesign'}
+                name={'close'}
+                size={24}
+                style={{ ...globalStyles.mL8, marginRight: -10 }}
+              />
+            </div>
           </div>
         )}
       </div>

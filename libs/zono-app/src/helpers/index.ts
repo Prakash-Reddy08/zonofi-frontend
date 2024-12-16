@@ -40,3 +40,4 @@ export * from './format-time-to-12hour';
 export * from './format-to-utc';
 export * from './permissions';
 export * from './pad-start-zero';
+export * from './get-metric-value';

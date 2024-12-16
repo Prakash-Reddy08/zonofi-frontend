@@ -1105,7 +1105,7 @@
   "PUBLISH_CAMPAIGN": "Publish Campaign",
   "NOT_PUBLISHED": "Not Published",
   "PUBLISHED": "Published",
-  "PUBLISHED_CAMPAIGN": "PUBLISHED CAMPAIGN",
+  "PUBLISHED_CAMPAIGN_DETAILS": "PUBLISHED CAMPAIGN DETAILS",
   "IMPRESSION": "Impression",
   "ENGAGED": "Engaged",
   "METRICS": "METRICS",
@@ -1127,5 +1127,8 @@
   "REVIEW_CAMPAIGN": "Review Campiagn",
   "END_CAMPAIGN": "Edit Campaign",
   "BULK_UPLOAD_ERROR": "Error while uploading products please check the product details",
-  "VIEW_CAMPIAGN_STATUS": "View Full Campaign Status"
+  "VIEW_CAMPIAGN_STATUS": "View Full Campaign Status",
+  "TARGETS": "Targets",
+  "NO_CAMPAIGN_LIST": "Sorry! We coundn't find any campaigns",
+  "ORDERED": "Ordered"
 }

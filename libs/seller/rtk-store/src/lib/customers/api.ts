@@ -39,6 +39,7 @@ import {
   DownloadedCustomersHistoryRequest,
   DownloadGeneratedCustomerListResponse,
   DownloadGeneratedCustomerListRequest,
+  CreateCusomerBlukRequest,
 } from './model';
 import { Api } from '../api/root-api';
 import _ from 'lodash';
@@ -70,7 +71,7 @@ export const customersApi = Api.injectEndpoints({
     getCustomerList: builder.query<CustomerListResponse, CustomerListRequest>({
       query(params: CustomerListRequest) {
         const { workspaceId, ...paramObject } = params;
-        const param: any = {...paramObject, sellerWorkspaceId: workspaceId};
+        const param: any = { ...paramObject, sellerWorkspaceId: workspaceId };
         const queryParams = Object.keys(param)
           .map((key) => {
             const qString: string[] = [];
@@ -126,7 +127,10 @@ export const customersApi = Api.injectEndpoints({
     >({
       query(params: CustomerSearchListRequest) {
         const { workspaceId, ...paramObject } = params;
-        const param: any = _pickBy({...paramObject, sellerWorkspaceId:workspaceId}, _identity);
+        const param: any = _pickBy(
+          { ...paramObject, sellerWorkspaceId: workspaceId },
+          _identity
+        );
         const queryParams = Object.keys(param)
           .map((key) => {
             const qString: string[] = [];
@@ -483,6 +487,16 @@ export const customersApi = Api.injectEndpoints({
         };
       },
     }),
+    addCustomers: builder.mutation<any, any>({
+      query(payload: CreateCusomerBlukRequest) {
+        const { customers, sellerWorkspaceId } = payload;
+        return {
+          url: `hub/orgs/api/customers/create/bulk/${sellerWorkspaceId}?sellerWorkspaceId=${sellerWorkspaceId}`,
+          method: 'POST',
+          body: { customers },
+        };
+      },
+    }),
     getAllAssignedCustomers: builder.query<
       AllCustomersAssignedResponse,
       AllCustomersAssignedParams
@@ -614,4 +628,5 @@ export const {
   useInitiateCustomerListDownloadMutation,
   useLazyDownloadedCustomersHistoryQuery,
   useLazyDownloadGeneratedCustomerListQuery,
+  useAddCustomersMutation,
 } = customersApi;

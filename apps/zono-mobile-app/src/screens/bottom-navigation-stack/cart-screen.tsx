@@ -37,7 +37,7 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
   const userData = useAppSelector(getUserData);
   const isSales = useGetLoggedInUserType() === InviteUserType.SALES_LOWER;
   const isNotShowCartCheckoutButton =
-    userData?.workspaceRoles[0] === 'member' && isSales;
+    userData?.workspaceRoles?.[0] === 'member' && isSales;
   const getCartList = () => {
     if (
       !_.isNull(selectedPrincipal?.inviteId) &&

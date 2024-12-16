@@ -6,6 +6,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../../constants';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import { FunnelMetrics } from '../../../types';
+import { getMetricValue } from 'libs/zono-app/src/helpers';
 
 interface CampaignFunnelCardProps {
   campaignFunnelData: {
@@ -39,10 +40,11 @@ export const CampaignFunnelCard: React.FC<CampaignFunnelCardProps> = ({
   return (
     <View
       style={[
+        globalStyles.mT16,
         globalStyles.pV20,
         globalStyles.pH16,
         globalStyles.borderRd12,
-        { backgroundColor: colors['lightTheme'].white },
+        { backgroundColor: colors['lightTheme'].white, elevation: 2 },
       ]}
     >
       <Text
@@ -66,11 +68,7 @@ export const CampaignFunnelCard: React.FC<CampaignFunnelCardProps> = ({
               { color: colors['lightTheme'].black },
             ]}
           >
-            {`${
-              (campaignFunnelData?.customerCount ?? 0) > 9
-                ? campaignFunnelData?.customerCount
-                : `0${campaignFunnelData?.customerCount}`
-            }`}
+            {`${getMetricValue(campaignFunnelData?.customerCount)}`}
           </Text>
         )}
         <Text
@@ -149,7 +147,7 @@ export const CampaignFunnelCard: React.FC<CampaignFunnelCardProps> = ({
                     globalStyles.ttHovesRegular12,
                     { color: colors['lightTheme'].dimGray },
                   ]}
-                >{`${item?.number} Cust`}</Text>
+                >{`${getMetricValue(item?.number)} Cust`}</Text>
               </View>
             );
           })}

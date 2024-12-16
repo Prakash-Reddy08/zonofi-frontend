@@ -353,6 +353,15 @@ export enum ListErpUploadsStatus {
   COLUMN_MAPPING_FOUND = 'COLUMN_MAPPING_FOUND',
   COLUMN_MAPPING_NOT_FOUND = 'COLUMN_MAPPING_NOT_FOUND',
   FAILED = 'FAILED',
+  ANALYSED = 'ANALYSED',
+  TRANSFORMED = 'TRANSFORMED'
+}
+
+export enum ListProductUploadStatus {
+  EXISTING = 'EXISTING',
+  MAPPED_PARTIALLY = 'MAPPED_PARTIALLY',
+  MAPPING_FOUND = 'MAPPING_FOUND',
+  MAPPING_NOT_FOUND = 'MAPPING_NOT_FOUND'
 }
 
 export interface ErpUploadBatchDetailsResponse {
@@ -805,7 +814,7 @@ export interface ListData {
 export interface BulkImportDataRequestUpload{
   params : {
   entity: string,
-  ErpSystemCode : string,
+  erpSystemCode : string,
   sellerWorkspaceId : string,
   erpSyncBatchId: string,
   }

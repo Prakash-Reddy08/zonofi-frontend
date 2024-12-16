@@ -2,7 +2,7 @@
   padding: 0;
   margin: 0;
   display: flex;
-  flex: 1;
+  min-height: 100vh;
 }
 .loginpage_sec .login_left {
   width: 60%;

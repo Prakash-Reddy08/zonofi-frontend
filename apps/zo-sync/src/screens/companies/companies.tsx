@@ -17,48 +17,60 @@ import {
 } from '@zonofi/sync-components';
 
 export const Companies: React.FC = () => {
-  const [ErpFileUpload] = useErpFileUploadMutation();
+  const [erpFileUploadAPI] = useErpFileUploadMutation();
   const [selectedCompanies, setSelectedCompanies] = useState<string[]>([]);
   const [isSelectAll, setIsSelectAll] = useState(false);
   const [companiesList, setCompaniesList] = useState<any[]>([]);
   const [companyName, setCompanyName] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   const userData = useAppSelector(getUserData);
   const SellerworkspaceId = userData.workspaceId;
   const erpSystemCode = useAppSelector(getSelectedErpType);
   const workspace = useAppSelector(getWorkspaces);
   const config = useAppSelector(getSettingsPreference);
   const companyCode = workspace[0]?.code;
+  const [Syncing, setIsSyncing] = useState(false);
 
   useEffect(() => {
-    if (config?.ipAddress && config?.port) {
+    if (config?.port) {
       setLoading(true);
+      const hostname = config?.ipAddress
+        ? `http://${config.ipAddress}:${config.port}`
+        : `http://localhost:${config?.port}`;
+
       // @ts-ignore
       window.electron
         .getCompanies({
-          hostname: `http://${config?.ipAddress}:${config?.port}`,
+          hostname: hostname,
           xmlReqData: tallyCompaniesRequestPayload,
         })
         .then((response) => {
-          // console.log('Raw API Response:', response);
+          console.log('Raw API Response:', response);
 
           const parser = new DOMParser();
           const xmlDoc = parser.parseFromString(response, 'application/xml');
 
-          const company = xmlDoc.querySelector('COMPANY > NAME');
-          if (company) {
-            const companyNameFromXml = company.textContent;
-            setCompanyName(companyNameFromXml);
-            // console.log('Company Name:', companyNameFromXml);
+          const companies = xmlDoc.querySelectorAll('COLLECTION > COMPANY');
 
-            const fetchedCompanies = [
-              { id: '1', name: companyNameFromXml, status: 'Connected' },
-            ];
+          if (companies.length > 0) {
+            const fetchedCompanies = Array.from(companies).map(
+              (company, index) => {
+                const nameElement = company.querySelector('NAME');
+                return {
+                  id: `${index + 1}`,
+                  name: nameElement?.textContent || 'Unknown Company',
+                  status: 'Connected',
+                };
+              }
+            );
 
-            // console.log('Fetched Companies:', fetchedCompanies);
+            console.log('Fetched Companies:', fetchedCompanies);
 
             setCompaniesList(fetchedCompanies);
+          } else {
+            console.log('No companies found in the response.');
           }
+
           setLoading(false);
         })
         .catch((error) => {
@@ -79,22 +91,26 @@ export const Companies: React.FC = () => {
   };
 
   const SyncData = async () => {
-    if (config?.ipAddress && config?.port) {
+    setIsSyncing(true);
+    if (config?.port) {
+      const hostname = config?.ipAddress
+        ? `http://${config.ipAddress}:${config.port}`
+        : `http://localhost:${config?.port}`;
       try {
         const responses = await Promise.all([
           // @ts-ignore
           window.electron.getVouchers({
-            hostname: `http://${config?.ipAddress}:${config?.port}`,
+            hostname: hostname,
             xmlReqData: tallyVoucherRequestPayload,
           }),
           // @ts-ignore
           window.electron.getCustomers({
-            hostname: `http://${config?.ipAddress}:${config?.port}`,
+            hostname: hostname,
             xmlReqData: tallyCustomerRequestPayload,
           }),
           // @ts-ignore
           window.electron.getStockItems({
-            hostname: `http://${config?.ipAddress}:${config?.port}`,
+            hostname: hostname,
             xmlReqData: tallyStockitemRequestPayload,
           }),
         ]);
@@ -116,8 +132,8 @@ export const Companies: React.FC = () => {
         combinedXmlData += `</BODY></ENVELOPE>`;
         const blob = new Blob([combinedXmlData], { type: 'application/xml' });
         const formData = new FormData();
-        formData.append('files', blob);
-        ErpFileUpload({
+        formData.append('files', blob, 'tally.xml');
+        erpFileUploadAPI({
           params: {
             syncType: 'Manual',
             erpSystemCode,
@@ -128,7 +144,8 @@ export const Companies: React.FC = () => {
         });
       } catch (error) {
         console.error('Error in API calls or combining XML data: ', error);
-        return null;
+      } finally {
+        setIsSyncing(false);
       }
     }
   };
@@ -143,7 +160,7 @@ export const Companies: React.FC = () => {
       )}
 
       {/* Content */}
-      <div className="masters_top_sec">
+      <div className="companies_top_sec">
         <div className="tally_logo">
           <img src={ZO_SVGS.TallyLogo} alt="Tally Logo" />
         </div>
@@ -191,7 +208,9 @@ export const Companies: React.FC = () => {
               </label>
             </li>
             <li className="syncnow">
-              <button onClick={SyncData}>Sync Now</button>
+              <button onClick={SyncData} disabled={Syncing}>
+                {Syncing ? 'Syncing...' : 'Sync Now'}
+              </button>
             </li>
           </ul>
         </div>
@@ -215,13 +234,23 @@ export const Companies: React.FC = () => {
                       id={company.id}
                       className="custom-checkbox"
                       checked={selectedCompanies.includes(company.id)}
+                      onChange={() => {
+                        const isSelected = selectedCompanies.includes(
+                          company.id
+                        );
+                        setSelectedCompanies((prevSelected) =>
+                          isSelected
+                            ? prevSelected.filter((id) => id !== company.id)
+                            : [...prevSelected, company.id]
+                        );
+                      }}
                     />
                     <label htmlFor={company.id} className="custom-label">
                       <span>{company.id}</span>
                     </label>
                   </div>
                   <div className="title">
-                    <h2>{companyName || 'No Company Name Available'}</h2>
+                    <h2>{company.name}</h2>
                   </div>
                 </div>
                 <div className="status_sec">

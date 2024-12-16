@@ -2,33 +2,25 @@ import { TouchableOpacity, ViewStyle } from 'react-native';
 import { StyleProp } from 'react-native';
 import { View } from 'react-native';
 import { colors, globalStyles } from '../styles';
-import { Text } from '../common';
+import { Text } from '.';
+import { ChipItem } from '../types';
 
 interface IconTextChipProps {
-  icon: JSX.Element;
-  chipText: string;
-  Svg: any;
-  chipStyles?: StyleProp<ViewStyle>;
-  isSelected?: boolean;
-  onChipPress: () => void;
+  containerStyle?: StyleProp<ViewStyle>;
+  item: ChipItem;
+  isSelected: boolean;
+  onPress: (item: ChipItem) => void;
 }
 
 export const IconTextChip: React.FC<IconTextChipProps> = (props) => {
-  const {
-    icon,
-    chipText,
-    Svg,
-    chipStyles,
-    isSelected = false,
-    onChipPress,
-  } = props;
+  const { containerStyle, isSelected = false, onPress, item } = props;
 
   return (
     <TouchableOpacity
       style={[
         globalStyles.flexRowAlCenterJcSpaceBetn,
         globalStyles.p8,
-        chipText === 'All' ? globalStyles.pH18 : globalStyles.pH12,
+        item.value === 'All' ? globalStyles.pH18 : globalStyles.pH12,
         {
           borderColor: colors['lightTheme'].textPrimaryGrey,
           backgroundColor: isSelected
@@ -37,16 +29,12 @@ export const IconTextChip: React.FC<IconTextChipProps> = (props) => {
         },
         globalStyles.borderWidth1,
         globalStyles.borderRd20,
-        chipStyles,
+        containerStyle,
       ]}
-      onPress={onChipPress}
+      onPress={() => onPress(item)}
     >
-      <View>
-        {icon && icon}
-        {Svg && Svg}
-      </View>
-
-      <View style={[chipText !== 'All' && globalStyles.mL4]}>
+      {item?.icon && item.icon}
+      <View style={[item.value !== 'All' && globalStyles.mL4]}>
         <Text
           style={[
             globalStyles.ttHovesDemiBold14,
@@ -57,7 +45,7 @@ export const IconTextChip: React.FC<IconTextChipProps> = (props) => {
             },
           ]}
         >
-          {chipText}
+          {item.value}
         </Text>
       </View>
     </TouchableOpacity>
