@@ -36,32 +36,30 @@ export const MessageList: React.FC<MessageListProps> = ({
 
   const listRef = useRef<HTMLDivElement>(null);
   const [loadMore, setLoadMore] = useState(false);
-  const [hasInteracted, setHasInteracted] = useState(false); 
+  const [hasInteracted, setHasInteracted] = useState(false);
 
   // Fetch more history when needed
   useEffect(() => {
     async function fetchMoreHistory() {
       if (loadMore && !fetchingMessages) {
-        await fetchHistory(); 
-        setLoadMore(false); 
+        await fetchHistory();
+        setLoadMore(false);
       }
     }
 
-    if (loadMore && !initMessagesLoaded[channelId]) return;
+    if (!initMessagesLoaded[channelId] || !loadMore) return;
     fetchMoreHistory();
   }, [initMessagesLoaded, channelId, loadMore, fetchingMessages]);
 
-  // Scroll handler to check if we're at the top or bottom
+  // Handle scroll events
   const handleScroll = () => {
     if (listRef.current) {
       const { scrollTop, scrollHeight, clientHeight } = listRef.current;
 
-      // Scrolling up, check for pagination at the top
       if (scrollTop <= 0 && !fetchingMessages) {
         setLoadMore(true); 
       }
 
-      // Scrolling down, check for the bottom
       if (scrollHeight - scrollTop <= clientHeight + 10) {
         setScrolledBottom(true); 
       } else {
@@ -70,7 +68,7 @@ export const MessageList: React.FC<MessageListProps> = ({
     }
   };
 
-  // Scroll to the bottom of the messages when necessary
+  // Scroll to the bottom of the list
   const scrollToBottom = useCallback(() => {
     if (listRef.current) {
       listRef.current.scrollTo({
@@ -81,43 +79,39 @@ export const MessageList: React.FC<MessageListProps> = ({
     }
   }, [toBottom]);
 
-  // Scroll to the top of the messages
-  const scrollToTop = useCallback(() => {
-    if (listRef.current) {
-      listRef.current.scrollTo({
-        top: 0,
-        behavior: 'smooth',
-      });
-      setScrolledBottom(false);
+  // Scroll to a specific item in the list
+  const scrollToItem = useCallback((key: string) => {
+    const item = listRef.current?.querySelector(`[data-key="${key}"]`);
+    if (item) {
+      item.scrollIntoView({ behavior: 'smooth' });
     }
   }, []);
 
   useEffect(() => {
     if (!hasInteracted) return;
 
-    if (goToBottom) {
+    if (goToBottom || prevChannelId !== channelId) {
       scrollToBottom();
     }
 
-    if (prevChannelId !== channelId) {
+    if (!scrolledBottom && hasNewMessages) {
       scrollToBottom();
     }
-
-    if (!scrolledBottom) {
-      scrollToTop();
-    }
-
-    if (hasNewMessages) {
-      scrollToBottom();
-    }
-  }, [channelId, goToBottom, hasNewMessages, prevChannelId, scrolledBottom, scrollToBottom, scrollToTop, hasInteracted]);
+  }, [
+    channelId,
+    goToBottom,
+    hasNewMessages,
+    prevChannelId,
+    scrolledBottom,
+    scrollToBottom,
+    hasInteracted,
+  ]);
 
   const handleUserInteraction = () => {
     setHasInteracted(true);
   };
 
   useEffect(() => {
-    // Add event listener for scroll interactions
     if (listRef.current) {
       listRef.current.addEventListener('scroll', handleUserInteraction);
     }
@@ -129,10 +123,10 @@ export const MessageList: React.FC<MessageListProps> = ({
     };
   }, []);
 
-  // Render the message list
+  // Render message list
   const renderMessageList = useCallback(
-    (msgList: MessageEnvelope[]) => {
-      return msgList
+    (msgList: MessageEnvelope[]) =>
+      msgList
         .sort((a, b) => Number(b.timetoken) - Number(a.timetoken))
         .map((message) => (
           <MessageItem
@@ -140,18 +134,19 @@ export const MessageList: React.FC<MessageListProps> = ({
             envelope={message}
             isAppChannel={isAppChannel}
             navigateToIssueThread={navigateToIssueThread}
-            scrollToItem={scrollToTop}
+            scrollToItem={scrollToItem}
           />
-        ));
-    },
-    [isAppChannel]
+        )),
+    [isAppChannel, navigateToIssueThread, scrollToItem]
   );
 
-  const hasNonDeletedMessages = useCallback((msgList: MessageEnvelope[]) => {
-    return msgList.some(({ actions }) =>
-      isEmpty(Object.keys(actions?.['deleted'] || {}))
-    );
-  }, []);
+  const hasNonDeletedMessages = useCallback(
+    (msgList: MessageEnvelope[]) =>
+      msgList.some(({ actions }) =>
+        isEmpty(Object.keys(actions?.['deleted'] || {}))
+      ),
+    []
+  );
 
   return (
     <div className="pn-msg-list">
