@@ -1,6 +1,5 @@
 import { ThemeContext, colors } from '@zonofi/shared';
 import React from 'react';
-import './styles.scss';
 
 interface ThreadSidePanelClearFilterProps {
   numOfFilters: number;

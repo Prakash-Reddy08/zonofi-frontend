@@ -1,6 +1,5 @@
 import React from 'react';
 import { ThemeContext, colors } from '@zonofi/shared';
-import './styles.scss';
 import {
   useAppSelector,
   ChannelTypeEnum,
