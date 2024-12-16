@@ -38,9 +38,9 @@ const DispatchNoteForm = (props: DispatchNoteFormProps) => {
   useEffect(() => {
     setButtonDisabled(
       dispatchNoteData?.awbLrDocketNumber?.trim() === '' ||
-        dispatchNoteData.dispatchDate === ''
+        dispatchNoteData.dispatchDate === '' || dispatchNoteData.isFileUploaded == false
     );
-  }, [dispatchNoteData?.awbLrDocketNumber, dispatchNoteData?.dispatchDate]);
+  }, [dispatchNoteData?.awbLrDocketNumber, dispatchNoteData?.dispatchDate, dispatchNoteData?.isFileUploaded]);
 
   const [createDispatchNote, createDispatchNoteRes] =
     useCreateDispatchNoteMutation();
