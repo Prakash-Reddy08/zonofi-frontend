@@ -4,6 +4,7 @@ import {
   CatalogListData,
   CatalogProducts,
   CategoryFilterItem,
+  ConfigModule,
   getCustomerInvite,
   useAddItemToActiveOrderMutation,
   useEditOrderMutation,
@@ -64,14 +65,19 @@ export const useCatalogScreen = () => {
   const [pricelistDetailsAPI, pricelistDetailsAPIResponse] =
     useLazyPriceListDetailsQuery();
 
+  const btnDisabled = useMemo(() => {
+    return (
+      addToCartAPIResponse?.isLoading ||
+      getCartAPIResponse?.isLoading ||
+      editOrderResponse?.isLoading
+    );
+  }, [addToCartAPIResponse, getCartAPIResponse, editOrderResponse]);
+
   const isCatalogueLoading = useMemo(() => {
     return (
-      getCampaignDetailsResponse?.isFetching ||
       getCampaignDetailsResponse?.isLoading ||
       pricelistDetailsAPIResponse?.isLoading ||
-      pricelistDetailsAPIResponse?.isFetching ||
       (listProductsAPIResponse?.isLoading && pageNo === 1) ||
-      getConfigAPIResponse?.isFetching ||
       getConfigAPIResponse?.isLoading ||
       getCampaignProductsAPIResponse?.isLoading
     );
@@ -270,6 +276,27 @@ export const useCatalogScreen = () => {
     }
   }, [searchKey]);
 
+  useEffect(() => {
+    if (getConfigAPIResponse?.isUninitialized) {
+      getConfigAPI({
+        workspaceId: workspaceId,
+        module: ConfigModule.CATALOGUE,
+        rollback: false,
+      });
+    }
+  }, [
+    workspaceId,
+    isCatalogue,
+    isCampaign,
+    isPriceList,
+    campaignId,
+    pricelistId,
+    getCampaignProductsAPIResponse,
+    listProductsAPIResponse,
+    pricelistDetailsAPIResponse,
+    getConfigAPIResponse,
+  ]);
+
   return {
     showSearch,
     setShowSearch,
@@ -297,5 +324,11 @@ export const useCatalogScreen = () => {
     pricelistDetailsAPIResponse,
     showToastError,
     setShowToastError,
+    btnDisabled,
+    orderSummary: {
+      skuCount: 1,
+      totalQuantity: 100,
+    },
+    onSuccess: () => {},
   };
 };

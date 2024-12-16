@@ -8,6 +8,7 @@ import {
 import { useCatalogScreen } from './hooks/useCatalogScreen';
 import { LoadingSpinner, SVGS } from '@zonofi/zono-money-design-system';
 import { useLocation } from 'react-router-dom';
+import { isUndefined } from 'lodash';
 
 export const CatalogScreen: React.FC = () => {
   const location = useLocation();
@@ -43,6 +44,8 @@ export const CatalogScreen: React.FC = () => {
     pricelistDetailsAPIResponse,
     showToastError,
     setShowToastError,
+    orderSummary,
+    onSuccess,
   } = useCatalogScreen();
 
   return (
@@ -86,7 +89,7 @@ export const CatalogScreen: React.FC = () => {
       {/* main section end  */}
       {/* footer section start */}
       {showToastError?.show && (
-        <div className="catalogue_toast_error">
+        <div className="catalog-screen-v2-toast-error">
           <span>{showToastError?.message}</span>
           <img
             src={SVGS.XCircle}
@@ -99,6 +102,29 @@ export const CatalogScreen: React.FC = () => {
           />
         </div>
       )}
+      {!getCartAPIResponse?.isLoading &&
+        getCartAPIResponse?.isSuccess &&
+        !isCatalogueLoading &&
+        !isUndefined(orderSummary?.skuCount) &&
+        orderSummary?.skuCount !== 0 && (
+          <div className="catalog-screen-v2-footer-container font-primary-semibold">
+            <div className="catalog-screen-v2-footer-popup">
+              <div className="catalog-screen-v2-footer-popup-left">
+                <span>{`${orderSummary?.skuCount} Items - ${orderSummary?.totalQuantity} Qty`}</span>
+              </div>
+              <div
+                className="catalog-screen-v2-footer-popup-right"
+                onClick={onSuccess}
+              >
+                <span>Go To Cart</span>
+                <img
+                  src={SVGS.LeftArrowWhite}
+                  className="catalog-screen-v2-footer-popup-right-arrow"
+                />
+              </div>
+            </div>
+          </div>
+        )}
     </div>
   );
 };

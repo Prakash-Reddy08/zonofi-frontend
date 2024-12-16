@@ -17,4 +17,49 @@
     align-items: center;
     flex: 1;
   }
+
+  &-toast-error {
+    padding: 12px;
+    margin: 10px 15px;
+    background-color: #dd360c;
+    border-radius: 7px;
+    color: #fff;
+    display: flex;
+    justify-content: space-between;
+
+    span {
+      font-size: 13px;
+    }
+  }
+
+  &-footer-container {
+    padding: 14px;
+    background: #f1f2f4;
+    position: sticky;
+    bottom: 0;
+  }
+  &-footer-popup {
+    background: transparent linear-gradient(90deg, #2abb7f 0%, #005532 100%) 0%
+      0% no-repeat padding-box;
+    border-radius: 12px;
+    height: 53px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px;
+    margin: 0;
+    color: #fff;
+    box-sizing: border-box;
+  }
+  &-footer-popup-right {
+    display: flex;
+    gap: 5px;
+    justify-content: center;
+    align-items: center;
+    line-height: 2px;
+  }
+  &-footer-popup-right-arrow {
+    rotate: 180deg;
+    width: 8px;
+  }
 }
