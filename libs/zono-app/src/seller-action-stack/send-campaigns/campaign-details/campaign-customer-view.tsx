@@ -15,10 +15,10 @@ import { ChipsFilterView } from '../../../common';
 import { mapStatusValue } from './map-metric-status';
 import { colors, globalStyles } from '../../../styles';
 import { CampaignEmptyView } from './campaign-empty-view';
+import { SearchOrStatsCard } from './search-or-stats-card';
 import { CampaignStatusMap, ChipItem } from '../../../types';
 import { CustomerItemView } from '../../../buyer-to-seller-stack';
 import { CampaignCustomerLoader } from './campiagn-customer-loader';
-import { SearchOrStatsCard } from './search-or-stats-card';
 
 interface CampaignCustomerViewInterface {
   campaignId: string;
@@ -208,6 +208,7 @@ export const CampaignCustomerView: React.FC<CampaignCustomerViewInterface> = ({
                 showStatus
               />
             )}
+            keyboardShouldPersistTaps={'handled'}
             showsVerticalScrollIndicator={false}
             contentContainerStyle={[globalStyles.pB50]}
             onEndReachedThreshold={0.5}
