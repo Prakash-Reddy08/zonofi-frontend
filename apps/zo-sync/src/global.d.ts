@@ -8,6 +8,8 @@ declare global {
       selectFolder: () => Promise<any>;
       getLocalFiles: ({ folderPath }) => Promise<any>;
       moveLocalFiles: ({ folderPath }) => Promise<any>;
+      getPreferences: () => Promise<any>;
+      setPreferences: ({ preferences }) => Promise<any>;
     };
   }
 }

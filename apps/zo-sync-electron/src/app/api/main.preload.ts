@@ -13,4 +13,7 @@ contextBridge.exposeInMainWorld('electron', {
     ipcRenderer.invoke('getLocalFiles', payload),
   moveLocalFiles: async (payload) =>
     ipcRenderer.invoke('moveLocalFiles', payload),
+  getPreferences: async () => ipcRenderer.invoke('getPreferences'),
+  setPreferences: async (payload) =>
+    ipcRenderer.invoke('setPreferences', payload),
 });
