@@ -170,6 +170,14 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
     setAnchorEl(event.currentTarget);
   };
 
+  useEffect(() => {
+    fetchCFA({
+      workspaceId: workspaceId,
+      disablePagination: true,
+      searchKey: CFASearchInput,
+    });
+  }, [CFASearchInput]);
+
   const handleClose = () => {
     setAnchorEl(null);
   };
