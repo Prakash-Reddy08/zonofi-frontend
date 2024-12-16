@@ -12,11 +12,11 @@ import { isEmpty } from 'lodash';
 import { Strings } from '../../constants';
 import { usePagination } from '../../helpers';
 import { ChipsFilterView } from '../../common';
-import { mapStatusValue } from './map-metric-status';
 import { colors, globalStyles } from '../../styles';
+import { mapStatusValue } from './map-metric-status';
+import { CampaignStatusMap, ChipItem } from '../../types';
 import { CampaignEmptyView } from './campaign-empty-view';
 import { SearchOrStatsCard } from './search-or-stats-card';
-import { CampaignStatusMap, ChipItem } from '../../types';
 import { CustomerItemView } from '../../buyer-to-seller-stack';
 import { CampaignCustomerLoader } from './campiagn-customer-loader';
 
