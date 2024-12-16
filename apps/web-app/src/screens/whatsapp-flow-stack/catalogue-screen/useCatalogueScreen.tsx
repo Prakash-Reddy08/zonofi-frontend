@@ -772,14 +772,6 @@ export const useCatalogueScreen = () => {
   }, [listData]);
 
   useEffect(() => {
-    getConfigAPI({
-      workspaceId: workspaceId,
-      module: ConfigModule.CATALOGUE,
-      rollback: false,
-    });
-  }, []);
-
-  useEffect(() => {
     if (editOrderResponse?.isLoading) {
       const pvid =
         editOrderResponse?.originalArgs?.body?.lines?.[0]?.productVariantId;
@@ -843,6 +835,21 @@ export const useCatalogueScreen = () => {
       getCampaignProducts();
     }
   }, [pageNo]);
+
+  useEffect(() => {
+    getConfigAPI({
+      workspaceId: workspaceId,
+      module: ConfigModule.CATALOGUE,
+      rollback: false,
+    });
+  }, [
+    workspaceId,
+    isCatalogue,
+    isCampaign,
+    isPriceList,
+    campaignId,
+    pricelistId,
+  ]);
 
   return {
     pageNo,
