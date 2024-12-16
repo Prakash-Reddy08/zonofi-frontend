@@ -265,6 +265,32 @@ export default class App {
           },
         });
 
+        console.log('response: ', response);
+
+        if (response?.data) {
+          return response?.data;
+        }
+
+        return null;
+      } catch (error) {
+        console.error('Error fetching vouchers data from Tally:', error);
+        return error;
+      }
+    });
+
+    ipcMain.handle('getActiveCompanies', async (event, { hostname, xmlReqData }) => {
+      if (!xmlReqData) {
+        return;
+      }
+      try {
+        const response = await axios.post(hostname, xmlReqData, {
+          headers: {
+            'Content-Type': 'application/xml',
+          },
+        });
+
+        console.log('response: ', response);
+
         if (response?.data) {
           return response?.data;
         }
