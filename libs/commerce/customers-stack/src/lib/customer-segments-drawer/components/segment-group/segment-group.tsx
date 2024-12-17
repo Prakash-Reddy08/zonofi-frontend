@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import './segment-group.scss';
 import { Channel } from '../channel/channel';
 import { SegmentItem } from '../segment-item/segment-item';
@@ -10,6 +10,28 @@ interface SegmentGroupProps {
   selectedChannelIds: string[];
   toggleChecked: (id: string, value: boolean) => void;
 }
+
+const getSelectedChannelsCount = (
+  folder: Folder,
+  selectedChannelIds: string[]
+): number => {
+  let count = 0;
+
+  if (folder.channels) {
+    count += folder.channels.filter((channel) =>
+      selectedChannelIds.includes(channel.id)
+    ).length;
+  }
+
+  if (folder.subFolders) {
+    folder.subFolders.forEach((subFolder) => {
+      count += getSelectedChannelsCount(subFolder, selectedChannelIds);
+    });
+  }
+
+  return count;
+};
+
 export const SegmentGroup: React.FC<SegmentGroupProps> = ({
   folders,
   channels,
@@ -21,10 +43,14 @@ export const SegmentGroup: React.FC<SegmentGroupProps> = ({
   return (
     <div className="segment-group primary-font-semibold">
       {folders?.map((item) => {
+        const selectedChannelsCount = useMemo(
+          () => getSelectedChannelsCount(item, selectedChannelIds),
+          [item, selectedChannelIds]
+        );
         return (
           <div key={item.id} className="segment-group primary-font-semibold">
             <SegmentItem
-              badge={1}
+              badge={selectedChannelsCount}
               isExpanded={isExpanded}
               setIsExpanded={setIsExpanded}
               text={item.name}

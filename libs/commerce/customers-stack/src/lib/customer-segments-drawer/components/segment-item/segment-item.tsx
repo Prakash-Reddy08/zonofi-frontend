@@ -3,7 +3,7 @@ import './segment-item.scss';
 import Icon from 'react-native-easy-icon';
 interface SegmentItemProps {
   text: string;
-  badge: number | string;
+  badge: number;
   isExpanded: boolean;
   setIsExpanded: React.Dispatch<React.SetStateAction<boolean>>;
 }
@@ -21,7 +21,10 @@ export const SegmentItem: React.FC<SegmentItemProps> = ({
       <span className={`caret ${isExpanded ? 'open' : ''}`}>
         <Icon type="antdesign" name="caretright" size={12} color="#000" />
       </span>
-      <span className="segment-label">{text}</span>
+      <span className="segment-label">
+        {text}
+        {badge > 0 && <span className="badge">{badge}</span>}
+      </span>
     </div>
   );
 };
