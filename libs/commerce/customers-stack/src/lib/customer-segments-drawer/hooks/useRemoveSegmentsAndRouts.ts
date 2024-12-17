@@ -60,13 +60,14 @@ export const useRemoveSegmentsAndRouts = ({
         ...selectedRouteChannels,
       ];
       setIsRemovingCustomers(true);
+      const selectedCustomerIds = selectedCustomers.map((c) => c.id);
       await Promise.all(
         selectedChannelIds.map((id) => {
           removeChannelMember({
             channelId: id,
             workspaceId,
             inviteId,
-            customerIds: selectedCustomers.map((c) => c.id),
+            customerIds: selectedCustomerIds,
             memberIds: [],
             sellerWorkspaceId: workspaceId,
             userId,
