@@ -1144,8 +1144,8 @@ export const OrderDetailsScreen: React.FC = () => {
     } else if (activeModalType === 'cancelOrder') {
       return renderWarningModal({
         type: 'warning',
-        title: 'Warning',
-        description: 'Are you sure, you want to Cancel Order?',
+        title: 'Cancel Order?',
+        description: 'Are you sure you want to Cancel Order? This action is irreversible',
         singleBtn: false,
         btnLeftText: 'No',
         btnLeftOnClick: () => {

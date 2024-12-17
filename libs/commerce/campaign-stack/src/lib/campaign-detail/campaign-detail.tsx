@@ -13,6 +13,7 @@ import {
   dispatch,
   updateActionToastDataVisibility,
   MultiToastType,
+  clearAppliedFilter,
 } from '@zonofi/seller-rtk-store';
 import { CampaignAnalytics } from './section/campaign-analytics';
 import { CampaignCustomers } from './section/campaign-customers';
@@ -93,7 +94,10 @@ export const CampaignDetail = () => {
   };
 
   const actionToastData = useAppSelector(getActionToastData);
-
+  React.useEffect(() => {
+    dispatch(clearAppliedFilter());
+  }, [selectedTab]);
+  
   return (
     <div className="campaign-detail">
       <CampaignDetailHeader
