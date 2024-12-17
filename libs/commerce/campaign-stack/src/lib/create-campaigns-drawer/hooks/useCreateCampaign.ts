@@ -21,6 +21,7 @@ import _ from 'lodash';
 import { Strings, getDocumentAsync, getFileSize } from '@zonofi/shared';
 import { checkIsValidFile } from '@zonofi/common';
 import { Template } from '../views/templates';
+import moment from 'moment';
 
 const steps = ['Details', 'Products', 'Customers', 'Preview'];
 interface CreareCampaignProps {
@@ -275,6 +276,7 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
     const filename = fileName.replace(/\.[^/.]+$/, '') + '.png';
     return new File([blob], filename, { type: 'image/png' });
   };
+  console.log(campaignData?.startTime, 'check47')
 
   const onClickPublish = async (publishedNow: boolean) => {
     const formData = new FormData();
@@ -286,9 +288,13 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
       formData.append('name', campaignData?.campaignName);
       formData.append('description', campaignData?.campaignDescription);
       formData.append('type', campaignData?.campaignType);
-      formData.append('startDate', campaignData?.startDate || '');
-      formData.append('endDate', campaignData?.endDate || '');
-       //@ts-ignore
+      formData.append('startDate', `${moment(campaignData?.startDate).format(
+        'YYYY-MM-DD'
+      )} ${campaignData?.startTime?.format('HH:mm:ss')}` || '');
+      formData.append('endDate', `${moment(campaignData?.endDate).format(
+        'YYYY-MM-DD'
+      )} ${campaignData?.endTime?.format('HH:mm:ss')}` || '');
+       //@ts-ignore       
       formData.append('template', JSON.stringify(campaignData?.template));
     }
 
