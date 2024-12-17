@@ -79,7 +79,6 @@ import { getConfigValue } from '@zonofi/common';
 import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 import _ from 'lodash';
 import { fetchEventSource } from '@microsoft/fetch-event-source';
-
 interface SortBy {
   sortBy: string;
   sortDirection: string;
@@ -143,6 +142,8 @@ const Customers: React.FC = () => {
   const [updatedColumnConfig, setUpdatedColumnConfig] =
     useState<Record<any, ColumnConfig>>();
   const [bulkInvite, setBulkInvite] = useState(false);
+  const [assignSegments, setAssignSegments] = useState(false);
+  const [removeSegments, setRemoveSegments] = useState(false);
   const [sortDirection, setSortDirection] = useState('ASC');
   const [selectedAction, setSelectedAction] = useState('');
 
@@ -541,12 +542,12 @@ const Customers: React.FC = () => {
         ...selectedConfig,
         customerSelection: {
           ...selectedConfig?.customerSelection,
-          isCheckboxField: bulkInvite ? true : false,
+          isCheckboxField: bulkInvite || assignSegments || removeSegments,
         },
       };
       setUpdatedColumnConfig(updatedConfig);
     }
-  }, [bulkInvite]);
+  }, [bulkInvite, assignSegments, removeSegments]);
 
   const goToUploadOrder = () => {
     setPopup(false);
@@ -763,7 +764,8 @@ const Customers: React.FC = () => {
                             ? false
                             : true
                         );
-
+                        setAssignSegments(false);
+                        setRemoveSegments(false);
                         setPopup(false);
                       }}
                       style={{
@@ -854,6 +856,107 @@ const Customers: React.FC = () => {
                           ]}
                         >
                           Download Customers
+                        </Text>
+                      </View>
+                    </Pressable>
+                  )}
+                </Hoverable>
+                <Hoverable>
+                  {({ hovered }) => (
+                    <Pressable
+                      onPress={() => {
+                        setSelectedAction(
+                          selectedAction === CustomerActions.AssignSegments
+                            ? ''
+                            : CustomerActions.AssignSegments
+                        );
+                        setAssignSegments(
+                          selectedAction === CustomerActions.AssignSegments
+                            ? false
+                            : true
+                        );
+                        setBulkInvite(false);
+                        setRemoveSegments(false);
+                        setPopup(false);
+                      }}
+                      style={{
+                        backgroundColor:
+                          selectedAction === CustomerActions.AssignSegments ||
+                          hovered
+                            ? '#e8f4fb'
+                            : 'transparent',
+                      }}
+                    >
+                      <View style={[styles.listItem]}>
+                        <View>
+                          <SVGS.Pencil />
+                        </View>
+                        <Text
+                          style={[
+                            styles.listText,
+                            {
+                              color:
+                                selectedAction ===
+                                  CustomerActions.AssignSegments || hovered
+                                  ? '#33A7E8'
+                                  : theme.text.primary,
+                              fontFamily: theme.fontConfig.regular.fontFamily,
+                              paddingLeft: 5.9,
+                            },
+                          ]}
+                        >
+                          Assign Segments
+                        </Text>
+                      </View>
+                    </Pressable>
+                  )}
+                </Hoverable>
+                <Hoverable>
+                  {({ hovered }) => (
+                    <Pressable
+                      onPress={() => {
+                        setSelectedAction(
+                          selectedAction === CustomerActions.RemoveSegments
+                            ? ''
+                            : CustomerActions.RemoveSegments
+                        );
+                        setRemoveSegments(
+                          selectedAction === CustomerActions.RemoveSegments
+                            ? false
+                            : true
+                        );
+                        setBulkInvite(false);
+                        setAssignSegments(false);
+                        setPopup(false);
+                      }}
+                      style={{
+                        backgroundColor:
+                          selectedAction === CustomerActions.RemoveSegments ||
+                          hovered
+                            ? '#e8f4fb'
+                            : 'transparent',
+                      }}
+                    >
+                      <View style={[styles.listItem]}>
+                        <View>
+                          <Icon
+                            name="minuscircleo"
+                            type="antdesign"
+                            size={20}
+                            color="#DD360C"
+                          />
+                        </View>
+                        <Text
+                          style={[
+                            styles.listText,
+                            {
+                              color: '#DD360C',
+                              fontFamily: theme.fontConfig.regular.fontFamily,
+                              paddingLeft: 5.9,
+                            },
+                          ]}
+                        >
+                          Remove Segments
                         </Text>
                       </View>
                     </Pressable>
@@ -1323,6 +1426,10 @@ const Customers: React.FC = () => {
               navigate={navigate}
               bulkInvite={bulkInvite}
               setBulkInvite={setBulkInvite}
+              setAssignSegments={setAssignSegments}
+              setRemoveSegments={setRemoveSegments}
+              assignSegments={assignSegments}
+              removeSegments={removeSegments}
               isCfaOrdersToManualOrderFlow={isCfaOrdersToManualOrderFlow}
               isLedgerFlow={isLedgerFlow}
               isCfaReturnsToManualOrUploadReturnFlow={
@@ -1407,6 +1514,7 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     cursor: 'pointer',
     alignItems: 'center',
+    gap: 4,
     flexDirection: 'row',
   },
   listText: {
