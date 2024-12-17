@@ -116,7 +116,7 @@ export const useCustomersList = (props: CustomersListProps) => {
       messages = [
         ...messages,
         {
-          id: CampaignMessageEnum.MESSAGE_DELIVERED,
+          id: CampaignMessageEnum.MESSAGE_SENT,
           text: 'Success',
           imgUrl: SHARED_SVGS.RightBlue,
         },
@@ -137,12 +137,12 @@ export const useCustomersList = (props: CustomersListProps) => {
             imgUrl: SHARED_SVGS.ViewIcon,
           },
           {
-            id: CampaignMessageEnum.engaged,
+            id: CampaignMessageEnum.ENGAGED,
             text: 'Engaged',
             imgUrl: SHARED_SVGS.Click,
           },
           {
-            id: CampaignMessageEnum.ordered,
+            id: CampaignMessageEnum.ORDERED,
             text: 'Ordered',
             imgUrl: SHARED_SVGS.OrderIcon_,
           },
@@ -329,8 +329,8 @@ export const useCustomersList = (props: CustomersListProps) => {
           </div>
         ),
       impressions: item?.metric?.MESSAGE_SEEN ? renderTickIcon() : '-',
-      engaged: item?.metric?.engaged ? renderTickIcon() : '-',
-      ordered: item?.metric?.ordered ? renderTickIcon() : '-',
+      engaged: item?.metric?.ENGAGED ? renderTickIcon() : '-',
+      ordered: item?.metric?.ORDERED? renderTickIcon() : '-',
       roi: '-',
       actions: (
         <div
@@ -339,7 +339,7 @@ export const useCustomersList = (props: CustomersListProps) => {
             setWarningModal({
               open: true,
               heading: `Delete Customer`,
-              description: `${item?.firmName} customer will be removed from the campaign`,
+              description: `${item?.firmName} will be removed from the campaign`,
               onClick: () => {
                 removeCustomer([item?.inviteId]);
               },

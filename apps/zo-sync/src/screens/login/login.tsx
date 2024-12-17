@@ -29,6 +29,7 @@ export const Login: React.FC = () => {
   const [verifyOtp, verifyOtpResponse] = useVerifyOTPMutation();
   const [resendotp, resendOtpResponse] = useResendOTPMutation();
   const [fetchWorkspaces, workspacesResponse] = useLazyGetWorkspaceQuery();
+  const [userPref, setUserPref] = useState({});
 
   const onSubmit = () => {
     isMobile
@@ -88,6 +89,13 @@ export const Login: React.FC = () => {
   useEffect(() => {
     if (verifyOtpResponse?.isSuccess && verifyOtpResponse?.data?.token) {
       fetchWorkspaces();
+      // @ts-ignore
+      window.electron
+        .setPreferences({
+          ...userPref,
+          userData: { ...verifyOtpResponse?.data },
+        })
+        .then((res) => console.log(res));
     }
   }, [verifyOtpResponse]);
 
@@ -159,6 +167,17 @@ export const Login: React.FC = () => {
     isMobile,
     inputValue,
   ]);
+
+  useEffect(() => {
+    // @ts-ignore
+    const pref = window.electron.getPreferences()?.then((res) => {
+      console.log(res);
+      return res;
+    });
+
+    console.log('pref: ', pref);
+    setUserPref(pref);
+  }, []);
 
   return (
     <div className="loginpage_sec">

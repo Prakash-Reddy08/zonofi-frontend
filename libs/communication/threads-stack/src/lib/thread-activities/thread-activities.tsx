@@ -11,7 +11,7 @@ import {
   updateChatActionDrawer,
   getCurrentChannel,
 } from '@zonofi/seller-rtk-store';
-import { ThreadsTab } from '../threads-list-left-container/threads-tab';
+import { ThreadsTab } from '../threads-list/threads-tab';
 import './styles.scss';
 import { ChatActionType } from '@zonofi/common';
 import { useGetIssueThreadsByCustomer } from '@zonofi/chats-common';

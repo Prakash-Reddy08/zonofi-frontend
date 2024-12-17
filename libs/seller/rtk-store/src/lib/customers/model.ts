@@ -837,14 +837,20 @@ export interface CustomerDetailsData {
 }
 
 export interface CreateCustomerRequest {
-  senderWorkspaceId: string;
+  senderWorkspaceId?: string;
   phone: string;
   phone2?: string;
   companyCode?: string;
+
   isActive?: string;
   customerDetails: CreateCustomerDetails;
   cfa?: CreateCustomerCfa[];
   location?: number[];
+}
+
+export interface CreateCusomerBlukRequest {
+  sellerWorkspaceId?: string;
+  customers: [CreateCustomerRequest];
 }
 
 export interface CreateCustomerDetails {
@@ -859,7 +865,6 @@ export interface CreateCustomerDetails {
   grossCreditLimit?: number;
   creditLimitPeriod?: number;
   shippingAddress?: CreateCustomerShippingAddress;
-  distributorCode: string;
   name: string;
   companyName: string;
   physicalAddress: CreateCustomerPhysicalAddress;
@@ -867,6 +872,7 @@ export interface CreateCustomerDetails {
   stateCode: string;
   countryCode: string;
   cityName: string;
+  customerCode: string;
   id?: string;
 }
 
