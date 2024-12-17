@@ -89,13 +89,14 @@ export const useAssignSegmentsAndRoutes = ({
     const channelIds = [...selectedCustomerSegments, ...selectedRouteSegments];
     try {
       setIsAssigningCustomers(true);
+      const selectedCustomerIds = selectedCustomers.map((c) => c.id);
       await Promise.all(
         channelIds.map((id) => {
           addChannelMembers({
             channelId: id,
             workspaceId,
             inviteId,
-            customerIds: selectedCustomers.map((c) => c.id),
+            customerIds: selectedCustomerIds,
             sellerWorkspaceId: workspaceId,
             members: [],
             userId,
