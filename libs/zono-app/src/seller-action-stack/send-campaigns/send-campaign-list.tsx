@@ -29,26 +29,28 @@ import { CampaignListEmptyComponent } from './campaign-list-empty-component';
 interface SendCampaignListProps {
   onCreateCampaign?: () => void;
   onCampaignItemPress: (item: CampaignItem) => void;
-  showMetrics?: boolean;
+  showRowMetrics?: boolean;
   showCreateCampaign?: boolean;
-  showCustomers?: boolean;
+  showTargetCount?: boolean;
   dateRange?: DateRangeInString;
   setDatesChanged?: (val: boolean) => void;
   datesChanged?: boolean;
   customerId?: string;
+  showFullMetrics?: boolean;
 }
 
 export const SendCampaignList: React.FC<SendCampaignListProps> = (props) => {
   const {
     onCreateCampaign = () => {},
     onCampaignItemPress = () => {},
-    showMetrics = false,
+    showRowMetrics = false,
     showCreateCampaign = false,
-    showCustomers = true,
+    showTargetCount = true,
     dateRange,
     datesChanged,
     setDatesChanged,
     customerId = '',
+    showFullMetrics = false,
   } = props;
 
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount) ?? {};
@@ -170,8 +172,9 @@ export const SendCampaignList: React.FC<SendCampaignListProps> = (props) => {
             item={item}
             index={index}
             onCampaignItemPress={onCampaignItemPress}
-            showMetrics={showMetrics}
-            showCustomers={showCustomers}
+            showRowMetrics={showRowMetrics}
+            showTargetCount={showTargetCount}
+            showFullMetrics={showFullMetrics}
           />
         )}
         keyExtractor={(_, index) => `${index}`}
