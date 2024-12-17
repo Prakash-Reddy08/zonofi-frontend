@@ -91,6 +91,7 @@ interface CustomerListProps {
   setRemoveSegments?: React.Dispatch<React.SetStateAction<boolean>>;
   assignSegments?: boolean;
   removeSegments?: boolean;
+  getCustomerList?: any;
 }
 
 export const CustomersData: React.FC<CustomerListProps> = ({
@@ -116,6 +117,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
   setRemoveSegments,
   assignSegments,
   removeSegments,
+  getCustomerList,
 }) => {
   const [inviteViaEmail, inviteResponse] = useInviteViaEmailMutation();
   const [bulkinviteViaEmail, bulkinviteViaEmailResponse] =
@@ -1077,6 +1079,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
           onClose={() => setSegmentDrawerType(null)}
           type={segmentDrawerType}
           selectedCustomers={selectedRows}
+          getCustomerList={getCustomerList}
         />
       )}
     </>

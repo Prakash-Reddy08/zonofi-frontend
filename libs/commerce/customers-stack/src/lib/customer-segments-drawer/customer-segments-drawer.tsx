@@ -11,12 +11,14 @@ export interface ICustomerSegmentDrawerProps {
   onClose: () => void;
   type: 'assign' | 'remove';
   selectedCustomers: CustomerData[];
+  getCustomerList?: any;
 }
 export const CustomerSegmentDrawer: React.FC<ICustomerSegmentDrawerProps> = ({
   isOpen,
   onClose,
   type,
   selectedCustomers,
+  getCustomerList,
 }) => {
   return (
     <DrawerWrapper open={isOpen} onClose={onClose} width={'40%'}>
@@ -25,9 +27,15 @@ export const CustomerSegmentDrawer: React.FC<ICustomerSegmentDrawerProps> = ({
         <Icon type="antdesign" name="close" size={16} onPress={onClose} />
       </div>
       {type === 'assign' ? (
-        <AssignSegmentsAndRoutes selectedCustomers={selectedCustomers} />
+        <AssignSegmentsAndRoutes
+          selectedCustomers={selectedCustomers}
+          getCustomersList={getCustomerList}
+        />
       ) : (
-        <RemoveSegmentsAndRoutes selectedCustomers={selectedCustomers} />
+        <RemoveSegmentsAndRoutes
+          selectedCustomers={selectedCustomers}
+          getCustomerList={getCustomerList}
+        />
       )}
     </DrawerWrapper>
   );
