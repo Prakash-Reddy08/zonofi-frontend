@@ -1,9 +1,9 @@
 import React from 'react';
-import './segments-and-routs.scss';
+import './segments-and-routes.scss';
 import { NewSwitchTabs } from '@zonofi/shared';
 import { SegmentActionsFooter } from '../../../customers-data/components/segment-actions-footer';
 
-interface SegmentsAndRoutsProps {
+interface SegmentsAndRoutesProps {
   setSelectedTab: React.Dispatch<React.SetStateAction<number>>;
   selectedTab: number;
   tabs: { tabName: string }[];
@@ -14,7 +14,7 @@ interface SegmentsAndRoutsProps {
   isLoading: boolean;
 }
 
-export const SegmentsAndRoutes: React.FC<SegmentsAndRoutsProps> = ({
+export const SegmentsAndRoutes: React.FC<SegmentsAndRoutesProps> = ({
   tabs,
   selectedTab,
   setSelectedTab,

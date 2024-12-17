@@ -1,8 +1,8 @@
 import React from 'react';
 import './customer-segments-drawer.scss';
-import { AssignSegmentsAndRouts } from './views/assign-segments-and-routs';
+import { AssignSegmentsAndRoutes } from './views/assign-segments-and-routes';
 import { DrawerWrapper } from '@zonofi/commerce-common';
-import { RemoveSegmentsAndRouts } from './views/remove-segments-and-routs';
+import { RemoveSegmentsAndRoutes } from './views/remove-segments-and-routes';
 import Icon from 'react-native-easy-icon';
 import { CustomerData } from '@zonofi/seller-rtk-store';
 
@@ -25,9 +25,9 @@ export const CustomerSegmentDrawer: React.FC<ICustomerSegmentDrawerProps> = ({
         <Icon type="antdesign" name="close" size={16} onPress={onClose} />
       </div>
       {type === 'assign' ? (
-        <AssignSegmentsAndRouts selectedCustomers={selectedCustomers} />
+        <AssignSegmentsAndRoutes selectedCustomers={selectedCustomers} />
       ) : (
-        <RemoveSegmentsAndRouts selectedCustomers={selectedCustomers} />
+        <RemoveSegmentsAndRoutes selectedCustomers={selectedCustomers} />
       )}
     </DrawerWrapper>
   );

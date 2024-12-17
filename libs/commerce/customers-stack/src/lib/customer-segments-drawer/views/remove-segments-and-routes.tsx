@@ -1,16 +1,16 @@
 import React from 'react';
 import { CustomerData } from '@zonofi/seller-rtk-store';
-import { useRemoveSegmentsAndRouts } from '../hooks/useRemoveSegmentsAndRouts';
-import { SegmentsAndRoutes } from '../components/segments-and-routes/segments-and-routs';
+import { useRemoveSegmentsAndRoutes } from '../hooks/useRemoveSegmentsAndRoutes';
+import { SegmentsAndRoutes } from '../components/segments-and-routes/segments-and-routes';
 import { SearchSegment } from '../components/search-segments/search-segments';
 import { Channel } from '../components/channel/channel';
 
-interface RemoveSegmentsAndRoutsProps {
+interface RemoveSegmentsAndRoutesProps {
   selectedCustomers: CustomerData[];
 }
-export const RemoveSegmentsAndRouts: React.FC<RemoveSegmentsAndRoutsProps> = ({
-  selectedCustomers,
-}) => {
+export const RemoveSegmentsAndRoutes: React.FC<
+  RemoveSegmentsAndRoutesProps
+> = ({ selectedCustomers }) => {
   const {
     clearAllSelected,
     selectedTab,
@@ -25,7 +25,7 @@ export const RemoveSegmentsAndRouts: React.FC<RemoveSegmentsAndRoutsProps> = ({
     toggleSelectedSegments,
     removeCustomersFromChannel,
     isRemovingCustomers,
-  } = useRemoveSegmentsAndRouts({ selectedCustomers });
+  } = useRemoveSegmentsAndRoutes({ selectedCustomers });
   return (
     <SegmentsAndRoutes
       tabs={tabs}
@@ -55,7 +55,7 @@ export const RemoveSegmentsAndRouts: React.FC<RemoveSegmentsAndRoutsProps> = ({
           <Channel
             onClick={() =>
               toggleSelectedSegments(
-                selectedTab === 0 ? 'routs' : 'segments',
+                selectedTab === 0 ? 'routes' : 'segments',
                 item.channelId,
                 !isChecked
               )

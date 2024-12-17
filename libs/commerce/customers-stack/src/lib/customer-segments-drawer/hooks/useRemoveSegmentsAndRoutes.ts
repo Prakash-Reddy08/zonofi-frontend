@@ -6,13 +6,13 @@ import {
   useRemoveChannelMemberMutation,
 } from '@zonofi/seller-rtk-store';
 import React, { useCallback, useEffect, useState } from 'react';
-const tabs = [{ tabName: 'Routs' }, { tabName: 'Customer Segments' }];
-interface UseRemoveSegmentsAndRoutsProps {
+const tabs = [{ tabName: 'Routes' }, { tabName: 'Customer Segments' }];
+interface UseRemoveSegmentsAndRoutesProps {
   selectedCustomers: CustomerData[];
 }
-export const useRemoveSegmentsAndRouts = ({
+export const useRemoveSegmentsAndRoutes = ({
   selectedCustomers,
-}: UseRemoveSegmentsAndRoutsProps) => {
+}: UseRemoveSegmentsAndRoutesProps) => {
   const user = useAppSelector(getUserData);
   const userId = user.id;
   const inviteId = user.inviteId;
@@ -81,12 +81,12 @@ export const useRemoveSegmentsAndRouts = ({
     }
   };
   const toggleSelectedSegments = (
-    type: 'routs' | 'segments',
+    type: 'routes' | 'segments',
     id: string,
     select: boolean
   ) => {
     const setter =
-      type === 'routs'
+      type === 'routes'
         ? setSelectedRouteChannels
         : setSelectedCustomerSegmentChannels;
     if (select) {

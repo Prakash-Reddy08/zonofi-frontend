@@ -1,20 +1,20 @@
 import React from 'react';
 
 import { CustomerData } from '@zonofi/seller-rtk-store';
-import { useAssignSegmentsAndRouts } from '../hooks/useAssignSegmentsAndRouts';
-import { SegmentsAndRoutes } from '../components/segments-and-routes/segments-and-routs';
+import { useAssignSegmentsAndRoutes } from '../hooks/useAssignSegmentsAndRoutes';
+import { SegmentsAndRoutes } from '../components/segments-and-routes/segments-and-routes';
 import { SearchOrAddSegment } from '../components/search-or-add-segment/search-or-add-segment';
 import { SegmentGroup } from '../components/segment-group/segment-group';
 
-interface AssignSegmentsAndRoutsProps {
+interface AssignSegmentsAndRoutesProps {
   selectedCustomers: CustomerData[];
 }
-export const AssignSegmentsAndRouts: React.FC<AssignSegmentsAndRoutsProps> = ({
-  selectedCustomers,
-}) => {
+export const AssignSegmentsAndRoutes: React.FC<
+  AssignSegmentsAndRoutesProps
+> = ({ selectedCustomers }) => {
   const {
     clearAllSelected,
-    routs,
+    routes,
     customerSegments,
     selectedTab,
     setSelectedTab,
@@ -28,7 +28,7 @@ export const AssignSegmentsAndRouts: React.FC<AssignSegmentsAndRoutsProps> = ({
     isAssigningCustomers,
     createNewChannel,
     createChannelResponse,
-  } = useAssignSegmentsAndRouts({ selectedCustomers });
+  } = useAssignSegmentsAndRoutes({ selectedCustomers });
   return (
     <SegmentsAndRoutes
       tabs={tabs}
@@ -48,13 +48,13 @@ export const AssignSegmentsAndRouts: React.FC<AssignSegmentsAndRoutsProps> = ({
         searchText={searchText}
         selectedTab={selectedTab}
       />
-      {selectedTab === 0 && routs ? (
+      {selectedTab === 0 && routes ? (
         <SegmentGroup
-          folders={routs.subFolders}
-          channels={routs.channels}
+          folders={routes.subFolders}
+          channels={routes.channels}
           selectedChannelIds={selectedRouteSegments}
           toggleChecked={(id, select) =>
-            toggleSelectedSegments('routs', id, select)
+            toggleSelectedSegments('routes', id, select)
           }
         />
       ) : selectedTab === 1 && customerSegments ? (

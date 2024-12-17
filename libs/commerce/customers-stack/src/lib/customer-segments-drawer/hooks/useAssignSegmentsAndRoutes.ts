@@ -10,19 +10,19 @@ import {
   useLazyGetChannelsQuery,
 } from '@zonofi/seller-rtk-store';
 
-const tabs = [{ tabName: 'Routs' }, { tabName: 'Customer Segments' }];
-interface UseAssignSegmentsAndRouts {
+const tabs = [{ tabName: 'Routes' }, { tabName: 'Customer Segments' }];
+interface UseAssignSegmentsAndRoutes {
   selectedCustomers: CustomerData[];
 }
-export const useAssignSegmentsAndRouts = ({
+export const useAssignSegmentsAndRoutes = ({
   selectedCustomers,
-}: UseAssignSegmentsAndRouts) => {
+}: UseAssignSegmentsAndRoutes) => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const user = useAppSelector(getUserData);
   const userId = user?.id;
   const inviteId = user?.inviteId;
   const [selectedTab, setSelectedTab] = useState<number>(0);
-  const [routs, setRouts] = useState<Folder>();
+  const [routes, setRoutes] = useState<Folder>();
   const [customerSegments, setCustomerSegments] = useState<Folder>();
   const [searchText, setSearchText] = useState('');
   const [selectedRouteSegments, setSelectedRouteSegments] = useState<string[]>(
@@ -42,7 +42,7 @@ export const useAssignSegmentsAndRouts = ({
   };
 
   const createNewChannel = (value: string) => {
-    const folderId = selectedTab === 0 ? routs?.id : customerSegments?.id;
+    const folderId = selectedTab === 0 ? routes?.id : customerSegments?.id;
     if (!folderId) return;
     createChannel({
       workspaceId,
@@ -109,12 +109,14 @@ export const useAssignSegmentsAndRouts = ({
     }
   };
   const toggleSelectedSegments = (
-    type: 'routs' | 'segments',
+    type: 'routes' | 'segments',
     id: string,
     select: boolean
   ) => {
     const setter =
-      type === 'routs' ? setSelectedRouteSegments : setSelectedCustomerSegments;
+      type === 'routes'
+        ? setSelectedRouteSegments
+        : setSelectedCustomerSegments;
     if (select) {
       setter((prev) => [...prev, id]);
     } else {
@@ -138,7 +140,7 @@ export const useAssignSegmentsAndRouts = ({
         (f) => f.name === 'customer_segment'
       );
       if (routesFolder) {
-        setRouts(routesFolder);
+        setRoutes(routesFolder);
       }
       if (customerSegmentFolder) {
         setCustomerSegments(customerSegmentFolder);
@@ -156,15 +158,15 @@ export const useAssignSegmentsAndRouts = ({
           (f) => f.name === 'customer_segment'
         );
         if (routesFolder) {
-          setRouts(routesFolder);
+          setRoutes(routesFolder);
         }
         if (customerSegmentFolder) {
           setCustomerSegments(customerSegmentFolder);
         }
       } else {
-        if (routs) {
-          const filteredRouts = filterFolderByName(routs, searchText);
-          setRouts(filteredRouts);
+        if (routes) {
+          const filteredRoutes = filterFolderByName(routes, searchText);
+          setRoutes(filteredRoutes);
         }
         if (customerSegments) {
           const filteredSegments = filterFolderByName(
@@ -190,7 +192,7 @@ export const useAssignSegmentsAndRouts = ({
   console.log(customerSegments);
   return {
     clearAllSelected,
-    routs,
+    routes,
     customerSegments,
     selectedTab,
     setSelectedTab,
