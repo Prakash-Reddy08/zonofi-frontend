@@ -3,15 +3,14 @@ import { useAssignSegmentsAndRouts } from '../../hooks/useAssignSegmentsAndRouts
 import SegmentsAndRouts from '../components/segments-and-routs';
 import { SegmentGroup } from '../components/segment-group';
 import { SearchOrAddSegment } from '../components/search-or-add-segment';
+import { CustomerData } from '@zonofi/seller-rtk-store';
 
-export const AssignSegmentsAndRouts = () => {
-  const [selectedRouteSegments, setSelectedRouteSegments] = useState<string[]>(
-    []
-  );
-  const [selectedCustomerSegments, setSelectedCustomerSegments] = useState<
-    string[]
-  >([]);
-
+interface AssignSegmentsAndRoutsProps {
+  selectedCustomers: CustomerData[];
+}
+export const AssignSegmentsAndRouts: React.FC<AssignSegmentsAndRoutsProps> = ({
+  selectedCustomers,
+}) => {
   const {
     clearAllSelected,
     routs,
@@ -21,12 +20,12 @@ export const AssignSegmentsAndRouts = () => {
     tabs,
     onSearch,
     searchText,
-  } = useAssignSegmentsAndRouts({
     selectedRouteSegments,
-    setSelectedRouteSegments,
     selectedCustomerSegments,
-    setSelectedCustomerSegments,
-  });
+    toggleSelectedSegments,
+    addCustomersToChannels,
+    isAssigningCustomers,
+  } = useAssignSegmentsAndRouts({ selectedCustomers });
   return (
     <SegmentsAndRouts
       tabs={tabs}
@@ -35,6 +34,9 @@ export const AssignSegmentsAndRouts = () => {
       }
       selectedTab={selectedTab}
       setSelectedTab={setSelectedTab}
+      onClearSelection={clearAllSelected}
+      isLoading={isAssigningCustomers}
+      primaryBtnAction={addCustomersToChannels}
     >
       <SearchOrAddSegment
         onSearch={onSearch}
@@ -43,7 +45,25 @@ export const AssignSegmentsAndRouts = () => {
         searchText={searchText}
         selectedTab={selectedTab}
       />
-      <SegmentGroup folders={selectedTab === 0 ? routs : customerSegments} />
+      {selectedTab === 0 && routs ? (
+        <SegmentGroup
+          folders={routs.subFolders}
+          channels={routs.channels}
+          selectedChannelIds={selectedRouteSegments}
+          toggleChecked={(id, select) =>
+            toggleSelectedSegments('routs', id, select)
+          }
+        />
+      ) : selectedTab === 1 && customerSegments ? (
+        <SegmentGroup
+          folders={customerSegments.subFolders}
+          channels={customerSegments.channels}
+          selectedChannelIds={selectedCustomerSegments}
+          toggleChecked={(id, select) =>
+            toggleSelectedSegments('segments', id, select)
+          }
+        />
+      ) : null}
     </SegmentsAndRouts>
   );
 };

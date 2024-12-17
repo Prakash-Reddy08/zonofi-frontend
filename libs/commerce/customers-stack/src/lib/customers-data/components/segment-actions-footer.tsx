@@ -2,6 +2,7 @@ import React from 'react';
 import './segment-actions-footer.scss';
 import Icon from 'react-native-easy-icon';
 import { IconType } from 'react-native-easy-icon/src/Icon';
+import { LoadingSpinner } from '@zonofi/shared';
 
 interface SegmentActionsFooterProps {
   selectedCountText: string;
@@ -49,17 +50,17 @@ export const SegmentActionsFooter: React.FC<SegmentActionsFooterProps> = ({
         )}
         <button
           className={`select-segments-btn btn ${
-            selectedSegments === 0 && 'btn-disable'
+            (selectedSegments === 0 || isLoading) && 'btn-disable'
           }`}
           onClick={primaryBtnAction}
-          disabled={selectedSegments === 0}
+          disabled={selectedSegments === 0 || isLoading}
         >
           {primaryBtnText}
           <Icon
             name={primaryBtnIcon}
             type={primaryBtnIconType}
             size={iconSize}
-            color={selectedSegments === 0 ? '#454545' : '#ffffff'}
+            color={selectedSegments === 0 || isLoading ? '#454545' : '#ffffff'}
           />
         </button>
       </div>

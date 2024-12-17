@@ -9,6 +9,9 @@ interface SegmentsAndRoutsProps {
   tabs: { tabName: string }[];
   children: React.ReactNode;
   selectedSegments: number;
+  onClearSelection: () => void;
+  primaryBtnAction: () => void;
+  isLoading: boolean;
 }
 
 const SegmentsAndRouts: React.FC<SegmentsAndRoutsProps> = ({
@@ -17,6 +20,9 @@ const SegmentsAndRouts: React.FC<SegmentsAndRoutsProps> = ({
   setSelectedTab,
   children,
   selectedSegments,
+  onClearSelection,
+  primaryBtnAction,
+  isLoading,
 }) => {
   return (
     <div className="drawer">
@@ -34,15 +40,16 @@ const SegmentsAndRouts: React.FC<SegmentsAndRoutsProps> = ({
       <div className="drawer-body">{children}</div>
       <div className="drawer-footer">
         <SegmentActionsFooter
-          onClearSelection={() => {}}
-          primaryBtnAction={() => {}}
-          selectedCountText={`${0} Customers Selected`}
+          onClearSelection={onClearSelection}
+          primaryBtnAction={primaryBtnAction}
+          selectedCountText={`${selectedSegments} Segments Selected`}
           primaryBtnIcon="save"
           primaryBtnText="Save"
           primaryBtnIconType="fontisto"
           iconSize={15}
           hideCloseButton={true}
           selectedSegments={selectedSegments}
+          isLoading={isLoading}
         />
       </div>
     </div>

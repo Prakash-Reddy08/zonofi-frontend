@@ -21,9 +21,7 @@ export const SegmentItem: React.FC<SegmentItemProps> = ({
       <span className={`caret ${isExpanded ? 'open' : ''}`}>
         <Icon type="antdesign" name="caretright" size={12} color="#000" />
       </span>
-      <span className="segment-label">
-        {text} <span className="badge">{badge}</span>
-      </span>
+      <span className="segment-label">{text}</span>
     </div>
   );
 };

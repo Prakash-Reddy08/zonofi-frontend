@@ -2,7 +2,19 @@ import { SVGS } from '@zonofi/commerce-design-system';
 import { Avatar, CustomSvg } from '@zonofi/shared';
 import React from 'react';
 import './channel.scss';
-export const Channel = ({ id, name, isSelected, onClick }) => {
+
+interface ChannelProps {
+  id: string;
+  name: string;
+  isSelected: boolean;
+  onClick: () => void;
+}
+export const Channel: React.FC<ChannelProps> = ({
+  id,
+  name,
+  isSelected,
+  onClick,
+}) => {
   return (
     <div className="channel primary-font-regular" onClick={onClick}>
       <CustomSvg

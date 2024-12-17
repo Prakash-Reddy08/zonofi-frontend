@@ -18,7 +18,9 @@ export const SearchOrAddSegment: React.FC<SearchOrAddSegmentProps> = ({
   searchText,
   selectedTab,
 }) => {
-  const [selectedAction, setSelectedAction] = useState<'search' | 'add'>('add');
+  const [selectedAction, setSelectedAction] = useState<'search' | 'add'>(
+    'search'
+  );
 
   return (
     <div className="segment-actions">

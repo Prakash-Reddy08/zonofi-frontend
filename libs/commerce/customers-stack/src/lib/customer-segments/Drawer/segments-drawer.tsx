@@ -4,16 +4,19 @@ import { AssignSegmentsAndRouts } from './views/assign-segments-and-routs';
 import { DrawerWrapper } from '@zonofi/commerce-common';
 import { RemoveSegmentsAndRouts } from './views/remove-segments-and-routs';
 import Icon from 'react-native-easy-icon';
+import { CustomerData } from '@zonofi/seller-rtk-store';
 
 export interface ISegmentDrawerProps {
   isOpen: boolean;
   onClose: () => void;
   type: 'assign' | 'remove';
+  selectedCustomers: CustomerData[];
 }
 export const SegmentDrawer: React.FC<ISegmentDrawerProps> = ({
   isOpen,
   onClose,
   type,
+  selectedCustomers,
 }) => {
   return (
     <DrawerWrapper open={isOpen} onClose={onClose} width={'40%'}>
@@ -22,9 +25,9 @@ export const SegmentDrawer: React.FC<ISegmentDrawerProps> = ({
         <Icon type="antdesign" name="close" size={16} onPress={onClose} />
       </div>
       {type === 'assign' ? (
-        <AssignSegmentsAndRouts />
+        <AssignSegmentsAndRouts selectedCustomers={selectedCustomers} />
       ) : (
-        <RemoveSegmentsAndRouts />
+        <RemoveSegmentsAndRouts selectedCustomers={selectedCustomers} />
       )}
     </DrawerWrapper>
   );
