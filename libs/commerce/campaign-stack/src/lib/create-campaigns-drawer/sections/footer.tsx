@@ -79,6 +79,8 @@ export const CampaignFooter: React.FC<CampaignFooterProps> = ({
             fontStyle="semibold"
           />
         );
+      case 'Preview':
+        return <div />;
     }
   };
   return (
@@ -93,9 +95,11 @@ export const CampaignFooter: React.FC<CampaignFooterProps> = ({
                   ? 'Select Products'
                   : currentStep === 'Products'
                   ? 'Select Customers'
+                  : currentStep === 'Customers'
+                  ? 'Preview'
                   : 'Publish Now',
               onClick: () => {
-                if (currentStep === 'Customers') {
+                if (currentStep === 'Preview') {
                   onChange('publishNow', true);
                   onClickPublish(true);
                 } else {
@@ -106,7 +110,7 @@ export const CampaignFooter: React.FC<CampaignFooterProps> = ({
               backgroundColor: !getPrimaryButtonStatus() ? '#7EC8F1' : '',
             }}
             secondary={
-              currentStep === 'Customers'
+              currentStep === 'Preview'
                 ? {
                     text: 'Publish Later',
                     onClick: () => {

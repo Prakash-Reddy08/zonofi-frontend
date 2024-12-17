@@ -20,8 +20,9 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import _ from 'lodash';
 import { Strings, getDocumentAsync, getFileSize } from '@zonofi/shared';
 import { checkIsValidFile } from '@zonofi/common';
+import { Template } from '../views/templates';
 
-const steps = ['Details', 'Products', 'Customers'];
+const steps = ['Details', 'Products', 'Customers', 'Preview'];
 interface CreareCampaignProps {
   actionType: CampaignActionType;
   onClose: () => void;
@@ -51,6 +52,14 @@ const campaignInitialState: CampaignDataProps = {
   uploadFile: undefined,
   fileError: false,
   publishNow: false,
+  whatsAddEnabled: false,
+  messages: [],
+  AddId: '',
+  postId: '',
+  startDate: '',
+  endDate: '',
+  startTime: '',
+  endTime: '',
 };
 
 export const useCreateCampaign = (props: CreareCampaignProps) => {
@@ -87,6 +96,7 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
   const [fetchCampaignProduct, campaignProductsResponse] =
     useGetCampaignProductsMutation();
   const navigate = useNavigate();
+  const [selectedTemplate, setSelectedTemplate] = useState<Template>();
 
   const getCustomerList = () => {
     fetchCampaignCustomer({
@@ -215,6 +225,32 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
   }, [getCampaignDetailsResponse]);
 
   useEffect(() => {
+    if (selectedTemplate) {
+      const messages = selectedTemplate?.messages;
+      while (messages.length < 4) {
+        const index = messages.length;
+        messages.push({ id: '', value: '' , msgId: `message${index + 1}` });
+      }
+      if (
+        selectedTemplate?.imageUri &&
+        selectedTemplate?.imageUri?.length > 0
+      ) {
+        setFileUploaded(true);
+      }
+      setCampaignData({
+        ...campaignData,
+        campaignName: selectedTemplate?.campaignName ?? '',
+        campaignDescription: selectedTemplate?.campaignDescription ?? '',
+        productView: selectedTemplate?.productView ?? '',
+        imageUri: selectedTemplate?.imageUri,
+        template: selectedTemplate?.template,
+        messages: messages,
+        templateDescription: selectedTemplate?.templateDescription
+      });
+    }
+  }, [selectedTemplate]);
+
+  useEffect(() => {
     if (
       campaignCustomersResponse?.data?.data?.customers &&
       campaignCustomersResponse?.isSuccess
@@ -250,7 +286,10 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
       formData.append('name', campaignData?.campaignName);
       formData.append('description', campaignData?.campaignDescription);
       formData.append('type', campaignData?.campaignType);
-      formData.append('imagePreview', campaignData?.productView);
+      formData.append('startDate', campaignData?.startDate || '');
+      formData.append('endDate', campaignData?.endDate || '');
+       //@ts-ignore
+      formData.append('template', JSON.stringify(campaignData?.template));
     }
 
     //@ts-ignore
@@ -288,6 +327,14 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
         uploadedFileDetails?.name?.slice(0, 25) ?? 'image.png'
       );
       formData.append('files', file);
+    }
+
+
+
+
+    if (campaignData?.whatsAddEnabled) {
+      formData.append('adId', campaignData?.AddId || '');
+      formData.append('postId', campaignData?.postId || '');
     }
 
     await createCampaign({
@@ -414,5 +461,7 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
     openFileSelector,
     cancelUpload,
     base64Uri,
+    setSelectedTemplate,
+    selectedTemplate,
   };
 };

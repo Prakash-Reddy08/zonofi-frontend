@@ -309,12 +309,24 @@ export interface GetWhatsappTemplateRequest {
   sellerWorkspaceId: string;
   name: string;
 }
+interface Card {
+  components: {
+    type: string;
+    text: string;
+    example?: {
+      body_text: string[][];
+      header_handle: string[];
+    };
+  }[];
+}
 
 interface Component {
   type: string;
   text: string;
+  cards: Card[];
   example?: {
     body_text: string[][];
+    header_handle: string[];
   };
 }
 
