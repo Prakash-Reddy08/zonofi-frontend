@@ -81,6 +81,10 @@ export enum ListInputItemOptions {
   promotionsbyType = 'By Type',
 }
 
+export enum TreeInputItemOptions {
+  threadRoutes = 'Routes',
+}
+
 export enum StringInputItemOptions {
   paymentId = 'paymentId',
   skuCode = 'SKU Code',
@@ -115,11 +119,17 @@ export interface FilterInputs {
   stringInputItem?: StringInputItem;
   calendarInputItem?: CalendarInputItem;
   sortField: SortField;
+  treeInputItem?: TreeInputItem;
 }
 
 export type ListInputItem = {
   [key in ListInputItemOptions]: InputItem[];
 };
+
+export type TreeInputItem = {
+  [key in TreeInputItemOptions]: TreeInput[];
+};
+
 export type SearchListInputItem = {
   [key in ListInputItemOptions]: {
     listInputItem: InputItem[];
@@ -150,6 +160,14 @@ export interface InputItem {
   parentId?: string | number;
   eitherOr?: boolean;
 }
+
+export interface TreeInput {
+  Routes: TreeInput[];
+  id: string;
+  selected: boolean;
+  value: string;
+}
+
 export interface ArithmeticOperator {
   operator: Operator;
   value: number;

@@ -32,6 +32,7 @@ import {
   getCommonThreadFilterItems,
   handleCustomerStatusFilters,
   handleIssueStatusFilters,
+  handleRoutesToFilterData,
 } from './helper';
 
 export const threadApi = Api.injectEndpoints({
@@ -221,6 +222,7 @@ export const threadApi = Api.injectEndpoints({
                 dispatch,
                 data?.status as CustomerThreadStatusFilter
               );
+              handleRoutesToFilterData(dispatch);
             } else if (
               request?.body?.channelType === ChannelTypeEnum.ISSUETHREAD
             ) {

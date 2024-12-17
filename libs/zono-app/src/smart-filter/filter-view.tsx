@@ -1,6 +1,7 @@
 import {
   ListInputItemOptions,
   StringInputItemOptions,
+  TreeInputItemOptions,
   getFilters,
   store,
 } from '@zonofi/seller-rtk-store';
@@ -22,6 +23,7 @@ interface FilterViewProps {
   sortFilters: SortFilter[];
   onSearch?: (searchKey: string) => void;
   currentPageIndex?: number;
+  treeInputItemOptions?: TreeInputItemOptions[];
 }
 
 export const FilterView = forwardRef(
@@ -35,10 +37,13 @@ export const FilterView = forwardRef(
       stringInputItemOptions = [],
       onSearch,
       currentPageIndex,
+      treeInputItemOptions,
     } = props;
-
     const filteredListInputOptions = listInputItemOptions?.filter(
       (val) => !isUndefined(filterInputs.listInputItem?.[val])
+    );
+    const filteredTreeInputOptions = treeInputItemOptions?.filter(
+      (val) => !isUndefined(filterInputs.treeInputItem?.[val])
     );
 
     const pages = useMemo(() => {
@@ -82,6 +87,7 @@ export const FilterView = forwardRef(
       sortFilters,
       filteredListInputOptions,
       searchListInputItemOptions,
+      filteredTreeInputOptions
     ]);
     const currentPage = useMemo(
       () => pages?.find((_, index) => index === currentPageIndex),
