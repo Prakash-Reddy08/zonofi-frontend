@@ -315,8 +315,16 @@ import Impression from './impression.svg';
 import SmallTick from './small-tick.svg';
 import ZoapsCoin from './zops-coin.svg';
 import Promotion from './promotion.svg';
+import BlueTick from './campaign/blue-tick.svg';
+import ImpressionBlue from './campaign/impression.svg';
+import EngagedPurple from './campaign/engaged.svg';
+import OrderedGreen from './campaign/ordered-green.svg';
 
 export const SVGS = {
+  BlueTick: BlueTick,
+  ImpressionBlue: ImpressionBlue,
+  EngagedPurple: EngagedPurple,
+  OrderedGreen: OrderedGreen,
   Promotion: Promotion,
   SelectedNeon: SelectedNeon,
   VerifiedGreen: VerifiedGreen,

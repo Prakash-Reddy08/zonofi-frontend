@@ -1,13 +1,15 @@
 import React from 'react';
 import { View, ViewStyle } from 'react-native';
-import { SVGS } from '../../../assets';
-import { Text } from '../../../common';
-import { DocumentView } from '../../upload-invoice';
-import { colors, globalStyles } from '../../../styles';
+import { SVGS } from '../../assets';
+import { Text } from '../../common';
+import { colors, globalStyles } from '../../styles';
 import LinearGradient from 'react-native-linear-gradient';
-import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../../constants';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
-import { ExpandedCampaignDescription } from '../expanded-campaign-description';
+import {
+  DocumentView,
+  ExpandedCampaignDescription,
+} from '../../seller-action-stack';
 
 interface CampaignInfoCardProps {
   isLoading: boolean;

@@ -223,7 +223,6 @@ export const Ledger: React.FC = () => {
   }, [selectedId, erpSystemCode, sellerWorkspaceId]);
 
   const listLedgerCall = () => {
-    setLoading(true);
     listErpHistoryAPI({
       workspaceId,
       params: {
@@ -246,7 +245,6 @@ export const Ledger: React.FC = () => {
         setDropdownOptions([]);
       })
       .finally(() => {
-        setLoading(false);
       });
   };
 

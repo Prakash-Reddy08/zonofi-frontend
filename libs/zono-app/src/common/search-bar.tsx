@@ -1,4 +1,10 @@
-import { ColorValue, TextInput, TouchableOpacity, View } from 'react-native';
+import {
+  ColorValue,
+  TextInput,
+  TouchableOpacity,
+  View,
+  ViewStyle,
+} from 'react-native';
 import { colors, globalStyles } from '../styles';
 import Icon from 'react-native-easy-icon';
 import { dispatch, updateSearchKey } from '@zonofi/seller-rtk-store';
@@ -14,6 +20,7 @@ interface SearchBarProps {
   placeholder: string;
   placeHolderStyle?: Object[];
   containerStyle?: Object[];
+  searchParentViewStyle?: ViewStyle;
   crossIcon?: boolean;
   onCrossIconPress?: () => void;
   onChangeText?: (text: string) => void;
@@ -34,6 +41,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({
   placeholder,
   placeHolderStyle = [globalStyles.ttHovesMedium14],
   containerStyle = [],
+  searchParentViewStyle,
   crossIcon = false,
   onCrossIconPress,
   onChangeText,
@@ -79,6 +87,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({
         globalStyles.flexRowAlCenterJcSpaceBetn,
         addHorizontalPadding && globalStyles.pH12,
         globalStyles.gap16,
+        searchParentViewStyle,
       ]}
     >
       <View

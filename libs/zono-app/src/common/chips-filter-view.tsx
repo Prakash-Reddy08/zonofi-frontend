@@ -1,5 +1,4 @@
 import { ScrollView, View } from 'react-native';
-
 import React from 'react';
 import { colors, globalStyles } from '../styles';
 import { ChipItem } from '../types';

@@ -71,7 +71,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ setCurrScreen }) => {
           </div>
           <h3 className="name">{userData.firstName || userData.lastName}</h3>
           <p className="email">{userData.email}</p>
-          <p className="mobile">{userData.mobile.replace(/^0/, '+')}</p>
+          <p className="mobile">{userData.mobile?.replace(/^0/, '+')}</p>
         </div>
         <div className="sidebar_mid_sec">
           <ul>

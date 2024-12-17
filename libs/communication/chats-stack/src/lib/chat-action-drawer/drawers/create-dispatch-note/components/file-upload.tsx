@@ -29,7 +29,7 @@ const FileUpload = (props: FileUploadProps) => {
   const {
     selectedType,
     setSelectedType,
-    isFileUploaded,
+    // isFileUploaded,
     fileSize,
     fileError,
     fileOption,
@@ -37,6 +37,8 @@ const FileUpload = (props: FileUploadProps) => {
     uploadedFile,
     openFileSelector,
   } = useUploadFileSetup(props);
+
+  const isFileUploaded = props.dispatchNoteData.isFileUploaded;
 
   const onChooseOption = (
     event: React.MouseEvent<HTMLDivElement, MouseEvent>

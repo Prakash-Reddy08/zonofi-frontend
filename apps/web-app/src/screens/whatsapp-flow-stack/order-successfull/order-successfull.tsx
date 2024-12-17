@@ -15,6 +15,15 @@ export const OrderSuccessfull: React.FC = () => {
   const skuCount = Number(params?.get('skuCount'));
   const { seller } = inviteDetails;
   const successType = params?.get('successType');
+
+  const onClickBackToWhatsapp = () => {
+    if (seller?.workspaceId === 'c9bedd72-85d7-41c4-8c62-e33ffc926966') {
+      window.location.href = getConfigValue('WAPP_REDIRECT_BJ_GROUP');
+    } else {
+      window.location.href = getConfigValue('WAPP_REDIRECT');
+    }
+  };
+
   return (
     <div
       className="order_successfull"
@@ -45,9 +54,7 @@ export const OrderSuccessfull: React.FC = () => {
           sx={{ all: 'unset' }}
           className="backto_whatsapp"
           style={{ ...theme.fontConfig.condensedSemiBold }}
-          onClick={() =>
-            (window.location.href = getConfigValue('WAPP_REDIRECT'))
-          }
+          onClick={onClickBackToWhatsapp}
         >
           Back to WhatsApp
         </Button>
