@@ -28,6 +28,7 @@ import {
   EpochScreenType,
   updateEpochTimeWithScreen,
   updateCalendarInputItem,
+  CampaignActionType,
 } from '@zonofi/seller-rtk-store';
 import { debounce, isEmpty } from 'lodash';
 import moment from 'moment';
@@ -61,6 +62,9 @@ export const useCampaingScreen = () => {
   const [getCampaignFilters] = useLazyGetCampaignFiltersQuery();
   const activeSearchScreen = useAppSelector(getSearchActiveScreen);
   const [successModal, setSuccessModal] = useState(false);
+  const [actionType, setActionType] = useState<CampaignActionType>(
+    CampaignActionType.TEMPLATE_VIEW
+  );
   const columns = useReactTableCell(
     campaignConfig,
     () => {},
@@ -287,5 +291,7 @@ export const useCampaingScreen = () => {
     successModal,
     setSuccessModal,
     campaignId,
+    actionType, 
+    setActionType
   };
 };

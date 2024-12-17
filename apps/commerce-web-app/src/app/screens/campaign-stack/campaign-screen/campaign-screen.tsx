@@ -56,6 +56,8 @@ export const CampaignScreen: React.FC<{}> = () => {
     successModal,
     setSuccessModal,
     campaignId,
+    actionType, 
+    setActionType
   } = useCampaingScreen();
 
   const getColumnData = () => {
@@ -322,7 +324,8 @@ export const CampaignScreen: React.FC<{}> = () => {
           setOpenDrawer(false);
           getAllCampaignList();
         }}
-        actionType={CampaignActionType.CREATE_CAMPAIGN}
+        actionType={actionType}
+        setActionType={setActionType}
       />
       <SuccessModal
         open={successModal}

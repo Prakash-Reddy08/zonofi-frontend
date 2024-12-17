@@ -91,91 +91,77 @@ export const ZoDatePicker = (props: DatePickerProps) => {
   const inputFeildStyleContainer = {
     ...theme.fontConfig.regular,
     fontSize: '14px',
-    color: `${value ? '#091E42' : '#BFC0C2'}`,
+    color: `${value ? '#091E42' : '#8f8f8f'}`,
     caretColor: 'transparent',
     cursor: 'pointer',
     ...inputFieldProps,
   };
   return (
     <LocalizationProvider dateAdapter={AdapterDayjs}>
-      <div className="zoDatePicker">
-        {title && (
-          <span
-            className="datepicker_title"
-            style={{
-              color: isFocused ? '#33A7E8' : '#091E42', // Blue on focus, gray otherwise
-            }}
-          >
-            {title}
-          </span>
-        )}
-        <DatePicker
-          label={label}
-          format="DD-MM-YYYY"
-          disabled={disabled}
-          disablePast={disablePast}
-          minDate={minDate}
-          open={!disabled && open}
-          onClose={() => setOpen(false)}
-          sx={{
-            '& .MuiOutlinedInput-root': {
-              '& fieldset': {
-                borderColor: '#D9D9D9',
-                borderWidth: '1px',
-                borderRadius: '6px',
-              },
-              '&.Mui-focused fieldset': {
-                borderColor: '#33A7E8',
-                borderWidth: '1px',
-                borderRadius: '6px',
+      <DatePicker
+        label={label}
+        format="DD-MM-YYYY"
+        disabled={disabled}
+        disablePast={disablePast}
+        minDate={minDate}
+        open={!disabled && open}
+        onClose={() => setOpen(false)}
+        sx={{
+          '& .MuiOutlinedInput-root': {
+            '& fieldset': {
+              borderColor: '#dcdcdc', // Default border color
+              borderWidth: '1px',
+              borderRadius: '6px',
+            },
+            '&.Mui-focused fieldset': {
+              borderColor: '#dcdcdc', // Border color when focused
+              borderWidth: '1px',
+              borderRadius: '6px',
+            },
+          },
+        }}
+        onChange={(value) => onChange(value)}
+        value={value ? dayjs(value) : null}
+        slotProps={{
+          textField: {
+            onClick: () => {
+              setOpen(true);
+            },
+            placeholder: placeholder,
+            disabled: disabled,
+            required: isRequired,
+            InputLabelProps: {
+              style: {
+                ...theme.fontConfig.regular,
+                color: `${value || open ? '#091E42' : '#BFC0C2'}`,
+                ...(value || open ? {}: {marginTop: -10})
               },
             },
-          }}
-          onChange={(value) => onChange(value)}
-          value={value ? dayjs(value) : null}
-          slotProps={{
-            textField: {
-              onClick: () => {
-                setOpen(true);
+            inputProps: {
+              sx: {
+                '&::placeholder': {
+                  color: `${open ? '#091E42' : '#BFC0C2'}`,
+                  opacity: 1,
+                  fontSize: '14px',
+                  fontFamily: 'Segoe-UI',
+                  display: 'block !important',
+                },
               },
-              onFocus: () => setIsFocused(true), // Set focus state
-              onBlur: () => setIsFocused(false), // Reset focus state
+              style: inputFeildStyleContainer,
+            },
+            InputProps: {
+              startAdornment: startAdornment && startAdornment,
+              endAdornment: endAdornment && endAdornment,
               placeholder: placeholder,
-              disabled: disabled,
-              required: isRequired,
-              InputLabelProps: {
-                style: {
-                  ...theme.fontConfig.regular,
-                  color: `${value || open ? '#091E42' : '#BFC0C2'}`,
-                },
-              },
-              inputProps: {
-                sx: {
-                  '&::placeholder': {
-                    // color: `${open ? '#091E42' : '#BFC0C2'}`,
-                    color: `${isFocused ? '#091E42' : '#BFC0C2'}`,
-                    opacity: 1,
-                    fontSize: '16px',
-                    fontFamily: 'Segoe-UI',
-                    display: 'block !important',
-                  },
-                },
-                style: inputFeildStyleContainer,
-              },
-              InputProps: {
-                startAdornment: startAdornment && startAdornment,
-                endAdornment: endAdornment && endAdornment,
-                placeholder: placeholder,
-                error: error,
-                sx: {
-                  height: '42px',
-                  ...dateFeildStyleProps,
-                },
+              error: error,
+              sx: {
+                height: '38px',
+                ...dateFeildStyleProps,
               },
             },
-          }}
-        />
-      </div>
+          },
+        }}
+      />
     </LocalizationProvider>
   );
 };
