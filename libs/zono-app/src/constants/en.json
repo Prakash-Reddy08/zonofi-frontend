@@ -1142,5 +1142,6 @@
   "CTWA": "CTWA",
   "ANALYTICS": "Analytics",
   "NO_CUSTOMERS_ADDED": "No Customers Added",
-  "SEARCH_CUSTOMER": "Search Customer"
+  "SEARCH_CUSTOMER": "Search Customer",
+  "SELECT_RANGE": "Select Range"
 }

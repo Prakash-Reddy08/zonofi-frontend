@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { View } from 'react-native';
 import {
   colors,
@@ -8,24 +8,50 @@ import {
   ZONOAPPROUTES,
   SendCampaignList,
   useGetHeaderText,
-  BottomNavigationStackNavProps,
   DateRangeInString,
+  BottomNavigationStackNavProps,
+  RNSmartFilter,
+  SortFilters,
+  InitialSortValues,
 } from '@zonofi/zono-app';
-import { DrawerActions } from '@react-navigation/native';
-import { CampaignItem } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
+import {
+  CampaignItem,
+  ListInputItemOptions,
+  getSelectedPrincipalAccount,
+  getWorkspaceId,
+  useAppSelector,
+  useLazyGetCampaignFiltersQuery,
+} from '@zonofi/seller-rtk-store';
+import { DrawerActions } from '@react-navigation/native';
 import { DatePickerModal } from 'react-native-paper-dates';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
 
 export const PromotionsListScreen: React.FC<
   BottomNavigationStackNavProps<'PromotionsListScreen'>
 > = ({ navigation, route }) => {
   const { subHeaderText } = useGetHeaderText();
+  const filterModalRef = React.useRef<BottomSheetModal>(null);
+
+  const [getCampaignFilters] = useLazyGetCampaignFiltersQuery();
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount) ?? {};
+  const workspaceId = useAppSelector(getWorkspaceId) ?? '';
+
   const [dateRange, setDateRange] = useState<DateRangeInString>({
     startDate: moment().subtract(30, 'days').toString(),
     endDate: moment().endOf('day').add(1, 'days').toString(),
   });
   const [openDateRange, setOpenDateRange] = useState(false);
   const [datesChanged, setDatesChanged] = useState(false);
+
+  useEffect(() => {
+    getCampaignFilters({
+      workspaceId,
+      sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
+      pageNo: 1,
+      pageSize: 40,
+    });
+  }, []);
 
   const onCampaignItemPress = (item: CampaignItem) => {
     //@ts-ignore
@@ -37,6 +63,7 @@ export const PromotionsListScreen: React.FC<
       },
     });
   };
+
   const onDismiss = useCallback(() => {
     setOpenDateRange(false);
   }, [setOpenDateRange]);
@@ -72,7 +99,7 @@ export const PromotionsListScreen: React.FC<
             screen: ZONOAPPROUTES.PROMOTION_SEARCH_SCREEN,
           })
         }
-        onFilterClick={() => {}}
+        onFilterClick={() => filterModalRef.current?.present()}
         onCalendarClick={() => setOpenDateRange(true)}
       />
       <SendCampaignList
@@ -82,6 +109,16 @@ export const PromotionsListScreen: React.FC<
         datesChanged={datesChanged}
         setDatesChanged={setDatesChanged}
         dateRange={dateRange}
+      />
+      <RNSmartFilter
+        ref={filterModalRef}
+        listInputItemOptions={[
+          ListInputItemOptions.promotionsbyStatus,
+          ListInputItemOptions.promotionsbyMode,
+          ListInputItemOptions.promotionsbyType,
+        ]}
+        sortFilters={[SortFilters.orderDateFilter]}
+        initialSortField={InitialSortValues.initialOrderSort}
       />
       <DatePickerModal
         locale="en"
@@ -96,7 +133,7 @@ export const PromotionsListScreen: React.FC<
         }
         onConfirm={onConfirm}
         saveLabel="apply"
-        label="Select Range"
+        label={Strings.SELECT_RANGE}
       />
     </View>
   );

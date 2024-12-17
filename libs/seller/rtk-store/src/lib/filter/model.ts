@@ -75,6 +75,10 @@ export enum ListInputItemOptions {
   dueDate = 'Due Date',
   dispatchDate = 'Dispatch Date',
   messageStatus = ' Status',
+
+  promotionsbyStatus = 'By Status',
+  promotionsbyMode = 'By Mode',
+  promotionsbyType = 'By Type',
 }
 
 export enum StringInputItemOptions {

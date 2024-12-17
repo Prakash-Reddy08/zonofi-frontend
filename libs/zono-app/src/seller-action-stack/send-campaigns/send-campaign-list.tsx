@@ -6,22 +6,25 @@ import {
   useAppSelector,
   getWorkspaceId,
   removeSelectedIds,
-  useGetAllCampaignsMutation,
+  getAppliedFilters,
+  ListInputItemOptions,
+  getSelectedFilterIds,
   updateCampaignsProductData,
+  useGetAllCampaignsMutation,
   getSelectedPrincipalAccount,
 } from '@zonofi/seller-rtk-store';
+import moment from 'moment';
 import { isEmpty } from 'lodash';
 import { SVGS } from '../../assets';
 import { usePagination } from '../../helpers';
-import { colors, globalStyles } from '../../styles';
+import { DateRangeInString } from '../../types';
 import { useGetIsUserPermitted } from '../../hooks';
+import { colors, globalStyles } from '../../styles';
 import { CampaignItemView } from './campaign-item-view';
 import { useFocusEffect } from '@react-navigation/native';
-import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
 import { EmptyStateView, ListShimmerLoader } from '../../common';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
 import { CampaignListEmptyComponent } from './campaign-list-empty-component';
-import { DateRangeInString } from '../../types';
-import moment from 'moment';
 
 interface SendCampaignListProps {
   onCreateCampaign?: () => void;
@@ -50,6 +53,8 @@ export const SendCampaignList: React.FC<SendCampaignListProps> = (props) => {
 
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount) ?? {};
   const workspaceId = useAppSelector(getWorkspaceId) ?? '';
+  const appliedFilters = useAppSelector(getAppliedFilters);
+  const sortField = appliedFilters?.sortField;
 
   const { paginate, config, pageNo, nextPage, resetPageNo } = usePagination();
   const [fetchCampaigns, campaignsResponse] = useGetAllCampaignsMutation();
@@ -57,13 +62,26 @@ export const SendCampaignList: React.FC<SendCampaignListProps> = (props) => {
   const [campaignData, setCampaignData] = useState<CampaignItem[]>([]);
   const campaignWrite = useGetIsUserPermitted(['campaign_write']);
 
+  const status = getSelectedFilterIds(
+    appliedFilters,
+    ListInputItemOptions.promotionsbyStatus
+  );
+  const imagePreview = getSelectedFilterIds(
+    appliedFilters,
+    ListInputItemOptions.promotionsbyMode
+  );
+  const type = getSelectedFilterIds(
+    appliedFilters,
+    ListInputItemOptions.promotionsbyType
+  );
+
   useEffect(() => {
     resetPageNo();
     return () => {
       dispatch(updateCampaignsProductData([]));
       dispatch(removeSelectedIds());
     };
-  }, [datesChanged]);
+  }, [datesChanged, appliedFilters]);
 
   useFocusEffect(
     useCallback(() => {
@@ -75,7 +93,7 @@ export const SendCampaignList: React.FC<SendCampaignListProps> = (props) => {
           pageNo: pageNo,
           pageSize: 20,
           sort: 'createdDate',
-          order: 'DESC',
+          order: sortField?.direction,
           ...(datesChanged
             ? {
                 startDate: `${moment(dateRange?.startDate).format(
@@ -89,7 +107,11 @@ export const SendCampaignList: React.FC<SendCampaignListProps> = (props) => {
           ...(customerId ? { customerId } : {}),
         },
         body: {
-          status: [],
+          ...(status ? { status } : {}),
+          ...(imagePreview
+            ? { imagePreview }
+            : { imagePreview: ['LIST', 'GALLERY'] }),
+          ...(type ? { type } : {}),
         },
       });
       setDatesChanged?.(false);
@@ -99,6 +121,7 @@ export const SendCampaignList: React.FC<SendCampaignListProps> = (props) => {
       dateRange?.startDate,
       dateRange?.endDate,
       datesChanged,
+      appliedFilters,
     ])
   );
 

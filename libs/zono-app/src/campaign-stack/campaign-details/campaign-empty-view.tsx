@@ -19,7 +19,7 @@ export const CampaignEmptyView: React.FC<CampaignEmptyViewProps> = ({
         globalStyles.alCentJcCenter,
         {
           backgroundColor: colors['lightTheme'].white,
-          height: ACTUAL_HEIGHT * 0.75,
+          height: ACTUAL_HEIGHT * 0.7,
           elevation: 2,
         },
       ]}
