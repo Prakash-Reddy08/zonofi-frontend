@@ -61,9 +61,10 @@ export const PromotionsSearchView: React.FC<PromotionsSearchView> = () => {
       item={item}
       index={index}
       onCampaignItemPress={onCampaignItemPress}
-      showMetrics
-      showCustomers={false}
       needHorizontalSpace={false}
+      showRowMetrics={true}
+      showTargetCount={true}
+      showFullMetrics={false}
     />
   );
 

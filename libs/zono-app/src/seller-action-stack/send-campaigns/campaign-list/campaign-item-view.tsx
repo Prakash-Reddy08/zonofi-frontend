@@ -2,13 +2,15 @@ import React from 'react';
 import { View, Image, TouchableOpacity } from 'react-native';
 import moment from 'moment';
 import { isEmpty } from 'lodash';
-import { SVGS } from '../../assets';
+import { SVGS } from '../../../assets';
 import Icon from 'react-native-easy-icon';
-import { Divider, Text } from '../../common';
-import { getMetricValue } from '../../helpers';
-import { colors, globalStyles } from '../../styles';
-import { ACTUAL_WIDTH, Strings } from '../../constants';
+import { Text } from '../../../common';
+import { getMetricValue } from '../../../helpers';
+import { colors, globalStyles } from '../../../styles';
+import { ACTUAL_WIDTH, Strings } from '../../../constants';
 import { CampaignItem } from '@zonofi/seller-rtk-store';
+import { MetricTimeCard } from './metric-time-card';
+import { MetricRowCard } from './metric-row-card';
 
 interface CampaignItemProps {
   item: CampaignItem;
@@ -213,89 +215,8 @@ export const CampaignItemView: React.FC<CampaignItemProps> = ({
           style={[globalStyles.mR4]}
         />
       </View>
-      {showRowMetrics && (
-        <View>
-          <Divider
-            style={[
-              globalStyles.mV12,
-              {
-                backgroundColor: colors['lightTheme'].cloudedPearl,
-                height: 1.5,
-              },
-            ]}
-          />
-          <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
-            {metricsData?.map((metric, index) => {
-              return (
-                <>
-                  <View key={index} style={[globalStyles.flexRow]}>
-                    <Text
-                      style={[
-                        globalStyles.ttHovesRegular12,
-                        { color: colors['lightTheme'].dimGray },
-                      ]}
-                    >{`${metric.title}: `}</Text>
-                    <Text
-                      style={[
-                        globalStyles.ttHovesMedium12,
-                        { color: colors['lightTheme'].dimGray },
-                      ]}
-                    >
-                      {metric.value}
-                    </Text>
-                  </View>
-                  {index < metricsData.length - 1 && (
-                    <Text>{Strings.DOT_SEPERATOR_M}</Text>
-                  )}
-                </>
-              );
-            })}
-          </View>
-        </View>
-      )}
-      {showFullMetrics && (
-        <View>
-          <Divider
-            style={[
-              globalStyles.mV12,
-              {
-                backgroundColor: colors['lightTheme'].cloudedPearl,
-                height: 1.5,
-              },
-            ]}
-          />
-          <View style={{ gap: 12 }}>
-            {metricsData?.map((metric, index) => (
-              <View
-                key={index}
-                style={[globalStyles.flexRowAlCenterJcSpaceBetn]}
-              >
-                <View style={[globalStyles.flexRowAlCenter]}>
-                  {metric?.icon}
-                  <Text
-                    style={[
-                      globalStyles.ttHovesMedium14,
-                      globalStyles.mL8,
-                      { color: colors['lightTheme'].black },
-                    ]}
-                  >
-                    {metric?.title}
-                  </Text>
-                </View>
-
-                <Text
-                  style={[
-                    globalStyles.ttHovesRegular12,
-                    { color: colors['lightTheme'].textSecondary },
-                  ]}
-                >
-                  {metric?.value}
-                </Text>
-              </View>
-            ))}
-          </View>
-        </View>
-      )}
+      {showRowMetrics && <MetricRowCard metricsData={metricsData} />}
+      {showFullMetrics && <MetricTimeCard metricsData={metricsData} />}
     </TouchableOpacity>
   );
 };

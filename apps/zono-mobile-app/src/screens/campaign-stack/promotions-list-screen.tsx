@@ -117,8 +117,8 @@ export const PromotionsListScreen: React.FC<
           ListInputItemOptions.promotionsbyMode,
           ListInputItemOptions.promotionsbyType,
         ]}
-        sortFilters={[SortFilters.orderDateFilter]}
-        initialSortField={InitialSortValues.initialOrderSort}
+        sortFilters={[SortFilters.campaignDateFilter]}
+        initialSortField={InitialSortValues.initialCampaignSort}
       />
       <DatePickerModal
         locale="en"

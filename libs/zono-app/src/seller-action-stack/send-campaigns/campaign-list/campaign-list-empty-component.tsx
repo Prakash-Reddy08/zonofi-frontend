@@ -1,8 +1,8 @@
 import React from 'react';
 import { View } from 'react-native';
-import { colors, globalStyles } from '../../styles';
-import { ACTUAL_WIDTH, Strings } from '../../constants';
-import { GradientButton, Text } from '../../common';
+import { colors, globalStyles } from '../../../styles';
+import { ACTUAL_WIDTH, Strings } from '../../../constants';
+import { GradientButton, Text } from '../../../common';
 
 interface CampaignListEmptyComponentProps {
   onCreateCampaign: () => void;

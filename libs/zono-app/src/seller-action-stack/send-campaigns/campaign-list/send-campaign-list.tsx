@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, FlatList } from 'react-native';
 import {
   dispatch,
@@ -15,15 +15,20 @@ import {
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { isEmpty } from 'lodash';
-import { SVGS } from '../../assets';
-import { usePagination } from '../../helpers';
-import { DateRangeInString } from '../../types';
-import { useGetIsUserPermitted } from '../../hooks';
-import { colors, globalStyles } from '../../styles';
+import { SVGS } from '../../../assets';
+import { usePagination } from '../../../helpers';
+import { DateRangeInString } from '../../../types';
+import { useGetIsUserPermitted } from '../../../hooks';
+import { colors, globalStyles } from '../../../styles';
 import { CampaignItemView } from './campaign-item-view';
 import { useFocusEffect } from '@react-navigation/native';
-import { EmptyStateView, ListShimmerLoader } from '../../common';
-import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
+import { EmptyStateView, ListShimmerLoader } from '../../../common';
+import {
+  ACTUAL_HEIGHT,
+  ACTUAL_WIDTH,
+  InitialSortValues,
+  Strings,
+} from '../../../constants';
 import { CampaignListEmptyComponent } from './campaign-list-empty-component';
 
 interface SendCampaignListProps {
@@ -56,7 +61,6 @@ export const SendCampaignList: React.FC<SendCampaignListProps> = (props) => {
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount) ?? {};
   const workspaceId = useAppSelector(getWorkspaceId) ?? '';
   const appliedFilters = useAppSelector(getAppliedFilters);
-  const sortField = appliedFilters?.sortField;
 
   const { paginate, config, pageNo, nextPage, resetPageNo } = usePagination();
   const [fetchCampaigns, campaignsResponse] = useGetAllCampaignsMutation();
@@ -85,6 +89,13 @@ export const SendCampaignList: React.FC<SendCampaignListProps> = (props) => {
     };
   }, [datesChanged, appliedFilters]);
 
+  const sortField = useMemo(() => {
+    if (appliedFilters?.sortField?.field === '') {
+      return InitialSortValues.initialCampaignSort;
+    }
+    return appliedFilters?.sortField;
+  }, [appliedFilters?.sortField]);
+
   useFocusEffect(
     useCallback(() => {
       fetchCampaigns({
@@ -94,7 +105,7 @@ export const SendCampaignList: React.FC<SendCampaignListProps> = (props) => {
         params: {
           pageNo: pageNo,
           pageSize: 20,
-          sort: 'createdDate',
+          sort: sortField?.field,
           order: sortField?.direction,
           ...(datesChanged
             ? {
