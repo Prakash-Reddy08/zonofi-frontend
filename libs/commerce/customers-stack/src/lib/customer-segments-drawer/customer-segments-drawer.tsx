@@ -1,18 +1,18 @@
 import React from 'react';
-import './segments-drawer.scss';
+import './customer-segments-drawer.scss';
 import { AssignSegmentsAndRouts } from './views/assign-segments-and-routs';
 import { DrawerWrapper } from '@zonofi/commerce-common';
 import { RemoveSegmentsAndRouts } from './views/remove-segments-and-routs';
 import Icon from 'react-native-easy-icon';
 import { CustomerData } from '@zonofi/seller-rtk-store';
 
-export interface ISegmentDrawerProps {
+export interface ICustomerSegmentDrawerProps {
   isOpen: boolean;
   onClose: () => void;
   type: 'assign' | 'remove';
   selectedCustomers: CustomerData[];
 }
-export const SegmentDrawer: React.FC<ISegmentDrawerProps> = ({
+export const CustomerSegmentDrawer: React.FC<ICustomerSegmentDrawerProps> = ({
   isOpen,
   onClose,
   type,

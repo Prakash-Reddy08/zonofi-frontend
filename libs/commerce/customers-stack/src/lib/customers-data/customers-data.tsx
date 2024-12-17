@@ -48,7 +48,7 @@ import { Hoverable } from 'react-native-web-hover';
 import _ from 'lodash';
 import { Chips, ChipsListItem } from './components/chips';
 import { SegmentActionsFooter } from './components/segment-actions-footer';
-import { SegmentDrawer } from '../customer-segments-drawer/segments-drawer';
+import { CustomerSegmentDrawer } from '../customer-segments-drawer/customer-segments-drawer';
 
 interface SortBy {
   sortBy: string;
@@ -1072,7 +1072,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
         />
       ) : null}
       {segmentDrawerType !== null && (
-        <SegmentDrawer
+        <CustomerSegmentDrawer
           isOpen={segmentDrawerType !== null}
           onClose={() => setSegmentDrawerType(null)}
           type={segmentDrawerType}
