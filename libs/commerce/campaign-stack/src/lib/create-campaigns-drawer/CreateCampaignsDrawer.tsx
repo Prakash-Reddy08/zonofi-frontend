@@ -56,8 +56,8 @@ export interface CampaignDataProps {
   templateDescription?: string;
   startDate?: string;
   endDate?: string;
-  startTime?: string;
-  endTime?: string;
+  startTime?: any;
+  endTime?: any;
 
 }
 

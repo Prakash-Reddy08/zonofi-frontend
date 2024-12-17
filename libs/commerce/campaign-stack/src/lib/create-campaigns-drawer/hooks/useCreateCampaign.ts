@@ -290,11 +290,11 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
       formData.append('type', campaignData?.campaignType);
       formData.append('startDate', `${moment(campaignData?.startDate).format(
         'YYYY-MM-DD'
-      )} 00:00:00` || '');
+      )} ${campaignData?.startTime?.format('HH:mm:ss')}` || '');
       formData.append('endDate', `${moment(campaignData?.endDate).format(
         'YYYY-MM-DD'
-      )} 00:00:00` || '');
-       //@ts-ignore
+      )} ${campaignData?.endTime?.format('HH:mm:ss')}` || '');
+       //@ts-ignore       
       formData.append('template', JSON.stringify(campaignData?.template));
     }
 
