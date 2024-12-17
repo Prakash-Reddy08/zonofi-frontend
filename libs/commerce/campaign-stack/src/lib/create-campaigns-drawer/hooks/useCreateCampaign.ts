@@ -296,6 +296,7 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
       )} ${campaignData?.endTime?.format('HH:mm:ss')}` || '');
        //@ts-ignore       
       formData.append('template', JSON.stringify(campaignData?.template));
+      formData.append('imagePreview', campaignData?.productView);
     }
 
     //@ts-ignore
