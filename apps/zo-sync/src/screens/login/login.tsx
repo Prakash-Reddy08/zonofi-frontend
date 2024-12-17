@@ -10,6 +10,8 @@ import {
   useLazyGetWorkspaceQuery,
   useAppSelector,
   getIsAuthenticated,
+  dispatch,
+  onAuthSuccess,
 } from '@zonofi/sync-store';
 import _ from 'lodash';
 import { InputAdornment, TextField } from '@mui/material';
@@ -30,6 +32,8 @@ export const Login: React.FC = () => {
   const [resendotp, resendOtpResponse] = useResendOTPMutation();
   const [fetchWorkspaces, workspacesResponse] = useLazyGetWorkspaceQuery();
   const [userPref, setUserPref] = useState({});
+  console.log('auth', isAuthenticated);
+
 
   const onSubmit = () => {
     isMobile
@@ -140,12 +144,6 @@ export const Login: React.FC = () => {
   }, [verifyOtpResponse]);
 
   useEffect(() => {
-    if (isAuthenticated) {
-      navigate('/syncfile');
-    }
-  }, [isAuthenticated]);
-
-  useEffect(() => {
     const submitOnEnter = (event: any) => {
       if (event.key === 'Enter') {
         if (!otpStep) {
@@ -170,14 +168,15 @@ export const Login: React.FC = () => {
 
   useEffect(() => {
     // @ts-ignore
-    const pref = window.electron.getPreferences()?.then((res) => {
-      console.log(res);
-      return res;
+    window.electron?.getPreferences()?.then((pref) => {
+      console.log('Preferences Response:', pref);
+        dispatch(onAuthSuccess(pref?.userData));
+        if(pref?.userData?.workspaceId){
+          navigate('/syncfile');
+        }
     });
-
-    console.log('pref: ', pref);
-    setUserPref(pref);
   }, []);
+  
 
   return (
     <div className="loginpage_sec">
