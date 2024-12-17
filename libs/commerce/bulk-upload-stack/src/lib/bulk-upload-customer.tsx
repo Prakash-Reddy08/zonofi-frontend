@@ -490,21 +490,21 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
     parseData(convertedData)?.then((res) => {
       const customers = res?.map((item: any) => {
         const newCfas = item?.cfa?.map((i: CustomerSearchCFA) => {
-          return {
+          return clearEmptyFields({
             divisionCodes: i?.divisions?.map((x) => ({
               code: x?.code,
               isActive: x?.isActive,
             })),
             cfaCode: i?.cfaCode,
             salesOrg: i?.salesOrg,
-          };
+          });
         });
-        return {
+        return clearEmptyFields({
           phone: item?.mobileNumber ? '091' + item?.mobileNumber : '',
           phone2: '',
           companyCode: companyCode,
           isActive: true,
-          customerDetails: {
+          customerDetails: clearEmptyFields({
             name: item?.customerName,
             companyName: item?.firmName,
             telephone: '091' + item?.mobileNumber,
@@ -521,28 +521,28 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
                 ).format('YYYY-MM-DD')
               : '',
             distributorCode: item?.customerCode,
-            physicalAddress: {
+            physicalAddress: clearEmptyFields({
               address1: item?.addressLine1,
               address2: item?.addressLine2,
-            },
-            shippingAddress: {
+            }),
+            shippingAddress: clearEmptyFields({
               shippingAddress1: item?.shippingAddressLine1,
               shippingAddress2: item?.shippingAddressLine2,
               city: item?.shippingCity,
               state: item?.shippingState?.label,
               countryCode: item?.shippingCountry,
               pincode: item?.shippingPinCode,
-            },
+            }),
             postalCode: item?.pinCode,
             stateCode: item?.state?.value,
             countryCode: 'IN',
             cityName: item?.city,
             grossCreditLimit: Number(item?.grossCreditLimit),
             creditLimitPeriod: Number(item?.creditLimitPeriod),
-          },
+          }),
           cfa: newCfas,
           creditLimitDetails: [],
-        };
+        });
       });
 
       const payload = {
@@ -555,6 +555,14 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
       postCustomerBulk(payload);
     });
   };
+
+  const clearEmptyFields = (obj: any) => {
+    console.log("cleaning the object")
+    return Object.fromEntries(
+      Object.entries(obj)
+      .filter(([_,value])=> value!==null && value!==undefined && value!== "")
+    )
+  }
 
   const getRowCellDataMap = (data: customerUpload[]) => {
     return data?.map((item: any, index: number) => {
