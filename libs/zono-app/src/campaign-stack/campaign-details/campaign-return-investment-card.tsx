@@ -1,12 +1,12 @@
 import React from 'react';
 import { View } from 'react-native';
-import { SVGS } from '../../../assets';
-import { Text } from '../../../common';
-import { colors, globalStyles } from '../../../styles';
-import { formatToIndianCurrency, getMetricValue } from '../../../helpers';
-import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../../constants';
+import { SVGS } from '../../assets';
+import { Text } from '../../common';
+import { colors, globalStyles } from '../../styles';
 import LinearGradient from 'react-native-linear-gradient';
 import { ReturnOnInvestmentsDetails } from '@zonofi/seller-rtk-store';
+import { formatToIndianCurrency, getMetricValue } from '../../helpers';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 
 interface CampaignReturnOnInvestProps {
@@ -60,22 +60,15 @@ export const CampaignReturnOnInvest: React.FC<CampaignReturnOnInvestProps> = ({
           { marginRight: isLoading ? 70 : 90 },
         ]}
       >
-        {isLoading ? (
-          Array(2)
-            .fill(null)
-            .map((_, index) => (
-              <ShimmerView
-                key={index}
-                height={ACTUAL_HEIGHT * 0.05}
-                width={ACTUAL_WIDTH * 0.25}
-                visible={false}
-                shimmerStyle={[globalStyles.flexRow, globalStyles.borderRd6]}
-              />
-            ))
-        ) : (
-          <>
-            {ReturnOrInvestData?.map(({ icon, value, label }, index) => (
-              <View key={index}>
+        {ReturnOrInvestData?.map(({ icon, value, label }, index) => (
+          <View key={index}>
+            <ShimmerView
+              visible={!isLoading}
+              height={ACTUAL_HEIGHT * 0.035}
+              width={ACTUAL_WIDTH * 0.2}
+              style={[globalStyles.borderRd6, globalStyles.mT2]}
+            >
+              <>
                 {icon && (
                   <View style={[globalStyles.flexRowAlCenter]}>
                     {icon}
@@ -100,18 +93,18 @@ export const CampaignReturnOnInvest: React.FC<CampaignReturnOnInvestProps> = ({
                     {value}
                   </Text>
                 )}
-                <Text
-                  style={[
-                    globalStyles.ttHovesMedium12,
-                    { color: colors['lightTheme'].dimGray },
-                  ]}
-                >
-                  {label}
-                </Text>
-              </View>
-            ))}
-          </>
-        )}
+              </>
+            </ShimmerView>
+            <Text
+              style={[
+                globalStyles.ttHovesMedium12,
+                { color: colors['lightTheme'].dimGray },
+              ]}
+            >
+              {label}
+            </Text>
+          </View>
+        ))}
       </View>
     </View>
   );

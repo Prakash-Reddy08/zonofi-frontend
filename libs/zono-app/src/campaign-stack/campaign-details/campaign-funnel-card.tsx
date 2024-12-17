@@ -1,11 +1,11 @@
 import React from 'react';
 import { View, ViewStyle } from 'react-native';
-import { Text } from '../../../common';
-import { colors, globalStyles } from '../../../styles';
+import { Text } from '../../common';
+import { colors, globalStyles } from '../../styles';
 import LinearGradient from 'react-native-linear-gradient';
-import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../../constants';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
-import { FunnelMetrics } from '../../../types';
+import { FunnelMetrics } from '../../types';
 import { getMetricValue } from 'libs/zono-app/src/helpers';
 
 interface CampaignFunnelCardProps {
@@ -57,11 +57,12 @@ export const CampaignFunnelCard: React.FC<CampaignFunnelCardProps> = ({
       </Text>
 
       <View style={[globalStyles.mV16]}>
-        {isLoading ? (
-          renderShimmerPlaceholder(ACTUAL_HEIGHT * 0.034, ACTUAL_WIDTH * 0.15, {
-            ...globalStyles.borderRd6,
-          })
-        ) : (
+        <ShimmerView
+          visible={!isLoading}
+          height={ACTUAL_HEIGHT * 0.034}
+          width={ACTUAL_WIDTH * 0.15}
+          style={[globalStyles.borderRd6, globalStyles.mT2]}
+        >
           <Text
             style={[
               globalStyles.ttHovesDemiBold24,
@@ -70,7 +71,7 @@ export const CampaignFunnelCard: React.FC<CampaignFunnelCardProps> = ({
           >
             {`${getMetricValue(campaignFunnelData?.customerCount)}`}
           </Text>
-        )}
+        </ShimmerView>
         <Text
           style={[
             globalStyles.ttHovesMedium14,
