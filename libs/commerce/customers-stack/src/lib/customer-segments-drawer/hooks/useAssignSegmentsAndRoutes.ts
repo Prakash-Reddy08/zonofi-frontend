@@ -13,9 +13,11 @@ import {
 const tabs = [{ tabName: 'Routes' }, { tabName: 'Customer Segments' }];
 interface UseAssignSegmentsAndRoutes {
   selectedCustomers: CustomerData[];
+  getCustomersList?: any;
 }
 export const useAssignSegmentsAndRoutes = ({
   selectedCustomers,
+  getCustomersList,
 }: UseAssignSegmentsAndRoutes) => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const user = useAppSelector(getUserData);
@@ -103,6 +105,7 @@ export const useAssignSegmentsAndRoutes = ({
           });
         })
       );
+      getCustomersList?.();
     } catch (error) {
       console.log(error);
     } finally {

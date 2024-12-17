@@ -1441,6 +1441,7 @@ const Customers: React.FC = () => {
               setCreateReturnType={setCreateReturnType}
               onClickEdit={isZonoDigital ? onClickEdit : undefined}
               assignActionHandler={onPressAssignAction}
+              getCustomerList={buildData}
             />
           </View>
         )}

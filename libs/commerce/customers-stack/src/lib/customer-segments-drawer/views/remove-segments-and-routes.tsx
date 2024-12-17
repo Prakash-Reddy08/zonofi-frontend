@@ -7,10 +7,11 @@ import { Channel } from '../components/channel/channel';
 
 interface RemoveSegmentsAndRoutesProps {
   selectedCustomers: CustomerData[];
+  getCustomerList?: any;
 }
 export const RemoveSegmentsAndRoutes: React.FC<
   RemoveSegmentsAndRoutesProps
-> = ({ selectedCustomers }) => {
+> = ({ selectedCustomers, getCustomerList }) => {
   const {
     clearAllSelected,
     selectedTab,
@@ -25,7 +26,7 @@ export const RemoveSegmentsAndRoutes: React.FC<
     toggleSelectedSegments,
     removeCustomersFromChannel,
     isRemovingCustomers,
-  } = useRemoveSegmentsAndRoutes({ selectedCustomers });
+  } = useRemoveSegmentsAndRoutes({ selectedCustomers, getCustomerList });
   return (
     <SegmentsAndRoutes
       tabs={tabs}
