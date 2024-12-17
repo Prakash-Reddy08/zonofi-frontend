@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import './search-or-add-segment.scss';
-import { SearchSegment } from './search-segments';
+import { SearchSegment } from '../search-segments/search-segments';
 import Icon from 'react-native-easy-icon';
-import { AddSegment } from './add-segment';
+import { AddSegment } from '../add-segment/add-segment';
 
 interface SearchOrAddSegmentProps {
   searchText: string;

@@ -14,7 +14,7 @@ interface SegmentsAndRoutsProps {
   isLoading: boolean;
 }
 
-const SegmentsAndRouts: React.FC<SegmentsAndRoutsProps> = ({
+export const SegmentsAndRoutes: React.FC<SegmentsAndRoutsProps> = ({
   tabs,
   selectedTab,
   setSelectedTab,
@@ -55,5 +55,3 @@ const SegmentsAndRouts: React.FC<SegmentsAndRoutsProps> = ({
     </div>
   );
 };
-
-export default SegmentsAndRouts;

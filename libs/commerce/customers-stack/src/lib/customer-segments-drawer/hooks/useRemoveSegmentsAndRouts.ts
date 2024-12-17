@@ -1,14 +1,11 @@
 import {
-  Channel,
   CustomerData,
-  Folder,
   getUserData,
   getWorkspaceId,
   useAppSelector,
-  useLazyGetChannelsQuery,
   useRemoveChannelMemberMutation,
 } from '@zonofi/seller-rtk-store';
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 const tabs = [{ tabName: 'Routs' }, { tabName: 'Customer Segments' }];
 interface UseRemoveSegmentsAndRoutsProps {
   selectedCustomers: CustomerData[];
@@ -56,19 +53,6 @@ export const useRemoveSegmentsAndRouts = ({
     }
   };
 
-  //   const filteredChannels = useMemo(() => {
-  //     let selectedCustomerChannelIds: string[] = [];
-  //     selectedCustomers.forEach((c) => {
-  //       selectedCustomerChannelIds = selectedCustomerChannelIds.concat(
-  //         c.customer_segment?.map((s) => s.channelId) || []
-  //       );
-  //       selectedCustomerChannelIds = selectedCustomerChannelIds.concat(
-  //         c.routes?.map((s) => s.channelId) || []
-  //       );
-  //     });
-  //     return selectedCustomerChannelIds;
-  //   }, [selectedCustomers]);
-
   const removeCustomersFromChannel = async () => {
     try {
       const selectedChannelIds = [
@@ -110,49 +94,6 @@ export const useRemoveSegmentsAndRouts = ({
       setter((prev) => prev.filter((i) => i !== id));
     }
   };
-  //   const getAllChannels = (folder: Folder): Channel[] => {
-  //     let channels: Channel[] = [];
-
-  //     if (folder.channels) {
-  //       channels = [
-  //         ...channels,
-  //         ...folder.channels.filter((c) => filteredChannels.includes(c.id)),
-  //       ];
-  //     }
-
-  //     if (folder.subFolders) {
-  //       folder.subFolders.forEach((subFolder) => {
-  //         channels = [...channels, ...getAllChannels(subFolder)];
-  //       });
-  //     }
-
-  //     return channels;
-  //   };
-
-  //   useEffect(() => {
-  //     getChannelsAPI({
-  //       inviteId,
-  //       workspaceId,
-  //       sellerWorkspaceId: workspaceId,
-  //     });
-  //   }, []);
-
-  //   useEffect(() => {
-  //     if (getChannelsAPIResponse.isSuccess && getChannelsAPIResponse.data) {
-  //       const routesFolder = getChannelsAPIResponse.data.folders.find(
-  //         (f) => f.name === 'routes'
-  //       );
-  //       const customerSegmentFolder = getChannelsAPIResponse.data.folders.find(
-  //         (f) => f.name === 'customer_segment'
-  //       );
-  //       if (routesFolder) {
-  //         setRouteChannels(getAllChannels(routesFolder));
-  //       }
-  //       if (customerSegmentFolder) {
-  //         setCustomerSegmentChannels(getAllChannels(customerSegmentFolder));
-  //       }
-  //     }
-  //   }, [getChannelsAPIResponse]);
 
   const getChannels = useCallback(() => {
     let routeChannels: CustomerData['routes'] = [];

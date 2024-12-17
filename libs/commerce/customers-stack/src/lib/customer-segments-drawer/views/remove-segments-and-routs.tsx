@@ -1,10 +1,9 @@
-import React, { useState } from 'react';
-import SegmentsAndRouts from '../components/segments-and-routs';
-import { AddSegment } from '../components/add-segment';
-import { SearchSegment } from '../components/search-segments';
-import { useRemoveSegmentsAndRouts } from '../../hooks/useRemoveSegmentsAndRouts';
-import { Channel } from '../components/channel';
+import React from 'react';
 import { CustomerData } from '@zonofi/seller-rtk-store';
+import { useRemoveSegmentsAndRouts } from '../hooks/useRemoveSegmentsAndRouts';
+import { SegmentsAndRoutes } from '../components/segments-and-routes/segments-and-routs';
+import { SearchSegment } from '../components/search-segments/search-segments';
+import { Channel } from '../components/channel/channel';
 
 interface RemoveSegmentsAndRoutsProps {
   selectedCustomers: CustomerData[];
@@ -28,7 +27,7 @@ export const RemoveSegmentsAndRouts: React.FC<RemoveSegmentsAndRoutsProps> = ({
     isRemovingCustomers,
   } = useRemoveSegmentsAndRouts({ selectedCustomers });
   return (
-    <SegmentsAndRouts
+    <SegmentsAndRoutes
       tabs={tabs}
       selectedSegments={
         selectedCustomerSegmentChannels.length + selectedRouteChannels.length
@@ -67,6 +66,6 @@ export const RemoveSegmentsAndRouts: React.FC<RemoveSegmentsAndRoutsProps> = ({
           />
         );
       })}
-    </SegmentsAndRouts>
+    </SegmentsAndRoutes>
   );
 };

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import './segment-group.scss';
-import { Channel } from './channel';
-import { SegmentItem } from './segment-item';
+import { Channel } from '../channel/channel';
+import { SegmentItem } from '../segment-item/segment-item';
 import { Channel as ChannelType, Folder } from '@zonofi/seller-rtk-store';
 
 interface SegmentGroupProps {

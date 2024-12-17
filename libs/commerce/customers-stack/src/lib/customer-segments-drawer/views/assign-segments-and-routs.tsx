@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
-import { useAssignSegmentsAndRouts } from '../../hooks/useAssignSegmentsAndRouts';
-import SegmentsAndRouts from '../components/segments-and-routs';
-import { SegmentGroup } from '../components/segment-group';
-import { SearchOrAddSegment } from '../components/search-or-add-segment';
+import React from 'react';
+
 import { CustomerData } from '@zonofi/seller-rtk-store';
+import { useAssignSegmentsAndRouts } from '../hooks/useAssignSegmentsAndRouts';
+import { SegmentsAndRoutes } from '../components/segments-and-routes/segments-and-routs';
+import { SearchOrAddSegment } from '../components/search-or-add-segment/search-or-add-segment';
+import { SegmentGroup } from '../components/segment-group/segment-group';
 
 interface AssignSegmentsAndRoutsProps {
   selectedCustomers: CustomerData[];
@@ -27,7 +28,7 @@ export const AssignSegmentsAndRouts: React.FC<AssignSegmentsAndRoutsProps> = ({
     isAssigningCustomers,
   } = useAssignSegmentsAndRouts({ selectedCustomers });
   return (
-    <SegmentsAndRouts
+    <SegmentsAndRoutes
       tabs={tabs}
       selectedSegments={
         selectedRouteSegments.length + selectedCustomerSegments.length
@@ -64,6 +65,6 @@ export const AssignSegmentsAndRouts: React.FC<AssignSegmentsAndRoutsProps> = ({
           }
         />
       ) : null}
-    </SegmentsAndRouts>
+    </SegmentsAndRoutes>
   );
 };
