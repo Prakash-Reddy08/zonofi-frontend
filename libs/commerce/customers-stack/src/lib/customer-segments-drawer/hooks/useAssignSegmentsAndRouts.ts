@@ -6,6 +6,7 @@ import {
   getWorkspaceId,
   useAddChannelMemberMutation,
   useAppSelector,
+  useCreateChannelMutation,
   useLazyGetChannelsQuery,
 } from '@zonofi/seller-rtk-store';
 
@@ -27,6 +28,7 @@ export const useAssignSegmentsAndRouts = ({
   const [selectedRouteSegments, setSelectedRouteSegments] = useState<string[]>(
     []
   );
+  const [createChannel, createChannelResponse] = useCreateChannelMutation();
   const [selectedCustomerSegments, setSelectedCustomerSegments] = useState<
     string[]
   >([]);
@@ -39,6 +41,18 @@ export const useAssignSegmentsAndRouts = ({
     setSelectedRouteSegments([]);
   };
 
+  const createNewChannel = (value: string) => {
+    const folderId = selectedTab === 0 ? routs?.id : customerSegments?.id;
+    if (!folderId) return;
+    createChannel({
+      workspaceId,
+      inviteId: inviteId || '',
+      channelName: value,
+      emojiId: '',
+      folderId: folderId,
+      sellerWorkspaceId: workspaceId,
+    });
+  };
   const filterFolderByName = (
     folder: Folder,
     searchString: string
@@ -163,6 +177,16 @@ export const useAssignSegmentsAndRouts = ({
     }, 300);
     return () => clearTimeout(timeout);
   }, [searchText]);
+
+  useEffect(() => {
+    if (createChannelResponse.isSuccess) {
+      getChannelsAPI({
+        inviteId,
+        workspaceId,
+        sellerWorkspaceId: workspaceId,
+      });
+    }
+  }, [createChannelResponse]);
   console.log(customerSegments);
   return {
     clearAllSelected,
@@ -180,5 +204,7 @@ export const useAssignSegmentsAndRouts = ({
     toggleSelectedSegments,
     addCustomersToChannels,
     isAssigningCustomers,
+    createNewChannel,
+    createChannelResponse,
   };
 };

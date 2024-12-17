@@ -26,6 +26,8 @@ export const AssignSegmentsAndRouts: React.FC<AssignSegmentsAndRoutsProps> = ({
     toggleSelectedSegments,
     addCustomersToChannels,
     isAssigningCustomers,
+    createNewChannel,
+    createChannelResponse,
   } = useAssignSegmentsAndRouts({ selectedCustomers });
   return (
     <SegmentsAndRoutes
@@ -41,8 +43,8 @@ export const AssignSegmentsAndRouts: React.FC<AssignSegmentsAndRoutsProps> = ({
     >
       <SearchOrAddSegment
         onSearch={onSearch}
-        onAddRoute={() => {}}
-        isAdding={false}
+        onAddRoute={createNewChannel}
+        isAdding={createChannelResponse.isLoading}
         searchText={searchText}
         selectedTab={selectedTab}
       />

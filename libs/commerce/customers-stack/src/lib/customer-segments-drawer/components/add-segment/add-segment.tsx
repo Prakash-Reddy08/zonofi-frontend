@@ -13,6 +13,7 @@ export const AddSegment: React.FC<AddSegmentProps> = ({
   onSave,
   isAdding,
 }) => {
+  console.log(isAdding, 'isAdding');
   const [text, setText] = useState('');
   return (
     <div className="add-input-container primary-font-regular">
@@ -24,7 +25,13 @@ export const AddSegment: React.FC<AddSegmentProps> = ({
         value={text}
         onChange={(e) => setText(e.target.value)}
       />
-      <div onClick={() => onSave(text)} className="save">
+      <div
+        onClick={() => {
+          if (isAdding) return;
+          onSave(text);
+        }}
+        className={'save'}
+      >
         Save
       </div>
       <div className="cancel" onClick={onCancel}>
