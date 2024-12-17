@@ -178,7 +178,12 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
   };
 
   const setData = (newData: { id: string; value: string; msgId: string }[]) => {
-    const updatedArray = newData?.map((x: any) => x?.value) ?? [];
+    const updatedArray =
+      newData
+        ?.map((x: any) => x?.value)
+        ?.map((y) =>
+          Object.values(CampaignMessage)?.includes(y) ? `{{${y}}}` : y
+        ) ?? [];
 
     const components = campaignData?.template?.components?.map((x) => {
       if (x?.type === 'BODY') {
