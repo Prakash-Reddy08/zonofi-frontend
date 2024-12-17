@@ -116,6 +116,12 @@ const TemplateButtonsMap = (
     condition: !isDistrbutor,
     permissions: [],
   },
+  create_order: {
+    text: 'Create Order',
+    onPress: () => onButtonPress(ChatActionType.CREATE_ORDER, props),
+    condition: !isDistrbutor,
+    permissions: [],
+  },
   view_invoice: {
     text: 'View Invoice',
     onPress: () => onButtonPress(ChatActionType.VIEW_INVOICE, props),
@@ -807,6 +813,10 @@ export const useGetTemplateFromData = (
       entityId: msgData?.invoiceId,
     },
     view_campaign: {
+      customerId: msgCustomerId,
+      entityId: msgData?.id,
+    },
+    create_order: {
       customerId: msgCustomerId,
       entityId: msgData?.id,
     },
