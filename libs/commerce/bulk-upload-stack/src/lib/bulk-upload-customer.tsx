@@ -557,7 +557,6 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
   };
 
   const clearEmptyFields = (obj: any) => {
-    console.log("cleaning the object")
     return Object.fromEntries(
       Object.entries(obj)
       .filter(([_,value])=> value!==null && value!==undefined && value!== "")
