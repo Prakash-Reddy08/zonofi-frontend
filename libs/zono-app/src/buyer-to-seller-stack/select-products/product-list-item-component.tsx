@@ -13,6 +13,7 @@ interface ProductListItemProps {
   onPriceChange?: (productVariantId: number, newPrice: number) => void;
   needSelection?: boolean;
   isSelected: boolean;
+  needTextInput?: boolean;
 }
 
 export const ProductListItem: React.FC<ProductListItemProps> = ({
@@ -22,6 +23,7 @@ export const ProductListItem: React.FC<ProductListItemProps> = ({
   onPriceChange,
   needSelection = false,
   isSelected,
+  needTextInput = true,
 }) => {
   const handlePriceChange = (newPrice: string) => {
     const price = parseFloat(newPrice);
@@ -100,45 +102,60 @@ export const ProductListItem: React.FC<ProductListItemProps> = ({
               {Strings.PRICE}
             </Text>
 
-            <View style={[globalStyles.flexRowAlCenter, globalStyles.mT4]}>
-              <Text
-                style={[
-                  globalStyles.ttHovesDemiBold16,
-                  globalStyles.mL8,
-                  globalStyles.posAbsolute,
-                  {
-                    color: colors['lightTheme'].black,
-                    opacity: isSelected ? 1 : 0.6,
-                  },
-                ]}
-              >
-                {Strings.RUPEE_SIGN}
-              </Text>
-              <TextInput
-                editable={isSelected}
-                style={[
-                  globalStyles.borderWidth1,
-                  globalStyles.borderRd8,
-                  globalStyles.pV0,
-                  globalStyles.pL18,
-                  globalStyles.pR12,
-                  globalStyles.ttHovesDemiBold16,
-                  globalStyles.height35,
-                  globalStyles.width110,
-                  {
-                    borderColor: colors['lightTheme'].textSecondary,
-                    color: colors['lightTheme'].black,
-                    opacity: isSelected ? 1 : 0.6,
-                  },
-                ]}
-                onChangeText={handlePriceChange}
-                value={formatToIndianCurrency(
-                  String(item?.productVariantPrice)
-                )}
-                placeholder="000"
-                keyboardType={InputKeyboardType.NUMBER}
-              />
-            </View>
+            {needTextInput ? (
+              <View style={[globalStyles.flexRowAlCenter, globalStyles.mT4]}>
+                <Text
+                  style={[
+                    globalStyles.ttHovesDemiBold16,
+                    globalStyles.mL8,
+                    globalStyles.posAbsolute,
+                    {
+                      color: colors['lightTheme'].black,
+                      opacity: isSelected ? 1 : 0.6,
+                    },
+                  ]}
+                >
+                  {Strings.RUPEE_SIGN}
+                </Text>
+                <TextInput
+                  editable={isSelected}
+                  style={[
+                    globalStyles.borderWidth1,
+                    globalStyles.borderRd8,
+                    globalStyles.pV0,
+                    globalStyles.pL18,
+                    globalStyles.pR12,
+                    globalStyles.ttHovesDemiBold16,
+                    globalStyles.height35,
+                    globalStyles.width110,
+                    {
+                      borderColor: colors['lightTheme'].textSecondary,
+                      color: colors['lightTheme'].black,
+                      opacity: isSelected ? 1 : 0.6,
+                    },
+                  ]}
+                  onChangeText={handlePriceChange}
+                  value={formatToIndianCurrency(
+                    String(item?.productVariantPrice)
+                  )}
+                  placeholder="000"
+                  keyboardType={InputKeyboardType.NUMBER}
+                />
+              </View>
+            ) : (
+              <View>
+                <Text
+                  style={[
+                    globalStyles.ttHovesDemiBold16,
+                    { color: colors['lightTheme'].black },
+                  ]}
+                >
+                  {`${Strings.RUPEE_SIGN}${formatToIndianCurrency(
+                    String(item?.productVariantPrice)
+                  )}`}
+                </Text>
+              </View>
+            )}
           </View>
         </View>
       </TouchableOpacity>

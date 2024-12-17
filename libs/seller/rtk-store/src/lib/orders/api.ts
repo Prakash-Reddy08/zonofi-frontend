@@ -80,7 +80,7 @@ export const ordersApi = Api.injectEndpoints({
       addItemsToOrderResponse,
       { body: addItemsToOrderRequest; workspaceId: string }
     >({
-    query: (args) => ({
+      query: (args) => ({
         url: `hub/commerce-v2/orders/additemtoorder/${args.workspaceId}?sellerWorkspaceId=${args.workspaceId}`,
         method: 'POST',
         body: args.body,
@@ -127,6 +127,7 @@ export const ordersApi = Api.injectEndpoints({
                 key: ListInputItemOptions.cfa,
               })
             );
+            
             const tagInputItems = mapDataToInputItems(
               response?.data?.tags?.map((tag) => {
                 return { ...tag, tagId: tag?.tagId?.toString() };

@@ -74,13 +74,13 @@ export const userSlice = createSlice({
       state.userData = {
         ...action.payload,
         inviteUserType:
-          action.payload.inviteUserType ||
+          action.payload?.inviteUserType ||
           action.payload?.inviteDetails?.userType, // made a workaround for bug in returnsScreen, need to find rootcause
       };
-      if (action.payload.temptoken) {
+      if (action.payload?.temptoken) {
         state.token = action.payload.temptoken;
       } else {
-        state.token = action.payload.token;
+        state.token = action.payload?.token;
       }
     },
     logOut(state) {

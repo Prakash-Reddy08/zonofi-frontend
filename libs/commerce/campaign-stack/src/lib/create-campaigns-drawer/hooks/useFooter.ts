@@ -26,6 +26,10 @@ export const useFooter = (props: FooterProps) => {
     productsIds,
     productView,
     uploadFile,
+    startDate,
+    endDate,
+    startTime,
+    endTime,
   } = campaignData;
   const [openAddProductDrawer, setOpenAddProductDrawer] =
     useState<isOpenDrawerProps>({
@@ -41,17 +45,18 @@ export const useFooter = (props: FooterProps) => {
   const getPrimaryButtonStatus = () => {
     switch (currentStep) {
       case 'Details':
-        return (
-          _.isEmpty(error) &&
-          ((!_.isEmpty(fileData?.uri) && productView === 'LIST') ||
-            productView === 'GALLERY') &&
-          campaignName &&
-          campaignDescription
-        );
+        return _.isEmpty(error);
       case 'Products':
         return !isEmpty(productsIds);
       case 'Customers':
         return !isEmpty(customersIds);
+      case 'Preview':
+        return (
+          !isEmpty(startDate) &&
+          !isEmpty(endDate) &&
+          !isEmpty(startTime) &&
+          !isEmpty(endTime)
+        );
     }
   };
 
@@ -59,7 +64,8 @@ export const useFooter = (props: FooterProps) => {
     actionType === CampaignActionType.CAMPAIGN_EDIT
       ? _.isEmpty(campaignData?.campaignName) ||
         _.isEmpty(campaignData?.campaignDescription) ||
-        ((_.isEmpty(fileData?.uri) && _.isEmpty(campaignData.imageUri)) &&
+        (_.isEmpty(fileData?.uri) &&
+          _.isEmpty(campaignData.imageUri) &&
           campaignData.productView === 'LIST')
       : false;
 
