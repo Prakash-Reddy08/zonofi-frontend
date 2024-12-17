@@ -18,7 +18,6 @@ export const CampaignStack: React.FC = () => {
         name={ZONOAPPROUTES.PROMOTION_SEARCH_SCREEN}
         component={PromotionsSearchScreen}
       />
-      {/* PromotionsSearchScreen */}
     </Stack.Navigator>
   );
 };
