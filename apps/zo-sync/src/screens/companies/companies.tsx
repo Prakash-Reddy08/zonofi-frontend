@@ -14,6 +14,7 @@ import {
   tallyStockitemRequestPayload,
   tallyCustomerRequestPayload,
   tallyCompaniesRequestPayload,
+  tallyActiveCompanyRequestPayload,
 } from '@zonofi/sync-components';
 
 export const Companies: React.FC = () => {
@@ -21,7 +22,6 @@ export const Companies: React.FC = () => {
   const [selectedCompanies, setSelectedCompanies] = useState<string[]>([]);
   const [isSelectAll, setIsSelectAll] = useState(false);
   const [companiesList, setCompaniesList] = useState<any[]>([]);
-  const [companyName, setCompanyName] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const userData = useAppSelector(getUserData);
   const SellerworkspaceId = userData.workspaceId;
@@ -38,48 +38,138 @@ export const Companies: React.FC = () => {
         ? `http://${config.ipAddress}:${config.port}`
         : `http://localhost:${config?.port}`;
 
-      // @ts-ignore
-      window.electron
-        .getCompanies({
+      Promise.all([
+        // @ts-ignore
+        window.electron.getCompanies({
           hostname: hostname,
           xmlReqData: tallyCompaniesRequestPayload,
-        })
-        .then((response) => {
-          console.log('Raw API Response:', response);
+        }),
+        // @ts-ignore
+        window.electron.getActiveCompanies({
+          hostname: hostname,
+          xmlReqData: tallyActiveCompanyRequestPayload,
+        }),
+      ])
+        .then(([companiesResponse, activeCompaniesResponse]) => {
+          console.log('Raw API Response for getCompanies:', companiesResponse);
+          console.log('Raw API Response for getActiveCompanies:', activeCompaniesResponse);
 
           const parser = new DOMParser();
-          const xmlDoc = parser.parseFromString(response, 'application/xml');
+          const companiesXml = parser.parseFromString(companiesResponse, 'application/xml');
+          const activeCompaniesXml = parser.parseFromString(activeCompaniesResponse, 'application/xml');
 
-          const companies = xmlDoc.querySelectorAll('COLLECTION > COMPANY');
+          const companies = companiesXml.querySelectorAll('COLLECTION > COMPANY');
+          const activeCompanies = activeCompaniesXml.querySelectorAll('COLLECTION > COMPANY');
 
-          if (companies.length > 0) {
-            const fetchedCompanies = Array.from(companies).map(
-              (company, index) => {
-                const nameElement = company.querySelector('NAME');
-                return {
-                  id: `${index + 1}`,
-                  name: nameElement?.textContent || 'Unknown Company',
-                  status: 'Connected',
-                };
-              }
-            );
+          const fetchedCompanies = Array.from(companies).map((company, index) => {
+            const nameElement = company.querySelector('NAME');
+            return {
+              id: `${index + 1}`,
+              name: nameElement?.textContent || 'Unknown Company',
+              status: 'Disconnected',
+            };
+          });
 
-            console.log('Fetched Companies:', fetchedCompanies);
+          const fetchedActiveCompanies = Array.from(activeCompanies).map((company, index) => {
+            const nameElement = company.querySelector('NAME');
+            return {
+              id: `${index + 1}`,
+              name: nameElement?.textContent || 'Unknown Company',
+              status: 'Connected',
+            };
+          });
 
-            setCompaniesList(fetchedCompanies);
-          } else {
-            console.log('No companies found in the response.');
-          }
+          const activeCompanyNames = fetchedActiveCompanies.map((company) => company.name);
 
+          const updatedCompanies = fetchedCompanies.map((company) => {
+            if (activeCompanyNames.includes(company.name)) {
+              return {
+                ...company,
+                status: 'Connected',
+              };
+            }
+            return company;
+          });
+
+          setCompaniesList(updatedCompanies);
           setLoading(false);
         })
         .catch((error) => {
           console.error('Error fetching companies:', error);
           setLoading(false);
         });
-      setLoading(false);
     }
-  }, []);
+  }, [config]);
+
+  const fetchCompaniesData = async () => {
+    if (config?.port) {
+      setLoading(true);
+      const hostname = config?.ipAddress
+        ? `http://${config.ipAddress}:${config.port}`
+        : `http://localhost:${config?.port}`;
+
+      try {
+        const [companiesResponse, activeCompaniesResponse] = await Promise.all([
+          // @ts-ignore
+          window.electron.getCompanies({
+            hostname: hostname,
+            xmlReqData: tallyCompaniesRequestPayload,
+          }),
+          // @ts-ignore
+          window.electron.getActiveCompanies({
+            hostname: hostname,
+            xmlReqData: tallyActiveCompanyRequestPayload,
+          }),
+        ]);
+
+        console.log('Raw API Response for getCompanies:', companiesResponse);
+        console.log('Raw API Response for getActiveCompanies:', activeCompaniesResponse);
+
+        const parser = new DOMParser();
+        const companiesXml = parser.parseFromString(companiesResponse, 'application/xml');
+        const activeCompaniesXml = parser.parseFromString(activeCompaniesResponse, 'application/xml');
+
+        const companies = companiesXml.querySelectorAll('COLLECTION > COMPANY');
+        const activeCompanies = activeCompaniesXml.querySelectorAll('COLLECTION > COMPANY');
+
+        const fetchedCompanies = Array.from(companies).map((company, index) => {
+          const nameElement = company.querySelector('NAME');
+          return {
+            id: `${index + 1}`,
+            name: nameElement?.textContent || 'Unknown Company',
+            status: 'Disconnected',
+          };
+        });
+
+        const fetchedActiveCompanies = Array.from(activeCompanies).map((company, index) => {
+          const nameElement = company.querySelector('NAME');
+          return {
+            id: `${index + 1}`,
+            name: nameElement?.textContent || 'Unknown Company',
+            status: 'Connected',
+          };
+        });
+
+        const activeCompanyNames = fetchedActiveCompanies.map((company) => company.name);
+
+        const updatedCompanies = fetchedCompanies.map((company) => {
+          if (activeCompanyNames.includes(company.name)) {
+            return {
+              ...company,
+              status: 'Connected',
+            };
+          }
+          return company;
+        });
+
+        setCompaniesList(updatedCompanies);
+      } catch (error) {
+        console.error('Error fetching companies:', error);
+      } finally {
+        setLoading(false);
+      }
+    }
+  };
 
   const handleSelectAll = () => {
     if (isSelectAll) {
@@ -119,13 +209,9 @@ export const Companies: React.FC = () => {
 
         responses.forEach((response, index) => {
           if (response) {
-            combinedXmlData += `<DATA_${index + 1}>${response}</DATA_${
-              index + 1
-            }>`;
+            combinedXmlData += `<DATA_${index + 1}>${response}</DATA_${index + 1}>`;
           } else {
-            combinedXmlData += `<DATA_${index + 1}>No data available</DATA_${
-              index + 1
-            }>`;
+            combinedXmlData += `<DATA_${index + 1}>No data available</DATA_${index + 1}>`;
           }
         });
 
@@ -210,6 +296,12 @@ export const Companies: React.FC = () => {
             <li className="syncnow">
               <button onClick={SyncData} disabled={Syncing}>
                 {Syncing ? 'Syncing...' : 'Sync Now'}
+              </button>
+            </li>
+            <span className="Refreshpipeline">|</span>
+            <li className="syncnow">
+              <button onClick={fetchCompaniesData}>
+                {Syncing ? 'Refreshing...' : 'Refresh'}
               </button>
             </li>
           </ul>

@@ -7,7 +7,6 @@ import {
   getUserData,
   getWorkspaceId,
   ListErpUploadsStatus,
-  ListProductUploadStatus,
   useAppSelector,
   useLazyGetUploadBatchUploadQuery,
   useListErpUploadsMutation,
@@ -187,8 +186,43 @@ export const Ledger: React.FC = () => {
     }
   };
 
+  useEffect(() => {  
+    const fetchLedgerDetails = () => {
+      setLoading(true);
+  
+      const params: any = {
+        entity: 'LEDGER_DETAILS',
+        erpSystemCode,
+        sellerWorkspaceId,
+      };
+  
+      getUploadBatchDetails({ params })
+        .then((response: any) => {
+          const ledgers: Ledger[] =
+            response?.data?.records?.map((item: any) => ({
+              transactionRefNumber: item?.transactionReferenceCode || 'N/A',
+              customerName: item?.customerFirmName || 'N/A',
+              paymentDate: moment(item?.transactionDate).format('DD/MM/YYYY, hh:mm a') || 'N/A',
+              paymentId: item?.docNumber || 'N/A',
+              amountPaid: item?.transactionAmount || 'N/A',
+              transactionType: item?.transactionType || 'N/A',
+              status: item?.upload_status || 'Unknown',
+            })) || [];
+          setLedgerRecords(ledgers);
+        })
+        .catch((error) => {
+          console.error('Error fetching batch details:', error);
+          setLedgerRecords([]);
+        })
+        .finally(() => {
+          setLoading(false);
+        });
+    };
+  
+    fetchLedgerDetails();
+  }, [selectedId, erpSystemCode, sellerWorkspaceId]);
+
   const listLedgerCall = () => {
-    setLoading(true);
     listErpHistoryAPI({
       workspaceId,
       params: {
@@ -211,7 +245,6 @@ export const Ledger: React.FC = () => {
         setDropdownOptions([]);
       })
       .finally(() => {
-        setLoading(false);
       });
   };
 
@@ -246,11 +279,9 @@ export const Ledger: React.FC = () => {
           status: item?.upload_status || 'Unknown',
         })) || [];
       setLedgerRecords(ledgers);
-      sessionStorage.setItem('ledgers', JSON.stringify(ledgers));
     } catch (error) {
       console.error('Error fetching batch details:', error);
       setLedgerRecords([]);
-      sessionStorage.setItem('ledgers', JSON.stringify([]));
     } finally {
       setLoading(false);
     }
@@ -385,7 +416,7 @@ export const Ledger: React.FC = () => {
                         alt="No Ledgers"
                       />
                     </span>
-                    No ledger records found
+                    No ledger found
                   </td>
                 </tr>
               )}

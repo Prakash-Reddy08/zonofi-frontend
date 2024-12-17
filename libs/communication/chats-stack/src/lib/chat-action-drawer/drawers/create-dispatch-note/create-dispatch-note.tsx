@@ -3,6 +3,7 @@ import { DrawerWrapperNew } from '@zonofi/zo-components';
 import {
   closeChatActionDrawer,
   dispatch,
+  Docs,
   getChatActionDrawer,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
@@ -34,6 +35,7 @@ export interface DispatchNoteState {
   uri: string;
   isFileUploading: boolean;
   isDispatchSelected:boolean;
+  isFileUploaded: boolean;
 }
 
 export const dispatchNoteInitialState: DispatchNoteState = {
@@ -57,7 +59,8 @@ export const dispatchNoteInitialState: DispatchNoteState = {
   selectedFileType: '',
   uri: '',
   isFileUploading: false,
-  isDispatchSelected:false
+  isDispatchSelected:false,
+  isFileUploaded: false
 };
 
 const CreateDispatchNote = () => {

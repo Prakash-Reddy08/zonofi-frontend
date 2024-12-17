@@ -4,11 +4,13 @@ import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import dayjs from 'dayjs';
+import './zo-date-picker.scss';
 
 interface DatePickerProps {
   /**
    * Provide the label of date picker.
    */
+  title?: string;
   label: string;
   /**
    * Date picker is reqired of not (by default isRequired: false).
@@ -66,6 +68,7 @@ interface DatePickerProps {
 export const ZoDatePicker = (props: DatePickerProps) => {
   const {
     label,
+    title,
     isRequired = false,
     onChange,
     placeholder,
@@ -83,6 +86,8 @@ export const ZoDatePicker = (props: DatePickerProps) => {
 
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+  const [isFocused, setIsFocused] = useState(false);
+
   const inputFeildStyleContainer = {
     ...theme.fontConfig.regular,
     fontSize: '14px',

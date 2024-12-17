@@ -39,9 +39,13 @@ export const useUploadFileSetup = (props: UploadFileSetupProps) => {
   const openFileSelector = () => {
     getDocumentAsync({})
       .then((result) => {
-        setUploadedFile(result?.output[0]?.file);
-        onChange('uri', result?.output[0]?.uri?.toString());
-        setIsFileUploaded(true);
+        const file = result?.output[0]?.file;
+        if (file){
+          setUploadedFile(file);
+          onChange('uri', result?.output[0]?.uri?.toString());
+          setIsFileUploaded(true);
+          onChange("isFileUploaded", true);
+        }
       })
       .catch((err) => {
         console.log('err: ', err);
@@ -83,6 +87,8 @@ export const useUploadFileSetup = (props: UploadFileSetupProps) => {
       }
       onChange(key, '');
     }
+
+    onChange('isFileUploaded', false);
   };
 
   useEffect(() => {

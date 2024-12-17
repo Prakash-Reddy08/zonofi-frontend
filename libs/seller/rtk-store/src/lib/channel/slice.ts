@@ -505,9 +505,8 @@ export const getAllAppChannels = createSelector(
   (state) => state?.appChannels
 );
 
-export const getCustomerThreads = createSelector(
-  getCommsSliceState,
-  (state) => state.customerThreads
+export const getCustomerThreads = createSelector(getCommsSliceState, (state) =>
+  Object.values(state.customerThreads)
 );
 
 export const getIssueThreads = createSelector(getCommsSliceState, (state) => {
@@ -537,9 +536,8 @@ export const getAllIssueThreads = createSelector(
   (state) => state.issueThreads
 );
 
-export const getGroupThreads = createSelector(
-  getCommsSliceState,
-  (state) => state.groupThreads
+export const getGroupThreads = createSelector(getCommsSliceState, (state) =>
+  Object.values(state.groupThreads)
 );
 
 export const getAllChannelsAndThreads = createSelector(

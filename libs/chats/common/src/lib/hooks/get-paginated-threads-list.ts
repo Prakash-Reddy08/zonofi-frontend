@@ -29,16 +29,18 @@ interface UnreadMessageCount {
   count: number;
 }
 type UnreadMessageCountEntry = Record<string, UnreadMessageCount>;
+type NextPageToken = Record<ChannelCustomType, string | undefined>;
 
-export const useGetPaginatedThreadsList = (
-  // workspaceIds: string[],
-  type: ChannelCustomType
-) => {
+export const useGetPaginatedThreadsList = (type: ChannelCustomType) => {
   const pubnub = usePubNub();
   const uuid = getUserId(store.getState());
   const loggedInUserType = useGetLoggedInUserType();
   const isDistributor = loggedInUserType === 'distributor';
-  const nextPageTokenRef = useRef<string | undefined>(undefined);
+  const nextPageTokenRef = useRef<NextPageToken>({
+    customerthread: undefined,
+    issuethread: undefined,
+    groupthread: undefined,
+  });
   const hasNextPageRef = useRef<boolean>(true);
   const channelDataRef = useRef<ChannelDataEntry>({});
   const unreadCountInputDataRef = useRef<ChannelUnreadCountEntry>({
@@ -50,9 +52,6 @@ export const useGetPaginatedThreadsList = (
   const filter = useMemo(() => {
     const constantFilter = `channel.custom.title != "" || channel.custom.title == "zo.ai"`;
     const exceptInbound = `channel.id != "${uuid}_inbound_v1"`;
-    // const filterWorkspaceId = workspaceIds
-    //   .map((wId) => `custom.sid == "${wId}"`)
-    //   .join(' || ');
     const filterType = `channel.custom.type == "${type}"`;
     return `(${filterType}) && ${constantFilter} && (${exceptInbound})`;
   }, [type, uuid]);
@@ -94,23 +93,35 @@ export const useGetPaginatedThreadsList = (
     if (!pubnub) return;
     const { channels, timetokens, metadata } = unreadCountInputDataRef.current;
 
-    const response = await pubnub.messageCounts({
-      channels,
-      channelTimetokens: timetokens,
-    });
-    const unreadMessages: UnreadMessageCountEntry = {};
-    Object.entries(response.channels).forEach(([ch, cnt]) => {
-      unreadMessages[ch] = {
-        type: metadata[ch]?.type || '',
-        count: cnt,
-      };
-    });
+    try {
+      const response = await pubnub.messageCounts({
+        channels,
+        channelTimetokens: timetokens,
+      });
+      const unreadMessages: UnreadMessageCountEntry = {};
+      Object.entries(response.channels).forEach(([ch, cnt]) => {
+        unreadMessages[ch] = {
+          type: metadata[ch]?.type || '',
+          count: cnt,
+        };
+      });
 
-    dispatch(updateUnreadMessageCount(unreadMessages));
+      dispatch(updateUnreadMessageCount(unreadMessages));
+    } catch (error) {
+      console.error(error);
+    } finally {
+      unreadCountInputDataRef.current = {
+        channels: [],
+        timetokens: [],
+        metadata: {},
+      };
+    }
   }, [pubnub]);
 
   const fetchChannelMetadata = useCallback(async () => {
     if (!pubnub) return;
+
+    const nextPageToken = nextPageTokenRef.current[type];
 
     const response: Pubnub.ManageMembershipsResponse<
       Pubnub.ObjectCustom,
@@ -124,7 +135,7 @@ export const useGetPaginatedThreadsList = (
         totalCount: true,
       },
       limit: BATCH_SIZE,
-      page: { next: nextPageTokenRef.current },
+      page: { next: nextPageToken },
       sort: { 'channel.updated': 'desc' },
       filter,
     });
@@ -147,10 +158,10 @@ export const useGetPaginatedThreadsList = (
     }
     await fetchUnreadMessageCount();
 
-    if (response.next !== nextPageTokenRef.current) {
-      nextPageTokenRef.current = response.next;
+    if (response.next !== nextPageToken) {
+      nextPageTokenRef.current[type] = response.next;
     }
-  }, [fetchUnreadMessageCount, filter, processChannelData, pubnub, uuid]);
+  }, [fetchUnreadMessageCount, filter, processChannelData, pubnub, type, uuid]);
 
   return { fetchChannelMetadata, hasNextPage: hasNextPageRef.current };
 };
