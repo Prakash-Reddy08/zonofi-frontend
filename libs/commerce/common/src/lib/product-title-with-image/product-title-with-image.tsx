@@ -55,7 +55,11 @@ export const ProductTitleWithImage: React.FC<ProductTitleWithImageProps> = ({
             </>
           ) : null}
         </div>
-        <span className="product-title-with-image-name  primary-font-bold">
+        <span
+          className={`primary-font-bold ${
+            onClick() ? 'product-title-with-image-name' : 'product-title-text'
+          }`}
+        >
           {product?.name}
         </span>
         <span className="product-title-with-image-categories  primary-font-regular">

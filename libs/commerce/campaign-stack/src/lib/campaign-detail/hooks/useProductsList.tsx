@@ -378,7 +378,7 @@ export const useProductsList = (props: ProductsListProps) => {
 
       return {
         productTitle: {
-          title: <ProductTitleWithImage product={product} onClick={() => {}} />,
+          title: <ProductTitleWithImage product={product} onClick={() => null} />,
           image: (
             <div
               onClick={() => {
