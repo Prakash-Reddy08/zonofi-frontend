@@ -19,6 +19,7 @@ import {
   dispatch,
   updateSearchKey,
   updateSearchActive,
+  WhatsappTemplateData,
 } from '@zonofi/seller-rtk-store';
 import { ImageUploadModalContent } from './views';
 import { Templates } from './views/templates';
@@ -30,6 +31,7 @@ interface CreateCampaignDrawerProps {
   setRecentAddedCustomerIds?: (ids: string[]) => void;
   setRecentAddedProductIds?: (ids: string[]) => void;
   setIsDetailsUpdated?: React.Dispatch<React.SetStateAction<boolean>>;
+  setActionType?: React.Dispatch<React.SetStateAction<CampaignActionType>>;
 }
 export interface CampaignDataProps {
   campaignName: string;
@@ -46,6 +48,17 @@ export interface CampaignDataProps {
   uploadFile?: File | undefined;
   publishNow: boolean;
   status?: PublishStatus;
+  messages?: { id: string; value: string; msgId: string; }[];
+  template?: WhatsappTemplateData;
+  whatsAddEnabled?: boolean;
+  AddId?: string;
+  postId?: string;
+  templateDescription?: string;
+  startDate?: string;
+  endDate?: string;
+  startTime?: string;
+  endTime?: string;
+
 }
 
 export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
@@ -55,6 +68,7 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
   setRecentAddedCustomerIds,
   setRecentAddedProductIds,
   setIsDetailsUpdated,
+  setActionType,
 }) => {
   const {
     currentStep,
@@ -85,6 +99,7 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
     fileSize,
     cancelUpload,
     base64Uri,
+    setSelectedTemplate,
   } = useCreateCampaign({
     onClose,
     actionType,
@@ -120,7 +135,10 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
             status={campaignData.status}
           />
           {actionType === CampaignActionType.TEMPLATE_VIEW ? (
-            <Templates />
+            <Templates
+              setSelectedTemplate_={setSelectedTemplate}
+              setActionType={setActionType}
+            />
           ) : (
             <>
               <Campaign

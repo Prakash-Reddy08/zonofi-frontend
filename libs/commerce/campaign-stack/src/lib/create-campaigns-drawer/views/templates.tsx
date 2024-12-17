@@ -1,14 +1,16 @@
 import React from 'react';
 import { useTemplates } from '../hooks/useTemplates';
 import { TemplateHeader } from '../sections/template-header';
-import { getWorkspace, useAppSelector } from '@zonofi/seller-rtk-store';
+import {
+  getWorkspace,
+  useAppSelector,
+  WhatsappTemplateData,
+  CampaignActionType,
+} from '@zonofi/seller-rtk-store';
 import { GetString } from '@zonofi/zo-components';
 import { globalStyles, SHARED_SVGS, TableSkeleton } from '@zonofi/shared';
 import _ from 'lodash';
-
-interface TemplatesProps {}
-
-interface Template {
+export interface Template {
   campaignName: string;
   campaignDescription: string;
   productView: string;
@@ -17,9 +19,24 @@ interface Template {
     imgUrl: string;
     productDescription: string;
   }[];
+  messages: {
+    id: string;
+    value: string;
+    msgId: string;
+  }[];
+  template: WhatsappTemplateData;
+  templateDescription: string;
 }
 
-export const Templates: React.FC<TemplatesProps> = () => {
+interface TemplatesProps {
+  setSelectedTemplate_?: React.Dispatch<Template>;
+  setActionType?: React.Dispatch<React.SetStateAction<CampaignActionType>>;
+}
+
+export const Templates: React.FC<TemplatesProps> = ({
+  setSelectedTemplate_,
+  setActionType,
+}) => {
   const {
     templateData,
     selectedTemplate,
@@ -30,7 +47,13 @@ export const Templates: React.FC<TemplatesProps> = () => {
   const workspace = useAppSelector(getWorkspace);
   const renderTemplate = (template: Template) => {
     return template?.productView === 'LIST' ? (
-      <div className="campaign-template-list-item">
+      <div
+        className="campaign-template-list-item"
+        onClick={() => {
+          setSelectedTemplate_ && setSelectedTemplate_(template);
+          setActionType && setActionType(CampaignActionType.CREATE_CAMPAIGN);
+        }}
+      >
         <GetString
           text="Campaign Template"
           fontStyle="bold"
@@ -76,7 +99,12 @@ export const Templates: React.FC<TemplatesProps> = () => {
         </div>
       </div>
     ) : (
-      <div className="campaign-template-list-item">
+      <div
+        className="campaign-template-list-item"
+        onClick={() => {
+          setSelectedTemplate_ && setSelectedTemplate_(template);
+        }}
+      >
         <GetString
           text="Carousel Template"
           fontStyle="bold"
@@ -128,7 +156,7 @@ export const Templates: React.FC<TemplatesProps> = () => {
         templates={templates}
       />
       {isTemplatesLoading ? (
-        <div style={{ flex: 1, display: 'flex' }}>
+        <div style={{ flex: 1, display: 'flex', backgroundColor: '#fff' }}>
           <TableSkeleton columnCount={3} />
         </div>
       ) : (

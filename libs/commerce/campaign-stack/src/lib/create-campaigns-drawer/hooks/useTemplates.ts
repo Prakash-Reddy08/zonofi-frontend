@@ -4,6 +4,7 @@ import {
   getSelectedPrincipalAccount,
   useGetWhatsappTemplatesMutation,
   SelectedTemplate,
+  CampaignMessage,
 } from '@zonofi/seller-rtk-store';
 import React from 'react';
 
@@ -74,11 +75,25 @@ export const useTemplates = () => {
             };
           }) ?? [];
         return {
+          //
           campaignName: campaign?.name,
           campaignDescription,
+          templateDescription: campaignBody?.text ?? '',
           productView,
           imageUri,
           productList,
+          messages: campaignBody?.example?.body_text?.[0]
+            ? campaignBody?.example?.body_text?.[0]?.map((value, index) => ({
+                id: Object.values(CampaignMessage)?.includes(
+                  value as CampaignMessage
+                )
+                  ? value
+                  : CampaignMessage.CUSTOM_MESSAGE,
+                value,
+                msgId: `message${index + 1}`
+              }))
+            : [],
+          template: campaign,
         };
       }) ?? [];
     if (templateType === SelectedTemplate.CAROUSEL) {

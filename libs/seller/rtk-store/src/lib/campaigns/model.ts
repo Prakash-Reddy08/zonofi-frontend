@@ -118,6 +118,14 @@ export interface CampaignItem {
   type: string;
 }
 
+export enum CampaignMessage {
+  CUSTOMER_CONTACT_NAME = 'customer_contact_name',
+  CUSTOMER_FIRM_NAME  = 'customer_firm_name',
+  SELLER_FIRM_NAME = 'seller_firm_name',
+  SELLER_WABA_NUMBER = 'seller_waba_number',
+  CUSTOM_MESSAGE = 'custom_message'
+}
+
 interface customer {
   createdAt: string;
   updatedAt: string;
