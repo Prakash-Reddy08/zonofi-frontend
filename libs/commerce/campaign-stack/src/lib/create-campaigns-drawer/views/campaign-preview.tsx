@@ -151,7 +151,6 @@ export const CampaignPreview: React.FC<CampaignPreviewProps> = ({
             text={campaignData?.productsIds?.length?.toString() ?? ''}
             fontSize="12px"
             fontStyle="regular"
-            style={{ ...globalStyles.mT4 }}
           />
 
           <GetString
@@ -165,7 +164,6 @@ export const CampaignPreview: React.FC<CampaignPreviewProps> = ({
             text={campaignData?.customersIds?.length?.toString() ?? ''}
             fontSize="12px"
             fontStyle="regular"
-            style={{ ...globalStyles.mT4 }}
           />
         </div>
 
@@ -211,7 +209,6 @@ export const CampaignPreview: React.FC<CampaignPreviewProps> = ({
               text={campaignData?.AddId ?? ''}
               fontSize="12px"
               fontStyle="regular"
-              style={{ ...globalStyles.mT4 }}
             />
 
             <GetString
@@ -225,7 +222,6 @@ export const CampaignPreview: React.FC<CampaignPreviewProps> = ({
               text={campaignData?.postId ?? ''}
               fontSize="12px"
               fontStyle="regular"
-              style={{ ...globalStyles.mT4 }}
             />
           </div>
         )}
