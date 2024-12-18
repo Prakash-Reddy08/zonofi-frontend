@@ -172,7 +172,7 @@ export const Login: React.FC = () => {
       setUserPref(pref);
       if (pref?.userData?.workspaceId) {
         dispatch(onAuthSuccess(pref?.userData));
-        navigate('/syncfile');
+        navigate('/home');
       }
     });
   }, []);
