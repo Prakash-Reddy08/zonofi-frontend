@@ -21,6 +21,8 @@ import Popup from 'reactjs-popup';
 interface IThreadsTab {
   tab: ChannelDetails;
   fromActivites?: boolean;
+  size?: number;
+  start?: number;
 }
 
 const ThreadTag: React.FC<ThreadTagListItem> = ({
@@ -181,6 +183,8 @@ const TabContents: React.FC<{
 const ThreadsTabView: React.FC<IThreadsTab> = ({
   tab,
   fromActivites = false,
+  size,
+  start,
 }) => {
   const {
     id: threadId,
@@ -206,9 +210,13 @@ const ThreadsTabView: React.FC<IThreadsTab> = ({
   return (
     <div
       onClick={onPress}
-      className={`threads-tab-list-item ${
+      className={`threads-list-item threads-tab-list-item ${
         threadId === currentThread ? 'selected' : ''
       }`}
+      style={{
+        height: size ? `${size}px` : undefined,
+        transform: start ? `translateY(${start}px)` : undefined,
+      }}
     >
       <div className="item-container">
         {type !== ChannelTypeEnum.ISSUETHREAD ? (
