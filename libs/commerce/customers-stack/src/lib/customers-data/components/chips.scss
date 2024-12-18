@@ -7,13 +7,13 @@
 .chip-tag {
   padding-inline: 4px;
   padding-right: 6px;
-  font-weight: 600;
   font-size: 12px;
   letter-spacing: -0.08px;
   line-height: 12px;
   border-radius: 3px;
   display: flex;
   gap: 2px;
+  font-weight: 400 !important;
 }
 
 .more-chip-tags-count {

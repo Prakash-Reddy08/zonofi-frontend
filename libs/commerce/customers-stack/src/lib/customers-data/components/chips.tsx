@@ -17,7 +17,7 @@ const ChipTag: React.FC<ChipsListItem> = ({
   const { theme } = useContext(ThemeContext);
   return (
     <div
-      style={{ backgroundColor, color, ...theme.fontConfig.semiBold }}
+      style={{ backgroundColor, color, ...theme.fontConfig.regular }}
       className="chip-tag"
     >
       {icon && <img src={icon} alt="tag-icon" />}
@@ -35,7 +35,7 @@ const MoreChips: React.FC<{ tags: ChipsListItem[] }> = ({ tags = [] }) => {
       trigger={
         <div
           className="more-chip-tags-count"
-          style={{ ...theme.fontConfig.semiBold, color: theme.text.primary }}
+          style={{ ...theme.fontConfig.regular, color: theme.text.primary }}
         >
           {`+ ${tags.length}`}
         </div>
