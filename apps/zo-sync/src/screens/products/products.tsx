@@ -66,7 +66,7 @@ export const Products = () => {
             COLUMN MAPPING FOUND
           </span>
         );
-        case ListErpUploadsStatus.ANALYSED:
+      case ListErpUploadsStatus.ANALYSED:
         return (
           <span
             style={{
@@ -164,20 +164,20 @@ export const Products = () => {
             FAILED
           </span>
         );
-        case ListErpUploadsStatus.TRANSFORMED:
-          return (
-            <span
-              style={{
-                padding: '4px 7px',
-                backgroundColor: '#c936311a',
-                borderRadius: 4,
-                color: '#c93631',
-                fontSize: 10,
-              }}
-            >    
-            TRANSFORMED        
-            </span>
-          );
+      case ListErpUploadsStatus.TRANSFORMED:
+        return (
+          <span
+            style={{
+              padding: '4px 7px',
+              backgroundColor: '#c936311a',
+              borderRadius: 4,
+              color: '#c93631',
+              fontSize: 10,
+            }}
+          >
+            TRANSFORMED
+          </span>
+        );
       default:
         return <>-</>;
     }
@@ -356,9 +356,7 @@ export const Products = () => {
               {dropdownOptions.length > 0 ? (
                 dropdownOptions.map((option, index) => (
                   <option key={index} value={option.id}>
-                    {`ID: ${option.id} | Created At: ${new Date(
-                      option.createdAt
-                    ).toLocaleString()}`}
+                    {`ID: ${option.id} | Created At: ${option.createdAt}`}
                   </option>
                 ))
               ) : (

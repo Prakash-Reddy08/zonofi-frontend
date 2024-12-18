@@ -261,7 +261,7 @@ export const Companies: React.FC = () => {
         formData.append('files', blob, 'tally.xml');
         erpFileUploadAPI({
           params: {
-            syncType: 'Manual',
+            syncType: 'Automatic',
             erpSystemCode,
             companyCode,
           },
