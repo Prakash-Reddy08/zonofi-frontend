@@ -1,7 +1,7 @@
 import {
   ChannelDetails,
   dispatch,
-  getUserId,
+  getUserData,
   store,
   updateUnreadMessageCount,
   upsertChannel,
@@ -33,7 +33,7 @@ type NextPageToken = Record<ChannelCustomType, string | undefined>;
 
 export const useGetPaginatedThreadsList = (type: ChannelCustomType) => {
   const pubnub = usePubNub();
-  const uuid = getUserId(store.getState());
+  const uuid = getUserData(store.getState())?.id;
   const loggedInUserType = useGetLoggedInUserType();
   const isDistributor = loggedInUserType === 'distributor';
   const nextPageTokenRef = useRef<NextPageToken>({
