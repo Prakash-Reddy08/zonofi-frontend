@@ -90,7 +90,7 @@ export const useTemplates = () => {
                 )
                   ? value
                   : CampaignMessage.CUSTOM_MESSAGE,
-                value,
+                value : '',
                 msgId: `message${index + 1}`
               }))
             : [],
