@@ -333,6 +333,7 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
               borderRadius: 50,
               borderColor: colors['lightTheme'].black,
             },
+            { backgroundColor: colors['lightTheme'].black },
           ]}
         >
           {isLoading &&
@@ -374,7 +375,7 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
                 {
                   color: isLoading
                     ? colors['lightTheme'].grey
-                    : colors['lightTheme'].textPrimary,
+                    : colors['lightTheme'].white,
                 },
               ]}
               onBlur={() => {
@@ -428,7 +429,7 @@ const QuantityButton: React.FC<QuantityButtonProps> = ({
           color={
             isLoading || isMoq
               ? colors['lightTheme'].silverSand
-              : colors['lightTheme'].black
+              : colors['lightTheme'].white
           }
           size={21}
         />
@@ -444,7 +445,7 @@ const QuantityButton: React.FC<QuantityButtonProps> = ({
           borderRadius: 50,
         },
       ]}
-      gradientColor={[colors['lightTheme'].white, colors['lightTheme'].white]}
+      gradientColor={[colors['lightTheme'].black, colors['lightTheme'].black]}
       disabled={isLoading || isMoq}
     />
   );
