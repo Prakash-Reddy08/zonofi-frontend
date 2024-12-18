@@ -5,6 +5,7 @@ import {
   getSelectedErpType,
   getSettingsPreference,
   getUserData,
+  getWorkspaceId,
   getWorkspaces,
   useAppSelector,
   useErpFileUploadMutation,
@@ -30,6 +31,7 @@ export const Companies: React.FC = () => {
   const SellerworkspaceId = userData.workspaceId;
   const erpSystemCode = useAppSelector(getSelectedErpType);
   const workspace = useAppSelector(getWorkspaces);
+  const workspaceId = useAppSelector(getWorkspaceId);
   const config = useAppSelector(getSettingsPreference);
   const companyCode = workspace[0]?.code;
   const [Syncing, setIsSyncing] = useState(false);
@@ -55,34 +57,53 @@ export const Companies: React.FC = () => {
       ])
         .then(([companiesResponse, activeCompaniesResponse]) => {
           console.log('Raw API Response for getCompanies:', companiesResponse);
-          console.log('Raw API Response for getActiveCompanies:', activeCompaniesResponse);
+          console.log(
+            'Raw API Response for getActiveCompanies:',
+            activeCompaniesResponse
+          );
 
           const parser = new DOMParser();
-          const companiesXml = parser.parseFromString(companiesResponse, 'application/xml');
-          const activeCompaniesXml = parser.parseFromString(activeCompaniesResponse, 'application/xml');
+          const companiesXml = parser.parseFromString(
+            companiesResponse,
+            'application/xml'
+          );
+          const activeCompaniesXml = parser.parseFromString(
+            activeCompaniesResponse,
+            'application/xml'
+          );
 
-          const companies = companiesXml.querySelectorAll('COLLECTION > COMPANY');
-          const activeCompanies = activeCompaniesXml.querySelectorAll('COLLECTION > COMPANY');
+          const companies = companiesXml.querySelectorAll(
+            'COLLECTION > COMPANY'
+          );
+          const activeCompanies = activeCompaniesXml.querySelectorAll(
+            'COLLECTION > COMPANY'
+          );
 
-          const fetchedCompanies = Array.from(companies).map((company, index) => {
-            const nameElement = company.querySelector('NAME');
-            return {
-              id: `${index + 1}`,
-              name: nameElement?.textContent || 'Unknown Company',
-              status: 'Disconnected',
-            };
-          });
+          const fetchedCompanies = Array.from(companies).map(
+            (company, index) => {
+              const nameElement = company.querySelector('NAME');
+              return {
+                id: `${index + 1}`,
+                name: nameElement?.textContent || 'Unknown Company',
+                status: 'Disconnected',
+              };
+            }
+          );
 
-          const fetchedActiveCompanies = Array.from(activeCompanies).map((company, index) => {
-            const nameElement = company.querySelector('NAME');
-            return {
-              id: `${index + 1}`,
-              name: nameElement?.textContent || 'Unknown Company',
-              status: 'Connected',
-            };
-          });
+          const fetchedActiveCompanies = Array.from(activeCompanies).map(
+            (company, index) => {
+              const nameElement = company.querySelector('NAME');
+              return {
+                id: `${index + 1}`,
+                name: nameElement?.textContent || 'Unknown Company',
+                status: 'Connected',
+              };
+            }
+          );
 
-          const activeCompanyNames = fetchedActiveCompanies.map((company) => company.name);
+          const activeCompanyNames = fetchedActiveCompanies.map(
+            (company) => company.name
+          );
 
           const updatedCompanies = fetchedCompanies.map((company) => {
             if (activeCompanyNames.includes(company.name)) {
@@ -126,14 +147,25 @@ export const Companies: React.FC = () => {
         ]);
 
         console.log('Raw API Response for getCompanies:', companiesResponse);
-        console.log('Raw API Response for getActiveCompanies:', activeCompaniesResponse);
+        console.log(
+          'Raw API Response for getActiveCompanies:',
+          activeCompaniesResponse
+        );
 
         const parser = new DOMParser();
-        const companiesXml = parser.parseFromString(companiesResponse, 'application/xml');
-        const activeCompaniesXml = parser.parseFromString(activeCompaniesResponse, 'application/xml');
+        const companiesXml = parser.parseFromString(
+          companiesResponse,
+          'application/xml'
+        );
+        const activeCompaniesXml = parser.parseFromString(
+          activeCompaniesResponse,
+          'application/xml'
+        );
 
         const companies = companiesXml.querySelectorAll('COLLECTION > COMPANY');
-        const activeCompanies = activeCompaniesXml.querySelectorAll('COLLECTION > COMPANY');
+        const activeCompanies = activeCompaniesXml.querySelectorAll(
+          'COLLECTION > COMPANY'
+        );
 
         const fetchedCompanies = Array.from(companies).map((company, index) => {
           const nameElement = company.querySelector('NAME');
@@ -144,16 +176,20 @@ export const Companies: React.FC = () => {
           };
         });
 
-        const fetchedActiveCompanies = Array.from(activeCompanies).map((company, index) => {
-          const nameElement = company.querySelector('NAME');
-          return {
-            id: `${index + 1}`,
-            name: nameElement?.textContent || 'Unknown Company',
-            status: 'Connected',
-          };
-        });
+        const fetchedActiveCompanies = Array.from(activeCompanies).map(
+          (company, index) => {
+            const nameElement = company.querySelector('NAME');
+            return {
+              id: `${index + 1}`,
+              name: nameElement?.textContent || 'Unknown Company',
+              status: 'Connected',
+            };
+          }
+        );
 
-        const activeCompanyNames = fetchedActiveCompanies.map((company) => company.name);
+        const activeCompanyNames = fetchedActiveCompanies.map(
+          (company) => company.name
+        );
 
         const updatedCompanies = fetchedCompanies.map((company) => {
           if (activeCompanyNames.includes(company.name)) {
@@ -184,48 +220,67 @@ export const Companies: React.FC = () => {
   };
 
   const getTallyFinancialYearRange = () => {
-    const today = new Date(), currentYear = today.getFullYear();
-    const startDate = config.startDate 
-    ? new Date(config.startDate) 
-    : (today.getMonth() < 3 ? new Date(currentYear - 1, 3, 1) : new Date(currentYear, 3, 1));    
-    const formatDate = (d: Date) => `${String(d.getDate()).padStart(2, '0')}-${String(d.getMonth() + 1).padStart(2, '0')}-${d.getFullYear()}`;
-    
+    const today = new Date(),
+      currentYear = today.getFullYear();
+    const startDate = config.startDate
+      ? new Date(config.startDate)
+      : today.getMonth() < 3
+      ? new Date(currentYear - 1, 3, 1)
+      : new Date(currentYear, 3, 1);
+    const formatDate = (d: Date) =>
+      `${String(d.getDate()).padStart(2, '0')}-${String(
+        d.getMonth() + 1
+      ).padStart(2, '0')}-${d.getFullYear()}`;
+
     return { fromDate: formatDate(startDate), toDate: formatDate(today) };
   };
-  
 
   const SyncData = async () => {
     setIsSyncing(true);
     try {
       const { fromDate, toDate } = getTallyFinancialYearRange();
-  
+
       // @ts-ignore
       const preferences = await window.electron.getPreferences();
-      const lastAlterId = preferences?.alterId;
-  
+      const PRODUCT_CUSTOMER_ALTERID =
+        preferences?.PRODUCT_CUSTOMER_ALTERID?.[workspaceId];
+      const VOUCHERS_ALTERID = preferences?.VOUCHERS_ALTERID?.[workspaceId];
+
       if (config?.port) {
         const hostname = config?.ipAddress
           ? `http://${config.ipAddress}:${config.port}`
           : `http://localhost:${config.port}`;
-  
+
         let responses;
-  
-        if (lastAlterId && lastAlterId !== 'undefined') {
+
+        if (
+          PRODUCT_CUSTOMER_ALTERID &&
+          PRODUCT_CUSTOMER_ALTERID !== undefined &&
+          VOUCHERS_ALTERID &&
+          VOUCHERS_ALTERID !== undefined
+        ) {
           responses = await Promise.all([
             // @ts-ignore
             window.electron.getVouchers({
               hostname,
-              xmlReqData: getTallyVoucherRequestPayload(lastAlterId),
+              xmlReqData: getTallyVoucherRequestPayload(VOUCHERS_ALTERID),
+              workspaceId,
             }),
             // @ts-ignore
             window.electron.getCustomers({
               hostname,
-              xmlReqData: getTallyCustomerRequestPayload(lastAlterId),
+              xmlReqData: getTallyCustomerRequestPayload(
+                PRODUCT_CUSTOMER_ALTERID
+              ),
+              workspaceId,
             }),
             // @ts-ignore
             window.electron.getStockItems({
               hostname,
-              xmlReqData: getTallyStockitemRequestPayload(lastAlterId),
+              xmlReqData: getTallyStockitemRequestPayload(
+                PRODUCT_CUSTOMER_ALTERID
+              ),
+              workspaceId,
             }),
           ]);
         } else {
@@ -234,27 +289,34 @@ export const Companies: React.FC = () => {
             window.electron.getVouchers({
               hostname,
               xmlReqData: getCustomVoucherDataPayload(fromDate, toDate),
+              workspaceId,
             }),
             // @ts-ignore
             window.electron.getCustomers({
               hostname,
               xmlReqData: getCustomerDataPayload(fromDate, toDate),
+              workspaceId,
             }),
             // @ts-ignore
             window.electron.getStockItems({
               hostname,
               xmlReqData: getCustomStockItemPayload(fromDate, toDate),
+              workspaceId,
             }),
           ]);
+          console.log('PRODUCT_CUSTOMER_ALTERID: ', PRODUCT_CUSTOMER_ALTERID);
+          console.log('VOUCHERS_ALTERID: ', VOUCHERS_ALTERID);
           console.log('Responses from API calls:', responses);
         }
-  
+
         let combinedXmlData = `<ENVELOPE><BODY>`;
-  
+
         responses.forEach((response, index) => {
-          combinedXmlData += `<DATA_${index + 1}>${response ?? 'No data available'}</DATA_${index + 1}>`;
+          combinedXmlData += `<DATA_${index + 1}>${
+            response ?? 'No data available'
+          }</DATA_${index + 1}>`;
         });
-  
+
         combinedXmlData += `</BODY></ENVELOPE>`;
         const blob = new Blob([combinedXmlData], { type: 'application/xml' });
         const formData = new FormData();
@@ -274,7 +336,7 @@ export const Companies: React.FC = () => {
     } finally {
       setIsSyncing(false);
     }
-  };  
+  };
 
   return (
     <div className="companies">
