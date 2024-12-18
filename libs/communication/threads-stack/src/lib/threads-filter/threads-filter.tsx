@@ -87,19 +87,19 @@ export const ThreadsFilter: React.FC = () => {
                   animation="wave"
                   variant="text"
                   sx={{ fontSize: 20 }}
-                  width={150}
+                  width={100}
                 />
                 <Skeleton
                   animation="wave"
                   variant="text"
                   sx={{ fontSize: 20 }}
-                  width={150}
+                  width={100}
                 />
                 <Skeleton
                   animation="wave"
                   variant="text"
                   sx={{ fontSize: 20 }}
-                  width={150}
+                  width={100}
                 />
               </div>
             ) : tabs?.length !== 0 ? (
