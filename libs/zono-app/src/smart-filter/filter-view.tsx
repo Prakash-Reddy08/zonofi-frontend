@@ -15,6 +15,7 @@ import { Ref, forwardRef, useMemo } from 'react';
 import { isEmpty, isUndefined } from 'lodash';
 import { SearchFilterList } from './search-filter-list';
 import { View } from 'react-native';
+import { RecursiveTreeList } from './recursive-tree-list';
 
 interface FilterViewProps {
   stringInputItemOptions: StringInputItemOptions[];
@@ -37,8 +38,9 @@ export const FilterView = forwardRef(
       stringInputItemOptions = [],
       onSearch,
       currentPageIndex,
-      treeInputItemOptions,
+      treeInputItemOptions = [],
     } = props;
+
     const filteredListInputOptions = listInputItemOptions?.filter(
       (val) => !isUndefined(filterInputs.listInputItem?.[val])
     );
@@ -69,6 +71,14 @@ export const FilterView = forwardRef(
         );
       }
 
+      if (!isEmpty(filteredTreeInputOptions)) {
+        filters.push(
+          ...filteredTreeInputOptions.map((val) => (
+            <RecursiveTreeList key={val} treeInputKey={val} />
+          ))
+        );
+      }
+
       if (!isEmpty(searchListInputItemOptions)) {
         filters.push(
           ...searchListInputItemOptions.map((val) => (
@@ -87,7 +97,7 @@ export const FilterView = forwardRef(
       sortFilters,
       filteredListInputOptions,
       searchListInputItemOptions,
-      filteredTreeInputOptions
+      filteredTreeInputOptions,
     ]);
     const currentPage = useMemo(
       () => pages?.find((_, index) => index === currentPageIndex),
