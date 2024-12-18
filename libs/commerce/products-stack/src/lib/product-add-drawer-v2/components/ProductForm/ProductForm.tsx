@@ -422,6 +422,27 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                 ? 'Update Product'
                 : 'Add Product'}
           </button> */}
+          <ZoButton className='font-semiBold'
+            style={{ width: '40%', marginRight: 24, }}
+            label={
+              isLoading ? (
+                'Adding...'
+              ) : isEdit ? (
+                'Update Product'
+              ) : (
+                'Add Product'
+              )
+            }
+            variant="primary"
+            size="medium"
+            shape="squared"
+            startIcon={isLoading ? null : <Check size={20} />}
+            isLoading={isLoading}
+            // disabled={isLoading || isLoadingProduct}
+            onClick={() => {
+              onSubmit(formData);
+            }}
+          />
         </div>
 
       </form>
