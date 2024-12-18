@@ -83,6 +83,7 @@ export enum ListInputItemOptions {
 
 export enum TreeInputItemOptions {
   threadRoutes = 'Routes',
+  threadSegments = 'Segments',
 }
 
 export enum StringInputItemOptions {
@@ -162,7 +163,7 @@ export interface InputItem {
 }
 
 export interface TreeInput {
-  Routes: TreeInput[];
+  TreeData: TreeInput[];
   id: string;
   selected: boolean;
   value: string;

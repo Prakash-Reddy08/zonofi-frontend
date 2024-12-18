@@ -77,7 +77,10 @@ export const ThreadsModalGroup = forwardRef(
     const treeInputItemOptions = React.useMemo(
       () =>
         selectedTab === ThreadsTab.CUSTOMER
-          ? [TreeInputItemOptions.threadRoutes]
+          ? [
+              TreeInputItemOptions.threadRoutes,
+              TreeInputItemOptions.threadSegments,
+            ]
           : [],
       [selectedTab]
     );

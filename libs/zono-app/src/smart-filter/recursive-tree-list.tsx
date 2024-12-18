@@ -21,34 +21,36 @@ export const RecursiveTreeList: React.FC<RecursiveTreeListProps> = ({
   treeInputKey,
 }) => {
   const backGrounds = colors.lightTheme.avatarRandomColors;
-  const [openRoutes, setOpenRoutes] = useState<{ [key: string]: boolean }>({});
+  const [openTreeRoute, setOpenTreeRoute] = useState<{
+    [key: string]: boolean;
+  }>({});
 
   const filterInputs = useAppSelector(getFilters);
   const treeInputItem = filterInputs.treeInputItem as TreeInputItem;
   const dataToRender = treeInputItem?.[treeInputKey];
 
-  const toggleRoutes = (value: string) => {
-    setOpenRoutes((prev) => ({
+  const onTreeItemPress = (value: string) => {
+    setOpenTreeRoute((prev) => ({
       ...prev,
       [value]: !prev[value],
     }));
   };
 
   const renderRecursiveItem = (item: TreeInput, level = 0) => {
-    const isParentEmpty = item.Routes.length === 0 && level === 0;
-    const bgColor = backGrounds[hash(item.value, backGrounds.length)];
+    const isParentEmpty = item?.TreeData.length === 0 && level === 0;
+    const bgColor = backGrounds[hash(item?.value, backGrounds.length)];
 
     return (
-      <View key={item.id} style={[level != 0 && globalStyles.mL16]}>
+      <View key={item?.id} style={[level != 0 && globalStyles.mL16]}>
         {/* Rendering Parent Route */}
         <TouchableOpacity
           activeOpacity={0.7}
-          onPress={() => toggleRoutes(item.value)}
+          onPress={() => onTreeItemPress(item?.value)}
           style={[globalStyles.mB14, globalStyles.flexRowAlCenter]}
         >
-          {item.Routes.length > 0 ? (
+          {item?.TreeData.length > 0 ? (
             <>
-              {openRoutes[item.value] ? (
+              {openTreeRoute[item?.value] ? (
                 <SVGS.ArrowDownFilled />
               ) : (
                 <SVGS.ArrowRightFilled />
@@ -59,13 +61,13 @@ export const RecursiveTreeList: React.FC<RecursiveTreeListProps> = ({
                   { color: colors['lightTheme'].black },
                 ]}
               >
-                {item.value}
+                {item?.value}
               </Text>
             </>
           ) : (
             <>
               <View style={[globalStyles.mH8]}>
-                {openRoutes[item.value] ? (
+                {openTreeRoute[item?.value] ? (
                   <SVGS.SquareSelected
                     //@ts-ignore
                     width={15}
@@ -101,7 +103,7 @@ export const RecursiveTreeList: React.FC<RecursiveTreeListProps> = ({
                   <Avatar
                     size={26}
                     styles={[globalStyles.mR8]}
-                    title={item.value}
+                    title={item?.value}
                     labelStyles={[
                       globalStyles.ttHovesMedium10,
                       { color: colors['lightTheme'].black },
@@ -115,15 +117,15 @@ export const RecursiveTreeList: React.FC<RecursiveTreeListProps> = ({
                   { color: colors['lightTheme'].black },
                 ]}
               >
-                {item.value}
+                {item?.value}
               </Text>
             </>
           )}
         </TouchableOpacity>
 
-        {/* Rendering child Routes recursively */}
-        {openRoutes[item.value] &&
-          item.Routes.map((child: any, index) =>
+        {/* Rendering child TreeData recursively */}
+        {openTreeRoute[item?.value] &&
+          item?.TreeData.map((child: any, index) =>
             renderRecursiveItem(child, level + 1)
           )}
       </View>
