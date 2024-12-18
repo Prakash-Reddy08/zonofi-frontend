@@ -1,0 +1,302 @@
+import React, { useEffect, useRef, useState } from "react";
+import { DrawerWrapper } from "../../drawer-wrapper";
+import { closeChatActionDrawer, dispatch, getChatActionDrawer, useAppSelector } from "@zonofi/seller-rtk-store";
+import { Avatar } from '@zonofi/chats-web';
+import { COMMS_SVGS } from '../../../assets';
+import { getCurrentChannel } from '@zonofi/seller-rtk-store';
+import { colors, ThemeContext, NewSwitchTabs } from '@zonofi/shared';
+import './campaign-create-order.scss';
+
+const getCategoryStyles = (category: string) => {
+    switch (category) {
+        case 'Masala':
+            return { backgroundColor: '#ceeaf9', color: '#164b68' };
+        case 'Sprinkler':
+            return { backgroundColor: '#e3d0ff', color: '#3f1b73' };
+        case 'Chaat':
+            return { backgroundColor: '#ffebc2', color: '#734d00' };
+        default:
+            return { backgroundColor: '#D3D3D3', color: '#333333' };
+    }
+};
+
+export const CampaignCreateOrder: React.FC = () => {
+    const { theme } = React.useContext(ThemeContext);
+    const [tab, setTab] = React.useState(0);
+    const actionDrawer = useAppSelector(getChatActionDrawer);
+    const isOpen = actionDrawer?.open;
+
+    const onCloseDrawer = () => {
+        dispatch(closeChatActionDrawer());
+    }
+    const tabs = [
+        { tabName: '', tabIcon: COMMS_SVGS.FreeProduct },
+        { tabName: 'All Products', tabIcon: '' },
+    ];
+
+    const orderList = [
+        {
+            id: 1,
+            title: "Masala Chat - 100 Gms",
+            category: ["Masala"],
+            offer: "Buy 30 Get 1",
+            price: 534,
+
+        },
+        {
+            id: 2,
+            title: "Masala Powder Sprinkler - 100 Gms - Can",
+            category: ["Masala", "Sprinkler"],
+            offer: "Buy 40 Get 2",
+            price: 750,
+
+        },
+        {
+            id: 3,
+            title: "Chunky Chat Masala - 100 Gms",
+            category: ["Masala"],
+            price: 534,
+
+        },
+        {
+            id: 4,
+            title: "Mantra Chatpata Chaat Masala - 100 Gms",
+            category: ["Masala", "Chaat"],
+            discount: "Buy 10, 5% Discount",
+            price: 750,
+
+        },
+        {
+            id: 5,
+            title: "Masala Chat - 200 Gms",
+            category: ["Masala"],
+            offer: "Buy 30 Get 1",
+            price: 534,
+
+        },
+        {
+            id: 6,
+            title: "Masala Chat - 500 Gms",
+            category: ["Masala"],
+            offer: "Buy 30 Get 1",
+            price: 534,
+
+        },
+        {
+            id: 7,
+            title: "Masala Chat - 750 Gms",
+            category: ["Masala"],
+            offer: "Buy 30 Get 1",
+            price: 534,
+
+        },
+        {
+            id: 8,
+            title: "Mantra Chatpata Chaat Masala - 200 Gms",
+            category: ["Masala", "Chaat"],
+            discount: "Buy 10, 5% Discount",
+            price: 750,
+        },
+    ];
+
+    const tableRefs = useRef<(HTMLTableRowElement | null)[]>([]);
+    const [activeRow, setActiveRow] = useState(0);
+
+    useEffect(() => {
+
+        if (tableRefs.current[activeRow]) {
+            tableRefs.current[activeRow]?.focus();
+        }
+    }, [activeRow]);
+
+
+    const handleKeyDown = (e: React.KeyboardEvent) => {
+        if (e.key === "Tab" && !e.shiftKey) {
+            e.preventDefault();
+            setActiveRow((prev) => (prev + 1 < orderList.length ? prev + 1 : prev));
+        } else if (e.key === "Tab" && e.shiftKey) {
+            e.preventDefault();
+            setActiveRow((prev) => (prev > 0 ? prev - 1 : prev));
+        }
+    };
+
+    return (
+        <DrawerWrapper open={isOpen} onClose={onCloseDrawer} width={'62%'}>
+            <div
+                className="chat-drawer-main create-order-product-list-section"
+                style={{ background: 'white' }}
+            >
+                <div className="header">
+                    <div className="headerleft_section">
+                        <div className="title">
+                            <span className="head" style={theme.fontConfig.semiBold}>
+                                Create Order for “Krishna Mart”
+                                {/* {` ${channelName}`} */}
+                            </span>
+                        </div>
+                        <div className="switch-tab-button-container">
+                            <NewSwitchTabs
+                                tabs={tabs}
+                                selectedTab={tab}
+                                setSelectedTab={setTab}
+                                tabButtonStyle={{
+                                    minWidth: 130,
+                                    marginRight: 15,
+                                    height: 48,
+                                }}
+                            />
+                        </div>
+                    </div>
+                    <div className="create-order-action-btn">
+                        <div className="search">
+                            <COMMS_SVGS.Search
+                                style={{ cursor: 'pointer', width: '24px', height: '24px' }}
+                            />
+                        </div>
+                        <div className="microphone">
+                            <COMMS_SVGS.Microphone
+                                style={{ cursor: 'pointer', width: '24px', height: '24px' }}
+                            />
+                        </div>
+                        <div className="addimage">
+                            <COMMS_SVGS.AddImage
+                                style={{ cursor: 'pointer', width: '24px', height: '24px' }}
+                            />
+                        </div>
+                        <div className="cart">
+                            <COMMS_SVGS.Cart
+                                style={{ cursor: 'pointer', width: '24px', height: '24px' }}
+                            />
+                            <span className="cart_count" style={theme.fontConfig.bold}>0</span>
+                        </div>
+                        <div className="keyboard">
+                            <COMMS_SVGS.Keyboard
+                                style={{ cursor: 'pointer', width: '24px', height: '24px' }}
+                            />
+                        </div>
+                        <div className="close">
+                            <COMMS_SVGS.CloseCross
+                                // color={colors.gray.primary}
+                                onClick={onCloseDrawer}
+                                style={{ cursor: 'pointer' }}
+                            />
+                        </div>
+
+                    </div>
+
+                </div>
+                <div className="divider" />
+                <div className="create-order-product-list-header" style={theme.fontConfig.bold}>Dhamaka Sale Campaign</div>
+                <div className="divider" />
+                <div style={{ width: '100%', height: '100%', overflow: 'auto' }}>
+                    <div className="createOrderList">
+                        <table className="order-table" style={theme.fontConfig.regular}>
+                            <thead style={theme.fontConfig.bold}>
+                                <tr>
+                                    <th>Product Title</th>
+                                    <th>Price</th>
+                                    <th style={{ paddingLeft: 28 }}>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {orderList.map((product, index) => (
+                                    <tr
+                                        key={product.id}
+                                        ref={(el) => (tableRefs.current[index] = el)}
+                                        tabIndex={0}
+                                        onKeyDown={handleKeyDown}
+                                        className={activeRow === index ? "active-row" : ""}
+                                    >
+                                        <td>
+                                            <div className="product-info">
+                                                <span className="product-image">
+                                                    <COMMS_SVGS.ProductImage />
+                                                </span>
+                                                <div className="product-content-section">
+                                                    <div className="product-title" style={theme.fontConfig.semiBold}>{product.title}</div>
+                                                    <div className="product-category-section">
+                                                        {product.category.map((cat, index) => {
+                                                            const { backgroundColor, color } = getCategoryStyles(cat);
+                                                            return (
+                                                                <span className="product-category"
+                                                                    key={index}
+                                                                    style={{
+                                                                        backgroundColor,
+                                                                        color,
+                                                                        marginRight: '5px',
+                                                                    }}
+                                                                >
+                                                                    {cat}
+                                                                </span>
+                                                            );
+                                                        })}
+                                                    </div>
+                                                    <div className="product-offer">
+                                                        {product.offer ? (
+                                                            <>
+                                                                <COMMS_SVGS.FreeOffer />
+                                                                <span className="offer">{product.offer}</span>
+                                                            </>
+                                                        ) : product.discount ? (
+                                                            <>
+                                                                <COMMS_SVGS.DiscountOffer />
+                                                                <span className="discount">{product.discount}</span>
+                                                            </>
+                                                        ) : null}
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td className="product-price" style={theme.fontConfig.semiBold}>₹{product.price}</td>
+                                        <td className="product-action">
+                                            <button className="add-to-cart-btn" style={theme.fontConfig.semiBold}>Add to Cart
+                                                <span className="carticon">
+                                                    {activeRow === index ? <COMMS_SVGS.Rightarrow /> : <COMMS_SVGS.RightArrowCart />}
+                                                </span>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div className="footer-container" style={theme.fontConfig.regular}>
+                    <div className="footerLeftContent">
+                        <div className="sku">
+                            <span className="title">SKUs</span>
+                            <span className="count">10</span>
+                        </div>
+                        <div className="items">
+                            <span className="title">Items</span>
+                            <span className="count">40</span>
+                        </div>
+                        <div className="hline">|</div>
+                        <div className="totalOrderValue">
+                            <span className="title">Total Order Value</span>
+                            <span className="value">₹ 1,296</span>
+                        </div>
+                        <div className="minus">-</div>
+                        <div className="schemeSaving">
+                            <span className="title">Scheme Savings</span>
+                            <span className="value">₹ 0
+                                <span className="discount" style={theme.fontConfig.semiBold}><COMMS_SVGS.AddIcon />Discount</span>
+                            </span>
+                        </div>
+                        <div className="equal">=</div>
+                        <div className="netOrderValue">
+                            <span className="title">Net Order Value</span>
+                            <span className="value">₹ 1,296 <COMMS_SVGS.InfoIconValue /></span>
+                        </div>
+                        <div className="hline">|</div>
+                    </div>
+                    <div className="viewCart" style={theme.fontConfig.semiBold}>
+                        View Cart
+                        <COMMS_SVGS.Rightarrow style={{ width: '20px', height: '20px' }} />
+                    </div>
+                </div>
+
+            </div>
+        </DrawerWrapper>
+    )
+}

@@ -556,12 +556,25 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
     });
   };
 
-  const clearEmptyFields = (obj: any) => {
-    return Object.fromEntries(
+  const clearEmptyFields = (obj: any): any => {
+    if (!obj || typeof obj !== "object") {
+      return obj; // Return if not an object
+    }
+  
+    const cleanedObject = Object.fromEntries(
       Object.entries(obj)
-      .filter(([_,value])=> value!==null && value!==undefined && value!== "")
-    )
-  }
+        .map(([key, value]) => [key, clearEmptyFields(value)])
+        .filter(([_, value]) => 
+          value !== null && 
+          value !== undefined && 
+          value !== "" && 
+          (!(typeof value === "object" && Object.keys(value).length === 0)) 
+        )
+    );
+  
+    return Object.keys(cleanedObject).length > 0 ? cleanedObject : undefined;
+  };
+  
 
   const getRowCellDataMap = (data: customerUpload[]) => {
     return data?.map((item: any, index: number) => {

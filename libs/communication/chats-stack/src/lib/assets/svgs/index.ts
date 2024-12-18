@@ -1,5 +1,6 @@
 import { ReactComponent as Airplane } from './airplane.svg';
 import { ReactComponent as InfoIcon } from './info.svg';
+import { ReactComponent as InfoIconValue } from './Info_white.svg';
 import { ReactComponent as InfoIconReverse } from './info_reverse.svg';
 import { ReactComponent as MemberIcon } from './user.svg';
 import { ReactComponent as AddCustomer } from './add-user.svg';
@@ -13,6 +14,7 @@ import { ReactComponent as ForwardArrow } from './forward.svg';
 import { ReactComponent as ShareIcon } from './share.svg';
 import { ReactComponent as EmojiIcon } from './emoji.svg';
 import { ReactComponent as AddButton } from './add-button.svg';
+import { ReactComponent as AddIcon } from './Add.svg';
 import { ReactComponent as MsgImage } from './msgImage.svg';
 import { ReactComponent as MsgDoc } from './msgDoc.svg';
 import { ReactComponent as MsgCatalog } from './msgCatalog.svg';
@@ -35,10 +37,18 @@ import CheckboxNeutralZonoBlueSVG from './checkbox-neutral-zono-blue.svg';
 
 import CheckboxUncheckedSVG from './checkbox-unchecked.svg';
 import { ReactComponent as ReplyArrow } from './reply.svg';
+import { ReactComponent as FreeProduct } from './free_product.svg';
+import { ReactComponent as ProductImage } from './image_1.svg';
 import { ReactComponent as RightArrow } from './right-arrow.svg';
+import { ReactComponent as Rightarrow } from './right_arrow.svg';
+import { ReactComponent as RightArrowCart } from './right_arrow_cart.svg';
 import { ReactComponent as Order } from './order.svg';
 import { ReactComponent as OrderDetail } from './order-detail.svg';
 import { ReactComponent as Search } from './search.svg';
+import { ReactComponent as Microphone } from './Microphone.svg';
+import { ReactComponent as AddImage } from './add_image.svg';
+import { ReactComponent as Cart } from './Cart.svg';
+import { ReactComponent as Keyboard } from './Keyboard.svg';
 import { ReactComponent as Ledgers } from './ledgers.svg';
 import { ReactComponent as Invoices } from './invoices.svg';
 import { ReactComponent as Orders } from './orders.svg';
@@ -102,6 +112,8 @@ import MessageInfoNotDelivered from './message-info-not-delivered.svg';
 import MessageInfoSeen from './message-info-seen.svg';
 import { ReactComponent as LeftArrow } from './left-arrow.svg';
 import { ReactComponent as GreyArrowRight } from './grey-arrow-right.svg';
+import { ReactComponent as FreeOffer } from './free.svg';
+import { ReactComponent as DiscountOffer } from './Discount_offer.svg';
 import AccordionImage from './accordion.svg'
 import AccordionDownImage from './accordionActive.svg'
 
@@ -111,6 +123,7 @@ export const COMMS_SVGS = {
   Airplane,
   AirplaneOutline,
   InfoIcon,
+  InfoIconValue,
   InfoIconReverse,
   MemberIcon,
   AddCustomer,
@@ -124,6 +137,7 @@ export const COMMS_SVGS = {
   ShareIcon,
   EmojiIcon,
   AddButton,
+  AddIcon,
   MsgCatalog,
   MsgDoc,
   MsgImage,
@@ -149,9 +163,15 @@ export const COMMS_SVGS = {
   CampaignIcon,
   ReplyArrow,
   RightArrow,
+  Rightarrow,
+  RightArrowCart,
   Order,
   OrderDetail,
   Search,
+  Microphone,
+  AddImage,
+  Cart,
+  Keyboard,
   Ledgers,
   Invoices,
   Orders,
@@ -214,4 +234,8 @@ export const COMMS_SVGS = {
   AccordionImage,
   AccordionDownImage,
   GreyArrowRight,
+  FreeProduct,
+  ProductImage,
+  FreeOffer,
+  DiscountOffer,
 };
