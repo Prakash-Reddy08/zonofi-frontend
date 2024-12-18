@@ -815,6 +815,35 @@ export const useCatalogueScreen = () => {
   }, [editOrderResponse]);
 
   useEffect(() => {
+    if (addToCartAPIResponse?.isLoading) {
+      const pvid =
+        addToCartAPIResponse?.originalArgs?.lines?.[0]?.productVariantId;
+      if (pvid) {
+        setListData((prevState) => {
+          return prevState?.map((i) => {
+            if (i?.productVariantId === pvid) {
+              return {
+                ...i,
+                updatingQty: true,
+              };
+            }
+            return i;
+          });
+        });
+      }
+    } else {
+      setListData((prevState) => {
+        return prevState?.map((i) => {
+          return {
+            ...i,
+            updatingQty: false,
+          };
+        });
+      });
+    }
+  }, [addToCartAPIResponse]);
+
+  useEffect(() => {
     if (searchKey?.length !== 0) {
       setSelectedCategories([]);
       setPageNo(1);
