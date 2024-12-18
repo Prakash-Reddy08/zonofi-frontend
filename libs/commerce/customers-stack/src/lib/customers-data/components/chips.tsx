@@ -17,8 +17,8 @@ const ChipTag: React.FC<ChipsListItem> = ({
   const { theme } = useContext(ThemeContext);
   return (
     <div
-      style={{ backgroundColor, color, ...theme.fontConfig.semiBold }}
-      className="comms-font-size-mini chip-tag"
+      style={{ backgroundColor, color, ...theme.fontConfig.regular }}
+      className="chip-tag"
     >
       {icon && <img src={icon} alt="tag-icon" />}
       {text}
@@ -34,8 +34,8 @@ const MoreChips: React.FC<{ tags: ChipsListItem[] }> = ({ tags = [] }) => {
     <Popup
       trigger={
         <div
-          className="more-chip-tags-count comms-font-size-mini"
-          style={{ ...theme.fontConfig.semiBold, color: theme.text.primary }}
+          className="more-chip-tags-count"
+          style={{ ...theme.fontConfig.regular, color: theme.text.primary }}
         >
           {`+ ${tags.length}`}
         </div>

@@ -38,21 +38,30 @@ export const SegmentGroup: React.FC<SegmentGroupProps> = ({
   selectedChannelIds,
   toggleChecked,
 }) => {
-  const [isExpanded, setIsExpanded] = useState(false);
+  const [expandedFolderId, setExpandedFolderIds] = useState<string[]>([]);
 
   return (
     <div className="segment-group primary-font-semibold">
       {folders?.map((item) => {
-        const selectedChannelsCount = useMemo(
-          () => getSelectedChannelsCount(item, selectedChannelIds),
-          [item, selectedChannelIds]
+        const selectedChannelsCount = getSelectedChannelsCount(
+          item,
+          selectedChannelIds
         );
+        const isExpanded = expandedFolderId.includes(item.id);
         return (
           <div key={item.id} className="segment-group primary-font-semibold">
             <SegmentItem
               badge={selectedChannelsCount}
               isExpanded={isExpanded}
-              setIsExpanded={setIsExpanded}
+              toggleExpand={() => {
+                if (isExpanded) {
+                  setExpandedFolderIds((prev) =>
+                    prev.filter((id) => id !== item.id)
+                  );
+                } else {
+                  setExpandedFolderIds((prev) => [...prev, item.id]);
+                }
+              }}
               text={item.name}
             />
             {isExpanded && (

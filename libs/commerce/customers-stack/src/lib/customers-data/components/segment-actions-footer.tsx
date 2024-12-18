@@ -16,6 +16,7 @@ interface SegmentActionsFooterProps {
   iconSize?: number;
   selectedSegments: number;
   isLoading?: boolean;
+  primaryBtnStyles?: React.CSSProperties;
 }
 
 export const SegmentActionsFooter: React.FC<SegmentActionsFooterProps> = ({
@@ -27,6 +28,7 @@ export const SegmentActionsFooter: React.FC<SegmentActionsFooterProps> = ({
   primaryBtnIcon,
   hideCloseButton = false,
   primaryBtnIconType = 'antdesign',
+  primaryBtnStyles,
   iconSize = 20,
   selectedSegments,
   isLoading = false,
@@ -54,6 +56,7 @@ export const SegmentActionsFooter: React.FC<SegmentActionsFooterProps> = ({
           }`}
           onClick={primaryBtnAction}
           disabled={selectedSegments === 0 || isLoading}
+          style={primaryBtnStyles}
         >
           {primaryBtnText}
           <Icon

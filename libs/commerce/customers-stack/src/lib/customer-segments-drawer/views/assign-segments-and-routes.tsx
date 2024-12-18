@@ -8,11 +8,11 @@ import { SegmentGroup } from '../components/segment-group/segment-group';
 
 interface AssignSegmentsAndRoutesProps {
   selectedCustomers: CustomerData[];
-  getCustomersList?: any;
+  refreshCustomerScreen?: () => void;
 }
 export const AssignSegmentsAndRoutes: React.FC<
   AssignSegmentsAndRoutesProps
-> = ({ selectedCustomers, getCustomersList }) => {
+> = ({ selectedCustomers, refreshCustomerScreen }) => {
   const {
     clearAllSelected,
     routes,
@@ -29,7 +29,7 @@ export const AssignSegmentsAndRoutes: React.FC<
     isAssigningCustomers,
     createNewChannel,
     createChannelResponse,
-  } = useAssignSegmentsAndRoutes({ selectedCustomers, getCustomersList });
+  } = useAssignSegmentsAndRoutes({ selectedCustomers, refreshCustomerScreen });
   return (
     <SegmentsAndRoutes
       tabs={tabs}

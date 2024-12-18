@@ -22,6 +22,7 @@ export type TemplateButtonKeys =
   | 'view_order'
   | 'upload_invoice'
   | 'view_campaign'
+  | 'create_order'
   | 'view_invoice'
   | 'download_invoice'
   | 'confirm_payment'

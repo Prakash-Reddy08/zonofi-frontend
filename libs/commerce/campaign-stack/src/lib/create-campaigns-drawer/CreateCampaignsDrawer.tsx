@@ -48,7 +48,7 @@ export interface CampaignDataProps {
   uploadFile?: File | undefined;
   publishNow: boolean;
   status?: PublishStatus;
-  messages?: { id: string; value: string; msgId: string; }[];
+  messages?: { id: string; value: string; msgId: string }[];
   template?: WhatsappTemplateData;
   whatsAddEnabled?: boolean;
   AddId?: string;
@@ -58,7 +58,10 @@ export interface CampaignDataProps {
   endDate?: any;
   startTime?: any;
   endTime?: any;
-
+  productList?: {
+    imgUrl: string;
+    productDescription: string;
+  }[];
 }
 
 export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
@@ -109,6 +112,8 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
     setIsDetailsUpdated,
   });
 
+  console.log('actionType', actionType);
+
   return (
     <>
       <DrawerWrapperNew
@@ -123,7 +128,7 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
               dispatch(updateSearchKey(''));
               dispatch(updateSearchActive(false));
               setWarningModal(true);
-              setActionType && setActionType(CampaignActionType?.TEMPLATE_VIEW)
+              setActionType && setActionType(CampaignActionType?.TEMPLATE_VIEW);
             }}
             currentStep={currentStep}
             steps={steps}
@@ -133,6 +138,7 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
               dispatch(updateSearchActive(false));
               setCurrentStep(steps[steps.indexOf(currentStep) - 1]);
             }}
+            setActionType={setActionType}
             status={campaignData.status}
           />
           {actionType === CampaignActionType.TEMPLATE_VIEW ? (
@@ -170,7 +176,8 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
                 onClickPublish={async (publishedNow: boolean) => {
                   await onClickPublish(publishedNow);
                   onCloseActionDrawer();
-                  setActionType && setActionType(CampaignActionType?.TEMPLATE_VIEW)
+                  setActionType &&
+                    setActionType(CampaignActionType?.TEMPLATE_VIEW);
                   dispatch(updateSearchActive(false));
                   dispatch(updateSearchKey(''));
                 }}
@@ -234,7 +241,7 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
           onPress: () => {
             setWarningModal(false);
             onCloseActionDrawer();
-            setActionType && setActionType(CampaignActionType?.TEMPLATE_VIEW)
+            setActionType && setActionType(CampaignActionType?.TEMPLATE_VIEW);
           },
         }}
         cancelButton={{

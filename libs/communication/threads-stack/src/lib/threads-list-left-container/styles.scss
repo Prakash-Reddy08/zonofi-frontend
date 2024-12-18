@@ -156,10 +156,9 @@
 .threads-tab-list-item {
   display: flex;
   align-items: center;
-  padding: 5px;
-  padding-left: 10px;
-  padding-right: 10px;
+  padding: 6px 8px;
   cursor: pointer;
+  box-sizing: border-box;
 
   &:hover {
     background-color: #f0f0f0; /* Optional: hover background */

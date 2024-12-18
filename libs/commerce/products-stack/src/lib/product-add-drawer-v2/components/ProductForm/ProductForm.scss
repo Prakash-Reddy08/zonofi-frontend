@@ -69,7 +69,11 @@ $font-family: 'Segoe-UI';
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
-
+  .section-description {
+    color: #8c8c8c;
+    font-size: 0.875rem;
+    margin: 0 0 1.5rem 0;
+  }
   .form-section {
     h3 {
       font-size: 1rem;

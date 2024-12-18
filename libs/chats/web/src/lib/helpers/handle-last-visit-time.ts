@@ -1,8 +1,8 @@
+import { updateLastVisitTimetoken } from '@zonofi/chats-common';
 import { getCurrentChannelId, useAppSelector } from '@zonofi/seller-rtk-store';
 import { usePubNub } from 'pubnub-react';
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
-import { updateLastVisitTimetoken } from '../functions';
 
 export const useHandleLastVisitTime = () => {
   const pubnub = usePubNub();
@@ -35,10 +35,10 @@ export const useHandleLastVisitTime = () => {
       event.preventDefault();
       updateLastVisitTimetoken(pubnub, currentChannel);
     };
-    window.addEventListener('beforeunload', handleSessionEnd);
+    window.addEventListener('pagehide', handleSessionEnd);
 
     return () => {
-      window.removeEventListener('beforeunload', handleSessionEnd);
+      window.removeEventListener('pagehide', handleSessionEnd);
     };
   }, [currentChannel, pubnub]);
 };
