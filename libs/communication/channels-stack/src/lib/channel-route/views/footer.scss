@@ -21,6 +21,7 @@
   align-items: center;
   gap: 12px;
   &-clear-selection {
+    cursor: pointer;
     color: #dd360c;
   }
 }

@@ -32,6 +32,9 @@ export const TabNavigation: React.FC<TabNavigationProps> = ({
     setSelectedMemberIds,
     refreshChannelData,
     setRefreshChannelData,
+    addMembersResponse,
+    createChannelResponse,
+    clearSelectedMembers,
   } = useTabNavigation({ onCloseActionDrawer });
 
   return (
@@ -68,6 +71,12 @@ export const TabNavigation: React.FC<TabNavigationProps> = ({
             selectedMemberIds={selectedMemberIds}
             selectedCustomerIds={selectedCustomerIds}
             disablePrimaryBtn={!channelDetails.name.trim()}
+            isLoading={
+              tab === 0
+                ? createChannelResponse.isLoading
+                : addMembersResponse.isLoading
+            }
+            clearAction={clearSelectedMembers}
           />
         </div>
       )}

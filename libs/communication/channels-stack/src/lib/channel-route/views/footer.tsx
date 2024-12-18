@@ -1,6 +1,7 @@
 import React from 'react';
 import Icon from 'react-native-easy-icon';
 import './footer.scss';
+import { ZoButton } from '@zonofi/zo-components';
 interface FooterProps {
   label: string;
   onClick: () => void;
@@ -9,6 +10,8 @@ interface FooterProps {
   selectedMemberIds: string[];
   showText: boolean;
   disablePrimaryBtn?: boolean;
+  isLoading: boolean;
+  clearAction: () => void;
 }
 export const Footer: React.FC<FooterProps> = ({
   label,
@@ -18,6 +21,8 @@ export const Footer: React.FC<FooterProps> = ({
   selectedMemberIds,
   showText,
   disablePrimaryBtn = false,
+  isLoading = false,
+  clearAction,
 }) => {
   const selectedCustomers = selectedCustomerIds.length;
   const selectedMembers = selectedMemberIds.length;
@@ -34,30 +39,36 @@ export const Footer: React.FC<FooterProps> = ({
                 selectedMembers +
                 ' Members'}
           </div>
-          <div className="primary-font-regular footer-left-clear-selection">
+          <div
+            className="primary-font-regular footer-left-clear-selection"
+            onClick={clearAction}
+          >
             Clear Selection
           </div>
         </div>
       )}
-      <button
-        className={`footer-btn ${
-          disablePrimaryBtn ? 'footer-btn-disable' : ''
-        }`}
+      <ZoButton
+        endIcon={
+          showIcon && (
+            <Icon
+              name="arrowright"
+              type="antdesign"
+              size={15}
+              color={disablePrimaryBtn ? '#454545' : '#ffffff'}
+            />
+          )
+        }
+        isLoading={isLoading}
+        label={isLoading || label}
         onClick={() => {
           if (disablePrimaryBtn) return;
           onClick();
         }}
-      >
-        {label}
-        {showIcon && (
-          <Icon
-            name="arrowright"
-            type="antdesign"
-            size={15}
-            color={disablePrimaryBtn ? '#454545' : '#ffffff'}
-          />
-        )}
-      </button>
+        disabled={disablePrimaryBtn}
+        className={`footer-btn ${
+          disablePrimaryBtn ? 'footer-btn-disable' : ''
+        }`}
+      />
     </>
   );
 };

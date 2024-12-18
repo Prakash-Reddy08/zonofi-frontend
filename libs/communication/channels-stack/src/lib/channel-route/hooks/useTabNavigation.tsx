@@ -44,7 +44,10 @@ export const useTabNavigation = ({
       ? { showIcon: true, footerLabel: 'Create & Assign Members' }
       : { showIcon: false, footerLabel: 'Assign To Channel' };
   }, [tab]);
-
+  const clearSelectedMembers = () => {
+    setSelectedCustomerIds([]);
+    setSelectedMemberIds([]);
+  };
   const handleFooterBtnClick = () => {
     if (tab === 0) {
       createChannel({
@@ -104,5 +107,8 @@ export const useTabNavigation = ({
     setSelectedMemberIds,
     refreshChannelData,
     setRefreshChannelData,
+    createChannelResponse,
+    addMembersResponse,
+    clearSelectedMembers,
   };
 };
