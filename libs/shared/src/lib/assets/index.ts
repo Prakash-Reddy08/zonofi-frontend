@@ -292,6 +292,11 @@ import Image from './svgs/image.svg';
 import Loader from './svgs/loader.svg';
 import CampaignDefaultImg from './svgs/campaign-default.svg';
 import Campaign from './pngs/campaign.png';
+import DefaultPicture from './svgs/default-picture.svg';
+import TimeIcon from './svgs/time-icon.svg';
+import ArrowLeftIcon from './svgs/arrowLeft.svg';
+import View from './svgs/view-icon.svg';
+
 export const SHARED_PNGS = {
   DefaultSize: DefaultSize,
   CampaignIcon: Campaign,
@@ -584,4 +589,8 @@ export const SHARED_SVGS = {
   Image,
   Loader,
   CampaignDefaultImg,
+  DefaultPicture,
+  TimeIcon,
+  ArrowLeftIcon,
+  View
 };

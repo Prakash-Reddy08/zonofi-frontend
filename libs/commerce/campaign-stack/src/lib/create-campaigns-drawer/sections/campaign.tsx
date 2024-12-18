@@ -5,6 +5,7 @@ import { CustomersList } from '../views/customers';
 import { CampaignDataProps } from '../CreateCampaignsDrawer';
 import { CampaignMobilePreview } from '../views/mobile-preview';
 import { fileData } from '../hooks/useCreateCampaign';
+import { CampaignPreview } from '../views/campaign-preview';
 
 interface CampaignProps {
   currentStep: string;
@@ -39,20 +40,27 @@ export const Campaign: React.FC<CampaignProps> = ({
 }) => {
   return (
     <div className="create-campaign-drawer-campaign-page">
-      {currentStep === 'Details' && (
-        <div style={{ display: 'flex',  height: '100%' }}>
-          <CampaignForm
-            campaignData={campaignData}
-            onChange={onChange}
-            fileUploaded={fileUploaded}
-            fileData={fileData}
-            openUploadModal={openUploadModal}
-            uploadedFileDetails={uploadedFileDetails}
-            fileSize={fileSize}
-            error={error}
-            cancelUpload={cancelUpload}
-            openFileSelector={openFileSelector}
-          />
+      {(currentStep === 'Details' || currentStep === 'Preview') && (
+        <div style={{ display: 'flex', height: '100%', width: '100%' }}>
+          {currentStep === 'Details' && (
+            <CampaignForm
+              campaignData={campaignData}
+              onChange={onChange}
+              fileUploaded={fileUploaded}
+              fileData={fileData}
+              openUploadModal={openUploadModal}
+              uploadedFileDetails={uploadedFileDetails}
+              fileSize={fileSize}
+              error={error}
+              cancelUpload={cancelUpload}
+              openFileSelector={openFileSelector}
+              currentStep={currentStep}
+            />
+          )}
+
+          {currentStep === 'Preview' && (
+            <CampaignPreview campaignData={campaignData} onChange={onChange} />
+          )}
 
           <CampaignMobilePreview
             campaignData={campaignData}

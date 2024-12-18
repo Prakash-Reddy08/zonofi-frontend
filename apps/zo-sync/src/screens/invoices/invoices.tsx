@@ -220,7 +220,6 @@ export const Invoices: React.FC = () => {
   }, [selectedId, erpSystemCode, sellerWorkspaceId]); 
 
   const listInvoiceCall = () => {
-    setLoading(true);
     listErpHistoryAPI({
       workspaceId,
       params: {
@@ -243,7 +242,6 @@ export const Invoices: React.FC = () => {
         setDropdownOptions([]);
       })
       .finally(() => {
-        setLoading(false);
       });
   };
 
@@ -339,7 +337,7 @@ export const Invoices: React.FC = () => {
       <div className="invoice_list_sec">
         <div className="heading">
           <div className="left">
-            <p>{invoiceRecords.length} invoices found</p>
+            <p>{invoiceRecords.length} Invoices Found</p>
           </div>
           <div className="right">
             <select

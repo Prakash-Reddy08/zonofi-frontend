@@ -1,5 +1,6 @@
 import React, { useContext } from 'react';
-import { Autocomplete, TextField, createFilterOptions } from '@mui/material';
+import { TextField } from '@mui/material';
+import Autocomplete, { createFilterOptions } from '@mui/material/Autocomplete';
 import { ThemeContext } from '@zonofi/shared';
 import './column-mapping-drop-down.scss';
 
