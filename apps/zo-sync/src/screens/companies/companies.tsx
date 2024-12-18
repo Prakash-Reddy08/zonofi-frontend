@@ -10,11 +10,14 @@ import {
   useErpFileUploadMutation,
 } from '@zonofi/sync-store';
 import {
-  tallyVoucherRequestPayload,
-  tallyStockitemRequestPayload,
-  tallyCustomerRequestPayload,
   tallyCompaniesRequestPayload,
   tallyActiveCompanyRequestPayload,
+  getTallyVoucherRequestPayload,
+  getTallyStockitemRequestPayload,
+  getTallyCustomerRequestPayload,
+  getCustomVoucherDataPayload,
+  getCustomerDataPayload,
+  getCustomStockItemPayload,
 } from '@zonofi/sync-components';
 
 export const Companies: React.FC = () => {
@@ -180,41 +183,78 @@ export const Companies: React.FC = () => {
     setIsSelectAll(!isSelectAll);
   };
 
+  const getTallyFinancialYearRange = () => {
+    const today = new Date(), currentYear = today.getFullYear();
+    const startDate = config.startDate 
+    ? new Date(config.startDate) 
+    : (today.getMonth() < 3 ? new Date(currentYear - 1, 3, 1) : new Date(currentYear, 3, 1));    
+    const formatDate = (d: Date) => `${String(d.getDate()).padStart(2, '0')}-${String(d.getMonth() + 1).padStart(2, '0')}-${d.getFullYear()}`;
+    
+    return { fromDate: formatDate(startDate), toDate: formatDate(today) };
+  };
+  
+
   const SyncData = async () => {
     setIsSyncing(true);
-    if (config?.port) {
-      const hostname = config?.ipAddress
-        ? `http://${config.ipAddress}:${config.port}`
-        : `http://localhost:${config?.port}`;
-      try {
-        const responses = await Promise.all([
-          // @ts-ignore
-          window.electron.getVouchers({
-            hostname: hostname,
-            xmlReqData: tallyVoucherRequestPayload,
-          }),
-          // @ts-ignore
-          window.electron.getCustomers({
-            hostname: hostname,
-            xmlReqData: tallyCustomerRequestPayload,
-          }),
-          // @ts-ignore
-          window.electron.getStockItems({
-            hostname: hostname,
-            xmlReqData: tallyStockitemRequestPayload,
-          }),
-        ]);
-
+    try {
+      const { fromDate, toDate } = getTallyFinancialYearRange();
+  
+      // @ts-ignore
+      const preferences = await window.electron.getPreferences();
+      const lastAlterId = preferences?.alterId;
+  
+      if (config?.port) {
+        const hostname = config?.ipAddress
+          ? `http://${config.ipAddress}:${config.port}`
+          : `http://localhost:${config.port}`;
+  
+        let responses;
+  
+        if (lastAlterId && lastAlterId !== 'undefined') {
+          responses = await Promise.all([
+            // @ts-ignore
+            window.electron.getVouchers({
+              hostname,
+              xmlReqData: getTallyVoucherRequestPayload(lastAlterId),
+            }),
+            // @ts-ignore
+            window.electron.getCustomers({
+              hostname,
+              xmlReqData: getTallyCustomerRequestPayload(lastAlterId),
+            }),
+            // @ts-ignore
+            window.electron.getStockItems({
+              hostname,
+              xmlReqData: getTallyStockitemRequestPayload(lastAlterId),
+            }),
+          ]);
+        } else {
+          responses = await Promise.all([
+            // @ts-ignore
+            window.electron.getVouchers({
+              hostname,
+              xmlReqData: getCustomVoucherDataPayload(fromDate, toDate),
+            }),
+            // @ts-ignore
+            window.electron.getCustomers({
+              hostname,
+              xmlReqData: getCustomerDataPayload(fromDate, toDate),
+            }),
+            // @ts-ignore
+            window.electron.getStockItems({
+              hostname,
+              xmlReqData: getCustomStockItemPayload(fromDate, toDate),
+            }),
+          ]);
+          console.log('Responses from API calls:', responses);
+        }
+  
         let combinedXmlData = `<ENVELOPE><BODY>`;
-
+  
         responses.forEach((response, index) => {
-          if (response) {
-            combinedXmlData += `<DATA_${index + 1}>${response}</DATA_${index + 1}>`;
-          } else {
-            combinedXmlData += `<DATA_${index + 1}>No data available</DATA_${index + 1}>`;
-          }
+          combinedXmlData += `<DATA_${index + 1}>${response ?? 'No data available'}</DATA_${index + 1}>`;
         });
-
+  
         combinedXmlData += `</BODY></ENVELOPE>`;
         const blob = new Blob([combinedXmlData], { type: 'application/xml' });
         const formData = new FormData();
@@ -228,13 +268,13 @@ export const Companies: React.FC = () => {
           workspaceId: SellerworkspaceId,
           body: formData,
         });
-      } catch (error) {
-        console.error('Error in API calls or combining XML data: ', error);
-      } finally {
-        setIsSyncing(false);
       }
+    } catch (error) {
+      console.error('Error in API calls or combining XML data: ', error);
+    } finally {
+      setIsSyncing(false);
     }
-  };
+  };  
 
   return (
     <div className="companies">

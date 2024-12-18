@@ -24,10 +24,10 @@ export const processText = (campaignData: CampaignDataProps, theme: Theme) => {
       const replacedSegment = segment
         .replace(/\*?\{\{(\d)\}\}\*?/g, (_, number) => {
           // Find the corresponding message or fallback to [number] if message is empty
-          const message = messages[parseInt(number) - 1] || `[${number}]`;
-          return message
-            ? message
-            : `<span style="color: #32A7E8;">${`[${number}]`}</span>`; // Color for the non-empty message
+          const message =
+            messages[parseInt(number) - 1] ||
+            `<span style="color: #32A7E8;">${`[${number}]`}</span>`;
+          return message;
         })
         .replace(/\*/g, ''); // Remove any remaining asterisks
 
@@ -36,7 +36,7 @@ export const processText = (campaignData: CampaignDataProps, theme: Theme) => {
         <div
           key={index}
           dangerouslySetInnerHTML={{ __html: replacedSegment }}
-          style={{...theme.fontConfig.regular, ...globalStyles.font14}}
+          style={{ ...theme.fontConfig.regular, ...globalStyles.font14 }}
         />
       );
     });

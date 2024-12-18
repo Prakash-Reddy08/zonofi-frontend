@@ -337,7 +337,7 @@ export const Invoices: React.FC = () => {
       <div className="invoice_list_sec">
         <div className="heading">
           <div className="left">
-            <p>{invoiceRecords.length} invoices found</p>
+            <p>{invoiceRecords.length} Invoices Found</p>
           </div>
           <div className="right">
             <select
