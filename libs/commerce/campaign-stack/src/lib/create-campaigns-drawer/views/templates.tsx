@@ -147,7 +147,7 @@ export const Templates: React.FC<TemplatesProps> = ({
       </div>
     );
   };
-
+  const columnLength = templateData?.length / 3;
   return (
     <div className="campaign-template">
       <TemplateHeader
@@ -160,8 +160,23 @@ export const Templates: React.FC<TemplatesProps> = ({
           <TableSkeleton columnCount={3} />
         </div>
       ) : (
-        <div className="campaign-template-list">
-          {templateData?.map((template) => renderTemplate(template))}
+        <div className="campaign-template-list-container">
+          <div className="campaign-template-list">
+            {templateData
+              ?.slice(0, columnLength)
+              ?.reverse()
+              ?.map((template) => renderTemplate(template))}
+          </div>
+          <div className="campaign-template-list">
+            {templateData
+              ?.slice(columnLength, columnLength + columnLength)
+              ?.map((template) => renderTemplate(template))}
+          </div>
+          <div className="campaign-template-list">
+            {templateData
+              ?.slice(columnLength + columnLength, templateData?.length)
+              ?.map((template) => renderTemplate(template))}
+          </div>
         </div>
       )}
     </div>
