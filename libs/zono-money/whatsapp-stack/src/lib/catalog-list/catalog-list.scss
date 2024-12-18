@@ -36,6 +36,16 @@
     line-height: 1;
   }
 
+  &-info-price-container {
+    display: flex;
+    gap: 5px;
+
+    &-striked {
+      text-decoration: line-through;
+      color: #8590a2;
+    }
+  }
+
   &-add-to-cart {
     border: 1px solid #000;
     border-radius: 6px;
@@ -50,6 +60,12 @@
     justify-content: center;
   }
 
+  &-qty-selector-container {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
   &-qty-selector {
     background-color: #ebf6fd;
     border: 1px solid #32a7e8;
@@ -62,6 +78,14 @@
     align-items: center;
     display: flex;
     justify-content: space-around;
+  }
+
+  &-qty-selector-input {
+    min-width: 10px;
+    max-width: 35px;
+    text-align: center;
+    border: 0;
+    background-color: inherit;
   }
 
   &-promotion {

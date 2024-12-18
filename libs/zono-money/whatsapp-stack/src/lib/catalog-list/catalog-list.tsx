@@ -1,4 +1,4 @@
-import React, { MutableRefObject } from 'react';
+import React, { MutableRefObject, useEffect, useState } from 'react';
 import './catalog-list.scss';
 import { getFormattedAmount } from '@zonofi/common';
 import { LoadingSpinner, SVGS } from '@zonofi/zono-money-design-system';
@@ -19,6 +19,18 @@ export const CatalogList: React.FC<CatalogListProps> = ({
   listProductsAPIResponse,
   pageNo,
 }) => {
+  const [quantityMap, setQuantityMap] = useState<Record<number, any>>({});
+
+  useEffect(() => {
+    let quantityMapData: Record<number, any> = {};
+    products?.forEach((item) => {
+      if (item?.productVariantId) {
+        quantityMapData[item?.productVariantId] = item?.addedQty;
+      }
+    });
+    setQuantityMap({ ...quantityMapData });
+  }, [products]);
+
   return (
     <div className="catalog-list" onTouchMove={onScroll}>
       {products?.map((item, index) => {
@@ -76,11 +88,45 @@ export const CatalogList: React.FC<CatalogListProps> = ({
                 )}
               </div>
             </div>
-            {index === 1 ? (
-              <div className="catalog-list-item-qty-selector font-primary-semibold">
-                <img src={SVGS.MinusPrimaryCyan} />
-                <span>10</span>
-                <img src={SVGS.PlusPrimaryCyan} />
+            {item?.isAddedToCart ? (
+              <div className="catalog-list-item-qty-selector-container">
+                <img src={SVGS.DeleteRed} />
+                <div className="catalog-list-item-qty-selector font-primary-semibold">
+                  <img src={SVGS.MinusPrimaryCyan} />
+                  <input
+                    className="catalog-list-item-qty-selector-input"
+                    type="text"
+                    inputMode="numeric"
+                    pattern="[0-9]*[.,]?[0-9]+"
+                    key={item?.productVariantId}
+                    onKeyDown={(e) => {
+                      // e.key === 'Enter' &&
+                      //   onChangeQuantity(
+                      //     item?.lineInOrder,
+                      //     quantityMap[item?.productVariantId]
+                      //   );
+                    }}
+                    onBlur={() => {
+                      // onChangeQuantity(
+                      //   item?.lineInOrder,
+                      //   quantityMap[item?.productVariantId]
+                      // );
+                    }}
+                    onChange={(e) => {
+                      if (!isNaN(Number(e.target.value))) {
+                        let initialQuantiyMap = quantityMap;
+                        if (item?.productVariantId) {
+                          initialQuantiyMap[item?.productVariantId] = Number(
+                            e.target.value
+                          );
+                        }
+                        setQuantityMap({ ...initialQuantiyMap });
+                      }
+                    }}
+                    value={quantityMap[item?.productVariantId]}
+                  />
+                  <img src={SVGS.PlusPrimaryCyan} />
+                </div>
               </div>
             ) : (
               <div className="catalog-list-item-add-to-cart font-primary-semibold">
