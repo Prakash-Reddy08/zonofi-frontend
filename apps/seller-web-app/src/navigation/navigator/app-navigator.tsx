@@ -57,8 +57,10 @@ import settingsRoutes from './routes-split/settingsRoutes';
 import miscSellerAppRoutes from './routes-split/miscSellerAppRoutes';
 import { PushNotificationPopUp } from '@zonofi/seller-design-system';
 import { usePubNub } from 'pubnub-react';
-import { usePubnubListener } from '@zonofi/chats-common';
-import { useGetUnreadMessageCount } from '@zonofi/chats-common';
+import {
+  useHandleLastVisitTime,
+  usePubnubListener,
+} from '@zonofi/chats-common';
 import { useApplySiftFromReduxStore } from '../../helpers/apply-sift-from-redux-store';
 
 const AppNavigator: React.FC = () => {
@@ -81,9 +83,7 @@ const AppNavigator: React.FC = () => {
   }, [userId]);
 
   usePubnubListener();
-  useGetUnreadMessageCount(
-    selectedPrincipalAccount?.principalWorkspaceId || workspaceId || ''
-  );
+  useHandleLastVisitTime();
 
   useApplySiftFromReduxStore(location, navigate);
 

@@ -1,30 +1,21 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { globalStyles } from '@zonofi/shared';
-import { ThreadsSidePanelHeader } from './threads-side-panel-header';
-import { ThreadsSidePanelList } from './threads-side-panel-list';
-import { ThreadSidePanelClearFilter } from './threads-side-panel-clear-filter';
+import {
+  ThreadsSidePanelHeader,
+  ThreadSideArchivedHeader,
+} from '../threads-side-panel-header';
 import {
   dispatch,
   resetUpdateChannelListForUnread,
   updateChannelListSearchQuery,
-  useAppSelector,
   updateCurrentChannel,
-  getAppliedThreadsFilter,
-  updateAppliedThreadsFitler,
-  threadsFiltersInitialState,
 } from '@zonofi/seller-rtk-store';
-import { ThreadSideArchivedHeader } from './threads-side-archived-header';
-import ThreadsTabNavigator from '../threads-tab-navigator/threads-tab-navigator';
 import './styles.scss';
 import { ThreadArchivedContainer } from '../thread-archived-container/thread-archived-container';
+import { ThreadsNavigatorView } from '../threads-navigator-view';
 
 export const ThreadsListLeftContainer: React.FC = () => {
-  const appliedFilters = useAppSelector(getAppliedThreadsFilter);
   const [isArchivedShow, setIsArchivedShow] = useState(false);
-
-  const appliedFiltersCount = useMemo(() => {
-    return appliedFilters?.filteredChannels?.length;
-  }, [appliedFilters]);
 
   useEffect(() => {
     return () => {
@@ -51,20 +42,7 @@ export const ThreadsListLeftContainer: React.FC = () => {
       ) : (
         <>
           <ThreadsSidePanelHeader />
-          <ThreadsTabNavigator onTabPress={() => setIsArchivedShow(false)} />
-          {appliedFiltersCount > 0 && (
-            <ThreadSidePanelClearFilter
-              numOfFilters={appliedFiltersCount}
-              clearFilters={() => {
-                dispatch(
-                  updateAppliedThreadsFitler({
-                    threadsFilters: threadsFiltersInitialState,
-                  })
-                );
-              }}
-            />
-          )}
-          <ThreadsSidePanelList isArchivedShow={isArchivedShow} />
+          <ThreadsNavigatorView />
           <ThreadSideArchivedHeader
             onClickView={() => {
               setIsArchivedShow(true);
