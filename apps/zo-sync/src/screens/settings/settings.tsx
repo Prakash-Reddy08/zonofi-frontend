@@ -30,6 +30,7 @@ export const Settings: React.FC = () => {
     syncType: 'Manual Sync',
     frequency: 1,
     folderPath: '',
+    startDate: '',
   });
   const [isSaved, setIsSaved] = useState(false);
   const [isChanged, setChanged] = useState(false);
@@ -40,6 +41,7 @@ export const Settings: React.FC = () => {
       updatePreferences({
         ipAddress: config?.ipAddress,
         port: config?.port,
+        startDate: config?.startDate,
         folderPath: config?.folderPath,
         syncType: config?.syncType,
         frequency: config?.frequency,
@@ -49,6 +51,26 @@ export const Settings: React.FC = () => {
         },
       })
     );
+    // @ts-ignore
+    window.electron?.getPreferences()?.then((pref) => {
+      console.log('Preferences Response:', pref);
+      // @ts-ignore
+      window.electron.setPreferences({
+        ...pref,
+        settings: {
+          ipAddress: config?.ipAddress,
+          port: config?.port,
+          startDate: config?.startDate,
+          folderPath: config?.folderPath,
+          syncType: config?.syncType,
+          frequency: config?.frequency,
+          scheduler: {
+            type: undefined,
+            frequenncy: undefined,
+          },
+        },
+      });
+    });
     setIsSaved(true);
     setChanged(false);
     toast.success('Changes saved successfully!');
@@ -164,11 +186,33 @@ export const Settings: React.FC = () => {
     setConfig({
       ipAddress: getSettingsConfig?.ipAddress,
       port: getSettingsConfig?.port,
+      startDate: getSettingsConfig?.startDate,
       syncType: getSettingsConfig?.syncType,
       frequency: getSettingsConfig?.frequency,
       folderPath: getSettingsConfig?.folderPath,
     });
   }, [location?.pathname]);
+
+  useEffect(() => {
+    //@ts-ignore
+    window.electron?.getPreferences()?.then((pref) => {
+      console.log('Preferences Response:', pref);
+      dispatch(
+        updatePreferences({
+          ipAddress: pref?.settings?.ipAddress,
+          port: pref?.settings?.port,
+          startDate: pref?.settings?.startDate,
+          folderPath: pref?.settings?.folderPath,
+          syncType: pref?.settings?.syncType,
+          frequency: pref?.settings?.frequency,
+          scheduler: {
+            type: undefined,
+            frequenncy: undefined,
+          },
+        })
+      );
+    });
+  }, []);
 
   return (
     <div className="settings">
@@ -199,6 +243,17 @@ export const Settings: React.FC = () => {
                 placeholder="9000"
                 value={config?.port}
                 onChange={(e) => onChangeVal('port', e.target.value)}
+              />
+            </div>
+
+            <div className="form-group">
+              <label htmlFor="startDate">Start Date:</label>
+              <input
+                type="text"
+                id="startDate"
+                placeholder="DD-MM-YYYY"
+                value={config?.startDate}
+                onChange={(e) => onChangeVal('startDate', e.target.value)}
               />
             </div>
           </>

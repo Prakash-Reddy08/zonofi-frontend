@@ -46,11 +46,11 @@ export const SearchView = <T,>({
   const searchedKey = useAppSelector(getSearchKey);
   const recentSearches = useAppSelector(getRecentSearches);
 
-  const renderItem = ({ item, index }) => {
+  const renderItem = ({ item, index }: { item: any; index: number }) => {
     if (typeof item === 'string' && isSearchListHeaderPresent) {
-      return searchListHeader(item, index);
+      return searchListHeader?.(item, index);
     }
-    return searchListElement(item, index);
+    return searchListElement?.(item, index);
   };
 
   return (
@@ -177,9 +177,8 @@ export const SearchView = <T,>({
             estimatedItemSize={200}
             showsVerticalScrollIndicator={false}
             renderItem={renderItem}
-            keyboardShouldPersistTaps={'handled'}
             ListEmptyComponent={<SearchEmptyView />}
-            contentContainerStyle={{ paddingHorizontal: 16 }}
+            contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 6 }}
             extraData={extraData}
             onEndReached={onEndReached}
           />

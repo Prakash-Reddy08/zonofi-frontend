@@ -1130,5 +1130,18 @@
   "VIEW_CAMPIAGN_STATUS": "View Full Campaign Status",
   "TARGETS": "Targets",
   "NO_CAMPAIGN_LIST": "Sorry! We coundn't find any campaigns",
-  "ORDERED": "Ordered"
+  "ORDERED": "Ordered",
+  "TARGET_CUSTOMERS": "Target Customers",
+  "CAMPAIGN_AD_ID": "Campaign Ad ID",
+  "POST_ID": "Post ID",
+  "SCHEDULE": "Schedule",
+  "START_PERIOD": "Start Date & Time",
+  "END_PERIOD": "End Date & Time",
+  "NOT_SCHEDULED": "Not Scheduled",
+  "SCHEDULE_PERIOD": "SCHEDULE PERIOD",
+  "CTWA": "CTWA",
+  "ANALYTICS": "Analytics",
+  "NO_CUSTOMERS_ADDED": "No Customers Added",
+  "SEARCH_CUSTOMER": "Search Customer",
+  "SELECT_RANGE": "Select Range"
 }

@@ -206,7 +206,7 @@ export const Ledger: React.FC = () => {
               paymentId: item?.docNumber || 'N/A',
               amountPaid: item?.transactionAmount || 'N/A',
               transactionType: item?.transactionType || 'N/A',
-              status: item?.upload_status || 'Unknown',
+              status: item?.upload_status || 'N/A',
             })) || [];
           setLedgerRecords(ledgers);
         })
@@ -223,7 +223,6 @@ export const Ledger: React.FC = () => {
   }, [selectedId, erpSystemCode, sellerWorkspaceId]);
 
   const listLedgerCall = () => {
-    setLoading(true);
     listErpHistoryAPI({
       workspaceId,
       params: {
@@ -246,7 +245,6 @@ export const Ledger: React.FC = () => {
         setDropdownOptions([]);
       })
       .finally(() => {
-        setLoading(false);
       });
   };
 
@@ -344,7 +342,7 @@ export const Ledger: React.FC = () => {
       <div className="ledger_list_sec">
         <div className="heading">
           <div className="left">
-            <p>{ledgerRecords.length} ledgers found</p>
+            <p>{ledgerRecords.length} Ledgers Found</p>
           </div>
           <div className="right">
             <select

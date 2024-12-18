@@ -337,6 +337,7 @@ export interface CampaignDetailsDataState {
   createdDate: string;
   customerCount: number;
   productCount: number;
+  type: string;
 }
 
 export interface CTWADetailData {
@@ -347,3 +348,11 @@ export interface CTWADetailData {
   customersCount?: number;
   productsCount?: number;
 }
+
+export type CampaignaCustomerStatus =
+  | 'Sent'
+  | 'Failed'
+  | 'Sending'
+  | 'Impression'
+  | 'Engaged'
+  | 'Ordered';

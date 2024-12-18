@@ -5,7 +5,7 @@ import { Text } from '../common';
 import { SVGS } from '../assets';
 
 interface AddItemsViewProps {
-  onAddItemsViewPress: () => void;
+  onAddItemsViewPress?: () => void;
   title: string;
   subHeading?: string;
   containerStyle?: ViewStyle;
@@ -15,6 +15,8 @@ interface AddItemsViewProps {
   subHeadingStyle?: TextStyle;
   needRightArrow?: boolean;
   titleViewStyle?: ViewStyle;
+  isDisable?: boolean;
+  needLeftIcon?: boolean;
 }
 
 export const AddItemsView: React.FC<AddItemsViewProps> = ({
@@ -28,56 +30,64 @@ export const AddItemsView: React.FC<AddItemsViewProps> = ({
   subHeadingStyle,
   needRightArrow = false,
   titleViewStyle,
+  isDisable = false,
+  needLeftIcon = true,
 }) => {
   return (
-    <TouchableOpacity
-      activeOpacity={0.7}
-      onPress={onAddItemsViewPress}
-      style={[
-        globalStyles.p16,
-        globalStyles.flexRowAlCenter,
-        { backgroundColor: colors['lightTheme'].white },
-        containerStyle,
-      ]}
-    >
-      <View
+    <View>
+      <TouchableOpacity
+        activeOpacity={0.7}
+        onPress={onAddItemsViewPress}
         style={[
-          globalStyles.p10,
-          globalStyles.borderRd100,
-          { backgroundColor: colors['lightTheme'].cerulean },
-          iconViewStyle,
+          globalStyles.p16,
+          globalStyles.flexRowAlCenter,
+          { backgroundColor: colors['lightTheme'].white },
+          containerStyle,
         ]}
+        disabled={isDisable}
       >
-        <Icon
-          type={'feather'}
-          name={'plus'}
-          size={iconSize}
-          color={colors['lightTheme'].brandiesBlue}
-        />
-      </View>
-      <View style={[titleViewStyle]}>
-        <Text
-          style={[
-            globalStyles.ttHovesMedium16,
-            { color: colors['lightTheme'].brandiesBlue },
-            titleStyle,
-          ]}
-        >
-          {title}
-        </Text>
-        {subHeading && (
-          <Text
+        {needLeftIcon && (
+          <View
             style={[
-              globalStyles.ttHovesRegular12,
-              { color: colors['lightTheme'].textSecondary },
-              subHeadingStyle,
+              globalStyles.p10,
+              globalStyles.borderRd100,
+              { backgroundColor: colors['lightTheme'].cerulean },
+              iconViewStyle,
             ]}
           >
-            {subHeading}
-          </Text>
+            <Icon
+              type={'feather'}
+              name={'plus'}
+              size={iconSize}
+              color={colors['lightTheme'].brandiesBlue}
+            />
+          </View>
         )}
-      </View>
-      {needRightArrow && <SVGS.GreyLeftArrow />}
-    </TouchableOpacity>
+
+        <View style={[titleViewStyle]}>
+          <Text
+            style={[
+              globalStyles.ttHovesMedium16,
+              { color: colors['lightTheme'].brandiesBlue },
+              titleStyle,
+            ]}
+          >
+            {title}
+          </Text>
+          {subHeading && (
+            <Text
+              style={[
+                globalStyles.ttHovesRegular12,
+                { color: colors['lightTheme'].textSecondary },
+                subHeadingStyle,
+              ]}
+            >
+              {subHeading}
+            </Text>
+          )}
+        </View>
+        {needRightArrow && <SVGS.GreyLeftArrow />}
+      </TouchableOpacity>
+    </View>
   );
 };

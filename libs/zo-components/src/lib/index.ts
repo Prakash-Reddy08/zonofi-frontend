@@ -5,6 +5,7 @@ export * from './common-ui/dual-button';
 export * from './common-ui/kebab-menu';
 
 export * from './date-picker/zo-date-picker';
+export * from './time-picker/zo-time-picker';
 export * from './input';
 export * from './select';
 export * from './switch/zo-switch';

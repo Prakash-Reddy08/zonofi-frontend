@@ -80,7 +80,7 @@ export const NewSwitchTabs: React.FC<NewSwitchTabsProps> = ({
               color: selectedTab === index ? '#2C9AD9' : theme.text.primary,
               fontFamily: theme.fontConfig.semiBold.fontFamily,
               marginLeft: 4,
-              marginTop:-2,
+              marginTop: -2,
               ...tabTextStyle,
             }}
             className="comms-font-size-medium"

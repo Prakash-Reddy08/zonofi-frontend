@@ -46,12 +46,10 @@ import settingsRoutes from './routes-split/settingsRoutes';
 import miscSellerAppRoutes from './routes-split/miscSellerAppRoutes';
 import { PushNotificationPopUp } from '@zonofi/seller-design-system';
 import { usePubNub } from 'pubnub-react';
-import {
-  useHandleLastVisitTime,
-  usePubnubListener,
-} from '@zonofi/chats-common';
+import { usePubnubListener } from '@zonofi/chats-common';
 import { useApplySiftFromReduxStore } from '../../helpers/apply-sift-from-redux-store';
 import nonDistrubutorRoutes from './routes-split/nonDistributorRoutes';
+import { useHandleLastVisitTime } from '@zonofi/chats-web';
 
 const AppNavigator: React.FC = () => {
   const pubnub = usePubNub();
