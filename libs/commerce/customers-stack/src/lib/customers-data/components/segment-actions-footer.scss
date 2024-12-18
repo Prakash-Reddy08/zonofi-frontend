@@ -13,6 +13,7 @@
     display: flex;
     align-items: center;
     gap: 16px;
+    font-size: 14px;
   }
   .customer-info {
     flex: 1;
@@ -44,6 +45,7 @@
     align-items: center;
     cursor: pointer;
     min-width: 120px;
+    min-height: 44px;
   }
 
   .select-segments-btn {
