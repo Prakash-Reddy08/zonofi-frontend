@@ -15,7 +15,8 @@ import Bell from './bell.svg';
 import OrdersZono from './orders-zono.svg';
 import ReturnsZono from './returns-zono.svg';
 import MoreOptions from './more-options.svg';
-import FreeItem from './free-item.svg';
+import FreeOffer from './free-offer.svg';
+import DiscountOffer from './discount-offer.svg';
 import NoProduct from './no-product.svg';
 import AcceptTick from './accept_tick.svg';
 import RejectCross from './reject.svg';
@@ -388,7 +389,8 @@ export const SVGS = {
   Orders: OrdersZono,
   Returns: ReturnsZono,
   MoreOptions: MoreOptions,
-  FreeItem: FreeItem,
+  FreeOffer: FreeOffer,
+  DiscountOffer: DiscountOffer,
   NoProduct: NoProduct,
   AcceptTick: AcceptTick,
   RejectCross: RejectCross,
