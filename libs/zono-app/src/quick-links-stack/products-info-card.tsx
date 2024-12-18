@@ -124,6 +124,23 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
         disabled={screen === 'product' || screen === 'preview'}
         firstSection={
           <View style={[globalStyles.flexColumn, globalStyles.flexWrap]}>
+            <View style={[globalStyles.flexRowAlCenter]}>
+              <Text
+                style={[
+                  globalStyles.ttHovesMedium16,
+                  { color: colors['lightTheme'].primaryTextBlack },
+                ]}
+              >
+                {screen === 'product'
+                  ? titleTruncate(startCase(camelCase(item.name)), 40)
+                  : startCase(camelCase(item.name))}
+              </Text>
+              {item?.isLocked && (
+                <View style={[globalStyles.mL5]}>
+                  <SVGS.LockIcon />
+                </View>
+              )}
+            </View>
             <View
               style={[
                 globalStyles.flexRowAlCenter,
@@ -140,6 +157,7 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
                   baseQty={item?.minQtyASC}
                   freeQty={item?.freeQtyASC}
                   discount={Number(item?.discount)}
+                  containerStyle={[styles.promotionTag]}
                 />
               ))}
               {item?.promotions && item?.promotions?.length > 2 && (
@@ -149,23 +167,6 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
                     { color: colors['lightTheme'].secondaryBlack },
                   ]}
                 >{`+${Number(item?.promotions?.length) - 2}`}</Text>
-              )}
-            </View>
-            <View style={[globalStyles.flexRowAlCenter]}>
-              <Text
-                style={[
-                  globalStyles.ttHovesMedium16,
-                  { color: colors['lightTheme'].primaryTextBlack },
-                ]}
-              >
-                {screen === 'product'
-                  ? titleTruncate(startCase(camelCase(item.name)), 40)
-                  : startCase(camelCase(item.name))}
-              </Text>
-              {item?.isLocked && (
-                <View style={[globalStyles.mL5]}>
-                  <SVGS.LockIcon />
-                </View>
               )}
             </View>
           </View>
@@ -364,5 +365,8 @@ const styles = StyleSheet.create({
     width: ACTUAL_WIDTH * 0.25,
     height: '80%',
     resizeMode: 'contain',
+  },
+  promotionTag: {
+    paddingHorizontal: 0,
   },
 });
