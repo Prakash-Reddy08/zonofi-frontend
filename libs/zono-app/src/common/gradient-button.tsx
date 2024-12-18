@@ -6,6 +6,7 @@ import {
   ViewStyle,
   TextStyle,
   View,
+  ColorValue,
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { colors, globalStyles } from '../styles';
@@ -21,6 +22,8 @@ interface GradientButtonProps {
   containerStyle?: StyleProp<ViewStyle>;
   textStyle?: StyleProp<TextStyle>;
   loaderStyle?: StyleProp<ViewStyle>;
+  loaderColor?: ColorValue;
+  loaderSize?: number | 'small' | 'large';
 }
 
 export const GradientButton: React.FC<GradientButtonProps> = ({
@@ -40,6 +43,8 @@ export const GradientButton: React.FC<GradientButtonProps> = ({
     { color: colors['lightTheme'].textTertiary },
   ],
   loaderStyle,
+  loaderColor = colors['lightTheme'].white,
+  loaderSize = 'small',
 }) => {
   return (
     <TouchableOpacity
@@ -57,8 +62,8 @@ export const GradientButton: React.FC<GradientButtonProps> = ({
       >
         {isLoading ? (
           <ActivityIndicator
-            size={'small'}
-            color={colors['lightTheme'].white}
+            size={loaderSize}
+            color={loaderColor}
             style={loaderStyle}
           />
         ) : (

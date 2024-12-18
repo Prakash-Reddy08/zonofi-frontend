@@ -41,6 +41,9 @@ interface AddToCartProps {
   variant?: AddToCartVariant;
 }
 
+const EMPTY_CART_LOADER_SIZE = 18,
+  CART_LOADER_SIZE = 20;
+
 export const AddToCartView: React.FC<AddToCartProps> = ({
   selectedOrder,
   defaultMOQ = 1,
@@ -177,7 +180,7 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
   const changeQuantityToCart = useCallback(
     (action: CartAction) => {
       const quantity = getQuantity(action);
-      if (action === CartAction.remove) {
+      if (action === CartAction.remove || quantity <= 0) {
         deleteRequest();
       } else {
         setType(quantity > product.quantity ? 'add' : 'minus');
@@ -227,9 +230,10 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
   const updateQuantity = useCallback(
     (value: number) => {
       setQuantity(value);
-      sendPostRequest(value);
+      if (value <= 0) deleteRequest();
+      else sendPostRequest(value);
     },
-    [sendPostRequest]
+    [sendPostRequest, deleteRequest]
   );
 
   const DeleteButton = () => {
@@ -258,45 +262,34 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
   };
 
   return product.quantity === 0 ? (
-    isLoading ? (
-      <ActivityIndicator
-        color={colors['lightTheme'].grey}
-        size={variant === AddToCartVariant.DETAILS ? 40 : 20}
-      />
-    ) : (
-      <GradientButton
-        onPress={() => sendPostRequest(minOrderQty)}
-        text={Strings.ADD_TO_CART}
-        containerStyle={[
-          globalStyles.pH12,
-          styles(variant).addToCartButton,
-          globalStyles.alignItemsCenter,
-          {
-            borderWidth: 1.5,
-            borderBottomWidth: 3,
-            borderRadius: 50,
-            borderColor: 'black',
-          },
-        ]}
-        gradientColor={
-          variant === AddToCartVariant.DETAILS
-            ? [colors['lightTheme'].black, colors['lightTheme'].black]
-            : [colors['lightTheme'].white, colors['lightTheme'].white]
-        }
-        textStyle={[
-          globalStyles.ttHovesDemiBold14,
-          globalStyles.textAlignCenter,
-          globalStyles.mT2,
-          {
-            color:
-              variant === AddToCartVariant.DETAILS
-                ? colors['lightTheme'].white
-                : colors['lightTheme'].black,
-          },
-        ]}
-        disabled={isDisabled}
-      />
-    )
+    <GradientButton
+      onPress={() => sendPostRequest(minOrderQty)}
+      text={Strings.ADD_TO_CART}
+      loaderColor={colors['lightTheme'].black}
+      isLoading={isLoading}
+      loaderStyle={[globalStyles.pH30]}
+      loaderSize={EMPTY_CART_LOADER_SIZE}
+      containerStyle={[
+        globalStyles.pH12,
+        styles(variant).addToCartButton,
+        globalStyles.alignItemsCenter,
+        {
+          borderWidth: 1.5,
+          borderBottomWidth: 3,
+          borderRadius: 50,
+          borderColor: colors['lightTheme'].black,
+        },
+      ]}
+      gradientColor={[colors['lightTheme'].white, colors['lightTheme'].white]}
+      textStyle={[
+        globalStyles.ttHovesDemiBold14,
+        globalStyles.textAlignCenter,
+        {
+          color: colors['lightTheme'].black,
+        },
+      ]}
+      disabled={isDisabled}
+    />
   ) : (
     <View
       style={
@@ -311,14 +304,7 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
           variant === AddToCartVariant.DETAILS && globalStyles.flex1,
         ]}
       >
-        {variant !== AddToCartVariant.CART && isLoading && (
-          <ActivityIndicator
-            style={[globalStyles.pH9]}
-            color={colors['lightTheme'].grey}
-            size={20}
-          />
-        )}
-        {variant !== AddToCartVariant.CART && <DeleteButton />}
+        {/* {variant !== AddToCartVariant.CART  && <DeleteButton />} */}
         <View
           style={[
             styles(variant).alignment,
@@ -336,29 +322,13 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
             { backgroundColor: colors['lightTheme'].black },
           ]}
         >
-          {isLoading &&
-          variant === AddToCartVariant.CART &&
-          type === 'minus' ? (
-            <ActivityIndicator
-              style={[globalStyles.pH9]}
-              color={colors['lightTheme'].grey}
-              size={20}
-            />
-          ) : (
-            <QuantityButton
-              type={'minus'}
-              isMoq={product.quantity === minOrderQty}
-              isLoading={isLoading}
-              onPress={() => changeQuantityToCart(CartAction.delete)}
-            />
-          )}
-
-          <View
-            style={[
-              globalStyles.pH2,
-              variant === AddToCartVariant.DETAILS && globalStyles.flex1,
-            ]}
-          >
+          <QuantityButton
+            type={'minus'}
+            isMoq={product.quantity === minOrderQty}
+            isLoading={isLoading}
+            onPress={() => changeQuantityToCart(CartAction.delete)}
+          />
+          <View style={[globalStyles.pH2]}>
             <TextInput
               onChangeText={(value) => {
                 setIsEdit(true);
@@ -384,21 +354,24 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
               }}
               keyboardType={InputKeyboardType.NUMBER}
             />
+            {isLoading && (
+              <ActivityIndicator
+                color={colors['lightTheme'].white}
+                style={[
+                  globalStyles.pT4,
+                  globalStyles.alignItemsCenter,
+                  globalStyles.posAbsolute,
+                ]}
+                size={CART_LOADER_SIZE}
+              />
+            )}
           </View>
-          {isLoading && variant === AddToCartVariant.CART && type === 'add' ? (
-            <ActivityIndicator
-              style={[globalStyles.pH9]}
-              color={colors['lightTheme'].grey}
-              size={20}
-            />
-          ) : (
-            <QuantityButton
-              type={'plus'}
-              isMoq={false}
-              isLoading={isLoading}
-              onPress={() => changeQuantityToCart(CartAction.add)}
-            />
-          )}
+          <QuantityButton
+            type={'plus'}
+            isMoq={false}
+            isLoading={isLoading}
+            onPress={() => changeQuantityToCart(CartAction.add)}
+          />
         </View>
       </View>
     </View>
@@ -464,7 +437,7 @@ const styles = (variant: AddToCartVariant) =>
             ...globalStyles.borderRd50,
           }
         : {
-            ...globalStyles.pV4,
+            ...globalStyles.pV8,
             ...globalStyles.borderRd16,
           },
     addToCartText:
