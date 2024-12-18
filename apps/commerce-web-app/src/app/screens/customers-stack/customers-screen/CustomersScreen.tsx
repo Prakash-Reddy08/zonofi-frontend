@@ -11,6 +11,7 @@ import {
   AppliedSmartFilterView,
   CustomHeader,
   HeaderFeatures,
+  MultiToast,
   Toast,
 } from '@zonofi/seller-design-system';
 import {
@@ -54,6 +55,8 @@ import {
   ColumnConfig,
   CustomerActions,
   getUserId,
+  getActionToastData,
+  updateActionToastDataVisibility,
 } from '@zonofi/seller-rtk-store';
 import {
   AddActionModal,
@@ -79,7 +82,6 @@ import { getConfigValue } from '@zonofi/common';
 import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 import _ from 'lodash';
 import { fetchEventSource } from '@microsoft/fetch-event-source';
-
 interface SortBy {
   sortBy: string;
   sortDirection: string;
@@ -105,6 +107,7 @@ const Customers: React.FC = () => {
   const parentPath = location.state && location.state.parentPath;
   const navigate = useNavigate();
   const currentTheme = useContext(ThemeContext);
+  const actionToastData = useAppSelector(getActionToastData);
   const { theme } = currentTheme;
   const [pageNo, setPageNo] = useState(1);
   const [isLoading, setIsLoading] = useState(false);
@@ -143,6 +146,8 @@ const Customers: React.FC = () => {
   const [updatedColumnConfig, setUpdatedColumnConfig] =
     useState<Record<any, ColumnConfig>>();
   const [bulkInvite, setBulkInvite] = useState(false);
+  const [assignSegments, setAssignSegments] = useState(false);
+  const [removeSegments, setRemoveSegments] = useState(false);
   const [sortDirection, setSortDirection] = useState('ASC');
   const [selectedAction, setSelectedAction] = useState('');
 
@@ -541,12 +546,12 @@ const Customers: React.FC = () => {
         ...selectedConfig,
         customerSelection: {
           ...selectedConfig?.customerSelection,
-          isCheckboxField: bulkInvite ? true : false,
+          isCheckboxField: bulkInvite || assignSegments || removeSegments,
         },
       };
       setUpdatedColumnConfig(updatedConfig);
     }
-  }, [bulkInvite]);
+  }, [bulkInvite, assignSegments, removeSegments]);
 
   const goToUploadOrder = () => {
     setPopup(false);
@@ -571,7 +576,10 @@ const Customers: React.FC = () => {
         {({ hovered }) => (
           <CustomPopUp
             open={popup}
-            onOpen={() => setPopup(true)}
+            disabled={assignSegments || removeSegments}
+            onOpen={() => {
+              setPopup(true);
+            }}
             onClose={() => setPopup(false)}
             icon={
               <View
@@ -580,14 +588,24 @@ const Customers: React.FC = () => {
                   {
                     width: 140,
                     backgroundColor:
-                      hovered || popup ? '#e8f4fb' : 'transparent',
-                    borderColor: hovered || popup ? '#78c4ef' : 'transparent',
+                      assignSegments || removeSegments
+                        ? 'transparent'
+                        : hovered || popup
+                        ? '#e8f4fb'
+                        : 'transparent',
+                    borderColor:
+                      assignSegments || removeSegments
+                        ? '#D9D9D9'
+                        : hovered || popup
+                        ? '#78c4ef'
+                        : 'transparent',
                   },
                 ]}
               >
                 <View
                   style={{
-                    backgroundColor: '#33A7E8',
+                    backgroundColor:
+                      assignSegments || removeSegments ? '#D9D9D9' : '#33A7E8',
                     borderRadius: 15,
                     flexDirection: 'row',
                     justifyContent: 'center',
@@ -598,11 +616,19 @@ const Customers: React.FC = () => {
                     width: 18,
                   }}
                 >
-                  <span style={{ color: '#fff' }}>+</span>
+                  <span
+                    style={{
+                      color:
+                        assignSegments || removeSegments ? '#454545' : '#fff',
+                    }}
+                  >
+                    +
+                  </span>
                 </View>
                 <Text
                   style={{
-                    color: '#33A7E8',
+                    color:
+                      assignSegments || removeSegments ? '#454545' : '#33A7E8',
                     fontFamily: theme.fontConfig.medium.fontFamily,
                     fontSize: 16,
                     marginBottom: 3,
@@ -763,7 +789,8 @@ const Customers: React.FC = () => {
                             ? false
                             : true
                         );
-
+                        setAssignSegments(false);
+                        setRemoveSegments(false);
                         setPopup(false);
                       }}
                       style={{
@@ -854,6 +881,107 @@ const Customers: React.FC = () => {
                           ]}
                         >
                           Download Customers
+                        </Text>
+                      </View>
+                    </Pressable>
+                  )}
+                </Hoverable>
+                <Hoverable>
+                  {({ hovered }) => (
+                    <Pressable
+                      onPress={() => {
+                        setSelectedAction(
+                          selectedAction === CustomerActions.AssignSegments
+                            ? ''
+                            : CustomerActions.AssignSegments
+                        );
+                        setAssignSegments(
+                          selectedAction === CustomerActions.AssignSegments
+                            ? false
+                            : true
+                        );
+                        setBulkInvite(false);
+                        setRemoveSegments(false);
+                        setPopup(false);
+                      }}
+                      style={{
+                        backgroundColor:
+                          selectedAction === CustomerActions.AssignSegments ||
+                          hovered
+                            ? '#e8f4fb'
+                            : 'transparent',
+                      }}
+                    >
+                      <View style={[styles.listItem]}>
+                        <View>
+                          <SVGS.Pencil />
+                        </View>
+                        <Text
+                          style={[
+                            styles.listText,
+                            {
+                              color:
+                                selectedAction ===
+                                  CustomerActions.AssignSegments || hovered
+                                  ? '#33A7E8'
+                                  : theme.text.primary,
+                              fontFamily: theme.fontConfig.regular.fontFamily,
+                              paddingLeft: 5.9,
+                            },
+                          ]}
+                        >
+                          Assign Segments
+                        </Text>
+                      </View>
+                    </Pressable>
+                  )}
+                </Hoverable>
+                <Hoverable>
+                  {({ hovered }) => (
+                    <Pressable
+                      onPress={() => {
+                        setSelectedAction(
+                          selectedAction === CustomerActions.RemoveSegments
+                            ? ''
+                            : CustomerActions.RemoveSegments
+                        );
+                        setRemoveSegments(
+                          selectedAction === CustomerActions.RemoveSegments
+                            ? false
+                            : true
+                        );
+                        setBulkInvite(false);
+                        setAssignSegments(false);
+                        setPopup(false);
+                      }}
+                      style={{
+                        backgroundColor:
+                          selectedAction === CustomerActions.RemoveSegments ||
+                          hovered
+                            ? '#e8f4fb'
+                            : 'transparent',
+                      }}
+                    >
+                      <View style={[styles.listItem]}>
+                        <View>
+                          <Icon
+                            name="minuscircleo"
+                            type="antdesign"
+                            size={16}
+                            color="#DD360C"
+                          />
+                        </View>
+                        <Text
+                          style={[
+                            styles.listText,
+                            {
+                              color: '#DD360C',
+                              fontFamily: theme.fontConfig.regular.fontFamily,
+                              paddingLeft: 5.9,
+                            },
+                          ]}
+                        >
+                          Remove Segments
                         </Text>
                       </View>
                     </Pressable>
@@ -1017,7 +1145,6 @@ const Customers: React.FC = () => {
       </span>
     );
   };
-
   useEffect(() => {
     console.log('useEffect running');
     let ctrl = new AbortController();
@@ -1323,6 +1450,10 @@ const Customers: React.FC = () => {
               navigate={navigate}
               bulkInvite={bulkInvite}
               setBulkInvite={setBulkInvite}
+              setAssignSegments={setAssignSegments}
+              setRemoveSegments={setRemoveSegments}
+              assignSegments={assignSegments}
+              removeSegments={removeSegments}
               isCfaOrdersToManualOrderFlow={isCfaOrdersToManualOrderFlow}
               isLedgerFlow={isLedgerFlow}
               isCfaReturnsToManualOrUploadReturnFlow={
@@ -1334,6 +1465,13 @@ const Customers: React.FC = () => {
               setCreateReturnType={setCreateReturnType}
               onClickEdit={isZonoDigital ? onClickEdit : undefined}
               assignActionHandler={onPressAssignAction}
+              refreshCustomerScreen={() => {
+                buildData();
+                setSelectedAction('');
+                setAssignSegments(false);
+                setRemoveSegments(false);
+              }}
+              setSelectedAction={setSelectedAction}
             />
           </View>
         )}
@@ -1397,6 +1535,20 @@ const Customers: React.FC = () => {
         getCustomerDetailsIsLoading={getCustomerDetailsResponse?.isFetching}
         getCustomerDetailsIsError={getCustomerDetailsResponse?.isError}
       />
+      {actionToastData.visibility && (
+        <MultiToast
+          toastsInfoList={[
+            {
+              open: actionToastData.visibility,
+              onClose: () => dispatch(updateActionToastDataVisibility(false)),
+              toastType: actionToastData.type,
+              title: actionToastData.title,
+              description: actionToastData.description,
+              showButton: false,
+            },
+          ]}
+        />
+      )}
     </>
   );
 };
@@ -1407,6 +1559,7 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     cursor: 'pointer',
     alignItems: 'center',
+    gap: 4,
     flexDirection: 'row',
   },
   listText: {

@@ -114,6 +114,8 @@ import { ReactComponent as LeftArrow } from './left-arrow.svg';
 import { ReactComponent as GreyArrowRight } from './grey-arrow-right.svg';
 import { ReactComponent as FreeOffer } from './free.svg';
 import { ReactComponent as DiscountOffer } from './Discount_offer.svg';
+import AccordionImage from './accordion.svg'
+import AccordionDownImage from './accordionActive.svg'
 
 const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
 
@@ -229,6 +231,8 @@ export const COMMS_SVGS = {
   MessageInfoNotDelivered,
   MessageInfoSeen,
   LeftArrow,
+  AccordionImage,
+  AccordionDownImage,
   GreyArrowRight,
   FreeProduct,
   ProductImage,
