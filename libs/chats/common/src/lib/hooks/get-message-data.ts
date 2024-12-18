@@ -197,6 +197,24 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
 
   const isTextMessage = Object.keys(template)?.[0] === 'text';
 
+  const getCampaignStatusText = (envelope: MessageEnvelope): { status: 'impression' | 'engaged'; statusText: string; timetoken: string | number; color: string } | null => {
+    const { actions } = envelope;
+    const statusActions = actions?.['status'] || {};
+
+    if (statusActions['EX_MESSAGE_SENT']) {
+      return { status: 'impression', statusText: 'Impression', timetoken: statusActions['EX_MESSAGE_SENT'][0].actionTimetoken, color: 'green' };
+    }
+    return null;
+  };
+
+  
+
+
+
+  const campaignStatusTagInfo = {
+    ...getCampaignStatusText(envelope),
+  };
+
   return {
     deleted,
     variant,
@@ -226,5 +244,6 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     msgType: type,
     text,
     timetoken: String(timetoken),
+    campaignStatusTagInfo,
   };
 };

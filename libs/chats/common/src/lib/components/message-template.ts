@@ -4,7 +4,7 @@ import { ReactNode, useMemo } from 'react';
 import { replacePlaceholders } from '../functions';
 import { FileParams } from './interface';
 
-type TemplateComponentsType = 'image' | 'header' | 'body' | 'document';
+type TemplateComponentsType = 'image' | 'header' | 'body' | 'document' | 'campaignStatusTag';
 
 export type TemplateComponentsProps = Record<
   TemplateComponentsType,
@@ -30,6 +30,7 @@ export const useRenderComponent = (
     const templateName = temp.split('_').map(startCase).join(' ');
     const currentTemplate = templateValues?.[1];
     const data = mapComponentsToParams(currentTemplate);
+
 
     const ui: ReactNode[] = data.map(({ type, text = '', parameters }) => {
       const textParameters = parameters
@@ -67,6 +68,7 @@ export const useRenderComponent = (
     });
     return ui;
   }, [template, templateUI]);
+
 
   return renderComponent;
 };

@@ -18,6 +18,7 @@ import './message-template.scss';
 import { ReplyView } from './reply-view';
 import { MessageTag } from './message-tag';
 import { MessageBody } from './message-body';
+import { CampaignStatusTag, CampaignStatusTagProps } from './campaign-status-tag';
 
 const MessageTemplateView = forwardRef(
   (props: MessageTemplateProps, ref: Ref<HTMLDivElement>) => {
@@ -236,7 +237,9 @@ const TemplateComponents = (
           filename={filename || templateName}
         />
       ))}
-    </div>
+    </div>),
+    campaignStatusTag: (campaignStatusTagInfo: CampaignStatusTagProps) => (
+    <CampaignStatusTag {...campaignStatusTagInfo} />
   ),
 });
 
