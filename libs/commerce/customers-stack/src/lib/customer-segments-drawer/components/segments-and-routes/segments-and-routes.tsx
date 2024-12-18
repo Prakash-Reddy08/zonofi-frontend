@@ -50,6 +50,10 @@ export const SegmentsAndRoutes: React.FC<SegmentsAndRoutesProps> = ({
           hideCloseButton={true}
           selectedSegments={selectedSegments}
           isLoading={isLoading}
+          primaryBtnStyles={{
+            width: '120px',
+            height: '44px',
+          }}
         />
       </div>
     </div>

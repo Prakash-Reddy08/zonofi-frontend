@@ -103,6 +103,7 @@ export const Templates: React.FC<TemplatesProps> = ({
         className="campaign-template-list-item"
         onClick={() => {
           setSelectedTemplate_ && setSelectedTemplate_(template);
+          setActionType && setActionType(CampaignActionType.CREATE_CAMPAIGN);
         }}
       >
         <GetString
