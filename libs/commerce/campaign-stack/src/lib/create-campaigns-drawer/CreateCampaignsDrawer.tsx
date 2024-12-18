@@ -138,6 +138,7 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
               dispatch(updateSearchActive(false));
               setCurrentStep(steps[steps.indexOf(currentStep) - 1]);
             }}
+            setActionType={setActionType}
             status={campaignData.status}
           />
           {actionType === CampaignActionType.TEMPLATE_VIEW ? (

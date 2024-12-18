@@ -292,21 +292,9 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
       actionType === CampaignActionType.CREATE_CAMPAIGN
     ) {
       const messages = campaignData?.messages?.map((x) => x?.value) ?? [];
-      const processedText =
-        campaignData?.templateDescription
-          ?.split('\n\n')
-          .map((segment, index) => {
-            return segment
-              .replace(/\*?\{\{(\d)\}\}\*?/g, (_, number) => {
-                const message = messages[parseInt(number) - 1] || '';
-                return message
-              })
-              .replace(/\*/g, '');
-          })
-          ?.join(' ') ?? '';
 
-      formData.append('name', campaignData?.campaignName);
-      formData.append('description', processedText);
+      formData.append('name', messages?.[0]);
+      formData.append('description', messages?.[1]);
       formData.append('type', campaignData?.campaignType);
       formData.append(
         'startDate',
@@ -353,14 +341,9 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
     if (!(actionType === CampaignActionType.CREATE_CAMPAIGN)) {
       formData.append('id', params?.get('id') || '');
     }
-    console.log(
-      'imageUri',
-      campaignData?.imageUri,
-      !_.isEmpty(campaignData?.imageUri)
-    );
+
     if (!_.isEmpty(fileData?.uri) || !_.isEmpty(campaignData?.imageUri)) {
       if (fileData?.uri && !_.isEmpty(fileData?.uri)) {
-        console.log('base64Uri', fileData?.uri);
         const file = base64ToFile(
           fileData?.uri,
           uploadedFileDetails?.name?.slice(0, 25) ?? 'image.png'
@@ -368,7 +351,6 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
         formData.append('files', file);
       } else {
         await urlToBase64(campaignData?.imageUri ?? '').then((base64Uri) => {
-          console.log('base64Uri', base64Uri);
           const file = base64ToFile(
             base64Uri as string,
             uploadedFileDetails?.name?.slice(0, 25) ?? 'image.png'
