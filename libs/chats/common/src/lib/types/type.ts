@@ -1,3 +1,5 @@
+import { BannerProps } from './interface';
+
 export type ThreadInfo =
   | undefined
   | { threadId: string; timetoken: string; latestMessageTimeToken: string };
@@ -34,3 +36,7 @@ export type ChannelCustomType =
   | 'customerthread'
   | 'groupthread'
   | 'issuethread';
+
+export type BannerTypeKeys = 'impression' | 'engaged';
+
+export type BannerData = Record<BannerTypeKeys, BannerProps>;
