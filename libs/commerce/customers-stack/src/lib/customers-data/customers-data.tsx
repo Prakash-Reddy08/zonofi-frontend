@@ -92,6 +92,7 @@ interface CustomerListProps {
   assignSegments?: boolean;
   removeSegments?: boolean;
   refreshCustomerScreen?: () => void;
+  setSelectedAction?: React.Dispatch<React.SetStateAction<string>>;
 }
 
 export const CustomersData: React.FC<CustomerListProps> = ({
@@ -118,6 +119,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
   assignSegments,
   removeSegments,
   refreshCustomerScreen,
+  setSelectedAction,
 }) => {
   const [inviteViaEmail, inviteResponse] = useInviteViaEmailMutation();
   const [bulkinviteViaEmail, bulkinviteViaEmailResponse] =
@@ -954,6 +956,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
         columns={columns}
         data={getRowCellDataMap(customersList ?? []) ?? []}
         wrapperClassName="fixActionColumn"
+        overrideCellWidth={true}
       />
       {renderModal()}
       {editGroupModal && renderAddTeamModal()}
@@ -1066,6 +1069,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
             } else if (removeSegments) {
               setRemoveSegments?.(false);
             }
+            setSelectedAction?.('');
           }}
           primaryBtnAction={() => {
             if (assignSegments) {

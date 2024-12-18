@@ -576,7 +576,10 @@ const Customers: React.FC = () => {
         {({ hovered }) => (
           <CustomPopUp
             open={popup}
-            onOpen={() => setPopup(true)}
+            disabled={assignSegments || removeSegments}
+            onOpen={() => {
+              setPopup(true);
+            }}
             onClose={() => setPopup(false)}
             icon={
               <View
@@ -585,14 +588,24 @@ const Customers: React.FC = () => {
                   {
                     width: 140,
                     backgroundColor:
-                      hovered || popup ? '#e8f4fb' : 'transparent',
-                    borderColor: hovered || popup ? '#78c4ef' : 'transparent',
+                      assignSegments || removeSegments
+                        ? 'transparent'
+                        : hovered || popup
+                        ? '#e8f4fb'
+                        : 'transparent',
+                    borderColor:
+                      assignSegments || removeSegments
+                        ? '#D9D9D9'
+                        : hovered || popup
+                        ? '#78c4ef'
+                        : 'transparent',
                   },
                 ]}
               >
                 <View
                   style={{
-                    backgroundColor: '#33A7E8',
+                    backgroundColor:
+                      assignSegments || removeSegments ? '#D9D9D9' : '#33A7E8',
                     borderRadius: 15,
                     flexDirection: 'row',
                     justifyContent: 'center',
@@ -603,11 +616,19 @@ const Customers: React.FC = () => {
                     width: 18,
                   }}
                 >
-                  <span style={{ color: '#fff' }}>+</span>
+                  <span
+                    style={{
+                      color:
+                        assignSegments || removeSegments ? '#454545' : '#fff',
+                    }}
+                  >
+                    +
+                  </span>
                 </View>
                 <Text
                   style={{
-                    color: '#33A7E8',
+                    color:
+                      assignSegments || removeSegments ? '#454545' : '#33A7E8',
                     fontFamily: theme.fontConfig.medium.fontFamily,
                     fontSize: 16,
                     marginBottom: 3,
@@ -1124,7 +1145,6 @@ const Customers: React.FC = () => {
       </span>
     );
   };
-
   useEffect(() => {
     console.log('useEffect running');
     let ctrl = new AbortController();
@@ -1451,6 +1471,7 @@ const Customers: React.FC = () => {
                 setAssignSegments(false);
                 setRemoveSegments(false);
               }}
+              setSelectedAction={setSelectedAction}
             />
           </View>
         )}
