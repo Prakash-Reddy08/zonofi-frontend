@@ -61,6 +61,7 @@ const campaignInitialState: CampaignDataProps = {
   endDate: '',
   startTime: '',
   endTime: '',
+  productList: [],
 };
 
 export const useCreateCampaign = (props: CreareCampaignProps) => {
@@ -246,6 +247,7 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
         imageUri: selectedTemplate?.imageUri,
         template: selectedTemplate?.template,
         messages: messages,
+        productList: selectedTemplate?.productList,
         templateDescription: selectedTemplate?.templateDescription,
       });
     }

@@ -44,7 +44,7 @@ export const useTemplates = () => {
         const bodyTextValues = campaignBody?.example?.body_text?.[0] ?? [];
         const campaignDescription =
           campaignBody?.text.replace(
-            /{{(\d+)}}/g,
+            /\*?\{\{(\d)\}\}\*?/g,
             (_, index) => bodyTextValues[index - 1]
           ) ?? '';
         const productView = campaign?.components?.some(
@@ -66,12 +66,13 @@ export const useTemplates = () => {
               x?.components
                 ?.find((y) => y?.type === 'BODY')
                 ?.text?.replace(
-                  /{{(\d+)}}/g,
+                  /\*?\{\{(\d)\}\}\*?/g,
                   (_, index) => bodyTextValues[index - 1]
                 ) ?? '';
+ 
             return {
               imgUrl,
-              productDescription,
+              productDescription : productDescription?.replace('_Get instant quote!_ 🛒', ''),
             };
           }) ?? [];
         return {
