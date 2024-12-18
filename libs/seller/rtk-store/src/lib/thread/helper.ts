@@ -197,34 +197,12 @@ export const Routes = [
   {
     id: '9',
     city: 'Jaipur',
-    Routes: [
-      {
-        id: '9.1',
-        city: 'EE',
-        Routes: [{ id: '9.1a', city: 'FF', Routes: [] }],
-      },
-      {
-        id: '9.2',
-        city: 'GG',
-        Routes: [{ id: '9.2a', city: 'HH', Routes: [] }],
-      },
-    ],
+    Routes: [],
   },
   {
     id: '10',
     city: 'Lucknow',
-    Routes: [
-      {
-        id: '10.1',
-        city: 'II',
-        Routes: [{ id: '10.1a', city: 'JJ', Routes: [] }],
-      },
-      {
-        id: '10.2',
-        city: 'KK',
-        Routes: [{ id: '10.2a', city: 'LL', Routes: [] }],
-      },
-    ],
+    Routes: [],
   },
 ];
 
