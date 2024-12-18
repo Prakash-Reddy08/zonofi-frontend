@@ -63,6 +63,7 @@ export const TabNavigation: React.FC<TabNavigationProps> = ({
             showText={tab === 1}
             selectedMemberIds={selectedMemberIds}
             selectedCustomerIds={selectedCustomerIds}
+            disablePrimaryBtn={!channelDetails.name.trim()}
           />
         </div>
       )}

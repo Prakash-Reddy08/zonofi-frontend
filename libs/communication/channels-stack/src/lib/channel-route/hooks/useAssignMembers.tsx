@@ -22,11 +22,11 @@ import {
   useChangeChannelMemberRoleMutation,
   useLazyGetChannelMembersSentInviteQuery,
   useLazyGetCustomerListSearchQuery,
+  useLazyGetChannelDetailsQuery,
   useRemoveChannelMemberMutation,
 } from '@zonofi/seller-rtk-store';
 import { SVGS } from '@zonofi/commerce-design-system';
 import { CustomHeaderProps } from '@zonofi/seller-design-system';
-import { TouchableOpacity } from 'react-native-gesture-handler';
 import { CustomSvg } from '@zonofi/shared';
 import { MemberActionButton } from '../views/members/components/member-action-button';
 
@@ -77,6 +77,8 @@ export const useAssignMembers = ({
   const [removeChannelMember] = useRemoveChannelMemberMutation();
   const [changeChannelMemberRole] = useChangeChannelMemberRoleMutation();
   const searchTerm = useAppSelector(getSearchKey);
+  const [getChannelDetailsAPI, channelDetailsAPIResponse] =
+    useLazyGetChannelDetailsQuery();
   const columnConfig = useMemo(() => {
     return selectedTab === 0 ? customersConfig : membersConfig;
   }, [selectedTab]);
@@ -187,7 +189,7 @@ export const useAssignMembers = ({
     (id: string, add: boolean, type: 'customer' | 'member') => {
       if (add) {
         const payload: AddChannelMemberRequest = {
-          channelId: channelId || '',
+          channelId: channelDetailsAPIResponse.data?.id || '',
           workspaceId: workspaceId,
           userId: user.id,
           customerIds: [],
@@ -205,13 +207,17 @@ export const useAssignMembers = ({
         } else {
           addChannelMember({
             ...payload,
-            members: [{ id, role: 'member' }],
+            members: [{ id, role: 'MEMBER' }],
           });
+          setTeamMemberIdToRole((prev) => ({
+            ...prev,
+            [id]: 'MEMBER',
+          }));
         }
         setAddedMemberIds((prev) => [...prev, id]);
       } else {
         const removePayload: RemoveChannelMemberRequest = {
-          channelId: channelId || '',
+          channelId: channelDetailsAPIResponse.data?.id || '',
           workspaceId: workspaceId,
           userId: user.id,
           customerIds: [],
@@ -231,18 +237,22 @@ export const useAssignMembers = ({
             ...removePayload,
             memberIds: [id],
           });
+          setTeamMemberIdToRole((prev) => {
+            const { [id]: toRemove, ...rest } = prev;
+            return { ...rest };
+          });
         }
         setAddedMemberIds((prev) => prev.filter((i) => i !== id));
       }
     },
     [
       addChannelMember,
+      channelDetailsAPIResponse,
       removeChannelMember,
       selectedPrincipal?.principalWorkspaceId,
       user.id,
       user.inviteId,
       workspaceId,
-      channelId,
     ]
   );
   const getCustomerRowCellDataMap = useCallback(
@@ -397,6 +407,7 @@ export const useAssignMembers = ({
                 label: role || null,
                 value: role || null,
               }}
+              disabled={!role}
             />
           ),
           action: (
@@ -481,17 +492,36 @@ export const useAssignMembers = ({
     selectedTab,
     workspaceId,
   ]);
+
   useEffect(() => {
-    if (getTeamMembersAPIResponse.data) {
-      setFilteredTeamMembers(getTeamMembersAPIResponse.data);
-      setTeamMemberIdToRole(
-        getTeamMembersAPIResponse.data?.reduce((acc, curr) => {
-          acc[curr.id] = curr.role;
-          return acc;
-        }, {} as Record<string, TeamMember['role']>)
-      );
-    }
-  }, [getTeamMembersAPIResponse]);
+    if (!channelDetailsAPIResponse.isSuccess || !channelDetailsAPIResponse.data)
+      return;
+
+    const addedMembers: string[] = [];
+    const teamMemberIdToRole: Record<string, TeamMember['role']> = {};
+    channelDetailsAPIResponse.data?.customers?.forEach((customer) => {
+      addedMembers.push(customer.inviteId);
+    });
+    channelDetailsAPIResponse.data?.teamMembers?.forEach((member) => {
+      addedMembers.push(member.inviteId);
+      teamMemberIdToRole[member.inviteId] = member.role;
+    });
+    setAddedMemberIds(addedMembers);
+    setTeamMemberIdToRole(teamMemberIdToRole);
+  }, [channelDetailsAPIResponse]);
+
+  useEffect(() => {
+    getChannelDetailsAPI({
+      channelId,
+      workspaceId,
+      sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
+    });
+  }, [
+    channelId,
+    getChannelDetailsAPI,
+    selectedPrincipal?.principalWorkspaceId,
+    workspaceId,
+  ]);
   useEffect(() => {
     if (selectedTab === 0) {
       getCustomersListAPI({
@@ -520,5 +550,6 @@ export const useAssignMembers = ({
     pagination,
     columnsData,
     isLoading,
+    addedMemberIds,
   };
 };

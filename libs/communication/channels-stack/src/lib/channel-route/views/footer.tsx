@@ -8,6 +8,7 @@ interface FooterProps {
   selectedCustomerIds: string[];
   selectedMemberIds: string[];
   showText: boolean;
+  disablePrimaryBtn?: boolean;
 }
 export const Footer: React.FC<FooterProps> = ({
   label,
@@ -16,6 +17,7 @@ export const Footer: React.FC<FooterProps> = ({
   selectedCustomerIds,
   selectedMemberIds,
   showText,
+  disablePrimaryBtn = false,
 }) => {
   const selectedCustomers = selectedCustomerIds.length;
   const selectedMembers = selectedMemberIds.length;
@@ -30,10 +32,23 @@ export const Footer: React.FC<FooterProps> = ({
             (selectedCustomers > 0 ? ', ' : ' ') + selectedMembers + ' Members'}
         </div>
       )}
-      <button className="footer-btn" onClick={onClick}>
+      <button
+        className={`footer-btn ${
+          disablePrimaryBtn ? 'footer-btn-disable' : ''
+        }`}
+        onClick={() => {
+          if (disablePrimaryBtn) return;
+          onClick();
+        }}
+      >
         {label}
         {showIcon && (
-          <Icon name="arrowright" type="antdesign" size={15} color="#ffffff" />
+          <Icon
+            name="arrowright"
+            type="antdesign"
+            size={15}
+            color={disablePrimaryBtn ? '#454545' : '#ffffff'}
+          />
         )}
       </button>
     </>
