@@ -15,13 +15,13 @@ export const customerConfig: Record<CustomersColumnKey, ColumnConfig> = {
     field: 'customerListStatusTag',
   },
   customerCode: { name: 'Customer Code' },
-  segments: {
-    name: 'Segments',
+  routes: {
+    name: 'Routes',
     field: 'component',
     isComponent: true,
   },
-  routes: {
-    name: 'Routes',
+  segments: {
+    name: 'Segments',
     field: 'component',
     isComponent: true,
   },

@@ -11,6 +11,7 @@ import {
   AppliedSmartFilterView,
   CustomHeader,
   HeaderFeatures,
+  MultiToast,
   Toast,
 } from '@zonofi/seller-design-system';
 import {
@@ -54,6 +55,8 @@ import {
   ColumnConfig,
   CustomerActions,
   getUserId,
+  getActionToastData,
+  updateActionToastDataVisibility,
 } from '@zonofi/seller-rtk-store';
 import {
   AddActionModal,
@@ -104,6 +107,7 @@ const Customers: React.FC = () => {
   const parentPath = location.state && location.state.parentPath;
   const navigate = useNavigate();
   const currentTheme = useContext(ThemeContext);
+  const actionToastData = useAppSelector(getActionToastData);
   const { theme } = currentTheme;
   const [pageNo, setPageNo] = useState(1);
   const [isLoading, setIsLoading] = useState(false);
@@ -942,7 +946,7 @@ const Customers: React.FC = () => {
                           <Icon
                             name="minuscircleo"
                             type="antdesign"
-                            size={20}
+                            size={16}
                             color="#DD360C"
                           />
                         </View>
@@ -1441,7 +1445,12 @@ const Customers: React.FC = () => {
               setCreateReturnType={setCreateReturnType}
               onClickEdit={isZonoDigital ? onClickEdit : undefined}
               assignActionHandler={onPressAssignAction}
-              getCustomerList={buildData}
+              refreshCustomerScreen={() => {
+                buildData();
+                setSelectedAction('');
+                setAssignSegments(false);
+                setRemoveSegments(false);
+              }}
             />
           </View>
         )}
@@ -1505,6 +1514,20 @@ const Customers: React.FC = () => {
         getCustomerDetailsIsLoading={getCustomerDetailsResponse?.isFetching}
         getCustomerDetailsIsError={getCustomerDetailsResponse?.isError}
       />
+      {actionToastData.visibility && (
+        <MultiToast
+          toastsInfoList={[
+            {
+              open: actionToastData.visibility,
+              onClose: () => dispatch(updateActionToastDataVisibility(false)),
+              toastType: actionToastData.type,
+              title: actionToastData.title,
+              description: actionToastData.description,
+              showButton: false,
+            },
+          ]}
+        />
+      )}
     </>
   );
 };

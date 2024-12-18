@@ -1,19 +1,23 @@
 import {
+  actionToastContent,
   CustomerData,
+  dispatch,
   getUserData,
   getWorkspaceId,
+  MultiToastType,
+  updateActionToastData,
   useAppSelector,
   useRemoveChannelMemberMutation,
 } from '@zonofi/seller-rtk-store';
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 const tabs = [{ tabName: 'Routes' }, { tabName: 'Customer Segments' }];
 interface UseRemoveSegmentsAndRoutesProps {
   selectedCustomers: CustomerData[];
-  getCustomerList?: any;
+  refreshCustomerScreen?: () => void;
 }
 export const useRemoveSegmentsAndRoutes = ({
   selectedCustomers,
-  getCustomerList,
+  refreshCustomerScreen,
 }: UseRemoveSegmentsAndRoutesProps) => {
   const user = useAppSelector(getUserData);
   const userId = user.id;
@@ -41,16 +45,39 @@ export const useRemoveSegmentsAndRoutes = ({
     setSelectedRouteChannels([]);
   };
 
+  const tabs = useMemo(
+    () => [
+      {
+        tabName: `Routes ${
+          selectedRouteChannels.length > 0
+            ? ' (' + selectedRouteChannels.length + ')'
+            : ''
+        }`,
+      },
+      {
+        tabName: `Customer Segments${
+          selectedCustomerSegmentChannels.length > 0
+            ? ' ( ' + selectedCustomerSegmentChannels.length + ' )'
+            : ''
+        }`,
+      },
+    ],
+    [selectedRouteChannels, selectedCustomerSegmentChannels]
+  );
   const onSearch = (value: string) => {
     setSearchText(value);
+    const { routeChannels, segmentChannels } = getChannels();
     if (!value) {
-      getChannels();
+      setRouteChannels(routeChannels);
+      setCustomerSegmentChannels(segmentChannels);
     } else {
-      setRouteChannels((prev) =>
-        (prev ?? []).filter((c) => c.channelName.toLowerCase().includes(value))
+      setRouteChannels(
+        routeChannels.filter((c) => c.channelName.toLowerCase().includes(value))
       );
       setCustomerSegmentChannels((prev) =>
-        (prev ?? []).filter((c) => c.channelName.toLowerCase().includes(value))
+        segmentChannels.filter((c) =>
+          c.channelName.toLowerCase().includes(value)
+        )
       );
     }
   };
@@ -65,7 +92,7 @@ export const useRemoveSegmentsAndRoutes = ({
       const selectedCustomerIds = selectedCustomers.map((c) => c.id);
       await Promise.all(
         selectedChannelIds.map((id) => {
-          removeChannelMember({
+          return removeChannelMember({
             channelId: id,
             workspaceId,
             inviteId,
@@ -76,7 +103,19 @@ export const useRemoveSegmentsAndRoutes = ({
           });
         })
       );
-      getCustomerList?.();
+      const actionToastContentData = actionToastContent({
+        actionPerformed: 'removed',
+        entity: 'segments',
+      });
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: actionToastContentData.title,
+          description: `Successfully removed ${selectedChannelIds.length} new segments to ${selectedCustomerIds.length} customers.`,
+          type: MultiToastType.SUCCESS,
+        })
+      );
+      refreshCustomerScreen?.();
     } catch (error) {
       console.log(error);
     } finally {
@@ -101,26 +140,27 @@ export const useRemoveSegmentsAndRoutes = ({
 
   const getChannels = useCallback(() => {
     let routeChannels: CustomerData['routes'] = [];
-    let segmentChannel: CustomerData['customer_segment'] = [];
+    let segmentChannels: CustomerData['customer_segment'] = [];
     selectedCustomers.forEach((c) => {
       routeChannels = routeChannels?.concat(c.routes || []);
-      segmentChannel = segmentChannel?.concat(c.customer_segment || []);
+      segmentChannels = segmentChannels?.concat(c.customer_segment || []);
     });
     routeChannels = routeChannels.filter(
       (channel, i) =>
         i === routeChannels?.findIndex((c) => c.channelId === channel.channelId)
     );
-    segmentChannel = segmentChannel.filter(
+    segmentChannels = segmentChannels.filter(
       (channel, i) =>
         i ===
-        segmentChannel?.findIndex((c) => c.channelId === channel.channelId)
+        segmentChannels?.findIndex((c) => c.channelId === channel.channelId)
     );
 
-    setRouteChannels(routeChannels);
-    setCustomerSegmentChannels(segmentChannel);
+    return { routeChannels, segmentChannels };
   }, [selectedCustomers]);
   useEffect(() => {
-    getChannels();
+    const { routeChannels, segmentChannels } = getChannels();
+    setRouteChannels(routeChannels);
+    setCustomerSegmentChannels(segmentChannels);
   }, []);
   return {
     clearAllSelected,
