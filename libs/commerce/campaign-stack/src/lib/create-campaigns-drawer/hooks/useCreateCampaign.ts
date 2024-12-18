@@ -228,25 +228,13 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
 
   useEffect(() => {
     if (selectedTemplate) {
-      const messages = selectedTemplate?.messages;
-      while (messages.length < 4) {
-        const index = messages.length;
-        messages.push({ id: '', value: '', msgId: `message${index + 1}` });
-      }
-      if (
-        selectedTemplate?.imageUri &&
-        selectedTemplate?.imageUri?.length > 0
-      ) {
-        setFileUploaded(true);
-      }
       setCampaignData({
         ...campaignData,
         campaignName: selectedTemplate?.campaignName ?? '',
         campaignDescription: selectedTemplate?.campaignDescription ?? '',
         productView: selectedTemplate?.productView ?? '',
-        imageUri: selectedTemplate?.imageUri,
         template: selectedTemplate?.template,
-        messages: messages,
+        messages:  selectedTemplate?.messages,
         productList: selectedTemplate?.productList,
         templateDescription: selectedTemplate?.templateDescription,
       });
