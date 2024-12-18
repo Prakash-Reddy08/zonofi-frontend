@@ -353,6 +353,8 @@ export enum CustomerActions {
   BulkUpload = 'Bulk Upload',
   BulkInvite = 'Bulk Invite',
   DownloadCustomers = 'Download Customers',
+  AssignSegments = 'Assign Segments',
+  RemoveSegments = 'Remove Segments',
 }
 
 export interface CustomerData {
@@ -415,8 +417,21 @@ export interface CustomerData {
   stateName?: string;
   isLoading?: boolean;
   teamCustomers?: AssignedTeamMember[];
+  shippingAddress: string;
+  customer_segment?: CustomerSegment[];
+  routes?: Route[];
 }
 
+export interface Route {
+  channelId: string;
+  channelName: string;
+  folderType: string;
+}
+export interface CustomerSegment {
+  channelId: string;
+  channelName: string;
+  folderType: string;
+}
 export interface AssignedTeamMember {
   id: string;
   name: string;
@@ -822,14 +837,20 @@ export interface CustomerDetailsData {
 }
 
 export interface CreateCustomerRequest {
-  senderWorkspaceId: string;
+  senderWorkspaceId?: string;
   phone: string;
   phone2?: string;
   companyCode?: string;
+
   isActive?: string;
   customerDetails: CreateCustomerDetails;
   cfa?: CreateCustomerCfa[];
   location?: number[];
+}
+
+export interface CreateCusomerBlukRequest {
+  sellerWorkspaceId?: string;
+  customers: [CreateCustomerRequest];
 }
 
 export interface CreateCustomerDetails {
@@ -844,7 +865,6 @@ export interface CreateCustomerDetails {
   grossCreditLimit?: number;
   creditLimitPeriod?: number;
   shippingAddress?: CreateCustomerShippingAddress;
-  distributorCode: string;
   name: string;
   companyName: string;
   physicalAddress: CreateCustomerPhysicalAddress;
@@ -852,6 +872,7 @@ export interface CreateCustomerDetails {
   stateCode: string;
   countryCode: string;
   cityName: string;
+  customerCode: string;
   id?: string;
 }
 

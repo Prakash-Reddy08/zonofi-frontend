@@ -24,7 +24,7 @@ import {
   useAppSelector,
   useUpdateTeamMemberInviteMutation,
   UserType,
-  getUserData,
+  getUserId,
   AssignedCustomer,
   useGetLoggedInUserType,
   ColumnKey,
@@ -86,7 +86,7 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
   const [openWarningModal, setOpenWarningModal] = useState(false);
   const [openAddActionModal, setOpenAddActionModal] = useState(false);
   const [warningMessage, setWarningMessage] = useState('');
-  const userId = useAppSelector(getUserData)?.id;
+  const userId = useAppSelector(getUserId);
   const isUserAllowedToUpdateTeamMember = useGetIsUserPermitted([
     'team_member_write',
   ]);

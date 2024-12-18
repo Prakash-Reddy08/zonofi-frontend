@@ -170,6 +170,14 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
     setAnchorEl(event.currentTarget);
   };
 
+  useEffect(() => {
+    fetchCFA({
+      workspaceId: workspaceId,
+      disablePagination: true,
+      searchKey: CFASearchInput,
+    });
+  }, [CFASearchInput]);
+
   const handleClose = () => {
     setAnchorEl(null);
   };
@@ -206,7 +214,7 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
     }
 
     fetchDivisions({ workspaceId: workspaceId });
-    fetchCFA({ workspaceId: workspaceId });
+    fetchCFA({ workspaceId: workspaceId, disablePagination: true });
   }, []);
 
   React.useEffect(() => {
@@ -965,17 +973,18 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
                   !_.isUndefined(inputItem[item?.name]?.value)
                 ) {
                   const val = inputItem[item?.name]?.value;
-                  if (e?.target?.value ==='Admin') {
+                  if (e?.target?.value === 'Admin') {
                     item?.onChange(['Admin']);
                   } else {
                     if (val?.includes(e?.target?.value)) {
-                      item?.onChange(val?.filter((x) => x !== e?.target?.value));
+                      item?.onChange(
+                        val?.filter((x) => x !== e?.target?.value)
+                      );
                     } else {
-                      const value = val?.filter(x => x !== 'Admin')
-                      item?.onChange([...value , e?.target?.value]);
+                      const value = val?.filter((x) => x !== 'Admin');
+                      item?.onChange([...value, e?.target?.value]);
                     }
                   }
-             
                 } else {
                   item?.onChange(e?.target?.value);
                 }

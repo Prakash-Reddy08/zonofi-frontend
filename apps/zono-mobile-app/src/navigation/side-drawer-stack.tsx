@@ -1,6 +1,6 @@
 import { createDrawerNavigator } from '@react-navigation/drawer';
 import {
-  getUserData,
+  getUserId,
   getWorkspace,
   getWorkspaceId,
   store,
@@ -29,7 +29,7 @@ export const SideDrawerStack: React.FC = () => {
   const isDistributor = loggedInUserType === InviteUserType.DISTRIBUTOR;
 
   const pubnub = usePubNub();
-  const userId = getUserData(store.getState()).id;
+  const userId = getUserId(store.getState());
   const workspace = getWorkspace(store.getState());
   const workspaceId = getWorkspaceId(store.getState());
   const principalWorkspaceIds =

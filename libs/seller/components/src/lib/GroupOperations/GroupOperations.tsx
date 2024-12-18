@@ -2,12 +2,8 @@ import React, { useContext, useEffect, useState } from 'react';
 import { Text, View, ScrollView, ActivityIndicator } from 'react-native';
 import { useTheme } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import _isEmpty from 'lodash/isEmpty';
 import CollapsibleHeader from './remove';
 import {
-  getUserData,
-  getWorkspace,
-  useAppSelector,
   useLazyGetAssignedCustomerInfoQuery,
   useLazyGetChannelMembersSentInviteQuery,
   useLazyGetGroupAssignmentQuery,
@@ -37,8 +33,6 @@ const GroupOperations = (props: any) => {
     removeCustomersGroupAssignment,
     removeCustomersGroupAssignmentResponse,
   ] = useRemoveCustomersGroupAssignmentMutation();
-  const userData = useAppSelector(getUserData);
-  const workspaceData = useAppSelector(getWorkspace);
 
   const oldTheme = useTheme();
   const newTheme = useContext(ThemeContext);

@@ -81,7 +81,10 @@ export const ReviewProductScreen: React.FC<
   };
 
   const onReviewProductPress = () => {
-    dispatch(updateProductForCampiagn(productVariantsData));
+    const records = productVariantsData.filter((product) =>
+      allSelectedProductIds.includes(Number(product.productVariantId))
+    );
+    dispatch(updateProductForCampiagn(records));
     //@ts-ignore
     navigation.navigate(ZONOAPPROUTES.BUYER_TO_SELLER_STACK, {
       screen: ZONOAPPROUTES.CREATE_CAMPAIGN_SCREEN,

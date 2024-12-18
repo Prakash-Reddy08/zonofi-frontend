@@ -6,15 +6,16 @@ import {
   getSelectedErpType,
   getUserData,
   getWorkspaceId,
+  ListErpUploadsStatus,
   useAppSelector,
   useLazyGetUploadBatchUploadQuery,
   useListErpUploadsMutation,
 } from '@zonofi/sync-store';
 
 interface Customer {
-  customerid: string;
-  customername: string;
-  status: string;
+  customerId: string;
+  name: string;
+  status: ListErpUploadsStatus;
 }
 
 export const Customers: React.FC = () => {
@@ -22,53 +23,225 @@ export const Customers: React.FC = () => {
   const workspace = useAppSelector(getUserData);
   const sellerWorkspaceId = workspace.workspaceId;
   const [selectedId, setSelectedId] = useState<string>('');
-  const [customerRecords, setCustomerRecords] = useState<any[]>([]);
-  const [getUploadBatchDetails, ResUploadBatchDetails] =
-    useLazyGetUploadBatchUploadQuery();
-  const [listErpHistoryAPI, listErpHistoryAPIResponse] =
-    useListErpUploadsMutation();
+  const [getUploadBatchDetails] = useLazyGetUploadBatchUploadQuery();
+  const [listErpHistoryAPI] = useListErpUploadsMutation();
   const [dropdownOptions, setDropdownOptions] = useState([]);
   const workspaceId = useAppSelector(getWorkspaceId);
-  const ErpSystemCode = useAppSelector(getSelectedErpType);
+  const erpSystemCode = useAppSelector(getSelectedErpType);
+  const [customerRecords, setCustomerRecords] = useState<Customer[]>(() => {
+    const savedProducts = sessionStorage.getItem('customers');
+    return savedProducts ? JSON.parse(savedProducts) : [];
+  });
+  
+  const [loading, setLoading] = useState<boolean>(false);
 
-  // const customers: Customer[] = [
-  //   {
-  //     customerid: '38384983',
-  //     customername: 'Aditya Pvt Ltd',
-  //     status: 'Processed',
-  //   },
-  //   {
-  //     customerid: '58392942',
-  //     customername: 'Hindustan Pvt Ltd',
-  //     status: 'Processing...',
-  //   },
-  // ];
+  const getStatusTag = (status: ListErpUploadsStatus) => {
+    switch (status) {
+      case ListErpUploadsStatus.COLUMN_MAPPING_NOT_FOUND:
+        return (
+          <span
+            style={{
+              padding: '4px 7px',
+              backgroundColor: '#5100C61A',
+              borderRadius: 4,
+              color: '#5100C6',
+              fontSize: 10,
+            }}
+          >
+            COLUMN MAPPING NOT FOUND
+          </span>
+        );
+      case ListErpUploadsStatus.COLUMN_MAPPING_FOUND:
+        return (
+          <span
+            style={{
+              padding: '4px 7px',
+              backgroundColor: '#4F9E521A',
+              borderRadius: 4,
+              color: '#4F9E52',
+              fontSize: 10,
+            }}
+          >
+            COLUMN MAPPING FOUND
+          </span>
+        );
+        case ListErpUploadsStatus.ANALYSED:
+        return (
+          <span
+            style={{
+              padding: '4px 7px',
+              backgroundColor: '#4F9E521A',
+              borderRadius: 4,
+              color: '#4F9E52',
+              fontSize: 10,
+            }}
+          >
+            ANALYSED
+          </span>
+        );
+      case ListErpUploadsStatus.PREPARING:
+        return (
+          <span
+            style={{
+              padding: '4px 7px',
+              backgroundColor: '#5100C61A',
+              borderRadius: 4,
+              color: '#5100C6',
+              fontSize: 10,
+            }}
+          >
+            PREPARING
+          </span>
+        );
+      case ListErpUploadsStatus.CONFIRMED:
+        return (
+          <span
+            style={{
+              padding: '4px 7px',
+              backgroundColor: '#5100C61A',
+              borderRadius: 4,
+              color: '#5100C6',
+              fontSize: 10,
+            }}
+          >
+            CONFIRMED
+          </span>
+        );
+      case ListErpUploadsStatus.PROCESSING:
+        return (
+          <span
+            style={{
+              padding: '4px 7px',
+              backgroundColor: '#5100C61A',
+              borderRadius: 4,
+              color: '#5100C6',
+              fontSize: 10,
+            }}
+          >
+            PROCESSING
+          </span>
+        );
+      case ListErpUploadsStatus.READY_TO_PROCESS:
+        return (
+          <span
+            style={{
+              padding: '4px 7px',
+              backgroundColor: '#4F9E521A',
+              borderRadius: 4,
+              color: '#4F9E52',
+              fontSize: 10,
+            }}
+          >
+            READY TO PROCESS
+          </span>
+        );
+      case ListErpUploadsStatus.COMPLETED:
+        return (
+          <span
+            style={{
+              padding: '4px 7px',
+              backgroundColor: '#4F9E521A',
+              borderRadius: 4,
+              color: '#4F9E52',
+              fontSize: 10,
+            }}
+          >
+            COMPLETED
+          </span>
+        );
+      case ListErpUploadsStatus.FAILED:
+        return (
+          <span
+            style={{
+              padding: '4px 7px',
+              backgroundColor: '#c936311a',
+              borderRadius: 4,
+              color: '#c93631',
+              fontSize: 10,
+            }}
+          >
+            FAILED
+          </span>
+        );
+        case ListErpUploadsStatus.TRANSFORMED:
+          return (
+            <span
+              style={{
+                padding: '4px 7px',
+                backgroundColor: '#c936311a',
+                borderRadius: 4,
+                color: '#c93631',
+                fontSize: 10,
+              }}
+            >    
+            TRANSFORMED        
+            </span>
+          );
+      default:
+        return <>-</>;
+    }
+  };
 
-  const OnDropdownclick = () => {
+  useEffect(() => {
+    const fetchCustomerDetails = () => {
+      setLoading(true);
+
+      const params: any = {
+        entity: 'CUSTOMER_MASTER',
+        erpSystemCode,
+        sellerWorkspaceId,
+      };
+
+      getUploadBatchDetails({ params })
+        .then((response: any) => {
+          const customers: Customer[] =
+            response?.data?.records?.map((item: any) => ({
+              customerId: item?.id || 'N/A',
+              name: item?.customerDetails_name || 'N/A',
+              status: item?.upload_status || 'Unknown',
+            })) || [];
+          setCustomerRecords(customers);
+        })
+        .catch((error) => {
+          console.error('Error fetching batch details:', error);
+          setCustomerRecords([]);
+        })
+        .finally(() => {
+          setLoading(false);
+        });
+    };
+
+    fetchCustomerDetails();
+  }, [selectedId, erpSystemCode, sellerWorkspaceId]);
+
+  const listCustomerCall = () => {
     listErpHistoryAPI({
       workspaceId,
       params: {
         pageNo: 1,
         pageSize: 40,
-        ...(ErpSystemCode && { ErpSystemCode }),
+        ...(erpSystemCode && { erpSystemCode }),
       },
     })
       .unwrap()
       .then((response: any) => {
-        if (response?.records?.length > 0) {
-          const options = response.records.map((record: any) => ({
+        const options =
+          response?.records?.map((record: any) => ({
             id: record.id,
-            createdAt: new Date(record.createdAt).toLocaleString(),
-          }));
-          setDropdownOptions(options);
-        } else {
-          setDropdownOptions([]);
-        }
+            createdAt: record.createdAt,
+          })) || [];
+        setDropdownOptions(options);
       })
       .catch((error) => {
         console.error('Error fetching dropdown options:', error);
         setDropdownOptions([]);
+      })
+      .finally(() => {
       });
+  };
+
+  const onDropdownClick = () => {
+    listCustomerCall();
   };
 
   const handleDropdownChange = async (
@@ -77,90 +250,100 @@ export const Customers: React.FC = () => {
     const selectedId = e.target.value;
     setSelectedId(selectedId);
 
+    setLoading(true);
     try {
       const response: any = await getUploadBatchDetails({
         params: {
-          ...(ErpSystemCode && { ErpSystemCode }),
+          ...(erpSystemCode && { erpSystemCode }),
           entity: 'CUSTOMER_MASTER',
           erpSyncBatchId: selectedId,
           sellerWorkspaceId,
         },
       });
-
-      setCustomerRecords(response.records || []);
+      const customers: Customer[] =
+        response?.data?.records?.map((item: any) => ({
+          customerId: item?.id || 'N/A',
+          name: item?.customerDetails_name || 'N/A',
+          status: item?.upload_status || 'Unknown',
+        })) || [];
+      setCustomerRecords(customers);
     } catch (error) {
       console.error('Error fetching batch details:', error);
       setCustomerRecords([]);
+    } finally {
+      setLoading(false);
     }
   };
 
   useEffect(() => {
-    OnDropdownclick();
-  }, [ErpSystemCode]);
+    listCustomerCall();
+  }, []);
 
   return (
     <div className="masters">
-      {ErpSystemCode === 'TALLY' ? (
-      <div className="masters_top_sec">
-        <div className="tally_logo">
-          <img src={ZO_SVGS.TallyLogo} alt="Tally Logo" />
-        </div>
-        <div className="tallyconnect_online">
-          <ul>
-            <li>
-              <a href="/">
-                <span className="connecticon">connect icon</span>Tally Connected
-              </a>
-              <span className="pipeline">|</span>
-            </li>
-            <li>
-              <a href="/">
-                <span className="onlineicon">
-                  <img src={ZO_SVGS.Vector} alt="Online Icon" />
-                </span>
-                Online
-              </a>
-            </li>
-          </ul>
-        </div>
-      </div>
-      ) :(
+      {erpSystemCode === 'TALLY' ? (
         <div className="masters_top_sec">
-        <div className="custom_logo">
-          <img src={ZO_SYNC_PNGS.FolderLogo} alt="Custom Logo" />
-          <span>Custom Setup</span>
+          <div className="tally_logo">
+            <img src={ZO_SVGS.TallyLogo} alt="Tally Logo" />
+          </div>
+          <div className="tallyconnect_online">
+            <ul>
+              <li>
+                <a href="/">
+                  <span className="connecticon">Connect Icon</span>Tally Connected
+                </a>
+                <span className="pipeline">|</span>
+              </li>
+              <li>
+                <a href="/">
+                  <span className="onlineicon">
+                    <img src={ZO_SVGS.Vector} alt="Online Icon" />
+                  </span>
+                  Online
+                </a>
+              </li>
+            </ul>
+          </div>
         </div>
-        <div className="tallyconnect_online">
-          <ul>
-            <li>
-              <a href="/">
-                <span className="onlineicon">
-                  <img src={ZO_SVGS.Vector} alt="Online Icon" />
-                </span>
-                Online
-              </a>
-            </li>
-          </ul>
+      ) : (
+        <div className="masters_top_sec">
+          <div className="custom_logo">
+            <img src={ZO_SYNC_PNGS.FolderLogo} alt="Custom Logo" />
+            <span>Custom Setup</span>
+          </div>
+          <div className="tallyconnect_online">
+            <ul>
+              <li>
+                <a href="/">
+                  <span className="onlineicon">
+                    <img src={ZO_SVGS.Vector} alt="Online Icon" />
+                  </span>
+                  Online
+                </a>
+              </li>
+            </ul>
+          </div>
         </div>
-      </div>
       )}
 
       <div className="customer_list_sec">
         <div className="heading">
           <div className="left">
-            <p>{customerRecords.length} customers found</p>
+            <p>{customerRecords.length} Customers Found</p>
           </div>
           <div className="right">
             <select
               id="syncFrequency"
               value={selectedId}
-              onClick={OnDropdownclick}
+              onClick={onDropdownClick}
               onChange={handleDropdownChange}
               style={{
                 backgroundImage: ZO_SVGS.ArrowDown,
               }}
             >
-              {dropdownOptions.length > 0 ? (
+              {loading ? (
+                <option value="Loading">Loading...</option>
+              ) : dropdownOptions.length > 0 ? (
                 dropdownOptions.map((option, index) => (
                   <option key={index} value={option.id}>
                     {`ID: ${option.id} | Created At: ${new Date(
@@ -169,7 +352,7 @@ export const Customers: React.FC = () => {
                   </option>
                 ))
               ) : (
-                <option value="Loading">Loading...</option>
+                <option value="No options">No options available</option>
               )}
             </select>
           </div>
@@ -184,32 +367,40 @@ export const Customers: React.FC = () => {
                 <th>Status</th>
               </tr>
             </thead>
-            {customerRecords.length > 0 ? (
+            {loading && (
               <tbody>
-                {customerRecords.map((customer: any, index: number) => (
-                  <tr key={customer.customerid}>
+                <tr>
+                  <td colSpan={5}>
+                    <div className="page-loading-container">
+                      <div className="loading-spinner"></div>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            )}
+            {!loading && customerRecords.length > 0 && (
+              <tbody>
+                {customerRecords.map((customer, index) => (
+                  <tr key={customer.customerId}>
                     <td style={{ paddingLeft: '20px' }}>{index + 1}</td>
-                    <td>{customer.customerid}</td>
-                    <td style={{ fontWeight: 600 }}>{customer.customername}</td>
-                    <td>
-                      <div
-                        className={`status ${customer.status.toLowerCase()}`}
-                      >
-                        {customer.status}
-                      </div>
-                    </td>
+                    <td>{customer.customerId}</td>
+                    <td style={{ fontWeight: 600 }}>{customer.name}</td>
+                    <td>{getStatusTag(customer.status)}</td>
                   </tr>
                 ))}
               </tbody>
-            ) : (
-              <tr>
-                <td className="nocustomer_found" colSpan={4}>
-                  <span className="icon">
-                    <img src={ZO_SVGS.NoCustomersIcon} alt="No Customers" />
-                  </span>
-                  No customers found
-                </td>
-              </tr>
+            )}
+            {!loading && customerRecords.length === 0 && (
+              <tbody>
+                <tr>
+                  <td className="nocustomer_found" colSpan={5}>
+                    <span className="icon">
+                      <img src={ZO_SVGS.NoCustomersIcon} alt="No Customers" />
+                    </span>
+                    No customers found
+                  </td>
+                </tr>
+              </tbody>
             )}
           </table>
         </div>

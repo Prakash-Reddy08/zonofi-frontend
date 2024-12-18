@@ -1,9 +1,19 @@
-import { BrowserWindow, shell, screen, ipcMain, Menu } from 'electron';
+import { BrowserWindow, shell, screen, ipcMain, Menu, dialog } from 'electron';
 import { rendererAppName, rendererAppPort } from './constants';
 import { environment } from '../environments/environment';
 import { join } from 'path';
 import { format } from 'url';
 import axios from 'axios';
+import {
+  existsSync,
+  mkdirSync,
+  readFile,
+  readFileSync,
+  readdirSync,
+  renameSync,
+  writeFileSync,
+} from 'fs';
+import * as path from 'path';
 
 export default class App {
   // Keep a global reference of the window object, if you don't, the window will
@@ -73,6 +83,7 @@ export default class App {
       height: height,
       show: false,
       resizable: true, // Allow resizing
+      icon: '../assets/favicon.png',
       title: 'Zo Sync', // Window title
       webPreferences: {
         contextIsolation: true,
@@ -152,7 +163,7 @@ export default class App {
     // load the index.html of the app.
     if (!App.application.isPackaged) {
       // if (false) {
-      App.mainWindow.loadURL(`http://localhost:${rendererAppPort}`);
+      App.mainWindow.loadURL(`http://localhost:${rendererAppPort}/home`);
     } else {
       App.mainWindow.loadURL(
         format({
@@ -254,6 +265,8 @@ export default class App {
           },
         });
 
+        console.log('response: ', response);
+
         if (response?.data) {
           return response?.data;
         }
@@ -263,6 +276,206 @@ export default class App {
         console.error('Error fetching vouchers data from Tally:', error);
         return error;
       }
+    });
+
+    ipcMain.handle('getActiveCompanies', async (event, { hostname, xmlReqData }) => {
+      if (!xmlReqData) {
+        return;
+      }
+      try {
+        const response = await axios.post(hostname, xmlReqData, {
+          headers: {
+            'Content-Type': 'application/xml',
+          },
+        });
+
+        console.log('response: ', response);
+
+        if (response?.data) {
+          return response?.data;
+        }
+
+        return null;
+      } catch (error) {
+        console.error('Error fetching vouchers data from Tally:', error);
+        return error;
+      }
+    });
+
+    // Handler for folder selection
+    ipcMain.handle('selectFolder', async () => {
+      const result = await dialog.showOpenDialog({
+        properties: ['openDirectory'],
+      });
+
+      if (result.canceled) {
+        return { success: false, folderPath: null };
+      }
+
+      return { success: true, folderPath: result.filePaths[0] };
+    });
+
+    async function convertToBlob(filePath) {
+      return new Promise((resolve, reject) => {
+        readFile(filePath, (err, data) => {
+          if (err) {
+            return reject(err);
+          }
+
+          // Create a blob-like object from the file content
+          const blob = new Blob([data], { type: 'text/csv' });
+          resolve(blob);
+        });
+      });
+    }
+
+    // Convert Blob to Base64
+    async function blobToBase64(blob) {
+      const arrayBuffer = await blob.arrayBuffer();
+      return Buffer.from(arrayBuffer).toString('base64');
+    }
+
+    // Handler for processing files
+    ipcMain.handle('getLocalFiles', async (event, { folderPath }) => {
+      console.log('folderPath: ', folderPath);
+      try {
+        const files = readdirSync(folderPath).filter((file) =>
+          file.endsWith('.csv')
+        );
+        console.log('files: ', files);
+        if (files.length === 0) {
+          return {
+            success: false,
+            message: 'No CSV files found in the selected folder.',
+            files: null,
+          };
+        }
+
+        // Process files and create blobs
+        const temp = await Promise.all(
+          files.map(async (file) => {
+            const uploadedFile = path.join(folderPath, file);
+
+            console.log('file: ', file);
+            console.log('uploadedFile: ', uploadedFile);
+
+            try {
+              const blob = await convertToBlob(uploadedFile);
+              const base64Content = await blobToBase64(blob); // Convert Blob to Base64
+              console.log('Blob: ', blob);
+              console.log('base64Content: ', base64Content);
+              return {
+                fileName: file,
+                base64Content,
+                fileType: 'text/csv',
+              };
+              // return blob; // Return blob to be added to temp
+            } catch (error) {
+              console.error('Error creating blob:', error);
+              return null; // Handle or ignore individual file errors
+            }
+          })
+        );
+
+        // // Upload and process files
+        // for (const file of files) {
+        //   const filePath = path.join(folderPath, file);
+        //   const fileContent = createReadStream(filePath, 'utf-8');
+
+        //   // Upload file content to API
+        //   // await axios.post(apiUrl, { fileName: file, content: fileContent });
+        //   console.log('file: ', file);
+        //   console.log('fileContent: ', fileContent);
+
+        //   // Move file to backup folder
+        //   const backupFolder = path.join(folderPath, 'backup');
+        //   if (!existsSync(backupFolder)) {
+        //     mkdirSync(backupFolder);
+        //   }
+        //   const newPath = path.join(backupFolder, file);
+        //   renameSync(filePath, newPath);
+        // }
+
+        console.log('temp: ', temp);
+
+        return {
+          success: true,
+          message: 'Files processed and uploaded successfully.',
+          files: temp,
+        };
+      } catch (error) {
+        console.error('Error processing files:', error);
+        return {
+          success: false,
+          message: `An error occurred: ${error.message}`,
+          files: null,
+        };
+      }
+    });
+
+    ipcMain.handle('moveLocalFiles', async (event, { folderPath }) => {
+      try {
+        const files = readdirSync(folderPath).filter((file) =>
+          file.endsWith('.csv')
+        );
+        console.log('files: ', files);
+        if (files.length === 0) {
+          return {
+            success: false,
+            message: 'No CSV files found in the selected folder.',
+          };
+        }
+
+        // Upload and process files
+        for (const file of files) {
+          const filePath = path.join(folderPath, file);
+
+          // Move file to backup folder
+          const backupFolder = path.join(folderPath, 'backup');
+          if (!existsSync(backupFolder)) {
+            mkdirSync(backupFolder);
+          }
+          const newPath = path.join(backupFolder, file);
+          renameSync(filePath, newPath);
+        }
+
+        return {
+          success: true,
+          message: 'Files processed and moved successfully.',
+        };
+      } catch (error) {
+        console.error('Error processing files:', error);
+        return {
+          success: false,
+          message: `An error occurred: ${error.message}`,
+        };
+      }
+    });
+
+    const userDataPath = app.getPath('userData');
+    const preferencesFile = path.join(userDataPath, 'preferences.json');
+
+    // Load preferences
+    function loadPreferences() {
+      try {
+        return JSON.parse(readFileSync(preferencesFile, 'utf8'));
+      } catch (error) {
+        return {}; // Return default preferences if file does not exist
+      }
+    }
+
+    // Save preferences
+    function savePreferences(preferences) {
+      console.log('userDataPath: ', userDataPath);
+      console.log('preferencesFile: ', preferencesFile);
+      writeFileSync(preferencesFile, JSON.stringify(preferences, null, 2));
+    }
+
+    // Listen for IPC events
+    ipcMain.handle('getPreferences', () => loadPreferences());
+    ipcMain.handle('setPreferences', (event, preferences) => {
+      savePreferences(preferences);
+      return true;
     });
   }
 }

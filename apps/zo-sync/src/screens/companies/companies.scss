@@ -60,6 +60,13 @@
             padding: 0 0 0 16px;
             height: 20px;
           }
+          .Refreshpipeline {
+            height: 26px;
+            font-size: 0;
+            display: block;
+            width: 1px;
+            background: #000;
+          }
         }
       }
     }
@@ -184,7 +191,7 @@
       flex-direction: column;
       gap: 16px;
       li {
-        padding: 20px;
+        padding: 12px;
         border: 1px solid #d9d9d9;
         display: flex;
         border-radius: 8px;
@@ -252,8 +259,8 @@
             display: flex;
             flex-direction: column;
             margin: 0;
-            width: 86px;
-            height: 84px;
+            width: 66px;
+            height: 64px;
             align-items: center;
             justify-content: center;
             position: relative;
@@ -278,8 +285,8 @@
             .custom-label::before {
               content: '';
               position: absolute;
-              left: 6%;
-              top: 18%;
+              left: 15%;
+              top: 27%;
               transform: translateY(-50%);
               width: 24px;
               height: 24px;

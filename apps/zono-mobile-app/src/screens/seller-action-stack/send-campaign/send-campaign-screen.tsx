@@ -22,7 +22,7 @@ export const SendCampaignListScreen: React.FC<
   SellerActionStackNavProps<'SendCampaignListScreen'>
 > = ({ navigation }) => {
   const channel = getCurrentChannel(store.getState());
-  const { channelName } = channel || {};
+  const { channelName, customerId } = channel || {};
   const campaignWrite = useGetIsUserPermitted(['campaign_write']);
 
   const handleGoBack = () => {
@@ -35,8 +35,13 @@ export const SendCampaignListScreen: React.FC<
   };
 
   const onCampaignItemPress = (item: CampaignItem) => {
-    navigation.navigate(ZONOAPPROUTES.CAMPAIGN_DETAILS_SCREEN, {
-      id: item?.id,
+    //@ts-ignore
+    navigation.navigate(ZONOAPPROUTES.CAMPAIGN_STACK, {
+      screen: ZONOAPPROUTES.CAMPAIGN_DETAILS_SCREEN,
+      params: {
+        id: item?.id,
+        isUserPermitted: true,
+      },
     });
   };
 
@@ -82,6 +87,11 @@ export const SendCampaignListScreen: React.FC<
       <SendCampaignList
         onCreateCampaign={onCreateNewCampaign}
         onCampaignItemPress={onCampaignItemPress}
+        showCreateCampaign
+        datesChanged={false}
+        customerId={customerId}
+        showTargetCount={false}
+        showFullMetrics
       />
     </View>
   );

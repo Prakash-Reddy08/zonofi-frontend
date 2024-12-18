@@ -133,14 +133,11 @@ export const useAddProductAction = () => {
     setIsLoading,
     resetFormData,
     selectedCfaWithMOQ,
-    selectedDivisionId,
-    divisionList,
+    selectedDivision,
     setIsRefetchProductDetail,
   } = useAddProductContext();
   const imagesToUpload = images.filter((img) => img.isNew);
-  const selectedDivision = divisionList.find(
-    (item) => item.id === selectedDivisionId
-  );
+
   //api
   const [uploadDocument] = useUploadWorkspaceDocumentsMutation();
   const [createProduct, createProductResponse] =

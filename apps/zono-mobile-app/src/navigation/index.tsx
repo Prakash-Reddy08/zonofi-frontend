@@ -22,6 +22,7 @@ import { ThreadsStack } from './threads-stack';
 import { CustomerStack } from './customer-stack';
 import { SellerActionStack } from './seller-action-stack';
 import { BuyerToSellerStack } from './buyer-to-seller-stack';
+import { NotificationEnableScreen, SplashScreen } from '../screens';
 
 // Components and Utilities
 import {
@@ -35,14 +36,12 @@ import {
   useNotificationServices,
   useShareIntent,
 } from '@zonofi/zono-app';
-import { SplashScreen } from '../app/SplashScreen';
-import { NotificationEnableScreen } from '../screens';
 
 // Redux and State Management
 import {
   dispatch,
   getIsAuthenticated,
-  getUserData,
+  getUserId,
   getWorkspace,
   updateChannelMemberInvite,
   useAppSelector,
@@ -52,6 +51,7 @@ import {
 import NewRelic from 'newrelic-react-native-agent';
 import { getConfigValue } from '@zonofi/common';
 import { isNull } from 'lodash';
+import { CampaignStack } from './campaign-stack';
 
 const RootStack = createNativeStackNavigator<RootStackParamList>();
 
@@ -69,12 +69,12 @@ export const AppNavigator = () => {
   return (
     <RootStack.Group screenOptions={{ headerShown: false }}>
       <RootStack.Screen
-        name={ZONOAPPROUTES.SIDE_DRAWER_STACK}
-        component={SideDrawerStack}
-      />
-      <RootStack.Screen
         name={ZONOAPPROUTES.NOTIFICATION_ENABLE_SCREEN}
         component={NotificationEnableScreen}
+      />
+      <RootStack.Screen
+        name={ZONOAPPROUTES.SIDE_DRAWER_STACK}
+        component={SideDrawerStack}
       />
       <RootStack.Screen
         name={ZONOAPPROUTES.QUICK_LINKS_STACK}
@@ -89,10 +89,6 @@ export const AppNavigator = () => {
         name={ZONOAPPROUTES.ORDER_STACK}
         component={OrderStack}
       />
-      {/* <RootStack.Screen
-        name={ZONOAPPROUTES.RETURNS_STACK}
-        component={ReturnStack}
-      /> */}
       <RootStack.Screen
         name={ZONOAPPROUTES.ACCOUNT_STACK}
         component={AccountStack}
@@ -109,6 +105,10 @@ export const AppNavigator = () => {
         name={ZONOAPPROUTES.BUYER_TO_SELLER_STACK}
         component={BuyerToSellerStack}
       />
+      <RootStack.Screen
+        name={ZONOAPPROUTES.CAMPAIGN_STACK}
+        component={CampaignStack}
+      />
     </RootStack.Group>
   );
 };
@@ -118,7 +118,7 @@ export const RootNavigator = () => {
     prefixes: [getConfigValue('APP_ENDPOINT')],
   };
   const isAuthenticated = useAppSelector(getIsAuthenticated);
-  const userId = useAppSelector(getUserData)?.id;
+  const userId = useAppSelector(getUserId);
   const workspace = useAppSelector(getWorkspace);
   const shareFileRef = React.useRef<BottomSheetModal>(null);
   const showShareFileModal = () => {
@@ -173,14 +173,11 @@ export const RootNavigator = () => {
       <PubNubProvider client={pubnub}>
         <BottomSheetModalProvider>
           <RootStack.Navigator>
-            <RootStack.Group
-              screenOptions={{ presentation: 'modal', headerShown: false }}
-            >
-              <RootStack.Screen
-                name={ZONOAPPROUTES.SPLASH_SCREEN}
-                component={SplashScreen}
-              />
-            </RootStack.Group>
+            <RootStack.Screen
+              name={ZONOAPPROUTES.SPLASH_SCREEN}
+              component={SplashScreen}
+              options={{ headerShown: false }}
+            />
             {isAuthenticated ? AppNavigator() : AuthNavigator()}
           </RootStack.Navigator>
           <ConnectivityComponent />

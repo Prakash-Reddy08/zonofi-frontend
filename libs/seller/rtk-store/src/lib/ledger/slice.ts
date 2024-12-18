@@ -5,7 +5,7 @@ import { RootState } from '../root';
 export const LEDGER_FEATURE_KEY = 'ledgerData';
 
 export interface keyValue {
-  key: string;
+  id: string;
   value: string;
 }
 
@@ -32,7 +32,7 @@ export const initialLedgerState: LedgerState = {
     endDate: moment().toDate(),
   },
   listLength: 0,
-  selectedTransactionType: { key: 'All', value: '' },
+  selectedTransactionType: { id: '', value: 'All' },
 };
 
 export const ledgerSlice = createSlice({

@@ -232,12 +232,9 @@ export const useCatalogueScreen = () => {
 
   const isCatalogueLoading = useMemo(() => {
     return (
-      getCampaignDetailsResponse?.isFetching ||
       getCampaignDetailsResponse?.isLoading ||
       pricelistDetailsAPIResponse?.isLoading ||
-      pricelistDetailsAPIResponse?.isFetching ||
       (listProductsAPIResponse?.isLoading && pageNo === 1) ||
-      getConfigAPIResponse?.isFetching ||
       getConfigAPIResponse?.isLoading ||
       getCampaignProductsAPIResponse?.isLoading
     );
@@ -772,14 +769,6 @@ export const useCatalogueScreen = () => {
   }, [listData]);
 
   useEffect(() => {
-    getConfigAPI({
-      workspaceId: workspaceId,
-      module: ConfigModule.CATALOGUE,
-      rollback: false,
-    });
-  }, []);
-
-  useEffect(() => {
     if (editOrderResponse?.isLoading) {
       const pvid =
         editOrderResponse?.originalArgs?.body?.lines?.[0]?.productVariantId;
@@ -843,6 +832,24 @@ export const useCatalogueScreen = () => {
       getCampaignProducts();
     }
   }, [pageNo]);
+
+  useEffect(() => {
+    getConfigAPI({
+      workspaceId: workspaceId,
+      module: ConfigModule.CATALOGUE,
+      rollback: false,
+    });
+  }, [
+    workspaceId,
+    isCatalogue,
+    isCampaign,
+    isPriceList,
+    campaignId,
+    pricelistId,
+    getCampaignProductsAPIResponse,
+    listProductsAPIResponse,
+    pricelistDetailsAPIResponse,
+  ]);
 
   return {
     pageNo,

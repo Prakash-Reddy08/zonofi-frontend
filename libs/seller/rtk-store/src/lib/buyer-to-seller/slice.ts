@@ -15,6 +15,7 @@ export interface BuyerToSellerDataState {
     type: string;
   };
   productForCampaign: ProductVariantStateData[];
+  needToReload: boolean;
 }
 
 export const initialBuyerToSellerState: BuyerToSellerDataState = {
@@ -27,6 +28,7 @@ export const initialBuyerToSellerState: BuyerToSellerDataState = {
     type: '',
   },
   productForCampaign: [],
+  needToReload: false,
 };
 
 export const buyerToSellerSlice = createSlice({
@@ -83,6 +85,9 @@ export const buyerToSellerSlice = createSlice({
         state.productForCampaign = [];
       }
     },
+    updateNeedToReloadApi(state, action: PayloadAction<boolean>) {
+      state.needToReload = action.payload;
+    },
   },
 });
 
@@ -93,6 +98,7 @@ export const {
   updateHasFetchedEmptyProducts,
   updateCreateCampaignData,
   updateProductForCampiagn,
+  updateNeedToReloadApi,
 } = buyerToSellerSlice.actions;
 
 export const getBuyerToSellerSliceState = (
@@ -117,4 +123,9 @@ export const getCreateCampaignData = createSelector(
 export const getProductsForCampaign = createSelector(
   getBuyerToSellerSliceState,
   (state) => state.productForCampaign
+);
+
+export const getNeedToReloadApi = createSelector(
+  getBuyerToSellerSliceState,
+  (state) => state.needToReload
 );

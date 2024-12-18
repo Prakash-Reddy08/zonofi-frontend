@@ -136,7 +136,7 @@ export interface CustomHeaderProps {
     custom?: React.ReactNode;
     searchKeyboardHandler?: boolean;
     searchActiveScreen?: string;
-    width?: number;
+    width?: any;
     borderColor?: string;
   };
   middleText?: string;

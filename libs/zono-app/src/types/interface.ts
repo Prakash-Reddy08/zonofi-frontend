@@ -323,3 +323,36 @@ export interface AddProductGroupModalRef {
   onOpenImageActionModal: () => void;
   onOpenCropImageModal: () => void;
 }
+
+export interface ChipItem {
+  id: string;
+  value: string;
+  icon?: JSX.Element;
+}
+
+export interface CampaignDetailsDataState {
+  campaignName: string;
+  description: string;
+  publishedDate: string;
+  createdDate: string;
+  customerCount: number;
+  productCount: number;
+  type: string;
+}
+
+export interface CTWADetailData {
+  campaignAdID: string | null;
+  postId: string | null;
+  startDate: string;
+  endDate: string;
+  customersCount?: number;
+  productsCount?: number;
+}
+
+export type CampaignaCustomerStatus =
+  | 'Sent'
+  | 'Failed'
+  | 'Sending'
+  | 'Impression'
+  | 'Engaged'
+  | 'Ordered';

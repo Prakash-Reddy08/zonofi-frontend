@@ -6,13 +6,7 @@ import {
   CustomerAddDrawer,
   DownloadCustomersDrawer,
 } from '@zonofi/commerce-customers-stack';
-import {
-  Pressable,
-  StyleSheet,
-  View,
-  Text,
-  TouchableOpacity,
-} from 'react-native';
+import { Pressable, StyleSheet, View, Text } from 'react-native';
 import {
   AppliedSmartFilterView,
   CustomHeader,
@@ -55,11 +49,11 @@ import {
   ErrorVariants,
   getSelectedFilterIds,
   getToken,
-  getUserData,
   DownloadCustomerListRequest,
   DownloadGeneratedCustomerListResponse,
   ColumnConfig,
   CustomerActions,
+  getUserId,
 } from '@zonofi/seller-rtk-store';
 import {
   AddActionModal,
@@ -72,7 +66,6 @@ import {
   TableSkeleton,
   ThemeContext,
   colors,
-  globalStyles,
 } from '@zonofi/shared';
 import LinearGradient from 'react-native-linear-gradient';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -86,7 +79,6 @@ import { getConfigValue } from '@zonofi/common';
 import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 import _ from 'lodash';
 import { fetchEventSource } from '@microsoft/fetch-event-source';
-
 interface SortBy {
   sortBy: string;
   sortDirection: string;
@@ -128,13 +120,12 @@ const Customers: React.FC = () => {
   const [getCustomerDetails, getCustomerDetailsResponse] =
     useLazySearchCustomerQuery();
   const workspaceId = useAppSelector(getWorkspaceId);
-  const [search, setSearch] = useState(false);
   const searchText = useAppSelector(getSearchKey);
   const [pageSize, setPageSize] = useState(20);
   const pricipalWorkspaceDetails = useAppSelector(getPrincipalWorkspaceDetails);
-  const cfaView =
-    useGetLoggedInUserType() === 'cfa' || useGetLoggedInUserType() === 'sales';
   const loggedInUser = useGetLoggedInUserType();
+  const cfaView = ['cfa', 'sales'].includes(loggedInUser);
+
   const [openSelectionModal, setOpenSelectionModal] = useState(false);
   const navigateFunctions = useAppSelector(getNavigateFunctions);
 
@@ -151,6 +142,8 @@ const Customers: React.FC = () => {
   const [updatedColumnConfig, setUpdatedColumnConfig] =
     useState<Record<any, ColumnConfig>>();
   const [bulkInvite, setBulkInvite] = useState(false);
+  const [assignSegments, setAssignSegments] = useState(false);
+  const [removeSegments, setRemoveSegments] = useState(false);
   const [sortDirection, setSortDirection] = useState('ASC');
   const [selectedAction, setSelectedAction] = useState('');
 
@@ -163,7 +156,7 @@ const Customers: React.FC = () => {
   const isZonoDigital = getConfigValue('ENV') === Environment.ZONO_DIGITAL;
 
   const accessToken = useAppSelector(getToken);
-  const userId = useAppSelector(getUserData).id;
+  const userId = useAppSelector(getUserId);
   const isCfaOrdersToManualOrderFlow =
     parentPath && parentPath === '/admin/orders';
 
@@ -339,7 +332,6 @@ const Customers: React.FC = () => {
   const customerCode =
     appliedFilters?.stringInputItem &&
     appliedFilters?.stringInputItem[StringInputItemOptions.customerCode];
-  
 
   const mobileNumber =
     appliedFilters?.stringInputItem &&
@@ -375,7 +367,6 @@ const Customers: React.FC = () => {
     if (customerCode?.length > 0) {
       payloadObj = { ...payloadObj, customerCode: customerCode };
     }
-
 
     if (selectedRoutes?.length > 0) {
       payloadObj = {
@@ -551,12 +542,12 @@ const Customers: React.FC = () => {
         ...selectedConfig,
         customerSelection: {
           ...selectedConfig?.customerSelection,
-          isCheckboxField: bulkInvite ? true : false,
+          isCheckboxField: bulkInvite || assignSegments || removeSegments,
         },
       };
       setUpdatedColumnConfig(updatedConfig);
     }
-  }, [bulkInvite]);
+  }, [bulkInvite, assignSegments, removeSegments]);
 
   const goToUploadOrder = () => {
     setPopup(false);
@@ -773,7 +764,8 @@ const Customers: React.FC = () => {
                             ? false
                             : true
                         );
-
+                        setAssignSegments(false);
+                        setRemoveSegments(false);
                         setPopup(false);
                       }}
                       style={{
@@ -864,6 +856,107 @@ const Customers: React.FC = () => {
                           ]}
                         >
                           Download Customers
+                        </Text>
+                      </View>
+                    </Pressable>
+                  )}
+                </Hoverable>
+                <Hoverable>
+                  {({ hovered }) => (
+                    <Pressable
+                      onPress={() => {
+                        setSelectedAction(
+                          selectedAction === CustomerActions.AssignSegments
+                            ? ''
+                            : CustomerActions.AssignSegments
+                        );
+                        setAssignSegments(
+                          selectedAction === CustomerActions.AssignSegments
+                            ? false
+                            : true
+                        );
+                        setBulkInvite(false);
+                        setRemoveSegments(false);
+                        setPopup(false);
+                      }}
+                      style={{
+                        backgroundColor:
+                          selectedAction === CustomerActions.AssignSegments ||
+                          hovered
+                            ? '#e8f4fb'
+                            : 'transparent',
+                      }}
+                    >
+                      <View style={[styles.listItem]}>
+                        <View>
+                          <SVGS.Pencil />
+                        </View>
+                        <Text
+                          style={[
+                            styles.listText,
+                            {
+                              color:
+                                selectedAction ===
+                                  CustomerActions.AssignSegments || hovered
+                                  ? '#33A7E8'
+                                  : theme.text.primary,
+                              fontFamily: theme.fontConfig.regular.fontFamily,
+                              paddingLeft: 5.9,
+                            },
+                          ]}
+                        >
+                          Assign Segments
+                        </Text>
+                      </View>
+                    </Pressable>
+                  )}
+                </Hoverable>
+                <Hoverable>
+                  {({ hovered }) => (
+                    <Pressable
+                      onPress={() => {
+                        setSelectedAction(
+                          selectedAction === CustomerActions.RemoveSegments
+                            ? ''
+                            : CustomerActions.RemoveSegments
+                        );
+                        setRemoveSegments(
+                          selectedAction === CustomerActions.RemoveSegments
+                            ? false
+                            : true
+                        );
+                        setBulkInvite(false);
+                        setAssignSegments(false);
+                        setPopup(false);
+                      }}
+                      style={{
+                        backgroundColor:
+                          selectedAction === CustomerActions.RemoveSegments ||
+                          hovered
+                            ? '#e8f4fb'
+                            : 'transparent',
+                      }}
+                    >
+                      <View style={[styles.listItem]}>
+                        <View>
+                          <Icon
+                            name="minuscircleo"
+                            type="antdesign"
+                            size={20}
+                            color="#DD360C"
+                          />
+                        </View>
+                        <Text
+                          style={[
+                            styles.listText,
+                            {
+                              color: '#DD360C',
+                              fontFamily: theme.fontConfig.regular.fontFamily,
+                              paddingLeft: 5.9,
+                            },
+                          ]}
+                        >
+                          Remove Segments
                         </Text>
                       </View>
                     </Pressable>
@@ -1333,6 +1426,10 @@ const Customers: React.FC = () => {
               navigate={navigate}
               bulkInvite={bulkInvite}
               setBulkInvite={setBulkInvite}
+              setAssignSegments={setAssignSegments}
+              setRemoveSegments={setRemoveSegments}
+              assignSegments={assignSegments}
+              removeSegments={removeSegments}
               isCfaOrdersToManualOrderFlow={isCfaOrdersToManualOrderFlow}
               isLedgerFlow={isLedgerFlow}
               isCfaReturnsToManualOrUploadReturnFlow={
@@ -1344,6 +1441,7 @@ const Customers: React.FC = () => {
               setCreateReturnType={setCreateReturnType}
               onClickEdit={isZonoDigital ? onClickEdit : undefined}
               assignActionHandler={onPressAssignAction}
+              getCustomerList={buildData}
             />
           </View>
         )}
@@ -1417,6 +1515,7 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     cursor: 'pointer',
     alignItems: 'center',
+    gap: 4,
     flexDirection: 'row',
   },
   listText: {

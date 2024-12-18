@@ -1,7 +1,7 @@
 import { useCallback, useRef, useEffect, useMemo } from 'react';
 import {
   ChannelDetails,
-  getUserData,
+  getUserId,
   store,
   useGetLoggedInUserType,
   dispatch,
@@ -16,8 +16,7 @@ const BATCH_SIZE = 100;
 
 export const useGetAllChannelsMetaData = (workspaceIds: string[]) => {
   const pubnub = usePubNub();
-  const user = getUserData(store.getState());
-  const uuid = user.id;
+  const uuid = getUserId(store.getState());
   const nextPageTokenRef = useRef<string | undefined>(undefined);
   const abortControllerRef = useRef<AbortController | null>(null);
   const batchQueueRef = useRef<Record<string, Partial<ChannelDetails>>>({});

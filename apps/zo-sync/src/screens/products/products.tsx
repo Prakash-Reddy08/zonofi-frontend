@@ -6,6 +6,7 @@ import {
   getSelectedErpType,
   getUserData,
   getWorkspaceId,
+  ListErpUploadsStatus,
   useAppSelector,
   useLazyGetUploadBatchUploadQuery,
   useListErpUploadsMutation,
@@ -15,35 +16,217 @@ interface Product {
   sku: string;
   name: string;
   company: string;
-  status: string;
+  status: ListErpUploadsStatus;
 }
 
-export const Products: React.FC = () => {
-  const [syncFrequency, setSyncFrequency] = useState<string>('Todays Sync');
+export const Products = () => {
   const [listErpHistoryAPI, listErpHistoryAPIResponse] =
     useListErpUploadsMutation();
   const [getUploadBatchDetails, ResUploadBatchDetails] =
     useLazyGetUploadBatchUploadQuery();
+  const [loading, setLoading] = useState<boolean>(false);
   const [dropdownOptions, setDropdownOptions] = useState([]);
   const [selectedId, setSelectedId] = useState<string>('');
-  const [products, setProducts] = useState<Product[]>([]);
-
   const workspaceId = useAppSelector(getWorkspaceId);
-  const ErpSystemCode = useAppSelector(getSelectedErpType);
+  const erpSystemCode = useAppSelector(getSelectedErpType);
   const workspace = useAppSelector(getUserData);
   const sellerWorkspaceId = workspace.workspaceId;
+  const [products, setProducts] = useState<Product[]>(() => {
+    const savedProducts = sessionStorage.getItem('products');
+    return savedProducts ? JSON.parse(savedProducts) : [];
+  });
+
+  const getStatusTag = (status: ListErpUploadsStatus) => {
+    switch (status) {
+      case ListErpUploadsStatus.COLUMN_MAPPING_NOT_FOUND:
+        return (
+          <span
+            style={{
+              padding: '4px 7px',
+              backgroundColor: '#5100C61A',
+              borderRadius: 4,
+              color: '#5100C6',
+              fontSize: 10,
+            }}
+          >
+            COLUMN MAPPING NOT FOUND
+          </span>
+        );
+      case ListErpUploadsStatus.COLUMN_MAPPING_FOUND:
+        return (
+          <span
+            style={{
+              padding: '4px 7px',
+              backgroundColor: '#4F9E521A',
+              borderRadius: 4,
+              color: '#4F9E52',
+              fontSize: 10,
+            }}
+          >
+            COLUMN MAPPING FOUND
+          </span>
+        );
+        case ListErpUploadsStatus.ANALYSED:
+        return (
+          <span
+            style={{
+              padding: '4px 7px',
+              backgroundColor: '#4F9E521A',
+              borderRadius: 4,
+              color: '#4F9E52',
+              fontSize: 10,
+            }}
+          >
+            ANALYSED
+          </span>
+        );
+      case ListErpUploadsStatus.PREPARING:
+        return (
+          <span
+            style={{
+              padding: '4px 7px',
+              backgroundColor: '#5100C61A',
+              borderRadius: 4,
+              color: '#5100C6',
+              fontSize: 10,
+            }}
+          >
+            PREPARING
+          </span>
+        );
+      case ListErpUploadsStatus.CONFIRMED:
+        return (
+          <span
+            style={{
+              padding: '4px 7px',
+              backgroundColor: '#5100C61A',
+              borderRadius: 4,
+              color: '#5100C6',
+              fontSize: 10,
+            }}
+          >
+            CONFIRMED
+          </span>
+        );
+      case ListErpUploadsStatus.PROCESSING:
+        return (
+          <span
+            style={{
+              padding: '4px 7px',
+              backgroundColor: '#5100C61A',
+              borderRadius: 4,
+              color: '#5100C6',
+              fontSize: 10,
+            }}
+          >
+            PROCESSING
+          </span>
+        );
+      case ListErpUploadsStatus.READY_TO_PROCESS:
+        return (
+          <span
+            style={{
+              padding: '4px 7px',
+              backgroundColor: '#4F9E521A',
+              borderRadius: 4,
+              color: '#4F9E52',
+              fontSize: 10,
+            }}
+          >
+            READY TO PROCESS
+          </span>
+        );
+      case ListErpUploadsStatus.COMPLETED:
+        return (
+          <span
+            style={{
+              padding: '4px 7px',
+              backgroundColor: '#4F9E521A',
+              borderRadius: 4,
+              color: '#4F9E52',
+              fontSize: 10,
+            }}
+          >
+            COMPLETED
+          </span>
+        );
+      case ListErpUploadsStatus.FAILED:
+        return (
+          <span
+            style={{
+              padding: '4px 7px',
+              backgroundColor: '#c936311a',
+              borderRadius: 4,
+              color: '#c93631',
+              fontSize: 10,
+            }}
+          >
+            FAILED
+          </span>
+        );
+        case ListErpUploadsStatus.TRANSFORMED:
+          return (
+            <span
+              style={{
+                padding: '4px 7px',
+                backgroundColor: '#c936311a',
+                borderRadius: 4,
+                color: '#c93631',
+                fontSize: 10,
+              }}
+            >    
+            TRANSFORMED        
+            </span>
+          );
+      default:
+        return <>-</>;
+    }
+  };
 
   useEffect(() => {
-    OnDropdownclick();
-  }, []);
+    const fetchBatchDetails = () => {
+      setLoading(true);
 
-  const OnDropdownclick = () => {
+      getUploadBatchDetails({
+        params: {
+          ...(erpSystemCode && { erpSystemCode }),
+          entity: 'PRODUCT_MASTER',
+          erpSyncBatchId: selectedId,
+          sellerWorkspaceId,
+        },
+      })
+        .then((response: any) => {
+          if (response?.data?.records?.length) {
+            const mappedProducts: Product[] = response.data.records.map(
+              (item: any) => ({
+                sku: item?.mapping_suggested?.[0]?.sku || 'N/A',
+                name: item?.name || 'N/A',
+                status: item?.upload_status || 'N/A',
+              })
+            );
+            setProducts(mappedProducts);
+          } else {
+            setProducts([]);
+          }
+        })
+        .catch(() => {
+          setProducts([]);
+        })
+        .finally(() => {
+          setLoading(false);
+        });
+    };
+
+    fetchBatchDetails();
+  }, [selectedId, erpSystemCode, sellerWorkspaceId]);
+
+  const ListProductCall = () => {
     listErpHistoryAPI({
       workspaceId,
       params: {
         pageNo: 1,
         pageSize: 40,
-        ...(ErpSystemCode && { ErpSystemCode }),
+        ...(erpSystemCode && { erpSystemCode }),
       },
     })
       .unwrap()
@@ -58,10 +241,13 @@ export const Products: React.FC = () => {
           setDropdownOptions([]);
         }
       })
-      .catch((error) => {
-        console.error('Error fetching dropdown options:', error);
+      .catch(() => {
         setDropdownOptions([]);
       });
+  };
+
+  const OnDropdownclick = () => {
+    ListProductCall();
   };
 
   const handleDropdownChange = async (
@@ -69,34 +255,44 @@ export const Products: React.FC = () => {
   ) => {
     const selectedId = e.target.value;
     setSelectedId(selectedId);
+    setLoading(true);
 
     try {
       const response: any = await getUploadBatchDetails({
         params: {
-          ...(ErpSystemCode && { ErpSystemCode }),
+          ...(erpSystemCode && { erpSystemCode }),
           entity: 'PRODUCT_MASTER',
           erpSyncBatchId: selectedId,
           sellerWorkspaceId,
         },
       });
 
-      console.log('Response from getUploadBatchDetails:', response);
-
-      const productData = response?.data;
-      if (productData && productData.length > 0) {
-        setProducts(productData);
+      if (response?.data?.records?.length) {
+        const mappedProducts: Product[] = response.data.records.map(
+          (item: any) => ({
+            sku: item?.mapping_suggested?.[0]?.sku || 'N/A',
+            name: item?.name || 'N/A',
+            status: item?.upload_status || 'N/A',
+          })
+        );
+        setProducts(mappedProducts);
       } else {
         setProducts([]);
       }
-    } catch (error) {
-      console.error('Error in getUploadBatchDetails API call:', error);
+    } catch {
       setProducts([]);
+    } finally {
+      setLoading(false);
     }
   };
 
+  useEffect(() => {
+    ListProductCall();
+  }, []);
+
   return (
     <div className="masters">
-      {ErpSystemCode === 'TALLY' ? (
+      {erpSystemCode === 'TALLY' ? (
         <div className="masters_top_sec">
           <div className="tally_logo">
             <img src={ZO_SVGS.TallyLogo} alt="Tally Logo" />
@@ -145,7 +341,7 @@ export const Products: React.FC = () => {
       <div className="product_list_sec">
         <div className="heading">
           <div className="left">
-            <p>{products.length} products found</p>
+            <p>{products.length} Products Found</p>
           </div>
           <div className="right">
             <select
@@ -171,49 +367,54 @@ export const Products: React.FC = () => {
             </select>
           </div>
         </div>
+
         <div className="product_list">
           <table>
             <thead>
               <tr>
                 <th style={{ paddingLeft: '20px' }}>S.No</th>
-                <th>Company</th>
                 <th>Product Name</th>
                 <th>SKU</th>
                 <th>Status</th>
               </tr>
             </thead>
-            {products.length > 0 ? (
+
+            {loading && (
+              <tbody>
+                <tr>
+                  <td colSpan={5}>
+                    <div className="page-loading-container">
+                      <div className="loading-spinner"></div>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            )}
+
+            {!loading && products.length > 0 && (
               <tbody>
                 {products.map((product, index) => (
                   <tr key={product.sku}>
                     <td style={{ paddingLeft: '20px' }}>{index + 1}</td>
-                    <td>
-                      {product.company}
-                      {product.status === 'Failed' && (
-                        <span className="error-message failed">
-                          Could not process this record
-                        </span>
-                      )}
-                    </td>
                     <td style={{ fontWeight: 600 }}>{product.name}</td>
                     <td>{product.sku}</td>
-                    <td>
-                      <div className={`status ${product.status.toLowerCase()}`}>
-                        {product.status}
-                      </div>
-                    </td>
+                    <td>{getStatusTag(product.status)}</td>
                   </tr>
                 ))}
               </tbody>
-            ) : (
-              <tr>
-                <td className="noproduct_found" colSpan={5}>
-                  <span className="icon">
-                    <img src={ZO_SVGS.NoProductIcon} alt="Online Icon" />
-                  </span>
-                  No products found
-                </td>
-              </tr>
+            )}
+
+            {!loading && products.length === 0 && (
+              <tbody>
+                <tr>
+                  <td className="noproduct_found" colSpan={5}>
+                    <span className="icon">
+                      <img src={ZO_SVGS.NoProductIcon} alt="No Products" />
+                    </span>
+                    No products found
+                  </td>
+                </tr>
+              </tbody>
             )}
           </table>
         </div>

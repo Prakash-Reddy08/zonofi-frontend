@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import DetailsForm from './form';
 import {
-  getUserData,
+  getUserId,
   useAppSelector,
   useCreateUserMutation,
   useLazyGetGSTDetailsQuery,
@@ -18,7 +18,7 @@ const Details = (props: Props) => {
     params: { gst },
   } = route;
   const navigation = useNavigation();
-  const userData = useAppSelector(getUserData);
+  const userId = useAppSelector(getUserId);
   const [onUpdateUserToServer, userResponse] = useCreateUserMutation();
   const [getDetailsFromGST, response] = useLazyGetGSTDetailsQuery();
   const [isLoading, setIsLoading] = useState(false);
@@ -68,7 +68,7 @@ const Details = (props: Props) => {
     setIsLoading(true);
     let userObj: any = {
       firstName: name,
-      id: userData.id,
+      id: userId,
     };
     onUpdateUserToServer(userObj);
   };

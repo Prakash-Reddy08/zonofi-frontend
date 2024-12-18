@@ -42,7 +42,6 @@ const SentTeamInviteListContainer = () => {
   const theme2 = useTheme() as any;
   // const isFocused = useIsFocused();
   const { colors, fonts, fontSize } = theme2;
-  const linkTo = useLinkTo();
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 

@@ -120,6 +120,7 @@ export const ChatActionViewCampaignDrawer: React.FC<{
           onPublish={() => {
             onClickPublish(true);
           }}
+          showClose={true}
           onRefresh={handleRefresh}
         />
         {recentAddedCustomerIds?.length > 0 && (
