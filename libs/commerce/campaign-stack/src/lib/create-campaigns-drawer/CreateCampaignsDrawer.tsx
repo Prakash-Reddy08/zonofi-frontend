@@ -54,10 +54,10 @@ export interface CampaignDataProps {
   AddId?: string;
   postId?: string;
   templateDescription?: string;
-  startDate?: string;
-  endDate?: string;
-  startTime?: string;
-  endTime?: string;
+  startDate?: any;
+  endDate?: any;
+  startTime?: any;
+  endTime?: any;
 
 }
 
@@ -123,6 +123,7 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
               dispatch(updateSearchKey(''));
               dispatch(updateSearchActive(false));
               setWarningModal(true);
+              setActionType && setActionType(CampaignActionType?.TEMPLATE_VIEW)
             }}
             currentStep={currentStep}
             steps={steps}
@@ -169,6 +170,7 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
                 onClickPublish={async (publishedNow: boolean) => {
                   await onClickPublish(publishedNow);
                   onCloseActionDrawer();
+                  setActionType && setActionType(CampaignActionType?.TEMPLATE_VIEW)
                   dispatch(updateSearchActive(false));
                   dispatch(updateSearchKey(''));
                 }}
@@ -232,6 +234,7 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
           onPress: () => {
             setWarningModal(false);
             onCloseActionDrawer();
+            setActionType && setActionType(CampaignActionType?.TEMPLATE_VIEW)
           },
         }}
         cancelButton={{

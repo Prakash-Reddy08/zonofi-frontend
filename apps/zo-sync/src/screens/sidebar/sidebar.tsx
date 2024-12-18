@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import './sidebar.scss';
 import { ZO_SVGS } from '../../assets/svg';
@@ -40,8 +40,26 @@ export const Sidebar: React.FC<SidebarProps> = ({ setCurrScreen }) => {
 
   const onLogout = () => {
     dispatch(logOut());
-    navigate('/');
+    // @ts-ignore
+    window.electron?.getPreferences()?.then((pref) => {
+      console.log('Preferences Response:', pref);
+      // @ts-ignore
+      window.electron
+        .setPreferences({
+          ...pref,
+          userData: undefined,
+        })
+        .then((res) => {
+          console.log('Preferences updated on logout:', res);
+          navigate('/');
+        })
+        .catch((err) => {
+          console.error('Error updating preferences on logout:', err);
+        });
+    });
   };
+
+  useEffect(() => {}, []);
 
   return (
     <div className="sidebar_section">

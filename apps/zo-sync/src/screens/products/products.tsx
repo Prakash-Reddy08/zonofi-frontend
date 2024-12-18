@@ -341,7 +341,7 @@ export const Products = () => {
       <div className="product_list_sec">
         <div className="heading">
           <div className="left">
-            <p>{products.length} products found</p>
+            <p>{products.length} Products Found</p>
           </div>
           <div className="right">
             <select

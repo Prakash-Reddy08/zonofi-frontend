@@ -21,6 +21,7 @@ import _ from 'lodash';
 import { Strings, getDocumentAsync, getFileSize } from '@zonofi/shared';
 import { checkIsValidFile } from '@zonofi/common';
 import { Template } from '../views/templates';
+import moment from 'moment';
 
 const steps = ['Details', 'Products', 'Customers', 'Preview'];
 interface CreareCampaignProps {
@@ -229,7 +230,7 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
       const messages = selectedTemplate?.messages;
       while (messages.length < 4) {
         const index = messages.length;
-        messages.push({ id: '', value: '' , msgId: `message${index + 1}` });
+        messages.push({ id: '', value: '', msgId: `message${index + 1}` });
       }
       if (
         selectedTemplate?.imageUri &&
@@ -245,7 +246,7 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
         imageUri: selectedTemplate?.imageUri,
         template: selectedTemplate?.template,
         messages: messages,
-        templateDescription: selectedTemplate?.templateDescription
+        templateDescription: selectedTemplate?.templateDescription,
       });
     }
   }, [selectedTemplate]);
@@ -276,6 +277,23 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
     return new File([blob], filename, { type: 'image/png' });
   };
 
+  const urlToBase64 = async (fileUrl: string) => {
+    try {
+      const response = await fetch(fileUrl);
+      const blob = await response.blob();
+
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onloadend = () => resolve(reader.result);
+        reader.onerror = (error: any) =>
+          reject(`Error converting to Base64: ${error}`);
+        reader.readAsDataURL(blob);
+      });
+    } catch (error) {
+      console.error('Error fetching file:', error);
+    }
+  };
+
   const onClickPublish = async (publishedNow: boolean) => {
     const formData = new FormData();
 
@@ -283,13 +301,38 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
       actionType === CampaignActionType.CAMPAIGN_EDIT ||
       actionType === CampaignActionType.CREATE_CAMPAIGN
     ) {
+      const messages = campaignData?.messages?.map((x) => x?.value) ?? [];
+      const processedText =
+        campaignData?.templateDescription
+          ?.split('\n\n')
+          .map((segment, index) => {
+            return segment
+              .replace(/\*?\{\{(\d)\}\}\*?/g, (_, number) => {
+                const message = messages[parseInt(number) - 1] || '';
+                return message
+              })
+              .replace(/\*/g, '');
+          })
+          ?.join(' ') ?? '';
+
       formData.append('name', campaignData?.campaignName);
-      formData.append('description', campaignData?.campaignDescription);
+      formData.append('description', processedText);
       formData.append('type', campaignData?.campaignType);
-      formData.append('startDate', campaignData?.startDate || '');
-      formData.append('endDate', campaignData?.endDate || '');
-       //@ts-ignore
+      formData.append(
+        'startDate',
+        `${campaignData?.startDate?.format(
+          'YYYY-MM-DD'
+        )} ${campaignData?.startTime?.format('HH:mm:ss')}` || ''
+      );
+      formData.append(
+        'endDate',
+        `${campaignData?.endDate?.format(
+          'YYYY-MM-DD'
+        )} ${campaignData?.endTime?.format('HH:mm:ss')}` || ''
+      );
+      //@ts-ignore
       formData.append('template', JSON.stringify(campaignData?.template));
+      formData.append('imagePreview', campaignData?.productView);
     }
 
     //@ts-ignore
@@ -320,17 +363,30 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
     if (!(actionType === CampaignActionType.CREATE_CAMPAIGN)) {
       formData.append('id', params?.get('id') || '');
     }
-
-    if (fileData?.uri && !_.isEmpty(fileData?.uri)) {
-      const file = base64ToFile(
-        fileData?.uri ?? '',
-        uploadedFileDetails?.name?.slice(0, 25) ?? 'image.png'
-      );
-      formData.append('files', file);
+    console.log(
+      'imageUri',
+      campaignData?.imageUri,
+      !_.isEmpty(campaignData?.imageUri)
+    );
+    if (!_.isEmpty(fileData?.uri) || !_.isEmpty(campaignData?.imageUri)) {
+      if (fileData?.uri && !_.isEmpty(fileData?.uri)) {
+        console.log('base64Uri', fileData?.uri);
+        const file = base64ToFile(
+          fileData?.uri,
+          uploadedFileDetails?.name?.slice(0, 25) ?? 'image.png'
+        );
+        formData.append('files', file);
+      } else {
+        await urlToBase64(campaignData?.imageUri ?? '').then((base64Uri) => {
+          console.log('base64Uri', base64Uri);
+          const file = base64ToFile(
+            base64Uri as string,
+            uploadedFileDetails?.name?.slice(0, 25) ?? 'image.png'
+          );
+          formData.append('files', file);
+        });
+      }
     }
-
-
-
 
     if (campaignData?.whatsAddEnabled) {
       formData.append('adId', campaignData?.AddId || '');

@@ -34,7 +34,6 @@ export const Login: React.FC = () => {
   const [userPref, setUserPref] = useState({});
   console.log('auth', isAuthenticated);
 
-
   const onSubmit = () => {
     isMobile
       ? post({ authChannel: 'mobile', mobile: `091${value}` })
@@ -170,13 +169,13 @@ export const Login: React.FC = () => {
     // @ts-ignore
     window.electron?.getPreferences()?.then((pref) => {
       console.log('Preferences Response:', pref);
+      setUserPref(pref);
+      if (pref?.userData?.workspaceId) {
         dispatch(onAuthSuccess(pref?.userData));
-        if(pref?.userData?.workspaceId){
-          navigate('/syncfile');
-        }
+        navigate('/syncfile');
+      }
     });
   }, []);
-  
 
   return (
     <div className="loginpage_sec">

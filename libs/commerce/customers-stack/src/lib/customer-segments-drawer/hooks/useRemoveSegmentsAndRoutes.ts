@@ -9,9 +9,11 @@ import React, { useCallback, useEffect, useState } from 'react';
 const tabs = [{ tabName: 'Routes' }, { tabName: 'Customer Segments' }];
 interface UseRemoveSegmentsAndRoutesProps {
   selectedCustomers: CustomerData[];
+  getCustomerList?: any;
 }
 export const useRemoveSegmentsAndRoutes = ({
   selectedCustomers,
+  getCustomerList,
 }: UseRemoveSegmentsAndRoutesProps) => {
   const user = useAppSelector(getUserData);
   const userId = user.id;
@@ -74,6 +76,7 @@ export const useRemoveSegmentsAndRoutes = ({
           });
         })
       );
+      getCustomerList?.();
     } catch (error) {
       console.log(error);
     } finally {
