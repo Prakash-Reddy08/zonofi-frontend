@@ -22,7 +22,6 @@ import { MessageTag } from './message-tag';
 import { MessageBody } from './message-body';
 import { isUndefined } from 'lodash';
 import { Divider } from 'react-native-paper';
-import { CampaignStatusTag } from './campaign-status-tag';
 
 interface MessageTemplateNativeProps extends MessageTemplateProps {
   onLongPress: () => void;
@@ -289,9 +288,7 @@ const TemplateComponents = (
       ))}
     </View>
   ),
-  camapaignStatusTag: (campaignStatusTagInfo) => (
-    <CampaignStatusTag {...campaignStatusTagInfo} />
-  ),
+  camapaignStatusTag: <></>,
 });
 
 export const styles = StyleSheet.create({
