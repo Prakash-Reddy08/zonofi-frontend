@@ -10,6 +10,8 @@ interface MembersProps {
   setSelectedCustomerIds: React.Dispatch<React.SetStateAction<string[]>>;
   selectedMemberIds: string[];
   setSelectedMemberIds: React.Dispatch<React.SetStateAction<string[]>>;
+  refreshChannelData: boolean;
+  setRefreshChannelData: React.Dispatch<React.SetStateAction<boolean>>;
 }
 export const Members: React.FC<MembersProps> = ({
   channelId,
@@ -17,6 +19,8 @@ export const Members: React.FC<MembersProps> = ({
   setSelectedCustomerIds,
   selectedMemberIds,
   setSelectedMemberIds,
+  refreshChannelData,
+  setRefreshChannelData,
 }) => {
   const [selectedTab, setSelectedTab] = React.useState(0);
   const tabs = ['Customers', 'Your Team Members'];
@@ -27,6 +31,8 @@ export const Members: React.FC<MembersProps> = ({
     setSelectedCustomerIds,
     selectedMemberIds,
     setSelectedMemberIds,
+    refreshChannelData,
+    setRefreshChannelData,
   });
 
   return (

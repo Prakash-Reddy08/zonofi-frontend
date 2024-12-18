@@ -42,6 +42,8 @@ interface UseAssignMembersProps {
   setSelectedCustomerIds: React.Dispatch<React.SetStateAction<string[]>>;
   selectedMemberIds: string[];
   setSelectedMemberIds: React.Dispatch<React.SetStateAction<string[]>>;
+  refreshChannelData: boolean;
+  setRefreshChannelData: React.Dispatch<React.SetStateAction<boolean>>;
 }
 export const useAssignMembers = ({
   channelId,
@@ -50,6 +52,8 @@ export const useAssignMembers = ({
   setSelectedCustomerIds,
   selectedMemberIds,
   setSelectedMemberIds,
+  refreshChannelData,
+  setRefreshChannelData,
 }: UseAssignMembersProps) => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const user = useAppSelector(getUserData);
@@ -516,12 +520,18 @@ export const useAssignMembers = ({
       workspaceId,
       sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
     });
-  }, [
-    channelId,
-    getChannelDetailsAPI,
-    selectedPrincipal?.principalWorkspaceId,
-    workspaceId,
-  ]);
+  }, [channelId, selectedPrincipal?.principalWorkspaceId, workspaceId]);
+
+  useEffect(() => {
+    if (refreshChannelData) {
+      getChannelDetailsAPI({
+        channelId,
+        workspaceId,
+        sellerWorkspaceId:
+          selectedPrincipal?.principalWorkspaceId || workspaceId,
+      });
+    }
+  }, [refreshChannelData]);
   useEffect(() => {
     if (selectedTab === 0) {
       getCustomersListAPI({

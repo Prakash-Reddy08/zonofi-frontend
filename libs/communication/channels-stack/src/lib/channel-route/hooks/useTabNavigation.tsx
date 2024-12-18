@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   getSelectedPrincipalAccount,
   getUserData,
@@ -17,7 +17,7 @@ export const useTabNavigation = ({
   const workspaceId = useAppSelector(getWorkspaceId);
   const { inviteId, id: userId } = useAppSelector(getUserData);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
-
+  const [refreshChannelData, setRefreshChannelData] = useState(false);
   const sellerWorkspaceId = selectedPrincipal.workspaceId;
   const [tab, setTab] = React.useState(0);
   const [channelDetails, setChannelDetails] = React.useState<IChannelDetails>({
@@ -64,7 +64,7 @@ export const useTabNavigation = ({
         customerIds: selectedCustomerIds,
         showToast: true,
         members: selectedMemberIds.map((id) => ({
-          role: 'member',
+          role: 'MEMBER',
           id,
         })),
         inviteId,
@@ -85,7 +85,9 @@ export const useTabNavigation = ({
 
   useEffect(() => {
     if (addMembersResponse.isSuccess) {
-      onCloseActionDrawer();
+      setRefreshChannelData(true);
+      setSelectedCustomerIds([]);
+      setSelectedMemberIds([]);
     }
   }, [addMembersResponse]);
   return {
@@ -100,5 +102,7 @@ export const useTabNavigation = ({
     setSelectedCustomerIds,
     selectedMemberIds,
     setSelectedMemberIds,
+    refreshChannelData,
+    setRefreshChannelData,
   };
 };

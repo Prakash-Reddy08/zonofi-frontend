@@ -25,11 +25,18 @@ export const Footer: React.FC<FooterProps> = ({
   return (
     <>
       {showText && (
-        <div className="footer-left-text primary-font-regular">
-          <span className="primary-font-semibold">Selected: </span>
-          {selectedCustomers > 0 && selectedCustomers + ' Customers'}
-          {selectedMembers > 0 &&
-            (selectedCustomers > 0 ? ', ' : ' ') + selectedMembers + ' Members'}
+        <div className="footer-left primary-font-regular">
+          <div>
+            <span className="primary-font-semibold">Selected: </span>
+            {selectedCustomers > 0 && selectedCustomers + ' Customers'}
+            {selectedMembers > 0 &&
+              (selectedCustomers > 0 ? ', ' : ' ') +
+                selectedMembers +
+                ' Members'}
+          </div>
+          <div className="primary-font-regular footer-left-clear-selection">
+            Clear Selection
+          </div>
         </div>
       )}
       <button

@@ -14,6 +14,13 @@
   color: #454545;
   cursor: not-allowed;
 }
-.footer-left-text {
+.footer-left {
   font-size: 14px;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  &-clear-selection {
+    color: #dd360c;
+  }
 }

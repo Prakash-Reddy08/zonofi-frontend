@@ -30,6 +30,8 @@ export const TabNavigation: React.FC<TabNavigationProps> = ({
     setSelectedCustomerIds,
     selectedMemberIds,
     setSelectedMemberIds,
+    refreshChannelData,
+    setRefreshChannelData,
   } = useTabNavigation({ onCloseActionDrawer });
 
   return (
@@ -48,6 +50,8 @@ export const TabNavigation: React.FC<TabNavigationProps> = ({
               setSelectedCustomerIds={setSelectedCustomerIds}
               selectedMemberIds={selectedMemberIds}
               setSelectedMemberIds={setSelectedMemberIds}
+              setRefreshChannelData={setRefreshChannelData}
+              refreshChannelData={refreshChannelData}
             />
           ) : null}
         </div>
