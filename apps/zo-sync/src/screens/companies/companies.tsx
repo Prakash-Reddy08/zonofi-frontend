@@ -22,7 +22,7 @@ import {
 } from '@zonofi/sync-components';
 
 export const Companies: React.FC = () => {
-  const [erpFileUploadAPI] = useErpFileUploadMutation();
+  const [erpFileUploadAPI, reserpFileUploadAPI] = useErpFileUploadMutation();
   const [selectedCompanies, setSelectedCompanies] = useState<string[]>([]);
   const [isSelectAll, setIsSelectAll] = useState(false);
   const [companiesList, setCompaniesList] = useState<any[]>([]);
@@ -35,6 +35,7 @@ export const Companies: React.FC = () => {
   const config = useAppSelector(getSettingsPreference);
   const companyCode = workspace[0]?.code;
   const [Syncing, setIsSyncing] = useState(false);
+  const [Refreshing, setRefreshing] = useState(false);
 
   useEffect(() => {
     if (config?.port) {
@@ -126,6 +127,7 @@ export const Companies: React.FC = () => {
   }, [config]);
 
   const fetchCompaniesData = async () => {
+    setRefreshing(true);
     if (config?.port) {
       setLoading(true);
       const hostname = config?.ipAddress
@@ -146,7 +148,14 @@ export const Companies: React.FC = () => {
           }),
         ]);
 
-        console.log('Raw API Response for getCompanies:', companiesResponse);
+        console.log(
+          'Raw API Response for getCompanies:',
+          companiesResponse?.data
+        );
+        console.log(
+          'Preferences FilePath:',
+          companiesResponse?.preferencesFilePath
+        );
         console.log(
           'Raw API Response for getActiveCompanies:',
           activeCompaniesResponse
@@ -154,7 +163,7 @@ export const Companies: React.FC = () => {
 
         const parser = new DOMParser();
         const companiesXml = parser.parseFromString(
-          companiesResponse,
+          companiesResponse?.data,
           'application/xml'
         );
         const activeCompaniesXml = parser.parseFromString(
@@ -202,10 +211,12 @@ export const Companies: React.FC = () => {
         });
 
         setCompaniesList(updatedCompanies);
+        setRefreshing(false);
       } catch (error) {
         console.error('Error fetching companies:', error);
       } finally {
         setLoading(false);
+        setRefreshing(false);
       }
     }
   };
@@ -259,6 +270,18 @@ export const Companies: React.FC = () => {
           VOUCHERS_ALTERID &&
           VOUCHERS_ALTERID !== undefined
         ) {
+          console.log(
+            'request payload: ',
+            getTallyVoucherRequestPayload(VOUCHERS_ALTERID)
+          );
+          console.log(
+            'request payload: ',
+            getTallyCustomerRequestPayload(PRODUCT_CUSTOMER_ALTERID)
+          );
+          console.log(
+            'request payload: ',
+            getTallyStockitemRequestPayload(PRODUCT_CUSTOMER_ALTERID)
+          );
           responses = await Promise.all([
             // @ts-ignore
             window.electron.getVouchers({
@@ -284,6 +307,18 @@ export const Companies: React.FC = () => {
             }),
           ]);
         } else {
+          console.log(
+            'request payload: ',
+            getCustomVoucherDataPayload(fromDate, toDate)
+          );
+          console.log(
+            'request payload: ',
+            getCustomerDataPayload(fromDate, toDate)
+          );
+          console.log(
+            'request payload: ',
+            getCustomStockItemPayload(fromDate, toDate)
+          );
           responses = await Promise.all([
             // @ts-ignore
             window.electron.getVouchers({
@@ -375,11 +410,11 @@ export const Companies: React.FC = () => {
       {/* Header Section */}
       <div className="companies-head">
         <div className="head_left">
-          <h2>{selectedCompanies.length} Companies Selected</h2>
+          {/* <h2>{selectedCompanies.length} Companies Selected</h2>
           <p>
             The following accounts are fetched from Tally. You can sync them to
             keep updated.
-          </p>
+          </p> */}
         </div>
         <div className="head_right">
           <ul>
@@ -391,9 +426,9 @@ export const Companies: React.FC = () => {
                 checked={isSelectAll}
                 onChange={handleSelectAll}
               />
-              <label htmlFor="selectAll" style={{ cursor: 'pointer' }}>
+              {/* <label htmlFor="selectAll" style={{ cursor: 'pointer' }}>
                 Select All
-              </label>
+              </label> */}
             </li>
             <li className="syncnow">
               <button onClick={SyncData} disabled={Syncing}>
@@ -401,9 +436,9 @@ export const Companies: React.FC = () => {
               </button>
             </li>
             <span className="Refreshpipeline">|</span>
-            <li className="syncnow">
+            <li className="refresh">
               <button onClick={fetchCompaniesData}>
-                {Syncing ? 'Refreshing...' : 'Refresh'}
+                {Refreshing ? 'Refreshing...' : 'Refresh'}
               </button>
             </li>
           </ul>
@@ -423,7 +458,7 @@ export const Companies: React.FC = () => {
               >
                 <div className="item_left_sec">
                   <div className="name">
-                    <input
+                    {/* <input
                       type="checkbox"
                       id={company.id}
                       className="custom-checkbox"
@@ -438,10 +473,10 @@ export const Companies: React.FC = () => {
                             : [...prevSelected, company.id]
                         );
                       }}
-                    />
-                    <label htmlFor={company.id} className="custom-label">
-                      <span>{company.id}</span>
-                    </label>
+                    /> */}
+                    {/* <label htmlFor={company.id} className="custom-label"> */}
+                    <span>{company.id}</span>
+                    {/* </label> */}
                   </div>
                   <div className="title">
                     <h2>{company.name}</h2>

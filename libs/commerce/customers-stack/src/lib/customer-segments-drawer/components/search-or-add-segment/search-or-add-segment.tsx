@@ -6,27 +6,42 @@ import { AddSegment } from '../add-segment/add-segment';
 
 interface SearchOrAddSegmentProps {
   searchText: string;
-  onSearch: (value: string) => void;
   onAddRoute: (value: string) => void;
   isAdding: boolean;
   selectedTab: number;
+  addText: string;
+  setSearchText: React.Dispatch<React.SetStateAction<string>>;
+  setAddText: React.Dispatch<React.SetStateAction<string>>;
 }
 export const SearchOrAddSegment: React.FC<SearchOrAddSegmentProps> = ({
-  onSearch,
   onAddRoute,
   isAdding,
   searchText,
+  addText,
+  setSearchText,
+  setAddText,
   selectedTab,
 }) => {
-  const [selectedAction, setSelectedAction] = useState<'search' | 'add'>(
-    'search'
-  );
+  const [selectedRouteScreenAction, setSelectedRouteScreenAction] = useState<
+    'search' | 'add'
+  >('search');
+  const [selectedSegmentScreenAction, setSelectedSegmentScreenAction] =
+    useState<'search' | 'add'>('search');
+
+  const selectedActionState =
+    selectedTab === 0 ? selectedRouteScreenAction : selectedSegmentScreenAction;
+  const setSelectedActionState =
+    selectedTab === 0
+      ? setSelectedRouteScreenAction
+      : setSelectedSegmentScreenAction;
 
   return (
     <div className="segment-actions">
-      {selectedAction === 'search' ? (
+      {selectedActionState === 'search' ? (
         <SearchSegment
-          onChange={onSearch}
+          onChange={(value) => {
+            setSearchText(value);
+          }}
           placeHolder={`Search ${
             selectedTab === 0 ? 'routes' : 'customer segment'
           }`}
@@ -37,24 +52,35 @@ export const SearchOrAddSegment: React.FC<SearchOrAddSegmentProps> = ({
           size={20}
           name="search1"
           type="antdesign"
-          onPress={() => setSelectedAction('search')}
+          onPress={() => {
+            setAddText('');
+            setSelectedActionState('search');
+          }}
           color="#32A7E8"
           style={{ paddingHorizontal: 8, paddingVertical: 8 }}
         />
       )}
-      {selectedAction === 'add' ? (
+      {selectedActionState === 'add' ? (
         <AddSegment
-          onCancel={() => setSelectedAction('search')}
+          onCancel={() => {
+            setAddText('');
+            setSelectedActionState('search');
+          }}
           placeHolder={selectedTab === 0 ? 'Add route' : 'Add segment'}
           onSave={onAddRoute}
           isAdding={isAdding}
+          value={addText}
+          setValue={setAddText}
         />
       ) : (
         <Icon
           size={20}
           name="plus"
           type="antdesign"
-          onPress={() => setSelectedAction('add')}
+          onPress={() => {
+            setSearchText('');
+            setSelectedActionState('add');
+          }}
           color="#32A7E8"
           style={{ paddingHorizontal: 8, paddingVertical: 8 }}
         />

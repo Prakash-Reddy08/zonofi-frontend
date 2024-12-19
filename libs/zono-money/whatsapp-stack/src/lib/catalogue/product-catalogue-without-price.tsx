@@ -36,6 +36,7 @@ export const ProductCatalogueWithoutPrice: React.FC<
 }) => {
   const { theme } = useContext(ThemeContext);
   const [quantityMap, setQuantityMap] = useState<Record<number, any>>({});
+  btnDisabled = false;
 
   useEffect(() => {
     let quantityMapData: Record<number, any> = {};
@@ -65,6 +66,15 @@ export const ProductCatalogueWithoutPrice: React.FC<
           <div className="left">
             <p className="sku">SKU: {item?.sku}</p>
             <h4 className="title">{item?.name}</h4>
+            {item?.promotions && item?.promotions?.length !== 0 && (
+              <div>
+                <span className="product_item_offer_text">
+                  {item?.promotions?.[0]?.promotionType === SchemeTypes.BUYXGETY
+                    ? `Buy ${item?.promotions?.[0]?.minQtyASC} Qty, get ${item?.promotions?.[0]?.freeQtyASC} free`
+                    : `Buy ${item?.promotions?.[0]?.minQtyASC} Qty, get ${item?.promotions?.[0]?.discount} % off`}
+                </span>
+              </div>
+            )}
           </div>
           <div className="right">
             {item?.isAddedToCart ? (
@@ -138,7 +148,11 @@ export const ProductCatalogueWithoutPrice: React.FC<
                   } addToCart`}
                   onClick={() => onAddToCart(item)}
                 >
-                  {buttonText}
+                  {item?.updatingQty ? (
+                    <LoadingSpinner size={15} />
+                  ) : (
+                    buttonText
+                  )}
                 </Button>
               </div>
             )}
@@ -148,15 +162,6 @@ export const ProductCatalogueWithoutPrice: React.FC<
           <span style={theme.fontConfig.regular} className="catalog_moq_error">
             Qty cannot be less than MOQ
           </span>
-        )}
-        {item?.promotions && item?.promotions?.length !== 0 && (
-          <div>
-            <span className="product_item_offer_text">
-              {item?.promotions?.[0]?.promotionType === SchemeTypes.BUYXGETY
-                ? `Buy ${item?.promotions?.[0]?.minQtyASC} Qty, get ${item?.promotions?.[0]?.freeQtyASC} free`
-                : `Buy ${item?.promotions?.[0]?.minQtyASC} Qty, get ${item?.promotions?.[0]?.discount} % off`}
-            </span>
-          </div>
         )}
       </div>
     );
