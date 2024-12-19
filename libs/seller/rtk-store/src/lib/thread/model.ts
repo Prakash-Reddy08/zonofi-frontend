@@ -245,10 +245,12 @@ export interface GetThreadFiltersResponse {
   cfas: {
     id: string;
     cfaCode: string;
+    name: string;
   }[];
   divisions: {
     id: string;
     code: string;
+    name: string;
   }[];
   members: {
     inviteId: string;
@@ -317,6 +319,8 @@ export interface ThreadsFitlers {
   };
   teamMember: string[];
   customer: string[];
+  cfaList:string[],
+  divisionList: string[];
   issueThreadTransaction: string[];
   filteredChannels: string[];
 }
@@ -331,6 +335,8 @@ export const threadsFiltersInitialState = {
     priceList: [],
   },
   teamMember: [],
+  cfaList:[],
+  divisionList:[],
   customer: [],
   issueThreadTransaction: [],
   filteredChannels: [],
