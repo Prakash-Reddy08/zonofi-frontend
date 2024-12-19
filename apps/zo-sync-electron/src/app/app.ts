@@ -247,8 +247,8 @@ export default class App {
                 }
               }
 
-              return response?.data;
             });
+            return response?.data;
           }
 
           return null;

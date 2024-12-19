@@ -263,6 +263,18 @@ export const Companies: React.FC = () => {
           VOUCHERS_ALTERID &&
           VOUCHERS_ALTERID !== undefined
         ) {
+          console.log(
+            'request payload: ',
+            getTallyVoucherRequestPayload(VOUCHERS_ALTERID)
+          );
+          console.log(
+            'request payload: ',
+            getTallyCustomerRequestPayload(PRODUCT_CUSTOMER_ALTERID)
+          );
+          console.log(
+            'request payload: ',
+            getTallyStockitemRequestPayload(PRODUCT_CUSTOMER_ALTERID)
+          );
           responses = await Promise.all([
             // @ts-ignore
             window.electron.getVouchers({
@@ -288,6 +300,18 @@ export const Companies: React.FC = () => {
             }),
           ]);
         } else {
+          console.log(
+            'request payload: ',
+            getCustomVoucherDataPayload(fromDate, toDate)
+          );
+          console.log(
+            'request payload: ',
+            getCustomerDataPayload(fromDate, toDate)
+          );
+          console.log(
+            'request payload: ',
+            getCustomStockItemPayload(fromDate, toDate)
+          );
           responses = await Promise.all([
             // @ts-ignore
             window.electron.getVouchers({
@@ -444,7 +468,7 @@ export const Companies: React.FC = () => {
                       }}
                     /> */}
                     {/* <label htmlFor={company.id} className="custom-label"> */}
-                      <span>{company.id}</span>
+                    <span>{company.id}</span>
                     {/* </label> */}
                   </div>
                   <div className="title">
