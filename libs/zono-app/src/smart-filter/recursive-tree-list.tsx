@@ -6,12 +6,18 @@ import {
   TreeInputItem,
   useAppSelector,
   TreeInputItemOptions,
+  dispatch,
+  updateTreeInputItem,
 } from '@zonofi/seller-rtk-store';
 import { SVGS } from '../assets';
 import { Text } from '../common';
 import { colors, globalStyles } from '../styles';
 import { TreeFilterIcons } from './tree-filter-icons';
 import { BottomSheetFlatList } from '@gorhom/bottom-sheet';
+import {
+  checkIfAnyItemSelected,
+  updateTreeData,
+} from './recursive-tree-helper-functions';
 
 interface RecursiveTreeListProps {
   treeInputKey: TreeInputItemOptions;
@@ -28,23 +34,25 @@ export const RecursiveTreeList: React.FC<RecursiveTreeListProps> = ({
   const treeInputItem = filterInputs.treeInputItem as TreeInputItem;
   const dataToRender = treeInputItem?.[treeInputKey];
 
-  const onTreeItemPress = (value: string, id: string) => {
+  const onTreeItemPress = (id: string) => {
     setOpenTreeRoute((prev) => ({
       ...prev,
-      [value]: !prev[value],
+      [id]: !prev[id],
     }));
 
-    const updatedData = dataToRender.map((item) => {
-      if (item.id === id) {
-        if (item.TreeData.length === 0) {
-          return {
-            ...item,
-            selected: true,
-          };
-        }
-      }
-      return item;
-    });
+    const updatedData = updateTreeData(dataToRender, id);
+
+    const { isSelected: isAnyItemSelected } =
+      checkIfAnyItemSelected(updatedData);
+
+    if (isAnyItemSelected) {
+      dispatch(
+        updateTreeInputItem({
+          value: updatedData,
+          key: treeInputKey,
+        })
+      );
+    }
   };
 
   const renderRecursiveItem = (item: TreeInput, level = 0) => {
@@ -53,12 +61,12 @@ export const RecursiveTreeList: React.FC<RecursiveTreeListProps> = ({
         {/* Rendering Parent Route */}
         <TouchableOpacity
           activeOpacity={0.7}
-          onPress={() => onTreeItemPress(item?.value, item?.id)}
+          onPress={() => onTreeItemPress(item?.id)}
           style={[globalStyles.mB14, globalStyles.flexRowAlCenter]}
         >
           {item?.TreeData.length > 0 ? (
             <>
-              {openTreeRoute[item?.value] ? (
+              {openTreeRoute[item?.id] ? (
                 <SVGS.ArrowDownFilled />
               ) : (
                 <SVGS.ArrowRightFilled />
@@ -75,7 +83,7 @@ export const RecursiveTreeList: React.FC<RecursiveTreeListProps> = ({
           ) : (
             <>
               <View style={[globalStyles.mH8]}>
-                {openTreeRoute[item?.value] ? (
+                {openTreeRoute[item?.id] ? (
                   <SVGS.SquareSelected
                     //@ts-ignore
                     width={15}
@@ -106,7 +114,7 @@ export const RecursiveTreeList: React.FC<RecursiveTreeListProps> = ({
         </TouchableOpacity>
 
         {/* Rendering child TreeData recursively */}
-        {openTreeRoute[item?.value] &&
+        {openTreeRoute[item?.id] &&
           item?.TreeData.map((child: TreeInput, index) =>
             renderRecursiveItem(child, level + 1)
           )}

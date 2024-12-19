@@ -1,6 +1,7 @@
 import {
   InputItem,
   ListInputItem,
+  TreeInput,
   dispatch,
   getFilters,
   isInitialSort,
@@ -14,6 +15,7 @@ import { colors, globalStyles } from '../styles';
 import { SortField, Strings } from '../constants';
 import _ from 'lodash';
 import { GradientButton } from '../common';
+import { checkIfAnyItemSelected } from './recursive-tree-helper-functions';
 
 interface ApplyFilterButtonProps {
   handleCloseModalPress: () => void;
@@ -28,6 +30,13 @@ export const ApplyFilterButton: React.FC<ApplyFilterButtonProps> = ({
 }) => {
   const filterState = useAppSelector(getFilters);
   const sortField = filterState.sortField;
+  const treeInputItem = filterState.treeInputItem;
+  const { totalSelectedCount: routesSelectedCount } = checkIfAnyItemSelected(
+    treeInputItem?.Routes as TreeInput[]
+  );
+  const { totalSelectedCount: segmentsSelectedCount } = checkIfAnyItemSelected(
+    treeInputItem?.Segments as TreeInput[]
+  );
 
   const selectedListItemCount = React.useMemo(() => {
     const val =
@@ -89,7 +98,9 @@ export const ApplyFilterButton: React.FC<ApplyFilterButtonProps> = ({
       selectedListItemCount +
         selectedSearchListItemCount +
         stringFilterCount +
-        booleanFilterCount >
+        booleanFilterCount +
+        routesSelectedCount +
+        segmentsSelectedCount >
         0 || !_.isEmpty(sortField?.field)
     );
   }, [
@@ -98,6 +109,8 @@ export const ApplyFilterButton: React.FC<ApplyFilterButtonProps> = ({
     stringFilterCount,
     booleanFilterCount,
     sortField?.field,
+    routesSelectedCount,
+    segmentsSelectedCount,
   ]);
 
   const filterCount = React.useMemo(() => {
@@ -106,7 +119,9 @@ export const ApplyFilterButton: React.FC<ApplyFilterButtonProps> = ({
       selectedSearchListItemCount +
       stringFilterCount +
       booleanFilterCount +
-      sortCount
+      sortCount +
+      routesSelectedCount +
+      segmentsSelectedCount
     );
   }, [
     selectedListItemCount,
@@ -114,6 +129,8 @@ export const ApplyFilterButton: React.FC<ApplyFilterButtonProps> = ({
     stringFilterCount,
     booleanFilterCount,
     sortCount,
+    routesSelectedCount,
+    segmentsSelectedCount,
   ]);
 
   const buttonText = React.useMemo(() => {

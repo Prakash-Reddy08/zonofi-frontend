@@ -241,6 +241,16 @@ export const filtersSlice = createSlice({
         ] = action.payload.value;
       }
     },
+    updateTreeInputItem(
+      state,
+      action: PayloadAction<{ value: TreeInput[]; key: string }>
+    ) {
+      if (state.filters.treeInputItem) {
+        state.filters.treeInputItem[
+          action.payload.key as TreeInputItemOptions
+        ] = action.payload.value;
+      }
+    },
     deleteListInputItem(state, action: PayloadAction<{ key: string }>) {
       const newState: any = _.omit(
         state.filters.listInputItem,
@@ -548,6 +558,7 @@ export const filtersSlice = createSlice({
 });
 
 export const {
+  updateTreeInputItem,
   updateListInputItem,
   addListInputItems,
   addTreeInputItems,

@@ -266,7 +266,22 @@ export const RoutesData = [
       {
         id: '8.1',
         city: 'AA',
-        TreeData: [{ id: '8.1a', city: 'BB', TreeData: [] }],
+        TreeData: [
+          {
+            id: '8.1a',
+            city: 'BB',
+            TreeData: [
+              {
+                id: '8.1a.1',
+                city: 'Y',
+                TreeData: [
+                  { id: '8.1a.1a', city: 'Y1', TreeData: [] },
+                  { id: '8.1a.1b', city: 'Y2', TreeData: [] },
+                ],
+              },
+            ],
+          },
+        ],
       },
       {
         id: '8.2',
@@ -369,7 +384,50 @@ export const SegmentsData = [
         id: '6.2',
         name: 'Boutique',
         TreeData: [
-          { id: '6.2a', name: 'Down', TreeData: [] },
+          {
+            id: '6.2a',
+            name: 'Makeup',
+            TreeData: [
+              {
+                id: '6.2a.1',
+                name: 'Beauty',
+                TreeData: [
+                  {
+                    id: '6.2a.1a',
+                    name: 'Female',
+                    TreeData: [
+                      {
+                        id: '6.2a.1a.1',
+                        name: 'Near metro',
+                        TreeData: [],
+                      },
+                      {
+                        id: '6.2a.1a.2',
+                        name: 'Come with',
+                        TreeData: [],
+                      },
+                      {
+                        id: '6.2a.1a.3',
+                        name: 'Money',
+                        TreeData: [
+                          {
+                            id: '6.2a.1a.3a',
+                            name: 'And Gold',
+                            TreeData: [],
+                          },
+                          {
+                            id: '6.2a.1a.3b',
+                            name: 'And food',
+                            TreeData: [],
+                          },
+                        ],
+                      },
+                    ],
+                  },
+                ],
+              },
+            ],
+          },
           { id: '6.2b', name: 'town', TreeData: [] },
         ],
       },
