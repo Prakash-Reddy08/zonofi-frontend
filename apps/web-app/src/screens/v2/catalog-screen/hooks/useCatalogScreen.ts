@@ -179,6 +179,74 @@ export const useCatalogScreen = () => {
     navigate(route);
   };
 
+  const onIncrement = (lineInOrder: LineInOrder) => {
+    editOrder({
+      workspaceId,
+      customerId,
+      body: {
+        customerId,
+        lines: [
+          {
+            quantity: (lineInOrder?.quantity + 1).toString(),
+            productVariantId: lineInOrder?.productVariantId,
+            operator: 'add',
+          },
+        ],
+        orderId: lineInOrder?.orderId?.toString(),
+      },
+    });
+  };
+
+  const onDecrement = (lineInOrder: LineInOrder) => {
+    editOrder({
+      workspaceId,
+      customerId,
+      body: {
+        customerId,
+        lines: [
+          {
+            quantity: (lineInOrder?.quantity - 1).toString(),
+            productVariantId: lineInOrder?.productVariantId,
+            operator: 'minus',
+          },
+        ],
+        orderId: lineInOrder?.orderId?.toString(),
+      },
+    });
+  };
+
+  const onAddToCart = (item: CatalogListData) => {
+    addToCartAPI({
+      sellerWorkspaceId: workspaceId,
+      customerId,
+      source: isCampaign ? 'whatsapp' : 'manual',
+      ...(campaignId ? { campaignId: campaignId } : {}),
+      lines: [
+        {
+          productVariantId: item?.productVariantId,
+          quantity: item?.minOrderQty,
+          operator: 'add',
+        },
+      ],
+    });
+  };
+
+  const onDelete = (lineInOrder: LineInOrder) => {
+    editOrder({
+      workspaceId: workspaceId,
+      body: {
+        customerId,
+        lines: [
+          {
+            quantity: '0',
+            productVariantId: lineInOrder?.productVariantId,
+          },
+        ],
+        orderId: lineInOrder?.orderId?.toString(),
+      },
+    });
+  };
+
   useEffect(() => {
     if (getCartAPIResponse?.isSuccess && !getCartAPIResponse?.isFetching) {
       const manualOrder = getCartAPIResponse?.data?.files?.filter(
@@ -414,6 +482,117 @@ export const useCatalogScreen = () => {
     getConfigAPIResponse,
   ]);
 
+  useEffect(() => {
+    if (editOrderResponse?.isLoading) {
+      const pvid =
+        editOrderResponse?.originalArgs?.body?.lines?.[0]?.productVariantId;
+      if (pvid) {
+        setProductsList((prevState) => {
+          return prevState?.map((i) => {
+            if (i?.productVariantId === pvid) {
+              return {
+                ...i,
+                isLoading: true,
+              };
+            }
+            return i;
+          });
+        });
+      }
+    } else {
+      setProductsList((prevState) => {
+        return prevState?.map((i) => {
+          return {
+            ...i,
+            isLoading: false,
+          };
+        });
+      });
+    }
+  }, [editOrderResponse]);
+
+  useEffect(() => {
+    if (editOrderResponse?.isSuccess) {
+      getCartAPI({
+        workspaceId,
+        body: {
+          customerId,
+          includeActiveOrders: true,
+          includeSummary: false,
+          ...(isCampaign ? { importSource: 'whatsapp' } : {}),
+        },
+      });
+    } else if (editOrderResponse?.isError) {
+      if (
+        (editOrderResponse?.error as any)?.data?.message?.message ===
+        'Quantity cannot be below the Minimum Order Quantity (MOQ)'
+      ) {
+        setProductsList((prevState) => {
+          return prevState?.map((product) => {
+            if (
+              (editOrderResponse?.error as any)?.data?.message?.body?.lines?.[0]
+                ?.productVariantId === product?.productVariantId
+            ) {
+              return {
+                ...product,
+                moqError: true,
+              };
+            }
+            return product;
+          });
+        });
+      } else {
+        setShowToastError({
+          show: true,
+          message: 'Error: Something went wrong!',
+        });
+      }
+    }
+  }, [editOrderResponse]);
+
+  useEffect(() => {
+    if (addToCartAPIResponse?.isLoading) {
+      const pvid =
+        addToCartAPIResponse?.originalArgs?.lines?.[0]?.productVariantId;
+      if (pvid) {
+        setProductsList((prevState) => {
+          return prevState?.map((i) => {
+            if (i?.productVariantId === pvid) {
+              return {
+                ...i,
+                isLoading: true,
+              };
+            }
+            return i;
+          });
+        });
+      }
+    } else {
+      setProductsList((prevState) => {
+        return prevState?.map((i) => {
+          return {
+            ...i,
+            isLoading: false,
+          };
+        });
+      });
+    }
+  }, [addToCartAPIResponse]);
+
+  useEffect(() => {
+    if (addToCartAPIResponse?.isSuccess) {
+      getCartAPI({
+        workspaceId,
+        body: {
+          customerId,
+          includeActiveOrders: true,
+          includeSummary: false,
+          ...(isCampaign ? { importSource: 'whatsapp' } : {}),
+        },
+      });
+    }
+  }, [addToCartAPIResponse]);
+
   return {
     showSearch,
     setShowSearch,
@@ -443,5 +622,9 @@ export const useCatalogScreen = () => {
     setShowToastError,
     orderSummary,
     onSuccess,
+    onIncrement,
+    onDecrement,
+    onAddToCart,
+    onDelete,
   };
 };

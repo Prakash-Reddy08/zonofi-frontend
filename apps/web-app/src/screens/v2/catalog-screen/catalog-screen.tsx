@@ -46,6 +46,10 @@ export const CatalogScreen: React.FC = () => {
     setShowToastError,
     orderSummary,
     onSuccess,
+    onIncrement,
+    onDecrement,
+    onAddToCart,
+    onDelete,
   } = useCatalogScreen();
 
   return (
@@ -84,6 +88,10 @@ export const CatalogScreen: React.FC = () => {
           lastItemRef={lastItemRef}
           listProductsAPIResponse={listProductsAPIResponse}
           pageNo={pageNo}
+          onIncrement={onIncrement}
+          onDecrement={onDecrement}
+          onAddToCart={onAddToCart}
+          onDelete={onDelete}
         />
       )}
       {/* main section end  */}

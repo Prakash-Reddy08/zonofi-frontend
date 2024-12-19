@@ -188,6 +188,7 @@ export interface CatalogListData {
   discountedPrice?: number;
   productImage?: string;
   updatingQty?: boolean;
+  isLoading?: boolean;
 }
 
 export interface CatalogueOrderSummary {

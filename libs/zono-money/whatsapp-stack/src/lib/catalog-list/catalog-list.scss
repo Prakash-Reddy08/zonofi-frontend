@@ -58,6 +58,7 @@
     align-items: center;
     display: flex;
     justify-content: center;
+    align-self: center;
   }
 
   &-qty-selector-container {
@@ -78,6 +79,12 @@
     align-items: center;
     display: flex;
     justify-content: space-around;
+  }
+
+  &-qty-selector-loader {
+    min-width: 39px;
+    display: flex;
+    justify-content: center;
   }
 
   &-qty-selector-input {
