@@ -15,7 +15,7 @@ import {
   ThemeContext,
 } from '@zonofi/shared';
 import _ from 'lodash';
-import { processText } from './mobile-preview';
+import { processProductText, processText } from './mobile-preview';
 export interface Template {
   campaignName: string;
   campaignDescription: string;
@@ -24,6 +24,7 @@ export interface Template {
   productList: {
     imgUrl: string;
     productDescription: string;
+    messages: { id: string; value: string }[];
   }[];
   messages: {
     id: string;
@@ -173,11 +174,15 @@ export const Templates: React.FC<TemplatesProps> = ({
                   alt=""
                 />
                 <div className="campaign-template-list-item-product-content">
-                  <GetString
-                    text={product?.productDescription}
-                    fontColor={'#454545'}
-                    fontStyle="semibold"
-                  />
+                  <div>
+                    {processProductText(
+                      {
+                        messages: product?.messages?.map((x) => x?.value),
+                        productDescription: product?.productDescription ?? '',
+                      },
+                      theme
+                    )}
+                  </div>
                 </div>
                 <div
                   className="campaign-mobile-preview-hr-line"
