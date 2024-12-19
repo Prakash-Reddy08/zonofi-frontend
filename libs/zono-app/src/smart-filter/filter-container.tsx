@@ -5,6 +5,7 @@ import {
   BooleanInputItemOptions,
   ListInputItemOptions,
   StringInputItemOptions,
+  TreeInputItemOptions,
 } from '@zonofi/seller-rtk-store';
 import { Divider } from 'react-native-paper';
 import { FilterSelectionSideView } from './filter-selection-side-view';
@@ -25,6 +26,7 @@ interface FilterContainerProps {
   sortFilters: SortFilter[];
   initialSortField?: SortField;
   onSearch?: (searchKey: string) => void;
+  treeInputItemOptions?: TreeInputItemOptions[];
 }
 export const FilterContainer: React.FC<FilterContainerProps> = ({
   handleCloseModalPress,
@@ -36,6 +38,7 @@ export const FilterContainer: React.FC<FilterContainerProps> = ({
   sortFilters,
   initialSortField,
   onSearch,
+  treeInputItemOptions,
 }) => {
   const pagerView = React.useRef<PagerView>();
   const [currentPageIndex, setCurrentPageIndex] = React.useState(0);
@@ -57,6 +60,7 @@ export const FilterContainer: React.FC<FilterContainerProps> = ({
       <View style={[globalStyles.flexRow, globalStyles.flex1]}>
         <FilterSelectionSideView
           listInputItemOptions={listInputItemOptions}
+          treeInputItemOptions={treeInputItemOptions}
           searchListInputItemOptions={searchListInputItemOptions}
           stringInputItemOptions={stringInputItemOptions}
           hideSort={hideSort}
@@ -69,6 +73,7 @@ export const FilterContainer: React.FC<FilterContainerProps> = ({
         <FilterView
           ref={pagerView}
           listInputItemOptions={listInputItemOptions}
+          treeInputItemOptions={treeInputItemOptions}
           searchListInputItemOptions={searchListInputItemOptions}
           stringInputItemOptions={stringInputItemOptions}
           sortFilters={sortFilters}

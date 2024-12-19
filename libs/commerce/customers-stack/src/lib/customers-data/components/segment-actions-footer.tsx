@@ -17,6 +17,7 @@ interface SegmentActionsFooterProps {
   selectedSegments: number;
   isLoading?: boolean;
   primaryBtnStyles?: React.CSSProperties;
+  bgColor?: string;
 }
 
 export const SegmentActionsFooter: React.FC<SegmentActionsFooterProps> = ({
@@ -32,9 +33,13 @@ export const SegmentActionsFooter: React.FC<SegmentActionsFooterProps> = ({
   iconSize = 20,
   selectedSegments,
   isLoading = false,
+  bgColor = '#102a43',
 }) => {
   return (
-    <div className="customer-selection-bar font-primary-regular">
+    <div
+      className="customer-selection-bar font-primary-regular"
+      style={{ backgroundColor: bgColor }}
+    >
       <div className="left">
         <span className="customer-info">{selectedCountText}</span>
         {selectedSegments !== 0 && (

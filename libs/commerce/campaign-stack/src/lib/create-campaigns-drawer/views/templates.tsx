@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import { useTemplates } from '../hooks/useTemplates';
 import { TemplateHeader } from '../sections/template-header';
 import {
@@ -8,8 +8,14 @@ import {
   CampaignActionType,
 } from '@zonofi/seller-rtk-store';
 import { GetString } from '@zonofi/zo-components';
-import { globalStyles, SHARED_SVGS, TableSkeleton } from '@zonofi/shared';
+import {
+  globalStyles,
+  SHARED_SVGS,
+  TableSkeleton,
+  ThemeContext,
+} from '@zonofi/shared';
 import _ from 'lodash';
+import { processProductText, processText } from './mobile-preview';
 export interface Template {
   campaignName: string;
   campaignDescription: string;
@@ -18,6 +24,7 @@ export interface Template {
   productList: {
     imgUrl: string;
     productDescription: string;
+    messages: { id: string; value: string }[];
   }[];
   messages: {
     id: string;
@@ -26,6 +33,7 @@ export interface Template {
   }[];
   template: WhatsappTemplateData;
   templateDescription: string;
+  campaignTitle: string;
 }
 
 interface TemplatesProps {
@@ -37,6 +45,7 @@ export const Templates: React.FC<TemplatesProps> = ({
   setSelectedTemplate_,
   setActionType,
 }) => {
+  const { theme } = useContext(ThemeContext);
   const {
     templateData,
     selectedTemplate,
@@ -55,7 +64,7 @@ export const Templates: React.FC<TemplatesProps> = ({
         }}
       >
         <GetString
-          text="Campaign Template"
+          text={template?.campaignTitle}
           fontStyle="bold"
           fontSize="12px"
           style={{
@@ -63,38 +72,59 @@ export const Templates: React.FC<TemplatesProps> = ({
           }}
         />
         <div className="campaign-template-list-item-card">
-          <div
-            className="campaign-template-list-item-header"
-            style={{ backgroundImage: `url(${template?.imageUri})` }}
-          />
-          <div className="campaign-template-list-item-content">
-            <GetString
-              text={`🏠 ${workspace.spaceName}`}
-              fontStyle="semibold"
-              fontSize="12px"
-            />
-            <GetString
-              text={template.campaignName}
-              fontStyle="semibold"
-              fontSize="12px"
-              style={{ ...globalStyles.mT8 }}
-            />
-            <span>
-              <GetString
-                text="Amazing offer on"
-                style={{ ...globalStyles.mT12 }}
-              />
-              <GetString
-                text={template.campaignDescription}
-                fontColor={'#1F1F1F'}
-                style={{ ...globalStyles.mT12 }}
-              />
-            </span>
-            <GetString
-              text="📦 Limited stock, so hurry!"
-              fontStyle="semibold"
-              style={{ ...globalStyles.mT12 }}
-            />
+          <div className="campaign-template-list-item-normal">
+            <div>
+              <div className="campaign-template-list-item-normal-content">
+                <div
+                  className="campaign-template-list-item-header"
+                  style={{ backgroundImage: `url(${template?.imageUri})` }}
+                />
+                <div className="campaign-template-list-item-content">
+                  <GetString
+                    text={`🏠 ${workspace.spaceName}`}
+                    fontStyle="semibold"
+                    fontSize="12px"
+                  />
+                  <div>
+                    {processText(
+                      {
+                        messages: template?.messages,
+                        templateDescription:
+                          template?.templateDescription ?? '',
+                      },
+                      theme
+                    )}
+                  </div>
+                </div>
+                <div
+                  className="campaign-mobile-preview-hr-line"
+                  style={globalStyles.mT12}
+                />
+                <div
+                  className="campaign-mobile-preview-bottom-button"
+                  style={{
+                    ...theme.fontConfig.semiBold,
+                    ...globalStyles.font14,
+                    height: 42,
+                  }}
+                >
+                  <img src={SHARED_SVGS.ArrowLeftIcon} />
+                  <span style={{ ...globalStyles.mL3 }}>Know More</span>
+                </div>
+                <div className="campaign-mobile-preview-hr-line" />
+                <div
+                  className="campaign-mobile-preview-bottom-button"
+                  style={{
+                    ...theme.fontConfig.semiBold,
+                    ...globalStyles.font14,
+                    height: 42,
+                  }}
+                >
+                  <img src={SHARED_SVGS.ArrowLeftIcon} />
+                  <span style={{ ...globalStyles.mL3 }}>May Be Later</span>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -107,7 +137,7 @@ export const Templates: React.FC<TemplatesProps> = ({
         }}
       >
         <GetString
-          text="Carousel Template"
+          text={template?.campaignTitle}
           fontStyle="bold"
           fontSize="12px"
           style={{
@@ -116,7 +146,20 @@ export const Templates: React.FC<TemplatesProps> = ({
         />
         <div className="campaign-template-list-item-carousel">
           <div className="campaign-template-list-item-header">
-            <GetString text={template.campaignName} fontColor={'#1F1F1F'} />
+            <GetString
+              text={`🏠 ${workspace.spaceName}`}
+              fontStyle="semibold"
+              fontSize="12px"
+            />
+            <div>
+              {processText(
+                {
+                  messages: template?.messages,
+                  templateDescription: template?.templateDescription ?? '',
+                },
+                theme
+              )}
+            </div>
           </div>
           <div className="campaign-template-list-item-product-list">
             {template.productList?.map((product) => (
@@ -131,38 +174,80 @@ export const Templates: React.FC<TemplatesProps> = ({
                   alt=""
                 />
                 <div className="campaign-template-list-item-product-content">
-                  <GetString
-                    text={product?.productDescription}
-                    fontColor={'#454545'}
-                    fontStyle="semibold"
-                  />
+                  <div>
+                    {processProductText(
+                      {
+                        messages: product?.messages?.map((x) => x?.value),
+                        productDescription: product?.productDescription ?? '',
+                      },
+                      theme
+                    )}
+                  </div>
+                </div>
+                <div
+                  className="campaign-mobile-preview-hr-line"
+                  style={globalStyles.mT12}
+                />
+                <div
+                  className="campaign-mobile-preview-bottom-button"
+                  style={{
+                    ...theme.fontConfig.semiBold,
+                    ...globalStyles.font14,
+                    height: 30,
+                  }}
+                >
+                  <img src={SHARED_SVGS.ArrowLeftIcon} />
+                  <span style={{ ...globalStyles.mL3 }}>Order Now</span>
+                </div>
+                <div className="campaign-mobile-preview-hr-line" />
+                <div
+                  className="campaign-mobile-preview-bottom-button"
+                  style={{
+                    ...theme.fontConfig.semiBold,
+                    ...globalStyles.font14,
+                    height: 30,
+                  }}
+                >
+                  <img src={SHARED_SVGS.View} />
+                  <span style={{ ...globalStyles.mL3 }}>View Catalogue</span>
                 </div>
               </div>
             ))}
           </div>
-          <GetString
-            text="📦 Limited stock, so hurry!"
-            fontStyle="semibold"
-            style={{ ...globalStyles.mT12 }}
-          />
         </div>
       </div>
     );
   };
+  const columnLength = templateData?.length / 3;
   return (
     <div className="campaign-template">
       <TemplateHeader
         setSelectedTemplate={setSelectedTemplate}
         selectedTemplate={selectedTemplate}
         templates={templates}
+        isTemplatesLoading={isTemplatesLoading}
       />
       {isTemplatesLoading ? (
         <div style={{ flex: 1, display: 'flex', backgroundColor: '#fff' }}>
           <TableSkeleton columnCount={3} />
         </div>
       ) : (
-        <div className="campaign-template-list">
-          {templateData?.map((template) => renderTemplate(template))}
+        <div className="campaign-template-list-container">
+          <div className="campaign-template-list">
+            {templateData
+              ?.slice(0, columnLength)
+              ?.map((template) => renderTemplate(template))}
+          </div>
+          <div className="campaign-template-list">
+            {templateData
+              ?.slice(columnLength, columnLength + columnLength)
+              ?.map((template) => renderTemplate(template))}
+          </div>
+          <div className="campaign-template-list">
+            {templateData
+              ?.slice(columnLength + columnLength, templateData?.length)
+              ?.map((template) => renderTemplate(template))}
+          </div>
         </div>
       )}
     </div>

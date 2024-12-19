@@ -6,15 +6,17 @@ interface TemplateHeaderProps {
   setSelectedTemplate: React.Dispatch<React.SetStateAction<SelectedTemplate>>;
   selectedTemplate: SelectedTemplate;
   templates: SelectedTemplate[];
+  isTemplatesLoading: boolean
 }
 
 export const TemplateHeader: React.FC<TemplateHeaderProps> = ({
   templates,
   setSelectedTemplate,
   selectedTemplate,
+  isTemplatesLoading
 }) => {
   return (
-    <div className="campaign-template-header">
+    <div className="campaign-template-header" style={{background: isTemplatesLoading ? '#fff' : 'transparent'}}>
       <GetString text="Template Library" fontStyle="bold" fontSize="14px" />
       <div className="campaign-template-header-right">
         {templates?.map((template) => (

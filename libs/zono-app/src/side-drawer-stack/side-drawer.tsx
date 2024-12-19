@@ -173,6 +173,7 @@ export const MainSideDrawer: React.FC<DrawerContentComponentProps> = (
                     maxWidth: ACTUAL_WIDTH * 0.6,
                   },
                 ]}
+                selectable
               >
                 {titleTruncate(getFormattedName(user?.firstName), 20)}
               </Text>
@@ -216,6 +217,7 @@ export const MainSideDrawer: React.FC<DrawerContentComponentProps> = (
                 color: '#626F86',
               },
             ]}
+            selectable
           >
             {`${user?.email || ''} ${
               user?.mobile ? `· +91 ${user?.mobile?.slice(3)}` : ''
@@ -229,6 +231,7 @@ export const MainSideDrawer: React.FC<DrawerContentComponentProps> = (
                 color: '#626F86',
               },
             ]}
+            selectable
           >
             {subHeaderText}
           </Text>
