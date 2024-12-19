@@ -54,7 +54,7 @@ export const CampaignCustomerView: React.FC<CampaignCustomerViewInterface> = ({
 
   useEffect(() => {
     resetPageNo();
-  }, [selectedStatsIds, searchKey?.length === 0]);
+  }, [selectedStatsIds, searchKey]);
 
   useEffect(() => {
     if (campaignId && selectedHeaderOptionId === 1) {
