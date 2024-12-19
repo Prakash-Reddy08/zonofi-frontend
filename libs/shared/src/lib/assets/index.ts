@@ -32,6 +32,8 @@ import { ReactComponent as sidebarHomeActiveIcon } from './svgs/sidebar-home-act
 import Sms from './svgs/sms.svg';
 import TickIcon from './svgs/tick-icon.svg';
 import CrossIcon from './svgs/cross-icon.svg';
+import CloseCrossIcon from './svgs/closeCrossIcon.svg';
+import CheckIconBlack from './svgs/checkIcon.svg';
 import KebabMenuIcon from './svgs/kabab-menu-icon.svg';
 import CheckBoxGreenSVG from './svgs/checkboxGreen.svg';
 import CheckBoxBlueSVG from './svgs/checkboxBlue.svg';
@@ -404,6 +406,8 @@ export const SHARED_SVGS = {
   TickIcon,
   KebabMenuIcon,
   CrossIcon,
+  CloseCrossIcon,
+  CheckIconBlack,
   CheckBoxGreenSVG,
   CheckBoxDefault,
   CheckBoxBlueSVG,
@@ -592,5 +596,5 @@ export const SHARED_SVGS = {
   DefaultPicture,
   TimeIcon,
   ArrowLeftIcon,
-  View
+  View,
 };

@@ -13,6 +13,7 @@ import {
   ChannelListRequest,
   getWorkspaceId,
   useGetLoggedInUserType,
+  useCreateFolderMutation,
 } from '@zonofi/seller-rtk-store';
 import { Theme, ThemeContext, colors, globalStyles } from '@zonofi/shared';
 import * as React from 'react';
@@ -64,7 +65,15 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
     React.useState(false);
   const [collapseChannel, setCollapseChannel] = React.useState(false);
   const [getChannels, channelListResponse] = useLazyGetChannelsQuery();
+  const [createFolderForId, setCreateFolderForId] = React.useState<
+    string | undefined
+  >(undefined);
+  const [selectedPopupAction, setSelectedPopupAction] = React.useState<
+    'create-folder' | 'create-channel' | undefined
+  >(undefined);
+  const [createFolderAPI, createFolderAPIResponse] = useCreateFolderMutation();
 
+  const [folderName, setFolderName] = React.useState('');
   const [selectedFolderData, setSelectedFolderData] =
     React.useState<SelectedFolderType>({
       id: '',
@@ -109,7 +118,27 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
   }, [selectedPrincipal]);
 
   const items = Array.from({ length: 30 }, (_, index) => `Item ${index + 1}`);
+  const onCreateFolder = (folderName: string) => {
+    createFolderAPI({
+      workspaceId: workspaceId,
+      inviteId,
+      body: {
+        name: folderName,
+        parentId: createFolderForId,
+        sellerWorkspaceId:
+          selectedPrincipal?.workspaceId === ''
+            ? workspaceId
+            : selectedPrincipal?.workspaceId,
+      },
+    });
+  };
 
+  React.useEffect(() => {
+    if (createFolderAPIResponse.isSuccess) {
+      setCreateFolderForId(undefined);
+      setFolderName('');
+    }
+  }, [createFolderAPIResponse]);
   const channelItemProps: ChannelItemProps = {
     ...props,
     selectedFolderData,
@@ -125,6 +154,12 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
     setSelectedMoveFolderId,
     setMoveFolderModalOpen,
     setMoveChannelModalOpen,
+    createFolderForId,
+    setCreateFolderForId,
+    onCreateFolder,
+    isCreatingFolder: createFolderAPIResponse.isLoading,
+    selectedPopupAction,
+    setSelectedPopupAction,
     listItem: {
       isFolder: false,
       id: '',

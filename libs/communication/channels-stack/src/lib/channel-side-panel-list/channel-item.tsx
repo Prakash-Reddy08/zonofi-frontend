@@ -34,6 +34,7 @@ import PopupItem from './popup-item';
 import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
 import { ChannelListItem } from '@zonofi/comms-helpers';
 import { useGetChannelDetails } from '@zonofi/chats-common';
+import { CreateFolder } from '../channel-route/views/components/create-folder';
 
 interface StringBooleanObject {
   [key: string]: boolean;
@@ -69,6 +70,16 @@ export interface ChannelItemProps {
   setMoveChannelModalOpen: (val: boolean) => void;
   isWhatsapp?: boolean;
   onWhatsappSync?: () => void;
+  createFolderForId: string | undefined;
+  setCreateFolderForId: React.Dispatch<
+    React.SetStateAction<string | undefined>
+  >;
+  onCreateFolder: (folderName: string) => void;
+  selectedPopupAction: 'create-folder' | 'create-channel' | undefined;
+  setSelectedPopupAction: React.Dispatch<
+    React.SetStateAction<'create-folder' | 'create-channel' | undefined>
+  >;
+  isCreatingFolder: boolean;
 }
 
 export const ChannelItem: React.FC<ChannelItemProps> = (props) => {
@@ -94,7 +105,14 @@ export const ChannelItem: React.FC<ChannelItemProps> = (props) => {
     setMoveChannelModalOpen,
     isWhatsapp = false,
     onWhatsappSync,
+    createFolderForId,
+    setCreateFolderForId,
+    selectedPopupAction,
+    setSelectedPopupAction,
+    onCreateFolder,
+    isCreatingFolder,
   } = props;
+
   console.log(listItem, isWhatsapp, 'CHANNELITEM');
   const { theme } = React.useContext(ThemeContext);
 
@@ -471,11 +489,12 @@ export const ChannelItem: React.FC<ChannelItemProps> = (props) => {
       },
     },
     {
-      name: 'Create Sub-folder',
+      name: 'Create New Folder',
       icon: <COMMS_SVGS.SubFolder />,
       onClick: () => {
         setRightClickPopoverOpen(false);
-        setCreateSubFolderModalOpen(true);
+        setCreateFolderForId(listItem.id);
+        setSelectedPopupAction('create-folder');
       },
     },
     {
@@ -803,26 +822,32 @@ export const ChannelItem: React.FC<ChannelItemProps> = (props) => {
           </ListItemIcon>
         )}
       </ListItemButton>
-      {childExists && (
-        <Collapse
-          in={isFolderOpen}
-          timeout="auto"
-          unmountOnExit
-          sx={{ marginLeft: '16px' }}
-        >
-          {childExists &&
-            listItem?.child?.map((lci) => {
-              return (
-                <ChannelItem
-                  {...props}
-                  listItem={lci}
-                  key={lci.id}
-                  isWhatsapp={lci?.id?.toLowerCase()?.includes('whatsapp')}
-                />
-              );
-            })}
-        </Collapse>
-      )}
+      <Collapse
+        in={isFolderOpen}
+        timeout="auto"
+        unmountOnExit
+        sx={{ marginLeft: '16px' }}
+      >
+        {listItem.id === createFolderForId &&
+          selectedPopupAction === 'create-folder' && (
+            <CreateFolder
+              onAddFolder={onCreateFolder}
+              onCancel={() => setCreateFolderForId(undefined)}
+              isLoading={isCreatingFolder}
+            />
+          )}
+        {childExists &&
+          listItem?.child?.map((lci) => {
+            return (
+              <ChannelItem
+                {...props}
+                listItem={lci}
+                key={lci.id}
+                isWhatsapp={lci?.id?.toLowerCase()?.includes('whatsapp')}
+              />
+            );
+          })}
+      </Collapse>
       {!isWhatsapp &&
         isParentFolder &&
         listItem.isFolder &&
