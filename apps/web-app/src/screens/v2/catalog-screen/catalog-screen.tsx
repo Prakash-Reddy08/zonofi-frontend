@@ -63,6 +63,7 @@ export const CatalogScreen: React.FC = () => {
         isCatalogue={isCatalogue}
         isPriceList={isPriceList}
         getCampaignDetailsResponse={getCampaignDetailsResponse}
+        onSuccess={onSuccess}
       />
       <Categories
         categories={categories}
