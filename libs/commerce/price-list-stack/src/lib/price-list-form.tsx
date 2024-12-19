@@ -1,6 +1,12 @@
 import React, { useContext, useEffect, useState } from 'react';
 import './list.scss';
-import { InputText, SHARED_SVGS, Strings, ThemeContext, colors } from '@zonofi/shared';
+import {
+  InputText,
+  SHARED_SVGS,
+  Strings,
+  ThemeContext,
+  colors,
+} from '@zonofi/shared';
 import { MultiInputDropDwon } from './multi-input-drop-down';
 import DatePickers from './date-picker';
 import dayjs from 'dayjs';
@@ -233,7 +239,7 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
             }}
             onBlur={(e) => onChange('code', e)}
             helperText={
-              validateCode.err ? validateCode.msg : 'Provide Unique Code'
+              validateCode.err ? validateCode.msg : 'Code must be unique'
             }
             textFeildStyleProps={{ width: '350px' }}
             helperTextProps={{
@@ -280,6 +286,12 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
           placeholder={
             priceListData?.pincodeValue?.length === 0 ? 'Search Pincode' : ''
           }
+          disabled={
+            priceListData?.customerValue?.length > 0 ||
+            priceListData?.cfaValue?.length > 0
+              ? true
+              : false
+          }
           value={priceListData?.pincodeValue}
           onSelectValue={(val) => {
             onChange('pincodeValue', val);
@@ -295,12 +307,19 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
             />
           }
         />
+        <span className="price-list-or-text">OR</span>
         <MultiInputDropDwon
           title="CFAs Selection"
           placeholder={
             priceListData?.cfaValue?.length === 0 ? 'Search CFA' : ''
           }
           value={priceListData?.cfaValue}
+          disabled={
+            priceListData?.customerValue?.length > 0 ||
+            priceListData?.pincodeValue?.length > 0
+              ? true
+              : false
+          }
           onSelectValue={(val) => {
             console.log('val: ', val);
             onChange('cfaValue', val);
@@ -312,12 +331,19 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
           }}
           options={cfaOptions}
         />
+        <span className="price-list-or-text">OR</span>
         <MultiInputDropDwon
           title="Customers Selection"
           placeholder={
             priceListData?.customerValue?.length === 0 ? 'Search Customers' : ''
           }
           options={customerOptions}
+          disabled={
+            priceListData?.pincodeValue?.length > 0 ||
+            priceListData?.cfaValue?.length > 0
+              ? true
+              : false
+          }
           value={priceListData?.customerValue}
           onSelectValue={(val) => {
             onChange('customerValue', val);
