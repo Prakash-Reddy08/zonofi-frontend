@@ -215,7 +215,6 @@ export const Customers: React.FC = () => {
   }, [selectedId, erpSystemCode, sellerWorkspaceId]);
 
   const listCustomerCall = () => {
-    setLoading(true);
     listErpHistoryAPI({
       workspaceId,
       params: {
@@ -238,7 +237,6 @@ export const Customers: React.FC = () => {
         setDropdownOptions([]);
       })
       .finally(() => {
-        setLoading(false);
       });
   };
 
@@ -331,7 +329,7 @@ export const Customers: React.FC = () => {
       <div className="customer_list_sec">
         <div className="heading">
           <div className="left">
-            <p>{customerRecords.length} customers found</p>
+            <p>{customerRecords.length} Customers Found</p>
           </div>
           <div className="right">
             <select

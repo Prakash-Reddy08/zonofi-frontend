@@ -19,8 +19,10 @@ import {
   dispatch,
   updateSearchKey,
   updateSearchActive,
+  WhatsappTemplateData,
 } from '@zonofi/seller-rtk-store';
 import { ImageUploadModalContent } from './views';
+import { Templates } from './views/templates';
 
 interface CreateCampaignDrawerProps {
   open: boolean;
@@ -28,7 +30,8 @@ interface CreateCampaignDrawerProps {
   actionType: CampaignActionType;
   setRecentAddedCustomerIds?: (ids: string[]) => void;
   setRecentAddedProductIds?: (ids: string[]) => void;
-  setIsDetailsUpdated?: React.Dispatch<React.SetStateAction<boolean>>
+  setIsDetailsUpdated?: React.Dispatch<React.SetStateAction<boolean>>;
+  setActionType?: React.Dispatch<React.SetStateAction<CampaignActionType>>;
 }
 export interface CampaignDataProps {
   campaignName: string;
@@ -45,6 +48,20 @@ export interface CampaignDataProps {
   uploadFile?: File | undefined;
   publishNow: boolean;
   status?: PublishStatus;
+  messages?: { id: string; value: string; msgId: string }[];
+  template?: WhatsappTemplateData;
+  whatsAddEnabled?: boolean;
+  AddId?: string;
+  postId?: string;
+  templateDescription?: string;
+  startDate?: any;
+  endDate?: any;
+  startTime?: any;
+  endTime?: any;
+  productList?: {
+    imgUrl: string;
+    productDescription: string;
+  }[];
 }
 
 export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
@@ -53,7 +70,8 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
   actionType,
   setRecentAddedCustomerIds,
   setRecentAddedProductIds,
-  setIsDetailsUpdated
+  setIsDetailsUpdated,
+  setActionType,
 }) => {
   const {
     currentStep,
@@ -84,14 +102,17 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
     fileSize,
     cancelUpload,
     base64Uri,
+    setSelectedTemplate,
   } = useCreateCampaign({
     onClose,
     actionType,
     open,
     setRecentAddedCustomerIds,
     setRecentAddedProductIds,
-    setIsDetailsUpdated
+    setIsDetailsUpdated,
   });
+
+  console.log('actionType', actionType);
 
   return (
     <>
@@ -107,6 +128,7 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
               dispatch(updateSearchKey(''));
               dispatch(updateSearchActive(false));
               setWarningModal(true);
+              setActionType && setActionType(CampaignActionType?.TEMPLATE_VIEW);
             }}
             currentStep={currentStep}
             steps={steps}
@@ -116,41 +138,53 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
               dispatch(updateSearchActive(false));
               setCurrentStep(steps[steps.indexOf(currentStep) - 1]);
             }}
+            setActionType={setActionType}
             status={campaignData.status}
           />
-          <Campaign
-            currentStep={currentStep ?? ''}
-            campaignData={campaignData}
-            onChange={onChange}
-            fileUploaded={fileUploaded}
-            fileData={fileData}
-            setFileData={setFileData}
-            openUploadModal={openUploadModal}
-            openFileSelector={openFileSelector}
-            uploadedFileDetails={uploadedFileDetails}
-            cancelUpload={cancelUpload}
-            fileSize={fileSize}
-            error={error}
-          />
-          <CampaignFooter
-            campaignData={campaignData}
-            actionType={actionType}
-            currentStep={currentStep}
-            error={error}
-            fileData={fileData}
-            onClick={() => {
-              dispatch(updateSearchKey(''));
-              dispatch(updateSearchActive(false));
-              setCurrentStep(steps[steps.indexOf(currentStep) + 1]);
-            }}
-            onClickPublish={async (publishedNow: boolean) => {
-              await onClickPublish(publishedNow);
-              onCloseActionDrawer();
-              dispatch(updateSearchActive(false));
-              dispatch(updateSearchKey(''));
-            }}
-            onChange={onChange}
-          />
+          {actionType === CampaignActionType.TEMPLATE_VIEW ? (
+            <Templates
+              setSelectedTemplate_={setSelectedTemplate}
+              setActionType={setActionType}
+            />
+          ) : (
+            <>
+              <Campaign
+                currentStep={currentStep ?? ''}
+                campaignData={campaignData}
+                onChange={onChange}
+                fileUploaded={fileUploaded}
+                fileData={fileData}
+                setFileData={setFileData}
+                openUploadModal={openUploadModal}
+                openFileSelector={openFileSelector}
+                uploadedFileDetails={uploadedFileDetails}
+                cancelUpload={cancelUpload}
+                fileSize={fileSize}
+                error={error}
+              />
+              <CampaignFooter
+                campaignData={campaignData}
+                actionType={actionType}
+                currentStep={currentStep}
+                error={error}
+                fileData={fileData}
+                onClick={() => {
+                  dispatch(updateSearchKey(''));
+                  dispatch(updateSearchActive(false));
+                  setCurrentStep(steps[steps.indexOf(currentStep) + 1]);
+                }}
+                onClickPublish={async (publishedNow: boolean) => {
+                  await onClickPublish(publishedNow);
+                  onCloseActionDrawer();
+                  setActionType &&
+                    setActionType(CampaignActionType?.TEMPLATE_VIEW);
+                  dispatch(updateSearchActive(false));
+                  dispatch(updateSearchKey(''));
+                }}
+                onChange={onChange}
+              />
+            </>
+          )}
         </div>
       </DrawerWrapperNew>
       <Modal
@@ -207,6 +241,7 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
           onPress: () => {
             setWarningModal(false);
             onCloseActionDrawer();
+            setActionType && setActionType(CampaignActionType?.TEMPLATE_VIEW);
           },
         }}
         cancelButton={{

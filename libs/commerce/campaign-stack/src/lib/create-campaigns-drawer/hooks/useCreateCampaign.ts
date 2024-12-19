@@ -20,8 +20,10 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import _ from 'lodash';
 import { Strings, getDocumentAsync, getFileSize } from '@zonofi/shared';
 import { checkIsValidFile } from '@zonofi/common';
+import { Template } from '../views/templates';
+import moment from 'moment';
 
-const steps = ['Details', 'Products', 'Customers'];
+const steps = ['Details', 'Products', 'Customers', 'Preview'];
 interface CreareCampaignProps {
   actionType: CampaignActionType;
   onClose: () => void;
@@ -51,6 +53,15 @@ const campaignInitialState: CampaignDataProps = {
   uploadFile: undefined,
   fileError: false,
   publishNow: false,
+  whatsAddEnabled: false,
+  messages: [],
+  AddId: '',
+  postId: '',
+  startDate: '',
+  endDate: '',
+  startTime: '',
+  endTime: '',
+  productList: [],
 };
 
 export const useCreateCampaign = (props: CreareCampaignProps) => {
@@ -87,6 +98,7 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
   const [fetchCampaignProduct, campaignProductsResponse] =
     useGetCampaignProductsMutation();
   const navigate = useNavigate();
+  const [selectedTemplate, setSelectedTemplate] = useState<Template>();
 
   const getCustomerList = () => {
     fetchCampaignCustomer({
@@ -215,6 +227,21 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
   }, [getCampaignDetailsResponse]);
 
   useEffect(() => {
+    if (selectedTemplate) {
+      setCampaignData({
+        ...campaignData,
+        campaignName: selectedTemplate?.campaignName ?? '',
+        campaignDescription: selectedTemplate?.campaignDescription ?? '',
+        productView: selectedTemplate?.productView ?? '',
+        template: selectedTemplate?.template,
+        messages:  selectedTemplate?.messages,
+        productList: selectedTemplate?.productList,
+        templateDescription: selectedTemplate?.templateDescription,
+      });
+    }
+  }, [selectedTemplate]);
+
+  useEffect(() => {
     if (
       campaignCustomersResponse?.data?.data?.customers &&
       campaignCustomersResponse?.isSuccess
@@ -240,6 +267,23 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
     return new File([blob], filename, { type: 'image/png' });
   };
 
+  const urlToBase64 = async (fileUrl: string) => {
+    try {
+      const response = await fetch(fileUrl);
+      const blob = await response.blob();
+
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onloadend = () => resolve(reader.result);
+        reader.onerror = (error: any) =>
+          reject(`Error converting to Base64: ${error}`);
+        reader.readAsDataURL(blob);
+      });
+    } catch (error) {
+      console.error('Error fetching file:', error);
+    }
+  };
+
   const onClickPublish = async (publishedNow: boolean) => {
     const formData = new FormData();
 
@@ -247,9 +291,25 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
       actionType === CampaignActionType.CAMPAIGN_EDIT ||
       actionType === CampaignActionType.CREATE_CAMPAIGN
     ) {
-      formData.append('name', campaignData?.campaignName);
-      formData.append('description', campaignData?.campaignDescription);
+      const messages = campaignData?.messages?.map((x) => x?.value) ?? [];
+
+      formData.append('name', messages?.[0]);
+      formData.append('description', messages?.[1]);
       formData.append('type', campaignData?.campaignType);
+      formData.append(
+        'startDate',
+        `${campaignData?.startDate?.format(
+          'YYYY-MM-DD'
+        )} ${campaignData?.startTime?.format('HH:mm:ss')}` || ''
+      );
+      formData.append(
+        'endDate',
+        `${campaignData?.endDate?.format(
+          'YYYY-MM-DD'
+        )} ${campaignData?.endTime?.format('HH:mm:ss')}` || ''
+      );
+      //@ts-ignore
+      formData.append('template', JSON.stringify(campaignData?.template));
       formData.append('imagePreview', campaignData?.productView);
     }
 
@@ -282,12 +342,27 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
       formData.append('id', params?.get('id') || '');
     }
 
-    if (fileData?.uri && !_.isEmpty(fileData?.uri)) {
-      const file = base64ToFile(
-        fileData?.uri ?? '',
-        uploadedFileDetails?.name?.slice(0, 25) ?? 'image.png'
-      );
-      formData.append('files', file);
+    if (!_.isEmpty(fileData?.uri) || !_.isEmpty(campaignData?.imageUri)) {
+      if (fileData?.uri && !_.isEmpty(fileData?.uri)) {
+        const file = base64ToFile(
+          fileData?.uri,
+          uploadedFileDetails?.name?.slice(0, 25) ?? 'image.png'
+        );
+        formData.append('files', file);
+      } else {
+        await urlToBase64(campaignData?.imageUri ?? '').then((base64Uri) => {
+          const file = base64ToFile(
+            base64Uri as string,
+            uploadedFileDetails?.name?.slice(0, 25) ?? 'image.png'
+          );
+          formData.append('files', file);
+        });
+      }
+    }
+
+    if (campaignData?.whatsAddEnabled) {
+      formData.append('adId', campaignData?.AddId || '');
+      formData.append('postId', campaignData?.postId || '');
     }
 
     await createCampaign({
@@ -414,5 +489,7 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
     openFileSelector,
     cancelUpload,
     base64Uri,
+    setSelectedTemplate,
+    selectedTemplate,
   };
 };

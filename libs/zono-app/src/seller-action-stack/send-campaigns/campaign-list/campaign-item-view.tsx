@@ -2,45 +2,107 @@ import React from 'react';
 import { View, Image, TouchableOpacity } from 'react-native';
 import moment from 'moment';
 import { isEmpty } from 'lodash';
-import { SVGS } from '../../assets';
+import { SVGS } from '../../../assets';
 import Icon from 'react-native-easy-icon';
-import { Divider, Text } from '../../common';
-import { colors, globalStyles } from '../../styles';
-import { ACTUAL_WIDTH, Strings } from '../../constants';
+import { Text } from '../../../common';
+import { getMetricValue } from '../../../helpers';
+import { colors, globalStyles } from '../../../styles';
+import { ACTUAL_WIDTH, Strings } from '../../../constants';
 import { CampaignItem } from '@zonofi/seller-rtk-store';
-import { getMetricValue } from '../../helpers';
+import { MetricTimeCard } from './metric-time-card';
+import { MetricRowCard } from './metric-row-card';
 
 interface CampaignItemProps {
   item: CampaignItem;
   index: number;
   onCampaignItemPress: (item: CampaignItem) => void;
-  showMetrics?: boolean;
-  showCustomers?: boolean;
+  showRowMetrics?: boolean;
+  showTargetCount?: boolean;
+  needHorizontalSpace?: boolean;
+  showFullMetrics?: boolean;
 }
 
 export const CampaignItemView: React.FC<CampaignItemProps> = ({
   item,
   onCampaignItemPress = () => {},
-  showMetrics = false,
-  showCustomers = true,
+  showRowMetrics = false,
+  showTargetCount = true,
+  needHorizontalSpace = true,
+  showFullMetrics = false,
 }) => {
-  const metricsData = showMetrics
+  const metricsData = showRowMetrics
     ? [
-        { title: Strings.SENT, value: getMetricValue(item?.metric?.sent) },
         {
+          id: 0,
+          title: Strings.SENT,
+          value: getMetricValue(item?.metric?.sent),
+        },
+        {
+          id: 1,
           title: Strings.IMPRESSION,
           value: getMetricValue(item?.metric?.impressions),
         },
         {
+          id: 2,
           title: Strings.ENGAGED,
           value: getMetricValue(item?.metric?.engaged),
         },
         {
+          id: 3,
           title: Strings.ORDERED,
           value: getMetricValue(item?.metric?.ordered),
         },
       ]
-    : [];
+    : [
+        {
+          id: 0,
+          title: Strings.SENT,
+          value: 'None',
+          icon: (
+            <SVGS.BlueTick
+              //@ts-ignore
+              width={16}
+              height={16}
+            />
+          ),
+        },
+        {
+          id: 1,
+          title: Strings.IMPRESSION,
+          value: 'None',
+          icon: (
+            <SVGS.ImpressionBlue
+              //@ts-ignore
+              width={16}
+              height={16}
+            />
+          ),
+        },
+        {
+          id: 2,
+          title: Strings.ENGAGED,
+          value: 'None',
+          icon: (
+            <SVGS.EngagedPurple
+              //@ts-ignore
+              width={16}
+              height={16}
+            />
+          ),
+        },
+        {
+          id: 3,
+          title: Strings.ORDERED,
+          value: 'None',
+          icon: (
+            <SVGS.OrderedGreen
+              //@ts-ignore
+              width={16}
+              height={16}
+            />
+          ),
+        },
+      ];
 
   return (
     <TouchableOpacity
@@ -48,7 +110,7 @@ export const CampaignItemView: React.FC<CampaignItemProps> = ({
       onPress={() => onCampaignItemPress(item)}
       style={[
         globalStyles.flex1,
-        globalStyles.mH16,
+        needHorizontalSpace && globalStyles.mH16,
         globalStyles.mB8,
         globalStyles.pH12,
         globalStyles.pV16,
@@ -91,25 +153,29 @@ export const CampaignItemView: React.FC<CampaignItemProps> = ({
                 {item?.name ?? '-'}
               </Text>
 
-              <Text
-                style={[
-                  globalStyles.ttHovesMedium12,
-                  { color: colors['lightTheme'].textSecondary },
-                ]}
-                numberOfLines={2}
-              >
-                {`${moment(item?.createdDate).format('MMMM DD, YYYY')} ${
-                  Strings.DOT_SEPERATOR_M
-                } ${
-                  showCustomers
-                    ? `${Strings.CUSTOMERS}: ${getMetricValue(
-                        item?.customersCount
-                      )}`
-                    : `${Strings.TARGETS}: ${getMetricValue(
-                        item?.metric?.target
-                      )}`
-                }`}
-              </Text>
+              <View style={[globalStyles.flexRowAlCenter]}>
+                <Text
+                  style={[
+                    globalStyles.ttHovesMedium12,
+                    { color: colors['lightTheme'].textSecondary },
+                  ]}
+                >
+                  {moment(item?.createdDate).format('MMMM DD, YYYY')}
+                </Text>
+                {showTargetCount && (
+                  <Text
+                    style={[
+                      globalStyles.ttHovesMedium12,
+                      { color: colors['lightTheme'].textSecondary },
+                    ]}
+                    numberOfLines={2}
+                  >
+                    {` ${Strings.DOT_SEPERATOR_M} ${`${
+                      Strings.TARGETS
+                    }: ${getMetricValue(item?.customersCount)}`}`}
+                  </Text>
+                )}
+              </View>
             </View>
 
             <View
@@ -149,47 +215,8 @@ export const CampaignItemView: React.FC<CampaignItemProps> = ({
           style={[globalStyles.mR4]}
         />
       </View>
-      {showMetrics && (
-        <View>
-          <Divider
-            style={[
-              globalStyles.mV12,
-              {
-                backgroundColor: colors['lightTheme'].cloudedPearl,
-                height: 1.5,
-              },
-            ]}
-          />
-          <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
-            {metricsData &&
-              metricsData?.map((metric, index) => {
-                return (
-                  <>
-                    <View key={index} style={[globalStyles.flexRow]}>
-                      <Text
-                        style={[
-                          globalStyles.ttHovesRegular12,
-                          { color: colors['lightTheme'].dimGray },
-                        ]}
-                      >{`${metric.title}: `}</Text>
-                      <Text
-                        style={[
-                          globalStyles.ttHovesMedium12,
-                          { color: colors['lightTheme'].dimGray },
-                        ]}
-                      >
-                        {metric.value}
-                      </Text>
-                    </View>
-                    {index < metricsData.length - 1 && (
-                      <Text>{Strings.DOT_SEPERATOR_M}</Text>
-                    )}
-                  </>
-                );
-              })}
-          </View>
-        </View>
-      )}
+      {showRowMetrics && <MetricRowCard metricsData={metricsData} />}
+      {showFullMetrics && <MetricTimeCard metricsData={metricsData} />}
     </TouchableOpacity>
   );
 };
