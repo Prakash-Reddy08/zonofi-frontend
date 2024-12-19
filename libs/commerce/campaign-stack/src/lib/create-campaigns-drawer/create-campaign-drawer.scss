@@ -217,7 +217,6 @@
       display: flex;
       flex-direction: column;
       height: 85vh;
-      
       flex: 1 1 calc(30.5% - 20px);
       width: 30.5%;
       max-width: 32.5%;
@@ -275,7 +274,7 @@
             overflow: scroll;
   
             .campaign-template-list-item-product {
-              min-width: 156px;
+              min-width: 160px;
               border: 1px solid #d9d9d9;
               background: #fff;
               height: auto;
@@ -294,6 +293,9 @@
             }
           }
         }
+      }
+      .campaign-template-list-item:hover {
+        border: 2px solid #32A7E8;
       }
     }
   }
