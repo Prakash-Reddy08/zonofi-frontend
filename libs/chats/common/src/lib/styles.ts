@@ -102,4 +102,9 @@ export const chatStyles = StyleSheet.create({
     fontSize: 12,
     color: theme.text.secondary,
   },
+  fontRegular10Failure: {
+    color: '#bd2d09',
+    ...theme.fontConfig.regular,
+    fontSize: 10,
+  },
 });
