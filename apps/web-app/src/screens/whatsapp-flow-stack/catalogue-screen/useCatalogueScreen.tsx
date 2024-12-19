@@ -514,9 +514,15 @@ export const useCatalogueScreen = () => {
           };
         }
       );
-      setListData((prevState) => {
-        return [...prevState, ...newData];
-      });
+      if (searchKey?.length !== 0) {
+        setListData((prevState) => {
+          return [...newData];
+        });
+      } else {
+        setListData((prevState) => {
+          return [...prevState, ...newData];
+        });
+      }
     } else if (getCampaignDetailsResponse?.isError) {
       console.log('error: ', getCampaignDetailsResponse?.error);
       if (getCampaignDetailsResponse?.error) {
