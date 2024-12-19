@@ -930,7 +930,7 @@ const Customers: React.FC = () => {
                             },
                           ]}
                         >
-                          Assign Segments
+                          Assign Segments/Routes
                         </Text>
                       </View>
                     </Pressable>
@@ -981,7 +981,7 @@ const Customers: React.FC = () => {
                             },
                           ]}
                         >
-                          Remove Segments
+                          Remove Segments/Routes
                         </Text>
                       </View>
                     </Pressable>
