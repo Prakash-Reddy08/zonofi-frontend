@@ -16,7 +16,17 @@ interface MobilePreviewProps {
   openUploadModal: boolean;
 }
 
-export const processText = (campaignData: CampaignDataProps, theme: Theme) => {
+export const processText = (
+  campaignData: {
+    messages?: {
+      id: string;
+      value: string;
+      msgId: string;
+    }[];
+    templateDescription: string;
+  },
+  theme: Theme
+) => {
   const messages = campaignData?.messages?.map((x) => x?.value) ?? [];
   const processedText = campaignData?.templateDescription
     ?.split('\n\n')
@@ -26,7 +36,7 @@ export const processText = (campaignData: CampaignDataProps, theme: Theme) => {
           // Find the corresponding message or fallback to [number] if message is empty
           const message =
             messages[parseInt(number) - 1] ||
-            `<span style="color: #32A7E8;">${`[${number}]`}</span>`;
+            `<span style="color: #32A7E8;">${`{[${number}]}`}</span>`;
           return message;
         })
         .replace(/\*/g, ''); // Remove any remaining asterisks
@@ -101,7 +111,8 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
           ...globalStyles.font14,
         }}
       >
-        Know More
+        <img src={SHARED_SVGS.ArrowLeftIcon} />
+        <span style={{ ...globalStyles.mL3 }}>Know More</span>
       </div>
       <div className="campaign-mobile-preview-hr-line" />
       <div
@@ -112,7 +123,8 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
           ...globalStyles.mB10,
         }}
       >
-        May Be Later
+        <img src={SHARED_SVGS.ArrowLeftIcon} />
+        <span style={{ ...globalStyles.mL3 }}>May Be Later</span>
       </div>
     </div>
   );
@@ -171,7 +183,7 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
           }}
         >
           <img src={SHARED_SVGS.ArrowLeftIcon} />
-          <span style={{ ...globalStyles.mL2 }}>Order Now</span>
+          <span style={{ ...globalStyles.mL3 }}>Order Now</span>
         </div>
         <div className="campaign-mobile-preview-hr-line" />
         <div
@@ -183,7 +195,7 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
           }}
         >
           <img src={SHARED_SVGS.View} />
-          <span style={{ ...globalStyles.mL2 }}>View Catalogue</span>
+          <span style={{ ...globalStyles.mL3 }}>View Catalogue</span>
         </div>
       </div>
     );
@@ -235,7 +247,16 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
                 text={`🏠 ${workspace.spaceName}`}
                 fontStyle="semibold"
               />
-              <div>{processText(campaignData, theme)}</div>
+              <div>
+                {processText(
+                  {
+                    messages: campaignData?.messages,
+                    templateDescription:
+                      campaignData?.templateDescription ?? '',
+                  },
+                  theme
+                )}
+              </div>
               <GetString
                 text="📦 Limited stock, so hurry!"
                 fontStyle="semibold"
@@ -284,7 +305,16 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
                 fontSize="14px"
                 style={{ ...globalStyles.mT2, ...globalStyles.mB3 }}
               />
-              <div>{processText(campaignData, theme)}</div>
+              <div>
+                {processText(
+                  {
+                    messages: campaignData?.messages,
+                    templateDescription:
+                      campaignData?.templateDescription ?? '',
+                  },
+                  theme
+                )}
+              </div>
               <GetString
                 text="📦 Limited stock, so hurry!"
                 fontStyle="semibold"

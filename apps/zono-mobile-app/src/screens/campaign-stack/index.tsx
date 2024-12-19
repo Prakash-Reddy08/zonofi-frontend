@@ -1,3 +1,4 @@
 export * from './promotions-list-screen';
 export * from './campaign-details-screen';
-export * from './promotions-search-screen'
+export * from './promotions-search-screen';
+export * from './campaign-order-screen';

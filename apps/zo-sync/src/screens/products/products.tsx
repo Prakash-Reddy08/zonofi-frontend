@@ -191,7 +191,7 @@ export const Products = () => {
         params: {
           ...(erpSystemCode && { erpSystemCode }),
           entity: 'PRODUCT_MASTER',
-          erpSyncBatchId: selectedId,
+          ...(selectedId && { erpSyncBatchId: selectedId }),
           sellerWorkspaceId,
         },
       })

@@ -2,6 +2,7 @@ import React from 'react';
 import { colors, displayDateTime, theme } from '@zonofi/common';
 import Icon from 'react-native-easy-icon';
 import {
+  BannerTypeKeys,
   ChatSVGS,
   FileParams,
   MessageTemplateProps,
@@ -22,6 +23,7 @@ import { MessageTag } from './message-tag';
 import { MessageBody } from './message-body';
 import { isUndefined } from 'lodash';
 import { Divider } from 'react-native-paper';
+import { Banner } from './banner';
 
 interface MessageTemplateNativeProps extends MessageTemplateProps {
   onLongPress: () => void;
@@ -52,7 +54,7 @@ const MessageTemplateView: React.FC<MessageTemplateNativeProps> = ({
     repliedForMessage,
     tag,
     actionButton,
-    campaignStatusTagInfo
+    bannerData,
   } = useGetMessageData(envelope);
 
   const { messageCount, getMessageCount } = useGetTotalMessageCount();
@@ -66,7 +68,8 @@ const MessageTemplateView: React.FC<MessageTemplateNativeProps> = ({
 
   const renderedComponents = useRenderComponent(
     template,
-    TemplateComponents(variant, onLongPress, campaignStatusTagInfo)
+    bannerData,
+    TemplateComponents(variant, onLongPress)
   );
 
   return (
@@ -226,8 +229,7 @@ const MessageTemplateView: React.FC<MessageTemplateNativeProps> = ({
 
 const TemplateComponents = (
   variant: MessageVariant,
-  onLongPress: () => void,
-  campaignStatusTagInfo: { status: 'impression' | 'engaged'; statusText: string; timetoken: string | number; color: string } | null
+  onLongPress: () => void
 ): TemplateComponentsProps => ({
   header: (_: string, text: string) => (
     <Text
@@ -288,7 +290,9 @@ const TemplateComponents = (
       ))}
     </View>
   ),
-  camapaignStatusTag: <></>,
+  banner: (type: string, text: string) => (
+    <Banner type={type as BannerTypeKeys} timetoken={text} />
+  ),
 });
 
 export const styles = StyleSheet.create({

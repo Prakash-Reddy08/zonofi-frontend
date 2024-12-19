@@ -1,14 +1,4 @@
-import {
-  Image,
-  ImageSourcePropType,
-  StyleSheet,
-  TouchableOpacity,
-  View,
-} from 'react-native';
-import { ThreeVerticalSectionsCard } from '../bottom-navigation-stack';
-import { colors, globalStyles } from '../styles';
-import Icon from 'react-native-easy-icon';
-import { ACTUAL_WIDTH, Strings } from '../constants';
+import { getFormattedAmount, titleTruncate } from '@zonofi/common';
 import {
   ComOrderDataLine,
   ProductVariants,
@@ -16,19 +6,29 @@ import {
   getCategoriesList,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { AddToCart, NewTag, Text } from '../common';
-import { PromotionTag } from '../cart-stack';
-import { getFormattedAmount, titleTruncate } from '@zonofi/common';
+import { camelCase, cloneDeep, startCase } from 'lodash';
 import React, { useMemo } from 'react';
+import {
+  Image,
+  ImageSourcePropType,
+  StyleSheet,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import Icon from 'react-native-easy-icon';
+import { PNGS, SVGS } from '../assets';
+import { ThreeVerticalSectionsCard } from '../bottom-navigation-stack';
+import { PromotionTag } from '../cart-stack';
+import { AddToCart, NewTag, Text } from '../common';
+import { ACTUAL_WIDTH, Strings } from '../constants';
+import { AddToOrder } from '../order-stack';
+import { colors, globalStyles } from '../styles';
 import {
   AddToCartVariant,
   OrderEditActionType,
   ProductCardType,
 } from '../types';
-import { startCase, camelCase, cloneDeep } from 'lodash';
-import { AddToOrder } from '../order-stack';
-import { PNGS, SVGS } from '../assets';
-import { Divider } from 'react-native-paper';
+import { CategoryTagList } from './category-tag-list';
 
 interface ProductsInfoCardProps {
   item: ProductVariants;
@@ -48,7 +48,7 @@ interface ProductsInfoCardProps {
   isHideAddToCartOrOrder?: boolean;
   screen?: string;
   onProductItemPress?: (item: number) => void;
-  requiredThirdSection?: React.ReactNode;
+  requiredSecondSection?: React.ReactNode;
   cfaId?: string;
   isShowImg?: boolean;
 }
@@ -66,12 +66,14 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
   isHideAddToCartOrOrder = false,
   screen = '',
   onProductItemPress,
-  requiredThirdSection,
+    requiredSecondSection,
   cfaId: currentCfaId,
   isShowImg = true,
 }) => {
   const CategoryList = useAppSelector(getCategoriesList);
   const allSelectedItems = useAppSelector(getAllSelectedItems);
+  const [qnty, setQnty] = React.useState<number>();
+
   const sortedAssets = React.useMemo(
     () =>
       cloneDeep(item?.assets)?.sort((a, b) => a?.sequenceNo - b?.sequenceNo),
@@ -110,6 +112,10 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
     [isHideAddToCartOrOrder, item?.isLocked, type]
   );
 
+  const onUpdateQntHandler = React.useCallback((qnty: number) => {
+    setQnty(qnty);
+  }, []);
+
   const ProductsInfoCardData = () => {
     return (
       <ThreeVerticalSectionsCard
@@ -124,34 +130,10 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
         disabled={screen === 'product' || screen === 'preview'}
         firstSection={
           <View style={[globalStyles.flexColumn, globalStyles.flexWrap]}>
-            <View
-              style={[
-                globalStyles.flexRowAlCenter,
-                globalStyles.gap4,
-                globalStyles.flexWrap,
-              ]}
-            >
-              {item?.collections?.includes(Strings.NEW.toLowerCase()) && (
-                <NewTag />
-              )}
-              {item?.promotions?.slice(0, 2)?.map((item) => (
-                <PromotionTag
-                  promotionType={item?.promotionType}
-                  baseQty={item?.minQtyASC}
-                  freeQty={item?.freeQtyASC}
-                  discount={Number(item?.discount)}
-                />
-              ))}
-              {item?.promotions && item?.promotions?.length > 2 && (
-                <Text
-                  style={[
-                    globalStyles.ttHovesDemiBold12,
-                    { color: colors['lightTheme'].secondaryBlack },
-                  ]}
-                >{`+${Number(item?.promotions?.length) - 2}`}</Text>
-              )}
-            </View>
             <View style={[globalStyles.flexRowAlCenter]}>
+              {item?.collections?.includes(Strings.NEW.toLowerCase()) && (
+                <NewTag containerStyle={styles.newTag} />
+              )}
               <Text
                 style={[
                   globalStyles.ttHovesMedium16,
@@ -168,107 +150,85 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
                 </View>
               )}
             </View>
-          </View>
-        }
-        secondSection={
-          <View style={[globalStyles.gap4]}>
+            {!!item?.categories?.length && (
+              <CategoryTagList items={item.categories} isExpandable />
+            )}
             <View
               style={[
-                globalStyles.flexRowAlCenterJcFlexStart,
-                globalStyles.mT5,
+                globalStyles.flexRowAlCenter,
+                globalStyles.gap4,
                 globalStyles.flexWrap,
               ]}
             >
-              <View style={[globalStyles.flexRowAlBaselineJcStart]}>
+              {item?.promotions?.slice(0, 2)?.map((item) => (
+                <PromotionTag
+                  promotionType={item?.promotionType}
+                  baseQty={item?.minQtyASC}
+                  freeQty={item?.freeQtyASC}
+                  discount={Number(item?.discount)}
+                  containerStyle={[styles.promotionTag]}
+                />
+              ))}
+              {item?.promotions && item?.promotions?.length > 2 && (
                 <Text
                   style={[
-                    globalStyles.ttHovesMedium12,
-                    {
-                      color: colors['lightTheme'].textSecondary,
-                    },
+                    globalStyles.ttHovesDemiBold12,
+                    { color: colors['lightTheme'].secondaryBlack },
                   ]}
+                >{`+${Number(item?.promotions?.length) - 2}`}</Text>
+              )}
+            </View>
+          </View>
+        }
+        secondSection={
+            requiredSecondSection ? (
+              requiredSecondSection
+          ) : (
+            <View
+              style={[
+                globalStyles.flexRowAlCenterJcSpaceBetn,
+                globalStyles.mT12,
+                globalStyles.flexWrap,
+                globalStyles.gap8,
+              ]}
+            >
+              {<ProductPrice price={item?.price || 0} />}
+
+              {isAddToCart && (
+                <View
+                  style={[globalStyles.flexRow, globalStyles.alignItemsCenter]}
                 >
-                  {`${Strings.TAX}: `}
-                </Text>
-                <Text
-                  style={[
-                    globalStyles.ttHovesMedium12,
-                    { color: colors['lightTheme'].primaryTextBlack },
-                  ]}
-                >
-                  {`${item.taxCategory?.name?.split('-')?.[1] || 0}%`}
-                </Text>
-              </View>
-              <Icon
-                name="dot-single"
-                type="entypo"
-                color="black"
-                style={[globalStyles.mH2]}
-              />
-              <View style={[globalStyles.flexRowAlBaselineJcStart]}>
-                <Text
-                  style={[
-                    globalStyles.ttHovesMedium12,
-                    {
-                      color: colors['lightTheme'].textSecondary,
-                    },
-                  ]}
-                >
-                  {Strings.PACK_SIZE}
-                </Text>
-                <View style={[globalStyles.flexRowAlCenterJcCenter]}>
-                  <View>
+                  {/* {!!qnty && (
                     <Text
                       style={[
                         globalStyles.ttHovesMedium12,
-                        { color: colors['lightTheme'].primaryTextBlack },
+                        {
+                          color: colors['lightTheme'].primaryTextBlack,
+                        },
                       ]}
                     >
-                      {item?.packSize || 0}
+                      {getFormattedAmount(qnty * item?.price)}
                     </Text>
-                  </View>
-                </View>
-              </View>
-            </View>
-            {isShowImg && <ProductPrice price={item?.price || 0} />}
-          </View>
-        }
-        thirdSection={
-          requiredThirdSection ? (
-            requiredThirdSection
-          ) : (
-            <>
-              {!isShowImg && (
-                <Divider style={[globalStyles.divider, globalStyles.mT10]} />
-              )}
-              <View
-                style={[
-                  globalStyles.flexRowAlCenterJcSpaceBetn,
-                  globalStyles.mT12,
-                  globalStyles.flexWrap,
-                  globalStyles.gap8,
-                ]}
-              >
-                {!isShowImg && <ProductPrice price={item?.price || 0} />}
-                {isAddToCart && (
+                  )} */}
                   <AddToCart
                     selectedOrder={item}
                     variant={AddToCartVariant.LIST}
+                    // onUpdateQntHandler={onUpdateQntHandler}
                   />
-                )}
-                {isAddToOrder && (
-                  <AddToOrder
-                    data={orderLine}
-                    product={item}
-                    isRemap={isRemap}
-                    onSave={onSave}
-                    onDelete={onDelete}
-                    onAddNewProduct={onAddNewProduct}
-                    onRemapProduct={onRemapProduct}
-                  />
-                )}
-              </View>
-            </>
+                </View>
+              )}
+              {isAddToOrder && (
+                <AddToOrder
+                  data={orderLine}
+                  product={item}
+                  isRemap={isRemap}
+                  onSave={onSave}
+                  onDelete={onDelete}
+                  onAddNewProduct={onAddNewProduct}
+                  onRemapProduct={onRemapProduct}
+                />
+              )}
+            </View>
           )
         }
       />
@@ -334,16 +294,6 @@ const ProductPrice: React.FC<ProductPriceProps> = ({ price }) => (
   <View style={[globalStyles.flexRowAlBaselineJcStart]}>
     <Text
       style={[
-        globalStyles.ttHovesMedium12,
-        {
-          color: colors['lightTheme'].textSecondary,
-        },
-      ]}
-    >
-      {Strings.PRICE}
-    </Text>
-    <Text
-      style={[
         globalStyles.ttHovesDemiBold16,
         globalStyles.mL4,
         { color: colors['lightTheme'].textPrimary },
@@ -364,5 +314,12 @@ const styles = StyleSheet.create({
     width: ACTUAL_WIDTH * 0.25,
     height: '80%',
     resizeMode: 'contain',
+  },
+  promotionTag: {
+    paddingHorizontal: 0,
+  },
+  newTag: {
+    marginLeft: 0,
+    marginRight: 2,
   },
 });
