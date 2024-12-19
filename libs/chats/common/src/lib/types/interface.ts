@@ -25,3 +25,9 @@ enum ThreadType {
   Groupthread = 'groupthread',
   Issuethread = 'issuethread',
 }
+
+export interface BannerProps {
+  displayText: string;
+  icon: string;
+  color: string;
+}

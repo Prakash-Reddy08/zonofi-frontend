@@ -26,6 +26,7 @@ export interface Template {
   }[];
   template: WhatsappTemplateData;
   templateDescription: string;
+  campaignTitle: string;
 }
 
 interface TemplatesProps {
@@ -55,7 +56,7 @@ export const Templates: React.FC<TemplatesProps> = ({
         }}
       >
         <GetString
-          text="Campaign Template"
+          text={template?.campaignTitle}
           fontStyle="bold"
           fontSize="12px"
           style={{
@@ -74,22 +75,10 @@ export const Templates: React.FC<TemplatesProps> = ({
               fontSize="12px"
             />
             <GetString
-              text={template.campaignName}
-              fontStyle="semibold"
-              fontSize="12px"
-              style={{ ...globalStyles.mT8 }}
+              text={template.campaignDescription}
+              fontColor={'#1F1F1F'}
+              style={{ ...globalStyles.mT12 }}
             />
-            <span>
-              <GetString
-                text="Amazing offer on"
-                style={{ ...globalStyles.mT12 }}
-              />
-              <GetString
-                text={template.campaignDescription}
-                fontColor={'#1F1F1F'}
-                style={{ ...globalStyles.mT12 }}
-              />
-            </span>
             <GetString
               text="📦 Limited stock, so hurry!"
               fontStyle="semibold"
@@ -107,7 +96,7 @@ export const Templates: React.FC<TemplatesProps> = ({
         }}
       >
         <GetString
-          text="Carousel Template"
+          text={template?.campaignTitle}
           fontStyle="bold"
           fontSize="12px"
           style={{
@@ -116,7 +105,16 @@ export const Templates: React.FC<TemplatesProps> = ({
         />
         <div className="campaign-template-list-item-carousel">
           <div className="campaign-template-list-item-header">
-            <GetString text={template.campaignName} fontColor={'#1F1F1F'} />
+            <GetString
+              text={`🏠 ${workspace.spaceName}`}
+              fontStyle="semibold"
+              fontSize="12px"
+            />
+            <GetString
+              text={template.campaignDescription}
+              fontColor={'#1F1F1F'}
+              style={{ ...globalStyles.mT12 }}
+            />
           </div>
           <div className="campaign-template-list-item-product-list">
             {template.productList?.map((product) => (
@@ -149,6 +147,7 @@ export const Templates: React.FC<TemplatesProps> = ({
       </div>
     );
   };
+  const columnLength = templateData?.length / 3;
   return (
     <div className="campaign-template">
       <TemplateHeader
@@ -161,8 +160,23 @@ export const Templates: React.FC<TemplatesProps> = ({
           <TableSkeleton columnCount={3} />
         </div>
       ) : (
-        <div className="campaign-template-list">
-          {templateData?.map((template) => renderTemplate(template))}
+        <div className="campaign-template-list-container">
+          <div className="campaign-template-list">
+            {templateData
+              ?.slice(0, columnLength)
+              ?.reverse()
+              ?.map((template) => renderTemplate(template))}
+          </div>
+          <div className="campaign-template-list">
+            {templateData
+              ?.slice(columnLength, columnLength + columnLength)
+              ?.map((template) => renderTemplate(template))}
+          </div>
+          <div className="campaign-template-list">
+            {templateData
+              ?.slice(columnLength + columnLength, templateData?.length)
+              ?.map((template) => renderTemplate(template))}
+          </div>
         </div>
       )}
     </div>
