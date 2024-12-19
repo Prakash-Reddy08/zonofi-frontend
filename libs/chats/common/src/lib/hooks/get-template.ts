@@ -32,7 +32,6 @@ import {
   PaymentInvoiceData,
   invoiceArraySchema,
   ImageFileExtentions,
-  transformSchema,
   templateSchemaV2,
   isWeb,
   noIntentTemplateSchema,
@@ -43,6 +42,9 @@ import {
   WhatsAppInteractive,
   TemplateComponent,
   TemplateParameters,
+  transformSchemaV2toV1,
+  templateSchemaV3,
+  transformSchemaV3toV1,
 } from '@zonofi/common';
 import moment from 'moment';
 import { isArray, isEmpty, isUndefined } from 'lodash';
@@ -735,7 +737,9 @@ const getValidTemplate = (
   if (messageTemplateSchema.safeParse(template).success) {
     result = template;
   } else if (templateSchemaV2.safeParse(template).success) {
-    result = transformSchema.parse(template) as MsgTemplate;
+    result = transformSchemaV2toV1.parse(template) as MsgTemplate;
+  } else if (templateSchemaV3.safeParse(template).success) {
+    result = transformSchemaV3toV1.parse(template) as MsgTemplate;
   }
   if (mediaLink) result = replaceLinkInTemplate(result, mediaLink);
   return result;
