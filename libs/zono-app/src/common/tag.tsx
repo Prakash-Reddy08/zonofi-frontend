@@ -11,6 +11,7 @@ interface TagProps {
   iconRight?: JSX.Element;
   variant?: 'small' | 'default';
   containerStyle?: StyleProp<ViewStyle>;
+  iconStyle?: StyleProp<ViewStyle>;
   font?: StyleProp<TextStyle>;
 }
 
@@ -22,6 +23,7 @@ export const Tag: React.FC<TagProps> = ({
   iconRight,
   variant = 'default',
   containerStyle = [],
+  iconStyle = [],
   font,
 }) => {
   return (
@@ -35,7 +37,7 @@ export const Tag: React.FC<TagProps> = ({
         containerStyle,
       ]}
     >
-      <View style={[globalStyles.pT2]}>{iconLeft}</View>
+      <View style={[globalStyles.pT2, iconStyle]}>{iconLeft}</View>
       <Text
         style={[
           font ||

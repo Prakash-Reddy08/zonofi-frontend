@@ -39,6 +39,7 @@ export const SelectionTabs: React.FC<SelectionTabsProps> = ({
             activeOpacity={0.7}
             onPress={() => onSelectedTabPress(item)}
             style={[
+              globalStyles.flex1,
               globalStyles.pH30,
               globalStyles.pV8,
               item.isSelected && globalStyles.m3,
@@ -54,6 +55,7 @@ export const SelectionTabs: React.FC<SelectionTabsProps> = ({
             <Text
               style={[
                 globalStyles.ttHovesMedium14,
+                globalStyles.textAlignCenter,
                 {
                   color: item.isSelected
                     ? colors['lightTheme'].white
