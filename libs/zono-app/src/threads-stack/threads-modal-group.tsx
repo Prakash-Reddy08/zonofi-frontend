@@ -4,6 +4,7 @@ import {
   ChannelTypeEnum,
   EntityType,
   ListInputItemOptions,
+  TreeInputItemOptions,
   getWorkspaceId,
   store,
   useGetThreadFiltersMutation,
@@ -73,6 +74,17 @@ export const ThreadsModalGroup = forwardRef(
       [selectedTab]
     );
 
+    const treeInputItemOptions = React.useMemo(
+      () =>
+        selectedTab === ThreadsTab.CUSTOMER
+          ? [
+              TreeInputItemOptions.threadRoutes,
+              TreeInputItemOptions.threadSegments,
+            ]
+          : [],
+      [selectedTab]
+    );
+
     return (
       <>
         <FeedsModal
@@ -84,6 +96,7 @@ export const ThreadsModalGroup = forwardRef(
           ref={filterRef}
           booleanInputItemOptions={[BooleanInputItemOptions.UnreadMessages]}
           listInputItemOptions={listInputItemOptions}
+          treeInputItemOptions={treeInputItemOptions}
         />
       </>
     );

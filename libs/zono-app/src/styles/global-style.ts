@@ -1411,6 +1411,10 @@ export const globalStyles = StyleSheet.create({
     width: 20,
     height: 20,
   },
+  WH24: {
+    width: 24,
+    height: 24,
+  },
   WH26: {
     width: 26,
     height: 26,
@@ -1659,5 +1663,11 @@ export const globalStyles = StyleSheet.create({
     marginBottom: 12,
     backgroundColor: colors['lightTheme'].silverSand,
     width: ACTUAL_WIDTH * 0.28,
+  },
+  threadFilterRoutes: {
+    width: 16,
+    height: 22,
+    marginLeft: 1.5,
+    marginTop: 1,
   },
 });

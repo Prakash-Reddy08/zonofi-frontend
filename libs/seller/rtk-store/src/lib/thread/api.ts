@@ -25,13 +25,18 @@ import {
 } from '../channel';
 import { isWeb } from '@zonofi/common';
 import {
+  TreeInputItemOptions,
   addListInputItems,
+  addTreeInputItems,
   mapDataToInputItemsFromAppliedFilter,
 } from '../filter';
 import {
+  RoutesData,
+  SegmentsData,
   getCommonThreadFilterItems,
   handleCustomerStatusFilters,
   handleIssueStatusFilters,
+  handleTreeToFilterData,
 } from './helper';
 
 export const threadApi = Api.injectEndpoints({
@@ -220,6 +225,33 @@ export const threadApi = Api.injectEndpoints({
               handleCustomerStatusFilters(
                 dispatch,
                 data?.status as CustomerThreadStatusFilter
+              );
+
+              //demo datas
+              const routesData = handleTreeToFilterData(
+                RoutesData,
+                'id',
+                'city',
+                'city'
+              );
+              dispatch(
+                addTreeInputItems({
+                  inputItems: routesData,
+                  key: TreeInputItemOptions.threadRoutes,
+                })
+              );
+
+              const segmentData = handleTreeToFilterData(
+                SegmentsData,
+                'id',
+                'name',
+                'name'
+              );
+              dispatch(
+                addTreeInputItems({
+                  inputItems: segmentData,
+                  key: TreeInputItemOptions.threadSegments,
+                })
               );
             } else if (
               request?.body?.channelType === ChannelTypeEnum.ISSUETHREAD

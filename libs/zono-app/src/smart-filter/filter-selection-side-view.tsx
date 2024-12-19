@@ -5,6 +5,7 @@ import { BottomSheetFlatList } from '@gorhom/bottom-sheet';
 import {
   ListInputItemOptions,
   StringInputItemOptions,
+  TreeInputItemOptions,
   getFilters,
   store,
 } from '@zonofi/seller-rtk-store';
@@ -20,6 +21,7 @@ interface FilterSelectionSideViewProps {
   stringInputItemOptions?: StringInputItemOptions[];
   hideSort?: boolean;
   onPressOption: (index: number) => void;
+  treeInputItemOptions?: TreeInputItemOptions[];
 }
 export const FilterSelectionSideView: React.FC<
   FilterSelectionSideViewProps
@@ -29,11 +31,16 @@ export const FilterSelectionSideView: React.FC<
   stringInputItemOptions = [],
   hideSort = false,
   onPressOption,
+  treeInputItemOptions,
 }) => {
   const filterInputs = getFilters(store.getState());
   const sanitizedListInputOptions = listInputItemOptions?.filter((val) => {
     return !_.isUndefined(filterInputs.listInputItem?.[val]);
   });
+  const sanitizedTreeInputOptions = treeInputItemOptions?.filter((val) => {
+    return !_.isUndefined(filterInputs.treeInputItem?.[val]);
+  });
+
   const sanitizedSearchListInputOptions = searchListInputItemOptions?.filter(
     (val) => {
       return !_.isUndefined(filterInputs.searchListInputItem?.[val]);
@@ -43,6 +50,7 @@ export const FilterSelectionSideView: React.FC<
   const totalFilterOptions = [
     ...(stringInputItemOptions || []),
     ...(sanitizedListInputOptions || []),
+    ...(sanitizedTreeInputOptions || []),
     ...(sanitizedSearchListInputOptions || []),
   ];
 
