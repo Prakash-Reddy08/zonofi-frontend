@@ -93,6 +93,11 @@ import CopyGrey from './copy-grey.svg';
 import { ReactComponent as CopyGreyComponent } from './copy-grey.svg';
 import TickCircleGreen from './tick-circle.svg';
 
+import ImpressionNative from './impression.svg';
+import { ReactComponent as ImpressionWeb } from './impression.svg';
+import EngagedNative from './engaged.svg';
+import { ReactComponent as EngagedWeb } from './engaged.svg';
+
 export const ChatSVGS = {
   MarketInfoIcon,
   BackIcon,
@@ -153,6 +158,8 @@ export const ChatSVGS = {
   MessageInfo: isWeb() ? InfoGreyWeb : InfoGrey,
   WarningRed,
   Share,
-  CopyGreyComponent,
+  CopyGrey: isWeb() ? CopyGreyComponent : CopyGrey,
   TickCircleGreen,
+  Impression: isWeb() ? ImpressionWeb : ImpressionNative,
+  Engaged: isWeb() ? EngagedWeb : EngagedNative,
 };

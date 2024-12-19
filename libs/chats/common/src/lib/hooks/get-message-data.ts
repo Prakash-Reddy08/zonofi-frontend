@@ -27,7 +27,7 @@ import { MessageVariant } from '../components';
 import { useGetCurrentChannelData } from './get-current-channel-data';
 import { useEffect } from 'react';
 import { useSetMessageStatus } from './set-message-status';
-import { ThreadInfo } from '../types';
+import { BannerTypeKeys, ThreadInfo } from '../types';
 
 const getMessageVariant = (
   uuid: string,
@@ -75,6 +75,44 @@ interface TextActionButtons {
   onPress: () => void;
   color: 'default' | 'green';
 }
+
+const getBannerInfo = (
+  type: MessageType,
+  actions: Record<string, string>
+): { type: BannerTypeKeys; timetoken: string } | null => {
+  const recentAction = Object.entries(actions)?.[0];
+  const action = recentAction?.[0];
+  const timetoken = recentAction?.[1];
+  switch (type) {
+    case MessageType.CAMPAIGN:
+      if (action === 'EX_MESSAGE_SEEN') {
+        return {
+          type: 'impression',
+          timetoken: timetoken,
+        };
+      }
+      return null;
+    default:
+      return null;
+  }
+};
+
+const getUserStatusActions = (
+  actions: Record<
+    string,
+    {
+      uuid?: string;
+      actionTimetoken?: string | number;
+    }[]
+  >
+): Record<string, string> => {
+  const data = Object.entries(actions).map(([key, value]) => {
+    const timetoken = value?.[0]?.actionTimetoken as string;
+    return [key, timetoken];
+  });
+  const sortedData = data.sort((a, b) => Number(b[1]) - Number(a[1]));
+  return Object.fromEntries(sortedData);
+};
 
 export const useGetMessageData = (envelope: MessageEnvelope) => {
   const {
@@ -124,10 +162,13 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
   // console.log(timetoken, template, buttons);
   const deleted = !!Object.keys(actions?.['deleted'] || {}).length;
 
+  const statusActions = actions?.['status'] || {};
   const delivered =
-    actions?.['status']?.['delivered']?.map((val) => val.uuid).length || 0;
-  const seen =
-    actions?.['status']?.['seen']?.map((val) => val.uuid).length || 0;
+    statusActions?.['delivered']?.map((val) => val.uuid).length || 0;
+  const seen = statusActions?.['seen']?.map((val) => val.uuid).length || 0;
+
+  const userStatusMap = getUserStatusActions(statusActions);
+
   let failedToSend = null;
   if (isPlainObject(actions?.['failure'])) {
     const errorKey = Object.keys(actions?.['failure'])?.[0];
@@ -197,23 +238,7 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
 
   const isTextMessage = Object.keys(template)?.[0] === 'text';
 
-  const getCampaignStatusText = (envelope: MessageEnvelope): { status: 'impression' | 'engaged'; statusText: string; timetoken: string | number; color: string } | null => {
-    const { actions } = envelope;
-    const statusActions = actions?.['status'] || {};
-
-    if (statusActions['EX_MESSAGE_SENT']) {
-      return { status: 'impression', statusText: 'Impression', timetoken: statusActions['EX_MESSAGE_SENT'][0].actionTimetoken, color: 'green' };
-    }
-    return null;
-  };
-
-  
-
-
-
-  const campaignStatusTagInfo = {
-    ...getCampaignStatusText(envelope),
-  };
+  const bannerData = getBannerInfo(type, userStatusMap);
 
   return {
     deleted,
@@ -244,6 +269,6 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     msgType: type,
     text,
     timetoken: String(timetoken),
-    campaignStatusTagInfo,
+    bannerData,
   };
 };

@@ -2,6 +2,7 @@ import React, { forwardRef, Ref } from 'react';
 import { theme } from '@zonofi/common';
 import Icon from 'react-native-easy-icon';
 import {
+  BannerTypeKeys,
   ChatSVGS,
   FileParams,
   MessageTemplateProps,
@@ -18,7 +19,7 @@ import './message-template.scss';
 import { ReplyView } from './reply-view';
 import { MessageTag } from './message-tag';
 import { MessageBody } from './message-body';
-import { CampaignStatusTag, CampaignStatusTagProps } from './campaign-status-tag';
+import { Banner } from './banner';
 
 const MessageTemplateView = forwardRef(
   (props: MessageTemplateProps, ref: Ref<HTMLDivElement>) => {
@@ -42,10 +43,12 @@ const MessageTemplateView = forwardRef(
       actionButton,
       connectedThread,
       failedToSend,
+      bannerData,
     } = useGetMessageData(envelope);
 
     const renderedComponents = useRenderComponent(
       template,
+      bannerData,
       TemplateComponents(variant)
     );
 
@@ -237,9 +240,10 @@ const TemplateComponents = (
           filename={filename || templateName}
         />
       ))}
-    </div>),
-    campaignStatusTag: (campaignStatusTagInfo: CampaignStatusTagProps) => (
-    <CampaignStatusTag {...campaignStatusTagInfo} />
+    </div>
+  ),
+  banner: (type: string, text: string) => (
+    <Banner type={type as BannerTypeKeys} timetoken={text} />
   ),
 });
 
