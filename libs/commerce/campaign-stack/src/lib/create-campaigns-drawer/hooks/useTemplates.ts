@@ -74,7 +74,7 @@ export const useTemplates = () => {
               productDescription: productDescription,
               messages: bodyTextValues?.map((x, index) => ({
                 id: `message${index}`,
-                value: '' 
+                value: x 
               }))
             };
           }) ?? [];
