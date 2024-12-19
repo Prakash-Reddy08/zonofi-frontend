@@ -1,20 +1,23 @@
 import React, { useState } from 'react';
 import Icon from 'react-native-easy-icon';
 import './add-segment.scss';
+import { CircularProgress } from '@mui/material';
 interface AddSegmentProps {
   onSave: (value: string) => void;
   onCancel: () => void;
   placeHolder: string;
   isAdding: boolean;
+  value: string;
+  setValue: React.Dispatch<React.SetStateAction<string>>;
 }
 export const AddSegment: React.FC<AddSegmentProps> = ({
   placeHolder,
   onCancel,
   onSave,
   isAdding,
+  value,
+  setValue,
 }) => {
-  console.log(isAdding, 'isAdding');
-  const [text, setText] = useState('');
   return (
     <div className="add-input-container primary-font-regular">
       <Icon name="chatbubbles-outline" type="ionicon" size={15} />
@@ -22,21 +25,27 @@ export const AddSegment: React.FC<AddSegmentProps> = ({
         type="text"
         className="add-input"
         placeholder={placeHolder}
-        value={text}
-        onChange={(e) => setText(e.target.value)}
+        value={value}
+        onChange={(e) => setValue(e.target.value)}
       />
-      <div
-        onClick={() => {
-          if (isAdding) return;
-          onSave(text);
-        }}
-        className={'save'}
-      >
-        Save
-      </div>
-      <div className="cancel" onClick={onCancel}>
-        Cancel
-      </div>
+      {isAdding ? (
+        <CircularProgress size={'15px'} color={'primary'} />
+      ) : (
+        <>
+          <div
+            onClick={() => {
+              if (isAdding) return;
+              onSave(value);
+            }}
+            className={'save'}
+          >
+            Save
+          </div>
+          <div className="cancel" onClick={onCancel}>
+            Cancel
+          </div>
+        </>
+      )}
     </div>
   );
 };

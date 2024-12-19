@@ -12,6 +12,7 @@ interface SegmentsAndRoutesProps {
   onClearSelection: () => void;
   primaryBtnAction: () => void;
   isLoading: boolean;
+  actionScreen?: string;
 }
 
 export const SegmentsAndRoutes: React.FC<SegmentsAndRoutesProps> = ({
@@ -23,6 +24,7 @@ export const SegmentsAndRoutes: React.FC<SegmentsAndRoutesProps> = ({
   onClearSelection,
   primaryBtnAction,
   isLoading,
+  actionScreen = 'Assign',
 }) => {
   return (
     <div className="drawer">
@@ -54,6 +56,7 @@ export const SegmentsAndRoutes: React.FC<SegmentsAndRoutesProps> = ({
             width: '120px',
             height: '44px',
           }}
+          bgColor={actionScreen === 'Remove' ? '#451314' : '#102a43'}
         />
       </div>
     </div>

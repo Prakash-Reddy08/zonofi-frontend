@@ -38,6 +38,7 @@ export const RemoveSegmentsAndRoutes: React.FC<
       onClearSelection={clearAllSelected}
       primaryBtnAction={removeCustomersFromChannel}
       isLoading={isRemovingCustomers}
+      actionScreen="Remove"
     >
       <SearchSegment
         onChange={onSearch}
