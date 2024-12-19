@@ -216,7 +216,7 @@ export const CampaignCustomerView: React.FC<CampaignCustomerViewInterface> = ({
                 emptyViewHeight={
                   searchKey && searchKey?.length > 2
                     ? ACTUAL_HEIGHT * 0.6
-                    : ACTUAL_HEIGHT * 0.7
+                    : ACTUAL_HEIGHT * 0.65
                 }
                 needTopRadius={false}
                 title={Strings.NO_CUSTOMERS_FOUND}
