@@ -54,7 +54,7 @@ export const CampaignCustomerView: React.FC<CampaignCustomerViewInterface> = ({
 
   useEffect(() => {
     resetPageNo();
-  }, [searchKey, selectedStatsIds]);
+  }, [selectedStatsIds, searchKey?.length === 0]);
 
   useEffect(() => {
     if (campaignId && selectedHeaderOptionId === 1) {
@@ -103,42 +103,53 @@ export const CampaignCustomerView: React.FC<CampaignCustomerViewInterface> = ({
           },
         };
       });
-      setCampaignCustomerData((prevData) => {
-        if (currentPageNo === 1) {
-          return customerData ?? [];
-        } else {
-          if (currentPageNo !== lastPageNo) {
-            return [...prevData, ...(customerData ?? [])];
+
+      const updateCustomerData = () => {
+        setCampaignCustomerData((prevData) => {
+          if (currentPageNo === 1) {
+            return customerData ?? [];
           } else {
-            return prevData;
+            if (currentPageNo !== lastPageNo) {
+              return [...prevData, ...(customerData ?? [])];
+            } else {
+              return prevData;
+            }
           }
-        }
-      });
+        });
+        setLastPageNo(currentPageNo);
+      };
 
-      const customerChipItems: ChipItem[] = filterData.reduce(
-        (acc, filterItem) => {
-          if (filterItem.type === 'status') {
-            filterItem.options.forEach((option) => {
-              const mappedStatus =
-                CampaignStatusMap[
-                  option.name as keyof typeof CampaignStatusMap
-                ];
+      if (searchKey && searchKey.length > 2) {
+        updateCustomerData();
+      } else {
+        updateCustomerData();
+        const customerChipItems: ChipItem[] = filterData.reduce(
+          (acc, filterItem) => {
+            if (filterItem.type === 'status') {
+              filterItem.options.forEach((option) => {
+                const mappedStatus =
+                  CampaignStatusMap[
+                    option.name as keyof typeof CampaignStatusMap
+                  ];
 
-              acc.push({
-                id: option.name,
-                value: mappedStatus || 'Failed',
+                acc.push({
+                  id: option.name,
+                  value: mappedStatus ?? 'Failed',
+                });
               });
-            });
-          }
-          return acc;
-        },
-        [] as ChipItem[]
-      );
+            }
+            return acc;
+          },
+          [] as ChipItem[]
+        );
 
-      setCustomerStatsFilter([{ id: '', value: 'All' }, ...customerChipItems]);
-      setLastPageNo(currentPageNo);
+        setCustomerStatsFilter([
+          { id: '', value: 'All' },
+          ...customerChipItems,
+        ]);
+      }
     }
-  }, [campaignCustomersResponse, config, searchKey]);
+  }, [campaignCustomersResponse, config]);
 
   useEffect(() => {
     paginate(
