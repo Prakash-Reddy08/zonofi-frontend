@@ -17,9 +17,14 @@ import {
   POLines,
   extractOrderLineFromPO,
   getIsfromSellerAction,
+  CheckoutOrder,
 } from '@zonofi/seller-rtk-store';
 import React, { Ref, forwardRef } from 'react';
-import { CartScreenModalGroupRefObject, DiscountType, ErrorVariants } from '../types';
+import {
+  CartScreenModalGroupRefObject,
+  DiscountType,
+  ErrorVariants,
+} from '../types';
 import BottomSheet, { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { ZONOAPPROUTES } from '../constants';
 import {
@@ -35,6 +40,7 @@ import { OrderLineDetailModal } from '../order-stack';
 interface CartScreenModalGroupProps {
   navigation: any;
   enableOrderDetailsCheckOutModal?: boolean;
+  isFromCampaign?: boolean;
 }
 
 export const CartScreenModalGroup = forwardRef(
@@ -42,7 +48,11 @@ export const CartScreenModalGroup = forwardRef(
     props: CartScreenModalGroupProps,
     ref: Ref<CartScreenModalGroupRefObject>
   ) => {
-    const { navigation, enableOrderDetailsCheckOutModal = true } = props;
+    const {
+      navigation,
+      isFromCampaign,
+      enableOrderDetailsCheckOutModal = true,
+    } = props;
 
     // Local state
     const [isDeleteModal, setIsDeleteModal] = React.useState<boolean>(false);
@@ -56,7 +66,8 @@ export const CartScreenModalGroup = forwardRef(
     const checkoutModalRef = React.useRef<BottomSheetModal>(null);
     const searchModalRef = React.useRef<BottomSheetModal>(null);
     const orderLineDetailModalRef = React.useRef<BottomSheetModal>(null);
-
+    const [successOrderData, setSuccessOrderData] =
+      React.useState<CheckoutOrder | null>(null);
     // API hooks
     const [checkout, checkoutResponse] = useCheckoutOrdersMutation();
     const [deleteManualOrder, manualOrderDeleteResponse] =
@@ -73,7 +84,6 @@ export const CartScreenModalGroup = forwardRef(
 
     // Current tab index
     const currentTabIndex = currentTabConfig[ZONOAPPROUTES.CART_SCREEN];
-
     const showCheckOutModal = () => {
       checkoutModalRef?.current?.present();
       setIsDeleteModal(false);
@@ -148,6 +158,13 @@ export const CartScreenModalGroup = forwardRef(
       if (fromSellerAction) {
         navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
           screen: ZONOAPPROUTES.CONVERSATION_SCREEN,
+        });
+      } else if (isFromCampaign) {
+        navigation.navigate(ZONOAPPROUTES.CART_STACK, {
+          screen: ZONOAPPROUTES.CART_SUCCESS_SCREEN,
+          params: {
+            data: successOrderData,
+          },
         });
       } else {
         navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
@@ -240,6 +257,7 @@ export const CartScreenModalGroup = forwardRef(
             pageNo: 1,
           },
         });
+        setSuccessOrderData(checkoutResponse.data?.orders?.[0]);
       } else if (
         checkoutResponse?.isError ||
         checkoutResponse?.data?.orders?.length === 0
@@ -342,6 +360,7 @@ export const CartScreenModalGroup = forwardRef(
           ordersCount={checkoutResponse?.data?.orders?.length}
           ref={congratulationsCartModalRef}
           navigateToOrders={navigateToOrders}
+          isFromCampaign={isFromCampaign}
         />
 
         {enableOrderDetailsCheckOutModal && (

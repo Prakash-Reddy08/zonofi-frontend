@@ -107,7 +107,7 @@ export const CampaignOrderScreen: React.FC<
   const navigateToCart = React.useCallback(() => {
     // @ts-ignore
     navigation.navigate(ZONOAPPROUTES.CART_STACK, {
-      screen: ZONOAPPROUTES.CART_SCREEN,
+      screen: ZONOAPPROUTES.CAMPAIGN_CART_SCREEN,
     });
   }, []);
 
@@ -208,7 +208,6 @@ export const CampaignOrderScreen: React.FC<
           keyExtractor={(item) => item.id?.toString()}
           onEndReached={handleEndReached}
           onEndReachedThreshold={0.3}
-          style={[{ marginBottom: 60 }]}
           contentContainerStyle={{
             paddingHorizontal: 16,
             paddingBottom: 16,
