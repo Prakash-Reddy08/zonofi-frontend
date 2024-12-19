@@ -71,53 +71,58 @@ export const Templates: React.FC<TemplatesProps> = ({
           }}
         />
         <div className="campaign-template-list-item-card">
-          <div
-            className="campaign-template-list-item-header"
-            style={{ backgroundImage: `url(${template?.imageUri})` }}
-          />
-          <div>
-            <div className='campaign-template-list-item-content'>
-            <GetString
-              text={`🏠 ${workspace.spaceName}`}
-              fontStyle="semibold"
-              fontSize="12px"
-            />
+          <div className="campaign-template-list-item-normal">
             <div>
-              {processText(
-                {
-                  messages: template?.messages,
-                  templateDescription: template?.templateDescription ?? '',
-                },
-                theme
-              )}
-            </div>
-            </div>
-            <div
-              className="campaign-mobile-preview-hr-line"
-              style={globalStyles.mT12}
-            />
-            <div
-              className="campaign-mobile-preview-bottom-button"
-              style={{
-                ...theme.fontConfig.semiBold,
-                ...globalStyles.font14,
-                height: 42,
-              }}
-            >
-              <img src={SHARED_SVGS.ArrowLeftIcon} />
-              <span style={{ ...globalStyles.mL3 }}>Know More</span>
-            </div>
-            <div className="campaign-mobile-preview-hr-line" />
-            <div
-              className="campaign-mobile-preview-bottom-button"
-              style={{
-                ...theme.fontConfig.semiBold,
-                ...globalStyles.font14,
-                height: 42,
-              }}
-            >
-              <img src={SHARED_SVGS.ArrowLeftIcon} />
-              <span style={{ ...globalStyles.mL3 }}>May Be Later</span>
+              <div className="campaign-template-list-item-normal-content">
+                <div
+                  className="campaign-template-list-item-header"
+                  style={{ backgroundImage: `url(${template?.imageUri})` }}
+                />
+                <div className="campaign-template-list-item-content">
+                  <GetString
+                    text={`🏠 ${workspace.spaceName}`}
+                    fontStyle="semibold"
+                    fontSize="12px"
+                  />
+                  <div>
+                    {processText(
+                      {
+                        messages: template?.messages,
+                        templateDescription:
+                          template?.templateDescription ?? '',
+                      },
+                      theme
+                    )}
+                  </div>
+                </div>
+                <div
+                  className="campaign-mobile-preview-hr-line"
+                  style={globalStyles.mT12}
+                />
+                <div
+                  className="campaign-mobile-preview-bottom-button"
+                  style={{
+                    ...theme.fontConfig.semiBold,
+                    ...globalStyles.font14,
+                    height: 42,
+                  }}
+                >
+                  <img src={SHARED_SVGS.ArrowLeftIcon} />
+                  <span style={{ ...globalStyles.mL3 }}>Know More</span>
+                </div>
+                <div className="campaign-mobile-preview-hr-line" />
+                <div
+                  className="campaign-mobile-preview-bottom-button"
+                  style={{
+                    ...theme.fontConfig.semiBold,
+                    ...globalStyles.font14,
+                    height: 42,
+                  }}
+                >
+                  <img src={SHARED_SVGS.ArrowLeftIcon} />
+                  <span style={{ ...globalStyles.mL3 }}>May Be Later</span>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -215,6 +220,7 @@ export const Templates: React.FC<TemplatesProps> = ({
         setSelectedTemplate={setSelectedTemplate}
         selectedTemplate={selectedTemplate}
         templates={templates}
+        isTemplatesLoading={isTemplatesLoading}
       />
       {isTemplatesLoading ? (
         <div style={{ flex: 1, display: 'flex', backgroundColor: '#fff' }}>
