@@ -50,6 +50,7 @@ export const CatalogScreen: React.FC = () => {
     onDecrement,
     onAddToCart,
     onDelete,
+    onOpenMediaSearch,
   } = useCatalogScreen();
 
   return (
@@ -64,6 +65,7 @@ export const CatalogScreen: React.FC = () => {
         isPriceList={isPriceList}
         getCampaignDetailsResponse={getCampaignDetailsResponse}
         onSuccess={onSuccess}
+        onOpenMediaSearch={onOpenMediaSearch}
       />
       <Categories
         categories={categories}

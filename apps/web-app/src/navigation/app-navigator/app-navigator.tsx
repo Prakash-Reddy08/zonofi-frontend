@@ -19,6 +19,7 @@ import {
   OrderSuccessfull,
   Opps,
   CatalogScreen,
+  CatalogImageSearchScreen,
 } from '../../screens';
 import { isGuestAuthenticated } from '@zonofi/zono-money-store';
 
@@ -63,6 +64,10 @@ export const AppNavigator = () => {
           </Route>
           <Route path={WEBROUTES.CATALOGUE} element={<CatalogueScreen />} />
           <Route path={WEBROUTES.CATALOGUE_V2} element={<CatalogScreen />} />
+          <Route
+            path={WEBROUTES.CATALOGUE_IMAGE_SEARCH}
+            element={<CatalogImageSearchScreen />}
+          />
           <Route
             path={WEBROUTES.ORDER_SUCCESSFULL}
             element={<OrderSuccessfull />}

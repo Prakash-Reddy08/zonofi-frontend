@@ -90,6 +90,11 @@ import Cart from './svgs/cart.svg';
 import Search from './svgs/search.svg';
 import CameraBlue from './svgs/camera_cyan.svg';
 import DeleteRed from './svgs/delete-red.svg';
+import ImageUploadCharacter from './svgs/image-upload-character.svg';
+import ImageScanActive from './svgs/image-scan-active.svg';
+import ImageScanInActive from './svgs/image-scan-inactive.svg';
+import ImageAddActive from './svgs/image-add-active.svg';
+import ImageAddInactive from './svgs/image-add-inactive.svg';
 
 export const SVGS = {
   ZonoFiSmallLogo: ZonoFiSmallLogo,
@@ -178,6 +183,11 @@ export const SVGS = {
   Search,
   CameraBlue,
   DeleteRed,
+  ImageScanActive,
+  ImageScanInActive,
+  ImageAddActive,
+  ImageAddInactive,
+  ImageUploadCharacter
 };
 
 export const PNGS = {

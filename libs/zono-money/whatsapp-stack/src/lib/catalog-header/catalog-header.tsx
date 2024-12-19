@@ -13,6 +13,7 @@ interface CatalogHeaderProps {
   isCatalogue: boolean;
   isPriceList: boolean;
   getCampaignDetailsResponse: any;
+  onOpenMediaSearch: () => any;
   onSuccess: () => any;
 }
 
@@ -25,6 +26,7 @@ export const CatalogHeader: React.FC<CatalogHeaderProps> = ({
   isCatalogue,
   isPriceList,
   getCampaignDetailsResponse,
+  onOpenMediaSearch,
   onSuccess,
 }) => {
   const inviteData = useAppSelector(getCustomerInvite);
@@ -91,7 +93,7 @@ export const CatalogHeader: React.FC<CatalogHeaderProps> = ({
       </div>
       <div className="catalog-header-options">
         <img src={SVGS.Search} onClick={() => setShowSearch(true)} />
-        <img src={SVGS.Camera} />
+        <img src={SVGS.Camera} onClick={onOpenMediaSearch} />
         <img src={SVGS.Cart} onClick={onSuccess} />
       </div>
     </div>

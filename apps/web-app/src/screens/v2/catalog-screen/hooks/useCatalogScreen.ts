@@ -90,6 +90,10 @@ export const useCatalogScreen = () => {
     pageNo,
   ]);
 
+  const onOpenMediaSearch = () => {
+    navigate(WEBROUTES.CATALOGUE_IMAGE_SEARCH);
+  };
+
   const onScroll = () => {
     if (lastItemRef && lastItemRef?.current) {
       const reachedBottom = elementInViewport(lastItemRef?.current);
@@ -626,5 +630,6 @@ export const useCatalogScreen = () => {
     onDecrement,
     onAddToCart,
     onDelete,
+    onOpenMediaSearch,
   };
 };
