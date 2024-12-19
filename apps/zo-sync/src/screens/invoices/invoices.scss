@@ -72,6 +72,8 @@
       padding: 0;
       border: 1px solid #d9d9d9;
       border-radius: 6px;
+      max-height: 900px;
+      overflow-y: auto;
   
       .heading {
         display: flex;
@@ -196,11 +198,11 @@
           td.noinvoice_found {
             text-align: center;
             padding: 60px 0;
-            .icon {
-              display: block;
-            }
-          }
-          
+            vertical-align: middle;
+          }         
+          .icon {
+            display: block;
+          }                   
           tr:last-child td {
             border-bottom: transparent;
           }
