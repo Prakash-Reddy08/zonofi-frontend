@@ -9,11 +9,11 @@ import {
   useLazyGetCampaignCustomersQuery,
 } from '@zonofi/seller-rtk-store';
 import { isEmpty } from 'lodash';
-import { Strings } from '../../constants';
 import { usePagination } from '../../helpers';
 import { ChipsFilterView } from '../../common';
 import { colors, globalStyles } from '../../styles';
 import { mapStatusValue } from './map-metric-status';
+import { ACTUAL_HEIGHT, Strings } from '../../constants';
 import { CampaignStatusMap, ChipItem } from '../../types';
 import { CampaignEmptyView } from './campaign-empty-view';
 import { SearchOrStatsCard } from './search-or-stats-card';
@@ -76,13 +76,12 @@ export const CampaignCustomerView: React.FC<CampaignCustomerViewInterface> = ({
     if (
       !config.loading &&
       !config.paginatedLoading &&
-      !campaignCustomersResponse.isFetching &&
-      campaignCustomersResponse.data?.data?.customers
+      !campaignCustomersResponse.isFetching
     ) {
       const currentPageNo = campaignCustomersResponse?.originalArgs?.pageNo;
-      const filterData = campaignCustomersResponse.data?.data?.filter;
-      const customers = campaignCustomersResponse.data?.data?.customers;
-      const customerData = customers.map((customer) => {
+      const filterData = campaignCustomersResponse.data?.data?.filter ?? [];
+      const customers = campaignCustomersResponse.data?.data?.customers ?? [];
+      const customerData = customers?.map((customer) => {
         const {
           inviteId,
           customerCode,
@@ -104,50 +103,38 @@ export const CampaignCustomerView: React.FC<CampaignCustomerViewInterface> = ({
         };
       });
 
-      const updateCustomerData = () => {
-        setCampaignCustomerData((prevData) => {
-          if (currentPageNo === 1) {
-            return customerData ?? [];
+      setCampaignCustomerData((prevData) => {
+        if (currentPageNo === 1) {
+          return customerData ?? [];
+        } else {
+          if (currentPageNo !== lastPageNo) {
+            return [...prevData, ...(customerData ?? [])];
           } else {
-            if (currentPageNo !== lastPageNo) {
-              return [...prevData, ...(customerData ?? [])];
-            } else {
-              return prevData;
-            }
+            return prevData;
           }
-        });
-        setLastPageNo(currentPageNo);
-      };
+        }
+      });
+      const customerChipItems: ChipItem[] = filterData?.reduce(
+        (acc, filterItem) => {
+          if (filterItem.type === 'status') {
+            filterItem.options.forEach((option) => {
+              const mappedStatus =
+                CampaignStatusMap[
+                  option.name as keyof typeof CampaignStatusMap
+                ];
 
-      if (searchKey && searchKey.length > 2) {
-        updateCustomerData();
-      } else {
-        updateCustomerData();
-        const customerChipItems: ChipItem[] = filterData.reduce(
-          (acc, filterItem) => {
-            if (filterItem.type === 'status') {
-              filterItem.options.forEach((option) => {
-                const mappedStatus =
-                  CampaignStatusMap[
-                    option.name as keyof typeof CampaignStatusMap
-                  ];
-
-                acc.push({
-                  id: option.name,
-                  value: mappedStatus ?? 'Failed',
-                });
+              acc.push({
+                id: option.name,
+                value: mappedStatus ?? 'Failed',
               });
-            }
-            return acc;
-          },
-          [] as ChipItem[]
-        );
-
-        setCustomerStatsFilter([
-          { id: '', value: 'All' },
-          ...customerChipItems,
-        ]);
-      }
+            });
+          }
+          return acc;
+        },
+        [] as ChipItem[]
+      );
+      setCustomerStatsFilter([{ id: '', value: 'All' }, ...customerChipItems]);
+      setLastPageNo(currentPageNo);
     }
   }, [campaignCustomersResponse, config]);
 
@@ -186,25 +173,17 @@ export const CampaignCustomerView: React.FC<CampaignCustomerViewInterface> = ({
         chipsList={customerStatsFilter}
       />
       <View style={[globalStyles.mH16, { elevation: 3 }]}>
-        {campaignCustomerData?.length > 0 && (
-          <SearchOrStatsCard
-            showSearch={showSearch}
-            onSearchPress={onSearchPress}
-            campaignCustomerDataLength={campaignCustomerData?.length}
-            selectedStatsIds={selectedStatsIds}
-            totalCustomer={totalCustomer}
-            chiptItemValue={chiptItemValue}
-            isloading={campaignCustomersResponse?.isLoading || config.loading}
-          />
-        )}
+        <SearchOrStatsCard
+          showSearch={showSearch}
+          onSearchPress={onSearchPress}
+          campaignCustomerDataLength={campaignCustomerData?.length}
+          selectedStatsIds={selectedStatsIds}
+          totalCustomer={totalCustomer}
+          chiptItemValue={chiptItemValue}
+          isloading={campaignCustomersResponse?.isLoading || config.loading}
+        />
         {pageNo == 1 && config.loading ? (
-          <CampaignCustomerLoader
-            containerStyle={
-              campaignCustomerData?.length === 0
-                ? globalStyles.borderRdTop12
-                : {}
-            }
-          />
+          <CampaignCustomerLoader />
         ) : (
           <FlatList
             data={campaignCustomerData}
@@ -233,7 +212,15 @@ export const CampaignCustomerView: React.FC<CampaignCustomerViewInterface> = ({
               ) : null
             }
             ListEmptyComponent={() => (
-              <CampaignEmptyView title={Strings.NO_CUSTOMERS_ADDED} />
+              <CampaignEmptyView
+                emptyViewHeight={
+                  searchKey && searchKey?.length > 2
+                    ? ACTUAL_HEIGHT * 0.6
+                    : ACTUAL_HEIGHT * 0.7
+                }
+                needTopRadius={false}
+                title={Strings.NO_CUSTOMERS_FOUND}
+              />
             )}
           />
         )}
