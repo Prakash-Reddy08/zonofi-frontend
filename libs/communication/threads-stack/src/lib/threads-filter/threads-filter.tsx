@@ -120,11 +120,11 @@ export const ThreadsFilter: React.FC = () => {
             ) : null}
             <Box
               sx={{
-                width: '2px', // Thin line width
-                backgroundColor: '#ddd', // Light gray color
-                height: '425px', // Full height of parent container
-                margin: '8px 0', // Small spacing
-                alignSelf: 'center', // Center the vertical line horizontally
+                width: '2px', 
+                backgroundColor: '#ddd', 
+                height: '425px', 
+                margin: '8px 0', 
+                alignSelf: 'center', 
               }}
             />
             {/* Tabs End */}

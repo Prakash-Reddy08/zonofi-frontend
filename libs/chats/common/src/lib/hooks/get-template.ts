@@ -658,7 +658,11 @@ const getCampaignParams = (
   };
 };
 
-const getTemplateKey = (status: string): TemplateKeys | undefined => {
+const getTemplateKey = (
+  status: string,
+  templateName?: string
+): TemplateKeys | undefined => {
+  if (templateName?.includes('campaign')) return 'campaign';
   switch (status.toLowerCase()) {
     case 'addingitems':
       return 'new_order_created';
@@ -882,8 +886,11 @@ export const useGetTemplateFromData = (
       ? msgData.status?.toLowerCase()
       : type?.toLowerCase()
     : undefined;
-
-  const templateName = msgType ? getTemplateKey(msgType) : undefined;
+  const tmpName: string | undefined =
+    Object.keys(originalTemplate)?.length === 1
+      ? Object.keys(originalTemplate)?.[0]
+      : originalTemplate?.name || undefined;
+  const templateName = msgType ? getTemplateKey(msgType, tmpName) : undefined;
 
   if (type === MessageType.CHANNEL_UPDATE) {
     return { template: getTextTemplate(text), buttons: [] };

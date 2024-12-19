@@ -233,6 +233,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
             item?.id === CampaignMessage.CUSTOM_MESSAGE ? (
               <Box
                 sx={{ position: 'relative', width: '100%', maxWidth: '100%' }}
+                key={item?.msgId || index}
               >
                 <TextField
                   value={
@@ -310,26 +311,26 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
                   }}
                 >
                   {Object.values(CampaignMessage)?.map((option) => {
-                    console.log('item', item)
+  
                     return (
                       <MenuItem
                         key={option}
                         value={option}
                         onClick={() => {
-                          const data = campaignData?.messages?.map((x, i) => {
-                            if (index === i) {
+                          const updatedData = campaignData?.messages?.map((x, idx) => {
+                            if (idx === index) {
                               return {
                                 ...x,
                                 id: option,
                                 value: option,
                               };
-                            } else {
-                              return x;
                             }
+                            return x;
                           });
-                          console.log('data', data, item?.msgId, index);
-                          setData(data ?? []);
-                          onChange('messages', data);
+                        
+                          console.log('Updated Data:', updatedData, item?.msgId, index);
+                          setData(updatedData ?? []);
+                          onChange('messages', updatedData);
                           handleClose();
                         }}
                       >
@@ -363,19 +364,20 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
                   // })
                 }}
                 onChange={(e) => {
-                  const data = campaignData?.messages?.map((x) => {
-                    if (x?.msgId === item?.msgId) {
+                  const updatedData = campaignData?.messages?.map((x, idx) => {
+                    if (idx === index) {
                       return {
                         ...x,
                         id: e.target.value,
                         value: e.target.value,
                       };
-                    } else {
-                      return x;
                     }
+                    return x;
                   });
-                  setData(data ?? []);
-                  onChange('messages', data);
+                
+                  console.log('Updated Data:', updatedData, item?.msgId, index);
+                  setData(updatedData ?? []);
+                  onChange('messages', updatedData);
                 }}
                 input={
                   <OutlinedInput

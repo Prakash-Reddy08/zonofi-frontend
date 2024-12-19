@@ -53,6 +53,39 @@ export const processText = (
   return processedText;
 };
 
+export const processProductText = (
+  productData: {
+    messages: string[];
+    productDescription: string;
+  },
+  theme: Theme
+) => {
+  const messages = productData?.messages;
+  const processedText = productData?.productDescription
+    ?.split('\n\n')
+    .map((segment, index) => {
+      const replacedSegment = segment
+        .replace(/\*?\{\{(\d)\}\}\*?/g, (_, number) => {
+          const message =
+            `<span style="color: #1F1F1F;font-weight:600">${`${
+              messages[parseInt(number) - 1]
+            }`}</span>` ||
+            `<span style="color: #32A7E8;">${`{[${number}]}`}</span>`;
+          return message;
+        })
+        .replace(/\*/g, '');
+
+      return (
+        <div
+          key={index}
+          dangerouslySetInnerHTML={{ __html: replacedSegment }}
+          style={{ ...theme.fontConfig.regular, ...globalStyles.font14 }}
+        />
+      );
+    });
+  return processedText;
+};
+
 export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
   campaignData,
   fileData,
@@ -71,67 +104,13 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
     backgroundColor: '#E6F0FF',
   };
 
-  const renderCarouseEmptyItem = () => (
-    <div
-      className="campaign-mobile-preview-msg-template"
-      style={{ ...globalStyles.mR8, minWidth: 210, marginLeft: 0 }}
-    >
-      <div
-        className="campaign-mobile-preview-img"
-        style={{ padding: campaignData.uploadFile ? '0px' : '', marginTop: 6 }}
-      >
-        <img
-          src={SHARED_SVGS.Image}
-          alt="Uploaded"
-          style={{
-            width: '100%',
-            height: '100%',
-            borderRadius: 16,
-          }}
-        />
-      </div>
-
-      <div
-        style={{
-          ...globalStyles.mL8,
-          ...globalStyles.mR8,
-          ...globalStyles.mT4,
-        }}
-      >
-        <img src={SHARED_SVGS.Loader} style={{ width: '100%' }} />
-      </div>
-      <div
-        className="campaign-mobile-preview-hr-line"
-        style={globalStyles.mT12}
-      />
-      <div
-        className="campaign-mobile-preview-bottom-button"
-        style={{
-          ...theme.fontConfig.semiBold,
-          ...globalStyles.font14,
-        }}
-      >
-        <img src={SHARED_SVGS.ArrowLeftIcon} />
-        <span style={{ ...globalStyles.mL3 }}>Know More</span>
-      </div>
-      <div className="campaign-mobile-preview-hr-line" />
-      <div
-        className="campaign-mobile-preview-bottom-button"
-        style={{
-          ...theme.fontConfig.semiBold,
-          ...globalStyles.font14,
-          ...globalStyles.mB10,
-        }}
-      >
-        <img src={SHARED_SVGS.ArrowLeftIcon} />
-        <span style={{ ...globalStyles.mL3 }}>May Be Later</span>
-      </div>
-    </div>
-  );
-
   const renderCarousItem = (product: {
     imgUrl: string;
     productDescription: string;
+    messages: {
+      id: string;
+      value: string;
+    }[];
   }) => {
     return (
       <div
@@ -147,11 +126,20 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
             border: 'none',
           }}
         >
-          <img
+          {/* <img
             src={product?.imgUrl}
             alt="Uploaded"
             style={{
               width: '80%',
+              height: '100%',
+              borderRadius: 16,
+            }}
+          /> */}
+          <img
+            src={SHARED_SVGS.Image}
+            alt="Uploaded"
+            style={{
+              width: '100%',
               height: '100%',
               borderRadius: 16,
             }}
@@ -165,11 +153,16 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
             ...globalStyles.mT4,
           }}
         >
-          <GetString
-            text={product?.productDescription}
-            fontStyle="semibold"
-            fontSize="14px"
-          />
+          <img src={SHARED_SVGS.Loader} style={{ width: '100%' }} />
+          {/* <div>
+            {processProductText(
+              {
+                messages: product?.messages?.map((x) => x?.value),
+                productDescription: product?.productDescription ?? '',
+              },
+              theme
+            )}
+          </div> */}
         </div>
         <div
           className="campaign-mobile-preview-hr-line"
@@ -274,7 +267,8 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
                 ...globalStyles.font14,
               }}
             >
-              Know More
+              <img src={SHARED_SVGS.ArrowLeftIcon} />
+              <span style={{ ...globalStyles.mL3 }}>Know More</span>
             </div>
             <div className="campaign-mobile-preview-hr-line" />
             <div
@@ -285,7 +279,8 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
                 ...globalStyles.mB10,
               }}
             >
-              May Be Later
+              <img src={SHARED_SVGS.ArrowLeftIcon} />
+              <span style={{ ...globalStyles.mL3 }}>May Be Later</span>
             </div>
           </div>
         ) : (
@@ -328,12 +323,7 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
                 campaignData?.productList?.map((product) =>
                   renderCarousItem(product)
                 )
-              ) : (
-                <>
-                  {renderCarouseEmptyItem()}
-                  {renderCarouseEmptyItem()}
-                </>
-              )}
+              ) : null}
             </div>
           </div>
         )}
