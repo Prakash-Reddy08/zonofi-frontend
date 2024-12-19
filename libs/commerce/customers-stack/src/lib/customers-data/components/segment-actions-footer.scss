@@ -2,7 +2,6 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background-color: #102a43;
   padding: 12px 16px;
   color: #fff;
   font-family: Arial, sans-serif;
@@ -13,6 +12,7 @@
     display: flex;
     align-items: center;
     gap: 16px;
+    font-size: 14px;
   }
   .customer-info {
     flex: 1;
@@ -44,6 +44,7 @@
     align-items: center;
     cursor: pointer;
     min-width: 120px;
+    min-height: 44px;
   }
 
   .select-segments-btn {

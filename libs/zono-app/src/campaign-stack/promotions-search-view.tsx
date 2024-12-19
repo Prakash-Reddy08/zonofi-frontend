@@ -11,10 +11,10 @@ import {
 import { SearchView } from '../common';
 import { ZONOAPPROUTES } from '../constants';
 import { CampaignItemView } from '../seller-action-stack';
+import { useNavigation } from '@react-navigation/native';
 
-interface PromotionsSearchView {}
-
-export const PromotionsSearchView: React.FC<PromotionsSearchView> = () => {
+export const PromotionsSearchView: React.FC = () => {
+  const navigation = useNavigation();
   const [fetchCampaigns, campaignsResponse] = useGetAllCampaignsMutation();
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount) ?? {};
   const workspaceId = useAppSelector(getWorkspaceId) ?? '';

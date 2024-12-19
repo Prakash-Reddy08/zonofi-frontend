@@ -39,7 +39,7 @@ export const CampaignItemView: React.FC<CampaignItemProps> = ({
         },
         {
           id: 1,
-          title: Strings.IMPRESSION,
+          title: `${Strings.IMPRESSION}s`,
           value: getMetricValue(item?.metric?.impressions),
         },
         {

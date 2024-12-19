@@ -76,7 +76,7 @@ export const ThreadsList: React.FC<ThreadsListProps> = ({
   }, [closedIssues, filteredChannels, isArchived, threadsData]);
 
   const estimateSize = useCallback(
-    () => (type === ChannelTypeEnum.ISSUETHREAD ? 78 : 60),
+    () => (type === ChannelTypeEnum.ISSUETHREAD ? 78 : 72),
     [type]
   );
 
@@ -128,20 +128,18 @@ export const ThreadsList: React.FC<ThreadsListProps> = ({
           height: `${rowVirtualizer.getTotalSize()}px`,
         }}
       >
-        {rowVirtualizer.getVirtualItems().map((virtualItem) =>
-          data[virtualItem.index] ? (
-            <div
-              key={data[virtualItem.index].id}
-              className="threads-list-item"
-              style={{
-                height: `${virtualItem.size}px`,
-                transform: `translateY(${virtualItem.start}px)`,
-              }}
-            >
-              <ThreadsTab tab={data[virtualItem.index]} />
-            </div>
-          ) : null
-        )}
+        {rowVirtualizer
+          .getVirtualItems()
+          .map((virtualItem) =>
+            data[virtualItem.index] ? (
+              <ThreadsTab
+                key={data[virtualItem.index].id}
+                tab={data[virtualItem.index]}
+                size={virtualItem.size}
+                start={virtualItem.start}
+              />
+            ) : null
+          )}
       </div>
     </div>
   );

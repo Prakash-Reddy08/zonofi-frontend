@@ -91,7 +91,8 @@ interface CustomerListProps {
   setRemoveSegments?: React.Dispatch<React.SetStateAction<boolean>>;
   assignSegments?: boolean;
   removeSegments?: boolean;
-  getCustomerList?: any;
+  refreshCustomerScreen?: () => void;
+  setSelectedAction?: React.Dispatch<React.SetStateAction<string>>;
 }
 
 export const CustomersData: React.FC<CustomerListProps> = ({
@@ -117,7 +118,8 @@ export const CustomersData: React.FC<CustomerListProps> = ({
   setRemoveSegments,
   assignSegments,
   removeSegments,
-  getCustomerList,
+  refreshCustomerScreen,
+  setSelectedAction,
 }) => {
   const [inviteViaEmail, inviteResponse] = useInviteViaEmailMutation();
   const [bulkinviteViaEmail, bulkinviteViaEmailResponse] =
@@ -518,8 +520,8 @@ export const CustomersData: React.FC<CustomerListProps> = ({
           isActive: item.isActive,
         },
         customerCode: item?.distributorCode,
-        segments: <Chips tags={segmentsChips} />,
         routes: <Chips tags={routeChips} />,
+        segments: <Chips tags={segmentsChips} />,
         mobileNumber: item?.phone,
         numberOfDivisions: item?.divisionCount,
         dlNumber: item.dlNumber,
@@ -877,7 +879,14 @@ export const CustomersData: React.FC<CustomerListProps> = ({
       if (selectedRows?.length > 0) {
         setSelectedRows([]);
       } else {
-        setSelectedRows(customersList?.filter((x) => x?.status === 'N') || []);
+        console.log('invite', bulkInvite, assignSegments);
+        if (bulkInvite) {
+          setSelectedRows(
+            customersList?.filter((x) => x?.status === 'N') || []
+          );
+        } else if (assignSegments || removeSegments) {
+          setSelectedRows(customersList || []);
+        }
       }
     },
   };
@@ -889,7 +898,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
     setSortDirection,
     SVGS.sortbyIcon,
     () => {},
-    bulkInvite ? checkboxData : undefined
+    bulkInvite || assignSegments || removeSegments ? checkboxData : undefined
   );
 
   const inviteAll = (type: string) => {
@@ -947,6 +956,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
         columns={columns}
         data={getRowCellDataMap(customersList ?? []) ?? []}
         wrapperClassName="fixActionColumn"
+        overrideCellWidth={true}
       />
       {renderModal()}
       {editGroupModal && renderAddTeamModal()}
@@ -1059,6 +1069,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
             } else if (removeSegments) {
               setRemoveSegments?.(false);
             }
+            setSelectedAction?.('');
           }}
           primaryBtnAction={() => {
             if (assignSegments) {
@@ -1069,8 +1080,13 @@ export const CustomersData: React.FC<CustomerListProps> = ({
           }}
           selectedCountText={`${selectedRows.length} Customers Selected`}
           primaryBtnIcon="arrowright"
-          primaryBtnText="Select Segments"
+          primaryBtnText="Select"
           selectedSegments={selectedRows.length}
+          primaryBtnStyles={{
+            width: '120px',
+            minHeight: '44px',
+          }}
+          bgColor={assignSegments ? '#102a43' : '#451314'}
         />
       ) : null}
       {segmentDrawerType !== null && (
@@ -1079,7 +1095,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
           onClose={() => setSegmentDrawerType(null)}
           type={segmentDrawerType}
           selectedCustomers={selectedRows}
-          getCustomerList={getCustomerList}
+          refreshCustomerScreen={refreshCustomerScreen}
         />
       )}
     </>

@@ -42,7 +42,9 @@ export const MetricRowCard: React.FC<MetricRowCardInterface> = ({
                 </Text>
               </View>
               {index < metricsData.length - 1 && (
-                <Text>{Strings.DOT_SEPERATOR_M}</Text>
+                <Text style={{ color: colors['lightTheme'].dimGray }}>
+                  {Strings.DOT_SEPERATOR_M}
+                </Text>
               )}
             </>
           );

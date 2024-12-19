@@ -5,18 +5,18 @@ interface SegmentItemProps {
   text: string;
   badge: number;
   isExpanded: boolean;
-  setIsExpanded: React.Dispatch<React.SetStateAction<boolean>>;
+  toggleExpand: () => void;
 }
 export const SegmentItem: React.FC<SegmentItemProps> = ({
   text,
   badge,
   isExpanded,
-  setIsExpanded,
+  toggleExpand,
 }) => {
   return (
     <div
       className={`segment-toggle ${isExpanded ? 'expanded' : ''}`}
-      onClick={() => setIsExpanded((prev) => !prev)}
+      onClick={toggleExpand}
     >
       <span className={`caret ${isExpanded ? 'open' : ''}`}>
         <Icon type="antdesign" name="caretright" size={12} color="#000" />

@@ -1,23 +1,26 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
+  actionToastContent,
   CustomerData,
+  dispatch,
   Folder,
   getUserData,
   getWorkspaceId,
+  MultiToastType,
+  updateActionToastData,
   useAddChannelMemberMutation,
   useAppSelector,
   useCreateChannelMutation,
   useLazyGetChannelsQuery,
 } from '@zonofi/seller-rtk-store';
 
-const tabs = [{ tabName: 'Routes' }, { tabName: 'Customer Segments' }];
 interface UseAssignSegmentsAndRoutes {
   selectedCustomers: CustomerData[];
-  getCustomersList?: any;
+  refreshCustomerScreen?: () => void;
 }
 export const useAssignSegmentsAndRoutes = ({
   selectedCustomers,
-  getCustomersList,
+  refreshCustomerScreen,
 }: UseAssignSegmentsAndRoutes) => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const user = useAppSelector(getUserData);
@@ -26,10 +29,14 @@ export const useAssignSegmentsAndRoutes = ({
   const [selectedTab, setSelectedTab] = useState<number>(0);
   const [routes, setRoutes] = useState<Folder>();
   const [customerSegments, setCustomerSegments] = useState<Folder>();
-  const [searchText, setSearchText] = useState('');
+  const [routesSearchText, setRoutesSearchText] = useState('');
+  const [segmentsSearchText, setSegmentsSearchText] = useState('');
+  const [routesAddText, setRoutesAddText] = useState('');
+  const [segmentsAddText, setSegmentsAddText] = useState('');
   const [selectedRouteSegments, setSelectedRouteSegments] = useState<string[]>(
     []
   );
+  const [creatingNewChannel, setCreatingNewChannel] = useState(false);
   const [createChannel, createChannelResponse] = useCreateChannelMutation();
   const [selectedCustomerSegments, setSelectedCustomerSegments] = useState<
     string[]
@@ -43,10 +50,37 @@ export const useAssignSegmentsAndRoutes = ({
     setSelectedRouteSegments([]);
   };
 
-  const createNewChannel = (value: string) => {
+  const searchText = selectedTab === 0 ? routesSearchText : segmentsSearchText;
+  const setSearchText =
+    selectedTab === 0 ? setRoutesSearchText : setSegmentsSearchText;
+  const addText = selectedTab === 0 ? routesAddText : segmentsAddText;
+  const setAddText = selectedTab === 0 ? setRoutesAddText : setSegmentsAddText;
+  const tabs = useMemo(
+    () => [
+      {
+        tabName: `Routes${
+          selectedRouteSegments.length > 0
+            ? ' (' + selectedRouteSegments.length + ')'
+            : ''
+        }`,
+      },
+      {
+        tabName: `Customer Segments${
+          selectedCustomerSegments.length > 0
+            ? ' (' + selectedCustomerSegments.length + ')'
+            : ''
+        }`,
+      },
+    ],
+    [selectedCustomerSegments, selectedRouteSegments]
+  );
+
+  const createNewChannel = async (value: string) => {
+    if (!value) return;
     const folderId = selectedTab === 0 ? routes?.id : customerSegments?.id;
     if (!folderId) return;
-    createChannel({
+    setCreatingNewChannel(true);
+    const newChannel = await createChannel({
       workspaceId,
       inviteId: inviteId || '',
       channelName: value,
@@ -54,6 +88,33 @@ export const useAssignSegmentsAndRoutes = ({
       folderId: folderId,
       sellerWorkspaceId: workspaceId,
     });
+    await getChannelsAPI({
+      inviteId,
+      workspaceId,
+      sellerWorkspaceId: workspaceId,
+    });
+    if ('data' in newChannel) {
+      const { id, channelName } = newChannel.data;
+      const actionToastContentData = actionToastContent({
+        actionPerformed: 'created',
+        entity: 'channel',
+      });
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: actionToastContentData.title,
+          description: `"${channelName}" has been successfully created`,
+          type: MultiToastType.SUCCESS,
+        })
+      );
+      if (selectedTab === 0) {
+        setSelectedRouteSegments([...selectedRouteSegments, id]);
+      } else {
+        setSelectedCustomerSegments([...selectedCustomerSegments, id]);
+      }
+      setAddText('');
+      setCreatingNewChannel(false);
+    }
   };
   const filterFolderByName = (
     folder: Folder,
@@ -84,28 +145,43 @@ export const useAssignSegmentsAndRoutes = ({
 
     return undefined;
   };
-  const onSearch = (value: string) => {
-    setSearchText(value);
+  const addMembersAndCustomersToChannel = async (
+    channelIds: string[],
+    customerIds: string[]
+  ) => {
+    await Promise.all(
+      channelIds.map((id) => {
+        return addChannelMembers({
+          channelId: id,
+          workspaceId,
+          inviteId,
+          customerIds,
+          sellerWorkspaceId: workspaceId,
+          members: [],
+          userId,
+        });
+      })
+    );
   };
   const addCustomersToChannels = async () => {
     const channelIds = [...selectedCustomerSegments, ...selectedRouteSegments];
     try {
       setIsAssigningCustomers(true);
       const selectedCustomerIds = selectedCustomers.map((c) => c.id);
-      await Promise.all(
-        channelIds.map((id) => {
-          addChannelMembers({
-            channelId: id,
-            workspaceId,
-            inviteId,
-            customerIds: selectedCustomerIds,
-            sellerWorkspaceId: workspaceId,
-            members: [],
-            userId,
-          });
+      await addMembersAndCustomersToChannel(channelIds, selectedCustomerIds);
+      const actionToastContentData = actionToastContent({
+        actionPerformed: 'assigned',
+        entity: 'segments',
+      });
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: actionToastContentData.title,
+          description: `Successfully assigned ${channelIds.length} new segments to ${selectedCustomerIds.length} customers.`,
+          type: MultiToastType.SUCCESS,
         })
       );
-      getCustomersList?.();
+      refreshCustomerScreen?.();
     } catch (error) {
       console.log(error);
     } finally {
@@ -154,13 +230,13 @@ export const useAssignSegmentsAndRoutes = ({
 
   useEffect(() => {
     const timeout = setTimeout(() => {
+      const routesFolder = getChannelsAPIResponse.data?.folders.find(
+        (f) => f.name === 'routes'
+      );
+      const customerSegmentFolder = getChannelsAPIResponse.data?.folders.find(
+        (f) => f.name === 'customer_segment'
+      );
       if (!searchText) {
-        const routesFolder = getChannelsAPIResponse.data?.folders.find(
-          (f) => f.name === 'routes'
-        );
-        const customerSegmentFolder = getChannelsAPIResponse.data?.folders.find(
-          (f) => f.name === 'customer_segment'
-        );
         if (routesFolder) {
           setRoutes(routesFolder);
         }
@@ -168,13 +244,13 @@ export const useAssignSegmentsAndRoutes = ({
           setCustomerSegments(customerSegmentFolder);
         }
       } else {
-        if (routes) {
-          const filteredRoutes = filterFolderByName(routes, searchText);
+        if (routesFolder) {
+          const filteredRoutes = filterFolderByName(routesFolder, searchText);
           setRoutes(filteredRoutes);
         }
-        if (customerSegments) {
+        if (customerSegmentFolder) {
           const filteredSegments = filterFolderByName(
-            customerSegments,
+            customerSegmentFolder,
             searchText
           );
           setCustomerSegments(filteredSegments);
@@ -184,16 +260,6 @@ export const useAssignSegmentsAndRoutes = ({
     return () => clearTimeout(timeout);
   }, [searchText]);
 
-  useEffect(() => {
-    if (createChannelResponse.isSuccess) {
-      getChannelsAPI({
-        inviteId,
-        workspaceId,
-        sellerWorkspaceId: workspaceId,
-      });
-    }
-  }, [createChannelResponse]);
-  console.log(customerSegments);
   return {
     clearAllSelected,
     routes,
@@ -201,7 +267,6 @@ export const useAssignSegmentsAndRoutes = ({
     selectedTab,
     setSelectedTab,
     tabs,
-    onSearch,
     searchText,
     selectedRouteSegments,
     setSelectedRouteSegments,
@@ -212,5 +277,9 @@ export const useAssignSegmentsAndRoutes = ({
     isAssigningCustomers,
     createNewChannel,
     createChannelResponse,
+    setSearchText,
+    addText,
+    setAddText,
+    creatingNewChannel,
   };
 };

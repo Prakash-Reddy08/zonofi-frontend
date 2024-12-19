@@ -1,3 +1,4 @@
+import { getConfigValue } from '@zonofi/common';
 import {
   useAppSelector,
   getWorkspaceId,
@@ -16,6 +17,7 @@ export const useTemplates = () => {
 
   const workspaceId = useAppSelector(getWorkspaceId);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+  const isProdEnv = getConfigValue('APP_ENV') === 'PROD';
 
   const sellerWorkspaceId =
     selectedPrincipal.principalWorkspaceId || workspaceId;
@@ -44,7 +46,7 @@ export const useTemplates = () => {
         const bodyTextValues = campaignBody?.example?.body_text?.[0] ?? [];
         const campaignDescription =
           campaignBody?.text.replace(
-            /{{(\d+)}}/g,
+            /\*?\{\{(\d)\}\}\*?/g,
             (_, index) => bodyTextValues[index - 1]
           ) ?? '';
         const productView = campaign?.components?.some(
@@ -66,42 +68,55 @@ export const useTemplates = () => {
               x?.components
                 ?.find((y) => y?.type === 'BODY')
                 ?.text?.replace(
-                  /{{(\d+)}}/g,
+                  /\*?\{\{(\d)\}\}\*?/g,
                   (_, index) => bodyTextValues[index - 1]
                 ) ?? '';
+
             return {
               imgUrl,
-              productDescription,
+              productDescription: productDescription?.replace(
+                '_Get instant quote!_ 🛒',
+                ''
+              ),
             };
           }) ?? [];
+
+        const messages = campaignBody?.example?.body_text?.[0]
+          ? campaignBody?.example?.body_text?.[0]?.map((value, index) => ({
+              id: Object.values(CampaignMessage)?.includes(
+                value as CampaignMessage
+              )
+                ? value
+                : CampaignMessage.CUSTOM_MESSAGE,
+              value: '',
+              msgId: `message${index + 1}`,
+            }))
+          : [];
+        const messages_ = campaignBody?.example?.body_text?.[0] ?? [];
         return {
-          //
-          campaignName: campaign?.name,
+          campaignTitle: campaign?.name
+            ?.replace('_2_zono_digital_prod_v1', '')
+            ?.replace('_zono_digital_qa_v1', ''),
+          environment: campaign?.name?.includes('prod') ? 'prod' : 'qa',
+          campaignName: messages_?.[0],
           campaignDescription,
           templateDescription: campaignBody?.text ?? '',
           productView,
           imageUri,
           productList,
-          messages: campaignBody?.example?.body_text?.[0]
-            ? campaignBody?.example?.body_text?.[0]?.map((value, index) => ({
-                id: Object.values(CampaignMessage)?.includes(
-                  value as CampaignMessage
-                )
-                  ? value
-                  : CampaignMessage.CUSTOM_MESSAGE,
-                value,
-                msgId: `message${index + 1}`
-              }))
-            : [],
+          messages,
           template: campaign,
         };
       }) ?? [];
+    const filteredData = isProdEnv
+      ? data?.filter((x) => x?.environment === 'prod')
+      : data?.filter((x) => x?.environment === 'qa');
     if (templateType === SelectedTemplate.CAROUSEL) {
-      return data?.filter((x) => x?.productView === 'GALLERY');
+      return filteredData?.filter((x) => x?.productView === 'GALLERY');
     } else if (templateType === SelectedTemplate.ONE_FRAME) {
-      return data?.filter((x) => x?.productView === 'LIST');
+      return filteredData?.filter((x) => x?.productView === 'LIST');
     } else {
-      return data;
+      return filteredData;
     }
   };
 

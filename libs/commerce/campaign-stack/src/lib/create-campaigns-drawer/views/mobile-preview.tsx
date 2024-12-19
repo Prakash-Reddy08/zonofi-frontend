@@ -16,7 +16,17 @@ interface MobilePreviewProps {
   openUploadModal: boolean;
 }
 
-export const processText = (campaignData: CampaignDataProps, theme: Theme) => {
+export const processText = (
+  campaignData: {
+    messages?: {
+      id: string;
+      value: string;
+      msgId: string;
+    }[];
+    templateDescription: string;
+  },
+  theme: Theme
+) => {
   const messages = campaignData?.messages?.map((x) => x?.value) ?? [];
   const processedText = campaignData?.templateDescription
     ?.split('\n\n')
@@ -26,7 +36,7 @@ export const processText = (campaignData: CampaignDataProps, theme: Theme) => {
           // Find the corresponding message or fallback to [number] if message is empty
           const message =
             messages[parseInt(number) - 1] ||
-            `<span style="color: #32A7E8;">${`[${number}]`}</span>`;
+            `<span style="color: #32A7E8;">${`{[${number}]}`}</span>`;
           return message;
         })
         .replace(/\*/g, ''); // Remove any remaining asterisks
@@ -61,7 +71,7 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
     backgroundColor: '#E6F0FF',
   };
 
-  const renderCarouselItem = () => (
+  const renderCarouseEmptyItem = () => (
     <div
       className="campaign-mobile-preview-msg-template"
       style={{ ...globalStyles.mR8, minWidth: 210, marginLeft: 0 }}
@@ -101,7 +111,8 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
           ...globalStyles.font14,
         }}
       >
-        Know More
+        <img src={SHARED_SVGS.ArrowLeftIcon} />
+        <span style={{ ...globalStyles.mL3 }}>Know More</span>
       </div>
       <div className="campaign-mobile-preview-hr-line" />
       <div
@@ -112,10 +123,83 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
           ...globalStyles.mB10,
         }}
       >
-        May Be Later
+        <img src={SHARED_SVGS.ArrowLeftIcon} />
+        <span style={{ ...globalStyles.mL3 }}>May Be Later</span>
       </div>
     </div>
   );
+
+  const renderCarousItem = (product: {
+    imgUrl: string;
+    productDescription: string;
+  }) => {
+    return (
+      <div
+        className="campaign-mobile-preview-msg-template"
+        style={{ ...globalStyles.mR8, minWidth: 210, marginLeft: 0 }}
+      >
+        <div
+          className="campaign-mobile-preview-img"
+          style={{
+            padding: campaignData.uploadFile ? '0px' : '',
+            marginTop: 6,
+            backgroundColor: 'transparent',
+            border: 'none',
+          }}
+        >
+          <img
+            src={product?.imgUrl}
+            alt="Uploaded"
+            style={{
+              width: '80%',
+              height: '100%',
+              borderRadius: 16,
+            }}
+          />
+        </div>
+
+        <div
+          style={{
+            ...globalStyles.mL8,
+            ...globalStyles.mR8,
+            ...globalStyles.mT4,
+          }}
+        >
+          <GetString
+            text={product?.productDescription}
+            fontStyle="semibold"
+            fontSize="14px"
+          />
+        </div>
+        <div
+          className="campaign-mobile-preview-hr-line"
+          style={globalStyles.mT12}
+        />
+        <div
+          className="campaign-mobile-preview-bottom-button"
+          style={{
+            ...theme.fontConfig.semiBold,
+            ...globalStyles.font14,
+          }}
+        >
+          <img src={SHARED_SVGS.ArrowLeftIcon} />
+          <span style={{ ...globalStyles.mL3 }}>Order Now</span>
+        </div>
+        <div className="campaign-mobile-preview-hr-line" />
+        <div
+          className="campaign-mobile-preview-bottom-button"
+          style={{
+            ...theme.fontConfig.semiBold,
+            ...globalStyles.font14,
+            ...globalStyles.mB10,
+          }}
+        >
+          <img src={SHARED_SVGS.View} />
+          <span style={{ ...globalStyles.mL3 }}>View Catalogue</span>
+        </div>
+      </div>
+    );
+  };
 
   return (
     <div className="campaign-mobile-preview">
@@ -163,7 +247,16 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
                 text={`🏠 ${workspace.spaceName}`}
                 fontStyle="semibold"
               />
-              <div>{processText(campaignData, theme)}</div>
+              <div>
+                {processText(
+                  {
+                    messages: campaignData?.messages,
+                    templateDescription:
+                      campaignData?.templateDescription ?? '',
+                  },
+                  theme
+                )}
+              </div>
               <GetString
                 text="📦 Limited stock, so hurry!"
                 fontStyle="semibold"
@@ -199,10 +292,8 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
           <div>
             <div className="campaign-mobile-preview-carousel-name">
               <GetString
-                text="You"
+                text={`🏠 ${workspace.spaceName}`}
                 fontStyle="semibold"
-                fontColor="#32A7E8"
-                fontSize="12px"
               />
               <GetString
                 text={
@@ -210,13 +301,39 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
                     ? campaignData.campaignName
                     : 'Campaign name appears here'
                 }
-                fontStyle="regular"
-                fontSize="12px"
+                fontStyle="semibold"
+                fontSize="14px"
+                style={{ ...globalStyles.mT2, ...globalStyles.mB3 }}
+              />
+              <div>
+                {processText(
+                  {
+                    messages: campaignData?.messages,
+                    templateDescription:
+                      campaignData?.templateDescription ?? '',
+                  },
+                  theme
+                )}
+              </div>
+              <GetString
+                text="📦 Limited stock, so hurry!"
+                fontStyle="semibold"
+                style={{ ...globalStyles.mT12 }}
               />
             </div>
+
             <div className="campaign-mobile-preview-carousel-container">
-              {renderCarouselItem()}
-              {renderCarouselItem()}
+              {campaignData?.productList &&
+              campaignData?.productList?.length > 0 ? (
+                campaignData?.productList?.map((product) =>
+                  renderCarousItem(product)
+                )
+              ) : (
+                <>
+                  {renderCarouseEmptyItem()}
+                  {renderCarouseEmptyItem()}
+                </>
+              )}
             </div>
           </div>
         )}
