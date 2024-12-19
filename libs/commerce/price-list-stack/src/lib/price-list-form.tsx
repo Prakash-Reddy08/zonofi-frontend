@@ -18,6 +18,7 @@ import {
   getWorkspaceId,
   useLazyPincodeQuery,
   PriceListState,
+  useLazySegementQuery,
 } from '@zonofi/seller-rtk-store';
 import { Radio } from '@mui/material';
 import moment from 'moment';
@@ -45,6 +46,7 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
   const [cfaOptions, setCfaOptions] = useState<Option[]>([]);
   const [customerOptions, setCustomerOption] = useState<any>([]);
   const [pinCodeOptions, setPincodeOptions] = useState<Option[]>([]);
+  const [segmentOptions, setSegmentOptions] = useState<Option[]>([]);
 
   //Code Validation
   const [validateCode, setValidateCode] = useState({
@@ -54,6 +56,9 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
 
   //API for Pincode
   const [getPincodeReq, pincodeRes] = useLazyPincodeQuery();
+
+  //API for Segement
+  const [getSegementReq, segementRes] = useLazySegementQuery();
   // API for CFA
   const [cfaRequest, cfaResponse] = useLazyGetAllLocationsQuery();
   // API for Customers
@@ -146,6 +151,19 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
       );
     }
   }, [cfaResponse]);
+
+  useEffect(() => {
+    if (segementRes.isSuccess) {
+      setSegmentOptions(
+        segementRes?.data?.segment?.map((segment) => {
+          return {
+            name: segment?.name,
+            id: segment?.id,
+          };
+        })
+      );
+    }
+  }, [segementRes]);
 
   // seeting the option list for CFA
   useEffect(() => {
@@ -282,33 +300,6 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
       {/* Multiline DropDown  */}
       <div className="multi-drop-down">
         <MultiInputDropDwon
-          title="Pincode"
-          placeholder={
-            priceListData?.pincodeValue?.length === 0 ? 'Search Pincode' : ''
-          }
-          disabled={
-            priceListData?.customerValue?.length > 0 ||
-            priceListData?.cfaValue?.length > 0
-              ? true
-              : false
-          }
-          value={priceListData?.pincodeValue}
-          onSelectValue={(val) => {
-            onChange('pincodeValue', val);
-            onChange('pincode', val?.map((item: Option) => item?.name) || []);
-          }}
-          options={pinCodeOptions}
-          setAvatar={
-            <img
-              alt="location"
-              src={SHARED_SVGS.LocationIcon}
-              width={'24px'}
-              height={'24px'}
-            />
-          }
-        />
-        <span className="price-list-or-text">OR</span>
-        <MultiInputDropDwon
           title="CFAs Selection"
           placeholder={
             priceListData?.cfaValue?.length === 0 ? 'Search CFA' : ''
@@ -330,6 +321,35 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
             );
           }}
           options={cfaOptions}
+        />
+
+        <span className="price-list-or-text">OR</span>
+
+        <MultiInputDropDwon
+          title="Segments"
+          placeholder={
+            priceListData?.pincodeValue?.length === 0 ? 'Search Segment' : ''
+          }
+          disabled={
+            priceListData?.customerValue?.length > 0 ||
+            priceListData?.cfaValue?.length > 0
+              ? true
+              : false
+          }
+          value={priceListData?.pincodeValue}
+          onSelectValue={(val) => {
+            onChange('pincodeValue', val);
+            onChange('pincode', val?.map((item: Option) => item?.name) || []);
+          }}
+          options={segmentOptions}
+          setAvatar={
+            <img
+              alt="location"
+              src={SHARED_SVGS.LocationIcon}
+              width={'24px'}
+              height={'24px'}
+            />
+          }
         />
         <span className="price-list-or-text">OR</span>
         <MultiInputDropDwon

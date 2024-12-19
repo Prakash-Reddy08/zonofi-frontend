@@ -240,6 +240,12 @@ export const priceListApi = Api.injectEndpoints({
         method: 'GET',
       }),
     }),
+    segement: builder.query<any, any>({
+      query: (args) => ({
+        url: `communication-v2/api/folder/channels/${args.workspaceId}?type=segement`,
+        method: 'GET',
+      }),
+    }),
   }),
 });
 
@@ -253,4 +259,5 @@ export const {
   useLazyValidatePriceListQuery,
   useUpdatePriceListMutation,
   usePriceListSearchMutation,
+  useLazySegementQuery,
 } = priceListApi;
