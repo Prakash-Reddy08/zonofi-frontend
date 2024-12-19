@@ -1,12 +1,13 @@
 import { FlashList } from '@shopify/flash-list/src';
+import { getFormattedAmount } from '@zonofi/common';
 import {
+  getActivePoOrderFiles,
   getCurrentChannel,
-  getSelectedPrincipalAccount,
   getWorkspaceId,
-  ProductVariant,
   ProductVariants,
   useAppSelector,
   useGetCampaignProductsMutation,
+  useLazyListCartQuery,
 } from '@zonofi/seller-rtk-store';
 import {
   ACTUAL_WIDTH,
@@ -23,6 +24,7 @@ import {
   TopHeader,
   useGetProductsList,
   usePagination,
+  ViewCart,
   ZONOAPPROUTES,
 } from '@zonofi/zono-app';
 import { camelCase, isEmpty, startCase } from 'lodash';
@@ -33,10 +35,19 @@ export const CampaignOrderScreen: React.FC<
   CampaignStackNavProps<'CampaignOrderScreen'>
 > = ({ navigation, route }) => {
   // Destructuring route params
-  const { id: campaignId = '12480f81-6cde-43bc-bd6c-f4bd2834d7ab' } =
-    route?.params || {};
+  const { id: campaignId } = route?.params || {};
 
-  const [headerSelectionTab, setHeaderOptions] = React.useState([
+  // Rtk Query
+  const [fetchCampaignProduct, campaignProductsResponse] =
+    useGetCampaignProductsMutation();
+  const [fetchCart] = useLazyListCartQuery();
+  // Redux state
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const currentChannel = useAppSelector(getCurrentChannel);
+  const cartData = useAppSelector(getActivePoOrderFiles);
+  // Local State
+  const [productList, setProductList] = React.useState<ProductVariants[]>([]);
+  const [tabList, setTabList] = React.useState([
     {
       id: 0,
       title: Strings.RECOMMEND,
@@ -44,29 +55,31 @@ export const CampaignOrderScreen: React.FC<
     },
     { id: 1, title: Strings.ALL_PRODUCTS, isSelected: false },
   ]);
-  const [selectedHeaderOptionId, setSelectedHeaderOptionId] = React.useState(0);
-
-  // Header Selection Tab Handler
-  const onHeaderSelectionTabPress = (item: { id: number }) => {
-    setSelectedHeaderOptionId(item.id);
-    const updatedOptions = headerSelectionTab.map((option) =>
-      option.id === item.id
-        ? { ...option, isSelected: true }
-        : { ...option, isSelected: false }
-    );
-    setHeaderOptions(updatedOptions);
-  };
-
-  // Navigation Handlers
-  const handleGoBack = () => navigation.canGoBack() && navigation.goBack();
-
-  const workspaceId = useAppSelector(getWorkspaceId);
-  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
-  const currentChannel = useAppSelector(getCurrentChannel);
-  const [fetchCampaignProduct, campaignProductsResponse] =
-    useGetCampaignProductsMutation();
+  const [selectedTabId, setSelectedTabId] = React.useState(0);
+  // hooks
   const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
-  const [productList, setProductList] = React.useState<ProductVariants[]>([]);
+  const { productsResponse } = useGetProductsList({
+    pageNo: pageNo,
+    resetPageNo: resetPageNo,
+  });
+
+  // data manipulation
+  const totalSkuCounts = cartData?.[0]?.skuCount;
+  const totalOrderValue = cartData?.reduce(
+    (totalTax, currentPO) => totalTax + Number(currentPO?.totalWithTax ?? 0),
+    0
+  );
+  const cartSchemeSavings = React.useMemo(() => {
+    let tempSchemeSavings = 0;
+    cartData
+      ?.flatMap((data) => data.lines)
+      .map(
+        (i) =>
+          (tempSchemeSavings +=
+            Number(i?.linePrice || 0) - Number(i?.discountedLinePrice || 0))
+      );
+    return tempSchemeSavings;
+  }, [cartData]);
 
   const subHeaderText = React.useMemo(
     () =>
@@ -77,23 +90,30 @@ export const CampaignOrderScreen: React.FC<
       }`,
     [currentChannel]
   );
-  const { productsResponse } = useGetProductsList({
-    pageNo: pageNo,
-    resetPageNo: resetPageNo,
-  });
 
-  const isLoading = React.useMemo(() => {
-    const response = selectedHeaderOptionId
-      ? productsResponse
-      : campaignProductsResponse;
+  // Header Selection Tab Handler
+  const onTabPress = (item: { id: number }) => {
+    setSelectedTabId(item.id);
+    const updatedOptions = tabList.map((option) =>
+      option.id === item.id
+        ? { ...option, isSelected: true }
+        : { ...option, isSelected: false }
+    );
+    setTabList(updatedOptions);
+  };
 
-    return response.isUninitialized || response.isLoading || response.isSuccess;
-  }, [selectedHeaderOptionId, campaignProductsResponse, productsResponse]);
-  // console.log('productList => ', productList);
+  // Navigation Handlers
+  const handleGoBack = () => navigation.canGoBack() && navigation.goBack();
+  const navigateToCart = React.useCallback(() => {
+    // @ts-ignore
+    navigation.navigate(ZONOAPPROUTES.CART_STACK, {
+      screen: ZONOAPPROUTES.CART_SCREEN,
+    });
+  }, []);
+
   const handleEndReached = () => {
-    console.log('handleEndReached ', selectedHeaderOptionId);
     if (
-      selectedHeaderOptionId
+      selectedTabId
         ? !isEmpty(productsResponse.data?.products)
         : !isEmpty(campaignProductsResponse?.data?.data?.products)
     )
@@ -102,17 +122,17 @@ export const CampaignOrderScreen: React.FC<
 
   React.useEffect(() => {
     paginate(
-      selectedHeaderOptionId ? productsResponse : campaignProductsResponse,
-      selectedHeaderOptionId
+      selectedTabId ? productsResponse : campaignProductsResponse,
+      selectedTabId
         ? productsResponse.data?.products
         : campaignProductsResponse?.data?.data?.products,
       () => {}
     );
-  }, [selectedHeaderOptionId, productsResponse, campaignProductsResponse]);
+  }, [selectedTabId, productsResponse, campaignProductsResponse]);
 
   React.useEffect(() => {
     resetPageNo();
-  }, [selectedHeaderOptionId]);
+  }, [selectedTabId]);
 
   React.useEffect(() => {
     if (
@@ -121,47 +141,39 @@ export const CampaignOrderScreen: React.FC<
       (productsResponse?.data?.products ||
         campaignProductsResponse?.data?.data?.products)
     ) {
-      const products = selectedHeaderOptionId
+      const products = selectedTabId
         ? productsResponse?.data?.products || []
         : campaignProductsResponse?.data?.data?.products.map(
             (item) => item.productVariants?.[0]
           ) || [];
-      console.log('modified => ', products.length);
-      console.log('pageNo => ', pageNo);
-      console.log('unModified  =>', productsResponse?.data?.products?.length);
       if (pageNo === 1) {
         setProductList(products ?? []);
       } else {
         setProductList((prevData) => [...prevData, ...(products ?? [])]);
       }
     }
-  }, [
-    selectedHeaderOptionId,
-    campaignProductsResponse,
-    productsResponse,
-    config,
-  ]);
+  }, [selectedTabId, campaignProductsResponse, productsResponse, config]);
 
   React.useEffect(() => {
-    // console.log('campaignId => ', campaignId);
-    if (campaignId && selectedHeaderOptionId === 0) {
+    if (campaignId && selectedTabId === 0) {
       fetchCampaignProduct({
         campaignId,
         workspaceId: workspaceId,
         pageNo: pageNo,
         pageSize: 20,
-        sellerWorkspaceId:
-          '09650635-c7d6-4a3c-af9b-4187449fb16e' ||
-          selectedPrincipal?.principalWorkspaceId ||
-          workspaceId,
+        sellerWorkspaceId: currentChannel?.sellerWorkspaceId || workspaceId,
       });
     }
-  }, [campaignId, selectedHeaderOptionId]);
-
-  const navigateToCart = React.useCallback(() => {
-    // @ts-ignore
-    navigation.navigate(ZONOAPPROUTES.CART_STACK, {
-      screen: ZONOAPPROUTES.CART_SCREEN,
+  }, [pageNo, campaignId, selectedTabId]);
+  // fetch cart info
+  React.useEffect(() => {
+    fetchCart({
+      workspaceId: currentChannel?.sellerWorkspaceId || workspaceId,
+      body: {
+        customerId: currentChannel?.customerId,
+        includeActiveOrders: true,
+        includeSummary: true,
+      },
     });
   }, []);
 
@@ -179,10 +191,7 @@ export const CampaignOrderScreen: React.FC<
         subHeaderTextWidth={ACTUAL_WIDTH * 0.8}
         onCartClick={navigateToCart}
       />
-      <SelectionTabs
-        selectionTabs={headerSelectionTab}
-        onSelectedTabPress={onHeaderSelectionTabPress}
-      />
+      <SelectionTabs selectionTabs={tabList} onSelectedTabPress={onTabPress} />
       {config.loading ? (
         <ListShimmerLoader />
       ) : (
@@ -194,6 +203,7 @@ export const CampaignOrderScreen: React.FC<
           keyExtractor={(item) => item.id?.toString()}
           onEndReached={handleEndReached}
           onEndReachedThreshold={0.3}
+          style={[{ marginBottom: 60 }]}
           contentContainerStyle={{
             paddingHorizontal: 16,
             paddingBottom: 16,
@@ -226,6 +236,17 @@ export const CampaignOrderScreen: React.FC<
           }
         />
       )}
+      <ViewCart
+        totalSkuCounts={totalSkuCounts}
+        totalOrderValue={totalOrderValue}
+        schemeSavings={getFormattedAmount(cartSchemeSavings) ?? '0'}
+        onPress={navigateToCart}
+        disabled={totalSkuCounts === 0}
+        buttonText={Strings.VIEW_CART}
+        gradientColors={Object.values(colors['lightTheme'].shadowGreenGradient)}
+        topGradientStyles={{ position: 'relative' }}
+        gradientStyles={[{ bottom: 2 }]}
+      />
     </View>
   );
 };
