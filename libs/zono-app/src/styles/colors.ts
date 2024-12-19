@@ -51,6 +51,7 @@ const common = {
     '#FFE1D9',
     '#E5EFFF',
   ],
+  categoryTagBg: ['#EBF6FD', '#E6F0FF', '#EAF8F2', '#FFF7E6', '#F4ECFF'],
   babyBlue: '#E5EFFF',
   lightSkyBlueOpacity99: '#93CEFFFC',
   vividLime: '#ADD219',

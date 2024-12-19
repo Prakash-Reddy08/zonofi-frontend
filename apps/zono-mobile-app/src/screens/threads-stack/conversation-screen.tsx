@@ -199,6 +199,14 @@ export const ConversationScreen: React.FC<
             screen: ZONOAPPROUTES.CAMPAIGN_DETAILS_SCREEN,
             params: { id: entityId },
           });
+          break;
+        case ChatActionType.CREATE_ORDER:
+          //@ts-ignore
+          navigation.navigate(ZONOAPPROUTES.CAMPAIGN_STACK, {
+            screen: ZONOAPPROUTES.CAMPAIGN_ORDER_SCREEN,
+            params: { id: entityId },
+          });
+          break;
         default:
           break;
       }

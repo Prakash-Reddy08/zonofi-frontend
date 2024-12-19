@@ -132,6 +132,7 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     text,
     userDetails,
     data,
+    sId,
   } = message || {};
 
   const { customerId, channelId } = useGetCurrentChannelData();
@@ -186,7 +187,7 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
   const isIssue = type === MessageType.ISSUE;
   const variant = isIssue
     ? 'receiver'
-    : getMessageVariant(uuid || publisher, channel);
+    : getMessageVariant(sId || uuid || publisher, channel);
 
   let tag = '';
 

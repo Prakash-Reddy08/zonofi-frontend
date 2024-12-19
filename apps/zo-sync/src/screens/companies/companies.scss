@@ -177,6 +177,22 @@
           background-repeat: no-repeat;
           background-position: 16px 54%;
         }
+
+        .refresh button {
+          border-radius: 4px;
+          background: #32a7e8;
+          height: 32px;
+          border: 0;
+          padding: 0 16px 0 42px;
+          color: #fff;
+          font-size: 12px;
+          line-height: 32px;
+          font-weight: 600;
+          cursor: pointer;
+          background-image: url(../../assets/svg/synchronize_btn.svg);
+          background-repeat: no-repeat;
+          background-position: 16px 54%;
+        }
       }
     }
   }

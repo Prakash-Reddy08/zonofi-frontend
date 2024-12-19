@@ -744,6 +744,7 @@ export type BuyerToSellerStackNavProps<
 export type CampaignStackParamList = {
   CampaignDetailsScreen: { id: string; isUserPermitted?: boolean };
   PromotionsSearchScreen: undefined;
+  CampaignOrderScreen: { id: string };
 };
 /**
  * @description

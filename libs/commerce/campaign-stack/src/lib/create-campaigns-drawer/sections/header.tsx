@@ -32,7 +32,7 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
     return { bgColor: '#4F9E521A', fontColor: '#4F9E52' };
   };
   return (
-    <div className="create-campaign-drawer-header">
+    <div className="create-campaign-drawer-header" style={{background: actionType === CampaignActionType.TEMPLATE_VIEW ? '#ECF0F4' : '#fff'}}>
       {actionType === CampaignActionType.CREATE_CAMPAIGN ? (
         <>
           <div className="create-campaign-drawer-header-back-icon-header">
