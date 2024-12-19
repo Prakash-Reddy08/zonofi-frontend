@@ -44,6 +44,7 @@ import './custom-header.css';
 import { ColumnFilter } from '../column-filter/column-filter';
 import { Hoverable } from 'react-native-web-hover';
 import { StyleProp } from 'react-native';
+import { DummySmartFilter } from '../smart-filter/dummy-smart-filter';
 
 export type HeaderFeatures =
   | 'heading'
@@ -384,7 +385,8 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
             paddingHorizontal: 5,
           }}
         >
-          <SmartFilter
+          
+          <DummySmartFilter
             listInputItemOptions={filter.listInputItemOptions}
             stringInputItemOptions={filter.stringInputItemOptions}
             highlight={highlight}

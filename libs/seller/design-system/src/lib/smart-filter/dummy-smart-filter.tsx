@@ -58,7 +58,11 @@ import { SmartFilterCheckListItem } from '../smart-filter-check-list-item/smart-
 import { Z_SVGS } from '../assets';
 import { getConfigValue, textInputValidate } from '@zonofi/common';
 import { useNavigate } from 'react-router-dom';
-import './dummy-smart-filter.scss'
+import './dummy-smart-filter.scss';
+import { Box, Divider, Tabs } from '@mui/material';
+import { useDummySmartFilter } from './use-dummy-smart-filter';
+import { fontFamily } from '@mui/system';
+import { DummySmartFilterAccordian } from '../smart-filter-accordian/dummy-smart-filter-accordian';
 
 interface SmartFilterProps {
   listInputItemOptions?: ListInputItemOptions[];
@@ -110,6 +114,13 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
     filtersToRenderFromSift = useAppSelector(getSiftByScreen(SiftScreenType));
   }
 
+  const { tabs, selectedFilterTab, handleTabChange } = useDummySmartFilter({
+    stringInputItemOptions,
+    booleanInputItemOptions,
+    arithmeticInputItemOptions,
+    listInputItemOptions,
+  });
+  console.log(selectedFilterTab, 'selectedFilterTab');
   const importSource = [
     {
       id: 'upload',
@@ -837,20 +848,22 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
       });
     }
     return (
-      listInputItemOptions?.map((key) => {
-        const inputitem = storeFilterInputs?.listInputItem?.[key] || [];
-        const searchInputItem = [];
-        // storeFilterInputs?.searchInputItem?.listInputItem?.[key] ||[];
-        const searchTerm = '';
-        // storeFilterInputs?.searchInputItem?.searchTerm;
+      listInputItemOptions
+        ?.filter((key) => key === selectedFilterTab)
+        .map((key) => {
+          const inputitem = storeFilterInputs?.listInputItem?.[key] || [];
+          const searchInputItem = [];
+          // storeFilterInputs?.searchInputItem?.listInputItem?.[key] ||[];
+          const searchTerm = '';
+          // storeFilterInputs?.searchInputItem?.searchTerm;
 
-        return {
-          title: key?.includes('_') ? key.split('_')[1] : key,
-          type: 'listinput',
-          contents:
-            !_.isEmpty(searchInputItem) || !_.isEmpty(inputitem) ? (
-              <>
-                {/* {!optionOnlyKeyList.includes(key) && inputitem?.length > 5 && (
+          return {
+            title: key?.includes('_') ? key.split('_')[1] : key,
+            type: 'listinput',
+            contents:
+              !_.isEmpty(searchInputItem) || !_.isEmpty(inputitem) ? (
+                <>
+                  {/* {!optionOnlyKeyList.includes(key) && inputitem?.length > 5 && (
                   <SmartFilterSearchBar
                     placeholder={`Search ${key} Name`}
                     defaultValue={
@@ -874,51 +887,51 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
                     }}
                   />
                 )} */}
-                <FlatList
-                  data={inputitem}
-                  // horizontal={true}
-                  extraData={inputitem}
-                  numColumns={optionNumOfColumnKeyList?.includes(key) ? 4 : 2}
-                  // style={styles.listStyle}
-                  renderItem={({ item }) => (
-                    <SmartFilterCheckListItem
-                      key={listKey}
-                      eitherOr={item?.eitherOr || false}
-                      setSelectedValue={(id, value, isSelected) => {
-                        const newValue = inputitem?.map((item: any) => {
-                          return item?.eitherOr
-                            ? {
-                                ...item,
-                                selected:
-                                  item.id === id ? !item.selected : false,
-                              }
-                            : {
-                                ...item,
-                                selected:
-                                  item.id === id ? isSelected : item.selected,
-                              };
-                        });
-                        if (item.eitherOr) {
-                          setListKey(Math.random());
-                        }
-                        dispatch(
-                          updateListInputItem({
-                            value: newValue,
-                            key: key,
-                          })
-                        );
-                      }}
-                      listItem={item}
-                      containerStyle={{
-                        flex: 1,
-                      }}
-                    />
-                  )}
-                />
-              </>
-            ) : null,
-        };
-      }) || []
+                  <FlatList
+                    data={inputitem}
+                    // horizontal={true}
+                    extraData={inputitem}
+                    numColumns={optionNumOfColumnKeyList?.includes(key) ? 4 : 2}
+                    // style={styles.listStyle}
+                    renderItem={({ item }) => (
+                      <SmartFilterCheckListItem
+                        key={listKey}
+                        eitherOr={item?.eitherOr || false}
+                        setSelectedValue={(id, value, isSelected) => {
+                          const newValue = inputitem?.map((item: any) => {
+                            return item?.eitherOr
+                              ? {
+                                  ...item,
+                                  selected:
+                                    item.id === id ? !item.selected : false,
+                                }
+                              : {
+                                  ...item,
+                                  selected:
+                                    item.id === id ? isSelected : item.selected,
+                                };
+                          });
+                          if (item.eitherOr) {
+                            setListKey(Math.random());
+                          }
+                          dispatch(
+                            updateListInputItem({
+                              value: newValue,
+                              key: key,
+                            })
+                          );
+                        }}
+                        listItem={item}
+                        containerStyle={{
+                          flex: 1,
+                        }}
+                      />
+                    )}
+                  />
+                </>
+              ) : null,
+          };
+        }) || []
     );
   };
 
@@ -964,79 +977,95 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
 
   const getArithmaticInputItem = () => {
     return (
-      arithmeticInputItemOptions?.map((key) => {
-        const inputitem = storeFilterInputs?.arithmeticOperatorInputItem?.[key];
-        return {
-          title: key,
-          type: 'arithmaticinput',
-          contents: (
-            <>
-              <Picker
-                selectedValue={inputitem?.operator}
-                onValueChange={(itemValue: Operator) => {
-                  dispatch(
-                    updateOperationInputItem({
-                      key: key,
-                      value: inputitem?.value || 0,
-                      operator: itemValue,
-                    })
-                  );
-                }}
-                mode="dropdown"
-                style={styles.dropDownStyle}
-              >
-                <Picker.Item label="less than" value={'lt'} />
-                <Picker.Item label="equal to" value={'eq'} />
-                <Picker.Item label="greater than" value={'gt'} />
-              </Picker>
-              <View
-                style={[
-                  styles.inputBox,
-                  { backgroundColor: theme.filter.input },
-                ]}
-              >
-                <Text style={styles.lightText}>{`₹ `}</Text>
-                <TextInput
-                  value={inputitem?.value?.toString()}
-                  onChangeText={(text) => {
-                    if (textInputValidate(text).success) {
-                      const value = parseFloat(text.replace(/[^0-9.]+/g, ''));
-                      dispatch(
-                        updateOperationInputItem({
-                          key: key,
-                          value: value,
-                          operator: inputitem?.operator,
-                        })
-                      );
-                    }
+      arithmeticInputItemOptions
+        ?.filter((key) => key === selectedFilterTab)
+        .map((key) => {
+          const inputitem =
+            storeFilterInputs?.arithmeticOperatorInputItem?.[key];
+          return {
+            title: key,
+            type: 'arithmaticinput',
+            contents: (
+              <>
+                <Picker
+                  selectedValue={inputitem?.operator}
+                  onValueChange={(itemValue: Operator) => {
+                    dispatch(
+                      updateOperationInputItem({
+                        key: key,
+                        value: inputitem?.value || 0,
+                        operator: itemValue,
+                      })
+                    );
                   }}
-                  style={styles.lightText}
-                />
-              </View>
-            </>
-          ),
-          icon: (
-            <Icon
-              type="material-community"
-              name={'progress-clock'}
-              size={20}
-              style={{ paddingHorizontal: 5 }}
-            />
-          ),
-        };
-      }) || []
+                  mode="dropdown"
+                  style={styles.dropDownStyle}
+                >
+                  <Picker.Item label="less than" value={'lt'} />
+                  <Picker.Item label="equal to" value={'eq'} />
+                  <Picker.Item label="greater than" value={'gt'} />
+                </Picker>
+                <View
+                  style={[
+                    styles.inputBox,
+                    { backgroundColor: theme.filter.input },
+                  ]}
+                >
+                  <Text style={styles.lightText}>{`₹ `}</Text>
+                  <TextInput
+                    value={inputitem?.value?.toString()}
+                    onChangeText={(text) => {
+                      if (textInputValidate(text).success) {
+                        const value = parseFloat(text.replace(/[^0-9.]+/g, ''));
+                        dispatch(
+                          updateOperationInputItem({
+                            key: key,
+                            value: value,
+                            operator: inputitem?.operator,
+                          })
+                        );
+                      }
+                    }}
+                    style={styles.lightText}
+                  />
+                </View>
+              </>
+            ),
+            icon: (
+              <Icon
+                type="material-community"
+                name={'progress-clock'}
+                size={20}
+                style={{ paddingHorizontal: 5 }}
+              />
+            ),
+          };
+        }) || []
     );
   };
 
   const accordionList = () => {
     const stringArray = getStringInputItem();
-    const listArray = getListInputItem()?.filter(
-      (item) => !_.isNull(item?.contents)
-    );
+
     const operationArray = getArithmaticInputItem();
-    return [...stringArray, ...listArray, ...operationArray].length > 0
-      ? [...stringArray, ...listArray, ...operationArray]
-      : [];
+    if (selectedFilterTab === 'Others') {
+      return [...stringArray].length > 0 ? [...stringArray] : [];
+    } else if (
+      listInputItemOptions?.includes(selectedFilterTab as ListInputItemOptions)
+    ) {
+      const listArray = getListInputItem()?.filter(
+        (item) => !_.isNull(item?.contents)
+      );
+      return [...listArray].length > 0 ? [...listArray] : [];
+    } else if (
+      arithmeticInputItemOptions?.includes(
+        selectedFilterTab as ArithmeticOperatorInputOptions
+      )
+    ) {
+      return [...operationArray].length > 0 ? [...operationArray] : [];
+    }
+
+    return [...operationArray].length > 0 ? [...operationArray] : [];
   };
 
   const ref = useRef() as any;
@@ -1099,10 +1128,7 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
             style={{ ...theme.fontConfig.semiBold }}
           >
             <span className="filter-header-name">Filters</span>
-            <span
-              className="filter-clear"
-           
-            >
+            <span className="filter-clear">
               <img
                 src={SHARED_SVGS?.CrossIcon}
                 alt="close Icon"
@@ -1110,6 +1136,96 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
                 height={16}
               />
             </span>
+          </div>
+          <div className="tabs-and-filters">
+            <div style={{ minWidth: 172 }}>
+              <Tabs
+                value={selectedFilterTab}
+                onChange={handleTabChange}
+                orientation="vertical"
+                sx={{
+                  '& .MuiTabs-indicator': {
+                    display: 'none',
+                  },
+                }}
+              >
+                {tabs}
+              </Tabs>
+            </div>
+            <Box
+              sx={{
+                width: '2px',
+                backgroundColor: '#ddd',
+                height: '425px',
+                margin: '8px 0',
+                alignSelf: 'center',
+              }}
+            />
+            {tabs?.length === 0 ? (
+              <div className="threads-filter-empty-popup">
+                <span
+                  style={{ ...theme.fontConfig.regular }}
+                  className="comms-font-size-regular"
+                >
+                  No Filters found
+                </span>
+              </div>
+            ) : (
+              <div className="filter-list">
+                <SmartFilterAccordion list={accordionList()} />
+              </div>
+            )}
+          </div>
+          <Divider
+            sx={{
+              borderColor: '#ddd',
+              marginY: 2,
+              width: '100%',
+              margin: 0,
+            }}
+          />
+          <div className="clear-filter-container">
+            <span
+              className="clear-filter-container-text"
+              onClick={() => {
+                dispatch(clearAppliedFilter());
+                if (SiftScreenType) {
+                  const currentPath = location.pathname;
+
+                  navigate({
+                    pathname: currentPath,
+                    search: '',
+                  });
+                  dispatch(
+                    clearAppliedFiltersByScreen({ screen: SiftScreenType })
+                  );
+                }
+                ref?.current?.close();
+              }}
+            >
+              clear Filter
+            </span>
+            <button>
+              <div
+                className="threads-filter-apply-btn "
+                onClick={() => {
+                  dispatch(updateAppliedFilters());
+                  if (SiftScreenType) {
+                    dispatch(
+                      updateAppliedFiltersByScreen({ screen: SiftScreenType })
+                    );
+                  }
+                  ref?.current?.close();
+                }}
+              >
+                <span
+                  className="comms-font-size-regular"
+                  style={theme.fontConfig.semiBold}
+                >
+                  Apply
+                </span>
+              </div>
+            </button>
           </div>
         </div>
       </Popup>
