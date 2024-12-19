@@ -246,7 +246,6 @@ export default class App {
                   });
                 }
               }
-
             });
             return response?.data;
           }
@@ -366,7 +365,10 @@ export default class App {
         });
 
         if (response?.data) {
-          return response?.data;
+          return {
+            data: response?.data,
+            preferencesFilePath: preferencesFile,
+          };
         }
 
         return null;
@@ -444,25 +446,26 @@ export default class App {
         if (files.length === 0) {
           return {
             success: false,
-            message: 'No supported files (CSV, XLS, XLSX) found in the selected folder.',
+            message:
+              'No supported files (CSV, XLS, XLSX) found in the selected folder.',
             files: null,
           };
         }
-    
+
         // Process files and create blobs
         const temp = await Promise.all(
           files.map(async (file) => {
             const uploadedFile = path.join(folderPath, file);
-    
+
             console.log('file: ', file);
             console.log('uploadedFile: ', uploadedFile);
-    
+
             try {
               const blob = await convertToBlob(uploadedFile);
               const base64Content = await blobToBase64(blob); // Convert Blob to Base64
               console.log('Blob: ', blob);
               console.log('base64Content: ', base64Content);
-    
+
               const extension = file.split('.').pop()?.toLowerCase();
               const fileType =
                 extension === 'csv'
@@ -470,7 +473,7 @@ export default class App {
                   : extension === 'xls' || extension === 'xlsx'
                   ? 'application/vnd.ms-excel'
                   : 'unknown';
-    
+
               return {
                 fileName: file,
                 base64Content,
@@ -482,7 +485,7 @@ export default class App {
             }
           })
         );
-    
+
         return {
           success: true,
           message: 'Files processed and uploaded successfully.',
@@ -498,7 +501,6 @@ export default class App {
       }
     });
 
-    
     ipcMain.handle('moveLocalFiles', async (event, { folderPath }) => {
       try {
         // Filter for supported file types: .csv, .xls, .xlsx
@@ -509,20 +511,21 @@ export default class App {
         if (files.length === 0) {
           return {
             success: false,
-            message: 'No supported files (CSV, XLS, XLSX) found in the selected folder.',
+            message:
+              'No supported files (CSV, XLS, XLSX) found in the selected folder.',
           };
         }
-    
+
         // Upload and process files
         for (const file of files) {
           const filePath = path.join(folderPath, file);
-    
+
           // Move file to backup folder
           const backupFolder = path.join(folderPath, 'backup');
           if (!existsSync(backupFolder)) {
             mkdirSync(backupFolder);
           }
-          const newPath = path.join(backupFolder, file);   
+          const newPath = path.join(backupFolder, file);
           try {
             renameSync(filePath, newPath);
             console.log(`Moved file: ${file} to ${newPath}`);
@@ -530,7 +533,7 @@ export default class App {
             console.error(`Error moving file ${file}:`, error);
           }
         }
-    
+
         return {
           success: true,
           message: 'Files processed and moved successfully.',

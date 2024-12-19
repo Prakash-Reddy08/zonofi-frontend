@@ -148,7 +148,14 @@ export const Companies: React.FC = () => {
           }),
         ]);
 
-        console.log('Raw API Response for getCompanies:', companiesResponse);
+        console.log(
+          'Raw API Response for getCompanies:',
+          companiesResponse?.data
+        );
+        console.log(
+          'Preferences FilePath:',
+          companiesResponse?.preferencesFilePath
+        );
         console.log(
           'Raw API Response for getActiveCompanies:',
           activeCompaniesResponse
@@ -156,7 +163,7 @@ export const Companies: React.FC = () => {
 
         const parser = new DOMParser();
         const companiesXml = parser.parseFromString(
-          companiesResponse,
+          companiesResponse?.data,
           'application/xml'
         );
         const activeCompaniesXml = parser.parseFromString(
