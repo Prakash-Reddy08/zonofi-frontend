@@ -15,7 +15,8 @@ import Bell from './bell.svg';
 import OrdersZono from './orders-zono.svg';
 import ReturnsZono from './returns-zono.svg';
 import MoreOptions from './more-options.svg';
-import FreeItem from './free-item.svg';
+import FreeOffer from './free-offer.svg';
+import DiscountOffer from './discount-offer.svg';
 import NoProduct from './no-product.svg';
 import AcceptTick from './accept_tick.svg';
 import RejectCross from './reject.svg';
@@ -319,8 +320,12 @@ import BlueTick from './campaign/blue-tick.svg';
 import ImpressionBlue from './campaign/impression.svg';
 import EngagedPurple from './campaign/engaged.svg';
 import OrderedGreen from './campaign/ordered-green.svg';
+import ArrowRightFilled from './arrow-right-filled.svg';
+import ArrowDownFilled from './arrow-down-filled.svg';
 
 export const SVGS = {
+  ArrowDownFilled: ArrowDownFilled,
+  ArrowRightFilled: ArrowRightFilled,
   BlueTick: BlueTick,
   ImpressionBlue: ImpressionBlue,
   EngagedPurple: EngagedPurple,
@@ -388,7 +393,8 @@ export const SVGS = {
   Orders: OrdersZono,
   Returns: ReturnsZono,
   MoreOptions: MoreOptions,
-  FreeItem: FreeItem,
+  FreeOffer: FreeOffer,
+  DiscountOffer: DiscountOffer,
   NoProduct: NoProduct,
   AcceptTick: AcceptTick,
   RejectCross: RejectCross,

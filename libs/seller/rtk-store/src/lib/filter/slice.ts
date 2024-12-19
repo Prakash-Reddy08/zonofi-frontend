@@ -18,6 +18,8 @@ import {
   SortField,
   StringInputItem,
   StringInputItemOptions,
+  TreeInput,
+  TreeInputItemOptions,
 } from './model';
 import _, { isEmpty, isUndefined } from 'lodash';
 import moment from 'moment';
@@ -170,6 +172,24 @@ export const filtersSlice = createSlice({
         } else {
           // @ts-ignore
           state.filters.listInputItem = { [key]: action.payload.inputItems };
+        }
+      }
+    },
+    addTreeInputItems(
+      state,
+      action: PayloadAction<{
+        inputItems: TreeInput[];
+        key: string;
+        parentIdRequired?: boolean;
+      }>
+    ) {
+      const key = action.payload.key as TreeInputItemOptions;
+      if (state.filters) {
+        if (state.filters.treeInputItem) {
+          state.filters.treeInputItem[key] = action.payload.inputItems;
+        } else {
+          // @ts-ignore
+          state.filters.treeInputItem = { [key]: action.payload.inputItems };
         }
       }
     },
@@ -532,6 +552,7 @@ export const filtersSlice = createSlice({
 export const {
   updateListInputItem,
   addListInputItems,
+  addTreeInputItems,
   deleteListInputItem,
   updateCalendarInputItem,
   addSearchListInputItems,

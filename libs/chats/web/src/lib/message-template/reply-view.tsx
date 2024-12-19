@@ -17,7 +17,11 @@ export const ReplyView: React.FC<MessageTemplateProps> = ({
   const { variant, userName, userNameColor, template, msgId } =
     useGetMessageData(envelope);
 
-  const renderedComponents = useRenderComponent(template, TemplateComponents);
+  const renderedComponents = useRenderComponent(
+    template,
+    null,
+    TemplateComponents
+  );
 
   return (
     <div
@@ -97,4 +101,5 @@ const TemplateComponents: TemplateComponentsProps = {
       </div>
     </div>
   ),
+  banner: (_x: string, _y: string) => null,
 };

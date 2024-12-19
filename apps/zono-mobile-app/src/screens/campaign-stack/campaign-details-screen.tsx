@@ -144,7 +144,7 @@ export const CampaignDetailsScreen: React.FC<
                   icon: <SVGS.SmallTick />,
                 },
                 {
-                  name: Strings.IMPRESSION,
+                  name: `${Strings.IMPRESSION}s`,
                   number: campaignFunnel.MESSAGE_SEEN?.number ?? 0,
                   icon: <SVGS.Impression />,
                 },
@@ -154,7 +154,7 @@ export const CampaignDetailsScreen: React.FC<
                   icon: <SVGS.Engaged />,
                 },
                 {
-                  name: Strings.ORDER,
+                  name: Strings.ORDERED,
                   number: campaignFunnel.orderedCount?.number ?? 0,
                   icon: <SVGS.Ordered />,
                   islast: true,

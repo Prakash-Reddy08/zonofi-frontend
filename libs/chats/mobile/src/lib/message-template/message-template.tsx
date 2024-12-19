@@ -2,6 +2,7 @@ import React from 'react';
 import { colors, displayDateTime, theme } from '@zonofi/common';
 import Icon from 'react-native-easy-icon';
 import {
+  BannerTypeKeys,
   ChatSVGS,
   FileParams,
   MessageTemplateProps,
@@ -22,6 +23,7 @@ import { MessageTag } from './message-tag';
 import { MessageBody } from './message-body';
 import { isUndefined } from 'lodash';
 import { Divider } from 'react-native-paper';
+import { Banner } from './banner';
 
 interface MessageTemplateNativeProps extends MessageTemplateProps {
   onLongPress: () => void;
@@ -52,6 +54,7 @@ const MessageTemplateView: React.FC<MessageTemplateNativeProps> = ({
     repliedForMessage,
     tag,
     actionButton,
+    bannerData,
   } = useGetMessageData(envelope);
 
   const { messageCount, getMessageCount } = useGetTotalMessageCount();
@@ -65,6 +68,7 @@ const MessageTemplateView: React.FC<MessageTemplateNativeProps> = ({
 
   const renderedComponents = useRenderComponent(
     template,
+    bannerData,
     TemplateComponents(variant, onLongPress)
   );
 
@@ -285,6 +289,9 @@ const TemplateComponents = (
         />
       ))}
     </View>
+  ),
+  banner: (type: string, text: string) => (
+    <Banner type={type as BannerTypeKeys} timetoken={text} />
   ),
 });
 

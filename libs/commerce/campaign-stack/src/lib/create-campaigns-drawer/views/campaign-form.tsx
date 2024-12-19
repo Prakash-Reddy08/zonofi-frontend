@@ -309,34 +309,38 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
                     },
                   }}
                 >
-                  {Object.values(CampaignMessage)?.map((option) => (
-                    <MenuItem
-                      key={option}
-                      value={option}
-                      onClick={() => {
-                        const newData = campaignData?.messages?.map((x) => {
-                          if (x?.msgId === item?.msgId) {
-                            return {
-                              ...x,
-                              id: option,
-                              value: option,
-                            };
-                          } else {
-                            return x;
-                          }
-                        });
-                        setData(newData ?? []);
-                        onChange('messages', newData);
-                        handleClose();
-                      }}
-                    >
-                      <ListItemText
-                        disableTypography
-                        primary={option}
-                        sx={{ fontSize: 13 }}
-                      />
-                    </MenuItem>
-                  ))}
+                  {Object.values(CampaignMessage)?.map((option) => {
+                    console.log('item', item)
+                    return (
+                      <MenuItem
+                        key={option}
+                        value={option}
+                        onClick={() => {
+                          const data = campaignData?.messages?.map((x, i) => {
+                            if (index === i) {
+                              return {
+                                ...x,
+                                id: option,
+                                value: option,
+                              };
+                            } else {
+                              return x;
+                            }
+                          });
+                          console.log('data', data, item?.msgId, index);
+                          setData(data ?? []);
+                          onChange('messages', data);
+                          handleClose();
+                        }}
+                      >
+                        <ListItemText
+                          disableTypography
+                          primary={option}
+                          sx={{ fontSize: 13 }}
+                        />
+                      </MenuItem>
+                    );
+                  })}
                 </Popover>
               </Box>
             ) : (

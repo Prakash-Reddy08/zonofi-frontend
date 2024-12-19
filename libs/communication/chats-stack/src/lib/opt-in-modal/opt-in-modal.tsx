@@ -109,12 +109,7 @@ export const OptInModal: React.FC<OptInModalProps> = ({
                 setCopied(true);
               }}
             >
-              {copied ? null : (
-                <CustomSvg
-                  svg={ChatSVGS.CopyGreyComponent}
-                  colors={{ fill: '#fff' }}
-                />
-              )}
+              {copied ? null : <ChatSVGS.CopyGrey color={'#fff'} />}
               {copied ? 'Copied' : 'Copy Message'}
             </span>
           </div>
