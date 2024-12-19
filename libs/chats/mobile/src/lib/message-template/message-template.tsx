@@ -52,6 +52,7 @@ const MessageTemplateView: React.FC<MessageTemplateNativeProps> = ({
     repliedForMessage,
     tag,
     actionButton,
+    campaignStatusTagInfo
   } = useGetMessageData(envelope);
 
   const { messageCount, getMessageCount } = useGetTotalMessageCount();
@@ -65,7 +66,7 @@ const MessageTemplateView: React.FC<MessageTemplateNativeProps> = ({
 
   const renderedComponents = useRenderComponent(
     template,
-    TemplateComponents(variant, onLongPress)
+    TemplateComponents(variant, onLongPress, campaignStatusTagInfo)
   );
 
   return (
@@ -225,7 +226,8 @@ const MessageTemplateView: React.FC<MessageTemplateNativeProps> = ({
 
 const TemplateComponents = (
   variant: MessageVariant,
-  onLongPress: () => void
+  onLongPress: () => void,
+  campaignStatusTagInfo: { status: 'impression' | 'engaged'; statusText: string; timetoken: string | number; color: string } | null
 ): TemplateComponentsProps => ({
   header: (_: string, text: string) => (
     <Text
@@ -286,6 +288,7 @@ const TemplateComponents = (
       ))}
     </View>
   ),
+  camapaignStatusTag: <></>,
 });
 
 export const styles = StyleSheet.create({
