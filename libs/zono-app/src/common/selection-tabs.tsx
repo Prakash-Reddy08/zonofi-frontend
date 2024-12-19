@@ -1,5 +1,11 @@
 import React from 'react';
-import { TouchableOpacity, View } from 'react-native';
+import {
+  StyleProp,
+  TextStyle,
+  TouchableOpacity,
+  View,
+  ViewStyle,
+} from 'react-native';
 import { Text } from '../common';
 import { colors, globalStyles } from '../styles';
 
@@ -12,11 +18,15 @@ interface SelectedTabData {
 interface SelectionTabsProps {
   selectionTabs: SelectedTabData[];
   onSelectedTabPress: (item: SelectedTabData) => void;
+  tabStyle?: StyleProp<ViewStyle>;
+  textStyle?: StyleProp<TextStyle>;
 }
 
 export const SelectionTabs: React.FC<SelectionTabsProps> = ({
   selectionTabs,
   onSelectedTabPress,
+  tabStyle,
+  textStyle,
 }) => {
   return (
     <View
@@ -39,7 +49,6 @@ export const SelectionTabs: React.FC<SelectionTabsProps> = ({
             activeOpacity={0.7}
             onPress={() => onSelectedTabPress(item)}
             style={[
-              globalStyles.flex1,
               globalStyles.pH30,
               globalStyles.pV8,
               item.isSelected && globalStyles.m3,
@@ -49,18 +58,19 @@ export const SelectionTabs: React.FC<SelectionTabsProps> = ({
                   ? colors['lightTheme'].black
                   : undefined,
               },
+              tabStyle,
             ]}
             disabled={item.isSelected}
           >
             <Text
               style={[
                 globalStyles.ttHovesMedium14,
-                globalStyles.textAlignCenter,
                 {
                   color: item.isSelected
                     ? colors['lightTheme'].white
                     : colors['lightTheme'].ironGray,
                 },
+                textStyle,
               ]}
             >
               {item.title}
