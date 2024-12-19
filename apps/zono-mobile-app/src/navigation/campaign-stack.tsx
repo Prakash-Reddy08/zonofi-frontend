@@ -2,6 +2,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { CampaignStackParamList, ZONOAPPROUTES } from '@zonofi/zono-app';
 import {
   CampaignDetailsScreen,
+  CampaignOrderScreen,
   PromotionsSearchScreen,
 } from '../screens/campaign-stack';
 
@@ -17,6 +18,10 @@ export const CampaignStack: React.FC = () => {
       <Stack.Screen
         name={ZONOAPPROUTES.PROMOTION_SEARCH_SCREEN}
         component={PromotionsSearchScreen}
+      />
+      <Stack.Screen
+        name={ZONOAPPROUTES.CAMPAIGN_ORDER_SCREEN}
+        component={CampaignOrderScreen}
       />
     </Stack.Navigator>
   );

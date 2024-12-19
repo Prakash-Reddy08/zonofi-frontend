@@ -246,9 +246,8 @@ export default class App {
                   });
                 }
               }
-
-              return response?.data;
             });
+            return response?.data;
           }
 
           return null;
@@ -366,7 +365,10 @@ export default class App {
         });
 
         if (response?.data) {
-          return response?.data;
+          return {
+            data: response?.data,
+            preferencesFilePath: preferencesFile,
+          };
         }
 
         return null;
@@ -434,18 +436,18 @@ export default class App {
       return Buffer.from(arrayBuffer).toString('base64');
     }
 
-    // Handler for processing files
     ipcMain.handle('getLocalFiles', async (event, { folderPath }) => {
       console.log('folderPath: ', folderPath);
       try {
         const files = readdirSync(folderPath).filter((file) =>
-          file.endsWith('.csv')
+          ['.csv', '.xls', '.xlsx'].some((ext) => file.endsWith(ext))
         );
         console.log('files: ', files);
         if (files.length === 0) {
           return {
             success: false,
-            message: 'No CSV files found in the selected folder.',
+            message:
+              'No supported files (CSV, XLS, XLSX) found in the selected folder.',
             files: null,
           };
         }
@@ -463,12 +465,20 @@ export default class App {
               const base64Content = await blobToBase64(blob); // Convert Blob to Base64
               console.log('Blob: ', blob);
               console.log('base64Content: ', base64Content);
+
+              const extension = file.split('.').pop()?.toLowerCase();
+              const fileType =
+                extension === 'csv'
+                  ? 'text/csv'
+                  : extension === 'xls' || extension === 'xlsx'
+                  ? 'application/vnd.ms-excel'
+                  : 'unknown';
+
               return {
                 fileName: file,
                 base64Content,
-                fileType: 'text/csv',
+                fileType,
               };
-              // return blob; // Return blob to be added to temp
             } catch (error) {
               console.error('Error creating blob:', error);
               return null; // Handle or ignore individual file errors
@@ -479,7 +489,7 @@ export default class App {
         return {
           success: true,
           message: 'Files processed and uploaded successfully.',
-          files: temp,
+          files: temp.filter((file) => file !== null),
         };
       } catch (error) {
         console.error('Error processing files:', error);
@@ -493,14 +503,16 @@ export default class App {
 
     ipcMain.handle('moveLocalFiles', async (event, { folderPath }) => {
       try {
+        // Filter for supported file types: .csv, .xls, .xlsx
         const files = readdirSync(folderPath).filter((file) =>
-          file.endsWith('.csv')
+          ['.csv', '.xls', '.xlsx'].some((ext) => file.endsWith(ext))
         );
         console.log('files: ', files);
         if (files.length === 0) {
           return {
             success: false,
-            message: 'No CSV files found in the selected folder.',
+            message:
+              'No supported files (CSV, XLS, XLSX) found in the selected folder.',
           };
         }
 
@@ -514,7 +526,12 @@ export default class App {
             mkdirSync(backupFolder);
           }
           const newPath = path.join(backupFolder, file);
-          renameSync(filePath, newPath);
+          try {
+            renameSync(filePath, newPath);
+            console.log(`Moved file: ${file} to ${newPath}`);
+          } catch (error) {
+            console.error(`Error moving file ${file}:`, error);
+          }
         }
 
         return {

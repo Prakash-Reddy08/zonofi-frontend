@@ -2,6 +2,7 @@ import React from 'react';
 import { colors, displayDateTime, theme } from '@zonofi/common';
 import Icon from 'react-native-easy-icon';
 import {
+  BannerTypeKeys,
   ChatSVGS,
   FileParams,
   MessageTemplateProps,
@@ -22,6 +23,7 @@ import { MessageTag } from './message-tag';
 import { MessageBody } from './message-body';
 import { isUndefined } from 'lodash';
 import { Divider } from 'react-native-paper';
+import { Banner } from './banner';
 
 interface MessageTemplateNativeProps extends MessageTemplateProps {
   onLongPress: () => void;
@@ -52,7 +54,8 @@ const MessageTemplateView: React.FC<MessageTemplateNativeProps> = ({
     repliedForMessage,
     tag,
     actionButton,
-    campaignStatusTagInfo
+    bannerData,
+    failedToSend,
   } = useGetMessageData(envelope);
 
   const { messageCount, getMessageCount } = useGetTotalMessageCount();
@@ -66,14 +69,19 @@ const MessageTemplateView: React.FC<MessageTemplateNativeProps> = ({
 
   const renderedComponents = useRenderComponent(
     template,
-    TemplateComponents(variant, onLongPress, campaignStatusTagInfo)
+    bannerData,
+    TemplateComponents(variant, onLongPress)
   );
 
   return (
     <View
       style={[
         styles.container,
-        { backgroundColor: msgTheme.background[variant] },
+        {
+          backgroundColor: failedToSend
+            ? msgTheme.background.failure
+            : msgTheme.background[variant],
+        },
       ]}
     >
       <View style={styles.subContainer}>
@@ -136,6 +144,18 @@ const MessageTemplateView: React.FC<MessageTemplateNativeProps> = ({
               size={14}
             />
           </TouchableOpacity>
+        )}
+        {variant === 'sender' && failedToSend && (
+          <View style={[conversationStyles.flexRowAlCenter, styles.failed]}>
+            <ChatSVGS.WarningRed
+              // @ts-ignore
+              height={8}
+              width={8}
+            />
+            <Text style={[chatStyles.fontRegular10Failure]}>
+              Failed to send
+            </Text>
+          </View>
         )}
         <View style={[conversationStyles.flexRowAlCenter]}>
           {variant === 'sender' && (
@@ -226,8 +246,7 @@ const MessageTemplateView: React.FC<MessageTemplateNativeProps> = ({
 
 const TemplateComponents = (
   variant: MessageVariant,
-  onLongPress: () => void,
-  campaignStatusTagInfo: { status: 'impression' | 'engaged'; statusText: string; timetoken: string | number; color: string } | null
+  onLongPress: () => void
 ): TemplateComponentsProps => ({
   header: (_: string, text: string) => (
     <Text
@@ -288,7 +307,9 @@ const TemplateComponents = (
       ))}
     </View>
   ),
-  camapaignStatusTag: <></>,
+  banner: (type: string, text: string) => (
+    <Banner type={type as BannerTypeKeys} timetoken={text} />
+  ),
 });
 
 export const styles = StyleSheet.create({
@@ -343,6 +364,10 @@ export const styles = StyleSheet.create({
   },
   redirectIcon: {
     marginTop: 2,
+  },
+  failed: {
+    paddingVertical: 4,
+    gap: 4,
   },
 });
 

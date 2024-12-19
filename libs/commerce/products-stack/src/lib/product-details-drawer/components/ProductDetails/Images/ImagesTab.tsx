@@ -370,8 +370,7 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
         />
         <h2 className="empty-state-title">No Product Images Yet</h2>
         <p className="empty-state-description">
-        Showcase your product with images to give customers a clearer view.
-          look.
+          Showcase your product with images to give customers a clearer view.
         </p>
 
         <div className="dropdown-wrapper">
