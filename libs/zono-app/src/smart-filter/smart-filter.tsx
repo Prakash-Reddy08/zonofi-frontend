@@ -6,6 +6,7 @@ import {
   StringInputItemOptions,
   BooleanInputItemOptions,
   ArithmeticOperatorInputOptions,
+  TreeInputItemOptions,
 } from '@zonofi/seller-rtk-store';
 import { useSmartFilter } from './use-smart-filter';
 import { FilterContainer } from './filter-container';
@@ -22,6 +23,7 @@ interface RNSmartFilterProps {
   sortFilters?: SortFilter[];
   initialSortField?: SortField;
   onSearch?: (searchKey: string) => void;
+  treeInputItemOptions?: TreeInputItemOptions[];
 }
 
 export const RNSmartFilter = forwardRef(
@@ -38,6 +40,7 @@ export const RNSmartFilter = forwardRef(
       sortFilters = [],
       initialSortField = InitialSortValues.defaultInitialSort,
       onSearch,
+      treeInputItemOptions,
     } = props;
 
     const hideSort = sortFilters?.length === 0;
@@ -59,7 +62,8 @@ export const RNSmartFilter = forwardRef(
           stringInputItemOptions,
           arithmeticInputItemOptions,
           booleanInputItemOptions,
-          initialSortField
+          initialSortField,
+          treeInputItemOptions
         );
       }, [])
     );
@@ -80,6 +84,7 @@ export const RNSmartFilter = forwardRef(
           searchListInputItemOptions={searchListInputItemOptions}
           stringInputItemOptions={stringInputItemOptions}
           booleanInputItemOptions={booleanInputItemOptions}
+          treeInputItemOptions={treeInputItemOptions}
           sortFilters={sortFilters}
           initialSortField={initialSortField}
           onSearch={onSearch}

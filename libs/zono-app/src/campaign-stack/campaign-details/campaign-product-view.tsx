@@ -115,7 +115,7 @@ export const CampaignProductsView: React.FC<CampaignProductsViewProps> = ({
   }
 
   return (
-    <View>
+    <>
       <View style={[globalStyles.mT16, globalStyles.mL16]}>
         <ShimmerView
           height={ACTUAL_HEIGHT * 0.02}
@@ -126,6 +126,7 @@ export const CampaignProductsView: React.FC<CampaignProductsViewProps> = ({
           <Text
             style={[
               globalStyles.ttHovesDemiBold14,
+              globalStyles.mB12,
               { color: colors['lightTheme'].black },
             ]}
           >
@@ -155,7 +156,7 @@ export const CampaignProductsView: React.FC<CampaignProductsViewProps> = ({
         keyExtractor={(item) => item.id?.toString()}
         onEndReached={handleEndReached}
         onEndReachedThreshold={0.5}
-        contentContainerStyle={[globalStyles.pB100, globalStyles.mT12]}
+        contentContainerStyle={[globalStyles.pB50]}
         ListEmptyComponent={() => (
           <CampaignEmptyView
             title={Strings.NO_PRODUCT}
@@ -175,6 +176,6 @@ export const CampaignProductsView: React.FC<CampaignProductsViewProps> = ({
         maxToRenderPerBatch={10}
         windowSize={5}
       />
-    </View>
+    </>
   );
 };

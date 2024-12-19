@@ -10,6 +10,7 @@ interface CampaignHeaderProps {
   onClose: () => void;
   actionType: CampaignActionType;
   status?: PublishStatus;
+  setActionType?: React.Dispatch<React.SetStateAction<CampaignActionType>>;
 }
 export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
   steps,
@@ -18,6 +19,7 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
   onClose,
   actionType,
   status,
+  setActionType,
 }) => {
   const getColor = (status: PublishStatus) => {
     if (status === PublishStatus.NOT_PUBLISHED) {
@@ -30,22 +32,28 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
     return { bgColor: '#4F9E521A', fontColor: '#4F9E52' };
   };
   return (
-    <div className="create-campaign-drawer-header">
+    <div className="create-campaign-drawer-header" style={{background: actionType === CampaignActionType.TEMPLATE_VIEW ? '#ECF0F4' : '#fff'}}>
       {actionType === CampaignActionType.CREATE_CAMPAIGN ? (
         <>
           <div className="create-campaign-drawer-header-back-icon-header">
-            {currentStep !== 'Details' && (
-              <img
-                alt="right"
-                src={SHARED_SVGS.BackArrowLT}
-                style={{
-                  cursor: 'pointer',
-                }}
-                width={'14px'}
-                height={'14px'}
-                onClick={() => onClick()}
-              />
-            )}
+            <img
+              alt="right"
+              src={SHARED_SVGS.BackArrowLT}
+              style={{
+                cursor: 'pointer',
+              }}
+              width={'16px'}
+              height={'16px'}
+              onClick={() => {
+                if (currentStep !== 'Details') {
+                  onClick();
+                } else {
+                  setActionType &&
+                    setActionType(CampaignActionType.TEMPLATE_VIEW);
+                }
+              }}
+            />
+
             <GetString
               text="Create Campaign"
               fontSize="16px"

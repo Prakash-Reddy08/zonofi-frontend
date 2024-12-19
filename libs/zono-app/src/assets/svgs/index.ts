@@ -319,8 +319,12 @@ import BlueTick from './campaign/blue-tick.svg';
 import ImpressionBlue from './campaign/impression.svg';
 import EngagedPurple from './campaign/engaged.svg';
 import OrderedGreen from './campaign/ordered-green.svg';
+import ArrowRightFilled from './arrow-right-filled.svg';
+import ArrowDownFilled from './arrow-down-filled.svg';
 
 export const SVGS = {
+  ArrowDownFilled: ArrowDownFilled,
+  ArrowRightFilled: ArrowRightFilled,
   BlueTick: BlueTick,
   ImpressionBlue: ImpressionBlue,
   EngagedPurple: EngagedPurple,

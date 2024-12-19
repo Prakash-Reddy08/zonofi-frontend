@@ -301,13 +301,13 @@ export const ProductForm: React.FC<ProductFormProps> = ({
               />
             </div>
             <div style={{ marginBottom: 20 }}>
-              {/* <CategorySelector
+              <CategorySelector
               selectedCategories={formData.categories}
               onChange={handleCategoryChange}
               availableCategories={categories}
               isLoading={listCategoriesAPIResponse.isLoading}
-            /> */}
-              <MultiSelect
+            />
+              {/* <MultiSelect
                 title="Choose a Category"
                 options={categories.map((category) => ({
                   name: category.name,
@@ -324,7 +324,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                   height: '40px', // Adjust height as needed
                   width: '100%',  // Ensure it spans full width
                 }}
-              />
+              /> */}
             </div>
           </div>
         </div>
