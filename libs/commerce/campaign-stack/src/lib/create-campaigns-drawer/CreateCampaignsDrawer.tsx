@@ -112,8 +112,6 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
     setIsDetailsUpdated,
   });
 
-  console.log('actionType', actionType);
-
   return (
     <>
       <DrawerWrapperNew
