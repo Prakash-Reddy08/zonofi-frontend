@@ -1,4 +1,5 @@
 import { TreeInput } from '@zonofi/seller-rtk-store';
+import { isNull, isUndefined } from 'lodash';
 
 export const updateTreeData = (
   items: TreeInput[],
@@ -6,10 +7,11 @@ export const updateTreeData = (
 ): TreeInput[] => {
   return items.map((item) => {
     if (item.id === targetId) {
+      const checkSelected = item.selected || false;
       if (item.TreeData.length === 0) {
         return {
           ...item,
-          selected: true,
+          selected: !checkSelected,
         };
       }
     }
@@ -35,12 +37,14 @@ export const checkIfAnyItemSelected = (
         isSelected = true;
         totalSelectedCount++;
       }
-      if (item.TreeData.length > 0) {
+      if (item.TreeData && item.TreeData.length > 0) {
         traverse(item.TreeData);
       }
     }
   };
 
-  traverse(items);
+  if (!isUndefined(items) || !isNull(items)) {
+    traverse(items);
+  }
   return { isSelected, totalSelectedCount };
 };

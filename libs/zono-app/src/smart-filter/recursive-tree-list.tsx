@@ -14,10 +14,7 @@ import { Text } from '../common';
 import { colors, globalStyles } from '../styles';
 import { TreeFilterIcons } from './tree-filter-icons';
 import { BottomSheetFlatList } from '@gorhom/bottom-sheet';
-import {
-  checkIfAnyItemSelected,
-  updateTreeData,
-} from './recursive-tree-helper-functions';
+import { updateTreeData } from './recursive-tree-helper-functions';
 
 interface RecursiveTreeListProps {
   treeInputKey: TreeInputItemOptions;
@@ -41,18 +38,12 @@ export const RecursiveTreeList: React.FC<RecursiveTreeListProps> = ({
     }));
 
     const updatedData = updateTreeData(dataToRender, id);
-
-    const { isSelected: isAnyItemSelected } =
-      checkIfAnyItemSelected(updatedData);
-
-    if (isAnyItemSelected) {
-      dispatch(
-        updateTreeInputItem({
-          value: updatedData,
-          key: treeInputKey,
-        })
-      );
-    }
+    dispatch(
+      updateTreeInputItem({
+        value: updatedData,
+        key: treeInputKey,
+      })
+    );
   };
 
   const renderRecursiveItem = (item: TreeInput, level = 0) => {
@@ -83,7 +74,7 @@ export const RecursiveTreeList: React.FC<RecursiveTreeListProps> = ({
           ) : (
             <>
               <View style={[globalStyles.mH8]}>
-                {openTreeRoute[item?.id] ? (
+                {item?.selected ? (
                   <SVGS.SquareSelected
                     //@ts-ignore
                     width={15}
