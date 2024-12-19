@@ -53,6 +53,37 @@ export const processText = (
   return processedText;
 };
 
+export const processProductText = (
+  productData: {
+    messages: string[];
+    productDescription: string;
+  },
+  theme: Theme
+) => {
+  const messages = productData?.messages;
+  const processedText = productData?.productDescription
+    ?.split('\n\n')
+    .map((segment, index) => {
+      const replacedSegment = segment
+        .replace(/\*?\{\{(\d)\}\}\*?/g, (_, number) => {
+          const message =
+            messages[parseInt(number) - 1] ||
+            `<span style="color: #32A7E8;">${`{[${number}]}`}</span>`;
+          return message;
+        })
+        .replace(/\*/g, '');
+
+      return (
+        <div
+          key={index}
+          dangerouslySetInnerHTML={{ __html: replacedSegment }}
+          style={{ ...theme.fontConfig.regular, ...globalStyles.font14 }}
+        />
+      );
+    });
+  return processedText;
+};
+
 export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
   campaignData,
   fileData,
@@ -132,6 +163,10 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
   const renderCarousItem = (product: {
     imgUrl: string;
     productDescription: string;
+    messages: {
+      id: string;
+      value: string;
+    }[];
   }) => {
     return (
       <div
@@ -165,11 +200,15 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
             ...globalStyles.mT4,
           }}
         >
-          <GetString
-            text={product?.productDescription}
-            fontStyle="semibold"
-            fontSize="14px"
-          />
+          <div>
+            {processProductText(
+              {
+                messages: product?.messages?.map((x) => x?.value),
+                productDescription: product?.productDescription ?? '',
+              },
+              theme
+            )}
+          </div>
         </div>
         <div
           className="campaign-mobile-preview-hr-line"

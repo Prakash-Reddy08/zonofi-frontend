@@ -60,6 +60,7 @@ export interface CampaignDataProps {
   endTime?: any;
   productList?: {
     imgUrl: string;
+    messages: {id: string, value: string}[];
     productDescription: string;
   }[];
 }
