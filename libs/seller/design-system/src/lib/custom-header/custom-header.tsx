@@ -385,17 +385,29 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
             paddingHorizontal: 5,
           }}
         >
-          
-          <DummySmartFilter
-            listInputItemOptions={filter.listInputItemOptions}
-            stringInputItemOptions={filter.stringInputItemOptions}
-            highlight={highlight}
-            setHighlight={setHighlight}
-            salesPage={filter.sales}
-            baseColor={iconViewColor}
-            iconSize={iconSize}
-            SiftScreenType={SiftScreenType}
-          />
+          {SiftScreenType !== 'CUSTOMER_SCREEN' ? (
+            <SmartFilter
+              listInputItemOptions={filter.listInputItemOptions}
+              stringInputItemOptions={filter.stringInputItemOptions}
+              highlight={highlight}
+              setHighlight={setHighlight}
+              salesPage={filter.sales}
+              baseColor={iconViewColor}
+              iconSize={iconSize}
+              SiftScreenType={SiftScreenType}
+            />
+          ) : (
+            <DummySmartFilter
+              listInputItemOptions={filter.listInputItemOptions}
+              stringInputItemOptions={filter.stringInputItemOptions}
+              highlight={highlight}
+              setHighlight={setHighlight}
+              salesPage={filter.sales}
+              baseColor={iconViewColor}
+              iconSize={iconSize}
+              SiftScreenType={SiftScreenType}
+            />
+          )}
         </View>
       ) : null,
     },

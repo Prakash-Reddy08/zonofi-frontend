@@ -54,6 +54,7 @@ import {
   ColumnConfig,
   CustomerActions,
   getUserId,
+  SiftScreenEnum,
 } from '@zonofi/seller-rtk-store';
 import {
   AddActionModal,
@@ -1320,6 +1321,7 @@ const Customers: React.FC = () => {
             download={{
               onClick: () => setIsOpenDownloads(true),
             }}
+            SiftScreenType={SiftScreenEnum.CUSTOMER_SCREEN}
             extraJSXElements={
               isZonoDigital &&
               loggedInUser !== 'distributor' &&
