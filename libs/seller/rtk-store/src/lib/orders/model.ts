@@ -1,4 +1,4 @@
-import { OrderStatusEnum } from '../helpers';
+import { OrderImportSourceEnum, OrderStatusEnum } from '../helpers';
 import { Asset, Cfa } from '../products';
 
 export enum OrderLogsTypes {
@@ -1154,6 +1154,7 @@ export interface POLineData {
   taxCategory?: string;
   errorMessage?: string;
   poFileId?: string;
+  assetUrl?: string;
 }
 
 export interface PoProduct {
@@ -1195,6 +1196,9 @@ export interface CheckoutOrder {
   taxAmount: string;
   discount: string;
   fullFillmentLocationId: string;
+  refOrderNumber?: string;
+  importSource?: OrderImportSourceEnum;
+  inviteId?: string;
   orderLine: OrderLine[];
 }
 export interface cartSummary {

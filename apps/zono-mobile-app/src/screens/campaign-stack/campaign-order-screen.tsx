@@ -107,7 +107,7 @@ export const CampaignOrderScreen: React.FC<
   const navigateToCart = React.useCallback(() => {
     // @ts-ignore
     navigation.navigate(ZONOAPPROUTES.CART_STACK, {
-      screen: ZONOAPPROUTES.CART_SCREEN,
+      screen: ZONOAPPROUTES.CAMPAIGN_CART_SCREEN,
     });
   }, []);
 
@@ -191,7 +191,12 @@ export const CampaignOrderScreen: React.FC<
         subHeaderTextWidth={ACTUAL_WIDTH * 0.8}
         onCartClick={navigateToCart}
       />
-      <SelectionTabs selectionTabs={tabList} onSelectedTabPress={onTabPress} />
+      <SelectionTabs
+        selectionTabs={tabList}
+        onSelectedTabPress={onTabPress}
+        tabStyle={globalStyles.flex1}
+        textStyle={globalStyles.textAlignCenter}
+      />
       {config.loading ? (
         <ListShimmerLoader />
       ) : (
@@ -203,7 +208,6 @@ export const CampaignOrderScreen: React.FC<
           keyExtractor={(item) => item.id?.toString()}
           onEndReached={handleEndReached}
           onEndReachedThreshold={0.3}
-          style={[{ marginBottom: 60 }]}
           contentContainerStyle={{
             paddingHorizontal: 16,
             paddingBottom: 16,
