@@ -191,7 +191,12 @@ export const CampaignOrderScreen: React.FC<
         subHeaderTextWidth={ACTUAL_WIDTH * 0.8}
         onCartClick={navigateToCart}
       />
-      <SelectionTabs selectionTabs={tabList} onSelectedTabPress={onTabPress} />
+      <SelectionTabs
+        selectionTabs={tabList}
+        onSelectedTabPress={onTabPress}
+        tabStyle={globalStyles.flex1}
+        textStyle={globalStyles.textAlignCenter}
+      />
       {config.loading ? (
         <ListShimmerLoader />
       ) : (
