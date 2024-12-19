@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState} from 'react';
 import { EmptyConversationView } from './empty-conversation-view';
 import './message-list.scss';
 import { isEmpty } from 'lodash';
@@ -31,14 +31,14 @@ export const MessageList: React.FC<MessageListProps> = ({
     fetchingMessages,
     hasNewMessages,
     goToBottom,
-    toBottom,
   } = useMessageListCore({ channelId });
 
   const listRef = useRef<HTMLDivElement>(null);
   const [loadMore, setLoadMore] = useState(false);
   const [hasInteracted, setHasInteracted] = useState(false);
+  const [scrolledItems, setScrolledItems] = useState(0);
+  const [isApiCalled, setIsApiCalled] = useState(false);
 
-  // Scroll to a specific item in the message list
   const scrollToItem = useCallback((key: string) => {
     const item = listRef.current?.querySelector(`[data-key="${key}"]`);
     if (item) {
@@ -46,101 +46,81 @@ export const MessageList: React.FC<MessageListProps> = ({
     }
   }, []);
 
-  // Fetch more history when needed
   useEffect(() => {
-    async function fetchMoreHistory() {
-      if (loadMore && !fetchingMessages) {
+    const fetchMoreHistory = async () => {
+      if (loadMore && !fetchingMessages && !isApiCalled) {
+        setIsApiCalled(true);
         await fetchHistory();
+        setIsApiCalled(false);
         setLoadMore(false);
       }
-    }
+    };
 
     if (loadMore && !initMessagesLoaded[channelId]) return;
     fetchMoreHistory();
-  }, [initMessagesLoaded, channelId, loadMore, fetchingMessages]);
+  }, [initMessagesLoaded, channelId, loadMore, fetchingMessages, isApiCalled]);
 
-  // Scroll handler to check if we're at the top or bottom
   const handleScroll = () => {
     if (listRef.current) {
       const { scrollTop, scrollHeight, clientHeight } = listRef.current;
 
-      // Scrolling up, check for pagination at the top
       if (scrollTop <= 0 && !fetchingMessages) {
-        setLoadMore(true);
-      }
+        setScrolledItems((prev) => prev + 1);
 
-      // Scrolling down, check for the bottom
-      if (scrollHeight - scrollTop <= clientHeight + 10) {
-        setScrolledBottom(true);
-      } else {
-        setScrolledBottom(false);
+        if (scrolledItems >= 25) {
+          setLoadMore(true);
+          setScrolledItems(0);
+        }
       }
+      setScrolledBottom(scrollHeight - scrollTop <= clientHeight + 10);
     }
   };
 
-  // Scroll to the bottom of the messages when necessary
   const scrollToBottom = useCallback(() => {
-    if (listRef.current) {
-      listRef.current.scrollTo({
-        top: listRef.current.scrollHeight,
-        behavior: 'smooth',
-      });
-      toBottom();
-    }
-  }, [toBottom]);
+    listRef.current?.scrollTo({
+      top: listRef.current.scrollHeight,
+      behavior: 'smooth',
+    });
+    setScrolledBottom(false);
+  }, []);
 
-  // Scroll to the top of the messages
   const scrollToTop = useCallback(() => {
-    if (listRef.current) {
-      listRef.current.scrollTo({
-        top: 0,
-        behavior: 'smooth',
-      });
-      setScrolledBottom(false);
-    }
+    listRef.current?.scrollTo({
+      top: 0,
+      behavior: 'smooth',
+    });
+    setScrolledBottom(false);
   }, []);
 
   useEffect(() => {
     if (!hasInteracted) return;
 
-    if (goToBottom) {
+    if (prevChannelId !== channelId || goToBottom || hasNewMessages) {
       scrollToBottom();
-    }
-
-    if (prevChannelId !== channelId) {
-      scrollToBottom();
-    }
-
-    if (!scrolledBottom) {
+    } else if (!scrolledBottom) {
       scrollToTop();
-    }
-
-    if (hasNewMessages) {
-      scrollToBottom();
     }
   }, [channelId, goToBottom, hasNewMessages, prevChannelId, scrolledBottom, scrollToBottom, scrollToTop, hasInteracted]);
 
-  const handleUserInteraction = () => {
-    setHasInteracted(true);
-  };
-
   useEffect(() => {
-    // Add event listener for scroll interactions
-    if (listRef.current) {
-      listRef.current.addEventListener('scroll', handleUserInteraction);
+    if (channelId !== prevChannelId && listRef.current) {
+      scrollToBottom();
     }
+  }, [channelId, prevChannelId, scrollToBottom]);
 
-    return () => {
-      if (listRef.current) {
-        listRef.current.removeEventListener('scroll', handleUserInteraction);
-      }
-    };
+  const handleUserInteraction = useCallback(() => {
+    setHasInteracted(true);
   }, []);
 
-  // Render the message list
+  useEffect(() => {
+    const ref = listRef.current;
+    ref?.addEventListener('scroll', handleUserInteraction);
+    return () => ref?.removeEventListener('scroll', handleUserInteraction);
+  }, [handleUserInteraction]);
+
   const renderMessageList = useCallback(
-    (msgList: MessageEnvelope[]) => {
-      return msgList
+    (msgList: MessageEnvelope[]) =>
+      msgList
         .sort((a, b) => Number(b.timetoken) - Number(a.timetoken))
         .map((message) => (
           <MessageItem
@@ -150,16 +130,17 @@ export const MessageList: React.FC<MessageListProps> = ({
             navigateToIssueThread={navigateToIssueThread}
             scrollToItem={scrollToItem}
           />
-        ));
-    },
+        )),
     [isAppChannel, navigateToIssueThread, scrollToItem]
   );
 
-  const hasNonDeletedMessages = useCallback((msgList: MessageEnvelope[]) => {
-    return msgList.some(({ actions }) =>
-      isEmpty(Object.keys(actions?.['deleted'] || {}))
-    );
-  }, []);
+  const hasNonDeletedMessages = useCallback(
+    (msgList: MessageEnvelope[]) =>
+      msgList.some(({ actions }) =>
+        isEmpty(Object.keys(actions?.['deleted'] || {}))
+      ),
+    []
+  );
 
   return (
     <div className="pn-msg-list">
