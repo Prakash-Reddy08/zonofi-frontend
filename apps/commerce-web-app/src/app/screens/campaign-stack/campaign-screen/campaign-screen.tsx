@@ -112,11 +112,11 @@ export const CampaignScreen: React.FC<{}> = () => {
               <GetString
                 text={`${
                   item?.startDate && !_.isEmpty(item?.startDate)
-                    ? moment(item?.startDate).format('DD MMM, hh:mm A')
+                    ? moment(item?.startDate, 'DD-MM-YYYY HH:mm:ss').format('DD MMM, hh:mm A')
                     : '-'
                 } to ${
                   item?.endDate && !_.isEmpty(item?.endDate)
-                    ? moment(item?.endDate)?.format('DD MMM YYYY hh:mm A')
+                    ? moment(item?.endDate, 'DD-MM-YYYY HH:mm:ss')?.format('DD MMM YYYY hh:mm A')
                     : '-'
                 } `}
                 fontSize="12px"

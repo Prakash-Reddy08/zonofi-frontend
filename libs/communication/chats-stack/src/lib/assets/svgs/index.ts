@@ -119,6 +119,8 @@ import { ReactComponent as SearchEnterKey } from './search_enter_key.svg';
 import { ReactComponent as MicrophoneIcon } from './microphone_icon.svg';
 import { ReactComponent as ImageUploadIcon } from './image.svg';
 import { ReactComponent as ImageFileIcon } from './CSV.svg';
+import AccordionImage from './accordion.svg';
+import AccordionDownImage from './accordionActive.svg';
 
 const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
 
@@ -234,6 +236,8 @@ export const COMMS_SVGS = {
   MessageInfoNotDelivered,
   MessageInfoSeen,
   LeftArrow,
+  AccordionImage,
+  AccordionDownImage,
   GreyArrowRight,
   FreeProduct,
   ProductImage,

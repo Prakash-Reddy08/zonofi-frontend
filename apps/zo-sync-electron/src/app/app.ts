@@ -14,6 +14,7 @@ import {
   writeFileSync,
 } from 'fs';
 import * as path from 'path';
+import * as xml2js from 'xml2js';
 
 export default class App {
   // Keep a global reference of the window object, if you don't, the window will
@@ -181,6 +182,8 @@ export default class App {
     // so this class has no dependencies. This
     // makes the code easier to write tests for
 
+    const parser = new xml2js.Parser();
+
     App.BrowserWindow = browserWindow;
     App.application = app;
 
@@ -188,71 +191,168 @@ export default class App {
     App.application.on('ready', App.onReady); // App is ready to load data
     App.application.on('activate', App.onActivate); // App is activated
 
-    ipcMain.handle('getVouchers', async (event, { hostname, xmlReqData }) => {
-      if (!xmlReqData) {
-        return;
-      }
-      try {
-        const response = await axios.post(hostname, xmlReqData, {
-          headers: {
-            'Content-Type': 'application/xml',
-          },
-        });
+    ipcMain.handle(
+      'getVouchers',
+      async (event, { hostname, xmlReqData, workspaceId }) => {
+        if (!xmlReqData) {
+          return;
+        }
+        try {
+          const response = await axios.post(hostname, xmlReqData, {
+            headers: {
+              'Content-Type': 'application/xml',
+            },
+          });
 
-        if (response?.data) {
-          return response?.data;
+          console.log('hostname: ', hostname);
+          if (response?.data) {
+            parser.parseString(response?.data, (err, result) => {
+              if (err) {
+                console.error('Error parsing XML:', err);
+                return;
+              }
+
+              // Navigate to the VOUCHER nodes
+              const vouchers =
+                result?.ENVELOPE?.BODY?.[0]?.DATA?.[0]?.COLLECTION?.[0]
+                  ?.VOUCHER;
+
+              // console.log('vouchers: ', vouchers);
+
+              if (vouchers) {
+                // Extract all ALTERID values
+                const alterIds = vouchers.map((voucher) => {
+                  return parseInt(voucher?.ALTERID?.[0]?._, 10);
+                });
+
+                console.log('Voucher ALTERID Values:', alterIds);
+
+                // Find the maximum ALTERID
+                const maxAlterId = Math.max(...alterIds);
+                console.log('Highest ALTERID:', maxAlterId);
+
+                const savedPreferences = loadPreferences();
+
+                if (
+                  !savedPreferences?.VOUCHERS_ALTERID ||
+                  savedPreferences?.VOUCHERS_ALTERID < maxAlterId
+                ) {
+                  savePreferences({
+                    ...savedPreferences,
+                    VOUCHERS_ALTERID: {
+                      ...savedPreferences.VOUCHERS_ALTERID,
+                      [workspaceId]: maxAlterId,
+                    },
+                  });
+                }
+              }
+
+              return response?.data;
+            });
+          }
+
+          return null;
+        } catch (error) {
+          console.error('Error fetching vouchers data from Tally:', error);
+          return error;
+        }
+      }
+    );
+
+    const getLatestAlterIdAndUpdate = (
+      type: string,
+      data: any,
+      workspaceId: string
+    ) => {
+      parser.parseString(data, (err, result) => {
+        if (err) {
+          console.error('Error parsing XML:', err);
+          return;
         }
 
-        return null;
-      } catch (error) {
-        console.error('Error fetching vouchers data from Tally:', error);
-        return error;
-      }
-    });
+        // console.log('result: ', result);
 
-    ipcMain.handle('getCustomers', async (event, { hostname, xmlReqData }) => {
-      if (!xmlReqData) {
-        return;
-      }
-      try {
-        const response = await axios.post(hostname, xmlReqData, {
-          headers: {
-            'Content-Type': 'application/xml',
-          },
+        const ledgerItems =
+          result?.ENVELOPE?.BODY?.[0]?.DATA?.[0]?.COLLECTION?.[0]?.[type];
+
+        // Extract all ALTERID values and convert to numbers
+        const alterIds = ledgerItems.map((item) => {
+          return parseInt(item?.ALTERID?.[0]?._, 10);
         });
 
-        if (response?.data) {
-          return response?.data;
+        console.log('Product - Customer ALTERID Values:', alterIds);
+
+        // Find the highest ALTERID
+        const latestAlterId = Math.max(...alterIds);
+
+        const savedPreferences = loadPreferences();
+
+        if (
+          !savedPreferences?.PRODUCT_CUSTOMER_ALTERID ||
+          savedPreferences?.PRODUCT_CUSTOMER_ALTERID < latestAlterId
+        ) {
+          savePreferences({
+            ...savedPreferences,
+            PRODUCT_CUSTOMER_ALTERID: {
+              ...savedPreferences.PRODUCT_CUSTOMER_ALTERID,
+              [workspaceId]: latestAlterId,
+            },
+          });
         }
+      });
+    };
 
-        return null;
-      } catch (error) {
-        console.error('Error fetching vouchers data from Tally:', error);
-        return error;
-      }
-    });
-
-    ipcMain.handle('getStockItems', async (event, { hostname, xmlReqData }) => {
-      if (!xmlReqData) {
-        return;
-      }
-      try {
-        const response = await axios.post(hostname, xmlReqData, {
-          headers: {
-            'Content-Type': 'application/xml',
-          },
-        });
-
-        if (response?.data) {
-          return response?.data;
+    ipcMain.handle(
+      'getCustomers',
+      async (event, { hostname, xmlReqData, workspaceId }) => {
+        if (!xmlReqData) {
+          return;
         }
+        try {
+          const response = await axios.post(hostname, xmlReqData, {
+            headers: {
+              'Content-Type': 'application/xml',
+            },
+          });
 
-        return null;
-      } catch (error) {
-        console.error('Error fetching vouchers data from Tally:', error);
-        return error;
+          if (response?.data) {
+            getLatestAlterIdAndUpdate('LEDGER', response?.data, workspaceId);
+            return response?.data;
+          }
+
+          return null;
+        } catch (error) {
+          console.error('Error fetching vouchers data from Tally:', error);
+          return error;
+        }
       }
-    });
+    );
+
+    ipcMain.handle(
+      'getStockItems',
+      async (event, { hostname, xmlReqData, workspaceId }) => {
+        if (!xmlReqData) {
+          return;
+        }
+        try {
+          const response = await axios.post(hostname, xmlReqData, {
+            headers: {
+              'Content-Type': 'application/xml',
+            },
+          });
+
+          if (response?.data) {
+            getLatestAlterIdAndUpdate('STOCKITEM', response?.data, workspaceId);
+            return response?.data;
+          }
+
+          return null;
+        } catch (error) {
+          console.error('Error fetching vouchers data from Tally:', error);
+          return error;
+        }
+      }
+    );
 
     ipcMain.handle('getCompanies', async (event, { hostname, xmlReqData }) => {
       if (!xmlReqData) {
@@ -265,8 +365,6 @@ export default class App {
           },
         });
 
-        console.log('response: ', response);
-
         if (response?.data) {
           return response?.data;
         }
@@ -278,29 +376,30 @@ export default class App {
       }
     });
 
-    ipcMain.handle('getActiveCompanies', async (event, { hostname, xmlReqData }) => {
-      if (!xmlReqData) {
-        return;
-      }
-      try {
-        const response = await axios.post(hostname, xmlReqData, {
-          headers: {
-            'Content-Type': 'application/xml',
-          },
-        });
-
-        console.log('response: ', response);
-
-        if (response?.data) {
-          return response?.data;
+    ipcMain.handle(
+      'getActiveCompanies',
+      async (event, { hostname, xmlReqData }) => {
+        if (!xmlReqData) {
+          return;
         }
+        try {
+          const response = await axios.post(hostname, xmlReqData, {
+            headers: {
+              'Content-Type': 'application/xml',
+            },
+          });
 
-        return null;
-      } catch (error) {
-        console.error('Error fetching vouchers data from Tally:', error);
-        return error;
+          if (response?.data) {
+            return response?.data;
+          }
+
+          return null;
+        } catch (error) {
+          console.error('Error fetching vouchers data from Tally:', error);
+          return error;
+        }
       }
-    });
+    );
 
     // Handler for folder selection
     ipcMain.handle('selectFolder', async () => {
@@ -376,27 +475,6 @@ export default class App {
             }
           })
         );
-
-        // // Upload and process files
-        // for (const file of files) {
-        //   const filePath = path.join(folderPath, file);
-        //   const fileContent = createReadStream(filePath, 'utf-8');
-
-        //   // Upload file content to API
-        //   // await axios.post(apiUrl, { fileName: file, content: fileContent });
-        //   console.log('file: ', file);
-        //   console.log('fileContent: ', fileContent);
-
-        //   // Move file to backup folder
-        //   const backupFolder = path.join(folderPath, 'backup');
-        //   if (!existsSync(backupFolder)) {
-        //     mkdirSync(backupFolder);
-        //   }
-        //   const newPath = path.join(backupFolder, file);
-        //   renameSync(filePath, newPath);
-        // }
-
-        console.log('temp: ', temp);
 
         return {
           success: true,

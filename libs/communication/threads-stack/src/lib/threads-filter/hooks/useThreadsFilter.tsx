@@ -78,12 +78,80 @@ export const useThreadsFilter = () => {
             <Tab
               label="Transaction Status"
               className="threads-filter-tab comms-font-size-regular"
-              style={{ ...theme.fontConfig.semiBold }}
+              style={{ ...theme.fontConfig.semiBold, alignItems: 'start' }}
+              sx={{
+                '&.Mui-selected': {
+                  color: '#32A7E8',
+                  alignItems: 'start',
+                  backgroundColor: '#EBF6FD',
+                },
+                '&:hover': {},
+              }}
             />,
             <Tab
               label="Team Members"
               className="threads-filter-tab comms-font-size-regular"
-              style={{ ...theme.fontConfig.semiBold }}
+              style={{ ...theme.fontConfig.semiBold, alignItems: 'start' }}
+              sx={{
+                '&.Mui-selected': {
+                  color: '#32A7E8',
+                  alignItems: 'start',
+                  backgroundColor: '#EBF6FD',
+                },
+                '&:hover': {},
+              }}
+            />,
+            <Tab
+              label="Campaign Status"
+              className="threads-filter-tab comms-font-size-regular"
+              style={{ ...theme.fontConfig.semiBold, alignItems: 'start' }}
+              sx={{
+                '&.Mui-selected': {
+                  color: '#32A7E8',
+                  alignItems: 'start',
+                  backgroundColor: '#EBF6FD',
+                },
+                '&:hover': {},
+              }}
+            />,
+            <Tab
+              label="Other"
+              className="threads-filter-tab comms-font-size-regular"
+              style={{ ...theme.fontConfig.semiBold, alignItems: 'start' }}
+              sx={{
+                '&.Mui-selected': {
+                  color: '#32A7E8',
+                  alignItems: 'start',
+                  backgroundColor: '#EBF6FD',
+                },
+                '&:hover': {},
+              }}
+            />,
+            <Tab
+              label="CFA's"
+              className="threads-filter-tab comms-font-size-regular"
+              style={{ ...theme.fontConfig.semiBold, alignItems: 'start' }}
+              sx={{
+                '&.Mui-selected': {
+                  color: '#32A7E8',
+                  alignItems: 'start',
+                  backgroundColor: '#EBF6FD',
+                },
+                '&:hover': {},
+              }}
+            />,
+            <Tab
+              label="Divisions"
+              className="threads-filter-tab comms-font-size-regular"
+              style={{ ...theme.fontConfig.semiBold, alignItems: 'start' }}
+              sx={{
+                '&.Mui-selected': {
+                  color: '#32A7E8',
+                  alignItems: 'start',
+                  backgroundColor: '#EBF6FD',
+                },
+                '&:hover': {},
+              }}
             />,
           ];
         case ChannelTypeEnum.ISSUETHREAD:
@@ -91,12 +159,28 @@ export const useThreadsFilter = () => {
             <Tab
               label="Transaction Type"
               className="threads-filter-tab comms-font-size-regular"
-              style={{ ...theme.fontConfig.semiBold }}
+              style={{ ...theme.fontConfig.semiBold, alignItems: 'start' }}
+              sx={{
+                '&.Mui-selected': {
+                  color: '#32A7E8',
+                  alignItems: 'start',
+                  backgroundColor: '#EBF6FD',
+                },
+                '&:hover': {},
+              }}
             />,
             <Tab
               label="Customers"
               className="threads-filter-tab comms-font-size-regular"
-              style={{ ...theme.fontConfig.semiBold }}
+              style={{ ...theme.fontConfig.semiBold, alignItems: 'start' }}
+              sx={{
+                '&.Mui-selected': {
+                  color: '#32A7E8',
+                  alignItems: 'start',
+                  backgroundColor: '#EBF6FD',
+                },
+                '&:hover': {},
+              }}
             />,
           ];
         case ChannelTypeEnum.GROUPTHREAD:
@@ -215,7 +299,7 @@ export const useThreadsFilter = () => {
                     className="thread-filter-item-checkbox"
                     src={
                       isSelected
-                        ? COMMS_SVGS.CheckboxCheckedSVG
+                        ? COMMS_SVGS.CheckboxCheckedZonoBlueSVG
                         : COMMS_SVGS.CheckboxUncheckedSVG
                     }
                   />
@@ -395,12 +479,24 @@ export const useThreadsFilter = () => {
             listThreadFiltersResponse?.data?.status &&
             isPlainObject(listThreadFiltersResponse?.data?.status)
           ) {
-            return getTransactionFilters;
+            return (
+              <div>
+                <div className="thread-filter-teamMember-dropdown">
+                  {getTransactionFilters}
+                </div>
+              </div>
+            );
           }
           return <></>;
         case 1:
           if (listThreadFiltersResponse?.data?.members) {
-            return getTeamMembersFilters;
+            return (
+              <div>
+                <div className="thread-filter-teamMember-dropdown">
+                  {getTeamMembersFilters}
+                </div>
+              </div>
+            );
           }
           return <></>;
         default:
