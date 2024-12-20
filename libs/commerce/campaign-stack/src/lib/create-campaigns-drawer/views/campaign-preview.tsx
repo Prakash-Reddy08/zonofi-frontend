@@ -122,7 +122,6 @@ export const CampaignPreview: React.FC<CampaignPreviewProps> = ({
                   onChange('endTime', newValue);
                 }}
                 endAdornment={getImageIcon(SHARED_SVGS.TimeIcon, '0px')}
-                isRequired
                 error={false}
                 inputFieldProps={{ padding: '8px 10px' }}
               />

@@ -82,7 +82,6 @@ export const ZoTimePicker = (props: TimePickerProps) => {
     ...inputFieldProps,
   };
 
-console.log('value', value)
   return (
     <LocalizationProvider dateAdapter={AdapterDayjs}>
       <TimePicker
