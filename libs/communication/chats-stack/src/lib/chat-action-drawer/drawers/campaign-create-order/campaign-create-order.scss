@@ -3,10 +3,16 @@
   margin: 0;
 
   .header {
+    background: #fff;
+    margin: 0 0 8px !important;
+    padding: 32px 16px;
+    height: 82px;
+    box-sizing: border-box;
+
     .headerleft_section {
       display: flex;
       flex-direction: column;
-      padding-top: 20px;
+      padding-top: 16px;
       .switch-tab-button-container {
         padding: 0px !important;
       }
@@ -29,12 +35,150 @@
         align-items: center;
         justify-content: center;
         display: flex;
+
+        .search-box {
+          display: flex;
+          align-items: center;
+          position: absolute;
+          height: 50px;
+          background: #fff;
+          border: 1px solid #d9d9d9;
+          padding: 8px 12px;
+          box-sizing: border-box;
+          border-radius: 6px;
+          gap: 8px;
+          left: 16px;
+          width: calc(100% - 266px);
+          .search-input {
+            color: #8c8c8c;
+            font-size: 16px;
+            font-weight: 400;
+            line-height: 22px;
+            flex: 1;
+            border: 0;
+            padding: 0;
+          }
+          .enter_search {
+            font-size: 10px;
+            color: #bfbfbf;
+            border-right: 1px solid #d9d9d9;
+            line-height: 24px;
+            padding-right: 10px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+          }
+        }
+        .searchIcon {
+          width: 32px;
+          height: 32px;
+          padding: 4px;
+          background: transparent;
+          border-radius: 4px;
+          outline: none;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          box-sizing: border-box;
+        }
+        .searchIcon:hover {
+          background: #ebf6fd;
+          color: #32a7e8;
+        }
+        .searchIcon:focus {
+          background: #ebf6fd;
+          color: #32a7e8;
+        }
+        .searchIcon:focus .searchIcon__svg {
+          fill: #32a7e8;
+        }
+      }
+      .search-results {
+        position: absolute;
+        background: #f1f1f1;
+        width: 100%;
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        height: auto;
+        padding: 12px 24px;
+        left: 0;
+        top: 8%;
+        z-index: 100;
+        border: 1px solid #d9d9d9;
+        box-sizing: border-box;
+        p {
+          padding: 0;
+          margin: 0;
+        }
+        ul {
+          display: none;
+        }
       }
       .microphone {
         width: 32px;
         align-items: center;
         justify-content: center;
         display: flex;
+        //Microphone Popup
+        .microphone-popup {
+          background: #fff;
+          padding: 16px 28px;
+          width: 100%;
+          text-align: center;
+          z-index: 1000;
+          position: absolute;
+          left: 0;
+          top: 0;
+          box-sizing: border-box;
+        }
+
+        .microphone-popup-content {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+        }
+        .microphone-popup-content .left span {
+          font-size: 16px;
+          color: #000;
+        }
+        .microphone-popup-content .middle {
+          display: flex;
+          flex-direction: row;
+          align-items: center;
+          gap: 12px;
+          .speakerImg {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+          }
+        }
+        .microphone-popup-content .middle span {
+          font-size: 16px;
+          color: #8c8c8c;
+        }
+        .microphone-popup-content .right {
+          cursor: pointer;
+        }
+        .microphoneIcon:hover {
+          background: #ebf6fd;
+          color: #32a7e8;
+        }
+        .microphoneIcon:focus {
+          background: #ebf6fd;
+          color: #32a7e8;
+        }
+        .microphoneIcon:focus .searchIcon__svg {
+          fill: #32a7e8;
+        }
+        .microphoneIcon {
+          padding: 4px;
+          box-sizing: border-box;
+          border-radius: 4px;
+          display: flex;
+          justify-content: center;
+          align-items: center;
+        }
       }
       .addimage {
         width: 32px;
@@ -42,6 +186,62 @@
         justify-content: center;
         display: flex;
       }
+      .addimage-container {
+        position: relative;
+        display: flex;
+
+        &.active {
+          svg {
+            background-color: #ebf6fd;
+            color: #32a7e8;
+          }
+        }
+
+        .dropdown {
+          position: absolute;
+          top: 36px;
+          right: 0;
+          width: 152px;
+          background: white;
+          border: 1px solid #d9d9d9;
+          border-radius: 4px;
+          box-shadow: 0 4px 12px #ddd;
+          z-index: 100;
+          padding: 8px 0;
+
+          .dropdown-item {
+            display: flex;
+            align-items: center;
+            padding: 8px 16px;
+            cursor: pointer;
+            font-size: 14px;
+
+            &:hover {
+              background-color: #ebf6fd;
+            }
+          }
+        }
+      }
+      .addimage-container.active {
+        background: #ebf6fd;
+        padding: 4px;
+        box-sizing: border-box;
+        width: 32px;
+        height: 32px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        border-radius: 4px;
+      }
+      .addimage-container:hover {
+        background: #ebf6fd;
+        padding: 4px;
+        border-radius: 4px;
+        box-sizing: border-box;
+        width: 32px;
+        height: 32px;
+      }
+
       .cart {
         width: 32px;
         align-items: center;
@@ -74,6 +274,16 @@
         display: flex;
       }
     }
+  }
+  .dhamakaSale {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    justify-content: center;
+  }
+  .create-order-product-list-header {
+    background: #fff;
+    border-bottom: 1px solid #d9d9d9;
   }
   .footer-container {
     background-color: #132c45;
@@ -182,11 +392,15 @@
       cursor: pointer;
     }
   }
+  .create-order-product-list-section .create-order-product-list-header {
+    background: #fff;
+  }
   // Order List
   .order-table {
     width: 100%;
     border-collapse: collapse;
     border-top: 1px solid #f0f0f0;
+    background-color: #ffffff;
     thead {
       position: sticky;
       top: -2px;
