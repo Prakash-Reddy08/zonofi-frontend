@@ -658,7 +658,11 @@ const getCampaignParams = (
   };
 };
 
-const getTemplateKey = (status: string): TemplateKeys | undefined => {
+const getTemplateKey = (
+  status: string,
+  templateName?: string
+): TemplateKeys | undefined => {
+  if (templateName?.includes('campaign')) return 'campaign';
   switch (status.toLowerCase()) {
     case 'addingitems':
       return 'new_order_created';
@@ -731,7 +735,8 @@ const replaceLinkInTemplate = (
 
 const getValidTemplate = (
   template: MsgTemplate,
-  mediaLink?: string
+  mediaLink?: string,
+  templateName?: TemplateKeys
 ): MsgTemplate => {
   let result: MsgTemplate = template;
   if (messageTemplateSchema.safeParse(template).success) {
@@ -742,6 +747,11 @@ const getValidTemplate = (
     result = transformSchemaV3toV1.parse(template) as MsgTemplate;
   }
   if (mediaLink) result = replaceLinkInTemplate(result, mediaLink);
+  if (templateName) {
+    result = Object.fromEntries(
+      Object.entries(result).map(([k, v]) => [templateName ?? k, v])
+    );
+  }
   return result;
 };
 
@@ -882,8 +892,11 @@ export const useGetTemplateFromData = (
       ? msgData.status?.toLowerCase()
       : type?.toLowerCase()
     : undefined;
-
-  const templateName = msgType ? getTemplateKey(msgType) : undefined;
+  const tmpName: string | undefined =
+    Object.keys(originalTemplate)?.length === 1
+      ? Object.keys(originalTemplate)?.[0]
+      : originalTemplate?.name || undefined;
+  const templateName = msgType ? getTemplateKey(msgType, tmpName) : undefined;
 
   if (type === MessageType.CHANNEL_UPDATE) {
     return { template: getTextTemplate(text), buttons: [] };
@@ -909,7 +922,8 @@ export const useGetTemplateFromData = (
     const mediaLink = media?.[0]?.cUrl;
     const template = getValidTemplate(
       originalTemplate as MsgTemplate,
-      mediaLink
+      mediaLink,
+      templateName
     );
     if (messageTemplateSchema.safeParse(template).success) {
       const curr = templateName ?? Object.keys(template)?.[0];

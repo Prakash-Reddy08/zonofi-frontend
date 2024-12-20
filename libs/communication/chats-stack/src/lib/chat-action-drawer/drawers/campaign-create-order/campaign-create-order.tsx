@@ -6,6 +6,7 @@ import { COMMS_SVGS } from '../../../assets';
 import { getCurrentChannel } from '@zonofi/seller-rtk-store';
 import { colors, ThemeContext, NewSwitchTabs } from '@zonofi/shared';
 import './campaign-create-order.scss';
+import { white } from "react-native-paper/lib/typescript/styles/colors";
 
 const getCategoryStyles = (category: string) => {
     switch (category) {
@@ -26,13 +27,9 @@ export const CampaignCreateOrder: React.FC = () => {
     const actionDrawer = useAppSelector(getChatActionDrawer);
     const isOpen = actionDrawer?.open;
 
-    const onCloseDrawer = () => {
-        dispatch(closeChatActionDrawer());
-    }
-    const tabs = [
-        { tabName: '', tabIcon: COMMS_SVGS.FreeProduct },
-        { tabName: 'All Products', tabIcon: '' },
-    ];
+    const [isSearchBoxVisible, setIsSearchBoxVisible] = useState(false);
+    const [searchQuery, setSearchQuery] = useState("");
+
 
     const orderList = [
         {
@@ -99,21 +96,90 @@ export const CampaignCreateOrder: React.FC = () => {
         },
     ];
 
+    const [filteredResults, setFilteredResults] = useState(orderList);
+    const [isMicrophonePopupVisible, setIsMicrophonePopupVisible] = useState(false);
+    const [isDropdownVisible, setIsDropdownVisible] = useState(false);
+
+    const onCloseDrawer = () => {
+        dispatch(closeChatActionDrawer());
+    }
+    const toggleSearchBox = () => {
+        setIsSearchBoxVisible(!isSearchBoxVisible);
+    };
+    const toggleMicrophonePopup = () => {
+        setIsMicrophonePopupVisible(!isMicrophonePopupVisible);
+    };
+    const closeMicrophonePopup = () => {
+        setIsMicrophonePopupVisible(false);
+    };
+
+    const inputRef = useRef<HTMLInputElement>(null);
+    useEffect(() => {
+        if (isSearchBoxVisible && inputRef.current) {
+            inputRef.current.focus();
+        }
+    }, [isSearchBoxVisible]);
+    // search
+    const handleSearchInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const query = e.target.value.toLowerCase();
+        setSearchQuery(query);
+
+        if (query) {
+            const results = orderList.filter(
+                (item) =>
+                    item.title.toLowerCase().includes(query) ||
+                    item.category.some((cat) => cat.toLowerCase().includes(query))
+            );
+            setFilteredResults(results);
+        } else {
+            setFilteredResults(orderList); // Reset to full list if query is empty
+        }
+    };
+
+    // dropdown
+    const handleDropdownToggle = () => {
+        setIsDropdownVisible(!isDropdownVisible);
+    };
+
+    const closeDropdown = () => {
+        setIsDropdownVisible(false);
+    };
+
+    // Close dropdown if clicked outside
+    const dropdownRef = useRef<HTMLDivElement>(null);
+
+    useEffect(() => {
+        const handleClickOutside = (event: MouseEvent) => {
+            if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+                closeDropdown();
+            }
+        };
+
+        document.addEventListener("mousedown", handleClickOutside);
+        return () => {
+            document.removeEventListener("mousedown", handleClickOutside);
+        };
+    }, []);
+
+    const tabs = [
+        { tabName: '', tabIcon: COMMS_SVGS.FreeProduct },
+        { tabName: 'All Products', tabIcon: '' },
+    ];
+
     const tableRefs = useRef<(HTMLTableRowElement | null)[]>([]);
     const [activeRow, setActiveRow] = useState(0);
 
     useEffect(() => {
-
         if (tableRefs.current[activeRow]) {
             tableRefs.current[activeRow]?.focus();
         }
-    }, [activeRow]);
+    }, [activeRow, filteredResults]);
 
 
     const handleKeyDown = (e: React.KeyboardEvent) => {
         if (e.key === "Tab" && !e.shiftKey) {
             e.preventDefault();
-            setActiveRow((prev) => (prev + 1 < orderList.length ? prev + 1 : prev));
+            setActiveRow((prev) => (prev + 1 < filteredResults.length ? prev + 1 : prev));
         } else if (e.key === "Tab" && e.shiftKey) {
             e.preventDefault();
             setActiveRow((prev) => (prev > 0 ? prev - 1 : prev));
@@ -124,7 +190,7 @@ export const CampaignCreateOrder: React.FC = () => {
         <DrawerWrapper open={isOpen} onClose={onCloseDrawer} width={'62%'}>
             <div
                 className="chat-drawer-main create-order-product-list-section"
-                style={{ background: 'white' }}
+                style={{ background: '#ECF0F4' }}
             >
                 <div className="header">
                     <div className="headerleft_section">
@@ -142,26 +208,137 @@ export const CampaignCreateOrder: React.FC = () => {
                                 tabButtonStyle={{
                                     minWidth: 130,
                                     marginRight: 15,
-                                    height: 48,
+                                    height: 40,
                                 }}
                             />
                         </div>
                     </div>
-                    <div className="create-order-action-btn">
+                    <div className="create-order-action-btn" style={theme.fontConfig.regular}>
                         <div className="search">
-                            <COMMS_SVGS.Search
-                                style={{ cursor: 'pointer', width: '24px', height: '24px' }}
-                            />
+                            {isSearchBoxVisible ? (
+                                <div className="search-box" style={theme.fontConfig.regular}>
+                                    <COMMS_SVGS.Search
+                                        style={{ width: "20px", height: "20px", marginRight: "8px", cursor: 'pointer' }}
+                                    />
+                                    <input
+                                        ref={inputRef}
+                                        type="text"
+                                        placeholder="Search with product name"
+                                        className="search-input"
+                                        style={theme.fontConfig.regular}
+                                        value={searchQuery}
+                                        onChange={handleSearchInputChange}
+                                    />
+                                    <span className="enter_search">Enter to search
+                                        <COMMS_SVGS.SearchEnterKey />
+                                    </span>
+                                    <COMMS_SVGS.CloseCross
+                                        style={{
+                                            width: "12px",
+                                            height: "12px",
+                                            marginLeft: "8px",
+                                            cursor: "pointer",
+                                            color: '#ffffff',
+                                            background: '#8c8c8c',
+                                            padding: '4px',
+                                            borderRadius: '50px',
+                                        }}
+                                        onClick={toggleSearchBox}
+                                    />
+                                </div>
+                            ) : (
+                                <span className="searchIcon">
+                                    <COMMS_SVGS.Search
+                                        className="searchIcon__svg"
+                                        style={{ cursor: "pointer", width: "20px", height: "20px" }}
+                                        onClick={toggleSearchBox}
+                                    />
+                                </span>
+                            )}
                         </div>
+                        {searchQuery && (
+                            <div className="search-results">
+                                <p>
+                                    {filteredResults.length} result(s) found for "{searchQuery}"
+                                </p>
+                                <ul>
+                                    {filteredResults.map((item) => (
+                                        <li key={item.id} className="result-item">
+                                            <span>{item.title}</span>
+                                            {/* <span>₹{item.price}</span> */}
+                                        </li>
+                                    ))}
+                                </ul>
+                            </div>
+                        )}
+
                         <div className="microphone">
-                            <COMMS_SVGS.Microphone
-                                style={{ cursor: 'pointer', width: '24px', height: '24px' }}
-                            />
+                            {isMicrophonePopupVisible ? (
+                                <div className="microphone-popup">
+                                    <div className="microphone-popup-content">
+                                        <div className="left">
+                                            <span style={theme.fontConfig.semiBold}>Speak Now</span>
+                                        </div>
+                                        <div className="middle">
+                                            <span className="speakerImg">
+                                                <COMMS_SVGS.MicrophoneIcon style={{ width: '48px', height: '48px' }} />
+                                            </span>
+                                            <span style={theme.fontConfig.semiBold}>Listening...</span>
+                                        </div>
+                                        <div className="right" onClick={closeMicrophonePopup}>
+                                            <COMMS_SVGS.CloseCross style={{ cursor: 'pointer', width: '16px', height: '16px' }} />
+                                        </div>
+                                    </div>
+                                </div>
+                            ) : (
+                                <span className="microphoneIcon">
+                                    <COMMS_SVGS.Microphone
+                                        style={{ cursor: 'pointer', width: '24px', height: '24px' }}
+                                        onClick={toggleMicrophonePopup}
+                                    />
+                                </span>
+                            )}
                         </div>
                         <div className="addimage">
-                            <COMMS_SVGS.AddImage
+                            {/* <COMMS_SVGS.AddImage
                                 style={{ cursor: 'pointer', width: '24px', height: '24px' }}
-                            />
+                            /> */}
+                            <div
+                                className={`addimage-container ${isDropdownVisible ? "active" : ""}`}
+                                ref={dropdownRef}
+                            >
+                                <COMMS_SVGS.AddImage
+                                    style={{
+                                        cursor: "pointer",
+                                        width: "24px",
+                                        height: "24px",
+                                        backgroundColor: isDropdownVisible ? "#EBF6FD" : "transparent",
+                                    }}
+                                    onClick={handleDropdownToggle}
+                                />
+                                {isDropdownVisible && (
+                                    <div className="dropdown">
+                                        <div
+                                            className="dropdown-item"
+                                            onMouseOver={(e) => (e.currentTarget.style.backgroundColor = "#EBF6FD")}
+                                            onMouseOut={(e) => (e.currentTarget.style.backgroundColor = "transparent")}
+                                            onClick={() => console.log("Upload Image Clicked")}
+                                        >
+                                            <COMMS_SVGS.ImageUploadIcon style={{ marginRight: "8px" }} />
+                                            Upload Image
+                                        </div>
+                                        <div
+                                            className="dropdown-item"
+                                            onMouseOver={(e) => (e.currentTarget.style.backgroundColor = "#EBF6FD")}
+                                            onMouseOut={(e) => (e.currentTarget.style.backgroundColor = "transparent")}
+                                            onClick={() => console.log("Upload File Clicked")}
+                                        >
+                                            <COMMS_SVGS.ImageFileIcon style={{ marginRight: "8px" }} />
+                                            Upload File
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
                         </div>
                         <div className="cart">
                             <COMMS_SVGS.Cart
@@ -186,8 +363,10 @@ export const CampaignCreateOrder: React.FC = () => {
 
                 </div>
                 <div className="divider" />
-                <div className="create-order-product-list-header" style={theme.fontConfig.bold}>Dhamaka Sale Campaign</div>
-                <div className="divider" />
+                <div className="create-order-product-list-header" style={theme.fontConfig.semiBold}>
+                    <span className="dhamakaSale"> <COMMS_SVGS.CampaignSaleIcon /> Dhamaka Sale Campaign</span>
+                </div>
+
                 <div style={{ width: '100%', height: '100%', overflow: 'auto' }}>
                     <div className="createOrderList">
                         <table className="order-table" style={theme.fontConfig.regular}>
@@ -198,8 +377,8 @@ export const CampaignCreateOrder: React.FC = () => {
                                     <th style={{ paddingLeft: 28 }}>Action</th>
                                 </tr>
                             </thead>
-                            <tbody>
-                                {orderList.map((product, index) => (
+                            <tbody onKeyDown={handleKeyDown}>
+                                {filteredResults.map((product, index) => (
                                     <tr
                                         key={product.id}
                                         ref={(el) => (tableRefs.current[index] = el)}

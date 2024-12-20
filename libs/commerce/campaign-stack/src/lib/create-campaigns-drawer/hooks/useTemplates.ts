@@ -67,17 +67,15 @@ export const useTemplates = () => {
             const productDescription =
               x?.components
                 ?.find((y) => y?.type === 'BODY')
-                ?.text?.replace(
-                  /\*?\{\{(\d)\}\}\*?/g,
-                  (_, index) => bodyTextValues[index - 1]
-                ) ?? '';
+                ?.text ?? '';
 
             return {
               imgUrl,
-              productDescription: productDescription?.replace(
-                '_Get instant quote!_ 🛒',
-                ''
-              ),
+              productDescription: productDescription,
+              messages: bodyTextValues?.map((x, index) => ({
+                id: `message${index}`,
+                value: x 
+              }))
             };
           }) ?? [];
 

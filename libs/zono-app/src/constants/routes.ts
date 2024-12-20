@@ -92,7 +92,9 @@ export const ZONOAPPROUTES = {
   CAMPAIGN_STATUS_SCREEN: 'CampaignStatusScreen',
   CAMPAIGN_DETAILS_SCREEN: 'CampaignDetailsScreen',
   CAMPAIGN_ORDER_SCREEN: 'CampaignOrderScreen',
+  CAMPAIGN_CART_SCREEN: 'CampaignCartScreen',
   REVIEW_PRODUCT_SCREEN: 'ReviewProductScreen',
   PROMOTION_LIST_SCREEN: 'PromotionsListScreen',
   PROMOTION_SEARCH_SCREEN: 'PromotionsSearchScreen',
+  CART_SUCCESS_SCREEN: 'CartSuccessScreen',
 } as const;
