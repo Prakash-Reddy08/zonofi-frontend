@@ -8,9 +8,11 @@ import { IChannelDetails } from '../tab-navigation';
 interface AboutProps {
   setChannelDetails: React.Dispatch<React.SetStateAction<IChannelDetails>>;
   channelDetails: IChannelDetails;
+  parentSectionId: string;
 }
 export const About: React.FC<AboutProps> = ({
   channelDetails,
+  parentSectionId,
   setChannelDetails,
 }) => {
   const {
@@ -19,7 +21,9 @@ export const About: React.FC<AboutProps> = ({
     handleFolderChange,
     handleFormDataChange,
     handleCreateFolder,
-  } = useChannelCreation({ setChannelDetails });
+    isCreatingFolder,
+    handleClearFolderSelection,
+  } = useChannelCreation({ setChannelDetails, parentSectionId });
   return (
     <div className="tab-about">
       <div className="tab-about-header primary-font-semibold">
@@ -38,6 +42,8 @@ export const About: React.FC<AboutProps> = ({
           name={channelDetails.name}
           handleFormDataChange={handleFormDataChange}
           onCreateFolder={handleCreateFolder}
+          isCreatingFolder={isCreatingFolder}
+          handleClearFolderSelection={handleClearFolderSelection}
         />
       </div>
     </div>

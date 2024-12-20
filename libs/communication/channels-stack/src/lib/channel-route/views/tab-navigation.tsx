@@ -15,9 +15,11 @@ export type IChannelDetails = {
 };
 interface TabNavigationProps {
   onCloseActionDrawer: () => void;
+  parentSectionId: string;
 }
 export const TabNavigation: React.FC<TabNavigationProps> = ({
   onCloseActionDrawer,
+  parentSectionId,
 }) => {
   const {
     channelDetails,
@@ -43,6 +45,7 @@ export const TabNavigation: React.FC<TabNavigationProps> = ({
         <div className="tab-navigation-tabs">
           {tab === 0 ? (
             <About
+              parentSectionId={parentSectionId}
               channelDetails={channelDetails}
               setChannelDetails={setChannelDetails}
             />

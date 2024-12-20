@@ -65,7 +65,7 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
     React.useState(false);
   const [collapseChannel, setCollapseChannel] = React.useState(false);
   const [getChannels, channelListResponse] = useLazyGetChannelsQuery();
-  const [createFolderForId, setCreateFolderForId] = React.useState<
+  const [selectedSectionId, setSelectedSectionId] = React.useState<
     string | undefined
   >(undefined);
   const [selectedPopupAction, setSelectedPopupAction] = React.useState<
@@ -124,7 +124,7 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
       inviteId,
       body: {
         name: folderName,
-        parentId: createFolderForId,
+        parentId: selectedSectionId,
         sellerWorkspaceId:
           selectedPrincipal?.workspaceId === ''
             ? workspaceId
@@ -135,7 +135,7 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
 
   React.useEffect(() => {
     if (createFolderAPIResponse.isSuccess) {
-      setCreateFolderForId(undefined);
+      setSelectedSectionId(undefined);
       setFolderName('');
     }
   }, [createFolderAPIResponse]);
@@ -154,8 +154,8 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
     setSelectedMoveFolderId,
     setMoveFolderModalOpen,
     setMoveChannelModalOpen,
-    createFolderForId,
-    setCreateFolderForId,
+    createFolderForId: selectedSectionId,
+    setCreateFolderForId: setSelectedSectionId,
     onCreateFolder,
     isCreatingFolder: createFolderAPIResponse.isLoading,
     selectedPopupAction,
@@ -272,6 +272,9 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
         setRenameChannelModalOpen={setRenameChannelModalOpen}
         warningModalOpen={warningModalOpen}
         setWarningModalOpen={setWarningModalOpen}
+        selectedPopupAction={selectedPopupAction}
+        setSelectedPopupAction={setSelectedPopupAction}
+        selectedSectionId={selectedSectionId}
       />
     </div>
   );

@@ -18,6 +18,7 @@ import {
   SelectedFolderType,
 } from './channels-side-panel-list';
 import { WarningModal } from '@zonofi/shared';
+import { CreateRoutesChannel } from '../channel-route/create-routes-channel';
 
 interface ChannelListModalsProps {
   moveFolderModalOpen: boolean;
@@ -35,6 +36,11 @@ interface ChannelListModalsProps {
   setRenameChannelModalOpen: (val: boolean) => void;
   warningModalOpen: boolean;
   setWarningModalOpen: (val: boolean) => void;
+  selectedPopupAction: 'create-folder' | 'create-channel' | undefined;
+  setSelectedPopupAction: React.Dispatch<
+    React.SetStateAction<'create-folder' | 'create-channel' | undefined>
+  >;
+  selectedSectionId: string | undefined;
 }
 
 export const ChannelListModals: React.FC<ChannelListModalsProps> = ({
@@ -53,6 +59,9 @@ export const ChannelListModals: React.FC<ChannelListModalsProps> = ({
   setRenameChannelModalOpen,
   warningModalOpen,
   setWarningModalOpen,
+  selectedPopupAction,
+  setSelectedPopupAction,
+  selectedSectionId,
 }) => {
   const inviteId = useAppSelector(getUserData).inviteId || '';
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -134,6 +143,13 @@ export const ChannelListModals: React.FC<ChannelListModalsProps> = ({
         }}
         primaryButtonColors={['#C93532', '#C93532']}
       />
+      {selectedPopupAction === 'create-channel' && selectedSectionId && (
+        <CreateRoutesChannel
+          createDrawerOpen={selectedPopupAction === 'create-channel'}
+          setCreateDrawerOpen={() => setSelectedPopupAction(undefined)}
+          sectionId={selectedSectionId}
+        />
+      )}
     </>
   );
 };

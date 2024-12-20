@@ -484,7 +484,8 @@ export const ChannelItem: React.FC<ChannelItemProps> = (props) => {
       name: 'Create Channel',
       icon: <COMMS_SVGS.Channel />,
       onClick: () => {
-        setCreateChannelModalOpen(true);
+        setCreateFolderForId(listItem.id);
+        setSelectedPopupAction('create-channel');
         setRightClickPopoverOpen(false);
       },
     },

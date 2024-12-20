@@ -1,8 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import {
+  actionToastContent,
+  dispatch,
   getSelectedPrincipalAccount,
   getUserData,
   getWorkspaceId,
+  MultiToastType,
+  updateActionToastData,
   useAddChannelMemberMutation,
   useAppSelector,
   useCreateChannelMutation,
@@ -26,6 +30,7 @@ export const useTabNavigation = ({
     folder: {
       label: '',
       value: '',
+      level: 0,
     },
     description: '',
     emojiId: '',
@@ -83,12 +88,46 @@ export const useTabNavigation = ({
         id: createChannelResponse.data.id,
       }));
       setTab(1);
+      const actionToastContentData = actionToastContent({
+        actionPerformed: 'created',
+        entity: 'channel',
+      });
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: actionToastContentData.title,
+          description: `"${
+            channelDetails.name
+          }" Channel has been successfully created & added ${
+            channelDetails.folder?.label &&
+            'to ' + channelDetails.folder?.label + ' Folder'
+          }  in the Routes Section`,
+          type: MultiToastType.SUCCESS,
+        })
+      );
     }
   }, [createChannelResponse]);
 
   useEffect(() => {
     if (addMembersResponse.isSuccess) {
       setRefreshChannelData(true);
+      const actionToastContentData = actionToastContent({
+        actionPerformed: 'created',
+        entity: 'channel',
+      });
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: actionToastContentData.title,
+          description: `"${
+            channelDetails.name
+          }" Channel has been successfully created ${
+            channelDetails.folder?.label &&
+            ' & added to ' + channelDetails.folder?.label + ' Folder'
+          }  in the Routes Section`,
+          type: MultiToastType.SUCCESS,
+        })
+      );
       setSelectedCustomerIds([]);
       setSelectedMemberIds([]);
     }

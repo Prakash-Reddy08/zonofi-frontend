@@ -2,21 +2,30 @@ import React, { useState, useMemo } from 'react';
 import './creatable-folder-select.scss';
 import { useOuterClick } from '@zonofi/communication-chats-stack';
 import Icon from 'react-native-easy-icon';
+import { SHARED_SVGS } from '@zonofi/shared';
+import { CreateFolder } from '../../components/create-folder';
 
 export interface IFolderOption {
   label: string;
   value: string;
-  children?: Omit<IFolderOption, 'children'>[];
+  isParent?: boolean;
+  children?: IFolderOption[];
+  level: number;
 }
 
 interface CreatableFolderSelectProps {
   options: IFolderOption[];
   selectedOption?: IFolderOption;
   onOptionSelected: (option: IFolderOption) => void;
-  onCreateOption: (newOptionLabel: string) => void;
+  onCreateOption: (
+    newOptionLabel: string,
+    createFolderUnderId: string
+  ) => Promise<void>;
   placeholder?: string;
   className?: string;
   label: string;
+  isCreatingFolder?: boolean;
+  onClearSelection: () => void;
 }
 
 export const CreatableFolderSelect: React.FC<CreatableFolderSelectProps> = ({
@@ -24,16 +33,18 @@ export const CreatableFolderSelect: React.FC<CreatableFolderSelectProps> = ({
   selectedOption,
   onOptionSelected,
   onCreateOption,
+  isCreatingFolder,
   placeholder,
   className,
   label,
+  onClearSelection,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [expandedFolder, setExpandedFolder] = useState<IFolderOption | null>(
     null
   );
   const [searchInput, setSearchInput] = useState('');
-
+  const [createFolderUnderId, setCreateFolderUnderId] = useState('');
   const dropdownRef = useOuterClick((event) => {
     if ((event.target as Element).closest('.folder-dropdown')) return;
     setIsOpen(false);
@@ -52,6 +63,7 @@ export const CreatableFolderSelect: React.FC<CreatableFolderSelectProps> = ({
     onOptionSelected(option);
     setIsOpen(false);
     setExpandedFolder(null);
+    setCreateFolderUnderId('');
     setSearchInput(option.label);
   };
 
@@ -97,11 +109,11 @@ export const CreatableFolderSelect: React.FC<CreatableFolderSelectProps> = ({
     [options, searchInput]
   );
 
-  const handleCreateOption = () => {
-    if (onCreateOption && searchInput.trim()) {
-      onCreateOption(searchInput.trim());
-      setIsOpen(false);
+  const handleCreateOption = async (folderName: string) => {
+    if (onCreateOption && folderName.trim()) {
+      await onCreateOption(folderName.trim(), createFolderUnderId);
       setSearchInput('');
+      setCreateFolderUnderId('');
     }
   };
 
@@ -124,9 +136,32 @@ export const CreatableFolderSelect: React.FC<CreatableFolderSelectProps> = ({
             selectedOption?.label || placeholder || 'Select or search a folder'
           }
         />
-        <span className={`caret ${isOpen ? 'open' : ''}`}>
-          <Icon type="feather" name="chevron-down" color="#000" size={20} />
-        </span>
+        <div className="right-icon">
+          {selectedOption?.label && selectedOption.value && (
+            <span
+              className="close-icon"
+              onClick={() => {
+                setSearchInput('');
+                onClearSelection();
+              }}
+            >
+              <img
+                src={SHARED_SVGS.CloseRed}
+                width={'16px'}
+                height={'16px'}
+                alt=""
+              />
+            </span>
+          )}
+          <span className={`caret ${isOpen ? 'open' : ''}`}>
+            <img
+              src={SHARED_SVGS.ArrowDownDark}
+              width={'20px'}
+              height={'20px'}
+              alt=""
+            />
+          </span>
+        </div>
       </div>
       {isOpen && (
         <div className="dropdown-menu">
@@ -139,27 +174,61 @@ export const CreatableFolderSelect: React.FC<CreatableFolderSelectProps> = ({
                 className={`folder-toggle ${
                   expandedFolder === option ? 'expanded' : ''
                 }`}
-                onClick={() => toggleFolder(option)}
               >
-                {option.children && (
-                  <span
-                    className={`caret ${
-                      expandedFolder === option ? 'open' : ''
-                    }`}
-                  >
-                    <Icon
-                      type="antdesign"
-                      name="caretright"
-                      size={12}
-                      color="#000"
-                    />
-                  </span>
-                )}
-                <span className="folder-label">{option.label}</span>
+                <span
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    toggleFolder(option);
+                  }}
+                  className={`caret ${expandedFolder === option ? 'open' : ''}`}
+                >
+                  <img
+                    src={SHARED_SVGS.CaretDownIcon}
+                    height={'20px'}
+                    width={'20px'}
+                  />
+                </span>
+                <span
+                  className="folder-label"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleOptionSelect(option);
+                  }}
+                >
+                  {option.label}
+                </span>
+                <span
+                  className="create-subfolder"
+                  style={{ visibility: option.isParent ? 'visible' : 'hidden' }}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    if (expandedFolder !== option) {
+                      toggleFolder(option);
+                    }
+                    setCreateFolderUnderId(option.value);
+                  }}
+                >
+                  <div className="svg">
+                    <img src={SHARED_SVGS.PlusIconBlack} alt="" />
+                  </div>
+                </span>
               </div>
-              {expandedFolder === option && option.children && (
+              {expandedFolder === option && option.level < 4 && (
                 <div className="child-folders">
-                  {option.children.map((child) => (
+                  {createFolderUnderId === option.value && (
+                    <div className="folder-option primary-font-regular">
+                      <CreateFolder
+                        isLoading={isCreatingFolder || false}
+                        onAddFolder={(folderName) => {
+                          handleCreateOption(folderName);
+                        }}
+                        onCancel={() => {
+                          setCreateFolderUnderId('');
+                        }}
+                      />
+                    </div>
+                  )}
+                  {(option.children || []).map((child) => (
                     <div
                       key={child.value}
                       className="folder-option primary-font-regular"
@@ -172,23 +241,6 @@ export const CreatableFolderSelect: React.FC<CreatableFolderSelectProps> = ({
               )}
             </div>
           ))}
-
-          {showCreateOption && (
-            <div
-              className="create-option primary-font-regular"
-              onClick={handleCreateOption}
-            >
-              <span className="icon">
-                <Icon
-                  type="feather"
-                  name="plus-circle"
-                  size={20}
-                  color="#32A7E8"
-                />
-              </span>
-              Add "{searchInput}" as new folder
-            </div>
-          )}
         </div>
       )}
     </div>

@@ -4,18 +4,27 @@ import { colors } from '@zonofi/shared';
 import React from 'react';
 import './create-routes-channel.scss';
 import { TabNavigation } from './views/tab-navigation';
+import { MultiToast } from '@zonofi/seller-design-system';
+import {
+  dispatch,
+  getActionToastData,
+  updateActionToastDataVisibility,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 export interface ICreateRoutesChannelProps {
   createDrawerOpen: boolean;
   setCreateDrawerOpen: (val: boolean) => void;
+  sectionId: string;
 }
 export const CreateRoutesChannel: React.FC<ICreateRoutesChannelProps> = ({
   createDrawerOpen,
   setCreateDrawerOpen,
+  sectionId,
 }) => {
   const onCloseActionDrawer = () => {
     setCreateDrawerOpen(false);
   };
-
+  const actionToastData = useAppSelector(getActionToastData);
   return (
     <DrawerWrapper
       open={createDrawerOpen}
@@ -37,8 +46,25 @@ export const CreateRoutesChannel: React.FC<ICreateRoutesChannelProps> = ({
             style={{ cursor: 'pointer' }}
           />
         </div>
-        <TabNavigation onCloseActionDrawer={onCloseActionDrawer} />
+        <TabNavigation
+          onCloseActionDrawer={onCloseActionDrawer}
+          parentSectionId={sectionId}
+        />
       </div>
+      {actionToastData.visibility && (
+        <MultiToast
+          toastsInfoList={[
+            {
+              open: actionToastData.visibility,
+              onClose: () => dispatch(updateActionToastDataVisibility(false)),
+              toastType: actionToastData.type,
+              title: actionToastData.title,
+              description: actionToastData.description,
+              showButton: false,
+            },
+          ]}
+        />
+      )}
     </DrawerWrapper>
   );
 };

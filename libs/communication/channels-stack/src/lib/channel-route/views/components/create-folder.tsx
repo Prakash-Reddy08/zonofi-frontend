@@ -33,12 +33,19 @@ export const CreateFolder: React.FC<CreateFolderProps> = ({
           <CircularProgress color="primary" size={'20px'} />
         ) : (
           <>
-            <div className="create-folder-actions-action" onClick={onCancel}>
+            <div
+              className="create-folder-actions-action"
+              onClick={(e) => {
+                e.stopPropagation();
+                onCancel();
+              }}
+            >
               <img src={SHARED_SVGS.CloseCrossIcon} alt="" />
             </div>
             <div
               className="create-folder-actions-action"
-              onClick={() => {
+              onClick={(e) => {
+                e.stopPropagation();
                 if (!folderName) return;
                 onAddFolder(folderName);
               }}

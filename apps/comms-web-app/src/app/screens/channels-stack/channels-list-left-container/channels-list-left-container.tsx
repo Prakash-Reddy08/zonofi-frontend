@@ -235,12 +235,6 @@ export const ChannelsListLeftContainer = (
           selectedFolderIdForCreateChannel={selectedFolderIdForCreateChannel}
         />
       )}
-      {createRoutesChannelDrawerOpen && (
-        <CreateRoutesChannel
-          createDrawerOpen={createRoutesChannelDrawerOpen}
-          setCreateDrawerOpen={setCreateRoutesChannelDrawerOpen}
-        />
-      )}
     </div>
   );
 };
