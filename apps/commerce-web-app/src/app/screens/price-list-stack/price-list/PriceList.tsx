@@ -97,6 +97,7 @@ export const PriceList: React.FC = () => {
           criteria: getSelectedIds(ListInputItemOptions.criteria),
           customerIds: getSelectedIds(ListInputItemOptions.customers),
           status: getSelectedIds(ListInputItemOptions.priceListStatus)[0],
+          segments: getSelectedIds(ListInputItemOptions.segment),
         },
       });
     }
@@ -322,6 +323,7 @@ export const PriceList: React.FC = () => {
               priceListResonse?.data?.totalRecords / pageSize
             ),
             setPageSize: onSelectPage,
+
             pageSize: pageSize,
           }}
           filter={{
@@ -330,6 +332,7 @@ export const PriceList: React.FC = () => {
               ListInputItemOptions.customers,
               ListInputItemOptions.criteria,
               ListInputItemOptions.priceListStatus,
+              ListInputItemOptions.segment,
             ],
           }}
           columnsFilter={{

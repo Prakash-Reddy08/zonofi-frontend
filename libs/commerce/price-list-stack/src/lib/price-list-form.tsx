@@ -113,6 +113,7 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
     getPincodeReq({ workspaceId: selectedPrincipal });
     cfaRequest({ workspaceId: selectedPrincipal });
     customerRequest({ workspaceId: selectedPrincipal });
+    getSegementReq({ workspaceId: selectedPrincipal })
 
     if (getUpdatePriceListValue() === 'true') {
       onChange('dateSelected', 'activateEndStart');
