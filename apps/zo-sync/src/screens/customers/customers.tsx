@@ -3,11 +3,10 @@ import './customers.scss';
 import { ZO_SVGS } from '../../assets/svg';
 import { ZO_SYNC_PNGS } from '../../assets/png';
 import {
-  getMyCompanyName,
   getSelectedErpType,
   getUserData,
   getWorkspaceId,
-  ListProductUploadStatus,
+  ListErpUploadsStatus,
   useAppSelector,
   useLazyGetUploadBatchUploadQuery,
   useListErpUploadsMutation,
@@ -16,7 +15,7 @@ import {
 interface Customer {
   customerId: string;
   name: string;
-  status: ListProductUploadStatus;
+  status: ListErpUploadsStatus;
 }
 
 export const Customers: React.FC = () => {
@@ -29,7 +28,6 @@ export const Customers: React.FC = () => {
   const [dropdownOptions, setDropdownOptions] = useState([]);
   const workspaceId = useAppSelector(getWorkspaceId);
   const erpSystemCode = useAppSelector(getSelectedErpType);
-  const company = useAppSelector(getMyCompanyName);
   const [customerRecords, setCustomerRecords] = useState<Customer[]>(() => {
     const savedProducts = sessionStorage.getItem('customers');
     return savedProducts ? JSON.parse(savedProducts) : [];
@@ -37,72 +35,186 @@ export const Customers: React.FC = () => {
   
   const [loading, setLoading] = useState<boolean>(false);
 
-  const getStatusTag = (status: ListProductUploadStatus) => {
+  const getStatusTag = (status: ListErpUploadsStatus) => {
     switch (status) {
-      case ListProductUploadStatus.MAPPING_FOUND:
+      case ListErpUploadsStatus.COLUMN_MAPPING_NOT_FOUND:
         return (
           <span
-          style={{
-            padding: '4px 7px',
-            backgroundColor: '#4F9E521A',
-            borderRadius: 4,
-            color: '#4F9E52',
-            fontSize: 10,
-          }}
+            style={{
+              padding: '4px 7px',
+              backgroundColor: '#5100C61A',
+              borderRadius: 4,
+              color: '#5100C6',
+              fontSize: 10,
+            }}
           >
-            MAPPING_FOUND
+            COLUMN MAPPING NOT FOUND
           </span>
         );
-      case ListProductUploadStatus.MAPPING_NOT_FOUND:
+      case ListErpUploadsStatus.COLUMN_MAPPING_FOUND:
         return (
           <span
-          style={{
-            padding: '4px 7px',
-            backgroundColor: '#5100C61A',
-            borderRadius: 4,
-            color: '#5100C6',
-            fontSize: 10,
-          }}
+            style={{
+              padding: '4px 7px',
+              backgroundColor: '#4F9E521A',
+              borderRadius: 4,
+              color: '#4F9E52',
+              fontSize: 10,
+            }}
           >
-            MAPPING_NOT_FOUND
+            COLUMN MAPPING FOUND
           </span>
         );
-        case ListProductUploadStatus.EXISTING:
+        case ListErpUploadsStatus.ANALYSED:
         return (
           <span
-          style={{
-            padding: '4px 7px',
-            backgroundColor: '#5100C61A',
-            borderRadius: 4,
-            color: '#5100C6',
-            fontSize: 10,
-          }}
+            style={{
+              padding: '4px 7px',
+              backgroundColor: '#4F9E521A',
+              borderRadius: 4,
+              color: '#4F9E52',
+              fontSize: 10,
+            }}
           >
-            EXISTING
+            ANALYSED
           </span>
         );
-        case ListProductUploadStatus.MAPPED_PARTIALLY:
+      case ListErpUploadsStatus.PREPARING:
         return (
           <span
-          style={{
-            padding: '4px 7px',
-            backgroundColor: '#5100C61A',
-            borderRadius: 4,
-            color: '#5100C6',
-            fontSize: 10,
-          }}
+            style={{
+              padding: '4px 7px',
+              backgroundColor: '#5100C61A',
+              borderRadius: 4,
+              color: '#5100C6',
+              fontSize: 10,
+            }}
           >
-            MAPPED_PARTIALLY
+            PREPARING
           </span>
         );
+      case ListErpUploadsStatus.CONFIRMED:
+        return (
+          <span
+            style={{
+              padding: '4px 7px',
+              backgroundColor: '#5100C61A',
+              borderRadius: 4,
+              color: '#5100C6',
+              fontSize: 10,
+            }}
+          >
+            CONFIRMED
+          </span>
+        );
+      case ListErpUploadsStatus.PROCESSING:
+        return (
+          <span
+            style={{
+              padding: '4px 7px',
+              backgroundColor: '#5100C61A',
+              borderRadius: 4,
+              color: '#5100C6',
+              fontSize: 10,
+            }}
+          >
+            PROCESSING
+          </span>
+        );
+      case ListErpUploadsStatus.READY_TO_PROCESS:
+        return (
+          <span
+            style={{
+              padding: '4px 7px',
+              backgroundColor: '#4F9E521A',
+              borderRadius: 4,
+              color: '#4F9E52',
+              fontSize: 10,
+            }}
+          >
+            READY TO PROCESS
+          </span>
+        );
+      case ListErpUploadsStatus.COMPLETED:
+        return (
+          <span
+            style={{
+              padding: '4px 7px',
+              backgroundColor: '#4F9E521A',
+              borderRadius: 4,
+              color: '#4F9E52',
+              fontSize: 10,
+            }}
+          >
+            COMPLETED
+          </span>
+        );
+      case ListErpUploadsStatus.FAILED:
+        return (
+          <span
+            style={{
+              padding: '4px 7px',
+              backgroundColor: '#c936311a',
+              borderRadius: 4,
+              color: '#c93631',
+              fontSize: 10,
+            }}
+          >
+            FAILED
+          </span>
+        );
+        case ListErpUploadsStatus.TRANSFORMED:
+          return (
+            <span
+              style={{
+                padding: '4px 7px',
+                backgroundColor: '#c936311a',
+                borderRadius: 4,
+                color: '#c93631',
+                fontSize: 10,
+              }}
+            >    
+            TRANSFORMED        
+            </span>
+          );
       default:
         return <>-</>;
     }
   };
 
+  useEffect(() => {
+    const fetchCustomerDetails = () => {
+      setLoading(true);
+
+      const params: any = {
+        entity: 'CUSTOMER_MASTER',
+        erpSystemCode,
+        sellerWorkspaceId,
+      };
+
+      getUploadBatchDetails({ params })
+        .then((response: any) => {
+          const customers: Customer[] =
+            response?.data?.records?.map((item: any) => ({
+              customerId: item?.id || 'N/A',
+              name: item?.customerDetails_name || 'N/A',
+              status: item?.upload_status || 'Unknown',
+            })) || [];
+          setCustomerRecords(customers);
+        })
+        .catch((error) => {
+          console.error('Error fetching batch details:', error);
+          setCustomerRecords([]);
+        })
+        .finally(() => {
+          setLoading(false);
+        });
+    };
+
+    fetchCustomerDetails();
+  }, [selectedId, erpSystemCode, sellerWorkspaceId]);
 
   const listCustomerCall = () => {
-    setLoading(true);
     listErpHistoryAPI({
       workspaceId,
       params: {
@@ -125,7 +237,6 @@ export const Customers: React.FC = () => {
         setDropdownOptions([]);
       })
       .finally(() => {
-        setLoading(false);
       });
   };
 
@@ -153,14 +264,12 @@ export const Customers: React.FC = () => {
         response?.data?.records?.map((item: any) => ({
           customerId: item?.id || 'N/A',
           name: item?.customerDetails_name || 'N/A',
-          status: item?.mapping_status || 'Unknown',
+          status: item?.upload_status || 'Unknown',
         })) || [];
       setCustomerRecords(customers);
-      sessionStorage.setItem('customers', JSON.stringify(customers));
     } catch (error) {
       console.error('Error fetching batch details:', error);
       setCustomerRecords([]);
-      sessionStorage.setItem('customers', JSON.stringify([]));
     } finally {
       setLoading(false);
     }
@@ -220,7 +329,7 @@ export const Customers: React.FC = () => {
       <div className="customer_list_sec">
         <div className="heading">
           <div className="left">
-            <p>{customerRecords.length} customers found</p>
+            <p>{customerRecords.length} Customers Found</p>
           </div>
           <div className="right">
             <select
@@ -253,39 +362,38 @@ export const Customers: React.FC = () => {
             <thead>
               <tr>
                 <th style={{ paddingLeft: '20px' }}>S.No</th>
-                <th>Company</th>
                 <th>Customer ID</th>
                 <th>Customer Name</th>
                 <th>Status</th>
               </tr>
             </thead>
-            {loading ? (
+            {loading && (
               <tbody>
                 <tr>
-                  <td colSpan={4}>
+                  <td colSpan={5}>
                     <div className="page-loading-container">
                       <div className="loading-spinner"></div>
                     </div>
                   </td>
                 </tr>
               </tbody>
-            ) : customerRecords.length > 0 ? (
+            )}
+            {!loading && customerRecords.length > 0 && (
               <tbody>
                 {customerRecords.map((customer, index) => (
                   <tr key={customer.customerId}>
                     <td style={{ paddingLeft: '20px' }}>{index + 1}</td>
                     <td>{customer.customerId}</td>
-                    <td>{company}</td>
                     <td style={{ fontWeight: 600 }}>{customer.name}</td>
-                    <td>{getStatusTag(customer.status)}
-                    </td>
+                    <td>{getStatusTag(customer.status)}</td>
                   </tr>
                 ))}
               </tbody>
-            ) : (
+            )}
+            {!loading && customerRecords.length === 0 && (
               <tbody>
                 <tr>
-                  <td className="nocustomer_found" colSpan={4}>
+                  <td className="nocustomer_found" colSpan={5}>
                     <span className="icon">
                       <img src={ZO_SVGS.NoCustomersIcon} alt="No Customers" />
                     </span>

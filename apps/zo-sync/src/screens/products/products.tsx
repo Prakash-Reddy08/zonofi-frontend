@@ -1,28 +1,29 @@
-import React, { useState, useEffect } from "react";
-import "./products.scss";
-import { ZO_SVGS } from "../../assets/svg";
-import { ZO_SYNC_PNGS } from "../../assets/png";
+import React, { useState, useEffect } from 'react';
+import './products.scss';
+import { ZO_SVGS } from '../../assets/svg';
+import { ZO_SYNC_PNGS } from '../../assets/png';
 import {
-  getMyCompanyName,
   getSelectedErpType,
   getUserData,
   getWorkspaceId,
-  ListProductUploadStatus,
+  ListErpUploadsStatus,
   useAppSelector,
   useLazyGetUploadBatchUploadQuery,
   useListErpUploadsMutation,
-} from "@zonofi/sync-store";
+} from '@zonofi/sync-store';
 
 interface Product {
   sku: string;
   name: string;
   company: string;
-  status: ListProductUploadStatus;
+  status: ListErpUploadsStatus;
 }
 
 export const Products = () => {
-  const [listErpHistoryAPI, listErpHistoryAPIResponse] = useListErpUploadsMutation();
-  const [getUploadBatchDetails, ResUploadBatchDetails] = useLazyGetUploadBatchUploadQuery();
+  const [listErpHistoryAPI, listErpHistoryAPIResponse] =
+    useListErpUploadsMutation();
+  const [getUploadBatchDetails, ResUploadBatchDetails] =
+    useLazyGetUploadBatchUploadQuery();
   const [loading, setLoading] = useState<boolean>(false);
   const [dropdownOptions, setDropdownOptions] = useState([]);
   const [selectedId, setSelectedId] = useState<string>('');
@@ -30,74 +31,194 @@ export const Products = () => {
   const erpSystemCode = useAppSelector(getSelectedErpType);
   const workspace = useAppSelector(getUserData);
   const sellerWorkspaceId = workspace.workspaceId;
-  const company = useAppSelector(getMyCompanyName);
   const [products, setProducts] = useState<Product[]>(() => {
     const savedProducts = sessionStorage.getItem('products');
     return savedProducts ? JSON.parse(savedProducts) : [];
   });
 
-  const getStatusTag = (status: ListProductUploadStatus) => {
+  const getStatusTag = (status: ListErpUploadsStatus) => {
     switch (status) {
-      case ListProductUploadStatus.MAPPING_FOUND:
+      case ListErpUploadsStatus.COLUMN_MAPPING_NOT_FOUND:
         return (
           <span
-          style={{
-            padding: '4px 7px',
-            backgroundColor: '#4F9E521A',
-            borderRadius: 4,
-            color: '#4F9E52',
-            fontSize: 10,
-          }}
+            style={{
+              padding: '4px 7px',
+              backgroundColor: '#5100C61A',
+              borderRadius: 4,
+              color: '#5100C6',
+              fontSize: 10,
+            }}
           >
-            MAPPING_FOUND
+            COLUMN MAPPING NOT FOUND
           </span>
         );
-      case ListProductUploadStatus.MAPPING_NOT_FOUND:
+      case ListErpUploadsStatus.COLUMN_MAPPING_FOUND:
         return (
           <span
-          style={{
-            padding: '4px 7px',
-            backgroundColor: '#5100C61A',
-            borderRadius: 4,
-            color: '#5100C6',
-            fontSize: 10,
-          }}
+            style={{
+              padding: '4px 7px',
+              backgroundColor: '#4F9E521A',
+              borderRadius: 4,
+              color: '#4F9E52',
+              fontSize: 10,
+            }}
           >
-            MAPPING_NOT_FOUND
+            COLUMN MAPPING FOUND
           </span>
         );
-        case ListProductUploadStatus.EXISTING:
+      case ListErpUploadsStatus.ANALYSED:
         return (
           <span
-          style={{
-            padding: '4px 7px',
-            backgroundColor: '#5100C61A',
-            borderRadius: 4,
-            color: '#5100C6',
-            fontSize: 10,
-          }}
+            style={{
+              padding: '4px 7px',
+              backgroundColor: '#4F9E521A',
+              borderRadius: 4,
+              color: '#4F9E52',
+              fontSize: 10,
+            }}
           >
-            EXISTING
+            ANALYSED
           </span>
         );
-        case ListProductUploadStatus.MAPPED_PARTIALLY:
+      case ListErpUploadsStatus.PREPARING:
         return (
           <span
-          style={{
-            padding: '4px 7px',
-            backgroundColor: '#5100C61A',
-            borderRadius: 4,
-            color: '#5100C6',
-            fontSize: 10,
-          }}
+            style={{
+              padding: '4px 7px',
+              backgroundColor: '#5100C61A',
+              borderRadius: 4,
+              color: '#5100C6',
+              fontSize: 10,
+            }}
           >
-            MAPPED_PARTIALLY
+            PREPARING
+          </span>
+        );
+      case ListErpUploadsStatus.CONFIRMED:
+        return (
+          <span
+            style={{
+              padding: '4px 7px',
+              backgroundColor: '#5100C61A',
+              borderRadius: 4,
+              color: '#5100C6',
+              fontSize: 10,
+            }}
+          >
+            CONFIRMED
+          </span>
+        );
+      case ListErpUploadsStatus.PROCESSING:
+        return (
+          <span
+            style={{
+              padding: '4px 7px',
+              backgroundColor: '#5100C61A',
+              borderRadius: 4,
+              color: '#5100C6',
+              fontSize: 10,
+            }}
+          >
+            PROCESSING
+          </span>
+        );
+      case ListErpUploadsStatus.READY_TO_PROCESS:
+        return (
+          <span
+            style={{
+              padding: '4px 7px',
+              backgroundColor: '#4F9E521A',
+              borderRadius: 4,
+              color: '#4F9E52',
+              fontSize: 10,
+            }}
+          >
+            READY TO PROCESS
+          </span>
+        );
+      case ListErpUploadsStatus.COMPLETED:
+        return (
+          <span
+            style={{
+              padding: '4px 7px',
+              backgroundColor: '#4F9E521A',
+              borderRadius: 4,
+              color: '#4F9E52',
+              fontSize: 10,
+            }}
+          >
+            COMPLETED
+          </span>
+        );
+      case ListErpUploadsStatus.FAILED:
+        return (
+          <span
+            style={{
+              padding: '4px 7px',
+              backgroundColor: '#c936311a',
+              borderRadius: 4,
+              color: '#c93631',
+              fontSize: 10,
+            }}
+          >
+            FAILED
+          </span>
+        );
+      case ListErpUploadsStatus.TRANSFORMED:
+        return (
+          <span
+            style={{
+              padding: '4px 7px',
+              backgroundColor: '#c936311a',
+              borderRadius: 4,
+              color: '#c93631',
+              fontSize: 10,
+            }}
+          >
+            TRANSFORMED
           </span>
         );
       default:
         return <>-</>;
     }
   };
+
+  useEffect(() => {
+    const fetchBatchDetails = () => {
+      setLoading(true);
+
+      getUploadBatchDetails({
+        params: {
+          ...(erpSystemCode && { erpSystemCode }),
+          entity: 'PRODUCT_MASTER',
+          ...(selectedId && { erpSyncBatchId: selectedId }),
+          sellerWorkspaceId,
+        },
+      })
+        .then((response: any) => {
+          if (response?.data?.records?.length) {
+            const mappedProducts: Product[] = response.data.records.map(
+              (item: any) => ({
+                sku: item?.mapping_suggested?.[0]?.sku || 'N/A',
+                name: item?.name || 'N/A',
+                status: item?.upload_status || 'N/A',
+              })
+            );
+            setProducts(mappedProducts);
+          } else {
+            setProducts([]);
+          }
+        })
+        .catch(() => {
+          setProducts([]);
+        })
+        .finally(() => {
+          setLoading(false);
+        });
+    };
+
+    fetchBatchDetails();
+  }, [selectedId, erpSystemCode, sellerWorkspaceId]);
 
   const ListProductCall = () => {
     listErpHistoryAPI({
@@ -129,7 +250,9 @@ export const Products = () => {
     ListProductCall();
   };
 
-  const handleDropdownChange = async (e: React.ChangeEvent<HTMLSelectElement>) => {
+  const handleDropdownChange = async (
+    e: React.ChangeEvent<HTMLSelectElement>
+  ) => {
     const selectedId = e.target.value;
     setSelectedId(selectedId);
     setLoading(true);
@@ -145,21 +268,19 @@ export const Products = () => {
       });
 
       if (response?.data?.records?.length) {
-        const mappedProducts: Product[] = response.data.records.map((item: any) => ({
-          sku: item?.mapping_suggested?.[0]?.sku || 'N/A',
-          name: item?.name || 'N/A',
-          // company: item?.CompanyName || item?.companyCode,
-          status: item?.mapping_status || 'N/A',
-        }));
+        const mappedProducts: Product[] = response.data.records.map(
+          (item: any) => ({
+            sku: item?.mapping_suggested?.[0]?.sku || 'N/A',
+            name: item?.name || 'N/A',
+            status: item?.upload_status || 'N/A',
+          })
+        );
         setProducts(mappedProducts);
-        sessionStorage.setItem('products', JSON.stringify(mappedProducts));
       } else {
         setProducts([]);
-        sessionStorage.setItem('products', JSON.stringify([]));
       }
     } catch {
       setProducts([]);
-      sessionStorage.setItem('products', JSON.stringify([]));
     } finally {
       setLoading(false);
     }
@@ -180,7 +301,8 @@ export const Products = () => {
             <ul>
               <li>
                 <a href="/">
-                  <span className="connecticon">connect icon</span>Tally Connected
+                  <span className="connecticon">connect icon</span>Tally
+                  Connected
                 </a>
                 <span className="pipeline">|</span>
               </li>
@@ -215,11 +337,11 @@ export const Products = () => {
           </div>
         </div>
       )}
-      
+
       <div className="product_list_sec">
         <div className="heading">
           <div className="left">
-              <p>{products.length} products found</p>
+            <p>{products.length} Products Found</p>
           </div>
           <div className="right">
             <select
@@ -234,7 +356,7 @@ export const Products = () => {
               {dropdownOptions.length > 0 ? (
                 dropdownOptions.map((option, index) => (
                   <option key={index} value={option.id}>
-                    {`ID: ${option.id} | Created At: ${new Date(option.createdAt).toLocaleString()}`}
+                    {`ID: ${option.id} | Created At: ${option.createdAt}`}
                   </option>
                 ))
               ) : (
@@ -243,20 +365,18 @@ export const Products = () => {
             </select>
           </div>
         </div>
-  
+
         <div className="product_list">
           <table>
             <thead>
               <tr>
                 <th style={{ paddingLeft: '20px' }}>S.No</th>
-                <th>Company</th>
                 <th>Product Name</th>
                 <th>SKU</th>
                 <th>Status</th>
               </tr>
             </thead>
-  
-            {/* Loader Row */}
+
             {loading && (
               <tbody>
                 <tr>
@@ -268,14 +388,12 @@ export const Products = () => {
                 </tr>
               </tbody>
             )}
-  
-            {/* Products Data */}
+
             {!loading && products.length > 0 && (
               <tbody>
                 {products.map((product, index) => (
                   <tr key={product.sku}>
                     <td style={{ paddingLeft: '20px' }}>{index + 1}</td>
-                    <td>{company}</td>
                     <td style={{ fontWeight: 600 }}>{product.name}</td>
                     <td>{product.sku}</td>
                     <td>{getStatusTag(product.status)}</td>
@@ -283,8 +401,7 @@ export const Products = () => {
                 ))}
               </tbody>
             )}
-  
-            {/* No Products Found */}
+
             {!loading && products.length === 0 && (
               <tbody>
                 <tr>
@@ -301,5 +418,5 @@ export const Products = () => {
         </div>
       </div>
     </div>
-  );  
+  );
 };

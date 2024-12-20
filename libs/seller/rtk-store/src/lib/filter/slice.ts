@@ -18,6 +18,8 @@ import {
   SortField,
   StringInputItem,
   StringInputItemOptions,
+  TreeInput,
+  TreeInputItemOptions,
 } from './model';
 import _, { isEmpty, isUndefined } from 'lodash';
 import moment from 'moment';
@@ -57,6 +59,7 @@ export interface FiltersState {
     tags: string[];
     payment: string[];
     members: string[];
+    campaigns: string[];
   };
 }
 
@@ -106,6 +109,8 @@ const initialState: FiltersState = {
     [SiftScreenEnum.SALES_LEADERBOARD_REPORT]: undefined,
     [SiftScreenEnum.CAMPAIGN_LIST_SCREEN]: undefined,
     [SiftScreenEnum.SEND_CAMPAIGN_SCREEN]: undefined,
+    [SiftScreenEnum.CUSTOMER_SCREEN]: undefined,
+
   },
   threadsFilters: {
     transactionStatus: {
@@ -118,8 +123,12 @@ const initialState: FiltersState = {
     },
     teamMember: [],
     customer: [],
+    cfaList:[],
+    divisionList:[],
     issueThreadTransaction: [],
     filteredChannels: [],
+
+
   },
   recentSearches: {
     products: [],
@@ -135,6 +144,7 @@ const initialState: FiltersState = {
     tags: [],
     payment: [],
     members: [],
+    campaigns: [],
   },
   appliedFilters: {
     sortField: { field: '', direction: SortDirection.ASCENDING },
@@ -166,6 +176,24 @@ export const filtersSlice = createSlice({
         } else {
           // @ts-ignore
           state.filters.listInputItem = { [key]: action.payload.inputItems };
+        }
+      }
+    },
+    addTreeInputItems(
+      state,
+      action: PayloadAction<{
+        inputItems: TreeInput[];
+        key: string;
+        parentIdRequired?: boolean;
+      }>
+    ) {
+      const key = action.payload.key as TreeInputItemOptions;
+      if (state.filters) {
+        if (state.filters.treeInputItem) {
+          state.filters.treeInputItem[key] = action.payload.inputItems;
+        } else {
+          // @ts-ignore
+          state.filters.treeInputItem = { [key]: action.payload.inputItems };
         }
       }
     },
@@ -528,6 +556,7 @@ export const filtersSlice = createSlice({
 export const {
   updateListInputItem,
   addListInputItems,
+  addTreeInputItems,
   deleteListInputItem,
   updateCalendarInputItem,
   addSearchListInputItems,

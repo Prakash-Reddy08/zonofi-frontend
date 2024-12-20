@@ -4,11 +4,13 @@ import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import dayjs from 'dayjs';
+import './zo-date-picker.scss';
 
 interface DatePickerProps {
   /**
    * Provide the label of date picker.
    */
+  title?: string;
   label: string;
   /**
    * Date picker is reqired of not (by default isRequired: false).
@@ -66,6 +68,7 @@ interface DatePickerProps {
 export const ZoDatePicker = (props: DatePickerProps) => {
   const {
     label,
+    title,
     isRequired = false,
     onChange,
     placeholder,
@@ -83,10 +86,12 @@ export const ZoDatePicker = (props: DatePickerProps) => {
 
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+  const [isFocused, setIsFocused] = useState(false);
+
   const inputFeildStyleContainer = {
     ...theme.fontConfig.regular,
     fontSize: '14px',
-    color: `${value ? '#091E42' : '#BFC0C2'}`,
+    color: `${value ? '#091E42' : '#8f8f8f'}`,
     caretColor: 'transparent',
     cursor: 'pointer',
     ...inputFieldProps,
@@ -104,12 +109,12 @@ export const ZoDatePicker = (props: DatePickerProps) => {
         sx={{
           '& .MuiOutlinedInput-root': {
             '& fieldset': {
-              borderColor: '#626F86', // Default border color
+              borderColor: '#dcdcdc', // Default border color
               borderWidth: '1px',
               borderRadius: '6px',
             },
             '&.Mui-focused fieldset': {
-              borderColor: '#33A7E8', // Border color when focused
+              borderColor: '#dcdcdc', // Border color when focused
               borderWidth: '1px',
               borderRadius: '6px',
             },
@@ -129,6 +134,7 @@ export const ZoDatePicker = (props: DatePickerProps) => {
               style: {
                 ...theme.fontConfig.regular,
                 color: `${value || open ? '#091E42' : '#BFC0C2'}`,
+                ...(value || open ? {}: {marginTop: -10})
               },
             },
             inputProps: {
@@ -149,7 +155,7 @@ export const ZoDatePicker = (props: DatePickerProps) => {
               placeholder: placeholder,
               error: error,
               sx: {
-                height: '32px',
+                height: '38px',
                 ...dateFeildStyleProps,
               },
             },

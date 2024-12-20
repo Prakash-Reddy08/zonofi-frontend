@@ -4,12 +4,21 @@ import { Product, Promotion } from '../products';
 export enum PublishStatus {
   PUBLISHED = 'Published',
   NOT_PUBLISHED = 'Not Published',
+  EXPIRED = 'Expired'
 }
 export enum CampaignActionType {
+  'TEMPLATE_VIEW' = 'Template View',
   'CREATE_CAMPAIGN' = 'Create Campaign',
   'CAMPAIGN_EDIT' = 'Campaign Edit',
   'CUSTOMER_EDIT' = 'Customer Edit',
   'PRODUCT_EDIT' = 'Product Edit',
+  'PREVIEW' = 'Preview',
+}
+
+export enum SelectedTemplate {
+  'ALL' = 'All',
+  'ONE_FRAME' = 'One Frame',
+  'CAROUSEL' = 'Carousel'
 }
 
 export enum CampaignMessageStatus {
@@ -66,8 +75,8 @@ export enum CampaignMessageEnum {
   MISSING_COMPLIANCE = 'MISSING_COMPLIANCE',
   CHAR_POLICY_VIOLATION = 'CHAR_POLICY_VIOLATION',
   RESTRICTED_BY_META = 'RESTRICTED_BY_META',
-  engaged = 'engaged',
-  ordered = 'ordered',
+  ENGAGED = 'ENGAGED',
+  ORDERED = 'ORDERED',
 }
 
 export interface CreateCampaignRequest {
@@ -90,6 +99,8 @@ export interface CampaignItem {
   id: string;
   createdDate: string;
   updatedDate: string;
+  startDate: string;
+  endDate: string; 
   code: string;
   name: string;
   customers?: customer[];
@@ -105,6 +116,14 @@ export interface CampaignItem {
   productVariantsCount: number;
   publishedDate: string;
   type: string;
+}
+
+export enum CampaignMessage {
+  CUSTOMER_CONTACT_NAME = 'customer_contact_name',
+  CUSTOMER_FIRM_NAME  = 'customer_firm_name',
+  SELLER_FIRM_NAME = 'seller_firm_name',
+  SELLER_WABA_NUMBER = 'seller_waba_number',
+  CUSTOM_MESSAGE = 'custom_message'
 }
 
 interface customer {

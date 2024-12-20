@@ -10,37 +10,43 @@ import {
   ACTUAL_WIDTH,
   ZONOAPPROUTES,
   SelectionTabs,
+  CTWADetailData,
   CampaignMenuModal,
   CampaignDetailsView,
+  CampaignCustomerView,
+  CampaignProductsView,
   CampaignStackNavProps,
   useGetIsUserPermitted,
   CampaignFunnelDataState,
   CampaignDetailsDataState,
-  CTWADetailData,
 } from '@zonofi/zono-app';
 import {
   dispatch,
   showToast,
+  getUserData,
   ErrorVariants,
   useAppSelector,
   getWorkspaceId,
   ReturnOnInvestmentsDetails,
   getSelectedPrincipalAccount,
   useLazyGetCampaignDetailsQuery,
-  getUserData,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
-import { camelCase, startCase } from 'lodash';
+import { camelCase, isEmpty, startCase } from 'lodash';
 
 export const CampaignDetailsScreen: React.FC<
   CampaignStackNavProps<'CampaignDetailsScreen'>
 > = ({ navigation, route }) => {
+  // Destructuring route params
   const { id: campaignId, isUserPermitted = true } = route?.params ?? {};
 
   // Redux Selectors
-  const workspaceId = useAppSelector(getWorkspaceId);
+  const workspaceId = useAppSelector(getWorkspaceId) ?? '';
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const userData = useAppSelector(getUserData);
+
+  const campaignPublishPermitted = useGetIsUserPermitted(['campaign_publish']);
+  const campaignWritePermitted = useGetIsUserPermitted(['campaign_write']);
 
   // State Management
   const [campaignDetails, setCampaignDetails] = useState({
@@ -57,12 +63,16 @@ export const CampaignDetailsScreen: React.FC<
 
   const { workspaceRoles } = userData || {};
   const isAdmin = workspaceRoles?.[0] === 'adm';
-  // const isAdmin = false;
+
   const [menuOptionsOpen, setMenuOptionsOpen] = useState(false);
   const [headerSelectionTab, setHeaderOptions] = useState([
-    { id: 0, title: isAdmin ? 'Analytics' : 'Details', isSelected: true },
-    { id: 1, title: 'Customers', isSelected: false },
-    { id: 2, title: 'Products', isSelected: false },
+    {
+      id: 0,
+      title: isAdmin ? Strings.ANALYTICS : Strings.DETAILS,
+      isSelected: true,
+    },
+    { id: 1, title: Strings.CUSTOMERS, isSelected: false },
+    { id: 2, title: Strings.PRODUCTS, isSelected: false },
   ]);
   const [selectedHeaderOptionId, setSelectedHeaderOptionId] = useState(0);
 
@@ -72,18 +82,19 @@ export const CampaignDetailsScreen: React.FC<
 
   // Permission Check (memoized)
   const { campaignPublish, campaignWrite } = useMemo(() => {
-    if (!isUserPermitted)
+    if (!isUserPermitted) {
       return { campaignPublish: false, campaignWrite: false };
+    }
 
     return {
-      campaignPublish: useGetIsUserPermitted(['campaign_publish']),
-      campaignWrite: useGetIsUserPermitted(['campaign_write']),
+      campaignPublish: campaignPublishPermitted,
+      campaignWrite: campaignWritePermitted,
     };
-  }, [isUserPermitted]);
+  }, [isUserPermitted, campaignPublishPermitted, campaignWritePermitted]);
 
   // Fetch Campaign Details
   useEffect(() => {
-    if (campaignId) {
+    if (campaignId && selectedHeaderOptionId === 0) {
       fetchCampaignById({
         workspaceId,
         sellerWorkspaceId:
@@ -91,7 +102,7 @@ export const CampaignDetailsScreen: React.FC<
         campaignId,
       });
     }
-  }, [campaignId]);
+  }, [campaignId, selectedHeaderOptionId]);
 
   // Handle API Response
   useEffect(() => {
@@ -102,15 +113,17 @@ export const CampaignDetailsScreen: React.FC<
         source,
         publishedDate,
         createdDate,
-        customerCount,
-        productCount,
+        customerCount = 0,
+        productCount = 0,
         campaignFunnel,
         returnOnInvestments,
         adId,
         postId,
         startDate,
         endDate,
-      } = campaignByIdResponse.data.data;
+        type,
+      } = campaignByIdResponse.data?.data || {};
+
       setCampaignDetails({
         data: {
           campaignName,
@@ -119,6 +132,7 @@ export const CampaignDetailsScreen: React.FC<
           createdDate,
           customerCount,
           productCount,
+          type,
         },
         funnelData: campaignFunnel
           ? {
@@ -130,7 +144,7 @@ export const CampaignDetailsScreen: React.FC<
                   icon: <SVGS.SmallTick />,
                 },
                 {
-                  name: Strings.IMPRESSION,
+                  name: `${Strings.IMPRESSION}s`,
                   number: campaignFunnel.MESSAGE_SEEN?.number ?? 0,
                   icon: <SVGS.Impression />,
                 },
@@ -140,7 +154,7 @@ export const CampaignDetailsScreen: React.FC<
                   icon: <SVGS.Engaged />,
                 },
                 {
-                  name: Strings.ORDER,
+                  name: Strings.ORDERED,
                   number: campaignFunnel.orderedCount?.number ?? 0,
                   icon: <SVGS.Ordered />,
                   islast: true,
@@ -155,9 +169,9 @@ export const CampaignDetailsScreen: React.FC<
           customersCount: customerCount,
           productsCount: productCount,
           campaignAdID: adId,
-          postId: postId,
-          startDate: startDate,
-          endDate: endDate,
+          postId,
+          startDate,
+          endDate,
         },
       });
     } else if (campaignByIdResponse.isError) {
@@ -171,8 +185,9 @@ export const CampaignDetailsScreen: React.FC<
       );
       setCampaignDetails((prev) => ({ ...prev, isLoading: false }));
     }
-  }, [campaignByIdResponse, dispatch]);
+  }, [campaignByIdResponse]);
 
+  // Menu Options Data (memoized)
   const menuOptionsData = useMemo(
     () => [
       {
@@ -191,6 +206,7 @@ export const CampaignDetailsScreen: React.FC<
     [campaignId, navigation]
   );
 
+  // Header Selection Tab Handler
   const onHeaderSelectionTabPress = (item: { id: number }) => {
     setSelectedHeaderOptionId(item.id);
     const updatedOptions = headerSelectionTab.map((option) =>
@@ -201,6 +217,7 @@ export const CampaignDetailsScreen: React.FC<
     setHeaderOptions(updatedOptions);
   };
 
+  // Navigation Handlers
   const handleGoBack = () => navigation.canGoBack() && navigation.goBack();
   const handleMenuToggle = () => setMenuOptionsOpen((prev) => !prev);
 
@@ -215,7 +232,7 @@ export const CampaignDetailsScreen: React.FC<
         headerText={startCase(camelCase(Strings.CAMPAIGN_DETAILS))}
         onGoBack={handleGoBack}
         subHeaderText={
-          campaignDetails.isLoading
+          campaignDetails?.isLoading
             ? '....'
             : moment(campaignDetails.data?.createdDate).format(
                 'MMMM D, YYYY h:mm A'
@@ -237,8 +254,18 @@ export const CampaignDetailsScreen: React.FC<
           campaignDetails={campaignDetails}
           isAdmin={isAdmin}
         />
+      ) : selectedHeaderOptionId === 1 ? (
+        <CampaignCustomerView
+          campaignId={campaignId}
+          selectedHeaderOptionId={selectedHeaderOptionId}
+          isPublished={!isEmpty(campaignDetails?.data?.publishedDate)}
+          totalCustomer={campaignDetails?.data?.customerCount}
+        />
       ) : (
-        <></>
+        <CampaignProductsView
+          campaignId={campaignId}
+          selectedHeaderOptionId={selectedHeaderOptionId}
+        />
       )}
 
       <CampaignMenuModal

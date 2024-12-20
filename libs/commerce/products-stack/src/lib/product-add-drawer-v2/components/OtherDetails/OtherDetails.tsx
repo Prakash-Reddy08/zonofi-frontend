@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { X, ArrowLeft, ChevronDown, ChevronLeft, Check } from 'lucide-react';
 import {
   Select,
@@ -24,8 +24,8 @@ import {
 } from '@zonofi/seller-rtk-store';
 import './OtherDetails.scss';
 import { CompleteProductFormData } from '../../types';
-import { AvatarNameStatus, taxOptions, uomOptions } from '@zonofi/shared';
-import { ZoInputText } from '@zonofi/zo-components';
+import { AvatarNameStatus, taxOptions, uomOptions, SHARED_SVGS } from '@zonofi/shared';
+import { ZoInputText, ZoDatePicker } from '@zonofi/zo-components';
 import { ZoSelect } from '@zonofi/zo-components';
 import { ZoTooltip } from '@zonofi/zo-components';
 
@@ -34,6 +34,17 @@ const CustomDropdownIcon = () => (
   <ChevronDown size={24} style={{ color: '#000000', marginRight: '6px' }} />
 );
 
+const getImageIcon = (src: string, marginRight?: string, size?: string) => {
+  return (
+    <img
+      alt="icon"
+      src={src}
+      width={size || '20px'}
+      height={size || '20px'}
+      style={{ marginRight: marginRight || '8px', cursor: 'pointer' }}
+    />
+  );
+};
 // Common Select styles you can reuse
 const commonSelectStyles = {
   height: '40px',
@@ -1099,18 +1110,18 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                     value: formData.expiryDate || '',
                     onChange: (e) => handleInputChange('expiryDate', e.target.value),
                     type: 'date',
-                    min: new Date().toISOString().split('T')[0], // Restricts past dates
-
+                    min: new Date().toISOString().split('T')[0],
+                    style: { textTransform: 'uppercase' },
                   }}
-                  required={false} // Optional, adjust based on requirements
+                  required={false}
                   name={''}
                   textFeildStyleProps={{ paddingRight: 28, }} />
 
-                {/* <Tooltip title="Select the product expiry date" arrow>
+                <Tooltip title="Select the product expiry date" arrow>
                   <button type="button" className="info-button">
                     i
                   </button>
-                </Tooltip> */}
+                </Tooltip>
               </div>
             </div>
 
@@ -1300,7 +1311,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
           borderTop: '1px solid #e5e7eb',
           display: 'flex',
           justifyContent: 'space-around',
-          zIndex: 10,
+          zIndex: 100,
         }}
       >
         <button

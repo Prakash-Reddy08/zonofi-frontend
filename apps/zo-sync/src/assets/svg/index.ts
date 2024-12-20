@@ -9,6 +9,7 @@ import Error from './Error.svg';
 import ExternalLink from './External_Link.svg';
 import InfoError from './Info_error.svg';
 import InvoiceSidebar from './invoice_sidebar.svg';
+import InvoiceSidebarDark from './invoice_sidebar_Dark.svg';
 import LogoutIcon from './logout_icon.svg';
 import MastersIcon from './masters_icon.svg';
 import MyCompanyIcon from './myCompany_icon.svg';
@@ -28,6 +29,8 @@ import TickDoneCheck from './tick_done_check.svg';
 import TickDoneCheck1 from './tick_done_check1.svg';
 import Vector from './Vector.svg';
 import ZotokLogo from './Zotok_logo.svg';
+import  Ledger  from './Ledger.svg';
+import LedgerDark from './LedgerDark.svg'
 
 export const ZO_SVGS = {
   ArrowDown: ArrowDown,
@@ -41,6 +44,7 @@ export const ZO_SVGS = {
   ExternalLink: ExternalLink,
   InfoError: InfoError,
   InvoiceSidebar: InvoiceSidebar,
+  InvoiceSidebarDark : InvoiceSidebarDark,
   LogoutIcon: LogoutIcon,
   MastersIcon: MastersIcon,
   MyCompanyIcon: MyCompanyIcon,
@@ -60,4 +64,6 @@ export const ZO_SVGS = {
   TickDoneCheck1: TickDoneCheck1,
   Vector: Vector,
   ZotokLogo: ZotokLogo,
+  Ledger : Ledger,
+  LedgerDark : LedgerDark,
 };

@@ -57,20 +57,20 @@ const TemplateComponents: TemplateComponentsProps = {
         if (part.startsWith('*') && part.endsWith('*')) {
           return (
             <Text key={index} style={theme.fontConfig.semiBold}>
-              {part.slice(1, -1)}
+              {part.slice(1, -1)} Hi
             </Text>
           );
         } else {
           return (
             <Text key={index} style={theme.fontConfig.regular}>
-              {part}
+              {part} Hello
             </Text>
           );
         }
       });
     };
 
-    return <Text style={[chatStyles.fontRegular14Primary]}>{parseText()}</Text>;
+    return <Text style={[chatStyles.fontRegular14Primary]}>{parseText()}HOo</Text>;
   },
   document: (_: string, text: string, file: FileParams[] = []) => (
     <View>

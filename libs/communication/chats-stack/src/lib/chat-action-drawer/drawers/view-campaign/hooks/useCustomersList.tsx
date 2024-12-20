@@ -81,7 +81,7 @@ export const useCustomersList = (props: CustomersListProps) => {
 
   const normalizeString = (str: string) => {
     return str
-      .toLowerCase()
+      ?.toLowerCase()
       .split('_')
       .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
       .join(' ');
@@ -93,7 +93,7 @@ export const useCustomersList = (props: CustomersListProps) => {
         ?.map((x) => {
           return {
             id: x?.name,
-            text: normalizeString(x?.name),
+            text: normalizeString(x?.name ?? ''),
             imgUrl: SHARED_SVGS.ErrorIcon,
           };
         })
@@ -114,7 +114,7 @@ export const useCustomersList = (props: CustomersListProps) => {
       messages = [
         ...messages,
         {
-          id: CampaignMessageEnum.MESSAGE_DELIVERED,
+          id: CampaignMessageEnum.MESSAGE_SENT,
           text: 'Success',
           imgUrl: SHARED_SVGS.RightBlue,
         },
@@ -135,12 +135,12 @@ export const useCustomersList = (props: CustomersListProps) => {
             imgUrl: SHARED_SVGS.ViewIcon,
           },
           {
-            id: CampaignMessageEnum.engaged,
+            id: CampaignMessageEnum.ENGAGED,
             text: 'Engaged',
             imgUrl: SHARED_SVGS.Click,
           },
           {
-            id: CampaignMessageEnum.ordered,
+            id: CampaignMessageEnum.ORDERED,
             text: 'Ordered',
             imgUrl: SHARED_SVGS.OrderIcon_,
           },
@@ -206,7 +206,6 @@ export const useCustomersList = (props: CustomersListProps) => {
       }, 3000);
     }
   }, [removeCustomerFromCampaignResponse]);
-
 
   const removeCustomer = (customerIds: string[]) => {
     removeCustomerFromCampaign({
@@ -322,7 +321,7 @@ export const useCustomersList = (props: CustomersListProps) => {
             {item?.metric && (
               <TexWithTruncate
                 title={Object.keys(item?.metric)
-                  ?.map((key) => normalizeString(key))
+                  ?.map((key) => normalizeString(key ?? ''))
                   ?.join(',')}
                 truncateValue={36}
                 color="#DD360C"
@@ -332,8 +331,8 @@ export const useCustomersList = (props: CustomersListProps) => {
           </div>
         ),
       impressions: item?.metric?.MESSAGE_SEEN ? renderTickIcon() : '-',
-      engaged: item?.metric?.engaged ? renderTickIcon() : '-',
-      ordered: item?.metric?.ordered ? renderTickIcon() : '-',
+      engaged: item?.metric?.ENGAGED ? renderTickIcon() : '-',
+      ordered: item?.metric?.ORDERED ? renderTickIcon() : '-',
       roi: '-',
       actions: (
         <div
@@ -342,7 +341,7 @@ export const useCustomersList = (props: CustomersListProps) => {
             setWarningModal({
               open: true,
               heading: `Delete Customer`,
-              description: `${item?.firmName} customer will be removed from the campaign`,
+              description: `${item?.firmName} will be removed from the campaign`,
               onClick: () => {
                 removeCustomer([item?.inviteId]);
               },

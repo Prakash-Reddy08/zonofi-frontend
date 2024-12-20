@@ -34,13 +34,15 @@ export const CampaignDetailHeader: React.FC<CampaignDetailsHeaderProps> = ({
     <div className="campaign-detail-header">
       <div
         className="campaign-detail-header-back-btn"
-        onClick={() => navigate(CFA_COMMERCE_APP_ROUTES.CAMPAIGN_LIST)}
+        
       >
         <img
           alt="back-btn"
           src={SHARED_SVGS.BackArrowLT}
           height={'16px'}
           width={'16px'}
+          onClick={() => navigate(CFA_COMMERCE_APP_ROUTES.CAMPAIGN_LIST)}
+          className='campaign-detail-header-back-btn-img'
         />
         <GetString
           text={'Detail View'}
@@ -74,7 +76,7 @@ export const CampaignDetailHeader: React.FC<CampaignDetailsHeaderProps> = ({
             width={'20px'}
             height={'20px'}
             src={SHARED_SVGS.RefreshIconCampaign}
-            style={{ marginRight: '12px' }}
+            style={{ marginRight: '4px' }}
           />
           <GetString
             text="Refresh"
