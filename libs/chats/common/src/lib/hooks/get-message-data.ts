@@ -27,7 +27,7 @@ import { MessageVariant } from '../components';
 import { useGetCurrentChannelData } from './get-current-channel-data';
 import { useEffect } from 'react';
 import { useSetMessageStatus } from './set-message-status';
-import { BannerTypeKeys, ThreadInfo } from '../types';
+import { BannerTypeKeys, TemplateKeys, ThreadInfo } from '../types';
 
 const getMessageVariant = (
   uuid: string,
@@ -77,14 +77,14 @@ interface TextActionButtons {
 }
 
 const getBannerInfo = (
-  type: MessageType,
+  type: TemplateKeys,
   actions: Record<string, string>
 ): { type: BannerTypeKeys; timetoken: string } | null => {
   const recentAction = Object.entries(actions)?.[0];
   const action = recentAction?.[0];
   const timetoken = recentAction?.[1];
   switch (type) {
-    case MessageType.CAMPAIGN:
+    case 'campaign':
       if (action === 'EX_MESSAGE_SEEN') {
         return {
           type: 'impression',
@@ -132,6 +132,7 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     text,
     userDetails,
     data,
+    sId,
   } = message || {};
 
   const { customerId, channelId } = useGetCurrentChannelData();
@@ -186,7 +187,7 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
   const isIssue = type === MessageType.ISSUE;
   const variant = isIssue
     ? 'receiver'
-    : getMessageVariant(uuid || publisher, channel);
+    : getMessageVariant(sId || uuid || publisher, channel);
 
   let tag = '';
 
@@ -237,8 +238,8 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
   };
 
   const isTextMessage = Object.keys(template)?.[0] === 'text';
-
-  const bannerData = getBannerInfo(type, userStatusMap);
+  const templateName = Object.keys(template)?.[0] as TemplateKeys;
+  const bannerData = getBannerInfo(templateName, userStatusMap);
 
   return {
     deleted,
