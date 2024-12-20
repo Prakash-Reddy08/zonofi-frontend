@@ -16,6 +16,7 @@ import {
 } from '@zonofi/shared';
 import _ from 'lodash';
 import { processProductText, processText } from './mobile-preview';
+import { ChatSVGS } from '@zonofi/chats-common';
 export interface Template {
   campaignName: string;
   campaignDescription: string;
@@ -220,7 +221,10 @@ export const Templates: React.FC<TemplatesProps> = ({
   };
   const columnLength = templateData?.length / 3;
   return (
-    <div className="campaign-template">
+    <div
+      className="campaign-template"
+      style={{ backgroundImage: `url(${ChatSVGS.ChatBackground})` }}
+    >
       <TemplateHeader
         setSelectedTemplate={setSelectedTemplate}
         selectedTemplate={selectedTemplate}
