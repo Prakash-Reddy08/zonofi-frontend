@@ -26,8 +26,9 @@ import './OtherDetails.scss';
 import { CompleteProductFormData } from '../../types';
 import { AvatarNameStatus, taxOptions, uomOptions, SHARED_SVGS } from '@zonofi/shared';
 import { ZoInputText, ZoDatePicker } from '@zonofi/zo-components';
-import { ZoSelect } from '@zonofi/zo-components';
+import { ZoSelect, ZoButton } from '@zonofi/zo-components';
 import { ZoTooltip } from '@zonofi/zo-components';
+import dayjs from 'dayjs';
 
 // Create a custom dropdown icon component
 const CustomDropdownIcon = () => (
@@ -749,7 +750,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                   placeholder="Select Tax Category"
                   onSelectValue={(value) => handleInputChange('taxCategory', value)}
                   required={false} // Set `true` if the field is required
-                  endAdornment={<CustomDropdownIcon />} // Optional: if you want a custom dropdown icon
+                // endAdornment={<CustomDropdownIcon />} // Optional: if you want a custom dropdown icon
                 // customInputStyle={{
                 //   color: formData.taxCategory ? '#000' : 'rgba(0, 0, 0, 0.38)', // Black for selected value, gray for placeholder
                 //   fontSize: '14px',
@@ -826,12 +827,10 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                   placeholder="Select UoM"
                   onSelectValue={(value) => handleInputChange('baseUom', value)}
                   endAdornment={<CustomDropdownIcon />} // Custom dropdown icon
-                  // customInputStyle={{
-                  //   color: formData.baseUom ? '#000' : 'rgba(0, 0, 0, 0.38)', // Black for selected value, gray for placeholder
-                  //   fontSize: '14px',
-                  //   fontFamily: 'Segoe UI',
-                  //   padding: '8px 16px',
-                  // }}
+                  customInputStyle={{
+                    color: formData.baseUom ? '#000' : '#8C8C8C', // Black for selected value, gray for placeholder
+
+                  }}
                   singleSelect={true} // Ensure it's a single-select dropdown
                   required={false} // Optional: Set to true if it's required
                   disabled={false} // Optional: Disable the select if needed
@@ -1100,7 +1099,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                   }
                   min={new Date().toISOString().split('T')[0]}
                 /> */}
-                <ZoInputText
+                {/* <ZoInputText
                   title="Product Expiry"
                   placeholder="Select a date"
                   onFocus={() => setIsFocused(true)}
@@ -1121,7 +1120,23 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                   <button type="button" className="info-button">
                     i
                   </button>
-                </Tooltip>
+                </Tooltip> */}
+                <ZoDatePicker
+                  label={''}
+                  title="Product Expiry"
+                  placeholder="DD-MM-YYYY"
+                  value={formData.expiryDate ? dayjs(formData.expiryDate) : null}
+                  onChange={(e) => {
+                    const formattedDate = e ? e.format('YYYY-MM-DD') : '';
+                    handleInputChange('expiryDate', formattedDate);
+                  }}
+                  disablePast
+                  dateFeildStyleProps={{ paddingRight: 28 }}
+                  endAdornment={getImageIcon(SHARED_SVGS.CalendarIcon, '0px')}
+                  inputFieldProps={{ padding: '6px 8px' }}
+                />
+
+
               </div>
             </div>
 
@@ -1314,7 +1329,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
           zIndex: 100,
         }}
       >
-        <button
+        {/* <button
           style={{ width: '40%', display: 'flex', justifyContent: 'center' }}
           type="button"
           className="cancel-button"
@@ -1323,7 +1338,18 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
           <X size={18} color="#DD360C" />
           Cancel
         </button>
-        <button
+        */}
+        <ZoButton className='font-semiBold'
+          style={{ width: '40%', marginLeft: 24, }}
+          label="Cancel"
+          variant="secondaryDanger"
+          size='medium'
+          shape='squared'
+          startIcon={<SHARED_SVGS.CloseCross width={12} height={12} />}
+          // endIcon={<ArrowForwardIcon />}
+          onClick={onClose}
+        />
+        {/* <button
           style={{ width: '40%', display: 'flex', justifyContent: 'center' }}
           type="submit"
           className="submit-button"
@@ -1331,7 +1357,19 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
         >
           <Check size={18} />
           {isEdit ? 'Continue' : 'Add Product'}
-        </button>
+        </button> */}
+
+        <ZoButton className='font-semiBold'
+          style={{ width: '40%', marginRight: 24, }}
+          label="Add Product"
+          variant="primary"
+          size="medium"
+          shape="squared"
+          startIcon={<Check size={20} />}
+          // isLoading={isLoading}
+          // disabled={isLoading || isLoadingProduct}
+          onClick={onContinue}
+        />
       </div>
     </div>
   );

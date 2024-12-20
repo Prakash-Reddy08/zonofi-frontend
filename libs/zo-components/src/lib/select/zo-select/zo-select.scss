@@ -1,7 +1,6 @@
 .zo-select-container {
   display: flex;
   flex-direction: column;
-  gap: 2;
 
   .select_title {
     font-family: 'Segoe-UI';
@@ -82,11 +81,41 @@
 .css-kk1bwy-MuiButtonBase-root-MuiMenuItem-root.Mui-selected:hover {
   background-color: var(--primary-cyan-prim-c1) !important;
 }
-.custom-select {
-  .MuiSelect-icon {
-    right: 4px; // Adjust icon position if needed
-  }
+.css-19yotvl-MuiInputBase-root-MuiOutlinedInput-root-MuiSelect-root {
+  font-weight: 400 !important;
+  font-size: 16px !important;
+  border-radius: 6px !important;
+  font-family: 'Segoe-UI' !important;
 }
+// .custom-select {
+//   position: relative;
+
+//   // Custom arrow container
+//   & .MuiSelect-icon {
+//     background: none; // Remove default arrow
+//     position: absolute;
+//     right: 10px;
+//     top: 50%;
+//     transform: translateY(-50%);
+//     width: 32px;
+//     height: 32px;
+//     pointer-events: none;
+//     transition: transform 0.3s ease;
+//   }
+
+//   // Down arrow icon
+//   & .MuiSelect-icon::before {
+//     content: '^'; // Unicode for down arrow
+//     font-size: 22px;
+//     color: #8c8c8c; // Customize arrow color
+//   }
+
+//   // Up arrow icon when open
+//   & .MuiSelect-icon-open::before {
+//     content: '^'; // Unicode for up arrow
+//     rotate: '180px';
+//   }
+// }
 
 // Font Family
 .font-regular {
