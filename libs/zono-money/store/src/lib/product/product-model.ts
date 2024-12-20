@@ -141,6 +141,7 @@ export interface ProductVariant {
     sequenceNo: number;
     subType: string;
   }[];
+  categories: ProductVariantCategory[];
 }
 
 export interface ProductPromotion {
@@ -189,6 +190,13 @@ export interface CatalogListData {
   productImage?: string;
   updatingQty?: boolean;
   isLoading?: boolean;
+  categories?: ProductVariantCategory[];
+}
+
+export interface ProductVariantCategory {
+  categoryId: number;
+  categoryName: string;
+  categoryCode: string;
 }
 
 export interface CatalogueOrderSummary {

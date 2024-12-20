@@ -7,6 +7,7 @@ import {
   LineInOrder,
   SchemeTypes,
 } from '@zonofi/zono-money-store';
+import { CategoryTag } from './category-tag';
 
 interface CatalogListProps {
   products: CatalogListData[];
@@ -68,13 +69,23 @@ export const CatalogList: React.FC<CatalogListProps> = ({
               />
               <div className="catalog-list-item-info">
                 <span className=" font-primary-semibold">{item?.name}</span>
-                {/* {item?.tags?.length !== 0 && (
-                  <span>
-                    {item?.tags?.map((j: any) => {
-                      return <span>{j}</span>;
+                {item?.categories?.length !== 0 && (
+                  <div className="catalog-list-item-info-tags">
+                    {item?.categories?.slice(0, 2)?.map((category) => {
+                      return <CategoryTag category={category} />;
                     })}
-                  </span>
-                )} */}
+                    {item?.categories?.slice(2)?.length !== 0 && (
+                      <CategoryTag
+                        category={{
+                          categoryCode: '',
+                          categoryId: 0,
+                          categoryName:
+                            '+' + item?.categories?.slice(2)?.length,
+                        }}
+                      />
+                    )}
+                  </div>
+                )}
                 <span className=" font-primary-semibold">
                   {showStrikeThroughPrice ? (
                     <div className="catalog-list-item-info-price-container">

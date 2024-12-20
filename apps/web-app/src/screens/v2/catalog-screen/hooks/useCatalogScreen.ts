@@ -187,6 +187,9 @@ export const useCatalogScreen = () => {
         campaignType: getCampaignDetailsResponse?.data?.data?.type,
         pageNo,
         pageSize: 20,
+        // ...(searchKey?.length === 0
+        //   ? { categoryCodes: selectedCategories?.map((i) => i?.categoryCode) }
+        //   : {}),
       });
     }
   };
@@ -429,6 +432,7 @@ export const useCatalogScreen = () => {
             promotions: product?.promotions,
             discountedPrice: discountedPrice,
             productImage: product?.assets?.[0]?.redirectUrl || '',
+            categories: product?.categories,
           };
         });
 
@@ -675,9 +679,27 @@ export const useCatalogScreen = () => {
             promotions: pv?.promotions ?? [],
             discountedPrice: 0,
             productImage: pv?.assets?.[0]?.redirectUrl || '',
+            categories: pv?.categories,
           };
         }
       );
+      // if (
+      //   getCampaignProductsAPIResponse?.data?.data?.categoryCodes?.length >
+      //   categories?.length
+      // ) {
+      //   setCategories(
+      //     getCampaignProductsAPIResponse?.data?.data?.categoryCodes
+      //   );
+      // }
+      // if (selectedCategories?.length === 0) {
+      //   setProductsList((prevState) => {
+      //     return [...prevState, ...newData];
+      //   });
+      // } else {
+      //   setProductsList((prevState) => {
+      //     return [...newData];
+      //   });
+      // }
       if (searchKey?.length !== 0) {
         setProductsList((prevState) => {
           return [...newData];

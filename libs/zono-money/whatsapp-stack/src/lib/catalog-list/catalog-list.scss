@@ -27,6 +27,7 @@
   &-info-container {
     display: flex;
     gap: 14px;
+    overflow: hidden;
   }
 
   &-info {
@@ -34,6 +35,11 @@
     flex-direction: column;
     gap: 6px;
     line-height: 1;
+
+    &-tags {
+      display: flex;
+      gap: 3px;
+    }
   }
 
   &-info-price-container {
@@ -108,5 +114,16 @@
       color: #2abb7f;
       font-size: 9px;
     }
+  }
+}
+
+.category-tag {
+  text-align: center;
+  border-radius: 3px;
+  font-size: 9px;
+  padding: 3px 5px;
+
+  &-text {
+    white-space: nowrap;
   }
 }
