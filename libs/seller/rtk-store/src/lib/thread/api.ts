@@ -1,4 +1,4 @@
-import _, { camelCase, startCase } from 'lodash';
+import _ from 'lodash';
 import { Api } from '../api';
 import {
   CreateIssueThread,
@@ -16,6 +16,7 @@ import {
   ApplyThreadsFilterRequest,
   ApplyThreadsFilterResponse,
   CustomerThreadStatusFilter,
+  TreeTypeFilter,
 } from './model';
 import {
   updateCurrentChannel,
@@ -31,12 +32,10 @@ import {
   mapDataToInputItemsFromAppliedFilter,
 } from '../filter';
 import {
-  RoutesData,
-  SegmentsData,
   getCommonThreadFilterItems,
+  handleConvertToTreeInput,
   handleCustomerStatusFilters,
   handleIssueStatusFilters,
-  handleTreeToFilterData,
 } from './helper';
 
 export const threadApi = Api.injectEndpoints({
@@ -227,29 +226,22 @@ export const threadApi = Api.injectEndpoints({
                 data?.status as CustomerThreadStatusFilter
               );
 
-              //demo datas
-              const routesData = handleTreeToFilterData(
-                RoutesData,
-                'id',
-                'city',
-                'city'
+              const routesData = handleConvertToTreeInput(
+                data?.routes as TreeTypeFilter
               );
               dispatch(
                 addTreeInputItems({
-                  inputItems: routesData,
+                  inputItems: routesData?.TreeData,
                   key: TreeInputItemOptions.threadRoutes,
                 })
               );
 
-              const segmentData = handleTreeToFilterData(
-                SegmentsData,
-                'id',
-                'name',
-                'name'
+              const segmentData = handleConvertToTreeInput(
+                data?.customerSegment as TreeTypeFilter
               );
               dispatch(
                 addTreeInputItems({
-                  inputItems: segmentData,
+                  inputItems: segmentData?.TreeData,
                   key: TreeInputItemOptions.threadSegments,
                 })
               );
