@@ -90,6 +90,28 @@ export const useCatalogScreen = () => {
     pageNo,
   ]);
 
+  const noProductsFound = useMemo(() => {
+    if (isCatalogue) {
+      return listProductsAPIResponse?.isSuccess && productsList?.length === 0;
+    }
+    if (isCampaign) {
+      return (
+        getCampaignProductsAPIResponse?.isSuccess && productsList?.length === 0
+      );
+    }
+    if (isPriceList) {
+      return (
+        pricelistDetailsAPIResponse?.isSuccess && productsList?.length === 0
+      );
+    }
+    return false;
+  }, [
+    productsList,
+    listProductsAPIResponse,
+    getCampaignProductsAPIResponse,
+    pricelistDetailsAPIResponse,
+  ]);
+
   const onOpenMediaSearch = () => {
     navigate(WEBROUTES.CATALOGUE_IMAGE_SEARCH);
   };
@@ -355,6 +377,19 @@ export const useCatalogScreen = () => {
   }, [getCartAPIResponse]);
 
   useEffect(() => {
+    if (campaignId) {
+      getCampaignDetails({
+        workspaceId,
+        params: {
+          customerId,
+          sellerWorkspaceId: workspaceId,
+          campaignId,
+        },
+      });
+    }
+  }, [campaignId]);
+
+  useEffect(() => {
     if (isCatalogue) {
       if (
         listProductsAPIResponse?.isSuccess &&
@@ -597,6 +632,75 @@ export const useCatalogScreen = () => {
     }
   }, [addToCartAPIResponse]);
 
+  useEffect(() => {
+    if (getCampaignDetailsResponse?.isSuccess) {
+      getCampaignProducts();
+    } else if (getCampaignDetailsResponse?.isError) {
+      console.log('error: ', getCampaignDetailsResponse?.error);
+      if (getCampaignDetailsResponse?.error) {
+        setError({
+          show: true,
+          code: (getCampaignDetailsResponse?.error as any)?.status ?? 500,
+          message:
+            (getCampaignDetailsResponse?.error as any)?.data?.message
+              ?.message ?? 'Something went wrong!',
+        });
+      }
+    }
+  }, [getCampaignDetailsResponse]);
+
+  useEffect(() => {
+    if (getCampaignProductsAPIResponse?.isSuccess) {
+      getCartAPI({
+        workspaceId,
+        body: {
+          customerId,
+          includeActiveOrders: true,
+          includeSummary: false,
+          ...(isCampaign ? { importSource: 'whatsapp' } : {}),
+        },
+      });
+      const newData = getCampaignProductsAPIResponse?.data?.data?.products?.map(
+        (item) => {
+          let pv = item?.productVariants?.[0];
+          return {
+            name: pv?.name,
+            productVariantId: pv?.id,
+            sku: pv?.sku,
+            minOrderQty: pv?.minOrderQty,
+            pts: pv?.price,
+            isAddedToCart: false,
+            addedQty: null,
+            lineInOrder: undefined,
+            promotions: pv?.promotions ?? [],
+            discountedPrice: 0,
+            productImage: pv?.assets?.[0]?.redirectUrl || '',
+          };
+        }
+      );
+      if (searchKey?.length !== 0) {
+        setProductsList((prevState) => {
+          return [...newData];
+        });
+      } else {
+        setProductsList((prevState) => {
+          return [...prevState, ...newData];
+        });
+      }
+    } else if (getCampaignDetailsResponse?.isError) {
+      console.log('error: ', getCampaignDetailsResponse?.error);
+      if (getCampaignDetailsResponse?.error) {
+        setError({
+          show: true,
+          code: (getCampaignDetailsResponse?.error as any)?.status ?? 500,
+          message:
+            (getCampaignDetailsResponse?.error as any)?.data?.message
+              ?.message ?? 'Something went wrong!',
+        });
+      }
+    }
+  }, [getCampaignProductsAPIResponse]);
+
   return {
     showSearch,
     setShowSearch,
@@ -631,5 +735,6 @@ export const useCatalogScreen = () => {
     onAddToCart,
     onDelete,
     onOpenMediaSearch,
+    noProductsFound,
   };
 };

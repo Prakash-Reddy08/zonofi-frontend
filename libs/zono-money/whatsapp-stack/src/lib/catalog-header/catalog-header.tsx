@@ -64,7 +64,7 @@ export const CatalogHeader: React.FC<CatalogHeaderProps> = ({
               <div className="catalog-header-search-root-divider" />
             </>
           )}
-          <img src={SVGS.CameraBlue} />
+          <img src={SVGS.CameraBlue} onClick={onOpenMediaSearch} />
         </div>
       </div>
     );

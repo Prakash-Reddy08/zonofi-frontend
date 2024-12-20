@@ -51,6 +51,7 @@ export const CatalogScreen: React.FC = () => {
     onAddToCart,
     onDelete,
     onOpenMediaSearch,
+    noProductsFound,
   } = useCatalogScreen();
 
   return (
@@ -84,7 +85,7 @@ export const CatalogScreen: React.FC = () => {
         <div className="catalog-screen-v2-loading">
           <LoadingSpinner />
         </div>
-      ) : (
+      ) : productsList?.length !== 0 ? (
         <CatalogList
           products={productsList}
           onScroll={onScroll}
@@ -96,6 +97,10 @@ export const CatalogScreen: React.FC = () => {
           onAddToCart={onAddToCart}
           onDelete={onDelete}
         />
+      ) : (
+        <div className="catalog-screen-v2-empty-screen font-primary">
+          <span>No Products Found</span>
+        </div>
       )}
       {/* main section end  */}
       {/* footer section start */}

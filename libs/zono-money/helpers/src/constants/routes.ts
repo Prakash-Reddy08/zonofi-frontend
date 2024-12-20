@@ -85,7 +85,6 @@ export const WEBROUTES = {
   OPPS: '/opps',
   CAMPAIGN: '/campaign',
   CATALOGUE: '/catalogue',
-  CATALOGUE_V2: '/v2/catalogue',
   PRICELIST: '/pricelist',
   FACEBOOK: '/campaign/lp',
   CATALOGUE_IMAGE_SEARCH: '/v2/catalogue/search/image',

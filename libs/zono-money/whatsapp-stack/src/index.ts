@@ -9,3 +9,5 @@ export * from './lib/catalogue';
 export * from './lib/catalog-header/catalog-header';
 export * from './lib/categories/categories';
 export * from './lib/catalog-list/catalog-list';
+export * from './lib/catalog-image-search-upload/catalog-image-search-upload';
+export * from './lib/catalog-image-search-footer/catalog-image-search-footer';
