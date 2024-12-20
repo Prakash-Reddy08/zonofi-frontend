@@ -1,3 +1,5 @@
+import { TreeInput } from '../filter';
+
 export interface CreateIssueThread {
   sellerWorkspaceId: string;
   messageId: string;
@@ -265,6 +267,8 @@ export interface GetThreadFiltersResponse {
     name: string;
   }[];
   transactionType?: string[];
+  customerSegment?: TreeInput[];
+  routes?: TreeInput[];
 }
 
 export interface CustomerThreadStatusFilter {
@@ -319,7 +323,7 @@ export interface ThreadsFitlers {
   };
   teamMember: string[];
   customer: string[];
-  cfaList:string[],
+  cfaList: string[];
   divisionList: string[];
   issueThreadTransaction: string[];
   filteredChannels: string[];
@@ -335,8 +339,8 @@ export const threadsFiltersInitialState = {
     priceList: [],
   },
   teamMember: [],
-  cfaList:[],
-  divisionList:[],
+  cfaList: [],
+  divisionList: [],
   customer: [],
   issueThreadTransaction: [],
   filteredChannels: [],

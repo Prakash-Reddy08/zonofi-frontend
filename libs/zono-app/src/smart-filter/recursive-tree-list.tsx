@@ -30,7 +30,7 @@ export const RecursiveTreeList: React.FC<RecursiveTreeListProps> = ({
   const filterInputs = useAppSelector(getFilters);
   const treeInputItem = filterInputs.treeInputItem as TreeInputItem;
   const dataToRender = treeInputItem?.[treeInputKey];
-
+  console.log('dataToRender=-=-=-=-=--==-<>>>>', dataToRender);
   const onTreeItemPress = (id: string) => {
     setOpenTreeRoute((prev) => ({
       ...prev,
