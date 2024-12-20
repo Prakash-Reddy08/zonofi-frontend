@@ -10,7 +10,8 @@ type TemplateComponentsType =
   | 'header'
   | 'body'
   | 'document'
-  | 'banner';
+  | 'banner'
+  | 'button';
 
 export type TemplateComponentsProps = Record<
   TemplateComponentsType,
@@ -64,6 +65,9 @@ export const useRenderComponent = (
           break;
         case 'BODY':
           templateType = 'body';
+          break;
+        case 'BUTTONS':
+          templateType = 'button';
           break;
         default:
           break;
