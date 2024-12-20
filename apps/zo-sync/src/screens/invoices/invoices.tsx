@@ -51,7 +51,7 @@ export const Invoices: React.FC = () => {
               fontSize: 10,
             }}
           >
-            COLUMN MAPPING NOT FOUND
+            PROCESSING
           </span>
         );
       case ListErpUploadsStatus.COLUMN_MAPPING_FOUND:
@@ -59,27 +59,27 @@ export const Invoices: React.FC = () => {
           <span
             style={{
               padding: '4px 7px',
-              backgroundColor: '#4F9E521A',
+              backgroundColor: '#5100C61A',
               borderRadius: 4,
-              color: '#4F9E52',
+              color: '#5100C6',
               fontSize: 10,
             }}
           >
-            COLUMN MAPPING FOUND
+            PROCESSING
           </span>
         );
-        case ListErpUploadsStatus.ANALYSED:
+      case ListErpUploadsStatus.ANALYSED:
         return (
           <span
             style={{
               padding: '4px 7px',
-              backgroundColor: '#4F9E521A',
+              backgroundColor: '#5100C61A',
               borderRadius: 4,
-              color: '#4F9E52',
+              color: '#5100C6',
               fontSize: 10,
             }}
           >
-            ANALYSED
+            PROCESSING
           </span>
         );
       case ListErpUploadsStatus.PREPARING:
@@ -93,7 +93,7 @@ export const Invoices: React.FC = () => {
               fontSize: 10,
             }}
           >
-            PREPARING
+            PROCESSING
           </span>
         );
       case ListErpUploadsStatus.CONFIRMED:
@@ -107,7 +107,7 @@ export const Invoices: React.FC = () => {
               fontSize: 10,
             }}
           >
-            CONFIRMED
+            PROCESSING
           </span>
         );
       case ListErpUploadsStatus.PROCESSING:
@@ -129,13 +129,13 @@ export const Invoices: React.FC = () => {
           <span
             style={{
               padding: '4px 7px',
-              backgroundColor: '#4F9E521A',
+              backgroundColor: '#5100C61A',
               borderRadius: 4,
-              color: '#4F9E52',
+              color: '#5100C6',
               fontSize: 10,
             }}
           >
-            READY TO PROCESS
+            PROCESSING
           </span>
         );
       case ListErpUploadsStatus.COMPLETED:
@@ -143,13 +143,13 @@ export const Invoices: React.FC = () => {
           <span
             style={{
               padding: '4px 7px',
-              backgroundColor: '#4F9E521A',
+              backgroundColor: '#5100C61A',
               borderRadius: 4,
-              color: '#4F9E52',
+              color: '#5100C6',
               fontSize: 10,
             }}
           >
-            COMPLETED
+            PROCESSING
           </span>
         );
       case ListErpUploadsStatus.FAILED:
@@ -166,24 +166,39 @@ export const Invoices: React.FC = () => {
             FAILED
           </span>
         );
-        case ListErpUploadsStatus.TRANSFORMED:
+      case ListErpUploadsStatus.TRANSFORMED:
         return (
           <span
             style={{
               padding: '4px 7px',
-              backgroundColor: '#c936311a',
+              backgroundColor: '#5100C61A',
               borderRadius: 4,
-              color: '#c93631',
+              color: '#5100C6',
               fontSize: 10,
             }}
-          >    
-            TRANSFORMED        
+          >
+            PROCESSING
+          </span>
+        );
+      case ListErpUploadsStatus.SUCCESSFUL:
+        return (
+          <span
+            style={{
+              padding: '4px 7px',
+              backgroundColor: '#4F9E521A',
+              borderRadius: 4,
+              color: '#4F9E52',
+              fontSize: 10,
+            }}
+          >
+            SUCCESSFUL
           </span>
         );
       default:
         return <>-</>;
     }
   };
+
 
   useEffect(() => {  
     const fetchInvoiceDetails = () => {
@@ -200,10 +215,10 @@ export const Invoices: React.FC = () => {
           const invoices: Invoice[] =
             response?.data?.records?.map((item: any) => ({
               invoiceNumber: item?.docNumber || 'N/A',
-              invoiceDate: moment(item?.createdAt).format('DD/MM/YYYY, hh:mm a') || 'N/A',
-              customerName: item?.customerName || 'N/A',
-              invoiceAmount: item?.invoiceAmount || 'N/A',
-              status: item?.upload_status || 'Unknown',
+              invoiceDate: moment(item?.createdAt).format('DD/MM/YYYY, hh:mm a') || '-',
+              customerName: item?.customerName || '-',
+              invoiceAmount: item?.invoiceAmount || '-',
+              status: item?.upload_status || '-',
             })) || [];
           setInvoiceRecords(invoices);
         })
@@ -217,7 +232,7 @@ export const Invoices: React.FC = () => {
     };
   
     fetchInvoiceDetails();
-  }, [selectedId, erpSystemCode, sellerWorkspaceId]); 
+  }, []); 
 
   const listInvoiceCall = () => {
     listErpHistoryAPI({
@@ -267,11 +282,11 @@ export const Invoices: React.FC = () => {
       });
       const invoices: Invoice[] =
         response?.data?.records?.map((item: any) => ({
-          invoiceNumber: item?.docNumber || 'N/A',
-          invoiceDate: moment(item?.createdAt).format('DD/MM/YYYY,  hh:mm a') || 'N/A',
-          customerName: item?.customerName || 'N/A',
-          invoiceAmount: item?.invoiceAmount || 'N/A',
-          status: item?.upload_status || 'Unknown',
+          invoiceNumber: item?.docNumber || '-',
+          invoiceDate: moment(item?.createdAt).format('DD/MM/YYYY,  hh:mm a') || '-',
+          customerName: item?.customerName || '-',
+          invoiceAmount: item?.invoiceAmount || '-',
+          status: item?.upload_status || '-',
         })) || [];
       setInvoiceRecords(invoices);
     } catch (error) {

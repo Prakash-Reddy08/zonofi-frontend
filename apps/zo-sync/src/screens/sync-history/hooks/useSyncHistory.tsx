@@ -32,7 +32,7 @@ export const useSyncHistory = () => {
               fontSize: 10,
             }}
           >
-            COLUMN MAPPING NOT FOUND
+            PROCESSING
           </span>
         );
       case ListErpUploadsStatus.COLUMN_MAPPING_FOUND:
@@ -40,13 +40,13 @@ export const useSyncHistory = () => {
           <span
             style={{
               padding: '4px 7px',
-              backgroundColor: '#4F9E521A',
+              backgroundColor: '#5100C61A',
               borderRadius: 4,
-              color: '#4F9E52',
+              color: '#5100C6',
               fontSize: 10,
             }}
           >
-            COLUMN MAPPING FOUND
+            PROCESSING
           </span>
         );
       case ListErpUploadsStatus.PREPARING:
@@ -60,7 +60,7 @@ export const useSyncHistory = () => {
               fontSize: 10,
             }}
           >
-            PREPARING
+            PROCESSING
           </span>
         );
       case ListErpUploadsStatus.CONFIRMED:
@@ -74,7 +74,7 @@ export const useSyncHistory = () => {
               fontSize: 10,
             }}
           >
-            CONFIRMED
+            PROCESSING
           </span>
         );
       case ListErpUploadsStatus.PROCESSING:
@@ -96,13 +96,13 @@ export const useSyncHistory = () => {
           <span
             style={{
               padding: '4px 7px',
-              backgroundColor: '#4F9E521A',
+              backgroundColor: '#5100C61A',
               borderRadius: 4,
-              color: '#4F9E52',
+              color: '#5100C6',
               fontSize: 10,
             }}
           >
-            READY TO PROCESS
+            PROCESSING
           </span>
         );
       case ListErpUploadsStatus.COMPLETED:
@@ -142,10 +142,10 @@ export const useSyncHistory = () => {
     headerLabels: [
       'Date',
       'Company',
-      'No. of records',
-      'Processed',
-      'Not Processed',
-      'Failed',
+      // 'No. of records',
+      // 'Processed',
+      // 'Not Processed',
+      // 'Failed',
       'Products',
       'Customers',
       'Vouchers',
@@ -156,16 +156,19 @@ export const useSyncHistory = () => {
   const tableData = useMemo(() => {
     if (listErpHistoryAPIResponse?.isSuccess) {
       return listErpHistoryAPIResponse?.data?.records?.map((item) => {
+        const customerStats = item?.entityTypeStats?.CUSTOMER_MASTER;
+        const productStats = item?.entityTypeStats?.PRODUCT_MASTER;
+        const voucherStats = item?.entityTypeStats?.INVOICE_INBOUND;
         return {
           date: moment(item?.createdAt).format('DD/MM/YYYY,  hh:mm a'),
           company: item?.fileName,
-          noOfRecords: '-',
-          processed: '-',
-          notProcessed: '-',
-          failed: '-',
-          products: '-',
-          customers: '-',
-          vouchers: '-',
+          // noOfRecords: item?.processedRecords || '-',
+          // processed: item?.notProcessedRecords || '-',
+          // notProcessed: '-',
+          // failed: '-',
+          products: productStats ? `${productStats.processedRecords}/${productStats.totalRecords}` : '-',
+          customers: customerStats ? `${customerStats.processedRecords}/${customerStats.totalRecords}` : '-',
+          vouchers: voucherStats ? `${voucherStats.processedRecords}/${voucherStats.totalRecords}` : '-',
           status: item?.status ? getStatusTag(item?.status) : '-',
         };
       });

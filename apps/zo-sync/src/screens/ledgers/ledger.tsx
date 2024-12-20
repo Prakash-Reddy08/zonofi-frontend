@@ -52,7 +52,7 @@ export const Ledger: React.FC = () => {
               fontSize: 10,
             }}
           >
-            COLUMN MAPPING NOT FOUND
+            PROCESSING
           </span>
         );
       case ListErpUploadsStatus.COLUMN_MAPPING_FOUND:
@@ -60,27 +60,27 @@ export const Ledger: React.FC = () => {
           <span
             style={{
               padding: '4px 7px',
-              backgroundColor: '#4F9E521A',
+              backgroundColor: '#5100C61A',
               borderRadius: 4,
-              color: '#4F9E52',
+              color: '#5100C6',
               fontSize: 10,
             }}
           >
-            COLUMN MAPPING FOUND
+            PROCESSING
           </span>
         );
-        case ListErpUploadsStatus.ANALYSED:
+      case ListErpUploadsStatus.ANALYSED:
         return (
           <span
             style={{
               padding: '4px 7px',
-              backgroundColor: '#4F9E521A',
+              backgroundColor: '#5100C61A',
               borderRadius: 4,
-              color: '#4F9E52',
+              color: '#5100C6',
               fontSize: 10,
             }}
           >
-            ANALYSED
+            PROCESSING
           </span>
         );
       case ListErpUploadsStatus.PREPARING:
@@ -94,7 +94,7 @@ export const Ledger: React.FC = () => {
               fontSize: 10,
             }}
           >
-            PREPARING
+            PROCESSING
           </span>
         );
       case ListErpUploadsStatus.CONFIRMED:
@@ -108,7 +108,7 @@ export const Ledger: React.FC = () => {
               fontSize: 10,
             }}
           >
-            CONFIRMED
+            PROCESSING
           </span>
         );
       case ListErpUploadsStatus.PROCESSING:
@@ -130,13 +130,13 @@ export const Ledger: React.FC = () => {
           <span
             style={{
               padding: '4px 7px',
-              backgroundColor: '#4F9E521A',
+              backgroundColor: '#5100C61A',
               borderRadius: 4,
-              color: '#4F9E52',
+              color: '#5100C6',
               fontSize: 10,
             }}
           >
-            READY TO PROCESS
+            PROCESSING
           </span>
         );
       case ListErpUploadsStatus.COMPLETED:
@@ -144,13 +144,13 @@ export const Ledger: React.FC = () => {
           <span
             style={{
               padding: '4px 7px',
-              backgroundColor: '#4F9E521A',
+              backgroundColor: '#5100C61A',
               borderRadius: 4,
-              color: '#4F9E52',
+              color: '#5100C6',
               fontSize: 10,
             }}
           >
-            COMPLETED
+            PROCESSING
           </span>
         );
       case ListErpUploadsStatus.FAILED:
@@ -167,24 +167,39 @@ export const Ledger: React.FC = () => {
             FAILED
           </span>
         );
-        case ListErpUploadsStatus.TRANSFORMED:
-          return (
-            <span
-              style={{
-                padding: '4px 7px',
-                backgroundColor: '#c936311a',
-                borderRadius: 4,
-                color: '#c93631',
-                fontSize: 10,
-              }}
-            >    
-            TRANSFORMED        
-            </span>
-          );
+      case ListErpUploadsStatus.TRANSFORMED:
+        return (
+          <span
+            style={{
+              padding: '4px 7px',
+              backgroundColor: '#5100C61A',
+              borderRadius: 4,
+              color: '#5100C6',
+              fontSize: 10,
+            }}
+          >
+            PROCESSING
+          </span>
+        );
+      case ListErpUploadsStatus.SUCCESSFUL:
+        return (
+          <span
+            style={{
+              padding: '4px 7px',
+              backgroundColor: '#4F9E521A',
+              borderRadius: 4,
+              color: '#4F9E52',
+              fontSize: 10,
+            }}
+          >
+            SUCCESSFUL
+          </span>
+        );
       default:
         return <>-</>;
     }
   };
+
 
   useEffect(() => {  
     const fetchLedgerDetails = () => {
@@ -200,13 +215,13 @@ export const Ledger: React.FC = () => {
         .then((response: any) => {
           const ledgers: Ledger[] =
             response?.data?.records?.map((item: any) => ({
-              transactionRefNumber: item?.transactionReferenceCode || 'N/A',
-              customerName: item?.customerFirmName || 'N/A',
-              paymentDate: moment(item?.transactionDate).format('DD/MM/YYYY, hh:mm a') || 'N/A',
-              paymentId: item?.docNumber || 'N/A',
-              amountPaid: item?.transactionAmount || 'N/A',
-              transactionType: item?.transactionType || 'N/A',
-              status: item?.upload_status || 'N/A',
+              transactionRefNumber: item?.transactionReferenceCode || '-',
+              customerName: item?.customerFirmName || '-',
+              paymentDate: moment(item?.transactionDate).format('DD/MM/YYYY, hh:mm a') || '-',
+              paymentId: item?.docNumber || '-',
+              amountPaid: item?.transactionAmount || '-',
+              transactionType: item?.transactionType || '-',
+              status: item?.upload_status || '-',
             })) || [];
           setLedgerRecords(ledgers);
         })
@@ -220,7 +235,7 @@ export const Ledger: React.FC = () => {
     };
   
     fetchLedgerDetails();
-  }, [selectedId, erpSystemCode, sellerWorkspaceId]);
+  }, []);
 
   const listLedgerCall = () => {
     listErpHistoryAPI({
@@ -270,13 +285,13 @@ export const Ledger: React.FC = () => {
       });
       const ledgers: Ledger[] =
         response?.data?.records?.map((item: any) => ({
-          transactionRefNumber: item?.transactionReferenceCode || 'N/A',
-          customerName: item?.customerFirmName || 'N/A',
-          paymentDate: moment(item?.transactionDate).format('DD/MM/YYYY,  hh:mm a') || 'N/A',
-          paymentId: item?.docNumber || 'N/A',
-          amountPaid: item?.transactionAmount || 'N/A',
-          transactionType: item?.transactionType || 'N/A',
-          status: item?.upload_status || 'Unknown',
+          transactionRefNumber: item?.transactionReferenceCode || '-',
+          customerName: item?.customerFirmName || '-',
+          paymentDate: moment(item?.transactionDate).format('DD/MM/YYYY,  hh:mm a') || '-',
+          paymentId: item?.docNumber || '-',
+          amountPaid: item?.transactionAmount || '-',
+          transactionType: item?.transactionType || '-',
+          status: item?.upload_status || '-',
         })) || [];
       setLedgerRecords(ledgers);
     } catch (error) {

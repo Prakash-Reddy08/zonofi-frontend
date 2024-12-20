@@ -49,7 +49,7 @@ export const Products = () => {
               fontSize: 10,
             }}
           >
-            COLUMN MAPPING NOT FOUND
+            PROCESSING
           </span>
         );
       case ListErpUploadsStatus.COLUMN_MAPPING_FOUND:
@@ -57,13 +57,13 @@ export const Products = () => {
           <span
             style={{
               padding: '4px 7px',
-              backgroundColor: '#4F9E521A',
+              backgroundColor: '#5100C61A',
               borderRadius: 4,
-              color: '#4F9E52',
+              color: '#5100C6',
               fontSize: 10,
             }}
           >
-            COLUMN MAPPING FOUND
+            PROCESSING
           </span>
         );
       case ListErpUploadsStatus.ANALYSED:
@@ -71,13 +71,13 @@ export const Products = () => {
           <span
             style={{
               padding: '4px 7px',
-              backgroundColor: '#4F9E521A',
+              backgroundColor: '#5100C61A',
               borderRadius: 4,
-              color: '#4F9E52',
+              color: '#5100C6',
               fontSize: 10,
             }}
           >
-            ANALYSED
+            PROCESSING
           </span>
         );
       case ListErpUploadsStatus.PREPARING:
@@ -91,7 +91,7 @@ export const Products = () => {
               fontSize: 10,
             }}
           >
-            PREPARING
+            PROCESSING
           </span>
         );
       case ListErpUploadsStatus.CONFIRMED:
@@ -105,7 +105,7 @@ export const Products = () => {
               fontSize: 10,
             }}
           >
-            CONFIRMED
+            PROCESSING
           </span>
         );
       case ListErpUploadsStatus.PROCESSING:
@@ -127,13 +127,13 @@ export const Products = () => {
           <span
             style={{
               padding: '4px 7px',
-              backgroundColor: '#4F9E521A',
+              backgroundColor: '#5100C61A',
               borderRadius: 4,
-              color: '#4F9E52',
+              color: '#5100C6',
               fontSize: 10,
             }}
           >
-            READY TO PROCESS
+            PROCESSING
           </span>
         );
       case ListErpUploadsStatus.COMPLETED:
@@ -141,13 +141,13 @@ export const Products = () => {
           <span
             style={{
               padding: '4px 7px',
-              backgroundColor: '#4F9E521A',
+              backgroundColor: '#5100C61A',
               borderRadius: 4,
-              color: '#4F9E52',
+              color: '#5100C6',
               fontSize: 10,
             }}
           >
-            COMPLETED
+            PROCESSING
           </span>
         );
       case ListErpUploadsStatus.FAILED:
@@ -169,13 +169,27 @@ export const Products = () => {
           <span
             style={{
               padding: '4px 7px',
-              backgroundColor: '#c936311a',
+              backgroundColor: '#5100C61A',
               borderRadius: 4,
-              color: '#c93631',
+              color: '#5100C6',
               fontSize: 10,
             }}
           >
-            TRANSFORMED
+            PROCESSING
+          </span>
+        );
+      case ListErpUploadsStatus.SUCCESSFUL:
+        return (
+          <span
+            style={{
+              padding: '4px 7px',
+              backgroundColor: '#4F9E521A',
+              borderRadius: 4,
+              color: '#4F9E52',
+              fontSize: 10,
+            }}
+          >
+            SUCCESSFUL
           </span>
         );
       default:
@@ -199,9 +213,9 @@ export const Products = () => {
           if (response?.data?.records?.length) {
             const mappedProducts: Product[] = response.data.records.map(
               (item: any) => ({
-                sku: item?.mapping_suggested?.[0]?.sku || 'N/A',
-                name: item?.name || 'N/A',
-                status: item?.upload_status || 'N/A',
+                sku: item?.parentSku || '-',
+                name: item?.name || '-',
+                status: item?.upload_status || '-',
               })
             );
             setProducts(mappedProducts);
@@ -270,9 +284,9 @@ export const Products = () => {
       if (response?.data?.records?.length) {
         const mappedProducts: Product[] = response.data.records.map(
           (item: any) => ({
-            sku: item?.mapping_suggested?.[0]?.sku || 'N/A',
-            name: item?.name || 'N/A',
-            status: item?.upload_status || 'N/A',
+            sku: item?.parentSku || '-',
+            name: item?.name || '-',
+            status: item?.upload_status || '-',
           })
         );
         setProducts(mappedProducts);

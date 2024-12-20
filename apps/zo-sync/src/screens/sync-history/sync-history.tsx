@@ -1,10 +1,17 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import './sync-history.scss';
 import { ZO_SVGS } from '../../assets/svg';
-import { ZO_SYNC_PNGS } from '../../assets/png'
+import { ZO_SYNC_PNGS } from '../../assets/png';
 import { useSyncHistory } from './hooks/useSyncHistory';
 import { AllInclusiveTable } from '@zonofi/sync-components';
-import { getSelectedErpType, useAppSelector } from '@zonofi/sync-store';
+import {
+  getSelectedErpType,
+  getSettingsPreference,
+  getWorkspace,
+  getWorkspaceId,
+  useAppSelector,
+  useErpFileUploadMutation,
+} from '@zonofi/sync-store';
 
 interface History {
   date: string;
@@ -20,61 +27,152 @@ export const Synchistory: React.FC = () => {
   const ErpSystemCode = useAppSelector(getSelectedErpType);
   const { isPageLoading, listErpHistoryAPIResponse, columns, tableData } =
     useSyncHistory();
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const config = useAppSelector(getSettingsPreference);
+  const [status, setStatus] = useState('');
+  const [isSyncing, setIsSyncing] = useState(false);
+  const selectedErpType = useAppSelector(getSelectedErpType);
+  const companyCode = useAppSelector(getWorkspace)?.code;
+  const [erpFileUploadAPI, erpFileUploadAPIResponse] =
+    useErpFileUploadMutation();
+  console.log('resp', config);  
 
+  function base64ToBlob(base64, mimeType = 'application/octet-stream') {
+    const binaryString = atob(base64); // Decode Base64 string
+    const byteArray = new Uint8Array(binaryString.length);
+
+    for (let i = 0; i < binaryString.length; i++) {
+      byteArray[i] = binaryString.charCodeAt(i);
+    }
+
+    return new Blob([byteArray], { type: mimeType });
+  }
+
+  const syncNow = () => {
+    setIsSyncing(true);
+    // @ts-ignore
+    window.electron
+      .getLocalFiles({
+        folderPath: config?.folderPath,
+      })
+      .then(
+        (response: {
+          success: boolean;
+          message: string;
+          files: {
+            base64Content: string;
+            fileName: string;
+            fileType: string;
+          }[];
+        }) => {
+          console.log('Raw API Response:', response);
+          setStatus(response?.message);
+
+          if (response?.files?.length !== 0) {
+            const formData = new FormData();
+
+            response?.files?.forEach((file) => {
+              const blobFile = base64ToBlob(
+                file?.base64Content,
+                file?.fileType
+              );
+              console.log('blobFile: ', blobFile);
+              formData.append('files', blobFile, `${file?.fileName}`);
+            });
+
+            console.log('formData: ', formData?.getAll('files'));
+
+            erpFileUploadAPI({
+              params: {
+                syncType: 'Manual',
+                erpSystemCode: selectedErpType,
+                companyCode,
+              },
+              workspaceId,
+              body: formData,
+            });
+          } else {
+            setIsSyncing(false);
+          }
+        }
+      )
+      .catch((error) => {
+        console.error('Error fetching companies:', error);
+        setIsSyncing(false);
+      });
+  };
+
+  useEffect(() => {
+    if (!erpFileUploadAPIResponse?.isLoading) {
+      setIsSyncing(false);
+    }
+  }, [erpFileUploadAPIResponse?.isLoading]);
+  
   return (
     <div className="masters">
       {ErpSystemCode === 'TALLY' ? (
-      <div className="masters_top_sec">
-        <div className="tally_logo">
-          <img src={ZO_SVGS.TallyLogo} alt="Tally Logo" />
+        <div className="masters_top_sec">
+          <div className="tally_logo">
+            <img src={ZO_SVGS.TallyLogo} alt="Tally Logo" />
+          </div>
+          <div className="tallyconnect_online">
+            <ul>
+              <li>
+                <a href="/">
+                  <span className="connecticon">connect icon</span>Tally
+                  Connected
+                </a>
+                <span className="pipeline">|</span>
+              </li>
+              <li>
+                <a href="/">
+                  <span className="onlineicon">
+                    <img src={ZO_SVGS.Vector} alt="Online Icon" />
+                  </span>
+                  Online
+                </a>
+              </li>
+            </ul>
+          </div>
         </div>
-        <div className="tallyconnect_online">
-          <ul>
-            <li>
-              <a href="/">
-                <span className="connecticon">connect icon</span>Tally Connected
-              </a>
-              <span className="pipeline">|</span>
-            </li>
-            <li>
-              <a href="/">
-                <span className="onlineicon">
-                  <img src={ZO_SVGS.Vector} alt="Online Icon" />
-                </span>
-                Online
-              </a>
-            </li>
-          </ul>
-        </div>
-      </div>
       ) : (
         <div className="masters_top_sec">
-        <div className="custom_logo">
-          <img src={ZO_SYNC_PNGS.FolderLogo} alt="Custom Logo" />
-          <span>Custom Setup</span>
+          <div className="custom_logo">
+            <img src={ZO_SYNC_PNGS.FolderLogo} alt="Custom Logo" />
+            <span>Custom Setup</span>
+          </div>
+          <div className="tallyconnect_online">
+            <ul>
+              <li>
+                <a href="/">
+                  <span className="onlineicon">
+                    <img src={ZO_SVGS.Vector} alt="Online Icon" />
+                  </span>
+                  Online
+                </a>
+              </li>
+            </ul>
+          </div>
         </div>
-        <div className="tallyconnect_online">
-          <ul>
-            <li>
-              <a href="/">
-                <span className="onlineicon">
-                  <img src={ZO_SVGS.Vector} alt="Online Icon" />
-                </span>
-                Online
-              </a>
-            </li>
-          </ul>
-        </div>
-      </div>
       )}
 
       <div className="history_list_sec">
         <div className="heading">
           <div className="left">
             {/* <h2>Products</h2> */}
-            <p>Sync History</p>
+            <p>Sync Historys</p>
           </div>
           <div className="right">
+            {selectedErpType === 'CUSTOM' &&
+              config?.syncType === 'Manual Sync' && (
+                <button
+                  className="sync-now-btn"
+                  onClick={syncNow}
+                  type="button"
+                >
+                  {isSyncing ? 'Syncing...' : 'Sync Now'}
+                </button>
+              )}
             <select
               id="syncFrequency"
               value={syncFrequency}
