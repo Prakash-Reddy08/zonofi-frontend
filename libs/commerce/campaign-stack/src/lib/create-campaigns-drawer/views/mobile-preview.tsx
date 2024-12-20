@@ -1,5 +1,9 @@
 import { ChatMobileLayout } from '@zonofi/communication-chats-stack';
-import { getWorkspace, useAppSelector } from '@zonofi/seller-rtk-store';
+import {
+  CampaignMessage,
+  getWorkspace,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 import { GetString } from '@zonofi/zo-components';
 import React, { useContext } from 'react';
 import { CampaignDataProps } from '../CreateCampaignsDrawer';
@@ -34,9 +38,15 @@ export const processText = (
       const replacedSegment = segment
         .replace(/\*?\{\{(\d)\}\}\*?/g, (_, number) => {
           // Find the corresponding message or fallback to [number] if message is empty
-          const message =
-            messages[parseInt(number) - 1] ||
-            `<span style="color: #32A7E8;">${`{[${number}]}`}</span>`;
+          const message = messages[parseInt(number) - 1]
+            ? Object.values(CampaignMessage)?.includes(
+                messages[parseInt(number) - 1] as CampaignMessage
+              )
+              ? `<span style="color: #32A7E8;">${`{[${
+                  messages[parseInt(number) - 1]
+                }]}`}</span>`
+              : messages[parseInt(number) - 1]
+            : `<span style="color: #32A7E8;">${`{[${number}]}`}</span>`;
           return message;
         })
         .replace(/\*/g, ''); // Remove any remaining asterisks
@@ -319,11 +329,11 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
 
             <div className="campaign-mobile-preview-carousel-container">
               {campaignData?.productList &&
-              campaignData?.productList?.length > 0 ? (
-                campaignData?.productList?.map((product) =>
-                  renderCarousItem(product)
-                )
-              ) : null}
+              campaignData?.productList?.length > 0
+                ? campaignData?.productList?.map((product) =>
+                    renderCarousItem(product)
+                  )
+                : null}
             </div>
           </div>
         )}

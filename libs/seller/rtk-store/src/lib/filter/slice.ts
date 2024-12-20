@@ -123,8 +123,12 @@ const initialState: FiltersState = {
     },
     teamMember: [],
     customer: [],
+    cfaList:[],
+    divisionList:[],
     issueThreadTransaction: [],
     filteredChannels: [],
+
+
   },
   recentSearches: {
     products: [],
