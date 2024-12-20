@@ -353,8 +353,10 @@ export const ConversationView: React.FC<ConversationProps> = ({
 
   const [assignTeamPop, setAssignTeamPop] = useState(false);
 
-  const isActiveActivities =
-    actionDrawer.subType === SelectedTabEnum.ACTIVITIES;
+  const isActiveActivities = useMemo(
+    () => actionDrawer.subType === SelectedTabEnum.ACTIVITIES,
+    [actionDrawer.subType]
+  );
 
   const cartButtonStyle = theme.headerCartButton;
   const cartCount = response?.data?.totalSKUCount ?? 0;
