@@ -735,7 +735,8 @@ const replaceLinkInTemplate = (
 
 const getValidTemplate = (
   template: MsgTemplate,
-  mediaLink?: string
+  mediaLink?: string,
+  templateName?: TemplateKeys
 ): MsgTemplate => {
   let result: MsgTemplate = template;
   if (messageTemplateSchema.safeParse(template).success) {
@@ -746,6 +747,11 @@ const getValidTemplate = (
     result = transformSchemaV3toV1.parse(template) as MsgTemplate;
   }
   if (mediaLink) result = replaceLinkInTemplate(result, mediaLink);
+  if (templateName) {
+    result = Object.fromEntries(
+      Object.entries(result).map(([k, v]) => [templateName ?? k, v])
+    );
+  }
   return result;
 };
 
@@ -916,7 +922,8 @@ export const useGetTemplateFromData = (
     const mediaLink = media?.[0]?.cUrl;
     const template = getValidTemplate(
       originalTemplate as MsgTemplate,
-      mediaLink
+      mediaLink,
+      templateName
     );
     if (messageTemplateSchema.safeParse(template).success) {
       const curr = templateName ?? Object.keys(template)?.[0];
