@@ -138,6 +138,7 @@ export const priceListApi = Api.injectEndpoints({
             'id',
             'name'
           )?.filter((x: any) => x.value);
+
           dispatch(
             addListInputItems({
               inputItems: cfaInputItems,
@@ -157,6 +158,18 @@ export const priceListApi = Api.injectEndpoints({
             })
           );
 
+          const segmentInputItems = mapDataToInputItems(
+            response?.data?.segment,
+            'channelId',
+            'channelName'
+          )?.filter((x: any) => x.value);
+          dispatch(
+            addListInputItems({
+              inputItems: segmentInputItems,
+              key: ListInputItemOptions.segment,
+            })
+          );
+
           const criteria = response.data.criteria.map((item) => ({
             id: item,
             name: item,
@@ -173,6 +186,7 @@ export const priceListApi = Api.injectEndpoints({
               key: ListInputItemOptions.criteria,
             })
           );
+
           const status = response.data.status.map((item) => ({
             id: item,
             name: item,
@@ -240,6 +254,12 @@ export const priceListApi = Api.injectEndpoints({
         method: 'GET',
       }),
     }),
+    segement: builder.query<any, any>({
+      query: (args) => ({
+        url: `hub/communication-v2/api/folder/channels/${args.workspaceId}?type=customer_segment`,
+        method: 'GET',
+      }),
+    }),
   }),
 });
 
@@ -253,4 +273,5 @@ export const {
   useLazyValidatePriceListQuery,
   useUpdatePriceListMutation,
   usePriceListSearchMutation,
+  useLazySegementQuery,
 } = priceListApi;
