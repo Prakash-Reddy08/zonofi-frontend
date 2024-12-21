@@ -110,7 +110,6 @@ const initialState: FiltersState = {
     [SiftScreenEnum.CAMPAIGN_LIST_SCREEN]: undefined,
     [SiftScreenEnum.SEND_CAMPAIGN_SCREEN]: undefined,
     [SiftScreenEnum.CUSTOMER_SCREEN]: undefined,
-
   },
   threadsFilters: {
     transactionStatus: {
@@ -121,14 +120,13 @@ const initialState: FiltersState = {
       payment: [],
       priceList: [],
     },
+    channelIds: [],
     teamMember: [],
     customer: [],
-    cfaList:[],
-    divisionList:[],
+    cfaList: [],
+    divisionList: [],
     issueThreadTransaction: [],
     filteredChannels: [],
-
-
   },
   recentSearches: {
     products: [],
