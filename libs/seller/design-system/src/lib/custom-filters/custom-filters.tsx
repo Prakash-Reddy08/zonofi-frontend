@@ -7,6 +7,7 @@ import {
   colors,
   Button,
   NewSwitchTabs,
+  globalStyles,
 } from '@zonofi/shared';
 
 import _ from 'lodash';
@@ -22,6 +23,7 @@ import {
   updateListInputItem,
   updateStringInputItems,
 } from '@zonofi/seller-rtk-store';
+import { CustomSwitchTabs } from '../custom-switch-tabs/custom-switch-tabs';
 
 export interface CustomFilterOption {
   id: string;
@@ -180,7 +182,6 @@ export const CustomFilters: React.FC<CustomFiltersProps> = ({
     const isOptionIncludes = selectedListInputItems
       ?.find((x) => x?.key === key)
       ?.value?.find((y) => y?.id === option?.id)?.selected;
-    
     const updateFilter = () => {
       const newSelectedListInputItems = selectedListInputItems?.map((x) => {
         if (x?.key === key) {
@@ -326,238 +327,242 @@ export const CustomFilters: React.FC<CustomFiltersProps> = ({
                 FILTERS
               </div>
             </div>
-            {tabs && (
-              <NewSwitchTabs
-                tabs={tabs?.tabItems}
-                selectedTab={tabs?.selectedTab}
-                setSelectedTab={tabs?.setSelectedTab}
-                tabButtonStyle={tabs?.tabButtonStyle}
-                tabButtonContainerStyles={{ paddingTop: 12 }}
-              />
-            )}
 
-            <div className="hr-line" />
-            {filterTypes?.includes(CustomFilterTypes.SEARCH_INPUT) &&
-              textInputItems?.map((item) => (
-                <div style={{ display: 'flex', flexDirection: 'column' }}>
-                  <div
-                    style={{
-                      ...theme.fontConfig.regular,
-                      fontSize: 14,
-                      color: '#242b35',
-                      marginLeft: 16,
-                      lineHeight: '16px',
-                      marginTop: 12,
-                    }}
-                  >
-                    {item?.label ?? ''}
-                  </div>
-                  <div
-                    style={{
-                      marginLeft: 15,
-                      marginRight: 15,
-                      marginTop: 7,
-                      display: 'flex',
-                    }}
-                  >
-                    <div
-                      style={{
-                        border: '1px solid #D9D9D9',
-                        width: '100%',
-                        borderRadius: 6,
-                        borderWidth: 1,
-                        padding: 5,
-                        display: 'flex',
-                        alignItems: 'center',
-                        height: 30,
-                      }}
-                    >
-                      <img
-                        src={SHARED_SVGS.searchIcon}
-                        style={{ width: 26, height: 26 }}
-                      />
-                      <input
-                        style={{
-                          width: '90%',
-                          border: 'none',
-                          color: theme.text.primary,
-                          ...theme.fontConfig.semiBold,
-                        }}
-                        value={searchInputs ? searchInputs[item?.key] : ''}
-                        onChange={(e) => {
-                          setSearchInputs({
-                            ...searchInputs,
-                            [item?.key]: e?.target?.value,
-                          });
-                        }}
-                        placeholder={item.placeholderText}
-                        // placeholderTextColor={'#BFC0C2'}
-                      />
-                    </div>
-                  </div>
-                </div>
-              ))}
-            {filterTypes?.includes(CustomFilterTypes.LIST_INPUT) &&
-              listInputItems?.map((listInputItem) => (
-                <>
-                  {listInputItem?.showDropdown && (
-                    <div
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        cursor:
-                          expandedListInputs &&
-                          expandedListInputs[listInputItem.key]
-                            ? 'pointer'
-                            : 'default',
-                      }}
-                      onClick={() => {
-                        if (
-                          expandedListInputs &&
-                          expandedListInputs[listInputItem.key]
-                        ) {
-                          setExpandedListInputs({
-                            ...expandedListInputs,
-                            [listInputItem.key]: false,
-                          });
-                        }
-                      }}
-                    >
+            <div style={{ ...globalStyles.displayFlex }}>
+              {tabs && (
+                <CustomSwitchTabs
+                  tabs={tabs?.tabItems}
+                  selectedTab={tabs?.selectedTab}
+                  setSelectedTab={tabs?.setSelectedTab}
+                  tabButtonStyle={tabs?.tabButtonStyle}
+                />
+              )}
+
+              <div
+                style={{ width: '100%', maxHeight: 252, overflow: 'scroll' }}
+              >
+                {filterTypes?.includes(CustomFilterTypes.SEARCH_INPUT) &&
+                  textInputItems?.map((item) => (
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
                       <div
                         style={{
                           ...theme.fontConfig.regular,
                           fontSize: 14,
                           color: '#242b35',
-                          lineHeight: '24px',
-                          marginTop: 12,
                           marginLeft: 16,
+                          lineHeight: '16px',
+                          marginTop: 12,
                         }}
                       >
-                        {listInputItem?.label}
+                        {item?.label ?? ''}
                       </div>
-
-                      {expandedListInputs &&
-                        expandedListInputs[listInputItem.key] && (
-                          <img
-                            src={SHARED_SVGS.ArrowUpNew}
-                            alt=""
-                            style={{
-                              height: 20,
-                              width: 20,
-                              marginRight: 20,
-                              marginTop: 10,
-                            }}
-                          />
-                        )}
-                    </div>
-                  )}
-                  {listInputItem?.showDropdown &&
-                    !(
-                      expandedListInputs &&
-                      expandedListInputs[listInputItem.key]
-                    ) && (
                       <div
                         style={{
-                          border: '1px solid #D9D9D9',
-                          borderRadius: 6,
-                          borderWidth: 1,
-                          justifyContent: 'space-between',
-                          alignItems: 'center',
-                          display: 'flex',
-                          height: 40,
                           marginLeft: 15,
                           marginRight: 15,
                           marginTop: 7,
-                          paddingLeft: 4,
-                          paddingRight: 4,
-                          cursor: 'pointer',
-                        }}
-                        onClick={() => {
-                          setExpandedListInputs({
-                            ...expandedListInputs,
-                            [listInputItem.key]: true,
-                          });
+                          display: 'flex',
                         }}
                       >
                         <div
                           style={{
-                            ...theme.fontConfig.regular,
-                            fontSize: 14,
-                            color: '#8C8C8C',
-                            marginLeft: 4,
-                            lineHeight: '16px',
+                            border: '1px solid #D9D9D9',
+                            width: '100%',
+                            borderRadius: 6,
+                            borderWidth: 1,
+                            padding: 5,
+                            display: 'flex',
+                            alignItems: 'center',
+                            height: 30,
                           }}
                         >
-                          {listInputItem?.label ?? 'Select'}
+                          <img
+                            src={SHARED_SVGS.searchIcon}
+                            style={{ width: 26, height: 26 }}
+                          />
+                          <input
+                            style={{
+                              width: '100%',
+                              border: 'none',
+                              color: theme.text.primary,
+                              ...theme.fontConfig.semiBold,
+                            }}
+                            value={searchInputs ? searchInputs[item?.key] : ''}
+                            onChange={(e) => {
+                              setSearchInputs({
+                                ...searchInputs,
+                                [item?.key]: e?.target?.value,
+                              });
+                            }}
+                            placeholder={item.placeholderText}
+                            // placeholderTextColor={'#BFC0C2'}
+                          />
                         </div>
-                        <img
-                          src={SHARED_SVGS.DownArrow}
-                          alt=""
-                          style={{ height: 20, width: 20, marginRight: 4 }}
-                        />
                       </div>
-                    )}
-                  {expandedListInputs && expandedListInputs[listInputItem.key] && (
+                    </div>
+                  ))}
+                {filterTypes?.includes(CustomFilterTypes.LIST_INPUT) &&
+                  listInputItems?.map((listInputItem) => (
                     <>
-                      <div
-                        ref={scrolldivRef}
-                        style={{
-                          display: 'flex',
-                          flexDirection: 'column',
-                          maxHeight: 160,
-                          overflow: 'scroll',
-                          paddingTop: 10,
-                        }}
-                      >
-                        {listInputItem?.options?.map((option) =>
-                          renderListItem(
-                            option,
-                            listInputItem.key,
-                            listInputItem.textWithImage ?? false
-                          )
-                        )}
-                      </div>
-                      {listInputItem?.secondaryOptions && (
-                        <>
-                          <div className="hr-line" />
+                      {listInputItem?.showDropdown && (
+                        <div
+                          style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'space-between',
+                            cursor:
+                              expandedListInputs &&
+                              expandedListInputs[listInputItem.key]
+                                ? 'pointer'
+                                : 'default',
+                          }}
+                          onClick={() => {
+                            if (
+                              expandedListInputs &&
+                              expandedListInputs[listInputItem.key]
+                            ) {
+                              setExpandedListInputs({
+                                ...expandedListInputs,
+                                [listInputItem.key]: false,
+                              });
+                            }
+                          }}
+                        >
                           <div
                             style={{
                               ...theme.fontConfig.regular,
                               fontSize: 14,
                               color: '#242b35',
+                              lineHeight: '24px',
+                              marginTop: 12,
                               marginLeft: 16,
-                              lineHeight: '16px',
-                              marginTop: 10,
-                              marginBottom: 2,
                             }}
                           >
-                            {listInputItem?.secondaryOptionsHeader ?? ''}
+                            {listInputItem?.label}
                           </div>
-                          <div
-                            ref={scrolldivRef}
-                            style={{
-                              display: 'flex',
-                              flexDirection: 'column',
-                              overflow: 'scroll',
-                              maxHeight: 160,
-                              paddingTop: 6,
-                            }}
-                          >
-                            {listInputItem?.secondaryOptions?.map((option) =>
-                              renderListItem(
-                                option,
-                                listInputItem?.key,
-                                listInputItem.textWithImage ?? false
-                              )
+
+                          {expandedListInputs &&
+                            expandedListInputs[listInputItem.key] && (
+                              <img
+                                src={SHARED_SVGS.ArrowUpNew}
+                                alt=""
+                                style={{
+                                  height: 20,
+                                  width: 20,
+                                  marginRight: 20,
+                                  marginTop: 10,
+                                }}
+                              />
                             )}
-                          </div>
-                        </>
+                        </div>
                       )}
+                      {listInputItem?.showDropdown &&
+                        !(
+                          expandedListInputs &&
+                          expandedListInputs[listInputItem.key]
+                        ) && (
+                          <div
+                            style={{
+                              border: '1px solid #D9D9D9',
+                              borderRadius: 6,
+                              borderWidth: 1,
+                              justifyContent: 'space-between',
+                              alignItems: 'center',
+                              display: 'flex',
+                              height: 40,
+                              marginLeft: 15,
+                              marginRight: 15,
+                              marginTop: 7,
+                              marginBottom: 20,
+                              paddingLeft: 4,
+                              paddingRight: 4,
+                              cursor: 'pointer',
+                            }}
+                            onClick={() => {
+                              setExpandedListInputs({
+                                ...expandedListInputs,
+                                [listInputItem.key]: true,
+                              });
+                            }}
+                          >
+                            <div
+                              style={{
+                                ...theme.fontConfig.regular,
+                                fontSize: 14,
+                                color: '#8C8C8C',
+                                marginLeft: 4,
+                                lineHeight: '16px',
+                              }}
+                            >
+                              {listInputItem?.label ?? 'Select'}
+                            </div>
+                            <img
+                              src={SHARED_SVGS.DownArrow}
+                              alt=""
+                              style={{ height: 20, width: 20, marginRight: 4 }}
+                            />
+                          </div>
+                        )}
+                      {expandedListInputs &&
+                        expandedListInputs[listInputItem.key] && (
+                          <>
+                            <div
+                              ref={scrolldivRef}
+                              style={{
+                                display: 'flex',
+                                flexDirection: 'column',
+                                paddingTop: 10,
+                              }}
+                            >
+                              {listInputItem?.options?.map((option) =>
+                                renderListItem(
+                                  option,
+                                  listInputItem.key,
+                                  listInputItem.textWithImage ?? false
+                                )
+                              )}
+                            </div>
+                            {listInputItem?.secondaryOptions && (
+                              <>
+                                <div className="hr-line" />
+                                <div
+                                  style={{
+                                    ...theme.fontConfig.regular,
+                                    fontSize: 14,
+                                    color: '#242b35',
+                                    marginLeft: 16,
+                                    lineHeight: '16px',
+                                    marginTop: 10,
+                                    marginBottom: 2,
+                                  }}
+                                >
+                                  {listInputItem?.secondaryOptionsHeader ?? ''}
+                                </div>
+                                <div
+                                  ref={scrolldivRef}
+                                  style={{
+                                    display: 'flex',
+                                    flexDirection: 'column',
+                                    paddingTop: 6,
+                                  }}
+                                >
+                                  {listInputItem?.secondaryOptions?.map(
+                                    (option) =>
+                                      renderListItem(
+                                        option,
+                                        listInputItem?.key,
+                                        listInputItem.textWithImage ?? false
+                                      )
+                                  )}
+                                </div>
+                              </>
+                            )}
+                          </>
+                        )}
                     </>
-                  )}
-                </>
-              ))}
+                  ))}
+              </div>
+            </div>
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column' }}>

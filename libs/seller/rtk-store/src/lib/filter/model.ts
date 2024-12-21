@@ -75,6 +75,7 @@ export enum ListInputItemOptions {
   dueDate = 'Due Date',
   dispatchDate = 'Dispatch Date',
   messageStatus = ' Status',
+  customerSegments = 'Customer Segments'
 }
 
 export enum StringInputItemOptions {
