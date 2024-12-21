@@ -409,10 +409,11 @@ export const Settings: React.FC = () => {
                   id="syncFrequency"
                   value={config?.frequency}
                   onChange={(e) => onChangeVal('frequency', e.target.value)}
+                  disabled={config?.syncType === 'Manual Sync'}
                 >
-                  <option value="15">15</option>
-                  <option value="30">30</option>
-                  <option value="45">60</option>
+                  <option value="15">Every 15 Minutes</option>
+                  <option value="30">Every 30 Minutes</option>
+                  <option value="60">Every 60 Minutes</option>
                 </select>
               </div>
 
