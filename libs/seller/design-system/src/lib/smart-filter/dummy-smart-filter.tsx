@@ -51,7 +51,7 @@ import {
   ThemeContext,
   colors,
 } from '@zonofi/shared';
-import { SmartFilterAccordion } from '../smart-filter-accordian/smart-filter-accordian';
+
 import { Button } from '../button/button';
 import { SmartFilterSearchBar } from '../smart-filter-search-bar/smart-filter-search-bar';
 import { SmartFilterCheckListItem } from '../smart-filter-check-list-item/smart-filter-check-list-item';
@@ -61,6 +61,7 @@ import { useNavigate } from 'react-router-dom';
 import './dummy-smart-filter.scss';
 import { Box, Divider, Tabs } from '@mui/material';
 import { useDummySmartFilter } from './use-dummy-smart-filter';
+import { DummySmartAccordian } from '../smart-filter-accordian/dummy-smart-filter-accordian';
 
 interface SmartFilterProps {
   listInputItemOptions?: ListInputItemOptions[];
@@ -111,8 +112,6 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
   if (SiftScreenType) {
     filtersToRenderFromSift = useAppSelector(getSiftByScreen(SiftScreenType));
   }
-
-  console.log(filtersToRenderFromSift,"return the filterToRender")
 
   const { tabs, selectedFilterTab, handleTabChange } = useDummySmartFilter({
     stringInputItemOptions,
@@ -799,7 +798,7 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
     if (SiftScreenType && filtersToRenderFromSift) {
       return Object?.keys(filtersToRenderFromSift)?.map((key) => {
         const filterArr = filtersToRenderFromSift?.[key];
-        console.log(filterArr,'return the filterArr')
+        console.log(filterArr, 'return the filterArr');
 
         return {
           title: key,
@@ -1173,7 +1172,7 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
               </div>
             ) : (
               <div className="filter-list">
-                <SmartFilterAccordion list={accordionList()} />
+                <DummySmartAccordian list={accordionList()} />
               </div>
             )}
           </div>
