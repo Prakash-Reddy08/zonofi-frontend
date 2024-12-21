@@ -15,19 +15,28 @@ export type IChannelDetails = {
 };
 interface TabNavigationProps {
   onCloseActionDrawer: () => void;
-  parentSectionId: string;
+  folderId: string;
+  selectedFolderOption: IFolderOption;
+  disableFolderOption: boolean;
+  tab: number;
+  setTab: React.Dispatch<React.SetStateAction<number>>;
+  setChannelDetails: React.Dispatch<React.SetStateAction<IChannelDetails>>;
+  channelDetails: IChannelDetails;
 }
 export const TabNavigation: React.FC<TabNavigationProps> = ({
   onCloseActionDrawer,
-  parentSectionId,
+  folderId,
+  disableFolderOption,
+  selectedFolderOption,
+  channelDetails,
+  setChannelDetails,
+  setTab,
+  tab,
 }) => {
   const {
-    channelDetails,
-    setChannelDetails,
     footerLabel,
     showIcon,
     handleFooterBtnClick,
-    tab,
     selectedCustomerIds,
     setSelectedCustomerIds,
     selectedMemberIds,
@@ -37,7 +46,14 @@ export const TabNavigation: React.FC<TabNavigationProps> = ({
     addMembersResponse,
     createChannelResponse,
     clearSelectedMembers,
-  } = useTabNavigation({ onCloseActionDrawer });
+  } = useTabNavigation({
+    channelDetails,
+    setChannelDetails,
+    setTab,
+    tab,
+    onCloseActionDrawer,
+    folderId,
+  });
 
   return (
     <>
@@ -45,9 +61,11 @@ export const TabNavigation: React.FC<TabNavigationProps> = ({
         <div className="tab-navigation-tabs">
           {tab === 0 ? (
             <About
-              parentSectionId={parentSectionId}
+              folderId={selectedFolderOption.value.trim() || folderId}
               channelDetails={channelDetails}
               setChannelDetails={setChannelDetails}
+              disableFolderOption={disableFolderOption}
+              selectedFolderOption={selectedFolderOption}
             />
           ) : tab === 1 && channelDetails.id ? (
             <Members

@@ -15,26 +15,24 @@ import { IChannelDetails } from '../views/tab-navigation';
 
 export const useTabNavigation = ({
   onCloseActionDrawer,
+  tab,
+  setTab,
+  setChannelDetails,
+  channelDetails,
+  folderId,
 }: {
   onCloseActionDrawer: () => void;
+  tab: number;
+  setTab: React.Dispatch<React.SetStateAction<number>>;
+  setChannelDetails: React.Dispatch<React.SetStateAction<IChannelDetails>>;
+  channelDetails: IChannelDetails;
+  folderId: string;
 }) => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const { inviteId, id: userId } = useAppSelector(getUserData);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const [refreshChannelData, setRefreshChannelData] = useState(false);
   const sellerWorkspaceId = selectedPrincipal.workspaceId;
-  const [tab, setTab] = React.useState(0);
-  const [channelDetails, setChannelDetails] = React.useState<IChannelDetails>({
-    id: '',
-    name: '',
-    folder: {
-      label: '',
-      value: '',
-      level: 0,
-    },
-    description: '',
-    emojiId: '',
-  });
   const [selectedCustomerIds, setSelectedCustomerIds] = React.useState<
     string[]
   >([]);
@@ -60,7 +58,7 @@ export const useTabNavigation = ({
         inviteId: inviteId || '',
         channelName: channelDetails.name,
         emojiId: channelDetails.emojiId,
-        folderId: channelDetails.folder.value,
+        folderId: channelDetails.folder.value || folderId,
         sellerWorkspaceId:
           sellerWorkspaceId === '' ? workspaceId : sellerWorkspaceId,
       });

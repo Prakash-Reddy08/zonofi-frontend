@@ -33,6 +33,7 @@ interface FormProps {
   }) => void;
   onCreateFolder: (value: string, folderId: string) => Promise<void>;
   isCreatingFolder: boolean;
+  disableFolderOption: boolean;
 }
 export const Form: React.FC<FormProps> = ({
   name,
@@ -44,6 +45,7 @@ export const Form: React.FC<FormProps> = ({
   handleFormDataChange,
   isCreatingFolder,
   handleClearFolderSelection,
+  disableFolderOption,
 }) => {
   return (
     <div className="form-main">
@@ -52,6 +54,7 @@ export const Form: React.FC<FormProps> = ({
           name="name"
           title="Channel Name"
           value={name}
+          required={true}
           inputFieldProps={{
             onChange: (e) => {
               handleFormDataChange({
@@ -72,6 +75,7 @@ export const Form: React.FC<FormProps> = ({
           className="custom-folder-dropdown"
           label="Assign To Folder"
           isCreatingFolder={isCreatingFolder}
+          disableFolderOption={disableFolderOption}
         />
       </div>
       <div className="form-textarea">

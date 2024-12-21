@@ -54,7 +54,10 @@
       }
     }
   }
-
+  .disable-dropdown-input {
+    background-color: #f0f0f0;
+    border: 1px solid #d9d9d9;
+  }
   .dropdown-menu {
     position: absolute;
     top: 100%;

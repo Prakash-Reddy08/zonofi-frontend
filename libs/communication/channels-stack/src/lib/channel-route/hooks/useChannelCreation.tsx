@@ -17,11 +17,11 @@ import {
 
 interface UseChannelCreationParams {
   setChannelDetails: React.Dispatch<React.SetStateAction<IChannelDetails>>;
-  parentSectionId: string;
+  folderId: string;
 }
 export const useChannelCreation = ({
   setChannelDetails,
-  parentSectionId,
+  folderId,
 }: UseChannelCreationParams) => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const inviteId = useAppSelector(getUserData).inviteId;
@@ -127,12 +127,28 @@ export const useChannelCreation = ({
       });
     }
   }, [inviteId, workspaceId]);
-
+  const findFolder = useCallback(
+    (folderId: string, folders: Folder[]): Folder | undefined => {
+      for (const folder of folders) {
+        if (folder.id === folderId) {
+          return folder;
+        }
+        if (folder.subFolders) {
+          const found: Folder | undefined = findFolder(
+            folderId,
+            folder.subFolders
+          );
+          if (found) {
+            return found;
+          }
+        }
+      }
+    },
+    []
+  );
   useEffect(() => {
     if (getChannelsAPIResponse.isSuccess && getChannelsAPIResponse.data) {
-      const section = getChannelsAPIResponse.data.folders.find(
-        (folder) => folder.id === parentSectionId
-      );
+      const section = findFolder(folderId, getChannelsAPIResponse.data.folders);
       setFolderOptions(prepareFolderOptions(section?.subFolders || []));
     }
   }, [getChannelsAPIResponse, prepareFolderOptions]);
