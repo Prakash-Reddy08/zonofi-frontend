@@ -3,6 +3,10 @@ import { CustomHeader } from '@zonofi/seller-design-system';
 import { AllInclusiveTable, TableSkeleton } from '@zonofi/shared';
 import './members.scss';
 import { useAssignMembers } from '../../hooks/useAssignMembers';
+import {
+  ListInputItemOptions,
+  StringInputItemOptions,
+} from '@zonofi/seller-rtk-store';
 
 interface MembersProps {
   channelId: string;
@@ -24,7 +28,14 @@ export const Members: React.FC<MembersProps> = ({
 }) => {
   const [selectedTab, setSelectedTab] = React.useState(0);
   const tabs = ['Customers', 'Your Team Members'];
-  const { columns, columnsData, pagination, isLoading } = useAssignMembers({
+  const {
+    columns,
+    columnsData,
+    pagination,
+    isLoading,
+    searchData,
+    isSearchDataLoading,
+  } = useAssignMembers({
     channelId,
     selectedTab,
     selectedCustomerIds,
@@ -46,10 +57,27 @@ export const Members: React.FC<MembersProps> = ({
               left={['tabs']}
               right={['search', 'filter', 'pagination']}
               pagination={selectedTab === 0 ? pagination : undefined}
-              filter={{}}
+              filter={
+                selectedTab === 0
+                  ? {
+                      listInputItemOptions: [
+                        ListInputItemOptions.divisions,
+                        ListInputItemOptions.groups,
+                        ListInputItemOptions.customerStatus,
+                        ListInputItemOptions.onboardingStatus,
+                      ],
+                      stringInputItemOptions: [
+                        StringInputItemOptions.customerCode,
+                        StringInputItemOptions.mobileNumber,
+                      ],
+                    }
+                  : undefined
+              }
               search={{
                 placeholderText: 'Search by Name',
                 searchActiveScreen: 'sendCampaignScreen',
+                searchData,
+                isLoading: isSearchDataLoading,
               }}
               tabs={{
                 setSelectedTab: setSelectedTab,
@@ -65,7 +93,6 @@ export const Members: React.FC<MembersProps> = ({
               }}
             />
           </div>
-
           <AllInclusiveTable
             columns={columns}
             data={columnsData}
