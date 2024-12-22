@@ -17,6 +17,7 @@ export interface UserAuthState {
   preference: {
     ipAddress: string | undefined;
     port: string | undefined;
+    startDate: string | undefined;
     folderPath: string | undefined;
     syncType: string | undefined;
     frequency: number | undefined;
@@ -52,6 +53,7 @@ export const initialUserAuthState: UserAuthState = {
   preference: {
     ipAddress: undefined,
     port: undefined,
+    startDate: undefined,
     folderPath: undefined,
     syncType: 'Manual Sync',
     frequency: 1,
@@ -89,7 +91,7 @@ export const userSlice = createSlice({
       state.token = initialUserAuthState.token;
       state.userData = initialUserAuthState.userData;
     },
-    onSendOTPSuccess(state, action: PayloadAction<SendOTPResponse>) {
+      onSendOTPSuccess(state, action: PayloadAction<SendOTPResponse>) {
       if (action?.payload?.mobile || action?.payload?.email) {
         state.otp = action?.payload?.mobile?.otp?.toString();
         if (action.payload.temptoken) {

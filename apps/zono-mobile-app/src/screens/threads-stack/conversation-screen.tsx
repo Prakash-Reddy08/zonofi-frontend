@@ -199,6 +199,28 @@ export const ConversationScreen: React.FC<
             screen: ZONOAPPROUTES.CAMPAIGN_DETAILS_SCREEN,
             params: { id: entityId },
           });
+          break;
+        case ChatActionType.CREATE_ORDER:
+          //@ts-ignore
+          navigation.navigate(ZONOAPPROUTES.CAMPAIGN_STACK, {
+            screen: ZONOAPPROUTES.CAMPAIGN_ORDER_SCREEN,
+            params: { id: entityId },
+          });
+          dispatch(
+            updateSelectedPrincipal({
+              customerName: channel?.customerName || '',
+              id: channel?.id || '',
+              inviteId: channel?.customerId,
+              principalWorkspaceId:
+                channel?.sellerWorkspaceId ||
+                channel?.workspaceId ||
+                workspaceId,
+              spaceName:
+                channel?.customerInfo?.spaceName || channel?.customerName,
+              workspaceId: channel?.workspaceId || '',
+            })
+          );
+          break;
         default:
           break;
       }

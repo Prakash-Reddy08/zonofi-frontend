@@ -1,6 +1,6 @@
 {
   "name": "zonofi",
-  "version": "0.0.80",
+  "version": "0.0.81",
   "license": "MIT",
   "scripts": {
     "start": "nx serve",
@@ -333,6 +333,7 @@
     "victory-native": "^36.6.8",
     "webpack-obfuscator": "^3.5.1",
     "xlsx": "^0.18.5",
+    "xml2js": "^0.6.2",
     "yarn": "^1.22.19",
     "zod": "^3.23.8"
   },
@@ -399,6 +400,7 @@
     "@types/react-window": "^1.8.5",
     "@types/react-window-infinite-loader": "^1.0.6",
     "@types/uuid": "^8.3.4",
+    "@types/xml2js": "^0.4.14",
     "@typescript-eslint/eslint-plugin": "6.21.0",
     "@typescript-eslint/parser": "6.21.0",
     "babel-jest": "29.4.3",
