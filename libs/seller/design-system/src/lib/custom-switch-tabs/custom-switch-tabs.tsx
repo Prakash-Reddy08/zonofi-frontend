@@ -6,23 +6,22 @@ import './custom-switch-tabs.scss';
 import { GetString } from '@zonofi/zo-components';
 
 interface Tabs {
+  tabIds: string[];
   tabName: string;
   tabIcon?: any;
 }
 export interface CustomSwitchTabsProps {
-  setSelectedTab: (id: number) => void;
-  selectedTab: number;
+  setSelectedTabIds: (id: string[]) => void;
+  selectedTabIds: string[];
   tabs: Tabs[];
   tabButtonContainerStyles?: any;
-  tabButtonStyle?: any;
 }
 
 export const CustomSwitchTabs: React.FC<CustomSwitchTabsProps> = ({
-  setSelectedTab,
-  selectedTab,
+  setSelectedTabIds,
+  selectedTabIds,
   tabs,
   tabButtonContainerStyles,
-  tabButtonStyle,
 }) => {
   return (
     <div
@@ -31,31 +30,36 @@ export const CustomSwitchTabs: React.FC<CustomSwitchTabsProps> = ({
         ...tabButtonContainerStyles,
       }}
     >
-      {tabs.map((tab, index) => (
+      {tabs.map((tab) => (
         <div
-          key={index}
+          key={tab?.tabName}
           className={`custom-switch-tab-button ${
-            selectedTab === index ? 'custom-switch-active-tab-button' : ''
+            tab?.tabIds?.some((x) => selectedTabIds?.includes(x))
+              ? 'custom-switch-active-tab-button'
+              : ''
           }`}
-          style={{
-            ...tabButtonStyle,
-          }}
           onClick={() => {
-            setSelectedTab(index);
+            setSelectedTabIds(tab?.tabIds);
           }}
         >
           {tab?.tabIcon && !_.isEmpty(tab?.tabIcon) && (
             <CustomSvg
               svg={tab?.tabIcon}
               colors={{
-                fill: selectedTab === index ? '#2C9AD9' : '#1F1F1F',
+                fill: tab?.tabIds?.some((x) => selectedTabIds?.includes(x))
+                  ? '#2C9AD9'
+                  : '#1F1F1F',
               }}
               width={24}
             />
           )}
           <GetString
             text={tab?.tabName}
-            fontColor={selectedTab === index ? '#2C9AD9' : '#1F1F1F'}
+            fontColor={
+              tab?.tabIds?.some((x) => selectedTabIds?.includes(x))
+                ? '#2C9AD9'
+                : '#1F1F1F'
+            }
             fontStyle="semibold"
             fontSize="14px"
           />

@@ -136,6 +136,9 @@ export const useCustomersList = (props: CustomersListProps) => {
         id: x?.channelId ?? '',
         text: x?.channelName ?? '',
       })) ?? [];
+    const uniquecustomerSegments = Array.from(
+      new Map(customerSegments.map((obj) => [obj.id, obj])).values()
+    );
 
     return [
       {
@@ -171,8 +174,8 @@ export const useCustomersList = (props: CustomersListProps) => {
               showDropdown: false,
               expanded: true,
               multiSelection: true,
-              textWithImage: true,
-              options: customerSegments,
+              textWithImage: false,
+              options: uniquecustomerSegments,
             },
           ]
         : []),

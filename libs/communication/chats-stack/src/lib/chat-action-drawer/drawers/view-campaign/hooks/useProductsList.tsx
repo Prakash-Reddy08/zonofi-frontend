@@ -142,8 +142,8 @@ export const useProductsList = (props: ProductsListProps) => {
   const listInputItems = [
     {
       key: ListInputItemOptions.divisions,
-      showDropdown: true,
-      expanded: false,
+      showDropdown: false,
+      expanded: true,
       multiSelection: true,
       textWithImage: false,
       options: divisions,
@@ -151,8 +151,8 @@ export const useProductsList = (props: ProductsListProps) => {
     },
     {
       key: ListInputItemOptions.categories,
-      showDropdown: true,
-      expanded: false,
+      showDropdown: false,
+      expanded: true,
       multiSelection: true,
       textWithImage: false,
       options: categories,
