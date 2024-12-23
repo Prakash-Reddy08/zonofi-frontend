@@ -2,6 +2,7 @@ import {
   InputItem,
   ListInputItem,
   TreeInput,
+  TreeInputItem,
   dispatch,
   getFilters,
   isInitialSort,
@@ -30,13 +31,6 @@ export const ApplyFilterButton: React.FC<ApplyFilterButtonProps> = ({
 }) => {
   const filterState = useAppSelector(getFilters);
   const sortField = filterState.sortField;
-  const treeInputItem = filterState.treeInputItem;
-  const { totalSelectedCount: routesSelectedCount } = checkIfAnyItemSelected(
-    treeInputItem?.Routes as TreeInput[]
-  );
-  const { totalSelectedCount: segmentsSelectedCount } = checkIfAnyItemSelected(
-    treeInputItem?.Segments as TreeInput[]
-  );
 
   const selectedListItemCount = React.useMemo(() => {
     const val =
@@ -72,6 +66,21 @@ export const ApplyFilterButton: React.FC<ApplyFilterButtonProps> = ({
     return val;
   }, [filterState.searchListInputItem]);
 
+  const selectedTreeItemCount = React.useMemo(() => {
+    const val =
+      Object.values(
+        (filterState.treeInputItem as TreeInputItem) || {}
+      )?.reduce?.((acc, treeInputs: TreeInput[]) => {
+        if (treeInputs) {
+          const selectedCount =
+            checkIfAnyItemSelected(treeInputs).totalSelectedCount || 0;
+          acc += selectedCount;
+        }
+        return acc;
+      }, 0) || 0;
+    return val;
+  }, [filterState.treeInputItem]);
+
   const stringFilterCount = React.useMemo(
     () =>
       Object.values(filterState.stringInputItem || {}).filter(
@@ -89,7 +98,10 @@ export const ApplyFilterButton: React.FC<ApplyFilterButtonProps> = ({
   );
 
   const sortCount = React.useMemo(
-    () => (hideSort || isInitialSort(initialSortField, sortField) ? 0 : 1),
+    () =>
+      hideSort || isInitialSort(initialSortField as SortField, sortField)
+        ? 0
+        : 1,
     [sortField]
   );
 
@@ -99,8 +111,7 @@ export const ApplyFilterButton: React.FC<ApplyFilterButtonProps> = ({
         selectedSearchListItemCount +
         stringFilterCount +
         booleanFilterCount +
-        routesSelectedCount +
-        segmentsSelectedCount >
+        selectedTreeItemCount >
         0 || !_.isEmpty(sortField?.field)
     );
   }, [
@@ -109,8 +120,7 @@ export const ApplyFilterButton: React.FC<ApplyFilterButtonProps> = ({
     stringFilterCount,
     booleanFilterCount,
     sortField?.field,
-    routesSelectedCount,
-    segmentsSelectedCount,
+    selectedTreeItemCount,
   ]);
 
   const filterCount = React.useMemo(() => {
@@ -120,8 +130,7 @@ export const ApplyFilterButton: React.FC<ApplyFilterButtonProps> = ({
       stringFilterCount +
       booleanFilterCount +
       sortCount +
-      routesSelectedCount +
-      segmentsSelectedCount
+      selectedTreeItemCount
     );
   }, [
     selectedListItemCount,
@@ -129,8 +138,7 @@ export const ApplyFilterButton: React.FC<ApplyFilterButtonProps> = ({
     stringFilterCount,
     booleanFilterCount,
     sortCount,
-    routesSelectedCount,
-    segmentsSelectedCount,
+    selectedTreeItemCount,
   ]);
 
   const buttonText = React.useMemo(() => {
