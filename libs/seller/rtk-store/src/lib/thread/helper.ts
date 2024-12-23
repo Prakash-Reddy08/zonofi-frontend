@@ -135,11 +135,11 @@ export function handleConvertToTreeInput(input: CustomerThreadTreeTypeFilter) {
     return {
       id: folder.id,
       value: folder.name,
-      selected: false,
       TreeData: [
         ...validChannels.map((channel: Channel) => ({
           id: channel.id,
           value: channel.channelName,
+          selected: false,
         })),
         ...validSubFolders,
       ],

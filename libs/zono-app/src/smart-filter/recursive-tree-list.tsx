@@ -1,13 +1,13 @@
 import React, { useState } from 'react';
 import { View, TouchableOpacity } from 'react-native';
 import {
+  dispatch,
   TreeInput,
   getFilters,
   TreeInputItem,
   useAppSelector,
-  TreeInputItemOptions,
-  dispatch,
   updateTreeInputItem,
+  TreeInputItemOptions,
 } from '@zonofi/seller-rtk-store';
 import { SVGS } from '../assets';
 import { Text } from '../common';

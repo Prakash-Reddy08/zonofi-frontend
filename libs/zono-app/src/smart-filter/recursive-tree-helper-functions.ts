@@ -7,8 +7,9 @@ export const updateTreeData = (
 ): TreeInput[] => {
   return items?.map((item) => {
     if (item?.id === targetId) {
-      const checkSelected = item?.selected || false;
-      if (item?.TreeData?.length === 0) {
+      // Only toggle 'selected' if the key exists on the item
+      if ('selected' in item) {
+        const checkSelected = item?.selected;
         return {
           ...item,
           selected: !checkSelected,
@@ -21,6 +22,7 @@ export const updateTreeData = (
         TreeData: updateTreeData(item?.TreeData, targetId),
       };
     }
+
     return item;
   });
 };
