@@ -84,7 +84,7 @@ export const Synchistory: React.FC = () => {
 
             erpFileUploadAPI({
               params: {
-                syncType: 'Manual',
+                syncType: 'Automatic',
                 erpSystemCode: selectedErpType,
                 companyCode,
               },
