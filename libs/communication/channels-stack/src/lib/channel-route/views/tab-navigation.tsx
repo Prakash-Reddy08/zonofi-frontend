@@ -53,6 +53,7 @@ export const TabNavigation: React.FC<TabNavigationProps> = ({
     tab,
     onCloseActionDrawer,
     folderId,
+    tabs: [{ tabName: 'About' }, { tabName: 'Members' }],
   });
 
   return (
@@ -85,7 +86,7 @@ export const TabNavigation: React.FC<TabNavigationProps> = ({
         selectedMemberIds.length > 0) && (
         <div className={`tab-navigation-footer ${tab === 0 && 'text-end'}`}>
           <Footer
-            label={footerLabel}
+            label={footerLabel || ''}
             onClick={handleFooterBtnClick}
             showIcon={showIcon}
             showText={tab === 1}
