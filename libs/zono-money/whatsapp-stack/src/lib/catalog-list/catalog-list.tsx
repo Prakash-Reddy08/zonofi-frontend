@@ -1,0 +1,206 @@
+import React, { MutableRefObject, useEffect, useState } from 'react';
+import './catalog-list.scss';
+import { getFormattedAmount } from '@zonofi/common';
+import { LoadingSpinner, SVGS } from '@zonofi/zono-money-design-system';
+import {
+  CatalogListData,
+  LineInOrder,
+  SchemeTypes,
+} from '@zonofi/zono-money-store';
+import { CategoryTag } from './category-tag';
+import { useCatalogList } from './useCatalogList';
+
+interface CatalogListProps {
+  products: CatalogListData[];
+  onScroll: () => any;
+  lastItemRef: MutableRefObject<HTMLDivElement>;
+  listProductsAPIResponse: any;
+  pageNo: number;
+  onDecrement: (item: LineInOrder) => any;
+  onIncrement: (item: LineInOrder) => any;
+  onAddToCart: (item: CatalogListData) => any;
+  onDelete: (item: LineInOrder) => any;
+  onChangeQuantity: (item: LineInOrder, newQty: number) => any;
+  showImage: boolean;
+  showPrice: boolean;
+}
+
+export const CatalogList: React.FC<CatalogListProps> = ({
+  products,
+  onScroll,
+  lastItemRef,
+  listProductsAPIResponse,
+  pageNo,
+  onAddToCart,
+  onIncrement,
+  onDecrement,
+  onDelete,
+  onChangeQuantity,
+  showImage,
+  showPrice,
+}) => {
+  const { quantityMap, setQuantityMap } = useCatalogList(products);
+
+  return (
+    <div className="catalog-list" onTouchMove={onScroll}>
+      {products?.map((item, index) => {
+        const disc = Number(item?.promotions?.[0]?.discount);
+        const discType = item?.promotions?.[0]?.promotionType;
+
+        let showStrikeThroughPrice = false;
+
+        showStrikeThroughPrice =
+          !isNaN(disc) &&
+          discType !== 'buy_x_get_y_free' &&
+          item?.isAddedToCart &&
+          item?.addedQty >= item?.minOrderQty;
+
+        return (
+          <div className="catalog-list-item-container" key={index}>
+            <div className="catalog-list-item">
+              <div className="catalog-list-item-info-container">
+                {showImage && (
+                  <img
+                    src={
+                      item?.productImage
+                        ? item?.productImage
+                        : SVGS.DefaultProduct
+                    }
+                    className="catalog-list-item-img"
+                  />
+                )}
+                <div className="catalog-list-item-info">
+                  <span className=" font-primary-semibold">{item?.name}</span>
+                  {item?.categories && item?.categories?.length !== 0 && (
+                    <div className="catalog-list-item-info-tags">
+                      {item?.categories
+                        ?.slice(0, 2)
+                        ?.map((category, jindex) => {
+                          return (
+                            <CategoryTag category={category} key={jindex} />
+                          );
+                        })}
+                      {item?.categories?.slice(2)?.length !== 0 && (
+                        <CategoryTag
+                          category={{
+                            categoryCode: '',
+                            categoryId: 0,
+                            categoryName:
+                              '+' + item?.categories?.slice(2)?.length,
+                          }}
+                        />
+                      )}
+                    </div>
+                  )}
+                  {showPrice && (
+                    <span className=" font-primary-semibold">
+                      {showStrikeThroughPrice ? (
+                        <div className="catalog-list-item-info-price-container">
+                          <span className="catalog-list-item-info-price-container-striked">
+                            {getFormattedAmount((item?.pts ?? 0) / 100) ?? 0}
+                          </span>
+                          {getFormattedAmount(item?.discountedPrice ?? 0) ?? 0}
+                        </div>
+                      ) : (
+                        getFormattedAmount((item?.pts ?? 0) / 100) ?? 0
+                      )}
+                    </span>
+                  )}
+                  {item?.promotions && item?.promotions?.length !== 0 && (
+                    <div className="catalog-list-item-promotion">
+                      <img src={SVGS.DiscountIcon} />
+                      <span className="catalog-list-item-promotion-text font-primary-semibold">
+                        {item?.promotions?.[0]?.promotionType ===
+                        SchemeTypes.BUYXGETY
+                          ? `Buy ${item?.promotions?.[0]?.minQtyASC} Qty, get ${item?.promotions?.[0]?.freeQtyASC} free`
+                          : `Buy ${item?.promotions?.[0]?.minQtyASC} Qty, get ${item?.promotions?.[0]?.discount} % off`}
+                      </span>
+                    </div>
+                  )}
+                </div>
+              </div>
+              {item?.isAddedToCart ? (
+                <div className="catalog-list-item-qty-selector-container">
+                  <img
+                    src={SVGS.DeleteRed}
+                    onClick={() => onDelete(item?.lineInOrder)}
+                  />
+                  <div className="catalog-list-item-qty-selector font-primary-semibold">
+                    <img
+                      src={SVGS.MinusPrimaryCyan}
+                      onClick={() => onDecrement(item?.lineInOrder)}
+                    />
+                    {item?.isLoading ? (
+                      <div className="catalog-list-item-qty-selector-loader">
+                        <LoadingSpinner size={15} />
+                      </div>
+                    ) : (
+                      <input
+                        className="catalog-list-item-qty-selector-input"
+                        type="text"
+                        inputMode="numeric"
+                        pattern="[0-9]*[.,]?[0-9]+"
+                        key={item?.productVariantId}
+                        onKeyDown={(e) => {
+                          e.key === 'Enter' &&
+                            onChangeQuantity(
+                              item?.lineInOrder,
+                              quantityMap[item?.productVariantId]
+                            );
+                        }}
+                        onBlur={() => {
+                          onChangeQuantity(
+                            item?.lineInOrder,
+                            quantityMap[item?.productVariantId]
+                          );
+                        }}
+                        onChange={(e) => {
+                          if (!isNaN(Number(e.target.value))) {
+                            let initialQuantiyMap = quantityMap;
+                            if (item?.productVariantId) {
+                              initialQuantiyMap[item?.productVariantId] =
+                                Number(e.target.value);
+                            }
+                            setQuantityMap({ ...initialQuantiyMap });
+                          }
+                        }}
+                        value={quantityMap[item?.productVariantId]}
+                      />
+                    )}
+                    <img
+                      src={SVGS.PlusPrimaryCyan}
+                      onClick={() => onIncrement(item?.lineInOrder)}
+                    />
+                  </div>
+                </div>
+              ) : (
+                <div
+                  className="catalog-list-item-add-to-cart font-primary-semibold"
+                  onClick={item?.isLoading ? () => {} : () => onAddToCart(item)}
+                >
+                  {item?.isLoading ? (
+                    <LoadingSpinner size={15} />
+                  ) : (
+                    <span>Add</span>
+                  )}
+                </div>
+              )}
+            </div>
+            {item?.moqError && (
+              <span className="catalog-list-item-container-moq-error font-primary">
+                Qty cannot be less than MOQ
+              </span>
+            )}
+          </div>
+        );
+      })}
+      <div ref={lastItemRef} />
+      {listProductsAPIResponse?.isLoading && pageNo !== 1 && (
+        <div className="catalog-list-loading font-primary">
+          <LoadingSpinner size={'small'} />
+          Loading...
+        </div>
+      )}
+    </div>
+  );
+};
