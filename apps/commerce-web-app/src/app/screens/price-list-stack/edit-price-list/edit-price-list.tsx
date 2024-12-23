@@ -100,7 +100,7 @@ export const EditPriceList = () => {
   );
 
   useEffect(() => {
-    if (searchKey.length > 2) {
+    if (searchKey?.length > 2) {
       const tempData = tableData.filter(
         (item) =>
           item.productTitle.toLowerCase().includes(searchKey.toLowerCase()) ||
@@ -149,7 +149,7 @@ export const EditPriceList = () => {
 
       const data: any = priceListDetailsResponse?.data?.existingProductList
         ?.flatMap((x) => x.productVariants)
-        .map((pvItems, index) => {
+        ?.map((pvItems, index) => {
           return {
             sNo: index + 1,
             skuCode: pvItems?.sku,
@@ -214,7 +214,7 @@ export const EditPriceList = () => {
         );
       }
     }
-    tempData = tempData.map((item, index) => ({ ...item, sNo: index + 1 }));
+    tempData = tempData?.map((item, index) => ({ ...item, sNo: index + 1 }));
     setTableData(tempData);
   }, [sortBy, sortDirection]);
 
@@ -250,7 +250,7 @@ export const EditPriceList = () => {
   };
 
   const getRowData = useCallback(() => {
-    return filteredData.map((item: EditColumnData, index) => ({
+    return filteredData?.map((item: EditColumnData, index) => ({
       sNo: item.sNo,
       productTitle: item.productTitle,
       newBuyingPrice: getFormattedAmount(Number(item.newBuyingPrice)),

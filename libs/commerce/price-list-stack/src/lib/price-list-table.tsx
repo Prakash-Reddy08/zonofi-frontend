@@ -213,7 +213,7 @@ export function PriceListTable(props: PriceListStackProps) {
       },
     }));
 
-    if (item.filterBy.length === 1) {
+    if (item.filterBy?.length === 1) {
       return (
         <span
           style={{
@@ -226,7 +226,7 @@ export function PriceListTable(props: PriceListStackProps) {
         </span>
       );
     }
-    if (item.filterBy.length > 1) {
+    if (item.filterBy?.length > 1) {
       return (
         <LightTooltip
           title={
@@ -259,7 +259,7 @@ export function PriceListTable(props: PriceListStackProps) {
             ref={anchorRef}
             style={{ textDecoration: 'underline', cursor: 'pointer' }}
           >
-            {item.filterBy[0]} +{item.filterBy.length - 1}{' '}
+            {item.filterBy[0]} +{item.filterBy?.length - 1}{' '}
           </span>
         </LightTooltip>
       );
