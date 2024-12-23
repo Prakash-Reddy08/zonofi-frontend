@@ -334,17 +334,17 @@ export interface ThreadsFitlers {
 }
 
 export interface CustomerThreadTreeTypeFilter {
-  folders: Folder[];
+  folders: FilterFolder[];
   rootChannels: Channel[];
 }
 
-export interface Folder {
+export interface FilterFolder {
   channels: Channel[];
   colorCode: string;
   id: string;
   name: string;
   shadeVariation: string;
-  subFolders: Folder[];
+  subFolders: FilterFolder[];
 }
 
 export const threadsFiltersInitialState = {

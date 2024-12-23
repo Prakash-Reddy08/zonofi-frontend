@@ -8,10 +8,11 @@ import {
   CustomerThreadStatusFilter,
   GetThreadFiltersResponse,
   CustomerThreadTreeTypeFilter,
+  FilterFolder,
 } from './model';
 import { ThunkDispatch } from 'redux-thunk';
 import { AnyAction } from 'redux';
-import { Channel, Folder } from '../channel';
+import { Channel } from '../channel';
 
 export const getCommonThreadFilterItems = (
   data: GetThreadFiltersResponse
@@ -125,8 +126,8 @@ export function handleConvertToTreeInput(input: CustomerThreadTreeTypeFilter) {
     );
 
     const validSubFolders = folder?.subFolders
-      .map((subFolder: Folder) => processFolder(subFolder))
-      .filter((sub: Folder) => sub !== null);
+      .map((subFolder: FilterFolder) => processFolder(subFolder))
+      .filter((sub: FilterFolder) => sub !== null);
 
     if (validChannels.length === 0 && validSubFolders.length === 0) {
       return null;

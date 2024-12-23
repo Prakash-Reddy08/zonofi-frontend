@@ -50,7 +50,7 @@ const buildCustomerThreadPayload = (appliedFilters: FilterInputs) => {
       payment: getStatusFilterKeys(status, 'payment'),
       priceList: getStatusFilterKeys(status, 'priceList'),
     },
-    channel: [...routes, ...segments],
+    channelIds: [...routes, ...segments],
     customers: [],
   };
 };
