@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { Conversation } from '@zonofi/chats-native';
 import {
+  updateLastVisitTimetoken,
   useCreateIssueThread,
   useGetChannelDetails,
   useGetCurrentChannelData,
@@ -19,8 +20,6 @@ import {
   updateSelectedMessage,
   updateShowLoader,
   usePriceListSearchMutation,
-  getCurrentChannel,
-  store,
   getWorkspaceId,
   updateCheckinCustomer,
   useCartSummaryMutation,
@@ -39,14 +38,16 @@ import {
 import moment from 'moment';
 import { ChatActionType, MessageEnvelope } from '@zonofi/common';
 import { ThreadsStackNavProps } from '@zonofi/zono-app';
+import { usePubNub } from 'pubnub-react';
 
 export const ConversationScreen: React.FC<
   ThreadsStackNavProps<'ConversationScreen' | 'IssueThreadScreen'>
 > = ({ navigation, route }) => {
   const ref = React.useRef<ConversationModalRef>(null);
+  const pubnub = usePubNub();
 
   // Hooks
-  const { type } = useGetCurrentChannelData();
+  const { type, channelId, ...channel } = useGetCurrentChannelData();
   const loggedInUser = useGetLoggedInUserType();
   const { getChannelDetails } = useGetChannelDetails({
     onSuccess: () => onCloseModal(),
@@ -59,7 +60,6 @@ export const ConversationScreen: React.FC<
   const [fetchVisits] = useLazyGetVisitsQuery();
 
   // Selectors
-  const channel = getCurrentChannel(store.getState());
   const chatActions = useAppSelector(getChatActionDrawer);
   const { open, type: actionType, entityId, customerId } = chatActions;
   const { action, envelope } = useAppSelector(getSelectedMessage) || {};
@@ -93,12 +93,9 @@ export const ConversationScreen: React.FC<
       );
     }
     dispatch(closeChatActionDrawer());
-    if (route.name === ZONOAPPROUTES.ISSUE_THREAD_SCREEN) {
-      navigation.goBack();
-    } else {
+    updateLastVisitTimetoken(pubnub, channelId);
+    if (route.name !== ZONOAPPROUTES.ISSUE_THREAD_SCREEN) {
       dispatch(updateCurrentChannel(''));
-      // @ts-ignore
-      navigation.navigate(ZONOAPPROUTES.THREAD_SCREEN);
     }
   };
 
@@ -109,7 +106,7 @@ export const ConversationScreen: React.FC<
         id: channel?.customerId || '',
         name: String(channel?.channelName),
         physicalAddress: JSON.parse(
-          channel?.customerInfo?.physicalAddress || '{}'
+          channel?.customerDetails?.physicalAddress || '{}'
         ),
       })
     );
@@ -209,15 +206,12 @@ export const ConversationScreen: React.FC<
           dispatch(
             updateSelectedPrincipal({
               customerName: channel?.customerName || '',
-              id: channel?.id || '',
+              id: channelId || '',
               inviteId: channel?.customerId,
-              principalWorkspaceId:
-                channel?.sellerWorkspaceId ||
-                channel?.workspaceId ||
-                workspaceId,
+              principalWorkspaceId: channel?.sellerWorkspaceId || workspaceId,
               spaceName:
-                channel?.customerInfo?.spaceName || channel?.customerName,
-              workspaceId: channel?.workspaceId || '',
+                channel?.customerDetails?.spaceName || channel?.customerName,
+              workspaceId: channel?.sellerWorkspaceId || '',
             })
           );
           break;
@@ -265,7 +259,6 @@ export const ConversationScreen: React.FC<
   }, [selectedPrincipal]);
 
   useEffect(() => {
-    const isCustomerThread = channel?.type === ChannelTypeEnum.CUSTOMERTHREAD;
     if (
       isCustomerThread &&
       loggedInUser === 'sales' &&
@@ -298,12 +291,8 @@ export const ConversationScreen: React.FC<
         }}
         onCheckin={isSales && onCheckin}
         navigateToIssueThread={(threadId) =>
-          // @ts-ignore
-          navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
-            screen: ZONOAPPROUTES.ISSUE_THREAD_SCREEN,
-            params: {
-              id: threadId,
-            },
+          navigation.navigate(ZONOAPPROUTES.ISSUE_THREAD_SCREEN, {
+            id: threadId,
           })
         }
         issueThreadId={route.params?.id}

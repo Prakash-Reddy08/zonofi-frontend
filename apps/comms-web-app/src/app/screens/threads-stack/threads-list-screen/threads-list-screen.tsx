@@ -58,7 +58,6 @@ export const ThreadsListScreen: React.FC = () => {
     );
   };
 
-
   const actionToastData = useAppSelector(getActionToastData);
 
   useEffect(() => {
@@ -167,12 +166,11 @@ const ThreadsRight: React.FC<{
       updateChatActionDrawer({
         open: true,
         type: ChatActionType.DETAILS,
-        subType: SelectedTabEnum.ACTIVITIES,
         entityId: currentChannel?.customerId,
         tab: 0,
       })
     );
-  },[currentChannel])
+  }, [currentChannel]);
 
   return (
     <React.Fragment>

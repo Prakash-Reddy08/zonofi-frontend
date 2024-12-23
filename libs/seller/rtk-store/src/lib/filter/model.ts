@@ -75,10 +75,11 @@ export enum ListInputItemOptions {
   dueDate = 'Due Date',
   dispatchDate = 'Dispatch Date',
   messageStatus = ' Status',
-
+  customerSegments = 'Customer Segments',
+  segment = 'segment',
   promotionsbyStatus = 'By Status',
   promotionsbyMode = 'By Mode',
-  promotionsbyType = 'By Type',
+  promotionsbyType = 'By Type'
 }
 
 export enum TreeInputItemOptions {
@@ -231,7 +232,7 @@ export enum SiftScreenEnum {
   SALES_LEADERBOARD_REPORT = 'SALES_LEADERBOARD_REPORT',
   CAMPAIGN_LIST_SCREEN = 'CAMPAIGN_LIST_SCREEN',
   SEND_CAMPAIGN_SCREEN = 'SEND_CAMPAIGN_SCREEN',
-  CUSTOMER_SCREEN='CUSTOMER_SCREEN'
+  CUSTOMER_SCREEN = 'CUSTOMER_SCREEN',
 }
 
 type SiftScreenValueType = {

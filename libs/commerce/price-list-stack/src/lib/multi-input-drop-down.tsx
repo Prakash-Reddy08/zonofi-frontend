@@ -21,6 +21,7 @@ interface MultiInputDropDownProps {
   setAvatar?: React.ReactNode;
   searchable?: boolean;
   onSearch?: (searchTerm: string) => void;
+  disabled?: boolean;
 }
 
 const uncheckedIcon = (
@@ -57,6 +58,7 @@ export const MultiInputDropDwon = (props: MultiInputDropDownProps) => {
     setAvatar,
     searchable,
     onSearch,
+    disabled = false,
   } = props;
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -95,7 +97,10 @@ export const MultiInputDropDwon = (props: MultiInputDropDownProps) => {
             fontSize: '12px',
             fontWeight: '500',
           },
+          filter: disabled  ? 'blur(4px)' : 'none', // Replace "someCondition" with your actual logic
+          pointerEvents: disabled  ? 'none' : 'auto', // Prevent interaction if blurred
         }}
+        disabled={disabled}
         ListboxProps={{
           sx: {
             '& .MuiAutocomplete-option[aria-selected="true"]': {
@@ -108,7 +113,7 @@ export const MultiInputDropDwon = (props: MultiInputDropDownProps) => {
         onChange={(event, newValue) => {
           if (newValue.find((option) => option.all))
             return onSelectValue(
-              value.length === options.length ? [] : options
+              value?.length === options?.length ? [] : options
             );
 
           onSelectValue(newValue);
@@ -139,7 +144,7 @@ export const MultiInputDropDwon = (props: MultiInputDropDownProps) => {
                   icon={uncheckedIcon}
                   checkedIcon={checkedIcon}
                   checked={
-                    option.all ? !!(value.length === options.length) : selected
+                    option.all ? !!(value?.length === options?.length) : selected
                   }
                 />
                 {setAvatar ? (

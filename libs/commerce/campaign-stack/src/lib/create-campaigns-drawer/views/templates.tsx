@@ -16,6 +16,7 @@ import {
 } from '@zonofi/shared';
 import _ from 'lodash';
 import { processProductText, processText } from './mobile-preview';
+import { ChatSVGS } from '@zonofi/chats-common';
 export interface Template {
   campaignName: string;
   campaignDescription: string;
@@ -75,9 +76,9 @@ export const Templates: React.FC<TemplatesProps> = ({
           <div className="campaign-template-list-item-normal">
             <div>
               <div className="campaign-template-list-item-normal-content">
-                <div
+                <img
+                  src={SHARED_SVGS.CampaignDefaultTemplate}
                   className="campaign-template-list-item-header"
-                  style={{ backgroundImage: `url(${template?.imageUri})` }}
                 />
                 <div className="campaign-template-list-item-content">
                   <GetString
@@ -165,12 +166,7 @@ export const Templates: React.FC<TemplatesProps> = ({
             {template.productList?.map((product) => (
               <div className="campaign-template-list-item-product">
                 <img
-                  className="campaign-template-list-item-product-img"
-                  src={
-                    product?.imgUrl && !_.isEmpty(product?.imgUrl)
-                      ? product?.imgUrl
-                      : SHARED_SVGS.DefaultPicture
-                  }
+                  src={SHARED_SVGS.ProductDefaultTemplate}
                   alt=""
                 />
                 <div className="campaign-template-list-item-product-content">
@@ -220,7 +216,10 @@ export const Templates: React.FC<TemplatesProps> = ({
   };
   const columnLength = templateData?.length / 3;
   return (
-    <div className="campaign-template">
+    <div
+      className="campaign-template"
+      // style={{ backgroundImage: `url(${ChatSVGS.ChatBackground})` }}
+    >
       <TemplateHeader
         setSelectedTemplate={setSelectedTemplate}
         selectedTemplate={selectedTemplate}

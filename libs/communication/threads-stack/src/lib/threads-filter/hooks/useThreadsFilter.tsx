@@ -28,6 +28,7 @@ import { isArray, isNull, isPlainObject } from 'lodash';
 import { Avatar } from '@zonofi/chats-web';
 import { DropDownFilter } from '../components/DropDownFilters';
 import { theme } from '@zonofi/common';
+import { SegmentGroup } from '../components/segment-Group/SegmentGroup';
 
 const tabsData = [
   { label: 'Transaction Status', value: '' },
@@ -36,6 +37,7 @@ const tabsData = [
   { label: 'Customer Segments', value: 'Customer Segments' },
   { label: "CFA's", value: "CFA's" },
   { label: 'Divisions', value: 'Divisions' },
+  { label: 'Others', value: 'Others' },
 ];
 
 const commonStyles = {
@@ -58,6 +60,13 @@ const keyToTitleMap: Record<string, string> = {
   order: 'Order Status',
   payment: 'Payments',
   priceList: 'Price List',
+};
+
+const otherFilter = {
+  Type: ['New Customers'],
+  Status: ['Locked', 'UnLocked'],
+  Dispatch: ['Sent'],
+  'Whatsapp Communication': ['Active', 'Disabled'],
 };
 
 export const useThreadsFilter = () => {
@@ -201,6 +210,24 @@ export const useThreadsFilter = () => {
         teamMember,
       };
     });
+  };
+
+  const toggleSelectedSegments = (
+    type: 'routes' | 'segments',
+    id: string,
+    select: boolean
+  ) => {
+    if (select) {
+      setLocalAppliedFilters((prev) => {
+        const channelIds = [...prev.channelIds, id];
+        return { ...prev, channelIds };
+      });
+    } else {
+      setLocalAppliedFilters((prev) => {
+        const channelIds = prev.channelIds.filter((i) => i !== id); // Filter out the ID from the array
+        return { ...prev, channelIds }; // Return the updated state
+      });
+    }
   };
 
   const onClickCheckboxIssueThreadTransaction = (status: string) => {
@@ -507,6 +534,20 @@ export const useThreadsFilter = () => {
             );
           }
           return <></>;
+        case 'Others':
+          return (
+            <div>
+              <div className="thread-filter-teamMember-dropdown">
+                <DropDownFilter
+                  statusesObj={otherFilter}
+                  localAppliedFilters={localAppliedFilters}
+                  text="transactionStatus"
+                  onClickCheckboxTransaction={onClickCheckboxTransaction}
+                />
+              </div>
+            </div>
+          );
+          return <></>;
         case 'Team Members':
           if (listThreadFiltersResponse?.data?.members) {
             return (
@@ -534,6 +575,60 @@ export const useThreadsFilter = () => {
               </div>
             </div>
           );
+        case 'Routes':
+          if (listThreadFiltersResponse?.data?.routes) {
+            const routesData = listThreadFiltersResponse?.data?.routes?.folders;
+            return (
+              <div>
+                <div className="thread-filter-teamMember-dropdown ">
+                  <div className="routes-segment">
+                    {routesData.map((eachRoute) => {
+                      return (
+                        <SegmentGroup
+                          folders={eachRoute.subFolders}
+                          channels={eachRoute.channels}
+                          selectedChannelIds={localAppliedFilters?.channelIds}
+                          toggleChecked={(id, select) =>
+                            toggleSelectedSegments('routes', id, select)
+                          }
+                        />
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+            );
+          }
+
+          return <></>;
+        case 'Customer Segments':
+          if (listThreadFiltersResponse?.data?.customerSegment) {
+            const routesData =
+              listThreadFiltersResponse?.data?.customerSegment?.folders;
+            return (
+              <div>
+                <div className="thread-filter-teamMember-dropdown ">
+                  <div className="routes-segment">
+                    {routesData.map((eachRoute) => {
+                      return (
+                        <SegmentGroup
+                          folders={eachRoute.subFolders}
+                          channels={eachRoute.channels}
+                          selectedChannelIds={localAppliedFilters?.channelIds}
+                          toggleChecked={(id, select) =>
+                            toggleSelectedSegments('routes', id, select)
+                          }
+                        />
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+            );
+          }
+
+          return <></>;
+
         default:
           return (
             <div className="threads-filter-empty-popup">
@@ -617,6 +712,8 @@ export const useThreadsFilter = () => {
           ...localAppliedFilters?.transactionStatus,
           transactionType: localAppliedFilters?.issueThreadTransaction,
         },
+        channelIds: localAppliedFilters?.channelIds,
+
         customers: localAppliedFilters?.customer,
       },
       params: {
