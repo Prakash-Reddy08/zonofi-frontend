@@ -13,9 +13,20 @@
   }
 }
 
+.catalog-list-item-container {
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
+  gap: 10px;
+
+  &-moq-error {
+    font-size: 12px;
+    color: red;
+  }
+}
+
 .catalog-list-item {
   display: flex;
-  padding: 20px;
   justify-content: space-between;
   gap: 10px;
 
@@ -65,6 +76,19 @@
     display: flex;
     justify-content: center;
     align-self: center;
+
+    span {
+      user-select: none;
+      -webkit-user-select: none; /* Safari */
+      -ms-user-select: none; /* Internet Explorer/Edge */
+    }
+  }
+
+  &-qty-root {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    align-items: end;
   }
 
   &-qty-selector-container {
@@ -115,6 +139,10 @@
       font-size: 9px;
     }
   }
+}
+
+.catalog-list-item-qty-total {
+  font-size: 13px;
 }
 
 .category-tag {

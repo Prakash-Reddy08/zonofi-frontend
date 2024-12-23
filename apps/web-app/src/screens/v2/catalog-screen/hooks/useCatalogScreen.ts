@@ -2,8 +2,8 @@ import { elementInViewport } from '@zonofi/common';
 import { WEBROUTES, useAppSelector } from '@zonofi/zono-money-helpers';
 import {
   CatalogListData,
-  CatalogProducts,
   CatalogueOrderSummary,
+  CatalogueView,
   CategoryFilterItem,
   ConfigModule,
   LineInOrder,
@@ -18,17 +18,24 @@ import {
   useLazyPriceListDetailsQuery,
 } from '@zonofi/zono-money-store';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useLocation, useNavigate, useParams } from 'react-router-dom';
+import {
+  useLocation,
+  useNavigate,
+  useParams,
+  useSearchParams,
+} from 'react-router-dom';
 
 export const useCatalogScreen = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const params = useParams();
+  const [searchParams] = useSearchParams();
   const lastItemRef = useRef<null | HTMLDivElement>(null);
 
   const isCatalogue = location?.pathname?.includes('catalogue');
   const isPriceList = location?.pathname?.includes('pricelist');
   const isCampaign = location?.pathname?.includes('campaign');
+  const fromSource = searchParams.get('source');
 
   const inviteData = useAppSelector(getCustomerInvite);
   const workspaceId = inviteData?.seller?.workspaceId;
@@ -112,6 +119,51 @@ export const useCatalogScreen = () => {
     pricelistDetailsAPIResponse,
   ]);
 
+  const showPrice = useMemo(() => {
+    if (isCampaign) {
+      if (getCampaignDetailsResponse?.data?.data?.type !== 'ORDER') {
+        return false;
+      } else {
+        return true;
+      }
+    }
+    if (isPriceList) {
+      return true;
+    }
+    if (
+      productsList?.length !== 0 &&
+      getConfigAPIResponse?.isSuccess &&
+      getConfigAPIResponse?.data
+    ) {
+      if (
+        getConfigAPIResponse?.data?.config?.displayCataloguePrices &&
+        getConfigAPIResponse?.data?.config?.displayCataloguePrices !== 'false'
+      ) {
+        return true;
+      }
+    }
+    return false;
+  }, [
+    isCampaign,
+    isPriceList,
+    productsList,
+    getConfigAPIResponse,
+    getCampaignDetailsResponse,
+  ]);
+
+  const showImage = useMemo(() => {
+    if (getConfigAPIResponse?.isSuccess && getConfigAPIResponse?.data) {
+      if (
+        getConfigAPIResponse?.data?.config?.catalogueView &&
+        getConfigAPIResponse?.data?.config?.catalogueView !==
+          CatalogueView.ListView
+      ) {
+        return true;
+      }
+    }
+    return false;
+  }, [getConfigAPIResponse]);
+
   const onOpenMediaSearch = () => {
     navigate(WEBROUTES.CATALOGUE_IMAGE_SEARCH);
   };
@@ -155,6 +207,11 @@ export const useCatalogScreen = () => {
   };
 
   const getProductsList = () => {
+    setError({
+      show: false,
+      code: null,
+      message: '',
+    });
     listProductsAPI({
       workspaceId,
       params: {
@@ -174,6 +231,11 @@ export const useCatalogScreen = () => {
   };
 
   const getCampaignProducts = () => {
+    setError({
+      show: false,
+      code: null,
+      message: '',
+    });
     if (
       getCampaignDetailsResponse?.isSuccess &&
       getCampaignDetailsResponse?.data?.data?.type
@@ -274,6 +336,37 @@ export const useCatalogScreen = () => {
         orderId: lineInOrder?.orderId?.toString(),
       },
     });
+  };
+
+  const onChangeQuantity = (lineInOrder: LineInOrder, newQty: number) => {
+    if (newQty === lineInOrder?.quantity) {
+      return;
+    }
+
+    let operator = 'add';
+
+    if (newQty < lineInOrder?.quantity) {
+      operator = 'minus';
+    }
+
+    editOrder({
+      workspaceId: workspaceId,
+      body: {
+        customerId,
+        lines: [
+          {
+            quantity: newQty?.toString(),
+            productVariantId: lineInOrder?.productVariantId,
+            ...(newQty !== 0 && { operator: operator }),
+          },
+        ],
+        orderId: lineInOrder?.orderId?.toString(),
+      },
+    });
+  };
+
+  const backToCart = () => {
+    navigate(-1);
   };
 
   useEffect(() => {
@@ -380,6 +473,19 @@ export const useCatalogScreen = () => {
   }, [getCartAPIResponse]);
 
   useEffect(() => {
+    if (isPriceList && pricelistId) {
+      pricelistDetailsAPI({
+        workspaceId,
+        params: {
+          priceListId: pricelistId,
+          sellerWorkspaceId: workspaceId,
+          customerId,
+        },
+      });
+    }
+  }, [pricelistId]);
+
+  useEffect(() => {
     if (campaignId) {
       getCampaignDetails({
         workspaceId,
@@ -469,6 +575,7 @@ export const useCatalogScreen = () => {
     } else if (listProductsAPIResponse?.isError) {
       console.log('error: ', listProductsAPIResponse?.error);
       if (listProductsAPIResponse?.error) {
+        setProductsList([]);
         setError({
           show: true,
           code: (listProductsAPIResponse?.error as any)?.status ?? 500,
@@ -723,6 +830,69 @@ export const useCatalogScreen = () => {
     }
   }, [getCampaignProductsAPIResponse]);
 
+  useEffect(() => {
+    if (pricelistDetailsAPIResponse?.isSuccess) {
+      getCartAPI({
+        workspaceId,
+        body: {
+          customerId,
+          includeActiveOrders: true,
+          includeSummary: false,
+          ...(isCampaign ? { importSource: 'whatsapp' } : {}),
+        },
+      });
+      setProductsList(
+        pricelistDetailsAPIResponse?.data?.Products?.map((item) => {
+          return {
+            name: item?.name,
+            productVariantId: item?.productVariantId,
+            sku: item?.sku,
+            minOrderQty: item?.minOrderQty,
+            pts: item?.price,
+            ptr: item?.PTR,
+            margin: item?.PTR - item?.price,
+            isAddedToCart: false,
+            addedQty: null,
+            lineInOrder: undefined,
+            promotions: [],
+            discountedPrice: 0,
+            productImage: item?.assets?.[0]?.redirectUrl || '',
+            categories: item?.categories,
+          };
+        })
+      );
+    } else if (pricelistDetailsAPIResponse?.isError) {
+      console.log('error: ', pricelistDetailsAPIResponse?.error);
+      if (pricelistDetailsAPIResponse?.error) {
+        setError({
+          show: true,
+          code: (pricelistDetailsAPIResponse?.error as any)?.status ?? 500,
+          message:
+            (pricelistDetailsAPIResponse?.error as any)?.data?.message
+              ?.message ?? 'Something went wrong!',
+        });
+      }
+    }
+  }, [pricelistDetailsAPIResponse]);
+
+  // Function to clear errors every 2 seconds
+  useEffect(() => {
+    const interval = setInterval(() => {
+      if (productsList?.some((item) => item?.moqError === true)) {
+        setProductsList((prevItems) => {
+          return prevItems?.map((i) => {
+            return {
+              ...i,
+              moqError: false,
+            };
+          });
+        });
+      }
+    }, 2000);
+
+    return () => clearInterval(interval);
+  }, [productsList]);
+
   return {
     showSearch,
     setShowSearch,
@@ -758,5 +928,10 @@ export const useCatalogScreen = () => {
     onDelete,
     onOpenMediaSearch,
     noProductsFound,
+    fromSource,
+    backToCart,
+    onChangeQuantity,
+    showPrice,
+    showImage,
   };
 };

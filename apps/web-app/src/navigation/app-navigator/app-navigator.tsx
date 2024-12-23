@@ -20,6 +20,7 @@ import {
   Opps,
   CatalogScreen,
   CatalogImageSearchScreen,
+  OrderDetailsScreenV2,
 } from '../../screens';
 import { isGuestAuthenticated } from '@zonofi/zono-money-store';
 
@@ -49,8 +50,11 @@ export const AppNavigator = () => {
           >
             <Route path=":invoiceId" element={<ViewInvoiceScreen />} />
           </Route>
-          <Route path={WEBROUTES.ORDER} element={<OrderDetailsScreen />}>
+          {/* <Route path={WEBROUTES.ORDER} element={<OrderDetailsScreen />}>
             <Route path=":orderId" element={<OrderDetailsScreen />} />
+          </Route> */}
+          <Route path={WEBROUTES.ORDER} element={<OrderDetailsScreenV2 />}>
+            <Route path=":orderId" element={<OrderDetailsScreenV2 />} />
           </Route>
           <Route
             path={WEBROUTES.REVIEW_INVOICES}
@@ -59,8 +63,8 @@ export const AppNavigator = () => {
           <Route path={WEBROUTES.CAMPAIGN} element={<CatalogScreen />}>
             <Route path=":campaignId" element={<CatalogScreen />} />
           </Route>
-          <Route path={WEBROUTES.PRICELIST} element={<CatalogueScreen />}>
-            <Route path=":pricelistId" element={<CatalogueScreen />} />
+          <Route path={WEBROUTES.PRICELIST} element={<CatalogScreen />}>
+            <Route path=":pricelistId" element={<CatalogScreen />} />
           </Route>
           <Route path={WEBROUTES.CATALOGUE} element={<CatalogScreen />} />
           <Route

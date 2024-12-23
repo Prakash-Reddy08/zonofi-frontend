@@ -52,6 +52,11 @@ export const CatalogScreen: React.FC = () => {
     onDelete,
     onOpenMediaSearch,
     noProductsFound,
+    fromSource,
+    backToCart,
+    onChangeQuantity,
+    showImage,
+    showPrice,
   } = useCatalogScreen();
 
   return (
@@ -67,6 +72,8 @@ export const CatalogScreen: React.FC = () => {
         getCampaignDetailsResponse={getCampaignDetailsResponse}
         onSuccess={onSuccess}
         onOpenMediaSearch={onOpenMediaSearch}
+        fromSource={fromSource}
+        backToCart={backToCart}
       />
       <Categories
         categories={categories}
@@ -77,7 +84,7 @@ export const CatalogScreen: React.FC = () => {
       />
       {error?.show && (
         <div className="catalog-screen-v2-error-section">
-          <h2>{error?.code}</h2>
+          <h2 className=" font-primary">{error?.code}</h2>
           <span className="font-primary-semibold">{error?.message}</span>
         </div>
       )}
@@ -96,11 +103,16 @@ export const CatalogScreen: React.FC = () => {
           onDecrement={onDecrement}
           onAddToCart={onAddToCart}
           onDelete={onDelete}
+          onChangeQuantity={onChangeQuantity}
+          showImage={showImage}
+          showPrice={showPrice}
         />
-      ) : (
+      ) : !error?.show ? (
         <div className="catalog-screen-v2-empty-screen font-primary">
           <span>No Products Found</span>
         </div>
+      ) : (
+        <></>
       )}
       {/* main section end  */}
       {/* footer section start */}
@@ -122,7 +134,8 @@ export const CatalogScreen: React.FC = () => {
         getCartAPIResponse?.isSuccess &&
         !isCatalogueLoading &&
         !isUndefined(orderSummary?.skuCount) &&
-        orderSummary?.skuCount !== 0 && (
+        orderSummary?.skuCount !== 0 &&
+        fromSource !== 'cart' && (
           <div className="catalog-screen-v2-footer-container font-primary-semibold">
             <div className="catalog-screen-v2-footer-popup">
               <div className="catalog-screen-v2-footer-popup-left">

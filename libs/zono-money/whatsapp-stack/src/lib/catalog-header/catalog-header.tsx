@@ -15,6 +15,8 @@ interface CatalogHeaderProps {
   getCampaignDetailsResponse: any;
   onOpenMediaSearch: () => any;
   onSuccess: () => any;
+  fromSource: string;
+  backToCart: () => any;
 }
 
 export const CatalogHeader: React.FC<CatalogHeaderProps> = ({
@@ -28,6 +30,8 @@ export const CatalogHeader: React.FC<CatalogHeaderProps> = ({
   getCampaignDetailsResponse,
   onOpenMediaSearch,
   onSuccess,
+  fromSource,
+  backToCart,
 }) => {
   const inviteData = useAppSelector(getCustomerInvite);
 
@@ -72,29 +76,36 @@ export const CatalogHeader: React.FC<CatalogHeaderProps> = ({
 
   return (
     <div className="catalog-header font-primary">
-      <div className="catalog-header-seller">
-        <div className="catalog-header-seller-logo font-primary-semibold">
-          {getName(inviteData?.buyer?.name)}
+      {fromSource === 'cart' ? (
+        <div className="catalog-header-back" onClick={backToCart}>
+          <img src={SVGS.LeftArrowBlack} />
+          <span className=" font-primary-semibold">Back to Cart</span>
         </div>
-        <div className="catalog-header-seller-info">
-          <span className="catalog-header-seller-info-name font-primary-semibold">
-            {inviteData?.buyer?.name}
-          </span>
-          <span className="catalog-header-seller-info-subtitle font-primary">
-            {isCatalogue
-              ? 'Catalogue'
-              : isPriceList
-              ? 'Price List'
-              : getCampaignDetailsResponse?.data?.data?.type === 'ORDER'
-              ? 'Campaign: Book Order'
-              : 'Campaign: Get Quote'}
-          </span>
+      ) : (
+        <div className="catalog-header-seller">
+          <div className="catalog-header-seller-logo font-primary-semibold">
+            {getName(inviteData?.buyer?.name)}
+          </div>
+          <div className="catalog-header-seller-info">
+            <span className="catalog-header-seller-info-name font-primary-semibold">
+              {inviteData?.buyer?.name}
+            </span>
+            <span className="catalog-header-seller-info-subtitle font-primary">
+              {isCatalogue
+                ? 'Catalogue'
+                : isPriceList
+                ? 'Price List'
+                : getCampaignDetailsResponse?.data?.data?.type === 'ORDER'
+                ? 'Campaign: Book Order'
+                : 'Campaign: Get Quote'}
+            </span>
+          </div>
         </div>
-      </div>
+      )}
       <div className="catalog-header-options">
         <img src={SVGS.Search} onClick={() => setShowSearch(true)} />
         <img src={SVGS.Camera} onClick={onOpenMediaSearch} />
-        <img src={SVGS.Cart} onClick={onSuccess} />
+        {fromSource !== 'cart' && <img src={SVGS.Cart} onClick={onSuccess} />}
       </div>
     </div>
   );
