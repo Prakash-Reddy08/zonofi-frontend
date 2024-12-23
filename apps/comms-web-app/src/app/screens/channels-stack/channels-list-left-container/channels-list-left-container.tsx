@@ -133,7 +133,7 @@ export const ChannelsListLeftContainer = (
           right: '10px',
         }}
       >
-        <Popup
+        {/* <Popup
           trigger={(open) => (
             <Button style={buttonProperties} variant="outlined">
               {' '}
@@ -184,7 +184,7 @@ export const ChannelsListLeftContainer = (
               />
             ))}
           </div>
-        </Popup>
+        </Popup> */}
       </div>
     );
   };
