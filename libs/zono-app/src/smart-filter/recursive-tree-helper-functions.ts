@@ -33,12 +33,12 @@ export const checkIfAnyItemSelected = (
 
   const traverse = (items: TreeInput[]) => {
     for (const item of items) {
-      if (item.selected) {
+      if (item?.selected) {
         isSelected = true;
         totalSelectedCount++;
       }
-      if (item.TreeData && item.TreeData.length > 0) {
-        traverse(item.TreeData);
+      if (item?.TreeData && item?.TreeData.length > 0) {
+        traverse(item?.TreeData);
       }
     }
   };
