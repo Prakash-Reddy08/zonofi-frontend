@@ -10,13 +10,14 @@
     top: 54%;
     z-index: 99;
     color: var(--text-black-grey6);
-    line-height: 14px;
+    line-height: 16px;
     font-size: 12px;
     font-family: 'Segoe-UI';
     border: 1px solid var(--text-black-grey6);
     box-shadow: none;
     width: 16px;
     height: 16px;
+    text-transform: lowercase;
   }
   .zo-tooltip__button:hover {
     background-color: var(--primary-cyan-prim-c2);

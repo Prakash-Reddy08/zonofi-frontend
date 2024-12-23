@@ -99,7 +99,7 @@ export const ZoDatePicker = (props: DatePickerProps) => {
   return (
     <LocalizationProvider dateAdapter={AdapterDayjs}>
       <div className="zoDatePicker font-regular" style={{ width: '100%' }}>
-        {title && (
+        {/* {title && (
           <span
             className={`datepicker_title ${error
               ? 'datepicker_title__error'
@@ -113,7 +113,23 @@ export const ZoDatePicker = (props: DatePickerProps) => {
           >
             {title}
           </span>
-        )}
+        )} */}
+        {title && (
+  <span
+    className={`datepicker_title ${error
+      ? 'datepicker_title__error'
+      : open || value
+        ? 'datepicker_title__active'
+        : ''
+      }`}
+    style={{
+      color: open || value ? '#32a7e8' : '#000000', // Active/selected color: #32a7e8, default: black
+    }}
+  >
+    {title}
+  </span>
+)}
+
         <DatePicker
           label={label}
           format="DD-MM-YYYY"

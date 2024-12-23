@@ -36,3 +36,11 @@
   font-family: 'Segoe-UI-Bold';
   font-weight: 700;
 }
+
+.datepicker_title__active {
+  color: #32a7e8 !important; /* Active/selected state color */
+}
+
+.datepicker_title__error {
+  color: red !important; /* Error state color */
+}

@@ -29,6 +29,7 @@ import { ZoInputText, ZoDatePicker } from '@zonofi/zo-components';
 import { ZoSelect, ZoButton } from '@zonofi/zo-components';
 import { ZoTooltip } from '@zonofi/zo-components';
 import dayjs from 'dayjs';
+import { width } from '@mui/system';
 
 // Create a custom dropdown icon component
 const CustomDropdownIcon = () => (
@@ -893,7 +894,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
           <div className="form-row">
             <div className="form-field">
               {/* <label>Box Quantity</label> */}
-              <div className="input-wrapper zoinputIcon">
+              <div className="input-wrapper zoinputIcon" style={{width:'48%'}}>
                 {/* <input
                   type="number"
                   placeholder="1"
@@ -1142,7 +1143,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
 
             <div className="form-field">
               {/* <label>Conditions</label> */}
-              <div className="input-wrapper zoinputIcon">
+              
                 {/* <input
                   type="text"
                   placeholder="Enter few conditions"
@@ -1151,7 +1152,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                     handleInputChange('conditions', e.target.value)
                   }
                 /> */}
-                <ZoInputText
+                {/* <ZoInputText
                   title="Conditions"
                   placeholder="Enter few conditions"
                   onFocus={() => setIsFocused(true)}
@@ -1164,12 +1165,27 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                   }}
                   required={false} // Adjust based on requirements
                   name={''}
-                />
+                /> */}
+                <FormControl fullWidth>
+                <ZoSelect
+                  title="Conditions"
+                  placeholder="Select a Condition"
+                  options={[
+                    { value: 'New', label: 'New' },
+                    { value: 'Old', label: 'Old' },
+                  ]}
+                  value={formData.conditions || 'Select a Condition'}
+                  onSelectValue={(selectedValue) =>
+                    handleInputChange('conditions', selectedValue)
+                  }
+                  required={false} // Adjust based on requirements
+                  />
+                </FormControl>
 
                 {/* <button type="button" className="info-button">
                   i
                 </button> */}
-              </div>
+              
             </div>
           </div>
         </section>
