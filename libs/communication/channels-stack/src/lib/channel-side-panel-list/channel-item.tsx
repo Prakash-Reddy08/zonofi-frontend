@@ -385,7 +385,7 @@ export const ChannelItem: React.FC<ChannelItemProps> = (props) => {
         ? popupItemContentForSubFolder.filter(
             (item) => item.name !== 'Delete Folder'
           )
-        : level > 4
+        : level >= 4
         ? popupItemContentForSubFolder.filter(
             (i) => i.name !== 'Create New Sub-folder'
           )
