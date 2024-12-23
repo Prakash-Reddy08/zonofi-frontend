@@ -12,18 +12,19 @@ import {
 import React, { Ref, forwardRef, useEffect } from 'react';
 import { FeedsModal } from '../bottom-navigation-stack';
 import { RNSmartFilter } from '../smart-filter';
-import { ThreadScreenModalRef, ThreadsTab } from '../types';
+import { ThreadScreenModalRef } from '../types';
+import { useNavigation } from '@react-navigation/native';
+import { ChannelCustomType } from '@zonofi/chats-common';
 
 interface ThreadsModalGroupProps {
-  isSales: boolean;
-  navigation: any;
-  selectedTab: number;
+  selectedTab: ChannelCustomType;
 }
 
 export const ThreadsModalGroup = forwardRef(
   (props: ThreadsModalGroupProps, ref: Ref<ThreadScreenModalRef>) => {
-    const { isSales, navigation, selectedTab } = props;
+    const { selectedTab } = props;
 
+    const navigation = useNavigation();
     const feedsModalRef = React.useRef<BottomSheetModal>(null);
     const filterRef = React.useRef<BottomSheetModal>(null);
 
@@ -32,22 +33,21 @@ export const ThreadsModalGroup = forwardRef(
 
     useEffect(() => {
       const channelType =
-        selectedTab === ThreadsTab.CUSTOMER
+        selectedTab === 'customerthread'
           ? 'C'
-          : selectedTab === ThreadsTab.ISSUE
+          : selectedTab === 'issuethread'
           ? ChannelTypeEnum.ISSUETHREAD
           : ChannelTypeEnum.GROUPTHREAD;
-      if (selectedTab !== ThreadsTab.CHANNEL) {
-        fetchThreadFilters({
-          workspaceId,
-          body: {
-            channelType,
-          },
-          params: {
-            sellerWorkspaceId: workspaceId,
-          },
-        });
-      }
+
+      fetchThreadFilters({
+        workspaceId,
+        body: {
+          channelType,
+        },
+        params: {
+          sellerWorkspaceId: workspaceId,
+        },
+      });
     }, [selectedTab]);
 
     React.useImperativeHandle(ref, () => ({
@@ -57,14 +57,14 @@ export const ThreadsModalGroup = forwardRef(
 
     const listInputItemOptions = React.useMemo(
       () =>
-        selectedTab === ThreadsTab.CUSTOMER
+        selectedTab === 'customerthread'
           ? [
               ListInputItemOptions.threadCfa,
               ListInputItemOptions.threadTeamMembers,
               ListInputItemOptions.threadStatus,
               ListInputItemOptions.threadDivision,
             ]
-          : selectedTab === ThreadsTab.ISSUE
+          : selectedTab === 'issuethread'
           ? [
               ListInputItemOptions.issueType,
               ListInputItemOptions.customers,
@@ -76,7 +76,7 @@ export const ThreadsModalGroup = forwardRef(
 
     const treeInputItemOptions = React.useMemo(
       () =>
-        selectedTab === ThreadsTab.CUSTOMER
+        selectedTab === 'customerthread'
           ? [
               TreeInputItemOptions.threadRoutes,
               TreeInputItemOptions.threadSegments,

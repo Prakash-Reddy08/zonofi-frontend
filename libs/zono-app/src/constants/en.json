@@ -386,7 +386,7 @@
   "DONE": "Done",
   "X_RECOMM_PROD": "X Recommended Products ",
   "RECOMMEND": "Recommend",
-  "ALL_PRODUCTS":"All Products",
+  "ALL_PRODUCTS": "All Products",
   "ADDED_SUCCESSFULLY": "have been added to the cart successfully.",
   "CREATED_SUBMITTED_SUCCESS": "has been created and submitted successfully.",
   "VIEW_DETS": "View Details",
@@ -1146,5 +1146,6 @@
   "ANALYTICS": "Analytics",
   "NO_CUSTOMERS_ADDED": "No Customers Added",
   "SEARCH_CUSTOMER": "Search Customer",
-  "SELECT_RANGE": "Select Range"
+  "SELECT_RANGE": "Select Range",
+  "PARTIES": "Parties"
 }

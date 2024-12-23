@@ -35,7 +35,8 @@ export type TemplateButtonKeys =
 export type ChannelCustomType =
   | 'customerthread'
   | 'groupthread'
-  | 'issuethread';
+  | 'issuethread'
+  | 'all';
 
 export type BannerTypeKeys = 'impression' | 'engaged';
 
