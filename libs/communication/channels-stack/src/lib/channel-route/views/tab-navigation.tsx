@@ -15,22 +15,45 @@ export type IChannelDetails = {
 };
 interface TabNavigationProps {
   onCloseActionDrawer: () => void;
+  folderId: string;
+  selectedFolderOption: IFolderOption;
+  disableFolderOption: boolean;
+  tab: number;
+  setTab: React.Dispatch<React.SetStateAction<number>>;
+  setChannelDetails: React.Dispatch<React.SetStateAction<IChannelDetails>>;
+  channelDetails: IChannelDetails;
 }
 export const TabNavigation: React.FC<TabNavigationProps> = ({
   onCloseActionDrawer,
+  folderId,
+  disableFolderOption,
+  selectedFolderOption,
+  channelDetails,
+  setChannelDetails,
+  setTab,
+  tab,
 }) => {
   const {
-    channelDetails,
-    setChannelDetails,
     footerLabel,
     showIcon,
     handleFooterBtnClick,
-    tab,
     selectedCustomerIds,
     setSelectedCustomerIds,
     selectedMemberIds,
     setSelectedMemberIds,
-  } = useTabNavigation({ onCloseActionDrawer });
+    refreshChannelData,
+    setRefreshChannelData,
+    addMembersResponse,
+    createChannelResponse,
+    clearSelectedMembers,
+  } = useTabNavigation({
+    channelDetails,
+    setChannelDetails,
+    setTab,
+    tab,
+    onCloseActionDrawer,
+    folderId,
+  });
 
   return (
     <>
@@ -38,8 +61,11 @@ export const TabNavigation: React.FC<TabNavigationProps> = ({
         <div className="tab-navigation-tabs">
           {tab === 0 ? (
             <About
+              folderId={selectedFolderOption.value.trim() || folderId}
               channelDetails={channelDetails}
               setChannelDetails={setChannelDetails}
+              disableFolderOption={disableFolderOption}
+              selectedFolderOption={selectedFolderOption}
             />
           ) : tab === 1 && channelDetails.id ? (
             <Members
@@ -48,6 +74,8 @@ export const TabNavigation: React.FC<TabNavigationProps> = ({
               setSelectedCustomerIds={setSelectedCustomerIds}
               selectedMemberIds={selectedMemberIds}
               setSelectedMemberIds={setSelectedMemberIds}
+              setRefreshChannelData={setRefreshChannelData}
+              refreshChannelData={refreshChannelData}
             />
           ) : null}
         </div>
@@ -63,6 +91,13 @@ export const TabNavigation: React.FC<TabNavigationProps> = ({
             showText={tab === 1}
             selectedMemberIds={selectedMemberIds}
             selectedCustomerIds={selectedCustomerIds}
+            disablePrimaryBtn={!channelDetails.name.trim()}
+            isLoading={
+              tab === 0
+                ? createChannelResponse.isLoading
+                : addMembersResponse.isLoading
+            }
+            clearAction={clearSelectedMembers}
           />
         </div>
       )}
