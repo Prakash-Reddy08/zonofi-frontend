@@ -1,7 +1,7 @@
 import { getFormattedAmount } from '@zonofi/common';
 import { LoadingSpinner, SVGS } from '@zonofi/zono-money-design-system';
 import { OrderData } from '@zonofi/zono-money-helpers';
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { useOrderDetailsList } from './useOrderDetailsList';
 
 interface OrderDetailsListProps {
@@ -12,6 +12,7 @@ interface OrderDetailsListProps {
   onChangeQuantity: (productVariantId: any, qty: number) => any;
   showImage: boolean;
   showPrice: boolean;
+  showOrderEdit: boolean;
 }
 
 export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
@@ -22,11 +23,14 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
   onChangeQuantity,
   showImage,
   showPrice,
+  showOrderEdit,
 }) => {
   const { getModifiedImageUrl, quantityMap, setQuantityMap } =
     useOrderDetailsList(orderDetails);
 
   return orderDetails?.lines?.map((item, index) => {
+    let showStrikeThroughPrice = item?.promotionIds?.length !== 0;
+
     return (
       <div className="order-details-line-item-root" key={index}>
         <div className="order-details-line-item">
@@ -56,9 +60,9 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
               <span className=" font-primary-semibold">{item?.title}</span>
               {showPrice && (
                 <span className=" font-primary-semibold">
-                  {false ? (
-                    <div className="catalog-list-item-info-price-container">
-                      <span className="catalog-list-item-info-price-container-striked">
+                  {showStrikeThroughPrice ? (
+                    <div className="order-details-list-item-info-price-container">
+                      <span className="order-details-list-item-info-price-container-striked">
                         {getFormattedAmount(item?.price ?? 0) ?? 0}
                       </span>
                       {getFormattedAmount(item?.newPrice ?? 0) ?? 0}
@@ -68,78 +72,103 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
                   )}
                 </span>
               )}
+              {!showOrderEdit ? (
+                <div className="order-details-list-item-qty-details">
+                  <span className="order-details-list-item-qty-details-label font-primary">
+                    Qty -{' '}
+                  </span>
+                  <span className="font-primary-semibold">
+                    {item?.quantity}
+                  </span>
+                </div>
+              ) : (
+                <></>
+              )}
             </div>
           </div>
-          <div className="catalog-list-item-qty-root">
-            <div className="catalog-list-item-qty-selector-container">
-              <img
-                src={SVGS.DeleteRed}
-                onClick={() => onDelete(item?.productVariantId)}
-              />
-              <div className="catalog-list-item-qty-selector font-primary-semibold">
+          <div className="order-details-list-item-qty-root">
+            {showOrderEdit ? (
+              <div className="order-details-list-item-qty-selector-container">
                 <img
-                  src={SVGS.MinusPrimaryCyan}
-                  onClick={() => onDecrement(item?.productVariantId)}
+                  src={SVGS.DeleteRed}
+                  onClick={() => onDelete(item?.productVariantId)}
                 />
-                {item?.isLoading ? (
-                  <div className="catalog-list-item-qty-selector-loader">
-                    <LoadingSpinner size={15} />
-                  </div>
-                ) : (
-                  <input
-                    className="catalog-list-item-qty-selector-input"
-                    type="text"
-                    inputMode="numeric"
-                    pattern="[0-9]*[.,]?[0-9]+"
-                    key={item?.productVariantId}
-                    onKeyDown={(e) => {
-                      e.key === 'Enter' &&
+                <div className="order-details-list-item-qty-selector font-primary-semibold">
+                  <img
+                    src={SVGS.MinusPrimaryCyan}
+                    onClick={() => onDecrement(item?.productVariantId)}
+                  />
+                  {item?.isLoading ? (
+                    <div className="order-details-list-item-qty-selector-loader">
+                      <LoadingSpinner size={15} />
+                    </div>
+                  ) : (
+                    <input
+                      className="order-details-list-item-qty-selector-input"
+                      type="text"
+                      inputMode="numeric"
+                      pattern="[0-9]*[.,]?[0-9]+"
+                      key={item?.productVariantId}
+                      onKeyDown={(e) => {
+                        e.key === 'Enter' &&
+                          onChangeQuantity(
+                            item?.productVariantId,
+                            //@ts-ignore
+                            quantityMap[item?.poFileLineId || item?.orderLineId]
+                          );
+                      }}
+                      onBlur={() =>
                         onChangeQuantity(
                           item?.productVariantId,
                           //@ts-ignore
                           quantityMap[item?.poFileLineId || item?.orderLineId]
-                        );
-                    }}
-                    onBlur={() =>
-                      onChangeQuantity(
-                        item?.productVariantId,
+                        )
+                      }
+                      onChange={(e) => {
+                        if (!isNaN(Number(e.target.value))) {
+                          let initialQuantiyMap = quantityMap;
+                          if (item?.poFileLineId) {
+                            initialQuantiyMap[item?.poFileLineId] = Number(
+                              e.target.value
+                            );
+                          } else {
+                            //@ts-ignore
+                            initialQuantiyMap[item?.orderLineId] = Number(
+                              e.target.value
+                            );
+                          }
+                          setQuantityMap({ ...initialQuantiyMap });
+                        }
+                      }}
+                      value={
                         //@ts-ignore
                         quantityMap[item?.poFileLineId || item?.orderLineId]
-                      )
-                    }
-                    onChange={(e) => {
-                      if (!isNaN(Number(e.target.value))) {
-                        let initialQuantiyMap = quantityMap;
-                        if (item?.poFileLineId) {
-                          initialQuantiyMap[item?.poFileLineId] = Number(
-                            e.target.value
-                          );
-                        } else {
-                          //@ts-ignore
-                          initialQuantiyMap[item?.orderLineId] = Number(
-                            e.target.value
-                          );
-                        }
-                        setQuantityMap({ ...initialQuantiyMap });
                       }
-                    }}
-                    //@ts-ignore
-                    value={quantityMap[item?.poFileLineId || item?.orderLineId]}
+                    />
+                  )}
+                  <img
+                    src={SVGS.PlusPrimaryCyan}
+                    onClick={() => onIncrement(item?.productVariantId)}
                   />
-                )}
-                <img
-                  src={SVGS.PlusPrimaryCyan}
-                  onClick={() => onIncrement(item?.productVariantId)}
-                />
+                </div>
               </div>
-            </div>
-            <span className="catalog-list-item-qty-total font-primary-semibold">
+            ) : (
+              <></>
+            )}
+            <span className="order-details-list-item-qty-total font-primary-semibold">
+              {!showOrderEdit ? (
+                <span className="order-details-list-item-qty-total-label font-primary">
+                  {`Total Amount: `}
+                </span>
+              ) : (
+                <></>
+              )}
               {getFormattedAmount(item?.discountedTotal)}
             </span>
           </div>
         </div>
         {item?.moqError && (
-          <span className="catalog-list-item-container-moq-error font-primary">
+          <span className="order-details-list-item-container-moq-error font-primary">
             Qty cannot be less than MOQ
           </span>
         )}

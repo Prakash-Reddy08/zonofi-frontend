@@ -5,6 +5,7 @@ import {
   OrderDetailsEmptyCart,
   OrderDetailsList,
   OrderDetailsSummary,
+  OrderStatusTag,
 } from '@zonofi/zono-money-whatsapp-stack';
 import './order-details-screen.scss';
 
@@ -24,6 +25,7 @@ export const OrderDetailsScreenV2: React.FC = () => {
     getPoDetailsWithIdAPIResponse,
     showImage,
     showPrice,
+    showOrderEdit,
   } = useOrderDetailsScreen();
 
   if (
@@ -38,15 +40,22 @@ export const OrderDetailsScreenV2: React.FC = () => {
   return (
     <div className="order-details-screen-v2 font-primary">
       <div className="order-details-header">
-        <div>
-          <span className=" font-primary-semibold">Cart</span>
+        <div className="order-details-header-title">
+          <span className=" font-primary-semibold">
+            {showOrderEdit ? 'Cart' : 'Order Details'}
+          </span>
+          <div>
+            <OrderStatusTag status={orderDetails?.status} />
+          </div>
         </div>
-        <div
-          className="order-details-header-add-more font-primary-semibold"
-          onClick={onAddMore}
-        >
-          Add More <img src={SVGS.PlusIconBlue} />
-        </div>
+        {showOrderEdit && (
+          <div
+            className="order-details-header-add-more font-primary-semibold"
+            onClick={onAddMore}
+          >
+            Add More <img src={SVGS.PlusIconBlue} />
+          </div>
+        )}
       </div>
 
       {isLoading && (
@@ -76,14 +85,18 @@ export const OrderDetailsScreenV2: React.FC = () => {
                 onChangeQuantity={onChangeQuantity}
                 showImage={showImage}
                 showPrice={showPrice}
+                showOrderEdit={showOrderEdit}
               />
             </div>
           </div>
-          <OrderDetailsSummary orderDetails={orderDetails} />
+          <OrderDetailsSummary
+            orderDetails={orderDetails}
+            showOrderEdit={showOrderEdit}
+          />
         </div>
       )}
 
-      {!isLoading && (
+      {!isLoading && showOrderEdit && (
         <div className="order-details-footer">
           <span className="order-details-footer-warning">
             Estimate for your requirement will be available after the

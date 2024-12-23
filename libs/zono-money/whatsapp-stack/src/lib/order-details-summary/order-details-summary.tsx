@@ -4,16 +4,18 @@ import React from 'react';
 
 interface OrderDetailsSummaryProps {
   orderDetails: OrderData;
+  showOrderEdit: boolean;
 }
 
 export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
   orderDetails,
+  showOrderEdit,
 }) => {
   return (
     <div className="order-details-summary">
       <div className="order-details-summary-header font-primary-semibold">
         <img src={SVGS.NotesIcon} />
-        <span>Requirement</span>
+        <span>{showOrderEdit ? 'Requirement' : 'Bill Details'}</span>
       </div>
       <div className="order-details-summary-items font-primary">
         <div className="order-details-summary-item">
