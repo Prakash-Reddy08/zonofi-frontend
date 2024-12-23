@@ -1,3 +1,5 @@
+import { Channel } from '../channel';
+
 export interface CreateIssueThread {
   sellerWorkspaceId: string;
   messageId: string;
@@ -267,8 +269,8 @@ export interface GetThreadFiltersResponse {
     name: string;
   }[];
   transactionType?: string[];
-  routes: any;
-  customerSegment:any
+  customerSegment: CustomerThreadTreeTypeFilter;
+  routes: CustomerThreadTreeTypeFilter;
 }
 
 export interface CustomerThreadStatusFilter {
@@ -329,6 +331,20 @@ export interface ThreadsFitlers {
   divisionList: string[];
   issueThreadTransaction: string[];
   filteredChannels: string[];
+}
+
+export interface CustomerThreadTreeTypeFilter {
+  folders: FilterFolder[];
+  rootChannels: Channel[];
+}
+
+export interface FilterFolder {
+  channels: Channel[];
+  colorCode: string;
+  id: string;
+  name: string;
+  shadeVariation: string;
+  subFolders: FilterFolder[];
 }
 
 export const threadsFiltersInitialState = {
