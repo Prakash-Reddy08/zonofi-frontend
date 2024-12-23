@@ -584,6 +584,18 @@ export const communicationApi = Api.injectEndpoints({
         };
       },
     }),
+    getUserChannelGroups: builder.query<
+      string[],
+      { sellerWorkspaceId: string }
+    >({
+      query(arg) {
+        return {
+          url: `hub/communication-v2/api/channelGroup`,
+          method: 'GET',
+          params: arg,
+        };
+      },
+    }),
   }),
 });
 
@@ -615,4 +627,5 @@ export const {
   useParseFileMutation,
   useSendCampaignsMutation,
   useGenerateShortUrlMutation,
+  useLazyGetUserChannelGroupsQuery,
 } = communicationApi;
