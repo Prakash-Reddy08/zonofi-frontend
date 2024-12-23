@@ -4,14 +4,21 @@ import { IconSelector } from './components/icon-selector';
 import { Form } from './components/form';
 import { useChannelCreation } from '../../hooks/useChannelCreation';
 import { IChannelDetails } from '../tab-navigation';
+import { IFolderOption } from './components/creatable-folder-select';
 
 interface AboutProps {
   setChannelDetails: React.Dispatch<React.SetStateAction<IChannelDetails>>;
   channelDetails: IChannelDetails;
+  folderId: string;
+  disableFolderOption: boolean;
+  selectedFolderOption: IFolderOption;
 }
 export const About: React.FC<AboutProps> = ({
   channelDetails,
+  folderId,
   setChannelDetails,
+  disableFolderOption,
+  selectedFolderOption,
 }) => {
   const {
     handleIconChange,
@@ -19,7 +26,9 @@ export const About: React.FC<AboutProps> = ({
     handleFolderChange,
     handleFormDataChange,
     handleCreateFolder,
-  } = useChannelCreation({ setChannelDetails });
+    isCreatingFolder,
+    handleClearFolderSelection,
+  } = useChannelCreation({ setChannelDetails, folderId });
   return (
     <div className="tab-about">
       <div className="tab-about-header primary-font-semibold">
@@ -38,6 +47,9 @@ export const About: React.FC<AboutProps> = ({
           name={channelDetails.name}
           handleFormDataChange={handleFormDataChange}
           onCreateFolder={handleCreateFolder}
+          isCreatingFolder={isCreatingFolder}
+          handleClearFolderSelection={handleClearFolderSelection}
+          disableFolderOption={disableFolderOption}
         />
       </div>
     </div>

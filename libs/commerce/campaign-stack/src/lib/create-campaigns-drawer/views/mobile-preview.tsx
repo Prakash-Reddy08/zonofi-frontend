@@ -70,7 +70,8 @@ export const processProductText = (
   },
   theme: Theme
 ) => {
-  const messages = productData?.messages;
+  // const messages = productData?.messages;
+  const messages = ['Product Name', '0']
   const processedText = productData?.productDescription
     ?.split('\n\n')
     .map((segment, index) => {

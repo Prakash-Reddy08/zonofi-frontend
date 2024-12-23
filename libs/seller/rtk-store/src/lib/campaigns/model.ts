@@ -376,6 +376,8 @@ export interface CampaignCustomersData {
     options: {
       name: CampaignMessageEnum;
       count: number;
+      channelId?: string;
+      channelName?: string;
     }[];
   }[];
 }
