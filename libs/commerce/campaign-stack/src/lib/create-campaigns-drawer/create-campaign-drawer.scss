@@ -231,23 +231,17 @@
         cursor: pointer;
         .campaign-template-list-item-card {
           background: #fff;
-          border: 1px solid #dbe2cb;
+          box-shadow: 0px 0px 2px 1px rgba(0, 0, 0, 0.16);
           border-radius: 8px;
           .campaign-template-list-item-normal {
-            background: #f0f0f0;
-            padding: 4px;
-            border-radius: 8px;
-            border: 1px solid #dbe2cb;
             .campaign-template-list-item-header {
               margin: 4px;
-              height: 89px;
-              background-size: cover;
-              background-repeat: no-repeat;
+              height: 100px;
+              width: 97%;
+              object-position: center;
+              object-fit: cover;
             }
             .campaign-template-list-item-normal-content {
-              border: 1px solid #d9d9d9;
-              background: #fff;
-              border-radius: 8px;
               .campaign-template-list-item-content {
                 padding: 8px;
               }
@@ -255,18 +249,14 @@
           }  
         }
         .campaign-template-list-item-carousel {
-          background: #f0f0f0;
-          padding: 4px;
-          border-radius: 8px;
-          border: 1px solid #dbe2cb;
   
           .campaign-template-list-item-header {
-            background: #fff;
-            border: 1px solid #dbe2cb;
+            background: #E6F0FF;
             border-radius: 12px;
             padding: 8px;
             border-bottom-left-radius: 0px;
-            margin-bottom: 4px;
+            margin-bottom: 6px;
+            box-shadow: 1px 1px 1px 0px rgba(0, 0, 0, 0.16);
           }
           .campaign-template-list-item-product-list {
             display: flex;
@@ -280,10 +270,11 @@
               margin-right: 8px;
               display: flex;
               flex-direction: column;
+              border-radius: 8px;
               .campaign-template-list-item-product-img {
                 margin: 4px;
                 width: 118px;
-                height: 105px;
+                height: 89px;
                 align-self: center;
               }
               .campaign-template-list-item-product-content {

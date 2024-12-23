@@ -15,11 +15,11 @@ import {
 } from '@zonofi/seller-rtk-store';
 import React, { useCallback, useState } from 'react';
 import { ActivityIndicator, Pressable, View } from 'react-native';
-import { Avatar, Text } from '../common';
-import { IssueThreadAvatar } from './issue-thread-avatar';
-import { colors, globalStyles } from '../styles';
-import { ACTUAL_WIDTH, Strings, ZONOAPPROUTES } from '../constants';
-import { MessageCounter } from './show-message-counter';
+import { Avatar, Text } from '../../common';
+import { IssueThreadAvatar } from '../issue-thread-avatar';
+import { colors, globalStyles } from '../../styles';
+import { ACTUAL_WIDTH, Strings, ZONOAPPROUTES } from '../../constants';
+import { MessageCounter } from '../show-message-counter';
 
 interface ThreadItemProps {
   data: ChannelDetails;
