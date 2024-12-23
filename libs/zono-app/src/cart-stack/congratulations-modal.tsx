@@ -16,6 +16,7 @@ interface CongratulationsCartModalProps {
   ordersCount?: number;
   navigateToOrders?: () => void;
   isRecommended?: boolean;
+  isFromCampaign?: boolean;
 }
 
 export const CongratulationsCartModal = forwardRef(
@@ -28,7 +29,13 @@ export const CongratulationsCartModal = forwardRef(
       animatedContentHeight,
       handleContentLayout,
     } = useBottomSheetDynamicSnapPoints(snapPoints);
-    const { ordersCount = 0, navigateToOrders, isRecommended = false } = props;
+    const {
+      ordersCount = 0,
+      navigateToOrders,
+      isFromCampaign = false,
+      isRecommended = false,
+    } = props;
+
     return (
       <BottomSheetModalWrapper
         ref={ref}

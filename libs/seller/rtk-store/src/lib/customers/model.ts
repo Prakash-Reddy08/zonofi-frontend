@@ -872,7 +872,7 @@ export interface CreateCustomerDetails {
   stateCode: string;
   countryCode: string;
   cityName: string;
-  distributorCode: string;
+  customerCode: string;
   id?: string;
 }
 

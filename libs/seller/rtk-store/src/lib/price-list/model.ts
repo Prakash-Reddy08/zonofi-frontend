@@ -89,6 +89,7 @@ export interface PriceListRequest {
   customerIds?: string[];
   criteria?: string[];
   status?: string;
+  segments?: any;
 }
 
 export interface PriceListSearchRequest {
@@ -138,6 +139,7 @@ export interface PriceListFilterResponse {
   customers: Customer[];
   cfa: CfaItem[];
   status: string[];
+  segment: any;
 }
 
 interface CfaItem {

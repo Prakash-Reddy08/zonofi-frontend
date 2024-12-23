@@ -19,7 +19,11 @@ export const ReplyView: React.FC<MessageTemplateProps> = ({
   const { variant, userName, userNameColor, template, msgId } =
     useGetMessageData(envelope);
 
-  const renderedComponents = useRenderComponent(template, TemplateComponents);
+  const renderedComponents = useRenderComponent(
+    template,
+    null,
+    TemplateComponents
+  );
 
   return (
     <TouchableOpacity
@@ -70,7 +74,9 @@ const TemplateComponents: TemplateComponentsProps = {
       });
     };
 
-    return <Text style={[chatStyles.fontRegular14Primary]}>{parseText()}HOo</Text>;
+    return (
+      <Text style={[chatStyles.fontRegular14Primary]}>{parseText()}HOo</Text>
+    );
   },
   document: (_: string, text: string, file: FileParams[] = []) => (
     <View>
@@ -87,6 +93,8 @@ const TemplateComponents: TemplateComponentsProps = {
       </Text>
     </View>
   ),
+  banner: (_x: string, _y: string) => null,
+  button: (_x: string, _y: string) => null,
 };
 
 const styles = StyleSheet.create({

@@ -493,7 +493,7 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
               ),
             }
           : {}),
-        distributorCode: customerDetails?.code,
+        customerCode: customerDetails?.code,
         ...(customerDetails?.address1 && {
           physicalAddress: {
             address1: customerDetails.address1 || '',

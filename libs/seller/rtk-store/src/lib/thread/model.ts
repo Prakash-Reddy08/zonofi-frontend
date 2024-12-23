@@ -241,14 +241,18 @@ export interface GetThreadFiltersRequest {
   };
 }
 
+
+
 export interface GetThreadFiltersResponse {
   cfas: {
     id: string;
     cfaCode: string;
+    name: string;
   }[];
   divisions: {
     id: string;
     code: string;
+    name: string;
   }[];
   members: {
     inviteId: string;
@@ -263,6 +267,8 @@ export interface GetThreadFiltersResponse {
     name: string;
   }[];
   transactionType?: string[];
+  routes: any;
+  customerSegment:any
 }
 
 export interface CustomerThreadStatusFilter {
@@ -289,6 +295,7 @@ export interface ApplyThreadsFilterBodyRequest {
   cfaIds?: any[];
   status?: ApplyThreadsFilterStatusRequest;
   customers?: string[];
+  channelIds?:string[];
 }
 
 export interface ApplyThreadsFilterStatusRequest {
@@ -315,8 +322,11 @@ export interface ThreadsFitlers {
     payment: string[];
     priceList: string[];
   };
+  channelIds: string[];
   teamMember: string[];
   customer: string[];
+  cfaList: string[];
+  divisionList: string[];
   issueThreadTransaction: string[];
   filteredChannels: string[];
 }
@@ -330,7 +340,10 @@ export const threadsFiltersInitialState = {
     payment: [],
     priceList: [],
   },
+  channelIds: [],
   teamMember: [],
+  cfaList: [],
+  divisionList: [],
   customer: [],
   issueThreadTransaction: [],
   filteredChannels: [],

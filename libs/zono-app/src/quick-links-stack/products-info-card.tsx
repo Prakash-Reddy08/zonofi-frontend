@@ -66,14 +66,12 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
   isHideAddToCartOrOrder = false,
   screen = '',
   onProductItemPress,
-    requiredSecondSection,
+  requiredSecondSection,
   cfaId: currentCfaId,
   isShowImg = true,
 }) => {
   const CategoryList = useAppSelector(getCategoriesList);
   const allSelectedItems = useAppSelector(getAllSelectedItems);
-  const [qnty, setQnty] = React.useState<number>();
-
   const sortedAssets = React.useMemo(
     () =>
       cloneDeep(item?.assets)?.sort((a, b) => a?.sequenceNo - b?.sequenceNo),
@@ -111,11 +109,6 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
       type === ProductCardType.ORDER,
     [isHideAddToCartOrOrder, item?.isLocked, type]
   );
-
-  const onUpdateQntHandler = React.useCallback((qnty: number) => {
-    setQnty(qnty);
-  }, []);
-
   const ProductsInfoCardData = () => {
     return (
       <ThreeVerticalSectionsCard
@@ -181,8 +174,8 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
           </View>
         }
         secondSection={
-            requiredSecondSection ? (
-              requiredSecondSection
+          requiredSecondSection ? (
+            requiredSecondSection
           ) : (
             <View
               style={[
@@ -198,22 +191,9 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
                 <View
                   style={[globalStyles.flexRow, globalStyles.alignItemsCenter]}
                 >
-                  {/* {!!qnty && (
-                    <Text
-                      style={[
-                        globalStyles.ttHovesMedium12,
-                        {
-                          color: colors['lightTheme'].primaryTextBlack,
-                        },
-                      ]}
-                    >
-                      {getFormattedAmount(qnty * item?.price)}
-                    </Text>
-                  )} */}
                   <AddToCart
                     selectedOrder={item}
                     variant={AddToCartVariant.LIST}
-                    // onUpdateQntHandler={onUpdateQntHandler}
                   />
                 </View>
               )}

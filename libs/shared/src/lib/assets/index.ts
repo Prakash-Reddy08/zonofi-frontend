@@ -302,6 +302,9 @@ import ArrowLeftIcon from './svgs/arrowLeft.svg';
 import View from './svgs/view-icon.svg';
 import CloseRed from './svgs/closeRed.svg';
 import ArrowDownDark from './svgs/arrowDownBlack.svg';
+import CampaignDefaultTemplate from './svgs/campaign-default-template.svg';
+import ProductDefaultTemplate from './svgs/product-default-template.svg';
+
 export const SHARED_PNGS = {
   DefaultSize: DefaultSize,
   CampaignIcon: Campaign,
@@ -604,4 +607,6 @@ export const SHARED_SVGS = {
   CaretDownIcon,
   CloseRed,
   ArrowDownDark,
+  CampaignDefaultTemplate,
+  ProductDefaultTemplate,
 };
