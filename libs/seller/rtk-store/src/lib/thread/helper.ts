@@ -7,7 +7,7 @@ import {
 import {
   CustomerThreadStatusFilter,
   GetThreadFiltersResponse,
-  TreeTypeFilter,
+  CustomerThreadTreeTypeFilter,
 } from './model';
 import { ThunkDispatch } from 'redux-thunk';
 import { AnyAction } from 'redux';
@@ -117,7 +117,7 @@ export const handleIssueStatusFilters = (
   );
 };
 
-export function handleConvertToTreeInput(data: TreeTypeFilter) {
+export function handleConvertToTreeInput(data: CustomerThreadTreeTypeFilter) {
   function processItem(item) {
     const value = item?.name || item?.channelName;
     const id = item?.id;

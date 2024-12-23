@@ -16,7 +16,7 @@ import {
   ApplyThreadsFilterRequest,
   ApplyThreadsFilterResponse,
   CustomerThreadStatusFilter,
-  TreeTypeFilter,
+  CustomerThreadTreeTypeFilter,
 } from './model';
 import {
   updateCurrentChannel,
@@ -227,7 +227,7 @@ export const threadApi = Api.injectEndpoints({
               );
 
               const routesData = handleConvertToTreeInput(
-                data?.routes as TreeTypeFilter
+                data?.routes as CustomerThreadTreeTypeFilter
               );
               dispatch(
                 addTreeInputItems({
@@ -237,7 +237,7 @@ export const threadApi = Api.injectEndpoints({
               );
 
               const segmentData = handleConvertToTreeInput(
-                data?.customerSegment as TreeTypeFilter
+                data?.customerSegment as CustomerThreadTreeTypeFilter
               );
               dispatch(
                 addTreeInputItems({

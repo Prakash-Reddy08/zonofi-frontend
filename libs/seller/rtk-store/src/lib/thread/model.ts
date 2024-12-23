@@ -269,8 +269,8 @@ export interface GetThreadFiltersResponse {
     name: string;
   }[];
   transactionType?: string[];
-  customerSegment: TreeTypeFilter;
-  routes: TreeTypeFilter;
+  customerSegment: CustomerThreadTreeTypeFilter;
+  routes: CustomerThreadTreeTypeFilter;
 }
 
 export interface CustomerThreadStatusFilter {
@@ -333,7 +333,7 @@ export interface ThreadsFitlers {
   filteredChannels: string[];
 }
 
-export interface TreeTypeFilter {
+export interface CustomerThreadTreeTypeFilter {
   folders: Folder[];
   rootChannels: Channel[];
 }
