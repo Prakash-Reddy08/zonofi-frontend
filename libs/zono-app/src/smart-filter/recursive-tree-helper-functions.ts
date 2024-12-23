@@ -5,20 +5,20 @@ export const updateTreeData = (
   items: TreeInput[],
   targetId: string
 ): TreeInput[] => {
-  return items.map((item) => {
-    if (item.id === targetId) {
-      const checkSelected = item.selected || false;
-      if (item.TreeData.length === 0) {
+  return items?.map((item) => {
+    if (item?.id === targetId) {
+      const checkSelected = item?.selected || false;
+      if (item?.TreeData?.length === 0) {
         return {
           ...item,
           selected: !checkSelected,
         };
       }
     }
-    if (item.TreeData.length > 0) {
+    if (item?.TreeData?.length > 0) {
       return {
         ...item,
-        TreeData: updateTreeData(item.TreeData, targetId),
+        TreeData: updateTreeData(item?.TreeData, targetId),
       };
     }
     return item;

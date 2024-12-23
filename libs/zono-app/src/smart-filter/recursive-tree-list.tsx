@@ -55,7 +55,7 @@ export const RecursiveTreeList: React.FC<RecursiveTreeListProps> = ({
           onPress={() => onTreeItemPress(item?.id)}
           style={[globalStyles.mB14, globalStyles.flexRowAlCenter]}
         >
-          {item?.TreeData.length > 0 ? (
+          {item?.TreeData?.length > 0 ? (
             <>
               {openTreeRoute[item?.id] ? (
                 <SVGS.ArrowDownFilled />
@@ -106,7 +106,7 @@ export const RecursiveTreeList: React.FC<RecursiveTreeListProps> = ({
 
         {/* Rendering child TreeData recursively */}
         {openTreeRoute[item?.id] &&
-          item?.TreeData.map((child: TreeInput, index) =>
+          item?.TreeData?.map((child: TreeInput, index) =>
             renderRecursiveItem(child, level + 1)
           )}
       </View>

@@ -26,6 +26,7 @@ import {
 } from '../channel';
 import { isWeb } from '@zonofi/common';
 import {
+  TreeInput,
   TreeInputItemOptions,
   addListInputItems,
   addTreeInputItems,
@@ -231,7 +232,7 @@ export const threadApi = Api.injectEndpoints({
               );
               dispatch(
                 addTreeInputItems({
-                  inputItems: routesData?.TreeData,
+                  inputItems: routesData?.TreeData as TreeInput[],
                   key: TreeInputItemOptions.threadRoutes,
                 })
               );
@@ -241,7 +242,7 @@ export const threadApi = Api.injectEndpoints({
               );
               dispatch(
                 addTreeInputItems({
-                  inputItems: segmentData?.TreeData,
+                  inputItems: segmentData?.TreeData as TreeInput[],
                   key: TreeInputItemOptions.threadSegments,
                 })
               );

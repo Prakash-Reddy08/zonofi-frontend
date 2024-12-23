@@ -11,6 +11,7 @@ import {
 } from './model';
 import { ThunkDispatch } from 'redux-thunk';
 import { AnyAction } from 'redux';
+import { Channel, Folder } from '../channel';
 
 export const getCommonThreadFilterItems = (
   data: GetThreadFiltersResponse
@@ -117,29 +118,46 @@ export const handleIssueStatusFilters = (
   );
 };
 
-export function handleConvertToTreeInput(data: CustomerThreadTreeTypeFilter) {
-  function processItem(item) {
-    const value = item?.name || item?.channelName;
-    const id = item?.id;
+export function handleConvertToTreeInput(input: CustomerThreadTreeTypeFilter) {
+  const processFolder = (folder) => {
+    const validChannels = folder.channels.filter(
+      (channel: Channel) => channel.channelName
+    );
 
-    // Process both channels and subFolders, if available
-    const treeData = [
-      ...(item?.subFolders ? item.subFolders.map(processItem) : []),
-      ...(item?.channels ? item.channels.map(processItem) : []),
-    ];
+    const validSubFolders = folder.subFolders
+      .map((subFolder: Folder) => processFolder(subFolder))
+      .filter((sub: Folder) => sub !== null);
+
+    if (validChannels.length === 0 && validSubFolders.length === 0) {
+      return null;
+    }
 
     return {
-      id: id,
+      id: folder.id,
+      value: folder.name,
       selected: false,
-      value: value,
-      TreeData: treeData,
+      TreeData: [
+        ...validChannels.map((channel: Channel) => ({
+          id: channel.id,
+          value: channel.channelName,
+        })),
+        ...validSubFolders,
+      ],
     };
-  }
+  };
+
+  const folders = input.folders
+    .map((folder) => processFolder(folder))
+    .filter((folder) => folder !== null);
+
+  const rootChannels = input.rootChannels.map((channel) => ({
+    id: channel.id,
+    value: channel.channelName,
+    selected: false,
+    TreeData: [],
+  }));
 
   return {
-    TreeData: [
-      ...data.folders.map(processItem),
-      ...data.rootChannels.map(processItem),
-    ],
+    TreeData: [...folders, ...rootChannels],
   };
 }
