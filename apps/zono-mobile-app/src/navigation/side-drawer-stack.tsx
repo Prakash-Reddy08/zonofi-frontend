@@ -1,14 +1,7 @@
 import { createDrawerNavigator } from '@react-navigation/drawer';
-import {
-  getUserId,
-  getWorkspace,
-  getWorkspaceId,
-  store,
-  useGetLoggedInUserType,
-} from '@zonofi/seller-rtk-store';
+import { getUserId, store } from '@zonofi/seller-rtk-store';
 import {
   ACTUAL_WIDTH,
-  InviteUserType,
   MainSideDrawer,
   ZONOAPPROUTES,
   colors,
@@ -16,24 +9,14 @@ import {
 import { usePubNub } from 'pubnub-react';
 import React from 'react';
 import { SideDrawerStackParamList } from '@zonofi/zono-app';
-import {
-  usePubnubListener,
-  useGetUnreadMessageCount,
-  useGetAllChannelsMetaData,
-} from '@zonofi/chats-common';
+import { usePubnubListener } from '@zonofi/chats-common';
 import { BottomNavigationStack } from './bottom-navigation-stack';
 
-export const SideDrawerStack: React.FC = () => {
-  const Drawer = createDrawerNavigator<SideDrawerStackParamList>();
-  const loggedInUserType = useGetLoggedInUserType();
-  const isDistributor = loggedInUserType === InviteUserType.DISTRIBUTOR;
+const Drawer = createDrawerNavigator<SideDrawerStackParamList>();
 
+export const SideDrawerStack: React.FC = () => {
   const pubnub = usePubNub();
   const userId = getUserId(store.getState());
-  const workspace = getWorkspace(store.getState());
-  const workspaceId = getWorkspaceId(store.getState());
-  const principalWorkspaceIds =
-    workspace.principal?.map((x) => x.principalWorkspaceId) || [];
 
   usePubnubListener();
 
@@ -52,11 +35,6 @@ export const SideDrawerStack: React.FC = () => {
       }
     }
   }, [pubnub, userId]);
-
-  useGetUnreadMessageCount(!isDistributor ? workspaceId : '');
-  useGetAllChannelsMetaData(
-    isDistributor ? principalWorkspaceIds : [workspaceId]
-  );
 
   return (
     <Drawer.Navigator
