@@ -120,11 +120,11 @@ export const handleIssueStatusFilters = (
 
 export function handleConvertToTreeInput(input: CustomerThreadTreeTypeFilter) {
   const processFolder = (folder) => {
-    const validChannels = folder.channels.filter(
-      (channel: Channel) => channel.channelName
+    const validChannels = folder?.channels.filter(
+      (channel: Channel) => channel?.channelName
     );
 
-    const validSubFolders = folder.subFolders
+    const validSubFolders = folder?.subFolders
       .map((subFolder: Folder) => processFolder(subFolder))
       .filter((sub: Folder) => sub !== null);
 
@@ -133,12 +133,12 @@ export function handleConvertToTreeInput(input: CustomerThreadTreeTypeFilter) {
     }
 
     return {
-      id: folder.id,
-      value: folder.name,
+      id: folder?.id,
+      value: folder?.name,
       TreeData: [
         ...validChannels.map((channel: Channel) => ({
-          id: channel.id,
-          value: channel.channelName,
+          id: channel?.id,
+          value: channel?.channelName,
           selected: false,
         })),
         ...validSubFolders,
@@ -146,13 +146,13 @@ export function handleConvertToTreeInput(input: CustomerThreadTreeTypeFilter) {
     };
   };
 
-  const folders = input.folders
+  const folders = input?.folders
     .map((folder) => processFolder(folder))
     .filter((folder) => folder !== null);
 
-  const rootChannels = input.rootChannels.map((channel) => ({
-    id: channel.id,
-    value: channel.channelName,
+  const rootChannels = input?.rootChannels.map((channel) => ({
+    id: channel?.id,
+    value: channel?.channelName,
     selected: false,
     TreeData: [],
   }));
