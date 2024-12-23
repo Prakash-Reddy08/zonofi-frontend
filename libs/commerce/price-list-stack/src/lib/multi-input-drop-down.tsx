@@ -21,6 +21,7 @@ interface MultiInputDropDownProps {
   setAvatar?: React.ReactNode;
   searchable?: boolean;
   onSearch?: (searchTerm: string) => void;
+  disabled?: boolean;
 }
 
 const uncheckedIcon = (
@@ -57,6 +58,7 @@ export const MultiInputDropDwon = (props: MultiInputDropDownProps) => {
     setAvatar,
     searchable,
     onSearch,
+    disabled = false,
   } = props;
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -96,6 +98,7 @@ export const MultiInputDropDwon = (props: MultiInputDropDownProps) => {
             fontWeight: '500',
           },
         }}
+        disabled={disabled}
         ListboxProps={{
           sx: {
             '& .MuiAutocomplete-option[aria-selected="true"]': {

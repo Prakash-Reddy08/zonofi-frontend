@@ -80,21 +80,22 @@ const getBannerInfo = (
   type: TemplateKeys,
   actions: Record<string, string>
 ): { type: BannerTypeKeys; timetoken: string } | null => {
-  const recentAction = Object.entries(actions)?.[0];
-  const action = recentAction?.[0];
-  const timetoken = recentAction?.[1];
-  switch (type) {
-    case 'campaign':
-      if (action === 'EX_MESSAGE_SEEN') {
-        return {
-          type: 'impression',
-          timetoken: timetoken,
-        };
-      }
-      return null;
-    default:
-      return null;
+  for (const action in actions) {
+    const timetoken = actions[action];
+    switch (type) {
+      case 'campaign':
+        if (action === 'EX_MESSAGE_SEEN') {
+          return {
+            type: 'impression',
+            timetoken: timetoken,
+          };
+        }
+        return null;
+      default:
+        return null;
+    }
   }
+  return null;
 };
 
 const getUserStatusActions = (

@@ -51,12 +51,7 @@ export const useFooter = (props: FooterProps) => {
       case 'Customers':
         return !isEmpty(customersIds);
       case 'Preview':
-        return (
-          !isEmpty(startDate) &&
-          !isEmpty(endDate) &&
-          !isEmpty(startTime) &&
-          !isEmpty(endTime)
-        );
+        return true;
     }
   };
 

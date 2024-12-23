@@ -102,4 +102,5 @@ const TemplateComponents: TemplateComponentsProps = {
     </div>
   ),
   banner: (_x: string, _y: string) => null,
+  button: (_x: string, _y: string) => null,
 };

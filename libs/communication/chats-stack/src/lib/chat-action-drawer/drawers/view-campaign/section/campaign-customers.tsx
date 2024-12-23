@@ -15,9 +15,9 @@ import {
   CustomFilters,
   CustomTextInputItems,
   CustomListInputItems,
-  CustomFilterTypes,
 } from '@zonofi/seller-design-system';
 import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
+import { ListInputItemOptions, StringInputItemOptions } from '@zonofi/seller-rtk-store';
 
 interface CampaignCustomersProps {
   setSelectedTab: React.Dispatch<React.SetStateAction<string>>;
@@ -154,16 +154,21 @@ export const CampaignCustomers: React.FC<CampaignCustomersProps> = ({
           <CustomFilters
             listInputItems={listInputItems}
             textInputItems={textInputsItems}
-            filterTypes={
-              filterTab === 0
-                ? [CustomFilterTypes.LIST_INPUT]
-                : [CustomFilterTypes.SEARCH_INPUT]
-            }
             tabs={{
-              tabItems: [{ tabName: 'Status' }, { tabName: 'Others' }],
-              selectedTab: filterTab,
-              tabButtonStyle: {},
-              setSelectedTab: setFilterTab,
+              tabItems: [
+                {
+                  tabName: 'Status',
+                  tabIds: [ListInputItemOptions.messageStatus],
+                },
+                {
+                  tabName: 'Customer Segments',
+                  tabIds: [ListInputItemOptions.customerSegments],
+                },
+                {
+                  tabName: 'Others',
+                  tabIds: [StringInputItemOptions.customerCode],
+                },
+              ],
             }}
           />,
         ]}

@@ -296,6 +296,8 @@ import DefaultPicture from './svgs/default-picture.svg';
 import TimeIcon from './svgs/time-icon.svg';
 import ArrowLeftIcon from './svgs/arrowLeft.svg';
 import View from './svgs/view-icon.svg';
+import CampaignDefaultTemplate from './svgs/campaign-default-template.svg';
+import ProductDefaultTemplate from './svgs/product-default-template.svg';
 
 export const SHARED_PNGS = {
   DefaultSize: DefaultSize,
@@ -592,5 +594,7 @@ export const SHARED_SVGS = {
   DefaultPicture,
   TimeIcon,
   ArrowLeftIcon,
-  View
+  View,
+  CampaignDefaultTemplate,
+  ProductDefaultTemplate
 };
