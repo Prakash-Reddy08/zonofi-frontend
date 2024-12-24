@@ -568,19 +568,22 @@ export const useChatActionCreateCampaign = () => {
       formData.append('adId', addId || '');
       formData.append('postId', postId || '');
     }
-
-    formData.append(
-      'startDate',
-      `${timings?.startDate?.format('YYYY-MM-DD')} ${timings?.startTime?.format(
-        'HH:mm:ss'
-      )}` || ''
-    );
-    formData.append(
-      'endDate',
-      `${timings?.endDate?.format('YYYY-MM-DD')} ${timings?.endTime?.format(
-        'HH:mm:ss'
-      )}` || ''
-    );
+    if (!_.isEmpty(timings?.startDate) && !_.isEmpty(timings?.startTime)) {
+      formData.append(
+        'startDate',
+        `${timings?.startDate?.format(
+          'YYYY-MM-DD'
+        )} ${timings?.startTime?.format('HH:mm:ss')}` || ''
+      );
+    }
+    if (!_.isEmpty(timings?.endDate) && !_.isEmpty(timings?.endTime)) {
+      formData.append(
+        'endDate',
+        `${timings?.endDate?.format('YYYY-MM-DD')} ${timings?.endTime?.format(
+          'HH:mm:ss'
+        )}` || ''
+      );
+    }
 
     if (sendNow) {
       const channelCustomers = currentChannel?.customers?.map(
@@ -909,7 +912,7 @@ export const useChatActionCreateCampaign = () => {
     }
     if (activeScreen === ActiveCampaignView.CREATE_CAMPAIGN_VIEW) {
       clearData('');
-      setActiveScreen(ActiveCampaignView.Campaign_List_View);
+      setActiveScreen(ActiveCampaignView.TEMPLATE_VIEW);
     } else if (activeScreen === ActiveCampaignView.PRODUCT_SELECT_VIEW) {
       setActiveScreen(ActiveCampaignView.CREATE_CAMPAIGN_VIEW);
     } else if (activeScreen === ActiveCampaignView.PREVIEW_VIEW) {
@@ -1005,6 +1008,6 @@ export const useChatActionCreateCampaign = () => {
     openStates,
     setTimings,
     timings,
-    workspace
+    workspace,
   };
 };

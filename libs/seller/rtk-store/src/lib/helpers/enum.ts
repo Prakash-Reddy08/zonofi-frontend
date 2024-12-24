@@ -184,6 +184,7 @@ export enum ActiveCampaignView {
   TEMPLATE_VIEW = 'Template View',
   PREVIEW_VIEW = 'Preview View',
   CREATE_CAMPAIGN_VIEW = 'Create Campaign View',
+  EDIT_CAMPAIGN_VIEW = 'Edit Campaign View',
   PRODUCT_SELECT_VIEW = 'Product Select View',
   Campaign_List_View = 'Campaign_List_View',
   Campaign_Edit_View = 'Campaign_Edit_View',
