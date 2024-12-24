@@ -22,7 +22,24 @@ export const ProductApi = zonoApi.injectEndpoints({
         params: args.params,
       }),
     }),
+    parseFile: builder.mutation<
+      string,
+      { sellerWorkspaceId: string; body: FormData }
+    >({
+      query(arg) {
+        const { sellerWorkspaceId, body } = arg;
+        return {
+          url: `hub/bot/api/v1/parse-file`,
+          method: 'POST',
+          params: { sellerWorkspaceId },
+          body: body,
+        };
+      },
+      transformResponse: (response: { parsedText: string }) => {
+        return response.parsedText;
+      },
+    }),
   }),
 });
 
-export const { useGetProductsMutation } = ProductApi;
+export const { useGetProductsMutation, useParseFileMutation } = ProductApi;
