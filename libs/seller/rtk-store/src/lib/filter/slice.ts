@@ -109,6 +109,7 @@ const initialState: FiltersState = {
     [SiftScreenEnum.SALES_LEADERBOARD_REPORT]: undefined,
     [SiftScreenEnum.CAMPAIGN_LIST_SCREEN]: undefined,
     [SiftScreenEnum.SEND_CAMPAIGN_SCREEN]: undefined,
+    [SiftScreenEnum.CUSTOMER_SCREEN]: undefined,
   },
   threadsFilters: {
     transactionStatus: {
@@ -119,8 +120,12 @@ const initialState: FiltersState = {
       payment: [],
       priceList: [],
     },
+    routes: [],
+    customerSegment:[],
     teamMember: [],
     customer: [],
+    cfaList: [],
+    divisionList: [],
     issueThreadTransaction: [],
     filteredChannels: [],
   },
@@ -238,6 +243,16 @@ export const filtersSlice = createSlice({
       if (state.filters.listInputItem) {
         state.filters.listInputItem[
           action.payload.key as ListInputItemOptions
+        ] = action.payload.value;
+      }
+    },
+    updateTreeInputItem(
+      state,
+      action: PayloadAction<{ value: TreeInput[]; key: string }>
+    ) {
+      if (state.filters.treeInputItem) {
+        state.filters.treeInputItem[
+          action.payload.key as TreeInputItemOptions
         ] = action.payload.value;
       }
     },
@@ -548,6 +563,7 @@ export const filtersSlice = createSlice({
 });
 
 export const {
+  updateTreeInputItem,
   updateListInputItem,
   addListInputItems,
   addTreeInputItems,

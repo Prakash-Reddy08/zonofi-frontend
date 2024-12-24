@@ -1080,12 +1080,13 @@ export const CustomersData: React.FC<CustomerListProps> = ({
           }}
           selectedCountText={`${selectedRows.length} Customers Selected`}
           primaryBtnIcon="arrowright"
-          primaryBtnText="Select Segments"
+          primaryBtnText="Select"
           selectedSegments={selectedRows.length}
           primaryBtnStyles={{
-            width: '212px',
+            width: '120px',
             minHeight: '44px',
           }}
+          bgColor={assignSegments ? '#102a43' : '#451314'}
         />
       ) : null}
       {segmentDrawerType !== null && (

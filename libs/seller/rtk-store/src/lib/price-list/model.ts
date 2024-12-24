@@ -89,6 +89,7 @@ export interface PriceListRequest {
   customerIds?: string[];
   criteria?: string[];
   status?: string;
+  segments?: any;
 }
 
 export interface PriceListSearchRequest {
@@ -138,6 +139,7 @@ export interface PriceListFilterResponse {
   customers: Customer[];
   cfa: CfaItem[];
   status: string[];
+  segment: any;
 }
 
 interface CfaItem {
@@ -168,6 +170,7 @@ export enum CriteriaEnum {
   PINCODE_CFA = 'pinCode-cfa-price',
   PINCODE_CUSTOMER = 'pinCode-customer-price',
   PINCODE_CFA_CUSTOMER = 'pinCode-cfa-customer-price',
+  SEGMENT='segment-price'
 }
 
 export interface CreatePriceListBody {
@@ -191,7 +194,7 @@ export interface UpdatedVlaue {
 export interface PriceConditions {
   cfaIds: string[];
   customerIds: string[];
-  pinCodes: string[];
+  segementIds: string[];
 }
 
 export interface GetPriceListItemsRequest {
@@ -267,7 +270,8 @@ export interface PriceListState {
   cfaValue: { name: string; id: string }[];
   customerValue: { name: string; id: string }[];
   pincodeValue: { name: string; id: string }[];
-
+  segmentValue: { name: string; id: string }[];
+  segmentIds: string[];
   cfaIds: string[];
   customerIds: string[];
   pincode?: string[];

@@ -6,7 +6,7 @@ import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../../constants';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 
 interface CampaignCustomerLoaderInterface {
-  containerStyle: ViewStyle;
+  containerStyle?: ViewStyle;
 }
 
 export const CampaignCustomerLoader: React.FC<

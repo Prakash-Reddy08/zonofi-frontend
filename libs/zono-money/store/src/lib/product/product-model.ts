@@ -141,6 +141,7 @@ export interface ProductVariant {
     sequenceNo: number;
     subType: string;
   }[];
+  categories: ProductVariantCategory[];
 }
 
 export interface ProductPromotion {
@@ -188,6 +189,14 @@ export interface CatalogListData {
   discountedPrice?: number;
   productImage?: string;
   updatingQty?: boolean;
+  isLoading?: boolean;
+  categories?: ProductVariantCategory[];
+}
+
+export interface ProductVariantCategory {
+  categoryId: number;
+  categoryName: string;
+  categoryCode: string;
 }
 
 export interface CatalogueOrderSummary {
@@ -200,4 +209,30 @@ export interface CatalogueOrderSummary {
 export enum SchemeTypes {
   BUYXGETY = 'buy_x_get_y_free',
   PRODUCTDISCOUNT = 'products_percentage_discount',
+}
+
+export interface CatalogProducts {
+  name: string;
+  image: string;
+  price: number;
+  promotions: CatalogProductsPromotion[];
+  tags: any[];
+  qtyInCart: number;
+}
+
+export interface CatalogProductsPromotion {
+  id: number;
+  name: string;
+  promotionType: string;
+  promotionCode: string;
+  enabled: boolean;
+  startsAt: any;
+  endsAt: any;
+  productVariantId: number;
+  discount: string;
+  discountType: any;
+  minQtyASC: number;
+  freeQtyASC: number;
+  promotionSubType: number;
+  promotion: string;
 }

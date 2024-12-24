@@ -122,7 +122,6 @@ export const CampaignPreview: React.FC<CampaignPreviewProps> = ({
                   onChange('endTime', newValue);
                 }}
                 endAdornment={getImageIcon(SHARED_SVGS.TimeIcon, '0px')}
-                isRequired
                 error={false}
                 inputFieldProps={{ padding: '8px 10px' }}
               />
@@ -133,7 +132,15 @@ export const CampaignPreview: React.FC<CampaignPreviewProps> = ({
         <div className="campaign-preview-card">
           <GetString text="Template Details" fontStyle="semibold" />
           <GetString text={`🏠 ${workspace.spaceName}`} fontStyle="semibold" />
-          <div>{processText(campaignData, theme)}</div>
+          <div>
+            {processText(
+              {
+                messages: campaignData?.messages,
+                templateDescription: campaignData?.templateDescription ?? '',
+              },
+              theme
+            )}
+          </div>
           <GetString
             text="📦 Limited stock, so hurry!"
             fontStyle="semibold"

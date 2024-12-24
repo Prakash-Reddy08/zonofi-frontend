@@ -60,6 +60,7 @@ export interface CampaignDataProps {
   endTime?: any;
   productList?: {
     imgUrl: string;
+    messages: {id: string, value: string}[];
     productDescription: string;
   }[];
 }
@@ -111,8 +112,6 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
     setRecentAddedProductIds,
     setIsDetailsUpdated,
   });
-
-  console.log('actionType', actionType);
 
   return (
     <>

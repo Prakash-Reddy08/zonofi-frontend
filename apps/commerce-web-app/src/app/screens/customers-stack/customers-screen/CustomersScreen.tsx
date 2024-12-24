@@ -55,6 +55,7 @@ import {
   ColumnConfig,
   CustomerActions,
   getUserId,
+  SiftScreenEnum,
   getActionToastData,
   updateActionToastDataVisibility,
 } from '@zonofi/seller-rtk-store';
@@ -930,7 +931,7 @@ const Customers: React.FC = () => {
                             },
                           ]}
                         >
-                          Assign Segments
+                          Assign Segments/Routes
                         </Text>
                       </View>
                     </Pressable>
@@ -981,7 +982,7 @@ const Customers: React.FC = () => {
                             },
                           ]}
                         >
-                          Remove Segments
+                          Remove Segments/Routes
                         </Text>
                       </View>
                     </Pressable>
@@ -1344,6 +1345,7 @@ const Customers: React.FC = () => {
             download={{
               onClick: () => setIsOpenDownloads(true),
             }}
+            SiftScreenType={SiftScreenEnum.CUSTOMER_SCREEN}
             extraJSXElements={
               isZonoDigital &&
               loggedInUser !== 'distributor' &&

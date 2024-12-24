@@ -1,4 +1,4 @@
-import _, { camelCase, startCase } from 'lodash';
+import _ from 'lodash';
 import { Api } from '../api';
 import {
   CreateIssueThread,
@@ -16,6 +16,7 @@ import {
   ApplyThreadsFilterRequest,
   ApplyThreadsFilterResponse,
   CustomerThreadStatusFilter,
+  CustomerThreadTreeTypeFilter,
 } from './model';
 import {
   updateCurrentChannel,
@@ -25,18 +26,17 @@ import {
 } from '../channel';
 import { isWeb } from '@zonofi/common';
 import {
+  TreeInput,
   TreeInputItemOptions,
   addListInputItems,
   addTreeInputItems,
   mapDataToInputItemsFromAppliedFilter,
 } from '../filter';
 import {
-  RoutesData,
-  SegmentsData,
   getCommonThreadFilterItems,
+  handleConvertToTreeInput,
   handleCustomerStatusFilters,
   handleIssueStatusFilters,
-  handleTreeToFilterData,
 } from './helper';
 
 export const threadApi = Api.injectEndpoints({
@@ -227,29 +227,22 @@ export const threadApi = Api.injectEndpoints({
                 data?.status as CustomerThreadStatusFilter
               );
 
-              //demo datas
-              const routesData = handleTreeToFilterData(
-                RoutesData,
-                'id',
-                'city',
-                'city'
+              const routesData = handleConvertToTreeInput(
+                data?.routes as CustomerThreadTreeTypeFilter
               );
               dispatch(
                 addTreeInputItems({
-                  inputItems: routesData,
+                  inputItems: routesData?.TreeData as TreeInput[],
                   key: TreeInputItemOptions.threadRoutes,
                 })
               );
 
-              const segmentData = handleTreeToFilterData(
-                SegmentsData,
-                'id',
-                'name',
-                'name'
+              const segmentData = handleConvertToTreeInput(
+                data?.customerSegment as CustomerThreadTreeTypeFilter
               );
               dispatch(
                 addTreeInputItems({
-                  inputItems: segmentData,
+                  inputItems: segmentData?.TreeData as TreeInput[],
                   key: TreeInputItemOptions.threadSegments,
                 })
               );

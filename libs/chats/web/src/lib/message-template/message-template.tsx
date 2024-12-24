@@ -245,6 +245,7 @@ const TemplateComponents = (
   banner: (type: string, text: string) => (
     <Banner type={type as BannerTypeKeys} timetoken={text} />
   ),
+  button: (_x: string, _y: string) => null,
 });
 
 export const MessageTemplate = React.memo(MessageTemplateView);

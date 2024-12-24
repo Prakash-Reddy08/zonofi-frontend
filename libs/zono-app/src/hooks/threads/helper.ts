@@ -1,7 +1,9 @@
 import {
   FilterInputs,
   getSelectedFilterIds,
+  getSelectedTreeFilterValues,
   ListInputItemOptions,
+  TreeInputItemOptions,
 } from '@zonofi/seller-rtk-store';
 
 const getStatusFilterKeys = (status: string[], key: string): string[] =>
@@ -25,6 +27,16 @@ const buildCustomerThreadPayload = (appliedFilters: FilterInputs) => {
     ListInputItemOptions.divisions
   );
 
+  const routes = getSelectedTreeFilterValues(
+    appliedFilters,
+    TreeInputItemOptions.threadRoutes
+  );
+
+  const segments = getSelectedTreeFilterValues(
+    appliedFilters,
+    TreeInputItemOptions.threadSegments
+  );
+
   return {
     channelType: 'C',
     teamMemberIds: teamMember,
@@ -38,6 +50,7 @@ const buildCustomerThreadPayload = (appliedFilters: FilterInputs) => {
       payment: getStatusFilterKeys(status, 'payment'),
       priceList: getStatusFilterKeys(status, 'priceList'),
     },
+    channelIds: [...routes, ...segments],
     customers: [],
   };
 };

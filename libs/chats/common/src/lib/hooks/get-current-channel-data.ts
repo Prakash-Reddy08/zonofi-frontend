@@ -40,6 +40,8 @@ export const useGetCurrentChannelData = () => {
     transactionType,
     optedOut,
     marketingMessageLimitExhausted,
+    customerInfo,
+    customerName,
   } = channel || {};
   const customerTeamMembers = customers
     .flatMap((x) => x.team)
@@ -113,5 +115,7 @@ export const useGetCurrentChannelData = () => {
     transactionType,
     optedOut,
     marketingMessageLimitExhausted,
+    customerDetails: customerInfo,
+    customerName,
   };
 };
