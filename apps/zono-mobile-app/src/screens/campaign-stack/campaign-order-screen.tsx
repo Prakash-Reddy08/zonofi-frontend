@@ -17,6 +17,7 @@ import {
   globalStyles,
   ListShimmerLoader,
   ProductsInfoCard,
+  ProductsScreenSearchFilterModal,
   SelectionTabs,
   Strings,
   SVGS,
@@ -30,13 +31,15 @@ import {
 import { camelCase, isEmpty, startCase } from 'lodash';
 import React from 'react';
 import { ActivityIndicator, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export const CampaignOrderScreen: React.FC<
   CampaignStackNavProps<'CampaignOrderScreen'>
 > = ({ navigation, route }) => {
   // Destructuring route params
   const { id: campaignId } = route?.params || {};
-
+  // Ref
+  const productSearchModalRef = React.useRef(null);
   // Rtk Query
   const [fetchCampaignProduct, campaignProductsResponse] =
     useGetCampaignProductsMutation();
@@ -62,6 +65,7 @@ export const CampaignOrderScreen: React.FC<
     pageNo: pageNo,
     resetPageNo: resetPageNo,
   });
+  const bottomInsets = useSafeAreaInsets().bottom;
 
   // data manipulation
   const totalSkuCounts = cartData?.[0]?.skuCount;
@@ -104,6 +108,7 @@ export const CampaignOrderScreen: React.FC<
 
   // Navigation Handlers
   const handleGoBack = () => navigation.canGoBack() && navigation.goBack();
+  const handleSearch = () => productSearchModalRef.current?.present();
   const navigateToCart = React.useCallback(() => {
     // @ts-ignore
     navigation.navigate(ZONOAPPROUTES.CART_STACK, {
@@ -190,6 +195,7 @@ export const CampaignOrderScreen: React.FC<
         subHeaderText={subHeaderText}
         subHeaderTextWidth={ACTUAL_WIDTH * 0.8}
         onCartClick={navigateToCart}
+        onSearchClick={handleSearch}
       />
       <SelectionTabs
         selectionTabs={tabList}
@@ -251,7 +257,11 @@ export const CampaignOrderScreen: React.FC<
         buttonText={Strings.VIEW_CART}
         gradientColors={Object.values(colors['lightTheme'].shadowGreenGradient)}
         topGradientStyles={{ position: 'relative' }}
-        gradientStyles={[{ bottom: 2 }]}
+        gradientStyles={[{ bottom: 4 + bottomInsets }]}
+      />
+      <ProductsScreenSearchFilterModal
+        ref={productSearchModalRef}
+        navigation={navigation}
       />
     </View>
   );

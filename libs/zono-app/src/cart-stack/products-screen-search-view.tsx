@@ -22,10 +22,18 @@ interface ProductsScreenSearchViewProps {
   closeSearch?: () => void;
   fromCart?: boolean;
   screen?: string;
+  isShowInitialData?: boolean;
 }
 export const ProductsScreenSearchView: React.FC<
   ProductsScreenSearchViewProps
-> = ({ navigation, route, closeSearch, fromCart = false, screen = '' }) => {
+> = ({
+  navigation,
+  route,
+  closeSearch,
+  fromCart = false,
+  screen = '',
+  isShowInitialData = true,
+}) => {
   const searchKey = useAppSelector(getSearchKey);
   const catalogueConfg = useAppSelector(getCatalogConfig);
   const [productsList, setProductsList] = useState<ProductVariants[]>([]);
@@ -108,6 +116,7 @@ export const ProductsScreenSearchView: React.FC<
           screen={screen}
         />
       )}
+      isShowInitialData={isShowInitialData}
       onEndReached={handleEndReached}
     />
   );

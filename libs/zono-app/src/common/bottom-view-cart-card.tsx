@@ -84,7 +84,7 @@ export const ViewCart: React.FC<CartProps> = ({
         <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
           {screen === 'products' ? (
             <View style={[globalStyles.flexColumn]}>
-              <View style={[globalStyles.flexRowAlCenter]}>
+              <View style={[globalStyles.flexRowAlCenter, globalStyles.gap2]}>
                 <Text
                   style={[
                     { color: colors['lightTheme'].white, fontSize: 14 },
@@ -93,8 +93,8 @@ export const ViewCart: React.FC<CartProps> = ({
                 >
                   {`${totalSkuCounts} SKUs · ₹${totalOrderValue}`}
                 </Text>
-              </View>
               <SVGS.InfoWhite />
+              </View>
               <Text
                 style={[
                   { color: colors['lightTheme'].white, fontSize: 10 },
