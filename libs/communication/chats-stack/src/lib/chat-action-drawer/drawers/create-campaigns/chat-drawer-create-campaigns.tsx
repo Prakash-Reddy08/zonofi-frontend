@@ -30,7 +30,7 @@ import { TransformWrapper, TransformComponent } from 'react-zoom-pan-pinch';
 import { Toast } from '@zonofi/seller-design-system';
 import { Avatar } from '@zonofi/chats-web';
 import { CampaignMobilePreview, processText } from './mobile-preview';
-import { GetString } from '@zonofi/zo-components';
+import { GetString, ZoDatePicker, ZoTimePicker } from '@zonofi/zo-components';
 import { useChatActionCreateCampaign } from './hooks/chat-action-create-campaign';
 import Switch from 'react-js-switch';
 import { Templates } from '@zonofi/commerce-campaign-stack';
@@ -123,6 +123,9 @@ export const ChatDrawerForCreateCampaign: React.FC<
     handleOpen,
     handleClose,
     openStates,
+    setTimings,
+    timings,
+    workspace,
   } = useChatActionCreateCampaign();
 
   const CustomTextFieldProps = {
@@ -141,6 +144,18 @@ export const ChatDrawerForCreateCampaign: React.FC<
         transform: 'translate(14px, -6px) scale(0.75)',
       },
     },
+  };
+
+  const getImageIcon = (src: string, marginLeft?: string, size?: string) => {
+    return (
+      <img
+        alt="icon"
+        src={src}
+        width={size || '20px'}
+        height={size || '20px'}
+        style={{ marginLeft: marginLeft || '8px' }}
+      />
+    );
   };
 
   const renderUploadModal = () => {
@@ -367,32 +382,122 @@ export const ChatDrawerForCreateCampaign: React.FC<
             </div> */}
             <div className="content-container">
               <div className="content-left-container">
-                {((campaignEdit && selectedProductView === 'LIST') ||
-                  (!campaignEdit &&
-                    campaignByIdResponse?.data?.data?.imagePreview ===
-                      'LIST')) && (
+                {selectedProductView === 'LIST' &&
+                  activeScreen !== ActiveCampaignView.PREVIEW_VIEW && (
+                    <>
+                      <div
+                        style={{
+                          ...theme.fontConfig.semiBold,
+                          ...globalStyles.font12,
+                          ...globalStyles.mB8,
+                          ...globalStyles.mT20,
+                          lineHeight: '17px',
+                        }}
+                      >
+                        Campaign Image
+                      </div>
+                      <div
+                        style={{
+                          ...theme.fontConfig.regular,
+                          ...globalStyles.font12,
+                          color: '#676769',
+                        }}
+                      >
+                        {Strings.CAMPAIGN_FILE_FORMAT_TEXT}
+                      </div>
+                      {renderUploadButton()}
+                    </>
+                  )}
+                {activeScreen === ActiveCampaignView.PREVIEW_VIEW && (
                   <>
+                    <GetString text="Schedule Campaign" fontStyle="semibold" />
                     <div
                       style={{
-                        ...theme.fontConfig.semiBold,
-                        ...globalStyles.font12,
-                        ...globalStyles.mB8,
-                        ...globalStyles.mT20,
-                        lineHeight: '17px',
+                        ...globalStyles.displayFlex,
+                        ...globalStyles.alignItemsCenter,
+                        ...globalStyles.mT16,
                       }}
                     >
-                      Campaign Image
+                      <div style={{ ...globalStyles.mR16 }}>
+                        <ZoDatePicker
+                          label={'Start Date'}
+                          disablePast
+                          error={false}
+                          onChange={(val) => {
+                            setTimings({ ...timings, startDate: val });
+                          }}
+                          value={timings.startDate ?? ''}
+                          placeholder="Select"
+                          endAdornment={getImageIcon(
+                            SHARED_SVGS.CalendarIcon,
+                            '0px',
+                            '15px'
+                          )}
+                          inputFieldProps={{ padding: '8px 10px' }}
+                          dateFeildStyleProps={{ padding: '8px 10px' }}
+                        />
+                      </div>
+                      <div>
+                        <ZoTimePicker
+                          label="Start Time"
+                          placeholder="HH:MM AM/PM"
+                          value={timings.startTime ?? ''}
+                          onChange={(newValue) => {
+                            setTimings({ ...timings, startTime: newValue });
+                          }}
+                          endAdornment={getImageIcon(
+                            SHARED_SVGS.TimeIcon,
+                            '0px'
+                          )}
+                          isRequired
+                          error={false}
+                          inputFieldProps={{ padding: '8px 10px' }}
+                        />
+                      </div>
                     </div>
                     <div
                       style={{
-                        ...theme.fontConfig.regular,
-                        ...globalStyles.font12,
-                        color: '#676769',
+                        ...globalStyles.displayFlex,
+                        ...globalStyles.alignItemsCenter,
+                        ...globalStyles.mT14,
                       }}
                     >
-                      {Strings.CAMPAIGN_FILE_FORMAT_TEXT}
+                      <div style={{ ...globalStyles.mR16 }}>
+                        <ZoDatePicker
+                          label={'End Date'}
+                          disablePast
+                          error={false}
+                          onChange={(val) => {
+                            setTimings({ ...timings, endDate: val });
+                          }}
+                          value={timings.endDate ?? ''}
+                          placeholder="Select"
+                          endAdornment={getImageIcon(
+                            SHARED_SVGS.CalendarIcon,
+                            '0px',
+                            '15px'
+                          )}
+                          inputFieldProps={{ padding: '8px 10px' }}
+                          dateFeildStyleProps={{ padding: '8px 10px' }}
+                        />
+                      </div>
+                      <div>
+                        <ZoTimePicker
+                          label="End Time"
+                          placeholder="HH:MM AM/PM"
+                          value={timings.endTime ?? ''}
+                          onChange={(newValue) => {
+                            setTimings({ ...timings, endTime: newValue });
+                          }}
+                          endAdornment={getImageIcon(
+                            SHARED_SVGS.TimeIcon,
+                            '0px'
+                          )}
+                          error={false}
+                          inputFieldProps={{ padding: '8px 10px' }}
+                        />
+                      </div>
                     </div>
-                    {renderUploadButton()}
                   </>
                 )}
                 {campaignEdit ? (
@@ -435,6 +540,18 @@ export const ChatDrawerForCreateCampaign: React.FC<
                       }}
                       error={false}
                       helperText={null}
+                    />
+                  </>
+                ) : activeScreen === ActiveCampaignView.PREVIEW_VIEW ? (
+                  <>
+                    <GetString
+                      text="Template Details"
+                      fontStyle="semibold"
+                      style={{ ...globalStyles.mT16, ...globalStyles.mB12 }}
+                    />
+                    <GetString
+                      text={`🏠 ${workspace?.spaceName}`}
+                      fontStyle="semibold"
                     />
                   </>
                 ) : (
@@ -887,11 +1004,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
                         'Campaign name appears here'
                   }
                   selectedTemplate={selectedTemplate}
-                  selectedProductView={
-                    campaignEdit
-                      ? selectedProductView
-                      : campaignByIdResponse?.data?.data?.imagePreview ?? ''
-                  }
+                  selectedProductView={selectedProductView}
                   error={error}
                   fileUploaded={fileUploaded}
                   openUploadModal={openUploadModal}
@@ -1248,7 +1361,11 @@ export const ChatDrawerForCreateCampaign: React.FC<
 
   const renderTemplateView = () => (
     <main className="chat-drawer-main create-campaign-container">
-      <ChatDetailsHeader onClose={onCloseActionDrawer} onGoBack={onGoBack} activeSreen={activeScreen} />
+      <ChatDetailsHeader
+        onClose={onCloseActionDrawer}
+        onGoBack={onGoBack}
+        activeSreen={activeScreen}
+      />
       <Templates
         setSelectedTemplate_={setSelectedTemplate}
         goBack={() => {

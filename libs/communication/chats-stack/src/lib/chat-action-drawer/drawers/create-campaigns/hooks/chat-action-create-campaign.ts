@@ -46,7 +46,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import uuid from 'react-native-uuid';
-import {  checkIsValidFile } from '@zonofi/common';
+import { checkIsValidFile } from '@zonofi/common';
 import _ from 'lodash';
 import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 
@@ -57,9 +57,8 @@ export interface fileData {
 }
 
 interface DropdownOptions {
-    [key: number]: HTMLElement | null;
-  }
-  
+  [key: number]: HTMLElement | null;
+}
 
 export const useChatActionCreateCampaign = () => {
   const { theme } = useContext(ThemeContext);
@@ -110,6 +109,17 @@ export const useChatActionCreateCampaign = () => {
   const [addId, setAddId] = useState('');
   const [postId, setPostId] = useState('');
   const [selectedTemplate, setSelectedTemplate] = useState<CampaignTemplate>();
+  const [timings, setTimings] = useState<{
+    startDate: any;
+    startTime: any;
+    endDate: any;
+    endTime: any;
+  }>({
+    startDate: '',
+    startTime: '',
+    endDate: '',
+    endTime: '',
+  });
 
   const [toastMsg, setToastMsg] = useState<TostMsg>({
     toast: false,
@@ -134,7 +144,7 @@ export const useChatActionCreateCampaign = () => {
     setAnchorEls((prev) => ({ ...prev, [index]: null }));
   };
   const [openStates, setOpenStates] = useState<boolean[]>(
-     selectedTemplate?.messages?.map(() => false) || []
+    selectedTemplate?.messages?.map(() => false) || []
   );
 
   const handleOpen = (index: number) => {
@@ -176,13 +186,12 @@ export const useChatActionCreateCampaign = () => {
         ...selectedTemplate,
         messages: newData,
         components,
-        template: {...selectedTemplate.template, components}
+        template: { ...selectedTemplate.template, components },
       };
 
       setSelectedTemplate(updatedTemplate);
     }
   };
-
 
   const handleMenuItemClick = (
     index: number,
@@ -206,7 +215,6 @@ export const useChatActionCreateCampaign = () => {
     setData(updatedData ?? []);
     handleDropdownClose(index);
   };
-
 
   const imageRef = useRef<HTMLDivElement>(null);
   const imgRef = useRef<HTMLImageElement>(null);
@@ -316,85 +324,81 @@ export const useChatActionCreateCampaign = () => {
     setPostId(data?.postId ?? '');
     setAddId(data?.adId ?? '');
     if (data?.template) {
-        const campaign = JSON.parse(data?.template) as WhatsappTemplateData
-        const headerBody = campaign?.components?.find(
-            (x) => x?.type === 'HEADER'
-          );
-          const campaignBody = campaign?.components?.find(
-            (x) => x?.type === 'BODY'
-          );
-  
-          const carouselBody = campaign?.components?.find(
-            (x) => x?.type === 'CAROUSEL'
-          );
-  
-          const bodyTextValues = campaignBody?.example?.body_text?.[0] ?? [];
-          const campaignDescription =
-            campaignBody?.text.replace(
-              /\*?\{\{(\d)\}\}\*?/g,
-              (_, index) => bodyTextValues[index - 1]
-            ) ?? '';
-          const productView = campaign?.components?.some(
-            (x) => x?.type === 'CAROUSEL'
-          )
-            ? 'GALLERY'
-            : 'LIST';
-          const imageUri = headerBody?.example?.header_handle?.[0] ?? '';
-          const productList =
-            carouselBody?.cards?.map((x) => {
-              const imgUrl =
-                x?.components?.find((y) => y?.type === 'HEADER')?.example
-                  ?.header_handle?.[0] ?? '';
-              const carouselBody_ = x?.components?.find(
-                (y) => y?.type === 'BODY'
-              );
-              const bodyTextValues = carouselBody_?.example?.body_text?.[0] ?? [];
-              const productDescription =
-                x?.components
-                  ?.find((y) => y?.type === 'BODY')
-                  ?.text ?? '';
-  
-              return {
-                imgUrl,
-                productDescription: productDescription,
-                messages: bodyTextValues?.map((x, index) => ({
-                  id: `message${index}`,
-                  value: x 
-                }))
-              };
-            }) ?? [];
-  
-          const messages = campaignBody?.example?.body_text?.[0]
-            ? campaignBody?.example?.body_text?.[0]?.map((value, index) => ({
-                id: Object.values(CampaignMessage)?.includes(
-                  value as CampaignMessage
-                )
-                  ? value
-                  : CampaignMessage.CUSTOM_MESSAGE,
-                value: value,
-                msgId: `message${index + 1}`,
-              }))
-            : [];
-          const messages_ = campaignBody?.example?.body_text?.[0] ?? [];
-          const template = {
-            campaignTitle: campaign?.name,
-            environment: campaign?.name?.includes('prod') ? 'prod' : 'qa',
-            campaignName: messages_?.[0],
-            campaignDescription,
-            templateDescription: campaignBody?.text ?? '',
-            productView,
-            imageUri,
-            productList,
-            messages,
-            template: campaign,
+      const campaign = JSON.parse(data?.template) as WhatsappTemplateData;
+      const headerBody = campaign?.components?.find(
+        (x) => x?.type === 'HEADER'
+      );
+      const campaignBody = campaign?.components?.find(
+        (x) => x?.type === 'BODY'
+      );
+
+      const carouselBody = campaign?.components?.find(
+        (x) => x?.type === 'CAROUSEL'
+      );
+
+      const bodyTextValues = campaignBody?.example?.body_text?.[0] ?? [];
+      const campaignDescription =
+        campaignBody?.text.replace(
+          /\*?\{\{(\d)\}\}\*?/g,
+          (_, index) => bodyTextValues[index - 1]
+        ) ?? '';
+      const productView = campaign?.components?.some(
+        (x) => x?.type === 'CAROUSEL'
+      )
+        ? 'GALLERY'
+        : 'LIST';
+      const imageUri = headerBody?.example?.header_handle?.[0] ?? '';
+      const productList =
+        carouselBody?.cards?.map((x) => {
+          const imgUrl =
+            x?.components?.find((y) => y?.type === 'HEADER')?.example
+              ?.header_handle?.[0] ?? '';
+          const carouselBody_ = x?.components?.find((y) => y?.type === 'BODY');
+          const bodyTextValues = carouselBody_?.example?.body_text?.[0] ?? [];
+          const productDescription =
+            x?.components?.find((y) => y?.type === 'BODY')?.text ?? '';
+
+          return {
+            imgUrl,
+            productDescription: productDescription,
+            messages: bodyTextValues?.map((x, index) => ({
+              id: `message${index}`,
+              value: x,
+            })),
           };
-        setSelectedTemplate(template)
+        }) ?? [];
+
+      const messages = campaignBody?.example?.body_text?.[0]
+        ? campaignBody?.example?.body_text?.[0]?.map((value, index) => ({
+            id: Object.values(CampaignMessage)?.includes(
+              value as CampaignMessage
+            )
+              ? value
+              : CampaignMessage.CUSTOM_MESSAGE,
+            value: value,
+            msgId: `message${index + 1}`,
+          }))
+        : [];
+      const messages_ = campaignBody?.example?.body_text?.[0] ?? [];
+      const template = {
+        campaignTitle: campaign?.name,
+        environment: campaign?.name?.includes('prod') ? 'prod' : 'qa',
+        campaignName: messages_?.[0],
+        campaignDescription,
+        templateDescription: campaignBody?.text ?? '',
+        productView,
+        imageUri,
+        productList,
+        messages,
+        template: campaign,
+      };
+      setSelectedTemplate(template);
     }
     if (
       (data?.postId && !_.isEmpty(data?.postId)) ||
       (data?.adId && !_.isEmpty(data?.adId))
     ) {
-        setWhatsAddEnabled(true)
+      setWhatsAddEnabled(true);
     }
 
     setFileData({
@@ -458,12 +462,10 @@ export const useChatActionCreateCampaign = () => {
     //
   }, [publishCampaignAPIResponse]);
 
-
-
   useEffect(() => {
     if (selectedTemplate) {
-        setCampaignName(selectedTemplate?.campaignName ?? '');
-        setSelectedProductView(selectedTemplate?.productView ?? '')
+      setCampaignName(selectedTemplate?.campaignName ?? '');
+      setSelectedProductView(selectedTemplate?.productView ?? '');
     }
   }, [selectedTemplate]);
 
@@ -566,6 +568,19 @@ export const useChatActionCreateCampaign = () => {
       formData.append('adId', addId || '');
       formData.append('postId', postId || '');
     }
+
+    formData.append(
+      'startDate',
+      `${timings?.startDate?.format('YYYY-MM-DD')} ${timings?.startTime?.format(
+        'HH:mm:ss'
+      )}` || ''
+    );
+    formData.append(
+      'endDate',
+      `${timings?.endDate?.format('YYYY-MM-DD')} ${timings?.endTime?.format(
+        'HH:mm:ss'
+      )}` || ''
+    );
 
     if (sendNow) {
       const channelCustomers = currentChannel?.customers?.map(
@@ -827,7 +842,8 @@ export const useChatActionCreateCampaign = () => {
         !_.isEmpty(campaignName) &&
         activeScreen === ActiveCampaignView.CREATE_CAMPAIGN_VIEW) ||
       (activeScreen === ActiveCampaignView.PRODUCT_SELECT_VIEW &&
-        selectedProductIds?.length > 0)
+        selectedProductIds?.length > 0) ||
+      activeScreen === ActiveCampaignView.PREVIEW_VIEW
     );
   }, [
     fileData,
@@ -837,8 +853,6 @@ export const useChatActionCreateCampaign = () => {
     selectedProductIds,
     selectedProductView,
   ]);
-
-  console.log('fileData', fileData?.uri)
 
   const openFileSelector = () => {
     getDocumentAsync({})
@@ -889,7 +903,7 @@ export const useChatActionCreateCampaign = () => {
   };
 
   const onGoBack = () => {
-    if (activeScreen ===  ActiveCampaignView.TEMPLATE_VIEW) {
+    if (activeScreen === ActiveCampaignView.TEMPLATE_VIEW) {
       clearData('');
       setActiveScreen(ActiveCampaignView.Campaign_List_View);
     }
@@ -911,7 +925,6 @@ export const useChatActionCreateCampaign = () => {
     setSelectedProductIds(selectedIds);
     setActiveScreen(ActiveCampaignView.CREATE_CAMPAIGN_VIEW);
   };
-
 
   return {
     theme,
@@ -989,6 +1002,9 @@ export const useChatActionCreateCampaign = () => {
     anchorEls,
     handleOpen,
     handleClose,
-    openStates
+    openStates,
+    setTimings,
+    timings,
+    workspace
   };
 };
