@@ -65,7 +65,6 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
   const { theme } = useContext(ThemeContext);
 
   const [anchorEls, setAnchorEls] = useState<DropdownOptions>({});
-  const inputRef = useRef(null);
 
   const handleDropdownClick = (index: number, event: any) => {
     setAnchorEls((prev) => ({ ...prev, [index]: event.currentTarget }));
@@ -112,6 +111,24 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
     setData(updatedData ?? []);
     onChange('messages', updatedData);
     handleDropdownClose(index);
+  };
+
+  const CustomTextFieldProps = {
+    '& .MuiInputLabel-root': {
+      color: '#1D1D22',
+      fontSize: 14,
+      fontFamily: theme.fontConfig.regular.fontFamily,
+      transform: 'translate(14px, 12px) scale(1)',
+      '&.Mui-focused': {
+        fontFamily: theme.fontConfig.semiBold.fontFamily,
+        color: '#1D1D22',
+        fontSize: 12,
+        transform: 'translate(14px, -6px) scale(0.75)',
+      },
+      '&.MuiInputLabel-shrink': {
+        transform: 'translate(14px, -6px) scale(0.75)',
+      },
+    },
   };
 
   const renderUploadButton = () => {
@@ -272,6 +289,18 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
               />
             </>
           )}
+
+          <InputText
+            name={'Campaign Name*'}
+            onBlur={() => {}}
+            title="Campaign Name*"
+            placeholder="Enter"
+            inputFieldProps={{
+              value: campaignData.campaignName,
+              onChange: (e) => onChange('campaignName', e.target.value),
+            }}
+            containerStyles={{ ...globalStyles.mT10 }}
+          />
           {campaignData?.messages?.map((item, index) => {
             const selectedItem = item;
             return item?.id === CampaignMessage.CUSTOM_MESSAGE ? (
@@ -281,6 +310,9 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
               >
                 <TextField
                   value={item?.value === 'custom_message' ? `` : item?.value}
+                  InputLabelProps={{
+                    style: { fontSize: 14, lineHeight: '17px' },
+                  }}
                   onChange={(e) => {
                     const updatedData = campaignData?.messages?.map((x) => {
                       // Match by msgId to ensure correct update
@@ -308,18 +340,13 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
                         <img src={SHARED_SVGS.DownArrow} />
                       </span>
                     ),
-                    sx: { fontSize: 14, color: '#1F1F1F' },
+                    sx: { fontSize: 14, color: '#1F1F1F', height: '42px' },
                   }}
                   placeholder={`Enter {{${index + 1}}}`}
                   variant="outlined"
                   fullWidth
-                  sx={{
-                    minWidth: '100%',
-                    maxWidth: '100%',
-                    zIndex: 99999,
-                    fontSize: 14,
-                    borderRadius: '6px',
-                  }}
+                  className="text-input"
+                  sx={CustomTextFieldProps}
                 />
 
                 <Menu
@@ -388,6 +415,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
                 }
                 onOpen={() => handleOpen(index)}
                 onClose={() => handleClose(index)}
+                className="text-input"
                 MenuProps={{
                   PaperProps: {
                     style: {
@@ -416,6 +444,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
                   zIndex: 99999,
                   borderRadius: '6px',
                   fontSize: 14,
+                  height: '42px',
                 }}
               >
                 {Object.values(CampaignMessage)?.map((option) => (

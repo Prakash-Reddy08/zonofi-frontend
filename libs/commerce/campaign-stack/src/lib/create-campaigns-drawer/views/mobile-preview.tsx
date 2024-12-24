@@ -261,11 +261,6 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
                   theme
                 )}
               </div>
-              <GetString
-                text="📦 Limited stock, so hurry!"
-                fontStyle="semibold"
-                style={{ ...globalStyles.mT12 }}
-              />
             </div>
             <div
               className="campaign-mobile-preview-hr-line"
@@ -321,11 +316,6 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
                   theme
                 )}
               </div>
-              <GetString
-                text="📦 Limited stock, so hurry!"
-                fontStyle="semibold"
-                style={{ ...globalStyles.mT12 }}
-              />
             </div>
 
             <div className="campaign-mobile-preview-carousel-container">
