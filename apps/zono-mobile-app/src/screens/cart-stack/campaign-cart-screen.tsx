@@ -126,7 +126,9 @@ export const CampaignCartScreen: React.FC<
                 globalStyles.pB10,
                 { color: colors['lightTheme'].primaryTextBlack },
               ]}
-            >{`${productList.length} ${Strings.PRODUCTS.toUpperCase()}`}</Text>
+            >{`${productList.length
+              .toString()
+              .padStart(2, '0')} ${Strings.PRODUCTS.toUpperCase()}`}</Text>
           )}
           showsVerticalScrollIndicator={false}
         />

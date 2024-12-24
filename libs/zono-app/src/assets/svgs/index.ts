@@ -322,6 +322,7 @@ import EngagedPurple from './campaign/engaged.svg';
 import OrderedGreen from './campaign/ordered-green.svg';
 import ArrowRightFilled from './arrow-right-filled.svg';
 import ArrowDownFilled from './arrow-down-filled.svg';
+import InfoWhite from './info_white.svg';
 
 export const SVGS = {
   ArrowDownFilled: ArrowDownFilled,
@@ -369,6 +370,7 @@ export const SVGS = {
   FirmDL: FirmDL,
   FirmGST: FirmGST,
   InfoIcon: InfoIcon,
+  InfoWhite: InfoWhite,
   OrderIcon: OrderIcon,
   MediaThread: MediaThread,
   StarThread: StarThread,

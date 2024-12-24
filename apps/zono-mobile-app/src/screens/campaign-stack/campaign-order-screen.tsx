@@ -50,7 +50,7 @@ export const CampaignOrderScreen: React.FC<
   const [tabList, setTabList] = React.useState([
     {
       id: 0,
-      title: Strings.RECOMMEND,
+      title: Strings.RECOMMENDED,
       isSelected: true,
     },
     { id: 1, title: Strings.ALL_PRODUCTS, isSelected: false },
@@ -227,7 +227,9 @@ export const CampaignOrderScreen: React.FC<
                 globalStyles.pB10,
                 { color: colors['lightTheme'].primaryTextBlack },
               ]}
-            >{`${productList.length} ${Strings.PRODUCTS.toUpperCase()}`}</Text>
+            >{`${productList.length
+              ?.toString()
+              .padStart(2, '0')} ${Strings.PRODUCTS.toUpperCase()}`}</Text>
           )}
           showsVerticalScrollIndicator={false}
           ListFooterComponent={

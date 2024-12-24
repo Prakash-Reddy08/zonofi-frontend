@@ -198,6 +198,7 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
                   <AddToCart
                     selectedOrder={item}
                     variant={AddToCartVariant.LIST}
+                    productCardType={type}
                   />
                 </View>
               )}
