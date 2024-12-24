@@ -325,7 +325,7 @@ export const useOrderDetailsScreen = () => {
   };
 
   const onAddMore = () => {
-    navigate(`${WEBROUTES.CATALOGUE}?source=cart`);
+    navigate(`${WEBROUTES.CATALOGUE}?source=cart&type=campaign`);
   };
 
   useEffect(() => {
