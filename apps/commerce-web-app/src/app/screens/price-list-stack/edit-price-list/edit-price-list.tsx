@@ -118,9 +118,8 @@ export const EditPriceList = () => {
     priceListDetails({
       productPriceList: {
         priceListId: priceListId,
-        isDetails: true,
+
         sellerWorkspaceId: selectedPrincipal,
-        includeModifiedProducts: true
       },
       dispatchFilters: false,
     });
@@ -128,7 +127,9 @@ export const EditPriceList = () => {
 
   useEffect(() => {
     if (priceListDetailsResponse.isSuccess) {
+      
       const details = priceListDetailsResponse?.data?.priceList[0];
+      
       const allCfalNames = details?.cfas?.map((item) => item?.cfaName);
       const allCustomerNames = details?.customers?.map(
         (item) => item?.customerName
@@ -145,9 +146,9 @@ export const EditPriceList = () => {
       });
       setCfaNames(allCfalNames);
       setCustomerNames(allCustomerNames);
-      setPincodes(details?.pinCodes);
+      setPincodes([]);
 
-      const data: any = priceListDetailsResponse?.data?.existingProductList
+      const data: any = priceListDetailsResponse?.data?.products
         ?.flatMap((x) => x.productVariants)
         ?.map((pvItems, index) => {
           return {
@@ -166,7 +167,7 @@ export const EditPriceList = () => {
         });
 
       const modifiedIndices =
-        priceListDetailsResponse?.data?.existingProductList?.flatMap(
+        priceListDetailsResponse?.data?.products?.flatMap(
           (item, index) => (item.isModified ? [index] : [])
         );
       setModifiedRow(modifiedIndices);
@@ -288,7 +289,7 @@ export const EditPriceList = () => {
     let res = 0;
 
     if (priceListDetailsResponse?.isSuccess) {
-      priceListDetailsResponse?.data?.existingProductList?.forEach(
+      priceListDetailsResponse?.data?.products?.forEach(
         (product) => {
           if (product?.isModified) {
             res++;
@@ -412,8 +413,7 @@ export const EditPriceList = () => {
             subHeaderRight={true}
             subHeading={{
               text: `${countModifiedIndices} of ${
-                priceListDetailsResponse?.data?.existingProductList?.length ||
-                0
+                priceListDetailsResponse?.data?.products?.length || 0
               } showing modified`,
             }}
             search={{

@@ -258,6 +258,7 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
   }
 
   useEffect(() => {
+    
     if (page === 2) {
       if (searchKey?.length >= 3) {
         getProductSearch({
@@ -386,8 +387,11 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
 
   useEffect(() => {
     if (productSerachResponse.isSuccess) {
+     
       const inputData: InputSet[] = [];
+      console.log(productSerachResponse.data?.products,'return the datasdfdsf')
       const data = productSerachResponse.data?.products
+
         ?.flatMap((x) => x.productVariants)
         .map((pvItems, index) => {
           inputData.push({
@@ -412,6 +416,7 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
       setColumnData(data);
       setTemp(data);
       setAllInputData(inputData);
+      console.log(data,"return the data")
 
       if (getUpdatePriceListValue()) {
         const previousModifiedData = productSerachResponse.data.modifiedProducts

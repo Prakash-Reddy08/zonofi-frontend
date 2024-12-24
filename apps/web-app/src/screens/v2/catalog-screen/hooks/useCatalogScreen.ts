@@ -36,6 +36,7 @@ export const useCatalogScreen = () => {
   const isPriceList = location?.pathname?.includes('pricelist');
   const isCampaign = location?.pathname?.includes('campaign');
   const fromSource = searchParams.get('source');
+  const cartType = searchParams.get('type');
 
   const inviteData = useAppSelector(getCustomerInvite);
   const workspaceId = inviteData?.seller?.workspaceId;
@@ -310,7 +311,7 @@ export const useCatalogScreen = () => {
     addToCartAPI({
       sellerWorkspaceId: workspaceId,
       customerId,
-      source: isCampaign ? 'whatsapp' : 'manual',
+      source: isCampaign || cartType === 'campaign' ? 'whatsapp' : 'manual',
       ...(campaignId ? { campaignId: campaignId } : {}),
       lines: [
         {
@@ -414,7 +415,7 @@ export const useCatalogScreen = () => {
             };
           });
         });
-      } else if (isCampaign && whatsappOrder) {
+      } else if ((isCampaign || cartType === 'campaign') && whatsappOrder) {
         setOrderSummary({
           poFileId: whatsappOrder?.id,
           orderId: whatsappOrder?.lines?.[0]?.orderId,
@@ -426,16 +427,17 @@ export const useCatalogScreen = () => {
             let isAddedToCart = false;
             let addedQty = 0;
             let lineInOrder: LineInOrder = null;
-            isAddedToCart =
+            let orderLine =
               whatsappOrder?.lines?.filter(
                 (line) =>
                   item?.productVariantId === line?.product?.productVariantId
               )?.length !== 0;
-            if (isAddedToCart) {
+            if (orderLine) {
               let selectedOrder = whatsappOrder?.lines?.filter(
                 (line) =>
                   item?.productVariantId === line?.product?.productVariantId
               )?.[0];
+              isAddedToCart = true;
               addedQty = selectedOrder?.quantity;
               lineInOrder = {
                 quantity: selectedOrder?.quantity,
@@ -548,7 +550,9 @@ export const useCatalogScreen = () => {
           customerId,
           includeActiveOrders: true,
           includeSummary: false,
-          ...(isCampaign ? { importSource: 'whatsapp' } : {}),
+          ...(isCampaign || cartType === 'campaign'
+            ? { importSource: 'whatsapp' }
+            : {}),
         },
       });
       if (searchKey?.length !== 0) {
@@ -669,7 +673,9 @@ export const useCatalogScreen = () => {
           customerId,
           includeActiveOrders: true,
           includeSummary: false,
-          ...(isCampaign ? { importSource: 'whatsapp' } : {}),
+          ...(isCampaign || cartType === 'campaign'
+            ? { importSource: 'whatsapp' }
+            : {}),
         },
       });
     } else if (editOrderResponse?.isError) {
@@ -737,7 +743,9 @@ export const useCatalogScreen = () => {
           customerId,
           includeActiveOrders: true,
           includeSummary: false,
-          ...(isCampaign ? { importSource: 'whatsapp' } : {}),
+          ...(isCampaign || cartType === 'campaign'
+            ? { importSource: 'whatsapp' }
+            : {}),
         },
       });
     }
@@ -768,7 +776,9 @@ export const useCatalogScreen = () => {
           customerId,
           includeActiveOrders: true,
           includeSummary: false,
-          ...(isCampaign ? { importSource: 'whatsapp' } : {}),
+          ...(isCampaign || cartType === 'campaign'
+            ? { importSource: 'whatsapp' }
+            : {}),
         },
       });
       const newData = getCampaignProductsAPIResponse?.data?.data?.products?.map(
@@ -838,7 +848,9 @@ export const useCatalogScreen = () => {
           customerId,
           includeActiveOrders: true,
           includeSummary: false,
-          ...(isCampaign ? { importSource: 'whatsapp' } : {}),
+          ...(isCampaign || cartType === 'campaign'
+            ? { importSource: 'whatsapp' }
+            : {}),
         },
       });
       setProductsList(
