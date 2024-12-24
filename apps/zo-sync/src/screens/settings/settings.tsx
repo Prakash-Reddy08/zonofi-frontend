@@ -37,19 +37,17 @@ export const Settings: React.FC = () => {
   const [isChanged, setChanged] = useState(false);
   const [isConfigChecked, setConfigChecked] = useState(false);
   const [isFirstTime, setIsFirstTime] = useState(true);
+  
   useEffect(() => {
-    const visited = localStorage.getItem('visited');
     const changesSaved = localStorage.getItem('settingsSaved');
-    if (visited && changesSaved === 'true') {
-      setIsFirstTime(false);
-    } else {
-      localStorage.setItem('visited', 'true');
+    if (changesSaved === 'true') {
+      setIsFirstTime(true);
     }
   }, []);
 
   const SaveChangesNavigation = () => {
     if (selectedErpType === 'TALLY') {
-      navigate('/home?screen=companies');
+      navigate('/home?screen=companies'); 
     } else {
       navigate('/home?screen=syncHistory');
     }
@@ -84,7 +82,7 @@ export const Settings: React.FC = () => {
     });
     setIsSaved(true);
     setChanged(false);
-    localStorage.setItem('settingsSaved', 'true'); // Save the flag to localStorage
+    localStorage.setItem('settingsSaved', 'true');
     toast.success('Changes saved successfully!');
   };
 
@@ -226,7 +224,6 @@ export const Settings: React.FC = () => {
     });
   }, []);
 
-  // Handle click on "Check Configuration" to switch to the form UI (Code 2)
   const handleCheckConfiguration = () => {
     setConfigChecked(true);
   };
@@ -299,7 +296,6 @@ export const Settings: React.FC = () => {
             </div>
           </div>
         ) : (
-          // Show Code 2 UI (Settings Form)
           <div>
             <div className="setting_top_sec">
               <h2>Settings</h2>
