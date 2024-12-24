@@ -27,12 +27,12 @@ const buildCustomerThreadPayload = (appliedFilters: FilterInputs) => {
     ListInputItemOptions.divisions
   );
 
-  const routes = getSelectedTreeFilterValues(
+  const routesIds = getSelectedTreeFilterValues(
     appliedFilters,
     TreeInputItemOptions.threadRoutes
   );
 
-  const segments = getSelectedTreeFilterValues(
+  const segmentsIds = getSelectedTreeFilterValues(
     appliedFilters,
     TreeInputItemOptions.threadSegments
   );
@@ -50,7 +50,8 @@ const buildCustomerThreadPayload = (appliedFilters: FilterInputs) => {
       payment: getStatusFilterKeys(status, 'payment'),
       priceList: getStatusFilterKeys(status, 'priceList'),
     },
-    channelIds: [...routes, ...segments],
+    routes: routesIds,
+    customerSegment: segmentsIds,
     customers: [],
   };
 };
@@ -117,7 +118,23 @@ const checkIfAnyCustomerFilterApplied = (appliedFilters: FilterInputs) => {
     ListInputItemOptions.divisions
   );
 
-  if (teamMember?.length || cfas?.length || status?.length || divisions?.length)
+  const routesIds = getSelectedTreeFilterValues(
+    appliedFilters,
+    TreeInputItemOptions.threadRoutes
+  );
+  const segmentsIds = getSelectedTreeFilterValues(
+    appliedFilters,
+    TreeInputItemOptions.threadSegments
+  );
+
+  if (
+    teamMember?.length ||
+    cfas?.length ||
+    status?.length ||
+    divisions?.length ||
+    routesIds?.length ||
+    segmentsIds?.length
+  )
     return true;
   return false;
 };
