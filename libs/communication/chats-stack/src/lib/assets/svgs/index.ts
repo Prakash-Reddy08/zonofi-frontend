@@ -119,6 +119,10 @@ import { ReactComponent as SearchEnterKey } from './search_enter_key.svg';
 import { ReactComponent as MicrophoneIcon } from './microphone_icon.svg';
 import { ReactComponent as ImageUploadIcon } from './image.svg';
 import { ReactComponent as ImageFileIcon } from './CSV.svg';
+import { ReactComponent as EnterKey } from './enter-key.svg';
+import { ReactComponent as DownKey } from './down-key.svg';
+import { ReactComponent as UpKey } from './up-key.svg';
+import { ReactComponent as TabKey } from './tab-key.svg';
 import AccordionImage from './accordion.svg';
 import AccordionDownImage from './accordionActive.svg';
 
@@ -248,4 +252,8 @@ export const COMMS_SVGS = {
   MicrophoneIcon,
   ImageUploadIcon,
   ImageFileIcon,
+  EnterKey,
+  DownKey,
+  TabKey,
+  UpKey
 };

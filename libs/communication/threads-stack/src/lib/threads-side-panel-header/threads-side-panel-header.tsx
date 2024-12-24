@@ -134,12 +134,17 @@ export const ThreadsSidePanelHeader: React.FC = () => {
         }}
       >
         <div>
-          <p style={{
-            marginLeft: '20px'
-          }}><strong>Threads</strong></p>
+          <span 
+            className='comms-font-size-sub-heading primary-font-semibold'
+            style={{
+              marginLeft: '20px',
+              letterSpacing: '0.03em'
+            }}>
+              Threads
+          </span>
         </div>
         
-        <div style={{display: 'flex', alignItems: 'center', gap: 8}}>
+        <div style={{display: 'flex', alignItems: 'center', /*gap: 8*/}}>
           <ThreadsSpotlightSearch/>
           {(loggedInUserType === 'principal' || loggedInUserType === 'cfa') && (
             <ThreadsFilter />
