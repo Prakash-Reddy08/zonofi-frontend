@@ -164,7 +164,7 @@ export const SendCampaignList: React.FC<SendCampaignListProps> = (props) => {
     return (
       <ListShimmerLoader
         paddingTop={10}
-        height={ACTUAL_HEIGHT * 0.12}
+        height={ACTUAL_HEIGHT * 0.28}
         width={ACTUAL_WIDTH * 0.9}
       />
     );
