@@ -30,6 +30,7 @@ export const PromotionTag: React.FC<PromotionTagProps> = ({
     promotionType,
     baseQty,
     offer,
+    999999,
     promotionName
   );
 

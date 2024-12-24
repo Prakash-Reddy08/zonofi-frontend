@@ -5,7 +5,7 @@ import {
   getCurrentChannel,
   getSelectedPrincipalAccount,
   POLineData,
-  useAppSelector
+  useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import {
   ACTUAL_WIDTH,
@@ -17,11 +17,12 @@ import {
   globalStyles,
   ListShimmerLoader,
   mapPOLineToProductVariant,
+  ProductCardType,
   ProductsInfoCard,
   Strings,
   Text,
   TopHeader,
-  ViewCart
+  ViewCart,
 } from '@zonofi/zono-app';
 import { camelCase, startCase } from 'lodash';
 import React from 'react';
@@ -98,7 +99,13 @@ export const CampaignCartScreen: React.FC<
         <FlashList
           data={productList}
           renderItem={({ item, index }) => {
-            return <ProductsInfoCard item={item} key={index} />;
+            return (
+              <ProductsInfoCard
+                item={item}
+                key={index}
+                type={ProductCardType.CART}
+              />
+            );
           }}
           keyExtractor={(item) => item.id?.toString()}
           onEndReachedThreshold={0.3}
