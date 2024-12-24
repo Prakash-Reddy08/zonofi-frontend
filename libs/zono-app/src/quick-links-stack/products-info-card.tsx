@@ -56,7 +56,7 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
   item,
   onProductCardPress,
   index,
-  type = ProductCardType.PRODUCT,
+  type = ProductCardType.CATALOGUE,
   orderLine,
   onSave,
   onDelete,
@@ -98,7 +98,7 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
     () =>
       !isHideAddToCartOrOrder &&
       !item?.isLocked &&
-      type === ProductCardType.PRODUCT,
+      type === ProductCardType.CATALOGUE,
     [isHideAddToCartOrOrder, item?.isLocked, type]
   );
 
@@ -155,6 +155,7 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
             >
               {item?.promotions?.slice(0, 2)?.map((item) => (
                 <PromotionTag
+                  productType={type}
                   promotionType={item?.promotionType}
                   baseQty={item?.minQtyASC}
                   freeQty={item?.freeQtyASC}
