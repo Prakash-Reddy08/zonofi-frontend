@@ -213,21 +213,19 @@ export const useThreadsFilter = () => {
   };
 
   const toggleSelectedSegments = (
-    type: 'routes' | 'segments',
+    type: 'routes' | 'customerSegment',
     id: string,
     select: boolean
   ) => {
-    if (select) {
-      setLocalAppliedFilters((prev) => {
-        const channelIds = [...prev.channelIds, id];
-        return { ...prev, channelIds };
-      });
-    } else {
-      setLocalAppliedFilters((prev) => {
-        const channelIds = prev.channelIds.filter((i) => i !== id); // Filter out the ID from the array
-        return { ...prev, channelIds }; // Return the updated state
-      });
-    }
+    setLocalAppliedFilters((prev) => {
+      const currentIds = prev[type] || [];
+
+      const updatedIds = select
+        ? [...currentIds, id]
+        : currentIds.filter((currentId) => currentId !== id);
+
+      return { ...prev, [type]: updatedIds };
+    });
   };
 
   const onClickCheckboxIssueThreadTransaction = (status: string) => {
@@ -587,7 +585,7 @@ export const useThreadsFilter = () => {
                         <SegmentGroup
                           folders={eachRoute.subFolders}
                           channels={eachRoute.channels}
-                          selectedChannelIds={localAppliedFilters?.channelIds}
+                          selectedChannelIds={localAppliedFilters?.routes}
                           toggleChecked={(id, select) =>
                             toggleSelectedSegments('routes', id, select)
                           }
@@ -614,9 +612,15 @@ export const useThreadsFilter = () => {
                         <SegmentGroup
                           folders={eachRoute.subFolders}
                           channels={eachRoute.channels}
-                          selectedChannelIds={localAppliedFilters?.channelIds}
+                          selectedChannelIds={
+                            localAppliedFilters?.customerSegment
+                          }
                           toggleChecked={(id, select) =>
-                            toggleSelectedSegments('routes', id, select)
+                            toggleSelectedSegments(
+                              'customerSegment',
+                              id,
+                              select
+                            )
                           }
                         />
                       );
@@ -712,8 +716,9 @@ export const useThreadsFilter = () => {
           ...localAppliedFilters?.transactionStatus,
           transactionType: localAppliedFilters?.issueThreadTransaction,
         },
-        channelIds: localAppliedFilters?.channelIds,
 
+        routes: localAppliedFilters?.routes,
+        customerSegment: localAppliedFilters?.customerSegment,
         customers: localAppliedFilters?.customer,
       },
       params: {
