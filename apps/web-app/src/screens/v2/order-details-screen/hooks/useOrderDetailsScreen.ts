@@ -15,6 +15,7 @@ import {
 } from '@zonofi/zono-money-store';
 import {
   OrderData,
+  OrderStatusEnum,
   WEBROUTES,
   extractDataFromOrder,
   extractDataFromPO,
@@ -104,6 +105,17 @@ export const useOrderDetailsScreen = () => {
   const isSubmitting = useMemo(() => {
     return notifyToBuyerResponse?.isLoading || checkoutResponse?.isLoading;
   }, [notifyToBuyerResponse, checkoutResponse]);
+
+  const showOrderEdit = useMemo(() => {
+    if (orderDetails?.status === OrderStatusEnum.ADDING_ITEMS) {
+      return true;
+    }
+    return (
+      (orderDetails?.status === OrderStatusEnum.ORDER_CREATED ||
+        orderDetails?.status?.toLowerCase()?.includes('submitted')) &&
+      !['C', 'Customer'].includes(orderDetails?.userType)
+    );
+  }, [orderDetails]);
 
   const onValueChange = (productVariantId, value) => {
     const selectedLine = orderDetails?.lines.find(
@@ -540,5 +552,6 @@ export const useOrderDetailsScreen = () => {
     fetchOrderResponse,
     fetchPoFileResponse,
     getPoDetailsWithIdAPIResponse,
+    showOrderEdit,
   };
 };
