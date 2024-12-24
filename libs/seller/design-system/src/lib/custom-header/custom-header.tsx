@@ -385,7 +385,17 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
             paddingHorizontal: 5,
           }}
         >
-          {SiftScreenType !== 'CUSTOMER_SCREEN' ? (
+          <SmartFilter
+            listInputItemOptions={filter.listInputItemOptions}
+            stringInputItemOptions={filter.stringInputItemOptions}
+            highlight={highlight}
+            setHighlight={setHighlight}
+            salesPage={filter.sales}
+            baseColor={iconViewColor}
+            iconSize={iconSize}
+            SiftScreenType={SiftScreenType}
+          />
+          {/* {SiftScreenType !== 'CUSTOMER_SCREEN' ? (
             <SmartFilter
               listInputItemOptions={filter.listInputItemOptions}
               stringInputItemOptions={filter.stringInputItemOptions}
@@ -407,7 +417,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
               iconSize={iconSize}
               SiftScreenType={SiftScreenType}
             />
-          )}
+          )} */}
         </View>
       ) : null,
     },
