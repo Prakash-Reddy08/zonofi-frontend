@@ -1,5 +1,6 @@
 import { getProductsDetailsResponse, ProductVariantAttribute } from '../orders';
 import { Product, Promotion } from '../products';
+import { WhatsappTemplateData } from '../channel';
 
 export enum PublishStatus {
   PUBLISHED = 'Published',
@@ -307,6 +308,7 @@ export interface CampaignDetails {
   description: string;
   type: string;
   productView: string;
+  template: string;
   source: string;
   imagePreview: string;
   productVariants: Product[];
@@ -635,4 +637,25 @@ export interface PublishCampaignRequest {
     sendAll?: boolean;
     customerIds?: string[];
   };
+}
+
+
+export interface CampaignTemplate {
+  campaignName: string;
+  campaignDescription: string;
+  productView: string;
+  imageUri: string;
+  productList: {
+    imgUrl: string;
+    productDescription: string;
+    messages: { id: string; value: string }[];
+  }[];
+  messages: {
+    id: string;
+    value: string;
+    msgId: string;
+  }[];
+  template: WhatsappTemplateData;
+  templateDescription: string;
+  campaignTitle: string;
 }

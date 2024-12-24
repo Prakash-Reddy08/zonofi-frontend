@@ -81,6 +81,8 @@ export const CampaignFooter: React.FC<CampaignFooterProps> = ({
         );
       case 'Preview':
         return <div />;
+     default: 
+     return <div />;
     }
   };
   return (

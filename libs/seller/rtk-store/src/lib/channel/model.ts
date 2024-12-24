@@ -326,7 +326,7 @@ interface Component {
   cards: Card[];
   example?: {
     body_text: string[][];
-    header_handle: string[];
+    header_handle?: string[];
   };
 }
 

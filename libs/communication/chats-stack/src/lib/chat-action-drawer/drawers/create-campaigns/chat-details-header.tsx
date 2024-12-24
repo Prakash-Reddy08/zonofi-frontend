@@ -18,6 +18,7 @@ import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 interface ChatDetailsHeader {
   onClose: () => void;
   setActiveScreen?: React.Dispatch<React.SetStateAction<ActiveCampaignView>>;
+  activeSreen?: ActiveCampaignView;
   clearData?: () => void;
   onGoBack?: () => void;
   title?: string;
@@ -27,6 +28,7 @@ interface ChatDetailsHeader {
 export const ChatDetailsHeader: React.FC<ChatDetailsHeader> = ({
   onClose,
   setActiveScreen,
+  activeSreen,
   clearData,
   onGoBack,
   title,
@@ -39,7 +41,15 @@ export const ChatDetailsHeader: React.FC<ChatDetailsHeader> = ({
   ]);
 
   return (
-    <section className="header-section">
+    <section
+      className="header-section"
+      style={{
+        backgroundColor:
+          activeSreen === ActiveCampaignView.TEMPLATE_VIEW
+            ? '#fff'
+            : 'transparent',
+      }}
+    >
       <div
         className="header-content"
         style={{ ...globalStyles.displayFlex, ...globalStyles.flexRowAlCenter }}
@@ -104,7 +114,7 @@ export const ChatDetailsHeader: React.FC<ChatDetailsHeader> = ({
             onClick={() => {
               clearData && clearData();
               setActiveScreen &&
-                setActiveScreen(ActiveCampaignView.CREATE_CAMPAIGN_VIEW);
+                setActiveScreen(ActiveCampaignView.TEMPLATE_VIEW);
             }}
           >
             <div

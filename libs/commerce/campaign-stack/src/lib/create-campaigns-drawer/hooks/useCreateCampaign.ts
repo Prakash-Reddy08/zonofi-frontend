@@ -13,6 +13,7 @@ import {
   actionToastContent,
   updateActionToastData,
   MultiToastType,
+  CampaignTemplate
 } from '@zonofi/seller-rtk-store';
 import React, { useEffect, useState } from 'react';
 import { CampaignDataProps } from '../CreateCampaignsDrawer';
@@ -20,7 +21,6 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import _ from 'lodash';
 import { Strings, getDocumentAsync, getFileSize } from '@zonofi/shared';
 import { checkIsValidFile } from '@zonofi/common';
-import { Template } from '../views/templates';
 import moment from 'moment';
 
 const steps = ['Details', 'Products', 'Customers', 'Preview'];
@@ -98,7 +98,7 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
   const [fetchCampaignProduct, campaignProductsResponse] =
     useGetCampaignProductsMutation();
   const navigate = useNavigate();
-  const [selectedTemplate, setSelectedTemplate] = useState<Template>();
+  const [selectedTemplate, setSelectedTemplate] = useState<CampaignTemplate>();
 
   const getCustomerList = () => {
     fetchCampaignCustomer({
@@ -281,6 +281,7 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
       });
     } catch (error) {
       console.error('Error fetching file:', error);
+      return null
     }
   };
 
@@ -293,7 +294,7 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
     ) {
       const messages = campaignData?.messages?.map((x) => x?.value) ?? [];
 
-      formData.append('name', messages?.[0]);
+      formData.append('name', campaignData?.campaignName);
       formData.append('description', messages?.[1]);
       formData.append('type', campaignData?.campaignType);
       formData.append(
