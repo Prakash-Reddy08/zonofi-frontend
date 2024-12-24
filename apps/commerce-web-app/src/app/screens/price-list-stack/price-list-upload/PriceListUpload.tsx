@@ -88,14 +88,13 @@ export const PriceListUpload: React.FC = () => {
   const getCriteria = () => {
     const { segmentIds, cfaIds, customerIds } = priceListData;
 
-    if(customerIds?.length) {
+    if (customerIds?.length) {
       return CriteriaEnum.CUSTOMER;
     } else if (cfaIds?.length) {
       return CriteriaEnum.CFA;
     } else if (segmentIds?.length) {
       return CriteriaEnum.SEGMENT;
     }
- 
   };
 
   const createPriceList = () => {
@@ -296,6 +295,7 @@ export const PriceListUpload: React.FC = () => {
   };
 
   useEffect(() => {
+    
     if (priceListId && updatePriceList) {
       priceListDetails({
         productPriceList: {
@@ -323,6 +323,7 @@ export const PriceListUpload: React.FC = () => {
             name: item.customerName,
           }))
         : [];
+    
 
       setPriceListData({
         id: responseData?.priceListId,
@@ -336,7 +337,7 @@ export const PriceListUpload: React.FC = () => {
         codeErr: false,
         dateSelected: 'activateEndStart',
         pincode: responseData?.pinCodes,
-        modifiedList: priceListDetailsResponse?.data?.existingProductList
+        modifiedList: priceListDetailsResponse?.data?.products
           ?.flatMap((x) => x?.productVariants)
           ?.map((pvItems, index) => {
             return {
