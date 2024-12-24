@@ -41,104 +41,14 @@ export const Invoices: React.FC = () => {
   const getStatusTag = (status: ListErpUploadsStatus) => {
     switch (status) {
       case ListErpUploadsStatus.COLUMN_MAPPING_NOT_FOUND:
-        return (
-          <span
-            style={{
-              padding: '4px 7px',
-              backgroundColor: '#5100C61A',
-              borderRadius: 4,
-              color: '#5100C6',
-              fontSize: 10,
-            }}
-          >
-            PROCESSING
-          </span>
-        );
       case ListErpUploadsStatus.COLUMN_MAPPING_FOUND:
-        return (
-          <span
-            style={{
-              padding: '4px 7px',
-              backgroundColor: '#5100C61A',
-              borderRadius: 4,
-              color: '#5100C6',
-              fontSize: 10,
-            }}
-          >
-            PROCESSING
-          </span>
-        );
       case ListErpUploadsStatus.ANALYSED:
-        return (
-          <span
-            style={{
-              padding: '4px 7px',
-              backgroundColor: '#5100C61A',
-              borderRadius: 4,
-              color: '#5100C6',
-              fontSize: 10,
-            }}
-          >
-            PROCESSING
-          </span>
-        );
       case ListErpUploadsStatus.PREPARING:
-        return (
-          <span
-            style={{
-              padding: '4px 7px',
-              backgroundColor: '#5100C61A',
-              borderRadius: 4,
-              color: '#5100C6',
-              fontSize: 10,
-            }}
-          >
-            PROCESSING
-          </span>
-        );
-      case ListErpUploadsStatus.CONFIRMED:
-        return (
-          <span
-            style={{
-              padding: '4px 7px',
-              backgroundColor: '#5100C61A',
-              borderRadius: 4,
-              color: '#5100C6',
-              fontSize: 10,
-            }}
-          >
-            PROCESSING
-          </span>
-        );
       case ListErpUploadsStatus.PROCESSING:
-        return (
-          <span
-            style={{
-              padding: '4px 7px',
-              backgroundColor: '#5100C61A',
-              borderRadius: 4,
-              color: '#5100C6',
-              fontSize: 10,
-            }}
-          >
-            PROCESSING
-          </span>
-        );
       case ListErpUploadsStatus.READY_TO_PROCESS:
-        return (
-          <span
-            style={{
-              padding: '4px 7px',
-              backgroundColor: '#5100C61A',
-              borderRadius: 4,
-              color: '#5100C6',
-              fontSize: 10,
-            }}
-          >
-            PROCESSING
-          </span>
-        );
+      case ListErpUploadsStatus.TRANSFORMED:
       case ListErpUploadsStatus.COMPLETED:
+      case ListErpUploadsStatus.CONFIRMED:
         return (
           <span
             style={{
@@ -164,20 +74,6 @@ export const Invoices: React.FC = () => {
             }}
           >
             FAILED
-          </span>
-        );
-      case ListErpUploadsStatus.TRANSFORMED:
-        return (
-          <span
-            style={{
-              padding: '4px 7px',
-              backgroundColor: '#5100C61A',
-              borderRadius: 4,
-              color: '#5100C6',
-              fontSize: 10,
-            }}
-          >
-            PROCESSING
           </span>
         );
       case ListErpUploadsStatus.SUCCESSFUL:
