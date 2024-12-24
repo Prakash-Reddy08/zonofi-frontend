@@ -380,7 +380,7 @@ export const PriceListUpload: React.FC = () => {
         page={page}
         onClickBack={() => setPage((prev) => prev - 1)}
       />
-      {/* {getPage()} */}
+      {getPage()}
       <BottomView
         priceListData={priceListData}
         page={page}
