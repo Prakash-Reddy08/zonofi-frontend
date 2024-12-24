@@ -34,28 +34,24 @@ import { CampaignListEmptyComponent } from './campaign-list-empty-component';
 interface SendCampaignListProps {
   onCreateCampaign?: () => void;
   onCampaignItemPress: (item: CampaignItem) => void;
-  showRowMetrics?: boolean;
   showCreateCampaign?: boolean;
   showTargetCount?: boolean;
   dateRange?: DateRangeInString;
   setDatesChanged?: (val: boolean) => void;
   datesChanged?: boolean;
   customerId?: string;
-  showFullMetrics?: boolean;
 }
 
 export const SendCampaignList: React.FC<SendCampaignListProps> = (props) => {
   const {
     onCreateCampaign = () => {},
     onCampaignItemPress = () => {},
-    showRowMetrics = false,
     showCreateCampaign = false,
     showTargetCount = true,
     dateRange,
     datesChanged,
     setDatesChanged,
     customerId = '',
-    showFullMetrics = false,
   } = props;
 
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount) ?? {};
@@ -168,61 +164,57 @@ export const SendCampaignList: React.FC<SendCampaignListProps> = (props) => {
     return (
       <ListShimmerLoader
         paddingTop={10}
-        height={ACTUAL_HEIGHT * 0.12}
+        height={ACTUAL_HEIGHT * 0.28}
         width={ACTUAL_WIDTH * 0.9}
       />
     );
   }
 
   return (
-    <>
-      <FlatList
-        data={campaignData}
-        renderItem={({ item, index }) => (
-          <CampaignItemView
-            item={item}
-            index={index}
-            onCampaignItemPress={onCampaignItemPress}
-            showRowMetrics={showRowMetrics}
-            showTargetCount={showTargetCount}
-            showFullMetrics={showFullMetrics}
-          />
-        )}
-        keyExtractor={(_, index) => `${index}`}
-        contentContainerStyle={[
-          globalStyles.pT16,
-          globalStyles.pB50,
-          campaignData.length === 0 && { flexGrow: 1 },
-        ]}
-        showsVerticalScrollIndicator={false}
-        ListEmptyComponent={() => {
-          if (showCreateCampaign) {
-            return (
-              <CampaignListEmptyComponent
-                onCreateCampaign={onCreateCampaign}
-                campaignWrite={campaignWrite}
-              />
-            );
-          } else {
-            return (
-              <EmptyStateView
-                icon={<SVGS.NoProduct />}
-                headerText={Strings.NO_CAMPAIGN_LIST}
-              />
-            );
-          }
-        }}
-        onEndReachedThreshold={0.5}
-        onEndReached={handleEndReached}
-        ListFooterComponent={
-          config.paginatedLoading ? (
-            <ActivityIndicator
-              size={'large'}
-              color={colors['lightTheme'].black}
+    <FlatList
+      data={campaignData}
+      renderItem={({ item, index }) => (
+        <CampaignItemView
+          item={item}
+          index={index}
+          onCampaignItemPress={onCampaignItemPress}
+          showTargetCount={showTargetCount}
+        />
+      )}
+      keyExtractor={(_, index) => `${index}`}
+      contentContainerStyle={[
+        globalStyles.pT16,
+        globalStyles.pB50,
+        campaignData.length === 0 && { flexGrow: 1 },
+      ]}
+      showsVerticalScrollIndicator={false}
+      ListEmptyComponent={() => {
+        if (showCreateCampaign) {
+          return (
+            <CampaignListEmptyComponent
+              onCreateCampaign={onCreateCampaign}
+              campaignWrite={campaignWrite}
             />
-          ) : null
+          );
+        } else {
+          return (
+            <EmptyStateView
+              icon={<SVGS.NoProduct />}
+              headerText={Strings.NO_CAMPAIGN_LIST}
+            />
+          );
         }
-      />
-    </>
+      }}
+      onEndReachedThreshold={0.5}
+      onEndReached={handleEndReached}
+      ListFooterComponent={
+        config.paginatedLoading ? (
+          <ActivityIndicator
+            size={'large'}
+            color={colors['lightTheme'].black}
+          />
+        ) : null
+      }
+    />
   );
 };

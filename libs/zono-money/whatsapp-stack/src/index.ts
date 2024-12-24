@@ -15,3 +15,5 @@ export * from './lib/order-details-list/order-details-list';
 export * from './lib/order-details-summary/order-details-summary';
 export * from './lib/order-details-empty-cart/order-details-empty-cart';
 export * from './lib/order-status-tag/order-status-tag';
+export * from './lib/catalog-recent-search/catalog-recent-search';
+export * from './lib/catalog-recent-purchase/catalog-recent-purchase';

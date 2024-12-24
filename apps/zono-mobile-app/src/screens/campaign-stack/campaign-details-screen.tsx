@@ -68,7 +68,7 @@ export const CampaignDetailsScreen: React.FC<
   const [headerSelectionTab, setHeaderOptions] = useState([
     {
       id: 0,
-      title: isAdmin ? Strings.ANALYTICS : Strings.DETAILS,
+      title: Strings.DETAILS,
       isSelected: true,
     },
     { id: 1, title: Strings.CUSTOMERS, isSelected: false },

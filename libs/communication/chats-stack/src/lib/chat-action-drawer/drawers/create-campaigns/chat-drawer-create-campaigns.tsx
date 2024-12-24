@@ -1,71 +1,42 @@
-import React, {
-  useContext,
-  useState,
-  useRef,
-  ClipboardEvent,
-  useMemo,
-  useEffect,
-} from 'react';
+import React from 'react';
 import {
-  ThemeContext,
   SHARED_SVGS,
   globalStyles,
   Strings,
-  getDocumentAsync,
-  getFileSize,
   colors,
   Modal,
-  TostMsg,
-  ToastType,
+  InputText,
 } from '@zonofi/shared';
-import {
-  useAppSelector,
-  getCurrentChannel,
-  dispatch,
-  closeChatActionDrawer,
-  getChatActionDrawer,
-  ActiveCampaignView,
-  getWorkspaceId,
-  useCreateCampaignMutation,
-  getPrincipalWorkspaceDetails,
-  useSendCampaignsMutation,
-  getWorkspace,
-  getSelectedPrincipal,
-  useGetLoggedInUserType,
-  useSendChannelCampaignMutation,
-  getUserData,
-  store,
-  SendChannelCampaignRequest,
-  useLazyGetCampaignDetailsQuery,
-  useLazyGetCampaignDetailsV2Query,
-  usePublishCampaignMutation,
-  useRemoveProductFromCampaignMutation,
-} from '@zonofi/seller-rtk-store';
-import moment from 'moment';
-import uuid from 'react-native-uuid';
+import { ActiveCampaignView, CampaignMessage } from '@zonofi/seller-rtk-store';
 import { ChatDrawerForViewCampaign } from './chat-drawer-view-campaigns';
 import { ProductDetails } from './product-details';
 import { COMMS_SVGS } from '../../../assets';
 import { ChatDetailsHeader } from './chat-details-header';
 import { DrawerWrapper } from '../../drawer-wrapper';
-import { checkIsValidFile } from '@zonofi/common';
 import './create-campaigns.scss';
-import _ from 'lodash';
-import { FormControlLabel, Radio, RadioGroup, TextField } from '@mui/material';
+import _, { template } from 'lodash';
+import {
+  Box,
+  FormControlLabel,
+  Menu,
+  Radio,
+  RadioGroup,
+  Select,
+  TextField,
+  MenuItem,
+  OutlinedInput,
+} from '@mui/material';
 import { TransformWrapper, TransformComponent } from 'react-zoom-pan-pinch';
 import { Toast } from '@zonofi/seller-design-system';
 import { Avatar } from '@zonofi/chats-web';
-import { CampaignMobilePreview } from './mobile-preview';
-import { GetString } from '@zonofi/zo-components';
-import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
+import { CampaignMobilePreview, processText } from './mobile-preview';
+import { GetString, ZoDatePicker, ZoTimePicker } from '@zonofi/zo-components';
+import { useChatActionCreateCampaign } from './hooks/chat-action-create-campaign';
+import Switch from 'react-js-switch';
+import { Templates } from '@zonofi/commerce-campaign-stack';
+import { convertCamelCaseToRegularCase } from '@zonofi/common';
 
 interface ChatDrawerForCreateCampaign {}
-
-export interface fileData {
-  uri: string;
-  type: string;
-  data: any;
-}
 
 export interface SelectedProduct {
   id: number;
@@ -75,618 +46,89 @@ export interface SelectedProduct {
 export const ChatDrawerForCreateCampaign: React.FC<
   ChatDrawerForCreateCampaign
 > = () => {
-  const { theme } = useContext(ThemeContext);
-  const currentChannel = useAppSelector(getCurrentChannel);
-  const actionDrawer = useAppSelector(getChatActionDrawer);
-  const [uploadedFileDetails, setUploadedFileDetails] = useState<File>();
-  const [fileUploaded, setFileUploaded] = useState(false);
-  const [fileSize, setFileSize] = useState({ size: 0, unit: 'bytes' });
-  const [error, setError] = useState('');
-  const [openUploadModal, setOpenUploadModal] = useState(false);
-  const [campaignName, setCampaignName] = useState('');
-  const [campaignDescription, setCampaignDescription] = useState('');
-  const [selectedIds, setSelectedIds] = useState<number[]>([]);
-  const [activeScreen, setActiveScreen] = useState<ActiveCampaignView>(
-    ActiveCampaignView.Campaign_List_View
-  );
-  const [removeProductFromCampaign] = useRemoveProductFromCampaignMutation();
-  const [selectedProductIds, setSelectedProductIds] = useState<number[]>([]);
-  const user = getUserData(store.getState());
-  const userId = user?.id;
-
-  const [fetchCampaignById, campaignByIdResponse] =
-    useLazyGetCampaignDetailsQuery();
-  const [fetchCampaignProductsByIdAPI, fetchCampaignProductsByIdAPIResponse] =
-    useLazyGetCampaignDetailsV2Query();
-  const [fetchAllCampaignProductsAPI, fetchAllCampaignProductsAPIResponse] =
-    useLazyGetCampaignDetailsV2Query();
-  const workspace = useAppSelector(getWorkspace);
-  const selectedSeller = useAppSelector(getSelectedPrincipal);
-  const loggedInUserType = useGetLoggedInUserType();
-  const [createCampaign, createCampaignResponse] = useCreateCampaignMutation();
-  const [sendCampaign] = useSendCampaignsMutation();
-  const [publishCampaignAPI, publishCampaignAPIResponse] =
-    usePublishCampaignMutation();
-  const [sendChannelCampaign] = useSendChannelCampaignMutation();
-  const [campaignEdit, setCampaignEdit] = useState(false);
-
-  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
-  const workspaceId = useAppSelector(getWorkspaceId);
-  const [selectedCampaignType, setSelectedCampaignType] =
-    useState<string>('ORDER');
-  const [selectedProductView, setSelectedProductView] =
-    useState<string>('LIST');
-  const [selectedCampaignId, setSelectedCampaignId] = useState<string>();
-  const [sendNow, setSendNow] = useState<boolean>(false);
-  const [base64Uri, setBase64Uri] = useState<string>('');
-
-  const [toastMsg, setToastMsg] = useState<TostMsg>({
-    toast: false,
-    toastType: ToastType.WARNING,
-    title: '',
-    msg: '',
-  });
-
-  const [fileData, setFileData] = useState<fileData>({
-    uri: '',
-    type: '',
-    data: '',
-  });
-
-  const imageRef = useRef<HTMLDivElement>(null);
-  const imgRef = useRef<HTMLImageElement>(null);
-  const cropperRef = useRef<HTMLDivElement>(null);
-
-  const [translateY, setTranslateY] = useState(0);
-  const [translateX, setTranslateX] = useState(0);
-  const [scale, setScale] = useState(1);
-  const dragging = useRef(false);
-  const startX = useRef(0);
-  const startY = useRef(0);
-  const translateYRef = useRef(0);
-  const translateXRef = useRef(0);
-
-  const handleMouseDown = (
-    e: React.MouseEvent<HTMLImageElement, MouseEvent>
-  ) => {
-    dragging.current = true;
-    startX.current = e.clientX;
-    startY.current = e.clientY;
-  };
-
-  const handleMouseMove = (
-    e: React.MouseEvent<HTMLImageElement, MouseEvent>
-  ) => {
-    if (dragging.current) {
-      const diffX = e.clientX - startX.current;
-      const diffY = e.clientY - startY.current;
-      setTranslateX(translateXRef.current + diffX);
-      setTranslateY(translateYRef.current + diffY);
-    }
-  };
-
-  const handleMouseUp = () => {
-    dragging.current = false;
-    translateXRef.current = translateX;
-    translateYRef.current = translateY;
-  };
-
-  const handleWheel = (e: React.WheelEvent<HTMLImageElement>) => {
-    e.preventDefault();
-    const newScale = Math.min(Math.max(scale + e.deltaY * -0.01, 0.5), 3);
-    setScale(newScale);
-  };
-
-  const cancelUpload = () => {
-    setUploadedFileDetails(undefined);
-    setFileUploaded(false);
-  };
-
-  const ALLOWED_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
-  useEffect(() => {
-    if (uploadedFileDetails) {
-      const fileSize = getFileSize(uploadedFileDetails.size);
-      if (fileSize.size > 5 && fileSize.unit === 'mb') {
-        setFileUploaded(true);
-        setError(Strings.FILE_SIZE_EXCEEDED_ERROR);
-      } else if (!checkIsValidFile(uploadedFileDetails, ALLOWED_MIME_TYPES)) {
-        setFileUploaded(true);
-        setError(Strings.INVALID_FILE_FORMAT_ERROR);
-      } else {
-        setFileSize(fileSize);
-        setOpenUploadModal(true);
-        setError('');
-      }
-    }
-  }, [uploadedFileDetails]);
-
-  const onCloseActionDrawer = () => {
-    dispatch(closeChatActionDrawer());
-  };
-
-  const removeProduct = (productVariantIds: number[]) => {
-    removeProductFromCampaign({
-      campaignId: selectedCampaignId ?? '',
-      sellerWorkspaceId: workspace.id,
-      productVariantIds,
-    });
-  };
-
-  const clearData = (action: string) => {
-    setCampaignDescription('');
-    setCampaignName('');
-    setFileData({
-      uri: '',
-      type: '',
-      data: '',
-    });
-    setSelectedCampaignType('ORDER');
-    setSelectedProductView('LIST');
-    setSelectedIds([]);
-    setSelectedProductIds([]);
-    action === 'create' && setCampaignEdit(true);
-    action === 'create' && setSelectedCampaignId(undefined);
-    setFileUploaded(false);
-  };
-
-  useEffect(() => {
-    clearData('');
-    return () => {
-      setActiveScreen(ActiveCampaignView.Campaign_List_View);
-    };
-  }, [actionDrawer]);
-
-  const resetValues = () => {
-    setCampaignName(campaignByIdResponse?.data?.data?.campaignName ?? '');
-    setCampaignDescription(campaignByIdResponse?.data?.data?.description ?? '');
-
-    setFileData({
-      ...fileData,
-      uri: campaignByIdResponse?.data?.data?.source ?? '',
-    });
-
-    if (campaignByIdResponse?.data?.data?.source) {
-      setFileUploaded(true);
-    } else {
-      setFileUploaded(false);
-    }
-    campaignByIdResponse?.data?.data?.type &&
-      setSelectedCampaignType(campaignByIdResponse?.data?.data?.type);
-
-    campaignByIdResponse?.data?.data?.imagePreview &&
-      setSelectedProductView(campaignByIdResponse?.data?.data?.imagePreview);
-  };
-
-  const isSaveDisabled =
-    _.isEmpty(campaignName) ||
-    _.isEmpty(campaignDescription) ||
-    (selectedProductView === 'LIST' && _.isEmpty(fileData?.uri));
-
-  useEffect(() => {
-    if (campaignByIdResponse?.data?.data && campaignByIdResponse?.isSuccess) {
-      resetValues();
-      setSelectedIds(
-        campaignByIdResponse?.data?.data?.productVariants?.map(
-          (x) => x?.productVariants?.[0]?.id
-        ) ?? []
-      );
-      setSelectedProductIds(
-        campaignByIdResponse?.data?.data?.productVariants?.map(
-          (x) => x?.productVariants?.[0]?.id
-        ) ?? []
-      );
-
-      selectedCampaignId &&
-        fetchCampaignProductsByIdAPI({
-          workspaceId,
-          params: {
-            campaignId: selectedCampaignId,
-            includeProducts: true,
-            sellerWorkspaceId: workspaceId,
-            ...(currentChannel?.customerId
-              ? { customerId: currentChannel?.customerId }
-              : {}),
-          },
-        });
-    }
-  }, [campaignByIdResponse]);
-
-  useEffect(() => {
-    if (publishCampaignAPIResponse?.isSuccess) {
-      setActiveScreen(ActiveCampaignView.Campaign_List_View);
-      setToastMsg({
-        toast: true,
-        toastType: ToastType.SUCCESS,
-        msg: `${campaignName} Sent Successfully to ${currentChannel?.customerName}`,
-        title: ToastType.SUCCESS,
-      });
-    }
-    //
-  }, [publishCampaignAPIResponse]);
-
-  useEffect(() => {
-    if (imgRef.current && cropperRef.current && fileUploaded) {
-      const img = imgRef.current;
-      const cropper = cropperRef.current;
-
-      if (img && cropper) {
-        const cropperRect = cropper?.getBoundingClientRect();
-        const imgRect = img?.getBoundingClientRect();
-
-        const scaleX = img?.naturalWidth / imgRect.width;
-        const scaleY = img?.naturalHeight / imgRect.height;
-
-        const canvas = document.createElement('canvas');
-        const ctx = canvas.getContext('2d');
-
-        canvas.width = cropperRect.width * scaleX;
-        canvas.height = cropperRect.height * scaleY;
-
-        const x = (cropperRect.left - imgRect.left) * scaleX;
-        const y = (cropperRect.top - imgRect.top) * scaleY;
-
-        ctx &&
-          ctx.drawImage(
-            img,
-            x,
-            y,
-            canvas.width,
-            canvas.height,
-            0,
-            0,
-            canvas.width,
-            canvas.height
-          );
-
-        const base64Image = canvas.toDataURL('image/png');
-        setFileData({
-          ...fileData,
-          uri: base64Image,
-        });
-      }
-    }
-  }, [fileUploaded]);
-
-  const base64ToFile = (dataURI: string, fileName: string) => {
-    const base64String = dataURI.split(',')[1];
-    const binaryString = window.atob(base64String);
-    const len = binaryString.length;
-    const byteArray = new Uint8Array(len);
-    for (let i = 0; i < len; i++) {
-      byteArray[i] = binaryString.charCodeAt(i);
-    }
-    const blob = new Blob([byteArray], { type: 'image/png' });
-    const filename = fileName.replace(/\.[^/.]+$/, '') + '.png';
-    return new File([blob], filename, { type: 'image/png' });
-  };
-  const cropperWidth = 369;
-  const cropperHeight = (9 / 16) * cropperWidth;
-
-  const fetchCreateCampaign = async (
-    sendNow: boolean,
-    type: string,
-    varient: string
-  ) => {
-    const formData = new FormData();
-
-    formData.append('name', campaignName);
-    formData.append('description', campaignDescription);
-    if (varient === 'product' || type === 'create') {
-      const productIds = selectedProductIds?.filter(
-        (id) => !selectedIds?.includes(id)
-      );
-      const includedIds =
-        selectedProductIds?.filter((id) => selectedIds?.includes(id)) ?? [];
-
-      const deletedIds = selectedIds?.filter(
-        (id) => !includedIds?.includes(id)
-      );
-
-      if (deletedIds?.length > 0) {
-        removeProduct(deletedIds);
-      }
-
-      productIds?.forEach((id) => {
-        //@ts-ignore
-        formData.append('productVariants[]', id);
-      });
-    }
-    if (varient === 'details' || type === 'create') {
-      formData.append('type', selectedCampaignType);
-      formData.append('imagePreview', selectedProductView);
-      //@ts-ignore
-      formData.append('sendNow', sendNow);
-    }
-
-    if (sendNow) {
-      const channelCustomers = currentChannel?.customers?.map(
-        (x) => x?.inviteId
-      );
-      if (currentChannel?.channelType === 'T') {
-        channelCustomers?.map((customerId) => {
-          formData.append('customerIds[]', customerId);
-        });
-      } else {
-        formData.append('customerIds[]', currentChannel?.customerId || '');
-      }
-    }
-
-    if (type === 'update') {
-      formData.append('id', selectedCampaignId || '');
-    }
-
-    if (fileData?.uri?.startsWith('https') || selectedCampaignId) {
-      createCampaign({
-        workspaceId,
-        sellerWorkspaceId: selectedPrincipal?.sellerId || workspaceId,
-        body: formData,
-      });
-      setSelectedIds([]);
-    } else {
-      if (!_.isEmpty(fileData?.uri)) {
-        const file = base64ToFile(
-          fileData?.uri,
-          uploadedFileDetails?.name?.slice(0, 25) ?? 'image.png'
-        );
-        formData.append('files', file);
-      }
-
-      setSelectedIds([]);
-      createCampaign({
-        workspaceId,
-        sellerWorkspaceId: selectedPrincipal?.sellerId || workspaceId,
-        body: formData,
-      });
-    }
-  };
-
-  const fetchSendCampaign = (campaignItem: {
-    id: string;
-    name: string;
-    description: string;
-    productVariants: {
-      name: string;
-      price: number;
-      minOrderQty: number;
-    }[];
-    source: string;
-  }) => {
-    const formData = new FormData();
-    // const products = campaignItem?.productVariants?.map((x) => ({
-    //   name: x?.name,
-    //   price: x?.price,
-    //   qty: x?.minOrderQty ?? 0,
-    // }));
-
-    const products =
-      fetchAllCampaignProductsAPIResponse?.data?.data?.productVariants?.map(
-        (i) => {
-          return {
-            name: i?.productVariants?.[0]?.name,
-            minOrderQty: i?.productVariants?.[0]?.minOrderQty,
-            price: i?.productVariants?.[0]?.price,
-            sku: i?.productVariants?.[0]?.sku,
-            assetUrl: i?.productVariants?.[0]?.assets?.[0]?.redirectUrl,
-            // description: i?.productAsset?.
-          };
-        }
-      );
-
-    const prefilledVariables = {
-      campaign: {
-        id: campaignItem?.id,
-        name: campaignItem?.name,
-        description: campaignItem?.description,
-        type: selectedCampaignType,
-        sellerName:
-          loggedInUserType === 'distributor'
-            ? selectedSeller?.spaceName
-            : workspace?.spaceName,
-        assetUrl: campaignItem?.source,
-        products: products,
-      },
-    };
-    const conversation = { id: uuid.v4() };
-    const activity = {
-      prefilledVariables,
-      intent: 'campaign',
-      type: 'campaign Request',
-      text: 'campaign Request',
-      workspaceId: workspaceId,
-
-      conversation,
-      inviteId: currentChannel?.customerId ?? '',
-      channelId: currentChannel?.id ?? '',
-    };
-    const messageId = uuid.v4() as string;
-    const sendChannelCampaignPayload: SendChannelCampaignRequest = {
-      sellerWorkspaceId: selectedPrincipal?.sellerId || workspaceId,
-      message: {
-        _id: messageId,
-        type: 'campaign',
-        sId: userId,
-        cId: currentChannel?.id ?? '',
-        cAt: moment().valueOf(),
-        user: {
-          firstName: user?.firstName,
-          lastName: user?.lastName,
-          mobile: user?.mobile,
-          email: user?.email ?? '',
-          id: userId,
-        },
-        data: {
-          id: campaignItem?.id,
-          name: campaignItem?.name,
-          description: campaignItem?.description,
-          type: selectedCampaignType,
-          sellerName:
-            loggedInUserType === 'distributor'
-              ? selectedSeller?.spaceName ?? ''
-              : workspace?.spaceName,
-          assetUrl: campaignItem?.source,
-          products: products,
-        },
-        intent: 'campaign',
-        workspaceId,
-        conversation: { id: uuid.v4() },
-        chnType: 'T',
-        _v: 2,
-        source: 'system',
-      },
-      channelId: currentChannel?.id ?? '',
-    };
-    formData.append('activity', JSON.stringify(activity));
-
-    const channelCustomers = currentChannel?.customers?.map((x) => x?.inviteId);
-
-    publishCampaignAPI({
-      workspaceId,
-      sellerWorkspaceId: selectedPrincipal?.sellerId || workspaceId,
-      body: {
-        campaignId: campaignItem?.id,
-        customerIds:
-          currentChannel?.channelType === 'T'
-            ? channelCustomers
-            : [currentChannel?.customerId ?? ''],
-      },
-    });
-  };
-
-  useEffect(() => {
-    if (createCampaignResponse?.isSuccess && createCampaignResponse?.data) {
-      setToastMsg({
-        toast: true,
-        toastType: ToastType.SUCCESS,
-        msg: selectedCampaignId
-          ? sendNow
-            ? `${campaignName} Sent Successfully to ${currentChannel?.customerName}`
-            : 'Campaign Updated Successfully'
-          : 'Campaign Created Successfully',
-        title: ToastType.SUCCESS,
-      });
-      if (selectedCampaignId === undefined) {
-        setActiveScreen(ActiveCampaignView.Campaign_List_View);
-      }
-
-      if (selectedCampaignId) {
-        fetchCampaignById({
-          workspaceId,
-          sellerWorkspaceId: selectedPrincipal?.sellerId || workspaceId,
-          campaignId: selectedCampaignId,
-          includeProducts: true,
-        });
-      }
-    } else if (createCampaignResponse?.isError) {
-      setToastMsg({
-        toast: true,
-        toastType: ToastType.ERROR,
-        msg:
-          //@ts-ignore
-          createCampaignResponse?.data?.message?.message ??
-          'Somthing Went Wrong',
-        title: ToastType.ERROR,
-      });
-      // setActiveScreen(ActiveCampaignView.CREATE_CAMPAIGN_VIEW);
-    }
-    if (toastMsg) {
-      setTimeout(() => {
-        setToastMsg({ ...toastMsg, title: '', msg: '', toast: false });
-      }, 5000);
-    }
-  }, [createCampaignResponse]);
-
-  const sendCampaigns = () => {
-    if (fetchCampaignProductsByIdAPIResponse?.data?.data) {
-      fetchSendCampaign({
-        id: fetchCampaignProductsByIdAPIResponse?.data?.data?.id,
-        source: campaignByIdResponse?.data?.data?.source || '',
-        name: campaignByIdResponse?.data?.data?.campaignName || '',
-        description: campaignByIdResponse?.data?.data?.description || '',
-        productVariants:
-          fetchCampaignProductsByIdAPIResponse?.data?.data?.productVariants?.map(
-            (i) => {
-              return {
-                name: i?.productVariants?.[0]?.name,
-                minOrderQty: i?.productVariants?.[0]?.minOrderQty,
-                price: i?.productVariants?.[0]?.price,
-              };
-            }
-          ),
-      });
-    }
-  };
-
-  const fetchCampaignDetails = (id: string) => {
-    setSelectedCampaignId(id);
-    fetchCampaignById({
-      workspaceId,
-      sellerWorkspaceId: selectedPrincipal?.sellerId || workspaceId,
-      campaignId: id,
-      includeProducts: true,
-      // customerId: currentChannel?.customerId ?? '',
-    });
-    fetchAllCampaignProductsAPI({
-      workspaceId,
-      params: {
-        campaignId: id,
-        includeProducts: true,
-        sellerWorkspaceId: workspaceId,
-      },
-    });
-  };
-
-  const isContinueEnable = useMemo(() => {
-    return (
-      (((fileData?.uri &&
-        !_.isEmpty(fileData?.uri) &&
-        selectedProductView === 'LIST') ||
-        selectedProductView === 'GALLERY') &&
-        !_.isEmpty(campaignName) &&
-        !_.isEmpty(campaignDescription) &&
-        activeScreen === ActiveCampaignView.CREATE_CAMPAIGN_VIEW) ||
-      (activeScreen === ActiveCampaignView.PRODUCT_SELECT_VIEW &&
-        selectedProductIds?.length > 0)
-    );
-  }, [
+  const {
+    theme,
+    actionDrawer,
+    isUserPermittedToEditCampaign,
+    isUserPermittedToPublishCampaign,
+    handleMouseDown,
+    fetchCreateCampaign,
+    sendCampaigns,
+    fetchCampaignDetails,
+    openFileSelector,
+    isSaveDisabled,
+    setSendNow,
+    campaignEdit,
+    setCampaignEdit,
+    openUploadModal,
+    error,
+    onCloseActionDrawer,
+    handlePaste,
+    setCustomerLockedMsg,
+    onGoBack,
     fileData,
     campaignName,
     campaignDescription,
-    activeScreen,
     selectedProductIds,
+    setSelectedProductIds,
+    activeScreen,
+    setActiveScreen,
+    selectedCampaignId,
+    campaignByIdResponse,
+    goBack,
+    resetValues,
     selectedProductView,
-  ]);
-
-  const openFileSelector = () => {
-    getDocumentAsync({})
-      .then((result: any) => {
-        const file = result?.output[0].file;
-
-        // setFileData({
-        //   uri: result?.output[0].uri as string,
-        //   type: result?.output[0].file.type,
-        //   data: result?.output[0].data,
-        // });
-        setBase64Uri(result?.output[0].uri as string);
-
-        setUploadedFileDetails(file);
-      })
-      .catch((err) => {
-        console.log('err: ', err);
-      });
-  };
+    setSelectedProductView,
+    setCampaignName,
+    setCampaignDescription,
+    selectedCampaignType,
+    setSelectedCampaignType,
+    imageRef,
+    base64Uri,
+    handleMouseMove,
+    handleMouseUp,
+    handleWheel,
+    imgRef,
+    setFileUploaded,
+    fileUploaded,
+    translateY,
+    translateX,
+    scale,
+    cropperRef,
+    cropperWidth,
+    cropperHeight,
+    cancelUpload,
+    setOpenUploadModal,
+    clearData,
+    currentChannel,
+    setSelectedIds,
+    isContinueEnable,
+    fileSize,
+    uploadedFileDetails,
+    setToastMsg,
+    toastMsg,
+    whatsAddEnabled,
+    setWhatsAddEnabled,
+    addId,
+    setAddId,
+    postId,
+    setPostId,
+    setSelectedTemplate,
+    selectedTemplate,
+    setData,
+    handleMenuItemClick,
+    handleDropdownClick,
+    handleDropdownClose,
+    anchorEls,
+    handleOpen,
+    handleClose,
+    openStates,
+    setTimings,
+    timings,
+    workspace,
+  } = useChatActionCreateCampaign();
 
   const CustomTextFieldProps = {
-    '& .MuiOutlinedInput-root': {
-      '& fieldset': {
-        borderColor: '#29346280',
-      },
-      '&:hover fieldset': {
-        borderColor: '#29346280',
-      },
-      '&.Mui-focused fieldset': {
-        borderColor: '#29346280',
-      },
-    },
     '& .MuiInputLabel-root': {
       color: '#1D1D22',
       fontSize: 14,
@@ -703,13 +145,18 @@ export const ChatDrawerForCreateCampaign: React.FC<
       },
     },
   };
-  const isUserPermittedToEditCampaign = useGetIsUserPermitted([
-    'campaign_write',
-  ]);
 
-  const isUserPermittedToPublishCampaign = useGetIsUserPermitted([
-    'campaign_publish',
-  ]);
+  const getImageIcon = (src: string, marginLeft?: string, size?: string) => {
+    return (
+      <img
+        alt="icon"
+        src={src}
+        width={size || '20px'}
+        height={size || '20px'}
+        style={{ marginLeft: marginLeft || '8px' }}
+      />
+    );
+  };
 
   const renderUploadModal = () => {
     return (
@@ -889,37 +336,6 @@ export const ChatDrawerForCreateCampaign: React.FC<
     );
   };
 
-  const handlePaste = (e: ClipboardEvent<HTMLDivElement>) => {
-    e.preventDefault();
-
-    const pastedText = e?.clipboardData.getData('text');
-
-    const filteredText = pastedText
-      .split('\n')
-      .filter((line) => line.trim() !== '')
-      .join('\n');
-
-    setCampaignDescription((prev) => prev + filteredText);
-  };
-
-  const setCustomerLockedMsg = () => {
-    setToastMsg({
-      toast: true,
-      toastType: ToastType.ERROR,
-      msg: `${currentChannel?.channelName ?? 'customer'} is Locked`,
-      title: `Error`,
-    });
-  };
-
-  const onGoBack = () => {
-    if (activeScreen === ActiveCampaignView.CREATE_CAMPAIGN_VIEW) {
-      clearData('');
-      setActiveScreen(ActiveCampaignView.Campaign_List_View);
-    } else if (activeScreen === ActiveCampaignView.PRODUCT_SELECT_VIEW) {
-      setActiveScreen(ActiveCampaignView.CREATE_CAMPAIGN_VIEW);
-    }
-  };
-
   const renderCreateCampaignView = () => (
     <main className="chat-drawer-main create-campaign-container">
       {_.isUndefined(selectedCampaignId) ? (
@@ -930,13 +346,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
           title={'Edit Products'}
           subTitle={campaignByIdResponse?.data?.data?.campaignName ?? ''}
           onGoBack={() => {
-            setSelectedProductIds(
-              campaignByIdResponse?.data?.data?.productVariants?.map(
-                (x) => x?.productVariants?.[0]?.id
-              ) ?? []
-            );
-            setSelectedProductIds(selectedIds);
-            setActiveScreen(ActiveCampaignView.CREATE_CAMPAIGN_VIEW);
+            goBack();
           }}
         />
       ) : campaignEdit ? (
@@ -950,7 +360,12 @@ export const ChatDrawerForCreateCampaign: React.FC<
           }}
         />
       ) : (
-        <ChatDetailsHeader onClose={onCloseActionDrawer} onGoBack={onGoBack} />
+        <ChatDetailsHeader
+          onClose={onCloseActionDrawer}
+          onGoBack={() => {
+            setActiveScreen(ActiveCampaignView.Campaign_List_View);
+          }}
+        />
       )}
 
       <div
@@ -961,7 +376,8 @@ export const ChatDrawerForCreateCampaign: React.FC<
             : {}),
         }}
       >
-        {activeScreen === ActiveCampaignView.CREATE_CAMPAIGN_VIEW ? (
+        {activeScreen === ActiveCampaignView.CREATE_CAMPAIGN_VIEW ||
+        activeScreen === ActiveCampaignView.PREVIEW_VIEW ? (
           <div className="content-section">
             {/* <div
               className="comms-font-size-regular"
@@ -971,141 +387,122 @@ export const ChatDrawerForCreateCampaign: React.FC<
             </div> */}
             <div className="content-container">
               <div className="content-left-container">
-                {campaignEdit && (
+                {selectedProductView === 'LIST' &&
+                  activeScreen !== ActiveCampaignView.PREVIEW_VIEW && (
+                    <>
+                      <div
+                        style={{
+                          ...theme.fontConfig.semiBold,
+                          ...globalStyles.font12,
+                          ...globalStyles.mB8,
+                          ...globalStyles.mT20,
+                          lineHeight: '17px',
+                        }}
+                      >
+                        Campaign Image
+                      </div>
+                      <div
+                        style={{
+                          ...theme.fontConfig.regular,
+                          ...globalStyles.font12,
+                          color: '#676769',
+                        }}
+                      >
+                        {Strings.CAMPAIGN_FILE_FORMAT_TEXT}
+                      </div>
+                      {renderUploadButton()}
+                    </>
+                  )}
+                {activeScreen === ActiveCampaignView.PREVIEW_VIEW && (
                   <>
+                    <GetString text="Schedule Campaign" fontStyle="semibold" />
                     <div
                       style={{
-                        ...theme.fontConfig.semiBold,
-                        lineHeight: '16px',
-                        ...globalStyles.mB6,
-                        ...globalStyles.font12,
+                        ...globalStyles.displayFlex,
+                        ...globalStyles.alignItemsCenter,
+                        ...globalStyles.mT16,
                       }}
                     >
-                      Template View
-                    </div>
-                    <RadioGroup
-                      row
-                      name="campaign-type-radio"
-                      value={selectedProductView}
-                      defaultValue={selectedProductView}
-                      onChange={(e) => setSelectedProductView(e?.target?.value)}
-                    >
-                      <div style={{ display: 'flex' }}>
-                        <FormControlLabel
-                          value="LIST"
-                          style={{ alignItems: 'flex-start' }}
-                          control={
-                            <Radio
-                              style={{
-                                zIndex: 20,
-                                fontSize: 20,
-                                color: '#32A7E8',
-                              }}
-                              checked={selectedProductView === 'LIST'}
-                            />
-                          }
-                          label={
-                            <div
-                              style={{
-                                ...globalStyles.flexColumn,
-                                marginTop: 8,
-                              }}
-                            >
-                              <div
-                                style={{
-                                  ...theme.fontConfig.semiBold,
-                                  ...globalStyles.font14,
-
-                                  lineHeight: '19px',
-                                }}
-                              >
-                                One Frame
-                              </div>
-                              <img src={SHARED_SVGS.ListView} />
-                              <div
-                                style={{
-                                  ...theme.fontConfig.regular,
-                                  ...globalStyles.font12,
-                                }}
-                              >
-                                For the single image template
-                              </div>
-                            </div>
-                          }
-                        />
-                        <FormControlLabel
-                          value="GALLERY"
-                          style={{ alignItems: 'flex-start' }}
-                          control={
-                            <Radio
-                              style={{
-                                zIndex: 20,
-                                fontSize: 20,
-                                color: '#32A7E8',
-                              }}
-                              checked={selectedProductView === 'GALLERY'}
-                            />
-                          }
-                          label={
-                            <div
-                              style={{
-                                ...globalStyles.flexColumn,
-                                marginTop: 8,
-                              }}
-                            >
-                              <div
-                                style={{
-                                  ...theme.fontConfig.semiBold,
-                                  ...globalStyles.font14,
-
-                                  lineHeight: '19px',
-                                }}
-                              >
-                                Carousel
-                              </div>
-                              <img src={SHARED_SVGS.GalleryView} />
-                              <div
-                                style={{
-                                  ...theme.fontConfig.regular,
-                                  ...globalStyles.font12,
-                                }}
-                              >
-                                For the multi-image swipeable template.
-                              </div>
-                            </div>
-                          }
+                      <div style={{ ...globalStyles.mR16 }}>
+                        <ZoDatePicker
+                          label={'Start Date'}
+                          disablePast
+                          error={false}
+                          onChange={(val) => {
+                            setTimings({ ...timings, startDate: val });
+                          }}
+                          value={timings.startDate ?? ''}
+                          placeholder="Select"
+                          endAdornment={getImageIcon(
+                            SHARED_SVGS.CalendarIcon,
+                            '0px',
+                            '15px'
+                          )}
+                          inputFieldProps={{ padding: '8px 10px' }}
+                          dateFeildStyleProps={{ padding: '8px 10px' }}
                         />
                       </div>
-                    </RadioGroup>
-                  </>
-                )}
-
-                {((campaignEdit && selectedProductView === 'LIST') ||
-                  (!campaignEdit &&
-                    campaignByIdResponse?.data?.data?.imagePreview ===
-                      'LIST')) && (
-                  <>
-                    <div
-                      style={{
-                        ...theme.fontConfig.semiBold,
-                        ...globalStyles.font12,
-                        ...globalStyles.mB8,
-                        ...globalStyles.mT20,
-                        lineHeight: '17px',
-                      }}
-                    >
-                      Campaign Image
+                      <div>
+                        <ZoTimePicker
+                          label="Start Time"
+                          placeholder="HH:MM AM/PM"
+                          value={timings.startTime ?? ''}
+                          onChange={(newValue) => {
+                            setTimings({ ...timings, startTime: newValue });
+                          }}
+                          endAdornment={getImageIcon(
+                            SHARED_SVGS.TimeIcon,
+                            '0px'
+                          )}
+                          isRequired
+                          error={false}
+                          inputFieldProps={{ padding: '8px 10px' }}
+                        />
+                      </div>
                     </div>
                     <div
                       style={{
-                        ...theme.fontConfig.regular,
-                        ...globalStyles.font12,
-                        color: '#676769',
+                        ...globalStyles.displayFlex,
+                        ...globalStyles.alignItemsCenter,
+                        ...globalStyles.mT14,
                       }}
                     >
-                      {Strings.CAMPAIGN_FILE_FORMAT_TEXT}
+                      <div style={{ ...globalStyles.mR16 }}>
+                        <ZoDatePicker
+                          label={'End Date'}
+                          disablePast
+                          error={false}
+                          onChange={(val) => {
+                            setTimings({ ...timings, endDate: val });
+                          }}
+                          value={timings.endDate ?? ''}
+                          placeholder="Select"
+                          endAdornment={getImageIcon(
+                            SHARED_SVGS.CalendarIcon,
+                            '0px',
+                            '15px'
+                          )}
+                          inputFieldProps={{ padding: '8px 10px' }}
+                          dateFeildStyleProps={{ padding: '8px 10px' }}
+                        />
+                      </div>
+                      <div>
+                        <ZoTimePicker
+                          label="End Time"
+                          placeholder="HH:MM AM/PM"
+                          value={timings.endTime ?? ''}
+                          onChange={(newValue) => {
+                            setTimings({ ...timings, endTime: newValue });
+                          }}
+                          endAdornment={getImageIcon(
+                            SHARED_SVGS.TimeIcon,
+                            '0px'
+                          )}
+                          error={false}
+                          inputFieldProps={{ padding: '8px 10px' }}
+                        />
+                      </div>
                     </div>
-                    {renderUploadButton()}
                   </>
                 )}
                 {campaignEdit ? (
@@ -1114,7 +511,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
                       variant="outlined"
                       inputProps={{
                         style: { fontSize: 14 },
-                        maxLength: 100,
+                        maxLength: 200,
                       }}
                       InputLabelProps={{
                         style: { fontSize: 14, lineHeight: '17px' },
@@ -1139,7 +536,6 @@ export const ChatDrawerForCreateCampaign: React.FC<
                         sx: {
                           borderRadius: '6px',
                           height: '42px',
-                          borderColor: '#29346280',
                           ...theme.fontConfig.regular,
                           fontSize: 14,
                         },
@@ -1150,58 +546,17 @@ export const ChatDrawerForCreateCampaign: React.FC<
                       error={false}
                       helperText={null}
                     />
-                    <TextField
-                      variant="outlined"
-                      inputProps={{
-                        style: {
-                          fontSize: 14,
-                          ...theme.fontConfig.regular,
-                        },
-                        maxLength: 1000,
-                      }}
-                      InputLabelProps={{
-                        style: { ...theme.fontConfig.regular, fontSize: 14 },
-                      }}
-                      InputProps={{
-                        sx: {
-                          borderRadius: '6px',
-                          borderColor: '#29346280',
-                          ...theme.fontConfig.regular,
-                          fontSize: 14,
-                        },
-                        className: 'comms-font-size-regular',
-                      }}
-                      multiline
-                      rows={4}
-                      label={'Description'}
-                      name={'Description'}
-                      id={'description*'}
-                      key={'description'}
-                      onPaste={handlePaste}
-                      placeholder={'Enter Message'}
-                      required={true}
-                      onChange={(e) => {
-                        if (e?.target?.value?.endsWith('   ')) {
-                          e?.preventDefault();
-                        } else {
-                          setCampaignDescription(e?.target?.value);
-                        }
-                      }}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter') {
-                          e.preventDefault();
-                        }
-                      }}
-                      value={campaignDescription}
-                      disabled={false}
-                      className="text-input"
-                      style={{
-                        fontFamily: theme.fontConfig.regular.fontFamily,
-                      }}
-                      fullWidth
-                      error={false}
-                      sx={CustomTextFieldProps}
-                      helperText={null}
+                  </>
+                ) : activeScreen === ActiveCampaignView.PREVIEW_VIEW ? (
+                  <>
+                    <GetString
+                      text="Template Details"
+                      fontStyle="semibold"
+                      style={{ ...globalStyles.mT16, ...globalStyles.mB12 }}
+                    />
+                    <GetString
+                      text={`🏠 ${workspace?.spaceName}`}
+                      fontStyle="semibold"
                     />
                   </>
                 ) : (
@@ -1219,27 +574,209 @@ export const ChatDrawerForCreateCampaign: React.FC<
                         'Campaign name appears here'
                       }
                       fontStyle="regular"
-                      fontSize="12px"
-                    />
-
-                    <GetString
-                      text={'Description'}
-                      fontStyle="regular"
-                      fontSize="12px"
-                      fontColor={'#8C8C8C'}
-                      style={{ marginTop: 16 }}
-                    />
-                    <GetString
-                      text={
-                        campaignByIdResponse?.data?.data?.description ??
-                        'your description goes here'
-                      }
-                      fontStyle="regular"
                       fontSize="14px"
+                      style={{ ...globalStyles.mB10 }}
                     />
                   </>
                 )}
 
+                {campaignEdit ? (
+                  selectedTemplate?.messages?.map((item, index) => {
+                    const selectedItem = item;
+                    return item?.id === CampaignMessage.CUSTOM_MESSAGE ? (
+                      <Box
+                        key={item?.msgId || index} // Ensure a unique key for React
+                        sx={{
+                          position: 'relative',
+                          width: '100%',
+                          maxWidth: '100%',
+                        }}
+                      >
+                        <TextField
+                          variant="outlined"
+                          InputLabelProps={{
+                            style: { fontSize: 14, lineHeight: '17px' },
+                          }}
+                          value={
+                            item?.value === 'custom_message' ? `` : item?.value
+                          }
+                          onChange={(e) => {
+                            const updatedData = selectedTemplate?.messages?.map(
+                              (x) => {
+                                // Match by msgId to ensure correct update
+                                if (x?.msgId === item?.msgId) {
+                                  return {
+                                    ...x,
+                                    value: e.target.value,
+                                  };
+                                }
+                                return x;
+                              }
+                            );
+                            setData(updatedData ?? []);
+                          }}
+                          className="text-input"
+                          InputProps={{
+                            endAdornment: (
+                              <span
+                                style={{
+                                  pointerEvents: 'auto',
+                                  marginLeft: '8px',
+                                  cursor: 'pointer',
+                                }}
+                                onClick={(event) =>
+                                  handleDropdownClick(index, event)
+                                }
+                              >
+                                <img src={SHARED_SVGS.DownArrow} />
+                              </span>
+                            ),
+                            className: 'comms-font-size-regular',
+                            sx: {
+                              fontSize: 14,
+                              color: '#1F1F1F',
+                              height: '42px',
+                              ...theme.fontConfig.regular,
+                            },
+                          }}
+                          placeholder={`Enter {{${index + 1}}}`}
+                          fullWidth
+                          sx={CustomTextFieldProps}
+                        />
+
+                        <Menu
+                          anchorEl={anchorEls[index]}
+                          open={Boolean(anchorEls[index])}
+                          onClose={() => handleDropdownClose(index)}
+                          transformOrigin={{
+                            vertical: 'top',
+                            horizontal: 'right',
+                          }}
+                          PaperProps={{
+                            style: {
+                              minWidth: '27.7%',
+                              maxWidth: '27.7%',
+                              fontSize: 13,
+                              height: 'auto',
+                              maxHeight: '378px',
+                              overflowY: 'auto',
+                              marginTop: 14,
+                              marginLeft: 32,
+                            },
+                          }}
+                        >
+                          {Object.values(CampaignMessage)?.map(
+                            (option, optionIndex) => (
+                              <MenuItem
+                                key={optionIndex}
+                                onClick={() =>
+                                  handleMenuItemClick(index, option, item)
+                                }
+                              >
+                                {convertCamelCaseToRegularCase(option)}
+                              </MenuItem>
+                            )
+                          )}
+                        </Menu>
+                      </Box>
+                    ) : (
+                      <Select
+                        key={item?.msgId || index} // Unique key for Select
+                        labelId={`Enter {{${index + 1}}}`}
+                        value={
+                          item?.value === 'custom_message' ? `` : item?.value
+                        }
+                        onChange={(e) => {
+                          const updatedData = selectedTemplate?.messages?.map(
+                            (x) => {
+                              // Match by msgId for updates
+                              if (x?.msgId === item?.msgId) {
+                                return {
+                                  ...x,
+                                  id: e.target.value,
+                                  value:
+                                    e.target.value ===
+                                    CampaignMessage.CUSTOM_MESSAGE
+                                      ? ''
+                                      : e.target.value,
+                                };
+                              }
+                              return x;
+                            }
+                          );
+
+                          setData(updatedData ?? []);
+                        }}
+                        className="text-input"
+                        input={
+                          <OutlinedInput
+                            label={`Enter {{${index + 1}}}`}
+                            sx={{ fontSize: 13, color: '#8C8C8C' }}
+                            placeholder={`Enter {{${index + 1}}}`}
+                          />
+                        }
+                        onOpen={() => handleOpen(index)}
+                        onClose={() => handleClose(index)}
+                        MenuProps={{
+                          PaperProps: {
+                            style: {
+                              minWidth: '27.7%',
+                              maxWidth: '27.7%',
+                              fontSize: 13,
+                              maxHeight: 378,
+                            },
+                          },
+                          sx: {
+                            fontSize: 14,
+                            color: '#1F1F1F',
+                            height: '42px',
+                            ...theme.fontConfig.regular,
+                          },
+                        }}
+                        IconComponent={(props) => (
+                          <span
+                            {...props}
+                            style={{
+                              cursor: 'pointer',
+                              marginRight: 7,
+                              ...(openStates[index] ? { marginTop: -8 } : {}),
+                            }}
+                          >
+                            <img
+                              src={SHARED_SVGS.DownArrow}
+                              alt="dropdown-icon"
+                            />
+                          </span>
+                        )}
+                        sx={{
+                          minWidth: '100%',
+                          maxWidth: '100%',
+                          zIndex: 99999,
+                          borderRadius: '6px',
+                          fontSize: 14,
+                          height: '42px',
+                        }}
+                      >
+                        {Object.values(CampaignMessage)?.map((option) => (
+                          <MenuItem key={option} value={option}>
+                            {convertCamelCaseToRegularCase(option)}
+                          </MenuItem>
+                        ))}
+                      </Select>
+                    );
+                  })
+                ) : (
+                  <div>
+                    {processText(
+                      {
+                        messages: selectedTemplate?.messages,
+                        templateDescription:
+                          selectedTemplate?.templateDescription ?? '',
+                      },
+                      theme
+                    )}
+                  </div>
+                )}
                 {campaignEdit ? (
                   <>
                     <div
@@ -1362,24 +899,103 @@ export const ChatDrawerForCreateCampaign: React.FC<
                       fontStyle="regular"
                       fontSize="14px"
                     />
-
+                  </>
+                )}
+                {campaignEdit ? (
+                  <div style={{ ...globalStyles.mT12 }}>
+                    <div className="campaign-form-card-content">
+                      <GetString
+                        text="Enable Click to WhatsApp Ads(CTWA)"
+                        fontSize="14px"
+                        fontStyle="semibold"
+                      />
+                      <Switch
+                        value={whatsAddEnabled}
+                        backgroundColor={{ off: '#BFC0C2', on: '#3498db' }}
+                        borderColor={{ off: '#BFC0C2', on: '#3498db' }}
+                        size={30}
+                        onChange={() => {
+                          setWhatsAddEnabled(!whatsAddEnabled);
+                        }}
+                      />
+                    </div>
                     <GetString
-                      text={'Template View'}
-                      fontStyle="regular"
+                      text="Integrate with your Facebook ads. Use this data to track and optimize ad performance seamlessly."
                       fontSize="12px"
-                      fontColor={'#8C8C8C'}
-                      style={{ marginTop: 16 }}
+                      style={globalStyles.mT6}
                     />
-                    <GetString
-                      text={
-                        campaignByIdResponse?.data?.data?.imagePreview ===
-                        'LIST'
-                          ? `One Frame (For the single image template)`
-                          : `Carousel (For the multi-image swipeable template.)`
-                      }
-                      fontStyle="regular"
-                      fontSize="14px"
-                    />
+
+                    {whatsAddEnabled && (
+                      <div className="campaign-form-search-content">
+                        <InputText
+                          name={'Ad ID*'}
+                          onBlur={() => {}}
+                          title="Ad ID*"
+                          placeholder="Enter"
+                          inputFieldProps={{
+                            value: addId,
+                            onChange: (e) => setAddId(e.target.value),
+                          }}
+                          containerStyles={{
+                            ...globalStyles.mT10,
+                            ...globalStyles.mR16,
+                            width: '48%',
+                          }}
+                        />
+                        <InputText
+                          name={'Post ID*'}
+                          onBlur={() => {}}
+                          title="Post ID*"
+                          placeholder="Enter"
+                          inputFieldProps={{
+                            value: postId,
+                            onChange: (e) => setPostId(e.target.value),
+                          }}
+                          containerStyles={{
+                            ...globalStyles.mT10,
+                            width: '48%',
+                          }}
+                        />
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <>
+                    <div>
+                      {addId && !_.isEmpty(addId) && (
+                        <>
+                          <GetString
+                            text={'Ad ID'}
+                            fontColor="#afafaf"
+                            fontSize="12px"
+                            style={{ ...globalStyles.mT12 }}
+                          />
+
+                          <GetString
+                            text={addId ?? ''}
+                            fontSize="12px"
+                            fontStyle="regular"
+                          />
+                        </>
+                      )}
+
+                      {postId && !_.isEmpty(postId) && (
+                        <>
+                          <GetString
+                            text={'Post ID'}
+                            fontColor="#afafaf"
+                            fontSize="12px"
+                            style={{ ...globalStyles.mT12 }}
+                          />
+
+                          <GetString
+                            text={postId ?? ''}
+                            fontSize="12px"
+                            fontStyle="regular"
+                          />
+                        </>
+                      )}
+                    </div>
                   </>
                 )}
               </div>
@@ -1392,17 +1008,8 @@ export const ChatDrawerForCreateCampaign: React.FC<
                       : campaignByIdResponse?.data?.data?.campaignName ??
                         'Campaign name appears here'
                   }
-                  campaignDescription={
-                    campaignEdit
-                      ? campaignDescription
-                      : campaignByIdResponse?.data?.data?.description ??
-                        'your description goes here'
-                  }
-                  selectedProductView={
-                    campaignEdit
-                      ? selectedProductView
-                      : campaignByIdResponse?.data?.data?.imagePreview ?? ''
-                  }
+                  selectedTemplate={selectedTemplate}
+                  selectedProductView={selectedProductView}
                   error={error}
                   fileUploaded={fileUploaded}
                   openUploadModal={openUploadModal}
@@ -1569,7 +1176,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
               backgroundColor: isContinueEnable ? '#32A7E8' : '#999',
               cursor: isContinueEnable ? 'pointer' : 'default',
               width: 'auto',
-              ...(activeScreen === ActiveCampaignView.PRODUCT_SELECT_VIEW
+              ...(activeScreen === ActiveCampaignView.PREVIEW_VIEW
                 ? { paddingLeft: 8, paddingRight: 8 }
                 : {}),
             }}
@@ -1580,6 +1187,11 @@ export const ChatDrawerForCreateCampaign: React.FC<
                     activeScreen === ActiveCampaignView.CREATE_CAMPAIGN_VIEW
                   ) {
                     setActiveScreen(ActiveCampaignView.PRODUCT_SELECT_VIEW);
+                  } else if (
+                    activeScreen === ActiveCampaignView.PRODUCT_SELECT_VIEW
+                  ) {
+                    setCampaignEdit(false);
+                    setActiveScreen(ActiveCampaignView.PREVIEW_VIEW);
                   } else {
                     fetchCreateCampaign(true, 'create', '');
                   }
@@ -1590,6 +1202,8 @@ export const ChatDrawerForCreateCampaign: React.FC<
             }}
           >
             {activeScreen === ActiveCampaignView.PRODUCT_SELECT_VIEW
+              ? 'Preview'
+              : activeScreen === ActiveCampaignView.PREVIEW_VIEW
               ? 'Create & Send Campaign'
               : ' Continue'}
           </div>
@@ -1615,7 +1229,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
             style={theme.fontConfig.semiBold}
             onClick={() => {
               setSelectedIds([]);
-              setActiveScreen(ActiveCampaignView.CREATE_CAMPAIGN_VIEW);
+              setActiveScreen(ActiveCampaignView.TEMPLATE_VIEW);
             }}
           >
             {fileData?.uri?.startsWith('https') || selectedCampaignId
@@ -1750,10 +1364,29 @@ export const ChatDrawerForCreateCampaign: React.FC<
     );
   };
 
+  const renderTemplateView = () => (
+    <main className="chat-drawer-main create-campaign-container">
+      <ChatDetailsHeader
+        onClose={onCloseActionDrawer}
+        onGoBack={onGoBack}
+        activeSreen={activeScreen}
+      />
+      <Templates
+        setSelectedTemplate_={setSelectedTemplate}
+        goBack={() => {
+          setActiveScreen(ActiveCampaignView.CREATE_CAMPAIGN_VIEW);
+        }}
+      />
+    </main>
+  );
+
   const renderView = (selectedView: ActiveCampaignView) => {
     switch (selectedView) {
+      case ActiveCampaignView.TEMPLATE_VIEW:
+        return renderTemplateView();
       case ActiveCampaignView.CREATE_CAMPAIGN_VIEW:
       case ActiveCampaignView.PRODUCT_SELECT_VIEW:
+      case ActiveCampaignView.PREVIEW_VIEW:
         return renderCreateCampaignView();
       case ActiveCampaignView.EMPTY_VIEW:
         return renderEmptyView();
@@ -1770,26 +1403,6 @@ export const ChatDrawerForCreateCampaign: React.FC<
         return null;
     }
   };
-
-  useEffect(() => {
-    if (
-      fetchCampaignProductsByIdAPIResponse?.isSuccess &&
-      !fetchCampaignProductsByIdAPIResponse?.isFetching &&
-      !fetchCampaignProductsByIdAPIResponse?.isLoading
-    ) {
-      setSelectedIds(
-        fetchCampaignProductsByIdAPIResponse?.data?.data?.productVariants?.map(
-          (x) => x?.productVariants?.[0]?.productVariantId
-        ) ?? []
-      );
-      setSelectedProductIds(
-        fetchCampaignProductsByIdAPIResponse?.data?.data?.productVariants?.map(
-          (x) => x?.productVariants?.[0]?.productVariantId
-        ) ?? []
-      );
-      setActiveScreen(ActiveCampaignView.CREATE_CAMPAIGN_VIEW);
-    }
-  }, [fetchCampaignProductsByIdAPIResponse]);
 
   return (
     <DrawerWrapper

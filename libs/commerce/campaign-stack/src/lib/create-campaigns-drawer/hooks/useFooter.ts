@@ -52,6 +52,8 @@ export const useFooter = (props: FooterProps) => {
         return !isEmpty(customersIds);
       case 'Preview':
         return true;
+      default:
+        return true  
     }
   };
 

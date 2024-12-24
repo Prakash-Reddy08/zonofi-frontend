@@ -4,8 +4,8 @@ import { TemplateHeader } from '../sections/template-header';
 import {
   getWorkspace,
   useAppSelector,
-  WhatsappTemplateData,
   CampaignActionType,
+  CampaignTemplate
 } from '@zonofi/seller-rtk-store';
 import { GetString } from '@zonofi/zo-components';
 import {
@@ -17,34 +17,16 @@ import {
 import _ from 'lodash';
 import { processProductText, processText } from './mobile-preview';
 import { ChatSVGS } from '@zonofi/chats-common';
-export interface Template {
-  campaignName: string;
-  campaignDescription: string;
-  productView: string;
-  imageUri: string;
-  productList: {
-    imgUrl: string;
-    productDescription: string;
-    messages: { id: string; value: string }[];
-  }[];
-  messages: {
-    id: string;
-    value: string;
-    msgId: string;
-  }[];
-  template: WhatsappTemplateData;
-  templateDescription: string;
-  campaignTitle: string;
-}
+
 
 interface TemplatesProps {
-  setSelectedTemplate_?: React.Dispatch<Template>;
-  setActionType?: React.Dispatch<React.SetStateAction<CampaignActionType>>;
+  setSelectedTemplate_?: React.Dispatch<CampaignTemplate>;
+  goBack?: () => void;
 }
 
 export const Templates: React.FC<TemplatesProps> = ({
   setSelectedTemplate_,
-  setActionType,
+  goBack,
 }) => {
   const { theme } = useContext(ThemeContext);
   const {
@@ -55,13 +37,13 @@ export const Templates: React.FC<TemplatesProps> = ({
     isTemplatesLoading,
   } = useTemplates();
   const workspace = useAppSelector(getWorkspace);
-  const renderTemplate = (template: Template) => {
+  const renderTemplate = (template: CampaignTemplate) => {
     return template?.productView === 'LIST' ? (
       <div
         className="campaign-template-list-item"
         onClick={() => {
           setSelectedTemplate_ && setSelectedTemplate_(template);
-          setActionType && setActionType(CampaignActionType.CREATE_CAMPAIGN);
+          goBack && goBack()
         }}
       >
         <GetString
@@ -97,11 +79,11 @@ export const Templates: React.FC<TemplatesProps> = ({
                     )}
                   </div>
                 </div>
-                <div
+                {/* <div
                   className="campaign-mobile-preview-hr-line"
                   style={globalStyles.mT12}
-                />
-                <div
+                /> */}
+                {/* <div
                   className="campaign-mobile-preview-bottom-button"
                   style={{
                     ...theme.fontConfig.semiBold,
@@ -123,7 +105,7 @@ export const Templates: React.FC<TemplatesProps> = ({
                 >
                   <img src={SHARED_SVGS.ArrowLeftIcon} />
                   <span style={{ ...globalStyles.mL3 }}>May Be Later</span>
-                </div>
+                </div> */}
               </div>
             </div>
           </div>
@@ -134,7 +116,7 @@ export const Templates: React.FC<TemplatesProps> = ({
         className="campaign-template-list-item"
         onClick={() => {
           setSelectedTemplate_ && setSelectedTemplate_(template);
-          setActionType && setActionType(CampaignActionType.CREATE_CAMPAIGN);
+          goBack && goBack();
         }}
       >
         <GetString

@@ -155,16 +155,18 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
 
   useEffect(() => {
     if (segementRes.isSuccess) {
+      console.log(segementRes, 'return the segmetnRes');
       setSegmentOptions(
-        segementRes?.data?.segment?.map((segment) => {
+        segementRes?.data?.map((segment) => {
           return {
-            name: segment?.name,
+            name: segment?.channelName,
             id: segment?.id,
           };
         })
       );
     }
   }, [segementRes]);
+  
 
   // seeting the option list for CFA
   useEffect(() => {
@@ -308,7 +310,7 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
           value={priceListData?.cfaValue}
           disabled={
             priceListData?.customerValue?.length > 0 ||
-            priceListData?.pincodeValue?.length > 0
+            priceListData?.segmentValue?.length > 0
               ? true
               : false
           }
@@ -346,14 +348,6 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
             );
           }}
           options={segmentOptions}
-          setAvatar={
-            <img
-              alt="location"
-              src={SHARED_SVGS.LocationIcon}
-              width={'24px'}
-              height={'24px'}
-            />
-          }
         />
         <span className="price-list-or-text">OR</span>
         <MultiInputDropDwon
@@ -363,7 +357,7 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
           }
           options={customerOptions}
           disabled={
-            priceListData?.pincodeValue?.length > 0 ||
+            priceListData?.segmentValue?.length > 0 ||
             priceListData?.cfaValue?.length > 0
               ? true
               : false
