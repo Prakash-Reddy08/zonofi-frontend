@@ -184,7 +184,7 @@ export const Login: React.FC = () => {
           <img src={ZO_SYNC_JPGS.LoginBanner} alt="Banner" />
           <h3>Distributor Order Sets</h3>
           <p>
-            ZöTok can do wonders to help your distributors collect orders from
+            ZöTok can do wonders to help your distributors to collect orders from
             retailers through Whatsapp. Retailers can stay on Whatsapp for
             ordering, invoices, payments, etc., while distributors use the ZöTok
             app.
@@ -200,13 +200,14 @@ export const Login: React.FC = () => {
           </div>
           <h2>Welcome to ZöTok!</h2>
           <div className="content">
-            Transforming Conversations into Commerce! Let's get started!
+            Transforming Conversations into Commerce! <br /> Let's get started!
           </div>
+
           <p className="label">
             Mobile Number / Email Id <span style={{ color: '#ff0000' }}>*</span>
           </p>
           <TextField
-            placeholder=" Enter Number / Email Id"
+            placeholder=" Enter Mobile Number / Email Id"
             value={inputValue}
             prefix={'91'}
             inputProps={{
