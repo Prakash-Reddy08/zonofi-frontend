@@ -25,7 +25,6 @@ import { InvoiceStatusTags, PaymentStatusTags } from '@zonofi/commerce-common';
 import _ from 'lodash';
 import { useNavigate } from 'react-router-dom';
 import { ReportType } from '../../model';
-import { length } from 'localforage';
 
 interface ReportListProps {
   reportsData: any[];
