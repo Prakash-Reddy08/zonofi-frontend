@@ -259,7 +259,8 @@ export enum AdminType {
 
 export enum ProductCardType {
   ORDER = 'Order',
-  PRODUCT = 'Product',
+  CATALOGUE = 'Catalogue',
+  CART = 'Cart',
 }
 
 export enum AddProductToOrderModalType {
