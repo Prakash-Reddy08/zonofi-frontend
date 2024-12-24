@@ -419,23 +419,23 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
       console.log(data,"return the data")
 
       if (getUpdatePriceListValue()) {
-        const previousModifiedData = productSerachResponse.data.modifiedProducts
-          .flatMap((product) => product.productVariants)
-          .map((items, index) => ({
-            sNo: index + 1,
-            skuCode: items.sku,
-            productTitle: items.name || '-',
-            status: items.enabled ? 'ACTIVE' : 'EXPIRED',
-            categories:
-              items.categories?.map((category) => category.categoryName)[0] ||
-              '-',
-            id: items.productVariantId,
-            sellingPrice: ((items.price || 0) / 100).toString() || '',
-            marginPrice: ((items.PTR || 0) / 100)?.toString() || '',
-            isPreviouslyModified: true,
-          }));
+        // const previousModifiedData = productSerachResponse.data.modifiedProducts
+        //   .flatMap((product) => product.productVariants)
+        //   .map((items, index) => ({
+        //     sNo: index + 1,
+        //     skuCode: items.sku,
+        //     productTitle: items.name || '-',
+        //     status: items.enabled ? 'ACTIVE' : 'EXPIRED',
+        //     categories:
+        //       items.categories?.map((category) => category.categoryName)[0] ||
+        //       '-',
+        //     id: items.productVariantId,
+        //     sellingPrice: ((items.price || 0) / 100).toString() || '',
+        //     marginPrice: ((items.PTR || 0) / 100)?.toString() || '',
+        //     isPreviouslyModified: true,
+        //   }));
 
-        setModifiedData(previousModifiedData);
+        // setModifiedData(previousModifiedData);
       }
 
       const modifiedIndices = productSerachResponse.data.products.flatMap(
