@@ -122,5 +122,5 @@ export const CustomerActionsComponent: React.FC = () => {
       : []),
   ];
 
-  return <ThreadDetailSection items={CustomerActionList} />;
+  return <ThreadDetailSection items={CustomerActionList} showAll={true} />;
 };
