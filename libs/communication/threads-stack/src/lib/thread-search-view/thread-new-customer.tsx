@@ -7,6 +7,7 @@ import {
   getWorkspaceId,
   updateCurrentChannel,
   upsertChannel,
+  useAddCustomersMutation,
   useAppSelector,
   useCreateCustomerThreadMutation,
 } from '@zonofi/seller-rtk-store';
@@ -30,6 +31,7 @@ interface FormDetails {
 export const ThreadNewCustomerDrawer = (props: ThreadNewCustomerProps) => {
   const { isOpen, onClose, setSearchText } = props;
   const [createCustomerThread, response] = useCreateCustomerThreadMutation();
+  const [createCustomerThreadBulk,createCustomerThreadResponse]=useAddCustomersMutation()
 
   // Initial state for the form details
   const initialState: FormDetails = React.useMemo(() => {
@@ -85,9 +87,9 @@ export const ThreadNewCustomerDrawer = (props: ThreadNewCustomerProps) => {
       });
       return;
     }
-    createCustomerThread({
-      workspaceId: workSpaceId,
-      body: [
+    createCustomerThreadBulk({
+      sellerWorkspaceId: workSpaceId,
+      customers: [
         {
           phone: '091' + newMemberDetails.mobile,
           isActive: true,
@@ -95,7 +97,7 @@ export const ThreadNewCustomerDrawer = (props: ThreadNewCustomerProps) => {
           customerDetails: {
             name: newMemberDetails.customerName,
             companyName: newMemberDetails.firmName,
-            distributorCode: newMemberDetails.customerCode,
+            customerCode: newMemberDetails.customerCode,
           },
         },
       ],
@@ -103,15 +105,15 @@ export const ThreadNewCustomerDrawer = (props: ThreadNewCustomerProps) => {
   };
 
   React.useEffect(() => {
-    if (response?.error) {
+    if (createCustomerThreadResponse?.error) {
       setErrorModal({
         show: true,
-        message: (response?.error as any)?.data?.message || '',
+        message: (createCustomerThreadResponse?.error as any)?.data?.message || '',
       });
     }
 
-    if (response.isSuccess) {
-      const data = response?.data?.[0];
+    if (createCustomerThreadResponse.isSuccess) {
+      const data = createCustomerThreadResponse?.data?.createdCustomers?.[0];
       onClose();
       triggerToast({
         title: 'New Customer Added',
@@ -124,6 +126,7 @@ export const ThreadNewCustomerDrawer = (props: ThreadNewCustomerProps) => {
         orderType: '',
       });
       const thread = data?.customerThread;
+    
       const { id: threadId } = thread || {};
       dispatch(
         upsertChannel({
@@ -138,7 +141,7 @@ export const ThreadNewCustomerDrawer = (props: ThreadNewCustomerProps) => {
       dispatch(updateCurrentChannel(threadId));
       setSearchText();
     }
-  }, [response]);
+  }, [createCustomerThreadResponse]);
 
   return (
     <>
