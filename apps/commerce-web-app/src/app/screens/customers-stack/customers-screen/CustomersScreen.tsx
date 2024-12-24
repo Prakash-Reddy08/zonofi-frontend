@@ -58,6 +58,7 @@ import {
   SiftScreenEnum,
   getActionToastData,
   updateActionToastDataVisibility,
+  useLazyGetCustomerFilterQuery,
 } from '@zonofi/seller-rtk-store';
 import {
   AddActionModal,
@@ -137,6 +138,8 @@ const Customers: React.FC = () => {
   const editIcon = pricipalWorkspaceDetails?.type === 'S';
   const [fetchCustomerSearchList, customerSearchListRes] =
     useLazyGetCustomerListSearchQuery();
+  const [customerFilter, customerFilterResponse] =
+    useLazyGetCustomerFilterQuery();
   const [fetchCustomerSearchEnterList, customerSearchEnterListRes] =
     useLazyGetCustomerListSearchQuery();
   const [isEmptyView, setIsEmptyView] = useState(false);
@@ -301,8 +304,14 @@ const Customers: React.FC = () => {
     }
   }, [response]);
 
+  useEffect(() => {}, []);
+
   useEffect(() => {
     getCustDivisions();
+    const params = {
+      sellerWorkspaceId: workspaceId,
+    };
+    customerFilter(params);
 
     return () => {
       dispatch(clearAppliedFilter());

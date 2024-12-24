@@ -121,6 +121,16 @@ export const customersApi = Api.injectEndpoints({
         }
       },
     }),
+    getCustomerFilter: builder.query<any, any>({
+      query(params: any) {
+        const { sellerWorkspaceId } = params;
+        return {
+          url: `/hub/orgs/api/customers/filters?sellerWorkspaceId=${sellerWorkspaceId}`,
+          method: 'GET',
+        };
+      },
+    }),
+
     getCustomerListSearch: builder.query<
       CustomerListResponse,
       CustomerSearchListRequest
@@ -629,4 +639,5 @@ export const {
   useLazyDownloadedCustomersHistoryQuery,
   useLazyDownloadGeneratedCustomerListQuery,
   useAddCustomersMutation,
+  useLazyGetCustomerFilterQuery,
 } = customersApi;
