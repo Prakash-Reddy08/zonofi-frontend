@@ -113,7 +113,7 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
     getPincodeReq({ workspaceId: selectedPrincipal });
     cfaRequest({ workspaceId: selectedPrincipal });
     customerRequest({ workspaceId: selectedPrincipal });
-    getSegementReq({ workspaceId: selectedPrincipal })
+    getSegementReq({ workspaceId: selectedPrincipal });
 
     if (getUpdatePriceListValue() === 'true') {
       onChange('dateSelected', 'activateEndStart');
@@ -236,7 +236,7 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
               name: 'name',
               maxLength: MaxInputName,
               onChange: (e) => {
-                if (e.target.value.length > MaxInputName) {
+                if (e.target.value?.length > MaxInputName) {
                   return;
                 }
                 onChange('name', e?.target?.value);
@@ -329,7 +329,7 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
         <MultiInputDropDwon
           title="Segments"
           placeholder={
-            priceListData?.pincodeValue?.length === 0 ? 'Search Segment' : ''
+            priceListData?.segmentValue?.length === 0 ? 'Search Segment' : ''
           }
           disabled={
             priceListData?.customerValue?.length > 0 ||
@@ -337,10 +337,13 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
               ? true
               : false
           }
-          value={priceListData?.pincodeValue}
+          value={priceListData?.segmentValue}
           onSelectValue={(val) => {
-            onChange('pincodeValue', val);
-            onChange('pincode', val?.map((item: Option) => item?.name) || []);
+            onChange('segmentValue', val);
+            onChange(
+              'segmentIds',
+              val?.map((item: Option) => item?.name) || []
+            );
           }}
           options={segmentOptions}
           setAvatar={
