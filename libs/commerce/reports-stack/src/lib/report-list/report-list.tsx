@@ -40,7 +40,13 @@ interface ReportListProps {
 }
 
 export const getReportTag = (tag: string, theme: Theme) => {
-  const tagName = tag === '12am to 1pm' ? 'Morning' : 'Evening';
+  let tagName = '-';
+  if(tag === 'Morning' || tag === 'Evening') {
+    tagName = tag;
+  };
+  if(tagName === '-'){
+    return '-';
+  }
   return (
     <div
       style={{
