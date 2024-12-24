@@ -91,7 +91,6 @@ export const SendCampaignListScreen: React.FC<
         datesChanged={false}
         customerId={customerId}
         showTargetCount={false}
-        showFullMetrics
       />
     </View>
   );

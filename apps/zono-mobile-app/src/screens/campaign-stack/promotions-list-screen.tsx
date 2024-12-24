@@ -104,7 +104,6 @@ export const PromotionsListScreen: React.FC<
       />
       <SendCampaignList
         onCampaignItemPress={onCampaignItemPress}
-        showRowMetrics
         showTargetCount
         datesChanged={datesChanged}
         setDatesChanged={setDatesChanged}
