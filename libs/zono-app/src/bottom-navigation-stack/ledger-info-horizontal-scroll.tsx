@@ -1,13 +1,13 @@
 import React, { useEffect, useState } from 'react';
-
-import { colors, globalStyles } from '../styles';
-import { SVGS } from '../assets';
 import { ScrollView, View } from 'react-native';
-import { IconInfoBox } from './icon-info-box';
+import { SVGS } from '../assets';
 import { Strings } from '../constants';
+import { IconInfoBox } from './icon-info-box';
+import { colors, globalStyles } from '../styles';
 import {
   getIsDistributorFlow,
   getSelectedPrincipalAccount,
+  getWorkspaceId,
   useAppSelector,
   useGetCustomerInvoicesMutation,
   useGetLoggedInUserType,
@@ -36,6 +36,7 @@ export const LedgerInfoScroll: React.FC<LedgerInfoScrollProps> = () => {
   const [fetchLedgerSummary, summaryResponse] =
     useGetCustomerInvoicesMutation();
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+  const workspaceId = useAppSelector(getWorkspaceId);
   const isDistributorFlow = useAppSelector(getIsDistributorFlow);
   const loggedInUserType = useGetLoggedInUserType();
 
@@ -50,8 +51,9 @@ export const LedgerInfoScroll: React.FC<LedgerInfoScrollProps> = () => {
 
   useEffect(() => {
     fetchLedgerSummary({
-      sellerWorkspaceId: selectedPrincipal.principalWorkspaceId,
-      inviteId: selectedPrincipal.inviteId,
+      sellerWorkspaceId:
+        String(selectedPrincipal?.principalWorkspaceId) || workspaceId,
+      inviteId: selectedPrincipal?.inviteId,
       startDate: moment().subtract(30, 'days').format('YYYY-MM-DD'),
       endDate: moment().endOf('day').add(1, 'days').format('YYYY-MM-DD'),
       includeOpeningBalance: true,
@@ -77,7 +79,9 @@ export const LedgerInfoScroll: React.FC<LedgerInfoScrollProps> = () => {
       Icon: <SVGS.SpeedoMeter />,
       headerText: Strings.CREDIT_LIMIT,
       subTextColor: colors['lightTheme'].textPrimary,
-      subText: getCalculatedAmount(getFormattedString(data?.creditLimit)),
+      subText: getCalculatedAmount(
+        getFormattedString(Number(data?.creditLimit))
+      ),
     },
     {
       Icon: <SVGS.LendMoney />,
@@ -86,7 +90,7 @@ export const LedgerInfoScroll: React.FC<LedgerInfoScrollProps> = () => {
           ? Strings.OUTSTANDING_AMOUNT
           : Strings.TO_RECEIVE,
       subText: getCalculatedAmount(
-        getFormattedString(data?.outStandingBalance)
+        getFormattedString(Number(data?.outStandingBalance))
       ),
       subTextColor:
         data?.outStandingBalance <= 0 || isConditionTrue
@@ -98,7 +102,9 @@ export const LedgerInfoScroll: React.FC<LedgerInfoScrollProps> = () => {
       headerText: Strings.CREDIT_AMT,
       subText: getCalculatedAmount(
         getFormattedString(
-          isConditionTrue ? data?.debitAmount : data?.creditAmount
+          isConditionTrue
+            ? Number(data?.debitAmount)
+            : Number(data?.creditAmount)
         )
       ),
       subTextColor: colors['lightTheme'].darkYellow,
@@ -108,7 +114,9 @@ export const LedgerInfoScroll: React.FC<LedgerInfoScrollProps> = () => {
       headerText: Strings.DEBIT_AMT,
       subText: getCalculatedAmount(
         getFormattedString(
-          isConditionTrue ? data?.creditAmount : data?.debitAmount
+          isConditionTrue
+            ? Number(data?.creditAmount)
+            : Number(data?.debitAmount)
         )
       ),
       subTextColor: colors['lightTheme'].seaGreen,
@@ -116,7 +124,9 @@ export const LedgerInfoScroll: React.FC<LedgerInfoScrollProps> = () => {
     {
       Icon: <SVGS.OpeningBalance />,
       headerText: Strings.OPEN_BALN,
-      subText: getCalculatedAmount(getFormattedString(data?.openingBalance)),
+      subText: getCalculatedAmount(
+        getFormattedString(Number(data?.openingBalance))
+      ),
       subTextColor: colors['lightTheme'].textPrimary,
     },
   ];

@@ -14,7 +14,7 @@ import {
 import { CustomerLockComponent } from './customer-lock-component';
 
 export const CustomerDetailsComponent: React.FC = () => {
-  const { loggedInUserType, isSalesOrPricipal } = useChannelDetails();
+  const { loggedInUserType } = useChannelDetails();
   const isPrincipal = loggedInUserType === InviteUserType.PRINCIPAL;
 
   return (

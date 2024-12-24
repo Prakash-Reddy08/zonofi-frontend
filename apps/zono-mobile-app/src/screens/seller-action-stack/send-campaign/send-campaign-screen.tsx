@@ -1,20 +1,20 @@
 import React from 'react';
 import { TouchableOpacity, View } from 'react-native';
 import {
-  ACTUAL_WIDTH,
-  SendCampaignList,
+  Text,
+  colors,
   Strings,
   TopHeader,
-  ZONOAPPROUTES,
-  colors,
+  ACTUAL_WIDTH,
   globalStyles,
-  Text,
+  ZONOAPPROUTES,
+  SendCampaignList,
   useGetIsUserPermitted,
 } from '@zonofi/zono-app';
 import {
+  store,
   CampaignItem,
   getCurrentChannel,
-  store,
 } from '@zonofi/seller-rtk-store';
 import { SellerActionStackNavProps } from '@zonofi/zono-app';
 
@@ -87,11 +87,10 @@ export const SendCampaignListScreen: React.FC<
       <SendCampaignList
         onCreateCampaign={onCreateNewCampaign}
         onCampaignItemPress={onCampaignItemPress}
-        showCreateCampaign
+        showCreateCampaign={campaignWrite}
         datesChanged={false}
         customerId={customerId}
         showTargetCount={false}
-        showFullMetrics
       />
     </View>
   );

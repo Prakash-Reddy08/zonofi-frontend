@@ -322,8 +322,10 @@ import EngagedPurple from './campaign/engaged.svg';
 import OrderedGreen from './campaign/ordered-green.svg';
 import ArrowRightFilled from './arrow-right-filled.svg';
 import ArrowDownFilled from './arrow-down-filled.svg';
+import ThreadCampaign from './thread-campaign.svg';
 
 export const SVGS = {
+  ThreadCampaign: ThreadCampaign,
   ArrowDownFilled: ArrowDownFilled,
   ArrowRightFilled: ArrowRightFilled,
   BlueTick: BlueTick,

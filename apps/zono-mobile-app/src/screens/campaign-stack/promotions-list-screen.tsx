@@ -4,28 +4,28 @@ import {
   colors,
   Strings,
   TopHeader,
+  SortFilters,
   globalStyles,
   ZONOAPPROUTES,
+  RNSmartFilter,
   SendCampaignList,
   useGetHeaderText,
   DateRangeInString,
-  BottomNavigationStackNavProps,
-  RNSmartFilter,
-  SortFilters,
   InitialSortValues,
+  BottomNavigationStackNavProps,
 } from '@zonofi/zono-app';
 import moment from 'moment';
 import {
   CampaignItem,
-  ListInputItemOptions,
-  getSelectedPrincipalAccount,
   getWorkspaceId,
   useAppSelector,
+  ListInputItemOptions,
+  getSelectedPrincipalAccount,
   useLazyGetCampaignFiltersQuery,
 } from '@zonofi/seller-rtk-store';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { DrawerActions } from '@react-navigation/native';
 import { DatePickerModal } from 'react-native-paper-dates';
-import { BottomSheetModal } from '@gorhom/bottom-sheet';
 
 export const PromotionsListScreen: React.FC<
   BottomNavigationStackNavProps<'PromotionsListScreen'>
@@ -104,7 +104,6 @@ export const PromotionsListScreen: React.FC<
       />
       <SendCampaignList
         onCampaignItemPress={onCampaignItemPress}
-        showRowMetrics
         showTargetCount
         datesChanged={datesChanged}
         setDatesChanged={setDatesChanged}
