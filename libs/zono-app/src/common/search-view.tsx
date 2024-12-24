@@ -65,7 +65,7 @@ export const SearchView = <T,>({
       <View
         style={[globalStyles.flex1, globalStyles.mT6, globalStyles.borderRd8]}
       >
-        {searchedKey === '' ? (
+        {/* {searchedKey === '' ? (
           <View
             style={[
               globalStyles.flexRowAlCenterJcSpaceBetn,
@@ -139,26 +139,27 @@ export const SearchView = <T,>({
             </View>
           )
         )}
-        {searchedKey === '' ? (
-          <FlashList
-            keyboardShouldPersistTaps={'handled'}
-            data={recentSearches[recentSearchType] as string[]}
-            estimatedItemSize={60}
-            showsVerticalScrollIndicator={false}
-            renderItem={({ item, index }) => {
-              const isLast =
-                index === recentSearches[recentSearchType]?.length - 1;
-              return (
-                <RecentSearchItem item={item} index={index} islast={isLast} />
-              );
-            }}
-            contentContainerStyle={{
-              paddingHorizontal: 16,
-              paddingBottom: 16,
-              paddingTop: 6,
-            }}
-          />
-        ) : isLoading ? (
+        {searchedKey === '' ? ( */}
+        {/* <FlashList
+          keyboardShouldPersistTaps={'handled'}
+          data={recentSearches[recentSearchType] as string[]}
+          estimatedItemSize={60}
+          showsVerticalScrollIndicator={false}
+          renderItem={({ item, index }) => {
+            const isLast =
+              index === recentSearches[recentSearchType]?.length - 1;
+            return (
+              <RecentSearchItem item={item} index={index} islast={isLast} />
+            );
+          }}
+          contentContainerStyle={{
+            paddingHorizontal: 16,
+            paddingBottom: 16,
+            paddingTop: 6,
+          }}
+        /> */}
+        {/* ) : */}
+        {isLoading ? (
           <ActivityIndicator
             color={colors?.lightTheme?.black}
             size={'large'}

@@ -146,6 +146,7 @@ export const AddToOrder = React.forwardRef(
         text={isRemap ? Strings.MAP_PRODUCT : Strings.PLUS_ADD}
         containerStyle={[
           globalStyles.pH12,
+          globalStyles.pV2,
           globalStyles.alignItemsCenter,
           {
             borderWidth: 1.5,
@@ -158,7 +159,7 @@ export const AddToOrder = React.forwardRef(
         textStyle={[
           globalStyles.ttHovesDemiBold14,
           globalStyles.textAlignCenter,
-          globalStyles.mT2,
+          // globalStyles.mT2,
           { color: colors['lightTheme'].black },
         ]}
       />
