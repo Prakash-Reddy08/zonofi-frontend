@@ -69,7 +69,7 @@ export const priceListApi = Api.injectEndpoints({
             ? `priceListId=${args.productPriceList.priceListId}`
             : ''
         }${`&includeAllProducts=${
-          args.productPriceList.isDetails ?? false
+          false
         }`}
         `,
         method: 'POST',
@@ -254,7 +254,7 @@ export const priceListApi = Api.injectEndpoints({
     }),
     segement: builder.query<any, any>({
       query: (args) => ({
-        url: `hub/communication-v2/api/folder/channels/${args.workspaceId}?type=customer_segment`,
+        url: `hub/communication-v2/api/folder/channels/${args.workspaceId}?type=customer_segment&sellerWorkspaceId=${args.workspaceId}`,
         method: 'GET',
       }),
     }),

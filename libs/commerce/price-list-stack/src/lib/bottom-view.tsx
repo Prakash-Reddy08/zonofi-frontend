@@ -24,9 +24,9 @@ export const BottomView: React.FC<BottomViewProps> = ({
   const [showUploadFile, setShowUploadFile] = useState(false); // TODO
   const currentTheme = useContext(ThemeContext); // theme context
   const { theme } = currentTheme;
-  const { code, name, codeErr, cfaIds, customerIds, pincode, modifiedList } =
+  const { code, name, codeErr, cfaIds, customerIds, pincode, modifiedList,segmentIds } =
     priceListData;
-
+  console.log(segmentIds,'return the segmentIds')
   function getUpdatePriceListValue() {
     const urlParams = new URLSearchParams(window.location.search);
     return urlParams.get('updatePriceList');
@@ -38,7 +38,7 @@ export const BottomView: React.FC<BottomViewProps> = ({
         code &&
         !codeErr &&
         name &&
-        (pincode?.length !== 0 ||
+        (segmentIds?.length !== 0 ||
           cfaIds.length !== 0 ||
           customerIds.length !== 0)
       );
