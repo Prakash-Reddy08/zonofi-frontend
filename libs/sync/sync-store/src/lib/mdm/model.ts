@@ -337,6 +337,12 @@ export interface ListErpUploadsResponseRecord {
   status: ListErpUploadsStatus;
   columnMappingDetails: ColumnMappingDetails;
   erpSystemCode: string;
+  entityTypeStats: {
+    [key: string]: {
+      totalRecords: string;
+      processedRecords: string;
+    };
+  };
 }
 
 export interface ColumnMappingDetails {
@@ -354,7 +360,8 @@ export enum ListErpUploadsStatus {
   COLUMN_MAPPING_NOT_FOUND = 'COLUMN_MAPPING_NOT_FOUND',
   FAILED = 'FAILED',
   ANALYSED = 'ANALYSED',
-  TRANSFORMED = 'TRANSFORMED'
+  TRANSFORMED = 'TRANSFORMED',
+  SUCCESSFUL = 'SUCCESSFUL',
 }
 
 export interface ErpUploadBatchDetailsResponse {
