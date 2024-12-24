@@ -360,7 +360,12 @@ export const ChatDrawerForCreateCampaign: React.FC<
           }}
         />
       ) : (
-        <ChatDetailsHeader onClose={onCloseActionDrawer} onGoBack={onGoBack} />
+        <ChatDetailsHeader
+          onClose={onCloseActionDrawer}
+          onGoBack={() => {
+            setActiveScreen(ActiveCampaignView.Campaign_List_View);
+          }}
+        />
       )}
 
       <div
