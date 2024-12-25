@@ -2,20 +2,20 @@ import React, { useEffect, useState, useRef } from "react";
 import './threads-spotlight-search-style.scss';
 import { COMMS_SVGS } from "@zonofi/communication-chats-stack";
 import { ThreadsSpotlightSearchDropdown } from "./component/threads-spotlight-search-dropdown";
-import IconButton from "@mui/material/IconButton";
 
 export const ThreadsSpotlightSearch: React.FunctionComponent = ({ }) => {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [query, setQuery] = useState('');
-  const [isDropdownVisible, setIsDropdownVisible] = useState(false);
-  const searchRef = useRef<HTMLDivElement | null>(null);
-  const inputRef = useRef<HTMLInputElement | null>(null);
-  const dropdownRef = useRef<HTMLDivElement | null>(null);
+  const [dropdownVisible, setDropdownVisible] = useState(false);
   const [focusedIndex, setFocusedIndex] = useState<number>(-1);
 
   const openSearch = () => setIsSearchOpen(true);
-  const closeSearch = () => setIsSearchOpen(false);
+  const closeSearch = () => {
+    setQuery("");
+    setIsSearchOpen(false);
+  };
 
+  //static data 
   const customerData = [
     {
       organization: "Mahalakshmi PVT LTD",
@@ -47,60 +47,66 @@ export const ThreadsSpotlightSearch: React.FunctionComponent = ({ }) => {
     },
   ]
 
+  const activeData = [
+    {
+      organization: "Mahalakshmi PVT LTD",
+      mobile: "+91 6453627272",
+      customer: "Murari Chaudari",
+      state: "Uttar Pradesh",
+      pincode: "110001"
+    },
+    {
+      organization: "Mahalakshmi PVT LTD",
+      mobile: "+91 6453627272",
+      customer: "Murari Chaudari",
+      state: "Uttar Pradesh",
+      pincode: "110001"
+    },
+  ]
+
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
-        if (isDropdownVisible) {
-          setIsDropdownVisible(false);
-        }
+        dropdownVisible ? setDropdownVisible(false) : closeSearch();
       }
     };
     window.addEventListener('keydown', handleKeyDown);
 
-    const handleClickOutside = (event: MouseEvent) => {
-      if ((searchRef.current && !searchRef.current.contains(event.target as Node)) && 
-          (dropdownRef.current && !dropdownRef.current.contains(event.target as Node))
-      ) {
-        console.log(searchRef.current);
-        setIsDropdownVisible(false);
-      }
-      console.log(searchRef.current);
-    };
-    window.addEventListener('click', handleClickOutside);
-
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
-      window.removeEventListener('click', handleClickOutside);
     };
-  }, []);
+  }, [dropdownVisible]);
 
-  const handleFocus = () => {
-    setIsDropdownVisible(true);
-  };
+  useEffect(()=>{
+    const shouldShowDropdown = query.trim().length>0;
+    if (dropdownVisible !== shouldShowDropdown){
+      setDropdownVisible(query.trim().length>0);
+    }
+    
+  },[query])
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setQuery(e.target.value);
   };
 
-  const handleKeyDown = (event: React.KeyboardEvent) => {
-    if (event.key == "ArrowDown") {
-      if (focusedIndex < customerData.length - 1) {
-        setFocusedIndex(focusedIndex + 1);
-      }
-      else {
-        setFocusedIndex(0);
-      }
-    } else if (event.key == "ArrowUp") {
-      if (focusedIndex > 0) {
-        setFocusedIndex(focusedIndex - 1);
-      }
-      else {
-        setFocusedIndex(customerData.length - 1);
-      }
-    } else if (event.key == "Escape") {
-      setFocusedIndex(-1);
+  const handleNavigation = (key: string) => {
+    const totalLen = customerData.length+activeData.length;
+    switch (key){
+      case "ArrowDown":
+        setFocusedIndex((prevIndex)=>(prevIndex<totalLen-1 ? prevIndex+1 : 0));
+        break;
+      case "ArrowUp":
+        setFocusedIndex((prevIndex)=>(prevIndex>0 ? prevIndex-1 : totalLen - 1));
+        break;
+      case "Escape":
+        setFocusedIndex(-1);
+        break;
+      default:
+        break;
     }
   }
+
+  const handleKeyDown = (event: React.KeyboardEvent) => handleNavigation(event.key);
 
   const handleMouseEnter = (index: number) => {
     setFocusedIndex(index);
@@ -117,13 +123,13 @@ export const ThreadsSpotlightSearch: React.FunctionComponent = ({ }) => {
           onClick={openSearch}
           className="threads-spotlight-search-icon-btn"
         >
-          <COMMS_SVGS.Search 
+          <COMMS_SVGS.Search
             className="threads-spotlight-search-icon-btn-svg"
           />
         </button>
         <span className="tooltip-text comms-font-size-medium primary-font-regular">Spotlight search</span>
       </div>
-      
+
 
       {isSearchOpen && (
         <div
@@ -131,24 +137,17 @@ export const ThreadsSpotlightSearch: React.FunctionComponent = ({ }) => {
           onClick={closeSearch}
         >
           <div
-            ref={searchRef}
             onClick={(e) => e.stopPropagation()}
-            className={`threads-spotlight-search-bar ${isDropdownVisible ? "dropdown-visible" : ""}`}
+            className={`threads-spotlight-search-bar ${dropdownVisible ? "dropdown-visible" : ""}`}
             onKeyDown={handleKeyDown}
           >
-            <COMMS_SVGS.Search className="thread-search-icon" style={{ marginLeft: '10px' }} />
+            <COMMS_SVGS.Search className="thread-search-icon" />
             <input
-              ref={inputRef}
               type="text"
               placeholder="Search Customer"
-              onFocus={handleFocus}
+              value={query}
               onChange={handleInputChange}
-              style={{
-                flex: '1',
-                fontSize: '20px',
-                border: 'none',
-                height: '28px'
-              }}
+              className="primary-font-semibold comms-font-size-sub-heading"
             />
             <div
               className="threads-spotlight-search-keyboard-shortcut"
@@ -156,14 +155,14 @@ export const ThreadsSpotlightSearch: React.FunctionComponent = ({ }) => {
               <span className='comms-font-size-small primary-font-regular'><strong>Esc</strong> to Close</span>
             </div>
           </div>
-          {isDropdownVisible && (
+          {dropdownVisible && (
             <ThreadsSpotlightSearchDropdown
-              ref = {dropdownRef}
               data={customerData}
+              activeData={activeData}
               focusedIndex={focusedIndex}
               setFocusedIndex={setFocusedIndex}
-              handleMouseEnter = {handleMouseEnter}
-              handleMouseLeave = {handleMouseLeave}
+              handleMouseEnter={handleMouseEnter}
+              handleMouseLeave={handleMouseLeave}
             />
           )}
         </div>

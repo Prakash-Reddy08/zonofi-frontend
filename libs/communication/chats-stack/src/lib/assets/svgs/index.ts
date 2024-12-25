@@ -42,6 +42,7 @@ import { ReactComponent as ProductImage } from './image_1.svg';
 import { ReactComponent as RightArrow } from './right-arrow.svg';
 import { ReactComponent as Rightarrow } from './right_arrow.svg';
 import { ReactComponent as RightArrowCart } from './right_arrow_cart.svg';
+import { ReactComponent as Menu} from './arrow_right.svg';
 import { ReactComponent as Order } from './order.svg';
 import { ReactComponent as OrderDetail } from './order-detail.svg';
 import { ReactComponent as Search } from './search.svg';
@@ -143,6 +144,7 @@ export const COMMS_SVGS = {
   DeleteIcon,
   EditIcon,
   ForwardArrow,
+  Menu,
   ShareIcon,
   EmojiIcon,
   AddButton,

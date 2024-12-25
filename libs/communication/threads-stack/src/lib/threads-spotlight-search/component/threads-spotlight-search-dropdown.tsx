@@ -1,10 +1,17 @@
-import React, { forwardRef, useState } from 'react';
+import React, { forwardRef, useEffect, useState } from 'react';
 import '../threads-spotlight-search-style.scss';
 import { ThreadsSpotlightSearchDropdownItem } from './threads-spotlight-search-dropdown-item';
 import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
 
 interface SpotlightSearchDropdownProps {
   data: {
+    organization: string,
+    mobile: string,
+    customer: string,
+    state: string,
+    pincode: string
+  }[],
+  activeData : {
     organization: string,
     mobile: string,
     customer: string,
@@ -19,38 +26,45 @@ interface SpotlightSearchDropdownProps {
 
 export const ThreadsSpotlightSearchDropdown = forwardRef<HTMLDivElement, SpotlightSearchDropdownProps>(({
   data,
+  activeData,
   focusedIndex,
   setFocusedIndex,
   handleMouseEnter,
   handleMouseLeave
-}, ref) => {
+}) => {
 
-  // const [focusedIndex, setFocusedIndex] = useState<number>(-1);
+  useEffect(()=>{
+    console.log(focusedIndex);
+  },[focusedIndex])
 
+  const dataLen = data.length;
+  const activeDataLen = activeData.length;
   const handleKeyDown = (event: React.KeyboardEvent) => {
-    if (event.key == "ArrowDown" && focusedIndex < data.length - 1) {
-      setFocusedIndex(focusedIndex + 1);
-    } else if (event.key == "ArrowUp" && focusedIndex > 0) {
-      setFocusedIndex(focusedIndex - 1);
-    } else if (event.key == "Escape") {
-      setFocusedIndex(-1);
+    const totalLen = dataLen+activeDataLen;
+    switch (event.key){
+      case "ArrowDown":
+        setFocusedIndex((prevIndex)=>(prevIndex<totalLen-1 ? prevIndex+1 : 0));
+        break;
+      case "ArrowUp":
+        setFocusedIndex((prevIndex)=>(prevIndex>0 ? prevIndex-1 : totalLen - 1));
+        break;
+      case "Escape":
+        setFocusedIndex(-1);
+        break;
+      default:
+        break;
     }
   }
 
-  // const handleFocusItem = (index: number) => {
-  //   setFocusedIndex(index);
-  // }
-
   return (
     <div
-      ref = {ref}
       className="threads-spotlight-search-dropdown"
       onKeyDown={handleKeyDown}
       onClick={(e)=>e.stopPropagation()}
       tabIndex={0}
     >
       <div className="threads-spotlight-search-dropdown-header">
-        <span className='comms-font-size-regular primary-font-regular'>Threads</span>
+        <span className='comms-font-size-regular primary-font-semibold'>Threads</span>
         <div className='threads-spotlight-search-dropdown-header-keyboard'>
           <div className="threads-spotlight-search-dropdown-header-keyboard-shortcut">
             <COMMS_SVGS.EnterKey />
@@ -67,26 +81,32 @@ export const ThreadsSpotlightSearchDropdown = forwardRef<HTMLDivElement, Spotlig
           </div>
         </div>
       </div>
-      <div
-
-      >
-        <div className='threads-spotlight-search-dropdown-item-container'>
-          {data.map((item, index) => (
-            <ThreadsSpotlightSearchDropdownItem
-              index={index}
-              // onFocusItem={handleFocusItem}
-              isFocusedItem={focusedIndex == index}
-              item={item}
+      <div className='threads-spotlight-search-dropdown-item-container'>
+        {data.map((item, index) => (
+          <ThreadsSpotlightSearchDropdownItem
+            key={index}
+            index={index}
+            isFocusedItem={focusedIndex === index}
+            item={item}
             handleMouseEnter={()=>handleMouseEnter(index)}
             handleMouseLeave={handleMouseLeave}
-            />
-          ))}
-          
-        </div>
-        <div className="threads-spotlight-search-dropdown-header">
-          <span className='comms-font-size-regular primary-font-regular'>Active Threads</span>
-        </div>
-        
+          />
+        ))}
+      </div>
+      <div className="threads-spotlight-search-dropdown-header">
+        <span className='comms-font-size-regular primary-font-semibold'>Active Threads</span>
+      </div>
+      <div className='threads-spotlight-search-dropdown-item-container'>
+        {activeData.map((item, index) => (
+          <ThreadsSpotlightSearchDropdownItem
+            key={dataLen+index}
+            index={dataLen+index}
+            isFocusedItem={focusedIndex === dataLen+index}
+            item={item}
+            handleMouseEnter={()=>handleMouseEnter(dataLen+index)}
+            handleMouseLeave={handleMouseLeave}
+          />
+        ))}
       </div>
     </div>
   );
