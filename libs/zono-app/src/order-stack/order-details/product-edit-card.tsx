@@ -1,22 +1,32 @@
-import { getCalculatedAmount } from '@zonofi/common';
 import {
+  CatalogueView,
   ComOrderDataLine,
+  getCatalogConfig,
+  useAppSelector,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
-import { camelCase, isEmpty, startCase, uniq } from 'lodash';
+import { camelCase, startCase, uniq } from 'lodash';
 import React from 'react';
-import { Keyboard, TextInput, TouchableOpacity, View } from 'react-native';
-import Icon from 'react-native-easy-icon';
-import { SVGS } from '../../assets';
+import {
+  Image,
+  ImageSourcePropType,
+  Keyboard,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import { PNGS, SVGS } from '../../assets';
 import { ThreeVerticalSectionsCard } from '../../bottom-navigation-stack';
 import { Tag, Text } from '../../common';
 import { Strings } from '../../constants';
-import { colors, globalStyles } from '../../styles';
-import { AddToOrder } from './add-to-order';
 import { useGetIsUserPermitted } from '../../hooks';
+import { colors, globalStyles } from '../../styles';
 import { OrderEditActionType } from '../../types';
+import { AddToOrder } from './add-to-order';
 import { LineDiscountDetails } from './line-discount-details';
 
+const IMAGE_WIDTH = 84;
+const IMAGE_HEIGHT = 96;
 interface Props {
   // data
   data: ComOrderDataLine;
@@ -47,8 +57,17 @@ export const ProductEditCard: React.FC<Props> = ({
   const [price, setPrice] = React.useState(data.price.toString());
   const [isEdit, setIsEdit] = React.useState(false);
   const [isAddToOrderFocus, setIsAddOrderFocus] = React.useState(false);
+  const [imgUrl, setImgUrl] = React.useState<ImageSourcePropType>(
+    data?.assetUrl
+      ? {
+          uri: data.assetUrl,
+        }
+      : (PNGS.DefaultProductImg as ImageSourcePropType)
+  );
   const priceTextInputRef = React.useRef<TextInput>(null);
   const addToOrderRef = React.useRef<TextInput>(null);
+  const isShowImage =
+    useAppSelector(getCatalogConfig) === CatalogueView.ListWithImagesView;
   const isDistributor = useGetLoggedInUserType() === 'distributor';
   const isUserPermittedToEditPrice = useGetIsUserPermitted([
     'sales_order_price_edit',
@@ -60,6 +79,15 @@ export const ProductEditCard: React.FC<Props> = ({
     isUserPermittedToEditPrice &&
     Boolean(data.productVariantId);
 
+  const promotions = React.useMemo(
+    () => uniq(data?.promotionNames) || [],
+    [data?.promotionNames]
+  );
+
+  const onImgError = () => {
+    // set Default product img
+    setImgUrl(PNGS.DefaultProductImg as ImageSourcePropType);
+  };
   const onChangePrice = (price: string) => {
     setPrice(price);
   };
@@ -109,44 +137,55 @@ export const ProductEditCard: React.FC<Props> = ({
   return (
     <View
       style={[
-        globalStyles.borderRd8,
-        globalStyles.mH16,
-        globalStyles.pV4,
-        globalStyles.pH12,
+        globalStyles.flexRow,
+        globalStyles.p12,
+        globalStyles.gap12,
         globalStyles.mV4,
-        { backgroundColor: colors['lightTheme'].secondary },
+        globalStyles.mH16,
+        globalStyles.borderRd12,
+        globalStyles.borderWidth1,
+        {
+          backgroundColor: colors['lightTheme'].secondary,
+          borderColor: colors['lightTheme'].cloudedPearl,
+        },
       ]}
     >
+      {isShowImage && (
+        <Image
+          source={imgUrl}
+          style={[
+            globalStyles.borderRd6,
+            globalStyles.borderWidth1,
+            {
+              width: IMAGE_WIDTH,
+              height: IMAGE_HEIGHT,
+              borderColor: colors['lightTheme'].snowColor,
+            },
+          ]}
+          onError={onImgError}
+        />
+      )}
       <ThreeVerticalSectionsCard
         border={true}
         isShowDefaultContainerStyle={false}
+        containerStyles={[
+          { marginVertical: 0, marginHorizontal: 0 },
+          // globalStyles.borderWidth1,
+          globalStyles.flex1,
+        ]}
         firstSection={
           <View style={globalStyles.flexRowAlStartJcSpaceBetn}>
             <View style={[globalStyles.flexColumn]}>
-              {!isEmpty(data?.promotionNames) && (
-                <View
-                  style={[
-                    globalStyles.flexRow,
-                    globalStyles.flexWrap,
-                    globalStyles.gap8,
-                  ]}
-                >
-                  {uniq(data.promotionNames)?.map((promotionName) => (
-                    <Tag
-                      containerStyle={[
-                        globalStyles.alignSelfFlexStart,
-                        globalStyles.gap2,
-                      ]}
-                      variant="small"
-                      iconLeft={<SVGS.PromotionPurple />}
-                      backgroundColor={colors['lightTheme'].classicPurple}
-                      text={promotionName}
-                      textColor={colors['lightTheme'].lightPurple}
-                    />
-                  ))}
-                </View>
-              )}
-              <View style={[globalStyles.flexRow, globalStyles.gap8]}>
+              <View
+                style={[
+                  globalStyles.flexRow,
+                  globalStyles.flexWrap,
+                  {
+                    rowGap: 0,
+                    columnGap: 8,
+                  },
+                ]}
+              >
                 <Text
                   style={[
                     globalStyles.ttHovesDemiBold16,
@@ -182,6 +221,52 @@ export const ProductEditCard: React.FC<Props> = ({
                   {`Parsed: ${startCase(camelCase(data.uploadedProductName))}`}
                 </Text>
               )}
+              <View style={[globalStyles.flexRow, globalStyles.flexWrap]}>
+                {promotions?.map((promotionName, index) => (
+                  <View style={globalStyles.flexRow}>
+                    <Tag
+                      containerStyle={[
+                        globalStyles.alignSelfFlexStart,
+                        globalStyles.gap2,
+                      ]}
+                      variant="small"
+                      iconLeft={<SVGS.PromotionPurple />}
+                      backgroundColor={colors['lightTheme'].classicPurple}
+                      text={promotionName}
+                      textColor={colors['lightTheme'].lightPurple}
+                    />
+                    {index !== promotions.length - 1 ||
+                      (isPriceOrDiscountEdit && (
+                        <Text
+                          style={[
+                            globalStyles.ttHovesMedium12,
+                            globalStyles.mH2,
+                            {
+                              color: colors['lightTheme'].black,
+                            },
+                          ]}
+                        >
+                          {Strings.DOT_SEPERATOR_M}
+                        </Text>
+                      ))}
+                  </View>
+                ))}
+                {isPriceOrDiscountEdit && (
+                  <TouchableOpacity onPress={() => onOpenDiscountModal?.(data)}>
+                    <Text
+                      style={[
+                        globalStyles.ttHovesMedium12,
+                        {
+                          color: colors['lightTheme'].brandiesBlue,
+                        },
+                      ]}
+                    >
+                      {Strings.PLUS_DISCOUNT}
+                    </Text>
+                  </TouchableOpacity>
+                )}
+              </View>
+
               {!!data?.productVariantId && !!data?.lineDiscount?.discount && (
                 <LineDiscountDetails
                   discount={data?.lineDiscount}
@@ -202,20 +287,6 @@ export const ProductEditCard: React.FC<Props> = ({
                 />
               )}
             </View>
-            {isEditable && (
-              <TouchableOpacity
-                onPress={() => {
-                  onDelete?.(data);
-                }}
-              >
-                <Icon
-                  name="close"
-                  type="antdesign"
-                  size={20}
-                  color={colors['lightTheme'].textPrimaryGrey}
-                />
-              </TouchableOpacity>
-            )}
           </View>
         }
         secondSection={
@@ -226,56 +297,7 @@ export const ProductEditCard: React.FC<Props> = ({
               globalStyles.gap8,
             ]}
           >
-            <View
-              style={[globalStyles.flex1, isEditable && globalStyles.gap10]}
-            >
-              <Text
-                style={[
-                  globalStyles.ttHovesMedium12,
-                  { color: colors['lightTheme'].textSecondary },
-                ]}
-              >
-                {Strings.TOTAL_AMNT.slice(0, -2)}
-              </Text>
-              <TouchableOpacity
-                activeOpacity={data?.productVariantId ? 0.4 : 1}
-                style={[globalStyles.flexRow, globalStyles.gap4]}
-                disabled={Boolean(!data?.productVariantId)}
-                onPress={() => {
-                  onOpenOrderLineDetailModal &&
-                    onOpenOrderLineDetailModal(data);
-                }}
-              >
-                <Text
-                  style={[
-                    globalStyles.ttHovesDemiBold16,
-                    { color: colors['lightTheme'].textPrimary },
-                  ]}
-                >
-                  {getCalculatedAmount(
-                    String(data?.discountedTotal || data?.total || 0)
-                  )}
-                </Text>
-                {onOpenOrderLineDetailModal && (
-                  <Icon
-                    type={'feather'}
-                    name={'info'}
-                    size={15}
-                    style={[globalStyles.pT2]}
-                    color={colors['lightTheme'].black}
-                  />
-                )}
-              </TouchableOpacity>
-            </View>
-            <View style={[globalStyles.flex1, isEditable && globalStyles.gap4]}>
-              <Text
-                style={[
-                  globalStyles.ttHovesMedium12,
-                  { color: colors['lightTheme'].textSecondary },
-                ]}
-              >
-                {Strings.PTS}
-              </Text>
+            <View style={[isEditable && globalStyles.gap4]}>
               {isPriceOrDiscountEdit ? (
                 <TextInput
                   ref={priceTextInputRef}
@@ -314,19 +336,11 @@ export const ProductEditCard: React.FC<Props> = ({
               )}
             </View>
             <View style={[globalStyles.flex1, isEditable && globalStyles.gap4]}>
-              <Text
-                style={[
-                  globalStyles.ttHovesMedium12,
-                  globalStyles.mL6,
-                  { color: colors['lightTheme'].textSecondary },
-                ]}
-              >
-                {Strings.QUANTITY}
-              </Text>
               {isEditable && data?.productVariantId ? (
                 <View style={[globalStyles.mH8]}>
                   <AddToOrder
                     ref={addToOrderRef}
+                    isDelete={isEditable}
                     data={data}
                     onSave={onSave}
                     onDelete={onDelete}
@@ -346,27 +360,6 @@ export const ProductEditCard: React.FC<Props> = ({
               )}
             </View>
           </View>
-        }
-        thirdSection={
-          Boolean(data.productVariantId) &&
-          isPriceOrDiscountEdit && (
-            <View style={[globalStyles.alignSelfFlexEnd, globalStyles.mT12]}>
-              <TouchableOpacity onPress={() => onOpenDiscountModal?.(data)}>
-                <Text
-                  style={[
-                    globalStyles.ttHovesMedium14,
-                    globalStyles.lineHeight24,
-                    globalStyles.textUnderline,
-                    {
-                      color: colors['lightTheme'].brandiesBlue,
-                    },
-                  ]}
-                >
-                  {Strings.ADD_DISCOUNT}
-                </Text>
-              </TouchableOpacity>
-            </View>
-          )
         }
       />
     </View>
