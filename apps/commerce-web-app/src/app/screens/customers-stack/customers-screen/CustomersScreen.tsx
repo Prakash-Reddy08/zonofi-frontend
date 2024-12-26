@@ -59,6 +59,7 @@ import {
   getActionToastData,
   updateActionToastDataVisibility,
   useLazyGetCustomerFilterQuery,
+  TreeInputItemOptions,
 } from '@zonofi/seller-rtk-store';
 import {
   AddActionModal,
@@ -367,6 +368,8 @@ const Customers: React.FC = () => {
       appliedFilters?.listInputItem[ListInputItemOptions.customers]?.filter(
         (x) => x.selected
       );
+
+    
     const selectedRoutes: InputItem[] =
       appliedFilters?.listInputItem &&
       appliedFilters?.listInputItem[ListInputItemOptions.groups]?.filter(
@@ -400,6 +403,7 @@ const Customers: React.FC = () => {
         divisionIds: selectedDivisions.map((x) => x.id),
       };
     }
+    
 
     if (mobileNumber?.length > 0) {
       payloadObj = { ...payloadObj, searchKey: mobileNumber };
@@ -1339,6 +1343,10 @@ const Customers: React.FC = () => {
               stringInputItemOptions: [
                 StringInputItemOptions.customerCode,
                 StringInputItemOptions.mobileNumber,
+              ],
+              treeInputItemOptions: [
+                TreeInputItemOptions.threadRoutes,
+                TreeInputItemOptions.threadSegments,
               ],
               sales: editIcon,
             }}

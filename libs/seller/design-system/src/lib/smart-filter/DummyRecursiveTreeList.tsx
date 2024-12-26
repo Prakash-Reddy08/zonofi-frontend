@@ -1,0 +1,156 @@
+import React, { useState } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import {
+  getFilters,
+  updateTreeInputItem,
+  TreeInputItemOptions,
+  TreeInput,
+  TreeInputItem,
+} from '@zonofi/seller-rtk-store';
+
+import { Avatar } from '@zonofi/shared';
+
+// Optional: Add a CSS file for styling
+
+interface RecursiveTreeListProps {
+  treeInputKey: TreeInputItemOptions;
+}
+
+const updateTreeData = (items: TreeInput[], targetId: string): TreeInput[] => {
+  return items?.map((item) => {
+    if (item?.id === targetId) {
+      // Only toggle 'selected' if the key exists on the item
+      if ('selected' in item) {
+        const checkSelected = item?.selected;
+        return {
+          ...item,
+          selected: !checkSelected,
+        };
+      }
+    }
+    if (item?.TreeData?.length > 0) {
+      return {
+        ...item,
+        TreeData: updateTreeData(item?.TreeData, targetId),
+      };
+    }
+
+    return item;
+  });
+};
+function TreeFilterIcons({ treeInputKey, value }: any) {
+  const dummyImage = 'https://via.placeholder.com/26'; // Dummy image for web
+
+  if (treeInputKey === TreeInputItemOptions.threadRoutes) {
+    return (
+      <div
+        style={{
+          width: 26,
+          height: 26,
+          borderRadius: '50%',
+          marginRight: 8,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+      >
+        <img
+          src={dummyImage} // Dummy image used here
+          alt="Route Icon"
+          style={{ width: '100%', height: '100%', objectFit: 'contain' }}
+        />
+      </div>
+    );
+  }
+
+  if (treeInputKey === TreeInputItemOptions.threadSegments) {
+    return <Avatar size={26} title={value} />;
+  }
+
+  return null;
+}
+
+export const DummyRecursiveTreeList: React.FC<RecursiveTreeListProps> = ({
+  treeInputKey,
+}) => {
+  const [openTreeRoute, setOpenTreeRoute] = useState<{
+    [key: string]: boolean;
+  }>({});
+  console.log(treeInputKey,"return the treeInputKey")
+  const dispatch = useDispatch();
+  const filterInputs = useSelector(getFilters);
+  const treeInputItem = filterInputs.treeInputItem as TreeInputItem;
+  const dataToRender = treeInputItem?.[treeInputKey];
+
+  const onTreeItemPress = (id: string) => {
+    setOpenTreeRoute((prev) => ({
+      ...prev,
+      [id]: !prev[id],
+    }));
+
+    const updatedData = updateTreeData(dataToRender, id);
+    dispatch(
+      updateTreeInputItem({
+        value: updatedData,
+        key: treeInputKey,
+      })
+    );
+  };
+
+  const renderRecursiveItem = (item: TreeInput, level = 0) => {
+    return (
+      <div key={item?.id} style={{ marginLeft: level !== 0 ? '16px' : '0px' }}>
+        {/* Rendering Parent Route */}
+        <div
+          className="tree-item"
+          onClick={() => onTreeItemPress(item?.id)}
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            marginBottom: '14px',
+          }}
+        >
+          {item?.TreeData?.length > 0 ? (
+            <>
+              <button className="arrow-icon">
+                {openTreeRoute[item?.id] ? '▼' : '▶'}
+              </button>
+              <span className="tree-item-text">{item?.value}</span>
+            </>
+          ) : (
+            <>
+              <div className="checkbox-icon">
+                {item?.selected ? (
+                  <span className="checkbox-selected">☑</span>
+                ) : (
+                  <span className="checkbox-unselected">☐</span>
+                )}
+              </div>
+              <TreeFilterIcons
+                treeInputKey={treeInputKey}
+                value={item?.value}
+              />
+              <span className="tree-item-text">{item?.value}</span>
+            </>
+          )}
+        </div>
+
+        {/* Rendering child TreeData recursively */}
+        {openTreeRoute[item?.id] &&
+          item?.TreeData?.map((child: TreeInput, index) =>
+            renderRecursiveItem(child, level + 1)
+          )}
+      </div>
+    );
+  };
+
+  return (
+    <div>
+      <h4 className="tree-header">{treeInputKey?.toUpperCase()}</h4>
+      <ul className="tree-list">
+        {dataToRender &&
+          dataToRender.map((item: TreeInput) => renderRecursiveItem(item, 0))}
+      </ul>
+    </div>
+  );
+};
