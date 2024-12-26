@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   PriceListMobileState,
   PriceProductListItem,
+  ProductInPriceListSearchResponse,
   clearPriceListSearchData,
   clearProductId,
   dispatch,
@@ -69,31 +70,33 @@ export const usePriceList = (props: usePriceListProps) => {
   useEffect(() => {
     const priceListSearchDataCall = () => {
       if (priceListSearchData?.products?.length > 0) {
-        const newProducts = priceListSearchData.products.map((product: any) => {
-          const {
-            name,
-            productVariantId,
-            PTR,
-            price,
-            cfas,
-            sku,
-            productId,
-            assets,
-          } = product?.productVariants?.[0] || {};
-          dispatch(updateProductId(productVariantId));
+        const newProducts = priceListSearchData.products.map(
+          (product: ProductInPriceListSearchResponse) => {
+            const {
+              name,
+              productVariantId,
+              PTR,
+              price,
+              cfas,
+              sku,
+              productId,
+              assets,
+            } = product?.productVariants?.[0] || {};
+            dispatch(updateProductId(Number(productVariantId)));
 
-          return {
-            productId,
-            name,
-            productVariantId,
-            ptr: Number((PTR ?? 0) / 100),
-            pts: Number((price ?? 0) / 100),
-            cfas: cfas || [],
-            sku,
-            oldPts: Number((price ?? 0) / 100),
-            assets,
-          };
-        });
+            return {
+              productId,
+              name,
+              productVariantId: Number(productVariantId),
+              ptr: Number((PTR ?? 0) / 100),
+              pts: Number((price ?? 0) / 100),
+              cfas: cfas || [],
+              sku,
+              oldPts: Number((price ?? 0) / 100),
+              assets,
+            };
+          }
+        );
         setPriceListData(newProducts);
       } else {
         onSearchClick();
@@ -138,14 +141,12 @@ export const usePriceList = (props: usePriceListProps) => {
     dispatch(updateShowLoader(true));
 
     let cfaIdsData: string[] = [];
-    let newPriceListItems: PriceProductListItem[] = [];
+    const newPriceListItems: PriceProductListItem[] = [];
     if (
       priceListSearchData?.priceList &&
       priceListSearchData?.priceList?.cfas?.length > 0
     ) {
-      cfaIdsData = priceListSearchData.priceList.cfas.map(
-        (item: any) => item.id
-      );
+      cfaIdsData = priceListSearchData.priceList.cfas.map((item) => item.id);
     } else {
       newPricesListData.forEach((item) => {
         const cfaIds = item?.cfas?.map((cfa) => cfa.cfaId);
@@ -248,14 +249,14 @@ export const usePriceList = (props: usePriceListProps) => {
     }));
   };
 
-  const onSuccess = (res: any) => {
+  const onSuccess = () => {
     priceListModalRef.current?.close();
     //@ts-ignore
     navigation.navigate(ZONOAPPROUTES.CONVERSATION_SCREEN);
     handleCommonActions();
   };
 
-  const onError = (err: any) => {
+  const onError = () => {
     handleCommonActions();
     dispatch(
       showToast({
