@@ -121,91 +121,6 @@ export const customersApi = Api.injectEndpoints({
               })
             );
           }
-          const customerSegment = {
-            folders: [
-              {
-                channels: [
-                  {
-                    id: '1',
-                    createdAt: new Date().toISOString(),
-                    updatedAt: new Date().toISOString(),
-                    channelName: 'Channel A',
-                    linkedWorkspaceId: 'workspace_1',
-                    accessType: 'private',
-                    workspaceId: 'workspace_1',
-                    description: 'This is channel A',
-                    folderId: 'folder_1',
-                    emojiId: '😀',
-                    appId: 'app_1',
-                    type: 'group',
-                  },
-                ],
-                colorCode: '#FF5733',
-                id: 'folder_1',
-                name: 'Folder A',
-                shadeVariation: 'light',
-                subFolders: [],
-              },
-              {
-                channels: [
-                  {
-                    id: '2',
-                    createdAt: new Date().toISOString(),
-                    updatedAt: new Date().toISOString(),
-                    channelName: 'Channel B',
-                    linkedWorkspaceId: 'workspace_2',
-                    accessType: 'public',
-                    workspaceId: 'workspace_2',
-                    description: 'This is channel B',
-                    folderId: 'folder_2',
-                    emojiId: '📁',
-                    appId: 'app_2',
-                    type: 'private',
-                  },
-                ],
-                colorCode: '#33FF57',
-                id: 'folder_2',
-                name: 'Folder B',
-                shadeVariation: 'dark',
-                subFolders: [
-                  {
-                    channels: [],
-                    colorCode: '#3357FF',
-                    id: 'folder_2_1',
-                    name: 'Subfolder B1',
-                    shadeVariation: 'light',
-                    subFolders: [],
-                  },
-                ],
-              },
-            ],
-            rootChannels: [
-              {
-                id: '3',
-                createdAt: new Date().toISOString(),
-                updatedAt: new Date().toISOString(),
-                channelName: 'Root Channel',
-                linkedWorkspaceId: 'workspace_3',
-                accessType: 'public',
-                workspaceId: 'workspace_3',
-                description: 'This is a root channel',
-                folderId: 'root',
-                emojiId: '🌟',
-                appId: 'app_3',
-                type: 'broadcast',
-              },
-            ],
-          };
-          const segmentData = handleConvertToTreeInput(
-            customerSegment as CustomerThreadTreeTypeFilter
-          );
-          console.log(segmentData,"return the segmentData")
-          dispatch(
-            addTreeInputItems({
-              inputItems: segmentData?.TreeData as TreeInput[],
-              key: TreeInputItemOptions.threadSegments,
-            })
-          );
         } catch (err) {
           console.log(err, 'dispatchErr');
         }
@@ -218,6 +133,32 @@ export const customersApi = Api.injectEndpoints({
           url: `/hub/orgs/api/customers/filters?sellerWorkspaceId=${sellerWorkspaceId}`,
           method: 'GET',
         };
+      },
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled
+          .then((response) => {
+            const { data } = response;
+            const routesData = handleConvertToTreeInput(
+              data?.routes as CustomerThreadTreeTypeFilter
+            );
+            console.log(routesData,"return the routessssss")
+            dispatch(
+              addTreeInputItems({
+                inputItems: routesData?.TreeData as TreeInput[],
+                key: TreeInputItemOptions.threadRoutes,
+              })
+            );
+            const segmentData = handleConvertToTreeInput(
+              data?.customerSegment as CustomerThreadTreeTypeFilter
+            );
+            dispatch(
+              addTreeInputItems({
+                inputItems: segmentData?.TreeData as TreeInput[],
+                key: TreeInputItemOptions.threadSegments,
+              })
+            );
+          })
+          .catch((error) => console.log('thread filter error', error));
       },
     }),
 

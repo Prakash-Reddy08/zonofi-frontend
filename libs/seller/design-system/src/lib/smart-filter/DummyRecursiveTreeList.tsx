@@ -8,7 +8,7 @@ import {
   TreeInputItem,
 } from '@zonofi/seller-rtk-store';
 
-import { Avatar } from '@zonofi/shared';
+import { Avatar, SHARED_SVGS } from '@zonofi/shared';
 
 // Optional: Add a CSS file for styling
 
@@ -76,7 +76,7 @@ export const DummyRecursiveTreeList: React.FC<RecursiveTreeListProps> = ({
   const [openTreeRoute, setOpenTreeRoute] = useState<{
     [key: string]: boolean;
   }>({});
-  console.log(treeInputKey,"return the treeInputKey")
+  console.log(treeInputKey, 'return the treeInputKey');
   const dispatch = useDispatch();
   const filterInputs = useSelector(getFilters);
   const treeInputItem = filterInputs.treeInputItem as TreeInputItem;
@@ -115,23 +115,35 @@ export const DummyRecursiveTreeList: React.FC<RecursiveTreeListProps> = ({
               <button className="arrow-icon">
                 {openTreeRoute[item?.id] ? '▼' : '▶'}
               </button>
-              <span className="tree-item-text">{item?.value}</span>
+              <span className="tree-item-text" style={{fontFamily:'Segoe-UI'}}>{item?.value}</span>
             </>
           ) : (
-            <>
-              <div className="checkbox-icon">
+            <div style={{ display: 'flex', alignItems: 'center' }}>
+              <div className="checkbox-icon" style={{ marginTop: 6 ,paddingRight:6}}>
                 {item?.selected ? (
-                  <span className="checkbox-selected">☑</span>
+                  <span className="checkbox-selected">
+                    <img
+                      src={SHARED_SVGS?.CheckBoxBlueSVG}
+                      alt="checkBoxBlue"
+                    />
+                  </span>
                 ) : (
-                  <span className="checkbox-unselected">☐</span>
+                  <span className="checkbox-unselected">
+                    <img
+                      src={SHARED_SVGS?.CheckBoxDefault}
+                      alt="checkBoxBlue"
+                    />
+                  </span>
                 )}
               </div>
-              <TreeFilterIcons
-                treeInputKey={treeInputKey}
-                value={item?.value}
-              />
-              <span className="tree-item-text">{item?.value}</span>
-            </>
+              <Avatar title={item?.value} size={24} />
+              <span
+                className="tree-item-text"
+                style={{ padding: 6, fontFamily: 'Segoe-UI', fontSize: 14 }}
+              >
+                {item?.value}
+              </span>
+            </div>
           )}
         </div>
 
@@ -146,8 +158,9 @@ export const DummyRecursiveTreeList: React.FC<RecursiveTreeListProps> = ({
 
   return (
     <div>
-      <h4 className="tree-header">{treeInputKey?.toUpperCase()}</h4>
-      <ul className="tree-list">
+      <ul
+        style={{ display: 'flex', flexDirection: 'column', paddingLeft: '4px' }}
+      >
         {dataToRender &&
           dataToRender.map((item: TreeInput) => renderRecursiveItem(item, 0))}
       </ul>
