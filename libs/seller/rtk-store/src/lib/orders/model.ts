@@ -1248,6 +1248,7 @@ export interface POLines {
     MOQ?: number;
     packSize?: number;
     productVariantId?: number;
+    assetUrl?: string;
   };
   unitPriceWithTaxChangeSinceAdded?: number;
   totalLi?: number;
@@ -2144,6 +2145,7 @@ export interface ComOrderDataLine {
   lineTax?: string;
   linePrice?: string;
   selected?: boolean;
+  assetUrl?: string;
 }
 
 export interface TagListRes {
