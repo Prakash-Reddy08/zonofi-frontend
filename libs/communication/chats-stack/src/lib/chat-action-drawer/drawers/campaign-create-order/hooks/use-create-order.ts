@@ -15,12 +15,13 @@ interface UseCreateOrderProps {
 
 interface UseCreateOrderReturn {
   productsList: FormattedProduct[];
+  campaignName: string;
 }
 
 export const useCreateOrder = ({}: UseCreateOrderProps = {}): UseCreateOrderReturn => {
   
-// const campaignId = useAppSelector(getChatActionDrawer)?.entityId;
-const campaignId = 'f84f4aed-3bb1-4f15-a72e-3e38b3c6e473';   
+const campaignId = useAppSelector(getChatActionDrawer)?.campaignId || '';
+  
 const [ getCampaigDetails, getCampaigDetailsResponse
 ] = useLazyGetCampaignDetailsV2Query();
 const workspaceId = useAppSelector(getWorkspaceId);
@@ -49,5 +50,6 @@ React.useEffect(() => {
 
   return {
     productsList: formattedProducts,
+    campaignName: getCampaigDetailsResponse?.data?.data?.campaignName,
   };
 };
