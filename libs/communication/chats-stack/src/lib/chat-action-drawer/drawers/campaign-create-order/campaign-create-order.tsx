@@ -34,7 +34,7 @@ export const CampaignCreateOrder: React.FC = () => {
     const [searchQuery, setSearchQuery] = useState("");
     const [fetchProducts, fetchProductsResponse] = useGetProductsListMutation();
 
-    const { productsList } = useCreateOrder();
+    const { productsList, campaignName } = useCreateOrder();
 
 
         const orderList = productsList;
@@ -411,7 +411,7 @@ export const CampaignCreateOrder: React.FC = () => {
                 </div>
                 <div className="divider" />
                 <div className="create-order-product-list-header" style={theme.fontConfig.semiBold}>
-                    <span className="dhamakaSale"> <COMMS_SVGS.CampaignSaleIcon /> Dhamaka Sale Campaign</span>
+                    <span className="dhamakaSale"> <COMMS_SVGS.CampaignSaleIcon /> {campaignName}</span>
                 </div>
 
                 <div style={{ width: '100%', height: '100%', overflow: 'auto' }}>
