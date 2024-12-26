@@ -6,7 +6,7 @@ import { Text } from '../common/text';
 import { Strings } from '../constants';
 
 interface Props {
-  onClose: () => void;
+  onClose?: (() => void) | false;
   headerText: string;
   headerStyle?: StyleProp<TextStyle>;
   isContainerFlex?: boolean;
@@ -14,10 +14,11 @@ interface Props {
   isRightBtn?: boolean;
   rightBtnText?: string;
   onPressRightBtn?: () => void;
+  isClose?: boolean;
 }
 
 export const BottomSheetModalHeader: React.FC<Props> = ({
-  onClose,
+  onClose = false,
   headerText,
   headerStyle,
   isContainerFlex = true,
@@ -41,18 +42,23 @@ export const BottomSheetModalHeader: React.FC<Props> = ({
         containerStyle,
       ]}
     >
-      <TouchableOpacity onPress={onClose} style={[globalStyles.flex1]}>
-        <Text
-          style={[
-            globalStyles.ttHovesDemiBold16,
-            {
-              color: colors['lightTheme'].brandiesBlue,
-            },
-          ]}
+      {onClose && (
+        <TouchableOpacity
+          onPress={() => onClose?.()}
+          style={[globalStyles.flex1]}
         >
-          {Strings.CLOSE}
-        </Text>
-      </TouchableOpacity>
+          <Text
+            style={[
+              globalStyles.ttHovesDemiBold16,
+              {
+                color: colors['lightTheme'].brandiesBlue,
+              },
+            ]}
+          >
+            {Strings.CLOSE}
+          </Text>
+        </TouchableOpacity>
+      )}
       <Text
         style={[
           globalStyles.flex1,

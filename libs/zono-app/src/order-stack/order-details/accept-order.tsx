@@ -18,7 +18,9 @@ interface AcceptOrderProps {
     discountType: OrderDiscountLevel
   ) => void;
   isSubmitOrder?: boolean;
+  isCancelOrder: boolean;
   onShowOrderSummary: () => void;
+  onShowCancelOrder: () => void;
 }
 
 export const AcceptOrder: React.FC<AcceptOrderProps> = ({
@@ -27,7 +29,9 @@ export const AcceptOrder: React.FC<AcceptOrderProps> = ({
   onSubmitOrder,
   onOpenDiscountModal,
   isSubmitOrder,
+  isCancelOrder,
   onShowOrderSummary,
+  onShowCancelOrder,
 }) => {
   const isUserPermittedToEditPrice = useGetIsUserPermitted([
     'sales_order_price_edit',
@@ -93,66 +97,91 @@ export const AcceptOrder: React.FC<AcceptOrderProps> = ({
           </TouchableOpacity>
         )}
       </View>
-
-      <LinearGradient
-        colors={Object.values(colors['lightTheme'].shadowGreenGradient)}
-        start={{ x: 0, y: 1 }}
-        end={{ x: 1, y: 1 }}
+      <View
         style={[
-          {
-            width: ACTUAL_WIDTH * 0.95,
-            maxWidth: ACTUAL_WIDTH * 0.95,
-            opacity: 1,
-          },
-          globalStyles.alignSelfCenter,
-          globalStyles.p12,
-          globalStyles.borderRd12,
-          globalStyles.pV14,
+          globalStyles.flexRowAlCenter,
+          globalStyles.gap16,
+          globalStyles.pH16,
         ]}
       >
-        <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
-          <View style={[globalStyles.flexColumn]}>
-            <Text
-              style={[
-                { color: colors['lightTheme'].white },
-                globalStyles.ttHovesDemiBold16,
-              ]}
-            >
-              {netOrderValue}
-            </Text>
-            <Text
-              style={[
-                { color: colors['lightTheme'].white },
-                globalStyles.ttHovesRegular10,
-              ]}
-            >
-              {Strings.NET_ORD_VAL}
-            </Text>
-          </View>
-          <TouchableOpacity
-            style={[globalStyles.flexRowAlCenterJcCenter]}
-            onPress={isSubmitOrder ? onSubmitOrder : onAcceptOrder}
+        <TouchableOpacity
+          onPress={onShowCancelOrder}
+          style={[
+            globalStyles.alignItemsCenter,
+            globalStyles.pV14,
+            globalStyles.pH16,
+            { backgroundColor: colors['lightTheme'].red70Opacity },
+          ]}
+        >
+          <Text
+            style={[
+              globalStyles.ttHovesDemiBold16,
+              { color: colors['lightTheme'].white },
+            ]}
           >
-            <Text
-              style={[
-                { color: colors['lightTheme'].white },
-                globalStyles.ttHovesDemiBold16,
-              ]}
+            {Strings.CANCEL_ORDER}
+          </Text>
+        </TouchableOpacity>
+        <LinearGradient
+          colors={Object.values(colors['lightTheme'].shadowGreenGradient)}
+          start={{ x: 0, y: 1 }}
+          end={{ x: 1, y: 1 }}
+          style={[
+            {
+              width: ACTUAL_WIDTH * 0.95,
+              maxWidth: ACTUAL_WIDTH * 0.95,
+              opacity: 1,
+            },
+            globalStyles.alignSelfCenter,
+            globalStyles.p12,
+            globalStyles.borderRd12,
+            globalStyles.pV14,
+          ]}
+        >
+          <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
+            <View style={[globalStyles.flexColumn]}>
+              <Text
+                style={[
+                  { color: colors['lightTheme'].white },
+                  globalStyles.ttHovesDemiBold16,
+                ]}
+              >
+                {netOrderValue}
+              </Text>
+              <Text
+                style={[
+                  { color: colors['lightTheme'].white },
+                  globalStyles.ttHovesRegular10,
+                ]}
+              >
+                {Strings.NET_ORD_VAL}
+              </Text>
+            </View>
+            <TouchableOpacity
+              style={[globalStyles.flexRowAlCenterJcCenter]}
+              onPress={isSubmitOrder ? onSubmitOrder : onAcceptOrder}
             >
-              {isSubmitOrder ? Strings.SUBMIT_ORDER : Strings.ACCEPT_ORDER}
-            </Text>
-            <Icon
-              type="antdesign"
-              name="right"
-              size={18}
-              style={{
-                color: colors['lightTheme'].white,
-                marginLeft: globalStyles.mL8.marginLeft,
-              }}
-            />
-          </TouchableOpacity>
-        </View>
-      </LinearGradient>
+              <Text
+                style={[
+                  { color: colors['lightTheme'].white },
+                  globalStyles.ttHovesDemiBold16,
+                ]}
+              >
+                {isSubmitOrder ? Strings.SUBMIT_ORDER : Strings.ACCEPT_ORDER}
+              </Text>
+              <Icon
+                type="antdesign"
+                name="right"
+                size={18}
+                style={{
+                  color: colors['lightTheme'].white,
+                  marginLeft: globalStyles.mL8.marginLeft,
+                }}
+              />
+            </TouchableOpacity>
+          </View>
+        </LinearGradient>
+      </View>
     </LinearGradient>
   );
 };

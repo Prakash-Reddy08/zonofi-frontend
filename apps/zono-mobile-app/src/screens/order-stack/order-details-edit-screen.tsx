@@ -109,6 +109,9 @@ export const OrderDetailsEditScreen: React.FC<
   const showOrderTagModal = () => {
     orderDetailsEditModalGroupRef?.current?.showOrderTagModal();
   };
+  const showCancelOrderModal = React.useCallback(() => {
+    orderDetailsEditModalGroupRef?.current?.showCancelOrderModal();
+  }, []);
   // local, redux state
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -190,6 +193,31 @@ export const OrderDetailsEditScreen: React.FC<
       ),
     [data?.status, isUserAllowedToAcceptOrder]
   );
+
+  const isCancelOrder = React.useMemo(() => {
+    if (isDistributor) {
+      if (
+        data?.userType !== OrderedUserType.CUSTOMER &&
+        data?.userType !== OrderedUserType.CUSTOMER_2 &&
+        data?.status
+          ?.toLowerCase()
+          ?.includes(OrderStatusEnum.SUBMITTED.toLowerCase())
+      ) {
+        return true;
+      }
+    } else if (
+      data?.status
+        ?.toLowerCase()
+        ?.includes(OrderStatusEnum.SUBMITTED.toLowerCase()) ||
+      data?.status
+        ?.toLowerCase()
+        ?.includes(OrderStatusEnum.APPROVED.toLowerCase())
+    ) {
+      return true;
+    }
+
+    return false;
+  }, [isDistributor, data]);
 
   const isRenderFooter = React.useMemo(
     () => !isDistributor && (isSubmitOrder || isAcceptOrder),
@@ -815,9 +843,11 @@ export const OrderDetailsEditScreen: React.FC<
         )}
         onOpenDiscountModal={onOpenDiscountModal}
         isSubmitOrder={isSubmitOrder}
+        isCancelOrder={isCancelOrder}
         onAcceptOrder={onAcceptOrder}
         onSubmitOrder={onSubmitOrder}
         onShowOrderSummary={showOrderSummaryModal}
+        onShowCancelOrder={showCancelOrderModal}
       />
     );
   };

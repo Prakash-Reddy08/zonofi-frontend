@@ -600,6 +600,7 @@
   "ENABLE": "Enable",
   "OK": "OK",
   "CANCEL": "Cancel",
+  "CANCEL_ORDER": "Cancel Order",
   "MAY_BE_LATER": "May be Later",
   "NOTIFICATION_PERMISSION": "Notification Permission",
   "X_PERMISSION": "X Permission",
@@ -1150,5 +1151,6 @@
   "SEARCH_CUSTOMER": "Search Customer",
   "SELECT_RANGE": "Select Range",
   "PARTIES": "Parties",
-  "PUBLISHED_CAMPAIGN_DESIGNS": "PUBLISHED CAMPAIGN DESIGNS"
+  "PUBLISHED_CAMPAIGN_DESIGNS": "PUBLISHED CAMPAIGN DESIGNS",
+  "CANCEL_ORDER_TXT": "Are you sure you want to Cancel Order? This action is irreversible"
 }
