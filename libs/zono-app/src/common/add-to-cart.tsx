@@ -212,7 +212,7 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
 
   useEffect(() => {
     if (response.isSuccess && response.data) {
-      if (response.data.errors && isEmpty(response.data.errors)) {
+      if (response.data.errors && !isEmpty(response.data.errors)) {
         displayToast(response.data?.errors?.[0]?.msg, ErrorVariants.DANGER);
       } else if (
         response.originalArgs?.body?.lines?.[0]?.quantity === minOrderQty
