@@ -54,7 +54,7 @@ export const CampaignCustomerView: React.FC<CampaignCustomerViewInterface> = ({
 
   useEffect(() => {
     resetPageNo();
-  }, [selectedStatsIds, searchKey]);
+  }, [searchKey]);
 
   useEffect(() => {
     if (campaignId && selectedHeaderOptionId === 1) {
@@ -76,11 +76,15 @@ export const CampaignCustomerView: React.FC<CampaignCustomerViewInterface> = ({
     if (
       !config.loading &&
       !config.paginatedLoading &&
-      !campaignCustomersResponse.isFetching
+      !campaignCustomersResponse.isFetching &&
+      !campaignCustomersResponse.isLoading &&
+      campaignCustomersResponse.isSuccess &&
+      campaignCustomersResponse.data?.data?.customers
     ) {
       const currentPageNo = campaignCustomersResponse?.originalArgs?.pageNo;
       const filterData = campaignCustomersResponse.data?.data?.filter ?? [];
       const customers = campaignCustomersResponse.data?.data?.customers ?? [];
+
       const customerData = customers?.map((customer) => {
         const {
           inviteId,
@@ -114,6 +118,7 @@ export const CampaignCustomerView: React.FC<CampaignCustomerViewInterface> = ({
           }
         }
       });
+
       const customerChipItems: ChipItem[] = filterData?.reduce(
         (acc, filterItem) => {
           if (filterItem.type === 'status') {
@@ -139,6 +144,12 @@ export const CampaignCustomerView: React.FC<CampaignCustomerViewInterface> = ({
   }, [campaignCustomersResponse, config]);
 
   useEffect(() => {
+    if (campaignCustomersResponse.isError) {
+      setCampaignCustomerData([]);
+    }
+  }, [campaignCustomersResponse]);
+
+  useEffect(() => {
     paginate(
       campaignCustomersResponse,
       campaignCustomersResponse.data?.data?.customers,
@@ -155,6 +166,7 @@ export const CampaignCustomerView: React.FC<CampaignCustomerViewInterface> = ({
   const handleChipPress = (item: ChipItem) => {
     setSelectedStatusIds([item.id]);
     setShowSearch(false);
+    resetPageNo();
   };
 
   const chiptItemValue = useMemo(() => {
@@ -213,11 +225,7 @@ export const CampaignCustomerView: React.FC<CampaignCustomerViewInterface> = ({
             }
             ListEmptyComponent={() => (
               <CampaignEmptyView
-                emptyViewHeight={
-                  searchKey && searchKey?.length > 2
-                    ? ACTUAL_HEIGHT * 0.6
-                    : ACTUAL_HEIGHT * 0.65
-                }
+                emptyViewHeight={ACTUAL_HEIGHT * 0.6}
                 needTopRadius={false}
                 title={Strings.NO_CUSTOMERS_FOUND}
               />
