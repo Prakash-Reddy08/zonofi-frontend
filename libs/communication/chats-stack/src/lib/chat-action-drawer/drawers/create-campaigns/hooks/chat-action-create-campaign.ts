@@ -302,6 +302,15 @@ export const useChatActionCreateCampaign = () => {
       type: '',
       data: '',
     });
+    setTimings({
+      startDate:'',
+      startTime: '',
+      endDate: '',
+      endTime: ''
+    })
+    setWhatsAddEnabled(false)
+    setPostId('')
+    setAddId('')
     setSelectedCampaignType('ORDER');
     setSelectedProductView('LIST');
     setSelectedIds([]);
@@ -568,20 +577,25 @@ export const useChatActionCreateCampaign = () => {
       formData.append('adId', addId || '');
       formData.append('postId', postId || '');
     }
-    if (!_.isEmpty(timings?.startDate) && !_.isEmpty(timings?.startTime)) {
+    if (!_.isEmpty(timings?.startDate)) {
       formData.append(
         'startDate',
-        `${timings?.startDate?.format(
-          'YYYY-MM-DD'
-        )} ${timings?.startTime?.format('HH:mm:ss')}` || ''
+        `${timings?.startDate?.format('YYYY-MM-DD')} ${
+          !_.isEmpty(timings?.startTime)
+            ? timings?.startTime?.format('HH:mm:ss')
+            : '00:00:00'
+        }` || ''
       );
     }
-    if (!_.isEmpty(timings?.endDate) && !_.isEmpty(timings?.endTime)) {
+
+    if (!_.isEmpty(timings?.endDate)) {
       formData.append(
         'endDate',
-        `${timings?.endDate?.format('YYYY-MM-DD')} ${timings?.endTime?.format(
-          'HH:mm:ss'
-        )}` || ''
+        `${timings?.endDate?.format('YYYY-MM-DD')} ${
+          !_.isEmpty(timings?.endTime)
+            ? timings?.endTime?.format('HH:mm:ss')
+            : '00:00:00'
+        } ` || ''
       );
     }
 
@@ -806,6 +820,7 @@ export const useChatActionCreateCampaign = () => {
       includeProducts: true,
       // customerId: currentChannel?.customerId ?? '',
     });
+    setCampaignEdit(false)
     fetchAllCampaignProductsAPI({
       workspaceId,
       params: {
@@ -846,15 +861,17 @@ export const useChatActionCreateCampaign = () => {
         activeScreen === ActiveCampaignView.CREATE_CAMPAIGN_VIEW) ||
       (activeScreen === ActiveCampaignView.PRODUCT_SELECT_VIEW &&
         selectedProductIds?.length > 0) ||
-      activeScreen === ActiveCampaignView.PREVIEW_VIEW
+      (activeScreen === ActiveCampaignView.PREVIEW_VIEW &&
+        !(!_.isEmpty(timings.startDate) && _.isEmpty(timings.endDate)) &&
+        !(!_.isEmpty(timings.endDate) && _.isEmpty(timings.startDate)))
     );
   }, [
     fileData,
     campaignName,
-    campaignDescription,
     activeScreen,
     selectedProductIds,
     selectedProductView,
+    timings
   ]);
 
   const openFileSelector = () => {
@@ -909,12 +926,13 @@ export const useChatActionCreateCampaign = () => {
     if (activeScreen === ActiveCampaignView.TEMPLATE_VIEW) {
       clearData('');
       setActiveScreen(ActiveCampaignView.Campaign_List_View);
+      setCampaignEdit(true)
     }
     if (activeScreen === ActiveCampaignView.CREATE_CAMPAIGN_VIEW) {
-      clearData('');
       setActiveScreen(ActiveCampaignView.TEMPLATE_VIEW);
     } else if (activeScreen === ActiveCampaignView.PRODUCT_SELECT_VIEW) {
       setActiveScreen(ActiveCampaignView.CREATE_CAMPAIGN_VIEW);
+      setCampaignEdit(true)
     } else if (activeScreen === ActiveCampaignView.PREVIEW_VIEW) {
       setActiveScreen(ActiveCampaignView.PRODUCT_SELECT_VIEW);
     }
