@@ -269,6 +269,7 @@ export const PriceListUpload: React.FC = () => {
         return (
           <div className="price-list-upload-page-3">
             <PriceListDetails priceListData={priceListData} />
+
             <PriceProductList
               priceListData={priceListData}
               onChange={onChange}
@@ -295,7 +296,6 @@ export const PriceListUpload: React.FC = () => {
   };
 
   useEffect(() => {
-    
     if (priceListId && updatePriceList) {
       priceListDetails({
         productPriceList: {
@@ -323,7 +323,6 @@ export const PriceListUpload: React.FC = () => {
             name: item.customerName,
           }))
         : [];
-    
 
       setPriceListData({
         id: responseData?.priceListId,

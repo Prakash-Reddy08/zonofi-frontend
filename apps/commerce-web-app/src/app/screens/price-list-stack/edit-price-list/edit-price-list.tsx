@@ -120,6 +120,7 @@ export const EditPriceList = () => {
         priceListId: priceListId,
 
         sellerWorkspaceId: selectedPrincipal,
+        isDetails: false,
       },
       dispatchFilters: false,
     });
@@ -127,9 +128,8 @@ export const EditPriceList = () => {
 
   useEffect(() => {
     if (priceListDetailsResponse.isSuccess) {
-      
       const details = priceListDetailsResponse?.data?.priceList[0];
-      
+
       const allCfalNames = details?.cfas?.map((item) => item?.cfaName);
       const allCustomerNames = details?.customers?.map(
         (item) => item?.customerName
@@ -147,33 +147,33 @@ export const EditPriceList = () => {
       setCfaNames(allCfalNames);
       setCustomerNames(allCustomerNames);
       setPincodes([]);
-      
+      if (priceListDetailsResponse?.data?.products) {
+        const data: any = priceListDetailsResponse?.data?.products
+          ?.flatMap((x) => x.productVariants)
+          ?.map((pvItems, index) => {
+            return {
+              sNo: index + 1,
+              skuCode: pvItems?.sku,
+              productTitle: pvItems?.name || '-',
+              status: pvItems?.enabled ? 'ACTIVE' : 'EXPIRED',
+              categories:
+                pvItems?.categories?.map(
+                  (category) => category.categoryName
+                )[0] || '-',
+              id: pvItems?.productVariantId,
+              newBuyingPrice: pvItems?.price / 100,
+              newSellingPrice: pvItems?.PTR / 100,
+            };
+          });
 
-      const data: any = priceListDetailsResponse?.data?.products
-        ?.flatMap((x) => x.productVariants)
-        ?.map((pvItems, index) => {
-          return {
-            sNo: index + 1,
-            skuCode: pvItems?.sku,
-            productTitle: pvItems?.name || '-',
-            status: pvItems?.enabled ? 'ACTIVE' : 'EXPIRED',
-            categories:
-              pvItems?.categories?.map(
-                (category) => category.categoryName
-              )[0] || '-',
-            id: pvItems?.productVariantId,
-            newBuyingPrice: pvItems?.price / 100,
-            newSellingPrice: pvItems?.PTR / 100,
-          };
-        });
-
-      const modifiedIndices =
-        priceListDetailsResponse?.data?.products?.flatMap(
-          (item, index) => (item.isModified ? [index] : [])
-        );
-      setModifiedRow(modifiedIndices);
-      setTableData(data);
-      setDisableEdit(false);
+        const modifiedIndices =
+          priceListDetailsResponse?.data?.products?.flatMap((item, index) =>
+            item.isModified ? [index] : []
+          );
+        setModifiedRow(modifiedIndices);
+        setTableData(data);
+        setDisableEdit(false);
+      }
     }
   }, [priceListDetailsResponse]);
 
@@ -290,13 +290,11 @@ export const EditPriceList = () => {
     let res = 0;
 
     if (priceListDetailsResponse?.isSuccess) {
-      priceListDetailsResponse?.data?.products?.forEach(
-        (product) => {
-          if (product?.isModified) {
-            res++;
-          }
+      priceListDetailsResponse?.data?.products?.forEach((product) => {
+        if (product?.isModified) {
+          res++;
         }
-      );
+      });
     }
     return res;
   }, [priceListDetailsResponse]);
