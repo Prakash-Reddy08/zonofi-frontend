@@ -37,10 +37,9 @@ export const SendCampaignListScreen: React.FC<
   const onCampaignItemPress = (item: CampaignItem) => {
     //@ts-ignore
     navigation.navigate(ZONOAPPROUTES.CAMPAIGN_STACK, {
-      screen: ZONOAPPROUTES.CAMPAIGN_DETAILS_SCREEN,
+    screen: ZONOAPPROUTES.CAMPAIGN_DETAILS_SCREEN,
       params: {
         id: item?.id,
-        isUserPermitted: true,
       },
     });
   };

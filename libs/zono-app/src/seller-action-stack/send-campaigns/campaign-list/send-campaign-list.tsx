@@ -125,7 +125,6 @@ export const SendCampaignList: React.FC<SendCampaignListProps> = (props) => {
       });
       setDatesChanged?.(false);
     }, [
-      workspaceId,
       pageNo,
       dateRange?.startDate,
       dateRange?.endDate,

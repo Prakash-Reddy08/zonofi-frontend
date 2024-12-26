@@ -52,7 +52,6 @@ export const PromotionsSearchView: React.FC = () => {
       screen: ZONOAPPROUTES.CAMPAIGN_DETAILS_SCREEN,
       params: {
         id: item?.id,
-        isUserPermitted: false,
       },
     });
   };
@@ -62,9 +61,7 @@ export const PromotionsSearchView: React.FC = () => {
       index={index}
       onCampaignItemPress={onCampaignItemPress}
       needHorizontalSpace={false}
-      showRowMetrics={true}
       showTargetCount={true}
-      showFullMetrics={false}
     />
   );
 

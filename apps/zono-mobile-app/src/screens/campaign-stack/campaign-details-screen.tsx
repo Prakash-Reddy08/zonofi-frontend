@@ -38,7 +38,7 @@ export const CampaignDetailsScreen: React.FC<
   CampaignStackNavProps<'CampaignDetailsScreen'>
 > = ({ navigation, route }) => {
   // Destructuring route params
-  const { id: campaignId, isUserPermitted = true } = route?.params ?? {};
+  const { id: campaignId } = route?.params ?? {};
 
   // Redux Selectors
   const workspaceId = useAppSelector(getWorkspaceId) ?? '';
@@ -82,15 +82,11 @@ export const CampaignDetailsScreen: React.FC<
 
   // Permission Check (memoized)
   const { campaignPublish, campaignWrite } = useMemo(() => {
-    if (!isUserPermitted) {
-      return { campaignPublish: false, campaignWrite: false };
-    }
-
     return {
       campaignPublish: campaignPublishPermitted,
       campaignWrite: campaignWritePermitted,
     };
-  }, [isUserPermitted, campaignPublishPermitted, campaignWritePermitted]);
+  }, [campaignPublishPermitted, campaignWritePermitted]);
 
   // Fetch Campaign Details
   useEffect(() => {
