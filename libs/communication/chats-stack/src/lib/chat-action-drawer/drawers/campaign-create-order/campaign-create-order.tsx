@@ -162,7 +162,7 @@ export const CampaignCreateOrder: React.FC = () => {
     }, []);
 
     const tabs = [
-        { tabName: '', tabIcon: COMMS_SVGS.FreeProduct },
+        { tabName: '', tabIcon: COMMS_SVGS.OrderNotepad },
         { tabName: 'All Products', tabIcon: '' },
     ];
 
