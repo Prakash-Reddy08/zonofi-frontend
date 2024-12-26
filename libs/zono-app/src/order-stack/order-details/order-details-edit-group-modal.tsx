@@ -6,7 +6,6 @@ import {
   ProductVariants,
 } from '@zonofi/seller-rtk-store';
 import {
-  OrderDetailsSearchModal,
   ReorderModal,
   StatusHistoryModal,
 } from '../../order-stack';
@@ -65,8 +64,6 @@ export const OrderDetailsEditModalGroup = forwardRef(
       orderId,
     } = props;
 
-    const searchRef = React.useRef<BottomSheetModal>(null);
-    const filterRef = React.useRef<BottomSheetModal>(null);
     const downloadRef = React.useRef<BottomSheetModal>(null);
     const statusHistoryRef = React.useRef<BottomSheetModal>(null);
     const reorderRef = React.useRef<BottomSheetModal>(null);
@@ -76,8 +73,6 @@ export const OrderDetailsEditModalGroup = forwardRef(
     const orderSummaryModalRef = React.useRef<BottomSheetModal>(null);
     const orderTagModalRef = React.useRef<BottomSheetModal>(null);
 
-    const showSearchModal = () => searchRef?.current?.present();
-    const showFilterModal = () => filterRef?.current?.present();
     const showDownloadModal = () => downloadRef?.current?.present();
     const showStatusHistory = () => statusHistoryRef?.current?.present();
     const showReorderModal = () => reorderRef?.current?.present();
@@ -92,8 +87,6 @@ export const OrderDetailsEditModalGroup = forwardRef(
 
     React.useImperativeHandle(ref, () => ({
       showDownloadModal,
-      showFilterModal,
-      showSearchModal,
       showStatusHistory,
       showReorderModal,
       showAddProductModal,
@@ -134,7 +127,6 @@ export const OrderDetailsEditModalGroup = forwardRef(
           bottomSheetModalRef={statusHistoryRef}
           status={status}
         />
-        <OrderDetailsSearchModal ref={searchRef} data={orderLines} />
         <OrderLineDetailModal
           ref={orderLineDetailModalRef}
           orderLine={selectedLine}
