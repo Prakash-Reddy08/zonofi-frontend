@@ -137,19 +137,36 @@ export function handleConvertToTreeInput(input: CustomerThreadTreeTypeFilter) {
       id: folder?.id,
       value: folder?.name,
       TreeData: [
+        ...validSubFolders,
         ...validChannels.map((channel: Channel) => ({
           id: channel?.id,
           value: channel?.channelName,
           selected: false,
         })),
-        ...validSubFolders,
       ],
     };
   };
 
   const folders = input?.folders
-    .map((folder) => processFolder(folder))
-    .filter((folder) => folder !== null);
+    .flatMap((folder) => {
+      const validChannels = folder?.channels.filter(
+        (channel: Channel) => channel?.channelName
+      );
+
+      const validSubFolders = folder?.subFolders
+        .map((subFolder) => processFolder(subFolder))
+        .filter((sub) => sub !== null);
+
+      return [
+        ...validSubFolders,
+        ...validChannels.map((channel: Channel) => ({
+          id: channel?.id,
+          value: channel?.channelName,
+          selected: false,
+        })),
+      ];
+    })
+    .filter((item) => item !== null);
 
   const rootChannels = input?.rootChannels.map((channel) => ({
     id: channel?.id,
