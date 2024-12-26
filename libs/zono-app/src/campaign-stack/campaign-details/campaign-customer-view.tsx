@@ -182,7 +182,7 @@ export const CampaignCustomerView: React.FC<CampaignCustomerViewInterface> = ({
           chiptItemValue={chiptItemValue}
           isloading={campaignCustomersResponse?.isLoading || config.loading}
         />
-        {pageNo == 1 && config.loading ? (
+        {pageNo === 1 && config.loading ? (
           <CampaignCustomerLoader />
         ) : (
           <FlatList

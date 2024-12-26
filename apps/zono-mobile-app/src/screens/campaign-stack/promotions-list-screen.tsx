@@ -69,7 +69,6 @@ export const PromotionsListScreen: React.FC<
       screen: ZONOAPPROUTES.CAMPAIGN_DETAILS_SCREEN,
       params: {
         id: item?.id,
-        isUserPermitted: loggedInUserType === 'sales' ? false : true,
       },
     });
   };
