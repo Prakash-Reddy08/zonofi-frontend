@@ -35,6 +35,7 @@ export const MessageInsightDetails: React.FC<MessageInsightDetailsProps> = ({
     EX_MESSAGE_SENT: 'Sent',
     EX_MESSAGE_DELIVERED: 'Delivered',
     EX_MESSAGE_SEEN: 'Seen',
+    EX_MESSAGE_ENGAGED: 'Engaged',
   };
   const { theme } = useContext(ThemeContext);
   const actionDrawer = useAppSelector(getChatActionDrawer);
