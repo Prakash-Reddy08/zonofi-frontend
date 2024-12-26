@@ -21,6 +21,7 @@ export const PriceListDetails: React.FC<PriceListDetailsProps> = ({
         startDate={priceListData?.startDate}
         endDate={priceListData?.endDate}
       />
+      
       <div className="divider" />
       <Criteria
         cfaNames={priceListData?.cfaName}

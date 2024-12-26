@@ -55,7 +55,6 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
   });
 
   //API for Pincode
-  const [getPincodeReq, pincodeRes] = useLazyPincodeQuery();
 
   //API for Segement
   const [getSegementReq, segementRes] = useLazySegementQuery();
@@ -93,15 +92,6 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
   }, [validatePriceListRes]);
 
   //setting the option list for pincode
-  useEffect(() => {
-    if (pincodeRes.isSuccess) {
-      const pincodeData = pincodeRes.data.postalCodes.map((item, index) => ({
-        id: index.toString(),
-        name: item,
-      }));
-      setPincodeOptions(pincodeData);
-    }
-  }, [pincodeRes]);
 
   function getUpdatePriceListValue() {
     const urlParams = new URLSearchParams(window.location.search);
@@ -110,7 +100,6 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
 
   // Api call for the CFA and Customer
   useEffect(() => {
-    getPincodeReq({ workspaceId: selectedPrincipal });
     cfaRequest({ workspaceId: selectedPrincipal });
     customerRequest({ workspaceId: selectedPrincipal });
     getSegementReq({ workspaceId: selectedPrincipal });
@@ -166,7 +155,6 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
       );
     }
   }, [segementRes]);
-  
 
   // seeting the option list for CFA
   useEffect(() => {
@@ -342,10 +330,7 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
           value={priceListData?.segmentValue}
           onSelectValue={(val) => {
             onChange('segmentValue', val);
-            onChange(
-              'segmentIds',
-              val?.map((item: Option) => item?.name) || []
-            );
+            onChange('segmentIds', val?.map((item: Option) => item?.id) || []);
           }}
           options={segmentOptions}
         />

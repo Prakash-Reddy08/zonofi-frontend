@@ -998,6 +998,24 @@ export const ChatDrawerForCreateCampaign: React.FC<
                     </div>
                   </>
                 )}
+
+                {!campaignEdit &&
+                  activeScreen === ActiveCampaignView.PREVIEW_VIEW && (
+                    <>
+                      <GetString
+                        text={'Total Products'}
+                        fontColor="#afafaf"
+                        fontSize="12px"
+                        style={{ ...globalStyles.mT12 }}
+                      />
+
+                      <GetString
+                        text={selectedProductIds?.length?.toString() ?? ''}
+                        fontSize="12px"
+                        fontStyle="regular"
+                      />
+                    </>
+                  )}
               </div>
               <div className="content-right-container">
                 <CampaignMobilePreview
@@ -1033,31 +1051,32 @@ export const ChatDrawerForCreateCampaign: React.FC<
           justifyContent: 'space-between',
         }}
       >
-        {!campaignEdit ? (
-          <div
-            style={{
-              ...globalStyles.displayFlex,
-              ...globalStyles.flexRowAlCenter,
-            }}
-          >
-            <div
-              className="footer-left-content"
-              style={theme.fontConfig.semiBold}
-            >
-              {activeScreen === ActiveCampaignView.CREATE_CAMPAIGN_VIEW &&
-              selectedCampaignId
-                ? `${selectedProductIds?.length} Products Selected`
-                : activeScreen === ActiveCampaignView.PRODUCT_SELECT_VIEW
-                ? `${selectedProductIds?.length} Products Selected`
-                : 'Select Products'}
-            </div>
-          </div>
-        ) : (
-          <div />
-        )}
-
         {fileData?.uri?.startsWith('https') || selectedCampaignId ? (
           <>
+            {!campaignEdit ? (
+              <div
+                style={{
+                  ...globalStyles.displayFlex,
+                  ...globalStyles.flexRowAlCenter,
+                }}
+              >
+                <div
+                  className="footer-left-content"
+                  style={theme.fontConfig.semiBold}
+                >
+                  {activeScreen === ActiveCampaignView.CREATE_CAMPAIGN_VIEW &&
+                  selectedCampaignId
+                    ? `${selectedProductIds?.length} Products Selected`
+                    : activeScreen === ActiveCampaignView.PRODUCT_SELECT_VIEW
+                    ? `${selectedProductIds?.length} Products Selected`
+                    : activeScreen === ActiveCampaignView.CREATE_CAMPAIGN_VIEW
+                    ? 'Select Products'
+                    : ''}
+                </div>
+              </div>
+            ) : (
+              <div />
+            )}
             <div style={{ display: 'flex', alignItems: 'center' }}>
               {activeScreen !== ActiveCampaignView.PRODUCT_SELECT_VIEW &&
                 (campaignEdit ? (
@@ -1169,44 +1188,96 @@ export const ChatDrawerForCreateCampaign: React.FC<
             </div>
           </>
         ) : (
-          <div
-            className="save-campaign-button"
-            style={{
-              ...theme.fontConfig.semiBold,
-              backgroundColor: isContinueEnable ? '#32A7E8' : '#999',
-              cursor: isContinueEnable ? 'pointer' : 'default',
-              width: 'auto',
-              ...(activeScreen === ActiveCampaignView.PREVIEW_VIEW
-                ? { paddingLeft: 8, paddingRight: 8 }
-                : {}),
-            }}
-            onClick={() => {
-              if (!currentChannel?.isLockedCustomer) {
-                if (isContinueEnable) {
-                  if (
-                    activeScreen === ActiveCampaignView.CREATE_CAMPAIGN_VIEW
-                  ) {
-                    setActiveScreen(ActiveCampaignView.PRODUCT_SELECT_VIEW);
-                  } else if (
-                    activeScreen === ActiveCampaignView.PRODUCT_SELECT_VIEW
-                  ) {
-                    setCampaignEdit(false);
-                    setActiveScreen(ActiveCampaignView.PREVIEW_VIEW);
+          <>
+            <div
+              style={{
+                ...globalStyles.displayFlex,
+                ...globalStyles.flexRowAlCenter,
+              }}
+            >
+              <div
+                className="footer-left-content"
+                style={theme.fontConfig.semiBold}
+              >
+                {activeScreen === ActiveCampaignView.CREATE_CAMPAIGN_VIEW
+                  ? `Select Products`
+                  : activeScreen === ActiveCampaignView.PRODUCT_SELECT_VIEW
+                  ? `${selectedProductIds?.length} Products Selected`
+                  : ''}
+              </div>
+            </div>
+            <div style={globalStyles.displayFlex}>
+              <div
+                className="save-campaign-button"
+                style={{
+                  ...theme.fontConfig.semiBold,
+                  backgroundColor: isContinueEnable ? '#32A7E8' : '#999',
+                  cursor: isContinueEnable ? 'pointer' : 'default',
+                  width: 'auto',
+                  ...(activeScreen === ActiveCampaignView.PREVIEW_VIEW
+                    ? { paddingLeft: 8, paddingRight: 8 }
+                    : {}),
+                }}
+                onClick={() => {
+                  if (!currentChannel?.isLockedCustomer) {
+                    if (isContinueEnable) {
+                      if (
+                        activeScreen === ActiveCampaignView.CREATE_CAMPAIGN_VIEW
+                      ) {
+                        setActiveScreen(ActiveCampaignView.PRODUCT_SELECT_VIEW);
+                      } else if (
+                        activeScreen === ActiveCampaignView.PRODUCT_SELECT_VIEW
+                      ) {
+                        setCampaignEdit(false);
+                        setActiveScreen(ActiveCampaignView.PREVIEW_VIEW);
+                      } else if (
+                        activeScreen == ActiveCampaignView.PREVIEW_VIEW
+                      ) {
+                        if (_.isEmpty(timings.startDate)) {
+                          fetchCreateCampaign(true, 'create', '');
+                        } else {
+                          fetchCreateCampaign(false, 'create', '');
+                        }
+                      }
+                    }
                   } else {
-                    fetchCreateCampaign(true, 'create', '');
+                    setCustomerLockedMsg();
                   }
-                }
-              } else {
-                setCustomerLockedMsg();
-              }
-            }}
-          >
-            {activeScreen === ActiveCampaignView.PRODUCT_SELECT_VIEW
-              ? 'Preview'
-              : activeScreen === ActiveCampaignView.PREVIEW_VIEW
-              ? 'Create & Send Campaign'
-              : ' Continue'}
-          </div>
+                }}
+              >
+                {activeScreen === ActiveCampaignView.PRODUCT_SELECT_VIEW
+                  ? 'Preview'
+                  : activeScreen === ActiveCampaignView.PREVIEW_VIEW
+                  ? _.isEmpty(timings.startDate)
+                    ? 'Publish Now'
+                    : 'Schedule Now'
+                  : ' Continue'}
+              </div>
+              {_.isEmpty(timings.startDate) &&
+                activeScreen == ActiveCampaignView.PREVIEW_VIEW && (
+                  <div
+                    className="save-campaign-button"
+                    style={{
+                      ...theme.fontConfig.semiBold,
+                      backgroundColor: isContinueEnable ? '#32A7E8' : '#999',
+                      cursor: isContinueEnable ? 'pointer' : 'default',
+                      width: 'auto',
+                    }}
+                    onClick={() => {
+                      if (!currentChannel?.isLockedCustomer) {
+                        if (isContinueEnable) {
+                          fetchCreateCampaign(false, 'create', '');
+                        }
+                      } else {
+                        setCustomerLockedMsg();
+                      }
+                    }}
+                  >
+                    Publish Later
+                  </div>
+                )}
+            </div>
+          </>
         )}
       </div>
     </main>

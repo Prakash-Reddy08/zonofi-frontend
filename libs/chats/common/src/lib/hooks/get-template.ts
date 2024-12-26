@@ -65,15 +65,17 @@ interface ButtonPayload {
   customerId: string;
   entityId?: string;
   suggestions?: string[];
+  campaignId?: string;
 }
 
 const onButtonPress = (
   type: string,
   props: MessageEnvelope | ButtonPayload
 ) => {
+  console.log(type, props,  'MY MESSAGE DATA')
   if ((Object.values(ChatActionType) as string[]).includes(type)) {
     const payload = props as ButtonPayload;
-    const { customerId, entityId, suggestions } = payload;
+    const { customerId, entityId, suggestions, campaignId} = payload;
     dispatch(
       updateChatActionDrawer({
         open: true,
@@ -81,9 +83,12 @@ const onButtonPress = (
         customerId,
         entityId,
         suggestions,
+        campaignId,
       })
-    );
-  } else {
+    ); 
+    
+  } 
+  // else {
     const payload = props as MessageEnvelope;
     dispatch(
       updateSelectedMessage({
@@ -92,7 +97,7 @@ const onButtonPress = (
         isLoading: true,
       })
     );
-  }
+  // }
 };
 
 const TemplateButtonsMap = (
@@ -833,6 +838,7 @@ export const useGetTemplateFromData = (
     create_order: {
       customerId: msgCustomerId,
       entityId: msgData?.id,
+      campaignId: message?.campaignId,
     },
     download_invoice: envelope,
     confirm_payment: envelope,

@@ -95,7 +95,6 @@ export const CampaignStatusScreen: React.FC<
       screen: ZONOAPPROUTES.CAMPAIGN_DETAILS_SCREEN,
       params: {
         id: campaignId,
-        isUserPermitted: false,
       },
     });
   };
