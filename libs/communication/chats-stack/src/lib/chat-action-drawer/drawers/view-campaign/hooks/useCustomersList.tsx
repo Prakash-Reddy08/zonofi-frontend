@@ -357,8 +357,8 @@ export const useCustomersList = (props: CustomersListProps) => {
           </div>
         ),
       impressions: item?.metric?.MESSAGE_SEEN ? renderTickIcon() : '-',
-      engaged: item?.metric?.ENGAGED ? renderTickIcon() : '-',
-      ordered: item?.metric?.ORDERED ? renderTickIcon() : '-',
+      engaged: item?.metric?.engaged ? renderTickIcon() : '-',
+      ordered: item?.metric?.ordered ? renderTickIcon() : '-',
       roi: '-',
       actions: (
         <div

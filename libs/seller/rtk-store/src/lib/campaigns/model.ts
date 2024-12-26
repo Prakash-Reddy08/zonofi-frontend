@@ -78,6 +78,8 @@ export enum CampaignMessageEnum {
   RESTRICTED_BY_META = 'RESTRICTED_BY_META',
   ENGAGED = 'ENGAGED',
   ORDERED = 'ORDERED',
+  engaged = 'engaged',
+  ordered = 'ordered'
 }
 
 export interface CreateCampaignRequest {
