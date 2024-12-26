@@ -89,6 +89,11 @@ const getBannerInfo = (
             type: 'impression',
             timetoken: timetoken,
           };
+        } else if (action === 'EX_MESSAGE_ENGAGED') {
+          return {
+            type: 'engaged',
+            timetoken: timetoken,
+          };
         }
         return null;
       default:
