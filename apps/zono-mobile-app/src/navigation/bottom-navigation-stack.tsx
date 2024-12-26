@@ -7,7 +7,7 @@ import {
   OffersScreen,
   ThreadsScreen,
   PrincipalSelectionScreen,
-  CustomersScreen,
+  PromotionsListScreen,
 } from '../screens';
 import {
   Strings,
@@ -23,7 +23,6 @@ import {
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import React from 'react';
-import { PromotionsListScreen } from '../screens/campaign-stack';
 
 const Tab = createBottomTabNavigator<BottomNavigationStackParamList>();
 
@@ -111,9 +110,9 @@ const sellerStackList: TabBarItemProps[] = [
     tabBarLabel: Strings.DAYBOOK,
   },
   {
-    name: ZONOAPPROUTES.OFFERS_SCREEN,
-    component: OffersScreen,
-    tabBarLabel: Strings.OFFERS,
+    name: ZONOAPPROUTES.PROMOTION_LIST_SCREEN,
+    component: PromotionsListScreen,
+    tabBarLabel: Strings.PROMOTIONS,
   },
 ];
 
