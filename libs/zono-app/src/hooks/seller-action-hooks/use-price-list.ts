@@ -1,33 +1,35 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
+  store,
+  dispatch,
+  showToast,
+  getUserData,
+  getExpiryDate,
+  useAppSelector,
+  clearProductId,
+  getWorkspaceId,
+  updateProductId,
+  updateExpiryDate,
+  updateShowLoader,
+  getCurrentChannel,
+  updateNewPriceData,
+  removeNewPriceData,
   PriceListMobileState,
   PriceProductListItem,
-  ProductInPriceListSearchResponse,
-  clearPriceListSearchData,
-  clearProductId,
-  dispatch,
-  getCurrentChannel,
-  getExpiryDate,
   getNewPricesListData,
   getPriceListSearchData,
-  getUserData,
-  getWorkspaceId,
-  removeNewPriceData,
-  showToast,
-  store,
-  updateExpiryDate,
-  updateNewPriceData,
-  updateProductId,
-  updateShowLoader,
-  useAppSelector,
+  clearPriceListSearchData,
+  usePriceListSearchMutation,
+  ProductInPriceListSearchResponse,
 } from '@zonofi/seller-rtk-store';
-import { useNavigation } from '@react-navigation/native';
-import uuid from 'react-native-uuid';
 import moment from 'moment';
-import { usePublishMessage } from '@zonofi/chats-common';
+import { isEmpty } from 'lodash';
+import uuid from 'react-native-uuid';
 import { ErrorVariants } from '../../types';
-import { Strings, ZONOAPPROUTES } from '../../constants';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import { usePublishMessage } from '@zonofi/chats-common';
+import { Strings, ZONOAPPROUTES } from '../../constants';
+import { useNavigation } from '@react-navigation/native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 
 interface usePriceListProps {
@@ -67,9 +69,25 @@ export const usePriceList = (props: usePriceListProps) => {
 
   const { publishBotMessage } = usePublishMessage();
 
+  const [searchPriceListAPI, searchPriceListAPIResponse] =
+    usePriceListSearchMutation();
+
   useEffect(() => {
-    const priceListSearchDataCall = () => {
-      if (priceListSearchData?.products?.length > 0) {
+    searchPriceListAPI({
+      customerId: channel?.customerId || '',
+      sellerWorkspaceId: channel?.sellerWorkspaceId || workspaceId,
+    });
+  }, [channel?.customerId]);
+
+  useEffect(() => {
+    if (
+      searchPriceListAPIResponse.isSuccess &&
+      searchPriceListAPIResponse.data
+    ) {
+      const priceListSearchData = searchPriceListAPIResponse.data;
+      if (isEmpty(priceListSearchData)) {
+        onSearchClick();
+      } else {
         const newProducts = priceListSearchData.products.map(
           (product: ProductInPriceListSearchResponse) => {
             const {
@@ -98,14 +116,9 @@ export const usePriceList = (props: usePriceListProps) => {
           }
         );
         setPriceListData(newProducts);
-      } else {
-        onSearchClick();
       }
-      dispatch(updateShowLoader(false));
-    };
-
-    priceListSearchDataCall();
-  }, [priceListSearchData]);
+    }
+  }, [searchPriceListAPIResponse]);
 
   useEffect(() => {
     return () => {
@@ -294,5 +307,6 @@ export const usePriceList = (props: usePriceListProps) => {
     priceListModalRef,
     onNextPress,
     showLockedCustomerMsg,
+    isLoading: searchPriceListAPIResponse?.isLoading,
   };
 };

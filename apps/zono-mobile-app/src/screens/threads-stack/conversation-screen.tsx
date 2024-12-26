@@ -144,17 +144,10 @@ export const ConversationScreen: React.FC<
           });
           break;
         case ChatActionType.SEND_PRICE_LIST:
-          searchPriceListAPI({
-            customerId: channel?.customerId || '',
-            sellerWorkspaceId: channel?.sellerWorkspaceId || workspaceId,
-          })
-            .unwrap()
-            .finally(() => {
-              //@ts-ignore
-              navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
-                screen: ZONOAPPROUTES.PRICE_LIST_SCREEN,
-              });
-            });
+          //@ts-ignore
+          navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
+            screen: ZONOAPPROUTES.PRICE_LIST_SCREEN,
+          });
           break;
         case ChatActionType.SEND_INVOICES:
           //@ts-ignore
