@@ -243,7 +243,6 @@ export const OrderDetailsEditScreen: React.FC<
     setModalType(AddProductToOrderModalType.ADD_PRODUCT);
     showAddProductModal();
   };
-
   const onOpenRemapProductModal = (orderLine: ComOrderDataLine) => {
     setSelectedLine(orderLine);
     setModalType(AddProductToOrderModalType.REMAP_PRODUCT);
@@ -291,7 +290,6 @@ export const OrderDetailsEditScreen: React.FC<
       });
     }
   }, [customerId, isPOFile, orderId, sellerWorkspaceId]);
-
   const onSaveChanges = (
     updatedLine: ComOrderDataLine,
     isPriceUpdated?: boolean,
@@ -528,7 +526,6 @@ export const OrderDetailsEditScreen: React.FC<
       }
     });
   };
-
   const onSubmitOrder = () => {
     checkout({
       sellerWorkspaceId,
@@ -536,7 +533,6 @@ export const OrderDetailsEditScreen: React.FC<
       poFileIds: [data?.poFileId],
     });
   };
-
   const onAcceptOrder = () => {
     if (isPOFile) {
       approvePo({
@@ -557,7 +553,23 @@ export const OrderDetailsEditScreen: React.FC<
       });
     }
   };
-
+  const handleReorderClick = () => {
+    dispatch(updateReOrderProductList(data.lines));
+    dispatch(updateReorderCustomerId(data.customerId));
+    handleReorderModalPress();
+  };
+  const onGoBack = () => {
+    isCreateOrderFlow
+      ? // @ts-ignore
+        navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
+          screen: ZONOAPPROUTES.THREAD_SCREEN,
+        })
+      : navigation.canGoBack() && navigation.goBack();
+    dispatch(closeChatActionDrawer());
+  };
+  const onMenuOptionClick = () => {
+    setMoreOptionsOpen(!moreOptionsOpen);
+  };
   // side effects
 
   React.useEffect(() => {
@@ -810,25 +822,6 @@ export const OrderDetailsEditScreen: React.FC<
     );
   };
 
-  const handleReorderClick = () => {
-    dispatch(updateReOrderProductList(data.lines));
-    dispatch(updateReorderCustomerId(data.customerId));
-    handleReorderModalPress();
-  };
-
-  const onGoBack = () => {
-    isCreateOrderFlow
-      ? // @ts-ignore
-        navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
-          screen: ZONOAPPROUTES.THREAD_SCREEN,
-        })
-      : navigation.canGoBack() && navigation.goBack();
-    dispatch(closeChatActionDrawer());
-  };
-
-  const onMenuOptionClick = () => {
-    setMoreOptionsOpen(!moreOptionsOpen);
-  };
   return (
     <View
       style={[
