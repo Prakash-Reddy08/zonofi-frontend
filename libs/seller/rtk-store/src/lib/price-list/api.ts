@@ -69,7 +69,7 @@ export const priceListApi = Api.injectEndpoints({
             ? `priceListId=${args.productPriceList.priceListId}`
             : ''
         }${`&includeAllProducts=${
-          false
+          args.productPriceList.isDetails ?? true
         }`}
         `,
         method: 'POST',
