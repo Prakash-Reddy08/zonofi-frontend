@@ -318,7 +318,7 @@ export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
                     },
                   ]}
                 >
-                  {item?.isActive === 1 ? `De-active User` : `Active User`}
+                  {item?.isActive === 1 ? `Lock` : `Unlock`}
                 </Text>
               </TouchableOpacity>
             )}

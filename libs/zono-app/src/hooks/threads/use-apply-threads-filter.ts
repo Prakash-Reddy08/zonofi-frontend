@@ -43,6 +43,7 @@ export const useApplyThreadsFilter = ({ selectedThread }: Params) => {
     React.useState<boolean>(false);
   const [isAnyCustomerFilter, setIsAnyCustomerFilter] =
     React.useState<boolean>(false);
+
   const customerThreads = useAppSelector(getCustomerThreads)
     .filter((thread) =>
       isAnyCustomerFilter

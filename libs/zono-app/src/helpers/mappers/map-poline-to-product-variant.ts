@@ -26,7 +26,21 @@ export const mapPOLineToProductVariant = (
           : [],
         minOrderQty: line.product?.MOQ,
         // need to check
-        promotions: [],
+        promotions: line.promotions?.map((promotion) => ({
+          id: promotion.id,
+          name: promotion.name,
+          promotionType: '',
+          promotionCode: '',
+          enabled: false,
+          startsAt: '',
+          endsAt: '',
+          productVariantId: 0,
+          discount: '',
+          discountType: '',
+          minQtyASC: 0,
+          freeQtyASC: 0,
+          promotion: '',
+        })),
         quantity: line.quantity,
       };
     }) || []

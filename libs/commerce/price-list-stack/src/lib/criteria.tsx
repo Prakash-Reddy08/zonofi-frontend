@@ -85,7 +85,7 @@ export const Criteria = (props: CriteriaProps) => {
                   color: `${colors.raisinBlack.secondary}`,
                 }}
               >
-                {Strings.PIN_CODE}
+                Segment
               </span>
               {isLoading ? (
                 <Skeleton animation="wave" width={'100%'} height={'8rem'} />

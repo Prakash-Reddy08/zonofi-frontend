@@ -762,7 +762,7 @@ export const OrderScreen: React.FC = () => {
                   : 'Search by PO Number',
             }}
             extraJSXElements={
-              useGetLoggedInUserType() === 'distributor' &&
+             
               isUserPermittedToCreateOrder
                 ? [<CreateOrderDropdown />]
                 : null

@@ -33,6 +33,7 @@ import {
   StringInputItemOptions,
   ColumnKey,
   SiftScreenEnum,
+  TreeInputItemOptions,
 } from '@zonofi/seller-rtk-store';
 import SwitchTabs from '../switch-tabs/switch-tabs';
 import { SmartFilter } from '../smart-filter/smart-filter';
@@ -99,6 +100,7 @@ export interface CustomHeaderProps {
   filter?: {
     listInputItemOptions?: ListInputItemOptions[];
     stringInputItemOptions?: StringInputItemOptions[];
+    treeInputItemOptions?:TreeInputItemOptions[]
     sales?: boolean;
   };
   columnsFilter?: {
@@ -400,6 +402,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
             <DummySmartFilter
               listInputItemOptions={filter.listInputItemOptions}
               stringInputItemOptions={filter.stringInputItemOptions}
+              treeInputItemOptions={filter.treeInputItemOptions}
               highlight={highlight}
               setHighlight={setHighlight}
               salesPage={filter.sales}

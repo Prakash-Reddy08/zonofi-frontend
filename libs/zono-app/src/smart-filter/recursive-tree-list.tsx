@@ -54,6 +54,7 @@ export const RecursiveTreeList: React.FC<RecursiveTreeListProps> = ({
           activeOpacity={0.7}
           onPress={() => onTreeItemPress(item?.id)}
           style={[globalStyles.mB14, globalStyles.flexRowAlCenter]}
+          hitSlop={{ left: 5, top: 5, right: 5, bottom: 5 }}
         >
           {item?.TreeData?.length > 0 ? (
             <>

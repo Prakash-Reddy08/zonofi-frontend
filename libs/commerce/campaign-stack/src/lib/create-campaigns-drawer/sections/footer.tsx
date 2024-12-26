@@ -81,6 +81,8 @@ export const CampaignFooter: React.FC<CampaignFooterProps> = ({
         );
       case 'Preview':
         return <div />;
+      default:
+        return <div />;
     }
   };
   return (
@@ -97,26 +99,37 @@ export const CampaignFooter: React.FC<CampaignFooterProps> = ({
                   ? 'Select Customers'
                   : currentStep === 'Customers'
                   ? 'Preview'
+                  : currentStep === 'Preview'
+                  ? _.isEmpty(campaignData.startDate)
+                    ? 'Publish Now'
+                    : 'Schedule Now'
                   : 'Publish Now',
               onClick: () => {
                 if (currentStep === 'Preview') {
-                  onChange('publishNow', true);
-                  onClickPublish(true);
+                  if (_.isEmpty(campaignData.startDate)) {
+                    onChange('publishNow', true);
+                    onClickPublish(true);
+                  } else {
+                    onChange('publishNow', false);
+                    onClickPublish(false);
+                  }
                 } else {
                   onClick();
                 }
               },
+              borderRadius: '4px',
               disabled: !getPrimaryButtonStatus(),
               backgroundColor: !getPrimaryButtonStatus() ? '#7EC8F1' : '',
             }}
             secondary={
-              currentStep === 'Preview'
+              currentStep === 'Preview' && _.isEmpty(campaignData.startDate)
                 ? {
                     text: 'Publish Later',
                     onClick: () => {
                       onChange('publishNow', false);
                       onClickPublish(false);
                     },
+                    borderRadius: '4px',
                     disabled: !getPrimaryButtonStatus(),
                     fontColor: '#32A7E8',
                     backgroundColor: 'white',

@@ -182,20 +182,17 @@ main.create-campaign-container {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  gap: 12px;
   background-color: #ecf0f4;
   section {
     display: flex;
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
-    margin-inline: 16px;
+    padding: 12px 14px;
     &.header-section {
-      margin-top: 12px;
       .header-content {
         display: flex;
         flex-direction: column;
-
         .title {
           font-size: 12px;
           line-height: 20px;
@@ -399,7 +396,7 @@ main.create-campaign-container {
           }
           .text-input {
             flex: 1;
-            margin-top: 20px;
+            margin-top: 14px;
             border-radius: 6px;
           }
         }

@@ -8,6 +8,7 @@ interface hookFilterProps {
   booleanInputItemOptions: any;
   arithmeticInputItemOptions: any;
   listInputItemOptions: any;
+  treeInputItemOptions: any;
 }
 
 export const useDummySmartFilter = ({
@@ -15,6 +16,7 @@ export const useDummySmartFilter = ({
   booleanInputItemOptions,
   arithmeticInputItemOptions,
   listInputItemOptions,
+  treeInputItemOptions,
 }: hookFilterProps) => {
   const [selectedFilterTab, setSelectedFilterTab] = useState('Others');
   console.log(
@@ -22,6 +24,7 @@ export const useDummySmartFilter = ({
     booleanInputItemOptions,
     arithmeticInputItemOptions,
     listInputItemOptions,
+    treeInputItemOptions,
     'return the InputItemOptions'
   );
   const handleTabChange = (event, newValue) => {
@@ -31,6 +34,7 @@ export const useDummySmartFilter = ({
     const allOptions = [
       ...booleanInputItemOptions,
       ...arithmeticInputItemOptions,
+      ...treeInputItemOptions,
       ...listInputItemOptions,
     ];
     const baseTabs = stringInputItemOptions
@@ -54,7 +58,7 @@ export const useDummySmartFilter = ({
             }}
           />,
         ]
-      : []; 
+      : [];
 
     if (allOptions.length > 0) {
       const dynamicTabs = allOptions

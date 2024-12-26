@@ -43,7 +43,7 @@ export const CampaignStatusScreen: React.FC<
       campaignCustomersResponse.isSuccess &&
       campaignCustomersResponse.data?.data
     ) {
-      const { customers } = campaignCustomersResponse.data?.data;
+      const { customers } = campaignCustomersResponse.data?.data ?? [];
       const hasMetricsData = customers.some((customer) => customer?.metric);
 
       if (!hasMetricsData) {
@@ -95,7 +95,6 @@ export const CampaignStatusScreen: React.FC<
       screen: ZONOAPPROUTES.CAMPAIGN_DETAILS_SCREEN,
       params: {
         id: campaignId,
-        isUserPermitted: false,
       },
     });
   };
@@ -149,7 +148,7 @@ export const CampaignStatusScreen: React.FC<
                 isDisabled={true}
                 datalength={campaignStatusData?.length}
                 showStatus
-                containerStyle={{ elevation: 3 }}
+                containerStyle={{ elevation: 3, marginHorizontal: 16 }}
               />
             </View>
           ))}

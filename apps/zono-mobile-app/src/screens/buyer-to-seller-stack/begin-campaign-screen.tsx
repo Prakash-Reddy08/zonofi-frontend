@@ -136,7 +136,7 @@ export const BeginCampaignScreen: React.FC<
         keyboardShouldPersistTaps={'handled'}
         enableOnAndroid={true}
         showsVerticalScrollIndicator={false}
-        extraScrollHeight={keyboardVisible ? 200 : 0}
+        extraScrollHeight={keyboardVisible ? 170 : 0}
         enableAutomaticScroll={true}
       >
         <View style={[globalStyles.alCentJcCenter, globalStyles.mT32]}>

@@ -30,6 +30,7 @@ interface SearchViewProps<T> {
   isDividerVisible?: boolean;
   extraData?: any;
   onEndReached?: () => void;
+  isShowInitialData?: boolean;
 }
 export const SearchView = <T,>({
   recentSearchType,
@@ -42,6 +43,7 @@ export const SearchView = <T,>({
   isDividerVisible,
   extraData,
   onEndReached,
+  isShowInitialData,
 }: PropsWithChildren<SearchViewProps<T>>): JSX.Element => {
   const searchedKey = useAppSelector(getSearchKey);
   const recentSearches = useAppSelector(getRecentSearches);
@@ -65,81 +67,87 @@ export const SearchView = <T,>({
       <View
         style={[globalStyles.flex1, globalStyles.mT6, globalStyles.borderRd8]}
       >
-        {searchedKey === '' ? (
-          <View
-            style={[
-              globalStyles.flexRowAlCenterJcSpaceBetn,
-              globalStyles.pL16,
-              globalStyles.pR8,
-            ]}
-          >
-            <Text
-              style={[
-                globalStyles.ttHovesDemiBold10,
-                {
-                  color: colors['lightTheme'].textPrimary,
-                  letterSpacing: 1,
-                },
-              ]}
-            >
-              {Strings.RECENT_SEARCH}
-            </Text>
-
-            {recentSearches[recentSearchType]?.length > 0 && (
-              <TouchableOpacity
-                activeOpacity={0.7}
-                onPress={() => dispatch(clearRecentSearches(recentSearchType))}
-                style={[globalStyles.p10]}
-              >
-                <Text
-                  style={[
-                    globalStyles.ttHovesDemiBold12,
-                    { color: colors['lightTheme'].brandiesBlue },
-                  ]}
-                >
-                  {Strings.CLEAR_ALL}
-                </Text>
-              </TouchableOpacity>
-            )}
-          </View>
-        ) : (
-          recordsFound !== 0 && (
+        {!isShowInitialData &&
+          (searchedKey === '' ? (
             <View
               style={[
                 globalStyles.flexRowAlCenterJcSpaceBetn,
                 globalStyles.pL16,
-                globalStyles.pR18,
-                globalStyles.mB6,
+                globalStyles.pR8,
               ]}
             >
               <Text
                 style={[
                   globalStyles.ttHovesDemiBold10,
-                  { color: colors['lightTheme'].textPrimary, letterSpacing: 1 },
+                  {
+                    color: colors['lightTheme'].textPrimary,
+                    letterSpacing: 1,
+                  },
                 ]}
               >
-                {Strings.X_RECORDS_FOUND.replace(
-                  'X',
-                  recordsFound?.toString()
-                ).replace('Y', recentSearchType.toUpperCase())}
+                {Strings.RECENT_SEARCH}
               </Text>
-              <TouchableOpacity
-                activeOpacity={0.7}
-                onPress={() => dispatch(updateSearchKey(''))}
+
+              {recentSearches[recentSearchType]?.length > 0 && (
+                <TouchableOpacity
+                  activeOpacity={0.7}
+                  onPress={() =>
+                    dispatch(clearRecentSearches(recentSearchType))
+                  }
+                  style={[globalStyles.p10]}
+                >
+                  <Text
+                    style={[
+                      globalStyles.ttHovesDemiBold12,
+                      { color: colors['lightTheme'].brandiesBlue },
+                    ]}
+                  >
+                    {Strings.CLEAR_ALL}
+                  </Text>
+                </TouchableOpacity>
+              )}
+            </View>
+          ) : (
+            recordsFound !== 0 && (
+              <View
+                style={[
+                  globalStyles.flexRowAlCenterJcSpaceBetn,
+                  globalStyles.pL16,
+                  globalStyles.pR18,
+                  globalStyles.mB6,
+                ]}
               >
                 <Text
                   style={[
-                    { color: colors['lightTheme'].brandiesBlue },
-                    globalStyles.ttHovesDemiBold12,
+                    globalStyles.ttHovesDemiBold10,
+                    {
+                      color: colors['lightTheme'].textPrimary,
+                      letterSpacing: 1,
+                    },
                   ]}
                 >
-                  {Strings.CLEAR_ALL}
+                  {Strings.X_RECORDS_FOUND.replace(
+                    'X',
+                    recordsFound?.toString()
+                  ).replace('Y', recentSearchType.toUpperCase())}
                 </Text>
-              </TouchableOpacity>
-            </View>
-          )
-        )}
-        {searchedKey === '' ? (
+                <TouchableOpacity
+                  activeOpacity={0.7}
+                  onPress={() => dispatch(updateSearchKey(''))}
+                >
+                  <Text
+                    style={[
+                      { color: colors['lightTheme'].brandiesBlue },
+                      globalStyles.ttHovesDemiBold12,
+                    ]}
+                  >
+                    {Strings.CLEAR_ALL}
+                  </Text>
+                </TouchableOpacity>
+              </View>
+            )
+          ))}
+        {!isShowInitialData && searchedKey === '' ? (
           <FlashList
             keyboardShouldPersistTaps={'handled'}
             data={recentSearches[recentSearchType] as string[]}

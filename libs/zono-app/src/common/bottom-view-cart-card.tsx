@@ -5,6 +5,7 @@ import { TouchableOpacity, View, ViewStyle } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { StyleProp } from 'react-native';
 import { Text } from './text';
+import { SVGS } from '../assets';
 
 interface CartProps {
   totalSkuCounts?: number;
@@ -83,14 +84,17 @@ export const ViewCart: React.FC<CartProps> = ({
         <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
           {screen === 'products' ? (
             <View style={[globalStyles.flexColumn]}>
-              <Text
-                style={[
-                  { color: colors['lightTheme'].white, fontSize: 14 },
-                  fonts.ttHovesMedium,
-                ]}
-              >
-                {`${totalSkuCounts} SKUs · ₹${totalOrderValue}`}
-              </Text>
+              <View style={[globalStyles.flexRowAlCenter, globalStyles.gap2]}>
+                <Text
+                  style={[
+                    { color: colors['lightTheme'].white, fontSize: 14 },
+                    fonts.ttHovesMedium,
+                  ]}
+                >
+                  {`${totalSkuCounts} SKUs · ₹${totalOrderValue}`}
+                </Text>
+              <SVGS.InfoWhite />
+              </View>
               <Text
                 style={[
                   { color: colors['lightTheme'].white, fontSize: 10 },

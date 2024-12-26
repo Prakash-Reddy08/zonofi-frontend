@@ -18,6 +18,8 @@ import { SchemesScreenSearchView } from './schemes-screen-search-view';
 interface ProductsScreenSearchFilterModalProps {
   navigation: any;
   route?: any;
+  screen?: string;
+  isShowInitialData?: boolean;
 }
 
 export const ProductsScreenSearchFilterModal = forwardRef(
@@ -25,7 +27,7 @@ export const ProductsScreenSearchFilterModal = forwardRef(
     const snapPoints = React.useMemo(() => ['100%'], []);
     const insets = useSafeAreaInsets();
     const statusBarHeight = insets.top;
-    const { navigation, route } = props;
+    const { navigation, route, screen, isShowInitialData = true,} = props;
     const currentTabConfig = useAppSelector(getTabsCurrentIndex);
 
     const currentTabIndex = currentTabConfig[ZONOAPPROUTES.PRODUCTS_SCREEN];
@@ -75,6 +77,8 @@ export const ProductsScreenSearchFilterModal = forwardRef(
             navigation={navigation}
             route={route}
             closeSearch={onClose}
+            screen={screen}
+            isShowInitialData={isShowInitialData}
           />
         )}
       </BottomSheetModalWrapper>

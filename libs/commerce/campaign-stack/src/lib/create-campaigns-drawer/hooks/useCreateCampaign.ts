@@ -13,6 +13,7 @@ import {
   actionToastContent,
   updateActionToastData,
   MultiToastType,
+  CampaignTemplate,
 } from '@zonofi/seller-rtk-store';
 import React, { useEffect, useState } from 'react';
 import { CampaignDataProps } from '../CreateCampaignsDrawer';
@@ -20,7 +21,6 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import _ from 'lodash';
 import { Strings, getDocumentAsync, getFileSize } from '@zonofi/shared';
 import { checkIsValidFile } from '@zonofi/common';
-import { Template } from '../views/templates';
 import moment from 'moment';
 
 const steps = ['Details', 'Products', 'Customers', 'Preview'];
@@ -98,7 +98,7 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
   const [fetchCampaignProduct, campaignProductsResponse] =
     useGetCampaignProductsMutation();
   const navigate = useNavigate();
-  const [selectedTemplate, setSelectedTemplate] = useState<Template>();
+  const [selectedTemplate, setSelectedTemplate] = useState<CampaignTemplate>();
 
   const getCustomerList = () => {
     fetchCampaignCustomer({
@@ -234,7 +234,7 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
         campaignDescription: selectedTemplate?.campaignDescription ?? '',
         productView: selectedTemplate?.productView ?? '',
         template: selectedTemplate?.template,
-        messages:  selectedTemplate?.messages,
+        messages: selectedTemplate?.messages,
         productList: selectedTemplate?.productList,
         templateDescription: selectedTemplate?.templateDescription,
       });
@@ -281,6 +281,7 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
       });
     } catch (error) {
       console.error('Error fetching file:', error);
+      return null;
     }
   };
 
@@ -293,21 +294,31 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
     ) {
       const messages = campaignData?.messages?.map((x) => x?.value) ?? [];
 
-      formData.append('name', messages?.[0]);
+      formData.append('name', campaignData?.campaignName);
       formData.append('description', messages?.[1]);
       formData.append('type', campaignData?.campaignType);
-      formData.append(
-        'startDate',
-        `${campaignData?.startDate?.format(
-          'YYYY-MM-DD'
-        )} ${campaignData?.startTime?.format('HH:mm:ss')}` || ''
-      );
-      formData.append(
-        'endDate',
-        `${campaignData?.endDate?.format(
-          'YYYY-MM-DD'
-        )} ${campaignData?.endTime?.format('HH:mm:ss')}` || ''
-      );
+      if (!_.isEmpty(campaignData?.startDate)) {
+        formData.append(
+          'startDate',
+          `${campaignData?.startDate?.format('YYYY-MM-DD')} ${
+            !_.isEmpty(campaignData?.startTime)
+              ? campaignData?.startTime?.format('HH:mm:ss')
+              : '00:00:00'
+          }` || ''
+        );
+      }
+
+      if (!_.isEmpty(campaignData?.endDate)) {
+        formData.append(
+          'endDate',
+          `${campaignData?.endDate?.format('YYYY-MM-DD')} ${
+            !_.isEmpty(campaignData?.endTime)
+              ? campaignData?.endTime?.format('HH:mm:ss')
+              : '00:00:00'
+          } ` || ''
+        );
+      }
+
       //@ts-ignore
       formData.append('template', JSON.stringify(campaignData?.template));
       formData.append('imagePreview', campaignData?.productView);

@@ -4,7 +4,7 @@ import { SVGS } from '../assets';
 import { Tag } from '../common';
 import { getPromotionDetails } from '../helpers';
 import { globalStyles } from '../styles';
-import { SchemeTypes } from '../types';
+import { ProductCardType, SchemeTypes } from '../types';
 
 interface PromotionTagProps {
   promotionType: string;
@@ -12,6 +12,8 @@ interface PromotionTagProps {
   freeQty: number;
   discount: number;
   containerStyle?: StyleProp<ViewStyle>;
+  promotionName?: string;
+  productType?: ProductCardType;
 }
 
 export const PromotionTag: React.FC<PromotionTagProps> = ({
@@ -20,16 +22,23 @@ export const PromotionTag: React.FC<PromotionTagProps> = ({
   freeQty,
   discount,
   containerStyle = [],
+  promotionName = '',
+  productType = ProductCardType.CATALOGUE,
 }) => {
   const offer = promotionType === SchemeTypes.BUYXGETY ? freeQty : discount;
   const { backgroundColor, text, textColor } = getPromotionDetails(
     promotionType,
     baseQty,
-    offer
+    offer,
+    999999,
+    promotionName
   );
+
   const icon = (
     <View style={styles.icon}>
-      {promotionType === SchemeTypes.BUYXGETY ? (
+      {productType !== ProductCardType.CATALOGUE ? (
+        <SVGS.PromotionPurple />
+      ) : promotionType === SchemeTypes.BUYXGETY ? (
         <SVGS.FreeOffer />
       ) : (
         <SVGS.DiscountOffer />

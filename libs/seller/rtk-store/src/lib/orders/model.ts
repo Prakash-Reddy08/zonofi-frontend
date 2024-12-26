@@ -260,6 +260,7 @@ export interface ProductVariant {
   PTR: number;
   cfas: Cfa[];
   assets: Asset[];
+  productVariantId?: number;
 }
 
 export interface ProductDetails {
@@ -1144,6 +1145,7 @@ export interface POLineData {
   orderId: number;
   product?: PoProduct;
   promotionId: number;
+  promotions?: { id: string; name: string }[];
   headDivisionId?: string;
   headDivisionName?: string;
   refOrderNumber: string;
