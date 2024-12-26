@@ -85,8 +85,11 @@ export const usePriceList = (props: usePriceListProps) => {
       searchPriceListAPIResponse.data
     ) {
       const priceListSearchData = searchPriceListAPIResponse.data;
-      if (isEmpty(priceListSearchData)) {
-        onSearchClick();
+      if (isEmpty(priceListSearchData?.products)) {
+        //@ts-ignore
+        navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
+          screen: ZONOAPPROUTES.PRICE_LIST_SEARCH_SCREEN,
+        });
       } else {
         const newProducts = priceListSearchData.products.map(
           (product: ProductInPriceListSearchResponse) => {
