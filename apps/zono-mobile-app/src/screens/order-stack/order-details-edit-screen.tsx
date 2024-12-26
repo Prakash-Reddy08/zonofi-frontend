@@ -94,10 +94,6 @@ export const OrderDetailsEditScreen: React.FC<
   const showInvoiceDownloadModal = React.useCallback(() => {
     orderDetailsEditModalGroupRef?.current?.showDownloadModal();
   }, []);
-
-  const showSearchModal = () => {
-    orderDetailsEditModalGroupRef?.current?.showSearchModal();
-  };
   const showAddProductModal = React.useCallback(() => {
     orderDetailsEditModalGroupRef?.current?.showAddProductModal();
   }, []);
@@ -853,7 +849,6 @@ export const OrderDetailsEditScreen: React.FC<
           handleReorderClick
         }
         onMenuOptionClick={onMenuOptionClick}
-        //  onSearchClick={showSearchModal}
       />
       <FlashList
         data={isLoading ? [] : editLines}
