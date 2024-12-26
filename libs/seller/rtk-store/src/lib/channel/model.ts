@@ -47,19 +47,19 @@ export interface Channel {
   linkedWorkspaceId: string;
   accessType: string;
   profilePic?: string;
-  updatedBy: null;
+  updatedBy?: null;
   workspaceId: string;
   description: string;
-  ownerId: null;
+  ownerId?: null;
   appId: string;
   type: string;
   customerId?: string;
   folderId: string;
   emojiId: string;
   channelMembers?: ChannelMembers;
-  lastMessageTimeToken: number;
-  unReadMessagesCount: number;
-  role: ChannelMemberRole;
+  lastMessageTimeToken?: number;
+  unReadMessagesCount?: number;
+  role?: ChannelMemberRole;
   channelSubType?: string;
 }
 

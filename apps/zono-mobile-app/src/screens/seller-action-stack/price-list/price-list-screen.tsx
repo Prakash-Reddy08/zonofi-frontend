@@ -13,6 +13,8 @@ import {
   PriceListConfigModal,
   MODAL_TYPES,
   NextActionButton,
+  ListShimmerLoader,
+  ACTUAL_HEIGHT,
 } from '@zonofi/zono-app';
 import {
   PriceListMobileState,
@@ -50,6 +52,7 @@ export const PriceListScreen: React.FC<
     priceListModalRef,
     onNextPress,
     showLockedCustomerMsg,
+    isLoading,
   } = usePriceList({ priceListStates, setPriceListStates });
 
   const updatePriceListState = useCallback(
@@ -139,49 +142,57 @@ export const PriceListScreen: React.FC<
           {Strings.PLEASE_CHECK_BOX}
         </Text>
       </TouchableOpacity>
-
-      <KeyboardAwareScrollView
-        ref={scrollViewRef}
-        keyboardShouldPersistTaps={'handled'}
-        enableOnAndroid={true}
-        showsVerticalScrollIndicator={false}
-      >
-        <FlatList
-          data={priceListData}
-          keyExtractor={(item, index) => index.toString()}
-          renderItem={({ item, index }) => (
-            <CustomerProductList
-              item={item}
-              index={index}
-              isDisabled
-              requireCheckBox={false}
-              priceEditable
-              requireClose
-              onChangeText={handleNewPriceChange}
-              onClosePress={() => onClosePress(item)}
-            />
-          )}
-          showsVerticalScrollIndicator={false}
-          contentContainerStyle={[globalStyles.mT10, globalStyles.pB50]}
+      {isLoading ? (
+        <ListShimmerLoader
+          height={ACTUAL_HEIGHT * 0.15}
+          width={ACTUAL_WIDTH * 0.92}
+          listItemCount={8}
         />
-      </KeyboardAwareScrollView>
-
-      <NextActionButton
-        leftText={`${
-          newPricesListData.length > 9
-            ? newPricesListData.length
-            : `0${newPricesListData.length}`
-        } of ${
-          priceListData.length > 9
-            ? priceListData.length
-            : `0${priceListData.length}`
-        } ${Strings.MODIFIED}`}
-        rightActionText={Strings.NEXT}
-        onNextActionPress={
-          channel?.isLockedCustomer ? showLockedCustomerMsg : onNextPress
-        }
-        showLoader={false}
-      />
+      ) : (
+        <>
+          <KeyboardAwareScrollView
+            ref={scrollViewRef}
+            keyboardShouldPersistTaps={'handled'}
+            enableOnAndroid={true}
+            showsVerticalScrollIndicator={false}
+          >
+            <FlatList
+              data={priceListData}
+              keyExtractor={(item, index) => index.toString()}
+              renderItem={({ item, index }) => (
+                <CustomerProductList
+                  item={item}
+                  index={index}
+                  isDisabled
+                  requireCheckBox={false}
+                  priceEditable
+                  requireClose
+                  onChangeText={handleNewPriceChange}
+                  onClosePress={() => onClosePress(item)}
+                />
+              )}
+              showsVerticalScrollIndicator={false}
+              contentContainerStyle={[globalStyles.mT10, globalStyles.pB50]}
+            />
+          </KeyboardAwareScrollView>
+          <NextActionButton
+            leftText={`${
+              newPricesListData.length > 9
+                ? newPricesListData.length
+                : `0${newPricesListData.length}`
+            } of ${
+              priceListData.length > 9
+                ? priceListData.length
+                : `0${priceListData.length}`
+            } ${Strings.MODIFIED}`}
+            rightActionText={Strings.NEXT}
+            onNextActionPress={
+              channel?.isLockedCustomer ? showLockedCustomerMsg : onNextPress
+            }
+            showLoader={false}
+          />
+        </>
+      )}
 
       <PriceListConfigModal
         ref={priceListModalRef}

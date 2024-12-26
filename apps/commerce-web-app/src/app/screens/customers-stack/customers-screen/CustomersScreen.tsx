@@ -59,6 +59,7 @@ import {
   getActionToastData,
   updateActionToastDataVisibility,
   useLazyGetCustomerFilterQuery,
+  TreeInputItemOptions,
 } from '@zonofi/seller-rtk-store';
 import {
   AddActionModal,
@@ -367,6 +368,8 @@ const Customers: React.FC = () => {
       appliedFilters?.listInputItem[ListInputItemOptions.customers]?.filter(
         (x) => x.selected
       );
+
+    
     const selectedRoutes: InputItem[] =
       appliedFilters?.listInputItem &&
       appliedFilters?.listInputItem[ListInputItemOptions.groups]?.filter(
@@ -400,6 +403,7 @@ const Customers: React.FC = () => {
         divisionIds: selectedDivisions.map((x) => x.id),
       };
     }
+    
 
     if (mobileNumber?.length > 0) {
       payloadObj = { ...payloadObj, searchKey: mobileNumber };
@@ -473,7 +477,6 @@ const Customers: React.FC = () => {
   };
 
   const handleKeyEnter = () => {
-    setShowSearchCard(false);
     setPageNo(1);
     getCustomerSearchList('keyEnter');
     // buildData()
@@ -1340,13 +1343,17 @@ const Customers: React.FC = () => {
                 StringInputItemOptions.customerCode,
                 StringInputItemOptions.mobileNumber,
               ],
+              treeInputItemOptions: [
+                TreeInputItemOptions.threadRoutes,
+                TreeInputItemOptions.threadSegments,
+              ],
               sales: editIcon,
             }}
             search={{
               handleKeyEnter: handleKeyEnter,
-              renderSearchCard: renderSearchCard,
+              renderSearchCard: () => null,
               searchData: customerSearchListRes?.data?.customers ?? [],
-              showSearchCard: showSearchCard,
+              showSearchCard: false,
               isLoading: customerSearchListRes?.isLoading,
               placeholderText:
                 'Search by Customer Name, Customer Code, Mobile Number',

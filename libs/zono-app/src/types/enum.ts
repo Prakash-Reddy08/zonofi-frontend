@@ -328,4 +328,5 @@ export enum CampaignStatusMap {
   MESSAGE_SEEN = 'Impression',
   engaged = 'Engaged',
   engagedCount = 'Engaged',
+  orderedCount = 'Ordered',
 }

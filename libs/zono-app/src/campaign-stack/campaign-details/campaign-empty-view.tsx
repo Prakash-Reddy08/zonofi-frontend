@@ -5,7 +5,7 @@ import { colors, globalStyles } from '../../styles';
 
 interface CampaignEmptyViewProps {
   title: string;
-  containerStyle?: any[];
+  containerStyle?: ViewStyle;
   emptyViewHeight?: number;
   needBottomRadius?: boolean;
   needTopRadius?: boolean;

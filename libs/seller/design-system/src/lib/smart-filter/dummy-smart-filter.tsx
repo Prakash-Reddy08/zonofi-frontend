@@ -11,7 +11,7 @@ import {
   View,
 } from 'react-native';
 import Popup from 'reactjs-popup';
-import _, { isEmpty } from 'lodash';
+import _, { isEmpty, isUndefined } from 'lodash';
 import {
   getWorkspaceId,
   useAppSelector,
@@ -42,6 +42,9 @@ import {
   updateAppliedFiltersByScreen,
   updateIndividualSiftByKeyAndScreen,
   clearAppliedFiltersByScreen,
+  TreeInputItemOptions,
+  store,
+  TreeInputItem,
 } from '@zonofi/seller-rtk-store';
 import { Picker } from '@react-native-picker/picker';
 import {
@@ -61,10 +64,14 @@ import { useNavigate } from 'react-router-dom';
 import './dummy-smart-filter.scss';
 import { Box, Divider, Tabs } from '@mui/material';
 import { useDummySmartFilter } from './use-dummy-smart-filter';
+import { DummySmartFilterAccordian } from '../smart-filter-accordian/dummy-smart-filter-accordian';
+import { DummySmartFilterCheckListItem } from '../smart-filter-check-list-item/dummy-smart-filter-check-list';
+import { DummyRecursiveTreeList } from './DummyRecursiveTreeList';
 
 interface SmartFilterProps {
   listInputItemOptions?: ListInputItemOptions[];
   stringInputItemOptions?: StringInputItemOptions[];
+  treeInputItemOptions?: TreeInputItemOptions[];
   booleanInputItemOptions?: BooleanInputItemOptions[];
   arithmeticInputItemOptions?: ArithmeticOperatorInputOptions[];
   salesPage?: boolean;
@@ -82,6 +89,7 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
   listInputItemOptions,
   booleanInputItemOptions,
   stringInputItemOptions,
+  treeInputItemOptions,
   arithmeticInputItemOptions,
   salesPage = false,
   icon,
@@ -112,13 +120,14 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
     filtersToRenderFromSift = useAppSelector(getSiftByScreen(SiftScreenType));
   }
 
-  console.log(filtersToRenderFromSift,"return the filterToRender")
+  console.log(filtersToRenderFromSift, 'return the filterToRender');
 
   const { tabs, selectedFilterTab, handleTabChange } = useDummySmartFilter({
     stringInputItemOptions,
     booleanInputItemOptions,
     arithmeticInputItemOptions,
     listInputItemOptions,
+    treeInputItemOptions,
   });
   console.log(selectedFilterTab, 'selectedFilterTab');
   const importSource = [
@@ -799,52 +808,93 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
     if (SiftScreenType && filtersToRenderFromSift) {
       return Object?.keys(filtersToRenderFromSift)?.map((key) => {
         const filterArr = filtersToRenderFromSift?.[key];
-        console.log(filterArr,'return the filterArr')
+        console.log(filterArr, 'return the filterArr');
 
         return {
           title: key,
           type: 'listinput',
           contents: !isEmpty(filterArr) ? (
-            <FlatList
-              data={filterArr}
-              extraData={filterArr}
-              numColumns={optionNumOfColumnKeyList?.includes(key) ? 4 : 2}
-              renderItem={({ item }) => (
-                <SmartFilterCheckListItem
-                  key={listKey}
-                  eitherOr={item?.eitherOr || false}
-                  setSelectedValue={(id, value, isSelected) => {
-                    const newValue = filterArr?.map((item: any) => {
-                      return item?.eitherOr
-                        ? {
-                            ...item,
-                            selected: item.id === id ? !item.selected : false,
-                          }
-                        : {
-                            ...item,
-                            selected:
-                              item.id === id ? isSelected : item.selected,
-                          };
-                    });
-                    if (item.eitherOr) {
-                      setListKey(Math.random());
-                    }
-                    dispatch(
-                      updateIndividualSiftByKeyAndScreen({
-                        value: newValue,
-                        key: key,
-                        screen: SiftScreenType,
-                      })
-                    );
-                  }}
-                  listItem={item}
-                  containerStyle={{
-                    flex: 1,
-                  }}
-                />
-              )}
-            />
-          ) : null,
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+              {filterArr.map((item) => {
+                return (
+                  <div>
+                    <DummySmartFilterCheckListItem
+                      key={listKey}
+                      eitherOr={item?.eitherOr || false}
+                      setSelectedValue={(id, value, isSelected) => {
+                        const newValue = filterArr?.map((item: any) => {
+                          return item?.eitherOr
+                            ? {
+                                ...item,
+                                selected:
+                                  item.id === id ? !item.selected : false,
+                              }
+                            : {
+                                ...item,
+                                selected:
+                                  item.id === id ? isSelected : item.selected,
+                              };
+                        });
+                        if (item.eitherOr) {
+                          setListKey(Math.random());
+                        }
+                        dispatch(
+                          updateIndividualSiftByKeyAndScreen({
+                            value: newValue,
+                            key: key,
+                            screen: SiftScreenType,
+                          })
+                        );
+                      }}
+                      listItem={item}
+                      containerStyle={{
+                        flex: 1,
+                      }}
+                    />
+                  </div>
+                );
+              })}
+            </div>
+          ) : // <FlatList
+          //   data={filterArr}
+          //   extraData={filterArr}
+          //   numColumns={optionNumOfColumnKeyList?.includes(key) ? 4 : 2}
+          //   renderItem={({ item }) => (
+          //     <SmartFilterCheckListItem
+          //       key={listKey}
+          //       eitherOr={item?.eitherOr || false}
+          //       setSelectedValue={(id, value, isSelected) => {
+          //         const newValue = filterArr?.map((item: any) => {
+          //           return item?.eitherOr
+          //             ? {
+          //                 ...item,
+          //                 selected: item.id === id ? !item.selected : false,
+          //               }
+          //             : {
+          //                 ...item,
+          //                 selected:
+          //                   item.id === id ? isSelected : item.selected,
+          //               };
+          //         });
+          //         if (item.eitherOr) {
+          //           setListKey(Math.random());
+          //         }
+          //         dispatch(
+          //           updateIndividualSiftByKeyAndScreen({
+          //             value: newValue,
+          //             key: key,
+          //             screen: SiftScreenType,
+          //           })
+          //         );
+          //       }}
+          //       listItem={item}
+          //       containerStyle={{
+          //         flex: 1,
+          //       }}
+          //     />
+          //   )}
+          // />
+          null,
         };
       });
     }
@@ -1045,10 +1095,41 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
     );
   };
 
+  const getTreeInputItem = () => {
+    // eslint-disable-next-line react-hooks/rules-of-hooks
+
+    return (
+      treeInputItemOptions
+        ?.filter((key) => key === selectedFilterTab)
+        .map((key) => {
+          console.log(key, 'return the key');
+          return {
+            title: key,
+            type: 'treeInput',
+            contents: (
+              <div>
+                <DummyRecursiveTreeList key={key} treeInputKey={key} />
+              </div>
+            ),
+            icon: (
+              <Icon
+                type="material-community"
+                name={'progress-clock'}
+                size={20}
+                style={{ paddingHorizontal: 5 }}
+              />
+            ),
+          };
+        }) || []
+    );
+  };
+
   const accordionList = () => {
     const stringArray = getStringInputItem();
 
     const operationArray = getArithmaticInputItem();
+    const treeArray = getTreeInputItem();
+
     if (selectedFilterTab === 'Others') {
       return [...stringArray].length > 0 ? [...stringArray] : [];
     } else if (
@@ -1064,8 +1145,11 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
       )
     ) {
       return [...operationArray].length > 0 ? [...operationArray] : [];
+    } else if (
+      treeInputItemOptions?.includes(selectedFilterTab as TreeInputItemOptions)
+    ) {
+      return [...treeArray].length > 0 ? [...treeArray] : [];
     }
-
     return [...operationArray].length > 0 ? [...operationArray] : [];
   };
 
@@ -1173,7 +1257,7 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
               </div>
             ) : (
               <div className="filter-list">
-                <SmartFilterAccordion list={accordionList()} />
+                <DummySmartFilterAccordian list={accordionList()} />
               </div>
             )}
           </div>
