@@ -481,13 +481,14 @@ export type WorkspaceColumnKey =
 export type HeadDivisionColumnKey = 'name' | 'code' | 'action';
 
 export type CustomersColumnKey =
+  | 'slNumber'
   | 'customerSelection'
   | 'customerName'
-  | 'status'
+  // | 'status'
   | 'customerCode'
   | 'segments'
   | 'routes'
-  | 'mobileNumber'
+  // | 'mobileNumber'
   | 'numberOfDivisions'
   // | 'dlNumber'
   // | 'groups'

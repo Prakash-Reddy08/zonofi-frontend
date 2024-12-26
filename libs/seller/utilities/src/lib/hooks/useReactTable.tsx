@@ -616,6 +616,7 @@ export const useReactTableCell = (
             hide={value?.hide}
             value={value?.value}
             onPress={value.onPress}
+            alignment={value?.alignment}
           />
         );
 

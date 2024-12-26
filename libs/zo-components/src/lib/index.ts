@@ -9,3 +9,5 @@ export * from './time-picker/zo-time-picker';
 export * from './input';
 export * from './select';
 export * from './switch/zo-switch';
+export * from './avatar/zo-avatar';
+export * from './customer-details/zo-customer-details';
