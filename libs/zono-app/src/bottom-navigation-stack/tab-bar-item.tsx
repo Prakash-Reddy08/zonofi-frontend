@@ -44,7 +44,7 @@ export const TabBarItem: React.FC<TabBarItemProps> = ({
       loggedInUserType === 'distributor',
     [ZONOAPPROUTES.DAYBOOK_SCREEN]: loggedInUserType !== 'distributor',
     [ZONOAPPROUTES.OFFERS_SCREEN]: loggedInUserType === 'distributor',
-    [ZONOAPPROUTES.PROMOTION_LIST_SCREEN]: loggedInUserType !== 'sales',
+    [ZONOAPPROUTES.PROMOTION_LIST_SCREEN]: loggedInUserType !== 'distributor',
   };
   if (!RoutesToRender[routeName]) return null;
   const SVG = RouteIcons[routeName] as any;
