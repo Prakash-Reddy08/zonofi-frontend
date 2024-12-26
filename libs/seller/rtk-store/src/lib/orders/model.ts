@@ -260,6 +260,7 @@ export interface ProductVariant {
   PTR: number;
   cfas: Cfa[];
   assets: Asset[];
+  productVariantId?: number;
 }
 
 export interface ProductDetails {
