@@ -12,7 +12,7 @@ import {
   useApplyThreadsFilterMutation,
   useGetThreadFiltersMutation,
 } from '@zonofi/seller-rtk-store';
-import { ThemeContext } from '@zonofi/shared';
+import { ThemeContext, Avatar } from '@zonofi/shared';
 import React, {
   MouseEvent,
   SyntheticEvent,
@@ -25,7 +25,7 @@ import Tab from '@mui/material/Tab';
 import { ThreadFilterAccordian } from '../components/accordian';
 import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
 import { isArray, isNull, isPlainObject } from 'lodash';
-import { Avatar } from '@zonofi/chats-web';
+
 import { DropDownFilter } from '../components/DropDownFilters';
 import { theme } from '@zonofi/common';
 import { SegmentGroup } from '../components/segment-Group/SegmentGroup';
@@ -293,11 +293,7 @@ export const useThreadsFilter = () => {
                     : COMMS_SVGS.CheckboxUncheckedSVG
                 }
               />
-              <Avatar
-                id={eachCfa?.id}
-                size={'mini'}
-                title={eachCfa?.name || ''}
-              />
+              <Avatar size={24} title={eachCfa?.name || ''} />
               <span
                 style={theme.fontConfig.regular}
                 className="comms-font-size-regular"
@@ -342,11 +338,7 @@ export const useThreadsFilter = () => {
                     : COMMS_SVGS.CheckboxUncheckedSVG
                 }
               />
-              <Avatar
-                id={eachDivision?.id}
-                size={'mini'}
-                title={eachDivision?.name || ''}
-              />
+              <Avatar size={24} title={eachDivision?.name || ''} />
               <span
                 style={theme.fontConfig.regular}
                 className="comms-font-size-regular"
@@ -391,11 +383,7 @@ export const useThreadsFilter = () => {
                     : COMMS_SVGS.CheckboxUncheckedSVG
                 }
               />
-              <Avatar
-                id={member?.employeeCode}
-                size={'mini'}
-                title={member?.employeeName || ''}
-              />
+              <Avatar size={24} title={member?.employeeName || ''} />
               <span
                 style={theme.fontConfig.regular}
                 className="comms-font-size-regular"
@@ -440,11 +428,7 @@ export const useThreadsFilter = () => {
                     : COMMS_SVGS.CheckboxUncheckedSVG
                 }
               />
-              <Avatar
-                id={customer?.inviteId}
-                size={'mini'}
-                title={customer?.name || ''}
-              />
+              <Avatar size={24} title={customer?.name || ''} />
               <span
                 style={theme.fontConfig.regular}
                 className="comms-font-size-regular"

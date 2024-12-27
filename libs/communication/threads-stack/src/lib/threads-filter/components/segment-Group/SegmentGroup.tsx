@@ -78,16 +78,19 @@ export const SegmentGroup: React.FC<SegmentGroupProps> = ({
           </div>
         );
       })}
+
       {channels?.map((c, id) => {
         const checked = selectedChannelIds.includes(c.id);
         return (
-          <Channel
-            id={c.id}
-            name={c.channelName}
-            isSelected={checked}
-            onClick={() => toggleChecked(c.id, !checked)}
-            key={c.id + id}
-          />
+          c.channelName && (
+            <Channel
+              id={c.id}
+              name={c.channelName}
+              isSelected={checked}
+              onClick={() => toggleChecked(c.id, !checked)}
+              key={c.id + id}
+            />
+          )
         );
       })}
     </div>
