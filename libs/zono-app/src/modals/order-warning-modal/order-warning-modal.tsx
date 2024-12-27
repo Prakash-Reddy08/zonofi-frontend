@@ -5,17 +5,16 @@ import {
 } from '@gorhom/bottom-sheet';
 import React from 'react';
 import {
+  ActivityIndicator,
   StyleProp,
   StyleSheet,
+  TextStyle,
   TouchableOpacity,
   View,
   ViewStyle,
 } from 'react-native';
 import { BottomSheetModalWrapper, Text } from '../../common';
-import { BottomSheetModalHeader } from '../bottomsheet-modal-header';
 import { colors, globalStyles } from '../../styles';
-import { TextStyle } from 'react-native';
-import { ActivityIndicator } from 'react-native';
 
 type BtnProp = {
   text: string;
@@ -32,7 +31,7 @@ type Props = {
   isLoading?: boolean;
   isError?: boolean;
 };
-export const WarningModal = React.forwardRef<BottomSheetModal, Props>(
+export const OrderWarningModal = React.forwardRef<BottomSheetModal, Props>(
   (
     {
       headerText,
@@ -52,27 +51,37 @@ export const WarningModal = React.forwardRef<BottomSheetModal, Props>(
       animatedContentHeight,
       handleContentLayout,
     } = useBottomSheetDynamicSnapPoints(snapPoints);
-    const activeOffsetY = [-300, 300];
+
     return (
       <BottomSheetModalWrapper
         ref={ref}
         snapPoints={animatedSnapPoints}
         handleHeight={animatedHandleHeight}
         contentHeight={animatedContentHeight}
-        activeOffsetY={activeOffsetY}
       >
         <BottomSheetView
           onLayout={handleContentLayout}
-          style={[globalStyles.pH16]}
+          style={[globalStyles.pH16, globalStyles.alignItemsCenter]}
         >
-          <BottomSheetModalHeader headerText={headerText} />
+          <Text
+            style={[
+              globalStyles.mB18,
+              globalStyles.ttHovesDemiBold18,
+              {
+                color: colors['lightTheme'].primaryTextBlack,
+              },
+            ]}
+          >
+            {headerText}
+          </Text>
           {icon && icon}
           <Text
             style={[
               globalStyles.ttHovesMedium16,
               globalStyles.m16,
+              globalStyles.textAlignCenter,
               {
-                backgroundColor: isError
+                color: isError
                   ? colors['lightTheme'].red70Opacity
                   : colors['lightTheme'].primaryTextBlack,
               },
@@ -90,6 +99,7 @@ export const WarningModal = React.forwardRef<BottomSheetModal, Props>(
             >
               <TouchableOpacity
                 onPress={primaryBtn.onPress}
+                disabled={isLoading}
                 style={[
                   styles.btn,
                   {
@@ -116,6 +126,7 @@ export const WarningModal = React.forwardRef<BottomSheetModal, Props>(
               </TouchableOpacity>
               <TouchableOpacity
                 onPress={secondaryBtn.onPress}
+                disabled={isLoading}
                 style={[
                   styles.btn,
                   {
@@ -151,5 +162,7 @@ const styles = StyleSheet.create({
     ...globalStyles.borderRd12,
     ...globalStyles.pV16,
     ...globalStyles.pH14,
+    ...globalStyles.flex1,
+    ...globalStyles.alignItemsCenter,
   },
 });

@@ -6,7 +6,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import React, { Ref, forwardRef } from 'react';
 import { useCancelOrder, useSuccessOrder } from '../../hooks';
-import { SuccessModal, WarningModal } from '../../modals';
+import { SuccessModal, OrderWarningModal } from '../../modals';
 import { ReorderModal, StatusHistoryModal } from '../../order-stack';
 import {
   AddProductToOrderModalType,
@@ -104,7 +104,7 @@ export const OrderDetailsEditModalGroup = forwardRef(
       isLoading: cancelOrderIsLoading,
       isError: cancelOrderIsError,
     } = useCancelOrder({
-      customerId: orderSummary.customerId,
+      customerId: orderSummary?.customerId,
       orderId: Number(orderId),
       onSuccess: showSuccesOrderModal,
       onClose: hideCancelOrderModal,
@@ -172,7 +172,7 @@ export const OrderDetailsEditModalGroup = forwardRef(
           getOrder={getOrder}
           orderIds={[Number(orderId)]}
         />
-        <WarningModal
+        <OrderWarningModal
           ref={cancelOrderRef}
           headerText={cancelOrderHeaderTxt}
           bodyText={cancelOrderBodyTxt}

@@ -41,7 +41,6 @@ export const useCancelOrder = ({
   // api
   const [cancelOrder, cancelOrderRes] = useCancelOrderMutation();
   const [isError, setIsError] = React.useState(false);
-  const modalRef = useRef<BottomSheetModal>(null);
 
   const onCancelOrder = useCallback(() => {
     cancelOrder({
@@ -67,7 +66,9 @@ export const useCancelOrder = ({
 
   return {
     headerText: Strings.CANCEL_ORDER,
-    bodyText: isError ? 'Failed to cancel order' : Strings.CANCEL_ORDER_TXT,
+    bodyText: isError
+      ? Strings.FAILED_TO_CANCEL_ORDER
+      : Strings.CANCEL_ORDER_TXT,
     primaryBtn: {
       text: Strings.CANCEL_ORDER,
       onPress: onCancelOrder,

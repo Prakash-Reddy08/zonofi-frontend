@@ -99,39 +99,43 @@ export const AcceptOrder: React.FC<AcceptOrderProps> = ({
       </View>
       <View
         style={[
-          globalStyles.flexRowAlCenter,
+          globalStyles.flexRowAlCenterJcSpaceBetn,
           globalStyles.gap16,
           globalStyles.pH16,
         ]}
       >
-        <TouchableOpacity
-          onPress={onShowCancelOrder}
-          style={[
-            globalStyles.alignItemsCenter,
-            globalStyles.pV14,
-            globalStyles.pH16,
-            { backgroundColor: colors['lightTheme'].red70Opacity },
-          ]}
-        >
-          <Text
+        {isCancelOrder && (
+          <TouchableOpacity
+            onPress={onShowCancelOrder}
             style={[
-              globalStyles.ttHovesDemiBold16,
-              { color: colors['lightTheme'].white },
+              globalStyles.alignItemsCenter,
+              globalStyles.borderRd12,
+              globalStyles.pV14,
+              globalStyles.pH16,
+              globalStyles.flex1,
+              { backgroundColor: colors['lightTheme'].red70Opacity },
             ]}
           >
-            {Strings.CANCEL_ORDER}
-          </Text>
-        </TouchableOpacity>
+            <Text
+              style={[
+                globalStyles.ttHovesDemiBold16,
+                { color: colors['lightTheme'].white },
+              ]}
+            >
+              {Strings.CANCEL_ORDER}
+            </Text>
+          </TouchableOpacity>
+        )}
         <LinearGradient
           colors={Object.values(colors['lightTheme'].shadowGreenGradient)}
           start={{ x: 0, y: 1 }}
           end={{ x: 1, y: 1 }}
           style={[
             {
-              width: ACTUAL_WIDTH * 0.95,
               maxWidth: ACTUAL_WIDTH * 0.95,
               opacity: 1,
             },
+            globalStyles.flex1,
             globalStyles.alignSelfCenter,
             globalStyles.p12,
             globalStyles.borderRd12,
@@ -139,24 +143,26 @@ export const AcceptOrder: React.FC<AcceptOrderProps> = ({
           ]}
         >
           <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
-            <View style={[globalStyles.flexColumn]}>
-              <Text
-                style={[
-                  { color: colors['lightTheme'].white },
-                  globalStyles.ttHovesDemiBold16,
-                ]}
-              >
-                {netOrderValue}
-              </Text>
-              <Text
-                style={[
-                  { color: colors['lightTheme'].white },
-                  globalStyles.ttHovesRegular10,
-                ]}
-              >
-                {Strings.NET_ORD_VAL}
-              </Text>
-            </View>
+            {!isCancelOrder && (
+              <View style={[globalStyles.flexColumn]}>
+                <Text
+                  style={[
+                    { color: colors['lightTheme'].white },
+                    globalStyles.ttHovesDemiBold16,
+                  ]}
+                >
+                  {netOrderValue}
+                </Text>
+                <Text
+                  style={[
+                    { color: colors['lightTheme'].white },
+                    globalStyles.ttHovesRegular10,
+                  ]}
+                >
+                  {Strings.NET_ORD_VAL}
+                </Text>
+              </View>
+            )}
             <TouchableOpacity
               style={[globalStyles.flexRowAlCenterJcCenter]}
               onPress={isSubmitOrder ? onSubmitOrder : onAcceptOrder}
