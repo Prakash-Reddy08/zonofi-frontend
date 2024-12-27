@@ -3,8 +3,8 @@ import React, { useRef, useEffect, useState, useCallback } from 'react';
 const useKeyboardNavigation = (totalItems: number) => {
   const [focusedIndex, setFocusedIndex] = useState<number>(-1);
 
-  const handleNavigation = (key: string) => {
-    switch (key){
+  const handleKeyDown = (event: React.KeyboardEvent) => {
+    switch (event.key){
       case "ArrowDown":
         setFocusedIndex((prevIndex) => prevIndex < totalItems - 1 ? prevIndex + 1 : 0);
         break;
@@ -18,8 +18,6 @@ const useKeyboardNavigation = (totalItems: number) => {
         break;
     }
   }
-
-  const handleKeyDown = (event: React.KeyboardEvent) => handleNavigation(event.key);
 
   return {
     focusedIndex,

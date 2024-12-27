@@ -121,19 +121,19 @@ export const ThreadsSidePanelHeader: React.FC = () => {
         maxHeight: 60,
       }}
     >
-      {/* <ThreadsSidePanelSearch /> */}
+      { <ThreadsSidePanelSearch /> }
 
       <div
         style={{
           ...globalStyles.displayFlex,
           ...globalStyles.alignItemsCenter,
           gap: 8,
-          justifyContent: 'space-between',
-          display: 'flex',
-          flex: 1
+          // justifyContent: 'space-between',
+          // display: 'flex',
+          // flex: 1
         }}
       >
-        <div>
+        {/* <div>
           <span 
             className='comms-font-size-sub-heading primary-font-semibold'
             style={{
@@ -142,10 +142,10 @@ export const ThreadsSidePanelHeader: React.FC = () => {
             }}>
               Threads
           </span>
-        </div>
+        </div> */}
         
-        <div style={{display: 'flex', alignItems: 'center', /*gap: 8*/}}>
-          <ThreadsSpotlightSearch/>
+        {/* <div style={{display: 'flex', alignItems: 'center'}}> */}
+          {/* <ThreadsSpotlightSearch/> */}
           {(loggedInUserType === 'principal' || loggedInUserType === 'cfa') && (
             <ThreadsFilter />
           )}
@@ -158,7 +158,7 @@ export const ThreadsSidePanelHeader: React.FC = () => {
                 style={{ ...theme.fontConfig.medium }}
               >
                 <COMMS_SVGS.ZoeyIcon className="thread-left-panel-zoey-icon" />
-                
+                ZöAI
               </Button>
             </div>
           ) : null}
@@ -279,7 +279,7 @@ export const ThreadsSidePanelHeader: React.FC = () => {
               </Grow>
             )}
           </Popper>
-        </div>        
+        {/* </div>         */}
       </div>
       <AssignTeamMembersThreadsDrawer
         open={assignTeamMembersDrawerOpen}
