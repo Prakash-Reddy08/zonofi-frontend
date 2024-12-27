@@ -49,6 +49,7 @@ import uuid from 'react-native-uuid';
 import { checkIsValidFile } from '@zonofi/common';
 import _ from 'lodash';
 import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
+import dayjs from 'dayjs';
 
 export interface fileData {
   uri: string;
@@ -303,14 +304,14 @@ export const useChatActionCreateCampaign = () => {
       data: '',
     });
     setTimings({
-      startDate:'',
+      startDate: '',
       startTime: '',
       endDate: '',
-      endTime: ''
-    })
-    setWhatsAddEnabled(false)
-    setPostId('')
-    setAddId('')
+      endTime: '',
+    });
+    setWhatsAddEnabled(false);
+    setPostId('');
+    setAddId('');
     setSelectedCampaignType('ORDER');
     setSelectedProductView('LIST');
     setSelectedIds([]);
@@ -423,6 +424,21 @@ export const useChatActionCreateCampaign = () => {
     data?.type && setSelectedCampaignType(data?.type);
 
     data?.imagePreview && setSelectedProductView(data?.imagePreview);
+    const timings = {
+      ...(!_.isEmpty(data?.startDate)
+        ? { startDate: dayjs(data?.startDate, 'DD-MM-YYYY HH:mm:ss') }
+        : { startDate: '' }),
+      ...(!_.isEmpty(data?.startDate)
+        ? { startTime: dayjs(data?.startDate, 'DD-MM-YYYY HH:mm:ss') }
+        : { startTime: '' }),
+      ...(!_.isEmpty(data?.endDate)
+        ? { endDate: dayjs(data?.endDate, 'DD-MM-YYYY HH:mm:ss') }
+        : { endDate: '' }),
+      ...(!_.isEmpty(data?.endDate)
+        ? { endTime: dayjs(data?.endDate, 'DD-MM-YYYY HH:mm:ss') }
+        : { endTime: '' }),
+    };
+    setTimings(timings);
   };
 
   const isSaveDisabled =
@@ -820,7 +836,7 @@ export const useChatActionCreateCampaign = () => {
       includeProducts: true,
       // customerId: currentChannel?.customerId ?? '',
     });
-    setCampaignEdit(false)
+    setCampaignEdit(false);
     fetchAllCampaignProductsAPI({
       workspaceId,
       params: {
@@ -871,7 +887,7 @@ export const useChatActionCreateCampaign = () => {
     activeScreen,
     selectedProductIds,
     selectedProductView,
-    timings
+    timings,
   ]);
 
   const openFileSelector = () => {
@@ -926,13 +942,13 @@ export const useChatActionCreateCampaign = () => {
     if (activeScreen === ActiveCampaignView.TEMPLATE_VIEW) {
       clearData('');
       setActiveScreen(ActiveCampaignView.Campaign_List_View);
-      setCampaignEdit(true)
+      setCampaignEdit(true);
     }
     if (activeScreen === ActiveCampaignView.CREATE_CAMPAIGN_VIEW) {
       setActiveScreen(ActiveCampaignView.TEMPLATE_VIEW);
     } else if (activeScreen === ActiveCampaignView.PRODUCT_SELECT_VIEW) {
       setActiveScreen(ActiveCampaignView.CREATE_CAMPAIGN_VIEW);
-      setCampaignEdit(true)
+      setCampaignEdit(true);
     } else if (activeScreen === ActiveCampaignView.PREVIEW_VIEW) {
       setActiveScreen(ActiveCampaignView.PRODUCT_SELECT_VIEW);
     }
