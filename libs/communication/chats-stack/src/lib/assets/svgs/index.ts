@@ -121,7 +121,7 @@ import { ReactComponent as ImageUploadIcon } from './image.svg';
 import { ReactComponent as ImageFileIcon } from './CSV.svg';
 import AccordionImage from './accordion.svg';
 import AccordionDownImage from './accordionActive.svg';
-import OrderNotepad from './order-notepad.svg';
+import { ReactComponent as OrderNotepad } from './order-notepad.svg';
 
 const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
 

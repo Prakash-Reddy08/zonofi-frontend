@@ -8,6 +8,7 @@ import { colors, ThemeContext, NewSwitchTabs } from '@zonofi/shared';
 import './campaign-create-order.scss';
 import { white } from "react-native-paper/lib/typescript/styles/colors";
 import { FormattedProduct, useCreateOrder } from "./hooks/use-create-order";
+import { CreateOrderWorkbook } from "../../../create-order-workbook/create-order-workbook";
 
 const getCategoryStyles = (category: string) => {
     switch (category) {
@@ -113,6 +114,7 @@ export const CampaignCreateOrder: React.FC = () => {
 
     const tabs = [
         { tabName: '', tabIcon: COMMS_SVGS.OrderNotepad },
+        { tabName: '', tabIcon: COMMS_SVGS.FreeProduct },
         { tabName: 'All Products', tabIcon: '' },
     ];
 
@@ -410,6 +412,8 @@ export const CampaignCreateOrder: React.FC = () => {
 
                 </div>
                 <div className="divider" />
+                {tab === 0 ? <CreateOrderWorkbook /> :
+                <>
                 <div className="create-order-product-list-header" style={theme.fontConfig.semiBold}>
                     <span className="dhamakaSale"> <COMMS_SVGS.CampaignSaleIcon /> {campaignName}</span>
                 </div>
@@ -529,7 +533,7 @@ export const CampaignCreateOrder: React.FC = () => {
                         {/* <COMMS_SVGS.Rightarrow style={{ width: '20px', height: '20px' }} /> */}
                     </div>
                 </div>
-
+                </>}
             </div>
         </DrawerWrapper>
     )
