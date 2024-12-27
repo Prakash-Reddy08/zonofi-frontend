@@ -85,30 +85,14 @@ export const handleIssueStatusFilters = (
   dispatch: ThunkDispatch<any, any, AnyAction>,
   data: { issueStatus?: string[]; transactionType?: string[] }
 ) => {
-  const issueStatusMap =
-    data?.issueStatus?.map((id) => ({ id, value: id })) || [];
   const transactionStatusMap =
     data?.transactionType?.map((id) => ({ id, value: id })) || [];
-
-  const issueStatusInputItems = mapDataToInputItemsFromAppliedFilter(
-    issueStatusMap,
-    'id',
-    'value',
-    ListInputItemOptions.threadStatus
-  );
 
   const transactionStatusInputItems = mapDataToInputItemsFromAppliedFilter(
     transactionStatusMap,
     'id',
     'value',
     ListInputItemOptions.issueType
-  );
-
-  dispatch(
-    addListInputItems({
-      inputItems: issueStatusInputItems,
-      key: ListInputItemOptions.threadStatus,
-    })
   );
 
   dispatch(
