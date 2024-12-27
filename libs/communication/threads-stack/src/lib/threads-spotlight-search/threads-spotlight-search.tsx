@@ -1,120 +1,30 @@
 import React, { useEffect, useState, useRef } from "react";
 import './threads-spotlight-search-style.scss';
 import { COMMS_SVGS } from "@zonofi/communication-chats-stack";
-import { ThreadsSpotlightSearchDropdown } from "./component/threads-spotlight-search-dropdown";
+import { ThreadsSpotlightSearchDropdown } from "./components/threads-spotlight-search-dropdown";
+import { useThreadsSpotlightSearch } from "./hooks/useThreadsSpotlightSearch";
 
-export const ThreadsSpotlightSearch: React.FunctionComponent = ({ }) => {
-  const [isSearchOpen, setIsSearchOpen] = useState(false);
-  const [query, setQuery] = useState('');
-  const [dropdownVisible, setDropdownVisible] = useState(false);
-  const [focusedIndex, setFocusedIndex] = useState<number>(-1);
-
-  const openSearch = () => setIsSearchOpen(true);
-  const closeSearch = () => {
-    setQuery("");
-    setIsSearchOpen(false);
-  };
-
-  //static data 
-  const customerData = [
-    {
-      organization: "Mahalakshmi PVT LTD",
-      mobile: "+91 6453627272",
-      customer: "Murari Chaudari",
-      state: "Uttar Pradesh",
-      pincode: "110001"
-    },
-    {
-      organization: "Mahalakshmi PVT LTD",
-      mobile: "+91 6453627272",
-      customer: "Murari Chaudari",
-      state: "Uttar Pradesh",
-      pincode: "110001"
-    },
-    {
-      organization: "Mahalakshmi PVT LTD",
-      mobile: "+91 6453627272",
-      customer: "Murari Chaudari",
-      state: "Uttar Pradesh",
-      pincode: "110001"
-    },
-    {
-      organization: "Mahalakshmi PVT LTD",
-      mobile: "+91 6453627272",
-      customer: "Murari Chaudari",
-      state: "Uttar Pradesh",
-      pincode: "110001"
-    },
-  ]
-
-  const activeData = [
-    {
-      organization: "Mahalakshmi PVT LTD",
-      mobile: "+91 6453627272",
-      customer: "Murari Chaudari",
-      state: "Uttar Pradesh",
-      pincode: "110001"
-    },
-    {
-      organization: "Mahalakshmi PVT LTD",
-      mobile: "+91 6453627272",
-      customer: "Murari Chaudari",
-      state: "Uttar Pradesh",
-      pincode: "110001"
-    },
-  ]
-
-  useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        dropdownVisible ? setDropdownVisible(false) : closeSearch();
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-
-    return () => {
-      window.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [dropdownVisible]);
-
-  useEffect(()=>{
-    const shouldShowDropdown = query.trim().length>0;
-    if (dropdownVisible !== shouldShowDropdown){
-      setDropdownVisible(query.trim().length>0);
-    }
-    
-  },[query])
-
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setQuery(e.target.value);
-  };
-
-  const handleNavigation = (key: string) => {
-    const totalLen = customerData.length+activeData.length;
-    switch (key){
-      case "ArrowDown":
-        setFocusedIndex((prevIndex)=>(prevIndex<totalLen-1 ? prevIndex+1 : 0));
-        break;
-      case "ArrowUp":
-        setFocusedIndex((prevIndex)=>(prevIndex>0 ? prevIndex-1 : totalLen - 1));
-        break;
-      case "Escape":
-        setFocusedIndex(-1);
-        break;
-      default:
-        break;
-    }
-  }
-
-  const handleKeyDown = (event: React.KeyboardEvent) => handleNavigation(event.key);
-
-  const handleMouseEnter = (index: number) => {
-    setFocusedIndex(index);
-  };
-
-  const handleMouseLeave = () => {
-    setFocusedIndex(-1);
-  };
+export const ThreadsSpotlightSearch: React.FunctionComponent = () => {
+  
+  const {
+    isSearchOpen,
+    dropdownVisible,
+    query,
+    openSearch,
+    closeSearch,
+    handleKeyDown,
+    handleInputChange,
+    customerData,
+    activeData,    
+    focusedIndex,
+    handleMouseEnter,
+    handleMouseLeave,
+    setFocusedIndex,
+    handleMouseHoverBtn,
+    handleItemKeyDown,
+    focusedBtnIndex,
+    setFocusedBtnIndex
+  } = useThreadsSpotlightSearch();
 
   return (
     <>
@@ -157,12 +67,17 @@ export const ThreadsSpotlightSearch: React.FunctionComponent = ({ }) => {
           </div>
           {dropdownVisible && (
             <ThreadsSpotlightSearchDropdown
-              data={customerData}
+              customerData={customerData}
               activeData={activeData}
               focusedIndex={focusedIndex}
+              handleKeyDown={handleKeyDown}
               setFocusedIndex={setFocusedIndex}
               handleMouseEnter={handleMouseEnter}
               handleMouseLeave={handleMouseLeave}
+              handleMouseHoverBtn={handleMouseHoverBtn}
+              handleItemKeyDown={handleItemKeyDown}
+              focusedBtnIndex={focusedBtnIndex}
+              setFocusedBtnIndex={setFocusedBtnIndex}
             />
           )}
         </div>

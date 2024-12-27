@@ -188,19 +188,20 @@
           margin-top: 5px;
           align-items: center;
           gap: 4px;
+          padding-left: 4px;
           
         }
 
         &-btn {
+          display: flex;
+          gap: 8px;
 
           button{
-            margin-right: 5px;
             padding: 4px 8px;
             background-color: transparent;
             border: 1px solid transparent;
             transition: transform 0.2s ease, box-shadow 0.2s ease;
             color: #32A7E8;
-
           }          
 
           &.focused {

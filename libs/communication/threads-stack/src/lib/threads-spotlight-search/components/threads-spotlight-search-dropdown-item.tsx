@@ -15,6 +15,10 @@ interface ThreadsSpotlightSearchDropdownItemProps {
   },
   handleMouseEnter: (index: number) => void
   handleMouseLeave: () => void
+  handleMouseHoverBtn: (index: number) => void,
+  handleItemKeyDown: (event: React.KeyboardEvent) => void,
+  focusedBtnIndex: number,
+  setFocusedBtnIndex: (value: React.SetStateAction<number>) => void
 }
 
 export const ThreadsSpotlightSearchDropdownItem: React.FC<ThreadsSpotlightSearchDropdownItemProps> = ({
@@ -22,39 +26,23 @@ export const ThreadsSpotlightSearchDropdownItem: React.FC<ThreadsSpotlightSearch
   isFocusedItem,
   item,
   handleMouseEnter,
-  handleMouseLeave
+  handleMouseLeave,
+  handleMouseHoverBtn,
+  handleItemKeyDown,
+  focusedBtnIndex,
+  setFocusedBtnIndex
 }) => {
 
   useEffect(()=>{
-    if (!isFocusedItem) setFocusedIndex(0);
+    if (!isFocusedItem) setFocusedBtnIndex(0);
   },[isFocusedItem])
-
-  const [focusedIndex, setFocusedIndex] = useState<number>(0);
-
-  const handleMousehoverBtn = useCallback((index: number)=>{
-    setFocusedIndex(index);
-  }, []);
-
-  const handleKeyDown = (event: React.KeyboardEvent) => {
-    const btnCount = 3;
-    if (event.shiftKey && event.key === "Tab"){
-      event.preventDefault();
-      setFocusedIndex((focusedIndex-1+btnCount)%btnCount);
-    } else if (event.key === "Tab"){
-      event.preventDefault();
-      setFocusedIndex((focusedIndex+1)%btnCount);
-    } else if (event.key === "Escape") {
-      setFocusedIndex(0);
-    }
-
-  }
 
   return (
     <div
       className={`threads-spotlight-search-dropdown-item ${isFocusedItem ? "focused" : ""}`}
       onMouseEnter={() => handleMouseEnter(index)}
       onMouseLeave={handleMouseLeave}
-      onKeyDown={handleKeyDown}
+      onKeyDown={handleItemKeyDown}
     >
       <div className='threads-spotlight-search-dropdown-item-details'>
         <div className='threads-spotlight-search-dropdown-item-with-avatar'>
@@ -74,12 +62,12 @@ export const ThreadsSpotlightSearchDropdownItem: React.FC<ThreadsSpotlightSearch
             {["Create Order", "Send Invoice", "Send Payment Request"].map((label, btnIndex)=>(
               <div 
                 key={`${btnIndex}-${label}`}
-                className={`threads-spotlight-search-dropdown-item-details-btn ${focusedIndex==btnIndex?"focused":""}`}
+                className={`threads-spotlight-search-dropdown-item-details-btn ${focusedBtnIndex==btnIndex?"focused":""}`}
               >
                 <button
-                  onMouseEnter={()=>handleMousehoverBtn(btnIndex)}
+                  onMouseEnter={()=>handleMouseHoverBtn(btnIndex)}
                 >
-                  <strong>{label}</strong>
+                  <span className='primary-font-semibold comms-font-size-regular'>{label}</span>
                 </button>
               </div>
             ))}
