@@ -821,6 +821,7 @@ export interface PoListOrderRequest {
   includeOrderInvoices?: boolean;
   includeSummary?: boolean;
   searchKey?: string;
+  importSource?: string;
   orderState?: string[];
   filterParams?:
     | {

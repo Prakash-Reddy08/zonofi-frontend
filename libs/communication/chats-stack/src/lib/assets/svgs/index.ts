@@ -121,6 +121,7 @@ import { ReactComponent as ImageUploadIcon } from './image.svg';
 import { ReactComponent as ImageFileIcon } from './CSV.svg';
 import AccordionImage from './accordion.svg';
 import AccordionDownImage from './accordionActive.svg';
+import { ReactComponent as OrderNotepad } from './order-notepad.svg';
 
 const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
 
@@ -248,4 +249,5 @@ export const COMMS_SVGS = {
   MicrophoneIcon,
   ImageUploadIcon,
   ImageFileIcon,
+  OrderNotepad,
 };

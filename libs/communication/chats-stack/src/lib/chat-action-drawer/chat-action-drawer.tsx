@@ -30,7 +30,7 @@ import {
   ChatActionSendPriceListDrawer,
   ChatActionMessageInfoDrawer,
   ChatActionViewCampaignDrawer,
-  CampaignCreateOrder
+  CampaignCreateOrder,
 } from './drawers';
 import './chat-action-drawer.scss';
 import { ChatActionType, MessagePayload, MessageType } from '@zonofi/common';

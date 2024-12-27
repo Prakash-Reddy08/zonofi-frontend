@@ -163,6 +163,7 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
                 cancelUpload={cancelUpload}
                 fileSize={fileSize}
                 error={error}
+                actionType={actionType}
               />
               <CampaignFooter
                 campaignData={campaignData}

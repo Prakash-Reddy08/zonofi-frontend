@@ -14,6 +14,8 @@ import {
   updateActionToastData,
   MultiToastType,
   CampaignTemplate,
+  WhatsappTemplateData,
+  CampaignMessage,
 } from '@zonofi/seller-rtk-store';
 import React, { useEffect, useState } from 'react';
 import { CampaignDataProps } from '../CreateCampaignsDrawer';
@@ -21,6 +23,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import _ from 'lodash';
 import { Strings, getDocumentAsync, getFileSize } from '@zonofi/shared';
 import { checkIsValidFile } from '@zonofi/common';
+import dayjs, { Dayjs } from 'dayjs';
 import moment from 'moment';
 
 const steps = ['Details', 'Products', 'Customers', 'Preview'];
@@ -46,6 +49,7 @@ const campaignInitialState: CampaignDataProps = {
   assignedProductIds: [],
   campaignName: '',
   campaignDescription: '',
+  templateDescription: '',
   campaignType: 'ORDER',
   productView: 'LIST',
   uri: '',
@@ -99,10 +103,11 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
     useGetCampaignProductsMutation();
   const navigate = useNavigate();
   const [selectedTemplate, setSelectedTemplate] = useState<CampaignTemplate>();
-
+  const [params] = useSearchParams();
+  const campaignId = params?.get('id') || '';
   const getCustomerList = () => {
     fetchCampaignCustomer({
-      id: params?.get('id') || '',
+      id: campaignId,
       workspaceId: workspace.id,
       pageNo: 1,
       pageSize: 2000,
@@ -112,7 +117,7 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
 
   const getProductList = () => {
     fetchCampaignProduct({
-      campaignId: params?.get('id') || '',
+      campaignId,
       workspaceId: workspace.id,
       sellerWorkspaceId: workspace.id,
     });
@@ -124,7 +129,6 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
     }
     onClose && onClose();
   };
-  const [params] = useSearchParams();
 
   const onChange = (key: string, val: any) => {
     setCampaignData((prevState) => {
@@ -136,7 +140,6 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
   };
 
   const getCampaignDetails = () => {
-    const campaignId = params?.get('id') || '';
     getCampaign({
       workspaceId: workspace.id,
       campaignId,
@@ -208,20 +211,88 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
       getCampaignDetailsResponse?.isSuccess
     ) {
       const data_ = getCampaignDetailsResponse?.data?.data;
+
       if (data_?.source && !_.isEmpty(data_?.source)) {
         setFileUploaded(true);
       }
+      const campaign = JSON.parse(data_?.template) as WhatsappTemplateData;
+      const campaignBody = campaign?.components?.find(
+        (x) => x?.type === 'BODY'
+      );
+
+      const carouselBody = campaign?.components?.find(
+        (x) => x?.type === 'CAROUSEL'
+      );
+
+      const bodyTextValues = campaignBody?.example?.body_text?.[0] ?? [];
+      const campaignDescription =
+        campaignBody?.text.replace(
+          /\*?\{\{(\d)\}\}\*?/g,
+          (_, index) => bodyTextValues[index - 1]
+        ) ?? '';
+
+      const productList =
+        carouselBody?.cards?.map((x) => {
+          const imgUrl =
+            x?.components?.find((y) => y?.type === 'HEADER')?.example
+              ?.header_handle?.[0] ?? '';
+          const carouselBody_ = x?.components?.find((y) => y?.type === 'BODY');
+          const bodyTextValues = carouselBody_?.example?.body_text?.[0] ?? [];
+          const productDescription =
+            x?.components?.find((y) => y?.type === 'BODY')?.text ?? '';
+
+          return {
+            imgUrl,
+            productDescription: productDescription,
+            messages: bodyTextValues?.map((x, index) => ({
+              id: `message${index}`,
+              value: x,
+            })),
+          };
+        }) ?? [];
+
+      const messages = campaignBody?.example?.body_text?.[0]
+        ? campaignBody?.example?.body_text?.[0]?.map((value, index) => ({
+            id: Object.values(CampaignMessage)?.includes(
+              value as CampaignMessage
+            )
+              ? value
+              : CampaignMessage.CUSTOM_MESSAGE,
+            value: value,
+            msgId: `message${index + 1}`,
+          }))
+        : [];
+
       setCampaignData({
         campaignName: data_?.campaignName ?? '',
-        campaignDescription: data_?.description ?? '',
+        campaignDescription: campaignDescription ?? '',
+        messages,
         campaignType: data_.type,
         productView: data_.productView,
+        templateDescription: campaignBody?.text ?? '',
         productsIds: [],
         customersIds: [],
         imageUri: data_?.source,
         status: data_?.status,
         fileError: false,
         publishNow: false,
+        AddId: data_?.adId,
+        postId: data_?.postId,
+        whatsAddEnabled: !_.isEmpty(data_?.adId) && !_.isEmpty(data_?.postId),
+        productList,
+        ...(!_.isEmpty(data_.startDate)
+          ? { startDate: dayjs(data_.startDate, 'DD-MM-YYYY HH:mm:ss') }
+          : {}),
+        ...(!_.isEmpty(data_.endDate)
+          ? { endDate: dayjs(data_.endDate, 'DD-MM-YYYY HH:mm:ss') }
+          : {}),
+          ...(!_.isEmpty(data_.startDate)
+          ? { startTime: dayjs(data_.startDate, 'DD-MM-YYYY HH:mm:ss') }
+          : {}),
+        ...(!_.isEmpty(data_.endDate)
+          ? { endTime: dayjs(data_.endDate, 'DD-MM-YYYY HH:mm:ss') }
+          : {}),  
+        template: campaign,
       });
     }
   }, [getCampaignDetailsResponse]);
@@ -350,25 +421,24 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
     }
 
     if (!(actionType === CampaignActionType.CREATE_CAMPAIGN)) {
-      formData.append('id', params?.get('id') || '');
+      formData.append('id', campaignId);
     }
 
-    if (!_.isEmpty(fileData?.uri) || !_.isEmpty(campaignData?.imageUri)) {
-      if (fileData?.uri && !_.isEmpty(fileData?.uri)) {
+    if (fileData?.uri && !_.isEmpty(fileData?.uri)) {
         const file = base64ToFile(
           fileData?.uri,
           uploadedFileDetails?.name?.slice(0, 25) ?? 'image.png'
         );
         formData.append('files', file);
-      } else {
-        await urlToBase64(campaignData?.imageUri ?? '').then((base64Uri) => {
-          const file = base64ToFile(
-            base64Uri as string,
-            uploadedFileDetails?.name?.slice(0, 25) ?? 'image.png'
-          );
-          formData.append('files', file);
-        });
-      }
+      // else {
+      //   await urlToBase64(campaignData?.imageUri ?? '').then((base64Uri) => {
+      //     const file = base64ToFile(
+      //       base64Uri as string,
+      //       uploadedFileDetails?.name?.slice(0, 25) ?? 'image.png'
+      //     );
+      //     formData.append('files', file);
+      //   });
+      // }
     }
 
     if (campaignData?.whatsAddEnabled) {
