@@ -1,6 +1,11 @@
 import React, { useContext, useRef, useState } from 'react';
 import { ImageUpload } from './image-upload';
-import { GetString, ZoInputTextArea } from '@zonofi/zo-components';
+import {
+  GetString,
+  ZoDatePicker,
+  ZoInputTextArea,
+  ZoTimePicker,
+} from '@zonofi/zo-components';
 import {
   InputText,
   SHARED_SVGS,
@@ -26,7 +31,7 @@ import _ from 'lodash';
 import './image-upload-modal-content.scss';
 import Switch from 'react-js-switch';
 import { Option } from 'lucide-react';
-import { CampaignMessage } from '@zonofi/seller-rtk-store';
+import { CampaignActionType, CampaignMessage } from '@zonofi/seller-rtk-store';
 import { convertCamelCaseToRegularCase } from '@zonofi/common';
 
 interface CampaignFormProps {
@@ -44,6 +49,7 @@ interface CampaignFormProps {
   openFileSelector: () => void;
   cancelUpload: () => void;
   currentStep: string;
+  actionType: CampaignActionType;
 }
 interface DropdownOptions {
   [key: number]: HTMLElement | null;
@@ -61,6 +67,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
   openFileSelector,
   cancelUpload,
   currentStep,
+  actionType,
 }) => {
   const { theme } = useContext(ThemeContext);
 
@@ -129,6 +136,18 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
         transform: 'translate(14px, -6px) scale(0.75)',
       },
     },
+  };
+
+  const getImageIcon = (src: string, marginLeft?: string, size?: string) => {
+    return (
+      <img
+        alt="icon"
+        src={src}
+        width={size || '20px'}
+        height={size || '20px'}
+        style={{ marginLeft: marginLeft || '8px' }}
+      />
+    );
   };
 
   const renderUploadButton = () => {
@@ -519,6 +538,94 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
             </div>
           </div>
         </div>
+
+        {actionType === CampaignActionType.CAMPAIGN_EDIT && (
+          <div className="campaign-preview-card">
+            <GetString text="Schedule Campaign" fontStyle="semibold" />
+            <div
+              style={{
+                ...globalStyles.displayFlex,
+                ...globalStyles.alignItemsCenter,
+                ...globalStyles.mT8,
+              }}
+            >
+              <div style={{ ...globalStyles.mR16 }}>
+                <ZoDatePicker
+                  label={'Start Date'}
+                  disablePast
+                  error={false}
+                  onChange={(val) => {
+                    onChange('startDate', val);
+                  }}
+                  value={campaignData?.startDate ?? ''}
+                  placeholder="Select"
+                  endAdornment={getImageIcon(
+                    SHARED_SVGS.CalendarIcon,
+                    '0px',
+                    '15px'
+                  )}
+                  inputFieldProps={{ padding: '8px 10px' }}
+                  dateFeildStyleProps={{ padding: '8px 10px' }}
+                />
+              </div>
+              <div>
+                <ZoTimePicker
+                  label="Start Time"
+                  placeholder="HH:MM AM/PM"
+                  value={campaignData?.startTime ?? ''}
+                  onChange={(newValue) => {
+                    onChange('startTime', newValue);
+                  }}
+                  endAdornment={getImageIcon(SHARED_SVGS.TimeIcon, '0px')}
+                  error={false}
+                  inputFieldProps={{ padding: '8px 10px' }}
+                />
+              </div>
+            </div>
+
+            <div
+              style={{
+                ...globalStyles.displayFlex,
+                ...globalStyles.alignItemsCenter,
+                ...globalStyles.mT8,
+              }}
+            >
+              <div style={{ ...globalStyles.mR16 }}>
+                <ZoDatePicker
+                  label={'End Date'}
+                  disablePast
+                  error={false}
+                  onChange={(val) => {
+                    onChange('endDate', val);
+                  }}
+                  value={campaignData?.endDate ?? ''}
+                  placeholder="Select"
+                  endAdornment={getImageIcon(
+                    SHARED_SVGS.CalendarIcon,
+                    '0px',
+                    '15px'
+                  )}
+                  inputFieldProps={{ padding: '8px 10px' }}
+                  dateFeildStyleProps={{ padding: '8px 10px' }}
+                />
+              </div>
+              <div>
+                <ZoTimePicker
+                  label="End Time"
+                  placeholder="HH:MM AM/PM"
+                  value={campaignData?.endTime ?? ''}
+                  onChange={(newValue) => {
+                    onChange('endTime', newValue);
+                  }}
+                  endAdornment={getImageIcon(SHARED_SVGS.TimeIcon, '0px')}
+                  error={false}
+                  inputFieldProps={{ padding: '8px 10px' }}
+                />
+              </div>
+            </div>
+          </div>
+        )}
+
         <div className="campaign-form-card">
           <div className="campaign-form-card-content">
             <GetString

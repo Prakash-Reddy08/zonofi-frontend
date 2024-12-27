@@ -141,7 +141,11 @@ export const CampaignFooter: React.FC<CampaignFooterProps> = ({
         ) : (
           <DualButton
             primary={{
-              text: 'Save',
+              text: `${
+                !_.isEmpty(campaignData?.startDate)
+                  ? 'Save & Publish Later'
+                  : 'Save'
+              }`,
               onClick: () => {
                 onChange('publishNow', false);
                 onClickPublish(false);
@@ -149,7 +153,7 @@ export const CampaignFooter: React.FC<CampaignFooterProps> = ({
               disabled: isSaveDisabled,
               backgroundColor: isSaveDisabled ? '#999' : '#32A7E8',
               width: '62px',
-              height: '44px',
+              borderRadius: '4px',
             }}
           />
         )}

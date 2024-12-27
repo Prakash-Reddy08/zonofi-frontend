@@ -120,7 +120,10 @@ export const ZoDatePicker = (props: DatePickerProps) => {
             },
           },
         }}
-        onChange={(value) => onChange(value)}
+        onChange={(value) => {
+          console.log(value, 'value47')
+          onChange(value)
+        } }
         value={value ? dayjs(value) : null}
         slotProps={{
           textField: {
