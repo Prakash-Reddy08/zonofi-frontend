@@ -20,7 +20,7 @@ interface UseCreateOrderReturn {
 
 export const useCreateOrder = ({}: UseCreateOrderProps = {}): UseCreateOrderReturn => {
   
-const campaignId = useAppSelector(getChatActionDrawer)?.campaignId || '';
+const campaignId = useAppSelector(getChatActionDrawer)?.entityId || '';
   
 const [ getCampaigDetails, getCampaigDetailsResponse
 ] = useLazyGetCampaignDetailsV2Query();
