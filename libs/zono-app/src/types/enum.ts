@@ -330,3 +330,10 @@ export enum CampaignStatusMap {
   engagedCount = 'Engaged',
   orderedCount = 'Ordered',
 }
+
+export enum SuccessOrderType {
+  CANCEL = 'cancel',
+  CHECKOUT = 'checkout',
+  SUBMITTED = 'submitted',
+  APPROVED = 'approved',
+}
