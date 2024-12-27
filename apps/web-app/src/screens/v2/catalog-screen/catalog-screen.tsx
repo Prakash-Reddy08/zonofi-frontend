@@ -102,20 +102,27 @@ export const CatalogScreen: React.FC = () => {
               <LoadingSpinner />
             </div>
           ) : productsList?.length !== 0 ? (
-            <CatalogList
-              products={productsList}
-              onScroll={onScroll}
-              lastItemRef={lastItemRef}
-              listProductsAPIResponse={listProductsAPIResponse}
-              pageNo={pageNo}
-              onIncrement={onIncrement}
-              onDecrement={onDecrement}
-              onAddToCart={onAddToCart}
-              onDelete={onDelete}
-              onChangeQuantity={onChangeQuantity}
-              showImage={showImage}
-              showPrice={showPrice}
-            />
+            <>
+              <div className="catalog-list" onTouchMove={onScroll}>
+                <CatalogList
+                  products={productsList}
+                  onIncrement={onIncrement}
+                  onDecrement={onDecrement}
+                  onAddToCart={onAddToCart}
+                  onDelete={onDelete}
+                  onChangeQuantity={onChangeQuantity}
+                  showImage={showImage}
+                  showPrice={showPrice}
+                />
+                <div ref={lastItemRef}></div>
+              </div>
+              {listProductsAPIResponse?.isLoading && pageNo !== 1 && (
+                <div className="catalog-screen-v2-list-loading font-primary">
+                  <LoadingSpinner size={'small'} />
+                  Loading...
+                </div>
+              )}
+            </>
           ) : !error?.show ? (
             <div className="catalog-screen-v2-empty-screen font-primary">
               <span>No Products Found</span>

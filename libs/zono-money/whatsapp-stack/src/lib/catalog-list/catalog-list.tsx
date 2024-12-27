@@ -12,10 +12,6 @@ import { useCatalogList } from './useCatalogList';
 
 interface CatalogListProps {
   products: CatalogListData[];
-  onScroll: () => any;
-  lastItemRef: MutableRefObject<HTMLDivElement>;
-  listProductsAPIResponse: any;
-  pageNo: number;
   onDecrement: (item: LineInOrder) => any;
   onIncrement: (item: LineInOrder) => any;
   onAddToCart: (item: CatalogListData) => any;
@@ -27,10 +23,6 @@ interface CatalogListProps {
 
 export const CatalogList: React.FC<CatalogListProps> = ({
   products,
-  onScroll,
-  lastItemRef,
-  listProductsAPIResponse,
-  pageNo,
   onAddToCart,
   onIncrement,
   onDecrement,
@@ -42,7 +34,7 @@ export const CatalogList: React.FC<CatalogListProps> = ({
   const { quantityMap, setQuantityMap } = useCatalogList(products);
 
   return (
-    <div className="catalog-list" onTouchMove={onScroll}>
+    <>
       {products?.map((item, index) => {
         const disc = Number(item?.promotions?.[0]?.discount);
         const discType = item?.promotions?.[0]?.promotionType;
@@ -194,13 +186,6 @@ export const CatalogList: React.FC<CatalogListProps> = ({
           </div>
         );
       })}
-      <div ref={lastItemRef} />
-      {listProductsAPIResponse?.isLoading && pageNo !== 1 && (
-        <div className="catalog-list-loading font-primary">
-          <LoadingSpinner size={'small'} />
-          Loading...
-        </div>
-      )}
-    </div>
+    </>
   );
 };

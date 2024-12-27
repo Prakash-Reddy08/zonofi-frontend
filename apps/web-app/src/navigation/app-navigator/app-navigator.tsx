@@ -66,6 +66,10 @@ export const AppNavigator = () => {
           <Route path={WEBROUTES.PRICELIST} element={<CatalogScreen />}>
             <Route path=":pricelistId" element={<CatalogScreen />} />
           </Route>
+          <Route
+            path={WEBROUTES.CATALOGUE + '/old'}
+            element={<CatalogueScreen />}
+          />
           <Route path={WEBROUTES.CATALOGUE} element={<CatalogScreen />} />
           <Route
             path={WEBROUTES.CATALOGUE_IMAGE_SEARCH}
