@@ -601,6 +601,7 @@
   "OK": "OK",
   "CANCEL": "Cancel",
   "CANCEL_ORDER": "Cancel Order",
+  "FAILED_TO_CANCEL_ORDER": "Failed to cancel order\n Please try again!",
   "MAY_BE_LATER": "May be Later",
   "NOTIFICATION_PERMISSION": "Notification Permission",
   "X_PERMISSION": "X Permission",
