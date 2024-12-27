@@ -23,7 +23,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import _ from 'lodash';
 import { Strings, getDocumentAsync, getFileSize } from '@zonofi/shared';
 import { checkIsValidFile } from '@zonofi/common';
-import dayjs, { Dayjs } from 'dayjs';
+import dayjs from 'dayjs';
 import moment from 'moment';
 
 const steps = ['Details', 'Products', 'Customers', 'Preview'];
@@ -282,16 +282,16 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
         productList,
         ...(!_.isEmpty(data_.startDate)
           ? { startDate: dayjs(data_.startDate, 'DD-MM-YYYY HH:mm:ss') }
-          : {}),
+          : { startDate: '' }),
         ...(!_.isEmpty(data_.endDate)
           ? { endDate: dayjs(data_.endDate, 'DD-MM-YYYY HH:mm:ss') }
-          : {}),
-          ...(!_.isEmpty(data_.startDate)
+          : { endDate: '' }),
+        ...(!_.isEmpty(data_.startDate)
           ? { startTime: dayjs(data_.startDate, 'DD-MM-YYYY HH:mm:ss') }
-          : {}),
+          : { startTime: '' }),
         ...(!_.isEmpty(data_.endDate)
           ? { endTime: dayjs(data_.endDate, 'DD-MM-YYYY HH:mm:ss') }
-          : {}),  
+          : { endTime: '' }),
         template: campaign,
       });
     }
@@ -425,11 +425,11 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
     }
 
     if (fileData?.uri && !_.isEmpty(fileData?.uri)) {
-        const file = base64ToFile(
-          fileData?.uri,
-          uploadedFileDetails?.name?.slice(0, 25) ?? 'image.png'
-        );
-        formData.append('files', file);
+      const file = base64ToFile(
+        fileData?.uri,
+        uploadedFileDetails?.name?.slice(0, 25) ?? 'image.png'
+      );
+      formData.append('files', file);
       // else {
       //   await urlToBase64(campaignData?.imageUri ?? '').then((base64Uri) => {
       //     const file = base64ToFile(
