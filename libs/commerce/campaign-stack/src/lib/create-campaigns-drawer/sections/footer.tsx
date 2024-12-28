@@ -152,7 +152,6 @@ export const CampaignFooter: React.FC<CampaignFooterProps> = ({
               },
               disabled: isSaveDisabled,
               backgroundColor: isSaveDisabled ? '#999' : '#32A7E8',
-              width: '62px',
               borderRadius: '4px',
             }}
           />

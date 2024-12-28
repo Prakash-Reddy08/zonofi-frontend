@@ -31,7 +31,8 @@ export const processText = (
     }[];
     templateDescription: string;
   },
-  theme: Theme
+  theme: Theme,
+  fontSize?: string
 ) => {
   const messages = campaignData?.messages?.map((x) => x?.value) ?? [];
   const processedText = campaignData?.templateDescription
@@ -58,7 +59,10 @@ export const processText = (
         <div
           key={index}
           dangerouslySetInnerHTML={{ __html: replacedSegment }}
-          style={{ ...theme.fontConfig.regular, ...globalStyles.font14 }}
+          style={{
+            ...theme.fontConfig.regular,
+            ...(fontSize ? { fontSize } : globalStyles.font14),
+          }}
         />
       );
     });

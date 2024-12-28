@@ -96,6 +96,73 @@ export const ZoDatePicker = (props: DatePickerProps) => {
     cursor: 'pointer',
     ...inputFieldProps,
   };
+  const handleClearDate = () => {
+    onChange(null); // Reset the date value
+    setOpen(false); // Close the popup
+  };
+
+  const CustomActionBar = ({ onAccept, onCancel }: any) => (
+    <div
+      style={{
+        display: 'flex',
+        justifyContent: 'space-between',
+        padding: '8px 16px',
+        borderTop: '1px solid #e0e0e0',
+      }}
+    >
+      <div
+        onClick={handleClearDate}
+        style={{
+          color: theme.secondary,
+          fontSize: 14,
+          textAlign: 'center',
+          textDecorationLine: 'underline',
+          ...theme.fontConfig.semiBold,
+          cursor: 'pointer',
+          lineHeight: '30px'
+        }}
+      >
+        Clear
+      </div>
+
+      <div>
+        <button
+          onClick={onCancel}
+          style={{
+            marginRight: 12,
+            width: 62,
+            height: 32,
+            borderRadius: 6,
+            fontSize: 14,
+            background: 'none',
+            border: 'none',
+            ...theme.fontConfig.semiBold,
+            cursor: 'pointer',
+            color: '#82807f',
+          }}
+        >
+          Cancel
+        </button>
+        <button
+          onClick={onAccept}
+          style={{
+            background: '#32A7E8',
+            border: 'none',
+            color: '#fff',
+            cursor: 'pointer',
+            fontSize: '14px',
+            width: 62,
+            height: 32,
+            borderRadius: 3,
+            ...theme.fontConfig.semiBold,
+          }}
+        >
+          Done
+        </button>
+      </div>
+    </div>
+  );
+
   return (
     <LocalizationProvider dateAdapter={AdapterDayjs}>
       <DatePicker
@@ -121,10 +188,12 @@ export const ZoDatePicker = (props: DatePickerProps) => {
           },
         }}
         onChange={(value) => {
-          console.log(value, 'value47')
-          onChange(value)
-        } }
+          onChange(value);
+        }}
         value={value ? dayjs(value) : null}
+        slots={{
+          actionBar: CustomActionBar,
+        }}
         slotProps={{
           textField: {
             onClick: () => {
@@ -137,7 +206,7 @@ export const ZoDatePicker = (props: DatePickerProps) => {
               style: {
                 ...theme.fontConfig.regular,
                 color: `${value || open ? '#091E42' : '#BFC0C2'}`,
-                ...(value || open ? {}: {marginTop: -10})
+                ...(value || open ? {} : { marginTop: -10 }),
               },
             },
             inputProps: {
