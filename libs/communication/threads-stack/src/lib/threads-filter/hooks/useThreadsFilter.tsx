@@ -32,12 +32,21 @@ import { SegmentGroup } from '../components/segment-Group/SegmentGroup';
 
 const tabsData = [
   { label: 'Transaction Status', value: '' },
-  { label: 'Team Members', value: 'Team Members' },
-  { label: 'Routes', value: 'Routes' },
-  { label: 'Customer Segments', value: 'Customer Segments' },
-  { label: "CFA's", value: "CFA's" },
-  { label: 'Divisions', value: 'Divisions' },
-  { label: 'Others', value: 'Others' },
+  { label: 'Team Members', value: 'Team Members', appliedText: 'teamMember' },
+  { label: 'Routes', value: 'Routes', appliedText: 'routes' },
+  {
+    label: 'Customer Segments',
+    value: 'Customer Segments',
+    appliedText: 'customerSegment',
+  },
+  {
+    label: 'Campaign Status',
+    value: 'Campaign Status',
+    appliedText: 'Campaign',
+  },
+  { label: "CFA's", value: "CFA's", appliedText: 'cfaList' },
+  { label: 'Divisions', value: 'Divisions', appliedText: 'divisionList' },
+  { label: 'Others', value: 'Others', appliedText: 'others' },
 ];
 
 const commonStyles = {
@@ -66,7 +75,7 @@ const otherFilter = {
   Type: ['New Customers'],
   Status: ['Locked', 'UnLocked'],
   Dispatch: ['Sent'],
-  'Whatsapp Communication': ['Active', 'Disabled'],
+  Whatsapp: ['Active', 'Disabled'],
 };
 
 export const useThreadsFilter = () => {
@@ -110,7 +119,29 @@ export const useThreadsFilter = () => {
           return tabsData.map((tab) => (
             <Tab
               key={tab.value}
-              label={tab.label}
+              label={
+                <span className="tab-label">
+                  {tab.label}
+                  {tab.appliedText
+                    ? localAppliedFilters[tab.appliedText]?.length > 0 && (
+                        <span className="tab-label-badge">
+                          {localAppliedFilters[tab.appliedText]?.length || 0}{' '}
+                        </span>
+                      )
+                    : // Calculate the total and render only if greater than 0
+                      (() => {
+                        const totalCount = Object.values(
+                          localAppliedFilters?.transactionStatus || {}
+                        ).reduce(
+                          (sum, eachArray) => sum + (eachArray?.length || 0),
+                          0
+                        );
+                        return totalCount > 0 ? (
+                          <span className="tab-label-badge">{totalCount}</span>
+                        ) : null;
+                      })()}
+                </span>
+              }
               value={tab.value}
               {...commonStyles}
             />
@@ -119,6 +150,7 @@ export const useThreadsFilter = () => {
           return [
             <Tab
               label="Transaction Type"
+              value=""
               className="threads-filter-tab comms-font-size-regular"
               style={{ ...theme.fontConfig.semiBold, alignItems: 'start' }}
               sx={{
@@ -151,13 +183,20 @@ export const useThreadsFilter = () => {
       }
     }
     return [];
-  }, [listThreadFiltersResponse, threadTabNavigationValue]);
+  }, [
+    listThreadFiltersResponse,
+    threadTabNavigationValue,
+    localAppliedFilters,
+  ]);
 
-  const onClickCheckboxTransaction = (item: string, key: string) => {
+  const onClickCheckboxTransaction = (
+    item: string,
+    key: string,
+    text: string
+  ) => {
+    console.log(item, key, text, 'onClkiccc');
     setLocalAppliedFilters((prevState) => {
-      let selectedTransactionStatuses: string[] = [
-        ...prevState?.transactionStatus?.[key],
-      ];
+      let selectedTransactionStatuses: string[] = [...prevState?.[text]?.[key]];
       if (selectedTransactionStatuses?.find((i) => i === item)) {
         selectedTransactionStatuses = selectedTransactionStatuses?.filter(
           (i) => i !== item
@@ -167,8 +206,8 @@ export const useThreadsFilter = () => {
       }
       return {
         ...prevState,
-        transactionStatus: {
-          ...prevState?.transactionStatus,
+        [text]: {
+          ...prevState?.[text],
           [key]: selectedTransactionStatuses,
         },
       };
@@ -523,7 +562,7 @@ export const useThreadsFilter = () => {
                 <DropDownFilter
                   statusesObj={otherFilter}
                   localAppliedFilters={localAppliedFilters}
-                  text="transactionStatus"
+                  text="others"
                   onClickCheckboxTransaction={onClickCheckboxTransaction}
                 />
               </div>
