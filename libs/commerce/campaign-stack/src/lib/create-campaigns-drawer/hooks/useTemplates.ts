@@ -96,7 +96,7 @@ export const useTemplates = () => {
             ?.replace('_2_zono_digital_prod_v1', '')
             ?.replace('_zono_digital_qa_v1', ''),
           environment: campaign?.name?.includes('prod') ? 'prod' : 'qa',
-          campaignName: messages_?.[0],
+          campaignName: '',
           campaignDescription,
           templateDescription: campaignBody?.text ?? '',
           productView,

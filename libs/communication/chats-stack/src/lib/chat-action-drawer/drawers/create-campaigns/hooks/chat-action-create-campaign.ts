@@ -110,6 +110,7 @@ export const useChatActionCreateCampaign = () => {
   const [addId, setAddId] = useState('');
   const [postId, setPostId] = useState('');
   const [selectedTemplate, setSelectedTemplate] = useState<CampaignTemplate>();
+  const [dateError, setDateError] = useState<string>('');
   const [timings, setTimings] = useState<{
     startDate: any;
     startTime: any;
@@ -388,7 +389,7 @@ export const useChatActionCreateCampaign = () => {
       const template = {
         campaignTitle: campaign?.name,
         environment: campaign?.name?.includes('prod') ? 'prod' : 'qa',
-        campaignName: messages_?.[0],
+        campaignName: data?.campaignName,
         campaignDescription,
         templateDescription: campaignBody?.text ?? '',
         productView: data?.imagePreview,
@@ -418,6 +419,30 @@ export const useChatActionCreateCampaign = () => {
     }
     data?.type && setSelectedCampaignType(data?.type);
     data?.imagePreview && setSelectedProductView(data?.imagePreview);
+
+    let dateError = '';
+    const start = !_.isEmpty(data?.startDate)
+      ? dayjs(data?.startDate, 'DD-MM-YYYY HH:mm:ss')
+      : '';
+    const end = !_.isEmpty(data?.endDate)
+      ? dayjs(data?.endDate, 'DD-MM-YYYY HH:mm:ss')
+      : '';
+    const now = dayjs(); // Current date and time
+    if (
+      (typeof start !== 'string' && start.isBefore(now)) ||
+      (typeof end !== 'string' && end.isBefore(now))
+    ) {
+      dateError =
+        'Both Start Date and End Date must be earlier than the current date and time';
+    } else if (
+      typeof start !== 'string' &&
+      typeof end !== 'string' &&
+      start.isAfter(end)
+    ) {
+      dateError = 'Start Date cannot be later than End Date';
+    }
+    setDateError(dateError);
+
     const timings = {
       ...(!_.isEmpty(data?.startDate)
         ? { startDate: dayjs(data?.startDate, 'DD-MM-YYYY HH:mm:ss') }
@@ -467,6 +492,47 @@ export const useChatActionCreateCampaign = () => {
         });
     }
   }, [campaignByIdResponse]);
+
+  useEffect(() => {
+    let dateError = '';
+    const start = !_.isEmpty(timings?.startDate)
+      ? dayjs(
+          `${timings?.startDate?.format('YYYY-MM-DD')} ${
+            !_.isEmpty(timings?.startTime)
+              ? timings?.startTime?.format('HH:mm:ss')
+              : '00:00:00'
+          }`,
+          'YYYY-MM-DD HH:mm:ss'
+        )
+      : '';
+    const end = !_.isEmpty(timings?.endDate)
+      ? dayjs(
+          `${timings?.endDate?.format('YYYY-MM-DD')} ${
+            !_.isEmpty(timings?.endTime)
+              ? timings?.endTime?.format('HH:mm:ss')
+              : '00:00:00'
+          }`,
+          'YYYY-MM-DD HH:mm:ss'
+        )
+      : '';
+
+    const now = dayjs(); // Current date and time
+    if (
+      (typeof start !== 'string' && start.isBefore(now)) ||
+      (typeof end !== 'string' && end.isBefore(now))
+    ) {
+      dateError =
+        'Note: Both Start Date and End Date must be earlier than the current date and time';
+    } else if (
+      typeof start !== 'string' &&
+      typeof end !== 'string' &&
+      start.isAfter(end)
+    ) {
+      dateError = 'Note: Start Date cannot be later than End Date';
+    }
+
+    setDateError(dateError);
+  }, [timings]);
 
   useEffect(() => {
     if (publishCampaignAPIResponse?.isSuccess) {
@@ -868,12 +934,15 @@ export const useChatActionCreateCampaign = () => {
         selectedProductView === 'LIST') ||
         selectedProductView === 'GALLERY') &&
         !_.isEmpty(campaignName) &&
+        ((whatsAddEnabled && !_.isEmpty(addId) && !_.isEmpty(postId)) ||
+          whatsAddEnabled === false) &&
         activeScreen === ActiveCampaignView.CREATE_CAMPAIGN_VIEW) ||
       (activeScreen === ActiveCampaignView.PRODUCT_SELECT_VIEW &&
         selectedProductIds?.length > 0) ||
       (activeScreen === ActiveCampaignView.PREVIEW_VIEW &&
         !(!_.isEmpty(timings.startDate) && _.isEmpty(timings.endDate)) &&
-        !(!_.isEmpty(timings.endDate) && _.isEmpty(timings.startDate)))
+        !(!_.isEmpty(timings.endDate) && _.isEmpty(timings.startDate)) &&
+        _.isEmpty(dateError))
     );
   }, [
     fileData,
@@ -882,8 +951,23 @@ export const useChatActionCreateCampaign = () => {
     selectedProductIds,
     selectedProductView,
     timings,
+    dateError,
+    whatsAddEnabled,
+    addId,
+    postId,
   ]);
 
+  const isSendEnable =
+    ((fileData?.uri &&
+      !_.isEmpty(fileData?.uri) &&
+      selectedProductView === 'LIST') ||
+      selectedProductView === 'GALLERY') &&
+    _.isEmpty(dateError) &&
+    ((whatsAddEnabled && !_.isEmpty(addId) && !_.isEmpty(postId)) ||
+      whatsAddEnabled == false) &&
+    !_.isEmpty(campaignName) &&
+    !(!_.isEmpty(timings.startDate) && _.isEmpty(timings.endDate)) &&
+    !(!_.isEmpty(timings.endDate) && _.isEmpty(timings.startDate));
   const openFileSelector = () => {
     getDocumentAsync({})
       .then((result: any) => {
@@ -1013,6 +1097,7 @@ export const useChatActionCreateCampaign = () => {
     clearData,
     setSelectedIds,
     isContinueEnable,
+    isSendEnable,
     currentChannel,
     fileSize,
     uploadedFileDetails,
@@ -1037,5 +1122,6 @@ export const useChatActionCreateCampaign = () => {
     setTimings,
     timings,
     workspace,
+    dateError,
   };
 };

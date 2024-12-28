@@ -42,7 +42,19 @@ export const CampaignFooter: React.FC<CampaignFooterProps> = ({
   const getLeftContent = () => {
     switch (currentStep) {
       case 'Details':
-        return <div />;
+        return (
+          <div style={{ alignSelf: 'center' }}>
+            {!_.isEmpty(campaignData?.dateError) &&
+              actionType === CampaignActionType.CAMPAIGN_EDIT && (
+                <GetString
+                  text={`${campaignData?.dateError}*`}
+                  fontColor="#d2340a"
+                  style={{ fontStyle: 'italic' }}
+                  fontSize="12px"
+                />
+              )}
+          </div>
+        );
       case 'Products':
         return isEmpty(campaignData.productsIds) ? (
           <div />
@@ -80,7 +92,18 @@ export const CampaignFooter: React.FC<CampaignFooterProps> = ({
           />
         );
       case 'Preview':
-        return <div />;
+        return (
+          <div style={{ alignSelf: 'center' }}>
+            {!_.isEmpty(campaignData?.dateError) && (
+              <GetString
+                text={`${campaignData?.dateError}*`}
+                fontColor="#d2340a"
+                style={{ fontStyle: 'italic' }}
+                fontSize="12px"
+              />
+            )}
+          </div>
+        );
       default:
         return <div />;
     }
