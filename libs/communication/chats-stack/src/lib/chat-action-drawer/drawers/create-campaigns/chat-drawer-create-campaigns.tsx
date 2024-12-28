@@ -571,6 +571,12 @@ export const ChatDrawerForCreateCampaign: React.FC<
                       fontStyle="semibold"
                       style={globalStyles.mT20}
                     />
+                    <GetString
+                      text="Select the values required for the message"
+                      fontSize="12px"
+                      fontColor="#8C8C8C"
+                      style={{ ...globalStyles.mT2_5 }}
+                    />
                     {selectedTemplate?.messages?.map((item, index) => {
                       const selectedItem = item;
                       return item?.id === CampaignMessage.CUSTOM_MESSAGE ? (
@@ -836,6 +842,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
                               style={{
                                 ...theme.fontConfig.regular,
                                 ...globalStyles.font12,
+                                color: '#8C8C8C',
                               }}
                             >
                               Display products with prices for your buyers to
@@ -844,45 +851,51 @@ export const ChatDrawerForCreateCampaign: React.FC<
                           </div>
                         }
                       />
-                      <FormControlLabel
-                        value="ENQUIRY"
-                        style={{ alignItems: 'flex-start' }}
-                        control={
-                          <Radio
-                            style={{
-                              zIndex: 20,
-                              fontSize: 20,
-                              color: '#32A7E8',
-                            }}
-                            checked={selectedCampaignType === 'ENQUIRY'}
-                          />
-                        }
-                        label={
-                          <div
-                            style={{ ...globalStyles.flexColumn, marginTop: 8 }}
-                          >
+                      {selectedProductView === 'LIST' && (
+                        <FormControlLabel
+                          value="ENQUIRY"
+                          style={{ alignItems: 'flex-start' }}
+                          control={
+                            <Radio
+                              style={{
+                                zIndex: 20,
+                                fontSize: 20,
+                                color: '#32A7E8',
+                              }}
+                              checked={selectedCampaignType === 'ENQUIRY'}
+                            />
+                          }
+                          label={
                             <div
                               style={{
-                                ...theme.fontConfig.semiBold,
-                                ...globalStyles.font14,
+                                ...globalStyles.flexColumn,
+                                marginTop: 8,
+                              }}
+                            >
+                              <div
+                                style={{
+                                  ...theme.fontConfig.semiBold,
+                                  ...globalStyles.font14,
 
-                                lineHeight: '19px',
-                              }}
-                            >
-                              Book Enquires
+                                  lineHeight: '19px',
+                                }}
+                              >
+                                Book Enquires
+                              </div>
+                              <div
+                                style={{
+                                  ...theme.fontConfig.regular,
+                                  ...globalStyles.font12,
+                                  color: '#8C8C8C',
+                                }}
+                              >
+                                Display products without prices for your buyers
+                                to enquire about prices
+                              </div>
                             </div>
-                            <div
-                              style={{
-                                ...theme.fontConfig.regular,
-                                ...globalStyles.font12,
-                              }}
-                            >
-                              Display products without prices for your buyers to
-                              enquire about prices
-                            </div>
-                          </div>
-                        }
-                      />
+                          }
+                        />
+                      )}
                     </RadioGroup>
                   </>
                 ) : (
@@ -993,6 +1006,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
                       text="Integrate with your Facebook ads. Use this data to track and optimize ad performance seamlessly."
                       fontSize="12px"
                       style={globalStyles.mT6}
+                      fontColor="#8C8C8C"
                     />
 
                     {whatsAddEnabled && (

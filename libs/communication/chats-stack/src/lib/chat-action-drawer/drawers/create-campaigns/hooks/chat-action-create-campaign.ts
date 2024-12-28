@@ -352,11 +352,6 @@ export const useChatActionCreateCampaign = () => {
           /\*?\{\{(\d)\}\}\*?/g,
           (_, index) => bodyTextValues[index - 1]
         ) ?? '';
-      const productView = campaign?.components?.some(
-        (x) => x?.type === 'CAROUSEL'
-      )
-        ? 'GALLERY'
-        : 'LIST';
       const imageUri = headerBody?.example?.header_handle?.[0] ?? '';
       const productList =
         carouselBody?.cards?.map((x) => {
@@ -381,11 +376,11 @@ export const useChatActionCreateCampaign = () => {
       const messages = campaignBody?.example?.body_text?.[0]
         ? campaignBody?.example?.body_text?.[0]?.map((value, index) => ({
             id: Object.values(CampaignMessage)?.includes(
-              value as CampaignMessage
+              value?.replace('{{', '')?.replace('}}', '') as CampaignMessage
             )
               ? value
               : CampaignMessage.CUSTOM_MESSAGE,
-            value: value,
+            value: value?.replace('{{', '')?.replace('}}', ''),
             msgId: `message${index + 1}`,
           }))
         : [];
@@ -396,7 +391,7 @@ export const useChatActionCreateCampaign = () => {
         campaignName: messages_?.[0],
         campaignDescription,
         templateDescription: campaignBody?.text ?? '',
-        productView,
+        productView: data?.imagePreview,
         imageUri,
         productList,
         messages,
@@ -422,7 +417,6 @@ export const useChatActionCreateCampaign = () => {
       setFileUploaded(false);
     }
     data?.type && setSelectedCampaignType(data?.type);
-
     data?.imagePreview && setSelectedProductView(data?.imagePreview);
     const timings = {
       ...(!_.isEmpty(data?.startDate)
@@ -611,7 +605,7 @@ export const useChatActionCreateCampaign = () => {
           !_.isEmpty(timings?.endTime)
             ? timings?.endTime?.format('HH:mm:ss')
             : '00:00:00'
-        } ` || ''
+        }` || ''
       );
     }
 

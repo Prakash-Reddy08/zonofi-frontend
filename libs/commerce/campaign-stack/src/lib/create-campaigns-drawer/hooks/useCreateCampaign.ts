@@ -254,11 +254,11 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
       const messages = campaignBody?.example?.body_text?.[0]
         ? campaignBody?.example?.body_text?.[0]?.map((value, index) => ({
             id: Object.values(CampaignMessage)?.includes(
-              value as CampaignMessage
+              value?.replace('{{', '')?.replace('}}', '') as CampaignMessage
             )
               ? value
               : CampaignMessage.CUSTOM_MESSAGE,
-            value: value,
+            value: value?.replace('{{', '')?.replace('}}', ''),
             msgId: `message${index + 1}`,
           }))
         : [];
@@ -386,7 +386,7 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
             !_.isEmpty(campaignData?.endTime)
               ? campaignData?.endTime?.format('HH:mm:ss')
               : '00:00:00'
-          } ` || ''
+          }` || ''
         );
       }
 
