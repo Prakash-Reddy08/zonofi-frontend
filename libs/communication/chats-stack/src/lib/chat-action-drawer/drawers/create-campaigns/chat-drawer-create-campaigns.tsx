@@ -126,6 +126,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
     setTimings,
     timings,
     workspace,
+    dateError,
   } = useChatActionCreateCampaign();
 
   const CustomTextFieldProps = {
@@ -1159,6 +1160,17 @@ export const ChatDrawerForCreateCampaign: React.FC<
                     : ''}
                 </div>
               </div>
+            ) : activeScreen === ActiveCampaignView.CREATE_CAMPAIGN_VIEW ? (
+              <div>
+                {!_.isEmpty(dateError) && (
+                  <GetString
+                    text={`${dateError}*`}
+                    fontColor="#d2340a"
+                    style={{ fontStyle: 'italic', ...globalStyles.mL14 }}
+                    fontSize="12px"
+                  />
+                )}
+              </div>
             ) : (
               <div />
             )}
@@ -1284,11 +1296,24 @@ export const ChatDrawerForCreateCampaign: React.FC<
                 className="footer-left-content"
                 style={theme.fontConfig.semiBold}
               >
-                {activeScreen === ActiveCampaignView.CREATE_CAMPAIGN_VIEW
-                  ? `Select Products`
-                  : activeScreen === ActiveCampaignView.PRODUCT_SELECT_VIEW
-                  ? `${selectedProductIds?.length} Products Selected`
-                  : ''}
+                {activeScreen === ActiveCampaignView.CREATE_CAMPAIGN_VIEW ? (
+                  `Select Products`
+                ) : activeScreen === ActiveCampaignView.PRODUCT_SELECT_VIEW ? (
+                  `${selectedProductIds?.length} Products Selected`
+                ) : activeScreen === ActiveCampaignView.PREVIEW_VIEW ? (
+                  <div>
+                    {!_.isEmpty(dateError) && (
+                      <GetString
+                        text={`${dateError}*`}
+                        fontColor="#d2340a"
+                        style={{ fontStyle: 'italic' }}
+                        fontSize="12px"
+                      />
+                    )}
+                  </div>
+                ) : (
+                  ''
+                )}
               </div>
             </div>
             <div style={globalStyles.displayFlex}>
