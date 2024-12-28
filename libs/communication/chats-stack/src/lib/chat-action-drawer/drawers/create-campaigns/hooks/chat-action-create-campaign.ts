@@ -389,7 +389,7 @@ export const useChatActionCreateCampaign = () => {
       const template = {
         campaignTitle: campaign?.name,
         environment: campaign?.name?.includes('prod') ? 'prod' : 'qa',
-        campaignName: messages_?.[0],
+        campaignName: data?.campaignName,
         campaignDescription,
         templateDescription: campaignBody?.text ?? '',
         productView: data?.imagePreview,
@@ -934,10 +934,9 @@ export const useChatActionCreateCampaign = () => {
         selectedProductView === 'LIST') ||
         selectedProductView === 'GALLERY') &&
         !_.isEmpty(campaignName) &&
+        ((whatsAddEnabled && !_.isEmpty(addId) && !_.isEmpty(postId)) ||
+          whatsAddEnabled === false) &&
         activeScreen === ActiveCampaignView.CREATE_CAMPAIGN_VIEW) ||
-      (activeScreen === ActiveCampaignView.CREATE_CAMPAIGN_VIEW &&
-        !_.isUndefined(selectedCampaignId) &&
-        _.isEmpty(dateError)) ||
       (activeScreen === ActiveCampaignView.PRODUCT_SELECT_VIEW &&
         selectedProductIds?.length > 0) ||
       (activeScreen === ActiveCampaignView.PREVIEW_VIEW &&
@@ -952,8 +951,23 @@ export const useChatActionCreateCampaign = () => {
     selectedProductIds,
     selectedProductView,
     timings,
+    dateError,
+    whatsAddEnabled,
+    addId,
+    postId,
   ]);
 
+  const isSendEnable =
+    ((fileData?.uri &&
+      !_.isEmpty(fileData?.uri) &&
+      selectedProductView === 'LIST') ||
+      selectedProductView === 'GALLERY') &&
+    _.isEmpty(dateError) &&
+    ((whatsAddEnabled && !_.isEmpty(addId) && !_.isEmpty(postId)) ||
+      whatsAddEnabled == false) &&
+    !_.isEmpty(campaignName) &&
+    !(!_.isEmpty(timings.startDate) && _.isEmpty(timings.endDate)) &&
+    !(!_.isEmpty(timings.endDate) && _.isEmpty(timings.startDate));
   const openFileSelector = () => {
     getDocumentAsync({})
       .then((result: any) => {
@@ -1083,6 +1097,7 @@ export const useChatActionCreateCampaign = () => {
     clearData,
     setSelectedIds,
     isContinueEnable,
+    isSendEnable,
     currentChannel,
     fileSize,
     uploadedFileDetails,

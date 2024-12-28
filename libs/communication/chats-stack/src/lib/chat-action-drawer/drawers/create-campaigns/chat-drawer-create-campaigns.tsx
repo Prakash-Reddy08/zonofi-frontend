@@ -103,6 +103,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
     currentChannel,
     setSelectedIds,
     isContinueEnable,
+    isSendEnable,
     fileSize,
     uploadedFileDetails,
     setToastMsg,
@@ -419,6 +420,19 @@ export const ChatDrawerForCreateCampaign: React.FC<
     </>
   );
 
+  const renderDateError = () => (
+    <div>
+      {!_.isEmpty(dateError) && (
+        <GetString
+          text={`${dateError}*`}
+          fontColor="#d2340a"
+          style={{ fontStyle: 'italic', ...globalStyles.mL14 }}
+          fontSize="12px"
+        />
+      )}
+    </div>
+  );
+
   const renderCreateCampaignView = () => (
     <main className="chat-drawer-main create-campaign-container">
       {_.isUndefined(selectedCampaignId) ? (
@@ -503,45 +517,20 @@ export const ChatDrawerForCreateCampaign: React.FC<
                 {activeScreen === ActiveCampaignView.PREVIEW_VIEW &&
                   renderScheduler()}
                 {campaignEdit ? (
-                  <div style={globalStyles.mT20}>
-                    <TextField
-                      variant="outlined"
-                      inputProps={{
-                        style: { fontSize: 14 },
-                        maxLength: 200,
-                      }}
-                      InputLabelProps={{
-                        style: { fontSize: 14, lineHeight: '17px' },
-                      }}
-                      label={'Campaign Name'}
+                  <div>
+                    <GetString
+                      text="Campaign Name"
+                      fontStyle="semibold"
+                      style={{ ...globalStyles.mT20, ...globalStyles.mB8 }}
+                    />
+                    <InputText
                       name={'Campaign Name*'}
-                      id={'name'}
-                      key={'name'}
-                      placeholder={'Enter campaign title'}
-                      required={true}
-                      onChange={(e) => setCampaignName(e?.target?.value)}
-                      value={campaignName}
-                      disabled={false}
-                      className="text-input"
-                      style={{
-                        fontFamily: theme.fontConfig.regular.fontFamily,
-                        height: 44,
-                        width: '100%',
+                      onBlur={() => {}}
+                      placeholder="Enter"
+                      inputFieldProps={{
+                        value: campaignName,
+                        onChange: (e) => setCampaignName(e?.target?.value),
                       }}
-                      sx={CustomTextFieldProps}
-                      InputProps={{
-                        sx: {
-                          borderRadius: '6px',
-                          height: '42px',
-                          ...theme.fontConfig.regular,
-                          fontSize: 14,
-                        },
-                        className: 'comms-font-size-regular',
-                        startAdornment: null,
-                        endAdornment: null,
-                      }}
-                      error={false}
-                      helperText={null}
                     />
                   </div>
                 ) : (
@@ -1085,7 +1074,9 @@ export const ChatDrawerForCreateCampaign: React.FC<
                 )}
 
                 {!campaignEdit &&
-                  activeScreen === ActiveCampaignView.PREVIEW_VIEW && (
+                  (activeScreen === ActiveCampaignView.PREVIEW_VIEW ||
+                    activeScreen ===
+                      ActiveCampaignView.CREATE_CAMPAIGN_VIEW) && (
                     <>
                       <GetString
                         text={'Total Products'}
@@ -1152,7 +1143,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
                 >
                   {activeScreen === ActiveCampaignView.CREATE_CAMPAIGN_VIEW &&
                   selectedCampaignId
-                    ? `${selectedProductIds?.length} Products Selected`
+                    ? renderDateError()
                     : activeScreen === ActiveCampaignView.PRODUCT_SELECT_VIEW
                     ? `${selectedProductIds?.length} Products Selected`
                     : activeScreen === ActiveCampaignView.CREATE_CAMPAIGN_VIEW
@@ -1161,16 +1152,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
                 </div>
               </div>
             ) : activeScreen === ActiveCampaignView.CREATE_CAMPAIGN_VIEW ? (
-              <div>
-                {!_.isEmpty(dateError) && (
-                  <GetString
-                    text={`${dateError}*`}
-                    fontColor="#d2340a"
-                    style={{ fontStyle: 'italic', ...globalStyles.mL14 }}
-                    fontSize="12px"
-                  />
-                )}
-              </div>
+              renderDateError()
             ) : (
               <div />
             )}
@@ -1192,11 +1174,11 @@ export const ChatDrawerForCreateCampaign: React.FC<
                       className="save-campaign-button"
                       style={{
                         ...theme.fontConfig.semiBold,
-                        cursor: isSaveDisabled ? 'default' : 'pointer',
-                        backgroundColor: isSaveDisabled ? '#999' : '#32A7E8',
+                        cursor: isSendEnable ? 'pointer' : 'default',
+                        backgroundColor: isSendEnable ? '#32A7E8' : '#999',
                       }}
                       onClick={() => {
-                        if (!isSaveDisabled) {
+                        if (isSendEnable) {
                           setSendNow(false);
                           fetchCreateCampaign(false, 'update', 'details');
                           setCampaignEdit(false);
@@ -1268,14 +1250,16 @@ export const ChatDrawerForCreateCampaign: React.FC<
                   <div
                     className="save-campaign-button"
                     onClick={() => {
-                      setSendNow(true);
-                      fetchCreateCampaign(true, 'update', '');
-                      sendCampaigns();
+                      if (isSendEnable) {
+                        setSendNow(true);
+                        fetchCreateCampaign(true, 'update', '');
+                        sendCampaigns();
+                      }
                     }}
                     style={{
                       ...theme.fontConfig.semiBold,
-                      backgroundColor: isContinueEnable ? '#32A7E8' : '#999',
-                      cursor: isContinueEnable ? 'pointer' : 'default',
+                      backgroundColor: isSendEnable ? '#32A7E8' : '#999',
+                      cursor: isSendEnable ? 'pointer' : 'default',
                       ...globalStyles.mR10,
                     }}
                   >
