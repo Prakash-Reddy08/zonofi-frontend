@@ -29,7 +29,8 @@ export const processText = (
     }[];
     templateDescription: string;
   },
-  theme: Theme
+  theme: Theme,
+  heighlightText?: boolean
 ) => {
   const messages = campaignData?.messages?.map((x) => x?.value) ?? [];
   const processedText = campaignData?.templateDescription
@@ -45,6 +46,10 @@ export const processText = (
               ? `<span style="color: #32A7E8;">${`{[${
                   messages[parseInt(number) - 1]
                 }]}`}</span>`
+              : heighlightText
+              ? `<span style="color: #32A7E8; text-decoration:underline;">${
+                  messages[parseInt(number) - 1]
+                }</span>`
               : messages[parseInt(number) - 1]
             : `<span style="color: #32A7E8;">${`{[${number}]}`}</span>`;
           return message;
@@ -71,7 +76,7 @@ export const processProductText = (
   theme: Theme
 ) => {
   // const messages = productData?.messages;
-  const messages = ['Product Name', '0']
+  const messages = ['Product Name', '0'];
   const processedText = productData?.productDescription
     ?.split('\n\n')
     .map((segment, index) => {

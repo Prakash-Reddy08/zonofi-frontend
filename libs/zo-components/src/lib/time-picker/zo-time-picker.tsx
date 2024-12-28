@@ -87,6 +87,15 @@ export const ZoTimePicker = (props: TimePickerProps) => {
     setOpen(false); // Close the popup
   };
 
+  // Disable all minutes except 00 and 30
+  const shouldDisableTime = (value: Dayjs, view: any) => {
+    if (view === 'minutes') {
+      const minute = value.minute();
+      return minute !== 0 && minute !== 30;
+    }
+    return false;
+  };
+
   const CustomActionBar = ({ onAccept, onCancel }: any) => (
     <div
       style={{
@@ -156,6 +165,7 @@ export const ZoTimePicker = (props: TimePickerProps) => {
             },
           },
         }}
+        shouldDisableTime={shouldDisableTime}
         slots={{
           actionBar: CustomActionBar,
         }}
