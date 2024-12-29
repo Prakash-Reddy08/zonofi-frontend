@@ -118,8 +118,6 @@ export const SellerThreadsView: React.FC<SellerThreadsViewProps> = ({
     }
   };
 
-  console.log('SellerThreadsView =====>', threadsData);
-
   return (
     <>
       <ThreadsTabNavigator
