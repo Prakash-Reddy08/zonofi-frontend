@@ -549,7 +549,6 @@ export const useChatActionCreateCampaign = () => {
 
   useEffect(() => {
     if (selectedTemplate) {
-      setCampaignName(selectedTemplate?.campaignName ?? '');
       setSelectedProductView(selectedTemplate?.productView ?? '');
     }
   }, [selectedTemplate]);

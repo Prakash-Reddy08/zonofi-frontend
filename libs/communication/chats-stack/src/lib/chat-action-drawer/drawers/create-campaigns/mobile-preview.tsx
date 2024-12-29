@@ -262,6 +262,7 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
               <GetString
                 text={`🏠 ${workspace.spaceName}`}
                 fontStyle="semibold"
+                style={{...globalStyles.mB2}}
               />
               <div>
                 {processText(
@@ -307,14 +308,7 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
               <GetString
                 text={`🏠 ${workspace.spaceName}`}
                 fontStyle="semibold"
-              />
-              <GetString
-                text={
-                  campaignName ? campaignName : 'Campaign name appears here'
-                }
-                fontStyle="semibold"
-                fontSize="14px"
-                style={{ ...globalStyles.mT2, ...globalStyles.mB3 }}
+                style={{...globalStyles.mB2}}
               />
               <div>
                 {processText(
