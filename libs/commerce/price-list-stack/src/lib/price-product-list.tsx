@@ -261,8 +261,8 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
           productPriceList: {
             sellerWorkspaceId: selectedPrincipal,
             searchKey: searchKey,
-            priceListId: priceListId,
           },
+          priceListId: priceListId,
           dispatchFilters: isFilterEmpty(),
         });
       }
@@ -322,7 +322,7 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
         ?.flatMap((x) => x.productVariants)
         .map((pvItems, index) => {
           inputData.push({
-            id: pvItems.productVariantId.toString(),
+            id: pvItems?.productVariantId.toString(),
             price: '',
             ptr: '',
             isModified: false,

@@ -305,11 +305,11 @@ export const PriceListUpload: React.FC = () => {
     if (priceListId && updatePriceList) {
       priceListDetails({
         productPriceList: {
-          priceListId: priceListId,
-          includeAllProducts: true, 
           sellerWorkspaceId: selectedPrincipal,
         },
         dispatchFilters: false,
+        priceListId: priceListId,
+        includeAllProducts: false
       });
     }
   }, [priceListId, updatePriceList]);
@@ -342,7 +342,7 @@ export const PriceListUpload: React.FC = () => {
         codeErr: false,
         dateSelected: 'activateEndStart',
         pincode: responseData?.pinCodes,
-        modifiedList: priceListDetailsResponse?.data?.existingProductList
+        modifiedList: priceListDetailsResponse?.data?.products
           ?.flatMap((x) => x?.productVariants)
           ?.map((pvItems, index) => {
             return {
@@ -369,10 +369,10 @@ export const PriceListUpload: React.FC = () => {
 
         cfaValue: cfaValue,
         customerValue: customerValue,
-        cfaIds: cfaValue.map((item) => item.id),
-        customerIds: customerValue.map((item) => item.id),
-        cfaName: cfaValue.map((item) => item.name),
-        customerName: customerValue.map((item) => item.name),
+        cfaIds: cfaValue?.map((item) => item.id),
+        customerIds: customerValue?.map((item) => item.id),
+        cfaName: cfaValue?.map((item) => item.name),
+        customerName: customerValue?.map((item) => item.name),
       });
     }
   }, [priceListDetailsResponse]);

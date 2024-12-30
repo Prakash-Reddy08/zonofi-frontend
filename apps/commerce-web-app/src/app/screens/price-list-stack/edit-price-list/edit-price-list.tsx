@@ -117,22 +117,22 @@ export const EditPriceList = () => {
   useEffect(() => {
     priceListDetails({
       productPriceList: {
-        priceListId: priceListId,
-        // isDetails: true,
-        sellerWorkspaceId: selectedPrincipal,
-        includeAllProducts: true
+        sellerWorkspaceId: selectedPrincipal
       },
       dispatchFilters: false,
+      includeAllProducts: false,
+      priceListId: priceListId,
     });
   }, []);
 
   useEffect(() => {
-    if (priceListDetailsResponse.isSuccess) {
-      const details = priceListDetailsResponse?.data?.priceList[0];
+    if (priceListDetailsResponse.isSuccess, priceListDetailsResponse.data) {
+      const details = priceListDetailsResponse?.data?.priceList?.[0];
       const allCfalNames = details?.cfas?.map((item) => item?.cfaName);
       const allCustomerNames = details?.customers?.map(
         (item) => item?.customerName
       );
+      console.log('details', details)
       setDetails({
         name: details.name,
         code: details.code,
@@ -147,18 +147,12 @@ export const EditPriceList = () => {
       setCustomerNames(allCustomerNames);
       setPincodes(details?.pinCodes);
 
-      const data: any = priceListDetailsResponse?.data?.existingProductList
+      const data: any = priceListDetailsResponse?.data?.products
         ?.flatMap((x) => x.productVariants)
         .map((pvItems, index) => {
           return {
             sNo: index + 1,
-            skuCode: {
-              title: pvItems?.sku,
-              isHyperLink: true,
-              navigate: () => {
-                onOpenDrawer(pvItems.id);
-              },
-            }, 
+            skuCode: pvItems?.sku, 
             productTitle: pvItems?.name || '-',
             status: pvItems?.enabled ? 'ACTIVE' : 'EXPIRED',
             categories:
@@ -169,10 +163,10 @@ export const EditPriceList = () => {
             newBuyingPrice: pvItems?.price / 100,
             newSellingPrice: pvItems?.PTR / 100,
           };
-        });
+        }) ?? [];
 
       const modifiedIndices =
-        priceListDetailsResponse?.data?.existingProductList?.flatMap(
+        priceListDetailsResponse?.data?.products?.flatMap(
           (item, index) => (item.isModified ? [index] : [])
         );
       setModifiedRow(modifiedIndices);
@@ -294,7 +288,7 @@ export const EditPriceList = () => {
     let res = 0;
 
     if (priceListDetailsResponse?.isSuccess) {
-      priceListDetailsResponse?.data?.existingProductList?.forEach(
+      priceListDetailsResponse?.data?.products?.forEach(
         (product) => {
           if (product?.isModified) {
             res++;
@@ -418,7 +412,7 @@ export const EditPriceList = () => {
             subHeaderRight={true}
             subHeading={{
               text: `${countModifiedIndices} of ${
-                priceListDetailsResponse?.data?.existingProductList?.length ||
+                priceListDetailsResponse?.data?.products?.length ||
                 0
               } showing modified`,
             }}
