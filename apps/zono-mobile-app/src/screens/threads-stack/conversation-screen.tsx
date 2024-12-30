@@ -119,10 +119,25 @@ export const ConversationScreen: React.FC<
     });
   };
 
+  const onUpdateSelectedPrincipal = () => {
+    console.log('selectedPrincipal => ', channel);
+    dispatch(
+      updateSelectedPrincipal({
+        customerName: channel?.customerName || '',
+        id: channelId || '',
+        inviteId: channel?.customerId,
+        principalWorkspaceId: channel?.sellerWorkspaceId || workspaceId,
+        spaceName: channel?.customerDetails?.spaceName || channel?.customerName,
+        workspaceId: channel?.sellerWorkspaceId || '',
+      })
+    );
+  };
+
   useEffect(() => {
     if (open) {
       switch (actionType) {
         case ChatActionType.VIEW_ORDER:
+          onUpdateSelectedPrincipal();
           // @ts-ignore
           navigation.navigate(ZONOAPPROUTES.ORDER_STACK, {
             screen: ZONOAPPROUTES.ORDER_DETAILS_SCREEN,
@@ -191,22 +206,12 @@ export const ConversationScreen: React.FC<
           });
           break;
         case ChatActionType.CREATE_ORDER:
+          onUpdateSelectedPrincipal();
           //@ts-ignore
           navigation.navigate(ZONOAPPROUTES.CAMPAIGN_STACK, {
             screen: ZONOAPPROUTES.CAMPAIGN_ORDER_SCREEN,
             params: { id: entityId },
           });
-          dispatch(
-            updateSelectedPrincipal({
-              customerName: channel?.customerName || '',
-              id: channelId || '',
-              inviteId: channel?.customerId,
-              principalWorkspaceId: channel?.sellerWorkspaceId || workspaceId,
-              spaceName:
-                channel?.customerDetails?.spaceName || channel?.customerName,
-              workspaceId: channel?.sellerWorkspaceId || '',
-            })
-          );
           break;
         default:
           break;
@@ -266,7 +271,7 @@ export const ConversationScreen: React.FC<
         teamMemberId: teamMemberId,
       });
     }
-  }, [channel]);
+  }, [channel?.sellerWorkspaceId]);
 
   useEffect(() => {
     return () => {
