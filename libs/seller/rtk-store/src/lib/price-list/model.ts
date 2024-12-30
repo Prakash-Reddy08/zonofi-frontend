@@ -170,7 +170,7 @@ export enum CriteriaEnum {
   PINCODE_CFA = 'pinCode-cfa-price',
   PINCODE_CUSTOMER = 'pinCode-customer-price',
   PINCODE_CFA_CUSTOMER = 'pinCode-cfa-customer-price',
-  SEGMENT = 'segment-price',
+  SEGMENT = 'customer-segment',
 }
 
 export interface CreatePriceListBody {
