@@ -24,7 +24,7 @@ interface AboutChannelViewProps {
   channelDetails: IChannelDetails;
   setChannelDetails: React.Dispatch<React.SetStateAction<IChannelDetails>>;
   currentChannelFolderId: string;
-  screen?: ScreenType;
+  screen: ScreenType;
 }
 export const AboutChannelView: React.FC<AboutChannelViewProps> = ({
   showEditView,
@@ -112,6 +112,7 @@ export const AboutChannelView: React.FC<AboutChannelViewProps> = ({
           onChange={handleIconChange}
           disable={!isEditView}
           transactionType={channelDetails.transactionType}
+          screen={screen}
         />
         <div className="form-main">
           <div className="form-inputs">

@@ -61,6 +61,7 @@ export const ChannelDetailsDrawerV2: React.FC<IChannelDetailsDrawerV2Props> = ({
         ...prev,
         id: currentChannel.id,
         name: currentChannel.channelName,
+        emojiId: currentChannel.emojiId,
         folder: {
           ...prev.folder,
           value: currentChannel.folderId || '',

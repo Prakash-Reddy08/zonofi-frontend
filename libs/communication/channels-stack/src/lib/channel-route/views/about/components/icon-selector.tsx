@@ -5,12 +5,14 @@ import Picker, { Emoji, Theme } from 'emoji-picker-react';
 import { useOuterClick } from '@zonofi/communication-chats-stack';
 import { IssueAvatarMap } from '@zonofi/chats-web';
 import { ChannelDetails, IssueTransactionType } from '@zonofi/seller-rtk-store';
+import { ScreenType } from '../../../../channel-details-drawer-v2/channel-details-drawer-v2';
 
 interface EditableComponentProps {
   emojiId?: string;
   onChange: (id: string) => void;
   disable?: boolean;
   transactionType?: ChannelDetails['transactionType'];
+  screen: ScreenType;
 }
 
 export const IconSelector: React.FC<EditableComponentProps> = ({
@@ -18,6 +20,7 @@ export const IconSelector: React.FC<EditableComponentProps> = ({
   onChange,
   disable,
   transactionType,
+  screen,
 }) => {
   const [isEditing, setIsEditing] = useState(false);
 
@@ -33,15 +36,14 @@ export const IconSelector: React.FC<EditableComponentProps> = ({
   return (
     <div className="icon-selector-main">
       <div className="icon-selector">
-        {false ? (
+        {screen === 'channel' ? (
           <>
-            {' '}
             <span className="icon-selector-selected-icon primary-font-bold">
               {emojiId ? <Emoji unified={emojiId} /> : '#'}
             </span>
             <div className="icon-selector-edit" onClick={handleEditClick}>
               <Z_SVGS.PencilIcon width={12} height={12} />
-            </div>{' '}
+            </div>
           </>
         ) : (
           <img
