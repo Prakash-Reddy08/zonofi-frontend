@@ -40,7 +40,6 @@ export const AboutChannelView: React.FC<AboutChannelViewProps> = ({
   const [updateChannelAPI, updateChannelAPIResponse] =
     useCreateChannelMutation();
   const [moveChannel, moveChannelResponse] = useMoveChannelMutation();
-  const [saving, setSaving] = useState(false);
   const onSave = async () => {
     const defaultPayload = {
       workspaceId,
@@ -48,7 +47,6 @@ export const AboutChannelView: React.FC<AboutChannelViewProps> = ({
       sellerWorkspaceId:
         sellerWorkspaceId === '' ? workspaceId : sellerWorkspaceId,
     };
-    setSaving(true);
     if (
       currentChannelFolderId.trim() &&
       channelDetails.folder.value.trim() &&
@@ -70,7 +68,6 @@ export const AboutChannelView: React.FC<AboutChannelViewProps> = ({
       emojiId: channelDetails.emojiId,
       folderId: channelDetails.folder.value,
     });
-    setSaving(false);
   };
   const {
     handleIconChange,
@@ -195,7 +192,14 @@ export const AboutChannelView: React.FC<AboutChannelViewProps> = ({
                   }}
                   style={{ backgroundColor: 'transparent', color: '#32A7E8' }}
                 />
-                <ZoButton isLoading={saving} onClick={onSave} label={'Save'} />
+                <ZoButton
+                  isLoading={
+                    updateChannelAPIResponse.isLoading ||
+                    moveChannelResponse.isLoading
+                  }
+                  onClick={onSave}
+                  label={'Save'}
+                />
               </div>
             ) : (
               <ZoButton
