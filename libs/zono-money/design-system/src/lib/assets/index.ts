@@ -31,6 +31,7 @@ import Offer2 from './pngs/offer2.png';
 import Offer3 from './pngs/offer3.png';
 import Offer4 from './pngs/offer4.png';
 import Gpay from './pngs/Gpay_icon.png';
+import Kyc from './pngs/kycImage.png';
 import UserLogin from './svgs/login_user.svg';
 import ZCoinBackground from './svgs/Zcoins.svg';
 import Promo from './svgs/promo.svg';
@@ -202,6 +203,7 @@ export const PNGS = {
   Offer3: Offer3,
   Offer4: Offer4,
   Gpay: Gpay,
+  Kyc: Kyc,
 };
 
 export const ICONS = {

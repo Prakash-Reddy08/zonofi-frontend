@@ -86,6 +86,7 @@ export const WEBROUTES = {
   CAMPAIGN: '/campaign',
   CATALOGUE: '/catalogue',
   PRICELIST: '/pricelist',
+  GST_SCREEN:'/gst',
   FACEBOOK: '/campaign/lp',
   CATALOGUE_IMAGE_SEARCH: '/v2/catalogue/search/image',
 };
