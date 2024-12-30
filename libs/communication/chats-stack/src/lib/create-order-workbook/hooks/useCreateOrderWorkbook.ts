@@ -9,12 +9,13 @@ import {
   useLazyListCartQuery,
   useUpdateActiveOrderItemMutation,
 } from '@zonofi/seller-rtk-store';
+import { isEmpty } from 'lodash';
 
 interface RowItem {
   productTitle: string;
   price: any;
   discount: any;
-  qty: any;
+  qty: number;
   total: any;
   action: any;
   productVariantId: any;
@@ -24,11 +25,11 @@ export const useCreateOrderWorkbook = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const currentChannel = useAppSelector(getCurrentChannel);
 
-  const [showKeys, setShowKeys] = useState(true);
+  const [showKeys, setShowKeys] = useState(false);
   const [searchKey, setSearchKey] = useState('');
-  const [activeCell, setActiveCell] = useState<number>();
-  const [activeRow, setActiveRow] = useState<number>();
-  const [dataRows, setDataRows] = useState<RowItem[]>();
+  const [activeCell, setActiveCell] = useState<number>(1);
+  const [activeRow, setActiveRow] = useState<number>(0);
+  const [dataRows, setDataRows] = useState<RowItem[]>([]);
 
   const [listProductsAPI, listProductsAPIResponse] =
     useGetProductsListMutation();
@@ -55,7 +56,9 @@ export const useCreateOrderWorkbook = () => {
     if (selectedProduct?.productVariants?.[0]?.productVariantId) {
       await addToCartAPI({
         body: {
-          customerId: currentChannel?.customerId || '',
+          customerId:
+            currentChannel?.customerId ||
+            '138f2033-c749-49e4-9bb9-2b6d31921528',
           sellerWorkspaceId: workspaceId,
           source: 'whatsapp',
           lines: [
@@ -106,7 +109,8 @@ export const useCreateOrderWorkbook = () => {
     editOrder({
       workspaceId: workspaceId,
       body: {
-        customerId: currentChannel?.customerId || '',
+        customerId:
+          currentChannel?.customerId || '138f2033-c749-49e4-9bb9-2b6d31921528',
         lines: [
           {
             quantity: 0,
@@ -120,12 +124,69 @@ export const useCreateOrderWorkbook = () => {
     });
   };
 
+  const onProductTitleChange = (
+    onChangeEvent: React.ChangeEvent<HTMLInputElement>,
+    rowIndex: number
+  ) => {
+    onChangeValue('productTitle', onChangeEvent?.target?.value, rowIndex);
+    setSearchKey(onChangeEvent?.target?.value);
+  };
+
+  const onQtyChange = (
+    onChangeEvent: React.ChangeEvent<HTMLInputElement>,
+    rowIndex: number
+  ) => {
+    onChangeValue('qty', onChangeEvent?.target?.value, rowIndex);
+    setSearchKey(onChangeEvent?.target?.value);
+  };
+
+  const handleKeyPress = (
+    onKeyDownEvent: React.KeyboardEvent<HTMLInputElement>,
+    rowIndex: number
+  ) => {
+    if (onKeyDownEvent.key === 'Escape') {
+      onKeyDownEvent.preventDefault();
+      setActiveRow(-1);
+      setActiveCell(-1);
+      return;
+    } else if (onKeyDownEvent.key === 'ArrowRight') {
+      onKeyDownEvent.preventDefault();
+      if (dataRows?.[rowIndex]?.productVariantId) {
+        setActiveCell(4);
+      }
+      return;
+    } else if (onKeyDownEvent.key === 'ArrowLeft') {
+      onKeyDownEvent.preventDefault();
+      setActiveCell(1);
+      return;
+    } else if (onKeyDownEvent.key === 'ArrowUp') {
+      onKeyDownEvent.preventDefault();
+      if (activeRow === 0) {
+        return;
+      }
+      const nextIndex = activeRow - 1;
+      setActiveRow(nextIndex);
+    } else if (onKeyDownEvent.key === 'ArrowDown') {
+      onKeyDownEvent.preventDefault();
+      if (activeRow === dataRows?.length - 1) {
+        return;
+      }
+      const nextIndex = activeRow + 1;
+      if (isEmpty(dataRows?.[nextIndex]?.productVariantId)) {
+        setActiveCell(1);
+      }
+      setActiveRow(nextIndex);
+    }
+  };
+
   useEffect(() => {
     if (searchKey?.length !== 0) {
       listProductsAPI({
         workspaceId,
         params: {
-          customerId: currentChannel?.customerId || '',
+          customerId:
+            currentChannel?.customerId ||
+            '138f2033-c749-49e4-9bb9-2b6d31921528',
           pageNo: 1,
           pageSize: 40,
         },
@@ -144,7 +205,7 @@ export const useCreateOrderWorkbook = () => {
           productTitle: '',
           price: '',
           discount: '',
-          qty: '',
+          qty: 0,
           total: '',
           action: '',
           productVariantId: undefined,
@@ -158,7 +219,9 @@ export const useCreateOrderWorkbook = () => {
       getCartAPI({
         workspaceId,
         body: {
-          customerId: currentChannel?.customerId || '',
+          customerId:
+            currentChannel?.customerId ||
+            '138f2033-c749-49e4-9bb9-2b6d31921528',
           includeActiveOrders: true,
           includeSummary: false,
           importSource: 'whatsapp',
@@ -194,6 +257,9 @@ export const useCreateOrderWorkbook = () => {
     }
   }, [getCartAPIResponse]);
 
+  console.log('activeRow: ', activeRow);
+  console.log('activeCell: ', activeCell);
+
   return {
     showKeys,
     setShowKeys,
@@ -210,5 +276,8 @@ export const useCreateOrderWorkbook = () => {
     onDelete,
     listProductsAPIResponse,
     addToCartAPIResponse,
+    handleKeyPress,
+    onProductTitleChange,
+    onQtyChange,
   };
 };

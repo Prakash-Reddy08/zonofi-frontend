@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import './create-order-workbook.scss';
 import { TailSpin } from 'react-loader-spinner';
 import { getFormattedAmount } from '@zonofi/common';
@@ -24,6 +24,9 @@ export const CreateOrderWorkbook: React.FC = () => {
     setSearchKey,
     addToCartAPIResponse,
     listProductsAPIResponse,
+    handleKeyPress,
+    onProductTitleChange,
+    onQtyChange,
   } = useCreateOrderWorkbook();
 
   console.log('dataRows: ', dataRows);
@@ -66,20 +69,17 @@ export const CreateOrderWorkbook: React.FC = () => {
                         : 'create-order-workbook-table-title'
                     }
                   >
-                    <input
-                      value={row?.productTitle}
-                      className="create-order-workbook-table-input"
+                    <InputField
+                      initialVal={row?.productTitle}
+                      rowIndex={rowIndex}
+                      inputActive={activeCell === 1 && activeRow === rowIndex}
                       onChange={(e) => {
-                        onChangeValue(
-                          'productTitle',
-                          e?.target?.value,
-                          rowIndex
-                        );
-                        setSearchKey(e?.target?.value);
+                        onProductTitleChange(e, rowIndex);
                       }}
-                      onFocus={(e) => {
-                        setActiveRow(rowIndex);
-                        setActiveCell(1);
+                      setActiveRow={setActiveRow}
+                      setActiveCell={() => setActiveCell(1)}
+                      handleKeyPress={(e: any) => {
+                        handleKeyPress(e, rowIndex);
                       }}
                     />
                   </td>
@@ -87,7 +87,31 @@ export const CreateOrderWorkbook: React.FC = () => {
                     {row?.price ? getFormattedAmount(row?.price) : ''}
                   </td>
                   <td>{row?.discount}</td>
-                  <td>{row?.qty}</td>
+                  <td
+                    className={
+                      activeCell === 4 && activeRow === rowIndex
+                        ? `create-order-workbook-table-title-active`
+                        : 'create-order-workbook-table-title'
+                    }
+                  >
+                    {row?.qty === 0 ? (
+                      ''
+                    ) : (
+                      <InputField
+                        initialVal={row?.qty}
+                        rowIndex={rowIndex}
+                        inputActive={activeCell === 4 && activeRow === rowIndex}
+                        onChange={(e) => {
+                          onQtyChange(e, rowIndex);
+                        }}
+                        setActiveRow={setActiveRow}
+                        setActiveCell={() => setActiveCell(4)}
+                        handleKeyPress={(e: any) => {
+                          handleKeyPress(e, rowIndex);
+                        }}
+                      />
+                    )}
+                  </td>
                   <td className="create-order-workbook-table-grey-text">
                     {row?.total ? getFormattedAmount(row?.total) : ''}
                   </td>
@@ -174,5 +198,64 @@ export const CreateOrderWorkbook: React.FC = () => {
         </table>
       </div>
     </div>
+  );
+};
+
+const InputField = ({
+  initialVal,
+  rowIndex,
+  onChange,
+  inputActive,
+  setActiveRow,
+  setActiveCell,
+  handleKeyPress,
+}: {
+  initialVal: any;
+  rowIndex: number;
+  onChange: (e: React.ChangeEvent<HTMLInputElement>) => any;
+  inputActive: boolean;
+  setActiveRow: (val: any) => any;
+  setActiveCell: () => any;
+  handleKeyPress: (e: any) => any;
+}) => {
+  const [val, setVal] = useState(initialVal);
+  const ref = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    setVal(initialVal);
+  }, [initialVal]);
+
+  useEffect(() => {
+    if (inputActive) {
+      ref?.current?.focus();
+      // ref?.current?.select();
+    }
+  }, [inputActive]);
+
+  return (
+    <input
+      key={rowIndex}
+      ref={ref}
+      value={val}
+      className="create-order-workbook-table-input"
+      onKeyDown={(e) => {
+        if (
+          (e.shiftKey && e.code === 'Tab') ||
+          e.key === 'Tab' ||
+          e.key === 'Enter'
+        ) {
+          e.preventDefault();
+        }
+        handleKeyPress(e);
+      }}
+      onChange={(e) => {
+        setVal(e?.target?.value);
+        onChange(e);
+      }}
+      onFocus={(e) => {
+        setActiveRow(rowIndex);
+        setActiveCell();
+      }}
+    />
   );
 };
