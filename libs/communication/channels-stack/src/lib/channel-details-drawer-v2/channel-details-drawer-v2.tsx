@@ -18,10 +18,11 @@ import { ChannelMembersView } from './views/channel-members-view';
 import { AboutChannelView } from './views/about-channel-view';
 import { ChannelMediaView } from './views/channel-media-view';
 
+export type ScreenType = 'channel' | 'thread-issues';
 interface IChannelDetailsDrawerV2Props {
   openChannelDetails: boolean;
   setOpenChannelDetails: React.Dispatch<React.SetStateAction<boolean>>;
-  channelName: string;
+  screen: ScreenType;
 }
 
 const tabs = [
@@ -33,6 +34,7 @@ const tabs = [
 export const ChannelDetailsDrawerV2: React.FC<IChannelDetailsDrawerV2Props> = ({
   openChannelDetails,
   setOpenChannelDetails,
+  screen,
 }) => {
   const onCloseActionDrawer = () => {
     setOpenChannelDetails(false);
@@ -63,6 +65,7 @@ export const ChannelDetailsDrawerV2: React.FC<IChannelDetailsDrawerV2Props> = ({
           ...prev.folder,
           value: currentChannel.folderId || '',
         },
+        transactionType: currentChannel.transactionType,
       };
     });
   }, [currentChannel]);
@@ -98,7 +101,8 @@ export const ChannelDetailsDrawerV2: React.FC<IChannelDetailsDrawerV2Props> = ({
         <div className="channel-details-drawer-header">
           <div className="channel-details-drawer-header-text ">
             <div className="channel-details-drawer-header-text-main primary-font-semibold">
-              {currentChannel?.channelName || ''} channel details
+              {currentChannel?.channelName || ''}{' '}
+              {screen === 'channel' && 'channel details'}
             </div>
           </div>
           <COMMS_SVGS.CloseCross
@@ -137,6 +141,7 @@ export const ChannelDetailsDrawerV2: React.FC<IChannelDetailsDrawerV2Props> = ({
               channelDetails={channelDetails}
               setChannelDetails={setChannelDetails}
               currentChannelFolderId={currentChannel?.folderId || ''}
+              screen={screen}
             />
           )}
           {tabs[tab].tabName === 'Files' && (

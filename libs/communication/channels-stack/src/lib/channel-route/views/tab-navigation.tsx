@@ -5,6 +5,7 @@ import { Members } from './members/members';
 import { Footer } from './footer';
 import { useTabNavigation } from '../hooks/useTabNavigation';
 import { IFolderOption } from './about/components/creatable-folder-select';
+import { ChannelDetails } from '@zonofi/seller-rtk-store';
 
 export type IChannelDetails = {
   id: string;
@@ -12,6 +13,7 @@ export type IChannelDetails = {
   folder: IFolderOption;
   description: string;
   emojiId: string;
+  transactionType?: ChannelDetails['transactionType'];
 };
 interface TabNavigationProps {
   onCloseActionDrawer: () => void;

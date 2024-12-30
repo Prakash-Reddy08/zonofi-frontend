@@ -90,7 +90,7 @@ export const ChannelsListScreen: React.FC = () => {
       <ChannelDetailsDrawerV2
         openChannelDetails={detailsDrawerState && !openModal}
         setOpenChannelDetails={setDetailsDrawerState}
-        channelName="dsfs"
+        screen="channel"
       />
       {actionToastData.visibility && (
         <MultiToast

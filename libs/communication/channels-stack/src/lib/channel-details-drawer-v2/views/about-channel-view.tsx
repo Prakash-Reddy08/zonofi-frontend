@@ -18,18 +18,20 @@ import {
   useCreateChannelMutation,
   useMoveChannelMutation,
 } from '@zonofi/seller-rtk-store';
-import { CircularProgress } from '@mui/material';
+import { ScreenType } from '../channel-details-drawer-v2';
 interface AboutChannelViewProps {
   showEditView: boolean;
   channelDetails: IChannelDetails;
   setChannelDetails: React.Dispatch<React.SetStateAction<IChannelDetails>>;
   currentChannelFolderId: string;
+  screen?: ScreenType;
 }
 export const AboutChannelView: React.FC<AboutChannelViewProps> = ({
   showEditView,
   channelDetails,
   setChannelDetails,
   currentChannelFolderId,
+  screen,
 }) => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const { inviteId } = useAppSelector(getUserData);
@@ -102,19 +104,21 @@ export const AboutChannelView: React.FC<AboutChannelViewProps> = ({
   return (
     <div className="tab-about">
       <div className="tab-about-header primary-font-semibold">
-        Channel Details
+        {screen === 'channel' ? 'Channel' : 'Issue'} Details
       </div>
       <div className="details-container">
         <IconSelector
           emojiId={channelDetails.emojiId}
           onChange={handleIconChange}
+          disable={!isEditView}
+          transactionType={channelDetails.transactionType}
         />
         <div className="form-main">
           <div className="form-inputs">
             {!isEditView ? (
               <div className="input-channel-name">
                 <InputPlaceHolder
-                  label="Channel Name"
+                  label={`${screen === 'channel' ? 'Channel' : 'Issue'} Name`}
                   required={true}
                   value={channelDetails.name}
                   emptyMessage="-"
@@ -123,8 +127,9 @@ export const AboutChannelView: React.FC<AboutChannelViewProps> = ({
             ) : (
               <ZoInputText
                 name="name"
-                title="Channel Name"
+                title={`${screen === 'channel' ? 'Channel' : 'Issue'} Name`}
                 value={channelDetails.name}
+                required={true}
                 inputFieldProps={{
                   onChange: (e) => {
                     handleFormDataChange({
@@ -136,51 +141,55 @@ export const AboutChannelView: React.FC<AboutChannelViewProps> = ({
                 onBlur={() => {}}
               />
             )}
-            {!isEditView ? (
-              <div className="input-assigned-folder">
-                <InputPlaceHolder
-                  label="Assign to Folder"
-                  value={selectedOption?.label}
-                  emptyMessage="-"
+            {screen === 'channel' ? (
+              !isEditView ? (
+                <div className="input-assigned-folder">
+                  <InputPlaceHolder
+                    label="Assign to Folder"
+                    value={selectedOption?.label}
+                    emptyMessage="-"
+                  />
+                </div>
+              ) : (
+                <CreatableFolderSelect
+                  options={folderOptions}
+                  selectedOption={selectedOption}
+                  onOptionSelected={handleFolderChange}
+                  onClearSelection={handleClearFolderSelection}
+                  onCreateOption={handleCreateFolder}
+                  placeholder="Select a folder"
+                  className="custom-folder-dropdown"
+                  label="Assign To Folder"
+                  isCreatingFolder={isCreatingFolder}
+                  disableFolderOption={false}
                 />
-              </div>
-            ) : (
-              <CreatableFolderSelect
-                options={folderOptions}
-                selectedOption={selectedOption}
-                onOptionSelected={handleFolderChange}
-                onClearSelection={handleClearFolderSelection}
-                onCreateOption={handleCreateFolder}
-                placeholder="Select a folder"
-                className="custom-folder-dropdown"
-                label="Assign To Folder"
-                isCreatingFolder={isCreatingFolder}
-                disableFolderOption={false}
-              />
-            )}
+              )
+            ) : null}
           </div>
           <div className="form-textarea">
-            {!isEditView ? (
-              <InputPlaceHolder
-                label="Description"
-                value={channelDetails.description}
-                emptyMessage="-"
-              />
-            ) : (
-              <ZoInputTextArea
-                title="Description"
-                value={channelDetails.description}
-                onChange={(e) => {
-                  handleFormDataChange({
-                    name: 'description',
-                    value: e.target.value,
-                  });
-                }}
-                inputTextAreaStyle={{
-                  height: '96px',
-                }}
-              />
-            )}
+            {screen === 'channel' ? (
+              !isEditView ? (
+                <InputPlaceHolder
+                  label="Description"
+                  value={channelDetails.description}
+                  emptyMessage="-"
+                />
+              ) : (
+                <ZoInputTextArea
+                  title="Description"
+                  value={channelDetails.description}
+                  onChange={(e) => {
+                    handleFormDataChange({
+                      name: 'description',
+                      value: e.target.value,
+                    });
+                  }}
+                  inputTextAreaStyle={{
+                    height: '96px',
+                  }}
+                />
+              )
+            ) : null}
           </div>
           <div className="edit-button">
             {isEditView ? (
