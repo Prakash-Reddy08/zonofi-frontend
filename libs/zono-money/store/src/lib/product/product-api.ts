@@ -1,5 +1,7 @@
 import { zonoApi } from '../api';
 import {
+  ParseImageToProductsRequest,
+  ParseImageToProductsResponse,
   ProductListResponse,
   ProductsRequestBody,
   ProductsRequestParams,
@@ -16,7 +18,7 @@ export const ProductApi = zonoApi.injectEndpoints({
       }
     >({
       query: (args) => ({
-        url: `hub/commerce-v2/products/search/customer/${args.workspaceId}?sellerWorkspaceId=${args.workspaceId}`,
+        url: `hub/commerce-v2/products/search/${args.workspaceId}?sellerWorkspaceId=${args.workspaceId}`,
         method: 'POST',
         body: args.body,
         params: args.params,
@@ -39,7 +41,26 @@ export const ProductApi = zonoApi.injectEndpoints({
         return response.parsedText;
       },
     }),
+    parseImageToProducts: builder.mutation<
+      ParseImageToProductsResponse,
+      ParseImageToProductsRequest
+    >({
+      query(arg) {
+        return {
+          url: `hub/bot/api/v1/parse-products/${arg?.workspaceId}`,
+          method: 'POST',
+          params: {
+            sellerWorkspaceId: arg?.sellerWorkspaceId,
+          },
+          body: arg?.body,
+        };
+      },
+    }),
   }),
 });
 
-export const { useGetProductsMutation, useParseFileMutation } = ProductApi;
+export const {
+  useGetProductsMutation,
+  useParseFileMutation,
+  useParseImageToProductsMutation,
+} = ProductApi;

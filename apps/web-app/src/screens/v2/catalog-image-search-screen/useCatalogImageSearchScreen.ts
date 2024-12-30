@@ -1,7 +1,7 @@
 import { getDocumentAsync } from '@zonofi/shared';
 import {
   getCustomerInvite,
-  useParseFileMutation,
+  useParseImageToProductsMutation,
 } from '@zonofi/zono-money-store';
 import { useNavigate } from 'react-router';
 import { WEBROUTES, useAppSelector } from '@zonofi/zono-money-helpers';
@@ -13,14 +13,20 @@ export const useCatalogImageSearchScreen = () => {
   const inviteData = useAppSelector(getCustomerInvite);
   const sellerWorkspaceId = inviteData?.seller?.workspaceId;
 
+  const [showResult, setShowResult] = useState(false);
   const [selectedOption, setSelectedOption] = useState(1);
   const [uploadedFile, setUploadedFile] = useState<File>();
   const [uploadedImage, setUploadedImage] = useState<any>();
 
-  const [parseFileAPI, parseFileAPIResponse] = useParseFileMutation();
+  const [parseFileAPI, parseFileAPIResponse] =
+    useParseImageToProductsMutation();
 
   const onBack = () => {
     navigate(WEBROUTES.CATALOGUE);
+  };
+
+  const goBackToSearch = () => {
+    setShowResult(false);
   };
 
   const onOpenUpload = () => {
@@ -50,6 +56,7 @@ export const useCatalogImageSearchScreen = () => {
       parseFileAPI({
         sellerWorkspaceId,
         body: formData,
+        workspaceId: sellerWorkspaceId,
       });
     }
   }, [uploadedFile, uploadedImage]);
@@ -57,6 +64,7 @@ export const useCatalogImageSearchScreen = () => {
   useEffect(() => {
     if (parseFileAPIResponse?.isSuccess) {
       console.log('parseFileAPIResponse?.data: ', parseFileAPIResponse?.data);
+      setShowResult(true);
     }
   }, [parseFileAPIResponse]);
 
@@ -70,5 +78,8 @@ export const useCatalogImageSearchScreen = () => {
     selectedOption,
     setSelectedOption,
     parseFileAPIResponse,
+    showResult,
+    setShowResult,
+    goBackToSearch,
   };
 };

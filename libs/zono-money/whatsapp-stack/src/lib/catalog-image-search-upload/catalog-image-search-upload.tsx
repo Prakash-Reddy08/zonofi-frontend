@@ -1,5 +1,6 @@
 import React from 'react';
-import { SVGS } from '@zonofi/zono-money-design-system';
+import { LoadingSpinner, SVGS } from '@zonofi/zono-money-design-system';
+import './catalog-image-search-upload.scss';
 
 interface CatalogImageSearchUploadProps {
   uploadedFile: File;
@@ -21,7 +22,8 @@ export const CatalogImageSearchUpload: React.FC<
       </div>
       {isParsing && (
         <div className="catalog-image-search-body-preview-loader">
-          Fetching products for you...
+          <LoadingSpinner size={'small'} />
+          <span>Fetching products for you...</span>
         </div>
       )}
     </>

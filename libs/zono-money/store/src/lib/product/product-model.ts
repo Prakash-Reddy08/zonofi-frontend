@@ -236,3 +236,38 @@ export interface CatalogProductsPromotion {
   promotionSubType: number;
   promotion: string;
 }
+
+export interface ParseImageToProductsRequest {
+  workspaceId: string;
+  sellerWorkspaceId: string;
+  body: FormData;
+}
+
+export interface ParseImageToProductsResponse {
+  items: PIItems;
+}
+
+export interface PIItems {
+  matches: PIMatch[];
+  totalMatches: number;
+}
+
+export interface PIMatch {
+  originalInput: PIOriginalInput;
+  matchedProducts: PIMatchedProduct[];
+}
+
+export interface PIOriginalInput {
+  title: string;
+  quantity: number;
+}
+
+export interface PIMatchedProduct {
+  productId: number;
+  variantId: number;
+  title: string;
+  moq: number;
+  price: number;
+  imageUrl: string;
+  adjustedQuantity?: number;
+}
