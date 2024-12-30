@@ -163,7 +163,8 @@ export const OrderDetailsEditScreen: React.FC<
         ([OrderStatusEnum.ADDING_ITEMS] as string[]).includes(data?.status) ||
         (([OrderStatusEnum.SUBMITTED_2] as string[]).includes(data?.status) &&
           (data?.userType === OrderedUserType.CUSTOMER ||
-            data?.userType === OrderedUserType.CUSTOMER_2))
+            data?.userType === OrderedUserType.CUSTOMER_2 ||
+            data?.userType === OrderedUserType.SALES))
       );
     }
     if (

@@ -120,6 +120,12 @@ const initialState: FiltersState = {
       payment: [],
       priceList: [],
     },
+    others: {
+      Type: [],
+      Status: [],
+      Dispatch: [],
+      Whatsapp: [],
+    },
     routes: [],
     customerSegment: [],
     teamMember: [],
