@@ -164,7 +164,7 @@ export const CampaignCreateOrder: React.FC = () => {
     React.useEffect(() => {
         if (addItemToActiveOrderResponse.isSuccess) {
             cartItemInProcess && setCartItems([...cartItems, cartItemInProcess])
-            setPoFileIds(addItemToActiveOrderResponse.data.orders?.map((order) => order.id))
+            setPoFileIds(addItemToActiveOrderResponse.data.orders?.map((order) => Number(order.pofileId)))
         }
     }, [addItemToActiveOrderResponse])
 
@@ -186,7 +186,7 @@ export const CampaignCreateOrder: React.FC = () => {
     React.useEffect(() => {
         if (removeItemFromActiveOrderResponse.isSuccess) {
             setCartItems(cartItems.filter((item) => item.id !== cartItemInProcess?.id))
-            setPoFileIds(removeItemFromActiveOrderResponse.data.orders?.map((order) => order.id))
+            setPoFileIds(removeItemFromActiveOrderResponse.data.orders?.map((order) => Number(order.pofileId)))
         }
     }, [removeItemFromActiveOrderResponse])
 
