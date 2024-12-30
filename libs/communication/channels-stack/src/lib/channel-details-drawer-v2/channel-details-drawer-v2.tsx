@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import './channel-details-drawer-v2.scss';
 import {
   dispatch,
@@ -15,6 +15,8 @@ import { ChannelDetailsTabNavigator } from './components/channel-details-tab-nav
 import { useTabNavigation } from '../channel-route/hooks/useTabNavigation';
 import { IChannelDetails } from '../channel-route/views/tab-navigation';
 import { ChannelMembersView } from './views/channel-members-view';
+import { AboutChannelView } from './views/about-channel-view';
+import { ChannelMediaView } from './views/channel-media-view';
 
 interface IChannelDetailsDrawerV2Props {
   openChannelDetails: boolean;
@@ -31,7 +33,6 @@ const tabs = [
 export const ChannelDetailsDrawerV2: React.FC<IChannelDetailsDrawerV2Props> = ({
   openChannelDetails,
   setOpenChannelDetails,
-  channelName,
 }) => {
   const onCloseActionDrawer = () => {
     setOpenChannelDetails(false);
@@ -51,6 +52,20 @@ export const ChannelDetailsDrawerV2: React.FC<IChannelDetailsDrawerV2Props> = ({
     description: '',
     emojiId: '',
   });
+  useEffect(() => {
+    if (!currentChannel) return;
+    setChannelDetails((prev) => {
+      return {
+        ...prev,
+        id: currentChannel.id,
+        name: currentChannel.channelName,
+        folder: {
+          ...prev.folder,
+          value: currentChannel.folderId || '',
+        },
+      };
+    });
+  }, [currentChannel]);
   const {
     footerLabel,
     showIcon,
@@ -115,6 +130,17 @@ export const ChannelDetailsDrawerV2: React.FC<IChannelDetailsDrawerV2Props> = ({
               setSelectedCustomerIds={setSelectedCustomerIds}
               setSelectedMemberIds={setSelectedMemberIds}
             />
+          )}
+          {tabs[tab].tabName === 'About' && (
+            <AboutChannelView
+              showEditView={false}
+              channelDetails={channelDetails}
+              setChannelDetails={setChannelDetails}
+              currentChannelFolderId={currentChannel?.folderId || ''}
+            />
+          )}
+          {tabs[tab].tabName === 'Files' && (
+            <ChannelMediaView channelId={channelDetails.id} />
           )}
         </ChannelDetailsTabNavigator>
       </div>
