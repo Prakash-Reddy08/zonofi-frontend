@@ -18,10 +18,7 @@ import {
   useProductPriceListMutation,
 } from '@zonofi/seller-rtk-store';
 import { ConfirmationModal, SuccessModal } from '@zonofi/commerce-common';
-import {
-  useNavigate,
-  useSearchParams,
-} from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
   CFA_COMMERCE_APP_ROUTES,
   ThemeContext,
@@ -42,6 +39,8 @@ const initialState = {
   cfaValue: [],
   customerValue: [],
   pincodeValue: [],
+  segmentIds: [],
+  segmentValue: [],
   priceListItems: [],
   priceConditions: [],
   cfaIds: [],
@@ -87,26 +86,15 @@ export const PriceListUpload: React.FC = () => {
   };
 
   const getCriteria = () => {
-    const { pincode, cfaIds, customerIds, customerName } = priceListData;
-    if (
-      pincode?.length !== 0 &&
-      cfaIds?.length !== 0 &&
-      customerIds?.length !== 0
-    ) {
-      return CriteriaEnum.PINCODE_CFA_CUSTOMER;
-    } else if (pincode?.length !== 0 && cfaIds?.length !== 0) {
-      return CriteriaEnum.PINCODE_CFA;
-    } else if (cfaIds?.length !== 0 && customerIds?.length !== 0) {
-      return CriteriaEnum.CFA_CUSTOMER;
-    } else if (pincode?.length !== 0 && customerName?.length !== 0) {
-      return CriteriaEnum.PINCODE_CUSTOMER;
-    } else if (customerIds?.length !== 0) {
-      return CriteriaEnum.CUSTOMER;
-    } else if (pincode?.length !== 0) {
-      return CriteriaEnum.PINCODE;
-    }
+    const { segmentIds, cfaIds, customerIds } = priceListData;
 
-    return CriteriaEnum.CFA;
+    if (customerIds?.length) {
+      return CriteriaEnum.CUSTOMER;
+    } else if (cfaIds?.length) {
+      return CriteriaEnum.CFA;
+    } else if (segmentIds?.length) {
+      return CriteriaEnum.SEGMENT;
+    }
   };
 
   const createPriceList = () => {
@@ -127,7 +115,7 @@ export const PriceListUpload: React.FC = () => {
         priceConditions: {
           cfaIds: priceListData?.cfaIds,
           customerIds: priceListData?.customerIds,
-          pinCodes: priceListData?.pincode,
+          segementIds: priceListData?.segmentIds,
         },
       },
     });
@@ -138,7 +126,9 @@ export const PriceListUpload: React.FC = () => {
       setOpenSuccessModal(true);
     } else if (createPriceListres.isError) {
       setOpenWarningModal(true);
-      setWarningMessage('A price list with the specified conditions already exists');
+      setWarningMessage(
+        'A price list with the specified conditions already exists'
+      );
     }
   }, [createPriceListres]);
 
@@ -248,8 +238,11 @@ export const PriceListUpload: React.FC = () => {
         onClose={() => closeWarningModal()}
         heading={warningMessage}
         cancelButton={{
-          text: 'View Price List', onPress: () => {closeWarningModal(); setWarningMessage('');
-          }
+          text: 'View Price List',
+          onPress: () => {
+            closeWarningModal();
+            setWarningMessage('');
+          },
         }}
       />
     );
@@ -276,6 +269,7 @@ export const PriceListUpload: React.FC = () => {
         return (
           <div className="price-list-upload-page-3">
             <PriceListDetails priceListData={priceListData} />
+
             <PriceProductList
               priceListData={priceListData}
               onChange={onChange}
@@ -318,13 +312,13 @@ export const PriceListUpload: React.FC = () => {
     if (priceListDetailsResponse?.isSuccess) {
       const responseData = priceListDetailsResponse?.data?.priceList?.[0];
       const cfaValue = Array.isArray(responseData?.cfas)
-        ? responseData?.cfas.map((item) => ({
+        ? responseData?.cfas?.map((item) => ({
             id: item.cfaId,
             name: item.cfaName,
           }))
         : [];
       const customerValue = Array.isArray(responseData?.customers)
-        ? responseData?.customers.map((item) => ({
+        ? responseData?.customers?.map((item) => ({
             id: item.customerId,
             name: item.customerName,
           }))
@@ -366,6 +360,8 @@ export const PriceListUpload: React.FC = () => {
             name: pincode,
           };
         }),
+        segmentIds: [],
+        segmentValue: [],
 
         cfaValue: cfaValue,
         customerValue: customerValue,

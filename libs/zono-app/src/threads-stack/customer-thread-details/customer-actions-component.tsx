@@ -28,6 +28,14 @@ export const CustomerActionsComponent: React.FC = () => {
     );
   };
 
+  const onCampaignPress = () => {
+    onUpdateSelectedPrincipal();
+    //@ts-ignore
+    navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
+      screen: ZONOAPPROUTES.SEND_CAMPAIGN_LIST_SCREEN,
+    });
+  };
+
   const onOrderPress = () => {
     onUpdateSelectedPrincipal();
     //@ts-ignore
@@ -72,6 +80,12 @@ export const CustomerActionsComponent: React.FC = () => {
   };
 
   const CustomerActionList = [
+    {
+      leftIcon: <SVGS.ThreadCampaign />,
+      descText: Strings.CAMPAIGN,
+      onPress: onCampaignPress,
+      showRightIcon: true,
+    },
     {
       leftIcon: <SVGS.CustomerOrders />,
       descText: Strings.ORDERS,

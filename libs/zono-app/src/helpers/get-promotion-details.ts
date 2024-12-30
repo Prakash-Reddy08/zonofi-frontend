@@ -6,7 +6,8 @@ export const getPromotionDetails = (
   type: string,
   baseQty: number,
   offer: number,
-  maxQty = 999999
+  maxQty = 999999,
+  promotionName = ''
 ) => {
   let backgroundColor = '';
   let textColor = '';
@@ -42,6 +43,9 @@ export const getPromotionDetails = (
         .replace('Z', maxQty.toString());
       break;
     default:
+      backgroundColor = colors['lightTheme'].classicPurple;
+      textColor = colors['lightTheme'].lightPurple;
+      text = promotionName;
       break;
   }
   return { backgroundColor, text, textColor, description };

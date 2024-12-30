@@ -1,12 +1,14 @@
 import React, { useEffect, useRef, useState } from "react";
 import { DrawerWrapper } from "../../drawer-wrapper";
-import { closeChatActionDrawer, dispatch, getChatActionDrawer, useAppSelector } from "@zonofi/seller-rtk-store";
+import { closeChatActionDrawer, dispatch, getChatActionDrawer, getPrincipalWorkspaceDetails, getSelectedPrincipalAccount, useAddItemsToOrderMutation, useAppSelector, useCheckoutOrdersMutation, useGetProductsListMutation, useLazyGetProductsByBuyerQuery, useUpdateActiveOrderItemMutation } from "@zonofi/seller-rtk-store";
 import { Avatar } from '@zonofi/chats-web';
 import { COMMS_SVGS } from '../../../assets';
 import { getCurrentChannel } from '@zonofi/seller-rtk-store';
 import { colors, ThemeContext, NewSwitchTabs } from '@zonofi/shared';
 import './campaign-create-order.scss';
 import { white } from "react-native-paper/lib/typescript/styles/colors";
+import { FormattedProduct, useCreateOrder } from "./hooks/use-create-order";
+import { CreateOrderWorkbook } from "../../../create-order-workbook/create-order-workbook";
 
 const getCategoryStyles = (category: string) => {
     switch (category) {
@@ -21,6 +23,8 @@ const getCategoryStyles = (category: string) => {
     }
 };
 
+
+
 export const CampaignCreateOrder: React.FC = () => {
     const { theme } = React.useContext(ThemeContext);
     const [tab, setTab] = React.useState(0);
@@ -29,76 +33,17 @@ export const CampaignCreateOrder: React.FC = () => {
 
     const [isSearchBoxVisible, setIsSearchBoxVisible] = useState(false);
     const [searchQuery, setSearchQuery] = useState("");
+    const [fetchProducts, fetchProductsResponse] = useGetProductsListMutation();
+
+    const { productsList, campaignName } = useCreateOrder();
 
 
-    const orderList = [
-        {
-            id: 1,
-            title: "Masala Chat - 100 Gms",
-            category: ["Masala"],
-            offer: "Buy 30 Get 1",
-            price: 534,
-
-        },
-        {
-            id: 2,
-            title: "Masala Powder Sprinkler - 100 Gms - Can",
-            category: ["Masala", "Sprinkler"],
-            offer: "Buy 40 Get 2",
-            price: 750,
-
-        },
-        {
-            id: 3,
-            title: "Chunky Chat Masala - 100 Gms",
-            category: ["Masala"],
-            price: 534,
-
-        },
-        {
-            id: 4,
-            title: "Mantra Chatpata Chaat Masala - 100 Gms",
-            category: ["Masala", "Chaat"],
-            discount: "Buy 10, 5% Discount",
-            price: 750,
-
-        },
-        {
-            id: 5,
-            title: "Masala Chat - 200 Gms",
-            category: ["Masala"],
-            offer: "Buy 30 Get 1",
-            price: 534,
-
-        },
-        {
-            id: 6,
-            title: "Masala Chat - 500 Gms",
-            category: ["Masala"],
-            offer: "Buy 30 Get 1",
-            price: 534,
-
-        },
-        {
-            id: 7,
-            title: "Masala Chat - 750 Gms",
-            category: ["Masala"],
-            offer: "Buy 30 Get 1",
-            price: 534,
-
-        },
-        {
-            id: 8,
-            title: "Mantra Chatpata Chaat Masala - 200 Gms",
-            category: ["Masala", "Chaat"],
-            discount: "Buy 10, 5% Discount",
-            price: 750,
-        },
-    ];
+        const orderList = productsList;
 
     const [filteredResults, setFilteredResults] = useState(orderList);
     const [isMicrophonePopupVisible, setIsMicrophonePopupVisible] = useState(false);
     const [isDropdownVisible, setIsDropdownVisible] = useState(false);
+    const [cartItems, setCartItems] = useState<FormattedProduct[]>([]);
 
     const onCloseDrawer = () => {
         dispatch(closeChatActionDrawer());
@@ -128,13 +73,15 @@ export const CampaignCreateOrder: React.FC = () => {
             const results = orderList.filter(
                 (item) =>
                     item.title.toLowerCase().includes(query) ||
-                    item.category.some((cat) => cat.toLowerCase().includes(query))
+                    item.category.some((cat) => cat?.toLowerCase().includes(query))
             );
-            setFilteredResults(results);
+            // setFilteredResults(results);
         } else {
-            setFilteredResults(orderList); // Reset to full list if query is empty
+            // setFilteredResults(orderList); // Reset to full list if query is empty
         }
     };
+
+    
 
     // dropdown
     const handleDropdownToggle = () => {
@@ -147,6 +94,10 @@ export const CampaignCreateOrder: React.FC = () => {
 
     // Close dropdown if clicked outside
     const dropdownRef = useRef<HTMLDivElement>(null);
+
+    useEffect(() => {
+        setFilteredResults(orderList)
+    }, [orderList])
 
     useEffect(() => {
         const handleClickOutside = (event: MouseEvent) => {
@@ -162,6 +113,7 @@ export const CampaignCreateOrder: React.FC = () => {
     }, []);
 
     const tabs = [
+        { tabName: '', tabIcon: COMMS_SVGS.OrderNotepad },
         { tabName: '', tabIcon: COMMS_SVGS.FreeProduct },
         { tabName: 'All Products', tabIcon: '' },
     ];
@@ -186,6 +138,103 @@ export const CampaignCreateOrder: React.FC = () => {
         }
     };
 
+    console.log(orderList, 'orderList')
+    const [cartItemInProcess, setCartItemInProcess] = useState<FormattedProduct | null>(null);
+    
+    const [addItemToActiveOrder, addItemToActiveOrderResponse] = useUpdateActiveOrderItemMutation();
+    const [removeItemFromActiveOrder, removeItemFromActiveOrderResponse] = useUpdateActiveOrderItemMutation();
+
+    const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+    const currentChannel = useAppSelector(getCurrentChannel);
+    const handleAddToCart = (product: FormattedProduct) => {
+        addItemToActiveOrder({
+            sellerWorkspaceId: selectedPrincipal?.sellerId,
+            body: {
+              customerId: currentChannel?.customerId || '',
+              sellerWorkspaceId: selectedPrincipal?.sellerId,
+              lines: [{
+                productVariantId: Number(product.id),
+                quantity: 1,
+                operator: 'add',
+              }],
+            },
+          });
+          setCartItemInProcess(product)
+       
+    }
+    const [poFileIds, setPoFileIds] = useState<number[]>([]);
+    React.useEffect(() => {
+        if (addItemToActiveOrderResponse.isSuccess) {
+            cartItemInProcess && setCartItems([...cartItems, cartItemInProcess])
+            setPoFileIds(addItemToActiveOrderResponse.data.orders?.map((order) => Number(order.pofileId)))
+        }
+    }, [addItemToActiveOrderResponse])
+
+    const handleRemoveFromCart = (product: FormattedProduct) => {
+        removeItemFromActiveOrder({
+            sellerWorkspaceId: selectedPrincipal?.sellerId,
+            body: {
+              customerId: currentChannel?.customerId || '',
+              sellerWorkspaceId: selectedPrincipal?.sellerId,
+              lines: [{
+                productVariantId: Number(product.id),
+                quantity: 1,
+                operator: 'remove',
+              }],
+            },
+          });
+    }
+
+    React.useEffect(() => {
+        if (removeItemFromActiveOrderResponse.isSuccess) {
+            setCartItems(cartItems.filter((item) => item.id !== cartItemInProcess?.id))
+            setPoFileIds(removeItemFromActiveOrderResponse.data.orders?.map((order) => Number(order.pofileId)))
+        }
+    }, [removeItemFromActiveOrderResponse])
+
+    const [checkout, checkoutResponse] = useCheckoutOrdersMutation();
+
+    React.useEffect(() => {
+        if (checkoutResponse.isSuccess) {
+         dispatch(closeChatActionDrawer())
+        }
+    }, [checkoutResponse.isSuccess])
+
+    React.useEffect(() => {
+        if (tab === 1) {
+            fetchProducts({
+                workspaceId: selectedPrincipal?.sellerId,
+                params: {
+                    pageNo: 1,
+                    pageSize: 40,
+                    customerId: currentChannel?.customerId,
+                    // cfaIds: [data?.cfaId],
+                },
+                body: {
+                    searchKey: searchQuery, 
+                },
+            })
+        }
+        if(tab === 0) {
+            setFilteredResults(orderList)
+        }
+    }, [tab])
+
+    React.useEffect(() => {
+        if (fetchProductsResponse.isSuccess) {
+            const formattedProducts: FormattedProduct[] = fetchProductsResponse.data.products.map(product => ({
+                id: product.id.toString(),
+                title: product.productVariants?.[0]?.name ?? '',
+                price: product.productVariants?.[0]?.MRP ? product.productVariants[0].MRP / 100 : 0,
+                category: product.productVariants?.[0]?.categories?.map(cat => cat.categoryName) || [],
+                offer: null,
+                discount: null
+            }));
+            setFilteredResults(formattedProducts);
+        }
+    }, [fetchProductsResponse.isSuccess]);
+
+
     return (
         <DrawerWrapper open={isOpen} onClose={onCloseDrawer} width={'62%'}>
             <div
@@ -196,8 +245,8 @@ export const CampaignCreateOrder: React.FC = () => {
                     <div className="headerleft_section">
                         <div className="title">
                             <span className="head" style={theme.fontConfig.semiBold}>
-                                Create Order for “Krishna Mart”
-                                {/* {` ${channelName}`} */}
+                                Create Order for 
+                               
                             </span>
                         </div>
                         <div className="switch-tab-button-container">
@@ -344,7 +393,7 @@ export const CampaignCreateOrder: React.FC = () => {
                             <COMMS_SVGS.Cart
                                 style={{ cursor: 'pointer', width: '24px', height: '24px' }}
                             />
-                            <span className="cart_count" style={theme.fontConfig.bold}>0</span>
+                            <span className="cart_count" style={theme.fontConfig.bold}>{cartItems.length}</span>
                         </div>
                         <div className="keyboard">
                             <COMMS_SVGS.Keyboard
@@ -363,8 +412,10 @@ export const CampaignCreateOrder: React.FC = () => {
 
                 </div>
                 <div className="divider" />
+                {tab === 0 ? <CreateOrderWorkbook /> :
+                <>
                 <div className="create-order-product-list-header" style={theme.fontConfig.semiBold}>
-                    <span className="dhamakaSale"> <COMMS_SVGS.CampaignSaleIcon /> Dhamaka Sale Campaign</span>
+                    <span className="dhamakaSale"> <COMMS_SVGS.CampaignSaleIcon /> {campaignName}</span>
                 </div>
 
                 <div style={{ width: '100%', height: '100%', overflow: 'auto' }}>
@@ -428,11 +479,15 @@ export const CampaignCreateOrder: React.FC = () => {
                                         </td>
                                         <td className="product-price" style={theme.fontConfig.semiBold}>₹{product.price}</td>
                                         <td className="product-action">
-                                            <button className="add-to-cart-btn" style={theme.fontConfig.semiBold}>Add to Cart
+                                            { !cartItems.find((item) => item.id === product.id) ? <button onClick={() => handleAddToCart(product)} className="add-to-cart-btn" style={theme.fontConfig.semiBold}>Add to Cart
                                                 <span className="carticon">
                                                     {activeRow === index ? <COMMS_SVGS.Rightarrow /> : <COMMS_SVGS.RightArrowCart />}
                                                 </span>
-                                            </button>
+                                            </button> : <button onClick={() => handleRemoveFromCart(product)} className="add-to-cart-btn" style={theme.fontConfig.semiBold}>Remove
+                                                <span className="carticon">
+                                                   <COMMS_SVGS.DeleteIcon />
+                                                </span>
+                                            </button>}
                                         </td>
                                     </tr>
                                 ))}
@@ -444,16 +499,16 @@ export const CampaignCreateOrder: React.FC = () => {
                     <div className="footerLeftContent">
                         <div className="sku">
                             <span className="title">SKUs</span>
-                            <span className="count">10</span>
+                            <span className="count">{cartItems.length}</span>
                         </div>
                         <div className="items">
                             <span className="title">Items</span>
-                            <span className="count">40</span>
+                            <span className="count">{cartItems.length}</span>
                         </div>
                         <div className="hline">|</div>
                         <div className="totalOrderValue">
                             <span className="title">Total Order Value</span>
-                            <span className="value">₹ 1,296</span>
+                            <span className="value">₹ {cartItems.reduce((acc, product) => acc + product.price, 0)}</span>
                         </div>
                         <div className="minus">-</div>
                         <div className="schemeSaving">
@@ -465,16 +520,20 @@ export const CampaignCreateOrder: React.FC = () => {
                         <div className="equal">=</div>
                         <div className="netOrderValue">
                             <span className="title">Net Order Value</span>
-                            <span className="value">₹ 1,296 <COMMS_SVGS.InfoIconValue /></span>
+                            <span className="value">₹ {cartItems.reduce((acc, product) => acc + product.price, 0)} <COMMS_SVGS.InfoIconValue /></span>
                         </div>
                         <div className="hline">|</div>
                     </div>
-                    <div className="viewCart" style={theme.fontConfig.semiBold}>
-                        View Cart
-                        <COMMS_SVGS.Rightarrow style={{ width: '20px', height: '20px' }} />
+                    <div onClick={() => checkout({
+                        sellerWorkspaceId: selectedPrincipal?.sellerId,
+                        customerId: currentChannel?.customerId || '',
+                        poFileIds: poFileIds.map((id) => id.toString()),
+                      })} className="viewCart" style={theme.fontConfig.semiBold}>
+                        Place Order
+                        {/* <COMMS_SVGS.Rightarrow style={{ width: '20px', height: '20px' }} /> */}
                     </div>
                 </div>
-
+                </>}
             </div>
         </DrawerWrapper>
     )

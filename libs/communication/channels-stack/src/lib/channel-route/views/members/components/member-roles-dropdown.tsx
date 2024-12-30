@@ -12,15 +12,18 @@ export interface MemberRolesDropdownProps {
   options: DropdownOption[];
   selectedOption?: DropdownOption;
   onChange: (option: DropdownOption) => void;
+  disabled?: boolean;
 }
 
 export const MemberRolesDropdown: React.FC<MemberRolesDropdownProps> = ({
   options,
   selectedOption,
   onChange,
+  disabled = false,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
   const toggleDropdown = () => {
+    if (disabled) return;
     setIsOpen(!isOpen);
   };
 
@@ -52,7 +55,7 @@ export const MemberRolesDropdown: React.FC<MemberRolesDropdownProps> = ({
           />
         </i>
       </div>
-      {isOpen && (
+      {isOpen && !disabled && (
         <div className="dropdown-menu">
           {options.map((option) => (
             <div

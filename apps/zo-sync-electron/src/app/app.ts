@@ -274,8 +274,9 @@ export default class App {
         const ledgerItems =
           result?.ENVELOPE?.BODY?.[0]?.DATA?.[0]?.COLLECTION?.[0]?.[type];
 
+          if(ledgerItems){
         // Extract all ALTERID values and convert to numbers
-        const alterIds = ledgerItems.map((item) => {
+        const alterIds = ledgerItems?.map((item) => {
           return parseInt(item?.ALTERID?.[0]?._, 10);
         });
 
@@ -298,6 +299,7 @@ export default class App {
             },
           });
         }
+      }
       });
     };
 
@@ -321,7 +323,7 @@ export default class App {
 
           return null;
         } catch (error) {
-          console.error('Error fetching vouchers data from Tally:', error);
+          console.error('Error fetching ledger data from Tally:', error);
           return error;
         }
       }
@@ -347,7 +349,7 @@ export default class App {
 
           return null;
         } catch (error) {
-          console.error('Error fetching vouchers data from Tally:', error);
+          console.error('Error fetching stockitem data from Tally:', error);
           return error;
         }
       }
@@ -373,7 +375,7 @@ export default class App {
 
         return null;
       } catch (error) {
-        console.error('Error fetching vouchers data from Tally:', error);
+        console.error('Error fetching companies data from Tally:', error);
         return error;
       }
     });
@@ -397,7 +399,7 @@ export default class App {
 
           return null;
         } catch (error) {
-          console.error('Error fetching vouchers data from Tally:', error);
+          console.error('Error fetching Active Companies data from Tally:', error);
           return error;
         }
       }

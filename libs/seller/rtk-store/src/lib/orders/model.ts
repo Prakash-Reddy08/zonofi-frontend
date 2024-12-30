@@ -260,6 +260,7 @@ export interface ProductVariant {
   PTR: number;
   cfas: Cfa[];
   assets: Asset[];
+  productVariantId?: number;
 }
 
 export interface ProductDetails {
@@ -820,6 +821,7 @@ export interface PoListOrderRequest {
   includeOrderInvoices?: boolean;
   includeSummary?: boolean;
   searchKey?: string;
+  importSource?: string;
   orderState?: string[];
   filterParams?:
     | {
@@ -1143,6 +1145,7 @@ export interface POLineData {
   orderId: number;
   product?: PoProduct;
   promotionId: number;
+  promotions?: { id: string; name: string }[];
   headDivisionId?: string;
   headDivisionName?: string;
   refOrderNumber: string;
@@ -1247,6 +1250,7 @@ export interface POLines {
     MOQ?: number;
     packSize?: number;
     productVariantId?: number;
+    assetUrl?: string;
   };
   unitPriceWithTaxChangeSinceAdded?: number;
   totalLi?: number;
@@ -2143,6 +2147,7 @@ export interface ComOrderDataLine {
   lineTax?: string;
   linePrice?: string;
   selected?: boolean;
+  assetUrl?: string;
 }
 
 export interface TagListRes {

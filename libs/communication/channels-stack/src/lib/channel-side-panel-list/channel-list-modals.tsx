@@ -18,6 +18,8 @@ import {
   SelectedFolderType,
 } from './channels-side-panel-list';
 import { WarningModal } from '@zonofi/shared';
+import { CreateRoutesChannel } from '../channel-route/create-routes-channel';
+import { IFolderOption } from '../channel-route/views/about/components/creatable-folder-select';
 
 interface ChannelListModalsProps {
   moveFolderModalOpen: boolean;
@@ -35,6 +37,15 @@ interface ChannelListModalsProps {
   setRenameChannelModalOpen: (val: boolean) => void;
   warningModalOpen: boolean;
   setWarningModalOpen: (val: boolean) => void;
+  selectedPopupAction: 'create-folder' | 'create-channel' | undefined;
+  setSelectedPopupAction: React.Dispatch<
+    React.SetStateAction<'create-folder' | 'create-channel' | undefined>
+  >;
+  selectedSectionId: string | undefined;
+  selectedFolderOption: IFolderOption;
+  disableFolderOption: boolean;
+  sectionName: string;
+  selectedFolderId: string | undefined;
 }
 
 export const ChannelListModals: React.FC<ChannelListModalsProps> = ({
@@ -53,6 +64,13 @@ export const ChannelListModals: React.FC<ChannelListModalsProps> = ({
   setRenameChannelModalOpen,
   warningModalOpen,
   setWarningModalOpen,
+  selectedPopupAction,
+  setSelectedPopupAction,
+  selectedSectionId,
+  disableFolderOption,
+  selectedFolderOption,
+  sectionName,
+  selectedFolderId,
 }) => {
   const inviteId = useAppSelector(getUserData).inviteId || '';
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -67,7 +85,7 @@ export const ChannelListModals: React.FC<ChannelListModalsProps> = ({
       // props.onClose();
     }
   }, [deleteFolderResponse]);
-
+  console.log(selectedSectionId, selectedPopupAction, 'sectionIdSelected');
   return (
     <>
       <MoveFolderModal
@@ -134,6 +152,18 @@ export const ChannelListModals: React.FC<ChannelListModalsProps> = ({
         }}
         primaryButtonColors={['#C93532', '#C93532']}
       />
+      {selectedPopupAction === 'create-channel' &&
+        selectedSectionId &&
+        selectedFolderId && (
+          <CreateRoutesChannel
+            createDrawerOpen={selectedPopupAction === 'create-channel'}
+            setCreateDrawerOpen={() => setSelectedPopupAction(undefined)}
+            folderId={selectedFolderId}
+            disableFolderOption={disableFolderOption}
+            selectedFolderOption={selectedFolderOption}
+            sectionName={sectionName}
+          />
+        )}
     </>
   );
 };

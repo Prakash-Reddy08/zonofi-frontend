@@ -296,6 +296,7 @@ export interface ProductsRequestBody {
   sortBy?: string;
   customerId?: string;
   cfaIds?: string[];
+  channelIds?: string[];
   customerIds?: string[];
   schemeType?: string[];
   pincode?: string[];

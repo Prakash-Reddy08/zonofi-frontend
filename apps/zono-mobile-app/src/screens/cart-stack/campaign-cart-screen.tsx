@@ -5,7 +5,7 @@ import {
   getCurrentChannel,
   getSelectedPrincipalAccount,
   POLineData,
-  useAppSelector
+  useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import {
   ACTUAL_WIDTH,
@@ -17,15 +17,17 @@ import {
   globalStyles,
   ListShimmerLoader,
   mapPOLineToProductVariant,
+  ProductCardType,
   ProductsInfoCard,
   Strings,
   Text,
   TopHeader,
-  ViewCart
+  ViewCart,
 } from '@zonofi/zono-app';
 import { camelCase, startCase } from 'lodash';
 import React from 'react';
 import { View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export const CampaignCartScreen: React.FC<
   CartStackNavProps<'CampaignCartScreen'>
@@ -45,9 +47,10 @@ export const CampaignCartScreen: React.FC<
   // Ref
   const cartScreenModalGroupRef =
     React.useRef<CartScreenModalGroupRefObject>(null);
+  // hooks
+  const bottomInsets = useSafeAreaInsets().bottom;
   // data manipulation
   const isLoading = false;
-
   const totalOrderValue = manualOrderLines?.reduce(
     (totalTax, currentPO) =>
       totalTax + Number(currentPO?.linePriceWithTax ?? 0),
@@ -74,6 +77,8 @@ export const CampaignCartScreen: React.FC<
   // handler
   const navigateToCart = () => {};
   const handleGoBack = () => navigation.goBack();
+  const handleSearch = () =>
+    cartScreenModalGroupRef?.current?.showSearchModal();
   const onCheckoutPress = () => {
     cartScreenModalGroupRef?.current?.showCheckOutModal();
   };
@@ -91,6 +96,7 @@ export const CampaignCartScreen: React.FC<
         subHeaderText={subHeaderText}
         subHeaderTextWidth={ACTUAL_WIDTH * 0.8}
         onCartClick={navigateToCart}
+        onSearchClick={handleSearch}
       />
       {isLoading ? (
         <ListShimmerLoader />
@@ -98,7 +104,13 @@ export const CampaignCartScreen: React.FC<
         <FlashList
           data={productList}
           renderItem={({ item, index }) => {
-            return <ProductsInfoCard item={item} key={index} />;
+            return (
+              <ProductsInfoCard
+                item={item}
+                key={index}
+                type={ProductCardType.CART}
+              />
+            );
           }}
           keyExtractor={(item) => item.id?.toString()}
           onEndReachedThreshold={0.3}
@@ -119,7 +131,9 @@ export const CampaignCartScreen: React.FC<
                 globalStyles.pB10,
                 { color: colors['lightTheme'].primaryTextBlack },
               ]}
-            >{`${productList.length} ${Strings.PRODUCTS.toUpperCase()}`}</Text>
+            >{`${productList.length
+              .toString()
+              .padStart(2, '0')} ${Strings.PRODUCTS.toUpperCase()}`}</Text>
           )}
           showsVerticalScrollIndicator={false}
         />
@@ -133,7 +147,7 @@ export const CampaignCartScreen: React.FC<
         disabled={!productList.length}
         gradientColors={Object.values(colors['lightTheme'].shadowGreenGradient)}
         topGradientStyles={{ position: 'relative' }}
-        gradientStyles={[{ bottom: 2 }]}
+        gradientStyles={[{ bottom: 4 + bottomInsets }]}
       />
       <CartScreenModalGroup
         isFromCampaign={true}

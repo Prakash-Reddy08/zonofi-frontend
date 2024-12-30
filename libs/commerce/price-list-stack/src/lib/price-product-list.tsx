@@ -76,6 +76,7 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
   priceListId,
   setAllProductNumber,
 }) => {
+  console.log(page, 'return the page', priceListId);
   const [temp, setTemp] = useState<ColumnData[]>([]);
   const [columnData, setColumnData] = useState<ColumnData[]>([]);
   const [modifiedRows, setModifiedRow] = useState<number[]>([]);
@@ -110,7 +111,7 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
   );
   const [productPriceListReq, productPriceListRes] =
     useProductPriceListMutation();
-  const { cfaIds, customerIds, pincode } = priceListData;
+  const { cfaIds, customerIds, pincode, segmentIds } = priceListData;
   const selectedPrincipal = useAppSelector(getWorkspaceId);
   const columns = useReactTableCell(
     columnConfig,
@@ -250,6 +251,7 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
   };
 
   function getUpdatePriceListValue() {
+    console.log('updatePriceListValue');
     const urlParams = new URLSearchParams(window.location.search);
     return urlParams.get('updatePriceList');
   }
@@ -271,6 +273,7 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
 
   useEffect(() => {
     if (page === 2) {
+      console.log(customerIds, 'rerere');
       if (searchKey?.length === 0) {
         productPriceListReq({
           productPriceList: {
@@ -287,6 +290,7 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
                 : getSelectedIds(ListInputItemOptions.cfa),
             customerIds: customerIds,
             divisionIds: getSelectedIds(ListInputItemOptions.divisions),
+            channelIds: segmentIds,
             pincode: pincode,
             includeDivisions: true,
             includeCfas: true,

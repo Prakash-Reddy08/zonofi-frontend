@@ -100,7 +100,7 @@ export const EditPriceList = () => {
   );
 
   useEffect(() => {
-    if (searchKey.length > 2) {
+    if (searchKey?.length > 2) {
       const tempData = tableData.filter(
         (item) =>
           item.productTitle.toLowerCase().includes(searchKey.toLowerCase()) ||
@@ -214,7 +214,7 @@ export const EditPriceList = () => {
         );
       }
     }
-    tempData = tempData.map((item, index) => ({ ...item, sNo: index + 1 }));
+    tempData = tempData?.map((item, index) => ({ ...item, sNo: index + 1 }));
     setTableData(tempData);
   }, [sortBy, sortDirection]);
 
@@ -294,7 +294,7 @@ export const EditPriceList = () => {
             res++;
           }
         }
-      );
+      });
     }
     return res;
   }, [priceListDetailsResponse]);

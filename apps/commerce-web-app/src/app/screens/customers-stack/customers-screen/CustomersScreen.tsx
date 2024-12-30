@@ -58,6 +58,8 @@ import {
   SiftScreenEnum,
   getActionToastData,
   updateActionToastDataVisibility,
+  useLazyGetCustomerFilterQuery,
+  TreeInputItemOptions,
 } from '@zonofi/seller-rtk-store';
 import {
   AddActionModal,
@@ -137,6 +139,8 @@ const Customers: React.FC = () => {
   const editIcon = pricipalWorkspaceDetails?.type === 'S';
   const [fetchCustomerSearchList, customerSearchListRes] =
     useLazyGetCustomerListSearchQuery();
+  const [customerFilter, customerFilterResponse] =
+    useLazyGetCustomerFilterQuery();
   const [fetchCustomerSearchEnterList, customerSearchEnterListRes] =
     useLazyGetCustomerListSearchQuery();
   const [isEmptyView, setIsEmptyView] = useState(false);
@@ -301,8 +305,14 @@ const Customers: React.FC = () => {
     }
   }, [response]);
 
+  useEffect(() => {}, []);
+
   useEffect(() => {
     getCustDivisions();
+    const params = {
+      sellerWorkspaceId: workspaceId,
+    };
+    customerFilter(params);
 
     return () => {
       dispatch(clearAppliedFilter());
@@ -358,6 +368,7 @@ const Customers: React.FC = () => {
       appliedFilters?.listInputItem[ListInputItemOptions.customers]?.filter(
         (x) => x.selected
       );
+
     const selectedRoutes: InputItem[] =
       appliedFilters?.listInputItem &&
       appliedFilters?.listInputItem[ListInputItemOptions.groups]?.filter(
@@ -369,6 +380,17 @@ const Customers: React.FC = () => {
         (x) => x.selected
       );
 
+    const selectRoutes: any =
+      appliedFilters?.treeInputItem &&
+      appliedFilters?.treeInputItem[TreeInputItemOptions.threadRoutes].filter(
+        (x) => x.selected
+      );
+    const selectedSegement: any =
+      appliedFilters?.treeInputItem &&
+      appliedFilters?.treeInputItem[TreeInputItemOptions.threadSegments].filter(
+        (x) => x.selected
+      );
+
     if (customerCode?.length > 0) {
       payloadObj = { ...payloadObj, customerCode: customerCode };
     }
@@ -377,6 +399,15 @@ const Customers: React.FC = () => {
       payloadObj = {
         ...payloadObj,
         customerGroupIds: selectedRoutes.map((x) => x.id),
+      };
+    }
+    if (selectRoutes?.length > 0 || selectedSegement?.length > 0) {
+      const routesIds = selectRoutes?.map((x) => x.id);
+      const segmentIds = selectedSegement?.map((x) => x.id);
+
+      payloadObj = {
+        ...payloadObj,
+        channelIds: [...routesIds, ...segmentIds],
       };
     }
     if (selectedCustomers?.length > 0) {
@@ -1329,6 +1360,10 @@ const Customers: React.FC = () => {
               stringInputItemOptions: [
                 StringInputItemOptions.customerCode,
                 StringInputItemOptions.mobileNumber,
+              ],
+              treeInputItemOptions: [
+                TreeInputItemOptions.threadRoutes,
+                TreeInputItemOptions.threadSegments,
               ],
               sales: editIcon,
             }}

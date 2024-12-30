@@ -1,3 +1,5 @@
+import { Channel } from '../channel';
+
 export interface CreateIssueThread {
   sellerWorkspaceId: string;
   messageId: string;
@@ -241,8 +243,6 @@ export interface GetThreadFiltersRequest {
   };
 }
 
-
-
 export interface GetThreadFiltersResponse {
   cfas: {
     id: string;
@@ -267,8 +267,8 @@ export interface GetThreadFiltersResponse {
     name: string;
   }[];
   transactionType?: string[];
-  routes: any;
-  customerSegment:any
+  customerSegment: CustomerThreadTreeTypeFilter;
+  routes: CustomerThreadTreeTypeFilter;
 }
 
 export interface CustomerThreadStatusFilter {
@@ -295,7 +295,8 @@ export interface ApplyThreadsFilterBodyRequest {
   cfaIds?: any[];
   status?: ApplyThreadsFilterStatusRequest;
   customers?: string[];
-  channelIds?:string[];
+  routes: string[];
+  customerSegment?: string[];
 }
 
 export interface ApplyThreadsFilterStatusRequest {
@@ -322,13 +323,35 @@ export interface ThreadsFitlers {
     payment: string[];
     priceList: string[];
   };
-  channelIds: string[];
+
   teamMember: string[];
   customer: string[];
   cfaList: string[];
   divisionList: string[];
   issueThreadTransaction: string[];
   filteredChannels: string[];
+  routes: string[];
+  customerSegment: string[];
+  others: {
+    Type: string[];
+    Status: string[];
+    Dispatch: string[];
+    Whatsapp: string[];
+  };
+}
+
+export interface CustomerThreadTreeTypeFilter {
+  folders: FilterFolder[];
+  rootChannels: Channel[];
+}
+
+export interface FilterFolder {
+  channels: Channel[];
+  colorCode: string;
+  id: string;
+  name: string;
+  shadeVariation: string;
+  subFolders: FilterFolder[];
 }
 
 export const threadsFiltersInitialState = {
@@ -340,11 +363,19 @@ export const threadsFiltersInitialState = {
     payment: [],
     priceList: [],
   },
-  channelIds: [],
+
   teamMember: [],
   cfaList: [],
   divisionList: [],
   customer: [],
+  customerSegment: [],
+  routes: [],
   issueThreadTransaction: [],
   filteredChannels: [],
+  others: {
+    Type: [],
+    Status: [],
+    Dispatch: [],
+    Whatsapp: [],
+  },
 };

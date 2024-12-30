@@ -120,7 +120,14 @@ const initialState: FiltersState = {
       payment: [],
       priceList: [],
     },
-    channelIds: [],
+    others: {
+      Type: [],
+      Status: [],
+      Dispatch: [],
+      Whatsapp: [],
+    },
+    routes: [],
+    customerSegment: [],
     teamMember: [],
     customer: [],
     cfaList: [],
@@ -242,6 +249,16 @@ export const filtersSlice = createSlice({
       if (state.filters.listInputItem) {
         state.filters.listInputItem[
           action.payload.key as ListInputItemOptions
+        ] = action.payload.value;
+      }
+    },
+    updateTreeInputItem(
+      state,
+      action: PayloadAction<{ value: TreeInput[]; key: string }>
+    ) {
+      if (state.filters.treeInputItem) {
+        state.filters.treeInputItem[
+          action.payload.key as TreeInputItemOptions
         ] = action.payload.value;
       }
     },
@@ -374,7 +391,12 @@ export const filtersSlice = createSlice({
         field: '',
         direction: SortDirection.ASCENDING,
       };
-      const { listInputItem, stringInputItem, booleanInputItem } = filters;
+      const {
+        listInputItem,
+        stringInputItem,
+        booleanInputItem,
+        treeInputItem,
+      } = filters;
       if (!isUndefined(listInputItem) && !isEmpty(listInputItem)) {
         const listInput = { ...listInputItem };
         filters.listInputItem = Object.fromEntries(
@@ -399,6 +421,29 @@ export const filtersSlice = createSlice({
         filters.booleanInputItem = Object.fromEntries(
           Object.entries(booleanInput)?.map(([k, _v]) => [k, false])
         ) as BooleanInputItem;
+      }
+
+      if (!isUndefined(treeInputItem) && !isEmpty(treeInputItem)) {
+        const clearSelectedTreeFilters = (treeData: any[]) => {
+          return treeData.map((node) => {
+            if ('selected' in node) {
+              node.selected = false;
+            }
+            if (node?.TreeData && Array.isArray(node?.TreeData)) {
+              node.TreeData = clearSelectedTreeFilters(node?.TreeData);
+            }
+            return node;
+          });
+        };
+
+        const treeInput = { ...treeInputItem };
+        if (treeInput.Routes) {
+          treeInput.Routes = clearSelectedTreeFilters(treeInput?.Routes);
+        }
+        if (treeInput.Segments) {
+          treeInput.Segments = clearSelectedTreeFilters(treeInput?.Segments);
+        }
+        filters.treeInputItem = treeInput;
       }
       state.filters = filters;
     },
@@ -552,6 +597,7 @@ export const filtersSlice = createSlice({
 });
 
 export const {
+  updateTreeInputItem,
   updateListInputItem,
   addListInputItems,
   addTreeInputItems,

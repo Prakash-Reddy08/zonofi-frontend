@@ -56,7 +56,6 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
   });
 
   //API for Pincode
-  const [getPincodeReq, pincodeRes] = useLazyPincodeQuery();
 
   //API for Segement
   const [getSegementReq, segementRes] = useLazySegementQuery();
@@ -94,15 +93,6 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
   }, [validatePriceListRes]);
 
   //setting the option list for pincode
-  useEffect(() => {
-    if (pincodeRes.isSuccess) {
-      const pincodeData = pincodeRes.data.postalCodes.map((item, index) => ({
-        id: index.toString(),
-        name: item,
-      }));
-      setPincodeOptions(pincodeData);
-    }
-  }, [pincodeRes]);
 
   function getUpdatePriceListValue() {
     const urlParams = new URLSearchParams(window.location.search);
@@ -111,10 +101,9 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
 
   // Api call for the CFA and Customer
   useEffect(() => {
-    getPincodeReq({ workspaceId: selectedPrincipal });
     cfaRequest({ workspaceId: selectedPrincipal });
     customerRequest({ workspaceId: selectedPrincipal });
-    getSegementReq({ workspaceId: selectedPrincipal })
+    getSegementReq({ workspaceId: selectedPrincipal });
 
     if (getUpdatePriceListValue() === 'true') {
       onChange('dateSelected', 'activateEndStart');
@@ -156,10 +145,11 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
 
   useEffect(() => {
     if (segementRes.isSuccess) {
+      console.log(segementRes, 'return the segmetnRes');
       setSegmentOptions(
-        segementRes?.data?.segment?.map((segment) => {
+        segementRes?.data?.map((segment) => {
           return {
-            name: segment?.name,
+            name: segment?.channelName,
             id: segment?.id,
           };
         })
@@ -237,7 +227,7 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
               name: 'name',
               maxLength: MaxInputName,
               onChange: (e) => {
-                if (e.target.value.length > MaxInputName) {
+                if (e.target.value?.length > MaxInputName) {
                   return;
                 }
                 onChange('name', e?.target?.value);
@@ -309,7 +299,7 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
           value={priceListData?.cfaValue}
           disabled={
             priceListData?.customerValue?.length > 0 ||
-            priceListData?.pincodeValue?.length > 0
+            priceListData?.segmentValue?.length > 0
               ? true
               : false
           }
@@ -340,8 +330,8 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
           }
           value={priceListData?.pincodeValue ?? []}
           onSelectValue={(val) => {
-            onChange('pincodeValue', val);
-            onChange('pincode', val?.map((item: Option) => item?.name) || []);
+            onChange('segmentValue', val);
+            onChange('segmentIds', val?.map((item: Option) => item?.id) || []);
           }}
           options={segmentOptions ?? []}
           setAvatar={
@@ -361,7 +351,7 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
           }
           options={customerOptions}
           disabled={
-            priceListData?.pincodeValue?.length > 0 ||
+            priceListData?.segmentValue?.length > 0 ||
             priceListData?.cfaValue?.length > 0
               ? true
               : false

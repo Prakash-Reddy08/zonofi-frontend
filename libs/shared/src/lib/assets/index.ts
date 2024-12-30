@@ -32,6 +32,8 @@ import { ReactComponent as sidebarHomeActiveIcon } from './svgs/sidebar-home-act
 import Sms from './svgs/sms.svg';
 import TickIcon from './svgs/tick-icon.svg';
 import CrossIcon from './svgs/cross-icon.svg';
+import CloseCrossIcon from './svgs/closeCrossIcon.svg';
+import CheckIconBlack from './svgs/checkIcon.svg';
 import KebabMenuIcon from './svgs/kabab-menu-icon.svg';
 import CheckBoxGreenSVG from './svgs/checkboxGreen.svg';
 import CheckBoxBlueSVG from './svgs/checkboxBlue.svg';
@@ -48,6 +50,8 @@ import {
   brandLogoWhite,
   brandLogoPoweredBy,
 } from './svgs/brand-logos';
+import PlusIconBlack from './svgs/plusIconBlack.svg';
+import CaretDownIcon from './svgs/carretDownIcon.svg';
 import DocIcon from './svgs/doc-icon.svg';
 import UploadIcon from './svgs/upload-icon.svg';
 import DeleteIcon from './svgs/delete-icon.svg';
@@ -296,6 +300,8 @@ import DefaultPicture from './svgs/default-picture.svg';
 import TimeIcon from './svgs/time-icon.svg';
 import ArrowLeftIcon from './svgs/arrowLeft.svg';
 import View from './svgs/view-icon.svg';
+import CloseRed from './svgs/closeRed.svg';
+import ArrowDownDark from './svgs/arrowDownBlack.svg';
 import CampaignDefaultTemplate from './svgs/campaign-default-template.svg';
 import ProductDefaultTemplate from './svgs/product-default-template.svg';
 
@@ -406,6 +412,8 @@ export const SHARED_SVGS = {
   TickIcon,
   KebabMenuIcon,
   CrossIcon,
+  CloseCrossIcon,
+  CheckIconBlack,
   CheckBoxGreenSVG,
   CheckBoxDefault,
   CheckBoxBlueSVG,
@@ -595,6 +603,10 @@ export const SHARED_SVGS = {
   TimeIcon,
   ArrowLeftIcon,
   View,
+  PlusIconBlack,
+  CaretDownIcon,
+  CloseRed,
+  ArrowDownDark,
   CampaignDefaultTemplate,
-  ProductDefaultTemplate
+  ProductDefaultTemplate,
 };

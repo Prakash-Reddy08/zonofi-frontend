@@ -94,10 +94,6 @@ export const OrderDetailsEditScreen: React.FC<
   const showInvoiceDownloadModal = React.useCallback(() => {
     orderDetailsEditModalGroupRef?.current?.showDownloadModal();
   }, []);
-
-  const showSearchModal = () => {
-    orderDetailsEditModalGroupRef?.current?.showSearchModal();
-  };
   const showAddProductModal = React.useCallback(() => {
     orderDetailsEditModalGroupRef?.current?.showAddProductModal();
   }, []);
@@ -113,6 +109,9 @@ export const OrderDetailsEditScreen: React.FC<
   const showOrderTagModal = () => {
     orderDetailsEditModalGroupRef?.current?.showOrderTagModal();
   };
+  const showCancelOrderModal = React.useCallback(() => {
+    orderDetailsEditModalGroupRef?.current?.showCancelOrderModal();
+  }, []);
   // local, redux state
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -164,7 +163,8 @@ export const OrderDetailsEditScreen: React.FC<
         ([OrderStatusEnum.ADDING_ITEMS] as string[]).includes(data?.status) ||
         (([OrderStatusEnum.SUBMITTED_2] as string[]).includes(data?.status) &&
           (data?.userType === OrderedUserType.CUSTOMER ||
-            data?.userType === OrderedUserType.CUSTOMER_2))
+            data?.userType === OrderedUserType.CUSTOMER_2 ||
+            data?.userType === OrderedUserType.SALES))
       );
     }
     if (
@@ -194,6 +194,31 @@ export const OrderDetailsEditScreen: React.FC<
       ),
     [data?.status, isUserAllowedToAcceptOrder]
   );
+
+  const isCancelOrder = React.useMemo(() => {
+    if (isDistributor) {
+      if (
+        data?.userType !== OrderedUserType.CUSTOMER &&
+        data?.userType !== OrderedUserType.CUSTOMER_2 &&
+        data?.status
+          ?.toLowerCase()
+          ?.includes(OrderStatusEnum.SUBMITTED.toLowerCase())
+      ) {
+        return true;
+      }
+    } else if (
+      data?.status
+        ?.toLowerCase()
+        ?.includes(OrderStatusEnum.SUBMITTED.toLowerCase()) ||
+      data?.status
+        ?.toLowerCase()
+        ?.includes(OrderStatusEnum.APPROVED.toLowerCase())
+    ) {
+      return true;
+    }
+
+    return false;
+  }, [isDistributor, data]);
 
   const isRenderFooter = React.useMemo(
     () => !isDistributor && (isSubmitOrder || isAcceptOrder),
@@ -247,7 +272,6 @@ export const OrderDetailsEditScreen: React.FC<
     setModalType(AddProductToOrderModalType.ADD_PRODUCT);
     showAddProductModal();
   };
-
   const onOpenRemapProductModal = (orderLine: ComOrderDataLine) => {
     setSelectedLine(orderLine);
     setModalType(AddProductToOrderModalType.REMAP_PRODUCT);
@@ -295,7 +319,6 @@ export const OrderDetailsEditScreen: React.FC<
       });
     }
   }, [customerId, isPOFile, orderId, sellerWorkspaceId]);
-
   const onSaveChanges = (
     updatedLine: ComOrderDataLine,
     isPriceUpdated?: boolean,
@@ -532,7 +555,6 @@ export const OrderDetailsEditScreen: React.FC<
       }
     });
   };
-
   const onSubmitOrder = () => {
     checkout({
       sellerWorkspaceId,
@@ -540,7 +562,6 @@ export const OrderDetailsEditScreen: React.FC<
       poFileIds: [data?.poFileId],
     });
   };
-
   const onAcceptOrder = () => {
     if (isPOFile) {
       approvePo({
@@ -561,7 +582,23 @@ export const OrderDetailsEditScreen: React.FC<
       });
     }
   };
-
+  const handleReorderClick = () => {
+    dispatch(updateReOrderProductList(data.lines));
+    dispatch(updateReorderCustomerId(data.customerId));
+    handleReorderModalPress();
+  };
+  const onGoBack = () => {
+    isCreateOrderFlow
+      ? // @ts-ignore
+        navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
+          screen: ZONOAPPROUTES.THREAD_SCREEN,
+        })
+      : navigation.canGoBack() && navigation.goBack();
+    dispatch(closeChatActionDrawer());
+  };
+  const onMenuOptionClick = () => {
+    setMoreOptionsOpen(!moreOptionsOpen);
+  };
   // side effects
 
   React.useEffect(() => {
@@ -807,32 +844,15 @@ export const OrderDetailsEditScreen: React.FC<
         )}
         onOpenDiscountModal={onOpenDiscountModal}
         isSubmitOrder={isSubmitOrder}
+        isCancelOrder={isCancelOrder}
         onAcceptOrder={onAcceptOrder}
         onSubmitOrder={onSubmitOrder}
         onShowOrderSummary={showOrderSummaryModal}
+        onShowCancelOrder={showCancelOrderModal}
       />
     );
   };
 
-  const handleReorderClick = () => {
-    dispatch(updateReOrderProductList(data.lines));
-    dispatch(updateReorderCustomerId(data.customerId));
-    handleReorderModalPress();
-  };
-
-  const onGoBack = () => {
-    isCreateOrderFlow
-      ? // @ts-ignore
-        navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
-          screen: ZONOAPPROUTES.THREAD_SCREEN,
-        })
-      : navigation.canGoBack() && navigation.goBack();
-    dispatch(closeChatActionDrawer());
-  };
-
-  const onMenuOptionClick = () => {
-    setMoreOptionsOpen(!moreOptionsOpen);
-  };
   return (
     <View
       style={[
@@ -853,7 +873,6 @@ export const OrderDetailsEditScreen: React.FC<
           handleReorderClick
         }
         onMenuOptionClick={onMenuOptionClick}
-        //  onSearchClick={showSearchModal}
       />
       <FlashList
         data={isLoading ? [] : editLines}

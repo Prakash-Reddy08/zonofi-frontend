@@ -40,7 +40,11 @@ export const ClosedThreadScreen: React.FC<
         onGoBack={onGoBack}
       />
       <Divider style={globalStyles.divider} />
-      <ThreadsList threads={closedIssueThreads} />
+      <ThreadsList
+        data={closedIssueThreads}
+        type={'issuethread'}
+        isLoading={false}
+      />
     </View>
   );
 };

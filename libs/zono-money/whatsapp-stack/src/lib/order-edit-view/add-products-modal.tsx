@@ -44,7 +44,7 @@ export const AddProductsModal: React.FC<AddProductsModalProps> = ({
     fetchProducts({
       workspaceId: seller?.workspaceId,
       params: { customerId: inviteId, pageSize: 40, pageNo: 1 },
-      body: { searchKey: searchKey },
+      body: { searchKey: searchKey, customerId: inviteId },
     });
   };
 
