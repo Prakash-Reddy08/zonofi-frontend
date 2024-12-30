@@ -2,7 +2,12 @@ import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import {
   ComOrderData,
   ComOrderDataLine,
+  dispatch,
+  getSuccessOrderModal,
   ProductVariants,
+  SuccessOrderModalType,
+  updateSuccesOrderModal,
+  useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import React, { Ref, forwardRef } from 'react';
 import { useCancelOrder, useSuccessOrder } from '../../hooks';
@@ -65,6 +70,8 @@ export const OrderDetailsEditModalGroup = forwardRef(
       orderId,
     } = props;
 
+    // reduxt
+    const successOrderModal = useAppSelector(getSuccessOrderModal);
     // ref
     const downloadRef = React.useRef<BottomSheetModal>(null);
     const statusHistoryRef = React.useRef<BottomSheetModal>(null);
@@ -88,7 +95,7 @@ export const OrderDetailsEditModalGroup = forwardRef(
     const showOrderSummaryModal = () =>
       orderSummaryModalRef?.current?.present();
     const showOrderTagModal = () => orderTagModalRef?.current?.present();
-    const showSuccesOrderModal = () => successOrderRef?.current?.present();
+    const showSuccessOrderModal = () => successOrderRef?.current?.present();
     const hideSuccessOrderModal = () => successOrderRef?.current?.dismiss();
     const showCancelOrderModal = () => cancelOrderRef?.current?.present();
     const hideCancelOrderModal = React.useCallback(
@@ -106,7 +113,14 @@ export const OrderDetailsEditModalGroup = forwardRef(
     } = useCancelOrder({
       customerId: orderSummary?.customerId,
       orderId: Number(orderId),
-      onSuccess: showSuccesOrderModal,
+      onSuccess: () => {
+        dispatch(
+          updateSuccesOrderModal({
+            isOpen: true,
+            type: SuccessOrderModalType.CANCELLED,
+          })
+        );
+      },
       onClose: hideCancelOrderModal,
     });
 
@@ -115,7 +129,14 @@ export const OrderDetailsEditModalGroup = forwardRef(
       secondaryText: successOdrScondryTxt,
       primaryBtn: successOdrPrimryBtn,
     } = useSuccessOrder({
-      onClose: hideSuccessOrderModal,
+      onClose: () =>
+        dispatch(
+          updateSuccesOrderModal({
+            isOpen: false,
+            type: null,
+            data: {},
+          })
+        ),
     });
 
     React.useImperativeHandle(ref, () => ({
@@ -129,6 +150,14 @@ export const OrderDetailsEditModalGroup = forwardRef(
       showOrderTagModal,
       showCancelOrderModal,
     }));
+
+    React.useEffect(() => {
+      if (successOrderModal.isOpen) {
+        showSuccessOrderModal();
+      } else {
+        hideSuccessOrderModal();
+      }
+    }, [successOrderModal.isOpen]);
 
     return (
       <React.Fragment>

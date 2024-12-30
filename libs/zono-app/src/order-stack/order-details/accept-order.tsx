@@ -7,7 +7,7 @@ import { ComOrderDataLine } from '@zonofi/seller-rtk-store';
 import { OrderDiscountLevel } from '../../types';
 import { useGetIsUserPermitted } from '../../hooks';
 import { Text } from '../../common';
-import { Divider } from 'react-native-paper';
+import { ActivityIndicator, Divider } from 'react-native-paper';
 
 interface AcceptOrderProps {
   netOrderValue: string;
@@ -21,6 +21,7 @@ interface AcceptOrderProps {
   isCancelOrder: boolean;
   onShowOrderSummary: () => void;
   onShowCancelOrder: () => void;
+  isSuccessButtonLoading?: boolean;
 }
 
 export const AcceptOrder: React.FC<AcceptOrderProps> = ({
@@ -32,6 +33,7 @@ export const AcceptOrder: React.FC<AcceptOrderProps> = ({
   isCancelOrder,
   onShowOrderSummary,
   onShowCancelOrder,
+  isSuccessButtonLoading,
 }) => {
   const isUserPermittedToEditPrice = useGetIsUserPermitted([
     'sales_order_price_edit',
@@ -143,7 +145,7 @@ export const AcceptOrder: React.FC<AcceptOrderProps> = ({
           ]}
         >
           <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
-            {!isCancelOrder && (
+            {!isSuccessButtonLoading && !isCancelOrder && (
               <View style={[globalStyles.flexColumn]}>
                 <Text
                   style={[
@@ -164,26 +166,38 @@ export const AcceptOrder: React.FC<AcceptOrderProps> = ({
               </View>
             )}
             <TouchableOpacity
-              style={[globalStyles.flexRowAlCenterJcCenter]}
+              style={[
+                globalStyles.flexRowAlCenterJcCenter,
+                isSuccessButtonLoading && globalStyles.flex1,
+              ]}
               onPress={isSubmitOrder ? onSubmitOrder : onAcceptOrder}
+              disabled={isSuccessButtonLoading}
             >
-              <Text
-                style={[
-                  { color: colors['lightTheme'].white },
-                  globalStyles.ttHovesDemiBold16,
-                ]}
-              >
-                {isSubmitOrder ? Strings.SUBMIT_ORDER : Strings.ACCEPT_ORDER}
-              </Text>
-              <Icon
-                type="antdesign"
-                name="right"
-                size={18}
-                style={{
-                  color: colors['lightTheme'].white,
-                  marginLeft: globalStyles.mL8.marginLeft,
-                }}
-              />
+              {isSuccessButtonLoading ? (
+                <ActivityIndicator color={colors['lightTheme'].white} />
+              ) : (
+                <>
+                  <Text
+                    style={[
+                      { color: colors['lightTheme'].white },
+                      globalStyles.ttHovesDemiBold16,
+                    ]}
+                  >
+                    {isSubmitOrder
+                      ? Strings.SUBMIT_ORDER
+                      : Strings.ACCEPT_ORDER}
+                  </Text>
+                  <Icon
+                    type="antdesign"
+                    name="right"
+                    size={18}
+                    style={{
+                      color: colors['lightTheme'].white,
+                      marginLeft: globalStyles.mL8.marginLeft,
+                    }}
+                  />
+                </>
+              )}
             </TouchableOpacity>
           </View>
         </LinearGradient>
