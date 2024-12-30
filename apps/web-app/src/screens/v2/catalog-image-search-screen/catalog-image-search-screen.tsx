@@ -3,6 +3,7 @@ import './catalog-image-search-screen.scss';
 import { SVGS } from '@zonofi/zono-money-design-system';
 import { useCatalogImageSearchScreen } from './useCatalogImageSearchScreen';
 import {
+  CatalogImageSearchCamera,
   CatalogImageSearchFooter,
   CatalogImageSearchResult,
   CatalogImageSearchUpload,
@@ -15,25 +16,26 @@ export const CatalogImageSearchScreen: React.FC = () => {
     uploadedImage,
     onOpenUpload,
     selectedOption,
-    setSelectedOption,
     parseFileAPIResponse,
     showResult,
-    setShowResult,
     goBackToSearch,
+    takePhoto,
+    videoRef,
+    canvasRef,
+    toggleTab,
+    showError,
+    onTryAgain,
   } = useCatalogImageSearchScreen();
 
   return (
     <div className="catalog-image-search-container">
-      {showResult ? (
-        parseFileAPIResponse?.data?.items?.matches?.length !== 0 ? (
-          <CatalogImageSearchResult
-            imagePreview={uploadedImage}
-            productList={parseFileAPIResponse?.data?.items?.matches}
-            goBackToSearch={goBackToSearch}
-          />
-        ) : (
-          <span>No Result Found</span>
-        )
+      {showResult &&
+      parseFileAPIResponse?.data?.items?.matches?.length !== 0 ? (
+        <CatalogImageSearchResult
+          imagePreview={uploadedImage}
+          productList={parseFileAPIResponse?.data?.items?.matches}
+          goBackToSearch={goBackToSearch}
+        />
       ) : (
         <div className="catalog-image-search font-primary">
           <div className="catalog-image-search-header">
@@ -47,17 +49,32 @@ export const CatalogImageSearchScreen: React.FC = () => {
           </div>
 
           <div className="catalog-image-search-body">
-            <CatalogImageSearchUpload
-              uploadedFile={uploadedFile}
-              uploadedImage={uploadedImage}
-              onOpenUpload={onOpenUpload}
-              isParsing={parseFileAPIResponse?.isLoading}
-            />
+            {selectedOption === 0 ? (
+              <CatalogImageSearchCamera
+                videoRef={videoRef}
+                canvasRef={canvasRef}
+                onTakePhoto={takePhoto}
+                uploadedFile={uploadedFile}
+                uploadedImage={uploadedImage}
+                isParsing={parseFileAPIResponse?.isLoading}
+                showError={showError}
+                onTryAgain={onTryAgain}
+              />
+            ) : (
+              <CatalogImageSearchUpload
+                uploadedFile={uploadedFile}
+                uploadedImage={uploadedImage}
+                onOpenUpload={onOpenUpload}
+                isParsing={parseFileAPIResponse?.isLoading}
+                showError={showError}
+                onTryAgain={onTryAgain}
+              />
+            )}
           </div>
           {!parseFileAPIResponse?.isLoading && (
             <CatalogImageSearchFooter
               selectedOption={selectedOption}
-              setSelectedOption={setSelectedOption}
+              setSelectedOption={toggleTab}
             />
           )}
         </div>

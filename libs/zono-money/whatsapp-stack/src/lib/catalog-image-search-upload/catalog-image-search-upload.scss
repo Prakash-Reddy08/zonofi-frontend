@@ -28,4 +28,27 @@
     display: flex;
     align-items: center;
   }
+
+  &-preview-error {
+    background-color: #fcebe7;
+    border-radius: 6px;
+    padding: 20px 15px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+
+    span {
+      color: #dd360c;
+      font-size: 14px;
+    }
+
+    &-try-again {
+      padding: 8px 10px;
+      border-radius: 6px;
+      border: 1px solid #5e1300;
+      line-height: 1;
+      font-size: 14px;
+    }
+  }
 }

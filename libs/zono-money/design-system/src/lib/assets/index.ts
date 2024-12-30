@@ -98,6 +98,7 @@ import ImageAddInactive from './svgs/image-add-inactive.svg';
 import PlusIconBlue from './svgs/add-blue.svg';
 import CartBox from './svgs/cart-box.svg';
 import NotesIcon from './svgs/notes.svg';
+import WarningRed from './svgs/warning-red.svg';
 
 export const SVGS = {
   ZonoFiSmallLogo: ZonoFiSmallLogo,
@@ -194,6 +195,7 @@ export const SVGS = {
   PlusIconBlue,
   CartBox,
   NotesIcon,
+  WarningRed,
 };
 
 export const PNGS = {
