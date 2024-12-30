@@ -30,7 +30,6 @@ export const useCatalogImageSearchScreen = () => {
   };
 
   const goBackToSearch = () => {
-    closeCamera();
     setUploadedFile(undefined);
     setUploadedImage(undefined);
     setShowResult(false);
@@ -124,6 +123,7 @@ export const useCatalogImageSearchScreen = () => {
   const toggleTab = (newTab: number) => {
     setUploadedFile(undefined);
     setUploadedImage(undefined);
+    setShowError(false);
     if (newTab === 1) {
       closeCamera();
     }
