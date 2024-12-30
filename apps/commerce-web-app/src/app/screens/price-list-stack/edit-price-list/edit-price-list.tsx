@@ -126,7 +126,7 @@ export const EditPriceList = () => {
   }, []);
 
   useEffect(() => {
-    if (priceListDetailsResponse.isSuccess, priceListDetailsResponse.data) {
+    if (priceListDetailsResponse.isSuccess, priceListDetailsResponse?.data) {
       const details = priceListDetailsResponse?.data?.priceList?.[0];
       const allCfalNames = details?.cfas?.map((item) => item?.cfaName);
       const allCustomerNames = details?.customers?.map(

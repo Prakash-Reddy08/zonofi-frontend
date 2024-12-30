@@ -23,6 +23,7 @@ import {
 import { Radio } from '@mui/material';
 import moment from 'moment';
 import { useSearchParams } from 'react-router-dom';
+import _ from 'lodash';
 
 interface Option {
   name: string;
@@ -329,20 +330,20 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
         <MultiInputDropDwon
           title="Segments"
           placeholder={
-            priceListData?.pincodeValue?.length === 0 ? 'Search Segment' : ''
+            _.isEmpty(priceListData?.pincodeValue) ? 'Search Segment' : ''
           }
           disabled={
-            priceListData?.customerValue?.length > 0 ||
-            priceListData?.cfaValue?.length > 0
+            !_.isEmpty(priceListData?.customerValue) ||
+            !_.isEmpty(priceListData?.cfaValue)
               ? true
               : false
           }
-          value={priceListData?.pincodeValue}
+          value={priceListData?.pincodeValue ?? [{ name: '', id: '' }]}
           onSelectValue={(val) => {
             onChange('pincodeValue', val);
             onChange('pincode', val?.map((item: Option) => item?.name) || []);
           }}
-          options={segmentOptions}
+          options={segmentOptions ?? []}
           setAvatar={
             <img
               alt="location"
