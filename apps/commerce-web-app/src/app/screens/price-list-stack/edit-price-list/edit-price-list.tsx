@@ -118,9 +118,9 @@ export const EditPriceList = () => {
     priceListDetails({
       productPriceList: {
         priceListId: priceListId,
-        isDetails: true,
+        // isDetails: true,
         sellerWorkspaceId: selectedPrincipal,
-        includeModifiedProducts: true
+        includeAllProducts: true
       },
       dispatchFilters: false,
     });
@@ -152,7 +152,13 @@ export const EditPriceList = () => {
         .map((pvItems, index) => {
           return {
             sNo: index + 1,
-            skuCode: pvItems?.sku,
+            skuCode: {
+              title: pvItems?.sku,
+              isHyperLink: true,
+              navigate: () => {
+                onOpenDrawer(pvItems.id);
+              },
+            }, 
             productTitle: pvItems?.name || '-',
             status: pvItems?.enabled ? 'ACTIVE' : 'EXPIRED',
             categories:
@@ -250,7 +256,7 @@ export const EditPriceList = () => {
   };
 
   const getRowData = useCallback(() => {
-    return filteredData.map((item: EditColumnData, index) => ({
+    return filteredData?.map((item: EditColumnData, index) => ({
       sNo: item.sNo,
       productTitle: item.productTitle,
       newBuyingPrice: getFormattedAmount(Number(item.newBuyingPrice)),

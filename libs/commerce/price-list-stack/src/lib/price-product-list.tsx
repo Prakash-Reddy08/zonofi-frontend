@@ -293,7 +293,7 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
             pageNo: pageNo,
             pageSize: pageSize,
             includeCategoryCodesList: true,
-            includeModifiedProducts: Boolean(getUpdatePriceListValue()),
+            includeAllProducts: Boolean(getUpdatePriceListValue()),
             statusFilter: selectedStatus
               ?.filter((x) => x.selected)
               .map((x) => x.id)

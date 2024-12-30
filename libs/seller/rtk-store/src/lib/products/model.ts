@@ -282,7 +282,7 @@ export interface ProductsRequestBody {
   includeDivisions?: boolean;
   includeCfas?: boolean;
   includeCollections?: boolean;
-  includeModifiedProducts?: boolean;
+  includeAllProducts?: boolean;
   includeCategoryCodesList?: boolean;
   includeCategoryTreeList?: boolean;
   categoryCodes?: string[];
@@ -299,7 +299,6 @@ export interface ProductsRequestBody {
   customerIds?: string[];
   schemeType?: string[];
   pincode?: string[];
-  isDetails?: boolean;
   priceListId?: string;
 }
 

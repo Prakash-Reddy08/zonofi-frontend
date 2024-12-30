@@ -306,7 +306,7 @@ export const PriceListUpload: React.FC = () => {
       priceListDetails({
         productPriceList: {
           priceListId: priceListId,
-          isDetails: true,
+          includeAllProducts: true, 
           sellerWorkspaceId: selectedPrincipal,
         },
         dispatchFilters: false,

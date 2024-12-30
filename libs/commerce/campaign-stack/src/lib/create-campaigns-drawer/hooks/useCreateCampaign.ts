@@ -277,7 +277,7 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
         (typeof end !== 'string' && end.isBefore(now))
       ) {
         dateError =
-          'Both Start Date and End Date must be earlier than the current date and time';
+          'Both Start Date and End Date must be future than the current date and time';
       } else if (
         typeof start !== 'string' &&
         typeof end !== 'string' &&
