@@ -117,23 +117,22 @@ export const EditPriceList = () => {
   useEffect(() => {
     priceListDetails({
       productPriceList: {
-        priceListId: priceListId,
-
         sellerWorkspaceId: selectedPrincipal,
-        isDetails: false,
       },
       dispatchFilters: false,
+      includeAllProducts: false,
+      priceListId: priceListId,
     });
   }, []);
 
   useEffect(() => {
-    if (priceListDetailsResponse.isSuccess) {
-      const details = priceListDetailsResponse?.data?.priceList[0];
-
+    if ((priceListDetailsResponse.isSuccess, priceListDetailsResponse?.data)) {
+      const details = priceListDetailsResponse?.data?.priceList?.[0];
       const allCfalNames = details?.cfas?.map((item) => item?.cfaName);
       const allCustomerNames = details?.customers?.map(
         (item) => item?.customerName
       );
+      console.log('details', details);
       setDetails({
         name: details.name,
         code: details.code,
@@ -146,11 +145,11 @@ export const EditPriceList = () => {
       });
       setCfaNames(allCfalNames);
       setCustomerNames(allCustomerNames);
-      setPincodes([]);
-      if (priceListDetailsResponse?.data?.products) {
-        const data: any = priceListDetailsResponse?.data?.products
+      setPincodes(details?.pinCodes ?? []);
+      const data: any =
+        priceListDetailsResponse?.data?.products
           ?.flatMap((x) => x.productVariants)
-          ?.map((pvItems, index) => {
+          .map((pvItems, index) => {
             return {
               sNo: index + 1,
               skuCode: pvItems?.sku,
@@ -164,16 +163,14 @@ export const EditPriceList = () => {
               newBuyingPrice: pvItems?.price / 100,
               newSellingPrice: pvItems?.PTR / 100,
             };
-          });
+          }) ?? [];
 
-        const modifiedIndices =
-          priceListDetailsResponse?.data?.products?.flatMap((item, index) =>
-            item.isModified ? [index] : []
-          );
-        setModifiedRow(modifiedIndices);
-        setTableData(data);
-        setDisableEdit(false);
-      }
+      const modifiedIndices = priceListDetailsResponse?.data?.products?.flatMap(
+        (item, index) => (item.isModified ? [index] : [])
+      );
+      setModifiedRow(modifiedIndices);
+      setTableData(data);
+      setDisableEdit(false);
     }
   }, [priceListDetailsResponse]);
 

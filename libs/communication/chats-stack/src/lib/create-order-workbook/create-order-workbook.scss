@@ -53,6 +53,7 @@
     th:first-child {
       color: #8c8c8c;
       border-right: 2px solid #e4e8f0;
+      text-align: center;
     }
 
     td {
@@ -80,13 +81,12 @@
   &-dropdown {
     position: absolute;
     top: 100%;
-    width: 95%;
-    left: 0;
+    width: 70%;
+    left: 35px;
     box-shadow: 0px 0px 8px 0px #0000003d;
     background-color: #fff;
     z-index: 1;
     border: 1px solid #efefef;
-    margin-left: 5px;
     min-height: 260px;
     max-height: 260px;
     border-radius: 8px;

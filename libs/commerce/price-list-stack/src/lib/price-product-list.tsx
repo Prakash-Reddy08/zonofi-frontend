@@ -263,8 +263,8 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
           productPriceList: {
             sellerWorkspaceId: selectedPrincipal,
             searchKey: searchKey,
-            priceListId: priceListId,
           },
+          priceListId: priceListId,
           dispatchFilters: isFilterEmpty(),
         });
       }
@@ -297,7 +297,7 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
             pageNo: pageNo,
             pageSize: pageSize,
             includeCategoryCodesList: true,
-            includeModifiedProducts: Boolean(getUpdatePriceListValue()),
+            includeAllProducts: Boolean(getUpdatePriceListValue()),
             statusFilter: selectedStatus
               ?.filter((x) => x.selected)
               .map((x) => x.id)
@@ -326,7 +326,7 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
         ?.flatMap((x) => x.productVariants)
         .map((pvItems, index) => {
           inputData.push({
-            id: pvItems.productVariantId.toString(),
+            id: pvItems?.productVariantId.toString(),
             price: '',
             ptr: '',
             isModified: false,
