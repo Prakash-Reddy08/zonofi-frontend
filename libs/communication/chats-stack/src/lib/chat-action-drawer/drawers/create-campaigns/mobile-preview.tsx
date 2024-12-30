@@ -32,7 +32,8 @@ export const processText = (
     templateDescription: string;
   },
   theme: Theme,
-  fontSize?: string
+  fontSize?: string,
+  heighlightText?: boolean,
 ) => {
   const messages = campaignData?.messages?.map((x) => x?.value) ?? [];
   const processedText = campaignData?.templateDescription
@@ -48,6 +49,10 @@ export const processText = (
               ? `<span style="color: #32A7E8;">${`{[${
                   messages[parseInt(number) - 1]
                 }]}`}</span>`
+              : heighlightText
+              ? `<span style="color: #32A7E8; text-decoration:underline;">${
+                  messages[parseInt(number) - 1]
+                }</span>`
               : messages[parseInt(number) - 1]
             : `<span style="color: #32A7E8;">${`{[${number}]}`}</span>`;
           return message;
@@ -257,6 +262,7 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
               <GetString
                 text={`🏠 ${workspace.spaceName}`}
                 fontStyle="semibold"
+                style={{...globalStyles.mB2}}
               />
               <div>
                 {processText(
@@ -302,14 +308,7 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
               <GetString
                 text={`🏠 ${workspace.spaceName}`}
                 fontStyle="semibold"
-              />
-              <GetString
-                text={
-                  campaignName ? campaignName : 'Campaign name appears here'
-                }
-                fontStyle="semibold"
-                fontSize="14px"
-                style={{ ...globalStyles.mT2, ...globalStyles.mB3 }}
+                style={{...globalStyles.mB2}}
               />
               <div>
                 {processText(

@@ -3,7 +3,6 @@ import { ImageUpload } from './image-upload';
 import {
   GetString,
   ZoDatePicker,
-  ZoInputTextArea,
   ZoTimePicker,
 } from '@zonofi/zo-components';
 import {
@@ -14,23 +13,19 @@ import {
   globalStyles,
 } from '@zonofi/shared';
 import {
-  ListItemText,
   MenuItem,
   OutlinedInput,
   Radio,
   Select,
   TextField,
-  Popover,
   Box,
   Menu,
 } from '@mui/material';
-import { useUploadImage } from '../hooks/useUploadImg';
 import { CampaignDataProps } from '../CreateCampaignsDrawer';
 import { fileData } from '../hooks/useCreateCampaign';
 import _ from 'lodash';
 import './image-upload-modal-content.scss';
 import Switch from 'react-js-switch';
-import { Option } from 'lucide-react';
 import { CampaignActionType, CampaignMessage } from '@zonofi/seller-rtk-store';
 import { convertCamelCaseToRegularCase } from '@zonofi/common';
 
@@ -302,23 +297,33 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
               />
               {renderUploadButton()}
 
-              <GetString
-                text="Select the values required for the message:"
+              {/* <GetString
+                text=""
                 fontStyle="semibold"
-              />
+              /> */}
             </>
           )}
-
+          <GetString
+            text="Campaign Name"
+            fontStyle="semibold"
+            style={{ ...globalStyles.mT10 }}
+          />
           <InputText
             name={'Campaign Name*'}
             onBlur={() => {}}
-            title="Campaign Name*"
             placeholder="Enter"
             inputFieldProps={{
               value: campaignData.campaignName,
               onChange: (e) => onChange('campaignName', e.target.value),
             }}
-            containerStyles={{ ...globalStyles.mT10 }}
+          />
+        </div>
+        <div className="campaign-form-card">
+          <GetString text="Template Details" fontStyle="semibold" />
+          <GetString
+            text="Select the values required for the message"
+            fontSize="12px"
+            fontColor="#8C8C8C"
           />
           {campaignData?.messages?.map((item, index) => {
             const selectedItem = item;
@@ -475,6 +480,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
             );
           })}
         </div>
+
         <div className="campaign-form-card">
           <GetString text="Campaign Type" fontStyle="semibold" />
           <div
@@ -505,38 +511,41 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
               />
             </div>
           </div>
-          <div
-            className="campaign-form-radio-btn"
-            style={
-              campaignData.campaignType !== 'ENQUIRY'
-                ? { borderColor: '#D9D9D9', backgroundColor: '#ffffff' }
-                : {}
-            }
-          >
-            <Radio
-              checked={campaignData.campaignType === 'ENQUIRY'}
-              size="small"
-              value="ENQUIRY"
-              onChange={() => {
-                onChange('campaignType', 'ENQUIRY');
-              }}
-              style={{
-                padding: '0px',
-                color: `${
-                  campaignData.campaignType !== 'ENQUIRY'
-                    ? '#758195'
-                    : '#32A7E8'
-                }`,
-              }}
-            />
-            <div className="campaign-form-radio-text">
-              <GetString text="Book Enquiries" fontStyle="semibold" />
-              <GetString
-                text="Display products without prices for your buyers to enquire about prices"
-                fontSize="14px"
+
+          {campaignData?.productView === 'LIST' && (
+            <div
+              className="campaign-form-radio-btn"
+              style={
+                campaignData.campaignType !== 'ENQUIRY'
+                  ? { borderColor: '#D9D9D9', backgroundColor: '#ffffff' }
+                  : {}
+              }
+            >
+              <Radio
+                checked={campaignData.campaignType === 'ENQUIRY'}
+                size="small"
+                value="ENQUIRY"
+                onChange={() => {
+                  onChange('campaignType', 'ENQUIRY');
+                }}
+                style={{
+                  padding: '0px',
+                  color: `${
+                    campaignData.campaignType !== 'ENQUIRY'
+                      ? '#758195'
+                      : '#32A7E8'
+                  }`,
+                }}
               />
+              <div className="campaign-form-radio-text">
+                <GetString text="Book Enquiries" fontStyle="semibold" />
+                <GetString
+                  text="Display products without prices for your buyers to enquire about prices"
+                  fontSize="14px"
+                />
+              </div>
             </div>
-          </div>
+          )}
         </div>
 
         {actionType === CampaignActionType.CAMPAIGN_EDIT && (
@@ -646,6 +655,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
           <GetString
             text="Integrate with your Facebook ads. Use this data to track and optimize ad performance seamlessly."
             fontSize="12px"
+            fontColor="#8C8C8C"
           />
 
           {campaignData?.whatsAddEnabled && (

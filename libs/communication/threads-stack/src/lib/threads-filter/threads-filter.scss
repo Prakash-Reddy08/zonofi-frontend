@@ -28,14 +28,14 @@
   background: #132c45;
 }
 .thread-filter-header-name {
-  color:  #fff;
+  color: #fff;
   text-align: center;
   font-variant-numeric: lining-nums proportional-nums;
   font-family: 'Segoe UI';
   font-size: 14px;
   font-style: normal;
   font-weight: 600;
-  line-height:  20px;
+  line-height: 20px;
 }
 
 .threads-filter-clear {
@@ -59,7 +59,6 @@
   flex-direction: column;
   min-width: 437px;
   min-height: 440px;
-  padding: 10px 0;
   overflow: hidden;
 }
 
@@ -191,6 +190,28 @@
   min-width: 264px;
   max-height: 425px;
 }
-.routes-segment{
+.routes-segment {
   padding: 10px 15px;
+}
+.tab-label {
+  display: flex;
+
+  align-items: center;
+  gap: 8px;
+  align-self: stretch;
+}
+
+.tab-label-badge {
+  display: flex;
+  padding: 2px;
+  justify-content: center;
+  align-items: center;
+  line-height: 16px;
+  width: 16px;
+  height: auto;
+  gap: 4px;
+  color: #fff;
+  font-family: 'Segoe UI';
+  border-radius: var(--Radious-round, 50px);
+  background: #dd360c;
 }
