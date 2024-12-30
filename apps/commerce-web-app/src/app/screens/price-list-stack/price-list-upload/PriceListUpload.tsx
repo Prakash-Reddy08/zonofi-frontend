@@ -299,11 +299,11 @@ export const PriceListUpload: React.FC = () => {
     if (priceListId && updatePriceList) {
       priceListDetails({
         productPriceList: {
-          priceListId: priceListId,
-          isDetails: true,
           sellerWorkspaceId: selectedPrincipal,
         },
         dispatchFilters: false,
+        priceListId: priceListId,
+        includeAllProducts: false
       });
     }
   }, [priceListId, updatePriceList]);
