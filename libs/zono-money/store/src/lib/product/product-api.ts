@@ -16,7 +16,7 @@ export const ProductApi = zonoApi.injectEndpoints({
       }
     >({
       query: (args) => ({
-        url: `hub/commerce-v2/products/search/${args.workspaceId}?sellerWorkspaceId=${args.workspaceId}`,
+        url: `hub/commerce-v2/products/search/customer/${args.workspaceId}?sellerWorkspaceId=${args.workspaceId}`,
         method: 'POST',
         body: args.body,
         params: args.params,

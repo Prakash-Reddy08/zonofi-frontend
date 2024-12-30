@@ -82,6 +82,65 @@ export const ZoTimePicker = (props: TimePickerProps) => {
     ...inputFieldProps,
   };
 
+  const handleClearTime = () => {
+    onChange(null); // Reset the time value
+    setOpen(false); // Close the popup
+  };
+
+  // Disable all minutes except 00 and 30
+  const shouldDisableTime = (value: Dayjs, view: any) => {
+    if (view === 'minutes') {
+      const minute = value.minute();
+      return minute !== 0 && minute !== 30;
+    }
+    return false;
+  };
+
+  const CustomActionBar = ({ onAccept, onCancel }: any) => (
+    <div
+      style={{
+        display: 'flex',
+        justifyContent: 'space-between',
+        padding: '8px 16px',
+        borderTop: '1px solid #e0e0e0',
+      }}
+    >
+      <div
+        onClick={handleClearTime}
+        style={{
+          color: theme.secondary,
+          fontSize: 14,
+          textAlign: 'center',
+          textDecorationLine: 'underline',
+          ...theme.fontConfig.semiBold,
+          cursor: 'pointer',
+          lineHeight: '32px'
+        }}
+      >
+        Clear
+      </div>
+
+      <div>
+        <button
+          onClick={onAccept}
+          style={{
+            background: '#32A7E8',
+            border: 'none',
+            color: '#fff',
+            cursor: 'pointer',
+            fontSize: '14px',
+            width: 62,
+            height: 32,
+            borderRadius: 3,
+            ...theme.fontConfig.semiBold,
+          }}
+        >
+          Done
+        </button>
+      </div>
+    </div>
+  );
+
   return (
     <LocalizationProvider dateAdapter={AdapterDayjs}>
       <TimePicker
@@ -105,6 +164,10 @@ export const ZoTimePicker = (props: TimePickerProps) => {
               borderRadius: '6px',
             },
           },
+        }}
+        shouldDisableTime={shouldDisableTime}
+        slots={{
+          actionBar: CustomActionBar,
         }}
         slotProps={{
           textField: {

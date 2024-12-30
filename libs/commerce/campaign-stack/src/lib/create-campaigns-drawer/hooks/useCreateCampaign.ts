@@ -23,7 +23,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import _ from 'lodash';
 import { Strings, getDocumentAsync, getFileSize } from '@zonofi/shared';
 import { checkIsValidFile } from '@zonofi/common';
-import dayjs, { Dayjs } from 'dayjs';
+import dayjs from 'dayjs';
 import moment from 'moment';
 
 const steps = ['Details', 'Products', 'Customers', 'Preview'];
@@ -66,6 +66,7 @@ const campaignInitialState: CampaignDataProps = {
   startTime: '',
   endTime: '',
   productList: [],
+  dateError: '',
 };
 
 export const useCreateCampaign = (props: CreareCampaignProps) => {
@@ -254,14 +255,36 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
       const messages = campaignBody?.example?.body_text?.[0]
         ? campaignBody?.example?.body_text?.[0]?.map((value, index) => ({
             id: Object.values(CampaignMessage)?.includes(
-              value as CampaignMessage
+              value?.replace('{{', '')?.replace('}}', '') as CampaignMessage
             )
               ? value
               : CampaignMessage.CUSTOM_MESSAGE,
-            value: value,
+            value: value?.replace('{{', '')?.replace('}}', ''),
             msgId: `message${index + 1}`,
           }))
         : [];
+
+      let dateError = '';
+      const start = !_.isEmpty(data_?.startDate)
+        ? dayjs(data_.startDate, 'DD-MM-YYYY HH:mm:ss')
+        : '';
+      const end = !_.isEmpty(data_.endDate)
+        ? dayjs(data_.endDate, 'DD-MM-YYYY HH:mm:ss')
+        : '';
+      const now = dayjs(); // Current date and time
+      if (
+        (typeof start !== 'string' && start.isBefore(now)) ||
+        (typeof end !== 'string' && end.isBefore(now))
+      ) {
+        dateError =
+          'Both Start Date and End Date must be earlier than the current date and time';
+      } else if (
+        typeof start !== 'string' &&
+        typeof end !== 'string' &&
+        start.isAfter(end)
+      ) {
+        dateError = 'Start Date cannot be later than End Date';
+      }
 
       setCampaignData({
         campaignName: data_?.campaignName ?? '',
@@ -282,20 +305,67 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
         productList,
         ...(!_.isEmpty(data_.startDate)
           ? { startDate: dayjs(data_.startDate, 'DD-MM-YYYY HH:mm:ss') }
-          : {}),
+          : { startDate: '' }),
         ...(!_.isEmpty(data_.endDate)
           ? { endDate: dayjs(data_.endDate, 'DD-MM-YYYY HH:mm:ss') }
-          : {}),
-          ...(!_.isEmpty(data_.startDate)
+          : { endDate: '' }),
+        ...(!_.isEmpty(data_.startDate)
           ? { startTime: dayjs(data_.startDate, 'DD-MM-YYYY HH:mm:ss') }
-          : {}),
+          : { startTime: '' }),
         ...(!_.isEmpty(data_.endDate)
           ? { endTime: dayjs(data_.endDate, 'DD-MM-YYYY HH:mm:ss') }
-          : {}),  
+          : { endTime: '' }),
         template: campaign,
+        dateError,
       });
     }
   }, [getCampaignDetailsResponse]);
+
+  useEffect(() => {
+    let dateError = '';
+    const start = !_.isEmpty(campaignData?.startDate)
+      ? dayjs(
+          `${campaignData?.startDate?.format('YYYY-MM-DD')} ${
+            !_.isEmpty(campaignData?.startTime)
+              ? campaignData?.startTime?.format('HH:mm:ss')
+              : '00:00:00'
+          }`,
+          'YYYY-MM-DD HH:mm:ss',
+        )
+      : '';
+    const end = !_.isEmpty(campaignData?.endDate)
+      ? dayjs(
+          `${campaignData?.endDate?.format('YYYY-MM-DD')} ${
+            !_.isEmpty(campaignData?.endTime)
+              ? campaignData?.endTime?.format('HH:mm:ss')
+              : '00:00:00'
+          }`,
+          'YYYY-MM-DD HH:mm:ss'
+        )
+      : '';
+
+    const now = dayjs(); // Current date and time
+    if (
+      (typeof start !== 'string' && start.isBefore(now)) ||
+      (typeof end !== 'string' && end.isBefore(now))
+    ) {
+      dateError =
+        'Note: Both Start Date and End Date must be earlier than the current date and time';
+    } else if (
+      typeof start !== 'string' &&
+      typeof end !== 'string' &&
+      start.isAfter(end)
+    ) {
+      dateError = 'Note: Start Date cannot be later than End Date';
+    }
+
+    onChange('dateError', dateError);
+  }, [
+    campaignData?.startDate,
+    campaignData?.startTime,
+    campaignData?.endDate,
+    campaignData?.endTime,
+  ]);
 
   useEffect(() => {
     if (selectedTemplate) {
@@ -308,6 +378,13 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
         messages: selectedTemplate?.messages,
         productList: selectedTemplate?.productList,
         templateDescription: selectedTemplate?.templateDescription,
+        postId: '',
+        AddId: '',
+        whatsAddEnabled: false,
+        startDate: '',
+        endDate: '',
+        startTime: '',
+        endTime: '',
       });
     }
   }, [selectedTemplate]);
@@ -386,7 +463,7 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
             !_.isEmpty(campaignData?.endTime)
               ? campaignData?.endTime?.format('HH:mm:ss')
               : '00:00:00'
-          } ` || ''
+          }` || ''
         );
       }
 
@@ -425,11 +502,11 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
     }
 
     if (fileData?.uri && !_.isEmpty(fileData?.uri)) {
-        const file = base64ToFile(
-          fileData?.uri,
-          uploadedFileDetails?.name?.slice(0, 25) ?? 'image.png'
-        );
-        formData.append('files', file);
+      const file = base64ToFile(
+        fileData?.uri,
+        uploadedFileDetails?.name?.slice(0, 25) ?? 'image.png'
+      );
+      formData.append('files', file);
       // else {
       //   await urlToBase64(campaignData?.imageUri ?? '').then((base64Uri) => {
       //     const file = base64ToFile(

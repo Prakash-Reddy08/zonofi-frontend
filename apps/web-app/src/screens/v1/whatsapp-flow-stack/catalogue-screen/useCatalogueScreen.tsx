@@ -311,6 +311,7 @@ export const useCatalogueScreen = () => {
         pageSize: 20,
       },
       body: {
+        customerId,
         ...(searchKey?.length !== 0 ? { searchKey: searchKey } : {}),
         sortDirection: 'ASC',
         includeCategoryCodesList: true,

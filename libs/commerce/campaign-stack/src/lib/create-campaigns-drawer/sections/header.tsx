@@ -90,12 +90,12 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
       )}
 
       <div className="create-campaign-drawer-header-coin-close-btn">
-        {!(actionType === CampaignActionType.TEMPLATE_VIEW) && (
+        {/* {!(actionType === CampaignActionType.TEMPLATE_VIEW) && (
           <div className="create-campaign-drawer-header-coin">
             <img alt="zo-coin" src={SHARED_SVGS.ZoCoinIcon} />
             <GetString text="2000" fontStyle="semibold" />
           </div>
-        )}
+        )} */}
 
         <SHARED_SVGS.CloseCross
           onClick={() => onClose()}

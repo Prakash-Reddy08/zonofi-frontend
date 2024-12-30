@@ -332,6 +332,12 @@ export interface ThreadsFitlers {
   filteredChannels: string[];
   routes: string[];
   customerSegment: string[];
+  others: {
+    Type: string[];
+    Status: string[];
+    Dispatch: string[];
+    Whatsapp: string[];
+  };
 }
 
 export interface CustomerThreadTreeTypeFilter {
@@ -366,4 +372,10 @@ export const threadsFiltersInitialState = {
   routes: [],
   issueThreadTransaction: [],
   filteredChannels: [],
+  others: {
+    Type: [],
+    Status: [],
+    Dispatch: [],
+    Whatsapp: [],
+  },
 };
