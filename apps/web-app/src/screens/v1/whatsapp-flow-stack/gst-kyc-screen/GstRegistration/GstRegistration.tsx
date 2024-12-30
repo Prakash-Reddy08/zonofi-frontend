@@ -1,17 +1,23 @@
-import { Input, InputAdornment } from "@mui/material";
-import React from 'react'
-import { theme } from "@zonofi/common";
-import { PNGS } from '@zonofi/zono-money-design-system';
+import { Input, InputAdornment } from '@mui/material';
+import React from 'react';
+import { theme } from '@zonofi/common';
+import { PNGS, SVGS } from '@zonofi/zono-money-design-system';
 
-interface gstRegistration{
-    setGstNumber: any,
-    GstNumber: string;
-    handleNext:()=>void
+interface gstRegistration {
+  setGstNumber: (text: string) => void;
+  GstNumber: string;
+  handleNext: () => void;
+  errorMsg: string;
 }
 
-export const GstRegistration=({setGstNumber,GstNumber,handleNext}:gstRegistration)=>{
-    return (
-        <div className="top-container" style={{ ...theme.fontConfig.regular }}>
+export const GstRegistration = ({
+  setGstNumber,
+  GstNumber,
+  handleNext,
+  errorMsg,
+}: gstRegistration) => {
+  return (
+    <div className="top-container" style={{ ...theme.fontConfig.regular }}>
       <div className="kyc-form">
         <div className="kyc-form-list">
           <div style={{ display: 'flex', justifyContent: 'center' }}>
@@ -24,7 +30,9 @@ export const GstRegistration=({setGstNumber,GstNumber,handleNext}:gstRegistratio
             />
           </div>
 
-          <p className="kyc-form-text">Let’s Get Started with Your KYC!</p>
+          <p className="kyc-form-text" >
+            Let’s Get Started with Your KYC!
+          </p>
         </div>
         <div>
           <p className="kyc-form-gst-text">GSTIN</p>
@@ -38,10 +46,11 @@ export const GstRegistration=({setGstNumber,GstNumber,handleNext}:gstRegistratio
               gap: '8px',
               alignSelf: 'stretch',
               flex: 1,
-              margin: '10px 12px 10px 0px',
+              margin: '10px 0px 10px 0px',
               width: 'auto',
-              border: '1px solid #000000',
+              border: '1px solid #8C8C8C',
               borderRadius: 6,
+
               outline: 'none',
 
               fontFamily: 'Segoe-UI',
@@ -76,7 +85,21 @@ export const GstRegistration=({setGstNumber,GstNumber,handleNext}:gstRegistratio
               </InputAdornment>
             }
           />
+          {errorMsg && (
+            <div
+              style={{
+                color: 'red',
+                fontSize: '12px',
+
+                marginBottom: '4px',
+                fontFamily: 'Segoe-UI',
+              }}
+            >
+              {errorMsg}
+            </div>
+          )}
           <div className="Gst-input-text">
+            <img src={SVGS?.BlueInfo} alt="blueInfo" />
             <div className="gst-input-text-title">
               We use your GSTIN to fetch your business information and set up
               your business profile.
@@ -85,15 +108,7 @@ export const GstRegistration=({setGstNumber,GstNumber,handleNext}:gstRegistratio
         </div>
       </div>
       <div className="gst-form-footer">
-        <hr
-          style={{
-            border: '0',
-            borderTop: '2px solid #D9D9D9',
-            width: '100%',
-            maxWidth: '393px',
-            margin: '0 auto',
-          }}
-        />
+        <hr />
         <p className="gst-footer-text">I don’t have GST</p>
         <div className="footer-button-container">
           <button className="footer-button" type="button" onClick={handleNext}>
@@ -102,5 +117,5 @@ export const GstRegistration=({setGstNumber,GstNumber,handleNext}:gstRegistratio
         </div>
       </div>
     </div>
-    )
-}
+  );
+};

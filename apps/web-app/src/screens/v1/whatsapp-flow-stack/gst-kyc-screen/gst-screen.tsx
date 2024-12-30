@@ -1,22 +1,45 @@
 import './gst-screen.scss';
-import React from 'react'
-import { Input, InputAdornment } from '@mui/material';
+import React from 'react';
 
 import { useGst } from './useGst';
 import { GstRegistration } from './GstRegistration/GstRegistration';
 import { GstKyc } from './GstKyc/GstKyc';
+import { SuccessMsg } from './SuccessMsg/SuccessMsg';
 
 export const GstScreen = () => {
-  const { pageNumber, GstNumber, setGstNumber,handleNext } = useGst();
+  const {
+    pageNumber,
+    GstNumber,
+    setGstNumber,
+    handleNext,
+    error,
+    gstFormData,
+    handleInputFiled,
+  } = useGst();
   function renderPage() {
     switch (pageNumber) {
       case 0:
         return (
-          <GstRegistration GstNumber={GstNumber} setGstNumber={setGstNumber} handleNext={handleNext} />
+          <GstRegistration
+            GstNumber={GstNumber}
+            setGstNumber={setGstNumber}
+            handleNext={handleNext}
+            errorMsg={error}
+          />
         );
 
       case 1:
-        return <GstKyc />
+        return (
+          <GstKyc
+            gstFormData={gstFormData}
+            handleInputFiled={handleInputFiled}
+            handleNext={handleNext}
+            errorMsg={error}
+          />
+        );
+
+      case 2:
+        return <SuccessMsg />;
 
       default:
         return <div>sdfdf</div>;
