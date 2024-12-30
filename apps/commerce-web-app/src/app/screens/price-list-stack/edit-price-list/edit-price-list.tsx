@@ -145,7 +145,7 @@ export const EditPriceList = () => {
       });
       setCfaNames(allCfalNames);
       setCustomerNames(allCustomerNames);
-      setPincodes([]);
+      setPincodes(details?.pinCodes ?? []);
       const data: any =
         priceListDetailsResponse?.data?.products
           ?.flatMap((x) => x.productVariants)
