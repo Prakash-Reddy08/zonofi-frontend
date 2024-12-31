@@ -484,7 +484,8 @@ export interface CustomerSearchListRequest {
   pageSize?: number;
   customerGroupIds?: string[];
   customerCode?: string;
-  channelIds?: string[];
+  routes?: string[];
+  customerSegment?:string[];
   inviteId?: any[];
   pinCodes?: string[];
   includeCustomerGroupAssignments?: number;

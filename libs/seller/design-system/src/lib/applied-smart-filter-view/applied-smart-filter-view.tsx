@@ -16,6 +16,8 @@ import {
   ListInputItemOptions,
   clearAppliedFiltersByScreen,
   SiftScreenEnum,
+  TreeInputItemOptions,
+  TreeInputItem,
 } from '@zonofi/seller-rtk-store';
 import { ThemeContext, colors } from '@zonofi/shared';
 import _ from 'lodash';
@@ -23,7 +25,7 @@ import React, { useContext, useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View, Image } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import Popup from 'reactjs-popup';
-import "./applied-smart-filter-view.scss"
+import './applied-smart-filter-view.scss';
 import { transparent } from 'react-native-paper/lib/typescript/styles/colors';
 import Checkbox from '@mui/material/Checkbox';
 import Button from '@mui/material/Button';
@@ -231,6 +233,7 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
       | StringInputItem
       | BooleanInputItem
       | CalendarInputItem
+      | TreeInputItemOptions
   ) => {
     return (
       <>
@@ -255,7 +258,8 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
                           {
                             padding: 4,
                           },
-                        ]}>
+                        ]}
+                      >
                         <View
                           style={[
                             styles.circle,
@@ -347,7 +351,7 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
                     inputItem
                       .filter((x) => x.selected)
                       .map((item, index) => (
-                        <div className='applyfilter_hover'>
+                        <div className="applyfilter_hover">
                           <View
                             style={[
                               styles.filterContainer,
@@ -411,14 +415,15 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
                                   },
                                 ]}
                               >
-                                <Icon style={{ color: '#666' }}
+                                <Icon
+                                  style={{ color: '#666' }}
                                   type="entypo"
                                   name="cross"
                                   onPress={() => {
                                     handleItemCancellation(key, item.id);
                                   }}
                                   size={17}
-                                // color={colors.white.color}
+                                  // color={colors.white.color}
                                 />
                               </TouchableOpacity>
                             </div>
@@ -441,7 +446,8 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
                         boxShadow: 'none',
                         margin: 'auto',
                         '&:hover': {
-                          backgroundColor: 'rgb(52, 167, 232)' || 'rgb(52, 167, 232)', // Hover color
+                          backgroundColor:
+                            'rgb(52, 167, 232)' || 'rgb(52, 167, 232)', // Hover color
                           boxShadow: 'none',
                         },
                       }}
@@ -482,6 +488,20 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
     return selectedValues;
   };
 
+  const getSelectedTreeItemFilters = () => {
+    const selectedValues = Object.keys(
+      (filterInputs.treeInputItem as TreeInputItem) || {}
+    )
+      ?.map((y) => {
+        const inputs = filterInputs.treeInputItem
+          ? filterInputs.treeInputItem[y as never]
+          : '';
+        return inputs.length > 0;
+      })
+      ?.filter((x) => x !== false);
+    return selectedValues;
+  };
+
   const getSelectedCalendarInputFilters = () => {
     const selectedValues = Object.keys(
       (filterInputs.calendarInputItem as CalendarInputItem) || {}
@@ -499,6 +519,7 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
   const canDisplayView = () => {
     let appliedListInputItems = [];
     let appliedStringInputItems = [];
+    let appliedThreadInputItems = [];
     let appliedCalendarInputItems = [];
     Object.keys(filterInputs).forEach((input) => {
       if (
@@ -506,6 +527,12 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
         isListInputItem(filterInputs[input as never])
       ) {
         appliedListInputItems = getSelectedListItemFilters();
+      }
+      if (
+        filterInputs.listInputItem &&
+        isTreeInputItem(filterInputs[input as never])
+      ) {
+        appliedThreadInputItems = getSelectedTreeItemFilters();
       }
       if (
         filterInputs.listInputItem &&
@@ -523,7 +550,8 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
     const showFilters =
       appliedListInputItems?.length > 0 ||
       appliedStringInputItems.length > 0 ||
-      appliedCalendarInputItems.length > 0;
+      appliedCalendarInputItems.length > 0 ||
+      appliedThreadInputItems.length > 0;
     return showFilters;
   };
 
@@ -534,6 +562,7 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
       | StringInputItem
       | BooleanInputItem
       | CalendarInputItem
+      | TreeInputItemOptions
   ) => {
     if (filterInputs && isListInputItem(filterInputs)) {
       return getPopFilter(filterInputs);
@@ -659,6 +688,7 @@ export function isListInputItem(
     | StringInputItem
     | BooleanInputItem
     | CalendarInputItem
+    | TreeInputItemOptions
 ): value is ListInputItem {
   return (
     !_.isEmpty(value) &&
@@ -673,6 +703,7 @@ export function isBooleanInputItem(
     | StringInputItem
     | BooleanInputItem
     | CalendarInputItem
+    | TreeInputItemOptions
 ): value is BooleanInputItem {
   return !_.isEmpty(value) && (value as BooleanInputItem) !== undefined;
 }
@@ -684,6 +715,7 @@ export function isArithmeticOperatorInputItem(
     | StringInputItem
     | BooleanInputItem
     | CalendarInputItem
+    | TreeInputItemOptions
 ): value is ArithmeticOperatorInputItem {
   return (
     !_.isEmpty(value) && (value as ArithmeticOperatorInputItem) !== undefined
@@ -697,8 +729,21 @@ export function isStringInputItem(
     | StringInputItem
     | BooleanInputItem
     | CalendarInputItem
+    | TreeInputItemOptions
 ): value is StringInputItem {
   return !_.isEmpty(value) && (value as StringInputItem) !== undefined;
+}
+
+export function isTreeInputItem(
+  value:
+    | ArithmeticOperatorInputItem
+    | ListInputItem
+    | StringInputItem
+    | BooleanInputItem
+    | CalendarInputItem
+    | TreeInputItemOptions
+): value is TreeInputItemOptions {
+  return !_.isEmpty(value) && (value as TreeInputItemOptions) !== undefined;
 }
 
 export function isCalendarInputItem(
@@ -708,6 +753,7 @@ export function isCalendarInputItem(
     | StringInputItem
     | BooleanInputItem
     | CalendarInputItem
+    | TreeInputItemOptions
 ): value is CalendarInputItem {
   return !_.isEmpty(value) && (value as CalendarInputItem) !== undefined;
 }
