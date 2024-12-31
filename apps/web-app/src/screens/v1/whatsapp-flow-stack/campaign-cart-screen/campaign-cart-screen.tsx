@@ -50,7 +50,7 @@ export const CampaignCartScreen: React.FC = () => {
     fetchProducts({
       workspaceId: seller?.workspaceId,
       params: { customerId: inviteId, pageSize: 40, pageNo: 1 },
-      body: { searchKey: searchKey, customerId: inviteId },
+      body: { searchKey: searchKey },
     });
   };
 
@@ -272,7 +272,7 @@ export const CampaignCartScreen: React.FC = () => {
       fetchProducts({
         workspaceId: seller?.workspaceId,
         params: { pageNo: 1, pageSize: 40, customerId: inviteId },
-        body: { searchKey: value, customerId: inviteId },
+        body: { searchKey: value },
       });
     }
   };
