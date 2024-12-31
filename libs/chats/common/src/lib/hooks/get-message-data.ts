@@ -82,23 +82,18 @@ const getBannerInfo = (
   timetoken: string
 ): { type: BannerTypeKeys; timetoken: string } | null => {
 
-  if(timetoken === '17356363165821797'){
-    console.log(actions,type, timetoken,  'actions 6767676 =========================>');
-  }
+ 
   if(type === 'campaign' && actions?.['SubmittedByCustomer']){ 
     return {
       type: 'SubmittedByCustomer',
       timetoken: actions?.['SubmittedByCustomer']
     }
-  }if(timetoken === '17356364548262720'){
-    console.log(bannerData,  type,'bannerData finaleee element 986 =========================>');
   }
   for (const action in actions) {
     const timetoken = actions[action];
     switch (type) {
       case 'campaign':
         if (action === 'SubmittedByCustomer') {
-          console.log(action, 'I am there =========================>');
           return {
             type: 'SubmittedByCustomer',
             timetoken: timetoken,
