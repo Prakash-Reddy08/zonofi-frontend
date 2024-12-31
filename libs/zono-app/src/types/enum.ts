@@ -337,3 +337,9 @@ export enum SuccessOrderType {
   SUBMITTED = 'submitted',
   APPROVED = 'approved',
 }
+
+export enum SearchType {
+  TEXT = 'text',
+  IMAGE = 'image',
+  AUDIO = 'audio',
+}

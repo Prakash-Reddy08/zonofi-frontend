@@ -16,8 +16,9 @@ import React, { PropsWithChildren } from 'react';
 import { FlashList } from '@shopify/flash-list/src';
 import Icon from 'react-native-easy-icon';
 import { Divider } from 'react-native-paper';
-import _ from 'lodash';
 import { Text } from './text';
+import { SearchType } from '../types';
+import { ImageSearchLoader } from './image-search-loader';
 
 interface SearchViewProps<T> {
   recentSearchType: RecentSearchTypes;
@@ -31,6 +32,7 @@ interface SearchViewProps<T> {
   extraData?: any;
   onEndReached?: () => void;
   isShowInitialData?: boolean;
+  searchType?: SearchType;
 }
 export const SearchView = <T,>({
   recentSearchType,
@@ -44,6 +46,7 @@ export const SearchView = <T,>({
   extraData,
   onEndReached,
   isShowInitialData,
+  searchType = SearchType.TEXT,
 }: PropsWithChildren<SearchViewProps<T>>): JSX.Element => {
   const searchedKey = useAppSelector(getSearchKey);
   const recentSearches = useAppSelector(getRecentSearches);
@@ -167,17 +170,21 @@ export const SearchView = <T,>({
             }}
           />
         ) : isLoading ? (
-          <ActivityIndicator
-            color={colors?.lightTheme?.black}
-            size={'large'}
-            style={[
-              {
-                ...globalStyles?.height32,
-                position: 'relative',
-                top: ACTUAL_HEIGHT * 0.2,
-              },
-            ]}
-          />
+          searchType === SearchType.IMAGE ? (
+            <ImageSearchLoader isLoading={isLoading} />
+          ) : (
+            <ActivityIndicator
+              color={colors?.lightTheme?.black}
+              size={'large'}
+              style={[
+                {
+                  ...globalStyles?.height32,
+                  position: 'relative',
+                  top: ACTUAL_HEIGHT * 0.2,
+                },
+              ]}
+            />
+          )
         ) : (
           <FlashList
             keyboardShouldPersistTaps={'handled'}
@@ -185,8 +192,19 @@ export const SearchView = <T,>({
             estimatedItemSize={200}
             showsVerticalScrollIndicator={false}
             renderItem={renderItem}
-            ListEmptyComponent={<SearchEmptyView />}
-            contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 6 }}
+            ListEmptyComponent={
+              searchType === SearchType.IMAGE ? (
+                <ImageSearchLoader isLoading={isLoading} />
+              ) : (
+                <SearchEmptyView />
+              )
+            }
+            contentContainerStyle={
+              !(isLoading && searchType === SearchType.IMAGE) && {
+                paddingHorizontal: 16,
+                paddingTop: 6,
+              }
+            }
             extraData={extraData}
             onEndReached={onEndReached}
           />
