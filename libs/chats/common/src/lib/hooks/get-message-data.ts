@@ -78,13 +78,27 @@ interface TextActionButtons {
 
 const getBannerInfo = (
   type: TemplateKeys,
-  actions: Record<string, string>
+  actions: Record<string, string>,
+  timetoken: string
 ): { type: BannerTypeKeys; timetoken: string } | null => {
+
+ 
+  if(type === 'campaign' && actions?.['SubmittedByCustomer']){ 
+    return {
+      type: 'SubmittedByCustomer',
+      timetoken: actions?.['SubmittedByCustomer']
+    }
+  }
   for (const action in actions) {
     const timetoken = actions[action];
     switch (type) {
       case 'campaign':
-        if (action === 'EX_MESSAGE_SEEN') {
+        if (action === 'SubmittedByCustomer') {
+          return {
+            type: 'SubmittedByCustomer',
+            timetoken: timetoken,
+          };
+        } else if (action === 'EX_MESSAGE_SEEN') {
           return {
             type: 'impression',
             timetoken: timetoken,
@@ -94,7 +108,7 @@ const getBannerInfo = (
             type: 'engaged',
             timetoken: timetoken,
           };
-        }
+        }  
         return null;
       default:
         return null;
@@ -170,11 +184,13 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
   const deleted = !!Object.keys(actions?.['deleted'] || {}).length;
 
   const statusActions = actions?.['status'] || {};
+  const orderStatusActions = actions?.['orderStatus'] || {};
   const delivered =
     statusActions?.['delivered']?.map((val) => val.uuid).length || 0;
   const seen = statusActions?.['seen']?.map((val) => val.uuid).length || 0;
 
   const userStatusMap = getUserStatusActions(statusActions);
+  const userOrderStatusMap = getUserStatusActions(orderStatusActions);
 
   let failedToSend = null;
   if (isPlainObject(actions?.['failure'])) {
@@ -245,8 +261,9 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
 
   const isTextMessage = Object.keys(template)?.[0] === 'text';
   const templateName = Object.keys(template)?.[0] as TemplateKeys;
-  const bannerData = getBannerInfo(templateName, userStatusMap);
+  const bannerData = getBannerInfo(templateName, { ...userStatusMap, ...userOrderStatusMap }, String(envelope?.timetoken));
 
+ 
   return {
     deleted,
     variant,
