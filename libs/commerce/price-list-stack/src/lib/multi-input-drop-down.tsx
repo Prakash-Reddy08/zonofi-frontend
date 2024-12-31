@@ -97,7 +97,7 @@ export const MultiInputDropDwon = (props: MultiInputDropDownProps) => {
             fontSize: '12px',
             fontWeight: '500',
           },
-          filter: disabled  ? 'blur(4px)' : 'none', // Replace "someCondition" with your actual logic
+          filter: disabled  ? 'blur(1px)' : 'none', // Replace "someCondition" with your actual logic
           pointerEvents: disabled  ? 'none' : 'auto', // Prevent interaction if blurred
         }}
         disabled={disabled}
@@ -197,7 +197,6 @@ export const MultiInputDropDwon = (props: MultiInputDropDownProps) => {
                 '& .MuiInputBase-input': {
                   width: '100% !important',
                   minHeight: '24px',
-                  borderBottom: '1px solid #E0E0E0',
                   marginBottom: '8px',
                   paddingBottom: '8px !important',
                   padding: '0 !important',
@@ -242,6 +241,7 @@ export const MultiInputDropDwon = (props: MultiInputDropDownProps) => {
                 border: '0.5px solid #CFD3D8',
                 backgroundColor: '#FFFFFF',
                 borderRadius: '4px',
+                marginRight: '4px',
                 padding: '0px 8px',
               }}
             />
