@@ -297,13 +297,13 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
             pageNo: pageNo,
             pageSize: pageSize,
             includeCategoryCodesList: true,
-            includeAllProducts: Boolean(getUpdatePriceListValue()),
             statusFilter: selectedStatus
               ?.filter((x) => x.selected)
               .map((x) => x.id)
               .toString(),
           },
           dispatchFilters: isFilterEmpty(),
+          includeAllProducts: Boolean(getUpdatePriceListValue()),
         });
       }
     }
@@ -349,7 +349,7 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
       setAllInputData(inputData);
 
       if (getUpdatePriceListValue()) {
-        const previousModifiedData = productPriceListRes.data.modifiedProducts
+        const previousModifiedData = productPriceListRes?.data?.products
           .flatMap((product) => product.productVariants)
           .map((items, index) => ({
             sNo: index + 1,

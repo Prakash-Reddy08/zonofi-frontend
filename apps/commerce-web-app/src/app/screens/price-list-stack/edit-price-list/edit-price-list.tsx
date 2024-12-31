@@ -132,7 +132,6 @@ export const EditPriceList = () => {
       const allCustomerNames = details?.customers?.map(
         (item) => item?.customerName
       );
-      console.log('details', details);
       setDetails({
         name: details.name,
         code: details.code,

@@ -328,7 +328,7 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
               ? true
               : false
           }
-          value={priceListData?.pincodeValue ?? []}
+          value={priceListData?.segmentValue ?? []}
           onSelectValue={(val) => {
             onChange('segmentValue', val);
             onChange('segmentIds', val?.map((item: Option) => item?.id) || []);
