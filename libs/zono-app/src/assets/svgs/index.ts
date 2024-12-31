@@ -102,6 +102,7 @@ import PlusIcon from './plus_icon.svg';
 import PlusIconBlack from './plus_icon_black.svg';
 import Cross from './cross.svg';
 import CrossBlack from './cross-black.svg';
+import CrossCircle from './cross_circle.svg';
 import Threads from './threads.svg';
 import Buy from './buy.svg';
 import Sell from './sell.svg';
@@ -324,6 +325,7 @@ import ArrowRightFilled from './arrow-right-filled.svg';
 import ArrowDownFilled from './arrow-down-filled.svg';
 import InfoWhite from './info_white.svg';
 import ThreadCampaign from './thread-campaign.svg';
+import PlusImage from './plus_image.svg';
 
 export const SVGS = {
   ThreadCampaign: ThreadCampaign,
@@ -499,6 +501,7 @@ export const SVGS = {
   MenuDrawerIcon: MenuDrawerIcon,
   PlusIcon: PlusIcon,
   PlusIconBlack: PlusIconBlack,
+  PlusImage: PlusImage,
   WhatsAppIcon: WhatsAppIcon,
   OfferIcon: OfferIcon,
   Crown: Crown,
@@ -522,6 +525,7 @@ export const SVGS = {
   PlaceOrderLight: PlaceOrderLight,
   Cross: Cross,
   CrossBlack: CrossBlack,
+  CrossCircle: CrossCircle,
   PhoneLight: PhoneLight,
   ThreadsWhite: ThreadsWhite,
   Edit: Edit,
