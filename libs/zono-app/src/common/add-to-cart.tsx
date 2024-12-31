@@ -44,6 +44,7 @@ interface AddToCartProps {
   isDisabled?: boolean;
   variant?: AddToCartVariant;
   productCardType?: ProductCardType;
+  isShowTotalAmount?: boolean;
 }
 
 const EMPTY_CART_LOADER_SIZE = 18,
@@ -54,6 +55,7 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
   defaultMOQ = 1,
   isDisabled = false,
   variant = AddToCartVariant.LIST,
+  isShowTotalAmount = true,
   productCardType,
 }) => {
   const [post, response] = useUpdateActiveOrderItemMutation();
@@ -297,7 +299,7 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
           : styles(variant).alignment
       }
     >
-      {!isUndefined(product?.price) && (
+      {!isUndefined(product?.price) && isShowTotalAmount && (
         <Text style={styles(variant).linePrice}>
           {getFormattedAmount(
             (isEdit ? quantity : product.quantity) * product?.price

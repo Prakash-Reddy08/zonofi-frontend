@@ -31,7 +31,6 @@ import {
   useUpdateQtyOrRemapOrderMutation,
 } from '@zonofi/seller-rtk-store';
 import {
-  AcceptOrder,
   AddProductToOrderModalType,
   DiscountType,
   ListShimmerLoader,
@@ -39,6 +38,7 @@ import {
   OrderDetailSummaryCard,
   OrderDetailsEditModalGroup,
   OrderDetailsEditModalGroupRefObject,
+  OrderDetailsFooter,
   OrderDiscountLevel,
   OrderEditActionType,
   ProductEditCard,
@@ -852,7 +852,7 @@ export const OrderDetailsEditScreen: React.FC<
   );
   const renderFooter = () => {
     return (
-      <AcceptOrder
+      <OrderDetailsFooter
         netOrderValue={getFormattedAmount(
           orderDetailsSummary?.totalWithTax || 0
         )}
