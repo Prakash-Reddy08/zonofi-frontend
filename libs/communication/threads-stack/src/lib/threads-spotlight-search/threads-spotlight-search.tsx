@@ -1,11 +1,10 @@
-import React, { useEffect, useState, useRef } from "react";
+import React, { useEffect, useState, useRef } from 'react';
 import './threads-spotlight-search-style.scss';
-import { COMMS_SVGS } from "@zonofi/communication-chats-stack";
-import { ThreadsSpotlightSearchDropdown } from "./components/threads-spotlight-search-dropdown";
-import { useThreadsSpotlightSearch } from "./hooks/useThreadsSpotlightSearch";
+import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
+import { ThreadsSpotlightSearchDropdown } from './components/threads-spotlight-search-dropdown';
+import { useThreadsSpotlightSearch } from './hooks/useThreadsSpotlightSearch';
 
 export const ThreadsSpotlightSearch: React.FunctionComponent = () => {
-  
   const {
     isSearchOpen,
     dropdownVisible,
@@ -14,8 +13,8 @@ export const ThreadsSpotlightSearch: React.FunctionComponent = () => {
     closeSearch,
     handleKeyDown,
     handleInputChange,
-    customerData,
-    activeData,    
+    customerThreadsSearchData,
+    activeData,
     focusedIndex,
     handleMouseEnter,
     handleMouseLeave,
@@ -23,7 +22,7 @@ export const ThreadsSpotlightSearch: React.FunctionComponent = () => {
     handleMouseHoverBtn,
     handleItemKeyDown,
     focusedBtnIndex,
-    setFocusedBtnIndex
+    setFocusedBtnIndex,
   } = useThreadsSpotlightSearch();
 
   return (
@@ -33,22 +32,20 @@ export const ThreadsSpotlightSearch: React.FunctionComponent = () => {
           onClick={openSearch}
           className="threads-spotlight-search-icon-btn"
         >
-          <COMMS_SVGS.Search
-            className="threads-spotlight-search-icon-btn-svg"
-          />
+          <COMMS_SVGS.Search className="threads-spotlight-search-icon-btn-svg" />
         </button>
-        <span className="tooltip-text comms-font-size-medium primary-font-regular">Spotlight search</span>
+        <span className="tooltip-text comms-font-size-medium primary-font-regular">
+          Spotlight search
+        </span>
       </div>
 
-
       {isSearchOpen && (
-        <div
-          className="threads-spotlight-search-display"
-          onClick={closeSearch}
-        >
+        <div className="threads-spotlight-search-display" onClick={closeSearch}>
           <div
             onClick={(e) => e.stopPropagation()}
-            className={`threads-spotlight-search-bar ${dropdownVisible ? "dropdown-visible" : ""}`}
+            className={`threads-spotlight-search-bar ${
+              dropdownVisible ? 'dropdown-visible' : ''
+            }`}
             onKeyDown={handleKeyDown}
           >
             <COMMS_SVGS.Search className="thread-search-icon" />
@@ -59,15 +56,15 @@ export const ThreadsSpotlightSearch: React.FunctionComponent = () => {
               onChange={handleInputChange}
               className="primary-font-semibold comms-font-size-sub-heading"
             />
-            <div
-              className="threads-spotlight-search-keyboard-shortcut"
-            >
-              <span className='comms-font-size-small primary-font-regular'><strong>Esc</strong> to Close</span>
+            <div className="threads-spotlight-search-keyboard-shortcut">
+              <span className="comms-font-size-small primary-font-regular">
+                <strong>Esc</strong> to Close
+              </span>
             </div>
           </div>
           {dropdownVisible && (
             <ThreadsSpotlightSearchDropdown
-              customerData={customerData}
+              customerData={customerThreadsSearchData || []}
               activeData={activeData}
               focusedIndex={focusedIndex}
               handleKeyDown={handleKeyDown}

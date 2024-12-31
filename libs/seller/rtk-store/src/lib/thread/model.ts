@@ -73,7 +73,7 @@ export interface SearchThreadsResponse {
   threads: ThreadItem[];
 }
 
-interface SearchCustomerItem {
+export interface SearchCustomerItem {
   channel_channelSubType: null;
   inviteId: string;
   phone: string;
@@ -319,7 +319,7 @@ export interface ThreadsFitlers {
   };
   teamMember: string[];
   customer: string[];
-  cfaList:string[],
+  cfaList: string[];
   divisionList: string[];
   issueThreadTransaction: string[];
   filteredChannels: string[];
@@ -335,8 +335,8 @@ export const threadsFiltersInitialState = {
     priceList: [],
   },
   teamMember: [],
-  cfaList:[],
-  divisionList:[],
+  cfaList: [],
+  divisionList: [],
   customer: [],
   issueThreadTransaction: [],
   filteredChannels: [],
