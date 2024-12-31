@@ -67,6 +67,7 @@ const MessageTemplateView: React.FC<MessageTemplateNativeProps> = ({
     }
   }, [connectedThread]);
 
+
   const renderedComponents = useRenderComponent(
     template,
     bannerData,

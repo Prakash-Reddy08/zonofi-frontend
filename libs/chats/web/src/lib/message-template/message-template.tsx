@@ -46,6 +46,7 @@ const MessageTemplateView = forwardRef(
       bannerData,
     } = useGetMessageData(envelope);
 
+
     const renderedComponents = useRenderComponent(
       template,
       bannerData,

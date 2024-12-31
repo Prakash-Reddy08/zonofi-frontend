@@ -21,7 +21,11 @@ export const MessageInsight: React.FC<MessageInsightProps> = ({
   const { theme } = useContext(ThemeContext);
   const actionDrawer = useAppSelector(getChatActionDrawer);
   const { failedToSend } = useGetMessageData(actionDrawer?.msgEnvolope);
-  const statuses = actionDrawer?.msgEnvolope?.actions?.['status'];
+  let statuses = actionDrawer?.msgEnvolope?.actions?.['status'];
+  if (actionDrawer?.msgEnvolope?.actions?.['orderStatus']?.['SubmittedByCustomer']) {
+    //@ts-ignore
+    statuses = [...statuses, ...actionDrawer?.msgEnvolope?.actions?.['orderStatus']];
+  }
 
   const statusesKeys = statuses && Object.keys(statuses);
 
@@ -57,9 +61,20 @@ export const MessageInsight: React.FC<MessageInsightProps> = ({
       title: 'Sent',
       count: 0,
     },
+    {
+      id: 'SubmittedByCustomer',
+      icon: COMMS_SVGS.MessageInfoSent,
+      title: 'Order & Submitted',
+      count: 0,
+    },
   ];
+  console.log(states, statusesKeys, 'states statusKeys 1')
 
   states = states?.map((state) => {
+    if(statusesKeys?.includes('SubmittedByCustomer')) {
+      statusesKeys?.push('SubmittedByCustomer')
+    }
+
     if (
       statusesKeys?.includes('EX_MESSAGE_SEEN') &&
       !statusesKeys?.includes('EX_MESSAGE_DELIVERED')
@@ -74,6 +89,7 @@ export const MessageInsight: React.FC<MessageInsightProps> = ({
     }
     return state;
   });
+  
 
   const failedMsgDescription = useMemo(() => {
     if (isString(failedToSend)) {
