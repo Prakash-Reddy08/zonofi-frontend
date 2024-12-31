@@ -407,7 +407,8 @@ const Customers: React.FC = () => {
 
       payloadObj = {
         ...payloadObj,
-        channelIds: [...routesIds, ...segmentIds],
+        routes: routesIds,
+        customer_segment: segmentIds,
       };
     }
     if (selectedCustomers?.length > 0) {
