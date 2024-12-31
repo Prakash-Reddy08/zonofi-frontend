@@ -41,7 +41,7 @@ export const ProductSearchWithImageModal = React.forwardRef<
   const onUploadPic = async (media: CropRectImage) => {
     dispatch(updateImageSearchKey({ path: media.path, type: media.mime }));
     onClose();
-    setTimeout(onCloseHandler, 200);
+    setTimeout(onCloseHandler, 100);
   };
 
   const { onGalleryOpen, onCameraOpen } = useGetMediaActions({
