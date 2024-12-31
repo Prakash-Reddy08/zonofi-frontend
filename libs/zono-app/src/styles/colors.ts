@@ -241,6 +241,7 @@ const common = {
   honeyDew: '#EAF8F2',
   lightCream: '#FFF7E6',
   goldenYellow: '#D99100',
+  cyanLight:'#CEEAF9'
 };
 
 const zonoDigitalColors = {
