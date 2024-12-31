@@ -139,7 +139,6 @@ export const PriceListUpload: React.FC = () => {
           key: 'priceProductListConfig',
           toggleColumns: [
             { toggleColumn: 'sellingPrice', isVisible: true },
-            { toggleColumn: 'marginPrice', isVisible: true },
             { toggleColumn: 'newBuyingPrice', isVisible: false },
             { toggleColumn: 'newSellingPrice', isVisible: false },
           ],
@@ -154,7 +153,6 @@ export const PriceListUpload: React.FC = () => {
           key: 'priceProductListConfig',
           toggleColumns: [
             { toggleColumn: 'sellingPrice', isVisible: false },
-            { toggleColumn: 'marginPrice', isVisible: false },
             { toggleColumn: 'newBuyingPrice', isVisible: true },
             { toggleColumn: 'newSellingPrice', isVisible: true },
           ],

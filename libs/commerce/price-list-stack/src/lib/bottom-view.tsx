@@ -46,7 +46,7 @@ export const BottomView: React.FC<BottomViewProps> = ({
         code &&
         !codeErr &&
         name &&
-        ((segmentIds?.length ?? 0) !== 0 ||
+        (segmentIds?.length !== 0 ||
           cfaIds.length !== 0 ||
           customerIds.length !== 0)
       );
@@ -66,7 +66,7 @@ export const BottomView: React.FC<BottomViewProps> = ({
 
       const disable = modifiedList.some((item) => {
         // Check if either ptr or pts is missing or empty
-        return !(item.ptr && item.price);
+        return !(item.price);
       });
 
       setDisableButton(disable);
