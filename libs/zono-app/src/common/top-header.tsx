@@ -279,6 +279,15 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
                 <SVGS.SearchIconBold />
               </TouchableOpacity>
             )}
+            {onImageSearchClick && (
+              <TouchableOpacity
+                activeOpacity={0.7}
+                hitSlop={{ left: 10, right: 10, top: 10, bottom: 10 }}
+                onPress={() => onImageSearchClick?.()}
+              >
+                <SVGS.PlusImage />
+              </TouchableOpacity>
+            )}
             {onAddIconClick && (
               <TouchableOpacity
                 activeOpacity={0.7}
@@ -345,15 +354,6 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
                 onPress={() => onMenuOptionClick?.()}
               >
                 <SVGS.MenuList />
-              </TouchableOpacity>
-            )}
-            {onImageSearchClick && (
-              <TouchableOpacity
-                activeOpacity={0.7}
-                hitSlop={{ left: 10, right: 10, top: 10, bottom: 10 }}
-                onPress={() => onImageSearchClick?.()}
-              >
-                <SVGS.PlusImage />
               </TouchableOpacity>
             )}
             {onCartClick && (

@@ -64,7 +64,7 @@ export const ProductsScreenSearchFilterModal = forwardRef(
           <AnimatedSearchBar
             onPress={() => {
               dispatch(updateSearchKey(''));
-              dispatch(updateImageSearchKey(''));
+              dispatch(updateImageSearchKey({ path: '', type: '' }));
               onClose();
             }}
             recentSearchType={

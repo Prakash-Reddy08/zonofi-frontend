@@ -802,11 +802,13 @@ export interface Asset {
 }
 
 export interface MatchedProductResponse {
-  matches: {
-    originalInput: MatchedProductOriginInput;
-    matchedProducts: MatchedProduct[];
-  }[];
-  totalMatches: number;
+  items: {
+    matches: {
+      originalInput: MatchedProductOriginInput;
+      matchedProducts: MatchedProduct[];
+    }[];
+    totalMatches: number;
+  };
 }
 export interface MatchedProductOriginInput {
   title: string;

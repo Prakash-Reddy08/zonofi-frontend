@@ -95,7 +95,7 @@ export const AnimatedSearchBar: React.FC<AnimatedSearchBarProps> = ({
         onCancel={onPress}
         placeholder={placeholder}
         value={searchedKey ? searchedKey : ''}
-        imageSearchValue={imageSearchKey}
+        imageSearchValue={imageSearchKey?.path}
         onCrossIconPress={() => {
           dispatch(updateSearchKey(''));
           onCrossIconPress?.();

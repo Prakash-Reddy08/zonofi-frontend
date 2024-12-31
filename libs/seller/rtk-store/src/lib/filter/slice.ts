@@ -40,7 +40,7 @@ export interface FiltersState {
   threadsFilters: ThreadsFitlers;
   error: string | null;
   searchKey?: string;
-  imageSearchKey?: string;
+  imageSearchKey?: { path: string; type: string };
   searchKeyList?: string[];
   searchActive?: boolean;
   searchActiveScreen?: string;
@@ -157,7 +157,7 @@ const initialState: FiltersState = {
   },
   error: null,
   searchKey: '',
-  imageSearchKey: '',
+  imageSearchKey: { path: '', type: '' },
   searchActive: false,
   searchActiveScreen: '',
   pagination: 20,
@@ -477,7 +477,10 @@ export const filtersSlice = createSlice({
     updateSearchKey(state, action: PayloadAction<string>) {
       state.searchKey = action.payload;
     },
-    updateImageSearchKey(state, action: PayloadAction<string>) {
+    updateImageSearchKey(
+      state,
+      action: PayloadAction<{ path: string; type: string }>
+    ) {
       state.imageSearchKey = action.payload;
     },
     updateSearchKeyList(state, action: PayloadAction<string[]>) {

@@ -166,7 +166,10 @@ export const ProductsScreen: React.FC<
         route={route}
         onImageSearch={handlePresentSearchWithImagePress}
       />
-      <ProductSearchWithImageModal ref={productSearchWithImageModalRef} />
+      <ProductSearchWithImageModal
+        ref={productSearchWithImageModalRef}
+        onCloseHandler={handlePresentSearchModalPress}
+      />
     </React.Fragment>
   );
 };

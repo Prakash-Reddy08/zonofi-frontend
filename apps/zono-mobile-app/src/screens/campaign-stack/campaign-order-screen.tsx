@@ -279,7 +279,10 @@ export const CampaignOrderScreen: React.FC<
         navigation={navigation}
         onImageSearch={handleImageSearch}
       />
-      <ProductSearchWithImageModal ref={productSearchWithImageModalRef} />
+      <ProductSearchWithImageModal
+        ref={productSearchWithImageModalRef}
+        onCloseHandler={handleSearch}
+      />
     </View>
   );
 };

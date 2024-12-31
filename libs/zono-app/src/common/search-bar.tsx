@@ -85,7 +85,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({
       return () => {
         textInputRef?.current?.clear();
         dispatch(updateSearchKey(''));
-        dispatch(updateImageSearchKey(''));
+        dispatch(updateImageSearchKey({ path: '', type: '' }));
       };
     }, [])
   );
@@ -98,7 +98,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({
   }, 500);
 
   const onClearImageSearch = React.useCallback(
-    () => updateImageSearchKey(''),
+    () => dispatch(updateImageSearchKey({ path: '', type: '' })),
     []
   );
 
@@ -112,6 +112,15 @@ export const SearchBar: React.FC<SearchBarProps> = ({
         searchParentViewStyle,
       ]}
     >
+      {showBackIcon && (
+        <TouchableOpacity
+          activeOpacity={0.7}
+          onPress={onCancel}
+          hitSlop={{ left: 10, right: 10, top: 10, bottom: 10 }}
+        >
+          <SVGS.BackIcon />
+        </TouchableOpacity>
+      )}
       <View
         style={[
           globalStyles.flex1,
@@ -124,15 +133,6 @@ export const SearchBar: React.FC<SearchBarProps> = ({
           ...containerStyle,
         ]}
       >
-        {showBackIcon && (
-          <TouchableOpacity
-            activeOpacity={0.7}
-            onPress={onCancel}
-            hitSlop={{ left: 10, right: 10, top: 10, bottom: 10 }}
-          >
-            <SVGS.BackIcon />
-          </TouchableOpacity>
-        )}
         <View style={[globalStyles.flexRowAlCenter, globalStyles.pH10]}>
           {showTag && (
             <Tag
@@ -158,12 +158,13 @@ export const SearchBar: React.FC<SearchBarProps> = ({
               ]}
             />
           )}
-          {showImageSearch && imageSearchValue && (
+          {showImageSearch && !!imageSearchValue && (
             <TouchableOpacity
               activeOpacity={0.7}
               onPress={onClearImageSearch}
               hitSlop={{ left: 10, right: 10, top: 10, bottom: 10 }}
               style={[
+                globalStyles.flexRowAlCenter,
                 globalStyles.p4,
                 globalStyles.borderRd4,
                 globalStyles.gap4,

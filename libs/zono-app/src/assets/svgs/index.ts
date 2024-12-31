@@ -286,6 +286,7 @@ import OrderActivity from './activity.svg';
 import GreenTickXS from './green_tick_sx.svg';
 import ExternalLinkXS from './external_link_xs.svg';
 import DangerXS from './danger_xs.svg';
+import DangerM from './danger_m.svg';
 import PaymentActivity from './payment_activity.svg';
 import CircleAddingItems from './feeds/circle-add-items.svg';
 import CircleBilled from './feeds/circle-billed.svg';
@@ -655,6 +656,7 @@ export const SVGS = {
   GreenTickXS,
   ExternalLinkXS,
   DangerXS,
+  DangerM,
   LocationBlueXS,
   GalleryBlack,
   LinkBlack,

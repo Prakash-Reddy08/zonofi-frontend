@@ -28,36 +28,46 @@ export const useGetImageSearchProductList = () => {
     [selectedPrincipal?.principalWorkspaceId, workspaceId]
   );
 
-  const fetchData = React.useCallback(async () => {
-    setIsLoading(true);
-    setIsError(false);
-    UploadProductImageToBotApi(
-      sellerWorkspaceId,
-      imageSearchKey!,
-      (response: MatchedProductResponse) => {
-        console.log('image search', response);
-        setTotalCount(response?.totalMatches);
-        setProductList(
-          response?.matches
-            ?.filter((item) => item.matchedProducts.length)
-            .flatMap((item) => [
-              `${item.matchedProducts.length} Result Found For  “${item.originalInput.title}”`,
-              ...(item.matchedProducts.map(mapMatchProductToProductVariant) ||
-                []),
-            ]) || []
+  const fetchData = React.useCallback(
+    async (imageUrl: string, imageType: string) => {
+      setIsLoading(true);
+      setIsError(false);
+      try {
+        UploadProductImageToBotApi(
+          sellerWorkspaceId,
+          imageUrl,
+          imageType,
+          (response: MatchedProductResponse) => {
+            const modifiedResponse =
+              response?.items?.matches
+                ?.filter((item) => item.matchedProducts.length)
+                .flatMap((item) => [
+                  `${item.matchedProducts.length} Result Found For  “${item.originalInput.title}”`,
+                  ...(item.matchedProducts.map(
+                    mapMatchProductToProductVariant
+                  ) || []),
+                ]) || [];
+
+            setTotalCount(response?.items?.totalMatches);
+            setProductList(modifiedResponse);
+            setIsLoading(false);
+          },
+          (error) => {
+            console.log('error occured => ', error);
+            setIsError(true);
+            setIsLoading(false);
+          }
         );
-        setIsLoading(false);
-      },
-      () => {
-        setIsError(true);
-        setIsLoading(false);
+      } catch (e) {
+        console.log('error occured => ', e);
       }
-    );
-  }, [sellerWorkspaceId, imageSearchKey]);
+    },
+    [sellerWorkspaceId]
+  );
 
   React.useEffect(() => {
-    if (imageSearchKey) {
-      fetchData();
+    if (imageSearchKey?.path) {
+      fetchData(imageSearchKey.path, imageSearchKey.type);
     } else {
       setIsError(false);
       setIsLoading(false);

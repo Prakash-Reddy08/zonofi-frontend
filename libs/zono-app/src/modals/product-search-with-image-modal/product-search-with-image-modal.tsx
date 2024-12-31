@@ -15,11 +15,15 @@ import { Image as CropRectImage } from 'react-native-image-crop-picker';
 import { dispatch, updateImageSearchKey } from '@zonofi/seller-rtk-store';
 import { SVGS } from '../../assets';
 
-interface Props {}
+interface Props {
+  onCloseHandler: () => void;
+}
 export const ProductSearchWithImageModal = React.forwardRef<
   BottomSheetModal,
   Props
 >((props, ref) => {
+  // props
+  const { onCloseHandler } = props;
   // modal wrapper props,
   const snapPoints = React.useMemo(() => ['CONTENT_HEIGHT'], []);
   const {
@@ -30,10 +34,14 @@ export const ProductSearchWithImageModal = React.forwardRef<
   } = useBottomSheetDynamicSnapPoints(snapPoints);
 
   // handler
-  const onClose = () => ref?.current?.dismiss();
+  const onClose = () => {
+    ref?.current?.dismiss();
+  };
+
   const onUploadPic = async (media: CropRectImage) => {
+    dispatch(updateImageSearchKey({ path: media.path, type: media.mime }));
     onClose();
-    dispatch(updateImageSearchKey(media.path));
+    setTimeout(onCloseHandler, 200);
   };
 
   const { onGalleryOpen, onCameraOpen } = useGetMediaActions({
