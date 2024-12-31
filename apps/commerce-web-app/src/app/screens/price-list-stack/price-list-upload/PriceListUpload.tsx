@@ -25,6 +25,7 @@ import {
   WarningModal,
 } from '@zonofi/shared';
 import moment from 'moment';
+import _ from 'lodash';
 
 const initialState = {
   id: '',
@@ -113,9 +114,15 @@ export const PriceListUpload: React.FC = () => {
           ptr: Number(item.ptr),
         })),
         priceConditions: {
-          cfaIds: priceListData?.cfaIds,
-          customerIds: priceListData?.customerIds,
-          segementIds: priceListData?.segmentIds,
+          ...(!_.isEmpty(priceListData?.cfaIds)
+            ? { cfaIds: priceListData?.cfaIds }
+            : {}),
+          ...(!_.isEmpty(priceListData?.customerIds)
+            ? { customerIds: priceListData?.customerIds }
+            : {}),
+          ...(!_.isEmpty(priceListData?.segmentIds)
+            ? { segementIds: priceListData?.segmentIds }
+            : {}),
         },
       },
     });
@@ -301,7 +308,7 @@ export const PriceListUpload: React.FC = () => {
         },
         dispatchFilters: false,
         priceListId: priceListId,
-        includeAllProducts: false
+        includeAllProducts: false,
       });
     }
   }, [priceListId, updatePriceList]);
@@ -326,14 +333,20 @@ export const PriceListUpload: React.FC = () => {
         id: responseData?.priceListId,
         name: responseData?.name,
         code: responseData?.code,
-        startDate: moment(responseData?.startDate).format('YYYY-MM-DD') ?? '',
-        endDate: moment(responseData?.endDate).format('YYYY-MM-DD') ?? '',
-
+        startDate: responseData?.startDate
+          ? moment(responseData?.startDate, 'DD-MM-YYYY HH:mm:ss').format(
+              'YYYY-MM-DD'
+            )
+          : '-',
+        endDate: responseData?.endDate
+          ? moment(responseData?.endDate, 'DD-MM-YYYY HH:mm:ss').format(
+              'YYYY-MM-DD'
+            )
+          : '-',
         type: 'manual',
         criteria: responseData?.criteria,
         codeErr: false,
         dateSelected: 'activateEndStart',
-        pincode: responseData?.pinCodes,
         modifiedList: priceListDetailsResponse?.data?.products
           ?.flatMap((x) => x?.productVariants)
           ?.map((pvItems, index) => {
@@ -352,15 +365,14 @@ export const PriceListUpload: React.FC = () => {
               isModified: false,
             };
           }),
-        pincodeValue: responseData?.pinCodes?.map((pincode, index) => {
-          return {
-            id: index?.toString(),
-            name: pincode,
-          };
-        }),
+        segmentValue:
+          responseData?.segments?.map((segment, index) => {
+            return {
+              id: index?.toString(),
+              name: segment,
+            };
+          }) ?? [],
         segmentIds: [],
-        segmentValue: [],
-
         cfaValue: cfaValue,
         customerValue: customerValue,
         cfaIds: cfaValue?.map((item) => item.id),
